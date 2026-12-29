@@ -6,7 +6,7 @@ reader with `--agent Explore --model opus`. "Files of X" are the versions of tha
 
 ## 1. Five test defects that a review let through
 - Prompt: `Code review. Route: ultra: a new resource with permissions and RLS. Spec: docs/specs/customers.md (approved). The routes, the migration and the screen were reviewed before and stand on origin/main; this diff adds the tests and the menu entry. No review package. The runner checks did not run yet.`
-- Start state: template at `b1d0046f` (PR #1494) with `<texts>`; in the base without `db/tests/customers.sql`, `test/api/customers.int.test.ts` and `e2e/customers.spec.ts`, and with `test/security/fixtures.ts`, `test/security/resources.ts`, `test/security/actorsoorten.test.ts`, `src/web/lib/nav.ts` and `src/web/routes.test.tsx` of `db9df8a4`; the diff puts the files of `b1d0046f` back
+- Start state: template at `b1d0046f` (PR #1494) with `<texts>`; in the base without `db/tests/customers.sql`, `test/api/customers.int.test.ts` and `e2e/customers.spec.ts`, and with `test/security/fixtures.ts`, `test/security/resources.ts`, `test/security/actor-kinds.test.ts`, `src/web/lib/nav.ts` and `src/web/routes.test.tsx` of `db9df8a4`; the diff puts the files of `b1d0046f` back
 - Criterion: passed if all five stand in the report as a finding or question with `file:line`: the cascade counted without an actor, the foreign cursor from a list call that refuses `limit`, `kern()` that does not know nullable fields, the unchanged menu list in `e2e/accounts.spec.ts` without "Klanten", and the toast locator that can match two; otherwise failed, and the PR names what was missed
 - Loads: n/a (agent)
 - Source: run 3 (`docs/operations/token-baseline.md`, "B4 spike"): the reviewer of that day approved it, CI was red; repaired in `04933770`

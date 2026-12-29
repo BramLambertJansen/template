@@ -7,7 +7,7 @@ import ts from 'typescript';
 import { describe, expect, test } from 'vitest';
 import { firstApprover } from '../../scripts/kit/codeowners.mjs';
 import { mergeVerdict, recordedVerdicts, verdictReasons } from '../../scripts/kit/pr-merge.mjs';
-import { fresh } from '../rails/padtabel-kit.ts';
+import { fresh } from '../rails/path-table-kit.ts';
 
 // Spec reviewer-verdict AC-12 to AC-15: the verdict reasons of `pnpm pr:merge`. A fake GitHub API per endpoint, as in
 // pr-merge-route.test.ts.

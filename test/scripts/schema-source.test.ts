@@ -503,6 +503,6 @@ test('account-module/AC-4: the completeness test of the kit list does not go to 
   const { copy } = plan(path.join(import.meta.dirname, '../..'));
 
   // The rest of the folder does go, so the file is left out on purpose.
-  expect(copy).toContain('test/datapad/schema.int.test.ts');
-  expect(copy).not.toContain('test/datapad/kit-tables.int.test.ts');
+  expect(copy).toContain('test/data-path/schema.int.test.ts');
+  expect(copy).not.toContain('test/data-path/kit-tables.int.test.ts');
 });

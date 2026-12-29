@@ -57,7 +57,7 @@ const STATEMENT_ON = [
 const CODEQL = ['codeql (actions)', 'codeql (javascript-typescript)'];
 const LINES = ['deletion', 'non_fast_forward', 'pull_request', 'required_status_checks'];
 // CHANGED (spec nieuwe-app-script, build step 2, R-TEST-02): the gh stub, `run` and `requiredChecks` are now in the
-// shared helper test/scripts/helpers/gh-stub.ts (also for ruleset-controle.test.ts and
+// shared helper test/scripts/helpers/gh-stub.ts (also for ruleset-check.test.ts and
 // ruleset-check-cli.test.ts); behaviour unchanged.
 afterEach(cleanGhStubUp);
 

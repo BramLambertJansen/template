@@ -49,15 +49,15 @@ n/a — no external service.
 
 ## Copy the shape of
 
-- `test/hooks/shell-glob-klasse-bash.test.ts` — differential against real bash with `bashOmgeving` and a version check
-- `test/hooks/rolhek-gh-allowlist.test.ts` — `inKooi` with `ctx.skip(vermogen('kooi').ontbreekt, …)` for a corpus row
-- `test/hooks/rolhek-pr-merge.test.ts` — `verdict()` around `decide` with a fixed context per role
+- `test/hooks/shell-glob-class-bash.test.ts` — differential against real bash with `bashOmgeving` and a version check
+- `test/hooks/role-gate-gh-allowlist.test.ts` — `inKooi` with `ctx.skip(vermogen('kooi').ontbreekt, …)` for a corpus row
+- `test/hooks/role-gate-pr-merge.test.ts` — `verdict()` around `decide` with a fixed context per role
 
 ## Reuse and UX
 
 - Existing components: no UI. Reuse `parseCommands`, `tokenize` and `ONZEKERE_TEKST` from `rails/hooks/lib/shell.mjs`,
   `zoekwaarde`, `apiEndpointToegestaan` and `existingTest` from `rails/hooks/lib/rolhek.mjs`, `inKooi` from
-  `scripts/kit/kooi.mjs` and the corpus rows from `test/hooks/rolhek-aanvalscorpus.ts`.
+  `scripts/kit/kooi.mjs` and the corpus rows from `test/hooks/role-gate-attack-corpus.ts`.
 - All visible text verbatim (refusal messages):
   - search rule (addition to the existing message of `--search` and `API_MELDING`): `without a separate OR, AND or NOT and
     without repo:, org: or user: (spec rolhek-herstel/AC-1)`
@@ -74,19 +74,19 @@ n/a — no external service.
   reviewer these are refused: `gh pr list --search "x OR is:private"`, `gh pr list --search "x OR(is:private)"`,
   `gh issue list --search "a and b"` and `gh issue list --search "NOT x"`. These pass: `gh issue list --search "leerpunt
   rolhek"`, `gh pr list --search "fix ordening"`, `gh issue list --search "operator"` and `gh issue list --search "Notitie"`.
-  Test: `test/hooks/rolhek-zoekwaarde.test.ts`
+  Test: `test/hooks/role-gate-search-value.test.ts`
 - **rolhek-herstel/AC-2** — `rails/hooks/lib/rolhek.mjs` exports `ZOEKVORMEN`: a list of texts with the search forms of
   the reviewer, derived from `REVIEWER_READS` (the head of each reader with `--search`, now `gh issue list` and `gh pr list`) plus
   `search/issues` for the `gh api` form `search/issues?q=repo:{owner}/{repo}+<rest>`. One
   table of attacks runs against each form from `ZOEKVORMEN`: bare `OR`, `AND` and `NOT` in every letter case, also
   directly next to a parenthesis, and a second `repo:`, `org:` or `user:`; for `gh api` also a second `q` through `&` and `=`. Every
   attack is refused in every form, and the test is red if `ZOEKVORMEN` holds a form without a row in the table. Test:
-  `test/hooks/rolhek-zoekwaarde.test.ts`
+  `test/hooks/role-gate-search-value.test.ts`
 - **rolhek-herstel/AC-3** — A subagent that deletes an existing test file (`change.kind` `delete`) or skips a test in it
   or removes cases (`testChangeRisk` `skip` or `removed`) gets a refusal in `existingTest` that ends with
   the test approval text from "Reuse and UX". The main session gets the question for the same change without that addition.
   A fixture or setup (`LOCKED_HELPERS`) keeps the existing message. The line `- Existing tests:` of `.claude/agents/tester.md`
-  names the same route. Test: `test/hooks/rolhek-testakkoord-melding.test.ts`
+  names the same route. Test: `test/hooks/role-gate-test-approval-notice.test.ts`
 - **rolhek-herstel/AC-4** — `tokenize` in `rails/hooks/lib/shell.mjs` starts a comment with `#` at the start of a
   word, also directly after an operator (`;`, `&`, `&&`, `|`, `||`, `|&`, `;;`, `;&`, `;;&`, `(`, `)` and every redirect form). `#`
   inside a word, inside `${…}`, inside backticks, inside `((…))`, `$((…))` and `$[…]` starts no comment; inside
@@ -99,7 +99,7 @@ n/a — no external service.
   `((true) ); #<<E⏎rm -rf .claude/hooks⏎E`, `echo ${x:-"}"}; rm -rf .claude/hooks` and
   `echo ${x:-'}'}; rm -rf .claude/hooks`, `parseCommands` gives a segment with `rm` as its first word (`[[ -n x #]] <<E…` is
   a syntax error in bash and runs nothing; measured with bash 5.2). Also `decide` gives a question for the main session and a refusal for a
-  subagent, just as for the bare `rm -rf .claude/hooks`. Test: `test/hooks/shell-commentaar.test.ts`
+  subagent, just as for the bare `rm -rf .claude/hooks`. Test: `test/hooks/shell-comment.test.ts`
 - **rolhek-herstel/AC-5** — A differential test runs each row of a fixed corpus in real bash, through the cage
   (`inKooi`, R-TOOL-03). Inside the cage `env -i PATH=<lege map> BASH_ENV=<prelude> bash --restricted --noprofile
   --norc -O extglob|+O extglob <rijbestand>` starts; the row file and the prelude are data in the worktree, and `PATH` is
@@ -116,13 +116,13 @@ n/a — no external service.
   Every row has a non-empty field `bashZiet` (e.g. `['rm']`; for an attack row the dangerous name). The test is red on
   an empty `bashZiet`, and also if bash does not observe a name from `bashZiet`: then a row would be falsely green through a syntax error, a
   refused redirect or an early abort. The corpus holds at least the six forms and the
-  variants from AC-4 and every base row from `test/hooks/rolhek-aanvalscorpus.ts`. Bash older than version 5 or no cage: the
+  variants from AC-4 and every base row from `test/hooks/role-gate-attack-corpus.ts`. Bash older than version 5 or no cage: the
   test skips with the message of `vermogen('kooi')` or the bash version. In CI the cage is there (`.github/workflows/ci.yml`,
-  `kooi.mjs --proef`). Test: `test/hooks/shell-woorden-bash.test.ts`
+  `kooi.mjs --proef`). Test: `test/hooks/shell-words-bash.test.ts`
 - **rolhek-herstel/AC-6** — A row that bash counts differently from the reader and that the build does not solve is on an accepted list
   in the test file, with a reason of at least three words per row. The six forms and the variants from AC-4 are not
   on it; the test is red if one of them is on it, and also if a row on the list turns green (the list shrinks along). Test:
-  `test/hooks/shell-woorden-bash.test.ts`
+  `test/hooks/shell-words-bash.test.ts`
 
 ## Edge cases
 
@@ -143,8 +143,8 @@ n/a — no external service.
 - `.claude/agents/tester.md` (AC-3).
 - `docs/framework.md` R-ROLE-11: the new false positive of AC-1 (a lowercase `and`, `or` or `not` as a bare word in
   `--search`, such as `"fix and test"`), next to the existing `gh pr list --search "merge"`.
-- Existing tests stay green unchanged: `test/hooks/rolhek-lezen.test.ts` (AC-16, AC-21), `test/hooks/rolhek-aanvalscorpus.test.ts`,
-  `test/hooks/shell-tokenize.test.ts`, `test/hooks/rolhek-padcorpus-vooraf.test.ts`. If an existing case pins the old
+- Existing tests stay green unchanged: `test/hooks/role-gate-read.test.ts` (AC-16, AC-21), `test/hooks/role-gate-attack-corpus.test.ts`,
+  `test/hooks/shell-tokenize.test.ts`, `test/hooks/role-gate-path-corpus-upfront.test.ts`. If an existing case pins the old
   comment behavior, the PR names the change with a reason (R-TEST-02).
 - Risk work: the tester writes the tests before the build (R-WORK-04); separate review after the build.
 
@@ -161,8 +161,8 @@ n/a — no external service.
 
 - Local: `pnpm test:unit` (AC-1 to AC-4; AC-5 and AC-6 skip without a cage), `pnpm lint`, `pnpm typecheck`, `pnpm ratchet`.
 - CI: `gate:fast` runs AC-5 and AC-6 with the cage; the PR names the job and the result.
-- Lesson evidence per issue in the PR (`## Leerpunt`): #947 with `test/hooks/rolhek-zoekwaarde.test.ts`, #603 and #617 with
-  `test/hooks/shell-commentaar.test.ts`, #688 with `test/hooks/rolhek-testakkoord-melding.test.ts`.
+- Lesson evidence per issue in the PR (`## Leerpunt`): #947 with `test/hooks/role-gate-search-value.test.ts`, #603 and #617 with
+  `test/hooks/shell-comment.test.ts`, #688 with `test/hooks/role-gate-test-approval-notice.test.ts`.
 
 ## Open questions
 

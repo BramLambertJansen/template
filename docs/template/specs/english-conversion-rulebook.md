@@ -104,10 +104,10 @@ Design decisions:
   the PR, and marks each changed line `GEWIJZIGD (english-conversion-rulebook/AC-n)`. A sentence test on a rulebook
   file that a part touches becomes a structure test: it asserts headings, R-ids, links, paths, code spans, numbered
   points and a few English key words per point (the pattern of `heeftRegel` in
-  `test/hooks/agent-teksten-ac-samen.test.ts`), never a whole sentence. The same matcher stays only for headings and
+  `test/hooks/agent-texts-ac-together.test.ts`), never a whole sentence. The same matcher stays only for headings and
   structure (a heading regex stays a heading regex on the English heading). Every absence assertion on a translated
   file (`expectAbsent`) gets an English equivalent with English `recognizes` and `allows` samples, so the ban still
-  fails on English text (for example `test/rails/spec-koppen.test.ts:455-462`: "omit" except "never omit", "leave …
+  fails on English text (for example `test/rails/spec-headings.test.ts:455-462`: "omit" except "never omit", "leave …
   out"); the Dutch assertion stays as long as the file may still hold Dutch. Each changed assertion is red on the
   Dutch base or on an English sample that breaks it, and green on the head; the inventory per file stays equal or grows
   (A2). The files per part are listed in "Also affects"; a further test found later goes to the owner before the part
@@ -128,7 +128,7 @@ Design decisions:
 | Part | Area | Plan items | Depends on |
 |---|---|---|---|
 | deel A | strict channel `doc-refs`, plan lines | B3, T | phase 2 deel L |
-| deel B | `docs/framework.md` and `.claude/rules/*.md` together (`test/rails/leesbudget-instructies.test.ts:60-70` requires every `- **R-..**` line of the rules to equal a framework line byte for byte) | B1–B4, G3 | A |
+| deel B | `docs/framework.md` and `.claude/rules/*.md` together (`test/rails/reading-budget-instructions.test.ts:60-70` requires every `- **R-..**` line of the rules to equal a framework line byte for byte) | B1–B4, G3 | A |
 | deel C | `AGENTS.md` and `CLAUDE.md` | B1–B4, G3, R-DOC-01 | A |
 | deel D | `docs/dod.md` | B1–B4, G3 | A |
 | deel E | `.claude/agents/*.md` (architect, developer, reviewer, tester; `docs` until spec shared-agents) | B1–B4, G3 | A |
@@ -197,7 +197,7 @@ n/a — no external service. The G3 back-translator is a subagent of the same ru
 - `scripts/kit/check-docs.mjs` — `linkViolations` (:742-752) for the relative link reader; deel A reads the fragment
   that it cuts off.
 - `test/rails/repo-kit.ts` (renamed from the shadow kit by spec schaduwmodus-weg) — temporary git repositories with a merge-base for the base/head cases of deel A.
-- `test/scripts/ratchet-modules-los.test.ts` — the run-on-its-own contract of a new ratchet module.
+- `test/scripts/ratchet-modules-loose.test.ts` — the run-on-its-own contract of a new ratchet module.
 
 ## Reuse and UX
 
@@ -317,8 +317,8 @@ Deel A — strict channel `doc-refs`
   given the committed repository, it returns nothing; and run on its own the module prints
   `doc-refs: run through pnpm ratchet`. Test: `test/scripts/doc-refs.test.ts`
 - **english-conversion-rulebook/AC-7** — Given `scripts/kit/ratchet.mjs`, when the modules are listed, then `doc-refs`
-  is a strict channel and `test/scripts/ratchet-modules-los.test.ts` runs it on its own. Test:
-  `test/scripts/ratchet-modules-los.test.ts`
+  is a strict channel and `test/scripts/ratchet-modules-loose.test.ts` runs it on its own. Test:
+  `test/scripts/ratchet-modules-loose.test.ts`
 - **english-conversion-rulebook/AC-20** — Withdrawn by ADR 0132 (the test of the rulebook went). Was: Given the table-driven `test/docs/rulebook-english.test.ts` and no
   `verbatim/` folder yet, when it runs on its own fixture (an English source with one allowed Dutch unit in its verbatim file,
   under `deel-a/`), then it is green; when the fixture source gets one more Dutch sentence, or its verbatim file lists a
@@ -330,19 +330,19 @@ Deel B — framework and rules
 - **english-conversion-rulebook/AC-8** — Given `docs/framework.md` and `.claude/rules/*.md` at the head, when the test
   runs, then chapter 9 is found as `## 9. Documentation and token budget`, every `- **R-..**` line of the rules equals a
   framework line byte for byte, and the R-DOC lines still end in their source; the assertion on the heading is red on
-  the Dutch base. Test: `test/rails/leesbudget-instructies.test.ts`
+  the Dutch base. Test: `test/rails/reading-budget-instructions.test.ts`
 - **english-conversion-rulebook/AC-9** — Given `docs/framework.md` at the head, when the leerlus tests run, then the
   §10 section `### Template updates to an app` (found by its heading) still holds the label `leerpunt` in its code span
   and the link to ADR 0059; and the §8 rows (the lines from `## 8. ` to `## 9. ` that start with `|` or `- ` and match
   `/role gate/i`) still hold `gh issue create`, `leerpunt` and `onderhoud.repository` and a writing `gh issue`
   subcommand. The label stays `leerpunt` (a code span, verbatim until phase 8). The heading and row-filter assertions
-  are red on the Dutch base. Test: `test/rails/opleveren-skill.test.ts`
+  are red on the Dutch base. Test: `test/rails/deliver-skill-text.test.ts`
 - **english-conversion-rulebook/AC-21** — Given `docs/framework.md` at the head, when the tests run, then the R-SEC-09
   and R-ROLE-12 lines each hold the English key words `lesson` and `cloud` and `PR` (the sentence "PR aanmaken in de
   cloud" becomes key words, D14); exactly one line holds the code span `status: gebouwd`, it is the R-WORK-08 line,
   and the English key word `approved` follows within 160 characters; the absence assertion on the old build-PR
   sentence gets an English equivalent ("in a normal commit of the build PR") beside the Dutch one. Test:
-  `test/docs/cloud-pr-route.test.ts`, `test/rails/gebouwd-zonder-nummer.test.ts`
+  `test/docs/cloud-pr-route.test.ts`, `test/rails/built-without-number.test.ts`
 - **english-conversion-rulebook/AC-10** — Withdrawn by ADR 0132 (the test of the rulebook went). Was: Given `docs/framework.md` and `.claude/rules/*.md` at the head, when the
   language test runs, then the detector classes as Dutch only their units in their verbatim files (R-ids, code spans,
   `Meer laden`, `Annuleren`, `Annuleer`, quoted Dutch section names); the heading `Decided, not yet built` and
@@ -363,7 +363,7 @@ Deel D — definition of done
   `## Always` (heading matcher kept) and the first `- [ ] ` item holds the English key words `locally`, `required
   check`, `passed`, `approval`, `does not exist yet` and `issue is open` and the sentence on opening an issue to bypass a check (ADR 0134); the
   sentence assertion becomes these key words (D14). The heading assertion is red on the Dutch base. Test:
-  `test/rails/vereiste-checks.test.ts`
+  `test/rails/required-checks.test.ts`
 - **english-conversion-rulebook/AC-13** — Withdrawn by ADR 0132 (the test of the rulebook went). Was: Given `docs/dod.md` at the head, when the language test runs, then the
   detector classes as Dutch only its verbatim units. Test: `test/docs/rulebook-english.test.ts` (new)
 
@@ -377,15 +377,15 @@ Deel E — agents
   sentence or phrase assertion (budget paragraph, skill router point 5, tester approval point, AC-together points (the tester's stands in the skill `tdd`), UX
   terms, `n/a — reason`) becomes a structure assertion: numbered point plus English key words, code spans, numbers
   (`25`, `15`) and paths (D14). Each absence assertion on these files gets an English equivalent with English
-  `recognizes` and `allows` samples. Deel E splits the shared loop of `test/rails/spec-koppen.test.ts:452` into one
+  `recognizes` and `allows` samples. Deel E splits the shared loop of `test/rails/spec-headings.test.ts:452` into one
   test per file (`architect.md` in deel E, `.claude/skills/spec/SKILL.md` in deel F), so deel F runs in parallel. Each
   changed heading assertion is red on the Dutch base, each English absence assertion red on its `recognizes` samples.
   The English `reviewer.md` names `risk class` and stays within the 3900-byte cap of the review checklists test (owner
   decision 2026-12-06: shorten the text, keep the cap).
-  Test: `test/hooks/agents.test.ts`, `test/hooks/agent-budget.test.ts`, `test/hooks/agent-teksten.test.ts`,
-  `test/hooks/agent-teksten-ac-samen.test.ts`, `test/hooks/developer-skillrouter.test.ts`,
-  `test/hooks/rolhek-testakkoord-melding.test.ts`, `test/rails/reviewer-ux-modus.test.ts`,
-  `test/rails/spec-en-bouw.test.ts`, `test/scripts/reviewpakket.test.ts`, `test/rails/spec-koppen.test.ts`,
+  Test: `test/hooks/agents.test.ts`, `test/hooks/agent-budget.test.ts`, `test/hooks/agent-texts.test.ts`,
+  `test/hooks/agent-texts-ac-together.test.ts`, `test/hooks/developer-skillrouter.test.ts`,
+  `test/hooks/role-gate-test-approval-notice.test.ts`, `test/rails/reviewer-ux-mode.test.ts`,
+  `test/rails/spec-and-build.test.ts`, `test/scripts/review-package.test.ts`, `test/rails/spec-headings.test.ts`,
   `test/rails/review-checklists.test.ts`
 - **english-conversion-rulebook/AC-15** — Withdrawn by ADR 0132 (the test of the rulebook went). Was: Given `.claude/agents/*.md` at the head, when the language test runs, then
   the detector classes as Dutch only their verbatim units (frontmatter `name:`, `## Bevindingen`, `Runnerbewijs:`,
@@ -402,9 +402,9 @@ Deel F — skills except `opleveren`
   Dutch ones; the AC-together point of the `spec` skill holds `#1081` and the English key words `exception` and `id of
   that AC`; and `new-screen` still quotes "Een tweede schil" with `docs/gouden-pad.md` (proved by `pnpm check:schillen`,
   `scripts/kit/check-schillen.mjs`, in `gate:fast`; lesson #1181 dropped the duplicate test). Each changed key-word
-  assertion is red on the Dutch base, each English absence assertion red on its `recognizes` samples. Test: `test/rails/ontwerp-overnemen-skill.test.ts`,
-  `test/rails/security-review-skill.test.ts`, `test/rails/spec-koppen.test.ts`,
-  `test/hooks/agent-teksten-ac-samen.test.ts`
+  assertion is red on the Dutch base, each English absence assertion red on its `recognizes` samples. Test: `test/rails/adopt-design-skill.test.ts`,
+  `test/rails/security-review-skill.test.ts`, `test/rails/spec-headings.test.ts`,
+  `test/hooks/agent-texts-ac-together.test.ts`
 - **english-conversion-rulebook/AC-17** — Withdrawn by ADR 0132 (the test of the rulebook went). Was: Given the eight skills at the head, when the language test runs, then the
   detector classes as Dutch only their verbatim units, and `new-route` points to `docs/gouden-pad.md` with "Start with
   `pnpm new:resource`", the start of its heading, instead of "Nieuwe resource" (D6). Test: `test/docs/rulebook-english.test.ts`
@@ -418,10 +418,10 @@ Deel G — skill `opleveren`
   and phrase assertions become structure assertions (section, numbered step, English key words, code spans, issue
   numbers) (D14); and each absence assertion on the skill gets an English equivalent with English `recognizes` and
   `allows` samples. Each changed heading assertion is red on the Dutch base, each English absence assertion red on its
-  `recognizes` samples. Test: `test/rails/opleveren-skill.test.ts`,
-  `test/rails/meting-stuurt.test.ts`, `test/rails/leerpunt-bijwerken-docs.test.ts`,
-  `test/rails/gedragsbaseline.test.ts`, `test/rails/leerlus-herzien.test.ts`,
-  `test/rails/opleveren-leerpunt-melding.test.ts`
+  `recognizes` samples. Test: `test/rails/deliver-skill-text.test.ts`,
+  `test/rails/metrics-steer.test.ts`, `test/rails/lesson-update-docs.test.ts`,
+  `test/rails/behavior-baseline.test.ts`, `test/rails/learning-loop-revised.test.ts`,
+  `test/rails/deliver-lesson-notice.test.ts`
 - **english-conversion-rulebook/AC-19** — Withdrawn by ADR 0132 (the test of the rulebook went). Was: Given the skill at the head, when the language test runs, then the detector
   classes as Dutch only its verbatim units (the quoted section names of `docs/operations/agent-doorloop.md`,
   `docs/operations/review-checklists.md` and `docs/operations/recepten.md`, the PR-body forms, code spans). Test:
@@ -449,46 +449,46 @@ Deel G — skill `opleveren`
 - Route: full route and risk work for every part; owner merge; not critical work. A tester per part (R-WORK-04); the
   main session edits the existing tests (D14).
 - `pnpm ratchet`: the new strict channel `doc-refs` (deel A), registered in `scripts/kit/ratchet.mjs` and in
-  `test/scripts/ratchet-modules-los.test.ts` (D14).
+  `test/scripts/ratchet-modules-loose.test.ts` (D14).
 - New in deel A (tester): `test/scripts/doc-refs.test.ts`, the table-driven `test/docs/rulebook-english.test.ts` with
   its `deel-a/` fixture; the folder `test/scripts/fixtures/english-conversion/rulebook/verbatim/` arrives with the
   first verbatim file of a later part (D15).
 - Existing tests changed by the main session (D14), per part:
-  - deel A: `test/scripts/ratchet-modules-los.test.ts`.
-  - deel B: `test/rails/leesbudget-instructies.test.ts` (:42), `test/rails/opleveren-skill.test.ts` (only the framework
+  - deel A: `test/scripts/ratchet-modules-loose.test.ts`.
+  - deel B: `test/rails/reading-budget-instructions.test.ts` (:42), `test/rails/deliver-skill-text.test.ts` (only the framework
     block :123-142: the §10 heading and the §8 row filter `/role gate/i`), `test/docs/cloud-pr-route.test.ts` (:66-72),
-    `test/rails/gebouwd-zonder-nummer.test.ts` (:472-484, including an English equivalent of the absence assertion at
+    `test/rails/built-without-number.test.ts` (:472-484, including an English equivalent of the absence assertion at
     :483). Must hold unchanged: `test/scripts/github-ruleset.test.ts:254-261` ("runner" stays before
-    `` `ubuntu-26.04` ``), `test/docs/cloud-toolchain-zelfherstel.test.ts:47-50`,
-    `test/rails/gedragsbaseline.test.ts:83-88`, `test/rails/check-docs-mapindeling.test.ts`.
-  - deel C: `test/rails/leerpunt-bijwerken-docs.test.ts` (:133-141, :237-252; found during the build: it read the
+    `` `ubuntu-26.04` ``), `test/docs/cloud-toolchain-self-repair.test.ts:47-50`,
+    `test/rails/behavior-baseline.test.ts:83-88`, `test/rails/check-docs-folder-layout.test.ts`.
+  - deel C: `test/rails/lesson-update-docs.test.ts` (:133-141, :237-252; found during the build: it read the
     Dutch line on external services in `AGENTS.md`, it reads the English line now with an English absence assertion
     beside the Dutch one; put to the owner in the PR); `CLAUDE.md` keeps `@docs/app.md` (check-docs rule 13).
-  - deel D: `test/rails/vereiste-checks.test.ts` (:241-267).
+  - deel D: `test/rails/required-checks.test.ts` (:241-267).
   - deel E: `test/hooks/agents.test.ts` (:37), `test/hooks/agent-budget.test.ts` (:82-104),
-    `test/hooks/agent-teksten.test.ts` (:36-37, :45-47), `test/hooks/agent-teksten-ac-samen.test.ts` (:26, :31),
+    `test/hooks/agent-texts.test.ts` (:36-37, :45-47), `test/hooks/agent-texts-ac-together.test.ts` (:26, :31),
     `test/rails/review-checklists.test.ts` (:57-61: `risk class` and the 3900-byte cap),
-    `test/hooks/developer-skillrouter.test.ts` (:7, :62-69), `test/hooks/rolhek-testakkoord-melding.test.ts` (:106-110),
-    `test/rails/reviewer-ux-modus.test.ts` (:19-49), `test/rails/spec-en-bouw.test.ts` (:53-59),
-    `test/scripts/reviewpakket.test.ts` (:269-271), `test/rails/spec-koppen.test.ts` (splits the shared loop at :452
+    `test/hooks/developer-skillrouter.test.ts` (:7, :62-69), `test/hooks/role-gate-test-approval-notice.test.ts` (:106-110),
+    `test/rails/reviewer-ux-mode.test.ts` (:19-49), `test/rails/spec-and-build.test.ts` (:53-59),
+    `test/scripts/review-package.test.ts` (:269-271), `test/rails/spec-headings.test.ts` (splits the shared loop at :452
     into one test per file and changes the `architect.md` test, with English absence assertions beside the Dutch ones).
-  - deel F: `test/rails/ontwerp-overnemen-skill.test.ts` (:36-40 and the fixture samples at :47 and :80-86; :90-101
+  - deel F: `test/rails/adopt-design-skill.test.ts` (:36-40 and the fixture samples at :47 and :80-86; :90-101
     reads the mapping template, not the skill, and stays), `test/rails/security-review-skill.test.ts` (:57-71; the
-    terms at :45-55 are code spans and stay), `test/hooks/agent-teksten-ac-samen.test.ts` (:21; this file
+    terms at :45-55 are code spans and stay), `test/hooks/agent-texts-ac-together.test.ts` (:21; this file
     holds no absence assertion, only key words per point, which become English key words),
-    `test/rails/spec-koppen.test.ts` (the `.claude/skills/spec/SKILL.md` test split off by deel E; if deel F is ready
+    `test/rails/spec-headings.test.ts` (the `.claude/skills/spec/SKILL.md` test split off by deel E; if deel F is ready
     first, deel F does the split and deel E only changes the `architect.md` test).
-  - deel G: `test/rails/opleveren-skill.test.ts` (all but :123-142), `test/rails/meting-stuurt.test.ts` (:62-64),
-    `test/rails/leerpunt-bijwerken-docs.test.ts`, `test/rails/gedragsbaseline.test.ts` (:16-26, :50-58),
-    `test/rails/leerlus-herzien.test.ts` (:12), `test/rails/opleveren-leerpunt-melding.test.ts` (:10-11, :23, :34-52;
+  - deel G: `test/rails/deliver-skill-text.test.ts` (all but :123-142), `test/rails/metrics-steer.test.ts` (:62-64),
+    `test/rails/lesson-update-docs.test.ts`, `test/rails/behavior-baseline.test.ts` (:16-26, :50-58),
+    `test/rails/learning-loop-revised.test.ts` (:12), `test/rails/deliver-lesson-notice.test.ts` (:10-11, :23, :34-52;
     it also reads the quote in `docs/template/specs/leerlus.md`, translated with the skill, owner decision 2026-12-06);
     the absence assertions in `opleveren-skill`, `leerpunt-bijwerken-docs`, `opleveren-leerpunt-melding` and
     `gedragsbaseline` get English equivalents.
   - every translation part adds only the verbatim files of its own sources (D15); none edits
     `test/docs/rulebook-english.test.ts`.
-- Files edited by several parts: `docs/english-conversion.md` (each part's line), `test/rails/opleveren-skill.test.ts`
-  (B and G, separate blocks), `test/rails/spec-koppen.test.ts` (E and F, separate tests after the split) and
-  `test/hooks/agent-teksten-ac-samen.test.ts` (E and F, separate tests), `.claude/agents/reviewer.md` (E, plus one
+- Files edited by several parts: `docs/english-conversion.md` (each part's line), `test/rails/deliver-skill-text.test.ts`
+  (B and G, separate blocks), `test/rails/spec-headings.test.ts` (E and F, separate tests after the split) and
+  `test/hooks/agent-texts-ac-together.test.ts` (E and F, separate tests), `.claude/agents/reviewer.md` (E, plus one
   line of D).
 - Reference fixes outside the rulebook (D7): `docs/README.md`, the practice-trial protocol in `docs/operations/`,
   `docs/nieuwe-app.md`, `docs/template/specs/template-release.md`, `docs/template/specs/leerlus.md`,

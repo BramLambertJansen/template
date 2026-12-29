@@ -169,13 +169,13 @@ agents, with a pinned commit and the notice.
 
 ## Also affects
 
-- **Changed test (R-TEST-02, main session, reason in the PR):** `test/rails/reviewer-ux-modus.test.ts` reads the checklist terms, `375`, `1280` and the literal sentence from `ux.md`; `docs/ontwerp/` stays read from `reviewer.md`. Its titles, that
+- **Changed test (R-TEST-02, main session, reason in the PR):** `test/rails/reviewer-ux-mode.test.ts` reads the checklist terms, `375`, `1280` and the literal sentence from `ux.md`; `docs/ontwerp/` stays read from `reviewer.md`. Its titles, that
   sentence and at least four comments stay, because `test/scripts/fixtures/english-conversion/strings/p.json` (withdrawn) and `comments/p.json` list them. For the same reason the sentence stays Dutch, also in the app, until phase 8.
 - **Every other test that reads `reviewer.md` stays unchanged and green:** among others five roles (the briefs are no agents), 3,900 and 4,600 bytes, steps 1 to 7. Its verbatim file stays empty: the language
   detector finds no Dutch unit in the new texts. The `Revised:` line needs no fixture: `deel-e/fixture.json` holds the lines from before the translation, and ADR 0107 got later ones without an entry.
 - **Specs:** spec `ontwerp-overnemen`, "UX mode of the reviewer (5b)" and AC-11: the list and the sentence stand in `.claude/review/ux.md`, the heading and `docs/ontwerp/` in `reviewer.md`.
 - **Agent files:** `reviewer.md` and `developer.md` in both trees; the main session edits `.claude/` with the owner's approval.
-- **Settings:** `.claude/settings.json` refuses reading `*secret*` per folder under `.claude/`, so the new folder gets its line there, with the owner's yes, and in `test/rails/fixtures/claude-sandbox-werkstraat/boundaries.json`. The starter refuses it for the whole repo.
+- **Settings:** `.claude/settings.json` refuses reading `*secret*` per folder under `.claude/`, so the new folder gets its line there, with the owner's yes, and in `test/rails/fixtures/claude-sandbox-workflow/boundaries.json`. The starter refuses it for the whole repo.
 - **Starter:** `starter/AGENTS.md`, "Ultra": "two extra readers before the reviewer (`.claude/review/README.md`)"; `starter/CLAUDE.md`, "Agents" (AC-13). `.kit/starter.json`: the entry.
 - **Docs:** `docs/how-it-works.md`, row "Review", ultra, and the term "extra reader"; `docs/operations/agent-doorloop.md`, before the paragraph on the review package: the readers go first; `docs/ui-kit-basics.md:212`: the checklist is
   `.claude/review/ux.md`. A changelog fragment.

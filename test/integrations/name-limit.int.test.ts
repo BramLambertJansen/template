@@ -4,7 +4,7 @@ import { INTEGRATION_NAME_MAX_LENGTH } from '../../src/core/shared/limits.ts';
 import { required } from '../auth/harness.ts';
 
 // Spec koppelingsregister, "Also affects": INTEGRATION_NAME_MAX_LENGTH in src/core/shared/limits.ts equals the CHECK on
-// app.integration_switches.name and the name check of the functions (shape of test/datapad/audit-limits.int.test.ts).
+// app.integration_switches.name and the name check of the functions (shape of test/data-path/audit-limits.int.test.ts).
 // As app_migrator in a transaction that rolls back (`pnpm test:db`).
 const pool = new pg.Pool({ connectionString: required('MIGRATOR_DATABASE_URL'), max: 1 });
 let client: pg.PoolClient;

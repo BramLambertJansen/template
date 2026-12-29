@@ -11,7 +11,7 @@ const gitEnv = './test/setup/git-env.ts';
 // One temporary root directory per test run, removed afterwards (test/setup/tmp-root.ts, lesson #396).
 const tmpRoot = './test/setup/tmp-root.ts';
 // The trial of the cage, once per run for unit and web; int runs in the runner and does not take part (ADR 0088).
-const capability = './test/setup/vermogen.ts';
+const capability = './test/setup/capability.ts';
 // Counts skipped tests in unit and web: locally one warning, in CI red (ADR 0088).
 const skipReporter = './test/setup/skip-reporter.ts';
 

@@ -36,7 +36,7 @@ in `scripts/kit/feiten-secties.mjs`; `specs`, `adr` and `fase` are pure function
 measure them on the base.
 
 Local comparison on 25 October 2026 (Node 26.11.1, five separate processes per version, `gates --json`): median 426 ms
-before and 32 ms after deferred loading. This is a snapshot. `test/scripts/feiten-lazy.test.ts` guards the avoided import;
+before and 32 ms after deferred loading. This is a snapshot. `test/scripts/facts-lazy.test.ts` guards the avoided import;
 the existing facts and toolchain tests guard the output and error handling.
 
 The Stop feedback (also SubagentStop of the developer) looks at the worktree plus what the branch has committed since
@@ -119,4 +119,4 @@ Only received and stored events count. A `Read`, `Edit` or `Write` that a deny r
 no hook event at all in Claude Code (checked with 2.1.312 for Read, Edit and Write) and so never counts; a Bash deny such as `docker ps` does.
 So you prove the deny rule for `.env.*` with the notice in the session (`docs/nieuwe-app.md`, Phase 9.2), not with this count. The hook is fail-open:
 missing registrations prove no zero. The count and regression trials are in `scripts/kit/meting.mjs` and
-`test/rails/meting-eventketen.test.ts`. `--json` uses the same count definitions as the text output.
+`test/rails/metrics-event-chain.test.ts`. `--json` uses the same count definitions as the text output.

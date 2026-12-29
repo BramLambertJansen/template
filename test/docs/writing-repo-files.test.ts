@@ -4,7 +4,7 @@ import { describe, expect, test } from 'vitest';
 import { WRITING } from '../../rails/hooks/lib/padtabel.mjs';
 import { decide, globMatch, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
 import { inTemplate } from '../../scripts/kit/template-release.mjs';
-import { run } from '../scripts/app-padtabel-fixture.ts';
+import { run } from '../scripts/app-path-table-fixture.ts';
 
 // Spec writing-repo-files: how the main session writes repo files, checked against what the role gate does with Edit.
 const ROOT = path.join(import.meta.dirname, '../..');
@@ -98,7 +98,7 @@ const REFUSED = { asks: false, refused: true };
 
 /** `named`: how the item names the group; a glob is also what the probed file has to match. */
 const GROUPS = [
-  { named: '`test/rails/fixtures/**`', file: 'test/rails/fixtures/claude-sandbox-werkstraat/boundaries.json' },
+  { named: '`test/rails/fixtures/**`', file: 'test/rails/fixtures/claude-sandbox-workflow/boundaries.json' },
   { named: '`test/setup/**`', file: 'test/setup/git-env.ts' },
   { named: 'generated files', file: 'db/schema.snapshot.sql', verdict: REFUSED },
   { named: 'migrations', file: 'db/migrations/20261009000000_baseline.sql', verdict: REFUSED },

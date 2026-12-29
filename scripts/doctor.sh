@@ -179,7 +179,7 @@ fi
 
 # Minimum Claude Code version (ADR 0045 point 3, spec rolhek-dicht AC-3): `onFailure: "block"` exists from 2.1.295 on; the
 # minimum is higher. The same limit is MIN_CLAUDE_VERSION in rails/hooks/lib/claude-versie.mjs
-# (test/scripts/doctor-claude-versie.test.ts).
+# (test/scripts/doctor-claude-version.test.ts).
 min_claude=2.1.314
 if ! command -v claude >/dev/null; then
   skip "Claude Code not found: version check skipped"

@@ -36,7 +36,7 @@ n/a — no external service. The guard only reads the text of a command; it star
 
 - `rails/hooks/lib/shell.mjs`: `splitCommand` and its table `LAUNCHERS`, for options and the directory.
 - `rails/hooks/lib/rolhek.mjs`: `pnpmCommand`, which reads the options of `pnpm`.
-- `test/hooks/gate-launchers.test.ts`: forms around bases. `test/hooks/shell-woorden-bash.test.ts`: the real bash in the cage.
+- `test/hooks/gate-launchers.test.ts`: forms around bases. `test/hooks/shell-words-bash.test.ts`: the real bash in the cage.
 
 ## Reuse and UX
 

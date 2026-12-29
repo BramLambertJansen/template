@@ -53,7 +53,7 @@ n/a — no external service of the app; the script works with git on its own che
 
 - `scripts/kit/worktree-install.mjs`: a pure core separate from the facts, a `git()` helper without `GIT_*` from the
   environment, and a short error message without a stack trace.
-- `test/scripts/cloud-werkmap-herstel.test.ts`: real git fixtures, also with a merge in progress.
+- `test/scripts/cloud-worktree-repair.test.ts`: real git fixtures, also with a merge in progress.
 
 ## Reuse and UX
 
@@ -141,14 +141,14 @@ refused by the script up front; that is rare and stays manual work.
   - Paths under the three prefixes and the two exact names are protected. `.claude/rules/x.md` (example), `.claude/settings.jsonc` (example),
     `.claude/skillsx/a` and `docs/a.md` are not.
   - `verdeelPaden` puts a path for which `schrijfbaar` returns `false` under `beschermd`, also outside the list.
-  - `verdeelPaden` keeps the order of the input. Test: `test/scripts/bijhalen.test.ts`
+  - `verdeelPaden` keeps the order of the input. Test: `test/scripts/sync.test.ts`
 - **bijhalen/AC-2**: Given `bijhalenArgumenten`:
   - `['main']`, `['terug']` and `['volg', 'origin/x']` are valid.
   - Empty input, an unknown mode, `volg` without a ref, a ref that starts with `-` and an extra argument give the
-    usage message. Test: `test/scripts/bijhalen.test.ts`
+    usage message. Test: `test/scripts/sync.test.ts`
 - **bijhalen/AC-3**: Given `pasWerkmapToe` with an `io` whose `schrijf` fails at the second step. Then afterwards all
   paths are back at their old content or absence, and the error comes through. Without an error all steps are applied.
-  Test: `test/scripts/bijhalen.test.ts`
+  Test: `test/scripts/sync.test.ts`
 - **bijhalen/AC-4**: Given a git fixture with a clean branch. `origin/main` changes `docs/a.md` without a conflict,
   deletes `docs/b.md`, adds `docs/nieuw/c.md` and changes `.claude/skills/s/SKILL.md` (example). When `bijhalen.mjs main`
   runs, then:
@@ -157,36 +157,36 @@ refused by the script up front; that is rare and stays manual work.
   - the index equals the tree of `git merge-tree --write-tree HEAD origin/main`;
   - `docs/a.md`, `docs/b.md` and `docs/nieuw/c.md` have the new state in the worktree;
   - `.claude/skills/s/SKILL.md` (example) still has the old content in the worktree;
-  - the block names exactly that one path, and the tmp file has the new content. Test: `test/scripts/bijhalen.test.ts`
+  - the block names exactly that one path, and the tmp file has the new content. Test: `test/scripts/sync.test.ts`
 - **bijhalen/AC-5**: Given the state after AC-4 in which the test has made the protected file equal to the
   tmp file (in the fixture without signing). When `git commit -F <bestand>` runs, then the new commit has
   two parents, the old HEAD and `origin/main`, and as its tree the index from AC-4. Afterwards `git status --porcelain` has no
-  tracked changes. Test: `test/scripts/bijhalen.test.ts`
+  tracked changes. Test: `test/scripts/sync.test.ts`
 - **bijhalen/AC-6**: Given an `origin/main` that gives a conflict with the branch. When `bijhalen.mjs main` runs,
   then:
   - the exit code is 1 and the conflict message names the path;
   - HEAD, the index and the worktree are byte for byte equal to before;
   - there is no `MERGE_HEAD`;
   - on an error of `merge-tree` (for example a different history without a common ancestor) the
-    error message follows and not the conflict message. Test: `test/scripts/bijhalen.test.ts`
+    error message follows and not the conflict message. Test: `test/scripts/sync.test.ts`
 - **bijhalen/AC-7**: Given a dirty worktree, a staged change, a merge in progress, a detached HEAD or a `<ref>` that
   is not a commit. When `main` or `volg` runs, then the exit code is 1 with the matching message and nothing has
   changed. An untracked file on a path that the target does not touch does not count as dirty.
-  Test: `test/scripts/bijhalen.test.ts`
+  Test: `test/scripts/sync.test.ts`
 - **bijhalen/AC-8**: Given an untracked file on a path that the target adds, with content that differs from the target
   (AC-15 covers a byte-equal file). When `main` or `volg` runs, then
   the exit code is 1 with the message about untracked files. Afterwards that file, the index and HEAD are byte for byte
-  equal to before. Test: `test/scripts/bijhalen.test.ts`
+  equal to before. Test: `test/scripts/sync.test.ts`
 - **bijhalen/AC-9**: Given a `<ref>` that is a descendant of HEAD. The ref changes a protected and a regular file,
   deletes a regular file and adds a file in a new directory. When `bijhalen.mjs volg <ref>` runs, then:
   - the branch is on `<ref>` and the index equals the tree of `<ref>`;
   - the regular paths have the new state;
   - the protected file has the old content and is in the block;
   - a `<ref>` equal to HEAD gives `✓ nothing to sync` and changes nothing;
-  - a ref that is not a descendant gives the fast-forward message and changes nothing. Test: `test/scripts/bijhalen.test.ts`
+  - a ref that is not a descendant gives the fast-forward message and changes nothing. Test: `test/scripts/sync.test.ts`
 - **bijhalen/AC-10**: Given a HEAD that is an ancestor of `origin/main`. Then `main` refuses with the pointer to
   `volg origin/main` and changes nothing. If `origin/main` is an ancestor of HEAD, then `main` gives `✓ nothing to sync`
-  with exit code 0 and without `MERGE_HEAD`. Test: `test/scripts/bijhalen.test.ts`
+  with exit code 0 and without `MERGE_HEAD`. Test: `test/scripts/sync.test.ts`
 - **bijhalen/AC-11**: Given the state after AC-4, in which the protected file has already been set to the new content by
   hand. When `bijhalen.mjs terug` runs, then:
   - the exit code is 0;
@@ -198,31 +198,31 @@ refused by the script up front; that is rare and stays manual work.
     message that names that path, and that file, the index and `MERGE_HEAD` are unchanged;
   - if the agent has staged its own change after `main` (the index differs on a writable path from the tree of
     `git merge-tree --write-tree HEAD MERGE_HEAD`), then `terug` refuses with the same message and nothing has changed.
-    Test: `test/scripts/bijhalen.test.ts`
+    Test: `test/scripts/sync.test.ts`
 - **bijhalen/AC-12**: Given a target that only changes the mode of a regular file (`100644` to `100755`). Then
   that file has the executable bit after `main` or `volg` and the worktree does not differ from the index. A symlink on a
   changed writable path gives the symlink message and changes nothing. The script does not touch the tmp subdirectory of an
   earlier run with a different target commit; that of the same target commit it empties first.
-  Test: `test/scripts/bijhalen.test.ts`
+  Test: `test/scripts/sync.test.ts`
 - **bijhalen/AC-13**: Given an untracked symlink in the worktree (`docs/nieuw -> <map buiten de werkmap>`) and a target that
   adds `docs/nieuw/c.md`. When `main` or `volg` runs, then the script refuses with
   `✗ bijhalen refused: a directory on the path is a symlink:` and the path. Nothing is in the directory outside the worktree
   and nothing has changed. No write or delete follows a symlink in an ancestor (R-TOOL-03).
-  Test: `test/scripts/bijhalen.test.ts`
+  Test: `test/scripts/sync.test.ts`
 - **bijhalen/AC-14**: Given a fixture in which step 3 fails (`.git/index.lock` exists) or step 4 fails
   (`.git/refs/heads/<branch>.lock` exists for `volg`, or `MERGE_HEAD` cannot be written for `main`). Then the
   exit code is 1 with `✗ bijhalen: <reason>; everything is restored`, and the worktree, the index, HEAD and `MERGE_HEAD` are
   byte for byte equal to before. A `main` that fails at script level while writing a worktree file gives the message
   `schrijven faalt` and also leaves everything equal. If the reset itself fails, the message names what was not reset
   instead of a raw error. A failing `update-index --refresh` after successful steps does not count as an error.
-  Test: `test/scripts/bijhalen.test.ts`
+  Test: `test/scripts/sync.test.ts`
 - **bijhalen/AC-15**: Given an untracked file on a path that the target adds, with exactly the bytes of the target (a
   failed plain `git merge` in a sandbox leaves such files behind, issue #1248). When `main` or `volg` runs, then
   the script does not refuse: the file becomes tracked with the mode of the target, nothing is lost, and the output ends
   with `Taken over (untracked, byte for byte equal to the target):` and the path per line. With one such file and one
   that differs, the script refuses (AC-8) naming only the differing file, and nothing has changed. A file that is not a
   regular file (a symlink, a directory, a FIFO) counts as differing and is never opened. `terug` applies the same rule to
-  an untracked file equal to HEAD on a path that the merge had deleted. Test: `test/scripts/bijhalen.test.ts`
+  an untracked file equal to HEAD on a path that the merge had deleted. Test: `test/scripts/sync.test.ts`
 
 ## Edge cases
 

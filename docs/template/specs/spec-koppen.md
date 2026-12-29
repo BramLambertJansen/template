@@ -55,11 +55,11 @@ matching `SPEC_BESTAND` that is tracked, as it stands in the worktree.
   that names the spec and the heading and says that a heading that does not apply stays in place with "n/a — reason";
   a mini spec is checked against the mini headings, and a heading that is only in the full template may be missing in a
   mini spec.
-  Test: `test/rails/spec-koppen.test.ts`
+  Test: `test/rails/spec-headings.test.ts`
 - **spec-koppen/AC-2** — Given such a spec with a heading of its template under which, up to the next `## ` heading, only
   whitespace or an HTML comment stands, or only "n.v.t." without a reason (also "n.v.t" or "N.v.t." with only punctuation
   or dashes after it), then the result is red with key `docs:<spec>:kop-leeg:<kop>`. Text under a `### ` subheading
-  counts as content; "n.v.t. — geen database." counts as content. Test: `test/rails/spec-koppen.test.ts`
+  counts as content; "n.v.t. — geen database." counts as content. Test: `test/rails/spec-headings.test.ts`
 - **spec-koppen/AC-3** — AC-1 and AC-2 also apply to a spec that exists at the merge base and is changed: it has an own
   AC item that does not occur there equal after normalization (as ac-toets/AC-2 determines it), or its set of `## `
   lines differs from the one at the merge base; if git recognizes the file as renamed (`git diff -M`), the comparison is
@@ -67,16 +67,16 @@ matching `SPEC_BESTAND` that is tracked, as it stands in the worktree.
   the AC items), that is only renamed, for a spec with
   `status: vervallen` and for files outside `SPEC_BESTAND` (such as `_template.md`, `_mini.md` and `archief/`). Without a
   merge base the rule checks nothing; the existing `zonderBasis` gives the message for that.
-  Test: `test/rails/spec-koppen.test.ts`
+  Test: `test/rails/spec-headings.test.ts`
 - **spec-koppen/AC-4** — The rule runs in `docsKrimp` of `scripts/kit/check-docs.mjs`: a violation is always red and
-  `pnpm ratchet:update` does not take it into `.kit/baseline.json`. Test: `test/rails/spec-koppen.test.ts`
+  `pnpm ratchet:update` does not take it into `.kit/baseline.json`. Test: `test/rails/spec-headings.test.ts`
 - **spec-koppen/AC-5** — The lists `KOPPEN_VOL` and `KOPPEN_MINI` that `scripts/kit/check-docs.mjs` exports are exactly
   the `## ` headings of `docs/specs/_template.md` and `scripts/kit/templates/spec.md.tmpl` (full) and of
   `docs/specs/_mini.md` (mini), as a set (the order may differ); none of those three templates contains the word
   "weglaten" or a sentence with "laat" followed by "weg", and each names "n.v.t. — reden". Also `.claude/agents/architect.md`
   (English, english-conversion-rulebook/AC-14) and `.claude/skills/spec/SKILL.md` (English, english-conversion-rulebook/AC-16),
   which repeat the rule, name "n/a — reason", contain "omit" only as "never omit" and no sentence with "leave" followed by
-  "out". Test: `test/rails/spec-koppen.test.ts`
+  "out". Test: `test/rails/spec-headings.test.ts`
 
 ## Edge cases
 
@@ -99,7 +99,7 @@ matching `SPEC_BESTAND` that is tracked, as it stands in the worktree.
 
 `scripts/kit/check-docs.mjs` (line 23 in the header comment, `docsKrimp`, the exports), `docs/specs/_template.md`,
 `docs/specs/_mini.md`, `scripts/kit/templates/spec.md.tmpl`, skill `spec` steps 1 and 2, R-WORK-07 and R-WORK-18 in
-`docs/framework.md`, `scripts/kit/gates.mjs` (description of `pnpm ratchet`), `test/rails/new-resource-spec-vorm.test.ts`
+`docs/framework.md`, `scripts/kit/gates.mjs` (description of `pnpm ratchet`), `test/rails/new-resource-spec-form.test.ts`
 if it checks the skeleton, a changelog fragment. The texts that name the rule land in the same PR as the build.
 `MINI_KOPPEN` (line 3, five headings, all mini specs) stays unchanged next to `KOPPEN_MINI` (only new or changed),
 so that existing mini specs do not turn red. `check:migrations`, `check:secdef`, `test:db`/policies,
@@ -112,8 +112,8 @@ filled in.
 
 ## Test plan
 
-`test/rails/spec-koppen.test.ts`: per AC a temporary git repository with an `origin/main` (base) and a worktree (head),
-like `test/rails/ac-toets.test.ts`, and `docsKrimp` as entry point; AC-5 reads the three templates from the repo. Per AC at
+`test/rails/spec-headings.test.ts`: per AC a temporary git repository with an `origin/main` (base) and a worktree (head),
+like `test/rails/ac-check.test.ts`, and `docsKrimp` as entry point; AC-5 reads the three templates from the repo. Per AC at
 least one failing case that must be red (R-PRIN-04).
 
 ## Open questions

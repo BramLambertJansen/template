@@ -7,9 +7,9 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, test } from 'vitest';
 import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
-import { realNetworkForms } from './netwerkvormen-kit.ts';
-import { FORMS, ROLES, STATE_SETTERS, type Role } from './rolhek-aanvalscorpus.ts';
-import { PATH_CORPUS, type Row } from './rolhek-padcorpus.ts';
+import { realNetworkForms } from './network-forms-kit.ts';
+import { FORMS, ROLES, STATE_SETTERS, type Role } from './role-gate-attack-corpus.ts';
+import { PATH_CORPUS, type Row } from './role-gate-path-corpus.ts';
 import { unsafeCast } from '../../src/core/shared/unsafe-cast.ts';
 
 const config = loadConfig(readFileSync(path.resolve(import.meta.dirname, '../../.claude/gates.json'), 'utf8'));

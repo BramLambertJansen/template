@@ -1,6 +1,6 @@
 // Pure parts of scripts/kit/feiten.mjs: caps for ADRs and specs, next numbers, the phases of the DoD and the text
 // rendering.
-// No file access, so test/scripts/feiten.test.ts can test them with input as text.
+// No file access, so test/scripts/facts.test.ts can test them with input as text.
 
 /** @typedef {{ number: string, title: string, status: string }} Adr */
 /** @typedef {{ spec: string, status: string }} Spec */

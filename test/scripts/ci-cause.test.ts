@@ -64,8 +64,8 @@ const AC20 = 'english-conversion-comments/AC-20';
 const AC21 = 'english-conversion-strings/AC-21: part O against its fixture > english-conversion-strings/AC-21';
 const UNIT = [
   'test/scripts/english-comments-o.test.ts:285:83',
-  `  unit  test/scripts/english-comments-o.test.ts > ${AC20}: the head against the part O fixture > ${AC20}: test/rails/check-schillen.test.ts still names its AC ids of the base`,
-  "  AssertionError: test/rails/check-schillen.test.ts: AC ids named at the base but no longer named: expected [ 'english-conversion-rulebook/AC-16' ] to deeply equal []",
+  `  unit  test/scripts/english-comments-o.test.ts > ${AC20}: the head against the part O fixture > ${AC20}: test/rails/check-shells.test.ts still names its AC ids of the base`,
+  "  AssertionError: test/rails/check-shells.test.ts: AC ids named at the base but no longer named: expected [ 'english-conversion-rulebook/AC-16' ] to deeply equal []",
   '  - []',
   '  + [',
   '  +   "english-conversion-rulebook/AC-16",',
@@ -75,14 +75,14 @@ const UNIT = [
   '  AssertionError: expected [ Array(1) ] to deeply equal []',
   '  - []',
   '  + [',
-  '  +   "test/rails/check-schillen.test.ts: kept parsed-dutch entry gone: english-conversion-rulebook/AC-16: nieuw-scherm still quotes \\"Een tweede schil\\" together with docs/gouden-pad.md",',
+  '  +   "test/rails/check-shells.test.ts: kept parsed-dutch entry gone: english-conversion-rulebook/AC-16: nieuw-scherm still quotes \\"Een tweede schil\\" together with docs/gouden-pad.md",',
   '  + ]',
   'test/scripts/helpers/english-part.ts:402:51',
   `  unit  test/scripts/english-strings-o.test.ts > ${AC21}: no lost finding`,
   '  AssertionError: expected [ Array(1) ] to deeply equal []',
   '  - []',
   '  + [',
-  '  +   "test/rails/check-schillen.test.ts: english-conversion-rulebook/AC-16 lost",',
+  '  +   "test/rails/check-shells.test.ts: english-conversion-rulebook/AC-16 lost",',
   '  + ]',
 ];
 

@@ -3,7 +3,7 @@ import { chmodSync, cpSync, existsSync, mkdirSync, readdirSync, readFileSync, wr
 import path from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
 import { DEFAULT_PORTS, isFree } from '../../scripts/poorten.mjs';
-import { ENV_EXAMPLE, ROOT, SCRIPT, listen, cleanUp, temporary, freePort } from './nieuwe-app-kit.ts';
+import { ENV_EXAMPLE, ROOT, SCRIPT, listen, cleanUp, temporary, freePort } from './new-app-kit.ts';
 
 // Tests for the port check of scripts/dev.mjs (spec nieuwe-app-script, AC-14), written before the build. The fake
 // `docker` on PATH logs every call; `docker info` succeeds, `docker compose …` fails so that a run that passes the

@@ -275,7 +275,7 @@ n/a — parts A to D are built; the shape is in the files that "Also affects" an
   and leaves a row of 30 s ago; `app.consume_rate_limit` works unchanged (rate-limit tests green). Test: `db/tests/rate_limits.sql`
 - **jobs/AC-9** — Integration: in `app.retention` `keep` of `app.rate_limits` equals `RATE_LIMIT_WINDOW_SECONDS`, that of
   `better_auth.session` equals `SESSION_ABSOLUTE_SECONDS`, and that of `better_auth.verification` is `interval '0'` with `time_column` `expiresAt`
-  (`extract(epoch from keep)` compared with the constants). The row for `"rateLimit"` is tested by AC-35 (part D). Test: `test/datapad/retention-limits.int.test.ts`
+  (`extract(epoch from keep)` compared with the constants). The row for `"rateLimit"` is tested by AC-35 (part D). Test: `test/data-path/retention-limits.int.test.ts`
 - **jobs/AC-10** — `pnpm new:resource` creates a migration with the row from part A in `app.retention`; the generated migration passes the
   invariant (generator test, `test/rails/new-resource.test.ts`); `pnpm check:snapshot` green. Test: `test/rails/new-resource.test.ts`
 
@@ -298,7 +298,7 @@ n/a — parts A to D are built; the shape is in the files that "Also affects" an
   (startup check, AC-44); with `JOBS_DATABASE_URL` pointing to its own Postgres container (role `app_jobs`) it starts and readiness gives 503
   without the API database (existing behavior), and the other checks of the script still apply. Test: `test/scripts/check-image-inputs.test.ts`
 - **jobs/AC-18** — `docs/operations/rollen.md` exists and names every role from `db/init/01-roles.sql` with the same attributes and
-  timeouts. Test: `test/docs/rollen-runbook.test.ts`
+  timeouts. Test: `test/docs/roles-runbook.test.ts`
 
 ### Part C — runner
 
@@ -377,7 +377,7 @@ n/a — parts A to D are built; the shape is in the files that "Also affects" an
 - **jobs/AC-40** — `MAX_PURGE_BATCH` in `limits.ts` equals the bound in `app.purge_expired`: an integration test calls the function as
   `app_jobs` with `MAX_PURGE_BATCH` (succeeds) and `MAX_PURGE_BATCH + 1` (22023). Test: `test/jobs/purge.int.test.ts`
 - **jobs/AC-41** — `keep` of `better_auth."rateLimit"` in `app.retention` equals `AUTH_RATE_LIMIT_KEEP_SECONDS` (integration), and the
-  rows from AC-9 stay green. Test: `test/datapad/retention-limits.int.test.ts`
+  rows from AC-9 stay green. Test: `test/data-path/retention-limits.int.test.ts`
 - **jobs/AC-42** — `pnpm check:secdef` and `pnpm check:snapshot` green; the two new functions are in the function catalog as `job`; part D
   adds no policy. Test: `db/tests/functies.sql`
 - **jobs/AC-43** — If another transaction holds the lock of `core.purge`, `core.purge` gets `{ ran: false }` for that table, skips
@@ -542,14 +542,14 @@ Evidence matrix (tester writes red before the developer; for a migration one `pn
 | invariant retention catalog, every rule with a deliberate error | pgTAP | `db/tests/invarianten.sql` | AC-4 |
 | `audit_log_definer_delete: …` (0 rows within the retention period, also as `app_migrator`), row trigger without FORCE in a rolled-back transaction, update/truncate closed, allowlists | pgTAP | `db/tests/audit_log.sql`, `db/tests/invarianten.sql` | AC-6, AC-7 |
 | `rate_limits_definer_delete_expired: …` | pgTAP | `db/tests/rate_limits.sql` | AC-8 |
-| `app.retention` equal to `limits.ts` | integration | `test/datapad/retention-limits.int.test.ts` | AC-9, AC-35, AC-41 |
+| `app.retention` equal to `limits.ts` | integration | `test/data-path/retention-limits.int.test.ts` | AC-9, AC-35, AC-41 |
 | generator creates row | unit | `test/rails/new-resource.test.ts` | AC-10 |
 | role attributes, rights, `better_auth` closed, forbidden rights, deliberate grant | pgTAP | `db/tests/app_jobs.sql`, `db/tests/invarianten.sql` | AC-11, AC-12 |
 | class `job` in the catalog, with deliberate errors | pgTAP | `db/tests/functies.sql` | AC-13, AC-42 |
 | `app_jobs` refused on client functions and tables | pgTAP | `db/tests/app_jobs.sql` | AC-14 |
 | env schema `JOBS_DATABASE_URL` and demo password | unit | `src/core/api/env-jobs.test.ts` | AC-15, AC-16 |
 | image stops without jobs connection, starts with its own Postgres | unit (docker stub) + CI job `image` | `test/scripts/check-image-inputs.test.ts`, `scripts/check-image.sh` | AC-17 |
-| runbook names every role with attributes and timeouts | unit | `test/docs/rollen-runbook.test.ts` | AC-18 |
+| runbook names every role with attributes and timeouts | unit | `test/docs/roles-runbook.test.ts` | AC-18 |
 | `withJob`: role, commit, try race, waiting variant with timeout, no collision with hashtext lock, rollback | integration (two connections) | `test/jobs/with-job.int.test.ts` | AC-19 to AC-23 |
 | registry, number range, no overlap, error logged, `runJobsOnce` | unit (fake `withJob`, fake timers) | `src/core/api/jobs/runner.test.ts` | AC-24 to AC-26, AC-28 |
 | fixture app with its own job; startup check before `startServer` | unit | `src/core/api/server/compose-jobs.test.ts` | AC-29, AC-44 |
@@ -562,7 +562,7 @@ Evidence matrix (tester writes red before the developer; for a migration one `pn
 | `purgeExpired()`: sessions (both rules), verifications, rateLimit, 1001 rows in two batches, race, held lock, 60 s rule after purging | integration | `test/jobs/purge-auth.int.test.ts` | AC-34 to AC-38 |
 | round stops after `MAX_PURGE_BATCHES_PER_ROUND` batches | unit (fake batches) | `src/core/api/jobs/drain.test.ts` | AC-37 (unit part) |
 | `rateLimit.window`, version pin `better-auth` 1.7.31 | unit | `src/core/api/auth/purge.test.ts` | AC-36 |
-| `keep` of `"rateLimit"` equal to `AUTH_RATE_LIMIT_KEEP_SECONDS` | integration | `test/datapad/retention-limits.int.test.ts` | AC-41 |
+| `keep` of `"rateLimit"` equal to `AUTH_RATE_LIMIT_KEEP_SECONDS` | integration | `test/data-path/retention-limits.int.test.ts` | AC-41 |
 | secdef, snapshot, policies | `pnpm check:secdef`, `pnpm check:snapshot`, `pnpm test:db` | — | AC-42 |
 
 Gates per part: `pnpm format:check`, `pnpm lint`, `pnpm typecheck`, `pnpm ratchet`, `pnpm test:unit`, `pnpm check:migrations` (A, B, D),

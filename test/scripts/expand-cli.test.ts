@@ -16,10 +16,10 @@ import { argumentsFor } from '../../scripts/kit/pr-verify.mjs';
 import { KINDS, renameMapViolations } from '../../scripts/kit/rename-map.mjs';
 import { makePackage } from '../../scripts/kit/reviewpakket.mjs';
 import { unsafeCast } from '../../src/core/shared/unsafe-cast.ts';
-import { cli as measurementCli, fixture as measurementFixture } from '../rails/meting-semantiek-kit.ts';
+import { cli as measurementCli, fixture as measurementFixture } from '../rails/metrics-semantics-kit.ts';
 import { GATES_TEMPLATE } from '../rails/repo-kit.ts';
 import { runRulesetScript, cleanGhStubUp } from './helpers/gh-stub.ts';
-import { runApp as newAppRun, readResult, makeFixture, psqlLog, cleanUp as newAppCleanUp } from './nieuwe-app-kit.ts';
+import { runApp as newAppRun, readResult, makeFixture, psqlLog, cleanUp as newAppCleanUp } from './new-app-kit.ts';
 import { GIT_ENV } from '../support/git-env.ts';
 
 // Spec english-conversion-expand, deel G, PR 2 (the scripts): AC-19 every flag and subcommand reader gives the same result

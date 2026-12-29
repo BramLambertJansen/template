@@ -1,6 +1,6 @@
 // Spec rolhek-leerpunten/AC-13 to AC-17 (#1347): the comparers and the base read that notice a dropped corpus row. The
 // synthetic cases are in `dropped-rows.test.ts`, the assertions on the real repo in
-// `shell-lezer-differentieel.test.ts`.
+// `shell-reader-differential.test.ts`.
 import { spawnSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -254,9 +254,9 @@ export function baseFile(
 
 const HOOKS = 'test/hooks';
 const CORPUS_MODULES: readonly (readonly [string, readonly string[]])[] = [
-  [`${HOOKS}/rolhek-aanvalscorpus.ts`, ['BASES', 'PERMITTED']],
-  [`${HOOKS}/shell-commentaar-rijen.ts`, ['COMMENT_ROWS']],
-  [`${HOOKS}/rolhek-padcorpus.ts`, ['PATH_CORPUS']],
+  [`${HOOKS}/role-gate-attack-corpus.ts`, ['BASES', 'PERMITTED']],
+  [`${HOOKS}/shell-comment-rows.ts`, ['COMMENT_ROWS']],
+  [`${HOOKS}/role-gate-path-corpus.ts`, ['PATH_CORPUS']],
   [`${HOOKS}/hard-core-rows.ts`, ['HARD_CORE', 'ORDINARY']],
 ];
 

@@ -43,7 +43,7 @@ What the two scripts run is pinned already, word for word: `starter-hollow-scrip
 
 - `check-kit/AC-34` (`test/scripts/starter-assemble.test.ts`): the job names of the workflows on a PR are exactly the required checks. It is red when only one of the two files changes.
 - `check-kit-shared/AC-40` (`test/scripts/check-kit-real.test.ts`): `build` is in its list already. The reason moves from the line `pnpm build` in the workflow to the required check (`tiedScripts` in `scripts/kit/kit-merged.mjs`), so apps lose no freedom.
-- `test/rails/vereiste-checks.test.ts` and `test/rails/ci-in-delen.test.ts` read the template's own `ci.yml`, which does not change.
+- `test/rails/required-checks.test.ts` and `test/rails/ci-in-parts.test.ts` read the template's own `ci.yml`, which does not change.
 
 ## Reuse and UX
 

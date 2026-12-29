@@ -46,7 +46,7 @@ n/a — no external service. No script reads the issues.
 ## Copy the shape of
 
 - `docs/template/specs/english-part-tests-retired.md` — the table of where protection goes, and the form of a withdrawal.
-- `test/scripts/feiten.test.ts` — the cases of the section `fase`.
+- `test/scripts/facts.test.ts` — the cases of the section `fase`.
 
 ## Reuse and UX
 
@@ -70,7 +70,7 @@ No new script, check or dependency. No screen.
 | Target per lint rule for the ESLint suppressions (R-CI-02) | #1884 |
 | Known gaps of the role gate (R-ROLE-10) | The description of each gap moves to `docs/operations/gate-limits.md`, new section "Known gaps in the role gate" (AC-3), merged with what that page says already. The planning words (triggers, "choose per gap", "in a separate PR") go: ticket 94 weighs the gaps |
 | The role gate gives a notice when an agent edits the list of gaps (`schrijven: gate` of the roadmap) | Goes: `docs/operations/gate-limits.md` has no write level. The owner still lands it, and AC-3 keeps the list |
-| An unreadable base is red, never "missing" (lesson #1171) | Stays for the other gates: `test/rails/gate-basis.test.ts`, `test/rails/git-reads-basis.test.ts` |
+| An unreadable base is red, never "missing" (lesson #1171) | Stays for the other gates: `test/rails/gate-base.test.ts`, `test/rails/git-reads-base.test.ts` |
 | `builtReference` reads the old build evidence | Moves to `test/rails/built-reference.test.ts` |
 | Four helpers and a pattern of `check-docs.mjs` work as described | Move to `test/rails/check-docs-helpers.test.ts` (AC-4) |
 
@@ -147,36 +147,36 @@ The owner's yes is needed per row (R-TEST-02); landing the PR is not enough on i
 | 1, delete | `test/rails/roadmap-archive-protection.test.ts` (withdrawn) | CODEOWNERS names the archive | goes with the file |
 | 1, delete | `test/rails/feiten-specs-roadmap.test.ts` (withdrawn) | the hint on a roadmap id | goes with the hint |
 | 1, delete | `test/scripts/expand-roadmap.test.ts` (withdrawn), with `roadmap-dutch.md`, `cases.json` and `words.json` in `deel-e/`; `variants.json` stays, `bilingual-form.test.ts` reads it | both languages of the roadmap words | goes with the readers |
-| 1, cases out | `test/rails/gebouwd-zonder-nummer.test.ts` (AC-1, and the roadmap half of AC-8), `test/rails/spec-en-bouw.test.ts` (AC-13) | criteria that ADR 0104 withdrew already | nothing is left to protect |
-| 1, cases out | `test/rails/meting-stuurt.test.ts` (AC-7, and `fase` of AC-5) | recalibration; the ceiling on the list of items | goes (OV-2); AC-1 fixes the new output |
-| 1, cases out | `test/rails/gate-basis.test.ts` (roadmap cases of AC-6 and AC-7) | the gate on main | `ac-toets` and the five other gates keep their cases |
-| 1, change | `test/rails/ac-dekking-basis.test.ts` (AC-26) | no base gives no finding of its own | same case without `check:roadmap` |
-| 1, change | `test/scripts/feiten.test.ts` (`fase`) | the phase facts | AC-1 and AC-2 |
-| 1, change | `test/rails/meting-stuurt-leespad.test.ts` (AC-6) | the reading path does not grow with the repo | same test and same limits with only specs and ADRs growing; more extra ADRs than 50, because without the roadmap points the growth is 7.4 KB and the test wants 10 |
-| 1, change | `test/rails/vereiste-checks.test.ts` (AC-3, and english-conversion-rulebook/AC-12) | the first point of the DoD | same test with the new words of that point |
-| 1, change | `test/rails/opleveren-skill.test.ts` (leerlus/AC-9) | the chain of evidence of a lesson | same test without the roadmap step |
-| 1, change | `test/rails/onderdrukkingen-ratchet.test.ts` | the line on the suppressions | same test, new text |
+| 1, cases out | `test/rails/built-without-number.test.ts` (AC-1, and the roadmap half of AC-8), `test/rails/spec-and-build.test.ts` (AC-13) | criteria that ADR 0104 withdrew already | nothing is left to protect |
+| 1, cases out | `test/rails/metrics-steer.test.ts` (AC-7, and `fase` of AC-5) | recalibration; the ceiling on the list of items | goes (OV-2); AC-1 fixes the new output |
+| 1, cases out | `test/rails/gate-base.test.ts` (roadmap cases of AC-6 and AC-7) | the gate on main | `ac-toets` and the five other gates keep their cases |
+| 1, change | `test/rails/ac-coverage-base.test.ts` (AC-26) | no base gives no finding of its own | same case without `check:roadmap` |
+| 1, change | `test/scripts/facts.test.ts` (`fase`) | the phase facts | AC-1 and AC-2 |
+| 1, change | `test/rails/metrics-steer-reading-path.test.ts` (AC-6) | the reading path does not grow with the repo | same test and same limits with only specs and ADRs growing; more extra ADRs than 50, because without the roadmap points the growth is 7.4 KB and the test wants 10 |
+| 1, change | `test/rails/required-checks.test.ts` (AC-3, and english-conversion-rulebook/AC-12) | the first point of the DoD | same test with the new words of that point |
+| 1, change | `test/rails/deliver-skill-text.test.ts` (leerlus/AC-9) | the chain of evidence of a lesson | same test without the roadmap step |
+| 1, change | `test/rails/suppressions-ratchet.test.ts` | the line on the suppressions | same test, new text |
 | 1, change | `test/rails/gates-key-readers.test.ts`, `parser-keywords-recall.json` (read by `parser-keywords-forms.test.ts`), one title in `test/rails/check-docs-scripts.test.ts` | lists of files that read a word or key | without the rows of the removed files and the words that left `feiten-tekst.mjs` |
 | 2, change | `test/scripts/doc-refs.test.ts`, `old-skills.test.ts`, `test/support/build-skill-checks.ts`, `language/exceptions.json` (read by `check-language.test.ts`), `deel-k/cases.json` (read by `expand-rids.test.ts`) | the exception lists | same lists without the two files |
-| 2, change | `test/docs/writing-repo-files.test.ts` (AC-2), `test/hooks/rolhek-voorreview.test.ts` (3 cases) | a path at level `gate` gives a notice and no question | same cases with `docs/nieuwe-app.md`, also level `gate`; in the list of the second file, which has that path already, with `starter/renovate.json` |
-| 2, change | `test/scripts/pr-merge-samenvoegen.test.ts` (7 cases, and 4 samples of a path that is free in an app) | an owner path stops a landing by the main session | same cases with `docs/nieuwe-app.md`: without its row `docs/roadmap.md` falls under `docs/**`, which an agent may land |
+| 2, change | `test/docs/writing-repo-files.test.ts` (AC-2), `test/hooks/role-gate-before-review.test.ts` (3 cases) | a path at level `gate` gives a notice and no question | same cases with `docs/nieuwe-app.md`, also level `gate`; in the list of the second file, which has that path already, with `starter/renovate.json` |
+| 2, change | `test/scripts/pr-merge-joining.test.ts` (7 cases, and 4 samples of a path that is free in an app) | an owner path stops a landing by the main session | same cases with `docs/nieuwe-app.md`: without its row `docs/roadmap.md` falls under `docs/**`, which an agent may land |
 | 2, change | `test/scripts/route.test.ts` (one row of minimum-route/AC-7) | an owner path by default gives no judge line at lite | same row with `docs/nieuwe-app.md`, for the same reason |
-| 2, change | one row of `test/hooks/rolhek-padcorpus.ts`, recorded in `test/hooks/dropped-rows.json` (owner, 28 December 2026) | `sed -i` on a path at level `gate` gives a notice | same row with `docs/nieuwe-app.md` |
-| 2, change | `test/rails/padtabel-gelijkwaardig.test.ts` (padtabel/AC-2; owner, 28 December 2026) | no path becomes looser than the frozen list | skips exactly the two removed files of that list; a file with such a name that comes back is tested again |
+| 2, change | one row of `test/hooks/role-gate-path-corpus.ts`, recorded in `test/hooks/dropped-rows.json` (owner, 28 December 2026) | `sed -i` on a path at level `gate` gives a notice | same row with `docs/nieuwe-app.md` |
+| 2, change | `test/rails/path-table-equivalent.test.ts` (padtabel/AC-2; owner, 28 December 2026) | no path becomes looser than the frozen list | skips exactly the two removed files of that list; a file with such a name that comes back is tested again |
 | 2, change | `test/hooks/follow-up-kit.ts` | helper of other tests | without the loader of the removed check |
 | 2, words only | the title "the skills from the roadmap (without release: phase 3)" in `test/hooks/agents.test.ts` becomes "the skills of the template (without release)"; comments in `refused-word-forms`, `sessionstart-slank`, `check-secdef`, `migratie-volgorde`, `expand-config`, `review-checklists`, `ontwerp-meten`, `expand-rids`, `bundle-budget`, `public`, `e2e/shell.spec.ts` and the seven tests in `src/core/` that name the roadmap | – | no assertion changes |
 
-None of the deleted files is in `.kit/floor.json`. Names that stay on purpose: `docs/roadmap.md` as a sample path in `check-docs-voorreview.test.ts`, `rolhek-railgaten.test.ts` and `document-integrity.test.ts`; the command text `pnpm check:roadmap` in `hard-core-rows.ts`; "Known gaps in the role gate" in `rolhek-aanvalscorpus.test.ts`, which is now the name of the moved section. Sample data that stays: `deel-f/cases.json`, `parser-keywords-hand-list.json` (a frozen sample for the language detector) and `labelled-sample.json`.
+None of the deleted files is in `.kit/floor.json`. Names that stay on purpose: `docs/roadmap.md` as a sample path in `check-docs-before-review.test.ts`, `role-gate-rail-gaps.test.ts` and `document-integrity.test.ts`; the command text `pnpm check:roadmap` in `hard-core-rows.ts`; "Known gaps in the role gate" in `role-gate-attack-corpus.test.ts`, which is now the name of the moved section. Sample data that stays: `deel-f/cases.json`, `parser-keywords-hand-list.json` (a frozen sample for the language detector) and `labelled-sample.json`.
 
 ## Acceptance criteria
 
 That something is gone gets no lasting test (ADR 0100); the Test plan shows it once.
 
-- **roadmap-removed/AC-1** — Given a DoD with the headings `Always`, `Phase 0 — Evidence` and `Phase 3 — Release`, when `faseOverzicht` runs on it, then the result is exactly `regel` with the text under "Texts" and `dod` with `Always · Phase 0 — Evidence · Phase 3 — Release`. Test: `test/scripts/feiten.test.ts`
-- **roadmap-removed/AC-2** — Given no DoD, or one without a `## ` heading, then `dod` is `unknown → read docs/dod.md`. Test: `test/scripts/feiten.test.ts`
+- **roadmap-removed/AC-1** — Given a DoD with the headings `Always`, `Phase 0 — Evidence` and `Phase 3 — Release`, when `faseOverzicht` runs on it, then the result is exactly `regel` with the text under "Texts" and `dod` with `Always · Phase 0 — Evidence · Phase 3 — Release`. Test: `test/scripts/facts.test.ts`
+- **roadmap-removed/AC-2** — Given no DoD, or one without a `## ` heading, then `dod` is `unknown → read docs/dod.md`. Test: `test/scripts/facts.test.ts`
 - **roadmap-removed/AC-3** — `docs/operations/gate-limits.md` has one section `Known gaps in the role gate`, R-ROLE-10 names that page and that section, and the section names each gap of this list, frozen in the test: `--arg-file F`, `gh pr -b x review 1 --comment`, `sed -n`, `\u000a`, `git restore <map>`, awk with `-f`, `node -e`, `curl -K`, `curl -d @file`, `node_modules/.bin`, `-execdir`, `cp -l`, `git checkout <ref> <pad>` without `--`, `core.pager`, `git -C <map>`, `--dump-variables`, `coreutils --coreutils-prog`, `CLAUDE_CODE_REMOTE=`. Test: `test/docs/known-gate-gaps.test.ts`
 - **roadmap-removed/AC-4** — `doelPad`, `looksLikePath`, `pathExists`, `packageScripts` and `SPEC_STATUS` of `scripts/kit/check-docs.mjs` give the results that the last describe of `check-roadmap.test.ts` fixes today, with the same inputs. Test: `test/rails/check-docs-helpers.test.ts`
-- **roadmap-removed/AC-5** — In the real repository `node scripts/kit/feiten.mjs fase` ends with exit 0 and prints under `## fase` exactly the two lines, with the headings of `docs/dod.md`. Test: `test/scripts/feiten.test.ts`
+- **roadmap-removed/AC-5** — In the real repository `node scripts/kit/feiten.mjs fase` ends with exit 0 and prints under `## fase` exactly the two lines, with the headings of `docs/dod.md`. Test: `test/scripts/facts.test.ts`
 
 ## Edge cases
 

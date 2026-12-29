@@ -36,7 +36,7 @@ the test file of the part that builds it.
 
 Building may overlap where the table allows it; merging is serial in the order A, B, C, D, E, F. Files that several
 parts edit: `scripts/kit/ratchet.mjs` (maps `strikt` and `schaduw`; A, B, D, E, F), the `describe.each` list in
-`test/scripts/ratchet-modules-los.test.ts` (A, B, D, E, F), `package.json` (B, C), `.kit/parser-keywords.json` (B, F)
+`test/scripts/ratchet-modules-loose.test.ts` (A, B, D, E, F), `package.json` (B, C), `.kit/parser-keywords.json` (B, F)
 and `docs/english-conversion.md` (every part). After each merge the next open PR brings in `origin/main` with a merge
 commit, never a rebase (R-WORK-12), and gets a fixdiff review of the merge result (R-WORK-11) before its own merge.
 
@@ -86,7 +86,7 @@ Rules for every part:
   existing `ratchet` gate (`scripts/kit/ratchet.mjs:34-61`, maps `schaduw`, `strikt`, `meldingen`); range checks and the
   read-only per-directory table of `check:language` are `pnpm` scripts.
 - Ratchet modules and CLIs are separate files. Each ratchet module, run on its own, exits 1 and names `pnpm ratchet`
-  and itself, and is added to the `describe.each` list in `test/scripts/ratchet-modules-los.test.ts`:
+  and itself, and is added to the `describe.each` list in `test/scripts/ratchet-modules-loose.test.ts`:
   `rename-map` (A), `check-language` (B), `blame-ignore-revs` (D), `glossary` (E), `parser-keywords` (F). The `pnpm`
   scripts call separate entry files: `check:language` runs `node scripts/kit/check-language-cli.mjs` (imports
   `check-language.mjs`); `check:invariance` runs `node scripts/kit/invariance.mjs`, which is a range CLI and not a
@@ -172,7 +172,7 @@ n/a — no external service; all tools read the local git repository only.
 - `scripts/kit/normen.mjs` — `leesLijst` and `doelProbleem` (line 152) for the `old → new` alias lines of deel A.
 - `test/rails/repo-kit.ts` (renamed from the shadow kit by spec schaduwmodus-weg) — temporary git repos with a merge-base for the range tests of deel B, C and D.
 - `test/support/absence.ts` — recognises/allows pairs per pattern (lesson #402) for the corpus of deel B.
-- `test/scripts/ratchet-modules-los.test.ts` — the run-on-its-own contract of every new ratchet module.
+- `test/scripts/ratchet-modules-loose.test.ts` — the run-on-its-own contract of every new ratchet module.
 
 ## Reuse and UX
 
@@ -434,7 +434,7 @@ Deel F — parser keyword scan
 - ADR 0116: clarified in the deel A PR on the language rule before phase 9 (see Goal); written by the main session.
 - `pnpm ratchet`: new strict channels `rename-map` (deel A), `blame-ignore-revs` (deel D), `glossary` (deel E),
   `parser-keywords` (deel F); shadow runner `check-language` (deel B); each of these five modules gets a line in
-  `test/scripts/ratchet-modules-los.test.ts`.
+  `test/scripts/ratchet-modules-loose.test.ts`.
 - `package.json` (`besluit-pr`): `check:language` → `node scripts/kit/check-language-cli.mjs` (deel B) and
   `check:invariance` → `node scripts/kit/invariance.mjs` (deel C). `check-docs` compares `pnpm <script>` mentions with
   `package.json`, so docs name them only in the same PR.

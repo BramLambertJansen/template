@@ -3,7 +3,7 @@ import { mkdirSync, readFileSync, rmSync } from 'node:fs';
 import path from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
 import { GIT_ENV } from '../support/git-env.ts';
-import { git, newDir, ROOT, write } from './app-padtabel-fixture.ts';
+import { git, newDir, ROOT, write } from './app-path-table-fixture.ts';
 
 // Spec pr-body-preflight: `pnpm pr:preflight <route> <body-file>` in a real temporary repository (cwd), as template
 // (with `onderhoud`) and as app. Every run gets an explicit environment: CI sets PR_BODY and GITHUB_EVENT_NAME itself.

@@ -33,7 +33,7 @@ n/a for `docs/gouden-pad.md` — no app code. Shapes in this repository:
 
 - `starter/hooks/guard.mjs` — `bracketClass`, `globSource`, `pathspecRegex`, `relReason`, `globHitsSecret` and `braceWords`, which change; the refusal in `listWords` for braces that the guard does not read
 - `test/starter/guard-lost-refusals.test.ts` — rows of commands per verdict, with a fake environment
-- `test/hooks/shell-glob-klasse-bash.test.ts` — a comparison with real bash
+- `test/hooks/shell-glob-class-bash.test.ts` — a comparison with real bash
 
 ## Reuse and UX
 
@@ -139,7 +139,7 @@ The other refusals, and those of an MCP tool, keep their texts.
 - `test/starter/guard-brackets.test.ts`. No existing test row changes its verdict.
 - `docs/plans/backlog/starter-design.md`: the bullet on `git`, `gh` and redirect targets gets one sentence on how a bracket is read, with the name of this spec.
 - A changelog fragment in `docs/template-changelog.d/` with `kind: changed`, without `### Bij een update`: the hook is a kit file and an app has nothing to do.
-- No change in `rails/hooks/`: the reader of the kit has its own rule for these forms (`test/hooks/shell-glob-klasse-bash.test.ts`), and the role gate refuses an unquoted named class. No change in `starter/scripts/kit/pr-merge.mjs` either: a CODEOWNERS pattern has no brackets.
+- No change in `rails/hooks/`: the reader of the kit has its own rule for these forms (`test/hooks/shell-glob-class-bash.test.ts`), and the role gate refuses an unquoted named class. No change in `starter/scripts/kit/pr-merge.mjs` either: a CODEOWNERS pattern has no brackets.
 
 ## Out of scope
 
@@ -150,7 +150,7 @@ The other refusals, and those of an MCP tool, keep their texts.
 
 1. The tester writes AC-1 to AC-21 and reports the first run to the main session.
 2. The developer builds until `pnpm exec vitest run test/starter` is green, and updates the design and the changelog fragment.
-3. AC-13 needs bash 4 or later and skips on an older one, as `test/hooks/shell-glob-klasse-bash.test.ts` does; CI has it.
+3. AC-13 needs bash 4 or later and skips on an older one, as `test/hooks/shell-glob-class-bash.test.ts` does; CI has it.
 4. Two extra readers, the `reviewer` and the skill `security-review` look at the exact head; the owner lands the PR.
 
 ## Open questions

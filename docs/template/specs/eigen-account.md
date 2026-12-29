@@ -248,11 +248,11 @@ n/a — built before this heading was in the template; the shape follows `docs/g
 - **eigen-account/AC-11** — Given an anonymous visitor or another signed-in user, when they open a confirmation link and click "Bevestigen",
   then nothing changes (anonymous: first `/login`; other user: `EMAIL_LINK_INVALID`). Test: `e2e/eigen-account-deel2.spec.ts`
 - **eigen-account/AC-12** — Given a signed-in user, when they call `/api/auth/change-password` without `revokeOtherSessions` or with
-  `false`, then `VALIDATION` and the password and other sessions stay unchanged. Test: `test/api/eigen-account.int.test.ts`
+  `false`, then `VALIDATION` and the password and other sessions stay unchanged. Test: `test/api/own-account.int.test.ts`
 - **eigen-account/AC-13** — Given an anonymous visitor, when they call `/api/auth/send-verification-email` with the address of an
-  invited account, then 404 and no mail; `/api/auth/verify-email` and `/api/auth/update-session` also give 404. Test: `test/api/eigen-account.int.test.ts`
+  invited account, then 404 and no mail; `/api/auth/verify-email` and `/api/auth/update-session` also give 404. Test: `test/api/own-account.int.test.ts`
 - **eigen-account/AC-14** — Given a user with TOTP and a session with strength `password`, when they call `/change-password` or `/change-email`,
-  then `MFA_REQUIRED` and nothing changes. Test: `test/api/eigen-account.int.test.ts`
+  then `MFA_REQUIRED` and nothing changes. Test: `test/api/own-account.int.test.ts`
 - **eigen-account/AC-15** — Given a signed-in `user`, when they request `GET /api/me` and `GET /api/me/sessions`, then the response has
   exactly the English keys `id`, `name`, `email`, `role`, `twoFactor` and `staySignedIn` (since spec stay-signed-in) and per session `id`, `device`, `createdAt`, `lastActiveAt`, `current`
   (ADR 0116, glossary); and `PATCH /api/me` with `{ name }` succeeds, with the old key `{ naam }` it fails with `VALIDATION` and the name stays
@@ -333,7 +333,7 @@ n/a — built before this heading was in the template; the shape follows `docs/g
 - **eigen-account/AC-43** — Given a user agent with markup or other text around a known browser and system, when `describeDevice` reads it, then it
   gives only the two fixed names. Test: `src/core/api/auth/user-agent.test.ts`
 - **eigen-account/AC-44** — Given a session from Firefox on Windows and one without a user agent, when the user calls `GET /api/me/sessions`, then the
-  first has `device` `Firefox, Windows` and the second has the key `device` with the value `null`. Test: `test/api/eigen-account-deel2.int.test.ts`
+  first has `device` `Firefox, Windows` and the second has the key `device` with the value `null`. Test: `test/api/own-account-part2.int.test.ts`
 - **eigen-account/AC-45** — The contract `sessionItem` accepts a text and `null` for `device`, and refuses an item without `device` or with a value that is
   neither. Test: `src/core/shared/account/me-sessions.test.ts`
 - **eigen-account/AC-46** — Given a session with `device` `null`, when the list of sessions shows, then the cell of its row holds `unknownDevice` of the set, in
@@ -463,7 +463,7 @@ A reset token that the database cannot read:
     its own caller of `/api/me/sessions` handles `null` and no longer looks for " op " or "Onbekend apparaat". An `unknownDevice` that an app
     overrides now also shows in the list. Changelog fragment with "Bij een update".
   - Existing tests that change, because the value changes (R-TEST-02): `user-agent.test.ts` (names with a comma, `null`, and the hostile case
-    compares the exact value instead of a length), `user-agent-ios.test.ts` (names with a comma) and `test/api/eigen-account-deel2.int.test.ts`
+    compares the exact value instead of a length), `user-agent-ios.test.ts` (names with a comma) and `test/api/own-account-part2.int.test.ts`
     (its own schema takes `null`, the case on the device, and the text of the mail for a taken address, now whole from `mailTexts`). Tests with a made-up `device` such as `Chrome op Windows` stay as they are: to the
     web it is any text, and `src/web/account-deel2.test.tsx` passing unchanged shows that a known device needs no change in the web.
 - **English names of the confirmation (AC-50 to AC-56):** `confirmEmailContract` in `src/core/shared/account/contracts.ts`, `createConfirmEmailRoute` in
@@ -475,7 +475,7 @@ A reset token that the database cannot read:
     accountbeheer AC-61 to AC-63); the export names stay open.
   - Existing tests that change, names only and no assertion weaker (R-TEST-02). Path and answer: `me-sessions.test.ts` and `contracts.test.ts` in
     `src/core/shared/account/`, `email-confirm-page.test.tsx`, `src/web/account-deel2.test.tsx`, `test/api/account-mail-failure.int.test.ts`,
-    `test/api/eigen-account-deel2.int.test.ts`, `test/auth/eenmalig.int.test.ts`, `test/auth/stay-signed-in-role.int.test.ts`. Only the path:
+    `test/api/own-account-part2.int.test.ts`, `test/auth/one-time.int.test.ts`, `test/auth/stay-signed-in-role.int.test.ts`. Only the path:
     `src/core/api/account/registry.test.ts`, `src/web/email-change-mail-failure.test.tsx`, `test/api/end-open-access-harness.ts`,
     `test/auth/session-read-failure.int.test.ts`, `test/security/resources.ts`, `test/security/app-parts-template.test.ts`, `test/scripts/facts-route-source.test.ts`. Only the value `new`:
     `src/core/api/auth/runtime-warning-log.test.ts`. `e2e/eigen-account-deel2.spec.ts` stays as it is and proves the whole flow.

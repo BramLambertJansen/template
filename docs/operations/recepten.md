@@ -7,7 +7,7 @@ Local means Claude Code on your machine, cloud means claude.ai/code (`CLAUDE_COD
 Run each command alone. No trailing pipe, redirect or `&&`, except the required `&&` in "New branch".
 `pnpm ratchet` checks the card and every `SKILL.md` code block against the role gate and `permissions.deny`
 (`docs:recept-rolhek`, [agent-recepten](../template/specs/agent-recepten.md)).
-`test/rails/docs-codeblok-rolhek.test.ts` checks blocks in `docs/**` and `.claude/skills/**` (cloud-netwerkvorm/AC-17).
+`test/rails/docs-code-block-role-gate.test.ts` checks blocks in `docs/**` and `.claude/skills/**` (cloud-netwerkvorm/AC-17).
 Place `<!-- terminal: eigenaar -->` immediately above owner-only terminal blocks in docs. This exception never
 applies to agent commands or skills.
 

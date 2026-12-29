@@ -2,7 +2,7 @@
 // network. A run is one session: the main transcript and its subagents together. A GitHub call is a Bash command starting
 // with `gh`, `pnpm pr:` or `pnpm issue:`, or a tool of a GitHub MCP server; a git form is a Bash command starting with
 // `git`. A call that the role gate refused counts as one refusal; a call that was not refused and repeats the same command
-// after a failure, in the same transcript, counts as one retry. Tested in test/rails/meting-tokens-github.test.ts.
+// after a failure, in the same transcript, counts as one retry. Tested in test/rails/metrics-tokens-github.test.ts.
 import { Buffer } from 'node:buffer';
 import { githubToolName } from '../../rails/hooks/lib/replaced-forms.mjs';
 import { fieldOf } from './veld.mjs';

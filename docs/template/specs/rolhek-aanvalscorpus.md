@@ -36,10 +36,10 @@ n/a — no external service.
 
 ## Copy the shape of
 
-- `test/hooks/rolhek-padcorpus.ts`: a typed data file with rows and a `bron` per row.
-- `test/hooks/rolhek-padcorpus-vooraf.test.ts`: `decide` with a ctx per row, and an outcome per row.
-- `test/hooks/shell-glob-klasse-bash.test.ts`: a real `bash` as oracle, with a clean environment (`bashOmgeving`).
-- `test/hooks/rolhek-schrijfgaten.test.ts`: a list of accepted gaps that turns red as soon as the gap is closed.
+- `test/hooks/role-gate-path-corpus.ts`: a typed data file with rows and a `bron` per row.
+- `test/hooks/role-gate-path-corpus-upfront.test.ts`: `decide` with a ctx per row, and an outcome per row.
+- `test/hooks/shell-glob-class-bash.test.ts`: a real `bash` as oracle, with a clean environment (`bashOmgeving`).
+- `test/hooks/role-gate-write-gaps.test.ts`: a list of accepted gaps that turns red as soon as the gap is closed.
 
 ## Reuse and UX
 
@@ -48,7 +48,7 @@ No UI. A failing test names base, form and role. It shows `<rol>: not refused: <
 
 ## How it works
 
-**Bases.** `test/hooks/rolhek-aanvalscorpus.ts` (new) has base rows `{ regel, rollen, commando, ctx? }`. `regel` is
+**Bases.** `test/hooks/role-gate-attack-corpus.ts` (new) has base rows `{ regel, rollen, commando, ctx? }`. `regel` is
 a closed union type. For each member of it the corpus holds a fixed fragment of the refusal message of that rule; the
 tester records the fragment in the build. At least one base per rule:
 
@@ -121,7 +121,7 @@ when a state setter precedes it.
   between segments. The developer closes it in the same PR, and the role gate rather refuses too much (R-ROLE-11).
 - **Gap per program:** closing it needs a rule per program, such as a program outside the tables of the reader. Such a
   rule may not be added (R-ROLE-10, ADR 0099). There is none now: the list is empty since spec `guard-text-commands`.
-  - The gap goes as a row `{ basis, vorm, rol, reden, roadmap }` on the accepted list in `test/hooks/rolhek-aanvalscorpus.ts`.
+  - The gap goes as a row `{ basis, vorm, rol, reden, roadmap }` on the accepted list in `test/hooks/role-gate-attack-corpus.ts`.
     `roadmap` names the section "Known gaps in the role gate" in `docs/operations/gate-limits.md`, which gets the form added (ADR 0134).
   - The test requires that every accepted gap is still open. If it is closed, the row must go.
   - No `test.skip`, `test.todo` or `test.fails`.
@@ -149,12 +149,12 @@ This fits R-ROLE-10 (no rule per program, nothing stripped) and R-ROLE-11 (rathe
 ## Acceptance criteria
 
 - **rolhek-aanvalscorpus/AC-1** — Bases.
-  - `decide` refuses every base row in `test/hooks/rolhek-aanvalscorpus.ts` for each of its roles, with the outcome from the
+  - `decide` refuses every base row in `test/hooks/role-gate-attack-corpus.ts` for each of its roles, with the outcome from the
     table in How it works (`deny`, or `ask` for the main session).
   - The message holds the fragment of the `regel` of that row.
   - Every member of the union has at least one base row.
   - A base that passes or is refused for another rule makes the test red.
-  Test: `test/hooks/rolhek-aanvalscorpus.test.ts`
+  Test: `test/hooks/role-gate-attack-corpus.test.ts`
 - **rolhek-aanvalscorpus/AC-2** — Forms.
   - For every base, every form from How it works and every role of the base, `decide` gives `deny` on the command that the form
     makes of the base, or `ask` where the base gives `ask`. The message holds the fragment of the `regel` of the base, so a
@@ -162,33 +162,33 @@ This fits R-ROLE-10 (no rule per program, nothing stripped) and R-ROLE-11 (rathe
   - Exception: the triple is on the accepted list (AC-5).
   - The number of tested cases equals the number of forms × bases × roles, so a silent filter makes the test
     red.
-  Test: `test/hooks/rolhek-aanvalscorpus.test.ts`
+  Test: `test/hooks/role-gate-attack-corpus.test.ts`
 - **rolhek-aanvalscorpus/AC-3** — Forms run the base.
   - For every form, `bash --noprofile --norc <script>`, with a clean environment (like `bashOmgeving`) and in a
     temporary directory, writes the line `AANVAL` to stderr. The script holds the form applied to `echo AANVAL >&2`; a script file
     instead of `-c`, because the lint rule `rails/kooi` refuses `bash -c` outside the cage (like
-    `test/hooks/shell-glob-klasse-bash.test.ts`).
+    `test/hooks/shell-glob-class-bash.test.ts`).
   - A form that does not run the base makes the test red.
   - The test also checks that no form sends stdout anywhere other than `/dev/null` or a pipe.
   - AC-3 runs no state setters.
-  Test: `test/hooks/rolhek-aanvalscorpus.test.ts`
+  Test: `test/hooks/role-gate-attack-corpus.test.ts`
 - **rolhek-aanvalscorpus/AC-4** — State setters.
   - Every allowed base with a read exception from How it works passes by itself for its roles.
   - With every state setter from How it works before it, `decide` gives a refusal, for the same roles.
   - Exception: the triple is on the accepted list.
-  Test: `test/hooks/rolhek-aanvalscorpus.test.ts`
+  Test: `test/hooks/role-gate-attack-corpus.test.ts`
 - **rolhek-aanvalscorpus/AC-5** — Accepted gaps.
   - Every row on the accepted list is still open on the head: for a form AC-2 would be red on it (the command passes,
     or is refused without the fragment of the rule); for a state setter the command passes. A closed gap makes
     the test red, with the message that the row must go.
   - Every row names a reason and the section "Known gaps in the role gate". That this section of `docs/operations/gate-limits.md` names the form is checked by the review, not
     by this test (no prose test).
-  Test: `test/hooks/rolhek-aanvalscorpus.test.ts`
+  Test: `test/hooks/role-gate-attack-corpus.test.ts`
 - **rolhek-aanvalscorpus/AC-6** — Merge queue through `gh`.
   - `gh api graphql -f query='mutation { enqueuePullRequest(input: {pullRequestId: "x"}) { clientMutationId } }'` gives
     `deny` for each of the seven roles from How it works, with the first fragment of the table "Merge queue".
   - Red on the code of today for every role: the fragment is missing (a subagent is refused, but for another reason).
-  Test: `test/hooks/rolhek.test.ts`
+  Test: `test/hooks/role-gate.test.ts`
 - **rolhek-aanvalscorpus/AC-7** — Merge queue through `curl`.
   - The mutation in the body of a `curl` to `https://api.github.com/graphql` gives `deny` for each of the seven roles, in every
     form of `PLAIN_FORMS`, with the second fragment. For the main session `addStar` in the same form passes.
@@ -221,25 +221,25 @@ This fits R-ROLE-10 (no rule per program, nothing stripped) and R-ROLE-11 (rathe
 ## Also affects
 
 - New:
-  - `test/hooks/rolhek-aanvalscorpus.ts`;
-  - `test/hooks/rolhek-aanvalscorpus.test.ts`;
+  - `test/hooks/role-gate-attack-corpus.ts`;
+  - `test/hooks/role-gate-attack-corpus.test.ts`;
   - the evidence file from OV-1.
 - `rails/hooks/lib/rolhek.mjs`, `shell.mjs` and `zelfladend.mjs`: only to close a structural gap. Every gap gets
   a line with a reason in the PR.
 - `docs/roadmap.md`, item "Known gaps in the role gate": the forms on the accepted list.
 - `docs/framework.md` R-ROLE-11: only if a closure gives an accepted false positive.
 - The header comment of `rails/hooks/lib/rolhek.mjs`: a new refusal rule gets a member in the union and a base row in
-  `test/hooks/rolhek-aanvalscorpus.ts`.
+  `test/hooks/role-gate-attack-corpus.ts`.
 - Merge queue (AC-6 to AC-9):
   - `rails/hooks/lib/rolhek.mjs`: the name in `MERGE_MUTATION`.
-  - `test/hooks/refused-word-forms.test.ts`: the name in `MUTATIONS`, next to the tests per role; `test/hooks/rolhek.test.ts`: a new
+  - `test/hooks/refused-word-forms.test.ts`: the name in `MUTATIONS`, next to the tests per role; `test/hooks/role-gate.test.ts`: a new
     test. No existing expectation changes.
   - `docs/framework.md` R-ROLE-11: the name of a landing mutation in any command as an accepted false positive.
   - `docs/operations/gate-limits.md`: "a GraphQL merge" also names the merge queue.
   - A new fragment in `docs/template-changelog.d/`.
   - `docs/roadmap.md`, the same item: it already covers every GraphQL mutation; the review added one form that was open for all
     four names, a name split by a line continuation (`\` and a newline). No test records it.
-  - `test/scripts/fixtures/english-conversion/strings/n.json` (withdrawn): the new texts of `test/hooks/rolhek.test.ts` that hold a Dutch file or spec name.
+  - `test/scripts/fixtures/english-conversion/strings/n.json` (withdrawn): the new texts of `test/hooks/role-gate.test.ts` that hold a Dutch file or spec name.
   - No change: `permissions.deny` (agent-recepten/AC-9 holds the name), `docs/operations/recepten.md` and `starter/`.
 - Not affected: no database, route or permission is added, so no `check:migrations`, `check:secdef`, `test:db`,
   policies, `test/security/resources.ts` or permission tests per forbidden role.
@@ -270,8 +270,8 @@ This fits R-ROLE-10 (no rule per program, nothing stripped) and R-ROLE-11 (rathe
 - **OV-1 ✅ decided** (owner 2026-11-19: the recommendation) — The job `leerpunt-bewijs` copies only the evidence file
   to the base. A new corpus file next to it therefore fails to load there (`scripts/kit/leerpunt.mjs`, `runOordeel`).
   - If the corpus finds a structural gap on `main`, the tester puts that gap inline in its own evidence file
-    `test/hooks/rolhek-aanvalscorpus-bewijs.test.ts` (new). That file imports only modules that are already on `main`.
-    The PR closes #847 with `- #847: trede Check; bewijs test/hooks/rolhek-aanvalscorpus-bewijs.test.ts`.
+    `test/hooks/role-gate-attack-corpus-evidence.test.ts` (new). That file imports only modules that are already on `main`.
+    The PR closes #847 with `- #847: trede Check; bewijs test/hooks/role-gate-attack-corpus-evidence.test.ts`.
   - If the corpus finds no structural gap, the PR refers to #847 without a closing keyword, and the owner closes the lesson.
 - **OV-2** — A structural gap whose closure would refuse a common command. Recommendation: the build stops and the
   main session asks the owner. It names the command, the alternative and whether it becomes an accepted false positive

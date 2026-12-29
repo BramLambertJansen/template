@@ -147,32 +147,32 @@
       "count": 1
     }
   },
-  "test/hooks/hooks-van-main.test.ts": {
+  "test/hooks/hooks-from-main.test.ts": {
     "rails/negatieve-tabel": {
       "count": 1
     }
   },
-  "test/hooks/meting.test.ts": {
+  "test/hooks/metrics.test.ts": {
     "rails/afwezigheid": {
       "count": 2
     }
   },
-  "test/hooks/rolhek-beslisroute.test.ts": {
+  "test/hooks/role-gate-decision-route.test.ts": {
     "rails/afwezigheid": {
       "count": 2
     }
   },
-  "test/hooks/rolhek-git-map.test.ts": {
+  "test/hooks/role-gate-git-map.test.ts": {
     "rails/afwezigheid": {
       "count": 2
     }
   },
-  "test/hooks/rolhek-onderhoud.test.ts": {
+  "test/hooks/role-gate-maintenance.test.ts": {
     "rails/afwezigheid": {
       "count": 1
     }
   },
-  "test/hooks/rolhek-pr-merge.test.ts": {
+  "test/hooks/role-gate-pr-merge.test.ts": {
     "rails/negatieve-tabel": {
       "count": 2
     }
@@ -182,27 +182,27 @@
       "count": 6
     }
   },
-  "test/hooks/statusregel.test.ts": {
+  "test/hooks/status-line.test.ts": {
     "rails/afwezigheid": {
       "count": 1
     }
   },
-  "test/rails/archief-check-docs.test.ts": {
+  "test/rails/archive-check-docs.test.ts": {
     "rails/afwezigheid": {
       "count": 1
     }
   },
-  "test/rails/leerpunt-sjabloon.test.ts": {
+  "test/rails/lesson-template.test.ts": {
     "rails/afwezigheid": {
       "count": 1
     }
   },
-  "test/rails/leesbudget-instructies.test.ts": {
+  "test/rails/reading-budget-instructions.test.ts": {
     "rails/afwezigheid": {
       "count": 1
     }
   },
-  "test/rails/leesbudget.test.ts": {
+  "test/rails/reading-budget.test.ts": {
     "rails/afwezigheid": {
       "count": 2
     },
@@ -210,32 +210,32 @@
       "count": 1
     }
   },
-  "test/rails/meting-eventketen.test.ts": {
+  "test/rails/metrics-event-chain.test.ts": {
     "rails/afwezigheid": {
       "count": 1
     }
   },
-  "test/rails/meting-kerncijfers-pr-tabel.test.ts": {
+  "test/rails/metrics-key-figures-pr-table.test.ts": {
     "rails/afwezigheid": {
       "count": 1
     }
   },
-  "test/rails/meting-labels.test.ts": {
+  "test/rails/metrics-labels.test.ts": {
     "rails/afwezigheid": {
       "count": 3
     }
   },
-  "test/rails/meting-sandbox-werkstraat.test.ts": {
+  "test/rails/metrics-sandbox-workflow.test.ts": {
     "rails/afwezigheid": {
       "count": 1
     }
   },
-  "test/rails/meting-volume.test.ts": {
+  "test/rails/metrics-volume.test.ts": {
     "rails/afwezigheid": {
       "count": 1
     }
   },
-  "test/rails/new-resource-lijst.test.ts": {
+  "test/rails/new-resource-list.test.ts": {
     "rails/afwezigheid": {
       "count": 2
     },
@@ -243,12 +243,12 @@
       "count": 1
     }
   },
-  "test/rails/new-resource-spec-vorm.test.ts": {
+  "test/rails/new-resource-spec-form.test.ts": {
     "rails/afwezigheid": {
       "count": 1
     }
   },
-  "test/rails/samenhang-checks-rollen.test.ts": {
+  "test/rails/coherence-checks-roles.test.ts": {
     "rails/afwezigheid": {
       "count": 1
     }
@@ -258,7 +258,7 @@
       "count": 1
     }
   },
-  "test/rails/spec-en-bouw.test.ts": {
+  "test/rails/spec-and-build.test.ts": {
     "rails/afwezigheid": {
       "count": 1
     }
@@ -283,7 +283,7 @@
       "count": 2
     }
   },
-  "test/ui/semantische-tokens.test.ts": {
+  "test/ui/semantic-tokens.test.ts": {
     "rails/afwezigheid": {
       "count": 1
     }

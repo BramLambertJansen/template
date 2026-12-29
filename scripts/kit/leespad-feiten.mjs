@@ -6,7 +6,7 @@
 // together count once; one `--alle` applies to the whole. `specs`, `adr` and `fase` come from the reader (worktree or
 // base), the sections from code and the line `next` of `adr` always from the worktree, so they drop out of the
 // difference with the base.
-// Tested in test/rails/meting-stuurt-leespad.test.ts.
+// Tested in test/rails/metrics-steer-reading-path.test.ts.
 import { Buffer } from 'node:buffer';
 import { canonical, pairAlternation } from '../../rails/hooks/lib/bilingual.mjs';
 

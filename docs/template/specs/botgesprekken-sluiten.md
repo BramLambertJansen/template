@@ -44,9 +44,9 @@ n/a — no external service of the app: the script reads and resolves review con
   `bestandOp`, `gh` and `ZONDER_BIN` (now from `github-evidence.mjs`; exporting is allowed; `beschermdPad` uses `padRedenen` itself). `nummerUit(args, script =
   'pr:merge')` gets a second parameter for the usage line (`Usage: pnpm <script> <nummer>`); without that parameter
   the message stays the same.
-- `test/scripts/pr-merge-samenvoegen.test.ts` — unit tests with a fake API; per reason no write action.
-- `test/hooks/rolhek-pr-merge.test.ts` — table test of the role gate rule, per role and per form.
-- `test/hooks/rolhek-gh-allowlist.test.ts` — spellings of `gh api` (`--raw-field`, `-F x=@-`, `command gh`,
+- `test/scripts/pr-merge-joining.test.ts` — unit tests with a fake API; per reason no write action.
+- `test/hooks/role-gate-pr-merge.test.ts` — table test of the role gate rule, per role and per form.
+- `test/hooks/role-gate-gh-allowlist.test.ts` — spellings of `gh api` (`--raw-field`, `-F x=@-`, `command gh`,
   `/usr/bin/gh`, `--repo=o/r`).
 - `test/support/negative-table.ts` — `expectNegativeTable` for the negative tables.
 - `docs/template/specs/agent-samenvoegen.md` — structure of this spec.
@@ -148,22 +148,22 @@ On stdout, after the checks:
   outside the root: deny with `pnpm pr:resolve only from the repo root, with mode "niet-kritiek" in the anchor and scripts,
   rails and host files (package.json, .npmrc, …) equal to the anchor (ADR 0098)`. Every subagent (developer, tester,
   architect, reviewer, unknown): deny with `Only the main session resolves conversations via pnpm pr:resolve (ADR
-  0098)`. Test: `test/hooks/rolhek-gesprekken-sluiten.test.ts`
+  0098)`. Test: `test/hooks/role-gate-conversations-close.test.ts`
 - **botgesprekken-sluiten/AC-8** — Withdrawn by ADR 0120 (`pnpm pr:reply` replaces the close script). Was: Role gate, other forms: deny with ``The resolve script runs only as exactly `pnpm
   pr:resolve <nummer>` (ADR 0098)`` for the same table as for the merge script with `pr-resolve` and `pr:resolve` instead
   of the merge names (among others `node scripts/kit/pr-resolve.mjs 12`, `pnpm pr:resolve 12 && echo klaar`, `pnpm run
   pr:resolve 12`, `sh -c "pnpm pr:resolve 12"`, `pnpm pr:resolve $(echo 12)`, `node scripts/kit/pr-res*.mjs 12`, `pnpm
-  pr:*ve 12`). Reading stays free: `cat`, `grep` and `git log` on `scripts/kit/pr-resolve.mjs` (withdrawn) give no deny. Test: `test/hooks/rolhek-gesprekken-sluiten.test.ts`
+  pr:*ve 12`). Reading stays free: `cat`, `grep` and `git log` on `scripts/kit/pr-resolve.mjs` (withdrawn) give no deny. Test: `test/hooks/role-gate-conversations-close.test.ts`
 - **botgesprekken-sluiten/AC-9** — Bare mutations closed, for the main session and every subagent, with the existing reason `gh api:
   only the owner sets labels, reviews and statuses`: `gh api graphql -f query='mutation { resolveReviewThread(input:
   {threadId: "x"}) { thread { id } } }'` and the same with `unresolveReviewThread`, `deletePullRequestReviewComment`,
   `updatePullRequestReviewComment`, `minimizeComment` and `unminimizeComment`. The GraphQL pattern of
   `apiWritesSelfReview` gets `minimizeComment` (case-insensitive, so `unminimizeComment` comes along; decided
-  2026-11-18). The existing tests in `test/hooks/rolhek-pr-merge.test.ts` pass unchanged. Test: `test/hooks/rolhek-gesprekken-sluiten.test.ts`
+  2026-11-18). The existing tests in `test/hooks/role-gate-pr-merge.test.ts` pass unchanged. Test: `test/hooks/role-gate-conversations-close.test.ts`
 - **botgesprekken-sluiten/AC-10** — Delete route closed: `ghForbidden` refuses for every role, including the main session, with `gh api: only
   the owner changes or deletes a review comment, for every role (ADR 0098)` every writing call
   (`apiMutates`: a method other than `GET`, or a field or `--input`) whose endpoint from `apiCall` (the normal form of spec
-  gh-endpoint-form) matches `/(?:^|\/)pulls\/+comments\/+[^/?#]+\/*(?:[?#]|$)/i`. Test: `test/hooks/rolhek-gesprekken-sluiten.test.ts`. Table (o/r stands for a
+  gh-endpoint-form) matches `/(?:^|\/)pulls\/+comments\/+[^/?#]+\/*(?:[?#]|$)/i`. Test: `test/hooks/role-gate-conversations-close.test.ts`. Table (o/r stands for a
   repo; "deny" means: this reason is in the deny):
 
   | Form | Main session | Subagent |
@@ -197,14 +197,14 @@ On stdout, after the checks:
   The refusals are in a table via `expectNegativeTable` with the allowed read form as the base.
   For #822 the refusal sees through dot segments, percent escapes and repeated slashes, not in the query or fragment: since spec
   gh-endpoint-form that comes from the normal form. A write with `..` is always refused, as unreadable when it is no comment. A read or a reply to a comment keeps its existing rules.
-  Test: `test/hooks/rolhek-review-comment-path.test.ts`.
+  Test: `test/hooks/role-gate-review-comment-path.test.ts`.
 - **botgesprekken-sluiten/AC-11** — Withdrawn by ADR 0120 (`pnpm pr:reply` replaces the close script). Was: Configuration: `.claude/settings.json` and the fixture
-  `test/rails/fixtures/claude-sandbox-werkstraat/boundaries.json` each have `Bash(pnpm pr:resolve *)` in `permissions.ask`
+  `test/rails/fixtures/claude-sandbox-workflow/boundaries.json` each have `Bash(pnpm pr:resolve *)` in `permissions.ask`
   right after `Bash(pnpm pr:merge *)`, and `pnpm pr:resolve *` in `sandbox.excludedCommands` right after `pnpm pr:merge *` (the
   tests compare with `toEqual`, so in order); no rule in `permissions.allow` names `pr:resolve`;
-  `test/rails/claude-sandbox-werkstraat.test.ts` and `test/rails/excluded-commands.test.ts` pass. `.claude/gates.json` has
+  `test/rails/claude-sandbox-workflow.test.ts` and `test/rails/excluded-commands.test.ts` pass. `.claude/gates.json` has
   `"scripts/kit/pr-resolve.mjs": { "besluit": "besluit-pr" }` and `.github/CODEOWNERS` equals the output of
-  `scripts/kit/codeowners.mjs` (`check-docs`). Test: `test/hooks/rolhek-gesprekken-sluiten.test.ts`
+  `scripts/kit/codeowners.mjs` (`check-docs`). Test: `test/hooks/role-gate-conversations-close.test.ts`
 - **botgesprekken-sluiten/AC-12** — Withdrawn by ADR 0100 (process evidence is not an acceptance criterion). Was: Evidence, not a test; the output is in the thread. (a) In the build PR, after the push:
   `pnpm pr:resolve <nr>` from the main session on the build PR stops with exit 1, `No thread resolved (ADR 0098):` and as the only
   reason `touches a protected path (…)` (the PR touches `scripts/` and `rails/`), without a mutation. The role gate then runs from the
@@ -254,13 +254,13 @@ On stdout, after the checks:
   `minimizeComment` (AC-9); `SELF_REVIEW_API` does not change.
 - `rails/hooks/lib/runner-authority.mjs`: `trustedMerge` and `MERGE_FILES` apply unchanged (the script falls under
   `scripts`, its imports under `scripts` and `rails`); only their comments also name `pnpm pr:resolve` (ADR 0098).
-- Tests: `test/scripts/gesprekken-sluiten.test.ts` (withdrawn) and `test/hooks/rolhek-gesprekken-sluiten.test.ts` (new; names without
+- Tests: `test/scripts/gesprekken-sluiten.test.ts` (withdrawn) and `test/hooks/role-gate-conversations-close.test.ts` (new; names without
   the script name, because the role gate refuses shell text with that name).
 - Protected paths, approval of the owner (2026-11-18): `.claude/gates.json` (the row from AC-11, and in the `$comment` at
   `merge`: the mode also governs `pnpm pr:resolve`, ADR 0098) and `.github/CODEOWNERS` (regenerated with `node
   scripts/kit/codeowners.mjs --schrijf`); `.claude/settings.json` (AC-11, only with Edit in the main session); existing test
-  that changes (R-TEST-02, approval via this spec): the fixture `test/rails/fixtures/claude-sandbox-werkstraat/boundaries.json`,
-  because `test/rails/claude-sandbox-werkstraat.test.ts` compares `permissions.ask` and `excludedCommands` exactly.
+  that changes (R-TEST-02, approval via this spec): the fixture `test/rails/fixtures/claude-sandbox-workflow/boundaries.json`,
+  because `test/rails/claude-sandbox-workflow.test.ts` compares `permissions.ask` and `excludedCommands` exactly.
 - `package.json` (script line; `test/rails/excluded-commands.test.ts` requires it in the same PR).
 - `scripts/kit/check-docs.mjs`: the comment at `mergeModusViolations` also names `pnpm pr:resolve` as a reader of the mode.
 - `docs/operations/sandbox-bewijs.md`: the line numbers of `.claude/settings.json` shift.
@@ -308,7 +308,7 @@ AC-5 gives `resolving failed` and exit 1 and AC-12 shows that. AC-1 and AC-2 as 
 - a fake `graphql` that separates query and mutation, records the variables, gives a body `{ data }` or `{ errors }` and
   counts the mutations: per stop reason zero mutations, on success exactly the expected `threadId`s.
 
-AC-7 to AC-11 in `test/hooks/rolhek-gesprekken-sluiten.test.ts` in the shape of `test/hooks/rolhek-pr-merge.test.ts`.
+AC-7 to AC-11 in `test/hooks/role-gate-conversations-close.test.ts` in the shape of `test/hooks/role-gate-pr-merge.test.ts`.
 AC-12 is evidence.
 
 ## Open questions

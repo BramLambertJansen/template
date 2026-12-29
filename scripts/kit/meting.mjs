@@ -8,7 +8,7 @@
 // head SHA (a run without one counts as its own round); an error, timeout or invalid output gives "onbekend". It skips
 // broken lines and the file of events without a session id (metrics-files.mjs). Keys are free text: everything in Maps and
 // objects without a prototype.
-// Tested in test/rails/meting-overzicht.test.ts.
+// Tested in test/rails/metrics-overview.test.ts.
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';

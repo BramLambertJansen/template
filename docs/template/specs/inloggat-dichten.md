@@ -97,7 +97,7 @@ n/a — no new external service; the spec only changes the check of existing TOT
 - `db/tests/rate_limits.sql` — pgTAP on policy name and grants
 - `src/core/api/auth/hooks.ts` — before hook on a Better Auth path with `APIError`
 - `src/core/api/auth/account-lifecycle.ts` — user from the two_factor challenge via the signed cookie
-- `test/api/eigen-account-deel2.int.test.ts` — links from Mailpit and a second confirmation
+- `test/api/own-account-part2.int.test.ts` — links from Mailpit and a second confirmation
 
 ## Reuse and UX
 
@@ -111,25 +111,25 @@ n/a — no new external service; the spec only changes the check of existing TOT
 
 - **inloggat-dichten/AC-1** — Given an admin with TOTP who logged in with code C, when within 90 s a second login attempt
   (password correct) sends the same code C, then 401 `INVALID_CODE`, no session cookie and no new row in `better_auth.session`.
-  Test: `test/auth/eenmalig.int.test.ts`
+  Test: `test/auth/one-time.int.test.ts`
 - **inloggat-dichten/AC-2** — Given two login attempts up to the TOTP step, when both send the same correct code at the same time, then
-  exactly one gets a session and the other 401 `INVALID_CODE`. Test: `test/auth/eenmalig.int.test.ts`
+  exactly one gets a session and the other 401 `INVALID_CODE`. Test: `test/auth/one-time.int.test.ts`
 - **inloggat-dichten/AC-3** — Given a session with strength `password` and TOTP on, when `verify-totp` with a code that was already
-  used for login, then 401 and the strength stays `password`. Test: `test/auth/eenmalig.int.test.ts`
+  used for login, then 401 and the strength stays `password`. Test: `test/auth/one-time.int.test.ts`
 - **inloggat-dichten/AC-4** — Given a used code C, when the next code of the authenticator is sent, then it succeeds
-  (the claim blocks only C). Test: `test/auth/eenmalig.int.test.ts`
+  (the claim blocks only C). Test: `test/auth/one-time.int.test.ts`
 - **inloggat-dichten/AC-5** — Given a series of different wrong codes, when they are sent, then the error counter,
   lockout and rate limit of Better Auth keep working as now (existing tests green). The same wrong code again does not count
-  again (see Edge cases). Test: `test/auth/eenmalig.int.test.ts`
+  again (see Edge cases). Test: `test/auth/one-time.int.test.ts`
 - **inloggat-dichten/AC-6** — Given link 1 of an email change that has been confirmed once, when the same link is confirmed
   again, then 409 `EMAIL_LINK_INVALID` and after both attempts there is exactly one mail 2 at the new address. The same applies
   to another spelling of the signature of that token (last character with different unused bits).
-  Test: `test/auth/eenmalig.int.test.ts`
+  Test: `test/auth/one-time.int.test.ts`
 - **inloggat-dichten/AC-7** — Given link 1, when two confirmations arrive at the same time, then one answers `{ step: 'old' }`,
-  the other 409, and mail 2 is sent once. Test: `test/auth/eenmalig.int.test.ts`
+  the other 409, and mail 2 is sent once. Test: `test/auth/one-time.int.test.ts`
 - **inloggat-dichten/AC-8** — Given the flows login without TOTP, login with TOTP, `GET /api/auth/get-session` and
   `/change-password`, when they succeed, then no JSON response contains a property `token` at any depth, and the
-  session cookie then works for `GET /api/me`. Test: `test/auth/eenmalig.int.test.ts`
+  session cookie then works for `GET /api/me`. Test: `test/auth/one-time.int.test.ts`
 - **inloggat-dichten/AC-9** — Given a JSON response with `token` at the top level, in a nested object and in an array, and
   a response that is not JSON, when the gateway passes it on, then every `token` is gone, status, other fields and
   `Set-Cookie` stay the same and `Content-Length` is correct; non-JSON stays byte for byte the same (unit).
@@ -142,15 +142,15 @@ n/a — no new external service; the spec only changes the check of existing TOT
   `true` again; an invalid key or validity → `22023` (pgTAP). Test: `db/tests/one_time_use.sql`
 - **inloggat-dichten/AC-12** — Given link 1 of user A, when user B confirms it in his own session, then
   `EMAIL_LINK_INVALID` for B, and the link still works for A afterwards (no claim).
-  Test: `test/auth/eenmalig.int.test.ts`
+  Test: `test/auth/one-time.int.test.ts`
 - **inloggat-dichten/AC-13** — Given a token with an `exp` outside (now, now + `EMAIL_CHANGE_TTL_SECONDS`] or without `exp`, when
   it is confirmed, then 409 `EMAIL_LINK_INVALID` (not 500) and no row in `app.one_time_use`.
-  Test: `test/auth/eenmalig.int.test.ts`
+  Test: `test/auth/one-time.int.test.ts`
 - **inloggat-dichten/AC-14** — Given the dev login (local), when it switches to admin ten times in a row, then every
   switch succeeds (existing test "ten switches in a row" unchanged green). Test: `test/auth/dev-login.int.test.ts`
 - **inloggat-dichten/AC-15** — Given link 1 whose end has been truncated (signature shorter than 43 characters), when it is
   confirmed first, then `EMAIL_LINK_INVALID` without a row in `app.one_time_use`, and the full link succeeds afterwards.
-  Test: `test/auth/eenmalig.int.test.ts`
+  Test: `test/auth/one-time.int.test.ts`
 
 ## Edge cases
 
@@ -184,7 +184,7 @@ n/a — no new external service; the spec only changes the check of existing TOT
   `app` and execute on the functions of class `auth`, nothing else", with a deliberate error that proves the query catches it (that invariant does
   not exist yet). `test/security/resources.ts`: n/a (no resource per owner). No new permission.
 - Existing tests and test helpers that change (R-TEST-02, reason: this decision makes a TOTP code one-time):
-  - `test/api/eigen-account-deel2.int.test.ts` "link 1 nogmaals geopend binnen de geldigheid: mail 2 gaat opnieuw weg" becomes AC-6;
+  - `test/api/own-account-part2.int.test.ts` "link 1 nogmaals geopend binnen de geldigheid: mail 2 gaat opnieuw weg" becomes AC-6;
   - `db/tests/functies.sql`: class `auth` added and the row for the new function;
   - test helpers: `totp()` in `test/auth/harness.ts` and `totpFor()` in `e2e/support/accounts.ts` stay pure calculations
     (unchanged). Added per helper is a consuming variant (`freshTotp()`, `freshTotpFor()`) that per secret gives each time step

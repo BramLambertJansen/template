@@ -38,17 +38,17 @@
     "test/api/accounts-english-sorts.int.test.ts",
     "test/api/accounts-search-escape.int.test.ts",
     "test/api/accounts-sort.int.test.ts",
-    "test/api/accounts-uitnodiging-contract.test.ts",
+    "test/api/accounts-invitation-contract.test.ts",
     "test/api/accounts.int.test.ts",
-    "test/api/e-maillengte.int.test.ts",
-    "test/api/eigen-account-deel2.int.test.ts",
-    "test/api/eigen-account.int.test.ts",
+    "test/api/e-mail-length.int.test.ts",
+    "test/api/own-account-part2.int.test.ts",
+    "test/api/own-account.int.test.ts",
     "test/api/mail-outbox-reset.int.test.ts",
     "test/api/me-english-fields.int.test.ts",
     "test/api/me-export.int.test.ts",
-    "test/api/me-tweestap.int.test.ts",
+    "test/api/me-two-factor.int.test.ts",
     "test/api/me.int.test.ts",
     "test/api/review-transactions.int.test.ts",
-    "test/ui/typografie-en-layout.test.ts"
+    "test/ui/typography-and-layout.test.ts"
   ]
 }

@@ -1,12 +1,12 @@
 // The attack corpus of the role gate does not shrink, get softer or gain an accepted gap unseen (spec
 // english-part-tests-retired, AC-23). The numbers are exact: with a minimum, each added row would leave room to drop or
 // soften another one. A deliberate change of the corpus edits the number here in the same PR. The verdict per row stays
-// with test/hooks/rolhek-aanvalscorpus.test.ts, a dropped command with test/hooks/dropped-rows.test.ts.
+// with test/hooks/role-gate-attack-corpus.test.ts, a dropped command with test/hooks/dropped-rows.test.ts.
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, test } from 'vitest';
 import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
-import { ACCEPTED, BASES, PERMITTED, STATE_SETTERS, FORMS, type Role } from '../hooks/rolhek-aanvalscorpus.ts';
+import { ACCEPTED, BASES, PERMITTED, STATE_SETTERS, FORMS, type Role } from '../hooks/role-gate-attack-corpus.ts';
 
 const baseOutcomes = BASES.flatMap((base) => base.roles.map(({ outcome }) => outcome));
 

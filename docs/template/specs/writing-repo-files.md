@@ -54,7 +54,7 @@ The item states the principle (never where Edit asks or is refused) and then exa
 ## Copy the shape of
 
 - `test/rails/sharper-reviewer.test.ts` — reading one item from one section of an instruction file, and `decide` with `loadConfig`.
-- `test/scripts/feiten-pad-merge.test.ts` — `feiten.mjs pad` in a temporary folder, so that the command and `decide` read the same `.claude/gates.json`.
+- `test/scripts/facts-path-merge.test.ts` — `feiten.mjs pad` in a temporary folder, so that the command and `decide` read the same `.claude/gates.json`.
 
 ## Reuse and UX
 
@@ -105,7 +105,7 @@ Route: ultra, because a rule about the rights of the main session changes. The t
 
 The migration, the ADR and the spec of AC-3 exist only in the context of the test, so no test writes in the repo.
 
-Commands: `pnpm exec vitest run test/docs/writing-repo-files.test.ts test/scripts/doc-refs.test.ts test/rails/leesbudget.test.ts`, then `pnpm ratchet`.
+Commands: `pnpm exec vitest run test/docs/writing-repo-files.test.ts test/scripts/doc-refs.test.ts test/rails/reading-budget.test.ts`, then `pnpm ratchet`.
 
 ## Open questions
 

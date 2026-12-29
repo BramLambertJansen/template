@@ -133,7 +133,7 @@ n/a — this spec builds the agent layer itself, not an integration.
 
 - `.claude/skills/new-route/SKILL.md` — front matter, numbered steps.
 - `scripts/kit/feiten-secties.mjs` — section in `codeSecties` with a lazy import from `src/` and its own `kop`.
-- `test/scripts/feiten-lazy.test.ts` — import trial with `registerHooks` in a child process.
+- `test/scripts/facts-lazy.test.ts` — import trial with `registerHooks` in a child process.
 - `test/rails/security-review-skill.test.ts` — text checks on a skill.
 - `src/core/api/integrations/register.test.ts` — registry with a `def` helper.
 
@@ -148,10 +148,10 @@ n/a — no screen.
 - **koppeling-agentlaag/AC-1** — On the empty template registry `feiten.mjs koppelingen` gives exit 0, the heading from "Text",
   `(none)` under `registered:` and six trait lines (`auth`, `direction`, `cadence`, `sensitivity`, `cost`, `source`) with
   `gebouwd` and `ontbreekt` equal to the catalogue; `--json` gives the same data.
-  Test: `test/scripts/feiten-koppelingen.test.ts`
+  Test: `test/scripts/facts-integrations.test.ts`
 - **koppeling-agentlaag/AC-2** — With the fixture registry `koppelingenOverzicht` gives per integration, in registry order, the
   line from "Text" with hosts and all six traits (list values with `|`), and the same values in JSON.
-  Test: `test/scripts/feiten-koppelingen.test.ts`
+  Test: `test/scripts/facts-integrations.test.ts`
 - **koppeling-agentlaag/AC-3** — Every catalogue value with `built: true` is accepted by `registerIntegrations`; with `built: false`
   it throws `IntegrationConfigError` with "no building block yet"; the catalogue has exactly the six keys and is frozen.
   Test: `src/core/api/integrations/register.test.ts`
@@ -160,25 +160,25 @@ n/a — no screen.
   `names` or the behaviour of `client`. Test: `src/core/api/integrations/register.test.ts`
 - **koppeling-agentlaag/AC-5** — With an import hook that refuses `pg`, `src/api/env.ts`, `src/core/api/db/index.ts`,
   `typescript` and `catalogus.mjs`, and without `DATABASE_URL`, `AUTH_SECRET` and `APP_ENV`, `feiten.mjs koppelingen --json` gives
-  exit 0 with the section. `src/core/api/env.ts` may load: the registry needs it (koppelingsregister/AC-11), and loading it reads no variable. Test: `test/scripts/feiten-koppelingen.test.ts`
+  exit 0 with the section. `src/core/api/env.ts` may load: the registry needs it (koppelingsregister/AC-11), and loading it reads no variable. Test: `test/scripts/facts-integrations.test.ts`
 - **koppeling-agentlaag/AC-6** — `feiten.mjs` without a section shows `## koppelingen` directly after `## foutcodes`; an unknown
-  section names `koppelingen` in the list of choices. Test: `test/scripts/feiten-koppelingen.test.ts`
+  section names `koppelingen` in the list of choices. Test: `test/scripts/facts-integrations.test.ts`
 - **koppeling-agentlaag/AC-7** — The skill `new-integration` is a shared skill (spec shared-skills) of at most 120 lines, points to
-  "Facts" in the repo file, and that heading of the template names `koppelingen`. Test: `test/rails/koppeling-agentlaag.test.ts`
+  "Facts" in the repo file, and that heading of the template names `koppelingen`. Test: `test/rails/integration-agent-layer.test.ts`
 - **koppeling-agentlaag/AC-8** — Every catalogue value with `built: false` is between backticks on a stop line of the skill,
-  and no value with `built: true` is on a stop line. Test: `test/rails/koppeling-agentlaag.test.ts`
+  and no value with `built: true` is on a stop line. Test: `test/rails/integration-agent-layer.test.ts`
 - **koppeling-agentlaag/AC-9** — The skill sends the reader to "Integration with an external service" in `docs/gouden-pad.md`, which has
-  the six links (AC-12), and names `pnpm integration:switch`. Test: `test/rails/koppeling-agentlaag.test.ts`
+  the six links (AC-12), and names `pnpm integration:switch`. Test: `test/rails/integration-agent-layer.test.ts`
 - **koppeling-agentlaag/AC-10** — The skill, the section "Koppeling" of `_template.md` and the chapter "Koppeling met een externe
   dienst" in the golden path contain no `http://`, `https://` or `www.`.
-  Test: `test/rails/koppeling-agentlaag.test.ts`
+  Test: `test/rails/integration-agent-layer.test.ts`
 - **koppeling-agentlaag/AC-11** — `_template.md` has `## Integration` directly after `## Routes and error codes`, with the six
-  trait names, the six columns, `n/a` and "app ADR"; `test/rails/new-resource-spec-vorm.test.ts` stays green.
-  Test: `test/rails/koppeling-agentlaag.test.ts`
+  trait names, the six columns, `n/a` and "app ADR"; `test/rails/new-resource-spec-form.test.ts` stays green.
+  Test: `test/rails/integration-agent-layer.test.ts`
 - **koppeling-agentlaag/AC-12** — The golden path has `## Koppeling met een externe dienst` with the skill and links to the
-  six specs, and no longer the sentence "Het volledige hoofdstuk volgt". Test: `test/rails/koppeling-agentlaag.test.ts`
+  six specs, and no longer the sentence "Het volledige hoofdstuk volgt". Test: `test/rails/integration-agent-layer.test.ts`
 - **koppeling-agentlaag/AC-13** — `architect.md` and `reviewer.md` each name `new-integration` and `feiten.mjs koppelingen`.
-  Test: `test/rails/koppeling-agentlaag.test.ts`
+  Test: `test/rails/integration-agent-layer.test.ts`
 
 ## Edge cases
 
@@ -199,9 +199,9 @@ n/a — no screen.
 - Code: new `.claude/skills/new-integration/SKILL.md`; changed `src/core/api/integrations/register.ts`, `types.ts`,
   `index.ts`, `scripts/kit/feiten-secties.mjs`, `feiten-tekst.mjs`, `feiten.mjs`, `scripts/kit/templates/spec.md.tmpl`,
   `docs/specs/_template.md`, `.claude/agents/architect.md`, `reviewer.md`.
-- Tests: new `test/scripts/feiten-koppelingen.test.ts` (AC-1, 2, 5, 6) and `test/rails/koppeling-agentlaag.test.ts` (AC-7 to
+- Tests: new `test/scripts/facts-integrations.test.ts` (AC-1, 2, 5, 6) and `test/rails/integration-agent-layer.test.ts` (AC-7 to
   13); only additions (R-TEST-02, reason: this spec) in `src/core/api/integrations/register.test.ts` (AC-3, 4),
-  `test/scripts/feiten-lazy.test.ts` (row `koppelingen`) and `test/hooks/agents.test.ts` (skill `new-integration` in the list).
+  `test/scripts/facts-lazy.test.ts` (row `koppelingen`) and `test/hooks/agents.test.ts` (skill `new-integration` in the list).
 - Checks: `pnpm test:unit`, `lint`, `typecheck`, `ratchet` (check-docs: paths between backticks in `.claude/**/*.md`, links).
   Not affected: `check:migrations`, `check:secdef`, `test:db`/policies, `check:snapshot`, `test/security/resources.ts`,
   permission tests (no route or permission).

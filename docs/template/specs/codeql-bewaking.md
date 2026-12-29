@@ -26,9 +26,9 @@ n/a — no routes.
 
 ## Copy the shape of
 
-- `test/hooks/rolhek-gh-allowlist.test.ts` — the table `SUB` in "review-omzeilingen" (deny per subagent role) and the
+- `test/hooks/role-gate-gh-allowlist.test.ts` — the table `SUB` in "review-omzeilingen" (deny per subagent role) and the
   separate allow test "subagent mag een letterlijke URL zonder token of config ophalen"
-- `test/hooks/meting.test.ts` — the tests "zonder METING_DIR, gewone repo" and "zonder METING_DIR, worktree met gitdir en
+- `test/hooks/metrics.test.ts` — the tests "zonder METING_DIR, gewone repo" and "zonder METING_DIR, worktree met gitdir en
   commondir" (repo or worktree in a temporary directory, the script as a process)
 
 ## Acceptance criteria
@@ -38,28 +38,28 @@ n/a — no routes.
   message `subagent: the GitHub API with a token via curl/wget bypasses the gh allowlist; use a reading gh command`. The
   substring test on `github.com` disappears. Token forms: the existing words (`authorization`, `bearer`, `token`, `--user`,
   `-u`), plus `-u` in a cluster of short options (`-su`, `-uuser:x`) and the wget forms `--http-user`, `--http-password`
-  and `--password` (owner decision 2026-11-06, after the spec review). Tests in `test/hooks/rolhek-gh-allowlist.test.ts`,
+  and `--password` (owner decision 2026-11-06, after the spec review). Tests in `test/hooks/role-gate-gh-allowlist.test.ts`,
   deny per subagent role; the test checks the message literally (`toContain`), not only that there is a deny:
   `curl -H "Authorization: token x" https://raw.githubusercontent.com/o/r/main/f`,
   `curl -u user:x https://github.example.org/api/v3/user`, `curl -su user:x https://uploads.github.com/x`,
   `curl -uuser:x https://github.com/x` and `wget --http-user=u --http-password=x https://github.example.org/x`. All these
-  cases are allowed on the current code (red tests). Test: `test/hooks/rolhek-gh-allowlist.test.ts`
+  cases are allowed on the current code (red tests). Test: `test/hooks/role-gate-gh-allowlist.test.ts`
 - **codeql-bewaking/AC-2** — Given a subagent, when it runs `curl -u user:x https://example.com/x` (token, no
   "github"), then the role gate gives no deny. This is a regression test: green on the current code too. The existing cases
   in that test file (among them `wget --header="Authorization: token x" https://api.github.com/x` deny and
   `curl https://example.com/x` allow) stay unchanged and green; the main session gets no new deny on these forms.
-  Test: `test/hooks/rolhek-gh-allowlist.test.ts`
+  Test: `test/hooks/role-gate-gh-allowlist.test.ts`
 - **codeql-bewaking/AC-3** — Accepted false positive (R-ROLE-11): a subagent read without credentials whose URL
   contains "github" and a token word, such as `curl https://raw.githubusercontent.com/o/r/main/src/tokens.ts`, is refused
-  after this change (allowed today). A test in `test/hooks/rolhek-gh-allowlist.test.ts` records that in the form
+  after this change (allowed today). A test in `test/hooks/role-gate-gh-allowlist.test.ts` records that in the form
   the file already uses for accepted false positives; the subagent then uses a reading gh command.
-  Test: `test/hooks/rolhek-gh-allowlist.test.ts`
+  Test: `test/hooks/role-gate-gh-allowlist.test.ts`
 - **codeql-bewaking/AC-4** — `gitDir(root)` no longer does a `statSync` before reading: it reads `<root>/.git` directly; an
   `EISDIR` error (a directory: ordinary checkout) returns the directory itself; a file (worktree) follows `gitdir:` as now; every
-  other error propagates. The existing tests in `test/hooks/meting.test.ts` stay unchanged and green: the directory case via
+  other error propagates. The existing tests in `test/hooks/metrics.test.ts` stay unchanged and green: the directory case via
   "zonder METING_DIR, gewone repo" and "branch uit .git/HEAD", the file case via "zonder METING_DIR, worktree met gitdir en
   commondir". That there is no `statSync` any more is checked by the review and CodeQL (evidence in the build PR; AC-5 is withdrawn by ADR 0100), not by a behavior test.
-  Test: `test/hooks/rolhek-gh-allowlist.test.ts`
+  Test: `test/hooks/role-gate-gh-allowlist.test.ts`
 - **codeql-bewaking/AC-5** — Withdrawn by ADR 0100 (process evidence is no acceptance criterion). Was: In the CodeQL analysis of the build PR, #10 and #4 are closed and there is no new alert in the
   touched files (not on `commonDir` in `meting.mjs` either, which keeps `existsSync` before `readFileSync`). The build PR
   adds no `codeql` suppression, `eslint-disable` or exception in the CodeQL config. After the merge the

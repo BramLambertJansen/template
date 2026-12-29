@@ -316,7 +316,7 @@ describe('scripts/cloud-setup.sh', () => {
   });
 
   // pnpm-sandbox/AC-5: the message (network or not, with or without Trusted) comes from scripts/kit/pnpm-installeer.mjs
-  // and is tested in test/scripts/pnpm-installeer.test.ts (AC-6); the script itself passes on the status of the module,
+  // and is tested in test/scripts/pnpm-install.test.ts (AC-6); the script itself passes on the status of the module,
   // without a message of its own.
   test('failed pnpm-installeer: status of the module passed on, no lefthook after it and no network notice of its own', () => {
     const env = arrangement({ withMise: true });

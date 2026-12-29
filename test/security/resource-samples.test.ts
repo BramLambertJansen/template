@@ -2,10 +2,10 @@ import { afterAll, beforeAll, expect, test, vi } from 'vitest';
 import { unsafeCast } from '../../src/core/shared/unsafe-cast.ts';
 import type { ResourceRow } from './resources.ts';
 
-let controls: typeof import('./controles.ts');
+let controls: typeof import('./checks.ts');
 beforeAll(async () => {
   vi.stubEnv('APP_ORIGIN', 'http://localhost:5173');
-  controls = await import('./controles.ts');
+  controls = await import('./checks.ts');
 });
 afterAll(() => {
   vi.unstubAllEnvs();

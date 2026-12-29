@@ -97,31 +97,31 @@ n/a — change to existing hooks; no new build pattern.
 - **rolhek-weigerroute/AC-1** — Given every role, when a command has a bare glob that can point to gh (`ls
   docs/*`, `rm -r dist/*`, `cat g?`), then it stays a refusal and the reason names the quotes, the extension and the
   Glob or Grep tool; `ls docs/*.md` and `git ls-files 'docs/*'` still pass. Test:
-  `test/hooks/rolhek-weigerroute.test.ts`
+  `test/hooks/role-gate-refusal-route.test.ts`
 - **rolhek-weigerroute/AC-2** — Given the reviewer, when it runs `node /repo/scripts/kit/feiten.mjs hoofdstuk 8`
   (root `/repo`) or the absolute path to a worktree from `git worktree list`, then it is allowed; `node /tmp/scripts/kit/
   feiten.mjs`, `node /repo/../repo/scripts/kit/feiten.mjs`, `node $HOME/scripts/kit/feiten.mjs` and the absolute path with
   an unknown option stay refused, and a refusal for a path that ends in `scripts/kit/feiten.mjs` names the
-  relative form. Test: `test/hooks/rolhek-weigerroute.test.ts`
+  relative form. Test: `test/hooks/role-gate-refusal-route.test.ts`
 - **rolhek-weigerroute/AC-3** — Given every role, when a test, lint or format tool names a kit script only as a
   file name or glob (`pnpm exec vitest run test/scripts/pr-merge.test.ts`, `pnpm exec eslint
   scripts/kit/pr-reply.mjs`, `pnpm exec vitest run test/scripts/pr-*`), then it stays a refusal (the rule of
   rolhek-lezen/AC-17 stays) and the reason names the folder as the route; `node scripts/kit/pr-log.mjs 12` stays refused
   without the folder route, with the existing text; `pnpm exec vitest run test/scripts` and `pnpm exec eslint scripts/kit`
-  are not refused for the name. Test: `test/hooks/rolhek-weigerroute.test.ts`
+  are not refused for the name. Test: `test/hooks/role-gate-refusal-route.test.ts`
 - **rolhek-weigerroute/AC-4** — Every refusal from AC-1 up to and including AC-3 contains a route: a table with per row the
   command, the role and the mandatory route fragment, and the test fails if the fragment is missing. Test:
-  `test/hooks/rolhek-weigerroute.test.ts`
+  `test/hooks/role-gate-refusal-route.test.ts`
 - **rolhek-weigerroute/AC-5** — Given the tester with `testpaden` from `.claude/gates.json`, when tsc reports an error only
   in `src/a.ts` (example) (not in an own test file) and eslint fails only on a changed file outside the test paths,
   then the stop does not block, and the `systemMessage` names "outside your role" and the file. Test:
-  `test/hooks/werkstraat-tester-rol.test.ts`
+  `test/hooks/workflow-tester-role.test.ts`
 - **rolhek-weigerroute/AC-6** — Given the tester, when tsc reports an error in a file under `testpaden` (changed
   or not) or eslint in a changed test file, then the stop blocks with the text `in your own test files` and
   that file in the reason, also with `stop_hook_active: true`; an `error TS` line without a path next to errors outside the role
-  blocks too, as does a red tsc without an `error TS` line. Test: `test/hooks/werkstraat-tester-rol.test.ts`
+  blocks too, as does a red tsc without an `error TS` line. Test: `test/hooks/workflow-tester-role.test.ts`
 - **rolhek-weigerroute/AC-7** — Given the tester without readable `testpaden` (anchor unreadable), when tsc reports an error
-  only in `src/a.ts` (example), then the stop blocks, as before this spec. Test: `test/hooks/werkstraat-tester-rol.test.ts`
+  only in `src/a.ts` (example), then the stop blocks, as before this spec. Test: `test/hooks/workflow-tester-role.test.ts`
 
 ## Edge cases
 
@@ -135,7 +135,7 @@ n/a — change to existing hooks; no new build pattern.
 
 ## Also affects
 
-- Existing tests with literal refusal texts (`test/hooks/rolhek-logscript.test.ts:120`, `toStrictEqual`) stay
+- Existing tests with literal refusal texts (`test/hooks/role-gate-log-script.test.ts:120`, `toStrictEqual`) stay
   green: the route is added only for a mention as a file name.
 - `docs/framework.md` R-ROLE-11: `pnpm exec vitest run test/scripts/pr-merge.test.ts` joins the accepted false
   positives.
@@ -150,7 +150,7 @@ n/a — change to existing hooks; no new build pattern.
 
 ## Test plan
 
-- New tests: `test/hooks/rolhek-weigerroute.test.ts`, `test/hooks/werkstraat-tester-rol.test.ts`, red first on the
+- New tests: `test/hooks/role-gate-refusal-route.test.ts`, `test/hooks/workflow-tester-role.test.ts`, red first on the
   current code (R-PRIN-04).
 - `pnpm gate:fast`; the comments in step 5 have no test.
 

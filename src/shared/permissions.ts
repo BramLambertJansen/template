@@ -1,5 +1,5 @@
 import { definePermissions } from '#core/shared/can.ts';
-// Via the alias and not './roles.ts': test/rails/new-resource-lijst.test.ts copies this file without
+// Via the alias and not './roles.ts': test/rails/new-resource-list.test.ts copies this file without
 // src/shared/roles.ts to a temporary directory.
 import { roles } from '#shared/roles.ts';
 

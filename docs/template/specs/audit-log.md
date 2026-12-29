@@ -174,11 +174,11 @@ n/a — the shapes this spec takes over are listed per item under "Reuse and UX"
 ### Part A — requestId in the database
 
 - **audit/AC-1** — Given `withUser(actor, work, { requestId: R })`, when `work` reads `app.request_id()` (as `app_definer`, in a test in
-  `src/core/api/db`, where `current_setting` is allowed), then the value is R; and via `createApp` R is the `X-Request-Id` header of the response. Test: `test/datapad/request-id.int.test.ts`
+  `src/core/api/db`, where `current_setting` is allowed), then the value is R; and via `createApp` R is the `X-Request-Id` header of the response. Test: `test/data-path/request-id.int.test.ts`
 - **audit/AC-2** — Given a request with header `X-Request-Id: vervalst-door-client`, then `app.request_id()` in the transaction is not
-  `vervalst-door-client` and equals the `X-Request-Id` of the response and `requestId` in the request log. Test: `test/datapad/request-id.int.test.ts`
+  `vervalst-door-client` and equals the `X-Request-Id` of the response and `requestId` in the request log. Test: `test/data-path/request-id.int.test.ts`
 - **audit/AC-3** — Given two consecutive `withUser` calls on the same pool connection with requestId R1 and R2, then the second sees R2, and
-  after the commit `current_setting('app.request_id', true)` on that connection gives an empty value (is_local). Test: `test/datapad/request-id.int.test.ts`
+  after the commit `current_setting('app.request_id', true)` on that connection gives an empty value (is_local). Test: `test/data-path/request-id.int.test.ts`
 - **audit/AC-4** — `withUser` with an empty `requestId` throws before a connection is taken; without `requestId` the call does not compile
   (type test). Test: `src/core/api/db/with-user.request-id.test.ts`
 

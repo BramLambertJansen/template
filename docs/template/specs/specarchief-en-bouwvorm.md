@@ -80,22 +80,22 @@ n/a — no external service; reading GitHub as now.
 ## Acceptance criteria
 
 - **specarchief-en-bouwvorm/AC-1** — `documentKind` returns `spec` and `isArchief` true for `docs/specs/archief/a.md`; not for
-  `docs/specs/archief/_a.md` or `docs/specs/archief/x/a.md`. Test: `test/rails/specarchief-document-state.test.ts`
+  `docs/specs/archief/_a.md` or `docs/specs/archief/x/a.md`. Test: `test/rails/spec-archive-document-state.test.ts`
 - **specarchief-en-bouwvorm/AC-2** — Withdrawn by ADR 0089 (points 1 and 5: template specs have no archive and `check-document-status` with the archive route is gone). Was: Byte-equal `git mv` of a spec withdrawn on main to `docs/specs/archief/`, only
   with `docs/` changes: green. Red: other status on main; different content; different name; back; new, changed or
   deleted file in the archive; a file outside `docs/` alongside.
 - **specarchief-en-bouwvorm/AC-3** — The role gate refuses every role every write action in `docs/specs/archief/` with the message
-  from Reuse and UX, except `git mv docs/specs/<naam> docs/specs/archief/` (same name); the check on effect too. Test: `test/hooks/rolhek-specarchief.test.ts`
+  from Reuse and UX, except `git mv docs/specs/<naam> docs/specs/archief/` (same name); the check on effect too. Test: `test/hooks/role-gate-spec-archive.test.ts`
 - **specarchief-en-bouwvorm/AC-4** — A link `../adr/<adr>.md` in an archived spec and a link `a.md` in a built
-  spec to an archived `a.md`: check-docs green. A link to that `a.md` from `docs/operations/` or `README.md`: red. Test: `test/rails/specarchief-check-docs.test.ts`
-- **specarchief-en-bouwvorm/AC-5** — `docs/specs/a.md` and `docs/specs/archief/a.md` together: check-docs red. Test: `test/rails/specarchief-check-docs.test.ts`
+  spec to an archived `a.md`: check-docs green. A link to that `a.md` from `docs/operations/` or `README.md`: red. Test: `test/rails/spec-archive-check-docs.test.ts`
+- **specarchief-en-bouwvorm/AC-5** — `docs/specs/a.md` and `docs/specs/archief/a.md` together: check-docs red. Test: `test/rails/spec-archive-check-docs.test.ts`
 - **specarchief-en-bouwvorm/AC-6** — `feiten.mjs specs` and `pnpm leespad` count no file in the archive, not even in
-  a nested folder below it (guards against regression; already green now). Test: `test/rails/specarchief-document-state.test.ts`
+  a nested folder below it (guards against regression; already green now). Test: `test/rails/spec-archive-document-state.test.ts`
 - **specarchief-en-bouwvorm/AC-7** — Living spec (ADR 0104): a new AC without a test, without a marking: check-docs
   green; only an AC that had a test on main and loses it is red (rule 6, `AC-n was gebouwd op main`). The digest counts
   without the marking `(nog niet gebouwd)`, only for a spec: removing the marking is `vrij`, no build evidence; the same
-  owner status with new content is `besluit`. Test: `test/rails/specarchief-check-docs.test.ts`,
-  `test/rails/specarchief-document-state.test.ts`, `test/rails/bouwvorm-review.test.ts`
+  owner status with new content is `besluit`. Test: `test/rails/spec-archive-check-docs.test.ts`,
+  `test/rails/spec-archive-document-state.test.ts`, `test/rails/build-form-review.test.ts`
 - **specarchief-en-bouwvorm/AC-8** — Withdrawn by ADR 0089 (points 5 and 8: `check-document-status` is gone; that an AC id stays is a convention the reviewer checks, R-WORK-07). Was: Spec with owner status on main, red: `<ns>/AC-3` gone; to `voorstel` or `vervallen`
   without `AC-3`; other namespace; file deleted; rename within `docs/specs/` or to `docs/template/specs/`. Green: to
   `vervallen` with equal content; move (AC-2).
@@ -106,12 +106,12 @@ n/a — no external service; reading GitHub as now.
   checks green on the head. `docs:status` writes `status: gebouwd # #N`; the guard on the status PR (other or no `PR_NUMBER`)
   is green. Red: a check red; no build path; spec in the merge commit different; another file; PR N not merged.
 - **specarchief-en-bouwvorm/AC-11** — check-docs refuses `gebouwd # #N; gevalideerd: <sha>` in a status line with the message
-  from Reuse and UX; `gebouwd # #N` without a SHA gives no message (the part about the guard is withdrawn by ADR 0095). Test: `test/rails/specarchief-check-docs.test.ts`
+  from Reuse and UX; `gebouwd # #N` without a SHA gives no message (the part about the guard is withdrawn by ADR 0095). Test: `test/rails/spec-archive-check-docs.test.ts`
 - **specarchief-en-bouwvorm/AC-12** — An old line `status: gebouwd` (reads as `goedgekeurd`, ADR 0104): only the
   comment after the status different (`; gevalideerd: <sha>` gone, another PR number) with equal content: `vrij`; new
-  content: `besluit`. Test: `test/rails/specarchief-document-state.test.ts`
+  content: `besluit`. Test: `test/rails/spec-archive-document-state.test.ts`
 - **specarchief-en-bouwvorm/AC-13** — No spec in `docs/specs/` or `docs/template/specs/` has `gevalideerd:` in the
-  status line (the part about `changeStatus` is withdrawn by ADR 0095). Test: `test/rails/specarchief-document-state.test.ts`
+  status line (the part about `changeStatus` is withdrawn by ADR 0095). Test: `test/rails/spec-archive-document-state.test.ts`
 
 ## Edge cases
 

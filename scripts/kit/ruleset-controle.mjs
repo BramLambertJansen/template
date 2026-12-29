@@ -7,7 +7,7 @@
 // belong to the command line below.
 // `gh` is injected, `(args) => { ok, stdout, stderr }`, and is only called as `api <endpoint>`; never an exception on
 // a gh error or invalid JSON. Only `node:` modules (nieuwe-app-script/AC-19); an import runs nothing. Tested in
-// test/scripts/ruleset-controle.test.ts and test/scripts/ruleset-check-cli.test.ts.
+// test/scripts/ruleset-check.test.ts and test/scripts/ruleset-check-cli.test.ts.
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';

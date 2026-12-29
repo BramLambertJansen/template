@@ -6,7 +6,7 @@ import { describe, expect, test } from 'vitest';
 import { parseCommands, tokensBoth } from '../../rails/hooks/lib/shell.mjs';
 import { readExactly } from '../../rails/hooks/lib/shell-exact.mjs';
 import { inKooi } from '../../scripts/kit/kooi.mjs';
-import { vermogen } from '../setup/vermogen.ts';
+import { vermogen } from '../setup/capability.ts';
 
 // Spec gate-launchers (docs/template/specs/gate-launchers.md): the exact reader. Every expected value stands here
 // literally. Only the rows of AC-33 run in bash, inside the cage (R-TOOL-03). `⏎` of the spec is `\n` here.
@@ -278,7 +278,7 @@ const bashMajor = Number(/version (\d+)\./.exec(bashVersion)?.[1] ?? '0');
 /**
  * Bash reads this before it enters restricted mode (BASH_ENV): builtins off, and every command name that it cannot find
  * goes to file descriptor 3, so that a name inside a substitution reaches it too. The shape of
- * `shell-woorden-bash.test.ts`.
+ * `shell-words-bash.test.ts`.
  */
 const PRELUDE = `for __n in $(compgen -b); do
   case $__n in

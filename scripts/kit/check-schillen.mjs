@@ -1,7 +1,7 @@
 // check-schillen (spec schillen, deel B; framework §7): every shell on ShellFrame has a shellContract suite, every layout
 // route renders a registered shell and ShellFrame is only in a shell in src/core/web/ui or src/web/ui.
 // Besides, the recipe "Een tweede schil" in docs/gouden-pad.md (AC-13). Pure functions on a root, like
-// check-koppelingsvorm.mjs; test/rails/check-schillen.test.ts calls them with fixture repos. Static: the TypeScript
+// check-koppelingsvorm.mjs; test/rails/check-shells.test.ts calls them with fixture repos. Static: the TypeScript
 // parser reads the sources, nothing is loaded or run.
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';

@@ -41,7 +41,7 @@ n/a — no external service of the app: the script reads the jobs and logs of Gi
   `parsePullRequest` for the head of the PR (also the refusal of a fork).
 - `scripts/kit/pr-resolve.mjs` (withdrawn) — a kit script under the anchor check, with the rule in `KIT_SCRIPTS` of
   `rails/hooks/lib/rolhek.mjs`.
-- `test/hooks/rolhek-gesprekken-sluiten.test.ts` — the table test of the role gate for a kit script.
+- `test/hooks/role-gate-conversations-close.test.ts` — the table test of the role gate for a kit script.
 
 ## Reuse and UX
 
@@ -159,8 +159,8 @@ script imports only `node:` modules and files from `scripts/` and `rails/` (whic
   `node_modules/.bin` and `MERGE_FILES` equal to the anchor. `trustedMerge` becomes `basis !== null && mergeMode(…) &&
   trustedKitScript(root, basis)`; the behaviour of `pr:merge` and `pr:resolve` does not change.
 - `rolhekContext` fills `kitTrusted` lazily, like `mergeTrusted`; the `Ctx` typedef gets `kitTrusted`.
-- Tests that know the list of kit scripts: the attack corpus (`test/hooks/rolhek-aanvalscorpus.ts`: `REGELS`, `FRAGMENT` with
-  `'(ADR 0102)'`, a base row `node scripts/kit/pr-log.mjs 5`) and the AC-17 table in `test/hooks/rolhek-pr-merge.test.ts`
+- Tests that know the list of kit scripts: the attack corpus (`test/hooks/role-gate-attack-corpus.ts`: `REGELS`, `FRAGMENT` with
+  `'(ADR 0102)'`, a base row `node scripts/kit/pr-log.mjs 5`) and the AC-17 table in `test/hooks/role-gate-pr-merge.test.ts`
   (`SCRIPTS_17`, `KIT_REDENEN`) get `log` added (R-TEST-02: the list of kit scripts grows through ADR 0102).
 
 ### Configuration and documents
@@ -169,7 +169,7 @@ script imports only `node:` modules and files from `scripts/` and `rails/` (whic
   2026-12-18: an `ask` rule prompts even where the role gate allows the command; the role gate allows it if the anchor
   check holds, every other form prompts because it runs outside the sandbox), `pnpm pr:log *` in
   `sandbox.excludedCommands`;
-  `test/rails/fixtures/claude-sandbox-werkstraat/boundaries.json` and `RUNNER` in `test/rails/claude-sandbox-werkstraat.test.ts`
+  `test/rails/fixtures/claude-sandbox-workflow/boundaries.json` and `RUNNER` in `test/rails/claude-sandbox-workflow.test.ts`
   follow.
 - `.claude/gates.json`: `scripts/kit/pr-log.mjs` with decision `besluit-pr` (like `pr-merge.mjs` and `pr-resolve.mjs`);
   `.github/CODEOWNERS` regenerated (`node scripts/kit/codeowners.mjs --schrijf`).
@@ -181,38 +181,38 @@ script imports only `node:` modules and files from `scripts/` and `rails/` (whic
 ## Acceptance criteria
 
 - **ci-log/AC-1** — Given the arguments `[]`, `['0']`, `['12', 'x']`, `['abc']` or `['-1']`, when `argumenten` runs,
-  it throws `Usage: pnpm pr:log <nummer>`; `['12']` gives `12`. Test: `test/scripts/ci-loguittreksel.test.ts`
+  it throws `Usage: pnpm pr:log <nummer>`; `['12']` gives `12`. Test: `test/scripts/ci-log-excerpt.test.ts`
 - **ci-log/AC-2** — Given a jobs response with the conclusions `success`, `failure`, `timed_out`, `cancelled` and `null`, when
   `rodeJobs` runs, only `failure` and `timed_out` remain; given runs with `failure`, `success`, `cancelled` and
   one with `status` `in_progress`, when `rodeRuns` runs, then the red and the running run, and `bezig` 1. Test:
-  `test/scripts/ci-loguittreksel.test.ts`
+  `test/scripts/ci-log-excerpt.test.ts`
 - **ci-log/AC-3** — Given a log with timestamps, a BOM and two `##[error]` lines 5 lines apart, when
   `foutUittreksel` runs, then one block without timestamps and BOM from 15 lines before the first error up to and including
-  the second; two errors 40 lines apart give two blocks with `…` between them. Test: `test/scripts/ci-loguittreksel.test.ts`
+  the second; two errors 40 lines apart give two blocks with `…` between them. Test: `test/scripts/ci-log-excerpt.test.ts`
  
 - **ci-log/AC-4** — Given a log with 30 errors far apart, when `foutUittreksel` runs, then exactly 120 lines and
   after that `… (<n> lines left out)`, with `<n>` the number of omitted lines of the excerpt, `…` lines included; without `##[error]` the last 30 lines. Test:
-  `test/scripts/ci-loguittreksel.test.ts`
+  `test/scripts/ci-log-excerpt.test.ts`
 - **ci-log/AC-5** — Given two red jobs and a running run, and given no red jobs, when `verslag` runs, then the
-  verbatim output from "The script" point 8. Test: `test/scripts/ci-loguittreksel.test.ts`
+  verbatim output from "The script" point 8. Test: `test/scripts/ci-log-excerpt.test.ts`
 - **ci-log/AC-6** — Given a fake `Api` with a PR, a red and a running run each with a red job, when `leesPr` runs,
   then the report with both jobs and `Still running: 1 run(s)`, and every requested endpoint starts with `repos/<repo>/`; `ghArgs(x)` is
   exactly `['api', x]`; `maakApi` with an `exec` that throws or returns no JSON, runs with the wrong shape and a head that
   is not a sha give `GitHub cannot be read: <endpoint>` (the head: without a further endpoint). Test:
-  `test/scripts/ci-loguittreksel.test.ts`
+  `test/scripts/ci-log-excerpt.test.ts`
 - **ci-log/AC-7** — Role gate: `pnpm pr:log 12` as main session from the repo root with `kitTrusted` true gives allow, also with
   `mergeTrusted` false; with `kitTrusted` false or outside the repo root deny with the base message; every subagent deny with the
   subagent message; `pnpm pr:log`, `pnpm pr:log 12 --x`, `pnpm pr:log 12 && ls`, `pnpm pr:log 12; ls`,
   `node scripts/kit/pr-log.mjs 12` and `pnpm run pr:log 12` deny with the shape message (main session); `cat scripts/kit/pr-log.mjs`
   and `git add test/scripts/pr-login.ts` not; `pnpm pr:merge 12` with `mergeTrusted` false and `kitTrusted` true stays deny;
   with `netwerkvormen` `['pnpm pr:log *']` `pnpm pr:log 12 --x` gives exactly one deny, the shape message (`NETWERK_EIGEN_REGEL`).
-  Test: `test/hooks/rolhek-logscript.test.ts`
+  Test: `test/hooks/role-gate-log-script.test.ts`
 - **ci-log/AC-8** — `trustedKitScript` is no without a base; `trustedMerge` is no with another mode, even if
-  `trustedKitScript` is yes. Test: `test/hooks/rolhek-logscript.test.ts`
+  `trustedKitScript` is yes. Test: `test/hooks/role-gate-log-script.test.ts`
 - **ci-log/AC-9** — `.claude/settings.json` has `Bash(pnpm pr:log *)` neither in `ask` nor in `allow`, and `pnpm pr:log *` in
   `excludedCommands`;
   `package.json` has the script; `.claude/gates.json` gives `scripts/kit/pr-log.mjs` decision `besluit-pr`. Test:
-  `test/hooks/rolhek-logscript.test.ts`
+  `test/hooks/role-gate-log-script.test.ts`
 
 - **ci-log/AC-10** — Changed by spec schaduwmodus-weg (the shadow report is gone): given a job log refused for terminal
   escapes, the red job reader retries that log once with `--allow-escape-sequences`, preserve ANSI colors and prevent other terminal commands
@@ -263,8 +263,8 @@ script imports only `node:` modules and files from `scripts/` and `rails/` (whic
 
 - The role gate (`rails/hooks/lib/rolhek.mjs`, `runner-authority.mjs`, `rolhek-context.mjs`), the attack corpus, the AC-17 table
   and the new table test (R-DOC-09).
-- `test/rails/claude-sandbox-werkstraat.test.ts` and its fixture, `test/hooks/rolhek-aanvalscorpus.ts` and
-  `test/hooks/rolhek-pr-merge.test.ts`: one more kit script (R-TEST-02, reason: ADR 0102).
+- `test/rails/claude-sandbox-workflow.test.ts` and its fixture, `test/hooks/role-gate-attack-corpus.ts` and
+  `test/hooks/role-gate-pr-merge.test.ts`: one more kit script (R-TEST-02, reason: ADR 0102).
 - Protected paths: `.claude/settings.json`, `.claude/gates.json`, `.github/CODEOWNERS`, `rails/**`, `scripts/**`,
   `.claude/skills/opleveren/SKILL.md` (withdrawn), `docs/framework.md`, ADRs 0061, 0069 and 0102. Critical work (R-WORK-05) and risk work
   (R-WORK-04): tester before the build, spec, ADR, code and tests in one PR; the owner approves and merges.
@@ -281,9 +281,9 @@ script imports only `node:` modules and files from `scripts/` and `rails/` (whic
 ## Test plan
 
 The namespace is called `ci-log` and not `pr-log`: the role gate recognizes `pr-log` as the file name of the script (false
-positive on a test filter or branch name, like #736). Unit tests without a network in `test/scripts/ci-loguittreksel.test.ts` and `test/scripts/ci-cause.test.ts`
+positive on a test filter or branch name, like #736). Unit tests without a network in `test/scripts/ci-log-excerpt.test.ts` and `test/scripts/ci-cause.test.ts`
 (the latter on shortened real job logs in `test/scripts/fixtures/ci-cause/`); the table test of the role gate in
-`test/hooks/rolhek-logscript.test.ts`, by the tester before the build; `pnpm gate:fast` green. In the PR the role gate
+`test/hooks/role-gate-log-script.test.ts`, by the tester before the build; `pnpm gate:fast` green. In the PR the role gate
 from the anchor does not know the script yet, and the worktree `settings.json` already puts it outside the sandbox (ADR 0102 "Window"); the
 rule in `ask` then gives a prompt. After the owner's approval the agent runs `pnpm pr:log <nr>` once on a PR with
 a red job and puts the output in the PR (OV-3).

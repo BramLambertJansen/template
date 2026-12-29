@@ -2,7 +2,7 @@ import { assert } from '#core/shared/assert.ts';
 
 // The registry of the app themes (spec app-thema, part C): name (kebab-case) → label for a picker. The app creates it in
 // src/web/styles/themes.ts and passes it on (main.tsx); core never imports the registry (R-LAYER-02). Without DOM:
-// test/ui/themas.test.ts loads the registry in the node tests. Use it via theme.ts, which re-exports this.
+// test/ui/themes.test.ts loads the registry in the node tests. Use it via theme.ts, which re-exports this.
 export interface ThemeDefinition {
   readonly label: string;
 }

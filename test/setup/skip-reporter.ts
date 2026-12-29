@@ -1,10 +1,10 @@
 import path from 'node:path';
 import type { Reporter, TestModule } from 'vitest/node';
-import { isCi } from './vermogen.ts';
+import { isCi } from './capability.ts';
 
 // Spec tests-naar-vermogen AC-5 and AC-6 (ADR 0088): after every run, counts the skipped and todo tests in the projects unit
 // and web. Locally one warning; in CI every skipped test is red, by name. Listed in vitest.config.ts next to the default
-// reporter. Tested in test/rails/vermogen-reporter.test.ts.
+// reporter. Tested in test/rails/capability-reporter.test.ts.
 const PROJECTS = new Set(['unit', 'web']);
 
 function skipped(modules: readonly TestModule[]): string[] {

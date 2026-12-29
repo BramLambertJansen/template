@@ -54,7 +54,7 @@ and to the dependencies or output directory are refused, also with an owner over
 of the worktree path, so that two worktrees with the same directory name do not clean up each other's test stack. Runs in the same worktree
 stay sequential.
 
-A synthetic host file exists during each run outside the selected input. `test/isolatie/runner-read.int.test.ts`
+A synthetic host file exists during each run outside the selected input. `test/isolation/runner-read.int.test.ts`
 proves from inside the container that this file is unreadable. The file and the temporary copy disappear on exit,
 also on a failed test. The existing host code check and network isolation still apply.
 

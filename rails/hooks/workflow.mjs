@@ -1,5 +1,5 @@
 // Entry for the workflow hooks (framework §8): `node rails/hooks/workflow.mjs <post-edit|stop|subagent-stop|session-start|toolchain-repair>`.
-// The decisions are in lib/werkstraat.mjs (tested in test/hooks/werkstraat.test.ts); here only stdin, commands and output.
+// The decisions are in lib/werkstraat.mjs (tested in test/hooks/workflow.test.ts); here only stdin, commands and output.
 // Root: the git root of `cwd` from the payload (a worktree), fallback CLAUDE_PROJECT_DIR and then process.cwd() (lib/root.mjs).
 // An error in the hook: on stop and subagent-stop it blocks with the error, on post-edit it reports it with exit 2 (visible
 // to Claude, the edit stays), on session-start only on stderr; those never block anything. `toolchain-repair` (ADR 0112)

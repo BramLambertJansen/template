@@ -34,7 +34,7 @@ describe('gate:push plan', () => {
     'vitest.config.ts',
     'tsconfig.web.json',
     'rails/eslint/klassen-kit.mjs',
-    'test/setup/vermogen.ts',
+    'test/setup/capability.ts',
     'test/support/absence.ts',
     'scripts/kit/gates.mjs',
     'lefthook.yml',

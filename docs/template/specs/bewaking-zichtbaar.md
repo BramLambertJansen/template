@@ -47,7 +47,7 @@ n/a — no UI. The message is one line that starts with `⚠ safeguards inactive
   starts with `⚠ safeguards inactive in this session:`, names one part per problem found (`project hooks from
   .claude/settings.json do not run (no recent metrics found in <map>)` and/or `the Bash sandbox does not shield
   (<ouder> is writable)`) and ends with the consequences: the role gate, the effect test and the workflow hooks stop nothing, do not claim
-  them (R-WORK-23), destructive or copied commands only in the cage (R-TOOL-03), see `docs/ENVIRONMENT.md`. Test: `test/scripts/bewaking.test.ts`
+  them (R-WORK-23), destructive or copied commands only in the cage (R-TOOL-03), see `docs/ENVIRONMENT.md`. Test: `test/scripts/safeguards.test.ts`
 - **bewaking-zichtbaar/AC-2** — `bewakingMeldingIn(root, env, nu)` gathers the facts: `inClaudeCode` is `env.CLAUDECODE ===
   '1'`; `map` is `opslagmap(root, env)` from `rails/hooks/lib/meting.mjs` (the same folder the metrics hook writes to on every
   tool call, so with PreToolUse also before the Bash call that starts `feiten.mjs`). With
@@ -55,25 +55,25 @@ n/a — no UI. The message is one line that starts with `⚠ safeguards inactive
   env)` from the same module) has a modification time of at most 120 s before `nu`; another session that fills the same (shared)
   folder then does not count. Without a session id every `*.jsonl` in the folder counts, except the file of events without a session id
   (`onbekend.jsonl`: a test or a call by hand), with a window of at most 10 s. `ouder` is the folder
-  above `root` and `buitenWerkmapSchrijfbaar` is true if `access(ouder, W_OK)` succeeds. Test: `test/scripts/bewaking.test.ts`
+  above `root` and `buitenWerkmapSchrijfbaar` is true if `access(ouder, W_OK)` succeeds. Test: `test/scripts/safeguards.test.ts`
 - **bewaking-zichtbaar/AC-3** — Missing or unreadable input fails closed, so with a message: no storage folder (`opslagmap` returns
   `null`), a folder that does not exist, an empty folder, a folder that cannot be read, a `*.jsonl` whose `stat` fails, or only
   older files: `recenteMeting` is false. An `access` that fails counts as not writable. Every branch has its own test
-  (lesson #504). Test: `test/scripts/bewaking.test.ts`
+  (lesson #504). Test: `test/scripts/safeguards.test.ts`
 - **bewaking-zichtbaar/AC-4** — `scripts/kit/feiten.mjs` writes the message, if there is one, on stderr before the
   toolchain check (a fresh cloud session without setup fails precisely there, #462) and before every section, also with `hoofdstuk` and
   `--json`. `bewaking.mjs` and what it loads use only built-in Node modules. Stdout and exit code do not change: the message
   blocks no work, `--json` stays valid JSON. An error in `bewaking.mjs` itself does not make `feiten.mjs` fail; it then reports
-  `⚠ monitoring cannot be checked: <fout>` on stderr. Test: `test/scripts/bewaking.test.ts`
+  `⚠ monitoring cannot be checked: <fout>` on stderr. Test: `test/scripts/safeguards.test.ts`
 - **bewaking-zichtbaar/AC-5** — `docs/ENVIRONMENT.md` states, at the cloud paragraph about #462 and in the table "Check first in a
   session", that `feiten.mjs` gives this message and what the session then does; `CHANGELOG.md` names the check.
-  Test: `test/scripts/bewaking.test.ts`
+  Test: `test/scripts/safeguards.test.ts`
 - **bewaking-zichtbaar/AC-6** — The shared Git detection (`rails/hooks/lib/meting.mjs:31`) searches upward from the worktree.
   A `.git` counts as the Git folder itself, or as a valid `gitdir:` reference to a Git folder, when that folder has a readable
   `HEAD` with a symbolic ref or commit ID. An empty `.git` folder as in the Codex sandbox, an invalid reference file
   or a reference without a usable `HEAD` makes the detection skip it. It then picks the next valid parent repo,
   or without such a repo returns `null` for the storage folder. A real checkout and a linked worktree still use
-  their Git common dir. An explicit `METING_DIR` keeps taking precedence. Test: `test/scripts/bewaking-git-root.test.ts`
+  their Git common dir. An explicit `METING_DIR` keeps taking precedence. Test: `test/scripts/safeguards-git-root.test.ts`
 
 ## Edge cases
 
@@ -94,12 +94,12 @@ n/a — no UI. The message is one line that starts with `⚠ safeguards inactive
 
 ## Also affects
 
-For AC-1 to AC-5: new `scripts/kit/bewaking.mjs`, `test/scripts/bewaking.test.ts`. Changed: `scripts/kit/feiten.mjs` (call),
+For AC-1 to AC-5: new `scripts/kit/bewaking.mjs`, `test/scripts/safeguards.test.ts`. Changed: `scripts/kit/feiten.mjs` (call),
 `docs/ENVIRONMENT.md`, `CHANGELOG.md`. Only read: `rails/hooks/lib/meting.mjs` (`opslagmap`, `bestand`). No
 `altijdVragen` path and no hook changes; `scripts/**` and `test/**` are gate paths (owner merge, no agent merge).
 
 For AC-6 only the repo detection in the shared metrics helper `rails/hooks/lib/meting.mjs` changes. This touches a critical path
-(R-WORK-05). The existing overview test in `test/rails/meting-overzicht.test.ts` uses a `.git` fixture without `HEAD`.
+(R-WORK-05). The existing overview test in `test/rails/metrics-overview.test.ts` uses a `.git` fixture without `HEAD`.
 That fixture gets a valid `HEAD`, so that the existing assertions still test reading from a repo.
 
 ## Out of scope
@@ -110,7 +110,7 @@ Making `feiten.mjs` fail on the message: then a cloud session could no longer do
 
 ## Test plan
 
-Table tests in `test/scripts/bewaking.test.ts` for `bewakingMelding` (AC-1, every combination) and for `bewakingMeldingIn` with a
+Table tests in `test/scripts/safeguards.test.ts` for `bewakingMelding` (AC-1, every combination) and for `bewakingMeldingIn` with a
 real temporary folder and `METING_DIR` (AC-2, AC-3: every branch with missing input separately, also a `*.jsonl` that is a broken
 symlink), and a test that runs `feiten.mjs` as a child process with `CLAUDECODE=1` and an empty `METING_DIR`: message on
 stderr, `--json` valid, exit code 0 (AC-4); and without `CLAUDECODE` no message. Every test sets `CLAUDECODE`,
@@ -118,7 +118,7 @@ stderr, `--json` valid, exit code 0 (AC-4); and without `CLAUDECODE` no message.
 docs test on `docs/ENVIRONMENT.md` and `CHANGELOG.md` in the same test file (AC-5). Every negative test fails on the
 current code (R-PRIN-04).
 
-`test/scripts/bewaking-git-root.test.ts` tests AC-6 with temporary Git markers. An unusable `HEAD` makes the
+`test/scripts/safeguards-git-root.test.ts` tests AC-6 with temporary Git markers. An unusable `HEAD` makes the
 detection keep searching to the parent checkout. Valid symbolic refs and detached worktrees yield their storage folder.
 
 ## Open questions

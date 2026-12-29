@@ -2,7 +2,7 @@
 // (without a database or Docker, so in gate:fast). scripts/kit/gate-fast.mjs runs the fast gates (gate:fast);
 // test/rails/gates.test.ts requires that those are exactly the fast gates in this order and that every script exists.
 // Besides that the required checks (spec vereiste-checks): per name from `requiredChecks` in .claude/decisions.json the
-// local command and what runs only in CI; test/rails/vereiste-checks.test.ts keeps both lists equal.
+// local command and what runs only in CI; test/rails/required-checks.test.ts keeps both lists equal.
 
 /** @typedef {{ script: string, guarded: string, fast: boolean }} Gate */
 /** @typedef {{ check: string, local: string | null, onlyCi: string | null }} RequiredCheck */

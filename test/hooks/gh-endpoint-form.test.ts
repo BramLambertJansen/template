@@ -7,7 +7,7 @@ import { projectRoot } from '../../rails/hooks/lib/root.mjs';
 import { removeFixtures, repository } from '../support/github-route-fixture.ts';
 
 // Spec gh-endpoint-form: the role gate reads one form of a `gh api` endpoint. Black box through `decide` (stub context as
-// in rolhek-verdict-hook.test.ts), except AC-12 (anchor context) and AC-14 (reads the source).
+// in role-gate-verdict-hook.test.ts), except AC-12 (anchor context) and AC-14 (reads the source).
 const config = loadConfig(readFileSync('.claude/gates.json', 'utf8'));
 const SUBAGENTS = ['developer', 'tester', 'architect', 'reviewer'];
 const ROLES = ['', ...SUBAGENTS];

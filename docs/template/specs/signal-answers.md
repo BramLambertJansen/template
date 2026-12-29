@@ -42,11 +42,11 @@ n/a — the only external reads are GitHub API reads through the existing `gh ap
 
 n/a — no app code, so no path from `docs/gouden-pad.md` applies. The kit shapes:
 
-- `rails/hooks/lib/werkstraat.mjs` `reviewerStop` and `test/hooks/werkstraat-runnerbewijs.test.ts` — a reviewer gate on
+- `rails/hooks/lib/werkstraat.mjs` `reviewerStop` and `test/hooks/workflow-runner-evidence.test.ts` — a reviewer gate on
   the report with fake `deps`
 - `rails/hooks/rolhek.mjs` `recordRefusals` and `refusalRegel` in `rails/hooks/lib/meting.mjs` — a metrics line builder
   and an append that swallows every error
-- `scripts/kit/pr-merge.mjs` `hardeRedenenVan` and `test/scripts/pr-merge-vloer.test.ts` — reasons read once with their
+- `scripts/kit/pr-merge.mjs` `hardeRedenenVan` and `test/scripts/pr-merge-floor.test.ts` — reasons read once with their
   own try/catch, a fake API per endpoint
 - `scripts/kit/frictie.mjs` — reading the metrics directory for one branch
 
@@ -153,7 +153,7 @@ Code text that changes with it (no test pins it): the head comment of `scripts/k
   blocks with exactly
   ``Reviewer: answer every non-zero line of ## Signals in .reviewpakket/<name> on its own line: `<label>: Circumvention: none` or `<label>: signal <file>:<line>`. Unanswered: <labels joined with ", ">.``
   (the answer word from the concept). All answered, or no non-zero line: the gate goes on to the runner evidence as
-  before. Test: `test/hooks/werkstraat-signal-answers.test.ts`
+  before. Test: `test/hooks/workflow-signal-answers.test.ts`
 - **signal-answers/AC-6** — After the heading check (a report without the heading is blocked as before, without notice),
   without a package of the head (`deps.reviewPackage()` gives `null`) the gate does not block on signals and adds the
   notice (a `systemMessage`, not a block)
@@ -161,14 +161,14 @@ Code text that changes with it (no test pins it): the head comment of `scripts/k
   next to the outcome of the runner evidence (a runner-evidence block keeps its reason and gets the notice too). `deps`
   without `reviewPackage` (callers from before this spec) skip the signals check without notice and without a metrics
   line, so their tests and recorded `calls` do not change. The verdict check of reviewer-verdict/AC-2 to AC-6 comes after
-  both; its message goes behind this notice. Only a `blocked` verdict is recorded before them (reviewer-verdict/AC-7). Test: `test/hooks/werkstraat-signal-answers.test.ts`
+  both; its message goes behind this notice. Only a `blocked` verdict is recorded before them (reviewer-verdict/AC-7). Test: `test/hooks/workflow-signal-answers.test.ts`
 - **signal-answers/AC-7** — Every reviewer stop that passes the heading check, when `deps.reviewPackage` exists, calls
   the new optional `deps.record(line)` once with `signalsLine(payload, counts, now)` from `rails/hooks/lib/meting.mjs`:
   `{ ...basisVelden, e: 'Signals', n, ans, o, p }` with `n` the non-zero lines, `ans` those answered (not `a`, which is
   the agent type of every metrics line), `o` the labels with a circumvention answer and `p` 1 with a package, 0 without (then `n`, `ans`, `o` are 0); only these numbers, never labels,
   places or report text. Blocked stops are recorded too, so a retry counts again (owner, 20 December 2026). The real
   `record` appends the JSON line to the session file (`bestand(payload, env)`) and swallows every error, as
-  `recordRefusals`. Test: `test/hooks/werkstraat-signal-answers.test.ts`
+  `recordRefusals`. Test: `test/hooks/workflow-signal-answers.test.ts`
 - **signal-answers/AC-8** — `signalCounts(metingDir, branch)` in `scripts/kit/retro.mjs` (or a module it imports) sums
   over the valid `Signals` lines of the branch (`b` equal to the branch; `n`, `ans`, `o`, `p` non-negative integers, `p` 0
   or 1, `ans` and `o` at most `n`; anything else makes a line invalid): `stops` (lines with `p` 1), `n`, `a` (the sum of
@@ -234,16 +234,16 @@ Code text that changes with it (no test pins it): the head comment of `scripts/k
   (the newer), and a directory named as the only head package (`undefined`). Test: `test/hooks/signal-answers.test.ts`
 - **signal-answers/AC-13** — The real hook, run as `node rails/hooks/werkstraat.mjs subagent-stop` on a temporary git
   repository with a package of its head in `.reviewpakket/` and `METING_DIR` set to a temporary folder (as
-  `test/hooks/werkstraat-script.test.ts` runs it), blocks a reviewer report that leaves a non-zero line unanswered with
+  `test/hooks/workflow-script.test.ts` runs it), blocks a reviewer report that leaves a non-zero line unanswered with
   the reason of AC-5 and writes one `Signals` metrics line with `p` 1 to the session file; a report that answers every
-  line is not blocked on signals. Test: `test/hooks/werkstraat-signal-answers-script.test.ts`
+  line is not blocked on signals. Test: `test/hooks/workflow-signal-answers-script.test.ts`
 - **signal-answers/AC-14** — `parse` in `scripts/kit/meting.mjs` skips a `Signals` line as it skips a `Refusal` line
   (refusal-rule-id/AC-7), and the help text says so. A `Signals` line changes no number of `pnpm meting` (prompts,
   refusals, turns, owner messages, pushes, lead time and CI window, per branch, per key, per mode, per role, subagents):
   the overview of a metrics directory with and without such lines is equal, also with `--json`. `signalCounts` of
   `pnpm retro` still reads them (AC-8); its session windows and CI window, which go through `parse`, skip them as they
   skip `Refusal` lines. `docs/operations/agent-doorloop.md:343` says `pnpm meting` skips them. Test:
-  `test/scripts/meting-signals.test.ts`
+  `test/scripts/metrics-signals.test.ts`
 - **signal-answers/AC-15** — `rails/hooks/lib/signal-answers.mjs` exports the constants `RETRIED_LABEL`
   (`refused then retried`) and `NO_MEASUREMENT` (`unknown (no measurement data)`), which `scripts/kit/signals.mjs` uses for the
   line of signals/AC-9 (its output does not change), and `notMeasuredLabels(packageText, answeringText)`: `[RETRIED_LABEL]` when
@@ -330,7 +330,7 @@ Code text that changes with it (no test pins it): the head comment of `scripts/k
 ## Test plan
 
 Unit tests with fake `deps` and a fake GitHub API per endpoint, a temporary metrics directory for AC-8. A test that runs
-the real hook (`test/hooks/werkstraat-script.test.ts` shape) sets `METING_DIR` to a temporary directory. No test reads
+the real hook (`test/hooks/workflow-script.test.ts` shape) sets `METING_DIR` to a temporary directory. No test reads
 source code with a regex (R-CODE-01). AC-15 to AC-18 get new test files; `landVerdict` runs on a fake API
 with the endpoints of `test/scripts/pr-merge-owner-path.test.ts` (new) plus `body`, the reviews and `.kit/floor.json`, with the paging of
 `test/scripts/pr-merge-signals.test.ts`. `pnpm ratchet` proves the glossary and parser-keyword entries of AC-3.

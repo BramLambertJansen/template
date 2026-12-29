@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest';
 import { unsafeCast } from '../../src/core/shared/unsafe-cast.ts';
-import { ownerApiProblems } from './controles.ts';
-import { openOwnerProbe } from './probe-eigenaar.ts';
+import { ownerApiProblems } from './checks.ts';
+import { openOwnerProbe } from './probe-owner.ts';
 import type { ResourceRow } from './resources.ts';
 
 test('security/AC-13: a missing second sample turns the real ownership suite red', async () => {

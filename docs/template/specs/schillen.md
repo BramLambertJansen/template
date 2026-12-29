@@ -255,7 +255,7 @@ n/a — no external service.
   leaves out the skip link, renders a second `main` or places `OfflineNotice` once more itself makes the suite fail. Test: `src/core/web/ui/shell-contract.test.tsx`
 - **schillen/AC-11** — Given a component with `ShellFrame` without a test with `shellContract`, a suite on another shell,
   or a layout route with a raw `main`, then `pnpm check:schillen` fails, names the file and points to the
-  section "Een tweede schil" in the golden path; given the existing child routes under `/_app`, then it passes. Test: `test/rails/check-schillen.test.ts`
+  section "Een tweede schil" in the golden path; given the existing child routes under `/_app`, then it passes. Test: `test/rails/check-shells.test.ts`
 - **schillen/AC-12** — Given the fixture `src/web/features/layout/twee-schillen.test.tsx` (new) with two layout routes in a
   memory router, each with its own shell, navigation list and `ThemeScope` with a fixture theme, when the test navigates from one
   route to the other, then the shell and `data-app-theme` on the wrapper change, the focus is on the `h1` and there is
@@ -265,9 +265,9 @@ n/a — no external service.
   `shellContract`, `src/shared/permissions.ts`, `src/web/features/layout/`, `src/web/lib/nav.ts`, `e2e/shell.spec.ts` and the
   fixture from AC-12, every path in backticks in that section exists (text that starts with `src/`, `e2e/`, `test/`, `docs/` or
   `.claude/` and contains no `<`), and the skill `new-screen` points to it; if a
-  reference or path is missing, the test fails. Test: `test/rails/check-schillen.test.ts`
+  reference or path is missing, the test fails. Test: `test/rails/check-shells.test.ts`
 - **schillen/AC-14** — Given a file outside `src/core/web/ui/`, `src/web/ui/` and test files that renders `ShellFrame`,
-  then `pnpm check:schillen` fails. Test: `test/rails/check-schillen.test.ts`
+  then `pnpm check:schillen` fails. Test: `test/rails/check-shells.test.ts`
 
 ## Edge cases
 

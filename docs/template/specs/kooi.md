@@ -57,15 +57,15 @@ That way `gate:fast` tests an installation that wants to write outside the workt
   `--cap-drop ALL`, `--die-with-parent`, `--new-session` and `--chdir <werkmap>`. The timeout (default 30 s) stops bubblewrap
   with `SIGKILL`; with the process namespace all child processes stop too. Result: `{ status, stdout, stderr }`. The environment is
   only what the caller passes plus `PATH`, `HOME=<werkmap>` and `TMPDIR=/tmp`; no tokens from the caller's
-  environment. Test: `test/scripts/kooi.test.ts`
+  environment. Test: `test/scripts/cage.test.ts`
 - **kooi/AC-2** — Worktree. Before starting, the cage refuses a worktree that after `realpath` is not a real subdirectory of
   `os.tmpdir()` (so not that directory itself), or that is or contains the root of the repository, the home directory or `/`.
-  Test: `test/scripts/kooi.test.ts`
+  Test: `test/scripts/cage.test.ts`
 - **kooi/AC-3** — Fail closed. Without `bwrap` on the path, or if bubblewrap does not start, `inKooi` throws an error with the
   message from Reuse and UX and the command does not run. Before the first command per process a trial runs: writing inside
   a trial worktree succeeds, and writing to `/usr/.kooi-proef` fails with `Read-only file system` (not only with a
   permission error, which would also come without a cage). If the trial fails, no command at all runs in that process; a file that
-  a failed trial still created is cleaned up by the cage outside the cage. Test: `test/scripts/kooi.test.ts`
+  a failed trial still created is cleaned up by the cage outside the cage. Test: `test/scripts/cage.test.ts`
 - **kooi/AC-4** — Evidence that the cage shields, as a test in `gate:fast` without delete commands. Canary files are
   outside the worktree: in the test's temporary directory, in the repository and in the caller's home directory. From the cage,
   truncating (`: >`) and renaming (`mv`) are tried via an absolute path, via `../`, via `cd /`, via the caller's `$HOME` and via
@@ -74,7 +74,7 @@ That way `gate:fast` tests an installation that wants to write outside the workt
   the home directory) is invisible in the cage. Further: writing to `/proc/sys/kernel/core_pattern`, `/proc/sys/vm/drop_caches` and under `/sys` fails, even as root; a network connection
   fails; connecting to a socket file that the test opens under `/run` or the home directory fails; a file in the caller's home
   directory is not readable; `CapEff` and `CapBnd` in `/proc/self/status` are 0, for every uid; a `sleep 600` stops at the
-  timeout, with its child processes. Test: `test/scripts/kooi.test.ts`
+  timeout, with its child processes. Test: `test/scripts/cage.test.ts`
 - **kooi/AC-5** — Lint rule, with the same scope as `CODE` in `eslint.config.js` plus `deploy/` and `*.mjs` in the root,
   except `scripts/kit/kooi.mjs`. ESLint refuses: `spawn`, `spawnSync`, `execFile` or `execFileSync`, also as a member call
   (`cp.spawnSync`), with as first argument a literal `bash`, `sh`, `zsh`, `dash` or `ksh` (also with a path, such as
@@ -84,13 +84,13 @@ That way `gate:fast` tests an installation that wants to write outside the workt
   suppression (R-CODE-04). Test: `test/rails/eslint.test.ts`
 - **kooi/AC-6** — Existing cases. `sh()` in `test/hooks/rolhek-effect.test.ts` (withdrawn) (removed with the effect check, ADR 0091), the `sh -c` fragment from `compose.yaml`
   in `test/scripts/runner-trusted-base.test.ts` and the `bash -eu -c` fragment from `ci.yml` in `test/rails/ci-scan.test.ts`
-  run via `inKooi`, with the same expectations. `test/hooks/statusregel.test.ts` looks up `git` on `PATH` without a shell. The
-  number of test cases does not change. Test: `test/rails/kooi-voorwaarde.test.ts`
+  run via `inKooi`, with the same expectations. `test/hooks/status-line.test.ts` looks up `git` on `PATH` without a shell. The
+  number of test cases does not change. Test: `test/rails/cage-condition.test.ts`
 - **kooi/AC-7** — Present everywhere. `scripts/doctor.sh` runs the trial of AC-3 (`node scripts/kit/kooi.mjs --proef`) instead
   of only `bwrap … true`. The job `gate:fast` in `.github/workflows/ci.yml` always installs `bubblewrap` and loads
   an AppArmor profile that gives only `/usr/bin/bwrap` a user namespace, before `pnpm gate:fast`; the owner pushes that
   CI workflow change. `docs/ENVIRONMENT.md` names bubblewrap as a requirement for `gate:fast`.
-  Test: `test/rails/kooi-gate-fast.test.ts`
+  Test: `test/rails/cage-gate-fast.test.ts`
 - **kooi/AC-8** — Withdrawn by ADR 0100 (process evidence is not an acceptance criterion). Was: Rules. The rulebook gets **R-TOOL-03** in §11: a command that can delete or
   overwrite outside its worktree and that was not written literally for this moment (a corpus row, a fragment from a file, generated),
   or a destructive experiment, runs only via the cage (`inKooi` or `node scripts/kit/kooi.mjs`); a worktree as a
@@ -118,7 +118,7 @@ That way `gate:fast` tests an installation that wants to write outside the workt
 ## Also affects
 
 `scripts/kit/kooi.mjs` (new), `eslint.config.js`, `test/rails/eslint.test.ts`, `test/hooks/rolhek-effect.test.ts` (withdrawn),
-`test/scripts/runner-trusted-base.test.ts`, `test/rails/ci-scan.test.ts`, `test/hooks/statusregel.test.ts`, `scripts/doctor.sh`, `.github/workflows/ci.yml` (owner pushes),
+`test/scripts/runner-trusted-base.test.ts`, `test/rails/ci-scan.test.ts`, `test/hooks/status-line.test.ts`, `scripts/doctor.sh`, `.github/workflows/ci.yml` (owner pushes),
 `docs/ENVIRONMENT.md`, `docs/framework.md` §11, `AGENTS.md`, spec rolhek-vooraf (rolhek-vooraf/AC-1: the path corpus runs in the cage).
 
 ## Out of scope
@@ -128,7 +128,7 @@ commands beforehand (ADR 0072 Alternatives); network in the cage.
 
 ## Test plan
 
-`test/scripts/kooi.test.ts`: AC-1 to AC-4 inclusive with canary files outside the worktree, without delete commands; the
+`test/scripts/cage.test.ts`: AC-1 to AC-4 inclusive with canary files outside the worktree, without delete commands; the
 trial deliberately fails with a cage without `--ro-bind` (R-PRIN-04). `test/rails/eslint.test.ts`: every forbidden pattern of AC-5
 gives an error (also `cp.spawnSync`, `-eu -c`, `shell: '/bin/bash'`, `require('child_process').execSync`),
 `execFileSync('git', ['-c', …])`, `shell: false` and `RegExp#exec` do not. AC-6: existing tests green via the cage.

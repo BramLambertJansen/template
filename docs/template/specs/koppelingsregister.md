@@ -198,7 +198,7 @@ AC-16 to AC-24: an integration with `direction: ['read']`; a valid reading that 
   `test/outbound/timing.int.test.ts`, `test/outbound/route-guard.int.test.ts` and in `src/core/api/outbound/` `index.test.ts`,
   `usage.test.ts`, `config.test.ts`, `marker.test.ts`, `log.test.ts`.
 - Main session (gate paths): `.dependency-cruiser.mjs`, `scripts/`, `package.json`, `eslint.config.js` (the message of
-  `rails/netwerk-api` points to `integrations.client` instead of `createOutboundClient`) with `test/rails/eslint-netwerk.test.ts`;
+  `rails/netwerk-api` points to `integrations.client` instead of `createOutboundClient`) with `test/rails/eslint-network.test.ts`;
   R-LAYER-06 in `docs/framework.md` and `AGENTS.md` (export `readIntegrationSwitch`); R-DB-16 (`core.integration.*`).
 - Docs that would otherwise become untrue (R-WORK-15): `docs/template/specs/uitgaande-client.md` ("one client per integration" via the registry;
   `attempt` 0 on `DISABLED`), `docs/template/specs/geheimen-in-env.md` (example with `createOutboundClient`),
@@ -208,7 +208,7 @@ AC-16 to AC-24: an integration with `direction: ['read']`; a valid reading that 
   They follow once that gap is closed (lesson); until then this spec is the source for registry, switch and message.
 - AC-11 to AC-27: `register.ts`, `client.ts`, `types.ts` and `index.ts` (export `IntegrationRequest`) in `src/core/api/integrations/`;
   `docs/gouden-pad.md`, `starter/docs/gouden-pad.md`, the skill `new-integration`, the comment in `src/core/api/outbound/url.ts`. One existing test
-  changes: `test/scripts/feiten-koppelingen.test.ts`, because koppeling-agentlaag/AC-5 lets `src/core/api/env.ts` load. The contract test factory
+  changes: `test/scripts/facts-integrations.test.ts`, because koppeling-agentlaag/AC-5 lets `src/core/api/env.ts` load. The contract test factory
   (`testing.ts`) does not change: it runs with `APP_ENV` unset, `local` or `test`, and its `direction` is `read`.
 
 ## Out of scope

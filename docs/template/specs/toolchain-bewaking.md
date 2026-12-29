@@ -53,7 +53,7 @@ No resource from `docs/gouden-pad.md`. Rail work follows existing shapes:
 - `scripts/kit/leerpunt-check.mjs`: writing an issue with the token of the workflow.
 - `.github/workflows/dependency-achterstand.yml`: a weekly job with `concurrency`, checkout without credentials and mise
   for node.
-- `test/rails/dependency-achterstand-workflow.test.ts`: workflow checks on text.
+- `test/rails/dependency-backlog-workflow.test.ts`: workflow checks on text.
 
 ## Reuse and UX
 
@@ -290,7 +290,7 @@ On an error one of these lines follows:
   - the assessment is a pure function over the pins, fixed registry fixtures and `nu`;
   - the source layer and the issue layer get a fake `fetch` that records the calls;
   - there is no network.
-- **Rails:** the workflow text, in the same way as `test/rails/dependency-achterstand-workflow.test.ts`.
+- **Rails:** the workflow text, in the same way as `test/rails/dependency-backlog-workflow.test.ts`.
 - **Locally:** `pnpm check:toolchain` once against the real sources; the result goes into the PR.
 - **After the merge:** the owner starts the workflow once with `workflow_dispatch` and sees the issue or `No issue needed.`
 

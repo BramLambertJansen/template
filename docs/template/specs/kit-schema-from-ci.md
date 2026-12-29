@@ -47,7 +47,7 @@ n/a — GitHub is no partner of the app here, but the place where its code stand
 - `rails/hooks/lib/authority-context.mjs` — `repositoryName`, copied whole: which `origin` is a repository on github.com
 - `scripts/kit/github-evidence.mjs` — `logLines`, the `PATH` of `ZONDER_BIN`, and the second try of `jobLog` when `gh` refuses a log with escape sequences
 - `scripts/kit/starter-overlays.mjs` — `deriveCheckSnapshotOverlay` and `deriveDbGenerateOverlay`: a cut that must match exactly once
-- `test/scripts/snapshot-cloudroute.test.ts` — the real shell script with a simulated runner, and its output read back as a job log
+- `test/scripts/snapshot-cloud-route.test.ts` — the real shell script with a simulated runner, and its output read back as a job log
 
 ## Reuse and UX
 
@@ -280,7 +280,7 @@ pnpm runs a `preschema:from-ci` or `postschema:from-ci` from `package.json` arou
   - `test/scripts/check-kit-real.test.ts` (`TIED_SCRIPTS`) and `test/scripts/starter-started-scripts.test.ts` (the list of AC-5, and `TIED` of check-kit-shared/AC-43);
   - `test/scripts/starter-assemble.test.ts`, "carry no kit wording or kit-only route": the row `print_generated` goes, because that function ships now. The rows `--van-pr` and `snapshot-van-ci` stay;
   - `test/rails/build-skills.test.ts`: `STARTER_STOP` is the new sentence. The refusal of `pr:snapshot` stays.
-- Unchanged and still green: check-kit/AC-36 (the messages of both scripts keep their line), the derivation tests of `test/scripts/starter-overlays.test.ts`, and `test/scripts/check-snapshot-volgorde.test.ts`, which holds `print_generated` nowhere.
+- Unchanged and still green: check-kit/AC-36 (the messages of both scripts keep their line), the derivation tests of `test/scripts/starter-overlays.test.ts`, and `test/scripts/check-snapshot-order.test.ts`, which holds `print_generated` nowhere.
 - `docs/plans/backlog/split-inventory.md`, the point "Resolved: `db-generate.sh --from-pr`…": the template route stays cut, the starter has its own. `docs/plans/backlog/starter-design.md`, "Scripts that pass by name": plus exactly `pnpm schema:from-ci`. `docs/plans/backlog/app-updates.md` §9, "Without docker": it says now that the route ships
   and names the command. Ticket 58: the status line and the box of piece 3.
 - A fragment in `docs/template-changelog.d/`, kind `added`, named after the branch.
@@ -300,7 +300,7 @@ pnpm runs a `preschema:from-ci` or `postschema:from-ci` from `package.json` arou
 **Permanent.** The criteria above. The tester writes them first; the developer first puts `schema-from-ci.mjs` there as a stub that ends with exit code 1. AC-31 (no blocks), AC-32, AC-37 and AC-40 can pass before the build: they guard what must not change. A criterion with named cases has one test title per case. The fixture repository of AC-1 has a real commit,
 because the `inputs` line needs one. A write that fails halfway has no criterion: that needs a full disk. The reader and the printer are tested against each other in AC-1, so neither can change its form alone.
 
-Commands: `pnpm exec vitest run test/starter test/scripts/starter-schema-blocks.test.ts test/scripts/starter-overlays.test.ts test/scripts/starter-assemble.test.ts test/scripts/starter-started-scripts.test.ts test/scripts/check-kit-real.test.ts test/scripts/check-snapshot-volgorde.test.ts test/rails/build-skills.test.ts test/rails/merge-conflicts-skill.test.ts`,
+Commands: `pnpm exec vitest run test/starter test/scripts/starter-schema-blocks.test.ts test/scripts/starter-overlays.test.ts test/scripts/starter-assemble.test.ts test/scripts/starter-started-scripts.test.ts test/scripts/check-kit-real.test.ts test/scripts/check-snapshot-order.test.ts test/rails/build-skills.test.ts test/rails/merge-conflicts-skill.test.ts`,
 then `pnpm typecheck`, `pnpm lint` and `pnpm ratchet`.
 
 **Once, on the real GitHub:** a draft PR in the starter repository that never lands, as in [kit-migrations](kit-migrations.md). It needs a session where `gh` is signed in and may read and push there.

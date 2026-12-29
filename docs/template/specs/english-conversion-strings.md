@@ -34,11 +34,11 @@ first argument of `it`, `test` or `describe`, `scripts/kit/check-language.mjs:71
   config 4); the strict channel `parser-keywords` is red for a listed literal that no longer occurs in its file
   (`scripts/kit/parser-keywords.mjs:4-7`). A reader that does not read English yet exists:
   `rails/hooks/lib/werkstraat.mjs:522` matches `/^✗ (.+) niet bereikbaar/` on the output of `scripts/doctor.sh:83`,
-  pinned by `test/hooks/sessionstart-slank.test.ts`.
+  pinned by `test/hooks/sessionstart-slim.test.ts`.
 - Pinned strings: about 369 Dutch assertion literals (`toContain`, `toMatch`, `toBe`) in 143 test files pin kit and hook
-  messages; the role gate's refusal fragments are pinned per rule in `FRAGMENT` of `test/hooks/rolhek-aanvalscorpus.ts`
-  and its users (`test/hooks/rolhek-aanvalscorpus.test.ts`, `-bewijs.test.ts`, `rolhek-netwerkvorm*.test.ts`,
-  `shell-lezer-differentieel.test.ts`, `shell-woorden-bash.test.ts`); docs quote refusals verbatim (for example
+  messages; the role gate's refusal fragments are pinned per rule in `FRAGMENT` of `test/hooks/role-gate-attack-corpus.ts`
+  and its users (`test/hooks/role-gate-attack-corpus.test.ts`, `-bewijs.test.ts`, `rolhek-netwerkvorm*.test.ts`,
+  `shell-reader-differential.test.ts`, `shell-words-bash.test.ts`); docs quote refusals verbatim (for example
   `docs/template/specs/rolhek-lezen.md:66`).
 - Generators: `test/scripts/expand-kit.test.ts:312-402` pins sha256 hashes of the generator output (new-resource
   skeleton and build, the three spec templates, the template-release section, app-init, nieuwe-app `.env`) against
@@ -51,15 +51,15 @@ first argument of `it`, `test` or `describe`, `scripts/kit/check-language.mjs:71
   snapshot keys are kept as `ui-text` in parts G and D and move with deel C.
 - Templates: `docs/specs/_template.md`, `docs/specs/_mini.md` and `scripts/kit/templates/spec.md.tmpl` are read by
   `scripts/kit/spec-koppen.mjs:21-37` through the shared word table (concept `specHeading`, both languages since phase 2)
-  and pinned by `test/scripts/spec-koppen.test.ts:441-449`, `test/scripts/new-resource-spec-vorm.test.ts:63-81`,
+  and pinned by `test/scripts/spec-headings.test.ts:441-449`, `test/scripts/new-resource-spec-form.test.ts:63-81`,
   `test/scripts/check-docs-mini.test.ts:65` and the hashes above; `docs/adr/_template.md` by
   `test/docs/document-integrity.test.ts:62`; `docs/ontwerp/_template.md` by
-  `test/rails/ontwerp-overnemen-skill.test.ts:99-103`; `.github/pull_request_template.md` (read by the lesson scripts,
-  bilingual since phase 2 deel H) by `test/rails/spec-en-bouw.test.ts:70-75`, `test/rails/opleveren-skill.test.ts:218-222`,
-  `test/rails/leerlus-herzien.test.ts:40-46`, `test/rails/gedragsbaseline.test.ts:68-71`; the issue form
+  `test/rails/adopt-design-skill.test.ts:99-103`; `.github/pull_request_template.md` (read by the lesson scripts,
+  bilingual since phase 2 deel H) by `test/rails/spec-and-build.test.ts:70-75`, `test/rails/deliver-skill-text.test.ts:218-222`,
+  `test/rails/learning-loop-revised.test.ts:40-46`, `test/rails/behavior-baseline.test.ts:68-71`; the issue form
   `.github/ISSUE_TEMPLATE/leerpunt.yml` by `test/scripts/expand-github.test.ts:263-264`,
-  `test/scripts/leerpunt-sjabloon.test.ts:34`, `test/scripts/leerpunt-check.test.ts:20` and
-  `test/rails/leerlus-herzien.test.ts:14`. Every app is created from the GitHub template repository
+  `test/scripts/lesson-template.test.ts:34`, `test/scripts/lesson-check.test.ts:20` and
+  `test/rails/learning-loop-revised.test.ts:14`. Every app is created from the GitHub template repository
   (`scripts/kit/nieuwe-app.mjs:816`), so every template reaches every new app.
 - UI language: spec `ui-language` is built in four parts (deel A to D); its OV-3 puts its deel D before
   the phase 6 parts of `src/web` and `e2e`.
@@ -105,8 +105,8 @@ confirms D1 to D18 with the merge of this spec):
   the check strict. A listed file that a later PR removes leaves the fixture in that PR with the reason (R-TEST-02).
   Each later PR brings in `origin/main` with a merge commit, never a rebase, and gets a fixdiff review.
 - D6 pairs: parts M and N, O and P, Q and R split their directory at the boundaries phase 5 fixed (fixtures
-  `comments/m.json`, `comments/o.json`, `comments/q.json`, field `boundary`): `test/hooks/rolhek-logscript.test.ts`,
-  `test/rails/eslint.test.ts`, `test/scripts/nieuwe-app-kit.ts`; the first part lists the files at or before the
+  `comments/m.json`, `comments/o.json`, `comments/q.json`, field `boundary`): `test/hooks/role-gate-log-script.test.ts`,
+  `test/rails/eslint.test.ts`, `test/scripts/new-app-kit.ts`; the first part lists the files at or before the
   boundary in byte order (`LC_ALL=C`), the second the files after it. The boundaries are known, so both parts of a pair
   may run in parallel; no part recomputes a boundary.
 - D7 who translates, by what the role gate allows (`feiten.mjs pad`, Path facts), as phase 5 D8:
@@ -429,7 +429,7 @@ Parts B to X — translations
   section, each read back by its parser in a temporary copy; the golden hashes match the new output. Test:
   `test/scripts/english-strings-j.test.ts`
 - **english-conversion-strings/AC-17** — Withdrawn by ADR 0132 (the part tests went). Was: The same as AC-8 for part K, and A6: every case of the attack corpus
-  (`test/hooks/rolhek-aanvalscorpus.ts`) is refused at the head by the same rule as at the base, the number of cases is
+  (`test/hooks/role-gate-attack-corpus.ts`) is refused at the head by the same rule as at the base, the number of cases is
   not lower, and every `FRAGMENT` occurs in the refusal of its rule. Test: `test/scripts/english-strings-k.test.ts`
 - **english-conversion-strings/AC-18** — Withdrawn by ADR 0132 (the part tests went). Was: The same as AC-8 for part L. Test: `test/scripts/english-strings-l.test.ts`
 - **english-conversion-strings/AC-19** — Withdrawn by ADR 0132 (the part tests went). Was: The same as AC-8 for part M, and every listed file sorts at or before the
@@ -512,11 +512,11 @@ Parts Y and Z — templates
 - `pnpm ratchet`: `parser-keywords` (K1), `ac-toets`, `ac-tekst` (check-docs rule 20, D13), `glossary`, `old-rids`, `check-language`
   in shadow run on every part and stay green; part A changes `scripts/kit/invariance.mjs`,
   `scripts/kit/invariance-tokens.mjs`, `scripts/kit/check-language.mjs` and adds `test/scripts/helpers/english-part.ts`.
-- `test/scripts/expand-kit.test.ts` and its golden fixture (part J, part Y), `test/scripts/spec-koppen.test.ts`,
-  `test/scripts/new-resource-spec-vorm.test.ts`, `test/scripts/check-docs-mini.test.ts` (part Y),
-  `test/docs/document-integrity.test.ts`, `test/rails/ontwerp-overnemen-skill.test.ts`, `test/rails/spec-en-bouw.test.ts`,
-  `test/rails/opleveren-skill.test.ts`, `test/rails/leerlus-herzien.test.ts`, `test/rails/gedragsbaseline.test.ts`,
-  `test/scripts/expand-github.test.ts`, `test/scripts/leerpunt-sjabloon.test.ts`, `test/scripts/leerpunt-check.test.ts`
+- `test/scripts/expand-kit.test.ts` and its golden fixture (part J, part Y), `test/scripts/spec-headings.test.ts`,
+  `test/scripts/new-resource-spec-form.test.ts`, `test/scripts/check-docs-mini.test.ts` (part Y),
+  `test/docs/document-integrity.test.ts`, `test/rails/adopt-design-skill.test.ts`, `test/rails/spec-and-build.test.ts`,
+  `test/rails/deliver-skill-text.test.ts`, `test/rails/learning-loop-revised.test.ts`, `test/rails/behavior-baseline.test.ts`,
+  `test/scripts/expand-github.test.ts`, `test/scripts/lesson-template.test.ts`, `test/scripts/lesson-check.test.ts`
   (part Z): changed with the reason in the PR (R-TEST-02), each named.
 - `check:new-resource` (part J, part Y), `pnpm test:db` (part W), `pnpm ui:check` (parts B, C, U), `pnpm pr:verify` for
   host files (part V); `pnpm lint` and `pnpm typecheck` for every part.

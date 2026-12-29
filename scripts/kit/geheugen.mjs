@@ -8,7 +8,7 @@ const GIB = 1024 ** 3;
 
 /**
  * The fixed pair of the `memoryEnv` concept (Dutch name, English name). This file goes to the starter and imports no
- * factory code, so the pair is held here; test/scripts/geheugen-pair.test.ts keeps it equal to the word table.
+ * factory code, so the pair is held here; test/scripts/memory-pair.test.ts keeps it equal to the word table.
  * @type {readonly [string, string]}
  */
 export const MEMORY_ENV_PAIR = ['GATE_WEINIG_GEHEUGEN', 'GATE_LOW_MEMORY'];

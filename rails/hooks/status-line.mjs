@@ -1,5 +1,5 @@
 // Entry for the Claude Code status line (`statusLine`, framework §8): the layout is in lib/statusregel.mjs (tested in
-// test/hooks/statusregel.test.ts). Never network: how far behind comes from the last fetched origin/main, the stack from a
+// test/hooks/status-line.test.ts). Never network: how far behind comes from the last fetched origin/main, the stack from a
 // TCP check on 127.0.0.1. Writes one line and always ends with exit 0.
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';

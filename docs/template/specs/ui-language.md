@@ -291,11 +291,11 @@ sentence (not `E-mail`, `Username`), `Password`, `Two-step verification`; senten
 - Deel D1: move the selectors to the set of `APP_LANGUAGE` or to role and structure (point 8) and add AC-10; the unit
   tests are run in the three states of point 8 (a step in the PR), the e2e suite is green in Dutch.
 - Deel D1b, an ultra PR of its own before deel D2: the criteria of point 11, and the tests in an auth path that pin the Dutch mails.
-  `src/core/api/auth/options-reset.test.ts` names the Dutch set (`mailLanguage`) and keeps its literals. `test/auth/eenmalig.int.test.ts` and
+  `src/core/api/auth/options-reset.test.ts` names the Dutch set (`mailLanguage`) and keeps its literals. `test/auth/one-time.int.test.ts` and
   the shared steps in `test/api/end-open-access-harness.ts` take the two subjects from `mailTexts`, the default that the test app sends with;
   `src/core/api/mail/texts.test.ts` pins their wording. The harness is no test file, so the scan of AC-10 does not see it. In the list of
-  AC-10 `options-reset.test.ts` gets its lasting reason, and `eenmalig.int.test.ts`, `user-agent.test.ts` and
-  `test/api/eigen-account-deel2.int.test.ts` leave it: the scan then proves that they hold no whole text of a set. The last one also compares the mail
+  AC-10 `options-reset.test.ts` gets its lasting reason, and `one-time.int.test.ts`, `user-agent.test.ts` and
+  `test/api/own-account-part2.int.test.ts` leave it: the scan then proves that they hold no whole text of a set. The last one also compares the mail
   for a taken address with `mailTexts.addressTaken.intro` instead of a Dutch fragment, which the scan cannot see. No assertion gets weaker.
 - Deel D2: switch to `'en'` and add AC-7 to AC-9 and AC-11; `pnpm ui:check` (e2e with axe) green in English, and once in the runner with `APP_LANGUAGE = 'nl'` as proof
   that the template tests do not pin a language (a step in the PR, not an AC).

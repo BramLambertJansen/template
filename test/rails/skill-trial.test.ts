@@ -86,7 +86,7 @@ function excludedCommands(): string[] {
   return Array.isArray(list) ? list.filter((item): item is string => typeof item === 'string') : [];
 }
 
-// The role gate as the main session meets it, as in `docs-codeblok-rolhek.test.ts`.
+// The role gate as the main session meets it, as in `docs-code-block-role-gate.test.ts`.
 const ctx = {
   root: '/repo',
   cwd: '/repo',

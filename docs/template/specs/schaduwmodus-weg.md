@@ -38,7 +38,7 @@ parts.
 
 ## Copy the shape of
 
-- `test/hooks/effecttoets-weg.test.ts` — the shape of a removal test: a list of removed paths with `expectAbsent`, and
+- `test/hooks/effect-test-gone.test.ts` — the shape of a removal test: a list of removed paths with `expectAbsent`, and
   the modules that stay are imported and inspected.
 
 ## Reuse and UX
@@ -66,7 +66,7 @@ parts.
   `checks`, `strikt` or `meldingen` runs `check-language`. Test: `test/rails/schaduwmodus-weg.test.ts` (withdrawn)
 - **schaduwmodus-weg/AC-3** — Given a green ratchet whose output holds a line that starts with `schaduw: `, when
   `gate:fast` reports, then that line is not shown, and the `⚠ ` lines are still shown. Test:
-  `test/rails/gate-fast-waarschuwing.test.ts`
+  `test/rails/gate-fast-warning.test.ts`
 - **schaduwmodus-weg/AC-4** — Withdrawn by ADR 0100 (point 4: a finished removal is shown in its own PR). Was: Given the module `scripts/kit/pr-verify.mjs`, when you import it, then it has no export
   `shadowReport`, `shadowLines` or `gateFastParts`, and its source neither imports nor calls `jobLog`. Test:
   `test/rails/schaduwmodus-weg.test.ts` (withdrawn)
@@ -74,7 +74,7 @@ parts.
   through. Given a template where that file holds a row, then the release also goes through and the file is not read.
   Test: `test/scripts/template-release.test.ts`
 - **schaduwmodus-weg/AC-6** — Given the role reviewer, when it runs `pnpm meting --schaduw`, then the role gate denies
-  it. `pnpm meting --json` is still allowed. Test: `test/hooks/rolhek-lezen.test.ts`
+  it. `pnpm meting --json` is still allowed. Test: `test/hooks/role-gate-read.test.ts`
 - **schaduwmodus-weg/AC-7** — Withdrawn by ADR 0100 (point 4: a finished removal is shown in its own PR). Was: Given `docs/framework.md`, when you read it, then it defines no `R-PRIN-13`, and
   `docs/normen-vervallen.md` has the line `- R-PRIN-13 → geschrapt: shadow mode removed (framework-refactor stage D, ADR 0106 deleted)`
   under `## docs/framework.md`. Test: `test/rails/schaduwmodus-weg.test.ts` (withdrawn)
@@ -116,7 +116,7 @@ parts.
   `.kit/parser-keywords.json` go: the channel's rule "every listed literal still occurs" turns red otherwise. The same
   goes for a listed literal that only the removed shadow code held in a file that stays.
 - `.claude/gates.json` and `scripts/kit/gates.mjs:23`: the `pnpm ratchet` description stops naming `schaduw-register`,
-  `schaduw-termijn`, the `in shadow` part and the shadow notices. The fixture `test/rails/fixtures/padtabel/gates-30cc352.json`
+  `schaduw-termijn`, the `in shadow` part and the shadow notices. The fixture `test/rails/fixtures/path-table/gates-30cc352.json`
   is a frozen snapshot and stays.
 - Living ACs in other approved specs: each is rewritten in place, with its test kept. None is withdrawn, because a
   withdrawal needs an accepted ADR (`rails/hooks/lib/ac-dekking.mjs:62`) and there is no new ADR:
@@ -135,12 +135,12 @@ parts.
 - `docs/template/specs/migratiepoorten.md:17`: "(R-PRIN-13: when in doubt, hard; no shadow)" loses the R-id.
 - Tests that exercise shadow code but are not removed as a whole. Each changes only as far as the removal forces, and
   names this spec as the reason (R-TEST-02):
-  - `test/hooks/meting.test.ts`, `test/rails/gate-fast-waarschuwing.test.ts`, `test/scripts/ratchet-modules-los.test.ts`
+  - `test/hooks/metrics.test.ts`, `test/rails/gate-fast-warning.test.ts`, `test/scripts/ratchet-modules-loose.test.ts`
     and `test/scripts/template-release.test.ts`.
-  - `test/hooks/rolhek-lezen.test.ts`: schaduwmodus/AC-20 and its allow cases. Its floor title `rolhek-lezen/AC-11`
+  - `test/hooks/role-gate-read.test.ts`: schaduwmodus/AC-20 and its allow cases. Its floor title `rolhek-lezen/AC-11`
     stays untouched.
   - `test/hooks/expand-reports.test.ts` (`schaduwRegel`, `shadowEvent`), `test/hooks/expand-cli-gate.test.ts`,
-    `test/scripts/expand-cli.test.ts`, `test/scripts/expand-rids.test.ts`, `test/rails/gate-basis.test.ts`,
+    `test/scripts/expand-cli.test.ts`, `test/scripts/expand-rids.test.ts`, `test/rails/gate-base.test.ts`,
     `test/hooks/refusal-rule-id.test.ts`, `test/rails/expand-config.test.ts` and
     `test/scripts/github-evidence-helpers.test.ts`.
   - `test/docs/english-docs-specs-m.test.ts` (withdrawn): the `schaduwmodus` row goes.
@@ -168,7 +168,7 @@ parts.
 - A changelog fragment in `docs/template-changelog.d/` for apps: `pnpm meting --schaduw` and `.kit/schaduw.json` are
   gone.
 - Floor: `.kit/floor.json` is unchanged. No floor test imports shadow code, and the only floor file that names shadow
-  mode (`test/hooks/rolhek-lezen.test.ts`) does so outside its floor title `rolhek-lezen/AC-11`.
+  mode (`test/hooks/role-gate-read.test.ts`) does so outside its floor title `rolhek-lezen/AC-11`.
 
 ## Out of scope
 

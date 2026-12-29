@@ -7,9 +7,9 @@ import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
 import { key } from '../../rails/hooks/lib/meting.mjs';
 import { unsafeCast } from '../../src/core/shared/unsafe-cast.ts';
 import { envWith } from '../support/env-pairs.ts';
-import { BASES, FORMS, type BaseCtx, type Role } from './rolhek-aanvalscorpus.ts';
-import { PATH_CORPUS, type Row } from './rolhek-padcorpus.ts';
-import { realNetworkForms } from './netwerkvormen-kit.ts';
+import { BASES, FORMS, type BaseCtx, type Role } from './role-gate-attack-corpus.ts';
+import { PATH_CORPUS, type Row } from './role-gate-path-corpus.ts';
+import { realNetworkForms } from './network-forms-kit.ts';
 
 // Spec refusal-rule-id (docs/template/specs/refusal-rule-id.md): every refusal of the role gate carries one rule id from
 // a closed list; the id sits beside the decision (a side table), a separate `Refusal` line goes to the metrics log.

@@ -149,8 +149,8 @@ These rows join `ORDINARY`, with the same `spec`. The fourth letter is the `revi
 
 - **Code, kit:** `rails/hooks/lib/shell.mjs` (`handedTexts`, the walk of `launchedCommands` with `builtin`, `Command.here`; `SHELLS` moves here from `rolhek.mjs` and gets `rbash`, `ash` and `mksh`; the header, which says that `bash -c` is not caught), `rails/hooks/lib/shell-exact.mjs` (the body on the token), `rails/hooks/lib/rolhek.mjs` (`decideCommand`, `decideBash`, `mapStand` with more than one start, `indirectForbidden`, `INDIRECT_LAUNCHERS` with its shells from `SHELLS`, `decideNetwerkvorm`, `overnameRoute`; `netwerkSegmenten` goes). **Code, app:** none.
 - **Tests that change**, with this spec as the reason (R-TEST-02); any other red test is a stop:
-  - `test/hooks/rolhek-aanvalscorpus.ts`: all 77 rows of `AANVAARD` go (every row is `eval 'b'`, `bash -c 'b'` or `bash <<<'b'`), with `PER_PROGRAMMA`, `gaten` and their constants. The list stays, empty, with its check (rolhek-aanvalscorpus/AC-5);
-  - `test/hooks/rolhek-leerpunt.test.ts`, leerlus/AC-5, the case `bash -c`: from ask to deny, because the bare command is refused;
+  - `test/hooks/role-gate-attack-corpus.ts`: all 77 rows of `AANVAARD` go (every row is `eval 'b'`, `bash -c 'b'` or `bash <<<'b'`), with `PER_PROGRAMMA`, `gaten` and their constants. The list stays, empty, with its check (rolhek-aanvalscorpus/AC-5);
+  - `test/hooks/role-gate-lesson.test.ts`, leerlus/AC-5, the case `bash -c`: from ask to deny, because the bare command is refused;
   - `test/scripts/english-strings-k.test.ts` (withdrawn), A6: a case that hands over a text may differ from the base, but only as a decision that is at least as strict, like the exception for launchers there;
   - `test/hooks/hard-core-rows.ts`: the rows and the name in `SPECS`.
 - **Specs, by the main session:** `rolhek-aanvalscorpus` (the line on interpreters under "Forms", "Gap per program", OV-3 with the new decision), `guard-package-launchers` (`builtin` in the table of the reader; "Known limits": the line on text goes), `gate-launchers` ("Out of scope"), `leerlus` (AC-5) and `botgesprekken-sluiten` (the edge case that names `bash -c`).
@@ -160,7 +160,7 @@ These rows join `ORDINARY`, with the same `spec`. The fourth letter is the `revi
   - `docs/roadmap.md`, "Known gaps in the role gate": the clause on interpreters that the per-segment test does not know goes;
   - ticket 94: piece 2 becomes 2a and 2b, with a box for 2a that this PR checks; the three boxes of piece 2 stay open for 2b;
   - a fragment in `docs/template-changelog.d/`, named after the branch, `kind: changed`, with `### When updating`: the kit comes with the update, nothing to do.
-- **Checks:** `pnpm ratchet`, `pnpm check:roadmap`, `test/rails/docs-codeblok-rolhek.test.ts`, `test/rails/guard-imports.test.ts`, `test/hooks/shell-lezer-differentieel.test.ts`. No database check and no permission is touched.
+- **Checks:** `pnpm ratchet`, `pnpm check:roadmap`, `test/rails/docs-code-block-role-gate.test.ts`, `test/rails/guard-imports.test.ts`, `test/hooks/shell-reader-differential.test.ts`. No database check and no permission is touched.
 
 ## Out of scope
 

@@ -1,6 +1,6 @@
 // The workflow hooks of framework §8 (ADR 0045/0057), except the role gate: after every edit, targeted stop feedback for
 // the builder, the stop check of tester and reviewer, and the facts at the start of a session. Pure: every command goes via
-// `deps.run`, so that test/hooks/werkstraat.test.ts proves every decision without real pnpm or git.
+// `deps.run`, so that test/hooks/workflow.test.ts proves every decision without real pnpm or git.
 // Never a database. Network only for the fetch of session-start (hard timeout, never ask for credentials); the rest is
 // lint, typecheck, related unit tests and git. The fast gates stay in pre-push (gate:push, scoped) and CI (the whole gate:fast).
 import { conceptOf, escape } from './bilingual.mjs';

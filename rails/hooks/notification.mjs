@@ -1,5 +1,5 @@
 // Entry for the notification hook (Notification, framework §8): the decision is in lib/melding.mjs (tested in
-// test/hooks/melding.test.ts). Starts the notification detached, never writes to stdout and always ends with exit 0:
+// test/hooks/notification.test.ts). Starts the notification detached, never writes to stdout and always ends with exit 0:
 // notifying may never hinder the work (fail-open, like the metrics hook).
 import { spawn } from 'node:child_process';
 import { accessSync, constants, readFileSync } from 'node:fs';

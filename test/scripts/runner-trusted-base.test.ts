@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
 import { inKooi } from '../../scripts/kit/kooi.mjs';
-import { vermogen } from '../setup/vermogen.ts';
+import { vermogen } from '../setup/capability.ts';
 import { GIT_ENV } from '../support/git-env.ts';
 
 // PR 3 (plan alright-ga-hier-een-bright-dahl): runner.sh compares with the real remote main (git ls-remote), not with

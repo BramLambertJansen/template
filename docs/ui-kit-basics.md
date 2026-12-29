@@ -130,7 +130,7 @@ not in `semantic.css`: `onbekend`, often a typo; an override of a token without 
   `prefers-reduced-motion` the global rule in `src/core/web/styles/index.css` sets every transition to 0 s (none then
   starts) and every animation to 0.01 ms, also when an app sets longer durations. Bare numbers (`z-50`, `duration-200`)
   do not belong in the kit
-  (`test/ui/semantische-tokens-3b.test.ts`, AC-15).
+  (`test/ui/semantic-tokens-3b.test.ts`, AC-15).
 
 ### Component tokens
 
@@ -148,15 +148,15 @@ a literal value (shadow, border width `1px`), so the look stays the same without
 - Lower bounds: `--control-h` stays `max(var(--density-control), 2.75rem)`; the focus ring gets the input token
   `--density-focus-ring` (`semantic.css:57`) with `--focus-ring-width: max(var(--density-focus-ring), 2px)`. A
   color token of a component exists as a pair `--<component>-bg`/`-fg` and reaches 4.5:1
-  (`test/ui/contrast-componenttokens.test.ts`).
+  (`test/ui/contrast-component-tokens.test.ts`).
 - `--button-shadow` is `none` by default. While a button has focus, the focus ring replaces the shadow; an
   app shadow is then gone for a moment, the focus ring never (`@utility shadow-button` in
   `src/core/web/styles/index.css`).
 - The list with default and computed value is in the section "Componenttokens" (tab Basics) on `/design-system`
   (`src/web/features/design-system/component-tokens.ts`).
 
-Evidence: `test/ui/componenttokens.test.ts` (limit of six, source test per recipe, no `--p-*` as target, baseline of
-the tokens), `test/ui/contrast-componenttokens.test.ts`, `test/ui/componenttokens-catalogus.test.ts` and
+Evidence: `test/ui/component-tokens.test.ts` (limit of six, source test per recipe, no `--p-*` as target, baseline of
+the tokens), `test/ui/contrast-component-tokens.test.ts`, `test/ui/component-tokens-catalog.test.ts` and
 `e2e/app-thema-template.spec.ts` (computed style against the baseline `e2e/fixtures/app-thema-baseline.json`;
 template only).
 
@@ -172,7 +172,7 @@ becomes a token with a class via `@theme` or `@utility` (such as `w-dialog-modal
 (`eslint-suppressions.json`), never through a list in the rule. Deliberately out of reach (the spec names only these
 three carriers): classes from another file or a function, `clsx`/`twMerge` directly, `cn`/`cva` under another name,
 props such as `xxxClassName` and a `style` from a variable; there review stays the boundary. Evidence:
-`test/rails/eslint-klassen-kit.test.ts`.
+`test/rails/eslint-classes-kit.test.ts`.
 
 ### App themes
 
@@ -183,7 +183,7 @@ axis of its own: every theme works in both.
 
 - Registry: `src/web/styles/themes.ts` with `defineThemes({ <naam>: { label } })` (name in kebab-case,
   `src/core/web/lib/theme-register.ts`). `src/web/main.tsx` passes it to `applyStoredTheme(themes)`; core does not
-  import the registry. Registry and blocks must match and a block sets only existing tokens (`test/ui/themas.test.ts`).
+  import the registry. Registry and blocks must match and a block sets only existing tokens (`test/ui/themes.test.ts`).
 - Whole document: `setAppTheme(naam | null, themes)` from `src/core/web/lib/theme.ts` sets `data-app-theme` on `<html>`
   and stores the choice under `app-thema` (separate from `thema` for light/dark); an unknown or removed name falls back
   to no theme. The template ships no picker for end users.
@@ -197,11 +197,11 @@ axis of its own: every theme works in both.
 - Included: `strak` (angular, no shadow) and `zacht` (rounder, softer shadow, tinted background). An app removes
   or replaces them; the unit tests require no names, the e2e AC-14 and AC-16 in `e2e/app-thema-template.spec.ts` (template
   only) do count on these two. Every color pair reaches the contrast in every theme, light and dark
-  (`test/ui/contrast-themas.test.ts`).
+  (`test/ui/contrast-themes.test.ts`).
 - On `/design-system`, above the tabs, is a picker "Thema" that shows the examples in a `ThemeScope` (not
   stored; `<html>` does not change). Without themes in the registry there is no picker.
 
-Evidence: `src/core/web/lib/theme-app.test.ts`, `test/ui/themas.test.ts`, `test/ui/contrast-themas.test.ts` and
+Evidence: `src/core/web/lib/theme-app.test.ts`, `test/ui/themes.test.ts`, `test/ui/contrast-themes.test.ts` and
 `e2e/app-thema-template.spec.ts` (AC-14, AC-16).
 
 Adopting a design (HTML file, URL, image or nothing): the skill `adopt-design`
@@ -214,7 +214,7 @@ The translation into tokens and components is in `docs/ontwerp/<bron>.md`, follo
 from `uxScreenshot(page, testInfo, naam)` (`e2e/support/ux.ts`, 375 and 1280 px, in the output folder of the test)
 against the UX checklist (`.claude/review/ux.md`) and against that mapping document.
 
-Evidence: `test/ui/semantische-tokens.test.ts`, `test/ui/semantische-tokens-3b.test.ts`,
+Evidence: `test/ui/semantic-tokens.test.ts`, `test/ui/semantic-tokens-3b.test.ts`,
 `test/ui/contrast-status.test.ts`, `e2e/semantische-tokens.spec.ts`, `e2e/semantische-tokens-beweging.spec.ts` and
 `e2e/app-thema-template.spec.ts` (AC-6, template only)
 (`semantische-tokens/AC-*`).

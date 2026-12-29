@@ -76,18 +76,18 @@ CLAUDE.md, `.claude/**`). R-CI-01 names runner `ubuntu-26.04`, which all workflo
   that script is in `package.json`; `gate:fast` has an `onlyCi` that names `pnpm build` and `kooi.mjs --proef` and
   `check:new-resource` one that names `kooi.mjs --proef`, and `.github/workflows/ci.yml` runs both steps in the jobs
   `gate-fast-part` (`pnpm build` in the part `checks`) and, for the cage trial run, also in the job of `check:new-resource`. A required check that is missing or extra makes the
-  test fail. Test: `test/rails/vereiste-checks.test.ts`
+  test fail. Test: `test/rails/required-checks.test.ts`
 - **vereiste-checks/AC-2** — Given `node scripts/kit/feiten.mjs gates`, then after the gates there is for every required check
   exactly one line in the shape from Reuse and UX: with a local command `lokaal: <commando>`, without one `alleen CI` and
   `pnpm pr:verify <nr>`; the line of `gate:fast` names `pnpm build`. With `--json` the output is one array: the gate rows
   unchanged, then per required check a row with exactly `kind: 'vereist'`, `check`, `local`, `onlyCi` and
-  `evidence`. Test: `test/rails/vereiste-checks.test.ts`
+  `evidence`. Test: `test/rails/required-checks.test.ts`
 - **vereiste-checks/AC-3** — Given `docs/dod.md`, then the first item under "Always" says that you run locally the required
   checks with a local command, refers to `node scripts/kit/feiten.mjs gates` and says that a check
   that runs only in CI is proven with `pnpm pr:verify <nr>` on the head SHA; for the whole `gate:fast` the pre-push hook is the
   local run and `pnpm pr:verify <nr>` the evidence; the sentence "Voer elke vereiste check uit die
   al bestaat" is no longer there. The rest of the item (passing result, approval of the owner, the exception for a
-  check whose issue is open, the sentence that opening or reopening an issue to bypass a check does not count (ADR 0134)) stays. Test: `test/rails/vereiste-checks.test.ts`
+  check whose issue is open, the sentence that opening or reopening an issue to bypass a check does not count (ADR 0134)) stays. Test: `test/rails/required-checks.test.ts`
 - **vereiste-checks/AC-4** — Given a temporary repo with `pnpm bestaat-niet` between backticks in `docs/framework.md`,
   `docs/dod.md`, `docs/gouden-pad.md` or `docs/operations/recepten.md`, when `docsViolations` runs, then per file a
   violation `docs:<bestand>:script:bestaat-niet`; with a script that exists, or a pnpm command such as `pnpm install`,
@@ -125,7 +125,7 @@ example paths in prose). `bestand:regel` references and forbidden phrasings (met
 
 ## Test plan
 
-`test/rails/vereiste-checks.test.ts` reads `gates.mjs`, `decisions.json`, `ci.yml`, `docs/dod.md` and runs
+`test/rails/required-checks.test.ts` reads `gates.mjs`, `decisions.json`, `ci.yml`, `docs/dod.md` and runs
 `feiten.mjs gates` (text and `--json`). `test/rails/check-docs-scripts.test.ts`: a temporary repo per source file, like the
 existing check-docs tests. `test/scripts/github-ruleset.test.ts` gets the runner test. The tester writes them first.
 

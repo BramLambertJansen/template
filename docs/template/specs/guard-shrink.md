@@ -60,7 +60,7 @@ Example of the output:
 - guard files touched: 3, 2 with a drop
   - db/tests/security.sql: assertions 15 → 14, table rows 13 → 13, DROP
   - scripts/kit/floor.mjs: no test file, read the change; table rows 41 → 40, DROP
-  - test/hooks/rolhek-padcorpus.ts: assertions 0 → 0, table rows 580 → 584
+  - test/hooks/role-gate-path-corpus.ts: assertions 0 → 0, table rows 580 → 584
 ```
 
 ## Acceptance criteria
@@ -117,7 +117,7 @@ The criteria:
 - **guard-shrink/AC-11** — A `.sql` file that `lexPostgres` cannot read, or a `.json` file that is no JSON, gives `  - <path>: unreadable at <side>, DROP`, with
   `<side>` as in AC-5. One that is unreadable at the base and gone at the head gives `  - <path>: unreadable at the base, DROP (file gone)`. Test: `test/scripts/guard-shrink.test.ts`
 - **guard-shrink/AC-12** — On the real repo: every `.ts`, `.tsx` and `.sql` file named in `.kit/floor.json` has at least 1
-  assertion; every file in `db/tests/` has as many as its own `select plan(<n>)`; `test/hooks/rolhek-padcorpus.ts` has at least `PADCORPUS.length`
+  assertion; every file in `db/tests/` has as many as its own `select plan(<n>)`; `test/hooks/role-gate-path-corpus.ts` has at least `PADCORPUS.length`
   rows (the imported list); and `test/security/resources.ts` without its line `'GET /me': …` has exactly one row less. Test: `test/scripts/guard-shrink.test.ts`
 - **guard-shrink/AC-13** — With `--basis <ref>` the line and its rows are the same as without it: the base is always the merge-base with
   `origin/main`, as in `## Route` (`scripts/kit/route.mjs:275`). Test: `test/scripts/guard-shrink.test.ts`
@@ -188,7 +188,7 @@ In that file `The PR description opens with` becomes `Next, or first when those 
 | An assertion gets weaker, a row changes, or one goes and another comes | equal numbers, no mark: the reviewer judges | n/a |
 | An exception list grows (`db/tests/security.sql`) | a rise, although it is weaker: the reviewer judges | n/a |
 | An assertion inside a helper, called less often | not counted per call; `test titles lost` shows a lost test | n/a |
-| A row in a tagged-template `test.each`, a JSON fixture or a module that is no floor file (`test/hooks/shell-commentaar-rijen.ts`) | not counted; `test/hooks/dropped-rows.ts` guards the attack corpora against the base | n/a |
+| A row in a tagged-template `test.each`, a JSON fixture or a module that is no floor file (`test/hooks/shell-comment-rows.ts`) | not counted; `test/hooks/dropped-rows.ts` guards the attack corpora against the base | n/a |
 | A cell goes from a row, or a field from an entry | not counted | n/a |
 | A floor file is taken off the list and not changed itself | no row of its own; `.kit/floor.json` has one with `DROP`, and `pnpm check:floor` asks for a `Floor-drop:` line | n/a |
 | `select todo_start(…)` or `todo(…)` before assertions in a pgTAP file | they may fail from then on while the count stays, no mark: the reviewer judges | n/a |
@@ -212,7 +212,7 @@ Existing tests that change (R-TEST-02, reason: this spec):
 - `test/scripts/signals.test.ts`, signals/AC-1: `LABELS`, the exact zero block with the intro line, and "eleven" in two titles; `guard files touched` comes after `test titles lost`.
 - `test/hooks/signal-answers.test.ts`, the constant `INTRO`: signal-answers/AC-2 asks for the intro line as it is. It stays green either way, as does the older line in
   `test/scripts/pr-merge-signals.test.ts` (signal-answers/AC-9), which gets the same text.
-- `test/rails/spec-en-bouw.test.ts`, gebouwd-zonder-nummer/AC-14: the first non-empty line is no longer the heading, so `eerste` becomes the first line that starts with `## `. The title and the assertion on the two headings stay.
+- `test/rails/spec-and-build.test.ts`, gebouwd-zonder-nummer/AC-14: the first non-empty line is no longer the heading, so `eerste` becomes the first line that starts with `## `. The title and the assertion on the two headings stay.
 
 ## Out of scope
 

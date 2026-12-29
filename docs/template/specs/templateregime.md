@@ -51,14 +51,14 @@ Step 2 = build of ADR 0089 points 2 and 3 with activation; step 3 = removal of p
   `bypass_actors` is empty; the owner uses that option only after AC-6. The test is red on a missing or extra check, on
   a bypass without the option, when the App is in it and on a `bypass_mode` other than `pull_request`.
   Evidence after activation: the owner reads the ruleset with `gh api` and puts the output in the PR.
-  Test: `test/scripts/github-ruleset-templateregime.test.ts`
+  Test: `test/scripts/github-ruleset-template-regime.test.ts`
 - **templateregime/AC-3** — Step 2, `CODEOWNERS`: first `* @<eigenaar>`, then every glob with decision `agent` without an owner
   (now `/src/`, `/docs/` and `/CHANGELOG.md`), then every glob with a decision other than `agent`, with a leading `/` for a glob without `**/`. The path table has rows
   with decision `eigenaar` for `docs/template/**`, `**/CLAUDE*.md`, `**/AGENTS*.md`, `**/.*`, `**/.*/**`, `**/*.config.*`,
   `**/package.json` and `**/tsconfig*.json`. The test computes with "last matching pattern wins" over all tracked paths plus
   `db/migrations/x.sql` (example), `docs/template/adr/x.md` and `src/x/CLAUDE.md` (example), and is red if a path gets an owner other than
   the decision in the path table. On activation GitHub reports no errors in `CODEOWNERS` (evidence: owner, in the PR).
-  Test: `test/rails/codeowners-templateregime.test.ts`
+  Test: `test/rails/codeowners-template-regime.test.ts`
 - **templateregime/AC-4** — Withdrawn by ADR 0103 (process evidence; the App is gone through ADR 0093). Was: Trial, path of a code owner: delivered on 2026-11-12. PR #695 of the App
   (`scripts/proef-app-beschermd.md` (withdrawn)) was blocked with all checks green, mergeable after approval by the owner, and blocked
   again after a new commit by the App. Repeated after step 2 with the real `CODEOWNERS` on `docs/template/adr/`.
@@ -74,7 +74,7 @@ Step 2 = build of ADR 0089 points 2 and 3 with activation; step 3 = removal of p
   stays in step with the workflows; `pnpm pr:merge` does not judge the size of a PR (the rest of
   the removed content check, the path check, is back: that part is withdrawn by ADR 0093 point 3, spec agent-samenvoegen) and keeps head SHA, green checks and the mode `merge` from `.claude/gates.json`.
   Test: `test/scripts/guard-workflow.test.ts`, `test/scripts/github-ruleset.test.ts`,
-  `test/scripts/pr-merge-omvang-steekproef.test.ts`, `test/scripts/pr-merge.test.ts`
+  `test/scripts/pr-merge-size-sample.test.ts`, `test/scripts/pr-merge.test.ts`
 
   | Part | Taken over by |
   |---|---|
@@ -93,14 +93,14 @@ Step 2 = build of ADR 0089 points 2 and 3 with activation; step 3 = removal of p
   links, status words, unique numbers per directory, heading number equal to file number, AC→test and the heading checks for specs
   and in the two template folders no document with status `vervallen` or `vervangen door NNNN` (spec vervallen-documenten-weg).
   `adrHerzienViolations` and the archive name rule disappear in step 3; the series 0001–0099 / 0100+ is no longer stated anywhere.
-  Test: `test/rails/adr-per-map.test.ts`
+  Test: `test/rails/adr-per-folder.test.ts`
 - **templateregime/AC-10** — Step 2, role gate: the write access of the architect covers `docs/template/adr/**` and
   `docs/template/specs/**` (also in `SCHRIJFRECHT_VRIJ`); `check-docs` is green on the consistency with the path table. The A4 and
   identity rules of the role gate stay until ADR 0089 point 9.
-  Test: `test/rails/check-docs-schrijfrecht-template.test.ts`
+  Test: `test/rails/check-docs-write-right-template.test.ts`
 - **templateregime/AC-11** — Step 4: under `docs/adr/` there is only `_template.md`, under `docs/specs/` only `_template.md` and `_mini.md`; no
   `archief/`; every moved document is under the same name in `docs/template/`; `check-docs` is green; `feiten.mjs adr` and
-  `specs` show two lists with a heading per directory, app first. Test: `test/scripts/feiten-per-map.test.ts`
+  `specs` show two lists with a heading per directory, app first. Test: `test/scripts/facts-per-folder.test.ts`
 - **templateregime/AC-12** — Withdrawn by ADR 0103 (process evidence; App and code-owner review gone through ADR 0093 points 1 and 2). Was: Docs, review point per place: `docs/framework.md` (opening, §8 with the heading "Enforced by", §10,
   R-PROV-01, R-WORK-05 to R-WORK-09, R-WORK-12, R-WORK-23, R-WORK-24, R-CI-01, R-CI-04 to R-CI-08, R-REPO-01,
   R-REPO-02 with the bypass, R-REPO-05, R-ROLE-10, R-ARCH-07), `AGENTS.md`, `CLAUDE.md`, `docs/operations/agent-doorloop.md`, the
@@ -172,8 +172,8 @@ The identity rules of the role gate (ADR 0089 point 9); the effect check is gone
 Tests first (R-PRIN-04). AC-2, AC-3, AC-8, AC-9 and AC-10 as unit tests, red first; AC-6 with sandbox tests. AC-4 and
 AC-5 with trial PRs (delivered, repeated after step 2). AC-7 and AC-13 in step 3 with `pnpm ratchet` and `pnpm gate:fast` green.
 AC-11 in step 4. AC-14 as unit tests with a fake API in a new test file (`test/scripts/merge-ruleset.test.ts` (withdrawn)), red
-first, with every edge case from the table. The `goed()` world of `test/scripts/pr-merge.test.ts`, `pr-merge-omvang-steekproef.test.ts`,
-`pr-merge-padtabel.test.ts` and `schrap-documentbewaking-templateregime.test.ts` gets the answers on `rules/branches/main`
+first, with every edge case from the table. The `goed()` world of `test/scripts/pr-merge.test.ts`, `pr-merge-size-sample.test.ts`,
+`pr-merge-path-table.test.ts` and `schrap-documentbewaking-templateregime.test.ts` gets the answers on `rules/branches/main`
 (a rule `pull_request` with `require_code_owner_review: true` and a `ruleset_id`), `rulesets/<id>`
 (`current_user_can_bypass: "never"`) and `codeowners/errors?ref=<main>` (`{ errors: [] }`); beyond that those tests do not change
 (behavior change through this spec, R-TEST-02, reason in the PR). Also affects: `docs/framework.md` R-REPO-01 (the list of

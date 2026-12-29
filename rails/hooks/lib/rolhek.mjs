@@ -1,7 +1,7 @@
 // Role gate (framework §8, ADR 0045): decides per tool use whether it is allowed (allow), the owner must choose (ask)
-// or it is forbidden (deny). Pure: everything that comes from disk or git is in `ctx`, so that test/hooks/rolhek.test.ts
+// or it is forbidden (deny). Pure: everything that comes from disk or git is in `ctx`, so that test/hooks/role-gate.test.ts
 // can prove every rule with real payloads. The stdin/stdout side is in rails/hooks/role-gate.mjs.
-// A new refusal rule gets a member in the union and a base row in test/hooks/rolhek-aanvalscorpus.ts, so that every
+// A new refusal rule gets a member in the union and a base row in test/hooks/role-gate-attack-corpus.ts, so that every
 // shell form from the corpus also runs against that rule (spec rolhek-aanvalscorpus).
 import path from 'node:path';
 import { ASSIGNMENT, DEEP, GIT_OPTIONS_WITH_VALUE, gitSubcommand, globTextRegex, handedTexts, hereRead, heredocsBoth, hiddenLines, LAUNCHER_NAMES, launchedCommands, MAX_LAUNCHED, MAX_TEXTS, UNCERTAIN_TEXT, SHELLS, parseCommands, PNPM_OPTIONS_WITH_VALUE, programName, readExactly, splitCommand, tmpdirLiteral, tmpdirWord, tokenize, tokensBoth, writeTargets, setVariable } from './shell.mjs';

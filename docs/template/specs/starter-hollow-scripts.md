@@ -11,7 +11,7 @@ template: mini
 Every command in the `package.json` of a new app does something, so a green command is never false proof.
 
 Today `pnpm check:policies` (`starter/package.json:46`) starts `scripts/kit/check-policies.mjs`, which only has exports: it prints nothing and
-exits 0, whatever the database holds. The line goes. The real check stays as it is and also ships: `test/datapad/policies.int.test.ts` in
+exits 0, whatever the database holds. The line goes. The real check stays as it is and also ships: `test/data-path/policies.int.test.ts` in
 `pnpm test:db` (every policy named by a pgTAP assert) and `test/rails/pgtap-repo.test.ts` (the form of the pgTAP files). A test keeps a next
 hollow command out.
 

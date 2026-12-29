@@ -139,7 +139,7 @@ n/a — no external service.
   in check-migrations with file, line and R-DB-07, also with the marker `--migrate:down` without a space; a down section with
   only comments and whitespace is green; `-- migrate:up transaction:false` together with `no force row level security` fails.
   Test:
-  `test/rails/check-migrations-vorm.test.ts`
+  `test/rails/check-migrations-form.test.ts`
 - **migratiepoorten/AC-5** — `alter table public.x disable row level security` fails; `alter table public.x no force row level
   security` fails, also when followed by `force`; `no force` on `app.retention` followed by anything other than inserts into
   `app.retention` of the `values` form with only literals, or without a closing `force`, fails, also when the insert has
@@ -147,29 +147,29 @@ n/a — no external service.
   in a name (`t$a$`) or a quoted name with a quote, or is `insert … select`, and also with a comment inside the window,
   including a nested comment (`/* /* */ … */`) that hides an upsert or the closing `force`; the exact R-DB-17 shape
   (also in upper case, with extra whitespace, a column list, several rows and comments outside the window) is green.
-  Test: `test/rails/check-migrations-vorm.test.ts`, `test/rails/check-migrations-venster.test.ts`
+  Test: `test/rails/check-migrations-form.test.ts`, `test/rails/check-migrations-window.test.ts`
 - **migratiepoorten/AC-6** — A security definer function without `owner to app_definer` with `drop function` in the
   down section fails in check-secdef on the missing owner (the down section does not count). Test:
-  `test/rails/check-secdef-poorten.test.ts`
+  `test/rails/check-secdef-gates.test.ts`
 - **migratiepoorten/AC-7** — `set search_path = '', public` in a security definer function fails; `set search_path = ''`
-  is green. Test: `test/rails/check-secdef-poorten.test.ts`
+  is green. Test: `test/rails/check-secdef-gates.test.ts`
 - **migratiepoorten/AC-8** — After a good security definer function, `alter function <die functie> set search_path =
   public`, `… set search_path = ''`, `… reset search_path` and `… reset all` fail; `alter function … owner to app_definer` and a
   standalone `reset search_path;` at the top level stay green. Test:
-  `test/rails/check-secdef-poorten.test.ts`
+  `test/rails/check-secdef-gates.test.ts`
 - **migratiepoorten/AC-9** — In a security definer function `from public.a, foo`, `delete from public.a using foo` and
   `merge into public.a using foo on …` fail on the unqualified `foo`; with `public.foo` they are green. Test:
-  `test/rails/check-secdef-poorten.test.ts`
+  `test/rails/check-secdef-gates.test.ts`
 - **migratiepoorten/AC-10** — For check-policies the name does not count in `-- 'p_select_own: later'`, not in `/* 'p: x' */`,
   not after code on the same line (`select ok(true, 'a: x'); -- 'p: y'`), not in `pass('p: x')`, `skip('p: x', 1)`,
   `todo('p: x', 1)` or `diag('p: x')`, not inside a `$$` body; in `ok(true, 'p: x')`, `is(…, 'p: x')`,
-  `results_eq(…, 'p: x')` and a description on a continuation line it does. Test: `test/rails/check-policies-poorten.test.ts`
+  `results_eq(…, 'p: x')` and a description on a continuation line it does. Test: `test/rails/check-policies-gates.test.ts`
 - **migratiepoorten/AC-11** — The migration that `pnpm new:resource` writes (unchanged template) passes the new rules of
-  check-migrations and check-secdef. Test: `test/rails/check-migrations-vorm.test.ts`
+  check-migrations and check-secdef. Test: `test/rails/check-migrations-form.test.ts`
 - **migratiepoorten/AC-12** — Every error message of a new rule names file and line, the norm (R-id) and the allowed
-  shape. Test: `test/rails/check-migrations-vorm.test.ts`
+  shape. Test: `test/rails/check-migrations-form.test.ts`
 - **migratiepoorten/AC-13** — All existing migrations in `db/migrations/` are green under the new rules of
-  check-migrations and check-secdef. Test: `test/rails/check-migrations-vorm.test.ts`
+  check-migrations and check-secdef. Test: `test/rails/check-migrations-form.test.ts`
 - **migratiepoorten/AC-14** (risk) — The down marker is what dbmate takes for one. `-- migrate:downx`, `-- migrate:down:`,
   the marker with a no-break space before or after `migrate:down`, the marker after a lone `\r` or U+2028, and the marker
   indented, in upper case, with three dashes, with a space around the colon or without the colon are no marker:
@@ -200,8 +200,8 @@ n/a — no external service.
   "Built". The text of R-DB-05, R-DB-07, R-DB-08 and R-DB-14 itself does not change (no shrink, the mirror stays literal).
 - `.claude/skills/migration/SKILL.md` does not name the new messages; the scripts say themselves what is allowed.
 - Existing tests and fixtures stay unchanged; new cases go into new files. Exception (issue #1304, option 2): the
-  fixture `retention-exact-hoofdletters.sql` has comments inside the window, so its expectation in
-  `test/rails/check-migrations-vorm.test.ts` becomes a refusal; the literal R-DB-17 message changes in both test copies.
+  fixture `retention-exact-capitals.sql` has comments inside the window, so its expectation in
+  `test/rails/check-migrations-form.test.ts` becomes a refusal; the literal R-DB-17 message changes in both test copies.
 
 ## Known limits
 
@@ -242,7 +242,7 @@ The static checks read text, not an SQL tree. They become stricter than on `main
   they guard that the generator output and the real migrations stay green, and fail on `main` only because
   `migratieVormRegels` does not exist yet. AC-12 tests the literal messages that the tester records in the tests of AC-4 and AC-5.
 - Developer: `pnpm exec vitest run test/rails`, `pnpm check:migrations`, `pnpm check:secdef`, `pnpm ratchet`.
-- `test/datapad/policies.int.test.ts` runs check-policies on the real pgTAP sources and must stay green unchanged
+- `test/data-path/policies.int.test.ts` runs check-policies on the real pgTAP sources and must stay green unchanged
   (no existing policy assert may drop out after rule 10).
 - `pnpm test:db` (pgTAP and check-policies) runs in the runner; in a cloud session the cage does not start, and then the
   CI outcome on the head SHA applies (`pnpm pr:verify <nr>`).

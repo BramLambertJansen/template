@@ -181,7 +181,7 @@ The role gate reads these values right (`clusterFlags`).
 ## Also affects
 
 - `.claude/settings.json`: only with Edit in the main session, after the owner's yes; the sandbox cannot write it.
-- `test/rails/fixtures/claude-sandbox-werkstraat/boundaries.json`: the same rows at the same place in `deny` and `ask`, because `test/rails/claude-sandbox-werkstraat.test.ts` compares both lists exactly and in order (reason: this spec, R-TEST-02). That test file itself does not change.
+- `test/rails/fixtures/claude-sandbox-workflow/boundaries.json`: the same rows at the same place in `deny` and `ask`, because `test/rails/claude-sandbox-workflow.test.ts` compares both lists exactly and in order (reason: this spec, R-TEST-02). That test file itself does not change.
 - `test/starter/guard.test.ts:8-9` and `starter/hooks/guard.mjs:10`: the comment with the rule numbers also names #33. No existing row changes.
 - `docs/operations/recepten.md:177`: one sentence after the paragraph on the `gh api` rules: `permissions.deny` also refuses `gh` with a secret file, and `permissions.ask` asks before git throws away uncommitted work.
 - `docs/plans/backlog/starter-design.md`: row #33 KEEP (ask) in §1b with its own approval line (24 December 2026) and the totals 33 categories, 22 KEEP, 11 KIT; the `gh` part of §1.
@@ -200,7 +200,7 @@ The role gate reads these values right (`clusterFlags`).
 ## Test plan
 
 1. The tester writes AC-1 to AC-10 and adds the rows to the fixture. Red first: AC-1, AC-2, AC-4, AC-5, AC-8 (except `git commit -m x src/x.ts`, `git commit -Fmsg.txt src/x.ts` and the forms with a separate `-S` or `-u`) and the fixture comparison. AC-3, AC-6, AC-7 (except the two label commands), AC-9 and AC-10 are green before and after and catch a rule that is too wide.
-2. The main session adds the rows to `.claude/settings.json` (owner's yes). The developer builds parts C and D and updates the docs above, until `pnpm exec vitest run test/rails/guard-gaps-settings.test.ts test/rails/claude-sandbox-werkstraat.test.ts test/rails/gh-api-deny.test.ts test/rails/check-docs-recept-rolhek.test.ts test/hooks/dropped-rows.test.ts test/starter` and `pnpm ratchet` are green.
+2. The main session adds the rows to `.claude/settings.json` (owner's yes). The developer builds parts C and D and updates the docs above, until `pnpm exec vitest run test/rails/guard-gaps-settings.test.ts test/rails/claude-sandbox-workflow.test.ts test/rails/gh-api-deny.test.ts test/rails/check-docs-recipe-role-gate.test.ts test/hooks/dropped-rows.test.ts test/starter` and `pnpm ratchet` are green.
 3. The tests match with `dekt`, not with Claude Code itself. Before the merge a session of Claude Code with these rows, and with `git *` and `gh *` allowed, runs commands from the tables in a scratch repo; it asks for the forms of part B and refuses those of part A, while a plain command runs. The result goes in the PR.
 4. The `reviewer` and the skill `security-review` look at the exact head; the owner lands the PR.
 

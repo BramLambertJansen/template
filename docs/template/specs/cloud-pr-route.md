@@ -41,14 +41,14 @@ report of the owner's session, 20 November 2026.
 | F9 | `gh api repos/{owner}/{repo}/pulls -f title=… -f head=… -f base=… -f body=… -F draft=true --jq '…'`, as one separate line, gives `HTTP 401: Bad credentials`. |
 | F10 | `mcp__github__create_pull_request` opens draft PR #864, after one prompt to the owner. |
 | F11 | In a second session on the same branch, with toolchain (Node v26.11.1, `node_modules` present): `pnpm pr:verify 864` starts, names eleven checks with their result and ends with `CI is rood; herstel de oorzaak en controleer de nieuwe commit`, exit 1. |
-| F12 | CI on #864 is red on one test, in `gate:fast` and `check:new-resource`: `test/rails/claude-sandbox-werkstraat.test.ts:60`, `expected [ 'pnpm pr:merge *', …(10) ] to deeply equal [ 'pnpm pr:merge *', …(6) ]`. |
+| F12 | CI on #864 is red on one test, in `gate:fast` and `check:new-resource`: `test/rails/claude-sandbox-workflow.test.ts:60`, `expected [ 'pnpm pr:merge *', …(10) ] to deeply equal [ 'pnpm pr:merge *', …(6) ]`. |
 
 **From this repo**
 
 | # | Fact | Source |
 |---|---|---|
 | R1 | "Running pnpm/Git outside the sandbox" is a rejected alternative; the existing runner exceptions are preserved. | ADR 0061, Alternatives and point 5 |
-| R2 | The test compares `sandbox.excludedCommands` with a recorded list. | `test/rails/claude-sandbox-werkstraat.test.ts:60`, `test/rails/fixtures/claude-sandbox-werkstraat/boundaries.json` |
+| R2 | The test compares `sandbox.excludedCommands` with a recorded list. | `test/rails/claude-sandbox-workflow.test.ts:60`, `test/rails/fixtures/claude-sandbox-workflow/boundaries.json` |
 | R3 | Of the `mcp__` tools the role gate lets through only the names from `mcpLezen`; every other one is a question (main session) or a refusal (subagent), except following a PR and its own check-in (main session, ADR 0125). | `rails/hooks/lib/rolhek.mjs:517` |
 | R4 | The run-through and the allow rules use `gh pr create`, `gh pr view`, `gh pr list`, `gh pr diff` and `gh pr checks`. | `.claude/settings.json`, `docs/operations/agent-doorloop.md` |
 | R5 | `pnpm pr:verify` reads GitHub with `gh api <endpoint>` and runs code from the worktree (`scripts/`). | `scripts/kit/github-evidence.mjs:29` |
@@ -106,7 +106,7 @@ n/a — no external service of the app; GitHub via `gh api`, `pnpm pr:verify` an
 ## Copy the shape of
 
 - `test/scripts/cloud-setup.test.ts` — the setup script with stubs on `PATH`, without network
-- `test/rails/claude-sandbox-werkstraat.test.ts` — a configuration test against a recorded boundary
+- `test/rails/claude-sandbox-workflow.test.ts` — a configuration test against a recorded boundary
 - `docs/template/specs/cloud-zelfinstallatie.md` — measured facts with source, then design and measuring points
 
 ## Reuse and UX
@@ -149,7 +149,7 @@ No UI and no new visible text.
    (M5); the sentence "Geen nieuwe runneruitzondering" disappears. `docs/operations/agent-doorloop.md`: the cloud variant of
    PR creation. `docs/template/specs/claude-sandbox-werkstraat.md` stays built and unchanged; this spec supplements it.
 6. **The existing test changes along** (R-TEST-02): the test "only existing runner exceptions" in
-   `test/rails/claude-sandbox-werkstraat.test.ts` gets a name that mentions the cloud route, and
+   `test/rails/claude-sandbox-workflow.test.ts` gets a name that mentions the cloud route, and
    `test/rails/excluded-commands.test.ts` permits exactly `git commit *`, `git push origin HEAD` and `gh api *` as an
    exception without a pnpm script; reason: this spec changes the boundary deliberately.
 
@@ -159,9 +159,9 @@ No UI and no new visible text.
   `boundaries.json`, and that contains the seven existing runner exceptions (`pnpm pr:merge *`, `pnpm pr:resolve *` (since ADR 0120 `pnpm pr:reply *`),
   `pnpm test:db *`, `pnpm ui:check *`, `pnpm gate:slow *`, `pnpm db:generate *`, `pnpm check:snapshot *`) plus exactly
   `git commit *`, `git push origin HEAD`, `gh api *` and `pnpm pr:verify *`. Fails on the current code.
-  Test: `test/rails/claude-sandbox-werkstraat.test.ts`
+  Test: `test/rails/claude-sandbox-workflow.test.ts`
 - **cloud-pr-route/AC-2** — Regression guard, new assertion: the list contains no generic exclusion (`git *`,
-  `git push *`, `gh *`, `pnpm *` or `pnpm run *`). Test: `test/rails/claude-sandbox-werkstraat.test.ts`
+  `git push *`, `gh *`, `pnpm *` or `pnpm run *`). Test: `test/rails/claude-sandbox-workflow.test.ts`
 - **cloud-pr-route/AC-3** — `docs/ENVIRONMENT.md` names under "Problemen" the 401 of `gh` inside the sandbox and the 403 on
   GraphQL with their literal text, describes the route for commit, push, PR and evidence in the cloud, and no longer contains the
   sentence "Geen nieuwe runneruitzondering". Test: `test/docs/cloud-pr-route.test.ts`
@@ -169,7 +169,7 @@ No UI and no new visible text.
   fallback for a PR (first route: `pnpm pr:create`, spec github-route), and R-SEC-09 and R-ROLE-12 in `docs/framework.md` name creating a PR in the cloud next to the
   lesson issue. Test: `test/docs/cloud-pr-route.test.ts`
 
-That `deny`, `ask` and the sandbox flags stay unchanged is already tested by `test/rails/claude-sandbox-werkstraat.test.ts`
+That `deny`, `ask` and the sandbox flags stay unchanged is already tested by `test/rails/claude-sandbox-workflow.test.ts`
 (claude-sandbox-werkstraat/AC-7). The revisions of ADR 0044, 0061, 0078 and 0084 are process evidence (ADR 0100): the
 reviewer checks them against Design point 2.
 

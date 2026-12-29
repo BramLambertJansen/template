@@ -4,7 +4,7 @@ import path from 'node:path';
 import { describe, expect, test } from 'vitest';
 import { launchedCommands, parseCommands, splitCommand } from '../../rails/hooks/lib/shell.mjs';
 import { inKooi } from '../../scripts/kit/kooi.mjs';
-import { vermogen } from '../setup/vermogen.ts';
+import { vermogen } from '../setup/capability.ts';
 
 // Spec guard-package-launchers/AC-3 and AC-4: the reader of the commands that a package launcher starts. Every line
 // here is data, split on spaces into words; only the coproc rows of AC-4 run, in the cage.

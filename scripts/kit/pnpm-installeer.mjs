@@ -1,6 +1,6 @@
 // One install path for pnpm (spec pnpm-sandbox-installatie): the only place that starts pnpm for an installation.
 // `worktree-install.mjs` (mode `werkmap`), `cloud-setup.sh` and `bootstrap.sh` (mode `setup`) call this module; this
-// module never imports worktree-install.mjs. Checked in the strict cage (test/scripts/pnpm-installeer.test.ts), so that
+// module never imports worktree-install.mjs. Checked in the strict cage (test/scripts/pnpm-install.test.ts), so that
 // a new pnpm that writes outside the worktree stands out in gate:fast. Without dependencies, so that it runs on a bare Node.
 import { spawn } from 'node:child_process';
 import { lstatSync, mkdirSync, mkdtempSync, rmSync } from 'node:fs';

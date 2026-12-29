@@ -59,12 +59,12 @@ For cloud cleanup see skill `deliver`.
 `.claude/settings.json`. Use `--no-track` everywhere. The read-only `.git/config` can otherwise prevent writing
 the upstream after files change but before HEAD moves (observed in a worktree). Never use `reset --hard`.
 Only after confirming the failed switch owns the changes, restore its paths with `git checkout HEAD -- <paden>`
-and remove the incomplete branch with `git branch -D <naam>`. See `test/hooks/rolhek-verse-main.test.ts`
+and remove the incomplete branch with `git branch -D <naam>`. See `test/hooks/role-gate-fresh-main.test.ts`
 and `sessionStart` in `rails/hooks/lib/werkstraat.mjs`.
 
 A planted `.git/commondir` (a main checkout never has that file; git would follow config and hooks from elsewhere through it)
 is moved away by the stub loader as `.git/commondir.geplant-<tijd>` and blocks where the event knows that, without a git call
-(`geplantCommondir` in `.claude/hooks/laden.mjs`; `test/hooks/laden-commondir.test.ts`). If the rename fails, the
+(`geplantCommondir` in `.claude/hooks/laden.mjs`; `test/hooks/loader-commondir.test.ts`). If the rename fails, the
 notice says how the owner removes the file outside Claude Code. The residual risk is in ADR 0083 point 1.
 
 **Worktree, for those who work in parallel (a choice, not a requirement).** The Claude Code tool `EnterWorktree` (name `<map>` = the
@@ -312,7 +312,7 @@ that ADR will not come: the agent works under the owner's account (ADR 0093 poin
 `test/hooks/lean-workflow.test.ts` guards the targeted feedback and the blocking on type, lint and test errors,
 and runs the real pre-push config in a temporary repository with green and red gate output.
 The pre-push also refuses a push whose checkout or outgoing ref moved during the gates (#1517, `scripts/kit/push-drift.mjs`).
-The existing tests in `werkstraat.test.ts` and `werkstraat-script.test.ts` were adjusted because developer stop
+The existing tests in `workflow.test.ts` and `workflow-script.test.ts` were adjusted because developer stop
 now runs targeted checks; the check on the git root from the payload is kept.
 
 ## Development and runner checks
@@ -323,7 +323,7 @@ project name, `--env-file db/test.env` and `--profile test` (the array `COMPOSE`
 override. The anchor `x-runner` (`compose.yaml`) sets the container to `read_only`, `cap_drop: [ALL]` and
 `no-new-privileges`, mounts the repo read-only with one output directory `.runner-output`, keeps `/tmp` (also the caches,
 `RUNNER_CACHE_DIR`) in tmpfs and attaches it only to the internal network `test-net` (`networks` in `compose.yaml`). Beforehand
-`check_host_files` refuses on deviating host files (`HOST_FILES` in `scripts/runner.sh`). `test/isolatie/runner.int.test.ts`
+`check_host_files` refuses on deviating host files (`HOST_FILES` in `scripts/runner.sh`). `test/isolation/runner.int.test.ts`
 proves the isolation: no internet, no route to the host, `postgres` refused and a read-only repo.
 `pnpm test:db`, `pnpm ui:check` and `pnpm gate:slow` may run automatically with `autoRunner` on main and unchanged
 host files. Start them from the repository root; a package in a subdirectory gets no automatic host permission.

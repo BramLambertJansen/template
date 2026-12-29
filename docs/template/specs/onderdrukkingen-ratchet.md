@@ -44,23 +44,23 @@ n/a — no UI. A violation names the lint rule, the count on the base and now, a
   with one violation per pair in the channel `strikt` (never in `.kit/baseline.json`). Equal or smaller is green. A file
   that `git diff -M --name-status <basis>` shows as a rename (`R`) carries over the counts of its old path; a copy (`C`)
   does not. The state per lint rule (sum over all files) is only a notice (AC-4).
-  Test: `test/rails/onderdrukkingen-ratchet.test.ts`
+  Test: `test/rails/suppressions-ratchet.test.ts`
 - **onderdrukkingen-ratchet/AC-2** — A pair that is missing or 0 on the base falls under AC-1, also when the lint rule was
   suppressed nowhere on the base (`--suppress-rule` on a rule from a preset, or suppressing again after `pnpm lint:prune`
   down to zero). The only exception: this PR introduces the lint rule, that is, the name in quotes (`'x'` for `rails/x`,
   otherwise the full name) is now in `eslint.config.js` and was not on the base. Then `pnpm ratchet` gives a notice with
-  the count instead of a violation. Test: `test/rails/onderdrukkingen-ratchet.test.ts`
+  the count instead of a violation. Test: `test/rails/suppressions-ratchet.test.ts`
 - **onderdrukkingen-ratchet/AC-3** — Without a base (no `origin/main` or a shallow checkout) `pnpm ratchet` does not
   compare and is red locally and in CI (`onderdrukkingen:geen-basis`, spec gate-basis). With an invalid
   `eslint-suppressions.json` on the base it does not compare either: in CI that is red (`GITHUB_ACTIONS=true`), locally a
   notice, without a different exit code. If `eslint.config.js` is missing on the base, no lint rule counts as introduced
   (AC-2). An invalid file in the worktree (no JSON, no object, or a `count` that is not a whole number ≥ 0) is always red.
   If the file is missing in the worktree, every count is 0; if it is missing on the base, every pair is new (AC-2).
-  Test: `test/rails/onderdrukkingen-ratchet.test.ts`
+  Test: `test/rails/suppressions-ratchet.test.ts`
 - **onderdrukkingen-ratchet/AC-4** — `pnpm ratchet` reports (without a violation) per lint rule the sum now and on the
   base, and for every file that the worktree changes compared with the base and that has suppressions: the file, the lint
   rule and the count. That way the agent sees which suppressions can be cleaned up in its PR (the falling target per lint
-  rule is in issue #1884, R-CI-02). Test: `test/rails/onderdrukkingen-ratchet.test.ts`
+  rule is in issue #1884, R-CI-02). Test: `test/rails/suppressions-ratchet.test.ts`
 
 ## Edge cases
 
@@ -96,7 +96,7 @@ ratchet (R-CI-02).
 
 ## Test plan
 
-Table tests in `test/rails/onderdrukkingen-ratchet.test.ts` for the pure functions (AC-1 to AC-4 and every edge case) and
+Table tests in `test/rails/suppressions-ratchet.test.ts` for the pure functions (AC-1 to AC-4 and every edge case) and
 one test against a temporary git repo with `origin/main` for the link with git. Every negative test fails on the current
 code (R-PRIN-04).
 

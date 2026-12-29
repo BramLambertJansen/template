@@ -127,7 +127,7 @@ Decisions:
 - D11 tests that read a comment: a test that asserts on the text of a comment changes with the part that translates the
   comment, by the main session, marked `CHANGED (english-conversion-comments/AC-n)`, with its reason in the PR
   (R-TEST-02); an assertion keeps its matcher on an English key word, never on a whole sentence (A3). Found at this
-  spec: `test/docs/rolhek-dicht-docs.test.ts:44-52` reads the JSDoc block of `.claude/hooks/laden.mjs` that holds
+  spec: `test/docs/role-gate-closed-docs.test.ts:44-52` reads the JSDoc block of `.claude/hooks/laden.mjs` that holds
   `timeout van 10 s` (part L). Each part searches again before it translates:
   `git grep -n -F -e '<file path>' -- test e2e` for its files, and runs the tests that read them.
 - D12 glossary: the translator uses the frozen rows of `docs/glossary.md`; a term without a row goes into "Proposed
@@ -345,7 +345,7 @@ Part A — tools
   reason>` is on the base, when a `comments` commit rewrites it as `CHANGED (<ns>/AC-n): <English reason>` or keeps
   `GEWIJZIGD` with the English reason, then `ac-tekst` reports no new marker; when the head line names another or an
   extra AC id, rewrites the Dutch reason into another Dutch reason, or rewrites an English reason, then it reports the
-  new marker as today. Test: `test/rails/ac-tekst.test.ts`
+  new marker as today. Test: `test/rails/ac-text.test.ts`
 - **english-conversion-comments/AC-28** — Given a code file with `// eslint-disable-next-line rule-a, rule-b -- <Dutch
   reason>`, when a `comments` commit translates only the reason, then A4 reports nothing; when it adds, removes or
   reorders a rule, changes the directive word, or drops ` -- ` so the reason joins the rule list, then A4 reports
@@ -383,7 +383,7 @@ Part B to V — translations
   `test/scripts/english-comments-k.test.ts`
 - **english-conversion-comments/AC-17** — The docs test of the role gate finds the JSDoc block of
   `.claude/hooks/laden.mjs` by an English key word and its `onFailure: "block"` code span (D11). Test:
-  `test/docs/rolhek-dicht-docs.test.ts`
+  `test/docs/role-gate-closed-docs.test.ts`
 - **english-conversion-comments/AC-18** — Withdrawn by ADR 0132 (the part tests went). Was: The same as AC-7 for part M, and its fixture holds the field `boundary` of D6:
   every listed file sorts at or before it, and the boundary is the first file at which the cumulative Dutch comment
   units of `test/hooks` at the part's base reach half of the total. Test: `test/scripts/english-comments-m.test.ts`
@@ -442,7 +442,7 @@ Part B to V — translations
 - `docs/glossary.md`: proposed rows only for new terms (D12).
 - This spec: each part's PR edits it once, to drop `(new)` behind its own AC's `Test:` path once that file exists
   (`ac-toets`); no other change to the spec in a part PR.
-- Existing tests changed by the main session (D11): `test/docs/rolhek-dicht-docs.test.ts` (part L); more only as
+- Existing tests changed by the main session (D11): `test/docs/role-gate-closed-docs.test.ts` (part L); more only as
   found by the search of D11, each named in the PR.
 - `pnpm test:db` runs for part U, `pnpm pr:verify` for part V (host files), `pnpm lint` and `pnpm typecheck` for every
   part.
@@ -457,7 +457,7 @@ Part B to V — translations
   (`docs/template-changelog.d/`, immutable): both stay excepted from the language check.
 - Fixtures: `test/scripts/fixtures/english-conversion/` (Dutch on purpose, excepted), and `test/rails/fixtures/`
   (12 code files with 13 units and 30 other files with 37 comment lines): their comments are input of the checks they
-  test (for example `down-commentaar.sql`, `commentaar-tekst-rls-uit.sql`) and the role gate guards them as fixtures
+  test (for example `down-comment.sql`, `comment-text-rls-off.sql`) and the role gate guards them as fixtures
   (R-ROLE-03), so they move to phase 6 with the other test data; none tests Dutch on purpose.
 - String literals, test names, script output and the templates (`scripts/kit/templates/*.tmpl`, the spec, ADR and
   design templates, `.github/pull_request_template.md`): phase 6. Identifiers: phase 7. File names: phase 8.
@@ -479,7 +479,7 @@ Part B to V — translations
   the spec edit that drops `(new)` behind the part's own AC.
 - Runner and CI evidence, not a part test: part U runs `pnpm test:db` and every pgTAP file still passes; part V shows
   green CI for the workflows it touched, `pnpm pr:verify` for runner host files, the strict check `blame-ignore-revs`
-  green (every SHA still commented), and `test/scripts/leerpunt-check.test.ts` green for the issue form.
+  green (every SHA still commented), and `test/scripts/lesson-check.test.ts` green for the issue form.
 - Known friction (D8): parts H to L and V ask the owner for each main-session Edit on `scripts/**` and `rails/**`
   (about 115 files); the main session batches all comments of a file into one Edit where possible.
 - The reviewer reads the Dutch base and the English head side by side, checks D10 and the kept list, and may split a

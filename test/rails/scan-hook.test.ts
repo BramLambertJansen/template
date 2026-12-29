@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { expect, test } from 'vitest';
 import { inKooi } from '../../scripts/kit/kooi.mjs';
-import { vermogen } from '../setup/vermogen.ts';
+import { vermogen } from '../setup/capability.ts';
 
 // The pre-commit job `secrets` pipes the staged diff into Betterleaks 2 (ci-bewijs/AC-13 to AC-16). The test runs the
 // `run` line of lefthook.yml from a file with `sh`, as lefthook does, in a repository of its own, with a betterleaks

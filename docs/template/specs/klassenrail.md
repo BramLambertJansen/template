@@ -113,9 +113,9 @@ exactly `['rails/klassen']` or `[]`, via the existing `test.each`. File `src/web
   string literals with layout tokens (among others `flex flex-col gap-*`, `max-w-sm`, `min-w-0`, `pb-4`, `sr-only`, `break-all`,
   `justify-center`, `items-center`, `flex-wrap`) and no `style` or `cn()`; a violation the builder still finds,
   he fixes with a kit component (`Text`, `Heading`, `Stack`, `Inline`) and names in the PR.
-  Test: `test/rails/eslint-klassen.test.ts`
+  Test: `test/rails/eslint-classes.test.ts`
 - **klassenrail/AC-10** — The message contains verbatim `node scripts/kit/feiten.mjs componenten` and `framework §7`;
-  `pnpm test:unit` (incl. `test/rails/eslint.test.ts`) is green. Test: `test/rails/eslint-klassen.test.ts`
+  `pnpm test:unit` (incl. `test/rails/eslint.test.ts`) is green. Test: `test/rails/eslint-classes.test.ts`
 
 ## Reuse and UX
 

@@ -247,7 +247,7 @@ Unchanged in text: its AC-1, AC-9, AC-10 and AC-28 (the card is part of "the ass
 **Docs.** `docs/operations/kit-release.md`, `docs/operations/gedragsbaseline.md`, `docs/how-it-works.md`; `docs/plans/backlog/split-inventory.md` §6 (line 117, the form of the command); `app-updates.md` §6 and §13 (the names of the two files and of the options); ticket 55 (the cut in four, the first box and the first half of the sixth); a changelog fragment.
 
 **Checks.** `pnpm ratchet` (AC coverage, mirroring of gates and CODEOWNERS), `check:budget` (a new script grows the factory: a `Factory-growth:` line in the PR body). Not touched: `check:migrations`, `check:secdef`, `test:db`, `test/security/app/resources.ts`, the role gate and any `allowed-tools`.
-No allow rule for `node scripts/kit/starter-assemble.mjs` exists and none is added: the owner had it removed (D25), and `test/rails/claude-sandbox-werkstraat.test.ts:162-176` keeps it gone.
+No allow rule for `node scripts/kit/starter-assemble.mjs` exists and none is added: the owner had it removed (D25), and `test/rails/claude-sandbox-workflow.test.ts:162-176` keeps it gone.
 
 ## Out of scope
 

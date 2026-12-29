@@ -206,7 +206,7 @@ n/a — built before this heading was in the template; the shape follows `docs/g
   then `ACCOUNT_DEACTIVATED` and no session (ADR 0052). Test: `test/auth/backup-codes.int.test.ts`
 - **accounts/AC-27** — Given a logged-in user, when he requests `GET /api/me`, then `twoFactor` is `true` with TOTP and `false` without,
   also for a `user` without an admin role; and `/account` shows the section "Herstelcodes" only with `twoFactor: true`.
-  Test: `test/api/me-tweestap.int.test.ts`, `src/web/account-herstelcodes.test.tsx`
+  Test: `test/api/me-two-factor.int.test.ts`, `src/web/account-herstelcodes.test.tsx`
 
 ## Edge cases
 

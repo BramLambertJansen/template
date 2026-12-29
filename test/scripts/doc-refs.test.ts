@@ -1,5 +1,5 @@
 // Tests for deel A of docs/template/specs/english-conversion-rulebook.md: the strict ratchet channel `doc-refs`
-// (AC-1 to AC-6; AC-7 lives in ratchet-modules-los.test.ts).
+// (AC-1 to AC-6; AC-7 lives in ratchet-modules-loose.test.ts).
 //
 // API pinned here (the module does not exist yet; it is loaded dynamically, so a missing module or export is a failed
 // assertion and not an import error):

@@ -1,7 +1,7 @@
 // House reader for the two keys of `.claude/gates.json` that check-migrations needs: the template mark
 // (the maintenance key, named by the caller) and the template identity (`template.repository`). Imports nothing, so the
 // script ships to the starter (split inventory S4). For valid files the forms equal `maintenanceOf` and `templateFromGates`
-// in rails/hooks/lib/padtabel.mjs; test/scripts/gates-lezen.test.ts keeps them equal. One intended difference: padtabel
+// in rails/hooks/lib/padtabel.mjs; test/scripts/read-gates.test.ts keeps them equal. One intended difference: padtabel
 // refuses a file with both names of ANY key (D8); this reader only treats both names of the maintenance key as
 // unreadable. Safe, because the older-migration exception still needs content byte-identical to the template fetched
 // from the trusted origin/main gates.json; the test asserts the difference.

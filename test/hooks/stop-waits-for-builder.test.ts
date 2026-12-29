@@ -147,7 +147,7 @@ test.each(['developer', 'tester', 'reviewer'])(
 describe('the real script', () => {
   const root = process.cwd();
 
-  // Shape of `tempRepo` plus `withTypecheck` in werkstraat-script.test.ts: a real tsc via the node_modules of this repo.
+  // Shape of `tempRepo` plus `withTypecheck` in workflow-script.test.ts: a real tsc via the node_modules of this repo.
   function repoWithTypeError(): string {
     const dir = mkdtempSync(path.join(tmpdir(), 'werkstraat-waits-'));
     const git = (...args: string[]) =>

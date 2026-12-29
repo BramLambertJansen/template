@@ -1,7 +1,7 @@
 // The sections of scripts/kit/feiten.mjs, without a CLI. `specs`, `adr` and `fase` are pure functions over a reader
 // (meting-stuurt/AC-5): feiten.mjs reads the worktree, `pnpm leespad` also the base from git. The sections from
 // code (gates, migraties, routes, permissies, foutcodes, koppelingen, componenten, tokens) always read the worktree;
-// TypeScript and the catalogue load only at their own section (test/scripts/feiten-lazy.test.ts).
+// TypeScript and the catalogue load only at their own section (test/scripts/facts-lazy.test.ts).
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { adrStatus, coverageOfSpec } from '../../rails/hooks/lib/ac-dekking.mjs';
 import { worktreeTree } from './ac-dekking.mjs';

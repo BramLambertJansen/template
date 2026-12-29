@@ -108,7 +108,7 @@ n/a — no external service.
 
 - Specs `ci-in-delen` (AC-5, AC-6, step 5) and `een-proefkopie` (the row of CI, step 8), `ci-bewijs` (goal), ADR 0057, 0058, 0073, 0076 and
   0096, R-CI-08.
-- Existing tests that fix the old shape of `ci.yml`: `test/rails/ci-in-delen.test.ts`, `test/rails/gate-slow-ci.test.ts`,
+- Existing tests that fix the old shape of `ci.yml`: `test/rails/ci-in-parts.test.ts`, `test/rails/gate-slow-ci.test.ts`,
   `test/rails/early-tests-ci.test.ts` (the list of `needs`), `test/rails/ci-scan.test.ts` (where the job `secrets` ends),
   `test/scripts/github-ruleset.test.ts` (`docs-lane` is not required, `image (build)` is a part).
 - `docs/operations/testuitvoering.md`, `docs/operations/agent-doorloop.md`, the comments in `ci.yml`, a changelog fragment.

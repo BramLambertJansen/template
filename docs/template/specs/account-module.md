@@ -557,7 +557,7 @@ No code moves and no screen changes. The tests of the module become `kit`, so an
 
 | Decision | Files |
 |---|---|
-| **a. `kit`, unchanged** (18) | in `test/api/`: `account-audit-race`, `account-blocking`, `account-lifecycle`, `account-mail-failure`, `account-reset-link`, `account-revoke`, `accounts-audit`, `accounts-cursor-validation`, `accounts-uitnodiging-contract`, `e-maillengte`, `eigen-account`, `eigen-account-deel2`, `me`, `me-english-fields`, `me-tweestap`, `review-transactions`; `src/shared/contracts/accounts-cursor.test.ts`; `test/ui/typografie-en-layout.test.ts`, which reads only kit sources |
+| **a. `kit`, unchanged** (18) | in `test/api/`: `account-audit-race`, `account-blocking`, `account-lifecycle`, `account-mail-failure`, `account-reset-link`, `account-revoke`, `accounts-audit`, `accounts-cursor-validation`, `accounts-uitnodiging-contract`, `e-maillengte`, `eigen-account`, `eigen-account-deel2`, `me`, `me-english-fields`, `me-tweestap`, `review-transactions`; `src/shared/contracts/accounts-cursor.test.ts`; `test/ui/typography-and-layout.test.ts`, which reads only kit sources |
 | **b. `kit`, after a change** (26) | in `e2e/`: `account-blocking`, `account-delete`, `account-lifecycle`, `account-reset-link`, `account-revoke`, `backup-codes`, `eigen-account-deel2`, `lijstpagina`, `lijstpagina-sort`, `login-idle-sign-out`, `login-password-visibility`, `login-second-step`, `mail-outbox`, `me-export`, `rate-limit`; in `src/web/`: `account-deel2`, `account-herstelcodes`, `accounts-status-line`, `email-change-mail-failure`, `session-expiry`; in `test/api/`: `account-delete`, `accounts`, `accounts-english-sorts`, `accounts-search-escape` and `accounts-sort`, only for the rate limit, and `mail-outbox-reset`, only for the required policy |
 | **c. stays `seed`** (15) | `e2e/login-user-switch.spec.ts`, `e2e/shell.spec.ts`; in `src/web/`: `logout-failure`, `routes`, `session-expiry-unsaved` (`leaveExpiredSession` of `src/web/lib/router.ts`), `session-switch-messages`, `session-switch-unfinished`, `session-user-switch`, `lib/session.test.ts`, `copy/woordenlijst.test.ts`; `src/web/features/files/`: `files-page`, `upload-close`, `upload-user-switch`; `src/shared/email-length.test.ts` (the app passes the limit on); `test/api/files.int.test.ts` |
 | **d. split** (5): the module part becomes `kit` under the present name, the app part goes to a `seed` file | `e2e/accounts.spec.ts` and `e2e/eigen-account.spec.ts` to `e2e/start-screens.spec.ts` (new); `src/web/account.test.tsx` to `src/web/profile-menu.test.tsx` (new); `src/web/refresh-failure.test.tsx` to `src/web/files-refresh-failure.test.tsx` (new); `test/api/me-export.int.test.ts` to `test/api/files-export.int.test.ts` (new) |
@@ -594,7 +594,7 @@ export async function endRateLimitWindow(email: string): Promise<void>;
 
 - `e2e/`: `account*.spec.ts`, `backup-codes.spec.ts`, `eigen-account*.spec.ts`, `lijstpagina*.spec.ts`, `login-idle-sign-out.spec.ts`, `login-password-visibility.spec.ts`, `login-second-step.spec.ts`, `mail-outbox.spec.ts`, `me-export.spec.ts`, `rate-limit.spec.ts`
 - `src/`: `src/shared/contracts/accounts-cursor.test.ts` (`except` of `src/shared/**`); `src/web/account*.test.tsx`, `src/web/email-change-mail-failure.test.tsx`, `src/web/refresh-failure.test.tsx` and `src/web/session-expiry.test.tsx` (`except` of `src/web/*.test.tsx`; the first takes the place of `account-registration`)
-- `test/`: `test/api/account*.test.ts`, `test/api/e-maillengte.int.test.ts`, `test/api/eigen-account*.int.test.ts`, `test/api/me*.int.test.ts`, `test/api/mail-outbox*.int.test.ts`, `test/api/review-transactions.int.test.ts`, `test/ui/typografie-en-layout.test.ts`
+- `test/`: `test/api/account*.test.ts`, `test/api/e-mail-length.int.test.ts`, `test/api/eigen-account*.int.test.ts`, `test/api/me*.int.test.ts`, `test/api/mail-outbox*.int.test.ts`, `test/api/review-transactions.int.test.ts`, `test/ui/typography-and-layout.test.ts`
 - `seed` gets `e2e/start-screens.spec.ts` (new) and `e2e/login-user-switch.spec.ts` by name, and `test/api/files*.int.test.ts` instead of the one file.
 
 The fixed lists of app files in `test/scripts/starter-classes.test.ts` do not grow: the 49 tests import `app.ts` and `services.ts` of `src/api`, `account.ts` and `limits.ts` of `src/shared`, and `copy/ui.ts`, `copy/errors.ts`, `lib/router.ts` and `lib/session.ts` of `src/web`, all on them already.
@@ -692,10 +692,10 @@ PR 1:
 - **account-module/AC-1** — Given a catalogue, when the schema is rendered, then the core file holds exactly the `core` rows of the list, and the app file holds the re-export and every other table. Test: `test/scripts/schema-source.test.ts`
 - **account-module/AC-2** — Given the same catalogue with extra tables of an app, then the core file is byte-identical. Test: `test/scripts/schema-source.test.ts`
 - **account-module/AC-3** — A `core` row with an id brand outside core, and a listed table that is missing from the catalogue, make the renderer throw with the table name; so does a row of `db/ids.json` for a column of a `core` table. Test: `test/scripts/schema-source.test.ts`
-- **account-module/AC-4** — In the template every table and view of the migrated database is on the list; the test file does not go to an app. Test: `test/datapad/kit-tables.int.test.ts`
-- **account-module/AC-5** — `check:snapshot` is red when only the core schema differs from the migrations. Test: `test/scripts/check-snapshot-volgorde.test.ts`
-- **account-module/AC-6** — `pnpm db:generate --van-pr` writes both schema files from the CI log. Test: `test/scripts/snapshot-cloudroute.test.ts`
-- **account-module/AC-7** — A colour class in `src/core/web/account` is refused by `klassen`, as in `features/`. Test: `test/rails/eslint-klassen.test.ts`
+- **account-module/AC-4** — In the template every table and view of the migrated database is on the list; the test file does not go to an app. Test: `test/data-path/kit-tables.int.test.ts`
+- **account-module/AC-5** — `check:snapshot` is red when only the core schema differs from the migrations. Test: `test/scripts/check-snapshot-order.test.ts`
+- **account-module/AC-6** — `pnpm db:generate --van-pr` writes both schema files from the CI log. Test: `test/scripts/snapshot-cloud-route.test.ts`
+- **account-module/AC-7** — A colour class in `src/core/web/account` is refused by `klassen`, as in `features/`. Test: `test/rails/eslint-classes.test.ts`
 - **account-module/AC-8** — In `src/core/api/account` an own cursor decoder is refused by `lijstquery` and an import of `hono` by `hono`; `src/core/api/http` may still import `hono`. Test: `test/rails/eslint.test.ts`
 - **account-module/AC-9** — In `src/core/api/account` a database driver is refused by `api-alleen-querybouwer` and the outbound client factory by `uitgaande-client-alleen-in-core`; the query builder and `src/core/api/db/schema.ts` are allowed. Test: `test/rails/depcruise.test.ts`
 
@@ -884,7 +884,7 @@ PR 3 to PR 7:
 - Ticket 56: the landing floor of an app also names `src/shared/account.ts` (new) and `src/web/lib/account.ts` (new).
 - Spec `create-server`, PR 4 and PR 6: the text of AC-4 and the list of configuration fields there. PR 4 replaces `invitationMail` by `account`; `loginRequiresMfa` of the app follows in PR 6.
 - Generated schema, PR 1: `scripts/db-introspect.mjs`, `scripts/db-generate.sh`, `scripts/check-snapshot.sh`, `scripts/kit/snapshot-van-ci.mjs`, `scripts/kit/pr-snapshot.mjs`, `scripts/kit/gates.mjs`,
-  `scripts/kit/check-docs-drift.mjs`, `rails/hooks/lib/werkstraat.mjs`, the list `gegenereerd` in `.claude/gates.json`, `.kit/starter.json` (also the exclusion of `test/datapad/kit-tables.int.test.ts`), and the starter twins of the two shell scripts and `starter/hooks/guard.mjs`.
+  `scripts/kit/check-docs-drift.mjs`, `rails/hooks/lib/werkstraat.mjs`, the list `gegenereerd` in `.claude/gates.json`, `.kit/starter.json` (also the exclusion of `test/data-path/kit-tables.int.test.ts`), and the starter twins of the two shell scripts and `starter/hooks/guard.mjs`.
 - `.claude/gates.json`, PR 2: `src/shared/account.ts` (new) and `src/web/lib/account.ts` (new) get `besluit: eigenaar`, with `CODEOWNERS` derived from it; PR 6 drops the row of the login policy. The module itself already falls under `src/core/**`.
 - PR 3 in those lists: only `comments/d.json` names `src/api/routes/accounts.ts` (withdrawn), which goes to `removed`. `strings/d.json` does not list it, and `src/api/services.ts` stays in both, with its two `kept` rows in the second. The frozen samples in `labelled-sample.json`, `docs/deel-p/` and `expand/deel-j/new-resource/` stay.
 - `scripts/kit/feiten-secties.mjs`, PR 3: the handler folder (AC-40); the place of a new error code stays the app file. `scripts/kit/check-schillen.mjs` looks at layout routes only: no change.
@@ -893,7 +893,7 @@ PR 3 to PR 7:
 - **Old path, PR 3** (AC-41). A text that uses the file as the example goes to `src/api/routes/files.ts`, a text that says where account code lives goes to `src/core/api/account/`:
   - Example: `.claude/skills/new-route/SKILL.md` step 5, `.claude/rules/api.md` ("Example of everything together"), `docs/gouden-pad.md` (the generated spec, and step 7 for the actions), `starter/docs/gouden-pad.md`, `docs/specs/_template.md` and `_mini.md` there with their
     copies under `starter/docs/specs/`, `scripts/kit/templates/spec.md.tmpl` with its copy in `starter/` (the two lines become one, because the next line already names the files route).
-  - Place: `.claude/rules/api.md` (audit, mail outbox, deletion, and that both services files translate errors), `docs/operations/mail-outbox.md` (twice), the comment in `test/security/probe-eigenaar.ts` (the list, so `src/core/api/account/accounts.ts`).
+  - Place: `.claude/rules/api.md` (audit, mail outbox, deletion, and that both services files translate errors), `docs/operations/mail-outbox.md` (twice), the comment in `test/security/probe-owner.ts` (the list, so `src/core/api/account/accounts.ts`).
   - Specs: `check-docs` rule 14 already refuses a dead path in an approved spec, so these are live: `audit-log`, `beheeroverzichten`, `bestandsopslag`, `build-skills`, `lijstpagina` (AC-22 there too), `mail-outbox` and `privacy` (also `src/shared/errors.ts` as the place of two codes),
     and by hand `rollenregister` and `resource-generator`, which write the path without its folder, and `accountbeheer-uitbreiding`, which places the service calls and their error translation in `src/api/services.ts`. A line about today gets the new path; a line about how it was built gets "(withdrawn)". `kit-and-app-parts` says that core has no services: that row follows.
     The main session or the architect edits them, not the developer.
@@ -933,11 +933,11 @@ PR 3 to PR 7:
   - Delete, because the kit brings them from core: `me.test.ts` and `me-sessions.test.ts` in `src/shared/contracts/`, `change-password.test.ts` in `src/shared/schemas/`, `sessions-typografie.test.tsx` in the old feature folder.
   - Move to `src/web/`: `account-deel2.test.tsx` and `refresh-failure.test.tsx` from that folder.
   - New import path: `accounts-cursor.test.ts` in `src/shared/contracts/`, `email-length.test.ts` in `src/shared/`, `account-length-messages.test.ts` in `src/shared/schemas/`, `me-export.int.test.ts` in `test/api/`.
-  - New source path of `Section` and the sessions section: `typografie-en-layout.test.ts` in `test/ui/`.
+  - New source path of `Section` and the sessions section: `typography-and-layout.test.ts` in `test/ui/`.
   - `permissions.test.ts` in `src/shared/`: the row `me:update` leaves the table `own`, and an own role with it goes to `ownRoles`.
 - **Old path, PR 6** (sweep of 26 December 2026, on names, folders, error codes, text groups and `/login`).
   - Rails: in `eslint.config.js` and `starter/eslint.config.js.overlay` a row in `ACCOUNT_SCREENS`, an empty list of exceptions and the new message of `route-guard`.
-  - Registers: the row `src/api/login-policy.ts` (withdrawn) in `.claude/gates.json`, with its line in `.github/CODEOWNERS`; the policy then falls under `src/core/**`. Editing `.claude/gates.json` asks the owner in the session. The frozen `test/rails/fixtures/padtabel/gates-30cc352.json` stays.
+  - Registers: the row `src/api/login-policy.ts` (withdrawn) in `.claude/gates.json`, with its line in `.github/CODEOWNERS`; the policy then falls under `src/core/**`. Editing `.claude/gates.json` asks the owner in the session. The frozen `test/rails/fixtures/path-table/gates-30cc352.json` stays.
   - Rulebook: R-EXC-03 and R-ARCH-10 in `docs/framework.md`, the first also in `.claude/rules/web.md`; see "Text for the rulebook".
   - Conversion lists: `comments/b.json` (`login-page.tsx` and `queries.ts` of `src/web/features/login/` to `removed`, with the `acIds` row of the first; `src/web/routes/login.tsx` stays listed). `comments/d.json`: `src/api/login-policy.ts` (withdrawn) with its test, `src/shared/schemas/auth.ts` (withdrawn) and `backup-code-input.test.ts` there to `removed`, with the `acIds` row
     of the policy test. `strings/d.json`: the policy test and the five files of `src/shared/schemas/` to `removed`, with the `acIds` row and the eight `kept` rows of these files. The comment in `test/scripts/english-strings-d.test.ts` (withdrawn) that names `src/shared/schemas`. `ci-cause.test.ts` with its fixture and `labelled-sample.json` hold old output and stay.
@@ -988,7 +988,7 @@ PR 3 to PR 7:
 | `snapshot-cloudroute`, `snapshot-cloudroute-interleave`, `snapshot-van-ci`, `snapshot-symlink` and `check-snapshot-volgorde` in `test/scripts/` | 1 | the generator gives a third file: the fixtures get it, and an assertion that lists every file written or printed names it |
 | `test/scripts/starter-classes.test.ts` | 1 | its exact list of generated files gets the core schema |
 | `test/rails/build-skills.test.ts` | 1 | pins the sentence of the starter golden path, which now says three files |
-| `test/rails/eslint-netwerk.test.ts` | 1 | the `hono/client` fixture in core moves to `src/core/api/http`, where Hono is still allowed, so it tests only `netwerk-api` |
+| `test/rails/eslint-network.test.ts` | 1 | the `hono/client` fixture in core moves to `src/core/api/http`, where Hono is still allowed, so it tests only `netwerk-api` |
 | `src/core/shared/can-roles.test.ts` | 2 | its own table uses `me:read` and `accounts:*`, now refused as kit names: other names, and the exact list of `names` gets the kit permissions added |
 | `src/web/lib/session-roles.test.ts`, `test/auth/roles-routes.int.test.ts` | 2 | same collision: the own rows become grants for `planner`, `eigenaar` and `toezicht`; every outcome stays |
 | `src/core/shared/can.test.ts`, `src/core/shared/permissions.test-helper.ts`, `src/shared/permissions.test.ts` | 2 | the four moved permissions go from the hand-written table of the app to that of the kit, and `kit-app-parts/AC-1` names them; every role keeps its test |
@@ -1001,7 +1001,7 @@ PR 3 to PR 7:
 | `src/core/web/account/session.test.tsx` | 2b | loads `../lib/auth.ts` up front, so the first load of the client does not run inside the `waitFor` of AC-19; no assertion changes |
 | `src/web/features/design-system/token-components-usage.test.ts` | 2 | needs a file in `src/web/features/accounts/` and does not look at core: reads `src/core/web/account/` too, with that folder and `src/web/features/layout/` as proof that it reads anything |
 | `src/web/copy/woordenlijst.test.ts` | 2 | does not see the kit screen texts: they are added, otherwise the word list loses them |
-| `test/ui/typografie-en-layout.test.ts` | 2, 5 | reads sources by path: the accounts page (PR 2), `Section` and the sessions section (PR 5) |
+| `test/ui/typography-and-layout.test.ts` | 2, 5 | reads sources by path: the accounts page (PR 2), `Section` and the sessions section (PR 5) |
 | `test/rails/eslint-route.test.ts` | 4, 6 | the rows that allow `uitnodiging.tsx` (PR 4) and `login.tsx` (PR 6) by name turn into refusals, and the literal message loses that name. PR 4: the fixture with the old content of the invitation route becomes a made-up public route, and AC-11 gets rows: the thin form of the invitation is accepted, its public options with `AccountsPage` and the options of the list with `InvitationPage` are refused |
 | `src/core/shared/account/paths.test.ts` | 4 | its exact defaults and its list of keys get `invitation` |
 | `src/web/account-registration.test.tsx` | 4 | `COMPONENTS` and `NAMES` get the invitation screen, which has no `beforeLoad`; the controls stay |

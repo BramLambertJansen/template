@@ -4,7 +4,7 @@ import path from 'node:path';
 import { afterAll, describe, expect, test } from 'vitest';
 import { inKooi } from '../../scripts/kit/kooi.mjs';
 import { inTemplate } from '../../scripts/kit/template-release.mjs';
-import { vermogen } from '../setup/vermogen.ts';
+import { vermogen } from '../setup/capability.ts';
 import { expectAbsent } from '../support/absence.ts';
 
 // Spec check-kit, "The workflow": it runs on `pull_request_target`, so it may run only code of the default branch.

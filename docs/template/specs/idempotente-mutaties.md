@@ -117,7 +117,7 @@ n/a — no external service; partner routes are outside this spec (Out of scope)
 - `db/migrations/20261103160000_one_time_use.sql` — function of `app_definer` with `set search_path = ''` that claims a one-time use.
 - `db/migrations/20261011120000_rate_limits.sql` — internal table without a grant to `app_authenticated`, reachable only via a `client` function.
 - `db/tests/one_time_use.sql` — pgTAP for the function and the policy by name; `db/tests/functies.sql` for the catalog rows.
-- `test/auth/eenmalig.int.test.ts` — race test with two simultaneous requests against the real stack.
+- `test/auth/one-time.int.test.ts` — race test with two simultaneous requests against the real stack.
 - `src/core/shared/contract.ts` — contract option next to `rateLimit`, with refusal in `defineContract`.
 - `src/core/api/outbound/request.ts` — shape check of an idempotency key.
 - `src/core/web/lib/api-client.ts` — the only place with `fetch(`; the header is added here.

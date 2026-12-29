@@ -107,7 +107,7 @@ never to accessibility or to the rails. Core stays closed in an app (R-ARCH-07):
 - `scripts/kit/catalogus.mjs` — find the exports of `src/web/ui` via the source, not with a regex (R-CODE-01).
 - `scripts/kit/ratchet.mjs` — a count that may not rise without a gate change.
 - `docs/ontwerp/_template.md` — the mapping document that gets two extra sections.
-- `test/rails/catalogus.test.ts` — table tests with failing fixtures for a check on the kit.
+- `test/rails/catalog.test.ts` — table tests with failing fixtures for a check on the kit.
 
 ## Acceptance criteria
 

@@ -63,7 +63,7 @@ n/a — no external service.
   `Regel` now also pass on `a` and `tc`; `a` is free text and goes only into Maps and `object()`, like the other keys;
   `tc` is valid on the reading side only as an integer ≥ 0 (old or hand-made metrics files). The counts per role
   come next to `weigeringenPerSleutel`.
-- `test/rails/meting-overzicht.test.ts` — fixtures as `.jsonl` in a temporary `METING_DIR`, checked with `toMatchObject`.
+- `test/rails/metrics-overview.test.ts` — fixtures as `.jsonl` in a temporary `METING_DIR`, checked with `toMatchObject`.
 - `test/hooks/agents.test.ts` — read the front matter of all agents and skills with `readdirSync`; since #850 also `yamlFouten()`.
 - `scripts/kit/leespad.mjs` — `basisVan`: the base as `git merge-base origin/main HEAD`, git via `execFileSync` without a shell.
 
@@ -158,25 +158,25 @@ Point 5 ("Regels uit AGENTS.md: …") becomes `5. Nooit pushen, mergen of rebase
   `reviewer` and a `tool_response` with `totalToolUseCount: 17`, `totalTokens: 1234` and text fields, when `regel()`
   processes it, then the record has `k: 'agent reviewer'` and `tc: 17`, and no other field from `tool_response` (no tokens either).
   If `totalToolUseCount` is not an integer ≥ 0 or is missing (a start in the background), `tc` is missing. Another
-  tool or another event never gets `tc`. Test: `test/hooks/meting-per-rol.test.ts`
+  tool or another event never gets `tc`. Test: `test/hooks/metrics-per-role.test.ts`
 - **agents-leveren/AC-2** — Given metrics files with a `PermissionDenied` from `reviewer`, a `PreToolUse` without a Post from
   `reviewer`, a `PreToolUse` and a `PermissionDenied` with the same `id` from `hoofdsessie` (together one refusal) and a
   `PermissionDenied` without `a`, when `pnpm meting --json` runs, then `refusalsPerRole` of that session and of that
   branch is `{ reviewer: 2, hoofdsessie: 1, onbekend: 1 }`. The text output contains
   `  weigeringen per rol: reviewer 2, hoofdsessie 1, onbekend 1`. Without refusals that line is missing.
-  Test: `test/rails/meting-per-rol.test.ts`
+  Test: `test/rails/metrics-per-role.test.ts`
 - **agents-leveren/AC-3** — Given two `PostToolUse` records of `agent reviewer` (`tc` 20 and 28), one
   `PostToolUseFailure` of `agent reviewer` without `tc`, one `PostToolUse` of `agent developer` with `tc` 30 and one
   `PreToolUse` of `agent developer`, when `pnpm meting --json` runs, then `subagentsPerRole` of that session and of that
   branch is `{ reviewer: { runs: 3, toolcalls: 48, withoutCount: 1 }, developer: { runs: 1, toolcalls: 30, withoutCount: 0 } }`.
   The text output contains `  subagents: reviewer 3 runs, 48 toolcalls (1 without a count); developer 1 runs, 30 toolcalls`.
-  A `PreToolUse` of a subagent does not count as a run. Test: `test/rails/meting-per-rol.test.ts`
+  A `PreToolUse` of a subagent does not count as a run. Test: `test/rails/metrics-per-role.test.ts`
 - **agents-leveren/AC-4** — Given the metrics files from AC-2 and AC-3 on one branch, when
   `pnpm meting --pr-tabel --branch <naam>` runs, then after `| Weigeringen (bovengrens) | … |` follow the rows
   `| Weigeringen per rol | reviewer 2 · hoofdsessie 1 · onbekend 1 |` and
   `| Subagents per rol | reviewer 3 runs, 48 toolcalls · developer 1 runs, 30 toolcalls |`. With `--json`, `prTable` has the
   fields `refusalsPerRole` and `subagentsPerRole`. Without refusals or runs the value of that row is `0`.
-  Test: `test/rails/meting-per-rol.test.ts`
+  Test: `test/rails/metrics-per-role.test.ts`
 
 **PR-2: point 1a** (built in #850; the tests for AC-7 and AC-8 come in PR-3)
 
@@ -191,12 +191,12 @@ Point 5 ("Regels uit AGENTS.md: …") becomes `5. Nooit pushen, mergen of rebase
 - **agents-leveren/AC-7** — Given `.claude/agents/tester.md`, when `subagentStop` from `rails/hooks/lib/werkstraat.mjs`
   runs with `agent_type` `tester` and a stubbed `deps` whose `changed()` returns `a.test.ts`, `b.test.tsx`, `c.int.test.ts` and
   `e2e/d.spec.ts` (example), then the vitest call gets only `a.test.ts` and `b.test.tsx`, and the line `- Hook:` of `tester.md` names
-  `*.int.test.ts` as not run. Test: `test/hooks/agent-teksten.test.ts`
+  `*.int.test.ts` as not run. Test: `test/hooks/agent-texts.test.ts`
 - **agents-leveren/AC-8** — Given `.claude/agents/architect.md`, when the test reads it, then
   point 6 of the architect refers to `.claude/skills/spec/SKILL.md`, without the list with `check:migrations`.
   The part on the docs agent went with that agent (spec shared-agents).
   `koppeling-agentlaag/AC-13` stays green without a change to its test.
-  Test: `test/hooks/agent-teksten.test.ts`
+  Test: `test/hooks/agent-texts.test.ts`
 
 **PR-3: point 1b**
 
@@ -228,25 +228,25 @@ Point 5 ("Regels uit AGENTS.md: …") becomes `5. Nooit pushen, mergen of rebase
 - **agents-leveren/AC-14** — Given a temporary git repo with `origin/main` and two commits on a branch `feat/x`, when
   `node scripts/kit/reviewpakket.mjs` runs there, then the exit code is 0. Stdout is one line
   `.reviewpakket/feat-x-<sha7>.md`, that file exists, and nothing outside `.reviewpakket/` has changed (`git status --porcelain`
-  is empty if `.reviewpakket/` is ignored). Test: `test/scripts/reviewpakket.test.ts`
+  is empty if `.reviewpakket/` is ignored). Test: `test/scripts/review-package.test.ts`
 - **agents-leveren/AC-15** — Given the same repo, with in the diff a changed `docs/template/specs/a.md` (example), a changed
   `src/a.ts` (example) and a changed `pnpm-lock.yaml`, when the package is made, then the headings are in this order:
   `# Review package feat/x @ <sha7>`, the line `Base: <sha7 van de merge-base>`, `## Spec`, `## Route` (spec `minimum-route`), `## Signals` (spec `signals`), `## Log`, `## Stat` and `## Diff`.
   Under `## Spec` is `docs/template/specs/a.md`, without a spec in the diff the line `no spec in the diff`, with `--spec <pad>`
   that path. `## Log` equals `git log --oneline <basis>..HEAD` and `## Stat` equals `git diff --stat <basis>..HEAD`. `## Diff`
   contains the diff of `src/a.ts` (example) and not that of `pnpm-lock.yaml`, but does contain the line
-  `Left out (generated, listed in Stat): pnpm-lock.yaml`. Test: `test/scripts/reviewpakket.test.ts`
+  `Left out (generated, listed in Stat): pnpm-lock.yaml`. Test: `test/scripts/review-package.test.ts`
 - **agents-leveren/AC-16** — Given the same repo with a third commit (the fix), when
   `node scripts/kit/reviewpakket.mjs --sinds <sha van commit 2>` runs, then the file is called
   `.reviewpakket/feat-x-<sha7>-fix-<sha7 van commit 2>.md`. The second line is `Fixdiff since: <sha7 van commit 2>`, and Log,
-  Stat and Diff contain only commit 3. Test: `test/scripts/reviewpakket.test.ts`
+  Stat and Diff contain only commit 3. Test: `test/scripts/review-package.test.ts`
 - **agents-leveren/AC-17** — Given the same repo, when the script runs with `--basis '-x'`, with `--basis 'a;b'`, with
   `--sinds <sha die geen voorouder van HEAD is>` or on a branch without commits after the base, then the exit code is 1, the
   matching message from Reuse and UX is on stderr and no file is created. An uncommitted change gives the
-  warning on stderr, exit code 0 and a package without that change. Test: `test/scripts/reviewpakket.test.ts`
+  warning on stderr, exit code 0 and a package without that change. Test: `test/scripts/review-package.test.ts`
 - **agents-leveren/AC-18** — Given `.gitignore` and `.claude/agents/reviewer.md`, when the test reads them, then
   `.gitignore` ignores the folder `.reviewpakket/` (`git check-ignore` on a file in it succeeds), and step 1 of the reviewer names the
-  `reviewpakket` (R-TEST-02: structure, not a whole sentence). Test: `test/scripts/reviewpakket.test.ts`
+  `reviewpakket` (R-TEST-02: structure, not a whole sentence). Test: `test/scripts/review-package.test.ts`
 
 ## Edge cases
 
@@ -287,10 +287,10 @@ decision PR of its own outside this spec.
 
 **Existing tests that PR-1 changes** (R-TEST-02; reason: this spec adds rows and JSON fields to `pnpm meting`)
 
-- `test/rails/meting-zonder-externe-review.test.ts`: the text output of `--pr-tabel` gets rows 6 and 7
+- `test/rails/metrics-without-external-review.test.ts`: the text output of `--pr-tabel` gets rows 6 and 7
   (`Weigeringen per rol`, `Subagents per rol`) and `prTable` in `--json` the fields `refusalsPerRole` and `subagentsPerRole`;
   the test names "precies de vijf" become "precies de zeven". The absence of the external review service stays checked.
-- `test/rails/meting-volume.test.ts` (meting-volume AC-3): the expected session JSON gets `refusalsPerRole` and
+- `test/rails/metrics-volume.test.ts` (meting-volume AC-3): the expected session JSON gets `refusalsPerRole` and
   `subagentsPerRole`; the existing counts stay the same.
 - Any other test that pins the full output of `pnpm meting` verbatim gets the same addition with this reason.
 
@@ -300,7 +300,7 @@ decision PR of its own outside this spec.
   `test/security/resources.ts`.
 - `pnpm leespad`: `.claude/agents/architect.md` is in the scenario for full work, `.claude/agents/developer.md` in
   `lichte-fix` (`scripts/kit/leespad.mjs`). PR-3 and PR-4 report the change in bytes in the PR (PR-2: #850).
-- `koppeling-agentlaag/AC-13` (`test/rails/koppeling-agentlaag.test.ts`) pins `new-integration` and
+- `koppeling-agentlaag/AC-13` (`test/rails/integration-agent-layer.test.ts`) pins `new-integration` and
   `feiten.mjs koppelingen` in `architect.md`. The new point 6 line keeps those words (AC-8).
 - `test/hooks/agents.test.ts`: #850 added the describe block with `yamlFouten()` (AC-5, AC-6). PR-3 and PR-4 leave the
   file unchanged: `disallowedTools` keeps `mcp__*`.
@@ -336,9 +336,9 @@ decision PR of its own outside this spec.
 
 ## Test plan
 
-- Unit, new: `test/hooks/meting-per-rol.test.ts` (new), `test/rails/meting-per-rol.test.ts` (new),
-  `test/hooks/agent-teksten.test.ts` (new), `test/hooks/developer-skillrouter.test.ts` (new),
-  `test/hooks/agent-budget.test.ts` (new) and `test/scripts/reviewpakket.test.ts` (new; a temporary git repo, no
+- Unit, new: `test/hooks/metrics-per-role.test.ts` (new), `test/rails/metrics-per-role.test.ts` (new),
+  `test/hooks/agent-texts.test.ts` (new), `test/hooks/developer-skillrouter.test.ts` (new),
+  `test/hooks/agent-budget.test.ts` (new) and `test/scripts/review-package.test.ts` (new; a temporary git repo, no
   mock of git). `test/hooks/agents.test.ts` has tested AC-5 and AC-6 since #850.
 - AC-11 shows in its PR that the test is red on the base (`main`) and green after the change; for AC-6 #850 did that.
 - Per PR: `pnpm ratchet` (ac-toets, check-docs), `pnpm gate:fast` and `pnpm test:unit` green.

@@ -206,7 +206,7 @@ that name all protected paths of the PR.
 - `scripts/kit/pr-merge.mjs` (`landRedenen` asks the module and passes the excused paths; header comment), `scripts/kit/template-release.mjs` (exports), `scripts/kit/floor.mjs`, `scripts/kit/route.mjs` (one export),
   `.claude/gates.json` (the key, and one sentence in `$comment`). The main session edits `.claude/` with the owner's approval. `rails/hooks/lib/rolhek.mjs` does not change.
 - Living specs: agent-samenvoegen AC-14 (file list, excused paths) and AC-16 (order of reasons). Existing tests that change (R-TEST-02): the own-file lists in `test/scripts/floor-files.test.ts`
-  and `test/scripts/pr-merge-vloer.test.ts`.
+  and `test/scripts/pr-merge-floor.test.ts`.
 - `.kit/floor.json`: the main tests of this exception under `review-of-risk-work`, so weakening them is the owner's.
 - `docs/framework.md`: also step 7 of §8 (`R-WORK-04` holds the exception). `docs/operations/agent-doorloop.md`, "Routes and mini spec": the sentences that the script always refuses `.claude/` (around line 417) and that full with changed behavior is the owner's (around 421 and 430).
   `docs/operations/leerpunten-voorsorteren.md`: "The owner lands every such change".

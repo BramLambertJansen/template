@@ -71,9 +71,9 @@ n/a — no external service of the app: `pnpm pr:verify` and `pnpm pr:log` read 
 
 ## Copy the shape of
 
-- `test/hooks/werkstraat.test.ts`: `fakeDeps` and the reviewer test around `subagentStop`.
+- `test/hooks/workflow.test.ts`: `fakeDeps` and the reviewer test around `subagentStop`.
 - `test/rails/ci-scan.test.ts`: `runBlock()` and `scan(event)` for the job `secrets`; the hook test takes over the stub on `PATH` and the cage.
-- `test/scripts/ci-loguittreksel.test.ts`: `log()` and `bereik()` for `foutUittreksel`.
+- `test/scripts/ci-log-excerpt.test.ts`: `log()` and `bereik()` for `foutUittreksel`.
 
 ## Reuse and UX
 
@@ -149,37 +149,37 @@ No UI. Changes:
 ## Acceptance criteria
 
 New behavior fails on `main` on an `expect`, not at load time. You load a new export dynamically as `unknown`
-and read it with `Reflect.get`, as in `test/hooks/meting.test.ts`; the test starts with
+and read it with `Reflect.get`, as in `test/hooks/metrics.test.ts`; the test starts with
 `expect(typeof <export>).toBe('function')`.
 
 - **ci-bewijs/AC-1** — Given a reviewer report with `## Bevindingen` and `Geen blokkerende bevindingen`, and a
   diff with `db/migrations/x.sql` (example), when `subagentStop` runs, then it blocks with the reason from "Reuse and UX"
   point 1 and `Gevraagd: pnpm test:db`. With `e2e/a.spec.ts` (example) added the reason ends in `Gevraagd: pnpm test:db, pnpm ui:check`.
   With only `test/security/resources.ts` it is `Gevraagd: pnpm test:db`. Not with a valid `Verdict: blocked <sha>` or
-  `Verdict: spec only` (reviewer-verdict/AC-4). Test: `test/hooks/werkstraat-runnerbewijs.test.ts`
+  `Verdict: spec only` (reviewer-verdict/AC-4). Test: `test/hooks/workflow-runner-evidence.test.ts`
 - **ci-bewijs/AC-2** — Given the same diff with `db/` and HEAD `abcdef1234…`, when the report contains
   `Runnerbewijs: pnpm test:db groen op abcdef1`, then `{}`. With a different sha, a sha of 6 characters, or a
   failing `git rev-parse`, it blocks. With `db/` and `e2e/` and only an evidence line for `pnpm test:db` it blocks
-  as well. The evidence line as a bullet (`- Runnerbewijs: …`) counts; in the middle of a sentence it does not. Test: `test/hooks/werkstraat-runnerbewijs.test.ts`
+  as well. The evidence line as a bullet (`- Runnerbewijs: …`) counts; in the middle of a sentence it does not. Test: `test/hooks/workflow-runner-evidence.test.ts`
 - **ci-bewijs/AC-3** — Given a diff with `db/` and `e2e/`, when the report contains `goedgekeurd onder voorbehoud van
   runnerchecks` and a code block with `pnpm test:db` and `pnpm ui:check`, then `{}`. If `pnpm ui:check` is missing from
   the code block (even if it is outside it), it blocks. Given only `src/a.ts` (example), then `{}` with only the heading,
   without `git rev-parse HEAD` via `deps.run`. Test:
-  `test/hooks/werkstraat-runnerbewijs.test.ts`
+  `test/hooks/workflow-runner-evidence.test.ts`
 - **ci-bewijs/AC-4** — Given the `run` block of the job `secrets` of the template and of the starter, when it runs with `EVENT` `push`,
   `merge_group` or `workflow_dispatch`, then betterleaks runs once, with `git` and `--revision HEAD`, and `origin/main` is not in its arguments. Every line
   with `betterleaks git` in both jobs has `--revision`. Test: `test/rails/ci-scan.test.ts`
 - **ci-bewijs/AC-5** — Given a log with `FAIL  test/a.test.ts > x` (with ANSI color codes and timestamp) on line 10
   and a `##[error]` on line 80, when `foutUittreksel` runs, then first the line `FAIL  …` without timestamp, then
   `…`, then the window from line 65 through 80; the ANSI codes in the line at the front stay. A marker inside the
-  window does not come first. Without a marker the result stays the same as ci-log/AC-3 and ci-log/AC-4. Test: `test/scripts/ci-loguittreksel.test.ts`
+  window does not come first. Without a marker the result stays the same as ci-log/AC-3 and ci-log/AC-4. Test: `test/scripts/ci-log-excerpt.test.ts`
 - **ci-bewijs/AC-6** — Given 30 marker lines far before a single `##[error]`, when `foutUittreksel` runs, then the
   first 20, `…` and the window. Given a log without `##[error]` with `  1) [chromium] › e2e/a.spec.ts:3:1 › t` on
   line 5 and `not ok 2 - x` on line 90 of 100, then that first line, `…` and the last 30 lines. Test:
-  `test/scripts/ci-loguittreksel.test.ts`
+  `test/scripts/ci-log-excerpt.test.ts`
 - **ci-bewijs/AC-7** — `roodMelding(12)` returns literally
   `CI is red; fix the cause and check the new commit (errors per red job: pnpm pr:log 12)`. Test:
-  `test/scripts/pr-verify-rood.test.ts`
+  `test/scripts/pr-verify-red.test.ts`
 - **ci-bewijs/AC-8** — Given `pr:verify` as a subprocess with a `gh` stub on `PATH`, when the PR is merged
   (`merged: true`, `merge_commit_sha` set), then both the normal path and `--zonder-werkmap` stop with exit 1 and a
   message that says the PR is merged, contains the merge SHA and says to start new work from `origin/main`. The merged
@@ -242,7 +242,7 @@ and read it with `Reflect.get`, as in `test/hooks/meting.test.ts`; the test star
 - `test/rails/ci-scan.test.ts`: the test "bij %s alle gefetchte refs, zonder beperking" changes its expectation
   (R-TEST-02, reason: decision of the owner at #758).
 - The same file for Betterleaks 2: its expectations on `--log-opts` and `--ignore-gitleaks-allow` change to the new flags (R-TEST-02, reason:
-  version 2 removed both). `test/rails/kooi-voorwaarde.test.ts` stays unchanged: it asks for one `inKooi` call in this file with
+  version 2 removed both). `test/rails/cage-condition.test.ts` stays unchanged: it asks for one `inKooi` call in this file with
   `set -eu` and then the call of `runBlock`, so the extension to the starter goes through parameters.
 - `.kit/floor.json` holds two titles of that file. `on a PR only the commits of that PR, with its own config and without inline allows` stays literally. The
   AC-4 title that names `--log-opts` becomes `ci-bewijs/AC-4: every line with betterleaks git in the job has --revision`, also in

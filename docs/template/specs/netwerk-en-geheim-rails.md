@@ -44,7 +44,7 @@ n/a — no external service; the lint rules only enforce the shape of an integra
 
 ## Acceptance criteria
 
-Fixtures in `test/rails/eslint-netwerk.test.ts`; per fixture the set of rail messages is exactly
+Fixtures in `test/rails/eslint-network.test.ts`; per fixture the set of rail messages is exactly
 `{'rails/netwerk-api'}`, `{'rails/geheim'}` or empty. File `src/api/x.ts`, unless stated otherwise; zone of
 `rails/netwerk-api`: `src/api/**`, `src/core/api/**`, `src/shared/**`, `src/core/shared/**`, without `TESTS`.
 
@@ -52,66 +52,66 @@ Fixtures in `test/rails/eslint-netwerk.test.ts`; per fixture the set of rail mes
 'node:http'`, `import { request } from 'https'`, `'node:http2'`, `'net'`, `'node:tls'`, `'dgram'`, `'undici'`,
   `'undici/agent'` and `import nodemailer from 'nodemailer'`; `import { hc } from 'hono/client'` in `src/core/api/x.ts`.
   Since account-module/AC-8 `rails/hono` reports there too, so the fixture of this one stands in `src/core/api/http/`.
-  Test: `test/rails/eslint-netwerk.test.ts`
+  Test: `test/rails/eslint-network.test.ts`
 - **netwerk-en-geheim-rails/AC-2** — Given a bypass through another import form or loading path, then the rail reports:
   `await import('node:https')`, `export * from 'node:net'`, `export { connect } from 'tls'`, `require('node:http')` (with
   `declare const require: (m: string) => unknown;`), `import { createRequire } from 'node:module'`,
   `import { spawn } from 'node:child_process'`, `import { Worker } from 'node:worker_threads'`, `import vm from 'vm'`,
   `await import('data:text/javascript,export default 1')`, `eval('1')`, `const e = eval;`, `import c from 'node:cluster'`,
   `import i from 'node:inspector'`, `import { Session } from 'node:inspector/promises'` and
-  `import h = require('node:http')`. Test: `test/rails/eslint-netwerk.test.ts`
+  `import h = require('node:http')`. Test: `test/rails/eslint-network.test.ts`
 - **netwerk-en-geheim-rails/AC-3** — Given a global network API, then the rail reports: `await fetch('https://x')`,
   `const f = fetch;`, `use({ fetch })`, `new WebSocket('wss://x')`, `new EventSource('x')`, `new XMLHttpRequest()`, and
-  `await fetch('x')` in `src/shared/x.ts` and `src/core/shared/x.ts`. Test: `test/rails/eslint-netwerk.test.ts`
+  `await fetch('x')` in `src/shared/x.ts` and `src/core/shared/x.ts`. Test: `test/rails/eslint-network.test.ts`
 - **netwerk-en-geheim-rails/AC-4** — Given the global object, then the rail reports: `globalThis.fetch('x')`,
   `globalThis['fetch']` as a call, `const g = globalThis;`, `self.fetch('x')`, `global.fetch('x')` and `obj['fetch']` as a
-  call. Test: `test/rails/eslint-netwerk.test.ts`
+  call. Test: `test/rails/eslint-network.test.ts`
 - **netwerk-en-geheim-rails/AC-5** — Given a permitted form, then the rail reports nothing: `app.fetch(r); api.fetch(r);`,
   `const o = { fetch: async (r: Request) => app.fetch(r) };`, `interface F { readonly fetch: (r: Request) => Response }`,
   `class C { fetch() {} }`, `type F = typeof fetch;`, `const ok = re.global || x.self;`,
   `const o = { global: true, self: 1 };`, `import type { AddressInfo } from 'node:net'` and
   `export type { AddressInfo } from 'node:net'`, `type P = Parameters<typeof globalThis.fetch>;`,
   `abstract class A { abstract fetch(): void }`, `enum E { fetch = 1 }`, `type C = WebSocket;` and
-  `interface W extends WebSocket {}`. Test: `test/rails/eslint-netwerk.test.ts`
+  `interface W extends WebSocket {}`. Test: `test/rails/eslint-network.test.ts`
 - **netwerk-en-geheim-rails/AC-6** — Given `import { type AddressInfo } from 'node:net'`, then the rail reports: under
-  `verbatimModuleSyntax` that import stays in place as a load statement. Test: `test/rails/eslint-netwerk.test.ts`
+  `verbatimModuleSyntax` that import stays in place as a load statement. Test: `test/rails/eslint-network.test.ts`
 - **netwerk-en-geheim-rails/AC-7** — Given `import http from 'node:http'; await fetch('x');` in
   `src/core/api/outbound/client.ts`, `outbound/testing.ts`, `outbound/config.ts`, `src/core/api/mail/smtp.ts`,
   `src/core/api/http/serve.ts`, `src/api/x.test.ts` and `src/shared/x.int.test.ts`, then the rail reports nothing; in
   `src/core/api/outbound/retry.ts` it does. `import nodemailer from 'nodemailer'` in `smtp.ts` stays silent.
-  Test: `test/rails/eslint-netwerk.test.ts`
+  Test: `test/rails/eslint-network.test.ts`
 - **netwerk-en-geheim-rails/AC-8** — Given in `src/api/env.ts` a key of an object literal that ends in `SECRET`, `TOKEN`,
   `PASSWORD`, `PASSPHRASE`, `API_KEY`, `PRIVATE_KEY`, `SIGNING_KEY`, `SECRET_KEY` or `ACCESS_KEY` (after `_` or as the whole
   name, in upper or lower case, or camelCase such as `apiToken`, `clientSecret`) with a value that is not a call
   `secret(…)`, then `rails/geheim` reports: `z.object({ PARTNER_TOKEN: z.string() })`, and likewise `HOOK_SECRET`,
   `DB_PASSWORD`, `X_PASSPHRASE`, `X_PRIVATE_KEY`, `X_SIGNING_KEY`, `AWS_SECRET_KEY`, `X_ACCESS_KEY`, `SECRET`,
-  `api_token`, `apiToken` and `clientSecret`. Test: `test/rails/eslint-netwerk.test.ts`
+  `api_token`, `apiToken` and `clientSecret`. Test: `test/rails/eslint-network.test.ts`
 - **netwerk-en-geheim-rails/AC-9** — Given a bypass of the key in `src/api/env.ts`, then `rails/geheim` reports:
   `{ 'X_SECRET': z.string() }`, `{ ['X_SECRET']: z.string() }`, `` { [`X_SECRET`]: z.string() } ``,
   `{ ...{ X_SECRET: z.string() } }`, `{ X_TOKEN: secret(ctx).optional() }` and `{ X_TOKEN: s(ctx) }`.
-  Test: `test/rails/eslint-netwerk.test.ts`
+  Test: `test/rails/eslint-network.test.ts`
 - **netwerk-en-geheim-rails/AC-10** — Given an own `secret` in `src/api/env.ts`, then `rails/geheim` reports:
   `const secret = (c: unknown) => z.string();`, `function secret() {}`, `const f = (secret: unknown) => 1;`,
   `const { secret } = x;`, `import { secret } from './fake.ts'`, `import { readEnv as secret } from '#core/api/env.ts'`
-  and `import * as secret from '#core/api/env.ts'`. Test: `test/rails/eslint-netwerk.test.ts`
+  and `import * as secret from '#core/api/env.ts'`. Test: `test/rails/eslint-network.test.ts`
 - **netwerk-en-geheim-rails/AC-11** — Given in `src/api/env.ts` an import outside `zod` and `#core/api/env.ts`
   (`import { x } from '#shared/limits.ts'`, `import type { X } from './x.ts'`) or a widening of the schema
   (`z.object({}).partial()`, `.deepPartial()`, `.or(z.object({}))`, `z.union([a, b])`, `z.preprocess(f, s)`,
   `a.catch({})`, `.catchall(s)`, `.passthrough()`, `.loose()`, `.merge(s)`, `.and(s)`, `z.record(k, s)`,
   `z.looseObject({})`), then `rails/geheim` reports. Every fixture uses `secret` only as a call, so that only the tested
-  form gives the message. Test: `test/rails/eslint-netwerk.test.ts`
+  form gives the message. Test: `test/rails/eslint-network.test.ts`
 - **netwerk-en-geheim-rails/AC-12** — Given in `src/api/env.ts` `import { z } from 'zod'; import { readEnv, secret }
 from '#core/api/env.ts'; export const e = readEnv((ctx) => z.object({ PARTNER_API_KEY: secret(ctx, { minBytes: 48 }),
 PORT: z.number().default(1), TOKEN_TTL: z.number(), tokenTtl: z.number() }));` or `const { API_TOKEN } = env;`, or
   `{ X_TOKEN: z.string() }` in `src/core/api/env.ts` and `src/api/x.ts`, then `rails/geheim` reports nothing.
-  Test: `test/rails/eslint-netwerk.test.ts`
+  Test: `test/rails/eslint-network.test.ts`
 - **netwerk-en-geheim-rails/AC-13** — Given the current repo, then `pnpm lint` is green without new entries in
   `eslint-suppressions.json`. A trial with the selectors on all 82 non-test files of the zone gave no message;
   `src/core/api/env.ts` (with `pattern.global`) falls under `rails/netwerk-api` but outside `rails/geheim`.
-  Test: `test/rails/eslint-netwerk.test.ts`
+  Test: `test/rails/eslint-network.test.ts`
 - **netwerk-en-geheim-rails/AC-14** — The messages contain verbatim `integrations.client` (since koppelingsregister;
   earlier `createOutboundClient`) and `R-CODE-12`, respectively `secret(ctx, …)` and `R-SEC-05`; `pnpm test:unit` is green.
-  Test: `test/rails/eslint-netwerk.test.ts`
+  Test: `test/rails/eslint-network.test.ts`
 
 ## Edge cases
 
@@ -150,10 +150,10 @@ adapters (path at their ADR); the `withJob` requirement and the other work steps
 
 ## Test plan
 
-- **Unit** (`test/rails/eslint-netwerk.test.ts`, shape of `eslint-web.test.ts`, but with deduplicated rule ids):
+- **Unit** (`test/rails/eslint-network.test.ts`, shape of `eslint-web.test.ts`, but with deduplicated rule ids):
   AC-1 to AC-12 as `test.each`; AC-14 with a fixture that checks the message text.
 - **Regression**: AC-13 with `pnpm lint` on the whole repo and a test that runs `eslint.lintFiles` over the zone
-  (`test/rails/eslint-netwerk.test.ts`). No integration test.
+  (`test/rails/eslint-network.test.ts`). No integration test.
 
 ## Open questions
 

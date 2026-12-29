@@ -312,7 +312,7 @@ What happens with two kinds of sign-in in one browser:
   spec; the paragraph on the key says that `stay` also occurs; the paragraph on the cleanup says that it does not shorten marked sessions; "Out of scope" points here. No criterion of piece 1 changes.
   `eigen-account/AC-15` and the route table of `accountbeheer.md` name the fields of `GET /me`: `staySignedIn` joins both. `achtergrondtaken.md`: the condition of the session cleanup names the marked sessions.
 - **Existing tests that change:** every config for `composeServer` in `src/core/api/server/compose*.test.ts` gets the required field.
-  Tests of `GET /me` that compare the whole answer gain `staySignedIn: false` (`test/api/me.int.test.ts`, `test/api/me-english-fields.int.test.ts`, `test/datapad/testkit.int.test.ts`; the developer checks which).
+  Tests of `GET /me` that compare the whole answer gain `staySignedIn: false` (`test/api/me.int.test.ts`, `test/api/me-english-fields.int.test.ts`, `test/data-path/testkit.int.test.ts`; the developer checks which).
 - **Changelog:** a file in `docs/template-changelog.d/` with, for an existing app: add `STAY_SIGNED_IN` to `src/shared/account.ts` and choose; pass it in `src/api/server.ts` (does not compile without it) and `src/web/lib/account.ts`; turning the switch off later signs out everyone who chose to stay signed in; going back to an older version: that one
   accepts a long session of someone who became an admin until its cleanup and the idle time end it.
 - **Docs:** `docs/app-naslag.md`, "Automatic sign-out": "in every role" gets the exception, and a line on the switch: turning it off signs out everyone who chose to stay signed in. The plan `docs/plans/backlog/idle-sign-out.md`: piece 2 done.

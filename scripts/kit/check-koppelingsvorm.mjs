@@ -1,6 +1,6 @@
 // check-koppelingsvorm (spec koppelingsvorm, Check; ADR 0077 point 2): every integration lives in
 // src/api/integrations/<naam>/ with exactly port.ts, adapter.ts, schemas.ts, contract.test.ts and fixtures/, and every
-// directory belongs to a name in the registry. Pure functions like check-policies.mjs; test/rails/koppelingsvorm.test.ts
+// directory belongs to a name in the registry. Pure functions like check-policies.mjs; test/rails/integration-form.test.ts
 // calls them with integrations.names, so this script itself loads no .ts. The check never counts names that start with `.`.
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';

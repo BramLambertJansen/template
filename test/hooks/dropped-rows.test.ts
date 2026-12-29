@@ -17,7 +17,7 @@ import {
 } from './dropped-rows.ts';
 
 // Spec rolhek-leerpunten/AC-13, AC-14, AC-16 and AC-17 (#1347), synthetic cases only: the comparers and the base read
-// of `dropped-rows.ts`. The assertions on the real repo are in `shell-lezer-differentieel.test.ts`. The rows are data;
+// of `dropped-rows.ts`. The assertions on the real repo are in `shell-reader-differential.test.ts`. The rows are data;
 // nothing here runs them.
 
 const HINT_TEXT =
@@ -294,9 +294,9 @@ function tree(files: Files): string {
   return root;
 }
 
-const ATTACK = 'test/hooks/rolhek-aanvalscorpus.ts';
-const COMMENTS = 'test/hooks/shell-commentaar-rijen.ts';
-const PATHS = 'test/hooks/rolhek-padcorpus.ts';
+const ATTACK = 'test/hooks/role-gate-attack-corpus.ts';
+const COMMENTS = 'test/hooks/shell-comment-rows.ts';
+const PATHS = 'test/hooks/role-gate-path-corpus.ts';
 
 /** Three synthetic corpus modules; the attack corpus reads the settings file relative to itself, through a helper. */
 function corpusFiles(text: string): Files {

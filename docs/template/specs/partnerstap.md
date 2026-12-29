@@ -208,7 +208,7 @@ on, unless stated otherwise.
     vóór elke `UPSTREAM_*`-fout, de aanroep zonder transactie, daarna de sessie opnieuw (0077)".
   - R-CODE-03: "Parse op elke grens met zod via `defineRoute()`" becomes "Parse op elke grens met zod via `defineRoute()` of
     `definePartnerRoute()`"; the rest stays.
-- Literal copies (R-DOC-03, `test/rails/leesbudget-instructies.test.ts` AC-8; main session): `.claude/rules/api.md` gets
+- Literal copies (R-DOC-03, `test/rails/reading-budget-instructions.test.ts` AC-8; main session): `.claude/rules/api.md` gets
   the same new text for R-WORK-09, R-CODE-03 and R-SEC-03 (R-EXC-02 and R-CODE-12 are not in it). In the prose of
   `.claude/rules/api.md`, "alleen routes uit `defineRoute`" becomes "alleen routes uit `defineRoute` of
   `definePartnerRoute`", and "`createRouteKit`/`defineRoute` in `src/core/api/route`" becomes
@@ -239,7 +239,7 @@ Follow-up tasks (critical or later, not in this PR):
 - `scripts/kit/diff-guard.mjs` (`routeAanroepen`) searches only for `defineRoute(` and so does not see a
   `definePartnerRoute(`. The script is critical (`KRITIEK` in `scripts/kit/lane.mjs`), so this becomes its own task with
   a decision PR.
-- For M8: `test/security/controles.ts` needs a fake partner or a switch for a partner route (switched off gives
+- For M8: `test/security/checks.ts` needs a fake partner or a switch for a partner route (switched off gives
   `UPSTREAM_UNAVAILABLE` without a call), otherwise the security suite cannot run through such a route. Only needed once
   an app has a partner route; the template has none.
 

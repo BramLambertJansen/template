@@ -338,7 +338,7 @@ new app gets.
 
 - The tester writes `test/docs/github-front.test.ts` first; without the new files and texts every criterion is red.
 - With it run `test/docs/` and `test/scripts/app-init-changelog.test.ts` (withdrawn), `template-repo-app-init.test.ts` (withdrawn),
-  `leerpunt-check.test.ts` and `test/rails/leerpunt-sjabloon.test.ts`, then `pnpm ratchet` (dead links in the README).
+  `lesson-check.test.ts` and `test/rails/lesson-template.test.ts`, then `pnpm ratchet` (dead links in the README).
 - In the PR, not as a criterion: `git diff --stat origin/main -- .github/ISSUE_TEMPLATE/leerpunt.yml LICENSE SECURITY.md` is empty.
 - GitHub shows the forms only from the default branch. After landing, the owner opens **New issue** and sees Bug, Idea and Lesson; an
   account without write access sees no blank issue. GitHub shows a mistake in a form on its file page. Until then the PR

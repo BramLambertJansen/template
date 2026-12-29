@@ -32,8 +32,8 @@ n/a — no routes.
 
 - `rails/hooks/lib/meting.mjs` — `schaduwRegel` and `bestand`: the base fields `{t,e,s,b,a}`, the key `k` from `sleutel`, and
   the metrics file per session
-- `test/hooks/rolhek-script.test.ts` — run the role gate as a process with real stdin
-- `test/hooks/rolhek-aanvalscorpus.ts` — the attack corpus as a source of refusal cases
+- `test/hooks/role-gate-script.test.ts` — run the role gate as a process with real stdin
+- `test/hooks/role-gate-attack-corpus.ts` — the attack corpus as a source of refusal cases
 
 ## Acceptance criteria
 
@@ -48,8 +48,8 @@ n/a — no routes.
   `refusal-rules.mjs` returns one id per deny reason, in the order of `decision.deny` (a side table keyed by the decision
   object). Given any decision of `decide()` with deny reasons, `ruleIdsOf` gives exactly one listed id per reason. A merge
   that drops a duplicate text keeps the id of the first occurrence; text appended to a reason (the route of
-  `overnameRoute`) keeps its id. The test runs the attack corpus (`test/hooks/rolhek-aanvalscorpus.ts`), the path corpus
-  (`test/hooks/rolhek-padcorpus.ts`) and at least one case per rule id, and fails on a reason without an id, a length
+  `overnameRoute`) keeps its id. The test runs the attack corpus (`test/hooks/role-gate-attack-corpus.ts`), the path corpus
+  (`test/hooks/role-gate-path-corpus.ts`) and at least one case per rule id, and fails on a reason without an id, a length
   mismatch, or an id outside the list; every id except `internal-error` is produced by at least one case. That the deny
   texts and their order did not change is proven by the existing role-gate tests, which stay unchanged and green. Test:
   `test/hooks/refusal-rule-id.test.ts`

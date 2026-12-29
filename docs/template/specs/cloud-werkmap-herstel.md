@@ -81,40 +81,40 @@ Texts verbatim:
 - **cloud-werkmap-herstel/AC-1**: Given the main checkout (no linked worktree) with `cloud: true`, `node_modules` as a
   directory or absent, and an empty `gewijzigd`. When `worktreeInstallBesluit` decides, the outcome is `installeren`. With
   `cloud: false` or without `cloud`, the same input gives the existing main-checkout refusal.
-  Test: `test/scripts/cloud-werkmap-herstel.test.ts`
+  Test: `test/scripts/cloud-worktree-repair.test.ts`
 - **cloud-werkmap-herstel/AC-2**: Given the main checkout with `cloud: true`, when `node_modules` is a symlink or
   `gewijzigd` is not empty, `worktreeInstallBesluit` refuses with the same message as in a worktree.
-  Test: `test/scripts/cloud-werkmap-herstel.test.ts`
+  Test: `test/scripts/cloud-worktree-repair.test.ts`
 - **cloud-werkmap-herstel/AC-3**: Given `cloud: true`, when `worktreeInstallCommando` builds the command,
   `--config.confirm-modules-purge=false` is the last argument. Without `cloud` the arguments are the same as now.
-  Test: `test/scripts/cloud-werkmap-herstel.test.ts`
+  Test: `test/scripts/cloud-worktree-repair.test.ts`
 - **cloud-werkmap-herstel/AC-4**: Given a git fixture as the main checkout in which `package.json` differs from HEAD. When
   `worktreeInstallFeiten(root, true)` reads the facts, `gewijzigd` names `package.json`. `worktreeInstallFeiten(root)`
-  gives an empty list there. Test: `test/scripts/cloud-werkmap-herstel.test.ts`
+  gives an empty list there. Test: `test/scripts/cloud-worktree-repair.test.ts`
 - **cloud-werkmap-herstel/AC-5**: Given the script as a subprocess in a main-checkout fixture with a fake pnpm. When
   `CLAUDE_CODE_REMOTE=true` is in the environment, the script calls pnpm with the flag from AC-3. Without that variable
-  it refuses and does not call pnpm. Test: `test/scripts/cloud-werkmap-herstel.test.ts`
+  it refuses and does not call pnpm. Test: `test/scripts/cloud-worktree-repair.test.ts`
 - **cloud-werkmap-herstel/AC-6**: Given `argumentsFor`. The number always comes first; after it `--watch` and
   `--zonder-werkmap` come at most once each, in any order. Another flag, a duplicate flag, a number after a flag or
   more than three arguments gives the usage message. `--zonder-werkmap` with `cloud: false` gives the cloud message.
-  Test: `test/scripts/cloud-werkmap-herstel.test.ts`
+  Test: `test/scripts/cloud-worktree-repair.test.ts`
 - **cloud-werkmap-herstel/AC-7**: Given `prHeadKlopt`. The result is only `true` if the PR is open, the branch is equal
   and the head SHA is equal to the SHA recorded at the start. So a PR whose head changes between two reads
-  gives `false`. Test: `test/scripts/cloud-werkmap-herstel.test.ts`
+  gives `false`. Test: `test/scripts/cloud-worktree-repair.test.ts`
 - **cloud-werkmap-herstel/AC-8**: Given `pr:verify` as a subprocess with a `gh` stub on `PATH`, in the shape of
   `test/scripts/pr-verify-diagnostics.test.ts`. (a) With `CLAUDE_CODE_REMOTE=true` and `--zonder-werkmap`: if the stub gives
   another head SHA on a later read of the PR, the script ends with the deviation message and exit 1, never with
   green. (b) With `--zonder-werkmap` and a dirty worktree the output starts with the header line "working tree not checked". (c)
   Without `CLAUDE_CODE_REMOTE`, `--zonder-werkmap` gives the cloud message and exit 1. (d) If the PR gives a head SHA without
   a valid shape, the script ends with `No trusted required checks or valid commit` and exit 1.
-  Test: `test/scripts/cloud-werkmap-herstel-cli.test.ts`
+  Test: `test/scripts/cloud-worktree-repair-cli.test.ts`
 - **cloud-werkmap-herstel/AC-9**: Given a git fixture as the main checkout with a merge in progress (`MERGE_HEAD` exists), in which
   `package.json` and `pnpm-lock.yaml` in the worktree are equal to the version in `MERGE_HEAD` but differ from HEAD. When
   `worktreeInstallFeiten(root, true)` reads the facts, `gewijzigd` is empty. If a managed file differs from both HEAD
   and `MERGE_HEAD`, it is in `gewijzigd`. Without `cloud` and outside a merge nothing changes. Trigger: after
   bringing in `main` with a new lockfile, the merge commit failed on outdated dependencies, while the script
   refused as long as the merge was not committed (measured in this cloud session, 24 November 2026).
-  Test: `test/scripts/cloud-werkmap-herstel.test.ts`
+  Test: `test/scripts/cloud-worktree-repair.test.ts`
 
 ## Edge cases
 
@@ -149,8 +149,8 @@ Texts verbatim:
   - `test/scripts/worktree-install.test.ts` adds `CLAUDE_CODE_REMOTE` to `EIGEN_ENV`, and
     `test/scripts/worktree-install-real-pnpm.test.ts` removes it from `basisEnv`. Reason: in a cloud session the variable
     otherwise leaks into the subprocess tests, which then test the cloud path instead of the local one (R-TEST-02).
-  - `test/rails/claude-sandbox-werkstraat.test.ts`,
-    `test/scripts/pr-verify-werkmap.test.ts`, `test/scripts/pr-verify-diagnostics.test.ts` and `test/hooks/pr-evidence.test.ts`
+  - `test/rails/claude-sandbox-workflow.test.ts`,
+    `test/scripts/pr-verify-worktree.test.ts`, `test/scripts/pr-verify-diagnostics.test.ts` and `test/hooks/pr-evidence.test.ts`
     stay green unchanged.
 - Critical work: `pr:verify` is in the path table and is delivery evidence. The owner approves the PR.
 

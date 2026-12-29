@@ -3,7 +3,7 @@
   "outcomes": {
     "authentication": [
       {
-        "file": "test/auth/cookie-attributen.int.test.ts",
+        "file": "test/auth/cookie-attributes.int.test.ts",
         "titles": [
           "the Set-Cookie of a real sign-in has __Host-, HttpOnly, Secure, SameSite=Lax, Path=/ and no Domain",
           "a session row that disappears from the database makes the next get-session invalid right away"
@@ -37,7 +37,7 @@
         ]
       },
       {
-        "file": "test/auth/eenmalig.int.test.ts",
+        "file": "test/auth/one-time.int.test.ts",
         "titles": [
           "inloggat-dichten/AC-1: the same code on a second sign-in attempt: 401 INVALID_CODE, no session cookie and no new session",
           "inloggat-dichten/AC-2: two attempts at the same time with the same code: exactly one gets a session",
@@ -115,7 +115,7 @@
         ]
       },
       {
-        "file": "test/datapad/policies.int.test.ts",
+        "file": "test/data-path/policies.int.test.ts",
         "titles": ["every RLS policy has a pgTAP test that names it"]
       },
       {
@@ -132,7 +132,7 @@
         ]
       },
       {
-        "file": "test/rails/check-secdef-poorten.test.ts",
+        "file": "test/rails/check-secdef-gates.test.ts",
         "titles": [
           "migratiepoorten/AC-8: alter function … set search_path, reset search_path and reset all fail after a good definer function"
         ]
@@ -142,18 +142,18 @@
         "titles": ["a committed migration %s (also not committed yet) fails"]
       },
       {
-        "file": "test/rails/check-migrations-vorm.test.ts",
+        "file": "test/rails/check-migrations-form.test.ts",
         "titles": [
           "migratiepoorten/AC-5: disable row level security always fails, also in upper case and in schema app",
           "migratiepoorten/AC-5: no force row level security fails, also when followed by force"
         ]
       },
       {
-        "file": "test/rails/check-migrations-dynamisch.test.ts",
+        "file": "test/rails/check-migrations-dynamic.test.ts",
         "titles": ["migratiepoorten/AC-5: disable row level security in an execute string of a do block fails"]
       },
       {
-        "file": "test/rails/check-policies-poorten.test.ts",
+        "file": "test/rails/check-policies-gates.test.ts",
         "titles": ["migratiepoorten/AC-10: the name does not count in %s"]
       },
       {
@@ -161,7 +161,7 @@
         "titles": ["one assertion fewer than the plan is reported"]
       },
       {
-        "file": "test/rails/check-migrations-venster.test.ts",
+        "file": "test/rails/check-migrations-window.test.ts",
         "titles": ["migratiepoorten/AC-5: a force statement swallowed by a nested comment is refused"]
       },
       {
@@ -180,7 +180,7 @@
         ]
       },
       {
-        "file": "test/hooks/rolhek-lezen.test.ts",
+        "file": "test/hooks/role-gate-read.test.ts",
         "titles": ["rolhek-lezen/AC-11: $command → deny"]
       },
       {
@@ -217,7 +217,7 @@
         "titles": ["runner gets current source code and new tests, no worktree secrets or Git metadata"]
       },
       {
-        "file": "test/rails/eslint-netwerk.test.ts",
+        "file": "test/rails/eslint-network.test.ts",
         "titles": [
           "netwerk-en-geheim-rails/AC-13: current zone without a message from rails/netwerk-api or rails/geheim"
         ]
@@ -225,7 +225,7 @@
     ],
     "supply-chain": [
       {
-        "file": "test/rails/claude-sandbox-werkstraat.test.ts",
+        "file": "test/rails/claude-sandbox-workflow.test.ts",
         "titles": [
           "supplychain and refusal of a deviating install stay intact",
           "install form stays on ask and does not enter allow: %s",
@@ -248,7 +248,7 @@
         ]
       },
       {
-        "file": "test/scripts/pnpm-installeer.test.ts",
+        "file": "test/scripts/pnpm-install.test.ts",
         "titles": ["pnpm-sandbox/AC-5: in the current scripts/ scripts/kit/pnpm-installeer.mjs is the only hit"]
       },
       {
@@ -271,7 +271,7 @@
     ],
     "negative-security-tests": [
       {
-        "file": "test/hooks/rolhek-aanvalscorpus.test.ts",
+        "file": "test/hooks/role-gate-attack-corpus.test.ts",
         "titles": [
           "rolhek-aanvalscorpus/AC-1 bases: decide refuses every base row for each of its roles, with the fragment of the rule",
           "rolhek-aanvalscorpus/AC-2 form $name",
@@ -279,7 +279,7 @@
         ]
       },
       {
-        "file": "test/hooks/rolhek-aanvalscorpus-bewijs.test.ts",
+        "file": "test/hooks/role-gate-attack-corpus-evidence.test.ts",
         "titles": ["rolhek-aanvalscorpus/AC-2 form { b; }: a group around a git ban does not release the refusal"]
       },
       {
@@ -289,7 +289,7 @@
         ]
       },
       {
-        "file": "test/rails/security-suite-echt.test.ts",
+        "file": "test/rails/security-suite-real.test.ts",
         "titles": ["%s: no skip or todo", "%s: no mocked API or database"]
       },
       {
@@ -299,40 +299,40 @@
     ],
     "review-of-risk-work": [
       {
-        "file": "test/hooks/werkstraat.test.ts",
+        "file": "test/hooks/workflow.test.ts",
         "titles": ["subagent-stop", "reviewer: without the report heading block, with the heading done"]
       },
       {
-        "file": "test/hooks/werkstraat-script.test.ts",
+        "file": "test/hooks/workflow-script.test.ts",
         "titles": ["reviewer without a report: blocks via decision block"]
       },
       {
-        "file": "test/scripts/pr-merge-samenvoegen.test.ts",
+        "file": "test/scripts/pr-merge-joining.test.ts",
         "titles": [
           "agent-samenvoegen/AC-3: a protected path gives exactly the reason with that path",
           "agent-samenvoegen/AC-3: renaming a protected path to a free path is protected (previous_filename)"
         ]
       },
       {
-        "file": "test/hooks/rolhek-pr-merge.test.ts",
+        "file": "test/hooks/role-gate-pr-merge.test.ts",
         "titles": [
           "main session, not trusted (mode or files differ): deny with the reason",
           "mode eigenaar or without a base: not trusted"
         ]
       },
       {
-        "file": "test/rails/check-docs-padtabel.test.ts",
+        "file": "test/rails/check-docs-path-table.test.ts",
         "titles": [
           "row %s is missing: red (padtabel/AC-10)",
           "the real CODEOWNERS is the derivation from the path table and the Edit ask exactly the derived altijdVragen (padtabel/AC-7)"
         ]
       },
       {
-        "file": "test/rails/check-docs-voorreview.test.ts",
+        "file": "test/rails/check-docs-before-review.test.ts",
         "titles": ["CODEOWNERS follows the path table: a gate outside the Edit ask must be in it"]
       },
       {
-        "file": "test/scripts/pr-merge-vloer.test.ts",
+        "file": "test/scripts/pr-merge-floor.test.ts",
         "titles": [
           "each own file of the floor mechanism is a floor file",
           "the landing script, the attack corpora and the security registry are floor files: %s",
@@ -354,11 +354,11 @@
         ]
       },
       {
-        "file": "test/hooks/rolhek-beslisroute.test.ts",
+        "file": "test/hooks/role-gate-decision-route.test.ts",
         "titles": ["%s sets a spec to goedgekeurd itself, without authority: refused"]
       },
       {
-        "file": "test/hooks/rolhek-gesprekken-sluiten.test.ts",
+        "file": "test/hooks/role-gate-conversations-close.test.ts",
         "titles": ["botgesprekken-sluiten/AC-9: %s: the main session gets a deny with the existing reason"]
       },
       {
@@ -369,7 +369,7 @@
         ]
       },
       {
-        "file": "test/scripts/merge-specstatus.test.ts",
+        "file": "test/scripts/merge-spec-status.test.ts",
         "titles": ["agent-samenvoegen/AC-12: app, only a spec with +status: goedgekeurd gives exactly the spec reason"]
       }
     ],
@@ -383,14 +383,14 @@
         ]
       },
       {
-        "file": "test/scripts/ruleset-controle.test.ts",
+        "file": "test/scripts/ruleset-check.test.ts",
         "titles": [
           "nieuwe-app-script/AC-19 another list requiredChecks gives CHECKS with the missing name",
           "nieuwe-app-script/AC-19 a ruleset equal to the payload of scripts/github-ruleset.sh gives an empty list"
         ]
       },
       {
-        "file": "test/rails/vereiste-checks.test.ts",
+        "file": "test/rails/required-checks.test.ts",
         "titles": [
           "vereiste-checks/AC-1 gates.mjs exports requiredChecks with exactly the checks from requiredChecks, in order",
           "vereiste-checks/AC-1 the comparison catches a missing, an extra and a swapped check"
@@ -439,48 +439,48 @@
         "titles": ["refusal-rule-id/AC-2 every targeted case is refused today, so it can carry an id (precondition)"]
       },
       {
-        "file": "test/hooks/rolhek-developer.test.ts",
+        "file": "test/hooks/role-gate-developer.test.ts",
         "titles": [
           "samenhang-checks-rollen/AC-4 developer changes an existing test: refused, with a pointer to main session or tester",
           "samenhang-checks-rollen/AC-4 status back to voorstel, also without a recorded base: refused"
         ]
       },
       {
-        "file": "test/hooks/rolhek.test.ts",
+        "file": "test/hooks/role-gate.test.ts",
         "titles": ["subagent: $name forbidden"]
       },
       {
-        "file": "test/hooks/rolhek-gh-allowlist.test.ts",
+        "file": "test/hooks/role-gate-gh-allowlist.test.ts",
         "titles": ["refused: %s"]
       },
       {
-        "file": "test/hooks/rolhek-indirect-writes.test.ts",
+        "file": "test/hooks/role-gate-indirect-writes.test.ts",
         "titles": [
           "%s cannot open a PR or run the broad formatter",
           "a subagent cannot reroute PR creation via the API: %s"
         ]
       },
       {
-        "file": "test/hooks/rolhek-aanvalscorpus.test.ts",
+        "file": "test/hooks/role-gate-attack-corpus.test.ts",
         "titles": ["rolhek-aanvalscorpus/AC-1 base $line: $command"]
       },
       {
-        "file": "test/hooks/rolhek-label.test.ts",
+        "file": "test/hooks/role-gate-label.test.ts",
         "titles": [
           "compacte-kennisbasis-rails/AC-17 $role: $command → deny",
           "compacte-kennisbasis-rails/AC-17 $role: gh pr review and API labels stay refused"
         ]
       },
       {
-        "file": "test/hooks/rolhek-git-config.test.ts",
+        "file": "test/hooks/role-gate-git-config.test.ts",
         "titles": ["subagent refused: %s"]
       },
       {
-        "file": "test/hooks/rolhek-voorreview.test.ts",
+        "file": "test/hooks/role-gate-before-review.test.ts",
         "titles": ["$agent writes $file → $expected"]
       },
       {
-        "file": "test/hooks/rolhek-onbekende-rol.test.ts",
+        "file": "test/hooks/role-gate-unknown-role.test.ts",
         "titles": ["%s does not write in src/", "Bash that writes is refused: %s"]
       },
       {
@@ -517,7 +517,7 @@
         "titles": ["local approval without a trusted decision gives no evidence"]
       },
       {
-        "file": "test/hooks/hooks-van-main.test.ts",
+        "file": "test/hooks/hooks-from-main.test.ts",
         "titles": [
           "2: an uncommitted change and a change committed on the branch to rails/hooks are ignored",
           "A: a local refs/remotes/origin/main with other hooks does not win over the remote",
@@ -525,77 +525,77 @@
         ]
       },
       {
-        "file": "test/hooks/vertrouwde-basis-anker.test.ts",
+        "file": "test/hooks/trusted-base-anchor.test.ts",
         "titles": [
           "A5: a set but $name anchor: exit 2 and no fallback to the valid gates.json in the worktree",
           "A5: a forged gates.json object under the anchor: exit 2"
         ]
       },
       {
-        "file": "test/hooks/rolhek-onderhoud.test.ts",
+        "file": "test/hooks/role-gate-maintenance.test.ts",
         "titles": ["B2: off when the key is only in the worktree gates.json (origin/main does not have it)"]
       },
       {
-        "file": "test/hooks/rolhek-vertrouwde-basis.test.ts",
+        "file": "test/hooks/role-gate-trusted-base.test.ts",
         "titles": ["forbidden: $name"]
       },
       {
-        "file": "test/hooks/rolhek-vertrouwde-basis-env.test.ts",
+        "file": "test/hooks/role-gate-trusted-base-env.test.ts",
         "titles": ["forbidden for every role: $name"]
       },
       {
-        "file": "test/hooks/rolhek-git-map.test.ts",
+        "file": "test/hooks/role-gate-git-map.test.ts",
         "titles": ["role %s: Write on .git/config gives a deny"]
       },
       {
-        "file": "test/hooks/rolhek-zelfladend.test.ts",
+        "file": "test/hooks/role-gate-self-loading.test.ts",
         "titles": ["tee .git/config is deny"]
       },
       {
-        "file": "test/hooks/rolhek-volledig-pad.test.ts",
+        "file": "test/hooks/role-gate-full-path.test.ts",
         "titles": ["developer: /bin/rm of an existing test → deny"]
       },
       {
-        "file": "test/hooks/rolhek-netwerkvorm.test.ts",
+        "file": "test/hooks/role-gate-network-form.test.ts",
         "titles": [
           "cloud-netwerkvorm/AC-13 deny with deleting or moving main for every role: %s",
           "cloud-netwerkvorm/AC-8 %s: main session ask, subagent deny, with the reason"
         ]
       },
       {
-        "file": "test/hooks/rolhek-schrijfgaten.test.ts",
+        "file": "test/hooks/role-gate-write-gaps.test.ts",
         "titles": ["%s: rm and mv of the test file are deny", "%s: a Write that removes test cases is deny"]
       },
       {
-        "file": "test/hooks/rolhek-nieuwe-test.test.ts",
+        "file": "test/hooks/role-gate-new-test.test.ts",
         "titles": ["developer Edit stays a deny with \"is an existing test\""]
       },
       {
-        "file": "test/hooks/testteller.test.ts",
+        "file": "test/hooks/test-counter.test.ts",
         "titles": ["testteller: test( to test.skip( is a skip", "testteller: a case replaced by a comment is a removal"]
       },
       {
-        "file": "test/hooks/rolhek-railgaten.test.ts",
+        "file": "test/hooks/role-gate-rail-gaps.test.ts",
         "titles": ["%s: developer deny, main session ask"]
       },
       {
-        "file": "test/hooks/rolhek-reviewer-opties.test.ts",
+        "file": "test/hooks/role-gate-reviewer-options.test.ts",
         "titles": ["refused: %s"]
       },
       {
-        "file": "test/hooks/rolhek-migratie-basis.test.ts",
+        "file": "test/hooks/role-gate-migration-base.test.ts",
         "titles": ["developer Edit on a migration of main after checkout --orphan: deny for a committed migration"]
       },
       {
-        "file": "test/hooks/rolhek-padcorpus-vooraf.test.ts",
+        "file": "test/hooks/role-gate-path-corpus-upfront.test.ts",
         "titles": ["%s"]
       },
       {
-        "file": "test/hooks/shell-lezer-differentieel.test.ts",
+        "file": "test/hooks/shell-reader-differential.test.ts",
         "titles": ["rolhek-leerpunten/AC-1: verdict per row, wrapper and role no weaker than on origin/main: $name"]
       },
       {
-        "file": "test/hooks/rolhek-script.test.ts",
+        "file": "test/hooks/role-gate-script.test.ts",
         "titles": [
           "forbidden: exit 2 with the reason on stderr",
           "broken input: fails closed (exit 2)",
@@ -603,7 +603,7 @@
         ]
       },
       {
-        "file": "test/hooks/rolhek-dicht-settings.test.ts",
+        "file": "test/hooks/role-gate-closed-settings.test.ts",
         "titles": ["rolhek-dicht/AC-1: the PreToolUse entry of the role gate has onFailure \"block\" on hooks[0]"]
       },
       {
@@ -619,11 +619,11 @@
         "titles": ["a commit that changes src/core fails", "an unreadable template/main fails closed"]
       },
       {
-        "file": "test/rails/onderdrukkingen-ratchet.test.ts",
+        "file": "test/rails/suppressions-ratchet.test.ts",
         "titles": ["onderdrukkingen-ratchet/AC-1 a rise in the worktree against origin/main is red"]
       },
       {
-        "file": "test/scripts/kooi.test.ts",
+        "file": "test/scripts/cage.test.ts",
         "titles": [
           "without bubblewrap nothing runs and the message names the fix",
           "truncating and renaming outside the worktree leave every canary file intact",
@@ -646,18 +646,18 @@
         ]
       },
       {
-        "file": "test/hooks/app-padtabel-anker.test.ts",
+        "file": "test/hooks/app-path-table-anchor.test.ts",
         "titles": [
           "app-padtabel/AC-8: an app file only in the worktree does not count",
           "app-padtabel/AC-8: a forged app object in the anchor makes the role gate fail closed (exit 2)"
         ]
       },
       {
-        "file": "test/hooks/laden-commondir.test.ts",
+        "file": "test/hooks/loader-commondir.test.ts",
         "titles": ["symlink as .git/commondir fails closed (rolhek and session-start)"]
       },
       {
-        "file": "test/hooks/shell-glob-klasse-bash.test.ts",
+        "file": "test/hooks/shell-glob-class-bash.test.ts",
         "titles": ["$name: every raw word that bash matches is deny for the developer"]
       },
       {
@@ -698,7 +698,7 @@
         "titles": ["$rule: $name ($file)"]
       },
       {
-        "file": "test/datapad/with-user.int.test.ts",
+        "file": "test/data-path/with-user.int.test.ts",
         "titles": [
           "concurrent requests each see only their own actor",
           "after the requests every connection is clean again (current_user = session_user, no user_id)",

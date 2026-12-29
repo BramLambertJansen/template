@@ -79,7 +79,7 @@ What keeps landing through `pnpm pr:merge`, with every other condition met:
 - **agent-samenvoegen/AC-1** — Path check, template: given a path table whose `onderhoud.repository` equals the
   repository, a path is protected if its decision is not `agent` (`src/web/x.tsx` (example) and `docs/x.md`
   (example) free; `docs/nieuwe-app.md`, `src/x.test.ts` (example), `scripts/x.mjs` (example), `package.json` and a path
-  without a matching glob protected). Test: `test/scripts/pr-merge-samenvoegen.test.ts`
+  without a matching glob protected). Test: `test/scripts/pr-merge-joining.test.ts`
 - **agent-samenvoegen/AC-2** — Path check, app: given a path table without `onderhoud` or with another repository, a
   path is protected only if its decision is `besluit-pr`, its write level is `voorReview` or `altijdVragen`, a glob from
   `migraties` matches, or it falls under `src/core/` or `docs/template/`. Free: `src/x.test.ts` (example),
@@ -89,7 +89,7 @@ What keeps landing through `pnpm pr:merge`, with every other condition met:
   `db/migrations/1_x.sql` (example), `src/core/api/auth/x.ts` (example), `src/core/web/x.tsx` (example) and
   `docs/template/adr/x.md` (example).
   Rows from `.claude/gates.app.json` on `main` count with strictest-wins: a row with `besluit-pr` or write
-  `voorReview` makes the path protected, a row with only `eigenaar` or `gate` does not. Test: `test/scripts/pr-merge-samenvoegen.test.ts`
+  `voorReview` makes the path protected, a row with only `eigenaar` or `gate` does not. Test: `test/scripts/pr-merge-joining.test.ts`
 - **agent-samenvoegen/AC-3** — The merge script reads the files of the PR via `repos/<repo>/pulls/<nr>/files` (all
   pages) and checks, for each file, `filename` and, if present, `previous_filename` against the path table at the head of
   `main` (`.claude/gates.json`, in an app merged with `.claude/gates.app.json`). If one of them touches a protected path, the
@@ -97,21 +97,21 @@ What keeps landing through `pnpm pr:merge`, with every other condition met:
   write action follows. An unreadable list, more than ten pages, a file without `filename`, or an unreadable path table on
   `main` (also a `gates.app.json` that exists but is not valid JSON) gives the reason
   `the files of the PR or the path table on main cannot be read: the owner lands it`. A `gates.app.json` that does not
-  exist (404) counts as empty. Test: `test/scripts/pr-merge-samenvoegen.test.ts`
+  exist (404) counts as empty. Test: `test/scripts/pr-merge-joining.test.ts`
 - **agent-samenvoegen/AC-4** — Merging: without a reason from the mode (`merge` is `niet-kritiek`; another mode still
   stops first), `prRedenen`, the path check, `checkRedenen` and `mainRedenen`, the script merges with squash and the
   head SHA as a condition, and prints the existing closing lines. Every reason means no write action. The boundary check
   of templateregime/AC-14 no longer exists: `grensRedenen` and the four `REDEN_` texts are gone, and a repository without a
-  ruleset, with a bypass or with errors in `CODEOWNERS` gives no reason there. Test: `test/scripts/pr-merge-samenvoegen.test.ts`
+  ruleset, with a bypass or with errors in `CODEOWNERS` gives no reason there. Test: `test/scripts/pr-merge-joining.test.ts`
 - **agent-samenvoegen/AC-5** — Ruleset script: the payload has `require_code_owner_review` equal to `false` and an empty
   `bypass_actors`; the option `--bypass-beheerder` no longer exists (exit 2 with the usage line); the other rules and the
   message for a private repo without a paid plan are unchanged. The check for errors in `CODEOWNERS` after setting
-  is dropped. Test: `test/scripts/github-ruleset-templateregime.test.ts`
+  is dropped. Test: `test/scripts/github-ruleset-template-regime.test.ts`
 - **agent-samenvoegen/AC-6** — Gone are `scripts/kit/agent-token.mjs` (withdrawn),
   `test/scripts/agent-token.test.ts` (withdrawn) and `test/scripts/merge-ruleset.test.ts` (withdrawn); the tests of AC-3 and AC-4 replace the last one. The spec of the
   token script is deleted; in the spec `templateregime`, templateregime/AC-1, -6 and -14 and the part of templateregime/AC-7 about the
   content check are marked as withdrawn by ADR 0093. Owner approval for deleting those tests via this spec
-  (R-TEST-02). Test: `test/scripts/pr-merge-samenvoegen.test.ts`
+  (R-TEST-02). Test: `test/scripts/pr-merge-joining.test.ts`
 - **agent-samenvoegen/AC-7** — Withdrawn by ADR 0100 (process evidence is not an acceptance criterion). Was: Evidence after the merge, in the first PR after it without a protected path: the main session opens it under
   the owner's account and merges it on green checks with `pnpm pr:merge`; the output is in the thread. And on
   a PR with a protected path the script refuses with the reason from AC-3; that output is in that PR. Beforehand the
@@ -135,15 +135,15 @@ What keeps landing through `pnpm pr:merge`, with every other condition met:
   `blame`, `ls-files`, `grep` stays free. `.claude/settings.json` keeps `deny` for `Bash(gh pr merge*)`,
   among others `Bash(gh api */merge*)`, `Bash(gh api */auto*merge*)` and `Bash(gh api *mergePullRequest*)` (agent-recepten/AC-9),
   `ask` for `Bash(pnpm pr:merge *)`, `pnpm pr:merge *` in `sandbox.excludedCommands`, and no `allow` rule with
-  `pr:merge`. Test: `test/hooks/rolhek-pr-merge.test.ts`.
+  `pr:merge`. Test: `test/hooks/role-gate-pr-merge.test.ts`.
 - **agent-samenvoegen/AC-10** — An external
   review service is not a condition: `beoordeelMerge` reads no reactions, check suites, reviews, inline comments or
   branch PRs, and a 👀 or a summary (also with open points) from a review bot gives no reason. `slotRegels(nummer,
   head)` gives exactly two lines: the closing line and `Report this merge as a sample (ADR 0069 point 5).` (`STEEKPROEF`). Evidence
-  now: `test/scripts/pr-merge-omvang-steekproef.test.ts:93`. Test: `test/scripts/pr-merge-omvang-steekproef.test.ts`
+  now: `test/scripts/pr-merge-size-sample.test.ts:93`. Test: `test/scripts/pr-merge-size-sample.test.ts`
 - **agent-samenvoegen/AC-11** — Changed by ADR 0100 (point 4: that no file names the external review service any more was shown when it
   was removed): `pnpm meting` counts no findings of an external review service, not in `--pr-tabel` and not in `--trend`, and the other
-  measures stay. Test: `test/rails/meting-zonder-externe-review.test.ts`
+  measures stay. Test: `test/rails/metrics-without-external-review.test.ts`
 - **agent-samenvoegen/AC-12** — Spec status stays an owner decision (decision B1, 2026-12-01): a path is a spec path if
   it falls under `docs/specs/` or `docs/template/specs/` and ends in `.md`. A file from `pulls/<nr>/files` touches the
   status line of a spec (`specStatusGeraakt(item)` is `true`) if:
@@ -162,7 +162,7 @@ What keeps landing through `pnpm pr:merge`, with every other condition met:
   already an owner path, so there only a second reason is added. An unreadable list gives only the reason of AC-3.
   `specStatusGeraakt` is in `scripts/kit/merge-door.mjs`, which imports only built-in Node modules and
   `rails/hooks/lib/padtabel.mjs` (so that `feiten.mjs pad` also works without the toolchain). Test:
-  `test/scripts/merge-specstatus.test.ts`. (History: a temporary exception, owner decision 2026-12-17, lifted this reason and
+  `test/scripts/merge-spec-status.test.ts`. (History: a temporary exception, owner decision 2026-12-17, lifted this reason and
   the owner path; ticket 36 removed it, AC-18.)
 - **agent-samenvoegen/AC-13** — Who merges, per path: `node scripts/kit/feiten.mjs pad <pad>` appends to the existing line
   `, merge eigenaar` or `, merge hoofdsessie`, using the same function as the merge script (`beschermdPad`, moved to
@@ -174,7 +174,7 @@ What keeps landing through `pnpm pr:merge`, with every other condition met:
   `docs/specs/x.md` (example) `merge hoofdsessie (status line of a spec: eigenaar)`, `src/api/app.ts` and
   `payments/x.ts` (example) `merge hoofdsessie`, `src/core/x.ts` (example) and `db/migrations/1_x.sql` (example)
   `merge eigenaar`. The level reads nothing from GitHub; the merge script on `main` stays leading. Test:
-  `test/scripts/feiten-pad-merge.test.ts`
+  `test/scripts/facts-path-merge.test.ts`
 - **agent-samenvoegen/AC-14** — Hard refusals (ticket 09, P11): `hardeRedenen(bestanden, vloer)` (an optional third argument leaves the skill
   texts of spec land-own-skills out of reason (c) only) in
   `scripts/kit/pr-merge.mjs` is pure: `bestanden` is the file list of the PR (`null` when unreadable), `vloer` the parsed
@@ -182,8 +182,8 @@ What keeps landing through `pnpm pr:merge`, with every other condition met:
   five paths as in AC-3:
   (a) a path (`filename` or `previous_filename`) that is `.kit/floor.json`, `scripts/kit/floor.mjs`,
   `scripts/kit/floor-tests.mjs`, `scripts/kit/floor-gate.mjs`, the landing script itself (`scripts/kit/pr-merge.mjs`,
-  `scripts/kit/merge-door.mjs`, `scripts/kit/route.mjs`, `scripts/kit/own-skills.mjs`), an attack corpus or the security registry (`test/hooks/rolhek-aanvalscorpus.ts`,
-  `test/hooks/rolhek-padcorpus.ts`, `test/security/resources.ts`; no test files, so they cannot stand in the floor list;
+  `scripts/kit/merge-door.mjs`, `scripts/kit/route.mjs`, `scripts/kit/own-skills.mjs`), an attack corpus or the security registry (`test/hooks/role-gate-attack-corpus.ts`,
+  `test/hooks/role-gate-path-corpus.ts`, `test/security/resources.ts`; no test files, so they cannot stand in the floor list;
   every new route or resource changes the registry, so the owner lands that PR) or a `file` in the floor list on main:
   `touches a floor file (<paden>): the owner lands it`;
   (b) a file with `status` `removed` whose `filename` is a test file (a last path segment with `.test.` or `.spec.`, or a
@@ -195,14 +195,14 @@ What keeps landing through `pnpm pr:merge`, with every other condition met:
   `scripts/kit/floor.mjs`) gives only `the files of the PR or the floor list on main cannot be read: the owner lands it`.
   These reasons come next to that of the path check, never in its place (AC-18). A PR without such a path gives no reason. (b) looks at whole files only: a test case removed or skipped inside a file
   that stays is left to the role gate (R-ROLE-03) and the review, because reading test cases from a patch would be a
-  regex over source (R-CODE-01). Test: `test/scripts/pr-merge-vloer.test.ts`
+  regex over source (R-CODE-01). Test: `test/scripts/pr-merge-floor.test.ts`
 - **agent-samenvoegen/AC-15** — Head check (lesson #1517): `reviewRedenen(head, branch, namen)` gives no reason when
   `namen` (the file names in `.reviewpakket/` in the worktree) holds `<slug>-<head7>.md` or `<slug>-<head7>-fix-<sha7>.md`,
   with `<slug>` the branch name with every character outside `[A-Za-z0-9._-]` replaced by `-` (`packageSlug` in
   `rails/hooks/lib/signal-answers.mjs`, exported as `pakketSlug` from `scripts/kit/reviewpakket.mjs`, which also names
   its files with it; the matcher is `headPackages` there, signal-answers/AC-4) and `<head7>` the first seven characters of `head`; otherwise
   `no review package for the head <head7> on <branch>: review this head first (#1517)`. A package of an older head, of
-  another branch, a missing folder or an invalid head (not 40 lowercase hex characters) gives the reason. Test: `test/scripts/pr-merge-vloer.test.ts`
+  another branch, a missing folder or an invalid head (not 40 lowercase hex characters) gives the reason. Test: `test/scripts/pr-merge-floor.test.ts`
 - **agent-samenvoegen/AC-16** — `landRedenen(api, { repo, nummer, head, branch, pakketten })` is what `main()` runs
   (through `landVerdict`, signal-answers/AC-17):
   the reasons of `beoordeelMerge` (AC-3, AC-4, AC-12) plus those of AC-14, the `own skills:` reason of spec land-own-skills and those of AC-15, in that order. `beoordeelMerge`
@@ -215,7 +215,7 @@ What keeps landing through `pnpm pr:merge`, with every other condition met:
   `pakketten` the names in `.reviewpakket/` of the worktree, or `[]` on any read
   error (`pakketNamen`, exported from `scripts/kit/reviewpakket.mjs`). Nothing lifts a reason; only the skill texts of spec land-own-skills
   drop out of the two reasons named there. `landVerdict` adds, after these, the reasons of signal-answers/AC-10 (the Signals answers in the PR
-  description), and `mergeVerdict` after those the route reason of minimum-route/AC-2, the verdict reason of reviewer-verdict/AC-13 and the thread rule of github-route/AC-11. Any reason: no write action. Test: `test/scripts/pr-merge-vloer.test.ts`
+  description), and `mergeVerdict` after those the route reason of minimum-route/AC-2, the verdict reason of reviewer-verdict/AC-13 and the thread rule of github-route/AC-11. Any reason: no write action. Test: `test/scripts/pr-merge-floor.test.ts`
 - **agent-samenvoegen/AC-17** — Preflight (ticket 12, P15, B6): `pnpm pr:preflight` (`scripts/kit/pr-preflight.mjs`)
   says before the PR exists what the owner must land. It reads the committed changes of the branch against
   `refs/remotes/origin/main` (three dots, so from the merge base; `-M`, `-z`, `--no-ext-diff`); uncommitted and
@@ -247,7 +247,7 @@ What keeps landing through `pnpm pr:merge`, with every other condition met:
   `test/scripts/pr-preflight.test.ts`
 - **agent-samenvoegen/AC-18** — Every owner path is refused (ticket 36): on a fake API where every other condition passes, `landRedenen` gives
   for each example in the table above exactly the reasons of its row, in that order, and no `notities`, with the real `.claude/gates.json` as path table (the fixture
-  `nieuw()` of `test/rails/padtabel-kit.ts` protects fewer paths); for the app row with the same table without `onderhoud`. For `src/web/x.tsx` (example) and `docs/plans/a.md` (example) it gives `{ redenen: [] }`. A PR with an owner path that fails another
+  `nieuw()` of `test/rails/path-table-kit.ts` protects fewer paths); for the app row with the same table without `onderhoud`. For `src/web/x.tsx` (example) and `docs/plans/a.md` (example) it gives `{ redenen: [] }`. A PR with an owner path that fails another
   condition too (a red required check, draft, another head, a fork, a red `main`) gives both reasons from `beoordeelMerge` in the order of AC-4;
   with an unreadable file list `beoordeelMerge` gives only the reason of AC-3, in another mode only that of the mode. Test: `test/scripts/pr-merge-owner-path.test.ts`
 - **agent-samenvoegen/AC-19** — The clock does not matter (ticket 36). (a) `scripts/kit/pr-merge.mjs` has no export `TIJDELIJK_TOT` or
@@ -323,13 +323,13 @@ What keeps landing through `pnpm pr:merge`, with every other condition met:
 - `docs/template/specs/templateregime.md` (templateregime/AC-1, -2, -6, -7, -14 and the edge cases with them),
   `docs/template/specs/app-padtabel.md` and `docs/template/specs/leerlus-bewijs.md` (each one sentence about the code owner or the App),
   `docs/roadmap.md` (the item about the GitHub protection), `docs/template-changelog.md`.
-- `scripts/github-ruleset.sh`, `test/scripts/github-ruleset.test.ts`, `test/scripts/github-ruleset-templateregime.test.ts`.
+- `scripts/github-ruleset.sh`, `test/scripts/github-ruleset.test.ts`, `test/scripts/github-ruleset-template-regime.test.ts`.
 - Existing tests that change because this spec changes the behaviour (R-TEST-02): in
   `test/scripts/schrap-documentbewaking-templateregime.test.ts` (withdrawn) the case that requires the merge script not to read `/files`
-  (dropped: the path check reads them again); in `test/scripts/pr-merge.test.ts`, `test/scripts/pr-merge-padtabel.test.ts` and
-  `test/scripts/pr-merge-omvang-steekproef.test.ts` the fake API gets the `files` endpoint and the endpoints of the
+  (dropped: the path check reads them again); in `test/scripts/pr-merge.test.ts`, `test/scripts/pr-merge-path-table.test.ts` and
+  `test/scripts/pr-merge-size-sample.test.ts` the fake API gets the `files` endpoint and the endpoints of the
   boundary check disappear; the expectations about mode, PR, checks, `main` and closing lines stay. Exception: in
-  `test/scripts/pr-merge-padtabel.test.ts` the case with the old form of the path table (without `paden`) from now on expects the
+  `test/scripts/pr-merge-path-table.test.ts` the case with the old form of the path table (without `paden`) from now on expects the
   reason "niet te lezen" instead of a merge, because the script reads the table again and refuses when in doubt.
 - `docs/template/specs/padtabel.md`: How it works 7 and AC-5 (then: "het mergescript leest alleen nog de modus") get a reference
   to this spec.
@@ -345,7 +345,7 @@ What keeps landing through `pnpm pr:merge`, with every other condition met:
   the starting measurements (ticket 07).
 - AC-12 and AC-13 (WP2 of the review of 2026-12-01): `scripts/kit/merge-door.mjs` (new), `scripts/kit/pr-merge.mjs`,
   `scripts/kit/feiten.mjs`. Existing tests that change because AC-13 lengthens the output of `feiten.mjs pad` (R-TEST-02):
-  the expectations with `toBe` in `test/scripts/app-padtabel-feiten.test.ts` get `, merge …` at the end; nothing else.
+  the expectations with `toBe` in `test/scripts/app-path-table-facts.test.ts` get `, merge …` at the end; nothing else.
   The expectations assume the fixture `nieuw()` from `test/rails/padtabel-kit` (with `onderhoud` and mode
   `niet-kritiek` or without, as the fixture is): the tester records the actual outcome per case in the new tests,
   the main session takes that over in the old ones.
@@ -366,7 +366,7 @@ What keeps landing through `pnpm pr:merge`, with every other condition met:
   - `scripts/kit/pr-preflight.mjs`: the clause on the temporary exception in the header comment.
   - `.kit/floor.json` and spec floor-list AC-5: three titles (Test plan). `pnpm check:floor` needs the three `Floor-drop:` lines.
   - `AGENTS.md`, `docs/framework.md` R-REPO-01, `docs/operations/agent-doorloop.md` (the section "Temporary exception" goes), the plan, tickets 36 and 09 and row 36 of the ticket `README.md`, a changelog fragment.
-    The comments in `test/scripts/pr-merge-vloer.test.ts` and `test/scripts/pr-merge-not-measured.test.ts` that name the renamed test file follow.
+    The comments in `test/scripts/pr-merge-floor.test.ts` and `test/scripts/pr-merge-not-measured.test.ts` that name the renamed test file follow.
   - Corrected with this spec: minimum-route, reviewer-verdict, signal-answers, land-own-skills, floor-list and rolhek-leerpunten-bundel; ADR 0123 point 4 and ADR 0126 point 5
     with a `Revised:` line. Spec floor-gate names another temporary exception, that of ticket 32: no change.
   - No new ADR: a check that refuses more needs none (R-PRIN-09), and no accepted decision changes: the exception had an end date from the start (D25).
@@ -387,7 +387,7 @@ What keeps landing through `pnpm pr:merge`, with every other condition met:
 
 Tests first (R-PRIN-04), by the tester (risk work). AC-1 and AC-2 as unit tests on a pure function
 `beschermdPad(pad, tabel, repo)` with the real `.claude/gates.json`, a variant without `onderhoud`, and a `gates.app.json` with
-a row `besluit-pr`, a row `voorReview` and a row `eigenaar`. AC-3 and AC-4 in `test/scripts/pr-merge-samenvoegen.test.ts`
+a row `besluit-pr`, a row `voorReview` and a row `eigenaar`. AC-3 and AC-4 in `test/scripts/pr-merge-joining.test.ts`
 with a fake API per endpoint: per reason no write action, and on success an empty list of reasons. AC-5 in the existing
 ruleset tests on the payload and the options. AC-6 as a test that the files are gone and the statuses are right. AC-7 is evidence after the
 merge, not a test.
@@ -414,12 +414,12 @@ exactly 24 cases of the landing tests fail, all in the five files marked with *.
 | File | Goes | Changes | Stays |
 |---|---|---|---|
 | `test/scripts/pr-merge-tijdelijk.test.ts` (withdrawn) * | the notice before expiry; `without a date the rules stay strict` (the same call as `from the expiry date …` once the date is gone) | renamed with `git mv` to `test/scripts/pr-merge-owner-path.test.ts`; the other 11, see below | none unchanged |
-| `test/scripts/pr-merge-vloer.test.ts` * | `after the exception the owner path and the hard reason are both refused`: the same call as the second floor title, which takes over its assertions | the three floor titles (the floor file and the deleted test with the real `.claude/gates.json`, AC-18); `order: …` and `an unreadable floor.json …` gain the path reason; `reasons from AC-14 and AC-15 never lift, also without nu` becomes `the reasons of the path check, AC-14 and AC-15 come together` with the exact list | all of AC-14, AC-15, `pakketNamen` and floor-gate/AC-5; the rest of AC-16, only without `nu` in the helper |
+| `test/scripts/pr-merge-floor.test.ts` * | `after the exception the owner path and the hard reason are both refused`: the same call as the second floor title, which takes over its assertions | the three floor titles (the floor file and the deleted test with the real `.claude/gates.json`, AC-18); `order: …` and `an unreadable floor.json …` gain the path reason; `reasons from AC-14 and AC-15 never lift, also without nu` becomes `the reasons of the path check, AC-14 and AC-15 come together` with the exact list | all of AC-14, AC-15, `pakketNamen` and floor-gate/AC-5; the rest of AC-16, only without `nu` in the helper |
 | `test/scripts/pr-merge-route.test.ts` * | none | the six cases of `the temporary exception lifts an owner path, not %s` become `an owner path is refused next to %s`: path reason, then the route reason; `a lifted owner path with a lite line passes …` becomes `an owner path is refused on route lite and on ultra`: path reason; path and ultra reason | everything else, without `nu` in `DOEL` |
 | `test/scripts/pr-merge-verdict.test.ts` * | none | AC-13 `an owner path lifted …` becomes `an owner path is refused, also with an approval`: path reason alone, with no record next to the fifth reason, with `blocked` next to that one; AC-15: `docs/adr/0001-a.md` (example) gives path and fifth reason, the spec status line gives path, status and fifth reason; the constant with the reason of signal-answers/AC-16 | everything else, without `nu` in `DOEL`; the code file keeps the reason of signal-answers/AC-16 and the fifth reason |
 | `test/scripts/pr-merge-not-measured.test.ts` * | the second date row of `docs/plans/a.md lands with the one notice line, %s`; `after expiry the owner path refuses …` (the same call as the lifted owner-path document) | the owner-path document, the spec status line and the two cases `landVerdict refuses a lifted owner path` expect only the reasons of the path check; `the notices of the temporary exception stay …` becomes `an owner path is refused, also when every line is answered`; the constant with the reason of signal-answers/AC-16 | everything else, without `nu`, `BEFORE`, `AFTER`, `expiry` and `LIFTED` |
 | `test/scripts/pr-merge-own-skills.test.ts` | the row `before 2027-01-01` in both tests of land-own-skills/AC-3 | none | everything else, without `nu` in `Scenario` and `run`; no floor title changes |
-| `test/scripts/pr-merge-gesprekken.test.ts` | none | none | everything, without `nu` in `DOEL` |
+| `test/scripts/pr-merge-conversations.test.ts` | none | none | everything, without `nu` in `DOEL` |
 | `test/rails/own-skills-docs.test.ts` | none | in the `AGENTS.md` test `(temporary exception: R-REPO-01)` becomes `Only the owner merges, except a PR without an owner path` | everything else |
 | `test/rails/floor-list.test.ts` | none | the three titles in `AC5_ROWS` | everything else |
 
@@ -446,9 +446,9 @@ addition (spec floor-gate, edge cases), so all three need a line in the PR body,
 | `a deleted test is refused while the temporary exception is active` | `a deleted test is refused, next to its owner path` | path, test |
 
 ```text
-Floor-drop: review-of-risk-work test/scripts/pr-merge-vloer.test.ts "a floor file is refused while the temporary exception is active" -- renamed to "a floor file is refused, next to its owner path"; expects the owner path reason too
-Floor-drop: review-of-risk-work test/scripts/pr-merge-vloer.test.ts "a hard path stays refused while the temporary exception is active; the owner path moves to notes" -- renamed to "a hard path is refused, next to its owner path"; the owner path is a reason now, not a notice
-Floor-drop: review-of-risk-work test/scripts/pr-merge-vloer.test.ts "a deleted test is refused while the temporary exception is active" -- renamed to "a deleted test is refused, next to its owner path"; expects the owner path reason too
+Floor-drop: review-of-risk-work test/scripts/pr-merge-floor.test.ts "a floor file is refused while the temporary exception is active" -- renamed to "a floor file is refused, next to its owner path"; expects the owner path reason too
+Floor-drop: review-of-risk-work test/scripts/pr-merge-floor.test.ts "a hard path stays refused while the temporary exception is active; the owner path moves to notes" -- renamed to "a hard path is refused, next to its owner path"; the owner path is a reason now, not a notice
+Floor-drop: review-of-risk-work test/scripts/pr-merge-floor.test.ts "a deleted test is refused while the temporary exception is active" -- renamed to "a deleted test is refused, next to its owner path"; expects the owner path reason too
 ```
 
 ## Open questions

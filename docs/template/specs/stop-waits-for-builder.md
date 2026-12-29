@@ -56,8 +56,8 @@ So Stop fires again after the wake, and the finished helper is then no longer in
 
 - `rails/hooks/lib/werkstraat.mjs` — the early `{}` of `feedback` on `stop_hook_active` and plan mode, and `get` for reading
   an unknown payload.
-- `test/hooks/werkstraat-drift-eenmaal.test.ts` — fake deps with a memory for the once-per-session reminder.
-- `test/hooks/werkstraat-script.test.ts` — the real entry script on a temporary repo.
+- `test/hooks/workflow-drift-once.test.ts` — fake deps with a memory for the once-per-session reminder.
+- `test/hooks/workflow-script.test.ts` — the real entry script on a temporary repo.
 
 ## Reuse and UX
 
@@ -96,7 +96,7 @@ Design:
   `tester` and `reviewer` (report without the heading), each with a builder entry in `background_tasks`, then every one
   blocks, with the same result and the same commands as without the field. Test: `test/hooks/stop-waits-for-builder.test.ts`
 - **stop-waits-for-builder/AC-6** — Given a temporary repo with a changed `.ts` file with a type error (shape `withTypecheck` of
-  `test/hooks/werkstraat-script.test.ts`), when the real
+  `test/hooks/workflow-script.test.ts`), when the real
   script `rails/hooks/werkstraat.mjs stop` gets a Stop payload with that `cwd` and a developer entry, then it ends with exit 0
   and empty stdout and stderr; the same payload with an empty list gives `"decision":"block"` with `TS2322`.
   Test: `test/hooks/stop-waits-for-builder.test.ts`
@@ -110,7 +110,7 @@ Design:
 | A builder entry stays in the list although the helper is gone | Stop stays silent as long as it is there; pre-push and CI remain | n/a |
 | The builder works in another worktree | also a pause: an entry does not say where the helper writes | n/a |
 | Two builders, one is done | pause until the last one is done | n/a |
-| `stop_hook_active` or plan mode, with or without a builder | `{}`, as today (existing tests in `test/hooks/werkstraat.test.ts`) | n/a |
+| `stop_hook_active` or plan mode, with or without a builder | `{}`, as today (existing tests in `test/hooks/workflow.test.ts`) | n/a |
 | Broken JSON on stdin | blocks with the error of the hook, as today | n/a |
 
 ## Also affects

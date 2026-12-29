@@ -4,9 +4,9 @@
 // Exit 0 when every step is ok or skipped, 1 on an error, 2 on wrong usage (then no result file).
 // Only `node:` modules, so that the file also works on its own in ~/setup, before the clone. It never starts a container, a
 // package manager or a root command and does not push; other programs only with an argument list, without a shell.
-// scripts/poorten.mjs holds the same definition of a free port for scripts/dev.mjs; test/scripts/poorten-module.test.ts
+// scripts/poorten.mjs holds the same definition of a free port for scripts/dev.mjs; test/scripts/ports-module.test.ts
 // keeps the two copies equal.
-// Tested in test/scripts/nieuwe-app*.test.ts and test/scripts/poorten-module.test.ts.
+// Tested in test/scripts/nieuwe-app*.test.ts and test/scripts/ports-module.test.ts.
 import { execFileSync } from 'node:child_process';
 import {
   accessSync,

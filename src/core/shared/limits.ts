@@ -119,7 +119,7 @@ export const MAIL_CLAIM_BATCH = 10;
 export const MAIL_JOBS_INTERVAL_SECONDS = 5;
 // Better Auth 1.7.31 (spec achtergrondtaken, OV-A4): the default rate limit window, set explicitly in
 // src/core/api/auth/options.ts, and the purge period of better_auth."rateLimit" = the longest fixed window of Better Auth
-// (60 s for /forget-password* and /email-otp/*). Equal to the row in app.retention (test/datapad/retention-limits.int.test.ts).
+// (60 s for /forget-password* and /email-otp/*). Equal to the row in app.retention (test/data-path/retention-limits.int.test.ts).
 export const AUTH_RATE_LIMIT_WINDOW_SECONDS = 10;
 export const AUTH_RATE_LIMIT_KEEP_SECONDS = 60;
 // File storage (spec bestandsopslag, ADR 0060): hard limits. The same values as the CHECKs on public.files (part B).

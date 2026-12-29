@@ -36,10 +36,10 @@ n/a — no external service. Both guards only read the text of a command.
 
 ## Copy the shape of
 
-- `test/hooks/rolhek-aanvalscorpus.ts`: rows as typed data, with a reason and a place for each accepted one.
+- `test/hooks/role-gate-attack-corpus.ts`: rows as typed data, with a reason and a place for each accepted one.
 - `test/hooks/gate-launchers.test.ts`: one test that gives the same commands to both guards.
 - `starter/hooks/guard.mjs`: `movesBase`, `branchTouchesMain`, `canName`, `MAIN_NAMES`, `ORIGIN_MAIN_NAMES`: what the kit takes over in its own words.
-- `test/hooks/shell-woorden-bash.test.ts`: how a real program runs in the cage.
+- `test/hooks/shell-words-bash.test.ts`: how a real program runs in the cage.
 
 ## Reuse and UX
 
@@ -129,11 +129,11 @@ A letter per role, in the order main session, `developer`, `tester`: `A` allow, 
 | Key in `REASONS` | What it is, and why it stays |
 |---|---|
 | `token` | Showing a login token. The owner approved the refusal for an app: `docs/plans/backlog/starter-design.md` §1b, #1 |
-| `config-kit` | Lasting git settings. In the kit the owner decides per change (ADR 0045); `test/hooks/rolhek-git-config.test.ts` expects the question |
+| `config-kit` | Lasting git settings. In the kit the owner decides per change (ADR 0045); `test/hooks/role-gate-git-config.test.ts` expects the question |
 | `config-app` | A setting that sends git to another address or reads another settings file. The owner approved the question for an app: `starter-design.md` §1b, #4 |
 | `worktrees` | Reading in a worktree next to this one. The kit works in several at once; an app session has one |
-| `local-main` | Giving the local `main` another name, or putting it on what GitHub has. `test/hooks/opruimen-git.test.ts` expects the first, spec `gate-launchers`/AC-13 the second. `main` on GitHub does not change |
-| `own-ref` | Moving a branch of its own by its full name. `test/hooks/rolhek-indirect-writes.test.ts` expects it; the app refuses every `update-ref` |
+| `local-main` | Giving the local `main` another name, or putting it on what GitHub has. `test/hooks/cleanup-git.test.ts` expects the first, spec `gate-launchers`/AC-13 the second. `main` on GitHub does not change |
+| `own-ref` | Moving a branch of its own by its full name. `test/hooks/role-gate-indirect-writes.test.ts` expects it; the app refuses every `update-ref` |
 | `fetch-all` | Fetching every branch of `origin` to its own place, as a plain fetch does. `test/starter/guard-trusted-base.test.ts` expects it, only from `origin` |
 | `substitution` | A command inside a command. The kit judges the inner one, the app refuses every one: on purpose per profile, ticket 94 |
 
@@ -251,7 +251,7 @@ These rules hold for the kit and the app alike, in every spelling of the options
 - **Living specs, changed in the same PR:**
   - `rolhek-vooraf`/AC-3 (`docs/template/specs/rolhek-vooraf.md`): "git with `--work-tree`/`--git-dir`" leaves the list of what is `deny` for a subagent and `ask` for the main session. In its place: "git with `--work-tree` or `--git-dir` is `deny` for every role, also when it only reads (spec `guard-hard-core`)". The rest of AC-3 stays, `git sparse-checkout` and a writing command after a `cd` to an unknown directory included.
   - `rolhek-leerpunten`/AC-13 (`docs/template/specs/rolhek-leerpunten-bundel.md`): the values of `corpus` are `BASISSEN`, `TOEGESTAAN`, `COMMENTAAR_RIJEN`, `PADCORPUS`, `HARD_CORE`, `ORDINARY`, or `guard.test.ts:` with a name. AC-14: "the four corpora give no finding" becomes "no corpus gives a finding". AC-15: "one of the four corpora" becomes "one of the corpora of AC-13, except `guard.test.ts:`".
-- **Tests that are there:** none changes in what it expects. `test/hooks/dropped-rows.ts` gets the two lists (one line in `CORPUS_MODULES`, two names in the pattern of `ENTRY`; `readRow` stays) and `test/hooks/dropped-rows.test.ts` the cases of AC-7. `test/hooks/rolhek-zelfladend.test.ts` expects a refusal of `--work-tree` for the developer, and keeps it. `test/hooks/rolhek-lost-refusals.test.ts`, "a push to main behind an option of git with its own value", keeps its commands and verdict and also gets a check on the reason (`push to main is forbidden`), because `--git-dir` and `--work-tree` are refused on their own. `verdict()` in `test/hooks/rolhek-verse-main.test.ts` returns only `allow`, `ask` or `deny`, no reasons, so an extra reason does not turn `refused: $name` red. A test that turns red is a stop, not a change.
+- **Tests that are there:** none changes in what it expects. `test/hooks/dropped-rows.ts` gets the two lists (one line in `CORPUS_MODULES`, two names in the pattern of `ENTRY`; `readRow` stays) and `test/hooks/dropped-rows.test.ts` the cases of AC-7. `test/hooks/role-gate-self-loading.test.ts` expects a refusal of `--work-tree` for the developer, and keeps it. `test/hooks/role-gate-lost-refusals.test.ts`, "a push to main behind an option of git with its own value", keeps its commands and verdict and also gets a check on the reason (`push to main is forbidden`), because `--git-dir` and `--work-tree` are refused on their own. `verdict()` in `test/hooks/role-gate-fresh-main.test.ts` returns only `allow`, `ask` or `deny`, no reasons, so an extra reason does not turn `refused: $name` red. A test that turns red is a stop, not a change.
 - **Docs in the same PR:**
   - `docs/framework.md`: R-ROLE-10 and R-ROLE-11, as in OV-1;
   - `docs/operations/gate-limits.md`: in the paragraph on the trusted base also `main`, `--git-dir`, `--work-tree` and `GIT_COMMON_DIR`, each with its route;
@@ -274,7 +274,7 @@ These rules hold for the kit and the app alike, in every spelling of the options
 3. The one-off comparison, with a script in `$TMPDIR` that runs no command: the guards of `main` and of this branch get every command text from `test/hooks`, `test/starter`, `docs/operations`, `.claude/skills`, `.claude/agents` and the skills, agents and docs under `starter/`, plus `HARD_CORE` and `ORDINARY`, per role. A looser verdict is a stop, until it follows from a rule of this spec and the owner has seen it. Each stricter one is explained by a rule of this spec, or it is a fault. The outcome goes to the main session; the PR names each looser one with its rule.
 4. Real git, in the cage (`inKooi`), in a repository made for it: the tester runs each spelling of the list that leans on how git reads its options and looks at what it did. At least: `git branch -f -v main x`, `-vf`, `-fv` and `-ft` really reset the branch, `-mf` and `-Dq` really rename and delete it, `git worktree add -B main ../x x` resets it, and the shortened and attached options (`--no-ver`, `--mir`, `--mov`, `-o.git/x`, `-ko`) do what the long ones do. A spelling that git does not carry out goes to the main session before the build goes on. The same for the spellings of AC-9 that lean on git. This is a step of the PR, not a test in CI.
 5. The tester breaks each part of a rule once, in memory or in a copy, and looks which form turns red. A part that nothing notices gets a form. The outcome goes to the main session.
-6. While building: `pnpm exec vitest run` on `test/hooks/guard-hard-core.test.ts`, `test/hooks/guard-hard-core-forms.test.ts`, `test/hooks/rolhek-lost-refusals.test.ts`, `test/hooks/dropped-rows.test.ts`, `test/hooks/gate-launchers.test.ts`, `test/hooks/rolhek-aanvalscorpus.test.ts`, `test/hooks/rolhek-git-config.test.ts`, `test/hooks/rolhek-verse-main.test.ts`, `test/hooks/rolhek-zelfladend.test.ts`, `test/hooks/opruimen-git.test.ts`, `test/hooks/shell-lezer-differentieel.test.ts`, `test/scripts/english-strings-k.test.ts` (withdrawn) and `test/starter`; then `pnpm ratchet`.
+6. While building: `pnpm exec vitest run` on `test/hooks/guard-hard-core.test.ts`, `test/hooks/guard-hard-core-forms.test.ts`, `test/hooks/role-gate-lost-refusals.test.ts`, `test/hooks/dropped-rows.test.ts`, `test/hooks/gate-launchers.test.ts`, `test/hooks/role-gate-attack-corpus.test.ts`, `test/hooks/role-gate-git-config.test.ts`, `test/hooks/role-gate-fresh-main.test.ts`, `test/hooks/role-gate-self-loading.test.ts`, `test/hooks/cleanup-git.test.ts`, `test/hooks/shell-reader-differential.test.ts`, `test/scripts/english-strings-k.test.ts` (withdrawn) and `test/starter`; then `pnpm ratchet`.
 7. Two extra readers, the `reviewer` and the skill `security-review` look at the exact head; the owner lands the PR.
 
 ## Open questions

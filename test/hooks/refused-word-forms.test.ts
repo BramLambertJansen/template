@@ -7,7 +7,7 @@ import { decide } from '../../rails/hooks/lib/rolhek.mjs';
 import { projectRoot } from '../../rails/hooks/lib/root.mjs';
 import { removeFixtures, repository } from '../support/github-route-fixture.ts';
 import { expectNegativeTable } from '../support/negative-table.ts';
-import { ROLES } from './rolhek-aanvalscorpus.ts';
+import { ROLES } from './role-gate-attack-corpus.ts';
 
 vi.setConfig({ testTimeout: 30_000 });
 let root = '';

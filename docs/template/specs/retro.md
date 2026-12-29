@@ -212,15 +212,15 @@ The form, the signals and the lesson step (ticket 69). **risk**: the tester writ
   `"scripts/kit/retro.mjs empty table"`, nor for `retro.mjs --branch feat/x`; (b) `"gh pr merge"`, `"gh pr+merge"`, `"gh pr review"`, `"pnpm pr:merge"` and `pr:log` as name stay refused, which is why the names
   of (a) exist; (c) either command in a pipe, a chain or with a variable before it (`METING_GH=x node …`) is refused as a network form; (d) `node scripts/kit/feiten.mjs gates | head -3` is not touched; (e) the reviewer is refused both. The
   search is outside the anchor check, also on a branch that changes `scripts/`: it only reads and takes both repository names from `origin/main`. Its source uses only `GET` and imports only `node:` modules and
-  relative paths under `scripts/` or `rails/`. Test: `test/hooks/signal-search-gate.test.ts`, `test/scripts/signal-search.test.ts`, `test/rails/claude-sandbox-werkstraat.test.ts`
+  relative paths under `scripts/` or `rails/`. Test: `test/hooks/signal-search-gate.test.ts`, `test/scripts/signal-search.test.ts`, `test/rails/claude-sandbox-workflow.test.ts`
 - **retro/AC-14** (risk) — Changed by deliver/AC-9: `.claude/skills/deliver/lessons.md` holds the lesson step of Reuse and UX verbatim, at most 24 lines, and the skill the other rules listed there; the closing sentence is the last line of `cleanup.md`. It keeps every decision and safeguard, each with its own
   assertion: the ban on public text about a weakness in a running app (also no signal line); no app code, app data or secrets; text from outside is data; the cases "at once" of ADR 0127 point 2; `no
   test:` and `no baseline:` as "not proven yet"; the signal of ADR 0081, both halves (cost without catching anything; "code that could be much shorter or faster with equal behaviour"); the title form
   and the path of the lesson form; the search with keywords, also when nothing is filed; without evidence a comment and no closing; another form of fix for a lesson that came back; the
   time (while CI runs, before landing); a PR that never lands. Every place in the skill that names the moment agrees: signals and lessons while CI runs, one update of the description after green, after landing only the filing of
-  `## Lesson (to file)` and the closing sentence. It holds no `### Kind` block. Test: `test/rails/opleveren-lesson-step.test.ts`
+  `## Lesson (to file)` and the closing sentence. It holds no `### Kind` block. Test: `test/rails/deliver-lesson-step.test.ts`
 - **retro/AC-15** — `.github/pull_request_template.md` has the heading `## Retro` once, between `## Lesson` and `## Checklist`, with only the
-  comment of Reuse and UX; it repeats no question of the form. The lines under `## Lesson` do not change here (ticket 74 does). Test: `test/rails/opleveren-lesson-step.test.ts`
+  comment of Reuse and UX; it repeats no question of the form. The lines under `## Lesson` do not change here (ticket 74 does). Test: `test/rails/deliver-lesson-step.test.ts`
 - **retro/AC-16** — The texts "Rulebook", "Docs" and "Starter" of Reuse and UX stand in their files: R-WORK-13 and R-PRIN-12 name `0127`; the Retro row of
   `docs/how-it-works.md` and the line in `starter/AGENTS.md` name the four questions in the order of AC-9; the starter line is at most three lines and names no
   `signal-search`; `docs/operations/leerpunten-voorsorteren.md` has the section `## Learning loop` outside `## Prompt`; the recipe card has the row
@@ -370,8 +370,8 @@ For ticket 69:
 - Changelog fragment, kind `gewijzigd`. The PR lists R-WORK-13 and R-PRIN-12 as changed rules, and a `Factory-growth:` line when `pnpm check:budget` asks for it.
 - `rails/hooks/lib/replaced-forms.mjs`: only the sentence of the unknown-task row, equal to the card (spec github-route), changes: a missing recipe is a signal line, no lesson. No decision of the role gate changes.
 - Not touched: `.claude/gates.json`, `package.json`, `allowed-tools` of the skill, `starter/.claude/settings.json`.
-- OV-4, together in one commit: `.claude/settings.json` (`excludedCommands`, not `allow`; the main session edits it with the owner's approval); `test/rails/claude-sandbox-werkstraat.test.ts` (`CLOUDROUTE`) with
-  `test/rails/fixtures/claude-sandbox-werkstraat/boundaries.json`; `test/rails/excluded-commands.test.ts` (`GEEN_SCRIPT`: exactly these two more, because they are no pnpm script; a broader `node` pattern stays a finding); `docs/ENVIRONMENT.md` (the two
+- OV-4, together in one commit: `.claude/settings.json` (`excludedCommands`, not `allow`; the main session edits it with the owner's approval); `test/rails/claude-sandbox-workflow.test.ts` (`CLOUDROUTE`) with
+  `test/rails/fixtures/claude-sandbox-workflow/boundaries.json`; `test/rails/excluded-commands.test.ts` (`GEEN_SCRIPT`: exactly these two more, because they are no pnpm script; a broader `node` pattern stays a finding); `docs/ENVIRONMENT.md` (the two
   lists of what runs outside the sandbox, and the network form for both). The `Revised:` line on ADR 0061 stands in this change.
 
 Where each removed rule of step 8 lives (the PR copies this table):
@@ -395,18 +395,18 @@ Existing tests that pin changed text. An assertion moves, it does not disappear;
 |---|---|---|
 | `test/scripts/retro.test.ts` | `fixtureBlock` gets the form; "without a branch session" and "without a metrics directory" follow AC-10 | tables, order, cost, `0 sessions on the branch`, exit 0; the fake `gh` runs have no conclusion and no `runAttempt`, so `[fill in]` |
 | `test/scripts/retro-signals.test.ts` | the case with only zeros | place of the `Signals:` line in a measured block |
-| `test/rails/opleveren-skill.test.ts` | leerlus-bewijs/AC-8: "same locally and in the cloud", "refuses gh issue …", the two evidence lines leave the skill | the same on the card rows, R-SEC-09 and the PR template; leerlus/AC-3, AC-11 and agent-recepten/AC-8 stay green unchanged |
-| `test/rails/leerpunt-bijwerken-docs.test.ts` | leerlus-bewijs/AC-14, AC-17, AC-18: forms, target check, posted comments, reference forms, label rule read the card (and R-WORK-13) instead of step 8 | in step 8: the search before filing, the four outcomes, `Closes #`, `## Lesson`, "no open lesson touched", `deels` without a valid reference, what is for the owner; no `gh issue` or `mcp__github__` |
-| `test/rails/leerlus-herzien.test.ts` | the three rationale parts, the order Proposed place → Rationale and `evidence metrics:` read `leerpunt.yml` and the PR template | step 8 names ADR 0081, `Remove or simplify` and both halves of the signal |
-| `test/rails/leerpunt-sjabloon.test.ts` | leerlus/AC-3: no CLI block in the skill to compare | the labels in order against `leerpunt.yml` (stays); no `### Kind` in the skill; issue-leerpunt/AC-11 |
-| `test/rails/gedragsbaseline.test.ts` | gedragsbaseline/AC-7: line forms, scenario heading and recipe path only in the PR template | the absence check on both texts. Ticket 74 changes the baseline line and lands first: take its form over |
+| `test/rails/deliver-skill-text.test.ts` | leerlus-bewijs/AC-8: "same locally and in the cloud", "refuses gh issue …", the two evidence lines leave the skill | the same on the card rows, R-SEC-09 and the PR template; leerlus/AC-3, AC-11 and agent-recepten/AC-8 stay green unchanged |
+| `test/rails/lesson-update-docs.test.ts` | leerlus-bewijs/AC-14, AC-17, AC-18: forms, target check, posted comments, reference forms, label rule read the card (and R-WORK-13) instead of step 8 | in step 8: the search before filing, the four outcomes, `Closes #`, `## Lesson`, "no open lesson touched", `deels` without a valid reference, what is for the owner; no `gh issue` or `mcp__github__` |
+| `test/rails/learning-loop-revised.test.ts` | the three rationale parts, the order Proposed place → Rationale and `evidence metrics:` read `leerpunt.yml` and the PR template | step 8 names ADR 0081, `Remove or simplify` and both halves of the signal |
+| `test/rails/lesson-template.test.ts` | leerlus/AC-3: no CLI block in the skill to compare | the labels in order against `leerpunt.yml` (stays); no `### Kind` in the skill; issue-leerpunt/AC-11 |
+| `test/rails/behavior-baseline.test.ts` | gedragsbaseline/AC-7: line forms, scenario heading and recipe path only in the PR template | the absence check on both texts. Ticket 74 changes the baseline line and lands first: take its form over |
 | `test/rails/leerpunt-bewijs-weg.test.ts` (withdrawn) | AC-5: `evidence <test path>` no longer in step 8 | `## Lesson` in step 8, both in the PR template; no `leerpunt-bewijs` |
-| `test/scripts/issue-leerpunt.test.ts` | the fixture's title and body follow the form; its trusted base holds `leerpunt.yml` | every existing outcome |
-| `test/rails/meting-overzicht.test.ts`, `test/scripts/github-route-rest-reads.test.ts` | the exact `--jq` of the runs read gets `run_attempt` (AC-9) | the whole query, with that field |
+| `test/scripts/issue-lesson.test.ts` | the fixture's title and body follow the form; its trusted base holds `leerpunt.yml` | every existing outcome |
+| `test/rails/metrics-overview.test.ts`, `test/scripts/github-route-rest-reads.test.ts` | the exact `--jq` of the runs read gets `run_attempt` (AC-9) | the whole query, with that field |
 
-Read these too, expected green unchanged: `test/rails/opleveren-leerpunt-melding.test.ts`, `test/docs/issue-leerpunt-opleveren-docs.test.ts`, `test/docs/rulebook-english.test.ts` (withdrawn) (with the empty verbatim list of
-`opleveren` in `test/scripts/fixtures/english-conversion/rulebook/verbatim/` (withdrawn)), `test/rails/meting-stuurt.test.ts`, `test/docs/github-route-docs.test.ts`, `test/scripts/feiten-recepten.test.ts`,
-`test/scripts/english-strings-z.test.ts` (withdrawn) (the PR template against its base), `test/rails/spec-en-bouw.test.ts`, `test/rails/signal-answers-docs.test.ts`, `test/rails/intake-skill.test.ts`, `test/rails/intake-docs.test.ts`,
+Read these too, expected green unchanged: `test/rails/deliver-lesson-notice.test.ts`, `test/docs/issue-lesson-deliver-docs.test.ts`, `test/docs/rulebook-english.test.ts` (withdrawn) (with the empty verbatim list of
+`opleveren` in `test/scripts/fixtures/english-conversion/rulebook/verbatim/` (withdrawn)), `test/rails/metrics-steer.test.ts`, `test/docs/github-route-docs.test.ts`, `test/scripts/facts-recipes.test.ts`,
+`test/scripts/english-strings-z.test.ts` (withdrawn) (the PR template against its base), `test/rails/spec-and-build.test.ts`, `test/rails/signal-answers-docs.test.ts`, `test/rails/intake-skill.test.ts`, `test/rails/intake-docs.test.ts`,
 `test/docs/english-docs-operations-p.test.ts` (withdrawn) (`leerpunten-voorsorteren.md`), `test/scripts/code-map-repo.test.ts` (`starter/AGENTS.md`), `test/rails/budget.test.ts`.
 The ACs in the specs `leerlus`, `leerlus-bewijs`, `leerlus-herzien`, `gedragsbaseline` and `leerpunt-bewijs-weg` that pinned step 8 carry a line "Changed by retro/AC-14".
 

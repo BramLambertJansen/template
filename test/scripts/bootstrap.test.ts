@@ -3,7 +3,7 @@ import { chmodSync, cpSync, existsSync, mkdirSync, readFileSync, readdirSync, wr
 import path from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
 import { z } from 'zod';
-import { ROOT, cleanUp, temporary } from './nieuwe-app-kit.ts';
+import { ROOT, cleanUp, temporary } from './new-app-kit.ts';
 
 // Tests for the result file of scripts/bootstrap.sh (spec nieuwe-app-script, AC-17), written before the build. Fake `mise`,
 // `pnpm` and doctor in a fixture copy (no git repo, so `head` is null). `node` and `jq` are marking stubs on PATH: with a

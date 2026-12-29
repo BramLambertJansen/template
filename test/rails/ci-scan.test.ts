@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { expect, test } from 'vitest';
 import { inKooi } from '../../scripts/kit/kooi.mjs';
-import { vermogen } from '../setup/vermogen.ts';
+import { vermogen } from '../setup/capability.ts';
 import { expectAbsent } from '../support/absence.ts';
 
 // The job `secrets` reads on a PR only the commits of that PR (`--revision origin/main..HEAD`) and otherwise only the

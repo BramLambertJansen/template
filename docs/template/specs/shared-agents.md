@@ -459,7 +459,7 @@ One text means that a rule of one side now also holds on the other. No right get
 - **shared-agents/AC-10** — Each file stays within its size in bytes: template `architect` 3300, `developer` 6100, `tester` 4000 (was 3900; the line on real accounts); starter `architect` 2600, `developer` 4850, `tester` 3300. A later PR that needs more raises the
   number with its reason. Test: `test/rails/shared-agents.test.ts`
 - **shared-agents/AC-11** — `plugins/evals/architect/tasks.md`, `plugins/evals/developer/tasks.md` and `plugins/evals/tester/tasks.md` each have two tasks with the five labels of the recipe. Test: `test/rails/shared-agents.test.ts`
-- **shared-agents/AC-12** — `pnpm leespad` still counts the facts call of every shared agent in a scenario: a facts step without a call takes the first call in the line `- Facts:` of the same file; without one the step is reported, as before. Test: `test/rails/meting-stuurt-leespad.test.ts`
+- **shared-agents/AC-12** — `pnpm leespad` still counts the facts call of every shared agent in a scenario: a facts step without a call takes the first call in the line `- Facts:` of the same file; without one the step is reported, as before. Test: `test/rails/metrics-steer-reading-path.test.ts`
 - **shared-agents/AC-13** — Three lists hold the same names: the files in `.claude/agents/`, the roles in `schrijfrecht` of `.claude/gates.json` and `SUBAGENT_ROLES` of the role gate. `roleOf()` gives each of those names itself, and `reviewer` for `docs`. Test: `test/hooks/roles-match-agents.test.ts`
 - **shared-agents/AC-14** — A subagent named `docs` has exactly the rights of an unknown one: Write and a Bash redirect to `docs/operations/x.md`, `docs/README.md`, `docs/gouden-pad.md`, `README.md` and `CHANGELOG.md` are refused, `gh api repos/o/r/issues` is refused by the reviewer's reader (the `architect` may run it), and `git show HEAD:<path>` passes. Test: `test/hooks/roles-match-agents.test.ts`
 - **shared-agents/AC-15** — The paragraph `Budget:` in the shared part of `architect` ties the 15 tool calls to the first version of the file, a skeleton, and puts the filling in after it; the old sentence, and the new one without "first version", do not match. Test: `test/rails/shared-agents.test.ts`
@@ -486,26 +486,26 @@ One text means that a rule of one side now also holds on the other. No right get
 | Test | Change | Reason |
 |---|---|---|
 | `test/hooks/agents.test.ts` | `docs` out of `ROLES`, `EFFORT` and the list without MCP; "five roles" becomes "four" | the agent is gone |
-| `test/hooks/agent-teksten.test.ts` | agents-leveren/AC-7 reads the line that starts with `- Hook:`, not point 4; the case on the docs agent goes (OV-1) | the hook exists only in the template, so it stands in the section |
-| `test/hooks/rolhek-testakkoord-melding.test.ts` | rolhek-herstel/AC-3 reads the line that starts with `- Existing tests:`, not point 5 | the same rule, in the section |
+| `test/hooks/agent-texts.test.ts` | agents-leveren/AC-7 reads the line that starts with `- Hook:`, not point 4; the case on the docs agent goes (OV-1) | the hook exists only in the template, so it stands in the section |
+| `test/hooks/role-gate-test-approval-notice.test.ts` | rolhek-herstel/AC-3 reads the line that starts with `- Existing tests:`, not point 5 | the same rule, in the section |
 | `test/rails/sharper-reviewer.test.ts` | sharper-reviewer/AC-11 looks for the template's point `8. `, was `7. `, and for round 3 in the section | one numbering; an app has no round 3 |
 | `test/docs/rulebook-english.test.ts` (withdrawn) | `docs` out of `DEEL_E_AGENTS`; "five" becomes "four" | the agent and its fixture are gone |
 
 The other tests that name `.claude/agents` were green and do not change; among them `developer-skillrouter`, `agent-budget`, `agent-teksten-ac-samen`, `spec-koppen`, `koppeling-agentlaag`, `tdd-skill`, `code-map-repo`, `build-skills`,
 `starter-extensions` and `app-extensions` (its limit of 10,900 bytes holds with the line above).
 
-**Second PR, existing tests (R-TEST-02, by the main session).** The role stands in about 46 files of `test/hooks/` and in `test/rails/app-padtabel.test.ts` with its `test/scripts/app-padtabel-fixture.ts`; the PR lists them. For each place:
+**Second PR, existing tests (R-TEST-02, by the main session).** The role stands in about 46 files of `test/hooks/` and in `test/rails/app-path-table.test.ts` with its `test/scripts/app-path-table-fixture.ts`; the PR lists them. For each place:
 
 - **A list or matrix of roles** that also holds `architect`, `developer` or `tester` for the same commands and the same outcome: `docs` leaves it (OV-4). It never becomes an unknown name there: some lists have one already.
 - **A case where `docs` stood alone and that expects a refusal**: it goes to `architect`, which has no reader of its own, so the refusal still comes from the rule that the case is about. `general-purpose` would be refused by the reviewer's reader before that rule counts.
-- **The table WS-02** of `rolhek-railgaten.test.ts` runs for `architect`: its own documents pass, the other docs are refused. For an unknown subagent every path would be refused, so the table would no longer say anything about a path.
-- **Another case on the write rights of `docs`** (`rolhek-voorreview.test.ts`, `rolhek-onderhoud.test.ts` B3, `rolhek.test.ts`): it becomes a case on an unknown subagent. What was "may write this docs path" turns from allow to deny, with the reason beside it. Titles that `.kit/floor.json` names stay as they are.
+- **The table WS-02** of `role-gate-rail-gaps.test.ts` runs for `architect`: its own documents pass, the other docs are refused. For an unknown subagent every path would be refused, so the table would no longer say anything about a path.
+- **Another case on the write rights of `docs`** (`role-gate-before-review.test.ts`, `role-gate-maintenance.test.ts` B3, `role-gate.test.ts`): it becomes a case on an unknown subagent. What was "may write this docs path" turns from allow to deny, with the reason beside it. Titles that `.kit/floor.json` names stay as they are.
 
-The 25 rows of `docs` in `test/hooks/rolhek-padcorpus.ts` each have a twin for `architect`, so they go, with a line each in `test/hooks/dropped-rows.json`.
+The 25 rows of `docs` in `test/hooks/role-gate-path-corpus.ts` each have a twin for `architect`, so they go, with a line each in `test/hooks/dropped-rows.json`.
 Two tests hold the role without its name: `gate-launchers.test.ts` AC-31 loses one verdict per row, and `corpusCases` of the fixture `strings/k.json` goes from 2880 to 2483, its 397 cases of `docs` at the fixture base.
 
-Every rule and command that had a case with a named subagent other than the reviewer keeps one. The frozen fixture `test/rails/fixtures/padtabel/gates-30cc352.json` is history and stays. So do fixtures of `check-docs` with a made-up `schrijfrecht`, where `docs` is only the name of some role (`check-docs-padtabel.test.ts` and padtabel/AC-8 among them).
-`test/hooks/rolhek-onbekende-rol.test.ts` stays as it is: it holds the rights of an unknown name, AC-14 that `docs` is one.
+Every rule and command that had a case with a named subagent other than the reviewer keeps one. The frozen fixture `test/rails/fixtures/path-table/gates-30cc352.json` is history and stays. So do fixtures of `check-docs` with a made-up `schrijfrecht`, where `docs` is only the name of some role (`check-docs-path-table.test.ts` and padtabel/AC-8 among them).
+`test/hooks/role-gate-unknown-role.test.ts` stays as it is: it holds the rights of an unknown name, AC-14 that `docs` is one.
 Also: `docs/framework.md` R-ROLE-01, the plan row and a changelog fragment. The specs that name the role in a list or criterion lose it there: rolhek-lezen (AC-20, AC-21 and their test plan), rolhek-aanvalscorpus, padtabel, floor-list, app-padtabel, cloud-netwerkvorm, botgesprekken-sluiten, outside-text, reviewer-verdict, rolhek-vangnet-herstel, rolhek-vooraf and rolhek-leerpunten-bundel.
 
 - **Living specs:** agents-leveren point 1a (what the hook runs: the section, not point 4) and point 1b (the table comes last, with a shorter introduction); code-map, "Instructions, verbatim" (the two starter agents: now in their section, in other words); agents-leveren AC-7 (the line `- Hook:`) and AC-8 (only the architect); sharper-reviewer/AC-11 (point 8 in both, round 3 in the section); english-conversion-rulebook (AC-15 and the table of parts: four agent files; D14: the line `- Existing tests:`); rolhek-vangnet-herstel, rolhek-herstel/AC-3 (the same line, not point 5); meting-stuurt/AC-4 (the line `- Facts:` counts for a facts step without a call); app-extensions "the five agents" (four) and the sentence on

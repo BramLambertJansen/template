@@ -1,7 +1,7 @@
 // `node scripts/kit/frictie.mjs [--branch <name>] [--help]` (spec frictie): the role-gate refusals of one branch per rule
 // and role, the retries that went through after a refusal (candidates only) and the refusals that occurred three times or
 // more (stop rows), read from the local metrics directory (rails/hooks/lib/meting.mjs `storageDir`). Reads only; no
-// network and no `gh`. The numbers are meant for the `## Retro` heading of a PR. Tested in test/scripts/frictie.test.ts.
+// network and no `gh`. The numbers are meant for the `## Retro` heading of a PR. Tested in test/scripts/friction.test.ts.
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';

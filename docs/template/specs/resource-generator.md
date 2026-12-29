@@ -87,19 +87,19 @@ n/a — no external service.
   (`'3f2c1a9e-8b7d-4c6e-9f1a-2b3c4d5e6f70'`) succeeds for both. Test: `test/rails/new-resource-id.test.ts`
 - **resource-generator/AC-2** — Given a `src/web/lib/nav.ts` with a second exported list after `navItems` (`export const
   portalItems = [ … ];`, as the golden path prescribes for a second shell), when the generator makes the plan, then the
-  resource's menu item is in `navItems`, and `portalItems` is literally unchanged. Test: `test/rails/new-resource-anker.test.ts`
+  resource's menu item is in `navItems`, and `portalItems` is literally unchanged. Test: `test/rails/new-resource-anchor.test.ts`
 - **resource-generator/AC-3** — Given a `src/web/copy/ui.ts` with, after the object `copy`, another top-level object that ends
   with `\n} as const;`, when the generator makes the plan, then the resource's text block is in `copy`, and the other object is
-  literally unchanged. Test: `test/rails/new-resource-anker.test.ts`
+  literally unchanged. Test: `test/rails/new-resource-anchor.test.ts`
 - **resource-generator/AC-4** — Given a `nav.ts` without `export const navItems` or a `ui.ts` without `export const copy = {`,
   when the generator makes the plan, then it throws `NewResourceError` with the path and the declaration it looked for in the message, and
-  it writes nothing. Test: `test/rails/new-resource-anker.test.ts`
+  it writes nothing. Test: `test/rails/new-resource-anchor.test.ts`
 - **resource-generator/AC-5** — Given `pnpm new:resource notities`, then the page renders the list with `DataTable` and
   `loadMore`: `hasMore` from `hasNextPage`, `loading` from `isFetchingNextPage`, and `onLoadMore` calls `fetchNextPage`. `rows`
   comes from `uniqueById(data.pages.flatMap(…))`, `busy` is `query.isPlaceholderData`, and the line with `aria-live` and `loading` or
   `shown` stays. The page
   imports no `Table`, `TableRow` or `Button`. `AsyncView` gets the option `refresh` with the texts `refreshing` and `stale`, and the
-  copy block has `loadingMore`, `refreshing` and `stale`. Test: `test/rails/new-resource-lijstvorm.test.ts`
+  copy block has `loadingMore`, `refreshing` and `stale`. Test: `test/rails/new-resource-list-form.test.ts`
 - **resource-generator/AC-6** — Given `AsyncView` with `refresh` and a `useInfiniteQuery` whose first page is loaded,
   when `fetchNextPage` fails with HTTP 500, then the rows of the first page are still there and a `role="alert"` shows the notice
   `stale` with "Opnieuw proberen". This is a protection test of existing behavior that the template now relies on.
@@ -108,7 +108,7 @@ n/a — no external service.
   van" `src/api/routes/files.ts` with `.returning()` and `NOT_FOUND`, and under "Hergebruik en UX" `DataTable`. Under "Routes en
   foutcodes" it says that the contract checks the UUID form, and no longer that only the length is checked. With an
   approved spec the generated route names `src/api/routes/files.ts` above the update and delete route.
-  Test: `test/rails/new-resource-lijstvorm.test.ts`
+  Test: `test/rails/new-resource-list-form.test.ts`
 
 ## Edge cases
 
@@ -127,7 +127,7 @@ n/a — no external service.
   - step 9 gets the sentence about the list pattern;
   - the generator part names `src/api/routes/files.ts` for the shape of a route and for an own row;
   - the sentence that `brandedId` checks only the length stays: it is about core.
-- Existing tests stay unchanged. `test/rails/new-resource-lijst.test.ts` reads the copy block and the page (`uniqueById`), and
+- Existing tests stay unchanged. `test/rails/new-resource-list.test.ts` reads the copy block and the page (`uniqueById`), and
   both still hold. No migration, permission or security declaration: `check:migrations`, `test/security/resources.ts` and the
   permission tests are not affected.
 
@@ -142,9 +142,9 @@ n/a — no external service.
 ## Test plan
 
 - Rail tests (unit), which the tester writes first:
-  - `test/rails/new-resource-id.test.ts` really loads the generated contract, as `test/rails/new-resource-lijst.test.ts` does (AC-1);
-  - `test/rails/new-resource-anker.test.ts` with its own fixtures for `nav.ts` and `ui.ts` (AC-2 to AC-4);
-  - `test/rails/new-resource-lijstvorm.test.ts` on the generated text (AC-5, AC-7).
+  - `test/rails/new-resource-id.test.ts` really loads the generated contract, as `test/rails/new-resource-list.test.ts` does (AC-1);
+  - `test/rails/new-resource-anchor.test.ts` with its own fixtures for `nav.ts` and `ui.ts` (AC-2 to AC-4);
+  - `test/rails/new-resource-list-form.test.ts` on the generated text (AC-5, AC-7).
 - Component test `src/core/web/ui/async-view-meer-laden.test.tsx` in the project `web` (AC-6).
 - `pnpm check:new-resource` in CI: the output compiles, lints and passes unit.
 

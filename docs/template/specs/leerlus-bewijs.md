@@ -50,7 +50,7 @@ n/a for `docs/gouden-pad.md` (no resource); rail work follows existing shapes:
   description does not abort the whole CI or set mandatory checks to `skipped`. The script comes via a separate checkout of main.
   A PR that changes that workflow file runs its own version under `pull_request`; only the diff guard (which then sets
   the verdict `agent-merge` to no) and the owner review catch that
-- `test/rails/leerpunt-sjabloon.test.ts` — reads the template rule-based without a YAML dependency; the new body parser reuses that reader
+- `test/rails/lesson-template.test.ts` — reads the template rule-based without a YAML dependency; the new body parser reuses that reader
 - `scripts/kit/kooi.mjs` — if the script runs outside CI (an agent or pre-push), both evidence runs go through `inKooi`
   (R-TOOL-03: a worktree is no boundary). In CI the throwaway runner is the boundary, as for every test from a PR; the
   base copy lives in its own temporary folder
@@ -116,30 +116,30 @@ n/a for `docs/gouden-pad.md` (no resource); rail work follows existing shapes:
   `leerpunt` against `leerpunt.yml`: every heading present and in order, mandatory fields not empty (`_No response_` counts as empty),
   `Kind` and `Proposed place` exactly one option. On errors: label `leerpunt-onvolledig` and the comment from "Reuse and UX";
   without errors: label removed. Table test per error with real bodies, also #424, #487, #500 and #504 as shape.
-  Test: `test/scripts/leerpunt-check.test.ts`
+  Test: `test/scripts/lesson-check.test.ts`
 - **leerlus-bewijs/AC-6** — On `closed` of a lesson: without a merged PR that closes the issue (GraphQL
   `closedByPullRequestsReferences`) and has a section `## Leerpunt` with that number, and without a comment starting with
   `achterhaald:` from an owner account (AC-22), the workflow sets
   `leerpunt-zonder-bewijs` with the comment. On `reopened`, or on a valid `achterhaald:` comment after closing
   (`issue_comment`), it removes the label. An `achterhaald:` from another author does not count. Changed by ADR 0101
   (Revised 2026-11-24): was "from an author with `author_association` OWNER, MEMBER or COLLABORATOR". Test:
-  `test/scripts/leerpunt-check.test.ts`, `test/scripts/leerpunt-eigenaar.test.ts`
+  `test/scripts/lesson-check.test.ts`, `test/scripts/lesson-owner.test.ts`
 - **leerlus-bewijs/AC-7** — Changed by spec leerpunt-bewijs-weg: only `leerpunt.yml`; the part about the job `leerpunt-bewijs`
   is gone. The workflow has `issues: write` and `pull-requests: read` and nothing else, no `env` at workflow or job level, and
   a checkout without `token:` and with `persist-credentials: false`. A test reads the file and fails on any other permission, on
   any call that closes, reopens or edits the body, and on any `${{ github.event.* }}` in a `run:` line (issue body only via
-  `env` or a file). Test: `test/rails/leerpunt-workflow.test.ts`
+  `env` or a file). Test: `test/rails/lesson-workflow.test.ts`
 - **leerlus-bewijs/AC-8** — Changed by retro/AC-14: the write path and the line form are on the recipe card and in the PR template, step 8 names `## Lesson`. Was: The skill `opleveren` step 8 names the MCP write path for the cloud (creating with label
   `leerpunt` and the same body, template repo only; since ADR 0101 also updating, closing as duplicate and labels according to
   AC-14; was "creating only") and the section `## Lesson`; `.github/pull_request_template.md` has the
   section `## Lesson` with the line form. `docs/framework.md` R-SEC-09, R-ROLE-12 and R-WORK-13, `AGENTS.md` (rule on external
   services) and `CLAUDE.md` ("MCP alleen read-only") name the exception with ADR 0078. The role gate keeps asking on the MCP issue tool
-  (ask); `mcpLezen` in `.claude/gates.json` does not change. Test: `test/rails/opleveren-skill.test.ts`
+  (ask); `mcpLezen` in `.claude/gates.json` does not change. Test: `test/rails/deliver-skill-text.test.ts`
 - **leerlus-bewijs/AC-9** — The pre-sorting is a prompt in `docs/operations/leerpunten-voorsorteren.md`, without
   a reference to an expansion stop, and names the labels `leerpunt-onvolledig` and `leerpunt-zonder-bewijs` as their own bin.
-  Test: `test/rails/leerpunt-sjabloon.test.ts`
+  Test: `test/rails/lesson-template.test.ts`
 - **leerlus-bewijs/AC-10** — Spec `leerlus.md` gets `status: gebouwd # #312`; the ST-09 protocol counts "opgepakt" as
-  closed with closing evidence or obsolete (ADR 0078 point 6). Test: `test/rails/leerpunt-sjabloon.test.ts`
+  closed with closing evidence or obsolete (ADR 0078 point 6). Test: `test/rails/lesson-template.test.ts`
 Revised 2026-12-23 ([issue-leerpunt](issue-leerpunt.md), ADR 0120 point 8): the `gh issue` forms and the MCP issue tools of
 AC-11, AC-12 and AC-14 to AC-19 are refused for every role; the same actions run as `pnpm issue:leerpunt`, and the allow rules
 of AC-12 are gone.
@@ -159,14 +159,14 @@ of AC-12 are gone.
   main session. A label option on `edit` stays deny for every role (R-ROLE-08, unchanged). A subagent stays deny on
   every writing `gh issue` (R-ROLE-07, unchanged). The role gate itself gives no allow: only the form
   from AC-12 goes through without a prompt. Changes leerlus/AC-7 for the main session (see Also affects). Table test per form. Test:
-  `test/hooks/rolhek-leerpunt-bijwerken.test.ts`
+  `test/hooks/role-gate-lesson-update.test.ts`
 - **leerlus-bewijs/AC-12** — `.claude/settings.json` has under `permissions.allow` exactly these three rules next to the
   existing one for `gh issue create`: `Bash(gh issue comment --repo <template.repository> *)`,
   `Bash(gh issue edit --repo <template.repository> *)` and `Bash(gh issue close --repo <template.repository> *)`, with the repo
   from `.claude/gates.json`. The form to use is therefore `gh issue <actie> --repo <repo> <nr> …`; with `-R`, another repo or
   without a repo no allow rule covers the command. A test reads both files and fails on another repo, a missing
   rule, or a rule that covers `-R`, another repo or a command without a repo. Test:
-  `test/rails/leerpunt-bijwerken-settings.test.ts`
+  `test/rails/lesson-update-settings.test.ts`
 - **leerlus-bewijs/AC-13** — Closing as duplicate counts as evidence (ADR 0101 point 2). The close reason comes from the payload
   (`issue.state_reason`, also on `issue_comment`). With reason `duplicate` and a comment starting with `duplicaat van #<nr>`,
   from an owner account (AC-22; was: `author_association` OWNER, MEMBER or COLLABORATOR), where `#<nr>` is another issue (not a PR) with label
@@ -175,7 +175,7 @@ of AC-12 are gone.
   REST `repos/<repo>/issues/<nr>` (labels and the field `pull_request`); an error 404, or 410 for a deleted issue, counts as "does not exist". Does not count: another
   close reason, a comment from another author, a reference to itself, a target without label `leerpunt`, a
   target that is a PR or does not exist; then the label stays as in AC-6, without the job crashing. Table test. Test:
-  `test/scripts/leerpunt-duplicaat.test.ts`, `test/scripts/leerpunt-doel-ontbreekt.test.ts`
+  `test/scripts/lesson-duplicate.test.ts`, `test/scripts/lesson-target-missing.test.ts`
 - **leerlus-bewijs/AC-14** — Changed by retro/AC-14: step 8 keeps the search and the outcomes; the target check and the forms are on the recipe card and in the script. Was: The skill `opleveren` step 8 names, before filing, the search for affected open lessons
   (`gh issue list … --label leerpunt --state open --search`) and per affected lesson the three outcomes `opgelost` (via
   `Closes #<nr>` and `## Lesson`, already in the PR), `deels` and `zelfde les opnieuw`, with the closing line "no open lesson touched"; the
@@ -184,11 +184,11 @@ of AC-12 are gone.
   MCP issue tool for the same actions plus labels, never `leerpunt`, `leerpunt-onvolledig` or `leerpunt-zonder-bewijs`. Because
   step 8 runs after the merge, CI loop until green step 1 also names the search before opening the PR, with `Closes #<nr>` and
   `## Lesson` for a resolved lesson, only in the template: in an app never a closing keyword (`#<nr>` points there
-  to an app issue), the outcome is `deels` or a comment (ADR 0101 point 6, Revised). Test: `test/rails/leerpunt-bijwerken-docs.test.ts`
+  to an app issue), the outcome is `deels` or a comment (ADR 0101 point 6, Revised). Test: `test/rails/lesson-update-docs.test.ts`
 - **leerlus-bewijs/AC-15** — Changed by ADR 0109 (AC-21): `AGENTS.md` says "sluiten" instead of "sluiten als
   duplicaat"; the reference to 0101 stays. Otherwise unchanged: `docs/framework.md` R-WORK-13, R-ROLE-07, R-ROLE-12 and R-SEC-09 and `AGENTS.md` (rule on external
   services) name updating and closing as duplicate with ADR 0101; `docs/app-naslag.md` names 0101 at the
-  fork (it held allow rules until issue-leerpunt/AC-1; the text was on the page of the old route until ADR 0133). A test looks for the reference to 0101 in each file. Test: `test/rails/leerpunt-bijwerken-docs.test.ts`
+  fork (it held allow rules until issue-leerpunt/AC-1; the text was on the page of the old route until ADR 0133). A test looks for the reference to 0101 in each file. Test: `test/rails/lesson-update-docs.test.ts`
 - **leerlus-bewijs/AC-16** — Closing as resolved in the role gate (ADR 0109 point 3). `gh issue close <nr>` with exactly one
   `--reason completed` (also `--reason=completed`, `-r completed`, `-rcompleted`, `-r=completed`) and otherwise only
   `--repo`/`-R` is a valid form for the main session (no ask, no deny), with the same requirements as AC-11: `--repo`/`-R`
@@ -199,14 +199,14 @@ of AC-12 are gone.
   option. `reopen` stays ask; a subagent stays deny (R-ROLE-07). The existing rows of AC-11 keep applying, except the
   row `close: -r` (`-r completed`), which goes from ask to valid; the rows `close: zonder --duplicate-of` and `close:
   --reason` (`"not planned"`) stay ask. For the builder: `-r` must be in `GH_KORT` as `--reason`. Test:
-  `test/hooks/rolhek-leerpunt-bijwerken.test.ts`
+  `test/hooks/role-gate-lesson-update.test.ts`
 - **leerlus-bewijs/AC-17** — Changed by retro/AC-14: step 8 only says that not planned and reopening are for the owner; `completed` is on the recipe card. Was: Cloud (ADR 0109 point 3). The role gate keeps asking (ask) on `mcp__github__issue_write` and
   `mcp__github__add_issue_comment` for the main session and refusing for a subagent; `mcpLezen` in
   `.claude/gates.json` does not change. The skill `opleveren` step 8 says that the main session, with the MCP issue tool, sets the state `closed` on a
   lesson only with `state_reason` `completed` (after the comment from AC-18) or `duplicate`, and never
   `not_planned` or reopening (`state` `open`), and that in the cloud every MCP write action (comment, closing) is a
-  permission prompt for the owner: without someone watching, this route stands still (like OV-4). Test: `test/hooks/rolhek-leerpunt-bijwerken.test.ts` (ask and deny),
-  `test/rails/leerpunt-bijwerken-docs.test.ts` (skill text)
+  permission prompt for the owner: without someone watching, this route stands still (like OV-4). Test: `test/hooks/role-gate-lesson-update.test.ts` (ask and deny),
+  `test/rails/lesson-update-docs.test.ts` (skill text)
 - **leerlus-bewijs/AC-18** — Changed by retro/AC-14: step 8 names the outcome and `deels` without a valid reference; the form, the posted comment and the references are on the recipe card. Was: Order and text (ADR 0109 points 1 and 2). The skill `opleveren` step 8 names the outcome
   "opgelost op main" with, in this order: the target check `gh issue view <nr> --repo <repo> --json labels,state,url` (label
   `leerpunt`, otherwise stop), then `gh issue comment --repo <repo> <nr> --body-file <pad>` with a text starting with
@@ -216,11 +216,11 @@ of AC-12 are gone.
   not yet on `main`, no closing but `deels`. It also says that not planned, obsolete and reopening stay with the owner.
   `docs/framework.md` R-ROLE-12, R-SEC-09 and R-WORK-13 name closing as resolved with a reference and ADR 0109. A test looks
   in the skill for the three commands in that order and `opgelost: `, and in each rule for the reference to 0109. Test:
-  `test/rails/leerpunt-bijwerken-docs.test.ts`
+  `test/rails/lesson-update-docs.test.ts`
 - **leerlus-bewijs/AC-19** — Settings (ADR 0109 point 3). The existing allow rule `Bash(gh issue close --repo
   <template.repository> *)` from AC-12 covers the form `gh issue close --repo <repo> <nr> --reason completed`; `.claude/settings.json`
   does not change and keeps exactly four `gh issue` rules. The test gets a row that records this for this form, next to the
-  row for `--duplicate-of`. Test: `test/rails/leerpunt-bijwerken-settings.test.ts`
+  row for `--duplicate-of`. Test: `test/rails/lesson-update-settings.test.ts`
 - **leerlus-bewijs/AC-20** — Issue check (ADR 0109 Consequences, OV-5). An own branch in `scripts/kit/leerpunt-check.mjs`, which
   only runs with `issue.state_reason` `completed` and after `sluitOordeel`; AC-6 and AC-13 stay unchanged, except for the author filter (AC-22). The branch reads
   the current comments and looks for a comment matching `opgelost:` case-insensitively with leading whitespace allowed
@@ -235,12 +235,12 @@ of AC-12 are gone.
   check tests on form only. Then the workflow does not set `leerpunt-zonder-bewijs` and removes it if it was already there (also on
   `issue_comment` after closing). Does not count: another close reason, another author (also a bot with NONE), an empty
   list, one invalid reference in the list, a `#<nr>` that is not merged, has another base, is an issue or does not
-  exist (404/410); then the label stays as in AC-6, without the job crashing. Table test. Test: `test/scripts/leerpunt-opgelost.test.ts`,
-  `test/scripts/leerpunt-opgelost-footer.test.ts`
+  exist (404/410); then the label stays as in AC-6, without the job crashing. Table test. Test: `test/scripts/lesson-resolved.test.ts`,
+  `test/scripts/lesson-resolved-footer.test.ts`
 - **leerlus-bewijs/AC-21** — `AGENTS.md` (ADR 0109, OV-6). In the rule on external services the exception for
   lessons reads verbatim "een leerpunt-issue (aanmaken, bijwerken, sluiten)"; "sluiten als duplicaat" no longer appears in `AGENTS.md`,
   and the reference to ADR 0101 stays. A test reads `AGENTS.md` and fails on the old text or if the new one
-  is missing. Test: `test/rails/leerpunt-bijwerken-docs.test.ts`
+  is missing. Test: `test/rails/lesson-update-docs.test.ts`
 - **leerlus-bewijs/AC-22** — Owner accounts only (ADR 0101, Revised 2026-11-24; owner, 24 November 2026).
   `.claude/gates.json` has its own top-level key, `leerpunt.accounts`: a list of
   `{ "id": <getal>, "login": "<naam>" }`, in the template `[{ "id": 282014853, "login": "BramLambertJansen" },
@@ -255,7 +255,7 @@ of AC-12 are gone.
   it exists; `pnpm app:init` leaves the key in place (in an app the check does not run). Table test per kind of comment with an id
   in the list, another id with COLLABORATOR, a login from the list with another id, a missing `user.id`, and a
   missing, empty or invalid list, plus rows for the form rule of `check-docs` (valid list green; no list,
-  element without an integer as `id` or with another key red). Test: `test/scripts/leerpunt-eigenaar.test.ts`
+  element without an integer as `id` or with another key red). Test: `test/scripts/lesson-owner.test.ts`
 
 ## Edge cases
 
@@ -288,7 +288,7 @@ of AC-12 are gone.
 - AC-22 (owner accounts): `.claude/gates.json` (key `leerpunt.accounts`), `scripts/kit/leerpunt-check.mjs`,
   `scripts/kit/leerpunt.mjs` (`sluitOordeel`), `scripts/kit/check-docs.mjs` (form of the key). Existing tests that change
   along because the author now counts by id instead of by `author_association` (R-TEST-02, reason in the PR):
-  `test/scripts/leerpunt-check.test.ts`, `test/scripts/leerpunt-duplicaat.test.ts`, `test/scripts/leerpunt-opgelost.test.ts`;
+  `test/scripts/lesson-check.test.ts`, `test/scripts/lesson-duplicate.test.ts`, `test/scripts/lesson-resolved.test.ts`;
   a row in which a COLLABORATOR counted flips or gets an id from the list.
 - New: `scripts/kit/leerpunt-bewijs.mjs` (withdrawn), `scripts/kit/leerpunt-check.mjs` (shared template reader), job in
   own workflow `leerpunt-bewijs.yml`, workflow `.github/workflows/leerpunt.yml`, `docs/operations/leerpunten-voorsorteren.md`.
@@ -299,16 +299,16 @@ of AC-12 are gone.
   an exception to "every workflow job is in requiredChecks"; that changes an existing test, with the reason in the build PR.
 - AC-11 to AC-15 (ADR 0101): `rails/hooks/lib/rolhek.mjs`, `.claude/settings.json`, `scripts/kit/leerpunt-check.mjs`,
   `.claude/skills/opleveren/SKILL.md` (withdrawn), `docs/framework.md`, `AGENTS.md`, `docs/nieuwe-app.md`. AC-11 changes the behaviour
-  that `docs/template/specs/leerlus.md` AC-7 and `test/hooks/rolhek-leerpunt.test.ts` (the row "voor de hoofdsessie verandert
+  that `docs/template/specs/leerlus.md` AC-7 and `test/hooks/role-gate-lesson.test.ts` (the row "voor de hoofdsessie verandert
   niets" for comment, edit, close and the other write actions) record: that existing test changes along, with the reason in the PR
-  (R-TEST-02), and leerlus/AC-7 refers to AC-11. For the same reason `test/hooks/rolhek-label.test.ts` (an edit
-  without a label now tests with `--repo`) and `test/rails/opleveren-skill.test.ts` change (leerlus-bewijs/AC-8: the MCP tool does more than
+  (R-TEST-02), and leerlus/AC-7 refers to AC-11. For the same reason `test/hooks/role-gate-label.test.ts` (an edit
+  without a label now tests with `--repo`) and `test/rails/deliver-skill-text.test.ts` change (leerlus-bewijs/AC-8: the MCP tool does more than
   creating only).
 - AC-16 to AC-21 (ADR 0109): `rails/hooks/lib/rolhek.mjs`, `scripts/kit/leerpunt-check.mjs`,
   `.claude/skills/opleveren/SKILL.md` (withdrawn), `docs/framework.md`, `AGENTS.md`; not `.claude/settings.json` (AC-19). AC-21
-  changes the AGENTS.md check of AC-15 in `test/rails/leerpunt-bijwerken-docs.test.ts` (the expectation `/duplicaat/i` on the
+  changes the AGENTS.md check of AC-15 in `test/rails/lesson-update-docs.test.ts` (the expectation `/duplicaat/i` on the
   AGENTS line): it changes along, with the reason in the PR (R-TEST-02). AC-16 changes the row `close: -r` (`-r completed`) in
-  `test/hooks/rolhek-leerpunt-bijwerken.test.ts` from ask to valid, with the reason in the PR (R-TEST-02). AC-6 and AC-13 stay
+  `test/hooks/role-gate-lesson-update.test.ts` from ask to valid, with the reason in the PR (R-TEST-02). AC-6 and AC-13 stay
   unchanged.
 - Mandatory check: `leerpunt-bewijs` in the ruleset (`scripts/github-ruleset.sh`) and `requiredChecks` in `.claude/decisions.json`.
 - After the merge: the routine "Leerpunten voorsorteren" refers to the file from AC-9.
@@ -324,23 +324,23 @@ Phase 1. The tester writes before the build, red on assertions:
 
 - `test/scripts/leerpunt-bewijs.test.ts` (withdrawn) — AC-1 to AC-4 with PR descriptions and diffs as a table; AC-3 with a fixture repo
   in a temporary folder: one test that fails on the base (valid), one that passes on both (red).
-- `test/scripts/leerpunt-check.test.ts` — AC-5 and AC-6 with real issue bodies as a table.
-- `test/rails/leerpunt-workflow.test.ts` — AC-7.
-- Extend (add to) `test/rails/opleveren-skill.test.ts` and `test/rails/leerpunt-sjabloon.test.ts` — AC-8 to AC-10.
+- `test/scripts/lesson-check.test.ts` — AC-5 and AC-6 with real issue bodies as a table.
+- `test/rails/lesson-workflow.test.ts` — AC-7.
+- Extend (add to) `test/rails/deliver-skill-text.test.ts` and `test/rails/lesson-template.test.ts` — AC-8 to AC-10.
 
 ADR 0101, risk work (role gate): the tester writes before the build, red on assertions, in new files:
 
-- `test/hooks/rolhek-leerpunt-bijwerken.test.ts` (new) — AC-11, table per form, role and reason.
-- `test/rails/leerpunt-bijwerken-settings.test.ts` (new) — AC-12, with negative rows.
-- `test/scripts/leerpunt-duplicaat.test.ts` (new) — AC-13, table with issues, comments, close reasons and targets.
-- `test/rails/leerpunt-bijwerken-docs.test.ts` — AC-14 and AC-15.
+- `test/hooks/role-gate-lesson-update.test.ts` (new) — AC-11, table per form, role and reason.
+- `test/rails/lesson-update-settings.test.ts` (new) — AC-12, with negative rows.
+- `test/scripts/lesson-duplicate.test.ts` (new) — AC-13, table with issues, comments, close reasons and targets.
+- `test/rails/lesson-update-docs.test.ts` — AC-14 and AC-15.
 
 ADR 0109, risk work (role gate): the tester writes before the build, red on assertions:
 
-- Extend `test/hooks/rolhek-leerpunt-bijwerken.test.ts` — AC-16 and AC-17, table per form, role and reason.
-- Extend `test/rails/leerpunt-bijwerken-settings.test.ts` — AC-19.
-- Extend `test/rails/leerpunt-bijwerken-docs.test.ts` — AC-17 (skill text), AC-18 and AC-21.
-- `test/scripts/leerpunt-opgelost.test.ts` (new) — AC-20, table with close reasons, authors, references and PR targets.
+- Extend `test/hooks/role-gate-lesson-update.test.ts` — AC-16 and AC-17, table per form, role and reason.
+- Extend `test/rails/lesson-update-settings.test.ts` — AC-19.
+- Extend `test/rails/lesson-update-docs.test.ts` — AC-17 (skill text), AC-18 and AC-21.
+- `test/scripts/lesson-resolved.test.ts` (new) — AC-20, table with close reasons, authors, references and PR targets.
 
 Manually after the merge: file one trial lesson with an empty heading and see that the label and the comment come; then close it
 as obsolete.

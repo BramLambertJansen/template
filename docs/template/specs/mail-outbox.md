@@ -456,9 +456,9 @@ Protected paths (owner approval separately, per part; this spec does not give th
   Integration and e2e tests that expect a mail right after inviting (changed behavior, with a reason in the PR). Whoever calls `inviteUser` or
   `reinviteUser` directly (no route, no app transaction, so no row) then calls `sendCoreMail`, preferably via one helper in the
   harnesses: `test/api/account-harness.ts`, `test/security/fixtures.ts`, `e2e/support/rate-limit.ts`, and
-  `test/auth/auth.int.test.ts`, `test/auth/cookie-attributen.int.test.ts`, `test/auth/login-tracking.int.test.ts`,
-  `test/api/accounts.int.test.ts`, `test/api/me.int.test.ts`, `test/api/me-tweestap.int.test.ts`, `test/api/eigen-account.int.test.ts`,
-  `test/api/eigen-account-deel2.int.test.ts`, `test/api/account-blocking.int.test.ts`, `test/api/account-lifecycle.int.test.ts`,
+  `test/auth/auth.int.test.ts`, `test/auth/cookie-attributes.int.test.ts`, `test/auth/login-tracking.int.test.ts`,
+  `test/api/accounts.int.test.ts`, `test/api/me.int.test.ts`, `test/api/me-two-factor.int.test.ts`, `test/api/own-account.int.test.ts`,
+  `test/api/own-account-part2.int.test.ts`, `test/api/account-blocking.int.test.ts`, `test/api/account-lifecycle.int.test.ts`,
   `test/api/rate-limit.int.test.ts`, `test/integrations/partner-step.int.test.ts` (full list at build time:
   `git grep -n -e 'inviteUser(' -e 'reinviteUser(' -- test e2e`). Whoever invites via the route (`test/api/accounts.int.test.ts`,
   `test/api/accounts-audit.int.test.ts`, `test/api/review-transactions.int.test.ts`, `test/api/account-revoke.int.test.ts`,

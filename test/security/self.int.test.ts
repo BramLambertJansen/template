@@ -7,7 +7,7 @@ import {
   spoofDbProblems,
   strictProblems,
   tableOwnerProblems,
-} from './controles.ts';
+} from './checks.ts';
 import {
   OWNER_ROUTES,
   OWNER_ROUTES_LOOSE,
@@ -15,7 +15,7 @@ import {
   openOwnerProbe,
   probeClassificationProblems,
   type OwnerProbe,
-} from './probe-eigenaar.ts';
+} from './probe-owner.ts';
 import { resources } from './resources.ts';
 
 // The suite tests itself (spec security-suite, AC-13): the probe resource from the generator template is green, and every

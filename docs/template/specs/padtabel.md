@@ -55,7 +55,7 @@ n/a — no external service.
 - Reused: `globMatch` (`rails/hooks/lib/rolhek.mjs`), `padReden` and `kritiekPad` (signature and messages unchanged,
   including "staat niet op agentMerge.toegestaan" and "staat op agentMerge.kritiek"), `voorbeeldPad` and `globsOverlap` (`check-docs.mjs`).
   Withdrawn with ADR 0089 point 5: `padReden` and `kritiekPad` were removed; `voorbeeldPad` only still exists as a test helper
-  in `test/rails/padtabel-kit.ts`.
+  in `test/rails/path-table-kit.ts`.
 - Existing components, states per screen, focus order: n/a, no UI.
 - All visible text verbatim:
   - `feiten.mjs pad <pad>`: `<pad>: schrijven <niveau> (<bronnen>), besluit <niveau> (<bronnen>)`. The sources are the globs
@@ -110,17 +110,17 @@ n/a — no external service.
 ## Acceptance criteria
 
 - **padtabel/AC-1** — Given rows `src/**` (agent) and `src/core/**` (gate), then `padNiveau('src/core/x.ts')` has schrijven
-  gate and besluit eigenaar, in both orders of the rows. Test: `test/rails/padtabel.test.ts`
+  gate and besluit eigenaar, in both orders of the rows. Test: `test/rails/path-table.test.ts`
 - **padtabel/AC-2** — Given the fixture of 30cc352 (old lists plus `OUDE_KRITIEK`) and the current `gates.json`, then for
   every path from `git ls-files` and every `voorbeeldPad` of a glob from both: role gate level new ≥ old; `kritiekPad` old true
   ⇒ new true; `padReden` (status `M` and `A`) old not null ⇒ new not null. Lasting test: a later PR that makes one path
   looser than the fixture is red. The parts about `padReden` and `kritiekPad` were withdrawn with ADR 0089 point 5
   (`agent-merge.mjs` and `kritiekPad` removed); the role gate level stays tested. Since ADR 0134 the two
-  removed files `docs/roadmap.md` and `docs/roadmap-archief.md` of the old lists are left out. Test: `test/rails/padtabel-gelijkwaardig.test.ts`
+  removed files `docs/roadmap.md` and `docs/roadmap-archief.md` of the old lists are left out. Test: `test/rails/path-table-equivalent.test.ts`
 - **padtabel/AC-3** — A row with `altijdVragen` without `besluit-pr`, or schrijven ≥ gate with `agent`, gives the message from
-  Reuse and UX. Test: `test/rails/check-docs-padtabel.test.ts`
+  Reuse and UX. Test: `test/rails/check-docs-path-table.test.ts`
 - **padtabel/AC-4** — An unknown column or value: check-docs red and `padNiveau` altijdVragen/besluit-pr for that glob.
-  `{}`: check-docs red (`row without a column`) and `padNiveau` vrij/eigenaar for that glob. Test: `test/rails/padtabel.test.ts`
+  `{}`: check-docs red (`row without a column`) and `padNiveau` vrij/eigenaar for that glob. Test: `test/rails/path-table.test.ts`
 - **padtabel/AC-5** — Since ADR 0093 `beoordeelMerge` refuses in (b), the old shape: the path table is then unreadable (spec
   agent-samenvoegen AC-3). Was: Given as the `gates.json` of main (a) the new shape or (b) the old shape of 30cc352: `leesAgentMerge`
   and `agentMergeFouten` give no "ontbreekt of is onleesbaar", and `beoordeelMerge` uses `codex`, `maxRegels` and
@@ -131,24 +131,24 @@ n/a — no external service.
   Withdrawn with ADR 0089 point 5 (templateregime AC-7): everything about `leesAgentMerge`, `agentMergeFouten`, `maxRegels`,
   `maxBytes`, `guardRedenen`, the diff guard and case (c). What remains: `beoordeelMerge` reads the mode `merge` from the
   `gates.json` of main in (a) and (b), merges a valid PR and does not merge without the mode `niet-kritiek`
-  (`test/scripts/pr-merge-padtabel.test.ts`). Test: `test/scripts/pr-merge-padtabel.test.ts`
-- **padtabel/AC-6** — Given the old shape of 30cc352, then the readers return exactly the lists of 30cc352. Test: `test/rails/padtabel.test.ts`
+  (`test/scripts/pr-merge-path-table.test.ts`). Test: `test/scripts/pr-merge-path-table.test.ts`
+- **padtabel/AC-6** — Given the old shape of 30cc352, then the readers return exactly the lists of 30cc352. Test: `test/rails/path-table.test.ts`
 - **padtabel/AC-7** — CODEOWNERS is exactly the derived gates plus the `jsonGates` files; the Edit `ask` is exactly the
-  derived `altijdVragen`; a deviation is red. Test: `test/rails/check-docs-padtabel.test.ts`
+  derived `altijdVragen`; a deviation is red. Test: `test/rails/check-docs-path-table.test.ts`
 - **padtabel/AC-8** — In the new shape, a `schrijfrecht` glob of architect, tester, reviewer or docs that overlaps a row with
-  schrijven ≥ gate (e.g. docs: `docs/**`) gives the message `schrijfrecht of <rol> (<glob>) overlaps with gate <glob>`. Test: `test/rails/check-docs-padtabel.test.ts`
-- **padtabel/AC-9** — The same key twice in `paden` in the raw text, or a key `!x/**`, is red. Test: `test/rails/check-docs-padtabel.test.ts`
+  schrijven ≥ gate (e.g. docs: `docs/**`) gives the message `schrijfrecht of <rol> (<glob>) overlaps with gate <glob>`. Test: `test/rails/check-docs-path-table.test.ts`
+- **padtabel/AC-9** — The same key twice in `paden` in the raw text, or a key `!x/**`, is red. Test: `test/rails/check-docs-path-table.test.ts`
 - **padtabel/AC-10** — If the row `.claude/gates.json` is missing or has a lower level than altijdVragen/besluit-pr, then
-  check-docs is red (floor); the same for every other floor path. Test: `test/rails/check-docs-padtabel.test.ts`
+  check-docs is red (floor); the same for every other floor path. Test: `test/rails/check-docs-path-table.test.ts`
 - **padtabel/AC-11** — A `gates.json` without `paden` (old shape) gives the migration message in check-docs; hooks and scripts
-  read it without an error. Test: `test/rails/check-docs-padtabel.test.ts`
+  read it without an error. Test: `test/rails/check-docs-path-table.test.ts`
 - **padtabel/AC-12** — `scripts/kit/lane.mjs` (withdrawn) no longer contains a path list for critical; `OUDE_KRITIEK` is only in
-  `padtabel.mjs`, equal to the fixture. Test: `test/rails/padtabel.test.ts`
+  `padtabel.mjs`, equal to the fixture. Test: `test/rails/path-table.test.ts`
 - **padtabel/AC-13** — `feiten.mjs pad docs/adr/0001-x.md` shows `schrijven gate (docs/adr/**)` and
   `besluit besluit-pr (docs/adr/**)`; `feiten.mjs pad notities.md` shows `schrijven vrij (standaard), besluit eigenaar (standaard)`;
-  without an argument exit 1 with the usage line. Test: `test/scripts/feiten-pad.test.ts`
+  without an argument exit 1 with the usage line. Test: `test/scripts/facts-path.test.ts`
 - **padtabel/AC-14** — `.claude/decisions.json` has exactly `version` and `requiredChecks` (unchanged values); `readRegistry`
-  reads it, and also the registry of 30cc352 with its 26 records. Test: `test/hooks/registry-padtabel.test.ts`
+  reads it, and also the registry of 30cc352 with its 26 records. Test: `test/hooks/registry-path-table.test.ts`
 
 ## Edge cases
 
@@ -202,17 +202,17 @@ n/a — no external service.
   rule, change in the build PR, each with a reason in the PR (R-TEST-02). The merge of this decision PR is the
   owner's approval for exactly this list (established at 30cc352). Every deviation from it (an added test, another group, another
   expected outcome) gets separate owner approval before the change (R-TEST-02).
-  - **(i) Only reading or assembling converted, expected outcome the same:** in `test/rails/`: `spec-en-bouw.test.ts`
+  - **(i) Only reading or assembling converted, expected outcome the same:** in `test/rails/`: `spec-and-build.test.ts`
     (`altijdVragen()` from the raw text), `agent-merge.test.ts` (`aangepast` with old lists), `agent-merge-bytegrens.test.ts`
     (`gatesMet`), `agent-merge-zonder-codex.test.ts` (`metGrens`, `aangepast`, the block with `toegestaan`/`kritiek` on the real
     text), `lane.test.ts` (`voorReview: undefined` becomes a fixture in the old shape, otherwise it no longer tests anything),
-    `check-docs-voorreview.test.ts` and `check-docs-onderhoud.test.ts` (the tests on the raw lists of the real
-    `gates.json`), `krimp-op-normen.test.ts` (AC-4 splits the raw text on `"voorReview"`; becomes: the path is in the
-    derived gates and `voorReview`); in `test/hooks/`: `rolhek-onderhoud.test.ts` (`kaal`/`withKeys`), `rolhek-voorreview.test.ts` ("voorReview
-    ontbreekt" becomes a fixture in the old shape), `vertrouwde-basis-anker.test.ts` (`VOOR`), `authority-git.test.ts`
+    `check-docs-before-review.test.ts` and `check-docs-maintenance.test.ts` (the tests on the raw lists of the real
+    `gates.json`), `shrink-on-norms.test.ts` (AC-4 splits the raw text on `"voorReview"`; becomes: the path is in the
+    derived gates and `voorReview`); in `test/hooks/`: `role-gate-maintenance.test.ts` (`kaal`/`withKeys`), `role-gate-before-review.test.ts` ("voorReview
+    ontbreekt" becomes a fixture in the old shape), `trusted-base-anchor.test.ts` (`VOOR`), `authority-git.test.ts`
     (`replaceAll('".github/**",')` removes the row from `paden`).
-  - **(ii) Rule dropped or new outcome:** `test/rails/check-docs-voorreview.test.ts` (`docs:spiegel:voorreview-gates:*`:
-    dropped), `test/rails/check-docs-onderhoud.test.ts` (`altijdVragen` ⊆ `voorReview`: dropped), `test/rails/check-docs-gates.test.ts`
+  - **(ii) Rule dropped or new outcome:** `test/rails/check-docs-before-review.test.ts` (`docs:spiegel:voorreview-gates:*`:
+    dropped), `test/rails/check-docs-maintenance.test.ts` (`altijdVragen` ⊆ `voorReview`: dropped), `test/rails/check-docs-gates.test.ts`
     and `test/rails/check-docs.test.ts` (fixture in the old shape: the expected keys get the migration message added),
     `test/scripts/app-init-template.test.ts` (withdrawn) (`toHaveProperty('gates')` becomes `toHaveProperty('paden')`).
   - **Stays unchanged:** fixtures in the old shape for the readers and tests that only use `loadConfig`/`leesConfig` on the real

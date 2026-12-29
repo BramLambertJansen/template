@@ -5,7 +5,7 @@ import path from 'node:path';
 import { describe, expect, test } from 'vitest';
 import { inKooi } from '../../scripts/kit/kooi.mjs';
 import { parseBash } from '../../starter/hooks/guard.mjs';
-import { vermogen } from '../setup/vermogen.ts';
+import { vermogen } from '../setup/capability.ts';
 
 // Spec guard-one-reader, AC-9: `parseBash` of the guard of an app against the real bash. Every command of every row is
 // `printf '[%s]'`; the rows run only inside the cage (R-TOOL-03), each in a folder of its own that holds `in`.

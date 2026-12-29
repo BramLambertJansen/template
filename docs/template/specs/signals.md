@@ -31,7 +31,7 @@ n/a — no routes.
 - `scripts/kit/frictie.mjs` — a pure data function plus a separate text function; `frictie(dir, branch)` (line 118) is
   reused for the retry line
 - `scripts/kit/floor-tests.mjs` — reading test call chains (`test.skip`, `xit`) through the TypeScript AST
-- `test/scripts/reviewpakket.test.ts` — a real temporary git repo with a main ref and a feature branch, no mock of git
+- `test/scripts/review-package.test.ts` — a real temporary git repo with a main ref and a feature branch, no mock of git
 
 ## Acceptance criteria
 
@@ -54,7 +54,7 @@ Definitions used below.
 - **Commits** of the range come from `git log --reverse --no-merges --name-only --format=%H <range>`: oldest first in
   that order, merge commits left out.
 
-Existing tests this changes (R-TEST-02): `test/scripts/reviewpakket.test.ts:127`, the heading list of
+Existing tests this changes (R-TEST-02): `test/scripts/review-package.test.ts:127`, the heading list of
 agents-leveren/AC-15, gains `'## Signals'` after `'## Spec'`, because this spec adds that heading (AC-1). For AC-14:
 `test/scripts/signals.test.ts`, the list `LABELS` and the exact block of signals/AC-1 gain `test titles lost` after `tests changed`;
 for spec `guard-shrink` they gain `guard files touched` after that.

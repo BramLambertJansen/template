@@ -63,8 +63,8 @@ n/a — no API route. Exit codes: 0 green, 1 a finding or failure, 2 wrong usage
 ## Copy the shape of
 
 - `test/scripts/starter-generator.test.ts` — assembling with `assemble(root, { trial: true })` and running the generator there.
-- `test/scripts/proef-fixture.ts` — the small source repo; it gets a small `.kit/starter.json` and `starter/`. See `test/scripts/starter-assemble.test.ts` for the smallest manifest that assembles.
-- `scripts/kit/nieuwe-app.mjs` — `BEVINDING_TEKST`, `meldBevindingen`, `leesRequiredChecks` and `githubRepo`: copied in PR 2. `githubRepo` also stays in the old file: `preflight` uses it, and that file may import only `node:` modules. `scripts/kit/ruleset-controle.mjs` also keeps to `node:` modules (nieuwe-app-script/AC-19) and reads `requiredChecks` with its own helpers: `test/scripts/veld-module.test.ts` forbids a second `veld`.
+- `test/scripts/trial-base-fixture.ts` — the small source repo; it gets a small `.kit/starter.json` and `starter/`. See `test/scripts/starter-assemble.test.ts` for the smallest manifest that assembles.
+- `scripts/kit/nieuwe-app.mjs` — `BEVINDING_TEKST`, `meldBevindingen`, `leesRequiredChecks` and `githubRepo`: copied in PR 2. `githubRepo` also stays in the old file: `preflight` uses it, and that file may import only `node:` modules. `scripts/kit/ruleset-controle.mjs` also keeps to `node:` modules (nieuwe-app-script/AC-19) and reads `requiredChecks` with its own helpers: `test/scripts/field-module.test.ts` forbids a second `veld`.
 
 ## Acceptance criteria
 
@@ -91,7 +91,7 @@ That something is gone gets no criterion and no lasting test (ADR 0100): each PR
 
 **PR 5, `docs/app.md`**
 
-- **old-app-route-removed/AC-13** — Given a `CLAUDE.md` that imports `docs/app.md`, then check-docs in the template is green with the text under "Texts", reports `docs:app-md:` with "differs from the fixed text" for any other text, and reports `docs:app-md:` when the file is missing. Test: `test/rails/check-docs-app-agentregels.test.ts`
+- **old-app-route-removed/AC-13** — Given a `CLAUDE.md` that imports `docs/app.md`, then check-docs in the template is green with the text under "Texts", reports `docs:app-md:` with "differs from the fixed text" for any other text, and reports `docs:app-md:` when the file is missing. Test: `test/rails/check-docs-app-agent-rules.test.ts`
 
 ## Reuse and UX
 
@@ -131,7 +131,7 @@ Usage: node scripts/kit/ruleset-controle.mjs
 - PR 3, "Template updates to an app": "An app takes over a newer kit with `kit:update` on a branch through a PR (R-REPO-04), which also brings the release notes;" (no path: that file exists only in an app, and check-docs checks paths) and then the existing part on lessons.
 - PR 5, R-PROV-04: `app:init` becomes `check:new-resource`; the same in step 3 of the major checklist in `.github/pull_request_template.md`.
 
-**`.github/ISSUE_TEMPLATE/leerpunt.yml`**, `template_sha` (PR 3, with `test/rails/leerpunt-sjabloon.test.ts`): "The commit in .kit/owned.json of the app, or unknown for a trial; in the template itself: HEAD."
+**`.github/ISSUE_TEMPLATE/leerpunt.yml`**, `template_sha` (PR 3, with `test/rails/lesson-template.test.ts`): "The commit in .kit/owned.json of the app, or unknown for a trial; in the template itself: HEAD."
 
 **`docs/app.md`** (PR 5): "This repository contains the template. An app from the starter has its own `docs/app.md`."
 
@@ -153,11 +153,11 @@ A withdrawn criterion gets `Withdrawn by ADR 0133 (<reason>). Was: …` in the P
 
 | PR | Withdrawn | Rewritten | Test files |
 |---|---|---|---|
-| 1 | een-proefkopie/AC-1 to AC-6, AC-11, AC-12 | een-proefkopie/AC-8 (d: without `kopie()` alone, which is gone; f: only `node_modules`), AC-13 (the new function names); ci-in-delen/AC-1 (its source test no longer pins `snelleGates()`) and AC-6 (last line) | Delete `check-app-init.test.ts` after its cases of AC-7, AC-8 and AC-13 are in `een-proefkopie.test.ts`. Change `een-proefkopie`, `proef-kopie`, `proef-fixture.ts`, `ci-in-delen`, the `draai-proef` row in `gates-key-readers`, and the entry of the deleted file in `eslint-suppressions.json` |
-| 2 | – | leerlus-bewijs/AC-15 (the page) | `github-ruleset.test.ts` and `leerpunt-bijwerken-docs.test.ts` read the new place. `ruleset-controle.test.ts` keeps all its titles: two are in `.kit/floor.json` |
-| 3 | nieuwe-app-script/AC-3, AC-4, AC-9, AC-10 | nieuwe-app-script/AC-1, AC-2, AC-5, AC-15 (without the two subcommands) | Delete `nieuwe-app-koppel` and `nieuwe-app-repo-instellingen`. Change `nieuwe-app`, `nieuwe-app-kit.ts`, `nieuwe-app-script-docs`, `new-app-from-starter`, `workflow-push-docs` (step 8 goes; ADR 0093 and section 4.1 hold it), `leerpunt-sjabloon` and `expand-cli`: its comparison with the word table becomes "every word pair in the script is in the table", because the table does not change (OV-2) |
+| 1 | een-proefkopie/AC-1 to AC-6, AC-11, AC-12 | een-proefkopie/AC-8 (d: without `kopie()` alone, which is gone; f: only `node_modules`), AC-13 (the new function names); ci-in-delen/AC-1 (its source test no longer pins `snelleGates()`) and AC-6 (last line) | Delete `check-app-init.test.ts` after its cases of AC-7, AC-8 and AC-13 are in `one-trial-copy.test.ts`. Change `een-proefkopie`, `proef-kopie`, `trial-base-fixture.ts`, `ci-in-delen`, the `draai-proef` row in `gates-key-readers`, and the entry of the deleted file in `eslint-suppressions.json` |
+| 2 | – | leerlus-bewijs/AC-15 (the page) | `github-ruleset.test.ts` and `lesson-update-docs.test.ts` read the new place. `ruleset-check.test.ts` keeps all its titles: two are in `.kit/floor.json` |
+| 3 | nieuwe-app-script/AC-3, AC-4, AC-9, AC-10 | nieuwe-app-script/AC-1, AC-2, AC-5, AC-15 (without the two subcommands) | Delete `nieuwe-app-koppel` and `nieuwe-app-repo-instellingen`. Change `nieuwe-app`, `new-app-kit.ts`, `nieuwe-app-script-docs`, `new-app-from-starter`, `workflow-push-docs` (step 8 goes; ADR 0093 and section 4.1 hold it), `leerpunt-sjabloon` and `expand-cli`: its comparison with the word table becomes "every word pair in the script is in the table", because the table does not change (OV-2) |
 | 4 | template-release/AC-4, AC-6 to AC-9; toolchain-bewaking/AC-11 | – | Delete `template-status` and `template-status-vooraf`. Change `template-release-kit.ts`, `expand-kit` and `expand-config` |
-| 5 | app-agentregels/AC-1, AC-2, AC-4; release-versie/AC-4, AC-5; template-repo/AC-9; english-part-tests-retired/AC-21 | app-agentregels/AC-3 (without the skeleton); github-front/AC-10 (only the README of the template) | In `nieuwe-app.test.ts` the case "the slug rule equals that of app-init" goes, with the comment above `SLUG` in `nieuwe-app.mjs`; the case before it guards the rule with fixed valid and invalid slugs. Delete `app-init`, `app-init-changelog`, `app-init-template`, `template-repo-app-init`, `app-agentregels-init`, `app-agentregels-merge` and their helper `app-agentregels-kit.ts`. Change `template-release` (two cases of an unreadable `gates.json` come over from `template-status`), `check-docs-app-agentregels`, `check-docs-changelog-fragment`, `github-front`, `nieuwe-app-script-docs` (the removed reference section may not come back), `language-detector` (two README headings that only `app-init.mjs` read), `expand-kit`, `expand-cli` and `expand-config` |
+| 5 | app-agentregels/AC-1, AC-2, AC-4; release-versie/AC-4, AC-5; template-repo/AC-9; english-part-tests-retired/AC-21 | app-agentregels/AC-3 (without the skeleton); github-front/AC-10 (only the README of the template) | In `new-app.test.ts` the case "the slug rule equals that of app-init" goes, with the comment above `SLUG` in `nieuwe-app.mjs`; the case before it guards the rule with fixed valid and invalid slugs. Delete `app-init`, `app-init-changelog`, `app-init-template`, `template-repo-app-init`, `app-agentregels-init`, `app-agentregels-merge` and their helper `app-agentregels-kit.ts`. Change `template-release` (two cases of an unreadable `gates.json` come over from `template-status`), `check-docs-app-agentregels`, `check-docs-changelog-fragment`, `github-front`, `nieuwe-app-script-docs` (the removed reference section may not come back), `language-detector` (two README headings that only `app-init.mjs` read), `expand-kit`, `expand-cli` and `expand-config` |
 
 **The keyword audit.** `parser-keywords-forms.test.ts` wants every word of `fixtures/english-conversion/parser-keywords-recall.json` in its file, and pins the number of files and words. So the row of a script, or the words that leave it, go in the same PR, with both numbers and, where needed, its list `ALSO_ENGLISH`: `draai-proef` (PR 1), the words of the two subcommands in `nieuwe-app` (PR 3), `template-status` (PR 4), `app-init` (PR 5).
 
@@ -189,4 +189,4 @@ n/a — no database.
 ## Open questions
 
 - **OV-1** — Does `check-core` go too? With the old route gone it guards no app, and in the template it is always green. Recommendation: not in these PRs. It is a required check, so the owner must take it out of the live ruleset before the landing, and it touches the guards and the floor list. Make it a piece of its own after PR 5.
-- **OV-2** — Two places outside this work name the old route. `test/hooks/rolhek-leerpunt.test.ts` imports `planAppInit`, so PR 5 turns it red until that test builds its configuration itself: `.claude/gates.json` without the key `onderhoud`. `rails/hooks/lib/` keeps words and comments about it that are no longer true after PR 3 to 5. Recommendation: PR 5 waits until the other thread has landed, and then changes that one test. The words and comments go in a later change of that thread; nothing depends on them.
+- **OV-2** — Two places outside this work name the old route. `test/hooks/role-gate-lesson.test.ts` imports `planAppInit`, so PR 5 turns it red until that test builds its configuration itself: `.claude/gates.json` without the key `onderhoud`. `rails/hooks/lib/` keeps words and comments about it that are no longer true after PR 3 to 5. Recommendation: PR 5 waits until the other thread has landed, and then changes that one test. The words and comments go in a later change of that thread; nothing depends on them.

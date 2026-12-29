@@ -15,7 +15,7 @@ In CI `gate:fast`, `check:new-resource` and `ui:check` run in shards side by sid
 `pnpm gate:fast --deel checks` runs everything except `test:unit`; `--deel test-1` and `test-2` each run half of
 `test:unit` via `vitest --shard` (`scripts/kit/gate-fast.mjs`, `deel()`). `pnpm check:new-resource --deel <naam>` splits
 the fast checks of the starter the same way, in its own copy of the assembled starter (`scripts/kit/check-new-resource.mjs`). `UI_DEEL=1/2` or `2/2` gives `ui:check` half of the e2e suite (`playwright.config.ts`,
-`shard`). Without a shard choice everything runs, as locally with `pnpm gate:fast`; the pre-push hook runs `pnpm gate:push`, scoped to the branch's changes plus a few by-path tests (ADR 0118, `scripts/kit/push-by-path.mjs`). `test/rails/ci-in-delen.test.ts` proves that the
+`shard`). Without a shard choice everything runs, as locally with `pnpm gate:fast`; the pre-push hook runs `pnpm gate:push`, scoped to the branch's changes plus a few by-path tests (ADR 0118, `scripts/kit/push-by-path.mjs`). `test/rails/ci-in-parts.test.ts` proves that the
 shards together cover exactly the whole, without overlap. You replay a red shard locally with the same `--deel` or `UI_DEEL`.
 
 ## In CI: the new and changed tests first
@@ -97,8 +97,8 @@ teardown then fails the run and names the file (spec `retro` AC-8, lesson #1622)
 
 A test that starts the cage (`scripts/kit/kooi.mjs`, ADR 0072) skips where the cage cannot start, and nowhere else
 (ADR 0088, spec `tests-naar-vermogen`). The global setup of the projects `unit` and `web` (`vitest.config.ts:38`, `:47`) runs
-the probe once per run (`test/setup/vermogen.ts:24`); `vermogen('kooi')` gives `{ ontbreekt, melding }`
-(`test/setup/vermogen.ts:44`). No variable switches skipping on: the probe measures the environment. A cage that starts but does not
+the probe once per run (`test/setup/capability.ts:24`); `vermogen('kooi')` gives `{ ontbreekt, melding }`
+(`test/setup/capability.ts:44`). No variable switches skipping on: the probe measures the environment. A cage that starts but does not
 shield is no reason to skip: that test fails. A project without this setup makes `vermogen()` throw.
 
 - **Message locally:** exactly one line after the run, `⚠ skipped: <n> tests, because the cage cannot start here (<reden>);
@@ -108,8 +108,8 @@ shield is no reason to skip: that test fails. A project without this setup makes
   red gate the line `✗ gate:fast red: …` and that block are also at the top, so that a truncated output (the pre-push in the
   cloud) still shows the cause (`scripts/kit/gate-fast.mjs:134`, lesson #1000). Under a green gate, `gate:fast` also
   shows the `⚠ ` lines (spec tests-naar-vermogen, AC-8).
-- **Red in CI** (`GITHUB_ACTIONS` or `CI` with a non-empty value other than `false` or `0`, `test/setup/vermogen.ts:17`):
-  if the cage cannot start, the setup fails and no test runs (`test/setup/vermogen.ts:29`); each skipped or
+- **Red in CI** (`GITHUB_ACTIONS` or `CI` with a non-empty value other than `false` or `0`, `test/setup/capability.ts:17`):
+  if the cage cannot start, the setup fails and no test runs (`test/setup/capability.ts:29`); each skipped or
   todo test in `unit` and `web` gives `✗ skipped in CI: <bestand> > <naam>; in CI no test is skipped (ADR 0088)` and an
   exit code that is not 0 (`test/setup/skip-reporter.ts:36`). The project `int` does not count.
 - **New cage test:** put the condition visibly in the test file itself, with values only from `vermogen('kooi')`:

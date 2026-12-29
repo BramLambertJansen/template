@@ -116,7 +116,7 @@ n/a — no external service of the app; the setup fetches tools from fixed hosts
 
 - `test/scripts/cloud-setup.test.ts` — the script with stubs for `mise`, `curl` and `apt-get` on `PATH`, without a network
 - `scripts/bootstrap.sh` — a setup script that gives a readable line with a repair per step
-- `test/docs/start-nieuwe-app.test.ts` — a docs test on verbatim text in the setup documentation
+- `test/docs/start-new-app.test.ts` — a docs test on verbatim text in the setup documentation
 
 ## Reuse and UX
 
@@ -183,38 +183,38 @@ installation is equal to `main` ([ADR 0112](../adr/0112-cloud-toolchain-herstel-
   exist, and a start `PATH` on which `$HOME/.local/bin` comes before every other `node`, when `scripts/cloud-setup.sh`
   runs, then it ends with exit 0 and the output contains `! ~/.bashrc not writable; PATH goes through ~/.local/bin`. The line
   names the first route, in the order of the design, that does work.
-  Fails on the current code (F3). Test: `test/scripts/cloud-zelfinstallatie.test.ts`
+  Fails on the current code (F3). Test: `test/scripts/cloud-self-install.test.ts`
 - **cloud-zelfinstallatie/AC-2** — After a successful run `$HOME/.local/bin/node` and `$HOME/.local/bin/pnpm` are symbolic
   links to exactly the path that `mise which node` and `mise which pnpm` give, and not to a path under the
   shims directory of mise. A second run leaves them alone; if `mise which` gives another path afterwards, they point after the run
   to that path. An existing regular file in that place is not overwritten, and an empty or failed `mise which`
   creates no link: the script then gives a `!` line and counts the route as not written. The test extends the mise stub
-  with `which`, pointing to a node stub that gives the version of `mise current node`. Test: `test/scripts/cloud-zelfinstallatie.test.ts`
+  with `which`, pointing to a node stub that gives the version of `mise current node`. Test: `test/scripts/cloud-self-install.test.ts`
 - **cloud-zelfinstallatie/AC-3** — Given `CLAUDE_ENV_FILE` points to a file, when the script succeeds, then that
   file contains exactly one `export PATH=` line with `$HOME/.local/bin` before the shims directory, also after a second run, and other
   lines in that file remain; without the variable the script creates no file. The line that the script adds to `~/.bashrc` has the same
-  order. Test: `test/scripts/cloud-zelfinstallatie.test.ts`
+  order. Test: `test/scripts/cloud-self-install.test.ts`
 - **cloud-zelfinstallatie/AC-4** — Given a start `PATH` without `$HOME/.local/bin`, no `CLAUDE_ENV_FILE` and a
   `.bashrc` as in AC-1, when the script has finished installing, then it ends with exit 1 and the text
   `✗ node on PATH is` with the version found and the version of `mise current node`. With the same setup and a writable `.bashrc` it
   ends with exit 0 and the line `! ~/.local/bin is not before the system node: hooks and git hooks stay on <versie>`
-  (F13). Test: `test/scripts/cloud-zelfinstallatie.test.ts`
+  (F13). Test: `test/scripts/cloud-self-install.test.ts`
 - **cloud-zelfinstallatie/AC-5** — Given `apt-get update` or `apt-get install` ends with an error, when the script runs, then the
   output contains `! bubblewrap and socat not installed (apt-get exit`, the later steps run and they determine the exit code.
-  Fails on the current code. Test: `test/scripts/cloud-zelfinstallatie.test.ts`
+  Fails on the current code. Test: `test/scripts/cloud-self-install.test.ts`
 - **cloud-zelfinstallatie/AC-6** — Given a directory with `<a>/scripts/cloud-setup.sh` and `<b>/scripts/cloud-setup.sh`, when
   `scripts/cloud-omgeving.sh` starts in that directory, then it runs both, sorted with `LC_ALL=C`, each with a line
   `→ <pad>` before it, and the exit code is that of the first script that fails, otherwise 0; a script in `node_modules` or deeper
   than `<naam>/scripts/` does not count. If it starts in the root of a repo, it runs `./scripts/cloud-setup.sh` of that
   repo (in the template also the overlay `starter/scripts/cloud-setup.sh`; the field starts one level higher and does not reach it). If it finds nothing, it ends with exit 1 and
   `✗ scripts/cloud-setup.sh not found under <map>`. The file names no repo name and is smaller than 64 KB.
-  Fails on the current setup (F1). Test: `test/scripts/cloud-omgeving.test.ts`
+  Fails on the current setup (F1). Test: `test/scripts/cloud-environment.test.ts`
 - **cloud-zelfinstallatie/AC-7** — `docs/ENVIRONMENT.md` names under "Opzetten" the file `scripts/cloud-omgeving.sh` as
   the content of the field, one environment for all repos from the template, and nowhere any more `bash scripts/cloud-setup.sh` as
   the text for that field. The table "What the script does" names the three routes to `PATH`. The line and the problem about
   `Sandbox required but unavailable` have been replaced by the start message from F5, and "Problemen" names exit 127 with the
   cause from F1. `README.md` (Cloud) and the header comment of `scripts/cloud-setup.sh` say the same.
-  Test: `test/docs/cloud-zelfinstallatie.test.ts`
+  Test: `test/docs/cloud-self-install.test.ts`
 
 ## Edge cases
 

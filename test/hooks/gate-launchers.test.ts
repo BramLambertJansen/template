@@ -4,8 +4,8 @@ import { ruleIdsOf } from '../../rails/hooks/lib/refusal-rules.mjs';
 import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
 import { parseCommands, writeTargets } from '../../rails/hooks/lib/shell.mjs';
 import { decide as starterDecide } from '../../starter/hooks/guard.mjs';
-import { realNetworkForms } from './netwerkvormen-kit.ts';
-import { ROLES, type Role } from './rolhek-aanvalscorpus.ts';
+import { realNetworkForms } from './network-forms-kit.ts';
+import { ROLES, type Role } from './role-gate-attack-corpus.ts';
 
 // Spec gate-launchers (docs/template/specs/gate-launchers.md): a command behind a launcher with its own options gets
 // at least the verdict of the command without it. Every command here is data for `decide`; nothing is executed.

@@ -75,8 +75,8 @@ n/a — no external service of the app; the installation of Node and pnpm runs t
 
 - `rails/hooks/lib/werkstraat.mjs` — `sessionStart(deps)`: a hook with injected `deps` (`run`, `env`) so that the test
   runs without a network and without a real installation
-- `test/hooks/werkstraat-cloudregel.test.ts` — a test of the line that only appears with `CLAUDE_CODE_REMOTE=true`
-- `test/hooks/laden-commondir.test.ts` — running the loader against a temporary repo with its own anchor and cache
+- `test/hooks/workflow-cloud-line.test.ts` — a test of the line that only appears with `CLAUDE_CODE_REMOTE=true`
+- `test/hooks/loader-commondir.test.ts` — running the loader against a temporary repo with its own anchor and cache
 - `test/scripts/cloud-setup.test.ts` — stubs for `mise`, `pnpm` and `node` on `PATH`, without a network
 - `test/scripts/toolchain.test.ts` — the message text of `scripts/kit/toolchain.mjs`
 
@@ -199,20 +199,20 @@ Visible text, verbatim (one line, `<…>` filled in):
 
 - **cloud-toolchain-zelfherstel/AC-1** — Given `CLAUDE_CODE_REMOTE` not `true`, or `source` other than `startup`, when
   `toolchain-herstel` runs, then it starts no process, gives no output and ends with exit 0, even if the pins
-  deviate. Test: `test/hooks/toolchain-herstel.test.ts`
+  deviate. Test: `test/hooks/toolchain-repair.test.ts`
 - **cloud-toolchain-zelfherstel/AC-2** — Given cloud and `startup`, a Node that is `passend`, a `pnpm --version` equal to
   `packageManager` and all marker files present, when the hook runs, then the only started command is
-  `pnpm --version` with `cwd` `$HOME`, there is no output and no log file, and exit 0; on a shallow clone AC-14 adds its fetch. Test: `test/hooks/toolchain-herstel.test.ts`
+  `pnpm --version` with `cwd` `$HOME`, there is no output and no log file, and exit 0; on a shallow clone AC-14 adds its fetch. Test: `test/hooks/toolchain-repair.test.ts`
 - **cloud-toolchain-zelfherstel/AC-3** — For a table of Node versions, `mise.toml` with and without a Node pin,
   `packageManager` values (valid, missing, invalid) and present or absent marker files, with a `pnpm` stub on
   `PATH` that gives a fixed version regardless of its `cwd`, and the Node version injected the same way on both sides,
   the hook's detection gives "klopt" exactly when `toolchainProbleemIn` returns `null`; that the hook starts `pnpm` in `$HOME`
   and `toolchainProbleemIn` in the project root does not change the outcome. A stub that does not answer within the
   timeout gives in the hook the line `! toolchain not repaired: pnpm --version gave no answer within` and no installation.
-  Test: `test/hooks/toolchain-herstel.test.ts`
+  Test: `test/hooks/toolchain-repair.test.ts`
 - **cloud-toolchain-zelfherstel/AC-4** — Every module in the import tree of `rails/hooks/werkstraat.mjs` (static and
   dynamic imports, recursively) imports only `node:` modules and modules under `rails/hooks/`, nothing under `scripts/`,
-  `src/` or `node_modules`. Test: `test/hooks/toolchain-herstel.test.ts`
+  `src/` or `node_modules`. Test: `test/hooks/toolchain-repair.test.ts`
 - **cloud-toolchain-zelfherstel/AC-5** — The list `INVOER` covers: every path under the repo that `scripts/cloud-setup.sh` names,
   the full import tree of `scripts/kit/pnpm-installeer.mjs` and `scripts/kit/toolchain.mjs`, and every configuration name
   that the documentation of the pinned versions names. The test puts those names verbatim in a table, each with its source, and
@@ -226,7 +226,7 @@ Visible text, verbatim (one line, `<…>` filled in):
     `.tool-versions`, `.nvmrc`, `.node-version`, `mise.lock`, `mise.<env>.lock`, `.mise.lock`, `miserc.toml`,
     `.miserc.toml`, `.config/miserc.toml`;
   - pnpm: `package.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml`, `.npmrc`, `.pnpmfile.cjs`, `.pnpmfile.mjs`, `patches/`. A name that the builder finds in that
-    documentation and that is missing here goes into the table and into `INVOER`. Test: `test/hooks/toolchain-herstel.test.ts`
+    documentation and that is missing here goes into the table and into `INVOER`. Test: `test/hooks/toolchain-repair.test.ts`
 - **cloud-toolchain-zelfherstel/AC-6** — Given a temporary repo with an anchor commit, a deviating pin and each of:
   a changed `pnpm-workspace.yaml`, a changed file under `scripts/kit/`, an untracked `.npmrc`, an ignored
   `mise.local.toml`, when the hook runs, then it does not start the script and gives exactly one line that starts with
@@ -238,21 +238,21 @@ Visible text, verbatim (one line, `<…>` filled in):
   changed file outside `INVOER` (for example under `src/`) does not stop the repair. Every git call of the
   comparison contains `-c core.fsmonitor=` and `-c diff.external=`; a worktree with `core.fsmonitor`, or with a clean filter
   (`filter.<naam>.clean` or `.process`) on all files, pointing to a script that writes a marker file, leaves that
-  file absent after the hook. Test: `test/hooks/toolchain-herstel.test.ts`
+  file absent after the hook. Test: `test/hooks/toolchain-repair.test.ts`
 - **cloud-toolchain-zelfherstel/AC-7** — Given a deviating Node and pnpm pin, input equal to the anchor and a stub for
   `scripts/cloud-setup.sh` that gives exit 0, when the hook runs, then it starts `bash scripts/cloud-setup.sh` with `cwd`
   the project root, writes the output of the script to the log file and not to stdout, and its stdout is exactly
   one line that starts with `✓ toolchain repaired in` and contains `Node <gevonden> → <pin>` and `pnpm <gevonden> → <pin>`.
   With a stub that gives exit 3, the stdout is exactly one line that starts with
   `✗ toolchain not repaired (scripts/cloud-setup.sh exit 3,` and names the log path, and the hook ends with exit 0.
-  Test: `test/hooks/toolchain-herstel.test.ts`
+  Test: `test/hooks/toolchain-repair.test.ts`
 - **cloud-toolchain-zelfherstel/AC-8** — Given a stub that starts a child process that keeps running, and a deadline that
   the test sets small, when the deadline passes, then after the hook no process from that process group is alive any more, not even the
-  grandchild, and the stdout is one line that starts with `✗ toolchain not repaired: aborted after`. Test: `test/hooks/toolchain-herstel.test.ts`
+  grandchild, and the stdout is one line that starts with `✗ toolchain not repaired: aborted after`. Test: `test/hooks/toolchain-repair.test.ts`
 - **cloud-toolchain-zelfherstel/AC-9** — `.claude/settings.json` has under `SessionStart` an entry with matcher exactly
   `startup`, `timeout` 600 and the command `node "$CLAUDE_PROJECT_DIR/.claude/hooks/werkstraat.mjs" toolchain-herstel`; the
   existing entry for `session-start` is unchanged (matcher and `timeout: 30`). The deadline in the hook code is smaller than
-  those 600 s. Test: `test/hooks/toolchain-herstel.test.ts`
+  those 600 s. Test: `test/hooks/toolchain-repair.test.ts`
 - **cloud-toolchain-zelfherstel/AC-10** — The loader: (a) two parallel runs of `werkstraat toolchain-herstel` and
   `werkstraat session-start` on an empty cache, repeated twenty times, each end with the output and exit code of the
   script, and afterwards the directory of the tree is intact; (b) `uitpakken` with an already intact target directory deletes and rewrites nothing,
@@ -260,23 +260,23 @@ Visible text, verbatim (one line, `<…>` filled in):
   an intact new version; (c) without an anchor `toolchain-herstel` refreshes the anchor, and `ruimOp` does not run after
   `toolchain-herstel`; (d) a loader error on `toolchain-herstel` gives exit 0 and stdout
   `! toolchain-herstel not started (ADR 0045):`, without "fails closed"; (e) with a planted `.git/commondir`
-  `toolchain-herstel` gives exit 0 and the message on stdout, like `session-start`. Test: `test/hooks/laden-parallel.test.ts`
+  `toolchain-herstel` gives exit 0 and the message on stdout, like `session-start`. Test: `test/hooks/loader-parallel.test.ts`
 - **cloud-toolchain-zelfherstel/AC-11** — `toolchainProbleem` without the parameter `cloud` gives for every input the same
   text as before this spec. With `cloud: true` and a deviating Node or pnpm version the message ends with
   `→ in the cloud probably an environment cache from before a pin bump: start a new session (the startup hook repairs it), or the owner changes the field "Setup script"; if this branch itself brings the higher pin (pin bump), a new session does not help: run `mise exec -- <commando>` (the pre-push does that itself), see docs/ENVIRONMENT.md`
   (lesson #1087), it contains no other repair route (no `scripts/bootstrap.sh`, no `bash scripts/cloud-setup.sh`), and if only
   `node_modules` is missing, the text is equal to that without `cloud`. `feiten.mjs` passes `cloud` only if
-  `CLAUDE_CODE_REMOTE=true`. Test: `test/scripts/toolchain-cloudoorzaak.test.ts`
+  `CLAUDE_CODE_REMOTE=true`. Test: `test/scripts/toolchain-cloud-cause.test.ts`
 - **cloud-toolchain-zelfherstel/AC-12** — `docs/ENVIRONMENT.md` says under "Opzetten" that the cache does not expire on a
   pin bump and that the startup hook then repairs if the input is equal to `main`, and "Problemen" has a heading for
   `✗ toolchain missing` in the cloud with the cause (cache from before a pin bump), the lines of the hook and the repair
   (new session; lasting: changing the "Setup script" field). `docs/framework.md` names ADR 0112 at R-TOOL-01.
-  Test: `test/docs/cloud-toolchain-zelfherstel.test.ts`
+  Test: `test/docs/cloud-toolchain-self-repair.test.ts`
 - **cloud-toolchain-zelfherstel/AC-13** — Given an error that the hook does not expect (for example a `deps.run` that throws an
   exception), when `werkstraat toolchain-herstel` runs, then the stdout is exactly one line that starts with
   `✗ toolchain-herstel failed:`, the exit code is 0, and the message is not only on stderr (unlike the current
   `catch` in `rails/hooks/werkstraat.mjs`, which for events other than `stop` and `subagent-stop` writes only to stderr).
-  Test: `test/hooks/toolchain-herstel.test.ts`
+  Test: `test/hooks/toolchain-repair.test.ts`
 - **cloud-toolchain-zelfherstel/AC-14** — (risk) Exception to the one line of AC-6, AC-7, AC-8 and AC-13: those count the
   toolchain line, and at most the history line of this AC follows it. Given cloud and `startup`, a matching toolchain and a shallow clone, also in a
   linked worktree, when `werkstraat toolchain-herstel` runs, then the clone is no longer shallow, `origin/main` has its whole

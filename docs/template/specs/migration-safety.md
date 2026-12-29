@@ -92,7 +92,7 @@ n/a — no external service.
 
 - `scripts/kit/check-migrations.mjs` — `migratieVormRegels` (pure function over `{ naam, sql }[]`), `tokenStatements`, and `volgorde` for
   the template exemption with `templateOntbreekt`.
-- `test/rails/check-migrations-vorm.test.ts` — literal messages, both sides per rule, the generator output.
+- `test/rails/check-migrations-form.test.ts` — literal messages, both sides per rule, the generator output.
 - `test/rails/template-repo-check-migrations.test.ts` — an app repo with and without a template ref, the CLI with a redirected fetch.
 
 ## Reuse and UX

@@ -295,7 +295,7 @@ T is the template's old skill, S the starter's. A step is a step of the new skil
 | `docs/ontwerp/_template.md` | in `files`; first without the spec link and `feiten.mjs`: tokens as "Facts" in the repo file says | `kit`, new pattern `docs/ontwerp/_*.md` |
 | `docs/ontwerp/<source>.md` | written in the app | the app's, not in the manifest |
 
-The word table does not ship. `test/scripts/ontwerp-meten.test.ts` and `e2e/ontwerp-meten.spec.ts` stay here: they test the source of the overlay.
+The word table does not ship. `test/scripts/measure-design.test.ts` and `e2e/ontwerp-meten.spec.ts` stay here: they test the source of the overlay.
 
 ### Credit (binding)
 
@@ -371,7 +371,7 @@ Per skill in `plugins/evals/<name>/tasks.md`, following the recipe. A skill that
 **PR 3**
 
 - **build-skills/AC-11** — AC-1, AC-2 and AC-6 hold for `nieuwe-koppeling` and `new-integration`. Test: `test/rails/build-integration-skill.test.ts`
-- **build-skills/AC-12** — `new-integration` holds "Sent twice." with `idempotencyKey`, and names the five parts of an integration that `test/rails/koppelingsvorm.test.ts` asks for.
+- **build-skills/AC-12** — `new-integration` holds "Sent twice." with `idempotencyKey`, and names the five parts of an integration that `test/rails/integration-form.test.ts` asks for.
   Test: `test/rails/build-integration-skill.test.ts`
 
 **PR 4**
@@ -424,11 +424,11 @@ Per skill in `plugins/evals/<name>/tasks.md`, following the recipe. A skill that
 | 1 | both repo files, both golden paths, `docs/operations/maintaining-skills.md` ("Adding a shared skill", point 4), `docs/how-it-works.md:132`, `docs/plans/backlog/skills-plugin.md` §3 and §7 |
 | 1, tests | `test/rails/shared-skills.test.ts` (2048), `test/hooks/developer-skillrouter.test.ts:68` and `:70`, `test/docs/rulebook-english.test.ts:198` (withdrawn) and `:215` to `:228` |
 | 2 | both repo files ("Core"), `starter/docs/gouden-pad.md`, `scripts/kit/check-schillen.mjs:330`, `.kit/parser-keywords.json:1125`, `docs/how-it-works.md:132`, `docs/roadmap.md:223` and `:442`, `docs/ontwerp/_template.md:33`, the skill that was `ontwerp-overnemen` then, line 61 |
-| 2, tests | `test/rails/check-schillen.test.ts:222`, `test/scripts/expand-kit.test.ts:760`, `:1010` and `:1027`, `test/scripts/fixtures/english-conversion/expand/deel-l/shell-pointer.json` (the two messages), a comment in `test/rails/reviewer-ux-modus.test.ts:5` |
+| 2, tests | `test/rails/check-shells.test.ts:222`, `test/scripts/expand-kit.test.ts:760`, `:1010` and `:1027`, `test/scripts/fixtures/english-conversion/expand/deel-l/shell-pointer.json` (the two messages), a comment in `test/rails/reviewer-ux-mode.test.ts:5` |
 | 3 | `.claude/agents/architect.md:20`, `.claude/agents/reviewer.md:24`, `.claude/skills/spec/SKILL.md`, `docs/gouden-pad.md:121`, `docs/specs/_template.md:35`, `docs/README.md:18`, `docs/how-it-works.md:132`, `docs/roadmap.md:121`, `scripts/kit/feiten-tekst.mjs:313` |
-| 3, tests | `test/rails/koppeling-agentlaag.test.ts` (path, AC-7, AC-9, AC-12, AC-13), `test/scripts/feiten-koppelingen.test.ts:22`, `test/rails/dependency-vetting-skill.test.ts:106` (one file) |
+| 3, tests | `test/rails/integration-agent-layer.test.ts` (path, AC-7, AC-9, AC-12, AC-13), `test/scripts/facts-integrations.test.ts:22`, `test/rails/dependency-vetting-skill.test.ts:106` (one file) |
 | 4 | `scripts/kit/ontwerp-meten.mjs:1` and `:22`, `scripts/kit/starter-overlays.mjs` and its overlay, `docs/ontwerp/_template.md`, `.kit/starter.json` (`files`, class), `starter/AGENTS.md`, `starter/.claude/agents/reviewer.md`, `starter/docs/gouden-pad.md`, `docs/README.md:20`, `docs/ui-kit-basics.md:206`, `docs/roadmap.md:223`, `docs/english-conversion.md:438` (skills done, except `/ship`) |
-| 4, tests | `test/rails/ontwerp-overnemen-skill.test.ts` (path, name), `test/scripts/ontwerp-meten.test.ts` (the message), `test/scripts/starter-overlays.test.ts` (a case for the new cut), `test/rails/security-review-skill.test.ts` (AC-17) |
+| 4, tests | `test/rails/adopt-design-skill.test.ts` (path, name), `test/scripts/measure-design.test.ts` (the message), `test/scripts/starter-overlays.test.ts` (a case for the new cut), `test/rails/security-review-skill.test.ts` (AC-17) |
 
 Reason for every changed test (R-TEST-02): the skill has a new name and is shared, or the limit of the repo file changed, by this spec. No test is deleted.
 

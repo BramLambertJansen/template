@@ -1,7 +1,7 @@
 -- public.files, app.file_deletions and the trigger (spec bestandsopslag, deel B: files/AC-8 to files/AC-20, files/AC-28
 -- for the trigger; ADR 0060): table, columns and grants, every policy by name, isolation between two users, the status
 -- CHECK both ways, the CHECK limits, storage_key = 'files/' || id, the queue and the trigger (also on the cascade
--- from better_auth."user"). test/datapad/files-limits.int.test.ts proves the equality with src/core/shared/limits.ts;
+-- from better_auth."user"). test/data-path/files-limits.int.test.ts proves the equality with src/core/shared/limits.ts;
 -- here the limits are literal (26214400 and 255). All in one rolled-back transaction. The helpers switch role per call
 -- (like the test kit); pgTAP itself is never called as app_authenticated or app_definer. Everything touching the new
 -- objects is text in an assert, so a missing migration shows up as a failing assert.

@@ -204,30 +204,30 @@ Measurement PR:
   scratch PR, or of an earlier PR when the bot, asked, posts none there; `TMPDIR` from `gh api … --jq 'env.TMPDIR'` against `echo $TMPDIR` (recorded, a difference is a finding, not a failure) and a
   file there read through `--input`; `actions/jobs/<id>/logs` following its redirect, with `--allow-escape-sequences` only when `gh` asks for it; POST `issues`, its POST comment and PATCH closed as duplicate with the
   `leerpunt-check` run conclusion; PATCH `pulls/{n}` closed; and one conclusion line `build follows` or `stop`. Test:
-  `test/docs/github-rest-meting.test.ts`
+  `test/docs/github-rest-metrics.test.ts`
 
 Build PR a:
 
 - **github-route/AC-2** (risk) — Given the main session in the session root or the root of a worktree from the root's
   `git worktree list` that passes the anchor check, when it runs the exact form of `pr:create`, `pr:log`, `pr:snapshot`, or
   with mode `niet-kritiek` `pr:merge` or `pr:reply`, then the role gate allows it. Test:
-  `test/hooks/rolhek-github-route.test.ts`
+  `test/hooks/role-gate-github-route.test.ts`
 - **github-route/AC-3** (risk) — Given the same command from a subdirectory, an unregistered directory, a link to a worktree,
   a `.git` file or admin `gitdir` that does not point back, an index reporting clean while a file under `scripts/` differs, an
   extra or untracked file under `scripts/` or `rails/`, no `CLAUDE_PROJECT_DIR`, a forged ancestor commit object that
   names another parent, a changed or added mise path, `node_modules/.bin/gh`, a replace ref on
   the merge-base, a forged commit-graph or an `info/grafts` file, then the role gate refuses with the anchor-check reason,
   and a `core.fsmonitor` in the worktree config does not run. A replace ref,
-  commit-graph or graft that would hide a committed difference may get the fallback message of AC-5 instead. Test: `test/hooks/rolhek-github-route.test.ts`
+  commit-graph or graft that would hide a committed difference may get the fallback message of AC-5 instead. Test: `test/hooks/role-gate-github-route.test.ts`
 - **github-route/AC-4** (risk) — Given another form that starts `pr:create` or `pr:reply` (an argument extra or missing,
   `--draft` twice or not as the last word, another option, a title as argument, a pipe or chain, `node scripts/kit/pr-create.mjs`, `env pnpm …`), then the main session gets the form
   message and every subagent the subagent message; given a form of the replaced-forms table marked a, then every role is
-  refused with that row's card rows verbatim. Test: `test/hooks/rolhek-github-route.test.ts`
+  refused with that row's card rows verbatim. Test: `test/hooks/role-gate-github-route.test.ts`
 - **github-route/AC-5** (risk) — Given a worktree whose committed branch changes a file under `scripts/kit/`, under `rails/`
   or a host file, then the role gate refuses a kit script there with the branch-fallback message, verbatim
   with values filled in: the message of that script in the branch-fallback list (for `pr:create`: the cloud or the local message by
   `CLAUDE_CODE_REMOTE`; no root-copy message exists); the cloud message holds both forms, the MCP tool first; no message but the local `pr:create` one asks the owner for terminal work; every refusal ends with the card line. Test:
-  `test/hooks/rolhek-github-route.test.ts`
+  `test/hooks/role-gate-github-route.test.ts`
 - **github-route/AC-6** — Given valid files and a branch other than `main` (checked out, or `<branch>`) whose remote ref
   equals its local ref and has no open PR, when `pr:create` runs without `--draft`, then it posts one non-draft PR with that head and base
   `main` and prints only `PR #<n> <url>`. Test: `test/scripts/pr-create.test.ts`
@@ -253,7 +253,7 @@ Build PR a:
   non-bot root, a later comment only from a `Bot` or from an account outside `leerpunt.accounts`, 1,000 comments or more
   (the page limit) or an unreadable page, then no merge call and the matching reason line of Reuse and UX (with the first root id where
   the threads were read). Test:
-  `test/scripts/pr-merge-gesprekken.test.ts`
+  `test/scripts/pr-merge-conversations.test.ts`
 - **github-route/AC-12** — Given `pr:create` or `pr:reply`, then every outcome writes exactly one line of at most 512 bytes
   in a shape from Reuse and UX, and no output holds a response body, JSON or stack trace, also when the stubbed `gh` returns
   a body with an error message. Test: `test/scripts/github-rest.test.ts`
@@ -265,8 +265,8 @@ Build PR a:
   set `required_review_thread_resolution` false; `starter/github/ruleset.json` keeps it true until the starter's own merge
   script checks the threads (owner decision, 2026-12-22); no file of the AC-20 set names
   `pr:resolve` or `pr-resolve`. `starter/.claude/settings.json` names neither script: the starter has no anchor check and
-  no such script, so an exclusion there would run an unchecked command outside the sandbox. Test: `test/rails/claude-sandbox-werkstraat.test.ts`,
-  `test/scripts/ruleset-controle.test.ts`, `test/docs/github-route-docs.test.ts` (new)
+  no such script, so an exclusion there would run an unchecked command outside the sandbox. Test: `test/rails/claude-sandbox-workflow.test.ts`,
+  `test/scripts/ruleset-check.test.ts`, `test/docs/github-route-docs.test.ts` (new)
 - **github-route/AC-15** — Given `docs/operations/recepten.md` parsed as a table, then it holds one row each for
   `pr:create` (with and without `<branch>`, and `--draft`), `pr:reply`, `pr:merge`, the root-id read, the failed-log read, the replaced-forms rows marked a
   and the branch-fallback cases (for `pr:create` in the cloud both forms, the second only without the MCP tool), each with the exact form as in this spec, what it prints and the roles that may run it; the
@@ -279,16 +279,16 @@ Build PR b:
   the reviewer, also with `CLAUDE_CODE_REMOTE=true`, then it is refused with that row's card rows verbatim, while
   `gh alias list`, `gh version`, a reading `gh api` REST call and the reader forms of rolhek-lezen/AC-18 pass; `allow` in
   `.claude/settings.json` has no `gh pr` or `gh run` rule. `starter/.claude/settings.json` keeps its rules: the starter has none of the
-  replacing scripts and no such refusal (2026-12-23, as AC-14). Test: `test/hooks/rolhek-github-route-replaced.test.ts`,
-  `test/rails/claude-sandbox-werkstraat.test.ts`
+  replacing scripts and no such refusal (2026-12-23, as AC-14). Test: `test/hooks/role-gate-github-route-replaced.test.ts`,
+  `test/rails/claude-sandbox-workflow.test.ts`
 - **github-route/AC-17** (risk) — Given `create_pull_request` under any GitHub MCP server name from the main session in the
   cloud (`CLAUDE_CODE_REMOTE=true`) in the branch-fallback state of AC-5 (a checked file differs) with `owner`/`repo` from `authority.repository`, `base` `main`, `head` the checked-out branch and
   `draft` true, false or left out, then the role gate does not refuse it and the permission prompt stays; given a subagent, a passing anchor
   check, a local session, or another value, then it is refused with the `pnpm pr:create` card row.
-  Test: `test/hooks/rolhek-github-route-mcp.test.ts`
+  Test: `test/hooks/role-gate-github-route-mcp.test.ts`
 - **github-route/AC-18** (risk) — Given the reviewer, then `gh api "repos/{owner}/{repo}/commits/<sha>/check-runs"` with
   `--paginate` and `--jq` passes under the rolhek-lezen/AC-21 rules, and a write form on `check-runs` stays refused. Test:
-  `test/hooks/rolhek-github-route-check-runs.test.ts`
+  `test/hooks/role-gate-github-route-check-runs.test.ts`
 - **github-route/AC-19** — Given a session transcript, then `pnpm meting:tokens` reports per run the number of GitHub calls
   (Bash commands starting with `gh` or `pnpm pr:`/`pnpm issue:`, and MCP tools of a GitHub server) and the bytes of their
   results, the number of role-gate refusals of a GitHub form and of repeated GitHub attempts (the same command again after a
@@ -297,7 +297,7 @@ Build PR b:
   GitHub counts, lists per run each refused or repeated form with the run date (the earliest transcript timestamp of the
   run), and prints `Git forms: <k> refusals or retries (threshold 3)` when `k` > 3; the line changes nothing by itself, the
   follow-up is OV-18. From run 4 on, like the GitHub count; the list is copied into the run's record in
-  `docs/operations/token-baseline.md`. Test: `test/rails/meting-tokens-github.test.ts`
+  `docs/operations/token-baseline.md`. Test: `test/rails/metrics-tokens-github.test.ts`
 - **github-route/AC-20** — Given `AGENTS.md`, `CLAUDE.md`, `.claude/agents/*.md`, `.claude/skills/*/SKILL.md`,
   `.claude/rules/*.md`, `docs/ENVIRONMENT.md`, `docs/operations/*.md`, `scripts/kit/*.mjs` and `rails/hooks/lib/*.mjs`
   except `rolhek.mjs`, then no line matches `mcp__github__` (outside issue tools and the fallback of AC-17),
@@ -316,15 +316,15 @@ Build PR b:
   same call with `-X POST`, `--method PATCH`, `-f`, `-F`, `--field`, `--raw-field`, `--input`, `-H`, `--hostname`, a filter
   with `env` or `$ENV` (also glued to a keyword), a `secret-scanning` path, a placeholder such as `:branch`, `GH_REPO` or `GH_HOST` in the session, another repository, an absolute URL, `..` or `%`, then it gets no allow (refused where a rule
   refuses it, otherwise the existing default); a subagent gets no new release; `allow` in both settings files holds no
-  `gh api` rule and `excludedCommands` still holds `gh api *`. Test: `test/hooks/rolhek-github-route-reads.test.ts`,
-  `test/rails/claude-sandbox-werkstraat.test.ts`
+  `gh api` rule and `excludedCommands` still holds `gh api *`. Test: `test/hooks/role-gate-github-route-reads.test.ts`,
+  `test/rails/claude-sandbox-workflow.test.ts`
 
 Drafts and text files (2026-12-23, after the measured run #1668; one PR of its own, tester first):
 
 - **github-route/AC-23** (risk) — Given the case of AC-6 with `--draft` as the last word, with and without `<branch>`, then
   `pr:create` posts the same PR with `draft: true` and prints the same line; the role gate releases both forms to the main session as in
   AC-2, and in the branch fallback of AC-5 `<branch>` is never `--draft` and the message is the one for `--draft` (Reuse and UX), in the cloud with draft in both forms. Test:
-  `test/scripts/pr-create-draft.test.ts`, `test/hooks/rolhek-github-route-draft.test.ts`
+  `test/scripts/pr-create-draft.test.ts`, `test/hooks/role-gate-github-route-draft.test.ts`
 - **github-route/AC-24** (risk) — Given title and body files directly in an ignored `.pr-text/`, then `pr:create` and `pr:reply`
   accept them; given a file there that is a link, has `nlink` 2, is named `.env*` or `*secret*`, a file in a subdirectory of
   `.pr-text/`, a `.pr-text` that is itself a link, or an ignored file elsewhere, then no call is made and the file-rule line is printed; `.gitignore` of this
@@ -342,13 +342,13 @@ A cloud session without the MCP tool (2026-12-27, #1785; one PR of its own, test
 - **github-route/AC-26** (risk) — Given the second form, taken by the test from the cloud message of AC-5 and of AC-23 itself (with and
   without `<branch>` and `--draft`), with names outside AC-28, and the `excludedCommands` of the real `.claude/settings.json`, when the main session runs it,
   then the role gate gives no refusal, no question and no allow; when a developer, tester, architect, reviewer or unknown subagent
-  runs it, then it is refused. Test: `test/hooks/rolhek-github-route-second-form.test.ts`
+  runs it, then it is refused. Test: `test/hooks/role-gate-github-route-second-form.test.ts`
 - **github-route/AC-27** (risk) — Given the cloud fallback without a repository from the anchor, or with a checked-out branch that is no plain
   word (detached `HEAD`, a name with a shell character), then `pr:create` is refused with the anchor-check reason and the card line, and the
-  message names neither form of AC-5; a name with a shell character as `<branch>` argument gets the form message of AC-4 instead. Test: `test/hooks/rolhek-github-route-second-form.test.ts`
+  message names neither form of AC-5; a name with a shell character as `<branch>` argument gets the form message of AC-4 instead. Test: `test/hooks/role-gate-github-route-second-form.test.ts`
 - **github-route/AC-28** (risk) — Given the second form with a branch whose last word is `merge` (`claude/merge`), or with a branch
   that names a kit script (`fix/pr-log`), when the main session runs it, then the role gate refuses it with the reason it already has
-  for that word, as the exception to AC-26. Test: `test/hooks/rolhek-github-route-second-form.test.ts`
+  for that word, as the exception to AC-26. Test: `test/hooks/role-gate-github-route-second-form.test.ts`
 - **github-route/AC-29** — Given the paragraph "In a cloud session" of `docs/operations/agent-doorloop.md` and the row "Open PR" of
   `docs/ENVIRONMENT.md`, then each names `mcp__github__create_pull_request` first and then the second form
   (`gh api -X POST "repos/{owner}/{repo}/pulls"`, the rest on the card), the second only when the session has no such tool. Test:
@@ -392,7 +392,7 @@ A cloud session without the MCP tool (2026-12-27, #1785; one PR of its own, test
   AC-4, `rolhek-lezen` AC-3 and AC-21, `cloud-pr-route`, `agent-recepten` with their tests.
 - Drafts and text files (AC-23, AC-24): `.gitignore`, the card, skill `opleveren`, `ENVIRONMENT.md`, `agent-doorloop.md`, a changelog fragment.
 - Second form (AC-26 to AC-29): `createUitweg` in `rails/hooks/lib/rolhek.mjs` (text only); the expected cloud message in
-  `test/hooks/rolhek-github-route.test.ts` (AC-5) and `test/hooks/rolhek-github-route-draft.test.ts` (AC-23), and the card test
+  `test/hooks/role-gate-github-route.test.ts` (AC-5) and `test/hooks/role-gate-github-route-draft.test.ts` (AC-23), and the card test
   `test/docs/github-route-docs.test.ts` (AC-15, AC-29); `test/docs/english-docs-operations-o.test.ts` (withdrawn) compares the code spans of the
   card with `test/scripts/fixtures/english-conversion/docs/deel-o/fixture.json` (withdrawn), so the `cloud` list of the fallback row there gains
   the new command; `test/hooks/gh-endpoint-form.test.ts` fills in the placeholders of every card row; the cloud cell of the fallback row in `recepten.md`, the cloud paragraph of

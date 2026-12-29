@@ -87,7 +87,7 @@ n/a: no UI. Gate output has one line per finding:
   touches `.kit/floor.json` or a file it lists (agent-samenvoegen/AC-14), which covers every drop. `VLOER_EIGEN` in
   `scripts/kit/floor.mjs` gains `scripts/kit/floor-gate.mjs`. A fixture shows that a PR that drops an entry, and a
   PR that touches `scripts/kit/floor-gate.mjs`, each get the floor refusal.
-  Test: `test/scripts/pr-merge-vloer.test.ts`
+  Test: `test/scripts/pr-merge-floor.test.ts`
 - **floor-gate/AC-6**: `check:budget` is a fast gate without a CI step of its own, exempts the files that
   `.kit/floor.json` lists and the floor files (`.kit/floor.json`, `scripts/kit/floor.mjs`, `scripts/kit/floor-tests.mjs`,
   `scripts/kit/floor-gate.mjs`), exits 1 when the floor list cannot be read, and only reports in an app; when growth is
@@ -144,7 +144,7 @@ outcomes, so no app that follows the releases notices it. The other readers of t
 - `scripts/kit/budget.mjs` and `scripts/kit/guard-shrink.mjs` read the files under any outcome name, without a shape check.
 
 For the gate itself (ticket 24): `package.json` (script `check:floor`), `scripts/kit/gates.mjs` (two fast gates; `test/rails/gates.test.ts` and the
-shard split in `test/rails/ci-in-delen.test.ts` follow the registry), `scripts/kit/floor.mjs` (`VLOER_EIGEN`),
+shard split in `test/rails/ci-in-parts.test.ts` follow the registry), `scripts/kit/floor.mjs` (`VLOER_EIGEN`),
 `scripts/kit/budget.mjs` (header comment), `.github/workflows/ci.yml` (`PR_BODY` on the gate step; the budget step
 goes), `.kit/floor.json` (two entries), `docs/how-it-works.md` (Floor row: the
 list check exists), `docs/operations/agent-doorloop.md` (`check:budget` blocks; `check:floor` and the `Floor-drop:`
@@ -168,7 +168,7 @@ entry, a file moved between outcomes), AC-2 (a title line, a file line covering 
 another shape, null body, a `- ` prefix, a `\r\n` body, a title holding `"`), AC-3 (strict versus notice, base null, invalid base, an error from `floorViolations` passes
 through), AC-4 (the gate is in the registry as fast; the CLI is strict only for `pull_request`, run as a child process
 on a temp git repo) and AC-7 (the vision page under 60 lines with V1–V14; the two rule lines). `test/rails/budget.test.ts`
-gets AC-6: the floor exemption, the fast gate and no budget step in `ci.yml` (growth: spec budget-per-pr). `test/scripts/pr-merge-vloer.test.ts` gets the AC-5 fixture. The tester writes these first
+gets AC-6: the floor exemption, the fast gate and no budget step in `ci.yml` (growth: spec budget-per-pr). `test/scripts/pr-merge-floor.test.ts` gets the AC-5 fixture. The tester writes these first
 (risk work, R-WORK-04). The existing `the check only reports until decision D1` test changes per this spec.
 
 AC-8 (ticket 32) changes these existing tests (R-TEST-02, reason: AC-8 no longer accepts a base with eight outcomes). Route: ultra, because floor files change. None

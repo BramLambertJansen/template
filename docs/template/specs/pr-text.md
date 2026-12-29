@@ -169,7 +169,7 @@ Where a criterion names more than one reader, each reader has its own test title
 | Test | Change | Reason |
 |---|---|---|
 | `test/rails/guard-shrink-docs.test.ts`, guard-shrink/AC-17 | The brief is inserted before `\n## Behaviour`, was `\n## What and why`; every assertion stays | Behaviour is now the heading after Spec |
-| `test/rails/spec-en-bouw.test.ts`, gebouwd-zonder-nummer/AC-14 | Title, and `slice(0, 4)` equal to In plain words, What and why, Tested, Spec; was the first two | The new order |
+| `test/rails/spec-and-build.test.ts`, gebouwd-zonder-nummer/AC-14 | Title, and `slice(0, 4)` equal to In plain words, What and why, Tested, Spec; was the first two | The new order |
 | `test/scripts/fixtures/english-conversion/strings/p.json` (withdrawn), the kept entry of that title | The new title replaces the old one | `english-strings-p` compares titles word for word |
 | `test/rails/deliver-moved-rules.test.ts`, deliver/AC-11 | Limits 1350 to 1420 and 2100 to 2150, the second also in the title | The two bullets are 68 words and the file has 1 word left |
 

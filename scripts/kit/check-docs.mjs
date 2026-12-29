@@ -870,7 +870,7 @@ function rIdViolations(files, read, prefixes) {
 }
 
 // Rule 12: words that make a norm, as a whole word; Dutch and English, each with its conjugations (#402: a too narrow
-// regex stays silently green, so test/rails/check-docs-hoe-norm.test.ts pins every form). Left out on purpose: words
+// regex stays silently green, so test/rails/check-docs-how-norm.test.ts pins every form). Left out on purpose: words
 // that also describe ("dient als", "vereist", "eist", "dwingt af"): text under the "Hoe" heading may say what a check
 // does. A word group may run over one line break, not over a blank line.
 const WHITE = '(?:[ \\t]+|[ \\t]*\\n[ \\t]*)';

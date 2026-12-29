@@ -122,7 +122,7 @@ each, because every shared skill loads it whole. Rule ids and `feiten.mjs` only 
   The main session edits the skill with Edit, after the owner's approval. The Bash sandbox shields `.claude/skills/`, not `.claude/repo.md` (`docs/ENVIRONMENT.md:190`): the repo file only
   points to the rules on landing and stopping, which stay where they are, and its path stays with the owner.
 - **Recipe check:** `INSTRUCTIES` in `scripts/kit/recept-rolhek.mjs:21` gets `.claude/repo.md` (AC-7), and the file list in the spec agent-recepten ("The check", point 1) with it.
-- **Tests that list the skill files:** `test/docs/github-route-replaced-docs.test.ts:44`, `test/docs/github-route-reply-docs.test.ts:78` and `test/rails/docs-codeblok-rolhek.test.ts:90` get
+- **Tests that list the skill files:** `test/docs/github-route-replaced-docs.test.ts:44`, `test/docs/github-route-reply-docs.test.ts:78` and `test/rails/docs-code-block-role-gate.test.ts:90` get
   `.claude/repo.md` in their list, so text that moves there stays checked (main session, only wider).
 - **Plan:** the first box of ticket 74 and `docs/plans/backlog/skills-plugin.md` §2 say "adapter file"; they get the word "repo file".
 - **Paths:** `.claude/repo.md` and `starter/.claude/repo.md` are owner paths already (`**/.*/**`), and `pr:merge` refuses `.claude/`. No change in `.claude/gates.json` or `.kit/floor.json`.

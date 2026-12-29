@@ -43,7 +43,7 @@ jobs:
           EVENT: ${{ github.event_name }}
 
   # The fast suite in three shards (ADR 0076, spec ci-in-delen): checks (everything except test:unit) and the two halves of
-  # test:unit. Together exactly snelleGates() (test/rails/ci-in-delen.test.ts); the job gate:fast below is the mandatory check.
+  # test:unit. Together exactly snelleGates() (test/rails/ci-in-parts.test.ts); the job gate:fast below is the mandatory check.
   gate-fast-part:
     name: gate:fast (${{ matrix.deel }})
     runs-on: ubuntu-26.04

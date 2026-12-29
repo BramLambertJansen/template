@@ -40,7 +40,7 @@ n/a — no external service.
 
 - `scripts/kit/leerpunt.mjs` — `METING`/`metingFout`: a regex for the shape, one error per line, its own field in `Regel`;
   the normalisation of `onderbouwingFouten` (`- `, `* `, `1. `, `**`) for the labels in the scenario block
-- `test/rails/leerlus-herzien.test.ts` — structure test on skill and PR template (line shape, headings), no whole sentences
+- `test/rails/learning-loop-revised.test.ts` — structure test on skill and PR template (line shape, headings), no whole sentences
 
 ## Reuse and UX
 
@@ -115,8 +115,8 @@ n/a — no external service.
 - **gedragsbaseline/AC-3** — Withdrawn by ADR 0078 (revision of 2026-12-22: the job `leerpunt-bewijs` is removed, spec leerpunt-bewijs-weg). Was: Given otherwise the case of AC-2, when one thing differs (step Check; `met 2/3`; `zonder 3/3`; model empty or a shape without `/3`; a diff with only `src/a.ts` (example)), then `fouten` contains the matching message from "Reuse and UX". Test: `test/scripts/leerpunt-bewijs.test.ts` (withdrawn)
 - **gedragsbaseline/AC-4** — Withdrawn by ADR 0078 (revision of 2026-12-22: the job `leerpunt-bewijs` is removed, spec leerpunt-bewijs-weg). Was: Given otherwise the case of AC-2, when the block `### Scenario #<nr>` is missing or has a different number, a label is missing or empty, a run line is missing or appears twice, or the yes results do not match the evidence line, then `fouten` contains the matching message; a `###` block inside the section does not end the lines of `## Leerpunt` (that part already holds on the base: regression). Test: `test/scripts/leerpunt-bewijs.test.ts` (withdrawn)
 - **gedragsbaseline/AC-5** — Withdrawn by ADR 0078 (revision of 2026-12-22: the job `leerpunt-bewijs` is removed, spec leerpunt-bewijs-weg). Was: Given `bewijs geen baseline: <reden>`, when the step is Skill, Padregel or AGENTS.md and the reason is not empty, then the line is correct without a requirement on the diff or the scenario, and nothing runs; with step Type, Check, Gouden pad of generator or Schrappen of vereenvoudigen, or with an empty reason, the line is wrong. For a text step `geen test: <reden>` and a test path are always wrong, with the message from "Reuse and UX" (OV-1). Test: `test/scripts/leerpunt-bewijs.test.ts` (withdrawn)
-- **gedragsbaseline/AC-6** — Given a merged PR with for number n a line `bewijs baseline: …` or `bewijs geen baseline: …`, when `sluitOordeel(n, …)` runs, then the outcome is `bewijs` (regression test). Test: `test/scripts/leerpunt-check.test.ts`
-- **gedragsbaseline/AC-7** — Changed by ADR 0107 (revision of 2026-12-23: free counts) and by retro/AC-14 (the line shapes, the scenario heading and the recipe path are only in the PR template, no longer in step 8). Given the built text, when the structure is read, then both line shapes from "Reuse and UX", the heading `### Scenario #<nr>` and the path `docs/operations/gedragsbaseline.md` are in `.github/pull_request_template.md`, step 8 of `opleveren` points to that template, the recipe contains both line shapes and the task text with `<<<` and `>>>`, the old counts `<a>/3, with 3/3` are in none of the three, and R-WORK-13 names `baseline:` and `0107`; in the template and in step 8 `no test` no longer appears with Skill, Path rule or AGENTS.md, and the line with `evidence <test path>` names only Type, Check and Golden path or generator. Test: `test/rails/gedragsbaseline.test.ts`
+- **gedragsbaseline/AC-6** — Given a merged PR with for number n a line `bewijs baseline: …` or `bewijs geen baseline: …`, when `sluitOordeel(n, …)` runs, then the outcome is `bewijs` (regression test). Test: `test/scripts/lesson-check.test.ts`
+- **gedragsbaseline/AC-7** — Changed by ADR 0107 (revision of 2026-12-23: free counts) and by retro/AC-14 (the line shapes, the scenario heading and the recipe path are only in the PR template, no longer in step 8). Given the built text, when the structure is read, then both line shapes from "Reuse and UX", the heading `### Scenario #<nr>` and the path `docs/operations/gedragsbaseline.md` are in `.github/pull_request_template.md`, step 8 of `opleveren` points to that template, the recipe contains both line shapes and the task text with `<<<` and `>>>`, the old counts `<a>/3, with 3/3` are in none of the three, and R-WORK-13 names `baseline:` and `0107`; in the template and in step 8 `no test` no longer appears with Skill, Path rule or AGENTS.md, and the line with `evidence <test path>` names only Type, Check and Golden path or generator. Test: `test/rails/behavior-baseline.test.ts`
 
 ## Edge cases
 
@@ -141,8 +141,8 @@ n/a — no external service.
   baseline yields no run.
 - Tests (gate): `test/scripts/leerpunt-bewijs.test.ts` (withdrawn). Three rows of leerlus-bewijs/AC-4 (`geen test` with Skill, Padregel and
   AGENTS.md is correct) become wrong according to ADR 0107, Consequences. That is a change under R-TEST-02, with the reason in the PR and
-  a `GEWIJZIGD` comment. Further `test/scripts/leerpunt-check.test.ts` and `test/rails/gedragsbaseline.test.ts` (new).
-  `test/rails/leerlus-herzien.test.ts` (leerlus-herzien/AC-6) now requires the line `evidence <test path>` with the step
+  a `GEWIJZIGD` comment. Further `test/scripts/lesson-check.test.ts` and `test/rails/behavior-baseline.test.ts` (new).
+  `test/rails/learning-loop-revised.test.ts` (leerlus-herzien/AC-6) now requires the line `evidence <test path>` with the step
   `<Type|Check|Golden path or generator|Skill|Path rule|AGENTS.md>`; the step becomes `<Type|Check|Golden path or generator>`,
   also a change under R-TEST-02 with the reason in the PR.
 - Text that the build makes untrue and that changes along: the Leerpunt section of `.github/pull_request_template.md` and step 8
@@ -161,7 +161,7 @@ owner does that). Storing transcripts. A text change without a lesson.
 ## Test plan
 
 Tests first, red on assertions on the base: AC-1 through AC-5 as tables in `test/scripts/leerpunt-bewijs.test.ts` (withdrawn),
-AC-6 in `test/scripts/leerpunt-check.test.ts` (already green on the base; regression), AC-7 in `test/rails/gedragsbaseline.test.ts`.
+AC-6 in `test/scripts/lesson-check.test.ts` (already green on the base; regression), AC-7 in `test/rails/behavior-baseline.test.ts`.
 Then the code and the text. Manually after the merge: the next behaviour lesson closes with a real baseline. The
 owner sees the block and the green job.
 

@@ -95,24 +95,24 @@ n/a — no external service.
 ## Acceptance criteria
 
 - **ci-in-delen/AC-1** — Given the gate registry, the union of the gates of `checks`, `test-1` and `test-2` is
-  exactly `snelleGates()`, and every gate is in exactly one part, except `test:unit`, which is in `test-1` and `test-2`. Test: `test/rails/ci-in-delen.test.ts`
+  exactly `snelleGates()`, and every gate is in exactly one part, except `test:unit`, which is in `test-1` and `test-2`. Test: `test/rails/ci-in-parts.test.ts`
 - **ci-in-delen/AC-2** — Given the test projects `unit` and `web`, when `vitest list --shard=1/2` and `--shard=2/2` run,
-  the union is exactly the list of `vitest list` without shard, and the two lists have no file in common. Test: `test/rails/ci-in-delen.test.ts`
+  the union is exactly the list of `vitest list` without shard, and the two lists have no file in common. Test: `test/rails/ci-in-parts.test.ts`
 - **ci-in-delen/AC-3** — Given `pnpm gate:fast` without `--deel`, it runs the same gates in the same order and
-  lanes as before this spec (the existing tests of `gate-fast.mjs` stay green unchanged). Test: `test/rails/ci-in-delen.test.ts`
+  lanes as before this spec (the existing tests of `gate-fast.mjs` stay green unchanged). Test: `test/rails/ci-in-parts.test.ts`
 - **ci-in-delen/AC-4** — Given `--deel onbekend`, the exit code is ≠ 0 with the message from Reuse and UX, and
-  no gate runs. Test: `test/rails/ci-in-delen.test.ts`
+  no gate runs. Test: `test/rails/ci-in-parts.test.ts`
 - **ci-in-delen/AC-5** — Given `.github/workflows/ci.yml`, the summarizing jobs are named `gate:fast`,
   `check:new-resource` and `gate:slow`, they have `needs` on their matrix job and `if: always()`, and they are red unless the
   result is `success` (`gate:slow` also accepts the skip that `docs-lane` decided, docs-lane/AC-6); the matrix jobs have
-  `fail-fast: false`, no `paths` filter and no job-level `if:`, except the lane condition of `gate-slow-part`. Test: `test/rails/ci-in-delen.test.ts`
+  `fail-fast: false`, no `paths` filter and no job-level `if:`, except the lane condition of `gate-slow-part`. Test: `test/rails/ci-in-parts.test.ts`
 - **ci-in-delen/AC-6** — Given the matrix of `check-new-resource-part`, the parts are exactly `checks`, `test-1` and
   `test-2` (on a docs-only PR `checks`, docs-lane/AC-7), and `draaiProef()` uses the same part definition as `gate-fast.mjs`; a fixture in which a gate is red only in
-  part `checks` makes only that part red (the red summary provides the negative evidence in the PR). Test: `test/rails/ci-in-delen.test.ts`
+  part `checks` makes only that part red (the red summary provides the negative evidence in the PR). Test: `test/rails/ci-in-parts.test.ts`
 - **ci-in-delen/AC-7** — Given the matrix of `gate-slow-part`, the parts cover exactly the slow gates from the register,
   with `ui:check` in two halves; `playwright test --list` with `UI_DEEL` 1/2 and 2/2 gives together exactly the list
   without a part, without overlap; any other non-empty `UI_DEEL` fails instead of running everything or nothing. Test:
-  `test/rails/ci-in-delen.test.ts`, `test/rails/gate-slow-ci.test.ts`
+  `test/rails/ci-in-parts.test.ts`, `test/rails/gate-slow-ci.test.ts`
 - **ci-in-delen/AC-8** — `requiredChecks` in `.claude/decisions.json` is unchanged; a job from `.github/workflows/` that is not
   in `requiredChecks` is a part of a required check with a summarizing job, or is in the deliberately non-required list
   (`NIET_VERPLICHT` in `test/scripts/github-ruleset.test.ts`: now `diff-guard`, `agent-merge`, `leerpunt-check`, `dependency-achterstand` and `toolchain`)
@@ -122,7 +122,7 @@ n/a — no external service.
   union is exactly the list without a part, without overlap, and no part is empty; and `scripts/runner.sh` runs pgTAP and
   the int runner with `DB_DEEL=1/2`, only the int runner with `2/2`, both without `DB_DEEL`, and nothing (exit code ≠ 0,
   with the message from Reuse and UX) with any other value or with `DB_DEEL` set for another suite. Test:
-  `test/rails/ci-in-delen.test.ts`, `test/scripts/runner.test.ts`
+  `test/rails/ci-in-parts.test.ts`, `test/scripts/runner.test.ts`
 
 ## Edge cases
 
@@ -140,14 +140,14 @@ n/a — no external service.
   (`--deel`), `compose.yaml` (`UI_DEEL` to the ui runner), `playwright.config.ts` (`shard`), `.github/workflows/ci.yml`,
   `.claude/settings.json` (`pnpm gate:fast --deel *` next to `pnpm gate:fast`).
 - Tests: new for AC-1 to AC-8; `test/rails/gate-slow-ci.test.ts` and `test/scripts/github-ruleset.test.ts` get the
-  new matrix and the broader exception; `test/scripts/een-proefkopie.test.ts` (the run step moves to the
-  matrix job), `test/rails/meting-stuurt.test.ts` (`pnpm leespad` is in `gate-fast-part`) and the contract comment in
+  new matrix and the broader exception; `test/scripts/one-trial-copy.test.ts` (the run step moves to the
+  matrix job), `test/rails/metrics-steer.test.ts` (`pnpm leespad` is in `gate-fast-part`) and the contract comment in
   `test/scripts/check-app-init.test.ts` (withdrawn) (existing tests changed because this spec changes the behaviour, with the reason in the PR).
 - Revision marker (R-CI-05): ADR 0073 point 1 (in this decision PR); spec `samenhang-checks-rollen` AC-1 (in the build PR,
   because a built spec only changes together with code, ADR 0062).
 - Docs: `docs/operations/agent-doorloop.md` (reading the CI result per part), `docs/operations/testuitvoering.md`, `CHANGELOG.md`.
 - Revision 2026-12-03 and its withdrawal the same day: `.github/workflows/ci.yml`, `playwright.config.ts`,
-  `compose.yaml`, `scripts/runner.sh`, the tests `test/rails/ci-in-delen.test.ts`, `test/rails/gate-slow-ci.test.ts` and
+  `compose.yaml`, `scripts/runner.sh`, the tests `test/rails/ci-in-parts.test.ts`, `test/rails/gate-slow-ci.test.ts` and
   `test/scripts/runner.test.ts` are back as before the revision; ADR 0076 point 4, point 6 and Consequences;
   `docs/operations/testuitvoering.md`; changelog fragments.
 
@@ -167,7 +167,7 @@ n/a — no external service.
 - Measurement in the build PR: the duration of every job on the PR run against run 41727046859 (#486), and the sum of the
   tests per part against the total (7817 in the copy on #486).
 - Negative evidence in the PR: a temporary commit with a failing test in one half, with the red summary as a link.
-- Withdrawal of the 2026-12-03 revision: AC-7 is proven again by the two-part tests in `test/rails/ci-in-delen.test.ts`
+- Withdrawal of the 2026-12-03 revision: AC-7 is proven again by the two-part tests in `test/rails/ci-in-parts.test.ts`
   and `test/rails/gate-slow-ci.test.ts`; `gate:slow` in CI shows the four parts green (`pnpm pr:verify`).
 
 ## Open questions

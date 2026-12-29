@@ -42,20 +42,20 @@ No UI. The error message of `verifyWorktree` stays as it is now and does not nam
   in full from the root: `.bash_profile`, `.bashrc`, `.profile`, `.zshrc`, `.zprofile`, `.gitconfig`, `.gitmodules`,
   `.ripgreprc`, `.mcp.json`, `.idea`, `.claude/commands`, `.claude/launch.json` (example), `.claude/loop.md` (example), `.claude/output-styles`,
   `.claude/routines`, `.claude/scheduled_tasks.json` (example), `.claude/workflows`, `.env`, `.env.local`. Adding a path requires
-  the owner's approval (ADR 0084 point 2). Proof now: `test/hooks/sandbox-plaatshouders.test.ts:134`. Test: `test/hooks/sandbox-plaatshouders.test.ts`
+  the owner's approval (ADR 0084 point 2). Proof now: `test/hooks/sandbox-placeholders.test.ts:134`. Test: `test/hooks/sandbox-placeholders.test.ts`
 - **sandbox-plaatshouders/AC-2** — `isNulApparaat` is true for exactly a character device with major 1 and minor 3; another
   device, major or minor, or rdev 1,3 without a character device is false. Proof now:
-  `test/hooks/sandbox-plaatshouders.test.ts:140`. Test: `test/hooks/sandbox-plaatshouders.test.ts`
+  `test/hooks/sandbox-placeholders.test.ts:140`. Test: `test/hooks/sandbox-placeholders.test.ts`
 - **sandbox-plaatshouders/AC-3** — `pnpm pr:verify` accepts no set of shielded paths from outside: an extra CLI flag
-  (`--afgeschermd=.env`) gives exit 1 with `Usage: pnpm pr:verify`. Proof now: `test/hooks/sandbox-plaatshouders.test.ts:164`. Test: `test/hooks/sandbox-plaatshouders.test.ts`
+  (`--afgeschermd=.env`) gives exit 1 with `Usage: pnpm pr:verify`. Proof now: `test/hooks/sandbox-placeholders.test.ts:164`. Test: `test/hooks/sandbox-placeholders.test.ts`
 - **sandbox-plaatshouders/AC-4** — `verifyWorktree` does not block on an untracked status line for a path from
   `SANDBOX_LEEG` that is not in HEAD and not in the index and is an empty regular file without an executable bit (the empty blob, sha1 or
   sha256) or a character device 1,3. It does block on content, an executable bit, a symlink, a staged or tracked path
   and every path outside the list; next to a real change the error names only that change. `werkmapNegeer` stays the same.
-  Proof now: `test/hooks/sandbox-plaatshouders.test.ts:183`. Test: `test/hooks/sandbox-plaatshouders.test.ts`
+  Proof now: `test/hooks/sandbox-placeholders.test.ts:183`. Test: `test/hooks/sandbox-placeholders.test.ts`
 - **sandbox-plaatshouders/AC-5** — `.env` and `.env.local` (lesson #642): in a repository that does not ignore them, an
   empty untracked copy does not block and a copy with content does; with the `.gitignore` rules of the template
-  `verifyWorktree` never sees them. Proof now: `test/hooks/sandbox-plaatshouders.test.ts:314`. Test: `test/hooks/sandbox-plaatshouders.test.ts`
+  `verifyWorktree` never sees them. Proof now: `test/hooks/sandbox-placeholders.test.ts:314`. Test: `test/hooks/sandbox-placeholders.test.ts`
 
 ## Edge cases
 
@@ -66,7 +66,7 @@ No UI. The error message of `verifyWorktree` stays as it is now and does not nam
 
 ## Also affects
 
-No behaviour. The build renames the describes in `test/hooks/sandbox-plaatshouders.test.ts` to these AC ids and adjusts the
+No behaviour. The build renames the describes in `test/hooks/sandbox-placeholders.test.ts` to these AC ids and adjusts the
 header comment (line 19) (spec vervallen-documenten-weg). No migration, route, permission or resource: not
 `check:migrations`, `check:secdef`, `test:db`, `test/security/resources.ts`.
 

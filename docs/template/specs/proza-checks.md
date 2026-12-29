@@ -95,15 +95,15 @@ Lint fixtures in `test/rails/eslint-route.test.ts`; per fixture the set of rail 
   `import { useQuery } from '@tanstack/react-query'` in `src/web/features/a/queries.ts` (example), and `navigator.userAgent` in
   `src/api/x.ts` (example), then `rails/web-globaal` reports nothing. Test: `test/rails/eslint-route.test.ts`
 - **proza-checks/AC-10** — Given a pgTAP fixture in `test/rails/fixtures/pgtap-vorm/`, then the check gives exactly the
-  named reason: `goed.sql` (psql meta lines `\set …`, comment, `begin;`, `set search_path = tap, public;`,
-  `select plan(3);`, `set local role app_authenticated;`) none; `zonder-begin.sql` (without `begin;`, otherwise good) none;
-  `search-path-ontbreekt.sql`, `search-path-anders.sql` (`set search_path = public, tap;`) and `search-path-later.sql`
-  (an `insert` first) `search_path`; `plan-ontbreekt.sql` `plan ontbreekt`; `plan-na-rol.sql` and `plan-na-definer.sql`
+  named reason: `good.sql` (psql meta lines `\set …`, comment, `begin;`, `set search_path = tap, public;`,
+  `select plan(3);`, `set local role app_authenticated;`) none; `without-begin.sql` (without `begin;`, otherwise good) none;
+  `search-path-missing.sql`, `search-path-different.sql` (`set search_path = public, tap;`) and `search-path-later.sql`
+  (an `insert` first) `search_path`; `plan-missing.sql` `plan ontbreekt`; `plan-after-role.sql` and `plan-after-definer.sql`
   (`set local role app_definer;` before the plan) `plan na set local role`; `no-plan.sql` (`select no_plan();`) `no_plan`.
-  Capitals and extra spaces (`SET search_path=tap,public;`) count as good. Test: `test/rails/pgtap-vorm.test.ts`
-- **proza-checks/AC-11** — Given a fixture root without a `db/tests` directory, then the check gives no violation and no error. Test: `test/rails/pgtap-vorm.test.ts`
+  Capitals and extra spaces (`SET search_path=tap,public;`) count as good. Test: `test/rails/pgtap-form.test.ts`
+- **proza-checks/AC-11** — Given a fixture root without a `db/tests` directory, then the check gives no violation and no error. Test: `test/rails/pgtap-form.test.ts`
 - **proza-checks/AC-12** — Given a pgTAP violation in `db/tests/`, then `pnpm ratchet` is red with the message of
-  `pgtap-vorm` and the key does not enter `.kit/baseline.json`, not even with `pnpm ratchet:update`. Test: `test/rails/pgtap-vorm.test.ts`
+  `pgtap-vorm` and the key does not enter `.kit/baseline.json`, not even with `pnpm ratchet:update`. Test: `test/rails/pgtap-form.test.ts`
 - **proza-checks/AC-13** — Given the current repo, then `pnpm lint` and `pnpm ratchet` are green without new lines in
   `eslint-suppressions.json` or `.kit/baseline.json`: all files in `db/tests/` and all routes under
   `src/web/routes/_app*` comply now. Test: `test/rails/eslint-route.test.ts`
@@ -149,7 +149,7 @@ roadmap item; shortening the `AGENTS.md` rule "No global store …" (its own top
 
 - Unit `test/rails/eslint-route.test.ts`: AC-1 to AC-9 as `test.each`, per message one fixture that tests the literal
   text.
-- Unit `test/rails/pgtap-vorm.test.ts`: AC-10 and AC-11 per fixture; AC-12 with the pure function in a temporary root and
+- Unit `test/rails/pgtap-form.test.ts`: AC-10 and AC-11 per fixture; AC-12 with the pure function in a temporary root and
   `pgtap-vorm` in `strikt` of `ratchet.mjs`.
 - Regression: AC-13 with `pnpm lint` and `pnpm ratchet`. No database needed.
 

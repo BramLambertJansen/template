@@ -103,7 +103,7 @@ Edge cases are criteria too. All components come from the app barrel `src/web/ui
 - **ui-weergave-basis/AC-16** — `Avatar`, `Image` and `StatTile` with the types `AvatarProps`, `ImageProps`, `StatTileProps`,
   `StatTileTrend` and `StatTileLink` are in `src/web/ui/index.ts`;
   `node scripts/kit/feiten.mjs componenten` shows them as public, with `size=lg|md|sm` for Avatar and `ratio=portrait|square|video`
-  for Image; `pnpm check:catalogus` is green without exception. Test: `test/scripts/feiten-weergave-basis.test.ts`
+  for Image; `pnpm check:catalogus` is green without exception. Test: `test/scripts/facts-display-basics.test.ts`
 - **ui-weergave-basis/AC-17** — On `/design-system?vak=gegevens` there are the sections "Avatar", "Image" and "StatTile" with the
   examples from "Reuse and UX"; the button "Toon Avatar", "Toon Image" and "Toon StatTile" in the Componentenindex opens
   that tab and puts the focus on the section (existing `e2e/design-system-coverage.spec.ts` unchanged and green). Test: `e2e/ui-weergave-basis.spec.ts`
@@ -200,7 +200,7 @@ Source (changed):
 Tests (new; each names the AC ids it covers):
 
 - `src/core/web/ui/avatar.test.tsx` (AC-1 to AC-5), `src/core/web/ui/image.test.tsx` (AC-6 to AC-10),
-  `src/core/web/ui/stat-tile.test.tsx` (AC-11 to AC-15), `test/scripts/feiten-weergave-basis.test.ts` (AC-16),
+  `src/core/web/ui/stat-tile.test.tsx` (AC-11 to AC-15), `test/scripts/facts-display-basics.test.ts` (AC-16),
   `e2e/ui-weergave-basis.spec.ts` (AC-16 to AC-18).
 - Existing tests are not changed or skipped, also not `topbar-initials.test.ts`, `gallery.test.tsx`,
   `component-index.test.tsx` and `e2e/design-system-coverage.spec.ts`. If an existing test still requires a change:

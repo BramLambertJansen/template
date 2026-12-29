@@ -70,18 +70,18 @@ and most future-proof for the framework and the template; the merge of this corr
     `KIT_MELDING` in an inherited environment remove or set both names, through one helper in `test/support/` that
     takes the pairs from the shared table, so that a host with the English name set does not change their result
     (AC-44): `test/rails/gate-fast-memory.test.ts`, `test/scripts/vitest-workers.test.ts`,
-    `test/scripts/browser-worker-budget.test.ts`, `test/hooks/melding.test.ts`, `test/rails/meting-overzicht.test.ts`,
-    `test/rails/leesbudget.test.ts`, `test/rails/expand-config.test.ts`, `test/hooks/expand-reports.test.ts`,
-    `test/rails/meting-per-rol.test.ts`, `test/rails/meting-volume.test.ts` and every other test the tester's grep for
+    `test/scripts/browser-worker-budget.test.ts`, `test/hooks/notification.test.ts`, `test/rails/metrics-overview.test.ts`,
+    `test/rails/reading-budget.test.ts`, `test/rails/expand-config.test.ts`, `test/hooks/expand-reports.test.ts`,
+    `test/rails/metrics-per-role.test.ts`, `test/rails/metrics-volume.test.ts` and every other test the tester's grep for
     these five names finds when it writes the tests; a further test found later goes to the owner;
-  - deel K: `test/scripts/ratchet-modules-los.test.ts` gets the `old-rids` channel (AC-29), as deel A did for
+  - deel K: `test/scripts/ratchet-modules-loose.test.ts` gets the `old-rids` channel (AC-29), as deel A did for
     `bilingual-table`;
   - deel K: the tests that read a rulebook id or assert an R-id inside a code message read it through
-    `test/support/rule-ids.ts` (AC-30): `test/rails/gebouwd-zonder-nummer.test.ts`,
-    `test/rails/gedragsbaseline.test.ts`, `test/rails/leesbudget-instructies.test.ts`,
-    `test/rails/leerpunt-bijwerken-docs.test.ts`, `test/docs/cloud-pr-route.test.ts`,
-    `test/rails/samenhang-checks-rollen.test.ts`, `test/scripts/bewaking.test.ts`,
-    `test/hooks/rolhek-template-specs.test.ts`, `test/hooks/rolhek-merge-woord.test.ts` and
+    `test/support/rule-ids.ts` (AC-30): `test/rails/built-without-number.test.ts`,
+    `test/rails/behavior-baseline.test.ts`, `test/rails/reading-budget-instructions.test.ts`,
+    `test/rails/lesson-update-docs.test.ts`, `test/docs/cloud-pr-route.test.ts`,
+    `test/rails/coherence-checks-roles.test.ts`, `test/scripts/safeguards.test.ts`,
+    `test/hooks/role-gate-template-specs.test.ts`, `test/hooks/role-gate-merge-word.test.ts` and
     `test/rails/eslint-route.test.ts`; a further test found later goes to the owner;
   - after deel K (owner decision, option a in #1164; dry run in `docs/english-conversion.md`, "R-id rename"):
     `test/scripts/expand-kit.test.ts` maps the one R-id of `docs/specs/_template.md` back through `ruleId()` before it
@@ -374,7 +374,7 @@ name. They replace the hand-written stand-ins of the tester. The tests never cal
   (line 76); deel B and C route every status reader through one such function.
 - `rails/hooks/lib/padtabel.mjs` — `PADEN_NAAST_OUD`: an old and a new key side by side is an error (D8, deel F).
 - `test/rails/repo-kit.ts` (renamed from the shadow kit by spec schaduwmodus-weg) — temporary git repos with a merge-base for the base/head runs of G2.
-- `test/scripts/ratchet-modules-los.test.ts` — the run-on-its-own contract of the new ratchet module of deel A.
+- `test/scripts/ratchet-modules-loose.test.ts` — the run-on-its-own contract of the new ratchet module of deel A.
 
 ## Reuse and UX
 
@@ -771,7 +771,7 @@ Deel L — gaps of the phase 2 audit
 | `vrij` as a written value | `vrij` is the default write level and is never written in a row (`rails/hooks/lib/padtabel.mjs`, `isSchrijven`); a row with `vrij` or `free` gets the same unknown-value error. Covered by AC-16 | n/a |
 | Mirror of the hooks | `.claude/hooks/` holds only stubs that load `rails/hooks` from `main` (`.claude/hooks/laden.mjs`); a `rails/hooks` change works in the hooks only after its merge. `laden.mjs` itself (`toolchain-herstel`, `RAILS_ANKER`) is phase 8: the loader always writes `RAILS_ANKER` for the hook it starts, so the anchor name moves together with the loader (D25). Since spec english-conversion-names the hooks read both names (AC-25). A fact about loading, not a rule a test can check here | n/a |
 | Agent-read words | `Wijzigt`/`Changes`, `Herziet`/`Revises`, `Vervangt`/`Supersedes` in an ADR header and the heading `Besloten, nog niet gebouwd`/`Decided, not yet built` in `.claude/rules/*.md` are read by the reviewer, not by a script; deel I adds one line naming these pairs to `docs/operations/review-checklists.md` and a pointer to it in `.claude/agents/reviewer.md`, both byte-neutral (D21). The reviewer line `Leerpunt: ja (<soort>)` stays Dutch until phase 3 translates `reviewer.md` and the skill `opleveren` that reads it, together. No script reads these words, so there is no test; the reviewer of deel I checks the two edits | n/a |
-| Spec templates | `docs/specs/_template.md`, `docs/specs/_mini.md` and `scripts/kit/templates/spec.md.tmpl` stay Dutch and byte-equal until phase 6 (AC-27), because `test/rails/spec-koppen.test.ts`, `test/rails/koppeling-agentlaag.test.ts` and `test/rails/new-resource-spec-vorm.test.ts` pin their Dutch headings. Phase 6 moves the three templates and those three tests in one PR with owner approval (R-TEST-02); phase 4 leaves them out | n/a |
+| Spec templates | `docs/specs/_template.md`, `docs/specs/_mini.md` and `scripts/kit/templates/spec.md.tmpl` stay Dutch and byte-equal until phase 6 (AC-27), because `test/rails/spec-headings.test.ts`, `test/rails/integration-agent-layer.test.ts` and `test/rails/new-resource-spec-form.test.ts` pin their Dutch headings. Phase 6 moves the three templates and those three tests in one PR with owner approval (R-TEST-02); phase 4 leaves them out | n/a |
 | Norm words in translation | `verplicht` is a norm word whose natural English `required` is excluded on purpose; the glossary row `verplicht` → `mandatory` and the phase 3 back-translation (G3) check that each Dutch norm word stays a norm word of `NORMWOORD` in English. Phase 9 removes the Dutch norm words from `NORMWOORD` and `HOE_KOP` | n/a |
 | Repository is an app (D24) | The `bilingual-table` and `old-rids` channels return nothing (`inTemplate`). The phase 9 release ships an update step that runs `g2Copy` for every document concept on the app's `docs/specs` and `docs/adr`, so no permanent Dutch reader serves app documents. Covered by AC-2 and AC-29. The spec checks of AC-42 map R-ids through the app's own `.kit/rename-map.json` when it has one and map nothing without it; an app spec that keeps old ids is then unchanged either way | n/a |
 | Rename-map entry of a tied kind in state `planned` | The table holds only pairs whose entry is `both`, so a `planned` entry of a tied kind is read by no reader. `rid-prefix` is not a tied kind: AC-7, AC-38 and AC-42 read every `rid-prefix` entry whatever its state, AC-28 to AC-30 depend on its state. Covered by AC-2 | n/a |
@@ -785,7 +785,7 @@ Deel L — gaps of the phase 2 audit
 - Route: full route and risk work for every part; `besluit-pr` for parts A to J, `eigenaar` for deel K (D13). Separate
   tester per part (R-WORK-04); the main session builds the modules (R-ROLE-02).
 - `pnpm ratchet`: new strict channels `bilingual-table` (deel A) and `old-rids` (deel K, registered in
-  `scripts/kit/ratchet.mjs`); each gets a line in `test/scripts/ratchet-modules-los.test.ts` (D17).
+  `scripts/kit/ratchet.mjs`); each gets a line in `test/scripts/ratchet-modules-loose.test.ts` (D17).
 - `docs/english-conversion.md`: phase 1 line names #1146; the G2 wording (D3), phase 2 bullet 3 (D5) and bullet 4 (D6,
   moved to phase 8) change in the deel A PR. This correction adds one line per part under phase 2 (D19), drops
   `pr-merge.mjs` from the GitHub-text readers of the risk map, aligns the agent-report readers with AC-24, keeps old

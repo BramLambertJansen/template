@@ -43,7 +43,7 @@ function show() {
 }
 
 // typografie-en-layout/AC-8 (the source requirement without font-/text-/ml- classes is in
-// test/ui/typografie-en-layout.test.ts)
+// test/ui/typography-and-layout.test.ts)
 test('typografie-en-layout/AC-8: the device name and "This device" are separate spans in an Inline with gap-2', async () => {
   show();
   const device = await screen.findByText('Chrome on Windows');

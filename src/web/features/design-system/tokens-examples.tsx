@@ -1,7 +1,7 @@
 import { DescriptionList, Heading, Section, Stack, Text, TokenSwatch, TypeSample } from '#web/ui/kit.ts';
 
 // Spec semantische-tokens (3c): the tokens visible on /design-system. Every colour and every typography variant is
-// there verbatim (check:catalogus and test/ui/tokens-catalogus.test.ts); in the template
+// there verbatim (check:catalogus and test/ui/tokens-catalog.test.ts); in the template
 // `node scripts/kit/feiten.mjs tokens` lists each token with its source.
 
 function ColorTokens() {

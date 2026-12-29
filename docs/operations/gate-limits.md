@@ -13,7 +13,7 @@ Other runtimes use their own policy; these settings apply only to Claude Code.
 The role gate reserves PR creation and every writing gh command for the main session; subagents get only a
 read list (REST GET via `gh api`) and no GraphQL, not even a read query. For every role the `gh` reads, the PR creation and `gh issue`
 that the [recipe card](recepten.md) replaces are refused with the row to use instead (ADR 0120 point 8, `rails/hooks/lib/replaced-forms.mjs`)
-(R-ROLE-12 in `docs/framework.md`; the binding list is `test/hooks/rolhek-gh-allowlist.test.ts`). Searching for that text a subagent may do, if every segment is a
+(R-ROLE-12 in `docs/framework.md`; the binding list is `test/hooks/role-gate-gh-allowlist.test.ts`). Searching for that text a subagent may do, if every segment is a
 reader with arguments inside the repo (`git grep -n -F -e 'gh pr list' -- docs`; `certainRead` in
 `rails/hooks/lib/rolhek.mjs`, spec rolhek-lezen/AC-18), and the name of a kit script the role gate does not refuse for any role
 if every segment of the command is a reader or `git add|commit|…` without output redirect, without group, compound, substitution,
@@ -82,7 +82,7 @@ unreadable untracked overlay is skipped and named on stderr while an unreadable 
 `git update-ref --stdin` (also abbreviated) is refused because the refs to change are not in the command.
 This closes known detours; what stays open stands under "Known gaps in the role gate" below.
 
-With deviating results, compare the Bash version in the output of `test/hooks/shell-glob-klasse-bash.test.ts`. If this
+With deviating results, compare the Bash version in the output of `test/hooks/shell-glob-class-bash.test.ts`. If this
 test fails in CI, look in the log of the test shard concerned (`gate:fast (test-1)` or `gate:fast (test-2)`) on Ubuntu 24.04.
 The same pattern can match other names per Bash version (#626).
 

@@ -47,7 +47,7 @@ n/a — no external service and no new network call. An app with a card fetches 
 - `scripts/kit/kit-card.mjs` — `CARD`, `objectIn`, `entriesOf` and `fileValue`: the card is read and a file is valued with these, not again
 - `scripts/kit/starter-overlays.mjs` — `deriveCheckSnapshotOverlay`: a cut that must match exactly once
 - `test/rails/migration-safety-added.test.ts` — a fixture repository with main, a branch and the CLI
-- `test/scripts/check-snapshot-volgorde.test.ts` — the real script with a simulated runner
+- `test/scripts/check-snapshot-order.test.ts` — the real script with a simulated runner
 
 ## Reuse and UX
 
@@ -159,12 +159,12 @@ All in a fixture repository whose `.claude` holds a file but no `gates.json`, on
 - **kit-migrations/AC-23** — Given a migration that is on main, when a branch changes it and gives the card its new value, then it is red with the existing "changed" line. Test: `test/rails/kit-migrations.test.ts`
 - **kit-migrations/AC-24** — Given an older kit migration that is on the card, when its version is also that of a migration of the app, then the existing line about a version that occurs more than once stays. Test: `test/rails/kit-migrations.test.ts`
 - **kit-migrations/AC-25** — Given an older added migration that the card exempts, when `volgordeHernoemingen` runs, then it is in the list, so the second build runs. Test: `test/rails/kit-migrations.test.ts`
-- **kit-migrations/AC-26** — Given the script of the template, when the runner fails on `gen`, then `check:snapshot` exits 1 with message 1, does not start `gen-volgorde` and prints no `✓ check:snapshot`. Test: `test/scripts/check-snapshot-volgorde.test.ts`
-- **kit-migrations/AC-27** — Given the script of the template, when the runner ends well on `gen` but leaves no dump, or an empty one, then the outcome is that of AC-26. Test: `test/scripts/check-snapshot-volgorde.test.ts`
-- **kit-migrations/AC-28** — Given the script of the template with an older added migration, when the build in order of arrival fails, then the message advises a newer timestamp only for a failing migration that is `your own and not on main yet`. Test: `test/scripts/check-snapshot-volgorde.test.ts`
-- **kit-migrations/AC-29** — Given the script of the starter (`starter/scripts/check-snapshot.sh`), when the build in version order fails, then the message says that the update waits for the kit, that nobody edits a migration of the kit or gives it a new timestamp, and that this also holds when the one that fails is the app's own and already on main. Test: `test/scripts/check-snapshot-volgorde.test.ts`
-- **kit-migrations/AC-30** — Given the script of the starter with an older added migration, when the build in order of arrival fails, then the message has the same starter text and the names of the added migrations, and the advice of AC-28. Test: `test/scripts/check-snapshot-volgorde.test.ts`
-- **kit-migrations/AC-31** — Given the script of the starter with an older added migration, when the two schemas differ, then the message has the same starter text, and does not advise a new migration. Test: `test/scripts/check-snapshot-volgorde.test.ts`
+- **kit-migrations/AC-26** — Given the script of the template, when the runner fails on `gen`, then `check:snapshot` exits 1 with message 1, does not start `gen-volgorde` and prints no `✓ check:snapshot`. Test: `test/scripts/check-snapshot-order.test.ts`
+- **kit-migrations/AC-27** — Given the script of the template, when the runner ends well on `gen` but leaves no dump, or an empty one, then the outcome is that of AC-26. Test: `test/scripts/check-snapshot-order.test.ts`
+- **kit-migrations/AC-28** — Given the script of the template with an older added migration, when the build in order of arrival fails, then the message advises a newer timestamp only for a failing migration that is `your own and not on main yet`. Test: `test/scripts/check-snapshot-order.test.ts`
+- **kit-migrations/AC-29** — Given the script of the starter (`starter/scripts/check-snapshot.sh`), when the build in version order fails, then the message says that the update waits for the kit, that nobody edits a migration of the kit or gives it a new timestamp, and that this also holds when the one that fails is the app's own and already on main. Test: `test/scripts/check-snapshot-order.test.ts`
+- **kit-migrations/AC-30** — Given the script of the starter with an older added migration, when the build in order of arrival fails, then the message has the same starter text and the names of the added migrations, and the advice of AC-28. Test: `test/scripts/check-snapshot-order.test.ts`
+- **kit-migrations/AC-31** — Given the script of the starter with an older added migration, when the two schemas differ, then the message has the same starter text, and does not advise a new migration. Test: `test/scripts/check-snapshot-order.test.ts`
 - **kit-migrations/AC-32** — Given an app from the starter whose main has a card, when `.claude/gates.json` without the maintenance key is there and the template ref has the older added migration, which also breaks a safety rule, then it is red with the message of the template and its safety line; also when that file is already on main. Test: `test/rails/kit-migrations.test.ts`
 - **kit-migrations/AC-33** — Given a merge to main that deleted `.claude/gates.json` and added a card with its own older migration, in the template or an init app, when `check:migrations` runs on main afterwards, then it is red with the message of the template and the fix for main. Test: `test/rails/kit-migrations.test.ts`
 
@@ -223,7 +223,7 @@ All in a fixture repository whose `.claude` holds a file but no `gates.json`, on
 pass before the build: they guard what must not change. A criterion with named test cases has one test title per case. Existing tests of the order rule keep their text: their fixtures with an older migration all have a
 `.claude/gates.json`. `test/scripts/english-strings-v.test.ts` (withdrawn) has a fixture that holds the messages of `check-snapshot.sh`: run it, and change it only if it turns red. `scripts/kit/ci-cause.mjs` finds message 1 by its first words, `✗ check:snapshot:`.
 
-Commands: `pnpm exec vitest run test/rails test/scripts/check-snapshot-volgorde.test.ts test/scripts/starter-overlays.test.ts`, then `pnpm check:migrations`, `pnpm typecheck`, `pnpm lint`, `pnpm ratchet`.
+Commands: `pnpm exec vitest run test/rails test/scripts/check-snapshot-order.test.ts test/scripts/starter-overlays.test.ts`, then `pnpm check:migrations`, `pnpm typecheck`, `pnpm lint`, `pnpm ratchet`.
 
 **Once, with the real build** (OV-1, decided): a draft PR in the starter repository that is never landed. A cloud session cannot run the database image; the CI there can.
 

@@ -229,7 +229,7 @@ boundary (accepted residual risk). That also applies to `pnpm meting`, which onl
 program (`scripts/kit/meting.mjs:328`).
 
 Regressions are in `test/scripts/mise-pnpm-selection.test.ts`, `test/scripts/toolchain-pnpm-runtime.test.ts`,
-`test/rails/claude-sandbox-werkstraat.test.ts` and `test/hooks/rolhek-sandbox-werkstraat.test.ts`.
+`test/rails/claude-sandbox-workflow.test.ts` and `test/hooks/role-gate-sandbox-workflow.test.ts`.
 Configuration tests do not prove that a native Claude session works: the implementation PR separately records the
 actual version, prompts, commit hooks, feature push, PR creation and CI, in the main checkout and a worktree.
 
@@ -399,7 +399,7 @@ established. Whether `gh api` gives a prompt locally is not measured.
   line about Trusted and the proxy follows; check it as above. Locally: check the connection and run again.
 - **`✗ pnpm install failed (exit <n>): see the pnpm error above`**: no network error; read the `ERR_PNPM_…` line above it.
   `ERR_PNPM_STORE_DIR_OPEN_OPERATION_LOCK` means that pnpm wants to lock outside the worktree (ADR 0110); the cage test
-  in `test/scripts/pnpm-installeer.test.ts` is meant to catch that already in `gate:fast`. Report it as a lesson. In a
+  in `test/scripts/pnpm-install.test.ts` is meant to catch that already in `gate:fast`. Report it as a lesson. In a
   terminal pnpm inherits stdout and stderr (progress bar and color); the module then does not see the output and always reports this line
   (`scripts/kit/pnpm-installeer.mjs:180`).
 - **`✗ pnpm install stopped by <SIGNAAL>`**: the installation got SIGINT, SIGTERM or SIGHUP (for example Ctrl+C); the

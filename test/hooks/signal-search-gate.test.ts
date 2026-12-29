@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { beforeEach, describe, expect, test } from 'vitest';
 import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
-import { realNetworkForms } from './netwerkvormen-kit.ts';
+import { realNetworkForms } from './network-forms-kit.ts';
 
 const config = loadConfig(readFileSync(path.resolve(import.meta.dirname, '../../.claude/gates.json'), 'utf8'));
 const PATTERNS = ['node scripts/kit/signal-search.mjs *', 'node scripts/kit/retro.mjs *'];

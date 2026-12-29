@@ -54,7 +54,7 @@ function values(list: unknown): string[] {
   return Array.isArray(list) ? list.map((item: unknown) => String(field(item, 'waarde'))) : [];
 }
 
-// Reference: sRGB → OKLab → OKLCH after Björn Ottosson, as in test/scripts/ontwerp-meten.test.ts.
+// Reference: sRGB → OKLab → OKLCH after Björn Ottosson, as in test/scripts/measure-design.test.ts.
 function referenceOklch([red, green, blue]: readonly [number, number, number]): number[] {
   const linear = (channel: number) => {
     const c = channel / 255;

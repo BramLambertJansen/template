@@ -142,10 +142,10 @@ checked by shared-skills/AC-1 to AC-8 and skill-size-credit/AC-4, AC-5.
 - **handoff/AC-11** — R-WORK-14 names the skill `handoff` for a handover to a fresh session, and still has the headings for a helper: `Goal`, `Spec and ACs`, `Paths`,
   `Constraints and open choices`, `Checks`. Test: `test/rails/handoff-skill.test.ts`
 - **handoff/AC-12** — Given a share, `statusregel()` puts `<n>% context` between stack and model, rounded (`42.4` gives `42% context`, `0` gives `0% context`); without a model it is the last part.
-  Without a share the three existing expectations hold unchanged. Test: `test/hooks/statusregel.test.ts`
-- **handoff/AC-13** — Given the entry script with `context_window.used_percentage` of `42` in the payload, then its one line has `42% context`. Test: `test/hooks/statusregel.test.ts`
+  Without a share the three existing expectations hold unchanged. Test: `test/hooks/status-line.test.ts`
+- **handoff/AC-13** — Given the entry script with `context_window.used_percentage` of `42` in the payload, then its one line has `42% context`. Test: `test/hooks/status-line.test.ts`
 - **handoff/AC-14** — Given the entry script with a share that is `null`, missing, `"42"` or `1e999` (not finite; raw JSON text), or a `context_window` that is `null`, then its line has no `context` part, does have
-  the branch and the model, and the exit code is 0. Test: `test/hooks/statusregel.test.ts`
+  the branch and the model, and the exit code is 0. Test: `test/hooks/status-line.test.ts`
 
 ## Edge cases
 
@@ -164,9 +164,9 @@ checked by shared-skills/AC-1 to AC-8 and skill-size-credit/AC-4, AC-5.
 
 - **New:** `.claude/skills/handoff/SKILL.md`, `plugins/evals/handoff/tasks.md`, the test above.
 - **Existing tests (R-TEST-02, main session, reason in the PR):** `test/hooks/agents.test.ts:78`, the list of skills gets `handoff`; `test/hooks/developer-skillrouter.test.ts:7`,
-  `UITZONDERINGEN` gets `handoff`: no build skill, so no row in the router. `test/hooks/statusregel.test.ts` only gets cases.
+  `UITZONDERINGEN` gets `handoff`: no build skill, so no row in the router. `test/hooks/status-line.test.ts` only gets cases.
 - **Tests that read a changed file** are found with `git grep -l -F -e '<path>' -- 'test/'` per changed file and stay green unchanged. Watch: the closing sentence stays the last line of
-  Cleanup (`test/rails/opleveren-leerpunt-melding.test.ts`), and new test titles and comments against `test/scripts/fixtures/english-conversion/` (`comments/n.json` and `strings/n.json` name `test/hooks/statusregel.test.ts`).
+  Cleanup (`test/rails/deliver-lesson-notice.test.ts`), and new test titles and comments against `test/scripts/fixtures/english-conversion/` (`comments/n.json` and `strings/n.json` name `test/hooks/status-line.test.ts`).
 - **Manifest:** `.kit/starter.json`, one `trees` entry `.claude/skills/handoff`. `plugins/sources.json`: `handoff` in both entries, `pattern`, paths `skills/handoff` and
   `skills/productivity/handoff`. The notices do not change.
 - **R-WORK-14** says "no separate file", and the local form is one. One sentence is added to `docs/framework.md`, nothing else in that rule changes: "This is the handover to a helper; one to a fresh session follows the
@@ -191,7 +191,7 @@ No migration, route, permission or resource: `check:migrations`, `check:secdef`,
 
 ## Test plan
 
-- The `tester` writes `test/rails/handoff-skill.test.ts` and the cases in `test/hooks/statusregel.test.ts` first; the main session changes the two lists.
+- The `tester` writes `test/rails/handoff-skill.test.ts` and the cases in `test/hooks/status-line.test.ts` first; the main session changes the two lists.
 - The reviewer reads both sources at the commit pinned in `plugins/sources.json` and judges `pattern`.
 - Five trial tasks in `plugins/evals/handoff/tasks.md`, one run each, at most eight in all, results in the PR (`docs/operations/gedragsbaseline.md`):
 

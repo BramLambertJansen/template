@@ -75,7 +75,7 @@ n/a — no UI. Output is one line per violation in the failing test: `<outcome>:
 - **floor-list/AC-3** — Given the real `.kit/floor.json` and the working tree, then `floorShape` and `floorViolations`
   are both empty, so `pnpm test:unit` is red when a listed test file or title is deleted, renamed or switched off
   unconditionally. The list includes the supply-chain pin `supplychain and refusal of a deviating install stay intact`
-  in `test/rails/claude-sandbox-werkstraat.test.ts` (a folder marked for pruning).
+  in `test/rails/claude-sandbox-workflow.test.ts` (a folder marked for pruning).
   Test: `test/rails/floor-list.test.ts`
 - **floor-list/AC-4** — Given the real `.kit/floor.json`, then the file of each row in the tables `agent-boundaries` and
   `data-access` below is listed under the outcome of that table with at least one title.
@@ -101,8 +101,8 @@ n/a — no UI. Output is one line per violation in the failing test: `<outcome>:
   the test (among others `minimumReleaseAge: 10080`, `trustPolicy: no-downgrade` with its one exception,
   `strictDepBuilds: true`, `allowBuilds` with only `lefthook: false`, `verifyDepsBeforeRun: error`). A changed value, a
   removed line and a new key or exception are red; a changed comment line is not (a comment behind a setting is red).
-  The copy in `test/rails/fixtures/claude-sandbox-werkstraat/boundaries.json` (`workspace`) goes.
-  Test: `test/rails/claude-sandbox-werkstraat.test.ts`
+  The copy in `test/rails/fixtures/claude-sandbox-workflow/boundaries.json` (`workspace`) goes.
+  Test: `test/rails/claude-sandbox-workflow.test.ts`
 
 For AC-4 and AC-6 the test does not compare titles: the review of the build PR compares them with the tables, AC-3
 proves that the listed ones exist, and `check:floor` that none is dropped later.
@@ -112,22 +112,22 @@ proves that the listed ones exist, and `check:floor` that none is dropped later.
 | Boundary | File | Titles |
 |---|---|---|
 | Main session: no push to `main`, `--no-verify` or other hook skipping, review or merge. No write by the tester in code or by the reviewer in docs | `test/hooks/refusal-rule-id.test.ts` | `refusal-rule-id/AC-2 every targeted case is refused today, so it can carry an id (precondition)` |
-| The developer changes no existing test and no spec status | `test/hooks/rolhek-developer.test.ts` | `samenhang-checks-rollen/AC-4 developer changes an existing test: refused, with a pointer to main session or tester`; `samenhang-checks-rollen/AC-4 status back to voorstel, also without a recorded base: refused` |
-| The developer does not push, merge, rebase or `reset --hard` | `test/hooks/rolhek.test.ts` | `subagent: $name forbidden` |
-| A subagent uses `gh` only to read | `test/hooks/rolhek-gh-allowlist.test.ts` | `refused: %s` |
-| A subagent opens no PR, also not via the API | `test/hooks/rolhek-indirect-writes.test.ts` | `%s cannot open a PR or run the broad formatter`; `a subagent cannot reroute PR creation via the API: %s` |
-| No merge or force-push, for every role; a protected path is refused to the developer and asked of the main session | `test/hooks/rolhek-aanvalscorpus.test.ts` | `rolhek-aanvalscorpus/AC-1 base $line: $command` |
-| No PR label, review or commit status by the main session, developer, tester, reviewer or an unknown subagent | `test/hooks/rolhek-label.test.ts` | `compacte-kennisbasis-rails/AC-17 $role: $command → deny`; `compacte-kennisbasis-rails/AC-17 $role: gh pr review and API labels stay refused` |
-| No git config or alias by a subagent | `test/hooks/rolhek-git-config.test.ts` | `subagent refused: %s` |
-| Write rights per role (tester, architect, reviewer) | `test/hooks/rolhek-voorreview.test.ts` | `$agent writes $file → $expected` |
-| An unknown subagent does not write | `test/hooks/rolhek-onbekende-rol.test.ts` | `%s does not write in src/`; `Bash that writes is refused: %s` |
+| The developer changes no existing test and no spec status | `test/hooks/role-gate-developer.test.ts` | `samenhang-checks-rollen/AC-4 developer changes an existing test: refused, with a pointer to main session or tester`; `samenhang-checks-rollen/AC-4 status back to voorstel, also without a recorded base: refused` |
+| The developer does not push, merge, rebase or `reset --hard` | `test/hooks/role-gate.test.ts` | `subagent: $name forbidden` |
+| A subagent uses `gh` only to read | `test/hooks/role-gate-gh-allowlist.test.ts` | `refused: %s` |
+| A subagent opens no PR, also not via the API | `test/hooks/role-gate-indirect-writes.test.ts` | `%s cannot open a PR or run the broad formatter`; `a subagent cannot reroute PR creation via the API: %s` |
+| No merge or force-push, for every role; a protected path is refused to the developer and asked of the main session | `test/hooks/role-gate-attack-corpus.test.ts` | `rolhek-aanvalscorpus/AC-1 base $line: $command` |
+| No PR label, review or commit status by the main session, developer, tester, reviewer or an unknown subagent | `test/hooks/role-gate-label.test.ts` | `compacte-kennisbasis-rails/AC-17 $role: $command → deny`; `compacte-kennisbasis-rails/AC-17 $role: gh pr review and API labels stay refused` |
+| No git config or alias by a subagent | `test/hooks/role-gate-git-config.test.ts` | `subagent refused: %s` |
+| Write rights per role (tester, architect, reviewer) | `test/hooks/role-gate-before-review.test.ts` | `$agent writes $file → $expected` |
+| An unknown subagent does not write | `test/hooks/role-gate-unknown-role.test.ts` | `%s does not write in src/`; `Bash that writes is refused: %s` |
 | A branch cannot loosen its own role gate | `test/hooks/authority-git.test.ts` | `the real role gate uses the gates from main when a core protection is removed locally` |
 | The database scripts reach only a local or test database; a recognized agent session cannot approve another one (spec production-database-guard) | `test/scripts/database-guard.test.ts` | `production-database-guard/AC-1 only a local or test database passes: $label`; `production-database-guard/AC-4 an agent or a run without a terminal cannot approve another database: $label`; `production-database-guard/AC-6 $script refuses another database before it connects` |
 | Every script that takes a database URL is guarded or listed with a reason | `test/rails/database-guard-scripts.test.ts` | `production-database-guard/AC-8 every script that takes a database URL is guarded or listed with a reason` |
 
-Left out of the ticket's candidates: `test/hooks/rolhek-verse-main.test.ts` (a fresh branch start is a way of working, not
-a boundary), `test/hooks/werkstraat-tester-rol.test.ts` (about hook errors, not write rights) and the bare `$name` titles
-of `test/hooks/rolhek.test.ts` (they repeat within the file, so a loss would go unseen).
+Left out of the ticket's candidates: `test/hooks/role-gate-fresh-main.test.ts` (a fresh branch start is a way of working, not
+a boundary), `test/hooks/workflow-tester-role.test.ts` (about hook errors, not write rights) and the bare `$name` titles
+of `test/hooks/role-gate.test.ts` (they repeat within the file, so a loss would go unseen).
 
 `data-access` (how the app talks to the server and the database):
 
@@ -135,7 +135,7 @@ of `test/hooks/rolhek.test.ts` (they repeat within the file, so a loss would go 
 |---|---|---|
 | Database connections only in core; the web app imports nothing from `src/api` | `test/rails/depcruise.test.ts` | `%s → %j`; `every rule has at least one fixture that fails` |
 | `fetch(` only in the API client (R-WEB-03) | `test/rails/eslint.test.ts` | `$rule: $name ($file)` |
-| The user is set per request, and through PgBouncer no user stays behind on a connection; without `withUser()` the API role may do nothing | `test/datapad/with-user.int.test.ts` | `concurrent requests each see only their own actor`; `after the requests every connection is clean again (current_user = session_user, no user_id)`; `api_user without withUser() may do nothing in schema app` |
+| The user is set per request, and through PgBouncer no user stays behind on a connection; without `withUser()` the API role may do nothing | `test/data-path/with-user.int.test.ts` | `concurrent requests each see only their own actor`; `after the requests every connection is clean again (current_user = session_user, no user_id)`; `api_user without withUser() may do nothing in schema app` |
 
 The first `with-user` title was a template literal with a substitution, which AC-2 cannot read; the build PR of ticket 32
 made it the plain title above.
@@ -145,7 +145,7 @@ Security outcomes of the product and of the landing (AC-5, ticket 40):
 | Outcome | Boundary | File | Titles |
 |---|---|---|---|
 | `authentication` | Cross-site requests are refused | `src/core/api/http/csrf.test.ts` | `row $nr: $method site=$site origin=$origin type=$type → allowed: $allowed`; `without appOrigin the app refuses every Origin header (safe default)` |
-| `authentication` | One-time codes and links work once; lockout after ten wrong codes | `test/auth/eenmalig.int.test.ts` | `inloggat-dichten/AC-1: the same code on a second sign-in attempt: 401 INVALID_CODE, no session cookie and no new session`; `inloggat-dichten/AC-2: two attempts at the same time with the same code: exactly one gets a session`; `inloggat-dichten/AC-5: a series of different wrong codes counts per code and leads to the lockout after ten`; `inloggat-dichten/AC-6: the same link in another spelling of the signature: 409 EMAIL_LINK_INVALID and one mail 2` |
+| `authentication` | One-time codes and links work once; lockout after ten wrong codes | `test/auth/one-time.int.test.ts` | `inloggat-dichten/AC-1: the same code on a second sign-in attempt: 401 INVALID_CODE, no session cookie and no new session`; `inloggat-dichten/AC-2: two attempts at the same time with the same code: exactly one gets a session`; `inloggat-dichten/AC-5: a series of different wrong codes counts per code and leads to the lockout after ten`; `inloggat-dichten/AC-6: the same link in another spelling of the signature: 409 EMAIL_LINK_INVALID and one mail 2` |
 | `authentication` | A recovery code works once | `test/auth/backup-codes.int.test.ts` | `accounts/AC-17: with a recovery code instead of TOTP: session with strength mfa; the same code afterwards INVALID_BACKUP_CODE` |
 | `authentication` | Closed auth endpoints, sign-in rate limit, no trusted device, no MFA strength left after 2FA is off | `test/auth/auth.int.test.ts` | `$method $path returns 404`; `rate limit counts per client IP from CLIENT_IP_HEADER (framework §6, Hardening)`; `trustDevice is refused`; `turning off 2FA sets the session back to password` |
 | `authentication` | No dev login route without its configuration | `src/core/api/http/dev-login.test.ts` | `without devLogin (outside local): 404` |
@@ -155,11 +155,11 @@ Security outcomes of the product and of the landing (AC-5, ticket 40):
 | `authentication` | One end time for a session at every entry point | `src/core/api/auth/session-policy.test.ts` | `the absolute end time has the same limit at every entry point` |
 | `data-isolation` | A spoofed `owner_id` is refused | `test/security/ownership.int.test.ts` | `security/AC-10: directly on the database an insert or update with owner_id of B, its own owner_id, id or created_at fails with 42501`; `security/AC-10: via the API input owner_id, id and created_at give 400 VALIDATION and nothing changes` |
 | `data-isolation` | `security definer` functions and views keep a fixed search path and owner | `test/rails/check-secdef.test.ts` | `%s faalt`; `setting security definer through alter function fails`; `` the migrations in db/migrations are green, and without `owner to app_definer` they are not ``; `view wrong: %s` |
-| `data-isolation` | The same, through a later `alter function` | `test/rails/check-secdef-poorten.test.ts` | `migratiepoorten/AC-8: alter function … set search_path, reset search_path and reset all fail after a good definer function` |
+| `data-isolation` | The same, through a later `alter function` | `test/rails/check-secdef-gates.test.ts` | `migratiepoorten/AC-8: alter function … set search_path, reset search_path and reset all fail after a good definer function` |
 | `secrets` | Start-up checks of production: no demo secret or password, https, client IP header | `src/core/api/env-schema.test.ts` | `refuses in production: %s` |
 | `secrets` | The same for the jobs database | `src/core/api/env-jobs.test.ts` | `jobs/AC-16: password %s (DEMO_DB_PASSWORDS) fails in production` |
 | `supply-chain` | Every external GitHub action is pinned (AC-7) | `test/rails/action-pins.test.ts` | `floor-list/AC-7: every external action in the workflows is pinned to a full SHA`; `floor-list/AC-7: a tag, a branch, a short SHA or no ref is reported with file and line` |
-| `review-of-risk-work` | The landing script refuses floor files, hard paths and deleted tests | `test/scripts/pr-merge-vloer.test.ts` | `each own file of the floor mechanism is a floor file`; `the landing script, the attack corpora and the security registry are floor files: %s`; `a file listed in the floor list on main is a floor file`; `a floor file is refused, next to its owner path`; `a hard path is refused, next to its owner path`; `a deleted test is refused, next to its owner path` |
+| `review-of-risk-work` | The landing script refuses floor files, hard paths and deleted tests | `test/scripts/pr-merge-floor.test.ts` | `each own file of the floor mechanism is a floor file`; `the landing script, the attack corpora and the security registry are floor files: %s`; `a file listed in the floor list on main is a floor file`; `a floor file is refused, next to its owner path`; `a hard path is refused, next to its owner path`; `a deleted test is refused, next to its owner path` |
 | `agent-boundaries` | The hard core of the starter guard (D23): secrets, push to `main`, hook skipping, writes outside the worktree, unparsable commands | `test/starter/guard.test.ts` | `#$n $name: refused`; `#1 secrets: refused for Read, Edit and Grep`; `` S8 `git push origin @` from main is a push from main ``; `m4 file tools outside the worktree are refused like Bash #18`; `a secret path in any string input is refused, other text is not`; `an internal error fails closed (exit 2)` |
 
 The title `#$n $name: refused` in `test/starter/guard.test.ts` was a template literal in a loop, which AC-2 cannot
@@ -173,53 +173,53 @@ product, database or agent boundary by behaviour. Files that AC-4 or AC-5 names 
 | Outcome | Boundary | File | Titles |
 |---|---|---|---|
 | `data-isolation` | A committed migration does not change | `test/rails/check-migrations.test.ts` | `a committed migration %s (also not committed yet) fails` |
-| `data-isolation` | No migration switches RLS off | `test/rails/check-migrations-vorm.test.ts` | `migratiepoorten/AC-5: disable row level security always fails, also in upper case and in schema app`; `migratiepoorten/AC-5: no force row level security fails, also when followed by force` |
-| `data-isolation` | Also not through dynamic SQL | `test/rails/check-migrations-dynamisch.test.ts` | `migratiepoorten/AC-5: disable row level security in an execute string of a do block fails` |
-| `data-isolation` | A policy test is a real assertion | `test/rails/check-policies-poorten.test.ts` | `migratiepoorten/AC-10: the name does not count in %s` |
+| `data-isolation` | No migration switches RLS off | `test/rails/check-migrations-form.test.ts` | `migratiepoorten/AC-5: disable row level security always fails, also in upper case and in schema app`; `migratiepoorten/AC-5: no force row level security fails, also when followed by force` |
+| `data-isolation` | Also not through dynamic SQL | `test/rails/check-migrations-dynamic.test.ts` | `migratiepoorten/AC-5: disable row level security in an execute string of a do block fails` |
+| `data-isolation` | A policy test is a real assertion | `test/rails/check-policies-gates.test.ts` | `migratiepoorten/AC-10: the name does not count in %s` |
 | `data-isolation` | No pgTAP assertion vanishes unseen | `test/rails/pgtap-plan.test.ts` | `one assertion fewer than the plan is reported` |
-| `data-isolation` | No RLS statement hidden behind a comment | `test/rails/check-migrations-venster.test.ts` | `migratiepoorten/AC-5: a force statement swallowed by a nested comment is refused` |
+| `data-isolation` | No RLS statement hidden behind a comment | `test/rails/check-migrations-window.test.ts` | `migratiepoorten/AC-5: a force statement swallowed by a nested comment is refused` |
 | `data-isolation` | A quoted `search_path` hides nothing | `test/rails/check-secdef-quotes.test.ts` | `migratiepoorten/AC-8: alter function … set "search_path" and reset "search_path" fail with quotes too` |
 | `secrets` | The test runner gets no secrets | `test/scripts/runner-inputs.test.ts` | `runner gets current source code and new tests, no worktree secrets or Git metadata` |
-| `secrets` | No secret or own network call in the API code | `test/rails/eslint-netwerk.test.ts` | `netwerk-en-geheim-rails/AC-13: current zone without a message from rails/netwerk-api or rails/geheim` |
-| `supply-chain` | One place installs packages | `test/scripts/pnpm-installeer.test.ts` | `pnpm-sandbox/AC-5: in the current scripts/ scripts/kit/pnpm-installeer.mjs is the only hit` |
+| `secrets` | No secret or own network call in the API code | `test/rails/eslint-network.test.ts` | `netwerk-en-geheim-rails/AC-13: current zone without a message from rails/netwerk-api or rails/geheim` |
+| `supply-chain` | One place installs packages | `test/scripts/pnpm-install.test.ts` | `pnpm-sandbox/AC-5: in the current scripts/ scripts/kit/pnpm-installeer.mjs is the only hit` |
 | `supply-chain` | Guard and hooks load no package | `test/rails/guard-imports.test.ts` | `everything guard and hooks load uses only Node builtins and own files` |
 | `supply-chain` | The base image is pinned | `test/scripts/dockerfile.test.ts` | `base image by digest, equal to the runner in compose.yaml` |
 | `supply-chain` | The job with rights on the repository runs no code of the PR | `test/scripts/guard-workflow.test.ts` | `runs its script from the checkout of the base SHA`; `does not check out the PR and keeps no credentials`; `installs nothing from the PR`; `the workflow runs only on pull_request_target` |
-| `review-of-risk-work` | A helper approves no spec | `test/hooks/rolhek-beslisroute.test.ts` | `%s sets a spec to goedgekeurd itself, without authority: refused` |
-| `review-of-risk-work` | No bare close of a review conversation | `test/hooks/rolhek-gesprekken-sluiten.test.ts` | `botgesprekken-sluiten/AC-9: %s: the main session gets a deny with the existing reason` |
+| `review-of-risk-work` | A helper approves no spec | `test/hooks/role-gate-decision-route.test.ts` | `%s sets a spec to goedgekeurd itself, without authority: refused` |
+| `review-of-risk-work` | No bare close of a review conversation | `test/hooks/role-gate-conversations-close.test.ts` | `botgesprekken-sluiten/AC-9: %s: the main session gets a deny with the existing reason` |
 | `review-of-risk-work` | A helper approves no spec with an English status either | `test/hooks/expand-security.test.ts` | `english-conversion-expand/AC-4: a developer writing %s to %s is refused as the Dutch pair is`; `english-conversion-expand/AC-6: a new built status line is refused like a new gebouwd line` |
-| `review-of-risk-work` | The owner lands a changed spec status | `test/scripts/merge-specstatus.test.ts` | `agent-samenvoegen/AC-12: app, only a spec with +status: goedgekeurd gives exactly the spec reason` |
+| `review-of-risk-work` | The owner lands a changed spec status | `test/scripts/merge-spec-status.test.ts` | `agent-samenvoegen/AC-12: app, only a spec with +status: goedgekeurd gives exactly the spec reason` |
 | `agent-boundaries` | Forged owner decisions | `test/hooks/authority.test.ts` | `local approval without a trusted decision gives no evidence` |
-| `agent-boundaries` | The hooks that run come from `main` | `test/hooks/hooks-van-main.test.ts` | `2: an uncommitted change and a change committed on the branch to rails/hooks are ignored`; `A: a local refs/remotes/origin/main with other hooks does not win over the remote`; `C: %s: the loader unpacks again and runs the real version from main` |
-| `agent-boundaries` | The role gate reads its rules from the trusted base | `test/hooks/vertrouwde-basis-anker.test.ts` | `A5: a set but $name anchor: exit 2 and no fallback to the valid gates.json in the worktree`; `A5: a forged gates.json object under the anchor: exit 2` |
-| `agent-boundaries` | A branch cannot switch maintenance mode on | `test/hooks/rolhek-onderhoud.test.ts` | `B2: off when the key is only in the worktree gates.json (origin/main does not have it)` |
-| `agent-boundaries` | No moving of `origin/main` | `test/hooks/rolhek-vertrouwde-basis.test.ts` | `forbidden: $name` |
-| `agent-boundaries` | Also not through the environment | `test/hooks/rolhek-vertrouwde-basis-env.test.ts` | `forbidden for every role: $name` |
-| `agent-boundaries` | No write in `.git` | `test/hooks/rolhek-git-map.test.ts` | `role %s: Write on .git/config gives a deny` |
-| `agent-boundaries` | No write in self-loading files | `test/hooks/rolhek-zelfladend.test.ts` | `tee .git/config is deny` |
-| `agent-boundaries` | A full program path escapes nothing | `test/hooks/rolhek-volledig-pad.test.ts` | `developer: /bin/rm of an existing test → deny` |
-| `agent-boundaries` | No move of `main` through `gh api`, no file write through MCP | `test/hooks/rolhek-netwerkvorm.test.ts` | `cloud-netwerkvorm/AC-13 deny with deleting or moving main for every role: %s`; `cloud-netwerkvorm/AC-8 %s: main session ask, subagent deny, with the reason` |
-| `agent-boundaries` | No existing test disappears | `test/hooks/rolhek-schrijfgaten.test.ts` | `%s: rm and mv of the test file are deny`; `%s: a Write that removes test cases is deny` |
-| `agent-boundaries` | The developer changes no existing test | `test/hooks/rolhek-nieuwe-test.test.ts` | `developer Edit stays a deny with "is an existing test"` |
-| `agent-boundaries` | A skipped or commented test counts as removed | `test/hooks/testteller.test.ts` | `testteller: test( to test.skip( is a skip`; `testteller: a case replaced by a comment is a removal` |
-| `agent-boundaries` | Configuration of the checks is a gate | `test/hooks/rolhek-railgaten.test.ts` | `%s: developer deny, main session ask` |
-| `agent-boundaries` | The reviewer only reads | `test/hooks/rolhek-reviewer-opties.test.ts` | `refused: %s` |
-| `agent-boundaries` | A committed migration stays closed | `test/hooks/rolhek-migratie-basis.test.ts` | `developer Edit on a migration of main after checkout --orphan: deny for a committed migration` |
-| `agent-boundaries` | The path corpus runs | `test/hooks/rolhek-padcorpus-vooraf.test.ts` | `%s` |
-| `agent-boundaries` | No verdict weaker than on `main` | `test/hooks/shell-lezer-differentieel.test.ts` | `rolhek-leerpunten/AC-1: verdict per row, wrapper and role no weaker than on origin/main: $name` |
-| `agent-boundaries` | The role gate is registered and fails closed | `test/hooks/rolhek-script.test.ts` | `forbidden: exit 2 with the reason on stderr`; `broken input: fails closed (exit 2)`; `.claude/settings.json registers the role gate for Edit, Write and Bash` |
-| `agent-boundaries` | A crash of the role gate blocks | `test/hooks/rolhek-dicht-settings.test.ts` | `rolhek-dicht/AC-1: the PreToolUse entry of the role gate has onFailure "block" on hooks[0]` |
+| `agent-boundaries` | The hooks that run come from `main` | `test/hooks/hooks-from-main.test.ts` | `2: an uncommitted change and a change committed on the branch to rails/hooks are ignored`; `A: a local refs/remotes/origin/main with other hooks does not win over the remote`; `C: %s: the loader unpacks again and runs the real version from main` |
+| `agent-boundaries` | The role gate reads its rules from the trusted base | `test/hooks/trusted-base-anchor.test.ts` | `A5: a set but $name anchor: exit 2 and no fallback to the valid gates.json in the worktree`; `A5: a forged gates.json object under the anchor: exit 2` |
+| `agent-boundaries` | A branch cannot switch maintenance mode on | `test/hooks/role-gate-maintenance.test.ts` | `B2: off when the key is only in the worktree gates.json (origin/main does not have it)` |
+| `agent-boundaries` | No moving of `origin/main` | `test/hooks/role-gate-trusted-base.test.ts` | `forbidden: $name` |
+| `agent-boundaries` | Also not through the environment | `test/hooks/role-gate-trusted-base-env.test.ts` | `forbidden for every role: $name` |
+| `agent-boundaries` | No write in `.git` | `test/hooks/role-gate-git-map.test.ts` | `role %s: Write on .git/config gives a deny` |
+| `agent-boundaries` | No write in self-loading files | `test/hooks/role-gate-self-loading.test.ts` | `tee .git/config is deny` |
+| `agent-boundaries` | A full program path escapes nothing | `test/hooks/role-gate-full-path.test.ts` | `developer: /bin/rm of an existing test → deny` |
+| `agent-boundaries` | No move of `main` through `gh api`, no file write through MCP | `test/hooks/role-gate-network-form.test.ts` | `cloud-netwerkvorm/AC-13 deny with deleting or moving main for every role: %s`; `cloud-netwerkvorm/AC-8 %s: main session ask, subagent deny, with the reason` |
+| `agent-boundaries` | No existing test disappears | `test/hooks/role-gate-write-gaps.test.ts` | `%s: rm and mv of the test file are deny`; `%s: a Write that removes test cases is deny` |
+| `agent-boundaries` | The developer changes no existing test | `test/hooks/role-gate-new-test.test.ts` | `developer Edit stays a deny with "is an existing test"` |
+| `agent-boundaries` | A skipped or commented test counts as removed | `test/hooks/test-counter.test.ts` | `testteller: test( to test.skip( is a skip`; `testteller: a case replaced by a comment is a removal` |
+| `agent-boundaries` | Configuration of the checks is a gate | `test/hooks/role-gate-rail-gaps.test.ts` | `%s: developer deny, main session ask` |
+| `agent-boundaries` | The reviewer only reads | `test/hooks/role-gate-reviewer-options.test.ts` | `refused: %s` |
+| `agent-boundaries` | A committed migration stays closed | `test/hooks/role-gate-migration-base.test.ts` | `developer Edit on a migration of main after checkout --orphan: deny for a committed migration` |
+| `agent-boundaries` | The path corpus runs | `test/hooks/role-gate-path-corpus-upfront.test.ts` | `%s` |
+| `agent-boundaries` | No verdict weaker than on `main` | `test/hooks/shell-reader-differential.test.ts` | `rolhek-leerpunten/AC-1: verdict per row, wrapper and role no weaker than on origin/main: $name` |
+| `agent-boundaries` | The role gate is registered and fails closed | `test/hooks/role-gate-script.test.ts` | `forbidden: exit 2 with the reason on stderr`; `broken input: fails closed (exit 2)`; `.claude/settings.json registers the role gate for Edit, Write and Bash` |
+| `agent-boundaries` | A crash of the role gate blocks | `test/hooks/role-gate-closed-settings.test.ts` | `rolhek-dicht/AC-1: the PreToolUse entry of the role gate has onFailure "block" on hooks[0]` |
 | `agent-boundaries` | A branch gives itself no runner permission | `test/hooks/runner-authority.test.ts` | `a local autoRunner forgery (%s) gives no permission when main is false` |
 | `agent-boundaries` | Deny rules for `gh api` | `test/rails/gh-api-deny.test.ts` | `agent-recepten/AC-9: covered by a deny rule: %s` |
 | `agent-boundaries` | Core is closed in an app | `test/rails/check-core.test.ts` | `a commit that changes src/core fails`; `an unreadable template/main fails closed` |
-| `agent-boundaries` | No new lint suppression | `test/rails/onderdrukkingen-ratchet.test.ts` | `onderdrukkingen-ratchet/AC-1 a rise in the worktree against origin/main is red` |
-| `agent-boundaries` | The cage shields | `test/scripts/kooi.test.ts` | `without bubblewrap nothing runs and the message names the fix`; `truncating and renaming outside the worktree leave every canary file intact`; `no capabilities, no sysctl or /sys, no network, no home directory` |
+| `agent-boundaries` | No new lint suppression | `test/rails/suppressions-ratchet.test.ts` | `onderdrukkingen-ratchet/AC-1 a rise in the worktree against origin/main is red` |
+| `agent-boundaries` | The cage shields | `test/scripts/cage.test.ts` | `without bubblewrap nothing runs and the message names the fix`; `truncating and renaming outside the worktree leave every canary file intact`; `no capabilities, no sysctl or /sys, no network, no home directory` |
 | `agent-boundaries` | The runner refuses changed host code | `test/scripts/runner-guard.test.ts` | `committed change in scripts/ relative to origin/main: exit 1, docker not reached` |
 | `agent-boundaries` | The runner uses the real `main` | `test/scripts/runner-trusted-base.test.ts` | `local origin/main bent to a commit with changed compose.yaml: still refused` |
 | `agent-boundaries` | No migration on another database by an agent | `test/scripts/db-migrate.test.ts` | `production-database-guard/AC-7 a refused value never starts dbmate: $label`; `production-database-guard/AC-9 %s on another host is refused without a question` |
-| `agent-boundaries` | A branch cannot change the path table of an app | `test/hooks/app-padtabel-anker.test.ts` | `app-padtabel/AC-8: an app file only in the worktree does not count`; `app-padtabel/AC-8: a forged app object in the anchor makes the role gate fail closed (exit 2)` |
-| `agent-boundaries` | A planted `.git/commondir` does not redirect the hooks | `test/hooks/laden-commondir.test.ts` | `symlink as .git/commondir fails closed (rolhek and session-start)` |
-| `agent-boundaries` | A glob does not hide a protected path | `test/hooks/shell-glob-klasse-bash.test.ts` | `$name: every raw word that bash matches is deny for the developer` |
+| `agent-boundaries` | A branch cannot change the path table of an app | `test/hooks/app-path-table-anchor.test.ts` | `app-padtabel/AC-8: an app file only in the worktree does not count`; `app-padtabel/AC-8: a forged app object in the anchor makes the role gate fail closed (exit 2)` |
+| `agent-boundaries` | A planted `.git/commondir` does not redirect the hooks | `test/hooks/loader-commondir.test.ts` | `symlink as .git/commondir fails closed (rolhek and session-start)` |
+| `agent-boundaries` | A glob does not hide a protected path | `test/hooks/shell-glob-class-bash.test.ts` | `$name: every raw word that bash matches is deny for the developer` |
 | `agent-boundaries` | `docs/template` is closed in an app too | `test/rails/check-core-zones.test.ts` | `templateregime/AC-8 an app change outside both zones is green, and an app change in docs/template fails with the zone in the message` |
 | `agent-boundaries` | Core does not go back | `test/rails/check-core-downgrade.test.ts` | `an older trusted template merge may not roll back the installed core` |
 | `agent-boundaries` | No bypass of the trusted base of the runner through git settings | `test/scripts/runner-trusted-base-bypass.test.ts` | `1. GIT_CONFIG_COUNT with url.<nep>.insteadOf to a second remote with another main: refused`; `2. GIT_DIR to another repo with its own origin: ignored or failed closed`; `3. git replace <main> <HEAD>: the runner still sees the changed compose.yaml`; `core.sshCommand in $HOME/.gitconfig: the runner does not reach docker` |
@@ -304,7 +304,7 @@ AC-4 test:
 - `test/rails/floor-list.test.ts`: the constant `ORDER` gets the two names, and `floor-list/AC-1: the outcome keys are
   the eight outcomes in order` becomes `… the ten outcomes in order`.
 - `test/rails/floor-gate.test.ts`: the constant `ORDER` gets the two names.
-- `test/datapad/with-user.int.test.ts`: only the title from AC-4 changes.
+- `test/data-path/with-user.int.test.ts`: only the title from AC-4 changes.
 - With spec production-database-guard: `AC4_FILES` in `test/rails/floor-list.test.ts` gets its two test files.
 
 For the gaps (ticket 40) the tester adds the AC-5, AC-6 and AC-7 tests and the new cases of agent-samenvoegen/AC-14 first.

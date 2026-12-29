@@ -164,16 +164,16 @@ Existing tests that change (R-TEST-02), each because this spec changes the text 
 
 | Test | What | Why |
 |---|---|---|
-| `test/scripts/leerpunt-check.test.ts:65` and `:69` | the expected error loses `: <value>` | AC-7 |
-| `test/scripts/leerpunt-hint.test.ts:35`, `:44`, `:58` and `:70` | the same; in `:58` two equal lines, which still give one hint | AC-7 |
+| `test/scripts/lesson-check.test.ts:65` and `:69` | the expected error loses `: <value>` | AC-7 |
+| `test/scripts/lesson-hint.test.ts:35`, `:44`, `:58` and `:70` | the same; in `:58` two equal lines, which still give one hint | AC-7 |
 | `test/docs/github-route-docs.test.ts:159` and `:164` | the literal search and view | R2, R3 |
-| `test/hooks/rolhek-github-route-leerpunt-replaced.test.ts:39` and `:41` | the literal search and view | R2, R3 |
+| `test/hooks/role-gate-github-route-lesson-replaced.test.ts:39` and `:41` | the literal search and view | R2, R3 |
 | `test/scripts/fixtures/english-conversion/docs/deel-o/fixture.json` (withdrawn), the rows of R1 to R4 | the code spans per row of the card, with `{number, title, user}` and R4 as new span | R1 to R4 |
-| `test/scripts/fixtures/english-conversion/strings/q.json` (withdrawn) | the entries of `leerpunt-check.test.ts` and `leerpunt-hint.test.ts` that start with `unknown value for` get the new text or go | AC-7 |
+| `test/scripts/fixtures/english-conversion/strings/q.json` (withdrawn) | the entries of `lesson-check.test.ts` and `lesson-hint.test.ts` that start with `unknown value for` get the new text or go | AC-7 |
 
-They stay unchanged and green: the Dutch lines in `leerpunt-hint.test.ts:52` and `:65`; `issue-leerpunt.test.ts` (AC-11 of that spec, which
+They stay unchanged and green: the Dutch lines in `lesson-hint.test.ts:52` and `:65`; `issue-lesson.test.ts` (AC-11 of that spec, which
 proves the change in `named`); `deliver/AC-27`; `retro/AC-14`; `test/rails/skill-sharpen-skill.test.ts`, which runs R7 to R9 through the role
-gate; and the examples in `rolhek-lezen.test.ts` and `rolhek-github-route-reads.test.ts`, which show what the gate allows.
+gate; and the examples in `role-gate-read.test.ts` and `role-gate-github-route-reads.test.ts`, which show what the gate allows.
 
 Left alone, with the reason:
 
@@ -204,8 +204,8 @@ touched: migrations, policies, permissions. The jq filters widen nothing in the 
 
 - The tester writes the three new test files first; the main session changes the existing tests of the table. The new ones fail on assertions, not on imports, because no
   module is new.
-- Tests: `pnpm exec vitest run` with the three new files, the tests in the table, `test/scripts/issue-leerpunt.test.ts`,
-  `test/rails/skill-sharpen-skill.test.ts`, `test/hooks/rolhek-lezen.test.ts`, `test/docs/english-docs-operations-o.test.ts` (withdrawn),
+- Tests: `pnpm exec vitest run` with the three new files, the tests in the table, `test/scripts/issue-lesson.test.ts`,
+  `test/rails/skill-sharpen-skill.test.ts`, `test/hooks/role-gate-read.test.ts`, `test/docs/english-docs-operations-o.test.ts` (withdrawn),
   `test/docs/english-docs-operations-p.test.ts` (withdrawn) and `test/scripts/english-strings-q.test.ts` (withdrawn).
 - Checks: `pnpm ratchet` (runs `check-docs` too), `pnpm lint`, `pnpm typecheck`.
 - The edit in `.claude/skills/skill-sharpen/SKILL.md` is made with Edit in the main session, with the owner's approval; the sandbox and

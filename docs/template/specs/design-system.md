@@ -110,7 +110,7 @@ Decisions of the owner (2026-10-10, passed on by the coordinator): for every que
 - `e2e/start-screens.spec.ts`, test "themaschakelaar in de topbalk … lokaal een link naar het design system" — "lokaal" is dropped in name and behavior.
 - `src/web/dev/design-system-page.test.tsx` — moves to `src/web/features/design-system/`; content the same.
 - `src/core/shared/permissions.test-helper.ts` — one line `'design-system:read': ['admin']` in `kitExpected`.
-- `test/rails/catalogus.test.ts` — only if it pins the path of the catalog or the exception list.
+- `test/rails/catalog.test.ts` — only if it pins the path of the catalog or the exception list.
 
 ## Acceptance criteria
 
@@ -139,7 +139,7 @@ screen examples use `preview` so as not to create extra landmarks or document ti
   Test: `src/web/routes.test.tsx`
 - **design-system/AC-9** — Given `pnpm check:catalogus`, then it discovers all components in both UI folders, requires public barrel exports
   and reachable examples with finite string variants on `src/web/features/design-system/`, without exceptions. The existing AppShell
-  and providers count through their render path; a title, import or unused example does not count. Test: `test/rails/catalogus.test.ts`
+  and providers count through their render path; a title, import or unused example does not count. Test: `test/rails/catalog.test.ts`
 - **design-system/AC-10** — Given `/design-system` opened by an admin with MFA, then the page makes no call at all to `/api/`
   beyond what the AppShell itself already does (`/api/me`). Test: `e2e/design-system.spec.ts`
 

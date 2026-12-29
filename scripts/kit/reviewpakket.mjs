@@ -7,7 +7,7 @@
 // its `guard files touched` line always runs from the merge base with origin/main (spec guard-shrink/AC-13).
 // Generated files are only in Stat, with a line `Weggelaten …` (OV-5).
 // Refs are validated before use (no leading `-`, no shell characters, `git rev-parse --verify`); git always runs via
-// execFileSync without a shell. Tested in test/scripts/reviewpakket.test.ts.
+// execFileSync without a shell. Tested in test/scripts/review-package.test.ts.
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';

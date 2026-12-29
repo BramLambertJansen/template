@@ -40,7 +40,7 @@ n/a — no external service.
 - `.github/workflows/ci.yml`, `gate-fast-part` and `gate-slow-part`: checkout, toolchain, pnpm store, cage, runner.
 - `scripts/kit/basis.mjs`, `vergelijkingsbasis()`: the comparison base, red without one.
 - `scripts/runner.sh`, suite `db`: a second service runs also after a red first one.
-- `test/rails/ci-in-delen.test.ts`: real Vitest runs from a test, and reading one job from the workflow file.
+- `test/rails/ci-in-parts.test.ts`: real Vitest runs from a test, and reading one job from the workflow file.
 
 ## Reuse and UX
 

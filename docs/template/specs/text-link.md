@@ -41,7 +41,7 @@ n/a — no API route, permission, error code, migration, provider or dependency.
   kit's focus ring, `inline-flex items-center min-h-control` and `self-start` (does not stretch in a flex column).
   Test: `src/core/web/ui/text-link.test.tsx`
 - **text-link/AC-4** — The link color `--primary` reaches 4,5:1 on `--background` and on `--card`, in light and dark, also in
-  the example themes. Test: `test/ui/contrast.test.ts`, `test/ui/contrast-themas.test.ts`
+  the example themes. Test: `test/ui/contrast.test.ts`, `test/ui/contrast-themes.test.ts`
 - **text-link/AC-5** — TextLink is in the barrel `src/web/ui/kit.ts` and has an example on `/design-system`
   (section Acties, `example-text-link`). Test: `src/web/features/design-system/text-link-example.test.tsx`
 - **text-link/AC-6** — In the browser the example on `/design-system` is at least 44 px high (measured with

@@ -29,7 +29,7 @@ decided beforehand:
 
 Current state, checked while writing:
 
-- The font guard is a pure function in a test (`fontGuard` in `test/ui/semantische-tokens.test.ts`, AC-7 of
+- The font guard is a pure function in a test (`fontGuard` in `test/ui/semantic-tokens.test.ts`, AC-7 of
   semantische-tokens): no external `url(`/`@import url(`, only relative `.woff2` in `@font-face`, and next to each woff2 a
   `LICENSE*`/`OFL*`. The docs are in `docs/ui-kit-basics.md`, section "Theme and tokens".
 - `test/ui/contrast.test.ts` and `test/ui/contrast-status.test.ts` read `theme.css`: an app colour with too little
@@ -203,12 +203,12 @@ n/a — no external service; a URL as design source is only read.
 - `.claude/skills/new-screen/SKILL.md` — numbered build steps with evidence at the end.
 - `.claude/agents/reviewer.md` — section "Spec review mode" as the shape for "UX mode"; report under `## Bevindingen`.
 - `test/rails/security-review-skill.test.ts` — text test on a skill and its front matter.
-- `test/rails/opleveren-skill.test.ts` — `test.each` over terms the skill must name.
+- `test/rails/deliver-skill-text.test.ts` — `test.each` over terms the skill must name.
 - `test/hooks/agents.test.ts` — front matter of the reviewer (stays green unchanged).
 - `scripts/kit/feiten.mjs` — CLI with lazy import and exports for tests.
-- `test/scripts/feiten-tokens.test.ts` — test on a kit script with fixtures.
+- `test/scripts/facts-tokens.test.ts` — test on a kit script with fixtures.
 - `e2e/semantische-tokens.spec.ts` — e2e in the runner of `pnpm ui:check`.
-- `test/ui/semantische-tokens.test.ts` — `fontGuard`, which the skill refers to.
+- `test/ui/semantic-tokens.test.ts` — `fontGuard`, which the skill refers to.
 - `src/core/web/account/accounts/accounts-page.tsx` — golden path (`docs/gouden-pad.md`): the reference screen for consistency
   in the UX checklist; unchanged.
 
@@ -237,29 +237,29 @@ Every AC id is in the test name. "Text test" means: the test reads the file and 
 - **ontwerp-overnemen/AC-1** — `.claude/skills/adopt-design/SKILL.md` exists, with front matter
   `name: adopt-design`, a `description` of at least 40 characters that names "HTML", "URL" and "image", and at most
   200 lines. A fixture without `name`, or with 201 lines, makes the same check function fail.
-  Test: `test/rails/ontwerp-overnemen-skill.test.ts`
+  Test: `test/rails/adopt-design-skill.test.ts`
 - **ontwerp-overnemen/AC-5** — `docs/ontwerp/_template.md` holds the headings `## Source`, `## Tokens`, `## Components`,
   `## Proposed variants`, `## Fonts` and `## Deliberately left out`, in that order. `pnpm ratchet` is green, so every
-  path in backticks in the skill exists (check-docs). Test: `test/rails/ontwerp-overnemen-skill.test.ts`
+  path in backticks in the skill exists (check-docs). Test: `test/rails/adopt-design-skill.test.ts`
 - **ontwerp-overnemen/AC-6** — `parseArgs`:
   - refuses with exit code 2 and the literal message: no source, an unknown flag, a `--naam` such as `../x` or `Bron`,
     and a source with `http:`, `file:` or `ftp:`;
   - accepts `voorbeeld.html --naam mijn-bron` and `https://example.com --naam ex --js`, with
-    `.runner-output/ontwerp/<naam>/` as the default `--uit`. Test: `test/scripts/ontwerp-meten.test.ts`
+    `.runner-output/ontwerp/<naam>/` as the default `--uit`. Test: `test/scripts/measure-design.test.ts`
 - **ontwerp-overnemen/AC-7** — `naarOklch`:
   - `#ffffff` → `oklch(1 0 0)` and `rgb(0, 0, 0)` → `oklch(0 0 0)`;
   - `rgb(29, 78, 216)` within 0.002 of a reference value from the OKLab formula;
   - `rgba(255, 0, 0, 0.5)` ends in `/ 0.5`;
-  - `rgba(0, 0, 0, 0)` and `transparent` give `null`. Test: `test/scripts/ontwerp-meten.test.ts`
+  - `rgba(0, 0, 0, 0)` and `transparent` give `null`. Test: `test/scripts/measure-design.test.ts`
 - **ontwerp-overnemen/AC-8** — `vatStijlenSamen` on a fixture with computed styles:
   - counts colours separately for text, surface and border, sorts by `aantal` and then `waarde`, and leaves out
     transparent;
   - converts `16px` to `1rem` and `"Inter", sans-serif` to `Inter, sans-serif`;
   - gives spacing and radii without duplicate values;
-  - gives the same output for input in a different order. Test: `test/scripts/ontwerp-meten.test.ts`
+  - gives the same output for input in a different order. Test: `test/scripts/measure-design.test.ts`
 - **ontwerp-overnemen/AC-9** — `uitvoerToegestaan` with an injected `isGenegeerd` refuses a folder that is not ignored,
   with the literal message. The CLI with a launcher that fails ends with exit code 3 and the message "No Chromium …",
-  and writes no file. Test: `test/scripts/ontwerp-meten.test.ts`
+  and writes no file. Test: `test/scripts/measure-design.test.ts`
 - **ontwerp-overnemen/AC-10** — e2e in `pnpm ui:check` (`e2e/ontwerp-meten.spec.ts`, fixture
   `e2e/fixtures/ontwerp-voorbeeld.html` with a known colour, family, radius, a `<script>` that changes the background and
   an `<img>` pointing to an external URL):
@@ -267,18 +267,18 @@ Every AC id is in the test name. "Text test" means: the test reads the file and 
     `oklch`, that family and that radius in `rem`;
   - the external URL is listed under `geblokkeerd`;
   - a hidden file, or a file in a hidden folder, beside the source is refused;
-  - the background from the script does not appear, and with `--js` it does. Test: `test/scripts/ontwerp-meten.test.ts`
+  - the background from the script does not appear, and with `--js` it does. Test: `test/scripts/measure-design.test.ts`
 
 **5b — UX mode**
 
 - **ontwerp-overnemen/AC-11** — Text test: `.claude/agents/reviewer.md` has the heading `## UX mode` after
   `## Spec review mode`. That section names `.claude/review/ux.md` and `docs/ontwerp/`; that file names the terms of the eight
   checklist points (hierarchy, rhythm, consistency, empty, loading, error, 44 px, focus, text, reference), `375`, `1280` and the literal sentence
-  "UX zonder screenshots: alleen op code getoetst". Test: `test/rails/reviewer-ux-modus.test.ts`
+  "UX zonder screenshots: alleen op code getoetst". Test: `test/rails/reviewer-ux-mode.test.ts`
 - **ontwerp-overnemen/AC-12** — `test/hooks/agents.test.ts` stays green unchanged: `tools` is still
   `Read, Grep, Glob, Bash` and `## Bevindingen` is in it. That the reviewer in UX mode writes nothing and runs no script
   outside his read list is enforced by that tools list and the role gate (`REVIEWER_COMMANDS` in
-  `rails/hooks/lib/rolhek.mjs`). Test: `test/rails/reviewer-ux-modus.test.ts`
+  `rails/hooks/lib/rolhek.mjs`). Test: `test/rails/reviewer-ux-mode.test.ts`
 - **ontwerp-overnemen/AC-13** — e2e (`e2e/ontwerp-ux.spec.ts`): `uxScreenshot(page, testInfo, 'design-system')` on
   `/design-system` writes `ux-design-system-375.png` and `ux-design-system-1280.png` (not empty) in
   `testInfo.outputPath()`, and afterwards the viewport is as it was. `e2e/support/axe.ts` is not in the diff.
@@ -325,9 +325,9 @@ Every AC id is in the test name. "Text test" means: the test reads the file and 
 ## Test plan
 
 - **Tester, before each build PR, test paths only:**
-  - 5a: `test/rails/ontwerp-overnemen-skill.test.ts` (AC-1 and AC-5), `test/scripts/ontwerp-meten.test.ts` (AC-6 to
+  - 5a: `test/rails/adopt-design-skill.test.ts` (AC-1 and AC-5), `test/scripts/measure-design.test.ts` (AC-6 to
     AC-9), `e2e/ontwerp-meten.spec.ts` with `e2e/fixtures/ontwerp-voorbeeld.html` (AC-10);
-  - 5b: `test/rails/reviewer-ux-modus.test.ts` (AC-11, AC-12), `e2e/support/ux.ts` and `e2e/ontwerp-ux.spec.ts`
+  - 5b: `test/rails/reviewer-ux-mode.test.ts` (AC-11, AC-12), `e2e/support/ux.ts` and `e2e/ontwerp-ux.spec.ts`
     (AC-13).
 - Tests compile and fail on their assertions before the build. `pnpm ui:check` in the runner proves AC-10 and AC-13.
 - Reviewer per PR on `git diff origin/main...HEAD`; in 5b also a dry UX review of an existing screen as a trial. The

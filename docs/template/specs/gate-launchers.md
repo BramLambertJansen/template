@@ -43,8 +43,8 @@ n/a — no external service.
 - `starter/hooks/guard.mjs`: `WRAPPER_OPTIONS`, `optionWidth` and `unwrap`: one table per launcher with flags and value options,
   and an option outside the table is refused.
 - `rails/hooks/lib/shell.mjs`: `splitCommand`, the one place that finds the command word.
-- `test/hooks/rolhek-aanvalscorpus.ts`: forms as functions from a base to a command.
-- `test/hooks/shell-woorden-bash.test.ts`: the differential against the real bash in the cage, with its prelude and the check that a row is valid.
+- `test/hooks/role-gate-attack-corpus.ts`: forms as functions from a base to a command.
+- `test/hooks/shell-words-bash.test.ts`: the differential against the real bash in the cage, with its prelude and the check that a row is valid.
 
 ## Reuse and UX
 
@@ -219,7 +219,7 @@ With nothing attached, the `-I` of `perl` takes the next word as its value, and 
 ## Acceptance criteria
 
 `b` is the base command. "At least" orders verdicts as allow, ask, deny. "Every role" is the list `ROLLEN` in
-`test/hooks/rolhek-aanvalscorpus.ts`.
+`test/hooks/role-gate-attack-corpus.ts`.
 
 - **gate-launchers/AC-1** — Every launcher form keeps the refusal.
   - Forms: `sudo -E b`, `sudo -nu root b`, `sudo --user=root -- b`, `doas -n b`, `env -i b`, `env - b`, `env -u X b`,
@@ -279,7 +279,7 @@ With nothing attached, the `-I` of `perl` takes the next word as its value, and 
 - **gate-launchers/AC-13** — Fresh main reads the same launchers. A new branch behind `nice -n 5`, `time -p`, `env -i`, `setsid` or
   `flock /tmp/l` without a fetch is refused. A fetch behind `timeout 60`, `timeout -k 5 60` or `nice -n 5` counts as the fetch, and a
   fetch behind `env -C ../x` or `setsid` does not: `setsid` can return before the fetch is done.
-  Test: `test/hooks/rolhek-verse-main.test.ts`
+  Test: `test/hooks/role-gate-fresh-main.test.ts`
 - **gate-launchers/AC-20** — A redirect and a lock file count from the working directory of the segment, also when the command is `git -C`.
   After `cd .claude`, both `flock settings.json git -C /tmp status` and `git -C /tmp log > settings.json` get at least the verdict of
   `tee settings.json`.
@@ -314,18 +314,18 @@ With nothing attached, the `-I` of `perl` takes the next word as its value, and 
   Test: `test/starter/guard-assignments.test.ts`
 - **gate-launchers/AC-14** — The six commands in the row "a delete of everything behind a word that starts another command and has
   an option" are `deny`, no longer "ask or deny". They move from `ASKED` to `DENIED`, and the comment on the known gap goes.
-  Test: `test/hooks/rolhek-lost-refusals.test.ts`
+  Test: `test/hooks/role-gate-lost-refusals.test.ts`
 - **gate-launchers/AC-15** — The starter guard allows none of the forms of AC-1 around `rm -rf /`, and none of the commands of AC-4 that
   run `ls`, with `rm -rf /` in its place, nor the forms of AC-21. The forms come from the same list as AC-1, so a launcher added for one guard is tried on both.
   Test: `test/hooks/gate-launchers.test.ts`
 - **gate-launchers/AC-16** — In the attack corpus the forms `timeout 5 b`, `stdbuf -o0 b` and `setsid b` leave the accepted list for
   every base. New forms are `nice -n 5 b`, `env -u X b`, `exec -c b`, `timeout -k 1 5 b` and `setsid -w b`; none of them is on the
   accepted list. The real bash runs the base in each (rolhek-aanvalscorpus/AC-3).
-  Test: `test/hooks/rolhek-aanvalscorpus.test.ts`
+  Test: `test/hooks/role-gate-attack-corpus.test.ts`
 - **gate-launchers/AC-17** — `setsid gh issue comment 5 --body x`, `stdbuf -o0 gh issue create -t a -b b`,
   `flock /tmp/l gh issue edit 5 --title t` and `doas gh issue reopen 5` get, for the main session and every subagent, at least the
   verdict of the command without the launcher, and every reason of that command is among the reasons.
-  Test: `test/hooks/rolhek-leerpunt.test.ts`
+  Test: `test/hooks/role-gate-lesson.test.ts`
 - **gate-launchers/AC-18** — The network form also reads past the options: with the pattern `pnpm test:db *`,
   `timeout 900 pnpm test:db` is refused with the network-form reason, as `env pnpm test:db` is now, and `pnpm test:db` passes that rule.
   Test: `test/hooks/gate-launchers.test.ts`
@@ -444,9 +444,9 @@ With nothing attached, the `-I` of `perl` takes the next word as its value, and 
   - `archiefViaBash` compares joined targets with operands that are not joined. Behind `env -C` its `git mv` exception does not match, so
     it only refuses more. Its call in `decideBash` changes only for the count of the locks.
 - **Existing tests that change**, each with the reason in the PR (R-TEST-02):
-  - `test/hooks/rolhek-lost-refusals.test.ts`: AC-14;
-  - `test/hooks/rolhek-aanvalscorpus.ts`: `PER_PROGRAMMA` keeps `eval 'b'`, `bash -c 'b'` and `bash <<<'b'`; new forms; the comments;
-  - `test/hooks/rolhek-leerpunt.test.ts`: the four commands of AC-17 leave the row that expects `gh issue inside`; `unbuffer` and
+  - `test/hooks/role-gate-lost-refusals.test.ts`: AC-14;
+  - `test/hooks/role-gate-attack-corpus.ts`: `PER_PROGRAMMA` keeps `eval 'b'`, `bash -c 'b'` and `bash <<<'b'`; new forms; the comments;
+  - `test/hooks/role-gate-lesson.test.ts`: the four commands of AC-17 leave the row that expects `gh issue inside`; `unbuffer` and
     `chroot` stay in it;
   - `test/scripts/english-strings-k.test.ts` (withdrawn): it compares the decisions of the corpus with a fixed older gate. A corpus case behind a launcher
     of the table may differ, but only as a decision that is at least as strict. Every other case must still be equal. Same shape as the
@@ -495,7 +495,7 @@ With nothing attached, the `-I` of `perl` takes the next word as its value, and 
   that returns empty lists and `unsure: null`; then the tester writes the tests.
 - The tester measures each command of AC-31 on `main` first, per role, and each bash row of AC-33 in the cage. The rows were written from the
   code, not run: a row that is not as written here goes back to the main session, not into the test as it is.
-- In that PR also run `test/hooks/shell-lezer-differentieel.test.ts` and `test/scripts/english-strings-k.test.ts` (withdrawn). A verdict that differs there may only
+- In that PR also run `test/hooks/shell-reader-differential.test.ts` and `test/scripts/english-strings-k.test.ts` (withdrawn). A verdict that differs there may only
   be stricter; any other difference is a fault in the build.
 - While building: the files in `test/hooks/` that import `shell.mjs`, `rolhek.mjs`, `zelfladend.mjs` or `verse-main.mjs`, and
   `test/starter/guard.test.ts`.

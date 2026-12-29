@@ -107,22 +107,22 @@ Entry points: `collect` on a temporary directory, `report` and `render`.
   exactly the rows `model-a` (2 calls), `model-b` (1 call) and `unknown` (1 call), in that order (not the first-seen order),
   no row for `model-z` or `<synthetic>`, each row with the input plus cache creation, cache read and output of its own
   messages (`a1` counted once, from its first line), and the rows sum to the main role's totals. Test:
-  `test/rails/meting-tokens-model.test.ts`
+  `test/rails/metrics-tokens-model.test.ts`
 - **tokens-per-model/AC-2** — Given a directory with that main transcript, a developer subagent transcript on `model-b` and
   a reviewer subagent transcript with one message on `model-b` and then one on `Model-C` (subagent message ids not used in
   the main transcript, since `seen` is shared over the run), when `collect` and `report` run,
   then the developer's `perModel` holds only its own `model-b` row, the main role's rows are those of AC-1, and the
   reviewer's rows are `Model-C`, then `model-b` (equal calls, code-unit order; first-seen order and `localeCompare` both
-  give the reverse). Test: `test/rails/meting-tokens-model.test.ts`
+  give the reverse). Test: `test/rails/metrics-tokens-model.test.ts`
 - **tokens-per-model/AC-3** — Given the directory of AC-2 with token numbers chosen so that every cell of the per-model
   table differs as rendered (at least 1M for input plus cache creation and cache read, at least 1K for output), when the text output is
   rendered, then after the role table it holds the line `Tokens per model:`, the header of Reuse and UX and exactly the
   expected rows, per role and model in the order of Reuse and UX with the number format of the role table. Test:
-  `test/rails/meting-tokens-model.test.ts`
+  `test/rails/metrics-tokens-model.test.ts`
 - **tokens-per-model/AC-4** — Given the directory of AC-2, when the JSON output is produced, then every role has
   `perModel` directly after `models`, and every row has exactly the keys `model`, `calls`, `inputAndCacheCreation`,
   `cacheRead`, `output`, `cost` in that order. The top-level shape stays pinned by the existing test in
-  `test/rails/meting-tokens.test.ts`, which gains `cost` after `total`. Test: `test/rails/meting-tokens-model.test.ts`
+  `test/rails/metrics-tokens.test.ts`, which gains `cost` after `total`. Test: `test/rails/metrics-tokens-model.test.ts`
 - **tokens-per-model/AC-5** — Given the usage of two real calls of 23 December 2026 (one on Sonnet 5.6, one on Opus 5.6, each
   with a 1-hour cache write), when the cost is computed, then each total equals the `total_cost_usd` Claude Code gave, to 9
   decimals: Sonnet with 4 input, 35,263 write, 63,960 read and 66 output tokens $0.148116, Opus with 4, 34,914, 63,611 and 73
@@ -136,7 +136,7 @@ Entry points: `collect` on a temporary directory, `report` and `render`.
   row and the total line are exactly those of Reuse and UX (`?` for the model without a price, `+ ?` for the partly priced
   ones), the JSON holds the same amounts to 6 decimals, the row without a price has `null` amounts, and a repeated message id
   adds no cost. Without any call: only the header of the table, and `cost $0.00 at list price`. Test:
-  `test/rails/meting-tokens-cost.test.ts`
+  `test/rails/metrics-tokens-cost.test.ts`
 
 ## Edge cases
 
@@ -152,13 +152,13 @@ Entry points: `collect` on a temporary directory, `report` and `render`.
 ## Also affects
 
 - `scripts/kit/meting-tokens.mjs` (header comment, `HELP`, `Role` typedef, `newRole`, `countUsage`, `report`, `render`);
-  `test/rails/meting-tokens-model.test.ts` (new file). The tests in `test/rails/meting-tokens-mix.test.ts` stay unchanged and green.
+  `test/rails/metrics-tokens-model.test.ts` (new file). The tests in `test/rails/metrics-tokens-mix.test.ts` stay unchanged and green.
 - Cost (23 December 2026): `scripts/kit/token-prices.mjs` (new; the prices and the cost of one call), `scripts/kit/token-cost.mjs`
   (new; sums, table and total text, exported `costHeading`, `costTable`, `costText`), `scripts/kit/meting-tokens.mjs`,
   `scripts/kit/retro.mjs` (spec `retro`, AC-3). `Input+create` stays one column in the token tables (OV-1); only the cost
   splits input from cache write. Existing tests change because the behaviour does: the no-cost assertions of
-  `meting-tokens-model.test.ts` and `retro.test.ts` go, and `retro.test.ts` expects the cost lines; the shape tests of
-  `meting-tokens.test.ts` and of AC-4 gain `cost`; AC-1 and AC-2 compare the token keys only; in AC-3 the cost line follows the
+  `metrics-tokens-model.test.ts` and `retro.test.ts` go, and `retro.test.ts` expects the cost lines; the shape tests of
+  `metrics-tokens.test.ts` and of AC-4 gain `cost`; AC-1 and AC-2 compare the token keys only; in AC-3 the cost line follows the
   token table.
 - `docs/operations/token-baseline.md`, "What can be measured where" and "How it is measured": per-model split, and
   `pnpm meting --branch` for prompts and CI rounds.

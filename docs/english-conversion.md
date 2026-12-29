@@ -171,21 +171,21 @@ order after it). Closed by #1177.
 
 - [x] `docs/framework.md`, `AGENTS.md`, `CLAUDE.md`, `docs/dod.md`, `.claude/agents/`, `.claude/rules/`, `.claude/skills/`,
       each with B1–B3 and G3; the budgets of R-DOC-01 hold (deel A to G below,
-      `test/rails/leesbudget-instructies.test.ts`, `test/rails/leesbudget.test.ts`, checks `check-docs` and `doc-refs`).
+      `test/rails/reading-budget-instructions.test.ts`, `test/rails/reading-budget.test.ts`, checks `check-docs` and `doc-refs`).
 
 Each PR ticks its own line with the test file that proves it; the last part also ticks the phase box.
 
 - [x] Deel A: the strict channel `doc-refs` of `pnpm ratchet` (`scripts/kit/doc-refs.mjs`, B3): a link fragment or
       quoted section name that resolved at the merge-base keeps resolving; and the guard against Dutch creeping back
       into a translated source (`test/scripts/doc-refs.test.ts`).
-- [x] Deel B: `docs/framework.md` and `.claude/rules/*.md` together (`test/rails/leesbudget-instructies.test.ts`,
-      `test/rails/opleveren-skill.test.ts`, `test/docs/cloud-pr-route.test.ts`).
-- [x] Deel C: `AGENTS.md` and `CLAUDE.md` (`test/rails/leerpunt-bijwerken-docs.test.ts`).
-- [x] Deel D: `docs/dod.md` (`test/rails/vereiste-checks.test.ts`).
+- [x] Deel B: `docs/framework.md` and `.claude/rules/*.md` together (`test/rails/reading-budget-instructions.test.ts`,
+      `test/rails/deliver-skill-text.test.ts`, `test/docs/cloud-pr-route.test.ts`).
+- [x] Deel C: `AGENTS.md` and `CLAUDE.md` (`test/rails/lesson-update-docs.test.ts`).
+- [x] Deel D: `docs/dod.md` (`test/rails/required-checks.test.ts`).
 - [x] Deel E: `.claude/agents/*.md` (`test/hooks/agents.test.ts`).
 - [x] Deel F: the skills `migratie`, `nieuw-component`, `nieuw-route`, `nieuw-scherm`, `nieuwe-koppeling`,
       `ontwerp-overnemen`, `security-review` and `spec` (`test/rails/security-review-skill.test.ts`).
-- [x] Deel G: the skill `opleveren` (`test/rails/opleveren-skill.test.ts`).
+- [x] Deel G: the skill `opleveren` (`test/rails/deliver-skill-text.test.ts`).
 
 ### R-id rename
 
@@ -241,9 +241,9 @@ rename PR is merged on `main`; deel A merges before deel T, deel B before deel C
 Each PR ticks its own line with the test file that proves it; the last part also ticks the phase boxes.
 
 - [x] Deel A: `changelog-behoud` accepts a translated released section (B1, B2, a translation out of Dutch)
-      (`test/rails/changelog-behoud.test.ts`).
+      (`test/rails/changelog-retention.test.ts`).
 - [x] Deel B: English equivalents of the folder-wide assertions on specs and ADRs
-      (`test/rails/gebouwd-zonder-nummer.test.ts`; the other test went with ADR 0100 point 4).
+      (`test/rails/built-without-number.test.ts`; the other test went with ADR 0100 point 4).
 - [x] Deel C: ADRs `0039` to `0063`.
 - [x] Deel D: ADRs `0064` to `0092`.
 - [x] Deel E: ADRs from `0093` to the end.
@@ -254,12 +254,12 @@ Each PR ticks its own line with the test file that proves it; the last part also
 - [x] Deel J: specs `gedragsbaseline.md` to `lijstpagina.md`.
 - [x] Deel K: specs `mail-outbox.md` to `pnpm-sandbox-installatie.md`.
 - [x] Deel L: specs `privacy.md` to `rolhek-vooraf.md`.
-- [x] Deel M: specs `rolhek-weigerroute.md` to `suite-volgt-contract.md` (`test/rails/gebouwd-zonder-nummer.test.ts`).
+- [x] Deel M: specs `rolhek-weigerroute.md` to `suite-volgt-contract.md` (`test/rails/built-without-number.test.ts`).
 - [x] Deel N: specs from `template-release.md` to the end.
 - [x] Deel O: `docs/operations/agent-doorloop.md`, `recepten.md`, `review-checklists.md`.
 - [x] Deel P: the other `docs/operations/*.md`.
 - [x] Deel Q: UI docs.
-- [x] Deel R: `docs/roadmap.md` (`test/rails/meting-stuurt-leespad.test.ts`).
+- [x] Deel R: `docs/roadmap.md` (`test/rails/metrics-steer-reading-path.test.ts`).
 - [x] Deel S: English summary of `docs/roadmap-archief.md` (`docs/reviews/` was removed on 2026-12-18).
 - [x] Deel T: `docs/template-changelog.md`, `docs/template-changelog.d/README.md`, `CHANGELOG.md`.
 - [x] Deel U: `docs/gouden-pad.md`, `docs/README.md`, `docs/app-naslag.md`, the intro of `docs/normen-vervallen.md`.
@@ -294,17 +294,17 @@ Each PR ticks its own line with its PR number; the last part also ticks the phas
 - [x] Part J: `scripts/kit` from `new-resource.mjs` to the end, 27 files, 587 units.
 - [x] Part K: the role gate in `rails/hooks/lib`.
 - [x] Part L: the other `rails/hooks`, `rails/eslint`, `.claude/hooks` (34 files, 416 units at `eed26b95`).
-- [x] Part M: `test/hooks`, first half, up to and including the boundary `test/hooks/rolhek-logscript.test.ts`, 51 files,
+- [x] Part M: `test/hooks`, first half, up to and including the boundary `test/hooks/role-gate-log-script.test.ts`, 51 files,
       534 units.
-- [x] Part N: `test/hooks`, second half, the files after the boundary `test/hooks/rolhek-logscript.test.ts` of part M,
+- [x] Part N: `test/hooks`, second half, the files after the boundary `test/hooks/role-gate-log-script.test.ts` of part M,
       63 files, 528 units.
 - [x] Part O: `test/rails`, first half, up to and including the boundary `test/rails/eslint.test.ts`, 87 files, 632
       units.
 - [x] Part P: `test/rails`, second half, the files after the boundary `test/rails/eslint.test.ts` of part O, 87 files,
       613 units.
-- [x] Part Q: `test/scripts`, first half, up to and including the boundary `test/scripts/nieuwe-app-kit.ts`, 72 files,
+- [x] Part Q: `test/scripts`, first half, up to and including the boundary `test/scripts/new-app-kit.ts`, 72 files,
       598 units.
-- [x] Part R: `test/scripts`, second half, the files after the boundary `test/scripts/nieuwe-app-kit.ts` of part Q, 49
+- [x] Part R: `test/scripts`, second half, the files after the boundary `test/scripts/new-app-kit.ts` of part Q, 49
       files, 542 units.
 - [x] Part S: `test/security`, `test/api`, 36 files, 533 units.
 - [x] Part T: the other `test/` directories, 90 files, 596 units.
@@ -322,7 +322,7 @@ the templates.
 - [x] The spec templates `docs/specs/_template.md`, `docs/specs/_mini.md` and `scripts/kit/templates/spec.md.tmpl`
       together with the three tests that pin their headings, in one PR with owner approval.
 - [x] The other templates `docs/adr/_template.md`, `docs/ontwerp/_template.md` (its headings are pinned by
-      `test/rails/ontwerp-overnemen-skill.test.ts`) and `.github/pull_request_template.md` (read by the lesson scripts),
+      `test/rails/adopt-design-skill.test.ts`) and `.github/pull_request_template.md` (read by the lesson scripts),
       moved here from phase 4 (owner, 2026-12-06).
 - [x] Translate the visible text of the lesson issue form in `.github/ISSUE_TEMPLATE/leerpunt.yml`, including the form
       name, title prefix, descriptions, field labels and dropdown options. Prove that the lesson scripts read a
@@ -356,17 +356,17 @@ a separate `recall:` line on stderr. Check these candidates against the part’s
 - [x] Part K: the role gate in `rails/hooks/lib` (A6).
 - [x] Part L: the other `rails/hooks`, `rails/eslint`, `.claude/hooks`; 30 files at base eb57d97, 552 `string` and 0
       `testName` units.
-- [x] Part M: `test/hooks` up to and including `test/hooks/rolhek-logscript.test.ts`; 56 files at base 14804fb, 1272
+- [x] Part M: `test/hooks` up to and including `test/hooks/role-gate-log-script.test.ts`; 56 files at base 14804fb, 1272
       `string` and 890 `testName` units.
-- [x] Part N: `test/hooks` after `test/hooks/rolhek-logscript.test.ts`; 62 files at base 624552a, 637 `string` and
+- [x] Part N: `test/hooks` after `test/hooks/role-gate-log-script.test.ts`; 62 files at base 624552a, 637 `string` and
       872 `testName` units.
 - [x] Part O: `test/rails` up to and including `test/rails/eslint.test.ts`, without `test/rails/fixtures/`; 91 files at
       base 3770672, 1123 `string` and 1009 `testName` units.
 - [x] Part P: `test/rails` after `test/rails/eslint.test.ts`, without `test/rails/fixtures/`; 95 files at base 41852f6, 642
       `string` and 996 `testName` units.
-- [x] Part Q: `test/scripts` up to and including `test/scripts/nieuwe-app-kit.ts`; 106 files at base dca583f, 867
+- [x] Part Q: `test/scripts` up to and including `test/scripts/new-app-kit.ts`; 106 files at base dca583f, 867
       `string` and 885 `testName` units.
-- [x] Part R: `test/scripts` after `test/scripts/nieuwe-app-kit.ts`; 58 files at base 3770672, 1202 `string` and 697
+- [x] Part R: `test/scripts` after `test/scripts/new-app-kit.ts`; 58 files at base 3770672, 1202 `string` and 697
       `testName` units.
 - [x] Part S: `test/security`, `test/api`, 44 files, 617 `string` and 541 `testName` units at base 648049a.
 - [x] Part T: the other `test/` directories; 117 files at base e60eb57, 255 `string` and 534 `testName` units and 408

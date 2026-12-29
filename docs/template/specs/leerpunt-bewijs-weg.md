@@ -49,7 +49,7 @@ n/a — no external service. The required checks in the GitHub ruleset change th
 
 ## Copy the shape of
 
-- `test/hooks/effecttoets-weg.test.ts` — the shape of a removal test: a list of removed paths, and the modules that stay are
+- `test/hooks/effect-test-gone.test.ts` — the shape of a removal test: a list of removed paths, and the modules that stay are
   imported and inspected.
 - `docs/template/specs/schaduwmodus-weg.md` — the previous removal in this stage.
 
@@ -89,7 +89,7 @@ running for one more round.
 - **leerpunt-bewijs-weg/AC-2** — Withdrawn by ADR 0100 (point 4: the four lists stay equal through vereiste-checks/AC-1 and `test/scripts/github-ruleset.test.ts`). Was: Given `requiredChecks` in `.claude/decisions.json`, `vereisteChecks` in
   `scripts/kit/gates.mjs`, the payload of `scripts/github-ruleset.sh` and the list in `docs/operations/template-app.md`, when you read
   them, then each holds the same nine checks, without `leerpunt-bewijs`. Test: `test/rails/leerpunt-bewijs-weg.test.ts` (withdrawn),
-  `test/rails/vereiste-checks.test.ts`, `test/scripts/github-ruleset.test.ts`
+  `test/rails/required-checks.test.ts`, `test/scripts/github-ruleset.test.ts`
 - **leerpunt-bewijs-weg/AC-3** — Withdrawn by ADR 0100 (point 4: a finished removal is shown in its own PR). Was: Given the module `scripts/kit/leerpunt.mjs`, when you import it, then it has no export
   `bewijsPlan`, `regelFout`, `scenarioFout`, `soortBewijs`, `plekVan`, `leesVitest`, `metExit`, `runOordeel`, `typeUitslag`,
   `TYPE_LAADFOUT`, `TEKSTTREDEN` or `TEKSTPADEN`, and `leesLeerpuntSectie` returns per line only `{ nummer }`. Test:
@@ -98,7 +98,7 @@ running for one more round.
   a merged PR with a line for that number in `## Leerpunt` or `## Lesson` counts as `bewijs` for every evidence form (test
   path, `no test:`, `metrics:`, `baseline:`, `no baseline:`, in both languages); a line without `step …; evidence …`, or
   after the next `## ` heading, does not count, and a `### ` block does not end the section; a GraphQL response with
-  `errors` or without the asked data throws instead of counting as "no PR". Test: `test/scripts/leerpunt-check.test.ts`
+  `errors` or without the asked data throws instead of counting as "no PR". Test: `test/scripts/lesson-check.test.ts`
 - **leerpunt-bewijs-weg/AC-5** — Withdrawn by ADR 0100 (point 4: a finished removal is shown in its own PR). Was: Changed by retro/AC-14: `evidence <test path>` is only in the PR template, no longer in step 8. The rest stays: Given R-WORK-13 in `docs/framework.md`, step 8 of `.claude/skills/opleveren/SKILL.md` (withdrawn) and
   `docs/operations/gedragsbaseline.md`, when you read them, then none names `leerpunt-bewijs`; R-WORK-13 still names
   `## Leerpunt`, `baseline:`, 0078 and 0107, and step 8 and `.github/pull_request_template.md` still name `## Lesson` with
@@ -138,13 +138,13 @@ running for one more round.
 - Tests, each changed only as far as the removal forces, with this spec as the reason (R-TEST-02). The owner decision covers
   the removed cases:
   - Before `test/scripts/leerpunt-bewijs.test.ts` (withdrawn) goes, its cases for `graphqlData` and for the bounds of the
-    section move to `test/scripts/leerpunt-check.test.ts` (AC-4). Nothing else covers them.
-  - `test/rails/leerpunt-workflow.test.ts`: the evidence-job cases go. The cases for `leerpunt.yml` stay, and those
+    section move to `test/scripts/lesson-check.test.ts` (AC-4). Nothing else covers them.
+  - `test/rails/lesson-workflow.test.ts`: the evidence-job cases go. The cases for `leerpunt.yml` stay, and those
     titled `leerlus-bewijs/AC-3` become `AC-7`.
-  - `test/rails/vereiste-checks.test.ts`, `test/scripts/github-ruleset.test.ts`,
-    `test/scripts/github-ruleset-templateregime.test.ts`, `test/scripts/schrap-documentbewaking-templateregime.test.ts` (withdrawn):
+  - `test/rails/required-checks.test.ts`, `test/scripts/github-ruleset.test.ts`,
+    `test/scripts/github-ruleset-template-regime.test.ts`, `test/scripts/schrap-documentbewaking-templateregime.test.ts` (withdrawn):
     the check name.
-  - `test/scripts/leerlus-herzien.test.ts` (AC-3 and AC-4), `test/scripts/english-strings-z.test.ts` (withdrawn),
+  - `test/scripts/learning-loop-revised.test.ts` (AC-3 and AC-4), `test/scripts/english-strings-z.test.ts` (withdrawn),
     `test/scripts/expand-github.test.ts` (the AC-21 cases, and the `plekVan`, `bewijsPlan` and `scenarioFout` cases and calls
     under its other ACs), `test/scripts/expand-cli.test.ts`: the removed functions and subcommands.
   - Comments in `test/support/absence.ts`, `test/support/negative-table.ts` and their two test files that call the job live. Comments elsewhere
@@ -155,14 +155,14 @@ running for one more round.
   - through the text of this PR: `test/docs/english-docs-adr-d.test.ts` (withdrawn) and `test/docs/rulebook-english.test.ts` (withdrawn) (one more
     `Revised:` line in 0078, 0081 and 0089) and `test/docs/english-docs-specs-j.test.ts` (withdrawn) (withdrawn ACs in its `built` lists);
   - through the removal: `test/scripts/english-comments-i.test.ts` (withdrawn), `-q` and `-v`, `test/scripts/english-strings-i.test.ts` (withdrawn),
-    `-q` and `-v`, and `-p` of both, for the AC ids that leave `leerpunt-workflow.test.ts`; found in the build:
+    `-q` and `-v`, and `-p` of both, for the AC ids that leave `lesson-workflow.test.ts`; found in the build:
     `test/scripts/english-strings-l.test.ts` (withdrawn) (words that left `bilingual.mjs`), `test/scripts/language-detector.test.ts` and
     `test/scripts/parser-keywords-forms.test.ts` (words only the removed parser held). The fixture fields `removed` and
     `droppedAcIds` (schaduwmodus-weg/AC-9) fit here; the comment suites `-q` and `-v` now read `removed` too.
 
   The rest of that data is ticket 25.
 - Floor: `.kit/floor.json` does not change. No floor title names the job. Two floor files change outside their titles:
-  `test/rails/vereiste-checks.test.ts` and `test/scripts/github-ruleset.test.ts`.
+  `test/rails/required-checks.test.ts` and `test/scripts/github-ruleset.test.ts`.
 
 ## Out of scope
 

@@ -98,33 +98,33 @@ temporary directory, AC-5 to AC-7 through `collect`, `report` and `render`.
   `subagent_type`, and their `tool_result` blocks (one with a non-ASCII character, one with an image part), when the mix
   is reported, then it holds one row per key as in Reuse and UX (`Bash pnpm pr:verify`, `Bash git grep`, `Bash sed`,
   `Read docs/operations`, `Read <file name>`, `Agent reviewer`, `Agent`) with the right `results`, `bytes` and `weight`,
-  in the order of Reuse and UX, and the shares add up to 100 within rounding. Test: `test/rails/meting-tokens-mix.test.ts`
+  in the order of Reuse and UX, and the shares add up to 100 within rounding. Test: `test/rails/metrics-tokens-mix.test.ts`
 - **context-mix/AC-2** — Given an assistant message id repeated over three lines, a `<synthetic>` message and an assistant
   line with `isSidechain` true after a result, then each counts as Reuse and UX says (one call, none, none) in that
   result's weight; given a result before a `compact_boundary` line, then its weight counts only the calls before that
-  line; given a result without a matching `tool_use`, then its key is `unknown`. Test: `test/rails/meting-tokens-mix.test.ts`
+  line; given a result without a matching `tool_use`, then its key is `unknown`. Test: `test/rails/metrics-tokens-mix.test.ts`
 - **context-mix/AC-3** — Given a directory with a main transcript and a subagent transcript that both hold tool results,
   then `collect` and `report` put only the main transcript's results in `mainContextMix`; given transcripts without tool
   results, then the text output holds `Main context mix: none` and the JSON an empty array. Test:
-  `test/rails/meting-tokens-mix.test.ts`
+  `test/rails/metrics-tokens-mix.test.ts`
 - **context-mix/AC-4** — Given main tool results with 12 keys, two of them with equal weight, then the text output lists
   exactly 10 rows in the row form and order of Reuse and UX, and the JSON lists all 12; given results that all weigh 0,
-  then the rows show `0%`. Test: `test/rails/meting-tokens-mix.test.ts`
+  then the rows show `0%`. Test: `test/rails/metrics-tokens-mix.test.ts`
 - **context-mix/AC-5** — Given a main transcript with an `Agent`, a `Task` and a `SendMessage` block (one with a
   non-ASCII prompt, one in the second line of a repeated message id) and calls after them, when it is reported, then
   `mainHandover.dispatches` holds the count, bytes and weight of Reuse and UX, the call that holds the block does not
   count in its own weight, a `compact_boundary` ends the weight, a block after the last call weighs 0, and a block id seen in a second file counts once.
-  Test: `test/rails/meting-tokens-handover.test.ts`
+  Test: `test/rails/metrics-tokens-handover.test.ts`
 - **context-mix/AC-6** — Given a main transcript with the `tool_result` of an `Agent` block, a hand-back line, a task
   notification of that block as a `user` line and one as an `attachment` line, and task notifications of a `Bash` block,
   of an unknown id, without an id and in an `attachment` of type `critical_system_reminder`, then `mainHandover.reports`
   counts only the first four with their bytes and weight; a `uuid` seen in a second file counts once, and a new
   notification in a second file that repeats the dispatch block counts, as does every line without a `uuid`; `mainContextMix` is the same as without the hand-back and notification lines.
-  Test: `test/rails/meting-tokens-handover.test.ts`
+  Test: `test/rails/metrics-tokens-handover.test.ts`
 - **context-mix/AC-7** — Given a main transcript with known hand-over weights and cache reads, and a subagent transcript
   with its own `Agent` block, then the shares and the text line are those of Reuse and UX and the subagent's block is not
   counted; given a transcript without hand-over, then the text holds `Main hand-over: none` and the JSON has zeros; given
-  no cache reads, then the shares are 0. Test: `test/rails/meting-tokens-handover.test.ts`
+  no cache reads, then the shares are 0. Test: `test/rails/metrics-tokens-handover.test.ts`
 
 ## Edge cases
 
@@ -140,14 +140,14 @@ temporary directory, AC-5 to AC-7 through `collect`, `report` and `render`.
 ## Also affects
 
 - `scripts/kit/meting-tokens.mjs` (header comment, per-file counting, `collect`, `report`, `render`),
-  `test/rails/meting-tokens-mix.test.ts` (new file: the developer does not edit an existing test file).
+  `test/rails/metrics-tokens-mix.test.ts` (new file: the developer does not edit an existing test file).
 - `docs/operations/token-baseline.md`, "How it is measured": a row for the context mix.
 - `docs/operations/measurements.md`: the list of what `pnpm meting:tokens` shows names the context mix.
 - `docs/plans/backlog/framework-refactor.md`: no change; the owner's B3 text, the developer comparison and the §5
   targets landed on `main` separately and are the plan context of this measurement.
-- The existing test "JSON output has the documented shape" (`test/rails/meting-tokens.test.ts:111`) gains
+- The existing test "JSON output has the documented shape" (`test/rails/metrics-tokens.test.ts:111`) gains
   `mainContextMix`, and with AC-5 to AC-7 `mainHandover`; the reason goes in the PR (R-TEST-02).
-- AC-5 to AC-7: the same script and docs, `test/rails/meting-tokens-handover.test.ts` (new file), the result of the starting
+- AC-5 to AC-7: the same script and docs, `test/rails/metrics-tokens-handover.test.ts` (new file), the result of the starting
   runs and the go or no-go for part B in `docs/operations/token-baseline.md`, a changelog fragment, part A in the ticket
   file, and `.kit/budget.json` (the factory grows; the owner lands it). The starting runs left no transcript files: their
   numbers come once from the session events, with the definitions above, cut at the recorded call count of each run.

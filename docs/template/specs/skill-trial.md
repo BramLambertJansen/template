@@ -34,7 +34,7 @@ n/a — no service of the app. A run is a Claude session started by hand from a 
 ## Copy the shape of
 
 - `test/rails/shared-skills.test.ts`: `plan()` on the real repository, and `read()` that gives an empty text for a missing file.
-- `test/rails/docs-codeblok-rolhek.test.ts`: `decide()` as the main session, on a command from a code block.
+- `test/rails/docs-code-block-role-gate.test.ts`: `decide()` as the main session, on a command from a code block.
 
 ## Reuse and UX
 
@@ -165,12 +165,12 @@ The line form in the PR template, in `opleveren` and in the recipe is `gedragsba
 
 **Existing tests (R-TEST-02, reason in the PR)**
 
-- `test/rails/gedragsbaseline.test.ts:28`: `REGEL_BASELINE` gets the new form; the recipe joins the texts that must hold it; the old form is absent in all three. Reason: ADR 0107 revised.
+- `test/rails/behavior-baseline.test.ts:28`: `REGEL_BASELINE` gets the new form; the recipe joins the texts that must hold it; the old form is absent in all three. Reason: ADR 0107 revised.
 - `test/scripts/english-strings-z.test.ts` (withdrawn): sample values for the new placeholders `<n>` and `<b>`. Same reason.
-- No change: `test/rails/leerpunt-bewijs-weg.test.ts:122` (withdrawn) to `:124`, `test/rails/leerlus-herzien.test.ts`, `test/rails/opleveren-skill.test.ts`, `test/scripts/leerpunt-check.test.ts`,
+- No change: `test/rails/leerpunt-bewijs-weg.test.ts:122` (withdrawn) to `:124`, `test/rails/learning-loop-revised.test.ts`, `test/rails/deliver-skill-text.test.ts`, `test/scripts/lesson-check.test.ts`,
   `test/docs/english-docs-specs-j.test.ts` (withdrawn) (`gedragsbaseline` keeps AC-6 and AC-7 built and AC-1 to AC-5 withdrawn), `test/docs/english-docs-adr-e.test.ts` (withdrawn) and
   `test/docs/english-docs-operations-p.test.ts` (withdrawn) (the recipe has no Dutch outside code and no owner-terminal marker; keep it so).
-- `test/rails/docs-codeblok-rolhek.test.ts` reads each `git` and `node` line in a code block of the recipe and of this spec; the forms above pass.
+- `test/rails/docs-code-block-role-gate.test.ts` reads each `git` and `node` line in a code block of the recipe and of this spec; the forms above pass.
 
 **Paths**
 
@@ -194,7 +194,7 @@ No migration, route, permission or resource: `check:migrations`, `check:secdef`,
 
 ## Test plan
 
-- The `tester` writes `test/rails/skill-trial.test.ts` and changes `test/rails/gedragsbaseline.test.ts` first. AC-1 is red without a task file and AC-3 without the command; AC-2 holds
+- The `tester` writes `test/rails/skill-trial.test.ts` and changes `test/rails/behavior-baseline.test.ts` first. AC-1 is red without a task file and AC-3 without the command; AC-2 holds
   from the start and guards a later change, which its added row proves.
 - `plugins/evals/intake/tasks.md` holds the four tasks tried on 23 December 2026. Their results and the $1.70 go in the PR.
 - One run with the final command and filter, copied from the recipe; its output goes in the PR. The command in

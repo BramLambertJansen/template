@@ -23,7 +23,7 @@ The reviewer walks only the lists of the classes in the diff. Numbers are lesson
 - A negative table runs via `expectNegativeTable` (`rails/negatieve-tabel`, #401); a loop (`for … of`, `forEach`), an expectation column (`toBe(want)`), `null`, `[]`, `!x` or `assert` falls outside it: test it yourself on a true base, and run it against the old code.
 - Two code paths in one AC or brief line: a test per path (#1553); a testable edge case too (#1149).
 - Tests clean up their tmp directories (#396); no absolute ms, but a ratio or a wide margin.
-- A test on code reads the AST (`test/rails/kooi-voorwaarde.test.ts`), no regex over the source (R-CODE-01, #835).
+- A test on code reads the AST (`test/rails/cage-condition.test.ts`), no regex over the source (R-CODE-01, #835).
 
 ## Text checks
 

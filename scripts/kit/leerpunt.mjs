@@ -44,7 +44,7 @@ function unquote(value) {
 }
 
 /**
- * The fields of `.github/ISSUE_TEMPLATE/leerpunt.yml` in the fixed layout that `leerpunt-sjabloon.test.ts` guards: per
+ * The fields of `.github/ISSUE_TEMPLATE/leerpunt.yml` in the fixed layout that `lesson-template.test.ts` guards: per
  * field the label, whether it is mandatory and the options of a choice list. An English label or option is returned in its
  * Dutch form (D2; spec english-conversion-strings, part Z), so a form in either language checks bodies in both.
  * @param {string} text @returns {Field[]}

@@ -139,7 +139,7 @@ export const SAMPLES: readonly Sample[] = [
     signal: 'reviewpakket; build review; the count was 0 while nothing was measured',
     cost: 'Unknown.',
     steps: [
-      'Run `pnpm exec vitest run --project unit test/rails/eslint-klassen-kit.test.ts` where no hook wrote data.',
+      'Run `pnpm exec vitest run --project unit test/rails/eslint-classes-kit.test.ts` where no hook wrote data.',
       'Make the review package again: `refused then retried` is 0.',
     ],
     place: 'Skill',
