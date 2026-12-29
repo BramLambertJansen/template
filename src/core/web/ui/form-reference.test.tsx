@@ -1,3 +1,4 @@
+import { uiTexts } from '../copy/ui.ts';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, test } from 'vitest';
 import { z } from 'zod';
@@ -32,7 +33,9 @@ function show(submit: () => Promise<unknown>) {
 }
 
 function reference(value: string) {
-  return screen.queryByText((_, element) => element?.tagName === 'P' && element.textContent === `Referentie: ${value}`);
+  return screen.queryByText(
+    (_, element) => element?.tagName === 'P' && element.textContent === `${uiTexts.errorReference} ${value}`,
+  );
 }
 
 // The next focusable button or field after `from` in document order (what Tab does).
@@ -54,7 +57,7 @@ describe('Form: foutreferentie', () => {
     expect(text).not.toBeNull();
     expect(alert.contains(text)).toBe(false);
     expect(alert.nextElementSibling?.contains(text)).toBe(true);
-    expect(nextFocusable(alert)).toBe(screen.getByRole('button', { name: 'Referentie kopiëren' }));
+    expect(nextFocusable(alert)).toBe(screen.getByRole('button', { name: uiTexts.copyErrorReference }));
   });
 
   test('foutreferentie/AC-13: een fout die naar een veld gaat, toont nergens een referentie', async () => {
@@ -62,8 +65,8 @@ describe('Form: foutreferentie', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Opslaan' }));
 
     await screen.findByText('Bestaat al.');
-    expect(document.body.textContent).not.toContain('Referentie');
-    expect(screen.queryByRole('button', { name: 'Referentie kopiëren' })).toBeNull();
+    expect(document.body.textContent).not.toContain(uiTexts.errorReference.replace(/:$/, ''));
+    expect(screen.queryByRole('button', { name: uiTexts.copyErrorReference })).toBeNull();
   });
 
   test('foutreferentie/AC-14: opnieuw verzenden met succes wist melding en referentie', async () => {
@@ -80,7 +83,7 @@ describe('Form: foutreferentie', () => {
       expect(screen.queryByText('Er ging iets mis.')).toBeNull();
     });
     expect(reference(id)).toBeNull();
-    expect(screen.queryByRole('button', { name: 'Referentie kopiëren' })).toBeNull();
+    expect(screen.queryByRole('button', { name: uiTexts.copyErrorReference })).toBeNull();
   });
 
   test('foutreferentie/AC-14: opnieuw falen met een andere id toont alleen de nieuwe id', async () => {
@@ -99,6 +102,6 @@ describe('Form: foutreferentie', () => {
       expect(reference(other)).not.toBeNull();
     });
     expect(reference(id)).toBeNull();
-    expect(screen.getAllByRole('button', { name: 'Referentie kopiëren' })).toHaveLength(1);
+    expect(screen.getAllByRole('button', { name: uiTexts.copyErrorReference })).toHaveLength(1);
   });
 });

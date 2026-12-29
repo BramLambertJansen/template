@@ -4,6 +4,7 @@ import { copy } from '../src/web/copy/ui.ts';
 import { clientIpHeaders, createAccount } from './support/accounts.ts';
 import { collectCspViolations, scanAxe } from './support/axe.ts';
 import { signIn } from './support/eigen-account.ts';
+import { coreTexts } from './support/language.ts';
 
 // Opens a tab of /design-system (spec designsystem-toolbox); a section outside the open tab is hidden.
 async function openVak(page: Page, label: string): Promise<void> {
@@ -60,14 +61,14 @@ for (const width of [375, 1280]) {
       await openVak(page, 'Notices and status');
       const asyncSection = page.getByRole('region', { name: 'AsyncView', exact: true });
       await asyncSection.getByLabel('AsyncView state').selectOption('loading');
-      await expect(asyncSection.getByRole('status')).toHaveText('Laden…');
+      await expect(asyncSection.getByRole('status')).toHaveText(coreTexts.loading);
       await asyncSection.getByLabel('AsyncView state').selectOption('error');
       await expect(asyncSection.getByRole('alert')).toBeVisible();
       await scanAxe(page);
-      await asyncSection.getByRole('button', { name: 'Opnieuw proberen' }).click();
+      await asyncSection.getByRole('button', { name: coreTexts.retry }).click();
       await expect(asyncSection.getByText('Example loaded.')).toBeVisible();
       await asyncSection.getByLabel('AsyncView state').selectOption('empty');
-      await expect(asyncSection.getByText('Er is nog niets om te tonen.')).toBeVisible();
+      await expect(asyncSection.getByText(coreTexts.empty)).toBeVisible();
       await openVak(page, 'Forms');
       const form = page.getByRole('region', { name: 'Form: states' });
       await form.getByRole('button', { name: 'Send example' }).click();
@@ -85,8 +86,8 @@ for (const width of [375, 1280]) {
       await expect(form.getByRole('alert')).toBeFocused();
       await form.getByLabel('Outcome of sending').selectOption('pending');
       await form.getByRole('button', { name: 'Send example' }).click();
-      await expect(form.getByRole('button', { name: 'Bezig…' })).toBeDisabled();
-      await page.getByRole('button', { name: 'Donker thema' }).click();
+      await expect(form.getByRole('button', { name: coreTexts.busy })).toBeDisabled();
+      await page.getByRole('button', { name: coreTexts.darkTheme }).click();
       await scanAxe(page);
       await form.getByRole('button', { name: 'Finish' }).click();
       await expect(form.getByRole('status')).toHaveText('Example sent.');

@@ -1,3 +1,4 @@
+import { uiTexts } from '../copy/ui.ts';
 import { createMemoryHistory, createRootRoute, createRouter, RouterContextProvider } from '@tanstack/react-router';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, test } from 'vitest';
@@ -25,7 +26,7 @@ function show(nav: readonly NavItem<string>[], at = '/') {
   );
 }
 
-const bar = () => screen.getByRole('navigation', { name: 'Hoofdnavigatie' });
+const bar = () => screen.getByRole('navigation', { name: uiTexts.mainNavigation });
 
 describe('schillen/AC-2: TopbarShell met drie items', () => {
   test('schillen/AC-2: alle drie in de nav "Hoofdnavigatie" in de balk, geen sidebar en geen "Meer"', () => {
@@ -38,7 +39,7 @@ describe('schillen/AC-2: TopbarShell met drie items', () => {
         .map((link) => link.textContent),
     ).toStrictEqual(['Home', 'Accounts', LONG]);
     expect(container.querySelector('aside')).toBeNull();
-    expect(screen.queryByRole('button', { name: 'Meer' })).toBeNull();
+    expect(screen.queryByRole('button', { name: uiTexts.more })).toBeNull();
   });
 
   test('schillen/AC-2: een lange naam kort af met een ellips en blijft volledig de toegankelijke naam', () => {
@@ -57,7 +58,7 @@ describe('schillen/AC-3: TopbarShell met meer dan TOPBAR_INLINE_ITEMS items', ()
         .getAllByRole('link')
         .map((link) => link.textContent),
     ).toStrictEqual(['Een', 'Twee', 'Drie', 'Vier', 'Vijf']);
-    fireEvent.keyDown(within(bar()).getByRole('button', { name: 'Meer' }), { key: 'Enter' });
+    fireEvent.keyDown(within(bar()).getByRole('button', { name: uiTexts.more }), { key: 'Enter' });
     const menu = await screen.findByRole('menu');
     expect(
       within(menu)
@@ -68,7 +69,7 @@ describe('schillen/AC-3: TopbarShell met meer dan TOPBAR_INLINE_ITEMS items', ()
 
   test('schillen/AC-3: is het actieve item er een uit "Meer", dan heeft dat item aria-current="page"', async () => {
     show(NINE, '/zeven');
-    const more = within(bar()).getByRole('button', { name: 'Meer' });
+    const more = within(bar()).getByRole('button', { name: uiTexts.more });
     expect(more.getAttribute('data-active')).toBe('true');
     expect(within(bar()).queryAllByRole('link', { current: 'page' })).toHaveLength(0);
     fireEvent.keyDown(more, { key: 'Enter' });
@@ -84,7 +85,7 @@ describe('schillen/AC-3: TopbarShell met meer dan TOPBAR_INLINE_ITEMS items', ()
   test('schillen/AC-3: een actief item in de balk geeft "Meer" geen actieve stijl', () => {
     show(NINE, '/twee');
     expect(within(bar()).getByRole('link', { name: 'Twee' }).getAttribute('aria-current')).toBe('page');
-    expect(within(bar()).getByRole('button', { name: 'Meer' }).hasAttribute('data-active')).toBe(false);
+    expect(within(bar()).getByRole('button', { name: uiTexts.more }).hasAttribute('data-active')).toBe(false);
   });
 });
 
@@ -102,7 +103,7 @@ describe('schillen/AC-7: schil zonder nav-items', () => {
       </RouterContextProvider>,
     );
     expect(container.querySelector('nav')).toBeNull();
-    expect(screen.queryByRole('button', { name: 'Menu openen' })).toBeNull();
+    expect(screen.queryByRole('button', { name: uiTexts.openMenu })).toBeNull();
     expect(container.querySelector('dialog')).toBeNull();
     expect(screen.getAllByRole('main')).toHaveLength(1);
   });
@@ -110,14 +111,14 @@ describe('schillen/AC-7: schil zonder nav-items', () => {
   test('schillen/AC-7: geen nav, geen menuknop en geen sheet', () => {
     const { container } = show([]);
     expect(container.querySelector('nav')).toBeNull();
-    expect(screen.queryByRole('button', { name: 'Menu openen' })).toBeNull();
+    expect(screen.queryByRole('button', { name: uiTexts.openMenu })).toBeNull();
     expect(container.querySelector('dialog')).toBeNull();
     expect(screen.getAllByRole('main')).toHaveLength(1);
   });
 
   test('schillen/AC-7: met items staan menuknop en sheet er wel (de knop verbergt CSS vanaf 48rem balkbreedte)', () => {
     const { container } = show(NINE);
-    expect(screen.getByRole('button', { name: 'Menu openen' }).className).toContain('@3xl:hidden');
+    expect(screen.getByRole('button', { name: uiTexts.openMenu }).className).toContain('@3xl:hidden');
     expect(container.querySelector('dialog')).not.toBeNull();
   });
 });

@@ -1,3 +1,4 @@
+import { uiTexts } from '../copy/ui.ts';
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { StrictMode, useEffect, useRef, useState } from 'react';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
@@ -120,7 +121,7 @@ describe.each([
     announce('eerste melding');
     advance(2000);
     const first = screen.getByRole('status');
-    const close = within(first).getByRole('button', { name: 'Sluiten' });
+    const close = within(first).getByRole('button', { name: uiTexts.close });
     fireEvent.mouseEnter(first);
     fireEvent.focus(close);
     announce('latere melding');
@@ -151,7 +152,7 @@ describe.each([
     advance(10 * 60 * 1000);
     const error = screen.getByRole('alert');
     expect(error.textContent).toContain('Actie mislukt');
-    fireEvent.click(within(error).getByRole('button', { name: 'Sluiten' }));
+    fireEvent.click(within(error).getByRole('button', { name: uiTexts.close }));
     expect(screen.queryByRole('alert')).toBeNull();
   });
 });

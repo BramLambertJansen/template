@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { clientIpHeaders, createAccount } from './support/accounts.ts';
 import { signIn } from './support/eigen-account.ts';
+import { coreTexts } from './support/language.ts';
 
 // Spec stappenformulier AC-17: a long step title wraps in the progress list and step heading, without page overflow.
 // The example has short titles; so the test puts a long title into the rendered list and heading in the real browser.
@@ -18,7 +19,7 @@ test('stappenformulier/AC-17 lange staptitel wrapt zonder overflow op 375 px', a
   await signIn(page, await createAccount('admin', { totp: true }));
   await page.goto('/design-system?vak=patronen');
   const wizard = page.getByRole('region', { name: 'Multi-step form' });
-  const heading = wizard.getByRole('heading', { name: 'Stap 1 van 3: Details' });
+  const heading = wizard.getByRole('heading', { name: coreTexts.wizardStepHeading(1, 3, 'Details') });
   await expect(heading).toBeVisible();
   const title = wizard.getByRole('list', { name: 'Registration progress' }).getByText('Details', { exact: true });
   // The locators search by text and no longer find the element after the text change; hence handles up front.
@@ -26,7 +27,7 @@ test('stappenformulier/AC-17 lange staptitel wrapt zonder overflow op 375 px', a
   const headingHandle = await heading.elementHandle();
   const before = await titleHandle.boundingBox();
   await titleHandle.evaluate(setText, longTitle);
-  await headingHandle.evaluate(setText, `Stap 1 van 3: ${longTitle}`);
+  await headingHandle.evaluate(setText, coreTexts.wizardStepHeading(1, 3, longTitle));
   const after = await titleHandle.boundingBox();
   const head = await headingHandle.boundingBox();
   expect(before).not.toBeNull();

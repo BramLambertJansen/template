@@ -1,3 +1,4 @@
+import { mailTexts } from '../../src/core/api/mail/texts.ts';
 import pg from 'pg';
 import { afterAll, describe, expect, test } from 'vitest';
 import { Browser, required, uniqueEmail } from '../auth/harness.ts';
@@ -77,7 +78,7 @@ describe('ending what was open fails on a lock', () => {
     expect((await a.get('/api/me')).status).toBe(200);
     expect((await b.get('/api/me')).status).toBe(200);
     expect(await slow.linkExists(link)).toBe(true);
-    expect(await countMails(email, 'Je e-mailadres is gewijzigd')).toBe(0);
+    expect(await countMails(email, mailTexts.emailChanged.subject)).toBe(0);
   });
 });
 

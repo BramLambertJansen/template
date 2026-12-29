@@ -93,7 +93,7 @@ async function read(title: string) {
 describe('own account page', () => {
   test('account-module/AC-68: an overridden title and an own password button label show, with the kit text everywhere else', async () => {
     show();
-    const kit = await read('Mijn account');
+    const kit = await read(accountTexts.account.title);
     cleanup();
     const label = 'Toon wat je typt';
     const title = 'Jouw profiel';
@@ -103,21 +103,23 @@ describe('own account page', () => {
 
     // Every section of the kit is there, and the four password fields have the kit label.
     for (const text of [
-      'Naam opslaan',
-      'Wachtwoord wijzigen',
-      'Nieuwe herstelcodes maken',
-      'Alle andere sessies beëindigen',
-      'Huidig e-mailadres: bea@example.test',
-      'Gegevens downloaden',
+      accountTexts.account.name.submit,
+      accountTexts.account.password.submit,
+      accountTexts.account.backupCodes.submit,
+      accountTexts.account.sessions.revokeOthers,
+      accountTexts.account.email.current('bea@example.test'),
+      accountTexts.account.export.download,
     ]) {
       expect(kit.text).toContain(text);
     }
-    const kitLabel = (value: string | null) => value === 'Wachtwoord tonen';
+    const kitLabel = (value: string | null) => value === accountTexts.login.visibilityLabel;
     expect(kit.buttons.filter(kitLabel)).toHaveLength(4);
     const swapped = (value: string | null) => (kitLabel(value) ? label : value);
     expect(own.buttons).toStrictEqual(kit.buttons.map(swapped));
     expect(own.titles).toStrictEqual(kit.titles.map(swapped));
     // Nothing else differs from the page with the kit texts: the first match of the title is the heading.
-    expect(own.text).toBe(kit.text.replace('Mijn account', title).replaceAll('Wachtwoord tonen', label));
+    expect(own.text).toBe(
+      kit.text.replace(accountTexts.account.title, title).replaceAll(accountTexts.login.visibilityLabel, label),
+    );
   });
 });

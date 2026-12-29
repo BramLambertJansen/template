@@ -1,3 +1,4 @@
+import { uiTexts } from '../copy/ui.ts';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { createMemoryHistory, createRootRoute, createRouter, RouterProvider } from '@tanstack/react-router';
 import { afterEach, expect, test } from 'vitest';
@@ -8,10 +9,10 @@ import { NotFound, RouteError } from './route-error.tsx';
 afterEach(cleanup);
 
 test('schermvoorbeelden houden één main en h1 en behouden de echte documenttitel', () => {
-  document.title = 'Design system';
+  document.title = 'Overzichtspagina';
   render(
     <main>
-      <h1>Design system</h1>
+      <h1>Overzichtspagina</h1>
       <CenteredCard preview title="Inloggen">
         <p>Voorbeeld</p>
       </CenteredCard>
@@ -22,12 +23,12 @@ test('schermvoorbeelden houden één main en h1 en behouden de echte documenttit
   expect(screen.getAllByRole('main')).toHaveLength(1);
   expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
   expect(screen.getByRole('heading', { name: 'Inloggen', level: 3 })).toBeTruthy();
-  expect(screen.getByRole('heading', { name: 'Pagina niet gevonden', level: 3 })).toBeTruthy();
-  expect(document.title).toBe('Design system');
+  expect(screen.getByRole('heading', { name: uiTexts.notFoundTitle, level: 3 })).toBeTruthy();
+  expect(document.title).toBe('Overzichtspagina');
 });
 
 test('de foutpreview gebruikt reset en wijzigt de echte documenttitel niet', async () => {
-  document.title = 'Design system';
+  document.title = 'Overzichtspagina';
   let resets = 0;
   function Preview() {
     return (
@@ -43,8 +44,8 @@ test('de foutpreview gebruikt reset en wijzigt de echte documenttitel niet', asy
   const root = createRootRoute({ component: Preview });
   const router = createRouter({ routeTree: root, history: createMemoryHistory({ initialEntries: ['/'] }) });
   render(<RouterProvider router={router} />);
-  fireEvent.click(await screen.findByRole('button', { name: 'Opnieuw proberen' }));
+  fireEvent.click(await screen.findByRole('button', { name: uiTexts.retry }));
   expect(resets).toBe(1);
   expect(screen.queryByRole('main')).toBeNull();
-  expect(document.title).toBe('Design system');
+  expect(document.title).toBe('Overzichtspagina');
 });

@@ -1,3 +1,4 @@
+import { mailTexts } from '../../src/core/api/mail/texts.ts';
 import { afterAll, afterEach, describe, expect, test } from 'vitest';
 import { z } from 'zod';
 import { confirmTokenFrom, NEW_PASSWORD, PASSWORD, waitForMail } from '../api/account-harness.ts';
@@ -217,13 +218,13 @@ describe('when the role is asked', () => {
     expect(request.status).toBe(200);
     // Control: the request over HTTP does ask.
     expect(asked.count).toBeGreaterThanOrEqual(1);
-    const first = await waitForMail(email, 'Bevestig de wijziging van je e-mailadres');
+    const first = await waitForMail(email, mailTexts.confirmOld.subject);
 
     asked.count = 0;
     const step1 = await t.call(browser, 'POST /api/me/email/bevestigen', { token: confirmTokenFrom(first.text) });
     expect(asked.count).toBe(0);
     expect([step1.status, await step1.json()]).toStrictEqual([200, { stap: 'oud' }]);
-    const second = await waitForMail(next, 'Bevestig je nieuwe e-mailadres');
+    const second = await waitForMail(next, mailTexts.verifyNew.subject);
 
     asked.count = 0;
     const step2 = await t.call(browser, 'POST /api/me/email/bevestigen', { token: confirmTokenFrom(second.text) });

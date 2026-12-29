@@ -1,3 +1,4 @@
+import { accountTexts } from '../copy/account.ts';
 import { useState } from 'react';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
@@ -19,8 +20,8 @@ function props(overrides: Partial<ListToolbarProps> = {}): ListToolbarProps {
     sortLabel: 'Sorteren',
     sort: 'nieuwste',
     sortOptions: [
-      { value: 'nieuwste', label: 'Nieuwste eerst' },
-      { value: 'naam-az', label: 'Naam A–Z' },
+      { value: 'nieuwste', label: accountTexts.accounts.sorts.newest },
+      { value: 'naam-az', label: accountTexts.accounts.sorts['name-asc'] },
     ],
     onSortChange: vi.fn(),
     onClear: vi.fn(),
@@ -62,7 +63,7 @@ test('zoeken behoudt de sortering die de ouder tijdens de debounce heeft gewijzi
   await advance(50);
 
   expect(screen.getByLabelText('Lijststatus').textContent).toBe('Ada | naam-az');
-  expect(screen.getByDisplayValue('Naam A–Z')).toBe(screen.getByLabelText('Sorteren'));
+  expect(screen.getByDisplayValue(accountTexts.accounts.sorts['name-asc'])).toBe(screen.getByLabelText('Sorteren'));
 });
 
 test('de laatste callback krijgt de invoer op de oorspronkelijke deadline van 300 ms', async () => {

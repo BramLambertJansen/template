@@ -1,3 +1,4 @@
+import { uiTexts } from '../copy/ui.ts';
 import {
   createMemoryHistory,
   createRootRoute,
@@ -84,7 +85,7 @@ test('annuleren behoudt route; verwerpen hervat oorspronkelijke navigatie inclus
   });
   await screen.findByRole('alertdialog', { name: 'Verlaten?' });
   expect(router.state.location.pathname).toBe('/edit');
-  fireEvent.click(screen.getByRole('button', { name: 'Annuleren' }));
+  fireEvent.click(screen.getByRole('button', { name: uiTexts.cancel }));
   await waitFor(() => {
     expect(screen.queryByRole('alertdialog')).toBeNull();
   });
@@ -105,9 +106,9 @@ test('opgeslagen formulier blokkeert niet; lopende opslag kan niet worden verwor
     void router.navigate({ href: '/done' });
   });
   await screen.findByRole('alertdialog');
-  fireEvent.click(screen.getByRole('button', { name: 'Bezig…' }));
+  fireEvent.click(screen.getByRole('button', { name: uiTexts.busy }));
   expect(router.state.location.pathname).toBe('/edit');
-  expect(screen.getByRole('button', { name: 'Annuleren' }).hasAttribute('disabled')).toBe(true);
+  expect(screen.getByRole('button', { name: uiTexts.cancel }).hasAttribute('disabled')).toBe(true);
   cleanup();
   const cleanRouter = await show();
   fireEvent.click(await screen.findByRole('button', { name: 'Opgeslagen' }));

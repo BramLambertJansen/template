@@ -40,5 +40,5 @@ test('kit-app-parts/AC-13: /design-system shows the own texts, and the kit text 
 
   expect(await screen.findByRole('heading', { level: 1, name: 'Onze gereedschapskist' })).toBeTruthy();
   expect(screen.getByRole('group', { name: 'Onze indeling' })).toBeTruthy();
-  expect(screen.getByRole('group', { name: 'Number of navigation items' })).toBeTruthy();
+  expect(screen.getByRole('group', { name: copy.schillen.itemsLabel })).toBeTruthy();
 });

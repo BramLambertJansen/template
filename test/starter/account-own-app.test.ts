@@ -24,12 +24,14 @@ const TIMEOUT_MS = 300_000;
 const PROBE = 'src/web/own-choices.test.tsx';
 const PROBE_SOURCE = `import { expect, test } from 'vitest';
 import { errorTexts } from './copy/errors.ts';
+import { copy } from './copy/ui.ts';
 import { account } from './lib/account.ts';
 
 test('the own texts and role labels are in force', () => {
   expect(account.texts.login.title).toBe('Eigen Inloggen');
   expect(account.texts.accounts.rowActions('Anna')).toBe('Eigen Acties voor Anna');
   expect(errorTexts.LAST_ADMIN).toBe('Eigen Er moet minstens één beheerder overblijven.');
+  expect([copy.home.title, copy.dashboard.title]).toEqual(['Start', 'Overzicht']);
   expect([account.roleLabel('user'), account.roleLabel('planner')]).toEqual(['Medewerker', 'Planner']);
 });
 `;
@@ -64,9 +66,10 @@ describe('the tests of the account module in an assembled app with own choices',
       const own = await runAppTests(app, ['src/web/routes.test.tsx']);
 
       expect(own.status, own.output).not.toBe(0);
-      // Both start screens have another heading, so their cases are among the failures.
-      expect(own.output).toContain("expected 'Start' to be 'Home'");
-      expect(own.output).toContain("expected 'Overzicht' to be 'Dashboard'");
+      // That test reads its texts from the app, so the paths make it fail: the start of the admin, and
+      // the way to the login screen from the files page, which this app does not have.
+      expect(own.output).toContain("expected '/beheer/start' to be '/admin'");
+      expect(own.output).toContain('Expected: "/inloggen"');
     },
     TIMEOUT_MS,
   );

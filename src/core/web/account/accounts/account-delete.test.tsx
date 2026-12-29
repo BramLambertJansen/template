@@ -1,3 +1,5 @@
+import { accountTexts } from '../../copy/account.ts';
+import { uiTexts } from '../../copy/ui.ts';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterAll, afterEach, beforeAll, describe, expect, test, vi } from 'vitest';
@@ -84,14 +86,14 @@ function show(account: Account = ACTIVE, myId = 'admin-1') {
 }
 
 async function openMenu(): Promise<void> {
-  fireEvent.keyDown(screen.getByRole('button', { name: 'Acties voor Anna' }), { key: 'Enter' });
+  fireEvent.keyDown(screen.getByRole('button', { name: accountTexts.accounts.rowActions('Anna') }), { key: 'Enter' });
   await screen.findByRole('menu');
 }
 
 async function openDeleteDialog(): Promise<HTMLElement> {
   await openMenu();
-  fireEvent.click(screen.getByRole('menuitem', { name: 'Verwijderen' }));
-  return screen.getByRole('alertdialog', { name: 'Account van Anna verwijderen?' });
+  fireEvent.click(screen.getByRole('menuitem', { name: accountTexts.accounts.delete }));
+  return screen.getByRole('alertdialog', { name: accountTexts.accounts.deleteDialog.title('Anna') });
 }
 
 const handlers = (askDelete?: () => void) => ({
@@ -109,12 +111,14 @@ describe('privacy/AC-18: "Verwijderen" in het menu', () => {
     const labels = (account: Account, isOwn: boolean) =>
       itemsFor(account, isOwn, handlers(vi.fn())).map((item) => item.label);
 
-    expect(labels(ACTIVE, false).at(-1)).toBe('Verwijderen');
-    expect(labels({ ...ACTIVE, status: 'geblokkeerd', geblokkeerd: true }, false).at(-1)).toBe('Verwijderen');
+    expect(labels(ACTIVE, false).at(-1)).toBe(accountTexts.accounts.delete);
+    expect(labels({ ...ACTIVE, status: 'geblokkeerd', geblokkeerd: true }, false).at(-1)).toBe(
+      accountTexts.accounts.delete,
+    );
     expect(labels({ ...ACTIVE, status: 'uitgenodigd' }, false)).toStrictEqual([
-      'Opnieuw uitnodigen',
-      'Uitnodiging intrekken',
-      'Verwijderen',
+      accountTexts.accounts.reinvite,
+      accountTexts.accounts.revoke,
+      accountTexts.accounts.delete,
     ]);
     expect(labels(ACTIVE, true)).toStrictEqual([]);
   });
@@ -128,7 +132,7 @@ describe('privacy/AC-18: "Verwijderen" in het menu', () => {
         .getAllByRole('menuitem')
         .map((item) => item.textContent)
         .at(-1),
-    ).toBe('Verwijderen');
+    ).toBe(accountTexts.accounts.delete);
   });
 });
 
@@ -138,11 +142,9 @@ describe('privacy/AC-18: de bevestigingsdialoog', () => {
     show();
     const dialog = await openDeleteDialog();
 
-    expect(dialog.textContent).toContain(
-      'Alle gegevens van dit account worden definitief verwijderd. Dit kan niet ongedaan worden gemaakt. Auditregels blijven tot hun bewaartermijn verloopt.',
-    );
-    expect(within(dialog).queryByRole('button', { name: 'Definitief verwijderen' })).not.toBeNull();
-    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Annuleren' }));
+    expect(dialog.textContent).toContain(accountTexts.accounts.deleteDialog.description);
+    expect(within(dialog).queryByRole('button', { name: accountTexts.accounts.deleteDialog.confirm })).not.toBeNull();
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: uiTexts.cancel }));
     expect(calls).toStrictEqual([]);
   });
 
@@ -150,10 +152,10 @@ describe('privacy/AC-18: de bevestigingsdialoog', () => {
     const calls = stubApi(200, null);
     const { onDeleted } = show();
     const dialog = await openDeleteDialog();
-    fireEvent.click(within(dialog).getByRole('button', { name: 'Definitief verwijderen' }));
+    fireEvent.click(within(dialog).getByRole('button', { name: accountTexts.accounts.deleteDialog.confirm }));
 
     await waitFor(() => {
-      expect(onDeleted).toHaveBeenLastCalledWith(ACTIVE, 'Anna is verwijderd.');
+      expect(onDeleted).toHaveBeenLastCalledWith(ACTIVE, accountTexts.accounts.deleted('Anna'));
     });
     expect(calls[0]).toStrictEqual({ url: '/api/accounts/actief-1', method: 'DELETE' });
     expect(screen.queryByRole('alertdialog')).toBeNull();
@@ -163,7 +165,7 @@ describe('privacy/AC-18: de bevestigingsdialoog', () => {
     stubApi(409, { code: 'LAST_ADMIN', requestId: 'r1' });
     const { onDeleted } = show();
     const dialog = await openDeleteDialog();
-    fireEvent.click(within(dialog).getByRole('button', { name: 'Definitief verwijderen' }));
+    fireEvent.click(within(dialog).getByRole('button', { name: accountTexts.accounts.deleteDialog.confirm }));
 
     await waitFor(() => {
       expect(within(dialog).getByRole('alert').textContent).toBe(errorTexts.LAST_ADMIN);

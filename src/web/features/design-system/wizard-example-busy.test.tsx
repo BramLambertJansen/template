@@ -1,3 +1,4 @@
+import { uiTexts } from '#core/web/copy/ui.ts';
 import { createMemoryHistory, createRootRoute, createRouter, RouterProvider } from '@tanstack/react-router';
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterAll, afterEach, beforeAll, expect, test } from 'vitest';
@@ -53,7 +54,7 @@ function type(scope: Scope, label: string, value: string) {
 }
 
 async function next(scope: Scope, heading: string) {
-  fireEvent.click(scope.getByRole('button', { name: 'Volgende' }));
+  fireEvent.click(scope.getByRole('button', { name: uiTexts.wizardNext }));
   await scope.findByRole('heading', { name: heading });
 }
 
@@ -67,20 +68,20 @@ test('stappenformulier/AC-15 tijdens Bezig… blokkeert de guard verlaten; na de
   const { scope, router, finish } = await renderPending();
   type(scope, 'Name', 'Anna de Vries');
   type(scope, 'Email address', 'anna@example.test');
-  await next(scope, 'Stap 2 van 3: Address');
+  await next(scope, uiTexts.wizardStepHeading(2, 3, 'Address'));
   type(scope, 'Street and house number', 'Dorpsstraat 1');
   type(scope, 'Postcode', '1234 AB');
   type(scope, 'City', 'Voorbeeldstad');
-  await next(scope, 'Stap 3 van 3: Review');
+  await next(scope, uiTexts.wizardStepHeading(3, 3, 'Review'));
   fireEvent.click(scope.getByRole('checkbox', { name: 'I confirm that these details are correct.' }));
-  fireEvent.click(scope.getByRole('button', { name: 'Versturen' }));
-  await scope.findByRole('button', { name: 'Bezig…' });
+  fireEvent.click(scope.getByRole('button', { name: uiTexts.wizardSubmit }));
+  await scope.findByRole('button', { name: uiTexts.busy });
 
   fireEvent.click(scope.getByRole('link', { name: 'Back to accounts' }));
   const dialog = await screen.findByRole('alertdialog', { name: 'Leave page?' });
   expect(within(dialog).queryByRole('button', { name: 'Discard changes and leave' })).toBeNull();
-  expect(within(dialog).getByRole('button', { name: 'Annuleren' })).toHaveProperty('disabled', true);
-  const confirm = within(dialog).getByRole('button', { name: 'Bezig…' });
+  expect(within(dialog).getByRole('button', { name: uiTexts.cancel })).toHaveProperty('disabled', true);
+  const confirm = within(dialog).getByRole('button', { name: uiTexts.busy });
   expect(confirm.getAttribute('aria-disabled')).toBe('true');
   fireEvent.click(confirm);
   await settle();

@@ -30,7 +30,7 @@ function dialog(props: { open: boolean; error?: unknown; errorMessage?: (error: 
     <ErrorTextsProvider texts={texts}>
       <ConfirmDialog
         onOpenChange={() => undefined}
-        title="Bestand verwijderen?"
+        title="Rapport verwijderen?"
         description="Uitleg."
         confirmLabel="Verwijderen"
         onConfirm={() => undefined}
@@ -43,7 +43,7 @@ function dialog(props: { open: boolean; error?: unknown; errorMessage?: (error: 
 test('web-kit-correctheid/AC-3: een fout staat in de dialoog, met de tekst bij de code en de foutreferentie', () => {
   render(dialog({ open: true, error: new ApiError('INTERNAL_ERROR', 500, REQUEST_ID) }));
 
-  const box = screen.getByRole('alertdialog', { name: 'Bestand verwijderen?' });
+  const box = screen.getByRole('alertdialog', { name: 'Rapport verwijderen?' });
   expect(within(box).getByText('Er ging iets mis.').getAttribute('role')).toBe('alert');
   expect(within(box).getByText(REQUEST_ID)).toBeTruthy();
 });

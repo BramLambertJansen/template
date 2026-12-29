@@ -1,3 +1,4 @@
+import { uiTexts } from '../copy/ui.ts';
 import { createMemoryHistory, createRootRoute, createRouter, RouterContextProvider } from '@tanstack/react-router';
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, test } from 'vitest';
@@ -32,14 +33,14 @@ describe('release-versie/AC-11: voet met versie en build in ShellFrame', () => {
   test('release-versie/AC-11: versie en de eerste 7 tekens van de build in een contentinfo', () => {
     frame({ version: '0.2.0', build: SHA });
     const footer = screen.getByRole('contentinfo');
-    expect(footer.textContent).toBe('Versie 0.2.0 · build 0123456');
+    expect(footer.textContent).toBe(uiTexts.buildInfo('0.2.0', '0123456'));
   });
 
   test('release-versie/AC-11: zonder build alleen de versie, zonder het woord build', () => {
     frame({ version: '0.2.0' });
     const footer = screen.getByRole('contentinfo');
     // Exactly equal: so no build and no separator.
-    expect(footer.textContent).toBe('Versie 0.2.0');
+    expect(footer.textContent).toBe(uiTexts.buildInfo('0.2.0', undefined));
   });
 
   test('release-versie/AC-11: zonder buildInfo geen contentinfo', () => {
@@ -67,7 +68,7 @@ describe.each([
         <h1>Inhoud</h1>
       </Shell>,
     );
-    expect(screen.getByRole('contentinfo').textContent).toBe('Versie 0.2.0 · build abc1234');
+    expect(screen.getByRole('contentinfo').textContent).toBe(uiTexts.buildInfo('0.2.0', 'abc1234'));
     unmount();
     withRouter(
       <Shell {...props}>

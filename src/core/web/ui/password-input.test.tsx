@@ -1,3 +1,4 @@
+import { uiTexts } from '../copy/ui.ts';
 import { createRef } from 'react';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, expect, test, vi } from 'vitest';
@@ -20,7 +21,7 @@ test('tonen en verbergen behoudt hetzelfde veld, ref, waarde, autocomplete en to
     />,
   );
   const input = screen.getByLabelText('Wachtwoord');
-  const toggle = screen.getByRole('button', { name: 'Wachtwoord tonen' });
+  const toggle = screen.getByRole('button', { name: uiTexts.visibilityToggle });
   expect(ref.current).toBe(input);
   expect(input.getAttribute('type')).toBe('password');
   expect(toggle.getAttribute('aria-controls')).toBe(input.id);

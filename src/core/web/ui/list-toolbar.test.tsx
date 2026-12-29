@@ -1,3 +1,5 @@
+import { uiTexts } from '../copy/ui.ts';
+import { accountTexts } from '../copy/account.ts';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { ListToolbar, type ListToolbarFilter, type ListToolbarProps } from './list-toolbar.tsx';
@@ -14,7 +16,7 @@ afterEach(() => {
 function props(overrides: Partial<ListToolbarProps> = {}): ListToolbarProps {
   return {
     searchLabel: 'Zoeken',
-    searchHint: 'Zoek op naam of e-mailadres.',
+    searchHint: accountTexts.accounts.searchHint,
     query: '',
     onQueryChange: vi.fn(),
     filters: [
@@ -23,7 +25,7 @@ function props(overrides: Partial<ListToolbarProps> = {}): ListToolbarProps {
         label: 'Rol',
         value: '',
         options: [
-          { value: '', label: 'Alle rollen' },
+          { value: '', label: accountTexts.accounts.allRoles },
           { value: 'admin', label: 'Beheerder' },
         ],
         onChange: vi.fn(),
@@ -33,7 +35,7 @@ function props(overrides: Partial<ListToolbarProps> = {}): ListToolbarProps {
         label: 'Status',
         value: '',
         options: [
-          { value: '', label: 'Alle statussen' },
+          { value: '', label: accountTexts.accounts.allStatuses },
           { value: 'actief', label: 'Actief' },
         ],
         onChange: vi.fn(),
@@ -42,8 +44,8 @@ function props(overrides: Partial<ListToolbarProps> = {}): ListToolbarProps {
     sortLabel: 'Sorteren',
     sort: 'nieuwste',
     sortOptions: [
-      { value: 'nieuwste', label: 'Nieuwste eerst' },
-      { value: 'naam-az', label: 'Naam A–Z' },
+      { value: 'nieuwste', label: accountTexts.accounts.sorts.newest },
+      { value: 'naam-az', label: accountTexts.accounts.sorts['name-asc'] },
     ],
     onSortChange: vi.fn(),
     onClear: vi.fn(),
@@ -81,8 +83,8 @@ describe('ListToolbar: labels en hulptekst', () => {
     const search = screen.getByLabelText('Zoeken');
     expect(search.getAttribute('type')).toBe('search');
     expect(search.getAttribute('maxlength')).toBe('100');
-    expect(screen.getByText('Zoek op naam of e-mailadres.')).toBeTruthy();
-    expect(search.getAttribute('aria-describedby')).toBe(screen.getByText('Zoek op naam of e-mailadres.').id);
+    expect(screen.getByText(accountTexts.accounts.searchHint)).toBeTruthy();
+    expect(search.getAttribute('aria-describedby')).toBe(screen.getByText(accountTexts.accounts.searchHint).id);
     expect(screen.getByLabelText('Rol')).toBeTruthy();
     expect(screen.getByLabelText('Status')).toBeTruthy();
     expect(screen.getByLabelText('Sorteren')).toBeTruthy();
@@ -91,7 +93,7 @@ describe('ListToolbar: labels en hulptekst', () => {
   test('zonder hulptekst of filters rendert alleen wat er is', () => {
     render(<ListToolbar {...props({ searchHint: undefined, filters: [] })} />);
 
-    expect(screen.queryByText('Zoek op naam of e-mailadres.')).toBeNull();
+    expect(screen.queryByText(accountTexts.accounts.searchHint)).toBeNull();
     expect(screen.queryByLabelText('Rol')).toBeNull();
     expect(screen.getByLabelText('Sorteren')).toBeTruthy();
   });
@@ -101,25 +103,25 @@ describe('ListToolbar: Filters wissen', () => {
   test('niet zichtbaar zonder q of filter', () => {
     render(<ListToolbar {...props()} />);
 
-    expect(screen.queryByRole('button', { name: 'Filters wissen' })).toBeNull();
+    expect(screen.queryByRole('button', { name: uiTexts.clearFilters })).toBeNull();
   });
 
   test('zichtbaar bij een actieve q', () => {
     render(<ListToolbar {...props({ query: 'ada' })} />);
 
-    expect(screen.getByRole('button', { name: 'Filters wissen' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: uiTexts.clearFilters })).toBeTruthy();
   });
 
   test('zichtbaar bij een actief filter', () => {
     render(<ListToolbar {...props({ filters: activeFilter() })} />);
 
-    expect(screen.getByRole('button', { name: 'Filters wissen' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: uiTexts.clearFilters })).toBeTruthy();
   });
 
   test('een andere sortering alleen telt niet als actief filter', () => {
     render(<ListToolbar {...props({ sort: 'naam-az' })} />);
 
-    expect(screen.queryByRole('button', { name: 'Filters wissen' })).toBeNull();
+    expect(screen.queryByRole('button', { name: uiTexts.clearFilters })).toBeNull();
   });
 
   test('klikken roept onClear aan, laat de sortering staan en zet de focus op het zoekveld', () => {
@@ -127,7 +129,7 @@ describe('ListToolbar: Filters wissen', () => {
     const onSortChange = vi.fn();
     render(<ListToolbar {...props({ query: 'ada', sort: 'naam-az', onClear, onSortChange })} />);
 
-    fireEvent.click(screen.getByRole('button', { name: 'Filters wissen' }));
+    fireEvent.click(screen.getByRole('button', { name: uiTexts.clearFilters }));
 
     expect(onClear).toHaveBeenCalledTimes(1);
     expect(onSortChange).not.toHaveBeenCalled();
@@ -221,7 +223,7 @@ describe('ListToolbar: toetsenvolgorde', () => {
       screen.getByLabelText('Rol'),
       screen.getByLabelText('Status'),
       screen.getByLabelText('Sorteren'),
-      screen.getByRole('button', { name: 'Filters wissen' }),
+      screen.getByRole('button', { name: uiTexts.clearFilters }),
     ].map((element) => focusable.indexOf(element));
 
     expect(positions).toStrictEqual([0, 1, 2, 3, 4]);
@@ -249,7 +251,7 @@ describe('ListToolbar: review PR 1', () => {
     render(<ListToolbar {...props({ onQueryChange })} />);
     fireEvent.change(screen.getByLabelText('Zoeken'), { target: { value: 'ada' } });
 
-    fireEvent.click(screen.getByRole('button', { name: 'Filters wissen' }));
+    fireEvent.click(screen.getByRole('button', { name: uiTexts.clearFilters }));
     await wait(1000);
 
     expect(onQueryChange).not.toHaveBeenCalled();

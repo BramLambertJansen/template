@@ -1,3 +1,5 @@
+import { coreErrorTexts } from '#core/web/copy/errors.ts';
+import { uiTexts } from '#core/web/copy/ui.ts';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { createRootRoute, createRouter, createMemoryHistory, RouterProvider } from '@tanstack/react-router';
@@ -26,13 +28,13 @@ test('AsyncView laat laden staan en herstelt een lokale fout met retry; leeg geb
   await screen.findByText('Example loaded.');
   const choice = screen.getByLabelText('AsyncView state');
   fireEvent.change(choice, { target: { value: 'loading' } });
-  expect(screen.getByRole('status').textContent).toBe('Laden…');
+  expect(screen.getByRole('status').textContent).toBe(uiTexts.loading);
   fireEvent.change(choice, { target: { value: 'error' } });
   await screen.findByRole('alert');
-  fireEvent.click(screen.getByRole('button', { name: 'Opnieuw proberen' }));
+  fireEvent.click(screen.getByRole('button', { name: uiTexts.retry }));
   await screen.findByText('Example loaded.');
   fireEvent.change(choice, { target: { value: 'empty' } });
-  await screen.findByText('Er is nog niets om te tonen.');
+  await screen.findByText(uiTexts.empty);
   fireEvent.change(choice, { target: { value: 'error' } });
   await screen.findByRole('alert');
 });
@@ -59,11 +61,11 @@ test('Form toont adapterfouten, schakelt alle velden uit en demonstreert server-
   await section.findByRole('alert');
   fireEvent.change(section.getByLabelText('Outcome of sending'), { target: { value: 'field' } });
   fireEvent.click(section.getByRole('button', { name: 'Send example' }));
-  await section.findByText('Dit bestaat al.');
+  await section.findByText(coreErrorTexts.ALREADY_EXISTS);
   expect(document.activeElement).toBe(section.getByLabelText('Name'));
   fireEvent.change(section.getByLabelText('Outcome of sending'), { target: { value: 'pending' } });
   fireEvent.click(section.getByRole('button', { name: 'Send example' }));
-  expect((await section.findByRole('button', { name: 'Bezig…' })).hasAttribute('disabled')).toBe(true);
+  expect((await section.findByRole('button', { name: uiTexts.busy })).hasAttribute('disabled')).toBe(true);
   fireEvent.click(section.getByRole('button', { name: 'Finish' }));
   await section.findByText('Example sent.');
 });
@@ -79,12 +81,12 @@ test('Forbidden-preview toont de verbodstekst zonder retry, extra main of wijzig
         <RouterProvider router={router} />
       </QueryClientProvider>,
     );
-    const message = await screen.findByText('Je hebt geen toegang tot deze pagina.');
+    const message = await screen.findByText(coreErrorTexts.FORBIDDEN);
     expect(message.closest('main')).toBeNull();
     const preview = message.parentElement;
     expect(preview?.tagName).toBe('DIV');
     if (preview === null) throw new Error('Forbidden-preview ontbreekt');
-    expect(within(preview).queryByRole('button', { name: 'Opnieuw proberen' })).toBeNull();
+    expect(within(preview).queryByRole('button', { name: uiTexts.retry })).toBeNull();
     expect(document.title).toBe('Catalogus');
     expect(screen.queryByRole('heading', { level: 1 })).toBeNull();
   } finally {

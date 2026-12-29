@@ -1,7 +1,8 @@
+import { mailTexts } from '../../src/core/api/mail/texts.ts';
 import { afterAll, describe, expect, test } from 'vitest';
 import { z } from 'zod';
 import { inviteUser } from '../../src/core/api/auth/index.ts';
-import { Browser, uniqueEmail } from '../auth/harness.ts';
+import { APP_ORIGIN, Browser, uniqueEmail } from '../auth/harness.ts';
 import { expectAbsent } from '../support/absence.ts';
 import {
   confirmTokenFrom,
@@ -23,10 +24,10 @@ afterAll(async () => {
   await t.close();
 });
 
-const SUBJECT_OLD = 'Bevestig de wijziging van je e-mailadres';
-const SUBJECT_NEW = 'Bevestig je nieuwe e-mailadres';
-const SUBJECT_TAKEN = 'Je e-mailadres is niet gewijzigd';
-const SUBJECT_CHANGED = 'Je e-mailadres is gewijzigd';
+const SUBJECT_OLD = mailTexts.confirmOld.subject;
+const SUBJECT_NEW = mailTexts.verifyNew.subject;
+const SUBJECT_TAKEN = mailTexts.addressTaken.subject;
+const SUBJECT_CHANGED = mailTexts.emailChanged.subject;
 const FIREFOX_WINDOWS = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:128.0) Gecko/20100101 Firefox/128.0';
 const DAY = 24 * 60 * 60;
 
@@ -266,13 +267,13 @@ describe('POST /api/auth/change-email and /api/me/email/bevestigen', () => {
     expect([request.status, await json(request)]).toStrictEqual([200, { status: true }]);
     const first = await waitForMail(email, SUBJECT_OLD);
     expect(first.text).toContain(nieuw);
-    expect(first.text).toContain('Wijziging bevestigen');
+    expect(first.text).toContain(mailTexts.confirmOld.action);
     expect(await countMails(nieuw)).toBe(0);
 
     const step1 = await confirm(browser, confirmTokenFrom(first.text));
     expect([step1.status, await json(step1)]).toStrictEqual([200, { stap: 'oud' }]);
     const second = await waitForMail(nieuw, SUBJECT_NEW);
-    expect(second.text).toContain('E-mailadres bevestigen');
+    expect(second.text).toContain(mailTexts.verifyNew.action);
     expect(await json(await browser.get('/api/me'))).toMatchObject({ email });
 
     const step2 = await confirm(browser, confirmTokenFrom(second.text));
@@ -285,7 +286,8 @@ describe('POST /api/auth/change-email and /api/me/email/bevestigen', () => {
     expect((await browser.get('/api/me')).status).toBe(200);
     const notice = await waitForMail(email, SUBJECT_CHANGED);
     expect(notice.text).toContain(nieuw);
-    expect(notice.text).toContain('Je andere sessies zijn beëindigd');
+    // No app name in this Better Auth, so the mail names the host of the origin.
+    expect(notice.text).toContain(mailTexts.emailChanged.intro(new URL(APP_ORIGIN).hostname, nieuw));
   });
 
   test('after step 2 the address is verified (emailVerified)', async () => {

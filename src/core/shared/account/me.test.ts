@@ -1,3 +1,4 @@
+import { validationTexts } from './validation-texts.ts';
 import { describe, expect, test } from 'vitest';
 import { MAX_NAME_LENGTH } from '../limits.ts';
 import { renameInput } from './contracts.ts';
@@ -9,13 +10,13 @@ describe('renameInput', () => {
   });
 
   test('empty or only spaces: "Vul een naam in."', () => {
-    expect(renameInput.safeParse({ name: '  ' }).error?.issues[0]?.message).toBe('Vul een naam in.');
+    expect(renameInput.safeParse({ name: '  ' }).error?.issues[0]?.message).toBe(validationTexts.name);
   });
 
   test('exactly MAX_NAME_LENGTH is allowed; one more: "Hooguit 100 tekens."', () => {
     expect(renameInput.safeParse({ name: 'a'.repeat(MAX_NAME_LENGTH) }).success).toBe(true);
     expect(renameInput.safeParse({ name: 'a'.repeat(MAX_NAME_LENGTH + 1) }).error?.issues[0]?.message).toBe(
-      'Hooguit 100 tekens.',
+      validationTexts.maxLength(100),
     );
   });
 

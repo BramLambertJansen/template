@@ -1,3 +1,5 @@
+import { UiLanguageProvider } from '#core/web/ui/ui-language.tsx';
+import { uiTexts } from '#core/web/copy/ui.ts';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { createMemoryHistory, createRootRoute, createRouter, RouterProvider } from '@tanstack/react-router';
 import { cleanup, render, screen, within } from '@testing-library/react';
@@ -18,12 +20,15 @@ function setup() {
     routeTree: route,
     history: createMemoryHistory({ initialEntries: ['/?vak=gegevens'] }),
   });
+  // The subject is the format, so the locale is named and the literals stay.
   return render(
-    <ToastProvider>
-      <QueryClientProvider client={new QueryClient()}>
-        <RouterProvider router={router} />
-      </QueryClientProvider>
-    </ToastProvider>,
+    <UiLanguageProvider locale="nl-NL" texts={uiTexts}>
+      <ToastProvider>
+        <QueryClientProvider client={new QueryClient()}>
+          <RouterProvider router={router} />
+        </QueryClientProvider>
+      </ToastProvider>
+    </UiLanguageProvider>,
   );
 }
 

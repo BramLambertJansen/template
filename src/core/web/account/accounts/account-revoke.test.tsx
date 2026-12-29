@@ -1,3 +1,5 @@
+import { accountTexts } from '../../copy/account.ts';
+import { uiTexts } from '../../copy/ui.ts';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterAll, afterEach, beforeAll, describe, expect, test, vi } from 'vitest';
@@ -87,7 +89,7 @@ function show(account: Account = INVITED) {
 }
 
 async function openMenu(naam = 'Anna'): Promise<void> {
-  const trigger = screen.queryByRole('button', { name: `Acties voor ${naam}` });
+  const trigger = screen.queryByRole('button', { name: accountTexts.accounts.rowActions(naam) });
   expect(trigger).not.toBeNull();
   if (trigger === null) return;
   fireEvent.keyDown(trigger, { key: 'Enter' });
@@ -96,10 +98,10 @@ async function openMenu(naam = 'Anna'): Promise<void> {
 
 async function openRevokeDialog() {
   await openMenu();
-  const item = screen.queryByRole('menuitem', { name: 'Uitnodiging intrekken' });
+  const item = screen.queryByRole('menuitem', { name: accountTexts.accounts.revoke });
   expect(item).not.toBeNull();
   if (item !== null) fireEvent.click(item);
-  const dialog = screen.queryByRole('alertdialog', { name: 'Uitnodiging intrekken?' });
+  const dialog = screen.queryByRole('alertdialog', { name: accountTexts.accounts.revokeDialog.title });
   expect(dialog).not.toBeNull();
   return dialog;
 }
@@ -110,18 +112,18 @@ describe('accounts/AC-15: het menu voor een uitgenodigd account', () => {
     await openMenu();
 
     expect(screen.getAllByRole('menuitem').map((item) => item.textContent)).toStrictEqual([
-      'Opnieuw uitnodigen',
-      'Uitnodiging intrekken',
+      accountTexts.accounts.reinvite,
+      accountTexts.accounts.revoke,
     ]);
     // The standalone "Opnieuw uitnodigen" button has become a menu item.
-    expect(screen.queryByRole('button', { name: 'Opnieuw uitnodigen' })).toBeNull();
+    expect(screen.queryByRole('button', { name: accountTexts.accounts.reinvite })).toBeNull();
   });
 
   test('accounts/AC-15: "Opnieuw uitnodigen" in het menu roept nog steeds reinvite aan', async () => {
     const calls = stubApi(200, null);
     show();
     await openMenu();
-    const item = screen.queryByRole('menuitem', { name: 'Opnieuw uitnodigen' });
+    const item = screen.queryByRole('menuitem', { name: accountTexts.accounts.reinvite });
     expect(item).not.toBeNull();
     if (item !== null) fireEvent.click(item);
 
@@ -137,11 +139,11 @@ describe('accounts/AC-15: de bevestigingsdialoog', () => {
     show();
     const dialog = await openRevokeDialog();
 
-    expect(dialog?.textContent).toContain(
-      'De link aan anna@example.test werkt niet meer en het account verdwijnt uit de lijst.',
-    );
-    expect(within(dialog ?? document.body).queryByRole('button', { name: 'Intrekken' })).not.toBeNull();
-    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Annuleren' }));
+    expect(dialog?.textContent).toContain(accountTexts.accounts.revokeDialog.description('anna@example.test'));
+    expect(
+      within(dialog ?? document.body).queryByRole('button', { name: accountTexts.accounts.revokeDialog.confirm }),
+    ).not.toBeNull();
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: uiTexts.cancel }));
     expect(calls).toStrictEqual([]);
   });
 
@@ -149,7 +151,9 @@ describe('accounts/AC-15: de bevestigingsdialoog', () => {
     const calls = stubApi(200, null);
     const { onRevoked } = show();
     const dialog = await openRevokeDialog();
-    const confirm = within(dialog ?? document.body).queryByRole('button', { name: 'Intrekken' });
+    const confirm = within(dialog ?? document.body).queryByRole('button', {
+      name: accountTexts.accounts.revokeDialog.confirm,
+    });
     expect(confirm).not.toBeNull();
     if (confirm !== null) fireEvent.click(confirm);
 
@@ -157,7 +161,7 @@ describe('accounts/AC-15: de bevestigingsdialoog', () => {
       expect(calls).toStrictEqual([{ url: '/api/accounts/uitgenodigd-1/invitation', method: 'DELETE' }]);
     });
     await waitFor(() => {
-      expect(onRevoked).toHaveBeenLastCalledWith(INVITED, 'De uitnodiging aan anna@example.test is ingetrokken.');
+      expect(onRevoked).toHaveBeenLastCalledWith(INVITED, accountTexts.accounts.revoked('anna@example.test'));
     });
     expect(screen.queryByRole('alertdialog')).toBeNull();
   });
@@ -166,13 +170,15 @@ describe('accounts/AC-15: de bevestigingsdialoog', () => {
     stubApi(409, { code: 'ALREADY_ACTIVE', requestId: 'r1' });
     const { onMessage, onRevoked } = show();
     const dialog = await openRevokeDialog();
-    const confirm = within(dialog ?? document.body).queryByRole('button', { name: 'Intrekken' });
+    const confirm = within(dialog ?? document.body).queryByRole('button', {
+      name: accountTexts.accounts.revokeDialog.confirm,
+    });
     expect(confirm).not.toBeNull();
     if (confirm !== null) fireEvent.click(confirm);
 
     await waitFor(() => {
       expect(screen.queryByRole('alertdialog')?.textContent).toContain(
-        'Dit account is inmiddels actief; de uitnodiging is al gebruikt.',
+        accountTexts.accounts.revokeDialog.alreadyActive,
       );
     });
     expect(screen.queryByRole('alertdialog')?.textContent).not.toContain(errorTexts.ALREADY_ACTIVE);
@@ -185,7 +191,9 @@ async function revokeAndExpectInvalidated(status: number, body: unknown): Promis
   const calls = stubApi(status, body);
   const { client, key } = show();
   const dialog = await openRevokeDialog();
-  const confirm = within(dialog ?? document.body).queryByRole('button', { name: 'Intrekken' });
+  const confirm = within(dialog ?? document.body).queryByRole('button', {
+    name: accountTexts.accounts.revokeDialog.confirm,
+  });
   expect(confirm).not.toBeNull();
   await act(async () => {
     if (confirm !== null) fireEvent.click(confirm);
@@ -262,17 +270,17 @@ describe('accounts/AC-15: refetch-race met een echte lijst-observer', () => {
     });
     renderObserved(client, accountsSearch.web.parse({}));
     const dialog = await openRevokeDialog();
-    const confirm = within(dialog ?? document.body).queryByRole('button', { name: 'Intrekken' });
+    const confirm = within(dialog ?? document.body).queryByRole('button', {
+      name: accountTexts.accounts.revokeDialog.confirm,
+    });
     expect(confirm).not.toBeNull();
     if (confirm !== null) fireEvent.click(confirm);
 
     // First wait until the refetch shows the row 'Actief', only then check that the dialog keeps its own error.
     await waitFor(() => {
-      expect(screen.queryByRole('row')?.textContent).toContain('Actief');
+      expect(screen.queryByRole('row')?.textContent).toContain(accountTexts.accounts.statuses.actief);
     });
-    expect(screen.queryByRole('alertdialog')?.textContent).toContain(
-      'Dit account is inmiddels actief; de uitnodiging is al gebruikt.',
-    );
+    expect(screen.queryByRole('alertdialog')?.textContent).toContain(accountTexts.accounts.revokeDialog.alreadyActive);
     expect(screen.queryByRole('alertdialog')?.textContent).not.toContain(errorTexts.ALREADY_ACTIVE);
   });
 
@@ -293,16 +301,16 @@ describe('accounts/AC-15: refetch-race met een echte lijst-observer', () => {
     });
     renderObserved(client, search);
     const dialog = await openRevokeDialog();
-    const confirm = within(dialog ?? document.body).queryByRole('button', { name: 'Intrekken' });
+    const confirm = within(dialog ?? document.body).queryByRole('button', {
+      name: accountTexts.accounts.revokeDialog.confirm,
+    });
     expect(confirm).not.toBeNull();
     if (confirm !== null) fireEvent.click(confirm);
 
     await waitFor(() => {
       expect(screen.queryByRole('row')).toBeNull();
     });
-    expect(screen.queryByRole('alertdialog')?.textContent).toContain(
-      'Dit account is inmiddels actief; de uitnodiging is al gebruikt.',
-    );
+    expect(screen.queryByRole('alertdialog')?.textContent).toContain(accountTexts.accounts.revokeDialog.alreadyActive);
   });
 
   test('accounts/AC-15: intrekken lukt maar de refetch faalt (rij blijft staan): "Uitnodiging intrekken" opent opnieuw een dialoog', async () => {
@@ -320,7 +328,9 @@ describe('accounts/AC-15: refetch-race met een echte lijst-observer', () => {
     });
     renderObserved(client, search);
     const dialog = await openRevokeDialog();
-    const confirm = within(dialog ?? document.body).queryByRole('button', { name: 'Intrekken' });
+    const confirm = within(dialog ?? document.body).queryByRole('button', {
+      name: accountTexts.accounts.revokeDialog.confirm,
+    });
     expect(confirm).not.toBeNull();
     if (confirm !== null) fireEvent.click(confirm);
 
@@ -334,9 +344,9 @@ describe('accounts/AC-15: refetch-race met een echte lijst-observer', () => {
     expect(screen.queryByRole('row')?.textContent).toContain('anna@example.test');
 
     await openMenu();
-    const item = screen.queryByRole('menuitem', { name: 'Uitnodiging intrekken' });
+    const item = screen.queryByRole('menuitem', { name: accountTexts.accounts.revoke });
     expect(item).not.toBeNull();
     if (item !== null) fireEvent.click(item);
-    expect(screen.queryByRole('alertdialog', { name: 'Uitnodiging intrekken?' })).not.toBeNull();
+    expect(screen.queryByRole('alertdialog', { name: accountTexts.accounts.revokeDialog.title })).not.toBeNull();
   }, 15_000);
 });

@@ -1,3 +1,4 @@
+import { mailTexts } from '../../src/core/api/mail/texts.ts';
 import { afterAll, describe, expect, test } from 'vitest';
 import { SESSION_ABSOLUTE_SECONDS } from '../../src/core/shared/limits.ts';
 import {
@@ -25,8 +26,8 @@ afterAll(async () => {
   await t.close();
 });
 
-const SUBJECT_OLD = 'Bevestig de wijziging van je e-mailadres';
-const SUBJECT_NEW = 'Bevestig je nieuwe e-mailadres';
+const SUBJECT_OLD = mailTexts.confirmOld.subject;
+const SUBJECT_NEW = mailTexts.verifyNew.subject;
 
 const changePassword = (browser: Browser) =>
   browser.post('/api/auth/change-password', {

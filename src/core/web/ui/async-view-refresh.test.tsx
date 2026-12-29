@@ -1,3 +1,4 @@
+import { uiTexts } from '../copy/ui.ts';
 import { QueryClient, QueryClientProvider, useQuery } from '@tanstack/react-query';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, expect, test } from 'vitest';
@@ -64,7 +65,7 @@ test('verversen en fout behouden dezelfde inhoud en invoer; retry vervangt de ge
   expect(alert.textContent).not.toContain('SELECT');
   expect(screen.getByLabelText('Notitie')).toBe(input);
   expect(screen.getByDisplayValue('Bewaren')).toBe(input);
-  fireEvent.click(screen.getByRole('button', { name: 'Opnieuw proberen' }));
+  fireEvent.click(screen.getByRole('button', { name: uiTexts.retry }));
   await screen.findByText('Bert');
   expect(screen.queryByRole('alert')).toBeNull();
   expect(screen.getByDisplayValue('Bewaren')).toBe(input);

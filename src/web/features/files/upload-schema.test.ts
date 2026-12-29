@@ -1,3 +1,4 @@
+import { errorTexts } from '#web/copy/errors.ts';
 import { describe, expect, test } from 'vitest';
 import { z } from 'zod';
 import { FILE_LIMITS } from '#shared/limits.ts';
@@ -11,8 +12,8 @@ import { FILE_LIMITS } from '#shared/limits.ts';
 //   toStartRequest(file: File): { filename, contentType, sizeBytes }, the body of POST /api/files.
 // The module is loaded dynamically with a literal path: as long as it does not exist, load() catches the import error
 // and the test fails on an assertion (typecheck does report a missing module).
-const NOT_ALLOWED = 'Dit bestandstype is niet toegestaan.';
-const TOO_LARGE = 'Dit bestand is te groot.';
+const NOT_ALLOWED = errorTexts.FILE_TYPE_NOT_ALLOWED;
+const TOO_LARGE = errorTexts.FILE_TOO_LARGE;
 
 const isSchema = (waarde: unknown): waarde is z.ZodType => waarde instanceof z.ZodType;
 const isFunction = (waarde: unknown): waarde is (file: File) => unknown => typeof waarde === 'function';

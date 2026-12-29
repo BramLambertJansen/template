@@ -1,3 +1,4 @@
+import { accountTexts } from '../../copy/account.ts';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, expect, test, vi } from 'vitest';
@@ -65,19 +66,19 @@ test('someone who moved the focus before unblocking finished keeps it there, als
   const bert = account('b-1', 'Bert', true);
   for (const after of [[{ ...anna, geblokkeerd: false }, bert], [bert]]) {
     const release = show((call) => ({ items: call === 1 ? [anna, bert] : after, nextCursor: null }));
-    const trigger = await screen.findByRole('button', { name: 'Acties voor Anna' });
+    const trigger = await screen.findByRole('button', { name: accountTexts.accounts.rowActions('Anna') });
     trigger.focus();
     fireEvent.keyDown(trigger, { key: 'Enter' });
-    fireEvent.click(await screen.findByRole('menuitem', { name: 'Deblokkeren' }));
+    fireEvent.click(await screen.findByRole('menuitem', { name: accountTexts.accounts.unblock }));
     await waitFor(() => {
       expect(screen.queryByRole('menu')).toBeNull();
     });
-    const elsewhere = screen.getByRole('button', { name: 'Account uitnodigen' });
+    const elsewhere = screen.getByRole('button', { name: accountTexts.accounts.invite });
     elsewhere.focus();
 
     await release(null);
 
-    expect(await screen.findByText('Anna is gedeblokkeerd.')).toBeDefined();
+    expect(await screen.findByText(accountTexts.accounts.unblocked('Anna'))).toBeDefined();
     expect(screen.queryByText('anna@x.test') === null).toBe(after.length === 1);
     expect(document.activeElement).toBe(elsewhere);
     cleanup();
@@ -87,7 +88,7 @@ test('someone who moved the focus before unblocking finished keeps it there, als
 test('"Meer laden" keeps the focus while it loads and after it, as long as there is a next page', async () => {
   search.current = {};
   const release = show(() => ({ items: [account('a-1', 'Anna', false)], nextCursor: 'c2' }));
-  const more = await screen.findByRole('button', { name: 'Meer laden' });
+  const more = await screen.findByRole('button', { name: accountTexts.accounts.more });
   more.focus();
   fireEvent.click(more);
   await waitFor(() => {

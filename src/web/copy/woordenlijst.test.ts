@@ -1,9 +1,15 @@
-import { describe, expect, test } from 'vitest';
-import { accountTexts } from '#core/web/copy/account.ts';
-import { coreErrorTexts } from '#core/web/copy/errors.ts';
-import { uiTexts } from '#core/web/copy/ui.ts';
+import { describe, expect, test, vi } from 'vitest';
+import { accountTextSets } from '#core/web/copy/account.ts';
+import { coreErrorTextSets } from '#core/web/copy/errors.ts';
+import { uiTextSets } from '#core/web/copy/ui.ts';
 import { errorTexts } from './errors.ts';
 import { copy, roleLabels } from './ui.ts';
+
+// The subject is the Dutch wording, so the language is named here instead of following APP_LANGUAGE.
+vi.mock('#shared/app.ts', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('#shared/app.ts')>()),
+  APP_LANGUAGE: 'nl',
+}));
 
 // Woordenlijst (framework §7, .claude/rules/web.md): all visible text is Dutch and follows the same words.
 // A label is an infinitive ("Annuleren", not "Annuleer"); no English words in the interface.
@@ -65,9 +71,9 @@ describe('woordenlijst', () => {
       ...texts(copy, 'copy'),
       ...texts(roleLabels, 'roleLabels'),
       ...texts(errorTexts, 'errorTexts'),
-      ...texts(uiTexts, 'uiTexts'),
-      ...texts(accountTexts, 'accountTexts'),
-      ...texts(coreErrorTexts, 'coreErrorTexts'),
+      ...texts(uiTextSets.nl, 'uiTexts'),
+      ...texts(accountTextSets.nl, 'accountTexts'),
+      ...texts(coreErrorTextSets.nl, 'coreErrorTexts'),
     ];
 
     expect(all.length).toBeGreaterThan(50);

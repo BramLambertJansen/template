@@ -1,3 +1,4 @@
+import { uiTexts } from '#core/web/copy/ui.ts';
 import { cleanup, render, within } from '@testing-library/react';
 import { afterEach, expect, test } from 'vitest';
 import * as ui from '#web/ui/kit.ts';
@@ -25,7 +26,7 @@ test('csv-export/AC-11: het voorbeeld staat binnen #example-data-table, vóór d
   const { container } = render(<DataDisplayExamples />);
   const section = container.querySelector('#example-data-table');
   if (!(section instanceof HTMLElement)) throw new Error('#example-data-table ontbreekt');
-  const button = within(section).getByRole('button', { name: 'CSV exporteren' });
+  const button = within(section).getByRole('button', { name: uiTexts.exportCsv });
   const table = within(section).getByRole('region', { name: 'Example data' });
   expect(button.compareDocumentPosition(table) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
 });

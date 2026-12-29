@@ -18,6 +18,8 @@ import {
 import { scanAxe } from './support/axe.ts';
 import { openDesignSystem } from './support/design-system.ts';
 import { signIn } from './support/eigen-account.ts';
+import { coreTexts } from './support/language.ts';
+import { themeLabels } from '../src/web/copy/ui.ts';
 
 // Spec app-thema and semantische-tokens: the tests that need the theme of the template. This spec and its fixtures stay
 // out of the starter, so an app with its own theme does not run them.
@@ -148,7 +150,7 @@ async function measure(page: Page, variant: Variant): Promise<Measurement> {
   await serveVariants(page);
   await signIn(page, await createAccount('admin', { totp: true }));
   const licht = await measureMode({ page, variant, mode: 'licht' });
-  await page.getByRole('button', { name: 'Donker thema' }).click();
+  await page.getByRole('button', { name: coreTexts.darkTheme }).click();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
   const donker = await measureMode({ page, variant, mode: 'donker' });
   return { licht, donker };
@@ -218,7 +220,7 @@ for (const width of [375, 1280]) {
 // Spec app-thema, part C: the theme picker on /design-system (AC-16) and ThemeScope inside a document theme (AC-14),
 // with the two bundled themes from src/web/styles/theme.css. Strak: --radius 0 (button, dialog, toast 0 px), --primary
 // zinc; zacht: --radius 0.875rem (button 12 px, dialog 14 px) and own --background. Standaard: button and toast 6 px.
-const themeSelect = (page: Page) => page.getByRole('combobox', { name: 'Thema', exact: true });
+const themeSelect = (page: Page) => page.getByRole('combobox', { name: coreTexts.appTheme, exact: true });
 const primaryButton = (page: Page) => region(page, 'Button').getByRole('button', { name: 'primary', exact: true });
 
 async function openCatalogue(page: Page, vak: string) {
@@ -240,14 +242,18 @@ test('app-thema/AC-16: de kiezer toont Standaard, Strak en Zacht; de voorbeelden
 }) => {
   await openCatalogue(page, 'acties');
   const select = themeSelect(page);
-  await expect(select.getByRole('option')).toHaveText(['Standaard', 'Strak', 'Zacht']);
+  await expect(select.getByRole('option')).toHaveText([
+    coreTexts.defaultAppTheme,
+    themeLabels.strak,
+    themeLabels.zacht,
+  ]);
   await expect(primaryButton(page)).toHaveCSS('border-radius', '6px');
 
   // With the focus on the picker: a theme switch does not move the focus.
   await select.focus();
-  await select.selectOption({ label: 'Strak' });
+  await select.selectOption({ label: themeLabels.strak });
   await expect(primaryButton(page)).toHaveCSS('border-radius', '0px');
-  await select.selectOption({ label: 'Zacht' });
+  await select.selectOption({ label: themeLabels.zacht });
   await expect(primaryButton(page)).toHaveCSS('border-radius', '12px');
   await expect(select).toBeFocused();
   await expect(page.locator('html')).not.toHaveAttribute('data-app-theme');
@@ -257,7 +263,7 @@ test('app-thema/AC-16: de kiezer toont Standaard, Strak en Zacht; de voorbeelden
 
   // Back to "Actions": showToast opened the "Notices and status" tab, where Button is hidden.
   await vakTabs(page).getByRole('tab', { name: 'Actions', exact: true }).click();
-  await select.selectOption({ label: 'Standaard' });
+  await select.selectOption({ label: coreTexts.defaultAppTheme });
   await expect(primaryButton(page)).toHaveCSS('border-radius', '6px');
   await expect(page.locator('html')).not.toHaveAttribute('data-app-theme');
 });
@@ -272,9 +278,9 @@ test('app-thema/AC-14: ThemeScope met zacht in een document met strak rekent bin
   const select = themeSelect(page);
 
   // Scope equal to the document: the button gets the --primary of strak.
-  await select.selectOption({ label: 'Strak' });
+  await select.selectOption({ label: themeLabels.strak });
   const strakPrimary = (await styles(primaryButton(page)))['background-color'];
-  await select.selectOption({ label: 'Zacht' });
+  await select.selectOption({ label: themeLabels.zacht });
 
   // Inside: the radius of zacht; zacht does not set --primary, so it inherits from strak (the document).
   const inside = await styles(primaryButton(page));
@@ -320,7 +326,7 @@ for (const width of [375, 1280]) {
       await expectDefaults(page);
       await scanAxe(page);
 
-      await page.getByRole('button', { name: 'Donker thema' }).click();
+      await page.getByRole('button', { name: coreTexts.darkTheme }).click();
       await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
       await expectDefaults(page);
       await scanAxe(page);

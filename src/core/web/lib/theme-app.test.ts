@@ -1,3 +1,4 @@
+import { uiTexts } from '../copy/ui.ts';
 // @vitest-environment jsdom
 // In the unit project (file name from the spec, .ts) but with a DOM: <html> and localStorage.
 import { afterEach, describe, expect, test, vi } from 'vitest';
@@ -98,7 +99,7 @@ describe('empty registry', () => {
   test('app-thema/AC-17: without themes there are no picker options (the catalog then renders no picker)', () => {
     expect(themeOptions(defineThemes({}))).toStrictEqual([]);
     expect(themeOptions(themes)).toStrictEqual([
-      { value: '', label: 'Standaard' },
+      { value: '', label: uiTexts.defaultAppTheme },
       { value: 'a', label: 'A' },
       { value: 'b-twee', label: 'B' },
     ]);

@@ -1,5 +1,7 @@
 import { describe, expect, test } from 'vitest';
-import { format } from './format.ts';
+import { createFormat } from './format.ts';
+
+const format = createFormat('nl-NL');
 
 // Spec files ("Opmaak"): format.bytes in src/core/web/lib/format.ts, multiples of 1024, units B, KB, MB and GB, Dutch
 // number notation (comma) with at most one decimal and without ",0". No AC of part A; used by /bestanden (part B).

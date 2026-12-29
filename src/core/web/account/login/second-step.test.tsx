@@ -180,9 +180,9 @@ const submit = () => {
 };
 
 async function signIn(): Promise<void> {
-  await field('E-mailadres');
-  type('E-mailadres', EMAIL);
-  type('Wachtwoord', PASSWORD);
+  await field(accountTexts.login.email);
+  type(accountTexts.login.email, EMAIL);
+  type(accountTexts.login.passwordLabel, PASSWORD);
   submit();
 }
 
@@ -197,13 +197,19 @@ function unenrolled(): Server {
 }
 
 const MODES = {
-  totp: { call: VERIFY, title: 'Verificatiecode', label: 'Code', code: '123456', other: 'Gebruik een herstelcode' },
+  totp: {
+    call: VERIFY,
+    title: accountTexts.totp.title,
+    label: accountTexts.totp.code,
+    code: '123456',
+    other: accountTexts.totp.useBackupCode,
+  },
   recovery: {
     call: RECOVER,
-    title: 'Herstelcode',
-    label: 'Herstelcode',
+    title: accountTexts.backupCode.title,
+    label: accountTexts.backupCode.code,
     code: 'aaaaa-11111',
-    other: 'Gebruik je authenticator-app',
+    other: accountTexts.backupCode.useTotp,
   },
 } as const;
 
@@ -226,7 +232,7 @@ function asksCode(): Server {
 async function toCode(mode: Mode, server: Server, search = '') {
   const shown = show(search, server);
   await signIn();
-  await titled('Verificatiecode');
+  await titled(accountTexts.totp.title);
   if (mode === 'recovery') press(MODES.totp.other);
   await titled(MODES[mode].title);
   return shown;
@@ -234,14 +240,14 @@ async function toCode(mode: Mode, server: Server, search = '') {
 
 // The password form with the notice of an ended session: once, focused, without an error.
 async function endedForm(): Promise<void> {
-  await titled('Inloggen');
+  await titled(accountTexts.login.title);
   await waitFor(() => {
     expect(screen.queryAllByText(ENDED)).toHaveLength(1);
     expect(document.activeElement).toBe(screen.getByText(ENDED));
   });
   expect(screen.queryByRole('alert')).toBeNull();
-  expect(screen.getByLabelText<HTMLInputElement>('E-mailadres').value).toBe('');
-  expect(screen.getByLabelText<HTMLInputElement>('Wachtwoord').value).toBe('');
+  expect(screen.getByLabelText<HTMLInputElement>(accountTexts.login.email).value).toBe('');
+  expect(screen.getByLabelText<HTMLInputElement>(accountTexts.login.passwordLabel).value).toBe('');
 }
 
 async function goesOnWithoutSending(mode: Mode): Promise<void> {
@@ -344,10 +350,10 @@ describe('login screen: the sign-in or the session is gone', () => {
     server.on(VERIFY, noSession);
     show('', server);
     await signIn();
-    await titled('Tweestapsverificatie instellen');
+    await titled(accountTexts.totpSetup.title);
 
-    await field('Code');
-    type('Code', '123456');
+    await field(accountTexts.totp.code);
+    type(accountTexts.totp.code, '123456');
     submit();
 
     await endedForm();
@@ -362,7 +368,7 @@ describe('login screen: the sign-in or the session is gone', () => {
     await endedForm();
     expect(server.count(VERIFY)).toBe(1);
     await signIn();
-    await titled('Verificatiecode');
+    await titled(accountTexts.totp.title);
     server.on(ME, me('admin'));
     await give('totp');
 
@@ -382,8 +388,8 @@ describe('login screen: the sign-in or the session is gone', () => {
       await signIn();
 
       await alertText(expected);
-      expect(heading()).toBe('Inloggen');
-      expect(screen.getByLabelText('E-mailadres')).toBeDefined();
+      expect(heading()).toBe(accountTexts.login.title);
+      expect(screen.getByLabelText(accountTexts.login.email)).toBeDefined();
       expect(screen.queryByText(text('INVALID_CREDENTIALS'))).toBeNull();
       expect(server.count(ENABLE)).toBe(1);
       cleanup();

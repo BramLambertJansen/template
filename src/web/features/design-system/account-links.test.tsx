@@ -1,3 +1,4 @@
+import { uiTexts } from '#core/web/copy/ui.ts';
 import {
   createMemoryHistory,
   createRootRoute,
@@ -82,7 +83,7 @@ test('gewijzigde invoer blijft na annuleren; verwerpen vervolgt de accountlink',
   fireEvent.click(link);
   const dialog = within(await screen.findByRole('alertdialog', { name: 'Leave page?' }));
   expect(router.state.location.pathname).toBe('/design-system');
-  fireEvent.click(dialog.getByRole('button', { name: 'Annuleren' }));
+  fireEvent.click(dialog.getByRole('button', { name: uiTexts.cancel }));
   await waitFor(() => {
     expect(screen.queryByRole('alertdialog')).toBeNull();
   });
