@@ -9,8 +9,14 @@
 // with what it imports, and the setup and global setup files with their relative imports, all read at run time.
 // Known limits: folder paths supplied by runtime variables cannot be resolved; a setup file's
 // import without an extension or through a `#` alias is not followed.
+// `node scripts/kit/touched-tests.mjs --readers <path> [<path> …]` lists why tests read each repository-relative file.
+// It includes integration, e2e and pgTAP tests, uses the current worktree without a base comparison, and runs no tests.
+// The scan recognizes full paths, folder listings, direct imports and other references by a relative path or a `#` alias.
+// Of every other file under test, e2e, src and db/tests only a full path counts. Transitive imports are not followed, and
+// a path or folder from a variable, a parameter, a helper or separate parts is not found; the output says so.
 import { spawnSync } from 'node:child_process';
-import { existsSync, readFileSync, realpathSync } from 'node:fs';
+import { existsSync, readFileSync, realpathSync, statSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import path from 'node:path';
 import ts from 'typescript';
 import { loadConfigFromFile } from 'vite';
@@ -38,6 +44,13 @@ const Config = Setup.extend({
 /** What the unit and web projects of vitest.config.ts run. */
 const UNIT = /^(src|test)\/.*\.test\.ts$|^src\/.*\.test\.tsx$/;
 const NO_TEST = /^test\/rails\/fixtures\//;
+/** Where --readers looks. */
+const READERS_IN = ['test', 'e2e', 'src', 'db/tests'];
+
+/** @param {TestFile} test */
+function isTestFile({ file }) {
+  return !NO_TEST.test(file) && (UNIT.test(file) || ELSEWHERE.test(file));
+}
 
 /** @param {ts.Expression} expression */
 function callName(expression) {
@@ -140,7 +153,7 @@ function listedFolders({ file, text }) {
  *   notRun = changed or matching integration and e2e tests, wholeSuite = changed files kept from Vitest, related = what it gets
  */
 export function selectTests({ diff, byPath, tests, runsAll }) {
-  const candidates = tests.filter(({ file }) => !NO_TEST.test(file) && (UNIT.test(file) || ELSEWHERE.test(file)));
+  const candidates = tests.filter(isTestFile);
   const listing = (diff.changed.length ? candidates : [])
     .filter((test) => listedFolders(test).some((folder) => diff.changed.some((file) => file.startsWith(folder))))
     .map((test) => test.file)
@@ -158,6 +171,11 @@ export function selectTests({ diff, byPath, tests, runsAll }) {
   return { naming, listing, run, notRun: [...new Set(elsewhere)].toSorted(), wholeSuite, related };
 }
 
+/** @param {string} text */
+function importNames(text) {
+  return ts.preProcessFile(text, true, true).importedFiles.map(({ fileName }) => fileName);
+}
+
 /**
  * The files and everything they import by a relative path, also a deleted one.
  * @param {readonly string[]} files absolute paths
@@ -167,7 +185,7 @@ function withImports(files) {
   // A Set also visits what is added while it is read.
   for (const file of found) {
     if (!existsSync(file)) continue;
-    for (const { fileName } of ts.preProcessFile(readFileSync(file, 'utf8'), true, true).importedFiles)
+    for (const fileName of importNames(readFileSync(file, 'utf8')))
       if (fileName.startsWith('.')) found.add(path.resolve(path.dirname(file), fileName));
   }
   return [...found];
@@ -219,18 +237,139 @@ function changes(root) {
 }
 
 /**
- * The tracked and untracked test files that are on disk, with their text.
+ * The tracked and untracked files that are on disk, with their text.
  * @param {string} root
+ * @param {readonly string[]} folders none = the whole repository
+ * @param {(file: string) => boolean} wanted
  * @returns {{ tests: TestFile[], fout: null } | { tests: null, fout: string }}
  */
-function testFiles(root) {
-  const list = leesGit(root, ['ls-files', '-z', '--cached', '--others', '--exclude-standard']);
+function filesWithText(root, folders, wanted) {
+  const list = leesGit(root, ['ls-files', '-z', '--cached', '--others', '--exclude-standard', '--', ...folders]);
   if (list.fout !== null) return { tests: null, fout: list.fout };
-  const tests = list.uit
-    .split('\0')
-    .filter((file) => /\.(test|spec)\.tsx?$/.test(file) && existsSync(path.join(root, file)))
+  const tests = [...new Set(list.uit.split('\0'))]
+    .filter((file) => wanted(file) && statSync(path.join(root, file), { throwIfNoEntry: false })?.isFile())
     .map((file) => ({ file, text: readFileSync(path.join(root, file), 'utf8') }));
   return { tests, fout: null };
+}
+
+/** @param {string} root */
+function testFiles(root) {
+  return filesWithText(root, [], (file) => /\.(test|spec)\.tsx?$/.test(file));
+}
+
+/** @param {TestFile} test */
+function literals({ file, text }) {
+  /** @type {string[]} */
+  const found = [];
+  /** @param {ts.Node} node */
+  function visit(node) {
+    if (ts.isStringLiteralLike(node)) found.push(node.text);
+    ts.forEachChild(node, visit);
+  }
+  visit(ts.createSourceFile(file, text, ts.ScriptTarget.Latest));
+  return found;
+}
+
+/**
+ * The files behind names that start with `./`, `../` or `#`, relative to the repository root.
+ * @param {string} root
+ * @param {string} from the file that holds the names
+ * @param {readonly string[]} names
+ */
+function resolved(root, from, names) {
+  const importer = path.join(root, from);
+  const options = { moduleResolution: ts.ModuleResolutionKind.Bundler };
+  const { resolve } = createRequire(importer);
+  /** @param {string} name */
+  function target(name) {
+    if (/^\.{1,2}\//.test(name))
+      return (
+        ts.resolveModuleName(name, importer, options, ts.sys).resolvedModule?.resolvedFileName ??
+        path.resolve(path.dirname(importer), name)
+      );
+    if (!name.startsWith('#')) return undefined;
+    try {
+      return resolve(name);
+    } catch {
+      // No such alias, or no such file: then it is not a file that was asked for either.
+      return undefined;
+    }
+  }
+  return new Set(
+    names
+      .map(target)
+      .filter((file) => file !== undefined)
+      .map((file) => path.relative(root, file).split(path.sep).join('/')),
+  );
+}
+
+/**
+ * The files to look up, relative to the root, or what is wrong with the arguments.
+ * @param {string} root
+ * @param {readonly string[]} inputs
+ * @returns {{ paths: string[], fout: null } | { paths: null, fout: string }}
+ */
+function askedFiles(root, inputs) {
+  if (inputs.length === 0) return { paths: null, fout: '--readers requires at least one file path' };
+  const below = leesGit(root, ['rev-parse', '--show-prefix']);
+  if (below.fout !== null) return { paths: null, fout: below.fout };
+  if (below.uit.trim() !== '') return { paths: null, fout: 'run --readers from the root of the repository' };
+  const paths = [];
+  for (const input of inputs) {
+    const file = path.relative(root, path.resolve(root, input)).split(path.sep).join('/');
+    if (path.isAbsolute(input) || file === '..' || file.startsWith('../'))
+      return { paths: null, fout: `expected a repository-relative file path: ${input}` };
+    if (!statSync(path.join(root, file), { throwIfNoEntry: false })?.isFile())
+      return { paths: null, fout: `file does not exist or is not a regular file: ${input}` };
+    paths.push(file);
+  }
+  return { paths: [...new Set(paths)], fout: null };
+}
+
+/**
+ * Why a file reads another one, as a line of the list; undefined = it does not, as far as the scan can tell.
+ * @param {string} root
+ * @param {TestFile} reader
+ * @returns {(file: string) => string | undefined}
+ */
+function readerLine(root, reader) {
+  const test = isTestFile(reader);
+  // A Vite glob from the root starts with a slash.
+  const folders = test ? listedFolders(reader).map((folder) => folder.replace(/^\//, '')) : [];
+  const imports = resolved(root, reader.file, test ? importNames(reader.text) : []);
+  const references = resolved(root, reader.file, test ? literals(reader) : []);
+  const elsewhere = (test && ELSEWHERE.test(reader.file)) || reader.file.startsWith('db/tests/');
+  const mark = elsewhere ? ' [not run here]' : test ? '' : ' [not a test]';
+  return (file) => {
+    const reasons = [];
+    if (reader.text.includes(file)) reasons.push('names the full path');
+    if (folders.some((folder) => file.startsWith(folder))) reasons.push('lists a containing folder');
+    if (imports.has(file)) reasons.push('imports directly');
+    else if (references.has(file)) reasons.push('refers to it');
+    return reasons.length === 0 ? undefined : `  ${reader.file} (${reasons.join(', ')})${mark}`;
+  };
+}
+
+/**
+ * @param {string} root
+ * @param {string[]} inputs
+ */
+function showReaders(root, inputs) {
+  const asked = askedFiles(root, inputs);
+  const files = filesWithText(root, READERS_IN, () => true);
+  if (asked.paths === null || files.tests === null) {
+    console.error(`touched-tests: ${asked.fout ?? files.fout}`);
+    return 1;
+  }
+  const lines = files.tests.toSorted((a, b) => a.file.localeCompare(b.file)).map((file) => readerLine(root, file));
+  console.info(
+    'touched-tests: test readers. Transitive imports are not followed. A path or folder that comes from a variable, a parameter, a helper or separate parts is not found.',
+  );
+  for (const file of asked.paths) {
+    const found = lines.map((line) => line(file)).filter((line) => line !== undefined);
+    console.info([`${file}:`, ...(found.length === 0 ? ['  No readers found by this scan.'] : found)].join('\n'));
+  }
+  return 0;
 }
 
 /**
@@ -275,5 +414,9 @@ function spawnRun({ command, args }) {
 }
 
 if (import.meta.main) {
-  process.exitCode = await touchedTests(process.cwd(), { run: spawnRun, print: (line) => console.info(line) });
+  const [, , option, ...paths] = process.argv;
+  process.exitCode =
+    option === '--readers'
+      ? showReaders(process.cwd(), paths)
+      : await touchedTests(process.cwd(), { run: spawnRun, print: (line) => console.info(line) });
 }

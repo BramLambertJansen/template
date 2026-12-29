@@ -176,8 +176,9 @@ confirms D1 to D18 with the merge of this spec):
   ordinary word with a colon (`Gebruik:`, `Fout:`, `Let op:`) is prose and is translated. A parsed word of `.kit/parser-keywords.json` stays verbatim
   too, except where K1 or K5 switches it together with its reader; that exception is checked by the reviewer and by the
   strict channel `parser-keywords` (a listed literal that leaves its file without `--write` is red), not by rule 2.
-- D12 readers found by search (lessons #1318, #1319, #1210): before translating, the part runs for each listed file
-  `git grep -l -F -e '<file path>' -- test e2e src db/tests` and for each changed literal a distinctive fragment
+- D12 readers found by search (lessons #1318, #1319, #1210): before translating, the part gets the reader list with
+  `node scripts/kit/touched-tests.mjs --readers <path> [<path> …]`, which holds every file under `test`, `e2e`, `src` and
+  `db/tests` that names the path, and still searches by hand for a distinctive fragment of each changed literal with
   `git grep -n -F -e '<fragment>' -- test e2e src db/tests docs scripts rails`. Each hit in a test is changed under K2;
   each hit in a doc changes in a `none` commit of the same PR; each other hit is named in the PR as not a reader. The PR
   names every AC of another spec whose `Test:` names a changed test file, and says why that AC still holds.

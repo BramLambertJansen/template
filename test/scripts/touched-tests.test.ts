@@ -348,3 +348,233 @@ describe('folder listings', () => {
     expect(output).toContain('lists a changed folder: test/other.test.ts');
   });
 });
+
+describe('--readers', () => {
+  function readers(dir: string, ...paths: string[]) {
+    return spawnSync(process.execPath, [SCRIPT, '--readers', ...paths], { cwd: dir, encoding: 'utf8' });
+  }
+
+  test('--readers lists a test that names the file by its full path, without any change in the repository', () => {
+    const dir = repository({
+      'docs/x.md': 'x',
+      'test/named.test.ts': "const file = 'docs/x.md';",
+      'test/rails/fixtures/sample.test.ts': "const file = 'docs/x.md';",
+    });
+
+    const run = readers(dir, './docs/x.md');
+
+    expect(run.status).toBe(0);
+    expect(run.stdout).toContain('docs/x.md:\n  test/named.test.ts (names the full path)');
+    expect(run.stdout).toContain('  test/rails/fixtures/sample.test.ts (names the full path) [not a test]');
+  });
+
+  test('--readers lists a test that reads a folder with the file in it, and one that imports the file directly', () => {
+    const dir = repository({
+      'src/lib/a.ts': 'export const a = 1;',
+      'src/lib/b.ts': "export { a } from './a.ts';",
+      'test/folder.test.ts': "const folder = path.join(import.meta.dirname, '..', 'src'); readdirSync(folder);",
+      'test/import.test.ts': "import { a } from '../src/lib/a';",
+      'test/indirect.test.ts': "import { a } from '../src/lib/b.ts';",
+    });
+
+    const run = readers(dir, 'src/lib/a.ts');
+
+    expect(run.status).toBe(0);
+    expect(run.stdout).toContain('test/folder.test.ts (lists a containing folder)');
+    expect(run.stdout).toContain('test/import.test.ts (imports directly)');
+    expect(run.stdout).not.toContain('test/indirect.test.ts');
+    expect(run.stdout).toContain('Transitive imports are not followed.');
+  });
+
+  test('an integration or e2e test is listed and marked as not run here', () => {
+    const dir = repository({
+      'src/a.ts': 'export {};',
+      'test/db.int.test.ts': "import '../src/a.ts';",
+      'e2e/page.spec.ts': "globSync('src/**');",
+    });
+
+    const run = readers(dir, 'src/a.ts');
+
+    expect(run.status).toBe(0);
+    expect(run.stdout).toContain('test/db.int.test.ts (names the full path, imports directly) [not run here]');
+    expect(run.stdout).toContain('e2e/page.spec.ts (lists a containing folder) [not run here]');
+  });
+
+  test('each test is listed once per file, with every reason', () => {
+    const dir = repository({
+      'src/a.ts': 'export {};',
+      'src/b.ts': 'export {};',
+      'test/all.test.ts': "import '../src/a.ts'; const file = 'src/a.ts'; readdirSync('src');",
+    });
+
+    const run = readers(dir, 'src/a.ts', 'src/b.ts');
+
+    expect(run.status).toBe(0);
+    expect(run.stdout.split('\n').slice(1)).toEqual([
+      'src/a.ts:',
+      '  test/all.test.ts (names the full path, lists a containing folder, imports directly)',
+      'src/b.ts:',
+      '  test/all.test.ts (lists a containing folder)',
+      '',
+    ]);
+  });
+
+  test('--readers starts no test and gives exit code 0, also when no test reads the file', () => {
+    const dir = repository(
+      {
+        'src/a.ts': 'export {};',
+        'src/b.ts': 'export {};',
+        'vitest.config.mjs': 'throw new Error("Vitest must not load this config");',
+        'test/reader.test.ts': "throw new Error('Tests must not run'); const file = 'src/a.ts';",
+      },
+      false,
+    );
+
+    const run = readers(dir, 'src/a.ts', 'src/b.ts');
+
+    expect(run.status).toBe(0);
+    expect(run.stderr).toBe('');
+    expect(run.stdout).toContain('test/reader.test.ts');
+    expect(run.stdout).toContain('src/b.ts:\n  No readers found by this scan.');
+  });
+
+  test('a path that does not exist, and --readers without a path, give an error and exit code 1', () => {
+    const dir = repository({ 'docs/x.md': 'x' });
+
+    const missing = readers(dir, 'docs/x.md', 'docs/missing.md');
+    expect(missing.status).toBe(1);
+    expect(missing.stderr).toContain('docs/missing.md');
+    expect(missing.stderr).toContain('does not exist');
+
+    const empty = readers(dir);
+    expect(empty.status).toBe(1);
+    expect(empty.stderr).toContain('--readers requires at least one file path');
+  });
+
+  test('--readers lists a test that imports the file through a # alias, and one that only refers to it by a relative path or an alias', () => {
+    const dir = repository({
+      'package.json': '{"imports":{"#shared/*":"./src/shared/*"}}',
+      'src/shared/a.ts': 'export const a = 1;',
+      'src/shared/b.tsx': 'export const b = 1;',
+      'src/shared/no-test.ts': "export { a } from './a.ts';",
+      'src/web/alias.test.ts': "import { a } from '#shared/a.ts';",
+      'src/web/mock.test.ts': "vi.mock('#shared/a.ts', () => ({}));",
+      'src/web/other.test.ts':
+        "import { b } from '#shared/b.tsx'; import gone from '#shared/gone.ts'; vi.mock('#else/a.ts');",
+      'src/shared/url.test.ts': "readFileSync(new URL('./a.ts', import.meta.url));",
+    });
+
+    const run = readers(dir, 'src/shared/a.ts', 'src/shared/b.tsx');
+
+    expect(run.stderr).toBe('');
+    expect(run.status).toBe(0);
+    expect(run.stdout.split('\n').slice(1)).toEqual([
+      'src/shared/a.ts:',
+      '  src/shared/url.test.ts (refers to it)',
+      '  src/web/alias.test.ts (imports directly)',
+      '  src/web/mock.test.ts (refers to it)',
+      'src/shared/b.tsx:',
+      '  src/web/other.test.ts (imports directly)',
+      '',
+    ]);
+  });
+
+  test('--readers also lists a helper, a fixture, source code and a pgTAP test that name the full path, each with its mark', () => {
+    const dir = repository({
+      'docs/x.md': 'x',
+      'docs/y.md': 'docs/x.md',
+      'test/security/fixtures.ts': "readFileSync('docs/x.md');",
+      'test/scripts/fixtures/recall.json': '{"file":"docs/x.md"}',
+      'e2e/support.ts': "const file = 'docs/x.md';",
+      'db/tests/x.test.sql': '-- docs/x.md',
+      'src/a.ts': '// docs/x.md',
+    });
+
+    const run = readers(dir, 'docs/x.md', './docs/x.md');
+
+    expect(run.status).toBe(0);
+    expect(run.stdout.split('\n').slice(1)).toEqual([
+      'docs/x.md:',
+      '  db/tests/x.test.sql (names the full path) [not run here]',
+      '  e2e/support.ts (names the full path) [not a test]',
+      '  src/a.ts (names the full path) [not a test]',
+      '  test/scripts/fixtures/recall.json (names the full path) [not a test]',
+      '  test/security/fixtures.ts (names the full path) [not a test]',
+      '',
+    ]);
+  });
+
+  test('--readers says what the scan cannot find, also when it finds a reader', () => {
+    const dir = repository({ 'src/a.ts': 'export {};', 'test/a.test.ts': "import '../src/a.ts';" });
+
+    const [first] = readers(dir, 'src/a.ts').stdout.split('\n');
+
+    expect(first).toContain('Transitive imports are not followed.');
+    expect(first).toContain(
+      'A path or folder that comes from a variable, a parameter, a helper or separate parts is not found.',
+    );
+  });
+
+  test('--readers lists a test with a folder glob from the root, and does not call a fixture an integration test', () => {
+    const dir = repository({
+      'src/web/a.tsx': 'export {};',
+      'src/glob.test.ts': "import.meta.glob('/src/web/*.tsx');",
+      'test/rails/fixtures/x.int.test.ts': "import 'src/web/a.tsx';",
+    });
+
+    const run = readers(dir, 'src/web/a.tsx');
+
+    expect(run.stdout.split('\n').slice(1)).toEqual([
+      'src/web/a.tsx:',
+      '  src/glob.test.ts (lists a containing folder)',
+      '  test/rails/fixtures/x.int.test.ts (names the full path) [not a test]',
+      '',
+    ]);
+  });
+
+  test('--readers from a folder inside the repository is an error and not an empty list', () => {
+    const dir = repository({ 'docs/x.md': 'x', 'test/a.test.ts': "readFileSync('docs/x.md');" });
+
+    const run = readers(path.join(dir, 'docs'), 'x.md');
+
+    expect(run.status).toBe(1);
+    expect(run.stderr).toContain('run --readers from the root of the repository');
+    expect(run.stdout).toBe('');
+  });
+
+  test('--readers refuses an absolute path, a path outside the repository and a folder', () => {
+    const dir = repository({ 'docs/x.md': 'x' });
+
+    for (const refused of [path.join(dir, 'docs/x.md'), '../x.md']) {
+      const run = readers(dir, refused);
+      expect(run.status).toBe(1);
+      expect(run.stderr).toContain(`expected a repository-relative file path: ${refused}`);
+      expect(run.stdout).toBe('');
+    }
+    const folder = readers(dir, 'docs');
+    expect(folder.status).toBe(1);
+    expect(folder.stderr).toContain('is not a regular file: docs');
+  });
+
+  test('without --readers the output for a changed file stays the same', async () => {
+    const dir = repository({
+      'docs/x.md': 'x',
+      'test/named.test.ts': "const file = 'docs/x.md';",
+      'test/folder.test.ts': "readdirSync('docs');",
+      'e2e/page.spec.ts': "const file = 'docs/x.md';",
+    });
+    write(dir, { 'docs/x.md': 'changed' });
+
+    const run = await dryRun(dir);
+
+    expect(run.output).toBe(
+      [
+        'touched-tests: 1 changed files, 2 tests name one',
+        'not run here: e2e/page.spec.ts',
+        'names a changed file: test/named.test.ts',
+        'lists a changed folder: test/folder.test.ts',
+        '<run>',
+      ].join('\n'),
+    );
+  });
+});
