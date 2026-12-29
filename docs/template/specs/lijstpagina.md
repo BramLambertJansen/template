@@ -278,8 +278,8 @@ n/a — built before this heading was in the template; the shape follows `docs/g
   (hard switch, OV-10). A web URL with `sort=naam-az` falls back to the default sorting: `accountsSearch.web` then gives no
   `sort`. Test: `test/api/accounts-english-sorts.int.test.ts`
 - **lijstpagina/AC-25** — Given a `q` with NUL, a cursor with NUL in a text key, or a cursor timestamp that Postgres refuses (year 0000,
-  an offset of 16 hours or more) or that is longer than `MAX_TIMESTAMP_LENGTH`, then the list answers `VALIDATION` (400) and no query
-  runs; on the web the `q` is dropped. A timestamp as the database writes it comes back unchanged, with its microseconds. Test: `src/core/api/route/list-query.test.ts`,
+  an offset of 16 hours or more) or that is longer than `MAX_TIMESTAMP_LENGTH`, then the list answers `VALIDATION` (400) and the list query
+  does not run; on the web the `q` is dropped. A timestamp as the database writes it comes back unchanged, with its microseconds. Test: `src/core/api/route/list-query.test.ts`,
   `src/core/shared/list-search.test.ts`, `test/api/files.int.test.ts`, `test/api/accounts-cursor-validation.int.test.ts`
 
 ## Edge cases
