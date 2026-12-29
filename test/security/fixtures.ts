@@ -385,7 +385,7 @@ export interface Actor {
 
 export interface SentRequest {
   readonly sample: RouteSample;
-  // A raw body instead of JSON of `sample.invoer` (broken JSON, array body, too large).
+  // A raw body instead of JSON of `sample.input` (broken JSON, array body, too large).
   readonly raw?: string;
 }
 

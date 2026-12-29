@@ -34,7 +34,7 @@ import { sampleForRoute } from './resources.ts';
 // Only refusals are called: every request ends before the handler (401, 403, 400 or 413). One exception
 // (spec suite-volgt-contract, design 5): AC-5 calls with '<role>Mfa' the handler of every GET of an admin role; good is
 // only 200 or 404 NOT_FOUND (mfaPassageProblem). Samples come via sampleForRoute, so an entry in routeSamples also holds
-// here. The actor kinds come from the role registry (design 7): AC-4 and AC-5 iterate over ac4Gevallen and ac5Gevallen.
+// here. The actor kinds come from the role registry (design 7): AC-4 and AC-5 iterate over ac4Cases and ac5Cases.
 const LANG = 120_000;
 const t = createSecurityFixtures();
 afterAll(async () => {

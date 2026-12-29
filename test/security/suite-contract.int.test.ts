@@ -93,7 +93,7 @@ function sampleWithUpdateRow(): ResourceRow['sample'] {
 const isFunction = (value: unknown): boolean => typeof value === 'function';
 
 // ---------------------------------------------------------------------------------------------------------------------
-// tableOwnerReport(spelers, resources) -> { problemen, meldingen } (spec design 4).
+// tableOwnerReport(players, resources) -> { problems, messages } (spec design 4).
 // ---------------------------------------------------------------------------------------------------------------------
 interface Report {
   readonly problems: string[];

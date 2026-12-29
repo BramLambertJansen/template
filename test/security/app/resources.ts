@@ -16,8 +16,8 @@ const startAnswer = z.object({
   upload: z.object({ url: z.string(), method: z.string(), headers: z.record(z.string(), z.string()) }),
 });
 
-async function finishFile({ id, answer: antwoord, send: zend, fetch }: FinishContext): Promise<void> {
-  const { upload } = startAnswer.parse(antwoord);
+async function finishFile({ id, answer, send, fetch }: FinishContext): Promise<void> {
+  const { upload } = startAnswer.parse(answer);
   const put = await fetch(
     new Request(upload.url, {
       method: upload.method,
@@ -26,7 +26,7 @@ async function finishFile({ id, answer: antwoord, send: zend, fetch }: FinishCon
     }),
   );
   if (!put.ok) throw new Error(`files: uploading to the signed URL gave ${String(put.status)}`);
-  const done = await zend({ method: 'POST', path: '/files/:id/complete', params: { id }, input: {} });
+  const done = await send({ method: 'POST', path: '/files/:id/complete', params: { id }, input: {} });
   if (done.status !== 200) throw new Error(`files: complete gave ${String(done.status)} ${done.text.slice(0, 160)}`);
 }
 

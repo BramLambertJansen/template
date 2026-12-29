@@ -48,7 +48,7 @@ function refuseOracle(register: Roles, { kit, app }: OracleParts): void {
   refuse('joinOracle: APP_MFA_ROLES names a role outside the registry', app.mfaRoles.filter(unknown));
 }
 
-// Together with `register` the result is a `Bron`.
+// Together with `register` the result is a `Source`.
 export function joinOracle(register: Roles, parts: OracleParts): Pick<Source, 'oracle' | 'mfaRoles'> {
   refuseOracle(register, parts);
   const { kit, app } = parts;

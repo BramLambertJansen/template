@@ -522,7 +522,7 @@ async function prepareOwner(o: OwnerSetup, name: string): Promise<Context> {
 }
 
 // All pages of the list as this user, via the cursor (limit 1 makes the pagination really work; that the list contract
-// accepts limit was established in bereid).
+// accepts limit was established in prepareOwner).
 async function listItems(ctx: Context, who: Who, extra: Readonly<Record<string, unknown>>): Promise<unknown[][]> {
   const pages: unknown[][] = [];
   const seen = new Set<string>();
