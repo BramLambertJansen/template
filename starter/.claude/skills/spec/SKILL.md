@@ -36,6 +36,7 @@ Choices: <question: option taken, why>, or none
 - "Tests that change": search for tests that expect the exact list, text or output you extend, unit and e2e.
 - "Layers": name the imports of each new module and check them against the layer rules in `AGENTS.md`.
 - "Living specs": search `docs/specs/` for the behaviour and for every test file that changes. A criterion that becomes untrue is updated in this PR; new behaviour beside it needs no new criterion.
+- An action that changes data: "Choices" says that it is logged (`ctx.audit`), or that it is not.
 - Reuse existing components and error codes; a new one only with a reason under "Choices". A missing owner decision is no choice: ask it first.
 - Does not fit: split the work, each part with its own brief, or write a spec. Never drop a criterion to fit. A mechanism that other features build on gets a spec, also on full.
 - A line that changes after the review goes under "Choices" with its old and new text, and the reviewer reads it again.
@@ -55,11 +56,13 @@ The architect writes it. Reuse a fitting spec in `docs/specs/`; an ADR is needed
    - route, permission, table and error code names match across the spec;
    - every AC can fail and names its test; two code paths are two ACs, and a testable edge case is an AC; an AC with a prohibition about the same output as another AC names the exception by AC id;
    - an AC that refuses something names the whole class ("anything a mail program makes a link of") or what alone is allowed. The forms in the request are examples, unless the owner says the list is complete. What is clearly the same thing is refused too; a class that also stops harmless input names that input and goes to the owner as an open question with a `Recommendation:`. Another program reads the same input (a shell, git, a mail program): a test, written before the code, gives generated input to the refusal and to that program and compares the answers;
+   - each app action that changes data: the spec says that it is logged (`ctx.audit`), or that it is not;
    - every key and id says where its value comes from; one that a user can send is checked before it is used;
    - a rule about rights or data stands in the text of everyone who must follow it: who writes the data and who reads it;
    - claims about existing behaviour name `file:line` and were read against the code;
    - "Also affects" names the checks touched (`check:migrations`, `check:secdef`, `test:db`, a permission test per forbidden role);
    - a new module has a stub with final signatures so tests fail on an assertion, not an import;
+   - a new or changed hook in `queries.ts` (query or mutation): the spec gives its name, input and result under "Reuse and UX", as the tester and the developer both build on it;
    - an integration follows `new-integration`;
    - no `⚠ open` together with `approved`.
-7. Have the reviewer check the spec in spec review mode before building. Commit the spec before the first code or test.
+7. Have the reviewer check the spec in spec review mode before building; the reviewer reads the file, so it need not be committed yet. Then commit the spec, before the first code or test.

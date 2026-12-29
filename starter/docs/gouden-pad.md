@@ -51,8 +51,9 @@ writing; if a target already exists, nothing is written.
    first path segment is never `health`, `ready`, `auth`, `dev`, a parameter or `*`; otherwise `defineContract` or
    `createApp` throws.
 6. **Integration tests** before the handler (disallowed role, role with the beheer flag without MFA, invalid input, ACs):
-   `test/api/<name>.int.test.ts` with the test kit (`beginTestDb`, `asUser`). For a new or widened permission the tester
-   writes them (ultra); otherwise the developer writes them first.
+   `test/api/<name>.int.test.ts` with the test kit (`beginTestDb`, `asUser`).
+   The test kit is the default: one transaction that rolls back, with a session made by the test. A route test that needs two requests at the same moment, a real sign-in or session, or rows that are committed uses real accounts: `createSecurityFixtures` in `test/security/fixtures.ts`, shape `test/api/files.int.test.ts`. What it commits stays, so it judges only rows of its own accounts. A test of a background job has another shape: "Background job".
+   For a new or widened permission the tester writes them (ultra); otherwise the developer writes them first.
 7. **Route** with `defineRoute` and `tx`: `src/api/routes/<name>.ts`, included in `src/api/app.ts`. Anything outside the
    database goes through `ctx.services` (`src/api/services.ts`). A list route decodes the cursor with `decodeListCursor`
    and makes `q` fit for `ilike` with `containsPattern`, both from `#core/api/route/list-query.ts`.

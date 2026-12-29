@@ -26,13 +26,13 @@ here has no place yet. Each point becomes a repair or a lesson, or lapses by a d
 
 Decided by the owner on 29 December 2026: "Lapsed" below means that nobody repairs it, because it comes from the environment, is meant to be so, or a
 repair brings too little. The open boxes come in three PRs: the message without Docker, the texts of the starter with the file name in `lesson-marker.mjs`, and the
-`*secret*` rule, which stays broad and reopens only `node_modules` (changed by the owner the same day). Not decided yet: the two points on `pnpm new:resource`, which touch the files of ticket 25, and the calls of the architect.
+`*secret*` rule, which stays broad and reopens only `node_modules` (changed by the owner the same day). Not decided yet: the two points on `pnpm new:resource`, which touch the files of ticket 25.
 
 In the sandbox or the cloud:
 
 - [x] The deny rule `*secret*` in the settings of the starter also hides files of packages, so the unit and integration files of
       the security suite and `playwright --list` do not load. Repaired in the settings; still to prove in an app folder that the user has trusted
-- [ ] `pnpm lint` stops in `scripts/kit/lesson-marker.mjs` without naming the file it could not read
+- [x] `pnpm lint` stops in `scripts/kit/lesson-marker.mjs` without naming the file it could not read
 - [x] `git diff --stat` fails on `.env.example` ("unsupported file type"). Lapsed
 - [x] `pnpm test:db` without Docker blames a slow or unreachable registry
 - [x] `node scripts/kit/kooi.mjs`: bubblewrap does not start, so its tests are skipped. Lapsed
@@ -42,14 +42,14 @@ In the sandbox or the cloud:
 
 Texts and steps that contradict each other or lack something:
 
-- [ ] `starter/AGENTS.md` says to commit before the review, step 7 of the skill `spec` has the review before the commit
+- [x] `starter/AGENTS.md` says to commit before the review, step 7 of the skill `spec` has the review before the commit
 - [x] The pre-push hook runs all unit tests, so red tests that ultra asks for first cannot be pushed. Lapsed
-- [ ] The skill `security-review` wants an audit action per route, and the example feature has none
-- [ ] The text of the tester names `beginTestDb` and `asUser`, the example tests use real accounts
-- [ ] The spec had no signatures for the query hooks, so tester and developer had to agree on them afterwards
+- [x] The skill `security-review` wants an audit action per route, and the example feature has none. The spec decides per action
+- [x] The text of the tester names `beginTestDb` and `asUser`, the example tests use real accounts
+- [x] The spec had no signatures for the query hooks, so tester and developer had to agree on them afterwards
 - [x] The commit trailer names the model of the main session, also for work of another model. Lapsed
 - [x] The reviewer and the readers used up their calls and left parts unread: more room for both (#1939)
-- [ ] The architect took 81 calls where its text says at most 15
+- [x] The architect took 81 calls where its text says at most 15. The 15 are for the first version of the file, and the text says so now
 
 Generator, tests and code:
 

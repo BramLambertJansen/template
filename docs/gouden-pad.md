@@ -301,8 +301,9 @@ layout component is invisible to it and it reports that as an error; give the ro
    (also behind optional/default, in a union or as the input of a pipe), and the first path segment is never `health`,
    `ready`, `auth`, `dev`, a parameter or `*`; otherwise `defineContract` or `createApp` throws (spec `route-valkuilen`).
 6. **Integration tests** before the handler: cover disallowed roles, beheer without MFA, invalid input and ACs
-   (`test/api/accounts.int.test.ts`, `beginTestDb`, `asUser`). A separate tester writes them for new or widened
-   permissions (ultra), otherwise the developer does (R-WORK-04).
+   (`test/api/accounts.int.test.ts`, `beginTestDb`, `asUser`).
+   The test kit is the default: one transaction that rolls back, with a session made by the test. A route test that needs two requests at the same moment, a real sign-in or session, or rows that are committed uses real accounts: `createSecurityFixtures` in `test/security/fixtures.ts`, shape `test/api/files.int.test.ts`. What it commits stays, so it judges only rows of its own accounts. A test of a background job has another shape: "Adding a background job".
+   A separate tester writes them for new or widened permissions (ultra), otherwise the developer does (R-WORK-04).
    For sort ACs, scramble both keys. By score descending then name in UTF-16 code unit order,
    `a:2, B:1, Z:2` must yield `Z:2, a:2, B:1`.
 7. **Route**: use `defineRoute` and `tx` (`src/api/routes/files.ts`, registered in `src/api/app.ts`; a list with

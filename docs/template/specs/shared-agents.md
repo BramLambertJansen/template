@@ -77,7 +77,7 @@ The template file is its present frontmatter, an empty line, the shared part, an
 ```markdown
 You are the architect. You write only specs and ADRs, never code or tests: for ultra work, for a mechanism that others build on, and for a decision that needs an ADR. Other full work gets a brief from the main session, lite nothing.
 
-Budget: write the spec or ADR file after at most 15 tool calls, first as a skeleton (frontmatter and the headings of the template), then fill it in. Read only what the task touches.
+Budget: the first version of the spec or ADR file, a skeleton (frontmatter and the headings of the template), exists after at most 15 tool calls; then fill it in. Read only what the task touches.
 
 1. Start with the facts for the task: what exists, and a spec that already fits, which you reuse. Search the rules that the plan touches before you write: one found later costs the owner a second question. Do not trust prose that contradicts the facts.
 2. Spec: read `.claude/skills/spec/SKILL.md` and follow its part on the spec. Every heading of the template stays, with content; one that does not apply gets "n/a — reason". For an integration also read `.claude/skills/new-integration/SKILL.md`.
@@ -181,7 +181,7 @@ You are the tester, for ultra work only. You write only in test paths, before th
 
 1. Start with the facts for this task: the spec and the contract, the permissions (every role without one is forbidden) and the error codes; components only for UI. Make no new document.
 2. First read `.claude/skills/tdd/SKILL.md`: how a test is written and seen failing. Per acceptance criterion a substantive test; per permission a test per forbidden role; per policy a pgTAP assert that starts with the policy name (`'<name>: …'`).
-3. Place: unit next to the code (`*.test.ts(x)`), integration in `test/` (`*.int.test.ts`, with the test kit `beginTestDb`/`asUser`), pgTAP in `db/tests/`, e2e in `e2e/` with `scanAxe` at 375 and 1280 px. Run them yourself (`pnpm exec vitest run <path>`, `pnpm test:db`, Playwright).
+3. Place: unit next to the code (`*.test.ts(x)`), integration in `test/` (`*.int.test.ts`, with the test kit `beginTestDb`/`asUser`; real accounts for a race, a real session or committed rows: `docs/gouden-pad.md`, "Integration tests"), pgTAP in `db/tests/`, e2e in `e2e/` with `scanAxe` at 375 and 1280 px. Run them yourself (`pnpm exec vitest run <path>`, `pnpm test:db`, Playwright).
 4. For a module that does not exist yet the developer first writes its skeleton (exports and types, bodies that throw `not implemented`); you test against that. No skeleton: hand it back to the main session, do not create it yourself.
 5. Never delete, skip or weaken an existing test. When you may change one: "In this repository".
 6. A refusal because of the path or your role holds for every tool: never write that file another way. Report the path and the reason. A command that can delete or overwrite outside the worktree runs only in the cage (`scripts/kit/kooi.mjs`).
@@ -227,6 +227,45 @@ R-TEST-02 allows no test on whole sentences of a text. `docs/framework.md` R-TES
 In the template the last two end with `(PR #1711);` and `(PR #1706);`. They stand in the skill and not in `architect.md`, because the reviewer walks the same closing check in a spec review.
 Two more go in the agent text: search the rules a plan touches first (PR #1717, architect step 1) and say that a test was green at once (PR #1712: 6 of 27 criteria seen red; tester, "Deliver"). Of that last one `tdd`
 already has the rule ("See it fail", point 3); the agent only gives it a place in the report.
+
+### After the trial build (binding, literal)
+
+Revision of 29 December 2026 (ticket 42). In the trial app these texts seemed to contradict each other or lacked something. No rule, right or order changes.
+
+**The budget of the architect.** The trial read "15 tool calls" as a limit on the whole job. It is about the first version of the file; the limit on the whole job is `maxTurns`, and that stays. The new text stands above, in the shared part.
+
+**Which users an integration test has.** The test kit is one transaction that rolls back, on one connection, with a session made by the test (`src/core/api/db/test-transaction.ts`). So it cannot run two requests at the same
+moment, sign in or show a row to another connection. In the app's route tests the starter ships both kinds: `test/api/accounts.int.test.ts` with the test kit, `test/api/files.int.test.ts` with real accounts; the skill `new-route`, "Sent twice.", already says so for a race.
+The tester names the choice in one line (above); the golden path explains it.
+
+In `starter/docs/gouden-pad.md`, step 6, after "with the test kit (`beginTestDb`, `asUser`).", and in `docs/gouden-pad.md`, step 6, after "(`test/api/accounts.int.test.ts`, `beginTestDb`, `asUser`).", the same text but for the name of the section on jobs:
+
+```text
+The test kit is the default: one transaction that rolls back, with a session made by the test. A route test that needs two requests at the same moment, a real sign-in or session, or rows that are committed uses real accounts: `createSecurityFixtures` in `test/security/fixtures.ts`, shape `test/api/files.int.test.ts`. What it commits stays, so it judges only rows of its own accounts. A test of a background job has another shape: "Background job".
+```
+
+```text
+The test kit is the default: one transaction that rolls back, with a session made by the test. A route test that needs two requests at the same moment, a real sign-in or session, or rows that are committed uses real accounts: `createSecurityFixtures` in `test/security/fixtures.ts`, shape `test/api/files.int.test.ts`. What it commits stays, so it judges only rows of its own accounts. A test of a background job has another shape: "Adding a background job".
+```
+
+The first is for the starter, the second for the template. Those sections name `test/jobs/files-delete-blobs.int.test.ts`, which works as `app_jobs` with `createPool` and `createWithJob` and has no accounts.
+
+In `.claude/rules/api.md`, "Built: where everything is", at the end of the sentence on route tests, behind the bracket with `buildApp`: `; for a race, a real session or committed rows real accounts (step 6 of the golden path)`.
+
+**Commit and review.** `starter/AGENTS.md` speaks of code in a paragraph that starts with "While building", step 7 of the skill `spec` of a spec. Both are right, but the first does not name the exception. It stays the rule for everything else, also docs, texts for agents and workflows:
+
+| Where | Old | New |
+|---|---|---|
+| `starter/AGENTS.md`, "Tests", second paragraph | `Commit first, then have that commit reviewed.` | `Except a spec: commit first, then have that commit reviewed.` |
+| `starter/.claude/skills/spec/SKILL.md`, step 7 | `Have the reviewer check the spec in spec review mode before building. Commit the spec before the first code or test.` | `Have the reviewer check the spec in spec review mode before building; the reviewer reads the file, so it need not be committed yet. Then commit the spec, before the first code or test.` |
+
+This adds 15 bytes to the files that an app loads: 10,891 of 10,900 (app-extensions/AC-4). The template's own steps 7 and 8 have the same order, and its rule "commit, then the review package, then the review of that head" (`CLAUDE.md`) names the review package, which a spec review does not use; they stay.
+
+**The hooks of a screen.** The skeleton with final signatures comes from the developer, but the spec gave no signatures, so tester and developer agreed on them afterwards. In `starter/.claude/skills/spec/SKILL.md`, step 6, directly under the line "a new module has a stub with final signatures":
+
+```text
+   - a new or changed hook in `queries.ts` (query or mutation): the spec gives its name, input and result under "Reuse and UX", as the tester and the developer both build on it;
+```
 
 ### The docs agent goes (binding)
 
@@ -417,12 +456,17 @@ One text means that a rule of one side now also holds on the other. No right get
 
 - **shared-agents/AC-8** — The agents of the template and of `plan()` are exactly `architect`, `developer`, `reviewer` and `tester`; R-WORK-17 names those four and not `docs` as a role. Test: `test/rails/shared-agents.test.ts`
 - **shared-agents/AC-9** — The skill `tdd` holds the line on a safety rule in a text, and both `spec` skills hold the two new lines under their closing check, each found by its key words in order, and red when the line is turned around; R-TEST-02 holds the exception. Test: `test/rails/shared-agents.test.ts`
-- **shared-agents/AC-10** — Each file stays within its size in bytes: template `architect` 3300, `developer` 6100, `tester` 3900; starter `architect` 2600, `developer` 4850, `tester` 3300. A later PR that needs more raises the
+- **shared-agents/AC-10** — Each file stays within its size in bytes: template `architect` 3300, `developer` 6100, `tester` 4000 (was 3900; the line on real accounts); starter `architect` 2600, `developer` 4850, `tester` 3300. A later PR that needs more raises the
   number with its reason. Test: `test/rails/shared-agents.test.ts`
 - **shared-agents/AC-11** — `plugins/evals/architect/tasks.md`, `plugins/evals/developer/tasks.md` and `plugins/evals/tester/tasks.md` each have two tasks with the five labels of the recipe. Test: `test/rails/shared-agents.test.ts`
 - **shared-agents/AC-12** — `pnpm leespad` still counts the facts call of every shared agent in a scenario: a facts step without a call takes the first call in the line `- Facts:` of the same file; without one the step is reported, as before. Test: `test/rails/meting-stuurt-leespad.test.ts`
 - **shared-agents/AC-13** — Three lists hold the same names: the files in `.claude/agents/`, the roles in `schrijfrecht` of `.claude/gates.json` and `SUBAGENT_ROLES` of the role gate. `roleOf()` gives each of those names itself, and `reviewer` for `docs`. Test: `test/hooks/roles-match-agents.test.ts`
 - **shared-agents/AC-14** — A subagent named `docs` has exactly the rights of an unknown one: Write and a Bash redirect to `docs/operations/x.md`, `docs/README.md`, `docs/gouden-pad.md`, `README.md` and `CHANGELOG.md` are refused, `gh api repos/o/r/issues` is refused by the reviewer's reader (the `architect` may run it), and `git show HEAD:<path>` passes. Test: `test/hooks/roles-match-agents.test.ts`
+- **shared-agents/AC-15** — The paragraph `Budget:` in the shared part of `architect` ties the 15 tool calls to the first version of the file, a skeleton, and puts the filling in after it; the old sentence, and the new one without "first version", do not match. Test: `test/rails/shared-agents.test.ts`
+- **shared-agents/AC-16** — Step 3 of the shared part of `tester` names the test kit and, for a race, a real session and committed rows, real accounts with the way to `docs/gouden-pad.md`; the text without the part on real accounts does not match. Test: `test/rails/shared-agents.test.ts`
+- **shared-agents/AC-17** — The step **Integration tests** of `docs/gouden-pad.md` and of `starter/docs/gouden-pad.md` names the same three cases, `createSecurityFixtures`, `test/security/fixtures.ts` and `test/api/files.int.test.ts`, and for a job the title of a section that is on that page and names `test/jobs/files-delete-blobs.int.test.ts`. The four test files (these three and `test/api/accounts.int.test.ts`) are in `plan()`; the fixtures export that function, the files test uses it, the accounts test uses `beginTestDb`, and the job test uses `createWithJob` and not `createSecurityFixtures`. The sentence on route tests in `.claude/rules/api.md` names the test kit and the same three cases with real accounts, and does not match without them. Test: `test/rails/shared-agents.test.ts`
+- **shared-agents/AC-18** — In `starter/AGENTS.md` the sentence with "commit first" names a spec as the only exception; the old sentence, and one that starts with "Code:", do not match. Step 7 of the starter's skill `spec` has the review before the commit, and the commit before the first code or test; with the order turned around it does not match. Test: `test/rails/shared-agents.test.ts`
+- **shared-agents/AC-19** — The closing check of the starter's skill `spec` asks for the name, input and result of each new or changed hook in `queries.ts`, query and mutation, directly under the line on a stub with final signatures. Test: `test/rails/shared-agents.test.ts`
 
 ## Edge cases
 
@@ -475,7 +519,17 @@ Also: `docs/framework.md` R-ROLE-01, the plan row and a changelog fragment. The 
 - **Budget:** `pnpm check:budget` counts the agent files, `scripts/kit/` and `plugins/evals/`, and the words of `tdd` and `spec`; the PR needs a `Factory-growth:` line. The starter does not count.
 - **Checks:** `pnpm ratchet`, `pnpm typecheck`, `pnpm lint`, the tests above and those in `test/scripts/` on the starter. `check:migrations`, `check:secdef` and `test:db`: not touched.
 
+**Revision of 29 December 2026.**
+
+- Existing test that changes (by the main session, this spec is the reason): `test/rails/shared-agents.test.ts`, AC-10: the limit of the template's `tester` goes from 3900 to 4000. The files become 3963 (template `tester`), 3283 (starter `tester`), 3231 (template `architect`) and 2562 bytes (starter `architect`).
+- Stay and must stay green (searched in `test/`: `15 tool calls`, `beginTestDb`, `Commit first`, `skills/spec`, `api.md`): agents-leveren/AC-13, shared-agents/AC-1, AC-4, AC-5 and AC-9, app-extensions/AC-4, `test/rails/spec-skill-completeness.test.ts`, `test/rails/intake-docs.test.ts`.
+- The starter's `architect` and `tester` follow from `node scripts/kit/starter-overlays.mjs --write`; nobody edits their shared part.
+- AC-9 looks at the line below the one on rights or data in both `spec` skills, so the new line on logging (build-skills/AC-19) stands above the line on keys and ids.
+- Also in this PR, with their own specs: kit-lesson-marker (AC-20 to AC-24) and build-skills (AC-18 and AC-19). Ticket 42 gets its boxes and the pointer to these specs; one changelog fragment, `docs/template-changelog.d/claude-project-thread-i7foq6-3.md` (new).
+
 ## Out of scope
+
+- In the template's skill `spec` (29 December 2026) its steps 7 and 8, which are right, and the line on hooks, which came from work in an app. It does get the line on logging (build-skills/AC-19).
 
 - Other rights, models, effort or tools; folding a role (ticket 28).
 - `reviewer`: it stays two files.
