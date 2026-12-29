@@ -36,8 +36,9 @@ Decisions, confirmed by the owner with the merge:
 - D8 **History is read in Dutch in one place only:** `geschrapt:` in the rows of `docs/normen-vervallen.md` that are on the
   merge-base; a new row says `dropped:`. This replaces the longer list in D4 of `english-conversion-expand` (rule 6).
 - D9 **No criterion loses its English half.** AC-4 also proves per word that its reader reads the English one.
-- D10 **The form of `gates.json` with lists and no `paths` goes too.** Nothing writes it any more, and reading it needs the
-  Dutch keys of that time. A file in that form is an error in every reader.
+- D10 **Two old forms go too**, because nothing writes them any more. `gates.json` with lists instead of `paths`: its keys are
+  unknown now, so it is an error in every reader. A status line `built` that reads as `approved`: no document has one, and
+  `built` becomes a word outside the list.
 - D11 **Dropped from the plan:** the update step that translates an app's own documents (no real app, and the starter has no
   check that reads those words); trial sessions in two languages (the last line of the Test plan replaces them); a strict
   count of short strings and strings in tests (`open` reads as Dutch, so it would mostly find English).
@@ -101,9 +102,9 @@ and `METING_*`.
 
 | Place | Old word gives |
 |---|---|
-| `.claude/gates.json`, `.claude/gates.app.json`: key at the top | an error in every reader; the role gate exits 2. The known keys are a closed list: `$comment`, `paths`, `maintenance`, `approvers`, `worktreeIgnore`, `lesson`, `testPaths`, `generated`, `migrations`, `mcpReadOnly`, `writeAccess`, `selfLoading`, `merge`, `jsonGates`, `template`, `ownSkills`, `autoRunner`; `paths` is mandatory (D10) |
+| `.claude/gates.json`, `.claude/gates.app.json`: key at the top | an error in every reader; the role gate exits 2. The known keys are a closed list: `$comment`, `paths`, `maintenance`, `approvers`, `worktreeIgnore`, `lesson`, `testPaths`, `generated`, `migrations`, `mcpReadOnly`, `writeAccess`, `selfLoading`, `merge`, `jsonGates`, `template`, `ownSkills`, `autoRunner`. A reader that needs the path table also throws without `paths` |
 | the same files: column or value of a row, value of `merge`, role in `writeAccess` | an error; a reader that must go on takes the strictest level |
-| status line of a spec or ADR | `check-docs` red. **New behaviour in the role gate**, which today reads such a line as no status: it refuses to write a word outside the list, for every role, as it does for `built`; on the base such a word counts as decided (AC-3) |
+| status line of a spec or ADR | `check-docs` red. **New behaviour in the role gate**, which today reads such a line as no status: it refuses to write a word outside the list, `built` among them, for every role; on the base such a word counts as decided (AC-3) |
 | `Test:`, `(new)`, `(withdrawn)` and the other path markers, spec headings, `template:` | red: the field, file or heading is missing |
 | `kind:` and its values, `### When updating` in a fragment | red: unknown key, kind or heading |
 | `CHANGED`, `AC text holds`, `Withdrawn by ADR` | red: the change or the lost criterion is not declared |
@@ -150,7 +151,7 @@ and an equal body, as `docs/template-changelog.d/README.md` prescribes.
 | Tests that go | Tool that goes | Why nothing is lost |
 |---|---|---|
 | every `test/*/expand-*` (10); `test/scripts/`: `bilingual`, `bilingual-form`, `bilingual-table-document`, `g2-copy`, `env-pairs-table`, `memory-pair`, `new-resource-table`; `test/support/`: `env-pairs.test.ts`, `rule-ids.ts` | `bilingual-table.mjs`, `g2-copy.mjs`, the Dutch half of the word table | They prove that two languages give one result. The English half: AC-4; the refusals of `expand-security`: AC-3 |
-| the cases of the old form: `path-table/` AC-5 (b), AC-6, AC-11, AC-12 in `test/scripts/pr-merge-path-table`, `test/rails/path-table`, `check-docs-path-table`, `check-docs-gates`; "beforeReview missing" in `test/hooks/role-gate-before-review` | `oldForm`, `OLD_CRITICAL`, the fallback on `gates` when `beforeReview` is missing | D10. The file is refused as a whole now: AC-1 |
+| `test/rails/built-reference` | `builtReference` | Nothing calls it, and it reads a line that no document has (D10) |
 | every `test/scripts/invariance-*` (15 tests and their kit) | `invariance*.mjs`, `check:invariance` | They test a proof of a translation; nothing is left to translate. The parts `check:language` uses: AC-21, AC-22 |
 | every `test/scripts/rename-*`; `test/rails/`: `rename-map-files`, `renamed-path-levels`, `renamed-path-classes`, `no-old-names` | `rename-*.mjs`, `.kit/rename-map.json` | The renames are done. A new file gets its level and class from the globs, tested apart |
 | `test/scripts/`: `parser-keywords`, `-forms`, `-regenerate`, `-shared` | `parser-keywords.mjs`, `.kit/parser-keywords.json`, `.kit/parser-dutch-words.json` | They list Dutch in parsers; the last run finds none (Test plan) |
@@ -165,13 +166,19 @@ name in `loader-names`. `role-gate-both-names` becomes `role-gate-retired-names`
 `FORMER_CORPORA`, `FORMER_FIELDS` and any map of former paths in `dropped-rows.ts`, `withFormerNames`, `withEnglishEnd`,
 `heredocsBeide`, and `VLOER_EIGEN` in `guard-shrink.mjs`.
 
+Cases of the two old forms (D10). Found by a run of the tests with a reader that refuses them:
+
+| Form | The case goes | The case stays, the fixture or word changes |
+|---|---|---|
+| lists in `gates.json`; in code `oldForm`, `OLD_CRITICAL` and the fallback on `gates` | `test/rails/`: `path-table` (`path-table/AC-6`, AC-12), `check-docs-path-table` (AC-11), `app-path-table` ("old shape stays unchanged"), `check-docs-maintenance` (without `alwaysAsk`; `alwaysAsk` outside `beforeReview`), `check-docs-before-review` (`beforeReview` outside the gates); `test/scripts/pr-merge-path-table` (AC-5 (b)); `test/hooks/`: `role-gate-before-review` (`beforeReview` missing or no list), `role-gate-maintenance` (`alwaysAsk` missing or no list) | rows in `paths`, same verdict: the rest of `check-docs-maintenance`, `check-docs-before-review` and `role-gate-maintenance`; `test/hooks/`: `trusted-base-anchor`, `role-gate-script`, `role-gate`; `test/rails/`: `check-docs`, `check-docs-gates`, `check-docs-write-right`, `check-docs-write-right-template`, `check-core`, `template-repo`; `test/scripts/lesson-owner`. Same refusal, new message or row name: `codeowners-template-regime`, `facts-route`, `pr-merge-joining`, `app-path-table` (with an app file). `path-table-kit.ts`, `pr-merge` and `pr-merge-size-sample` drop the dead key `agentMerge`. `gates-30cc352.json` stays as data of `path-table/AC-2` |
+| status line `built` read as `approved` | `test/rails/`: `ac-coverage` (AC-17; the rows with an old line in AC-23 and AC-25), `ac-coverage-base` (those in AC-18, AC-19 and AC-34), `built-without-number` (AC-9; the framework half of AC-28), `spec-archive-document-state` (AC-12), `spec-archive-check-docs` (AC-11), `check-docs-dead-path`, `check-docs-spec-discipline`; `test/scripts/facts-per-folder`; `test/hooks/`: `role-gate-built-derived` (an unchanged old line), `authority` (one row) | the refusals of a new `built` line and of the marker, with the English words: `ac-coverage-base`, `role-gate-built-derived`, `role-gate-decision-route`, `refusal-rule-id`. Status `approved` in the fixture: `build-form-review`, `spec-archive-document-state` (AC-7), `check-docs-helpers`, `authority`, `merge-spec-status` |
+
 Tests that stay and change, because a helper or a double goes; what they prove does not change:
 
 | Tests | What replaces it |
 |---|---|
 | 10 that import `rule-ids.ts`: `test/docs/cloud-pr-route`; `test/hooks/role-gate-` `merge-word`, `template-specs`; `test/rails/` `eslint-route`, `built-without-number`, `behavior-baseline`, `lesson-update-docs`, `reading-budget-instructions`, `coherence-checks-roles`; `test/scripts/safeguards` | `ruleId('R-…')` becomes the English id as text: the rulebook has no other |
 | 22 that import `env-pairs`: `test/hooks/` `notification`, `metrics`, `refusal-rule-id`; `test/rails/` `ci-in-parts`, `gate-fast-memory`, `reading-budget`, `metrics-` `labels`, `overview`, `per-role`, `sandbox-workflow`, `semantics-kit.ts`, `volume`, `without-external-review`; `test/scripts/` `safeguards`, `browser-worker-budget`, `friction`, `guard-shrink`, `metrics-signals`, `retro-skills`, `retro`, `signals`, `vitest-workers` | the helper becomes `test/support/env.ts`: `envWithout(process.env, 'GATE_LOW_MEMORY')` and `envWith(process.env, { METRICS_DIR: dir })` give a copy with only that name cleared or set. `test/setup/tmp-root.ts` and `metrics-watch*` name `METRICS_DIR` |
-| `test/hooks/` `role-gate-maintenance`, `trusted-base-anchor`: old form as base | the same cases with rows in `paths` (`write: alwaysAsk`, `write: beforeReview`); every verdict stays. The frozen `gates-30cc352.json` stays as data of the floor test `path-table/AC-2` |
 | `test/rails/repo-kit.ts`, `test/scripts/ratchet-modules-loose`, `test/support/build-skill-checks.ts` | the rename map, the keyword file, the rows of the four channels and two history paths go |
 | `test/scripts/` `word-table-module`, `starter-overlays`; `test/rails/build-design-skill` | the loader of `parsed-words.mjs`; the cuts for `dutchFlags`, `toDutchFlags` and `refuseBothNames` go with that code in `starter-overlays.mjs`; the shipped file is still free of `rails/` |
 | `signal-answers`, `ac-coverage`, `spec-headings`, `app-lesson`, `issue-lesson`, `lesson-lint`; `workflow-shared-steps` | the word list; the new module names below |
@@ -186,8 +193,9 @@ and `markdown-units.mjs` keep their names. Only exports with a reader stay.
 |---|---|
 | `english-conversion-tools`, `-expand`, `-comments`, `-strings`, `-identifiers` | deleted; the table "Where the old criteria are" below |
 | `english-conversion-docs`, `-rulebook` | stay as built. A criterion whose test goes becomes `Withdrawn by ADR 0116 — … Was: …` |
-| `english-conversion-names` | stays. In the same form: AC-5 (AC-5 here), AC-9 (AC-8), AC-17 (AC-7), the second half of AC-13 and of AC-26 (AC-6), and each criterion whose test goes. "Nothing is needed for `.claude/gates.app.json`" and "after apps have had this release" change to what this spec says |
+| `english-conversion-names` | stays. In the same form: AC-5 (AC-5 here), AC-9 (AC-8), AC-17 (AC-7), the second half of AC-13 and of AC-26 (AC-6), `toolchain-herstel` in AC-24 (AC-6), and each criterion whose test goes. "Nothing is needed for `.claude/gates.app.json`" and "after apps have had this release" change to what this spec says |
 | `padtabel` | AC-6, AC-11, AC-12 and (b) of AC-5 withdrawn by ADR 0116 in that form (D10); ADR 0079 gets a `Revised:` line |
+| `gebouwd-zonder-nummer`, `specarchief-en-bouwvorm` | AC-17 of the first, AC-11 and AC-12 of the second withdrawn in that form (D10; ADR 0104 gets a `Revised:` line). In the first: AC-18, AC-19, AC-20, AC-23 and AC-25 lose the part about an old line, with the three edge cases on it; AC-19, AC-20 and AC-21 name `status: built` and `(not yet built)`; AC-28 finds no built line in `docs/framework.md` either. A `built` line on the base may still become `approved` (AC-3) |
 | `english-part-tests-retired` | stays; AC-2, AC-4 and AC-16 follow rule 3 |
 | `deliver` | AC-22 to AC-26 withdrawn in the same form (OV-3) |
 | `ui-language`, `english-conversion-database`, ADR 0117 | their status word is still Dutch; in commit 2 `approved`, `proposed`, `proposed` |
@@ -201,7 +209,7 @@ fragments) keeps the old name, as text without a link.
 
 | Reader and Dutch word | After this PR | Why nothing is missed |
 |---|---|---|
-| `pnpm kit:update`, `template:release`, `check-docs`: `### Bij een update` | English only; `kit:update` already is (`kit-pr-text.mjs`) | every released section in `docs/template-changelog.md` has the English heading, and the notes of a release are made from that file. `eerst in een eigen PR` has no reader |
+| the update text of `pnpm kit:update`, the release sections in `template:release` and `check-docs`: `### Bij een update` | English only; `kit:update` already is (`kit-pr-text.mjs`) | every released section in `docs/template-changelog.md` has the English heading, and the notes of a release are made from that file. `eerst in een eigen PR` has no reader |
 | lesson check: `## Leerpunt` in a merged PR, `achterhaald:`, `duplicaat van`, `opgelost:`, old issue forms | English only | it reads them when an issue closes or gets a comment, and every open lesson has English headings. A closed Dutch one: Edge cases |
 | `docs/normen-vervallen.md`: `geschrapt:` | **stays**, rows on the base only (D8) | the rows never change |
 | `Herzien:`, `(nog niet gebouwd)`, `status: gebouwd` | English only | no line, criterion or status in `docs/` has one; in prose it is text |
@@ -238,7 +246,7 @@ finds. A phase 8 fragment that says nothing is needed for that file comes back u
 
 ## Acceptance criteria
 
-- **english-conversion-contract/AC-1** — Given `.claude/gates.json` or `.claude/gates.app.json` with a key at the top, a value of `merge` or a role in `writeAccess` that is not in the closed list (`paden`, `onderhoud`, `eigenaar`, `hoofdsessie`, `xyzzy`, and `paden` beside `paths`), or without `paths` (the frozen file of `30cc352`), when a reader loads it, then it throws the message of "Reuse and UX", the role gate exits 2 and `check-docs` is red; a file outside the frozen list of readers that reads `gates.json` without the loader is red. Test: `test/hooks/gates-closed-keys.test.ts` (new) and `test/rails/gates-key-readers.test.ts`
+- **english-conversion-contract/AC-1** — Given `.claude/gates.json` or `.claude/gates.app.json` with a key at the top, a value of `merge` or a role in `writeAccess` that is not in the closed list (`paden`, `onderhoud`, `eigenaar`, `hoofdsessie`, `xyzzy`, `paden` beside `paths`, and the old lists of the frozen file of `30cc352`), or without `paths` for a reader of the path table, when a reader loads it, then it throws the message of "Reuse and UX", the role gate exits 2 and `check-docs` is red; a file outside the frozen list of readers that reads `gates.json` without the loader is red. Test: `test/hooks/gates-closed-keys.test.ts` (new) and `test/rails/gates-key-readers.test.ts`
 - **english-conversion-contract/AC-2** — Given a row with an unknown column or value (`schrijven`, `altijdVragen`, `besluit-pr`, `xyzzy`), then `rowErrors` names it and `pathLevel` gives `alwaysAsk` and `decision-pr`. Test: `test/hooks/gates-closed-keys.test.ts` (new)
 - **english-conversion-contract/AC-3** — Given a status line that is written by Edit or Write, then the role gate refuses `approved` and `accepted` for the developer and the tester, and for every role `built` and any word outside the list: `goedgekeurd`, `gebouwd`, `gebouwd # #12` and `xyzzy` in a spec, `Status: geaccepteerd` and `Status: vervangen door 0001` in an ADR. Given a spec or ADR on the base with such a word, then deleting, rewriting and changing its status get the verdict of the same document with `approved` or `accepted`. Test: `test/hooks/status-words.test.ts` (new)
 - **english-conversion-contract/AC-4** — Given a frozen list of every word pair that the table held before this PR, each in the place where its reader reads it, then the English word gives the result written in the list, and the Dutch word the same result as `xyzzy` in that place, red in each row of rule 2 that says red; a pair or a word of the new list without a case fails. Test: `test/rails/retired-words.test.ts` (new)
@@ -296,9 +304,11 @@ the new id from this table; an id of a criterion that is gone goes.
 
 ## Also affects
 
-- Text that names an old word or a tool: `docs/framework.md` (R-CODE-10, R-WORK-08, R-CI-05, R-CI-06, R-DOC-07), `AGENTS.md`
-  ("parsed keywords: own phase"), `agent-walkthrough.md` and `recipes.md` in `docs/operations/` (the invariance steps),
-  `docs/template-changelog.d/README.md`, `docs/glossary.md`.
+- Text that names an old word or a tool: `docs/framework.md` (R-CODE-10, R-WORK-08, R-CI-05, R-CI-06, R-DOC-07; R-DOC-10
+  prescribes the marker in Dutch), `AGENTS.md` ("parsed keywords: own phase"), in `docs/operations/` `agent-walkthrough.md`
+  (the invariance steps; "Built follows from the AC coverage", the path markers, "Existing built lines", the withdrawn
+  form), `recipes.md`, `maintaining-skills.md` and `presorting-lessons.md`; `docs/template-changelog.d/README.md`,
+  `docs/glossary.md`.
 - `ratchet.mjs` loses the channels `rename-map`, `parser-keywords`, `bilingual-table` and `old-skills`; `package.json` loses
   `check:invariance`, `meting` and `issue:leerpunt`.
 - `.kit/floor.json` and `floor-list`: two titles of `expand-security` move to `status-words`, one `Floor-drop:` line each.
@@ -308,9 +318,9 @@ the new id from this table; an id of a criterion that is gone goes.
   `.kit/starter.json`. `starter/hooks/guard.mjs` does not change.
 - `check:new-resource`, `check-core`, `pnpm test:db` and `pnpm ui:check` run; no migration or permission changes.
 - **Protected files, the owner's yes before the edit** (OV-1): `.claude/settings.json` (two exclusions out), `.claude/gates.json`
-  (globs on old paths, comment), the five old stubs, `.claude/repo.md`, agents architect and reviewer, skills deliver and spec,
-  every other text there that holds a parsed Dutch word; `.github/CODEOWNERS` (generated); `AGENTS.md`, `package.json`,
-  `docs/framework.md`.
+  (globs on old paths, comment), the loader (`toolchain-herstel` out) and the five old stubs in `.claude/hooks/`, the agents
+  architect and reviewer and the skills deliver and skill-sharpen (parsed Dutch words), `.claude/rules/database.md`
+  (R-CODE-10); `.github/CODEOWNERS` (generated); `AGENTS.md`, `package.json`, `docs/framework.md`.
 
 ## Out of scope
 
@@ -333,9 +343,12 @@ the new id from this table; an id of a criterion that is gone goes.
 ## Open questions
 
 - **OV-1** — May the agents edit the protected files under "Also affects", and may the tests in the first table of rule 4 and
-  the cases below it go? They test the translation tools, two languages side by side and a form of `gates.json` that nothing
-  writes. Recommendation: yes, one approval for both lists; the owner still reads and lands the PR.
+  the cases below it go? They test the translation tools, two languages side by side and two old forms that nothing writes.
+  Recommendation: yes, one approval for both lists; the owner still reads and lands the PR.
 - **OV-2** — Stop reading the label `leerpunt`? A trial app that is not updated then writes lessons that nobody finds.
   Recommendation: yes; update or close the trial apps. There is no other app.
 - **OV-3** — Drop the check that refuses seven old skill names? Recommendation: yes. The skills and every mention are gone, a
   dead path is still red, and keeping it means keeping a Dutch list.
+
+With the merge the owner also drops three things the plan promised (D11): the step that translates an app's own documents, the
+trial sessions in two languages, and the strict count of short strings.
