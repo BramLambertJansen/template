@@ -208,7 +208,7 @@ What keeps landing through `pnpm pr:merge`, with every other condition met:
   the reasons of `beoordeelMerge` (AC-3, AC-4, AC-12) plus those of AC-14, the `own skills:` reason of spec land-own-skills and those of AC-15, in that order. `beoordeelMerge`
   returns only `redenen`; `notities` holds only the notice of spec land-own-skills and is absent without one. For AC-14 it reads the tip of main, the files of the PR (all pages, as AC-3) and `.kit/floor.json` on
   that tip once each; an unreadable tip or a read error gives the unreadable reason of AC-14. `beoordeelMerge` keeps its
-  own reads and does not change, so that its tests stay as they are. The reasons of AC-14 and AC-15 are added also when
+  own reads. The reasons of AC-14 and AC-15 are added also when
   `beoordeelMerge` stops early (invalid HEAD, unreadable tip, wrong mode). In AC-14 a list item without `filename` makes
   the list unreadable, as in AC-3. `main()` passes as `branch` the output of `branchVan` (exported from
   `scripts/kit/reviewpakket.mjs`: the short branch name, `detached` when there is none or it cannot be read) and as
@@ -257,7 +257,7 @@ What keeps landing through `pnpm pr:merge`, with every other condition met:
   the clock of the process fixed on each of those two moments: with `package.json` it exits 1, prints the path reason and no notice and sends no `PUT`; with
   `docs/plans/a.md` (example) it exits 0 and sends one `PUT`. Test: `test/scripts/pr-merge-clock.test.ts` (new)
 - **agent-samenvoegen/AC-20** — No rule promises the exception (ticket 36): `AGENTS.md`, `docs/framework.md` and
-  `docs/operations/agent-doorloop.md` hold no `temporary exception` (any letter case), `TIJDELIJK_TOT` or `tijdelijkActief`, and the line of `AGENTS.md` that starts with `- Spec status:`
+  `docs/operations/agent-doorloop.md` hold no `temporary exception` (any letter case; a line break, a run of spaces or a backtick between the words does not hide it), `TIJDELIJK_TOT` or `tijdelijkActief`, and the line of `AGENTS.md` that starts with `- Spec status:`
   holds `Only the owner merges, except a PR without an owner path`. Texts that tell what was true (specs, ADRs, plans, the changelog) may name it as
   history. Test: `test/rails/landing-rule-docs.test.ts` (new)
 
@@ -287,7 +287,8 @@ What keeps landing through `pnpm pr:merge`, with every other condition met:
 | A floor test renamed to another test name | touches a floor file via `previous_filename` (AC-14 a) | n/a |
 | A test file renamed to another test file | not a deleted test (AC-14 b); the path check decides | n/a |
 | A test deleted, on any date | two reasons: the owner path and the deleted test (AC-18) | n/a |
-| An ADR or another owner-path document with "not measured" answered | only the reason of the path check: a refused PR gets no second reason from the Signals answers (AC-18, signal-answers/AC-17) | n/a |
+| An ADR or another owner-path document as ADR 0123 defines documents (`isDocument`), with "not measured" answered | only the reason of the path check: a refused PR gets no second reason from the Signals answers (AC-18, signal-answers/AC-17) | n/a |
+| `docs/operations/a.md` (example) with "not measured" answered | two reasons: the path check, and that of signal-answers/AC-16, because that folder is no document in ADR 0123 | n/a |
 | A caller still passes `nu` | ignored (AC-19) | n/a |
 | The PR of ticket 36 itself | ultra and a floor file: the owner lands it | n/a |
 | A branch from before that PR | the rule counts from the landing, not from the branch: first merge `main` into it, then `pnpm pr:merge` | n/a |
@@ -364,7 +365,8 @@ What keeps landing through `pnpm pr:merge`, with every other condition met:
     `without a lifted owner path or spec status line`. New names are English; other Dutch names stay as they are (another PR translates them).
   - `scripts/kit/pr-preflight.mjs`: the clause on the temporary exception in the header comment.
   - `.kit/floor.json` and spec floor-list AC-5: three titles (Test plan). `pnpm check:floor` needs the three `Floor-drop:` lines.
-  - `AGENTS.md`, `docs/framework.md` R-REPO-01, `docs/operations/agent-doorloop.md` (the section "Temporary exception" goes), the plan and ticket 36, a changelog fragment.
+  - `AGENTS.md`, `docs/framework.md` R-REPO-01, `docs/operations/agent-doorloop.md` (the section "Temporary exception" goes), the plan, tickets 36 and 09 and row 36 of the ticket `README.md`, a changelog fragment.
+    The comments in `test/scripts/pr-merge-vloer.test.ts` and `test/scripts/pr-merge-not-measured.test.ts` that name the renamed test file follow.
   - Corrected with this spec: minimum-route, reviewer-verdict, signal-answers, land-own-skills, floor-list and rolhek-leerpunten-bundel; ADR 0123 point 4 and ADR 0126 point 5
     with a `Revised:` line. Spec floor-gate names another temporary exception, that of ticket 32: no change.
   - No new ADR: a check that refuses more needs none (R-PRIN-09), and no accepted decision changes: the exception had an end date from the start (D25).

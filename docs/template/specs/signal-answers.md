@@ -299,7 +299,7 @@ Code text that changes with it (no test pins it): the head comment of `scripts/k
 | The same with one code file, or a file renamed from code to a document | refused with the reason of AC-16 | n/a |
 | `Circumvention: none` for `unknown (no measurement data)` | `pnpm pr:merge` treats it as "not measured"; the SubagentStop gate still counts it as an answer (AC-15) | n/a |
 | "not measured" for a measured count or `unknown (detached HEAD)` | reason (a): not an answer (AC-15) | n/a |
-| Owner-path document, "not measured" in the description | refused with only the reason of the path check: the owner lands it (AC-17) | n/a |
+| Owner-path document (`isDocument`, so not `docs/operations/`), "not measured" in the description | refused with only the reason of the path check: the owner lands it (AC-17) | n/a |
 | Hooks run but there is no metrics directory (`METING_DIR` and `METRICS_DIR` both set) | the SubagentStop gate still blocks a report with "not measured" (AC-5): unset one of the two and make the package again | n/a |
 | A symlink, executable file or submodule named `docs/x.md` | counts as a document here: the file list of GitHub has no modes; accepted (ADR 0123) | n/a |
 
