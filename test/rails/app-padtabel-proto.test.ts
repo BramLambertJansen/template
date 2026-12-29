@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import { pathLevel } from '../../rails/hooks/lib/padtabel.mjs';
-import { loadCombined, pathsOf } from './app-padtabel-kit';
-import { fresh } from './padtabel-kit';
+import { loadCombined, pathsOf } from './app-padtabel-kit.ts';
+import { fresh } from './padtabel-kit.ts';
 
 // Spec app-padtabel (AC-1, Absent or forged): an app row may not disappear silently. A glob `__proto__` from JSON.parse
 // is an own key; a naive `samen[glob] = rij` sets the prototype instead and drops the row from the table.

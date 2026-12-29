@@ -14,7 +14,7 @@ import path from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
 import { expandAliases } from '../rails/workflow-text.ts';
 import { expectAbsent } from '../support/absence';
-import { keptPath, CHECK, runNode, git, MODULE, newWorktree, remaining, ROOT, type Worktree } from './proef-fixture';
+import { keptPath, CHECK, runNode, git, MODULE, newWorktree, remaining, ROOT, type Worktree } from './proef-fixture.ts';
 import { LOG_PROBE, makeSource, writeDriver, steps, type SourceOptions } from './trial-fixture';
 
 // check:new-resource as one trial copy (docs/template/specs/een-proefkopie.md, ADR 0073; the trial is the assembled

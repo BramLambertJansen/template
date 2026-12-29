@@ -1,7 +1,7 @@
 import { expect } from 'vitest';
 import type { loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
 import { unsafeCast } from '../../src/core/shared/unsafe-cast.ts';
-import { object, textList } from './padtabel-kit';
+import { object, textList } from './padtabel-kit.ts';
 
 // Shared helpers for the tests of spec app-padtabel (the app file `.claude/gates.app.json`). The new exports are loaded
 // dynamically: if one is missing, the test fails on an assertion with the export's name and not on an import error.

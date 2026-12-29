@@ -16,7 +16,7 @@ import { deflateSync } from 'node:zlib';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { readAuthority } from '../../rails/hooks/lib/authority-context.mjs';
 import { trustedRunner } from '../../rails/hooks/lib/runner-authority.mjs';
-import { OLD_GATES_TEXT } from '../rails/padtabel-kit';
+import { OLD_GATES_TEXT } from '../rails/padtabel-kit.ts';
 import { GIT_ENV } from '../support/git-env.ts';
 
 // ADR 0045 point 3 (condition for points 8 and 9): the hooks read their trusted base from the anchor (the SHA the stub loader

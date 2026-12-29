@@ -2,7 +2,7 @@ import { spawnSync } from 'node:child_process';
 import { describe, expect, test } from 'vitest';
 import { OLD_CRITICAL, derived, pathLevel } from '../../rails/hooks/lib/padtabel.mjs';
 import { docsViolations } from '../../scripts/kit/check-docs.mjs';
-import { OLD, REPO, fresh, newPaths, repo } from './padtabel-kit';
+import { OLD, REPO, fresh, newPaths, repo } from './padtabel-kit.ts';
 
 async function messages(paden: Record<string, unknown>): Promise<string[]> {
   return (await docsViolations(repo({ gatesText: JSON.stringify(fresh(paden)) }))).map((v) => v.message);

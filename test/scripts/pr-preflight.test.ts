@@ -4,7 +4,7 @@ import { afterEach, describe, expect, test } from 'vitest';
 import { spawnSync } from 'node:child_process';
 import { declaresGrowth } from '../../scripts/kit/budget.mjs';
 import { GIT_ENV } from '../support/git-env.ts';
-import { run, git, newDir, ROOT, write } from './app-padtabel-fixture';
+import { run, git, newDir, ROOT, write } from './app-padtabel-fixture.ts';
 
 // Spec agent-samenvoegen/AC-17: `node scripts/kit/pr-preflight.mjs` runs in a fixture repository (cwd) with its own
 // path table (derived from the real one), the real floor list and a `refs/remotes/origin/main` ref. Without

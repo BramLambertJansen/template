@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import { judgeMerge } from '../../scripts/kit/pr-merge.mjs';
-import { OLD, fresh } from '../rails/padtabel-kit';
+import { OLD, fresh } from '../rails/padtabel-kit.ts';
 
 // padtabel/AC-5: `pr:merge` reads the `gates.json` of main in the new form (a) and the old form of 30cc352 (b).
 // Fake API like test/scripts/pr-merge.test.ts.

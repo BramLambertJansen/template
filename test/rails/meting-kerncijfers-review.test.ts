@@ -1,7 +1,7 @@
 import { writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { expect, test } from 'vitest';
-import { branch, cli, fixture, field, type Fixture } from './meting-semantiek-kit';
+import { branch, cli, fixture, field, type Fixture } from './meting-semantiek-kit.ts';
 
 // meting-kerncijfers/AC-2: findings from the review (without a branch, subagents versus ordinary commands).
 const BRANCH = 'feat/core';

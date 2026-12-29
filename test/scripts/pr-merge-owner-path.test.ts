@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, test } from 'vitest';
 import { judgeMerge, landReasons } from '../../scripts/kit/pr-merge.mjs';
-import { fresh } from '../rails/padtabel-kit';
+import { fresh } from '../rails/padtabel-kit.ts';
 
 // Spec agent-samenvoegen/AC-18: the owner lands a PR with an owner path or a changed spec status line, whatever else holds.
 // Fake API like test/scripts/pr-merge-padtabel.test.ts.

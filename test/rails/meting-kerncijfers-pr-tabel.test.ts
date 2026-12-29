@@ -2,7 +2,7 @@ import { chmodSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { expect, test } from 'vitest';
-import { branch, cli, fixture, noGh, field, type Fixture } from './meting-semantiek-kit';
+import { branch, cli, fixture, noGh, field, type Fixture } from './meting-semantiek-kit.ts';
 
 // meting-kerncijfers/AC-2: `pnpm meting --pr-tabel [--branch X] [--json]`.
 const BRANCH = 'feat/core';

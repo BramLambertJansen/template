@@ -1,6 +1,6 @@
 import { existsSync } from 'node:fs';
 import { expect, test } from 'vitest';
-import { branch, cli, fixture, json, log, send, field } from './meting-semantiek-kit';
+import { branch, cli, fixture, json, log, send, field } from './meting-semantiek-kit.ts';
 
 // Only the events supplied below are tested; this proves no event coverage by a runtime.
 // The gh stub is process isolation for the CLI script; hook and overview are the real scripts.

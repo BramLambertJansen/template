@@ -5,7 +5,7 @@ import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { roleGateContext } from '../../rails/hooks/lib/rolhek-context.mjs';
 import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
-import { fresh } from '../rails/padtabel-kit';
+import { fresh } from '../rails/padtabel-kit.ts';
 import { GIT_ENV } from '../support/git-env.ts';
 
 // Spec cloud-netwerkvorm/AC-7: `roleGateContext` reads `sandbox.excludedCommands` from the trusted base, like

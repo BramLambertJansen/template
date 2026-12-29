@@ -6,8 +6,8 @@ import { deflateSync } from 'node:zlib';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { trustedBase } from '../../rails/hooks/lib/authority-context.mjs';
 import { roleGateContext } from '../../rails/hooks/lib/rolhek-context.mjs';
-import { APP_PAYMENTS, loadTrustedTextOptional, optional, type Optional } from '../rails/app-padtabel-kit';
-import { fresh } from '../rails/padtabel-kit';
+import { APP_PAYMENTS, loadTrustedTextOptional, optional, type Optional } from '../rails/app-padtabel-kit.ts';
+import { fresh } from '../rails/padtabel-kit.ts';
 import { GIT_ENV } from '../support/git-env.ts';
 
 // Spec app-padtabel: the role gate reads `.claude/gates.app.json` from the same source as `.claude/gates.json`. In a

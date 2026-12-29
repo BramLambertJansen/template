@@ -2,9 +2,9 @@ import { readFileSync, rmSync } from 'node:fs';
 import path from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
 import { codeownersText } from '../../scripts/kit/codeowners.mjs';
-import { APP_PAYMENTS } from '../rails/app-padtabel-kit';
-import { fresh, object } from '../rails/padtabel-kit';
-import { run, copyKit, newDir, write } from './app-padtabel-fixture';
+import { APP_PAYMENTS } from '../rails/app-padtabel-kit.ts';
+import { fresh, object } from '../rails/padtabel-kit.ts';
+import { run, copyKit, newDir, write } from './app-padtabel-fixture.ts';
 
 // app-padtabel/AC-11 (and AC-5 for the CLI): `node scripts/kit/codeowners.mjs [--schrijf]` reads `.claude/gates.json` and,
 // if it exists, `.claude/gates.app.json` from its own repo directory. The CLI therefore runs in a copy of the kit in a

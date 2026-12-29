@@ -1,7 +1,7 @@
 import { cpSync, mkdirSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { z } from 'zod';
-import { CHECK, runNode, git, ROOT, type Result, type Worktree } from './proef-fixture';
+import { CHECK, runNode, git, ROOT, type Result, type Worktree } from './proef-fixture.ts';
 
 // Fixtures for the trial of check:new-resource in the assembled starter (not a test itself), next to proef-fixture.ts.
 // `makeSource` here makes a small git repo with `.kit/starter.json` and `starter/`, so that it assembles.

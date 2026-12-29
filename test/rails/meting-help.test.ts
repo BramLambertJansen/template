@@ -1,7 +1,7 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { expect, test } from 'vitest';
-import { cli, fixture, noGh, log, send } from './meting-semantiek-kit';
+import { cli, fixture, noGh, log, send } from './meting-semantiek-kit.ts';
 
 function expectHelp(stdout: string) {
   for (const option of ['--json', '--sessie', '--branch', '--help']) expect(stdout).toContain(option);

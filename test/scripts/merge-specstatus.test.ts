@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import { specStatusTouched } from '../../scripts/kit/merge-door.mjs';
 import { judgeMerge } from '../../scripts/kit/pr-merge.mjs';
-import { fresh, newPaths } from '../rails/padtabel-kit';
+import { fresh, newPaths } from '../rails/padtabel-kit.ts';
 
 // agent-samenvoegen/AC-12: a changed status line of a spec is always an owner decision. Unit tests on
 // `specStatusTouched(item)` (scripts/kit/merge-door.mjs) and via `judgeMerge` with a fake API per endpoint (like

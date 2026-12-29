@@ -3,7 +3,7 @@ import path from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
 import { z } from 'zod';
 import { jobLines } from '../../scripts/kit/ci-cause.mjs';
-import { keptPath, runNode, newWorktree, remaining, ROOT, type Result, type Worktree } from './proef-fixture';
+import { keptPath, runNode, newWorktree, remaining, ROOT, type Result, type Worktree } from './proef-fixture.ts';
 import {
   LOG_PROBE,
   makeSource,

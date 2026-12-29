@@ -4,7 +4,7 @@ import path from 'node:path';
 import { describe, expect, test } from 'vitest';
 import { hardReasons, landReasons, reviewReasons } from '../../scripts/kit/pr-merge.mjs';
 import { branchOf, packageNames, branchSlug } from '../../scripts/kit/reviewpakket.mjs';
-import { fresh } from '../rails/padtabel-kit';
+import { fresh } from '../rails/padtabel-kit.ts';
 
 // Spec agent-samenvoegen AC-14 (hard refusals), AC-15 (head check, lesson #1517) and AC-16 (landReasons), with the edge
 // rows for them. Fake API like test/scripts/pr-merge-owner-path.test.ts.

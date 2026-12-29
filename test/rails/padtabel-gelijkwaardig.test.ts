@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, test } from 'vitest';
 import { globMatch, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
-import { OLD, REPO, object, examplePath } from './padtabel-kit';
+import { OLD, REPO, object, examplePath } from './padtabel-kit.ts';
 
 // padtabel/AC-2 (ADR 0079 points 5 and 9): nothing gets looser than at 30cc352. Lasting floor: per tracked path and per
 // sample path of each glob from the frozen lists and from the current `.claude/gates.json`, the new level is equal or

@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, test } from 'vitest';
 import { readRegistry } from '../../rails/hooks/lib/task-authority.mjs';
-import { OLD_DECISIONS_TEXT, REPO, object } from '../rails/padtabel-kit';
+import { OLD_DECISIONS_TEXT, REPO, object } from '../rails/padtabel-kit.ts';
 
 // padtabel/AC-14 (ADR 0079 point 8, spec Werking 8): .claude/decisions.json without dead records; readRegistry reads
 // the new form and the old registry of 30cc352.

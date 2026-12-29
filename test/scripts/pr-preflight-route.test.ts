@@ -1,7 +1,7 @@
 import { readFileSync, rmSync } from 'node:fs';
 import path from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
-import { run, git, newDir, ROOT, write } from './app-padtabel-fixture';
+import { run, git, newDir, ROOT, write } from './app-padtabel-fixture.ts';
 
 // Spec minimum-route/AC-3: `pnpm pr:preflight [lite|full|ultra [<body-file>]]` in a real temporary repository (cwd),
 // as in pr-preflight.test.ts. Without `onderhoud` the fixture is an app.

@@ -5,8 +5,8 @@ import { describe, expect, test } from 'vitest';
 import { derived, pathLevel, rowErrors, FLOOR } from '../../rails/hooks/lib/padtabel.mjs';
 import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
 import { codeownersText, firstApprover, ownerOf } from '../../scripts/kit/codeowners.mjs';
-import { APP_PAYMENTS, loadAppGlobs, loadLoadConfig, loadCombined, pathsOf } from './app-padtabel-kit';
-import { OLD, REPO, fresh, newPaths, object } from './padtabel-kit';
+import { APP_PAYMENTS, loadAppGlobs, loadLoadConfig, loadCombined, pathsOf } from './app-padtabel-kit.ts';
+import { OLD, REPO, fresh, newPaths, object } from './padtabel-kit.ts';
 
 // Spec app-padtabel (docs/template/specs/app-padtabel.md): `.claude/gates.app.json` extends the path table of the
 // template, only adding or tightening. These tests cover the pure merge (rails/hooks/lib/padtabel.mjs), `loadConfig`

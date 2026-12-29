@@ -5,7 +5,7 @@ import path from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
 import { docsViolations } from '../../scripts/kit/check-docs.mjs';
 import { codeownersText } from '../../scripts/kit/codeowners.mjs';
-import { NEW_ALWAYS_ASK, fresh } from './padtabel-kit';
+import { NEW_ALWAYS_ASK, fresh } from './padtabel-kit.ts';
 
 // template-release/AC-1 (docs/template/specs/template-release.md): check-docs accepts a valid changelog fragment in
 // docs/template-changelog.d/ and is red with `docs:changelog-fragment:<bestand>` and the reason for an invalid

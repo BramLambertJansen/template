@@ -3,9 +3,9 @@ import path from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
 import { pathLevel } from '../../rails/hooks/lib/padtabel.mjs';
 import { codeownersText } from '../../scripts/kit/codeowners.mjs';
-import { APP_PAYMENTS, loadLoadConfig, loadCombined } from '../rails/app-padtabel-kit';
-import { object } from '../rails/padtabel-kit';
-import { MAINTENANCE_LINE, run, gatesText, git, copyKit, newDir, write } from './app-padtabel-fixture';
+import { APP_PAYMENTS, loadLoadConfig, loadCombined } from '../rails/app-padtabel-kit.ts';
+import { object } from '../rails/padtabel-kit.ts';
+import { MAINTENANCE_LINE, run, gatesText, git, copyKit, newDir, write } from './app-padtabel-fixture.ts';
 
 // app-padtabel/AC-12: an app starts with its own gates.json (`goedkeurders` changed, `onderhoud` gone) and has its own
 // `.claude/gates.app.json`. The template adds a row to `.claude/gates.json` and the app runs `git merge template/main`:

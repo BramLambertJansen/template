@@ -6,7 +6,7 @@ import { afterEach, describe, expect, test } from 'vitest';
 import * as trendModule from '../../scripts/kit/meting-trend.mjs';
 import { expectAbsent } from '../support/absence.ts';
 import { envWith } from '../support/env-pairs.ts'; // GEWIJZIGD (english-conversion-expand/AC-44)
-import { branch, cli, fixture, field, type Fixture } from './meting-semantiek-kit';
+import { branch, cli, fixture, field, type Fixture } from './meting-semantiek-kit.ts';
 
 // agent-samenvoegen/AC-11: the metrics no longer count findings of an external review service, not in `--pr-tabel`
 // and not in `--trend`; the other measures stay. The search word is composed, so that a search for the

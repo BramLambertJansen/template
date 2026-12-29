@@ -4,7 +4,7 @@ import path from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
 import { z } from 'zod';
 import { PARTS, part, partFromArgs, gateFast, fastGates } from '../../scripts/kit/gate-fast.mjs';
-import { CHECK, runNode, newWorktree } from '../scripts/proef-fixture';
+import { CHECK, runNode, newWorktree } from '../scripts/proef-fixture.ts';
 import { makeSource } from '../scripts/trial-fixture'; // CHANGED (old-app-route-removed): a source that assembles
 import { expectAbsent } from '../support/absence';
 import { envWith } from '../support/env-pairs.ts'; // CHANGED (english-conversion-expand/AC-44)

@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
 import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
-import { OLD_GATES_TEXT } from '../rails/padtabel-kit';
+import { OLD_GATES_TEXT } from '../rails/padtabel-kit.ts';
 import { GIT_ENV } from '../support/git-env.ts';
 
 // ADR 0045 points 8 to 9 (contract B1 to B3): the mode `onderhoud` (only in the template repo) treats `voorReview`

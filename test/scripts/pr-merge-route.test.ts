@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, test } from 'vitest';
 import { firstApprover } from '../../scripts/kit/codeowners.mjs';
-import { fresh } from '../rails/padtabel-kit';
+import { fresh } from '../rails/padtabel-kit.ts';
 
 // Spec minimum-route/AC-2: `mergeVerdict` of `pr-merge.mjs` reads the `Route:` line of the PR description. A fake GitHub
 // API per endpoint, as in pr-merge-gesprekken.test.ts.

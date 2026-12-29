@@ -15,7 +15,7 @@ import {
   object,
   repo,
   textList,
-} from './padtabel-kit';
+} from './padtabel-kit.ts';
 
 // check-docs on the path table (spec padtabel, How it works 6): coherence rules, duplicate and ! keys, the floor, the
 // mirrors to CODEOWNERS and the Edit `ask` on the derived lists, write access against the derived gates, and the old

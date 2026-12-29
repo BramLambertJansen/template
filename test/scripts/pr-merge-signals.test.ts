@@ -3,7 +3,7 @@ import path from 'node:path';
 import ts from 'typescript';
 import { describe, expect, test } from 'vitest';
 import { firstApprover } from '../../scripts/kit/codeowners.mjs';
-import { fresh } from '../rails/padtabel-kit';
+import { fresh } from '../rails/padtabel-kit.ts';
 
 // Spec signal-answers AC-9 (signalReasons, pure) and AC-10 (signalReasonsFrom, a fake GitHub API per endpoint, as in
 // pr-merge-vloer.test.ts). The functions do not exist yet: the module is loaded dynamically, so that a missing export fails

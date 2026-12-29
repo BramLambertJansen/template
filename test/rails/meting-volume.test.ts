@@ -3,7 +3,7 @@ import { writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { expect, test } from 'vitest';
 import { envWith } from '../support/env-pairs.ts'; // GEWIJZIGD (english-conversion-expand/AC-44)
-import { branch, cli, fixture, field, type Fixture } from './meting-semantiek-kit';
+import { branch, cli, fixture, field, type Fixture } from './meting-semantiek-kit.ts';
 
 // meting-volume (issue #412): large metrics files may not crash or slow down quadratically.
 const BRANCH = 'feat/volume';

@@ -4,8 +4,8 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { roleGateContext } from '../../rails/hooks/lib/rolhek-context.mjs';
-import { APP_PAYMENTS } from '../rails/app-padtabel-kit';
-import { fresh } from '../rails/padtabel-kit';
+import { APP_PAYMENTS } from '../rails/app-padtabel-kit.ts';
+import { fresh } from '../rails/padtabel-kit.ts';
 import { GIT_ENV } from '../support/git-env.ts';
 
 // Spec app-padtabel, Design "Readers": a base object without `readOptional` (older callers, test stubs) counts outside

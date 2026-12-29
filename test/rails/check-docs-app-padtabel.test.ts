@@ -4,7 +4,7 @@ import path from 'node:path';
 import { describe, expect, test } from 'vitest';
 import { docsViolations } from '../../scripts/kit/check-docs.mjs';
 import { codeownersText } from '../../scripts/kit/codeowners.mjs';
-import { NEW_ALWAYS_ASK, fresh, newPaths, object, repo } from './padtabel-kit';
+import { NEW_ALWAYS_ASK, fresh, newPaths, object, repo } from './padtabel-kit.ts';
 
 // check-docs on the app file (spec app-padtabel, Design "check-docs, new rules"): key `docs:gates-app:<…>`, text
 // after `.claude/gates.app.json: `. Only a tracked app file counts; the mirrors (CODEOWNERS and the Edit ask) and the

@@ -4,8 +4,8 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, test } from 'vitest';
 import { trustedBase } from '../../rails/hooks/lib/authority-context.mjs';
-import { APP_PAYMENTS, optional, type Optional } from '../rails/app-padtabel-kit';
-import { fresh } from '../rails/padtabel-kit';
+import { APP_PAYMENTS, optional, type Optional } from '../rails/app-padtabel-kit.ts';
+import { fresh } from '../rails/padtabel-kit.ts';
 import { GIT_ENV } from '../support/git-env.ts';
 
 // Spec app-padtabel (Design, "Absent or forged"; AC-7, AC-8): outside a hook `readOptional` of the base object tells

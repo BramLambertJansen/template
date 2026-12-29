@@ -4,7 +4,7 @@ import { describe, expect, test } from 'vitest';
 import { WRITING } from '../../rails/hooks/lib/padtabel.mjs';
 import { decide, globMatch, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
 import { inTemplate } from '../../scripts/kit/template-release.mjs';
-import { run } from '../scripts/app-padtabel-fixture';
+import { run } from '../scripts/app-padtabel-fixture.ts';
 
 // Spec writing-repo-files: how the main session writes repo files, checked against what the role gate does with Edit.
 const ROOT = path.join(import.meta.dirname, '../..');

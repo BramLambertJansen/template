@@ -5,7 +5,7 @@ import path from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
 import { docsViolations } from '../../scripts/kit/check-docs.mjs';
 import { codeownersText } from '../../scripts/kit/codeowners.mjs';
-import { NEW_ALWAYS_ASK, REPO, fresh } from './padtabel-kit';
+import { NEW_ALWAYS_ASK, REPO, fresh } from './padtabel-kit.ts';
 
 // check-docs rule 13 on temporary git repos (spec app-agentregels AC-3, spec old-app-route-removed AC-13): where
 // `CLAUDE.md` imports `docs/app.md`, the file exists, in the template (`onderhoud.repository` in .claude/gates.json) and

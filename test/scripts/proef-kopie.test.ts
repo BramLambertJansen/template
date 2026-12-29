@@ -12,7 +12,7 @@ import {
 import path from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
 import { expectAbsent } from '../support/absence';
-import { keptPath, runNode, git, MODULE, newWorktree, remaining, ROOT, type Worktree } from './proef-fixture';
+import { keptPath, runNode, git, MODULE, newWorktree, remaining, ROOT, type Worktree } from './proef-fixture.ts';
 import { makeSource, writeDriver } from './trial-fixture';
 
 // scripts/kit/proef-kopie.mjs (docs/template/specs/een-proefkopie.md): the core of

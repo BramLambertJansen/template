@@ -1,9 +1,9 @@
 import { rmSync } from 'node:fs';
 import path from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
-import { APP_PAYMENTS } from '../rails/app-padtabel-kit';
-import { fresh } from '../rails/padtabel-kit';
-import { ROOT, run, newDir, write } from './app-padtabel-fixture';
+import { APP_PAYMENTS } from '../rails/app-padtabel-kit.ts';
+import { fresh } from '../rails/padtabel-kit.ts';
+import { ROOT, run, newDir, write } from './app-padtabel-fixture.ts';
 
 // app-padtabel/AC-10: `node scripts/kit/feiten.mjs pad <pad>` reads `.claude/gates.json` and the app file from the
 // worktree and names a source from the app file as `<glob> (app)`. The CLI runs in a fixture directory (cwd), the script is
