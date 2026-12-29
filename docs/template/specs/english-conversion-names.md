@@ -356,13 +356,14 @@ The closed list; each is a reader outside the commit (D2).
 ### Order and owner actions
 
 1. **PR 1, commits:** tests of the tester; proof and tool; the map (all `file`, `pnpm-script`, `token` and `identifier`
-   entries, state `planned`); the names inside the loader (`rename`; not in PR 2, which has kind `paths`), in one write of
-   the whole file and without its export `draai`, because a running session loads it through the stubs; the doubles of rule 5, points 1, 3 to 8, and the event argument in the hook. The five new hook entries are written here
-   (`none`): `role-gate.mjs` has the code, `rolhek.mjs` becomes the door.
+   entries, state `planned`); the doubles of rule 5, points 1, 3 to 8, and the event argument in the hook. The five new
+   hook entries are written here (`none`): `role-gate.mjs` has the code, `rolhek.mjs` becomes the door. The loader does not
+   change: a running session loads it.
 2. **Owner:** lands PR 1, brings the main checkout to `main` and starts every open session again. The branch of PR 2 is
    made after that, by a session that started after it.
 3. **PR 2, commits:** the `paths` commits per area (move and references together, so each commit is green); in
-   `.claude/hooks/` first `loader.mjs`, with the English export, beside `laden.mjs`, then the stubs, then
+   `.claude/hooks/` first `loader.mjs` beside `laden.mjs`, with English names inside (the PR shows the diff with
+   `laden.mjs` after the same renames, so that only the changes of rule 5 are left), then the stubs, then
    `.claude/settings.json` (`none`); point 9 of rule 5 before the `paths` commit that touches the app guard; skills,
    agents and rules; keys, values, fields and buckets per row of rule 4; workflows and labels (all `none`); generated
    files with their own command (`codeowners.mjs --write`, `starter-overlays.mjs --write`, the lint suppressions, the
@@ -403,19 +404,19 @@ can use:
 
 PR 1:
 
-- **english-conversion-names/AC-1** — Given a `paths` commit that moves mapped files and makes only permitted replacements of rule 6, each kind in each of its places, when `check:invariance` runs, then it is green, also when an old name stays. Test: `test/scripts/invariance-paths.test.ts` (new)
-- **english-conversion-names/AC-2** — Given a `paths` commit with any difference that is not such a replacement, then it is red and names the file. Examples: a word of prose; a move without an entry; an import that resolves to another file; a bare file name whose entries give different new names; an old code name outside a code span or scope; a removed test; a key, label or parser word that equals a script name; `['leerpunt', 'lesson']` that becomes `['lesson', 'lesson']`; another order of imports; `-x` that becomes `--x`; other spaces inside a string; ADR text outside a link. Test: `test/scripts/invariance-paths.test.ts` (new)
-- **english-conversion-names/AC-3** — Given a list of entries, when `rename-paths.mjs` runs, then files and references change so that AC-1 holds; edits for protected paths are printed and not written; a file with both names of an entry keeps both and is listed; and with one red file nothing is written. Test: `test/scripts/rename-paths.test.ts` (new)
-- **english-conversion-names/AC-4** — Given a `paths` commit that moves a file by an entry that the same branch added, then it is red. Test: `test/scripts/invariance-paths.test.ts` (new)
-- **english-conversion-names/AC-5** — Given a frozen list with, for each old name that the role gate itself holds (`issue:leerpunt` and `issue-leerpunt.mjs`; `werkstraat.mjs` in each of its places; `feiten.mjs`, relative and absolute; `pnpm leespad`; `pnpm meting`), at least one allowed row where a form is allowed and one refused row, and the rows of `PATH_CORPUS` with an old name, each alone, in every form of `FORMS` and behind every `STATE_SETTERS` (the commands of rule 5, point 6, also with a second command behind them), when the same row uses the new name, then the role gate gives the same verdict for every role, with the real `.claude/settings.json` and `.claude/gates.json`; a name of the list without a row fails. Test: `test/hooks/role-gate-both-names.test.ts` (new)
-- **english-conversion-names/AC-6** — For every `file` entry of the map, the new path has the same write level, decision and owner in `.claude/gates.json` as the old path, and the same class in the starter manifest. Test: `test/rails/renamed-path-levels.test.ts` (new)
-- **english-conversion-names/AC-7** — Given an anchor with PR 1, when a stub asks for the old or the new name of a hook, also with `toolchain-herstel` or `toolchain-repair`, then the same hook runs with the same exit code and output. Test: `test/hooks/hook-doors.test.ts` (new)
-- **english-conversion-names/AC-8** — Given only `RAILS_ANKER` or only `RAILS_ANCHOR`, then a hook uses it; given both with a different value, then the role gate exits 2 and the toolchain hook repairs nothing, also with a readable `origin/main`; and neither name reaches the checks that a hook starts. Test: `test/hooks/anchor-names.test.ts` (new)
-- **english-conversion-names/AC-9** — Given an issue with the label `leerpunt` or `lesson`, then the lesson workflow, the check and the search for signals and duplicates treat it the same; an old companion label or marker is replaced, never doubled. Test: `test/scripts/lesson-labels.test.ts` (new)
-- **english-conversion-names/AC-10** — Given a session log with the prefix `rolhek:` or `role gate:`, then the refusal is counted the same. Test: `test/scripts/refusal-prefix.test.ts` (new)
-- **english-conversion-names/AC-11** — Given a PR that adds a file or directory with a Dutch word in its name, then `check:language` is red; the kept names of D3 and `input-nul` are not. Test: `test/scripts/check-language-paths.test.ts` (new)
-- **english-conversion-names/AC-12** — Every pair of rule 1, frozen as a fixture copied from this spec, is in the map, and every file whose name `check:language` finds Dutch is in the map or in D3. Test: `test/rails/rename-map-files.test.ts` (new)
-- **english-conversion-names/AC-13** — Every `pnpm` name in `excludedCommands` has its script in `package.json`, and `metrics` and `issue:lesson` run the same file as `meting` and `issue:leerpunt`. Test: `test/rails/excluded-commands-names.test.ts` (new)
+- **english-conversion-names/AC-1** — Given a `paths` commit that moves mapped files and makes only permitted replacements of rule 6, each kind in each of its places, when `check:invariance` runs, then it is green, also when an old name stays. Test: `test/scripts/invariance-paths.test.ts`
+- **english-conversion-names/AC-2** — Given a `paths` commit with any difference that is not such a replacement, then it is red and names the file. Examples: a word of prose; a move without an entry; an import that resolves to another file; a bare file name whose entries give different new names; an old code name outside a code span or scope; a removed test; a key, label or parser word that equals a script name; `['leerpunt', 'lesson']` that becomes `['lesson', 'lesson']`; another order of imports; `-x` that becomes `--x`; other spaces inside a string; ADR text outside a link. Test: `test/scripts/invariance-paths.test.ts`
+- **english-conversion-names/AC-3** — Given a list of entries, when `rename-paths.mjs` runs, then files and references change so that AC-1 holds; edits for protected paths are printed and not written; a file with both names of an entry keeps both and is listed; and with one red file nothing is written. Test: `test/scripts/rename-paths.test.ts`
+- **english-conversion-names/AC-4** — Given a `paths` commit that moves a file by an entry that the same branch added, then it is red. Test: `test/scripts/invariance-paths.test.ts`
+- **english-conversion-names/AC-5** — Given a frozen list with, for each old name that the role gate itself holds (`issue:leerpunt` and `issue-leerpunt.mjs`; `werkstraat.mjs` in each of its places; `feiten.mjs`, relative and absolute; `pnpm leespad`; `pnpm meting`), at least one allowed row where a form is allowed and one refused row, and the rows of `PATH_CORPUS` with an old name, each alone, in every form of `FORMS` and behind every `STATE_SETTERS` (the commands of rule 5, point 6, also with a second command behind them), when the same row uses the new name, then the role gate gives the same verdict for every role, with the real `.claude/settings.json` and `.claude/gates.json`; a name of the list without a row fails. Test: `test/hooks/role-gate-both-names.test.ts`
+- **english-conversion-names/AC-6** — For every `file` entry of the map, the new path has the same write level, decision and owner in `.claude/gates.json` as the old path. Test: `test/rails/renamed-path-levels.test.ts`
+- **english-conversion-names/AC-7** — Given an anchor with PR 1, when a stub asks for the old or the new name of a hook, also with `toolchain-herstel` or `toolchain-repair`, then the same hook runs with the same exit code and output. Test: `test/hooks/hook-doors.test.ts`
+- **english-conversion-names/AC-8** — Given only `RAILS_ANKER` or only `RAILS_ANCHOR`, then a hook uses it; given both with a different value, then the role gate exits 2 and the toolchain hook repairs nothing, also with a readable `origin/main`; and neither name reaches the checks that a hook starts. Test: `test/hooks/anchor-names.test.ts`
+- **english-conversion-names/AC-9** — Given an issue with the label `leerpunt` or `lesson`, then the lesson workflow, the check and the search for signals and duplicates treat it the same; an old companion label or marker is replaced, never doubled. Test: `test/scripts/lesson-labels.test.ts`
+- **english-conversion-names/AC-10** — Given a session log with the prefix `rolhek:` or `role gate:`, then the refusal is counted the same. Test: `test/scripts/refusal-prefix.test.ts`
+- **english-conversion-names/AC-11** — Given a PR that adds a file or directory with a Dutch word in its name, then `check:language` is red; the kept names of D3 and `input-nul` are not. Test: `test/scripts/check-language-paths.test.ts`
+- **english-conversion-names/AC-12** — Every pair of rule 1, frozen as a fixture copied from this spec, is in the map, and every file whose name `check:language` finds Dutch is in the map or in D3. Test: `test/rails/rename-map-files.test.ts`
+- **english-conversion-names/AC-13** — Every `pnpm` name in `excludedCommands` has its script in `package.json`, and `metrics` and `issue:lesson` run the same file as `meting` and `issue:leerpunt`. Test: `test/rails/excluded-commands-names.test.ts`
 
 PR 2 (each criterion on the loader is tested through the old and the new stub name):
 
@@ -433,6 +434,7 @@ PR 2 (each criterion on the loader is tested through the old and the new stub na
 - **english-conversion-names/AC-20** — Given an app on the release before, when it updates, then no old `kit` file and no old script of `package.json` stays beside its new one, and the notice names each of the eight old `seed` files that stay. Test: `test/scripts/kit-update-renames.test.ts` (new)
 - **english-conversion-names/AC-21** — The app guard gives `pnpm issue:lesson` the verdict that `pnpm issue:leerpunt` had in every form it knows; and the old name, or a `package.json` that has a script of either name beside `issue:lesson`, never passes without a question. Test: `test/starter/guard-lesson-names.test.ts` (new)
 - **english-conversion-names/AC-27** — Every required check of `starter/github/ruleset.json` is a job of the starter that runs an existing script or workflow; and given an app that requires `check:catalogus`, when it updates, then the text of the update PR names the old check to take out before landing and the new ruleset to write after. Test: `test/starter/required-check-names.test.ts` (new)
+- **english-conversion-names/AC-28** — For every `file` entry that ships in an app, the class of the new path in the starter manifest is the class the old path had before PR 2, frozen as a fixture. Test: `test/rails/renamed-path-classes.test.ts` (new)
 
 ## Edge cases
 
@@ -495,7 +497,7 @@ Also out: the database track, the names of D3, and any change of behaviour.
 - PR 1: the tester writes AC-1 to AC-13 red before the build, with wrong input for every refusal. The PR shows a dry run
   of `rename-paths.mjs` over the whole map in a scratch clone, with `pnpm ratchet`: no unexplained difference, and no check
   that says something else than the table of rule 6.
-- PR 2: the tester writes AC-14 to AC-27 red. The attack corpus and the refusal tests give the same verdicts; their texts
+- PR 2: the tester writes AC-14 to AC-28 red. The attack corpus and the refusal tests give the same verdicts; their texts
   differ only by names. `pnpm check:invariance <base>..HEAD --require-trailer --one-kind` is green, with its output in
   the PR.
 - The reviewer reads the `none` commits line by line and the list of names in the PR body. In PR 1 the reviewer reads the

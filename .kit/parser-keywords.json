@@ -293,7 +293,12 @@
     },
     {
       "literal": "meting",
-      "file": "rails/hooks/meting.mjs",
+      "file": ".claude/hooks/laden.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "meting",
+      "file": ".claude/hooks/meting.mjs",
       "class": "document"
     },
     {
@@ -304,16 +309,6 @@
     {
       "literal": "meting",
       "file": "scripts/kit/meting.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "meting",
-      "file": ".claude/hooks/laden.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "meting",
-      "file": ".claude/hooks/meting.mjs",
       "class": "document"
     },
     {
@@ -407,11 +402,6 @@
       "class": "cli"
     },
     {
-      "literal": "node scripts\\/kit\\/feiten\\.mjs$",
-      "file": "rails/hooks/lib/rolhek.mjs",
-      "class": "document"
-    },
-    {
       "literal": "--(?:d|mo|cop|l|al|rem|v|con|no-con|me|no-me|po|sh|se|u|e)",
       "file": "rails/hooks/lib/verse-main.mjs",
       "class": "cli"
@@ -468,7 +458,7 @@
     },
     {
       "literal": "RAILS_ANKER",
-      "file": "rails/hooks/lib/check-env.mjs",
+      "file": "rails/hooks/lib/objecten.mjs",
       "class": "document"
     },
     {
@@ -549,11 +539,6 @@
     {
       "literal": "agent-meting",
       "file": "rails/hooks/lib/meting.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "RAILS_ANKER",
-      "file": "rails/hooks/lib/objecten.mjs",
       "class": "document"
     },
     {
@@ -762,11 +747,6 @@
       "class": "document"
     },
     {
-      "literal": "RAILS_ANKER",
-      "file": "rails/hooks/lib/toolchain-herstel.mjs",
-      "class": "document"
-    },
-    {
       "literal": "anders",
       "file": "rails/hooks/lib/toolchain-herstel.mjs",
       "class": "document"
@@ -813,27 +793,47 @@
     },
     {
       "literal": "./lib/melding.mjs",
-      "file": "rails/hooks/melding.mjs",
+      "file": "rails/hooks/notification.mjs",
       "class": "document"
     },
     {
       "literal": "./lib/meting.mjs",
-      "file": "rails/hooks/meting.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "./lib/meting.mjs",
-      "file": "rails/hooks/rolhek.mjs",
+      "file": "rails/hooks/metrics.mjs",
       "class": "document"
     },
     {
       "literal": "toolchain-herstel",
-      "file": "rails/hooks/werkstraat.mjs",
+      "file": "rails/hooks/lib/toolchain-herstel.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "toolchain-herstel",
+      "file": "rails/hooks/workflow.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "toolchain-herstel",
+      "file": ".claude/hooks/laden.mjs",
       "class": "document"
     },
     {
       "literal": "werkstraat",
-      "file": "rails/hooks/werkstraat.mjs",
+      "file": "rails/hooks/lib/review-verdict.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "werkstraat",
+      "file": "rails/hooks/workflow.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "werkstraat",
+      "file": ".claude/hooks/laden.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "werkstraat",
+      "file": ".claude/hooks/werkstraat.mjs",
       "class": "document"
     },
     {
@@ -3297,11 +3297,6 @@
       "class": "document"
     },
     {
-      "literal": "./lib/meting.mjs",
-      "file": "rails/hooks/werkstraat.mjs",
-      "class": "document"
-    },
-    {
       "literal": "All GitHub forms: docs/operations/recepten.md.",
       "file": "rails/hooks/lib/replaced-forms.mjs",
       "class": "document"
@@ -3352,11 +3347,6 @@
       "class": "document"
     },
     {
-      "literal": "(?:[^\\n]*hook error: (?:\\[[^\\n]*\\]: )?)?rolhek: ",
-      "file": "scripts/kit/github-calls.mjs",
-      "class": "document"
-    },
-    {
       "literal": "hoofdsessie",
       "file": "rails/hooks/lib/replaced-forms.mjs",
       "class": "document"
@@ -3375,11 +3365,6 @@
       "literal": "\\`pnpm issue:leerpunt update <nr> <title-file> <body-file>\\`",
       "file": "rails/hooks/lib/replaced-forms.mjs",
       "class": "report"
-    },
-    {
-      "literal": " is:issue is:open label:leerpunt in:body \"signal: ",
-      "file": "scripts/kit/signal-search.mjs",
-      "class": "github"
     },
     {
       "literal": "duplicaat van #",
@@ -3412,32 +3397,7 @@
       "class": "document"
     },
     {
-      "literal": "werkstraat",
-      "file": "rails/hooks/lib/review-verdict.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "./rails/hooks/werkstraat.mjs",
-      "file": "rails/hooks/lib/rolhek.mjs",
-      "class": "document"
-    },
-    {
-      "literal": ".claude/hooks/werkstraat.mjs",
-      "file": "rails/hooks/lib/rolhek.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "rails/hooks/werkstraat.mjs",
-      "file": "rails/hooks/lib/rolhek.mjs",
-      "class": "document"
-    },
-    {
       "literal": "werkstraat.mjs",
-      "file": "rails/hooks/lib/rolhek.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "werkstraat\\.mjs",
       "file": "rails/hooks/lib/rolhek.mjs",
       "class": "document"
     },
@@ -3504,6 +3464,81 @@
     {
       "literal": ".kit/parser-dutch-words.json",
       "file": "scripts/kit/check-language-names.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "node scripts\\/kit\\/(?:feiten|facts)\\.mjs$",
+      "file": "rails/hooks/lib/rolhek.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "scripts/kit/feiten.mjs",
+      "file": "rails/hooks/lib/rolhek.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "door",
+      "file": "scripts/kit/check-language-names.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "norm",
+      "file": "scripts/kit/check-language-names.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "docs/normen-vervallen.md",
+      "file": "scripts/kit/check-language-paths.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "src/web/routes/_app/bestanden.tsx",
+      "file": "scripts/kit/check-language-paths.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "src/web/routes/_app/email-bevestigen.tsx",
+      "file": "scripts/kit/check-language-paths.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "src/web/routes/uitnodiging.tsx",
+      "file": "scripts/kit/check-language-paths.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "(?:[^\\n]*hook error: (?:\\[[^\\n]*\\]: )?)?(?:rolhek|role gate): ",
+      "file": "scripts/kit/github-calls.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "^docs/(?:glossary|normen-vervallen|template-changelog|operations/privacyregister)\\.md$",
+      "file": "scripts/kit/rename-paths.mjs",
+      "class": "document"
+    },
+    {
+      "literal": " is:issue is:open label:lesson,leerpunt in:body \"signal: ",
+      "file": "scripts/kit/signal-search.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "./lib/meting.mjs",
+      "file": "rails/hooks/role-gate.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "./lib/meting.mjs",
+      "file": "rails/hooks/workflow.mjs",
+      "class": "document"
+    },
+    {
+      "literal": ".kit/parser-keywords.json",
+      "file": "scripts/kit/rename-paths.mjs",
+      "class": "document"
+    },
+    {
+      "literal": ".kit/rename-map.json",
+      "file": "scripts/kit/rename-paths.mjs",
       "class": "document"
     }
   ]
