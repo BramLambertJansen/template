@@ -21,12 +21,13 @@ type Message = { readonly tone: 'info'; readonly text: string } | null;
 function SessionRow({ session, onRevoke }: { session: Session; onRevoke: (session: Session) => void }) {
   const texts = useAccount().texts.account.sessions;
   const format = useFormat();
+  const device = session.device ?? texts.unknownDevice;
   return (
     <TableRow>
       <TableCell>
         <Inline gap="sm">
           <Text as="span" weight="medium">
-            {session.device}
+            {device}
           </Text>
           {session.current ? (
             <Text as="span" tone="muted">
@@ -41,7 +42,7 @@ function SessionRow({ session, onRevoke }: { session: Session; onRevoke: (sessio
         {session.current ? null : (
           <Button
             variant="outline"
-            aria-label={`${texts.revoke} ${session.device}`}
+            aria-label={`${texts.revoke} ${device}`}
             onClick={() => {
               onRevoke(session);
             }}

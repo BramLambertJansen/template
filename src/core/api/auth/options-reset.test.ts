@@ -4,6 +4,7 @@ import { defineAccountPaths } from '../../shared/account/paths.ts';
 import * as limits from '../../shared/limits.ts';
 import { unsafeCast } from '../../shared/unsafe-cast.ts';
 import type { Mail } from '../mail/smtp.ts';
+import { mailTextSets } from '../mail/texts.ts';
 import { MailSendError, runWithMailOutcome } from './mail-outcome.ts';
 import { createAuthOptions } from './options.ts';
 
@@ -67,6 +68,8 @@ function fixture(options: FixtureOptions = {}): Fixture {
     secret: 'x'.repeat(32),
     sendInvitation,
     appName: 'Voorbeeld',
+    // The reset mail below is checked in Dutch, so the set is named.
+    mailLanguage: { texts: mailTextSets.nl, locale: 'nl' },
     paths: defineAccountPaths(invitation === undefined ? {} : { invitation }),
     ...(mail ? { sendMail } : {}),
     // This test signs nobody in, so the policy is never asked.

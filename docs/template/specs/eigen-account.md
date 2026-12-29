@@ -336,11 +336,11 @@ n/a — built before this heading was in the template; the shape follows `docs/g
 - **eigen-account/AC-45** — The contract `sessionItem` accepts a text and `null` for `device`, and refuses an item without `device` or with a value that is
   neither. Test: `src/core/shared/account/me-sessions.test.ts`
 - **eigen-account/AC-46** — Given a session with `device` `null`, when the list of sessions shows, then the cell of its row holds `unknownDevice` of the set, in
-  both languages. Test: `src/core/web/account/own-account/sessions-unknown-device.test.tsx` (new)
+  both languages. Test: `src/core/web/account/own-account/sessions-unknown-device.test.tsx`
 - **eigen-account/AC-47** — Given that session next to the current one, then the accessible name of its button is `revoke` and `unknownDevice` of the set
-  with a space between them, in both languages. Test: `src/core/web/account/own-account/sessions-unknown-device.test.tsx` (new)
+  with a space between them, in both languages. Test: `src/core/web/account/own-account/sessions-unknown-device.test.tsx`
 - **eigen-account/AC-48** — Given that session, when the user presses its button, then the text of the dialog is `revokeDialog.description(unknownDevice)` of
-  the set, in both languages. Test: `src/core/web/account/own-account/sessions-unknown-device.test.tsx` (new)
+  the set, in both languages. Test: `src/core/web/account/own-account/sessions-unknown-device.test.tsx`
 - **eigen-account/AC-49** — Given a user agent with a known browser and system only after the first 512 characters, when `describeDevice` reads it,
   then it gives `null`. Test: `src/core/api/auth/user-agent.test.ts`
 

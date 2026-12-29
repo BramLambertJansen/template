@@ -118,7 +118,7 @@ export const { renameInput, renameContract } = createRename(defaultValidationTex
 export const sessionItem = z
   .object({
     id: z.string(),
-    device: z.string(),
+    device: z.string().nullable(),
     // ISO 8601 with time zone; display via format.dateTime.
     createdAt: z.string(),
     lastActiveAt: z.string(),

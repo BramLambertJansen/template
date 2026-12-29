@@ -35,7 +35,7 @@ const sessionList = z.object({
   items: z.array(
     z.object({
       id: z.string(),
-      device: z.string(),
+      device: z.string().nullable(),
       createdAt: z.string(),
       lastActiveAt: z.string(),
       current: z.boolean(),
@@ -83,7 +83,7 @@ describe('GET /api/me/sessions', () => {
     expect(mine.find((item) => !item.current)?.id).toBe(theirs.find((item) => item.current)?.id);
   });
 
-  test('the device comes from the user-agent ("Firefox op Windows"); without a user-agent "Onbekend apparaat"', async () => {
+  test('eigen-account/AC-44: the device comes from the user-agent ("Firefox, Windows"); without a user-agent it is null', async () => {
     const { email } = await t.account('user');
     const firefox = new Browser(t.app);
     const signIn = await t.callWith(firefox, 'POST /api/auth/sign-in/email', {
@@ -93,9 +93,12 @@ describe('GET /api/me/sessions', () => {
     expect(signIn.status).toBe(200);
     const bare = await t.signIn(email);
 
-    const devices = (await listSessions(bare)).map((item) => item.device).sort();
+    // The schema of the list requires the key `device`, so a missing key is not taken for null.
+    const devices = (await listSessions(bare)).map((item) => item.device);
 
-    expect(devices).toStrictEqual(['Firefox op Windows', 'Onbekend apparaat', 'Onbekend apparaat']);
+    expect(devices).toHaveLength(3);
+    expect(devices.filter((device) => device === null)).toHaveLength(2);
+    expect(devices.filter((device) => device !== null)).toStrictEqual(['Firefox, Windows']);
   });
 
   test('a session older than 7 days is not in the list', async () => {
@@ -317,7 +320,7 @@ describe('POST /api/auth/change-email and /api/me/email/bevestigen', () => {
     expect([response.status, await json(response)]).toStrictEqual([free.status, await json(free)]);
     const notice = await waitForMail(email, SUBJECT_TAKEN);
     expect(notice.text).toContain(owner.email);
-    expect(notice.text).toContain('Er is niets gewijzigd');
+    expect(notice.text).toContain(mailTexts.addressTaken.intro(new URL(APP_ORIGIN).hostname, owner.email));
     expect((await mailsTo(email)).map((mail) => mail.subject)).not.toContain(SUBJECT_OLD);
     expect(await countMails(owner.email)).toBe(before);
     expect(await json(await browser.get('/api/me'))).toMatchObject({ email });

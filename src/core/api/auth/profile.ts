@@ -25,7 +25,7 @@ export interface SessionOwner {
 
 export interface OwnSession {
   readonly id: string;
-  readonly device: string;
+  readonly device: string | null;
   readonly createdAt: string;
   readonly lastActiveAt: string;
   readonly current: boolean;
