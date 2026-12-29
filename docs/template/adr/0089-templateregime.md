@@ -2,19 +2,19 @@
 
 Status: accepted
 
-Revised: 2026-11-12 (#696): geen templateregime meer; de agent krijgt een GitHub App, `CODEOWNERS` en de ruleset bewaken de
-besluiten, de eigen documentbewaking verdwijnt en template-documenten verhuizen naar `docs/template/` (eigenaarbesluiten
+Revised: 2026-11-12 (#696): no template regime any more; the agent gets a GitHub App, `CODEOWNERS` and the ruleset guard the
+decisions, the own document guarding disappears and template documents move to `docs/template/` (owner decisions
 2026-11-12)
 
-Revised: 2026-11-12 (#698): het weghalen uit punt 5 wacht niet op het bewijs van de identiteit, en er komt geen tokenscript in de repo (punt 2, 5, 9 en 10; eigenaarbesluiten 2026-11-12)
+Revised: 2026-11-12 (#698): the removal from point 5 does not wait for the proof of the identity, and no token script comes into the repo (points 2, 5, 9 and 10; owner decisions 2026-11-12)
 
-Revised: 2026-11-12 (#705): punt 9 en 10: de effecttoets wacht niet op de identiteit en is weg; de identiteitsregels en de bypass wachten wel (ADR 0091 punt 5)
+Revised: 2026-11-12 (#705): points 9 and 10: the effect check does not wait for the identity and is gone; the identity rules and the bypass do wait (ADR 0091 point 5)
 
-Revised: 2026-11-17 (#776): punt 2: een tokenscript zonder ververs-proces staat in de repo (`scripts/kit/agent-token.mjs`, spec agent-token (vervallen)), omdat een script buiten de repo bij een herstart verdween (leerpunt #754); de eigenaar draait het buiten de sandbox vanaf `main`, nooit uit een werkmap van de agent (eigenaarbesluit 2026-11-17)
+Revised: 2026-11-17 (#776): point 2: a token script without a refresh process is in the repo (`scripts/kit/agent-token.mjs`, spec agent-token (withdrawn)), because a script outside the repo disappeared at a restart (lesson #754); the owner runs it outside the sandbox from `main`, never from a worktree of the agent (owner decision 2026-11-17)
 
-Revised: 2026-11-18 (#796): gewijzigd door [0093](0093-agent-onder-eigenaaraccount.md) punt 1 tot en met 6: punt 2 vervalt voor de App, het token, de review van een code-eigenaar in de ruleset en de bypass (de agent werkt onder het account van de eigenaar; de ruleset eist een PR en groene checks); punt 5, de inhoudstoets van `pnpm pr:merge` is terug als padtoets; punt 9 en 10, de identiteitsregels van het rolhek blijven; Gevolgen: `pnpm pr:merge` blijft de enige route en de noodschakelaar `merge: eigenaar` blijft, en een app heeft geen App of installatie nodig
-Revised: 2026-11-19: verwijzingen naar verwijderde documenten wijzen naar de opvolger of zijn weg (spec vervallen-documenten-weg)
-Revised: 2026-11-22: gewijzigd door [0104](0104-gebouwd-uit-ac-dekking.md) punt 1, 2 en 7, punt 8: "`gebouwd` in de bouw-PR" vervalt als afspraak; de test per AC op `main` is de bouw; geldt vanaf de bouw-PR
+Revised: 2026-11-18 (#796): changed by [0093](0093-agent-onder-eigenaaraccount.md) points 1 through 6: point 2 lapses for the App, the token, the review of a code owner in the ruleset and the bypass (the agent works under the owner's account; the ruleset demands a PR and green checks); point 5, the content check of `pnpm pr:merge` is back as a path check; points 9 and 10, the identity rules of the role gate stay; Consequences: `pnpm pr:merge` stays the only route and the emergency switch `merge: eigenaar` stays, and an app needs no App or installation
+Revised: 2026-11-19: references to removed documents point to the successor or are gone (spec vervallen-documenten-weg)
+Revised: 2026-11-22: changed by [0104](0104-gebouwd-uit-ac-dekking.md) points 1, 2 and 7, point 8: "`gebouwd` in the build PR" lapses as a convention; the test per AC on `main` is the build; applies from the build PR
 Revised: 2026-12-07: translated to English (ADR 0116, phase 4); no change in decision
 Revised: 2026-12-22: by the revision of [0078](0078-leerlus-met-bewijs.md) point 1, in point 4: the job `leerpunt-bewijs` no longer stays
 

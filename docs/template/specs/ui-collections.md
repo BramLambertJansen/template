@@ -123,12 +123,12 @@ All visible example text below is a proposal and is offered for review with this
 as props; no new protected copy file needed. Domain copy of real features does not change.
 
 - Sections: “Combobox”, “FormComboboxField”, “Accordion”, “List” and “DescriptionList”.
-- Labels: “Rol”, “Voorkeur”, “Naam”, “Meldingen”. Options: “Gebruiker”, “Beheerder”, “Uitgeschakeld”.
-- Placeholder “Kies een optie”; empty list/no matches “Geen resultaten.”; clear “Keuze wissen”.
-- Form: “Versturen”, “Annuleren”, “Vul een naam in.”, “Kies een rol.”, “Kies een voorkeur.”.
-- Accordion titles: “Algemeen”, “Meldingen”, “Uitgeschakeld”; content: “Voorbeeldinhoud.”.
-- List: “Anna de Vries”, “Bert Jansen”; description “Gebruiker”; action “Bekijken”.
-- DescriptionList: terms “Naam” and “Rol”, values “Anna de Vries” and “Beheerder”.
+- Labels: “Role”, “Preference”, “Name”, “Notifications”. Options: “User”, “Administrator”, “Disabled”.
+- Placeholder “Choose an option”; empty list/no matches “No results.”; clear “Clear choice”.
+- Form: “Send”, “Cancel”, “Enter a name.”, “Choose a role.”, “Choose a preference.”.
+- Accordion titles: “General”, “Notifications”, “Disabled”; content: “Example content.”.
+- List: “Anna Vaughan”, “Bert Johnson”; description “User”; action “View”.
+- DescriptionList: terms “Name” and “Role”, values “Anna Vaughan” and “Administrator”.
 - Catalogue instructions may explain the operation above in short Dutch sentences; no new product claims.
 
 Show Combobox empty/chosen, opened, searched, without matches, entirely disabled and invalid with help/error, with a disabled option,

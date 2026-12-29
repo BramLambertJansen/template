@@ -6,7 +6,7 @@ have no fixed text of their own: name, alt, fallback text, label and link come a
 
 ## Avatar
 
-`<Avatar name="Anna de Vries" src={profiel.foto} />` shows the photo, or the initials when there is no (or an empty)
+`<Avatar name="Anna Vaughan" src={profile.photo} />` shows the photo, or the initials when there is no (or an empty)
 `src`.
 After a load error it shows the initials; a different `src` tries again, the same `src` does not
 (`src/core/web/ui/avatar.tsx:38`). Only the last failed `src` is remembered: if `src` goes from A (failed) to a

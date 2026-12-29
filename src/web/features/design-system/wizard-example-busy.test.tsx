@@ -66,10 +66,10 @@ async function settle() {
 
 test('stappenformulier/AC-15 during Working… the guard blocks leaving; after sending it is allowed again', async () => {
   const { scope, router, finish } = await renderPending();
-  type(scope, 'Name', 'Anna de Vries');
+  type(scope, 'Name', 'Anna Vaughan');
   type(scope, 'Email address', 'anna@example.test');
   await next(scope, uiTexts.wizardStepHeading(2, 3, 'Address'));
-  type(scope, 'Street and house number', 'Dorpsstraat 1');
+  type(scope, 'Street and house number', '1 High Street');
   type(scope, 'Postcode', '1234 AB');
   type(scope, 'City', 'Exampletown');
   await next(scope, uiTexts.wizardStepHeading(3, 3, 'Review'));

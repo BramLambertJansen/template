@@ -6,7 +6,7 @@ import { expectAbsent } from '../support/absence.ts';
 // CHANGED (deliver/AC-9, R-TEST-02): `deliver` in place of `opleveren`. Each assertion reads the file of the skill that holds the text now
 // (rule table of spec deliver); the lesson step has no number any more. The file keeps its name, because closed specs name it.
 // CHANGED (refactor plan step 3b, R-TEST-02): gone are the tests on the frontmatter (duplicate of
-// test/hooks/agents.test.ts), `--json merged`, "modus eigenaar" (tested in test/scripts/pr-merge.test.ts), framework §8
+// test/hooks/agents.test.ts), `--json merged`, "owner mode" (tested in test/scripts/pr-merge.test.ts), framework §8
 // step 6, the CI loop in CLAUDE.md and the MCP exception in the rules. The tests of the learning loop stay (owner
 // decision 2026-11-17).
 const part = (name: string): string => {

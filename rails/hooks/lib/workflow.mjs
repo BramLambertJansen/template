@@ -44,7 +44,7 @@ const MIGRATION_HINT =
   'migration changed: run `pnpm db:generate`, so that db/schema.snapshot.sql, src/api/db/schema.ts and ' +
   'src/core/api/db/schema.ts follow ' +
   '(check:snapshot in gate:slow checks that). Without docker (cloud): push, wait for the red check:snapshot and run ' +
-  '`pnpm pr:snapshot <nr>` (or `pnpm db:generate --from-pr <nr>`, which asks) (docs/operations/agent-walkthrough.md, "Migratie in de cloud"). New table: RLS enabled and forced, grants and a pgTAP test per policy (AGENTS.md).';
+  '`pnpm pr:snapshot <nr>` (or `pnpm db:generate --from-pr <nr>`, which asks) (docs/operations/agent-walkthrough.md, "Migration in the cloud"). New table: RLS enabled and forced, grants and a pgTAP test per policy (AGENTS.md).';
 // The same line as driftWarning in scripts/kit/check-docs-drift.mjs; the hooks run from main and load only rails/hooks.
 const DRIFT_GENERATED = new Set([
   'src/web/routeTree.gen.ts',

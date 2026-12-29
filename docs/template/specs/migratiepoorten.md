@@ -1,5 +1,5 @@
 ---
-status: approved # voorstel in deze PR; de merge door de eigenaar is het besluit (ADR 0046)
+status: approved # proposal in this PR; the owner's merge is the decision (ADR 0046)
 namespace: migratiepoorten
 ---
 

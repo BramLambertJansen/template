@@ -24,7 +24,7 @@ applies to agent commands or skills.
 | Red jobs of a run | `gh api --paginate "repos/{owner}/{repo}/actions/runs/<run-id>/jobs" --jq '.jobs[] \| select(.conclusion == "failure") \| {id, name}'` | same |
 | Summary of the red jobs (main session only) | `pnpm pr:log <nr>`; prints the cause per red job | same |
 | Log of a job | Main session, developer and reviewer: `gh api "repos/{owner}/{repo}/actions/jobs/<job-id>/logs"` prints the job log; a long log is saved by the Bash tool itself, which names the file; read that around `##[error]`; no redirect (refused) and no output option (gh api has none); only when `gh` refuses its terminal escape sequences, add `--allow-escape-sequences` | same, always without that flag (`gh` 2.89 does not know it) |
-| Generated schema files after a migration ([agent-doorloop](agent-walkthrough.md#migratie-in-de-cloud)) | `pnpm db:generate` | `pnpm pr:snapshot <nr>` (after a red `gate:slow (check:snapshot)`) |
+| Generated schema files after a migration ([agent-doorloop](agent-walkthrough.md#migration-in-the-cloud)) | `pnpm db:generate` | `pnpm pr:snapshot <nr>` (after a red `gate:slow (check:snapshot)`) |
 | State and head of a PR, also whether it landed (every role); prints one object, `merged_at` is null while it has not | `gh api "repos/{owner}/{repo}/pulls/<nr>" --jq '{state, merged_at, merge_commit_sha, closed_at, draft, ref: .head.ref, sha: .head.sha}'` | same |
 | Events of a PR (every role); prints one object per event | `gh api --paginate "repos/{owner}/{repo}/issues/<nr>/events" --jq '.[] \| {event, commit_id}'` | same |
 | The diff of the branch (every role); prints the diff | `git diff origin/main...HEAD` | same |

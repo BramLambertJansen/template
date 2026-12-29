@@ -131,11 +131,11 @@ for (const width of [375, 1280]) {
       await expect(section.getByRole('button', { name: 'Disabled', exact: true }).first()).toBeDisabled();
       const list = page.getByRole('region', { name: 'List', exact: true });
       await expect(list.getByRole('list', { name: 'Users' }).getByRole('listitem')).toHaveCount(3);
-      await list.getByRole('button', { name: 'View Anna de Vries' }).click();
-      await expect(list.getByRole('status')).toHaveText('Anna de Vries');
+      await list.getByRole('button', { name: 'View Anna Vaughan' }).click();
+      await expect(list.getByRole('status')).toHaveText('Anna Vaughan');
       const descriptions = page.getByRole('region', { name: 'DescriptionList', exact: true });
       await expect(descriptions.getByRole('term').first()).toHaveText('Name');
-      await expect(descriptions.getByRole('definition').first()).toHaveText('Anna de Vries');
+      await expect(descriptions.getByRole('definition').first()).toHaveText('Anna Vaughan');
       await scanAxe(page);
       await page.getByRole('button', { name: coreTexts.darkTheme }).click();
       await scanAxe(page);
@@ -172,8 +172,8 @@ test.describe('UI collections: local data only', () => {
     const accordion = page.getByRole('region', { name: 'Accordion', exact: true });
     await accordion.getByRole('button', { name: 'General', exact: true }).first().click();
     const list = page.getByRole('region', { name: 'List', exact: true });
-    await list.getByRole('button', { name: 'View Anna de Vries' }).click();
-    await expect(list.getByRole('status')).toHaveText('Anna de Vries');
+    await list.getByRole('button', { name: 'View Anna Vaughan' }).click();
+    await expect(list.getByRole('status')).toHaveText('Anna Vaughan');
     // networkidle resolves at once when nothing runs at that moment. A fixed quiet period lets the listener really run,
     // so that a delayed query or refetch after the last interaction is noticed too.
     await page.waitForTimeout(1500);

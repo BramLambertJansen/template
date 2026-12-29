@@ -1,7 +1,7 @@
 # Measuring
 
 What the measurements of a session, a PR and the host mean. The steps of the work itself: [agent workflow](agent-walkthrough.md);
-the commands for the retro and the checks on the PR text are there under "Metingen lezen" and "Finishing the PR and statuses".
+the commands for the retro and the checks on the PR text are there under "Reading measurements" and "Finishing the PR and statuses".
 
 ## Local load
 

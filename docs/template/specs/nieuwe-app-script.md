@@ -1,5 +1,5 @@
 ---
-status: approved # architect; de merge door de eigenaar is het besluit (ADR 0046); OV-1 t/m OV-7 besloten 2026-11-18, OV-8 en OV-9 2026-11-26
+status: approved # architect; the owner's merge is the decision (ADR 0046); OV-1 through OV-7 decided 2026-11-18, OV-8 and OV-9 2026-11-26
 namespace: nieuwe-app-script
 ---
 
@@ -201,7 +201,7 @@ agent's own check from the playbook, not instead of it.
 10. **Playbook** (OV-5). `docs/new-app.md` names in 7.1 and 8 the subcommand and the
     result file instead of the command blocks. The reference sections "Reference: daily work", "The app's own agent
     instructions" and "A protected path of your own" are in `docs/app-reference.md`, to which the page of the old route
-    points. "Een template-update binnenhalen" is on that page too; the playbook keeps the heading with a pointer, because
+    points. "Taking in a template update" is on that page too; the playbook keeps the heading with a pointer, because
     `scripts/check-snapshot.sh` names it. `pnpm reading-path` gets a kind `playbook` (path `docs/new-app.md`, bytes, target value 35 KB): a
     metric, never red (ADR 0065 point 2).
 
@@ -299,7 +299,7 @@ and AC-5 and the 6.2 sentence of AC-15.
 - **nieuwe-app-script/AC-12** — Given fixtures for `/etc/os-release`, `/proc/1/comm`, the inotify limit, worktree, `PATH` and `gh` (through environment variables for tests only, such as `DOCTOR_OS_RELEASE`), when `preflight` runs, then `os` is an error on Ubuntu 22.04 and on macOS (`✗ operating system not supported: …`), `pad` an error under `/mnt/c`, `systemd` an error in WSL without `systemd` as PID 1, `tools` an error without `psql` on `PATH` (with `psql` in the message), `inotify` an error at 8192, `gh-login` an error without scope `workflow`, `template` an error with `is_template` false, and outside a repo it checks the starter named in `START-NEW-APP.md`, not the repo of the download links, and is the error `starter unknown: …` when that file or that sentence is missing, `plan` an error on `null` with `--zichtbaarheid private`, and `poorten` skipped (exit code stays 0) with a taken 5173; `slug` is an error if `~/code/<slug>` exists with another `origin` and skipped with `· resuming: check SETUP-PROGRESS.md (skipped)` if that `origin` is `<login>/<slug>`; with a valid fixture exit code 0. Test: `test/scripts/new-app.test.ts`
 - **nieuwe-app-script/AC-13** — Given `scripts/doctor.sh` with a `.env.local` in which the port in `DATABASE_URL` does not equal `PG_PORT`, then the doctor ends with exit 1 and `✗ .env.local: port in DATABASE_URL does not match PG_PORT`, and `.template/doctor-full.json` (or `-machine`) has `uitslag` `fout`; `--quick` writes no file and leaves an existing file in place. Given an old `.template/doctor-full.json` with `uitslag` `ok` and a doctor that aborts before the count (in the test a stub on `PATH` that makes a command outside an `ok`/`fail` check fail), then the exit code is ≠ 0 and the file then says `fout` with a new `tijd`. Test: `test/scripts/doctor-result.test.ts`
 - **nieuwe-app-script/AC-14** — Given a taken `WEB_PORT` (also a listener only on `[::1]` if the machine has IPv6), when `scripts/dev.mjs` starts, then it stops with exit 1 and `✗ port <poort> (WEB_PORT) is in use` before a `docker compose` call (fake `docker` on `PATH` only logs `info`). Given `WEB_PORT=5183` in `.env.local` and a taken 5173, then it does not stop at the port check. Test: `test/scripts/dev.test.ts`
-- **nieuwe-app-script/AC-15** — Given `docs/new-app.md`, then 7.1 and 8 name the subcommand and the result file instead of the command blocks; `docs/new-app.md` contains the freshness rule from How it works item 3, the Node rule from How it works item 1 (also in the exception of "You install no toolchain"), the Windows invocation with `wsl.exe -d <distro> -- bash -lc "cd ~/… && …new-app.mjs…"`, guidance, hand-offs and the error table; the hard rule about `.env.local` names `node ~/setup/new-app.mjs poorten --env` and no longer `cp` or "`.env.example` noemt ze niet"; "Een template-update binnenhalen" is still there as a heading; and the three headings from How it works item 10 are in `docs/app-reference.md`, which names `scripts/kit/ruleset-check.mjs` as the check of ruleset and settings. `pnpm reading-path` shows the kind `playbook` with target value 35 KB; the measured size is in the PR as evidence and no test demands that limit (ADR 0065 point 2). Test: `test/docs/new-app-script-docs.test.ts`, `test/rails/reading-budget-playbook.test.ts`
+- **nieuwe-app-script/AC-15** — Given `docs/new-app.md`, then 7.1 and 8 name the subcommand and the result file instead of the command blocks; `docs/new-app.md` contains the freshness rule from How it works item 3, the Node rule from How it works item 1 (also in the exception of "You install no toolchain"), the Windows invocation with `wsl.exe -d <distro> -- bash -lc "cd ~/… && …new-app.mjs…"`, guidance, hand-offs and the error table; the hard rule about `.env.local` names `node ~/setup/new-app.mjs poorten --env` and no longer `cp` or "`.env.example` noemt ze niet"; "Taking in a template update" is still there as a heading; and the three headings from How it works item 10 are in `docs/app-reference.md`, which names `scripts/kit/ruleset-check.mjs` as the check of ruleset and settings. `pnpm reading-path` shows the kind `playbook` with target value 35 KB; the measured size is in the PR as evidence and no test demands that limit (ADR 0065 point 2). Test: `test/docs/new-app-script-docs.test.ts`, `test/rails/reading-budget-playbook.test.ts`
 - **nieuwe-app-script/AC-16** — Given `.env.example`, then `API_PORT=8787` and `WEB_PORT=5173` are in it (OV-6), the header line names `node scripts/kit/new-app.mjs poorten --env` as the source of `.env.local` and of another port set (no longer "pnpm dev schrijft .env.local"), and `test/scripts/app-start-docs.test.ts` keeps the five ports and the keys of How it works step 6 equal to the script. Test: `test/docs/new-app-script-docs.test.ts`
 - **nieuwe-app-script/AC-17** — Given an old `.template/doctor-machine.json` with `uitslag` `ok` and a fake `mise` on `PATH` that ends with 1 on `install`, when `scripts/bootstrap.sh` runs, then the exit code is ≠ 0, `.template/doctor-machine.json` no longer exists afterwards and `.template/bootstrap.json` says `uitslag` `fout`, `mise-trust` `ok`, `mise-install` `fout` with a fix that is not null, and `pnpm-install`, `lefthook`, `doctor-machine` `overgeslagen`. Test: `test/scripts/bootstrap.test.ts`
 - **nieuwe-app-script/AC-18** — Given a `.env.local` that is empty, that lacks `SMTP_PORT`, or that is not readable (mode 000), when `poorten` or `poorten --env` runs, then exit code 1 with `✗ .env.local not readable or without …`, the result file has no `gegevens.pg`, `.env.local` is byte-identical (or untouched), and a `db-bewijs` run afterwards without `--pg` says `✗ PG port unknown`. Test: `test/scripts/new-app-ports.test.ts`
@@ -337,7 +337,7 @@ and AC-5 and the 6.2 sentence of AC-15.
   `docs/template-changelog.md` (`[Unreleased]`: moved reference, `API_PORT`/`WEB_PORT` in `.env.example`),
   and the existing tests `test/docs/start-new-app.test.ts`, `test/scripts/app-start-docs.test.ts` and
   `test/scripts/github-ruleset.test.ts` if the check list in the playbook moves (change with a reason in the PR, R-TEST-02).
-- **Not in build step 1:** the section "Een template-update binnenhalen" and the references to it (`scripts/check-snapshot.sh`,
+- **Not in build step 1:** the section "Taking in a template update" and the references to it (`scripts/check-snapshot.sh`,
   `docs/template/specs/template-update.md`, `docs/template-changelog.md`) stay unchanged (How it works item 10);
   `scripts/kit/pr-merge.mjs` (`besluit-pr`).
 - **Build step 2** (`repo-instellingen`, critical work): `scripts/kit/new-app.mjs`, `scripts/kit/ruleset-check.mjs`
@@ -360,7 +360,7 @@ and AC-5 and the 6.2 sentence of AC-15.
 - Docker in the script, the leftover check and cleaning up the leftovers (stays with the owner and the playbook).
 - Toolchain, the steps of `scripts/bootstrap.sh` itself (only its result file is in scope), the first push, setting `scripts/github-ruleset.sh`, the GitHub App.
 - Checking that the test session of 9.2 has been closed (#561 point 3), browser, login and MFA checks.
-- Rewriting "Een template-update binnenhalen" (parallel spec template-release).
+- Rewriting "Taking in a template update" (parallel spec template-release).
 - macOS (OV-7), a `pnpm` script in `package.json` (pnpm does not exist yet during the setup).
 
 ## Test plan
@@ -403,7 +403,7 @@ All decided by the owner (question prompt): OV-1 to OV-7 on 2026-11-18, as recom
 - **OV-4** ✅ decided 2026-11-18 — `.template/` at the git root, in `.gitignore`; outside a repo `~/setup/.template/`
   (How it works item 3).
 - **OV-5** ✅ decided 2026-11-18 — Size target ≤ 35 KB for the playbook, as a metric in `pnpm reading-path` (kind `playbook`),
-  no red check; the reference to a document of its own (How it works item 10; "Een template-update binnenhalen" stays in build step 1).
+  no red check; the reference to a document of its own (How it works item 10; "Taking in a template update" stays in build step 1).
 - **OV-6** ✅ decided 2026-11-18 — `API_PORT=8787` and `WEB_PORT=5173` in `.env.example`, with an adjusted header line.
 - **OV-7** ✅ decided 2026-11-18 — macOS out of scope; `preflight` reports it as not supported.
 - **OV-8** ✅ decided 2026-11-26 — `--controleer` uses a new, reusable read-only module

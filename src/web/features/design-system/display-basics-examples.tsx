@@ -7,16 +7,16 @@ function AvatarSection() {
   return (
     <Section id="example-avatar" title="Avatar" description="Profile photo or initials, in three sizes." framed>
       <Inline gap="md" className="flex-wrap">
-        <Avatar name="Anna de Vries" size="sm" />
-        <Avatar name="Anna de Vries" size="md" />
-        <Avatar name="Anna de Vries" size="lg" />
+        <Avatar name="Anna Vaughan" size="sm" />
+        <Avatar name="Anna Vaughan" size="md" />
+        <Avatar name="Anna Vaughan" size="lg" />
         <Avatar name="Élodie" />
-        <Avatar name="Anna de Vries" src="/gallery-architecture.svg" />
-        <Avatar name="Bert Jansen" src="/gallery-missing.svg" />
+        <Avatar name="Anna Vaughan" src="/gallery-architecture.svg" />
+        <Avatar name="Bert Johnson" src="/gallery-missing.svg" />
       </Inline>
       <Inline>
-        <Avatar name="Anna de Vries" decorative />
-        <Text as="span">Anna de Vries</Text>
+        <Avatar name="Anna Vaughan" decorative />
+        <Text as="span">Anna Vaughan</Text>
       </Inline>
     </Section>
   );

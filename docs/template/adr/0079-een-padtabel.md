@@ -2,9 +2,9 @@
 
 Status: accepted
 
-Revised: 2026-11-12 (#692): door ADR 0089 punt 3, in de template deels: punt 4, "elk ADR is `besluit-pr`" betekent daar eigenaarmerge, geen aparte PR; blijft: de padtabel als enige definitie van kritiek
-Revised: 2026-11-12 (#696): door ADR 0089 punt 3 en 5, de vorige regel vervalt: punt 3, `CODEOWNERS` wordt afgeleid uit elk pad met een besluit anders dan `agent`, niet uit `schrijven`; punt 4, "elk ADR is `besluit-pr`" wordt: elk ADR heeft de eigenaar als code-eigenaar; `docs/template/**` krijgt besluit `eigenaar`
-Revised: 2026-11-16 (#748): punt 1 en 3, in een app vult het optionele `.claude/gates.app.json` de tabel aan (alleen toevoegen of aanscherpen, geen `altijdVragen` en geen `agent`, geen glob uit `gates.json`); de lezers voegen samen met strengste-wint; de vloer telt acht paden, met `.claude/gates.app.json`
+Revised: 2026-11-12 (#692): by ADR 0089 point 3, in the template partly: point 4, "every ADR is `besluit-pr`" means owner merge there, no separate PR; stays: the path table as the only definition of critical
+Revised: 2026-11-12 (#696): by ADR 0089 points 3 and 5, the previous line lapses: point 3, `CODEOWNERS` is derived from every path with a decision other than `agent`, not from `schrijven`; point 4, "every ADR is `besluit-pr`" becomes: every ADR has the owner as code owner; `docs/template/**` gets decision `eigenaar`
+Revised: 2026-11-16 (#748): points 1 and 3, in an app the optional `.claude/gates.app.json` supplements the table (only add or tighten, no `altijdVragen` and no `agent`, no glob from `gates.json`); the readers merge with strictest wins; the floor counts eight paths, with `.claude/gates.app.json`
 Revised: 2026-12-07: translated to English (ADR 0116, phase 4); no change in decision
 
 Changes [0045](0045-railwerk.md) points 1, 7 and 9 (the lists become columns, the fallback for a missing list

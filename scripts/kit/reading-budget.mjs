@@ -3,7 +3,7 @@
 //  - Limit: `AGENTS.md` <= 9 KB and 100 lines, `CLAUDE.md` <= 50 lines. Keys `docs:AGENTS.md:budget:<bytes>` and
 //    `docs:<bestand>:regels:<n>` (with value, so the ratchet sees growth and shrinkage). Equal to the limit is no
 //    violation.
-//  - Notice from ceil(0,85 × limit): "let op: … op <n> % van de grens; verplaats naar een lagere laag"; never red.
+//  - Notice from ceil(0,85 × limit): "let op: … at <n> % of the limit; move to a lower layer"; never red.
 //  - Growth: in the template `AGENTS.md` may not be larger in bytes than on the base (R-DOC-06), strict, never in the
 //    baseline. Key `docs:AGENTS.md:growth:<bytes>`.
 //  - Shrink: the check on norms and bytes of spec krimp-op-normen (`norms.mjs`, ADR 0067); here only the git side.

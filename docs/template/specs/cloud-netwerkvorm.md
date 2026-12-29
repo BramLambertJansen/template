@@ -105,7 +105,7 @@ string `"false"`, which a session with the old schema probably sends for another
 
    If it does not fit, a `deny` follows for every role, with as reason
    `Network form: run this as a separate command in the form <patterns with this prefix>; outside this form it runs in
-   the sandbox, without the token proxy and signing service (docs/ENVIRONMENT.md, "Cloud: commit, push, PR en bewijs")`.
+   the sandbox, without the token proxy and signing service (docs/ENVIRONMENT.md, "Cloud: commit, push, PR and evidence")`.
    The reason shows a ` *` as ` …`. If the prefix is `git commit`, it says `git commit -F <file>`, the form from
    `docs/ENVIRONMENT.md`. The role gate chooses that text itself, not from the list. If a `git push` has a delete option
    (`--delete`, `-d` or a refspec with an empty source, `:x` or `+:x`), the reason also names
@@ -364,7 +364,7 @@ No UI. Visible text is literally in Design point 2, 3 and 6.
   - `test/hooks/role-gate-network-form-context.test.ts`: the AC-7 test "geen settings.json in het anker gooit" becomes "geeft een
     lege lijst" (OV-8).
 - Docs (R-WORK-15), with `bestand:regel`:
-  - `docs/ENVIRONMENT.md` "Cloud: commit, push, PR en bewijs";
+  - `docs/ENVIRONMENT.md` "Cloud: commit, push, PR and evidence";
   - `docs/operations/agent-walkthrough.md` (the cloud route around l.314-320);
   - follow-up (point 8): `test/rails/docs-code-block-role-gate.test.ts` (new), `docs/new-app.md` (marker above two
     owner blocks, comment removed from the `gh api user` line), `docs/operations/recipes.md` (the marker) and

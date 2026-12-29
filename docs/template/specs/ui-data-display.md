@@ -120,11 +120,11 @@ The filter bar becomes a compatible extension of ListToolbar, not a second Filte
 
 ### Examples and texts
 
-Sections: “DataTable”, “Tabs”, “Gallery”, “ListToolbar”, “Carousel”. Text proposal: “Voorbeeldgegevens”, “Naam”, “Rol”,
-“Status”, “Acties”, “Bekijken”, “Selecteer alle zichtbare rijen”, “Selecteer Anna de Vries”, “Meer laden”, “Bezig met laden…”,
-“Geen resultaten.”, “Zoeken”, “Sorteren”, “Alle rollen”, “Gebruiker”, “Beheerder”, “Overzicht”, “Details”, “Uitgeschakeld”,
-“Afbeelding niet beschikbaar.”, “Afbeelding bekijken”, “Sluiten”, “Vorige dia”, “Volgende dia”, “Actieve filters”,
-“Verwijder”, “carrousel”, “dia”, “van”. Rows Anna de Vries/Bert Jansen; captions “Landschap”, “Architectuur”, “Detail”.
+Sections: “DataTable”, “Tabs”, “Gallery”, “ListToolbar”, “Carousel”. Text proposal: “Sample data”, “Name”, “Role”,
+“Status”, “Actions”, “View”, “Select all visible rows”, “Select Anna Vaughan”, “Load more”, “Loading…”,
+“No results.”, “Search”, “Sort”, “All roles”, “User”, “Administrator”, “Overview”, “Details”, “Disabled”,
+“Image not available.”, “View image”, “Close”, “Previous slide”, “Next slide”, “Active filters”,
+“Remove”, “carousel”, “slide”, “of”. Rows Anna Vaughan/Bert Johnson; captions “Landscape”, “Architecture”, “Detail”.
 Core receives texts as props or uses the operating labels above; change no existing copy file.
 
 Examples show DataTable basic/sort/select/actions/empty/busy/load more, Tabs default/controlled/disabled with preserved

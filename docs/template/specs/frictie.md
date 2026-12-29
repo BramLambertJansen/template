@@ -91,7 +91,7 @@ before or after its `Refusal` lines.
   `pnpm metrics`. An unknown option or `--branch` without a value exits 1 with one line on stderr. A static test on the
   source finds no import of `node:child_process`, `node:net`, `node:http`, `node:https` or `node:dns` and no `fetch(`.
   Test: `test/scripts/friction.test.ts`
-- **frictie/AC-5** — `docs/operations/agent-walkthrough.md` ("Metingen lezen") names the command, what it counts, that the
+- **frictie/AC-5** — `docs/operations/agent-walkthrough.md` ("Reading measurements") names the command, what it counts, that the
   output goes into the `## Retro` heading, and how its gate refusals differ from the refusals (upper bound) of
   `pnpm metrics --pr-tabel`. Test: `test/scripts/friction.test.ts`
 

@@ -2,7 +2,7 @@
 
 Status: accepted
 
-Revised: 2026-11-17 (#778): Gevolgen, de effecttests zijn vervallen met ADR 0091
+Revised: 2026-11-17 (#778): Consequences, the effect tests are withdrawn with ADR 0091
 Revised: 2026-12-07: translated to English (ADR 0116, phase 4); no change in decision
 
 Changes [0072](0072-destructief-alleen-in-de-kooi.md) point 2 (the last sentence: a test that needs the cage never skips

@@ -312,7 +312,7 @@ describe('leerlus-bewijs/AC-9 and AC-10 presorting, metrics and status', () => {
     // comment # #538 stays. Was /^status: goedgekeurd # #538$/m.
     expect(read('docs/template/specs/leerlus.md')).toMatch(/^status: approved # #538$/m);
     const protocol = read('docs/operations/st-09-field-trial.md').replace(/\s+/g, ' ');
-    // CHANGED (english-conversion-docs/AC-17): English key words; was /opgepakte leerpunten \(gesloten met sluitbewijs of als achterhaald/.
+    // CHANGED (english-conversion-docs/AC-17): English key words; was the Dutch form of the same words.
     expect(protocol).toMatch(/lessons picked up \(closed with closing evidence or as outdated/);
   });
 });

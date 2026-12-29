@@ -69,8 +69,8 @@ describe('leerlus-bewijs/AC-14 deliver lesson step: align, update and close', ()
 
   // Step 8 runs after the merge; a fixed lesson must therefore already be in the PR (ADR 0101 point 6, Revised).
   test('leerlus-bewijs/AC-14: the CI loop names the search before opening the PR with Closes and ## Lesson', () => {
-    // CHANGED (english-conversion-rulebook/AC-18): the heading, step 2 and the key words are English; was /^## CI-lus tot groen/m, /^2\. Wacht met/m and
-    // /vóór het openen van de PR/i.
+    // CHANGED (english-conversion-rulebook/AC-18, AC-tekst klopt): the heading, step 2 and the key words are English; was the Dutch
+    // form of the same three patterns.
     // CHANGED (deliver/AC-9, R-TEST-02): step 2 of the CI loop in pull-request.md; was step 1 of the one file.
     const start = PULL_REQUEST.search(/^2\. \*\*Lessons/m);
     const end = PULL_REQUEST.search(/^3\. /m);
@@ -238,14 +238,13 @@ describe('leerlus-bewijs/AC-18 deliver lesson step: resolved on main, with a ref
 
 describe('leerlus-bewijs/AC-21 AGENTS.md: close instead of close as a duplicate', () => {
   test('leerlus-bewijs/AC-21: the rule on external services names "a lesson issue (create, update, close)"', () => {
-    // CHANGED (english-conversion-rulebook/AC-11): AGENTS.md is English; was 'Externe diensten via hun CLI' and
-    // 'een leerpunt-issue (aanmaken, bijwerken, sluiten)'
+    // CHANGED (english-conversion-rulebook/AC-11): AGENTS.md is English; was the Dutch form of both phrases.
     const line = lineWith(agents, 'External services via their CLI');
     expect(line).toContain('a lesson issue (create, update, close)');
     expect(line).toContain('0101');
   });
 
-  test('leerlus-bewijs/AC-21: "sluiten als duplicaat" no longer occurs in AGENTS.md', () => {
+  test('leerlus-bewijs/AC-21: "close as duplicate" no longer occurs in AGENTS.md, in Dutch or English', () => {
     expectAbsent(agents, /sluiten als duplicaat/i, {
       recognizes: ['sluiten als duplicaat', 'Sluiten als duplicaat'],
       allows: ['sluiten', 'sluiten) of een PR'],

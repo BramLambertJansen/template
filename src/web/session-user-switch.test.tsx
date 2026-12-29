@@ -87,7 +87,7 @@ test('the same id (name changed) clears nothing', async () => {
   const name = await typeName();
   tab.queryClient.setQueryData(['accounts', 'list'], { private: 'Anna' });
 
-  await tab.become({ ...ANNA, name: 'Anna de Vries' });
+  await tab.become({ ...ANNA, name: 'Anna Vaughan' });
 
   await screen.findByRole('button', { name: uiTexts.profileMenuLabel('AV') });
   expect(screen.getByRole('textbox', { name: copy.account.name.label })).toBe(name);

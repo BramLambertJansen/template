@@ -307,7 +307,7 @@ export function deriveDbGenerateOverlay(source) {
       [
         '(the runner needs it). In a cloud session: commit and push the" \\\n' +
           '    "migration, wait for the red gate:slow (check:snapshot) and then run pnpm pr:snapshot <nr> (or pnpm db:generate --from-pr <nr>)" \\\n' +
-          '    "(docs/operations/agent-walkthrough.md, \\"Migratie in de cloud\\")." >&2',
+          '    "(docs/operations/agent-walkthrough.md, \\"Migration in the cloud\\")." >&2',
         '(the runner needs it). Start docker and run pnpm db:generate again. Without docker: commit and push the ' +
           'migration, open the PR, wait until check:snapshot is red and run pnpm schema:from-ci." >&2',
       ],
@@ -374,7 +374,7 @@ export function deriveCheckSnapshotOverlay(source) {
           'waits for the kit: leave the PR open and report it as a kit lesson. Nobody edits a migration of the kit or gives it a new timestamp"',
       ],
       [
-        'repair="record the intended end result in a new migration (docs/new-app.md, \\"Een template-update binnenhalen\\")"',
+        'repair="record the intended end result in a new migration (docs/new-app.md, \\"Taking in a template update\\")"',
         'repair="give an older migration of your own, not on main yet, a newer timestamp; $kit_case"',
       ],
       [

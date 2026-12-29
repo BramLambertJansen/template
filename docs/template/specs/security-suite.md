@@ -116,7 +116,7 @@ No new route, no new permission, no new error code. The suite uses `UNAUTHENTICA
 - **Valid sample input** (needed, because `VALIDATION` comes before `FORBIDDEN`): derived from the zod schema (string with `min`, enum first value,
   uuid, number within bounds, optional fields left out, a field that may be `null` gets a real value). If that fails, the test is red with the message `add a sample to test/security/app/resources.ts` (never skip silently).
 
-### Wat niet generiek kan, en hoe een resource het declareert
+### What cannot be generic, and how a resource declares it
 
 Two things only the spec knows: **which routes belong to which table, and who the owner is**. Every resource declares that in
 **one file** with one line per resource and per route: `test/security/app/resources.ts` for the app, `test/security/resources.ts` for the kit (spec `kit-and-app-parts`; test
@@ -239,7 +239,7 @@ Files: `test/security/*.int.test.ts` (run in `pnpm test:db`, so in `gate:slow`; 
    by reading only and there is no result yet.
 7. Mutation report (step 3 of the assignment): in throwaway branches, deliberately break something per category — H: drop a policy or set `using (true)`, grant a column privilege on `owner_id`; V: bypass the permission check in `routeHandler`; S: switch off the session check or stretch the expiry period; M: switch off the MFA rule in `can()`; I: make a contract non-strict, leak a stack trace in `onError`; D: do not force RLS, set a broad grant. Per mutation: which test went red, or not (that is a gap).
 
-## Beslissing voor de eigenaar: wie maakt de resource-specifieke tests?
+## Decision for the owner: who makes the resource-specific tests?
 
 **Owner decision (2026-10-20): option (a).** The tester writes the resource-specific tests; `pnpm new:resource` only prints the
 declaration lines for `test/security/app/resources.ts` and writes no test file.

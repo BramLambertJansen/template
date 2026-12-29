@@ -263,7 +263,7 @@ describe('Bash: always forbidden', () => {
     expect(verdict(bash(command))).toBe('allow');
   });
 
-  // cloud-netwerkvorm (OV-5): was 'mag: push naar een feature-branch'; `git push -u origin …` is not `git push origin HEAD`.
+  // cloud-netwerkvorm (OV-5): was an allowed push to a feature branch;`git push -u origin …` is not `git push origin HEAD`.
   test('push to a feature branch with upstream: deny (network form)', () => {
     expect(verdictWithNetworkForms(bash('git push -u origin feat/main-menu'))).toBe('deny');
   });

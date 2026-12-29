@@ -9,8 +9,8 @@ import { envWith } from '../support/env-pairs.ts'; // GEWIJZIGD (english-convers
 // Spec leesbudget (ADR 0065), rails ACs leesbudget/AC-1 to AC-7. Expected shape (the build PR makes the exports):
 // - scripts/kit/check-docs.mjs: docsViolations(root) (exists) without a budget for chapter, rulebook, spec and ADR;
 //   AGENTS.md (9 KB, 100 lines) and CLAUDE.md (50 lines, key `docs:CLAUDE.md:regels:<n>`) stay red.
-//   docsMessages(root): Promise<string[]> | string[] with "let op: <eenheid> op <n> % van de grens; verplaats naar een
-//   lagere laag" from ceil(0,85 × grens). normViolations({ boek, lijst, bytes }): Violation[] (AC-6,
+//   docsMessages(root): Promise<string[]> | string[] with "let op: <file>: … at <n> % of the limit; move to a
+//   lower layer" from ceil(0,85 × limit). normViolations({ boek, lijst, bytes }): Violation[] (AC-6,
 //   now krimp-op-normen).
 // - scripts/kit/ratchet.mjs: prints the notices (exit unchanged); a shrink violation never goes into the baseline.
 // - scripts/kit/reading-path.mjs: chapterText(framework, n): string | null; leespad() counts of docs/framework.md only

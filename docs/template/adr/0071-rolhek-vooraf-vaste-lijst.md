@@ -1,14 +1,14 @@
 # 0071 — Role gate in advance only for what the effect check does not see
 
 Status: accepted
-Revised: 2026-11-04 (#555): punt 2, zelfladende paden: wat code laadt in de sandbox (`denyWrite`), vooraf een leeslijst
-in plaats van schrijfvormen ([0082](0082-zelfladend-sandbox-en-leeslijst.md))
+Revised: 2026-11-04 (#555): point 2, self-loading paths: what loads code in the sandbox (`denyWrite`), a read list up front
+instead of write forms ([0082](0082-zelfladend-sandbox-en-leeslijst.md))
 
-Revised: 2026-11-12 (#705): punt 3, 4 en 6: de toets vooraf wordt niet verder uitgekleed, want de toets op effect is weg (ADR 0091 punt 3)
+Revised: 2026-11-12 (#705): points 3, 4 and 6: the up-front check is not stripped further, because the effect check is gone (ADR 0091 point 3)
 
-Revised: 2026-11-14 (#714): ingekort tot wat nog geldt na ADR 0091; de puntnummers zijn ongewijzigd, de oude tekst staat in git
-Revised: 2026-11-19: verwijzingen naar verwijderde documenten wijzen naar de opvolger of zijn weg (spec vervallen-documenten-weg)
-Revised: 2026-11-22: gewijzigd door 0106 (deleted, see the line of 2026-12-20) punt 1 tot en met 8, punt 6: schaduw is weer een vorm voor een nieuwe controle, met register, drempel vooraf, tijdgrens en verplicht besluit; de schaduwmodus en meetreeks van de toets op effect blijven weg
+Revised: 2026-11-14 (#714): shortened to what still applies after ADR 0091; the point numbers are unchanged, the old text is in git
+Revised: 2026-11-19: references to removed documents point to the successor or are gone (spec vervallen-documenten-weg)
+Revised: 2026-11-22: changed by 0106 (deleted, see the line of 2026-12-20) points 1 through 8, point 6: shadow is again a form for a new check, with registry, threshold up front, time limit and mandatory decision; the shadow mode and measurement series of the effect check stay gone
 Revised: 2026-12-07: translated to English (ADR 0116, phase 4); no change in decision
 Revised: 2026-12-20: shadow mode is removed and ADR 0106 deleted ([spec schaduwmodus-weg](../specs/schaduwmodus-weg.md)); the change of 2026-11-22 lapses and point 6 again has no shadow form
 

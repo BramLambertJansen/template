@@ -160,14 +160,14 @@ n/a — built before this heading was in the template; the shape follows `docs/g
 
 | Place | Text |
 |---|---|
-| Search field (accounts) | label "Zoeken"; help text "Zoek op naam of e-mailadres." |
-| Filter Rol | label "Rol"; options "Alle rollen", "Gebruiker", "Beheerder" |
-| Filter Status | label "Status"; options "Alle statussen", "Actief", "Uitgenodigd" (and "Geblokkeerd" after spec accountbeheer-uitbreiding) |
-| Sorting | label "Sorteren"; options "Nieuwste eerst", "Oudste eerst", "Naam A–Z", "Naam Z–A" |
-| Clear | button "Filters wissen" (only visible if `q` or a filter is active; clears `q` and filters, the sorting stays) |
-| Empty with filters | "Geen accounts gevonden. Pas je zoekopdracht of filters aan." |
-| Status line (`aria-live="polite"`) | "{n} accounts getoond." / with more pages "{n} accounts getoond. Er zijn er meer." / while loading "Bezig met laden…" |
-| Generator (template) | label "Zoeken"; sorting "Nieuwste eerst", "Oudste eerst"; empty with filters "Niets gevonden. Pas je zoekopdracht aan." |
+| Search field (accounts) | label "Search"; help text "Search by name or email address." |
+| Filter Role | label "Role"; options "All roles", "User", "Administrator" |
+| Filter Status | label "Status"; options "All statuses", "Active", "Invited" (and "Blocked" after spec accountbeheer-uitbreiding) |
+| Sorting | label "Sort"; options "Newest first", "Oldest first", "Name A–Z", "Name Z–A" |
+| Clear | button "Clear filters" (only visible if `q` or a filter is active; clears `q` and filters, the sorting stays) |
+| Empty with filters | "No accounts found. Change your search or filters." |
+| Status line (`aria-live="polite"`) | "{n} accounts shown." / with more pages "{n} accounts shown. There are more." / while loading "Loading…" |
+| Generator (template) | label "Search"; sorting "Newest first", "Oldest first"; empty with filters "Nothing found. Change your search." |
 
 - **Focus order and keyboard:** search field → filters → sorting → "Filters wissen" → table → "Meer laden". Typing never moves the focus;
   Esc in the search field clears it (native `type="search"`); after "Filters wissen" the focus goes to the search field; after "Meer laden" the focus stays on the button.

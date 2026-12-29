@@ -76,7 +76,7 @@ renames="$(node scripts/kit/migration-order.mjs)"
 if [[ -n "$renames" ]]; then
   names=""
   while read -r from _; do names="${names:+$names, }$from"; done <<<"$renames"
-  repair="record the intended end result in a new migration (docs/new-app.md, \"Een template-update binnenhalen\")"
+  repair="record the intended end result in a new migration (docs/new-app.md, \"Taking in a template update\")"
   rm -rf .runner-output/order
   mkdir -p .runner-output/order
   cp .runner-output/gen/schema.snapshot.stable.sql .runner-output/order/version-order.sql

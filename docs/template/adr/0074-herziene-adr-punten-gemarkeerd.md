@@ -2,11 +2,11 @@
 
 Status: accepted
 
-Revised: 2026-11-12 (#692): door ADR 0089 punt 2 en 6, in de template deels: punt 2 en 4, vervalt: de herzieningsregel en de check daarop; blijft in een app: de check voor een wijzigend app-ADR (0100 en hoger)
-Revised: 2026-11-12 (#696): door ADR 0089 punt 4, 5 en 8, de vorige regel vervalt: punt 2 en 4 vervallen als check (`adrHerzienViolations` hoort niet bij wat in `check-docs` blijft); een herzieningsregel blijft een werkafspraak; de grens "vanaf 0100" vervalt
-Revised: 2026-11-16 (#744): ingekort tot wat nog geldt; de puntnummers zijn ongewijzigd, de oude tekst staat in git
-Revised: 2026-11-18: gewijzigd door [0097](0097-herzieningsregel-zonder-pr-nummer.md) punt 1 en 2: in punt 2 heeft de regel geen PR-nummer meer nodig (`Herzien: JJJJ-MM-DD: wat`); een nummer mag nog
-Revised: 2026-11-19: verwijzingen naar verwijderde documenten wijzen naar de opvolger of zijn weg (spec vervallen-documenten-weg)
+Revised: 2026-11-12 (#692): by ADR 0089 points 2 and 6, in the template partly: points 2 and 4, lapses: the revision line and the check on it; stays in an app: the check for a changing app ADR (0100 and higher)
+Revised: 2026-11-12 (#696): by ADR 0089 points 4, 5 and 8, the previous line lapses: points 2 and 4 lapse as a check (`adrHerzienViolations` does not belong to what stays in `check-docs`); a revision line stays a working agreement; the limit "from 0100" lapses
+Revised: 2026-11-16 (#744): shortened to what still applies; the point numbers are unchanged, the old text is in git
+Revised: 2026-11-18: changed by [0097](0097-herzieningsregel-zonder-pr-nummer.md) points 1 and 2: in point 2 the line no longer needs a PR number (`Herzien: JJJJ-MM-DD: wat`); a number is still allowed
+Revised: 2026-11-19: references to removed documents point to the successor or are gone (spec vervallen-documenten-weg)
 Revised: 2026-12-07: translated to English (ADR 0116, phase 4); no change in decision
 
 Changes [0046](0046-werkstraat-en-beslisroute.md) point 2 (a revision line is from now on also mandatory when a later ADR

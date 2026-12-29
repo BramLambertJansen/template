@@ -95,7 +95,7 @@ const DATA: readonly Target[] = [
   { name: 'table-header', locate: (page) => table(page).locator('thead') },
   { name: 'table-header-cell', locate: (page) => table(page).getByRole('columnheader', { name: 'Name', exact: true }) },
   { name: 'table-row', locate: (page) => table(page).getByRole('row').nth(1) },
-  { name: 'table-cell', locate: (page) => table(page).getByRole('cell', { name: 'Anna de Vries', exact: true }) },
+  { name: 'table-cell', locate: (page) => table(page).getByRole('cell', { name: 'Anna Vaughan', exact: true }) },
   {
     name: 'card',
     // "Card title" is in CardHeader, which sits directly in Card.

@@ -2,7 +2,7 @@
 
 Status: accepted
 
-Revised: 2026-11-16 (#745): ingekort tot wat nog geldt; de puntnummers zijn ongewijzigd, de oude tekst staat in git
+Revised: 2026-11-16 (#745): shortened to what still applies; the point numbers are unchanged, the old text is in git
 Revised: 2026-12-07: translated to English (ADR 0116, phase 4); no change in decision
 Revised: 2026-12-28: by [0134](0134-issues-instead-of-the-roadmap.md): point 5: closing a phase asks for no recalibration line any more; point 4: `fase` has no list of items
 

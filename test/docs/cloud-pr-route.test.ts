@@ -37,7 +37,7 @@ describe('docs of the cloud route for commit, push, PR and evidence (spec cloud-
   });
 
   test('cloud-pr-route/AC-3: ENVIRONMENT describes the cloud route for commit, push, PR and evidence', () => {
-    const route = section(environment, 'Cloud: commit, push, PR en bewijs');
+    const route = section(environment, 'Cloud: commit, push, PR and evidence');
 
     expect(route).toContain('`git commit -F');
     expect(route).toContain('`git push origin HEAD`');

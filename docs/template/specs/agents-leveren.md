@@ -90,18 +90,18 @@ Texts, verbatim (historical quotes of PR-1 to PR-5; only the heading names follo
 `.claude/agents/developer.md` gets the heading `## Which skill you load` with this introduction and table; since spec shared-agents it stands after the steps, with a shorter introduction. Spec build-skills gives these
 skills English names.
 
-`Laad de skill vóór de stap. Zonder Skill-tool lees je .claude/skills/<naam>/SKILL.md en draai je de feitenregel daarin zelf.`
+`Load the skill before the step. Without the Skill tool you read .claude/skills/<name>/SKILL.md and run the facts line in it yourself.`
 
-| Stap | Skill |
+| Step | Skill |
 |---|---|
-| migratie, policy of grants | `migratie` |
-| API-route, contract, permissie of foutcode | `nieuw-route` |
-| nieuwe pagina of route in de frontend | `nieuw-scherm` |
-| nieuw component of variant | `nieuw-component` |
-| koppeling met een externe dienst | `nieuwe-koppeling` |
-| ontwerp, huisstijl of thema overnemen | `ontwerp-overnemen` |
+| migration, policy or grants | `migratie` |
+| API route, contract, permission or error code | `nieuw-route` |
+| new page or route in the frontend | `nieuw-scherm` |
+| new component or variant | `nieuw-component` |
+| integration with an external service | `nieuwe-koppeling` |
+| adopting a design, house style or theme | `ontwerp-overnemen` |
 
-Point 5 ("Regels uit AGENTS.md: …") becomes `5. Nooit pushen, mergen of rebasen; dat doet de hoofdsessie.`
+Point 5 ("Rules from AGENTS.md: …") becomes `5. Never push, merge or rebase; the main session does that.`
 
 **Point 1c**
 
@@ -272,7 +272,7 @@ Point 5 ("Regels uit AGENTS.md: …") becomes `5. Nooit pushen, mergen of rebase
 | PR | Path | Write | Decision |
 |---|---|---|---|
 | PR-1 | `rails/hooks/lib/metrics.mjs`, `scripts/kit/metrics.mjs` | `voorReview` | — |
-| PR-1 | `docs/operations/agent-walkthrough.md` ("Metingen lezen") | — | owner |
+| PR-1 | `docs/operations/agent-walkthrough.md` ("Reading measurements") | — | owner |
 | PR-1 | `docs/template/specs/agents-leveren.md` | `gate` | owner |
 | PR-2 (#850), PR-3, PR-4 | `.claude/agents/*.md` | `voorReview` | owner (`**/.*/**`) |
 | PR-5 | `scripts/kit/review-package.mjs` (new) | `voorReview` | — |

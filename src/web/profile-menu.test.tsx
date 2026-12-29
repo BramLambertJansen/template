@@ -47,7 +47,7 @@ function show(path: string, name: string) {
 
 describe('the profile menu (spec eigen-account)', () => {
   test('AC-1: the profile menu has "My account" above "Sign out" and opens /account', async () => {
-    const { router } = show('/', 'Anna de Vries');
+    const { router } = show('/', 'Anna Vaughan');
 
     // Radix opens the menu on keyboard or pointer, not on a bare click.
     fireEvent.keyDown(await screen.findByRole('button', { name: uiTexts.profileMenuLabel('AV') }), { key: 'Enter' });
@@ -60,7 +60,7 @@ describe('the profile menu (spec eigen-account)', () => {
   });
 
   test('AC-2: a saved name gives new initials in the profile menu', async () => {
-    show(accountPaths.account, 'Anna de Vries');
+    show(accountPaths.account, 'Anna Vaughan');
 
     fireEvent.change(await screen.findByRole('textbox', { name: copy.account.name.label }), {
       target: { value: 'New Name' },

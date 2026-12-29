@@ -66,7 +66,7 @@ function stepThree(goldenPath: string): string {
 /** AC-5: what step 3 of the template lacks. */
 function templateStepProblems(step: string): string[] {
   const targets = [...step.matchAll(/\]\(([^)\s]+)\)/g)].map((match) => path.posix.join('docs', match[1] ?? ''));
-  return targets.includes('docs/operations/agent-walkthrough.md#migratie-in-de-cloud')
+  return targets.includes('docs/operations/agent-walkthrough.md#migration-in-the-cloud')
     ? []
     : ['no link to the cloud part of agent-walkthrough.md'];
 }
@@ -190,7 +190,7 @@ describe('build-skills', () => {
   });
 
   test('build-skills/AC-5: step 3 of both golden paths says what to do without a database', () => {
-    const link = '3. See [cloud](operations/agent-walkthrough.md#migratie-in-de-cloud).';
+    const link = '3. See [cloud](operations/agent-walkthrough.md#migration-in-the-cloud).';
     expect(templateStepProblems(link)).toStrictEqual([]);
     expect(templateStepProblems('3. See `operations/agent-walkthrough.md`.')).toStrictEqual([
       'no link to the cloud part of agent-walkthrough.md',
@@ -207,7 +207,7 @@ describe('build-skills', () => {
 
     expect(template).toContain('**Generate the schema**');
     expect(starter).toContain('**Generate the schema**');
-    expect(read('docs/operations/agent-walkthrough.md')).toMatch(/^### Migratie in de cloud$/m);
+    expect(read('docs/operations/agent-walkthrough.md')).toMatch(/^### Migration in the cloud$/m);
     expect([...templateStepProblems(template), ...starterStepProblems(starter)]).toStrictEqual([]);
   });
 

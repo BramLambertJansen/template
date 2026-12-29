@@ -75,7 +75,7 @@ function roleErrors(roles: readonly Role[], check: (role: Role) => string | null
 
 // The refusal text from Design point 2, verbatim; `<vorm>` is the pattern or the patterns with this prefix.
 const SANDBOX_TEXT =
-  'outside this form it runs in the sandbox, without the token proxy and signing service (docs/ENVIRONMENT.md, "Cloud: commit, push, PR en bewijs")';
+  'outside this form it runs in the sandbox, without the token proxy and signing service (docs/ENVIRONMENT.md, "Cloud: commit, push, PR and evidence")';
 const reason = (form: string): string =>
   `Network form: run this as a separate command in the form ${form}; ${SANDBOX_TEXT}`;
 // Changed expectation (R-TEST-02): cloud-netwerkvorm/AC-3 puts the endpoint in quotes, otherwise gh api gives

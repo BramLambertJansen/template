@@ -278,12 +278,12 @@ route in the form of `createMeRoute`, and the old file goes away. The list stays
 
   | Code | Text |
   |---|---|
-  | `ALREADY_ACTIVE` | Dit account is al actief. Een nieuwe uitnodiging is niet nodig. |
-  | `LAST_ADMIN` | Er moet minstens één beheerder overblijven. |
-  | `OWN_ACCOUNT` | Dit kan niet bij je eigen account. |
-  | `ACCOUNT_INVITED` | Dit account is nog niet actief. Nodig opnieuw uit of trek de uitnodiging in. |
-  | `ACCOUNT_BLOCKED` | Dit account is geblokkeerd. Deblokkeer het eerst. |
-  | `ACCOUNT_DEACTIVATED` | E-mailadres of wachtwoord klopt niet. |
+  | `ALREADY_ACTIVE` | This account is already active. A new invitation is not needed. |
+  | `LAST_ADMIN` | At least one administrator must remain. |
+  | `OWN_ACCOUNT` | You cannot do this with your own account. |
+  | `ACCOUNT_INVITED` | This account is not active yet. Invite again or revoke the invitation. |
+  | `ACCOUNT_BLOCKED` | This account is blocked. Unblock it first. |
+  | `ACCOUNT_DEACTIVATED` | Email address or password is incorrect. |
 
 - **Facts script.** `sourceOf` in `scripts/kit/facts-sections.mjs` takes the handler folder from the routes that `createAccountApi({ permissions, contracts: accountContracts })` returns, by identity of the contract, instead of
   from two names. It is exported as `sourceOf(contract, { account, handled })`, with `handled` the set of those contracts, so a test can give it another set. The place of the contract still follows from `account.all`.
@@ -358,9 +358,9 @@ export function InvitationPage(): ReactNode;
 
   | Code | Text |
   |---|---|
-  | `INVITATION_INVALID` | Deze uitnodiging is verlopen of al gebruikt. Vraag een nieuwe aan. |
-  | `RESET_LINK_INVALID` | Deze link is verlopen of al gebruikt. Vraag een beheerder om een nieuwe. |
-  | `AUTH_BUSY` | Het lukt nu even niet. Probeer het over een minuut opnieuw. |
+  | `INVITATION_INVALID` | This invitation has expired or has already been used. Ask an administrator for a new one. |
+  | `RESET_LINK_INVALID` | This link has expired or has already been used. Ask an administrator for a new one. |
+  | `AUTH_BUSY` | This is temporarily unavailable. Try again in a minute. |
 
 ### Own account (PR 5)
 
@@ -459,9 +459,9 @@ export function EmailConfirmPage(): ReactNode;
 
   | Code | Text |
   |---|---|
-  | `WRONG_PASSWORD` | Je huidige wachtwoord klopt niet. |
-  | `SESSION_NOT_FRESH` | Log opnieuw in om dit te wijzigen. |
-  | `EMAIL_LINK_INVALID` | Deze link is verlopen of al gebruikt. Vraag de wijziging opnieuw aan. |
+  | `WRONG_PASSWORD` | Your current password is incorrect. |
+  | `SESSION_NOT_FRESH` | Sign in again to change this. |
+  | `EMAIL_LINK_INVALID` | This link has expired or has already been used. Request the change again. |
 
 - **Login page, until PR 6.** It stays in the app and imports `BackupCodesList` from `#core/web/account/own-account/backup-codes-list.tsx`. That component reads its text through `useAccount()`, which works there because `AccountProvider` stands in `__root.tsx`. The page keeps `copy.backupCodes.title` and `.explanation`,
   which now come in through the spread, and so show an override of the app too. `src/web/lib/auth.ts` (withdrawn) has only the login left as its user.
@@ -539,9 +539,9 @@ readonly roles?: Roles; // config.roles, absent when createApp was given none
 
   | Code | Text |
   |---|---|
-  | `INVALID_CREDENTIALS` | E-mailadres of wachtwoord klopt niet. |
-  | `INVALID_TOTP` | Deze code klopt niet. Probeer het opnieuw. |
-  | `INVALID_BACKUP_CODE` | Deze herstelcode klopt niet of is al gebruikt. |
+  | `INVALID_CREDENTIALS` | Email address or password is incorrect. |
+  | `INVALID_TOTP` | This code is incorrect. Try again. |
+  | `INVALID_BACKUP_CODE` | This recovery code is incorrect or has already been used. |
 
 - **Files that go away:** `src/web/features/login/`, `src/web/lib/auth.ts` (withdrawn), `src/api/login-policy.ts` (withdrawn) and `src/shared/schemas/`. The last user of `src/web/lib/auth.ts` (withdrawn) was the login page.
 - **Bundle.** Nothing new enters the entry: `loginSearch` and the `beforeLoad` were already in it through the route file, and the texts through `src/web/copy/`. The page, its `queries.ts`, the sign-in client and `schemas.ts` stay out (AC-92, AC-35, AC-71). Measured in the throwaway copy against the same copy without the move:
@@ -580,7 +580,7 @@ So 49 tests become `kit` (a, b and the kept part of d). Not in the table, becaus
 // e2e/support/own-account.ts (kit)
 // Waits until the browser is on this path. The screen there can be of the app, so nothing on it is read.
 export async function expectPath(page: Page, path: string): Promise<void>;
-// signIn: ends when the path is no longer accountPaths.login, instead of at the button "Profielmenu"
+// signIn: ends when the path is no longer accountPaths.login, instead of at the button "Profile menu"
 
 // e2e/support/accounts.ts (kit)
 // Sets window_start of the row `duur:<user id>` in app.rate_limits 60 s back, through the pool of setInvitationState;

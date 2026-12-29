@@ -432,7 +432,7 @@ async function ports(v, ctx) {
     v.error(
       'choice',
       'no free port set between +0 and +90',
-      'stop an old stack of this slug or ask the owner (docs/new-app.md, Fout → oorzaak)',
+      'stop an old stack of this slug or ask the owner (docs/new-app.md, Error → cause)',
     );
     return;
   }
@@ -454,7 +454,7 @@ async function ports(v, ctx) {
 // --- db-proof (playbook 8) ------------------------------------------------------------------------------------------
 
 const REPAIR_FINDING =
-  'a deviation is a finding about the template: do not repair, note it for the handover (docs/new-app.md, Fase 8)';
+  'a deviation is a finding about the template: do not repair, note it for the handover (docs/new-app.md, Phase 8)';
 const ROLE = 'set local role app_authenticated';
 const COMMAND_TAGS = new Set(['BEGIN', 'SET', 'COMMIT', 'ROLLBACK']);
 
@@ -619,7 +619,7 @@ function stepMachine(v, ctx) {
     v.error(
       'path',
       `the working directory is on a Windows drive (${worktree})`,
-      'work on ext4: ~/setup or ~/code/<slug> (docs/new-app.md, Harde regels)',
+      'work on ext4: ~/setup or ~/code/<slug> (docs/new-app.md, Hard rules)',
     );
   else v.ok('path', 'the working directory is not on a Windows drive');
 
@@ -630,13 +630,13 @@ function stepMachine(v, ctx) {
     v.error(
       'systemd',
       `systemd is not PID 1 (${pid1 || 'unknown'})`,
-      'turn systemd on in /etc/wsl.conf and restart WSL (docs/new-app.md, Fase 3)',
+      'turn systemd on in /etc/wsl.conf and restart WSL (docs/new-app.md, Phase 3)',
     );
 
   const mist = ['git', 'gh', 'jq', 'bwrap', 'socat', 'psql'].filter((name) => !onPath(name));
   if (!executable(path.join(homedir(), '.local/bin/mise'))) mist.push('mise (~/.local/bin/mise)');
   if (mist.length > 0)
-    v.error('tools', `tools missing: ${mist.join(', ')}`, 'the owner installs them (docs/new-app.md, Fase 3)');
+    v.error('tools', `tools missing: ${mist.join(', ')}`, 'the owner installs them (docs/new-app.md, Phase 3)');
   else v.ok('tools', 'git, gh, jq, bwrap, socat, psql and mise present');
 
   const file = process.env['NEW_APP_INOTIFY_WATCHES'] ?? '/proc/sys/fs/inotify/max_user_watches';
@@ -646,7 +646,7 @@ function stepMachine(v, ctx) {
     v.error(
       'inotify',
       `inotify max_user_watches ${String(watches)}, expected at least ${String(MIN_INOTIFY)}`,
-      'fs.inotify.max_user_watches=524288 (docs/new-app.md, Fase 3)',
+      'fs.inotify.max_user_watches=524288 (docs/new-app.md, Phase 3)',
     );
 }
 
@@ -724,13 +724,13 @@ function githubRepo(url) {
 
 /** @param {Trend} v @param {Program} gh @param {string | undefined} slug */
 function stepSlug(v, gh, slug) {
-  const overwrite = 'stop and ask the owner; never overwrite a directory or repo (docs/new-app.md, Standaardwaarden)';
+  const overwrite = 'stop and ask the owner; never overwrite a directory or repo (docs/new-app.md, Defaults)';
   if (slug === undefined) return v.store('slug', 'no --slug given');
   if (!SLUG.test(slug) || slug.length > MAX_SLUG)
     return v.error(
       'slug',
       `slug "${slug}" invalid: lower case letters, digits and hyphens, starts with a letter, at most ${String(MAX_SLUG)} characters`,
-      'choose a valid slug (docs/new-app.md, Standaardwaarden)',
+      'choose a valid slug (docs/new-app.md, Defaults)',
     );
   const user = gh('api', 'user', '--jq', '.login');
   const login = user.ok ? user.stdout.trim() : '';

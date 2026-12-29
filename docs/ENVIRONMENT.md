@@ -223,7 +223,7 @@ pnpm store is needed. Besides the seven runner exceptions, `git commit *`, `git 
 `pnpm pr:verify *` and `pnpm metrics *` run outside the sandbox, locally and in the cloud, as do
 `node scripts/kit/signal-search.mjs *` and `node scripts/kit/retro.mjs *` (only these two `node` commands, spec `retro`
 OV-4; both start `gh` and only read; what runs is the code in the current directory, accepted residual risk; the role gate guards their form only once the patterns are on `main`), and `pnpm pr:log *`, `pnpm pr:snapshot *` and `pnpm pr:create *` under the anchor test (ADR 0061, 0102, 0119 and 0120; see
-[Cloud: commit, push, PR en bewijs](#cloud-commit-push-pr-en-bewijs)). Lefthook and `pr:verify` therefore run code from the
+[Cloud: commit, push, PR and evidence](#cloud-commit-push-pr-and-evidence)). Lefthook and `pr:verify` therefore run code from the
 worktree without a sandbox and without asking beforehand; only the role gate beforehand stands in between, CI and the owner merge stay the
 boundary (accepted residual risk). That also applies to `pnpm metrics`, which only reads and starts `gh`; `METING_GH` (or `METRICS_GH`) chooses which
 program (`scripts/kit/metrics.mjs:328`).
@@ -306,7 +306,7 @@ a directory above it, so also `~/.config/mise/` when only the worktree lies in t
 A cloud session starts on a branch that the platform chooses (`claude/<naam>`). A handover therefore prescribes no
 branch name; the PR comes from the imposed branch. If a fixed name is needed, the owner starts the session on that branch.
 
-## Cloud: commit, push, PR en bewijs
+## Cloud: commit, push, PR and evidence
 
 Measured on 20 November 2026 (spec `cloud-pr-route`): inside the Bash sandbox a cloud session does not reach the token proxy and the
 signing service of the platform. `gh` then gives 401 on every call and signing a commit fails. That is why
@@ -433,7 +433,7 @@ established. Whether `gh api` gives a prompt locally is not measured.
   actief`).
 - **`HTTP 401: Bad credentials`** on every `gh` call, with `echo "$GH_TOKEN"` equal to `proxy-injected`: `gh` runs
   inside the Bash sandbox and does not reach the token proxy. Only `gh api` is outside the sandbox; use that (see
-  [Cloud: commit, push, PR en bewijs](#cloud-commit-push-pr-en-bewijs)).
+  [Cloud: commit, push, PR and evidence](#cloud-commit-push-pr-and-evidence)).
 - **`HTTP 403: GitHub GraphQL is not available from Claude Code sessions; use the REST API`**: porcelain such as
   `gh pr …` uses GraphQL, which the GitHub proxy refuses. Read via `gh api` (REST) or `pnpm pr:verify`, open a PR
   with `pnpm pr:create`, write a lesson with `pnpm issue:lesson`.

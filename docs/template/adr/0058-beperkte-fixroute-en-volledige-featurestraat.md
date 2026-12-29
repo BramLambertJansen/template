@@ -2,12 +2,12 @@
 
 Status: accepted
 
-Revised: 2026-10-30 (#385): in punt 6 vervalt "broncodemandaat"
+Revised: 2026-10-30 (#385): in point 6 "source code mandate" lapses
 ([0063](0063-compacte-kennisbasis-en-lichtere-werkstraat.md)).
-Revised: 2026-11-12 (#703): punt 2, in de volledige route schrijft de developer buiten risicowerk de tests eerst; architect in de template op verzoek (ADR 0090 punt 1 en 3)
-Revised: 2026-11-16 (#744): ingekort tot wat nog geldt; de puntnummers zijn ongewijzigd, de oude tekst staat in git
-Revised: 2026-12-01: punt 3 en Aanleiding, een aparte tester alleen bij risicowerk; anders schrijft de developer de falende regressietest
-(besluit B3 van de eigenaar in de review van 2026-12-01, ADR 0090 punt 3)
+Revised: 2026-11-12 (#703): point 2, in the full route the developer writes the tests first outside risk work; architect in the template on request (ADR 0090 points 1 and 3)
+Revised: 2026-11-16 (#744): shortened to what still applies; the point numbers are unchanged, the old text is in git
+Revised: 2026-12-01: point 3 and Trigger, a separate tester only for risk work; otherwise the developer writes the failing regression test
+(decision B3 of the owner in the review of 2026-12-01, ADR 0090 point 3)
 Revised: 2026-12-07: translated to English (ADR 0116, phase 4); no change in decision
 
 Revised: 2026-12-16: by [0118](0118-pre-push-scoped-to-the-branch.md): point 6, pre-push runs the fast gates scoped to the branch; CI runs them whole

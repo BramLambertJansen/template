@@ -2,26 +2,26 @@
 
 Status: accepted
 
-Revised: 2026-11-03 (#456): punt 3 (Codex-voorwaarde drieledig, omvanggrens `agentMerge.maxRegels`), punt 5
-(steekproef, terugval, overgang), Gevolgen en Meten; versoepelt de Codex-voorwaarde; uitwerking in
+Revised: 2026-11-03 (#456): point 3 (Codex condition in three parts, size limit `agentMerge.maxRegels`), point 5
+(sample, fallback, transition), Consequences and Measuring; relaxes the Codex condition; details in
 spec
-Revised: 2026-11-03 (#468): punt 3 (een 👀 van Codex of een review die nog bezig is, telt als spoor en houdt de merge tegen),
-punt 5 (overgang) en Gevolgen; verscherpt de Codex-voorwaarde; uitwerking in spec
-Revised: 2026-11-03 (#473): punt 3, bytegrens `agentMerge.maxBytes` naast `maxRegels`; verscherpt de omvanggrens;
-uitwerking in spec agent-merge-bytegrens (vervallen)
-Revised: 2026-11-04 (#535): gewijzigd door [0079](0079-een-padtabel.md) punt 1, `agentMerge.toegestaan` en
-`agentMerge.kritiek` worden de kolom `besluit` van de padtabel (`agent` of strenger); de uitslag per pad blijft gelijk
-Revised: 2026-11-05 (#568): punt 3 en 5, Alternatieven, Gevolgen en Meten; versoepelt de Codex-voorwaarde: ze vervalt,
-met `agentMerge.codex`, ook als Codex wél reviewt; elke agent-merge is een steekproef (leerpunt #562: Codex is geen
-vereiste); uitwerking in
-spec agent-merge-niet-kritiek (vervallen), AC-7 tot en met AC-10
-Revised: 2026-11-12 (#696): door ADR 0089 punt 2, 3 en 5, punt 1, 2 en 3 worden: geen pad van een code-eigenaar geraakt en checks groen; de lijst uit de padtabel wordt `CODEOWNERS`, de job `agent-merge` en de inhoudstoets van `pnpm pr:merge` verdwijnen, de omvanggrens en het reviewcommentaar op de head vervallen als check (de review blijft een werkafspraak)
-Revised: 2026-11-14 (#713): ingekort tot wat nog geldt na ADR 0089; de puntnummers zijn ongewijzigd, de oude tekst staat in git
-Revised: 2026-11-18 (#781): punt 3, het script merget alleen als op `main` een ruleset met review van een code-eigenaar actief is die wie het draait niet kan passeren, en `CODEOWNERS` geen fouten heeft; verscherpt (spec templateregime AC-14)
-Revised: 2026-11-18 (#796): gewijzigd door [0093](0093-agent-onder-eigenaaraccount.md) punt 2, 3 en 5, punt 1, 2 en 3 worden: de PR raakt geen beschermd pad volgens de padtabel op `main` (de padtoets van het script) en de checks zijn groen; de controle op de ruleset en `CODEOWNERS` uit de vorige regel vervalt; punt 4 en 5 vervallen niet meer met ADR 0089 punt 9
-Revised: 2026-11-18: aangevuld door [0098](0098-botgesprekken-sluiten.md) punt 4 en 7, punt 4: dezelfde ankertoets laat de hoofdsessie ook `pnpm pr:resolve <nr>` draaien (botgesprekken sluiten, geen merge-route); `pnpm pr:merge` blijft de enige route om samen te voegen
-Revised: 2026-11-19: verwijzingen naar verwijderde documenten wijzen naar de opvolger of zijn weg (spec vervallen-documenten-weg)
-Revised: 2026-11-21: gewijzigd door [0102](0102-pr-log-buiten-de-sandbox.md) punt 2, punt 4: de ankertoets zonder de modus laat de hoofdsessie ook `pnpm pr:log <nr>` draaien (alleen lezen, geen merge-route)
+Revised: 2026-11-03 (#468): point 3 (a 👀 from Codex or a review that is still busy counts as a trace and holds back the merge),
+point 5 (transition) and Consequences; tightens the Codex condition; details in spec
+Revised: 2026-11-03 (#473): point 3, byte limit `agentMerge.maxBytes` next to `maxRegels`; tightens the size limit;
+details in spec agent-merge-bytegrens (withdrawn)
+Revised: 2026-11-04 (#535): changed by [0079](0079-een-padtabel.md) point 1, `agentMerge.toegestaan` and
+`agentMerge.kritiek` become the column `besluit` of the path table (`agent` or stricter); the outcome per path stays the same
+Revised: 2026-11-05 (#568): points 3 and 5, Alternatives, Consequences and Measuring; relaxes the Codex condition: it lapses,
+with `agentMerge.codex`, even when Codex does review; every agent merge is a sample (lesson #562: Codex is not a
+requirement); details in
+spec agent-merge-niet-kritiek (withdrawn), AC-7 through AC-10
+Revised: 2026-11-12 (#696): by ADR 0089 points 2, 3 and 5, points 1, 2 and 3 become: no path of a code owner touched and checks green; the list from the path table becomes `CODEOWNERS`, the job `agent-merge` and the content check of `pnpm pr:merge` disappear, the size limit and the review comment on the head lapse as a check (the review stays a working agreement)
+Revised: 2026-11-14 (#713): shortened to what still applies after ADR 0089; the point numbers are unchanged, the old text is in git
+Revised: 2026-11-18 (#781): point 3, the script merges only when on `main` a ruleset with review of a code owner is active that whoever runs it cannot bypass, and `CODEOWNERS` has no errors; tightened (spec templateregime AC-14)
+Revised: 2026-11-18 (#796): changed by [0093](0093-agent-onder-eigenaaraccount.md) points 2, 3 and 5, points 1, 2 and 3 become: the PR touches no protected path according to the path table on `main` (the script's path check) and the checks are green; the check on the ruleset and `CODEOWNERS` from the previous line lapses; points 4 and 5 no longer lapse with ADR 0089 point 9
+Revised: 2026-11-18: extended by [0098](0098-botgesprekken-sluiten.md) points 4 and 7, point 4: the same anchor check also lets the main session run `pnpm pr:resolve <nr>` (close bot conversations, no merge route); `pnpm pr:merge` stays the only route to merge
+Revised: 2026-11-19: references to removed documents point to the successor or are gone (spec vervallen-documenten-weg)
+Revised: 2026-11-21: changed by [0102](0102-pr-log-buiten-de-sandbox.md) point 2, point 4: the anchor check without the mode also lets the main session run `pnpm pr:log <nr>` (read only, no merge route)
 Revised: 2026-12-07: translated to English (ADR 0116, phase 4); no change in decision
 Revised: 2026-12-18: changed by [0119](0119-pr-snapshot-outside-the-sandbox.md) point 3, point 4: the anchor check without the mode also lets the main session run `pnpm pr:snapshot <nr>` (writes only the two generated schema files, no merge route)
 Revised: 2026-12-22: changed by [0120](0120-one-github-route.md) point 4, point 4: the anchor check is hardened (no git data of the worktree is trusted)

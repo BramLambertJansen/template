@@ -161,7 +161,7 @@ describe('review-omzeilingen: optieclusters, vlaggen, wrappers, tokens, brede fo
   test.each(SUB)('subagent: %s', (command) => {
     for (const role of SUBAGENTS) expect(run(command, role).deny.length).toBeGreaterThan(0);
   });
-  test('subagent mag een letterlijke URL zonder token of config ophalen', () => {
+  test('a subagent may fetch a literal URL without a token or config', () => {
     expect(run('curl https://example.com/x', 'developer').deny).toEqual([]);
   });
   test.each([
@@ -739,7 +739,7 @@ describe('rolhek-vooraf/AC-2: vangnetten per segment', () => {
 
   // (a) The gh subcommand is in another segment than the expanded argument (owner decision: for the main session; a
   // bare `$TMPDIR` counts as literal under the condition of (d)). Subagents keep
-  // "gh alleen als één direct gh-leescommando".
+  // "gh only as one direct gh read command".
   test('(a) main session: subcommand in another segment goes through: ls $HOME | gh api …', () => {
     letThrough('ls $HOME | gh api repos/o/r/actions/runs', [undefined]);
   });

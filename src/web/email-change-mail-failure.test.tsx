@@ -39,7 +39,7 @@ function show(path: string, changeEmail: readonly number[] = []) {
     }
     if (url === '/api/me/email/confirm') return internalError();
     if (url.startsWith('/api/me/sessions')) return reply(200, { items: [] });
-    return reply(200, { id: 'u1', name: 'Anna de Vries', email: 'anna@example.test', role: 'user' });
+    return reply(200, { id: 'u1', name: 'Anna Vaughan', email: 'anna@example.test', role: 'user' });
   });
   const queryClient = createQueryClient();
   const router = createAppRouter(queryClient, createMemoryHistory({ initialEntries: [path] }));

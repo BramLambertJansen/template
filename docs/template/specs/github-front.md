@@ -248,7 +248,7 @@ New section `## Local accounts` directly after `## Reference: daily work`: `READ
 the runbook as `operations/first-admin.md`. This spec does not repeat the authenticator URI.
 
 The other removed details already have a place: the cloud steps in `docs/ENVIRONMENT.md` ("Opzetten"); the template checkbox, the
-history merge and updates in `docs/new-app.md` (4.2, 5.1, "Een template-update binnenhalen"); the two ADR folders in
+history merge and updates in `docs/new-app.md` (4.2, 5.1, "Taking in a template update"); the two ADR folders in
 `docs/README.md` ("Agreements and background").
 
 ### Small texts that follow

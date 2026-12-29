@@ -98,7 +98,7 @@ async function fillAndNext(fieldLabel: string, value: string, scope: Pick<typeof
 }
 
 async function toLastStep() {
-  await fillAndNext('Name', 'Anna de Vries');
+  await fillAndNext('Name', 'Anna Vaughan');
   await screen.findByRole('heading', { name: uiTexts.wizardStepHeading(2, 3, 'Address') });
   await fillAndNext('City', 'Exampletown');
   return screen.findByRole('heading', { name: uiTexts.wizardStepHeading(3, 3, 'Check') });
@@ -152,7 +152,7 @@ test('stappenformulier/AC-2 without errorSummary the first invalid field gets th
 test('stappenformulier/AC-3 a valid step continues, moves aria-current and focuses the new step heading', async () => {
   const onSubmit = vi.fn(() => Promise.resolve());
   render(<Harness onSubmit={onSubmit} />);
-  await fillAndNext('Name', 'Anna de Vries');
+  await fillAndNext('Name', 'Anna Vaughan');
   const next = await screen.findByRole('heading', { name: uiTexts.wizardStepHeading(2, 3, 'Address') });
   await waitFor(() => {
     expect(document.activeElement).toBe(next);
@@ -164,7 +164,7 @@ test('stappenformulier/AC-3 a valid step continues, moves aria-current and focus
 
 test('stappenformulier/AC-4 Previous does not validate, focuses the previous step heading and keeps all input', async () => {
   render(<Harness />);
-  await fillAndNext('Name', 'Anna de Vries');
+  await fillAndNext('Name', 'Anna Vaughan');
   await screen.findByRole('heading', { name: uiTexts.wizardStepHeading(2, 3, 'Address') });
   fireEvent.change(screen.getByRole('textbox', { name: 'City' }), { target: { value: 'V' } });
   const previous = screen.getByRole('button', { name: uiTexts.wizardPrevious });
@@ -174,10 +174,10 @@ test('stappenformulier/AC-4 Previous does not validate, focuses the previous ste
   await waitFor(() => {
     expect(document.activeElement).toBe(back);
   });
-  expect(screen.getByRole('textbox', { name: 'Name' })).toHaveProperty('value', 'Anna de Vries');
+  expect(screen.getByRole('textbox', { name: 'Name' })).toHaveProperty('value', 'Anna Vaughan');
   expect(screen.getByText('Attempts step 2: 0')).toBeTruthy();
   expect(screen.queryByText('Check the input')).toBeNull();
-  await fillAndNext('Name', 'Anna de Vries');
+  await fillAndNext('Name', 'Anna Vaughan');
   await screen.findByRole('heading', { name: uiTexts.wizardStepHeading(2, 3, 'Address') });
   expect(screen.getByRole('textbox', { name: 'City' })).toHaveProperty('value', 'V');
 });
@@ -235,7 +235,7 @@ test('stappenformulier/AC-7 rejected onSubmit: the last step stays, values intac
   expect(screen.getByRole('button', { name: uiTexts.wizardSubmit })).toHaveProperty('disabled', false);
   expect(screen.getByRole('textbox', { name: 'Note' })).toHaveProperty('value', 'Correct');
   const hidden = [...document.querySelectorAll('input')].map((input) => input.value);
-  expect(hidden).toStrictEqual(['Anna de Vries', 'Exampletown', 'Correct']);
+  expect(hidden).toStrictEqual(['Anna Vaughan', 'Exampletown', 'Correct']);
 });
 
 test('stappenformulier/AC-7 rejected onSubmit with fieldForCode shows the field error on the last step', async () => {
@@ -328,7 +328,7 @@ test('stappenformulier/AC-12 two instances: unique ids, own heading and list ref
   }
   const a = within(screen.getByTestId('a'));
   const b = within(screen.getByTestId('b'));
-  await fillAndNext('Name', 'Anna de Vries', a);
+  await fillAndNext('Name', 'Anna Vaughan', a);
   await a.findByRole('heading', { name: uiTexts.wizardStepHeading(2, 3, 'Address') });
   expect(b.getByRole('heading', { name: uiTexts.wizardStepHeading(1, 3, 'Details') })).toBeTruthy();
   expect(b.getAllByRole('listitem')[0]?.getAttribute('aria-current')).toBe('step');
@@ -336,7 +336,7 @@ test('stappenformulier/AC-12 two instances: unique ids, own heading and list ref
 
 test('stappenformulier/AC-13 a step that was valid before validates again after Previous', async () => {
   render(<Harness />);
-  await fillAndNext('Name', 'Anna de Vries');
+  await fillAndNext('Name', 'Anna Vaughan');
   await screen.findByRole('heading', { name: uiTexts.wizardStepHeading(2, 3, 'Address') });
   fireEvent.click(screen.getByRole('button', { name: uiTexts.wizardPrevious }));
   await screen.findByRole('heading', { name: uiTexts.wizardStepHeading(1, 3, 'Details') });
@@ -349,7 +349,7 @@ test('stappenformulier/AC-13 a step that was valid before validates again after 
 test('stappenformulier/AC-18 return to an invalid step: the step heading keeps the focus after all timers', async () => {
   vi.useFakeTimers();
   render(<Harness />);
-  fireEvent.change(screen.getByRole('textbox', { name: 'Name' }), { target: { value: 'Anna de Vries' } });
+  fireEvent.change(screen.getByRole('textbox', { name: 'Name' }), { target: { value: 'Anna Vaughan' } });
   fireEvent.click(screen.getByRole('button', { name: uiTexts.wizardNext }));
   await flushMicrotasks();
   act(() => {
@@ -380,7 +380,7 @@ test('stappenformulier/AC-19 all steps mounted as sections; only the active one 
     expect(title !== null && section.contains(title)).toBe(true);
   }
   expect(sections().map((section) => section.hidden)).toStrictEqual([false, true, true]);
-  await fillAndNext('Name', 'Anna de Vries');
+  await fillAndNext('Name', 'Anna Vaughan');
   await screen.findByRole('heading', { name: uiTexts.wizardStepHeading(2, 3, 'Address') });
   expect(sections().map((section) => section.hidden)).toStrictEqual([true, false, true]);
 });

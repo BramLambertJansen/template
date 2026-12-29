@@ -1,5 +1,5 @@
 ---
-status: proposed # voorstel | goedgekeurd | vervallen — architect of hoofdsessie zet de status in het voorstel, de merge door de eigenaar is het besluit (ADR 0046); gebouwd volgt uit de AC-dekking (ADR 0104)
+status: proposed # proposed | approved | withdrawn — the architect or the main session sets the status in the proposal, the owner's merge is the decision (ADR 0046); built follows from the AC coverage (ADR 0104)
 namespace: idempotentie
 ---
 
@@ -141,12 +141,12 @@ n/a — no external service; partner routes are outside this spec (Out of scope)
 
   | Place | Text |
   |---|---|
-  | Notice on an unknown outcome | "We weten niet zeker of dit is gelukt. Probeer het opnieuw: er wordt niets dubbel verwerkt." |
-  | Buttons in that state | "Opnieuw proberen" / "Annuleren" |
-  | Confirmation on cancel, title | "Toch stoppen?" |
-  | Confirmation on cancel, text | "Het kan zijn dat deze actie al is verwerkt. Controleer het overzicht voordat je het opnieuw doet." |
-  | `REQUEST_ID_CONFLICT` | "Deze actie is al met andere gegevens verstuurd. Begin opnieuw." |
-  | `REQUEST_ALREADY_PROCESSED` | "Deze actie is al verwerkt." |
+  | Notice on an unknown outcome | "We are not sure whether this worked. Try again: nothing is processed twice." |
+  | Buttons in that state | "Try again" / "Cancel" |
+  | Confirmation on cancel, title | "Stop anyway?" |
+  | Confirmation on cancel, text | "This action may already have been processed. Check the overview before you do it again." |
+  | `REQUEST_ID_CONFLICT` | "This action has already been sent with other data. Start again." |
+  | `REQUEST_ALREADY_PROCESSED` | "This action has already been processed." |
 
 - **Focus order and keyboard**: on the unknown outcome the focus goes to the `Notice` (`role="alert"`), then
   "Opnieuw proberen", then "Annuleren". After a successful repetition the focus goes where it goes after a normal success.

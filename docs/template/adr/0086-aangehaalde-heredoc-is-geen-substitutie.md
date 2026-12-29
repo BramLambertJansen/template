@@ -2,7 +2,7 @@
 
 Status: accepted
 
-Revised: 2026-11-19: verwijzingen naar verwijderde documenten wijzen naar de opvolger of zijn weg (spec vervallen-documenten-weg)
+Revised: 2026-11-19: references to removed documents point to the successor or are gone (spec vervallen-documenten-weg)
 Revised: 2026-12-07: translated to English (ADR 0116, phase 4); no change in decision
 
 Changes [0083](0083-bewaking-met-minder-wrijving.md) point 3 (safety nets per segment) for one form. Threshold: A3 (a

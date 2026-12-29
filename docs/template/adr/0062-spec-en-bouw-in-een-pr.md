@@ -2,22 +2,22 @@
 
 Status: accepted
 
-Revised: 2026-10-30 (#379): punt 4 geldt ook na de merge; voor een gemergde PR vervalt "de PR open is" uit 0046 punt 10 en
-volgt het bouwbewijs uit de mergecommit (spec `gebouwd-na-merge` (vervallen)).
-Revised: 2026-10-30 (#385): in punt 2 vervallen "gate-label" en "of mandaat"
+Revised: 2026-10-30 (#379): point 4 also applies after the merge; for a merged PR "the PR is open" from 0046 point 10 lapses and
+the build proof follows from the merge commit (spec `gebouwd-na-merge` (withdrawn)).
+Revised: 2026-10-30 (#385): in point 2 "gate label" and "or mandate" are withdrawn
 ([0063](0063-compacte-kennisbasis-en-lichtere-werkstraat.md)).
-Revised: 2026-11-04 (#535): gewijzigd door [0079](0079-een-padtabel.md) punt 2, de kritieke paden komen uit de kolom
-`besluit: besluit-pr` van de padtabel in `.claude/gates.json`, niet meer uit een lijst in `scripts/kit/lane.mjs`
-Revised: 2026-11-05 (#541): gewijzigd door [0080](0080-specarchief-en-bouwvorm.md) punt 4, ook voor een gemergde PR vervalt de vorm met SHA;
-`gebouwd # #<PR>` noemt dan de gemergde bouw-PR
-Revised: 2026-11-12 (#692): door ADR 0089 punt 1 en 3, in de template deels: punt 2 en 5, vervalt: kritiek werk en elk ADR eerst in een aparte besluit-PR; blijft: spec-review, spec vóór code, eigenaarmerge
-Revised: 2026-11-12 (#696): door ADR 0089 punt 5 en 8, de vorige regel vervalt: geen lane in de template; zodra de GitHub App bewezen is, verdwijnt `check-document-status`; punt 2 en 5 (kritiek werk eerst in een besluit-PR) en de volgorde uit punt 3 worden afspraken die de eigenaar met zijn goedkeuring op de PR beslist; de spec-review blijft
-Revised: 2026-11-12 (#703): punt 2 en 5, in de template gaat ook kritiek werk in één PR; de besluit-PR blijft een afspraak in een app (ADR 0090 punt 4)
-Revised: 2026-11-16 (#744): ingekort tot wat nog geldt; de puntnummers zijn ongewijzigd, de oude tekst staat in git
-Revised: 2026-11-18 (#805): gewijzigd door [0095](0095-gebouwd-zonder-pr-nummer.md) punt 1 en 3, punt 4: `status: gebouwd`
-zonder PR-nummer; de toets van `docs:status` na de merge vervalt, en daarmee de eerste regel hierboven
-Revised: 2026-11-19: verwijzingen naar verwijderde documenten wijzen naar de opvolger of zijn weg (spec vervallen-documenten-weg)
-Revised: 2026-11-22: gewijzigd door [0104](0104-gebouwd-uit-ac-dekking.md) punt 1, 2 en 7, punt 4: de spec gaat niet meer met de hand naar `gebouwd`; ze is gebouwd zodra elk levend AC een test op `main` heeft; geldt vanaf de bouw-PR
+Revised: 2026-11-04 (#535): changed by [0079](0079-een-padtabel.md) point 2, the critical paths come from the column
+`besluit: besluit-pr` of the path table in `.claude/gates.json`, no longer from a list in `scripts/kit/lane.mjs`
+Revised: 2026-11-05 (#541): changed by [0080](0080-specarchief-en-bouwvorm.md) point 4, for a merged PR too the form with SHA lapses;
+`gebouwd # #<PR>` then names the merged build PR
+Revised: 2026-11-12 (#692): by ADR 0089 points 1 and 3, in the template partly: points 2 and 5, lapses: critical work and every ADR first in a separate decision PR; stays: spec review, spec before code, owner merge
+Revised: 2026-11-12 (#696): by ADR 0089 points 5 and 8, the previous line lapses: no lane in the template; as soon as the GitHub App is proven, `check-document-status` disappears; points 2 and 5 (critical work first in a decision PR) and the order from point 3 become conventions that the owner decides with their approval on the PR; the spec review stays
+Revised: 2026-11-12 (#703): points 2 and 5, in the template critical work also goes in one PR; the decision PR stays a convention in an app (ADR 0090 point 4)
+Revised: 2026-11-16 (#744): shortened to what still applies; the point numbers are unchanged, the old text is in git
+Revised: 2026-11-18 (#805): changed by [0095](0095-gebouwd-zonder-pr-nummer.md) points 1 and 3, point 4: `status: gebouwd`
+without a PR number; the check of `docs:status` after the merge lapses, and with that the first line above
+Revised: 2026-11-19: references to removed documents point to the successor or are gone (spec vervallen-documenten-weg)
+Revised: 2026-11-22: changed by [0104](0104-gebouwd-uit-ac-dekking.md) points 1, 2 and 7, point 4: the spec no longer goes to `gebouwd` by hand; it is built as soon as every live AC has a test on `main`; applies from the build PR
 Revised: 2026-12-07: translated to English (ADR 0116, phase 4); no change in decision
 
 Revised: 2026-12-23: by [0128](0128-brief-for-full-work.md): spec and build in one PR is now the form of ultra; full has a brief in the PR

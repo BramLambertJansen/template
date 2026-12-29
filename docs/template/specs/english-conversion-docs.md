@@ -120,9 +120,9 @@ Design decisions:
   one. A heading whose name a non-`.md` file cites keeps its Dutch text until phase 6 translates that string, because
   the citing message would otherwise point at a section that does not exist. Found at `d6eeb06`
   (`git grep -n -e 'agent-doorloop' -e 'ENVIRONMENT.md' -e 'gouden-pad' -- rails scripts .claude/hooks ':!*.md'`):
-  - `docs/operations/agent-walkthrough.md`: "Migratie in de cloud" (`rails/hooks/lib/workflow.mjs:34`,
-    `scripts/db-generate.sh:20`), "Metingen lezen" (`scripts/kit/metrics.mjs:77`);
-  - `docs/ENVIRONMENT.md`: "Cloud: commit, push, PR en bewijs" (`rails/hooks/lib/role-gate.mjs:3008`,
+  - `docs/operations/agent-walkthrough.md`: "Migration in the cloud" (`rails/hooks/lib/workflow.mjs:34`,
+    `scripts/db-generate.sh:20`), "Reading measurements" (`scripts/kit/metrics.mjs:77`);
+  - `docs/ENVIRONMENT.md`: "Cloud: commit, push, PR and evidence" (`rails/hooks/lib/role-gate.mjs:3008`,
     `scripts/kit/pr-resolve.mjs:25`, `scripts/kit/snapshot-from-ci.mjs:6`), "Grens van de sandbox"
     (`rails/hooks/lib/role-gate.mjs:3070`), "Problemen" (`rails/hooks/lib/toolchain-repair.mjs:23`,
     `rails/hooks/lib/toolchain-repair.mjs:397`, `scripts/cloud-setup.sh:46`, `:212`,

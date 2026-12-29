@@ -68,7 +68,7 @@ describe('/account (spec eigen-account)', () => {
   });
 
   test('the sections are in the order of the spec; the name is filled in', async () => {
-    show(accountPaths.account, { name: 'Anna de Vries' });
+    show(accountPaths.account, { name: 'Anna Vaughan' });
 
     await screen.findByRole('heading', { level: 1, name: copy.account.title });
     // The sections appear once `me` and the sessions have loaded (timing only: the list of sessions was added).
@@ -78,11 +78,11 @@ describe('/account (spec eigen-account)', () => {
       copy.account.name.title,
       copy.account.password.title,
     ]);
-    expect((await nameField()).value).toBe('Anna de Vries');
+    expect((await nameField()).value).toBe('Anna Vaughan');
   });
 
   test('AC-2: a saved name sends PATCH /api/me and shows the message', async () => {
-    const { calls } = show(accountPaths.account, { name: 'Anna de Vries' });
+    const { calls } = show(accountPaths.account, { name: 'Anna Vaughan' });
 
     fireEvent.change(await nameField(), { target: { value: 'New Name' } });
     fireEvent.click(screen.getByRole('button', { name: copy.account.name.submit }));
@@ -92,7 +92,7 @@ describe('/account (spec eigen-account)', () => {
   });
 
   test('password: a different repeat gives the spec text and no request', async () => {
-    const { calls } = show(accountPaths.account, { name: 'Anna de Vries' });
+    const { calls } = show(accountPaths.account, { name: 'Anna Vaughan' });
     const texts = copy.account.password;
 
     fireEvent.change(await screen.findByLabelText(texts.current), { target: { value: 'old-password' } });

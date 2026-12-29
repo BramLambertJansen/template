@@ -3,10 +3,10 @@ import { expect, test } from 'vitest';
 import { postEdit } from '../../rails/hooks/lib/workflow.mjs';
 
 // Lessons #1079/#1047: an edited migration names, next to `pnpm db:generate`, the route without docker as well
-// (`pnpm db:generate --from-pr <nr>`, docs/operations/agent-walkthrough.md "Migratie in de cloud"), so a cloud session
+// (`pnpm db:generate --from-pr <nr>`, docs/operations/agent-walkthrough.md "Migration in the cloud"), so a cloud session
 // need not guess how the snapshot gets there.
 const ROOT = '/repo';
-const SECTION = 'Migratie in de cloud';
+const SECTION = 'Migration in the cloud';
 const deps = { run: () => ({ code: 0, output: '' }), changed: () => [], read: () => null };
 
 function isRecord(x: unknown): x is Record<string, unknown> {

@@ -2,11 +2,11 @@
 
 Status: accepted
 
-Revised: 2026-10-30 (#385): in punt 5 vervalt de zin over het broncodemandaat, dat met
-[0063](0063-compacte-kennisbasis-en-lichtere-werkstraat.md) vervalt.
-Revised: 2026-11-03 (#469): gewijzigd door [0058](0058-beperkte-fixroute-en-volledige-featurestraat.md) (de
-mini-specplicht, alleen voor de lichte route)
-Revised: 2026-11-16 (#744): ingekort tot wat nog geldt; de puntnummers zijn ongewijzigd, de oude tekst staat in git
+Revised: 2026-10-30 (#385): in point 5 the sentence about the source code mandate lapses, which is withdrawn with
+[0063](0063-compacte-kennisbasis-en-lichtere-werkstraat.md).
+Revised: 2026-11-03 (#469): changed by [0058](0058-beperkte-fixroute-en-volledige-featurestraat.md) (the
+mini spec duty, only for the light route)
+Revised: 2026-11-16 (#744): shortened to what still applies; the point numbers are unchanged, the old text is in git
 Revised: 2026-12-07: translated to English (ADR 0116, phase 4); no change in decision
 
 Revised: 2026-12-23: by [0128](0128-brief-for-full-work.md): points 1, 2 and 4, the brief replaces the mini spec for new work

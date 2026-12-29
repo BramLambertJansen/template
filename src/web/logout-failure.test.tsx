@@ -30,7 +30,7 @@ async function logOut(signOutStatus: number) {
     if (url.startsWith('/api/me/sessions')) return json(200, { items: [] });
     if (url.startsWith('/api/health')) return json(200, {});
     return signedIn
-      ? json(200, { id: 'u1', name: 'Anna de Vries', email: 'a@x.test', role: 'user', twoFactor: false })
+      ? json(200, { id: 'u1', name: 'Anna Vaughan', email: 'a@x.test', role: 'user', twoFactor: false })
       : json(401, { code: 'UNAUTHENTICATED' });
   });
   const queryClient = createQueryClient();

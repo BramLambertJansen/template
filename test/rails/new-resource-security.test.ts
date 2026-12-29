@@ -8,7 +8,7 @@ import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import { z } from 'zod';
 import { filePlan, names, applyIt, plan } from '../../scripts/kit/new-resource.mjs';
 
-// Acceptance tests security-suite PR 4 (docs/specs/security-suite.md, "Wat niet generiek kan" and "Beslissing", option
+// Acceptance tests security-suite PR 4 (docs/specs/security-suite.md, "What cannot be generic" and "Decision for the owner", option
 // a): pnpm new:resource does NOT write test/security/app/resources.ts, but prints the declaration lines for both
 // structures (APP_ROUTES and APP_RESOURCES), next to the gate changes. The app part in the copy is this test's own text,
 // so no row of the repo plays a part (spec kit-and-app-parts, AC-80). The generator does not know the fields of the resource

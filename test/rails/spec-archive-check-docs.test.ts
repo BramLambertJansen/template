@@ -35,7 +35,7 @@ async function messages(files: Record<string, string>): Promise<string[]> {
   return (await docsViolations(repo(files))).map(({ message }) => message);
 }
 
-/** The link messages ("wijst naar niets") about `file`. */
+/** The link messages ("points to nothing") about `file`. */
 async function linkMessages(files: Record<string, string>, file: string): Promise<string[]> {
   return (await messages(files)).filter(
     (message) => message.startsWith(`${file}:`) && message.includes('points to nothing'),

@@ -230,7 +230,7 @@ test.each([
   ['ref: refs/heads/feat/x-y\n', 'feat/x-y'],
   ['0123456789abcdef0123456789abcdef01234567\n', 'detached'],
   [null, 'onbekend'],
-])('branch uit .git/HEAD %j geeft %s', (head, branch) => {
+])('branch from .git/HEAD %j gives %s', (head, branch) => {
   const dir = tmp('meting-dir-');
 
   run(JSON.stringify(event(repo(head), { tool_name: 'Grep' })), { METING_DIR: dir });
@@ -255,7 +255,7 @@ function withoutDir(cwd: string) {
   return run(JSON.stringify(event(cwd, { hook_event_name: 'Stop' })), { METING_DIR: '' });
 }
 
-test('zonder METING_DIR, gewone repo: <cwd>/.git/agent-meting/<sessie>.jsonl', () => {
+test('without METING_DIR, ordinary repo: <cwd>/.git/agent-meting/<session>.jsonl', () => {
   const cwd = repo('ref: refs/heads/step-3\n');
 
   const result = withoutDir(cwd);
@@ -264,7 +264,7 @@ test('zonder METING_DIR, gewone repo: <cwd>/.git/agent-meting/<sessie>.jsonl', (
   expect(lines(path.join(cwd, '.git', 'agent-meting'))).toMatchObject([{ e: 'Stop', b: 'step-3' }]);
 });
 
-test('zonder METING_DIR, worktree met gitdir en commondir: in de common dir', () => {
+test('without METING_DIR, worktree with gitdir and commondir: in the common dir', () => {
   const main = tmp('meting-main-');
   const gitdir = path.join(main, '.git', 'worktrees', 'wt');
   mkdirSync(gitdir, { recursive: true });

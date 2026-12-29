@@ -21,7 +21,7 @@ for all three routes unless a column says otherwise. The table only points the w
 | 3. Test and build | The main session; first a failing test when behavior changes | The `developer`, failing tests first | The `tester` writes the tests (not on `words only`), then the `developer` builds | [Targeted feedback](#targeted-feedback-the-full-gate-in-pre-push-and-ci) |
 | 4. Run what fits and commit | Database, screen and snapshot checks where the change touches them | The same | The same | [Development and runner checks](#development-and-runner-checks) |
 | 5. Review | A fresh `reviewer` | A fresh `reviewer`, with the brief as reviewed and as it is now | Two extra readers and the skill `security-review`, then a fresh `reviewer` | [Review](#review) |
-| 6. Write the PR text | Result, scope and evidence, with the measurements, the retro and the answers of the reviewer under `## Signals` | The same, with the brief under `## Spec` | The same, with the spec under `## Spec` | [Metingen lezen](#metingen-lezen) |
+| 6. Write the PR text | Result, scope and evidence, with the measurements, the retro and the answers of the reviewer under `## Signals` | The same, with the brief under `## Spec` | The same, with the spec under `## Spec` | [Reading measurements](#reading-measurements) |
 | 7. Push, open the PR and wait for CI | The main session | The same | The same | [Finishing the PR and statuses](#finishing-the-pr-and-statuses) |
 | 8. Land | The main session, or the owner on an owner path, a changed status line or a PR that only moves pins | The same, but the owner when behavior is added or changed | Always the owner | [Finishing the PR and statuses](#finishing-the-pr-and-statuses) |
 
@@ -369,10 +369,10 @@ permission mode of the session. If the owner declines a prompt, for either form,
 `pnpm run test:db`) the role gate refuses with the correct form in the reason (spec `cloud-netwerkvorm`,
 `rails/hooks/lib/role-gate.mjs:2601`). The MCP write tools (`push_files`, `create_or_update_file`, `delete_file`) skip
 lefthook and put a question to the owner; push with `git push origin HEAD`. The full route and the error messages
-are in [ENVIRONMENT](../ENVIRONMENT.md#cloud-commit-push-pr-en-bewijs); the commands per action and runtime in the
+are in [ENVIRONMENT](../ENVIRONMENT.md#cloud-commit-push-pr-and-evidence); the commands per action and runtime in the
 [recipe card](recipes.md) (`node scripts/kit/facts.mjs recipes`).
 
-### Migratie in de cloud
+### Migration in the cloud
 
 Without docker a cloud session cannot generate `db/schema.snapshot.sql`, `src/core/api/db/schema.ts` and `src/api/db/schema.ts`, and editing them by hand
 the role gate refuses. `pnpm db:generate` then reports this route (`scripts/db-generate.sh:8-18`, lessons #1079 and #1047):
@@ -455,7 +455,7 @@ runner checks" with the checks in a code block: the terminal block for the owner
 An approval with a reservation is no approval of exactly the head: then the owner merges, after the terminal block,
 never the main session with `pnpm pr:merge` (spec ci-bewijs).
 
-## Metingen lezen
+## Reading measurements
 
 Use `pnpm metrics --help` for the count definitions and `--session <id>` or `--branch <naam>` for a fixed selection.
 The metrics hook is for Claude Code; in other runtimes no metrics data arise from it by themselves. The metrics files

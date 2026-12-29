@@ -2,28 +2,28 @@
 
 Status: accepted
 
-Revised: 2026-10-30 (#385): taakmandaat en gate-label vervallen ([0063](0063-compacte-kennisbasis-en-lichtere-werkstraat.md));
-geschrapt in punt 5, 7, 8, 9, 11 en 15.
-Revised: 2026-11-03 (#469): gewijzigd door [0054](0054-gebouwd-in-de-bouw-pr.md) punt 5, 6 en 10;
-[0056](0056-functionele-ui-in-een-pr.md) punt 8–9 en 12–15; [0057](0057-risicogestuurde-werkstraat.md) de vaste
-rolvolgorde; [0062](0062-spec-en-bouw-in-een-pr.md) punt 5, 10, 12, 14 en 15; [0069](0069-agent-merge-niet-kritiek.md)
-punt 30, 31, 33, 34 en 35; [0074](0074-herziene-adr-punten-gemarkeerd.md) punt 2
-Revised: 2026-11-04 (#535): gewijzigd door [0079](0079-een-padtabel.md) punt 27 en 28, de lijst `voorReview` wordt de
-kolom `schrijven` van de padtabel in `.claude/gates.json` (wat erin hoort, blijft gelijk), en CODEOWNERS volgt de afgeleide
+Revised: 2026-10-30 (#385): task mandate and gate label are withdrawn ([0063](0063-compacte-kennisbasis-en-lichtere-werkstraat.md));
+removed in points 5, 7, 8, 9, 11 and 15.
+Revised: 2026-11-03 (#469): changed by [0054](0054-gebouwd-in-de-bouw-pr.md) points 5, 6 and 10;
+[0056](0056-functionele-ui-in-een-pr.md) points 8–9 and 12–15; [0057](0057-risicogestuurde-werkstraat.md) the fixed
+role order; [0062](0062-spec-en-bouw-in-een-pr.md) points 5, 10, 12, 14 and 15; [0069](0069-agent-merge-niet-kritiek.md)
+points 30, 31, 33, 34 and 35; [0074](0074-herziene-adr-punten-gemarkeerd.md) point 2
+Revised: 2026-11-04 (#535): changed by [0079](0079-een-padtabel.md) points 27 and 28, the list `voorReview` becomes the
+column `schrijven` of the path table in `.claude/gates.json` (what belongs in it stays the same), and CODEOWNERS follows the derived
 gates plus `jsonGates`
-Revised: 2026-11-05 (#541): gewijzigd door [0080](0080-specarchief-en-bouwvorm.md) punt 5 en 10, een gebouwde spec krijgt in een besluit-PR nieuwe
-AC's met `(nog niet gebouwd)`, en `gebouwd` noemt alleen de PR (`# #<PR>`), zonder gevalideerde SHA
-Revised: 2026-11-12 (#692): door ADR 0089 punt 1–3, in de template deels: punt 2, vervalt: A4 en de herzieningsroute; blijft: nooit terug naar `voorgesteld`, de strikte statusregel; punt 5, vervalt: de besluit-PR zonder code; blijft: de toegestane overgangen; punt 6, vervalt: de lokale A4-weigering, alleen voor architect en hoofdsessie in de onderhoudsmodus en alleen voor de gevallen uit spec templateregime AC-10; blijft: alleen architect en hoofdsessie schrijven een eigenaarstatus; punt 10, vervalt: daarna mogen alleen statusregels veranderen; blijft: het bouwbewijs; punt 12 en 15 (er komt een derde lane `template` bij)
-Revised: 2026-11-12 (#696): door ADR 0089 punt 2, 5, 8 en 9, de vorige regel vervalt: geen licht regime en geen lane `template`; zodra de GitHub App bewezen is, verdwijnt `check-document-status` en worden punt 2, 5, 10, 12 en 15 afspraken die de eigenaar met zijn goedkeuring op de PR beslist; punt 6, het rolhek houdt het schrijfrecht per rol en verliest zijn A4-logica in een latere stap (ADR 0089 punt 9); punt 31, wie merget volgt `CODEOWNERS` en de ruleset
-Revised: 2026-11-12 (#703): punt 1, architect in de template op verzoek; punt 18, model per spec vervalt; geen besluit-PR in de template (ADR 0090 punt 1, 4 en 5)
-Revised: 2026-11-14 (#713): ingekort tot wat nog geldt; een ingehaald punt is één regel met de plek waar het nu staat, de puntnummers zijn ongewijzigd, de oude tekst staat in git
-Revised: 2026-11-17 (#778): Gevolgen, het rolhek valt dicht bij een storing (R-ROLE-09) en blijft een vangnet, geen grens (R-ROLE-10); er stond "fail-open"
-Revised: 2026-11-18 (#805): gewijzigd door [0095](0095-gebouwd-zonder-pr-nummer.md) punt 1, 3 en 7, punt 6: de developer
-schrijft geen `gebouwd` meer; punt 10: `status: gebouwd` zonder PR-nummer in de bouw-PR, `pnpm docs:status` vervalt
-Revised: 2026-11-19: punt 6, gewijzigd door [0099](0099-rolhek-leeslijst-ruimer.md): alleen architect en hoofdsessie wijzigen ook de inhoud van een vervallen spec (de status blijft `vervallen`); een vervallen ADR blijft onwijzigbaar (punt 2)
-Revised: 2026-11-19: punt 2: een vervallen of vervangen ADR wijzigt in een app niet; in de template verdwijnt het en `check-docs` weigert het (R-CI-05, R-CI-06, spec vervallen-documenten-weg)
-Revised: 2026-11-22: gewijzigd door [0104](0104-gebouwd-uit-ac-dekking.md) punt 2, 5 en 7, punt 5 en 6: `gebouwd` is geen status meer die iemand schrijft; punt 10: een spec is gebouwd zodra elk levend AC een test op `main` heeft; geldt vanaf de bouw-PR
-Revised: 2026-11-23 (#927): punt 20, het rolhek kijkt in de tip van `origin/main` of het anker, niet in de merge-base met HEAD, want een agent kan HEAD verzetten; `check:migrations` in CI blijft de merge-base gebruiken
+Revised: 2026-11-05 (#541): changed by [0080](0080-specarchief-en-bouwvorm.md) points 5 and 10, a built spec gets new
+ACs with `(nog niet gebouwd)` in a decision PR, and `gebouwd` names only the PR (`# #<PR>`), without a validated SHA
+Revised: 2026-11-12 (#692): by ADR 0089 points 1–3, in the template partly: point 2, lapses: A4 and the revision route; stays: never back to `voorgesteld`, the strict status rule; point 5, lapses: the decision PR without code; stays: the allowed transitions; point 6, lapses: the local A4 refusal, only for architect and main session in maintenance mode and only for the cases from spec templateregime AC-10; stays: only architect and main session write an owner status; point 10, lapses: after that only status lines may change; stays: the build proof; points 12 and 15 (a third lane `template` is added)
+Revised: 2026-11-12 (#696): by ADR 0089 points 2, 5, 8 and 9, the previous line lapses: no light regime and no lane `template`; as soon as the GitHub App is proven, `check-document-status` disappears and points 2, 5, 10, 12 and 15 become conventions that the owner decides with their approval on the PR; point 6, the role gate keeps the write access per role and loses its A4 logic in a later step (ADR 0089 point 9); point 31, who merges follows `CODEOWNERS` and the ruleset
+Revised: 2026-11-12 (#703): point 1, architect in the template on request; point 18, model per spec lapses; no decision PR in the template (ADR 0090 points 1, 4 and 5)
+Revised: 2026-11-14 (#713): shortened to what still applies; an overtaken point is one line with the place where it is now, the point numbers are unchanged, the old text is in git
+Revised: 2026-11-17 (#778): Consequences, the role gate fails closed on a fault (R-ROLE-09) and stays a safety net, not a boundary (R-ROLE-10); it said "fail-open"
+Revised: 2026-11-18 (#805): changed by [0095](0095-gebouwd-zonder-pr-nummer.md) points 1, 3 and 7, point 6: the developer
+no longer writes `gebouwd`; point 10: `status: gebouwd` without a PR number in the build PR, `pnpm docs:status` lapses
+Revised: 2026-11-19: point 6, changed by [0099](0099-rolhek-leeslijst-ruimer.md): only architect and main session also change the content of a withdrawn spec (the status stays `vervallen`); a withdrawn ADR stays unchangeable (point 2)
+Revised: 2026-11-19: point 2: a withdrawn or superseded ADR does not change in an app; in the template it disappears and `check-docs` refuses it (R-CI-05, R-CI-06, spec vervallen-documenten-weg)
+Revised: 2026-11-22: changed by [0104](0104-gebouwd-uit-ac-dekking.md) points 2, 5 and 7, points 5 and 6: `gebouwd` is no longer a status that anyone writes; point 10: a spec is built as soon as every live AC has a test on `main`; applies from the build PR
+Revised: 2026-11-23 (#927): point 20, the role gate looks in the tip of `origin/main` or the anchor, not in the merge base with HEAD, because an agent can move HEAD; `check:migrations` in CI keeps using the merge base
 Revised: 2026-12-07: translated to English (ADR 0116, phase 4); no change in decision
 
 Revised: 2026-12-23: P6 and point 37, a workflow change is judged on the retros of real PRs, no measurement before and after (R-PRIN-07, owner decision)

@@ -2,13 +2,13 @@
 
 Status: accepted
 
-Revised: 2026-10-30 (#385): in punt 1 vervallen de exacte mandaten voor beschermde broncode
+Revised: 2026-10-30 (#385): in point 1 the exact mandates for protected source code are withdrawn
 ([0063](0063-compacte-kennisbasis-en-lichtere-werkstraat.md)).
-Revised: 2026-11-03 (#469): gewijzigd door [0058](0058-beperkte-fixroute-en-volledige-featurestraat.md) punt 1 en 4;
-[0069](0069-agent-merge-niet-kritiek.md) (de zin "automatische agent-merges vallen af")
-Revised: 2026-11-12 (#696): door ADR 0089 punt 2, 5 en 10, punt 5, de GitHub App komt eerst op de template-repo, met review van code-eigenaren in de ruleset; punt 6, de veilige status in de bouw-PR vervalt als check met `check-document-status`
-Revised: 2026-11-12 (#703): aparte tester alleen bij risicowerk en bij een lichte gedragsfix (ADR 0090 punt 3)
-Revised: 2026-11-16 (#744): ingekort tot wat nog geldt; de puntnummers zijn ongewijzigd, de oude tekst staat in git
+Revised: 2026-11-03 (#469): changed by [0058](0058-beperkte-fixroute-en-volledige-featurestraat.md) points 1 and 4;
+[0069](0069-agent-merge-niet-kritiek.md) (the sentence "automatic agent merges are dropped")
+Revised: 2026-11-12 (#696): by ADR 0089 points 2, 5 and 10, point 5, the GitHub App comes to the template repo first, with review by code owners in the ruleset; point 6, the safe status in the build PR lapses as a check with `check-document-status`
+Revised: 2026-11-12 (#703): separate tester only for risk work and for a light behavior fix (ADR 0090 point 3)
+Revised: 2026-11-16 (#744): shortened to what still applies; the point numbers are unchanged, the old text is in git
 Revised: 2026-12-07: translated to English (ADR 0116, phase 4); no change in decision
 
 Revised: 2026-12-16: by [0118](0118-pre-push-scoped-to-the-branch.md): point 2, pre-push runs the fast gates scoped to the branch; CI runs them whole

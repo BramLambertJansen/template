@@ -2,17 +2,17 @@
 
 Status: accepted
 
-Revised: 2026-11-05 (#543): gewijzigd door [0081](0081-leerlus-schrappen-en-vereenvoudigen.md) punt 1, 2, 3 en 8 (trede Schrappen of vereenvoudigen met meting als sluitbewijs, onderbouwing in de issue-check, eigen bak in de voorsortering)
-Revised: 2026-11-12 (#696): door ADR 0089 punt 5 en 8, punt 1, de job `leerpunt-bewijs` blijft; dat `pnpm pr:merge` de beschrijving leest, vervalt als grens; punt 2, "niet agent-mergebaar" bij `geen test:` wordt een afspraak (de eigenaar merget), geen check meer
-Revised: 2026-11-16 (#744): ingekort tot wat nog geldt; de puntnummers zijn ongewijzigd, de oude tekst staat in git
-Revised: 2026-11-20: punt 4, een tweede uitzondering op "MCP alleen lezend": de hoofdsessie opent in de cloud een PR met
-`mcp__github__create_pull_request`, omdat `gh pr create` daar niet werkt (eigenaar; spec
+Revised: 2026-11-05 (#543): changed by [0081](0081-leerlus-schrappen-en-vereenvoudigen.md) points 1, 2, 3 and 8 (step Remove or simplify with metrics as closing proof, rationale in the issue check, own bucket in the pre-sorting)
+Revised: 2026-11-12 (#696): by ADR 0089 points 5 and 8, point 1, the job `leerpunt-bewijs` stays; that `pnpm pr:merge` reads the description lapses as a boundary; point 2, "not agent-mergeable" at `geen test:` becomes a convention (the owner merges), no longer a check
+Revised: 2026-11-16 (#744): shortened to what still applies; the point numbers are unchanged, the old text is in git
+Revised: 2026-11-20: point 4, a second exception to "MCP read-only": the main session opens a PR in the cloud with
+`mcp__github__create_pull_request`, because `gh pr create` does not work there (owner; spec
 [cloud-pr-route](../specs/cloud-pr-route.md))
-Revised: 2026-11-22: punt 4, "in de cloud draait geen rolhek" klopte niet: spec cloud-netwerkvorm (F9–F12) toont dat het
-rolhek ook in een cloudsessie weigert; spec cloud-pr-route (uitslag stap 0, rij 6) wees er al op
-Revised: 2026-11-22: gewijzigd door [0107](0107-gedragsbaseline-voor-tekstwijzigingen.md) punt 5–7, in punt 2: bij Skill, Padregel en AGENTS.md wordt het bewijs "baseline: zonder <a>/3, met 3/3 (<model>)" of "geen baseline: <reden>"; "geen test:" blijft voor een integratie- of e2e-test
-Revised: 2026-11-23: gewijzigd door [0101](0101-leerpunt-bijwerken-en-sluiten.md) punt 1, 2, 5 en 6, in punt 4 en 5: de hoofdsessie mag een leerpunt ook bijwerken (comment, titel, body; labels alleen via MCP in de cloud) en sluiten als duplicaat met `duplicaat van #<nr>`, die de issue-check als bewijs erkent
-Revised: 2026-11-24: gewijzigd door [0109](0109-leerpunt-sluiten-met-verwijzing.md), in punt 3 en 5: de hoofdsessie mag een leerpunt ook sluiten als completed met een comment `opgelost: <verwijzing>` naar bewijs op main
+Revised: 2026-11-22: point 4, "no role gate runs in the cloud" was wrong: spec cloud-netwerkvorm (F9–F12) shows that the
+role gate also refuses in a cloud session; spec cloud-pr-route (result step 0, row 6) already pointed to it
+Revised: 2026-11-22: changed by [0107](0107-gedragsbaseline-voor-tekstwijzigingen.md) points 5–7, in point 2: for Skill, Path rule and AGENTS.md the evidence becomes "baseline: without <a>/3, with 3/3 (<model>)" or "no baseline: <reason>"; "no test:" stays for an integration or e2e test
+Revised: 2026-11-23: changed by [0101](0101-leerpunt-bijwerken-en-sluiten.md) points 1, 2, 5 and 6, in points 4 and 5: the main session may also update a lesson (comment, title, body; labels only through MCP in the cloud) and close it as duplicate with `duplicaat van #<nr>`, which the issue check accepts as proof
+Revised: 2026-11-24: changed by [0109](0109-leerpunt-sluiten-met-verwijzing.md), in points 3 and 5: the main session may also close a lesson as completed with a comment `opgelost: <verwijzing>` to proof on main
 Revised: 2026-12-07: translated to English (ADR 0116, phase 4); no change in decision
 Revised: 2026-12-22: points 1 and 2, the first alternative and the consequences: the job `leerpunt-bewijs` is removed; the section `## Leerpunt` with its evidence line stays, and "red on the old code" is a convention (owner; figures and landing order in spec [leerpunt-bewijs-weg](../specs/leerpunt-bewijs-weg.md))
 Revised: 2026-12-23: changed by [0125](0125-follow-a-pr-without-a-prompt.md), in point 4: a third exception, following a PR in the cloud, for the main session without a question

@@ -2,8 +2,8 @@
 
 Status: accepted
 
-Revised: 2026-11-30: gewijzigd door [0115](0115-beheeroverzichten-in-de-template.md) punt 1 en 2, punt 7: wel een
-`/admin/audit`-scherm in de template, met een eigen spec (roadmap ST-22)
+Revised: 2026-11-30: changed by [0115](0115-beheeroverzichten-in-de-template.md) points 1 and 2, point 7: there is an
+`/admin/audit` screen in the template after all, with its own spec (roadmap ST-22)
 Revised: 2026-12-07: translated to English (ADR 0116, phase 4); no change in decision
 
 Supersedes 0021 and 0022. Threshold: A4. Consolidation with the corrections to 0021 and 0022 from

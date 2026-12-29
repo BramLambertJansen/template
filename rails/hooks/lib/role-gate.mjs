@@ -3754,7 +3754,7 @@ const MCP_WRITE = /^mcp__.+__(?:push_files|create_or_update_file|delete_file)$/;
 const PUSH_MAIN_REASON = 'push to main is forbidden; open a PR';
 const MCP_WRITE_REASON = 'Push with `git push origin HEAD` as a separate command; this route skips lefthook';
 const NETWORK_SANDBOX =
-  'outside this form it runs in the sandbox, without the token proxy and signing service (docs/ENVIRONMENT.md, "Cloud: commit, push, PR en bewijs")';
+  'outside this form it runs in the sandbox, without the token proxy and signing service (docs/ENVIRONMENT.md, "Cloud: commit, push, PR and evidence")';
 // These prefixes have their own rule (`decideKitScript`).
 const NETWORK_OWN_LINE = new Set(KIT_SCRIPTS.map(({ word }) => `pnpm ${word}`));
 const GH_DELETE_FORM = 'gh api -X DELETE "repos/{owner}/{repo}/git/refs/heads/<branch>"';

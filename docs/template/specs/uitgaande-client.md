@@ -135,9 +135,9 @@ in `coreErrorTexts`, verbatim:
 
 | Code | Text |
 |---|---|
-| `UPSTREAM_INVALID` | "Een externe dienst gaf een onverwacht antwoord. Probeer het later opnieuw." |
-| `UPSTREAM_UNAVAILABLE` | "Een externe dienst is nu niet bereikbaar. Probeer het later opnieuw." |
-| `UPSTREAM_TIMEOUT` | "Een externe dienst reageerde niet op tijd. Probeer het later opnieuw." |
+| `UPSTREAM_INVALID` | "An external service returned an unexpected response. Try again later." |
+| `UPSTREAM_UNAVAILABLE` | "An external service cannot be reached right now. Try again later." |
+| `UPSTREAM_TIMEOUT` | "An external service did not respond in time. Try again later." |
 
 ## Acceptance criteria
 

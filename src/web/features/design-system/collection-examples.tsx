@@ -16,7 +16,7 @@ const items = [
   { id: 'disabled', title: 'Disabled', content: 'Example content.', disabled: true },
 ];
 const metadata = [
-  { id: 'name', term: 'Name', value: 'Anna de Vries' },
+  { id: 'name', term: 'Name', value: 'Anna Vaughan' },
   { id: 'role', term: 'Role', value: 'Administrator' },
 ];
 
@@ -51,13 +51,13 @@ export function CollectionExamples() {
       <Section id="example-list" title="List" description="Items below each other, each with its own action." framed>
         <List aria-label="Users">
           <ListItem
-            title="Anna de Vries"
+            title="Anna Vaughan"
             description="User"
             leading={<Bell />}
             actions={
               <Button
                 variant="outline"
-                aria-label="View Anna de Vries"
+                aria-label="View Anna Vaughan"
                 onClick={() => {
                   setDone(true);
                 }}
@@ -66,12 +66,12 @@ export function CollectionExamples() {
               </Button>
             }
           />
-          <ListItem title="Bert Jansen" description="User" />
-          <ListItem title={'Anna de Vries '.repeat(12)} description={'User'.repeat(40)} />
+          <ListItem title="Bert Johnson" description="User" />
+          <ListItem title={'Anna Vaughan '.repeat(12)} description={'User'.repeat(40)} />
         </List>
         <p>An empty list leaves the choice of an empty message to the screen.</p>
         <List aria-label="Empty list">{null}</List>
-        {done ? <p role="status">Anna de Vries</p> : null}
+        {done ? <p role="status">Anna Vaughan</p> : null}
       </Section>
       <Section
         id="example-description-list"
@@ -80,7 +80,7 @@ export function CollectionExamples() {
         framed
       >
         <DescriptionList items={metadata} />
-        <DescriptionList items={[{ id: 'long', term: 'Name'.repeat(20), value: 'Anna de Vries '.repeat(15) }]} />
+        <DescriptionList items={[{ id: 'long', term: 'Name'.repeat(20), value: 'Anna Vaughan '.repeat(15) }]} />
         <DescriptionList items={[]} />
       </Section>
     </>

@@ -46,7 +46,7 @@ An app starts only from a release of the starter. Everything that only served an
 | Red checks: a template migration, `check-core`, `CODEOWNERS`, `docs/app.md`, `gates.app.json` | Dropped: they come only from merging the template into an app |
 | ADR numbering, "Fout → oorzaak" | Dropped: ADR 0089 and `docs/operations/agent-walkthrough.md` hold the first; the other rows of the second are about the old route or repeat what `doctor.sh` and `preflight` print |
 
-`scripts/check-snapshot.sh` sends the reader to two places in `docs/new-app.md`: "Een template-update binnenhalen" and the error table. Both stay and get a link to the new section, so the shell text, its cut in `starter-overlays.mjs` and the tests on both do not change.
+`scripts/check-snapshot.sh` sends the reader to two places in `docs/new-app.md`: "Taking in a template update" and the error table. Both stay and get a link to the new section, so the shell text, its cut in `starter-overlays.mjs` and the tests on both do not change.
 
 **What the trial no longer proves.** That generated code passes `ratchet`, `check:shells` and the other checks that only the template has. The starter does not ship them, so no app meets them. In return the trial now runs the checks an app does have. The cage tests run as before: the job already installs the cage.
 

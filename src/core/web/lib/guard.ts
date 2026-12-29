@@ -4,7 +4,7 @@ import { ApiError } from './api-client.ts';
 
 // The can() guard for every screen route (framework §5): `beforeLoad: guard('accounts:read')`. The same can() as the API;
 // the API stays the real check. Not signed in or still without MFA → to sign-in; no permission → ForbiddenError, which the
-// route's ErrorBoundary shows ("Je hebt geen toegang tot deze pagina.").
+// route's ErrorBoundary shows ("You do not have access to this page.").
 
 export class ForbiddenError extends Error {
   constructor() {

@@ -152,7 +152,7 @@ Criteria.
 - **retro/AC-6** — Changed by deliver/AC-9: the step after green in `.claude/skills/deliver/pull-request.md` names
   `node scripts/kit/retro.mjs --branch <branch>` and says its output goes under `## Retro` in the PR description, with every
   `[fill in]` replaced by an answer (AC-14);
-  `docs/operations/agent-walkthrough.md` ("Metingen lezen") names the command, what it reads and that whole branch sessions
+  `docs/operations/agent-walkthrough.md` ("Reading measurements") names the command, what it reads and that whole branch sessions
   count. Test: `test/scripts/retro.test.ts`
 - **retro/AC-7** — Events without a session id do not count as a measurement (lesson #1622). The hooks write them to
   `onbekend.jsonl`; Claude Code always gives a session id, so they come from a test or a call by hand. `sessionFiles(dir)`
@@ -335,7 +335,7 @@ came back counts as a trigger (R-PRIN-08), a one-off stays in the PR; in an app 
   rule: `What came back at least twice becomes a change in the lowest form that holds, in this order: remove, check, skill, agent text.` and `This is not part of the weekly routine above.`
 - `docs/operations/recipes.md`, new row after "View a lesson": `Search a signal name in merged PRs and open lessons (main session, developer)`, the command, what it prints, `exit 1 or 2: not a full search`; the row create names the form (title `Lesson: <kind>: <one sentence>`, body as in `.github/ISSUE_TEMPLATE/lesson.yml`); the rows create and update add
   `refuses a title or body that does not follow the lesson form and names what is missing`.
-- `docs/operations/agent-walkthrough.md`, "Metingen lezen", the `retro.mjs` paragraph: the form and the `Not measured:` lines in one sentence.
+- `docs/operations/agent-walkthrough.md`, "Reading measurements", the `retro.mjs` paragraph: the form and the `Not measured:` lines in one sentence.
 
 **Starter** (AC-16), `starter/AGENTS.md`, last line of "Working agreements": `- Every PR ends with ## Retro: was it needed; then one line each, with evidence (a number, file:line or a
 PR) or "nothing": the agents, the way of working, the use of subagents, the interaction with the owner. Say what was not measured. A weakness that opens a running app or its data goes to the owner directly, never in a PR or issue, also not as a gap in a protection.`
@@ -358,7 +358,7 @@ n/a — no database; reads the local metrics log and transcripts only.
   given 19 December 2026; the owner lands the PR). Adding `Bash(node scripts/kit/retro.mjs *)` to the skill's
   `allowed-tools` widens a permission; auto mode refused that edit, so it is a follow-up for the owner, not part of this
   spec (without it, step 8 asks before it runs the command).
-- `docs/operations/agent-walkthrough.md`, "Metingen lezen"; a changelog fragment in `docs/template-changelog.d/`.
+- `docs/operations/agent-walkthrough.md`, "Reading measurements"; a changelog fragment in `docs/template-changelog.d/`.
 
 For ticket 69:
 
@@ -419,6 +419,6 @@ The ACs in the specs `leerlus`, `leerlus-bewijs`, `leerlus-herzien`, `gedragsbas
 - **OV-3** — Name: `retro.mjs` (English, R-CODE-10) next to `friction.mjs`. Recommendation: `retro.mjs`; the word is the
   same in both languages and matches the `## Retro` heading.
 - **OV-4 ✅ decided** — `node scripts/kit/signal-search.mjs *` and `node scripts/kit/retro.mjs *` run outside the Bash sandbox, only these two (owner, 24 December 2026). Both start `gh`, which gets 401 inside the sandbox of a cloud
-  session (`docs/ENVIRONMENT.md`, "Cloud: commit, push, PR en bewijs"); `pnpm metrics *` has the same exception (lesson #899). Accepted residual risk: worktree code runs there without a sandbox; both only read.
+  session (`docs/ENVIRONMENT.md`, "Cloud: commit, push, PR and evidence"); `pnpm metrics *` has the same exception (lesson #899). Accepted residual risk: worktree code runs there without a sandbox; both only read.
 - **OV-5 ✅ decided** — A signal name has no `:`, and a `pnpm` or `gh` command is named by the part after it, joined with `+` (`pr+merge`), because the role gate refuses the real words in any other command. One spelling keeps the count
   right and the role gate unchanged (main session, 24 December 2026; the owner accepts by landing).

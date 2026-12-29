@@ -83,7 +83,7 @@ n/a — no routes.
   without such lines is equal, also with `--json`. Test: `test/hooks/refusal-rule-id.test.ts`
 - **refusal-rule-id/AC-8** — Docs that would be untrue after the build go along: R-ROLE-09 in `docs/framework.md:278` (the
   role gate records a refusal with a rule id and never stores content; a failed record changes no verdict), the metrics
-  section of `docs/operations/agent-walkthrough.md` ("Metingen lezen": the `Refusal` record and its writer) and the help text
+  section of `docs/operations/agent-walkthrough.md` ("Reading measurements": the `Refusal` record and its writer) and the help text
   of `scripts/kit/metrics.mjs`. The test checks that each of the three names `Refusal` or the rule id. Test:
   `test/hooks/refusal-rule-id.test.ts`
 

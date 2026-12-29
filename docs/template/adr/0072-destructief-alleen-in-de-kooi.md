@@ -1,11 +1,11 @@
 # 0072 — Destructive and adopted commands only in the cage
 
 Status: accepted
-Revised: 2026-11-03 (#466): punt 2 (de proef schrijft in een alleen-lezen systeemmap; uitwerking en `/proc/sys` alleen-lezen in de
+Revised: 2026-11-03 (#466): point 2 (the trial writes in a read-only system directory; details and `/proc/sys` read-only in the
 spec)
-Revised: 2026-11-10 (#672): gewijzigd door [0088](0088-tests-naar-vermogen.md) punt 2 (een kooitest slaat over waar de kooi
-niet kan starten, nooit in CI) en het gevolg dat `gate:fast` zonder bubblewrap rood is
-Revised: 2026-11-16 (#745): ingekort tot wat nog geldt; de puntnummers zijn ongewijzigd, de oude tekst staat in git
+Revised: 2026-11-10 (#672): changed by [0088](0088-tests-naar-vermogen.md) point 2 (a cage test skips where the cage
+cannot start, never in CI) and the consequence that `gate:fast` is red without bubblewrap
+Revised: 2026-11-16 (#745): shortened to what still applies; the point numbers are unchanged, the old text is in git
 Revised: 2026-12-07: translated to English (ADR 0116, phase 4); no change in decision
 
 Supplements [0045](0045-railwerk.md). Threshold: A4 (new safeguards). Worked out in:

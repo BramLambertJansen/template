@@ -156,7 +156,7 @@ export const accountTextsEn = {
       'Keep these codes somewhere safe. Each code works once, for when you do not have your authenticator app to hand. You will only see them once.',
     saved: 'I have saved them',
   },
-  // Spec eigen-account: /account, verbatim from the table "Alle zichtbare tekst".
+  // Spec eigen-account: /account, verbatim from the table "All visible text verbatim".
   account: {
     title: 'My account',
     name: {

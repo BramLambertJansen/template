@@ -140,8 +140,8 @@ Catalog (`/design-system?vak=patronen`):
   - Error summary per step: title "Controleer de invoer", with the field labels of that step.
   - After submitting: `Notice` (tone `success`) "Aanmelding verstuurd. Dit voorbeeld bewaart niets." and the button
     "Nieuwe aanmelding". Link "Terug naar accounts" to `/admin/accounts`; guard texts as in AC-15.
-  - Fictional data as sample input in the documentation: Anna de Vries, anna@example.test, Dorpsstraat 1, 1234 AB,
-    Voorbeeldstad.
+  - Fictional data as sample input in the documentation: Anna Vaughan, anna@example.test, 1 High Street, 1234 AB,
+    Exampletown.
 - Focus order and keyboard: Tab follows the document order: progress list (not focusable), step heading (only
   programmatically, `tabIndex={-1}`), error summary (when visible), fields of the step, then "Vorige" and the
   submit button in the existing button row of `Form` ("Vorige" as `secondaryAction`, left of the submit button on wide

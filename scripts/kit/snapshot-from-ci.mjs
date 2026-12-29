@@ -4,7 +4,7 @@
 // `gate:slow (check:snapshot)` of the PR does print them, between markers with sha256 (scripts/check-snapshot.sh). This script reads
 // that job log via `gh api` (REST), cuts out the blocks, checks the sha256 and writes exactly those three files.
 // `pnpm db:generate *` runs outside the sandbox (`sandbox.excludedCommands`), so `gh` reaches the token proxy, as with
-// `pnpm pr:verify` (docs/ENVIRONMENT.md, "Cloud: commit, push, PR en bewijs"). The role gate refuses `gh api … > bestand`: that is why
+// `pnpm pr:verify` (docs/ENVIRONMENT.md, "Cloud: commit, push, PR and evidence"). The role gate refuses `gh api … > bestand`: that is why
 // this script reads the log itself and writes only the three generated paths.
 import { execFileSync } from 'node:child_process';
 import { Buffer } from 'node:buffer';
