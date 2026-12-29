@@ -178,16 +178,16 @@ export const EIGENAAR_ROUTES_LOS = [createLos, lijst, lees, wijzig, verwijder] a
 const GEN_PAD = '/probes-gen';
 
 const genSearch = defineListSearch({
-  sorts: ['nieuwste', 'oudste'],
+  sorts: ['newest', 'oldest'],
   filters: {},
-  cursorKeys: { nieuwste: [MAX_TIMESTAMP_LENGTH, MAX_ID_LENGTH], oudste: [MAX_TIMESTAMP_LENGTH, MAX_ID_LENGTH] },
+  cursorKeys: { newest: [MAX_TIMESTAMP_LENGTH, MAX_ID_LENGTH], oldest: [MAX_TIMESTAMP_LENGTH, MAX_ID_LENGTH] },
   pageSize: DEFAULT_PAGE_SIZE,
 });
 
-const genRij = z.object({ id: z.string(), label: z.string(), aangemaakt: z.string() }).strict();
+const genRij = z.object({ id: z.string(), label: z.string(), createdAt: z.string() }).strict();
 const genId = z.object({ id: z.string() }).strict();
 // ISO 8601 with microseconds: the same value goes back unchanged into the cursor (like src/core/api/account/accounts.ts).
-const GEN_SELECTEER = sql`select p.id::text as id, p.label, to_json(p.created_at) #>> '{}' as aangemaakt
+const GEN_SELECTEER = sql`select p.id::text as id, p.label, to_json(p.created_at) #>> '{}' as "createdAt"
   from public.security_probes_gen p`;
 
 const genCreate = defineRoute(
@@ -218,7 +218,7 @@ const genLijst = defineRoute(
   async ({ tx, input }) => {
     const { sort, q, limit } = input;
     const van = decodeListCursor(genSearch, input, [z.iso.datetime({ offset: true }), z.uuid()]);
-    const aflopend = sort === 'nieuwste';
+    const aflopend = sort === 'newest';
     const operator = aflopend ? sql`<` : sql`>`;
     const na =
       van === null ? sql`` : sql`and (p.created_at, p.id) ${operator} (${van[0]}::timestamptz, ${van[1]}::uuid)`;
@@ -231,7 +231,7 @@ const genLijst = defineRoute(
     const items = rijen.slice(0, limit).map((rij) => genRij.parse(rij));
     const laatste = items.at(-1);
     const meer = rijen.length > limit && laatste !== undefined;
-    return { items, nextCursor: meer ? genSearch.encodeCursor(sort, [laatste.aangemaakt, laatste.id]) : null };
+    return { items, nextCursor: meer ? genSearch.encodeCursor(sort, [laatste.createdAt, laatste.id]) : null };
   },
 );
 

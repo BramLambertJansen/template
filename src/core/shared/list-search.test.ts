@@ -8,9 +8,9 @@ import { defineListSearch } from './list-search.ts';
 
 // Spec lijstpagina: one schema, strict for the API (VALIDATION), `.catch()` per field for the URL.
 const search = defineListSearch({
-  sorts: ['nieuwste', 'oudste', 'naam-az'],
+  sorts: ['newest', 'oldest', 'name-asc'],
   filters: { rol: ['user', 'admin'], status: ['actief', 'uitgenodigd'] },
-  cursorKeys: { nieuwste: [48, 200], oudste: [48, 200], 'naam-az': [200, 200] },
+  cursorKeys: { newest: [48, 200], oldest: [48, 200], 'name-asc': [200, 200] },
 });
 
 describe('defineListSearch: limits', () => {
@@ -19,23 +19,23 @@ describe('defineListSearch: limits', () => {
   });
 
   test('defaultSort is the first sort order', () => {
-    expect(search.defaultSort).toBe('nieuwste');
+    expect(search.defaultSort).toBe('newest');
   });
 });
 
 describe('defineListSearch: api (strict)', () => {
   test('a valid search goes through; q is trimmed', () => {
-    const result = search.api.safeParse({ q: '  ada  ', rol: 'admin', status: 'actief', sort: 'naam-az' });
+    const result = search.api.safeParse({ q: '  ada  ', rol: 'admin', status: 'actief', sort: 'name-asc' });
 
     expect(result.success).toBe(true);
-    expect(result.data).toStrictEqual({ q: 'ada', rol: 'admin', status: 'actief', sort: 'naam-az' });
+    expect(result.data).toStrictEqual({ q: 'ada', rol: 'admin', status: 'actief', sort: 'name-asc' });
   });
 
   test('without sort the default sort order applies; without q or filters those are absent', () => {
     const result = search.api.safeParse({});
 
     expect(result.success).toBe(true);
-    expect(result.data).toStrictEqual({ sort: 'nieuwste' });
+    expect(result.data).toStrictEqual({ sort: 'newest' });
   });
 
   test('the cursor from the contract is accepted', () => {
@@ -64,16 +64,16 @@ describe('defineListSearch: api (strict)', () => {
   });
 
   test('% _ and \\ stay literal in q (escaping happens in the query)', () => {
-    expect(search.api.safeParse({ q: '50%_\\' }).data).toStrictEqual({ q: '50%_\\', sort: 'nieuwste' });
+    expect(search.api.safeParse({ q: '50%_\\' }).data).toStrictEqual({ q: '50%_\\', sort: 'newest' });
   });
 });
 
 describe('defineListSearch: web (.catch per field)', () => {
   test('valid values stay', () => {
-    expect(search.web.parse({ q: 'ada', rol: 'admin', sort: 'oudste' })).toStrictEqual({
+    expect(search.web.parse({ q: 'ada', rol: 'admin', sort: 'oldest' })).toStrictEqual({
       q: 'ada',
       rol: 'admin',
-      sort: 'oudste',
+      sort: 'oldest',
     });
   });
 
@@ -94,7 +94,7 @@ describe('defineListSearch: web (.catch per field)', () => {
   });
 
   test('default values do not get into the output, so not into the URL', () => {
-    expect(search.web.parse({ sort: 'nieuwste' })).toStrictEqual({});
+    expect(search.web.parse({ sort: 'newest' })).toStrictEqual({});
     expect(search.web.parse({})).toStrictEqual({});
   });
 

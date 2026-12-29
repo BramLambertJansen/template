@@ -147,6 +147,7 @@ confirms them with the merge. A term that is still open when its phase starts go
 | account status `actief`, `uitgenodigd`, `geblokkeerd`, `gedeactiveerd` | `active`, `invited`, `blocked`, `deactivated` |
 | invitation status `wachtrij`, `verstuurd`, `mislukt` | `queued`, `sent`, `failed` |
 | sort values `nieuwste`, `oudste`, `naam-az`, `naam-za` | `newest`, `oldest`, `name-asc`, `name-desc` |
+| generated list item field `aangemaakt` | `createdAt` |
 | test comment `GEWIJZIGD` / `AC-tekst klopt` | `CHANGED` / `AC text holds` |
 | changelog fragment key `soort:` | `kind:` |
 | normen list target `geschrapt:` | `dropped:` |

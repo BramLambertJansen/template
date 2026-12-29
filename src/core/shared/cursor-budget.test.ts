@@ -37,7 +37,7 @@ describe('maxCursorLength is an upper bound (lijstpagina/AC-12)', () => {
 });
 
 describe('length limit on the input (lijstpagina/AC-10)', () => {
-  const search = defineListSearch({ sorts: ['nieuwste'], filters: {}, cursorKeys: { nieuwste: [1] } });
+  const search = defineListSearch({ sorts: ['newest'], filters: {}, cursorKeys: { newest: [1] } });
   const atLimit = 'a'.repeat(MAX_CURSOR_LENGTH);
   const overLimit = 'a'.repeat(MAX_CURSOR_LENGTH + 1);
 
@@ -54,7 +54,7 @@ describe('length limit on the input (lijstpagina/AC-10)', () => {
 
 describe('assert on emission (lijstpagina/AC-11)', () => {
   test('a key whose cursor gets too long gives an AssertionError', () => {
-    const tooLong = ['naam-az', '\u0001'.repeat(MAX_CURSOR_LENGTH), 'id-1'];
+    const tooLong = ['name-asc', '\u0001'.repeat(MAX_CURSOR_LENGTH), 'id-1'];
 
     expect(() => encodeCursor(tooLong)).toThrow(AssertionError);
   });

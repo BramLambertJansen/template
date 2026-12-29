@@ -48,7 +48,7 @@ function Probe() {
       </Button>
       <Button
         onClick={() => {
-          setSort('naam-az');
+          setSort('name-asc');
         }}
       >
         sort
@@ -112,18 +112,18 @@ describe('useListSearch', () => {
   });
 
   test('an empty search field removes q from the URL', async () => {
-    const { router } = await show('/lijst?q=ada&sort=naam-az');
+    const { router } = await show('/lijst?q=ada&sort=name-asc');
 
     await click('search empty');
 
     await waitFor(() => {
-      expect(router.state.location.search).toEqual({ sort: 'naam-az' });
+      expect(router.state.location.search).toEqual({ sort: 'name-asc' });
     });
   });
 
   test.each([
     ['filter admin', { rol: 'admin' }],
-    ['sort', { sort: 'naam-az' }],
+    ['sort', { sort: 'name-asc' }],
   ])('%s makes a new history step (AC-4)', async (name, expected) => {
     const { history, router } = await show('/lijst');
     const before = history.length;
@@ -155,12 +155,12 @@ describe('useListSearch', () => {
   });
 
   test('clear wipes q and filters, the sort order stays (AC-5)', async () => {
-    const { router } = await show('/lijst?q=niets&rol=admin&status=actief&sort=naam-az');
+    const { router } = await show('/lijst?q=niets&rol=admin&status=actief&sort=name-asc');
 
     await click('clear');
 
     await waitFor(() => {
-      expect(router.state.location.search).toEqual({ sort: 'naam-az' });
+      expect(router.state.location.search).toEqual({ sort: 'name-asc' });
     });
   });
 });
