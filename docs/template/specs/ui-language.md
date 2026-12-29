@@ -36,7 +36,7 @@ the texts from the composition root, the way `ErrorTextsProvider` gets the error
 (`src/core/web/ui/error-texts.tsx:5-15`, `src/web/main.tsx`). App code (`src/web`, `src/shared`, `src/api`) picks its
 own set from the constant.
 
-Parts, one PR each, in this order. Parts A, B1, B2 and D use the full route. Part C uses the ultra route because it touches
+Parts, one PR each, in this order. Parts A, B1, B2, D1 and D2 use the full route. Part C uses the ultra route because it touches
 `src/core/api/auth`. The owner merges every part because `src/core/**` is an owner path.
 
 | Part | Content |
@@ -45,10 +45,11 @@ Parts, one PR each, in this order. Parts A, B1, B2 and D use the full route. Par
 | deel B1 | app copy, error texts and validation messages as language sets; the dev role switcher, sample theme labels and the literals outside copy (`list-toolbar.tsx:166`, `:171`, `:190`) into the sets; `pnpm new:resource` writes the texts of the new screen in the language of the app (D5) |
 | deel B2 | the design-system catalog in English (point 9), with its tests; independent of B1 |
 | deel C | mail texts (core and app) as language sets, `runServer` takes the mail texts and a locale, `lang` in the mail layout |
-| deel D | the template switches to `APP_LANGUAGE = 'en'`: text selectors in unit and e2e tests move to English, the Dutch smoke test, the word list per language, the `check:language` exceptions for the Dutch set files, replacing the interim directory entries `src/web/copy/` and `src/core/web/copy/` (english-conversion-tools, shadow adjustment 2026-12-16) |
+| deel D1 | the tests of the template no longer pin a language (point 8, AC-10); nothing on a screen changes and `APP_LANGUAGE` stays `'nl'` |
+| deel D2 | the template switches to `APP_LANGUAGE = 'en'`: the Dutch smoke test, the word list per language, the scan on visible text, the `check:language` exceptions for the Dutch set files, replacing the interim directory entries `src/web/copy/` and `src/core/web/copy/` (english-conversion-tools, shadow adjustment 2026-12-16), and the rule texts |
 
-Until deel D merges, the template keeps `APP_LANGUAGE = 'nl'` and core keeps `DEFAULT_UI_LANGUAGE = 'nl'`, so every
-screen, test and e2e run stays as it is while deel A to C restructure (P1: expand before the switch), except the design-system page and its tests (deel B2). Deel D sets both
+"Deel D" elsewhere in this spec is D1 and D2 together. Until deel D2 merges, the template keeps `APP_LANGUAGE = 'nl'` and core keeps `DEFAULT_UI_LANGUAGE = 'nl'`, so every
+screen, test and e2e run stays as it is while deel A to C restructure (P1: expand before the switch), except the design-system page and its tests (deel B2). Deel D2 sets both
 to `'en'`.
 
 ## Rollen en wie wat ziet
@@ -145,6 +146,12 @@ No new component and no visual change. Design of the sets:
 8. **Tests do not pin a language.** A test of the template that checks visible text takes it from the set of
    `APP_LANGUAGE` (or selects by role or structure); no literal UI text in either language, in e2e and in unit tests of
    the template (lesson #983), so an app that picks `'nl'` keeps a green `ui:check`.
+   Where the text comes from decides which set a test reads: a text of the app through `copy`, `errorTexts` or
+   `accountContracts.validationTexts`; a core component under the provider through `uiTextSets[APP_LANGUAGE]`; a core
+   component without a provider through `uiTexts`, the default of core. In an app with `'nl'` those last two differ, so the
+   tests stay green in three states: core and app both Dutch, both English, and core English with the app Dutch. A test
+   whose subject is the text or the format itself names its set or locale (`coreErrorTextSets.nl`, `createFormat('nl-NL')`)
+   and keeps its literals.
 9. **Design-system catalog** (`src/web/features/design-system/`, about 206 attribute literals and 60 text lines): a
    developer page, not app UI; it becomes English in deel B2 and is not part of a language set (OV-1).
    Older specs quote Dutch texts of this page, some as "literal texts" (among others `csv-export`, `design-system`,
@@ -208,7 +215,9 @@ sentence (not `E-mail`, `Username`), `Password`, `Two-step verification`; senten
   `test/ui/visible-text.test.ts` (nieuw)
 - **ui-language/AC-10** — No file under `e2e/` and no test file outside `src/core/web/copy/` and `src/web/copy/` holds a
   string literal equal to a text of the English or the Dutch set (texts of at least two words, so a shared name does not
-  count): template tests take visible text from the set of `APP_LANGUAGE` or select by role or structure. Toets:
+  count): template tests take visible text from the set of `APP_LANGUAGE` or select by role or structure. Two exceptions: a
+  text that the design-system catalog itself writes out (it is English in every app, point 9) in a test of that page, and
+  the test files whose subject is one named set or locale, on a list in the test with the reason per file. Toets:
   `test/ui/test-language.test.ts` (nieuw)
 - **ui-language/AC-11** — `check:language` skips the Dutch set files (the `*.nl.ts` of point 2, listed by path in
   `EXCEPTIONS`, `scripts/kit/check-language.mjs:26`) and counts the English ones. Toets:
@@ -229,11 +238,11 @@ sentence (not `E-mail`, `Username`), `Password`, `Two-step verification`; senten
 
 ## Raakt ook
 
-- Rule text, in deel D, when the screens turn English (no R-id changes): R-WEB-05 (`docs/framework.md:105` and `.claude/rules/web.md:22`) becomes "all visible
+- Rule text, in deel D2, when the screens turn English (no R-id changes): R-WEB-05 (`docs/framework.md:105` and `.claude/rules/web.md:22`) becomes "all visible
   text in the language sets, following the word list of its language"; R-CODE-10 names the Dutch set files as the fixed
   exception; the word-list bullet of `.claude/rules/web.md:33`; `docs/gouden-pad.md:33`, `:220`, `:279`, `:291`;
   `docs/nieuwe-app.md` (choose `APP_LANGUAGE`).
-- Tests that pin Dutch texts move in deel D with the reason in the PR (R-TEST-02): about 915 text selectors in 40 e2e
+- Tests that pin Dutch texts move in deel D1 with the reason in the PR (R-TEST-02): about 915 text selectors in 40 e2e
   specs and about 954 in 110 unit test files (heaviest `src/core/web/ui/wizard.test.tsx`,
   `src/web/account-deel2.test.tsx`, `e2e/accounts.spec.ts`); `src/web/copy/eigen-account.test.ts` and
   `src/web/copy/errors.test.ts` pin spec texts and get an English and a Dutch variant.
@@ -248,7 +257,7 @@ sentence (not `E-mail`, `Username`), `Password`, `Two-step verification`; senten
   path and follow the split, just as strict (R-TEST-02): `test/rails/new-resource-kit-texts.test.ts` copies the language
   files too, and `test/scripts/helpers/e2e-app-content.ts` counts the `.en` and `.nl` files of `account` and `errors` as
   texts an app can override.
-- Deel D also moves the tests that read `uiTexts` through the app to `uiTextSets[APP_LANGUAGE]` (ten files in `e2e/`,
+- Deel D1 also moves the tests that read `uiTexts` through the app to `uiTextSets[APP_LANGUAGE]` (ten files in `e2e/`,
   `src/web/features/layout/twee-schillen.test.tsx`), so that an app with `'nl'` stays green.
 - The catalog files that import `uiTexts` (`component-tokens-examples.tsx`, `theme-picker.tsx`,
   `ui-basics-examples.tsx`) move to `useUiTexts()` in deel A; `theme-picker.tsx` passes the texts to `themeOptions`.
@@ -271,8 +280,9 @@ sentence (not `E-mail`, `Username`), `Password`, `Two-step verification`; senten
 
 - Deel A to C keep Dutch in the template and as core's default: the e2e suite and the unit tests stay green unchanged,
   proof that the restructure changes no text, except the tests of the catalog, which follow its English text in deel B2; AC-1 to AC-4 and AC-12 to AC-14 come with deel A, AC-6 with deel B1, AC-5 with deel C.
-- Deel D: switch to `'en'`, move the selectors to the set of `APP_LANGUAGE` or to role and structure (point 8), add
-  AC-7 to AC-11; `pnpm ui:check` (e2e with axe) green in English, and once in the runner with `APP_LANGUAGE = 'nl'` as proof
+- Deel D1: move the selectors to the set of `APP_LANGUAGE` or to role and structure (point 8) and add AC-10; the unit
+  tests are run in the three states of point 8 (a step in the PR), the e2e suite is green in Dutch.
+- Deel D2: switch to `'en'` and add AC-7 to AC-9 and AC-11; `pnpm ui:check` (e2e with axe) green in English, and once in the runner with `APP_LANGUAGE = 'nl'` as proof
   that the template tests do not pin a language (a step in the PR, not an AC).
 - `pnpm typecheck` proves point 3; `pnpm gate:fast` and `pnpm gate:slow` per part; evidence `pnpm pr:verify <nr>`.
 
