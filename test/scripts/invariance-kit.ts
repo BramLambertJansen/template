@@ -36,7 +36,10 @@
 //                                                        references (not property names: `o.x`, `{ x: 1 }`) and
 //                                                        change exactly from a mapped `old` to its `new`, and every
 //                                                        such identifier of the old text is renamed. Differences
-//                                                        `rename: <what changed>`.
+//                                                        `rename: <what changed>`. Replaced by
+//                                                        english-conversion-identifiers part A: the renames come from
+//                                                        the diff, `entries` is ignored, and the result may be a
+//                                                        promise (Prettier formats asynchronously).
 //   bucketCompare(oldText, newText)                      B1. Multiset comparison per bucket, one difference per bucket
 //                                                        that differs, in the form `<bucket>: -<item> -<item> +<item>`
 //                                                        (items only in old with `-`, only in new with `+`, separated
@@ -145,7 +148,11 @@ export interface ChecksModule {
     newText: string,
     opts: { file: string; testNames?: boolean; prefixes?: RenameEntry[]; references?: boolean },
   ) => string[];
-  renameCompare: (oldText: string, newText: string, opts: { file: string; entries: RenameEntry[] }) => string[];
+  renameCompare: (
+    oldText: string,
+    newText: string,
+    opts: { file: string; entries: RenameEntry[] },
+  ) => string[] | Promise<string[]>;
   bucketCompare: (oldText: string, newText: string) => string[];
   structureCompare: (oldText: string, newText: string) => string[];
 }

@@ -23,7 +23,7 @@ and flag a few English ones, and they were taken before #1927, which gives the l
   the template by `scripts/kit/starter-overlays.mjs`, and `test/scripts/starter-overlays.test.ts` is red when a copy lags.
 - The language service of `typescript` loads the project in about 4 s and finds the references of one name in
   milliseconds; `tabel` in `test/security/resources.ts` has 9 references in 5 files.
-- 614 exported names and properties are Dutch; 206 of them also occur as a whole string or as a JSON or YAML key, 67 of
+- 614 exported names and properties are Dutch; 206 of them also occur as a whole string or as a JSON or YAML key, 52 of
   those in files for apps. Typecheck does not see such a reader.
 - A check on new Dutch names, replayed on the last 120 merges, finds 21 PRs. The only false alarms are `en` (the locale in
   `validationTextsEn`) and `op` (operation).
@@ -144,7 +144,7 @@ Rules of part A:
    outside typecheck (Goal): `test/rails/fixtures/`, `eslint.config.js`, `.dependency-cruiser.mjs` and the hand-made code
    in `starter/` change with Edit too, with A5 as proof. Generated files and copies made by `scripts/kit/starter-overlays.mjs` come from their own command.
 3. **The list "read as text"**, printed by the tool in both modes for each renamed export or property and each `value`:
-   - every place where the old name stands as a whole word in a string or template, as a key in JSON or YAML, as a
+   - every place where the old name stands as a whole word (as `git grep -w` reads it) in a string or template, as a key in JSON or YAML, as a
      property on a value without a known type, in a code file outside typecheck, in a `.tmpl` or shell file, or in a code
      span of a living doc;
    - for a property: every property or key with the old name that belongs to another declaration and was not renamed, one
@@ -208,8 +208,8 @@ Part A
   then its list names each kind of place of rule 3, with an object that holds the old optional field and is spread into the
   renamed type, and not a local variable with the same name. Test: `test/scripts/rename-identifiers.test.ts` (new)
 - **english-conversion-identifiers/AC-38** — Given a frozen fixture of places in this repository, made before the tool with
-  `git grep -w` on the 67 names of Goal (the fixture lists them) and on the fields of D6, and read by hand, when the tool
-  lists the places on the source lines in that fixture, then each item is found as an entry of its own (for `other
+  `git grep -w` on the 52 names of Goal (the fixture lists them) and on the fields of D6, and read by hand, with at least
+  one place per name or the reason why it has none, when the tool lists the places on the source lines in that fixture, then each item is found as an entry of its own (for `other
   declaration`: the line of its file with the same count), or stands in the list of exceptions in the test with a reason. Test: `test/scripts/rename-identifiers-places.test.ts` (new)
 - **english-conversion-identifiers/AC-34** — Given a file that loses three Dutch names and gains one Dutch comment, when
   `check:language` runs, then the comment is red. Test: `test/scripts/check-language.test.ts`

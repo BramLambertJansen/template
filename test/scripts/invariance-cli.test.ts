@@ -614,3 +614,64 @@ describe('english-conversion-tools/AC-34: A2 growth is a note, a loss is red', (
     expect(run.output).toContain(`${line(sha, 'test/a.test.ts', 'A2')}skips: 1 -> 0`);
   });
 });
+
+describe('english-conversion-identifiers/AC-35: --names lists each pair and marks what breaks across files', () => {
+  const read = (name: string) => `export const f = (x) => x.${name};\n`;
+  // file -> [old property, new property]
+  const renames: Record<string, [string, string]> = {
+    'src/a.mjs': ['aantal', 'count'],
+    'src/b.mjs': ['aantal', 'count'],
+    'src/c.mjs': ['van', 'from'],
+    'src/d.mjs': ['van', 'start'],
+    'src/e.mjs': ['begin', 'first'],
+    'src/f.mjs': ['eerste', 'first'],
+    'src/g.mjs': ['soort', 'kind'],
+  };
+  const used = (name: string) => `export const f = (x) => x.${name} + x.kind;\n`;
+  const content = (file: string, name: string) => (file === 'src/g.mjs' ? used(name) : read(name));
+
+  function renamed(files: readonly string[]): string {
+    const names = files.map((file) => ({ file, pair: renames[file] ?? ['', ''] }));
+    const dir = makeRepo(Object.fromEntries(names.map(({ file, pair }) => [file, content(file, pair[0])])), []);
+    const write = Object.fromEntries(names.map(({ file, pair }) => [file, content(file, pair[1])]));
+    commit(dir, { write }, 'Invariance: rename: names');
+    return dir;
+  }
+  /** The one line of `--names` for a pair. */
+  function pairLine(run: CliResult, old: string, next: string): string {
+    const found = run.output.split('\n').filter((item) => item.includes(`"${old}" -> "${next}"`));
+    expect(found, run.output).toHaveLength(1);
+    return found[0] ?? '';
+  }
+
+  test('english-conversion-identifiers/AC-35: each pair once with its number of files; a green range stays exit 0', () => {
+    const dir = renamed(['src/a.mjs', 'src/b.mjs']);
+    const run = runCli(dir, rangeFromBase(dir), '--names');
+    expect(run.status, run.output).toBe(0);
+    expect(pairLine(run, 'aantal', 'count')).toContain('2 file(s)');
+    expect(pairLine(run, 'aantal', 'count')).not.toContain('mark');
+  });
+
+  test.each([
+    ['one property with two new names in two files', ['van', 'from'], ['van', 'start']],
+    ['two old properties with one new name in two files', ['begin', 'first'], ['eerste', 'first']],
+    ['a new name that a file already used', ['soort', 'kind']],
+  ])('english-conversion-identifiers/AC-35: %s is marked', (_what, ...marked) => {
+    const dir = renamed(Object.keys(renames));
+    const run = runCli(dir, rangeFromBase(dir), '--names');
+    for (const [old = '', next = ''] of marked) {
+      expect(pairLine(run, old, next)).toContain('1 file(s)');
+      expect(pairLine(run, old, next)).toContain('mark');
+    }
+    expect(pairLine(run, 'aantal', 'count')).not.toContain('mark');
+  });
+
+  test('english-conversion-identifiers/AC-35: the exit code is the same with and without --names', () => {
+    for (const files of [Object.keys(renames), ['src/a.mjs']]) {
+      const dir = renamed(files);
+      const without = runCli(dir, rangeFromBase(dir));
+      const withNames = runCli(dir, rangeFromBase(dir), '--names');
+      expect(withNames.status, withNames.output).toBe(without.status);
+    }
+  });
+});

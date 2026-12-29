@@ -28,32 +28,42 @@
       "file": "src/a.ts",
       "old": ["const x = 1;", "export default x;"],
       "new": ["const x = 1;", "export default x;"]
-    }
-  ],
-  "red": [
+    },
     {
-      "name": "an unmapped identifier change",
+      "name": "a rename of a name that no list names",
+      "changed": "CHANGED (english-conversion-identifiers/AC-2): was red, the map did not list the name",
       "file": "src/a.ts",
       "old": ["const rijen = [1];", "export default rijen;"],
       "new": ["const rows = [1];", "export default rows;"]
     },
     {
-      "name": "a mapped identifier renamed to a different name than the map says",
+      "name": "a rename to another name than the map used to say",
+      "changed": "CHANGED (english-conversion-identifiers/AC-2): was red, the map said another new name",
       "file": "src/a.ts",
       "old": ["const aantal = 1;", "export default aantal;"],
       "new": ["const amount = 1;", "export default amount;"]
     },
     {
+      "name": "a property renamed together with its variable",
+      "changed": "CHANGED (english-conversion-identifiers/AC-2): was red, an identifier entry covered no property",
+      "file": "src/a.ts",
+      "old": ["const aantal = 1;", "const o = { aantal: aantal };", "console.log(o.aantal);"],
+      "new": ["const count = 1;", "const o = { count: count };", "console.log(o.count);"]
+    },
+    {
+      "name": "a rename in a file outside the old scope",
+      "changed": "CHANGED (english-conversion-identifiers/AC-2): was red, the entry had another file as scope",
+      "file": "src/b.ts",
+      "old": ["const aantal = 1;", "export default aantal;"],
+      "new": ["const count = 1;", "export default count;"]
+    }
+  ],
+  "red": [
+    {
       "name": "a mapped identifier left unchanged in one place of its scope",
       "file": "src/a.ts",
       "old": ["const aantal = 1;", "export function toon() {", "  return aantal + 1;", "}"],
       "new": ["const count = 1;", "export function toon() {", "  return aantal + 1;", "}"]
-    },
-    {
-      "name": "a property rename under an identifier-only entry",
-      "file": "src/a.ts",
-      "old": ["const aantal = 1;", "const o = { aantal: aantal };", "console.log(o.aantal);"],
-      "new": ["const count = 1;", "const o = { count: count };", "console.log(o.count);"]
     },
     {
       "name": "a mapped rename combined with a changed number literal",
@@ -72,12 +82,6 @@
       "file": "src/a.ts",
       "old": ["const aantal = rijen.length;", "export default aantal;"],
       "new": ["const count = rows.length;", "export default count;"]
-    },
-    {
-      "name": "a mapped rename in a file other than the scope of the entry",
-      "file": "src/b.ts",
-      "old": ["const aantal = 1;", "export default aantal;"],
-      "new": ["const count = 1;", "export default count;"]
     }
   ]
 }
