@@ -32,6 +32,6 @@ soort: gewijzigd
 
 - The type check does not see an old name of an optional field when it arrives through a spread or from plain JavaScript;
   the field is then ignored. Search your own code for calls of `scripts/` with one of these:
-  `git grep -nE '\b(streng|krapEnBelast|tot|vanaf|rollen|nu|totaal|beschikbaar)\??:' -- '*.ts' '*.mjs'`. New names:
+  `git grep -nE '\b(streng|krapEnBelast|tot|vanaf|rollen|nu|totaal|beschikbaar)\s*[?:,}]' -- '*.ts' '*.mjs'`. New names:
   `strict` (`inKooi`, `bwrapArgs`), `tightAndLoaded`, `until`, `from`, `roles`, `now`, `total` and `available`. The
   cage without `strict: true` is the ordinary cage, not the strict one.

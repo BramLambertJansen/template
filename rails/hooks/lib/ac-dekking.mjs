@@ -13,7 +13,7 @@ export { AC_NR } from './ac-id.mjs';
 /** @typedef {{ files: readonly string[], read: (path: string) => string | null }} Boom */
 /** @typedef {'voorstel' | 'goedgekeurd' | 'vervallen'} OwnerStatus */
 /**
- * `gebouwd`, `named` and `living` are AC ids (`AC-n`, `AC-nb`: AC-30) in natural order: `gebouwd` the live ACs that a
+ * `built`, `named` and `living` are AC ids (`AC-n`, `AC-nb`: AC-30) in natural order: `built` the live ACs that a
  * test file that counts for them names, `named` those that any test file names (AC-31); `vervallen` the own withdrawn
  * ACs (AC-5).
  * @typedef {{ owner: OwnerStatus | undefined, stand: 'niet' | 'deels' | 'gebouwd', built: string[], named: string[], living: string[], lapsed: string[] }} Coverage

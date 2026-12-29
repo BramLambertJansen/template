@@ -166,7 +166,7 @@ function statusColumn({ stand, owner, built, living }, raw) {
 }
 
 /**
- * The specs of one directory with their derived state (ADR 0104): `{ spec, status, stand, gebouwd, levend }`, `gebouwd`
+ * The specs of one directory with their derived state (ADR 0104): `{ spec, status, stand, built, living }`, `built`
  * and `living` as counts. The tree comes from `reader.boom` (lazy); a reader without a tree gives every spec an empty
  * `gebouwd`.
  * @param {Reader} reader @param {string} [map]

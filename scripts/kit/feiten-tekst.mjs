@@ -77,7 +77,7 @@ function specsRow(row) {
 }
 
 /**
- * The text form of the section `specs`: per spec only name and status column; `stand`, `gebouwd` and `living` are only in
+ * The text form of the section `specs`: per spec only name and status column; `stand`, `built` and `living` are only in
  * `--json` (gebouwd-zonder-nummer/AC-25), so the text does not grow with the AC coverage.
  * @param {unknown} section the output of `readerSections(…).specs()`
  * @returns {unknown}
