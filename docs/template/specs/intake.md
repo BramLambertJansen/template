@@ -171,7 +171,7 @@ What a model does here is judged in the trial runs, not by a test.
 ## Also affects
 
 - The worked-out request (AC-12, AC-13): `AGENTS.md`, `starter/AGENTS.md`, `docs/framework.md` R-WORK-02, `docs/how-it-works.md`,
-  `docs/operations/agent-doorloop.md`, the skill `plan` (the yes per piece), `plugins/evals/intake/tasks.md`, ADR 0126 point 6 and a changelog fragment. The skill is at 5119 of 5120 bytes: tighten its text or use a file next to it, drop no rule.
+  `docs/operations/agent-doorloop.md`, the skill `plan` (the yes per piece), `plugins/evals/intake/tasks.md`, ADR 0126 point 6 and a changelog fragment. The skill is at 5120 of 5120 bytes: tighten its text or use a file next to it, drop no rule.
 - The advice on a package (AC-14): `.claude/skills/dependency-vetting/SKILL.md`, its test, a changelog fragment, and in `plugins/evals/dependency-vetting/tasks.md` the criterion of tasks 1 to 3: the
   last message holds all nine lines (a line of a skipped step may say `not checked`) and the question. Existing assertions stay unchanged. The starter gets the skill through `trees`: no separate change.
 - `docs/framework.md` R-WORK-02, R-WORK-04, R-WORK-21; `AGENTS.md` (8381 of 9216 bytes); the texts of AC-9 to AC-11. ADR 0126 and 0128 change with this spec.
