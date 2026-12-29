@@ -1847,7 +1847,7 @@ const REVIEWER_READS = {
   'pnpm leespad': { flags: ['--json'], values: ['--ref', '--basis'], positional: 0 },
   'pnpm meting': { flags: ['--json', '--pr-tabel', '--trend', '--help'], values: ['--branch', '--sessie'], positional: 0 },
   // Spec english-conversion-tools, deel C: the range CLI reads git only; its range is one positional word.
-  'pnpm check:invariance': { flags: ['--require-trailer', '--one-kind'], values: [], positional: 1 },
+  'pnpm check:invariance': { flags: ['--require-trailer', '--one-kind', '--names'], values: [], positional: 1 },
 };
 
 /**

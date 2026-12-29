@@ -64,10 +64,11 @@ function git(root, args, input) {
   return { ok: r.status === 0, out, err: r.error?.message ?? (r.stderr ?? '').toString('utf8').trim() };
 }
 
-/** @param {string} root @returns {ReadBlob} */
+/** A tracked file that git cannot read is an error, never a count of zero. @param {string} root @returns {ReadBlob} */
 const gitReader = (root) => (ref, file) => {
   const r = git(root, ['show', `${ref}:${file}`]);
-  return r.ok ? r.out.toString('utf8') : null;
+  if (!r.ok) throw new Error(`${file}: git cannot read it at ${ref}: ${r.err}`);
+  return r.out.toString('utf8');
 };
 
 /** The file name as one unit: the basename without extension, `-`, `_` and `.` as spaces. @param {string} file @returns {Unit} */
@@ -271,10 +272,15 @@ const textsIn = (file, text, keywords) =>
     .filter((unit) => counted(file, unit) && isDutch(unit.text, keywords))
     .map((unit) => ({ line: unit.line, text: unit.text }));
 
-/** @param {string} root @param {string} ref */
+/** The files of a commit, without submodules. @param {string} root @param {string} ref */
 function trackedFiles(root, ref) {
-  const { out } = git(root, ['ls-tree', '-r', '--name-only', '-z', ref]);
-  return out.toString('utf8').split('\u0000').filter(Boolean);
+  const { ok, out, err } = git(root, ['ls-tree', '-r', '-z', ref]);
+  if (!ok) throw new Error(`git ls-tree ${ref} failed: ${err}`);
+  return out
+    .toString('utf8')
+    .split('\u0000')
+    .filter((line) => line !== '' && !line.startsWith(`${GITLINK} `))
+    .map((line) => line.slice(line.indexOf('\t') + 1));
 }
 
 /**

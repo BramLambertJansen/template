@@ -7,12 +7,14 @@
 // those (spec english-conversion-identifiers, AC-39). Exit 1 when one rose, 0 otherwise; without a merge-base it names
 // the base it needs and exits 2.
 // `pnpm check:language --units <file>` (spec english-conversion-strings, Check rule 6) prints the units of one file of
-// the working tree, one line per unit `<line> <kind> <dutch|-> <text>` with a line break shown as `\n`, and exits 0; it
-// only reads and needs no merge-base. A missing file exits 2.
+// the working tree, one line per unit `<line> <kind> <dutch|-> <text>` with a line break shown as `\n`, and on standard
+// error one line `<line> identifier <dutch|-> <name>` per name the file chooses; it exits 0, only reads and needs no
+// merge-base. A missing file exits 2.
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { vergelijkingsbasis } from './basis.mjs';
 import { declaresLine } from './budget.mjs';
+import { chosenNames, isDutchName } from './check-language-names.mjs';
 import { checkLanguage, countsPerDirectory, extractUnits } from './check-language.mjs';
 import { isDutch, readParserKeywords } from './language-detector.mjs';
 import { hasRecallWord } from './parser-keywords.mjs';
@@ -86,13 +88,17 @@ function printUnits(file) {
   }
   const keywords = readParserKeywords(root);
   const name = path.relative(root, full).split(path.sep).join('/');
-  for (const unit of extractUnits(name, readFileSync(full, 'utf8'))) {
+  const source = readFileSync(full, 'utf8');
+  for (const unit of extractUnits(name, source)) {
     const dutch = isDutch(unit.text, keywords);
     const text = unit.text.replaceAll('\n', '\\n');
     const location = `${String(unit.line)} ${unit.kind}`;
     console.info(`${location} ${dutch ? 'dutch' : '-'} ${text}`);
     if (!dutch && hasRecallWord(unit.text)) console.warn(`recall: ${location} ${text}`);
   }
+  // On stderr, like the recall lines: standard output stays the stream of text units.
+  for (const { line, text } of chosenNames(name, source))
+    console.warn(`${String(line)} identifier ${isDutchName(text) ? 'dutch' : '-'} ${text}`);
 }
 
 /** Counts every tracked file at the base and at HEAD. */
@@ -103,8 +109,16 @@ function countAll() {
     process.exitCode = 2;
     return;
   }
-  const before = countsPerDirectory(root, { ref: basis, base: basis });
-  const after = countsPerDirectory(root, { ref: 'HEAD', base: basis });
+  let before;
+  let after;
+  try {
+    before = countsPerDirectory(root, { ref: basis, base: basis });
+    after = countsPerDirectory(root, { ref: 'HEAD', base: basis });
+  } catch (error) {
+    console.error(`${PREFIX}${error instanceof Error ? error.message : String(error)}`);
+    process.exitCode = 1;
+    return;
+  }
   const units = compareCounts(before.texts, after.texts, 'Dutch units');
   const names = compareCounts(before.names, after.names, 'Dutch names');
   const rose = units.rose || names.rose;

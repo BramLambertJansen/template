@@ -55,21 +55,33 @@ function propertyOf(node, checker) {
   return declarations.some((at) => !ts.isIndexSignatureDeclaration(at)) ? symbol : undefined;
 }
 
+/** Whether a key stands in an object that a module mock hands out. @param {ts.Node} node */
+function inModuleMock(node) {
+  const literal = node.parent.parent;
+  if (!ts.isObjectLiteralExpression(literal)) return false;
+  const call = ts.findAncestor(literal, ts.isCallExpression);
+  return call !== undefined && /^vi\.(?:mock|doMock)$/.test(call.expression.getText());
+}
+
 /**
- * The properties and keys with an old name that the rename leaves: of another declaration, or without a known type.
+ * The properties and keys with an old name that the rename leaves. Without a known type, or in a module mock, the name is
+ * read as text; a property of another declaration is named per file.
  * @param {Found} found @param {readonly Term[]} terms @param {Typed & { file: string }} typed
  */
 function addProperties(found, terms, { file, project, source }) {
-  for (const node of namesIn(source).code) {
-    const term = terms.find((item) => item.property && item.old === node.text);
+  const { code, docs } = namesIn(source);
+  for (const node of [...code, ...docs]) {
+    const term = terms.find((item) => item.old === node.text);
     const start = node.getStart(source);
     if (term === undefined || found.edited.has(`${file}:${String(start)}`)) continue;
     if (!isShorthand(node) && !isPropertyName(node)) continue;
     const line = source.getLineAndCharacterOfPosition(start).line + 1;
-    if (propertyOf(node, project.checker) === undefined) {
+    const untyped = !docs.includes(node) && propertyOf(node, project.checker) === undefined;
+    if (untyped || inModuleMock(node)) {
       found.asText.add(`read as text: "${term.old}" -> "${term.new}" ${file}:${String(line)}`);
       continue;
     }
+    if (!term.property) continue;
     const key = `"${term.old}" ${file}`;
     const seen = found.other.get(key) ?? { count: 0, line };
     found.other.set(key, { count: seen.count + 1, line: seen.line });
@@ -83,7 +95,8 @@ function addTyped(found, terms, typed) {
   const visit = (node) => {
     if (TEXT_KINDS.has(node.kind))
       addWords(found, terms, { file, text: source.text, from: node.getStart(source), to: node.end });
-    ts.forEachChild(node, visit);
+    // getChildren also gives the JSDoc, with the strings of its types.
+    node.getChildren(source).forEach(visit);
   };
   visit(source);
   addProperties(found, terms, typed);

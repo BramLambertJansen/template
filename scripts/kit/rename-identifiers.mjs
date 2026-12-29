@@ -29,8 +29,9 @@ function readList(file) {
       return typeof value === 'string' && value !== '' ? value : undefined;
     };
     const [scope, old, value, next] = [text('in'), text('old'), text('value'), text('new')];
-    if (next !== undefined && value !== undefined) list.values.push({ value, new: next });
-    else if (next !== undefined && scope !== undefined && old !== undefined)
+    const named = scope !== undefined || old !== undefined;
+    if (next !== undefined && value !== undefined && !named) list.values.push({ value, new: next });
+    else if (next !== undefined && value === undefined && scope !== undefined && old !== undefined)
       list.entries.push({ in: scope, old, new: next });
     else throw new Error(`rename-identifiers: not an entry: ${JSON.stringify(item)}`);
   }
@@ -39,7 +40,7 @@ function readList(file) {
 
 /**
  * The new text of every file with a location.
- * @param {string} root @param {ReturnType<typeof locationsOf>} locations
+ * @param {string} root @param {ReturnType<typeof locationsOf>['locations']} locations
  * @returns {Promise<Edited[]>}
  */
 async function editedFiles(root, locations) {
@@ -67,12 +68,13 @@ async function refusals(edited) {
   return lines;
 }
 
-/** The new lines of a file that goes in with Edit. @param {Edited} edited */
-function byHand({ file, before, replaced }) {
+/** The new lines of a file that goes in with Edit, and whether it is formatted after that. @param {Edited} edited */
+function byHand({ file, before, replaced, after }) {
   const old = before.split('\n');
-  return replaced
+  const lines = replaced
     .split('\n')
     .flatMap((line, i) => (line === old[i] ? [] : [`edit by hand: ${file}:${String(i + 1)}: ${line}`]));
+  return after === replaced ? lines : [...lines, `format after the edit: ${file}`];
 }
 
 /**
@@ -86,7 +88,8 @@ export async function planRename(root, { entries, values }) {
     const refused = missing.map((entry) => `rename-identifiers: no declaration "${entry.old}" in ${entry.in}`);
     return { refused, edited: [], listed: [] };
   }
-  const locations = locationsOf(root, declarations);
+  const { locations, refused } = locationsOf(root, declarations);
+  if (refused.length > 0) return { refused, edited: [], listed: [] };
   const edited = await editedFiles(root, locations);
   const terms = [
     ...readable(declarations),
@@ -117,4 +120,11 @@ async function main(args) {
   return 0;
 }
 
-if (import.meta.main) process.exitCode = await main(process.argv.slice(2));
+if (import.meta.main)
+  try {
+    process.exitCode = await main(process.argv.slice(2));
+  } catch (error) {
+    // A list, tsconfig or Prettier config that cannot be read: nothing is written.
+    console.error(`rename-identifiers: ${error instanceof Error ? error.message : String(error)}`);
+    process.exitCode = 1;
+  }

@@ -12,7 +12,8 @@ import { lex } from './invariance-tokens.mjs';
 
 /** @typedef {import('./identifiers.mjs').Name} Name */
 /** @typedef {{ old: string, new: string, property: boolean, shared: boolean, line: number }} Rename `shared`: a property, or a name in an import or export list, that another file knows */
-/** @typedef {{ old: Name, key: Name, value: Name }} Step one old name with the new property and variable name */
+/** @typedef {{ old: Name, key: Name, value: Name, to: [number, number] }} Step one old name with the new property and variable name; `to`: their places in the new list */
+/** @typedef {{ list: 'code' | 'docs', index: number, side: 0 | 1, old: string, new: string, line: number }} Shared a changed import, export or property: its place in the old list, and whether its new name is the key (0) or the variable (1) */
 /** @typedef {(name: Name) => Name | null} Resolve */
 /** @typedef {{ steps: Step[], docs: Step[], oldDeclaration: Resolve, newDeclaration: Resolve }} Sides */
 /**
@@ -24,6 +25,9 @@ import { lex } from './invariance-tokens.mjs';
  * @property {string[]} differences declarations and properties that do not add up
  * @property {{ start: number, end: number, text: string }[]} edits the replaced names of the old text
  * @property {Set<string>} properties the property names of the old text
+ * @property {boolean} aligned whether the names of the two texts line up
+ * @property {Shared[]} shared what the proof across files follows (invariance-program.mjs)
+ * @property {{ code: [number, number][], docs: [number, number][] }} positions per name of the old text
  */
 
 /**
@@ -88,7 +92,7 @@ function pairNames(before, after) {
       isShorthand(old) &&
       isLongForm(key, value) &&
       (key.text === old.text) !== (value.text === old.text);
-    steps.push({ old, key, value: written ? value : key });
+    steps.push({ old, key, value: written ? value : key, to: [at, written ? at + 1 : at] });
     at += written ? 2 : 1;
   }
   return { steps, aligned: steps.length === before.length && at === after.length };
@@ -176,6 +180,19 @@ function editsOf(steps) {
   });
 }
 
+/** @param {'code' | 'docs'} list @param {readonly Step[]} steps @param {Set<Step>} judged @returns {Shared[]} */
+const sharedOf = (list, steps, judged) =>
+  steps.flatMap((step, index) =>
+    judged.has(step)
+      ? renamesOf(step)
+          .filter((rename) => rename.shared)
+          .map((rename) => {
+            const side = /** @type {0 | 1} */ (rename.property ? 0 : 1);
+            return { list, index, side, old: rename.old, new: rename.new, line: rename.line };
+          })
+      : [],
+  );
+
 /**
  * The names of one changed file.
  * @param {string} before @param {string} after @param {string} file
@@ -202,7 +219,11 @@ export function analyzeRename(before, after, file) {
     ? [...declarationDifferences(sides), ...propertyDifferences(renames), ...exchangeDifferences(renames)]
     : [];
   const properties = oldNames.code.filter((name) => isShorthand(name) || isPropertyName(name));
+  const judged = new Set(code.aligned ? [...sides.steps, ...sides.docs] : []);
   return {
+    aligned: code.aligned,
+    shared: [...sharedOf('code', code.steps, judged), ...sharedOf('docs', docs.steps, judged)],
+    positions: { code: code.steps.map((step) => step.to), docs: docs.steps.map((step) => step.to) },
     file,
     before,
     after,
@@ -317,7 +338,7 @@ export function applyEdits(text, edits) {
 
 /**
  * The text as Prettier writes it at this path from the working directory; unchanged for a file that Prettier ignores or
- * cannot parse.
+ * cannot parse. A config that Prettier cannot read or use is an error.
  * @param {string} file @param {string} text
  */
 export async function formatted(file, text) {
@@ -325,10 +346,12 @@ export async function formatted(file, text) {
   const filepath = path.resolve(file);
   const info = await prettier.getFileInfo(filepath, { ignorePath: path.resolve('.prettierignore') });
   if (info.ignored || info.inferredParser === null) return text;
+  const config = await prettier.resolveConfig(filepath);
   try {
-    return await prettier.format(text, { ...(await prettier.resolveConfig(filepath)), filepath });
-  } catch {
-    return text;
+    return await prettier.format(text, { ...config, filepath });
+  } catch (error) {
+    if (error instanceof SyntaxError) return text;
+    throw error;
   }
 }
 

@@ -20,6 +20,7 @@ import {
   testInventoryGrowth,
   tokenCompare,
 } from './invariance-checks.mjs';
+import { proveAcross } from './invariance-program.mjs';
 import { analyzeRename, judgeRename, nameList, pairsOf } from './invariance-rename.mjs';
 import { scriptNames, stringsCompare } from './invariance-strings.mjs';
 import { readRenameMap } from './rename-map.mjs';
@@ -31,7 +32,7 @@ const TEST = /\.(?:test|spec)\.(?:ts|tsx|mts|cts|js|jsx|mjs|cjs)$/;
 /** @typedef {import('./rename-map.mjs').Entry} Entry */
 /** @typedef {{ status: string, from: string, to: string }} Change */
 /** @typedef {import('./invariance-rename.mjs').Analysis} Analysis */
-/** @typedef {{ lines: string[], notes: string[], usage: boolean, renamed: Analysis[] }} Report */
+/** @typedef {{ lines: string[], notes: string[], usage: boolean, renamed: Analysis[], outside: string[] }} Report `outside`: renamed files the typecheck does not read */
 /** @typedef {{ sha: string, kind: string | null, merge: boolean }} Commit */
 /** @typedef {{ from: string, to: string, short: string, kind: string | null, entries: readonly Entry[], scripts: readonly string[] }} Run */
 
@@ -41,10 +42,11 @@ function git(args) {
   return { ok: r.status === 0, status: r.status, out: r.stdout ?? '' };
 }
 
-/** The file at a commit, or '' when it does not exist there. @param {string} sha @param {string} file */
+/** A file of a commit that the diff names; git that cannot read it is an error, never ''. @param {string} sha @param {string} file */
 function blob(sha, file) {
   const r = git(['show', `${sha}:${file}`]);
-  return r.ok ? r.out : '';
+  if (!r.ok) throw new Error(`cannot read ${file} at ${sha}`);
+  return r.out;
 }
 
 /**
@@ -207,21 +209,39 @@ async function runReport(shas, { kind, entries, scripts }, report) {
     return;
   }
   const run = { from: `${first}^`, to, short: to.slice(0, 7), kind, entries, scripts };
+  const moved = new Set(kind === 'rename' ? movedCode(changed) : []);
   const renamed = changed
-    .filter((change) => kind === 'rename' && CODE.test(change.to))
+    .filter((change) => kind === 'rename' && CODE.test(change.to) && !moved.has(change))
     .map((change) => {
       const { before, after } = textsOf(run, change);
       return analyzeRename(before, after, change.to);
     });
   // A comment may follow a name that any file of the run renames.
   const pairs = pairsOf(renamed);
+  const root = git(['rev-parse', '--show-toplevel']).out.trim();
+  const across = renamed.length === 0 ? null : proveAcross({ root, from: run.from, to }, renamed);
   for (const change of changed) {
     report.lines.push(...fileLines(run, change, report.notes));
     const analysis = renamed.find((item) => item.file === change.to);
     const differences = analysis === undefined ? [] : await judgeRename(analysis, pairs);
+    differences.push(...(across?.differences.get(change.to) ?? []));
+    if (moved.has(change)) differences.push('rename: a code file moves; that is kind paths');
     report.lines.push(...differences.map((d) => `${run.short} ${change.to} A5: ${d}`));
   }
   report.renamed.push(...renamed);
+  report.outside.push(...(across?.outside ?? []));
+}
+
+/**
+ * The changes that move a code file: a rename, or an added one next to a deleted one (git sees no rename when too much
+ * of a small file changed).
+ * @param {readonly Change[]} changed
+ */
+function movedCode(changed) {
+  const deletes = changed.some(({ status, from }) => status.startsWith('D') && CODE.test(from));
+  return changed.filter(({ status, from, to }) =>
+    status.startsWith('R') ? CODE.test(from) || CODE.test(to) : deletes && status.startsWith('A') && CODE.test(to),
+  );
 }
 
 /**
@@ -339,9 +359,9 @@ function addTo(report, part) {
 export async function checkRange(range, { requireTrailer, oneKind, entries, scripts = [] }) {
   // First-parent only: the commits a merge brings in from the base are not this branch's work (AC-31).
   const list = git(['rev-list', '--first-parent', '--reverse', range]);
-  if (!list.ok) return { lines: [`check:invariance: cannot read range ${range}`], notes: [], usage: true, renamed: [] };
   /** @type {Report} */
-  const report = { lines: [], notes: [], usage: false, renamed: [] };
+  const report = { lines: [], notes: [], usage: false, renamed: [], outside: [] };
+  if (!list.ok) return { ...report, lines: [`check:invariance: cannot read range ${range}`], usage: true };
   /** @type {string[]} */
   const kinds = [];
   /** @type {{ kind: string | null, shas: string[] } | null} */
@@ -384,13 +404,16 @@ const OPTIONS = Object.freeze(['--require-trailer', '--one-kind', '--names']);
 /** Checks the range, prints the report and sets the exit code. @param {string} range @param {readonly string[]} args */
 async function printRange(range, args) {
   const map = readRenameMap(process.cwd());
-  const { lines, notes, usage, renamed } = await checkRange(range, {
+  const { lines, notes, usage, renamed, outside } = await checkRange(range, {
     requireTrailer: args.includes('--require-trailer'),
     oneKind: args.includes('--one-kind'),
     entries: 'error' in map ? [] : map.entries,
     scripts: scriptNames(git(['rev-parse', '--show-toplevel']).out.trim() || process.cwd()),
   });
-  if (args.includes('--names')) for (const line of nameList(renamed)) console.info(line);
+  if (args.includes('--names')) {
+    for (const line of nameList(renamed)) console.info(line);
+    for (const file of outside) console.info(`outside the typecheck: ${file}`);
+  }
   for (const note of notes) console.info(note);
   for (const line of lines) console.error(line);
   if (usage) process.exitCode = 2;
@@ -410,5 +433,12 @@ if (import.meta.main) {
   } else if (range === undefined || positional.length > 1 || !range.includes('..')) {
     console.error('usage: node scripts/kit/invariance.mjs <base>..<head> [--require-trailer] [--one-kind] [--names]');
     process.exitCode = 2;
-  } else await printRange(range, args);
+  } else
+    try {
+      await printRange(range, args);
+    } catch (error) {
+      // A tree, tsconfig, Prettier config or file that cannot be read: never green.
+      console.error(`check:invariance: ${error instanceof Error ? error.message : String(error)}`);
+      process.exitCode = 2;
+    }
 }

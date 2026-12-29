@@ -232,7 +232,7 @@ Part A
   import or a property (access, object key, destructuring key) goes to another existing name of the same type, when an
   exporter and an importer pair two names differently, or when a property on untyped data changes, then
   `check:invariance` is red and names the place; the output of the tool on the same repository, a re-export and a file
-  outside typecheck are green, and `--names` prints that last file. Test: `test/scripts/invariance-rename-program.test.ts` (new)
+  outside typecheck are green, and `--names` prints that last file. Test: `test/scripts/invariance-rename-program.test.ts`
 - **english-conversion-identifiers/AC-41** — Given a `rename` commit, when a code file moves, also without a change in it,
   or when git cannot read a side of a file, then `check:invariance` is red. Test: `test/scripts/invariance-cli.test.ts`
 - **english-conversion-identifiers/AC-42** — Given a list that the tool must refuse (rule 2: both `value` and `in`, two

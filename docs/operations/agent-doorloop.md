@@ -535,10 +535,12 @@ Dutch texts of the merge-base and of `HEAD`, and apart from those the Dutch name
 (`scripts/kit/check-language-names.mjs:dutchNames`); it reads commits, so commit first. A file that gained more texts or
 names than it lost, moves not counted, is red on a pull request unless the PR body has a line `Dutch-kept:` with the
 reason; elsewhere it is a notice. `--count` gives both counts per directory, `--units <file>` the text units of one file
-(`scripts/kit/check-language-cli.mjs`).
+and, on standard error, the names it chooses (`scripts/kit/check-language-cli.mjs`).
 
 A commit that only renames identifiers carries `Invariance: rename`; `pnpm check:invariance <base>..<head> --names`
-proves it from the diff and lists each pair (`scripts/kit/invariance-rename.mjs:judgeRename`).
+proves it from the diff and lists each pair and each changed file outside the typecheck, which has only the rules per
+file (`scripts/kit/invariance-rename.mjs:judgeRename`). Across files it reads a temporary copy of the code before and
+after the run with TypeScript (`scripts/kit/invariance-program.mjs:proveAcross`).
 `node scripts/kit/rename-identifiers.mjs <list.json> [--dry-run]` does the renaming and lists what reads an old name as
 text (`scripts/kit/rename-identifiers.mjs:planRename`, spec english-conversion-identifiers).
 

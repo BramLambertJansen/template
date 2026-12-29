@@ -1,5 +1,5 @@
 // The names that `check:language` judges (spec english-conversion-identifiers, part A, rule 4): each name that a code
-// file chooses itself. Not an import, a shorthand or a key of an object, because another file chose those. A name is
+// file chooses itself. Not a named import, a shorthand or a key of an object, because another file chose those. A name is
 // Dutch when one of its camelCase words stands in .kit/parser-dutch-words.json, or in the list `dutch` or `names` of
 // .kit/language-words.json; `en` and `op` are English in a name (a locale, an operation).
 import { readFileSync } from 'node:fs';
@@ -33,6 +33,9 @@ const DECLARING = new Set([
   ts.SyntaxKind.JSDocTypedefTag,
   ts.SyntaxKind.JSDocCallbackTag,
   ts.SyntaxKind.JSDocPropertyTag,
+  ts.SyntaxKind.ImportClause,
+  ts.SyntaxKind.NamespaceImport,
+  ts.SyntaxKind.NamespaceExport,
 ]);
 /** Methods and accessors: the file's own in a class or a type, another's choice in an object literal. */
 const MEMBERS = new Set([ts.SyntaxKind.MethodDeclaration, ts.SyntaxKind.GetAccessor, ts.SyntaxKind.SetAccessor]);
@@ -71,25 +74,30 @@ function dutchNameWords() {
 let cached;
 
 /** @param {string} name */
-function isDutchName(name) {
+export function isDutchName(name) {
   cached ??= dutchNameWords();
   const split = name.replace(/(\p{Ll}|\p{N})(\p{Lu})/gu, '$1 $2').replace(/(\p{Lu})(\p{Lu}\p{Ll})/gu, '$1 $2');
   return (split.match(/\p{L}+/gu) ?? []).some((word) => cached?.has(word.toLowerCase()));
 }
 
 /**
- * The distinct Dutch names a code file chooses, each with the line of its first declaration; none for another file.
+ * The distinct names a code file chooses, each with the line of its first declaration; none for another file. A `.tmpl`
+ * file is read as the type its name carries before `.tmpl`.
  * @param {string} file @param {string} text
  * @returns {{ line: number, text: string }[]}
  */
-export function dutchNames(file, text) {
-  if (!CODE.test(file)) return [];
-  const source = parse(file, text);
+export function chosenNames(file, text) {
+  const name = file.endsWith('.tmpl') ? file.slice(0, -'.tmpl'.length) : file;
+  if (!CODE.test(name)) return [];
+  const source = parse(name, text);
   const { code, docs } = namesIn(source);
   /** @type {Map<string, number>} */
   const found = new Map();
   for (const node of [...code, ...docs].sort((a, b) => a.pos - b.pos))
-    if (!found.has(node.text) && isChosen(node) && isDutchName(node.text))
+    if (!found.has(node.text) && isChosen(node))
       found.set(node.text, source.getLineAndCharacterOfPosition(node.getStart(source)).line + 1);
-  return [...found].map(([name, line]) => ({ line, text: name }));
+  return [...found].map(([chosen, line]) => ({ line, text: chosen }));
 }
+
+/** The Dutch ones of those names. @param {string} file @param {string} text */
+export const dutchNames = (file, text) => chosenNames(file, text).filter((name) => isDutchName(name.text));
