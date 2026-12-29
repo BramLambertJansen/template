@@ -268,19 +268,9 @@
       "count": 2
     }
   },
-  "test/scripts/cloud-setup.test.ts": {
-    "rails/afwezigheid": {
-      "count": 1
-    }
-  },
   "test/scripts/dependency-readiness.test.ts": {
     "rails/negatieve-tabel": {
       "count": 2
-    }
-  },
-  "test/scripts/geheugen.test.ts": {
-    "rails/negatieve-tabel": {
-      "count": 1
     }
   },
   "test/scripts/guard-workflow.test.ts": {
@@ -288,27 +278,9 @@
       "count": 5
     }
   },
-  "test/scripts/mise-pnpm-selection.test.ts": {
-    "rails/afwezigheid": {
-      "count": 2
-    }
-  },
-  "test/scripts/proef-kopie.test.ts": {
-    "rails/afwezigheid": {
-      "count": 2
-    }
-  },
   "test/scripts/runner-inputs.test.ts": {
     "rails/afwezigheid": {
       "count": 2
-    }
-  },
-  "test/scripts/schema-source.test.ts": {
-    "max-params": {
-      "count": 1
-    },
-    "rails/afwezigheid": {
-      "count": 1
     }
   },
   "test/ui/semantische-tokens.test.ts": {

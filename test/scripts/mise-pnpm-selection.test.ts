@@ -3,6 +3,7 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, expect, test } from 'vitest';
+import { expectAbsent } from '../support/absence';
 
 // claude-sandbox-werkstraat/AC-1: real mise evaluation, no own imitation of Tera or shell derivation.
 // CI provides mise 2026.9.18; locally the same trial runs with the installed mise version.
@@ -14,11 +15,19 @@ afterEach(() => {
 });
 
 test('mise points to package.json without a shell and without a second pnpm version literal', () => {
-  const selection = /^pnpm\s*=\s*(.*)$/m.exec(miseToml)?.[1];
+  const selection = /^pnpm\s*=\s*(.*)$/m.exec(miseToml)?.[1] ?? '';
   expect(selection).toContain('package.json');
   expect(selection).toContain('packageManager');
-  expect(selection).not.toMatch(/^['"]+\d|\b\d+\.\d+(?:\.\d+)?\b/);
-  expect(selection).not.toMatch(/\b(?:exec|shell|command)\s*\(|\$\(|`/);
+  expectAbsent(selection, /^['"]+\d|\b\d+\.\d+(?:\.\d+)?\b/, {
+    recognizes: ['"11"', '{ version = "10.28.0" }'],
+  });
+  expectAbsent(selection, /\b(?:exec|shell|command)\s*\(|\$\(|`/, {
+    recognizes: [
+      `'''{{ exec(command="pnpm --version") }}'''`,
+      String.raw`$(sed -nE 's/.*"packageManager": "pnpm@([^"]+)".*/\1/p' package.json)`,
+      '"`pnpm --version`"',
+    ],
+  });
 });
 
 test.each(['11.28.2', '12.3.4'])('mise selects exactly %s from the single version source', (version) => {

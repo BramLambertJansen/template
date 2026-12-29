@@ -336,6 +336,17 @@ describe('scripts/cloud-setup.sh', () => {
   test('contains no secrets or tokens and runs no doctor or docker', () => {
     const bron = readFileSync(SCRIPT, 'utf8');
 
-    expect(bron).not.toMatch(/token|secret|GH_|GITHUB_|docker|doctor\.sh/i);
+    expectAbsent(bron, /token|secret|GH_|GITHUB_|docker|doctor\.sh/i, {
+      recognizes: [
+        'local token pad bron',
+        'AUTH_SECRET="$secret"',
+        '${GH_TOKEN+GH_TOKEN}',
+        'GH_CONFIG_DIR',
+        '${GITHUB_TOKEN+GITHUB_TOKEN}',
+        '${GITHUB_ACTIONS:-}',
+        'docker info',
+        'scripts/doctor.sh --machine',
+      ],
+    });
   });
 });
