@@ -15,7 +15,7 @@ The map proves that the diff does what the map says. It does not prove that the 
 
 1. **Check A5 reads the renames from the diff.** In a `rename` commit a file may change only in its names: the old text with those names replaced, and formatted, equals the new text. Each variable, type and import with a declaration in the file still points to the same
    declaration. Identifiers get no entries in the rename map.
-2. **A property may change**, but within a file one old name gets one new name and two old names never get the same one, so a swap is red. Typecheck, which also reads the `.mjs` files, proves that all files agree on a property that a type requires. It misses an
+2. **A property may change**, but within a file one old name gets one new name and two old names never get the same one, so a swap is red. Across files A5 lets TypeScript read the code before and after: a changed import or property must still mean the same declaration. Typecheck, which also reads the `.mjs` files, proves that all files agree on a property that a type requires. It misses an
    optional property that arrives through a spread, a name read as text and untyped data: for those the rename tool prints a list, and the PR decides each place.
 3. **App-facing names change without an alias**, with the old and new names in the changelog. The old name fails the typecheck of an app, except an optional field that arrives through a spread; the changelog names those apart.
 4. **`check:language` also judges names**: a new Dutch name is red on a pull request, by the rules of [0132](0132-one-check-on-new-dutch.md).

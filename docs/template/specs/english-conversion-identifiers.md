@@ -38,8 +38,9 @@ Decisions, confirmed by the owner with the merge (the reasons that change ADR 01
   service, in both projects of `tsconfig.json` together (`src/shared` is in both). Check A5 does not trust the tool: it
   derives the renames from the diff (rule 1). Nothing is listed in `.kit/rename-map.json`.
 - D2 **What proves what.** A5: inside a file only names changed, each variable, type and import still points to the same
-  declaration, and no property is swapped or split. Typecheck: all files agree on exported names and on properties that a
-  type requires. The list of rule 3 and the tests: what is read as text, and optional properties. The assembled starter
+  declaration, and no property is swapped or split. A5 across files: each import and property that changed still means the
+  same declaration, wherever it stands; typecheck alone accepts another name of the same type. Typecheck: no reference is
+  left behind on exported names and on properties that a type requires. The list of rule 3 and the tests: what is read as text, and optional properties. The assembled starter
   in CI (`check:new-resource`): the code in `starter/`.
 - D3 **One list of names per PR**, outside the repository, pasted in the PR body. An entry covers a file or a directory, so
   `naam` → `name` is one entry for an area. The main session makes it, following `docs/glossary.md`; a word without a row
@@ -131,6 +132,13 @@ Rules of part A:
      places, because another type can have it. So a swap (`{ van, tot }` to `{ from, to }` with `x.van` to `x.to`) is red.
    - A property or an imported name never takes a name that the same file renames away (`a` to `b` while `b` changes too):
      two names of another file that trade places would pass typecheck. A real chain goes in two commits.
+   - **Across files**, in `check:invariance` for each run of `rename` commits: TypeScript reads the code before and after
+     the run. Each changed import, export and property that it can resolve must lead to the same declaration before and
+     after; a key of an object, a JSX attribute and a destructuring key count for the property of the type they fill or
+     read. So `hasRole` to `isMember`, when both exist with the same type, is red. A changed property without a
+     declaration on either side (untyped data) is red too: such a change goes in a `none` commit. Changed code outside
+     typecheck has only the rules per file; `--names` prints those files, and the reviewer reads them in full.
+   - A code file that moves in a `rename` commit is red: files are renamed in phase 8, with kind `paths`.
    - A shorthand is a variable and a property, each under its own rule: `{ naam }` becomes `{ name }`, `{ naam: name }`
      or `{ name: naam }`.
    - In a comment a whole word may change only as a pair that the code of the same run renames (types in JSDoc are code
@@ -140,14 +148,18 @@ Rules of part A:
 2. **The tool**: `node scripts/kit/rename-identifiers.mjs <list.json> [--dry-run]`. The list holds
    `{ "in": "<file or directory/>", "old": "…", "new": "…" }`. The longest `in` wins; `old` equal to `new` means it stays.
    An entry `{ "value": "eigenaar", "new": "owner" }` is a string value (D6): only listed under rule 3, never written.
-   All edits are computed on one state of the code and judged by A5 in memory; one red file means nothing is written.
+   All edits are computed on one state of the code and judged by A5 per file in memory; one red file means nothing is written.
+   It also refuses an item with both `value` and `in` or `old`, an entry that TypeScript cannot rename, two entries that
+   give one place a different name (also `old` equal to `new`), and a `tsconfig` with errors.
    Edits under `.claude/` and `test/setup/` are judged too, but printed with their new line instead of written: they go in
-   with Edit, in the same `rename` commit, where `check:invariance` proves them with the rest. The tool does not load code
+   with Edit, in the same `rename` commit, where `check:invariance` proves them with the rest. When Prettier wraps such a
+   file differently, the tool says so and the file is formatted after the edit. The tool does not load code
    outside typecheck (Goal): `test/rails/fixtures/`, `eslint.config.js`, `.dependency-cruiser.mjs` and the hand-made code
    in `starter/` change with Edit too, with A5 as proof. Generated files and copies made by `scripts/kit/starter-overlays.mjs` come from their own command.
 3. **The list "read as text"**, printed by the tool in both modes for each renamed export or property and each `value`:
-   - every place where the old name stands as a whole word (as `git grep -w` reads it) in a string or template, as a key in JSON or YAML, as a
-     property on a value without a known type, in a code file outside typecheck, in a `.tmpl` or shell file, or in a code
+   - every place where the old name stands as a whole word (as `git grep -w` reads it) in a string or template, also in a
+     JSDoc type, as a key in JSON or YAML, as a property on a value without a known type or a key in the object of a module
+     mock (`vi.mock`, `vi.doMock`), in a code file outside typecheck, in a `.tmpl` or shell file, or in a code
      span of a living doc;
    - for a property: every property or key with the old name that belongs to another declaration and was not renamed, one
      line per file. `const extra = { updateRij: … }`, spread into a sample, passes typecheck and is silently ignored
@@ -156,11 +168,13 @@ Rules of part A:
    For each the PR says: changed along, or not the same name, or the name stays (D8); lines with one answer may share it.
    ADRs and frozen docs are not listed.
 4. **Names in `check:language`**: a unit `identifier` per distinct name that the file itself chooses: variable, function,
-   class, type, enum and its members, parameter, renamed binding, and property or method of a type or class. Not an
-   import, a shorthand or a key in an object, because another file chose those. A name is Dutch by the word lists of
+   class, type, enum and its members, parameter, renamed binding, a default or namespace import, and property or method of
+   a type or class; in `.mjs` also the names JSDoc declares. Not a named import, a shorthand or a key in an object, because
+   another file chose those. A code file ending in `.tmpl` counts as code. `--units` prints all names of a file. A name is Dutch by the word lists of
    Goal, without `en` and `op`, and by a new list `names` in `.kit/language-words.json` that no text or parser check reads.
    Part A fills it with the seven missed words of Goal; each later part adds the words it found by reading. Names are
-   weighed apart from texts, so a removed name never hides a new text. `--count` counts them apart too.
+   weighed apart from texts, so a removed name never hides a new text. `--count` counts them apart too, and a file that git
+   cannot read is an error there, not a zero.
 
 Visible text:
 
@@ -170,7 +184,13 @@ Visible text:
 - `rename: line <n>: properties "<old>" and "<other>" both become "<new>"`
 - `rename: line <n>: "<old>" takes the name "<new>", which this file renames away`
 - `rename: line <n>: comment changed beyond a renamed name: "<old>" -> "<new>"`
+- `rename: line <n>: "<new>" means <file>:<line>, "<old>" meant <file>:<line>`
+- `rename: line <n>: "<old>" -> "<new>" has no declaration that TypeScript knows`
+- `rename: a code file moves; that is kind paths`
 - `rename-identifiers: no declaration "<old>" in <in>`
+- `rename-identifiers: cannot rename "<old>" in <file>:<line>`
+- `rename-identifiers: <file>:<line> gets both "<new>" and "<other>"`
+- `format after the edit: <file>`
 - `edit by hand: <file>:<line>: <new line>`
 - `read as text: "<old>" -> "<new>" <file>:<line>`
 - `other declaration: "<old>" <file>: <n> time(s), first at line <line>`
@@ -208,6 +228,18 @@ Part A
   access `x.van` becomes `x.to`, or when two old property names become one new name in a file, or when two imported names or two properties of a type from
   another file trade places everywhere in a file, then A5 is red. Test:
   `test/scripts/invariance-rename.test.ts`
+- **english-conversion-identifiers/AC-40** — Given a repository with typed modules and a run of `rename` commits, when an
+  import or a property (access, object key, destructuring key) goes to another existing name of the same type, when an
+  exporter and an importer pair two names differently, or when a property on untyped data changes, then
+  `check:invariance` is red and names the place; the output of the tool on the same repository, a re-export and a file
+  outside typecheck are green, and `--names` prints that last file. Test: `test/scripts/invariance-rename-program.test.ts` (new)
+- **english-conversion-identifiers/AC-41** — Given a `rename` commit, when a code file moves, also without a change in it,
+  or when git cannot read a side of a file, then `check:invariance` is red. Test: `test/scripts/invariance-cli.test.ts`
+- **english-conversion-identifiers/AC-42** — Given a list that the tool must refuse (rule 2: both `value` and `in`, two
+  names for one place, a place that has to stay, a `tsconfig` with errors), when the tool runs, then it exits 1 or 2, says
+  why and writes no file. Test: `test/scripts/rename-identifiers.test.ts`
+- **english-conversion-identifiers/AC-43** — Given the reviewer, when the role gate judges
+  `pnpm check:invariance <range> --names`, then it allows it. Test: `test/hooks/rolhek-lezen.test.ts`
 - **english-conversion-identifiers/AC-33** — Given a renamed export, a renamed property and a `value`, when the tool runs,
   then its list names each kind of place of rule 3, with an object that holds the old optional field and is spread into the
   renamed type, and not a local variable with the same name. Test: `test/scripts/rename-identifiers.test.ts`
