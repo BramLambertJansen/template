@@ -11,7 +11,7 @@ import type { RunningServer, ServeOptions } from '../http/serve.ts';
 import type { SendMail } from '../mail/smtp.ts';
 import { composeServer, type ServerAppDeps } from './compose.ts';
 
-// Spec release-versie (docs/template/specs/release-versie.md), AC-8, the core part: composeServer passes `build` in the
+// Spec release-versie (in the template), AC-8, the core part: composeServer passes `build` in the
 // deps to buildApp when env.buildSha is set, and leaves the key out otherwise. Faked parts, no database and no open
 // port (the shape of compose.test.ts).
 interface Services {

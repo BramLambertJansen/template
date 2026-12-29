@@ -5,7 +5,7 @@ import type { WithUser } from '../db/types.ts';
 import { createApp } from './create-app.ts';
 import { request } from './request.test-helper.ts';
 
-// Spec release-versie (docs/template/specs/release-versie.md), AC-6: GET /api/health shows the template version and, if
+// Spec release-versie (in the template), AC-6: GET /api/health shows the template version and, if
 // the config has `build`, the build SHA. Without a session, without a database; GET /api/ready stays { ok }.
 test('release-versie/AC-6: without build GET /api/health returns 200 with ok and version, without the key build', async () => {
   const response = await request(createApp(), '/api/health');

@@ -175,7 +175,7 @@ refuses (exit 1, one line per reason) when:
 
 Otherwise it squashes with the head SHA as condition, so a later push cannot slip in. It does not check that `main` is
 green; CI on `main` is followed after the merge. Tests: `test/starter/landing-boundary.test.ts` and
-`test/starter/landing-floor.test.ts` (a fake `api`, no real GitHub calls).
+`test/starter/landing-floor.test.ts` (both in the template; a fake `api`, no real GitHub calls).
 
 Later step (the guard hook lands in another lane): the hook will allow this script and still refuse `gh pr merge` and merges through `gh api` (refusal table row 28).
 

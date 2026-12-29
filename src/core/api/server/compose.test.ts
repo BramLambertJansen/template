@@ -27,9 +27,9 @@ import { createInvitationMail } from '../account/invitation-mail.ts';
 import { createAccountServices } from '../account/services.ts';
 import { composeServer, type ServerAppDeps } from './compose.ts';
 
-// Spec create-server (docs/template/specs/create-server.md), AC-2 to AC-8: composeServer(config, env, parts) with
+// Spec create-server (in the template), AC-2 to AC-8: composeServer(config, env, parts) with
 // faked parts, an env object and a buildApp that uses a core createApp. No database, no open port, no import from the
-// app. AC-1 and AC-9 are in test/rails/, AC-11 in test/rails/eslint-server-db.test.ts; AC-10 (existing tests stay
+// app. AC-1, AC-9 and AC-11 have their tests in the template; AC-10 (existing tests stay
 // green, e2e proves the real wiring in runServer) deliberately gets no test of its own.
 //
 // Choices where the spec fixes no name (the developer follows them):

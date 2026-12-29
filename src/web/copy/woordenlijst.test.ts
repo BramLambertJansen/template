@@ -9,7 +9,7 @@ import { appUiTextsNl } from './ui.nl.ts';
 import { copy, roleLabels } from './ui.ts';
 import { texts, violations, type Entry, type WordList } from './word-list.test-helper.ts';
 
-// Word list (framework §7, .claude/rules/web.md): the Dutch texts follow the same words.
+// Word list (framework §7, in the template): the Dutch texts follow the same words.
 // A label is an infinitive ("Annuleren", not "Annuleer"); no English words in the interface.
 // A new word belongs in this list, with the right alternative.
 const DUTCH: WordList = {

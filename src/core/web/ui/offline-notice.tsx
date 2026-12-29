@@ -46,7 +46,7 @@ function useConnection(): Connection {
 
 // Non-blocking notice that the network is gone and, briefly, that it is back. Announced politely via role="status", no
 // Tab stop, does not move the focus; hidden when printing. Every shell already renders it (ShellFrame); place it
-// yourself only on a screen without a shell (docs/offline-en-print.md).
+// yourself only on a screen without a shell.
 export function OfflineNotice() {
   const connection = useConnection();
   const uiTexts = useUiTexts();

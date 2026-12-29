@@ -314,6 +314,8 @@ describe('generators: output is byte-equal to before phase 2', () => {
     // component, so `newResourceBuild` follows it; was 1f174d00…7a63. The other files of the build are byte-equal.
     // CHANGED (files-english-sort): the generated sorts are `newest` and `oldest` and the item field is `createdAt`;
     // was eb6ac1de…05da.
+    // CHANGED (references an app lacks): the last line of the migration template no longer names the rulebook, which an app
+    // does not have; was 3ac1b62c…50b6. The other files of the build are byte-equal.
     expect(hashOf(built.bestanden)).toBe(GOLDEN['newResourceBuild']);
     expect(sha256(JSON.stringify([built.gates, built.declaratie]))).toBe(GOLDEN['newResourceGates']);
     expect(sha256(JSON.stringify(bestandsplan(namen('golden-items'), '20000101000000')))).toBe(
