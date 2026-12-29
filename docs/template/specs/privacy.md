@@ -286,7 +286,8 @@ n/a — no external service.
   nesting of part D under "Data changes": `account`, `sessions`, `mails` and `audit`, and in each of them exactly the keys listed there, with the values of
   A. Test: `db/tests/kit_export_me.sql` (new)
 - **privacy/AC-22** — Given an audit row of B about A, one that A wrote himself and one without an actor about A, then `app.kit_export_me()` for A gives them
-  `actor` `other` with `details` `{}` and without the ID of B, `self` with its own `details`, and `system` with `details` `{}`. Test: `db/tests/kit_export_me.sql` (new)
+  `actor` `other` with `details` `{}` and without the ID of B, `self` with its own `details`, and `system` with `details` `{}`; the export over the API shows `other` and `self` in the same
+  way. Test: `db/tests/kit_export_me.sql` (new), `test/api/me-export.int.test.ts`
 - **privacy/AC-23** — Given the same users, then the text of the result for A holds no session token, password hash, TOTP secret, backup code or address from
   `app.mail_outbox.recipient`, no name, user agent, mail or `details` of B or C and no ID of B; the ID of C is there only as `targetId` of A's own
   action. The result for B holds none of the sessions and mails of A. Test: `db/tests/kit_export_me.sql` (new)
@@ -349,10 +350,11 @@ n/a — no external service.
   - Code: `exportKern` and `exportOutput` in `src/core/shared/account/contracts.ts`, `createExportRoute` in `src/core/api/account/own-account.ts`,
     `src/api/privacy.ts`, the comment in `src/api/app.ts`. The web needs no change: `loadExport` saves the answer without reading a field.
   - Docs: R-PRIV-04 in `docs/framework.md`, `.claude/rules/api.md`, `docs/gouden-pad.md` and `starter/docs/gouden-pad.md` ("Own data in the export and
-    on deletion") take `core`, `files` and `app.kit_export_me()`; the box of the remaining contract names in `docs/english-conversion.md`.
-  - Existing tests that change, names only and no assertion weaker (R-TEST-02): `test/api/me-export.int.test.ts` and `e2e/me-export.spec.ts` (their schema of
-    the answer, `format` `2`, the keys and the values of `actor`), `test/api/files-export.int.test.ts` (key `files` and its fields) and
-    `db/tests/functies.sql` (one row more). `src/core/api/privacy/privacy.test.ts` stays: its exporter `bestanden` is a made-up name.
+    on deletion") take `core`, `files` and `app.kit_export_me()`; the box of the remaining contract names in `docs/english-conversion.md` is ticked
+    for the export, and a new open box "drop `app.export_me()` (spec privacy, OV-10)" stays until the contract PR.
+  - Existing tests that change, names and one row more in two lists, no assertion weaker (R-TEST-02): `test/api/me-export.int.test.ts` and `e2e/me-export.spec.ts` (their schema of
+    the answer, `format` `2`, the keys and the values of `actor`; the title of the masking test goes from AC-5 to AC-22), `test/api/files-export.int.test.ts` (key `files` and its fields) and
+    `db/tests/functies.sql` (one row more) and `test/rails/check-secdef.test.ts` (the exact list of definer functions per migration gets `app.kit_export_me`). `src/core/api/privacy/privacy.test.ts` stays: its exporter `bestanden` is a made-up name.
   - Update of an app: the migration comes with the kit and is green next to newer migrations of the app, because its name and version are the kit's
     ([kit-migrations](kit-migrations.md)). Changelog fragment with "Bij een update": the old and new names, for whoever reads the file with
     a program; `src/api/privacy.ts` and `test/api/files-export.int.test.ts` are seed (`.kit/starter.json`), so an app keeps `bestanden` until it takes the new names
