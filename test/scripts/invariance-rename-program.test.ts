@@ -236,6 +236,121 @@ describe('english-conversion-identifiers/AC-35: a changed key that no type knows
   });
 });
 
+describe('english-conversion-identifiers/AC-40: a key in an assignment that takes an object apart', () => {
+  const SPAN = 'src/shared/span.ts';
+  const span = lines(
+    'export interface Span {',
+    '  van: number;',
+    '  tot: number;',
+    '}',
+    'export const span: Span = { van: 1, tot: 2 };',
+    'export const spans: Span[] = [span];',
+    'export const box: { inner: Span } = { inner: span };',
+  );
+  const from = (name: string, ...rest: string[]): string =>
+    lines(`import { ${name} } from '../shared/span.ts';`, '', ...rest, 'export {};');
+  const forms = [
+    {
+      what: 'a named target',
+      file: 'src/api/named.ts',
+      code: (key: string) => from('span', 'let a = 0;', `({ ${key}: a } = span);`),
+    },
+    {
+      what: 'a shorthand target',
+      file: 'src/api/short.ts',
+      code: (key: string) => from('span', `let ${key} = 0;`, `({ ${key} } = span);`),
+    },
+    {
+      what: 'a nested pattern',
+      file: 'src/api/nested.ts',
+      code: (key: string) => from('box', 'let a = 0;', '({', `  inner: { ${key}: a },`, '} = box);'),
+    },
+    {
+      what: 'a `for … of` pattern',
+      file: 'src/api/loop.ts',
+      code: (key: string) => from('spans', 'let a = 0;', `for ({ ${key}: a } of spans) a += 1;`),
+    },
+  ];
+  let run: CliResult = { status: null, output: '' };
+
+  beforeAll(() => {
+    const dir = makeProject({
+      [SPAN]: span,
+      ...Object.fromEntries(forms.map(({ file, code }) => [file, code('van')])),
+    });
+    commit(dir, { write: Object.fromEntries(forms.map(({ file, code }) => [file, code('tot')])) }, TRAILER);
+    run = runCli(dir, rangeFromBase(dir), '--require-trailer');
+  }, SETUP_TIMEOUT);
+
+  test.each(forms)(
+    'english-conversion-identifiers/AC-40: $what that reads another property of the same type is red',
+    ({ file }) => {
+      const named = outputLines(run).filter(
+        (line) => line.includes(` ${file} A5: rename: line `) && line.includes('"van"') && line.includes('"tot"'),
+      );
+      expect(named, run.output).not.toEqual([]);
+      expect(run.status, run.output).toBe(1);
+    },
+  );
+});
+
+describe('english-conversion-identifiers/AC-40: a correct rename through an assignment or an export is green', () => {
+  const RUN = 'src/shared/run.ts';
+  const ASSIGN = 'src/api/assign.ts';
+  const SOURCE = 'src/shared/source.ts';
+  const TAKEN = 'src/shared/taken.ts';
+  const IMPORTER = 'src/api/importer.ts';
+  const runner = (failed: string): string =>
+    lines(`export const run = (): Promise<{ ${failed}: number }> => Promise.resolve({ ${failed}: 1 });`);
+  const assign = (failed: string): string =>
+    lines(
+      "import { run } from '../shared/run.ts';",
+      '',
+      'export async function count(): Promise<number> {',
+      '  let x = 0;',
+      `  ({ ${failed}: x } = await run());`,
+      '  return x;',
+      '}',
+    );
+  const taken = (pattern: string): string =>
+    lines("import { source } from './source.ts';", '', `export const { ${pattern} } = source;`);
+  const importing = (name: string): string =>
+    lines(`import { ${name} } from '../shared/taken.ts';`, `export const value = ${name};`);
+  let run: CliResult = { status: null, output: '' };
+
+  beforeAll(() => {
+    const dir = makeProject({
+      [RUN]: runner('mislukt'),
+      [ASSIGN]: assign('mislukt'),
+      [SOURCE]: lines("export const source = { naam: 'a' };"),
+      [TAKEN]: taken('naam'),
+      [IMPORTER]: importing('naam'),
+    });
+    const write = {
+      [RUN]: runner('failed'),
+      [ASSIGN]: assign('failed'),
+      [TAKEN]: taken('naam: name'),
+      [IMPORTER]: importing('name'),
+    };
+    commit(dir, { write }, TRAILER);
+    run = runCli(dir, rangeFromBase(dir), '--require-trailer');
+  }, SETUP_TIMEOUT);
+
+  test.each([
+    { what: 'a rename through an assignment of an awaited result', files: [RUN, ASSIGN] },
+    { what: 'an exported destructured name with its importer', files: [TAKEN, IMPORTER] },
+  ])('english-conversion-identifiers/AC-40: $what is green', ({ files }) => {
+    expect(
+      outputLines(run).filter((line) => files.some((file) => line.includes(` ${file} `))),
+      run.output,
+    ).toEqual([]);
+  });
+
+  test('english-conversion-identifiers/AC-40: both together exit 0', () => {
+    expect(run.status, run.output).toBe(0);
+  });
+});
+
 // The node project of this tsconfig matches no file, so nothing it should prove or rename is loaded.
 const EMPTY_PROJECT = JSON.stringify({
   compilerOptions: { module: 'ESNext', moduleResolution: 'bundler', allowImportingTsExtensions: true, noEmit: true },

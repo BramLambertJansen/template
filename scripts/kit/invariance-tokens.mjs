@@ -318,7 +318,7 @@ function lengthDifference(before, after) {
   const at = index === -1 ? Math.min(before.length, after.length) : index;
   const old = before[at];
   const next = after[at];
-  return `tokens: ${String(before.length)} ->${String(after.length)} tokens; first change at line ${String(old?.line ?? next?.line ?? 0)}: ${JSON.stringify(old?.text ?? '')} -> ${JSON.stringify(next?.text ?? '')}`;
+  return `tokens: ${String(before.length)} -> ${String(after.length)} tokens; first change at line ${String(old?.line ?? next?.line ?? 0)}: ${JSON.stringify(old?.text ?? '')} -> ${JSON.stringify(next?.text ?? '')}`;
 }
 
 /** A whole R-id inside a token (string, template, regex or JSX text; an identifier holds no hyphen). */

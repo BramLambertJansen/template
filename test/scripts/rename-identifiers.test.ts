@@ -392,6 +392,20 @@ describe('english-conversion-identifiers/AC-42: a list that the tool must refuse
   );
 
   test(
+    'english-conversion-identifiers/AC-42: a name that TypeScript cannot rename is named with its place',
+    () => {
+      // `global` is the declared name of a global augmentation: a keyword to the language service.
+      const bound = lines('export {};', 'declare global {', '  interface Own {', '    n: number;', '  }', '}');
+      const dir = makeProject({ ...base, 'src/shared/bound.ts': bound });
+      const run = runTool(dir, [{ in: 'src/shared/bound.ts', old: 'global', new: 'everywhere' }]);
+      expect(run.output).toContain('rename-identifiers: cannot rename "global" in src/shared/bound.ts:2');
+      expect(run.status, run.output).toBe(1);
+      expect(changed(dir)).toEqual([]);
+    },
+    SETUP_TIMEOUT,
+  );
+
+  test(
     'english-conversion-identifiers/AC-42: a tsconfig with errors',
     () => {
       const broken = JSON.stringify({

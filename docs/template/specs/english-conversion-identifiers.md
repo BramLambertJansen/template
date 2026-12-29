@@ -136,8 +136,10 @@ Rules of part A:
    - **Across files**, in `check:invariance` for each run of `rename` commits: TypeScript reads the code before and after
      the run. Each changed import, export and property that it can resolve must lead to the same declaration before and
      after; a key of an object, a JSX attribute and a destructuring key count for the property of the type they fill or
-     read. So `hasRole` to `isMember`, when both exist with the same type, is red. A changed property without a
-     declaration on either side (untyped data) is red too: such a change goes in a `none` commit. Changed code outside
+     read. So `hasRole` to `isMember`, when both exist with the same type, is red. A changed property access without a
+     declaration on either side (untyped data) is red too, and so is a changed key in an assignment that takes an object
+     apart (`({ naam: a } = row)`, also in `for … of`) when its type cannot be read: such a change goes in a `none`
+     commit. For a key in an object that no type knows, see the marks of `--names`. Changed code outside
      typecheck has only the rules per file; `--names` prints those files, and the reviewer reads them in full.
    - A code file that moves in a `rename` commit is red: files are renamed in phase 8, with kind `paths`.
    - A shorthand is a variable and a property, each under its own rule: `{ naam }` becomes `{ name }`, `{ naam: name }`
@@ -232,14 +234,14 @@ Part A
   then A5 is red. Test: `test/scripts/invariance-rename-program.test.ts` (the exports) and
   `test/scripts/invariance-rename.test.ts`
 - **english-conversion-identifiers/AC-40** — Given a repository with typed modules and a run of `rename` commits, when an
-  import or a property (access, object key, destructuring key) goes to another existing name of the same type, when an
+  import or a property (access, object key, destructuring key, also in an assignment) goes to another existing name of the same type, when an
   exporter and an importer pair two names differently, or when a property on untyped data changes, then
-  `check:invariance` is red and names the place; the output of the tool on the same repository, a re-export and a file
+  `check:invariance` is red and names the place; the output of the tool on the same repository, a re-export, an exported destructured name and a file
   outside typecheck are green, and `--names` prints that last file. Test: `test/scripts/invariance-rename-program.test.ts`
 - **english-conversion-identifiers/AC-41** — Given a `rename` commit, when a code file moves, also without a change in it,
   or when git cannot read a side of a file, then `check:invariance` is red. Test: `test/scripts/invariance-cli.test.ts`
 - **english-conversion-identifiers/AC-42** — Given a list that the tool must refuse (rule 2: both `value` and `in`, two
-  names for one place, a place that has to stay, a `tsconfig` with errors), when the tool runs, then it exits 1 or 2, says
+  names for one place, a place that has to stay, a name that TypeScript cannot rename, a `tsconfig` with errors), when the tool runs, then it exits 1 or 2, says
   why and writes no file. Test: `test/scripts/rename-identifiers.test.ts`
 - **english-conversion-identifiers/AC-43** — Given the reviewer, when the role gate judges
   `pnpm check:invariance <range> --names`, then it allows it. Test: `test/hooks/rolhek-lezen.test.ts`
@@ -324,6 +326,8 @@ Withdrawn
 | The language service misses a reference | Typecheck is red; the place is edited by hand in the `rename` commit, and A5 judges it too | n/a |
 | Untyped data (`JSON.parse`, an index signature, a mock) holds the old property | On the list of rule 3; typecheck does not see it | n/a |
 | Merged objects get the same key twice after a rename | Typecheck sees it for typed literals, not for a spread; `--names` marks a new name that the file already used as a property | n/a |
+| A new name already exists on a base type, or comes in through `export *`, in a file that does not change | No check sees it when the types match; the reviewer searches each new name of a member or export that others extend | n/a |
+| A changed key in an object passed to a generic parameter (`Object.assign(row, { van: 1 })`) or in one without any expected type | Such an object takes its type from itself, so no check or mark sees a wrong name; the list of rule 3 and the reviewer do | n/a |
 | One old property name on two types needs two new names in one file | A5 is red; the PR picks one new name for both, or renames one of them in a later part | n/a |
 | A name read as text without a test that fails when one side moves | The tester adds that test before the rename (parts B to E) | n/a |
 | The message helpers in `scripts/kit/parser-keywords.mjs` (`fout`, `meld`) | That list follows in the same PR; the literals of `.kit/parser-keywords.json` stay | n/a |
@@ -357,7 +361,7 @@ Withdrawn
 
 ## Test plan
 
-- Part A: the tester writes the red tests of AC-2, AC-3, AC-6 to AC-8, AC-32 to AC-35 and AC-37 to AC-39, then the
+- Part A: the tester writes the red tests of AC-2, AC-3, AC-6 to AC-8, AC-32 to AC-35 and AC-37 to AC-43, then the
   build. The PR shows a dry run on `test/security/resources.ts` and the replay of the name check on the last 120 merges.
 - Parts B to G, in the PR body: the list of names, the list of rule 3 with a decision per line, the output of D4 with
   `--names` and a reason per mark, and `pnpm check:language --count` before and after. The reviewer reads

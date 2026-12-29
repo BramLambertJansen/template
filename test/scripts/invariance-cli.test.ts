@@ -718,6 +718,14 @@ describe('english-conversion-identifiers/AC-41: a moved or unreadable code file 
   });
 });
 
+test('english-conversion-tools/AC-14: a change in the number of tokens is printed as `5 -> 6 tokens`', () => {
+  const dir = makeRepo({ 'src/a.ts': 'const a = 1;\n' }, []);
+  commit(dir, { write: { 'src/a.ts': 'const a = -1;\n' } }, 'Invariance: comments');
+  const run = runCli(dir, rangeFromBase(dir));
+  expect(run.output).toContain('tokens: 5 -> 6 tokens; first change at line 1: ');
+  expect(run.status, run.output).toBe(1);
+});
+
 describe('english-conversion-identifiers/AC-41: a broken Prettier config is an error, not an unformatted file', () => {
   // A file that does not parse fails when it is read; a bad value fails only when Prettier formats with it.
   test.each([

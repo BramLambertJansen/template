@@ -7,7 +7,7 @@ import { existsSync, mkdtempSync, realpathSync, rmSync, symlinkSync } from 'node
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import ts from 'typescript';
-import { namesIn } from './identifiers.mjs';
+import { isShorthand, namesIn } from './identifiers.mjs';
 import { loadProjects } from './rename-project.mjs';
 
 /** @typedef {import('./identifiers.mjs').Name} Name */
@@ -73,24 +73,76 @@ function specified(node, checker) {
     : checker.getSymbolAtLocation(node.propertyName ?? node.name);
 }
 
+/** The type of one element of an array pattern. @param {ts.Type | null | undefined} type @param {number} index @param {ts.TypeChecker} checker */
+function elementType(type, index, checker) {
+  if (type === null || type === undefined) return type;
+  const element = type.getProperty(String(index));
+  return element === undefined ? type.getNumberIndexType() : checker.getTypeOfSymbol(element);
+}
+
+/** The type of a nested pattern under a key of an outer one. @param {ts.PropertyAssignment} node @param {ts.TypeChecker} checker @returns {ts.Type | null | undefined} */
+function memberType(node, checker) {
+  const outer = readType(node.parent, checker);
+  if (outer === null || outer === undefined) return outer;
+  const [property] = propertiesOf(outer, node.name.getText());
+  return property === undefined ? undefined : checker.getNonNullableType(checker.getTypeOfSymbol(property));
+}
+
+/**
+ * For an object or array literal that takes a value apart (left of `=`, the initializer of `for … of`, or nested in one):
+ * the type it reads, undefined when that cannot be read. Null for a literal that builds a value.
+ * @param {ts.Node} node @param {ts.TypeChecker} checker
+ * @returns {ts.Type | null | undefined}
+ */
+function readType(node, checker) {
+  const parent = node.parent;
+  if (ts.isBinaryExpression(parent) && parent.operatorToken.kind === ts.SyntaxKind.EqualsToken && parent.left === node)
+    // Inside a pattern the right side is a default, and the value comes from the pattern around it.
+    return readType(parent, checker) ?? checker.getTypeAtLocation(parent.right);
+  if (ts.isForOfStatement(parent) && parent.initializer === node)
+    return checker.getTypeAtLocation(parent.expression).getNumberIndexType();
+  if (ts.isArrayLiteralExpression(parent))
+    return elementType(
+      readType(parent, checker),
+      parent.elements.indexOf(/** @type {ts.Expression} */ (node)),
+      checker,
+    );
+  if (ts.isSpreadElement(parent) || ts.isSpreadAssignment(parent))
+    return readType(parent.parent, checker) === null ? null : undefined;
+  return ts.isPropertyAssignment(parent) && parent.initializer === node ? memberType(parent, checker) : null;
+}
+
+/**
+ * The property of the type that a key in an object fills or, in an assignment, reads. Without such a type a key that
+ * builds a value is its own declaration; one that reads has none.
+ * @param {Name} node @param {ts.ObjectLiteralExpression} literal @param {ts.TypeChecker} checker
+ */
+function keySymbols(node, literal, checker) {
+  const read = readType(literal, checker);
+  if (read !== null) return propertiesOf(read, node.text);
+  const filled = propertiesOf(checker.getContextualType(literal), node.text);
+  const own = checker.getSymbolAtLocation(node);
+  return filled.length > 0 || own === undefined ? filled : [own];
+}
+
 /**
  * What a name stands for: a key, attribute or destructuring key counts for the property of the type it fills or reads.
- * @param {Name} node @param {ts.TypeChecker} checker
+ * A shorthand stands for that property on side 0 and for its variable on side 1.
+ * @param {Name} node @param {0 | 1} side @param {ts.TypeChecker} checker
  * @returns {readonly ts.Symbol[]}
  */
-function symbolsOf(node, checker) {
+function symbolsOf(node, side, checker) {
   const parent = node.parent;
   if (ts.isImportSpecifier(parent) || ts.isExportSpecifier(parent)) {
     const symbol = specified(parent, checker);
     return symbol === undefined ? [] : [symbol];
   }
-  if (ts.isBindingElement(parent) && ts.isObjectBindingPattern(parent.parent))
+  if (ts.isBindingElement(parent) && (parent.propertyName === node || (side === 0 && isShorthand(node))))
     return propertiesOf(checker.getTypeAtLocation(parent.parent), node.text);
   if (ts.isJsxAttribute(parent)) return propertiesOf(checker.getContextualType(parent.parent), node.text);
+  if (ts.isObjectLiteralExpression(parent.parent)) return keySymbols(node, parent.parent, checker);
   const own = checker.getSymbolAtLocation(node);
-  if (!ts.isObjectLiteralExpression(parent.parent)) return own === undefined ? [] : [own];
-  const filled = propertiesOf(checker.getContextualType(parent.parent), node.text);
-  return filled.length > 0 || own === undefined ? filled : [own];
+  return own === undefined ? [] : [own];
 }
 
 /**
@@ -105,9 +157,9 @@ function isUnknownKey(node, checker) {
   return type !== undefined && propertiesOf(type, node.text).length === 0;
 }
 
-/** The declarations a name leads to, through every alias. @param {Tree} tree @param {Name} node @param {Project} project */
-function declarationsOf(tree, node, { checker }) {
-  const found = symbolsOf(node, checker).flatMap((symbol) => {
+/** The declarations a name leads to, through every alias. @param {Tree} tree @param {{ node: Name, side: 0 | 1 }} name @param {Project} project */
+function declarationsOf(tree, { node, side }, { checker }) {
+  const found = symbolsOf(node, side, checker).flatMap((symbol) => {
     const target = symbol.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(symbol) : symbol;
     return target.declarations ?? [];
   });
@@ -180,8 +232,8 @@ function fileDifferences(trees, analysis, mapped) {
     for (const name of analysis.shared) {
       const { was, is } = nodesOf({ before, after }, trees, { analysis, name });
       const sides = {
-        old: declarationsOf(trees.old, was, before.project),
-        next: declarationsOf(trees.next, is, after.project),
+        old: declarationsOf(trees.old, { node: was, side: name.side }, before.project),
+        next: declarationsOf(trees.next, { node: is, side: name.side }, after.project),
       };
       const difference = meaningDifference(sides, mapped, name);
       if (difference !== null) found.add(difference);
