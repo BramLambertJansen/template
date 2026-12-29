@@ -66,7 +66,7 @@ n/a — no new route and no new error code. Behavior that changes on existing pa
 | Method | Path | Permission | Error codes |
 |---|---|---|---|
 | POST | `/api/auth/two-factor/verify-totp` | Better Auth (two_factor cookie or session) | used code: 401 `INVALID_CODE`, equal to a wrong code (web: `INVALID_TOTP`) |
-| POST | `/api/me/email/bevestigen` | `me:update` | the same token a second time: 409 `EMAIL_LINK_INVALID` |
+| POST | `/api/me/email/confirm` (until eigen-account/AC-50 `/api/me/email/bevestigen`) | `me:update` | the same token a second time: 409 `EMAIL_LINK_INVALID` |
 | * | `/api/auth/*` | unchanged | none; every JSON response without a property `token` |
 
 Error order on `verify-totp`: the existing before steps (rejected session, lifecycle, `trustDevice`) first, then the claim, then
@@ -75,7 +75,7 @@ digits; there is no user ID (no valid two_factor challenge and no session); or t
 without an HTTP request, see OV-3). User ID: at login the value of the two_factor challenge (via the signed cookie,
 like `account-lifecycle.ts`), with a session the user of that session.
 
-On `/api/me/email/bevestigen`, each step without a claim on failure (`EMAIL_LINK_INVALID`):
+On `/api/me/email/confirm`, each step without a claim on failure (`EMAIL_LINK_INVALID`):
 
 1. shape: exactly three segments and a signature of exactly 43 characters from `[A-Za-z0-9_-]` (the length of HS256 in
    base64url, checkable without a secret); that way a truncated link does not burn the full one;
@@ -125,7 +125,7 @@ n/a — no new external service; the spec only changes the check of existing TOT
   again, then 409 `EMAIL_LINK_INVALID` and after both attempts there is exactly one mail 2 at the new address. The same applies
   to another spelling of the signature of that token (last character with different unused bits).
   Test: `test/auth/eenmalig.int.test.ts`
-- **inloggat-dichten/AC-7** — Given link 1, when two confirmations arrive at the same time, then one answers `{ stap: 'oud' }`,
+- **inloggat-dichten/AC-7** — Given link 1, when two confirmations arrive at the same time, then one answers `{ step: 'old' }`,
   the other 409, and mail 2 is sent once. Test: `test/auth/eenmalig.int.test.ts`
 - **inloggat-dichten/AC-8** — Given the flows login without TOTP, login with TOTP, `GET /api/auth/get-session` and
   `/change-password`, when they succeed, then no JSON response contains a property `token` at any depth, and the

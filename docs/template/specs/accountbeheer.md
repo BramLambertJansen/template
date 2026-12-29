@@ -218,7 +218,7 @@ The feature itself has no migration; reverting the PR removes it.
 | GET | `/api/accounts?cursor=` → `{ items, nextCursor }` | `accounts:read` | `FORBIDDEN`, `MFA_REQUIRED` |
 | POST | `/api/accounts/invite` `{ name, email, role }` | `accounts:invite` | `ALREADY_EXISTS`, `VALIDATION`, `FORBIDDEN`, `MFA_REQUIRED` |
 | POST | `/api/accounts/:id/reinvite` | `accounts:invite` | `NOT_FOUND`, `ALREADY_ACTIVE`, `FORBIDDEN`, `MFA_REQUIRED` |
-| POST | `/api/dev/login-as` `{ rol }` | only `APP_ENV=local`, otherwise 404 | `NOT_FOUND` |
+| POST | `/api/dev/login-as` `{ role }` → 204 (until AC-61 `{ rol }`) | only `APP_ENV=local`, otherwise 404 | `NOT_FOUND`, `VALIDATION`, `CSRF_REJECTED` |
 
 - **Invitation (owner decision):** `invite` creates the account right away (status `invited`, `emailVerified` only after setting) and sends
   through Better Auth a link to set the password (valid for 7 days). The public `/api/auth/request-password-reset` is closed
@@ -391,6 +391,15 @@ Recovery of any account with `account:recover`:
 - **accounts/AC-59** — Given that script with local database URLs on a closed port, a local `APP_ORIGIN` and `SMTP_URL`, and `MAIL_FROM=not-an-address`, then exit code 1 and
   stderr is only the `MAIL_FROM` text with `account:recover` as the name. Test: `test/scripts/account-recover.test.ts`
 
+English field of the dev login (ADR 0116; hard switch, as eigen-account OV-10):
+
+- **accounts/AC-61** — Given an app with a dev login, when `POST /api/dev/login-as` gets `{ role: 'admin' }`, then it answers 204 with the cookies of the dev login,
+  which was called with `admin`. Test: `src/core/api/http/dev-login.test.ts`
+- **accounts/AC-62** — Given that app, when the body is `{ rol: 'admin' }` or `{ role: 'admin', rol: 'admin' }`, then 400 `VALIDATION`, no cookie, and the dev login
+  is not called. Test: `src/core/api/http/dev-login.test.ts`
+- **accounts/AC-63** — `devLoginAs('user')` of the API client sends exactly the body `{"role":"user"}` to `/api/dev/login-as`.
+  Test: `src/core/web/lib/api-client-dev-login.test.ts` (new)
+
 ## Edge cases
 
 | Situation | Behaviour | Error code |
@@ -471,6 +480,16 @@ Recovery of any account with `account:recover`:
     update": the new command and its line in `package.json`.
   - Specs `production-database-guard`, `starter-hollow-scripts`, `audit-log`, `eigen-account` and `accountbeheer-uitbreiding`, and ADR 0043 and 0113, name the command
     (done with this spec). No new ADR: the decision to recover through a command and not a screen is ADR 0113 point 6.
+- **English field of the dev login (AC-61 to AC-63)**, ultra (a login path and the text of a rule): `devLoginHandler` in `src/core/api/http/create-app.ts` and
+  `devLoginAs` in `src/core/web/lib/api-client.ts`. `src/core/api/dev/` and the role switcher in `src/web/dev/` do not change: they pass a role, not the body.
+  - `docs/framework.md` R-EXC-05: `{ rol: 'user' | 'admin' }` becomes `{ role: 'user' | 'admin' }` and nothing else (OV-6). ADR 0043 point 13 keeps the name of
+    its time.
+  - Existing tests that change, only the key in the body (R-TEST-02): `dev-login.test.ts` and `dev-login-roles.test.ts` in `src/core/api/http/`,
+    `src/core/api/server/compose.test.ts`, `test/auth/dev-login.int.test.ts`, `test/auth/roles-register.int.test.ts` and `e2e/accounts.spec.ts`. Their
+    refusal cases must take the new key too; with `rol` they would be refused for the wrong reason and prove nothing.
+  - Update of an app: only an own script that calls the route locally sends `role`. In production the route does not exist, so no deploy step.
+  - In the same PR two leftover Dutch words in comments and one in a test helper, without an effect on behavior: `src/core/api/auth/invitations.ts` (status `invited`) and
+    `src/core/web/account/testing.tsx` ("login screen"; no test reads that text).
 
 ## Out of scope
 
@@ -508,6 +527,7 @@ and re-encrypting TOTP secrets (`docs/plans/backlog/second-factor-reencryption.m
   - The unit file runs the script as a process with its own complete environment, like `test/scripts/mail-target.test.ts`, so it needs no database.
   - Proof of the move: AC-29 to AC-46 and `test/auth/roles.int.test.ts` stay green with unchanged assertions. The races of AC-41 and AC-43 are not repeated: it is the
     same code.
+- **English field of the dev login (AC-61 to AC-63):** a separate tester writes them first; `test/auth/dev-login.int.test.ts` proves the login on the real database.
 
 ## Open questions
 
@@ -523,3 +543,5 @@ The owner's earlier decisions are under Routes and error codes and Reuse and UX.
   localhost. Recommendation: not in this PR; the person sees the wrong link at once and runs the command again with the right `APP_ORIGIN`.
 - **OV-5** — Must the audit row of `account:recover` say who ran it and why? The database only knows `app_migrator`, and a typed name proves nothing.
   Recommendation: no; the operator notes it outside the app (runbook). Built that way; adding it later needs a migration.
+- **OV-6** — R-EXC-05 names only `user` and `admin`, while the dev login takes every role of the registry (rollenregister/AC-15). Correct that in the PR that
+  renames the field, or only rename? Recommendation: only rename. The rest widens the text of an exception, so it deserves a change of its own.
