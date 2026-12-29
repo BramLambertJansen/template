@@ -10,7 +10,7 @@ namespace: agent-samenvoegen
 Work reaches `main` without manual work by the owner: the agent works under the owner's account, the merge script merges
 a PR without an owner path when the checks are green, and the owner merges a PR with an owner path with one click
 (ADR 0093). Besides the path table the script looks at one piece of content: a changed status line of a spec is always
-an owner decision (AC-12, decision B1).
+an owner decision (AC-12, decision B1). There is no exception by date: the owner lands every PR on an owner path (AC-18, AC-19).
 
 ## Roles and who sees what
 
@@ -46,6 +46,33 @@ No UI. Output in Dutch, as now: on success the existing closing lines (`slotRege
 sample line), on a reason exit 1 with `No merge (ADR 0069):` and one line per reason. Reuse: `padNiveau`,
 `samengevoegd`, `afgeleid` and `globMatch` from `rails/hooks/lib/padtabel.mjs`; `prRedenen`, `checkRedenen`, `mainRedenen`,
 `alle` and `bestandOp` in the merge script stay.
+
+## What refuses and what lands (binding for AC-18 and AC-19)
+
+From 17 December 2026 a temporary exception with an end date let the main session land an owner path and a changed spec status line. The PR
+of ticket 36 removes it from the script, the rules and the tests; the rule ends when that PR lands, also before that date. What the script
+gave from that date on, it now always gives. The table is the output of `landRedenen` in the template on a PR where everything else passes, in this order.
+**Path** is `touches a protected path (…)`, **status** `changes the status line of a spec (…)`, **floor** `touches a floor file (…)`,
+**test** `deletes a test (…)` and **settings** `changes settings, hooks or workflows (…)`, each followed by `: the owner lands it`.
+
+| Path class | Example | Reasons |
+|---|---|---|
+| Rules and agent instructions outside `.claude/` | `AGENTS.md`, `docs/framework.md`, `docs/operations/agent-doorloop.md` | path |
+| Core, auth and database | `src/core/api/auth/x.ts` (example), `db/init/x.sql` (example), `db/migrations/1_x.sql` (example) | path |
+| Dependencies, tools and images | `package.json`, `mise.toml`, `compose.yaml` | path |
+| Scripts and tests that are no floor file | `scripts/x.mjs` (example), `src/x.test.ts` (example) | path |
+| An ADR, or a spec without a changed status line | `docs/template/adr/x.md` (example) | path |
+| A spec with a changed status line (AC-12) | `docs/template/specs/x.md` (example) | path, status |
+| The same in an app, where the text of a spec is free | `docs/specs/x.md` (example) | status |
+| A floor file (AC-14 a) | `scripts/kit/floor.mjs` | path, floor |
+| A deleted test (AC-14 b) | `src/web/x.test.ts` (example) | path, test |
+| Settings, hooks, workflows, lefthook (AC-14 c) | `.claude/settings.json`, `.github/x` (example), `rails/hooks/a.mjs` (example), `lefthook.yml` | path, settings |
+
+What keeps landing through `pnpm pr:merge`, with every other condition met:
+
+- a PR without an owner path, such as `src/web/x.tsx` (example) or `docs/plans/a.md` (example), without a notice;
+- a docs-only PR without an owner path that answers `refused then retried: not measured` (ADR 0123, signal-answers/AC-17), with its notice;
+- a PR that changes only the text of skills on `ownSkills` plus one new changelog fragment (ADR 0129, spec land-own-skills), with its notice.
 
 ## Acceptance criteria
 
@@ -135,9 +162,8 @@ sample line), on a reason exit 1 with `No merge (ADR 0069):` and one line per re
   already an owner path, so there only a second reason is added. An unreadable list gives only the reason of AC-3.
   `specStatusGeraakt` is in `scripts/kit/merge-door.mjs`, which imports only built-in Node modules and
   `rails/hooks/lib/padtabel.mjs` (so that `feiten.mjs pad` also works without the toolchain). Test:
-  `test/scripts/merge-specstatus.test.ts`. (Temporary exception, owner decision 2026-12-17: before 2027-01-01 00:00 UTC
-  `pnpm pr:merge` does not refuse on this AC or on an owner path; AC-14 and AC-15 still refuse; see
-  `docs/operations/agent-doorloop.md`, "Temporary exception".)
+  `test/scripts/merge-specstatus.test.ts`. (History: a temporary exception, owner decision 2026-12-17, lifted this reason and
+  the owner path; ticket 36 removed it, AC-18.)
 - **agent-samenvoegen/AC-13** — Who merges, per path: `node scripts/kit/feiten.mjs pad <pad>` appends to the existing line
   `, merge eigenaar` or `, merge hoofdsessie`, using the same function as the merge script (`beschermdPad`, moved to
   `scripts/kit/merge-door.mjs`; the merge script still exports it). Everything comes from the path table in the worktree
@@ -167,7 +193,7 @@ sample line), on a reason exit 1 with `No merge (ADR 0069):` and one line per re
   `changes settings, hooks or workflows (<paden>): the owner lands it`.
   An unreadable file list (`null`), a floor list that is `null` or has shape errors (`floorShape` of
   `scripts/kit/floor.mjs`) gives only `the files of the PR or the floor list on main cannot be read: the owner lands it`.
-  A PR without such a path gives no reason. (b) looks at whole files only: a test case removed or skipped inside a file
+  These reasons come next to that of the path check, never in its place (AC-18). A PR without such a path gives no reason. (b) looks at whole files only: a test case removed or skipped inside a file
   that stays is left to the role gate (R-ROLE-03) and the review, because reading test cases from a patch would be a
   regex over source (R-CODE-01). Test: `test/scripts/pr-merge-vloer.test.ts`
 - **agent-samenvoegen/AC-15** — Head check (lesson #1517): `reviewRedenen(head, branch, namen)` gives no reason when
@@ -177,18 +203,18 @@ sample line), on a reason exit 1 with `No merge (ADR 0069):` and one line per re
   its files with it; the matcher is `headPackages` there, signal-answers/AC-4) and `<head7>` the first seven characters of `head`; otherwise
   `no review package for the head <head7> on <branch>: review this head first (#1517)`. A package of an older head, of
   another branch, a missing folder or an invalid head (not 40 lowercase hex characters) gives the reason. Test: `test/scripts/pr-merge-vloer.test.ts`
-- **agent-samenvoegen/AC-16** — `landRedenen(api, { repo, nummer, head, nu, branch, pakketten })` is what `main()` runs
+- **agent-samenvoegen/AC-16** — `landRedenen(api, { repo, nummer, head, branch, pakketten })` is what `main()` runs
   (through `landVerdict`, signal-answers/AC-17):
-  the reasons of `beoordeelMerge` (AC-3, AC-4, AC-12) plus those of AC-14, the `own skills:` reason of spec land-own-skills and those of AC-15, in that order, and the notes of
-  `beoordeelMerge`. For AC-14 it reads the tip of main, the files of the PR (all pages, as AC-3) and `.kit/floor.json` on
+  the reasons of `beoordeelMerge` (AC-3, AC-4, AC-12) plus those of AC-14, the `own skills:` reason of spec land-own-skills and those of AC-15, in that order. `beoordeelMerge`
+  returns only `redenen`; `notities` holds only the notice of spec land-own-skills and is absent without one. For AC-14 it reads the tip of main, the files of the PR (all pages, as AC-3) and `.kit/floor.json` on
   that tip once each; an unreadable tip or a read error gives the unreadable reason of AC-14. `beoordeelMerge` keeps its
-  own reads and does not change, so that its tests stay as they are. The reasons of AC-14 and AC-15 are added also when
+  own reads. The reasons of AC-14 and AC-15 are added also when
   `beoordeelMerge` stops early (invalid HEAD, unreadable tip, wrong mode). In AC-14 a list item without `filename` makes
   the list unreadable, as in AC-3. `main()` passes as `branch` the output of `branchVan` (exported from
   `scripts/kit/reviewpakket.mjs`: the short branch name, `detached` when there is none or it cannot be read) and as
   `pakketten` the names in `.reviewpakket/` of the worktree, or `[]` on any read
-  error (`pakketNamen`, exported from `scripts/kit/reviewpakket.mjs`). The temporary exception (`TIJDELIJK_TOT`) never lifts a reason of AC-14 or AC-15: they hold also while it is
-  active. `landVerdict` adds, after these, the reasons of signal-answers/AC-10 (the Signals answers in the PR
+  error (`pakketNamen`, exported from `scripts/kit/reviewpakket.mjs`). Nothing lifts a reason; only the skill texts of spec land-own-skills
+  drop out of the two reasons named there. `landVerdict` adds, after these, the reasons of signal-answers/AC-10 (the Signals answers in the PR
   description), and `mergeVerdict` after those the route reason of minimum-route/AC-2, the verdict reason of reviewer-verdict/AC-13 and the thread rule of github-route/AC-11. Any reason: no write action. Test: `test/scripts/pr-merge-vloer.test.ts`
 - **agent-samenvoegen/AC-17** — Preflight (ticket 12, P15, B6): `pnpm pr:preflight` (`scripts/kit/pr-preflight.mjs`)
   says before the PR exists what the owner must land. It reads the committed changes of the branch against
@@ -213,13 +239,27 @@ sample line), on a reason exit 1 with `No merge (ADR 0069):` and one line per re
   the lines of the last two; with `ultra` the third becomes `lands: the owner (route ultra)` and after the fourth and its
   lines comes `route ultra: the owner lands it`. Any other argument list is refused with exit 1.
   It exits 0 with every conclusion, and no hook or CI job runs it. Only with a body file after the route does it refuse:
-  exit 1 on growth that the body does not declare (in the template), a brief that `check:brief` refuses, a body file it cannot read or a `gates.json` it cannot judge (spec pr-body-preflight). It does not apply the
-  temporary exception (`TIJDELIJK_TOT`), writes nothing and calls no network. Without a readable `origin/main`, merge
+  exit 1 on growth that the body does not declare (in the template), a brief that `check:brief` refuses, a body file it cannot read or a `gates.json` it cannot judge (spec pr-body-preflight). It writes nothing and calls no network. Without a readable `origin/main`, merge
   base, path table or `git diff` it prints nothing on stdout and one line with the cause on stderr, and exits 1, so no
   output never means "nothing for the owner". It reads the path table through the same loader in
   `scripts/kit/merge-door.mjs` as `feiten.mjs pad`, so there is no second copy; the output and errors of
   `feiten.mjs pad` do not change. The merge script on `main` stays leading. Test:
   `test/scripts/pr-preflight.test.ts`
+- **agent-samenvoegen/AC-18** — Every owner path is refused (ticket 36): on a fake API where every other condition passes, `landRedenen` gives
+  for each example in the table above exactly the reasons of its row, in that order, and no `notities`, with the real `.claude/gates.json` as path table (the fixture
+  `nieuw()` of `test/rails/padtabel-kit.ts` protects fewer paths); for the app row with the same table without `onderhoud`. For `src/web/x.tsx` (example) and `docs/plans/a.md` (example) it gives `{ redenen: [] }`. A PR with an owner path that fails another
+  condition too (a red required check, draft, another head, a fork, a red `main`) gives both reasons from `beoordeelMerge` in the order of AC-4;
+  with an unreadable file list `beoordeelMerge` gives only the reason of AC-3, in another mode only that of the mode. Test: `test/scripts/pr-merge-owner-path.test.ts`
+- **agent-samenvoegen/AC-19** — The clock does not matter (ticket 36). (a) `scripts/kit/pr-merge.mjs` has no export `TIJDELIJK_TOT` or
+  `tijdelijkActief`. `mergeVerdict` called with a leftover key `nu` of 2026-12-31T23:59:59Z, of
+  2027-01-01T00:00:00Z or without the key gives equal results, for `package.json` (path) and for the docs-only PR with "not measured" (lands with the notice of
+  signal-answers/AC-17). (b) The script itself, run as `node scripts/kit/pr-merge.mjs 7` in a temporary repository with a fake `gh` first on `PATH` and
+  the clock of the process fixed on each of those two moments: with `package.json` it exits 1, prints the path reason and no notice and sends no `PUT`; with
+  `docs/plans/a.md` (example) it exits 0 and sends one `PUT`. Test: `test/scripts/pr-merge-clock.test.ts`
+- **agent-samenvoegen/AC-20** — No rule promises the exception (ticket 36): `AGENTS.md`, `docs/framework.md` and
+  `docs/operations/agent-doorloop.md` hold no `temporary exception` (any letter case; a line break, a run of spaces or a backtick between the words does not hide it), `TIJDELIJK_TOT` or `tijdelijkActief`, and the line of `AGENTS.md` that starts with `- Spec status:`
+  holds `Only the owner merges, except a PR without an owner path`. Texts that tell what was true (specs, ADRs, plans, the changelog) may name it as
+  history. Test: `test/rails/landing-rule-docs.test.ts`
 
 ## Edge cases
 
@@ -246,7 +286,12 @@ sample line), on a reason exit 1 with `No merge (ADR 0069):` and one line per re
 | Mode `eigenaar` or no `merge` in the worktree | `feiten.mjs pad`: always `merge eigenaar (modus)` (AC-13) | n/a |
 | A floor test renamed to another test name | touches a floor file via `previous_filename` (AC-14 a) | n/a |
 | A test file renamed to another test file | not a deleted test (AC-14 b); the path check decides | n/a |
-| A test deleted while the temporary exception is active | refused all the same (AC-16) | n/a |
+| A test deleted, on any date | two reasons: the owner path and the deleted test (AC-18) | n/a |
+| An ADR or another owner-path document as ADR 0123 defines documents (`isDocument`), with "not measured" answered | only the reason of the path check: a refused PR gets no second reason from the Signals answers (AC-18, signal-answers/AC-17) | n/a |
+| `docs/operations/a.md` (example) with "not measured" answered | two reasons: the path check, and that of signal-answers/AC-16, because that folder is no document in ADR 0123 | n/a |
+| A caller still passes `nu` | ignored (AC-19) | n/a |
+| The PR of ticket 36 itself | ultra and a floor file: the owner lands it | n/a |
+| A branch from before that PR | the rule counts from the landing, not from the branch: first merge `main` into it, then `pnpm pr:merge` | n/a |
 | A commit pushed after the review package | the package names an older head: refused until a fixdiff package of the new head exists (AC-15) | n/a |
 | A review package made but no review run | refused: no recorded reviewer verdict (reviewer-verdict/AC-12), except the docs-only relief of reviewer-verdict/AC-15; the package itself proves only that the head was packaged | n/a |
 | Two heads with the same first seven characters | counted as the same head; the merge itself passes the full SHA (`sha=`), so GitHub still refuses another head | n/a |
@@ -293,9 +338,8 @@ sample line), on a reason exit 1 with `No merge (ADR 0069):` and one line per re
 - AC-14 to AC-16 (ticket 09 of the framework refactor, guard part; owner decisions 2026-12-19): `scripts/kit/pr-merge.mjs`
   (imports `scripts/kit/floor.mjs` and `scripts/kit/reviewpakket.mjs`), `scripts/kit/reviewpakket.mjs` (exports
   `branchVan`, `pakketSlug` and `pakketNamen`; its output does not change), `.claude/skills/opleveren/SKILL.md` (withdrawn) (step 4,
-  owner approval 2026-12-19), `docs/operations/agent-doorloop.md` ("Temporary exception": these refusals are never
-  lifted), `AGENTS.md` and `docs/framework.md` R-REPO-01 (the temporary exception no longer covers "any PR"), the AC-12
-  parenthetical above, ticket `docs/plans/backlog/framework-refactor-tickets/09-merge-without-prompt.md`. Existing tests of
+  owner approval 2026-12-19), `docs/operations/agent-doorloop.md`, `AGENTS.md` and `docs/framework.md` R-REPO-01 (then:
+  the temporary exception does not cover these refusals; its text is gone since ticket 36), ticket `docs/plans/backlog/framework-refactor-tickets/09-merge-without-prompt.md`. Existing tests of
   `beoordeelMerge` do not change: the new refusals are in `hardeRedenen` and `reviewRedenen`, combined in `landRedenen`.
   Not in this PR: removing the `ask` rule on `pnpm pr:merge` in `.claude/settings.json`; that is a lever and waits for
   the starting measurements (ticket 07).
@@ -313,6 +357,20 @@ sample line), on a reason exit 1 with `No merge (ADR 0069):` and one line per re
   decision PR: the words "beschermd pad" in the messages of the role gate (`rails/hooks/**`) and the `merge` sentence in the
   `$comment` of `.claude/gates.json` (which does not yet name the spec status). ADR 0093 does not change: decision B1 is in OV-5
   and in this spec.
+- AC-18 to AC-20 (ticket 36; route ultra, a floor file and what guards the work; owner's yes on the plan card of 2026-12-29):
+  - `scripts/kit/pr-merge.mjs`: gone are `TIJDELIJK_TOT`, `tijdelijkActief`, the parameter `nu` of `beoordeelMerge`, `landRedenen`, `landVerdict` and `mergeVerdict`,
+    `nu: new Date()` in `main()`, the variable `uitzondering` with its notices, and the split in `padOordeel`, which existed only for the exception (`padRedenen` takes
+    `excused` and gives the same reasons in the same order). The two `TEMPORARY EXCEPTION` comment blocks and each clause in a comment that names it go.
+    `reliefAllowed` stays: the own-skills notice still ends the "not measured" relief. The reason of signal-answers/AC-16 loses
+    `without a lifted owner path or spec status line`. New names are English; other Dutch names stay as they are (another PR translates them).
+  - `scripts/kit/pr-preflight.mjs`: the clause on the temporary exception in the header comment.
+  - `.kit/floor.json` and spec floor-list AC-5: three titles (Test plan). `pnpm check:floor` needs the three `Floor-drop:` lines.
+  - `AGENTS.md`, `docs/framework.md` R-REPO-01, `docs/operations/agent-doorloop.md` (the section "Temporary exception" goes), the plan, tickets 36 and 09 and row 36 of the ticket `README.md`, a changelog fragment.
+    The comments in `test/scripts/pr-merge-vloer.test.ts` and `test/scripts/pr-merge-not-measured.test.ts` that name the renamed test file follow.
+  - Corrected with this spec: minimum-route, reviewer-verdict, signal-answers, land-own-skills, floor-list and rolhek-leerpunten-bundel; ADR 0123 point 4 and ADR 0126 point 5
+    with a `Revised:` line. Spec floor-gate names another temporary exception, that of ticket 32: no change.
+  - No new ADR: a check that refuses more needs none (R-PRIN-09), and no accepted decision changes: the exception had an end date from the start (D25).
+  - Checks: `pnpm check:floor`, `pnpm ratchet`, `pnpm typecheck`, `pnpm lint`. No migration, permission, table or policy.
 - After the merge, by the main session with approval in the question prompt: `scripts/github-ruleset.sh BramLambertJansen/template`
   (removes the bypass of the trial and the review by a code owner from the ruleset).
 
@@ -323,6 +381,7 @@ sample line), on a reason exit 1 with `No merge (ADR 0069):` and one line per re
 - A machine account or bringing back the review by a code owner for an app with real users: its own app ADR.
 - Deleting `CODEOWNERS` and `scripts/kit/codeowners.mjs`; changing the role gate; a lighter review route for docs.
 - Removing the App `bram-template-agent` from the repo: the owner does that on GitHub.
+- Ticket 36: the `ask` prompt before landing (ticket 09) and `.claude/settings.json` stay as they are; the starter has its own landing script without this exception.
 
 ## Test plan
 
@@ -342,6 +401,56 @@ AC-17, tests first by the tester: run `node scripts/kit/pr-preflight.mjs` in a f
 `origin/main` ref, with an owner path, only free paths, a deleted test, a test renamed to a non-test, a spec with only
 a text change and one with a status change.
 
+### AC-18 to AC-20 (ticket 36)
+
+By the tester, before the build. In AC-19 (b) the clock is fixed with a module that `node --import` loads first; with the real clock the test would pass on
+the old script from 1 January on. Tried on the script of `3f782a2b`: on 2026-12-31 it sends the `PUT` for `package.json`, on
+2027-01-01 it refuses; `docs/plans/a.md` (example) lands on both. AC-19 (a) runs the cases with `nu` in the past too, so it fails on the old script.
+
+Existing tests (R-TEST-02, reason: the owner ends the exception). A test that only proves the exception goes. A test of a refusal stays
+without a date and expects the whole list of reasons, so it now also proves the owner path. With the exception switched off in a copy of `3f782a2b`,
+exactly 24 cases of the landing tests fail, all in the five files marked with *.
+
+| File | Goes | Changes | Stays |
+|---|---|---|---|
+| `test/scripts/pr-merge-tijdelijk.test.ts` (withdrawn) * | the notice before expiry; `without a date the rules stay strict` (the same call as `from the expiry date …` once the date is gone) | renamed with `git mv` to `test/scripts/pr-merge-owner-path.test.ts`; the other 11, see below | none unchanged |
+| `test/scripts/pr-merge-vloer.test.ts` * | `after the exception the owner path and the hard reason are both refused`: the same call as the second floor title, which takes over its assertions | the three floor titles (the floor file and the deleted test with the real `.claude/gates.json`, AC-18); `order: …` and `an unreadable floor.json …` gain the path reason; `reasons from AC-14 and AC-15 never lift, also without nu` becomes `the reasons of the path check, AC-14 and AC-15 come together` with the exact list | all of AC-14, AC-15, `pakketNamen` and floor-gate/AC-5; the rest of AC-16, only without `nu` in the helper |
+| `test/scripts/pr-merge-route.test.ts` * | none | the six cases of `the temporary exception lifts an owner path, not %s` become `an owner path is refused next to %s`: path reason, then the route reason; `a lifted owner path with a lite line passes …` becomes `an owner path is refused on route lite and on ultra`: path reason; path and ultra reason | everything else, without `nu` in `DOEL` |
+| `test/scripts/pr-merge-verdict.test.ts` * | none | AC-13 `an owner path lifted …` becomes `an owner path is refused, also with an approval`: path reason alone, with no record next to the fifth reason, with `blocked` next to that one; AC-15: `docs/adr/0001-a.md` (example) gives path and fifth reason, the spec status line gives path, status and fifth reason; the constant with the reason of signal-answers/AC-16 | everything else, without `nu` in `DOEL`; the code file keeps the reason of signal-answers/AC-16 and the fifth reason |
+| `test/scripts/pr-merge-not-measured.test.ts` * | the second date row of `docs/plans/a.md lands with the one notice line, %s`; `after expiry the owner path refuses …` (the same call as the lifted owner-path document) | the owner-path document, the spec status line and the two cases `landVerdict refuses a lifted owner path` expect only the reasons of the path check; `the notices of the temporary exception stay …` becomes `an owner path is refused, also when every line is answered`; the constant with the reason of signal-answers/AC-16 | everything else, without `nu`, `BEFORE`, `AFTER`, `expiry` and `LIFTED` |
+| `test/scripts/pr-merge-own-skills.test.ts` | the row `before 2027-01-01` in both tests of land-own-skills/AC-3 | none | everything else, without `nu` in `Scenario` and `run`; no floor title changes |
+| `test/scripts/pr-merge-gesprekken.test.ts` | none | none | everything, without `nu` in `DOEL` |
+| `test/rails/own-skills-docs.test.ts` | none | in the `AGENTS.md` test `(temporary exception: R-REPO-01)` becomes `Only the owner merges, except a PR without an owner path` | everything else |
+| `test/rails/floor-list.test.ts` | none | the three titles in `AC5_ROWS` | everything else |
+
+The 11 that stay in the renamed file, each with the exact list and without `notities`:
+
+| Now | Expects |
+|---|---|
+| `before expiry a spec status line change is lifted, from expiry it is refused` | path, status |
+| `a PR with both reasons gives two notice lines` | path (naming both files), status |
+| `before expiry a PR without protected paths gives no notice` | `{ redenen: [] }` |
+| `from the expiry date the owner path is refused again` | path |
+| red required check; red main | path, then the check or `main` reason |
+| draft PR; stale head; fork | the PR reason, then path (now: the path reason is absent, `expectAbsent`) |
+| mode on main is not `niet-kritiek` | only the mode reason |
+| an unreadable file list | only the reason of AC-3 |
+
+The three floor titles are renamed: the refusal stays and gets stricter, only the date goes from the title. To `check:floor` a new title is a drop plus an
+addition (spec floor-gate, edge cases), so all three need a line in the PR body, in this form:
+
+| Old title in `.kit/floor.json` | New title | Expects |
+|---|---|---|
+| `a floor file is refused while the temporary exception is active` | `a floor file is refused, next to its owner path` | path, floor |
+| `a hard path stays refused while the temporary exception is active; the owner path moves to notes` | `a hard path is refused, next to its owner path` | path, settings, no `notities` |
+| `a deleted test is refused while the temporary exception is active` | `a deleted test is refused, next to its owner path` | path, test |
+
+```text
+Floor-drop: review-of-risk-work test/scripts/pr-merge-vloer.test.ts "a floor file is refused while the temporary exception is active" -- renamed to "a floor file is refused, next to its owner path"; expects the owner path reason too
+Floor-drop: review-of-risk-work test/scripts/pr-merge-vloer.test.ts "a hard path stays refused while the temporary exception is active; the owner path moves to notes" -- renamed to "a hard path is refused, next to its owner path"; the owner path is a reason now, not a notice
+Floor-drop: review-of-risk-work test/scripts/pr-merge-vloer.test.ts "a deleted test is refused while the temporary exception is active" -- renamed to "a deleted test is refused, next to its owner path"; expects the owner path reason too
+```
+
 ## Open questions
 
 - **OV-1 ✅ decided** — Identity: the owner's account, no App or machine account (owner, 2026-11-18).
@@ -354,3 +463,5 @@ a text change and one with a status change.
   the spec review).
 - **OV-5 ✅ decided** — The spec status stays an owner decision in an app, with a check in `pr:merge` (owner,
   2026-12-01, solidifying decision B1 of the review; AC-12).
+- **OV-6 ✅ decided** — The temporary exception goes from the script, the rules and the tests, and ends when that PR lands, also before
+  1 January 2027; the `ask` prompt stays (owner, 2026-12-29, plan card of ticket 36).

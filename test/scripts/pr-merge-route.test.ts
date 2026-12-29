@@ -6,7 +6,7 @@ import { eersteGoedkeurder } from '../../scripts/kit/codeowners.mjs';
 import { nieuw } from '../rails/padtabel-kit';
 
 // Spec minimum-route/AC-2: `mergeVerdict` of `pr-merge.mjs` reads the `Route:` line of the PR description. A fake GitHub
-// API per endpoint, as in pr-merge-gesprekken.test.ts; every case runs with the temporary exception active (`nu`).
+// API per endpoint, as in pr-merge-gesprekken.test.ts.
 const MODULE = path.join(import.meta.dirname, '../../scripts/kit/pr-merge.mjs');
 const REPO = 'BramLambertJansen/template';
 const HEAD = 'abcdef1234567890abcdef1234567890abcdef12';
@@ -88,7 +88,6 @@ const DOEL = {
   repo: REPO,
   nummer: 7,
   head: HEAD,
-  nu: new Date('2026-12-31T23:59:59Z'),
   branch: 'feat-x',
   pakketten: ['feat-x-abcdef1.md'],
   // minimum-route/AC-13: a package names its reviewed route; `lite` is below no route line.
@@ -155,7 +154,7 @@ describe('minimum-route/AC-2: the route reason', () => {
   });
 });
 
-describe('minimum-route/AC-2: order and the temporary exception', () => {
+describe('minimum-route/AC-2: order and owner paths', () => {
   test('minimum-route/AC-2: after the reasons of landVerdict and before the thread reason', () => {
     const w = world({ pr: pull({ body: 'Route: ultra: x', draft: true }), comments: [openThread] });
 
@@ -176,22 +175,22 @@ describe('minimum-route/AC-2: order and the temporary exception', () => {
     expect(calls.lastIndexOf(PULL)).toBeLessThan(calls.indexOf(`${COMMENTS}#1`));
   });
 
-  // An owner path that the temporary exception lifts (a notice, no reason).
   const OWNER_PATH = 'package.json';
+  const PROTECTED = `touches a protected path (${OWNER_PATH}): the owner lands it`;
 
-  test.each(REFUSED)(
-    'minimum-route/AC-2: the temporary exception lifts an owner path, not %s',
-    (_name, body, reason) => {
-      expect(verdict(described(body, { file: OWNER_PATH }))).toStrictEqual({ redenen: [reason], notities: [] });
-    },
-  );
+  test.each(REFUSED)('minimum-route/AC-2: an owner path is refused next to %s', (_name, body, reason) => {
+    expect(verdict(described(body, { file: OWNER_PATH }))).toStrictEqual({
+      redenen: [PROTECTED, reason],
+      notities: [],
+    });
+  });
 
-  test('minimum-route/AC-2: a lifted owner path with a lite line passes, the same PR on ultra does not', () => {
-    const passing = verdict(described('Route: lite: a typo', { file: OWNER_PATH }));
+  test('minimum-route/AC-2: an owner path is refused on route lite and on ultra', () => {
+    const lite = verdict(described('Route: lite: a typo', { file: OWNER_PATH }));
+    const ultra = verdict(described('Route: ultra: x', { file: OWNER_PATH }));
 
-    expect(passing.redenen).toStrictEqual([]);
-    expect(passing.notities).toStrictEqual([expect.stringMatching(/TEMPORARY EXCEPTION until 2027-01-01/)]);
-    expect(verdict(described('Route: ultra: x', { file: OWNER_PATH })).redenen).toStrictEqual([ULTRA]);
+    expect(lite).toStrictEqual({ redenen: [PROTECTED], notities: [] });
+    expect(ultra).toStrictEqual({ redenen: [PROTECTED, ULTRA], notities: [] });
   });
 });
 

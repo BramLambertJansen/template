@@ -5,6 +5,9 @@ Status: accepted
 Revised: 2026-12-22: point 3, `Circumvention: none` without measurement data counts as "not measured" (owner decision); "still
 open" names the detached HEAD and any metrics directory without data of the session.
 
+Revised: 2026-12-29: point 4, the temporary exception of R-REPO-01 is gone (ticket 36, owner decision); while it held, a PR on which it had
+lifted an owner path or a spec status line did not count as docs-only here.
+
 Threshold: A3 (a check in `pnpm pr:merge` refuses less). Changes no accepted ADR. Decision of the owner, 22 December 2026 (option
 "Alleen bij docs-PR's"). Trigger: lesson #1611. Worked out in [signal-answers](../specs/signal-answers.md), AC-15 to AC-18.
 
@@ -26,8 +29,8 @@ neither, so either the answer is a guess or every PR from such a thread waits fo
    `docs/operations/`. An empty list is not docs-only; a list that cannot be read refuses.
 3. **On every other PR it stays refused**, with its own reason: the owner lands it. `Circumvention: none` for the unmeasured
    value has no evidence and counts as "not measured".
-4. **No stacking.** When the temporary exception of R-REPO-01 lifted an owner path or a spec status line, the PR does not count
-   as docs-only here.
+4. **No stacking.** An owner path or a changed spec status line refuses the PR by itself, also when it changes only documents and
+   answers "not measured": the owner lands it.
 5. **It stays visible.** The answer is in the PR description and the landing prints a line naming what was not measured.
 
 The reviewer's SubagentStop gate does not change.

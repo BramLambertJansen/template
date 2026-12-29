@@ -85,7 +85,7 @@ the retro of each job to steer by (D52).
 | D22 | A spec only for ultra work. Full work gets a brief of at most 20 lines in the PR; behaviour lives in tests. Specs of built features leave the shipped tree (candidate 7) | **Accepted** 18 December 2026; applies from stage F |
 | D23 | One guard engine with two profiles stays the goal (P9; its form: D54), but the hard core only: secrets, push to `main`, hook skipping, writes outside the worktree, unparsable commands. Every other refusal is judged on proven catches from the measurement logs, each with a corpus test that the protection holds | **Accepted** 18 December 2026, replaces the "lose nothing" wording of P9 |
 | D24 | For now the owner is the only user. The app profile of the guard and the starter keep a lower ambition until a second user exists; the floor stays whole | **Accepted** 18 December 2026 |
-| D25 | `TIJDELIJK_TOT = '2027-01-01'` (`scripts/kit/pr-merge.mjs`, R-REPO-01) is not extended. From 1 January the owner lands every PR on an owner path, so factory work is prepared in bundles and landed per stage part | **Accepted** 18 December 2026 |
+| D25 | `TIJDELIJK_TOT = '2027-01-01'` (`scripts/kit/pr-merge.mjs`, R-REPO-01) is not extended. From 1 January the owner lands every PR on an owner path, so factory work is prepared in bundles and landed per stage part | **Accepted** 18 December 2026; done with ticket 36: the exception is gone from the script and the rules |
 | D26 | Modular foundation. Protected: `src/core`, `docs/template` and the floor files. One manifest `.kit/owned.json` (path to hash), emitted by `starter-assemble.mjs` `plan()`, replaces the hard-coded `ZONES` in `scripts/kit/check-core.mjs:19-22`; the verifier runs from the kit tag, as `check-core` fetches template `main` today, so an app-local copy proves nothing. `.kit/**` is an owner path. Skills, agents and `CLAUDE.kit.md` are the kit base; an app extends them with `CLAUDE.app.md`, `docs/app-skills/<skill>.md` and `.claude/skills/app-<name>/`, which may add or narrow steps and never lift a rule. `pnpm kit:update <tag>` overwrites only kit-owned files, opens a PR, refuses on a locally edited kit file or a path collision and never touches app files. Proof: a fixture test where an app edit of a protected file fails, and an update that changes zero app files. Starter-born apps share no git history with the kit, so for them the merge route does not work and `kit:update` is the route | **Accepted** 18 December 2026; replaces the open design in `starter-design.md` §7; built in stage F, before the first real app; the verifier's source is revised by D46 |
 | D27 | When an app needs something the foundation cannot do (a missing extension point), the agent stops, uses no patch on core, and files a lesson in the kit. When a kit update meets an app edit of a kit-owned file, the update blocks; only the owner may force it (`--take-kit`), and forcing files a lesson automatically ("why did the app want this?") | **Accepted** 18 December 2026 |
 | D28 | Friction record. The role gate stores a fixed rule id (a closed list, no free text) with every refusal. `scripts/kit/frictie.mjs` (or a `--pr-tabel` option of `meting.mjs`) prints at most 15 lines: refusals per rule and role, retries after a refusal (labelled "candidate"), the same refusal three times (the stop rule of `opleveren`). The numbers go into the `## Retro` heading of the PR, because the event log is local and a cloud container loses it | **Accepted** 18 December 2026; the rule-id change touches a floor file, so it is a small owner PR with a test |
@@ -223,7 +223,7 @@ Every PR is one revert away and keeps the floor tests green. Stage letters follo
    H ends with efficiency from real work (28, D52) and the cleanup of the measurements (71, D49).
 
 Added on 22 December 2026, apart from these steps: tickets 33 to 35 (bugs and security gaps in the product) do not wait for
-any stage. Ticket 36 has a date, 1 January. Ticket 43 comes before stage G, ticket 44 before an app holds production data.
+any stage. Ticket 36 had a date, 1 January, and is done. Ticket 43 comes before stage G, ticket 44 before an app holds production data.
 Two tracks run side by side. Guideline, not a rule: the app track goes first when both need the owner.
 
 - **App:** 40, 41, 49 to 53, 54, 56, 57, 60, 62 and 63 are done, 55 except a setting of the owner in the starter, 58 and 59 except the pieces that wait for a first need, and 61 except a try from a local session. F2 is done, and the trial build in the starter (42) ran on 29 December 2026.
@@ -234,9 +234,8 @@ The first real app needs F1, F2 and the trial build (42). The `ask` on landing (
 The work list is `docs/plans/backlog/framework-refactor-tickets/`: one file per ticket with its blocking tickets, in
 this order. Work the frontier (every ticket whose blockers are done).
 
-Until 1 January the temporary exception of R-REPO-01 still lets the main session land most owner-path PRs. It never
-covers floor files, deleted tests, `.claude/`, `.github/`, `rails/hooks/` and the lefthook files. After that date (D25) the owner
-lands every owner-path PR. The nine allow rules that came with the exception are gone since 23 December 2026 (ticket 36).
+The owner lands every owner-path PR (D25). The temporary exception that let the main session land most of them from
+17 December 2026 is gone with ticket 36, and so are, since 23 December 2026, the nine allow rules that came with it.
 
 **A. Done.** Agent models and effort (`b7907b4a`); `pnpm meting:tokens` (`679e0fc6`); report-only `check:budget`
 (`2fab74af`); baseline runs 1–3, run 3 the reference; starter v1 assembled and proven offline for lint, typecheck and
@@ -513,7 +512,7 @@ are renamed in F. Modular foundation (D26): Pocock `codebase-design` stays input
 | A cleanup thins out a security test, on the floor list or not | Ticket 40 before F2 is built and before stage G; the floor list sees names, not content, so ticket 48 shows the counts |
 | The owner lands nearly everything and clicks through | Ticket 48: a PR that touches a guard shows by script what shrank, what it changes and how to undo it. A guard change is never bundled with other work; guideline: at most three such PRs a week |
 | An app gets production data before backup, monitoring and a release route exist | Ticket 44 (P22) |
-| The temporary self-merge exception lapses on 1 January (D25) and the owner lands all owner-path PRs | Prepare in bundles per stage part (a series of separate PRs, one topic each); plan-only PRs still land by the agent |
+| The temporary self-merge exception is gone (D25, ticket 36) and the owner lands all owner-path PRs | Prepare in bundles per stage part (a series of separate PRs, one topic each); plan-only PRs still land by the agent |
 | The starter is used before stage F closes its floor gap | No real app before F1, F2 and the trial build (42); until F2 is built the starter gets repairs only (ticket 41) |
 | Quality or cost slips slowly and nobody sees it, because nothing is measured on fixed tasks (D52) | Floor tests, the reviewer on every PR, one revert per PR, and the retros of real PRs, grouped at each kit release (ticket 69) |
 | Merging the two guards loses a refusal, or the app gets the kit's room | P9: each profile runs every test of the guard it replaces before old code goes; the app profile is tested to refuse what the kit profile allows; the owner lands it |

@@ -1,7 +1,7 @@
 // Preflight (spec agent-samenvoegen/AC-17): says before the PR exists who lands the change. It reads the committed
 // changes of the branch since the merge base with origin/main, builds items in the shape of `pulls/<nr>/files` and asks
-// the same functions as the merge script, which stays leading. The first line is the conclusion, then why. Without a body file it informs and never blocks. It writes nothing, calls no network and does not apply the temporary
-// exception. After the landing lines it prints the factory growth of the committed head (budget-per-pr/AC-7). With the route of
+// the same functions as the merge script, which stays leading. The first line is the conclusion, then why. Without a body file it informs and never blocks. It writes nothing and calls no network.
+// After the landing lines it prints the factory growth of the committed head (budget-per-pr/AC-7). With the route of
 // the PR it also says who lands on ultra (minimum-route/AC-3). With a body file it refuses text that is missing from the PR
 // body (spec pr-body-preflight). Usage, from the repository root:
 // node scripts/kit/pr-preflight.mjs [lite|full|ultra [<body-file>]]

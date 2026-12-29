@@ -2,20 +2,18 @@ import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { describe, expect, test } from 'vitest';
-import { hardeRedenen, landRedenen, reviewRedenen, TIJDELIJK_TOT } from '../../scripts/kit/pr-merge.mjs';
+import { hardeRedenen, landRedenen, reviewRedenen } from '../../scripts/kit/pr-merge.mjs';
 import { branchVan, pakketNamen, pakketSlug } from '../../scripts/kit/reviewpakket.mjs';
 import { nieuw } from '../rails/padtabel-kit';
 
 // Spec agent-samenvoegen AC-14 (hard refusals), AC-15 (head check, lesson #1517) and AC-16 (landRedenen), with the edge
-// rows for them. Fake API like test/scripts/pr-merge-tijdelijk.test.ts.
+// rows for them. Fake API like test/scripts/pr-merge-owner-path.test.ts.
 const REPO = 'BramLambertJansen/template';
 const HEAD = 'a'.repeat(40);
 const MAIN = 'b'.repeat(40);
 const ACTIONS = 15368;
 const VEREIST = ['gate:fast', 'check-core'];
 const b64 = (waarde: unknown) => Buffer.from(JSON.stringify(waarde)).toString('base64');
-const VOOR = new Date('2026-12-31T23:59:59Z');
-const NA = new Date(`${TIJDELIJK_TOT}T00:00:00Z`);
 
 const VLOER: unknown = JSON.parse(readFileSync(path.join(import.meta.dirname, '../../.kit/floor.json'), 'utf8'));
 const isRecord = (waarde: unknown): waarde is Record<string, unknown> =>
@@ -36,6 +34,7 @@ const ONLEESBAAR = 'the files of the PR or the floor list on main cannot be read
 const vloerReden = (paden: string) => `touches a floor file (${paden}): the owner lands it`;
 const testReden = (paden: string) => `deletes a test (${paden}): the owner lands it`;
 const hookReden = (paden: string) => `changes settings, hooks or workflows (${paden}): the owner lands it`;
+const pathReason = (paden: string) => `touches a protected path (${paden}): the owner lands it`;
 const wijzig = (filename: string, extra: Record<string, unknown> = {}) => ({ filename, status: 'modified', ...extra });
 const hard = (bestanden: unknown[] | null, vloer: unknown = VLOER): string[] => hardeRedenen(bestanden, vloer);
 
@@ -350,11 +349,18 @@ const land = (w: Wereld, over: Record<string, unknown> = {}, aanroepen: string[]
     repo: REPO,
     nummer: 7,
     head: HEAD,
-    nu: VOOR,
     branch: BRANCH,
     pakketten: PAKKET,
     ...over,
   });
+/** The world with the path table of this repository: the fixture `nieuw()` protects fewer paths. */
+const REAL_TABLE: unknown = JSON.parse(
+  readFileSync(path.join(import.meta.dirname, '../../.claude/gates.json'), 'utf8'),
+);
+const withRealTable = (bestanden: Record<string, unknown>[]): Wereld => ({
+  ...wereld(bestanden),
+  [`repos/${REPO}/contents/.claude/gates.json?ref=${MAIN}`]: { content: b64(REAL_TABLE) },
+});
 const SCHOON = [{ filename: 'src/web/x.tsx', status: 'modified' }];
 const OWNER_PAD = '.claude/settings.json';
 
@@ -374,28 +380,19 @@ describe('agent-samenvoegen/AC-16: landRedenen', () => {
     expect(land(wereld(SCHOON), { pakketten: oud }).redenen).toEqual([GEEN_PAKKET]);
   });
 
-  test('a hard path stays refused while the temporary exception is active; the owner path moves to notes', () => {
-    const uit = land(wereld([{ filename: OWNER_PAD, status: 'modified' }]), { nu: VOOR });
-    expect(uit.redenen).toEqual([hookReden(OWNER_PAD)]);
-    expect(uit.notities).toEqual([expect.stringMatching(/TEMPORARY EXCEPTION until 2027-01-01.*protected path/)]);
+  test('a hard path is refused, next to its owner path', () => {
+    const uit = land(wereld([{ filename: OWNER_PAD, status: 'modified' }]));
+    expect(uit).toEqual({ redenen: [pathReason(OWNER_PAD), hookReden(OWNER_PAD)] });
   });
 
-  test('a deleted test is refused while the temporary exception is active', () => {
-    const uit = land(wereld([{ filename: 'src/web/x.test.ts', status: 'removed' }]), { nu: VOOR });
-    expect(uit.redenen).toEqual([testReden('src/web/x.test.ts')]);
+  test('a deleted test is refused, next to its owner path', () => {
+    const uit = land(withRealTable([{ filename: 'src/web/x.test.ts', status: 'removed' }]));
+    expect(uit).toEqual({ redenen: [pathReason('src/web/x.test.ts'), testReden('src/web/x.test.ts')] });
   });
 
-  test('a floor file is refused while the temporary exception is active', () => {
-    const uit = land(wereld([wijzig('scripts/kit/floor.mjs')]), { nu: VOOR });
-    expect(uit.redenen).toContain(vloerReden('scripts/kit/floor.mjs'));
-  });
-
-  test('after the exception the owner path and the hard reason are both refused', () => {
-    const uit = land(wereld([{ filename: OWNER_PAD, status: 'modified' }]), { nu: NA });
-    expect(uit.redenen).toHaveLength(2);
-    expect(uit.redenen[0]).toMatch(/protected path/);
-    expect(uit.redenen[1]).toBe(hookReden(OWNER_PAD));
-    expect(uit.notities).toBeUndefined();
+  test('a floor file is refused, next to its owner path', () => {
+    const uit = land(withRealTable([wijzig('scripts/kit/floor.mjs')]));
+    expect(uit).toEqual({ redenen: [pathReason('scripts/kit/floor.mjs'), vloerReden('scripts/kit/floor.mjs')] });
   });
 
   test('order: beoordeelMerge reasons, then AC-14, then AC-15', () => {
@@ -407,7 +404,7 @@ describe('agent-samenvoegen/AC-16: landRedenen', () => {
       head: { sha: HEAD, repo: { full_name: REPO } },
     };
     const uit = land(w, { pakketten: [] });
-    expect(uit.redenen).toEqual(['the PR is a draft', hookReden(OWNER_PAD), GEEN_PAKKET]);
+    expect(uit.redenen).toEqual(['the PR is a draft', pathReason(OWNER_PAD), hookReden(OWNER_PAD), GEEN_PAKKET]);
   });
 
   test('an invalid head stops beoordeelMerge early but AC-14 and AC-15 reasons are still added', () => {
@@ -437,10 +434,10 @@ describe('agent-samenvoegen/AC-16: landRedenen', () => {
     expect(uit.redenen).toEqual(['the tip of main cannot be read', ONLEESBAAR]);
   });
 
-  test('an unreadable floor.json on the tip gives only the unreadable reason of AC-14', () => {
+  test('an unreadable floor.json on the tip gives the owner path and the unreadable reason of AC-14', () => {
     const w = wereld([wijzig('.github/x')]);
     w[`repos/${REPO}/contents/.kit/floor.json?ref=${MAIN}`] = new Error('gh: Not Found (HTTP 404)');
-    expect(land(w).redenen).toEqual([ONLEESBAAR]);
+    expect(land(w).redenen).toEqual([pathReason('.github/x'), ONLEESBAAR]);
   });
 
   test('a floor.json with shape errors gives the unreadable reason', () => {
@@ -471,10 +468,9 @@ describe('agent-samenvoegen/AC-16: landRedenen', () => {
     ]);
   });
 
-  test('reasons from AC-14 and AC-15 never lift, also without nu', () => {
-    const uit = land(wereld([wijzig('.github/x')]), { nu: undefined, pakketten: [] });
-    expect(uit.redenen).toContain(hookReden('.github/x'));
-    expect(uit.redenen).toContain(GEEN_PAKKET);
+  test('the reasons of the path check, AC-14 and AC-15 come together', () => {
+    const uit = land(wereld([wijzig('.github/x')]), { pakketten: [] });
+    expect(uit).toEqual({ redenen: [pathReason('.github/x'), hookReden('.github/x'), GEEN_PAKKET] });
   });
 });
 

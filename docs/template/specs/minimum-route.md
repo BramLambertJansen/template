@@ -123,8 +123,8 @@ A PR may be lite whatever the minimum when its whole diff only moves pins:
   the label `security`, for whatever Renovate gives no date, and for the whole diff, lockfile sources included, when a commit on the branch is not
   from Renovate. It names every new package in the lockfile. The note of AC-17 is no evidence.
 - **Who:** the main session says `pins only` in the route line; the reviewer checks the evidence on the real diff, in doubt or without it the minimum
-  holds. The owner lands it, also during the temporary exception of R-REPO-01 (until 2027-01-01 `pr:merge` does not refuse a PR with only `compose.yaml`,
-  `mise.toml` or a `Dockerfile`: there the main session leaves it to the owner).
+  holds. The owner lands it: every file with a pin is an owner path, also `compose.yaml`,
+  `mise.toml` and a `Dockerfile` (agent-samenvoegen/AC-18).
 
 This loosens a rule: no spec, tester, extra readers or `security-review` on such a PR. What still holds back a malicious or broken version: for npm the
 age and `trustPolicy` of pnpm at install and osv-scanner; for Actions, images and tools only the age in Renovate or in the evidence and the digest or
@@ -143,7 +143,7 @@ PR 1:
   `the PR description has no Route: line: add "Route: <lite|full|ultra>: <reason>" outside a comment`;
   `the PR description has a malformed Route: line: use "Route: <lite|full|ultra>: <reason>"`;
   `the PR description has more than one Route: line: keep one`; or, on a failed read or a `body` that is missing or neither a string nor null,
-  `the route of the PR cannot be read: the owner lands it`. `lite` and `full` add nothing. The temporary exception lifts none of these. Test: `test/scripts/pr-merge-route.test.ts`
+  `the route of the PR cannot be read: the owner lands it`. `lite` and `full` add nothing. On an owner path the reason of the path check comes first, whatever the route. Test: `test/scripts/pr-merge-route.test.ts`
 - **minimum-route/AC-3** — `pnpm pr:preflight [lite|full|ultra [<body-file>]]`: with `ultra` and no owner file the first line is
   `lands: the owner (route ultra)`; with owner files the lines of today, then `route ultra: the owner lands it`. Without an argument the
   lines of today, then `on route ultra the owner lands it`. With `lite` or `full`, with nothing to land, or in mode `eigenaar`:

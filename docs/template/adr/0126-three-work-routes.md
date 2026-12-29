@@ -17,6 +17,8 @@ Revised: 2026-12-25: point 3 and Consequences: a PR that only moves pinned versi
 Revised: 2026-12-28: point 1 and Consequences: on ultra no separate tester when only words or one number change (`words only`,
 `.claude/review/README.md`); cause: lesson #1888, eight small PRs; the four that list their helper runs had seven or eight
 
+Revised: 2026-12-29: point 5, the temporary exception of R-REPO-01 is gone (ticket 36, owner decision); while it held, it did not cover ultra
+
 Threshold: A3 (on lite the builder is no longer a separate role) and A4 (changes [0058](0058-beperkte-fixroute-en-volledige-featurestraat.md),
 [0068](0068-samenhang-checks-en-rollen.md) and [0090](0090-lichtere-werkstraat.md)). Decisions D16, D18 and D48 of the owner in the plan
 `framework-refactor`, 18 and 23 December 2026; ticket 65. Point 4 is a proposal in that ticket: the owner decides on it by landing.
@@ -48,7 +50,7 @@ much rigor the work needs. A light fix also paid for a handover to a developer.
 4. **On lite the main session builds.** The role gate refuses the developer existing tests and specs and allows them to the main
    session (R-ROLE-01), so one protection is lost. In its place the reviewer treats every changed existing test or spec without a
    reason in the PR as blocking, next to the `Signals` lines. The reviewer stays fresh and separate (R-ROLE-05).
-5. **Ultra is always landed by the owner**, also without an owner path and also during the temporary exception of R-REPO-01.
+5. **Ultra is always landed by the owner**, also without an owner path.
    The PR description holds one line `Route: <lite|full|ultra>: <reason>`. `pnpm pr:merge` refuses a PR on ultra and one without that line (spec minimum-route).
 6. **Every build request starts with an intake that ends with a plan card** (spec intake). On lite the agent shows the card and goes on; on full
    and ultra it waits for a yes, the one exception to "no confirmation for allowed work". A complete assignment to run without the owner is

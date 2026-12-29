@@ -6,7 +6,7 @@
 
 **Lands:** the owner (`.claude/settings.json`, rulebook)
 
-**Status:** allow rules removed (23 December 2026); open: the PR of early January
+**Status:** done: allow rules removed (23 December 2026), exception removed (29 December 2026)
 
 **Source:** D25; `docs/operations/agent-doorloop.md`, the text on the temporary exception. Nothing turns red by itself on
 1 January: `pnpm pr:merge` becomes strict through its date, the allow rules stay until someone removes them
@@ -21,7 +21,7 @@
       rule; in the session of #1561 `gh api` reads of `issues` and `commits`, which no allow rule covered, ran without a prompt;
       in that of #1575 so did `gh api -X PATCH repos/…/pulls/1575`, which the rule did not match either. Ticket 38 proves it
       without the rules
-- [ ] Early January, one PR: the exception code in `scripts/kit/pr-merge.mjs` and its text in `AGENTS.md`,
+- [x] One PR, on 29 December 2026 instead of early January (owner): the exception code in `scripts/kit/pr-merge.mjs` and its text in `AGENTS.md`,
       `docs/framework.md`, `docs/operations/agent-doorloop.md` and spec `agent-samenvoegen` go, without waiting for the
       repo split. The "not measured" answer on docs-only PRs (ADR 0123) keeps working
 - [x] **Owner decided (23 December 2026):** until the date, PRs on `AGENTS.md`, `CLAUDE.md`, `docs/framework.md`,

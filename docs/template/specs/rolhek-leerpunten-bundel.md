@@ -436,11 +436,10 @@ What AC-13 to AC-17 do not see; the review of the diff and the landing by the ow
 - A PR that renames a corpus file or `test/starter/guard.test.ts` and its path in the comparison: the base has no such
   file, so nothing is compared. That PR changes the differential test, a floor file, so
   the owner lands it.
-- Who lands: `test/**` is an owner path. Until 1 January 2027 the temporary exception (`TIJDELIJK_TOT` in
-  `scripts/kit/pr-merge.mjs`) lifts that. The other corpora, `test/starter/guard.test.ts` and the differential test
-  are floor files, which it never lifts. So until then an agent could land only a drop from
-  `test/hooks/shell-commentaar-rijen.ts` with its line, and edits to the new `dropped-rows` files. No extra guard is built
-  for that week.
+- Who lands: `test/**` is an owner path, so the owner lands every drop (agent-samenvoegen/AC-18). The other corpora,
+  `test/starter/guard.test.ts` and the differential test are floor files too. When this was built a temporary exception still let
+  an agent land a drop from `test/hooks/shell-commentaar-rijen.ts` with its line, and edits to the new `dropped-rows` files; no
+  extra guard was built for that week, and ticket 36 removed the exception.
 
 ## Out of scope
 
