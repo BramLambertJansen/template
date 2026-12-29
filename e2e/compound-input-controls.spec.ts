@@ -9,7 +9,7 @@ async function expectCompoundControl(input: Locator, action: Locator) {
   await expect(input).toBeVisible();
   await expect(action).toBeVisible();
   const [field, button] = await Promise.all([input.boundingBox(), action.boundingBox()]);
-  if (field === null || button === null) throw new Error('Invoerveld en knop moeten zichtbaar zijn.');
+  if (field === null || button === null) throw new Error('Input field and button must be visible.');
   const row = await input.locator('..').evaluate(readStyles, ['column-gap']);
   const gap = Number.parseFloat(row['column-gap'] ?? '');
   expect(field.height).toBeGreaterThanOrEqual(44);
@@ -21,7 +21,7 @@ async function expectCompoundControl(input: Locator, action: Locator) {
 }
 
 for (const width of [375, 1280]) {
-  test(`samengestelde invoervelden hebben een losse knop op gelijke hoogte op ${String(width)} px`, async ({
+  test(`compound input fields have a separate button of equal height at ${String(width)} px`, async ({
     page,
     context,
   }) => {

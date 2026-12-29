@@ -20,7 +20,7 @@ function renderSections() {
 // e2e/design-system.spec.ts looks for exactly one status after "Opnieuw proberen" in the region "RouteError en
 // NotFound"; a CopyButton always renders an (empty) status, so the reference example is in its own section (spec
 // foutreferentie).
-test('de regio RouteError en NotFound heeft na opnieuw proberen precies één status en geen referentie', async () => {
+test('the region RouteError and NotFound has exactly one status after trying again and no reference', async () => {
   renderSections();
   const errors = within(await screen.findByRole('region', { name: 'RouteError and NotFound' }));
   fireEvent.click(errors.getByRole('button', { name: uiTexts.retry }));
@@ -28,7 +28,7 @@ test('de regio RouteError en NotFound heeft na opnieuw proberen precies één st
   expect(errors.queryByRole('button', { name: uiTexts.copyErrorReference })).toBeNull();
 });
 
-test('foutreferentie/AC-17: de sectie ErrorReference toont een fictieve serverfout met referentie en kopieerknop', async () => {
+test('foutreferentie/AC-17: the section ErrorReference shows a fictional server error with a reference and a copy button', async () => {
   renderSections();
   const reference = within(await screen.findByRole('region', { name: 'ErrorReference' }));
   expect(reference.getAllByText('3f6c2a9e-1b4d-4c8e-9a7f-2d5e8b1c0a64').length).toBeGreaterThan(0);

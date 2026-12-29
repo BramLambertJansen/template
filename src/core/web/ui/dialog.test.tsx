@@ -16,29 +16,29 @@ afterAll(() => {
 });
 
 // Spec accountbeheer: a dialog with a form opens with the focus on the first field, not on the close button.
-test('bij openen staat de focus op het eerste veld', () => {
+test('on opening the focus is on the first field', () => {
   render(
-    <Dialog open onOpenChange={() => undefined} title="Uitnodigen">
-      <Input aria-label="Naam" />
-      <Input aria-label="E-mailadres" />
+    <Dialog open onOpenChange={() => undefined} title="Invite">
+      <Input aria-label="Name" />
+      <Input aria-label="Email" />
     </Dialog>,
   );
 
-  expect(document.activeElement).toBe(screen.getByRole('textbox', { name: 'Naam' }));
+  expect(document.activeElement).toBe(screen.getByRole('textbox', { name: 'Name' }));
 });
 
 // Sheet (navigation on narrow screens): a click on the dimmed strip (target: the <dialog> itself) closes it, a click
 // inside does not.
-test('sheet: een klik naast het paneel sluit, een klik erin niet', () => {
+test('sheet: a click beside the panel closes, a click inside does not', () => {
   const onOpenChange = vi.fn();
   render(
-    <Dialog open onOpenChange={onOpenChange} title="Hoofdmenu" variant="sheet">
+    <Dialog open onOpenChange={onOpenChange} title="Page menu" variant="sheet">
       <p>Inhoud</p>
     </Dialog>,
   );
 
-  fireEvent.click(screen.getByText('Inhoud'));
+  fireEvent.click(screen.getByText('Content'));
   expect(onOpenChange).not.toHaveBeenCalled();
-  fireEvent.click(screen.getByRole('dialog', { name: 'Hoofdmenu' }));
+  fireEvent.click(screen.getByRole('dialog', { name: 'Page menu' }));
   expect(onOpenChange).toHaveBeenCalledWith(false);
 });

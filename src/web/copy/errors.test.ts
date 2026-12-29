@@ -11,11 +11,11 @@ vi.mock('#shared/app.ts', async (importOriginal) => ({
 }));
 
 describe('errorTexts', () => {
-  test('elke foutcode uit het register heeft een tekst, en er zijn geen teksten zonder code', () => {
+  test('every error code from the registry has a text, and there are no texts without a code', () => {
     expect(Object.keys(errorTexts).sort()).toStrictEqual([...errors.codes].sort());
   });
 
-  test('geen tekst noemt een code of is leeg', () => {
+  test('no text names a code or is empty', () => {
     for (const [code, text] of Object.entries(errorTexts)) {
       expect(text.length, code).toBeGreaterThan(0);
       expectAbsent(text, /[A-Z]{2,}_[A-Z]/, {
@@ -27,7 +27,7 @@ describe('errorTexts', () => {
 });
 
 // Spec accountbeheer-uitbreiding, error texts on blocking (ADR 0043): verbatim from the spec.
-test('OWN_ACCOUNT, ACCOUNT_INVITED en ACCOUNT_BLOCKED hebben de teksten uit de spec', () => {
+test('OWN_ACCOUNT, ACCOUNT_INVITED and ACCOUNT_BLOCKED have the texts from the spec', () => {
   expect(errorTexts.OWN_ACCOUNT).toBe('Dit kan niet bij je eigen account.');
   expect(errorTexts.ACCOUNT_INVITED).toBe(
     'Dit account is nog niet actief. Nodig opnieuw uit of trek de uitnodiging in.',

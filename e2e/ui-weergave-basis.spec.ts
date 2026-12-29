@@ -24,13 +24,13 @@ async function tileOverflow(page: Page, index: number): Promise<number> {
 }
 
 for (const width of [375, 1280]) {
-  test.describe(`Weergave-basis op ${String(width)} px`, () => {
+  test.describe(`Display basics at ${String(width)} px`, () => {
     test.use({ viewport: { width, height: 900 } });
     test.beforeEach(async ({ context }) => {
       await context.setExtraHTTPHeaders(clientIpHeaders());
     });
 
-    test('ui-weergave-basis/AC-16 en ui-weergave-basis/AC-17: index toont varianten en Toon opent Gegevens tonen met focus', async ({
+    test('ui-weergave-basis/AC-16 and ui-weergave-basis/AC-17: index shows variants and Show opens Data display with focus', async ({
       page,
     }) => {
       await openCatalogue(page, '/design-system', 'Component index');
@@ -60,7 +60,7 @@ for (const width of [375, 1280]) {
       }
     });
 
-    test('ui-weergave-basis/AC-18: fallbacks, StatTile-raster, geen overflow en axe in licht en donker', async ({
+    test('ui-weergave-basis/AC-18: fallbacks, StatTile grid, no overflow and axe in light and dark', async ({
       page,
     }) => {
       await openCatalogue(page, '/design-system?vak=gegevens', 'StatTile');

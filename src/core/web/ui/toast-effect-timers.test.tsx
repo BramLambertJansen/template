@@ -52,9 +52,9 @@ function Fixture({
       >
         latere melding
       </button>
-      {first && <EffectToast message="Eerste resultaat" />}
-      {second && <EffectToast message="Later resultaat" />}
-      {initialError && <EffectToast message="Actie mislukt" error />}
+      {first && <EffectToast message="First result" />}
+      {second && <EffectToast message="Later result" />}
+      {initialError && <EffectToast message="Action failed" error />}
     </>
   );
 }
@@ -87,71 +87,71 @@ function announce(name: string) {
 }
 
 describe.each([
-  { mode: 'zonder StrictMode', strict: false },
-  { mode: 'met StrictMode', strict: true },
-])('toast vanuit een effect $mode', ({ strict }) => {
-  test('succes bij de eerste mount blijft 4999 ms zichtbaar en verdwijnt op 5000 ms', () => {
+  { mode: 'without StrictMode', strict: false },
+  { mode: 'with StrictMode', strict: true },
+])('toast from an effect $mode', ({ strict }) => {
+  test('success on the first mount stays visible for 4999 ms and disappears at 5000 ms', () => {
     setup({ strict, initialSuccess: true });
     expect(screen.getAllByRole('status')).toHaveLength(1);
     advance(4999);
-    expect(screen.getByText('Eerste resultaat')).toBeTruthy();
+    expect(screen.getByText('First result')).toBeTruthy();
     advance(1);
-    expect(screen.queryByText('Eerste resultaat')).toBeNull();
+    expect(screen.queryByText('First result')).toBeNull();
   });
 
-  test('een later gemount effect herstart de afteller van een eerdere effectmelding niet', () => {
+  test('an effect mounted later does not restart the countdown of an earlier effect notice', () => {
     setup({ strict });
-    announce('eerste melding');
+    announce('first notice');
     advance(2000);
-    announce('latere melding');
+    announce('later notice');
     advance(2999);
-    expect(screen.getByText('Eerste resultaat')).toBeTruthy();
-    expect(screen.getByText('Later resultaat')).toBeTruthy();
+    expect(screen.getByText('First result')).toBeTruthy();
+    expect(screen.getByText('Later result')).toBeTruthy();
     advance(1);
-    expect(screen.queryByText('Eerste resultaat')).toBeNull();
-    expect(screen.getByText('Later resultaat')).toBeTruthy();
+    expect(screen.queryByText('First result')).toBeNull();
+    expect(screen.getByText('Later result')).toBeTruthy();
     advance(1999);
-    expect(screen.getByText('Later resultaat')).toBeTruthy();
+    expect(screen.getByText('Later result')).toBeTruthy();
     advance(1);
-    expect(screen.queryByText('Later resultaat')).toBeNull();
+    expect(screen.queryByText('Later result')).toBeNull();
   });
 
-  test('hover en focus bewaren actieve tijd, ook voor een nieuwe effectmelding tijdens de pauze', () => {
+  test('hover and focus keep active time, also for a new effect notice during the pause', () => {
     setup({ strict });
-    announce('eerste melding');
+    announce('first notice');
     advance(2000);
     const first = screen.getByRole('status');
     const close = within(first).getByRole('button', { name: uiTexts.close });
     fireEvent.mouseEnter(first);
     fireEvent.focus(close);
-    announce('latere melding');
+    announce('later notice');
     advance(60_000);
-    expect(screen.getByText('Eerste resultaat')).toBeTruthy();
-    expect(screen.getByText('Later resultaat')).toBeTruthy();
+    expect(screen.getByText('First result')).toBeTruthy();
+    expect(screen.getByText('Later result')).toBeTruthy();
     fireEvent.mouseLeave(first);
     advance(60_000);
-    expect(screen.getByText('Eerste resultaat')).toBeTruthy();
+    expect(screen.getByText('First result')).toBeTruthy();
     fireEvent.blur(close);
     advance(2999);
-    expect(screen.getByText('Eerste resultaat')).toBeTruthy();
+    expect(screen.getByText('First result')).toBeTruthy();
     advance(1);
-    expect(screen.queryByText('Eerste resultaat')).toBeNull();
-    expect(screen.getByText('Later resultaat')).toBeTruthy();
+    expect(screen.queryByText('First result')).toBeNull();
+    expect(screen.getByText('Later result')).toBeTruthy();
     advance(1999);
-    expect(screen.getByText('Later resultaat')).toBeTruthy();
+    expect(screen.getByText('Later result')).toBeTruthy();
     advance(1);
-    expect(screen.queryByText('Later resultaat')).toBeNull();
+    expect(screen.queryByText('Later result')).toBeNull();
   });
 
-  test('een fout uit het eerste mount-effect blijft na succesverval tot expliciet sluiten staan', () => {
+  test('an error from the first mount effect stays after the success expires until it is explicitly closed', () => {
     setup({ strict, initialError: true });
     expect(screen.getAllByRole('alert')).toHaveLength(1);
-    announce('eerste melding');
+    announce('first notice');
     advance(5000);
-    expect(screen.queryByText('Eerste resultaat')).toBeNull();
+    expect(screen.queryByText('First result')).toBeNull();
     advance(10 * 60 * 1000);
     const error = screen.getByRole('alert');
-    expect(error.textContent).toContain('Actie mislukt');
+    expect(error.textContent).toContain('Action failed');
     fireEvent.click(within(error).getByRole('button', { name: uiTexts.close }));
     expect(screen.queryByRole('alert')).toBeNull();
   });

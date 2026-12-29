@@ -10,12 +10,12 @@ interface Person {
 }
 
 const rows: readonly Person[] = [
-  { name: 'Anna de Vries', roleLabel: 'Gebruiker' },
-  { name: 'Bert Jansen', roleLabel: 'Beheerder' },
+  { name: 'Anna de Vries', roleLabel: 'User' },
+  { name: 'Bert Jansen', roleLabel: 'Administrator' },
 ];
 const columns: readonly CsvColumn<Person>[] = [
-  { header: 'Naam', value: (row) => row.name },
-  { header: 'Rol', value: (row) => row.roleLabel },
+  { header: 'Name', value: (row) => row.name },
+  { header: 'Role', value: (row) => row.roleLabel },
 ];
 const DONE = uiTexts.exportCsvDone;
 const FAILED = uiTexts.exportCsvFailed;
@@ -57,9 +57,9 @@ function button(name = uiTexts.exportCsv): HTMLElement {
   return screen.getByRole('button', { name });
 }
 
-test('csv-export/AC-6: één Blob met CSV-type en toCsv-inhoud, één ankerklik, anker weg, URL daarna vrijgegeven', async () => {
+test('csv-export/AC-6: one Blob with CSV type and toCsv content, one anchor click, anchor gone, URL released afterwards', async () => {
   vi.useFakeTimers();
-  render(<ExportCsvButton rows={rows} columns={columns} filename="voorbeeldgegevens" />);
+  render(<ExportCsvButton rows={rows} columns={columns} filename="example-data" />);
   fireEvent.click(button());
   expect(blobs).toHaveLength(1);
   const blob = blobs[0];
@@ -69,7 +69,7 @@ test('csv-export/AC-6: één Blob met CSV-type en toCsv-inhoud, één ankerklik,
   expect([...bytes]).toStrictEqual([...new TextEncoder().encode(toCsv(rows, columns))]);
   expect(clicks).toHaveLength(1);
   const click = clicks[0];
-  expect(click?.download).toBe('voorbeeldgegevens.csv');
+  expect(click?.download).toBe('example-data.csv');
   expect(click?.href).toBe('blob:test/1');
   expect(click?.connected).toBe(true);
   expect(click?.element.isConnected).toBe(false);
@@ -79,27 +79,27 @@ test('csv-export/AC-6: één Blob met CSV-type en toCsv-inhoud, één ankerklik,
 });
 
 test.each([
-  ['rapport', 'rapport.csv'],
-  [' rapport.csv ', 'rapport.csv'],
-  ['Rapport.CSV', 'Rapport.CSV'],
-])('csv-export/AC-7: bestandsnaam %j wordt %j', (filename, expected) => {
+  ['report', 'report.csv'],
+  [' report.csv ', 'report.csv'],
+  ['Report.CSV', 'Report.CSV'],
+])('csv-export/AC-7: file name %j becomes %j', (filename, expected) => {
   render(<ExportCsvButton rows={rows} columns={columns} filename={filename} />);
   fireEvent.click(button());
   expect(clicks.map((click) => click.download)).toStrictEqual([expected]);
 });
 
-test('csv-export/AC-7: lege bestandsnaam, lege kolommen of lege kop gooit tijdens render', () => {
+test('csv-export/AC-7: an empty file name, empty columns or an empty header throws during render', () => {
   vi.spyOn(console, 'error').mockImplementation(() => undefined);
   expect(() => render(<ExportCsvButton rows={rows} columns={columns} filename="  " />)).toThrow();
-  expect(() => render(<ExportCsvButton rows={rows} columns={[]} filename="rapport" />)).toThrow();
+  expect(() => render(<ExportCsvButton rows={rows} columns={[]} filename="report" />)).toThrow();
   expect(() =>
-    render(<ExportCsvButton rows={rows} columns={[{ header: ' ', value: (row) => row.name }]} filename="rapport" />),
+    render(<ExportCsvButton rows={rows} columns={[{ header: ' ', value: (row) => row.name }]} filename="report" />),
   ).toThrow();
   expect(create).not.toHaveBeenCalled();
 });
 
-test('csv-export/AC-9: na een geslaagde export staat de status er en is de alert leeg', () => {
-  render(<ExportCsvButton rows={rows} columns={columns} filename="rapport" />);
+test('csv-export/AC-9: after a successful export the status is there and the alert is empty', () => {
+  render(<ExportCsvButton rows={rows} columns={columns} filename="report" />);
   expect(screen.getByRole('status').textContent).toBe('');
   expect(screen.getByRole('alert').textContent).toBe('');
   fireEvent.click(button());
@@ -107,27 +107,27 @@ test('csv-export/AC-9: na een geslaagde export staat de status er en is de alert
   expect(screen.getByRole('alert').textContent).toBe('');
 });
 
-test('csv-export/AC-9: een gooiende value-functie geeft de alert, geen status en geen ankerklik', () => {
+test('csv-export/AC-9: a throwing value function gives the alert, no status and no anchor click', () => {
   const failing: readonly CsvColumn<Person>[] = [
     {
-      header: 'Naam',
+      header: 'Name',
       value: () => {
         throw new Error('kapot');
       },
     },
   ];
-  render(<ExportCsvButton rows={rows} columns={failing} filename="rapport" />);
+  render(<ExportCsvButton rows={rows} columns={failing} filename="report" />);
   fireEvent.click(button());
   expect(screen.getByRole('alert').textContent).toBe(FAILED);
   expect(screen.getByRole('status').textContent).toBe('');
   expect(clicks).toHaveLength(0);
 });
 
-test('csv-export/AC-9: een falende createObjectURL geeft de alert; de volgende klik vervangt de melding', () => {
+test('csv-export/AC-9: a failing createObjectURL gives the alert; the next click replaces the notice', () => {
   create.mockImplementationOnce(() => {
-    throw new Error('geen URL');
+    throw new Error('no URL');
   });
-  render(<ExportCsvButton rows={rows} columns={columns} filename="rapport" />);
+  render(<ExportCsvButton rows={rows} columns={columns} filename="report" />);
   fireEvent.click(button());
   expect(screen.getByRole('alert').textContent).toBe(FAILED);
   expect(screen.getByRole('status').textContent).toBe('');
@@ -136,35 +136,35 @@ test('csv-export/AC-9: een falende createObjectURL geeft de alert; de volgende k
   expect(screen.getByRole('alert').textContent).toBe('');
   expect(screen.getByRole('status').textContent).toBe(DONE);
   create.mockImplementationOnce(() => {
-    throw new Error('geen URL');
+    throw new Error('no URL');
   });
   fireEvent.click(button());
   expect(screen.getByRole('status').textContent).toBe('');
   expect(screen.getByRole('alert').textContent).toBe(FAILED);
 });
 
-test('csv-export/AC-9: eigen label, doneLabel en errorLabel vervangen de standaardteksten', () => {
+test('csv-export/AC-9: own label, doneLabel and errorLabel replace the default texts', () => {
   create.mockImplementationOnce(() => {
-    throw new Error('geen URL');
+    throw new Error('no URL');
   });
   render(
     <ExportCsvButton
       rows={rows}
       columns={columns}
-      filename="rapport"
-      label="Download lijst"
-      doneLabel="Lijst klaar."
-      errorLabel="Lijst mislukt."
+      filename="report"
+      label="Download list"
+      doneLabel="List ready."
+      errorLabel="List failed."
     />,
   );
-  fireEvent.click(button('Download lijst'));
-  expect(screen.getByRole('alert').textContent).toBe('Lijst mislukt.');
-  fireEvent.click(button('Download lijst'));
-  expect(screen.getByRole('status').textContent).toBe('Lijst klaar.');
+  fireEvent.click(button('Download list'));
+  expect(screen.getByRole('alert').textContent).toBe('List failed.');
+  fireEvent.click(button('Download list'));
+  expect(screen.getByRole('status').textContent).toBe('List ready.');
 });
 
-test('csv-export/AC-10: disabled is native disabled en levert geen Blob of download', () => {
-  render(<ExportCsvButton rows={rows} columns={columns} filename="rapport" disabled />);
+test('csv-export/AC-10: disabled is native disabled and yields no Blob or download', () => {
+  render(<ExportCsvButton rows={rows} columns={columns} filename="report" disabled />);
   const target = button();
   expect(target).toHaveProperty('disabled', true);
   fireEvent.click(target);
@@ -173,8 +173,8 @@ test('csv-export/AC-10: disabled is native disabled en levert geen Blob of downl
 });
 
 // Enter and Space activate a native button with a click; jsdom does not simulate that activation, the e2e does.
-test('csv-export/AC-10: een native knop van type button, één Tab-stop, en de focus blijft na de export', () => {
-  render(<ExportCsvButton rows={rows} columns={columns} filename="rapport" />);
+test('csv-export/AC-10: a native button of type button, one Tab stop, and the focus stays after the export', () => {
+  render(<ExportCsvButton rows={rows} columns={columns} filename="report" />);
   const target = button();
   expect(target.tagName).toBe('BUTTON');
   expect(target.getAttribute('type')).toBe('button');

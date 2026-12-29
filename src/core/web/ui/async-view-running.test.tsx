@@ -49,17 +49,17 @@ async function startFetch(button: string) {
   await screen.findByText('fetching');
 }
 
-test('A refresh that runs after a next page failed with a 4xx keeps the list and "Meer laden is niet gelukt."', async () => {
+test('A refresh that runs after a next page failed with a 4xx keeps the list and "Could not load more."', async () => {
   let refreshing = false;
   await show((page) => {
     if (page !== 0) return Promise.reject(new ApiError('FORBIDDEN', 403));
     return refreshing ? never() : Promise.resolve(FIRST);
   });
-  fireEvent.click(screen.getByRole('button', { name: 'Volgende pagina' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Next page' }));
   await screen.findByText(new RegExp(uiTexts.loadMoreFailed.replaceAll('.', String.raw`\.`)));
 
   refreshing = true;
-  await startFetch('Verversen');
+  await startFetch('Refresh');
 
   expect(screen.getByText('Anna')).toBeDefined();
   expect(screen.getByRole('alert').textContent).toContain(uiTexts.loadMoreFailed);
@@ -67,20 +67,20 @@ test('A refresh that runs after a next page failed with a 4xx keeps the list and
   expect(screen.getByRole('button', { name: uiTexts.retry }).getAttribute('aria-disabled')).toBe('true');
 });
 
-test('A next page that loads after a failed refresh keeps "Verversen is niet gelukt."', async () => {
+test('A next page that loads after a failed refresh keeps "Could not refresh."', async () => {
   let fails = false;
   await show((page) => {
     if (page !== 0) return never();
     return fails ? Promise.reject(new ApiError('INTERNAL_ERROR', 500)) : Promise.resolve(FIRST);
   });
   fails = true;
-  fireEvent.click(screen.getByRole('button', { name: 'Verversen' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Refresh' }));
   await screen.findByText(new RegExp(uiTexts.refreshFailed.replaceAll('.', String.raw`\.`)));
   await waitFor(() => {
     expect(screen.getByText('idle')).toBeDefined();
   });
 
-  await startFetch('Volgende pagina');
+  await startFetch('Next page');
 
   expect(screen.getByText('Anna')).toBeDefined();
   expect(screen.getByRole('alert').textContent).toContain(uiTexts.refreshFailed);

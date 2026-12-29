@@ -12,7 +12,7 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-test('klikken zet donker aan en weer uit; de keuze blijft bewaard', () => {
+test('clicking turns dark on and off again; the choice is kept', () => {
   render(<ThemeToggle />);
   const toggle = screen.getByRole('button', { name: uiTexts.darkTheme });
   expect(toggle.getAttribute('aria-pressed')).toBe('false');
@@ -28,7 +28,7 @@ test('klikken zet donker aan en weer uit; de keuze blijft bewaard', () => {
   expect([document.documentElement.dataset['theme'], localStorage.getItem('thema')]).toStrictEqual(['light', 'light']);
 });
 
-test('bij opstarten komt het bewaarde thema terug; zonder keuze licht', () => {
+test('on startup the stored theme comes back; without a choice light', () => {
   applyStoredTheme();
   expect(document.documentElement.dataset['theme']).toBe('light');
 
@@ -39,7 +39,7 @@ test('bij opstarten komt het bewaarde thema terug; zonder keuze licht', () => {
   expect(screen.getByRole('button', { name: uiTexts.darkTheme }).getAttribute('aria-pressed')).toBe('true');
 });
 
-test('zonder bruikbare localStorage (privévenster) werkt de schakelaar nog, alleen niet bewaard', () => {
+test('without a usable localStorage (private window) the switch still works, only not stored', () => {
   vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
     throw new Error('QuotaExceededError');
   });

@@ -41,11 +41,11 @@ async function tokensSection() {
   setup();
   await screen.findByRole('heading', { level: 1 }, { timeout: 2000 });
   const region = screen.queryByRole('region', { name: 'Tokens' });
-  expect(region, 'sectie "Tokens"').not.toBeNull();
+  expect(region, 'section "Tokens"').not.toBeNull();
   return region ?? document.createElement('section');
 }
 
-test('semantische-tokens/AC-20: de sectie Tokens heeft id example-tokens, de uitleg en de vijf subkoppen', async () => {
+test('semantische-tokens/AC-20: the section Tokens has id example-tokens, the explanation and the five subheadings', async () => {
   const region = await tokensSection();
   expect(region.id).toBe('example-tokens');
   const view = within(region);
@@ -63,17 +63,17 @@ test('semantische-tokens/AC-20: de sectie Tokens heeft id example-tokens, de uit
   ]);
 });
 
-test('semantische-tokens/AC-20: een TokenSwatch per --color-*-naam, met de naam als label', async () => {
+test('semantische-tokens/AC-20: a TokenSwatch per --color-* name, with the name as label', async () => {
   const region = await tokensSection();
   const view = within(region);
-  expect(SWATCH_COLORS.length, 'letterlijke TokenSwatch-voorbeelden').toBeGreaterThan(20);
+  expect(SWATCH_COLORS.length, 'literal TokenSwatch examples').toBeGreaterThan(20);
   expect(new Set(SWATCH_COLORS).size).toBe(SWATCH_COLORS.length);
   for (const name of SWATCH_COLORS) expect(view.getAllByText(name, { exact: true }), name).toHaveLength(1);
   // Each swatch is aria-hidden; exactly one per colour, so no extra or missing example.
   expect(region.querySelectorAll('[aria-hidden="true"]')).toHaveLength(SWATCH_COLORS.length);
 });
 
-test('semantische-tokens/AC-20: een TypeSample voor elke size, elke weight en family="mono"', async () => {
+test('semantische-tokens/AC-20: a TypeSample for every size, every weight and family="mono"', async () => {
   const view = within(await tokensSection());
   const sizes = SIZES.map(escape).join('|');
   const weights = WEIGHTS.map(escape).join('|');
@@ -86,7 +86,7 @@ test('semantische-tokens/AC-20: een TypeSample voor elke size, elke weight en fa
   expect(mono.every((element) => element.classList.contains('font-mono'))).toBe(true);
 });
 
-test('semantische-tokens/AC-20: een DescriptionList met de klassen voor dichtheid, lagen en beweging', async () => {
+test('semantische-tokens/AC-20: a DescriptionList with the classes for density, layers and motion', async () => {
   const region = await tokensSection();
   const rows = [...region.querySelectorAll('dl dt')].map((term) => [
     term.textContent.trim(),

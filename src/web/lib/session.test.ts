@@ -30,12 +30,12 @@ async function outcome(permission: 'accounts:read' | 'me:read'): Promise<unknown
 }
 
 describe('session', () => {
-  test('een admin krijgt /me alleen met MFA; een user telt met een password-sessie', () => {
+  test('an admin gets /me only with MFA; a user counts with a password session', () => {
     expect(actorFromMe({ role: 'admin' })).toStrictEqual({ role: 'admin', sessionStrength: 'mfa' });
     expect(actorFromMe({ role: 'user' })).toStrictEqual({ role: 'user', sessionStrength: 'password' });
   });
 
-  test('accounts:read: een user krijgt ForbiddenError, een admin mag door', async () => {
+  test('accounts:read: a user gets ForbiddenError, an admin may pass', async () => {
     const server = serverSays(200, user);
     expect(await outcome('accounts:read')).toBeInstanceOf(ForbiddenError);
     expect(server).toHaveBeenCalledWith('/api/me', expect.objectContaining({ method: 'GET' }));
@@ -45,9 +45,9 @@ describe('session', () => {
   });
 
   test.each([
-    ['zonder sessie (401)', 401, 'UNAUTHENTICATED'],
-    ['admin zonder MFA (403 MFA_REQUIRED)', 403, 'MFA_REQUIRED'],
-  ] as const)('%s: naar /login met de terugweg', async (_, status, code) => {
+    ['without a session (401)', 401, 'UNAUTHENTICATED'],
+    ['admin without MFA (403 MFA_REQUIRED)', 403, 'MFA_REQUIRED'],
+  ] as const)('%s: to /login with the return path', async (_, status, code) => {
     serverSays(status, { code, requestId: 'r1' });
 
     expect(await outcome('me:read')).toBe(`${accountPaths.login}?redirect=%2Fadmin%2Faccounts`);

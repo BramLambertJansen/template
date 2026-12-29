@@ -37,13 +37,13 @@ const allowed: Record<string, readonly string[]> = {
 };
 const BEHEER = ['admin', 'eigenaar', 'toezicht'];
 
-describe('definePermissions(roles, tabel)', () => {
-  test('rollenregister/AC-2: de tabel kent het register en bevat de permissies van core en van de app', () => {
+describe('definePermissions(roles, table)', () => {
+  test('rollenregister/AC-2: the table knows the registry and holds the permissions of core and of the app', () => {
     expect(permissions.roles).toBe(roles);
     expect([...permissions.names].sort()).toStrictEqual(Object.keys(allowed).sort());
   });
 
-  test('rollenregister/AC-2: planner (geen beheer): app.use en plans:read slagen met een password-sessie, de rest FORBIDDEN', () => {
+  test('rollenregister/AC-2: planner (no beheer): app.use and plans:read succeed with a password session, the rest FORBIDDEN', () => {
     expect(permissions.check(actor('planner', 'password'), 'app.use')).toStrictEqual(OK);
     expect(permissions.check(actor('planner', 'password'), 'plans:read')).toStrictEqual(OK);
     expect(permissions.check(actor('planner', 'password'), 'reports:read')).toStrictEqual(FORBIDDEN);
@@ -66,16 +66,16 @@ describe('definePermissions(roles, tabel)', () => {
       ),
     ),
   )(
-    'rollenregister/AC-2: $permission voor $role ($sessionStrength): $expected.code',
+    'rollenregister/AC-2: $permission for $role ($sessionStrength): $expected.code',
     ({ permission, role, sessionStrength, expected }) => {
       const name = permissions.names.find((candidate) => candidate === permission);
-      if (name === undefined) throw new Error(`onbekende permissie ${permission}`);
+      if (name === undefined) throw new Error(`unknown permission ${permission}`);
 
       expect(permissions.check(actor(role, sessionStrength), name)).toStrictEqual(expected);
     },
   );
 
-  test('rollenregister/AC-3: eigenaar met een password-sessie: elke toegestane permissie is MFA_REQUIRED, ook app.use', () => {
+  test('rollenregister/AC-3: eigenaar with a password session: every allowed permission is MFA_REQUIRED, also app.use', () => {
     const password = actor('eigenaar', 'password');
 
     expect(permissions.check(password, 'reports:read')).toStrictEqual(MFA_REQUIRED);
@@ -85,21 +85,21 @@ describe('definePermissions(roles, tabel)', () => {
     expect(permissions.check(password, 'plans:read')).toStrictEqual(FORBIDDEN);
   });
 
-  test('rollenregister/AC-3: eigenaar met een mfa-sessie mag reports:read en reports:manage', () => {
+  test('rollenregister/AC-3: eigenaar with an mfa session may use reports:read and reports:manage', () => {
     expect(permissions.check(actor('eigenaar', 'mfa'), 'reports:read')).toStrictEqual(OK);
     expect(permissions.check(actor('eigenaar', 'mfa'), 'reports:manage')).toStrictEqual(OK);
   });
 
-  test('rollenregister/AC-6: toezicht (beheer, zonder reports:read): plans:read met MFA, reports:read FORBIDDEN', () => {
+  test('rollenregister/AC-6: toezicht (beheer, without reports:read): plans:read with MFA, reports:read FORBIDDEN', () => {
     expect(permissions.check(actor('toezicht', 'mfa'), 'plans:read')).toStrictEqual(OK);
     expect(permissions.check(actor('toezicht', 'password'), 'plans:read')).toStrictEqual(MFA_REQUIRED);
     expect(permissions.check(actor('toezicht', 'mfa'), 'reports:read')).toStrictEqual(FORBIDDEN);
   });
 
-  test('rollenregister/AC-12: een rol buiten het register is FORBIDDEN op elke permissie, ook app.use', () => {
+  test('rollenregister/AC-12: a role outside the registry is FORBIDDEN on every permission, also app.use', () => {
     const unknown = unsafeCast<CanActor>(
       { role: 'spook', sessionStrength: 'mfa' },
-      'test: een rol die alleen in de database staat',
+      'test: a role that exists only in the database',
     );
 
     expect(permissions.names.map((name) => permissions.check(unknown, name))).toStrictEqual(
@@ -107,24 +107,24 @@ describe('definePermissions(roles, tabel)', () => {
     );
   });
 
-  test('rollenregister/AC-12: zonder actor blijft UNAUTHENTICATED gelden', () => {
+  test('rollenregister/AC-12: without an actor UNAUTHENTICATED still applies', () => {
     expect(permissions.check(null, 'app.use')).toStrictEqual({ ok: false, code: 'UNAUTHENTICATED' });
   });
 });
 
 // The flag `beheer` lives in the registry, not in the table: when it changes, the MFA requirement changes with it.
-describe('de beheervlag bepaalt de MFA-eis', () => {
+describe('the beheer flag decides the MFA requirement', () => {
   const table = { 'notes:read': { roles: ['eigenaar'] } } as const;
   const withBeheer = definePermissions(defineRoles({ eigenaar: { beheer: true } }), table);
   const withoutBeheer = definePermissions(defineRoles({ eigenaar: { beheer: false } }), table);
 
-  test('rollenregister/AC-16: krijgt een rol beheer, dan geven toegestane permissies voor een password-sessie MFA_REQUIRED', () => {
+  test('rollenregister/AC-16: if a role gets beheer, allowed permissions give MFA_REQUIRED for a password session', () => {
     expect(withoutBeheer.check(actor('eigenaar', 'password'), 'notes:read')).toStrictEqual(OK);
     expect(withBeheer.check(actor('eigenaar', 'password'), 'notes:read')).toStrictEqual(MFA_REQUIRED);
     expect(withBeheer.check(actor('eigenaar', 'password'), 'app.use')).toStrictEqual(MFA_REQUIRED);
   });
 
-  test('rollenregister/AC-16: verliest een rol beheer, dan houdt een mfa-sessie alleen de permissies van de rol', () => {
+  test('rollenregister/AC-16: if a role loses beheer, an mfa session keeps only the permissions of the role', () => {
     expect(withBeheer.check(actor('eigenaar', 'mfa'), 'notes:read')).toStrictEqual(OK);
     expect(withoutBeheer.check(actor('eigenaar', 'mfa'), 'notes:read')).toStrictEqual(OK);
     // An mfa session grants no extra permissions: not in the table stays FORBIDDEN, with or without admin.
@@ -136,14 +136,14 @@ describe('de beheervlag bepaalt de MFA-eis', () => {
     ).toStrictEqual(FORBIDDEN);
   });
 
-  test('rollenregister/AC-16: admin blijft beheer en user niet, ook in een register zonder extra rollen', () => {
+  test('rollenregister/AC-16: admin keeps beheer and user does not have it, also in a registry without extra roles', () => {
     const base = definePermissions(defineRoles({}), { 'notes:read': { roles: ['user', 'admin'] } });
 
     expect(base.check({ role: 'admin', sessionStrength: 'password' }, 'notes:read')).toStrictEqual(MFA_REQUIRED);
     expect(base.check({ role: 'user', sessionStrength: 'password' }, 'notes:read')).toStrictEqual(OK);
   });
 
-  test('rollenregister/AC-2: een app kan app.use niet herdefiniëren, ook niet met een register', () => {
-    expect(() => definePermissions(roles, { 'app.use': { roles: ['planner'] } })).toThrow('bestaat al in core');
+  test('rollenregister/AC-2: an app cannot redefine app.use, also not with a registry', () => {
+    expect(() => definePermissions(roles, { 'app.use': { roles: ['planner'] } })).toThrow('already exists in core');
   });
 });

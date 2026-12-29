@@ -122,10 +122,10 @@ describe('the end of the idle time', () => {
   // The app moves to another address after the leaving has started: the return path stays the one of that start.
   async function moveOn(router: Awaited<ReturnType<typeof renderIdle>>['router']) {
     await act(async () => {
-      router.history.push('/elders');
+      router.history.push('/elsewhere');
       await router.load();
     });
-    expect(router.state.location.href).toBe('/elders');
+    expect(router.state.location.href).toBe('/elsewhere');
   }
 
   test('idle-sign-out/AC-47: the refetch of meQuery notices the end first: one sign-out, one page load, the own screen', async () => {
@@ -288,7 +288,7 @@ describe('a sign-out that does not work', () => {
     expect(document.body.textContent).toBe(ENDED);
   });
 
-  test('idle-sign-out/AC-56: also after "Uitloggen" in the warning a restored page shows only the text and loads again', async () => {
+  test('idle-sign-out/AC-56: also after "Sign out" in the warning a restored page shows only the text and loads again', async () => {
     const { server, loadPage } = await start();
     await advance(IDLE - 60);
     await press(accountTexts.idleSignOut.signOut);

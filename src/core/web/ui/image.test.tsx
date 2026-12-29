@@ -5,20 +5,20 @@ import { Image } from './image.tsx';
 
 afterEach(cleanup);
 
-const base = { src: '/a.svg', alt: 'Groene bergen', unavailableText: 'Afbeelding niet beschikbaar.' };
+const base = { src: '/a.svg', alt: 'Green mountains', unavailableText: 'Image not available.' };
 
-test('ui-weergave-basis/AC-6: één lazy <img> met alt, volle breedte, object-cover en standaard aspect-video', () => {
+test('ui-weergave-basis/AC-6: one lazy <img> with alt, full width, object-cover and default aspect-video', () => {
   const { container } = render(<Image {...base} />);
   expect(container.querySelectorAll('img')).toHaveLength(1);
-  const image = screen.getByRole('img', { name: 'Groene bergen' });
-  expect(image.getAttribute('alt')).toBe('Groene bergen');
+  const image = screen.getByRole('img', { name: 'Green mountains' });
+  expect(image.getAttribute('alt')).toBe('Green mountains');
   expect(image.getAttribute('loading')).toBe('lazy');
   for (const name of ['w-full', 'object-cover', 'aspect-video', 'rounded-lg']) {
     expect(image.classList.contains(name)).toBe(true);
   }
 });
 
-test('ui-weergave-basis/AC-7: ratio bepaalt de aspect-klasse van afbeelding en fallback', () => {
+test('ui-weergave-basis/AC-7: ratio sets the aspect class of image and fallback', () => {
   const ratios = [
     ['square', 'aspect-square'],
     ['video', 'aspect-video'],
@@ -33,23 +33,23 @@ test('ui-weergave-basis/AC-7: ratio bepaalt de aspect-klasse van afbeelding en f
   }
 });
 
-test('ui-weergave-basis/AC-8: fout toont de fallbacktekst, nieuwe src probeert opnieuw, lege src direct fallback', () => {
+test('ui-weergave-basis/AC-8: an error shows the fallback text, a new src tries again, an empty src falls back directly', () => {
   const { container, rerender } = render(<Image {...base} />);
-  fireEvent.error(screen.getByRole('img', { name: 'Groene bergen' }));
+  fireEvent.error(screen.getByRole('img', { name: 'Green mountains' }));
   expect(container.querySelector('img')).toBeNull();
   const fallback = screen.getByRole('status');
   expect(fallback.tagName).toBe('P');
-  expect(fallback.textContent).toBe('Afbeelding niet beschikbaar.');
+  expect(fallback.textContent).toBe('Image not available.');
   rerender(<Image {...base} />);
   expect(container.querySelector('img')).toBeNull();
   rerender(<Image {...base} src="/b.svg" />);
   expect(container.querySelector('img')?.getAttribute('src')).toBe('/b.svg');
   rerender(<Image {...base} src="" />);
   expect(container.querySelector('img')).toBeNull();
-  expect(screen.getByRole('status').textContent).toBe('Afbeelding niet beschikbaar.');
+  expect(screen.getByRole('status').textContent).toBe('Image not available.');
 });
 
-test('ui-weergave-basis/AC-9: alt-controle bij runtime; decoratief met lege alt en verborgen fallback', () => {
+test('ui-weergave-basis/AC-9: alt check at runtime; decorative with an empty alt and a hidden fallback', () => {
   for (const alt of ['', '   ']) {
     expect(() => render(<Image {...base} alt={alt} />)).toThrow();
     cleanup();
@@ -65,13 +65,13 @@ test('ui-weergave-basis/AC-9: alt-controle bij runtime; decoratief met lege alt 
   expect(screen.queryByRole('status')).toBeNull();
 });
 
-test('ui-weergave-basis/AC-10: Gallery blijft los van Image en accepteert elke alt zoals voorheen', () => {
+test('ui-weergave-basis/AC-10: Gallery stays separate from Image and accepts every alt as before', () => {
   render(
     <Gallery
-      label="Foto’s"
-      items={[{ id: 'spaties', src: '/a.svg', alt: '   ' }]}
-      unavailableText="Afbeelding niet beschikbaar."
+      label="Photos"
+      items={[{ id: 'spaces', src: '/a.svg', alt: '   ' }]}
+      unavailableText="Image not available."
     />,
   );
-  expect(screen.getByRole('list', { name: 'Foto’s' }).querySelector('img')?.getAttribute('alt')).toBe('   ');
+  expect(screen.getByRole('list', { name: 'Photos' }).querySelector('img')?.getAttribute('alt')).toBe('   ');
 });

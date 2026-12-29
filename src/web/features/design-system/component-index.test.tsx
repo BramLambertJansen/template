@@ -11,7 +11,7 @@ function ControlledIndex() {
 }
 
 // Spec designsystem-toolbox/AC-4: the list stays closed until you search or open it.
-test('de lijst met alle componenten staat dicht en gaat open bij zoeken', () => {
+test('the list with all components is closed and opens when searching', () => {
   render(<ControlledIndex />);
   expect(screen.getByRole('button', { name: 'List of all components' }).getAttribute('aria-expanded')).toBe('false');
   expect(screen.queryByRole('table')).toBeNull();
@@ -20,7 +20,7 @@ test('de lijst met alle componenten staat dicht en gaat open bij zoeken', () => 
   expect(screen.getByRole('row', { name: /^Tabs Data display/ })).toBeTruthy();
 });
 
-test('de echte bronindex toont ook RouteError, NotFound en interne ToastCard', () => {
+test('the real source index also shows RouteError, NotFound and the internal ToastCard', () => {
   render(<ControlledIndex />);
   fireEvent.click(screen.getByRole('button', { name: 'List of all components' }));
   const table = screen.getByRole('table');
@@ -32,7 +32,7 @@ test('de echte bronindex toont ook RouteError, NotFound en interne ToastCard', (
   ).toBeTruthy();
 });
 
-test('zoeken op een variant vindt het herbruikbare component', () => {
+test('searching for a variant finds the reusable component', () => {
   render(<ControlledIndex />);
   fireEvent.change(screen.getByLabelText('Search components'), { target: { value: 'destructive' } });
   expect(screen.getByRole('row', { name: /^Button / })).toBeTruthy();
@@ -40,7 +40,7 @@ test('zoeken op een variant vindt het herbruikbare component', () => {
 
 // designsystem-toolbox/AC-9: source path and import name appear only in feiten.mjs componenten (ADR 0048, revised in
 // #501).
-test('designsystem-toolbox/AC-9: zoeken toont het gevonden component zonder bronpad of importnaam', () => {
+test('designsystem-toolbox/AC-9: searching shows the found component without source path or import name', () => {
   render(<ControlledIndex />);
   fireEvent.change(screen.getByLabelText('Search components'), { target: { value: 'routeerror' } });
   const headers = screen.getAllByRole('columnheader').map((header) => header.textContent);

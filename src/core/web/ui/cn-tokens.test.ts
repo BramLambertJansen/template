@@ -7,6 +7,6 @@ test.each([
   ['border-control border-input', 'border-control border-input'],
   ['rounded-button rounded-tabs', 'rounded-tabs'],
   ['px-button-x px-0', 'px-0'],
-])('app-thema: cn(%s) geeft %s', (input, expected) => {
+])('app-thema: cn(%s) gives %s', (input, expected) => {
   expect(cn(input)).toBe(expected);
 });

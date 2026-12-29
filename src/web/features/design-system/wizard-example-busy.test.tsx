@@ -64,7 +64,7 @@ async function settle() {
   });
 }
 
-test('stappenformulier/AC-15 tijdens Bezig… blokkeert de guard verlaten; na de verzending mag het weer', async () => {
+test('stappenformulier/AC-15 during Working… the guard blocks leaving; after sending it is allowed again', async () => {
   const { scope, router, finish } = await renderPending();
   type(scope, 'Name', 'Anna de Vries');
   type(scope, 'Email address', 'anna@example.test');

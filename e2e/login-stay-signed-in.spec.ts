@@ -61,13 +61,13 @@ test('stay-signed-in/AC-67: past the idle time the screen keeps its unsaved text
   await signInStaying(page, await createAccount('user'));
   await openAccount(page);
   expect(await staysOf(page)).toBe(true);
-  await nameOn(page).fill('Half getypt');
+  await nameOn(page).fill('Half typed');
 
   await passIdleTime(context);
 
   await expect(warningOn(page)).toHaveCount(0);
   await expectPath(page, accountPaths.account);
-  await expect(nameOn(page)).toHaveValue('Half getypt');
+  await expect(nameOn(page)).toHaveValue('Half typed');
   await page.reload();
   await expect(nameOn(page)).toBeVisible();
   await expectPath(page, accountPaths.account);
@@ -110,7 +110,7 @@ test('stay-signed-in/AC-69: an admin who ticks the box gets the warning at its n
   await expect(warningOn(page)).toBeVisible();
 });
 
-test('stay-signed-in/AC-70: the keyboard reaches the box before "Inloggen", space ticks it, and axe is clean', async ({
+test('stay-signed-in/AC-70: the keyboard reaches the box before "Sign in", space ticks it, and axe is clean', async ({
   page,
 }) => {
   await page.goto(accountPaths.login);

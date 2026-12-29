@@ -42,7 +42,7 @@ test.beforeEach(async ({ context }) => {
   await context.setExtraHTTPHeaders(clientIpHeaders());
 });
 
-test('csv-export/AC-8: de export bevat precies de getoonde rijen, ook na "Load more"', async ({ page }) => {
+test('csv-export/AC-8: the export contains exactly the shown rows, also after "Load more"', async ({ page }) => {
   const section = await openExample(page);
   const button = section.getByRole('button', { name: coreTexts.exportCsv });
   const first = await exportCsv(page, () => button.click());
@@ -53,7 +53,7 @@ test('csv-export/AC-8: de export bevat precies de getoonde rijen, ook na "Load m
   expect(lines(second.bytes)).toStrictEqual([HEADER, ANNA, BERT, CLARA]);
 });
 
-test('csv-export/AC-10: Enter en Spatie op de gefocuste knop starten de export; de focus blijft op de knop', async ({
+test('csv-export/AC-10: Enter and Space on the focused button start the export; the focus stays on the button', async ({
   page,
 }) => {
   const section = await openExample(page);
@@ -68,7 +68,7 @@ test('csv-export/AC-10: Enter en Spatie op de gefocuste knop starten de export; 
 });
 
 for (const width of [375, 1280]) {
-  test(`csv-export/AC-12: download example-data.csv met BOM en koprij, axe en geen overflow op ${String(width)} px`, async ({
+  test(`csv-export/AC-12: download example-data.csv with BOM and header row, axe and no overflow at ${String(width)} px`, async ({
     page,
   }) => {
     await page.setViewportSize({ width, height: 900 });

@@ -32,14 +32,14 @@ import {
 // It is the fixture of the recipe "Een tweede schil" in docs/gouden-pad.md. The routes are in code, so routeTree, the
 // catalogue and check:schillen do not see them. The theme names are fixture values: an app may remove strak and zacht.
 
-const THEME_EEN = 'fixture-een';
-const THEME_TWEE = 'fixture-twee';
+const THEME_EEN = 'fixture-one';
+const THEME_TWEE = 'fixture-two';
 
-const portaalItem: NavItem<Permission> = { label: 'Portaal', href: '/portaal', permission: 'accounts:read' };
+const portaalItem: NavItem<Permission> = { label: 'Portal', href: '/portal', permission: 'accounts:read' };
 // The navigation list of the second shell is in the test itself (recipe step 6: own export in nav.ts).
 const portaalNav: readonly NavItem<Permission>[] = [
-  { label: 'Portaaloverzicht', href: '/portaal', permission: 'accounts:read' },
-  { label: 'Terug naar app', href: '/', permission: 'app.use' },
+  { label: 'Portaaloverzicht', href: '/portal', permission: 'accounts:read' },
+  { label: 'Back to app', href: '/', permission: 'app.use' },
 ];
 
 type Rol = 'admin' | 'user';
@@ -99,18 +99,18 @@ function buildRouter(rol: Rol) {
   const home = createRoute({
     getParentRoute: () => app,
     path: '/',
-    component: () => <PageHeader title="Eerste scherm" />,
+    component: () => <PageHeader title="First screen" />,
   });
   const portaal = createRoute({
     getParentRoute: () => root,
-    id: '_portaal',
+    id: '_portal',
     beforeLoad: guard('accounts:read'),
     component: () => <TweedeLayout me={me} />,
   });
   const portaalScherm = createRoute({
     getParentRoute: () => portaal,
-    path: '/portaal',
-    component: () => <PageHeader title="Portaalscherm" />,
+    path: '/portal',
+    component: () => <PageHeader title="Portal screen" />,
   });
   return createRouter({
     routeTree: root.addChildren([app.addChildren([home]), portaal.addChildren([portaalScherm])]),
@@ -135,7 +135,7 @@ async function open(rol: Rol) {
       </ToastProvider>
     </ErrorTextsProvider>,
   );
-  await screen.findByRole('heading', { level: 1, name: 'Eerste scherm' });
+  await screen.findByRole('heading', { level: 1, name: 'First screen' });
   act(() => {
     window.dispatchEvent(new Event('offline'));
   });
@@ -161,8 +161,8 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-describe('schillen/AC-12: twee layoutroutes met elk een eigen schil', () => {
-  test('schillen/AC-12: de eerste schil is de sidebar met thema een; er staat één main, één melding, één toaster', async () => {
+describe('schillen/AC-12: two layout routes, each with its own shell', () => {
+  test('schillen/AC-12: the first shell is the sidebar with theme one; there is one main, one notice, one toaster', async () => {
     const { container } = await open('admin');
     expect(container.querySelector('aside')).not.toBeNull();
     expect(screen.queryByRole('navigation', { name: uiTexts.mainNavigation })).toBeNull();
@@ -170,13 +170,13 @@ describe('schillen/AC-12: twee layoutroutes met elk een eigen schil', () => {
     expectSingletons();
   });
 
-  test('schillen/AC-12: navigeren naar de tweede route wisselt schil en thema en zet de focus op de h1', async () => {
+  test('schillen/AC-12: navigating to the second route switches shell and theme and puts the focus on the h1', async () => {
     const { container } = await open('admin');
-    fireEvent.click(screen.getByRole('link', { name: 'Portaal' }));
-    await screen.findByRole('heading', { level: 1, name: 'Portaalscherm' });
+    fireEvent.click(screen.getByRole('link', { name: 'Portal' }));
+    await screen.findByRole('heading', { level: 1, name: 'Portal screen' });
 
     await waitFor(() => {
-      expect(document.activeElement).toBe(heading('Portaalscherm'));
+      expect(document.activeElement).toBe(heading('Portal screen'));
     });
     expect(container.querySelector('aside')).toBeNull();
     expect(screen.getByRole('navigation', { name: uiTexts.mainNavigation })).toBeDefined();
@@ -184,36 +184,36 @@ describe('schillen/AC-12: twee layoutroutes met elk een eigen schil', () => {
     expectSingletons();
   });
 
-  test('schillen/AC-12: en terug naar de eerste route wisselt alles weer en de focus staat op de h1', async () => {
+  test('schillen/AC-12: and going back to the first route switches everything back and the focus is on the h1', async () => {
     const { container } = await open('admin');
-    fireEvent.click(screen.getByRole('link', { name: 'Portaal' }));
-    await screen.findByRole('heading', { level: 1, name: 'Portaalscherm' });
-    fireEvent.click(screen.getByRole('link', { name: 'Terug naar app' }));
-    await screen.findByRole('heading', { level: 1, name: 'Eerste scherm' });
+    fireEvent.click(screen.getByRole('link', { name: 'Portal' }));
+    await screen.findByRole('heading', { level: 1, name: 'Portal screen' });
+    fireEvent.click(screen.getByRole('link', { name: 'Back to app' }));
+    await screen.findByRole('heading', { level: 1, name: 'First screen' });
 
     await waitFor(() => {
-      expect(document.activeElement).toBe(heading('Eerste scherm'));
+      expect(document.activeElement).toBe(heading('First screen'));
     });
     expect(container.querySelector('aside')).not.toBeNull();
     expect(theme()).toBe(THEME_EEN);
     expectSingletons();
   });
 
-  test('schillen/AC-12: een rol zonder accounts:read ziet in de eerste schil geen link naar het portaal', async () => {
+  test('schillen/AC-12: a role without accounts:read sees no link to the portal in the first shell', async () => {
     await open('user');
-    expect(screen.queryByRole('link', { name: 'Portaal' })).toBeNull();
+    expect(screen.queryByRole('link', { name: 'Portal' })).toBeNull();
     // The first shell is there; no fixed item name from the app zone (lesson #983).
     expect(document.querySelector('aside')).not.toBeNull();
   });
 
-  test('schillen/AC-12: de guard van de tweede route weigert die rol: geen portaalscherm, wel de weigering', async () => {
+  test('schillen/AC-12: the guard of the second route refuses that role: no portal screen, but the refusal', async () => {
     const { router } = await open('user');
     await act(async () => {
-      await router.navigate({ href: '/portaal' });
+      await router.navigate({ href: '/portal' });
     });
 
     expect(await screen.findByText(errorTexts.FORBIDDEN)).toBeDefined();
-    expect(screen.queryByRole('heading', { name: 'Portaalscherm' })).toBeNull();
+    expect(screen.queryByRole('heading', { name: 'Portal screen' })).toBeNull();
     expect(document.querySelector('[data-app-theme]')).toBeNull();
   });
 });

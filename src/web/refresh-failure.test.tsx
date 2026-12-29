@@ -29,7 +29,7 @@ async function show(path: string) {
     const url = typeof input === 'string' ? input : input instanceof URL ? input.pathname : input.url;
     const json = (status: number, body: unknown) => Promise.resolve(new Response(JSON.stringify(body), { status }));
     if (url.endsWith('/api/auth/two-factor/generate-backup-codes'))
-      return json(200, { status: true, backupCodes: ['code-een', 'code-twee'] });
+      return json(200, { status: true, backupCodes: ['code-one', 'code-two'] });
     if (url.startsWith('/api/health')) return json(200, {});
     if (url.startsWith('/api/me/sessions')) return json(200, { items: [] });
     if (failure !== null) return json(failure.status, { code: failure.code });
@@ -64,27 +64,27 @@ async function show(path: string) {
 }
 
 for (const [status, code] of failures) {
-  test(`/account houdt getypte invoer en nieuwe herstelcodes bij een mislukte refetch van me (${String(status)})`, async () => {
+  test(`/account keeps typed input and new recovery codes when a refetch of me fails (${String(status)})`, async () => {
     const fail = await show(accountPaths.account);
     const naam = await screen.findByRole('textbox', { name: copy.account.name.label });
-    fireEvent.change(naam, { target: { value: 'Half getypt' } });
+    fireEvent.change(naam, { target: { value: 'Half typed' } });
     const section = screen.getByRole('button', { name: copy.account.backupCodes.submit }).closest('form');
-    if (section === null) throw new Error('geen herstelcodeformulier');
+    if (section === null) throw new Error('no recovery code form');
     fireEvent.change(within(section).getByLabelText(copy.account.backupCodes.current), {
       target: { value: 'wachtwoord' },
     });
     fireEvent.click(within(section).getByRole('button', { name: copy.account.backupCodes.submit }));
-    await screen.findByText('code-een');
+    await screen.findByText('code-one');
 
     await fail(status, code, ['me']);
 
     expect(await screen.findByText(new RegExp(uiTexts.refreshFailed.replaceAll('.', String.raw`\.`)))).toBeDefined();
     expect(screen.getByRole('textbox', { name: copy.account.name.label })).toBe(naam);
-    expect(screen.getByDisplayValue('Half getypt')).toBe(naam);
-    expect(screen.getByText('code-twee')).toBeDefined();
+    expect(screen.getByDisplayValue('Half typed')).toBe(naam);
+    expect(screen.getByText('code-two')).toBeDefined();
   });
 
-  test(`de accountlijst houdt haar rijen bij een mislukte verversing (${String(status)})`, async () => {
+  test(`the account list keeps its rows when a refresh fails (${String(status)})`, async () => {
     const fail = await show(accountPaths.accounts);
     await screen.findByText('bert@x.test');
     await fail(status, code, ['accounts']);

@@ -19,14 +19,16 @@ async function openCatalogue(page: Page) {
 }
 
 for (const width of [375, 1280]) {
-  test.describe(`UI-collecties op ${String(width)} px`, () => {
+  test.describe(`UI collections at ${String(width)} px`, () => {
     test.use({ viewport: { width, height: 900 }, hasTouch: true });
     test.beforeEach(async ({ context }) => {
       await context.setExtraHTTPHeaders(clientIpHeaders());
     });
 
     // ui-collections/AC-2, ui-collections/AC-3, ui-collections/AC-4, ui-collections/AC-9
-    test('AC-2/3/4/9: filteren, annuleren, kiezen, wissen en popup binnen Dialog met CSP en axe', async ({ page }) => {
+    test('AC-2/3/4/9: filtering, canceling, choosing, clearing and popup inside Dialog with CSP and axe', async ({
+      page,
+    }) => {
       const csp = collectCspViolations(page);
       await openCatalogue(page);
       const section = page.getByRole('region', { name: 'Combobox', exact: true });
@@ -74,7 +76,7 @@ for (const width of [375, 1280]) {
     });
 
     // ui-collections/AC-5, ui-collections/AC-9
-    test('AC-5/9: echte formulierbinding, serverveldfout en reset van gelijke waarde', async ({ page }) => {
+    test('AC-5/9: real form binding, server field error and reset of an equal value', async ({ page }) => {
       await openCatalogue(page);
       const section = page.getByRole('region', { name: 'FormComboboxField', exact: true });
       const role = section.getByRole('combobox', { name: 'Role', exact: true });
@@ -103,7 +105,7 @@ for (const width of [375, 1280]) {
     });
 
     // ui-collections/AC-6, ui-collections/AC-7, ui-collections/AC-8, ui-collections/AC-9
-    test('AC-6/7/8/9: accordion behoudt inhoud; lijsten hebben acties en metadata zonder overflow', async ({
+    test('AC-6/7/8/9: accordion keeps its content; lists have actions and metadata without overflow', async ({
       page,
     }) => {
       const csp = collectCspViolations(page);
@@ -144,13 +146,13 @@ for (const width of [375, 1280]) {
   });
 }
 
-test.describe('UI-collecties: alleen lokale data', () => {
+test.describe('UI collections: local data only', () => {
   test.beforeEach(async ({ context }) => {
     await context.setExtraHTTPHeaders(clientIpHeaders());
   });
 
   // ui-collections/AC-10
-  test('AC-10: het bedienen van de voorbeelden stuurt geen enkel /api/-verzoek', async ({ page }) => {
+  test('AC-10: operating the examples sends no /api/ request at all', async ({ page }) => {
     await openCatalogue(page);
     // What the page fetches itself on load (session, permissions) is already there; measure only from now on.
     await page.waitForLoadState('networkidle');

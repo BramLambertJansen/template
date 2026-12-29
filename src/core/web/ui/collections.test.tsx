@@ -7,60 +7,60 @@ import { Button } from './button.tsx';
 afterEach(cleanup);
 
 // ui-collections/AC-7
-test('AC-7: lijstitems houden titel, beschrijving, decoratie en zelfstandige actie uit elkaar', () => {
+test('AC-7: list items keep title, description, decoration and independent action apart', () => {
   const action = vi.fn();
   render(
-    <List aria-label="Gebruikers">
+    <List aria-label="Users">
       <ListItem
         title="Anna"
-        description="Gebruiker"
+        description="User"
         leading={<span>Decoratie</span>}
         actions={<Button onClick={action}>Bekijken Anna</Button>}
       />
       <ListItem title="Bert" />
     </List>,
   );
-  const list = screen.getByRole('list', { name: 'Gebruikers' });
+  const list = screen.getByRole('list', { name: 'Users' });
   expect(list.tagName).toBe('UL');
   expect(within(list).getAllByRole('listitem')).toHaveLength(2);
-  expect(screen.getByText('Decoratie').closest('[aria-hidden="true"]')).toBeTruthy();
+  expect(screen.getByText('Decoration').closest('[aria-hidden="true"]')).toBeTruthy();
   fireEvent.click(screen.getByText('Anna'));
   expect(action).not.toHaveBeenCalled();
-  fireEvent.click(screen.getByRole('button', { name: 'Bekijken Anna' }));
+  fireEvent.click(screen.getByRole('button', { name: 'View Anna' }));
   expect(action).toHaveBeenCalledTimes(1);
   expect(screen.getByRole('button').parentElement?.closest('button')).toBeNull();
 });
 
 // ui-collections/AC-7
-test('AC-7: metadata gebruikt native term/waarde en bewaart de bijbehorende inhoud bij herschikken', () => {
+test('AC-7: metadata uses native term/value and keeps the matching content when reordered', () => {
   const { rerender } = render(
     <DescriptionList
       items={[
-        { id: 'name', term: 'Naam', value: 'Anna' },
-        { id: 'role', term: 'Rol', value: 'Beheerder' },
+        { id: 'name', term: 'Name', value: 'Anna' },
+        { id: 'role', term: 'Role', value: 'Administrator' },
       ]}
     />,
   );
-  expect(screen.getByText('Naam').tagName).toBe('DT');
+  expect(screen.getByText('Name').tagName).toBe('DT');
   expect(screen.getByText('Anna').tagName).toBe('DD');
-  const name = screen.getByText('Naam');
+  const name = screen.getByText('Name');
   rerender(
     <DescriptionList
       items={[
-        { id: 'role', term: 'Rol', value: 'Gebruiker' },
-        { id: 'name', term: 'Naam', value: 'Bert' },
+        { id: 'role', term: 'Role', value: 'User' },
+        { id: 'name', term: 'Name', value: 'Bert' },
       ]}
     />,
   );
-  expect(screen.getByText('Naam')).toBe(name);
+  expect(screen.getByText('Name')).toBe(name);
   expect(name.nextElementSibling?.textContent).toBe('Bert');
-  expect(screen.getByText('Rol').nextElementSibling?.textContent).toBe('Gebruiker');
+  expect(screen.getByText('Role').nextElementSibling?.textContent).toBe('User');
 });
 
-test('AC-7: lege collecties verzinnen geen items, gegevens of selecteerbare controls', () => {
+test('AC-7: empty collections invent no items, data or selectable controls', () => {
   const { container } = render(
     <>
-      <List aria-label="Leeg">{null}</List>
+      <List aria-label="Empty">{null}</List>
       <DescriptionList items={[]} />
     </>,
   );

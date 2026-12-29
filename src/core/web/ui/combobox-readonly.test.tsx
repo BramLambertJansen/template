@@ -8,12 +8,12 @@ afterAll(() => {
 });
 afterEach(cleanup);
 
-test('readOnly blijft focusbaar maar kiezen, typen en wissen wijzigen niets', () => {
+test('readOnly stays focusable but choosing, typing and clearing change nothing', () => {
   const change = vi.fn();
   render(
     <Combobox
       readOnly
-      aria-label="Keuze"
+      aria-label="Choice"
       value="a"
       onValueChange={change}
       options={[
@@ -21,7 +21,7 @@ test('readOnly blijft focusbaar maar kiezen, typen en wissen wijzigen niets', ()
         { value: 'b', label: 'Beta' },
       ]}
       clearable
-      clearLabel="Wissen"
+      clearLabel="Clear"
     />,
   );
   const input = screen.getByRole('combobox');
@@ -31,16 +31,16 @@ test('readOnly blijft focusbaar maar kiezen, typen en wissen wijzigen niets', ()
   fireEvent.keyDown(input, { key: 'ArrowDown' });
   fireEvent.keyDown(input, { key: 'Enter' });
   fireEvent.change(input, { target: { value: 'Beta' } });
-  fireEvent.click(screen.getByRole('button', { name: 'Wissen' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Clear' }));
   expect(change).not.toHaveBeenCalled();
   expect(screen.getByDisplayValue('Alpha')).toBe(input);
   expect(screen.queryByRole('listbox')).toBeNull();
   expect(document.activeElement).toBe(input);
 });
 
-test('readOnly aanzetten sluit een open keuzelijst', () => {
+test('turning readOnly on closes an open option list', () => {
   const props = {
-    'aria-label': 'Keuze',
+    'aria-label': 'Choice',
     value: 'a',
     onValueChange: vi.fn(),
     options: [{ value: 'a', label: 'Alpha' }],

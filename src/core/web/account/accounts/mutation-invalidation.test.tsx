@@ -21,11 +21,11 @@ function useBlockAction(): () => Promise<unknown> {
 }
 
 const cases: readonly { label: string; useAction: () => () => Promise<unknown> }[] = [
-  { label: 'uitnodigen', useAction: useInviteAction },
-  { label: 'blokkeren', useAction: useBlockAction },
+  { label: 'inviting', useAction: useInviteAction },
+  { label: 'blocking', useAction: useBlockAction },
 ];
 
-test.each(cases)('$label ververst de accountlijst ook bij een mogelijke fout na commit', async ({ useAction }) => {
+test.each(cases)('$label refreshes the account list also on a possible error after commit', async ({ useAction }) => {
   vi.stubGlobal('fetch', () =>
     Promise.resolve(new Response(JSON.stringify({ code: 'INTERNAL_ERROR' }), { status: 500 })),
   );

@@ -42,7 +42,7 @@ async function openWarning() {
   return { server, ...rendered };
 }
 
-const field = () => screen.getByRole('textbox', { name: 'Veld' });
+const field = () => screen.getByRole('textbox', { name: 'Field' });
 
 describe('what counts as input', () => {
   test.each([
@@ -119,7 +119,7 @@ describe('the warning', () => {
     expect(warning()).not.toBeNull();
   }
 
-  test('idle-sign-out/AC-22: "Ingelogd blijven" closes the warning, reports at once and starts a full idle time', async () => {
+  test('idle-sign-out/AC-22: "Stay signed in" closes the warning, reports at once and starts a full idle time', async () => {
     const { server } = await openWarning();
     server.clear();
 
@@ -128,7 +128,7 @@ describe('the warning', () => {
     await expectStayed(server);
   });
 
-  test('idle-sign-out/AC-23: Escape does the same as "Ingelogd blijven"', async () => {
+  test('idle-sign-out/AC-23: Escape does the same as "Stay signed in"', async () => {
     const { server } = await openWarning();
     const dialog = screen.getByRole<HTMLDialogElement>('alertdialog', { name: texts.title });
     server.clear();
@@ -145,7 +145,7 @@ describe('the warning', () => {
     await expectStayed(server);
   });
 
-  test('idle-sign-out/AC-37: "Sluiten" does the same as "Ingelogd blijven"', async () => {
+  test('idle-sign-out/AC-37: "Close" does the same as "Stay signed in"', async () => {
     const { server } = await openWarning();
     server.clear();
 
@@ -174,7 +174,7 @@ describe('the warning', () => {
   });
 });
 
-describe('"Uitloggen" in the warning', () => {
+describe('"Sign out" in the warning', () => {
   async function refused() {
     const rendered = await openWarning();
     rendered.server.on(SIGN_OUT, () => json(500, { message: 'boom' }));
@@ -205,7 +205,7 @@ describe('"Uitloggen" in the warning', () => {
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe(ENDED);
   });
 
-  test('idle-sign-out/AC-54: a late answer to "Uitloggen" causes no second page load and no other address', async () => {
+  test('idle-sign-out/AC-54: a late answer to "Sign out" causes no second page load and no other address', async () => {
     const { server, loadPage, navigate } = await openWarning();
     const manual = held();
     const leaving = held();
@@ -227,7 +227,7 @@ describe('"Uitloggen" in the warning', () => {
   });
 });
 
-describe('"Uitloggen" in the warning that succeeds', () => {
+describe('"Sign out" in the warning that succeeds', () => {
   async function pressSignOut() {
     const rendered = await openWarning();
     const signOut = held();
@@ -304,7 +304,7 @@ describe('"Uitloggen" in the warning that succeeds', () => {
   });
 });
 
-describe('"Uitloggen" in the warning while offline', () => {
+describe('"Sign out" in the warning while offline', () => {
   test('idle-sign-out/AC-67: the error text shows in the warning at once, and no sign-out goes out at online', async () => {
     const { server, loadPage } = await openWarning();
     const onLine = vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);

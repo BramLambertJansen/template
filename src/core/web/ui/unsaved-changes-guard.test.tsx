@@ -52,13 +52,7 @@ function Editor() {
       >
         Start opslaan
       </Button>
-      <UnsavedChangesGuard
-        when={dirty}
-        busy={busy}
-        title="Verlaten?"
-        description="Niet opgeslagen."
-        discardLabel="Verwerpen"
-      />
+      <UnsavedChangesGuard when={dirty} busy={busy} title="Leave?" description="Not saved." discardLabel="Discard" />
     </>
   );
 }
@@ -77,13 +71,13 @@ async function show() {
   return router;
 }
 
-test('annuleren behoudt route; verwerpen hervat oorspronkelijke navigatie inclusief search', async () => {
+test('canceling keeps the route; discarding resumes the original navigation including search', async () => {
   const router = await show();
-  await screen.findByRole('button', { name: 'Opgeslagen' });
+  await screen.findByRole('button', { name: 'Saved' });
   act(() => {
     void router.navigate({ href: '/done?q=Anna' });
   });
-  await screen.findByRole('alertdialog', { name: 'Verlaten?' });
+  await screen.findByRole('alertdialog', { name: 'Leave?' });
   expect(router.state.location.pathname).toBe('/edit');
   fireEvent.click(screen.getByRole('button', { name: uiTexts.cancel }));
   await waitFor(() => {
@@ -94,14 +88,14 @@ test('annuleren behoudt route; verwerpen hervat oorspronkelijke navigatie inclus
     void router.navigate({ href: '/done?q=Anna' });
   });
   await screen.findByRole('alertdialog');
-  fireEvent.click(screen.getByRole('button', { name: 'Verwerpen' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Discard' }));
   await screen.findByText('Bestemming');
   expect(router.state.location.searchStr).toBe('?q=Anna');
 });
 
-test('opgeslagen formulier blokkeert niet; lopende opslag kan niet worden verworpen', async () => {
+test('a saved form does not block; a save in progress cannot be discarded', async () => {
   const router = await show();
-  fireEvent.click(await screen.findByRole('button', { name: 'Start opslaan' }));
+  fireEvent.click(await screen.findByRole('button', { name: 'Start saving' }));
   act(() => {
     void router.navigate({ href: '/done' });
   });
@@ -111,7 +105,7 @@ test('opgeslagen formulier blokkeert niet; lopende opslag kan niet worden verwor
   expect(screen.getByRole('button', { name: uiTexts.cancel }).hasAttribute('disabled')).toBe(true);
   cleanup();
   const cleanRouter = await show();
-  fireEvent.click(await screen.findByRole('button', { name: 'Opgeslagen' }));
+  fireEvent.click(await screen.findByRole('button', { name: 'Saved' }));
   act(() => {
     void cleanRouter.navigate({ href: '/done' });
   });

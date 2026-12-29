@@ -94,7 +94,7 @@ export function shellContractCases<Props extends ContractShellProps>(
       Schil,
       unsafeCast<Props>(
         { ...opties.props, routeKey, children: <PageHeader title={title} /> },
-        'props zonder children en routeKey plus die twee vormen samen de props van de schil',
+        'props without children and routeKey plus those two together form the props of the shell',
       ),
     );
   // With buildInfo (spec release-versie): the shell must pass it on to ShellFrame, even if its props do not name it.
@@ -103,7 +103,7 @@ export function shellContractCases<Props extends ContractShellProps>(
       Schil,
       unsafeCast<Props>(
         { ...opties.props, routeKey, buildInfo: CONTRACT_BUILD_INFO, children: <PageHeader title={title} /> },
-        'de props van de schil plus buildInfo uit ShellProps; een schil die hem niet doorgeeft, faalt op de voet',
+        'the props of the shell plus buildInfo from ShellProps; a shell that does not pass it on fails on the footer',
       ),
     );
   // Every case with its own router, also outside shellContract.
@@ -136,7 +136,7 @@ const CONTRACT_BUILD_INFO = { version: '9.8.7', build: 'abc1234' } as const;
 function buildCases(shell: ShellFactory): Geval[] {
   return [
     {
-      naam: 'met buildInfo staat de voet met versie en build buiten main en verborgen bij afdrukken',
+      naam: 'with buildInfo the footer is there with version and build, outside main and hidden when printing',
       run: () => {
         const { container } = render(wrap(shell('/', 'Dashboard'), {}));
         const footer = screen.getByRole('contentinfo');
@@ -151,19 +151,19 @@ function buildCases(shell: ShellFactory): Geval[] {
 function structureCases(shell: ShellFactory): Geval[] {
   return [
     {
-      naam: 'precies één main; de skip-link is de eerste Tab-stop en zet de focus op main',
+      naam: 'exactly one main; the skip link is the first Tab stop and moves the focus to main',
       run: () => {
         const { container } = render(wrap(shell('/', 'Home'), {}));
         expect(screen.getAllByRole('main')).toHaveLength(1);
         const first = container.querySelector('a, button, input, select, textarea, [tabindex]:not([tabindex="-1"])');
         expect(first?.textContent).toBe(uiTexts.skipToContent);
-        if (!(first instanceof HTMLElement)) throw new Error('geen focusbaar element');
+        if (!(first instanceof HTMLElement)) throw new Error('no focusable element');
         fireEvent.click(first);
         expect(document.activeElement).toBe(screen.getByRole('main'));
       },
     },
     {
-      naam: 'OfflineNotice staat er precies één keer',
+      naam: 'OfflineNotice is there exactly once',
       run: () => {
         vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
         render(wrap(shell('/', 'Home'), {}));
@@ -174,7 +174,7 @@ function structureCases(shell: ShellFactory): Geval[] {
       },
     },
     {
-      naam: 'de schil rendert geen meldingen: geen [data-toaster] binnen de schil',
+      naam: 'the shell renders no notices: no [data-toaster] inside the shell',
       run: () => {
         const { container } = render(wrap(shell('/', 'Home'), {}));
         expect(shellRoot(container).querySelector('[data-toaster]')).toBeNull();
@@ -182,7 +182,7 @@ function structureCases(shell: ShellFactory): Geval[] {
       },
     },
     {
-      naam: 'bij afdrukken zijn skip-link, navigatie en balk verborgen',
+      naam: 'when printing, skip link, navigation and bar are hidden',
       run: () => {
         const { container } = render(wrap(shell('/', 'Home'), {}));
         const root = shellRoot(container);
@@ -200,7 +200,7 @@ function structureCases(shell: ShellFactory): Geval[] {
 function focusCases(shell: ShellFactory): Geval[] {
   return [
     {
-      naam: 'na een wissel van routeKey staat de focus op de h1; bij het eerste scherm niet (zonder provider)',
+      naam: 'after a change of routeKey the focus is on the h1; not on the first screen (without a provider)',
       run: async () => {
         const { rerender } = render(wrap(shell('/', 'Home'), {}));
         await nextFrame();
@@ -211,7 +211,7 @@ function focusCases(shell: ShellFactory): Geval[] {
       },
     },
     {
-      naam: 'eerste weergave onder StrictMode met ShellSessionProvider: de focus blijft op body',
+      naam: 'first render under StrictMode with ShellSessionProvider: the focus stays on body',
       run: async () => {
         render(wrap(shell('/', 'Home'), { session: true, strict: true }));
         await nextFrame();
@@ -220,7 +220,7 @@ function focusCases(shell: ShellFactory): Geval[] {
       },
     },
     {
-      naam: 'mount nadat het document al een scherm toonde (StrictMode): de focus staat op de h1',
+      naam: 'mount after the document already showed a screen (StrictMode): the focus is on the h1',
       run: async () => {
         const setup = { session: true, strict: true };
         const { rerender } = render(wrap(<CenteredCard title="Inloggen">formulier</CenteredCard>, setup));

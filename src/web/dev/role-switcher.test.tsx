@@ -32,20 +32,20 @@ async function show(current: 'user' | 'admin' | null) {
 }
 
 describe('DevRoleSwitcher', () => {
-  test('dicht: alleen het tabje; het paneel is onbereikbaar (inert)', async () => {
+  test('closed: only the tab; the panel is unreachable (inert)', async () => {
     const tab = await show('user');
 
     expect(tab.getAttribute('aria-expanded')).toBe('false');
     expect(screen.getByRole('complementary', { hidden: true }).hasAttribute('inert')).toBe(true);
   });
 
-  test('open: een knop per rol uit ROLES, met de naam uit roleLabels; de huidige rol is gemarkeerd', async () => {
+  test('open: a button per role from ROLES, with the name from roleLabels; the current role is marked', async () => {
     fireEvent.click(await show('admin'));
 
     const labels = new Map(Object.entries(roleLabels));
     const label = (role: string) => {
       const naam = labels.get(role);
-      if (naam === undefined) throw new Error(`geen label voor rol ${role}`);
+      if (naam === undefined) throw new Error(`no label for role ${role}`);
       return naam;
     };
     const buttons = roles.names.map((role) => screen.getByRole('button', { name: label(role) }));
@@ -56,7 +56,7 @@ describe('DevRoleSwitcher', () => {
     expect(document.activeElement).toBe(buttons[0]);
   });
 
-  test('Esc sluit het paneel en zet de focus terug op het tabje', async () => {
+  test('Esc closes the panel and puts the focus back on the tab', async () => {
     const tab = await show(null);
     fireEvent.click(tab);
     fireEvent.keyDown(document, { key: 'Escape' });

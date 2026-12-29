@@ -36,7 +36,10 @@ async function expectPrintLayout(page: Page): Promise<void> {
   await expect(page.locator('header').first()).toBeVisible();
 }
 
-test('offline-en-print/AC-14: offline-melding, herstel en printlayout op 1280 en 375 px', async ({ page, context }) => {
+test('offline-en-print/AC-14: offline notice, recovery and print layout at 1280 and 375 px', async ({
+  page,
+  context,
+}) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   const admin = await createAccount('admin', { totp: true });
   await signIn(page, admin);

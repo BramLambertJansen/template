@@ -55,16 +55,16 @@ async function uploadViaUi(page: Page, file: { name: string; mimeType: string; b
 const listAnswer = z.object({ items: z.array(z.object({ id: z.string(), filename: z.string() })) });
 const apiFiles = (page: Page) => page.request.get('/api/files');
 
-test('files/AC-7: een user uploadt een PDF en ziet hem met naam, grootte en uploaddatum in de lijst, met de toast "Bestand geüpload."', async ({
+test('files/AC-7: a user uploads a PDF and sees it with name, size and upload date in the list, with the toast "File uploaded."', async ({
   page,
 }) => {
   const csp = collectCspViolations(page);
   await openFiles(page);
   await expect(page.getByText(copy.files.empty)).toBeVisible();
 
-  await uploadViaUi(page, pdf('Jaarverslag.pdf', 1_572_864));
+  await uploadViaUi(page, pdf('Annual report.pdf', 1_572_864));
 
-  const row = page.getByRole('row').filter({ hasText: 'Jaarverslag.pdf' });
+  const row = page.getByRole('row').filter({ hasText: 'Annual report.pdf' });
   await expect(row).toBeVisible();
   await expect(row).toContainText(format.bytes(1_572_864));
   await expect(row).toContainText(format.date(new Date().toISOString()));
@@ -75,27 +75,27 @@ test('files/AC-7: een user uploadt een PDF en ziet hem met naam, grootte en uplo
 
   // After a reload it is still there: the file is really completed (complete), not only shown locally.
   await page.reload();
-  await expect(page.getByRole('row').filter({ hasText: 'Jaarverslag.pdf' })).toBeVisible();
+  await expect(page.getByRole('row').filter({ hasText: 'Annual report.pdf' })).toBeVisible();
   expect(csp).toStrictEqual([]);
 });
 
-test('files/AC-7: "Downloaden" geeft het bestand als download onder zijn oorspronkelijke naam en laat de pagina staan', async ({
+test('files/AC-7: "Download" gives the file as a download under its original name and leaves the page in place', async ({
   page,
 }) => {
   await openFiles(page);
-  await uploadViaUi(page, pdf('Offerte één.pdf', 2048));
+  await uploadViaUi(page, pdf('Quote café.pdf', 2048));
 
-  const row = page.getByRole('row').filter({ hasText: 'Offerte één.pdf' });
+  const row = page.getByRole('row').filter({ hasText: 'Quote café.pdf' });
   const [download] = await Promise.all([
     page.waitForEvent('download'),
     row.getByRole('button', { name: copy.files.download }).click(),
   ]);
 
-  expect(download.suggestedFilename()).toBe('Offerte één.pdf');
+  expect(download.suggestedFilename()).toBe('Quote café.pdf');
   await expect(page.getByRole('heading', { level: 1, name: copy.files.title })).toBeVisible();
 });
 
-test('files/AC-22: /bestanden heeft op 375 en 1280 px geen axe-overtredingen, ook met de dialoog open en met een bestand in de lijst', async ({
+test('files/AC-22: /bestanden has no axe violations at 375 and 1280 px, also with the dialog open and with a file in the list', async ({
   page,
 }) => {
   const csp = collectCspViolations(page);
@@ -113,12 +113,12 @@ test('files/AC-22: /bestanden heeft op 375 en 1280 px geen axe-overtredingen, oo
   await expect(dialog(page)).toBeHidden();
 
   await page.setViewportSize({ width: 1280, height: 900 });
-  await uploadViaUi(page, pdf('rapport.pdf', 4096));
+  await uploadViaUi(page, pdf('report.pdf', 4096));
   await axeAtBothWidths(page);
   expect(csp).toStrictEqual([]);
 });
 
-test('files/AC-22: de hulptekst in de dialoog is "Toegestaan: PDF. Maximaal 10 MB." en het bestandsveld heeft het label "Bestand"', async ({
+test('files/AC-22: the help text in the dialog is "Allowed: PDF. At most 10 MB." and the file field has the label "File"', async ({
   page,
 }) => {
   await openFiles(page);
@@ -130,7 +130,7 @@ test('files/AC-22: de hulptekst in de dialoog is "Toegestaan: PDF. Maximaal 10 M
   await expect(dialog(page).getByRole('button', { name: copy.files.uploadDialog.cancel })).toBeVisible();
 });
 
-test('files/AC-22: uploaden werkt met alleen het toetsenbord (Enter, bestandskiezer, Tab, Enter) en de focus keert terug naar de uploadknop', async ({
+test('files/AC-22: uploading works with only the keyboard (Enter, file chooser, Tab, Enter) and the focus returns to the upload button', async ({
   page,
 }) => {
   await openFiles(page);
@@ -143,7 +143,7 @@ test('files/AC-22: uploaden werkt met alleen het toetsenbord (Enter, bestandskie
   const fileChooser = await armFileChooser(page);
   await page.keyboard.press('Enter');
   const chooser = await fileChooser.opened;
-  await chooser.setFiles(pdf('toetsenbord.pdf', 3072));
+  await chooser.setFiles(pdf('keyboard.pdf', 3072));
 
   const submit = submitButton(page);
   for (let stap = 0; stap < 5; stap += 1) {
@@ -154,11 +154,11 @@ test('files/AC-22: uploaden werkt met alleen het toetsenbord (Enter, bestandskie
   await page.keyboard.press('Enter');
 
   await expect(page.getByRole('status').filter({ hasText: copy.files.uploaded })).toBeVisible();
-  await expect(page.getByRole('row').filter({ hasText: 'toetsenbord.pdf' })).toBeVisible();
+  await expect(page.getByRole('row').filter({ hasText: 'keyboard.pdf' })).toBeVisible();
   await expect(uploadButton(page)).toBeFocused();
 });
 
-test('files/AC-8: een type buiten de toegestane geeft in de dialoog "Dit bestandstype is niet toegestaan." en er gaat geen request naar /api/files', async ({
+test('files/AC-8: a type outside the allowed ones gives "This file type is not allowed." in the dialog and no request goes to /api/files', async ({
   page,
 }) => {
   await openFiles(page);
@@ -177,7 +177,7 @@ test('files/AC-8: een type buiten de toegestane geeft in de dialoog "Dit bestand
   await scanAxe(page);
 });
 
-test('files/AC-8: een bestand zonder herkenbaar type (leeg type) geeft dezelfde melding vóór de request', async ({
+test('files/AC-8: a file without a recognizable type (empty type) gives the same message before the request', async ({
   page,
 }) => {
   await openFiles(page);
@@ -187,14 +187,14 @@ test('files/AC-8: een bestand zonder herkenbaar type (leeg type) geeft dezelfde 
   });
   await uploadButton(page).click();
 
-  await fileField(page).setInputFiles({ name: 'zonder-extensie', mimeType: '', buffer: Buffer.from('x') });
+  await fileField(page).setInputFiles({ name: 'without-extension', mimeType: '', buffer: Buffer.from('x') });
   await submitButton(page).click();
 
   await expect(dialog(page).getByText(errorTexts.FILE_TYPE_NOT_ALLOWED)).toBeVisible();
   expect(posts).toStrictEqual([]);
 });
 
-test('files/AC-9: een bestand boven 10 MB geeft "Dit bestand is te groot." al vóór de request', async ({ page }) => {
+test('files/AC-9: a file above 10 MB gives "This file is too large." already before the request', async ({ page }) => {
   await openFiles(page);
   const posts: Request[] = [];
   page.on('request', (request) => {
@@ -202,7 +202,7 @@ test('files/AC-9: een bestand boven 10 MB geeft "Dit bestand is te groot." al v�
   });
   await uploadButton(page).click();
 
-  await fileField(page).setInputFiles(pdf('groot.pdf', MAX_BYTES + 1));
+  await fileField(page).setInputFiles(pdf('large.pdf', MAX_BYTES + 1));
   await submitButton(page).click();
 
   await expect(dialog(page).getByText(errorTexts.FILE_TOO_LARGE)).toBeVisible();
@@ -211,33 +211,33 @@ test('files/AC-9: een bestand boven 10 MB geeft "Dit bestand is te groot." al v�
   await scanAxe(page);
 });
 
-test('files/AC-9: precies 10 MB mag wel', async ({ page }) => {
+test('files/AC-9: exactly 10 MB is allowed', async ({ page }) => {
   await openFiles(page);
 
-  await uploadViaUi(page, pdf('precies.pdf', MAX_BYTES));
+  await uploadViaUi(page, pdf('exact.pdf', MAX_BYTES));
 
-  await expect(page.getByRole('row').filter({ hasText: 'precies.pdf' })).toContainText(format.bytes(MAX_BYTES));
+  await expect(page.getByRole('row').filter({ hasText: 'exact.pdf' })).toContainText(format.bytes(MAX_BYTES));
 });
 
-test('files/AC-17: verwijderen na bevestiging: weg uit de lijst, toast "Bestand verwijderd.", sleutel in app.file_deletions en download geeft NOT_FOUND', async ({
+test('files/AC-17: deleting after confirmation: gone from the list, toast "File deleted.", key in app.file_deletions and download gives NOT_FOUND', async ({
   page,
 }) => {
   const csp = collectCspViolations(page);
   await openFiles(page);
-  await uploadViaUi(page, pdf('weg.pdf', 1024));
+  await uploadViaUi(page, pdf('gone.pdf', 1024));
   const listed = listAnswer.parse(await (await apiFiles(page)).json());
-  const id = listed.items.find((item) => item.filename === 'weg.pdf')?.id ?? '';
+  const id = listed.items.find((item) => item.filename === 'gone.pdf')?.id ?? '';
   expect(id).not.toBe('');
 
-  const row = page.getByRole('row').filter({ hasText: 'weg.pdf' });
+  const row = page.getByRole('row').filter({ hasText: 'gone.pdf' });
   await row.getByRole('button', { name: copy.files.delete }).click();
   const confirm = deleteConfirm(page);
-  await expect(confirm).toContainText(copy.files.deleteDialog.description('weg.pdf'));
+  await expect(confirm).toContainText(copy.files.deleteDialog.description('gone.pdf'));
   await scanAxe(page);
   await confirm.getByRole('button', { name: copy.files.delete }).click();
 
   await expect(page.getByRole('status').filter({ hasText: copy.files.deleted })).toBeVisible();
-  await expect(page.getByRole('row').filter({ hasText: 'weg.pdf' })).toHaveCount(0);
+  await expect(page.getByRole('row').filter({ hasText: 'gone.pdf' })).toHaveCount(0);
   await expect(page.getByText(copy.files.empty)).toBeVisible();
   const queued = await migrator.query('select count(*)::int as n from app.file_deletions where storage_key = $1', [
     `files/${id}`,
@@ -248,17 +248,13 @@ test('files/AC-17: verwijderen na bevestiging: weg uit de lijst, toast "Bestand 
   expect(csp).toStrictEqual([]);
 });
 
-test('files/AC-17: annuleren in de bevestiging laat het bestand staan', async ({ page }) => {
+test('files/AC-17: canceling in the confirmation leaves the file in place', async ({ page }) => {
   await openFiles(page);
-  await uploadViaUi(page, pdf('blijft.pdf', 1024));
+  await uploadViaUi(page, pdf('stays.pdf', 1024));
 
-  await page
-    .getByRole('row')
-    .filter({ hasText: 'blijft.pdf' })
-    .getByRole('button', { name: copy.files.delete })
-    .click();
+  await page.getByRole('row').filter({ hasText: 'stays.pdf' }).getByRole('button', { name: copy.files.delete }).click();
   await deleteConfirm(page).getByRole('button', { name: coreTexts.cancel }).click();
 
   await expect(deleteConfirm(page)).toBeHidden();
-  await expect(page.getByRole('row').filter({ hasText: 'blijft.pdf' })).toBeVisible();
+  await expect(page.getByRole('row').filter({ hasText: 'stays.pdf' })).toBeVisible();
 });

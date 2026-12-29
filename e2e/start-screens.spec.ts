@@ -31,7 +31,7 @@ async function axeAtBothWidths(page: Page): Promise<void> {
     await page.setViewportSize({ width, height: 900 });
     await scanAxe(page);
     const { overflow, elements } = await page.evaluate<{ overflow: number; elements: string[] }>(overflowReport);
-    expect(overflow, `horizontaal scrollen op ${String(width)} px: ${elements.join(' | ')}`).toBeLessThanOrEqual(0);
+    expect(overflow, `horizontal scrolling at ${String(width)} px: ${elements.join(' | ')}`).toBeLessThanOrEqual(0);
   }
 }
 
@@ -61,11 +61,11 @@ test.beforeEach(async ({ context }) => {
   await context.setExtraHTTPHeaders(clientIpHeaders());
 });
 
-test('accounts/AC-2 en accounts/AC-10: een user logt in, ziet Home en logt uit; daarna is de sessie weg', async ({
+test('accounts/AC-2 and accounts/AC-10: a user signs in, sees Home and signs out; after that the session is gone', async ({
   page,
 }) => {
   const csp = collectCspViolations(page);
-  const user = await createAccount('user', { name: 'Gert Gebruiker' });
+  const user = await createAccount('user', { name: 'Gert Guest' });
   await page.goto(accountPaths.login);
   await signIn(page, user);
 
@@ -86,7 +86,7 @@ test('accounts/AC-2 en accounts/AC-10: een user logt in, ziet Home en logt uit; 
   expect(csp).toStrictEqual([]);
 });
 
-test('account-module/AC-38: laadt de inlogclient niet bij uitloggen, dan blijft de sessie; na herladen lukt het wel', async ({
+test('account-module/AC-38: if the sign-in client does not load when signing out, the session stays; after a reload it does work', async ({
   page,
 }) => {
   const user = await createAccount('user');
@@ -107,7 +107,7 @@ test('account-module/AC-38: laadt de inlogclient niet bij uitloggen, dan blijft 
   await page.getByRole('menuitem', { name: copy.menu.logout }).click();
 
   await expect(page.getByRole('alert')).toHaveText(copy.signOut.notLoaded);
-  expect(blocked.length, 'het geblokkeerde verzoek om de client').toBeGreaterThan(0);
+  expect(blocked.length, 'the blocked request for the client').toBeGreaterThan(0);
   await expect(page).toHaveURL(/\/$/);
   expect((await page.request.get('/api/me')).status()).toBe(200);
   await axeAtBothWidths(page);
@@ -124,7 +124,7 @@ test('account-module/AC-38: laadt de inlogclient niet bij uitloggen, dan blijft 
   expect((await page.request.get('/api/me')).status()).toBe(401);
 });
 
-test('accounts/AC-3: een admin met TOTP komt na wachtwoord en code op het dashboard met de link Accounts', async ({
+test('accounts/AC-3: an admin with TOTP lands on the dashboard with the Accounts link after password and code', async ({
   page,
 }) => {
   const csp = collectCspViolations(page);
@@ -144,7 +144,7 @@ test('accounts/AC-3: een admin met TOTP komt na wachtwoord en code op het dashbo
   expect(csp).toStrictEqual([]);
 });
 
-test('AC-7: een user op /admin ziet de spectekst en krijgt FORBIDDEN van de API', async ({ page }) => {
+test('AC-7: a user on /admin sees the spec text and gets FORBIDDEN from the API', async ({ page }) => {
   const user = await createAccount('user');
   await page.goto(accountPaths.login);
   await signIn(page, user);
@@ -156,7 +156,7 @@ test('AC-7: een user op /admin ziet de spectekst en krijgt FORBIDDEN van de API'
   expect([response.status(), await response.json()]).toMatchObject([403, { code: 'FORBIDDEN' }]);
 });
 
-test('dev-rolwisselaar: op elk scherm een tabje rechts dat een paneel met de rollen opent', async ({ page }) => {
+test('dev role switcher: on every screen a tab on the right that opens a panel with the roles', async ({ page }) => {
   const user = await createAccount('user');
   await page.goto(accountPaths.login);
   const tab = page.getByRole('button', { name: devTexts.open });
@@ -175,7 +175,7 @@ test('dev-rolwisselaar: op elk scherm een tabje rechts dat een paneel met de rol
   await expect(tab).toHaveAttribute('aria-expanded', 'false');
 });
 
-test('smal scherm: het hoofdmenu schuift vanaf links over het scherm; Esc, de strook ernaast en een link sluiten het', async ({
+test('narrow screen: the main menu slides over the screen from the left; Esc, the strip next to it and a link close it', async ({
   page,
 }) => {
   const csp = collectCspViolations(page);
@@ -208,7 +208,7 @@ test('smal scherm: het hoofdmenu schuift vanaf links over het scherm; Esc, de st
   expect(csp).toStrictEqual([]);
 });
 
-test('themaschakelaar in de topbalk: donker blijft na herladen, axe in donker; een link naar het design system, geen sidebar-item', async ({
+test('theme switch in the topbar: dark stays after a reload, axe in dark; a link to the design system, no sidebar item', async ({
   page,
 }) => {
   const csp = collectCspViolations(page);
@@ -234,23 +234,23 @@ test('themaschakelaar in de topbalk: donker blijft na herladen, axe in donker; e
   expect(csp).toStrictEqual([]);
 });
 
-test('eigen-account/AC-1 en eigen-account/AC-2: via het profielmenu naar /account; naam wijzigen werkt door in het menu en /api/me', async ({
+test('eigen-account/AC-1 and eigen-account/AC-2: through the profile menu to /account; changing the name carries through to the menu and /api/me', async ({
   page,
 }) => {
   const csp = collectCspViolations(page);
-  const user = await createAccount('user', { name: 'Gert Gebruiker' });
+  const user = await createAccount('user', { name: 'Gert Guest' });
   await signInFresh(page, user);
   await openAccount(page);
   await expect(page).toHaveURL(new RegExp(`${accountPaths.account}$`));
   await axeAtBothAccountWidths(page);
 
   const naam = page.getByRole('textbox', { name: copy.account.name.label });
-  await expect(naam).toHaveValue('Gert Gebruiker');
-  await naam.fill('Nieuwe Naam');
+  await expect(naam).toHaveValue('Gert Guest');
+  await naam.fill('New Name');
   await naam.press('Enter');
 
   await expect(page.getByRole('status')).toHaveText(copy.account.name.saved);
   await expect(page.getByRole('button', { name: profileMenu })).toHaveText('NN');
-  expect(await (await page.request.get('/api/me')).json()).toMatchObject({ name: 'Nieuwe Naam' });
+  expect(await (await page.request.get('/api/me')).json()).toMatchObject({ name: 'New Name' });
   expect(csp).toStrictEqual([]);
 });

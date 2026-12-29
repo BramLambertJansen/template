@@ -83,7 +83,7 @@ describe('a tab with the choice', () => {
     await advance(2 * IDLE);
     expect(server.calls(), 'without input').toStrictEqual([]);
     for (let turn = 0; turn < 4; turn += 1) {
-      fireEvent.keyDown(screen.getByRole('textbox', { name: 'Veld' }), { key: 'a' });
+      fireEvent.keyDown(screen.getByRole('textbox', { name: 'Field' }), { key: 'a' });
       await advance(600);
     }
 
@@ -140,7 +140,7 @@ describe('a tab with the choice', () => {
     expect(rendered.client.getQueryCache().getAll()).not.toStrictEqual([]);
     server.clear();
 
-    await press('menu-uitloggen');
+    await press('menu-sign-out');
     await advance(10);
 
     expect(server.calls()).toStrictEqual([SIGN_OUT]);
@@ -156,7 +156,7 @@ describe('a tab with the choice', () => {
     client.removeQueries({ queryKey: ['me'] });
 
     await advance(10);
-    fireEvent.keyDown(screen.getByRole('textbox', { name: 'Veld' }), { key: 'a' });
+    fireEvent.keyDown(screen.getByRole('textbox', { name: 'Field' }), { key: 'a' });
 
     expect(client.getQueryData(['me'])).toBeUndefined();
     expect(stored()).toBeNull();

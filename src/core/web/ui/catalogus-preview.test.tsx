@@ -8,12 +8,12 @@ import { NotFound, RouteError } from './route-error.tsx';
 
 afterEach(cleanup);
 
-test('schermvoorbeelden houden één main en h1 en behouden de echte documenttitel', () => {
+test('screen examples keep one main and h1 and keep the real document title', () => {
   document.title = 'Overzichtspagina';
   render(
     <main>
       <h1>Overzichtspagina</h1>
-      <CenteredCard preview title="Inloggen">
+      <CenteredCard preview title="Preview title">
         <p>Voorbeeld</p>
       </CenteredCard>
       <NotFound preview />
@@ -22,12 +22,12 @@ test('schermvoorbeelden houden één main en h1 en behouden de echte documenttit
   );
   expect(screen.getAllByRole('main')).toHaveLength(1);
   expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
-  expect(screen.getByRole('heading', { name: 'Inloggen', level: 3 })).toBeTruthy();
+  expect(screen.getByRole('heading', { name: 'Preview title', level: 3 })).toBeTruthy();
   expect(screen.getByRole('heading', { name: uiTexts.notFoundTitle, level: 3 })).toBeTruthy();
   expect(document.title).toBe('Overzichtspagina');
 });
 
-test('de foutpreview gebruikt reset en wijzigt de echte documenttitel niet', async () => {
+test('the error preview uses reset and does not change the real document title', async () => {
   document.title = 'Overzichtspagina';
   let resets = 0;
   function Preview() {

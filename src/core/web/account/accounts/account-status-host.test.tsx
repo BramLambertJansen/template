@@ -99,7 +99,7 @@ const focused = (role: string, name: string) =>
   });
 
 // Only blocking refetches after an error (useBlock, onSettled): that is where the row goes away under the error.
-test('Blokkeren: de fout blijft zichtbaar als de rij door het filter verdwijnt; sluiten zet de focus op de region', async () => {
+test('Block: the error stays visible when the row disappears through the filter; closing puts the focus on the region', async () => {
   await show([ANNA, BERT], [BERT], 500);
   await confirm(accountTexts.accounts.block);
   await rowGone();
@@ -111,7 +111,7 @@ test('Blokkeren: de fout blijft zichtbaar als de rij door het filter verdwijnt; 
 });
 
 for (const item of [accountTexts.accounts.block, accountTexts.accounts.deactivate]) {
-  test(`${item}: na succes zonder rij gaat de focus naar de region "Accounts"`, async () => {
+  test(`${item}: after success without a row the focus goes to the region "Accounts"`, async () => {
     await show([ANNA, BERT], [BERT]);
     await confirm(item);
     await rowGone();
@@ -120,28 +120,28 @@ for (const item of [accountTexts.accounts.block, accountTexts.accounts.deactivat
   });
 }
 
-test('na succes met de rij nog in de lijst gaat de focus naar haar menuknop', async () => {
+test('after success with the row still in the list the focus goes to its menu button', async () => {
   await show([ANNA, BERT], [account('a-1', 'Anna', true), BERT]);
   await confirm(accountTexts.accounts.block);
   expect(await screen.findByText(accountTexts.accounts.blocked('Anna'))).toBeDefined();
   await focused('button', accountTexts.accounts.rowActions('Anna'));
 });
 
-test('na succes met een lege lijst gaat de focus naar "Account uitnodigen"', async () => {
+test('after success with an empty list the focus goes to "Invite account"', async () => {
   await show([ANNA], []);
   await confirm(accountTexts.accounts.block);
   await rowGone();
   await focused('button', accountTexts.accounts.invite);
 });
 
-test('deblokkeren dat de rij laat verdwijnen zet de focus op de region "Accounts"', async () => {
+test('unblocking that makes the row disappear puts the focus on the region "Accounts"', async () => {
   await show([account('a-1', 'Anna', true), BERT], [BERT]);
   await choose(accountTexts.accounts.unblock);
   await rowGone();
   await focused('region', accountTexts.accounts.title);
 });
 
-test('activeren dat de laatste rij laat verdwijnen zet de focus op "Account uitnodigen"', async () => {
+test('activating that makes the last row disappear puts the focus on "Invite account"', async () => {
   await show([{ ...ANNA, gedeactiveerd: true }], []);
   await choose(accountTexts.accounts.activate);
   await rowGone();

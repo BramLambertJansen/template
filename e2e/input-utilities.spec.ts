@@ -13,7 +13,7 @@ async function openVak(page: Page, label: string): Promise<void> {
 }
 
 for (const width of [375, 1280]) {
-  test(`invoer, klembord en kruimelpad op ${String(width)} px`, async ({ page, context }) => {
+  test(`input, clipboard and breadcrumbs at ${String(width)} px`, async ({ page, context }) => {
     await context.setExtraHTTPHeaders(clientIpHeaders());
     await page.setViewportSize({ width, height: 900 });
     const csp = collectCspViolations(page);

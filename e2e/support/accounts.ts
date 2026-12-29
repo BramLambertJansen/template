@@ -7,7 +7,7 @@ import { ensureAccount } from '../../src/core/api/dev/ensure-account.ts';
 // Accounts for the e2e tests in the runner (ADR 0044): directly via Better Auth and app.assign_role, as the local seed.
 function required(name: string): string {
   const value = process.env[name];
-  if (value === undefined || value === '') throw new Error(`${name} ontbreekt (alleen in de runner: pnpm ui:check)`);
+  if (value === undefined || value === '') throw new Error(`${name} is missing (only in the runner: pnpm ui:check)`);
   return value;
 }
 
@@ -50,7 +50,7 @@ export async function createAccount(
 ): Promise<TestAccount> {
   const id = randomUUID().slice(0, 8);
   const email = `${role}-${id}@e2e.test`;
-  const name = options.name ?? (role === 'admin' ? 'Eva Beheer' : 'Gert Gebruiker');
+  const name = options.name ?? (role === 'admin' ? 'Eva Beheer' : 'Gert Guest');
   const totpSecret = options.totp === true ? `e2e-totp-${id}`.padEnd(32, '0') : undefined;
   const { userId } = await ensureAccount(auth, {
     email,
@@ -86,7 +86,7 @@ export function freshTotpFor(secret: Buffer | string, at = Date.now()): string {
     used.add(candidate);
     return totpFor(secret, candidate * 30_000);
   }
-  throw new Error('freshTotpFor: huidige en volgende tijdstap al gebruikt voor dit geheim; gebruik een eigen account');
+  throw new Error('freshTotpFor: current and next time step already used for this secret; use a separate account');
 }
 
 // The key on the screen "Tweestapsverificatie instellen" is base32 (as in the otpauth URI).
@@ -114,7 +114,7 @@ export async function invitationLink(email: string): Promise<string> {
     }
     await new Promise((resolve) => setTimeout(resolve, 100));
   }
-  throw new Error(`geen uitnodiging aan ${email}`);
+  throw new Error(`no invitation to ${email}`);
 }
 
 // Pins the invitation state of an account as the worker would leave it (spec mail-outbox, outbox/AC-30): the worker
@@ -133,7 +133,7 @@ export async function setInvitationState(email: string, state: 'wachtrij' | 'ver
                  where lower(u.email) = lower($1) and m.kind = 'core.invitation' order by m.created_at desc, m.id desc limit 1)`,
     [email],
   );
-  if (rowCount !== 1) throw new Error(`geen uitnodigingsrij voor ${email}`);
+  if (rowCount !== 1) throw new Error(`no invitation row for ${email}`);
 }
 
 // Ends the `duur` rate limit window of this account: the server of the browser tests has the limits of the app, which

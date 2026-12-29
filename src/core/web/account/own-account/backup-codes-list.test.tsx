@@ -23,23 +23,23 @@ describe('BackupCodesList', () => {
       permissions: definePermissions(roles, {}),
       contracts: createAccountContracts(roles),
       paths: defineAccountPaths({}),
-      texts: overrideTexts(accountTexts, { backupCodes: { saved: 'Ze liggen in de kluis' } }),
-      roleLabels: { user: 'Gebruiker', admin: 'Beheerder' },
+      texts: overrideTexts(accountTexts, { backupCodes: { saved: 'They are in the safe' } }),
+      roleLabels: { user: 'User', admin: 'Administrator' },
     });
     const done = vi.fn<() => void>();
 
     render(
       <ErrorTextsProvider texts={coreErrorTexts}>
         <AccountProvider account={account}>
-          <BackupCodesList codes={['code-een', 'code-twee']} onDone={done} />
+          <BackupCodesList codes={['code-one', 'code-two']} onDone={done} />
         </AccountProvider>
       </ErrorTextsProvider>,
     );
 
-    const button = screen.queryByRole('button', { name: 'Ze liggen in de kluis' });
+    const button = screen.queryByRole('button', { name: 'They are in the safe' });
     expect(button).not.toBeNull();
-    expect(screen.getByText('code-een')).toBeDefined();
-    expect(screen.getByText('code-twee')).toBeDefined();
+    expect(screen.getByText('code-one')).toBeDefined();
+    expect(screen.getByText('code-two')).toBeDefined();
     if (button !== null) fireEvent.click(button);
     await waitFor(() => {
       expect(done).toHaveBeenCalledTimes(1);

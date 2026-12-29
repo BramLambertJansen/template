@@ -13,72 +13,72 @@ afterAll(() => {
 afterEach(cleanup);
 
 const options = [
-  { value: 'user', label: 'Gebruiker' },
+  { value: 'user', label: 'User' },
   { value: 'off', label: 'Uitgeschakeld', disabled: true },
-  { value: 'admin', label: 'Beheerder' },
+  { value: 'admin', label: 'Administrator' },
 ];
 
 function Example() {
   const [value, setValue] = useState('user');
   return (
     <Combobox
-      aria-label="Rol"
+      aria-label="Role"
       value={value}
       onValueChange={setValue}
       options={options}
       clearable
-      clearLabel="Keuze wissen"
+      clearLabel="Clear choice"
       emptyText={uiTexts.noResults}
     />
   );
 }
 
 // ui-collections/AC-2, ui-collections/AC-3
-test('AC-2/3: filteren en annuleren behouden keuze; expliciet kiezen en wissen wijzigen haar', () => {
+test('AC-2/3: filtering and canceling keep the choice; explicitly choosing and clearing change it', () => {
   render(<Example />);
-  const input = screen.getByRole('combobox', { name: 'Rol' });
+  const input = screen.getByRole('combobox', { name: 'Role' });
   fireEvent.focus(input);
   expect(screen.getAllByRole('option')).toHaveLength(3);
-  fireEvent.change(input, { target: { value: '  BEHEER  ' } });
+  fireEvent.change(input, { target: { value: '  ADMIN  ' } });
   expect(screen.getAllByRole('option')).toHaveLength(1);
   fireEvent.keyDown(input, { key: 'Escape' });
-  expect(screen.getByDisplayValue('Gebruiker')).toBe(input);
+  expect(screen.getByDisplayValue('User')).toBe(input);
   fireEvent.focus(input);
-  fireEvent.change(input, { target: { value: 'beheer' } });
+  fireEvent.change(input, { target: { value: 'admin' } });
   fireEvent.keyDown(input, { key: 'ArrowDown' });
   fireEvent.keyDown(input, { key: 'Enter' });
-  expect(screen.getByDisplayValue('Beheerder')).toBe(input);
+  expect(screen.getByDisplayValue('Administrator')).toBe(input);
   expect(input.getAttribute('aria-expanded')).toBe('false');
-  fireEvent.click(screen.getByRole('button', { name: 'Keuze wissen' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Clear choice' }));
   expect(screen.getByDisplayValue('')).toBe(input);
   expect(document.activeElement).toBe(input);
 });
 
 // ui-collections/AC-3, ui-collections/AC-4
-test('AC-3/4: pijlen slaan disabled over, blijven aan randen en behouden inputfocus', () => {
+test('AC-3/4: arrows skip disabled, stop at the edges and keep input focus', () => {
   render(<Example />);
   const input = screen.getByRole('combobox');
   input.focus();
   fireEvent.keyDown(input, { key: 'ArrowDown' });
   fireEvent.keyDown(input, { key: 'ArrowDown' });
   const active = input.getAttribute('aria-activedescendant');
-  expect(active).toBe(screen.getByRole('option', { name: 'Beheerder' }).id);
+  expect(active).toBe(screen.getByRole('option', { name: 'Administrator' }).id);
   fireEvent.keyDown(input, { key: 'ArrowDown' });
   expect(input.getAttribute('aria-activedescendant')).toBe(active);
   expect(document.activeElement).toBe(input);
   fireEvent.keyDown(input, { key: 'ArrowUp' });
-  expect(input.getAttribute('aria-activedescendant')).toBe(screen.getByRole('option', { name: 'Gebruiker' }).id);
+  expect(input.getAttribute('aria-activedescendant')).toBe(screen.getByRole('option', { name: 'User' }).id);
 });
 
 // ui-collections/AC-3
-test('AC-3: Enter tijdens IME kiest niet en expliciet kiezen submit niet', () => {
+test('AC-3: Enter during IME does not choose and explicitly choosing does not submit', () => {
   const change = vi.fn();
   const submit = vi.fn((event: React.SubmitEvent) => {
     event.preventDefault();
   });
   render(
     <form onSubmit={submit}>
-      <Combobox aria-label="Rol" value="" onValueChange={change} options={options} />
+      <Combobox aria-label="Role" value="" onValueChange={change} options={options} />
     </form>,
   );
   const input = screen.getByRole('combobox');
@@ -94,58 +94,58 @@ test('AC-3: Enter tijdens IME kiest niet en expliciet kiezen submit niet', () =>
 });
 
 // ui-collections/AC-2, ui-collections/AC-3
-test.each(['Tab', 'Escape'])('AC-2/3: %s verwerpt zoektekst zonder commit', (key) => {
+test.each(['Tab', 'Escape'])('AC-2/3: %s discards the search text without a commit', (key) => {
   const change = vi.fn();
-  render(<Combobox aria-label="Rol" value="user" onValueChange={change} options={options} />);
+  render(<Combobox aria-label="Role" value="user" onValueChange={change} options={options} />);
   const input = screen.getByRole('combobox');
   fireEvent.focus(input);
-  fireEvent.change(input, { target: { value: 'beheer' } });
+  fireEvent.change(input, { target: { value: 'admin' } });
   fireEvent.keyDown(input, { key });
   expect(change).not.toHaveBeenCalled();
-  expect(screen.getByDisplayValue('Gebruiker')).toBe(input);
+  expect(screen.getByDisplayValue('User')).toBe(input);
 });
 
 // ui-collections/AC-3
-test('AC-3: pointer kiest enabled optie en disabled control opent of wist niet', () => {
+test('AC-3: pointer chooses an enabled option and a disabled control does not open or clear', () => {
   const change = vi.fn();
-  const { rerender } = render(<Combobox aria-label="Rol" value="user" onValueChange={change} options={options} />);
+  const { rerender } = render(<Combobox aria-label="Role" value="user" onValueChange={change} options={options} />);
   fireEvent.focus(screen.getByRole('combobox'));
   fireEvent.click(screen.getByRole('option', { name: 'Uitgeschakeld' }));
   expect(change).not.toHaveBeenCalled();
-  fireEvent.pointerDown(screen.getByRole('option', { name: 'Beheerder' }), { pointerType: 'touch' });
-  fireEvent.click(screen.getByRole('option', { name: 'Beheerder' }));
+  fireEvent.pointerDown(screen.getByRole('option', { name: 'Administrator' }), { pointerType: 'touch' });
+  fireEvent.click(screen.getByRole('option', { name: 'Administrator' }));
   expect(change).toHaveBeenCalledWith('admin');
   change.mockClear();
   rerender(
     <Combobox
-      aria-label="Rol"
+      aria-label="Role"
       value="user"
       onValueChange={change}
       options={options}
       disabled
       clearable
-      clearLabel="Keuze wissen"
+      clearLabel="Clear choice"
     />,
   );
   expect(screen.getByRole('combobox').hasAttribute('disabled')).toBe(true);
   fireEvent.focus(screen.getByRole('combobox'));
   fireEvent.keyDown(screen.getByRole('combobox'), { key: 'ArrowDown' });
   expect(screen.queryByRole('listbox')).toBeNull();
-  const clear = screen.queryByRole('button', { name: 'Keuze wissen' });
+  const clear = screen.queryByRole('button', { name: 'Clear choice' });
   if (clear) fireEvent.click(clear);
   expect(change).not.toHaveBeenCalled();
 });
 
 // ui-collections/AC-4
-test('AC-4: opties wijzigen verwijdert actieve ids zonder een vervangende keuze', () => {
+test('AC-4: changing options removes active ids without a replacement choice', () => {
   const change = vi.fn();
   const { rerender } = render(
     <Combobox
-      aria-label="Rol"
+      aria-label="Role"
       value="user"
       onValueChange={change}
       options={options}
-      placeholder="Kies"
+      placeholder="Choose"
       emptyText={uiTexts.noResults}
     />,
   );
@@ -154,11 +154,11 @@ test('AC-4: opties wijzigen verwijdert actieve ids zonder een vervangende keuze'
   fireEvent.keyDown(input, { key: 'ArrowDown' });
   rerender(
     <Combobox
-      aria-label="Rol"
+      aria-label="Role"
       value="user"
       onValueChange={change}
       options={[]}
-      placeholder="Kies"
+      placeholder="Choose"
       emptyText={uiTexts.noResults}
     />,
   );
@@ -167,12 +167,12 @@ test('AC-4: opties wijzigen verwijdert actieve ids zonder een vervangende keuze'
   expect(screen.getByText(uiTexts.noResults)).toBeDefined();
   fireEvent.keyDown(input, { key: 'Enter' });
   expect(change).not.toHaveBeenCalled();
-  expect(screen.getByPlaceholderText('Kies')).toBe(input);
+  expect(screen.getByPlaceholderText('Choose')).toBe(input);
   expect(screen.getByDisplayValue('')).toBe(input);
 });
 
 // ui-collections/AC-4
-test('AC-4: twee instanties hebben unieke popupids en benoemde listbox', () => {
+test('AC-4: two instances have unique popup ids and a named listbox', () => {
   render(
     <>
       <Example />
@@ -182,9 +182,9 @@ test('AC-4: twee instanties hebben unieke popupids en benoemde listbox', () => {
   const inputs = screen.getAllByRole('combobox');
   const ids = inputs.map((input) => {
     fireEvent.focus(input);
-    const popup = screen.getByRole('listbox', { name: 'Rol' });
+    const popup = screen.getByRole('listbox', { name: 'Role' });
     expect(input.getAttribute('aria-controls')).toBe(popup.id);
-    expect(screen.getByRole('option', { name: 'Gebruiker' }).getAttribute('aria-selected')).toBe('true');
+    expect(screen.getByRole('option', { name: 'User' }).getAttribute('aria-selected')).toBe('true');
     fireEvent.keyDown(input, { key: 'Escape' });
     return popup.id;
   });
@@ -192,29 +192,29 @@ test('AC-4: twee instanties hebben unieke popupids en benoemde listbox', () => {
 });
 
 // ui-collections/AC-2, ui-collections/AC-4
-test('AC-2/4: buitenklik herstelt het gekozen label zonder commit; geen matches krijgt geen actieve optie', () => {
+test('AC-2/4: an outside click restores the chosen label without a commit; no matches gets no active option', () => {
   const change = vi.fn();
   render(
-    <Combobox aria-label="Rol" value="user" onValueChange={change} options={options} emptyText={uiTexts.noResults} />,
+    <Combobox aria-label="Role" value="user" onValueChange={change} options={options} emptyText={uiTexts.noResults} />,
   );
   const input = screen.getByRole('combobox');
   fireEvent.focus(input);
-  fireEvent.change(input, { target: { value: 'onbekend' } });
+  fireEvent.change(input, { target: { value: 'unknown' } });
   fireEvent.keyDown(input, { key: 'ArrowDown' });
   expect(input.getAttribute('aria-activedescendant')).toBeNull();
   expect(screen.getByRole('status').textContent).toBe(uiTexts.noResults);
   fireEvent.pointerDown(document.body);
   expect(screen.queryByRole('listbox')).toBeNull();
-  expect(screen.getByDisplayValue('Gebruiker')).toBe(input);
+  expect(screen.getByDisplayValue('User')).toBe(input);
   expect(change).not.toHaveBeenCalled();
 });
 
 // ui-collections/AC-3, ui-collections/AC-4
-test('AC-3/4: uitsluitend disabled opties blijven niet selecteerbaar, ook na pijlen en Enter', () => {
+test('AC-3/4: only disabled options stay unselectable, also after arrows and Enter', () => {
   const change = vi.fn();
   render(
     <Combobox
-      aria-label="Rol"
+      aria-label="Role"
       value=""
       onValueChange={change}
       options={[{ value: 'off', label: 'Uitgeschakeld', disabled: true }]}
@@ -229,15 +229,15 @@ test('AC-3/4: uitsluitend disabled opties blijven niet selecteerbaar, ook na pij
 });
 
 test.each([
-  { invalid: [{ value: '', label: 'Leeg' }] },
+  { invalid: [{ value: '', label: 'Empty' }] },
   {
     invalid: [
       { value: 'same', label: 'Eén' },
-      { value: 'same', label: 'Twee' },
+      { value: 'same', label: 'Two' },
     ],
   },
-])('AC-4: lege of dubbele optionvalues worden expliciet geweigerd', ({ invalid }) => {
+])('AC-4: empty or duplicate option values are explicitly refused', ({ invalid }) => {
   expect(() =>
-    render(<Combobox aria-label="Rol" value="" options={invalid} onValueChange={() => undefined} />),
+    render(<Combobox aria-label="Role" value="" options={invalid} onValueChange={() => undefined} />),
   ).toThrow('Combobox option values must be unique and non-empty');
 });

@@ -16,7 +16,7 @@ export async function axeAtBothWidths(page: Page): Promise<void> {
     await scanAxe(page);
     // As text: e2e has no DOM types.
     const overflow = await page.evaluate<number>('document.documentElement.scrollWidth - window.innerWidth');
-    expect(overflow, `horizontaal scrollen op ${String(width)} px`).toBeLessThanOrEqual(0);
+    expect(overflow, `horizontal scrolling at ${String(width)} px`).toBeLessThanOrEqual(0);
   }
 }
 
@@ -50,7 +50,7 @@ export async function secondDevice(browser: Browser, account: TestAccount, passw
 
 function env(name: string): string {
   const value = process.env[name];
-  if (value === undefined || value === '') throw new Error(`${name} ontbreekt (alleen in de runner: pnpm ui:check)`);
+  if (value === undefined || value === '') throw new Error(`${name} is missing (only in the runner: pnpm ui:check)`);
   return value;
 }
 
@@ -91,7 +91,7 @@ export async function mailText(email: string, subject: string): Promise<string> 
     }
     await new Promise((resolve) => setTimeout(resolve, 100));
   }
-  throw new Error(`geen mail "${subject}" aan ${email}`);
+  throw new Error(`no mail "${subject}" to ${email}`);
 }
 
 // The path with search parameters of the link in the mail ("/email-bevestigen?token=…"), for page.goto.
@@ -99,7 +99,7 @@ export async function confirmLink(email: string, subject: string): Promise<strin
   // A path holds only a-z, 0-9, '-' and '/' (defineAccountPaths), so it needs no escaping in a pattern.
   const pattern = new RegExp(`https?://\\S+${accountPaths.emailConfirm}\\?token=\\S+`);
   const link = pattern.exec(await mailText(email, subject))?.[0];
-  if (link === undefined) throw new Error(`geen bevestigingslink in "${subject}" aan ${email}`);
+  if (link === undefined) throw new Error(`no confirmation link in "${subject}" to ${email}`);
   return new URL(link).pathname + new URL(link).search;
 }
 

@@ -8,7 +8,7 @@ function fixture() {
   return {
     titel: 'Kop',
     greet,
-    designSystem: { title: 'Design system', nested: { label: 'Label', other: 'Anders' } },
+    designSystem: { title: 'Design system', nested: { label: 'Label', other: 'Other' } },
   };
 }
 
@@ -22,14 +22,14 @@ describe('overrideTexts', () => {
     const kit = fixture();
 
     expect(overrideTexts(kit, {})).toStrictEqual(fixture());
-    const own = { designSystem: { nested: { label: 'Eigen' } } };
+    const own = { designSystem: { nested: { label: 'Own' } } };
     expect(overrideTexts(kit, own)).toStrictEqual({
       titel: 'Kop',
       greet,
-      designSystem: { title: 'Design system', nested: { label: 'Eigen', other: 'Anders' } },
+      designSystem: { title: 'Design system', nested: { label: 'Own', other: 'Other' } },
     });
     expect(kit).toStrictEqual(fixture());
-    expect(own).toStrictEqual({ designSystem: { nested: { label: 'Eigen' } } });
+    expect(own).toStrictEqual({ designSystem: { nested: { label: 'Own' } } });
   });
 
   test.each([

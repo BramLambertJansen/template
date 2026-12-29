@@ -22,7 +22,7 @@ const PAGES: readonly Page[] = [
   { items: ['Cor'], next: null },
 ];
 
-const REFRESH = { refreshingLabel: 'Lijst bijwerken…', staleLabel: 'De lijst is mogelijk niet bijgewerkt.' };
+const REFRESH = { refreshingLabel: 'Updating list…', staleLabel: 'The list may not be up to date.' };
 
 function List({ load, withRefresh }: { load: (page: number) => Promise<Page>; withRefresh: boolean }) {
   const query = useInfiniteQuery({
@@ -54,7 +54,7 @@ function List({ load, withRefresh }: { load: (page: number) => Promise<Page>; wi
 
 function show(load: (page: number) => Promise<Page>, withRefresh = false) {
   render(
-    <ErrorTextsProvider texts={{ INTERNAL_ERROR: 'Er ging iets mis.' }}>
+    <ErrorTextsProvider texts={{ INTERNAL_ERROR: 'Something went wrong.' }}>
       <QueryClientProvider client={new QueryClient()}>
         <List load={load} withRefresh={withRefresh} />
       </QueryClientProvider>
@@ -66,7 +66,7 @@ async function names() {
   return (await screen.findAllByRole('listitem')).map((item) => item.textContent);
 }
 
-test('web-kit-correctheid/AC-6: een mislukte volgende pagina laat de lijst staan; opnieuw proberen haalt alleen die pagina', async () => {
+test('web-kit-correctheid/AC-6: a failed next page leaves the list in place; trying again fetches only that page', async () => {
   const calls: number[] = [];
   let failNext = true;
   show((page) => {
@@ -81,7 +81,7 @@ test('web-kit-correctheid/AC-6: een mislukte volgende pagina laat de lijst staan
 
   fireEvent.click(screen.getByRole('button', { name: accountTexts.accounts.more }));
 
-  const alert = await screen.findByText(`${uiTexts.loadMoreFailed} Er ging iets mis.`);
+  const alert = await screen.findByText(`${uiTexts.loadMoreFailed} Something went wrong.`);
   expect(alert.closest('[role="alert"]')).not.toBeNull();
   expect(screen.getByText('req-9')).toBeTruthy();
   expect(await names()).toStrictEqual(['Anna', 'Bert']);
@@ -95,14 +95,14 @@ test('web-kit-correctheid/AC-6: een mislukte volgende pagina laat de lijst staan
   expect(calls).toStrictEqual([0, 1, 1]);
 });
 
-test('web-kit-correctheid/AC-6: faalt de eerste pagina, dan blijft de gewone foutweergave', async () => {
+test('web-kit-correctheid/AC-6: if the first page fails, the normal error view stays', async () => {
   show(() => Promise.reject(new ApiError('INTERNAL_ERROR', 500)));
 
-  expect((await screen.findByRole('alert')).textContent).toContain('Er ging iets mis.');
+  expect((await screen.findByRole('alert')).textContent).toContain('Something went wrong.');
   expect(screen.queryByRole('list')).toBeNull();
 });
 
-test('web-kit-correctheid/AC-6: met refresh toont de verouderd-melding de fout; opnieuw proberen haalt alleen de volgende pagina', async () => {
+test('web-kit-correctheid/AC-6: with refresh the stale notice shows the error; trying again fetches only the next page', async () => {
   const calls: number[] = [];
   let failNext = true;
   show((page) => {

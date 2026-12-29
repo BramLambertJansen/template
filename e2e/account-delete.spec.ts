@@ -14,12 +14,12 @@ test.beforeEach(async ({ context }) => {
   await context.setExtraHTTPHeaders(clientIpHeaders());
 });
 
-test('privacy/AC-18: Verwijderen met bevestiging; de rij verdwijnt, de statusregel noemt de naam en heeft de focus, axe vindt niets', async ({
+test('privacy/AC-18: Delete with confirmation; the row disappears, the status line names the name and has the focus, axe finds nothing', async ({
   page,
 }) => {
   const csp = collectCspViolations(page);
   const admin = await createAccount('admin', { totp: true });
-  const target = await createAccount('user', { name: 'Vera Verwijder' });
+  const target = await createAccount('user', { name: 'Vera Delete' });
   await signIn(page, admin);
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto(accountPaths.accounts);
@@ -27,14 +27,14 @@ test('privacy/AC-18: Verwijderen met bevestiging; de rij verdwijnt, de statusreg
   const row = page.getByRole('row').filter({ hasText: target.email });
   await expect(row).toHaveCount(1);
 
-  await row.getByRole('button', { name: copy.accounts.rowActions('Vera Verwijder'), exact: true }).click();
+  await row.getByRole('button', { name: copy.accounts.rowActions('Vera Delete'), exact: true }).click();
   const items = page.getByRole('menuitem');
   await expect(items.last()).toHaveText(copy.accounts.delete);
   await axeAtBothWidths(page);
   await page.getByRole('menuitem', { name: copy.accounts.delete, exact: true }).click();
 
   const dialog = page.getByRole('alertdialog', {
-    name: copy.accounts.deleteDialog.title('Vera Verwijder'),
+    name: copy.accounts.deleteDialog.title('Vera Delete'),
     exact: true,
   });
   await expect(dialog).toContainText(copy.accounts.deleteDialog.description);
@@ -42,8 +42,8 @@ test('privacy/AC-18: Verwijderen met bevestiging; de rij verdwijnt, de statusreg
   await axeAtBothWidths(page);
   await dialog.getByRole('button', { name: copy.accounts.deleteDialog.confirm, exact: true }).click();
 
-  const status = page.getByRole('status').filter({ hasText: copy.accounts.deleted('Vera Verwijder') });
-  await expect(status).toHaveText(copy.accounts.deleted('Vera Verwijder'));
+  const status = page.getByRole('status').filter({ hasText: copy.accounts.deleted('Vera Delete') });
+  await expect(status).toHaveText(copy.accounts.deleted('Vera Delete'));
   await expect(dialog).toBeHidden();
   await expect(row).toHaveCount(0);
   await expect(status).toBeFocused();
@@ -51,20 +51,20 @@ test('privacy/AC-18: Verwijderen met bevestiging; de rij verdwijnt, de statusreg
   expect(csp).toStrictEqual([]);
 });
 
-test('privacy/AC-18: annuleren verwijdert niets; de focus keert terug op de knop Acties van de rij', async ({
+test('privacy/AC-18: canceling deletes nothing; the focus returns to the Actions button of the row', async ({
   page,
 }) => {
   const admin = await createAccount('admin', { totp: true });
-  const target = await createAccount('user', { name: 'Anton Annuleer' });
+  const target = await createAccount('user', { name: 'Anton Cancel' });
   await signIn(page, admin);
   await page.goto(accountPaths.accounts);
   await page.getByLabel(copy.accounts.search, { exact: true }).fill(target.email);
   const row = page.getByRole('row').filter({ hasText: target.email });
-  const menuButton = row.getByRole('button', { name: copy.accounts.rowActions('Anton Annuleer'), exact: true });
+  const menuButton = row.getByRole('button', { name: copy.accounts.rowActions('Anton Cancel'), exact: true });
   await menuButton.click();
   await page.getByRole('menuitem', { name: copy.accounts.delete, exact: true }).click();
   await page
-    .getByRole('alertdialog', { name: copy.accounts.deleteDialog.title('Anton Annuleer'), exact: true })
+    .getByRole('alertdialog', { name: copy.accounts.deleteDialog.title('Anton Cancel'), exact: true })
     .getByRole('button', { name: coreTexts.cancel, exact: true })
     .click();
 
@@ -73,8 +73,8 @@ test('privacy/AC-18: annuleren verwijdert niets; de focus keert terug op de knop
   await expect(menuButton).toBeFocused();
 });
 
-test('privacy/AC-18: bij het eigen account staat Verwijderen niet in het menu', async ({ page }) => {
-  const admin = await createAccount('admin', { totp: true, name: 'Eva Eigen' });
+test('privacy/AC-18: for the own account Delete is not in the menu', async ({ page }) => {
+  const admin = await createAccount('admin', { totp: true, name: 'Eva Own' });
   await signIn(page, admin);
   await page.goto(accountPaths.accounts);
   await page.getByLabel(copy.accounts.search, { exact: true }).fill(admin.email);

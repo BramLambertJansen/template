@@ -58,7 +58,7 @@ function show(path: string, me: { name: string } | null) {
 const nameField = () => screen.findByRole<HTMLInputElement>('textbox', { name: copy.account.name.label });
 
 describe('/account (spec eigen-account)', () => {
-  test('anoniem: naar /login met de terugweg', async () => {
+  test('anonymous: to /login with the return path', async () => {
     const { router } = show(accountPaths.account, null);
 
     await waitFor(() => {
@@ -67,7 +67,7 @@ describe('/account (spec eigen-account)', () => {
     expect(router.state.location.search).toEqual({ redirect: accountPaths.account });
   });
 
-  test('de secties staan in de volgorde van de spec; de naam is ingevuld', async () => {
+  test('the sections are in the order of the spec; the name is filled in', async () => {
     show(accountPaths.account, { name: 'Anna de Vries' });
 
     await screen.findByRole('heading', { level: 1, name: copy.account.title });
@@ -84,20 +84,20 @@ describe('/account (spec eigen-account)', () => {
   test('AC-2: a saved name sends PATCH /api/me and shows the message', async () => {
     const { calls } = show(accountPaths.account, { name: 'Anna de Vries' });
 
-    fireEvent.change(await nameField(), { target: { value: 'Nieuwe Naam' } });
+    fireEvent.change(await nameField(), { target: { value: 'New Name' } });
     fireEvent.click(screen.getByRole('button', { name: copy.account.name.submit }));
 
     expect((await screen.findByRole('status')).textContent).toBe(copy.account.name.saved);
-    expect(calls).toContainEqual({ method: 'PATCH', url: '/api/me', body: { name: 'Nieuwe Naam' } });
+    expect(calls).toContainEqual({ method: 'PATCH', url: '/api/me', body: { name: 'New Name' } });
   });
 
-  test('wachtwoord: herhaling anders geeft de spectekst en geen request', async () => {
+  test('password: a different repeat gives the spec text and no request', async () => {
     const { calls } = show(accountPaths.account, { name: 'Anna de Vries' });
     const texts = copy.account.password;
 
-    fireEvent.change(await screen.findByLabelText(texts.current), { target: { value: 'oud-wachtwoord' } });
-    fireEvent.change(screen.getByLabelText(texts.new), { target: { value: 'nieuw-wachtwoord-1' } });
-    fireEvent.change(screen.getByLabelText(texts.repeat), { target: { value: 'nieuw-wachtwoord-2' } });
+    fireEvent.change(await screen.findByLabelText(texts.current), { target: { value: 'old-password' } });
+    fireEvent.change(screen.getByLabelText(texts.new), { target: { value: 'new-password-1' } });
+    fireEvent.change(screen.getByLabelText(texts.repeat), { target: { value: 'new-password-2' } });
     fireEvent.click(screen.getByRole('button', { name: texts.submit }));
 
     expect(await screen.findByText(accountContracts.validationTexts.passwordsDiffer)).toBeTruthy();

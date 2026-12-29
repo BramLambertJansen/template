@@ -6,9 +6,9 @@ import { Button, buttonBase, buttonVariantMap } from './button.tsx';
 afterEach(cleanup);
 
 describe('Button', () => {
-  test('standaard: type="button", 44 px en focusring uit de basis', () => {
+  test('default: type="button", 44 px and focus ring from the base', () => {
     render(<Button>Opslaan</Button>);
-    const button = screen.getByRole('button', { name: 'Opslaan' });
+    const button = screen.getByRole('button', { name: 'Save' });
 
     expect(button.getAttribute('type')).toBe('button');
     expect(button.className).toContain('min-h-control');
@@ -16,7 +16,7 @@ describe('Button', () => {
     expect(button.className).toContain('bg-primary');
   });
 
-  test('asChild: het kind krijgt de stijl van een knop, zonder type-attribuut', () => {
+  test('asChild: the child gets the style of a button, without a type attribute', () => {
     render(
       <Button asChild variant="outline">
         <a href="/accounts">Accounts</a>
@@ -28,7 +28,7 @@ describe('Button', () => {
     expect(link.className).toContain('border-input');
   });
 
-  test('een app leidt een variant af uit basis en variantkaart, zonder core te wijzigen (ADR 0040)', () => {
+  test('an app derives a variant from base and variant map, without changing core (ADR 0040)', () => {
     // As in src/web/ui: the base (44 px, focus ring) stays, the variant map gets one more.
     const appButton = cva(buttonBase, {
       variants: { ...buttonVariantMap, variant: { ...buttonVariantMap.variant, link: 'text-primary underline' } },

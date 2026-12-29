@@ -65,7 +65,7 @@ async function showTypedForm() {
   const form = screen.getByRole('button', { name: 'Save contact details' }).closest('form');
   const name = form?.querySelector<HTMLInputElement>('input[name="name"]');
   if (name === null || name === undefined) throw new Error('the example form has no field "name"');
-  fireEvent.change(name, { target: { value: 'Half getypt' } });
+  fireEvent.change(name, { target: { value: 'Half typed' } });
 
   // Not awaited: a stopped navigation never settles.
   act(() => {
@@ -76,7 +76,7 @@ async function showTypedForm() {
   await waitFor(() => {
     expect(screen.queryByRole('alertdialog')).toBeNull();
   });
-  expect(screen.getByDisplayValue('Half getypt')).toBeDefined();
+  expect(screen.getByDisplayValue('Half typed')).toBeDefined();
   return {
     queryClient,
     router,
@@ -91,7 +91,7 @@ async function expectSignIn(tab: Awaited<ReturnType<typeof showTypedForm>>) {
     expect(tab.router.state.location.pathname).toBe(accountPaths.login);
   });
   expect(await screen.findByLabelText(copy.login.passwordLabel)).toBeDefined();
-  expect(screen.queryByDisplayValue('Half getypt')).toBeNull();
+  expect(screen.queryByDisplayValue('Half typed')).toBeNull();
   expect(screen.queryByRole('alertdialog')).toBeNull();
   expect(tab.router.state.location.search).toEqual({ redirect: FORM_PAGE, sessie: 'verlopen' });
 }

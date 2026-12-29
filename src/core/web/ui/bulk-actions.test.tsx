@@ -4,22 +4,22 @@ import { BulkActions } from './bulk-actions.tsx';
 import { Button } from './button.tsx';
 
 afterEach(cleanup);
-test('geen selectie en busy blokkeren alle acties; status blijft bereikbaar', () => {
+test('no selection and busy block all actions; the status stays reachable', () => {
   const onClear = vi.fn();
   const run = vi.fn();
-  const props = { selectedCount: 0, summary: '0 geselecteerd', label: 'Selectieacties', clearLabel: 'Wissen', onClear };
+  const props = { selectedCount: 0, summary: '0 selected', label: 'Selectieacties', clearLabel: 'Clear', onClear };
   const view = render(
     <BulkActions {...props}>
       <Button onClick={run}>Verwerken</Button>
     </BulkActions>,
   );
-  fireEvent.click(screen.getByRole('button', { name: 'Wissen' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Clear' }));
   fireEvent.click(screen.getByRole('button', { name: 'Verwerken' }));
   expect(onClear).not.toHaveBeenCalled();
   expect(run).not.toHaveBeenCalled();
   const status = screen.getByRole('status');
   view.rerender(
-    <BulkActions {...props} selectedCount={2} summary="2 geselecteerd" busy>
+    <BulkActions {...props} selectedCount={2} summary="2 selected" busy>
       <Button onClick={run}>Verwerken</Button>
     </BulkActions>,
   );
@@ -27,12 +27,12 @@ test('geen selectie en busy blokkeren alle acties; status blijft bereikbaar', ()
   expect(run).not.toHaveBeenCalled();
   expect(screen.getByRole('status')).toBe(status);
   view.rerender(
-    <BulkActions {...props} selectedCount={2} summary="2 geselecteerd">
+    <BulkActions {...props} selectedCount={2} summary="2 selected">
       <Button onClick={run}>Verwerken</Button>
     </BulkActions>,
   );
   fireEvent.click(screen.getByRole('button', { name: 'Verwerken' }));
-  fireEvent.click(screen.getByRole('button', { name: 'Wissen' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Clear' }));
   expect(run).toHaveBeenCalledOnce();
   expect(onClear).toHaveBeenCalledOnce();
 });

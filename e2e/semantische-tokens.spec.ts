@@ -23,10 +23,10 @@ test.beforeEach(async ({ context }) => {
 });
 
 for (const width of [375, 1280]) {
-  test.describe(`semantische tokens op ${String(width)} px`, () => {
+  test.describe(`semantic tokens at ${String(width)} px`, () => {
     test.use({ viewport: { width, height: 900 } });
 
-    test('semantische-tokens/AC-17: statusvoorbeelden staan in de catalogus, axe schoon in licht en donker', async ({
+    test('semantische-tokens/AC-17: status examples are in the catalog, axe clean in light and dark', async ({
       page,
     }) => {
       await openCatalog(page);

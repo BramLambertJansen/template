@@ -39,7 +39,7 @@ function changed(login = '/aanmelden') {
     contracts: createAccountContracts(roles),
     paths: defineAccountPaths({ login, home: '/start', adminHome: '/beheer' }),
     texts: accountTexts,
-    roleLabels: { user: 'Gebruiker', admin: 'Beheerder' },
+    roleLabels: { user: 'User', admin: 'Administrator' },
   });
 }
 

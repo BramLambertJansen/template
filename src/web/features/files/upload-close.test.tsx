@@ -64,7 +64,7 @@ async function startUpload() {
   );
   const dialog = await openDialog();
   const input = within(dialog).getByLabelText(copy.files.uploadDialog.field);
-  fireEvent.change(input, { target: { files: [new File(['x'], 'offerte.pdf', { type: 'application/pdf' })] } });
+  fireEvent.change(input, { target: { files: [new File(['x'], 'quote.pdf', { type: 'application/pdf' })] } });
   fireEvent.click(within(dialog).getByRole('button', { name: copy.files.uploadDialog.submit }));
   await within(dialog).findByRole('button', { name: uiTexts.busy });
   await new Promise((resolve) => setTimeout(resolve, 0));
@@ -80,7 +80,7 @@ async function startUpload() {
 
 async function openDialog() {
   const [opener] = await screen.findAllByRole('button', { name: copy.files.upload });
-  if (opener === undefined) throw new Error('geen uploadknop');
+  if (opener === undefined) throw new Error('no upload button');
   fireEvent.click(opener);
   return screen.findByRole('dialog', { name: copy.files.uploadDialog.title });
 }
@@ -89,17 +89,17 @@ const cancel = (dialog: HTMLElement) => {
   fireEvent.click(within(dialog).getByRole('button', { name: copy.files.uploadDialog.cancel }));
 };
 
-test('een upload die na het sluiten faalt, meldt bestandsnaam en fout in een toast', async () => {
+test('an upload that fails after closing reports the file name and the error in a toast', async () => {
   const upload = await startUpload();
   cancel(upload.dialog);
   await upload.finish(500);
 
   const alert = await screen.findByRole('alert');
-  expect(alert.textContent).toContain('offerte.pdf');
+  expect(alert.textContent).toContain('quote.pdf');
   expect(alert.textContent).toContain(errorTexts.INTERNAL_ERROR);
 });
 
-test('een upload die na het sluiten slaagt, sluit de opnieuw geopende dialoog niet', async () => {
+test('an upload that succeeds after closing does not close the reopened dialog', async () => {
   const upload = await startUpload();
   cancel(upload.dialog);
   const again = await openDialog();
@@ -109,7 +109,7 @@ test('een upload die na het sluiten slaagt, sluit de opnieuw geopende dialoog ni
   expect(screen.getByRole('dialog', { name: copy.files.uploadDialog.title })).toBe(again);
 });
 
-test('een upload die slaagt terwijl de dialoog open is, sluit haar (ook in StrictMode)', async () => {
+test('an upload that succeeds while the dialog is open closes it (also in StrictMode)', async () => {
   const upload = await startUpload();
   await upload.finish(200);
 

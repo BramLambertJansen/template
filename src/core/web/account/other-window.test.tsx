@@ -190,7 +190,7 @@ describe('another window signed out or signed in', () => {
     const { server } = await show();
     expect(stored()).not.toBeNull();
 
-    await press('menu-uitloggen');
+    await press('menu-sign-out');
 
     expect(server.count(SIGN_OUT)).toBe(1);
     expect(stored()).toBeNull();
@@ -212,7 +212,7 @@ describe('another window signed out or signed in', () => {
     const { server } = await show();
     server.on(SIGN_OUT, () => json(500, { message: 'boom' }));
 
-    await press('menu-uitloggen');
+    await press('menu-sign-out');
     await advance(1);
 
     expect(server.count(SIGN_OUT)).toBe(1);

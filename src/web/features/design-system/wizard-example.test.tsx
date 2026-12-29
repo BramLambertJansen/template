@@ -68,7 +68,7 @@ async function submit(scope: Scope) {
   return scope.findByText('Registration sent. This example stores nothing.');
 }
 
-test('stappenformulier/AC-14 voorbeeld toont de letterlijke teksten van alle drie de stappen', async () => {
+test('stappenformulier/AC-14 example shows the literal texts of all three steps', async () => {
   const scope = await renderExample();
   expect(
     scope.getByText('Multi-step input with progress, validation per step and going back without losing data.'),
@@ -105,7 +105,7 @@ test('stappenformulier/AC-14 voorbeeld toont de letterlijke teksten van alle dri
   await scope.findAllByText('Confirm the details to send.');
 });
 
-test('stappenformulier/AC-14 voorbeeld importeert alleen uit de kit-barrel en is vindbaar in de bronindex', () => {
+test('stappenformulier/AC-14 example imports only from the kit barrel and can be found in the source index', () => {
   const source = Object.values(sources)[0] ?? '';
   const imports = [...source.matchAll(/from '([^']+)'/g)].map((match) => match[1]);
   expect(imports.length).toBeGreaterThan(0);
@@ -117,7 +117,7 @@ test('stappenformulier/AC-14 voorbeeld importeert alleen uit de kit-barrel en is
   expect(exampleTarget('Wizard')).toMatchObject({ id: 'example-wizard', vak: 'patronen' });
 });
 
-test('stappenformulier/AC-15 gewijzigde invoer: verlaten opent de guard met de vaste teksten', async () => {
+test('stappenformulier/AC-15 changed input: leaving opens the guard with the fixed texts', async () => {
   const scope = await renderExample();
   type(scope, 'Name', 'Anna');
   fireEvent.click(scope.getByRole('link', { name: 'Back to accounts' }));
@@ -126,7 +126,7 @@ test('stappenformulier/AC-15 gewijzigde invoer: verlaten opent de guard met de v
   expect(within(dialog).getByRole('button', { name: 'Discard changes and leave' })).toBeTruthy();
 });
 
-test('stappenformulier/AC-15 zonder wijziging opent de guard niet', async () => {
+test('stappenformulier/AC-15 without a change the guard does not open', async () => {
   const scope = await renderExample();
   fireEvent.click(scope.getByRole('link', { name: 'Back to accounts' }));
   await act(async () => {
@@ -135,7 +135,7 @@ test('stappenformulier/AC-15 zonder wijziging opent de guard niet', async () => 
   expect(screen.queryByRole('alertdialog')).toBeNull();
 });
 
-test('stappenformulier/AC-15 na een geslaagde verzending opent de guard niet', async () => {
+test('stappenformulier/AC-15 after a successful submission the guard does not open', async () => {
   const scope = await renderExample();
   await fillAll(scope);
   await submit(scope);
@@ -146,7 +146,7 @@ test('stappenformulier/AC-15 na een geslaagde verzending opent de guard niet', a
   expect(screen.queryByRole('alertdialog')).toBeNull();
 });
 
-test('stappenformulier/AC-16 succesmelding krijgt focus; Nieuwe aanmelding zet alles leeg terug op stap 1', async () => {
+test('stappenformulier/AC-16 success message gets focus; New registration clears everything and goes back to step 1', async () => {
   const scope = await renderExample();
   await fillAll(scope);
   const notice = await submit(scope);

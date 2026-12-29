@@ -89,7 +89,7 @@ function accountWith(staySignedIn: boolean) {
     contracts: createAccountContracts(roles),
     paths: defineAccountPaths({}),
     texts: accountTexts,
-    roleLabels: { user: 'Gebruiker', admin: 'Beheerder' },
+    roleLabels: { user: 'User', admin: 'Administrator' },
     ...(staySignedIn ? { staySignedIn: true } : {}),
   });
 }

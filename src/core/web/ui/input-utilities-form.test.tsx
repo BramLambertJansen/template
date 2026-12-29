@@ -10,7 +10,7 @@ import { PasswordInput } from './password-input.tsx';
 
 afterEach(cleanup);
 const schema = z
-  .object({ password: z.string().min(1, 'Vul een wachtwoord in.'), date: z.iso.date('Vul een datum in.') })
+  .object({ password: z.string().min(1, 'Enter a password.'), date: z.iso.date('Enter a date.') })
   .strict();
 
 function Example({ submit }: { submit: (values: z.output<typeof schema>) => Promise<unknown> }) {
@@ -18,7 +18,7 @@ function Example({ submit }: { submit: (values: z.output<typeof schema>) => Prom
   return (
     <Form
       form={form}
-      submitLabel="Versturen"
+      submitLabel="Send"
       onSubmit={submit}
       secondaryAction={
         <Button
@@ -30,17 +30,17 @@ function Example({ submit }: { submit: (values: z.output<typeof schema>) => Prom
         </Button>
       }
     >
-      <FormField form={form} name="password" label="Wachtwoord">
+      <FormField form={form} name="password" label="Password">
         {(field) => <PasswordInput {...field} />}
       </FormField>
-      <FormField form={form} name="date" label="Datum">
+      <FormField form={form} name="date" label="Date">
         {(field) => <DateInput {...field} />}
       </FormField>
     </Form>
   );
 }
 
-test('RHF behoudt validatie, foutfocus, stringpayload en reset voor beide velden', async () => {
+test('RHF keeps validation, error focus, string payload and reset for both fields', async () => {
   const enteredValue = 'voorbeeld';
   const submit = vi.fn(() => Promise.resolve());
   render(
@@ -48,10 +48,10 @@ test('RHF behoudt validatie, foutfocus, stringpayload en reset voor beide velden
       <Example submit={submit} />
     </ErrorTextsProvider>,
   );
-  const password = screen.getByLabelText('Wachtwoord');
-  const date = screen.getByLabelText('Datum');
-  fireEvent.click(screen.getByRole('button', { name: 'Versturen' }));
-  await screen.findByText('Vul een wachtwoord in.');
+  const password = screen.getByLabelText('Password');
+  const date = screen.getByLabelText('Date');
+  fireEvent.click(screen.getByRole('button', { name: 'Send' }));
+  await screen.findByText('Enter a password.');
   await waitFor(() => {
     expect(document.activeElement).toBe(password);
   });
@@ -63,11 +63,11 @@ test('RHF behoudt validatie, foutfocus, stringpayload en reset voor beide velden
   fireEvent.blur(date);
   fireEvent.click(screen.getByRole('button', { name: uiTexts.visibilityToggle }));
   expect(submit).not.toHaveBeenCalled();
-  fireEvent.click(screen.getByRole('button', { name: 'Versturen' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Send' }));
   await waitFor(() => {
     expect(submit).toHaveBeenCalledWith({ password: enteredValue, date: '2026-10-20' });
   });
-  fireEvent.click(screen.getByRole('button', { name: 'Wissen' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Clear' }));
   await waitFor(() => {
     expect(password.getAttribute('aria-invalid')).toBe('false');
   });

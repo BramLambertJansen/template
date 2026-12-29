@@ -34,13 +34,13 @@ test.beforeEach(async ({ context }) => {
   await context.setExtraHTTPHeaders(clientIpHeaders());
 });
 
-test('AC-11 en AC-12: blokkeren met bevestiging, de user is uitgelogd en ziet de gewone inlogfout; deblokkeren zonder dialoog', async ({
+test('AC-11 and AC-12: blocking with confirmation, the user is signed out and sees the regular sign-in error; unblocking without a dialog', async ({
   browser,
   page,
 }) => {
   const csp = collectCspViolations(page);
   const admin = await createAccount('admin', { totp: true });
-  const user = await createAccount('user', { name: 'Bea Blokkade' });
+  const user = await createAccount('user', { name: 'Bea Blockade' });
   const userPage = await (await browser.newContext({ extraHTTPHeaders: clientIpHeaders() })).newPage();
   await signIn(userPage, user);
   await expectPath(userPage, accountPaths.home);
@@ -50,33 +50,33 @@ test('AC-11 en AC-12: blokkeren met bevestiging, de user is uitgelogd en ziet de
   await page.goto(accountPaths.accounts);
   const row = page.getByRole('row').filter({ hasText: user.email });
   await expect(row).toContainText(copy.accounts.statuses.actief);
-  await actionsButton(row, 'Bea Blokkade').click();
+  await actionsButton(row, 'Bea Blockade').click();
   await expect(menuItem(page, copy.accounts.unblock)).toHaveCount(0);
   await menuItem(page, copy.accounts.block).click();
 
   const dialog = page.getByRole('alertdialog', {
-    name: copy.accounts.blockDialog.title('Bea Blokkade'),
+    name: copy.accounts.blockDialog.title('Bea Blockade'),
     exact: true,
   });
-  await expect(dialog).toContainText(copy.accounts.blockDialog.description('Bea Blokkade'));
+  await expect(dialog).toContainText(copy.accounts.blockDialog.description('Bea Blockade'));
   await expect(dialog.getByRole('button', { name: coreTexts.cancel, exact: true })).toBeFocused();
   await axeAtBothWidths(page);
   await page.setViewportSize({ width: 1280, height: 900 });
   await dialog.getByRole('button', { name: copy.accounts.block, exact: true }).click();
 
-  await expect(page.getByRole('status')).toHaveText(copy.accounts.blocked('Bea Blokkade'));
+  await expect(page.getByRole('status')).toHaveText(copy.accounts.blocked('Bea Blockade'));
   await expect(dialog).toBeHidden();
   await expect(row).toContainText(copy.accounts.statuses.geblokkeerd);
   expect((await userPage.request.get('/api/me')).status()).toBe(401);
   await attemptSignIn(userPage, user);
   await expect(userPage.getByRole('alert')).toHaveText(errorTexts.INVALID_CREDENTIALS);
 
-  await actionsButton(row, 'Bea Blokkade').click();
+  await actionsButton(row, 'Bea Blockade').click();
   await expect(menuItem(page, copy.accounts.block)).toHaveCount(0);
   await axeAtBothWidths(page);
   await page.setViewportSize({ width: 1280, height: 900 });
   await menuItem(page, copy.accounts.unblock).click();
-  await expect(page.getByRole('status')).toHaveText(copy.accounts.unblocked('Bea Blokkade'));
+  await expect(page.getByRole('status')).toHaveText(copy.accounts.unblocked('Bea Blockade'));
   await expect(page.getByRole('alertdialog')).toHaveCount(0);
   await expect(row).toContainText(copy.accounts.statuses.actief);
 
@@ -85,16 +85,16 @@ test('AC-11 en AC-12: blokkeren met bevestiging, de user is uitgelogd en ziet de
   expect(csp).toStrictEqual([]);
 });
 
-test('AC-11: annuleren in de dialoog blokkeert niet', async ({ page }) => {
+test('AC-11: canceling in the dialog does not block', async ({ page }) => {
   const admin = await createAccount('admin', { totp: true });
-  const user = await createAccount('user', { name: 'Cor Annuleer' });
+  const user = await createAccount('user', { name: 'Cor Cancel' });
   await signIn(page, admin);
   await page.goto(accountPaths.accounts);
   const row = page.getByRole('row').filter({ hasText: user.email });
-  await actionsButton(row, 'Cor Annuleer').click();
+  await actionsButton(row, 'Cor Cancel').click();
   await menuItem(page, copy.accounts.block).click();
   await page
-    .getByRole('alertdialog', { name: copy.accounts.blockDialog.title('Cor Annuleer'), exact: true })
+    .getByRole('alertdialog', { name: copy.accounts.blockDialog.title('Cor Cancel'), exact: true })
     .getByRole('button', { name: coreTexts.cancel, exact: true })
     .click();
 
@@ -102,18 +102,18 @@ test('AC-11: annuleren in de dialoog blokkeert niet', async ({ page }) => {
   await expect(row).toContainText(copy.accounts.statuses.actief);
 });
 
-test('AC-14: de eigen actieve rij heeft geen menuknop, andere actieve rijen wel', async ({ page }) => {
-  const admin = await createAccount('admin', { totp: true, name: 'Dirk Eigen' });
-  const other = await createAccount('user', { name: 'Eva Ander' });
+test('AC-14: the own active row has no menu button, other active rows do', async ({ page }) => {
+  const admin = await createAccount('admin', { totp: true, name: 'Dirk Own' });
+  const other = await createAccount('user', { name: 'Eva Other' });
   await signIn(page, admin);
   await page.goto(accountPaths.accounts);
   const ownRow = page.getByRole('row').filter({ hasText: admin.email });
   const otherRow = page.getByRole('row').filter({ hasText: other.email });
 
   await expect(ownRow).toContainText(copy.accounts.statuses.actief);
-  await expect(actionsButton(otherRow, 'Eva Ander')).toBeVisible();
+  await expect(actionsButton(otherRow, 'Eva Other')).toBeVisible();
   // The own active row has no actions at all, so no menu button under any name.
   await expect(ownRow.getByRole('button')).toHaveCount(0);
-  await expect(actionsButton(page, 'Dirk Eigen')).toHaveCount(0);
+  await expect(actionsButton(page, 'Dirk Own')).toHaveCount(0);
   await axeAtBothWidths(page);
 });

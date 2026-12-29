@@ -11,7 +11,7 @@ afterEach(() => vi.unstubAllGlobals());
 const SIGNED = {
   url: 'http://localhost:5173/api/dev/files/token-abc',
   method: 'PUT',
-  headers: { 'Content-Type': 'application/pdf', 'X-Opslag-Test': 'ja' },
+  headers: { 'Content-Type': 'application/pdf', 'X-Storage-Test': 'yes' },
 } as const;
 
 function stubFetch(response: Response) {
@@ -59,7 +59,7 @@ describe('uploadFile', () => {
 
     expect(headerEntries(callOf(transport).init)).toStrictEqual([
       ['content-type', 'application/pdf'],
-      ['x-opslag-test', 'ja'],
+      ['x-storage-test', 'yes'],
     ]);
   });
 

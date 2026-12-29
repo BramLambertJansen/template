@@ -307,7 +307,7 @@ describe('lease lost and log lines', () => {
     await run();
 
     const text = logged.join('\n');
-    for (const forbidden of ['rita@example.test', 'rejected', 'geheim', 'uitnodiging?token', '550 rita']) {
+    for (const forbidden of ['rita@example.test', 'rejected', 'secret', 'uitnodiging?token', '550 rita']) {
       expect(text).not.toContain(forbidden);
     }
   });

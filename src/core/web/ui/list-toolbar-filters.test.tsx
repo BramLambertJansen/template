@@ -6,25 +6,25 @@ import { ListToolbar, type ListToolbarProps } from './list-toolbar.tsx';
 
 function props(): ListToolbarProps {
   return {
-    searchLabel: 'Zoeken',
+    searchLabel: 'Search',
     query: '',
     onQueryChange: vi.fn(),
-    sortLabel: 'Sorteren',
+    sortLabel: 'Sort',
     sort: 'naam',
-    sortOptions: [{ value: 'naam', label: 'Naam' }],
+    sortOptions: [{ value: 'naam', label: 'Name' }],
     onSortChange: vi.fn(),
     onClear: vi.fn(),
     showActiveFilters: true,
     filters: [
       {
         id: 'zoeken',
-        label: 'Rol',
+        label: 'Role',
         value: '',
         searchable: true,
         onChange: vi.fn(),
         options: [
           { value: '', label: accountTexts.accounts.allRoles },
-          { value: 'admin', label: 'Beheerder' },
+          { value: 'admin', label: 'Administrator' },
           { value: 'off', label: 'Uitgeschakeld', disabled: true },
         ],
       },
@@ -48,11 +48,11 @@ afterEach(() => {
 });
 
 // ui-data-display/AC-6
-test('searchable adapter gebruikt lege optie als placeholder en respecteert disabled opties', () => {
+test('the searchable adapter uses the empty option as placeholder and respects disabled options', () => {
   const base = props();
   const onChange = vi.fn();
   render(<ListToolbar {...base} filters={(base.filters ?? []).map((filter) => ({ ...filter, onChange }))} />);
-  const field = screen.getByRole('combobox', { name: 'Rol' });
+  const field = screen.getByRole('combobox', { name: 'Role' });
   expect(field.getAttribute('placeholder')).toBe(accountTexts.accounts.allRoles);
   fireEvent.keyDown(field, { key: 'ArrowDown' });
   expect(screen.queryByRole('option', { name: accountTexts.accounts.allRoles })).toBeNull();
@@ -62,64 +62,64 @@ test('searchable adapter gebruikt lege optie als placeholder en respecteert disa
 });
 
 // ui-data-display/AC-6
-test('filterchip wist alleen eigen waarde, onbekende waarden blijven leesbaar en focus keert terug', () => {
+test('a filter chip clears only its own value, unknown values stay readable and focus returns', () => {
   const base = props();
   const onChange = vi.fn();
   render(
     <ListToolbar
       {...base}
-      filters={(base.filters ?? []).map((filter) => ({ ...filter, value: 'onbekend', onChange }))}
+      filters={(base.filters ?? []).map((filter) => ({ ...filter, value: 'unknown', onChange }))}
     />,
   );
-  fireEvent.click(screen.getByRole('button', { name: uiTexts.removeFilter('Rol: onbekend') }));
+  fireEvent.click(screen.getByRole('button', { name: uiTexts.removeFilter('Role: unknown') }));
   expect(onChange).toHaveBeenCalledWith('');
   expect(base.onQueryChange).not.toHaveBeenCalled();
   expect(base.onSortChange).not.toHaveBeenCalled();
-  expect(document.activeElement).toBe(screen.getByRole('combobox', { name: 'Rol' }));
+  expect(document.activeElement).toBe(screen.getByRole('combobox', { name: 'Role' }));
 });
 
 // ui-data-display/AC-6
-test('zoekchip annuleert pending debounce en roept eenmaal de lege waarde aan', async () => {
+test('the search chip cancels the pending debounce and calls the empty value once', async () => {
   const base = props();
   const onQueryChange = vi.fn();
   const { rerender } = render(<ListToolbar {...base} query="Anna" onQueryChange={onQueryChange} />);
-  fireEvent.change(screen.getByLabelText('Zoeken'), { target: { value: 'Anna nieuw' } });
-  fireEvent.click(screen.getByRole('button', { name: uiTexts.removeFilter('Zoeken: Anna') }));
+  fireEvent.change(screen.getByLabelText('Search'), { target: { value: 'Anna new' } });
+  fireEvent.click(screen.getByRole('button', { name: uiTexts.removeFilter('Search: Anna') }));
   rerender(<ListToolbar {...base} query="" onQueryChange={onQueryChange} />);
   await act(async () => {
     await vi.advanceTimersByTimeAsync(1000);
   });
   expect(onQueryChange).toHaveBeenCalledExactlyOnceWith('');
-  expect(document.activeElement).toBe(screen.getByLabelText('Zoeken'));
-  const input = screen.getByLabelText('Zoeken');
+  expect(document.activeElement).toBe(screen.getByLabelText('Search'));
+  const input = screen.getByLabelText('Search');
   expect(input instanceof HTMLInputElement && input.value).toBe('');
 });
 
 // ui-data-display/AC-6, ui-data-display/AC-8
-test('filter ids botsen niet met zoek/sorteerveld; lege/dubbele filterids falen', () => {
+test('filter ids do not clash with the search/sort field; empty/duplicate filter ids fail', () => {
   const base = props();
   const { unmount } = render(
     <ListToolbar
       {...base}
       filters={[
-        { id: 'zoeken', label: 'Zoekfilter', value: '', options: [], onChange: vi.fn() },
-        { id: 'sorteren', label: 'Sorteerfilter', value: '', options: [], onChange: vi.fn() },
+        { id: 'zoeken', label: 'Search filter', value: '', options: [], onChange: vi.fn() },
+        { id: 'sorteren', label: 'Sort filter', value: '', options: [], onChange: vi.fn() },
       ]}
     />,
   );
   const ids = Array.from(document.querySelectorAll('[id]'), (node) => node.id);
   expect(new Set(ids).size).toBe(ids.length);
-  expect(screen.getByLabelText('Zoeken')).not.toBe(screen.getByLabelText('Zoekfilter'));
+  expect(screen.getByLabelText('Search')).not.toBe(screen.getByLabelText('Search filter'));
   unmount();
-  const filter = { id: '', label: 'Leeg', value: '', options: [], onChange: vi.fn() };
+  const filter = { id: '', label: 'Empty', value: '', options: [], onChange: vi.fn() };
   expect(() => render(<ListToolbar {...base} filters={[filter]} />)).toThrow();
   expect(() =>
     render(
       <ListToolbar
         {...base}
         filters={[
-          { ...filter, id: 'dubbel' },
-          { ...filter, id: 'dubbel' },
+          { ...filter, id: 'duplicate' },
+          { ...filter, id: 'duplicate' },
         ]}
       />,
     ),

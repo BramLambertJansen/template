@@ -7,7 +7,7 @@ import { createAuth, inviteUser } from '../../src/core/api/auth/index.ts';
 // Helper for e2e/rate-limit.spec.ts (spec rate-limit/AC-6), only in the runner (ADR 0044).
 function required(name: string): string {
   const value = process.env[name];
-  if (value === undefined || value === '') throw new Error(`${name} ontbreekt (alleen in de runner: pnpm ui:check)`);
+  if (value === undefined || value === '') throw new Error(`${name} is missing (only in the runner: pnpm ui:check)`);
   return value;
 }
 
@@ -27,7 +27,7 @@ const migrator = new pg.Pool({ connectionString: required('MIGRATOR_DATABASE_URL
 
 export async function createInvitedAccount(): Promise<{ email: string }> {
   const email = `uitgenodigd-${randomUUID().slice(0, 8)}@e2e.test`;
-  const { userId } = await inviteUser(auth, { name: 'Nog Niet Actief', email });
+  const { userId } = await inviteUser(auth, { name: 'Not Yet Active', email });
   await migrator.query('select app.assign_role($1, $2)', [userId, 'user']);
   return { email };
 }

@@ -70,7 +70,7 @@ async function submitBackupCode(browser: Browser, admin: TestAccount, code: stri
   return page;
 }
 
-test('accounts/AC-17: TOTP inschrijven toont 10 herstelcodes; één code logt in en werkt daarna niet meer', async ({
+test('accounts/AC-17: enrolling TOTP shows 10 recovery codes; one code signs in and no longer works after that', async ({
   browser,
   page,
 }) => {
@@ -99,7 +99,7 @@ test('accounts/AC-17: TOTP inschrijven toont 10 herstelcodes; één code logt in
   expect(csp).toStrictEqual([]);
 });
 
-test('accounts/AC-18: nieuwe herstelcodes op /account met wachtwoord; de oude werken niet meer bij inloggen', async ({
+test('accounts/AC-18: new recovery codes on /account with password; the old ones no longer work when signing in', async ({
   browser,
   page,
 }) => {

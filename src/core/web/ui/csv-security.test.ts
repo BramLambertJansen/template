@@ -2,10 +2,10 @@ import { expect, test } from 'vitest';
 import { toCsv, type CsvColumn } from './csv.ts';
 
 const BOM = '﻿';
-const single: readonly CsvColumn<string>[] = [{ header: 'Waarde', value: (row) => row }];
+const single: readonly CsvColumn<string>[] = [{ header: 'Value', value: (row) => row }];
 
 function cellOf(value: string): string {
-  return toCsv([value], single).slice(`${BOM}Waarde\r\n`.length);
+  return toCsv([value], single).slice(`${BOM}Value\r\n`.length);
 }
 
 function headerOf(header: string): string {
@@ -26,7 +26,7 @@ test.each([
   ['\ta;b', `"'\ta;b"`],
   ['\ta\nb', `"'\ta\nb"`],
   ['\r\nx', `"'\r\nx"`],
-])('csv-export/AC-3: aanvalsteken eerst met quote-teken in cel %j wordt %j', (value, expected) => {
+])('csv-export/AC-3: attack character first with a quote character in cell %j becomes %j', (value, expected) => {
   expect(cellOf(value)).toBe(expected);
 });
 
@@ -42,9 +42,12 @@ test.each([
   ['-1,5', "'-1,5"],
   ["+=cmd|' /C calc'!A0", "'+=cmd|' /C calc'!A0"],
   ['=HYPERLINK("http://x";"y")', `"'=HYPERLINK(""http://x"";""y"")"`],
-])('csv-export/AC-3: enkel aanvalsteken of dubbel teken %j wordt %j (precies een apostrof)', (value, expected) => {
-  expect(cellOf(value)).toBe(expected);
-});
+])(
+  'csv-export/AC-3: a single attack character or a double character %j becomes %j (exactly one apostrophe)',
+  (value, expected) => {
+    expect(cellOf(value)).toBe(expected);
+  },
+);
 
 // AC-3: only the first character counts.
 test.each([
@@ -60,7 +63,7 @@ test.each([
   ["'=1", "'=1"],
   ["'-5", "'-5"],
   // CHANGED (spec csv-export, AC-13): '\n=1' and '\n-1' no longer stay unchanged; moved to the AC-13 tests below.
-])('csv-export/AC-3: alleen het eerste teken telt, cel %j wordt %j', (value, expected) => {
+])('csv-export/AC-3: only the first character counts, cell %j becomes %j', (value, expected) => {
   expect(cellOf(value)).toBe(expected);
 });
 
@@ -70,29 +73,29 @@ test.each([
 test.each([
   ['\u22121', '\u22121'],
   ['\u20131', '\u20131'],
-])('csv-export/AC-3: niet-genoemd eerste teken %j blijft ongewijzigd (%j)', (value, expected) => {
+])('csv-export/AC-3: a first character that is not listed %j stays unchanged (%j)', (value, expected) => {
   expect(cellOf(value)).toBe(expected);
 });
 
 // AC-3: headers follow the same rules as cells.
 test.each([
-  ['=Kop', "'=Kop"],
-  ['+Kop', "'+Kop"],
-  ['-Kop', "'-Kop"],
-  ['@Kop', "'@Kop"],
-  ['\tKop', "'\tKop"],
+  ['=Head', "'=Head"],
+  ['+Head', "'+Head"],
+  ['-Head', "'-Head"],
+  ['@Head', "'@Head"],
+  ['\tHead', "'\tHead"],
   ['=a;b', `"'=a;b"`],
   ['@a"b', `"'@a""b"`],
   ['+a\nb', `"'+a\nb"`],
-  ['Zeg "hoi"', '"Zeg ""hoi"""'],
+  ['Say "hi"', '"Say ""hi"""'],
   ['a;b', '"a;b"'],
   ['a=1', 'a=1'],
   // CHANGED (spec csv-export, AC-13): header ' =Kop' now gets an apostrophe; moved to the AC-13 header tests below.
-])('csv-export/AC-3: kop %j wordt %j', (header, expected) => {
+])('csv-export/AC-3: header %j becomes %j', (header, expected) => {
   expect(headerOf(header)).toBe(expected);
 });
 
-test('csv-export/AC-3: kop en cellen in meerdere kolommen en rijen worden elk afzonderlijk geneutraliseerd', () => {
+test('csv-export/AC-3: header and cells in several columns and rows are each neutralized separately', () => {
   type Row = readonly [string, string, string];
   const columns: readonly CsvColumn<Row>[] = [
     { header: '=A', value: (row) => row[0] },
@@ -107,7 +110,7 @@ test('csv-export/AC-3: kop en cellen in meerdere kolommen en rijen worden elk af
   expect(toCsv(rows, columns)).toBe(`${BOM}'=A;B;'@C\r\n'=1;ok;'-2\r\n;;\r\na;"'+b;c";'\t`);
 });
 
-test('csv-export/AC-3: lege waarden blijven leeg, ook meerdere naast elkaar en zonder quotes', () => {
+test('csv-export/AC-3: empty values stay empty, also several next to each other and without quotes', () => {
   expect(cellOf('')).toBe('');
   const two: readonly CsvColumn<string>[] = [
     { header: 'A', value: () => '' },
@@ -116,7 +119,7 @@ test('csv-export/AC-3: lege waarden blijven leeg, ook meerdere naast elkaar en z
   expect(toCsv(['x'], two)).toBe(`${BOM}A;B\r\n;`);
 });
 
-test('csv-export/AC-3: neutralisatie verandert de invoerrijen niet en is deterministisch', () => {
+test('csv-export/AC-3: neutralization does not change the input rows and is deterministic', () => {
   const rows = ['=1', '+2'];
   const copy = [...rows];
   const first = toCsv(rows, single);
@@ -124,14 +127,14 @@ test('csv-export/AC-3: neutralisatie verandert de invoerrijen niet en is determi
   expect(rows).toStrictEqual(copy);
 });
 
-test('csv-export/AC-3: zeer lange gevaarlijke waarde krijgt precies een apostrof en blijft verder volledig', () => {
+test('csv-export/AC-3: a very long dangerous value gets exactly one apostrophe and otherwise stays complete', () => {
   const long = '='.concat('a'.repeat(200_000));
   const cell = cellOf(long);
   expect(cell).toBe(`'${long}`);
   expect(cell.length).toBe(long.length + 1);
 });
 
-test('csv-export/AC-2: zeer lange waarde met quotes en puntkomma wordt volledig en correct gequote', () => {
+test('csv-export/AC-2: a very long value with quotes and a semicolon is quoted completely and correctly', () => {
   const long = 'a;"'.repeat(50_000);
   const cell = cellOf(long);
   expect(cell).toBe(`"${'a;""'.repeat(50_000)}"`);
@@ -139,14 +142,14 @@ test('csv-export/AC-2: zeer lange waarde met quotes en puntkomma wordt volledig 
   expect(neutral).toBe(`"'=${'a;""'.repeat(50_000)}"`);
 });
 
-test('csv-export/AC-2: een waarde van alleen een quote of alleen regeleinden wordt gequote', () => {
+test('csv-export/AC-2: a value of only a quote or only line breaks is quoted', () => {
   expect(cellOf('"')).toBe('""""');
   expect(cellOf('\n')).toBe('"\n"');
   expect(cellOf('\r\n')).toBe(`"'\r\n"`); // CR is the first character: AC-3 takes precedence
   expect(cellOf(';')).toBe('";"');
 });
 
-test('csv-export/AC-4: een kop die na trimmen leeg is gooit, ook bij alleen tab, regeleinde of spaties', () => {
+test('csv-export/AC-4: a header that is empty after trimming throws, also with only a tab, line break or spaces', () => {
   for (const header of ['', ' ', '\t', '\n', '\r\n', ' \t ']) {
     expect(() => toCsv([], [{ header, value: () => '' }])).toThrow();
   }
@@ -161,13 +164,13 @@ test('csv-export/AC-4: een kop die na trimmen leeg is gooit, ook bij alleen tab,
   ).toThrow();
 });
 
-test('csv-export/AC-4: een gevaarlijke kop zonder rijen geeft BOM en geneutraliseerde koprij', () => {
+test('csv-export/AC-4: a dangerous header without rows gives the BOM and a neutralized header row', () => {
   expect(toCsv([], [{ header: '=1', value: () => '' }])).toBe(`${BOM}'=1`);
 });
 
-test('csv-export/AC-5: unicode in een gevaarlijke cel blijft ongewijzigd achter de apostrof', () => {
+test('csv-export/AC-5: unicode in a dangerous cell stays unchanged after the apostrophe', () => {
   const csv = toCsv(['=é€😀'], single);
-  expect(csv).toBe(`${BOM}Waarde\r\n'=é€😀`);
+  expect(csv).toBe(`${BOM}Value\r\n'=é€😀`);
   const bytes = new TextEncoder().encode(csv);
   expect([...bytes.slice(0, 3)]).toStrictEqual([0xef, 0xbb, 0xbf]);
 });
@@ -286,15 +289,15 @@ test.each([
 
 // AC-13: headers follow the same rules as cells.
 test.each([
-  [' =Kop', "' =Kop"],
-  ['\u200b+Kop', "'\u200b+Kop"],
-  ['\u00ad@Kop', "'\u00ad@Kop"],
-  ['\uff1dKop', "'\uff1dKop"],
-  ['\ufe6bKop', "'\ufe6bKop"],
-  ['\n-Kop', `"'\n-Kop"`],
+  [' =Head', "' =Head"],
+  ['\u200b+Head', "'\u200b+Head"],
+  ['\u00ad@Head', "'\u00ad@Head"],
+  ['\uff1dHead', "'\uff1dHead"],
+  ['\ufe6bHead', "'\ufe6bHead"],
+  ['\n-Head', `"'\n-Head"`],
   [' =a;b', `"' =a;b"`],
-  [' a=Kop', ' a=Kop'],
-  ['\u2212Kop', '\u2212Kop'],
+  [' a=Head', ' a=Head'],
+  ['\u2212Head', '\u2212Head'],
 ])('csv-export/AC-13: header %j becomes %j', (header, expected) => {
   expect(headerOf(header)).toBe(expected);
 });
@@ -345,20 +348,20 @@ test.each([
 
 // AC-13 (OV-7): headers follow the same rules as cells.
 test.each([
-  ['\u061c=Kop', "'\u061c=Kop"],
-  ['\u180e+Kop', "'\u180e+Kop"],
-  ['\u034f@Kop', "'\u034f@Kop"],
-  ['\u{E0000}=Kop', "'\u{E0000}=Kop"],
-  ['\u{E0041}+Kop', "'\u{E0041}+Kop"],
-  ['\u{E007F}@Kop', "'\u{E007F}@Kop"],
-  ['\u061c\u{E0041}\u034f=Kop', "'\u061c\u{E0041}\u034f=Kop"],
-  ['\u061cKop=1', '\u061cKop=1'],
+  ['\u061c=Head', "'\u061c=Head"],
+  ['\u180e+Head', "'\u180e+Head"],
+  ['\u034f@Head', "'\u034f@Head"],
+  ['\u{E0000}=Head', "'\u{E0000}=Head"],
+  ['\u{E0041}+Head', "'\u{E0041}+Head"],
+  ['\u{E007F}@Head', "'\u{E007F}@Head"],
+  ['\u061c\u{E0041}\u034f=Head', "'\u061c\u{E0041}\u034f=Head"],
+  ['\u061cHead=1', '\u061cHead=1'],
   // CHANGED (spec csv-export, AC-13, OV-8): header '\u{E0080}=Kop' now gets an apostrophe (U+E0080 is default-ignorable);
   // moved to the OV-8 header tests below.
   ['\u061c', '\u061c'],
   ['\u{E0041}', '\u{E0041}'],
-  ['\uDB40=Kop', '\uDB40=Kop'],
-  ['\uDC41=Kop', '\uDC41=Kop'],
+  ['\uDB40=Head', '\uDB40=Head'],
+  ['\uDC41=Head', '\uDC41=Head'],
 ])('csv-export/AC-13: header %j becomes %j for the new run characters', (header, expected) => {
   expect(headerOf(header)).toBe(expected);
 });
@@ -397,7 +400,7 @@ const OV8_RUNS: readonly (readonly [number[], string])[] = [
 ];
 const OV8_CELLS = OV8_RUNS.map(([lead, tail]) => [cp(...lead) + tail, `'${cp(...lead)}${tail}`] as const);
 const OV8_HEADERS = OV8_RUNS.map(([lead, tail]) => {
-  const kop = `${tail.charAt(0)}Kop`;
+  const kop = `${tail.charAt(0)}Head`;
   return [cp(...lead) + kop, `'${cp(...lead)}${kop}`] as const;
 });
 

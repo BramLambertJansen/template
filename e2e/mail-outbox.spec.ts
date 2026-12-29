@@ -39,16 +39,16 @@ test.beforeEach(async ({ context }) => {
   await context.setExtraHTTPHeaders(clientIpHeaders());
 });
 
-test('outbox/AC-30, outbox/AC-31 en outbox/AC-33: de lijst toont per toestand de tekst uit de teksttabel, de melding na (opnieuw) uitnodigen, en axe is schoon op 375 en 1280 px', async ({
+test('outbox/AC-30, outbox/AC-31 and outbox/AC-33: the list shows per state the text from the text table, the notice after inviting (again), and axe is clean at 375 and 1280 px', async ({
   page,
 }) => {
   const csp = collectCspViolations(page);
   const admin = await createAccount('admin', { totp: true });
   const tag = String(Date.now());
   const people = {
-    wachtrij: { naam: 'Wies Wachtrij', email: `wachtrij-${tag}@template.test` },
-    verstuurd: { naam: 'Vera Verstuurd', email: `verstuurd-${tag}@template.test` },
-    mislukt: { naam: 'Mo Mislukt', email: `mislukt-${tag}@template.test` },
+    wachtrij: { naam: 'Wies Queue', email: `wachtrij-${tag}@template.test` },
+    verstuurd: { naam: 'Vera Sent', email: `verstuurd-${tag}@template.test` },
+    mislukt: { naam: 'Mo Failed', email: `mislukt-${tag}@template.test` },
   } as const;
   await signIn(page, admin);
   await page.setViewportSize({ width: 1280, height: 900 });

@@ -39,8 +39,8 @@ const file = (id: string, filename: string) => ({
   sizeBytes: 1024,
   createdAt: '2026-11-30T10:00:00Z',
 });
-const A = file('00000000-0000-4000-8000-00000000000a', 'offerte.pdf');
-const B = file('00000000-0000-4000-8000-00000000000b', 'factuur.pdf');
+const A = file('00000000-0000-4000-8000-00000000000a', 'quote.pdf');
+const B = file('00000000-0000-4000-8000-00000000000b', 'invoice.pdf');
 const C = file('00000000-0000-4000-8000-00000000000c', 'contract.pdf');
 
 function reply(status: number, body: unknown): Promise<Response> {
@@ -83,13 +83,13 @@ function show({ failNextPage = false } = {}) {
 async function rowOf(name: string) {
   const cell = await screen.findByText(name);
   const row = cell.closest('tr');
-  if (row === null) throw new Error(`geen rij voor ${name}`);
+  if (row === null) throw new Error(`no row for ${name}`);
   return within(row);
 }
 
-test('web-kit-correctheid/AC-7: een mislukte verwijdering staat in de dialoog; bij een ander bestand is die fout weg', async () => {
+test('web-kit-correctheid/AC-7: a failed deletion is shown in the dialog; for another file that error is gone', async () => {
   show();
-  (await rowOf('offerte.pdf')).getByRole('button', { name: copy.files.delete }).click();
+  (await rowOf('quote.pdf')).getByRole('button', { name: copy.files.delete }).click();
   const dialog = await screen.findByRole('alertdialog', { name: copy.files.deleteDialog.title });
   fireEvent.click(within(dialog).getByRole('button', { name: copy.files.delete }));
 
@@ -97,25 +97,25 @@ test('web-kit-correctheid/AC-7: een mislukte verwijdering staat in de dialoog; b
   expect(within(dialog).getByText(errorTexts.INTERNAL_ERROR).getAttribute('role')).toBe('alert');
 
   fireEvent.click(within(dialog).getByRole('button', { name: uiTexts.cancel }));
-  (await rowOf('factuur.pdf')).getByRole('button', { name: copy.files.delete }).click();
+  (await rowOf('invoice.pdf')).getByRole('button', { name: copy.files.delete }).click();
   const again = await screen.findByRole('alertdialog', { name: copy.files.deleteDialog.title });
   expect(within(again).queryByText(errorTexts.INTERNAL_ERROR)).toBeNull();
   expect(within(again).queryByText('req-del')).toBeNull();
 });
 
-test('web-kit-correctheid/AC-8: een mislukte "Meer laden" laat de tabel staan; opnieuw proberen haalt alleen de volgende pagina', async () => {
+test('web-kit-correctheid/AC-8: a failed "Load more" keeps the table in place; trying again fetches only the next page', async () => {
   const calls = show({ failNextPage: true });
-  await rowOf('offerte.pdf');
+  await rowOf('quote.pdf');
   fireEvent.click(screen.getByRole('button', { name: copy.files.more }));
 
   expect(await screen.findByText('req-page')).toBeTruthy();
-  expect(screen.getByText('offerte.pdf')).toBeTruthy();
-  expect(screen.getByText('factuur.pdf')).toBeTruthy();
+  expect(screen.getByText('quote.pdf')).toBeTruthy();
+  expect(screen.getByText('invoice.pdf')).toBeTruthy();
 
   fireEvent.click(screen.getByRole('button', { name: uiTexts.retry }));
 
   expect(await screen.findByText('contract.pdf')).toBeTruthy();
-  expect(screen.getByText('offerte.pdf')).toBeTruthy();
+  expect(screen.getByText('quote.pdf')).toBeTruthy();
   const lists = calls.filter((call) => call.startsWith('GET /api/files'));
   expect(lists.filter((call) => !call.includes('cursor='))).toHaveLength(1);
 });

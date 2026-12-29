@@ -31,7 +31,7 @@ vi.mock('#web/copy/ui.ts', async (importOriginal) => {
       user: actual.roleLabels.user,
       admin: actual.roleLabels.admin,
       planner: 'Planner',
-      eigenaar: 'Eigenaar',
+      eigenaar: 'Owner',
       toezicht: 'Toezicht',
     },
   };
@@ -52,17 +52,17 @@ async function show(current: string) {
   return screen.findByRole('button', { name: devTexts.open });
 }
 
-describe('DevRoleSwitcher met een rollenregister', () => {
-  test('rollenregister/AC-15: het paneel toont een knop per rol uit het register, ook de rollen van de app', async () => {
+describe('DevRoleSwitcher with a role registry', () => {
+  test('rollenregister/AC-15: the panel shows a button per role from the registry, also the roles of the app', async () => {
     fireEvent.click(await show('eigenaar'));
 
-    const labels = [roleLabels.user, roleLabels.admin, 'Planner', 'Eigenaar', 'Toezicht'];
+    const labels = [roleLabels.user, roleLabels.admin, 'Planner', 'Owner', 'Toezicht'];
     expect(roles.names).toHaveLength(labels.length);
     const buttons = labels.map((name) => screen.getByRole('button', { name }));
     expect(buttons).toHaveLength(roles.names.length);
   });
 
-  test('rollenregister/AC-15: alleen de huidige rol is gemarkeerd', async () => {
+  test('rollenregister/AC-15: only the current role is marked', async () => {
     fireEvent.click(await show('toezicht'));
 
     const pressed = screen

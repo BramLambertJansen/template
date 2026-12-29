@@ -64,7 +64,7 @@ async function show() {
   return router;
 }
 
-test.each(['Back to accounts', 'Accounts'])('%s bereikt de bestaande accountbeheerroute', async (name) => {
+test.each(['Back to accounts', 'Accounts'])('%s reaches the existing account management route', async (name) => {
   const router = await show();
   const link = screen.getByRole('link', { name });
   expect(link.getAttribute('href')).toBe(accountPaths.accounts);
@@ -74,11 +74,11 @@ test.each(['Back to accounts', 'Accounts'])('%s bereikt de bestaande accountbehe
   expect(screen.queryByRole('alertdialog')).toBeNull();
 });
 
-test('gewijzigde invoer blijft na annuleren; verwerpen vervolgt de accountlink', async () => {
+test('changed input stays after canceling; discarding follows the account link', async () => {
   const router = await show();
   fireEvent.click(screen.getByRole('button', { name: 'Edit contact details' }));
   const details = within(screen.getByRole('region', { name: 'Contact details' }));
-  fireEvent.change(details.getByRole('textbox', { name: 'Name' }), { target: { value: 'Gewijzigde naam' } });
+  fireEvent.change(details.getByRole('textbox', { name: 'Name' }), { target: { value: 'Changed name' } });
   const link = screen.getByRole('link', { name: 'Back to accounts' });
   fireEvent.click(link);
   const dialog = within(await screen.findByRole('alertdialog', { name: 'Leave page?' }));
@@ -88,7 +88,7 @@ test('gewijzigde invoer blijft na annuleren; verwerpen vervolgt de accountlink',
     expect(screen.queryByRole('alertdialog')).toBeNull();
   });
   expect(router.state.location.pathname).toBe('/design-system');
-  expect(details.getByDisplayValue('Gewijzigde naam')).toBe(details.getByRole('textbox', { name: 'Name' }));
+  expect(details.getByDisplayValue('Changed name')).toBe(details.getByRole('textbox', { name: 'Name' }));
   fireEvent.click(link);
   const reopened = within(await screen.findByRole('alertdialog', { name: 'Leave page?' }));
   fireEvent.click(reopened.getByRole('button', { name: 'Discard changes and leave' }));

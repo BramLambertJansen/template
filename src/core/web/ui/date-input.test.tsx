@@ -5,14 +5,14 @@ import { DateInput } from './date-input.tsx';
 
 afterEach(cleanup);
 
-test('native datumveld behoudt YYYY-MM-DD, lege invoer, ref, focus, grenzen en toegankelijkheidsattributen', () => {
+test('the native date field keeps YYYY-MM-DD, empty input, ref, focus, limits and accessibility attributes', () => {
   const ref = createRef<HTMLInputElement>();
   const change = vi.fn();
   const blur = vi.fn();
   render(
     <DateInput
       ref={ref}
-      aria-label="Datum"
+      aria-label="Date"
       name="date"
       defaultValue="2026-10-20"
       min="2026-10-01"
@@ -24,7 +24,7 @@ test('native datumveld behoudt YYYY-MM-DD, lege invoer, ref, focus, grenzen en t
       aria-describedby="error"
     />,
   );
-  const input = screen.getByLabelText('Datum');
+  const input = screen.getByLabelText('Date');
   expect(ref.current).toBe(input);
   expect(ref.current?.type).toBe('date');
   expect(ref.current?.value).toBe('2026-10-20');
@@ -44,9 +44,9 @@ test('native datumveld behoudt YYYY-MM-DD, lege invoer, ref, focus, grenzen en t
   expect(input.getAttribute('aria-describedby')).toBe('error');
 });
 
-test('disabled en readOnly blijven native eigenschappen', () => {
-  render(<DateInput aria-label="Datum" disabled readOnly />);
-  const input = screen.getByLabelText('Datum');
+test('disabled and readOnly stay native properties', () => {
+  render(<DateInput aria-label="Date" disabled readOnly />);
+  const input = screen.getByLabelText('Date');
   expect(input.hasAttribute('disabled')).toBe(true);
   expect(input.hasAttribute('readonly')).toBe(true);
 });

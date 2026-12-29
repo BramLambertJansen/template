@@ -103,7 +103,7 @@ function show(address: string) {
     contracts: createAccountContracts(roles),
     paths,
     texts: accountTexts,
-    roleLabels: { user: 'Gebruiker', admin: 'Beheerder' },
+    roleLabels: { user: 'User', admin: 'Administrator' },
   });
   const queryClient = createQueryClient();
   const root = createRootRouteWithContext<AccountRouterContext>()();

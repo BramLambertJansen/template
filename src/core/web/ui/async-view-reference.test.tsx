@@ -21,7 +21,7 @@ function follows(first: Element, second: Element): boolean {
 }
 
 function Failing({ error }: { readonly error: Error }) {
-  const query = useQuery({ queryKey: ['fout'], queryFn: () => Promise.reject(error), retry: false });
+  const query = useQuery({ queryKey: ['error'], queryFn: () => Promise.reject(error), retry: false });
   return <AsyncView query={query}>{() => null}</AsyncView>;
 }
 
@@ -36,7 +36,7 @@ function Stale({ load }: { readonly load: () => Promise<string[]> }) {
   return (
     <>
       <Button onClick={() => void query.refetch()}>Verversen</Button>
-      <AsyncView query={query} refresh={{ refreshingLabel: 'Verversen…', staleLabel: 'Mogelijk verouderd.' }}>
+      <AsyncView query={query} refresh={{ refreshingLabel: 'Refreshing…', staleLabel: 'May be out of date.' }}>
         {(data) => <p>{data.join(', ')}</p>}
       </AsyncView>
     </>
@@ -47,8 +47,8 @@ function withClient(children: React.ReactNode) {
   return render(<QueryClientProvider client={new QueryClient()}>{children}</QueryClientProvider>);
 }
 
-describe('AsyncView: foutreferentie', () => {
-  test('foutreferentie/AC-10: binnen de alert-container, na de foutzin en vóór "Opnieuw proberen"', async () => {
+describe('AsyncView: error reference', () => {
+  test('foutreferentie/AC-10: inside the alert container, after the error sentence and before "Try again"', async () => {
     withClient(<Failing error={new ApiError('INTERNAL_ERROR', 500, id)} />);
 
     const retry = await screen.findByRole('button', { name: uiTexts.retry });
@@ -62,7 +62,7 @@ describe('AsyncView: foutreferentie', () => {
     expect(container?.contains(reference)).toBe(true);
     expect(container?.contains(copy)).toBe(true);
     if (sentence === null || sentence === undefined || reference === null)
-      throw new Error('foutzin of referentie ontbreekt');
+      throw new Error('error sentence or reference is missing');
     expect(sentence.textContent).not.toContain(uiTexts.errorReference.replace(/:$/, ''));
     expect(follows(sentence, reference)).toBe(true);
     expect(follows(reference, copy)).toBe(true);
@@ -70,9 +70,9 @@ describe('AsyncView: foutreferentie', () => {
   });
 
   test.each([
-    ['een ApiError 400 met id', new ApiError('VALIDATION', 400, id)],
-    ['een ApiError 500 zonder id', new ApiError('INTERNAL_ERROR', 500)],
-  ])('foutreferentie/AC-10: geen referentie bij %s', async (_, error) => {
+    ['an ApiError 400 with id', new ApiError('VALIDATION', 400, id)],
+    ['an ApiError 500 without id', new ApiError('INTERNAL_ERROR', 500)],
+  ])('foutreferentie/AC-10: no reference for %s', async (_, error) => {
     withClient(<Failing error={error} />);
 
     await screen.findByRole('button', { name: uiTexts.retry });
@@ -80,7 +80,7 @@ describe('AsyncView: foutreferentie', () => {
     expect(screen.queryByRole('button', { name: uiTexts.copyErrorReference })).toBeNull();
   });
 
-  test('foutreferentie/AC-11: verouderd met een 503 toont de referentie; na een geslaagde refetch is hij weg', async () => {
+  test('foutreferentie/AC-11: stale with a 503 shows the reference; after a successful refetch it is gone', async () => {
     let fail: (error: Error) => void = () => undefined;
     let calls = 0;
     withClient(
@@ -95,15 +95,15 @@ describe('AsyncView: foutreferentie', () => {
         }}
       />,
     );
-    fireEvent.click(screen.getByRole('button', { name: 'Verversen' }));
-    await screen.findByText('Verversen…');
+    fireEvent.click(screen.getByRole('button', { name: 'Refresh' }));
+    await screen.findByText('Refreshing…');
     act(() => {
       fail(new ApiError('UNAVAILABLE', 503, id));
     });
 
     const retry = await screen.findByRole('button', { name: uiTexts.retry });
     const container = retry.closest('[role="alert"]');
-    expect(container?.textContent).toContain('Mogelijk verouderd.');
+    expect(container?.textContent).toContain('May be out of date.');
     expect(container?.contains(referenceText())).toBe(true);
     expect(container?.contains(screen.getByRole('button', { name: uiTexts.copyErrorReference }))).toBe(true);
     expect(screen.getByText('Anna')).toBeDefined();

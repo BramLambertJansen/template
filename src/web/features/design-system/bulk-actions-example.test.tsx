@@ -3,7 +3,7 @@ import { afterEach, expect, test } from 'vitest';
 import { BulkActionsExample } from './bulk-actions-example.tsx';
 
 afterEach(cleanup);
-test('gedeeltelijk succes behoudt alleen mislukte selectie; opnieuw proberen verwerkt die selectie', () => {
+test('partial success keeps only the failed selection; trying again processes that selection', () => {
   render(<BulkActionsExample />);
   fireEvent.click(screen.getByRole('checkbox', { name: 'Select all visible example accounts' }));
   expect(screen.getByText('2 selected')).toBeDefined();

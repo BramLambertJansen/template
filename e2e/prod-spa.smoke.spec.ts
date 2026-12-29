@@ -10,7 +10,7 @@ import { expect, test, type ConsoleMessage, type Page } from '@playwright/test';
 
 // A CSP violation is not always a console message; this event is. As a string: init scripts fall outside the CSP.
 const CSP_LUISTERAAR = `document.addEventListener('securitypolicyviolation', (event) => {
-  console.error('Content Security Policy-schending: ' + event.violatedDirective + ' ' + event.blockedURI);
+  console.error('Content Security Policy violation: ' + event.violatedDirective + ' ' + event.blockedURI);
 });`;
 
 function isApiPath(url: string): boolean {
@@ -76,7 +76,9 @@ function collectProblems(page: Page): Problems {
 const ERROR_TITLE = /^(?:Er ging iets mis|Something went wrong)$/;
 
 for (const path of ['/', '/admin/accounts']) {
-  test(`productie-SPA toont op ${path} het foutscherm zonder console-fout of CSP-schending`, async ({ page }) => {
+  test(`production SPA shows at ${path} the error screen without a console error or CSP violation`, async ({
+    page,
+  }) => {
     const problems = collectProblems(page);
     await page.addInitScript(CSP_LUISTERAAR);
 

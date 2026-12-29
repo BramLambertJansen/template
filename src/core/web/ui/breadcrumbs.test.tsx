@@ -18,7 +18,7 @@ function Example() {
   );
 }
 
-test('alleen de huidige pagina is current; voorouders navigeren via de router en behouden native linkgedrag', async () => {
+test('only the current page is current; ancestors navigate through the router and keep native link behavior', async () => {
   const route = createRootRoute({ component: Example });
   const router = createRouter({
     routeTree: route,
@@ -51,7 +51,7 @@ test('alleen de huidige pagina is current; voorouders navigeren via de router en
   });
 });
 
-test('zonder voorouders is de huidige pagina een benoemd kruimelpad zonder links of scheidingstekens', () => {
+test('without ancestors the current page is a named breadcrumb trail without links or separators', () => {
   render(<Breadcrumbs label="Locatie" items={[]} currentPage="Start" />);
   const nav = screen.getByRole('navigation', { name: 'Locatie' });
   expect(within(nav).getAllByRole('listitem')).toHaveLength(1);

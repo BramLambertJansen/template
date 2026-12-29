@@ -9,6 +9,6 @@ test.each([
   ['  ada   van   dijk ', 'AD'],
   ['Élodie', 'É'],
   ['', '?'],
-])('initialen houden volledige Unicode-letters: %s', (name, expected) => {
+])('initials keep full Unicode letters: %s', (name, expected) => {
   expect(initials(name)).toBe(expected);
 });

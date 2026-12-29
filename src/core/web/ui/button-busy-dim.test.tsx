@@ -20,7 +20,7 @@ function dimming(button: HTMLElement): string[] {
 test('A busy button is dimmed like a disabled one, and full again when it is done', () => {
   render(<Button disabled>Uit</Button>);
   const { rerender } = render(<Button busy>Opslaan</Button>);
-  const button = screen.getByRole('button', { name: 'Opslaan' });
+  const button = screen.getByRole('button', { name: 'Save' });
   expect(dimming(screen.getByRole('button', { name: 'Uit' }))).toStrictEqual(['opacity-50']);
   expect(dimming(button)).toStrictEqual(['opacity-50']);
 

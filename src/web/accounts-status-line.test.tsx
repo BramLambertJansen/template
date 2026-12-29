@@ -57,9 +57,9 @@ function show(nextCursor: string | null) {
 // typografie-en-layout/AC-9
 test.each([
   [null, copy.accounts.shown(2, false)],
-  ['volgende', copy.accounts.shown(2, true)],
+  ['next', copy.accounts.shown(2, true)],
 ])(
-  'typografie-en-layout/AC-9: statusregel met aria-live="polite" en tekst via Text (cursor %s)',
+  'typografie-en-layout/AC-9: status line with aria-live="polite" and text through Text (cursor %s)',
   async (cursor, text) => {
     show(cursor);
     const line = await screen.findByText(text, {}, { timeout: 5000 });

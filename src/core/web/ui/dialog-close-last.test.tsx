@@ -22,7 +22,7 @@ function renderDialog(closeLast: boolean) {
     <Dialog
       open
       onOpenChange={() => undefined}
-      title="Titel"
+      title="Title"
       closeLast={closeLast}
       footer={
         <>
@@ -45,8 +45,8 @@ describe('Dialog with closeLast', () => {
   test('idle-sign-out/AC-36: the close button comes after the footer', () => {
     renderDialog(true);
 
-    expect(names()).toStrictEqual(['Eerste', 'Tweede', uiTexts.close]);
-    expect(document.activeElement).toBe(button('Eerste'));
+    expect(names()).toStrictEqual(['First', 'Second', uiTexts.close]);
+    expect(document.activeElement).toBe(button('First'));
   });
 
   test('idle-sign-out/AC-36: Tab goes from the last control to the first and back, and from the dialog inside', () => {
@@ -54,24 +54,24 @@ describe('Dialog with closeLast', () => {
     button(uiTexts.close).focus();
 
     expect(tab()).toBe(false);
-    expect(document.activeElement).toBe(button('Eerste'));
+    expect(document.activeElement).toBe(button('First'));
     expect(tab(true)).toBe(false);
     expect(document.activeElement).toBe(button(uiTexts.close));
     // In between, the browser moves the focus itself.
-    button('Tweede').focus();
+    button('Second').focus();
     expect(tab()).toBe(true);
     const dialog = screen.getByRole('dialog');
     dialog.tabIndex = -1;
     dialog.focus();
     expect(tab()).toBe(false);
-    expect(document.activeElement).toBe(button('Eerste'));
+    expect(document.activeElement).toBe(button('First'));
   });
 
   test('without closeLast the close button stays first and Tab is left to the browser', () => {
     renderDialog(false);
 
-    expect(names()).toStrictEqual([uiTexts.close, 'Eerste', 'Tweede']);
-    button('Tweede').focus();
+    expect(names()).toStrictEqual([uiTexts.close, 'First', 'Second']);
+    button('Second').focus();
     expect(tab()).toBe(true);
   });
 });

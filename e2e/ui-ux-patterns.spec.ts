@@ -7,7 +7,7 @@ import { collectCspViolations, scanAxe } from './support/axe.ts';
 import { expectPath, signIn } from './support/eigen-account.ts';
 
 for (const width of [375, 1280]) {
-  test(`formulier-, ververs- en bulkpatronen op ${String(width)} px`, async ({ page, context }) => {
+  test(`form, refresh and bulk patterns at ${String(width)} px`, async ({ page, context }) => {
     await context.setExtraHTTPHeaders(clientIpHeaders());
     await page.setViewportSize({ width, height: 900 });
     const csp = collectCspViolations(page);
@@ -19,7 +19,7 @@ for (const width of [375, 1280]) {
     await expect(detail.getByRole('heading', { name: 'Contact details', exact: true })).toBeFocused();
     const name = detail.getByRole('textbox', { name: 'Name', exact: true });
     await name.fill('');
-    await detail.getByRole('textbox', { name: 'Email address', exact: true }).fill('ongeldig');
+    await detail.getByRole('textbox', { name: 'Email address', exact: true }).fill('invalid');
     await detail.getByRole('button', { name: 'Save contact details' }).click();
     const summary = detail.getByRole('heading', { name: 'Check your input' }).locator('..');
     await expect(summary).toBeFocused();
@@ -73,7 +73,7 @@ for (const width of [375, 1280]) {
       0,
     );
     await edit.click();
-    await name.fill('Niet opgeslagen');
+    await name.fill('Not saved');
     await detail.getByRole('link', { name: 'Back to accounts' }).click();
     await page
       .getByRole('alertdialog', { name: 'Leave page?' })
@@ -91,12 +91,12 @@ test('an expired session leaves a form with unsaved changes for the sign-in scre
   const detail = page.getByRole('region', { name: 'View and edit details' });
   await detail.getByRole('button', { name: 'Edit contact details' }).click();
   const name = detail.getByRole('textbox', { name: 'Name', exact: true });
-  await name.fill('Half getypt');
+  await name.fill('Half typed');
   await detail.getByRole('link', { name: 'Back to accounts' }).click();
   const leave = page.getByRole('alertdialog', { name: 'Leave page?' });
   await leave.getByRole('button', { name: coreTexts.cancel }).click();
   await expect(leave).toHaveCount(0);
-  await expect(name).toHaveValue('Half getypt');
+  await expect(name).toHaveValue('Half typed');
 
   await context.clearCookies();
   // Headless pages do not change visibility by themselves; this is the event TanStack Query listens to.

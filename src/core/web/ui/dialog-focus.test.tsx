@@ -35,27 +35,27 @@ test.each([
   <Button key="hidden-autofocus" data-autofocus="" hidden>
     Overslaan
   </Button>,
-])('opent op het eerste bruikbare veld, voorbij kandidaat %#', (blocked) => {
+])('opens on the first usable field, past candidate %#', (blocked) => {
   render(
-    <Dialog open onOpenChange={() => undefined} title="Bewerken">
+    <Dialog open onOpenChange={() => undefined} title="Edit">
       {blocked}
-      <Input aria-label="Naam" />
+      <Input aria-label="Name" />
     </Dialog>,
   );
 
-  expect(document.activeElement).toBe(screen.getByRole('textbox', { name: 'Naam' }));
+  expect(document.activeElement).toBe(screen.getByRole('textbox', { name: 'Name' }));
 });
 
-test('een bruikbaar autofocusdoel na een geblokkeerd doel krijgt voorrang op het eerste veld', () => {
+test('a usable autofocus target after a blocked target takes precedence over the first field', () => {
   render(
     <Dialog open onOpenChange={() => undefined} title="Bevestigen">
       <Button data-autofocus="" disabled>
         Overslaan
       </Button>
-      <Input aria-label="Naam" />
+      <Input aria-label="Name" />
       <Button data-autofocus="">Annuleren</Button>
     </Dialog>,
   );
 
-  expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Annuleren' }));
+  expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Cancel' }));
 });

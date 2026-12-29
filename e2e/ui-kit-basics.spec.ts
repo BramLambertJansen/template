@@ -25,10 +25,10 @@ test.beforeEach(async ({ context }) => {
 });
 
 for (const width of [375, 1280]) {
-  test.describe(`UI-basics op ${String(width)} px`, () => {
+  test.describe(`UI basics at ${String(width)} px`, () => {
     test.use({ viewport: { width, height: 900 } });
     // ui-kit-basics/AC-2, ui-kit-basics/AC-3, ui-kit-basics/AC-4, ui-kit-basics/AC-9, ui-kit-basics/AC-10
-    test('AC-2/3/4/9/10: native bediening, payload, reset en alle staten met CSP en axe', async ({ page }) => {
+    test('AC-2/3/4/9/10: native operation, payload, reset and all states with CSP and axe', async ({ page }) => {
       const csp = collectCspViolations(page);
       await openCatalog(page);
       const controls = page.getByRole('region', { name: 'Textarea, Checkbox and RadioGroup' });
@@ -66,7 +66,7 @@ for (const width of [375, 1280]) {
       const label = disabled.getByRole('checkbox').locator('..');
       await label.scrollIntoViewIfNeeded();
       const bounds = await label.boundingBox();
-      if (bounds === null) throw new Error('Het checkboxlabel is niet zichtbaar.');
+      if (bounds === null) throw new Error('The checkbox label is not visible.');
       // A real mouse click: locator.click refuses before the browser would activate the label of a disabled input.
       await page.mouse.click(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2);
       await expect(disabled.getByRole('checkbox')).toBeChecked();
@@ -82,7 +82,7 @@ for (const width of [375, 1280]) {
     });
 
     // ui-kit-basics/AC-6, ui-kit-basics/AC-7, ui-kit-basics/AC-8
-    test('AC-6/7/8: badge, lege actie en busy-herstel zonder dubbele activering', async ({ page }) => {
+    test('AC-6/7/8: badge, empty action and busy recovery without double activation', async ({ page }) => {
       const csp = collectCspViolations(page);
       await openCatalog(page);
       await openVak(page, 'Notices and status');

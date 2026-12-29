@@ -9,11 +9,11 @@ describe('renameInput', () => {
     expect(renameInput.parse({ name: '  Ada Lovelace ' })).toStrictEqual({ name: 'Ada Lovelace' });
   });
 
-  test('empty or only spaces: "Vul een naam in."', () => {
+  test('empty or only spaces: "Enter a name."', () => {
     expect(renameInput.safeParse({ name: '  ' }).error?.issues[0]?.message).toBe(validationTexts.name);
   });
 
-  test('exactly MAX_NAME_LENGTH is allowed; one more: "Hooguit 100 tekens."', () => {
+  test('exactly MAX_NAME_LENGTH is allowed; one more: "At most 100 characters."', () => {
     expect(renameInput.safeParse({ name: 'a'.repeat(MAX_NAME_LENGTH) }).success).toBe(true);
     expect(renameInput.safeParse({ name: 'a'.repeat(MAX_NAME_LENGTH + 1) }).error?.issues[0]?.message).toBe(
       validationTexts.maxLength(100),

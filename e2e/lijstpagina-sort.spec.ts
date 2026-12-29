@@ -19,7 +19,7 @@ async function names(page: Page): Promise<string[]> {
 }
 
 // lijstpagina/AC-3
-test('AC-3: Naam A–Z en "Meer laden" vullen de lijst aan, in volgorde en zonder dubbele of ontbrekende rijen', async ({
+test('AC-3: Name A–Z and "Load more" extend the list, in order and without duplicate or missing rows', async ({
   page,
 }) => {
   const admin = await createAccount('admin', { totp: true });

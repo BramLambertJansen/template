@@ -67,11 +67,11 @@ function show() {
   return { calls, release: answer };
 }
 
-test('de uitnodigdialoog is tijdens het versturen niet te sluiten; na een fout wel', async () => {
+test('the invite dialog cannot be closed while it submits; after an error it can', async () => {
   const api = show();
   fireEvent.click(screen.getByRole('button', { name: accountTexts.accounts.invite }));
   const dialog = await screen.findByRole('dialog', { name: accountTexts.inviteDialog.title });
-  fireEvent.change(within(dialog).getByLabelText(accountTexts.inviteDialog.name), { target: { value: 'Nieuw' } });
+  fireEvent.change(within(dialog).getByLabelText(accountTexts.inviteDialog.name), { target: { value: 'New' } });
   fireEvent.change(within(dialog).getByLabelText(accountTexts.inviteDialog.email), {
     target: { value: 'nieuw@x.test' },
   });
@@ -100,7 +100,7 @@ test('de uitnodigdialoog is tijdens het versturen niet te sluiten; na een fout w
   });
 });
 
-test('"Meer laden" is tijdens het laden busy en niet disabled, en een klik laadt niets extra', async () => {
+test('"Load more" is busy and not disabled while loading, and a click loads nothing extra', async () => {
   const api = show();
   const more = await screen.findByRole('button', { name: accountTexts.accounts.more });
   fireEvent.click(more);

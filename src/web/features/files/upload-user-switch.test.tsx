@@ -73,7 +73,7 @@ async function startUpload() {
   fireEvent.click(opener);
   const dialog = await screen.findByRole('dialog', { name: copy.files.uploadDialog.title });
   const input = within(dialog).getByLabelText(copy.files.uploadDialog.field);
-  fireEvent.change(input, { target: { files: [new File(['x'], 'offerte.pdf', { type: 'application/pdf' })] } });
+  fireEvent.change(input, { target: { files: [new File(['x'], 'quote.pdf', { type: 'application/pdf' })] } });
   fireEvent.click(within(dialog).getByRole('button', { name: copy.files.uploadDialog.submit }));
   await within(dialog).findByRole('button', { name: uiTexts.busy });
   await new Promise((resolve) => setTimeout(resolve, 0));
@@ -101,7 +101,7 @@ async function startUpload() {
 function expectNoMessage() {
   expect(screen.queryByRole('alert')).toBeNull();
   expect(screen.queryByText(copy.files.uploaded)).toBeNull();
-  expect(document.body.textContent).not.toContain('offerte.pdf');
+  expect(document.body.textContent).not.toContain('quote.pdf');
 }
 
 test('An upload that fails after the user switched shows no message', async () => {

@@ -7,7 +7,7 @@ import { coreTexts } from './support/language.ts';
 
 // Spec stappenformulier: AC-15 through AC-17 against the real local stack, on mobile and desktop, light and dark.
 for (const width of [375, 1280]) {
-  test(`stappenformulier/AC-15 AC-16 AC-17 doorloop met toetsenbord op ${String(width)} px`, async ({
+  test(`stappenformulier/AC-15 AC-16 AC-17 walkthrough with the keyboard at ${String(width)} px`, async ({
     page,
     context,
   }) => {

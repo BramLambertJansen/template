@@ -8,23 +8,23 @@ import { Wizard, wizardStep } from './wizard.tsx';
 
 afterEach(cleanup);
 
-const note = z.object({ note: z.string().min(1, 'Vul een notitie in.') }).strict();
+const note = z.object({ note: z.string().min(1, 'Enter a note.') }).strict();
 
 function Single({ onSubmit }: { readonly onSubmit: () => Promise<unknown> }) {
   const form = useZodForm(note, { note: '' });
   const steps = [
     wizardStep({
       id: 'controleren',
-      title: 'Controleren',
+      title: 'Check',
       form,
       content: (
-        <FormField form={form} name="note" label="Notitie">
+        <FormField form={form} name="note" label="Note">
           {(field) => <Input {...field} />}
         </FormField>
       ),
     }),
   ];
-  return <Wizard label="Voortgang" steps={steps} onSubmit={onSubmit} />;
+  return <Wizard label="Progress" steps={steps} onSubmit={onSubmit} />;
 }
 
 async function flushMicrotasks() {
@@ -35,7 +35,7 @@ async function flushMicrotasks() {
 
 // The submit button is disabled during "Bezig…", but a submit of the form itself (Enter in a field, or a script) gets
 // past it; even then onSubmit must not run again.
-test('stappenformulier/AC-6 opnieuw versturen van het formulier tijdens Bezig… roept onSubmit niet nog eens aan', async () => {
+test('stappenformulier/AC-6 submitting the form again during Working… does not call onSubmit another time', async () => {
   let finish: (value: unknown) => void = () => undefined;
   const onSubmit = vi.fn(
     () =>
@@ -44,8 +44,8 @@ test('stappenformulier/AC-6 opnieuw versturen van het formulier tijdens Bezig…
       }),
   );
   render(<Single onSubmit={onSubmit} />);
-  const field = screen.getByRole('textbox', { name: 'Notitie' });
-  fireEvent.change(field, { target: { value: 'Klopt' } });
+  const field = screen.getByRole('textbox', { name: 'Note' });
+  fireEvent.change(field, { target: { value: 'Correct' } });
   const form = field.closest('form') ?? field;
   fireEvent.submit(form);
   await screen.findByRole('button', { name: uiTexts.busy });

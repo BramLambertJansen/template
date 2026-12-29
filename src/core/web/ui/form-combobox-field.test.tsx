@@ -9,13 +9,13 @@ import { ErrorTextsProvider } from './error-texts.tsx';
 import { Form } from './form.tsx';
 import { FormComboboxField } from './form-combobox-field.tsx';
 
-const schema = z.object({ role: z.string().min(1, 'Kies een rol.'), enabled: z.boolean() });
+const schema = z.object({ role: z.string().min(1, 'Choose a role.'), enabled: z.boolean() });
 type Values = z.infer<typeof schema>;
 afterEach(cleanup);
 
 const options = [
-  { value: 'user', label: 'Gebruiker' },
-  { value: 'admin', label: 'Beheerder' },
+  { value: 'user', label: 'User' },
+  { value: 'admin', label: 'Administrator' },
 ];
 
 function Example({ submit, initial = '' }: { submit: (values: Values) => Promise<unknown>; initial?: string }) {
@@ -24,7 +24,7 @@ function Example({ submit, initial = '' }: { submit: (values: Values) => Promise
     <Form
       form={form}
       onSubmit={submit}
-      submitLabel="Versturen"
+      submitLabel="Send"
       fieldForCode={{ VALIDATION: 'role' }}
       secondaryAction={
         <Button
@@ -36,38 +36,38 @@ function Example({ submit, initial = '' }: { submit: (values: Values) => Promise
         </Button>
       }
     >
-      <FormComboboxField form={form} name="role" label="Rol" options={options} description="Kies zorgvuldig." />
+      <FormComboboxField form={form} name="role" label="Role" options={options} description="Choose carefully." />
     </Form>
   );
 }
 
 function show(props: ComponentProps<typeof Example>) {
   render(
-    <ErrorTextsProvider texts={{ VALIDATION: 'Ongeldig.' }}>
+    <ErrorTextsProvider texts={{ VALIDATION: 'Invalid.' }}>
       <Example {...props} />
     </ErrorTextsProvider>,
   );
 }
 
 // ui-collections/AC-5
-test('AC-5: touched koppelt fout en hulp; validatiefout focust native combobox', async () => {
+test('AC-5: touched links error and help; a validation error focuses the native combobox', async () => {
   show({ submit: () => Promise.resolve() });
-  const input = screen.getByRole('combobox', { name: 'Rol' });
+  const input = screen.getByRole('combobox', { name: 'Role' });
   fireEvent.blur(input);
-  const error = await screen.findByText('Kies een rol.');
+  const error = await screen.findByText('Choose a role.');
   expect(input.getAttribute('aria-invalid')).toBe('true');
   expect(input.getAttribute('aria-describedby')?.split(' ')).toStrictEqual([
-    screen.getByText('Kies zorgvuldig.').id,
+    screen.getByText('Choose carefully.').id,
     error.id,
   ]);
-  fireEvent.click(screen.getByRole('button', { name: 'Versturen' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Send' }));
   await waitFor(() => {
     expect(document.activeElement).toBe(input);
   });
 });
 
 // ui-collections/AC-5
-test('AC-5: keuze wordt stringpayload en serverveldfout bewaart keuze en focus', async () => {
+test('AC-5: the choice becomes a string payload and a server field error keeps choice and focus', async () => {
   const sent: Values[] = [];
   show({
     submit: (values) => {
@@ -77,11 +77,11 @@ test('AC-5: keuze wordt stringpayload en serverveldfout bewaart keuze en focus',
   });
   const input = screen.getByRole('combobox');
   fireEvent.focus(input);
-  fireEvent.click(screen.getByRole('option', { name: 'Beheerder' }));
-  fireEvent.click(screen.getByRole('button', { name: 'Versturen' }));
-  const error = await screen.findByText('Ongeldig.');
+  fireEvent.click(screen.getByRole('option', { name: 'Administrator' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Send' }));
+  const error = await screen.findByText('Invalid.');
   expect(sent).toStrictEqual([{ role: 'admin', enabled: false }]);
-  expect(screen.getByDisplayValue('Beheerder')).toBe(input);
+  expect(screen.getByDisplayValue('Administrator')).toBe(input);
   expect(input.getAttribute('aria-describedby')?.split(' ')).toContain(error.id);
   await waitFor(() => {
     expect(document.activeElement).toBe(input);
@@ -89,31 +89,31 @@ test('AC-5: keuze wordt stringpayload en serverveldfout bewaart keuze en focus',
 });
 
 // ui-collections/AC-5
-test('AC-5: reset herstelt label en verwerpt zoeken ook als gekozen waarde niet veranderde', () => {
+test('AC-5: reset restores the label and discards the search also when the chosen value did not change', () => {
   show({ initial: 'user', submit: () => Promise.resolve() });
   const input = screen.getByRole('combobox');
   fireEvent.focus(input);
   fireEvent.change(input, { target: { value: 'beheer' } });
   fireEvent.click(screen.getByRole('button', { name: 'Reset' }));
-  expect(screen.getByDisplayValue('Gebruiker')).toBe(input);
+  expect(screen.getByDisplayValue('User')).toBe(input);
   fireEvent.focus(input);
-  fireEvent.click(screen.getByRole('option', { name: 'Beheerder' }));
+  fireEvent.click(screen.getByRole('option', { name: 'Administrator' }));
   fireEvent.click(screen.getByRole('button', { name: 'Reset' }));
-  expect(screen.getByDisplayValue('Gebruiker')).toBe(input);
+  expect(screen.getByDisplayValue('User')).toBe(input);
 });
 
 // ui-collections/AC-5
-test('AC-5: adapter accepteert alleen stringvelden', () => {
+test('AC-5: the adapter accepts only string fields', () => {
   type Names = ComponentProps<typeof FormComboboxField<Values, Values>>['name'];
   expectTypeOf<Names>().toEqualTypeOf<'role'>();
 });
 
 function MissingDefault() {
   const form = useZodForm(schema, { enabled: false });
-  return <FormComboboxField form={form} name="role" label="Rol" options={options} />;
+  return <FormComboboxField form={form} name="role" label="Role" options={options} />;
 }
 
 // ui-collections/AC-5
-test('AC-5: ontbrekende stringdefault faalt expliciet', () => {
+test('AC-5: a missing string default fails explicitly', () => {
   expect(() => render(<MissingDefault />)).toThrow(/string default value/);
 });

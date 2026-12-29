@@ -33,7 +33,7 @@ test.beforeEach(async ({ context }) => {
   await context.setExtraHTTPHeaders(clientIpHeaders());
 });
 
-test('privacy/AC-10: Gegevens downloaden geeft mijn-gegevens-<datum>.json met de export, de statusmelding en geen axe-schending', async ({
+test('privacy/AC-10: Download data gives my-data-<date>.json with the export, the status notice and no axe violation', async ({
   page,
 }) => {
   const csp = collectCspViolations(page);

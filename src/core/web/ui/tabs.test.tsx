@@ -3,9 +3,9 @@ import { afterEach, beforeAll, afterAll, expect, test, vi } from 'vitest';
 import { Tabs } from './tabs.tsx';
 
 const items = [
-  { id: '__proto__', label: 'Overzicht', content: <input aria-label="Bewaard" defaultValue="begin" /> },
-  { id: 'off', label: 'Uit', content: 'Uit', disabled: true },
-  { id: 'constructor', label: 'Details', content: 'Details inhoud' },
+  { id: '__proto__', label: 'Overview', content: <input aria-label="Kept" defaultValue="begin" /> },
+  { id: 'off', label: 'Off', content: 'Off', disabled: true },
+  { id: 'constructor', label: 'Details', content: 'Details content' },
 ];
 const scroll = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'scrollIntoView');
 beforeAll(() => {
@@ -18,9 +18,9 @@ afterAll(() => {
 afterEach(cleanup);
 
 // ui-data-display/AC-4
-test('pijlen verplaatsen focus met wrapping zonder activatie; klikken bewaart gemounte inhoud', () => {
+test('arrows move focus with wrapping without activation; clicking keeps mounted content', () => {
   render(<Tabs label="Dossier" items={items} />);
-  const first = screen.getByRole('tab', { name: 'Overzicht' });
+  const first = screen.getByRole('tab', { name: 'Overview' });
   const last = screen.getByRole('tab', { name: 'Details' });
   first.focus();
   fireEvent.keyDown(first, { key: 'ArrowRight' });
@@ -30,55 +30,55 @@ test('pijlen verplaatsen focus met wrapping zonder activatie; klikken bewaart ge
   expect(document.activeElement).toBe(first);
   fireEvent.keyDown(first, { key: 'End' });
   expect(document.activeElement).toBe(last);
-  fireEvent.change(screen.getByLabelText('Bewaard'), { target: { value: 'blijft' } });
+  fireEvent.change(screen.getByLabelText('Kept'), { target: { value: 'stays' } });
   fireEvent.click(last);
-  expect(screen.getByLabelText('Bewaard').closest('[hidden]')).toBeTruthy();
+  expect(screen.getByLabelText('Kept').closest('[hidden]')).toBeTruthy();
   fireEvent.click(first);
-  const input = screen.getByLabelText('Bewaard');
-  expect(input instanceof HTMLInputElement && input.value).toBe('blijft');
+  const input = screen.getByLabelText('Kept');
+  expect(input instanceof HTMLInputElement && input.value).toBe('stays');
   expect(screen.getByRole('tabpanel').getAttribute('aria-labelledby')).toBe(first.id);
   expect(first.getAttribute('aria-controls')).toBe(screen.getByRole('tabpanel').id);
 });
 
 // ui-data-display/AC-4, ui-data-display/AC-8
-test('controlled onbekende waarde vervangt niets en callbacks veranderen de prop niet', () => {
+test('a controlled unknown value replaces nothing and callbacks do not change the prop', () => {
   const onValueChange = vi.fn();
   render(<Tabs label="Dossier" items={items} value="missing" onValueChange={onValueChange} />);
   expect(screen.queryByRole('tabpanel')).toBeNull();
-  expect(screen.getByRole('tab', { name: 'Overzicht' }).tabIndex).toBe(0);
+  expect(screen.getByRole('tab', { name: 'Overview' }).tabIndex).toBe(0);
   fireEvent.click(screen.getByRole('tab', { name: 'Details' }));
   expect(onValueChange).toHaveBeenCalledWith('constructor');
   expect(screen.queryByRole('tabpanel')).toBeNull();
 });
 
 // ui-data-display/AC-4, ui-data-display/AC-8
-test('verwijderde uncontrolled actieve inhoud herstelt focus zonder focus van elders te stelen', () => {
+test('removed uncontrolled active content restores focus without stealing focus from elsewhere', () => {
   const { rerender } = render(<Tabs label="Dossier" items={items} />);
-  screen.getByLabelText('Bewaard').focus();
+  screen.getByLabelText('Kept').focus();
   rerender(<Tabs label="Dossier" items={items.slice(1)} />);
   expect(document.activeElement).toBe(screen.getByRole('tab', { name: 'Details' }));
   expect(screen.getByRole('tab', { name: 'Details' }).getAttribute('aria-selected')).toBe('true');
 });
 
 // ui-data-display/AC-4, ui-data-display/AC-8
-test('instanties hebben unieke relaties; ongeldige ids worden geweigerd', () => {
+test('instances have unique relations; invalid ids are refused', () => {
   const { unmount } = render(
     <>
-      <Tabs label="Een" items={items} />
-      <Tabs label="Twee" items={items} />
+      <Tabs label="One" items={items} />
+      <Tabs label="Two" items={items} />
     </>,
   );
   const ids = Array.from(document.querySelectorAll('[id]'), (node) => node.id);
   expect(new Set(ids).size).toBe(ids.length);
   unmount();
-  expect(() => render(<Tabs label="Dubbel" items={[...items.slice(0, 1), ...items.slice(0, 1)]} />)).toThrow();
-  expect(() => render(<Tabs label="Leeg" items={[{ id: '', label: 'Leeg', content: null }]} />)).toThrow();
+  expect(() => render(<Tabs label="Duplicate" items={[...items.slice(0, 1), ...items.slice(0, 1)]} />)).toThrow();
+  expect(() => render(<Tabs label="Empty" items={[{ id: '', label: 'Empty', content: null }]} />)).toThrow();
 });
 
 // ui-data-display/AC-4, ui-data-display/AC-8
-test('disable van actieve tab herstelt uncontrolled selectie en verwijderde triggerfocus', () => {
+test('disabling the active tab restores the uncontrolled selection and removed trigger focus', () => {
   const { rerender } = render(<Tabs label="Dossier" items={items} />);
-  const first = screen.getByRole('tab', { name: 'Overzicht' });
+  const first = screen.getByRole('tab', { name: 'Overview' });
   first.focus();
   rerender(
     <Tabs
@@ -95,14 +95,14 @@ test('disable van actieve tab herstelt uncontrolled selectie en verwijderde trig
 });
 
 // ui-data-display/AC-8
-test('structurele wijzigingen stelen geen focus buiten de tabs en onbekende default kiest niets', () => {
+test('structural changes steal no focus outside the tabs and an unknown default chooses nothing', () => {
   const { rerender } = render(
     <>
       <button type="button">Buiten</button>
       <Tabs label="Dossier" items={items} />
     </>,
   );
-  const outside = screen.getByRole('button', { name: 'Buiten' });
+  const outside = screen.getByRole('button', { name: 'Outside' });
   outside.focus();
   rerender(
     <>
@@ -113,27 +113,27 @@ test('structurele wijzigingen stelen geen focus buiten de tabs en onbekende defa
   expect(document.activeElement).toBe(outside);
   rerender(<Tabs key="invalid" label="Dossier" items={items} defaultValue="missing" />);
   expect(screen.queryByRole('tabpanel')).toBeNull();
-  expect(screen.getByRole('tab', { name: 'Overzicht' }).tabIndex).toBe(0);
+  expect(screen.getByRole('tab', { name: 'Overview' }).tabIndex).toBe(0);
 });
 
 // ui-data-display/AC-4
-test('controlled wissel vanuit paneelinhoud focust nieuwe actieve tab ondanks eerder roving doel', () => {
+test('a controlled change from panel content focuses the new active tab despite an earlier roving target', () => {
   const onValueChange = vi.fn();
   const { rerender } = render(<Tabs label="Dossier" items={items} value="__proto__" onValueChange={onValueChange} />);
-  screen.getByRole('textbox', { name: 'Bewaard' }).focus();
+  screen.getByRole('textbox', { name: 'Kept' }).focus();
   rerender(<Tabs label="Dossier" items={items} value="constructor" onValueChange={onValueChange} />);
   expect(document.activeElement).toBe(screen.getByRole('tab', { name: 'Details' }));
   expect(onValueChange).not.toHaveBeenCalled();
 });
 
 // ui-data-display/AC-4
-test('paneel met uitsluitend verborgen of onbereikbare invoer blijft zelf focusbaar', () => {
+test('a panel with only hidden or unreachable input stays focusable itself', () => {
   const content = (
     <>
       <input type="hidden" />
-      <input aria-label="Niet bereikbaar" tabIndex={-1} />
+      <input aria-label="Not reachable" tabIndex={-1} />
     </>
   );
-  render(<Tabs label="Dossier" items={[{ id: 'one', label: 'Een', content }]} />);
+  render(<Tabs label="Dossier" items={[{ id: 'one', label: 'One', content }]} />);
   expect(screen.getByRole('tabpanel').tabIndex).toBe(0);
 });

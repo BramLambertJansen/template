@@ -36,7 +36,7 @@ test.beforeEach(async ({ context }) => {
   await context.setExtraHTTPHeaders(clientIpHeaders());
 });
 
-test('accounts/AC-16 en outbox/AC-44: resetlink sturen, melding "staat klaar", nieuw wachtwoord instellen via de mail en inloggen met het nieuwe wachtwoord', async ({
+test('accounts/AC-16 and outbox/AC-44: sending a reset link, notice "is ready to be sent", setting a new password through the mail and signing in with the new password', async ({
   browser,
   page,
 }) => {
@@ -92,23 +92,23 @@ test('accounts/AC-16 en outbox/AC-44: resetlink sturen, melding "staat klaar", n
   expect(csp).toStrictEqual([]);
 });
 
-test('accounts/AC-16: de eigen rij heeft geen "Resetlink sturen"', async ({ page }) => {
-  const admin = await createAccount('admin', { totp: true, name: 'Eva Eigen' });
+test('accounts/AC-16: the own row has no "Send reset link"', async ({ page }) => {
+  const admin = await createAccount('admin', { totp: true, name: 'Eva Own' });
   await signIn(page, admin);
   const row = await rowOf(page, admin);
   await expect(row).toHaveCount(1);
 
-  await expect(actionsOf(row, 'Eva Eigen')).toHaveCount(0);
+  await expect(actionsOf(row, 'Eva Own')).toHaveCount(0);
 });
 
-test('accounts/AC-16: annuleren in de dialoog stuurt niets; de focus keert terug op de menuknop van de rij', async ({
+test('accounts/AC-16: canceling in the dialog sends nothing; the focus returns to the menu button of the row', async ({
   page,
 }) => {
   const admin = await createAccount('admin', { totp: true });
-  const user = await createAccount('user', { name: 'Anke Annuleer' });
+  const user = await createAccount('user', { name: 'Anke Cancel' });
   await signIn(page, admin);
   const row = await rowOf(page, user);
-  const menuButton = actionsOf(row, 'Anke Annuleer');
+  const menuButton = actionsOf(row, 'Anke Cancel');
   await menuButton.click();
   await menuItem(page, copy.accounts.resetLink).click();
   await resetDialog(page).getByRole('button', { name: coreTexts.cancel, exact: true }).click();
@@ -118,20 +118,20 @@ test('accounts/AC-16: annuleren in de dialoog stuurt niets; de focus keert terug
   await expect(menuButton).toBeFocused();
 });
 
-test('accounts/AC-16: een gedeactiveerd account: de dialoog toont de eigen tekst en blijft open', async ({ page }) => {
+test('accounts/AC-16: a deactivated account: the dialog shows its own text and stays open', async ({ page }) => {
   const admin = await createAccount('admin', { totp: true });
-  const user = await createAccount('user', { name: 'Dirk Dicht' });
+  const user = await createAccount('user', { name: 'Dirk Closed' });
   await signIn(page, admin);
   const row = await rowOf(page, user);
-  await actionsOf(row, 'Dirk Dicht').click();
+  await actionsOf(row, 'Dirk Closed').click();
   await menuItem(page, copy.accounts.resetLink).click();
   const dialog = resetDialog(page);
 
   // Meanwhile the same admin deactivates the account in a second session; the dialog above is still open.
   const other = await (await page.context().browser()?.newContext({ extraHTTPHeaders: clientIpHeaders() }))?.newPage();
-  if (other === undefined) throw new Error('geen tweede pagina');
+  if (other === undefined) throw new Error('no second page');
   await signIn(other, admin);
-  await actionsOf(await rowOf(other, user), 'Dirk Dicht').click();
+  await actionsOf(await rowOf(other, user), 'Dirk Closed').click();
   await menuItem(other, copy.accounts.deactivate).click();
   await other.getByRole('alertdialog').getByRole('button', { name: copy.accounts.deactivate, exact: true }).click();
   await expect(other.getByRole('status')).toBeVisible();

@@ -20,7 +20,7 @@ const nav: NavItem<string>[] = [
 const props = { nav, userName: 'Ada Admin', menuItems: [] };
 
 // The contract test passes on both shells, also without nav items (then no nav, menu button or sheet).
-describe('schillen/AC-5: shellContract op beide schillen', () => {
+describe('schillen/AC-5: shellContract on both shells', () => {
   shellContract(SidebarShell, { props });
   shellContract(TopbarShell, { props });
   shellContract(SidebarShell, { props: { ...props, nav: [] } });
@@ -66,8 +66,8 @@ async function settle() {
   await nextFrame();
 }
 
-describe('schillen/AC-16: focus bij de mount van een schil', () => {
-  test('schillen/AC-16: de schil mount in een latere commit dan de provider (async guard): focus blijft op body', async () => {
+describe('schillen/AC-16: focus on the mount of a shell', () => {
+  test('schillen/AC-16: the shell mounts in a later commit than the provider (async guard): focus stays on body', async () => {
     const wrap = appWithRouter();
     const { rerender } = render(wrap(null));
     await settle();
@@ -76,16 +76,16 @@ describe('schillen/AC-16: focus bij de mount van een schil', () => {
     expect(document.activeElement).toBe(document.body);
   });
 
-  test('schillen/AC-16: met een CenteredCard als kind in dezelfde commit blijft de focus op body', async () => {
+  test('schillen/AC-16: with a CenteredCard as child in the same commit the focus stays on body', async () => {
     const wrap = appWithRouter();
     const { rerender } = render(wrap(null));
     await settle();
-    rerender(wrap(sidebar('Dashboard', <CenteredCard title="E-mailadres bevestigd">klaar</CenteredCard>)));
+    rerender(wrap(sidebar('Dashboard', <CenteredCard title="Email address confirmed">klaar</CenteredCard>)));
     await settle();
     expect(document.activeElement).toBe(document.body);
   });
 
-  test('schillen/AC-16: eerst een CenteredCard, daarna een schil: focus op de h1', async () => {
+  test('schillen/AC-16: first a CenteredCard, then a shell: focus on the h1', async () => {
     const wrap = appWithRouter();
     const { rerender } = render(wrap(login));
     await settle();
@@ -94,17 +94,17 @@ describe('schillen/AC-16: focus bij de mount van een schil', () => {
     expect(document.activeElement).toBe(screen.getByRole('heading', { level: 1, name: 'Dashboard' }));
   });
 
-  test('schillen/AC-16: een schil die een andere vervangt: focus op de h1', async () => {
+  test('schillen/AC-16: a shell that replaces another one: focus on the h1', async () => {
     const wrap = appWithRouter();
     const { rerender } = render(wrap(sidebar('Beheer')));
     await settle();
     expect(document.activeElement).toBe(document.body);
-    rerender(wrap(topbar('Portaal')));
+    rerender(wrap(topbar('Portal')));
     await settle();
-    expect(document.activeElement).toBe(screen.getByRole('heading', { level: 1, name: 'Portaal' }));
+    expect(document.activeElement).toBe(screen.getByRole('heading', { level: 1, name: 'Portal' }));
   });
 
-  test('schillen/AC-16: zonder provider geen focus bij de mount, wel bij een wissel van routeKey', async () => {
+  test('schillen/AC-16: without a provider no focus on the mount, but on a change of routeKey there is', async () => {
     const wrap = appWithRouter();
     const { rerender } = render(wrap(login, false));
     await settle();
@@ -194,7 +194,7 @@ function SchilMetEigenOfflineNotice({ label, routeKey, children }: FixtureProps)
   );
 }
 
-const fixtureProps = { props: { label: 'Eigen schil' } };
+const fixtureProps = { props: { label: 'Own shell' } };
 
 // Runs every case and returns the names of the cases that fail.
 async function failingCases(cases: ReturnType<typeof shellContractCases>): Promise<string[]> {
@@ -214,40 +214,40 @@ async function failingCases(cases: ReturnType<typeof shellContractCases>): Promi
 
 async function expectCaseToFail(cases: ReturnType<typeof shellContractCases>, fragment: string) {
   const geval = cases.find((candidate) => candidate.naam.includes(fragment));
-  expect(geval, `geval met "${fragment}" ontbreekt`).toBeDefined();
+  expect(geval, `case with "${fragment}" is missing`).toBeDefined();
   await expect(geval?.run()).rejects.toThrow();
   cleanup();
   vi.restoreAllMocks();
 }
 
-describe('schillen/AC-10: shellContract op een eigen schil', () => {
+describe('schillen/AC-10: shellContract on an own shell', () => {
   // The suite itself registers the cases as tests: a shell on ShellFrame passes all of them.
   shellContract(EigenSchil, fixtureProps);
 
-  test('schillen/AC-10: shellContractCases geeft structuur- en focusgevallen en een eigen schil slaagt op alle', async () => {
+  test('schillen/AC-10: shellContractCases gives structure and focus cases and an own shell passes all of them', async () => {
     const cases = shellContractCases(EigenSchil, fixtureProps);
     expect(cases.length).toBeGreaterThanOrEqual(7);
-    expect(cases.map((geval) => geval.naam)).toContain('OfflineNotice staat er precies één keer');
+    expect(cases.map((geval) => geval.naam)).toContain('OfflineNotice is there exactly once');
     expect(await failingCases(cases)).toStrictEqual([]);
   });
 
-  test('schillen/AC-10: een schil zonder skip-link laat het skip-linkgeval falen', async () => {
+  test('schillen/AC-10: a shell without a skip link makes the skip link case fail', async () => {
     const cases = shellContractCases(SchilZonderSkipLink, fixtureProps);
-    await expectCaseToFail(cases, 'de skip-link is de eerste Tab-stop');
+    await expectCaseToFail(cases, 'the skip link is the first Tab stop');
   });
 
-  test('schillen/AC-10: een schil met een tweede main laat het main-geval falen', async () => {
+  test('schillen/AC-10: a shell with a second main makes the main case fail', async () => {
     const cases = shellContractCases(SchilMetTweedeMain, fixtureProps);
-    await expectCaseToFail(cases, 'precies één main');
+    await expectCaseToFail(cases, 'exactly one main');
   });
 
-  test('schillen/AC-10: een schil met een eigen OfflineNotice laat het OfflineNotice-geval falen', async () => {
+  test('schillen/AC-10: a shell with its own OfflineNotice makes the OfflineNotice case fail', async () => {
     const cases = shellContractCases(SchilMetEigenOfflineNotice, fixtureProps);
-    await expectCaseToFail(cases, 'OfflineNotice staat er precies één keer');
+    await expectCaseToFail(cases, 'OfflineNotice is there exactly once');
   });
 
-  test('release-versie/AC-11: een schil die buildInfo niet doorgeeft laat het voetgeval falen', async () => {
+  test('release-versie/AC-11: a shell that does not pass buildInfo on makes the footer case fail', async () => {
     const cases = shellContractCases(SchilZonderBuildInfo, fixtureProps);
-    await expectCaseToFail(cases, 'met buildInfo staat de voet');
+    await expectCaseToFail(cases, 'with buildInfo the footer is there');
   });
 });

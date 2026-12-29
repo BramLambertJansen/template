@@ -11,13 +11,13 @@ afterEach(cleanup);
 const tone = (value: string) =>
   unsafeCast<NonNullable<ComponentProps<typeof Notice>['tone']>>(
     value,
-    'tonen success/warning bestaan pas na de bouw van 3b',
+    'the tones success/warning exist only after the build of 3b',
   );
 
 test.each([
-  ['success', 'Wijzigingen opgeslagen.', ['border-success', 'text-success']],
-  ['warning', 'Je sessie verloopt over 5 minuten.', ['border-warning', 'text-warning']],
-] as const)('semantische-tokens/AC-12: Notice tone=%s rendert role="status" met %s', (value, text, classes) => {
+  ['success', 'Changes saved.', ['border-success', 'text-success']],
+  ['warning', 'Your session expires in 5 minutes.', ['border-warning', 'text-warning']],
+] as const)('semantische-tokens/AC-12: Notice tone=%s renders role="status" with %s', (value, text, classes) => {
   render(<Notice tone={tone(value)}>{text}</Notice>);
   const notice = screen.getByRole('status');
   expect(notice.textContent).toBe(text);
@@ -25,9 +25,9 @@ test.each([
   expect(notice.classList.contains('bg-muted')).toBe(false);
 });
 
-test('semantische-tokens/AC-12: error blijft role="alert" en zonder tone blijven de klassen van info gelijk', () => {
+test('semantische-tokens/AC-12: error stays role="alert" and without tone the classes stay the same as info', () => {
   render(<Notice tone="error">Er ging iets mis.</Notice>);
-  expect(screen.getByRole('alert').textContent).toBe('Er ging iets mis.');
+  expect(screen.getByRole('alert').textContent).toBe('Something went wrong.');
   cleanup();
 
   render(<Notice>Uitnodiging verstuurd.</Notice>);

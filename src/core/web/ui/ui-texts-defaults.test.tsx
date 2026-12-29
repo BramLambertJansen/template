@@ -20,37 +20,37 @@ afterAll(() => {
 });
 afterEach(cleanup);
 
-test('web-kit-correctheid/AC-9: lege DataTable en Gallery zonder emptyContent tonen uiTexts.noResults', () => {
+test('web-kit-correctheid/AC-9: an empty DataTable and Gallery without emptyContent show uiTexts.noResults', () => {
   render(
     <>
       <DataTable
         label="Personen"
         rows={[]}
         getRowId={() => ''}
-        columns={[{ id: 'naam', header: 'Naam', cell: () => '' }]}
+        columns={[{ id: 'naam', header: 'Name', cell: () => '' }]}
       />
-      <Gallery label="Foto's" items={[]} unavailableText="Niet beschikbaar." />
+      <Gallery label="Photos" items={[]} unavailableText="Not available." />
     </>,
   );
 
   expect(screen.getAllByText(uiTexts.noResults)).toHaveLength(2);
 });
 
-test('web-kit-correctheid/AC-9: Dialog zonder closeLabel en ListToolbar gebruiken uiTexts.close en uiTexts.clearFilters', () => {
+test('web-kit-correctheid/AC-9: Dialog without closeLabel and ListToolbar use uiTexts.close and uiTexts.clearFilters', () => {
   render(
     <>
-      <Dialog open onOpenChange={() => undefined} title="Titel">
+      <Dialog open onOpenChange={() => undefined} title="Title">
         inhoud
       </Dialog>
       <ListToolbar
-        searchLabel="Zoeken"
-        searchHint="Zoek op naam."
+        searchLabel="Search"
+        searchHint="Search by name."
         query="anna"
         onQueryChange={vi.fn()}
         filters={[]}
-        sortLabel="Sorteren"
+        sortLabel="Sort"
         sort="naam"
-        sortOptions={[{ value: 'naam', label: 'Naam' }]}
+        sortOptions={[{ value: 'naam', label: 'Name' }]}
         onSortChange={vi.fn()}
         onClear={vi.fn()}
       />

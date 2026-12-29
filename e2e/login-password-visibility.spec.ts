@@ -5,7 +5,7 @@ import { clientIpHeaders, createAccount, PASSWORD } from './support/accounts.ts'
 import { scanAxe } from './support/axe.ts';
 
 for (const width of [375, 1280]) {
-  test(`wachtwoord tonen, verbergen en inloggen op ${String(width)} px`, async ({ page, context }) => {
+  test(`showing and hiding the password and signing in at ${String(width)} px`, async ({ page, context }) => {
     await context.setExtraHTTPHeaders(clientIpHeaders());
     await page.setViewportSize({ width, height: 900 });
     const account = await createAccount('user');

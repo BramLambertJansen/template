@@ -22,14 +22,14 @@ async function openCatalogue(page: Page) {
 }
 
 for (const width of [375, 1280]) {
-  test.describe(`catalogusdekking op ${String(width)} px`, () => {
+  test.describe(`catalog coverage at ${String(width)} px`, () => {
     test.use({ viewport: { width, height: 900 } });
     test.beforeEach(async ({ context }) => {
       await context.setExtraHTTPHeaders(clientIpHeaders());
     });
 
     // ui-data-display/AC-9
-    test('ieder indexitem heeft een werkend, focusbaar voorbeeld; zoeken blijft behouden', async ({ page }) => {
+    test('every index item has a working, focusable example; the search is kept', async ({ page }) => {
       await openCatalogue(page);
       const index = page.getByRole('region', { name: 'Component index' });
       // Spec designsystem-toolbox/AC-3: the list is collapsed; "Toon" opens the tab of the example and sets the focus.
@@ -55,7 +55,7 @@ for (const width of [375, 1280]) {
       await expect(page.getByRole('tab', { name: 'Forms', exact: true })).toHaveAttribute('aria-selected', 'true');
     });
 
-    test('lokale toestanden, adaptervalidatie en pending blijven bedienbaar in licht en donker', async ({ page }) => {
+    test('local states, adapter validation and pending stay operable in light and dark', async ({ page }) => {
       const csp = collectCspViolations(page);
       await openCatalogue(page);
       await openVak(page, 'Notices and status');

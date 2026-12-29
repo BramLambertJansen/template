@@ -25,23 +25,23 @@ test.beforeEach(async ({ context }) => {
 
 test('eigen-account/AC-2: a new name is saved and reaches /api/me', async ({ page }) => {
   const csp = collectCspViolations(page);
-  const user = await createAccount('user', { name: 'Gert Gebruiker' });
+  const user = await createAccount('user', { name: 'Gert Guest' });
   await signIn(page, user);
   await page.goto(accountPaths.account);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(copy.account.title);
   await axeAtBothWidths(page);
 
   const naam = page.getByRole('textbox', { name: copy.account.name.label, exact: true });
-  await expect(naam).toHaveValue('Gert Gebruiker');
-  await naam.fill('Nieuwe Naam');
+  await expect(naam).toHaveValue('Gert Guest');
+  await naam.fill('New Name');
   await naam.press('Enter');
 
   await expect(page.getByRole('status')).toHaveText(copy.account.name.saved);
-  expect(await (await page.request.get('/api/me')).json()).toMatchObject({ name: 'Nieuwe Naam' });
+  expect(await (await page.request.get('/api/me')).json()).toMatchObject({ name: 'New Name' });
   expect(csp).toStrictEqual([]);
 });
 
-test('naam leeg: veldfout uit de spec, geen request', async ({ page }) => {
+test('empty name: field error from the spec, no request', async ({ page }) => {
   const user = await createAccount('user');
   await signIn(page, user);
   await page.goto(accountPaths.account);
@@ -51,7 +51,7 @@ test('naam leeg: veldfout uit de spec, geen request', async ({ page }) => {
   await expect(page.getByText(accountContracts.validationTexts.name)).toBeVisible();
 });
 
-test('eigen-account/AC-3: wachtwoord wijzigen beëindigt de andere sessie; alleen het nieuwe wachtwoord werkt', async ({
+test('eigen-account/AC-3: changing the password ends the other session; only the new password works', async ({
   browser,
   page,
 }) => {
@@ -71,7 +71,7 @@ test('eigen-account/AC-3: wachtwoord wijzigen beëindigt de andere sessie; allee
   expect(csp).toStrictEqual([]);
 });
 
-test('eigen-account/AC-4: een admin met MFA wijzigt zijn wachtwoord en houdt /admin/accounts zonder nieuwe code', async ({
+test('eigen-account/AC-4: an admin with MFA changes their password and keeps /admin/accounts without a new code', async ({
   page,
 }) => {
   const admin = await createAccount('admin', { totp: true });
@@ -85,7 +85,7 @@ test('eigen-account/AC-4: een admin met MFA wijzigt zijn wachtwoord en houdt /ad
   expect((await page.request.get('/api/accounts')).status()).toBe(200);
 });
 
-test('eigen-account/AC-5: fout huidig wachtwoord: de spectekst met de focus erop, en niets gewijzigd', async ({
+test('eigen-account/AC-5: wrong current password: the spec text with the focus on it, and nothing changed', async ({
   browser,
   page,
 }) => {

@@ -55,7 +55,7 @@ describe('captureMailError inside a context', () => {
     const outcome = await inContext(() => captureMailError(smtpFailure));
 
     const shown = JSON.stringify(outcome);
-    for (const secret of ['rita@example.test', 'rejected', 'geheim', 'relay denied', 'RCPT TO']) {
+    for (const secret of ['rita@example.test', 'rejected', 'secret', 'relay denied', 'RCPT TO']) {
       expect(shown).not.toContain(secret);
     }
     expect(Object.values(outcome).some((value) => value instanceof Error)).toBe(false);
@@ -149,7 +149,7 @@ describe('captureMailError outside a context', () => {
     expect(error).toBeInstanceOf(Error);
     expect(error instanceof Error ? error.cause : 'no error').toBeUndefined();
     const shown = visibleText(error);
-    for (const secret of ['rita@example.test', 'rejected', 'geheim', 'relay denied', 'RCPT TO', 'token']) {
+    for (const secret of ['rita@example.test', 'rejected', 'secret', 'relay denied', 'RCPT TO', 'token']) {
       expect(shown).not.toContain(secret);
     }
   });

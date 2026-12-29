@@ -39,7 +39,7 @@ async function axeAtBothWidths(page: Page): Promise<void> {
     await page.setViewportSize({ width, height: 900 });
     await scanAxe(page);
     const { overflow, elements } = await page.evaluate<{ overflow: number; elements: string[] }>(overflowReport);
-    expect(overflow, `horizontaal scrollen op ${String(width)} px: ${elements.join(' | ')}`).toBeLessThanOrEqual(0);
+    expect(overflow, `horizontal scrolling at ${String(width)} px: ${elements.join(' | ')}`).toBeLessThanOrEqual(0);
   }
 }
 
@@ -64,7 +64,7 @@ test.beforeEach(async ({ context }) => {
   await context.setExtraHTTPHeaders(clientIpHeaders());
 });
 
-test('accounts/AC-1: anoniem naar /login, zonder sidebar of topbar', async ({ page }) => {
+test('accounts/AC-1: anonymous to /login, without sidebar or topbar', async ({ page }) => {
   const csp = collectCspViolations(page);
   await page.goto(accountPaths.account);
 
@@ -76,7 +76,7 @@ test('accounts/AC-1: anoniem naar /login, zonder sidebar of topbar', async ({ pa
   expect(csp).toStrictEqual([]);
 });
 
-test('accounts/AC-3: een foute code geeft de spectekst en geen sessie', async ({ page }) => {
+test('accounts/AC-3: a wrong code gives the spec text and no session', async ({ page }) => {
   const admin = await createAccount('admin', { totp: true });
   await page.goto(accountPaths.login);
   await submitSignIn(page, admin);
@@ -87,7 +87,7 @@ test('accounts/AC-3: een foute code geeft de spectekst en geen sessie', async ({
   expect((await page.request.get('/api/me')).status()).toBe(401);
 });
 
-test('AC-4: een admin zonder TOTP moet eerst instellen; tot dan MFA_REQUIRED', async ({ page }) => {
+test('AC-4: an admin without TOTP must set it up first; until then MFA_REQUIRED', async ({ page }) => {
   const csp = collectCspViolations(page);
   const admin = await createAccount('admin');
   await page.goto(accountPaths.login);
@@ -112,7 +112,7 @@ test('AC-4: een admin zonder TOTP moet eerst instellen; tot dan MFA_REQUIRED', a
   expect(csp).toStrictEqual([]);
 });
 
-test('AC-5 en AC-6 en outbox/AC-27: uitnodigen, mail via de worker binnen enkele seconden, wachtwoord instellen, inloggen; status wordt Actief', async ({
+test('AC-5 and AC-6 and outbox/AC-27: inviting, mail through the worker within a few seconds, setting a password, signing in; status becomes Active', async ({
   browser,
   page,
 }) => {
@@ -128,7 +128,7 @@ test('AC-5 en AC-6 en outbox/AC-27: uitnodigen, mail via de worker binnen enkele
   const dialog = page.getByRole('dialog', { name: copy.inviteDialog.title, exact: true });
   await expect(dialog.getByLabel(copy.inviteDialog.name, { exact: true })).toBeFocused();
   await scanAxe(page);
-  await dialog.getByLabel(copy.inviteDialog.name, { exact: true }).fill('Nieuwe Gebruiker');
+  await dialog.getByLabel(copy.inviteDialog.name, { exact: true }).fill('New Person');
   await dialog.getByLabel(copy.inviteDialog.email, { exact: true }).fill('nieuw@template.test');
   await dialog.getByLabel(copy.inviteDialog.role, { exact: true }).selectOption({ label: roleLabels.user });
   await dialog.getByRole('button', { name: copy.inviteDialog.submit, exact: true }).click();
@@ -144,7 +144,7 @@ test('AC-5 en AC-6 en outbox/AC-27: uitnodigen, mail via de worker binnen enkele
   const invitee = await (await browser.newContext({ extraHTTPHeaders: clientIpHeaders() })).newPage();
   const inviteeCsp = collectCspViolations(invitee);
   const link = await invitationLink('nieuw@template.test');
-  expect(Date.now() - queuedAt, 'outbox/AC-27: de mail komt binnen enkele seconden').toBeLessThan(MAIL_WITHIN_MS);
+  expect(Date.now() - queuedAt, 'outbox/AC-27: the mail arrives within a few seconds').toBeLessThan(MAIL_WITHIN_MS);
   await invitee.goto(link);
   await expect(invitee.getByRole('heading', { level: 1 })).toHaveText(copy.invitation.title);
   await axeAtBothWidths(invitee);
@@ -162,11 +162,11 @@ test('AC-5 en AC-6 en outbox/AC-27: uitnodigen, mail via de worker binnen enkele
   expect([...csp, ...inviteeCsp]).toStrictEqual([]);
 });
 
-test('uitnodigen van een bestaand adres: veldfout uit de spec', async ({ page }) => {
+test('inviting an existing address: field error from the spec', async ({ page }) => {
   const admin = await createAccount('admin', { totp: true });
   const existing = await createAccount('user');
   const dialog = await openInviteDialog(page, admin);
-  await dialog.getByLabel(copy.inviteDialog.name, { exact: true }).fill('Dubbel');
+  await dialog.getByLabel(copy.inviteDialog.name, { exact: true }).fill('Duplicate');
   await dialog.getByLabel(copy.inviteDialog.email, { exact: true }).fill(existing.email);
   await dialog.getByRole('button', { name: copy.inviteDialog.submit, exact: true }).click();
 
@@ -176,7 +176,7 @@ test('uitnodigen van een bestaand adres: veldfout uit de spec', async ({ page })
   await expect(page.getByRole('button', { name: copy.accounts.invite, exact: true })).toBeFocused();
 });
 
-test('AC-8: buiten APP_ENV=local bestaat /api/dev/login-as niet', async ({ page, baseURL }) => {
+test('AC-8: outside APP_ENV=local /api/dev/login-as does not exist', async ({ page, baseURL }) => {
   const response = await page.request.post('/api/dev/login-as', {
     headers: { origin: baseURL ?? '', 'content-type': 'application/json' },
     data: { rol: 'admin' },

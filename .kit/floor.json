@@ -79,9 +79,9 @@
         "file": "src/core/shared/can.test.ts",
         "titles": [
           "can() (framework §6, ADR 0040)",
-          "zonder actor: UNAUTHENTICATED",
-          "een rol zonder de permissie: FORBIDDEN",
-          "een admin zonder MFA: MFA_REQUIRED, ook voor een permissie die users ook hebben"
+          "without an actor: UNAUTHENTICATED",
+          "a role without the permission: FORBIDDEN",
+          "an admin without MFA: MFA_REQUIRED, also for a permission that users have too"
         ]
       },
       {

@@ -23,8 +23,8 @@ const at = (url: string) => {
   return { pathname, searchStr: query === '' ? '' : `?${query}` };
 };
 
-describe('schillen/AC-18: NavLink met zoekparameters', () => {
-  test('schillen/AC-18: actief bij /design-system?vak=formulieren&schil=topbalk, niet bij ?vak=basis', () => {
+describe('schillen/AC-18: NavLink with search parameters', () => {
+  test('schillen/AC-18: active on /design-system?vak=formulieren&schil=topbalk, not on ?vak=basis', () => {
     const active = linkAt('/design-system?vak=formulieren', '/design-system?vak=formulieren&schil=topbalk');
     expect(active.getAttribute('aria-current')).toBe('page');
     cleanup();
@@ -33,7 +33,7 @@ describe('schillen/AC-18: NavLink met zoekparameters', () => {
     ).toBeNull();
   });
 
-  test('schillen/AC-18: elke parameter uit href moet dezelfde waarde hebben, en het pad moet gelijk zijn', () => {
+  test('schillen/AC-18: every parameter from href must have the same value, and the path must be equal', () => {
     const href = '/design-system?schil=topbalk&items=9&vak=formulieren';
     expect(isActiveHref(href, at('/design-system?vak=formulieren&items=9&schil=topbalk'))).toBe(true);
     expect(isActiveHref(href, at('/design-system?vak=formulieren&schil=topbalk'))).toBe(false);
@@ -41,7 +41,7 @@ describe('schillen/AC-18: NavLink met zoekparameters', () => {
     expect(isActiveHref(href, at('/design-system/sub?vak=formulieren&items=9&schil=topbalk'))).toBe(false);
   });
 
-  test('schillen/AC-18: zonder query in href gelijk aan nu: pad of subpad, query in de URL telt niet', () => {
+  test('schillen/AC-18: without a query in href same as now: path or subpath, a query in the URL does not count', () => {
     expect(isActiveHref('/admin', at('/admin'))).toBe(true);
     expect(isActiveHref('/admin', at('/admin/accounts?q=ada'))).toBe(true);
     expect(isActiveHref('/admin', at('/administratie'))).toBe(false);
