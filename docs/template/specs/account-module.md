@@ -381,7 +381,7 @@ export interface AccountServices {
   readonly invitations: { /* as in PR 3 */ };
   readonly profile: {
     readonly rename: (userId: string, name: string) => Promise<void>;
-    readonly confirmEmail: (who: SessionOwner & { readonly name: string }, token: string, headers: Headers) => Promise<'oud' | 'nieuw'>;
+    readonly confirmEmail: (who: SessionOwner & { readonly name: string }, token: string, headers: Headers) => Promise<'old' | 'new'>; // until eigen-account/AC-50: 'oud' | 'nieuw'
   };
   readonly sessions: {
     readonly revokeAll: (userId: string) => Promise<void>;
