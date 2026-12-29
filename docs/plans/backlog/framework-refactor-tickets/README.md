@@ -9,7 +9,7 @@ The status column gives the frontier; in a finished ticket a box may still be un
 
 Tickets 33 to 48 come from the review and the council of 22 December 2026 and are files here at the owner's request; other new
 work is filed as an issue (D37). Order now (D52): F1 and F3 are done, except 91; next are G and H. The app track runs next to it, as a guideline first when both
-need the owner. F2 is done, so 42 can start. Alongside: 45; 28 and 71 come at the end of H. No ticket waits for a measurement round: there are none any more. 36 has one PR left, in early January. The tickets of F1 are files here, like those of F2 (49 to 63, design: `../app-updates.md`), so the work list
+need the owner. F2 is done and the trial build (42) has run. 28 and 71 come at the end of H. No ticket waits for a measurement round: there are none any more. 36 has one PR left, in early January. The tickets of F1 are files here, like those of F2 (49 to 63, design: `../app-updates.md`), so the work list
 stays in one place; 71 is a file for the same reason. F3 is 74 to 91 (design and order: `../skills-plugin.md` §8); 74 to 90 are done; 91 waits for a second project.
 
 | # | Ticket | Blocked by | Step (§4) | Status |
@@ -22,7 +22,7 @@ stays in one place; 71 is a file for the same reason. F3 is 74 to 91 (design and
 | 06 | Retro heading from script numbers | 04, 05 | 2 | done |
 | 07 | Starting measurements | 02, 06 | 3 | done |
 | 08 | Floor list | none | 4 (pulled forward) | done |
-| 09 | Merge without a prompt | none any more (37 and 40 done) | 4 | part done; the `ask` rule can go now, in a PR of its own |
+| 09 | Merge without a prompt | none any more (37 and 40 done) | 4 | part done; the owner decides on the `ask` rule after 1 January 2027 |
 | 10 | Kit scripts from a worktree | 07 | 4 | done |
 | 11 | Fixed load | 07 | 4 | done |
 | 12 | `pr:preflight` | 07 | 4 | done |
@@ -55,10 +55,10 @@ stays in one place; 71 is a file for the same reason. F3 is 74 to 91 (design and
 | 39 | The instruments count the right thing | none | 4 | done (#1648) |
 | 40 | Gaps in the floor list | none | 5, before F2 and G | done |
 | 41 | Starter proof | none | now, app track | done (#1643) |
-| 42 | Trial build in the starter (was: canary) | 41, 62 | 7, after F2, before the first real app | can start: 62 is done |
+| 42 | Trial build in the starter (was: canary) | 41, 62 | 7, after F2, before the first real app | the run is done; what it left is in the ticket |
 | 43 | Close two holes in the guard tests | none | before 8 (G) | done |
 | 44 | Gate before the first production data | the owner decisions (build) | before production data | owner decisions open |
-| 45 | Housekeeping | none | alongside | open |
+| 45 | Housekeeping | none | alongside | done |
 | 46 | Fewer calls on lite | none | 4 | done (#1646) |
 | 47 | Design of F2, the starter part | none | 7 (F2), app track | done |
 | 48 | A guard PR shows what shrank | none | before 8 (G), best before F2 is built | done (#1700) |
@@ -68,7 +68,7 @@ stays in one place; 71 is a file for the same reason. F3 is 74 to 91 (design and
 | 52 | Account module in core: decision and spec | none | 7 (F2) | done |
 | 53 | Account list to core | 51, 52 | 7 (F2) | done (#1739, #1753) |
 | 54 | The other account flows to core | 49, 53; piece 3 also on 51 PR 3 | 7 (F2) | done (#1773, #1772, #1779, #1798, #1806, #1812, #1823) |
-| 55 | The app knows its kit: `.kit/owned.json` and `check:kit` | 40, 51, 63 | 7 (F2) | done (#1797, #1801, #1805, #1813), except the last proof in the starter: it waits for the next release and a setting of the owner |
+| 55 | The app knows its kit: `.kit/owned.json` and `check:kit` | 40, 51, 63 | 7 (F2) | done (#1797, #1801, #1805, #1813), except a setting of the owner in the starter: make `check:kit` a required check |
 | 56 | Landing floor of an app | 40, 55 | 7 (F2) | done (#1826) |
 | 57 | App rules and skill extensions | 40, 49 | 7 (F2) | done (#1729) |
 | 58 | Kit migrations in an app | none any more (55 on main) | 7 (F2) | pieces 1 to 3 on `main` (#1818, #1822, #1824); piece 4 only when first needed |
@@ -105,7 +105,7 @@ stays in one place; 71 is a file for the same reason. F3 is 74 to 91 (design and
 | 89 | Notice when a source skill changes | 74 and at least three skills with a source entry | 7 (F3) | done (#1715) |
 | 90 | External plugins: what stays, what goes off | 77 to 83 for switching off, 87 for `skill-creator`; the list can start at once | 7 (F3) | done (#1717) |
 | 91 | The skills as a plugin that other projects can use | 57, 74 to 84, 86, 87 | 7 (F3) | waits for a second project (owner, 24 December 2026) |
-| 92 | Old process docs around the routes and the starter | 63, 65 | 7, before the first real app | done (#1803, #1811), except the run on a real machine, which comes with 42 |
+| 92 | Old process docs around the routes and the starter | 63, 65 | 7, before the first real app | done (#1803, #1811), except the run on a real machine, which comes with the first real app |
 | 93 | Cleanup at the start of stage G | none | 8 (G) | in progress: the test files are done, single cases are left; two questions for the owner in the ticket |
 | 94 | One shared core for the two guards | other open PRs on a guard; in five pieces | 8 (G) | piece 1 open |
 

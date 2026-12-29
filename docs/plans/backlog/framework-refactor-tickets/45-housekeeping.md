@@ -6,7 +6,7 @@
 
 **Lands:** the owner (owner paths and GitHub settings)
 
-**Status:** part done; open are the grouped minor updates of #710
+**Status:** done
 
 **Source:** review of 22 December 2026; D41; dashboard #710
 
@@ -19,7 +19,8 @@
 - [x] Roadmap: the known gaps of the role gate are input for P9
 - [x] `dbmate`: one version in `mise.toml` and `compose.yaml`, one Renovate group and an equality test (#1744). Renovate cannot move the image itself, because ghcr.io gives no release
       date: that stays a step by hand
-- [ ] #710: land the grouped minor updates. TypeScript 7 and Postgres 18 wait
+- [x] #710: land the grouped minor updates: #1792 (25 December), #1870 and #1871 (28 December). What Renovate opens after that is ordinary upkeep, no part
+      of this ticket. A new major of TypeScript or Postgres waits; its box in #710 brings it back
 - [x] Nodemailer 11.1.0, in its own PR with `test:db`: no change in our code
 - [x] Betterleaks 2.0.3, with the new flags, config and hook in template and starter (spec `ci-bewijs`, AC-4 and AC-11 to AC-18; `test/rails/ci-scan.test.ts`,
       `test/rails/scan-hook.test.ts`)
