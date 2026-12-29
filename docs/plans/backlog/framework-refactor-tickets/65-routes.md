@@ -39,5 +39,5 @@ owner PR (D16).
 - [x] `docs/how-it-works.md` shows only the new routes; the tests that pin the old words follow, each with its reason in the PR
 - [x] `AGENTS.md`, `CLAUDE.md` and the rulebook do not grow (`pnpm leespad` before and after)
 
-Not here: the renames of skills and folders (F3 and stage H), the separate decision PR for critical work in an app (R-WORK-05, candidate 11: it stays
-until the owner decides on it).
+Not here: the renames of skills and folders (F3 and stage H), the separate decision PR for critical work in an app (R-WORK-05, candidate 11: it
+lapsed on 29 December 2026, D55; the texts follow with #1943).
