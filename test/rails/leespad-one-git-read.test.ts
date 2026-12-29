@@ -65,7 +65,7 @@ function gitShim(failFirstBatch = false): { env: Record<string, string>; calls: 
   };
 }
 
-function leespad(cwd: string, args: string[] = [], env: Record<string, string> = {}): string {
+function runReadingPath(cwd: string, args: string[] = [], env: Record<string, string> = {}): string {
   const r = spawnSync(process.execPath, [path.join(root, 'scripts/kit/leespad.mjs'), ...args], {
     cwd,
     encoding: 'utf8',
@@ -81,7 +81,7 @@ type Kind = { count: number; largest: { name: string; value: number }[] };
 type Report = { scenarios: Record<string, Scenario>; measurements: Record<string, Kind> };
 
 const report = (cwd: string, args: string[] = []): Report =>
-  unsafeCast<Report>(JSON.parse(leespad(cwd, ['--json', ...args])), 'the assertions check the fields they read');
+  unsafeCast<Report>(JSON.parse(runReadingPath(cwd, ['--json', ...args])), 'the assertions check the fields they read');
 
 /** `n` specs, every other one empty. */
 const specs = (n: number) =>
@@ -95,7 +95,7 @@ describe('leespad reads the documents of a ref in one git call', { timeout: 240_
       git(dir, 'update-index', '--add', '--cacheinfo', `160000,${'a'.repeat(40)},vendor/lib`);
       commit(dir);
       const shim = gitShim();
-      const out = leespad(dir, ['--ref', 'HEAD'], shim.env);
+      const out = runReadingPath(dir, ['--ref', 'HEAD'], shim.env);
       expect(out).toContain(`specs: ${String(count)}, `);
       return shim.calls().length;
     };
@@ -148,10 +148,10 @@ describe('leespad reads the documents of a ref in one git call', { timeout: 240_
     const documents = ['AGENTS.md', 'docs/gouden-pad.md', 'docs/specs/a.md'];
     const dir = repo(Object.fromEntries(documents.map((name) => [name, `${name}\n`])));
     write(dir, { 'docs/gouden-pad.md': `${'x'.repeat(2047)}\n` });
-    const succeeds = leespad(dir);
+    const succeeds = runReadingPath(dir);
     expect(succeeds).toContain('let op:');
     const shim = gitShim(true);
-    expect(leespad(dir, [], shim.env)).toBe(succeeds);
+    expect(runReadingPath(dir, [], shim.env)).toBe(succeeds);
     const base = git(dir, 'rev-parse', 'HEAD');
     for (const name of documents) expect(shim.calls()).toContain(`show ${base}:${name}`);
     expect(shim.calls().filter((call) => call.startsWith('cat-file '))).toHaveLength(1);
