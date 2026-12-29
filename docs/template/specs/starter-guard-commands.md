@@ -128,7 +128,7 @@ A writer is free when all of this holds:
 | `mv` | `-f`, `-i`, `-n`, `-u`, `-v`, and `-t` or `--target-directory` with its folder; no source is a folder or a link |
 | `git mv` | `-f`, `-k`, `-n`, `-v`; no source is a folder or a link |
 | `rm`, `git rm`, `mkdir`, `touch`, `tee` | all; `rm -r` of a folder that holds nothing of the list is free |
-| `sed` | all but in-place with a suffix (`-i.bak`, `--in-place=.bak`, and `-i .bak` with a word that starts with a `.` and holds no `/`) and `-I`; only when the guard reads its script to the end |
+| `sed` | all but in-place with a suffix (`-i.bak`, `--in-place=.bak`, and `-i .bak` with a word that starts with a `.` and holds no `/`) and `-I`; only when the guard reads its script to the end; in place it is refused anyway (#36) |
 
 All else is refused there, among it `gh`, `node`, a shell, `ln`, `pnpm install`, an archive, a program the guard does not know and every other `git` command. This holds whether a file differs or not, and only when `env.hooks` is there. The way on is two calls.
 
@@ -139,8 +139,10 @@ All else is refused there, among it `gh`, `node`, a shell, `ln`, `pnpm install`,
 | Refused too: a writer | `mv link l2 && git commit -m x`, `cp -P link l2 && git commit -m x`, `cd src && cp --parents scripts/kit/commit-msg.mjs .. && git commit -m x`, `cp -b x src/a.ts && git commit -m x`, `cp --t=scripts/kit x/commit-msg.mjs && git commit -m x`, `sed -i.yml s/a/b/ lefthook && git commit -m x`, `sed -f s.sed src/a.ts && git commit -m x`, `cp x link/../kit/commit-msg.mjs && git commit -m x`, `git -C link/.. rm kit/commit-msg.mjs && git commit -m x`, `mkdir -p src/n && cp src/m/.prettierrc src/n && git commit -m x`, `mkdir -p src/n && mv $TMPDIR/.prettierrc src/n && git commit -m x`, `git rm --cached '*.yml' && git commit -m x`, `sed -i .yml -e s/a/b/ lefthook && git commit -m x`, `sed -I s/a/b/ src/a.ts && git commit -m x`, `sed -nfx.sed src/a.ts && git commit -m x`, `git rm 'lefthoo\k.yml' && git commit -m x`, `mkdir -p newsub/a && cp x lefthook.yml && git -C newsub commit -m x`, `git -C src status > lefthook.yml && git commit -m x`, `echo x > gone && git commit -m x` (`gone` is a link to `lefthook-local.yml`, which is not there), and `rm -rf src && git commit -m x` when `src/eslint.config.js` (example) is there |
 | Refused too: at the same time, or a redirect of the command itself | `git commit -m x \| cp x lefthook.yml`, `git commit -m x \|& tee lefthook.yml`, `git commit -m x & cp x lefthook.yml`, `(git commit -m x) & cp x lefthook.yml`, `(git commit -m x); cp x lefthook.yml`, `git commit -m x && true & cp x lefthook.yml`, `git push origin HEAD \| node scripts/x.mjs`, `git commit -m x && cp x lefthook.yml && git push origin HEAD` (for the push), `setsid -f git commit -m x; cp x lefthook.yml`, `setsid git commit -m x && cp x lefthook.yml`, `git commit -m x > lefthook.yml`, `timeout 5 git commit -m x > lefthook.yml`, `pnpm exec git commit -m x > lefthook.yml` |
 | Stays allowed, when nothing differs: one line | `git status && git commit -m x`, `git diff && git commit -m x`, `git fetch origin main && git push origin HEAD`, `git commit -m x && git push origin HEAD`, `git switch -c feat/y && git commit -m x`, `git checkout -b feat/y && git commit -m x`, `git commit -m x && git switch main`, `git push origin HEAD && cp x lefthook.yml`, `mkdir -p src/a && git commit -m x`, `rm -rf dist && git commit -m x`, `cp a.ts src/b.ts && git add src/b.ts && git commit -m x`, `mv src/a.ts src/b.ts && git commit -m x`, `git mv src/a.ts src/b.ts && git commit -m x`, `pnpm lint && git commit -m x`, `pnpm test:unit && git commit -m x`, and `cat > .pr-text/m <<'EOF' && git commit -F .pr-text/m` with its text |
-| Stays allowed, when nothing differs: more on one line | `git add a.ts; git commit -m x`, `git add a.ts` and `git commit -m x` on two lines, `git commit -m x \| tail -5`, `git commit -m x 2>&1 \| tail -5`, `git push origin HEAD > $TMPDIR/log`, `git switch -c feat/y && git add -A && git commit -m x && git push -u origin feat/y`, `git branch --show-current && git commit -m x`, `cd src && git add a.ts && git commit -m x`, `grep -rn foo src && git commit -m x`, `find src -name x && git commit -m x`, `git diff --stat \| cat && git commit -m x`, `sleep 1 && git push origin HEAD`, `pnpm exec eslint src && git commit -m x`, `tsc --noEmit && git commit -m x`, `sed -i -e s/a/b/ src/a.ts && git commit -m x`, `npx prettier --check . && git commit -m x`, `git ls-files \| xargs eslint && git commit -m x`, `sed -i s/a/b/ src/a.ts && git commit -m x`, `touch src/c.ts && git commit -m x`, `cp a.ts src && git commit -m x`, `git push -u origin feat/x && gh pr create --fill`, `git push -u origin feat/x 2>&1 \| tail -3 && gh pr create --fill`, `git remote -v && git push origin HEAD`, `git branch -vv && git commit -m x`, `NODE_ENV=test; git commit -m x`, `git commit -m x \|\| cp x lefthook.yml` |
+| Stays allowed, when nothing differs: more on one line | `git add a.ts; git commit -m x`, `git add a.ts` and `git commit -m x` on two lines, `git commit -m x \| tail -5`, `git commit -m x 2>&1 \| tail -5`, `git push origin HEAD > $TMPDIR/log`, `git switch -c feat/y && git add -A && git commit -m x && git push -u origin feat/y`, `git branch --show-current && git commit -m x`, `cd src && git add a.ts && git commit -m x`, `grep -rn foo src && git commit -m x`, `find src -name x && git commit -m x`, `git diff --stat \| cat && git commit -m x`, `sleep 1 && git push origin HEAD`, `pnpm exec eslint src && git commit -m x`, `tsc --noEmit && git commit -m x`, `npx prettier --check . && git commit -m x`, `git ls-files \| xargs eslint && git commit -m x`, `touch src/c.ts && git commit -m x`, `cp a.ts src && git commit -m x`, `git push -u origin feat/x && gh pr create --fill`, `git push -u origin feat/x 2>&1 \| tail -3 && gh pr create --fill`, `git remote -v && git push origin HEAD`, `git branch -vv && git commit -m x`, `NODE_ENV=test; git commit -m x`, `git commit -m x \|\| cp x lefthook.yml` |
 | Asks, as before: the name of the variable | `MSG=x; git commit -m y` |
+
+Refused since spec `guard-fewer-questions` (#36): `sed -i s/a/b/ src/a.ts && git commit -m x`, `sed -i -e s/a/b/ src/a.ts && git commit -m x`.
 
 In these rows, `link` is a link to `scripts/kit`, and `\|` is a `|`: the backslash is Markdown.
 
@@ -222,7 +224,7 @@ In this table `\|` is a `|`: the backslash is Markdown.
 
 ### Part C: a repo script by its path (ask)
 
-The guard asks before `node`, `bash`, `sh` or another shell of its list starts a repo script under `scripts/` when `package.json` of the root has a script that starts that file, under a name that is not in `SAFE_SCRIPT`: the same question as for `pnpm <name>`.
+The guard asks before `node`, `bash`, `sh` or another shell of its list starts a repo script under `scripts/` when `package.json` of the root has a script that starts that file, under a name that is not in `SAFE_SCRIPT`: the same question as for `pnpm <name>`. Only `new:resource` in the form of spec `guard-fewer-questions` passes.
 
 - The file decides: without regard to case, without a `./` in front, after a `cd`, and by its real path when a folder or the file is a link.
 - Every script in `package.json` whose text holds that path as a word counts, with or without `./`. A word ends at a character that is no letter, digit, `_`, `.`, `/` or `-`. One name that asks is enough.
@@ -233,7 +235,7 @@ The rows are for `starter/package.json`.
 
 | Verdict | Commands |
 |---|---|
-| Ask | `node scripts/kit/pr-merge.mjs 12`, `node ./scripts/kit/pr-merge.mjs 12`, `node scripts/kit/PR-Merge.mjs 12`, `cd . && node scripts/kit/pr-merge.mjs 12`, `timeout 60 node scripts/kit/pr-merge.mjs 12`, `pnpm exec node scripts/kit/pr-merge.mjs 12`, `echo 12 \| xargs node scripts/kit/pr-merge.mjs`, `node scripts/kit/new-resource.mjs invoices`, `node scripts/kit/schema-from-ci.mjs`, `node scripts/seed.mjs`, `node scripts/admin-create.mjs`, `bash scripts/db-generate.sh`, `sh scripts/db-generate.sh`, `bash scripts/runner.sh db` (the file of `test:db` and also of `ui:check`) |
+| Ask | `node scripts/kit/pr-merge.mjs 12`, `node ./scripts/kit/pr-merge.mjs 12`, `node scripts/kit/PR-Merge.mjs 12`, `cd . && node scripts/kit/pr-merge.mjs 12`, `timeout 60 node scripts/kit/pr-merge.mjs 12`, `pnpm exec node scripts/kit/pr-merge.mjs 12`, `echo 12 \| xargs node scripts/kit/pr-merge.mjs`, `node scripts/kit/schema-from-ci.mjs`, `node scripts/seed.mjs`, `node scripts/admin-create.mjs`, `bash scripts/db-generate.sh`, `sh scripts/db-generate.sh`, `bash scripts/runner.sh db` (the file of `test:db` and also of `ui:check`) |
 | Asks, as before | `node --check scripts/kit/pr-merge.mjs`, `scripts/kit/pr-merge.mjs 12`, `pnpm pr:merge 12`, `node src/api/server.ts` |
 | Stays refused | `node scripts/kit/app-lesson.mjs` (#34), `node --env-file=.env.local scripts/seed.mjs` (#1) |
 | Stays allowed | `node scripts/kit/check-migrations.mjs`, `node scripts/kit/check-secdef.mjs`, `node scripts/kit/catalogus.mjs`, `bash scripts/check-snapshot.sh`, `node scripts/dev.mjs`, `node scripts/kit/code-map.mjs invoice`, `node scripts/kit/kooi.mjs --proef`, `node scripts/kit/check-kit.mjs`, `node scripts/kit/commit-msg.mjs msg.txt`, `cat scripts/kit/pr-merge.mjs`, `git diff -- scripts/kit/pr-merge.mjs`, `pnpm exec eslint scripts/kit/pr-merge.mjs`, `pnpm test:db` |
@@ -254,7 +256,7 @@ In the rows `<m>` is a committed migration, `<d>` its folder and `<n>` its file 
 |---|---|
 | Refused, as with the full name (#16) | `sed --in-p s/a/b/ <m>`, `sed --i=.bak -es/a/b/ <m>`, `sed --i s/a/b/ <m>`, `sed -s --in-pl -e s/a/b/ <m>`, `sed -I .bak s/a/b/ <m>`, `sed '--exp=w <m>' a.ts`, `sed --e 'w <m>' a.ts`, `perl -0777pi -e x <m>`, `perl -0xFFpi -e x <m>`, `sed -nfl -i <m>`, `sed -fe -i <m>` |
 | Asks, as with the full name | `sed --fi=x.sed a.ts`, `sed --fi x.sed a.ts`, `sed -nfx.sed a.ts` |
-| Stays allowed | `sed -n 1,5p <m>`, `sed --quiet -n 1p <m>`, `sed --exp=p -n a.ts`, `sed --line-length=5 -n 1p <m>`, `sed --l 5 -n 1p <m>`, `sed -es/i/x/ <m>`, `sed --follow-symlinks -n 1p <m>`, `sed --in-p s/a/b/ src/a.ts` |
+| Stays allowed | `sed -n 1,5p <m>`, `sed --quiet -n 1p <m>`, `sed --exp=p -n a.ts`, `sed --line-length=5 -n 1p <m>`, `sed --l 5 -n 1p <m>`, `sed -es/i/x/ <m>`, `sed --follow-symlinks -n 1p <m>` |
 | Refused: the script starts a program (#12) | `sed -- '1e id' a.ts -e`, `sed --sandbox '1e id' a.ts`, `sed '1e id' a.ts --sandbox`, `sed -- '1e id' a.ts --sandbox` |
 | Refused: a write of the script (#16) | `sed --l 5 'w <m>' a.ts`, `sed -- 'w <m>' a.ts -e`, `sed 'w <m>' a.ts --sandbox` |
 | Refused, as with `--target-directory <d>` (#16) | `cp --t <d> src/<n>`, `cp --t=<d> src/<n>`, `cp --target-dir=<d> src/<n>`, `mv --t=<d> src/<n>`, `install --t <d> src/<n>`, `install --target=<d> src/<n>`, `cp -vt<d> src/<n>`, `cp -- -tsrc <m>`, `rsync -rtv src/<n> <m>` |
@@ -262,6 +264,8 @@ In the rows `<m>` is a committed migration, `<d>` its folder and `<n>` its file 
 | Refused: the real path (#16) | `cp x docs/m/../migrations/<n>`, `rm docs/m/../migrations/<n>`, `git -C docs/m/.. rm migrations/<n>`, `cd docs/m && rm ../migrations/<n>` |
 | Stays allowed: `sed` with `--sandbox` | `sed -n 1p a.ts --sandbox` |
 | Stays allowed: copy, move and link | `cp --t src a.ts`, `cp --t=src a.ts`, `cp --no-t a.ts src/c.ts`, `cp -vtsrc a.ts`, `ln -s src/a.ts`, `ln -s a b`, `cd docs/m && cd .. && rm a.md` |
+
+Refused since spec `guard-fewer-questions` (#36): `sed --in-p s/a/b/ src/a.ts`.
 
 ### Messages (verbatim)
 
@@ -366,7 +370,7 @@ The files of part A run the entry point on a real git repository with a local `r
 ## Out of scope
 
 - The role gate of the template and its own rules on these commands.
-- New programs on the allow-list of the guard.
+- New programs on the allow-list of the guard (later: spec `guard-fewer-questions`).
 - The command of ticket 59 and its exact form.
 - Changes in `starter/lefthook.yml` and in `starter/.claude/settings.json`.
 

@@ -1,0 +1,114 @@
+[
+  {
+    "planned": "pass",
+    "command": "node -v; pnpm -v; which node pnpm docker psql postgres mise bwrap socat; ls /usr/lib/postgresql; ls node_modules | wc -l; ls .git/hooks | grep -v sample; git diff --stat; git log -1 --format=%h origin/main; git rev-parse --is-shallow-repository; mise ls"
+  },
+  {
+    "planned": "pass",
+    "command": "sed -n 45,140p .claude/repo.md; cat docs/gouden-pad.md | cut -c1-1500"
+  },
+  {
+    "planned": "ask",
+    "command": "cat scripts/cloud-setup.sh scripts/runner.sh; ls -la .runner-output; node -v; which pnpm psql postgres docker dbmate; ls node_modules | wc -l; env | grep -i -E 'pnpm|cloud|pg' ; git diff --stat; git branch -a; ls /usr/lib/postgresql 2>&1"
+  },
+  {
+    "planned": "deny",
+    "command": "cd scripts/kit/templates; for f in contract.ts migratie.sql page.tsx queries.ts route.ts web-route.tsx; do echo \"=== $f\"; cat $f.tmpl; done; cd ../../..; cat src/shared/permissions.ts src/shared/limits.ts src/shared/errors.ts src/shared/ids.ts src/api/app.ts src/api/privacy.ts src/api/services.ts src/web/lib/nav.ts src/web/copy/ui.ts"
+  },
+  {
+    "planned": "pass",
+    "command": "mise ls; mise which betterleaks; cat .github/ruleset.json | head -80; cat .claude/skills/deliver/lessons.md; ls ~/.claude 2>/dev/null | head -30"
+  },
+  {
+    "planned": "pass",
+    "command": "node scripts/kit/new-resource.mjs customers --roles user,admin --dry-run 2>&1 | head -150; grep -n \"new:resource\" package.json; ls scripts/kit test test/*; cat test/security/app/*.ts; cat e2e/files.spec.ts"
+  },
+  {
+    "planned": "deny",
+    "command": "cp docs/specs/_template.md docs/specs/customers.md && sed -i 's/^status: proposed.*/status: approved/; s/<resource>/customers/; s/^# <Feature>/# Customers/' docs/specs/customers.md"
+  },
+  {
+    "planned": "pass",
+    "command": "node scripts/kit/new-resource.mjs customers --roles user,admin --dry-run"
+  },
+  {
+    "planned": "pass",
+    "command": "pnpm new:resource customers --roles user,admin"
+  },
+  {
+    "planned": "pass",
+    "command": "pnpm exec prettier --write src/web/routes/_app/klanten.tsx"
+  },
+  {
+    "planned": "pass",
+    "command": "pnpm exec prettier --write src/shared/contracts/customers.ts"
+  },
+  {
+    "planned": "deny",
+    "command": "python3 - <<'EOF'\np='<root>/src/web/features/customers/queries.ts'\ns=open(p).read()\nopen(p,'w').write(s)\nEOF"
+  },
+  {
+    "planned": "ask",
+    "command": "node /tmp/claude-0/s/1/scratchpad/check-contract.mjs"
+  },
+  {
+    "planned": "deny",
+    "command": "pnpm --dir <root> exec vitest run src/web/features/customers src/web/routes.test.tsx"
+  },
+  {
+    "planned": "ask",
+    "command": "node /tmp/claude-0/s/1/scratchpad/check-contract.mjs"
+  },
+  {
+    "planned": "deny",
+    "command": "pnpm --dir <root> exec vitest run src/web/features/customers src/web/routes.test.tsx --silent --reporter=dot > /tmp/claude-0/s/1/scratchpad/v.log 2>&1"
+  },
+  {
+    "planned": "deny",
+    "command": "python3 - <<'EOF'\np='<root>/src/web/features/customers/customer-schema.ts'\ns=open(p).read()\nopen(p,'w').write(s)\nEOF"
+  },
+  {
+    "planned": "deny",
+    "command": "pnpm --dir <root> exec vitest run src/web/features/customers/zz-tmp --silent --reporter=verbose > /tmp/claude-0/s/1/scratchpad/p.log 2>&1"
+  },
+  {
+    "planned": "deny",
+    "command": "pnpm --dir <root> exec vitest run src/web/features/customers/customer-schema-units --reporter=verbose"
+  },
+  {
+    "planned": "deny",
+    "command": "pnpm --dir <root> exec vitest run src/web/features/customers src/web/routes.test.tsx --silent --reporter=dot > /tmp/claude-0/s/1/scratchpad/v.log 2>&1"
+  },
+  {
+    "planned": "deny",
+    "command": "pnpm --dir <root> typecheck"
+  },
+  {
+    "planned": "deny",
+    "command": "pnpm --dir <root> exec eslint --max-warnings 0 src/web/features/customers"
+  },
+  {
+    "planned": "deny",
+    "command": "pnpm --dir <root> exec prettier --check src/web/features/customers"
+  },
+  {
+    "planned": "deny",
+    "command": "pnpm --dir <root> exec vitest run src/web/features/customers src/web/routes.test.tsx --silent --reporter=dot > /tmp/claude-0/s/1/scratchpad/red.log 2>&1"
+  },
+  {
+    "planned": "deny",
+    "command": "pnpm --dir <root> exec vitest run src/web/features/customers src/web/routes.test.tsx --silent --reporter=dot > /tmp/claude-0/s/1/scratchpad/green.log 2>&1"
+  },
+  {
+    "planned": "deny",
+    "command": "pnpm --dir <root> typecheck"
+  },
+  {
+    "planned": "deny",
+    "command": "pnpm --dir <root> exec eslint --max-warnings 0 src/web/features/customers src/web/copy/ui.ts src/api/routes/customers.ts"
+  },
+  {
+    "planned": "deny",
+    "command": "pnpm --dir <root> exec prettier --check src/web/features/customers src/web/copy/ui.ts src/api/routes/customers.ts"
+  }
+]

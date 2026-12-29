@@ -99,9 +99,9 @@ These rows join `ORDINARY`, with the same `spec`. The fourth letter is the `revi
 
 | Kit | App | Commands |
 |---|---|---|
-| `AAAD` | `AAAD` | `pnpm exec vitest run`, `pnpm exec vitest run test/x.test.ts`, `pnpm exec playwright test` |
-| `AAAD` | `AADD` | `pnpm exec vitest related --run src/a.ts`, `pnpm exec prettier --check src/a.ts`, `pnpm exec playwright show-trace x/trace.zip`, `pnpm exec vite build`, `pnpm exec cat docs/a.md`, `pnpm exec echo git push origin main`, `pnpm exec git status`, `npx --no-install vitest run`, `npx prettier --check a.ts`, `mise exec -- git status`, `mise exec -- pnpm check:roadmap`, `mise exec node@22 -- node scripts/kit/app-init.mjs`, `git fetch origin main && pnpm exec git switch --no-track -c feat/y origin/main` |
-| `AAAD` | `QQDD` | `pnpm vitest run test/x.test.ts`, `pnpm -C src exec vitest run a.test.ts`, `pnpm exec eslint --fix src/a.ts`, `pnpm exec prettier --write src/a.ts`, `pnpm exec tsc -b`, `pnpm exec lefthook install`, `mise exec -- pnpm exec lefthook install`, `mise exec -- pnpm --version`, `mise exec -- pnpm gate:fast`, `pnpm --filter x add zod`, `pnpm -w add zod`, `pnpm -r build`, `pnpm --filter x exec git status`, `pnpm --filter x exec vitest run a.test.ts` |
+| `AAAD` | `AAAD` | `pnpm exec vitest run`, `pnpm exec vitest run test/x.test.ts`, `pnpm exec playwright test`, `pnpm exec prettier --check src/a.ts` |
+| `AAAD` | `AADD` | `pnpm exec vitest related --run src/a.ts`, `pnpm exec playwright show-trace x/trace.zip`, `pnpm exec vite build`, `pnpm exec cat docs/a.md`, `pnpm exec echo git push origin main`, `pnpm exec git status`, `npx --no-install vitest run`, `npx prettier --check a.ts`, `mise exec -- git status`, `mise exec -- pnpm check:roadmap`, `mise exec -- pnpm --version`, `mise exec node@22 -- node scripts/kit/app-init.mjs`, `git fetch origin main && pnpm exec git switch --no-track -c feat/y origin/main` |
+| `AAAD` | `QQDD` | `pnpm vitest run test/x.test.ts`, `pnpm -C src exec vitest run a.test.ts`, `pnpm exec eslint --fix src/a.ts`, `pnpm exec prettier --write src/a.ts`, `pnpm exec tsc -b`, `pnpm exec lefthook install`, `mise exec -- pnpm exec lefthook install`, `mise exec -- pnpm gate:fast`, `pnpm --filter x add zod`, `pnpm -w add zod`, `pnpm -r build`, `pnpm --filter x exec git status`, `pnpm --filter x exec vitest run a.test.ts` |
 | `ADDD` | `QQDD` | `pnpm --filter x lint --fix` |
 | `QDDD` | `QQDD` | `mise exec -- pnpm format`, `pnpm exec git config core.pager x` |
 

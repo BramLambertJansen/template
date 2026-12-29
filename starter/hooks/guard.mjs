@@ -7,8 +7,8 @@
 // this hook and the merge script stop mistakes; the owner reviewing and landing owner-path PRs in the GitHub UI is the
 // real control.
 // deny -> exit 2 with the reason on stderr; ask -> JSON `ask` on stdout, exit 0; otherwise silent exit 0.
-// Fails closed: an internal error is exit 2. The list of refusals (numbers #1-#20 and #34) and the questions of #32 to
-// #35 are the KEEP set of the design.
+// Fails closed: an internal error is exit 2. The list of refusals (numbers #1-#20, #34 and #36) and the questions of
+// #32 to #35 are the KEEP set of the design. #36 refuses a known wrong form that has a right one, and names that one.
 import { execFileSync } from 'node:child_process';
 import {
   closeSync,
@@ -33,10 +33,10 @@ import { fileURLToPath } from 'node:url';
 /** @typedef {{ deny: string[], ask: string[] }} Out */
 /** @typedef {{ root: string, cwd: string, tmp: string, migrations: () => string[], branch: () => string,
  *   cdpath?: string, unrooted?: boolean, unsureCwd?: boolean, noRepo?: boolean, line?: LineRepo | undefined, bareLine?: string, ownRoot?: () => boolean, lesson?: () => LessonEnv,
- *   hooks?: (cwd: string) => HookFiles, scripts?: () => Record<string, string> | null, mark?: Mark, fed?: boolean }} Env
+ *   hooks?: (cwd: string) => HookFiles, scripts?: () => Record<string, string> | null, mark?: Mark, fed?: boolean, fetched?: boolean, pnpx?: boolean }} Env
  *   `bareLine`: the whole line; `ownRoot`: the session stands in the root of the repository of this guard, or of a
  *   worktree of it; `scripts`: those of package.json in the root (null: it cannot be read); `mark`: of the command of the
- *   line; `fed`: a launcher under `xargs` starts this command */
+ *   line; `fed`: a launcher under `xargs` starts this command; `fetched`: `npx` or `pnpx` starts it, `pnpx`: the latter */
 /**
  * For #35, what one command of the line is: `other` when it is not on the free list, `detached` when the next one need not
  * wait for it, the `paths` it writes, and the commits and pushes it starts.
@@ -3002,6 +3002,9 @@ function checkIndirect(cmd, env, out) {
     out.deny.push(`${cmd.program} fed by xargs works on paths and arguments the guard cannot see (#18)`);
   if (cmd.program !== 'find') return;
   checkFindWords(cmd.args, out);
+  // `-execdir` and `-okdir` run in the folder of each file that `find` meets.
+  const moves = cmd.args.some((w) => /^-(execdir|okdir)$/.test(w.t));
+  const inner = moves ? { ...env, unsureCwd: true } : env;
   for (const body of findExecs(cmd.args)) {
     if (runsGitOrGh(body))
       out.deny.push('git and gh under find -exec work on paths and arguments the guard cannot see (#12, #18)');
@@ -3010,7 +3013,7 @@ function checkIndirect(cmd, env, out) {
     for (const start of starts)
       checkInner(
         body.map((w) => withFound(w, start)),
-        env,
+        inner,
         out,
       );
   }
@@ -3097,10 +3100,38 @@ function miseInner(args) {
   return execInner(args.slice(dashes));
 }
 
-/** What a launcher program runs: the command behind it (checked on its own), a script by name, or a question. @param {Cmd} cmd @param {Env} env @returns {{ inner?: Word[], ask?: string, deny?: string, ok?: boolean }} */
+/**
+ * What a launcher starts, or what the guard says of it. `notFree`: it passes, but not in front of or next to a commit or
+ * push (#35). @typedef {{ inner?: Word[], ask?: string, deny?: string, ok?: boolean, notFree?: boolean }} Plan
+ */
+
+/** Whether `xargs` can add words to the command. @param {Cmd} cmd @param {Env} env */
+const isFed = (cmd, env) => env.fed === true || cmd.wrappers.includes('xargs');
+
+/** Whether the word on the line is not the word the program gets. @param {Word} w */
+const filledLater = (w) => expands(w) || w.under === true;
+
+// What only prints a version or a list of tools: the words behind the program, written out.
+const TELLS = new Map([
+  ['node', /^(-v|--version)$/],
+  ['pnpm', /^(-v|--version)$/],
+  ['mise', /^(ls|which [A-Za-z0-9][\w.-]*)$/],
+]);
+
+/** Exactly such a command: by the bare name of its program, and nothing added or filled in. @param {Cmd} cmd @param {Env} env */
+function onlyTells(cmd, env) {
+  const { program, head, args } = cmd;
+  if (head !== program || env.fetched === true || isFed(cmd, env) || args.some(filledLater)) return false;
+  // A word with a space in it would read as two.
+  if (args.some((w) => /\s/.test(w.t))) return false;
+  return TELLS.get(program)?.test(args.map((w) => w.t).join(' ')) === true;
+}
+
+/** What a launcher program runs: the command behind it (checked on its own), a script by name, or a question. @param {Cmd} cmd @param {Env} env @returns {Plan} */
 function launcherPlan(cmd, env) {
   const { program: p, args } = cmd;
   const first = args[0]?.t ?? '';
+  if (onlyTells(cmd, env)) return { ok: true, notFree: true };
   if (p === 'mise') return miseInner(args);
   if (p === 'npx' || p === 'pnpx') return npxInner(args);
   if (p === 'pnpm' && first === 'exec') return execInner(args.slice(1));
@@ -3174,17 +3205,47 @@ function checkRulesetScript(cmd, env, out) {
     out.deny.push('the owner runs github-ruleset.mjs in a terminal of their own: it changes what main demands');
 }
 
-/** `pnpm lint`, `pnpm run test:unit`: a script by name, without extra arguments. @param {Cmd} cmd @param {Env} env @returns {{ inner?: Word[], ask?: string, ok?: boolean }} */
-function scriptPlan({ program: p, args }, env) {
+const ROLE_LIST = /^[a-z][\w-]*(,[a-z][\w-]*)*$/i;
+const ROLE_OPTION = /^--(roles|rollen)(=|$)/;
+
+/** The words of `new:resource` that pass: the name first, then `--dry-run` and `--roles` or `--rollen` with a list. @param {Word[]} words */
+function isResourceForm(words) {
+  const [name, ...options] = words;
+  if (name === undefined || name.t.startsWith('-') || words.some(filledLater)) return false;
+  for (let i = 0; i < options.length; i += 1) {
+    const t = options[i]?.t ?? '';
+    if (t === '--dry-run') continue;
+    if (!ROLE_OPTION.test(t)) return false;
+    const list = t.includes('=') ? t.slice(t.indexOf('=') + 1) : (options[(i += 1)]?.t ?? '');
+    if (!ROLE_LIST.test(list)) return false;
+  }
+  return true;
+}
+
+/** The two scripts by name that pass with words, or null. @param {Cmd} cmd @param {Env} env @param {{ script: string, extra: Word[] }} call @returns {Plan | null} */
+function wordsPlan(cmd, env, { script, extra }) {
+  if (cmd.program !== 'pnpm' || cmd.head !== 'pnpm' || isFed(cmd, env) || env.fetched === true) return null;
+  // Judged as `vitest run` with the same words.
+  if (script === 'test:unit' && extra.length > 0)
+    return { inner: [literal('vitest'), literal('run'), ...extra], notFree: true };
+  return script === 'new:resource' && isResourceForm(extra) ? { ok: true, notFree: true } : null;
+}
+
+/** `pnpm lint`, `pnpm run test:unit`: a script by name, without extra arguments but for two of them. @param {Cmd} cmd @param {Env} env @returns {Plan} */
+function scriptPlan(cmd, env) {
+  const { program: p, args } = cmd;
   const first = args[0]?.t ?? '';
   // Writes files and runs outside the sandbox: only this bare line in the root passes, because another folder or a
   // clone inside it has a package.json of its own. SAFE_SCRIPT would allow more forms.
   if (env.bareLine === 'pnpm schema:from-ci' && env.ownRoot?.() === true) return { ok: true };
   const script = first === 'run' ? (args[1]?.t ?? '') : first;
+  const extra = args.slice(first === 'run' ? 2 : 1);
+  const withWords = wordsPlan(cmd, env, { script, extra });
+  if (withWords !== null) return withWords;
   if (!['pnpm', 'npm', 'yarn'].includes(p) || !SAFE_SCRIPT.test(script))
     return { ask: `${p} ${first} is not a script the guard knows by name` };
-  const extra = args.slice(first === 'run' ? 2 : 1);
-  return extra.length === 0 ? { ok: true } : { ask: `${p} ${script} with extra arguments (${extra[0]?.t ?? ''})` };
+  const [word] = extra;
+  return word === undefined ? { ok: true } : { ask: `${p} ${script} with extra arguments (${word.t})` };
 }
 
 /** `node`, `bash` and `sh` run a repo script by path (from the repo root); `-e`, options and other files ask. @param {Cmd} cmd @param {Env} env @returns {string | null} */
@@ -3217,11 +3278,48 @@ const isAssigningPrintf = (cmd) => cmd.program === 'printf' && cmd.args.some((w)
 /** @param {string | null} why */
 const confirmed = (why) => (why === null ? null : `${why}: confirm`);
 
+// Filters that only read in every form. They are on no other list: no reader of `.git`, not free for #35.
+const FILTERS_THAT_READ = new Set(['cut', 'tr']);
+// `sort` and `uniq` can write a file: only these options pass.
+/** @type {Map<string, ListSpec>} */
+const READ_ONLY_FORMS = new Map([
+  ['sort', { flags: '-b -d -f -g -i -M -h -n -R -r -V -c -C -m -u -s -z', values: '-k -t' }],
+  ['uniq', { flags: '-c -d -D -i -u -z', values: '-f -s -w' }],
+]);
+
+/** The question for a `sort` or `uniq` that is not surely read-only. @param {Cmd} cmd @param {Env} env @param {ListSpec} spec */
+function listQuestion(cmd, env, spec) {
+  const { program, args } = cmd;
+  const shown = !isFed(cmd, env) && !args.some((w) => unreadable(w) || w.under === true);
+  const read = shown ? readList(args, spec) : null;
+  // A second file of `uniq` is the one it writes, and some systems read an option behind the first file as one.
+  const [file, second] = read?.others ?? [];
+  const single = second === undefined && (file === undefined || file === args.at(-1));
+  if (read !== null && (program !== 'uniq' || single)) return null;
+  return `${program} in this form can write a file, start a program or is not known to the guard: confirm`;
+}
+
+/**
+ * `cut`, `tr`, `sort`, `uniq` and what only prints a version: the question, or null when it passes. undefined: another
+ * command. By the bare name, since `./sort` is a program of its own. @param {Cmd} cmd @param {Env} env
+ */
+function harmlessQuestion(cmd, env) {
+  // `npx` and `pnpx` can fetch a package of that name.
+  if (env.fetched === true) return undefined;
+  const p = cmd.program;
+  if (cmd.head === p && FILTERS_THAT_READ.has(p)) return null;
+  const spec = cmd.head === p ? READ_ONLY_FORMS.get(p) : undefined;
+  if (spec !== undefined) return listQuestion(cmd, env, spec);
+  return onlyTells(cmd, env) ? null : undefined;
+}
+
 /** @param {Cmd} cmd @param {Env} env @returns {string | null} the question for a command word that is not on the allow-list */
 function notAllowed(cmd, env) {
   const p = cmd.program;
   if (isAssigningPrintf(cmd)) return 'printf -v assigns a variable: confirm';
   if (p === '' || PLAIN.has(p) || SMALL.has(p) || HANDLED.has(p) || STRICT_WRITERS.has(p)) return null;
+  const harmless = harmlessQuestion(cmd, env);
+  if (harmless !== undefined) return harmless;
   if (DEV_TOOLS.has(p)) return confirmed(devToolReason(p, cmd.args));
   if (p === 'node' || SHELLS.has(p)) {
     const why = confirmed(kitUpdateReason(cmd, env) ?? scriptReason(cmd, env));
@@ -3229,6 +3327,54 @@ function notAllowed(cmd, env) {
     return why ?? (showsKitPlan(env) ? null : scriptNameRule(cmd, env));
   }
   return `${p} is not on the guard's allow-list: confirm`;
+}
+
+/** A file itself: no link and no folder. @param {string} path */
+const isPlainFile = (path) => orNull(() => lstatSync(path).isFile()) === true;
+
+/**
+ * The files of a `prettier --write` that names each of them: the line shows all words and the folder, every option is
+ * known and each file is there. Otherwise null. `prettier` reads any other word as a pattern.
+ * @param {Cmd} cmd @param {Env} env @returns {string[] | null}
+ */
+function namedWrites(cmd, env) {
+  const { program, head, args } = cmd;
+  if (program !== 'prettier' || head !== program || env.pnpx === true) return null;
+  if (isFed(cmd, env) || env.unsureCwd === true) return null;
+  if (args.some((w) => unreadable(w) || w.under === true)) return null;
+  const dashes = args.findIndex((w) => w.t === '--');
+  const front = dashes < 0 ? args : args.slice(0, dashes);
+  const writes = (/** @type {Word} */ w) => w.t === '--write' || w.t === '-w';
+  const options = front.filter((w) => w.t.startsWith('-'));
+  const others = options.filter((w) => !writes(w));
+  if (others.length === options.length || devToolReason(program, others) !== null) return null;
+  const files = [...front.filter((w) => !w.t.startsWith('-')), ...(dashes < 0 ? [] : args.slice(dashes + 1))];
+  const there = files.length > 0 && files.every((w) => isPlainFile(resolved(w.t, env).typed));
+  return there ? files.map((w) => w.t) : null;
+}
+
+// Edit asks about these beside the guard, so a rewrite asks too: names with a dot, and the two files of the packages.
+const ASKED_BY_EDIT = /(^|[/\\])(\.|(package\.json|pnpm-lock\.yaml)$)/i;
+
+/** The path from the root by which a file is not freely rewritten: outside the worktree, or one of those. @param {string} text @param {Env} env */
+function askedPath(text, env) {
+  const { typed, real } = resolved(text, env);
+  const root = realResolve(env.root);
+  const path = [typed, ...real].find((p) => !within(p, root) || ASKED_BY_EDIT.test(relative(root, p)));
+  return path === undefined ? null : printable(relative(root, path));
+}
+
+/** Each file is judged as Edit judges it; one that Edit passes may still ask. @param {string[]} files @param {Env} env @param {Out} out */
+function checkRewrites(files, env, out) {
+  for (const path of files) {
+    /** @type {Out} */
+    const edit = { deny: [], ask: [] };
+    checkFileTool({ path, role: '' }, env, edit);
+    out.deny.push(...edit.deny);
+    out.ask.push(...edit.ask);
+    const asked = edit.deny.length + edit.ask.length > 0 ? null : askedPath(path, env);
+    if (asked !== null) out.ask.push(`prettier --write changes ${asked}, which Edit asks about too: confirm`);
+  }
 }
 
 /** @param {Cmd} cmd @param {Env} env @param {Out} out */
@@ -3242,12 +3388,16 @@ function checkAllowed(cmd, env, out) {
   if (LAUNCHERS.has(cmd.program)) {
     const plan = launcherPlan(cmd, env);
     // A launcher under `xargs` counts as a wrapper: what it starts gets the names.
-    const under = { ...env, fed: env.fed === true || cmd.wrappers.includes('xargs') };
+    const pnpx = env.pnpx === true || cmd.program === 'pnpx';
+    const fetched = pnpx || env.fetched === true || cmd.program === 'npx';
+    const under = { ...env, fed: isFed(cmd, env), pnpx, fetched };
     if (plan.inner !== undefined) return checkInner(plan.inner, under, out);
     if (plan.deny !== undefined) out.deny.push(plan.deny);
     if (plan.ask !== undefined) out.ask.push(`${plan.ask}: confirm`);
     return;
   }
+  const files = namedWrites(cmd, env);
+  if (files !== null) return checkRewrites(files, env, out);
   const question = notAllowed(cmd, env);
   if (question !== null) out.ask.push(question);
 }
@@ -3270,9 +3420,80 @@ function checkRunsProgram(cmd, out) {
   else if (sed.unsure) out.ask.push('a sed script the guard cannot read to the end: confirm');
 }
 
+// Known wrong forms that have a right one (#36, spec guard-fewer-questions): the refusal names the right one.
+
+/** The `--dir` and `-C` of `pnpm` in front of its first other word. @param {Word[]} args */
+function pnpmFolders(args) {
+  /** @type {{ option: string, folder: Word }[]} */
+  const found = [];
+  for (let i = 0; i < args.length && args[i]?.t.startsWith('-') === true; i += 1) {
+    const w = args[i] ?? literal('');
+    const attached = /^(--dir)=(.*)$|^(-C)(.+)$/s.exec(w.t);
+    if (attached !== null)
+      found.push({ option: attached[1] ?? attached[3] ?? '', folder: { ...w, t: attached[2] ?? attached[4] ?? '' } });
+    else if (w.t === '--dir' || w.t === '-C') found.push({ option: w.t, folder: args[(i += 1)] ?? literal('') });
+  }
+  return found;
+}
+
+/** `pnpm --dir` with the folder it runs in anyway. @param {Cmd} cmd @param {Env} env */
+function folderRoute(cmd, env) {
+  if (cmd.program !== 'pnpm' || env.unsureCwd === true) return null;
+  const found = pnpmFolders(cmd.args);
+  const here = realResolve(env.cwd);
+  // An option without a value names no folder.
+  const same = found.every(
+    ({ folder }) => folder.t !== '' && !filledLater(folder) && realResolve(resolve(env.cwd, folder.t)) === here,
+  );
+  const first = found[0]?.option;
+  return first === undefined || !same ? null : `leave ${first} out: pnpm finds the package itself (#36)`;
+}
+
+/** Whether a `sed` option is `-i` or `-I`, also in a bundle, or a start of `--in-place`. @param {string} x */
+const sedsInPlace = (x) =>
+  x.startsWith('--') ? sedWord(x).split('=')[0] === '--in-place' : /^[iI]$/.test(x[sedValueAt(x)] ?? '');
+
+/** The words of switches in front of the first word without a `-`. @param {Word[]} args */
+function switches(args) {
+  const end = args.findIndex((w) => !w.t.startsWith('-') || w.t === '-' || w.t === '--');
+  return (end < 0 ? args : args.slice(0, end)).map((w) => w.t);
+}
+
+/** `sed` and `perl` that change a file in place. @param {Cmd} cmd */
+function inPlaceRoute({ program, args }) {
+  const sed = program === 'sed' && sedParts(args).options.some(sedsInPlace);
+  const perl = program === 'perl' && switches(args).some((x) => /^-[0-9acflnpsw]*i/.test(x));
+  if (!sed && !perl) return null;
+  return `${program} changes a file from the command line here: use Edit, or Write for the whole file (#36)`;
+}
+
+const PYTHON = /^python(\d+(\.\d+)*)?$/;
+// The switches of `python` that take no value.
+const PYTHON_SWITCH = /^-[bBdEhiIOPqRsStuvVx]+$/;
+const PYTHON_TEXT_SWITCH = /^-[bBdEhiIOPqRsStuvVx]*c/;
+
+/** `python -c`, and a script from a here-document. A launcher hands its input on. @param {Cmd} cmd @param {Env} env */
+function pythonRoute(cmd, env) {
+  const { program, args } = LAUNCHERS.has(cmd.program) ? behindLaunchers(cmd, env) : cmd;
+  if (!PYTHON.test(program)) return null;
+  const fedText = cmd.redirects.some(({ op }) => op.startsWith('<<'));
+  const front = switches(args);
+  const script = args[front.length]?.t ?? '-';
+  const inCommand = front.some((x) => PYTHON_TEXT_SWITCH.test(x));
+  if (!inCommand && !(fedText && script === '-' && front.every((x) => PYTHON_SWITCH.test(x)))) return null;
+  return 'python with its script in the command: change a file with Edit or Write, read one with cat, sed -n or grep, compute with node and a script under scripts/ (#36)';
+}
+
+/** @param {Cmd} cmd @param {Env} env @param {Out} out */
+function checkRoutes(cmd, env, out) {
+  for (const why of [folderRoute(cmd, env), inPlaceRoute(cmd), pythonRoute(cmd, env)])
+    if (why !== null) out.deny.push(why);
+}
+
 /** @param {Cmd} cmd @param {Env} env @param {Out} out */
 function checkCommand(cmd, env, out) {
   if (cmd.bad !== null) return void out.deny.push(`unparsable command, refused: ${cmd.bad} (#12)`);
+  checkRoutes(cmd, env, out);
   checkEnv(cmd, out);
   checkStrict(cmd, out);
   if (runsLesson(cmd)) out.deny.push(LESSON_TEXT);
@@ -3306,13 +3527,19 @@ function isRisky(c) {
   return programs || STRICT_WRITERS.has(p) || c.wrappers.length + c.assigns.length + c.outs.length > 0;
 }
 
-/** Control flow and assigning builtins (`while`, `!`, `{`, `((`, `read`, `trap`, `set`) ask; next to git, gh or a writer they are refused. @param {{ cmds: Cmd[], opaque: string[] }} parsed @param {Out} out */
+const LOOPS = new Set(['for', 'while', 'until']);
+
+/** Control flow and assigning builtins (`!`, `{`, `((`, `read`, `trap`, `set`) ask; next to git, gh or a writer they are refused, and a loop is refused anywhere. @param {{ cmds: Cmd[], opaque: string[] }} parsed @param {Out} out */
 function checkOpaque(parsed, out) {
   const marks = opaqueMarks(parsed);
   if (marks.length === 0) return;
   if (parsed.cmds.some(isRisky))
     out.deny.push(
       `${marks.join(', ')} next to git, gh, a writer or a launcher is refused: one simple command per call (#12)`,
+    );
+  else if (parsed.cmds.some((c) => c.keywords.some((word) => LOOPS.has(word))))
+    out.deny.push(
+      'a loop hides what runs: write the commands out, name all files in one command, or wait with one sleep per call (#36)',
     );
   else out.ask.push(`${marks.join(', ')} hides what runs: confirm`);
 }
@@ -4121,7 +4348,7 @@ function freePaths(cmd, env) {
   }
   if (LAUNCHERS.has(p)) {
     const plan = launcherPlan(cmd, env);
-    return plan.inner !== undefined || plan.ok === true ? [] : null;
+    return plan.notFree !== true && (plan.inner !== undefined || plan.ok === true) ? [] : null;
   }
   const reads = isFreeReader(cmd);
   if (reads !== null) return reads ? [] : null;
@@ -4435,7 +4662,10 @@ function scriptNameRule(cmd, env) {
       .split(/[^\p{L}\p{N}_./-]+/u)
       .some((word) => REPO_SCRIPT.test(word) && fileOf(word, env.root) === file),
   );
-  const asks = names.find((name) => !SAFE_SCRIPT.test(name));
+  // `node` with the words of `new:resource` passes under that name; another name of the same file still asks.
+  const own = cmd.program === 'node' && cmd.head === 'node' && !isFed(cmd, env) && env.fetched !== true;
+  const form = own && isResourceForm(cmd.args.slice(1));
+  const asks = names.find((name) => !SAFE_SCRIPT.test(name) && !(form && name === 'new:resource'));
   if (asks === undefined) return null;
   const safe = names.find((name) => SAFE_SCRIPT.test(name));
   const text = `${cmd.program} ${typed} is what pnpm ${printable(asks)} starts, and that is not a script the guard knows by name: confirm`;
@@ -4510,6 +4740,26 @@ function isTestRunner(cmd) {
   );
 }
 
+/** Whether `eslint` gets a path as its formatter: it loads that file. It takes no shortened option name. @param {string[]} words */
+function loadsFormatter(words) {
+  return words.some((word, i) => {
+    const attached = /^(?:--format|-f)=(.*)$/s.exec(word)?.[1];
+    const next = word === '--format' || word === '-f' ? words[i + 1] : '';
+    return /[/\\]/.test(attached ?? next ?? '');
+  });
+}
+
+/** The checks of its own files: `pnpm typecheck`, and `eslint` and `prettier --check` through `pnpm exec`. @param {Cmd} cmd */
+function isTesterCheck({ head, args }) {
+  if (head !== 'pnpm' || args.some(expands)) return false;
+  const [first, tool = '', ...rest] = args.map((w) => w.t);
+  if (first === 'typecheck') return args.length === 1;
+  if (first !== 'exec' || !['eslint', 'prettier'].includes(tool)) return false;
+  if (devToolReason(tool, args.slice(2)) !== null || (tool === 'eslint' && loadsFormatter(rest))) return false;
+  const dashes = rest.indexOf('--');
+  return tool === 'eslint' || rest.slice(0, dashes < 0 ? rest.length : dashes).includes('--check');
+}
+
 /** Whether every place a path leads to is in the test paths. @param {string} text @param {Env} env */
 const isTestFile = (text, env) => fromRoot(resolved(text, env).real, env).every(inTestPath);
 
@@ -4568,7 +4818,7 @@ function testerViolation(cmd, env) {
   if (cmd.assigns.length > 0 || cmd.wrappers.length > 0) return 'env assignments and wrappers are not allowed';
   if (cmd.outs.some((w) => !SAFE_TARGETS.has(w.t)) && !inTests(cmd.outs, env))
     return 'output redirects only go to a test path';
-  if (readViolation(cmd) === null || isTestRunner(cmd)) return null;
+  if (readViolation(cmd) === null || isTestRunner(cmd) || isTesterCheck(cmd)) return null;
   if (['mkdir', 'cp', 'mv', 'rm'].includes(cmd.program)) {
     const words = [...cmd.args.filter((w) => !w.t.startsWith('-')), ...writeTargets(cmd).targets];
     return inTests(words, env) ? null : `${cmd.program} only on paths inside the test paths`;

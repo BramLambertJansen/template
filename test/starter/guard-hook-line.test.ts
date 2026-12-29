@@ -13,6 +13,7 @@ import {
   AFTER,
   ALLOWED,
   FREE,
+  IN_PLACE,
   NAMED_VARIABLE,
   NOT_AFTER,
   NOT_ON_THE_LIST,
@@ -97,6 +98,50 @@ describe('one line when nothing differs', () => {
   test('starter-guard-commands/AC-22: control, the same environment with a changed lefthook.yml asks', () => {
     const differs = withDiffers(['lefthook.yml']);
     expect(judge('git status && git commit -m x', differs).ask).toContain(askText('commit', 'lefthook.yml'));
+  });
+});
+
+const IN_PLACE_TEXT = 'sed changes a file from the command line here: use Edit, or Write for the whole file (#36)';
+
+describe('sed in place on one line with a commit', () => {
+  test.each(IN_PLACE)('starter-guard-commands/AC-22: `%s` is refused since guard-fewer-questions (#36)', (command) => {
+    expect(judge(command, same).deny).toStrictEqual([IN_PLACE_TEXT]);
+  });
+});
+
+// Spec guard-fewer-questions: what newly passes is on no free list. One command of each kind that passes by itself.
+const NEWLY_PASSING = [
+  'node -v',
+  'pnpm -v',
+  'mise ls',
+  'mise which node',
+  'cut -c1 src/a.ts',
+  'sort src/a.ts',
+  'uniq src/a.ts',
+  'tr a b < src/a.ts',
+  'pnpm new:resource customers --roles user',
+  'pnpm test:unit test/a.test.ts',
+  'pnpm exec prettier --write src/a.ts',
+];
+const BEFORE = [
+  ['commit', 'git commit -m x'],
+  ['push', 'git push origin HEAD'],
+] as const;
+
+describe('a command that newly passes, in front of a commit or push', () => {
+  test.each(BEFORE.flatMap(([sub, git]) => NEWLY_PASSING.map((command) => [command, git, sub] as const)))(
+    'guard-fewer-questions/AC-23: `%s && %s` is refused (#35)',
+    (command, git, sub) => {
+      expect(judge(`${command} && ${git}`, same).deny).toContain(lineText(sub));
+    },
+  );
+
+  test.each([
+    'pnpm test:unit && git commit -m x',
+    'pnpm exec vitest run a && git commit -m x',
+    'prettier --check a && git commit -m x',
+  ])('guard-fewer-questions/AC-28: `%s` passes', (command) => {
+    expect(judge(command, same)).toStrictEqual(NOTHING);
   });
 });
 

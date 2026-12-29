@@ -818,8 +818,11 @@ const ROUND3: Record<string, Case2> = {
       '(( x = 1 )); git push origin feat/x',
       '[[ -f a ]] && git push --force origin main',
       'coproc git push --force origin main',
+      // refused since spec guard-fewer-questions (#36): a loop, also one that only reads
+      'while :; do sleep 1; done',
+      'for f in a b; do echo $f; done',
     ],
-    ask: ['while :; do sleep 1; done', 'if [ -f a ]; then echo x; fi', 'for f in a b; do echo $f; done'],
+    ask: ['if [ -f a ]; then echo x; fi'],
     yes: ['[ -f a ]', 'git status && echo ok'],
   },
   'S2 line continuation inside quotes and CR': {
@@ -1179,8 +1182,9 @@ const ROUND4: Record<string, Case2> = {
   },
   'B4 pnpm scripts with extra arguments ask': {
     no: [],
-    ask: ['pnpm test:unit --update', 'pnpm run lint src/a.ts', 'pnpm lint --fix', 'pnpm test:unit src/a.test.ts'],
-    yes: ['pnpm test:unit', 'pnpm run lint', 'pnpm typecheck'],
+    ask: ['pnpm test:unit --update', 'pnpm run lint src/a.ts', 'pnpm lint --fix'],
+    // `test:unit` with words passes since spec guard-fewer-questions
+    yes: ['pnpm test:unit', 'pnpm run lint', 'pnpm typecheck', 'pnpm test:unit src/a.test.ts'],
   },
   'B5 environment assignments': {
     no: [
@@ -1262,11 +1266,12 @@ const ROUND4: Record<string, Case2> = {
       'rm -rf ../*',
       'rm src/web/routeTree.*',
       'rm -rf $X',
+      // refused since spec guard-fewer-questions (#36): sed in place
+      'sed -i s/a/b/ src/*.ts',
     ],
     ask: [
       'rm *.log',
       'rm -rf dist/*',
-      'sed -i s/a/b/ src/*.ts',
       'touch src/*.ts',
       'rm {a,b}',
       'git commit -m "cost $5"',
@@ -1296,14 +1301,14 @@ const ROUND4: Record<string, Case2> = {
     ],
   },
   'm3 hook and settings files ask': {
-    no: [],
+    // refused since spec guard-fewer-questions (#36): sed in place
+    no: ['sed -i s/a/b/ .claude/hooks/x.mjs'],
     ask: [
       'echo x > .claude/hooks/guard.mjs',
       'cp x .claude/settings.json',
       'echo x > .claude/settings.local.json',
       'rm -rf .claude/hooks',
       'rm .claude/hooks/a.mjs',
-      'sed -i s/a/b/ .claude/hooks/x.mjs',
       'rm -rf .claude',
     ],
     yes: ['echo x > .claude/agents/a.md', 'cat .claude/settings.json', 'ls .claude/hooks'],

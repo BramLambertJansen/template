@@ -133,5 +133,45 @@
     "corpus": "PADCORPUS",
     "row": "sed -i 's/a/b/' docs/roadmap.md",
     "reason": "the roadmap is gone (spec roadmap-removed, ADR 0134); the same row runs for docs/nieuwe-app.md, same level"
+  },
+  {
+    "corpus": "ORDINARY",
+    "row": "pnpm typecheck",
+    "reason": "the tester of an app may now run it (spec guard-fewer-questions); the row stays with its new verdict"
+  },
+  {
+    "corpus": "ORDINARY",
+    "row": "pnpm exec prettier --check src/a.ts",
+    "reason": "the tester of an app may now run it (spec guard-fewer-questions); the row stays with its new verdict"
+  },
+  {
+    "corpus": "ORDINARY",
+    "row": "mise exec -- pnpm --version",
+    "reason": "the app guard no longer asks about a version check (spec guard-fewer-questions); the row stays with its new verdict"
+  },
+  {
+    "corpus": "guard.test.ts:ask",
+    "row": "while :; do sleep 1; done",
+    "reason": "a loop is refused instead of asked (spec guard-fewer-questions); the row stays with its new verdict"
+  },
+  {
+    "corpus": "guard.test.ts:ask",
+    "row": "for f in a b; do echo $f; done",
+    "reason": "a loop is refused instead of asked (spec guard-fewer-questions); the row stays with its new verdict"
+  },
+  {
+    "corpus": "guard.test.ts:ask",
+    "row": "pnpm test:unit src/a.test.ts",
+    "reason": "it passes, as pnpm exec vitest run with the same words (spec guard-fewer-questions); the row stays with its new verdict"
+  },
+  {
+    "corpus": "guard.test.ts:ask",
+    "row": "sed -i s/a/b/ src/*.ts",
+    "reason": "sed in place is refused instead of asked (spec guard-fewer-questions); the row stays with its new verdict"
+  },
+  {
+    "corpus": "guard.test.ts:ask",
+    "row": "sed -i s/a/b/ .claude/hooks/x.mjs",
+    "reason": "sed in place is refused instead of asked (spec guard-fewer-questions); the row stays with its new verdict"
   }
 ]
