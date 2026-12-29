@@ -19,7 +19,7 @@ Verbatim from `docs/framework.md`; on a difference the rulebook wins.
 - **R-WEB-04** Forms through `<Form>`/`<FormField>` with a shared zod schema, validate on leaving a field and then while typing, the submit button off while submitting, server errors through `setError`; loading, empty, error through `<AsyncView>` (fw)
 - **R-UI-04** In `features/`, `routes/` and `src/core/web/account` only layout classes or `Stack`/`Inline`; no colours, arbitrary values, `!`, `dark:`, `style`. In `src/core/web/ui` and `src/web/ui`: no arbitrary values, hex/oklch, `!`, `dark:` or fixed `style`; sizes through a token and `@theme`/`@utility` (rails/klassen-kit) (AGENTS, rules, spec app-thema)
 - **R-UI-05** No raw `<button> <input> <select> <textarea> <dialog> <a>` outside `src/core/web/ui` and `src/web/ui`; no hex colours outside tokens; `outline-none` only with `focus-visible:ring-*`; one `scanAxe(page)` without exceptions (fw)
-- **R-WEB-05** All visible text in `src/web/copy`, Dutch according to the word list, also zod messages; `src/web/copy/errors.ts` is `Record<ErrorCode, string>` (app codes added); the base error texts and the texts of kit screens are in `src/core/web/copy`; an app overrides them through `overrideTexts` in `src/web/copy`; a per-format difference through one shared hook (fw, 0124)
+- **R-WEB-05** All visible text in the language sets, following the word list of its language, also zod messages; the texts of an app are in `src/web/copy`; `src/web/copy/errors.ts` is `Record<ErrorCode, string>` (app codes added); the base error texts and the texts of kit screens are in `src/core/web/copy`; an app overrides them through `overrideTexts` in `src/web/copy`; a per-format difference through one shared hook (fw, 0124)
 - **R-CODE-07** Amounts in whole cents (`Cents`); time `timestamptz`/ISO string; formatting only through `lib/format.ts`; limits only from `limits.ts` (a CHECK with the same value gets an equality test) (0040)
 - **R-WEB-07** Screen work is done after `pnpm ui:check` (375 and 1280 px, axe); a feature follows `docs/gouden-pad.md` (dod)
 - **R-UI-06** WCAG 2.2 AA, responsive with breakpoints and container queries, `prefers-reduced-motion`, one focus ring and a touch target of 44 px (never switch off), a contrast test per recipe variant (fw)
@@ -30,7 +30,7 @@ How (not a norm):
 
 - `src/core/web` (base kit, `AsyncView`, `Form`, API and auth client, tokens) belongs to the template; the app imports through `src/web/ui` (barrel) and `src/web/lib/api.ts`. You derive a variant in `src/web/ui` from the base and variant map of core; examples on `/design-system`.
 - Route: a file route in `routes/`. On a 401 from the API to the login screen. `queries.ts` holds the key factory, hooks and mutations.
-- Styling: layout utilities as a plain string (flex, grid, gap, padding, width); colour, radius, shadow and typography from components (`Text`, `Heading`); the rail `klassen` in `eslint.config.js` enforces it. In the kit itself (`src/core/web/ui`, `src/web/ui`) the rail `klassen-kit` (`rails/eslint/klassen-kit.mjs`) stops arbitrary values, `!`, `dark:` and fixed `style`; a new size becomes a token with a class in `src/core/web/styles/`. Word list: "Annuleren", not "Annuleer". Touch target and focus ring are in the recipes (R-UI-06).
+- Styling: layout utilities as a plain string (flex, grid, gap, padding, width); colour, radius, shadow and typography from components (`Text`, `Heading`); the rail `klassen` in `eslint.config.js` enforces it. In the kit itself (`src/core/web/ui`, `src/web/ui`) the rail `klassen-kit` (`rails/eslint/klassen-kit.mjs`) stops arbitrary values, `!`, `dark:` and fixed `style`; a new size becomes a token with a class in `src/core/web/styles/`. Word lists per language: "Sign in", not "Login" (`src/web/copy/word-list-en.test.ts`); "Annuleren", not "Annuleer" (`src/web/copy/woordenlijst.test.ts`). Touch target and focus ring are in the recipes (R-UI-06).
 - A test of the template demands no content that an app may replace: copy, navigation items, sample themes. Test the structure
   (role, count, presence) or make your own fixture; otherwise an app that removes the samples gets a red gate (lesson #983).
 
@@ -51,8 +51,8 @@ login screen, the account list, the invitation screen, the own account and the e
 `src/web/features/*` with routes in `src/web/routes` (`_app` = the logged-in layout with guard), Table, Select, PageHeader, Notice and
 QrCode in the kit. Example of a screen through all layers: `docs/gouden-pad.md`.
 `pnpm check:catalogus` discovers UI from both UI folders and demands barrel exports, reachable examples and finite
-string variants; no exceptions. The same source index is in `feiten.mjs componenten` and on `/design-system` (R-UI-07). The word list test
-`src/web/copy/woordenlijst.test.ts`.
+string variants; no exceptions. The same source index is in `feiten.mjs componenten` and on `/design-system` (R-UI-07). The word list tests
+`src/web/copy/word-list-en.test.ts` and `woordenlijst.test.ts`; `test/ui/visible-text.test.ts` refuses a text written in a screen.
 `scanAxe` without exceptions: two lint rules (axe import and axe exception in `eslint.config.js`) stop them.
 Toast use is in `docs/gouden-pad.md`; `ToastProvider` renders the notices itself (no own `Toaster`); use the existing `useToast` API.
 Lite fixes without a document, other functional UI with a brief; route and roles: framework §8 (R-WORK-03, R-WORK-18).

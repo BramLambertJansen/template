@@ -45,7 +45,7 @@ writing; if a target already exists, nothing is written.
    with main gets no CI: solve that first). Then `pnpm schema:from-ci` takes the snapshot and `src/api/db/schema.ts` from
    its log; read their diff, then commit and push them. When it refuses, do what it says or stop and say so; never write
    the three files by hand.
-4. **Permission** and **error code**: `src/shared/permissions.ts`, `src/shared/errors.ts`, text in `src/web/copy/errors.ts`.
+4. **Permission** and **error code**: `src/shared/permissions.ts`, `src/shared/errors.ts`, text in `src/web/copy/errors.ts` (in the language of the app, `APP_LANGUAGE` in `src/shared/app.ts`).
 5. **Contract** (zod, `.strict()`): `src/shared/contracts/<name>.ts`, included in `src/shared/contracts/index.ts`. GET and
    DELETE fields only `z.string()`, `z.enum()`, string `z.literal()`, `z.coerce.number()` or `z.stringbool()`, and the
    first path segment is never `health`, `ready`, `auth`, `dev`, a parameter or `*`; otherwise `defineContract` or
@@ -58,7 +58,7 @@ writing; if a target already exists, nothing is written.
    and makes `q` fit for `ilike` with `containsPattern`, both from `#core/api/route/list-query.ts`.
 8. **Queries** (key factory with the search in the key, hooks, `placeholderData`, mutations that invalidate):
    `src/web/features/<name>/queries.ts`.
-9. **Screen** with kit components from `src/web/ui` and texts from `src/web/copy/ui.ts`: `src/web/features/<name>/`. A list
+9. **Screen** with kit components from `src/web/ui` and texts from `src/web/copy/ui.ts`, in the language of the app: `src/web/features/<name>/`. A list
    with search and sorting in the search params uses `defineListSearch`, `useListSearch`, `uniqueById` and `ListToolbar`;
    a list with "Meer laden" is `DataTable` with `loadMore` inside `AsyncView` with `refresh` (shape:
    `src/web/features/files/files-page.tsx`). A plain `Table` only for a fixed table without pagination.

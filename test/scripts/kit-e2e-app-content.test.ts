@@ -2,6 +2,8 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, test } from 'vitest';
+import { uiTextSets } from '#core/web/copy/ui.ts';
+import { APP_LANGUAGE } from '#shared/app.ts';
 import { plan } from '../../scripts/kit/starter-assemble.mjs';
 import { inTemplate } from '../../scripts/kit/template-release.mjs';
 import { errorTexts } from '../../src/web/copy/errors.ts';
@@ -16,6 +18,18 @@ import {
 } from './helpers/e2e-app-content.ts';
 
 const REPO = path.join(import.meta.dirname, '../..');
+
+// The made-up sources below write texts from the sets in force, so they hold in either language of the app.
+const APP_ERROR = errorTexts.ALREADY_EXISTS;
+const TITLE = copy.dashboard.title;
+const LINK = copy.nav.dashboard;
+// Fixed texts of core: one that the app does not have, and one that it also has.
+const CORE_ONLY = uiTextSets[APP_LANGUAGE].openMenu;
+const SHARED = uiTextSets[APP_LANGUAGE].visibilityToggle;
+const EXAMPLE = copy.accounts.title;
+
+const quoted = (text: string): string => JSON.stringify(text);
+const pattern = (text: string, end = ''): string => `/^${text.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&')}${end}/`;
 
 interface KitSources {
   readonly e2e: readonly (readonly [file: string, text: string])[];
@@ -68,30 +82,34 @@ describe('the kit specs in e2e/', () => {
   test.each([
     [
       'an h1 locator',
-      "page.getByRole('heading', { level: 1, name: 'Dashboard' });",
-      "heading locator with the app text 'Dashboard'",
+      `page.getByRole('heading', { level: 1, name: ${quoted(TITLE)} });`,
+      `heading locator with the app text '${TITLE}'`,
     ],
     [
       'a heading locator without a level',
-      "page.getByRole('heading', { name: 'Dashboard' });",
-      "heading locator with the app text 'Dashboard'",
+      `page.getByRole('heading', { name: ${quoted(TITLE)} });`,
+      `heading locator with the app text '${TITLE}'`,
     ],
-    ['a text of the app', "page.getByText('Dit bestaat al.');", "literal that only the app writes: 'Dit bestaat al.'"],
-    ['a link locator', "nav.getByRole('link', { name: 'Dashboard' });", "link locator with the menu text 'Dashboard'"],
+    ['a text of the app', `page.getByText(${quoted(APP_ERROR)});`, `literal that only the app writes: '${APP_ERROR}'`],
+    [
+      'a link locator',
+      `nav.getByRole('link', { name: ${quoted(LINK)} });`,
+      `link locator with the menu text '${LINK}'`,
+    ],
     [
       'a heading locator with a regular expression',
-      "page.getByRole('heading', { level: 1, name: /^Dashboard/ });",
-      "heading locator with the app text 'Dashboard'",
+      `page.getByRole('heading', { level: 1, name: ${pattern(TITLE)} });`,
+      `heading locator with the app text '${TITLE}'`,
     ],
     [
       'a link locator with a regular expression',
-      "nav.getByRole('link', { name: /^Dashboard/ });",
-      "link locator with the menu text 'Dashboard'",
+      `nav.getByRole('link', { name: ${pattern(LINK)} });`,
+      `link locator with the menu text '${LINK}'`,
     ],
     [
       'a text of the app as a regular expression',
-      'page.getByText(/^Dit bestaat al\\.$/);',
-      "literal that only the app writes: 'Dit bestaat al.'",
+      `page.getByText(${pattern(APP_ERROR, '$')});`,
+      `literal that only the app writes: '${APP_ERROR}'`,
     ],
   ])('kit-app-parts/AC-90: the scan names file and line of %s', (_what, line, message) => {
     if (!inTemplate(REPO)) return;
@@ -102,22 +120,21 @@ describe('the kit specs in e2e/', () => {
 
   test.each([
     ['the title from copy', "page.getByRole('heading', { level: 1, name: copy.designSystem.title });"],
-    ['a fixed text of core', "page.getByRole('button', { name: 'Profielmenu' });"],
+    ['a fixed text of core', `page.getByRole('button', { name: ${quoted(CORE_ONLY)} });`],
     // Also a text of the app, so only core's ui.ts lets it pass.
-    ['a fixed text that the app also has', "page.getByRole('button', { name: 'Wachtwoord tonen' });"],
-    ['a heading of an example in a section', "section.getByRole('heading', { name: 'Accounts' });"],
-    ['a heading of another level', "page.getByRole('heading', { level: 2, name: 'Accounts' });"],
-    ['a heading without a level and no app text', "page.getByRole('heading', { name: 'Kaarttitel' });"],
-    ['a heading regular expression of no app text', "page.getByRole('heading', { name: /^Kaarttitel/ });"],
-    ['a link regular expression outside the menu', "nav.getByRole('link', { name: /^Accounts/ });"],
-    ['a regular expression of a fixed text', 'page.getByText(/^Profielmenu/);'],
+    ['a fixed text that the app also has', `page.getByRole('button', { name: ${quoted(SHARED)} });`],
+    ['a heading of an example in a section', `section.getByRole('heading', { name: ${quoted(EXAMPLE)} });`],
+    ['a heading of another level', `page.getByRole('heading', { level: 2, name: ${quoted(EXAMPLE)} });`],
+    ['a heading without a level and no app text', "page.getByRole('heading', { name: 'Card title' });"],
+    ['a heading regular expression of no app text', "page.getByRole('heading', { name: /^Card title/ });"],
+    ['a link regular expression outside the menu', `nav.getByRole('link', { name: ${pattern(EXAMPLE)} });`],
+    ['a regular expression of a fixed text', `page.getByText(${pattern(CORE_ONLY)});`],
   ])('kit-app-parts/AC-90: the scan passes %s', (_what, line) => {
     if (!inTemplate(REPO)) return;
     const { texts } = kitSources();
-    // The counter-examples lean on these two: a text of the app that kit code also writes.
-    expect(['Accounts', 'Wachtwoord tonen'].every((text) => texts.copy.has(text) && texts.kitWritten.has(text))).toBe(
-      true,
-    );
+    // The counter-examples lean on these: texts of the app that kit code also writes, and one the app does not have.
+    expect([EXAMPLE, SHARED].every((text) => texts.copy.has(text) && texts.kitWritten.has(text))).toBe(true);
+    expect([texts.copy.has(CORE_ONLY), texts.kitWritten.has(CORE_ONLY)]).toEqual([false, true]);
 
     expect(appContent('e2e/x.spec.ts', `${line}\n`, texts)).toStrictEqual([]);
   });
