@@ -174,8 +174,12 @@ new password or factor. No automatic retry. Recovery is making the change again,
   (`internalAdapter.updateUser`), not via `/update-user`: that also accepts `image` and does not know our limits (OV-2).
 - **Password** via `changePassword` (checks the current one; revoking other sessions is mandatory, framework §6); errors via `authErrorCode`.
 - **Sessions** via own routes and `ctx.services.sessions` (`internalAdapter.listSessions`/`deleteSession`; `/list-sessions` sends tokens to
-  the browser, OV-3). The list leaves out sessions older than `SESSION_ABSOLUTE_SECONDS` (`authGateway.getSession` already refuses those). `device`:
-  short description from the user agent ("Firefox op Windows"), parser without a dependency.
+  the browser, OV-3). The list leaves out sessions older than `SESSION_ABSOLUTE_SECONDS` (`authGateway.getSession` already refuses those).
+- **`device` holds no word of a language** (OV-17, OV-18; spec [ui-language](ui-language.md), point 11). `describeDevice`, a parser without a
+  dependency, gives `<browser>, <system>`, for example `Firefox, Windows`, or `null` when it does not recognise both. Contract:
+  `z.string().nullable()`. Both names come only from the fixed lists in `src/core/api/auth/user-agent.ts` (`Edge`, `Opera`, `Firefox`, `Chrome`,
+  `Safari`; `Windows`, `Android`, `iOS`, `macOS`, `Linux`), never from the user agent, so the browser gets no raw user agent (R-AUTH-02).
+  For `null` the web shows its own text `unknownDevice`.
 - **Email**: flow "change-email-confirmation": mail 1 to the old address, then mail 2 to the new one; after step 2 the address is changed and
   `emailVerified` is true. The button on `/email-bevestigen` POSTs to `/api/me/email/bevestigen` (framework §6: GET links confirm with a POST);
   `ctx.services.profile.confirmEmail` calls `auth.api.verifyEmail({ query: { token }, headers })` server-side, without `callbackURL` (no
@@ -207,8 +211,8 @@ n/a — built before this heading was in the template; the shape follows `docs/g
 | Page | title "Mijn account" |
 | Name | section heading "Naam"; field "Naam"; button "Naam opslaan"; success "Je naam is opgeslagen." |
 | Password | section heading "Wachtwoord"; fields "Huidig wachtwoord", "Nieuw wachtwoord", "Nieuw wachtwoord herhalen"; help text "Minstens 12 tekens. Je wordt op je andere apparaten uitgelogd."; button "Wachtwoord wijzigen"; success "Je wachtwoord is gewijzigd. Je andere sessies zijn beëindigd."; mismatch "De wachtwoorden zijn niet gelijk." |
-| Sessions | section heading "Sessies"; columns "Apparaat", "Ingelogd op", "Laatst actief"; label "Dit apparaat"; action "Beëindigen"; button "Alle andere sessies beëindigen"; unknown device "Onbekend apparaat"; hidden column heading "Acties" |
-| End session (ConfirmDialog) | title "Sessie beëindigen?"; text "Het apparaat {apparaat} wordt uitgelogd."; buttons "Beëindigen", "Annuleren"; success "De sessie is beëindigd." |
+| Sessions | section heading "Sessies"; columns "Apparaat", "Ingelogd op", "Laatst actief"; label "Dit apparaat"; action "Beëindigen"; button "Alle andere sessies beëindigen"; unknown device (`device` is `null`) "Onbekend apparaat", in English "Unknown device"; hidden column heading "Acties" |
+| End session (ConfirmDialog) | title "Sessie beëindigen?"; text "Het apparaat {apparaat} wordt uitgelogd.", with the text for an unknown device when `device` is `null`; buttons "Beëindigen", "Annuleren"; success "De sessie is beëindigd." |
 | Other sessions (ConfirmDialog) | title "Alle andere sessies beëindigen?"; text "Je blijft alleen op dit apparaat ingelogd."; buttons "Beëindigen", "Annuleren"; success "Je andere sessies zijn beëindigd." |
 | Email address | section heading "E-mailadres"; current "Huidig e-mailadres: {email}"; field "Nieuw e-mailadres"; button "E-mailadres wijzigen"; success "We hebben een bevestigingslink gestuurd naar {huidig e-mailadres}. Daarna volgt een link naar het nieuwe adres."; same address (client-side, case-insensitive, no request) "Dit is al je e-mailadres." |
 | Mail old address | subject "Bevestig de wijziging van je e-mailadres"; text "Iemand wil het e-mailadres van je account bij {appnaam} wijzigen in {nieuw e-mailadres}. Was jij dat? Bevestig dan met de knop. Was jij het niet? Wijzig direct je wachtwoord."; button "Wijziging bevestigen" |
@@ -321,6 +325,22 @@ n/a — built before this heading was in the template; the shape follows `docs/g
   an earlier request succeeded. Test: `src/web/email-change-mail-failure.test.tsx`
 - **eigen-account/AC-40** — Given `/email-bevestigen` with a token, when "Bevestigen" gets a 500 `INTERNAL_ERROR`, then the same text shows as an alert, neither
   success text shows and the button can be used again. Test: `src/web/email-change-mail-failure.test.tsx`
+- **eigen-account/AC-41** — Given a user agent with a browser and a system from the fixed lists, when `describeDevice` reads it, then it gives exactly
+  `<browser>, <system>`, such as `Firefox, Windows`, `Edge, Windows`, `Safari, iOS` and `Chrome, Android`. Test: `src/core/api/auth/user-agent.test.ts`
+- **eigen-account/AC-42** — Given no user agent, an empty one, one without a known browser and system, one with only a known browser or one with
+  only a known system, when `describeDevice` reads it, then it gives `null`. Test: `src/core/api/auth/user-agent.test.ts`
+- **eigen-account/AC-43** — Given a user agent with markup or other text around a known browser and system, when `describeDevice` reads it, then it
+  gives only the two fixed names; when they stand after the first 512 characters, it gives `null`. Test: `src/core/api/auth/user-agent.test.ts`
+- **eigen-account/AC-44** — Given a session from Firefox on Windows and one without a user agent, when the user calls `GET /api/me/sessions`, then the
+  first has `device` `Firefox, Windows` and the second has the key `device` with the value `null`. Test: `test/api/eigen-account-deel2.int.test.ts`
+- **eigen-account/AC-45** — The contract `sessionItem` accepts a text and `null` for `device`, and refuses an item without `device` or with a value that is
+  neither. Test: `src/core/shared/account/me-sessions.test.ts`
+- **eigen-account/AC-46** — Given a session with `device` `null`, when the list of sessions shows, then the cell of its row holds "Unknown device" with the
+  English set and "Onbekend apparaat" with the Dutch set. Test: `src/core/web/account/own-account/sessions-unknown-device.test.tsx` (new)
+- **eigen-account/AC-47** — Given that session next to the current one, then the accessible name of its button is `revoke` and `unknownDevice` of the set
+  with a space between them, in both languages. Test: `src/core/web/account/own-account/sessions-unknown-device.test.tsx` (new)
+- **eigen-account/AC-48** — Given that session, when the user presses its button, then the text of the dialog is `revokeDialog.description(unknownDevice)` of
+  the set, in both languages. Test: `src/core/web/account/own-account/sessions-unknown-device.test.tsx` (new)
 
 ## Edge cases
 
@@ -353,6 +373,10 @@ n/a — built before this heading was in the template; the shape follows `docs/g
 | Two reset links of one account used at the same moment | accepted (OV-14): both can succeed, the last password counts; no session and no link stays | — |
 | Wrong code or wrong password on a session that is due for its refresh | the session is refreshed, its strength does not change | `INVALID_CODE` / `INVALID_PASSWORD` (Better Auth) |
 | Ending what was open fails after the change | change stays, error to the caller; what is still open: table in "Ending what was open" | 500 or `INTERNAL_ERROR` |
+| Only the browser or only the system is recognised | unknown, as before: `device` is `null` (AC-42) | — |
+| Two sessions with an unknown device | two rows and buttons with the same name, as before; the times tell them apart | — |
+| A tab from before the update asks the updated API | an unknown device has an empty cell and "null" in the name of its button until a reload; ending the session works, because it goes by ID | — |
+| A new tab asks an API from before the update, for example after a rollback | the row shows the Dutch text of that API; nothing fails | — |
 | Session expires while filling in | to `/login` with a message, then back to `/account` | `UNAUTHENTICATED` |
 | An update of Better Auth adds, renames or removes an endpoint | AC-31 is red until someone puts it on a list; the update does not land unseen | — |
 | An app needs a closed endpoint (such as social login) | core is closed for an app: a template change with an ADR (R-AUTH-01) | — |
@@ -395,6 +419,20 @@ n/a — built before this heading was in the template; the shape follows `docs/g
   decision of spec [mail-outbox](mail-outbox.md) (OV-13) to these mails, and that spec now refers here.
   - `test/auth/harness.ts`: `TestAppOptions` gets `smtpUrl`, without it `SMTP_URL`. No existing test changes.
   - Changelog fragment with "Bij een update": an app that calls `/api/auth/change-email` itself handles a 500 `INTERNAL_ERROR`.
+- **Device without words (AC-41 to AC-48):** `src/core/api/auth/user-agent.ts`, the type `device: string | null` in `src/core/api/auth/profile.ts`,
+  `src/core/shared/account/contracts.ts`, and the cell and the button name in `src/core/web/account/own-account/sessions-section.tsx` (the
+  dialog already falls back to `unknownDevice`). Ultra: a path of `src/core/api/auth`. No migration, permission, route, error code, new text
+  or dependency. No ADR: no login method, session rule or provider changes.
+  - Abuse: the user agent is input that a caller chooses. The limit of 512 characters, the fixed names and "never raw to the browser" stay; a
+    caller can still only choose which fixed names their own list shows. The export of spec [privacy](privacy.md) (OV-7) stays raw.
+  - Undo: the value is made per request and stored nowhere, so going back is a revert without a data step.
+  - Update of an app: a Dutch app shows "Firefox, Windows" where it showed "Firefox op Windows". The screen of core needs nothing. An app with
+    its own caller of `/api/me/sessions` handles `null` and no longer looks for " op " or "Onbekend apparaat". An `unknownDevice` that an app
+    overrides now also shows in the list. Changelog fragment with "Bij een update".
+  - Existing tests that change, because the value changes (R-TEST-02): `user-agent.test.ts` (names with a comma, `null`, and the hostile case
+    compares the exact value instead of a length), `user-agent-ios.test.ts` (names with a comma) and `test/api/eigen-account-deel2.int.test.ts`
+    (its own schema takes `null`, and the case on the device). Tests with a made-up `device` such as `Chrome op Windows` stay as they are: to the
+    web it is any text, and `src/web/account-deel2.test.tsx` passing unchanged shows that a known device needs no change in the web.
 - **Session token in JSON:** `authGateway.handler` strips every `token` from JSON responses of `/api/auth/*` (spec `inloggat-dichten`, ADR 0075).
 
 ## Out of scope
@@ -439,6 +477,10 @@ follows `app.export_me()`): a later item under "API contracts" in `docs/english-
   In `src/core/api/auth/mail-outcome.test.ts` a case without `expected`: both kinds of mail match and `skipped` is false.
 - **Mail that cannot be sent, screens (AC-39, AC-40):** guards; the screens already do this. No e2e: the stack of `pnpm ui:check` has a working mail server and e2e
   does not mock; AC-33 to AC-36 cover the API on the real stack.
+- **Device without words (AC-41 to AC-48):** AC-41 to AC-43 are tables with exact values. AC-44 reads the parsed JSON, so that a missing key is not
+  taken for `null`. AC-46 to AC-48 run per language with `accountTextSets.en` and `.nl` through `createAccountWeb`, as
+  `account-page.test.tsx` does; AC-46 writes the two texts out, the other two read the set. No new e2e: the tests of
+  AC-6 in `e2e/eigen-account-deel2.spec.ts` already compare the name in the row, the button and the dialog with each other, for any device.
 - **E2E (`pnpm ui:check`, real stack, CSP on):** AC-1 to AC-11 (mails from Mailpit); axe at 375 and 1280 px for `/account` (also with an open
   `ConfirmDialog`) and `/email-bevestigen`. Better Auth counts per IP and path (locally one IP): `/sign-in/*`, `/change-password` and `/change-email`
   have 3 per 10 s; tests on those paths run serially, the rest signs in via the dev login (server-side, no limit), otherwise they flake.
@@ -475,3 +517,10 @@ follows `app.export_me()`): a later item under "API contracts" in `docs/english-
   mandatory check on every update, and closing stays in one mechanism (ADR 0043 point 3).
 - **OV-16 ✅ decided** — What does the user see when a mail of the email change cannot be sent? The existing text of `INTERNAL_ERROR`, for the request
   (free and taken address alike) and for step 1; no automatic retry and no new text. After a failed step 1 the user requests the change again (owner, 2026-12-26).
+- **OV-17** — How does the API send a device without a word of a language: one text with a comma, or browser and system as two fields that the text
+  set joins ("Firefox op Windows", "Firefox on Windows")? Recommendation: one text. It changes one value in the contract instead of two fields and
+  needs no new text; the price is that a Dutch app loses the word "op". Two fields can still come later. Taken without an answer of the
+  owner, so that deel D2 of [ui-language](ui-language.md) can follow; landing the PR confirms it.
+- **OV-18** — What does the API send for an unknown device: `null`, an empty text or a code such as `unknown`? Recommendation: `null`. The type
+  checker then points out every caller that forgets the case, and no text can be taken for a device name. No transition with both forms, as in
+  OV-10. Taken in the same way.
