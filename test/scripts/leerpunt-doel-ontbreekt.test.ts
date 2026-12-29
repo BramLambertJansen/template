@@ -12,7 +12,7 @@ describe('leerlus-bewijs/AC-13 a missing or deleted target does not crash the jo
 
   // Negative table (rails/negatieve-tabel, lesson #401): the base counts as missing, each row changes one condition.
   test.each([404, 410])(
-    'leerlus-bewijs/AC-13: from status %i another status or no magOntbreken makes it an error again',
+    'leerlus-bewijs/AC-13: from status %i another status or no mayBeMissing makes it an error again',
     (status) => {
       expectNegativeTable({
         base: { status, options: { mayBeMissing: true } },
@@ -22,7 +22,7 @@ describe('leerlus-bewijs/AC-13 a missing or deleted target does not crash the jo
             name: `status ${String(other)} stays an error`,
             change: (b: { status: number; options: { mayBeMissing?: boolean } }) => ({ ...b, status: other }),
           })),
-          { name: 'without magOntbreken it stays an error', change: (b) => ({ ...b, options: {} }) },
+          { name: 'without mayBeMissing it stays an error', change: (b) => ({ ...b, options: {} }) },
         ],
       });
     },

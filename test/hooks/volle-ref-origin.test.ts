@@ -59,7 +59,7 @@ describe('volle-ref-origin: trustedBase without anchor', () => {
   });
 });
 
-describe('volle-ref-origin: ankerVerouderd', () => {
+describe('volle-ref-origin: anchorStale', () => {
   test('anchor A, remote ref B, local branch origin/main on A: still true', () => {
     const { root, a } = repoWithA();
     const b = commit(root, 'scripts/x.mjs', 'b\n');

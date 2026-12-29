@@ -773,7 +773,7 @@ const hard = unsafeCast<(files: unknown[], floor: unknown, excused?: ReadonlySet
 const modified = (filename: string) => ({ filename, status: 'modified' });
 
 describe('land-own-skills/AC-15: what the excused paths lift', () => {
-  test('land-own-skills/AC-15: hardeRedenen leaves an excused path out of the settings reason only', () => {
+  test('land-own-skills/AC-15: hardReasons leaves an excused path out of the settings reason only', () => {
     const excused = new Set([DEBUG]);
 
     expect(hard([modified(DEBUG)], FLOOR, excused)).toStrictEqual([]);
@@ -799,7 +799,7 @@ describe('land-own-skills/AC-15: what the excused paths lift', () => {
     ]);
   });
 
-  test('land-own-skills/AC-15: beoordeelMerge and voorwaarden refuse a listed skill without excused paths', () => {
+  test('land-own-skills/AC-15: judgeMerge and voorwaarden refuse a listed skill without excused paths', () => {
     const target = { repo: REPO, number: 7, head: HEAD };
     const api = fakeApi(world({}));
     const excused = { ...target, excused: new Set([DEBUG]) };

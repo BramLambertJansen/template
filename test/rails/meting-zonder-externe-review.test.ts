@@ -85,9 +85,9 @@ describe('meting without external review: --pr-tabel', () => {
     );
   });
 
-  test('--json has exactly the seven other fields under prTabel', () => {
+  test('--json has exactly the seven other fields under prTable', () => {
     const data: unknown = JSON.parse(prTable(['--json']));
-    expect(field(data, 'prTabel')).toStrictEqual({
+    expect(field(data, 'prTable')).toStrictEqual({
       readPath: 'see pnpm leespad',
       leadTime: 1530,
       reviewRounds: 2,
@@ -117,10 +117,10 @@ const prs = Array.from({ length: 20 }, (_x, i) => ({
 describe('meting without external review: the trend as a function', () => {
   test('meting-trend.mjs no longer exports anything for the external review service', () => {
     expect(Object.keys(trendModule).filter((name) => WORD.test(name))).toStrictEqual([]);
-    expect(Object.keys(trendModule).sort()).toStrictEqual(['echteStap', 'prsUitGh', 'trend', 'trendTekst']);
+    expect(Object.keys(trendModule).sort()).toStrictEqual(['prsFromGh', 'realStep', 'trend', 'trendText']);
   });
 
-  test('trend() gives exactly the measures ciRood and reviewrondes, each with its own notice', () => {
+  test('trend() gives exactly the measures ciRed and reviewRounds, each with its own notice', () => {
     const out = trendModule.trend(prs);
     expect(out.sizes).toStrictEqual({
       ciRed: { last: 2, previous: 0, rose: true },
@@ -131,7 +131,7 @@ describe('meting without external review: the trend as a function', () => {
     expect(out.messages[1]).toMatch(/^let op: reviewrondes rose/);
   });
 
-  test('trendTekst() has a line per other measure and no line for the external review service', () => {
+  test('trendText() has a line per other measure and no line for the external review service', () => {
     const text = trendModule.trendText(trendModule.trend(prs));
     expectAbsent(text, WORD, FORMS);
     expect(text.split('\n').slice(0, 3)).toStrictEqual([
@@ -183,12 +183,12 @@ describe('meting without external review: pnpm meting --trend as a process', { t
     expect(stdout).toMatch(/^let op: CI-rood rose/m);
   });
 
-  test('--json has exactly ciRood and reviewrondes under trend.maten', () => {
+  test('--json has exactly ciRed and reviewRounds under trend.sizes', () => {
     const data: unknown = JSON.parse(trendCli(['--json']).stdout);
-    const sizes = field(data, 'trend', 'maten');
+    const sizes = field(data, 'trend', 'sizes');
     expect(typeof sizes === 'object' && sizes !== null ? Object.keys(sizes) : []).toStrictEqual([
-      'ciRood',
-      'reviewrondes',
+      'ciRed',
+      'reviewRounds',
     ]);
   });
 

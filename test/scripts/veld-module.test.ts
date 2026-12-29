@@ -32,12 +32,12 @@ type Field = (value: unknown, key: string) => unknown;
 async function load(): Promise<Field> {
   expect(existsSync(MODULE), 'scripts/kit/veld.mjs exists').toBe(true);
   const mod: unknown = await import(pathToFileURL(MODULE).href);
-  const loaded = unsafeCast<{ fieldOf: Field }>(mod, 'veld.mjs exports veld');
-  expect(typeof loaded.fieldOf, 'veld.mjs exports a function veld').toBe('function');
+  const loaded = unsafeCast<{ fieldOf: Field }>(mod, 'veld.mjs exports fieldOf');
+  expect(typeof loaded.fieldOf, 'veld.mjs exports a function fieldOf').toBe('function');
   return loaded.fieldOf;
 }
 
-describe('open point D #1316: shared veld() behavior', () => {
+describe('open point D #1316: shared fieldOf() behavior', () => {
   test('an own key of an object is returned', async () => {
     const field = await load();
     expect(field({ a: 1, b: 'x' }, 'b')).toBe('x');
@@ -87,37 +87,37 @@ describe('open point D #1316: shared veld() behavior', () => {
     ]);
   });
 
-  test('leerpunt.mjs still exports veld, and it behaves the same', async () => {
+  test('leerpunt.mjs still exports fieldOf, and it behaves the same', async () => {
     const shared = await load();
     const mod: unknown = await import(pathToFileURL(path.join(REPO, 'scripts/kit/leerpunt.mjs')).href);
-    const exported = unsafeCast<{ fieldOf: Field }>(mod, 'leerpunt.mjs exports veld');
+    const exported = unsafeCast<{ fieldOf: Field }>(mod, 'leerpunt.mjs exports fieldOf');
     expect(exported.fieldOf({ a: 1 }, 'a')).toBe(1);
     expect(exported.fieldOf({}, 'toString')).toBeUndefined();
     expect(exported.fieldOf, 'one shared definition, re-exported').toBe(shared);
   });
 });
 
-describe('open point D #1316: no script defines its own veld (structure)', () => {
-  test.each(SCRIPTS)('%s has no function veld( and uses the shared module', (file) => {
+describe('open point D #1316: no script defines its own fieldOf (structure)', () => {
+  test.each(SCRIPTS)('%s has no function fieldOf( and uses the shared module', (file) => {
     const source = readFileSync(path.join(REPO, file), 'utf8');
-    expectAbsent(source, /function\s+veld\s*\(/, {
-      recognizes: ['function veld(waarde, sleutel) {', 'export function veld('],
+    expectAbsent(source, /function\s+fieldOf\s*\(/, {
+      recognizes: ['function fieldOf(waarde, sleutel) {', 'export function fieldOf('],
     });
     expect(source, `${file} refers to ./veld.mjs`).toMatch(/from\s+'\.\/veld\.mjs'/);
   });
 
   // nieuwe-app.mjs is the one exception: it runs alone in ~/setup before the clone and imports only `node:` modules
   // (nieuwe-app-script/AC-1), so it keeps its own copy and must not import the shared module.
-  test('nieuwe-app.mjs keeps its own veld and does not import the shared module', () => {
+  test('nieuwe-app.mjs keeps its own fieldOf and does not import the shared module', () => {
     const source = readFileSync(path.join(REPO, 'scripts/kit/nieuwe-app.mjs'), 'utf8');
-    expect(source).toMatch(/function\s+veld\s*\(/);
-    expectAbsent(source, /from\s+'\.\/veld\.mjs'/, { recognizes: ["import { veld } from './veld.mjs';"] });
+    expect(source).toMatch(/function\s+fieldOf\s*\(/);
+    expectAbsent(source, /from\s+'\.\/veld\.mjs'/, { recognizes: ["import { fieldOf } from './veld.mjs';"] });
   });
 
-  test('no script under scripts/kit defines its own veld, except nieuwe-app.mjs', () => {
+  test('no script under scripts/kit defines its own fieldOf, except nieuwe-app.mjs', () => {
     const own = readdirSync(path.join(REPO, 'scripts/kit'))
       .filter((name) => name.endsWith('.mjs') && name !== 'veld.mjs' && name !== 'nieuwe-app.mjs')
-      .filter((name) => /function\s+veld\s*\(/.test(readFileSync(path.join(REPO, 'scripts/kit', name), 'utf8')));
+      .filter((name) => /function\s+fieldOf\s*\(/.test(readFileSync(path.join(REPO, 'scripts/kit', name), 'utf8')));
     expect(own).toStrictEqual([]);
   });
 

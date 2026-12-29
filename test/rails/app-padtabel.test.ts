@@ -32,7 +32,7 @@ describe('app-padtabel/AC-1 merging without and with an app row', () => {
     expect(together(OLD.raw, null)).toEqual(OLD.raw);
   });
 
-  test('app-padtabel/AC-1: padNiveau gives voorReview and besluit-pr on payments/x.ts, with payments/** as the source', async () => {
+  test('app-padtabel/AC-1: pathLevel gives voorReview and besluit-pr on payments/x.ts, with payments/** as the source', async () => {
     const together = (await loadCombined())(RAW, APP_PAYMENTS);
 
     expect(pathLevel('payments/x.ts', together)).toEqual({
@@ -225,7 +225,7 @@ describe('app-padtabel/AC-3 an app row never loosens anything when read', () => 
 });
 
 describe('app-padtabel/AC-5 without an app file nothing changes', () => {
-  test('app-padtabel/AC-5: padNiveau per path from git ls-files is equal with and without samengevoegd(ruw, null)', async () => {
+  test('app-padtabel/AC-5: pathLevel per path from git ls-files is equal with and without samengevoegd(ruw, null)', async () => {
     const together = (await loadCombined())(real(), null);
     const files = execFileSync('git', ['ls-files'], { cwd: REPO, encoding: 'utf8' }).split('\n').filter(Boolean);
 
@@ -235,7 +235,7 @@ describe('app-padtabel/AC-5 without an app file nothing changes', () => {
     ).toEqual([]);
   });
 
-  test('app-padtabel/AC-5: afgeleid and codeownersTekst are equal with and without samengevoegd(ruw, null)', async () => {
+  test('app-padtabel/AC-5: afgeleid and codeownersText are equal with and without samengevoegd(ruw, null)', async () => {
     const together = (await loadCombined())(real(), null);
     const owner = firstApprover(real()) ?? '';
 
@@ -307,7 +307,7 @@ describe('app-padtabel/AC-6 role gate on .claude/gates.app.json', () => {
   );
 });
 
-describe('app-padtabel/AC-9 loadConfig(tekst, appTekst)', () => {
+describe('app-padtabel/AC-9 loadConfig(tekst, appText)', () => {
   const GATES = JSON.stringify(RAW);
   const APP = JSON.stringify(APP_PAYMENTS);
 
@@ -319,7 +319,7 @@ describe('app-padtabel/AC-9 loadConfig(tekst, appTekst)', () => {
     expect(config.voorReview).not.toContain('payments/**');
   });
 
-  test('app-padtabel/AC-9: loadConfig(tekst, appTekst) merges the app rows into gates, voorReview and kritiek, not into altijdVragen', async () => {
+  test('app-padtabel/AC-9: loadConfig(tekst, appText) merges the app rows into gates, voorReview and kritiek, not into altijdVragen', async () => {
     const load = await loadLoadConfig();
     const config = load(GATES, APP);
     const without = load(GATES);
@@ -336,14 +336,14 @@ describe('app-padtabel/AC-9 loadConfig(tekst, appTekst)', () => {
     });
   });
 
-  test('app-padtabel/AC-9: invalid JSON in appTekst throws', async () => {
+  test('app-padtabel/AC-9: invalid JSON in appText throws', async () => {
     const load = await loadLoadConfig();
 
     expect(() => load(GATES, '{broken')).toThrow();
     expect(() => load(GATES, '')).toThrow();
   });
 
-  test('app-padtabel/AC-9: an appTekst without paden throws (the role gate fails closed)', async () => {
+  test('app-padtabel/AC-9: an appText without paden throws (the role gate fails closed)', async () => {
     const load = await loadLoadConfig();
 
     expect(() => load(GATES, '{}')).toThrow();
@@ -374,7 +374,7 @@ describe('app-padtabel/AC-9 loadConfig(tekst, appTekst)', () => {
 });
 
 describe('app-padtabel/AC-11 CODEOWNERS from the merged object', () => {
-  test('app-padtabel/AC-11: codeownersTekst on the merged object holds the app row with the owner', async () => {
+  test('app-padtabel/AC-11: codeownersText on the merged object holds the app row with the owner', async () => {
     const together = (await loadCombined())(RAW, APP_PAYMENTS);
     const lines = codeownersText(together, 'bram').split('\n');
 

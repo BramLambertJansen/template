@@ -126,7 +126,7 @@ describe('gedragsbaseline/AC-7 recipe and rulebook', () => {
 
   test('gedragsbaseline/AC-7: R-WORK-13 names baseline: and 0107', () => {
     // CHANGED (english-conversion-expand/AC-30): the rulebook id is resolved through ruleId
-    const line = framework.split('\n').find((r) => r.startsWith(`- **${ruleId('R-WERK-13')}**`)) ?? '';
+    const line = framework.split('\n').find((r) => r.startsWith(`- **${ruleId('R-WORK-13')}**`)) ?? '';
     expect(line).not.toBe('');
     expect(line).toContain('baseline:');
     expect(line).toContain('0107');

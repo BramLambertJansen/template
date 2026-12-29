@@ -15,7 +15,7 @@ import { exported } from '../rails/template-repo-kit';
 //              real fetch here.
 //     Evidence and achterhaald take precedence (like `sluitOordeel`); `stappen({ oordeel: 'duplicaat' })` removes
 //     the label.
-const judgeClosing = (...args: unknown[]) => Promise.resolve(exported(check, 'beoordeelSluiting')(...args));
+const judgeClosing = (...args: unknown[]) => Promise.resolve(exported(check, 'judgeClosing')(...args));
 
 const NR = 9;
 const LESSON = { number: 7, labels: [{ name: 'leerpunt' }, { name: 'leerpunt-onvolledig' }] };
@@ -52,7 +52,7 @@ describe('leerlus-bewijs/AC-13 the closing reason comes from the payload', () =>
     { name: 'issue_comment', action: 'created', reason: 'duplicate' },
   ])('leerlus-bewijs/AC-13: $naam $actie with state_reason $reden from the payload', ({ name, action, reason }) => {
     const event = {
-      action: action,
+      action,
       issue: { number: NR, state: 'closed', state_reason: reason, body: '', labels: [{ name: 'leerpunt' }] },
     };
     expect(readEvent(event, name)).toMatchObject({ reason });

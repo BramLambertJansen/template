@@ -107,7 +107,7 @@ export function worktreeCode() {
       }),
     /** @param {boolean} all */
     next: (all) =>
-      once(`volgende:${String(all)}`, async () => {
+      once(`next:${String(all)}`, async () => {
         const { reservedAdrNumbers, readerSections, worktree } = await import('./feiten-secties.mjs');
         const adr = readerSections(worktree, { all, reserved: await reservedAdrNumbers() }).adr();
         return /** @type {{ next: string }} */ (adr).next;

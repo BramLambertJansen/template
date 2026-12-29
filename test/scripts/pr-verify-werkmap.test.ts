@@ -11,7 +11,7 @@ import { gitFixtureEnv } from '../support/git-env.ts';
 const IGNORE = ['.claude/launch.json', '.claude/loop.md', '.claude/output-styles/', '.claude/routines/'];
 const REPO = path.resolve(import.meta.dirname, '../..');
 
-describe('onbekendeWerkmapBestanden: untracked under the list does not count', () => {
+describe('unknownWorktreeFiles: untracked under the list does not count', () => {
   test.each([
     '?? .claude/launch.json',
     '?? .claude/loop.md',
@@ -34,7 +34,7 @@ describe('onbekendeWerkmapBestanden: untracked under the list does not count', (
   });
 });
 
-describe('onbekendeWerkmapBestanden: everything else refuses', () => {
+describe('unknownWorktreeFiles: everything else refuses', () => {
   test.each([
     ['.mcp.json', '?? .mcp.json'],
     ['.claude/commands/deploy.md', '?? .claude/commands/deploy.md'],
@@ -79,7 +79,7 @@ describe('onbekendeWerkmapBestanden: everything else refuses', () => {
   });
 });
 
-describe('onbekendeWerkmapBestanden: a directory prefix matches at the directory boundary', () => {
+describe('unknownWorktreeFiles: a directory prefix matches at the directory boundary', () => {
   test('.claude/routines/x is a file in a subdirectory: passes', () => {
     expect(unknownWorktreeFiles('?? .claude/routines/x\n', IGNORE)).toStrictEqual([]);
   });

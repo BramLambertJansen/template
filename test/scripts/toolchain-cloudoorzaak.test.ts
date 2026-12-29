@@ -55,7 +55,7 @@ function projectDir(pnpmVersion: string, withModules: boolean): string {
   return root;
 }
 
-describe('cloud-toolchain-zelfherstel/AC-11 toolchainProbleem', () => {
+describe('cloud-toolchain-zelfherstel/AC-11 toolchainProblem', () => {
   test.each([
     { name: 'different Node', node: 'v22.22.0', nm: true, text: OLD(NODE_REASON) },
     { name: 'only node_modules gone', node: 'v26.11.1', nm: false, text: OLD(MODULES_REASON) },
@@ -105,7 +105,7 @@ describe('lesson #1087: cloud message names the route for a pin bump on the bran
   });
 });
 
-describe('cloud-toolchain-zelfherstel/AC-11 toolchainProbleemIn', () => {
+describe('cloud-toolchain-zelfherstel/AC-11 toolchainProblemIn', () => {
   test('cloud-toolchain-zelfherstel/AC-11 different pnpm with cloud: true: cause of the cache and no other route', () => {
     const root = projectDir('11.28.5', true);
     const options = { cloud: true, pnpmTimeoutMs: 20_000 };

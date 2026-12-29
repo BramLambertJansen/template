@@ -337,7 +337,7 @@ describe('rolhek-vooraf/AC-3: POSIX classes in a glob', () => {
 // bash (bash does not match `lefthook.ym[a-[:digit:]l]` on `lefthook.yml`); stricter is allowed, never narrower.
 describe('rolhek-vooraf/AC-2 (c): a range followed by a POSIX class gives no internal error', () => {
   test.each(['foo[a-[:digit:]]', 'foo[a-[:alpha:]]', 'foo[!a-[:punct:]]'])(
-    '%s: no throw in zelfladendPatroon',
+    '%s: no throw in selfLoadingPattern',
     (rel) => {
       expect(() => selfLoadingPattern(rel, config.selfLoading ?? [])).not.toThrow();
       expect(selfLoadingPattern(rel, config.selfLoading ?? [])).toBeNull();
@@ -413,7 +413,7 @@ describe('rolhek-vooraf/AC-3 (B2): collating symbol as range start or end', () =
     ['.gi[a-[.z.]]/config', '.git/**'],
     ['.gi[[.a.]-z]/config', '.git/**'],
     ['lefthook.y[a-[.z.]]l', 'lefthook.yml'],
-  ])('zelfladendPatroon(%s) is %s', (rel, expected) => {
+  ])('selfLoadingPattern(%s) is %s', (rel, expected) => {
     expect(selfLoadingPattern(rel, config.selfLoading ?? [])).toBe(expected);
   });
 
@@ -464,7 +464,7 @@ describe('rolhek-vooraf/AC-3: a class with a named part fails closed (reason: ba
   test.each([
     ['.gi[[=t=]]x]/config', '.git/**'],
     ['lefthook.y[[=m=]]q]l', 'lefthook.yml'],
-  ])('zelfladendPatroon(%s) is %s', (rel, expected) => {
+  ])('selfLoadingPattern(%s) is %s', (rel, expected) => {
     expect(selfLoadingPattern(rel, config.selfLoading ?? [])).toBe(expected);
   });
 
@@ -484,7 +484,7 @@ describe('rolhek-vooraf/AC-3: a class with a named part fails closed (reason: ba
   test.each([
     ['.g[[=i=][=z=][t]/config', '.git/**'],
     ['lefthook.y[[=m=][=z=][l]', 'lefthook.yml'],
-  ])('zelfladendPatroon(%s) is %s (the skipped character is the [ of a following part)', (rel, expected) => {
+  ])('selfLoadingPattern(%s) is %s (the skipped character is the [ of a following part)', (rel, expected) => {
     expect(selfLoadingPattern(rel, config.selfLoading ?? [])).toBe(expected);
   });
 
@@ -501,7 +501,7 @@ describe('rolhek-vooraf/AC-3: a class with a named part fails closed (reason: ba
   // Was: points nowhere. Now stricter than bash (owner decision 7 November 2026: a named class fails closed): `ym` plus
   // one arbitrary character up to a later `]` is `lefthook.yml`.
   test.each(['lefthook.ym[[:digit:]]', 'lefthook.ym[[=x=]]', 'lefthook.ym[[=x=]]]'])(
-    'zelfladendPatroon(%s): stricter than bash, points to lefthook.yml',
+    'selfLoadingPattern(%s): stricter than bash, points to lefthook.yml',
     (rel) => {
       expect(selfLoadingPattern(rel, config.selfLoading ?? [])).toBe('lefthook.yml');
     },
@@ -509,7 +509,7 @@ describe('rolhek-vooraf/AC-3: a class with a named part fails closed (reason: ba
 
   // Precision guard: where no one-character reading matches the name, a named part points nowhere.
   test.each(['lefthook.ym[[:digit:]]x', 'lefthook.ym[[=x=]]x', 'lefthook.yz[[=x=]]'])(
-    'zelfladendPatroon(%s) points to nothing',
+    'selfLoadingPattern(%s) points to nothing',
     (rel) => {
       expect(selfLoadingPattern(rel, config.selfLoading ?? [])).toBeNull();
     },
@@ -538,7 +538,7 @@ describe('rolhek-vooraf/AC-3: a malformed named part that swallows the closing ]
     ['.gi[t[:][x:]/config', '.git/**'],
     ['.gi[t[.][x.]/config', '.git/**'],
     ['lefthook.ym[l[=][x=]', 'lefthook.yml'],
-  ])('zelfladendPatroon(%s) is %s', (rel, expected) => {
+  ])('selfLoadingPattern(%s) is %s', (rel, expected) => {
     expect(selfLoadingPattern(rel, config.selfLoading ?? [])).toBe(expected);
   });
 

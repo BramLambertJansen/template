@@ -26,10 +26,10 @@ import { type NegativeCase, expectNegativeTable } from '../support/negative-tabl
 //     `id`; one bad element makes the whole list invalid.
 //   - `check-docs` reports an invalid `leerpunt.accounts` with a message whose key or text names `leerpunt` or
 //     `accounts`.
-const closingVerdict = (...args: unknown[]) => exported(kit, 'sluitOordeel')(...args);
-const duplicateTargets = (...args: unknown[]) => exported(check, 'duplicaatDoelen')(...args);
-const judgeClosing = (...args: unknown[]) => Promise.resolve(exported(check, 'beoordeelSluiting')(...args));
-const judgeResolved = (...args: unknown[]) => Promise.resolve(exported(check, 'beoordeelOpgelost')(...args));
+const closingVerdict = (...args: unknown[]) => exported(kit, 'closingVerdict')(...args);
+const duplicateTargets = (...args: unknown[]) => exported(check, 'duplicateTargets')(...args);
+const judgeClosing = (...args: unknown[]) => Promise.resolve(exported(check, 'judgeClosing')(...args));
+const judgeResolved = (...args: unknown[]) => Promise.resolve(exported(check, 'judgeResolved')(...args));
 
 const NR = 9;
 const ID_BRAM = 282014853;
@@ -132,7 +132,7 @@ describe('leerlus-bewijs/AC-22 and AC-13: duplicaat counts only from an id in th
     return Array.isArray(outcome) && outcome.includes(7);
   };
 
-  test('leerlus-bewijs/AC-22 and AC-13: duplicaatDoelen gives the target of an id in the list, also with association NONE', () => {
+  test('leerlus-bewijs/AC-22 and AC-13: duplicateTargets gives the target of an id in the list, also with association NONE', () => {
     for (const id of [ID_BRAM, ID_JAN])
       expect(targets(update(baseFor('duplicaat van #7'), { id, association: 'NONE' }))).toStrictEqual([7]);
   });
@@ -141,7 +141,7 @@ describe('leerlus-bewijs/AC-22 and AC-13: duplicaat counts only from an id in th
     expectNegativeTable({ base: baseFor('duplicaat van #7'), check: counts, cases: COMMENT_ROWS });
   });
 
-  test('leerlus-bewijs/AC-22 and AC-13: beoordeelSluiting gives duplicaat for an id in the list with association NONE', async () => {
+  test('leerlus-bewijs/AC-22 and AC-13: judgeClosing gives duplicaat for an id in the list with association NONE', async () => {
     const source = { prs: [], reason: 'duplicate', accounts: LIST, comments: [comment('duplicaat van #7', ID_JAN)] };
     await expect(judgeClosing(NR, source, () => Promise.resolve(TARGET))).resolves.toBe('duplicaat');
   });
@@ -157,15 +157,12 @@ describe('leerlus-bewijs/AC-22 and AC-13: duplicaat counts only from an id in th
     ['list missing', undefined, comment('duplicaat van #7', ID_BRAM, { association: 'OWNER' })],
     ['list is empty', [], comment('duplicaat van #7', ID_BRAM, { association: 'OWNER' })],
     ['list is invalid', [{ id: '282014853' }], comment('duplicaat van #7', ID_BRAM, { association: 'OWNER' })],
-  ])(
-    'leerlus-bewijs/AC-22 and AC-13: beoordeelSluiting does not count, without a crash: %s',
-    async (_name, accounts, c) => {
-      const source = { prs: [], reason: 'duplicate', accounts, comments: [c] };
-      await expect(judgeClosing(NR, source, () => Promise.resolve(TARGET))).resolves.toBe('zonder-bewijs');
-    },
-  );
+  ])('leerlus-bewijs/AC-22 and AC-13: judgeClosing does not count, without a crash: %s', async (_name, accounts, c) => {
+    const source = { prs: [], reason: 'duplicate', accounts, comments: [c] };
+    await expect(judgeClosing(NR, source, () => Promise.resolve(TARGET))).resolves.toBe('zonder-bewijs');
+  });
 
-  test('leerlus-bewijs/AC-22 and AC-6: beoordeelSluiting gives achterhaald for an id in the list and not for another id', async () => {
+  test('leerlus-bewijs/AC-22 and AC-6: judgeClosing gives achterhaald for an id in the list and not for another id', async () => {
     const outdated = (id: unknown, association: string) => ({
       prs: [],
       reason: 'completed',

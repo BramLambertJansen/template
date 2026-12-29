@@ -291,7 +291,7 @@ describe('english-conversion-expand/AC-16: padtabel reads the English path table
     expect(settle(() => pathLevel(file, englishGates))).toStrictEqual(dutch);
   });
 
-  test('english-conversion-expand/AC-16: padenVan finds the table under its English name', () => {
+  test('english-conversion-expand/AC-16: pathsOf finds the table under its English name', () => {
     expect(settle(() => Object.keys(pathsOf(englishGates) ?? {}))).toStrictEqual(
       settle(() => Object.keys(pathsOf(DUTCH) ?? {})),
     );
@@ -647,7 +647,7 @@ describe('english-conversion-expand/AC-16: the remaining readers give the Dutch 
     expect(trust(english({ ...DUTCH, merge: 'eigenaar' }))).toStrictEqual({ value: false });
   });
 
-  test('english-conversion-expand/AC-16: rolhekContext loads the same config from the English files', () => {
+  test('english-conversion-expand/AC-16: roleGateContext loads the same config from the English files', () => {
     const app = { paden: { 'app/**': { schrijven: 'voorReview', besluit: 'besluit-pr' } } };
     const config = (gates: Json, appRows: Json) =>
       settle(() => {
@@ -797,7 +797,7 @@ describe('english-conversion-expand/AC-17: both names of one key is an error nam
   );
 
   test.each(Object.entries(KEYMAP.rowKeys))(
-    'english-conversion-expand/AC-17: rijFouten names both keys of a row with %s beside %s',
+    'english-conversion-expand/AC-17: rowErrors names both keys of a row with %s beside %s',
     (dutch, englishName) => {
       expect(rowErrors({ [dutch]: 'gate', [englishName]: 'gate' })).toContain(both(dutch, englishName));
     },

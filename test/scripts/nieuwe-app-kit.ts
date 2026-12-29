@@ -82,7 +82,7 @@ export async function loadModule(): Promise<NewAppModule> {
   if (existsSync(SCRIPT)) {
     const mod: unknown = await import(pathToFileURL(SCRIPT).href);
     return {
-      ...unsafeCast<Omit<NewAppModule, 'bestaat'>>(mod, 'dynamic import; the shape is in NieuweAppModule'),
+      ...unsafeCast<Omit<NewAppModule, 'exists'>>(mod, 'dynamic import; the shape is in NewAppModule'),
       exists: true,
     };
   }
@@ -340,7 +340,7 @@ if (commando === 'api') {
   const pad = (los[0] ?? '').replace(/^\\/+/, '').split('?')[0];
   const schrijvend = ['PUT', 'POST', 'PATCH', 'DELETE'].includes(String(vlaggen['-X'] ?? vlaggen['--method'] ?? 'GET').toUpperCase()) || vlaggen['--input'] !== undefined;
   if (schrijvend) { process.stdout.write('{}\\n'); process.exit(0); }
-  if (db.faalt?.[pad] !== undefined) { process.stderr.write(db.faalt[pad]); process.exit(1); }
+  if (db.fails?.[pad] !== undefined) { process.stderr.write(db.fails[pad]); process.exit(1); }
   const waarde = db.api[pad];
   if (waarde === undefined) { process.stderr.write('gh: Not Found (HTTP 404)\\n'); process.exit(1); }
   const kop = vlaggen['-i'] || vlaggen['--include'] ? 'HTTP/2.0 200 OK\\nX-Oauth-Scopes: ' + db.scopes + '\\n\\n' : '';

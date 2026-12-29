@@ -19,18 +19,18 @@ function isTextsList(value: unknown): value is string[] {
 }
 
 function formStrict(files: File[]): string[] {
-  const fn: unknown = Reflect.get(checkMigrations, 'migratieVormRegels');
+  const fn: unknown = Reflect.get(checkMigrations, 'migrationFormLines');
   if (typeof fn !== 'function')
-    throw new Error('scripts/kit/check-migrations.mjs does not export migratieVormRegels yet');
+    throw new Error('scripts/kit/check-migrations.mjs does not export migrationFormLines yet');
   const out: unknown = Reflect.apply(fn, undefined, [files]);
-  if (!isTextsList(out)) throw new Error('migratieVormRegels does not give a list of error lines');
+  if (!isTextsList(out)) throw new Error('migrationFormLines does not give a list of error lines');
   return out;
 }
 
 // As long as the export is missing this gives an empty list, so that the failing cases fail on an assertion (not on an
 // import). AC-11 and AC-13 use `vormStreng`: they guard green and must fail when the export is missing.
 function form(files: File[]): string[] {
-  return typeof Reflect.get(checkMigrations, 'migratieVormRegels') === 'function' ? formStrict(files) : [];
+  return typeof Reflect.get(checkMigrations, 'migrationFormLines') === 'function' ? formStrict(files) : [];
 }
 
 function fixture(name: string): string[] {

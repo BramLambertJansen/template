@@ -67,7 +67,7 @@ describe(
       const r = readPath(repo({}, { 'docs/nieuwe-app.md': bytes(40 * KB) }), ['--json']);
       expect(r.status, r.stderr).toBe(0);
       const data: unknown = JSON.parse(r.stdout);
-      expect(field(data, 'metingen', 'playbook')).toStrictEqual({
+      expect(field(data, 'measurements', 'playbook')).toStrictEqual({
         aimValue: 35 * KB,
         unit: 'bytes',
         count: 1,
@@ -98,7 +98,7 @@ describe(
         ['--json'],
       );
       expect(r.status, r.stderr).toBe(0);
-      expect(field(JSON.parse(r.stdout), 'metingen', 'playbook', 'aantal')).toBe(0);
+      expect(field(JSON.parse(r.stdout), 'measurements', 'playbook', 'count')).toBe(0);
     });
   },
 );

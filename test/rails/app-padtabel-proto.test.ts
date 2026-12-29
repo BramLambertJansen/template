@@ -26,7 +26,7 @@ describe('app-padtabel/AC-1 a glob __proto__ in the app file', () => {
     expect(Object.getPrototypeOf(pathsOf(together))).toBe(Object.prototype);
   });
 
-  test('app-padtabel/AC-1: padNiveau("__proto__") gives the row of the app', async () => {
+  test('app-padtabel/AC-1: pathLevel("__proto__") gives the row of the app', async () => {
     const together = (await loadCombined())(RAW, app());
 
     expect(pathLevel('__proto__', together)).toEqual({

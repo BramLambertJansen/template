@@ -28,13 +28,13 @@ const { loadConfig } = roleGate;
 
 // AC-1 ---------------------------------------------------------------------------------------------------------------
 
-describe('template-repo/AC-1: templateVan', () => {
+describe('template-repo/AC-1: templateOf', () => {
   test('template-repo/AC-1: missing gives undefined', () => {
-    expect(attemptQuery(() => exported(roleGate, 'templateVan')(undefined))).toStrictEqual({ value: undefined });
+    expect(attemptQuery(() => exported(roleGate, 'templateOf')(undefined))).toStrictEqual({ value: undefined });
   });
 
   test('template-repo/AC-1: { repository: "a/b" } gives { repository: "a/b" }', () => {
-    expect(attemptQuery(() => exported(roleGate, 'templateVan')({ repository: 'a/b' }))).toStrictEqual({
+    expect(attemptQuery(() => exported(roleGate, 'templateOf')({ repository: 'a/b' }))).toStrictEqual({
       value: { repository: 'a/b' },
     });
   });
@@ -43,7 +43,7 @@ describe('template-repo/AC-1: templateVan', () => {
     { name: 'owner with a hyphen and repo with a dot', repository: 'Bram-L/app.template' },
     { name: 'owner with an underscore', repository: 'bram_l/template' },
   ])('template-repo/AC-1: $naam is valid (same regular expression as onderhoud)', ({ repository }) => {
-    expect(attemptQuery(() => exported(roleGate, 'templateVan')({ repository }))).toStrictEqual({
+    expect(attemptQuery(() => exported(roleGate, 'templateOf')({ repository }))).toStrictEqual({
       value: { repository },
     });
   });
@@ -62,8 +62,8 @@ describe('template-repo/AC-1: templateVan', () => {
     { name: 'a list', value: ['a/b'] },
     { name: 'null', value: null },
   ])('template-repo/AC-1: $naam throws', ({ value }) => {
-    const outcome = attemptQuery(() => exported(roleGate, 'templateVan')(value));
-    expect(outcome.error, 'templateVan should throw').toMatch(/template is not \{ "repository": "<owner>\/<repo>" \}/);
+    const outcome = attemptQuery(() => exported(roleGate, 'templateOf')(value));
+    expect(outcome.error, 'templateOf should throw').toMatch(/template is not \{ "repository": "<owner>\/<repo>" \}/);
   });
 });
 

@@ -821,7 +821,7 @@ describe('rolhek-lezen/AC-11: wc, head, tail, sed and ls for the reviewer', () =
     rejection(base, command, { role: REVIEWER });
   });
 
-  test('rolhek-lezen/AC-11: ctx.gevolgd is called once, with all path arguments of the command', () => {
+  test('rolhek-lezen/AC-11: ctx.followed is called once, with all path arguments of the command', () => {
     const read = readContext();
     expect(verdictRead('wc -l docs/framework.md && head -n 5 docs/a.md', REVIEWER, read)).toBe('allow');
     expect(read.followedCalls).toHaveLength(1);
@@ -832,7 +832,7 @@ describe('rolhek-lezen/AC-11: wc, head, tail, sed and ls for the reviewer', () =
     expect(paden).not.toContain('-n');
   });
 
-  test('rolhek-lezen/AC-11: without ctx.gevolgd no path counts as tracked (fails closed)', () => {
+  test('rolhek-lezen/AC-11: without ctx.followed no path counts as tracked (fails closed)', () => {
     expect(verdictRead('head -n 5 docs/framework.md', REVIEWER)).toBe('allow');
     expect(verdict('head -n 5 docs/framework.md', REVIEWER)).toBe('deny');
   });
@@ -840,7 +840,7 @@ describe('rolhek-lezen/AC-11: wc, head, tail, sed and ls for the reviewer', () =
 
 // The entry: `rolhekContext` builds the ctx of `rails/hooks/rolhek.mjs`. `gevolgd` reads the index with one
 // `git --literal-pathspecs ls-files -s -- <paden>`, after the realpath of each path.
-describe('rolhek-lezen/AC-11: the hook entry reports only tracked regular files (ctx.gevolgd)', () => {
+describe('rolhek-lezen/AC-11: the hook entry reports only tracked regular files (ctx.followed)', () => {
   const dirs: string[] = [];
 
   function git(cwd: string, ...args: string[]) {
@@ -882,8 +882,8 @@ describe('rolhek-lezen/AC-11: the hook entry reports only tracked regular files 
 
   const followedOf = (dir: string) => (paden: readonly string[]) => {
     const context = roleGateContext(dir, dir);
-    const fn: unknown = Reflect.get(context, 'gevolgd');
-    expect(typeof fn, 'rolhekContext provides ctx.gevolgd').toBe('function');
+    const fn: unknown = Reflect.get(context, 'followed');
+    expect(typeof fn, 'roleGateContext provides ctx.followed').toBe('function');
     if (typeof fn !== 'function') return null;
     const result: unknown = Reflect.apply(fn, context, [paden]);
     return result;
@@ -1159,18 +1159,18 @@ describe('rolhek-lezen/AC-15: git -C <worktree> only to a root from git worktree
 
   test.each([
     {
-      name: 'ctx.werkmappen fails',
+      name: 'ctx.worktrees fails',
       worktrees: () => {
         throw new Error('git worktree list failed');
       },
     },
-    { name: 'ctx.werkmappen is missing', worktrees: undefined },
+    { name: 'ctx.worktrees is missing', worktrees: undefined },
   ])('rolhek-lezen/AC-15: without a list ($naam) only ctx.root counts', ({ worktrees }) => {
     expect(verdictRead('git -C /repo log', REVIEWER, readContext(worktrees))).toBe('allow');
     expect(verdictRead('git -C /wt/ander status', REVIEWER, readContext(worktrees))).toBe('deny');
   });
 
-  test('rolhek-lezen/AC-15: ctx.werkmappen is called only when a segment has git -C, at most once', () => {
+  test('rolhek-lezen/AC-15: ctx.worktrees is called only when a segment has git -C, at most once', () => {
     const without = readContext(WORKTREES);
     expect(verdictRead('git status', REVIEWER, without)).toBe('allow');
     expect(without.counter.worktrees).toBe(0);
@@ -1181,7 +1181,7 @@ describe('rolhek-lezen/AC-15: git -C <worktree> only to a root from git worktree
 });
 
 // The entry against real git: `rolhekContext(...).werkmappen()` reads `git worktree list --porcelain`.
-describe('rolhek-lezen/AC-15: the hook entry reports the worktrees of the repository (ctx.werkmappen)', () => {
+describe('rolhek-lezen/AC-15: the hook entry reports the worktrees of the repository (ctx.worktrees)', () => {
   const dirs: string[] = [];
   afterEach(() => {
     for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true });
@@ -1209,12 +1209,12 @@ describe('rolhek-lezen/AC-15: the hook entry reports the worktrees of the reposi
 
   function worktreesOf(root: string): unknown {
     const context = roleGateContext(root, root);
-    const fn: unknown = Reflect.get(context, 'werkmappen');
-    expect(typeof fn, 'rolhekContext provides ctx.werkmappen').toBe('function');
+    const fn: unknown = Reflect.get(context, 'worktrees');
+    expect(typeof fn, 'roleGateContext provides ctx.worktrees').toBe('function');
     return typeof fn === 'function' ? Reflect.apply(fn, context, []) : null;
   }
 
-  test('rolhek-lezen/AC-15: ctx.werkmappen names the root and the second worktree from git worktree list', () => {
+  test('rolhek-lezen/AC-15: ctx.worktrees names the root and the second worktree from git worktree list', () => {
     const { root, other } = repoWithWorktree();
     const list = worktreesOf(root);
     expect(list).toStrictEqual(expect.arrayContaining([root, other]));

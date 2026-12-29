@@ -128,7 +128,7 @@ describe('meting-stuurt/AC-5: ceilings in feiten.mjs', () => {
       'Open',
     ]);
     expect(overview).toHaveProperty(
-      'overig',
+      'rest',
       expect.stringMatching(/^4 older geaccepteerd, 1 superseded\/withdrawn \(feiten adr --alle/),
     );
     expect(adrOverview(list, true).list).toHaveLength(16);

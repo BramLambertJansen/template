@@ -52,7 +52,7 @@ function tmp(prefix: string): string {
   return dir;
 }
 
-describe('pnpm-sandbox/AC-4: the pure core pnpmInstallCommando', () => {
+describe('pnpm-sandbox/AC-4: the pure core pnpmInstallCommand', () => {
   const base = '/base';
   const xdg = {
     XDG_DATA_HOME: '/base/data',
@@ -157,7 +157,7 @@ describe('pnpm-sandbox/AC-5: only scripts/kit/pnpm-installeer.mjs starts a pnpm 
   test('pnpm-sandbox/AC-5: worktree-install.mjs imports installeer from the module', () => {
     const source = readFileSync(path.join(REPO, 'scripts/kit/worktree-install.mjs'), 'utf8');
 
-    expect(source).toMatch(/import\s*\{[^}]*\binstalleer\b[^}]*\}\s*from\s*['"]\.\/pnpm-installeer\.mjs['"]/);
+    expect(source).toMatch(/import\s*\{[^}]*\binstall\b[^}]*\}\s*from\s*['"]\.\/pnpm-installeer\.mjs['"]/);
   });
 
   test('pnpm-sandbox/AC-5: the module never imports worktree-install.mjs (the direction is one-way)', () => {
@@ -377,7 +377,7 @@ describe('pnpm-sandbox/AC-2 and AC-3: installing in the strict cage', () => {
 });
 
 describe('pnpm-sandbox/AC-8: terminal or module output', () => {
-  test('pnpm-sandbox/AC-8: stdioVoor(true) inherits everything, stdioVoor(false) routes stdout and stderr through the module', () => {
+  test('pnpm-sandbox/AC-8: stdioFor(true) inherits everything, stdioFor(false) routes stdout and stderr through the module', () => {
     expect(stdioFor(true)).toStrictEqual(['inherit', 'inherit', 'inherit']);
     expect(stdioFor(false)).toStrictEqual(['inherit', 'pipe', 'pipe']);
   });

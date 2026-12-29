@@ -50,13 +50,13 @@ test('check-language run on its own gives no green but refers to its own gate', 
 // The exports stay the same and importing gives no message or exit code (the ratchet imports them).
 describe('importing by the ratchet', () => {
   test.each([
-    ['conflictmarkers', ['markerRegels', 'conflictMarkerViolations']],
+    ['conflictmarkers', ['markerLines', 'conflictMarkerViolations']],
     ['depcruise', ['dependencyViolations']],
-    ['onderdrukkingen', ['onderdrukkingViolations', 'onderdrukkingMeldingen', 'onderdrukkingenUitGit']],
+    ['onderdrukkingen', ['suppressionViolations', 'suppressionMessages', 'suppressionsFromGit']],
     // CHANGED (gate-basis/AC-5): `acToetsMeldingen` is withdrawn (no "let op" lines without a base); new: the module
     // basis.mjs.
-    ['ac-toets', ['acItems', 'geldigeToets', 'acToetsUitGit']],
-    ['basis', ['vergelijkingsbasis']],
+    ['ac-toets', ['acItems', 'validCheck', 'acChecksFromGit']],
+    ['basis', ['comparisonBase']],
     // CHANGED (english-conversion-tools/AC-1, AC-2): the spec adds this module to the list.
     ['rename-map', ['renameMapViolations', 'aliasLines']],
     ['check-language', ['checkLanguage', 'extractUnits', 'perDirectory']],

@@ -162,7 +162,7 @@ function retentionException(up, i) {
 // The window of R-DB-17 on the tokens of postgres-tokens.mjs (spec migratiepoorten, rule 5, issue #1304, option 2).
 /** @typedef {import('./postgres-tokens.mjs').Token} Token */
 /** @typedef {(tokens: readonly Token[], p: number) => number} Step the position after a match, or -1 */
-/** @typedef {{ line: number, message: string }} Fout */
+/** @typedef {{ line: number, message: string }} Fault */
 
 /**
  * @param {Token | undefined} token
@@ -278,7 +278,7 @@ function inContent(code, sentence) {
  * The rules of rule 5 on one statement as Postgres reads it.
  * @param {readonly Token[][]} all
  * @param {number} i
- * @returns {Fout[]}
+ * @returns {Fault[]}
  */
 function tokenStatementErrors(all, i) {
   const code = (all[i] ?? []).filter(({ kind }) => kind !== 'comment');
@@ -296,7 +296,7 @@ function tokenStatementErrors(all, i) {
  * Rule 5 on the original up text, read by the lexer that follows Postgres. When it cannot read the text to the end, a
  * migration with `force` in it fails as `no force`, else one with `disable` in it as `disable` (fail-closed).
  * @param {string} sql
- * @returns {Fout[]}
+ * @returns {Fault[]}
  */
 function tokenErrors(sql) {
   const up = upPart(sql);
@@ -313,7 +313,7 @@ function tokenErrors(sql) {
  * The rules for the up section: no `disable` and no `no force` outside the exception of R-DB-17. The scanner-based
  * rules and the token-based window both apply; an identical error counts once.
  * @param {string} sql
- * @returns {Fout[]}
+ * @returns {Fault[]}
  */
 function rlsErrors(sql) {
   const up = statements(upPart(sql));
@@ -539,14 +539,14 @@ export function addedOlder(root, existing) {
  * The order rule in an app from the starter: the lines for the older migrations that the birth card does not exempt.
  * @param {string} root
  * @param {readonly string[]} older at least one
- * @param {{ newest: string, opMain: boolean, herstel: string }} context
+ * @param {{ newest: string, opMain: boolean, remedy: string }} context
  * @returns {string[]}
  */
-function cardOrderLines(root, older, { newest, opMain, herstel }) {
+function cardOrderLines(root, older, { newest, opMain, remedy }) {
   const kitFiles = cardKitFiles(root);
   if (kitFiles === null)
     return [
-      `the birth card (${CARD}) cannot be read, so it cannot be seen whether ${older.toSorted().map(shown).join(', ')} (not later than the newest existing version ${newest}) comes from the kit; put the card back as the kit release has it, or: ${herstel}`,
+      `the birth card (${CARD}) cannot be read, so it cannot be seen whether ${older.toSorted().map(shown).join(', ')} (not later than the newest existing version ${newest}) comes from the kit; put the card back as the kit release has it, or: ${remedy}`,
     ];
   const repair = opMain
     ? 'it is on main already, so do not change it or put it back: the owner decides'
@@ -556,7 +556,7 @@ function cardOrderLines(root, older, { newest, opMain, herstel }) {
     .map((filePath) => {
       const why = kitFiles.has(filePath)
         ? `and this migration of the kit is not as the birth card (${CARD}) has it; ${repair}`
-        : `and the birth card (${CARD}) does not have it as a migration of the kit; ${herstel}`;
+        : `and the birth card (${CARD}) does not have it as a migration of the kit; ${remedy}`;
       return `${shown(filePath)}: the version is not later than the newest existing version ${newest}, ${why}`;
     });
 }
@@ -570,22 +570,22 @@ function cardOrderLines(root, older, { newest, opMain, herstel }) {
 function order(root, { existing, opMain, templateRef }) {
   const { newest, older: selected } = addedOlder(root, existing);
   if (newest === undefined) return { errors: [], templateMissing: false };
-  const herstel = opMain
+  const remedy = opMain
     ? 'renaming is no longer possible on main, fix it with a new migration'
     : 'give your own migration, not merged yet, a new timestamp (rename the file)';
   let older = selected;
   const source = older.length > 0 ? exemptionSource(root, existing) : 'none';
   if (source === 'card')
-    return { errors: cardOrderLines(root, older, { newest, opMain, herstel }), templateMissing: false };
+    return { errors: cardOrderLines(root, older, { newest, opMain, remedy }), templateMissing: false };
   if (source === 'templateRef') {
     if (gitOf(root, ['rev-parse', '--verify', '--quiet', `${templateRef}^{commit}`]) === undefined) {
-      const error = `${templateRef} cannot be read, so it cannot be seen whether ${older.map(shown).join(', ')} (not later than the newest existing version ${newest}) comes unchanged from the template; fetch the template (git fetch template main), or: ${herstel}`;
+      const error = `${templateRef} cannot be read, so it cannot be seen whether ${older.map(shown).join(', ')} (not later than the newest existing version ${newest}) comes unchanged from the template; fetch the template (git fetch template main), or: ${remedy}`;
       return { errors: [error], templateMissing: true };
     }
     older = older.filter((filePath) => !inTemplate(root, templateRef, filePath));
   }
   const errors = older.map(
-    (filePath) => `${shown(filePath)}: the version is not later than the newest existing version ${newest}; ${herstel}`,
+    (filePath) => `${shown(filePath)}: the version is not later than the newest existing version ${newest}; ${remedy}`,
   );
   return { errors, templateMissing: false };
 }
@@ -793,12 +793,12 @@ export function reservedVerdict(root = '.', base = BASE, templateRef = TEMPLATE_
   if (existing === undefined || added.length === 0) return { errors: [], templateMissing: false };
   const side = sideOf(root, existing);
   const migrations = added.map((filePath) => ({
-    naam: path.posix.basename(filePath),
+    fileName: path.posix.basename(filePath),
     sql: readFileSync(path.join(root, filePath), 'utf8'),
   }));
   const versions = readdirSync(path.join(root, DIR)).flatMap((name) => NAME.exec(name)?.[1] ?? []);
-  const red = reservedLines(side, migrations, { onMain: opMain, versions }).map(({ naam, lines }) => ({
-    filePath: `${DIR}/${naam}`,
+  const red = reservedLines(side, migrations, { onMain: opMain, versions }).map(({ fileName: name, lines }) => ({
+    filePath: `${DIR}/${name}`,
     errors: lines,
   }));
   if (side === 'kit') return { errors: red.flatMap(({ errors }) => errors), templateMissing: false };

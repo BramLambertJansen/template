@@ -25,7 +25,7 @@ afterEach(() => {
   for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true });
 });
 
-describe('toolchainProbleem', () => {
+describe('toolchainProblem', () => {
   test('right version and node_modules present: null', () => {
     expect(toolchainProblem({ node: 'v26.11.1', miseToml: MISE, nodeModules: true })).toBeNull();
   });
@@ -105,7 +105,7 @@ describe('toolchainProbleem', () => {
 // claude-sandbox-werkstraat/AC-12: a separate fix per problem. New optional fact `worktree` (boolean, default
 // false = main checkout), so that the existing assertions above still hold unchanged. Segments are separated
 // by '; ' and each segment is "<probleem> → <herstel>".
-describe('toolchainProbleem the repair per problem (AC-12)', () => {
+describe('toolchainProblem the repair per problem (AC-12)', () => {
   const WORKTREE_REPAIR = 'node scripts/kit/worktree-install.mjs';
   // The fact goes via a variable, so that the typecheck also fails on the assertion before the implementation.
   const withWorktree = (base: { node: string; miseToml: string; nodeModules: boolean }, worktree: boolean) => {

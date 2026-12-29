@@ -50,18 +50,18 @@ function repo(origin: boolean) {
 
 // The export is new: first check that it exists, so the base fails on an assertion and not on loading (lesson #892).
 function migrationCommitted(root: string, base: string | null): (rel: string) => unknown {
-  expect(context).toHaveProperty('migratieGecommit');
-  const fn: unknown = Reflect.get(context, 'migratieGecommit');
-  if (typeof fn !== 'function') throw new Error('migratieGecommit is not a function');
+  expect(context).toHaveProperty('migrationCommitted');
+  const fn: unknown = Reflect.get(context, 'migrationCommitted');
+  if (typeof fn !== 'function') throw new Error('migrationCommitted is not a function');
   const check: unknown = Reflect.apply(fn, undefined, [root, base]);
-  if (typeof check !== 'function') throw new Error('migratieGecommit does not return a function');
+  if (typeof check !== 'function') throw new Error('migrationCommitted does not return a function');
   return (rel) => {
     const outcome: unknown = Reflect.apply(check, undefined, [rel]);
     return outcome;
   };
 }
 
-describe('migratieGecommit against real git: tip of the anchor and origin/main, never HEAD', () => {
+describe('migrationCommitted against real git: tip of the anchor and origin/main, never HEAD', () => {
   test('a migration of origin/main is committed, a migration that is only on the branch is not', () => {
     const { root } = repo(true);
     git(root, 'switch', '-q', '-c', 'feat');
@@ -110,7 +110,7 @@ describe('migratieGecommit against real git: tip of the anchor and origin/main, 
   });
 });
 
-describe('decide with the real ctx of rolhekContext', () => {
+describe('decide with the real ctx of roleGateContext', () => {
   test('developer Edit on a migration of main after checkout --orphan: deny for a committed migration', () => {
     const { root } = repo(true);
     git(root, 'checkout', '-q', '--orphan', 'tmp');

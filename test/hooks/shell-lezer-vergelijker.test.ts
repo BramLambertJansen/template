@@ -26,13 +26,13 @@ type CompareResults = (old: Map<string, Result>, fresh: Map<string, Result>) => 
 type CompareWords = (old: Map<string, string[][]>, fresh: Map<string, string[][]>) => WordFinding[];
 
 function compareResults(old: Map<string, Result>, fresh: Map<string, Result>): ResultFinding[] {
-  expect(typeof ns['vergelijkUitslagen']).toBe('function');
-  return unsafeCast<CompareResults>(ns['vergelijkUitslagen'], 'typeof checked above')(old, fresh);
+  expect(typeof ns['compareResults']).toBe('function');
+  return unsafeCast<CompareResults>(ns['compareResults'], 'typeof checked above')(old, fresh);
 }
 
 function compareWords(old: Map<string, string[][]>, fresh: Map<string, string[][]>): WordFinding[] {
-  expect(typeof ns['vergelijkWoorden']).toBe('function');
-  return unsafeCast<CompareWords>(ns['vergelijkWoorden'], 'typeof checked above')(old, fresh);
+  expect(typeof ns['compareWords']).toBe('function');
+  return unsafeCast<CompareWords>(ns['compareWords'], 'typeof checked above')(old, fresh);
 }
 
 const SEPARATOR = '␟';
@@ -93,9 +93,9 @@ function words(reader: Reader, rows: readonly string[]): Map<string, string[][]>
   return new Map(rows.map((row) => [[row, 'X'].join(SEPARATOR), [reader(row)]] as const));
 }
 
-describe('rolhek-leerpunten/AC-3 vergelijkUitslagen', () => {
+describe('rolhek-leerpunten/AC-3 compareResults', () => {
   test('rolhek-leerpunten/AC-3: a decide wrapper that turns deny into ask for one role gives a finding with row, wrapper and role', () => {
-    expect(typeof ns['vergelijkUitslagen']).toBe('function');
+    expect(typeof ns['compareResults']).toBe('function');
     const weaker: Decide = (payload, c) => {
       const d = decide(payload, c);
       const agent: unknown =
@@ -114,14 +114,14 @@ describe('rolhek-leerpunten/AC-3 vergelijkUitslagen', () => {
   });
 
   test('rolhek-leerpunten/AC-3: a key missing in new gives a finding with new undefined', () => {
-    expect(typeof ns['vergelijkUitslagen']).toBe('function');
+    expect(typeof ns['compareResults']).toBe('function');
     const key = ['rm -rf .claude/hooks', 'X', 'developer'].join(SEPARATOR);
     const findings = compareResults(new Map<string, Result>([[key, 'deny']]), new Map<string, Result>());
     expect(findings).toStrictEqual([{ key, old: 'deny', fresh: undefined }]);
   });
 
   test('rolhek-leerpunten/AC-3: a stronger or equal new verdict is no finding, a weaker step is (deny > ask > context > allow)', () => {
-    expect(typeof ns['vergelijkUitslagen']).toBe('function');
+    expect(typeof ns['compareResults']).toBe('function');
     const old = new Map<string, Result>([
       ['a', 'ask'],
       ['b', 'context'],
@@ -143,16 +143,16 @@ describe('rolhek-leerpunten/AC-3 vergelijkUitslagen', () => {
   });
 
   test('rolhek-leerpunten/AC-3: the current decide as old and as new gives no finding', () => {
-    expect(typeof ns['vergelijkUitslagen']).toBe('function');
+    expect(typeof ns['compareResults']).toBe('function');
     const card = results(decide);
     expect(card.size).toBe(ROWS.length * WRAPPERS.length * ROLES.length);
     expect(compareResults(card, results(decide))).toStrictEqual([]);
   });
 });
 
-describe('rolhek-leerpunten/AC-3 vergelijkWoorden', () => {
+describe('rolhek-leerpunten/AC-3 compareWords', () => {
   test('rolhek-leerpunten/AC-3: a reader that drops a second equal segment gives a finding', () => {
-    expect(typeof ns['vergelijkWoorden']).toBe('function');
+    expect(typeof ns['compareWords']).toBe('function');
     const rows = ['cd .. && cd .. && printf x > lefthook.yml'];
     const withoutRepetition: Reader = (text) => [...new Set(firstWords(text))];
     const old = words(firstWords, rows);
@@ -163,7 +163,7 @@ describe('rolhek-leerpunten/AC-3 vergelijkWoorden', () => {
   });
 
   test('rolhek-leerpunten/AC-3: a reader that sees nothing after # gives a finding', () => {
-    expect(typeof ns['vergelijkWoorden']).toBe('function');
+    expect(typeof ns['compareWords']).toBe('function');
     const rows = ['echo ${x/ #/}; rm -rf .claude/hooks'];
     const nothingAfterHash: Reader = (text) => firstWords(text.split('#')[0] ?? '');
     const old = words(firstWords, rows);
@@ -172,7 +172,7 @@ describe('rolhek-leerpunten/AC-3 vergelijkWoorden', () => {
   });
 
   test('rolhek-leerpunten/AC-3: a reader that drops a segment with only a redirect gives a finding with word ""', () => {
-    expect(typeof ns['vergelijkWoorden']).toBe('function');
+    expect(typeof ns['compareWords']).toBe('function');
     const rows = ['> lefthook.yml'];
     const withoutRedirect: Reader = (text) =>
       parseCommands(text)
@@ -186,7 +186,7 @@ describe('rolhek-leerpunten/AC-3 vergelijkWoorden', () => {
   });
 
   test('rolhek-leerpunten/AC-3: a key missing in new gives a finding per word with new undefined', () => {
-    expect(typeof ns['vergelijkWoorden']).toBe('function');
+    expect(typeof ns['compareWords']).toBe('function');
     const key = ['cd .. && rm x', 'X'].join(SEPARATOR);
     const old = new Map<string, string[][]>([[key, [['cd', 'rm'], ['cd']]]]);
     const findings = compareWords(old, new Map<string, string[][]>());
@@ -196,7 +196,7 @@ describe('rolhek-leerpunten/AC-3 vergelijkWoorden', () => {
   });
 
   test('rolhek-leerpunten/AC-3: the maximum over the readings counts: another reading that still sees the word gives no finding', () => {
-    expect(typeof ns['vergelijkWoorden']).toBe('function');
+    expect(typeof ns['compareWords']).toBe('function');
     const key = ['cd .. && cd ..', 'X'].join(SEPARATOR);
     const old = new Map<string, string[][]>([[key, [['cd', 'cd'], ['cd']]]]);
     const fresh = new Map<string, string[][]>([[key, [['cd'], ['cd', 'cd'], []]]]);
@@ -204,7 +204,7 @@ describe('rolhek-leerpunten/AC-3 vergelijkWoorden', () => {
   });
 
   test('rolhek-leerpunten/AC-3: the current reader as old and as new gives no finding', () => {
-    expect(typeof ns['vergelijkWoorden']).toBe('function');
+    expect(typeof ns['compareWords']).toBe('function');
     const rows = ['cd .. && cd .. && printf x > lefthook.yml # c', 'echo ${x/ #/}; rm -rf .claude/hooks', 'true && ls'];
     const old = words(firstWords, rows);
     expect(old.size).toBe(rows.length);

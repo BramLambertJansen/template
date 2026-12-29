@@ -115,8 +115,8 @@ terugval() {
 }
 
 # Pre-check from scripts/kit/toolchain.mjs, the same one feiten.mjs runs at the start of every session.
-CONTROLE="const { toolchainProbleemIn } = await import('./scripts/kit/toolchain.mjs'); "
-CONTROLE+="const probleem = toolchainProbleemIn(process.cwd()); "
+CONTROLE="const { toolchainProblemIn } = await import('./scripts/kit/toolchain.mjs'); "
+CONTROLE+="const probleem = toolchainProblemIn(process.cwd()); "
 CONTROLE+="if (probleem !== null) { console.error(probleem); process.exit(1); } "
 CONTROLE+="console.log('✓ toolchain compleet (scripts/kit/toolchain.mjs)');"
 

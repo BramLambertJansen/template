@@ -48,7 +48,7 @@ const settings = (sandbox?: unknown): string => `${JSON.stringify(sandbox === un
 /** The ctx list; `unknown` because the field only enters the context with the build (the type does not know it yet). */
 function networkForms(dir: string): unknown {
   const ctx: object = roleGateContext(dir, dir);
-  return Object.entries(ctx).find(([name]) => name === 'netwerkvormen')?.[1];
+  return Object.entries(ctx).find(([name]) => name === 'networkForms')?.[1];
 }
 
 beforeEach(() => {
@@ -61,7 +61,7 @@ afterEach(() => {
   for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true });
 });
 
-describe('cloud-netwerkvorm/AC-7 rolhekContext reads sandbox.excludedCommands from the trusted base', () => {
+describe('cloud-netwerkvorm/AC-7 roleGateContext reads sandbox.excludedCommands from the trusted base', () => {
   test('cloud-netwerkvorm/AC-7 in a hook (anchor): the list from the settings file in the anchor', () => {
     const { dir, sha } = repoWith({
       '.claude/gates.json': GATES_TEXT,
@@ -85,7 +85,7 @@ describe('cloud-netwerkvorm/AC-7 rolhekContext reads sandbox.excludedCommands fr
 
   // cloud-netwerkvorm OV-8 (R-TEST-02): was "gooit rolhekContext"; a missing settings file in the anchor now gives
   // an empty list.
-  test('cloud-netwerkvorm/AC-7 in a hook without .claude/settings.json in the anchor rolhekContext gives an empty list, without an error', () => {
+  test('cloud-netwerkvorm/AC-7 in a hook without .claude/settings.json in the anchor roleGateContext gives an empty list, without an error', () => {
     const { dir, sha } = repoWith({ '.claude/gates.json': GATES_TEXT, 'README.md': 'x\n' });
     // The worktree does have one, but the hook reads only the anchor: that has none, so empty.
     write(dir, { [SETTINGS]: settings({ excludedCommands: LIST }) });
@@ -94,7 +94,7 @@ describe('cloud-netwerkvorm/AC-7 rolhekContext reads sandbox.excludedCommands fr
     expect(networkForms(dir)).toStrictEqual([]);
   });
 
-  test('cloud-netwerkvorm/AC-7 in a hook with a settings file that is not valid JSON rolhekContext throws', () => {
+  test('cloud-netwerkvorm/AC-7 in a hook with a settings file that is not valid JSON roleGateContext throws', () => {
     const { dir, sha } = repoWith({ '.claude/gates.json': GATES_TEXT, [SETTINGS]: '{ this is not json\n' });
     vi.stubEnv('RAILS_ANKER', sha);
 
@@ -144,7 +144,7 @@ function projectWith(files: Record<string, string>): string {
 /** `lokaleNetwerkvormen` from the ctx; `unknown` because the type only knows the field after the build. */
 function local(dir: string): unknown {
   const ctx: object = roleGateContext(dir, dir);
-  return Object.entries(ctx).find(([name]) => name === 'lokaleNetwerkvormen')?.[1];
+  return Object.entries(ctx).find(([name]) => name === 'localNetworkForms')?.[1];
 }
 
 const gatesConfig = loadConfig(GATES_TEXT);
@@ -168,12 +168,12 @@ function decideMainSession(command: string, localList?: readonly string[]) {
   return { deny: decision.deny.join('\n') };
 }
 
-describe('rolhek-leerpunten/AC-6 rolhekContext reads the local list from CLAUDE_PROJECT_DIR', () => {
+describe('rolhek-leerpunten/AC-6 roleGateContext reads the local list from CLAUDE_PROJECT_DIR', () => {
   beforeEach(() => {
     Reflect.deleteProperty(process.env, 'CLAUDE_PROJECT_DIR');
   });
 
-  test('rolhek-leerpunten/AC-6 without CLAUDE_PROJECT_DIR (or empty) lokaleNetwerkvormen is undefined', () => {
+  test('rolhek-leerpunten/AC-6 without CLAUDE_PROJECT_DIR (or empty) localNetworkForms is undefined', () => {
     const { dir } = repoWith({ '.claude/gates.json': GATES_TEXT, [SETTINGS]: settings({ excludedCommands: LIST }) });
     expect(local(dir)).toBeUndefined();
     vi.stubEnv('CLAUDE_PROJECT_DIR', '');
@@ -241,7 +241,7 @@ describe('rolhek-leerpunten/AC-6 decide names the missing patterns of the group 
     expect(result.deny).toContain(appendix6('git commit *'));
   });
 
-  test('rolhek-leerpunten/AC-6 end-to-end: ctx from rolhekContext with a project directory without git commit *', () => {
+  test('rolhek-leerpunten/AC-6 end-to-end: ctx from roleGateContext with a project directory without git commit *', () => {
     const { dir } = repoWith({
       '.claude/gates.json': GATES_TEXT,
       [SETTINGS]: settings({ excludedCommands: ANCHOR_LIST }),
@@ -262,7 +262,7 @@ describe('rolhek-leerpunten/AC-6 decide names the missing patterns of the group 
     expect(result.deny).not.toContain(TEXT6);
   });
 
-  test('rolhek-leerpunten/AC-6 regression: without lokaleNetwerkvormen no text and still a refusal', () => {
+  test('rolhek-leerpunten/AC-6 regression: without localNetworkForms no text and still a refusal', () => {
     const result = decideMainSession(COMMIT_COMMAND);
     expect(result.deny).toContain('Network form:');
     expect(result.deny).not.toContain(TEXT6);

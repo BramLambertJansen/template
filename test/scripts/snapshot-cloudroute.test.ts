@@ -132,7 +132,7 @@ describe('lesson #1079/#1047: check-snapshot.sh prints the generated files betwe
     );
   });
 
-  test('the job log (with timestamps and BOM) yields via snapshotBlokken exactly the files of db:generate', async () => {
+  test('the job log (with timestamps and BOM) yields via snapshotBlocks exactly the files of db:generate', async () => {
     // First an assertion: on the base the cut script does not exist, and that must be an assertion, not a load error
     // (job leerpunt-bewijs, lesson #892).
     expect(existsSync(path.join(root, 'scripts/kit/snapshot-van-ci.mjs'))).toBe(true);

@@ -28,8 +28,8 @@ async function load(): Promise<Codeowners | null> {
   try {
     const module: unknown = await import(pathToFileURL(MODULE).href);
     if (typeof module !== 'object' || module === null) return null;
-    const textFn: unknown = Reflect.get(module, 'codeownersTekst');
-    const ownerFn: unknown = Reflect.get(module, 'eigenaarVan');
+    const textFn: unknown = Reflect.get(module, 'codeownersText');
+    const ownerFn: unknown = Reflect.get(module, 'ownerOf');
     if (typeof textFn !== 'function' || typeof ownerFn !== 'function') return null;
     return {
       codeownersText: (gatesJson, owner) => String(Reflect.apply(textFn, undefined, [gatesJson, owner])),
@@ -45,7 +45,7 @@ async function load(): Promise<Codeowners | null> {
 
 async function demand(): Promise<Codeowners> {
   const found = await load();
-  expect(found, 'scripts/kit/codeowners.mjs with codeownersTekst and eigenaarVan').not.toBeNull();
+  expect(found, 'scripts/kit/codeowners.mjs with codeownersText and ownerOf').not.toBeNull();
   if (found === null) throw new Error('scripts/kit/codeowners.mjs is missing');
   return found;
 }
@@ -136,7 +136,7 @@ describe('templateregime/AC-3 the real CODEOWNERS follows the path table', () =>
   });
 });
 
-describe('templateregime/AC-3 codeownersTekst', () => {
+describe('templateregime/AC-3 codeownersText', () => {
   const GATES = {
     paden: {
       'src/**': { besluit: 'agent' },
@@ -204,7 +204,7 @@ describe('templateregime/AC-3 codeownersTekst', () => {
   });
 });
 
-describe('templateregime/AC-3 eigenaarVan computes with the match rules of CODEOWNERS', () => {
+describe('templateregime/AC-3 ownerOf computes with the match rules of CODEOWNERS', () => {
   async function owner(text: string, path: string): Promise<string | null> {
     const { ownerOf } = await demand();
     return clean(ownerOf(text, path));
@@ -376,7 +376,7 @@ describe('templateregime/AC-3 check-docs reports a missing CODEOWNERS', () => {
 // New (templateregime/AC-3, ADR 0089 point 3): GitHub reads some globs differently from the path table (`**` in the
 // middle of a segment, `[`/`]`, a space, a leading `#`); codeownersTekst refuses those with an error that names the
 // glob, instead of writing a CODEOWNERS that GitHub interprets differently.
-describe('templateregime/AC-3 codeownersTekst refuses a glob that GitHub reads differently', () => {
+describe('templateregime/AC-3 codeownersText refuses a glob that GitHub reads differently', () => {
   const row = { besluit: 'eigenaar' };
 
   test.each(['src/**.ts', 'src/a**/b.ts', 'src/a[1].ts', 'src/a]b.ts', 'src/a file.ts', '#secret.md'])(

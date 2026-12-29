@@ -51,7 +51,7 @@ const keyed = (violations: readonly { key: string }[]): string[] => violations.m
 // --- ac-dekking (AC-8) --------------------------------------------------------------------------------------------------
 
 describe('english-conversion-expand/AC-8: ac-dekking', () => {
-  test('english-conversion-expand/AC-8: eigenaarStatus reads an English spec status as its Dutch word', () => {
+  test('english-conversion-expand/AC-8: ownerStatus reads an English spec status as its Dutch word', () => {
     for (const [english, dutch] of CASES.specStatus) {
       expect(ownerStatus(specText(dutch)), `Dutch ${dutch}`).toBe(dutch);
       expect(ownerStatus(specText(english)), `English ${english}`).toBe(dutch);
@@ -63,9 +63,9 @@ describe('english-conversion-expand/AC-8: ac-dekking', () => {
     for (const unknown of CASES.unknownSpec) expect(ownerStatus(specText(unknown)), unknown).toBeUndefined();
   });
 
-  test('english-conversion-expand/AC-8: dekkingVanSpec gives the same coverage for an English status', () => {
+  test('english-conversion-expand/AC-8: coverageOfSpec gives the same coverage for an English status', () => {
     const files = ['test/demo.test.ts'];
-    const boom = { files: files, read: (file: string) => (file === files[0] ? '// demo/AC-1\n' : null) };
+    const boom = { files, read: (file: string) => (file === files[0] ? '// demo/AC-1\n' : null) };
     for (const [english, dutch] of CASES.specStatus) {
       const expected = coverageOfSpec({ file: SPEC, text: specText(dutch) }, boom);
       expect(coverageOfSpec({ file: SPEC, text: specText(english) }, boom), english).toStrictEqual(expected);

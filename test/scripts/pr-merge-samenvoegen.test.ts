@@ -38,8 +38,8 @@ const TEMPLATE_TABLE = { ...asObject(REAL), merge: 'niet-kritiek', onderhoud: { 
 const APP_TABLE = Object.fromEntries(Object.entries(TEMPLATE_TABLE).filter(([key]) => key !== 'onderhoud'));
 
 function protectedPath(path: string, table: unknown, repo: string): unknown {
-  const fn: unknown = Reflect.get(prMerge, 'beschermdPad');
-  expect(typeof fn, 'beschermdPad is an export of scripts/kit/pr-merge.mjs').toBe('function');
+  const fn: unknown = Reflect.get(prMerge, 'protectedPath');
+  expect(typeof fn, 'protectedPath is an export of scripts/kit/pr-merge.mjs').toBe('function');
   return typeof fn === 'function' ? Reflect.apply(fn, undefined, [path, table, repo]) : undefined;
 }
 
@@ -435,7 +435,7 @@ describe('agent-samenvoegen/AC-4 the boundary check of templateregime AC-14 no l
   test.each(['grensRedenen', 'REDEN_GEEN_REVIEW', 'REDEN_BYPASS', 'REDEN_CODEOWNERS', 'REDEN_ONLEESBAAR'])(
     'agent-samenvoegen/AC-4: %s is no longer an export',
     (name) => {
-      expect(Object.keys(prMerge)).toContain('beoordeelMerge');
+      expect(Object.keys(prMerge)).toContain('judgeMerge');
       expect(Object.keys(prMerge)).not.toContain(name);
     },
   );

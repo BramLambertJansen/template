@@ -457,7 +457,7 @@ describe('english-conversion-expand/AC-19: gate-fast.mjs and check-new-resource.
   const [partDutch, partEnglish] = pair('gateFastFlags', 0);
   const [keepDutch, keepEnglish] = pair('checkNewResourceFlags', 1);
 
-  test('english-conversion-expand/AC-19: deelUitArgs reads --deel and --shard alike, a bad part as a null deel', () => {
+  test('english-conversion-expand/AC-19: partFromArgs reads --deel and --shard alike, a bad part as a null deel', () => {
     for (const name of ['checks', 'test-1', CASES.feiten.unknownSection]) {
       const control = partFromArgs([partDutch, name]);
       expect(control?.name, name).toBe(name);
@@ -468,7 +468,7 @@ describe('english-conversion-expand/AC-19: gate-fast.mjs and check-new-resource.
     expect(partFromArgs([`${partEnglish}=checks`])).toBeNull();
   });
 
-  test('english-conversion-expand/AC-35: deelUitArgs refuses --deel and --shard together', () => {
+  test('english-conversion-expand/AC-35: partFromArgs refuses --deel and --shard together', () => {
     expect(() => partFromArgs([partDutch, 'checks', partEnglish, 'test-1'])).toThrow(
       bothGiven('gate-fast.mjs', partDutch, partEnglish),
     );
@@ -1054,15 +1054,15 @@ describe('english-conversion-expand/AC-19: nieuwe-app.mjs inlines the table pair
 
   // CHANGED (old-app-route-removed, ADR 0133, OV-2): the word table keeps the pairs of the removed subcommands and
   // flags, so the script holds a part of it: every pair in the script is in the table, not the other way round.
-  test('english-conversion-expand/AC-19 and D22: every pair in ENGELSE_DEELCOMMANDOS is in newAppSubcommands', () => {
-    const inlined = literal('ENGELSE_DEELCOMMANDOS').map(([english, dutch]) => [dutch, english]);
+  test('english-conversion-expand/AC-19 and D22: every pair in ENGLISH_SUBCOMMANDS is in newAppSubcommands', () => {
+    const inlined = literal('ENGLISH_SUBCOMMANDS').map(([english, dutch]) => [dutch, english]);
     expect(inlined.length).toBeGreaterThan(0);
     const table = conceptOf('newAppSubcommands').pairs.map((words) => [...words]);
     for (const words of inlined) expect(table).toContainEqual(words);
   });
 
-  test('english-conversion-expand/AC-19 and D22: every pair in ENGELSE_VLAGGEN is in newAppFlags', () => {
-    const inlined = literal('ENGELSE_VLAGGEN').map(([dutch, english]) => [dutch, english]);
+  test('english-conversion-expand/AC-19 and D22: every pair in ENGLISH_FLAGS is in newAppFlags', () => {
+    const inlined = literal('ENGLISH_FLAGS').map(([dutch, english]) => [dutch, english]);
     expect(inlined.length).toBeGreaterThan(0);
     const table = conceptOf('newAppFlags').pairs.map((words) => [...words]);
     for (const words of inlined) expect(table).toContainEqual(words);
@@ -1292,7 +1292,7 @@ describe('english-conversion-expand/AC-37: leespad-feiten reads the feiten calls
   });
 
   test.each(Object.keys(CORPUS.files))(
-    'english-conversion-expand/AC-37: feitenAanroepen reads %s alike in Dutch and in the copy',
+    'english-conversion-expand/AC-37: factsCalls reads %s alike in Dutch and in the copy',
     (name) => {
       const expected = CORPUS.files[name];
       const dutch = factsCalls(read(`corpus/${name}`));
@@ -1302,7 +1302,7 @@ describe('english-conversion-expand/AC-37: leespad-feiten reads the feiten calls
   );
 
   test.each(RUNS)(
-    'english-conversion-expand/AC-37: scenarioFeiten gives the Dutch result in the run %s base and %s head',
+    'english-conversion-expand/AC-37: scenarioFacts gives the Dutch result in the run %s base and %s head',
     (...run) => {
       const files = Object.keys(CORPUS.files);
       const reader =

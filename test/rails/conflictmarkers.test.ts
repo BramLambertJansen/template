@@ -14,7 +14,7 @@ const BASE = '|'.repeat(7);
 const END = '>'.repeat(7);
 const conflict = (...lines: string[]) => `${lines.join('\n')}\n`;
 
-describe('conflictmarkers: markerRegels', () => {
+describe('conflictmarkers: markerLines', () => {
   test('a full conflict with labels: begin, middle and end', () => {
     const text = conflict('# Heading', `${BEGIN} HEAD`, 'ours', MIDDLE, 'theirs', `${END} origin/main`, 'rest');
 

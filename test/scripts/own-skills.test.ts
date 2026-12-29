@@ -105,7 +105,7 @@ describe('land-own-skills: the nine real skills pass the content rules as they a
 const OWN_MODULE = 'scripts/kit/own-skills.mjs';
 
 describe('land-own-skills/AC-16: the module is a floor file', () => {
-  test('land-own-skills/AC-16: own-skills.mjs is in VLOER_EIGEN and every change to it is refused', () => {
+  test('land-own-skills/AC-16: own-skills.mjs is in FLOOR_OWN and every change to it is refused', () => {
     const floor = json('.kit/floor.json');
     const refusal = [`touches a floor file (${OWN_MODULE}): the owner lands it`];
 

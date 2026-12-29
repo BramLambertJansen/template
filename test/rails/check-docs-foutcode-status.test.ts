@@ -75,7 +75,7 @@ describe('foutcode-status (lesson #1037)', () => {
     ).toEqual([]);
   });
 
-  test('foutcodeRijen reads only rows with a code between backticks and a status of three digits', () => {
+  test('errorCodeRows reads only rows with a code between backticks and a status of three digits', () => {
     const table =
       '| Code | HTTP-status |\n|---|---|\n| `A_CODE` | 409 |\n| no code | 422 |\n| `B_CODE` | n/a |\n| `C_CODE` | 4220 |';
     expect(errorCodeRows(spec('voorstel', table)).map(({ code, http }) => [code, http])).toEqual([['A_CODE', '409']]);

@@ -154,8 +154,8 @@ function detect(deps, home) {
   const nodePin = /^node\s*=\s*"([^"]+)"/m.exec(readText(deps.root, 'mise.toml') ?? '')?.[1];
   if (nodePin !== undefined && !fitting(process.version, nodePin)) parts.push(`Node ${process.version} → ${nodePin}`);
   const pnpm = pnpmPart(pin, deps, home);
-  if ('regel' in pnpm) return { kind: 'stop', regel: pnpm.regel };
-  if (pnpm.deel !== null) parts.push(pnpm.deel);
+  if ('line' in pnpm) return { kind: 'stop', line: pnpm.line };
+  if (pnpm.part !== null) parts.push(pnpm.part);
   if (!INSTALLATION.every((rel) => existsSync(path.join(deps.root, 'node_modules', rel))))
     parts.push('node_modules → installed');
   return parts.length === 0 ? { kind: 'klopt' } : { kind: 'herstel', parts };
@@ -243,7 +243,7 @@ function actual(deps, alsoVisible) {
   }
   if (files.length === 0) return result;
   const input = `${files.map(({ filePath }) => filePath).join('\n')}\n`;
-  const oids = git(deps, ['hash-object', '--no-filters', '--stdin-paths'], { input: input }).trim().split('\n');
+  const oids = git(deps, ['hash-object', '--no-filters', '--stdin-paths'], { input }).trim().split('\n');
   for (const [i, { filePath, mode }] of files.entries()) result.set(filePath, `${mode} ${oids[i] ?? ''}`);
   return result;
 }

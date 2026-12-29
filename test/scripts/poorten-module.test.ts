@@ -40,7 +40,7 @@ describe('repo split step 1: the ports helpers for dev.mjs', () => {
   test('dev.mjs imports the ports helpers from ./poorten.mjs and nothing from nieuwe-app.mjs', () => {
     const dev = readFileSync(path.join(REPO, 'scripts/dev.mjs'), 'utf8');
     expect(dev).toMatch(/from '\.\/poorten\.mjs'/);
-    expectAbsent(dev, /nieuwe-app\.mjs'/, { recognizes: ["import { isVrij } from './kit/nieuwe-app.mjs';"] });
+    expectAbsent(dev, /nieuwe-app\.mjs'/, { recognizes: ["import { isFree } from './kit/nieuwe-app.mjs';"] });
   });
 
   test('the default ports are the same in both copies', async () => {
@@ -48,7 +48,7 @@ describe('repo split step 1: the ports helpers for dev.mjs', () => {
     expect(own.DEFAULT_PORTS).toStrictEqual(kit.DEFAULT_PORTS);
   });
 
-  test.each(['echteBind', 'heeftIpv6', 'isVrij', 'testBind'])('%s has the same source in both copies', (name) => {
+  test.each(['realBind', 'hasIpv6', 'isFree', 'testBind'])('%s has the same source in both copies', (name) => {
     expect(source(readFileSync(PORTS, 'utf8'), name)).toBe(source(readFileSync(NEW_APP, 'utf8'), name));
   });
 });

@@ -9,7 +9,7 @@ describe('roadmap-removed/AC-4: the helper functions of check-docs.mjs', () => {
     ['#shared/limits.ts', 'src/shared/limits.ts'],
     ['scripts/kit/templates/', 'scripts/kit/templates'],
     ['mise.toml', 'mise.toml'],
-  ])('roadmap-removed/AC-4 doelPad(%s) is %s', (input, expected) => {
+  ])('roadmap-removed/AC-4 targetPath(%s) is %s', (input, expected) => {
     expect(targetPath(input)).toBe(expected);
   });
 

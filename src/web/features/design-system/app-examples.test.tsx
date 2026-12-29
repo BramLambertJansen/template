@@ -154,7 +154,7 @@ test('kit-app-parts/AC-86: the list of the repo itself has no wrong entries', as
   await openPage('/', []);
   const ids = [...document.querySelectorAll('[id]')].map((element) => element.id);
   const { exampleTarget } = await import('./example-targets.ts');
-  const names = components.map(({ name: name }) => name);
+  const names = components.map(({ name }) => name);
   const kit = { ids, names: names.filter((name) => exampleTarget(name) !== undefined) };
 
   expect(kit.names).toContain('Button');

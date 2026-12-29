@@ -84,8 +84,8 @@ function attemptQuery<T>(f: () => T): Outcome<T> {
   }
 }
 
-describe('bijhalen: isSandboxBeschermd and verdeelPaden', () => {
-  const isProtected = (filePath: string): unknown => exportFn('isSandboxBeschermd')(filePath);
+describe('bijhalen: isSandboxProtected and dividePaths', () => {
+  const isProtected = (filePath: string): unknown => exportFn('isSandboxProtected')(filePath);
 
   test('bijhalen/AC-1: the three prefixes and the two exact names are protected, the rest is not', () => {
     const accepted = [
@@ -102,34 +102,34 @@ describe('bijhalen: isSandboxBeschermd and verdeelPaden', () => {
     expect(rejected.map(isProtected)).toStrictEqual(rejected.map(() => false));
   });
 
-  test('bijhalen/AC-1: verdeelPaden puts a non-writable path under beschermd, also outside the list', () => {
-    const f = exportFn('verdeelPaden');
+  test('bijhalen/AC-1: dividePaths puts a non-writable path under beschermd, also outside the list', () => {
+    const f = exportFn('dividePaths');
     const raw = field(
       f(['docs/a.md', 'docs/alleen-lezen.md', SKILL], (filePath: string) => filePath !== 'docs/alleen-lezen.md'),
     );
 
     expect(strings(raw['schrijven'])).toStrictEqual(['docs/a.md']);
-    expect(strings(raw['beschermd'])).toStrictEqual(['docs/alleen-lezen.md', SKILL]);
+    expect(strings(raw['isProtected'])).toStrictEqual(['docs/alleen-lezen.md', SKILL]);
   });
 
-  test('bijhalen/AC-1: verdeelPaden puts a path from the list under beschermd also when schrijfbaar returns true', () => {
-    const raw = field(exportFn('verdeelPaden')(['.claude/settings.json', 'docs/a.md'], () => true));
+  test('bijhalen/AC-1: dividePaths puts a path from the list under beschermd also when schrijfbaar returns true', () => {
+    const raw = field(exportFn('dividePaths')(['.claude/settings.json', 'docs/a.md'], () => true));
 
     expect(strings(raw['schrijven'])).toStrictEqual(['docs/a.md']);
-    expect(strings(raw['beschermd'])).toStrictEqual(['.claude/settings.json']);
+    expect(strings(raw['isProtected'])).toStrictEqual(['.claude/settings.json']);
   });
 
-  test('bijhalen/AC-1: verdeelPaden keeps the order of the input', () => {
+  test('bijhalen/AC-1: dividePaths keeps the order of the input', () => {
     const input = ['docs/z.md', SKILL, 'docs/ro.md', 'docs/a.md', '.claude/settings.json', 'docs/m.md'];
-    const raw = field(exportFn('verdeelPaden')(input, (filePath: string) => filePath !== 'docs/ro.md'));
+    const raw = field(exportFn('dividePaths')(input, (filePath: string) => filePath !== 'docs/ro.md'));
 
     expect(strings(raw['schrijven'])).toStrictEqual(['docs/z.md', 'docs/a.md', 'docs/m.md']);
-    expect(strings(raw['beschermd'])).toStrictEqual([SKILL, 'docs/ro.md', '.claude/settings.json']);
+    expect(strings(raw['isProtected'])).toStrictEqual([SKILL, 'docs/ro.md', '.claude/settings.json']);
   });
 });
 
-describe('bijhalen: bijhalenArgumenten', () => {
-  const argList = (args: string[]): Outcome<unknown> => attemptQuery(() => exportFn('bijhalenArgumenten')(args));
+describe('bijhalen: catchUpArgs', () => {
+  const argList = (args: string[]): Outcome<unknown> => attemptQuery(() => exportFn('catchUpArgs')(args));
 
   test('bijhalen/AC-2: main, terug and volg with a ref are valid', () => {
     expect([argList(['main']), argList(['terug']), argList(['volg', 'origin/x'])]).toStrictEqual([
@@ -153,11 +153,11 @@ describe('bijhalen: bijhalenArgumenten', () => {
   });
 
   test('bijhalen/AC-2: GEBRUIK is exported with the literal text from the spec', () => {
-    expect(typeof mod === 'object' && mod !== null ? Reflect.get(mod, 'GEBRUIK') : undefined).toBe(USAGE);
+    expect(typeof mod === 'object' && mod !== null ? Reflect.get(mod, 'USAGE') : undefined).toBe(USAGE);
   });
 });
 
-describe('bijhalen: pasWerkmapToe', () => {
+describe('bijhalen: applyToWorktree', () => {
   type State = { content: Buffer; executable: boolean };
   const state = (text: string, executable: boolean): State => ({ content: Buffer.from(text), executable });
   const step = (filePath: string, text: string | null, executable: boolean) => ({
@@ -193,7 +193,7 @@ describe('bijhalen: pasWerkmapToe', () => {
     const before = condition();
     const steps = [step('c', null, false), step('b', 'b new', false), step('a', 'a new', true)];
 
-    const out = attemptQuery(() => exportFn('pasWerkmapToe')(steps, io));
+    const out = attemptQuery(() => exportFn('applyToWorktree')(steps, io));
 
     expect(out).toStrictEqual({ ok: false, error: 'disk full' });
     expect(condition()).toStrictEqual(before);
@@ -204,7 +204,7 @@ describe('bijhalen: pasWerkmapToe', () => {
     const { io, condition } = memory(start(), 'c');
     const steps = [step('a', 'a new', true), step('c', 'c new', false)];
 
-    const out = attemptQuery(() => exportFn('pasWerkmapToe')(steps, io));
+    const out = attemptQuery(() => exportFn('applyToWorktree')(steps, io));
 
     expect(out).toStrictEqual({ ok: false, error: 'disk full' });
     expect(condition()).toStrictEqual({ a: '-:a old', c: 'x:c old' });
@@ -214,7 +214,7 @@ describe('bijhalen: pasWerkmapToe', () => {
     const { io, condition } = memory(start(), null);
     const steps = [step('c', null, false), step('b', 'b new', true), step('a', 'a new', true)];
 
-    const out = attemptQuery(() => exportFn('pasWerkmapToe')(steps, io));
+    const out = attemptQuery(() => exportFn('applyToWorktree')(steps, io));
 
     expect(out.ok).toBe(true);
     expect(condition()).toStrictEqual({ a: 'x:a new', b: 'x:b new' });

@@ -94,7 +94,7 @@ const noRuns = (): null => null;
 const ciRun = (t: number | undefined, sha?: string): CiRun => ({ t, sha });
 
 describe('retro/AC-1 sessions, windows and tokens of the branch', () => {
-  test('retro/AC-1 sessieVensters gives the branch sessions in code-unit order with their window', () => {
+  test('retro/AC-1 sessionWindows gives the branch sessions in code-unit order with their window', () => {
     const windows = sessionWindows(metricsDir(), B);
     expect([...windows.keys()]).toEqual(['S9', 's1', 's4']);
     expect(windows.get('S9')).toEqual({ from: ms(10, 30), until: ms(11, 30) });
@@ -453,7 +453,7 @@ describe('retro/AC-4 the command', () => {
     expect(result.stdout).toBe('');
   });
 
-  test('retro/AC-4 a metrics variable under both names exits 1 with the error of omgevingFouten', () => {
+  test('retro/AC-4 a metrics variable under both names exits 1 with the error of envErrors', () => {
     const env = { METING_DIR: metricsDir(), METRICS_DIR: metricsDir() };
     const result = spawnSync('node', [script, '--branch', B], {
       cwd: root,

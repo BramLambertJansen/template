@@ -47,24 +47,23 @@ function asRename(item: unknown): Rename {
   if (
     typeof item === 'object' &&
     item !== null &&
-    'van' in item &&
-    typeof item.van === 'string' &&
-    'naar' in item &&
-    typeof item.naar === 'string'
+    'from' in item &&
+    typeof item.from === 'string' &&
+    'to' in item &&
+    typeof item.to === 'string'
   )
-    return { van: item.van, naar: item.naar };
+    return { from: item.from, to: item.to };
   throw new Error(`not a { van, naar }: ${JSON.stringify(item)}`);
 }
 
 async function renames(root: string, base: string, templateRef: string = TEMPLATE_REF): Promise<Rename[]> {
   const loaded: unknown = await import(/* @vite-ignore */ MODULE).catch(() => undefined);
   expect(loaded, 'scripts/kit/migratie-volgorde.mjs exists').toBeTypeOf('object');
-  const fn: unknown =
-    typeof loaded === 'object' && loaded !== null ? Reflect.get(loaded, 'volgordeHernoemingen') : undefined;
-  expect(fn, 'migratie-volgorde.mjs exports volgordeHernoemingen').toBeTypeOf('function');
+  const fn: unknown = typeof loaded === 'object' && loaded !== null ? Reflect.get(loaded, 'orderRenames') : undefined;
+  expect(fn, 'migratie-volgorde.mjs exports orderRenames').toBeTypeOf('function');
   if (typeof fn !== 'function') return [];
   const list: unknown = Reflect.apply(fn, undefined, [root, base, templateRef]);
-  expect(Array.isArray(list), 'volgordeHernoemingen returns a list').toBe(true);
+  expect(Array.isArray(list), 'orderRenames returns a list').toBe(true);
   return Array.isArray(list) ? list.map(asRename) : [];
 }
 

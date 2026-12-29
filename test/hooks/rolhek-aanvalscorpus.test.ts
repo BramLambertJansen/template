@@ -43,7 +43,7 @@ function verdictOf(command: string, role: Role, ctx: BaseCtx = NO_CTX): Decision
   const d = decide(
     {
       tool_name: 'Bash',
-      tool_input: { command: command },
+      tool_input: { command },
       ...(role === '' ? {} : { agent_type: role }),
     },
     {

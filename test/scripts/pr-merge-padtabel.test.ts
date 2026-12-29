@@ -69,17 +69,17 @@ const FORMS: [string, Record<string, unknown>][] = [
 // CHANGED (agent-samenvoegen AC-3, ADR 0093; R-TEST-02): the script reads the path table again. In the new form (a) a
 // valid PR still merges; in the old form (b) without `paden` the path table cannot be read and the script refuses.
 describe('padtabel/AC-5 pr:merge reads the mode from main in both forms', () => {
-  test('(a) new form: beoordeelMerge merges a valid PR (padtabel/AC-5)', () => {
+  test('(a) new form: judgeMerge merges a valid PR (padtabel/AC-5)', () => {
     expect(reasons(world(fresh()))).toEqual([]);
   });
 
-  test('(b) old form of 30cc352: the path table cannot be read, beoordeelMerge does not merge (padtabel/AC-5)', () => {
+  test('(b) old form of 30cc352: the path table cannot be read, judgeMerge does not merge (padtabel/AC-5)', () => {
     expect(reasons(world(OLD.raw))).toEqual([
       'the files of the PR or the path table on main cannot be read: the owner lands it',
     ]);
   });
 
-  test.each(FORMS)('%s: without mode non-critical beoordeelMerge does not merge (padtabel/AC-5)', (_n, raw) => {
+  test.each(FORMS)('%s: without mode non-critical judgeMerge does not merge (padtabel/AC-5)', (_n, raw) => {
     expect(reasons(world({ ...raw, merge: 'eigenaar' })).join('\n')).toMatch(/mode/);
   });
 });

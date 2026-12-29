@@ -26,7 +26,7 @@ export function maintenanceMessage(value: unknown): string {
   } catch (error) {
     return error instanceof Error ? error.message : String(error);
   }
-  return expect.fail('onderhoudVan does not throw on an invalid shape');
+  return expect.fail('maintenanceOf does not throw on an invalid shape');
 }
 
 // --- temporary directories and files ---------------------------------------------------------------------------------

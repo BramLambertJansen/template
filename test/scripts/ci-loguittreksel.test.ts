@@ -35,7 +35,7 @@ describe('ci-log/AC-1: arguments', () => {
   });
 });
 
-describe('ci-log/AC-2: rodeJobs', () => {
+describe('ci-log/AC-2: redJobs', () => {
   test('ci-log/AC-2: only failure and timed_out remain', () => {
     const answer = {
       jobs: [
@@ -57,7 +57,7 @@ describe('ci-log/AC-2: rodeJobs', () => {
   });
 });
 
-describe('ci-log/AC-3: foutUittreksel, windows', () => {
+describe('ci-log/AC-3: errorExcerpt, windows', () => {
   test('ci-log/AC-3: two errors close together give one block without timestamps and BOM', () => {
     const errors = [30, 35];
     expect(errorExcerpt(log(50, errors))).toStrictEqual(range(15, 35, errors));
@@ -73,7 +73,7 @@ describe('ci-log/AC-3: foutUittreksel, windows', () => {
   });
 });
 
-describe('ci-log/AC-4: foutUittreksel, limits', () => {
+describe('ci-log/AC-4: errorExcerpt, limits', () => {
   test('ci-log/AC-4: above 120 lines the first 120 and a count line', () => {
     const errors = Array.from({ length: 30 }, (_, i) => 20 + i * 40);
     const out = errorExcerpt(log(1300, errors));
@@ -118,7 +118,7 @@ describe('ci-log/AC-5: verslag', () => {
   });
 });
 
-describe('ci-log/AC-2: rodeRuns', () => {
+describe('ci-log/AC-2: redRuns', () => {
   test('ci-log/AC-2: red and running runs, and the number still running', () => {
     const answer = {
       workflow_runs: [
@@ -148,7 +148,7 @@ const PR = {
   head: { ref: 'feat/x', sha: SHA, repo: { full_name: REPO } },
 };
 
-describe('ci-log/AC-6: leesPr with a fake Api', () => {
+describe('ci-log/AC-6: readPr with a fake Api', () => {
   test('ci-log/AC-6: a red and a running run with a red job each; only endpoints under repos/<repo>/', () => {
     const asked: string[] = [];
     const answers: Record<string, unknown> = {
@@ -220,7 +220,7 @@ describe('ci-log/AC-3: adjoining windows', () => {
   });
 });
 
-describe('ci-log/AC-6: maakApi and wrong shapes', () => {
+describe('ci-log/AC-6: makeApi and wrong shapes', () => {
   test('ci-log/AC-6: an exec that throws or gives no JSON becomes the message with the endpoint', () => {
     const throws = makeApi(() => {
       throw new Error('HTTP 401');

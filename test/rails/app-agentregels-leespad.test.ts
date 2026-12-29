@@ -117,9 +117,9 @@ describe('app-agentregels/AC-5 leespad counts docs/app.md along', { timeout: 60_
     expect(r.status, r.stderr).toBe(0);
     const data: unknown = JSON.parse(r.stdout);
 
-    expect(field(data, 'scenarios', 'nieuwe-feature', 'ontbreekt')).toContain('docs/app.md');
-    expect(field(data, 'scenarios', 'lichte-fix', 'ontbreekt')).toContain('docs/app.md');
-    expect(field(data, 'scenarios', 'review', 'ontbreekt')).not.toContain('docs/app.md');
+    expect(field(data, 'scenarios', 'nieuwe-feature', 'missing')).toContain('docs/app.md');
+    expect(field(data, 'scenarios', 'lichte-fix', 'missing')).toContain('docs/app.md');
+    expect(field(data, 'scenarios', 'review', 'missing')).not.toContain('docs/app.md');
   });
 });
 
@@ -149,7 +149,7 @@ describe('app-agentregels/AC-5 the kind app: 60 lines, only a notice', { timeout
     expect(r.status, r.stderr).toBe(0);
     const data: unknown = JSON.parse(r.stdout);
 
-    expect(field(data, 'metingen', 'app')).toStrictEqual({
+    expect(field(data, 'measurements', 'app')).toStrictEqual({
       aimValue: 60,
       unit: 'regels',
       count: 1,
@@ -163,6 +163,6 @@ describe('app-agentregels/AC-5 the kind app: 60 lines, only a notice', { timeout
     const r = readPath(repo({}, { 'docs/operations/app.md': lines(61), 'docs/app.md.bak': lines(61) }), ['--json']);
     expect(r.status, r.stderr).toBe(0);
 
-    expect(field(JSON.parse(r.stdout), 'metingen', 'app', 'aantal')).toBe(0);
+    expect(field(JSON.parse(r.stdout), 'measurements', 'app', 'count')).toBe(0);
   });
 });

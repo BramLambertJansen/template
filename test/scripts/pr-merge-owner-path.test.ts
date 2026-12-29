@@ -179,7 +179,7 @@ function land(file: Record<string, unknown>, gates: unknown = GATES) {
   return landReasons(api(w), { repo: REPO, number: 7, head: HEAD, branch: 'feat/x', packages: PACKAGE });
 }
 
-describe('agent-samenvoegen/AC-18: what refuses and what lands, on landRedenen', () => {
+describe('agent-samenvoegen/AC-18: what refuses and what lands, on landReasons', () => {
   test.each([
     'AGENTS.md',
     'docs/framework.md',

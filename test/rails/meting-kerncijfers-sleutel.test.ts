@@ -10,7 +10,7 @@ type KeyFn = (tool: string, input: Record<string, unknown>, cwd: string) => stri
 async function load(): Promise<KeyFn> {
   const mod: unknown = await import(pathToFileURL(path.join(root, 'rails/hooks/lib/meting.mjs')).href);
   const fn: unknown =
-    typeof mod === 'object' && mod !== null ? Object.entries(mod).find(([n]) => n === 'sleutel')?.[1] : undefined;
+    typeof mod === 'object' && mod !== null ? Object.entries(mod).find(([n]) => n === 'key')?.[1] : undefined;
   if (typeof fn !== 'function') throw new Error('sleutel is missing');
   return (tool, input, cwd) => {
     const out: unknown = Reflect.apply(fn, undefined, [tool, input, cwd]);

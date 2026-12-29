@@ -209,7 +209,7 @@ describe('gebouwd-zonder-nummer/AC-8: a follow-up build with an unchanged status
 
 // --- AC-9: beslisOvergang ---------------------------------------------------------------------------------------------------------
 
-describe('gebouwd-zonder-nummer/AC-9: beslisOvergang for a spec that stays gebouwd', () => {
+describe('gebouwd-zonder-nummer/AC-9: decideTransition for a spec that stays gebouwd', () => {
   const NEW = '- **demo/AC-3** — Given new, then new.';
   const result = (before: string, after: string) => decideTransition(APP_SPEC, before, after).result;
 
@@ -277,7 +277,7 @@ describe('gebouwd-zonder-nummer/AC-10: docs:status and its scripts no longer exi
 
   test('gebouwd-zonder-nummer/AC-10: document-state.mjs no longer exports changeStatus and the rest stays', () => {
     expect('changeStatus' in documentState).toBe(false);
-    for (const name of ['documentInfo', 'builtReference', 'acIds', 'beslisOvergang'])
+    for (const name of ['documentInfo', 'builtReference', 'acIds', 'decideTransition'])
       expect(typeof Reflect.get(documentState, name), name).toBe('function');
   });
 });

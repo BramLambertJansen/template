@@ -165,7 +165,7 @@ const HALF = checks({ 'gate:fast': 'success', 'gate:slow': 'in_progress' });
 const GREEN = checks({ 'gate:fast': 'success', 'gate:slow': 'success' });
 const RED = checks({ 'gate:fast': 'failure', 'gate:slow': 'in_progress' });
 
-describe('ci-bewijs/AC-10: volgChecks with --watch', () => {
+describe('ci-bewijs/AC-10: followChecks with --watch', () => {
   test('ci-bewijs/AC-10: pending to green gives the heading once, one line per check and one result line', async () => {
     const run = follow([QUEUED, HALF, GREEN]);
     await run.done;
@@ -198,7 +198,7 @@ describe('ci-bewijs/AC-10: volgChecks with --watch', () => {
   });
 });
 
-describe('ci-bewijs/AC-10: volgChecks without --watch', () => {
+describe('ci-bewijs/AC-10: followChecks without --watch', () => {
   test('ci-bewijs/AC-10: the heading with the whole block and no result line', async () => {
     const run = follow([HALF], { watch: false });
     await expect(run.done).rejects.toThrow('CI is missing or still running; no successful delivery');

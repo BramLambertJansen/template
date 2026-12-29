@@ -83,12 +83,12 @@ describe('onderdrukkingen-ratchet/AC-1: no pair (file, lint rule) rises', () => 
     expect(keys(json(BASE), now, { renamed: new Map([['a2.ts', 'a.ts']]) })).toStrictEqual([]);
   });
 
-  test('onderdrukkingen-ratchet/AC-1 leesHernoemingen reads renames and skips copies and other lines', () => {
+  test('onderdrukkingen-ratchet/AC-1 readRenames reads renames and skips copies and other lines', () => {
     const out = ['M', 'x.ts', 'R087', 'old.ts', 'new.ts', 'C100', 'source.ts', 'copy.ts', 'A', 'y.ts', ''].join('\0');
     expect(readRenames(out)).toStrictEqual(new Map([['new.ts', 'old.ts']]));
   });
 
-  test('onderdrukkingen-ratchet/AC-1 somPerRegel counts over all files', () => {
+  test('onderdrukkingen-ratchet/AC-1 sumPerRule counts over all files', () => {
     expect(sumPerRule(readSuppressions(json(BASE)).suppressions)).toStrictEqual(
       new Map([
         ['complexity', 3],

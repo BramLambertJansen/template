@@ -126,9 +126,9 @@ async function docsViolations(dir: string): Promise<{ key: string; message: stri
 }
 
 async function docsMessages(dir: string): Promise<string[]> {
-  const fn = await func('scripts/kit/check-docs.mjs', 'docsMeldingen');
+  const fn = await func('scripts/kit/check-docs.mjs', 'docsMessages');
   const out: unknown = await fn(dir);
-  expect(Array.isArray(out), 'docsMeldingen gives a list of text').toBe(true);
+  expect(Array.isArray(out), 'docsMessages gives a list of text').toBe(true);
   return (Array.isArray(out) ? out : []).map(String);
 }
 
@@ -265,8 +265,8 @@ describe('leesbudget/AC-2: notice from 85 % of a hard limit', { timeout: 60_000 
 const EXPECTED_8 = BEFORE + H8 + H8A + H8B;
 
 describe('leesbudget/AC-3: leespad counts §8 and shows measurements', { timeout: 60_000 }, () => {
-  test('leesbudget/AC-3 hoofdstukTekst: preamble plus chapter with letter subchapters; unknown gives null', async () => {
-    const fn = await func('scripts/kit/leespad.mjs', 'hoofdstukTekst');
+  test('leesbudget/AC-3 chapterText: preamble plus chapter with letter subchapters; unknown gives null', async () => {
+    const fn = await func('scripts/kit/leespad.mjs', 'chapterText');
     expect(fn(FRAMEWORK, '8')).toBe(EXPECTED_8);
     expect(fn(FRAMEWORK, '13')).toBe(BEFORE + H('13', 'THIRTEEN'));
     expect(fn(FRAMEWORK, '11a')).toBe(BEFORE + H('11a', 'ELEVEN_A'));
@@ -274,11 +274,11 @@ describe('leesbudget/AC-3: leespad counts §8 and shows measurements', { timeout
   });
 
   test('leesbudget/AC-3 leespad() counts only the preamble and §8 with 8a and 8b of docs/framework.md', async () => {
-    const fn = await func('scripts/kit/leespad.mjs', 'leespad');
+    const fn = await func('scripts/kit/leespad.mjs', 'readPath');
     const content: Record<string, string> = { 'docs/framework.md': FRAMEWORK, 'AGENTS.md': FRAMEWORK };
     const out = fn((p: string) => content[p] ?? null, { fw: ['docs/framework.md'], other: ['AGENTS.md'] });
     expect(field(out, 'fw', 'bytes')).toBe(Buffer.byteLength(EXPECTED_8));
-    expect(field(out, 'ander', 'bytes')).toBe(Buffer.byteLength(FRAMEWORK));
+    expect(field(out, 'other', 'bytes')).toBe(Buffer.byteLength(FRAMEWORK));
   });
 
   test('leesbudget/AC-3 CLI --json: target and warning threshold per scenario', () => {
@@ -286,10 +286,10 @@ describe('leesbudget/AC-3: leespad counts §8 and shows measurements', { timeout
     expect(r.status).toBe(0);
     const data: unknown = JSON.parse(r.stdout);
     // CHANGED (ADR 0070 point 4): the build of meting-stuurt recalibrates the values on the honest measurement.
-    expect(field(data, 'scenarios', 'nieuwe-feature', 'streefdoel')).toBe(50 * KB);
-    expect(field(data, 'scenarios', 'nieuwe-feature', 'drempel')).toBe(88 * KB);
-    expect(field(data, 'scenarios', 'lichte-fix', 'drempel')).toBe(22 * KB);
-    expect(field(data, 'scenarios', 'review', 'drempel')).toBe(34 * KB);
+    expect(field(data, 'scenarios', 'nieuwe-feature', 'aimTarget')).toBe(50 * KB);
+    expect(field(data, 'scenarios', 'nieuwe-feature', 'threshold')).toBe(88 * KB);
+    expect(field(data, 'scenarios', 'lichte-fix', 'threshold')).toBe(22 * KB);
+    expect(field(data, 'scenarios', 'review', 'threshold')).toBe(34 * KB);
     expect(field(data, 'scenarios', 'review', 'bytes')).toBe(Buffer.byteLength(EXPECTED_8));
   });
 
@@ -329,45 +329,45 @@ function measurementFixture(): Record<string, string> {
 }
 
 async function measurements(files: Record<string, string>): Promise<unknown> {
-  const fn = await func('scripts/kit/leespad.mjs', 'metingen');
+  const fn = await func('scripts/kit/leespad.mjs', 'measurements');
   return fn(Object.keys(files), (p: string) => files[p] ?? null);
 }
 
 describe('leesbudget/AC-3: measurements against target values', () => {
   test.each([
-    ['hoofdstukken', { aim: 12 * KB, unit: 'bytes', above: 1 }],
-    ['regelboek', { aim: 40 * KB, unit: 'bytes', above: 1 }],
+    ['chapters', { aim: 12 * KB, unit: 'bytes', above: 1 }],
+    ['rulebook', { aim: 40 * KB, unit: 'bytes', above: 1 }],
     ['specs', { aim: 10 * KB, unit: 'bytes', above: 7 }],
     ['adrs', { aim: 6 * KB, unit: 'bytes', above: 1 }],
     ['rules', { aim: 60, unit: 'regels', above: 1 }],
     ['skills', { aim: 200, unit: 'regels', above: 1 }],
-  ])('leesbudget/AC-3 metingen().%s: target value, unit and count above it', async (kind, { aim, unit, above }) => {
+  ])('leesbudget/AC-3 measurements().%s: target value, unit and count above it', async (kind, { aim, unit, above }) => {
     const out = await measurements(measurementFixture());
-    expect(field(out, kind, 'streefwaarde')).toBe(aim);
-    expect(field(out, kind, 'eenheid')).toBe(unit);
-    expect(field(out, kind, 'boven')).toBe(above);
+    expect(field(out, kind, 'aimValue')).toBe(aim);
+    expect(field(out, kind, 'unit')).toBe(unit);
+    expect(field(out, kind, 'above')).toBe(above);
   });
 
   test('leesbudget/AC-3 metingen(): per kind at most the five largest, descending; _template.md does not count', async () => {
     const out = await measurements(measurementFixture());
-    const largest: unknown = field(out, 'specs', 'grootste');
-    const names: unknown = Array.isArray(largest) ? largest.map((g: unknown) => field(g, 'naam')) : largest;
+    const largest: unknown = field(out, 'specs', 'largest');
+    const names: unknown = Array.isArray(largest) ? largest.map((g: unknown) => field(g, 'name')) : largest;
     expect(names).toStrictEqual([7, 6, 5, 4, 3].map((i) => `docs/specs/s${String(i)}.md`));
-    expect(field(out, 'specs', 'aantal')).toBe(8);
+    expect(field(out, 'specs', 'count')).toBe(8);
   });
 
   test('leesbudget/AC-3 metingen(): a chapter (also §13) is a unit of its own; the largest is §13', async () => {
     const out = await measurements(measurementFixture());
-    const first = field(out, 'hoofdstukken', 'grootste');
+    const first = field(out, 'chapters', 'largest');
     const top: unknown = Array.isArray(first) ? first[0] : undefined;
-    expect(String(field(top, 'naam'))).toContain('13');
-    expect(field(top, 'waarde')).toBeGreaterThan(20 * KB);
+    expect(String(field(top, 'name'))).toContain('13');
+    expect(field(top, 'value')).toBeGreaterThan(20 * KB);
   });
 
   test('leesbudget/AC-3 metingen(): operations docs without a target value', async () => {
     const out = await measurements(measurementFixture());
-    expect(field(out, 'operations', 'streefwaarde')).toBeNull();
-    expect(field(out, 'operations', 'aantal')).toBe(1);
+    expect(field(out, 'operations', 'aimValue')).toBeNull();
+    expect(field(out, 'operations', 'count')).toBe(1);
   });
 
   // CHANGED (meting-stuurt/AC-1): without a base "N erboven" instead of "let op".
@@ -426,8 +426,8 @@ describe('leesbudget/AC-5: growth test', { timeout: 60_000 }, () => {
     const r = node(repo(GROWTH), ['scripts/kit/leespad.mjs', '--json']);
     expect(r.status).toBe(0);
     const data: unknown = JSON.parse(r.stdout || '{}');
-    for (const kind of ['hoofdstukken', 'regelboek', 'specs', 'adrs'])
-      expect(field(data, 'metingen', kind, 'boven')).toBe(1);
+    for (const kind of ['chapters', 'rulebook', 'specs', 'adrs'])
+      expect(field(data, 'measurements', kind, 'above')).toBe(1);
     const dir = mkdtempSync(path.join(tmpdir(), 'leesbudget-base-'));
     dirs.push(dir);
     git(dir, 'init', '-q');
@@ -438,7 +438,7 @@ describe('leesbudget/AC-5: growth test', { timeout: 60_000 }, () => {
     git(dir, 'commit', '-qm', 'growth');
     const textFrom = node(dir, ['scripts/kit/leespad.mjs']);
     expect(textFrom.status).toBe(0);
-    for (const kind of ['hoofdstukken', 'regelboek', 'specs', 'adrs'])
+    for (const kind of ['chapters', 'rulebook', 'specs', 'adrs'])
       expect(textFrom.stdout).toMatch(new RegExp(`^let op: ${kind}: .+ nieuw boven de streefwaarde`, 'm'));
   });
 
@@ -635,7 +635,7 @@ function prs(count: number, fresh: Partial<Pr>, old: Partial<Pr> = {}): Pr[] {
 async function trend(list: Pr[]): Promise<{ out: unknown; messages: string[] }> {
   const fn = await func('scripts/kit/meting-trend.mjs', 'trend');
   const out = fn(list);
-  const messages = field(out, 'meldingen');
+  const messages = field(out, 'messages');
   return { out, messages: Array.isArray(messages) ? messages.map(String) : [] };
 }
 
@@ -643,16 +643,16 @@ describe('leesbudget/AC-7: meting --trend over twenty merged PRs', () => {
   // CHANGED (agent-samenvoegen/AC-11, R-TEST-02): the metrics no longer count findings of an external review service;
   // that row is gone.
   test.each([
-    ['CI-rood', { fresh: { ciRed: 2 }, old: { ciRed: 1 }, entryKey: 'ciRood' }],
-    ['reviewrondes', { fresh: { reviewRounds: 3 }, old: { reviewRounds: 1 }, entryKey: 'reviewrondes' }],
+    ['CI-rood', { fresh: { ciRed: 2 }, old: { ciRed: 1 }, entryKey: 'ciRed' }],
+    ['reviewrondes', { fresh: { reviewRounds: 3 }, old: { reviewRounds: 1 }, entryKey: 'reviewRounds' }],
   ])(
     'leesbudget/AC-7 %s higher over the last ten: "let op: <measure> rose"',
     async (size, { fresh, old, entryKey }) => {
       const { out, messages } = await trend(prs(20, fresh, old));
       expect(messages.filter((m) => m.startsWith(`let op: ${size} rose`))).toHaveLength(1);
       expect(messages).toHaveLength(1);
-      expect(field(out, 'maten', entryKey, 'steeg')).toBe(true);
-      expect(field(out, 'teWeinigData')).toBe(false);
+      expect(field(out, 'sizes', entryKey, 'rose')).toBe(true);
+      expect(field(out, 'tooLittleData')).toBe(false);
     },
   );
 
@@ -665,13 +665,13 @@ describe('leesbudget/AC-7: meting --trend over twenty merged PRs', () => {
   test('leesbudget/AC-7 averages over ten against the ten before', async () => {
     const list = prs(20, {}, {}).map((p, i) => ({ ...p, ciRed: i === 0 ? 5 : i === 15 ? 2 : 0 }));
     const { out } = await trend(list);
-    expect(field(out, 'maten', 'ciRood', 'laatste')).toBe(0.5);
-    expect(field(out, 'maten', 'ciRood', 'vorige')).toBe(0.2);
+    expect(field(out, 'sizes', 'ciRed', 'last')).toBe(0.5);
+    expect(field(out, 'sizes', 'ciRed', 'previous')).toBe(0.2);
   });
 
   test('leesbudget/AC-7 fewer than twenty PRs: too little data, no notice', async () => {
     const { out, messages } = await trend(prs(19, { ciRed: 9 }));
-    expect(field(out, 'teWeinigData')).toBe(true);
+    expect(field(out, 'tooLittleData')).toBe(true);
     expect(messages).toStrictEqual([]);
   });
 
@@ -683,8 +683,8 @@ describe('leesbudget/AC-7: meting --trend over twenty merged PRs', () => {
 
   test('leesbudget/AC-7 reviewrondes without measurement data: "onbekend", never 0, no notice', async () => {
     const { out, messages } = await trend(prs(20, { reviewRounds: 'onbekend' }, { reviewRounds: 'onbekend' }));
-    expect(field(out, 'maten', 'reviewrondes', 'laatste')).toBe('onbekend');
-    expect(field(out, 'maten', 'reviewrondes', 'vorige')).toBe('onbekend');
+    expect(field(out, 'sizes', 'reviewRounds', 'last')).toBe('onbekend');
+    expect(field(out, 'sizes', 'reviewRounds', 'previous')).toBe('onbekend');
     expect(messages).toStrictEqual([]);
   });
 });

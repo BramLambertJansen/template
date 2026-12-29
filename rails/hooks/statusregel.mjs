@@ -20,7 +20,7 @@ function git(cwd, args) {
 /** @param {number} port @returns {Promise<boolean>} */
 function listens(port) {
   return new Promise((resolve) => {
-    const socket = net.connect({ host: '127.0.0.1', port: port });
+    const socket = net.connect({ host: '127.0.0.1', port });
     const done = (/** @type {boolean} */ open) => {
       socket.destroy();
       resolve(open);

@@ -89,7 +89,7 @@ describe('app-padtabel/AC-12 a template update in an app with an app file', () =
     expect(read(app, '.claude/gates.app.json')).toContain('payments/**');
   });
 
-  test('app-padtabel/AC-12: the new template row and the app row both apply (padNiveau on the merged object)', async () => {
+  test('app-padtabel/AC-12: the new template row and the app row both apply (pathLevel on the merged object)', async () => {
     const { app } = build();
     const together = (await loadCombined())(
       json(read(app, '.claude/gates.json')),

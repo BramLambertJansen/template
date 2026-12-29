@@ -22,17 +22,17 @@ const byToken = (a: { token: string }, b: { token: string }) => a.token.localeCo
 
 const DECLARATIONS = [...declaredTokens(read('src/core/web/styles/components.css'), 'licht')]
   .filter(([token]) => !token.startsWith('--layer-'))
-  .map(([token, standard]) => ({ token, component: componentOf(token), standard: standard }))
+  .map(([token, standard]) => ({ token, component: componentOf(token), standard }))
   .toSorted(byToken);
 
 test('app-thema/AC-7: every component token is in the section Componenttokens with component and standaard', () => {
   expect(DECLARATIONS.map(({ token }) => token)).toEqual(
     expect.arrayContaining(['--button-radius', '--control-h', '--focus-ring-width']),
   );
-  const listed = COMPONENT_TOKENS.map(({ token, component, standard: standard }) => ({
+  const listed = COMPONENT_TOKENS.map(({ token, component, standard }) => ({
     token,
     component,
-    standard: standard,
+    standard,
   }));
   expect(listed.toSorted(byToken)).toStrictEqual(DECLARATIONS);
   expect(read('src/web/features/design-system/vak-panels.tsx')).toContain('<ComponentTokensExamples />');
@@ -55,7 +55,7 @@ test('app-thema/AC-7: scripts/tokens.mjs --json gives every component token laag
   const items = factsTokenItems();
   const actual = DECLARATIONS.map(({ token }) => {
     const item = items.find((candidate) => candidate['token'] === token);
-    return { token, layer: item?.['laag'], component: item?.['component'], standard: item?.['standaard'] };
+    return { token, layer: item?.['layer'], component: item?.['component'], standard: item?.['standard'] };
   });
   expect(actual).toStrictEqual(DECLARATIONS.map((declaration) => ({ ...declaration, layer: 'component' })));
 });

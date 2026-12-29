@@ -91,7 +91,7 @@ const outcome = (kind: string, permission: string, source?: Source): Outcome => 
   try {
     return source === undefined ? fn(kind, permission) : fn(kind, permission, source);
   } catch (error) {
-    return expect.fail(`verwachteUitkomst('${kind}', '${permission}') threw: ${String(error)}`);
+    return expect.fail(`expectedOutcome('${kind}', '${permission}') threw: ${String(error)}`);
   }
 };
 const adminRolesWith = (permission: string, source?: Source): string[] => {
@@ -205,7 +205,7 @@ const PERMITTED: Outcome = { permitted: true };
 // ---------------------------------------------------------------------------------------------------------------------
 // AC-13: actorKinds
 // ---------------------------------------------------------------------------------------------------------------------
-describe('suitecontract/AC-13: actorSoorten reads the kinds from the role registry', () => {
+describe('suitecontract/AC-13: actorKinds reads the kinds from the role registry', () => {
   test('suitecontract/AC-13: the fake registry with mfaRoles [admin, eigenaar] gives exactly these kinds, in this order', () => {
     expect(kindsOf(fakeSource())).toStrictEqual(FAKE_KINDS);
   });
@@ -275,7 +275,7 @@ describe('suitecontract/AC-13: actorSoorten reads the kinds from the role regist
 // ---------------------------------------------------------------------------------------------------------------------
 // AC-14: expectedOutcome
 // ---------------------------------------------------------------------------------------------------------------------
-describe('suitecontract/AC-14: verwachteUitkomst follows can() with the source', () => {
+describe('suitecontract/AC-14: expectedOutcome follows can() with the source', () => {
   const source = fakeSource();
 
   test.each([
@@ -289,11 +289,11 @@ describe('suitecontract/AC-14: verwachteUitkomst follows can() with the source',
     { kind: 'planner', permission: 'eigen:beheer', expected: FORBIDDEN },
     { kind: 'zonderRol', permission: 'plan:read', expected: FORBIDDEN },
     { kind: 'geenSessie', permission: 'plan:read', expected: UNAUTHENTICATED },
-  ])('suitecontract/AC-14: $soort on $permissie gives $verwacht', ({ kind: kind, permission, expected }) => {
+  ])('suitecontract/AC-14: $soort on $permissie gives $verwacht', ({ kind, permission, expected }) => {
     expect(outcome(kind, permission, source)).toStrictEqual(expected);
   });
 
-  test('suitecontract/AC-14: a kind outside actorSoorten throws with the message from design 7', () => {
+  test('suitecontract/AC-14: a kind outside actorKinds throws with the message from design 7', () => {
     const fn = needed('expectedOutcome', outcomeSchema);
 
     expect(() => fn('bossMfa', 'plan:read', source)).toThrow(
@@ -322,7 +322,7 @@ describe('suitecontract/AC-14: verwachteUitkomst follows can() with the source',
   });
 });
 
-describe('suitecontract/AC-14: verwachteUitkomst with the frozen template source equal to a table by hand', () => {
+describe('suitecontract/AC-14: expectedOutcome with the frozen template source equal to a table by hand', () => {
   // `user` may have only these permissions (the file permissions from spec bestandsopslag, part B are among them);
   // otherwise every permission is for admin (with MFA) and refuses `user`.
   const USER_MAY = ['app.use', 'me:read', 'me:update', 'files:read', 'files:write'];
@@ -363,7 +363,7 @@ describe('suitecontract/AC-14: verwachteUitkomst with the frozen template source
 // ---------------------------------------------------------------------------------------------------------------------
 // AC-15: beheerrollenMet, ac4Gevallen and ac5Gevallen
 // ---------------------------------------------------------------------------------------------------------------------
-describe('suitecontract/AC-15: beheerrollenMet', () => {
+describe('suitecontract/AC-15: adminRolesWith', () => {
   test('suitecontract/AC-15: plan:read has no admin role, app.use has admin and eigenaar', () => {
     const source = fakeSource();
 
@@ -425,7 +425,7 @@ describe('suitecontract/AC-15: ac4Gevallen and ac5Gevallen with fake routes', ()
     expect(keys(testCases('ac4Cases', FAKE_ROUTES, fakeSource())).sort()).toStrictEqual(expected);
   });
 
-  test('suitecontract/AC-15: every pair of ac4Gevallen gives 403 FORBIDDEN according to verwachteUitkomst, and geenSessie is not in it', () => {
+  test('suitecontract/AC-15: every pair of ac4Gevallen gives 403 FORBIDDEN according to expectedOutcome, and geenSessie is not in it', () => {
     const source = fakeSource();
     const list = testCases('ac4Cases', FAKE_ROUTES, source);
 
@@ -534,7 +534,7 @@ describe('suitecontract/AC-15: ac4Gevallen and ac5Gevallen with the frozen templ
 // ---------------------------------------------------------------------------------------------------------------------
 // AC-16: appUseDifference, adminDifference and the shape of routes.int.test.ts
 // ---------------------------------------------------------------------------------------------------------------------
-describe('suitecontract/AC-16: appUseVerschil', () => {
+describe('suitecontract/AC-16: appUseDifference', () => {
   test('suitecontract/AC-16: an oracle in which app.use misses planner gives [planner]', () => {
     const oracle = { ...FAKE_ORACLE, 'app.use': ['user', 'admin', 'eigenaar'] };
 
@@ -557,7 +557,7 @@ describe('suitecontract/AC-16: appUseVerschil', () => {
   });
 });
 
-describe('suitecontract/AC-16: beheerVerschil', () => {
+describe('suitecontract/AC-16: adminDifference', () => {
   test('suitecontract/AC-16: eigenaar counts as admin in the registry but is not in mfaRoles: [eigenaar]', () => {
     expect(adminDifference(fakeSource({ mfaRoles: ['admin'] }))).toStrictEqual(['eigenaar']);
   });
@@ -625,7 +625,7 @@ describe('suitecontract/AC-16: routes.int.test.ts iterates over the kinds from t
     expect(calls('ac5Cases')).toBeGreaterThanOrEqual(1);
   });
 
-  test('suitecontract/AC-16: the role tests run appUseVerschil and beheerVerschil, with the message from design 7', () => {
+  test('suitecontract/AC-16: the role tests run appUseDifference and adminDifference, with the message from design 7', () => {
     const text = source.getFullText();
 
     expect(calls('appUseDifference')).toBeGreaterThanOrEqual(1);
@@ -636,7 +636,7 @@ describe('suitecontract/AC-16: routes.int.test.ts iterates over the kinds from t
     expect(text).toContain('in APP_MFA_ROLES if it counts as admin, otherwise not (test/security/app/oracle.ts)');
   });
 
-  test('suitecontract/AC-16: adminHeeftPermissie is replaced by beheerrollenMet (AC-1 and AC-7 count with it)', () => {
+  test('suitecontract/AC-16: adminHeeftPermissie is replaced by adminRolesWith (AC-1 and AC-7 count with it)', () => {
     expect(imported()).not.toContain('adminHeeftPermissie');
     expect(calls('adminHeeftPermissie')).toBe(0);
     expect(imported()).toContain('adminRolesWith');

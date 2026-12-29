@@ -27,7 +27,7 @@ function fakeGit(answer: { fetch?: number; count?: string; countCode?: number })
   return { calls, run };
 }
 
-describe('achterstandMelding', () => {
+describe('behindMessage', () => {
   test.each([0, Number.NaN, Number.POSITIVE_INFINITY])('no notice at %d', (n) => {
     expect(behindMessage(n)).toBeNull();
   });

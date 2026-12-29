@@ -33,8 +33,8 @@ export default function setup(
 
 function isKooi(value: unknown): value is Kooi {
   if (typeof value !== 'object' || value === null) return false;
-  const kind: unknown = Reflect.get(value, 'soort');
-  return typeof kind === 'string' && typeof Reflect.get(value, 'melding') === 'string';
+  const kind: unknown = Reflect.get(value, 'kind');
+  return typeof kind === 'string' && typeof Reflect.get(value, 'message') === 'string';
 }
 
 /**

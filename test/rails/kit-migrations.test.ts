@@ -445,7 +445,7 @@ describe('kit-migrations/AC-14: an init app gets the same verdict with and witho
     { verdict: 'green when the template ref has it', ref: 'HEAD', expected: green },
     { verdict: 'red when the template ref has it not', ref: 'origin/main', expected: red(templateLine(OLDER)) },
     {
-      verdict: 'templateOntbreekt when that ref cannot be read',
+      verdict: 'templateMissing when that ref cannot be read',
       ref: null,
       expected: { errors: [unreadable], templateMissing: true },
     },

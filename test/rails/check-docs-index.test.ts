@@ -60,7 +60,7 @@ describe('gate-basis/AC-8: a non-ASCII path in the index', { timeout: 60_000 }, 
     expect(violations.filter((key) => key.includes('café') || key.includes('\\303'))).toStrictEqual([]);
   });
 
-  test('gate-basis/AC-8: docsMeldingen works with the same path without an error', async () => {
+  test('gate-basis/AC-8: docsMessages works with the same path without an error', async () => {
     const dir = repo(files);
     await expect(docsMessages(dir)).resolves.toBeInstanceOf(Array);
   });
@@ -94,13 +94,13 @@ describe('gate-basis/AC-9: a tracked .md file that was deleted with rm', { timeo
     return dir;
   }
 
-  test('gate-basis/AC-9: docsKrimp gives exactly one violation with the key docs:index-zonder-bestand:<pad> and the strict text', async () => {
+  test('gate-basis/AC-9: docsShrink gives exactly one violation with the key docs:index-zonder-bestand:<pad> and the strict text', async () => {
     const dir = withRemovedNotes();
     const shrink = await docsShrink(dir);
     expect(shrink).toStrictEqual([{ key: PATH, message: TEXT }]);
   });
 
-  test('gate-basis/AC-9: docsViolations and docsMeldingen skip the path without an error', async () => {
+  test('gate-basis/AC-9: docsViolations and docsMessages skip the path without an error', async () => {
     const dir = withRemovedNotes();
     const violations = await docsViolations(dir);
     expect(keys(violations).filter((key) => key.includes(GONE))).toStrictEqual([]);

@@ -21,8 +21,8 @@ describe('repo split: scripts/tokens.mjs', () => {
 
   test('feiten-secties.mjs takes the token code from scripts/tokens.mjs, not its own copy', () => {
     expect(read(path.join(REPO, 'scripts/kit/feiten-secties.mjs'))).toMatch(/from '\.\.\/tokens\.mjs'/);
-    expectAbsent(read(path.join(REPO, 'scripts/kit/feiten-tekst.mjs')), /function tokenOverzicht\(/, {
-      recognizes: ['export function tokenOverzicht(css, paden) {', 'function tokenOverzicht(css, paden) {'],
+    expectAbsent(read(path.join(REPO, 'scripts/kit/feiten-tekst.mjs')), /function tokenOverview\(/, {
+      recognizes: ['export function tokenOverview(css, paden) {', 'function tokenOverview(css, paden) {'],
     });
   });
 

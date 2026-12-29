@@ -231,7 +231,7 @@ async function verifyWithoutWorktree({ authority, number, watch }) {
   };
   await followChecks({
     repository: authority.repository,
-    number: number,
+    number,
     required: { names: authority.registry.requiredChecks, sha: expected.head },
     heading: `PR #${String(number)} · ${expected.head} (only CI evidence on the PR head; working tree not checked)`,
     watch,

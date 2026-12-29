@@ -136,7 +136,7 @@ function appAsSymlink() {
   return { dir, sha: git(dir, 'rev-parse', 'HEAD') };
 }
 
-describe('app-padtabel/AC-7 vertrouwdeTekstOptioneel(root, sha, pad)', () => {
+describe('app-padtabel/AC-7 trustedTextOptional(root, sha, pad)', () => {
   test('app-padtabel/AC-7: a regular file gives the utf8 text, also deep in a tree and executable', async () => {
     const read = await loadTrustedTextOptional();
     const { dir, sha } = withApp();

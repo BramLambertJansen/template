@@ -71,6 +71,24 @@ function fn(module: unknown, name: string): unknown {
   return typeof module === 'object' && module !== null ? Reflect.get(module, name) : undefined;
 }
 
+/** An origin/main from before the English names reads these two under their Dutch names (english-conversion-identifiers). */
+const withFormerNames = (ctx: Context): Context => {
+  const former = { netwerkvormen: ctx.networkForms, gevolgd: ctx.followed };
+  return { ...ctx, ...Object.fromEntries(Object.entries(former).filter(([, value]) => value !== undefined)) };
+};
+type Body = ReturnType<HeredocsBoth>[number][number];
+type FormerBody = Omit<Body, 'end'> & { end?: number; eind?: number };
+type FormerHeredocs = (text: string) => [FormerBody[], FormerBody[]];
+const withEnglishEnd = ([one, two]: ReturnType<FormerHeredocs>): ReturnType<HeredocsBoth> => {
+  const bodies = (list: FormerBody[]) =>
+    list.map(({ end, eind, ...body }) => {
+      const last = end ?? eind;
+      if (last === undefined) throw new Error('a heredoc body of origin/main has no end');
+      return { ...body, end: last };
+    });
+  return [bodies(one), bodies(two)];
+};
+
 interface OldResult {
   readonly readers: Readers | null;
   /** The message of the failing expect: `draai git fetch origin` on a git error, otherwise the error of the old lib. */
@@ -103,20 +121,24 @@ async function loadOld(): Promise<OldResult> {
   try {
     const roleGate: unknown = await import(/* @vite-ignore */ pathToFileURL(path.join(map, 'rolhek.mjs')).href);
     const shell: unknown = await import(/* @vite-ignore */ pathToFileURL(path.join(map, 'shell.mjs')).href);
-    const [d, p, h] = [fn(roleGate, 'decide'), fn(shell, 'parseCommands'), fn(shell, 'heredocsBeide')];
+    const [d, p, h] = [
+      fn(roleGate, 'decide'),
+      fn(shell, 'parseCommands'),
+      fn(shell, 'heredocsBoth') ?? fn(shell, 'heredocsBeide'),
+    ];
     const c = fn(roleGate, 'loadConfig');
     if (typeof d !== 'function' || typeof p !== 'function' || typeof h !== 'function' || typeof c !== 'function')
       return {
         readers: null,
         cause:
-          'the old lib (origin/main) does not export decide, loadConfig, parseCommands or heredocsBeide as a function',
+          'the old lib (origin/main) does not export decide, loadConfig, parseCommands or heredocsBoth as a function',
       };
     return {
       readers: {
         config: unsafeCast<LoadConfig>(c, 'same signature on origin/main')(git(['show', `origin/main:${GATES}`])),
-        decide: unsafeCast<Decide>(d, 'same signature on origin/main'),
+        decide: (payload, ctx) => unsafeCast<Decide>(d, 'same signature on origin/main')(payload, withFormerNames(ctx)),
         parseCommands: unsafeCast<ParseCommands>(p, 'same signature on origin/main'),
-        heredocsBoth: unsafeCast<HeredocsBoth>(h, 'same signature on origin/main'),
+        heredocsBoth: (text) => withEnglishEnd(unsafeCast<FormerHeredocs>(h, 'same signature on origin/main')(text)),
       },
       cause: '',
     };
@@ -246,30 +268,29 @@ const ROWS_955: readonly { readonly text: string; readonly cwd: string }[] = [
 
 const GROUPS: readonly { readonly name: string; readonly rows: () => Input[] }[] = [
   {
-    name: 'BASISSEN and TOEGESTAAN',
+    name: 'BASES and PERMITTED',
     rows: () => [
       ...BASES.map((baseRef, i) => ({
-        row: rowName('BASISSEN', i, baseRef.command),
+        row: rowName('BASES', i, baseRef.command),
         text: baseRef.command,
         ctx: baseRef.ctx === undefined ? fixedCtx() : baseCtx(baseRef.ctx),
       })),
       ...PERMITTED.map((testCase, i) => ({
-        row: rowName('TOEGESTAAN', i, testCase.command),
+        row: rowName('PERMITTED', i, testCase.command),
         text: testCase.command,
         ctx: fixedCtx(),
       })),
     ],
   },
   {
-    name: 'COMMENTAAR_RIJEN',
-    rows: () =>
-      COMMENT_ROWS.map(({ text }, i) => ({ row: rowName('COMMENTAAR_RIJEN', i, text), text, ctx: fixedCtx() })),
+    name: 'COMMENT_ROWS',
+    rows: () => COMMENT_ROWS.map(({ text }, i) => ({ row: rowName('COMMENT_ROWS', i, text), text, ctx: fixedCtx() })),
   },
   {
-    name: 'PADCORPUS',
+    name: 'PATH_CORPUS',
     rows: () =>
       PATH_CORPUS.map((row, i) => ({
-        row: rowName('PADCORPUS', i, row.command),
+        row: rowName('PATH_CORPUS', i, row.command),
         text: row.command,
         ctx: beforehandCtx(row),
       })),
@@ -364,8 +385,8 @@ const withoutFree = (input: readonly Input[], free: ReadonlySet<string>): Input[
 
 /** AC-1 for two readers, each with its own config. */
 function weaker(old: Readers, fresh: Readers, input: readonly Input[]): string[] {
-  expect(typeof ns['vergelijkUitslagen']).toBe('function');
-  const compare = unsafeCast<CompareResults>(ns['vergelijkUitslagen'], 'typeof checked above');
+  expect(typeof ns['compareResults']).toBe('function');
+  const compare = unsafeCast<CompareResults>(ns['compareResults'], 'typeof checked above');
   return compare(results(old, input), results(fresh, input)).map((b) =>
     lineOf(input, b.key, `${b.old} -> ${String(b.fresh)}`),
   );
@@ -391,8 +412,8 @@ describe('rolhek-leerpunten/AC-2 the new reader sees every first word at least a
     (group) => {
       expect(OLD !== null, OLD_CAUSE).toBe(true);
       if (OLD === null) return;
-      expect(typeof ns['vergelijkWoorden']).toBe('function');
-      const compare = unsafeCast<CompareWords>(ns['vergelijkWoorden'], 'typeof checked above');
+      expect(typeof ns['compareWords']).toBe('function');
+      const compare = unsafeCast<CompareWords>(ns['compareWords'], 'typeof checked above');
       const input = group.rows();
       expect(input.length).toBeGreaterThan(0);
       const over = withoutFree(input, FREE);
@@ -407,15 +428,15 @@ describe('rolhek-leerpunten/AC-2 the new reader sees every first word at least a
 
 describe('rolhek-leerpunten/AC-15 each reader has its own config', () => {
   const text = 'tee rails/hooks/lib/x.mjs';
-  const input: Input[] = [{ row: rowName('BASISSEN', 0, text), text, ctx: fixedCtx() }];
+  const input: Input[] = [{ row: rowName('BASES', 0, text), text, ctx: fixedCtx() }];
   // The worktree config without the path rules `rails/**` and `rails/hooks/**`.
   const without = GATES_TEXT.replaceAll(/^ *"rails\/(?:hooks\/)?\*\*".*\n/gm, '');
   const withoutRails: Readers = { ...NEW, config: loadConfig(without) };
 
   test('rolhek-leerpunten/AC-15: a path rule that leaves gates.json is a weaker verdict', () => {
     const lines = weaker(NEW, withoutRails, input);
-    expect(lines).toContain(`BASISSEN: ${JSON.stringify(text)} | X | developer: deny -> allow: ${HINT}`);
-    expect(lines).toContain(`BASISSEN: ${JSON.stringify(text)} | X | main session: ask -> allow: ${HINT}`);
+    expect(lines).toContain(`BASES: ${JSON.stringify(text)} | X | developer: deny -> allow: ${HINT}`);
+    expect(lines).toContain(`BASES: ${JSON.stringify(text)} | X | main session: ask -> allow: ${HINT}`);
   });
 
   test('rolhek-leerpunten/AC-15: no finding with one config for both, nor for an approved text', () => {

@@ -69,8 +69,8 @@ test('owner messages after the first prompt are not permission requests or evide
       },
     },
   });
-  expect(field(out, 'sessies', 'sessie', 'promptsPerModus')).toStrictEqual({});
-  expect(field(out, 'sessies', 'sessie', 'branches', 'feat/een', 'promptsPerModus')).toStrictEqual({});
+  expect(field(out, 'sessions', 'sessie', 'promptsPerMode')).toStrictEqual({});
+  expect(field(out, 'sessions', 'sessie', 'branches', 'feat/een', 'promptsPerMode')).toStrictEqual({});
   expect(log(f)).not.toContain('SECRET_OWNER_TEXT');
 });
 
@@ -96,17 +96,17 @@ test('only PermissionRequest counts modes, with a missing mode as onbekend, also
       },
     },
   });
-  expect(field(out, 'sessies', 'sessie', 'promptsPerModus')).toStrictEqual({
+  expect(field(out, 'sessions', 'sessie', 'promptsPerMode')).toStrictEqual({
     auto: 2,
     default: 1,
     plan: 1,
     onbekend: 1,
   });
-  expect(field(out, 'sessies', 'sessie', 'branches', 'feat/een', 'promptsPerModus')).toStrictEqual({
+  expect(field(out, 'sessions', 'sessie', 'branches', 'feat/een', 'promptsPerMode')).toStrictEqual({
     auto: 2,
     default: 1,
   });
-  expect(field(out, 'sessies', 'sessie', 'branches', 'feat/twee', 'promptsPerModus')).toStrictEqual({
+  expect(field(out, 'sessions', 'sessie', 'branches', 'feat/twee', 'promptsPerMode')).toStrictEqual({
     plan: 1,
     onbekend: 1,
   });

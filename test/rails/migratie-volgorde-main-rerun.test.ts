@@ -71,7 +71,7 @@ function toSecondCommit(root: string): void {
   git(root, 'checkout', '-q', '--detach', 'main~1');
 }
 
-test('lesson #809: volgordeHernoemingen gives the same rename on a rerun (HEAD older than base) as with base == HEAD', () => {
+test('lesson #809: orderRenames gives the same rename on a rerun (HEAD older than base) as with base == HEAD', () => {
   const referenceRoot = mainWithOlderMigration();
   toSecondCommit(referenceRoot);
   git(referenceRoot, 'update-ref', 'refs/heads/base-equal', 'HEAD');
@@ -84,7 +84,7 @@ test('lesson #809: volgordeHernoemingen gives the same rename on a rerun (HEAD o
   expect(orderRenames(rerunRoot, 'main')).toStrictEqual(expected);
 });
 
-test('lesson #809: migratieFouten gives the same order error on a rerun (HEAD older than base) as with base == HEAD', () => {
+test('lesson #809: migrationErrors gives the same order error on a rerun (HEAD older than base) as with base == HEAD', () => {
   const referenceRoot = mainWithOlderMigration();
   toSecondCommit(referenceRoot);
   git(referenceRoot, 'update-ref', 'refs/heads/base-equal', 'HEAD');

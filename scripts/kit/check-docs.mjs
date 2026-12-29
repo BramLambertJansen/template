@@ -1435,7 +1435,7 @@ function appViolations(gatesText, appText) {
     app = dutchGates(app, APP_FILE);
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
-    return [...inTemplate, { key: `docs:gates-app:${message}`, message: message }];
+    return [...inTemplate, { key: `docs:gates-app:${message}`, message }];
   }
   const form = isObject(app) ? Object.keys(app).filter((key) => key !== '$comment' && key !== 'paden') : [];
   const paden = fieldOf(app, 'paden');

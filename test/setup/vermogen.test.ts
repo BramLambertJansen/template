@@ -3,9 +3,9 @@ import { afterEach, describe, expect, test, vi } from 'vitest';
 
 // tests-naar-vermogen AC-1, AC-2, AC-6 (CI marker) and AC-7 with an injected probe.
 // Shape of test/setup/vermogen.ts:
-//   export default function setup(project: { provide(key: 'kooi', value: Kooi): void }, trial?: () => Proef)
+//   export default function setup(project: { provide(key: 'kooi', value: Kooi): void }, trial?: () => Trial)
 //   export function vermogen(name: 'kooi', read?: (key: string) => unknown): { missing: boolean; message: string }
-// `Proef` is `{ kind: 'goed' | 'start-niet' | 'schermt-niet-af', message: string }` (kooi.mjs `oordeelProef`).
+// `Trial` is `{ kind: 'goed' | 'start-niet' | 'schermt-niet-af', message: string }` (kooi.mjs `trialVerdict`).
 // The setup passes the result on through provide('kooi', trial); `vermogen` reads it with `inject` (or `read`).
 type Trial = { kind: 'goed' | 'start-niet' | 'schermt-niet-af'; message: string };
 type Project = { provide: (key: string, value: unknown) => void };
@@ -96,7 +96,7 @@ describe('failing closed (tests-naar-vermogen/AC-2)', () => {
     expect(called).toStrictEqual([]);
   });
 
-  test('AC-2: vermogen() without a provided result throws with the project name, never ontbreekt: true', async () => {
+  test('AC-2: vermogen() without a provided result throws with the project name, never missing: true', async () => {
     const { vermogen } = await load();
     expect(vermogen, 'export vermogen of test/setup/vermogen.ts').toBeTypeOf('function');
     if (vermogen === undefined) return;

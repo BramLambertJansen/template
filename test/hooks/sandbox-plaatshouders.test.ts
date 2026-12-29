@@ -127,13 +127,13 @@ const check = (a: string): void => {
 
 // ---- the list and the character device ------------------------------------------------------------------------------------
 
-describe('sandbox-plaatshouders/AC-1: the fixed list SANDBOX_LEEG', () => {
-  test('SANDBOX_LEEG is literally in sandbox-plaatshouders.mjs and holds exactly the 19 paths from the spec', () => {
+describe('sandbox-plaatshouders/AC-1: the fixed list SANDBOX_EMPTY', () => {
+  test('SANDBOX_EMPTY is literally in sandbox-plaatshouders.mjs and holds exactly the 19 paths from the spec', () => {
     expect([...SANDBOX_EMPTY].toSorted()).toStrictEqual(LIST.toSorted());
   });
 });
 
-describe('sandbox-plaatshouders/AC-2: isNulApparaat recognizes only a character device with major 1 and minor 3', () => {
+describe('sandbox-plaatshouders/AC-2: isNullDevice recognizes only a character device with major 1 and minor 3', () => {
   type Device = { charDevice: boolean; major: number; minor: number };
   const BASE: Device = { charDevice: true, major: 1, minor: 3 };
   /** The fields of `lstatSync` that `isNulApparaat` uses; `rdev` has the Linux encoding major*256+minor. */
@@ -176,7 +176,7 @@ describe('sandbox-plaatshouders/AC-3: pr:verify accepts no set of shielded paths
 
 // ---- sandbox-plaatshouders/AC-4: verifyWorktree ---------------------------------------------------------------------------------------------
 
-describe('sandbox-plaatshouders/AC-4: verifyWorktree does not block on an untracked empty SANDBOX_LEEG path', () => {
+describe('sandbox-plaatshouders/AC-4: verifyWorktree does not block on an untracked empty SANDBOX_EMPTY path', () => {
   test.each([
     ['.bashrc (100644)', '.bashrc', 0o644],
     ['.bashrc (100664)', '.bashrc', 0o664],

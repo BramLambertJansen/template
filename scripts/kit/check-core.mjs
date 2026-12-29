@@ -135,7 +135,7 @@ function zoneError(root, refs, { commit, parents, zone }) {
     if (own !== coreTree(root, second, zone))
       return `${short}: the merge changes ${map} itself (differs from ${second.slice(0, 12)})`;
   }
-  const merge = { parents: parents, template: refs.template, tree: own, zone };
+  const merge = { parents, template: refs.template, tree: own, zone };
   if (second !== undefined && differs && olderCore(root, merge))
     return `${short}: the merge picks an older ${zone.name} (${map}) than an already imported template version`;
   return undefined;

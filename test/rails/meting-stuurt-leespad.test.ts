@@ -124,7 +124,7 @@ describe('meting-stuurt/AC-1: "let op" only against the base', { timeout: 60_000
     );
   });
 
-  test('meting-stuurt/AC-1 eenheidMeldingen compares by name; a new name above the target value is reported', () => {
+  test('meting-stuurt/AC-1 unitMessages compares by name; a new name above the target value is reported', () => {
     const now = { specs: [{ name: 'b.md', value: 11 * KB }], adrs: [{ name: 'oud.md', value: 3 * KB }] };
     const base = { specs: [{ name: 'a.md', value: 11 * KB }], adrs: [{ name: 'oud.md', value: 9 * KB }] };
     expect(unitMessages(now, base)).toStrictEqual(['let op: specs: b.md 11 KB, nieuw boven de streefwaarde 10 KB']);
@@ -310,7 +310,7 @@ describe('meting-stuurt/AC-4: facts calls from the scenario files', { timeout: 6
         review: { facts: { sections: ['gates', 'specs', 'fase'] }, pathRules: { bytes: 0 } },
       },
     });
-    const sections = field(data, 'scenarios', 'nieuwe-feature', 'feiten', 'secties');
+    const sections = field(data, 'scenarios', 'nieuwe-feature', 'facts', 'sections');
     expect(Array.isArray(sections) ? sections : []).toEqual(expect.arrayContaining(['adr', 'routes']));
     expect(r.stdout).not.toContain('"bytes": null');
     const text = readPath(root);
@@ -318,7 +318,7 @@ describe('meting-stuurt/AC-4: facts calls from the scenario files', { timeout: 6
     // Two full runs over the repo: 20 s alone, above the 60 s of this block in a full gate:fast run on a slow machine.
   }, 500_000);
 
-  test('meting-stuurt/AC-4 feitenBytes equals the output of feiten.mjs', async () => {
+  test('meting-stuurt/AC-4 factsBytes equals the output of feiten.mjs', async () => {
     const { worktreeCode } = await import('../../scripts/kit/leespad-feiten.mjs');
     const sections = ['gates', 'specs', 'fase', 'adr', 'routes', 'permissies', 'foutcodes'];
     const out = await factsBytes({ sections, all: false }, worktree, worktreeCode());

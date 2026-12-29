@@ -38,7 +38,7 @@ afterEach(() => {
 });
 
 describe('import', () => {
-  test('een-proefkopie/AC-13: exports script, ruimOp and bijSignaal and does nothing on import', () => {
+  test('een-proefkopie/AC-13: exports script, cleanUp and onSignal and does nothing on import', () => {
     const worktree = newWorktree(dirs);
     const empty = path.join(worktree.base, 'empty');
     mkdirSync(empty);
@@ -46,7 +46,7 @@ describe('import', () => {
       [
         '--input-type=module',
         '-e',
-        `const m = await import(${JSON.stringify(MODULE)}); console.log(['script','ruimOp','bijSignaal'].map((n) => typeof m[n]).join());`,
+        `const m = await import(${JSON.stringify(MODULE)}); console.log(['script','cleanUp','onSignal'].map((n) => typeof m[n]).join());`,
       ],
       empty,
       { TMPDIR: worktree.tmp },
@@ -78,9 +78,9 @@ describe('een-proefkopie/AC-13: shared by both checks', () => {
     });
   });
 
-  test('check-new-resource.mjs uses draaiProef from ./draai-proef.mjs and does not define kopie and script', () => {
+  test('check-new-resource.mjs uses runTrial from ./draai-proef.mjs and does not define kopie and script', () => {
     const text = read('check-new-resource.mjs');
-    expect(text).toMatch(/import\s*\{\s*draaiProef\s*\}\s*from\s*'\.\/draai-proef\.mjs'/);
+    expect(text).toMatch(/import\s*\{\s*runTrial\s*\}\s*from\s*'\.\/draai-proef\.mjs'/);
     expectAbsent(text, /function\s+(kopie|script)\b/, { recognizes: ['function kopie(', 'function  script('] });
     expectAbsent(text, /(const|let)\s+(kopie|script)\s*=/, { recognizes: ['const kopie =', 'let script='] });
   });
@@ -209,7 +209,7 @@ describe('script', () => {
           "import { writeFileSync } from 'node:fs';",
           "import path from 'node:path';",
           'writeFileSync("out.json", JSON.stringify({',
-          '  eerste: (process.env.PATH ?? "").split(path.delimiter)[0],',
+          '  first: (process.env.PATH ?? "").split(path.delimiter)[0],',
           '  dir: process.env.GIT_DIR ?? null,',
           '  index: process.env.GIT_INDEX_FILE ?? null,',
           '}));',
@@ -227,7 +227,7 @@ describe('script', () => {
   });
 });
 
-describe('ruimOp', () => {
+describe('cleanUp', () => {
   test('een-proefkopie/AC-8: with prefix new-resource- it refuses a path with prefix app-init-proef- and removes nothing', () => {
     const worktree = newWorktree(dirs);
     const filePath = path.join(worktree.tmp, 'app-init-proef-x');
@@ -237,9 +237,9 @@ describe('ruimOp', () => {
     writeFileSync(
       driver,
       [
-        `import { ruimOp } from ${JSON.stringify(MODULE)};`,
+        `import { cleanUp } from ${JSON.stringify(MODULE)};`,
         'const [pad, prefix] = process.argv.slice(2);',
-        'console.log("RESULT:" + (await ruimOp(pad, prefix)));',
+        'console.log("RESULT:" + (await cleanUp(pad, prefix)));',
         '',
       ].join('\n'),
     );
@@ -263,7 +263,7 @@ describe('ruimOp', () => {
     const driver = path.join(worktree.base, 'ruim2.mjs');
     writeFileSync(
       driver,
-      `import { ruimOp } from ${JSON.stringify(MODULE)};\nconsole.log("RESULT:" + (await ruimOp(process.argv[2], "new-resource-")));\n`,
+      `import { cleanUp } from ${JSON.stringify(MODULE)};\nconsole.log("RESULT:" + (await cleanUp(process.argv[2], "new-resource-")));\n`,
     );
     const result = runNode([driver, target], worktree.base, { TMPDIR: worktree.tmp });
     expect(result.stdout).toContain('RESULT:true');
@@ -272,12 +272,12 @@ describe('ruimOp', () => {
   });
 });
 
-describe('bijSignaal', () => {
+describe('onSignal', () => {
   function withSignal(worktree: ReturnType<typeof newWorktree>, scriptText: string) {
     const driver = path.join(worktree.base, 'signaal.mjs');
     writeFileSync(
       driver,
-      [`import { bijSignaal, ruimOp } from ${JSON.stringify(MODULE)};`, 'void ruimOp;', scriptText, ''].join('\n'),
+      [`import { onSignal, cleanUp } from ${JSON.stringify(MODULE)};`, 'void cleanUp;', scriptText, ''].join('\n'),
     );
     return runNode([driver], worktree.base, { TMPDIR: worktree.tmp });
   }
@@ -293,11 +293,11 @@ describe('bijSignaal', () => {
         "import { mkdtempSync, writeFileSync } from 'node:fs';",
         "import { tmpdir } from 'node:os';",
         "import path from 'node:path';",
-        "const s = bijSignaal('new-resource-', false);",
+        "const s = onSignal('new-resource-', false);",
         `process.kill(process.pid, '${signal}');`,
         "const doel = mkdtempSync(path.join(tmpdir(), 'new-resource-'));",
         "writeFileSync(path.join(doel, 'file'), 'x');",
-        's.zet(doel);',
+        's.put(doel);',
         'await new Promise((resolve) => setTimeout(resolve, 5_000));',
       ].join('\n'),
     );
@@ -313,8 +313,8 @@ describe('bijSignaal', () => {
         "import { mkdtempSync } from 'node:fs';",
         "import { tmpdir } from 'node:os';",
         "import path from 'node:path';",
-        "const s = bijSignaal('new-resource-', true);",
-        "s.zet(mkdtempSync(path.join(tmpdir(), 'new-resource-')));",
+        "const s = onSignal('new-resource-', true);",
+        "s.put(mkdtempSync(path.join(tmpdir(), 'new-resource-')));",
         "process.kill(process.pid, 'SIGTERM');",
         'await new Promise((resolve) => setTimeout(resolve, 5_000));',
       ].join('\n'),
@@ -326,10 +326,10 @@ describe('bijSignaal', () => {
   test('check:new-resource uses it, and a red gate gives a ✗ line without a stack trace', () => {
     // CHANGED (ADR 0073): check:new-resource uses bijSignaal via draaiProef from draai-proef.mjs.
     expect(readFileSync(path.join(ROOT, 'scripts/kit/check-new-resource.mjs'), 'utf8')).toMatch(
-      /import \{[^}]*\bdraaiProef\b[^}]*\} from '\.\/draai-proef\.mjs'/,
+      /import \{[^}]*\brunTrial\b[^}]*\} from '\.\/draai-proef\.mjs'/,
     );
     expect(readFileSync(path.join(ROOT, 'scripts/kit/draai-proef.mjs'), 'utf8')).toMatch(
-      /import \{[^}]*\bbijSignaal\b[^}]*\} from '\.\/proef-kopie\.mjs'/,
+      /import \{[^}]*\bonSignal\b[^}]*\} from '\.\/proef-kopie\.mjs'/,
     );
     const worktree = newWorktree(dirs);
     // Without scripts/kit/new-resource.mjs in the copy the first step of genereer() fails.

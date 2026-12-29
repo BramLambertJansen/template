@@ -68,7 +68,7 @@ function lists(text: string): Map<string, string[]> {
 
 /** The free number per directory from the line `volgende: 0003 (docs/adr/) · 0002 (docs/template/adr/)`. */
 function next(text: string): Record<string, string> {
-  const line = text.split('\n').find((r) => r.startsWith('volgende: ')) ?? '';
+  const line = text.split('\n').find((r) => r.startsWith('next: ')) ?? '';
   return Object.fromEntries(
     [...line.matchAll(/(\d{4}) \((docs\/[\w/]+\/)\)/g)].map(([, number = '', map = '']) => [map, number]),
   );
@@ -113,8 +113,8 @@ describe('templateregime/AC-11 feiten adr: two lists with a heading per director
 
     const text = output(root, 'adr');
 
-    expect(text).toContain(`overig ${APP}: 0 older geaccepteerd, 1 superseded/withdrawn`);
-    expect(text).toContain(`overig ${TEMPLATE}: 0 older geaccepteerd, 1 superseded/withdrawn`);
+    expect(text).toContain(`rest ${APP}: 0 older geaccepteerd, 1 superseded/withdrawn`);
+    expect(text).toContain(`rest ${TEMPLATE}: 0 older geaccepteerd, 1 superseded/withdrawn`);
     expect(lists(text).get(APP)).toStrictEqual([]);
   });
 
@@ -128,7 +128,7 @@ describe('templateregime/AC-11 feiten adr: two lists with a heading per director
 
     expect(lists(text).get(APP)).toStrictEqual(['- 0001 · Old · vervallen']);
     expect(lists(text).get(TEMPLATE)).toStrictEqual(['- 0001 · Older · vervangen door 0002']);
-    expect(text).not.toContain('overig ');
+    expect(text).not.toContain('rest ');
   });
 });
 
@@ -175,10 +175,8 @@ describe('templateregime/AC-11 feiten specs: two lists with a heading per direct
 
     const text = output(root, 'specs');
 
-    expect(text).toContain(`overig ${APP_SPECS}: 1 gebouwd (feiten specs --alle or ${APP_SPECS})`);
-    expect(text).toContain(
-      `overig ${TEMPLATE_SPECS}: 2 gebouwd, 1 vervallen (feiten specs --alle or ${TEMPLATE_SPECS})`,
-    );
+    expect(text).toContain(`rest ${APP_SPECS}: 1 gebouwd (feiten specs --alle or ${APP_SPECS})`);
+    expect(text).toContain(`rest ${TEMPLATE_SPECS}: 2 gebouwd, 1 vervallen (feiten specs --alle or ${TEMPLATE_SPECS})`);
   });
 
   test('templateregime/AC-11 a partly built spec is in the list as deels n/m, also with an old status: gebouwd', () => {
@@ -212,7 +210,7 @@ describe('templateregime/AC-11 feiten specs: two lists with a heading per direct
 
     expect(lists(text).get(APP_SPECS)).toStrictEqual(['- oud.md · gebouwd']);
     expect(lists(text).get(TEMPLATE_SPECS)).toStrictEqual(['- nieuw.md · vervallen']);
-    expect(text).not.toContain('overig ');
+    expect(text).not.toContain('rest ');
   });
 });
 
@@ -476,14 +474,14 @@ describe('templateregime/AC-11 feiten-tekst: the next number of one directory', 
     expect(nextAdr([{ number: '0039' }, { number: '0039' }, { number: '0101' }])).toBe('0102');
   });
 
-  test('templateregime/AC-11 adrOverzicht counts the next number over the full list, also when the highest is withdrawn', () => {
+  test('templateregime/AC-11 adrOverview counts the next number over the full list, also when the highest is withdrawn', () => {
     const list = [...ADRS, { number: '0052', title: 'Last', status: 'vervallen' }];
 
     expect(adrOverview(list, false).next).toBe('0053');
     expect(adrOverview(list, true).next).toBe('0053');
   });
 
-  test('templateregime/AC-11 adrOverzicht counts reserved numbers (removed, from main)', () => {
+  test('templateregime/AC-11 adrOverview counts reserved numbers (removed, from main)', () => {
     expect(adrOverview(ADRS, false, ['0070']).next).toBe('0071');
     expect(adrOverview(ADRS, false, ['0010']).next).toBe('0041');
   });
@@ -505,9 +503,9 @@ describe('templateregime/AC-11 feiten in the real repo', () => {
       allows: ['- 0039 · Stack · geaccepteerd'],
     });
     expect(standard).toMatch(
-      /^overig docs\/template\/adr\/: \d+ older geaccepteerd, \d+ superseded\/withdrawn \(feiten adr --alle/m,
+      /^rest docs\/template\/adr\/: \d+ older geaccepteerd, \d+ superseded\/withdrawn \(feiten adr --alle/m,
     );
-    expect(all).not.toContain('overig ');
+    expect(all).not.toContain('rest ');
     expect(telling(all)).toBeGreaterThan(telling(standard));
     expect(Object.keys(next(standard))).toStrictEqual([APP, TEMPLATE]);
     expect(next(all)).toStrictEqual(next(standard));
@@ -547,9 +545,9 @@ describe('templateregime/AC-11 feiten --json', () => {
   const adrJson = z.strictObject({
     adr: z.strictObject({
       [APP]: z.array(adrRow),
-      [`overig ${APP}`]: z.string(),
+      [`rest ${APP}`]: z.string(),
       [TEMPLATE]: z.array(adrRow),
-      [`overig ${TEMPLATE}`]: z.string(),
+      [`rest ${TEMPLATE}`]: z.string(),
       next: z.string(),
     }),
   });
@@ -559,9 +557,9 @@ describe('templateregime/AC-11 feiten --json', () => {
   const specsJson = z.strictObject({
     specs: z.strictObject({
       [APP_SPECS]: z.array(specRow),
-      [`overig ${APP_SPECS}`]: z.string(),
+      [`rest ${APP_SPECS}`]: z.string(),
       [TEMPLATE_SPECS]: z.array(specRow),
-      [`overig ${TEMPLATE_SPECS}`]: z.string(),
+      [`rest ${TEMPLATE_SPECS}`]: z.string(),
     }),
   });
   const specsAllJson = z.strictObject({
@@ -584,7 +582,7 @@ describe('templateregime/AC-11 feiten --json', () => {
 
     expect(json.adr[APP]).toStrictEqual([{ number: '0001', title: 'App', status: 'geaccepteerd' }]);
     expect(json.adr[TEMPLATE]).toStrictEqual([]);
-    expect(json.adr[`overig ${TEMPLATE}`]).toContain('1 superseded/withdrawn');
+    expect(json.adr[`rest ${TEMPLATE}`]).toContain('1 superseded/withdrawn');
     expect(json.adr.next).toBe(`0002 (${APP}) · 0003 (${TEMPLATE})`);
   });
 
@@ -601,7 +599,7 @@ describe('templateregime/AC-11 feiten --json', () => {
       { spec: 'app.md', status: 'deels 1/2', stand: 'deels', built: 1, living: 2 },
     ]);
     expect(json.specs[TEMPLATE_SPECS]).toStrictEqual([]);
-    expect(json.specs[`overig ${TEMPLATE_SPECS}`]).toBe(`1 gebouwd (feiten specs --alle or ${TEMPLATE_SPECS})`);
+    expect(json.specs[`rest ${TEMPLATE_SPECS}`]).toBe(`1 gebouwd (feiten specs --alle or ${TEMPLATE_SPECS})`);
   });
 
   test('templateregime/AC-11 specs --alle --json: all specs per directory, without count lines', () => {

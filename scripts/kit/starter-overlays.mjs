@@ -91,8 +91,8 @@ export function deriveEslintOverlay(source) {
     what: "'ac-sjabloon' ruleNames entry",
     file: 'eslint.config.js',
   });
-  const constant = onlyLine(lines, (line) => line.startsWith('const TESTFUNCTIE ='), {
-    what: 'const TESTFUNCTIE line',
+  const constant = onlyLine(lines, (line) => line.startsWith('const TEST_FUNCTION ='), {
+    what: 'const TEST_FUNCTION line',
     file: 'eslint.config.js',
   });
   const kept = lines.filter((_, index) => index !== entry && index !== constant && (index < start || index > end));
@@ -110,8 +110,8 @@ export function deriveKooiOverlay(source) {
         '    // a boolean flag under both names (D23), before the proof can start.\n',
       '',
     ],
-    ["    refuseBothNames('kooi.mjs', ruw, ['sandboxCageFlags']);\n", ''],
-    ["const argv = dutchFlags('kooi.mjs', ruw, ['sandboxCageFlags']);", 'const argv = ruw;'],
+    ["    refuseBothNames('kooi.mjs', raw, ['sandboxCageFlags']);\n", ''],
+    ["const argv = dutchFlags('kooi.mjs', raw, ['sandboxCageFlags']);", 'const argv = raw;'],
     [
       ' * CLI: `--proef`, or `[--streng] --werkmap <map> -- <commando>`; dutchFlags reads the English names from the shared word\n' +
         ' * table (sandboxCageFlags, AC-19). The table loads only here, so inKooi stays importable without rails/.\n',
@@ -396,23 +396,23 @@ export function deriveMeasureOverlay(source) {
         '/**\n' +
           ' * `--name` and `--out` read as `--naam` and `--uit`, also in the `=` form (spec english-conversion-expand, AC-19); both\n' +
           ' * names of one flag is a usage error with the notice of the table (AC-35).\n' +
-          ' * @param {string[]} argv @returns {{ args: string[] } | Weigering}\n' +
+          ' * @param {string[]} argv @returns {{ args: string[] } | Refusal}\n' +
           ' */\n' +
-          'function nederlandseVlaggen(argv) {\n' +
+          'function toDutchFlags(argv) {\n' +
           '  try {\n' +
           "    return { args: dutchFlags('ontwerp-meten.mjs', argv, ['designMeasureFlags']) };\n" +
-          '  } catch (fout) {\n' +
-          '    return weiger(fout instanceof Error ? fout.message : String(fout));\n' +
+          '  } catch (error) {\n' +
+          '    return refuse(error instanceof Error ? error.message : String(error));\n' +
           '  }\n' +
           '}\n' +
           '\n',
         '',
       ],
       [
-        '  const vertaald = nederlandseVlaggen(argv);\n' +
-          "  if (!('args' in vertaald)) return vertaald;\n" +
-          '  const gelezen = leesArgv(vertaald.args);\n',
-        '  const gelezen = leesArgv(argv);\n',
+        '  const translated = toDutchFlags(argv);\n' +
+          "  if (!('args' in translated)) return translated;\n" +
+          '  const parsed = readArgv(translated.args);\n',
+        '  const parsed = readArgv(argv);\n',
       ],
       [' do not belong in the repo (OV-1).', ' do not belong in the repo.'],
     ],

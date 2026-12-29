@@ -452,7 +452,7 @@ describe('toolchain-bewaking: errors', () => {
 // --- AC-9: the issue ------------------------------------------------------------------------------------------------------------
 
 function ghIssue(number: number, body: string, { login = BOT, title = TITLE } = {}) {
-  return { number: number, title, body, user: { login } };
+  return { number, title, body, user: { login } };
 }
 
 const BEHIND = 'backlog: Node 26.11.1, allowed 26.13.1, behind since 2026-10-21 (35 days)';

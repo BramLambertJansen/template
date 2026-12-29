@@ -102,7 +102,7 @@ describe('the lesson form', () => {
     expect(LESSON_FORM.rationale).toStrictEqual(labels);
   });
 
-  test('app-lessons/AC-13: each body that the app accepts gives no error in toetsBody()', () => {
+  test('app-lessons/AC-13: each body that the app accepts gives no error in checkBody()', () => {
     const fields = readTemplate(readFileSync(path.join(ROOT, '.github/ISSUE_TEMPLATE/leerpunt.yml'), 'utf8'));
     const bodies = [BODY, bodyOf(removal()), ...SAMPLES.map((entry) => entry.body)];
     for (const body of bodies) {

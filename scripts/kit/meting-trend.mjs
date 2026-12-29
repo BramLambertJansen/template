@@ -18,8 +18,8 @@ const HALF = 10;
 
 /** @type {readonly { key: 'ciRed' | 'reviewRounds', name: string }[]} */
 const SIZES = [
-  { key: 'ciRood', name: 'CI-rood' },
-  { key: 'reviewrondes', name: 'reviewrondes' },
+  { key: 'ciRed', name: 'CI-rood' },
+  { key: 'reviewRounds', name: 'reviewrondes' },
 ];
 
 /** Average of the known values; without a known value "onbekend". @param {readonly Value[]} values @returns {Value} */
@@ -121,7 +121,7 @@ export function prsFromGh(options, reviewRounds) {
   if (prs.length < COUNT) return prs.map(({ number }) => ({ number, ciRed: 'onbekend', reviewRounds: 'onbekend' }));
   return prs.map(({ number, branch, from, t }) => ({
     number,
-    ciRed: ciRed(options, branch, { from: from, to: String(t) }),
+    ciRed: ciRed(options, branch, { from, to: String(t) }),
     reviewRounds: reviewRounds(branch),
   }));
 }

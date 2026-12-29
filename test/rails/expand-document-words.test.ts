@@ -190,7 +190,7 @@ const headings = (text: string): string[] =>
     .sort();
 
 describe('english-conversion-expand/AC-10: spec-koppen reads the English headings', () => {
-  test('english-conversion-expand/AC-10: KOPPEN_VOL and KOPPEN_MINI stay the Dutch lists in their current order', () => {
+  test('english-conversion-expand/AC-10: HEADINGS_FULL and HEADINGS_MINI stay the Dutch lists in their current order', () => {
     expect([...HEADINGS_FULL]).toStrictEqual(CONSTANTS.koppenVol);
     expect([...HEADINGS_MINI]).toStrictEqual(CONSTANTS.koppenMini);
   });
@@ -546,7 +546,7 @@ const adrText = (status: string, { body, revisions }: RevisionSide): string =>
     .replace('{{revisions}}', revisions.join('\n'));
 const transition = (base: string, head: string): string => decideTransition(ADR, base, head).result;
 
-describe('english-conversion-expand/AC-11: nieuweHerzieningsregel through beslisOvergang', () => {
+describe('english-conversion-expand/AC-11: newRevisionLine through decideTransition', () => {
   test.each(REVISIONS.runs)('english-conversion-expand/AC-11: $name gives $expected in the three runs', (one) => {
     const dutch = (side: RevisionSide) => adrText(REVISIONS.dutchStatus, side);
     expect(transition(dutch(one.base), dutch(one.head)), 'Dutch base and Dutch head').toBe(one.expected);
@@ -597,7 +597,7 @@ describe('english-conversion-expand/AC-11: Withdrawn by ADR in ac-dekking', () =
       expect(withdrawn(leads[name] ?? '', 'accepted'), name).toStrictEqual([]);
   });
 
-  test('english-conversion-expand/AC-11: dekkingVanSpec leaves a withdrawn AC out of the living ones in either language', () => {
+  test('english-conversion-expand/AC-11: coverageOfSpec leaves a withdrawn AC out of the living ones in either language', () => {
     const coverage = (lead: string) => {
       const spec = text(lead);
       const adr = adrText('accepted', { body: 'Text.', revisions: [] });
@@ -722,7 +722,7 @@ interface HowCases {
   fencedBody: string;
   afterSection: string;
 }
-const HOW = unsafeCast<HowCases>(data('hoe-cases.json'), 'hoe-cases.json has the shape of HoeCases');
+const HOW = unsafeCast<HowCases>(data('hoe-cases.json'), 'hoe-cases.json has the shape of HowCases');
 const RULES = '.claude/rules/api.md';
 
 async function howNorm(head: string, body: string, after = ''): Promise<string[]> {
@@ -1034,7 +1034,7 @@ describe('english-conversion-expand/AC-10: Test: directly after a word character
   const itemWith = (label: string): string =>
     `---\nstatus: approved\nnamespace: demo\n---\n\n- **demo/AC-1** — Given something.\n  ${label} ${TEST_PATH}\n`;
 
-  test('english-conversion-expand/AC-10: geldigeToets refuses UnitTest:, a_Test: and 9Test: before a backticked test path', () => {
+  test('english-conversion-expand/AC-10: validCheck refuses UnitTest:, a_Test: and 9Test: before a backticked test path', () => {
     expectNegativeTable({
       base: `Given something. ${CHECK_EN} ${TEST_PATH}`,
       check: validCheck,
@@ -1045,7 +1045,7 @@ describe('english-conversion-expand/AC-10: Test: directly after a word character
     });
   });
 
-  test.each(glued)('english-conversion-expand/AC-10: acToets reports an AC whose only %s is no Toets path', (label) => {
+  test.each(glued)('english-conversion-expand/AC-10: acCheck reports an AC whose only %s is no Toets path', (label) => {
     const keys = acCheckViolations({ file: SPEC_FILE, now: itemWith(label), previous: null }, new Set()).map(
       (violation) => violation.key,
     );
@@ -1053,7 +1053,7 @@ describe('english-conversion-expand/AC-10: Test: directly after a word character
   });
 
   test.each(glued)(
-    'english-conversion-expand/AC-10: toetsPad treats %s as no Toets path, as it does a loose Test:',
+    'english-conversion-expand/AC-10: checkPath treats %s as no Toets path, as it does a loose Test:',
     (label) => {
       const keys = (text: string) =>
         checkPathViolations(
@@ -1182,7 +1182,7 @@ describe('english-conversion-expand/AC-34: documentInfo returns null and the gat
     },
   );
 
-  test('english-conversion-expand/AC-34: beslisOvergang refuses an approved spec whose head gains both Doel and Goal', () => {
+  test('english-conversion-expand/AC-34: decideTransition refuses an approved spec whose head gains both Doel and Goal', () => {
     const base = approved(fixture('spec-full-nl.md'));
     const head = approved(bothHeadings([goalNl, goalEn]));
     expect(documentInfo(file, base)?.status).toBe('goedgekeurd');
@@ -1257,14 +1257,14 @@ describe('english-conversion-expand/AC-12: a marker counts only after the closin
   });
 
   test.each([NEW_EN, EXAMPLE_EN, WITHDRAWN_EN])(
-    'english-conversion-expand/AC-12: nederlandseWoorden keeps the inline literal %s byte for byte',
+    'english-conversion-expand/AC-12: dutchWords keeps the inline literal %s byte for byte',
     (marker) => {
       const text = `Display \`${marker}\` for a new user`;
       expect(dutchWords(text)).toBe(text);
     },
   );
 
-  test('english-conversion-expand/AC-12: nederlandseWoorden keeps (new) in a literal after an earlier literal on the line', () => {
+  test('english-conversion-expand/AC-12: dutchWords keeps (new) in a literal after an earlier literal on the line', () => {
     const text = `Show \`a\` and \`${NEW_EN}\` here`;
     expect(dutchWords(text)).toBe(text);
   });

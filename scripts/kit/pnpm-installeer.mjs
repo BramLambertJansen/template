@@ -323,15 +323,17 @@ async function installIn(base, { mode, cloud = false }, catcher) {
     return 1;
   }
   const r = await runPnpm(command, catcher);
-  if ('fout' in r) {
-    console.error(`✗ pnpm-installeer: pnpm is missing or does not start (${r.fout.message}); see scripts/bootstrap.sh`);
+  if ('error' in r) {
+    console.error(
+      `✗ pnpm-installeer: pnpm is missing or does not start (${r.error.message}); see scripts/bootstrap.sh`,
+    );
     return 1;
   }
-  if ('signaal' in r) {
-    console.error(`✗ pnpm install stopped by ${r.signaal}`);
-    return signalExitcode(r.signaal);
+  if ('signal' in r) {
+    console.error(`✗ pnpm install stopped by ${r.signal}`);
+    return signalExitcode(r.signal);
   }
-  if (r.status !== 0) for (const line of errorMessage(r.status, r.uitvoer, cloud)) console.error(line);
+  if (r.status !== 0) for (const line of errorMessage(r.status, r.output, cloud)) console.error(line);
   return r.status;
 }
 

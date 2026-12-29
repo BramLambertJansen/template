@@ -215,7 +215,7 @@ describe('AC-20: gebouwd to goedgekeurd and an unchanged old line', () => {
   });
 });
 
-describe('AC-20: beslisOvergang and canRecordStatus no longer know gebouwd', () => {
+describe('AC-20: decideTransition and canRecordStatus no longer know gebouwd', () => {
   const TRANSITIONS: [string, string | null, string][] = [
     ['goedgekeurd to gebouwd', spec('goedgekeurd'), spec('gebouwd')],
     ['voorstel to gebouwd', spec('voorstel'), spec('gebouwd')],
@@ -231,7 +231,7 @@ describe('AC-20: beslisOvergang and canRecordStatus no longer know gebouwd', () 
     ['gebouwd to vervallen', spec('gebouwd'), spec('vervallen')],
   ];
 
-  test('gebouwd-zonder-nummer/AC-20: beslisOvergang gives the outcome gebouwd for no transition any more', () => {
+  test('gebouwd-zonder-nummer/AC-20: decideTransition gives the outcome gebouwd for no transition any more', () => {
     const built = TRANSITIONS.flatMap(([name, before, after]) =>
       [SPEC_APPROVED, APP_APPROVED]
         .filter((file) => decideTransition(file, before, after).result === 'gebouwd')

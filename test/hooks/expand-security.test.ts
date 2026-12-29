@@ -275,15 +275,15 @@ describe('english-conversion-expand/AC-5: a decision record with a built status 
 // --- AC-6 --------------------------------------------------------------------------------------------------------------
 
 describe('english-conversion-expand/AC-6: a new built status line is refused like a new gebouwd line', () => {
-  test.each(CASES.built)('english-conversion-expand/AC-6: gebouwdRegel reads the line %s', (status) => {
+  test.each(CASES.built)('english-conversion-expand/AC-6: builtLine reads the line %s', (status) => {
     expect(builtLine(specText(status))).toBe(`status: ${status}`);
   });
 
-  test.each(CASES.gebouwd)('english-conversion-expand/AC-6: gebouwdRegel reads the Dutch line %s', (status) => {
+  test.each(CASES.gebouwd)('english-conversion-expand/AC-6: builtLine reads the Dutch line %s', (status) => {
     expect(builtLine(specText(status))).toBe(`status: ${status}`);
   });
 
-  test.each(CASES.builtNegative)('english-conversion-expand/AC-6: gebouwdRegel leaves the word %s alone', (status) => {
+  test.each(CASES.builtNegative)('english-conversion-expand/AC-6: builtLine leaves the word %s alone', (status) => {
     expect(builtLine(specText(status))).toBeNull();
   });
 
@@ -291,12 +291,12 @@ describe('english-conversion-expand/AC-6: a new built status line is refused lik
     expect(documentInfo(SPEC, specText(status))).toBeNull();
   });
 
-  test.each(CASES.built)('english-conversion-expand/AC-6: eigenaarStatus reads %s as no owner status', (status) => {
+  test.each(CASES.built)('english-conversion-expand/AC-6: ownerStatus reads %s as no owner status', (status) => {
     expect(ownerStatus(specText(status))).toBeUndefined();
   });
 
   test.each(CASES.builtNegative)(
-    'english-conversion-expand/AC-6: eigenaarStatus and documentInfo give nothing for the word %s',
+    'english-conversion-expand/AC-6: ownerStatus and documentInfo give nothing for the word %s',
     (status) => {
       expect(ownerStatus(specText(status))).toBeUndefined();
       expect(documentInfo(SPEC, specText(status))).toBeNull();
@@ -443,7 +443,7 @@ describe('english-conversion-expand/AC-6: a new built status line is refused lik
       async (status) => {
         const dir = repo({ [SPEC]: specText(APPROVED) }, { [SPEC]: specText(status) });
         const found = (await docsShrink(dir)).find((violation) => violation.key === KEY);
-        expect(found, `${KEY} in docsKrimp`).toBeDefined();
+        expect(found, `${KEY} in docsShrink`).toBeDefined();
         expect(found?.message).toBe(message('checkDocs', { file: SPEC }));
         expect(keys(await docsViolations(dir))).not.toContain(KEY);
       },

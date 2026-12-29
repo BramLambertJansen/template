@@ -48,7 +48,7 @@ interface NormsFixture {
   goodReason: string;
   shortReason: string;
 }
-const NORMS = unsafeCast<NormsFixture>(json('normen.json'), 'fixture normen.json has the shape of NormenFixture');
+const NORMS = unsafeCast<NormsFixture>(json('normen.json'), 'fixture normen.json has the shape of NormsFixture');
 const [DUTCH_WORD, ENGLISH_WORD] = NORMS.words;
 
 const list = (word: string, ...lines: string[]): string =>
@@ -318,6 +318,8 @@ describe('generators: output is byte-equal to before phase 2', () => {
     // not have, and the route template names `listCursorTimestamp` (lijstpagina/AC-25); was 3ac1b62c…50b6. Comments only; the
     // other files of the build are byte-equal.
     expect(hashOf(built.files)).toBe(GOLDEN['newResourceBuild']);
+    // CHANGED (english-conversion-identifiers): the keys of these two objects are English now, the values are byte-equal, so
+    // `newResourceGates` (was fcd271a9…7449) and `newResourcePlan` (was 8e07dc2e…546e) follow them.
     expect(sha256(JSON.stringify([built.gates, built.declaration]))).toBe(GOLDEN['newResourceGates']);
     expect(sha256(JSON.stringify(filePlan(names('golden-items'), '20000101000000')))).toBe(GOLDEN['newResourcePlan']);
   });
@@ -359,7 +361,10 @@ describe('generators: output is byte-equal to before phase 2', () => {
       expect(fragmentError(name, text), name).toBeNull();
       return { name, fragment: readFragment(text) };
     });
-    const section = releaseSection(GOLDEN_INPUTS.release, fragments);
+    const section = releaseSection(
+      { version: GOLDEN_INPUTS.release.versie, date: GOLDEN_INPUTS.release.datum },
+      fragments,
+    );
     expect(section).toContain('### When updating\n');
     expect(sha256(section)).toBe(GOLDEN['releaseSection']);
   });
@@ -408,7 +413,7 @@ describe('recepten: the table in English', () => {
     );
   });
 
-  test('english-conversion-expand/AC-26: kaartRijen gives the same line numbers for the English table', () => {
+  test('english-conversion-expand/AC-26: cardRows gives the same line numbers for the English table', () => {
     expect(cardRows(card(RECIPES.dutch))).toHaveLength(2);
     expect(cardRows(card(RECIPES.english))).toStrictEqual(cardRows(card(RECIPES.dutch)));
   });
@@ -884,8 +889,8 @@ describe('geheugen: GATE_LOW_MEMORY beside GATE_WEINIG_GEHEUGEN', () => {
   });
 
   const readers = [
-    ['weinigGeheugen', littleMemory],
-    ['krapEnBelast', tightAndLoaded],
+    ['littleMemory', littleMemory],
+    ['tightAndLoaded', tightAndLoaded],
   ] as const;
   const situations = [
     ['ample memory', AMPLE],
@@ -925,7 +930,7 @@ describe('geheugen: GATE_LOW_MEMORY beside GATE_WEINIG_GEHEUGEN', () => {
   });
 
   test.each(ENV_NAMES.bothValues)(
-    'english-conversion-expand/AC-44: both names set (%s, %s) throw the exact D23 error in weinigGeheugen and krapEnBelast',
+    'english-conversion-expand/AC-44: both names set (%s, %s) throw the exact D23 error in littleMemory and tightAndLoaded',
     (dutchValue, englishValue) => {
       memoryEnv({ [MEMORY.dutch]: dutchValue, [MEMORY.english]: englishValue });
       expect(() => littleMemory(AMPLE)).toThrow(exactly(bothMessage(MEMORY.dutch)));
@@ -995,7 +1000,7 @@ describe('opslagmap: METRICS_DIR beside METING_DIR', () => {
 });
 
 // scripts/kit/bewaking.mjs: `bewakingMeldingIn`.
-describe('bewakingMeldingIn: the clash of METING_DIR and METRICS_DIR', () => {
+describe('monitorMessageIn: the clash of METING_DIR and METRICS_DIR', () => {
   const dutch = pairOf('METING_DIR').dutch;
   const english = pairOf('METING_DIR').english;
   const WARNING = 'project hooks from .claude/settings.json do not run';

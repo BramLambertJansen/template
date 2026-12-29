@@ -69,7 +69,7 @@ const clean = (text: string): string => text.replace(/^-\s+/, '').replace(/\s+/g
 
 // --- releasesUit ---------------------------------------------------------------------------------------------------------
 
-describe('release-versie/AC-1 via releasesUit: the messages for an invalid list', () => {
+describe('release-versie/AC-1 via releasesFrom: the messages for an invalid list', () => {
   test.each([
     [
       'a release heading without a date',
@@ -93,7 +93,7 @@ describe('release-versie/AC-1 via releasesUit: the messages for an invalid list'
   });
 });
 
-describe('template-release/AC-2: releasesUit reads releases and notes', () => {
+describe('template-release/AC-2: releasesFrom reads releases and notes', () => {
   test('template-release/AC-2: releases in the order of the list with version, date and only the notes under "When updating"', () => {
     const list = releasesFrom(
       changelogText([
@@ -260,7 +260,7 @@ describe('template-release/AC-2: pnpm template:release merges the fragments', ()
     expect(readdirSync(`${root}/${FRAGMENTS}`)).toStrictEqual(['README.md']);
   });
 
-  test('template-release/AC-2: releasesUit on the new list gives 0.3.0 with exactly the note of a first', () => {
+  test('template-release/AC-2: releasesFrom on the new list gives 0.3.0 with exactly the note of a first', () => {
     const root = template();
 
     run(RELEASE_SCRIPT, ['0.3.0', '--datum', '2026-12-01'], { cwd: root });

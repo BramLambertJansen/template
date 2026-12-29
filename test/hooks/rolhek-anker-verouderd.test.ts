@@ -56,7 +56,7 @@ describe('anker-verouderd: the message of the role gate', () => {
     expect(decision.allow).not.toBe(true);
   });
 
-  test('pr:reply, not trusted, ankerVerouderd false: deny without the hint', () => {
+  test('pr:reply, not trusted, anchorStale false: deny without the hint', () => {
     const decision = verdictOf(REPLY, { kitTrusted: false, mergeTrusted: false, anchorStale: false });
     expect(decision.deny.length).toBeGreaterThan(0);
     expect(decision.deny.join('; ')).not.toContain(HINT);
@@ -79,7 +79,7 @@ describe('anker-verouderd: the message of the role gate', () => {
     expect(decision.allow).not.toBe(true);
   });
 
-  test('ankerVerouderd as a function that returns true: the hint too', () => {
+  test('anchorStale as a function that returns true: the hint too', () => {
     const decision = verdictOf(REPLY, { kitTrusted: false, mergeTrusted: false, anchorStale: () => true });
     expect(decision.deny.join('; ')).toContain(HINT);
     expect(decision.allow).not.toBe(true);
@@ -108,7 +108,7 @@ describe('anker-verouderd: the message of the role gate', () => {
   });
 });
 
-describe('anker-verouderd: ankerVerouderd(root, basis) against real git', () => {
+describe('anker-verouderd: anchorStale(root, basis) against real git', () => {
   const dirs: string[] = [];
   afterEach(() => {
     for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true });
@@ -150,9 +150,9 @@ describe('anker-verouderd: ankerVerouderd(root, basis) against real git', () => 
   }
 
   function outdated(root: string, base: Base | null, mode?: 'merge' | 'kit'): unknown {
-    expect(authority).toHaveProperty('ankerVerouderd');
-    const fn: unknown = Reflect.get(authority, 'ankerVerouderd');
-    expect(typeof fn, 'ankerVerouderd is a function').toBe('function');
+    expect(authority).toHaveProperty('anchorStale');
+    const fn: unknown = Reflect.get(authority, 'anchorStale');
+    expect(typeof fn, 'anchorStale is a function').toBe('function');
     const args = mode === undefined ? [root, base] : [root, base, mode];
     return typeof fn === 'function' ? Reflect.apply(fn, authority, args) : null;
   }

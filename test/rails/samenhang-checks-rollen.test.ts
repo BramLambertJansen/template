@@ -9,7 +9,7 @@ describe('samenhang-checks-rollen/AC-5: new-resource names R-WORK-08', () => {
   test('samenhang-checks-rollen/AC-5 both messages name R-WORK-08, neither has the owner set the status', () => {
     const source = readFileSync('scripts/kit/new-resource.mjs', 'utf8');
     // GEWIJZIGD (english-conversion-expand/AC-30): the id in the code message is resolved through ruleId
-    expect(source.split(`(${ruleId('R-WERK-08')})`).length - 1).toBeGreaterThanOrEqual(2);
+    expect(source.split(`(${ruleId('R-WORK-08')})`).length - 1).toBeGreaterThanOrEqual(2);
     expect(source).not.toMatch(/the owner (sets it to approved|puts it on approved)/);
   });
 });

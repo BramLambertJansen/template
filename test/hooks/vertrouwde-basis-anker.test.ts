@@ -113,14 +113,14 @@ function hashObject(dir: string, text: string): string {
 
 type Reader = (root: string, sha: string, path: string) => string | null;
 const isReader = (value: unknown): value is Reader => typeof value === 'function';
-const MISSING = '<rails/hooks/lib/objecten.mjs is missing or does not export vertrouwdeTekst>';
+const MISSING = '<rails/hooks/lib/objecten.mjs is missing or does not export trustedText>';
 
 /** Loads vertrouwdeTekst dynamically, so a missing module shows as a failing assertion and not as an import error. */
 async function trustedText(root: string, sha: string, path: string): Promise<string | null> {
   const loaded: unknown = await import(OBJECTS).catch(() => null);
   const found =
     typeof loaded === 'object' && loaded !== null
-      ? Object.entries(loaded).find(([n]) => n === 'vertrouwdeTekst')
+      ? Object.entries(loaded).find(([n]) => n === 'trustedText')
       : undefined;
   return isReader(found?.[1]) ? found[1](root, sha, path) : MISSING;
 }
@@ -140,7 +140,7 @@ function a1Repo() {
   return { dir, sha: git(dir, 'rev-parse', 'HEAD') };
 }
 
-describe('A1: vertrouwdeTekst(root, sha, pad)', () => {
+describe('A1: trustedText(root, sha, pad)', () => {
   test('A1: returns the utf8 content of a regular file, also deep in a tree and executable', async () => {
     const { dir, sha } = a1Repo();
 
@@ -216,7 +216,7 @@ const NAMES = ['rolhek', 'werkstraat', 'meting'] as const;
 const ECHO_SCRIPT = [
   'const chunks = [];',
   'for await (const chunk of process.stdin) chunks.push(chunk);',
-  'process.stdout.write(JSON.stringify({ anker: process.env.RAILS_ANKER ?? null }));',
+  'process.stdout.write(JSON.stringify({ anchor: process.env.RAILS_ANKER ?? null }));',
   'process.exit(0);',
   '',
 ].join('\n');
@@ -546,7 +546,11 @@ describe('A5: role gate script with RAILS_ANKER: configuration from the anchor, 
   });
 
   test('A5: an anchor without .claude/gates.json: exit 2, no fallback to worktree or origin/main', () => {
-    const { dir, anchor } = scriptRepo({ origin: BEFORE(['scripts/**']), anchor: null, work: BEFORE(['scripts/**']) });
+    const { dir, anchor } = scriptRepo({
+      origin: BEFORE(['scripts/**']),
+      anchor: null,
+      work: BEFORE(['scripts/**']),
+    });
 
     expect(runRoleGate(dir, { RAILS_ANKER: anchor }).status).toBe(2);
   });

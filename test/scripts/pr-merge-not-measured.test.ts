@@ -387,11 +387,11 @@ function verdict(w: World, land: Land = {}): { reasons: unknown; notes: unknown 
     number: 7,
     head: HEAD,
     branch: 'feat-x',
-    packages: packages,
+    packages,
     packageText,
   });
   return isRecord(result)
-    ? { reasons: result['redenen'], notes: result['notities'] }
+    ? { reasons: result['reasons'], notes: result['notes'] }
     : { reasons: undefined, notes: undefined };
 }
 
@@ -448,7 +448,7 @@ describe('signal-answers/AC-17: landVerdict', () => {
     expect(verdict(w)).toEqual({ reasons: [NOT_MEASURED], notes: [] });
   });
 
-  test('signal-answers/AC-17: the reasons of landRedenen come first, and any reason clears the notices', () => {
+  test('signal-answers/AC-17: the reasons of landReasons come first, and any reason clears the notices', () => {
     const w = landWorld({ draft: true, body: section(NOT_ANSWERED) });
 
     expect(verdict(w)).toEqual({ reasons: ['the PR is a draft', UNANSWERED('tests changed')], notes: [] });

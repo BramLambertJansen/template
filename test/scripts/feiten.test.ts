@@ -69,7 +69,7 @@ describe('adr', () => {
     expect(overview.list.map((adr) => adr.title)).toStrictEqual(['Stack', 'Parked', 'Broken']);
     // CHANGED (meting-stuurt/AC-5): the count line also counts the older accepted ADRs outside the ten newest.
     expect(overview).toHaveProperty(
-      'overig',
+      'rest',
       '0 older geaccepteerd, 2 superseded/withdrawn (feiten adr --alle, also for a valid ADR outside the ten)',
     );
   });
@@ -78,7 +78,7 @@ describe('adr', () => {
     const overview = adrOverview(ADRS, true);
 
     expect(overview.list).toStrictEqual(ADRS);
-    expect(overview).not.toHaveProperty('overig');
+    expect(overview).not.toHaveProperty('rest');
   });
 
   // CHANGED (templateregime AC-11, ADR 0089 point 6): the two tests on the next number (series 0099/0100) and on
@@ -113,7 +113,7 @@ describe('fase', () => {
 
     expect(r.status).toBe(0);
     expect(headings.length).toBeGreaterThan(0);
-    expect(r.stdout.trimEnd().split('\n')).toStrictEqual(['## fase', `regel: ${LINE}`, `dod: ${headings.join(' · ')}`]);
+    expect(r.stdout.trimEnd().split('\n')).toStrictEqual(['## fase', `line: ${LINE}`, `dod: ${headings.join(' · ')}`]);
   });
 });
 

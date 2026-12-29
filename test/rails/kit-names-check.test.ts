@@ -268,7 +268,7 @@ describe('kit-names/AC-23: a migration of the template in an init app', () => {
     expectRed(judge(root), { lines: reservedRed(KIT_NEW), closings: [closing(KIT_NEW)] });
   });
 
-  test('kit-names/AC-23: without a template ref it is red and templateOntbreekt is true', () => {
+  test('kit-names/AC-23: without a template ref it is red and templateMissing is true', () => {
     spawnSync('git', ['update-ref', '-d', TEMPLATE_REF], { cwd: root });
 
     expectRed(judge(root), { lines: reservedRed(KIT_NEW), closings: [closing(KIT_NEW)], missing: true });

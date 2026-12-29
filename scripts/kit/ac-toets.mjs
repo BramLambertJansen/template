@@ -42,7 +42,7 @@ const CHECK = new RegExp(`${LABEL}\\s+\`([^\`\\n]*)\``, 'gu');
 const LABEL_FOR_PATH = new RegExp(`${LABEL}(?=\\s+\`)`, 'gu');
 const ONE_ENGLISH_MARKER = new RegExp(`^${ENGLISH_MARKER.source}$`);
 
-/** A literal with its English marker after it written as the Dutch marker; a bare literal unchanged. @param {string} heel */
+/** A literal with its English marker after it written as the Dutch marker; a bare literal unchanged. @param {string} whole */
 function asDutchMarker(whole) {
   const [, literal = '', white = '', mark] = ONE_ENGLISH_MARKER.exec(whole) ?? [];
   return mark === undefined ? whole : `${literal}${white}${canonical('pathMarker', mark) ?? mark}`;
@@ -170,17 +170,17 @@ export function checkPathViolations({ file, now, previous }, { builtNow, builtTh
     );
 }
 
-const UITLEG = {
+const EXPLANATION = {
   nieuw: 'is still marked (new); remove the marker now that a test names the AC',
   'bestaat-niet': 'does not exist (tracked); point to the test file that names the id',
   'noemt-niet': 'does not name the id; point to the test file that names the id',
 };
 
-/** @param {{ file: string, id: string, path: string }} spot @param {keyof typeof UITLEG} error @returns {Violation} */
+/** @param {{ file: string, id: string, path: string }} spot @param {keyof typeof EXPLANATION} error @returns {Violation} */
 function checkPathError({ file, id, path }, error) {
   return {
     key: `docs:ac-toets:${file}:${id}:${error}:${path}`,
-    message: `${file}: ${id} is named by a test, but the Test: path \`${path}\` ${UITLEG[error]} (ac-toets/AC-7)`,
+    message: `${file}: ${id} is named by a test, but the Test: path \`${path}\` ${EXPLANATION[error]} (ac-toets/AC-7)`,
   };
 }
 
@@ -232,11 +232,11 @@ function read(root, file) {
  * @param {string} root @returns {Violation[]}
  */
 export function acChecksFromGit(root) {
-  const { basis, error } = comparisonBase(root);
+  const { baseRef: base, error } = comparisonBase(root);
   if (error !== null) return [{ key: 'docs:ac-toets:geen-basis', message: `ac-toets: ${error} (ac-toets/AC-5)` }];
-  if (basis === null) return [];
+  if (base === null) return [];
   const tracked = (git(root, ['ls-files', '-z']) ?? '').split('\0').filter((file) => file !== '');
-  const status = git(root, ['diff', '-M', '--name-status', '-z', basis]);
+  const status = git(root, ['diff', '-M', '--name-status', '-z', base]);
   const renamed = readRenames(status ?? '');
   // Only specs that changed against the base (an unchanged spec has no new AC); when git fails, the check tests
   // everything instead of being silently green.
@@ -247,7 +247,7 @@ export function acChecksFromGit(root) {
     .flatMap((file) => {
       const now = readCurrent(file);
       const oldPath = renamed.get(file) ?? file;
-      const oldText = git(root, ['show', `${basis}:${oldPath}`]);
+      const oldText = git(root, ['show', `${base}:${oldPath}`]);
       const previous = oldText === null ? null : { file: oldPath, text: oldText };
       const lapsed = lapsedAcs({ file, text: now, own: ownNames(file, now) }, tracked, readCurrent);
       return specViolations({ file, now, previous }, lapsed);

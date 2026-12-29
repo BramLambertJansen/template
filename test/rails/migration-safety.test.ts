@@ -927,5 +927,5 @@ test('migration-safety/AC-26: the committed roles register migration has one err
   const name = '20261114120000_roles_register.sql';
   const sql = readFileSync(path.join('db/migrations', name), 'utf8');
 
-  expect(migrationSafetyLines([{ name: name, sql }])).toStrictEqual(expected([['constraint', 152]], name));
+  expect(migrationSafetyLines([{ name, sql }])).toStrictEqual(expected([['constraint', 152]], name));
 });

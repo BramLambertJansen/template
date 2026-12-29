@@ -71,15 +71,15 @@ function linesUnderHeading(content: unknown): string[] {
 const catalogue = integrationTraitCatalog();
 
 describe('koppeling-agentlaag/AC-1: feiten.mjs koppelingen on the empty template registry', () => {
-  test('koppeling-agentlaag/AC-1: exit 0, the heading from "Tekst", (none) under geregistreerd: and six property lines from the catalog', () => {
+  test('koppeling-agentlaag/AC-1: exit 0, the heading from "Tekst", (none) under registered: and six property lines from the catalog', () => {
     const r = facts(['koppelingen']);
 
     expect(r.status).toBe(0);
     expect(r.stdout.trimEnd().split('\n')).toStrictEqual([
       HEADING,
-      'geregistreerd:',
+      'registered:',
       '(none)',
-      'kenmerken:',
+      'traits:',
       ...catalogue.map(traitLine),
     ]);
   });
@@ -110,7 +110,7 @@ describe('koppeling-agentlaag/AC-1: feiten.mjs koppelingen on the empty template
   });
 });
 
-describe('koppeling-agentlaag/AC-2: koppelingenOverzicht with the fixture registry', () => {
+describe('koppeling-agentlaag/AC-2: integrationsOverview with the fixture registry', () => {
   // Two fictitious integrations on 127.0.0.1, deliberately registered out of alphabetical order.
   const fixture = registerIntegrations([
     {
@@ -143,10 +143,10 @@ describe('koppeling-agentlaag/AC-2: koppelingenOverzicht with the fixture regist
     const overview = integrationsOverview(fixture.defs, catalogue);
 
     expect(linesUnderHeading(overview.content)).toStrictEqual([
-      'geregistreerd:',
+      'registered:',
       '- south-source · hosts: 127.0.0.1 · auth=none direction=read cadence=on-demand sensitivity=normal cost=free source=partner',
       '- north-source · hosts: 127.0.0.1, localhost · auth=app-key direction=read cadence=on-demand sensitivity=money cost=paid source=shared',
-      'kenmerken:',
+      'traits:',
       ...catalogue.map(traitLine),
     ]);
   });
@@ -207,10 +207,10 @@ describe('koppeling-agentlaag/AC-2: koppelingenOverzicht with the fixture regist
     expect(integrationLine(def)).toContain('direction=read|write cadence=on-demand|periodic');
   });
 
-  test('koppeling-agentlaag/AC-2: an empty registry gives (none) under geregistreerd:', () => {
+  test('koppeling-agentlaag/AC-2: an empty registry gives (none) under registered:', () => {
     const lines = linesUnderHeading(integrationsOverview([], catalogue).content);
 
-    expect(lines.slice(0, 3)).toStrictEqual(['geregistreerd:', '(none)', 'kenmerken:']);
+    expect(lines.slice(0, 3)).toStrictEqual(['registered:', '(none)', 'traits:']);
   });
 });
 

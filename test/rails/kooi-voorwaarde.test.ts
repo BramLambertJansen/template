@@ -9,8 +9,8 @@ import { describe, expect, test } from 'vitest';
 // TypeScript, not with regex over the source (R-CODE-01), like test/rails/contract-sjabloon-cursor-keys.test.ts.
 const ROOT = path.resolve(import.meta.dirname, '../..');
 const THIS_FILE = 'test/rails/kooi-voorwaarde.test.ts';
-const MISSING = "vermogen('kooi').ontbreekt";
-const MESSAGE = "vermogen('kooi').melding";
+const MISSING = "vermogen('kooi').missing";
+const MESSAGE = "vermogen('kooi').message";
 
 function source(text: string, name = 'fixture.test.ts'): ts.SourceFile {
   return ts.createSourceFile(name, text, ts.ScriptTarget.Latest, true);
@@ -345,7 +345,7 @@ describe('kooi/AC-6: existing fragments run via inKooi, without a shell', () => 
 
   test('kooi/AC-6: statusregel looks up git on PATH without a shell', () => {
     const file = read('test/hooks/statusregel.test.ts');
-    const onPath = calls(file).filter((call) => called(call) === 'opPad');
+    const onPath = calls(file).filter((call) => called(call) === 'onPath');
     expect(onPath.map((call) => call.arguments.map((argument) => argument.getText()))).toContainEqual(["'git'"]);
     expect(shellCalls(file)).toEqual([]);
   });

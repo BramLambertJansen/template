@@ -188,9 +188,9 @@ describe('the cleanup guard', () => {
     writeFileSync(
       driver,
       [
-        `import { ruimOp } from ${JSON.stringify(MODULE)};`,
+        `import { cleanUp } from ${JSON.stringify(MODULE)};`,
         'const [pad, prefix] = process.argv.slice(2);',
-        'console.log(`RESULTAAT:${await ruimOp(pad, prefix)}`);',
+        'console.log(`RESULTAAT:${await cleanUp(pad, prefix)}`);',
         '',
       ].join('\n'),
     );

@@ -42,9 +42,9 @@ function kitCopy(): string {
 /** Runs `wordTable()` from the copy in a child process and reports `null`, the export names, or the thrown error. */
 function run(root: string): { status: number | null; stdout: string; stderr: string } {
   const script = [
-    "import { woordtabel } from './scripts/kit/woordtabel.mjs';",
+    "import { wordTable } from './scripts/kit/woordtabel.mjs';",
     'try {',
-    '  const table = await woordtabel();',
+    '  const table = await wordTable();',
     '  console.log(JSON.stringify(table === null ? null : { exports: Object.keys(table).sort() }));',
     '} catch (error) {',
     '  console.log(JSON.stringify({ threw: String(error instanceof Error ? error.message : error) }));',
@@ -60,7 +60,7 @@ interface Loaded {
 
 async function loadModule(): Promise<Loaded> {
   const mod: unknown = await import(pathToFileURL(MODULE).href);
-  return unsafeCast<Loaded>(mod, 'woordtabel.mjs exports woordtabel (asserted by the first test)');
+  return unsafeCast<Loaded>(mod, 'woordtabel.mjs exports wordTable (asserted by the first test)');
 }
 
 function expectModule(): void {
@@ -68,7 +68,7 @@ function expectModule(): void {
 }
 
 describe('open point D #1316: shared word-table loader', () => {
-  test('the module exports a function woordtabel', async () => {
+  test('the module exports a function wordTable', async () => {
     expectModule();
     const mod = await loadModule();
     expect(typeof mod.wordTable).toBe('function');

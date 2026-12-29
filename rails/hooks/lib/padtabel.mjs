@@ -321,7 +321,7 @@ function appPaths(app) {
  * @param {Record<string, unknown>} target @param {string} key @param {unknown} value
  */
 const put = (target, key, value) =>
-  Object.defineProperty(target, key, { value: value, enumerable: true, writable: true, configurable: true });
+  Object.defineProperty(target, key, { value, enumerable: true, writable: true, configurable: true });
 
 /**
  * A level as a row; `schrijven` vrij leaves the column out (vrij is no row value), `besluit` is always there.

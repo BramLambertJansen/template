@@ -26,7 +26,7 @@ const SRC = ['src/api/routes/notes.ts'];
 const SRC_WARNING = drift.driftWarning(SRC);
 const TEMPLATE = { template: true };
 
-describe('template-release/AC-10: driftWaarschuwing with { template: true }', () => {
+describe('template-release/AC-10: driftWarning with { template: true }', () => {
   test('template-release/AC-10: a path outside docs/ and test/ without a fragment gives the fragment warning', () => {
     expect(drift.driftWarning(['package.json'], TEMPLATE)).toBe(FRAGMENT);
     expect(drift.driftWarning(['scripts/kit/template-status.mjs'], TEMPLATE)).toBe(FRAGMENT);
@@ -125,7 +125,7 @@ function repo(setup: { gates?: string; update: Record<string, string>; withoutBa
 const PACKAGE = { 'package.json': '{ "scripts": {} }\n' };
 const NOTES = { 'src/api/routes/notes.ts': '// changed\n' };
 
-describe('template-release/AC-10: driftVanRepo recognizes the template by onderhoud in .claude/gates.json', () => {
+describe('template-release/AC-10: driftOfRepo recognizes the template by onderhoud in .claude/gates.json', () => {
   test('template-release/AC-10: with onderhoud.repository a change outside docs/ and test/ gives the fragment warning', () => {
     expect(drift.driftOfRepo(repo({ gates: GATES_TEMPLATE, update: PACKAGE }))).toBe(FRAGMENT);
   });

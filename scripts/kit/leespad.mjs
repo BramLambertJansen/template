@@ -387,7 +387,12 @@ async function meet(cwd, ref, code) {
   const files = paths(cwd, ref);
   const read = await reading(cwd, ref, files);
   const units = unitsPerKind(files, read.read);
-  return { read: read.read, scenarios: await meetScenarios(read, code), units, measurements: measurementsFrom(units) };
+  return {
+    read: read.read,
+    scenarios: await meetScenarios(read, code),
+    units,
+    measurements: measurementsFrom(units),
+  };
 }
 
 /** @param {readonly string[]} raw */

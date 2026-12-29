@@ -48,11 +48,11 @@ async function violations(root: string): Promise<Violation[]> {
   const loaded: unknown = await import(/* @vite-ignore */ MODULE).catch(() => undefined);
   expect(loaded, 'scripts/kit/check-policies.mjs exists').toBeTypeOf('object');
   const fn: unknown =
-    typeof loaded === 'object' && loaded !== null ? Reflect.get(loaded, 'pgTapVormViolations') : undefined;
-  expect(fn, 'check-policies.mjs exports pgTapVormViolations').toBeTypeOf('function');
+    typeof loaded === 'object' && loaded !== null ? Reflect.get(loaded, 'pgTapFormViolations') : undefined;
+  expect(fn, 'check-policies.mjs exports pgTapFormViolations').toBeTypeOf('function');
   if (typeof fn !== 'function') return [];
   const list: unknown = await Reflect.apply(fn, undefined, [root]);
-  expect(Array.isArray(list), 'pgTapVormViolations returns a list').toBe(true);
+  expect(Array.isArray(list), 'pgTapFormViolations returns a list').toBe(true);
   return Array.isArray(list) ? list.map(asViolation) : [];
 }
 

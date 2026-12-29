@@ -67,14 +67,14 @@ function isModule(mod: unknown): mod is RepairModule {
   return (
     typeof mod === 'object' &&
     mod !== null &&
-    'INVOER' in mod &&
-    Array.isArray(mod.INVOER) &&
+    'INPUT' in mod &&
+    Array.isArray(mod.INPUT) &&
     'DEADLINE_MS' in mod &&
     typeof mod.DEADLINE_MS === 'number' &&
     'KILL_GRACE_MS' in mod &&
     typeof mod.KILL_GRACE_MS === 'number' &&
-    'toolchainHerstel' in mod &&
-    typeof mod.toolchainHerstel === 'function'
+    'toolchainRepair' in mod &&
+    typeof mod.toolchainRepair === 'function'
   );
 }
 
@@ -84,7 +84,7 @@ async function load(): Promise<RepairModule> {
   const mod: unknown = await import(/* @vite-ignore */ MODULE_PATH);
   if (!isModule(mod))
     throw new Error(
-      'rails/hooks/lib/toolchain-herstel.mjs does not export INVOER, DEADLINE_MS, KILL_GRACE_MS and toolchainHerstel',
+      'rails/hooks/lib/toolchain-herstel.mjs does not export INVOER, DEADLINE_MS, KILL_GRACE_MS and toolchainRepair',
     );
   return mod;
 }
@@ -284,7 +284,7 @@ describe('cloud-toolchain-zelfherstel/AC-2 everything matches: only pnpm --versi
   });
 });
 
-describe('cloud-toolchain-zelfherstel/AC-3 detection equal to toolchainProbleemIn', () => {
+describe('cloud-toolchain-zelfherstel/AC-3 detection equal to toolchainProblemIn', () => {
   const NODES = ['v26.13.0', 'v26.14.0', 'v26.11.1', 'v27.0.0'];
   const NODE_PINS: (string | null)[] = [PIN.node, null];
   const PMS: (string | null)[] = [`pnpm@${PIN.pnpm}`, 'pnpm@12.22.0', null, 'pnpm@12'];
@@ -310,7 +310,7 @@ describe('cloud-toolchain-zelfherstel/AC-3 detection equal to toolchainProbleemI
     }
   }
 
-  test('cloud-toolchain-zelfherstel/AC-3 for every combination the hook reports "matches" exactly when toolchainProbleemIn returns null', async () => {
+  test('cloud-toolchain-zelfherstel/AC-3 for every combination the hook reports "matches" exactly when toolchainProblemIn returns null', async () => {
     const differences: string[] = [];
     let matches = 0;
     for (const { node, nodePin, packageManager, markings } of COMBOS) {
@@ -935,7 +935,7 @@ describe('cloud-toolchain-zelfherstel/AC-13 unexpected error in the hook', () =>
     if (!('CLAUDE_CODE_REMOTE' in env)) delete environment['CLAUDE_CODE_REMOTE'];
     return spawnSync(process.execPath, [path.join(REPO, 'rails/hooks/werkstraat.mjs'), 'toolchain-herstel'], {
       cwd,
-      input: input,
+      input,
       encoding: 'utf8',
       env: environment,
     });

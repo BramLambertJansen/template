@@ -97,7 +97,14 @@ function setup() {
     return { status: r.status, out: `${r.stdout}${r.stderr}` };
   };
   const opRemote = () => git('ls-remote', '--heads', 'origin').split('\n').filter(Boolean);
-  return { git, attemptQuery, hook, duringTheGate, opRemote, poortLiep: () => existsSync(port) };
+  return {
+    git,
+    attemptQuery,
+    hook,
+    duringTheGate,
+    opRemote,
+    poortLiep: () => existsSync(port),
+  };
 }
 
 describe('push-drift (lesson #1517): a push whose checkout moved during the gate', () => {

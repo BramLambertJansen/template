@@ -14,7 +14,7 @@ import { KEY_PAREN } from '../../rails/hooks/lib/padtabel.mjs';
 // Dutch names in stage H.
 const ROOT = path.resolve(import.meta.dirname, '../..');
 const RENAMED = new Set<string>(KEY_PAREN.flat());
-const TRANSLATORS = new Set(['nederlandseGates', 'loadConfig']);
+const TRANSLATORS = new Set(['dutchGates', 'loadConfig']);
 const GATES_PATH = /(^|\/)gates\.json$/;
 const JSON_PATH = /\.json$/;
 
@@ -216,7 +216,7 @@ const namesOtherJson = (call: ts.CallExpression): boolean =>
 function callSource(walk: Walk, call: ts.CallExpression): Source {
   if (TRANSLATORS.has(callName(call))) return 'translated';
   // Without an app file `combined` returns its first argument as it is.
-  if (callName(call) === 'samengevoegd') return combined(walk, call.arguments.slice(0, 1));
+  if (callName(call) === 'combined') return combined(walk, call.arguments.slice(0, 1));
   if (call.expression.getText() === 'JSON.parse') return namesOtherJson(call) ? undefined : 'raw';
   const own = returnSource(walk, call);
   if (own !== undefined) return own;
@@ -325,7 +325,7 @@ function readsIn(file: string, text: string): Read[] {
 }
 
 const message = ({ file, line, key }: Omit<Read, 'source'>): string =>
-  `${file}:${String(line)} reads "${key}" of gates.json raw: translate it first with nederlandseGates (another JSON file? name its path inside JSON.parse(…))`;
+  `${file}:${String(line)} reads "${key}" of gates.json raw: translate it first with dutchGates (another JSON file? name its path inside JSON.parse(…))`;
 
 const rawReads = (text: string, file = 'sample.mjs'): string[] =>
   readsIn(file, text)
@@ -350,7 +350,7 @@ const BEFORE_REPAIR = `/** The ids of \`leerpunt.accounts\` in \`.claude/gates.j
 function answeringAccounts(/** @type {Api} */ api, /** @type {string} */ repo) {
   const mainSha = tekst(pad(api(\`repos/\${repo}/branches/main\`), 'commit', 'sha'));
   if (!SHA.test(mainSha)) throw new Error('tip of main unreadable');
-  const accounts = pad(bestandOp(api, { repo, sha: mainSha, bestand: '.claude/gates.json' }), 'leerpunt', 'accounts');
+  const accounts = pad(fileAt(api, { repo, sha: mainSha, bestand: '.claude/gates.json' }), 'leerpunt', 'accounts');
   if (!Array.isArray(accounts)) throw new Error('no accounts');
   return new Set(accounts.map((account) => veld(account, 'id')).filter((id) => typeof id === 'number'));
 }
@@ -374,8 +374,8 @@ const FORMS: [form: string, read: string][] = [
   ['Object.keys includes through a name', "const names = Object.keys(gates); names.includes('leerpunt');"],
   ['Object.hasOwn', "Object.hasOwn(gates, 'leerpunt');"],
   ['a helper that gets only the key', "const value = (k) => gates[k]; value('leerpunt');"],
-  ['a raw object beside a translated argument', "pick(gates, 'leerpunt', nederlandseGates(other));"],
-  ['a raw result of an own helper', 'const f = (o) => o.a; f(nederlandseGates(x)); f(gates).leerpunt;'],
+  ['a raw object beside a translated argument', "pick(gates, 'leerpunt', dutchGates(other));"],
+  ['a raw result of an own helper', 'const f = (o) => o.a; f(dutchGates(x)); f(gates).leerpunt;'],
   ['nested destructured parameter', 'function f({ a: { leerpunt } }) {} f(gates);'],
   ['a method of the raw value', "gates.get('leerpunt');"],
   ['a helper that gets the key and a text', "const value = (k, d) => gates[k]; value('leerpunt', 'none');"],
@@ -390,18 +390,15 @@ const SOURCES: [source: string, text: string][] = [
   ['a path as text', "const gates = load('.claude/gates.json');\ngates.leerpunt;"],
   ['a path as constant', "const GATES = '.claude/gates.json'; const gates = load(GATES);\ngates.leerpunt;"],
   ['a path inside path.join', "const gates = load(path.join(root, '.claude', 'gates.json'));\ngates.leerpunt;"],
-  [
-    'a path beside a translated argument',
-    "const base = nederlandseGates(x);\nload(base, '.claude/gates.json').leerpunt;",
-  ],
+  ['a path beside a translated argument', "const base = dutchGates(x);\nload(base, '.claude/gates.json').leerpunt;"],
   [
     'a path inside path.join beside a translated argument',
-    "const base = nederlandseGates(x);\nload(base, path.join(root, '.claude', 'gates.json')).leerpunt;",
+    "const base = dutchGates(x);\nload(base, path.join(root, '.claude', 'gates.json')).leerpunt;",
   ],
   ['a path at the end of a template', 'const gates = load(`${root}/.claude/gates.json`);\ngates.leerpunt;'],
   [
     'a path inside path.resolve beside a translated argument',
-    "const base = nederlandseGates(x);\nload(base, path.resolve('.claude/gates.json')).leerpunt;",
+    "const base = dutchGates(x);\nload(base, path.resolve('.claude/gates.json')).leerpunt;",
   ],
   [
     'a path given to an own function without a known return',
@@ -416,59 +413,53 @@ const FOLLOWED: [way: string, text: string][] = [
   ['a parameter of an arrow function', 'const f = (gates) =>\ngates.leerpunt; f(JSON.parse(text));'],
   ['a returned value', 'function load() { return JSON.parse(text); }\nload().leerpunt;'],
   ['shorthand in an object', 'const gates = JSON.parse(text); const box = { gates };\nbox.gates.leerpunt;'],
-  [
-    'a raw caller after a translated one',
-    'function f(gates) {\ngates.leerpunt; } f(nederlandseGates(a)); f(JSON.parse(b));',
-  ],
+  ['a raw caller after a translated one', 'function f(gates) {\ngates.leerpunt; } f(dutchGates(a)); f(JSON.parse(b));'],
   [
     'a raw caller of a destructured parameter after a translated one',
-    'function f(\n{ leerpunt }) {} f(nederlandseGates(a)); f(JSON.parse(b));',
+    'function f(\n{ leerpunt }) {} f(dutchGates(a)); f(JSON.parse(b));',
   ],
-  ['samengevoegd without an app file', 'const gates = samengevoegd(JSON.parse(text), null);\ngates.leerpunt;'],
+  ['combined without an app file', 'const gates = combined(JSON.parse(text), null);\ngates.leerpunt;'],
   [
-    'samengevoegd with a translated app file',
-    'const gates = samengevoegd(JSON.parse(text), nederlandseGates(app));\ngates.leerpunt;',
+    'combined with a translated app file',
+    'const gates = combined(JSON.parse(text), dutchGates(app));\ngates.leerpunt;',
   ],
   ['a second parameter', 'function f(a, gates) {\ngates.leerpunt; } f(1, JSON.parse(text));'],
   ['a method of the value', 'const gates = JSON.parse(text);\ngates.valueOf().leerpunt;'],
   [
     'a helper called twice in one value',
-    'const second = (a, b) => b;\nmerge(second(x, y), second(nederlandseGates(o), JSON.parse(text))).leerpunt;',
+    'const second = (a, b) => b;\nmerge(second(x, y), second(dutchGates(o), JSON.parse(text))).leerpunt;',
   ],
-  [
-    'beside a callback that translates',
-    'const gates = pick(JSON.parse(text), (x) => nederlandseGates(x));\ngates.leerpunt;',
-  ],
+  ['beside a callback that translates', 'const gates = pick(JSON.parse(text), (x) => dutchGates(x));\ngates.leerpunt;'],
   [
     'a function with a translating callback that returns',
-    'function load(t) { t.map(() => { return nederlandseGates(t); }); return JSON.parse(t); }\nload(text).leerpunt;',
+    'function load(t) { t.map(() => { return dutchGates(t); }); return JSON.parse(t); }\nload(text).leerpunt;',
   ],
 ];
 
 const TRANSLATED: [way: string, value: string][] = [
-  ['nederlandseGates', 'const gates = nederlandseGates(JSON.parse(text));'],
-  ['samengevoegd', 'const gates = samengevoegd(nederlandseGates(JSON.parse(text)), JSON.parse(app));'],
+  ['dutchGates', 'const gates = dutchGates(JSON.parse(text));'],
+  ['combined', 'const gates = combined(dutchGates(JSON.parse(text)), JSON.parse(app));'],
   ['loadConfig', "const gates = loadConfig(read('.claude/gates.json'));"],
-  ['an own function', 'const load = () => nederlandseGates(JSON.parse(text)); const gates = load();'],
+  ['an own function', 'const load = () => dutchGates(JSON.parse(text)); const gates = load();'],
   [
     'an own function that returns a parameter',
-    'const same = (value) => value; const gates = same(nederlandseGates(JSON.parse(text)));',
+    'const same = (value) => value; const gates = same(dutchGates(JSON.parse(text)));',
   ],
-  ['a translator as a member', 'const gates = shared.nederlandseGates(JSON.parse(text));'],
+  ['a translator as a member', 'const gates = shared.dutchGates(JSON.parse(text));'],
 ];
 
 // Line 2 reads what line 1 gives.
 const FALLBACKS: [way: string, text: string][] = [
-  ['one variable', 'let gates = JSON.parse(text); gates = nederlandseGates(gates);\ngates.leerpunt;'],
+  ['one variable', 'let gates = JSON.parse(text); gates = dutchGates(gates);\ngates.leerpunt;'],
   [
     'one function',
-    'function load(t) { try { return nederlandseGates(JSON.parse(t)); } catch { return JSON.parse(t); } }\nload(text).leerpunt;',
+    'function load(t) { try { return dutchGates(JSON.parse(t)); } catch { return JSON.parse(t); } }\nload(text).leerpunt;',
   ],
-  ['a parameter', 'function f(gates) { gates = nederlandseGates(gates);\ngates.leerpunt; } f(JSON.parse(text));'],
-  ['one expression', 'const gates = nederlandseGates(JSON.parse(text)) ?? JSON.parse(text);\ngates.leerpunt;'],
+  ['a parameter', 'function f(gates) { gates = dutchGates(gates);\ngates.leerpunt; } f(JSON.parse(text));'],
+  ['one expression', 'const gates = dutchGates(JSON.parse(text)) ?? JSON.parse(text);\ngates.leerpunt;'],
   [
     'one helper that gets only the key',
-    "const value = (k) => { const raw = JSON.parse(text); return nederlandseGates(raw)[k]; };\nvalue('leerpunt');",
+    "const value = (k) => { const raw = JSON.parse(text); return dutchGates(raw)[k]; };\nvalue('leerpunt');",
   ],
 ];
 
@@ -523,7 +514,7 @@ const KNOWN_READERS: Record<string, string[]> = {
 describe('a renamed key of gates.json is read through the translation (#1379)', () => {
   test('the reader of #1631 before its repair (its text frozen in the test, from 5e51b6d2^) is reported with file, line, key and the name of the helper to use', () => {
     expect(rawReads(BEFORE_REPAIR, 'scripts/kit/pr-merge.mjs')).toEqual([
-      'scripts/kit/pr-merge.mjs:5 reads "leerpunt" of gates.json raw: translate it first with nederlandseGates (another JSON file? name its path inside JSON.parse(…))',
+      'scripts/kit/pr-merge.mjs:5 reads "leerpunt" of gates.json raw: translate it first with dutchGates (another JSON file? name its path inside JSON.parse(…))',
     ]);
   });
 
@@ -542,7 +533,7 @@ describe('a renamed key of gates.json is read through the translation (#1379)', 
     expect(found).toEqual(FOLLOWED.map(([way]) => [way, [expected(2, 'leerpunt')]]));
   });
 
-  test('every pair of `SLEUTEL_PAREN` is reported under its Dutch and its English name', () => {
+  test('every pair of `KEY_PAREN` is reported under its Dutch and its English name', () => {
     const names = KEY_PAREN.flat();
     expect(names).toContain('leerpunt');
     const found = names.map((name) => rawReads(`${RAW}gates.${name};`));
@@ -551,7 +542,7 @@ describe('a renamed key of gates.json is read through the translation (#1379)', 
 
   test('a raw variable read next to a translated one in the same function is reported', () => {
     const text = `function f(a, b) {
-  const clean = nederlandseGates(JSON.parse(a));
+  const clean = dutchGates(JSON.parse(a));
   const raw = JSON.parse(b);
   clean.leerpunt;
   raw.paden;
@@ -559,7 +550,7 @@ describe('a renamed key of gates.json is read through the translation (#1379)', 
     expect(rawReads(text)).toEqual([expected(5, 'paden')]);
   });
 
-  test('the same reads through `nederlandseGates`, `samengevoegd`, `loadConfig` or an own function that returns one of them are not reported', () => {
+  test('the same reads through `dutchGates`, `combined`, `loadConfig` or an own function that returns one of them are not reported', () => {
     const rows = TRANSLATED.flatMap(([way, value]) =>
       FORMS.filter(([form]) => !form.startsWith('a raw')).map(([form, read]) => ({
         way,

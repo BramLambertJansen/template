@@ -64,7 +64,7 @@ function json(dir: string, ...args: string[]): Record<string, unknown> {
 }
 
 function sessions(dir: string, ...args: string[]): [string, unknown][] {
-  const { sessies: all } = json(dir, ...args);
+  const { sessions: all } = json(dir, ...args);
   return typeof all === 'object' && all !== null ? Object.entries(all) : [];
 }
 
@@ -149,7 +149,7 @@ test('eigenaarberichten: the first message is the prompt, minimum 0', () => {
     ],
   });
 
-  expect(sessions(dir).map(([name, v]) => [name, field(v, 'eigenaarberichten')])).toStrictEqual([
+  expect(sessions(dir).map(([name, v]) => [name, field(v, 'ownerMessages')])).toStrictEqual([
     ['een', 0],
     ['leeg', 0],
     ['twee', 1],
@@ -213,7 +213,7 @@ function ciFrom(env: Record<string, string>, dir: string): unknown {
   return value;
 }
 
-test('ciRondes: a successful gh gives the number of runs per branch and the sum per session, pushes stays local', () => {
+test('countCiRounds: a successful gh gives the number of runs per branch and the sum per session, pushes stays local', () => {
   const dir = map({ a: ciLines });
 
   expect(ciFrom({ METING_GH: ghThree }, dir)).toMatchObject({
@@ -223,7 +223,7 @@ test('ciRondes: a successful gh gives the number of runs per branch and the sum 
   });
 });
 
-test('ciRondes: gh gives an empty list: 0', () => {
+test('countCiRounds: gh gives an empty list: 0', () => {
   const dir = map({ a: ciLines });
 
   expect(ciFrom({ METING_GH: gh({ out: '[]' }) }, dir)).toMatchObject({ sessions: { a: { ciRounds: 0 } } });
@@ -234,7 +234,7 @@ test.each([
   ['invalid json', { METING_GH: gh({ out: 'no json' }) }],
   ['gh not found', { METING_GH: '/bestaat/niet/gh' }],
   ['timeout', { METING_GH: gh({ sleep: true }), METING_GH_TIMEOUT_MS: '300' }],
-])('ciRondes: %s gives onbekend, also per session; pushes stays', (_name, env) => {
+])('countCiRounds: %s gives onbekend, also per session; pushes stays', (_name, env) => {
   const dir = map({ a: ciLines });
 
   expect(ciFrom(env, dir)).toMatchObject({
@@ -242,7 +242,7 @@ test.each([
   });
 });
 
-test('ciRondes: one onbekend branch makes the session onbekend, the other branch keeps its count', () => {
+test('countCiRounds: one onbekend branch makes the session onbekend, the other branch keeps its count', () => {
   const dir = map({ a: ciLines });
   const file = path.join(mkdtempSync(path.join(tmpdir(), 'metrics-gh-')), 'gh');
   const body =
@@ -309,7 +309,7 @@ function ghRuns(createdAt: string[]): string {
   return gh({ out: JSON.stringify(createdAt.map((c, i) => ({ databaseId: i + 1, createdAt: c }))) });
 }
 
-test('ciRondes: only runs within the session window (first t to last t + 60 minutes)', () => {
+test('countCiRounds: only runs within the session window (first t to last t + 60 minutes)', () => {
   const dir = map({
     a: [
       s('x', 'UserPromptSubmit', { t: '2026-10-15T10:00:00.000Z' }),
@@ -330,7 +330,7 @@ test('ciRondes: only runs within the session window (first t to last t + 60 minu
   });
 });
 
-test('ciRondes: one round per head SHA, so the workflow runs of one push count once (owner decision 2026-12-21)', () => {
+test('countCiRounds: one round per head SHA, so the workflow runs of one push count once (owner decision 2026-12-21)', () => {
   const dir = map({
     a: [
       s('x', 'UserPromptSubmit', { t: '2026-10-15T10:00:00.000Z' }),
@@ -352,7 +352,7 @@ test('ciRondes: one round per head SHA, so the workflow runs of one push count o
   });
 });
 
-test('ciRondes: a run without a head SHA counts as its own round', () => {
+test('countCiRounds: a run without a head SHA counts as its own round', () => {
   const dir = map({ a: [s('x', 'Stop', { t: '2026-10-15T10:00:00.000Z' })] });
   const runs = gh({
     out: JSON.stringify([
@@ -365,7 +365,7 @@ test('ciRondes: a run without a head SHA counts as its own round', () => {
   expect(ciFrom({ METING_GH: runs }, dir)).toMatchObject({ sessions: { a: { ciRounds: 2 } } });
 });
 
-test('ciRondes: an empty head SHA counts as a run without a head SHA', () => {
+test('countCiRounds: an empty head SHA counts as a run without a head SHA', () => {
   const dir = map({ a: [s('x', 'Stop', { t: '2026-10-15T10:00:00.000Z' })] });
   const runs = gh({
     out: JSON.stringify([
@@ -377,7 +377,7 @@ test('ciRondes: an empty head SHA counts as a run without a head SHA', () => {
   expect(ciFrom({ METING_GH: runs }, dir)).toMatchObject({ sessions: { a: { ciRounds: 2 } } });
 });
 
-test('ciRondes: runs outside the window do not count, also when the list is otherwise empty', () => {
+test('countCiRounds: runs outside the window do not count, also when the list is otherwise empty', () => {
   const dir = map({ a: [s('x', 'Stop', { t: '2026-10-15T10:00:00.000Z' })] });
 
   expect(ciFrom({ METING_GH: ghRuns(['2026-10-01T10:00:00Z', '2026-10-20T10:00:00Z']) }, dir)).toMatchObject({
@@ -402,11 +402,11 @@ test.each(['__proto__', 'constructor'])(
     const branches = field(session, 'branches');
     const own: unknown = Object.getOwnPropertyDescriptor(Object(branches), name)?.value;
 
-    expect(out).toHaveProperty('sessies');
+    expect(out).toHaveProperty('sessions');
     expect(ownKeys(branches).sort()).toStrictEqual([name, 'x'].sort());
     expect(field(own, 'prompts')).toBe(2);
-    expect(field(field(session, 'promptsPerSleutel'), name)).toBe(2);
-    expect(Object.getOwnPropertyDescriptor(Object(field(session, 'promptsPerSleutel')), name)?.value).toBe(2);
+    expect(field(field(session, 'promptsPerKey'), name)).toBe(2);
+    expect(Object.getOwnPropertyDescriptor(Object(field(session, 'promptsPerKey')), name)?.value).toBe(2);
     expect(overview(dir).status).toBe(0);
     expect(Object.prototype).not.toHaveProperty('prompts');
   },
@@ -426,7 +426,7 @@ test('pushes counts only k === "git push": git push --dry-run does not count', (
   });
 });
 
-test('text form also shows the promptsPerSleutel keys per branch', () => {
+test('text form also shows the promptsPerKey keys per branch', () => {
   const dir = map({
     a: [s('feat/one', 'PermissionRequest', { k: 'pnpm lint' }), s('feat/one', 'PermissionRequest', { k: 'pnpm lint' })],
   });
@@ -445,7 +445,7 @@ const modeLines = (b: string): (Line | string)[] => [
   s(b, 'PermissionRequest', { k: 'rm' }),
 ];
 
-test('promptsPerModus per session: default 2, auto 5, missing onbekend', () => {
+test('promptsPerMode per session: default 2, auto 5, missing onbekend', () => {
   const dir = map({ a: modeLines('x') });
 
   expect(json(dir)).toMatchObject({
@@ -453,7 +453,7 @@ test('promptsPerModus per session: default 2, auto 5, missing onbekend', () => {
   });
 });
 
-test('promptsPerModus per branch within the session', () => {
+test('promptsPerMode per branch within the session', () => {
   const dir = map({ a: [...modeLines('x'), s('y', 'PermissionRequest', { k: 'git push', m: 'plan' })] });
 
   expect(json(dir)).toMatchObject({
@@ -466,14 +466,14 @@ test('promptsPerModus per branch within the session', () => {
   });
 });
 
-test('promptsPerModus counts only PermissionRequest, no other events', () => {
+test('promptsPerMode counts only PermissionRequest, no other events', () => {
   const dir = map({
     a: [s('x', 'PreToolUse', { id: 't1', m: 'auto' }), s('x', 'Stop', { m: 'auto' })],
   });
 
   const session = sessions(dir)[0]?.[1];
 
-  expect(field(session, 'promptsPerModus')).toStrictEqual({});
+  expect(field(session, 'promptsPerMode')).toStrictEqual({});
 });
 
 test('text form names the modes with their count', () => {

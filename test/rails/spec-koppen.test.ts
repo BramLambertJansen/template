@@ -250,7 +250,7 @@ describe('spec-koppen: AC-2 an empty heading', { timeout: 60_000 }, () => {
     expect(pure(`${fullPath.trimEnd()}\n`)).toEqual([empty('Open vragen')]);
   });
 
-  test('spec-koppen/AC-2: an empty heading in a new spec gives the key kop-leeg through docsKrimp, with spec and heading in the message', async () => {
+  test('spec-koppen/AC-2: an empty heading in a new spec gives the key kop-leeg through docsShrink, with spec and heading in the message', async () => {
     const dir = repo({}, { [SPEC]: text({ content: { Testplan: '<!-- later -->' } }) });
     expect(await keys(dir)).toEqual([empty('Testplan')]);
     const message = (await docsShrink(dir)).find((violation) => violation.key === empty('Testplan'))?.message ?? '';
@@ -387,7 +387,7 @@ describe('spec-koppen: AC-3 new or changed', { timeout: 60_000 }, () => {
     expect(pure(text({ headings: ['Doel'], status: 'voorstel' })).length).toBeGreaterThan(0);
   });
 
-  test('spec-koppen/AC-3: files outside SPEC_BESTAND (_template, _mini, archief, another directory) are not checked', async () => {
+  test('spec-koppen/AC-3: files outside SPEC_FILE (_template, _mini, archief, another directory) are not checked', async () => {
     const bare = text({ headings: ['Doel'] });
     const dir = repo(
       {},
@@ -418,7 +418,7 @@ describe('spec-koppen: AC-3 new or changed', { timeout: 60_000 }, () => {
 describe('spec-koppen: AC-4 strict channel', { timeout: 60_000 }, () => {
   const bare = () => repo({}, { [SPEC]: text({ headings: COMPLETE.filter((heading) => heading !== 'Koppeling') }) });
 
-  test('spec-koppen/AC-4: the violation comes from docsKrimp and not from docsViolations (the baseline)', async () => {
+  test('spec-koppen/AC-4: the violation comes from docsShrink and not from docsViolations (the baseline)', async () => {
     const dir = bare();
     expect(await keys(dir)).toEqual([missing('Koppeling')]);
     const baseline = (await docsViolations(dir)).map((violation) => violation.key);
@@ -454,7 +454,7 @@ describe('spec-koppen: AC-5 the templates', () => {
   // CHANGED (spec-koppen/AC-5, english-conversion-strings/AC-31): the templates carry the English headings since part Y;
   // the set is compared with the English names of KOPPEN_VOL and KOPPEN_MINI (the lists stay Dutch in the code).
   // AC text holds: the reader reads the heading pair of the shared word table, so the headings are still those lists.
-  test('spec-koppen/AC-5: KOPPEN_VOL as a set equals the headings of _template.md and spec.md.tmpl', () => {
+  test('spec-koppen/AC-5: HEADINGS_FULL as a set equals the headings of _template.md and spec.md.tmpl', () => {
     for (const filePath of FULL)
       expect([...new Set(headings(read(filePath)))].sort(), filePath).toEqual(english([...HEADINGS_FULL]).sort());
     expect([...HEADINGS_FULL].sort()).toEqual([...COMPLETE].sort());
@@ -462,7 +462,7 @@ describe('spec-koppen: AC-5 the templates', () => {
 
   // CHANGED (spec-koppen/AC-5, english-conversion-strings/AC-31): as above, for the mini template. AC text holds: the
   // English heading is the pair of the Dutch one in the shared word table.
-  test('spec-koppen/AC-5: KOPPEN_MINI as a set equals the headings of _mini.md', () => {
+  test('spec-koppen/AC-5: HEADINGS_MINI as a set equals the headings of _mini.md', () => {
     expect([...new Set(headings(read('docs/specs/_mini.md')))].sort()).toEqual(english([...HEADINGS_MINI]).sort());
     expect([...HEADINGS_MINI].sort()).toEqual([...MINI].sort());
   });

@@ -161,7 +161,7 @@ const line = {
     function report(node) {
       for (const className of (textOf(node) ?? '').split(/\s+/)) {
         if (className !== '' && forbiddenClass(className) !== null)
-          context.report({ node, messageId: 'verboden', data: { what: `\`${className}\`` } });
+          context.report({ node, messageId: 'forbidden', data: { what: `\`${className}\`` } });
       }
     }
 
@@ -189,7 +189,7 @@ const line = {
       const fixed = (Array.isArray(properties) ? properties : [])
         .filter(isNode)
         .find((p) => p.type === 'Property' && isNode(p['value']) && isFixed(p['value']));
-      if (fixed !== undefined) context.report({ node: fixed, messageId: 'verboden', data: { what: 'fixed `style`' } });
+      if (fixed !== undefined) context.report({ node: fixed, messageId: 'forbidden', data: { what: 'fixed `style`' } });
     }
 
     return {

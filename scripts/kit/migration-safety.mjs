@@ -357,7 +357,7 @@ function findings(tokens, statements) {
   });
   const unused = tokens
     .filter((token) => token.kind === 'comment' && /unsafe-ok/i.test(token.text) && !used.has(token))
-    .map(({ line }) => ({ line: line, message: BAD_REASON }));
+    .map(({ line }) => ({ line, message: BAD_REASON }));
   return [...errors, ...unused];
 }
 

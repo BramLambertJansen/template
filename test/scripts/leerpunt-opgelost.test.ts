@@ -23,9 +23,9 @@ import { exported } from '../rails/template-repo-kit';
 //     With another reason it does not call `haalPr`. Never throws on `null`. The caller (main) calls it only when
 //     `beoordeelSluiting` gave 'zonder-bewijs' (evidence and achterhaald take precedence); `stappen` turns the label
 //     off on 'opgelost'.
-const readResolved = (...args: unknown[]) => exported(check, 'leesOpgelost')(...args);
-const judgeResolved = (...args: unknown[]) => Promise.resolve(exported(check, 'beoordeelOpgelost')(...args));
-const judgeClosing = (...args: unknown[]) => Promise.resolve(exported(check, 'beoordeelSluiting')(...args));
+const readResolved = (...args: unknown[]) => exported(check, 'readResolved')(...args);
+const judgeResolved = (...args: unknown[]) => Promise.resolve(exported(check, 'judgeResolved')(...args));
+const judgeClosing = (...args: unknown[]) => Promise.resolve(exported(check, 'judgeClosing')(...args));
 
 const NR = 9;
 const OWNER = 'OWNER';
@@ -191,7 +191,7 @@ describe('leerlus-bewijs/AC-20 does not count: label as in AC-6, the job does no
   });
 
   test.each(['', 'not_planned', 'duplicate', 'Completed'])(
-    'leerlus-bewijs/AC-20: closing reason "%s": the branch is not used and haalPr is not called',
+    'leerlus-bewijs/AC-20: closing reason "%s": the branch is not used and fetchPr is not called',
     async (reason) => {
       const { fetchPr, requested } = prs({ 834: PR_OK });
       const outcome = await judgeResolved(
@@ -218,7 +218,7 @@ describe('leerlus-bewijs/AC-20 label on or off; AC-6 and AC-13 unchanged', () =>
     ]);
   });
 
-  test('leerlus-bewijs/AC-6: beoordeelSluiting does not know the opgelost branch: completed with an opgelost comment stays zonder-bewijs', async () => {
+  test('leerlus-bewijs/AC-6: judgeClosing does not know the opgelost branch: completed with an opgelost comment stays zonder-bewijs', async () => {
     const source = { prs: [], reason: 'completed', accounts: ACCOUNTS, comments: [comment('opgelost: ADR 0100')] };
     await expect(judgeClosing(NR, source, () => Promise.resolve(null))).resolves.toBe('zonder-bewijs');
   });

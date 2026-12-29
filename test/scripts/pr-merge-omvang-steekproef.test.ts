@@ -127,7 +127,7 @@ describe('agent-samenvoegen/AC-10 no external review condition, sample line afte
     expect(result(put(['issues/7/comments', [REVIEW, open]])).reasons).toEqual([]);
   });
 
-  test('slotRegels gives exactly two lines: the closing line and the sample line', () => {
+  test('closingLines gives exactly two lines: the closing line and the sample line', () => {
     expect(closingLines(7, HEAD)).toEqual([FIRST, SAMPLE]);
   });
 

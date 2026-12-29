@@ -102,15 +102,15 @@ export function writeDriver(worktree: Worktree): string {
     [
       "import { appendFileSync, writeFileSync } from 'node:fs';",
       "import path from 'node:path';",
-      `import { draaiProef } from ${JSON.stringify(CHECK)};`,
-      'const [bron, scripts, ...vlaggen] = process.argv.slice(2);',
-      'async function genereer(root) {',
+      `import { runTrial } from ${JSON.stringify(CHECK)};`,
+      'const [source, scripts, ...flags] = process.argv.slice(2);',
+      'async function generate(root) {',
       "  if (process.env.LOG) appendFileSync(process.env.LOG, JSON.stringify({ step: 'generator', args: [], cwd: root }) + '\\n');",
       "  if (process.env.MODE === 'write') writeFileSync(path.join(root, 'generated.txt'), 'x');",
       "  if (process.env.MODE === 'fail') throw new Error('node scripts/kit/new-resource.mjs time-entries faalde');",
       '}',
-      'const opties = { bewaar: vlaggen.includes("--bewaar"), genereer };',
-      'process.exitCode = await draaiProef(bron, JSON.parse(scripts), opties);',
+      'const options = { keep: flags.includes("--bewaar"), generate };',
+      'process.exitCode = await runTrial(source, JSON.parse(scripts), options);',
       '',
     ].join('\n'),
   );
@@ -123,9 +123,9 @@ export function writeDriver(worktree: Worktree): string {
  */
 const GENERATOR_STUB = [
   "import { mkdirSync, writeFileSync } from 'node:fs';",
-  "export const plan = async () => ({ gates: [{ pad: 'gate.txt' }] });",
-  "export const schrijf = async (root) => { writeFileSync(`${root}/phase-2.txt`, 'x'); };",
-  "export const pasToe = (text) => text.replace('old', 'new');",
+  "export const plan = async () => ({ gates: [{ filePath: 'gate.txt' }] });",
+  "export const write = async (root) => { writeFileSync(`${root}/phase-2.txt`, 'x'); };",
+  "export const applyIt = (text) => text.replace('old', 'new');",
   "if (import.meta.main && !process.argv.includes('--dry-run')) {",
   "  mkdirSync('docs/specs', { recursive: true });",
   "  writeFileSync('docs/specs/time-entries.md', '---\\nstatus: proposed\\n---\\n');",

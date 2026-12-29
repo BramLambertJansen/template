@@ -119,7 +119,7 @@ for (const { name, constant } of CASES) {
 
       expect(limit).toBeDefined();
       expect(list?.input.safeParse({ limit: 1 }).success).toBe(true);
-      expect(list?.input.safeParse({ limit: limit }).success).toBe(true);
+      expect(list?.input.safeParse({ limit }).success).toBe(true);
       expect(list?.input.safeParse({ limit: String(limit) }).success).toBe(true);
     });
 
@@ -136,7 +136,7 @@ for (const { name, constant } of CASES) {
       const { list, limit } = from(name);
 
       expect(limit).toBeDefined();
-      expect(list?.input.safeParse({}).data).toMatchObject({ limit: limit });
+      expect(list?.input.safeParse({}).data).toMatchObject({ limit });
     });
 
     test(`suitecontract/AC-3: ${name}: ListSearch.pageSize is ${constant} and the web schema has no limit`, () => {

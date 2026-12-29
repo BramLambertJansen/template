@@ -118,7 +118,7 @@ describe('starter overlays do not drift from the template', () => {
 
     expect(overlay).not.toContain('KIT-ONLY');
     expect(overlay).not.toContain('ac-sjabloon');
-    expect(overlay).not.toContain('TESTFUNCTIE');
+    expect(overlay).not.toContain('TEST_FUNCTION');
   });
 
   test('the kooi overlay imports nothing outside node: and takes English flags only', () => {
@@ -126,7 +126,7 @@ describe('starter overlays do not drift from the template', () => {
 
     expect(overlay).not.toContain('bilingual');
     expect(overlay).not.toContain('dutchFlags');
-    expect(overlay).toContain('const argv = ruw;');
+    expect(overlay).toContain('const argv = raw;');
   });
 
   test('the shell overlays keep the shebang first and the executable bit', () => {
@@ -153,8 +153,8 @@ describe('starter overlays do not drift from the template', () => {
       ['two start markers', `${START}\n${eslint}`],
       ['two end markers', `${eslint}\n${END}`],
       ['no ac-sjabloon ruleNames entry', eslint.replace("'ac-sjabloon', // KIT-ONLY", "'other', // KIT-ONLY")],
-      ['no TESTFUNCTIE constant', eslint.replace('const TESTFUNCTIE =', 'const OTHER =')],
-      ['two TESTFUNCTIE constants', `const TESTFUNCTIE = 1;\n${eslint}`],
+      ['no TEST_FUNCTION constant', eslint.replace('const TEST_FUNCTION =', 'const OTHER =')],
+      ['two TEST_FUNCTION constants', `const TEST_FUNCTION = 1;\n${eslint}`],
       ['the end marker before the start marker', eslint.replace(START, '@@').replace(END, START).replace('@@', END)],
     ])('eslint: %s', (_name, source) => {
       expect(() => deriveEslintOverlay(source)).toThrow(/eslint\.config\.js/);
@@ -165,8 +165,8 @@ describe('starter overlays do not drift from the template', () => {
         'the lazy import',
         "const { dutchFlags, refuseBothNames } = await import('../../rails/hooks/lib/bilingual.mjs');",
       ],
-      ['the refuseBothNames call', "refuseBothNames('kooi.mjs', ruw, ['sandboxCageFlags']);"],
-      ['the dutchFlags call', "const argv = dutchFlags('kooi.mjs', ruw, ['sandboxCageFlags']);"],
+      ['the refuseBothNames call', "refuseBothNames('kooi.mjs', raw, ['sandboxCageFlags']);"],
+      ['the dutchFlags call', "const argv = dutchFlags('kooi.mjs', raw, ['sandboxCageFlags']);"],
       ['the CLI doc comment', 'dutchFlags reads the English names from the shared word'],
       ['the flag comment', 'so it also refuses'],
     ])('kooi: without %s', (_name, anchor) => {
@@ -262,18 +262,18 @@ describe('the overlay of the measuring script', () => {
 
     expect(derived, `an overlay starter/${SOURCE} is derived`).toBeDefined();
     const text = derived?.text ?? '';
-    for (const cut of ['nederlandseVlaggen', 'bilingual', 'dutchFlags', 'docs/template/']) {
+    for (const cut of ['toDutchFlags', 'bilingual', 'dutchFlags', 'docs/template/']) {
       expect(source).toContain(cut);
       expect(text).not.toContain(cut);
     }
     // What stays: the script still reads its own two flags.
-    expect(text).toContain("options: { naam: { type: 'string' }, uit: { type: 'string' }");
+    expect(text).toContain("options: { [NAME_KEY]: { type: 'string' }, [OUT_KEY]: { type: 'string' }");
   });
 
   test.each([
     ['the import of the flag table', "from '../../rails/hooks/lib/bilingual.mjs';"],
-    ['the function nederlandseVlaggen', 'function nederlandseVlaggen(argv) {'],
-    ['its call in parseArgs', 'const vertaald = nederlandseVlaggen(argv);'],
+    ['the function toDutchFlags', 'function toDutchFlags(argv) {'],
+    ['its call in parseArgs', 'const translated = toDutchFlags(argv);'],
     ['the spec path', 'docs/template/specs/ontwerp-overnemen.md'],
   ])('build-skills: the derivation fails loudly without %s', (_name, anchor) => {
     expect(source).toContain(anchor);

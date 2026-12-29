@@ -108,7 +108,7 @@ function fakeApi({
   const jobs = {
     jobs: [
       { id: 100, name: 'gate:fast (unit)', status: 'completed', conclusion: 'success' },
-      ...(withoutJob ? [] : [{ id: 101, name: JOB, status, conclusion: conclusion }]),
+      ...(withoutJob ? [] : [{ id: 101, name: JOB, status, conclusion }]),
     ],
   };
   const json: Record<string, unknown> = {
@@ -143,7 +143,7 @@ describe('lesson #1079/#1047: argumenten', () => {
   });
 });
 
-describe('lesson #1079/#1047: snapshotBlokken from a job log with timestamps', () => {
+describe('lesson #1079/#1047: snapshotBlocks from a job log with timestamps', () => {
   test('returns exactly both files byte-equal, also empty lines and tabs', () => {
     expect(snapshotBlocks(jobLog())).toStrictEqual({
       [GENERATED[0]]: SNAPSHOT,
@@ -172,7 +172,7 @@ describe('lesson #1079/#1047: snapshotBlokken from a job log with timestamps', (
   });
 });
 
-describe('lesson #1079/#1047: haalSnapshot', () => {
+describe('lesson #1079/#1047: fetchSnapshot', () => {
   test('red check:snapshot on the local HEAD: both files, read via PR → runs → jobs → log', () => {
     const { api, asked } = fakeApi();
     expect(fetchSnapshot(api, { repository: REPO, number: 42, head: SHA })).toStrictEqual({
@@ -209,7 +209,7 @@ describe('lesson #1079/#1047: haalSnapshot', () => {
   });
 });
 
-describe('lesson #1079/#1047: schrijfSnapshot', () => {
+describe('lesson #1079/#1047: writeSnapshot', () => {
   test('writes exactly the two generated paths', () => {
     const dir = mkdtempSync(path.join(tmpdir(), 'snapshot-van-ci-'));
     dirs.push(dir);

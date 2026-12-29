@@ -66,7 +66,7 @@ function keys(dir: string): string[] {
 const VALID = 'Toets: `test/rails/x.test.ts`';
 
 describe('ac-toets: the pure parts', () => {
-  test('ac-toets/AC-1: geldigeToets recognizes a test path and refuses a placeholder, command, directory and non-test path', () => {
+  test('ac-toets/AC-1: validCheck recognizes a test path and refuses a placeholder, command, directory and non-test path', () => {
     const good = [
       VALID,
       'Toets: `test/rails/x.test.ts` (nieuw)',
@@ -454,7 +454,7 @@ describe('ac-toets: AC-8 when AC-7 stays silent', { timeout: 60_000 }, () => {
     expect(withoutPaths(dir)).toEqual([`docs:ac-toets:${SPEC}:10:AC-1`]);
   });
 
-  test('ac-toets/AC-8: files outside SPEC_BESTAND are not checked by AC-7', () => {
+  test('ac-toets/AC-8: files outside SPEC_FILE are not checked by AC-7', () => {
     const outside = {
       'docs/template/specs/archief/x.md': spec(item('1', `Toets: \`${T_GONE}\` (nieuw)`)),
       [T_X]: names('x/AC-1'),

@@ -185,7 +185,11 @@ if (json) {
 } else {
   console.info(
     toText(
-      results.map(({ name, heading, content }) => ({ name, ...(heading === undefined ? {} : { heading }), content })),
+      results.map(({ name, heading, content }) => ({
+        name,
+        ...(heading === undefined ? {} : { heading }),
+        content,
+      })),
     ),
   );
 }

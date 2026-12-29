@@ -10,7 +10,7 @@ const TOO_OLD = (version: string) => [
 ];
 const UNREADABLE = ['✗ Claude Code version unreadable: the minimum is 2.1.314', '  → update Claude Code'];
 
-describe('rolhek-dicht/AC-3: claudeVersieMelding', () => {
+describe('rolhek-dicht/AC-3: claudeVersionMessage', () => {
   test('rolhek-dicht/AC-3: the minimum version is 2.1.314', () => {
     expect(MIN_CLAUDE_VERSION).toBe('2.1.314');
   });

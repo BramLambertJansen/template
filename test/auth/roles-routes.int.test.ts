@@ -53,7 +53,7 @@ function kit(plannerBeheer: boolean) {
   const permissions = definePermissions(
     register,
     {},
-    { planner: ['me:read'], eigenaar: ['accounts:read', 'accounts:manage'], toezicht: ['me:read'] },
+    { planner: ['me:read'], owner: ['accounts:read', 'accounts:manage'], supervisor: ['me:read'] },
   );
   const { defineContract } = createContracts(permissions);
   const { defineRoute } = createRouteKit({ permissions, audit: defineAuditActions({}) });

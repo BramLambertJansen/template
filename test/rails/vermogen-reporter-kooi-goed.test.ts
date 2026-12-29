@@ -24,7 +24,7 @@ const CONFIG = `export default {
         test: {
           name: 'unit',
           include: ['*.test.ts'],
-          provide: { kooi: { soort: 'goed', melding: 'goed' } },
+          provide: { kooi: { kind: 'goed', message: 'goed' } },
         },
       },
     ],

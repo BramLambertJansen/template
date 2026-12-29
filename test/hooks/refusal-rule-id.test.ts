@@ -212,7 +212,7 @@ function decideCase(testCase: TestCase) {
 function decideBase(command: string, role: Role, ctx: BaseCtx): Decision {
   const files = ctx.files;
   return decide(
-    { tool_name: 'Bash', tool_input: { command: command }, ...(role === '' ? {} : { agent_type: role }) },
+    { tool_name: 'Bash', tool_input: { command }, ...(role === '' ? {} : { agent_type: role }) },
     {
       root: '/repo',
       cwd: '/repo',
@@ -410,7 +410,7 @@ describe('refusal-rule-id/AC-2 the id is carried beside the decision', () => {
     expect(to2.context).toStrictEqual(['c']);
   });
 
-  test('refusal-rule-id/AC-2 amendLast appends text to the last reason and keeps its id (the overnameRoute)', async () => {
+  test('refusal-rule-id/AC-2 amendLast appends text to the last reason and keeps its id (the takeoverRoute)', async () => {
     const { RULE_IDS, refuse, amendLast, ruleIdsOf } = await rules();
     const [a, b] = [RULE_IDS[0] ?? 'a', RULE_IDS[1] ?? 'b'];
     const d = empty();
@@ -421,7 +421,7 @@ describe('refusal-rule-id/AC-2 the id is carried beside the decision', () => {
     expect(ruleIdsOf(d)).toStrictEqual([a, b]);
   });
 
-  test('refusal-rule-id/AC-2 the route text of overnameRoute keeps the id in a real decision', async () => {
+  test('refusal-rule-id/AC-2 the route text of takeoverRoute keeps the id in a real decision', async () => {
     const { ruleIdsOf } = await rules();
     const d = decide(write('src/api/routes/a.test.ts', 'x', 'developer'), ctxFor());
     // Whether the route is appended or not, ids and reasons stay one to one.

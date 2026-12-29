@@ -92,16 +92,16 @@ test('meting-kerncijfers/AC-3: SCENARIOS holds the three fixed reading paths', a
 
 test('meting-kerncijfers/AC-3: leespad(lees, scenarios) sums bytes and reports missing files', async () => {
   const mod = await load();
-  const fn = mod?.['leespad'];
+  const fn = mod?.['readPath'];
   expect(typeof fn).toBe('function');
   if (typeof fn !== 'function') return;
   const content: Record<string, string> = { a: 'abc', b: 'é' }; // é = 2 bytes
   const read = (p: string) => content[p] ?? null;
   const out: unknown = Reflect.apply(fn, undefined, [read, { s1: ['a', 'b'], s2: ['a', 'no'], s3: [] }]);
   expect(field(out, 's1', 'bytes')).toBe(5);
-  expect(field(out, 's1', 'ontbreekt')).toEqual([]);
+  expect(field(out, 's1', 'missing')).toEqual([]);
   expect(field(out, 's2', 'bytes')).toBe(3);
-  expect(field(out, 's2', 'ontbreekt')).toEqual(['no']);
+  expect(field(out, 's2', 'missing')).toEqual(['no']);
   expect(field(out, 's3', 'bytes')).toBe(0);
 });
 
@@ -114,7 +114,7 @@ test('meting-kerncijfers/AC-3: CLI --json from the worktree sums per scenario', 
   expect(field(data, 'scenarios', 'nieuwe-feature', 'bytes')).toBe(sum(f, NEW));
   expect(field(data, 'scenarios', 'lichte-fix', 'bytes')).toBe(sum(f, LIGHT));
   expect(field(data, 'scenarios', 'review', 'bytes')).toBe(sum(f, REVIEW));
-  expect(field(data, 'scenarios', 'review', 'ontbreekt')).toEqual([]);
+  expect(field(data, 'scenarios', 'review', 'missing')).toEqual([]);
 });
 
 test('meting-kerncijfers/AC-3: text output names each scenario with its bytes', () => {
@@ -140,7 +140,7 @@ test('meting-kerncijfers/AC-3: a missing file counts 0 and is in ontbreekt (no c
       NEW.filter((p) => p !== 'docs/gouden-pad.md'),
     ),
   );
-  expect(field(data, 'scenarios', 'nieuwe-feature', 'ontbreekt')).toEqual(['docs/gouden-pad.md']);
+  expect(field(data, 'scenarios', 'nieuwe-feature', 'missing')).toEqual(['docs/gouden-pad.md']);
 });
 
 test('meting-kerncijfers/AC-3: --ref reads through git show, not from the worktree', () => {
@@ -156,7 +156,7 @@ test('meting-kerncijfers/AC-3: --ref reads through git show, not from the worktr
   const data: unknown = JSON.parse(r.stdout);
   expect(field(data, 'scenarios', 'lichte-fix', 'bytes')).toBe(sum(f, LIGHT));
   expect(field(data, 'scenarios', 'review', 'bytes')).toBe(sum(f, REVIEW));
-  expect(field(data, 'scenarios', 'review', 'ontbreekt')).toEqual([]);
+  expect(field(data, 'scenarios', 'review', 'missing')).toEqual([]);
 });
 
 test('meting-kerncijfers/AC-3: a file that does not exist at the ref counts 0 and is in ontbreekt', () => {
@@ -168,12 +168,12 @@ test('meting-kerncijfers/AC-3: a file that does not exist at the ref counts 0 an
 
   const old = cli(dir, ['--json', '--ref', 'HEAD~1']);
   expect(old.status).toBe(0);
-  expect(field(JSON.parse(old.stdout), 'scenarios', 'review', 'ontbreekt')).toEqual([]);
+  expect(field(JSON.parse(old.stdout), 'scenarios', 'review', 'missing')).toEqual([]);
 
   const now = cli(dir, ['--json', '--ref', 'HEAD']);
   expect(now.status).toBe(0);
   const data: unknown = JSON.parse(now.stdout);
-  expect(field(data, 'scenarios', 'review', 'ontbreekt')).toEqual(['docs/dod.md']);
+  expect(field(data, 'scenarios', 'review', 'missing')).toEqual(['docs/dod.md']);
   expect(field(data, 'scenarios', 'review', 'bytes')).toBe(sum(f, ['.claude/agents/reviewer.md', 'docs/framework.md']));
 });
 

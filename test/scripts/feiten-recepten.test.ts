@@ -16,7 +16,7 @@ const CARD = [
 
 const RUNS = '`gh api "repos/{owner}/{repo}/actions/runs" --jq \'.workflow_runs[] | {id}\'`';
 
-describe('agent-recepten/AC-7: receptRijen', () => {
+describe('agent-recepten/AC-7: recipeRows', () => {
   test('agent-recepten/AC-7: \\| inside a code span stays one cell with a literal | and idem equals Lokaal', () => {
     expect(recipeRows(CARD)).toStrictEqual([
       { task: 'Runs', local: RUNS, cloud: RUNS },
@@ -33,7 +33,7 @@ describe('agent-recepten/AC-7: receptRijen', () => {
   });
 });
 
-describe('agent-recepten/AC-7: receptenSectie', () => {
+describe('agent-recepten/AC-7: recipesSection', () => {
   test('agent-recepten/AC-7: cloud gives the Cloud cell per row, local the Lokaal cell', () => {
     const cloud = recipesSection(CARD, { cloud: true, all: false });
     expect(cloud.content).toStrictEqual([

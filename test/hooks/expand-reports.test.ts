@@ -250,7 +250,7 @@ describe('english-conversion-expand/AC-25: KIT_MELDING and KIT_NOTIFY both set (
     return { status: result.status, stdout: result.stdout, stderr: result.stderr };
   }
 
-  test('english-conversion-expand/AC-25: meldingOpdracht returns no command for every pair of values set under both names', () => {
+  test('english-conversion-expand/AC-25: messageCommand returns no command for every pair of values set under both names', () => {
     const options = { env: {}, has: () => true };
     for (const [message, notify] of bothSet)
       expect(

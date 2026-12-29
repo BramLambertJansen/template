@@ -68,13 +68,13 @@ function exportFn(name: string, source: unknown = mod): (...args: unknown[]) => 
 }
 
 function worktreeInstallDecision(facts: { worktree: boolean; nodeModules: string; changed: string[] }): Decision {
-  const raw = field(exportFn('worktreeInstallBesluit')(facts));
-  if (raw['actie'] === 'installeren') return { action: 'installeren' };
-  return { action: 'weigeren', message: typeof raw['melding'] === 'string' ? raw['melding'] : '' };
+  const raw = field(exportFn('worktreeInstallDecision')(facts));
+  if (raw['action'] === 'installeren') return { action: 'installeren' };
+  return { action: 'weigeren', message: typeof raw['message'] === 'string' ? raw['message'] : '' };
 }
 
 function worktreeInstallCommand(base: string): Command {
-  const raw = field(exportFn('pnpmInstallCommando', installMod)(base, { mode: 'werkmap' }));
+  const raw = field(exportFn('pnpmInstallCommand', installMod)(base, { mode: 'werkmap' }));
   const env = Object.fromEntries(
     Object.entries(field(raw['env'])).flatMap(([k, v]) => (typeof v === 'string' ? [[k, v]] : [])),
   );
@@ -82,11 +82,11 @@ function worktreeInstallCommand(base: string): Command {
 }
 
 function worktreeInstallFacts(root: string): Facts {
-  const raw = field(exportFn('worktreeInstallFeiten')(root));
+  const raw = field(exportFn('worktreeInstallFacts')(root));
   return {
     worktree: raw['worktree'] === true,
     nodeModules: String(raw['nodeModules']),
-    changed: strings(raw['gewijzigd']),
+    changed: strings(raw['changed']),
   };
 }
 
@@ -244,7 +244,7 @@ function under(base: string, filePath: string | undefined): boolean {
   return filePath !== undefined && !path.relative(base, path.resolve(filePath)).startsWith('..');
 }
 
-describe('worktreeInstallBesluit', () => {
+describe('worktreeInstallDecision', () => {
   const clean = { worktree: true, nodeModules: 'afwezig', changed: [] };
 
   test('linked worktree, no node_modules, clean managed files: install', () => {
@@ -260,32 +260,32 @@ describe('worktreeInstallBesluit', () => {
   test('refusal on changed files names a next step (commit or owner)', () => {
     const decision = worktreeInstallDecision({ ...clean, changed: ['pnpm-lock.yaml'] });
 
-    expect('melding' in decision ? decision.melding : '').toMatch(/commit|owner/i);
+    expect('message' in decision ? decision.message : '').toMatch(/commit|owner/i);
   });
 
   test('main checkout: refuse with a message', () => {
     const decision = worktreeInstallDecision({ ...clean, worktree: false });
 
     expect(decision.action).toBe('weigeren');
-    expect('melding' in decision ? decision.melding : '').toMatch(/main checkout/i);
+    expect('message' in decision ? decision.message : '').toMatch(/main checkout/i);
   });
 
   test('node_modules is a symlink: refuse with a message', () => {
     const decision = worktreeInstallDecision({ ...clean, nodeModules: 'symlink' });
 
     expect(decision.action).toBe('weigeren');
-    expect('melding' in decision ? decision.melding : '').toMatch(/symlink/i);
+    expect('message' in decision ? decision.message : '').toMatch(/symlink/i);
   });
 
   test.each(MANAGED)('uncommitted change in %s: refuse and name the file', (file) => {
     const decision = worktreeInstallDecision({ ...clean, changed: [file] });
 
     expect(decision.action).toBe('weigeren');
-    expect('melding' in decision ? decision.melding : '').toContain(file);
+    expect('message' in decision ? decision.message : '').toContain(file);
   });
 });
 
-describe('worktreeInstallCommando', () => {
+describe('worktreeInstallCommand', () => {
   // Changed relative to #630: --state-dir does not exist as a pnpm install option (measured with pnpm 11.28.x), the
   // state goes via XDG_STATE_HOME. --cache-dir does, and it is deliberately in the args (own choice): a CLI flag takes
   // precedence over a global pnpm config of the user, XDG_CACHE_HOME does not. XDG_CACHE_HOME stays under tmp as a
@@ -351,7 +351,7 @@ describe('fake pnpm (test helper)', () => {
   });
 });
 
-describe('worktreeInstallFeiten (real git fixture)', () => {
+describe('worktreeInstallFacts (real git fixture)', () => {
   test('linked worktree without node_modules and clean files', () => {
     const { wt } = fixture();
 

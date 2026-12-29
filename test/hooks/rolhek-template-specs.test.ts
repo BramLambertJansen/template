@@ -200,7 +200,7 @@ const transitionMessage = (old: string, fresh: string): string =>
 /** A Write that replaces an existing file (`basis` on main and in the worktree) with `inhoud`. */
 const rewrite = (path: string, [content, base]: [string, string], role: string | undefined) =>
   verdictOf(
-    { tool_name: 'Write', tool_input: { file_path: `${ROOT}/${path}`, content: content }, ...as(role) },
+    { tool_name: 'Write', tool_input: { file_path: `${ROOT}/${path}`, content }, ...as(role) },
     { [path]: base },
     path,
   );
@@ -229,7 +229,7 @@ describe.each(DIRS)('rolhek-lezen/AC-19 directory $naam ($spec/): the content of
     expect(update(path, SPEC_LAPSED_CONTENT, role).deny).not.toStrictEqual([]);
   });
 
-  test('rolhek-lezen/AC-19 beslisOvergang: the content of a withdrawn spec is a decision, unchanged is free', () => {
+  test('rolhek-lezen/AC-19 decideTransition: the content of a withdrawn spec is a decision, unchanged is free', () => {
     const [from, to, base] = SPEC_LAPSED_CONTENT;
     expect(decideTransition(path, base, base).result).toBe('vrij');
     expect(decideTransition(path, base, base.replace(from, to)).result).toBe('besluit');
@@ -245,14 +245,14 @@ describe.each(DIRS)('rolhek-lezen/AC-19 directory $naam ($adr/): a withdrawn ADR
   const [from, to] = ADR_LAPSED_CONTENT;
 
   test.each(perRole)(
-    'rolhek-lezen/AC-19 %s: the content of a withdrawn ADR gives a4 with A4_MELDING (base: a proposed ADR)',
+    'rolhek-lezen/AC-19 %s: the content of a withdrawn ADR gives a4 with A4_MESSAGE (base: a proposed ADR)',
     (_n, role) => {
       expect(only(update(path, [from, to, adr('proposed')], role).deny)).not.toContain(A4_MESSAGE);
       expect(update(path, ADR_LAPSED_CONTENT, role).deny).toContain(`<path>: ${A4_MESSAGE}`);
     },
   );
 
-  test('rolhek-lezen/AC-19 beslisOvergang: the content of a withdrawn ADR is a4, a proposed ADR is free', () => {
+  test('rolhek-lezen/AC-19 decideTransition: the content of a withdrawn ADR is a4, a proposed ADR is free', () => {
     const base = ADR_LAPSED_CONTENT[2];
     expect(decideTransition(path, adr('proposed'), adr('proposed').replace(from, to)).result).toBe('vrij');
     expect(decideTransition(path, base, base.replace(from, to)).result).toBe('a4');
@@ -278,7 +278,7 @@ describe.each(DIRS)(
       },
     );
 
-    test('rolhek-lezen/AC-19 beslisOvergang: withdrawn to approved with other content is refused', () => {
+    test('rolhek-lezen/AC-19 decideTransition: withdrawn to approved with other content is refused', () => {
       expect(decideTransition(path, spec('proposed'), backApproved).result).toBe('besluit');
       expect(decideTransition(path, spec('withdrawn'), backApproved).result).toBe('geweigerd');
     });

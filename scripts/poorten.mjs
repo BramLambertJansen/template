@@ -19,7 +19,7 @@ function realBind(port, host) {
     server.once('error', () => {
       done(false);
     });
-    server.listen({ port: port, host, exclusive: true }, () => {
+    server.listen({ port, host, exclusive: true }, () => {
       server.close(() => {
         done(true);
       });

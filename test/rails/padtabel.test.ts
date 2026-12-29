@@ -26,7 +26,7 @@ describe('padtabel/AC-4 an unreadable row counts as strict, an empty row as vrij
   test.each([
     ['unknown column', { schrijven: 'gate', kleur: 'red' }, 'unknown key kleur'],
     ['unknown value', { schrijven: 'strict' }, 'unknown value strict'],
-  ])('%s: padNiveau altijdVragen/besluit-pr and check-docs red (padtabel/AC-4)', async (_name, row, text) => {
+  ])('%s: pathLevel altijdVragen/besluit-pr and check-docs red (padtabel/AC-4)', async (_name, row, text) => {
     const paden = { ...newPaths(), 'extra/**': row };
     expect(pathLevel('extra/x.ts', { paden })).toMatchObject({ schrijven: 'altijdVragen', besluit: 'besluit-pr' });
     expect(await messages(paden)).toContain(`.claude/gates.json: paden.extra/**: ${text}`);
@@ -39,7 +39,7 @@ describe('padtabel/AC-4 an unreadable row counts as strict, an empty row as vrij
     });
   });
 
-  test('{}: padNiveau vrij/eigenaar and check-docs red with "row without a column" (padtabel/AC-4)', async () => {
+  test('{}: pathLevel vrij/eigenaar and check-docs red with "row without a column" (padtabel/AC-4)', async () => {
     const paden = { ...newPaths(), 'extra/**': {} };
     expect(pathLevel('extra/x.ts', { paden })).toMatchObject({ schrijven: 'vrij', besluit: 'eigenaar' });
     expect(await messages(paden)).toContain('.claude/gates.json: paden.extra/**: row without a column');
@@ -63,15 +63,15 @@ describe('padtabel/AC-6 the old shape of 30cc352 yields exactly the lists of 30c
 });
 
 describe('padtabel/AC-12 KRITIEK is only left frozen in padtabel.mjs', () => {
-  test('OUDE_KRITIEK equals the fixture of 30cc352 (padtabel/AC-12)', () => {
+  test('OLD_CRITICAL equals the fixture of 30cc352 (padtabel/AC-12)', () => {
     expect(OLD_CRITICAL).toEqual(OLD.kritiek);
   });
 
-  test('only padtabel.mjs defines OUDE_KRITIEK, outside tests and docs (padtabel/AC-12)', () => {
+  test('only padtabel.mjs defines OLD_CRITICAL, outside tests and docs (padtabel/AC-12)', () => {
     // Untracked files too, so the test already counts in the worktree of the build PR; no match is exit 1, no error.
     const definitions = spawnSync(
       'git',
-      ['grep', '--untracked', '-l', '-E', 'OUDE_KRITIEK\\s*=', '--', '*.mjs', '*.ts', '*.js'],
+      ['grep', '--untracked', '-l', '-E', 'OLD_CRITICAL\\s*=', '--', '*.mjs', '*.ts', '*.js'],
       { cwd: REPO, encoding: 'utf8' },
     )
       .stdout.split('\n')

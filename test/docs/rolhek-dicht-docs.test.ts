@@ -53,7 +53,7 @@ describe('rolhek-dicht/AC-5: docs', () => {
     });
   });
 
-  test('rolhek-dicht/AC-5: ENVIRONMENT.md has a heading Minimum Claude Code version with MIN_CLAUDE_VERSIE', () => {
+  test('rolhek-dicht/AC-5: ENVIRONMENT.md has a heading Minimum Claude Code version with MIN_CLAUDE_VERSION', () => {
     // CHANGED (english-conversion-docs/AC-23): the heading "Minimale Claude Code-versie" became "Minimum Claude Code version"
     const text = section(readFileSync('docs/ENVIRONMENT.md', 'utf8'), 'Minimum Claude Code version');
 
@@ -65,7 +65,7 @@ describe('rolhek-dicht/AC-5: docs', () => {
 });
 
 describe('rolhek-dicht/AC-3: the rulebook', () => {
-  test('rolhek-dicht/AC-3: R-ROLE-09 in docs/framework.md names MIN_CLAUDE_VERSIE', () => {
+  test('rolhek-dicht/AC-3: R-ROLE-09 in docs/framework.md names MIN_CLAUDE_VERSION', () => {
     const line = readFileSync('docs/framework.md', 'utf8')
       .split('\n')
       .find((l) => l.includes('**R-ROLE-09**'));

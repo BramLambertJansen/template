@@ -25,7 +25,7 @@ function config(projectName: string): string {
         test: {
           name: ${JSON.stringify(projectName)},
           include: ['*.test.ts'],
-          provide: { kooi: { soort: 'start-niet', melding: ${JSON.stringify(REASON)} } },
+          provide: { kooi: { kind: 'start-niet', message: ${JSON.stringify(REASON)} } },
         },
       },
     ],

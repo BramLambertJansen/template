@@ -103,9 +103,9 @@ function verdict(w: World, calls: string[] = [], target: Record<string, unknown>
   const reviewed = createHash('sha256').update(String(target['packageText'])).digest('hex');
   const verdicts = [{ verdict: 'approved', package: reviewed }];
   const result: unknown = Reflect.apply(fn, undefined, [fakeApi(w, calls), { verdicts, ...target }]);
-  if (!isRecord(result) || !Array.isArray(result['redenen']) || !Array.isArray(result['notities']))
+  if (!isRecord(result) || !Array.isArray(result['reasons']) || !Array.isArray(result['notes']))
     throw new Error('mergeVerdict gave no verdict');
-  return { reasons: result['redenen'].map(String), notes: result['notities'].map(String) };
+  return { reasons: result['reasons'].map(String), notes: result['notes'].map(String) };
 }
 
 const described = (body: unknown, options: Options = {}) => world({ ...options, pr: pull({ body }) });

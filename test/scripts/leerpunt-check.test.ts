@@ -105,7 +105,7 @@ describe('leerlus-bewijs/AC-5 the template', () => {
 });
 
 const event = (action: string, issue: Record<string, unknown>) => ({
-  action: action,
+  action,
   issue: { number: 9, state: 'open', body: '', labels: [{ name: 'leerpunt' }], ...issue },
 });
 

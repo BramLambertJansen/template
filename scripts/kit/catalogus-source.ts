@@ -207,7 +207,7 @@ function componentTree(
   const current: UiComponent[] = own
     ? [
         {
-          name: name,
+          name,
           source: relativeFile(context.root, context.file.fileName),
           isPublic: context.isPublic,
           variants: variants({ root: context.root, checker: context.checker, declaration: node, type }),

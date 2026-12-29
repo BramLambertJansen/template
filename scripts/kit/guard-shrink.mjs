@@ -169,13 +169,16 @@ function listedFiles(text) {
   return { files, readable: files.length === entries.length && arrays.every((value) => Array.isArray(value)) };
 }
 
+// `VLOER_EIGEN` is the name on a base from before the English names (spec english-conversion-identifiers).
+const OWN_NAMES = new Set(['FLOOR_OWN', 'VLOER_EIGEN']);
+
 /** The initializer of `FLOOR_OWN` without `Object.freeze(…)`. @param {string} text */
 function ownValue(text) {
   const declaration = parse(text, FLOOR_SCRIPT)
     .statements.flatMap((statement) =>
       ts.isVariableStatement(statement) ? [...statement.declarationList.declarations] : [],
     )
-    .find((d) => ts.isIdentifier(d.name) && d.name.text === 'VLOER_EIGEN');
+    .find((d) => ts.isIdentifier(d.name) && OWN_NAMES.has(d.name.text));
   if (declaration?.initializer === undefined) return null;
   const value = inner(declaration.initializer);
   const frozen = ts.isCallExpression(value) && value.expression.getText() === 'Object.freeze';

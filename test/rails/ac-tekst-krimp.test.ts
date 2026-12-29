@@ -74,7 +74,7 @@ function repo(head: Record<string, string>) {
 const keys = (list: readonly { key: string }[]) => list.map((violation) => violation.key);
 
 describe('check-docs rule 20 against the merge-base (lesson #940)', () => {
-  test('changed test for a built AC with unchanged AC text: red in docsKrimp, not in the baseline', async () => {
+  test('changed test for a built AC with unchanged AC text: red in docsShrink, not in the baseline', async () => {
     const dir = repo({ [TEST]: testText('// GEWIJZIGD (xn/AC-1): also update.') });
     expect(keys(await docsShrink(dir))).toContain('docs:ac-tekst:x:AC-1');
     expect(keys(await docsViolations(dir))).not.toContain('docs:ac-tekst:x:AC-1');

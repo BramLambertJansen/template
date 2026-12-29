@@ -93,7 +93,7 @@ function judge(root: string) {
   return { errors: errors.toSorted(), templateMissing };
 }
 
-test('migration-safety/AC-27: migratieOordeel is red on an added migration with drop table t', () => {
+test('migration-safety/AC-27: migrationVerdict is red on an added migration with drop table t', () => {
   const root = repo({ gates: TEMPLATE, added: { [NEWER]: DROP } });
 
   expect(judge(root)).toStrictEqual({ errors: [dropError(NEWER)], templateMissing: false });
@@ -169,7 +169,7 @@ function runCli(root: string, template: string) {
 }
 
 describe('migration-safety/AC-30: an app without a readable template ref', () => {
-  test('migration-safety/AC-30: an added migration with an error: templateOntbreekt, and the error stays', () => {
+  test('migration-safety/AC-30: an added migration with an error: templateMissing, and the error stays', () => {
     const root = repo({ gates: APP, added: { [NEWER]: DROP } });
 
     expect(judge(root)).toStrictEqual({ errors: [dropError(NEWER)], templateMissing: true });

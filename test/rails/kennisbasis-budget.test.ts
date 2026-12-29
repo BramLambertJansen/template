@@ -59,7 +59,7 @@ async function budgetMessages(file: string, content: string): Promise<{ key: str
 const KB = 1024;
 
 /** The largest unit of a kind in the reading-path metrics, for one file. */
-function measured(file: string, content: string, kind: 'regelboek' | 'specs' | 'adrs'): unknown {
+function measured(file: string, content: string, kind: 'rulebook' | 'specs' | 'adrs'): unknown {
   const out: Record<string, { largest: { value: number }[] }> = measurements([file], (p: string) =>
     p === file ? content : null,
   );
@@ -107,7 +107,7 @@ describe('compacte-kennisbasis-rails/AC-9: budgets in bytes (1 KB = 1024)', () =
 
   test('compacte-kennisbasis-rails/AC-9 docs/framework.md of 40 KB + 1 byte: no violation, but measured (ADR 0065)', async () => {
     expect(await budgetMessages('docs/framework.md', text(40 * KB + 1))).toStrictEqual([]);
-    expect(measured('docs/framework.md', text(40 * KB + 1), 'regelboek')).toBe(40 * KB + 1);
+    expect(measured('docs/framework.md', text(40 * KB + 1), 'rulebook')).toBe(40 * KB + 1);
   });
 
   test('compacte-kennisbasis-rails/AC-9 a spec at exactly 10 KB (10240 bytes): green', async () => {

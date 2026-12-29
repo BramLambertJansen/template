@@ -112,17 +112,17 @@ test.each([
 // Tight memory regardless of override and load (geheugenKrap).
 const tight = { total: 32 * GIB, available: GIB, platform: 'linux' };
 
-test('geheugenKrap: little available memory is tight, also with override and high load in the measurement', () => {
+test('memoryTight: little available memory is tight, also with override and high load in the measurement', () => {
   expect(memoryTight(tight)).toBe(true);
   expect(memoryTight({ ...tight, override: '0', last: 0, cpus: 4 })).toBe(true);
 });
 
-test('geheugenKrap: enough memory is not tight, also with override 1 and high load in the measurement', () => {
+test('memoryTight: enough memory is not tight, also with override 1 and high load in the measurement', () => {
   expect(memoryTight({ ...tight, available: 6 * GIB })).toBe(false);
   expect(memoryTight({ ...tight, available: 6 * GIB, override: '1', last: 99, cpus: 1 })).toBe(false);
 });
 
-test('geheugenKrap: every memory condition guarded', () => {
+test('memoryTight: every memory condition guarded', () => {
   expectNegativeTable({
     base: tight,
     check: (measurement) => memoryTight(measurement),
@@ -133,16 +133,16 @@ test('geheugenKrap: every memory condition guarded', () => {
   });
 });
 
-test('geheugenKrap: macOS counts the total, up to and including 8 GiB', () => {
+test('memoryTight: macOS counts the total, up to and including 8 GiB', () => {
   expect(memoryTight({ total: 8 * GIB, available: 32 * GIB, platform: 'darwin' })).toBe(true);
 });
 
-test('hogeLast: load equal to or above cpus is high', () => {
+test('highLoad: load equal to or above cpus is high', () => {
   expect(highLoad({ last: 8, cpus: 8 })).toBe(true);
   expect(highLoad({ last: 12.5, cpus: 8 })).toBe(true);
 });
 
-test('hogeLast: just below cpus is not high', () => {
+test('highLoad: just below cpus is not high', () => {
   expectNegativeTable({
     base: { last: 8, cpus: 8 },
     check: (measurement) => highLoad(measurement),
@@ -156,15 +156,15 @@ test('hogeLast: just below cpus is not high', () => {
 // krapEnBelast: only tight memory and high load; override 0 wins, override 1 alone does not make it true.
 const tightLoaded = { ...clean, available: GIB, last: 8, cpus: 8 };
 
-test('krapEnBelast: tight memory and high load is true', () => {
+test('tightAndLoaded: tight memory and high load is true', () => {
   expect(tightAndLoaded(tightLoaded)).toBe(true);
 });
 
-test('krapEnBelast: override 1 with tight memory and high load stays true', () => {
+test('tightAndLoaded: override 1 with tight memory and high load stays true', () => {
   expect(tightAndLoaded({ ...tightLoaded, override: '1' })).toBe(true);
 });
 
-test('krapEnBelast: the other three combinations of tight and load are false, and override 0 wins', () => {
+test('tightAndLoaded: the other three combinations of tight and load are false, and override 0 wins', () => {
   expectNegativeTable({
     base: tightLoaded,
     check: (measurement) => tightAndLoaded(measurement),
@@ -187,7 +187,7 @@ test('krapEnBelast: the other three combinations of tight and load are false, an
 });
 
 test.each([{ limited: true }, { limited: false }])(
-  'vitestWorkers with krapEnBelast beperkt=$beperkt gives 1, also at 16 cpus',
+  'vitestWorkers with tightAndLoaded beperkt=$beperkt gives 1, also at 16 cpus',
   ({ limited }) => {
     expect(vitestWorkers({ limited, cpus: 16, tightAndLoaded: true })).toBe(1);
   },
@@ -199,7 +199,7 @@ test.each([
   { limited: true, tightAndLoaded: undefined, cpus: 16, expected: 2 },
   { limited: false, tightAndLoaded: undefined, cpus: 2, expected: 2 },
 ])(
-  'vitestWorkers without krapEnBelast ($krapEnBelast) stays unchanged: beperkt=$beperkt cpus=$cpus',
+  'vitestWorkers without tightAndLoaded ($tightAndLoaded) stays unchanged: beperkt=$beperkt cpus=$cpus',
   ({ tightAndLoaded: kb, ...rest }) => {
     const { expected, ...options } = rest;
     expect(vitestWorkers(kb === undefined ? options : { ...options, tightAndLoaded: kb })).toBe(expected);

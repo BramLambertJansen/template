@@ -172,7 +172,7 @@ describe('template-repo/AC-8: check-migrations reads the template URL from origi
 describe('template-repo/AC-8: the exception for the template stays on onderhoud', () => {
   // A worktree with only `template` (no onderhoud) is an app: an older added migration without a local template ref is
   // then "the template is needed and missing".
-  test('template-repo/AC-8: an app with template but without onderhoud is no template: templateOntbreekt', () => {
+  test('template-repo/AC-8: an app with template but without onderhoud is no template: templateMissing', () => {
     const { root } = appRepo({ main: withTemplate(REAL), work: withTemplate(REAL) });
     const verdict = migrationVerdict(root, 'origin/main', 'refs/remotes/template/main');
 

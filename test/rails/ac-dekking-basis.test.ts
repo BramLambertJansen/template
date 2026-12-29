@@ -108,7 +108,7 @@ const shrinkKeys = async (r: Repo) => keysOf(await docsShrink(r.dir));
 async function red(r: Repo, key: string, message?: string) {
   const shrink = await docsShrink(r.dir);
   const found = shrink.find((violation) => violation.key === key);
-  expect(found, `${key} in docsKrimp: ${JSON.stringify(keysOf(shrink))}`).toBeDefined();
+  expect(found, `${key} in docsShrink: ${JSON.stringify(keysOf(shrink))}`).toBeDefined();
   if (message !== undefined) expect(found?.message).toBe(message);
   expect(keysOf(await docsViolations(r.dir)), 'never in the baseline').not.toContain(key);
 }
@@ -432,7 +432,7 @@ describe('AC-26: without a merge-base with origin/main only the tree rules check
 
   // CHANGED (gate-basis/AC-5): without a base no "let op" message any more; docs:normen:geen-basis is red, locally
   // and in CI.
-  test('gebouwd-zonder-nummer/AC-26: docsMeldingen holds no "note: no merge-base" message any more', async () => {
+  test('gebouwd-zonder-nummer/AC-26: docsMessages holds no "note: no merge-base" message any more', async () => {
     const r = await repo({ base: RED_HEAD, withoutBase: true });
     const lines = (await docsMessages(r.dir)).filter((line) => line.includes('no merge-base'));
     expect(lines).toStrictEqual([]);
@@ -582,7 +582,7 @@ describe('AC-29: a merge-base with an unreadable tree is red, no silent green wi
   });
 
   // Assumed contract: boomOpBasis does not throw, but sets `onleesbaar: true` on the returned tree (otherwise false).
-  test('gebouwd-zonder-nummer/AC-29: boomOpBasis reports an unreadable tree with onleesbaar: true, a readable one with false', async () => {
+  test('gebouwd-zonder-nummer/AC-29: treeAtBase reports an unreadable tree with onleesbaar: true, a readable one with false', async () => {
     const { treeAtBase } = await import('../../scripts/kit/ac-dekking.mjs');
     const readable = await repo({ base: BASE });
     const sha = gitOutput(readable.dir, 'rev-parse', 'refs/remotes/origin/main');

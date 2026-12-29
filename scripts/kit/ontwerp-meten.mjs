@@ -441,7 +441,7 @@ export async function measurePage(page) {
   /** @type {Element[]} */
   const elements = [];
   for (const width of WIDTHS) {
-    await page.setViewportSize({ width: width, height: HEIGHT });
+    await page.setViewportSize({ width, height: HEIGHT });
     screenshots[String(width)] = await page.screenshot({ fullPage: true });
     await page.waitForTimeout(RUST_MS);
     /** @type {Element[]} */

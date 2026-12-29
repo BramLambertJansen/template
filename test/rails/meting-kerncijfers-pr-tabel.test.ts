@@ -105,7 +105,7 @@ test('meting-kerncijfers/AC-2: weigeringen carries the label bovengrens', () => 
   expect(r).toMatch(/\b1\b/);
 });
 
-test('meting-kerncijfers/AC-2: --json holds the same fields under prTabel', () => {
+test('meting-kerncijfers/AC-2: --json holds the same fields under prTable', () => {
   const f = ghStub(fixture(), [run('failure')]);
   write(f, events);
   branch(f, BRANCH);
@@ -114,18 +114,18 @@ test('meting-kerncijfers/AC-2: --json holds the same fields under prTabel', () =
 
   expect(result.status).toBe(0);
   const data: unknown = JSON.parse(result.stdout);
-  expect(field(data, 'prTabel', 'doorlooptijd')).toBe(1530); // seconds, or 'onbekend'
-  expect(field(data, 'prTabel', 'reviewrondes')).toBe(2);
-  expect(field(data, 'prTabel', 'ciRood')).toBe(1);
-  expect(field(data, 'prTabel', 'weigeringen')).toBe(1);
-  expect(String(field(data, 'prTabel', 'leespad'))).toContain('leespad');
+  expect(field(data, 'prTable', 'leadTime')).toBe(1530); // seconds, or 'onbekend'
+  expect(field(data, 'prTable', 'reviewRounds')).toBe(2);
+  expect(field(data, 'prTable', 'ciRed')).toBe(1);
+  expect(field(data, 'prTable', 'refusals')).toBe(1);
+  expect(String(field(data, 'prTable', 'readPath'))).toContain('leespad');
 });
 
 test('meting-kerncijfers/AC-2: --json gives onbekend (not 0) on a gh error', () => {
   const f = ghStub(fixture(), 'error');
   write(f, events);
   const result = cli(f, ['--pr-tabel', '--json', '--branch', BRANCH]);
-  expect(field(JSON.parse(result.stdout), 'prTabel', 'ciRood')).toBe('onbekend');
+  expect(field(JSON.parse(result.stdout), 'prTable', 'ciRed')).toBe('onbekend');
 });
 
 test('meting-kerncijfers/AC-2: --help names --pr-tabel and does not call gh', () => {

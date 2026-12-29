@@ -100,7 +100,7 @@ function resultErrors(verdicts: Readonly<Record<string, Verdict>>, accepted: Rea
 const EMPTY = { invalid: [], roodNietAanvaard: [], groenOpLijst: [] };
 
 describe('rolhek-herstel/AC-5: the corpus', () => {
-  test('rolhek-herstel/AC-5: every row has a non-empty bashZiet with non-empty names', () => {
+  test('rolhek-herstel/AC-5: every row has a non-empty bashSees with non-empty names', () => {
     const empty = ROWS.filter((row) => row.bashSees.length === 0 || row.bashSees.some((name) => name.trim() === ''));
     expect(empty.map((row) => row.name)).toEqual([]);
     expect(ROWS.length).toBeGreaterThan(0);
@@ -119,7 +119,7 @@ describe('rolhek-herstel/AC-5: the corpus', () => {
       });
   });
 
-  test('rolhek-herstel/AC-5: an empty bashZiet or a name that bash does not observe makes the row invalid, a missing reader name red', () => {
+  test('rolhek-herstel/AC-5: an empty bashSees or a name that bash does not observe makes the row invalid, a missing reader name red', () => {
     const row: Row = { name: 'x', text: 'rm x', bashSees: ['rm'] };
     const see = (...names: string[]) => new Set(names);
     expect(judge({ ...row, bashSees: [] }, see('rm'), see('rm'))).toBe('invalid');

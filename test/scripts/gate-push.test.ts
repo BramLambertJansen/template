@@ -162,7 +162,7 @@ function repository(extra: Readonly<Record<string, string>> = {}): { dir: string
 function planOf(dir: string, base: string) {
   expect(() => planFor(dir, base)).not.toThrow();
   const choice = planFor(dir, base);
-  if (choice === null) throw new Error('planVoor: git failed');
+  if (choice === null) throw new Error('planFor: git failed');
   return choice;
 }
 

@@ -15,7 +15,7 @@ function isVerdictFn(value: unknown): value is VerdictFn {
 
 async function loadVerdict(): Promise<VerdictFn | undefined> {
   const mod: unknown = await import(/* @vite-ignore */ path.join(import.meta.dirname, '../../scripts/kit/kooi.mjs'));
-  const fn: unknown = typeof mod === 'object' && mod !== null ? Reflect.get(mod, 'oordeelProef') : undefined;
+  const fn: unknown = typeof mod === 'object' && mod !== null ? Reflect.get(mod, 'verdictTrial') : undefined;
   return isVerdictFn(fn) ? fn : undefined;
 }
 
@@ -24,8 +24,8 @@ function enoent(): Error {
 }
 
 describe('kooi: kind of the trial result (tests-naar-vermogen/AC-1)', () => {
-  test('AC-1: kooi.mjs exports oordeelProef', async () => {
-    expect(await loadVerdict(), 'export oordeelProef of scripts/kit/kooi.mjs').toBeTypeOf('function');
+  test('AC-1: kooi.mjs exports verdictTrial', async () => {
+    expect(await loadVerdict(), 'export verdictTrial of scripts/kit/kooi.mjs').toBeTypeOf('function');
   });
 
   test('AC-1: a trial that cannot write in the system directory is kind goed', async () => {
@@ -66,7 +66,7 @@ describe('kooi: kind of the trial result (tests-naar-vermogen/AC-1)', () => {
     expect(r.message).toContain('bubblewrap does not start');
   });
 
-  test('AC-1: the trial wrote outside the worktree is schermt-niet-af with MELDING_PROEF', async () => {
+  test('AC-1: the trial wrote outside the worktree is schermt-niet-af with MESSAGE_TRIAL', async () => {
     const verdict = await loadVerdict();
     expect(verdict).toBeTypeOf('function');
     if (verdict === undefined) return;

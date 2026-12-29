@@ -98,7 +98,7 @@ describe('nieuwe-app-script/AC-6: port choice', () => {
     expect(without?.web, 'without IPv6 on the machine ::1 does not count').toBe(5173);
   });
 
-  test('nieuwe-app-script/AC-6 isVrij tries 127.0.0.1 and 0.0.0.0, and with IPv6 also ::1 and ::', async () => {
+  test('nieuwe-app-script/AC-6 isFree tries 127.0.0.1 and 0.0.0.0, and with IPv6 also ::1 and ::', async () => {
     const seen: string[] = [];
     const bind: Bind = (port, host) => {
       if (port === 5173) seen.push(host);
@@ -111,7 +111,7 @@ describe('nieuwe-app-script/AC-6: port choice', () => {
     expect([...seen].sort()).toStrictEqual(['0.0.0.0', '127.0.0.1', '::', '::1']);
   });
 
-  test('nieuwe-app-script/AC-6 isVrij sees a real listener in the test process as taken', async () => {
+  test('nieuwe-app-script/AC-6 isFree sees a real listener in the test process as taken', async () => {
     const port = await freePort();
     expect(await mod.isFree(port)).toBe(true);
     expect(await listen(port, '127.0.0.1')).toBe(true);
@@ -157,10 +157,10 @@ describe('nieuwe-app-script/AC-7: poorten --env writes .env.local from .env.exam
     { source: 'the fixture .env.example', example: ENV_EXAMPLE },
     { source: 'the real .env.example of the template', example: real },
   ])(
-    'nieuwe-app-script/AC-7 maakEnvLocal differs from $bron only in the keys of how it works item 6',
+    'nieuwe-app-script/AC-7 makeEnvLocal differs from $bron only in the keys of how it works item 6',
     ({ example }) => {
       const local = mod.makeEnvLocal(example, PLUS_TEN);
-      expect(mod.ENV_KEYS, 'the script exports ENV_SLEUTELS').toStrictEqual(KEYS);
+      expect(mod.ENV_KEYS, 'the script exports ENV_KEYS').toStrictEqual(KEYS);
       const rest = (text: string): string[] =>
         text.split('\n').filter((line) => !KEYS.includes(line.split('=')[0] ?? ''));
       expect(rest(local), 'all other lines (comments, APP_ENV, AUTH_SECRET) are equal').toStrictEqual(rest(example));

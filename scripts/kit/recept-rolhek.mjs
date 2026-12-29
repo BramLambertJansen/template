@@ -86,7 +86,7 @@ function roleGateReason(lines, command) {
     kitTrusted: true,
     runnerTrusted: true,
   };
-  return decide({ tool_name: 'Bash', tool_input: { command: command } }, ctx).deny[0] ?? null;
+  return decide({ tool_name: 'Bash', tool_input: { command } }, ctx).deny[0] ?? null;
 }
 
 /** Whether `{owner}` or `{repo}` is anywhere outside quotes. @param {string} command */
@@ -172,7 +172,14 @@ function instructionCandidates(raw) {
     const command = asCommand(text.slice(span.start, span.end));
     if (command === null) return [];
     const line = text.slice(0, span.start).split('\n').length;
-    return [{ command, line, exception: REJECTION.test(sentenceAround(text, spans, span.start)), span: true }];
+    return [
+      {
+        command,
+        line,
+        exception: REJECTION.test(sentenceAround(text, spans, span.start)),
+        span: true,
+      },
+    ];
   });
   return [...fromSpans, ...blockLines].filter(({ exception }) => !exception);
 }

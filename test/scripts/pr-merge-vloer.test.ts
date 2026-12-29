@@ -38,7 +38,7 @@ const pathReason = (paths: string) => `touches a protected path (${paths}): the 
 const update = (filename: string, extra: Record<string, unknown> = {}) => ({ filename, status: 'modified', ...extra });
 const hard = (files: unknown[] | null, floor: unknown = FLOOR): string[] => hardReasons(files, floor);
 
-describe('agent-samenvoegen/AC-14: hardeRedenen, floor files', () => {
+describe('agent-samenvoegen/AC-14: hardReasons, floor files', () => {
   test('each own file of the floor mechanism is a floor file', () => {
     for (const own of ['.kit/floor.json', 'scripts/kit/floor.mjs', 'scripts/kit/floor-tests.mjs']) {
       expect(hard([update(own)]), own).toEqual([floorReason(own)]);
@@ -104,7 +104,7 @@ describe('the app part of the security suite is a floor file', () => {
   );
 });
 
-describe('agent-samenvoegen/AC-14: hardeRedenen, deleted tests', () => {
+describe('agent-samenvoegen/AC-14: hardReasons, deleted tests', () => {
   test.each([
     'src/web/x.test.ts',
     'src/web/x.test.tsx',
@@ -161,7 +161,7 @@ describe('agent-samenvoegen/AC-14: hardeRedenen, deleted tests', () => {
   });
 });
 
-describe('agent-samenvoegen/AC-14: hardeRedenen, settings, hooks, workflows', () => {
+describe('agent-samenvoegen/AC-14: hardReasons, settings, hooks, workflows', () => {
   test.each([
     '.claude/x',
     '.claude/hooks/a/b.mjs',
@@ -197,7 +197,7 @@ describe('agent-samenvoegen/AC-14: hardeRedenen, settings, hooks, workflows', ()
   });
 });
 
-describe('agent-samenvoegen/AC-14: hardeRedenen, clean and unreadable', () => {
+describe('agent-samenvoegen/AC-14: hardReasons, clean and unreadable', () => {
   test('a clean PR gives no reason', () => {
     expect(hard([update('src/web/x.tsx'), update('docs/x.md')])).toEqual([]);
     expect(hard([])).toEqual([]);
@@ -222,7 +222,7 @@ describe('agent-samenvoegen/AC-14: hardeRedenen, clean and unreadable', () => {
   });
 });
 
-describe('agent-samenvoegen/AC-15: reviewRedenen', () => {
+describe('agent-samenvoegen/AC-15: reviewReasons', () => {
   const BRANCH = 'feat/land-without-prompt';
   const SLUG = 'feat-land-without-prompt';
   const SHORT = HEAD.slice(0, 7);
@@ -280,19 +280,19 @@ describe('agent-samenvoegen/AC-15: reviewRedenen', () => {
   });
 });
 
-describe('agent-samenvoegen/AC-15: pakketSlug and branchVan', () => {
-  test('pakketSlug replaces every character outside [A-Za-z0-9._-] with a dash', () => {
+describe('agent-samenvoegen/AC-15: branchSlug and branchOf', () => {
+  test('branchSlug replaces every character outside [A-Za-z0-9._-] with a dash', () => {
     expect(branchSlug('feat/land-without-prompt')).toBe('feat-land-without-prompt');
     expect(branchSlug('Fix_1.2/a b:c')).toBe('Fix_1.2-a-b-c');
     expect(branchSlug('plain-name')).toBe('plain-name');
     expect(branchSlug('é/ü')).toBe('---');
   });
 
-  test('branchVan gives detached outside a git repository', () => {
+  test('branchOf gives detached outside a git repository', () => {
     expect(branchOf(mkdtempSync(path.join(tmpdir(), 'branchvan-')))).toBe('detached');
   });
 
-  test('branchVan gives the short branch name of this worktree, or detached', () => {
+  test('branchOf gives the short branch name of this worktree, or detached', () => {
     const name = branchOf(path.join(import.meta.dirname, '../..'));
     expect(name).not.toContain('refs/heads/');
     expect(name.length).toBeGreaterThan(0);
@@ -364,7 +364,7 @@ const withRealTable = (files: Record<string, unknown>[]): World => ({
 const CLEAN = [{ filename: 'src/web/x.tsx', status: 'modified' }];
 const OWNER_PATH = '.claude/settings.json';
 
-describe('agent-samenvoegen/AC-16: landRedenen', () => {
+describe('agent-samenvoegen/AC-16: landReasons', () => {
   test('everything green with a package gives no reasons', () => {
     const out = land(world(CLEAN));
     expect(out.reasons).toEqual([]);
@@ -395,7 +395,7 @@ describe('agent-samenvoegen/AC-16: landRedenen', () => {
     expect(out).toEqual({ reasons: [pathReason('scripts/kit/floor.mjs'), floorReason('scripts/kit/floor.mjs')] });
   });
 
-  test('order: beoordeelMerge reasons, then AC-14, then AC-15', () => {
+  test('order: judgeMerge reasons, then AC-14, then AC-15', () => {
     const w = world([{ filename: OWNER_PATH, status: 'modified' }]);
     w[`repos/${REPO}/pulls/7`] = {
       state: 'open',
@@ -407,7 +407,7 @@ describe('agent-samenvoegen/AC-16: landRedenen', () => {
     expect(out.reasons).toEqual(['the PR is a draft', pathReason(OWNER_PATH), hookReason(OWNER_PATH), NO_PACKAGE]);
   });
 
-  test('an invalid head stops beoordeelMerge early but AC-14 and AC-15 reasons are still added', () => {
+  test('an invalid head stops judgeMerge early but AC-14 and AC-15 reasons are still added', () => {
     const out = land(world([update('.github/x')]), { head: 'zzz', packages: [] });
     expect(out.reasons).toEqual([
       'no valid local HEAD',
@@ -416,7 +416,7 @@ describe('agent-samenvoegen/AC-16: landRedenen', () => {
     ]);
   });
 
-  test('the wrong mode stops beoordeelMerge early but AC-14 and AC-15 reasons are still added', () => {
+  test('the wrong mode stops judgeMerge early but AC-14 and AC-15 reasons are still added', () => {
     const w = world([update('.github/x')]);
     w[`repos/${REPO}/contents/.claude/gates.json?ref=${MAIN}`] = { content: b64({ ...fresh(), merge: 'eigenaar' }) };
     const out = land(w, { packages: [] });
@@ -474,7 +474,7 @@ describe('agent-samenvoegen/AC-16: landRedenen', () => {
   });
 });
 
-describe('agent-samenvoegen/AC-16: pakketNamen', () => {
+describe('agent-samenvoegen/AC-16: packageNames', () => {
   const temporary = () => mkdtempSync(path.join(tmpdir(), 'pakketnamen-'));
 
   test('no .reviewpakket folder gives an empty list', () => {
@@ -496,7 +496,7 @@ describe('agent-samenvoegen/AC-16: pakketNamen', () => {
   });
 });
 
-describe('agent-samenvoegen/AC-16: landRedenen when the tip of main read throws', () => {
+describe('agent-samenvoegen/AC-16: landReasons when the tip of main read throws', () => {
   test('it does not throw: thrown message, AC-14 unreadable reason, then AC-15 reason', () => {
     const w = world(CLEAN);
     w[`repos/${REPO}/branches/main`] = new Error('boom: main unreachable');
@@ -510,7 +510,7 @@ describe('agent-samenvoegen/AC-16: landRedenen when the tip of main read throws'
   });
 });
 
-describe('agent-samenvoegen/AC-15: reviewRedenen with an invalid head', () => {
+describe('agent-samenvoegen/AC-15: reviewReasons with an invalid head', () => {
   test.each([
     ['', 'feat-x-.md'],
     ['abc', 'feat-x-abc.md'],
@@ -522,7 +522,7 @@ describe('agent-samenvoegen/AC-15: reviewRedenen with an invalid head', () => {
   });
 });
 
-describe('agent-samenvoegen/AC-14: hardeRedenen with a malformed previous_filename', () => {
+describe('agent-samenvoegen/AC-14: hardReasons with a malformed previous_filename', () => {
   test.each([[42], [{}], [['a']], [true], ['']])(
     'previous_filename %j gives only the unreadable reason',
     (previous) => {
@@ -535,7 +535,7 @@ describe('agent-samenvoegen/AC-14: hardeRedenen with a malformed previous_filena
 
 // floor-gate/AC-5: the landing script compares no list of its own; a PR that drops an entry touches .kit/floor.json and a
 // PR that touches the gate itself touches a floor file, so each gets the floor refusal.
-describe('floor-gate/AC-5: hardeRedenen, the floor gate', () => {
+describe('floor-gate/AC-5: hardReasons, the floor gate', () => {
   test('floor-gate/AC-5: a PR that drops an entry (touches .kit/floor.json) gets the floor refusal', () => {
     expect(hard([update('.kit/floor.json')])).toEqual([floorReason('.kit/floor.json')]);
   });

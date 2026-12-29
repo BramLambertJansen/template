@@ -19,7 +19,7 @@ const NBSP = String.fromCharCode(0x00a0);
 const LS = String.fromCharCode(0x2028);
 const PS = String.fromCharCode(0x2029);
 
-type SqlFunction = 'tokenize' | 'parseCommands' | 'tmpdirLetterlijk';
+type SqlFunction = 'tokenize' | 'parseCommands' | 'tmpdirLiteral';
 
 const CHILD_PROCESS = `
 const lib = await import(process.argv[1]);
@@ -27,7 +27,7 @@ const script = process.argv[3];
 let out;
 if (process.argv[2] === 'tokenize') out = lib.tokenize(script).map((token) => [token.kind, token.value]);
 else if (process.argv[2] === 'parseCommands') out = lib.parseCommands(script).map((command) => command.words);
-else out = lib.tmpdirLetterlijk(script);
+else out = lib.tmpdirLiteral(script);
 process.stdout.write(JSON.stringify(out));
 `;
 
@@ -120,8 +120,8 @@ describe('parseCommands: comment and heredoc', () => {
   });
 });
 
-describe('tmpdirLetterlijk: other whitespace', () => {
-  const literal = (script: string): boolean => run('tmpdirLetterlijk', script) === true;
+describe('tmpdirLiteral: other whitespace', () => {
+  const literal = (script: string): boolean => run('tmpdirLiteral', script) === true;
 
   test('`$TMPDIR` followed by `\\v` is not literal and does not hang', () => {
     expectNegativeTable({

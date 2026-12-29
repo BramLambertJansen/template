@@ -243,7 +243,7 @@ function migrations() {
     .sort();
   const last = versions.at(-1) ?? null;
   return {
-    last: last,
+    last,
     next: `tijdstempel > ${last ?? '0'} (dbmate new <name>; in the kit its last two digits become 60 to 99)`,
   };
 }
@@ -282,7 +282,7 @@ export function sourceOf(contract, { account, handled }) {
 async function permissions() {
   const { permissions } = await import('../../src/shared/permissions.ts');
   return permissions.names.map((permission) => ({
-    permission: permission,
+    permission,
     roles:
       permissions.roles.names
         .filter((role) => permissions.can({ role, sessionStrength: 'mfa' }, permission))

@@ -94,7 +94,7 @@ function warnings(output) {
  * @param {(text: string) => void} write
  */
 export async function gateFast(choice, run = runScript, write = (text) => process.stdout.write(text)) {
-  const { scripts, naam } = 'naam' in choice ? choice : { scripts: choice, naam: 'gate:fast' };
+  const { scripts, name } = 'name' in choice ? choice : { scripts: choice, name: 'gate:fast' };
   /** @type {Map<string, Promise<Result>>} */
   const running = new Map();
   for (const job of jobs(scripts)) {
@@ -111,7 +111,7 @@ export async function gateFast(choice, run = runScript, write = (text) => proces
     const result = await running.get(script);
     if (result !== undefined) results.push(result);
   }
-  return report(results, naam, write);
+  return report(results, name, write);
 }
 
 /**

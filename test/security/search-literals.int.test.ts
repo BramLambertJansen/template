@@ -12,7 +12,7 @@ async function searchOutcome(setup: OwnerSetup, path: string) {
     if (who === 'A' && call.method === 'GET' && call.path === path) searchTerms.push(call.input.q);
     return setup.send(who, call);
   };
-  return { problems: await ownerApiProblems({ ...setup, send }), searchTerms: searchTerms };
+  return { problems: await ownerApiProblems({ ...setup, send }), searchTerms };
 }
 
 test.each([
@@ -23,7 +23,7 @@ test.each([
   async ({ open, pad: path }) => {
     const probe = await open();
     try {
-      const { problems, searchTerms: searchTerms } = await searchOutcome(probe.setup(), path);
+      const { problems, searchTerms } = await searchOutcome(probe.setup(), path);
 
       expect(problems).toStrictEqual([]);
       expect(searchTerms).toContain('%');
@@ -45,7 +45,7 @@ test(
     const probe = await openOwnerProbe();
     try {
       const setup = probe.setup([create, shortSearchList, ...otherRoutes]);
-      const { problems, searchTerms: searchTerms } = await searchOutcome(setup, contract.path);
+      const { problems, searchTerms } = await searchOutcome(setup, contract.path);
 
       expect(problems).toEqual([expect.stringMatching(/^security_probes: .*refuses in q .*sample\.create\b/)]);
       expect(searchTerms).toContain('%');
@@ -70,7 +70,7 @@ test(
       const setup = probe.setup([create, listWithoutPercentTerm, ...otherRoutes]);
       const plainTerm = setup.resources['security_probes']?.sample.create['label'];
       if (typeof plainTerm !== 'string') throw new Error('Probe search term is missing');
-      const { problems, searchTerms: searchTerms } = await searchOutcome(setup, contract.path);
+      const { problems, searchTerms } = await searchOutcome(setup, contract.path);
 
       expect(problems).toStrictEqual([
         `security_probes: search term '%' is refused by the list contract '${contract.method} ${contract.path}'`,

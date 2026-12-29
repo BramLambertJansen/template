@@ -16,7 +16,7 @@ function themeProblems(register: Readonly<Record<string, unknown>>, css: string)
     ...[...blocks.keys()]
       .filter((name) => !registered.includes(name))
       .map((name) => `theme ${name}: block without registration in themes.ts`),
-    ...[...blocks].flatMap(([name, { light: light, dark: dark }]) =>
+    ...[...blocks].flatMap(([name, { light, dark }]) =>
       [...new Set([...light.keys(), ...dark.keys()])]
         .filter((token) => !KNOWN.has(token))
         .map((token) => `theme ${name}: token ${token} does not exist`),

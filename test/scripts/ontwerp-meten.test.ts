@@ -77,10 +77,10 @@ describe('ontwerp-overnemen/AC-6: parseArgs', () => {
     const result = await call('parseArgs', ['example.html', '--naam', 'my-source']);
 
     expect(field(result, 'ok')).toBe(true);
-    expect(String(field(result, 'opties', 'bron'))).toMatch(/(?:^|[\\/])example\.html$/);
-    expect(field(result, 'opties', 'naam')).toBe('my-source');
-    expect(field(result, 'opties', 'js')).toBe(false);
-    const out = String(field(result, 'opties', 'uit'));
+    expect(String(field(result, 'options', 'source'))).toMatch(/(?:^|[\\/])example\.html$/);
+    expect(field(result, 'options', 'name')).toBe('my-source');
+    expect(field(result, 'options', 'js')).toBe(false);
+    const out = String(field(result, 'options', 'out'));
     expect(path.relative(process.cwd(), path.resolve(out))).toBe(path.join('.runner-output', 'ontwerp', 'my-source'));
   });
 
@@ -88,10 +88,10 @@ describe('ontwerp-overnemen/AC-6: parseArgs', () => {
     const result = await call('parseArgs', ['https://example.com', '--naam', 'ex', '--js']);
 
     expect(field(result, 'ok')).toBe(true);
-    expect(String(field(result, 'opties', 'bron'))).toMatch(/^https:\/\/example\.com\/?$/);
-    expect(field(result, 'opties', 'naam')).toBe('ex');
-    expect(field(result, 'opties', 'js')).toBe(true);
-    const out = String(field(result, 'opties', 'uit'));
+    expect(String(field(result, 'options', 'source'))).toMatch(/^https:\/\/example\.com\/?$/);
+    expect(field(result, 'options', 'name')).toBe('ex');
+    expect(field(result, 'options', 'js')).toBe(true);
+    const out = String(field(result, 'options', 'out'));
     expect(path.relative(process.cwd(), path.resolve(out))).toBe(path.join('.runner-output', 'ontwerp', 'ex'));
   });
 });
@@ -122,16 +122,16 @@ function readOklch(value: unknown): number[] {
   return [match?.[1], match?.[2], match?.[3]].map(Number);
 }
 
-describe('ontwerp-overnemen/AC-7: naarOklch', () => {
+describe('ontwerp-overnemen/AC-7: toOklch', () => {
   test.each([
     { css: '#ffffff', expected: 'oklch(1 0 0)' },
     { css: 'rgb(0, 0, 0)', expected: 'oklch(0 0 0)' },
   ])('ontwerp-overnemen/AC-7: $css becomes $verwacht', async ({ css, expected }) => {
-    expect(await call('naarOklch', css)).toBe(expected);
+    expect(await call('toOklch', css)).toBe(expected);
   });
 
   test('ontwerp-overnemen/AC-7: rgb(29, 78, 216) lies within 0,002 of the OKLab formula, with three decimals', async () => {
-    const outcome = await call('naarOklch', 'rgb(29, 78, 216)');
+    const outcome = await call('toOklch', 'rgb(29, 78, 216)');
     const [l = Number.NaN, c = Number.NaN, h = Number.NaN] = readOklch(outcome);
     const [refL, refC, refH] = referenceOklch(29, 78, 216);
 
@@ -146,7 +146,7 @@ describe('ontwerp-overnemen/AC-7: naarOklch', () => {
   // XYZ (D65) → LMS (M1) → cube root → OKLab (M2) → OKLCH: L 0.48820, C 0.21717, H 264.376°. The two routes differ by
   // less than 1e-4; 0,002 leaves only the rounding to three decimals, also for the hue in degrees.
   test('ontwerp-overnemen/AC-7: rgb(29, 78, 216) lies within 0,002 of the fixed reference oklch(0.4882 0.2172 264.376)', async () => {
-    const [l = Number.NaN, c = Number.NaN, h = Number.NaN] = readOklch(await call('naarOklch', 'rgb(29, 78, 216)'));
+    const [l = Number.NaN, c = Number.NaN, h = Number.NaN] = readOklch(await call('toOklch', 'rgb(29, 78, 216)'));
 
     expect(Math.abs(l - 0.4882)).toBeLessThanOrEqual(0.002);
     expect(Math.abs(c - 0.21717)).toBeLessThanOrEqual(0.002);
@@ -159,27 +159,27 @@ describe('ontwerp-overnemen/AC-7: naarOklch', () => {
     { css: 'oklab(0.5 0.1 -0.1)', expected: 'oklch(0.5 0.141 315)' },
     { css: 'oklab(0.5 0.1 -0.1 / 0.5)', expected: 'oklch(0.5 0.141 315 / 0.5)' },
   ])('ontwerp-overnemen/AC-7: $css becomes $verwacht', async ({ css, expected }) => {
-    expect(await call('naarOklch', css)).toBe(expected);
+    expect(await call('toOklch', css)).toBe(expected);
   });
 
   test('ontwerp-overnemen/AC-7: oklch with alpha 0 is fully transparent and gives null', async () => {
-    expect(await call('naarOklch', 'oklch(0.5 0.1 200 / 0)')).toBeNull();
+    expect(await call('toOklch', 'oklch(0.5 0.1 200 / 0)')).toBeNull();
   });
 
   // An unknown modern format is not lost: it stays the raw value, so the mapping still sees it.
   test.each(['color(display-p3 1 0 0)', 'lab(50 40 30)'])(
     'ontwerp-overnemen/AC-7: %s stays the raw value, not null',
     async (css) => {
-      expect(await call('naarOklch', css)).toBe(css);
+      expect(await call('toOklch', css)).toBe(css);
     },
   );
 
   test('ontwerp-overnemen/AC-7: rgba(255, 0, 0, 0.5) ends in / 0.5', async () => {
-    expect(String(await call('naarOklch', 'rgba(255, 0, 0, 0.5)'))).toMatch(/^oklch\(\S+ \S+ \S+ \/ 0\.5\)$/);
+    expect(String(await call('toOklch', 'rgba(255, 0, 0, 0.5)'))).toMatch(/^oklch\(\S+ \S+ \S+ \/ 0\.5\)$/);
   });
 
   test.each(['rgba(0, 0, 0, 0)', 'transparent'])('ontwerp-overnemen/AC-7: %s gives null', async (css) => {
-    expect(await call('naarOklch', css)).toBeNull();
+    expect(await call('toOklch', css)).toBeNull();
   });
 });
 
@@ -226,13 +226,13 @@ const ELEMENTS = [
   },
 ];
 
-const values = (list: unknown) => (Array.isArray(list) ? list.map((item: unknown) => field(item, 'waarde')) : []);
+const values = (list: unknown) => (Array.isArray(list) ? list.map((item: unknown) => field(item, 'value')) : []);
 
-describe('ontwerp-overnemen/AC-8: vatStijlenSamen', () => {
+describe('ontwerp-overnemen/AC-8: summarizeStyles', () => {
   test('ontwerp-overnemen/AC-8: counts colors separately for text, surface and border, sorted, without transparent', async () => {
-    const together = await call('vatStijlenSamen', ELEMENTS);
+    const together = await call('summarizeStyles', ELEMENTS);
 
-    expect(field(together, 'kleuren')).toStrictEqual({
+    expect(field(together, 'colors')).toStrictEqual({
       text: [
         { value: 'oklch(0 0 0)', count: 2 },
         { value: 'oklch(1 0 0)', count: 1 },
@@ -247,10 +247,10 @@ describe('ontwerp-overnemen/AC-8: vatStijlenSamen', () => {
   });
 
   test('ontwerp-overnemen/AC-8: sizes in rem and families without quotes', async () => {
-    const together = await call('vatStijlenSamen', ELEMENTS);
+    const together = await call('summarizeStyles', ELEMENTS);
 
     expect(field(together, 'lettertypen', 'families')).toStrictEqual([{ value: 'Inter, sans-serif', count: 3 }]);
-    expect(field(together, 'lettertypen', 'maten')).toStrictEqual([
+    expect(field(together, 'lettertypen', 'sizes')).toStrictEqual([
       { value: '1rem', count: 2 },
       { value: '0.875rem', count: 1 },
     ]);
@@ -262,8 +262,8 @@ describe('ontwerp-overnemen/AC-8: vatStijlenSamen', () => {
   });
 
   test('ontwerp-overnemen/AC-8: spacings and radii without duplicate values', async () => {
-    const together = await call('vatStijlenSamen', ELEMENTS);
-    const distances = values(field(together, 'afstanden'));
+    const together = await call('summarizeStyles', ELEMENTS);
+    const distances = values(field(together, 'distances'));
 
     expect(distances).toStrictEqual(['1rem', '0.5rem']);
     expect(new Set(distances).size).toBe(distances.length);
@@ -274,11 +274,11 @@ describe('ontwerp-overnemen/AC-8: vatStijlenSamen', () => {
   });
 
   test('ontwerp-overnemen/AC-8: input in another order gives the same output', async () => {
-    const ahead = await call('vatStijlenSamen', ELEMENTS);
-    const backwards = await call('vatStijlenSamen', [...ELEMENTS].reverse());
-    const shuffled = await call('vatStijlenSamen', [ELEMENTS[1], ELEMENTS[2], ELEMENTS[0]]);
+    const ahead = await call('summarizeStyles', ELEMENTS);
+    const backwards = await call('summarizeStyles', [...ELEMENTS].reverse());
+    const shuffled = await call('summarizeStyles', [ELEMENTS[1], ELEMENTS[2], ELEMENTS[0]]);
 
-    expect(field(ahead, 'kleuren')).toBeDefined();
+    expect(field(ahead, 'colors')).toBeDefined();
     expect(backwards).toStrictEqual(ahead);
     expect(shuffled).toStrictEqual(ahead);
   });
@@ -291,14 +291,14 @@ describe('ontwerp-overnemen/AC-9: output directory and no Chromium', () => {
       asked.push(path);
       return false;
     };
-    const result = await call('uitvoerToegestaan', 'docs/ontwerp', isIgnored);
+    const result = await call('outputPermitted', 'docs/ontwerp', isIgnored);
 
     expect(result).toStrictEqual({ ok: false, code: 2, message: notIgnored('docs/ontwerp') });
     expect(asked.length).toBeGreaterThan(0);
   });
 
   test('ontwerp-overnemen/AC-9: accepts an ignored directory', async () => {
-    const result = await call('uitvoerToegestaan', '.runner-output/ontwerp/ex', () => true);
+    const result = await call('outputPermitted', '.runner-output/ontwerp/ex', () => true);
 
     expect(result).toStrictEqual({ ok: true });
   });
@@ -312,7 +312,7 @@ describe('ontwerp-overnemen/AC-9: output directory and no Chromium', () => {
       launch: () => Promise.reject(new Error("Executable doesn't exist")),
     };
 
-    const code = await call('voerUit', [source, '--naam', 'example', '--uit', out], {
+    const code = await call('execute', [source, '--naam', 'example', '--uit', out], {
       launcher,
       isIgnored: () => true,
       report: (line: string) => messages.push(line),
@@ -335,7 +335,7 @@ describe('ontwerp-overnemen/AC-9: output directory and no Chromium', () => {
       },
     };
 
-    const code = await call('voerUit', [source, '--naam', 'example', '--uit', path.join(temporary, 'resolver')], {
+    const code = await call('execute', [source, '--naam', 'example', '--uit', path.join(temporary, 'resolver')], {
       launcher,
       isIgnored: () => true,
       report: () => undefined,
@@ -360,7 +360,7 @@ describe('ontwerp-overnemen/AC-9: output directory and no Chromium', () => {
       },
     };
 
-    const code = await call('voerUit', [source, '--naam', 'example', '--uit', out], {
+    const code = await call('execute', [source, '--naam', 'example', '--uit', out], {
       launcher,
       isIgnored: () => false,
       report: (line: string) => messages.push(line),
@@ -374,7 +374,7 @@ describe('ontwerp-overnemen/AC-9: output directory and no Chromium', () => {
 });
 
 // Network boundaries of laadBron as pure functions (review of PR #356): symlinks and redirect chains.
-describe('ontwerp-overnemen/AC-10: verzoekToegestaan and symlinks', () => {
+describe('ontwerp-overnemen/AC-10: requestPermitted and symlinks', () => {
   const base = path.join(temporary, 'symlinks');
   const map = path.join(base, 'source');
   const source = path.join(map, 'index.html');
@@ -387,11 +387,11 @@ describe('ontwerp-overnemen/AC-10: verzoekToegestaan and symlinks', () => {
   const url = (path: string) => pathToFileURL(path).href;
 
   test('ontwerp-overnemen/AC-10: a plain file in the directory is allowed', async () => {
-    expect(await call('verzoekToegestaan', source, url(path.join(map, 'real.css')))).toBe(true);
+    expect(await call('requestPermitted', source, url(path.join(map, 'real.css')))).toBe(true);
   });
 
   test('ontwerp-overnemen/AC-10: a symlink in the directory that points outside is refused', async () => {
-    expect(await call('verzoekToegestaan', source, url(path.join(map, 'inside.css')))).toBe(false);
+    expect(await call('requestPermitted', source, url(path.join(map, 'inside.css')))).toBe(false);
   });
 
   test('ontwerp-overnemen/AC-10: a hidden file or a file in a hidden folder beside the source is refused', async () => {
@@ -399,7 +399,7 @@ describe('ontwerp-overnemen/AC-10: verzoekToegestaan and symlinks', () => {
     for (const file of ['.settings', path.join('.hidden', 'real.css')]) {
       writeFileSync(path.join(map, file), 'x');
 
-      expect(await call('verzoekToegestaan', source, url(path.join(map, file))), file).toBe(false);
+      expect(await call('requestPermitted', source, url(path.join(map, file))), file).toBe(false);
     }
   });
 
@@ -409,7 +409,7 @@ describe('ontwerp-overnemen/AC-10: verzoekToegestaan and symlinks', () => {
     writeFileSync(path.join(hidden, 'index.html'), '<!doctype html>');
     writeFileSync(path.join(hidden, 'real.css'), 'x');
 
-    expect(await call('verzoekToegestaan', path.join(hidden, 'index.html'), url(path.join(hidden, 'real.css')))).toBe(
+    expect(await call('requestPermitted', path.join(hidden, 'index.html'), url(path.join(hidden, 'real.css')))).toBe(
       true,
     );
   });
@@ -417,18 +417,16 @@ describe('ontwerp-overnemen/AC-10: verzoekToegestaan and symlinks', () => {
   test('ontwerp-overnemen/AC-10: a source via a symlinked directory may load its own files', async () => {
     const via = path.join(base, 'via');
 
-    expect(await call('verzoekToegestaan', path.join(via, 'index.html'), url(path.join(via, 'real.css')))).toBe(true);
-    expect(await call('verzoekToegestaan', path.join(via, 'index.html'), url(path.join(via, 'inside.css')))).toBe(
-      false,
-    );
+    expect(await call('requestPermitted', path.join(via, 'index.html'), url(path.join(via, 'real.css')))).toBe(true);
+    expect(await call('requestPermitted', path.join(via, 'index.html'), url(path.join(via, 'inside.css')))).toBe(false);
   });
 
   test('ontwerp-overnemen/AC-10: a file: URL with a host is refused without an error', async () => {
-    expect(await call('verzoekToegestaan', source, 'file://ontwerp-host/elders.png')).toBe(false);
+    expect(await call('requestPermitted', source, 'file://ontwerp-host/elders.png')).toBe(false);
   });
 });
 
-describe('ontwerp-overnemen/AC-10: volgRedirects', () => {
+describe('ontwerp-overnemen/AC-10: followRedirects', () => {
   const SOURCE = 'https://a.test/';
   type Answer = { status: number; headers: Record<string, string> };
 
@@ -449,11 +447,11 @@ describe('ontwerp-overnemen/AC-10: volgRedirects', () => {
       'https://a.test/y': { status: 301, headers: { location: 'https://a.test:8443/z' } },
     });
 
-    const outcome = await call('volgRedirects', SOURCE, 'https://a.test/x', fetch);
+    const outcome = await call('followRedirects', SOURCE, 'https://a.test/x', fetch);
 
-    expect(field(outcome, 'toegestaan')).toBe(false);
-    expect(field(outcome, 'geblokkeerd')).toStrictEqual(['https://a.test:8443/z']);
-    expect(field(outcome, 'antwoord')).toBeUndefined();
+    expect(field(outcome, 'permitted')).toBe(false);
+    expect(field(outcome, 'blocked')).toStrictEqual(['https://a.test:8443/z']);
+    expect(field(outcome, 'answer')).toBeUndefined();
     expect(fetched).toStrictEqual(['https://a.test/x', 'https://a.test/y']);
   });
 
@@ -465,11 +463,11 @@ describe('ontwerp-overnemen/AC-10: volgRedirects', () => {
       'https://a.test/z': end,
     });
 
-    const outcome = await call('volgRedirects', SOURCE, 'https://a.test/x', fetch);
+    const outcome = await call('followRedirects', SOURCE, 'https://a.test/x', fetch);
 
-    expect(field(outcome, 'toegestaan')).toBe(true);
-    expect(field(outcome, 'antwoord')).toBe(end);
-    expect(field(outcome, 'geblokkeerd')).toStrictEqual([]);
+    expect(field(outcome, 'permitted')).toBe(true);
+    expect(field(outcome, 'answer')).toBe(end);
+    expect(field(outcome, 'blocked')).toStrictEqual([]);
     expect(fetched).toStrictEqual(['https://a.test/x', 'https://a.test/y', 'https://a.test/z']);
   });
 
@@ -479,9 +477,9 @@ describe('ontwerp-overnemen/AC-10: volgRedirects', () => {
       'https://a.test/y': { status: 302, headers: { location: '/x' } },
     });
 
-    const outcome = await call('volgRedirects', SOURCE, 'https://a.test/x', fetch);
+    const outcome = await call('followRedirects', SOURCE, 'https://a.test/x', fetch);
 
-    expect(field(outcome, 'toegestaan')).toBe(false);
+    expect(field(outcome, 'permitted')).toBe(false);
     expect(fetched.length).toBeGreaterThan(1);
     expect(fetched.length).toBeLessThanOrEqual(20);
   });
@@ -513,7 +511,7 @@ describe('ontwerp-overnemen/AC-10: final URL of a redirect chain', () => {
     return { fetched, fetch };
   }
 
-  test('ontwerp-overnemen/AC-10: volgRedirects gives the URL of the last step, without a redirect the original one', async () => {
+  test('ontwerp-overnemen/AC-10: followRedirects gives the URL of the last step, without a redirect the original one', async () => {
     const end = { status: 200, headers: { 'content-type': 'text/html' } };
     const withChain = chain({
       'https://a.test/docs': { status: 301, headers: { location: '/docs/' } },
@@ -522,13 +520,13 @@ describe('ontwerp-overnemen/AC-10: final URL of a redirect chain', () => {
     });
     const without = chain({ 'https://a.test/docs/': end });
 
-    const outcome = await call('volgRedirects', SOURCE, 'https://a.test/docs', withChain.fetch);
-    const direct = await call('volgRedirects', SOURCE, 'https://a.test/docs/', without.fetch);
+    const outcome = await call('followRedirects', SOURCE, 'https://a.test/docs', withChain.fetch);
+    const direct = await call('followRedirects', SOURCE, 'https://a.test/docs/', without.fetch);
 
-    expect(field(outcome, 'toegestaan')).toBe(true);
+    expect(field(outcome, 'permitted')).toBe(true);
     expect(field(outcome, 'url')).toBe('https://a.test/docs/start');
-    expect(field(outcome, 'antwoord')).toBe(end);
-    expect(field(direct, 'toegestaan')).toBe(true);
+    expect(field(outcome, 'answer')).toBe(end);
+    expect(field(direct, 'permitted')).toBe(true);
     expect(field(direct, 'url')).toBe('https://a.test/docs/');
   });
 
@@ -538,12 +536,12 @@ describe('ontwerp-overnemen/AC-10: final URL of a redirect chain', () => {
       'https://a.test/y': { status: 302, headers: { location: '/x' } },
     });
 
-    const outcome = await call('volgRedirects', SOURCE, 'https://a.test/x', fetch);
+    const outcome = await call('followRedirects', SOURCE, 'https://a.test/x', fetch);
     const next = fetched.at(-1) === 'https://a.test/x' ? 'https://a.test/y' : 'https://a.test/x';
 
-    expect(field(outcome, 'toegestaan')).toBe(false);
+    expect(field(outcome, 'permitted')).toBe(false);
     expect(fetched.length).toBeLessThanOrEqual(20);
-    expect(field(outcome, 'geblokkeerd')).toStrictEqual([next]);
+    expect(field(outcome, 'blocked')).toStrictEqual([next]);
   });
 
   test('ontwerp-overnemen/AC-10: startUrl gives the final URL of the chain and refuses a step outside the origin', async () => {

@@ -46,7 +46,7 @@ describe('gates-lezen', () => {
     },
   );
 
-  test('onderhoudVan stays the form the reader accepts', () => {
+  test('maintenanceOf stays the form the reader accepts', () => {
     expect(maintenanceOf({ repository: 'a/b' })).toStrictEqual({ repository: 'a/b' });
   });
 

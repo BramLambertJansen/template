@@ -110,7 +110,7 @@ function requirementCase(run: Run, testCase: TestCase): void {
   }
 }
 
-describe('nieuwe-app-script/AC-19: controleerRuleset', () => {
+describe('nieuwe-app-script/AC-19: checkRuleset', () => {
   test('nieuwe-app-script/AC-19 a ruleset equal to the payload of scripts/github-ruleset.sh gives an empty list', async () => {
     const { findings } = await ruleset(withIt(() => undefined));
     expect(findings).toStrictEqual([]);
@@ -482,7 +482,7 @@ describe('nieuwe-app-script/AC-19: controleerRuleset', () => {
   });
 });
 
-describe('nieuwe-app-script/AC-19: controleerInstellingen', () => {
+describe('nieuwe-app-script/AC-19: checkSettings', () => {
   test('nieuwe-app-script/AC-19 settings equal to playbook 6.2 give an empty list', async () => {
     const { findings } = await settings(withIt(() => undefined));
     expect(findings).toStrictEqual([]);
@@ -710,7 +710,7 @@ describe('nieuwe-app-script/AC-19: read only, without exception, only node: impo
     expect([...source.matchAll(/\bimport\s*\(/g)]).toHaveLength(0);
   });
 
-  test('nieuwe-app-script/AC-19 the module exports controleerRuleset and controleerInstellingen', async () => {
+  test('nieuwe-app-script/AC-19 the module exports checkRuleset and checkSettings', async () => {
     const mod = await load();
     expect(typeof mod.checkRuleset).toBe('function');
     expect(typeof mod.checkSettings).toBe('function');

@@ -298,7 +298,7 @@ function codeRegex(pattern: string): RegExp {
 }
 
 describe.skipIf(!bashPresent)(
-  'globTekstRegex (the real path) and globKlasseRegex against bash: the code is never narrower than bash',
+  'globTextRegex (the real path) and globClassRegex against bash: the code is never narrower than bash',
   () => {
     beforeAll(() => {
       expect(bashVersionLine).toMatch(/^GNU bash, version \d+\.\d+\.\d+\b/);
@@ -373,7 +373,7 @@ describe.skipIf(!bashPresent)(
     });
 
     // `globKlasseRegex` itself: the class covers at least the bash 5.3 reading (`[[=a=]]` plus the rest as literal).
-    test('globKlasseRegex gives for `.gi[[=a=]]]` and `.gi[![=a=]]x]` a class that covers at least the bash 5.3 reading', () => {
+    test('globClassRegex gives for `.gi[[=a=]]]` and `.gi[![=a=]]x]` a class that covers at least the bash 5.3 reading', () => {
       const one = globClassRegex('.gi[[=a=]]]', 3);
       const two = globClassRegex('.gi[![=a=]]x]', 3);
       // 5.3: class `[[=a=]]` (end 8) and negation `[![=a=]]` (end 9); a class that reaches further covers that too.

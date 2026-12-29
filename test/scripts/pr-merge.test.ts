@@ -80,7 +80,7 @@ describe('agent-samenvoegen/AC-8 pr:merge', () => {
     const call = /execFileSync\(\s*'gh',\s*\[([^\]]*)\]/g;
     const merges = [...script.matchAll(call)].map((m) => m[1] ?? '').filter((args) => args.includes("'PUT'"));
     expect(merges).toHaveLength(1);
-    expect(merges[0]).toContain('/pulls/${String(nummer)}/merge`');
+    expect(merges[0]).toContain('/pulls/${String(number)}/merge`');
     expect(merges[0]).toContain("'merge_method=squash'");
     expect(merges[0]).toMatch(/'-f',\s*`sha=\$\{head\}`/);
   });

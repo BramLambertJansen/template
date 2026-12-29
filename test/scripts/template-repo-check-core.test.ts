@@ -53,7 +53,7 @@ describe('template-repo/AC-7: templateUrl(gatesJson)', () => {
     const outcome = templateUrl(gates);
 
     expect(outcome.error, 'templateUrl should throw').toEqual(expect.any(String));
-    expect(outcome).not.toHaveProperty('waarde');
+    expect(outcome).not.toHaveProperty('value');
   });
 });
 

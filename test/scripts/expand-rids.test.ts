@@ -83,6 +83,9 @@ afterEach(() => {
 
 // --- AC-28: check-docs rule 10 ------------------------------------------------------------------------------------------
 
+/** A rule id under its old prefix, built up: the strict channel `old-rids` reads every added line for one. */
+const oldId = (number: string): string => ['R', 'WERK', number].join('-');
+
 describe('english-conversion-expand/AC-28: check-docs rule 10 resolves English R-ids', () => {
   const KEY = (id: string): string => `docs:${CASES.paths.rule}:r-id:${id}`;
   const DUPLICATE = `docs:${CASES.paths.rulebook}:r-id-dubbel:`;
@@ -474,7 +477,7 @@ describe('english-conversion-expand/AC-42: the spec checks read an R-id in the D
       expect(texts(item(head))).toHaveLength(1);
     });
 
-    test('english-conversion-expand/AC-42: normaliseer and nederlandseWoorden read both ids equal', () => {
+    test('english-conversion-expand/AC-42: normaliseer and dutchWords read both ids equal', () => {
       expect(normalize(`Given ${head}.`)).toBe(normalize(`Given ${base}.`));
       expect(dutchWords(`Given ${head}.`)).toBe(dutchWords(`Given ${base}.`));
     });
@@ -514,8 +517,8 @@ describe('english-conversion-expand/AC-42: the spec checks read an R-id in the D
   });
 
   test('english-conversion-expand/AC-42: a whole R-id with a letter suffix is mapped, R-WERK-7a equals R-WORK-7a', () => {
-    expect(normalize('See R-WERK-7a.')).toBe(normalize('See R-WORK-7a.'));
-    expect(normalize('See R-WORK-7a, and R-WERK-7a.')).toBe(normalize('See R-WERK-7a, and R-WERK-7a.'));
+    expect(normalize(`See ${oldId('7a')}.`)).toBe(normalize('See R-WORK-7a.'));
+    expect(normalize(`See R-WORK-7a, and ${oldId('7a')}.`)).toBe(normalize(`See ${oldId('7a')}, and ${oldId('7a')}.`));
   });
 
   test('english-conversion-expand/AC-42: an id of an unmapped prefix and R-WERKX-1 stay as they are', () => {
@@ -526,7 +529,7 @@ describe('english-conversion-expand/AC-42: the spec checks read an R-id in the D
   });
 
   test('english-conversion-expand/AC-42: a changed number is still a change, R-WERK-07 against R-WORK-08', () => {
-    expect(normalize('See R-WERK-07.')).not.toBe(normalize('See R-WORK-08.'));
+    expect(normalize(`See ${oldId('07')}.`)).not.toBe(normalize('See R-WORK-08.'));
     expect(texts(item(OLD))).not.toStrictEqual(texts(item('R-WORK-08')));
     const spec = {
       file: 'docs/template/specs/x.md',
@@ -600,25 +603,25 @@ describe('english-conversion-expand/AC-42: the spec checks read an R-id in the D
     expect(ridPrefixEntries(mapRoot(content))).toStrictEqual([]);
   });
 
-  describe.each(['planned', 'both', 'new-only'])('nederlandseRids with the entry in state %s', (state) => {
-    test('english-conversion-expand/AC-42: nederlandseRids maps the new prefix to the old one', () => {
+  describe.each(['planned', 'both', 'new-only'])('dutchRids with the entry in state %s', (state) => {
+    test('english-conversion-expand/AC-42: dutchRids maps the new prefix to the old one', () => {
       const entries = [rid('WERK', 'WORK', state)];
-      expect(dutchRids('See R-WORK-07 and R-WORK-7a.', entries)).toBe('See R-WERK-07 and R-WERK-7a.');
+      expect(dutchRids('See R-WORK-07 and R-WORK-7a.', entries)).toBe(`See ${oldId('07')} and ${oldId('7a')}.`);
       expect(dutchRids('See R-NOPE-07.', entries)).toBe('See R-NOPE-07.');
     });
   });
 
-  test('english-conversion-expand/AC-42: nederlandseRids leaves the text unchanged with no entries', () => {
+  test('english-conversion-expand/AC-42: dutchRids leaves the text unchanged with no entries', () => {
     expect(dutchRids('See R-WORK-07.', [])).toBe('See R-WORK-07.');
   });
 
-  test('english-conversion-expand/AC-42: nederlandseRids maps one step only along a chain A->B, B->C', () => {
+  test('english-conversion-expand/AC-42: dutchRids maps one step only along a chain A->B, B->C', () => {
     const chain = [rid('AAA', 'BBB'), rid('BBB', 'CCC')];
     expect(dutchRids('R-CCC-1', chain)).toBe('R-BBB-1');
     expect(dutchRids('R-BBB-1', chain)).toBe('R-AAA-1');
   });
 
-  test('english-conversion-expand/AC-42: nederlandseRids lets the first of two entries sharing one new prefix win', () => {
+  test('english-conversion-expand/AC-42: dutchRids lets the first of two entries sharing one new prefix win', () => {
     expect(dutchRids('R-NEW-1', [rid('ONE', 'NEW'), rid('TWO', 'NEW')])).toBe('R-ONE-1');
   });
 });

@@ -75,11 +75,11 @@ const withoutAny: Line[] = [
   { e: 'PostToolUse', a: 'hoofdsessie', id: 'x', tool: 'Bash', k: 'pnpm lint' },
 ];
 
-test('agents-leveren/AC-2: weigeringenPerRol per session and per branch, with onbekend for a line without a', () => {
+test('agents-leveren/AC-2: refusalsPerRole per session and per branch, with onbekend for a line without a', () => {
   const data: unknown = JSON.parse(measurement(map({ sessie: refusalsAc2 }), '--json'));
   const expected = { reviewer: 2, hoofdsessie: 1, onbekend: 1 };
-  expect(field(data, 'sessies', 'sessie', 'weigeringenPerRol')).toEqual(expected);
-  expect(field(data, 'sessies', 'sessie', 'branches', BRANCH, 'weigeringenPerRol')).toEqual(expected);
+  expect(field(data, 'sessions', 'sessie', 'refusalsPerRole')).toEqual(expected);
+  expect(field(data, 'sessions', 'sessie', 'branches', BRANCH, 'refusalsPerRole')).toEqual(expected);
 });
 
 test('agents-leveren/AC-2: the text line per role, descending by count and then by name', () => {
@@ -91,18 +91,18 @@ test('agents-leveren/AC-2: without refusals the line is missing and the value is
   const dir = map({ sessie: withoutAny });
   expect(measurement(dir)).not.toContain('weigeringen per rol');
   const data: unknown = JSON.parse(measurement(dir, '--json'));
-  expect(field(data, 'sessies', 'sessie', 'weigeringenPerRol')).toEqual({});
-  expect(field(data, 'sessies', 'sessie', 'branches', BRANCH, 'weigeringenPerRol')).toEqual({});
+  expect(field(data, 'sessions', 'sessie', 'refusalsPerRole')).toEqual({});
+  expect(field(data, 'sessions', 'sessie', 'branches', BRANCH, 'refusalsPerRole')).toEqual({});
 });
 
-test('agents-leveren/AC-3: subagentsPerRol per session and per branch; a PreToolUse is no run', () => {
+test('agents-leveren/AC-3: subagentsPerRole per session and per branch; a PreToolUse is no run', () => {
   const data: unknown = JSON.parse(measurement(map({ sessie: runsAc3 }), '--json'));
   const expected = {
     reviewer: { runs: 3, toolcalls: 48, withoutCount: 1 },
     developer: { runs: 1, toolcalls: 30, withoutCount: 0 },
   };
-  expect(field(data, 'sessies', 'sessie', 'subagentsPerRol')).toEqual(expected);
-  expect(field(data, 'sessies', 'sessie', 'branches', BRANCH, 'subagentsPerRol')).toEqual(expected);
+  expect(field(data, 'sessions', 'sessie', 'subagentsPerRole')).toEqual(expected);
+  expect(field(data, 'sessions', 'sessie', 'branches', BRANCH, 'subagentsPerRole')).toEqual(expected);
 });
 
 test('agents-leveren/AC-3: the text line with runs, toolcalls and without a count', () => {
@@ -116,7 +116,7 @@ test('agents-leveren/AC-3: without runs the line is missing and the value is {}'
   const dir = map({ sessie: withoutAny });
   expect(measurement(dir)).not.toContain('subagents:');
   const data: unknown = JSON.parse(measurement(dir, '--json'));
-  expect(field(data, 'sessies', 'sessie', 'subagentsPerRol')).toEqual({});
+  expect(field(data, 'sessions', 'sessie', 'subagentsPerRole')).toEqual({});
 });
 
 test('agents-leveren/AC-3: a run without a subagent type counts as onbekend; an invalid tc as without a count', () => {
@@ -130,7 +130,7 @@ test('agents-leveren/AC-3: a run without a subagent type counts as onbekend; an 
     ],
   });
   const data: unknown = JSON.parse(measurement(dir, '--json'));
-  expect(field(data, 'sessies', 'sessie', 'subagentsPerRol')).toEqual({
+  expect(field(data, 'sessions', 'sessie', 'subagentsPerRole')).toEqual({
     tester: { runs: 3, toolcalls: 0, withoutCount: 3 },
     onbekend: { runs: 1, toolcalls: 4, withoutCount: 0 },
   });
@@ -147,11 +147,11 @@ test('agents-leveren/AC-4: --pr-tabel has the rows per role after Weigeringen (b
   ]);
 });
 
-test('agents-leveren/AC-4: --pr-tabel --json has weigeringenPerRol and subagentsPerRol under prTabel, across sessions', () => {
+test('agents-leveren/AC-4: --pr-tabel --json has refusalsPerRole and subagentsPerRole under prTable, across sessions', () => {
   const dir = map({ one: refusalsAc2, two: runsAc3 });
   const data: unknown = JSON.parse(measurement(dir, '--pr-tabel', '--json', '--branch', BRANCH));
-  expect(field(data, 'prTabel', 'weigeringenPerRol')).toEqual({ reviewer: 2, hoofdsessie: 1, onbekend: 1 });
-  expect(field(data, 'prTabel', 'subagentsPerRol')).toEqual({
+  expect(field(data, 'prTable', 'refusalsPerRole')).toEqual({ reviewer: 2, hoofdsessie: 1, onbekend: 1 });
+  expect(field(data, 'prTable', 'subagentsPerRole')).toEqual({
     reviewer: { runs: 3, toolcalls: 48, withoutCount: 1 },
     developer: { runs: 1, toolcalls: 30, withoutCount: 0 },
   });
@@ -163,8 +163,8 @@ test('agents-leveren/AC-4: without refusals or runs the value of both rows is 0 
   expect(out).toContain('| Weigeringen per rol | 0 |\n');
   expect(out).toContain('| Subagents per rol | 0 |\n');
   const data: unknown = JSON.parse(measurement(dir, '--pr-tabel', '--json', '--branch', BRANCH));
-  expect(field(data, 'prTabel', 'weigeringenPerRol')).toEqual({});
-  expect(field(data, 'prTabel', 'subagentsPerRol')).toEqual({});
+  expect(field(data, 'prTable', 'refusalsPerRole')).toEqual({});
+  expect(field(data, 'prTable', 'subagentsPerRole')).toEqual({});
 });
 
 test('agents-leveren/AC-2 and AC-3: --help names both count definitions literally', () => {

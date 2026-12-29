@@ -53,9 +53,9 @@ async function load(): Promise<AcCoverageModule> {
   );
   const mod = unsafeCast<Record<string, unknown>>(
     await import(pathToFileURL(MODULE).href),
-    'dynamic import; the shape is in AcDekkingModule',
+    'dynamic import; the shape is in AcCoverageModule',
   );
-  for (const name of ['eigenaarStatus', 'gebouwdRegel', 'dekkingVanSpec', 'acDekking'])
+  for (const name of ['ownerStatus', 'builtLine', 'coverageOfSpec', 'acCoverage'])
     expect(typeof mod[name], `ac-dekking.mjs does not export ${name}`).toBe('function');
   return unsafeCast<AcCoverageModule>(mod, 'shape checked above');
 }
@@ -108,11 +108,11 @@ describe('rails/hooks/lib/ac-dekking.mjs: pure and shared with check-docs', () =
     expect(forbidden).toStrictEqual([]);
   });
 
-  test('gebouwd-zonder-nummer/AC-16: TESTBESTAND, SPEC_BESTAND and heelWoord move and check-docs exports them again', async () => {
+  test('gebouwd-zonder-nummer/AC-16: TESTBESTAND, SPEC_FILE and wholeWord move and check-docs exports them again', async () => {
     const mod = unsafeCast<Record<string, unknown>>(await load(), 'the module is loaded');
-    expect(mod['TESTBESTAND']).toBe(TEST_FILE);
-    expect(mod['SPEC_BESTAND']).toBe(SPEC_FILE);
-    expect(mod['heelWoord']).toBe(wholeWord);
+    expect(mod['TEST_FILE']).toBe(TEST_FILE);
+    expect(mod['SPEC_FILE']).toBe(SPEC_FILE);
+    expect(mod['wholeWord']).toBe(wholeWord);
   });
 });
 
@@ -176,7 +176,7 @@ describe('AC-5: an AC in the withdrawn form is not in levend', () => {
 
 // --- AC-16: acDekking ------------------------------------------------------------------------------------------------------
 
-describe('AC-16: acDekking per spec', () => {
+describe('AC-16: acCoverage per spec', () => {
   const twoAcs = (ns: string) => [ac(ns, 1), ac(ns, 2)];
   const trees = (): Record<string, string> => ({
     [specPath('vol')]: specText('goedgekeurd', 'vol', twoAcs('vol')),
@@ -239,7 +239,7 @@ describe('AC-16: acDekking per spec', () => {
       expect(card.get(specPath(name)), name).toMatchObject({ stand: 'niet', built: [], living: [] });
   });
 
-  test('gebouwd-zonder-nummer/AC-16: acDekking takes only spec files and no _ files or other directories', async () => {
+  test('gebouwd-zonder-nummer/AC-16: acCoverage takes only spec files and no _ files or other directories', async () => {
     const { acCoverage } = await load();
     const card = acCoverage(
       boom({
@@ -316,14 +316,14 @@ describe('AC-16: acDekking per spec', () => {
 describe('AC-17: an existing status: gebouwd reads as goedgekeurd', () => {
   const LINES = ['status: gebouwd', 'status: gebouwd # #12', 'status: gebouwd # another comment'];
 
-  test.each(LINES)('gebouwd-zonder-nummer/AC-17: eigenaarStatus and gebouwdRegel read "%s"', async (line) => {
+  test.each(LINES)('gebouwd-zonder-nummer/AC-17: ownerStatus and builtLine read "%s"', async (line) => {
     const { ownerStatus, builtLine } = await load();
     const text = `---\n${line}\nnamespace: x\n---\n\n# X\n`;
     expect(ownerStatus(text)).toBe('goedgekeurd');
     expect(builtLine(text)).toBe(line);
   });
 
-  test('gebouwd-zonder-nummer/AC-17: eigenaarStatus keeps the three owner statuses, gebouwdRegel is then null', async () => {
+  test('gebouwd-zonder-nummer/AC-17: ownerStatus keeps the three owner statuses, builtLine is then null', async () => {
     const { ownerStatus, builtLine } = await load();
     for (const status of ['voorstel', 'goedgekeurd', 'vervallen', 'goedgekeurd # #12']) {
       const text = `---\nstatus: ${status}\nnamespace: x\n---\n\n# X\n`;
@@ -629,7 +629,7 @@ describe('AC-25: feiten specs shows the derived state', () => {
       ],
     });
     const rest: unknown =
-      typeof standard === 'object' && standard !== null ? Reflect.get(standard, 'overig docs/template/specs/') : null;
+      typeof standard === 'object' && standard !== null ? Reflect.get(standard, 'rest docs/template/specs/') : null;
     expect(rest).toMatch(/2 gebouwd/);
     expect(rest).toMatch(/1 vervallen/);
     const all: unknown = readerSections(readerWith(true), { all: true }).specs();

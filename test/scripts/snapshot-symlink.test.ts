@@ -26,7 +26,7 @@ function worktree() {
   return { root, outside };
 }
 
-describe('schrijfSnapshot refuses symlinks', () => {
+describe('writeSnapshot refuses symlinks', () => {
   test('a symlinked target file: refused, the file behind it stays untouched', () => {
     const { root, outside } = worktree();
     mkdirSync(path.join(root, 'db'));

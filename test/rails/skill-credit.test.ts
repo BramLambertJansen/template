@@ -271,7 +271,7 @@ async function reported(files: Files, template: boolean): Promise<string[]> {
 }
 
 describe('skill-size-credit/AC-12: check:docs', () => {
-  test('skill-size-credit/AC-12: docsKrimp reports a violation in the template and none in an app', async () => {
+  test('skill-size-credit/AC-12: docsShrink reports a violation in the template and none in an app', async () => {
     const bad = without(GOOD, SOURCES);
 
     expect(await reported(GOOD, true)).toStrictEqual([]);

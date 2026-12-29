@@ -8,7 +8,7 @@ const DAY = 86_400_000;
 
 function pr(number: number, days: number, options: { labels?: string[]; branch?: string; repo?: string } = {}) {
   return {
-    number: number,
+    number,
     title: `update ${String(number)}`,
     created_at: new Date(NOW - days * DAY).toISOString(),
     head: {
@@ -21,7 +21,7 @@ function pr(number: number, days: number, options: { labels?: string[]; branch?:
 }
 
 function issue(number: number, title: string, { body = '', login = 'renovate[bot]' } = {}) {
-  return { number: number, title, body, user: { login } };
+  return { number, title, body, user: { login } };
 }
 
 function verdict(prs: unknown[], issues: unknown[] = []) {

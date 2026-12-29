@@ -502,7 +502,12 @@ function verdicts(letters: Letters): FourVerdicts {
 
 /** Letters in the order main session, `developer`, `tester`, `reviewer`. */
 function ordinary(kit: Letters, app: Letters, commands: readonly string[]): OrdinaryRow[] {
-  return commands.map((command) => ({ command, spec: 'guard-hard-core', kit: verdicts(kit), app: verdicts(app) }));
+  return commands.map((command) => ({
+    command,
+    spec: 'guard-hard-core',
+    kit: verdicts(kit),
+    app: verdicts(app),
+  }));
 }
 
 export const ORDINARY: readonly OrdinaryRow[] = [

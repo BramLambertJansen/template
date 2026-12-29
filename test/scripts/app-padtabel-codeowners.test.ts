@@ -115,7 +115,7 @@ describe('app-padtabel/AC-11 codeowners.mjs --schrijf with an app file', () => {
 });
 
 describe('app-padtabel/AC-5 codeowners.mjs without an app file', () => {
-  test('app-padtabel/AC-5: without an app file the output equals codeownersTekst of gates.json alone (plus the new header)', () => {
+  test('app-padtabel/AC-5: without an app file the output equals codeownersText of gates.json alone (plus the new header)', () => {
     const dir = fixture();
 
     const out = cli(dir);

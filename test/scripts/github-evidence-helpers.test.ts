@@ -101,36 +101,36 @@ describe('logLines: one normalisation of a job log', () => {
   });
 });
 
-describe('ZONDER_BIN lives in github-evidence.mjs', () => {
-  test('github-evidence.mjs exports ZONDER_BIN', () => {
-    expect(WITHOUT_BIN, 'github-evidence.mjs exports ZONDER_BIN').toBeTypeOf('object');
+describe('WITHOUT_BIN lives in github-evidence.mjs', () => {
+  test('github-evidence.mjs exports WITHOUT_BIN', () => {
+    expect(WITHOUT_BIN, 'github-evidence.mjs exports WITHOUT_BIN').toBeTypeOf('object');
   });
 
-  test('pr-merge.mjs no longer exports its own ZONDER_BIN', () => {
-    expect(Reflect.has(prMerge, 'ZONDER_BIN')).toBe(false);
+  test('pr-merge.mjs no longer exports its own WITHOUT_BIN', () => {
+    expect(Reflect.has(prMerge, 'WITHOUT_BIN')).toBe(false);
   });
 
-  test('ZONDER_BIN.PATH has no node_modules/.bin entry when PATH starts with one', () => {
+  test('WITHOUT_BIN.PATH has no node_modules/.bin entry when PATH starts with one', () => {
     const result = runWithPath(
       plantedPath(),
-      'process.stdout.write(JSON.stringify(evidence.ZONDER_BIN?.PATH ?? null));',
+      'process.stdout.write(JSON.stringify(evidence.WITHOUT_BIN?.PATH ?? null));',
     );
     expect(result.status, result.err).toBe(0);
     const withoutPath: unknown = JSON.parse(result.out);
-    expect(withoutPath, 'ZONDER_BIN.PATH is a string').toBeTypeOf('string');
+    expect(withoutPath, 'WITHOUT_BIN.PATH is a string').toBeTypeOf('string');
     const entries = String(withoutPath).split(path.delimiter);
     expect(entries.filter((entry) => /(?:^|\/)node_modules\/\.bin\/?$/.test(entry))).toStrictEqual([]);
     expect(entries.some((entry) => entry.endsWith(`${path.sep}real-bin`))).toBe(true);
   });
 
-  test('ZONDER_BIN.PATH keeps only absolute entries: no empty, ".", "./bin" or "bin" entry', () => {
+  test('WITHOUT_BIN.PATH keeps only absolute entries: no empty, ".", "./bin" or "bin" entry', () => {
     const result = runWithPath(
       ['', '.', './bin', 'bin', plantedPath(), ''].join(path.delimiter),
-      'process.stdout.write(JSON.stringify(evidence.ZONDER_BIN?.PATH ?? null));',
+      'process.stdout.write(JSON.stringify(evidence.WITHOUT_BIN?.PATH ?? null));',
     );
     expect(result.status, result.err).toBe(0);
     const withoutPath: unknown = JSON.parse(result.out);
-    expect(withoutPath, 'ZONDER_BIN.PATH is a string').toBeTypeOf('string');
+    expect(withoutPath, 'WITHOUT_BIN.PATH is a string').toBeTypeOf('string');
     const entries = String(withoutPath).split(path.delimiter);
     expect(entries.filter((entry) => !path.isAbsolute(entry))).toStrictEqual([]);
     expect(entries.filter((entry) => /(?:^|\/)node_modules\/\.bin\/?$/.test(entry))).toStrictEqual([]);
@@ -180,8 +180,8 @@ describe('ZONDER_BIN lives in github-evidence.mjs', () => {
     expect(result.err).toContain('GitHub evidence is not readable');
   });
 
-  test('ZONDER_BIN.PATH is never an empty string when no PATH entry survives', () => {
-    const result = runWithPath('.:bin', 'process.stdout.write(JSON.stringify(evidence.ZONDER_BIN?.PATH ?? null));');
+  test('WITHOUT_BIN.PATH is never an empty string when no PATH entry survives', () => {
+    const result = runWithPath('.:bin', 'process.stdout.write(JSON.stringify(evidence.WITHOUT_BIN?.PATH ?? null));');
     expect(result.status, result.err).toBe(0);
     expect(JSON.parse(result.out), 'an empty PATH makes execFileSync search the working directory').not.toBe('');
   });
@@ -205,13 +205,13 @@ describe('github() and jobLog() skip a gh planted in node_modules/.bin', () => {
 describe('the log readers use the shared normalisation', () => {
   // REMOVED with owner approval (spec schaduwmodus-weg, 2026-12-20): the shadowLines cases went with the shadow report.
 
-  test('foutUittreksel on a CRLF log gives lines without a carriage return', () => {
+  test('errorExcerpt on a CRLF log gives lines without a carriage return', () => {
     const lines = errorExcerpt('2026-11-30T09:12:00Z a\r\n2026-11-30T09:12:01Z ##[error]boom\r\nb\r\n');
     expect(lines).toStrictEqual(['a', '##[error]boom']);
     expect(lines.filter((line) => line.includes('\r'))).toStrictEqual([]);
   });
 
-  test('foutUittreksel keeps a first word that only ends in Z', () => {
+  test('errorExcerpt keeps a first word that only ends in Z', () => {
     expect(errorExcerpt('XYZ foo\n##[error]boom')).toStrictEqual(['XYZ foo', '##[error]boom']);
   });
 });

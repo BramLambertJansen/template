@@ -18,7 +18,7 @@ const b64 = (value: unknown) => Buffer.from(JSON.stringify(value)).toString('bas
 const PATCH_STATUS = '@@ -1,4 +1,4 @@\n ---\n-status: voorstel\n+status: goedgekeurd # #796\n namespace: x';
 const PATCH_TEXT = '@@ -10,3 +10,3 @@\n context\n-old sentence\n+new sentence';
 
-describe('agent-samenvoegen/AC-12 specStatusGeraakt (a): the patch', () => {
+describe('agent-samenvoegen/AC-12 specStatusTouched (a): the patch', () => {
   test('agent-samenvoegen/AC-12: an added status line in a spec is touched', () => {
     expect(
       specStatusTouched({
@@ -117,7 +117,7 @@ describe('agent-samenvoegen/AC-12 specStatusGeraakt (a): the patch', () => {
   });
 });
 
-describe('agent-samenvoegen/AC-12 specStatusGeraakt (b): no patch', () => {
+describe('agent-samenvoegen/AC-12 specStatusTouched (b): no patch', () => {
   test.each([
     ['patch missing, changes 5', { filename: 'docs/specs/x.md', status: 'modified', changes: 5 }],
     ['patch null, changes 5', { filename: 'docs/specs/x.md', status: 'modified', changes: 5, patch: null }],
@@ -146,7 +146,7 @@ describe('agent-samenvoegen/AC-12 specStatusGeraakt (b): no patch', () => {
   });
 });
 
-describe('agent-samenvoegen/AC-12 specStatusGeraakt (c): across the spec boundary', () => {
+describe('agent-samenvoegen/AC-12 specStatusTouched (c): across the spec boundary', () => {
   test.each([
     [
       'spec leaves docs/specs/ (renamed)',
@@ -266,7 +266,7 @@ const spec = (filename: string, patch: string | null = '+status: goedgekeurd') =
 
 const SPEC_REASON = (paths: string) => `changes the status line of a spec (${paths}): the owner lands it`;
 
-describe('agent-samenvoegen/AC-12 beoordeelMerge', () => {
+describe('agent-samenvoegen/AC-12 judgeMerge', () => {
   test('agent-samenvoegen/AC-12: app, only a spec with +status: goedgekeurd gives exactly the spec reason', () => {
     expect(reasons(world(APP, [spec('docs/specs/x.md')]))).toEqual([SPEC_REASON('docs/specs/x.md')]);
   });

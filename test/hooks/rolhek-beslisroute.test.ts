@@ -457,7 +457,7 @@ describe.each(OTHER_ROLES)('R2: %s may not write an accepted ADR with other cont
       'R2 Write with other content and a revision line',
       () => write(ADR_ACCEPTED, adr('0098', 'geaccepteerd', `Something else.\n\n${REVISED}`), agent),
     ],
-  ])('%s: refused with A4_MELDING', (_name, make) => {
+  ])('%s: refused with A4_MESSAGE', (_name, make) => {
     expect(run(make()).deny.join('\n')).toContain(A4_MESSAGE);
   });
 });
@@ -486,7 +486,7 @@ describe.each(DECIDING_ROLES)('R3: %s may delete an ADR with an owner status on 
 
 describe.each(OTHER_ROLES)('R3: %s may not delete an ADR with an owner status on main', (_role, agent) => {
   describe.each(REMOVE_ACTIONS)('%s', (_action, command) => {
-    test.each(OWNER_STATUS_ADRS)('R3 ADR with Status: %s: refused with A4_MELDING', (_status, path) => {
+    test.each(OWNER_STATUS_ADRS)('R3 ADR with Status: %s: refused with A4_MESSAGE', (_status, path) => {
       expect(run(bash(command(path), agent)).deny.join('\n')).toContain(A4_MESSAGE);
     });
   });
@@ -504,7 +504,7 @@ describe('R3: deleting is compared with main, not with the worktree', () => {
     if (role === 'developer') expect(decision.deny.join('\n')).toContain(A4_MESSAGE);
   });
 
-  test.each(OTHER_ROLES)('R3 %s: deleting a proposed ADR stays free of A4_MELDING', (_role, agent) => {
+  test.each(OTHER_ROLES)('R3 %s: deleting a proposed ADR stays free of A4_MESSAGE', (_role, agent) => {
     expect(run(bash(`rm ${ADR_PROPOSAL}`, agent)).deny.join('\n')).not.toContain(A4_MESSAGE);
   });
 });
@@ -518,7 +518,7 @@ describe.each(ALL_ROLES)('R4: %s, unchanged', (role, agent) => {
   test.each([
     ['vervallen', ADR_LAPSED, 'Status: vervallen'],
     ['vervangen door NNNN', ADR_REPLACED, 'Status: vervangen door 0098'],
-  ])('R4 changing the content of a %s ADR: refused with A4_MELDING', (_name, path, line) => {
+  ])('R4 changing the content of a %s ADR: refused with A4_MESSAGE', (_name, path, line) => {
     const number = path.slice('docs/adr/'.length, 'docs/adr/'.length + 4);
     const text = `# ${number} — Demo\n\n${line}\n\n## Besluit\n\nSomething else.\n\n${REVISED}\n`;
     expect(run(write(path, text, agent)).deny.join('\n')).toContain(A4_MESSAGE);

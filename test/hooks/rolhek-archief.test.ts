@@ -67,7 +67,7 @@ describe.each(ROLES)('compacte-kennisbasis-rails/AC-2: %s changes an archived AD
   test.each([
     ['vervallen', LAPSED, 'Status: vervallen'],
     ['vervangen door NNNN', REPLACED, 'Status: vervangen door 0098'],
-  ])('compacte-kennisbasis-rails/AC-2 Write with other content (%s): refused with A4_MELDING', (_name, path, line) => {
+  ])('compacte-kennisbasis-rails/AC-2 Write with other content (%s): refused with A4_MESSAGE', (_name, path, line) => {
     const number = path.slice('docs/adr/archief/'.length, 'docs/adr/archief/'.length + 4);
     const text = `# ${number} — Old\n\n${line}\n\n## Besluit\n\nSomething else.\n`;
     const message = run(write(path, text, agent)).deny.join('\n');
@@ -76,13 +76,13 @@ describe.each(ROLES)('compacte-kennisbasis-rails/AC-2: %s changes an archived AD
     else expect(message).not.toBe('');
   });
 
-  test('compacte-kennisbasis-rails/AC-2 Edit of the content: refused with A4_MELDING', () => {
+  test('compacte-kennisbasis-rails/AC-2 Edit of the content: refused with A4_MESSAGE', () => {
     const message = run(edit(LAPSED, ['Something.', 'Something else.'], agent)).deny.join('\n');
     if (!['tester', 'reviewer'].includes(role)) expect(message).toContain(A4_MESSAGE);
     else expect(message).not.toBe('');
   });
 
-  test('compacte-kennisbasis-rails/AC-2 Edit of the status back to voorgesteld: refused with A4_MELDING', () => {
+  test('compacte-kennisbasis-rails/AC-2 Edit of the status back to voorgesteld: refused with A4_MESSAGE', () => {
     const message = run(edit(LAPSED, ['vervallen', 'voorgesteld'], agent)).deny.join('\n');
     if (!['tester', 'reviewer'].includes(role)) expect(message).toContain(A4_MESSAGE);
     else expect(message).not.toBe('');
@@ -97,7 +97,7 @@ describe.each(ROLES.filter(([role]) => ['main session', 'architect', 'developer'
       ['rm', (path: string) => `rm ${path}`],
       ['git rm', (path: string) => `git rm -q ${path}`],
       ['unlink', (path: string) => `unlink ${path}`],
-    ])('compacte-kennisbasis-rails/AC-2 %s: refused with A4_MELDING', (_action, command) => {
+    ])('compacte-kennisbasis-rails/AC-2 %s: refused with A4_MESSAGE', (_action, command) => {
       for (const path of [LAPSED, REPLACED])
         expect(run(bash(command(path), agent)).deny.join('\n')).toContain(A4_MESSAGE);
     });

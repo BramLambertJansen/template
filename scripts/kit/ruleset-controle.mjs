@@ -278,7 +278,7 @@ function checkDetail(detail, requiredChecks) {
  */
 export function checkRuleset(gh, { repo, requiredChecks }) {
   const searched = searchRuleset(gh, repo);
-  if ('bevindingen' in searched) return searched.bevindingen;
+  if ('findings' in searched) return searched.findings;
   const path = `repos/${repo}/rulesets/${String(searched.id)}`;
   const { json } = fetch(gh, path);
   if (!isObj(json)) return [{ code: 'RULESET_ONLEESBAAR', details: [path] }];

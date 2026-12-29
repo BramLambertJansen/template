@@ -141,7 +141,7 @@ describe('signal-answers/AC-8: retro() and the block', () => {
     expect(signalsOf(null)).toEqual(ZERO);
   });
 
-  test('signal-answers/AC-8: retroTekst prints the Signals line between the CI rounds line and the friction block', () => {
+  test('signal-answers/AC-8: retroText prints the Signals line between the CI rounds line and the friction block', () => {
     // CHANGED (retro/AC-10, ticket 69): the CI rounds line needs a branch session, so the block is a measured one.
     const dir = fixtureDir();
     write(dir, 's3.jsonl', [{ e: 'UserPromptSubmit', s: 's3', b: B, t: '2026-12-20T10:00:00.000Z' }]);

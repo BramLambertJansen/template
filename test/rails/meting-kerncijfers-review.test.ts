@@ -33,5 +33,5 @@ test('meting-kerncijfers/AC-2: an Agent or Task call alone is no refusal; a Bash
   ]);
   const r = cli(f, ['--pr-tabel', '--json', '--branch', BRANCH]);
   expect(r.status).toBe(0);
-  expect(field(JSON.parse(r.stdout), 'prTabel', 'weigeringen')).toBe(2);
+  expect(field(JSON.parse(r.stdout), 'prTable', 'refusals')).toBe(2);
 });

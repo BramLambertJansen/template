@@ -7,7 +7,7 @@ import { commitError } from '../../scripts/kit/commit-msg.mjs';
 
 // Developer convenience 6: the commit-msg hook enforces conventional commits (AGENTS.md, Repo and boundaries).
 
-describe('commitFout', () => {
+describe('commitError', () => {
   test.each([
     'fix(hooks): x',
     'docs(st-09): x',

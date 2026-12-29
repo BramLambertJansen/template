@@ -219,7 +219,7 @@ describe('krimp-op-normen/AC-5: without a base red, locally and in CI', { timeou
       process.execPath,
       [
         '-e',
-        `import('${path.join(root, 'scripts/kit/check-docs.mjs')}').then(async (m) => console.log(JSON.stringify(await m.docsKrimp('.'))))`,
+        `import('${path.join(root, 'scripts/kit/check-docs.mjs')}').then(async (m) => console.log(JSON.stringify(await m.docsShrink('.'))))`,
       ],
       { cwd: dir, encoding: 'utf8', env: { ...process.env, GITHUB_ACTIONS: 'true' } },
     );

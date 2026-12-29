@@ -100,9 +100,9 @@ async function meet(browser: Browser, js: boolean) {
   const context = await browser.newContext({ javaScriptEnabled: js, viewport: { width: 1280, height: 900 } });
   const page = await context.newPage();
   try {
-    const loaded = await (await fn('laadBron'))(page, FIXTURE, { js });
+    const loaded = await (await fn('loadSource'))(page, FIXTURE, { js });
     const loadedImages = await images(page);
-    const measured = await (await fn('meetPagina'))(page);
+    const measured = await (await fn('measurePage'))(page);
     return { blocked: field(loaded, 'geblokkeerd'), measured, images: loadedImages };
   } finally {
     await context.close();
@@ -162,14 +162,14 @@ test.describe('ontwerp-meten on a local fixture', () => {
     expect(containsColor(field(measured, 'stijlen', 'kleuren', 'rand'), BOTTOM_EDGE)).toBe(true);
   });
 
-  test('ontwerp-overnemen/AC-10: voerUit with Chromium writes 375.png, 1280.png and stijlen.json', async ({
+  test('ontwerp-overnemen/AC-10: execute with Chromium writes 375.png, 1280.png and stijlen.json', async ({
     playwright,
   }, testInfo) => {
     const out = testInfo.outputPath('x');
     const messages: string[] = [];
 
     const code = await (
-      await fn('voerUit')
+      await fn('execute')
     )([FIXTURE, '--naam', 'x', '--uit', out], {
       launcher: playwright.chromium,
       isIgnored: () => true,
@@ -204,7 +204,7 @@ test.describe('ontwerp-meten on a local fixture', () => {
     const messages: string[] = [];
 
     const code = await (
-      await fn('voerUit')
+      await fn('execute')
     )([FIXTURE, '--naam', 'breed', '--uit', out], {
       launcher: playwright.chromium,
       isIgnored: () => true,

@@ -58,9 +58,9 @@ function exportFn(mod: unknown, name: string): (...args: unknown[]) => unknown {
 }
 
 function decision(facts: Record<string, unknown>): Decision {
-  const raw = field(exportFn(installMod, 'worktreeInstallBesluit')(facts));
-  if (raw['actie'] === 'installeren') return { action: 'installeren' };
-  return { action: 'weigeren', message: typeof raw['melding'] === 'string' ? raw['melding'] : '' };
+  const raw = field(exportFn(installMod, 'worktreeInstallDecision')(facts));
+  if (raw['action'] === 'installeren') return { action: 'installeren' };
+  return { action: 'weigeren', message: typeof raw['message'] === 'string' ? raw['message'] : '' };
 }
 
 function message(b: Decision): string {
@@ -68,7 +68,7 @@ function message(b: Decision): string {
 }
 
 function command(base: string, ...cloud: boolean[]): Command {
-  const raw = field(exportFn(installMod, 'worktreeInstallCommando')(base, ...cloud));
+  const raw = field(exportFn(installMod, 'worktreeInstallCommand')(base, ...cloud));
   const env = Object.fromEntries(
     Object.entries(field(raw['env'])).flatMap(([k, v]) => (typeof v === 'string' ? [[k, v]] : [])),
   );
@@ -76,11 +76,11 @@ function command(base: string, ...cloud: boolean[]): Command {
 }
 
 function facts(root: string, ...cloud: boolean[]): Facts {
-  const raw = field(exportFn(installMod, 'worktreeInstallFeiten')(root, ...cloud));
+  const raw = field(exportFn(installMod, 'worktreeInstallFacts')(root, ...cloud));
   return {
     worktree: raw['worktree'] === true,
     nodeModules: String(raw['nodeModules']),
-    changed: strings(raw['gewijzigd']),
+    changed: strings(raw['changed']),
   };
 }
 
@@ -192,7 +192,7 @@ function runScript(cwd: string, bin: string, cloud: boolean) {
   });
 }
 
-describe('cloud-werkmap-herstel: worktreeInstallBesluit', () => {
+describe('cloud-werkmap-herstel: worktreeInstallDecision', () => {
   const main = { worktree: false, nodeModules: 'afwezig', changed: [] };
 
   test.each(['afwezig', 'map'])(
@@ -240,7 +240,7 @@ describe('cloud-werkmap-herstel: worktreeInstallBesluit', () => {
   });
 });
 
-describe('cloud-werkmap-herstel: worktreeInstallCommando', () => {
+describe('cloud-werkmap-herstel: worktreeInstallCommand', () => {
   const base = path.join(tmpdir(), 'pnpm-wt');
 
   test('cloud-werkmap-herstel/AC-3: cloud true: --config.confirm-modules-purge=false is the last argument, the rest stays the same', () => {
@@ -269,7 +269,7 @@ describe('cloud-werkmap-herstel: worktreeInstallCommando', () => {
   });
 });
 
-describe('cloud-werkmap-herstel: worktreeInstallFeiten (git fixture)', () => {
+describe('cloud-werkmap-herstel: worktreeInstallFacts (git fixture)', () => {
   test('cloud-werkmap-herstel/AC-4: main checkout with a differing package.json: with cloud true it is in gewijzigd, without cloud the list is empty', () => {
     const main = mainCheckout();
     writeFileSync(path.join(main, 'package.json'), '{"name":"x","packageManager":"pnpm@11.0.0","private":true}\n');
@@ -289,7 +289,7 @@ describe('cloud-werkmap-herstel: worktreeInstallFeiten (git fixture)', () => {
   });
 });
 
-describe('cloud-werkmap-herstel: worktreeInstallFeiten during a running merge (git fixture)', () => {
+describe('cloud-werkmap-herstel: worktreeInstallFacts during a running merge (git fixture)', () => {
   const MERGE_PKG = '{"name":"x","packageManager":"pnpm@11.0.0","dependencies":{"a":"1"}}\n';
   const MERGE_LOCK = "lockfileVersion: '9.0'\n# new lockfile from main\n";
 
@@ -392,7 +392,10 @@ describe('cloud-werkmap-herstel: argumentsFor', () => {
     { args: ['12', '--watch', '--zonder-werkmap'], watch: true, withoutWorktree: true },
     { args: ['12', '--zonder-werkmap', '--watch'], watch: true, withoutWorktree: true },
   ])('cloud-werkmap-herstel/AC-6: valid in the cloud: $args', ({ args, watch, withoutWorktree }) => {
-    expect(argumentsFor(args, true)).toStrictEqual({ ok: true, value: { number: 12, watch, withoutWorktree } });
+    expect(argumentsFor(args, true)).toStrictEqual({
+      ok: true,
+      value: { number: 12, watch, withoutWorktree },
+    });
   });
 
   test.each([
@@ -426,12 +429,12 @@ describe('cloud-werkmap-herstel: argumentsFor', () => {
   });
 });
 
-describe('cloud-werkmap-herstel: prHeadKlopt', () => {
+describe('cloud-werkmap-herstel: prHeadMatches', () => {
   const SHA = 'a'.repeat(40);
   const OTHER_SHA = 'b'.repeat(40);
   const pr = { state: 'open', branch: 'feat/x', headSha: SHA };
   const matches = (p: Record<string, string>, expected: { branch: string; head: string }): unknown =>
-    exportFn(verifyMod, 'prHeadKlopt')(p, expected);
+    exportFn(verifyMod, 'prHeadMatches')(p, expected);
 
   test('cloud-werkmap-herstel/AC-7: open PR, same branch and same head SHA: true', () => {
     expect(matches(pr, { branch: 'feat/x', head: SHA })).toBe(true);

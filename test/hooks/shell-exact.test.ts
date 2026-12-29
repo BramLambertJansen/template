@@ -346,14 +346,14 @@ describe('gate-launchers/AC-33 against real bash (cage)', () => {
 
 // ---------- AC-35: parseCommands and tokensBeide ----------
 
-describe('gate-launchers/AC-35 parseCommands and tokensBeide add the exact reading', () => {
+describe('gate-launchers/AC-35 parseCommands and tokensBoth add the exact reading', () => {
   const script = "echo $'\\''\nls a\necho $'\\''";
 
   test('gate-launchers/AC-35 parseCommands holds ls as the first word of a segment', () => {
     expect(parseCommands(script).map(({ words }) => words[0])).toContain('ls');
   });
 
-  test('gate-launchers/AC-35 tokensBeide holds ls as the first word after a separator', () => {
+  test('gate-launchers/AC-35 tokensBoth holds ls as the first word after a separator', () => {
     const tokens = tokensBoth(script);
     const afterSeparator = tokens.filter((token, at) => {
       const before = tokens[at - 1];

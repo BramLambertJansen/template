@@ -195,7 +195,7 @@ describe('pr-text: the readers on a filled body', () => {
     });
   });
 
-  test('pr-text/AC-8: leesLeerpuntSectie gives exactly the two issue numbers', () => {
+  test('pr-text/AC-8: readLessonSection gives exactly the two issue numbers', () => {
     expect(readLessonSection(filled())).toStrictEqual(ISSUES);
   });
 
@@ -214,7 +214,7 @@ describe('pr-text: the readers on a filled body', () => {
     expectAnswerRead(body);
   });
 
-  test('pr-text/AC-11: with Lesson as the last section leesLeerpuntSectie gives the same', () => {
+  test('pr-text/AC-11: with Lesson as the last section readLessonSection gives the same', () => {
     const body = endingAfter(filled(), '## Lesson');
 
     expect(tail(body)).toStrictEqual(['## Lesson', '</details>']);
@@ -246,7 +246,7 @@ describe('pr-text: the readers on a filled body with CRLF line ends', () => {
     expect(gate(crlf())).toStrictEqual({ errors: [], criteria: 1 });
   });
 
-  test('pr-text/AC-12: leesLeerpuntSectie gives exactly the two issue numbers', () => {
+  test('pr-text/AC-12: readLessonSection gives exactly the two issue numbers', () => {
     expect(readLessonSection(crlf())).toStrictEqual(ISSUES);
   });
 

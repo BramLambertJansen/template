@@ -81,7 +81,7 @@ describe('botgesprekken-sluiten/AC-9 bare mutations on review conversations and 
       expectedTable({
         base: READ_QUERY,
         check: (command) => !refusesWith(command, REASON_MUTATION, role),
-        cases: MUTATIONS.map((name) => ({ name: name, change: () => mutationCommand(name) })),
+        cases: MUTATIONS.map((name) => ({ name, change: () => mutationCommand(name) })),
       });
     });
   });

@@ -17,7 +17,7 @@ const PORTS = path.join(ROOT, 'scripts/poorten.mjs');
 const GUARD = path.join(ROOT, 'scripts/db/database-guard.mjs');
 
 function fixture(envLocal: string | null): { root: string; log: string } {
-  expect(existsSync(PORTS), 'scripts/poorten.mjs exists: dev.mjs imports its isVrij function').toBe(true);
+  expect(existsSync(PORTS), 'scripts/poorten.mjs exists: dev.mjs imports its isFree function').toBe(true);
   const root = temporary('dev-');
   mkdirSync(path.join(root, 'scripts/db'), { recursive: true });
   mkdirSync(path.join(root, 'bin'));
@@ -158,9 +158,9 @@ describe('nieuwe-app-script/AC-14: dev.mjs checks API_PORT and WEB_PORT before d
     },
   );
 
-  test('nieuwe-app-script/AC-14 dev.mjs imports the isVrij function from poorten.mjs and has no listener of its own', () => {
+  test('nieuwe-app-script/AC-14 dev.mjs imports the isFree function from poorten.mjs and has no listener of its own', () => {
     const source = readFileSync(DEV, 'utf8');
-    expect(source).toMatch(/import\s*\{[^}]*\bisVrij\b[^}]*\}\s*from\s*'\.\/poorten\.mjs'/);
+    expect(source).toMatch(/import\s*\{[^}]*\bisFree\b[^}]*\}\s*from\s*'\.\/poorten\.mjs'/);
     expect(source).not.toContain('.listen(');
     expect(source).not.toContain('createServer');
   });

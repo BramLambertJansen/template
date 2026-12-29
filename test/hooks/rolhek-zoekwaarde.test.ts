@@ -72,8 +72,8 @@ describe('rolhek-herstel/AC-1: search query of the reviewer', () => {
     expect(verdict(command).result).not.toBe('deny');
   });
 
-  test('rolhek-herstel/AC-1: zoekScopeFout is a shared check on words', () => {
-    const check: unknown = Reflect.get(roleGate, 'zoekScopeFout');
+  test('rolhek-herstel/AC-1: searchScopeError is a shared check on words', () => {
+    const check: unknown = Reflect.get(roleGate, 'searchScopeError');
     expect(typeof check).toBe('function');
     if (typeof check !== 'function') return;
     const error = (words: string[]): unknown => Reflect.apply(check, undefined, [words]);
@@ -108,7 +108,7 @@ const BUILD: readonly FormBuild[] = [
 const formName = (form: string): string => form;
 
 function searchForms(): readonly string[] {
-  const forms: unknown = Reflect.get(roleGate, 'ZOEKVORMEN');
+  const forms: unknown = Reflect.get(roleGate, 'SEARCH_FORMS');
   if (!Array.isArray(forms)) return [];
   return forms.map((form: unknown) => (typeof form === 'string' ? form : JSON.stringify(form)));
 }

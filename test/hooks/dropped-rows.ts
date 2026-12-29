@@ -10,6 +10,48 @@ import ts from 'typescript';
 import { z } from 'zod';
 import type { ComparisonBase } from '../../scripts/kit/basis.mjs';
 
+/**
+ * The Dutch names on a base from before the conversion to English (spec english-conversion-identifiers), of the corpora
+ * and of the fields of their rows. Both sides read through this list, so a rename drops no row and hides no dropped one.
+ */
+const FORMER_CORPORA: ReadonlyMap<string, string> = new Map([
+  ['BASISSEN', 'BASES'],
+  ['TOEGESTAAN', 'PERMITTED'],
+  ['COMMENTAAR_RIJEN', 'COMMENT_ROWS'],
+  ['PADCORPUS', 'PATH_CORPUS'],
+]);
+const FORMER_FIELDS: ReadonlyMap<string, string> = new Map([
+  ['achteraf', 'afterwards'],
+  ['alsVeranderd', 'asChanged'],
+  ['bestanden', 'files'],
+  ['bron', 'source'],
+  ['commando', 'command'],
+  ['gecommit', 'committed'],
+  ['gevolgd', 'followed'],
+  ['lijsten', 'lists'],
+  ['maak', 'make'],
+  ['mappen', 'dirs'],
+  ['na', 'after'],
+  ['naam', 'name'],
+  ['netwerkvormen', 'networkForms'],
+  ['reden', 'reason'],
+  ['regel', 'line'],
+  ['rol', 'role'],
+  ['rollen', 'roles'],
+  ['tekst', 'text'],
+  ['uitkomst', 'outcome'],
+  ['voor', 'before'],
+]);
+
+/** A row with the fields under their English names, at every depth; the values stay as they are. */
+function withEnglishFields(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(withEnglishFields);
+  if (typeof value !== 'object' || value === null) return value;
+  return Object.fromEntries(
+    Object.entries(value).map(([name, field]) => [FORMER_FIELDS.get(name) ?? name, withEnglishFields(field)]),
+  );
+}
+
 /** Ends every finding: how the owner approves a drop. */
 export const HINT: string =
   'one line per dropped row in test/hooks/dropped-rows.json, landed by the owner (spec rolhek-leerpunten/AC-13)';
@@ -49,10 +91,16 @@ export function gitIn(root: string): Git {
 // ---------- AC-13 ----------
 
 const ENTRY = z.strictObject({
-  corpus: z.string().regex(/^(BASISSEN|TOEGESTAAN|COMMENTAAR_RIJEN|PADCORPUS|HARD_CORE|ORDINARY|guard\.test\.ts:.+)$/),
+  corpus: z.string().regex(/^(BASES|PERMITTED|COMMENT_ROWS|PATH_CORPUS|HARD_CORE|ORDINARY|guard\.test\.ts:.+)$/),
   row: z.string(),
   reason: z.string().min(1),
 });
+
+/** An entry with its corpus under the English name: the list on an older base has the Dutch one. */
+function withEnglishCorpus(item: unknown): unknown {
+  if (typeof item !== 'object' || item === null || !('corpus' in item) || typeof item.corpus !== 'string') return item;
+  return { ...item, corpus: FORMER_CORPORA.get(item.corpus) ?? item.corpus };
+}
 
 function parseList(text: string | null): { entries: z.infer<typeof ENTRY>[]; errors: string[] } {
   const bad = (why: string) => ({ entries: [], errors: [`dropped-rows.json ${why}`] });
@@ -64,7 +112,7 @@ function parseList(text: string | null): { entries: z.infer<typeof ENTRY>[]; err
     return bad(`is no JSON: ${String(error)}`);
   }
   if (!Array.isArray(list)) return bad('is no list');
-  const results = list.map((item: unknown) => ENTRY.safeParse(item));
+  const results = list.map((item: unknown) => ENTRY.safeParse(withEnglishCorpus(item)));
   return {
     entries: results.flatMap((result) => (result.success ? [result.data] : [])),
     errors: results.flatMap((result, index) =>
@@ -98,8 +146,8 @@ export function newApprovals(
 
 /** Fields that do not shape the ctx of a row. */
 const IGNORED = new Set([
-  ...['bron', 'regel', 'naam', 'reden', 'rol', 'rollen', 'uitkomst'],
-  ...['na', 'tmp', 'achteraf', 'alsVeranderd'],
+  ...['source', 'line', 'name', 'reason', 'role', 'roles', 'outcome'],
+  ...['after', 'tmp', 'afterwards', 'asChanged'],
 ]);
 
 const sortKeys = (_key: string, value: unknown): unknown =>
@@ -107,19 +155,24 @@ const sortKeys = (_key: string, value: unknown): unknown =>
     ? Object.fromEntries(Object.entries(value).sort(([a], [b]) => a.localeCompare(b)))
     : value;
 
-function readRow(row: unknown): { readonly text: string; readonly identity: string } {
+/** The hard core lists give per row the reason for a difference between the guards: there it is part of the row. */
+const WITH_REASON = new Set(['HARD_CORE', 'ORDINARY']);
+const ignored = (corpus: string, field: string): boolean =>
+  IGNORED.has(field) && !(field === 'reason' && WITH_REASON.has(corpus));
+
+function readRow(corpus: string, row: unknown): { readonly text: string; readonly identity: string } {
   if (typeof row !== 'object' || row === null) return { text: String(row), identity: JSON.stringify(row) };
   const fields = new Map<string, unknown>(Object.entries(row));
-  const identity = JSON.stringify(Object.fromEntries([...fields].filter(([name]) => !IGNORED.has(name))), sortKeys);
-  const text = fields.get('commando') ?? fields.get('tekst');
+  const identity = JSON.stringify(Object.fromEntries([...fields].filter(([name]) => !ignored(corpus, name))), sortKeys);
+  const text = fields.get('command') ?? fields.get('text');
   return { text: typeof text === 'string' ? text : identity, identity };
 }
 
 /** Per text how many rows of `base` are not in `now`. */
-function droppedPerText(base: readonly unknown[], now: readonly unknown[]): Map<string, number> {
-  const left = now.map((row) => readRow(row).identity);
+function droppedPerText(corpus: string, base: readonly unknown[], now: readonly unknown[]): Map<string, number> {
+  const left = now.map((row) => readRow(corpus, row).identity);
   const dropped = new Map<string, number>();
-  for (const { text, identity } of base.map(readRow)) {
+  for (const { text, identity } of base.map((row) => readRow(corpus, row))) {
     const found = left.indexOf(identity);
     if (found === -1) dropped.set(text, (dropped.get(text) ?? 0) + 1);
     else left.splice(found, 1);
@@ -130,7 +183,7 @@ function droppedPerText(base: readonly unknown[], now: readonly unknown[]): Map<
 /** The rows that occur less often than on the base and that the new approvals do not cover (AC-14). */
 export function vanishedRows(base: Corpora, now: Corpora, approvals: readonly NewApproval[]): Vanished[] {
   return Object.entries(base).flatMap(([corpus, rows]) =>
-    [...droppedPerText(rows, now[corpus] ?? [])].flatMap(([row, dropped]) => {
+    [...droppedPerText(corpus, rows, now[corpus] ?? [])].flatMap(([row, dropped]) => {
       const approved = approvals
         .filter((given) => given.corpus === corpus && given.row === row)
         .reduce((sum, given) => sum + given.approved, 0);
@@ -201,9 +254,9 @@ export function baseFile(
 
 const HOOKS = 'test/hooks';
 const CORPUS_MODULES: readonly (readonly [string, readonly string[]])[] = [
-  [`${HOOKS}/rolhek-aanvalscorpus.ts`, ['BASISSEN', 'TOEGESTAAN']],
-  [`${HOOKS}/shell-commentaar-rijen.ts`, ['COMMENTAAR_RIJEN']],
-  [`${HOOKS}/rolhek-padcorpus.ts`, ['PADCORPUS']],
+  [`${HOOKS}/rolhek-aanvalscorpus.ts`, ['BASES', 'PERMITTED']],
+  [`${HOOKS}/shell-commentaar-rijen.ts`, ['COMMENT_ROWS']],
+  [`${HOOKS}/rolhek-padcorpus.ts`, ['PATH_CORPUS']],
   [`${HOOKS}/hard-core-rows.ts`, ['HARD_CORE', 'ORDINARY']],
 ];
 
@@ -241,13 +294,15 @@ async function importModule(
   try {
     const loaded: unknown = await import(/* @vite-ignore */ url);
     const exported = new Map<string, unknown>(
-      typeof loaded === 'object' && loaded !== null ? Object.entries(loaded) : [],
+      typeof loaded === 'object' && loaded !== null
+        ? Object.entries(loaded).map(([name, value]) => [FORMER_CORPORA.get(name) ?? name, value])
+        : [],
     );
     const corpora: Record<string, readonly unknown[]> = {};
     const causes: string[] = [];
     for (const name of names) {
       const rows = exported.get(name);
-      if (Array.isArray(rows)) corpora[name] = rows;
+      if (Array.isArray(rows)) corpora[name] = rows.map(withEnglishFields);
       else causes.push(`${url}: the export ${name} is no list`);
     }
     return { corpora, causes };

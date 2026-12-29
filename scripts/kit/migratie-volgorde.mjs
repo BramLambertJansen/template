@@ -51,7 +51,10 @@ export function orderRenames(root = '.', base = BASE) {
     .filter((number) => number !== undefined);
   const highest = Math.max(...versions);
   if (highest + parent.length > HIGHEST) throw new Error(`no version free after ${String(highest)} in ${DIR}`);
-  return parent.map((from, i) => ({ from, to: `${String(highest + i + 1).padStart(14, '0')}${from.slice(14)}` }));
+  return parent.map((from, i) => ({
+    from,
+    to: `${String(highest + i + 1).padStart(14, '0')}${from.slice(14)}`,
+  }));
 }
 
 function main() {

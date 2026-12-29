@@ -32,7 +32,7 @@ const SPEC_OPEN = ['voorstel', 'goedgekeurd'];
  */
 export function adrOverview(list, all, reserved = []) {
   const next = nextAdr([...list, ...reserved.map((number) => ({ number }))]);
-  if (all) return { list: list, next };
+  if (all) return { list, next };
   const accepted = list.filter((adr) => adr.status === 'geaccepteerd');
   const newest = new Set([...accepted].sort((a, b) => Number(b.number) - Number(a.number)).slice(0, ADR_SHOWN));
   const historical = list.filter((adr) => isHistorical(adr.status)).length;
@@ -101,7 +101,7 @@ export function perMap(parts) {
   for (const { map, overview } of parts) {
     if (Array.isArray(overview)) out[map] = overview;
     else if (typeof overview === 'object' && overview !== null)
-      for (const [key, value] of Object.entries(overview)) out[key === 'lijst' ? map : `${key} ${map}`] = value;
+      for (const [key, value] of Object.entries(overview)) out[key === 'list' ? map : `${key} ${map}`] = value;
   }
   return out;
 }

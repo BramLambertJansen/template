@@ -28,8 +28,8 @@ function unique(list: readonly string[]): boolean {
   return new Set(list).size === list.length;
 }
 
-describe('ci-in-delen/AC-1: the shards cover exactly snelleGates()', () => {
-  test('ci-in-delen/AC-1 the union is snelleGates(), every gate in exactly one shard except test:unit', () => {
+describe('ci-in-delen/AC-1: the shards cover exactly fastGates()', () => {
+  test('ci-in-delen/AC-1 the union is fastGates(), every gate in exactly one shard except test:unit', () => {
     const parts = PARTS.map((name) => part(name));
     const scripts = parts.flatMap((d) => d?.scripts ?? []);
 
@@ -51,7 +51,7 @@ describe('ci-in-delen/AC-1: the shards cover exactly snelleGates()', () => {
     // shard names and the choice still come from gate-fast.mjs. What each part runs: old-app-route-removed/AC-6.
     const names = /import \{([^}]*)\} from '\.\/gate-fast\.mjs';/.exec(source)?.[1] ?? '';
     expect(names.split(',').map((name) => name.trim())).toEqual(
-      expect.arrayContaining(['DELEN', 'deel', 'deelUitArgs']),
+      expect.arrayContaining(['PARTS', 'part', 'partFromArgs']),
     );
   });
 });
@@ -249,15 +249,15 @@ function runPart(name: string, scripts: Record<string, string>) {
   writeFileSync(
     driver,
     [
-      `import { draaiProef } from ${JSON.stringify(CHECK)};`,
-      `import { deel } from ${JSON.stringify(path.join(ROOT, 'scripts/kit/gate-fast.mjs'))};`,
-      'const [bron, naam] = process.argv.slice(2);',
-      "const d = deel(naam, ['lint', 'test:unit']);",
-      'process.exitCode = await draaiProef(bron, d.scripts, {',
-      '  genereer: async () => {},',
-      '  naam: `check:new-resource (${naam})`,',
-      "  onderwerp: 'time-entries',",
-      '  deel: naam,',
+      `import { runTrial } from ${JSON.stringify(CHECK)};`,
+      `import { part } from ${JSON.stringify(path.join(ROOT, 'scripts/kit/gate-fast.mjs'))};`,
+      'const [source, name] = process.argv.slice(2);',
+      "const d = part(name, ['lint', 'test:unit']);",
+      'process.exitCode = await runTrial(source, d.scripts, {',
+      '  generate: async () => {},',
+      '  name: `check:new-resource (${name})`,',
+      "  subject: 'time-entries',",
+      '  part: name,',
       '  args: d.args,',
       '});',
       '',

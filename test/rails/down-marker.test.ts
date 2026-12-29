@@ -43,7 +43,7 @@ const none = (testCase: string, marking: string): TestCase => ({
 const positive = (
   testCase: string,
   marking: string,
-  deviating: Partial<Pick<TestCase, 'einde' | 'regel'>> = {},
+  deviating: Partial<Pick<TestCase, 'end' | 'line'>> = {},
 ): TestCase => ({
   testCase,
   marking,
@@ -72,9 +72,9 @@ const CASES: TestCase[] = [
   positive('a trailing space', '-- migrate:down '),
   positive('a trailing tab', '-- migrate:down\t'),
   positive('an option', '-- migrate:down transaction:false'),
-  positive('CRLF line breaks', '-- migrate:down', { einde: '\r\n' }),
+  positive('CRLF line breaks', '-- migrate:down', { end: '\r\n' }),
   positive('no space after --', '--migrate:down'),
-  positive('-- and migrate:down on two lines', '--\nmigrate:down', { regel: 4 }),
+  positive('-- and migrate:down on two lines', '--\nmigrate:down', { line: 4 }),
 ];
 
 const sqlWith = ({ marking, end }: TestCase, statement: string): string =>

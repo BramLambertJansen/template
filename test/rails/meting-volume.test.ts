@@ -44,8 +44,8 @@ test('meting-volume AC-1: --pr-tabel does not crash on 150.000 events over 150 s
   expect(result.stderr).not.toMatch(/Maximum call stack|RangeError/);
   expect(result.status).toBe(0);
   const data: unknown = JSON.parse(result.stdout);
-  expect(field(data, 'prTabel', 'doorlooptijd')).toBe(149_999);
-  expect(field(data, 'prTabel', 'reviewrondes')).toBe(0);
+  expect(field(data, 'prTable', 'leadTime')).toBe(149_999);
+  expect(field(data, 'prTable', 'reviewRounds')).toBe(0);
 });
 
 test('meting-volume AC-2: one session with 40.000 events is processed linearly', () => {
@@ -64,8 +64,8 @@ test('meting-volume AC-2: one session with 40.000 events is processed linearly',
 
   expect(result.status).toBe(0);
   const data: unknown = JSON.parse(result.stdout);
-  expect(field(data, 'sessies', 'large', 'beurten')).toBe(40_000);
-  expect(field(data, 'sessies', 'large', 'branches', BRANCH, 'beurten')).toBe(40_000);
+  expect(field(data, 'sessions', 'large', 'turns')).toBe(40_000);
+  expect(field(data, 'sessions', 'large', 'branches', BRANCH, 'turns')).toBe(40_000);
   expect(ms).toBeLessThan(3000);
 });
 
@@ -96,7 +96,7 @@ test('meting-volume AC-3: mixed events give unchanged counts per session and bra
   expect(result.status).toBe(0);
   const data: unknown = JSON.parse(result.stdout);
   // CHANGED (spec agents-leveren, PR-1): the counts per role are next to refusalsPerKey; the rest is the same.
-  expect(field(data, 'sessies', 'sessie')).toEqual({
+  expect(field(data, 'sessions', 'sessie')).toEqual({
     prompts: 2,
     promptsPerKey: { 'git push': 1, Edit: 1 },
     promptsPerMode: { default: 1, plan: 1 },

@@ -20,7 +20,7 @@ export async function loadCombined(): Promise<(raw: unknown, app: unknown) => Re
   const fn = await exportOf(
     () => import('../../rails/hooks/lib/padtabel.mjs'),
     'rails/hooks/lib/padtabel.mjs',
-    'samengevoegd',
+    'combined',
   );
   return (raw, app) => object(fn(raw, app));
 }
@@ -58,7 +58,7 @@ export async function loadTrustedTextOptional(): Promise<(root: string, sha: str
   const fn = await exportOf(
     () => import('../../rails/hooks/lib/objecten.mjs'),
     'rails/hooks/lib/objecten.mjs',
-    'vertrouwdeTekstOptioneel',
+    'trustedTextOptional',
   );
   return (root, sha, path) => optional(fn(root, sha, path));
 }
@@ -67,8 +67,8 @@ export async function loadTrustedTextOptional(): Promise<(root: string, sha: str
 export function optional(value: unknown): Optional {
   if (typeof value === 'string') return value;
   const keys = typeof value === 'object' && value !== null ? Object.entries(value) : [];
-  if (keys.length === 1 && keys[0]?.[0] === 'afwezig' && keys[0][1] === true) return { absent: true };
-  return expect.fail(`expected a string or { afwezig: true }, got ${JSON.stringify(value)}`);
+  if (keys.length === 1 && keys[0]?.[0] === 'absent' && keys[0][1] === true) return { absent: true };
+  return expect.fail(`expected a string or { absent: true }, got ${JSON.stringify(value)}`);
 }
 
 /** The app file from the spec (AC-1): a payment module with voorReview and besluit-pr. */

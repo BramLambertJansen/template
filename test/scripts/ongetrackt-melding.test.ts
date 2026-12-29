@@ -48,15 +48,15 @@ describe('ongetrackt-melding', () => {
     if (dir) rmSync(dir, { recursive: true, force: true });
   });
 
-  test('ratchet meldingen has the key ongetrackt', () => {
-    expect(Object.keys(messages)).toContain('ongetrackt');
+  test('ratchet meldingen has the key untracked', () => {
+    expect(Object.keys(messages)).toContain('untracked');
   });
 
   test('ratchet: one notice with untracked, every counted path and git add; files that do not count are left out', async () => {
     dir = makeRepo(true);
     process.chdir(dir);
-    expect(Object.keys(messages)).toContain('ongetrackt');
-    const run = Object.entries(messages).find(([name]) => name === 'ongetrackt')?.[1];
+    expect(Object.keys(messages)).toContain('untracked');
+    const run = Object.entries(messages).find(([name]) => name === 'untracked')?.[1];
     expect(run).toBeTypeOf('function');
 
     const lines = (await run?.()) ?? [];
@@ -72,8 +72,8 @@ describe('ongetrackt-melding', () => {
   test('ratchet: without untracked counted files an empty list', async () => {
     dir = makeRepo(false);
     process.chdir(dir);
-    expect(Object.keys(messages)).toContain('ongetrackt');
-    const run = Object.entries(messages).find(([name]) => name === 'ongetrackt')?.[1];
+    expect(Object.keys(messages)).toContain('untracked');
+    const run = Object.entries(messages).find(([name]) => name === 'untracked')?.[1];
     expect(run).toBeTypeOf('function');
 
     expect(await run?.()).toStrictEqual([]);
@@ -102,7 +102,7 @@ describe('ongetrackt-melding', () => {
     write(dir, 'test/scripts/has space.test.ts', 'x\n');
     for (let i = 0; i < 11; i += 1) write(dir, `test/scripts/n${String(i).padStart(2, '0')}.test.ts`, 'x\n');
     process.chdir(dir);
-    const run = Object.entries(messages).find(([name]) => name === 'ongetrackt')?.[1];
+    const run = Object.entries(messages).find(([name]) => name === 'untracked')?.[1];
 
     const message = (await run?.())?.[0] ?? '';
 

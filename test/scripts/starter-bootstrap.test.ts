@@ -90,7 +90,7 @@ describe('the setup script of the starter checks the Claude Code version', () =>
   });
 
   // Loaded dynamically: an app has no rails/ folder.
-  test('the minimum in the starter bootstrap equals MIN_CLAUDE_VERSIE', async () => {
+  test('the minimum in the starter bootstrap equals MIN_CLAUDE_VERSION', async () => {
     if (!inTemplate(REPO)) return;
     const { MIN_CLAUDE_VERSION } = await import('../../rails/hooks/lib/claude-versie.mjs');
     const script = readFileSync(path.join(REPO, 'starter/scripts/bootstrap.sh'), 'utf8');

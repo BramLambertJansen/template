@@ -163,7 +163,7 @@ describe('B5: another number in the heading is a4, also with a revision line', (
   });
 });
 
-describe('B4: A4_MELDING names the new rule', () => {
+describe('B4: A4_MESSAGE names the new rule', () => {
   test.each([
     ['decision PR', /decision PR/i],
     ['revision line', /revision line/i],

@@ -677,10 +677,10 @@ export async function plan(root, name, options = {}) {
   ]);
   const raw = { ...buildFiles(root, n, options.now ?? new Date()), ...Object.fromEntries(extra) };
   const files = await Promise.all(
-    Object.entries(raw).map(async ([filePath, { inhoud, nieuw }]) => ({
+    Object.entries(raw).map(async ([filePath, { content, fresh }]) => ({
       filePath,
-      content: await formatted(root, filePath, inhoud),
-      fresh: nieuw,
+      content: await formatted(root, filePath, content),
+      fresh,
     })),
   );
   const gates = await Promise.all(

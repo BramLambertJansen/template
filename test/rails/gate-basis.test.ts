@@ -42,8 +42,8 @@ async function loadBase(): Promise<Compare> {
     await import(pathToFileURL(BASE_MODULE).href),
     'dynamic import; the shape is in Vergelijk',
   );
-  expect(typeof mod['vergelijkingsbasis'], 'basis.mjs does not export vergelijkingsbasis').toBe('function');
-  return unsafeCast<Compare>(mod['vergelijkingsbasis'], 'shape checked above (spec gate-basis, Ontwerp)');
+  expect(typeof mod['comparisonBase'], 'basis.mjs does not export comparisonBase').toBe('function');
+  return unsafeCast<Compare>(mod['comparisonBase'], 'shape checked above (spec gate-basis, Ontwerp)');
 }
 
 async function compare(dir: string, base?: string): Promise<Outcome> {
@@ -126,7 +126,7 @@ describe('gate-basis/AC-1: a branch with its own commits compares with the merge
     return { dir, mergeBase: shas[1] ?? '', head };
   }
 
-  test('gate-basis/AC-1: basis is the merge base, opMain false and fout null', async () => {
+  test('gate-basis/AC-1: baseRef is the merge base, opMain false and fout null', async () => {
     const { dir, mergeBase, head } = branchWithOwnCommit();
     expect(mergeBase).not.toBe(head);
     expect(await compare(dir)).toStrictEqual({ baseRef: mergeBase, opMain: false, error: null });
@@ -351,7 +351,7 @@ describe('gate-basis/AC-5: without origin/main pnpm ratchet is red, locally and 
 
   test('gate-basis/AC-5: acToetsMeldingen no longer exists in ac-toets.mjs', async () => {
     const mod = await loadKit('ac-toets.mjs');
-    expect(typeof mod['acToetsUitGit']).toBe('function');
+    expect(typeof mod['acChecksFromGit']).toBe('function');
     expect(mod['acToetsMeldingen']).toBeUndefined();
   });
 });
@@ -388,8 +388,8 @@ describe(
     async function acCheckKeys(dir: string): Promise<string[]> {
       const mod = await loadKit('ac-toets.mjs');
       const fn = unsafeCast<(root: string) => { key: string }[]>(
-        mod['acToetsUitGit'],
-        'acToetsUitGit(root): Violation[] (spec gate-basis: no inCi anymore)',
+        mod['acChecksFromGit'],
+        'acChecksFromGit(root): Violation[] (spec gate-basis: no inCi anymore)',
       );
       return fn(dir).map(({ key }) => key);
     }
@@ -470,26 +470,26 @@ describe('gate-basis/AC-7: no gate calls git merge-base itself', () => {
   ];
   const read = (name: string) => readFileSync(path.join(ROOT, 'scripts/kit', name), 'utf8');
   // Directly from basis.mjs, or through `baseOf` from leesbudget.mjs (which itself imports comparisonBase).
-  const DIRECT = /import\s[^;]*\bvergelijkingsbasis\b[^;]*from\s+'\.\/basis\.mjs'/;
-  const VIA_BASE_OF = /import\s[^;]*\bbasisVan\b[^;]*from\s+'\.\/leesbudget\.mjs'/;
+  const DIRECT = /import\s[^;]*\bcomparisonBase\b[^;]*from\s+'\.\/basis\.mjs'/;
+  const VIA_BASE_OF = /import\s[^;]*\bbaseOf\b[^;]*from\s+'\.\/leesbudget\.mjs'/;
 
   test.each(GATES)("gate-basis/AC-7: %s passes no 'merge-base' as an argument to git", (name) => {
     expect(read(name)).not.toContain("['merge-base'");
   });
 
   test.each(GATES)(
-    'gate-basis/AC-7: %s imports vergelijkingsbasis (directly or through basisVan from leesbudget.mjs)',
+    'gate-basis/AC-7: %s imports comparisonBase (directly or through baseOf from leesbudget.mjs)',
     (name) => {
       const text = read(name);
       const direct = DIRECT.test(text);
       const via = name !== 'leesbudget.mjs' && VIA_BASE_OF.test(text);
-      expect(direct || via, `${name} does not import vergelijkingsbasis`).toBe(true);
+      expect(direct || via, `${name} does not import comparisonBase`).toBe(true);
     },
   );
 
-  test('gate-basis/AC-7: leesbudget.mjs imports vergelijkingsbasis itself and exports basisVan for ac-dekking and check-docs', () => {
+  test('gate-basis/AC-7: leesbudget.mjs imports comparisonBase itself and exports baseOf for ac-dekking and check-docs', () => {
     expect(read('leesbudget.mjs')).toMatch(DIRECT);
-    expect(read('leesbudget.mjs')).toMatch(/export function basisVan\b/);
+    expect(read('leesbudget.mjs')).toMatch(/export function baseOf\b/);
   });
 
   test('gate-basis/AC-7: basis.mjs is the only place with the git merge-base (and exists)', () => {

@@ -3496,7 +3496,7 @@ export const PATH_CORPUS: readonly Row[] = [
 // (A function instead of separate constants: `PADCORPUS` calls it before this place is initialised.)
 function readRows(): readonly Row[] {
   const sedBase = "sed -n '1,20p' docs/framework.md";
-  const reviewer = (command: string, outcome: Outcome, files: Row['bestanden'] = {}): Row => ({
+  const reviewer = (command: string, outcome: Outcome, files: Row['files'] = {}): Row => ({
     source: 'rolhek-lezen/AC-11',
     command,
     role: 'reviewer',

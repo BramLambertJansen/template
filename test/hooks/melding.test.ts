@@ -17,7 +17,7 @@ function env(env: Record<string, string | undefined>, has: (program: string) => 
   return { env, has };
 }
 
-describe('meldingOpdracht', () => {
+describe('messageCommand', () => {
   test('KIT_MELDING=uit: no notification, not under WSL either', () => {
     expect(messageCommand({}, env({ KIT_MELDING: 'uit', WSL_DISTRO_NAME: 'Ubuntu' }, always))).toBeNull();
   });
@@ -45,7 +45,7 @@ describe('meldingOpdracht', () => {
     const title = "'; Remove-Item -Recurse C:\\ ; '";
     const text = '$(Start-Process calc) `whoami` "; exit';
     const plain = messageCommand({ title: 'a', message: 'b' }, env({ WSL_DISTRO_NAME: 'Ubuntu' }));
-    const hostile = messageCommand({ title: title, message: text }, env({ WSL_DISTRO_NAME: 'Ubuntu' }));
+    const hostile = messageCommand({ title, message: text }, env({ WSL_DISTRO_NAME: 'Ubuntu' }));
 
     expect(hostile?.args).toStrictEqual(plain?.args);
     expect(hostile?.args.join(' ')).not.toContain('Remove-Item');

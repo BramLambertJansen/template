@@ -154,9 +154,9 @@ describe('guard-shrink: the line and its rows', () => {
     ]);
   });
 
-  test('guard-shrink/AC-4: a file taken out of VLOER_EIGEN in floor.mjs keeps its row, read from the base text', () => {
+  test('guard-shrink/AC-4: a file taken out of FLOOR_OWN in floor.mjs keeps its row, read from the base text', () => {
     const own = (files: string[]) =>
-      `export const VLOER_EIGEN = Object.freeze([\n${files.map((file) => `  '${file}',\n`).join('')}]);\n`;
+      `export const FLOOR_OWN = Object.freeze([\n${files.map((file) => `  '${file}',\n`).join('')}]);\n`;
     const registry = (keys: string[]) =>
       `export const RESOURCES = {\n${keys.map((key) => `  '${key}': { scope: 'own' },\n`).join('')}};\n`;
     // `test/extra-corpus.ts` is not in VLOER_EIGEN of the running script: only the base text of floor.mjs names it.
@@ -203,8 +203,8 @@ describe('guard-shrink: unreadable floor lists', () => {
   });
 
   test.each([
-    ['without an array VLOER_EIGEN', 'export const OTHER = 1;\n'],
-    ['with an element that is no string literal', "const X = 'x';\nexport const VLOER_EIGEN = Object.freeze([X]);\n"],
+    ['without an array FLOOR_OWN', 'export const OTHER = 1;\n'],
+    ['with an element that is no string literal', "const X = 'x';\nexport const FLOOR_OWN = Object.freeze([X]);\n"],
   ])('guard-shrink/AC-5: floor.mjs %s makes the list at the base unreadable', (_name, floor) => {
     const repo = makeRepo({
       'scripts/kit/floor.mjs': floor,
@@ -528,7 +528,7 @@ describe('guard-shrink: base, order, answers', () => {
     const floor = (outcomes: string[]) =>
       [
         `export const FLOOR_OUTCOMES = Object.freeze(${JSON.stringify(outcomes)});`,
-        "export const VLOER_EIGEN = Object.freeze(['.kit/floor.json']);",
+        "export const FLOOR_OWN = Object.freeze(['.kit/floor.json']);",
         '',
       ].join('\n');
     const base = FLOOR_OUTCOMES.slice(0, 8);

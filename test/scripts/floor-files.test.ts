@@ -63,16 +63,16 @@ function fromFloor(file: string): string[] {
 }
 
 describe('minimum-route/AC-4: floor.mjs holds the floor files', () => {
-  test('minimum-route/AC-4: VLOER_EIGEN is the own files, route.mjs included, and floor.mjs has no import', () => {
+  test('minimum-route/AC-4: FLOOR_OWN is the own files, route.mjs included, and floor.mjs has no import', () => {
     expect([...FLOOR_OWN].sort()).toStrictEqual([...OWN].sort());
     expect(loads('floor.mjs')).toStrictEqual([]);
   });
 
-  test('minimum-route/AC-4: KERN_BESTANDEN is the two lefthook files', () => {
+  test('minimum-route/AC-4: CORE_FILES is the two lefthook files', () => {
     expect([...CORE_FILES].sort()).toStrictEqual(['lefthook-local.yml', 'lefthook.yml']);
   });
 
-  test('minimum-route/AC-4: vloerBestanden adds the files of the list to the own files', () => {
+  test('minimum-route/AC-4: floorFiles adds the files of the list to the own files', () => {
     const list = {
       $comment: 'x',
       outcomes: Object.fromEntries(
@@ -89,19 +89,17 @@ describe('minimum-route/AC-4: floor.mjs holds the floor files', () => {
   test.each([
     ['null', null],
     ['of the wrong shape', { outcomes: 'x' }],
-  ])('minimum-route/AC-4: vloerBestanden throws on a list that is %s', (_name, list) => {
+  ])('minimum-route/AC-4: floorFiles throws on a list that is %s', (_name, list) => {
     expect(() => floorFiles(list)).toThrow(/floor list/);
   });
 
   test('minimum-route/AC-4: pr-merge.mjs uses them from floor.mjs, without a copy of its own', () => {
-    expect(fromFloor('pr-merge.mjs')).toEqual(expect.arrayContaining(['KERN_BESTANDEN', 'vloerBestanden']));
-    const copies = declared('pr-merge.mjs').filter((name) =>
-      ['VLOER_EIGEN', 'KERN_BESTANDEN', 'vloerBestanden'].includes(name),
-    );
+    expect(fromFloor('pr-merge.mjs')).toEqual(expect.arrayContaining(['CORE_FILES', 'floorFiles']));
+    const copies = declared('pr-merge.mjs').filter((name) => ['FLOOR_OWN', 'CORE_FILES', 'floorFiles'].includes(name));
     expect(copies).toStrictEqual([]);
   });
 
-  test('minimum-route/AC-4: hardeRedenen refuses scripts/kit/route.mjs as a floor file', () => {
+  test('minimum-route/AC-4: hardReasons refuses scripts/kit/route.mjs as a floor file', () => {
     expect(hardReasons([{ filename: 'scripts/kit/route.mjs', status: 'modified' }], FLOOR)).toStrictEqual([
       'touches a floor file (scripts/kit/route.mjs): the owner lands it',
     ]);

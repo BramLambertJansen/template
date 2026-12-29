@@ -35,8 +35,8 @@ function field(raw: unknown): Record<string, unknown> {
 }
 
 function command(tmp: string): { args: string[]; env: Record<string, string> } {
-  const f: unknown = typeof mod === 'object' && mod !== null ? Reflect.get(mod, 'worktreeInstallCommando') : undefined;
-  expect(typeof f, 'export worktreeInstallCommando').toBe('function');
+  const f: unknown = typeof mod === 'object' && mod !== null ? Reflect.get(mod, 'worktreeInstallCommand') : undefined;
+  expect(typeof f, 'export worktreeInstallCommand').toBe('function');
   if (typeof f !== 'function') return { args: [], env: {} };
   const raw = field(Reflect.apply(f, mod, [tmp]));
   const args = Array.isArray(raw['args']) ? raw['args'].filter((a): a is string => typeof a === 'string') : [];
@@ -140,7 +140,7 @@ function fixture() {
   return { dir, own, home, args, env: outputEnv };
 }
 
-describe('worktreeInstallCommando against the real pnpm', () => {
+describe('worktreeInstallCommand against the real pnpm', () => {
   test(
     'the args and env of the script are accepted by real pnpm; store under the own tmp directory, home stays empty',
     { timeout: TEST_TIMEOUT },

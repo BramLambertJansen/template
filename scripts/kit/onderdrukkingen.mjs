@@ -185,12 +185,26 @@ function fromGit(root) {
   const now = read(root, FILE);
   const configNow = read(root, CONFIG) ?? '';
   if (baseRef === null)
-    return { baseRef: undefined, error, now, changed: [], renamed: new Map(), config: { baseRef: '', now: configNow } };
+    return {
+      baseRef: undefined,
+      error,
+      now,
+      changed: [],
+      renamed: new Map(),
+      config: { baseRef: '', now: configNow },
+    };
   const changed = (git(root, ['diff', '--name-only', '-z', baseRef]) ?? '').split('\0').filter((f) => f !== '');
   const renamed = readRenames(git(root, ['diff', '-M', '--name-status', '-z', baseRef]) ?? '');
   // No config on the base: then nothing counts as introduced (AC-2), otherwise every rule would become a notice.
   const config = { baseRef: git(root, ['show', `${baseRef}:${CONFIG}`]) ?? configNow, now: configNow };
-  return { baseRef: git(root, ['show', `${baseRef}:${FILE}`]), error, now, changed, renamed, config };
+  return {
+    baseRef: git(root, ['show', `${baseRef}:${FILE}`]),
+    error,
+    now,
+    changed,
+    renamed,
+    config,
+  };
 }
 
 /**

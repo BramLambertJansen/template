@@ -35,7 +35,7 @@ function spec(status: string, extra: string[] = []): string {
 const NEW_MARKED = '- **demo/AC-2** (nog niet gebouwd) — Given more, then more.';
 const NEW_BARE = '- **demo/AC-2** — Given more, then more.';
 
-describe('specarchief-en-bouwvorm/AC-1: documentKind and isArchief know docs/specs/archief/', () => {
+describe('specarchief-en-bouwvorm/AC-1: documentKind and isArchive know docs/specs/archief/', () => {
   test('specarchief-en-bouwvorm/AC-1 docs/specs/archief/a.md is a spec in the archive', () => {
     expect([documentKind('docs/specs/archief/a.md'), isArchive('docs/specs/archief/a.md')]).toStrictEqual([
       'spec',

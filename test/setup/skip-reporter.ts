@@ -23,8 +23,8 @@ function reasonCage(modules: readonly TestModule[]): string | null {
     if (!PROJECTS.has(module.project.name)) continue;
     const kooi: unknown = Reflect.get(module.project.getProvidedContext(), 'kooi');
     if (typeof kooi !== 'object' || kooi === null) continue;
-    const message: unknown = Reflect.get(kooi, 'melding');
-    if (Reflect.get(kooi, 'soort') === 'start-niet' && typeof message === 'string') return message;
+    const message: unknown = Reflect.get(kooi, 'message');
+    if (Reflect.get(kooi, 'kind') === 'start-niet' && typeof message === 'string') return message;
   }
   return null;
 }

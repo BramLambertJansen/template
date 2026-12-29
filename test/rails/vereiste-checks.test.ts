@@ -64,7 +64,7 @@ function jobBlock(ci: string, name: string): string {
 }
 
 describe('vereiste-checks/AC-1: the registry follows requiredChecks', () => {
-  test('vereiste-checks/AC-1 gates.mjs exports vereisteChecks with exactly the checks from requiredChecks, in order', () => {
+  test('vereiste-checks/AC-1 gates.mjs exports requiredChecks with exactly the checks from requiredChecks, in order', () => {
     expect(register.requiredChecks).toBeDefined();
     expect(
       deviation(
@@ -82,9 +82,9 @@ describe('vereiste-checks/AC-1: the registry follows requiredChecks', () => {
     expect(deviation(mandatory, mandatory)).toStrictEqual([]);
   });
 
-  test('vereiste-checks/AC-1 every row has exactly the fields check, lokaal and alleenCi', () => {
+  test('vereiste-checks/AC-1 every row has exactly the fields check, lokaal and onlyCi', () => {
     expect(required.length).toBeGreaterThan(0);
-    for (const row of required) expect(Object.keys(row).toSorted()).toStrictEqual(['alleenCi', 'check', 'lokaal']);
+    for (const row of required) expect(Object.keys(row).toSorted()).toStrictEqual(['check', 'local', 'onlyCi']);
   });
 
   test('vereiste-checks/AC-1 every local command starts with pnpm <script> and that script is in package.json', () => {
@@ -143,7 +143,7 @@ describe('vereiste-checks/AC-1: the registry follows requiredChecks', () => {
     expect(resource).not.toContain('pnpm build');
   });
 
-  test('vereiste-checks/AC-1 jobBlok finds no step that is in another job', () => {
+  test('vereiste-checks/AC-1 jobBlock finds no step that is in another job', () => {
     expect(jobBlock('jobs:\n  a:\n    x: 1\n  b:\n    run: pnpm build\n', 'a')).not.toContain('pnpm build');
     expect(jobBlock('jobs:\n  a:\n    x: 1\n', 'does-not-exist')).toBe('');
   });
@@ -220,7 +220,7 @@ describe('vereiste-checks/AC-2: feiten.mjs gates', () => {
     const rows: unknown = typeof json === 'object' && json !== null && 'gates' in json ? json.gates : undefined;
     expect(Array.isArray(rows)).toBe(true);
     const list = Array.isArray(rows) ? unsafeCast<Record<string, unknown>[]>(rows, 'just checked as an array') : [];
-    const gateRows = list.filter((row) => row['soort'] !== 'vereist');
+    const gateRows = list.filter((row) => row['kind'] !== 'vereist');
     expect(gateRows).toStrictEqual(
       register.gates.map((gate) => ({
         script: `pnpm ${gate.script}`,
@@ -237,7 +237,7 @@ describe('vereiste-checks/AC-2: feiten.mjs gates', () => {
       }),
     );
     for (const row of requiredRows)
-      expect(Object.keys(row).toSorted()).toStrictEqual(['alleenCi', 'bewijs', 'check', 'lokaal', 'soort']);
+      expect(Object.keys(row).toSorted()).toStrictEqual(['check', 'evidence', 'kind', 'local', 'onlyCi']);
   });
 
   test('vereiste-checks/AC-2 the line form of the test itself: a missing registry row never equals a valid line', () => {

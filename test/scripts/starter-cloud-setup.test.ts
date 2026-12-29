@@ -36,7 +36,7 @@ function stub(dir: string, name: string, body: string) {
 }
 
 /** A folder with the script as an app has it, run once; `withMise` puts mise on PATH, otherwise curl has to bring it. */
-function run(extra: Record<string, string> = {}, { metMise = true } = {}) {
+function run(extra: Record<string, string> = {}, { withMise = true } = {}) {
   const root = mkdtempSync(path.join(tmpdir(), 'starter-cloud-setup-'));
   dirs.push(root);
   const [home, stubs, app] = ['home', 'stubs', 'app'].map((folder) => path.join(root, folder));
@@ -45,7 +45,7 @@ function run(extra: Record<string, string> = {}, { metMise = true } = {}) {
   cpSync(SCRIPT, path.join(app, 'scripts/cloud-setup.sh'));
   const log = path.join(root, 'log');
   writeFileSync(log, '');
-  if (metMise) stub(stubs, 'mise', MISE);
+  if (withMise) stub(stubs, 'mise', MISE);
   stub(
     stubs,
     'curl',
@@ -148,7 +148,7 @@ describe('the cloud setup script of the starter', () => {
 
   test('in an app without mise the script fetches the pinned mise from github.com, then runs mise trust, mise install, pnpm install --frozen-lockfile and lefthook install, in that order, and ends with exit 0', () => {
     if (!inTemplate(REPO)) return;
-    const { status, calls, home } = run({}, { metMise: false });
+    const { status, calls, home } = run({}, { withMise: false });
     const arch = process.arch === 'arm64' ? 'arm64' : 'x64';
     const pin = /^MISE_VERSION=(v[\d.]+)$/m.exec(readFileSync(path.join(REPO, 'scripts/cloud-setup.sh'), 'utf8'))?.[1];
 

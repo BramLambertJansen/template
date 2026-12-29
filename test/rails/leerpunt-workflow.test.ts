@@ -62,9 +62,9 @@ describe('leerlus-bewijs/AC-7 nothing closes, reopens or edits', () => {
     expect(write).toEqual([
       "POST 'graphql'",
       'POST `${issue}/labels`',
-      'DELETE `${issue}/labels/${encodeURIComponent(stap.label)}`',
+      'DELETE `${issue}/labels/${encodeURIComponent(step.label)}`',
       'POST `${issue}/comments`',
-      "PATCH `repos/${repo}/issues/comments/${String(veld(bestaand, 'id'))}`",
+      "PATCH `repos/${repo}/issues/comments/${String(fieldOf(existing, 'id'))}`",
     ]);
     expectAbsent(CHECK, /gh issue (close|reopen|edit)/, {
       recognizes: ['gh issue close 9', 'gh issue reopen', 'gh issue edit'],

@@ -41,7 +41,7 @@ const BASE = {
   parent: '/home',
 };
 
-describe('bewakingMelding (bewaking-zichtbaar/AC-1)', () => {
+describe('monitorMessage (bewaking-zichtbaar/AC-1)', () => {
   test('outside Claude Code: null, also when everything is missing', () => {
     expect(
       monitorMessage({ ...BASE, inClaudeCode: false, recentMeasurement: false, outsideWorktreeWritable: true }),
@@ -83,7 +83,7 @@ describe('bewakingMelding (bewaking-zichtbaar/AC-1)', () => {
   });
 });
 
-describe('bewakingMeldingIn (bewaking-zichtbaar/AC-2, bewaking-zichtbaar/AC-3)', () => {
+describe('monitorMessageIn (bewaking-zichtbaar/AC-2, bewaking-zichtbaar/AC-3)', () => {
   test('CLAUDECODE not 1: null without reading anything', () => {
     expect(
       monitorMessageIn('/does/not/exist', { CLAUDECODE: undefined, METING_DIR: '/does/not/exist' }, NOW),
@@ -260,9 +260,7 @@ describe('feiten.mjs (bewaking-zichtbaar/AC-4)', () => {
     const source = readFileSync(path.join(REPO, 'scripts/kit/feiten.mjs'), 'utf8');
 
     expect(source.indexOf("import('./bewaking.mjs')")).toBeGreaterThan(-1);
-    expect(source.indexOf("import('./bewaking.mjs')")).toBeLessThan(
-      source.indexOf('toolchainProbleemIn(fileURLToPath'),
-    );
+    expect(source.indexOf("import('./bewaking.mjs')")).toBeLessThan(source.indexOf('toolchainProblemIn(fileURLToPath'));
   });
 });
 
