@@ -22,6 +22,7 @@ import { createAppRouter } from '#web/lib/router.ts';
 
 // Spec ui-language, AC-7: the Dutch smoke test. The app is mocked to 'nl', so its copy and its zod schemas load Dutch,
 // and the screens get the Dutch set of core from the provider, as main.tsx does. The API is mocked here.
+// Template only (.kit/starter.json): an app has one language, and may write its own words over the sets.
 vi.mock('#shared/app.ts', async (importOriginal) => ({
   ...(await importOriginal<typeof import('#shared/app.ts')>()),
   APP_LANGUAGE: 'nl',

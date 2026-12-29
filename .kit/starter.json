@@ -215,7 +215,7 @@
     },
     {
       "path": "src",
-      "exclude": []
+      "exclude": ["src/web/ui-language-nl.test.tsx"]
     },
     {
       "path": "db",

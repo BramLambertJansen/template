@@ -316,7 +316,7 @@ layout component is invisible to it and it reports that as an error; give the ro
    spec [lijstpagina](template/specs/lijstpagina.md)); `new:resource` builds it from the templates, with the sort orders newest and oldest. Every sort order
    names in `cursorKeys` the maximum length of its key parts; `defineListSearch` fails at load time on a key that is too long, and the route
    builds the cursor with `search.encodeCursor` (`src/core/api/account/accounts.ts`).
-   A list with "Meer laden" is always `DataTable` with `loadMore`, inside `AsyncView` with `refresh`, so that a failed next
+   A list that loads more is always `DataTable` with `loadMore`, inside `AsyncView` with `refresh`, so that a failed next
    page leaves the loaded rows in place (shape: `src/web/features/files/files-page.tsx`, template `scripts/kit/templates/page.tsx.tmpl`;
    spec [resource-generator](template/specs/resource-generator.md)). The rows go through `uniqueById`, because `DataTable` rejects duplicate ids. A plain
    `Table` only for a fixed table without pagination or load button.

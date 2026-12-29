@@ -25,10 +25,13 @@ soort: gewijzigd
     invitations are sent in English.
   - Code of your own that imports `format`, `uiTexts`, `accountTexts`, `coreErrorTexts`, `validationTexts` or
     `mailTexts` from core gets the English one. In a component use `useFormat()` and `useUiTexts()`; elsewhere take the
-    set of `APP_LANGUAGE`. Screens made before 0.9.0, such as the files screen, import `format`.
+    set of `APP_LANGUAGE`. Every screen that `pnpm new:resource` made up to
+    and including 0.9.0 imports `format`, as does a files screen from before 0.9.0. Find them with
+    `git grep -n -F -e 'import { format' -- src/web`.
   - A test of your own that renders a core component without the provider and looks for a Dutch text: wrap it in the
     provider, or take the text from the set that it renders.
 - An app without `APP_LANGUAGE`, made before 0.9.0, needs the steps above before the update reaches `main`.
 - `<html lang>` in your own `src/web/index.html` is not changed by an update; the provider sets it on a running screen.
 - The advice to wait with `'en'` in a finished app is over. With `APP_LANGUAGE = 'en'`, write the texts in `src/web`
-  that are your own in English; the language files of the template come only with a new app.
+  that are your own in English; the language files of the template come only with a new app, and so do the English
+  word list `src/web/copy/word-list-en.test.ts` and its helper.

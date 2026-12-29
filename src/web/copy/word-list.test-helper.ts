@@ -40,16 +40,19 @@ export const ENGLISH: WordList = {
   ],
 };
 
-// Names of screens keep their own capital when a sentence or label mentions them ("Go to My account").
-const SCREEN_NAMES = ['My account'];
+// Names keep their own capital when a sentence or label mentions them ("Go to My account"). An app adds its own: a
+// product, a company, a day of the week.
+const NAMES = ['My account'];
 
 /** A capitalised word after the first one, in the same sentence: Title Case instead of sentence case. */
 function titleCase(entries: readonly Entry[]): string[] {
   return entries.flatMap(([path, text]) => {
-    const plain = SCREEN_NAMES.reduce((rest, name) => rest.replaceAll(` ${name}`, ''), text);
+    const plain = NAMES.reduce((rest, name) => rest.replaceAll(` ${name}`, ''), text);
     const words = plain.split(/[.?!:·]\s+/).flatMap((sentence) => sentence.trim().split(/\s+/).slice(1));
     const found = words.filter((word) => /^\p{Lu}\p{Ll}/u.test(word));
-    return found.map((word) => `${path}: "${word}" in "${text}" → sentence case`);
+    return found.map(
+      (word) => `${path}: "${word}" in "${text}" → sentence case, or a name for NAMES in word-list.test-helper.ts`,
+    );
   });
 }
 

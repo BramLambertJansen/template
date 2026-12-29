@@ -60,7 +60,7 @@ describe('ui-language/AC-8: the English word list', () => {
       'label: "e-mail" in "E-mail" → email',
       'sentence: "username" in "Your username is wrong." → email address',
       'button: "Submit" → "Send"',
-      'heading: "Account" in "Delete Account" → sentence case',
+      'heading: "Account" in "Delete Account" → sentence case, or a name for NAMES in word-list.test-helper.ts',
     ]);
   });
 });

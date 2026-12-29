@@ -41,7 +41,6 @@ const SEED_ACCOUNT_TESTS: Record<string, string> = {
   'src/web/session-switch-messages.test.tsx': 'the files screen after another user',
   'src/web/session-switch-unfinished.test.tsx': 'the layout after another user',
   'src/web/session-user-switch.test.tsx': 'the layout after another user',
-  'src/web/ui-language-nl.test.tsx': 'the account screens with the layout and texts of the app, in Dutch',
   'test/api/files-export.int.test.ts': 'the exporter of the files feature',
   'test/api/files.int.test.ts': 'the files routes of the app',
 };
