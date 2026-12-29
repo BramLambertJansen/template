@@ -1,5 +1,5 @@
 // Bytes of the mandatory reading path per scenario (V2 measuring): `pnpm leespad [--json] [--ref <git-ref>] [--basis <git-ref>]`.
-// Without --ref from the worktree, with --ref via `git show <ref>:<pad>`. A file that is not there counts 0 and is listed
+// Without --ref from the worktree, with --ref from git (`<ref>:<pad>`). A file that is not there counts 0 and is listed
 // in `missing`.
 // Of docs/framework.md only the text before the first `## ` heading counts, plus chapter 8 with 8a, 8b… (`chapterText`,
 // like `feiten.mjs hoofdstuk 8`); without §8 the whole file. Per scenario the facts output that the scenario files
@@ -347,15 +347,23 @@ async function reading(cwd, ref, files) {
     };
     return { read, reader: worktree };
   }
-  const read = gitReader(ref, cwd);
+  const show = gitReader(ref, cwd);
+  const { readAtCommit, treeAtBase } = await import('./ac-dekking.mjs');
+  // The documents in one git call. Any other path, and every path when that call fails, has its own `git show`.
+  const documents = readAtCommit(
+    cwd,
+    ref,
+    files.filter((p) => p.endsWith('.md') && !p.includes('\n')),
+  );
+  /** @param {string} filePath */
+  const read = (filePath) => documents?.get(filePath) ?? show(filePath);
   /** @param {string} map */
   const list = (map) =>
     files
       .filter((p) => p.startsWith(`${map}/`))
       .map((p) => p.slice(map.length + 1))
       .filter((name) => !name.includes('/'));
-  // The tree for the AC coverage of `feiten specs` (ADR 0104): test files, specs and ADRs in one `git cat-file --batch`.
-  const { treeAtBase } = await import('./ac-dekking.mjs');
+  // `boom` is the tree for the AC coverage of `feiten specs` (ADR 0104): test files, specs and ADRs at the ref.
   return {
     read,
     reader: { read: (filePath) => read(filePath)?.toString() ?? null, list, boom: () => treeAtBase(cwd, ref) },

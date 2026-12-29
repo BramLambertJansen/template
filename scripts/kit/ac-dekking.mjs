@@ -1,7 +1,6 @@
 // The git layer of the AC coverage (ADR 0104, spec gebouwd-zonder-nummer): the tree of the worktree, the tree at a
 // commit and the coverage against the merge-base with origin/main. The derivation itself is pure and lives in
 // rails/hooks/lib/ac-dekking.mjs.
-import { Buffer } from 'node:buffer';
 import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
@@ -88,6 +87,17 @@ function readBatch(out, names) {
 }
 
 /**
+ * The content of the named files at `sha`, read in one `git cat-file --batch`; null when the call fails or one of them
+ * is not there. A name with a line break does not fit the input: the caller leaves it out.
+ * @param {string} root @param {string} sha @param {readonly string[]} names @returns {Map<string, string> | null}
+ */
+export function readAtCommit(root, sha, names) {
+  if (names.length === 0) return new Map();
+  const out = git(root, ['cat-file', '--batch'], names.map((name) => `${sha}:${name}\n`).join(''));
+  return out === null ? null : readBatch(out, names);
+}
+
+/**
  * The tree at `sha`: `git ls-tree -r`, and the test files, specs and ADRs with their content in one
  * `git cat-file --batch`.
  * Does not throw: when `ls-tree` or `cat-file` fails, or a requested object is missing, `unreadable` is true (AC-29).
@@ -98,11 +108,7 @@ export function treeAtBase(root, sha) {
   const files = (list?.toString('utf8') ?? '').split('\0').filter(Boolean);
   // A path with a line break does not fit the batch input; such a path reads as null.
   const needed = files.filter((filePath) => counts(filePath) && !filePath.includes('\n'));
-  const out =
-    needed.length === 0
-      ? Buffer.alloc(0)
-      : git(root, ['cat-file', '--batch'], needed.map((filePath) => `${sha}:${filePath}\n`).join(''));
-  const content = out === null ? null : readBatch(out, needed);
+  const content = readAtCommit(root, sha, needed);
   return {
     files,
     read: (filePath) => content?.get(filePath) ?? null,
