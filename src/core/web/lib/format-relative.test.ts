@@ -1,5 +1,7 @@
 import { afterEach, describe, expect, test, vi } from 'vitest';
-import { format } from './format.ts';
+import { createFormat } from './format.ts';
+
+const format = createFormat('nl-NL');
 
 // Spec relatieve-tijd: fixed reference time, difference `d` in seconds relative to `now` (negative = past).
 const NOW = new Date('2026-11-13T10:00:00Z');

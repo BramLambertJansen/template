@@ -1,3 +1,5 @@
+import { copy } from '#web/copy/ui.ts';
+import { uiTexts } from '#core/web/copy/ui.ts';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { createMemoryHistory, RouterProvider } from '@tanstack/react-router';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
@@ -48,23 +50,25 @@ describe('the profile menu (spec eigen-account)', () => {
     const { router } = show('/', 'Anna de Vries');
 
     // Radix opens the menu on keyboard or pointer, not on a bare click.
-    fireEvent.keyDown(await screen.findByRole('button', { name: 'Profielmenu AV' }), { key: 'Enter' });
+    fireEvent.keyDown(await screen.findByRole('button', { name: uiTexts.profileMenuLabel('AV') }), { key: 'Enter' });
     const items = await screen.findAllByRole('menuitem');
-    expect(items.map((item) => item.textContent)).toStrictEqual(['Mijn account', 'Uitloggen']);
-    fireEvent.click(screen.getByRole('menuitem', { name: 'Mijn account' }));
+    expect(items.map((item) => item.textContent)).toStrictEqual([copy.account.title, copy.idleSignOut.signOut]);
+    fireEvent.click(screen.getByRole('menuitem', { name: copy.account.title }));
 
-    expect(await screen.findByRole('heading', { level: 1, name: 'Mijn account' })).toBeTruthy();
+    expect(await screen.findByRole('heading', { level: 1, name: copy.account.title })).toBeTruthy();
     expect(router.state.location.pathname).toBe(accountPaths.account);
   });
 
   test('AC-2: a saved name gives new initials in the profile menu', async () => {
     show(accountPaths.account, 'Anna de Vries');
 
-    fireEvent.change(await screen.findByRole('textbox', { name: 'Naam' }), { target: { value: 'Nieuwe Naam' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Naam opslaan' }));
+    fireEvent.change(await screen.findByRole('textbox', { name: copy.accounts.name }), {
+      target: { value: 'Nieuwe Naam' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: copy.account.name.submit }));
 
     await waitFor(() => {
-      expect(screen.getByRole('button', { name: 'Profielmenu NN' }).textContent).toBe('NN');
+      expect(screen.getByRole('button', { name: uiTexts.profileMenuLabel('NN') }).textContent).toBe('NN');
     });
   });
 });

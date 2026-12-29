@@ -1,3 +1,5 @@
+import { uiTexts } from '../copy/ui.ts';
+import { accountTexts } from '../copy/account.ts';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { coreErrorTexts } from '../copy/errors.ts';
@@ -6,7 +8,7 @@ import { DownloadJsonButton } from './download-json-button.tsx';
 // Spec privacy, part B (OV-3, privacy/AC-10 in the browser via e2e/me-export.spec.ts): the button fetches only on a
 // click, downloads one JSON blob under the given name, shows busy, done (status) and an error (alert) with the text of
 // the code.
-const LABELS = { label: 'Gegevens downloaden', busyLabel: 'Bezig…', doneLabel: 'Klaar.' };
+const LABELS = { label: accountTexts.account.export.download, busyLabel: uiTexts.busy, doneLabel: 'Klaar.' };
 
 let blobs: Blob[] = [];
 let names: string[] = [];

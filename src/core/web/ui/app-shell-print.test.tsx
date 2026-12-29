@@ -1,3 +1,4 @@
+import { uiTexts } from '../copy/ui.ts';
 import { act, cleanup, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { AppShell } from './app-shell.tsx';
@@ -6,7 +7,7 @@ import { ToastProvider } from './toast.tsx';
 import { Topbar } from './topbar.tsx';
 
 // AppShell with offline notice and print styles (spec offline-en-print, AC-10 to AC-13).
-const OFFLINE = 'Je bent offline. Wijzigingen worden niet opgeslagen tot de verbinding terug is.';
+const OFFLINE = uiTexts.offline;
 
 let online = true;
 
@@ -61,7 +62,7 @@ test('offline-en-print/AC-10: de melding staat één keer tussen header en main,
   expect(notice.querySelector('a, button, input, [tabindex]')).toBeNull();
 
   const first = container.querySelector('a, button, input, [tabindex]:not([tabindex="-1"])');
-  expect(first?.textContent).toBe('Naar de inhoud');
+  expect(first?.textContent).toBe(uiTexts.skipToContent);
 });
 
 test('offline-en-print/AC-11: print-klassen op schil, sidebar, topbar en toaster', () => {
@@ -69,7 +70,7 @@ test('offline-en-print/AC-11: print-klassen op schil, sidebar, topbar en toaster
   goOffline();
   const outer = container.firstElementChild;
   expect(outer?.classList.contains('print:block')).toBe(true);
-  expect(screen.getByRole('link', { name: 'Naar de inhoud' }).classList.contains('print:hidden')).toBe(true);
+  expect(screen.getByRole('link', { name: uiTexts.skipToContent }).classList.contains('print:hidden')).toBe(true);
   expect(container.querySelector('aside')?.classList.contains('print:hidden')).toBe(true);
   expect(screen.getByRole('status').classList.contains('print:hidden')).toBe(true);
   expect(screen.getByRole('main').classList.contains('print:p-0')).toBe(true);

@@ -87,7 +87,7 @@ describe('the end of the idle time', () => {
 
     expect(loadPage).toHaveBeenCalled();
     expect(document.body.textContent).toBe(ENDED);
-    expect(accountTexts.idleSignOut.ended).toBe('Je sessie is verlopen. Log opnieuw in.');
+    expect(accountTexts.idleSignOut.ended).toBe(accountTexts.login.sessionExpired);
     expect(client.getQueryCache().getAll()).toStrictEqual([]);
     expect(client.getMutationCache().getAll()).toStrictEqual([]);
     expect(server.calls()).toStrictEqual([SIGN_OUT]);

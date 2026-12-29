@@ -1,3 +1,4 @@
+import { uiTexts } from '../copy/ui.ts';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, expect, test, vi } from 'vitest';
 import { applyStoredTheme } from '../lib/theme.ts';
@@ -13,7 +14,7 @@ afterEach(() => {
 
 test('klikken zet donker aan en weer uit; de keuze blijft bewaard', () => {
   render(<ThemeToggle />);
-  const toggle = screen.getByRole('button', { name: 'Donker thema' });
+  const toggle = screen.getByRole('button', { name: uiTexts.darkTheme });
   expect(toggle.getAttribute('aria-pressed')).toBe('false');
 
   fireEvent.click(toggle);
@@ -35,7 +36,7 @@ test('bij opstarten komt het bewaarde thema terug; zonder keuze licht', () => {
   applyStoredTheme();
   expect(document.documentElement.dataset['theme']).toBe('dark');
   render(<ThemeToggle />);
-  expect(screen.getByRole('button', { name: 'Donker thema' }).getAttribute('aria-pressed')).toBe('true');
+  expect(screen.getByRole('button', { name: uiTexts.darkTheme }).getAttribute('aria-pressed')).toBe('true');
 });
 
 test('zonder bruikbare localStorage (privévenster) werkt de schakelaar nog, alleen niet bewaard', () => {
@@ -44,6 +45,6 @@ test('zonder bruikbare localStorage (privévenster) werkt de schakelaar nog, all
   });
   render(<ThemeToggle />);
 
-  fireEvent.click(screen.getByRole('button', { name: 'Donker thema' }));
+  fireEvent.click(screen.getByRole('button', { name: uiTexts.darkTheme }));
   expect(document.documentElement.dataset['theme']).toBe('dark');
 });

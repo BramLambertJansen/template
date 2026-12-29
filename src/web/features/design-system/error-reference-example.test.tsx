@@ -1,3 +1,4 @@
+import { uiTexts } from '#core/web/copy/ui.ts';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { createMemoryHistory, createRootRoute, createRouter, RouterProvider } from '@tanstack/react-router';
@@ -22,14 +23,14 @@ function renderSections() {
 test('de regio RouteError en NotFound heeft na opnieuw proberen precies één status en geen referentie', async () => {
   renderSections();
   const errors = within(await screen.findByRole('region', { name: 'RouteError and NotFound' }));
-  fireEvent.click(errors.getByRole('button', { name: 'Opnieuw proberen' }));
+  fireEvent.click(errors.getByRole('button', { name: uiTexts.retry }));
   expect(errors.getAllByRole('status').map((status) => status.textContent)).toStrictEqual(['Tried again (example).']);
-  expect(errors.queryByRole('button', { name: 'Referentie kopiëren' })).toBeNull();
+  expect(errors.queryByRole('button', { name: uiTexts.copyErrorReference })).toBeNull();
 });
 
 test('foutreferentie/AC-17: de sectie ErrorReference toont een fictieve serverfout met referentie en kopieerknop', async () => {
   renderSections();
   const reference = within(await screen.findByRole('region', { name: 'ErrorReference' }));
   expect(reference.getAllByText('3f6c2a9e-1b4d-4c8e-9a7f-2d5e8b1c0a64').length).toBeGreaterThan(0);
-  expect(reference.getAllByRole('button', { name: 'Referentie kopiëren' }).length).toBeGreaterThan(0);
+  expect(reference.getAllByRole('button', { name: uiTexts.copyErrorReference }).length).toBeGreaterThan(0);
 });

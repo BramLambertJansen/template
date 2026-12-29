@@ -1,3 +1,5 @@
+import { devTexts } from '#web/dev/texts.ts';
+import { copy } from '#web/copy/ui.ts';
 import path from 'node:path';
 import { gzipSync } from 'node:zlib';
 import { build, type Rolldown } from 'vite';
@@ -80,9 +82,9 @@ describe('production bundle', () => {
   test('does not contain the role switcher from src/web/dev (spec accounts/AC-8)', async () => {
     const bundle = (await productionChunks()).map((chunk) => chunk.code).join('\n');
 
-    expect(bundle).toContain('Inloggen');
-    expect(bundle).not.toContain('Lokaal inloggen als');
-    expect(bundle).not.toContain('Rol wisselen (alleen lokaal)');
+    expect(bundle).toContain(copy.login.title);
+    expect(bundle).not.toContain(devTexts.title);
+    expect(bundle).not.toContain(devTexts.open);
   }, 30_000);
 
   test('contains the catalog ("Open dialog") in a chunk other than the entry chunk (spec design-system/AC-6)', async () => {

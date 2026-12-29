@@ -1,3 +1,4 @@
+import { uiTexts } from '#core/web/copy/ui.ts';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { createMemoryHistory, RouterProvider } from '@tanstack/react-router';
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
@@ -74,13 +75,13 @@ async function startUpload() {
   const input = within(dialog).getByLabelText(copy.files.uploadDialog.field);
   fireEvent.change(input, { target: { files: [new File(['x'], 'offerte.pdf', { type: 'application/pdf' })] } });
   fireEvent.click(within(dialog).getByRole('button', { name: copy.files.uploadDialog.submit }));
-  await within(dialog).findByRole('button', { name: 'Bezig…' });
+  await within(dialog).findByRole('button', { name: uiTexts.busy });
   await new Promise((resolve) => setTimeout(resolve, 0));
   return {
     switchUser: async () => {
       me = { ...ANNA, id: 'u2', name: 'Bert' };
       await act(() => queryClient.refetchQueries({ queryKey: ['me'], exact: true }));
-      await screen.findByRole('button', { name: 'Profielmenu B' });
+      await screen.findByRole('button', { name: uiTexts.profileMenuLabel('B') });
     },
     clearSession: async () => {
       signedOut = true;

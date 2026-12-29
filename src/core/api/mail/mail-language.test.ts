@@ -1,3 +1,4 @@
+import { DEFAULT_UI_LANGUAGE } from '../../shared/language.ts';
 import { expect, test, vi } from 'vitest';
 import { invitationMailTextSets, type AccountMailTexts } from '../../shared/account/mail-texts.ts';
 import { defineAccountPaths } from '../../shared/account/paths.ts';
@@ -166,8 +167,12 @@ test('ui-language/AC-5: app wording overrides the selected invitation set', asyn
   expectMail(mails.at(-1), { ...invitation, subject: subject(APP) }, 'en-GB');
 });
 
-test('ui-language/AC-5: an app without mailLanguage sends the same Dutch mails', async () => {
+test('ui-language/AC-5: an app without mailLanguage sends the mails of the default language', async () => {
   const defaults = await sentMails(undefined);
-  const dutch = await sentMails({ texts: mailTextSets.nl, invitationTexts: invitationMailTextSets.nl, locale: 'nl' });
-  expect(defaults).toStrictEqual(dutch);
+  const named = await sentMails({
+    texts: mailTextSets[DEFAULT_UI_LANGUAGE],
+    invitationTexts: invitationMailTextSets[DEFAULT_UI_LANGUAGE],
+    locale: DEFAULT_UI_LANGUAGE,
+  });
+  expect(defaults).toStrictEqual(named);
 });

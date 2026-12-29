@@ -1,3 +1,4 @@
+import { uiTexts } from '../copy/ui.ts';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, expect, test, vi } from 'vitest';
 import { Button } from './button.tsx';
@@ -12,14 +13,14 @@ test('AC-8: busy/disabled selecteren en sluiten niet; herstel maakt de actie bru
     <DropdownMenu
       trigger={<Button>Meldingen</Button>}
       items={[
-        { label: 'Versturen', busy, busyLabel: 'Bezig…', onSelect: action },
+        { label: 'Versturen', busy, busyLabel: uiTexts.busy, onSelect: action },
         { label: 'Geblokkeerd', disabled: true, onSelect: action },
       ]}
     />
   );
   const view = render(show(true));
   fireEvent.keyDown(screen.getByRole('button'), { key: 'Enter' });
-  const item = await screen.findByRole('menuitem', { name: 'Bezig…' });
+  const item = await screen.findByRole('menuitem', { name: uiTexts.busy });
   item.focus();
   fireEvent.click(item);
   fireEvent.keyDown(item, { key: 'Enter' });

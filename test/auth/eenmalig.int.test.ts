@@ -1,3 +1,4 @@
+import { mailTexts } from '../../src/core/api/mail/texts.ts';
 import { createHash, randomInt, randomUUID } from 'node:crypto';
 import { afterAll, describe, expect, test } from 'vitest';
 import { z } from 'zod';
@@ -20,8 +21,8 @@ afterAll(async () => {
   await t.close();
 });
 
-const SUBJECT_OLD = 'Bevestig de wijziging van je e-mailadres';
-const SUBJECT_NEW = 'Bevestig je nieuwe e-mailadres';
+const SUBJECT_OLD = mailTexts.confirmOld.subject;
+const SUBJECT_NEW = mailTexts.verifyNew.subject;
 const SESSION_COOKIE = '__Host-auth.session_token';
 
 const totpUri = z.object({ totpURI: z.string() });

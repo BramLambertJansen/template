@@ -1,3 +1,5 @@
+import { uiTexts } from '../../copy/ui.ts';
+import { accountTexts } from '../../copy/account.ts';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterAll, afterEach, beforeAll, expect, test, vi } from 'vitest';
@@ -67,18 +69,18 @@ function show() {
 
 test('de uitnodigdialoog is tijdens het versturen niet te sluiten; na een fout wel', async () => {
   const api = show();
-  fireEvent.click(screen.getByRole('button', { name: 'Account uitnodigen' }));
-  const dialog = await screen.findByRole('dialog', { name: 'Account uitnodigen' });
-  fireEvent.change(within(dialog).getByLabelText('Naam'), { target: { value: 'Nieuw' } });
-  fireEvent.change(within(dialog).getByLabelText('E-mailadres'), { target: { value: 'nieuw@x.test' } });
-  fireEvent.click(within(dialog).getByRole('button', { name: 'Uitnodiging versturen' }));
+  fireEvent.click(screen.getByRole('button', { name: accountTexts.accounts.invite }));
+  const dialog = await screen.findByRole('dialog', { name: accountTexts.accounts.invite });
+  fireEvent.change(within(dialog).getByLabelText(accountTexts.accounts.name), { target: { value: 'Nieuw' } });
+  fireEvent.change(within(dialog).getByLabelText(accountTexts.accounts.email), { target: { value: 'nieuw@x.test' } });
+  fireEvent.click(within(dialog).getByRole('button', { name: accountTexts.inviteDialog.submit }));
 
-  const cancel = within(dialog).getByRole('button', { name: 'Annuleren' });
+  const cancel = within(dialog).getByRole('button', { name: accountTexts.inviteDialog.cancel });
   await waitFor(() => {
     expect(cancel.getAttribute('aria-disabled')).toBe('true');
   });
   fireEvent.click(cancel);
-  expect(within(dialog).getByRole<HTMLButtonElement>('button', { name: 'Sluiten' }).disabled).toBe(true);
+  expect(within(dialog).getByRole<HTMLButtonElement>('button', { name: uiTexts.close }).disabled).toBe(true);
   expect(fireEvent.keyDown(dialog, { key: 'Escape' })).toBe(false);
   expect(screen.getByRole('dialog')).toBe(dialog);
 
@@ -98,7 +100,7 @@ test('de uitnodigdialoog is tijdens het versturen niet te sluiten; na een fout w
 
 test('"Meer laden" is tijdens het laden busy en niet disabled, en een klik laadt niets extra', async () => {
   const api = show();
-  const more = await screen.findByRole('button', { name: 'Meer laden' });
+  const more = await screen.findByRole('button', { name: accountTexts.accounts.more });
   fireEvent.click(more);
   await waitFor(() => {
     expect(more.getAttribute('aria-disabled')).toBe('true');

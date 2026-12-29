@@ -1,3 +1,4 @@
+import { uiTexts } from '../copy/ui.ts';
 import { cleanup, fireEvent, render, screen, within, waitFor } from '@testing-library/react';
 import { createMemoryHistory, createRootRoute, createRouter, RouterProvider } from '@tanstack/react-router';
 import { afterEach, expect, test } from 'vitest';
@@ -24,7 +25,7 @@ test('alleen de huidige pagina is current; voorouders navigeren via de router en
     history: createMemoryHistory({ initialEntries: ['/accounts/details'] }),
   });
   render(<RouterProvider router={router} />);
-  const nav = await screen.findByRole('navigation', { name: 'Kruimelpad' });
+  const nav = await screen.findByRole('navigation', { name: uiTexts.breadcrumbs });
   expect(within(nav).getByRole('list')).toBeDefined();
   expect(within(nav).getAllByRole('listitem')).toHaveLength(3);
   expect(nav.querySelectorAll('[aria-current="page"]')).toHaveLength(1);

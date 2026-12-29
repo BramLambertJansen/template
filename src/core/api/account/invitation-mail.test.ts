@@ -1,3 +1,5 @@
+import { invitationMailTextSets } from '../../shared/account/mail-texts.ts';
+import { mailTextSets } from '../mail/texts.ts';
 import { describe, expect, test } from 'vitest';
 import type { AccountMailTexts } from '../../shared/account/mail-texts.ts';
 import type { Invitation } from '../auth/index.ts';
@@ -14,7 +16,8 @@ const INVITATION: Invitation = {
 
 // Making the mail function must succeed, then it is used.
 function mailOf(texts: AccountMailTexts, invitation: Invitation = INVITATION): Mail {
-  const config = { appName: APP_NAME, texts };
+  const language = { texts: mailTextSets.nl, invitationTexts: invitationMailTextSets.nl, locale: 'nl' };
+  const config = { appName: APP_NAME, texts, language };
   expect(() => createInvitationMail(config)).not.toThrow();
   return createInvitationMail(config)(invitation);
 }

@@ -6,7 +6,7 @@ import { z } from 'zod';
 import { Form, FormField, useZodForm } from './form.tsx';
 import { Input } from './input.tsx';
 
-const schema = z.object({ name: z.string().min(1, 'Vul een naam in.') }).strict();
+const schema = z.object({ name: z.string().min(1, 'Geef een naam op.') }).strict();
 type Values = z.output<typeof schema>;
 type State = UseFormReturn<Values, unknown, Values>;
 afterEach(() => {

@@ -97,12 +97,10 @@ describe('the warning', () => {
 
     const dialog = screen.getByRole('alertdialog', { name: texts.title });
     expect(within(dialog).getByText(texts.description('13:30'))).toBeDefined();
-    expect(texts.description('13:30')).toBe(
-      'Je wordt om 13:30 automatisch uitgelogd, omdat je een tijd niets hebt gedaan. Wat je nog niet hebt opgeslagen, gaat dan verloren.',
-    );
-    expect(within(dialog).getByRole('button', { name: 'Uitloggen' })).toBeDefined();
+    expect(texts.description('13:30')).toBe(accountTexts.idleSignOut.description('13:30'));
+    expect(within(dialog).getByRole('button', { name: accountTexts.idleSignOut.signOut })).toBeDefined();
     expect(within(dialog).getByRole('button', { name: uiTexts.close })).toBeDefined();
-    expect(document.activeElement).toBe(within(dialog).getByRole('button', { name: 'Ingelogd blijven' }));
+    expect(document.activeElement).toBe(within(dialog).getByRole('button', { name: accountTexts.idleSignOut.stay }));
     const before = dialog.textContent;
     await advance(60);
     expect(dialog.textContent).toBe(before);

@@ -1,3 +1,4 @@
+import { accountTexts } from '../copy/account.ts';
 import { cleanup, render, screen } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { afterEach, describe, expect, test } from 'vitest';
@@ -25,7 +26,7 @@ describe('één main binnen een schil', () => {
     inFrame(
       <>
         <NotFound />
-        <CenteredCard title="E-mailadres bevestigen">inhoud</CenteredCard>
+        <CenteredCard title={accountTexts.account.confirmEmail.title}>inhoud</CenteredCard>
       </>,
     );
 

@@ -1,3 +1,4 @@
+import { uiTexts } from '#core/web/copy/ui.ts';
 import { createMemoryHistory, createRootRoute, createRouter, RouterProvider } from '@tanstack/react-router';
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterAll, afterEach, beforeAll, expect, test } from 'vitest';
@@ -47,23 +48,23 @@ function type(scope: Scope, label: string, value: string) {
 }
 
 async function next(scope: Scope, heading: string) {
-  fireEvent.click(scope.getByRole('button', { name: 'Volgende' }));
+  fireEvent.click(scope.getByRole('button', { name: uiTexts.wizardNext }));
   await scope.findByRole('heading', { name: heading });
 }
 
 async function fillAll(scope: Scope) {
   type(scope, 'Name', 'Anna de Vries');
   type(scope, 'Email address', 'anna@example.test');
-  await next(scope, 'Stap 2 van 3: Address');
+  await next(scope, uiTexts.wizardStepHeading(2, 3, 'Address'));
   type(scope, 'Street and house number', 'Dorpsstraat 1');
   type(scope, 'Postcode', '1234 AB');
   type(scope, 'City', 'Voorbeeldstad');
-  await next(scope, 'Stap 3 van 3: Review');
+  await next(scope, uiTexts.wizardStepHeading(3, 3, 'Review'));
 }
 
 async function submit(scope: Scope) {
   fireEvent.click(scope.getByRole('checkbox', { name: 'I confirm that these details are correct.' }));
-  fireEvent.click(scope.getByRole('button', { name: 'Versturen' }));
+  fireEvent.click(scope.getByRole('button', { name: uiTexts.wizardSubmit }));
   return scope.findByText('Registration sent. This example stores nothing.');
 }
 
@@ -76,31 +77,31 @@ test('stappenformulier/AC-14 voorbeeld toont de letterlijke teksten van alle dri
     scope.getByText('Fill in three steps; Previous keeps your input. This example stores nothing outside the browser.'),
   ).toBeTruthy();
   expect(scope.getByRole('list', { name: 'Registration progress' })).toBeTruthy();
-  expect(scope.getByRole('heading', { name: 'Stap 1 van 3: Details', level: 3 })).toBeTruthy();
-  fireEvent.click(scope.getByRole('button', { name: 'Volgende' }));
+  expect(scope.getByRole('heading', { name: uiTexts.wizardStepHeading(1, 3, 'Details'), level: 3 })).toBeTruthy();
+  fireEvent.click(scope.getByRole('button', { name: uiTexts.wizardNext }));
   await scope.findByRole('heading', { name: 'Check your input' });
   expect(scope.getAllByText('Enter a name.').length).toBeGreaterThan(0);
   expect(scope.getAllByText('Enter a valid email address.').length).toBeGreaterThan(0);
   type(scope, 'Name', 'Anna de Vries');
   type(scope, 'Email address', 'anna@example.test');
-  await next(scope, 'Stap 2 van 3: Address');
+  await next(scope, uiTexts.wizardStepHeading(2, 3, 'Address'));
   expect(scope.getByText('For example 1234 AB.')).toBeTruthy();
   type(scope, 'Postcode', '12');
-  fireEvent.click(scope.getByRole('button', { name: 'Volgende' }));
+  fireEvent.click(scope.getByRole('button', { name: uiTexts.wizardNext }));
   await scope.findAllByText('Enter a street and house number.');
   expect(scope.getAllByText('Enter a valid postcode, for example 1234 AB.').length).toBeGreaterThan(0);
   expect(scope.getAllByText('Enter a city.').length).toBeGreaterThan(0);
   type(scope, 'Street and house number', 'Dorpsstraat 1');
   type(scope, 'Postcode', '1234 AB');
   type(scope, 'City', 'Voorbeeldstad');
-  await next(scope, 'Stap 3 van 3: Review');
+  await next(scope, uiTexts.wizardStepHeading(3, 3, 'Review'));
   for (const term of ['Name', 'Email address', 'Street and house number', 'Postcode', 'City']) {
     expect(scope.getByText(term, { selector: 'dt' })).toBeTruthy();
   }
   for (const value of ['Anna de Vries', 'anna@example.test', 'Dorpsstraat 1', '1234 AB', 'Voorbeeldstad']) {
     expect(scope.getByText(value, { selector: 'dd' })).toBeTruthy();
   }
-  fireEvent.click(scope.getByRole('button', { name: 'Versturen' }));
+  fireEvent.click(scope.getByRole('button', { name: uiTexts.wizardSubmit }));
   await scope.findAllByText('Confirm the details to send.');
 });
 
@@ -154,7 +155,7 @@ test('stappenformulier/AC-16 succesmelding krijgt focus; Nieuwe aanmelding zet a
   });
   expect(document.activeElement).not.toBe(document.body);
   fireEvent.click(scope.getByRole('button', { name: 'New registration' }));
-  const first = await scope.findByRole('heading', { name: 'Stap 1 van 3: Details' });
+  const first = await scope.findByRole('heading', { name: uiTexts.wizardStepHeading(1, 3, 'Details') });
   const region = screen.getByRole('region', { name: 'Multi-step form' });
   const values = [...region.querySelectorAll('input')].map((input) =>
     input.type === 'checkbox' ? String(input.checked) : input.value,

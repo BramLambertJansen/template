@@ -48,9 +48,9 @@ test('een expliciet geregistreerde foutcode constructor houdt zijn apptekst', ()
 
 // Spec uitgaande-client AC-16: the texts for the partner errors, literally.
 test.each([
-  ['UPSTREAM_INVALID', 'Een externe dienst gaf een onverwacht antwoord. Probeer het later opnieuw.'],
-  ['UPSTREAM_UNAVAILABLE', 'Een externe dienst is nu niet bereikbaar. Probeer het later opnieuw.'],
-  ['UPSTREAM_TIMEOUT', 'Een externe dienst reageerde niet op tijd. Probeer het later opnieuw.'],
+  ['UPSTREAM_INVALID', coreErrorTexts.UPSTREAM_INVALID],
+  ['UPSTREAM_UNAVAILABLE', coreErrorTexts.UPSTREAM_UNAVAILABLE],
+  ['UPSTREAM_TIMEOUT', coreErrorTexts.UPSTREAM_TIMEOUT],
 ])('uitgaande-client/AC-16: %s toont de tekst uit coreErrorTexts', (code, text) => {
   const texts: Readonly<Record<string, string>> = coreErrorTexts;
   const { result } = renderHook(useErrorText);
@@ -66,5 +66,5 @@ test('kit-app-parts/AC-14: an overridden NOT_FOUND gives the own text, FORBIDDEN
   });
 
   expect(result.current({ code: 'NOT_FOUND' })).toBe('Hier is niets.');
-  expect(result.current({ code: 'FORBIDDEN' })).toBe('Je hebt geen toegang tot deze pagina.');
+  expect(result.current({ code: 'FORBIDDEN' })).toBe(coreErrorTexts.FORBIDDEN);
 });

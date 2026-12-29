@@ -1,6 +1,10 @@
 import { expect, test } from 'vitest';
 import { MAX_EMAIL_LENGTH } from '../limits.ts';
-import { loginInput } from './schemas.ts';
+import { createAccountSchemas } from './schemas.ts';
+import { validationTextSets } from './validation-texts.ts';
+
+// The subject is the Dutch message, so the set is named.
+const { loginInput } = createAccountSchemas(validationTextSets.nl);
 
 function emailOfLength(length: number) {
   const prefix = `${'a'.repeat(64)}@${'b'.repeat(63)}.${'c'.repeat(63)}.`;

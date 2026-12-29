@@ -1,3 +1,5 @@
+import { uiTexts } from '../copy/ui.ts';
+import { coreErrorTexts } from '../copy/errors.ts';
 import {
   createMemoryHistory,
   createRootRoute,
@@ -34,7 +36,7 @@ function show(error: Error) {
   return render(
     <ErrorTextsProvider
       texts={{
-        FORBIDDEN: 'Je hebt geen toegang tot deze pagina.',
+        FORBIDDEN: coreErrorTexts.FORBIDDEN,
         INTERNAL_ERROR: 'Er ging iets mis.',
         NOT_FOUND: 'Niet gevonden.',
       }}
@@ -59,10 +61,10 @@ describe('RouteError: foutreferentie', () => {
 
     const sentence = await screen.findByText('Er ging iets mis.');
     const reference = screen.getByText(
-      (_, element) => element?.tagName === 'P' && element.textContent === `Referentie: ${id}`,
+      (_, element) => element?.tagName === 'P' && element.textContent === `${uiTexts.errorReference} ${id}`,
     );
-    const copy = screen.getByRole('button', { name: 'Referentie kopiëren' });
-    const retry = screen.getByRole('button', { name: 'Opnieuw proberen' });
+    const copy = screen.getByRole('button', { name: uiTexts.copyErrorReference });
+    const retry = screen.getByRole('button', { name: uiTexts.retry });
 
     expect(sentence.contains(reference)).toBe(false);
     expect(follows(sentence, reference)).toBe(true);
@@ -73,15 +75,15 @@ describe('RouteError: foutreferentie', () => {
   test('foutreferentie/AC-8: geen rechten toont geen referentie', async () => {
     show(new ForbiddenError());
 
-    expect((await screen.findByRole('alert')).textContent).toBe('Je hebt geen toegang tot deze pagina.');
-    expect(document.body.textContent).not.toContain('Referentie');
-    expect(screen.queryByRole('button', { name: 'Referentie kopiëren' })).toBeNull();
+    expect((await screen.findByRole('alert')).textContent).toBe(coreErrorTexts.FORBIDDEN);
+    expect(document.body.textContent).not.toContain(uiTexts.errorReference.replace(/:$/, ''));
+    expect(screen.queryByRole('button', { name: uiTexts.copyErrorReference })).toBeNull();
   });
 
   test('foutreferentie/AC-8: een 404 met geldige id toont geen referentie en geen extra element', async () => {
     const withId = await settled(show(new ApiError('NOT_FOUND', 404, id)).container);
-    expect(document.body.textContent).not.toContain('Referentie');
-    expect(screen.queryByRole('button', { name: 'Referentie kopiëren' })).toBeNull();
+    expect(document.body.textContent).not.toContain(uiTexts.errorReference.replace(/:$/, ''));
+    expect(screen.queryByRole('button', { name: uiTexts.copyErrorReference })).toBeNull();
     cleanup();
 
     const withoutId = await settled(show(new ApiError('NOT_FOUND', 404)).container);
@@ -90,8 +92,8 @@ describe('RouteError: foutreferentie', () => {
 
   test('foutreferentie/AC-8: een 500 zonder id toont geen referentie en geen extra element', async () => {
     const withoutId = await settled(show(new ApiError('INTERNAL_ERROR', 500)).container);
-    expect(document.body.textContent).not.toContain('Referentie');
-    expect(screen.queryByRole('button', { name: 'Referentie kopiëren' })).toBeNull();
+    expect(document.body.textContent).not.toContain(uiTexts.errorReference.replace(/:$/, ''));
+    expect(screen.queryByRole('button', { name: uiTexts.copyErrorReference })).toBeNull();
     cleanup();
 
     // An error that is not an ApiError got, and still gets, the existing display.

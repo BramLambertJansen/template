@@ -217,8 +217,9 @@ sentence (not `E-mail`, `Username`), `Password`, `Two-step verification`; senten
   string literal equal to a text of the English or the Dutch set (texts of at least two words, so a shared name does not
   count): template tests take visible text from the set of `APP_LANGUAGE` or select by role or structure. Two exceptions: a
   text that the design-system catalog itself writes out (it is English in every app, point 9) in a test of that page, and
-  the test files whose subject is one named set or locale, on a list in the test with the reason per file. Toets:
-  `test/ui/test-language.test.ts` (nieuw)
+  the test files whose subject is one named set or locale, on a list in the test with the reason per file. The scan
+  stays in the template, because an app may write its own texts out in its own tests. Toets:
+  `test/starter/test-language.test.ts`
 - **ui-language/AC-11** — `check:language` skips the Dutch set files (the `*.nl.ts` of point 2, listed by path in
   `EXCEPTIONS`, `scripts/kit/check-language.mjs:26`) and counts the English ones. Toets:
   `test/scripts/check-language.test.ts`

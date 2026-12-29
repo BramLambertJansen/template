@@ -1,3 +1,4 @@
+import { copy } from '#web/copy/ui.ts';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { createMemoryHistory, createRootRoute, createRouter, RouterProvider } from '@tanstack/react-router';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
@@ -92,7 +93,7 @@ test('typografie-en-layout/AC-10: de componentindex vindt Text, Heading, Stack e
     fireEvent.change(search, { target: { value: name } });
     const cell = await within(index ?? document.body).findByText(name, { selector: 'td' });
     const row = cell.closest('tr');
-    expect(row === null ? null : within(row).getByText('Navigation and layout')).toBeTruthy();
+    expect(row === null ? null : within(row).getByText(copy.schillen.voorbeeld.layout)).toBeTruthy();
     expect(row === null ? null : within(row).getByRole('button', { name: `Show ${name}` })).toBeTruthy();
   }
 });

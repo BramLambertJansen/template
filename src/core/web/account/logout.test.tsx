@@ -30,7 +30,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-const NOT_LOADED = 'Uitloggen is niet gelukt. Vernieuw de pagina en probeer het opnieuw.';
+const NOT_LOADED = accountTexts.signOut.notLoaded;
 const ME = { id: 'a1', name: 'Bea', email: 'bea@example.test', role: 'user' as const, twoFactor: false };
 // What an app that overrides the text registers.
 const OWN_TEXTS = { ...accountTexts, signOut: { notLoaded: 'Afmelden lukte niet. Laad de pagina opnieuw.' } };

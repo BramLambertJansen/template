@@ -1,3 +1,4 @@
+import { uiTexts } from '../copy/ui.ts';
 import { QueryClient, QueryClientProvider, useInfiniteQuery } from '@tanstack/react-query';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, expect, test } from 'vitest';
@@ -55,15 +56,15 @@ test('A refresh that runs after a next page failed with a 4xx keeps the list and
     return refreshing ? never() : Promise.resolve(FIRST);
   });
   fireEvent.click(screen.getByRole('button', { name: 'Volgende pagina' }));
-  await screen.findByText(/Meer laden is niet gelukt\./);
+  await screen.findByText(new RegExp(uiTexts.loadMoreFailed.replaceAll('.', String.raw`\.`)));
 
   refreshing = true;
   await startFetch('Verversen');
 
   expect(screen.getByText('Anna')).toBeDefined();
-  expect(screen.getByRole('alert').textContent).toContain('Meer laden is niet gelukt.');
+  expect(screen.getByRole('alert').textContent).toContain(uiTexts.loadMoreFailed);
   // Trying again now would cancel the refresh.
-  expect(screen.getByRole('button', { name: 'Opnieuw proberen' }).getAttribute('aria-disabled')).toBe('true');
+  expect(screen.getByRole('button', { name: uiTexts.retry }).getAttribute('aria-disabled')).toBe('true');
 });
 
 test('A next page that loads after a failed refresh keeps "Verversen is niet gelukt."', async () => {
@@ -74,7 +75,7 @@ test('A next page that loads after a failed refresh keeps "Verversen is niet gel
   });
   fails = true;
   fireEvent.click(screen.getByRole('button', { name: 'Verversen' }));
-  await screen.findByText(/Verversen is niet gelukt\./);
+  await screen.findByText(new RegExp(uiTexts.refreshFailed.replaceAll('.', String.raw`\.`)));
   await waitFor(() => {
     expect(screen.getByText('idle')).toBeDefined();
   });
@@ -82,5 +83,5 @@ test('A next page that loads after a failed refresh keeps "Verversen is niet gel
   await startFetch('Volgende pagina');
 
   expect(screen.getByText('Anna')).toBeDefined();
-  expect(screen.getByRole('alert').textContent).toContain('Verversen is niet gelukt.');
+  expect(screen.getByRole('alert').textContent).toContain(uiTexts.refreshFailed);
 });

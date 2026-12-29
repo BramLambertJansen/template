@@ -15,7 +15,7 @@ import { Textarea } from './textarea.tsx';
 
 afterEach(cleanup);
 const schema = z
-  .object({ name: z.string().min(1, 'Vul een naam in.'), notifications: z.boolean(), role: z.enum(['user', 'admin']) })
+  .object({ name: z.string().min(1, 'Geef een naam op.'), notifications: z.boolean(), role: z.enum(['user', 'admin']) })
   .strict();
 type Values = z.output<typeof schema>;
 const options = [
@@ -87,7 +87,7 @@ test('AC-2: touched-validatie koppelt hulp en fout aan de textarea', async () =>
   show({ submit: () => Promise.resolve() });
   const input = screen.getByLabelText('Naam');
   fireEvent.blur(input);
-  const error = await screen.findByText('Vul een naam in.');
+  const error = await screen.findByText('Geef een naam op.');
   expect(input.getAttribute('aria-invalid')).toBe('true');
   expect(input.getAttribute('aria-describedby')?.split(' ')).toStrictEqual([screen.getByText('Uitleg').id, error.id]);
 });

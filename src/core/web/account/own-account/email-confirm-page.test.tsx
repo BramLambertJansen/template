@@ -93,7 +93,7 @@ async function showsInvalidLink(): Promise<void> {
   await waitFor(() => {
     expect(screen.queryByRole('alert')?.textContent).toBe(INVALID);
   });
-  expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('E-mailadres bevestigen');
+  expect(screen.getByRole('heading', { level: 1 }).textContent).toBe(accountTexts.account.confirmEmail.title);
   expect(screen.queryByRole('button')).toBeNull();
 }
 
@@ -117,10 +117,10 @@ describe('email confirmation screen', () => {
       reply: () => answer(200, { stap: 'nieuw' }),
     });
 
-    const button = await screen.findByRole('button', { name: 'Bevestigen' });
+    const button = await screen.findByRole('button', { name: accountTexts.account.confirmEmail.submit });
     fireEvent.click(button);
 
-    const link = await screen.findByRole('link', { name: 'Naar Mijn account' });
+    const link = await screen.findByRole('link', { name: accountTexts.account.confirmEmail.toAccount });
     expect(link.getAttribute('href')).toBe('/profiel');
     const [input, init] = server.mock.calls[0] ?? [];
     expect(String(input)).toContain('/api/me/email/bevestigen');
@@ -147,7 +147,7 @@ describe('email confirmation screen', () => {
     router.history.push(target);
 
     // Only the accepted screen has the button; the pushed address is there before the guard has decided.
-    await screen.findByRole('button', { name: 'Bevestigen' });
+    await screen.findByRole('button', { name: accountTexts.account.confirmEmail.submit });
     expect(router.state.location.pathname).toBe('/profiel/e-mail');
     expect(Reflect.get(router.state.location.search, 'token')).toBe('abc');
   });

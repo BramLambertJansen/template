@@ -1,3 +1,5 @@
+import { uiTexts } from '#core/web/copy/ui.ts';
+import { copy } from '#web/copy/ui.ts';
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, expect, test, vi } from 'vitest';
 import {
@@ -40,7 +42,7 @@ test('ListToolbar houdt zonder nieuwe opties de bestaande Select-filters en toon
     value: '',
     onChange: vi.fn(),
     options: [
-      { value: '', label: 'Alle rollen' },
+      { value: '', label: copy.accounts.allRoles },
       { value: 'admin', label: 'Beheerder' },
     ],
   };
@@ -58,5 +60,5 @@ test('ListToolbar houdt zonder nieuwe opties de bestaande Select-filters en toon
     />,
   );
   expect(screen.getByRole('combobox', { name: 'Rol' }).tagName).toBe('SELECT');
-  expect(screen.queryByRole('list', { name: 'Actieve filters' })).toBeNull();
+  expect(screen.queryByRole('list', { name: uiTexts.activeFilters })).toBeNull();
 });

@@ -1,3 +1,4 @@
+import { uiTexts } from '#core/web/copy/ui.ts';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { createMemoryHistory, RouterProvider } from '@tanstack/react-router';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
@@ -67,7 +68,7 @@ test('An error message on screen disappears when another user turns out to be si
 
   await tab.become(200, { ...ANNA, id: 'u2', name: 'Bert' });
 
-  await screen.findByRole('button', { name: 'Profielmenu B' });
+  await screen.findByRole('button', { name: uiTexts.profileMenuLabel('B') });
   await messageGone();
 });
 
@@ -80,7 +81,7 @@ test('An error message on screen disappears when the tab leaves for the sign-in 
 
     await tab.become(status, { code, requestId: 'r1' });
 
-    await screen.findByRole('button', { name: 'Inloggen' });
+    await screen.findByRole('button', { name: copy.login.title });
     await messageGone();
     cleanup();
   }

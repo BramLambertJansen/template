@@ -1,10 +1,11 @@
+import { uiTexts } from '../copy/ui.ts';
 import { act, cleanup, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { OfflineNotice } from './offline-notice.tsx';
 
 // Offline notice (spec offline-en-print): simulated navigator.onLine and window events, fake timers.
-const OFFLINE = 'Je bent offline. Wijzigingen worden niet opgeslagen tot de verbinding terug is.';
-const BACK_ONLINE = 'Weer online.';
+const OFFLINE = uiTexts.offline;
+const BACK_ONLINE = uiTexts.backOnline;
 
 let online = true;
 

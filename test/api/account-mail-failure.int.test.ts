@@ -1,3 +1,4 @@
+import { mailTexts } from '../../src/core/api/mail/texts.ts';
 import { afterAll, describe, expect, test } from 'vitest';
 import { z } from 'zod';
 import { SESSION_IDLE_SECONDS, SESSION_REFRESH_SECONDS } from '../../src/core/shared/limits.ts';
@@ -16,8 +17,8 @@ afterAll(async () => {
   await Promise.all([t.close(), unreachable.pool.end(), unreachable.auth.closePool()]);
 });
 
-const SUBJECT_OLD = 'Bevestig de wijziging van je e-mailadres';
-const SUBJECT_NEW = 'Bevestig je nieuwe e-mailadres';
+const SUBJECT_OLD = mailTexts.confirmOld.subject;
+const SUBJECT_NEW = mailTexts.verifyNew.subject;
 
 // Exactly these two keys.
 const internalError = z.strictObject({ code: z.literal('INTERNAL_ERROR'), requestId: z.string().min(1) });

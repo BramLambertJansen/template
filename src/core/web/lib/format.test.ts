@@ -1,6 +1,8 @@
 import { describe, expect, test } from 'vitest';
 import { cents } from '../../shared/money.ts';
-import { createFormat, format } from './format.ts';
+import { createFormat } from './format.ts';
+
+const format = createFormat('nl-NL');
 
 test.each([
   { locale: 'en-GB', date: '6 December 2026', euro: '€1,234.50', yesterday: 'yesterday' },

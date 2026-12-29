@@ -1,3 +1,4 @@
+import { uiTexts } from '../copy/ui.ts';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, expect, test, vi } from 'vitest';
 import { z } from 'zod';
@@ -47,7 +48,7 @@ test('stappenformulier/AC-6 opnieuw versturen van het formulier tijdens Bezig…
   fireEvent.change(field, { target: { value: 'Klopt' } });
   const form = field.closest('form') ?? field;
   fireEvent.submit(form);
-  await screen.findByRole('button', { name: 'Bezig…' });
+  await screen.findByRole('button', { name: uiTexts.busy });
   fireEvent.submit(form);
   fireEvent.submit(form);
   await flushMicrotasks();
@@ -56,7 +57,7 @@ test('stappenformulier/AC-6 opnieuw versturen van het formulier tijdens Bezig…
     finish(undefined);
     await Promise.resolve();
   });
-  await screen.findByRole('button', { name: 'Versturen' });
+  await screen.findByRole('button', { name: uiTexts.wizardSubmit });
   fireEvent.submit(form);
   await flushMicrotasks();
   expect(onSubmit).toHaveBeenCalledTimes(2);

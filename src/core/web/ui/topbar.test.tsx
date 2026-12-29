@@ -1,3 +1,4 @@
+import { uiTexts } from '../copy/ui.ts';
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, expect, test } from 'vitest';
 import { Topbar } from './topbar.tsx';
@@ -12,6 +13,6 @@ test.each([
 ])('profielknop van %s heet "Profielmenu %s" en toont die initialen', (name, letters) => {
   render(<Topbar userName={name} menuItems={[]} />);
 
-  const button = screen.getByRole('button', { name: `Profielmenu ${letters}` });
+  const button = screen.getByRole('button', { name: uiTexts.profileMenuLabel(letters) });
   expect(button.textContent).toBe(letters);
 });

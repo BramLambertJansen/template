@@ -130,7 +130,7 @@ function documentNavigations(): { readonly seen: string[]; readonly stop: () => 
 
 async function acceptAndLand(soort: string, expected: string): Promise<void> {
   const { router, server } = show(`?token=abc${soort}`, { paths: { login: '/aanmelden' } });
-  await titled(soort === '' ? 'Wachtwoord instellen' : 'Nieuw wachtwoord instellen');
+  await titled(soort === '' ? accountTexts.invitation.title : accountTexts.invitation.resetTitle);
   const history = router.history;
   const before = history.length;
   const navigations = documentNavigations();
@@ -165,7 +165,7 @@ describe('invitation screen', () => {
   test('account-module/AC-48: a token and an unknown soort show the form under the title of the invitation', async () => {
     show('?token=abc&soort=onzin');
 
-    await titled('Wachtwoord instellen');
+    await titled(accountTexts.invitation.title);
     expect(passwordFields()).toHaveLength(2);
     expect(screen.queryByRole('alert')).toBeNull();
   });
@@ -176,7 +176,7 @@ describe('invitation screen', () => {
     await waitFor(() => {
       expect(screen.queryByRole('alert')?.textContent).toBe('Deze uitnodiging doet het hier niet meer.');
     });
-    expect(heading()).toBe('Wachtwoord instellen');
+    expect(heading()).toBe(accountTexts.invitation.title);
     expect(document.querySelector('form')).toBeNull();
     expect(document.querySelector('input')).toBeNull();
   });
@@ -184,7 +184,7 @@ describe('invitation screen', () => {
   test('account-module/AC-50: soort=reset without a token shows the reset title and RESET_LINK_INVALID in force, no form', async () => {
     show('?soort=reset');
 
-    await titled('Nieuw wachtwoord instellen');
+    await titled(accountTexts.invitation.resetTitle);
     expect(screen.getByRole('alert').textContent).toBe('Deze resetlink doet het hier niet meer.');
     expect(document.querySelector('form')).toBeNull();
     expect(document.querySelector('input')).toBeNull();
@@ -205,7 +205,7 @@ describe('invitation screen', () => {
       titles: screen.getAllByRole('button').map((button) => button.getAttribute('title')),
     });
     show('?token=abc');
-    await titled('Wachtwoord instellen');
+    await titled(accountTexts.invitation.title);
     const kit = read();
     cleanup();
 
@@ -216,21 +216,27 @@ describe('invitation screen', () => {
 
     await titled('Welkom bij het team');
     const own = read();
-    expect(screen.getByLabelText('Wachtwoord')).toBeDefined();
-    expect(screen.getByLabelText('Wachtwoord herhalen')).toBeDefined();
-    expect(screen.getByText('Minstens 12 tekens.')).toBeDefined();
-    expect(own.buttons).toStrictEqual([label, label, 'Wachtwoord instellen']);
+    expect(screen.getByLabelText(accountTexts.invitation.passwordLabel)).toBeDefined();
+    expect(screen.getByLabelText(accountTexts.invitation.repeat)).toBeDefined();
+    expect(screen.getByText(accountTexts.invitation.help)).toBeDefined();
+    expect(own.buttons).toStrictEqual([label, label, accountTexts.invitation.title]);
     expect(own.titles).toStrictEqual([label, label, null]);
-    expect(kit.buttons).toStrictEqual(['Wachtwoord tonen', 'Wachtwoord tonen', 'Wachtwoord instellen']);
+    expect(kit.buttons).toStrictEqual([
+      accountTexts.login.visibilityLabel,
+      accountTexts.login.visibilityLabel,
+      accountTexts.invitation.title,
+    ]);
     // Nothing else differs from the screen with the kit texts: the first match of the title is the heading.
     expect(own.text).toBe(
-      kit.text.replace('Wachtwoord instellen', 'Welkom bij het team').replaceAll('Wachtwoord tonen', label),
+      kit.text
+        .replace(accountTexts.invitation.title, 'Welkom bij het team')
+        .replaceAll(accountTexts.login.visibilityLabel, label),
     );
   });
 
   test('account-module/AC-55: a refused token of a reset link shows RESET_LINK_INVALID in force, not the invitation text', async () => {
     const { server } = show('?token=abc&soort=reset', { reply: answer(400, { code: 'INVALID_TOKEN' }) });
-    await titled('Nieuw wachtwoord instellen');
+    await titled(accountTexts.invitation.resetTitle);
 
     await setPassword();
 

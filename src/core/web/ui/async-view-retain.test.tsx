@@ -47,7 +47,7 @@ for (const [name, error] of failures) {
     fireEvent.change(input, { target: { value: 'Bewaren' } });
     fireEvent.click(screen.getByRole('button', { name: 'Verversen' }));
 
-    const message = await screen.findByText(/Verversen is niet gelukt\./);
+    const message = await screen.findByText(new RegExp(uiTexts.refreshFailed.replaceAll('.', String.raw`\.`)));
     const alert = message.closest('[role="alert"]');
     expect(alert).not.toBeNull();
     expect(screen.getByLabelText('Notitie')).toBe(input);

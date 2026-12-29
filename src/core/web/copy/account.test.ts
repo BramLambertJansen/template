@@ -1,5 +1,7 @@
 import { describe, expect, test } from 'vitest';
-import { accountTexts } from './account.ts';
+import { accountTextSets } from './account.ts';
+
+const accountTexts = accountTextSets.nl;
 
 // Spec eigen-account and privacy part B: the texts of the own account, word for word as they were in the app
 // (spec account-module, "Own account (PR 5)"). A text with an argument is read with 'X'.

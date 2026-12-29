@@ -1,3 +1,5 @@
+import { uiTexts } from '#core/web/copy/ui.ts';
+import { copy } from '#web/copy/ui.ts';
 import { focusManager, QueryClientProvider } from '@tanstack/react-query';
 import { createMemoryHistory, RouterProvider } from '@tanstack/react-router';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
@@ -55,7 +57,7 @@ async function show(path: string, first: typeof ANNA) {
 }
 
 async function typeName() {
-  const naam = await screen.findByRole<HTMLInputElement>('textbox', { name: 'Naam' });
+  const naam = await screen.findByRole<HTMLInputElement>('textbox', { name: copy.accounts.name });
   fireEvent.change(naam, { target: { value: 'Half getypt' } });
   return naam;
 }
@@ -74,7 +76,7 @@ test('een ander id wist de gecachete gegevens en het getypte formulier', async (
   await tab.become({ ...ANNA, id: 'u2', name: 'Bert' });
 
   await waitFor(() => {
-    expect(screen.getByRole<HTMLInputElement>('textbox', { name: 'Naam' }).value).toBe('Bert');
+    expect(screen.getByRole<HTMLInputElement>('textbox', { name: copy.accounts.name }).value).toBe('Bert');
   });
   expect(tab.queryClient.getQueryData(['accounts', 'list'])).toBeUndefined();
   expect(tab.queryClient.getMutationCache().getAll()).toHaveLength(0);
@@ -87,24 +89,24 @@ test('hetzelfde id (naam gewijzigd) wist niets', async () => {
 
   await tab.become({ ...ANNA, name: 'Anna de Vries' });
 
-  await screen.findByRole('button', { name: 'Profielmenu AV' });
-  expect(screen.getByRole('textbox', { name: 'Naam' })).toBe(naam);
+  await screen.findByRole('button', { name: uiTexts.profileMenuLabel('AV') });
+  expect(screen.getByRole('textbox', { name: copy.accounts.name })).toBe(naam);
   expect(naam.value).toBe('Half getypt');
   expect(tab.queryClient.getQueryData(['accounts', 'list'])).toStrictEqual({ private: 'Anna' });
 });
 
 test('een beheerder die door een gewone gebruiker wordt vervangen, krijgt op /admin/accounts geen toegang', async () => {
   const tab = await show(accountPaths.accounts, { ...ANNA, role: 'admin', twoFactor: true });
-  await screen.findByRole('button', { name: 'Account uitnodigen' });
+  await screen.findByRole('button', { name: copy.accounts.invite });
 
   await tab.become({ ...ANNA, id: 'u2', name: 'Bert' });
 
   // The route guard's view, not a failed list: the whole screen is gone.
   await waitFor(() => {
-    expect(screen.queryByRole('button', { name: 'Account uitnodigen' })).toBeNull();
+    expect(screen.queryByRole('button', { name: copy.accounts.invite })).toBeNull();
   });
   expect((await screen.findByRole('alert')).textContent).toBe(errorTexts.FORBIDDEN);
-  expect(screen.queryByRole('button', { name: 'Opnieuw proberen' })).toBeNull();
+  expect(screen.queryByRole('button', { name: uiTexts.retry })).toBeNull();
 });
 
 test('terugkeren naar het tabblad haalt me meteen opnieuw op, ook binnen de staleTime', async () => {

@@ -179,9 +179,9 @@ const submit = () => {
 };
 
 async function signIn(): Promise<void> {
-  await field('E-mailadres');
-  type('E-mailadres', EMAIL);
-  type('Wachtwoord', PASSWORD);
+  await field(accountTexts.accounts.email);
+  type(accountTexts.accounts.email, EMAIL);
+  type(accountTexts.invitation.passwordLabel, PASSWORD);
   submit();
 }
 
@@ -203,15 +203,15 @@ function unenrolled(): Server {
 
 async function toRecoveryCodes(): Promise<void> {
   await signIn();
-  await titled('Tweestapsverificatie instellen');
+  await titled(accountTexts.totpSetup.title);
   await giveCode();
-  await titled('Herstelcodes');
+  await titled(accountTexts.backupCodes.title);
 }
 
 async function formWithoutNotice(): Promise<void> {
-  await field('E-mailadres');
-  expect(screen.getByLabelText('Wachtwoord')).toBeDefined();
-  expect(heading()).toBe('Inloggen');
+  await field(accountTexts.accounts.email);
+  expect(screen.getByLabelText(accountTexts.invitation.passwordLabel)).toBeDefined();
+  expect(heading()).toBe(accountTexts.login.title);
   for (const notice of NOTICES) expect(screen.queryByText(notice)).toBeNull();
   expect(screen.queryByRole('alert')).toBeNull();
   expect(screen.queryByText('foutscherm')).toBeNull();
@@ -254,7 +254,7 @@ describe('login screen: notices and a failing /me', () => {
   ])('account-module/AC-80: %s shows one notice above the form', async (search, expected) => {
     show(search);
 
-    const email = await field('E-mailadres');
+    const email = await field(accountTexts.accounts.email);
     expect(NOTICES.filter((notice) => screen.queryByText(notice) !== null)).toStrictEqual([expected]);
     expect(screen.getByText(expected).compareDocumentPosition(email) & Node.DOCUMENT_POSITION_FOLLOWING).not.toBe(0);
   });
@@ -273,7 +273,7 @@ describe('login screen: notices and a failing /me', () => {
     server.on(ME, me('user'));
     const { router } = show('?sessie=verlopen', server);
 
-    await field('E-mailadres');
+    await field(accountTexts.accounts.email);
     expect(server.count(ME)).toBe(0);
 
     await signIn();
@@ -307,8 +307,8 @@ describe('login screen: notices and a failing /me', () => {
     await signIn();
 
     await alertText(INTERNAL);
-    expect(heading()).toBe('Inloggen');
-    expect(screen.getByLabelText('E-mailadres')).toBeDefined();
+    expect(heading()).toBe(accountTexts.login.title);
+    expect(screen.getByLabelText(accountTexts.accounts.email)).toBeDefined();
     expect(server.count(SIGN_IN)).toBe(1);
     expect(server.count(ENABLE)).toBe(0);
   });
@@ -321,14 +321,14 @@ describe('login screen: the second step', () => {
     await toRecoveryCodes();
     server.on(ME, refusal(500, 'INTERNAL_ERROR'));
 
-    press('Ik heb ze bewaard');
+    press(accountTexts.backupCodes.saved);
 
     await alertText(INTERNAL);
     for (const code of CODES) expect(screen.getByText(code)).toBeDefined();
     expect(router.state.location.pathname).toBe('/login');
 
     server.on(ME, me('admin'));
-    press('Ik heb ze bewaard');
+    press(accountTexts.backupCodes.saved);
 
     await lands(router, '/admin');
     expect(await screen.findByText('beheerscherm')).toBeDefined();
@@ -339,21 +339,21 @@ describe('login screen: the second step', () => {
     server.on(SIGN_IN, answer(200, { twoFactorRedirect: true }));
     show('', server);
     await signIn();
-    await titled('Verificatiecode');
+    await titled(accountTexts.totp.title);
     const requests = [...server.log];
     expect(requests).toContain(SIGN_IN);
 
-    press('Gebruik een herstelcode');
+    press(accountTexts.totp.useBackupCode);
 
-    await titled('Herstelcode');
-    expect(document.activeElement).toBe(screen.getByLabelText('Herstelcode'));
+    await titled(accountTexts.backupCode.title);
+    expect(document.activeElement).toBe(screen.getByLabelText(accountTexts.backupCode.title));
     expect(screen.queryByLabelText('Code')).toBeNull();
 
-    press('Gebruik je authenticator-app');
+    press(accountTexts.backupCode.useTotp);
 
-    await titled('Verificatiecode');
+    await titled(accountTexts.totp.title);
     expect(document.activeElement).toBe(screen.getByLabelText('Code'));
-    expect(screen.queryByLabelText('Herstelcode')).toBeNull();
+    expect(screen.queryByLabelText(accountTexts.backupCode.title)).toBeNull();
     expect(server.log).toStrictEqual(requests);
   });
 
@@ -372,13 +372,13 @@ describe('login screen: the second step', () => {
     router.history.subscribe(observe);
 
     await signIn();
-    await titled('Tweestapsverificatie instellen');
+    await titled(accountTexts.totpSetup.title);
     observe();
-    press('Kan je niet scannen? Toon de sleutel');
+    press(accountTexts.totpSetup.showKey);
     expect(await screen.findByText(TOTP_KEY)).toBeDefined();
     observe();
     await giveCode();
-    await titled('Herstelcodes');
+    await titled(accountTexts.backupCodes.title);
     for (const code of CODES) expect(screen.getByText(code)).toBeDefined();
     observe();
 
@@ -406,7 +406,7 @@ describe('login screen: the second step', () => {
       cleanup();
       return [first, second] as const;
     };
-    const kit = await run({}, ['Inloggen', 'Verificatiecode']);
+    const kit = await run({}, [accountTexts.login.title, accountTexts.totp.title]);
 
     const own = await run({ login: { title: 'Aanmelden' }, totp: { title: 'Tweede stap' } }, [
       'Aanmelden',
@@ -415,8 +415,8 @@ describe('login screen: the second step', () => {
 
     // The first match of each title is the heading; the button "Inloggen" keeps the kit text.
     expect(own).toStrictEqual([
-      kit[0].replace('Inloggen', 'Aanmelden'),
-      kit[1].replace('Verificatiecode', 'Tweede stap'),
+      kit[0].replace(accountTexts.login.title, 'Aanmelden'),
+      kit[1].replace(accountTexts.totp.title, 'Tweede stap'),
     ]);
   });
 });

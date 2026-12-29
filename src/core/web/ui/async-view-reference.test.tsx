@@ -1,3 +1,4 @@
+import { uiTexts } from '../copy/ui.ts';
 import { QueryClient, QueryClientProvider, useQuery } from '@tanstack/react-query';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, test } from 'vitest';
@@ -10,7 +11,9 @@ afterEach(cleanup);
 const id = '3f6c2a9e-1b4d-4c8e-9a7f-2d5e8b1c0a64';
 
 function referenceText() {
-  return screen.queryByText((_, element) => element?.tagName === 'P' && element.textContent === `Referentie: ${id}`);
+  return screen.queryByText(
+    (_, element) => element?.tagName === 'P' && element.textContent === `${uiTexts.errorReference} ${id}`,
+  );
 }
 
 function follows(first: Element, second: Element): boolean {
@@ -48,10 +51,10 @@ describe('AsyncView: foutreferentie', () => {
   test('foutreferentie/AC-10: binnen de alert-container, na de foutzin en vóór "Opnieuw proberen"', async () => {
     withClient(<Failing error={new ApiError('INTERNAL_ERROR', 500, id)} />);
 
-    const retry = await screen.findByRole('button', { name: 'Opnieuw proberen' });
+    const retry = await screen.findByRole('button', { name: uiTexts.retry });
     const container = retry.closest('[role="alert"]');
     const reference = referenceText();
-    const copy = screen.getByRole('button', { name: 'Referentie kopiëren' });
+    const copy = screen.getByRole('button', { name: uiTexts.copyErrorReference });
     const sentence = container?.querySelector('p');
 
     expect(container).not.toBeNull();
@@ -60,7 +63,7 @@ describe('AsyncView: foutreferentie', () => {
     expect(container?.contains(copy)).toBe(true);
     if (sentence === null || sentence === undefined || reference === null)
       throw new Error('foutzin of referentie ontbreekt');
-    expect(sentence.textContent).not.toContain('Referentie');
+    expect(sentence.textContent).not.toContain(uiTexts.errorReference.replace(/:$/, ''));
     expect(follows(sentence, reference)).toBe(true);
     expect(follows(reference, copy)).toBe(true);
     expect(follows(copy, retry)).toBe(true);
@@ -72,9 +75,9 @@ describe('AsyncView: foutreferentie', () => {
   ])('foutreferentie/AC-10: geen referentie bij %s', async (_, error) => {
     withClient(<Failing error={error} />);
 
-    await screen.findByRole('button', { name: 'Opnieuw proberen' });
-    expect(document.body.textContent).not.toContain('Referentie');
-    expect(screen.queryByRole('button', { name: 'Referentie kopiëren' })).toBeNull();
+    await screen.findByRole('button', { name: uiTexts.retry });
+    expect(document.body.textContent).not.toContain(uiTexts.errorReference.replace(/:$/, ''));
+    expect(screen.queryByRole('button', { name: uiTexts.copyErrorReference })).toBeNull();
   });
 
   test('foutreferentie/AC-11: verouderd met een 503 toont de referentie; na een geslaagde refetch is hij weg', async () => {
@@ -98,16 +101,16 @@ describe('AsyncView: foutreferentie', () => {
       fail(new ApiError('UNAVAILABLE', 503, id));
     });
 
-    const retry = await screen.findByRole('button', { name: 'Opnieuw proberen' });
+    const retry = await screen.findByRole('button', { name: uiTexts.retry });
     const container = retry.closest('[role="alert"]');
     expect(container?.textContent).toContain('Mogelijk verouderd.');
     expect(container?.contains(referenceText())).toBe(true);
-    expect(container?.contains(screen.getByRole('button', { name: 'Referentie kopiëren' }))).toBe(true);
+    expect(container?.contains(screen.getByRole('button', { name: uiTexts.copyErrorReference }))).toBe(true);
     expect(screen.getByText('Anna')).toBeDefined();
 
     fireEvent.click(retry);
     await screen.findByText('Bert');
     expect(referenceText()).toBeNull();
-    expect(screen.queryByRole('button', { name: 'Referentie kopiëren' })).toBeNull();
+    expect(screen.queryByRole('button', { name: uiTexts.copyErrorReference })).toBeNull();
   });
 });

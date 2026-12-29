@@ -166,9 +166,9 @@ const field = (label: string) =>
   });
 
 async function signIn(): Promise<void> {
-  await field('E-mailadres');
-  type('E-mailadres', 'bea@example.test');
-  type('Wachtwoord', PASSWORD);
+  await field(accountTexts.accounts.email);
+  type(accountTexts.accounts.email, 'bea@example.test');
+  type(accountTexts.invitation.passwordLabel, PASSWORD);
   submit();
 }
 
@@ -212,14 +212,14 @@ describe('the screens of core with another value for every path', () => {
     const server = stubServer();
     server.signsIn(SIGN_IN, 'user');
     const { router } = show(`${PATHS.invitation}?token=abc`);
-    await titled('Wachtwoord instellen');
+    await titled(accountTexts.invitation.title);
     for (const input of document.querySelectorAll('input[type="password"]')) {
       fireEvent.change(input, { target: { value: PASSWORD } });
     }
     submit();
 
     await lands(router, PATHS.login);
-    await titled('Inloggen');
+    await titled(accountTexts.login.title);
     await signIn();
 
     await lands(router, PATHS.home);
@@ -232,7 +232,7 @@ describe('the screens of core with another value for every path', () => {
     const { router } = show(PATHS.login);
 
     await signIn();
-    await titled('Verificatiecode');
+    await titled(accountTexts.totp.title);
     await give('Code', '123456');
 
     await lands(router, PATHS.adminHome);
@@ -245,9 +245,9 @@ describe('the screens of core with another value for every path', () => {
     const { router } = show(PATHS.login);
 
     await signIn();
-    await titled('Verificatiecode');
-    press('Gebruik een herstelcode');
-    await give('Herstelcode', CODES[0] ?? '');
+    await titled(accountTexts.totp.title);
+    press(accountTexts.totp.useBackupCode);
+    await give(accountTexts.backupCode.title, CODES[0] ?? '');
 
     await lands(router, PATHS.adminHome);
     expect(await screen.findByText('beheerstart')).toBeDefined();
@@ -264,14 +264,14 @@ describe('the screens of core with another value for every path', () => {
     const { router } = show(PATHS.login);
 
     await signIn();
-    await titled('Tweestapsverificatie instellen');
+    await titled(accountTexts.totpSetup.title);
     await give('Code', '123456');
 
-    await titled('Herstelcodes');
+    await titled(accountTexts.backupCodes.title);
     for (const code of CODES) expect(screen.getByText(code)).toBeDefined();
     expect(router.state.location.pathname).toBe(PATHS.login);
 
-    press('Ik heb ze bewaard');
+    press(accountTexts.backupCodes.saved);
 
     await lands(router, PATHS.adminHome);
     expect(await screen.findByText('beheerstart')).toBeDefined();

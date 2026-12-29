@@ -1,3 +1,5 @@
+import { uiTexts } from '../copy/ui.ts';
+import { accountTexts } from '../copy/account.ts';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterAll, afterEach, beforeAll, expect, test, vi } from 'vitest';
 import { ConfirmDialog } from './confirm-dialog.tsx';
@@ -24,7 +26,7 @@ function renderConfirm(props: { busy?: boolean; destructive?: boolean } = {}) {
     <ConfirmDialog
       open
       onOpenChange={onOpenChange}
-      title="Account blokkeren?"
+      title={accountTexts.accounts.blockDialog.title('Account')}
       description="Ada kan niet meer inloggen; alle sessies worden beëindigd."
       confirmLabel="Blokkeren"
       onConfirm={onConfirm}
@@ -36,13 +38,13 @@ function renderConfirm(props: { busy?: boolean; destructive?: boolean } = {}) {
 
 test('opent met de focus op Annuleren, niet op de actie', () => {
   renderConfirm();
-  expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Annuleren' }));
-  expect(screen.getByRole('alertdialog', { name: 'Account blokkeren?' })).toBeTruthy();
+  expect(document.activeElement).toBe(screen.getByRole('button', { name: uiTexts.cancel }));
+  expect(screen.getByRole('alertdialog', { name: accountTexts.accounts.blockDialog.title('Account') })).toBeTruthy();
 });
 
 test('Annuleren sluit zonder de actie; de actieknop roept onConfirm aan', () => {
   const { onConfirm, onOpenChange } = renderConfirm();
-  fireEvent.click(screen.getByRole('button', { name: 'Annuleren' }));
+  fireEvent.click(screen.getByRole('button', { name: uiTexts.cancel }));
   expect(onOpenChange).toHaveBeenCalledWith(false);
   expect(onConfirm).not.toHaveBeenCalled();
   fireEvent.click(screen.getByRole('button', { name: 'Blokkeren' }));
@@ -59,11 +61,11 @@ test('destructief is standaard rood; destructive={false} is primair', () => {
 
 test('tijdens busy: knoppen uit, "Bezig…", en Esc sluit niet', () => {
   const { onConfirm, onOpenChange } = renderConfirm({ busy: true });
-  const confirm = screen.getByRole('button', { name: 'Bezig…' });
+  const confirm = screen.getByRole('button', { name: uiTexts.busy });
   // aria-disabled instead of disabled: the focus stays on the button.
   expect(confirm.getAttribute('aria-disabled')).toBe('true');
-  expect(screen.getByRole('button', { name: 'Annuleren' }).hasAttribute('disabled')).toBe(true);
-  expect(screen.getByRole('button', { name: 'Sluiten' }).hasAttribute('disabled')).toBe(true);
+  expect(screen.getByRole('button', { name: uiTexts.cancel }).hasAttribute('disabled')).toBe(true);
+  expect(screen.getByRole('button', { name: uiTexts.close }).hasAttribute('disabled')).toBe(true);
   const cancel = new Event('cancel', { cancelable: true });
   screen.getByRole('alertdialog').dispatchEvent(cancel);
   const escape = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true });
@@ -80,7 +82,7 @@ test('een dubbele klik bevestigt één keer; na busy → klaar met fout kan het 
   const props = {
     open: true,
     onOpenChange: () => undefined,
-    title: 'Account blokkeren?',
+    title: accountTexts.accounts.blockDialog.title('Account'),
     description: 'Uitleg.',
     confirmLabel: 'Blokkeren',
     onConfirm,

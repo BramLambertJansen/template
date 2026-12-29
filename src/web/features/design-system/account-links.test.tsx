@@ -1,3 +1,5 @@
+import { uiTexts } from '#core/web/copy/ui.ts';
+import { copy } from '#web/copy/ui.ts';
 import {
   createMemoryHistory,
   createRootRoute,
@@ -63,7 +65,7 @@ async function show() {
   return router;
 }
 
-test.each(['Back to accounts', 'Accounts'])('%s bereikt de bestaande accountbeheerroute', async (name) => {
+test.each(['Back to accounts', copy.accounts.title])('%s bereikt de bestaande accountbeheerroute', async (name) => {
   const router = await show();
   const link = screen.getByRole('link', { name });
   expect(link.getAttribute('href')).toBe(accountPaths.accounts);
@@ -82,7 +84,7 @@ test('gewijzigde invoer blijft na annuleren; verwerpen vervolgt de accountlink',
   fireEvent.click(link);
   const dialog = within(await screen.findByRole('alertdialog', { name: 'Leave page?' }));
   expect(router.state.location.pathname).toBe('/design-system');
-  fireEvent.click(dialog.getByRole('button', { name: 'Annuleren' }));
+  fireEvent.click(dialog.getByRole('button', { name: uiTexts.cancel }));
   await waitFor(() => {
     expect(screen.queryByRole('alertdialog')).toBeNull();
   });

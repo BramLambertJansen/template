@@ -1,3 +1,4 @@
+import { validationTexts } from './validation-texts.ts';
 import { describe, expect, test } from 'vitest';
 import { backupCodeInput } from './schemas.ts';
 
@@ -13,6 +14,6 @@ describe('backupCodeInput', () => {
   });
 
   test('only spaces: Vul een herstelcode in.', () => {
-    expect(backupCodeInput.safeParse({ code: '   ' }).error?.issues[0]?.message).toBe('Vul een herstelcode in.');
+    expect(backupCodeInput.safeParse({ code: '   ' }).error?.issues[0]?.message).toBe(validationTexts.backupCode);
   });
 });

@@ -1,7 +1,14 @@
-import { describe, expect, test } from 'vitest';
+import { coreErrorTextSets } from '#core/web/copy/errors.ts';
+import { describe, expect, test, vi } from 'vitest';
 import { errors } from '#shared/errors.ts';
 import { errorTexts } from './errors.ts';
 import { expectAbsent } from '../../../test/support/absence.ts';
+
+// The subject is the Dutch wording, so the language is named here instead of following APP_LANGUAGE.
+vi.mock('#shared/app.ts', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('#shared/app.ts')>()),
+  APP_LANGUAGE: 'nl',
+}));
 
 describe('errorTexts', () => {
   test('elke foutcode uit het register heeft een tekst, en er zijn geen teksten zonder code', () => {
@@ -32,4 +39,12 @@ test('OWN_ACCOUNT, ACCOUNT_INVITED en ACCOUNT_BLOCKED hebben de teksten uit de s
 test('ALREADY_EXISTS and FORBIDDEN have the text of this app', () => {
   expect(errorTexts.ALREADY_EXISTS).toBe('Dit bestaat al.');
   expect(errorTexts.FORBIDDEN).toBe('Je hebt geen toegang tot deze pagina.');
+});
+
+test('ui-language: the English texts of OWN_ACCOUNT, ACCOUNT_INVITED and ACCOUNT_BLOCKED', () => {
+  expect(coreErrorTextSets.en.OWN_ACCOUNT).toBe('You cannot do this with your own account.');
+  expect(coreErrorTextSets.en.ACCOUNT_INVITED).toBe(
+    'This account is not active yet. Invite again or revoke the invitation.',
+  );
+  expect(coreErrorTextSets.en.ACCOUNT_BLOCKED).toBe('This account is blocked. Unblock it first.');
 });

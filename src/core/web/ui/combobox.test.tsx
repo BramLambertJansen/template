@@ -1,3 +1,4 @@
+import { uiTexts } from '../copy/ui.ts';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { useState } from 'react';
 import { afterAll, beforeAll, afterEach, expect, test, vi } from 'vitest';
@@ -27,7 +28,7 @@ function Example() {
       options={options}
       clearable
       clearLabel="Keuze wissen"
-      emptyText="Geen resultaten."
+      emptyText={uiTexts.noResults}
     />
   );
 }
@@ -145,7 +146,7 @@ test('AC-4: opties wijzigen verwijdert actieve ids zonder een vervangende keuze'
       onValueChange={change}
       options={options}
       placeholder="Kies"
-      emptyText="Geen resultaten."
+      emptyText={uiTexts.noResults}
     />,
   );
   const input = screen.getByRole('combobox');
@@ -158,12 +159,12 @@ test('AC-4: opties wijzigen verwijdert actieve ids zonder een vervangende keuze'
       onValueChange={change}
       options={[]}
       placeholder="Kies"
-      emptyText="Geen resultaten."
+      emptyText={uiTexts.noResults}
     />,
   );
   expect(screen.queryByRole('option')).toBeNull();
   expect(input.getAttribute('aria-activedescendant') || null).toBeNull();
-  expect(screen.getByText('Geen resultaten.')).toBeDefined();
+  expect(screen.getByText(uiTexts.noResults)).toBeDefined();
   fireEvent.keyDown(input, { key: 'Enter' });
   expect(change).not.toHaveBeenCalled();
   expect(screen.getByPlaceholderText('Kies')).toBe(input);
@@ -194,14 +195,14 @@ test('AC-4: twee instanties hebben unieke popupids en benoemde listbox', () => {
 test('AC-2/4: buitenklik herstelt het gekozen label zonder commit; geen matches krijgt geen actieve optie', () => {
   const change = vi.fn();
   render(
-    <Combobox aria-label="Rol" value="user" onValueChange={change} options={options} emptyText="Geen resultaten." />,
+    <Combobox aria-label="Rol" value="user" onValueChange={change} options={options} emptyText={uiTexts.noResults} />,
   );
   const input = screen.getByRole('combobox');
   fireEvent.focus(input);
   fireEvent.change(input, { target: { value: 'onbekend' } });
   fireEvent.keyDown(input, { key: 'ArrowDown' });
   expect(input.getAttribute('aria-activedescendant')).toBeNull();
-  expect(screen.getByRole('status').textContent).toBe('Geen resultaten.');
+  expect(screen.getByRole('status').textContent).toBe(uiTexts.noResults);
   fireEvent.pointerDown(document.body);
   expect(screen.queryByRole('listbox')).toBeNull();
   expect(screen.getByDisplayValue('Gebruiker')).toBe(input);

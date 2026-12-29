@@ -1,3 +1,4 @@
+import { accountTexts } from '../../copy/account.ts';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterAll, afterEach, beforeAll, describe, expect, test, vi } from 'vitest';
@@ -81,7 +82,7 @@ function show(account: Account = ACTIVE, myId = 'admin-1') {
 }
 
 async function openMenu(naam = 'Anna'): Promise<void> {
-  const trigger = screen.queryByRole('button', { name: `Acties voor ${naam}` });
+  const trigger = screen.queryByRole('button', { name: accountTexts.accounts.rowActions(naam) });
   expect(trigger).not.toBeNull();
   if (trigger === null) return;
   fireEvent.keyDown(trigger, { key: 'Enter' });
@@ -90,10 +91,10 @@ async function openMenu(naam = 'Anna'): Promise<void> {
 
 async function openResetDialog() {
   await openMenu();
-  const item = screen.queryByRole('menuitem', { name: 'Resetlink sturen' });
+  const item = screen.queryByRole('menuitem', { name: accountTexts.accounts.resetLink });
   expect(item).not.toBeNull();
   if (item !== null) fireEvent.click(item);
-  const dialog = screen.queryByRole('alertdialog', { name: 'Resetlink sturen?' });
+  const dialog = screen.queryByRole('alertdialog', { name: accountTexts.accounts.resetLinkDialog.title });
   expect(dialog).not.toBeNull();
   return dialog;
 }
@@ -104,19 +105,19 @@ describe('accounts/AC-16: het menu voor een actief account', () => {
     await openMenu();
 
     expect(screen.getAllByRole('menuitem').map((item) => item.textContent)).toStrictEqual([
-      'Resetlink sturen',
-      'Blokkeren',
-      'Deactiveren',
+      accountTexts.accounts.resetLink,
+      accountTexts.accounts.block,
+      accountTexts.accounts.deactivate,
     ]);
   });
 
   test('accounts/AC-16: de eigen rij heeft geen "Resetlink sturen" (en geen "Blokkeren"); eigen wachtwoord via /account', () => {
     show(ACTIVE, ACTIVE.id);
-    const trigger = screen.queryByRole('button', { name: 'Acties voor Anna' });
+    const trigger = screen.queryByRole('button', { name: accountTexts.accounts.rowActions('Anna') });
     if (trigger !== null) fireEvent.keyDown(trigger, { key: 'Enter' });
 
-    expect(screen.queryByRole('menuitem', { name: 'Resetlink sturen' })).toBeNull();
-    expect(screen.queryByRole('menuitem', { name: 'Blokkeren' })).toBeNull();
+    expect(screen.queryByRole('menuitem', { name: accountTexts.accounts.resetLink })).toBeNull();
+    expect(screen.queryByRole('menuitem', { name: accountTexts.accounts.block })).toBeNull();
   });
 });
 
@@ -126,11 +127,11 @@ describe('accounts/AC-16: de bevestigingsdialoog', () => {
     show();
     const dialog = await openResetDialog();
 
-    expect(dialog?.textContent).toContain(
-      'Anna krijgt een mail met een link om een nieuw wachtwoord in te stellen. Het huidige wachtwoord blijft werken tot dan.',
-    );
-    expect(within(dialog ?? document.body).queryByRole('button', { name: 'Link sturen' })).not.toBeNull();
-    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Annuleren' }));
+    expect(dialog?.textContent).toContain(accountTexts.accounts.resetLinkDialog.description('Anna'));
+    expect(
+      within(dialog ?? document.body).queryByRole('button', { name: accountTexts.accounts.resetLinkDialog.confirm }),
+    ).not.toBeNull();
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: accountTexts.inviteDialog.cancel }));
     expect(calls).toStrictEqual([]);
   });
 
@@ -138,7 +139,9 @@ describe('accounts/AC-16: de bevestigingsdialoog', () => {
     const calls = stubApi(200, null);
     const { onMessage } = show();
     const dialog = await openResetDialog();
-    const confirm = within(dialog ?? document.body).queryByRole('button', { name: 'Link sturen' });
+    const confirm = within(dialog ?? document.body).queryByRole('button', {
+      name: accountTexts.accounts.resetLinkDialog.confirm,
+    });
     expect(confirm).not.toBeNull();
     if (confirm !== null) fireEvent.click(confirm);
 
@@ -148,7 +151,7 @@ describe('accounts/AC-16: de bevestigingsdialoog', () => {
     await waitFor(() => {
       expect(onMessage).toHaveBeenLastCalledWith({
         tone: 'info',
-        text: 'Resetlink voor anna@example.test staat klaar om te versturen.',
+        text: accountTexts.accounts.resetLinkSent('anna@example.test'),
       });
     });
     expect(screen.queryByRole('alertdialog')).toBeNull();
@@ -158,13 +161,15 @@ describe('accounts/AC-16: de bevestigingsdialoog', () => {
     stubApi(409, { code: 'ACCOUNT_DEACTIVATED', requestId: 'r1' });
     const { onMessage } = show();
     const dialog = await openResetDialog();
-    const confirm = within(dialog ?? document.body).queryByRole('button', { name: 'Link sturen' });
+    const confirm = within(dialog ?? document.body).queryByRole('button', {
+      name: accountTexts.accounts.resetLinkDialog.confirm,
+    });
     expect(confirm).not.toBeNull();
     if (confirm !== null) fireEvent.click(confirm);
 
     await waitFor(() => {
       expect(screen.queryByRole('alertdialog')?.textContent).toContain(
-        'Dit account is gedeactiveerd. Activeer het eerst.',
+        accountTexts.accounts.resetLinkDialog.deactivated,
       );
     });
     expect(screen.queryByRole('alertdialog')?.textContent).not.toContain(errorTexts.ACCOUNT_DEACTIVATED);
@@ -175,7 +180,9 @@ describe('accounts/AC-16: de bevestigingsdialoog', () => {
     const calls = stubApi(409, { code: 'ACCOUNT_BLOCKED', requestId: 'r2' });
     const { client, key } = show();
     const dialog = await openResetDialog();
-    const confirm = within(dialog ?? document.body).queryByRole('button', { name: 'Link sturen' });
+    const confirm = within(dialog ?? document.body).queryByRole('button', {
+      name: accountTexts.accounts.resetLinkDialog.confirm,
+    });
     expect(confirm).not.toBeNull();
     if (confirm !== null) fireEvent.click(confirm);
 
@@ -208,7 +215,7 @@ describe('accounts/AC-16: de menuknop tijdens het verversen van de lijst', () =>
 
   test('accounts/AC-16: de knop blijft focusbaar en houdt de focus; het menu opent niet zolang de lijst ververst', () => {
     const { rerender } = render(row(false), { wrapper: TestAccountProvider });
-    const trigger = screen.getByRole('button', { name: 'Acties voor Anna' });
+    const trigger = screen.getByRole('button', { name: accountTexts.accounts.rowActions('Anna') });
     trigger.focus();
     rerender(row(true));
 

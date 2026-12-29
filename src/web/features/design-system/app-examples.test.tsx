@@ -1,3 +1,4 @@
+import { copy } from '#web/copy/ui.ts';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { createRootRoute, createRouter, createMemoryHistory, RouterProvider } from '@tanstack/react-router';
@@ -44,14 +45,14 @@ const GAUGE: AppExample = {
 };
 
 const KIT_TABS = [
-  'Basics',
-  'Actions',
-  'Forms',
-  'Notices and status',
+  copy.schillen.voorbeeld.basis,
+  copy.schillen.voorbeeld.acties,
+  copy.schillen.voorbeeld.formulieren,
+  copy.schillen.voorbeeld.meldingen,
   'Data display',
-  'Navigation and layout',
-  'Shells',
-  'Patterns',
+  copy.schillen.voorbeeld.layout,
+  copy.schillen.voorbeeld.schillen,
+  copy.schillen.voorbeeld.patronen,
 ];
 
 afterEach(cleanup);
@@ -127,7 +128,7 @@ test('kit-app-parts/AC-84: Toon opens the tab eigen with focus on the section; e
   cleanup();
   await openPage('/?vak=eigen', []);
 
-  expect(selectedTab()).toBe('Basics');
+  expect(selectedTab()).toBe(copy.schillen.voorbeeld.basis);
 }, 60_000);
 
 const KNOWN = { kit: { ids: ['buttons'], names: ['Button'] }, components: ['Button', 'Meter', 'Gauge'] };
