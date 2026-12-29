@@ -103,7 +103,7 @@ When the route goes up there, the work stops for a new card and a new yes.
 | **Retro** | The end of every PR, also one that never lands. First: was the ticket needed. Then four questions, each with evidence or "nothing": the agents, the way of working, the use of subagents, the interaction with the owner. `scripts/kit/retro.mjs` prints the numbers and the form; the lesson step of `deliver` decides what becomes a lesson |
 | **Learning loop** | Retro → group repeats (skill `skill-sharpen`) → change a skill, check or agent text → the next run shows whether cost or quality improved; a change that does not help is reverted; see [Learning loop](operations/leerpunten-voorsorteren.md#learning-loop) |
 | **Baseline run** | One of the three fixed briefs of the measurement set (lite, full, ultra "manage customers"), run in a fresh cloud session. The starting runs stay as a benchmark; there are no measurement rounds any more (`docs/operations/token-baseline.md`, plan D52) |
-| **Canary** | One trial build in a freshly assembled starter before the first real app: a feature from request to green PR, to see what does not work there; no numbers to pass. Not run yet (plan D52, ticket 42) |
+| **Canary** | One trial build in a freshly assembled starter before the first real app: a feature from request to green PR, to see what does not work there; no numbers to pass. Run on 29 December 2026 (plan D52, ticket 42) |
 | **Fixed load** | The tokens in the context before any work: system prompt, tools, skill and MCP listings, always-loaded files |
 | **Lead session** | A session that supervises another run, such as a baseline run |
 

@@ -6,7 +6,7 @@
 
 **Lands:** the owner, both PRs, after kit release 0.5.0
 
-**Status:** done (#1803, #1811), except the last box, which comes with 42
+**Status:** done (#1803, #1811), except the last box, which comes with the first real app
 
 **Source:** §9 candidate 14, D46; agreed by the owner in two pieces on 25 December 2026
 

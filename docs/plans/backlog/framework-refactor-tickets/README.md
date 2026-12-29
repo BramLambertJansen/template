@@ -55,7 +55,7 @@ stays in one place; 71 is a file for the same reason. F3 is 74 to 91 (design and
 | 39 | The instruments count the right thing | none | 4 | done (#1648) |
 | 40 | Gaps in the floor list | none | 5, before F2 and G | done |
 | 41 | Starter proof | none | now, app track | done (#1643) |
-| 42 | Trial build in the starter (was: canary) | 41, 62 | 7, after F2, before the first real app | the run is done; one repair open (#1937) |
+| 42 | Trial build in the starter (was: canary) | 41, 62 | 7, after F2, before the first real app | the run is done; what it left is in the ticket |
 | 43 | Close two holes in the guard tests | none | before 8 (G) | done |
 | 44 | Gate before the first production data | the owner decisions (build) | before production data | owner decisions open |
 | 45 | Housekeeping | none | alongside | done |

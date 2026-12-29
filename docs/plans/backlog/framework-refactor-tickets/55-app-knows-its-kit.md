@@ -13,7 +13,7 @@
 2. `check:kit` in an app: kit files, card and tag, on `pull_request_target`. Spec: `../../../template/specs/check-kit.md`. On `main` (#1801)
 3. Merged files, the scripts of required checks and tool configs that shadow the kit's file. Spec: `../../../template/specs/check-kit-shared.md`. On `main` (#1805)
 4. The same check in the starter repository itself. Spec: `../../../template/specs/check-kit-starter.md`. On `main` (#1813). The check runs in the starter since 28 December 2026: green on the release PRs of 0.8.0
-   and 0.9.0 (13 and 16), red on a PR that changed something else (17). Left is step 4 of "Once: make it a required check" in `docs/operations/kit-release.md`, by the owner
+   and 0.9.0 (13 and 16), red on a PR that changed something else (17). Those three PRs show what steps 2 and 3 of "Once: make it a required check" in `docs/operations/kit-release.md` ask for; left is step 4, by the owner
 
 **Source:** `../app-updates.md` §6 and §13; D26, D46
 

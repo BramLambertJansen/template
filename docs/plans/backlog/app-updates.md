@@ -239,8 +239,8 @@ of point 2 there. A workaround carries `kit-lesson: #<nr>`, or `kit-lesson: to-f
 
 ## 12. Order
 
-40, 41, 49 to 54, 56, 57, 60, 62 and 63 are done, 55 except its last proof, 58 and 59 except the pieces that wait for a first need, and 61 except a try from a local session. No ticket waits for the trial build in the starter
-(42): F2 is done, so it can start (D52).
+40, 41, 49 to 54, 56, 57, 60, 62 and 63 are done, 55 except a setting of the owner in the starter, 58 and 59 except the pieces that wait for a first need, and 61 except a try from a local session. The trial build in the starter
+(42) ran on 29 December 2026 (D52).
 
 | # | Ticket | Blocked by |
 |---|---|---|
