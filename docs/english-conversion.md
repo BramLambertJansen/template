@@ -408,7 +408,7 @@ Each PR ticks its own line with its PR number; part G also ticks the phase box. 
 - [x] Part F, factory: the rest of `test/rails`, with its fixtures, `test/docs`, `test/starter` and `test/security`.
 - [x] Part G, factory: the rest of `test/scripts`.
 
-Parts C to G landed as one PR (#NNNN). What `check:language --count` still counts as a Dutch name is a key of
+Parts C to G landed as one PR (#1954). What `check:language --count` still counts as a Dutch name is a key of
 `.claude/gates.json`, a field of an output, a name in `.claude/hooks/` or a placeholder of a template (spec, D8 and D10).
 
 ### Phase 8 — names
