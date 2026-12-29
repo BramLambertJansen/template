@@ -79,9 +79,9 @@ export async function revokeOtherSessions(auth: Auth, who: SessionOwner): Promis
 }
 
 // The two kinds of link of an email change; the route confirms only these steps (not a plain verification link).
-const STEPS: ReadonlyMap<string, 'oud' | 'nieuw'> = new Map([
-  ['change-email-confirmation', 'oud'],
-  ['change-email-verification', 'nieuw'],
+const STEPS: ReadonlyMap<string, 'old' | 'new'> = new Map([
+  ['change-email-confirmation', 'old'],
+  ['change-email-verification', 'new'],
 ]);
 
 const tokenPayload = z.object({
@@ -93,7 +93,7 @@ const tokenPayload = z.object({
 
 // The token is a JWT; Better Auth checks the signature itself in verifyEmail. Here only what we need.
 interface TokenFacts {
-  readonly step: 'oud' | 'nieuw';
+  readonly step: 'old' | 'new';
   readonly oldEmail: string;
   readonly newEmail: string;
   readonly expiresAt: number;
@@ -146,7 +146,7 @@ async function claimLink(auth: Auth, input: ConfirmEmailInput, now: number = Dat
 // sessions, waiting logins, reset links; end-open-access.ts) and notifies the old address (OV-7). Every error of Better
 // Auth (expired, forged, other user, unknown account) and an address that got taken in between (23505) is one error:
 // EmailLinkInvalidError. A mail of step 1 that cannot be sent is a MailSendError; the link is then used up.
-export async function confirmEmail(auth: Auth, input: ConfirmEmailInput): Promise<'oud' | 'nieuw'> {
+export async function confirmEmail(auth: Auth, input: ConfirmEmailInput): Promise<'old' | 'new'> {
   const { step, oldEmail, newEmail } = await claimLink(auth, input);
   let mailFailed: boolean;
   try {
@@ -157,7 +157,7 @@ export async function confirmEmail(auth: Auth, input: ConfirmEmailInput): Promis
     throw error;
   }
   if (mailFailed) throw new MailSendError();
-  if (step === 'nieuw') {
+  if (step === 'new') {
     // Outside the try above: an error here reaches the caller and no notice goes out.
     await auth.endOpenAccess(input.userId, input.sessionId);
     // A failed notice does not undo the change: the address has already changed.

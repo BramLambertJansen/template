@@ -150,7 +150,7 @@ export async function renderIdle(options: RenderOptions = {}) {
                 <Screens />
               </IdleSignOut>
             ) : (
-              <p>aanmeldscherm</p>
+              <p>login screen</p>
             )}
           </RouterContextProvider>
         </ToastProvider>

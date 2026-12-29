@@ -1,7 +1,7 @@
 import type { Auth } from './auth.ts';
 
 // Inviting via the reset flow of Better Auth (ADR 0043): the user exists at once, without a credential account
-// (status "uitgenodigd"), and gets via the mail outbox (spec mail-outbox) a one-time link to set their password.
+// (status "invited"), and gets via the mail outbox (spec mail-outbox) a one-time link to set their password.
 
 export class AccountAlreadyActiveError extends Error {
   constructor() {
@@ -30,7 +30,7 @@ interface InvitationSetup extends Partial<Pick<InvitationLifecycle, 'afterRollba
   readonly beforeMail: (userId: string) => Promise<void>;
 }
 
-// Creates the account (status "uitgenodigd") and calls beforeMail: there the route sets role, audit row and the row in
+// Creates the account (status "invited") and calls beforeMail: there the route sets role, audit row and the row in
 // the mail outbox (spec mail-outbox, part B). No link and no mail anymore: the worker makes those with sendCoreMail
 // (core-mail.ts). A route registers the compensation after rollback (no delete that waits on its own FK lock); without
 // an app transaction an error in beforeMail cleans up the account at once.

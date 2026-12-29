@@ -10,7 +10,7 @@ import { useConfirmEmail } from './queries.ts';
 import { emailConfirmSearch } from './search.ts';
 
 type Outcome =
-  { readonly kind: 'done'; readonly step: 'oud' | 'nieuw' } | { readonly kind: 'error'; readonly text: string };
+  { readonly kind: 'done'; readonly step: 'old' | 'new' } | { readonly kind: 'error'; readonly text: string };
 
 // Spec eigen-account, AC-8 and AC-11: the link from the mail opens this screen; confirming is a POST on a click
 // (framework §6: a GET link confirms nothing). Step 1 (old address) sends the link to the new address, step 2 changes
@@ -32,8 +32,8 @@ export function EmailConfirmPage(): ReactNode {
   }
   const submit = () => {
     confirm.mutateAsync(token).then(
-      ({ stap }) => {
-        setOutcome({ kind: 'done', step: stap });
+      ({ step }) => {
+        setOutcome({ kind: 'done', step });
       },
       (error: unknown) => {
         setOutcome({ kind: 'error', text: errorText(error) });
@@ -45,8 +45,8 @@ export function EmailConfirmPage(): ReactNode {
     <CenteredCard title={texts.title}>
       <div className="flex flex-col gap-4">
         {outcome?.kind === 'error' ? <Notice tone="error">{outcome.text}</Notice> : null}
-        {finished === 'oud' ? <Notice>{texts.oldDone}</Notice> : null}
-        {finished === 'nieuw' ? (
+        {finished === 'old' ? <Notice>{texts.oldDone}</Notice> : null}
+        {finished === 'new' ? (
           <>
             <Notice>{texts.newDone}</Notice>
             <TextLink href={paths.account}>{texts.toAccount}</TextLink>
