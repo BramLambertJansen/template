@@ -122,6 +122,14 @@ describe('rolhek-lezen/AC-1: the read list of the reviewer', () => {
       expect(verdict(command, REVIEWER), command).toBe('allow');
   });
 
+  test('english-conversion-identifiers/AC-43: the reviewer may run pnpm check:invariance with --names', () => {
+    for (const command of [
+      'pnpm check:invariance origin/main..HEAD --names',
+      'pnpm check:invariance origin/main..HEAD --require-trailer --one-kind --names',
+    ])
+      expect(verdict(command, REVIEWER), command).toBe('allow');
+  });
+
   test('english-conversion-tools/AC-14: the reviewer may not run pnpm check:invariance with a second range, --output or --', () => {
     for (const command of [
       'pnpm check:invariance a..b c..d',

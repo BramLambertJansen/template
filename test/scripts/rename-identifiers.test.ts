@@ -2,7 +2,9 @@
 // is pinned in rename-identifiers-kit.ts.
 import { writeFileSync } from 'node:fs';
 import path from 'node:path';
+import prettier from 'prettier';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
+import { unsafeCast } from '../../src/core/shared/unsafe-cast.ts';
 import { cleanUp, commit, rangeFromBase, runCli, type CliResult } from './invariance-kit.ts';
 import { changed, makeProject, outputLines, read, runTool, typecheck, type Entry } from './rename-identifiers-kit.ts';
 
@@ -58,8 +60,21 @@ describe('english-conversion-identifiers/AC-6: the tool renames declarations, re
   const OLD: Names = { type: 'Regel', key: 'naam', count: 'telRegels', fn: 'groet' };
   const NEW: Names = { type: 'Row', key: 'name', count: 'countRows', fn: 'greet' };
   const KEEP = lines("export const naam = 'kept';");
+  // A re-export and an export list: the forms where the language service would offer an `as` alias.
+  const barrel = (count: string): string => lines(`export { ${count} } from './regels.ts';`);
+  const limit = (max: string): string => lines(`const ${max} = 5;`, `export { ${max} };`);
+  const room = (count: string, max: string): string =>
+    lines(
+      `import { ${count} } from '../src/shared/barrel.ts';`,
+      `import { ${max} } from '../src/shared/limit.ts';`,
+      '',
+      `export const room = ${max} - ${count}([]);`,
+    );
   const expected = {
     [REGELS]: regels('Row', 'name', 'countRows'),
+    'src/shared/barrel.ts': barrel('countRows'),
+    'src/shared/limit.ts': limit('maximum'),
+    'scripts/room.mjs': room('countRows', 'maximum'),
     'src/shared/groet.mjs': groet('greet', 'name'),
     'scripts/use.mjs': script(NEW),
     'src/web/page.ts': page(NEW),
@@ -68,6 +83,7 @@ describe('english-conversion-identifiers/AC-6: the tool renames declarations, re
   const list: Entry[] = [
     { in: REGELS, old: 'Regel', new: 'Row' },
     { in: REGELS, old: 'telRegels', new: 'countRows' },
+    { in: 'src/shared/limit.ts', old: 'maximaal', new: 'maximum' },
     { in: 'src/shared/groet.mjs', old: 'groet', new: 'greet' },
     { in: 'src/', old: 'naam', new: 'name' },
     // The longest `in` wins, and `old` equal to `new` means the name stays.
@@ -83,6 +99,9 @@ describe('english-conversion-identifiers/AC-6: the tool renames declarations, re
       'scripts/use.mjs': script(OLD),
       'src/web/page.ts': page(OLD),
       'src/api/keep.ts': KEEP,
+      'src/shared/barrel.ts': barrel('telRegels'),
+      'src/shared/limit.ts': limit('maximaal'),
+      'scripts/room.mjs': room('telRegels', 'maximaal'),
     });
   }, SETUP_TIMEOUT);
 
@@ -206,6 +225,187 @@ describe('english-conversion-identifiers/AC-7: the tool writes nothing when it c
     },
     SETUP_TIMEOUT,
   );
+
+  test(
+    'english-conversion-identifiers/AC-7: an edit by hand that A5 refuses stops the whole run',
+    () => {
+      const captured = lines(
+        "import { telRows } from '../../src/shared/rows.ts';",
+        'export function total(countRows: number): number {',
+        '  return telRows() + countRows;',
+        '}',
+      );
+      const dir = makeProject({ ...base, 'test/setup/use.ts': captured });
+      const run = runTool(dir, [RENAME]);
+      expect(run.output).toContain('"countRows" does not point to the declaration of "telRows"');
+      expect(run.output).toContain('test/setup/use.ts');
+      expect(run.status, run.output).toBe(1);
+      expect(changed(dir)).toEqual([]);
+    },
+    SETUP_TIMEOUT,
+  );
+});
+
+describe('english-conversion-identifiers/AC-6: half a shorthand, a wrapped line and the list without --dry-run', () => {
+  const TYPE = 'src/shared/row.ts';
+  const row = (key: string, count: string): string =>
+    lines(
+      'export interface Row {',
+      `  ${key}: string;`,
+      '}',
+      `export function ${count}(): number {`,
+      '  return 1;',
+      '}',
+      `export const message = 'telRows';`,
+    );
+  const short = (entry: string): string =>
+    lines(
+      "import type { Row } from '../shared/row.ts';",
+      '',
+      "const naam = 'b';",
+      `export const row: Row = { ${entry} };`,
+    );
+  const LONG = 'countEveryRowOfTheWholeTableForTheOverviewPage';
+  const call = (count: string): string =>
+    `export const total = optellen(eersteWaarde, tweedeWaarde, derdeWaarde, vierdeWaarde, ${count}());`;
+  const from = (count: string): string => `import { ${count} } from '../../src/shared/row.ts';`;
+  const unwrapped = (count: string): string => lines(from(count), call(count));
+  const wrapped = lines(
+    from(LONG),
+    'export const total = optellen(',
+    '  eersteWaarde,',
+    '  tweedeWaarde,',
+    '  derdeWaarde,',
+    '  vierdeWaarde,',
+    `  ${LONG}(),`,
+    ');',
+  );
+  const WRITTEN = 'src/api/total.ts';
+  const BY_HAND = 'test/setup/total.ts';
+  let dir = '';
+  let run: CliResult = { status: null, output: '' };
+
+  beforeAll(() => {
+    dir = makeProject({
+      [TYPE]: row('naam', 'telRows'),
+      'src/web/short.ts': short('naam'),
+      [WRITTEN]: unwrapped('telRows'),
+      [BY_HAND]: unwrapped('telRows'),
+    });
+    run = runTool(dir, [
+      { in: TYPE, old: 'naam', new: 'name' },
+      { in: TYPE, old: 'telRows', new: LONG },
+    ]);
+  }, SETUP_TIMEOUT);
+
+  test('english-conversion-identifiers/AC-6: renaming only the property writes a shorthand as `name: naam`', () => {
+    expect(run.status, run.output).toBe(0);
+    expect(read(dir, 'src/web/short.ts')).toBe(short('name: naam'));
+  });
+
+  test('english-conversion-identifiers/AC-6: a written file is formatted when a longer name wraps a line', () => {
+    expect(read(dir, WRITTEN)).toBe(wrapped);
+  });
+
+  test('english-conversion-identifiers/AC-33: the list is printed without --dry-run too', () => {
+    expect(outputLines(run), run.output).toContain(`read as text: "telRows" -> "${LONG}" ${TYPE}:7`);
+  });
+
+  test(
+    'english-conversion-identifiers/AC-7: a by-hand file that wraps is named, and after the edit and a format all is green',
+    async () => {
+      expect(outputLines(run), run.output).toContain(`format after the edit: ${BY_HAND}`);
+      const content = read(dir, BY_HAND).split('\n');
+      for (const line of outputLines(run).filter((item) => item.startsWith(`edit by hand: ${BY_HAND}:`))) {
+        const [, at = '', text = ''] = /:(\d+): (.*)$/.exec(line) ?? [];
+        content[Number(at) - 1] = text;
+      }
+      const filepath = path.join(dir, BY_HAND);
+      const options = await prettier.resolveConfig(path.join(dir, '.prettierrc.json'));
+      writeFileSync(filepath, await prettier.format(content.join('\n'), { ...options, filepath }));
+      expect(read(dir, BY_HAND)).toBe(wrapped);
+      commit(dir, {}, TRAILER);
+      const invariance = runCli(dir, rangeFromBase(dir), '--require-trailer');
+      expect(invariance.status, invariance.output).toBe(0);
+    },
+    SETUP_TIMEOUT,
+  );
+});
+
+const OUTCOMES = [1, 2];
+
+describe('english-conversion-identifiers/AC-42: a list that the tool must refuse writes nothing', () => {
+  /** Refused: exit 1 or 2, a reason that matches, no file written. */
+  function expectRefused(files: Record<string, string>, list: readonly unknown[], reason: RegExp): void {
+    const dir = makeProject(files);
+    const run = runTool(dir, unsafeCast<Entry[]>(list, 'a list the tool must refuse'));
+    expect(OUTCOMES, run.output).toContain(run.status);
+    expect(run.output).toMatch(reason);
+    expect(changed(dir)).toEqual([]);
+  }
+
+  test.each([
+    { extra: 'in', item: { value: 'eigenaar', new: 'owner', in: 'src/' } },
+    { extra: 'old', item: { value: 'eigenaar', new: 'owner', old: 'telRows' } },
+  ])(
+    'english-conversion-identifiers/AC-42: an item with both `value` and `$extra`',
+    ({ item }) => {
+      expectRefused(base, [RENAME, item], /eigenaar/);
+    },
+    SETUP_TIMEOUT,
+  );
+
+  const shape = {
+    'src/shared/shape.ts': lines('export interface Shape {', '  naam: string;', '}'),
+    'src/api/box.ts': lines(
+      "import type { Shape } from '../shared/shape.ts';",
+      'export class Box implements Shape {',
+      "  naam = 'x';",
+      '}',
+    ),
+  };
+  test.each([
+    { case: 'two new names', first: 'name', second: 'title' },
+    { case: 'a name that has to stay and a new one', first: 'naam', second: 'title' },
+  ])(
+    'english-conversion-identifiers/AC-42: one place gets $case',
+    ({ first, second }) => {
+      const either = `("${first}" and "${second}"|"${second}" and "${first}")`;
+      expectRefused(
+        shape,
+        [
+          { in: 'src/shared/shape.ts', old: 'naam', new: first },
+          { in: 'src/api/box.ts', old: 'naam', new: second },
+        ],
+        new RegExp(`rename-identifiers: src/\\S+:\\d+ gets both ${either}`),
+      );
+    },
+    SETUP_TIMEOUT,
+  );
+
+  test(
+    'english-conversion-identifiers/AC-42: a tsconfig with errors',
+    () => {
+      const broken = JSON.stringify({
+        extends: './missing.json',
+        compilerOptions: { module: 'ESNext', moduleResolution: 'bundler', allowImportingTsExtensions: true },
+        include: ['src/api', 'src/shared'],
+      });
+      expectRefused({ ...base, 'tsconfig.node.json': `${broken}\n` }, [RENAME], /tsconfig|missing\.json/);
+    },
+    SETUP_TIMEOUT,
+  );
+
+  test.each([
+    { how: 'does not parse', config: '{ not json\n', reason: /\.prettierrc\.json/ },
+    { how: 'holds a bad value', config: '{ "printWidth": "wide" }\n', reason: /printWidth|\.prettierrc\.json/ },
+  ])(
+    'english-conversion-identifiers/AC-42: a Prettier config that $how is an error, not an unformatted file',
+    ({ config, reason }) => {
+      expectRefused({ ...base, '.prettierrc.json': config }, [RENAME], reason);
+    },
+    SETUP_TIMEOUT,
+  );
 });
 
 describe('english-conversion-identifiers/AC-33: the list of places read as text', () => {
@@ -237,6 +437,15 @@ describe('english-conversion-identifiers/AC-33: the list of places read as text'
     'docs/guide.md': lines('# Guide', '', 'Give `rol` to a sample.'),
     'docs/adr/0001-old.md': lines('# Old', '', 'Uses `rol`.'),
     'docs/template/adr/0002-old.md': lines('# Old', '', 'Uses `rol`.'),
+    // Keys of a module mock and an untyped access of a renamed export: typecheck reads neither.
+    'test/mock.test.ts': lines(
+      "vi.mock('../src/shared/rows.ts', () => ({ telRows: () => 2 }));",
+      "vi.doMock('../src/shared/rows.ts', () => ({",
+      '  telRows: () => 3,',
+      '}));',
+      "export const loose = JSON.parse('{}').telRows;",
+    ),
+    'scripts/scope.mjs': lines("/** @typedef {'eigenaar' | 'admin'} Scope */", 'export const none = null;'),
     // An object that holds the old optional field and is spread into the renamed type: typecheck stays green.
     'src/api/spread.ts': lines(
       "import type { Row } from '../shared/rows.ts';",
@@ -281,6 +490,10 @@ describe('english-conversion-identifiers/AC-33: the list of places read as text'
     ['a .tmpl file', asText('telRows', 'countRows', 'scripts/new.ts.tmpl:1')],
     ['a shell file', asText('rol', 'role', 'scripts/run.sh:2')],
     ['a code span of a living doc', asText('rol', 'role', 'docs/guide.md:3')],
+    ['a key in the object of vi.mock', asText('telRows', 'countRows', 'test/mock.test.ts:1')],
+    ['a key in the object of vi.doMock', asText('telRows', 'countRows', 'test/mock.test.ts:3')],
+    ['an untyped access of a renamed export', asText('telRows', 'countRows', 'test/mock.test.ts:5')],
+    ['a string in a JSDoc type', asText('eigenaar', 'owner', 'scripts/scope.mjs:1')],
     [
       'a property of another declaration that is spread into the renamed type',
       'other declaration: "rol" src/api/spread.ts: 1 time(s), first at line 3',

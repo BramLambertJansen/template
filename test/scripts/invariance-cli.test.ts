@@ -666,12 +666,66 @@ describe('english-conversion-identifiers/AC-35: --names lists each pair and mark
     expect(pairLine(run, 'aantal', 'count')).not.toContain('mark');
   });
 
-  test('english-conversion-identifiers/AC-35: the exit code is the same with and without --names', () => {
-    for (const files of [Object.keys(renames), ['src/a.mjs']]) {
-      const dir = renamed(files);
-      const without = runCli(dir, rangeFromBase(dir));
-      const withNames = runCli(dir, rangeFromBase(dir), '--names');
-      expect(withNames.status, withNames.output).toBe(without.status);
-    }
+  test.each([
+    { range: 'a green range', next: read('count'), status: 0 },
+    { range: 'a red range', next: 'export const f = (x) => x.count + 1;\n', status: 1 },
+  ])(
+    'english-conversion-identifiers/AC-35: $range has the same exit code with and without --names',
+    ({ next, status }) => {
+      const dir = makeRepo({ 'src/a.mjs': read('aantal') }, []);
+      commit(dir, { write: { 'src/a.mjs': next } }, 'Invariance: rename: names');
+      for (const flags of [[], ['--names']]) {
+        const run = runCli(dir, rangeFromBase(dir), ...flags);
+        expect(run.status, run.output).toBe(status);
+      }
+    },
+  );
+});
+
+const RENAMING = 'Invariance: rename: aantal to count';
+const declared = (name: string): string => `export const ${name} = 1;\n`;
+
+describe('english-conversion-identifiers/AC-41: a moved or unreadable code file is red under rename', () => {
+  test.each([
+    { how: 'without a change', content: declared('aantal') },
+    { how: 'with a renamed name', content: declared('count') },
+  ])('english-conversion-identifiers/AC-41: a code file that moves $how is red', ({ content }) => {
+    const dir = makeRepo({ 'src/a.ts': declared('aantal') }, []);
+    const move: [string, string][] = [['src/a.ts', 'src/b.ts']];
+    const change = { move, write: { 'src/b.ts': content } };
+    const sha = commit(dir, change, RENAMING);
+    const run = runCli(dir, rangeFromBase(dir));
+    expect(run.output).toContain(`${sha} src/b.ts A5: rename: a code file moves; that is kind paths`);
+    expect(run.status, run.output).toBe(1);
+  });
+
+  // Without its object git can list the file but not read it.
+  test.each([
+    { side: 'the new side', lost: ['HEAD:src/a.ts'] },
+    { side: 'both sides', lost: ['HEAD:src/a.ts', 'HEAD^:src/a.ts'] },
+  ])('english-conversion-identifiers/AC-41: git cannot read $side of a file', ({ lost }) => {
+    const dir = makeRepo({ 'src/a.ts': declared('aantal') }, []);
+    commit(dir, { write: { 'src/a.ts': declared('count') } }, RENAMING);
+    const range = rangeFromBase(dir);
+    const ids = lost.map((spec) => rev(dir, spec));
+    expect(ids.length).toBeGreaterThan(0);
+    for (const id of ids) rmSync(path.join(dir, '.git/objects', id.slice(0, 2), id.slice(2)));
+    const run = runCli(dir, range);
+    expect(run.output).toContain('src/a.ts');
+    expect(run.status, run.output).not.toBe(0);
+  });
+});
+
+describe('english-conversion-identifiers/AC-41: a broken Prettier config is an error, not an unformatted file', () => {
+  // A file that does not parse fails when it is read; a bad value fails only when Prettier formats with it.
+  test.each([
+    { how: 'does not parse', config: '{ not json\n', reason: /\.prettierrc\.json/ },
+    { how: 'holds a bad value', config: '{ "printWidth": "wide" }\n', reason: /printWidth|\.prettierrc\.json/ },
+  ])('english-conversion-identifiers/AC-41: check:invariance says why when the config $how', ({ config, reason }) => {
+    const dir = makeRepo({ '.prettierrc.json': config, 'src/a.ts': declared('aantal') }, []);
+    commit(dir, { write: { 'src/a.ts': declared('count') } }, RENAMING);
+    const run = runCli(dir, rangeFromBase(dir));
+    expect(run.output).toMatch(reason);
+    expect(run.status, run.output).not.toBe(0);
   });
 });

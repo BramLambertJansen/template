@@ -221,13 +221,11 @@ const noted = (note: string, name: string): Lines => [`// ${note}`, `export cons
 
 describe('english-conversion-identifiers/AC-3: a change beyond the renamed names is red', () => {
   test.each([
-    { what: 'a string', next: sum('count', 'one', '+ 2'), line: 2, values: ['een', 'one'] },
-    { what: 'a number', next: sum('count', 'een', '+ 3'), line: 3, values: ['2', '3'] },
-    { what: 'an operator', next: sum('count', 'een', '- 2'), line: 3, values: ['+', '-'] },
-  ])('english-conversion-identifiers/AC-3: a changed $what', async ({ next, line, values }) => {
-    const differences = await rename(sum('aantal', 'een', '+ 2'), next);
-    const found = differences.find((item) => item.startsWith(`rename: line ${String(line)}: changed beyond a name: `));
-    for (const value of values) expect(found, differences.join('\n')).toContain(value);
+    { what: 'a string', next: sum('count', 'one', '+ 2'), found: `line 2: changed beyond a name: "'een'" -> "'one'"` },
+    { what: 'a number', next: sum('count', 'een', '+ 3'), found: 'line 3: changed beyond a name: "2" -> "3"' },
+    { what: 'an operator', next: sum('count', 'een', '- 2'), found: 'line 3: changed beyond a name: "+" -> "-"' },
+  ])('english-conversion-identifiers/AC-3: a changed $what', async ({ next, found }) => {
+    expect(await rename(sum('aantal', 'een', '+ 2'), next)).toContain(`rename: ${found}`);
   });
 
   test.each<[string, Lines, Lines]>([
@@ -328,6 +326,30 @@ describe('english-conversion-identifiers/AC-32: variables, types and imports kee
     expect(differences.join('\n')).toMatch(/^rename: line 1: /);
     expect(differences.join('\n')).toContain('deepCopy');
     expect(differences.join('\n')).toContain('structuredClone');
+  });
+
+  test('english-conversion-identifiers/AC-32: a global caught by a renamed declaration is red', async () => {
+    const copy = (name: string): Lines => [
+      `const ${name} = (n: number): number => n;`,
+      `export const x = structuredClone(${name}(1));`,
+    ];
+    await expectRed([copy('kopie'), copy('structuredClone')], 'does not point to the declaration of "structuredClone"');
+  });
+
+  test('english-conversion-identifiers/AC-32: a JSDoc type that keeps the old name in .mjs is red', async () => {
+    const typed = (type: string, use: string): Lines => [
+      `/** @typedef {{ n: number }} ${type} */`,
+      '',
+      `/** @param {${use}} row */`,
+      'export function lees(row) {',
+      '  return row.n;',
+      '}',
+    ];
+    await expectRed(
+      [typed('Regel', 'Regel'), typed('Row', 'Regel')],
+      'does not point to the declaration of "Regel"',
+      'scripts/a.mjs',
+    );
   });
 
   test('english-conversion-identifiers/AC-32: the same new name in two separate functions is green', async () => {
