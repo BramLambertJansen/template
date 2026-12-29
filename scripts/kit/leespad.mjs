@@ -11,8 +11,8 @@
 // (English `--base`) or on `--basis` and `--base` together.
 // With $GITHUB_STEP_SUMMARY it also writes the output to the summary of the CI job (meting-stuurt/AC-3).
 // `docs/app.md` counts in every scenario with CLAUDE.md, which imports it (spec app-agentregels).
-// Tested in test/rails/meting-kerncijfers-leespad.test.ts, test/rails/leesbudget.test.ts, test/rails/meting-stuurt-leespad.test.ts
-// and test/rails/app-agentregels-leespad.test.ts.
+// Tested in test/rails/meting-kerncijfers-leespad.test.ts, test/rails/leesbudget.test.ts, test/rails/meting-stuurt-leespad.test.ts,
+// test/rails/app-agentregels-leespad.test.ts and test/rails/leespad-one-git-read.test.ts.
 import { Buffer } from 'node:buffer';
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
