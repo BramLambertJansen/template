@@ -29,17 +29,17 @@ stays has a written reason, so nobody weighs it again without a new fact.
 
 ## For the owner
 
-Nothing is removed here until the owner says so; the recommendation is to keep both.
+The owner decided on 29 December 2026 to keep both (D55).
 
-- [ ] Candidate 8, the R-id ledger (R-DOC-07). Recommendation: keep. It was used on 20 and 23 December 2026, and it is
+- [x] Candidate 8, the R-id ledger (R-DOC-07): stays. It was used on 20 and 23 December 2026, and it is
       what shows where a rule went that disappears from a binding document
-- [ ] Candidate 9, the same rule in more than one place. Recommendation: keep. The 61 rules in `.claude/rules/` repeat the
+- [x] Candidate 9, the same rule in more than one place: stays. The 61 rules in `.claude/rules/` repeat the
       rulebook on purpose, so that an agent reads them next to the files they are about, and `check-docs` (rule 10, R-DOC-03)
       turns red when the two differ; no difference was found
 
 ## Look again after the first real app
 
-- [ ] Candidate 19, unused skills and agents. Nothing goes now: every skill but `security-review` and `spec` dates from
+- [ ] Candidate 19, unused skills and agents (#1942). Nothing goes now: every skill but `security-review` and `spec` dates from
       23 or 24 December 2026. In the retros since then `intake`, `deliver`, `spec`, `security-review`, `debug`, `tdd`, `council` and
       `skill-sharpen` are named. The rest is for building an app (`migration`, the `new-*` skills, `adopt-design`) or for a moment
       that has not come yet, and a retro names a skill only when there is something to say. Count again after the first real app
