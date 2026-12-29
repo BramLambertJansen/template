@@ -20,7 +20,7 @@ export function InvitationPage(): ReactNode {
   const errorText = useErrorText();
   const navigate = useNavigate();
   const { newPasswordInput } = useAccountSchemas();
-  const form = useZodForm(newPasswordInput, { wachtwoord: '', herhaal: '' });
+  const form = useZodForm(newPasswordInput, { password: '', repeat: '' });
   const reset = soort === 'reset';
   const title = reset ? texts.invitation.resetTitle : texts.invitation.title;
 
@@ -31,8 +31,8 @@ export function InvitationPage(): ReactNode {
       </CenteredCard>
     );
   }
-  const submit = async ({ wachtwoord }: { wachtwoord: string }) => {
-    await createAuthApi(window.location.origin).setPassword(token, wachtwoord, soort);
+  const submit = async ({ password }: { password: string }) => {
+    await createAuthApi(window.location.origin).setPassword(token, password, soort);
     await navigate({ href: loginHref(reset ? { gewijzigd: true } : { ingesteld: true }) });
   };
   return (
@@ -40,7 +40,7 @@ export function InvitationPage(): ReactNode {
       <Form form={form} onSubmit={submit} submitLabel={texts.invitation.submit}>
         <FormField
           form={form}
-          name="wachtwoord"
+          name="password"
           label={texts.invitation.passwordLabel}
           description={texts.invitation.help}
         >
@@ -53,7 +53,7 @@ export function InvitationPage(): ReactNode {
             />
           )}
         </FormField>
-        <FormField form={form} name="herhaal" label={texts.invitation.repeat}>
+        <FormField form={form} name="repeat" label={texts.invitation.repeat}>
           {(field) => (
             <PasswordInput {...field} autoComplete="new-password" visibilityLabel={texts.login.visibilityLabel} />
           )}

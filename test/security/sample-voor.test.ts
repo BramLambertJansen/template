@@ -8,9 +8,9 @@ import { unsafeCast } from '../../src/core/shared/unsafe-cast.ts';
 import { defineContract } from '../../src/shared/contracts/kit.ts';
 import type { AppRoute, RouteSample } from './fixtures.ts';
 
-// suitecontract/AC-12 (docs/template/specs/suite-volgt-contract.md, design 5): `sampleVoor(route, samples = routeSamples)`
+// suitecontract/AC-12 (docs/template/specs/suite-volgt-contract.md, design 5): `sampleForRoute(route, samples = routeSamples)`
 // gets an optional samples map; with an entry for the route it gives that entry, otherwise the derived sample (sampleFor).
-// test/security/routes.int.test.ts no longer imports sampleFor and gets every sample via sampleVoor, so a declared
+// test/security/routes.int.test.ts no longer imports sampleFor and gets every sample via sampleForRoute, so a declared
 // routeSamples entry also holds for AC-2 to AC-7 of spec security-suite (shape test at the bottom).
 //
 // Unit test without a database: fixtures.ts and resources.ts read APP_ORIGIN on load (via harness.ts), so stub first and
@@ -59,7 +59,7 @@ function route(label: string): AppRoute {
 }
 
 const before = (candidate: AppRoute, samples?: Samples): RouteSample => {
-  expect(typeof sampleForRoute, 'test/security/resources.ts exports sampleVoor(route, samples)').toBe('function');
+  expect(typeof sampleForRoute, 'test/security/resources.ts exports sampleForRoute(route, samples)').toBe('function');
   return sampleForRoute?.(candidate, ...(samples === undefined ? [] : [samples])) ?? { params: {}, input: {} };
 };
 
@@ -162,7 +162,7 @@ describe('suitecontract/AC-12: routes.int.test.ts gets every sample via sampleVo
 
   test('suitecontract/AC-12: sampleFor is no longer imported', () => {
     expect(imported()).not.toContain('sampleFor');
-    expect(imported()).toContain('sampleVoor');
+    expect(imported()).toContain('sampleForRoute');
   });
 
   test('suitecontract/AC-12: sampleVoor comes from ./resources.ts', () => {
@@ -171,7 +171,7 @@ describe('suitecontract/AC-12: routes.int.test.ts gets every sample via sampleVo
     );
 
     expect(fromResources.map((declaration) => declaration.importClause?.getText() ?? '').join(' ')).toContain(
-      'sampleVoor',
+      'sampleForRoute',
     );
   });
 
@@ -179,6 +179,6 @@ describe('suitecontract/AC-12: routes.int.test.ts gets every sample via sampleVo
     expect(callsOf('sampleFor')).toHaveLength(0);
     // The seven current places: AC-2, AC-3, AC-4, AC-5 (without and with MFA), the invalid cases of AC-6 and the
     // too-large body.
-    expect(callsOf('sampleVoor').length).toBeGreaterThanOrEqual(7);
+    expect(callsOf('sampleForRoute').length).toBeGreaterThanOrEqual(7);
   });
 });

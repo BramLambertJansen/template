@@ -14,7 +14,7 @@ afterAll(() => {
 function inventory(sample: object) {
   return {
     routes: ['GET /notes'],
-    classificatie: { 'GET /notes': { scope: 'eigenaar', resource: 'notes', action: 'list' } } as const,
+    classification: { 'GET /notes': { scope: 'owner', resource: 'notes', action: 'list' } } as const,
     resources: {
       notes: unsafeCast<ResourceRow>(
         { table: 'public.notes', list: 'GET /notes', sample },
@@ -27,11 +27,11 @@ function inventory(sample: object) {
 
 test('an owner resource without a second create sample turns red before the pagination trial', () => {
   const problems = controls.classificationProblems(inventory({ create: { label: 'one' } }));
-  expect(problems.some((problem) => problem.includes('createTweede'))).toBe(true);
+  expect(problems.some((problem) => problem.includes('createSecond'))).toBe(true);
 });
 
 test('a second create sample allows a full pagination trial', () => {
   expect(
-    controls.classificationProblems(inventory({ create: { label: 'one' }, createTweede: { label: 'two' } })),
+    controls.classificationProblems(inventory({ create: { label: 'one' }, createSecond: { label: 'two' } })),
   ).toStrictEqual([]);
 });

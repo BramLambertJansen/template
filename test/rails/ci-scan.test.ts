@@ -76,7 +76,7 @@ function valuesOf(args: readonly string[], flag: string): (string | undefined)[]
 }
 
 test('on a PR only the commits of that PR, with its own config and without inline allows', (ctx) => {
-  ctx.skip(vermogen('kooi').missing, vermogen('kooi').melding);
+  ctx.skip(vermogen('kooi').ontbreekt, vermogen('kooi').melding);
   for (const workflow of WORKFLOWS) {
     const args = onlyCall(workflow, 'pull_request');
 
@@ -89,21 +89,24 @@ test('on a PR only the commits of that PR, with its own config and without inlin
 });
 
 // test.each passes no test context: here the form with skipIf (tests-naar-vermogen AC-3, fallback).
-test.skipIf(vermogen('kooi').missing).each(OTHER_EVENTS)('ci-bewijs/AC-4: on %s only the history of HEAD', (event) => {
-  for (const workflow of WORKFLOWS) {
-    const args = onlyCall(workflow, event);
+test.skipIf(vermogen('kooi').ontbreekt).each(OTHER_EVENTS)(
+  'ci-bewijs/AC-4: on %s only the history of HEAD',
+  (event) => {
+    for (const workflow of WORKFLOWS) {
+      const args = onlyCall(workflow, event);
 
-    expect(args[0], workflow).toBe('git');
-    // CHANGED (ci-bewijs/AC-4): --revision HEAD instead of --log-opts HEAD, which Betterleaks 2 refuses.
-    expect(valuesOf(args, '--revision'), workflow).toStrictEqual(['HEAD']);
-    expect(args.join(' '), workflow).not.toContain('origin/main');
-    expect(valuesOf(args, '-c'), workflow).toStrictEqual(['scripts/kit/betterleaks.toml']);
-    // CHANGED (ci-bewijs/AC-12): --no-allow-signatures replaces --ignore-gitleaks-allow.
-    expect(args, workflow).toContain('--no-allow-signatures');
-  }
-});
+      expect(args[0], workflow).toBe('git');
+      // CHANGED (ci-bewijs/AC-4): --revision HEAD instead of --log-opts HEAD, which Betterleaks 2 refuses.
+      expect(valuesOf(args, '--revision'), workflow).toStrictEqual(['HEAD']);
+      expect(args.join(' '), workflow).not.toContain('origin/main');
+      expect(valuesOf(args, '-c'), workflow).toStrictEqual(['scripts/kit/betterleaks.toml']);
+      // CHANGED (ci-bewijs/AC-12): --no-allow-signatures replaces --ignore-gitleaks-allow.
+      expect(args, workflow).toContain('--no-allow-signatures');
+    }
+  },
+);
 
-test.skipIf(vermogen('kooi').missing)(
+test.skipIf(vermogen('kooi').ontbreekt)(
   'ci-bewijs/AC-11: on pull_request betterleaks git runs once, with --revision origin/main..HEAD',
   () => {
     for (const workflow of WORKFLOWS) {
@@ -115,7 +118,7 @@ test.skipIf(vermogen('kooi').missing)(
   },
 );
 
-test.skipIf(vermogen('kooi').missing).each(EVENTS)(
+test.skipIf(vermogen('kooi').ontbreekt).each(EVENTS)(
   'ci-bewijs/AC-12: on %s merges are scanned, redacted, without inline allows and without validation',
   (event) => {
     for (const workflow of WORKFLOWS) {
@@ -140,7 +143,7 @@ test.skipIf(vermogen('kooi').missing).each(EVENTS)(
   },
 );
 
-test.skipIf(vermogen('kooi').missing).each(EVENTS)(
+test.skipIf(vermogen('kooi').ontbreekt).each(EVENTS)(
   'ci-bewijs/AC-18: on %s a finding of betterleaks ends the block with exit 1',
   (event) => {
     for (const workflow of WORKFLOWS) {

@@ -408,8 +408,8 @@ Per line an existing path from `docs/gouden-pad.md` (account management) and wha
   `files_update_own`, `files_delete_own`, `files_definer_select`, `files_definer_delete_expired`, `file_deletions_definer_all`),
   `db/tests/functies.sql` (all three functions), the invariant on `app.retention` and the table pattern (`db/tests/invarianten.sql`).
 - **Security suite** (tester): `test/security/app/resources.ts` with `APP_ROUTES` `POST /files` → `create`, `GET /files` → `list`,
-  `GET /files/:id/download` → `read`, `POST /files/:id/complete` → `update`, `DELETE /files/:id` → `delete` (scope `eigenaar`); samples in `APP_SAMPLES` with
-  `status = 'ready'` (otherwise list and download hide them), `createTweede` with two `ready` files per user. The suite runs with
+  `GET /files/:id/download` → `read`, `POST /files/:id/complete` → `update`, `DELETE /files/:id` → `delete` (scope `owner`); samples in `APP_SAMPLES` with
+  `status = 'ready'` (otherwise list and download hide them), `createSecond` with two `ready` files per user. The suite runs with
   the local adapter connected: `test/security/fixtures.ts` and `test/api/account-harness.ts` (which build `buildApp` with services) get
   `files` passed in.
 - **Permissions**: test per forbidden role in `src/shared/permissions.test.ts` (`files:read`, `files:write`: anonymous, admin without MFA);

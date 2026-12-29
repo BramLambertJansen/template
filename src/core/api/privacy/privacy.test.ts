@@ -99,7 +99,7 @@ describe('privacy/AC-6: exporters get the tx of the request and the ID of ctx.ac
     const response = await get(app);
 
     expect(response.status).toBe(200);
-    expect(await response.json()).toStrictEqual({ bestanden: [{ naam: 'a.pdf' }], 'notes-2': { aantal: 3 } });
+    expect(await response.json()).toStrictEqual({ bestanden: [{ name: 'a.pdf' }], 'notes-2': { aantal: 3 } });
   });
 
   test('privacy/AC-6: without exporters app is an empty object', async () => {

@@ -16,7 +16,7 @@ import type { Action, ResourceRow, RouteClass } from './resources.ts';
 
 export type Resources = Readonly<Record<string, ResourceRow>>;
 export type Classification = Readonly<Record<string, RouteClass>>;
-const secondSample = z.object({ createTweede: z.record(z.string(), z.unknown()) });
+const secondSample = z.object({ createSecond: z.record(z.string(), z.unknown()) });
 
 // ---------------------------------------------------------------------------------------------------------------------
 // Catalogue and direct database access (AC-8, AC-10).
@@ -88,16 +88,16 @@ function idFrom(attempt: Attempt): string | undefined {
 
 const okSchema = z.object({ ok: z.boolean() });
 
-// The column of the update trial: from sample.updateRij when it is there, otherwise from sample.update (same pattern as
-// sample.rij next to sample.create), so an API field name that differs from the column name is possible.
+// The column of the update trial: from sample.updateRow when it is there, otherwise from sample.update (same pattern as
+// sample.row next to sample.create), so an API field name that differs from the column name is possible.
 interface UpdateTarget {
   readonly column: string;
   readonly value: unknown;
-  readonly source: 'sample.update' | 'sample.updateRij';
+  readonly source: 'sample.update' | 'sample.updateRow';
 }
 
 function updateTarget(entry: ResourceRow): UpdateTarget | undefined {
-  const source = entry.sample.updateRow === undefined ? 'sample.update' : 'sample.updateRij';
+  const source = entry.sample.updateRow === undefined ? 'sample.update' : 'sample.updateRow';
   const [column, value] = Object.entries(entry.sample.updateRow ?? entry.sample.update ?? {})[0] ?? [];
   return column === undefined ? undefined : { column, value, source };
 }
@@ -202,7 +202,7 @@ async function updatePart(players: Players, table: string, entry: ResourceRow): 
   if (right.outcome === 'onbekend') return { problems: [right.problem], messages: [], target: undefined };
   if (right.outcome === 'recht') {
     const target = updateTarget(entry);
-    const missing = `${table}: sample.update is missing or empty: the app role has UPDATE privilege, choose an updatable column in sample.update or sample.updateRij (test/security/app/resources.ts)`;
+    const missing = `${table}: sample.update is missing or empty: the app role has UPDATE privilege, choose an updatable column in sample.update or sample.updateRow (test/security/app/resources.ts)`;
     return { problems: target === undefined ? [missing] : [], messages: [], target };
   }
   // No privilege: sample.update is not needed. Stricter than just skipping: an update without where must fail for A and
@@ -256,7 +256,7 @@ export async function tableOwnerReport(players: Players, resources: Resources): 
   return { problems, messages };
 }
 
-// The problems of tabelEigenaarVerslag, for callers that do not show the notices.
+// The problems of tableOwnerReport, for callers that do not show the notices.
 export async function tableOwnerProblems(players: Players, resources: Resources): Promise<string[]> {
   return (await tableOwnerReport(players, resources)).problems;
 }
@@ -325,20 +325,20 @@ export async function spoofDbProblems(players: Players, resources: Resources): P
 export interface Inventory {
   // 'METHODE /pad' of every route in the registry.
   readonly routes: readonly string[];
-  readonly classificatie: Classification;
+  readonly classification: Classification;
   readonly resources: Resources;
   // 'schema.tabel' of every owner table in the catalogue.
   readonly ownerTables: readonly string[];
 }
 
 export function classificationProblems(inventory: Inventory): string[] {
-  const { classificatie, resources } = inventory;
-  const classified = new Set(Object.keys(classificatie));
+  const { classification, resources } = inventory;
+  const classified = new Set(Object.keys(classification));
   const missing = inventory.routes
     .filter((label) => !classified.has(label))
     .map((label) => `route '${label}' is not in APP_ROUTES (test/security/app/resources.ts)`);
-  const withoutResource = Object.entries(classificatie).flatMap(([label, routeClass]) =>
-    routeClass.scope === 'eigenaar' && !Object.hasOwn(resources, routeClass.resource)
+  const withoutResource = Object.entries(classification).flatMap(([label, routeClass]) =>
+    routeClass.scope === 'owner' && !Object.hasOwn(resources, routeClass.resource)
       ? [
           `route '${label}' points to resource '${routeClass.resource}', which is not in APP_RESOURCES (test/security/app/resources.ts)`,
         ]
@@ -347,12 +347,12 @@ export function classificationProblems(inventory: Inventory): string[] {
   const withoutEntry = inventory.ownerTables
     .filter((table) => entryFor(resources, table) === undefined)
     .map((table) => `owner table '${table}' has no entry in APP_RESOURCES (test/security/app/resources.ts)`);
-  const outdated = Object.keys(classificatie)
+  const outdated = Object.keys(classification)
     .filter((label) => !inventory.routes.includes(label))
-    .map((label) => `routeClassificatie holds '${label}', but that route is not in the registry`);
+    .map((label) => `routeClassification holds '${label}', but that route is not in the registry`);
   const withoutSecond = Object.entries(resources)
     .filter(([, entry]) => !secondSample.safeParse(entry.sample).success)
-    .map(([name]) => `${name}: sample.createTweede is missing; two rows per owner are required for pagination`);
+    .map(([name]) => `${name}: sample.createSecond is missing; two rows per owner are required for pagination`);
   return [...missing, ...outdated, ...withoutResource, ...withoutEntry, ...withoutSecond];
 }
 
@@ -386,13 +386,13 @@ export type Sender = (who: Who, call: Call) => Promise<Answer>;
 
 export interface OwnerSetup {
   readonly send: Sender;
-  readonly classificatie: Classification;
+  readonly classification: Classification;
   readonly resources: Resources;
   // The routes the sender works on (real registry: `routes` from src/api/app.ts; probe app: the probe routes). The suite
   // reads the contract of the list route from them (spec suite-volgt-contract, design 3).
   readonly routes: readonly ContractRoute[];
   readonly users: { readonly A: string; readonly B: string };
-  // The app for a URL that create returns (only needed for a resource with `afronden`, like files: the signed URL).
+  // The app for a URL that create returns (only needed for a resource with `finish`, like files: the signed URL).
   readonly fetch?: (request: Request) => Promise<Response>;
 }
 
@@ -403,7 +403,7 @@ export function realSender(t: SecurityFixtures, role: Role = 'user'): Sender {
     const route = routes.find((candidate) => routeLabel(candidate) === label);
     if (route === undefined) throw new Error(`route '${label}' is not in the registry`);
     const actor = await (who === 'A' ? t.A(role) : t.B(role));
-    return t.stuurMetBrowser(actor.browser, route, { sample: { params: call.params, input: call.input } });
+    return t.sendWithBrowser(actor.browser, route, { sample: { params: call.params, input: call.input } });
   };
 }
 
@@ -445,7 +445,7 @@ async function send(
   return ctx.o.send(who, { ...splitsLabel(label), params, input: target.input ?? {} });
 }
 
-async function makeRow(ctx: Context, who: Who, sample: 'create' | 'createTweede'): Promise<void> {
+async function makeRow(ctx: Context, who: Who, sample: 'create' | 'createSecond'): Promise<void> {
   const answer = await send(ctx, who, { action: 'create', input: ctx.entry.sample[sample] });
   const parsed = idSchema.safeParse(answer.json);
   if (answer.status !== 200 || !parsed.success) {
@@ -458,16 +458,16 @@ async function makeRow(ctx: Context, who: Who, sample: 'create' | 'createTweede'
   await finishRow(ctx, { who, id: parsed.data.id, answer: answer.json });
 }
 
-// A resource with `afronden` (files) is only visible in list and download after those steps; they run as the same user.
+// A resource with `finish` (files) is only visible in list and download after those steps; they run as the same user.
 async function finishRow(
   ctx: Context,
   { who, id, answer }: { readonly who: Who; readonly id: string; readonly answer: unknown },
 ): Promise<void> {
-  const { finish: afronden } = ctx.entry;
-  if (afronden === undefined) return;
+  const { finish } = ctx.entry;
+  if (finish === undefined) return;
   const { fetch } = ctx.o;
-  if (fetch === undefined) throw new Error(`${ctx.name}: afronden needs EigenaarOpzet.fetch (the app of the fixtures)`);
-  await afronden({ id, answer, fetch, send: (call) => ctx.o.send(who, { ...call }) });
+  if (fetch === undefined) throw new Error(`${ctx.name}: finish needs OwnerSetup.fetch (the app of the fixtures)`);
+  await finish({ id, answer, fetch, send: (call) => ctx.o.send(who, { ...call }) });
 }
 
 // A problem that stops the check of this resource but is not an aborted check: the text is the whole problem.
@@ -483,7 +483,7 @@ function listQOf(o: OwnerSetup, name: string, label: string): z.core.$ZodType | 
   const route = o.routes.find(({ contract }) => `${contract.method} ${contract.path}` === label);
   if (route === undefined) {
     throw new ContractProblem(
-      `${name}: the contract of the list route '${label}' is missing from the routes of the setup (EigenaarOpzet.routes)`,
+      `${name}: the contract of the list route '${label}' is missing from the routes of the setup (OwnerSetup.routes)`,
     );
   }
   const fields = new Map<string, unknown>(Object.entries(route.contract.input.shape));
@@ -502,10 +502,10 @@ async function prepareOwner(o: OwnerSetup, name: string): Promise<Context> {
   const entry = Object.entries(o.resources).find(([key]) => key === name)?.[1];
   if (entry === undefined)
     throw new Error(`resource '${name}' is not in APP_RESOURCES (test/security/app/resources.ts)`);
-  if (!secondSample.safeParse(entry.sample).success) throw new Error(`${name}: sample.createTweede is missing`);
+  if (!secondSample.safeParse(entry.sample).success) throw new Error(`${name}: sample.createSecond is missing`);
   const routeLabels = new Map<Action, string>();
-  for (const [label, routeClass] of Object.entries(o.classificatie)) {
-    if (routeClass.scope !== 'eigenaar' || routeClass.resource !== name) continue;
+  for (const [label, routeClass] of Object.entries(o.classification)) {
+    if (routeClass.scope !== 'owner' || routeClass.resource !== name) continue;
     if (routeLabels.has(routeClass.action))
       throw new Error(`${name}: two routes with action '${routeClass.action}' (${label})`);
     routeLabels.set(routeClass.action, label);
@@ -516,7 +516,7 @@ async function prepareOwner(o: OwnerSetup, name: string): Promise<Context> {
   const ctx: Context = { o, name, entry, routeLabels, listQ: listQOf(o, name, listLabel), ids: { A: [], B: [] } };
   for (const who of ['A', 'B'] as const) {
     await makeRow(ctx, who, 'create');
-    await makeRow(ctx, who, 'createTweede');
+    await makeRow(ctx, who, 'createSecond');
   }
   return ctx;
 }
@@ -590,14 +590,14 @@ async function searchEscapeProblems(ctx: Context): Promise<string[]> {
   if (listQ === undefined) return [];
   const chars = ['%', '_'] as const;
   const first = firstText(ctx.entry.sample.create);
-  const second = firstText(ctx.entry.sample.createTweede);
+  const second = firstText(ctx.entry.sample.createSecond);
   if (
     first === undefined ||
     second === undefined ||
     chars.some((char) => first.includes(char) || !second.includes(char))
   ) {
     return [
-      `${ctx.name}: use no % or _ in the first text value of sample.create and both characters in that of sample.createTweede (test/security/app/resources.ts)`,
+      `${ctx.name}: use no % or _ in the first text value of sample.create and both characters in that of sample.createSecond (test/security/app/resources.ts)`,
     ];
   }
 
@@ -614,7 +614,7 @@ async function searchEscapeProblems(ctx: Context): Promise<string[]> {
         const ids = idsFrom(await listItems(ctx, 'A', { q }));
         return isDeepStrictEqual(ids, expected)
           ? []
-          : [`${description} gave ${String(ids.length)} row(s); expected only the row from sample.createTweede, once`];
+          : [`${description} gave ${String(ids.length)} row(s); expected only the row from sample.createSecond, once`];
       })),
     );
   }
@@ -700,11 +700,9 @@ async function resourceProblems(o: OwnerSetup, name: string): Promise<string[]> 
   return [...searchProblems, ...ownership];
 }
 
-const resourcesOf = (classificatie: Classification): string[] => [
+const resourcesOf = (classification: Classification): string[] => [
   ...new Set(
-    Object.values(classificatie).flatMap((routeClass) =>
-      routeClass.scope === 'eigenaar' ? [routeClass.resource] : [],
-    ),
+    Object.values(classification).flatMap((routeClass) => (routeClass.scope === 'owner' ? [routeClass.resource] : [])),
   ),
 ];
 
@@ -722,7 +720,7 @@ async function guarded(name: string, work: () => Promise<string[]>): Promise<str
 // holds nothing of A (also with cursor and q), and the rows of A stay as they were.
 export async function ownerApiProblems(o: OwnerSetup): Promise<string[]> {
   const problems: string[] = [];
-  for (const name of resourcesOf(o.classificatie)) {
+  for (const name of resourcesOf(o.classification)) {
     problems.push(...(await guarded(name, () => resourceProblems(o, name))));
   }
   return problems;
@@ -778,7 +776,7 @@ async function spoofResourceProblems(o: OwnerSetup, name: string): Promise<strin
 // spoofed.)
 export async function spoofApiProblems(o: OwnerSetup): Promise<string[]> {
   const problems: string[] = [];
-  for (const name of resourcesOf(o.classificatie)) {
+  for (const name of resourcesOf(o.classification)) {
     problems.push(...(await guarded(name, () => spoofResourceProblems(o, name))));
   }
   return problems;

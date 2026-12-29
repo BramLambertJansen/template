@@ -211,7 +211,7 @@ describe('kit.yml, the run', () => {
 
   test('check-kit/AC-33: a fetched head that is not that of the event is refused', (ctx) => {
     if (!inTemplate(ROOT)) return;
-    ctx.skip(vermogen('kooi').missing, vermogen('kooi').melding);
+    ctx.skip(vermogen('kooi').ontbreekt, vermogen('kooi').melding);
     const lines = workflow();
 
     const same = fetchStep(lines, EVENT_HEAD);

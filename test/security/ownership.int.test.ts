@@ -57,19 +57,19 @@ describe('security/AC-9: ownership via the API', { timeout: LANG }, () => {
   withOwnerProbe();
 
   test('security/AC-9: the probe routes cover all five actions of the resource', () => {
-    const actions = Object.values(ep.opzet().classificatie).flatMap((routeClass) =>
-      routeClass.scope === 'eigenaar' ? [routeClass.action] : [],
+    const actions = Object.values(ep.setup().classification).flatMap((routeClass) =>
+      routeClass.scope === 'owner' ? [routeClass.action] : [],
     );
     expect(actions.sort()).toStrictEqual(['create', 'delete', 'list', 'read', 'update']);
   });
 
   test('security/AC-9: B gets 404 NOT_FOUND on the id of A (equal to an unknown id) and the list of B holds nothing of A', async () => {
-    expect(await ownerApiProblems(ep.opzet())).toStrictEqual([]);
+    expect(await ownerApiProblems(ep.setup())).toStrictEqual([]);
   });
 
   test('security/AC-9: a cursor before the row of A (all rows come after it) gives B nothing of A', async () => {
-    const opzet = ep.opzet();
-    const make = await opzet.send('A', {
+    const setup = ep.setup();
+    const make = await setup.send('A', {
       method: 'POST',
       path: '/probes',
       params: {},
@@ -77,7 +77,7 @@ describe('security/AC-9: ownership via the API', { timeout: LANG }, () => {
     });
     const aId = z.object({ id: z.string() }).parse(make.json).id;
 
-    const bAnswer = await opzet.send('B', {
+    const bAnswer = await setup.send('B', {
       method: 'GET',
       path: '/probes',
       params: {},
@@ -93,7 +93,7 @@ describe('security/AC-9: ownership via the API', { timeout: LANG }, () => {
 
 describe('security/AC-9: ownership via the API with real accounts', { timeout: LANG }, () => {
   test('security/AC-9: every owner route of the real registry gets the A-against-B tests with real accounts and cookies', async () => {
-    const ownerRoutes = Object.entries(routeClassification).filter(([, routeClass]) => routeClass.scope === 'eigenaar');
+    const ownerRoutes = Object.entries(routeClassification).filter(([, routeClass]) => routeClass.scope === 'owner');
     if (ownerRoutes.length === 0) {
       // The template has no owner resource: the registry holds only own-account and admin routes.
       expect(Object.keys(routeClassification).sort()).toStrictEqual(routes.map(routeLabel).sort());
@@ -102,22 +102,22 @@ describe('security/AC-9: ownership via the API with real accounts', { timeout: L
     const t = createSecurityFixtures();
     try {
       for (const [name, entry] of Object.entries(resources)) {
-        const classificatie = Object.fromEntries(
-          ownerRoutes.filter(([, routeClass]) => routeClass.scope === 'eigenaar' && routeClass.resource === name),
+        const classification = Object.fromEntries(
+          ownerRoutes.filter(([, routeClass]) => routeClass.scope === 'owner' && routeClass.resource === name),
         );
-        if (Object.keys(classificatie).length === 0) continue;
+        if (Object.keys(classification).length === 0) continue;
         const role = entry.role ?? 'user';
-        const opzet = {
+        const setup = {
           send: realSender(t, role),
-          classificatie,
+          classification: classification,
           resources: { [name]: entry },
           routes,
           users: { A: (await t.A(role)).userId, B: (await t.B(role)).userId },
-          // The signed URL of a resource with `afronden` (files) is a URL on the app itself.
+          // The signed URL of a resource with `finish` (files) is a URL on the app itself.
           fetch: (request: Request) => Promise.resolve(t.app.fetch(request)),
         };
-        expect(await ownerApiProblems(opzet)).toStrictEqual([]);
-        expect(await spoofApiProblems(opzet)).toStrictEqual([]);
+        expect(await ownerApiProblems(setup)).toStrictEqual([]);
+        expect(await spoofApiProblems(setup)).toStrictEqual([]);
       }
     } finally {
       await t.close();
@@ -133,7 +133,7 @@ describe('security/AC-10: owner_id, id and created_at cannot be chosen', { timeo
   });
 
   test('security/AC-10: via the API input owner_id, id and created_at give 400 VALIDATION and nothing changes', async () => {
-    expect(await spoofApiProblems(ep.opzet())).toStrictEqual([]);
+    expect(await spoofApiProblems(ep.setup())).toStrictEqual([]);
   });
 
   test('security/AC-10: every route of the registry and of the probe app has a strict input', () => {
@@ -153,7 +153,7 @@ describe('security/AC-11: fail-closed classification', { timeout: LANG }, () => 
     expect(
       classificationProblems({
         routes: labels,
-        classificatie: routeClassification,
+        classification: routeClassification,
         resources,
         ownerTables: tables,
       }),
@@ -161,10 +161,10 @@ describe('security/AC-11: fail-closed classification', { timeout: LANG }, () => 
     expect(probeClassificationProblems(tables)).toStrictEqual([]);
   });
 
-  test('security/AC-11: a route that is not in routeClassificatie is red with the name of the route', () => {
+  test('security/AC-11: a route that is not in routeClassification is red with the name of the route', () => {
     const problems = classificationProblems({
       routes: ['GET /accounts', 'GET /new/:id'],
-      classificatie: { 'GET /accounts': { scope: 'admin' } },
+      classification: { 'GET /accounts': { scope: 'admin' } },
       resources: {},
       ownerTables: [],
     });
@@ -172,21 +172,21 @@ describe('security/AC-11: fail-closed classification', { timeout: LANG }, () => 
     expect(problems).toStrictEqual(["route 'GET /new/:id' is not in APP_ROUTES (test/security/app/resources.ts)"]);
   });
 
-  test('security/AC-11: an outdated entry in routeClassificatie (route not in the registry) is red', () => {
+  test('security/AC-11: an outdated entry in routeClassification (route not in the registry) is red', () => {
     const problems = classificationProblems({
       routes: ['GET /accounts'],
-      classificatie: { 'GET /accounts': { scope: 'admin' }, 'GET /gone': { scope: 'admin' } },
+      classification: { 'GET /accounts': { scope: 'admin' }, 'GET /gone': { scope: 'admin' } },
       resources: {},
       ownerTables: [],
     });
 
-    expect(problems).toStrictEqual(["routeClassificatie holds 'GET /gone', but that route is not in the registry"]);
+    expect(problems).toStrictEqual(["routeClassification holds 'GET /gone', but that route is not in the registry"]);
   });
 
   test('security/AC-11: an owner route to an undeclared resource is red with the name of route and resource', () => {
     const problems = classificationProblems({
       routes: ['GET /invoices'],
-      classificatie: { 'GET /invoices': { scope: 'eigenaar', resource: 'invoices', action: 'list' } },
+      classification: { 'GET /invoices': { scope: 'owner', resource: 'invoices', action: 'list' } },
       resources: {},
       ownerTables: [],
     });
@@ -197,10 +197,10 @@ describe('security/AC-11: fail-closed classification', { timeout: LANG }, () => 
   });
 
   test('security/AC-11: an owner table without an entry in resources is red with the name of the table', () => {
-    const probes = { table: 'public.security_probes', sample: { create: {}, createTweede: {} }, list: 'GET /probes' };
+    const probes = { table: 'public.security_probes', sample: { create: {}, createSecond: {} }, list: 'GET /probes' };
     const problems = classificationProblems({
       routes: [],
-      classificatie: {},
+      classification: {},
       resources: { security_probes: probes },
       ownerTables: ['public.security_probes', 'public.invoices'],
     });

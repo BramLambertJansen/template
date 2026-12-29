@@ -16,17 +16,17 @@ describe('form schemas around login', () => {
     const short = 'a'.repeat(MIN_PASSWORD_LENGTH - 1);
 
     expect(MIN_PASSWORD_LENGTH).toBe(12);
-    expect(newPasswordInput.safeParse({ wachtwoord: exact, herhaal: exact }).success).toBe(true);
-    expect(newPasswordInput.safeParse({ wachtwoord: short, herhaal: short }).error?.issues[0]?.message).toBe(
+    expect(newPasswordInput.safeParse({ password: exact, repeat: exact }).success).toBe(true);
+    expect(newPasswordInput.safeParse({ password: short, repeat: short }).error?.issues[0]?.message).toBe(
       validationTexts.minLength(12),
     );
   });
 
   test('repeating the password: a difference gives the spec text on the second field', () => {
-    const result = newPasswordInput.safeParse({ wachtwoord: 'a'.repeat(12), herhaal: 'b'.repeat(12) });
+    const result = newPasswordInput.safeParse({ password: 'a'.repeat(12), repeat: 'b'.repeat(12) });
 
     expect(result.error?.issues.map((issue) => [issue.path.join('.'), issue.message])).toStrictEqual([
-      ['herhaal', validationTexts.passwordsDiffer],
+      ['repeat', validationTexts.passwordsDiffer],
     ]);
   });
 });

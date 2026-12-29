@@ -1572,16 +1572,6 @@
       "class": "document"
     },
     {
-      "literal": "\\n    rol: '",
-      "file": "scripts/kit/new-resource.mjs",
-      "class": "document"
-    },
-    {
-      "literal": "\\n    tabel: 'public.",
-      "file": "scripts/kit/new-resource.mjs",
-      "class": "document"
-    },
-    {
       "literal": "__NAAM__",
       "file": "scripts/kit/new-resource.mjs",
       "class": "document"

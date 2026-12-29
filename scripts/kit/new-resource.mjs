@@ -506,21 +506,21 @@ function declaratieInhoud(root, n, rollen) {
   if (rol === undefined) throw new NewResourceError('No test role for the security suite');
   const routes = ACTIES.map(
     ({ methode, achter, actie }) =>
-      `\n  '${methode} /${n.naam}${achter}': { scope: 'eigenaar', resource: '${n.tabel}', actie: '${actie}' },`,
+      `\n  '${methode} /${n.naam}${achter}': { scope: 'owner', resource: '${n.tabel}', action: '${actie}' },`,
   ).join('');
   const regel = [
     `\n  // ${n.naam} (pnpm new:resource): the tester fills in the samples (INVULLEN), the suite is red until then.`,
     `\n  ${n.tabel}: {`,
-    `\n    tabel: 'public.${n.tabel}',`,
-    `\n    rol: '${rol}',`,
+    `\n    table: 'public.${n.tabel}',`,
+    `\n    role: '${rol}',`,
     '\n    sample: {',
     '\n      create: {\n        // INVULLEN: valid fields for the create route; the searched field (q) as the first text value\n      },',
-    '\n      createTweede: {\n        // INVULLEN: a second, unique valid create input for pagination\n        // With q: put the search field first, without % and _ in create and with both characters in createTweede.\n      },',
+    '\n      createSecond: {\n        // INVULLEN: a second, unique valid create input for pagination\n        // With q: put the search field first, without % and _ in create and with both characters in createSecond.\n      },',
     '\n      spoof: {\n        // INVULLEN: another, unique valid create input\n      },',
     '\n      // update: only needed with an update route or an update grant on the table; otherwise it may go.',
     '\n      update: {\n        // INVULLEN: valid fields for the update route\n      },',
     '\n    },',
-    `\n    lijst: 'GET /${n.naam}',`,
+    `\n    list: 'GET /${n.naam}',`,
     '\n  },',
   ].join('');
   const bron = bestand(tekst, RESOURCES);

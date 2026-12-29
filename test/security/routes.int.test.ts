@@ -32,8 +32,8 @@ import { sampleForRoute } from './resources.ts';
 // src/api/app.ts) gets session, permission, MFA, input and error-shape tests, without anything to write per route.
 // Real stack: Better Auth sessions, Postgres with RLS, Mailpit; nothing mocked. Runs via `pnpm test:db`.
 // Only refusals are called: every request ends before the handler (401, 403, 400 or 413). One exception
-// (spec suite-volgt-contract, design 5): AC-5 calls with '<rol>Mfa' the handler of every GET of an admin role; good is
-// only 200 or 404 NOT_FOUND (mfaDoorgangProbleem). Samples come via sampleVoor, so an entry in routeSamples also holds
+// (spec suite-volgt-contract, design 5): AC-5 calls with '<role>Mfa' the handler of every GET of an admin role; good is
+// only 200 or 404 NOT_FOUND (mfaPassageProblem). Samples come via sampleForRoute, so an entry in routeSamples also holds
 // here. The actor kinds come from the role registry (design 7): AC-4 and AC-5 iterate over ac4Gevallen and ac5Gevallen.
 const LANG = 120_000;
 const t = createSecurityFixtures();
@@ -83,7 +83,7 @@ describe('security/AC-2: no session', { timeout: LANG }, () => {
   test.each(perRoute)(
     'security/AC-2: %s without a cookie gives 401 UNAUTHENTICATED { code, requestId }',
     async (label, route) => {
-      const answer = await t.stuurAls('geenSessie', route, { sample: sampleForRoute(route) });
+      const answer = await t.sendAs('geenSessie', route, { sample: sampleForRoute(route) });
 
       expectError({ ac: 'AC-2', label, answer }, { status: 401, code: 'UNAUTHENTICATED' });
     },
@@ -94,7 +94,7 @@ describe('security/AC-3: expired session', { timeout: LANG }, () => {
   const testCases = routes.flatMap((route) =>
     (['absoluut', 'idle'] as const).map((variant) => [variant, routeLabel(route), route] as const),
   );
-  const visible = (state: Awaited<ReturnType<typeof t.bijwerkingen>>) => ({
+  const visible = (state: Awaited<ReturnType<typeof t.sideEffects>>) => ({
     gebruikers: state.users,
     voorbeelden: state.examples,
   });
@@ -102,14 +102,14 @@ describe('security/AC-3: expired session', { timeout: LANG }, () => {
   test.each(testCases)(
     'security/AC-3: %s expired session on %s gives 401 UNAUTHENTICATED and changes nothing',
     async (variant, label, route) => {
-      const source = await t.verlopenBron();
-      const browser = await t.verlopenBrowser(variant);
-      const before = await t.bijwerkingen();
+      const source = await t.expiredSource();
+      const browser = await t.expiredBrowser(variant);
+      const before = await t.sideEffects();
 
-      const answer = await t.stuurMetBrowser(browser, route, { sample: sampleForRoute(route) });
+      const answer = await t.sendWithBrowser(browser, route, { sample: sampleForRoute(route) });
 
       expectError({ ac: 'AC-3', label, answer }, { status: 401, code: 'UNAUTHENTICATED' });
-      expect(visible(await t.bijwerkingen(before.ids))).toStrictEqual(visible(before));
+      expect(visible(await t.sideEffects(before.ids))).toStrictEqual(visible(before));
       // The valid first session of the same account is not revoked by the expired request.
       expect((await t.call(source.browser, 'GET /api/me')).status).toBe(200);
     },
@@ -118,7 +118,7 @@ describe('security/AC-3: expired session', { timeout: LANG }, () => {
 
 describe('security/AC-4: rights per permission and role', { timeout: LANG }, () => {
   test('security/AC-4: the permission oracle has exactly the keys of permissions.names', () => {
-    expect(oracleKeysDifference()).toStrictEqual({ alleenInOracle: [], alleenInTabel: [] });
+    expect(oracleKeysDifference()).toStrictEqual({ onlyInOracle: [], onlyInTable: [] });
   });
 
   test("security/AC-4: every role from the registry is in PERMISSIE_ORACLE['app.use'] (core gives app.use to every role)", () => {
@@ -155,12 +155,12 @@ describe('security/AC-4: rights per permission and role', { timeout: LANG }, () 
   test.each(refused)(
     'security/AC-4: %s on %s gives 403 FORBIDDEN and the handler did not run',
     async (kind, label, route) => {
-      const before = await t.bijwerkingen();
+      const before = await t.sideEffects();
 
-      const answer = await t.stuurAls(kind, route, { sample: sampleForRoute(route) });
+      const answer = await t.sendAs(kind, route, { sample: sampleForRoute(route) });
 
       expectError({ ac: 'AC-4', label, answer }, refusal(kind, route));
-      expect(await t.bijwerkingen(before.ids)).toStrictEqual(before);
+      expect(await t.sideEffects(before.ids)).toStrictEqual(before);
     },
   );
 });
@@ -174,13 +174,13 @@ describe('security/AC-5: MFA for admin roles', { timeout: LANG }, () => {
   test.each(withoutMfa)(
     'security/AC-5: %s on %s gives 403 MFA_REQUIRED and the handler did not run',
     async (kind, label, route) => {
-      const before = await t.bijwerkingen();
+      const before = await t.sideEffects();
 
-      const answer = await t.stuurAls(kind, route, { sample: sampleForRoute(route) });
+      const answer = await t.sendAs(kind, route, { sample: sampleForRoute(route) });
 
       expectError({ ac: 'AC-5', label, answer }, refusal(kind, route));
       expect(refusal(kind, route).code).toBe('MFA_REQUIRED');
-      expect(await t.bijwerkingen(before.ids)).toStrictEqual(before);
+      expect(await t.sideEffects(before.ids)).toStrictEqual(before);
     },
   );
 
@@ -193,7 +193,7 @@ describe('security/AC-5: MFA for admin roles', { timeout: LANG }, () => {
     async (kind, _, route) => {
       expect(route.contract.method).toBe('GET');
 
-      const answer = await t.stuurAls(kind, route, { sample: sampleForRoute(route) });
+      const answer = await t.sendAs(kind, route, { sample: sampleForRoute(route) });
 
       expect(mfaPassageProblem(answer)).toBeUndefined();
     },
@@ -227,11 +227,11 @@ describe('security/AC-6: invalid input', { timeout: LANG }, () => {
   test.each(perRoute)(
     'security/AC-6: invalid input on %s gives 400 VALIDATION and the handler did not run',
     async (label, route) => {
-      const before = await t.bijwerkingen();
+      const before = await t.sideEffects();
       const differences: string[] = [];
 
       for (const { description, request } of invalidCases(route)) {
-        const answer = await t.stuurAls('user', route, request);
+        const answer = await t.sendAs('user', route, request);
         ledger.push({ ac: 'AC-6', label, answer });
         if (answer.status !== 400 || codeOf(answer) !== 'VALIDATION') {
           differences.push(
@@ -243,7 +243,7 @@ describe('security/AC-6: invalid input', { timeout: LANG }, () => {
 
       visited['AC-6'].add(label);
       expect(differences).toStrictEqual([]);
-      expect(await t.bijwerkingen(before.ids)).toStrictEqual(before);
+      expect(await t.sideEffects(before.ids)).toStrictEqual(before);
     },
   );
 
@@ -252,7 +252,7 @@ describe('security/AC-6: invalid input', { timeout: LANG }, () => {
   test.each(withBody)(
     'security/AC-6: a body above MAX_BODY_BYTES on %s gives 413 PAYLOAD_TOO_LARGE',
     async (label, route) => {
-      const answer = await t.stuurAls('user', route, { sample: sampleForRoute(route), raw: tooLargeBody() });
+      const answer = await t.sendAs('user', route, { sample: sampleForRoute(route), raw: tooLargeBody() });
 
       ledger.push({ ac: 'AC-6', label, answer });
       expect({ status: answer.status, code: codeOf(answer) }).toStrictEqual({

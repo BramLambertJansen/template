@@ -10,7 +10,7 @@ import { afterEach, describe, expect, test, vi } from 'vitest';
 type Trial = { soort: 'goed' | 'start-niet' | 'schermt-niet-af'; melding: string };
 type Project = { provide: (key: string, value: unknown) => void };
 type Setup = (project: Project, trial?: () => Trial) => unknown;
-type CapabilityFn = (name: string, read?: (key: string) => unknown) => { missing: boolean; melding: string };
+type CapabilityFn = (name: string, read?: (key: string) => unknown) => { ontbreekt: boolean; melding: string };
 
 const DOES_NOT_START: Trial = {
   soort: 'start-niet',
@@ -42,7 +42,7 @@ async function load(): Promise<{ setup?: Setup; vermogen?: CapabilityFn }> {
   }
 }
 
-async function withTrial(trial: () => Trial): Promise<{ missing: boolean; melding: string } | undefined> {
+async function withTrial(trial: () => Trial): Promise<{ ontbreekt: boolean; melding: string } | undefined> {
   const { setup, vermogen } = await load();
   expect(setup, 'default export of test/setup/vermogen.ts').toBeTypeOf('function');
   expect(vermogen, 'export vermogen of test/setup/vermogen.ts').toBeTypeOf('function');
@@ -75,7 +75,7 @@ describe('vermogen kooi (AC-1)', () => {
   test('AC-1: a cage that does not shield: the cage is present (the tests fail), also locally', async () => {
     noCi();
     const v = await withTrial(() => DOES_NOT_SHIELD);
-    expect(v?.missing).toBe(false);
+    expect(v?.ontbreekt).toBe(false);
   });
 });
 
@@ -147,6 +147,6 @@ describe('CI marker and missing cage (tests-naar-vermogen/AC-6, tests-naar-vermo
   test('AC-7: in CI with a cage that does not shield the setup does not fail (the tests fail themselves)', async () => {
     noCi();
     vi.stubEnv('CI', 'true');
-    expect((await withTrial(() => DOES_NOT_SHIELD))?.missing).toBe(false);
+    expect((await withTrial(() => DOES_NOT_SHIELD))?.ontbreekt).toBe(false);
   });
 });

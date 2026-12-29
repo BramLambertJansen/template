@@ -8,8 +8,8 @@ import type { FinishContext, ResourceRow, RouteClass } from '../resources.ts';
 
 // File storage (spec bestandsopslag, "Also affects"): a row is only visible in list and download once it is `ready`,
 // and the API creates only `pending` rows (the insert grant gives no status, the update grant only via complete).
-// `afronden` therefore takes the real path after every create: the file to the signed URL and POST complete. The sample
-// is a PDF of BESTAND_BYTES bytes.
+// `finish` therefore takes the real path after every create: the file to the signed URL and POST complete. The sample
+// is a PDF of FILE_BYTES bytes.
 const FILE_BYTES = 1024;
 const file = (name: string) => ({ filename: name, contentType: 'application/pdf', sizeBytes: FILE_BYTES });
 const startAnswer = z.object({
@@ -32,11 +32,11 @@ async function finishFile({ id, answer: antwoord, send: zend, fetch }: FinishCon
 
 export const APP_ROUTES: Readonly<Record<string, RouteClass>> = {
   // File storage (spec bestandsopslag, part B): own files per user; a foreign id gives NOT_FOUND.
-  'POST /files': { scope: 'eigenaar', resource: 'files', action: 'create' },
-  'GET /files': { scope: 'eigenaar', resource: 'files', action: 'list' },
-  'GET /files/:id/download': { scope: 'eigenaar', resource: 'files', action: 'read' },
-  'POST /files/:id/complete': { scope: 'eigenaar', resource: 'files', action: 'update' },
-  'DELETE /files/:id': { scope: 'eigenaar', resource: 'files', action: 'delete' },
+  'POST /files': { scope: 'owner', resource: 'files', action: 'create' },
+  'GET /files': { scope: 'owner', resource: 'files', action: 'list' },
+  'GET /files/:id/download': { scope: 'owner', resource: 'files', action: 'read' },
+  'POST /files/:id/complete': { scope: 'owner', resource: 'files', action: 'update' },
+  'DELETE /files/:id': { scope: 'owner', resource: 'files', action: 'delete' },
 };
 
 export const APP_RESOURCES: Readonly<Record<string, ResourceRow>> = {
@@ -44,7 +44,7 @@ export const APP_RESOURCES: Readonly<Record<string, ResourceRow>> = {
     table: 'public.files',
     sample: {
       create: file('securitytest-a.pdf'),
-      createTweede: file('securitytest-b%_.pdf'),
+      createSecond: file('securitytest-b%_.pdf'),
       spoof: file('securitytest-spoof.pdf'),
       // complete has no body: the API input is empty (the id is in the path).
       update: {},

@@ -106,7 +106,7 @@ describe('kooi/AC-3: failing closed', () => {
   });
 
   test('the trial rejects a real cage that leaves a system directory writable (R-PRIN-04)', (ctx) => {
-    ctx.skip(vermogen('kooi').missing, vermogen('kooi').melding);
+    ctx.skip(vermogen('kooi').ontbreekt, vermogen('kooi').melding);
     // Broken: an empty, writable /usr/share in the cage. Writing succeeds there without touching the real directory.
     const kapot = (werkmap: string) => [...bwrapArgs(werkmap), '--tmpfs', '/usr/share'];
     expect(proef(kapot, '/usr/share/.kooi-proef')).toBe(MELDING_PROEF);
@@ -114,7 +114,7 @@ describe('kooi/AC-3: failing closed', () => {
   });
 
   test('the trial of the CLI succeeds here', (ctx) => {
-    ctx.skip(vermogen('kooi').missing, vermogen('kooi').melding);
+    ctx.skip(vermogen('kooi').ontbreekt, vermogen('kooi').melding);
     const r = spawnSync(process.execPath, [KOOI, '--proef'], { encoding: 'utf8' });
     expect(r.stdout).toContain('✓ kooi');
     expect(r.status).toBe(0);
@@ -123,7 +123,7 @@ describe('kooi/AC-3: failing closed', () => {
 
 describe('kooi/AC-1: the command runs in the worktree', () => {
   test('writing and reading in the worktree, with the toolchain and without tokens from the environment', (ctx) => {
-    ctx.skip(vermogen('kooi').missing, vermogen('kooi').melding);
+    ctx.skip(vermogen('kooi').ontbreekt, vermogen('kooi').melding);
     const werkmap = map(tmpdir(), 'kooi-werk-');
     process.env['KOOI_GEHEIM'] = 'lekt';
     const r = inKooi(
@@ -146,7 +146,7 @@ describe('kooi/AC-1: the command runs in the worktree', () => {
 describe('pnpm-sandbox/AC-1: inKooi with streng', () => {
   const sockets: Server[] = [];
   beforeEach((ctx) => {
-    ctx.skip(vermogen('kooi').missing, vermogen('kooi').melding);
+    ctx.skip(vermogen('kooi').ontbreekt, vermogen('kooi').melding);
   });
   afterAll(() => {
     for (const s of sockets) s.close();
@@ -224,7 +224,7 @@ describe('pnpm-sandbox/AC-1: inKooi with streng', () => {
 describe.each([false, true])('kooi/AC-4: the cage shields (streng: %s)', (streng) => {
   const sockets: Server[] = [];
   beforeEach((ctx) => {
-    ctx.skip(vermogen('kooi').missing, vermogen('kooi').melding);
+    ctx.skip(vermogen('kooi').ontbreekt, vermogen('kooi').melding);
   });
   afterAll(() => {
     for (const s of sockets) s.close();

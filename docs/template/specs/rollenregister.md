@@ -35,7 +35,7 @@ Fixed `user` and `admin` (beheer) (OV-1), plus roles of the app. Admin role: `mf
   - Hence the lock order is always the lock first, then the row, as in `app.delete_account`. An upsert in step 2 would take the row first and could deadlock with it.
   - **Consequence:** a loser of a race between two admins is itself blocked, demoted or deleted, and now gets `FORBIDDEN` instead of `LAST_ADMIN`. The rule itself still decides when
     the actor stays valid: an admin who demotes themself, an invited admin with MFA (valid, not counted), and `app_migrator`.
-- **Dev.** Seed to `src/api/dev/seed-accounts.ts` (`Record<Role, SeedAccount>`, same addresses); one TOTP key (`SEED_ADMIN_TOTP_SLEUTEL`) for every admin role; the role switcher and `roleLabels` read `roles.names`.
+- **Dev.** Seed to `src/api/dev/seed-accounts.ts` (`Record<Role, SeedAccount>`, same addresses); one TOTP key (`SEED_ADMIN_TOTP_KEY`) for every admin role; the role switcher and `roleLabels` read `roles.names`.
 - **Adding or removing a role:** golden path in `docs/gouden-pad.md`.
 
 ## Data changes (with grants)

@@ -371,7 +371,7 @@ A move for an app that sets nothing: both screens, the six routes, the links in 
 
 // src/core/shared/account/contracts.ts: from src/shared/contracts/me.ts (withdrawn), word for word, as constants because none has a role field that depends on the registry
 export const renameContract, sessionsListContract, revokeSessionContract, revokeOtherSessionsContract, confirmEmailContract, exportContract;
-export const renameInput, sessionItem, exportKern, exportOutput;
+export const renameInput, sessionItem, exportCore, exportOutput;
 // `names` gets 'me:update' and 'app.use'; `all` becomes the tuple of seventeen
 
 // src/core/shared/account/schemas.ts: generateBackupCodesInput, changePasswordInput, changeEmailInput, word for word

@@ -338,7 +338,7 @@ describe('pnpm-sandbox/AC-2 and AC-3: installing in the strict cage', () => {
   test(
     'pnpm-sandbox/AC-2: pnpm-installeer.mjs --modus werkmap installs the fixture project: status 0 and node_modules/.modules.yaml',
     (ctx) => {
-      ctx.skip(vermogen('kooi').missing, vermogen('kooi').melding);
+      ctx.skip(vermogen('kooi').ontbreekt, vermogen('kooi').melding);
       const { werkmap, pad } = kooiFixture();
 
       const r = inKooi('node pnpm-installeer.mjs --modus werkmap', {
@@ -357,7 +357,7 @@ describe('pnpm-sandbox/AC-2 and AC-3: installing in the strict cage', () => {
   test(
     'pnpm-sandbox/AC-3: pnpm install with the environment of werkmap but without XDG_RUNTIME_DIR fails in the cage (ADR 0110)',
     (ctx) => {
-      ctx.skip(vermogen('kooi').missing, vermogen('kooi').melding);
+      ctx.skip(vermogen('kooi').ontbreekt, vermogen('kooi').melding);
       const { werkmap, pad } = kooiFixture();
       const basis = path.join(werkmap, 'base');
       const { args, env } = pnpmInstallCommando(basis, { modus: 'werkmap' });

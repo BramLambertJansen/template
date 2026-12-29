@@ -39,18 +39,18 @@ function signInSchemas(texts: ValidationTexts) {
 
 function passwordSchemas(texts: ValidationTexts) {
   const newPasswordInput = z
-    .object({ wachtwoord: chosenPassword(texts), herhaal: z.string() })
+    .object({ password: chosenPassword(texts), repeat: z.string() })
     .strict()
-    .refine((value) => value.wachtwoord === value.herhaal, { path: ['herhaal'], error: texts.passwordsDiffer });
+    .refine((value) => value.password === value.repeat, { path: ['repeat'], error: texts.passwordsDiffer });
   // Spec eigen-account: change password. The new password follows the same limits as when setting it.
   const changePasswordInput = z
     .object({
-      huidig: givenPassword(texts, texts.currentPasswordMissing),
-      nieuw: chosenPassword(texts),
-      herhaal: z.string(),
+      current: givenPassword(texts, texts.currentPasswordMissing),
+      newPassword: chosenPassword(texts),
+      repeat: z.string(),
     })
     .strict()
-    .refine((value) => value.nieuw === value.herhaal, { path: ['herhaal'], error: texts.passwordsDiffer });
+    .refine((value) => value.newPassword === value.repeat, { path: ['repeat'], error: texts.passwordsDiffer });
   return { newPasswordInput, changePasswordInput };
 }
 
@@ -61,7 +61,7 @@ export function createAccountSchemas(texts: ValidationTexts) {
     ...signInSchemas(texts),
     ...passwordSchemas(texts),
     // Generate new backup codes (ADR 0113 point 5): only the password; the server also demands an mfa session.
-    generateBackupCodesInput: z.object({ huidig: givenPassword(texts, texts.passwordMissing) }).strict(),
+    generateBackupCodesInput: z.object({ current: givenPassword(texts, texts.passwordMissing) }).strict(),
     // Spec eigen-account: request an email change. Only the new address; the server checks again.
     changeEmailInput: z.object({ email: emailField(texts) }).strict(),
   };

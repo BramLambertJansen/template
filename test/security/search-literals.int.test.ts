@@ -6,13 +6,13 @@ import { OWNER_ROUTES, openOwnerProbe, openGeneratorProbe } from './probe-eigena
 
 const LANG = 120_000;
 
-async function searchOutcome(opzet: OwnerSetup, path: string) {
+async function searchOutcome(setup: OwnerSetup, path: string) {
   const searchTerms: unknown[] = [];
   const send: Sender = (who, call) => {
     if (who === 'A' && call.method === 'GET' && call.path === path) searchTerms.push(call.input.q);
-    return opzet.send(who, call);
+    return setup.send(who, call);
   };
-  return { problems: await ownerApiProblems({ ...opzet, send }), zoektermen: searchTerms };
+  return { problems: await ownerApiProblems({ ...setup, send }), zoektermen: searchTerms };
 }
 
 test.each([
@@ -23,7 +23,7 @@ test.each([
   async ({ open, pad: path }) => {
     const probe = await open();
     try {
-      const { problems, zoektermen: searchTerms } = await searchOutcome(probe.opzet(), path);
+      const { problems, zoektermen: searchTerms } = await searchOutcome(probe.setup(), path);
 
       expect(problems).toStrictEqual([]);
       expect(searchTerms).toContain('%');
@@ -44,8 +44,8 @@ test(
     const shortSearchList = defineRoute(defineContract({ ...contract, input }), list.handler);
     const probe = await openOwnerProbe();
     try {
-      const opzet = probe.opzet([create, shortSearchList, ...otherRoutes]);
-      const { problems, zoektermen: searchTerms } = await searchOutcome(opzet, contract.path);
+      const setup = probe.setup([create, shortSearchList, ...otherRoutes]);
+      const { problems, zoektermen: searchTerms } = await searchOutcome(setup, contract.path);
 
       expect(problems).toEqual([expect.stringMatching(/^security_probes: .*refuses in q .*sample\.create\b/)]);
       expect(searchTerms).toContain('%');
@@ -67,10 +67,10 @@ test(
     const listWithoutPercentTerm = defineRoute(defineContract({ ...contract, input }), list.handler);
     const probe = await openOwnerProbe();
     try {
-      const opzet = probe.opzet([create, listWithoutPercentTerm, ...otherRoutes]);
-      const plainTerm = opzet.resources['security_probes']?.sample.create['label'];
+      const setup = probe.setup([create, listWithoutPercentTerm, ...otherRoutes]);
+      const plainTerm = setup.resources['security_probes']?.sample.create['label'];
       if (typeof plainTerm !== 'string') throw new Error('Probe search term is missing');
-      const { problems, zoektermen: searchTerms } = await searchOutcome(opzet, contract.path);
+      const { problems, zoektermen: searchTerms } = await searchOutcome(setup, contract.path);
 
       expect(problems).toStrictEqual([
         `security_probes: search term '%' is refused by the list contract '${contract.method} ${contract.path}'`,
@@ -89,20 +89,20 @@ test.each([
   { omschrijving: 'without % and _', label: 'securitytest-other-row' },
   { omschrijving: 'with whitespace only', label: '   ' },
 ])(
-  'security/AC-16: a second row $omschrijving gives a problem about sample.createTweede',
+  'security/AC-16: a second row $omschrijving gives a problem about sample.createSecond',
   async ({ label }) => {
     const probe = await openOwnerProbe();
     try {
-      const opzet = probe.opzet();
-      const entry = opzet.resources['security_probes'];
+      const setup = probe.setup();
+      const entry = setup.resources['security_probes'];
       if (entry === undefined) throw new Error('Probe resource is missing');
-      const createTweede = { label };
+      const createSecond = { label };
       const problems = await ownerApiProblems({
-        ...opzet,
-        resources: { ...opzet.resources, security_probes: { ...entry, sample: { ...entry.sample, createTweede } } },
+        ...setup,
+        resources: { ...setup.resources, security_probes: { ...entry, sample: { ...entry.sample, createSecond } } },
       });
 
-      expect(problems).toContainEqual(expect.stringMatching(/^security_probes: .*sample\.createTweede/));
+      expect(problems).toContainEqual(expect.stringMatching(/^security_probes: .*sample\.createSecond/));
     } finally {
       await probe.close();
     }

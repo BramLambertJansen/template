@@ -45,10 +45,10 @@ const oracleWith = (app: Partial<OracleParts['app']>) => () =>
 const sample: RouteSample = { params: {}, input: { name: 'x' } };
 const row = (table: string): ResourceRow => ({
   table,
-  sample: { create: { label: 'a' }, createTweede: { label: 'b' } },
+  sample: { create: { label: 'a' }, createSecond: { label: 'b' } },
   list: 'GET /rows',
 });
-const ownAccount: RouteClass = { scope: 'eigen-account' };
+const ownAccount: RouteClass = { scope: 'own-account' };
 
 const KIT_SUITE: SuitePart = {
   routes: { 'GET /me': ownAccount, 'PATCH /me': ownAccount },
@@ -68,7 +68,7 @@ function messageOf(call: () => unknown): string {
   return 'no error';
 }
 
-function sourceOf(oracle: Pick<Source, 'oracle' | 'mfaRollen'>): Source {
+function sourceOf(oracle: Pick<Source, 'oracle' | 'mfaRoles'>): Source {
   return { register, ...oracle };
 }
 
@@ -204,11 +204,11 @@ describe('the joined parts', () => {
     );
 
     expect(fixtures.expectedOutcome('auditorZonderMfa', 'design-system:read', source)).toStrictEqual({
-      toegestaan: false,
+      permitted: false,
       status: 403,
       code: 'MFA_REQUIRED',
     });
-    expect(fixtures.expectedOutcome('auditorMfa', 'design-system:read', source)).toStrictEqual({ toegestaan: true });
+    expect(fixtures.expectedOutcome('auditorMfa', 'design-system:read', source)).toStrictEqual({ permitted: true });
     expect(fixtures.appUseDifference(source)).toStrictEqual([]);
     expect(fixtures.adminDifference(source)).toStrictEqual([]);
   });
@@ -241,7 +241,7 @@ describe('the joined parts', () => {
   });
 
   test('kit-app-parts/AC-69: with an empty app part the joins give exactly the kit part', () => {
-    expect(oracleWith({})()).toStrictEqual({ oracle: KIT_ORACLE.oracle, mfaRollen: KIT_ORACLE.mfaRoles });
+    expect(oracleWith({})()).toStrictEqual({ oracle: KIT_ORACLE.oracle, mfaRoles: KIT_ORACLE.mfaRoles });
     expect(suiteWith({})()).toStrictEqual(KIT_SUITE);
   });
 
@@ -265,7 +265,7 @@ describe('the joined parts', () => {
       ...Object.entries({ ...KIT_ORACLE.oracle, 'me:read': ['user', 'admin', 'planner'] }),
       ['notes:read', ['user']],
     ]);
-    expect(oracle.mfaRollen).toStrictEqual(['admin', 'auditor']);
+    expect(oracle.mfaRoles).toStrictEqual(['admin', 'auditor']);
     expect(Object.keys(suite.routes)).toStrictEqual(['GET /me', 'PATCH /me', 'GET /notes']);
     expect(Object.keys(suite.resources)).toStrictEqual(['security_probes', 'accounts', 'notes']);
     expect(Object.keys(suite.samples)).toStrictEqual(['POST /only-sample', 'GET /notes']);
@@ -276,7 +276,7 @@ describe('the messages of the suite', () => {
   const inventory = (parts: Partial<Parameters<typeof checks.classificationProblems>[0]>) =>
     checks.classificationProblems({
       routes: [],
-      classificatie: {},
+      classification: {},
       resources: {},
       ownerTables: [],
       ...parts,
@@ -292,19 +292,19 @@ describe('the messages of the suite', () => {
   });
 
   test('kit-app-parts/AC-71: a permission outside the oracle names APP_ORACLE', () => {
-    const source: Source = { register: baseRoles, oracle: {}, mfaRollen: ['admin'] };
+    const source: Source = { register: baseRoles, oracle: {}, mfaRoles: ['admin'] };
 
     expect(messageOf(() => fixtures.expectedOutcome('user', 'missing:perm', source))).toBe(
       "permission 'missing:perm' is not in APP_ORACLE (test/security/app/oracle.ts)",
     );
   });
 
-  test('kit-app-parts/AC-72: classificatieProblemen names the app part and its constant', () => {
+  test('kit-app-parts/AC-72: classificationProblems names the app part and its constant', () => {
     expect(inventory({ routes: ['GET /new'] })).toStrictEqual([
       "route 'GET /new' is not in APP_ROUTES (test/security/app/resources.ts)",
     ]);
-    const owner: RouteClass = { scope: 'eigenaar', resource: 'notes', action: 'list' };
-    expect(inventory({ routes: ['GET /notes'], classificatie: { 'GET /notes': owner } })).toStrictEqual([
+    const owner: RouteClass = { scope: 'owner', resource: 'notes', action: 'list' };
+    expect(inventory({ routes: ['GET /notes'], classification: { 'GET /notes': owner } })).toStrictEqual([
       "route 'GET /notes' points to resource 'notes', which is not in APP_RESOURCES (test/security/app/resources.ts)",
     ]);
     expect(inventory({ ownerTables: ['public.notes'] })).toStrictEqual([
@@ -650,9 +650,9 @@ function misplaced(text: string, name: string, expected: readonly string[]): str
 
 describe('the suite takes its rows from the joins', () => {
   const FROM_JOIN = [
-    ['fixtures.ts', 'PERMISSIE_ORACLE', 'joinOracle'],
-    ['fixtures.ts', 'MFA_ROLLEN', 'joinOracle'],
-    ['resources.ts', 'routeClassificatie', 'joinSuite'],
+    ['fixtures.ts', 'PERMISSION_ORACLE', 'joinOracle'],
+    ['fixtures.ts', 'MFA_ROLES', 'joinOracle'],
+    ['resources.ts', 'routeClassification', 'joinSuite'],
     ['resources.ts', 'resources', 'joinSuite'],
     ['resources.ts', 'routeSamples', 'joinSuite'],
     ['resources.ts', 'generatorProbeResources', 'joinSuite'],
@@ -675,9 +675,9 @@ describe('the suite takes its rows from the joins', () => {
   });
 
   test.each([
-    ['fixtures.ts', 'PERMISSIE_ORACLE', ['APP_ORACLE', 'APP_ROLE_GRANTS']],
-    ['fixtures.ts', 'MFA_ROLLEN', ['APP_MFA_ROLES']],
-    ['resources.ts', 'routeClassificatie', ['APP_ROUTES']],
+    ['fixtures.ts', 'PERMISSION_ORACLE', ['APP_ORACLE', 'APP_ROLE_GRANTS']],
+    ['fixtures.ts', 'MFA_ROLES', ['APP_MFA_ROLES']],
+    ['resources.ts', 'routeClassification', ['APP_ROUTES']],
     ['resources.ts', 'resources', ['APP_RESOURCES']],
     ['resources.ts', 'routeSamples', ['APP_SAMPLES']],
     ['resources.ts', 'generatorProbeResources', ['APP_RESOURCES']],
@@ -726,13 +726,13 @@ describe('the suite takes its rows from the joins', () => {
 // ---------------------------------------------------------------------------------------------------------------------
 // The kit tests do not lean on the names in the app part.
 // ---------------------------------------------------------------------------------------------------------------------
-const LIVE_VALUES = ['routes', 'labels', 'routeClassificatie', 'resources'];
+const LIVE_VALUES = ['routes', 'labels', 'routeClassification', 'resources'];
 
 /** `x` of `x[0]` and `x.length`. */
 const readFrom = (node: ts.Expression): ts.Expression =>
   ts.isElementAccessExpression(node) || ts.isPropertyAccessExpression(node) ? readFrom(node.expression) : node;
 
-/** True for an assertion on a classificatieProblemen result that says it holds a problem. */
+/** True for an assertion on a classificationProblems result that says it holds a problem. */
 function expectsProblem(body: ts.Node, node: ts.Node): boolean {
   if (!ts.isCallExpression(node) || !ts.isPropertyAccessExpression(node.expression)) return false;
   let subject = node.expression.expression;
@@ -748,7 +748,7 @@ function expectsProblem(body: ts.Node, node: ts.Node): boolean {
         .filter(ts.isVariableDeclaration)
         .find((declaration) => declaration.name.getText() === read.text)?.initializer
     : read;
-  return value !== undefined && ts.isCallExpression(value) && calledName(value) === 'classificatieProblemen';
+  return value !== undefined && ts.isCallExpression(value) && calledName(value) === 'classificationProblems';
 }
 
 /** True for `test(…)`, `test.each(…)(…)` and the other forms that start with test or it. */
@@ -778,48 +778,48 @@ function namedProblemTests(text: string): { title: string; uses: string[] }[] {
 
 const NAMED_TESTS = {
   'test/security/ownership.int.test.ts': [
-    'security/AC-11: a route that is not in routeClassificatie is red with the name of the route',
-    'security/AC-11: an outdated entry in routeClassificatie (route not in the registry) is red',
+    'security/AC-11: a route that is not in routeClassification is red with the name of the route',
+    'security/AC-11: an outdated entry in routeClassification (route not in the registry) is red',
     'security/AC-11: an owner route to an undeclared resource is red with the name of route and resource',
     'security/AC-11: an owner table without an entry in resources is red with the name of the table',
   ],
-  'test/security/self.int.test.ts': ['security/AC-13: a route outside routeClassificatie turns AC-11 red'],
+  'test/security/self.int.test.ts': ['security/AC-13: a route outside routeClassification turns AC-11 red'],
 };
 
 describe('no kit test depends on a row of the app part', () => {
   test('kit-app-parts/AC-79: the reader finds a test that expects a problem from the live lists', () => {
     const text = `
       test('live', () => {
-        const found = classificatieProblemen({ routes: [...labels, 'x'], classificatie: routeClassificatie, resources });
+        const found = classificationProblems({ routes: [...labels, 'x'], classification: routeClassification, resources });
         expect(found).toStrictEqual(['x']);
       });
       test('literal', () => {
-        expect(classificatieProblemen({ routes: ['x'], classificatie: {}, resources: {} })).toStrictEqual(['x']);
+        expect(classificationProblems({ routes: ['x'], classification: {}, resources: {} })).toStrictEqual(['x']);
       });
-      test('green', () => { expect(classificatieProblemen({ routes: labels, resources })).toStrictEqual([]); });
+      test('green', () => { expect(classificationProblems({ routes: labels, resources })).toStrictEqual([]); });
     `;
 
     expect(namedProblemTests(text)).toStrictEqual([
-      { title: 'live', uses: ['labels', 'resources', 'routeClassificatie'] },
+      { title: 'live', uses: ['labels', 'resources', 'routeClassification'] },
       { title: 'literal', uses: [] },
     ]);
   });
 
   test('kit-app-parts/AC-79: the reader also sees test.each, a negated matcher and one element', () => {
     const text = `
-      test.each([1])('each', () => { expect(classificatieProblemen({ routes: labels })).toStrictEqual(['x']); });
-      test('not empty', () => { expect(classificatieProblemen({ resources })).not.toStrictEqual([]); });
+      test.each([1])('each', () => { expect(classificationProblems({ routes: labels })).toStrictEqual(['x']); });
+      test('not empty', () => { expect(classificationProblems({ resources })).not.toStrictEqual([]); });
       test('element', () => {
-        const found = classificatieProblemen({ classificatie: routeClassificatie });
+        const found = classificationProblems({ classification: routeClassification });
         expect(found[0]).toBe('x');
       });
-      test('none', () => { expect(classificatieProblemen({ resources })).toHaveLength(0); });
+      test('none', () => { expect(classificationProblems({ resources })).toHaveLength(0); });
     `;
 
     expect(namedProblemTests(text)).toStrictEqual([
       { title: 'each', uses: ['labels'] },
       { title: 'not empty', uses: ['resources'] },
-      { title: 'element', uses: ['routeClassificatie'] },
+      { title: 'element', uses: ['routeClassification'] },
     ]);
   });
 
@@ -836,6 +836,8 @@ describe('no kit test depends on a row of the app part', () => {
       Object.keys(NAMED_TESTS)
         .flatMap((file) => nodesOf(parse(readRepo(file))))
         .filter(ts.isIdentifier)
+        // `routes:` and `resources:` are also keys of the object given to classificationProblems: those prove nothing.
+        .filter(isValueUse)
         .map((node) => node.text),
     );
 

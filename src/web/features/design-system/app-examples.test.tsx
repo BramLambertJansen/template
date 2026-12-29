@@ -18,7 +18,7 @@ vi.mock('../app-examples/examples.tsx', () => ({
 }));
 
 vi.mock('#web/ui/component-metadata.ts', () => ({
-  components: [{ naam: 'Meter', bron: 'src/web/ui/meter.tsx', publiek: true, importnamen: ['Meter'], varianten: {} }],
+  components: [{ name: 'Meter', source: 'src/web/ui/meter.tsx', public: true, importNames: ['Meter'], variants: {} }],
 }));
 
 const METER: AppExample = {

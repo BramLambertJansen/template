@@ -114,7 +114,7 @@ test('stappenformulier/AC-14 example imports only from the kit barrel and can be
     '#shared/account.ts',
     '#web/ui/kit.ts',
   ]);
-  expect(exampleTarget('Wizard')).toMatchObject({ id: 'example-wizard', vak: 'patronen' });
+  expect(exampleTarget('Wizard')).toMatchObject({ id: 'example-wizard', section: 'patronen' });
 });
 
 test('stappenformulier/AC-15 changed input: leaving opens the guard with the fixed texts', async () => {

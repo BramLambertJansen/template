@@ -297,7 +297,7 @@ new app gets.
 - **github-front/AC-11** — Given `README.md`, then it holds no authenticator URI, demo password or port script: `expectAbsent` with
   `/otpauth:|lokaal-demo-wachtwoord|poorten --env/`, which recognizes each of the three. Test: `test/docs/github-front.test.ts`
 - **github-front/AC-12** — Given the section `## Local accounts` of `docs/app-naslag.md`, then it holds both account addresses,
-  `SEED_DEMO_WACHTWOORD` and a URI whose `secret`, decoded from base32, equals `SEED_ADMIN_TOTP_SLEUTEL` (both from
+  `SEED_DEMO_WACHTWOORD` and a URI whose `secret`, decoded from base32, equals `SEED_ADMIN_TOTP_KEY` (both from
   `src/core/api/dev/seed-accounts.ts`; the addresses are those of `src/api/dev/seed-accounts.ts`). Test: `test/docs/github-front.test.ts`
 - **github-front/AC-13** — Given the README links with an anchor into `docs/app-naslag.md` and `docs/ENVIRONMENT.md`, then the
   headings `## Reference: daily work`, `## Local accounts` and `## Opzetten` exist there. Test: `test/docs/github-front.test.ts`

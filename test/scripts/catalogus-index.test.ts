@@ -56,13 +56,13 @@ function project(): string {
       "export default { cacheDir: '.cache/vite', plugins: [catalogusIndex(import.meta.dirname)],",
       "  test: { include: ['test/list.test.ts'] } };",
     ].join('\n'),
-    [METADATA]: 'export const components: { naam: string }[] = [];\n',
+    [METADATA]: 'export const components: { name: string }[] = [];\n',
     'src/web/ui/alpha.ts': component('Alpha'),
     'test/list.test.ts': [
       "import { writeFileSync } from 'node:fs';",
       "import { test } from 'vitest';",
       "import { components } from '../src/web/ui/component-metadata.ts';",
-      "test('list', () => writeFileSync('names.json', JSON.stringify(components.map((item) => item.naam).sort())));",
+      "test('list', () => writeFileSync('names.json', JSON.stringify(components.map((item) => item.name).sort())));",
     ].join('\n'),
   };
   for (const [file, content] of Object.entries(files)) {

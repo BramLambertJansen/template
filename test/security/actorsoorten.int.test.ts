@@ -6,16 +6,16 @@ import { cleanupTestRoles, migratorPool } from '../auth/role-register-harness.ts
 import type { AppRoute, RouteSample } from './fixtures.ts';
 
 // suitecontract/AC-17 (docs/template/specs/suite-volgt-contract.md, design 7, lesson #719): the only place with a real
-// third role. `createSecurityFixtures(bron)` creates, for a role from the registry of the source, the account with that
-// role in public.user_roles and the right session strength (password, or mfa for `<rol>Mfa`). Test roles
+// third role. `createSecurityFixtures(source)` creates, for a role from the registry of the source, the account with that
+// role in public.user_roles and the right session strength (password, or mfa for `<role>Mfa`). Test roles
 // suitetest_planner (does not count as admin) and suitetest_beheer (counts as admin) are committed via
 // app.register_role and cleaned up idempotently with cleanupTestRoles (in beforeAll and in finally), so they do not
 // clash with planner, eigenaar and toezicht from the other role tests. Real database, Better Auth and Mailpit
 // (`pnpm test:db`).
 //
-// Expected interface (to be built by the developer in test/security/fixtures.ts): `createSecurityFixtures(bron?)` with
-// `bron = { register: Roles, oracle: Readonly<Record<string, readonly string[]>>, mfaRollen: readonly string[] }`;
-// `actor(soort: string, categorie)`, `stuurAls(soort: string, ...)`, `A(rol: string = 'user')` and `B(rol: string = 'user')`
+// Expected interface (to be built by the developer in test/security/fixtures.ts): `createSecurityFixtures(source?)` with
+// `source = { register: Roles, oracle: Readonly<Record<string, readonly string[]>>, mfaRoles: readonly string[] }`;
+// `actor(kind: string, category)`, `sendAs(kind: string, ...)`, `A(role: string = 'user')` and `B(role: string = 'user')`
 // take every kind or role name from the registry of the source; `account()` in test/api/account-harness.ts takes every
 // role name. Read dynamically here and typed with its own minimal interface, so this file compiles before they exist and
 // then fails on an assertion.
@@ -27,7 +27,7 @@ const TEST_ROLES = [PLANNER, BEHEER];
 interface Source {
   readonly register: Roles;
   readonly oracle: Readonly<Record<string, readonly string[]>>;
-  readonly mfaRollen: readonly string[];
+  readonly mfaRoles: readonly string[];
 }
 interface Actor {
   readonly kind: string;
@@ -54,7 +54,7 @@ const migrator = migratorPool();
 const source: Source = {
   register: defineRoles({ [PLANNER]: { beheer: false }, [BEHEER]: { beheer: true } }),
   oracle: { 'app.use': ['user', 'admin', PLANNER, BEHEER] },
-  mfaRollen: ['admin', BEHEER],
+  mfaRoles: ['admin', BEHEER],
 };
 let t: Fixtures;
 let closeFixtures: Fixtures['close'] | undefined;
@@ -142,7 +142,7 @@ describe('suitecontract/AC-17: a real third role from the registry', { timeout: 
   });
 
   test('suitecontract/AC-17: a kind outside actorSoorten (bossMfa) throws in actor and stuurAls with the message from design 7', async () => {
-    const message = "unknown actor kind 'bossMfa' (not in actorSoorten of the role registry)";
+    const message = "unknown actor kind 'bossMfa' (not in actorKinds of the role registry)";
     const route = routes.at(0);
     expect(route, 'the route registry has a route').toBeDefined();
     if (route === undefined) throw new Error('the route registry is empty');

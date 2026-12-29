@@ -2,13 +2,13 @@ import { afterAll, beforeAll, describe, expect, test, vi } from 'vitest';
 import { z } from 'zod';
 
 // suitecontract/AC-9 (docs/template/specs/suite-volgt-contract.md, design 4): reading the catalogue answer about UPDATE
-// privilege is a separate, exported function `updaterechtUit(tabel, poging)` in test/security/controles.ts. Fail-closed:
+// privilege is a separate, exported function `updateRightFrom(table, attempt)` in test/security/controles.ts. Fail-closed:
 // an error, an empty row, null or an answer that is not a boolean gives `onbekend` with the problem
 // `<tabel>: updaterecht niet vast te stellen: <reden>`, never `geen-recht`.
 //
 // Expected shape (the spec does not name the shape of the result; this test pins it, the developer follows):
-//   updaterechtUit(tabel: string, poging: Poging):
-//     | { uitkomst: 'recht' } | { uitkomst: 'geen-recht' } | { uitkomst: 'onbekend'; probleem: string }
+//   updateRightFrom(table: string, attempt: Attempt):
+//     | { outcome: 'recht' } | { outcome: 'geen-recht' } | { outcome: 'onbekend'; problem: string }
 // `poging` is the existing (non-exported) interface Poging from controles.ts: { rijen, aantal, pg, bericht }, and the
 // catalogue answer is a row with the boolean in the column `ok` (like the existing `has_column_privilege(...) as ok`).
 //
@@ -24,19 +24,19 @@ interface Attempt {
 const outcomeSchema = z.union([
   z.object({ outcome: z.literal('recht') }).strict(),
   z.object({ outcome: z.literal('geen-recht') }).strict(),
-  z.object({ outcome: z.literal('onbekend'), probleem: z.string() }).strict(),
+  z.object({ outcome: z.literal('onbekend'), problem: z.string() }).strict(),
 ]);
 type Outcome = z.infer<typeof outcomeSchema>;
 type UpdateRightFrom = (table: string, attempt: Attempt) => unknown;
 
 const checksModule = z.object({
-  updaterechtUit: z.custom<UpdateRightFrom>((value) => typeof value === 'function'),
+  updateRightFrom: z.custom<UpdateRightFrom>((value) => typeof value === 'function'),
 });
 let fn: UpdateRightFrom | undefined;
 beforeAll(async () => {
   vi.stubEnv('APP_ORIGIN', 'http://localhost:5173');
   const parsed = checksModule.safeParse(await import('./controles.ts'));
-  fn = parsed.success ? parsed.data.updaterechtUit : undefined;
+  fn = parsed.success ? parsed.data.updateRightFrom : undefined;
 });
 afterAll(() => {
   vi.unstubAllEnvs();
@@ -47,10 +47,10 @@ const PREFIX = `${TABLE}: update privilege cannot be determined: `;
 
 // The outcome; a missing export or a different shape is a failed assertion, not an import error.
 function read(attempt: Attempt): Outcome | undefined {
-  expect(typeof fn, 'test/security/controles.ts exports updaterechtUit(tabel, poging)').toBe('function');
+  expect(typeof fn, 'test/security/controles.ts exports updateRightFrom(table, attempt)').toBe('function');
   const raw = fn?.(TABLE, attempt);
   const parsed = outcomeSchema.safeParse(raw);
-  expect(parsed.success, `updaterechtUit gave an unexpected shape: ${JSON.stringify(raw)}`).toBe(true);
+  expect(parsed.success, `updateRightFrom gave an unexpected shape: ${JSON.stringify(raw)}`).toBe(true);
   return parsed.data;
 }
 
@@ -63,17 +63,17 @@ const answer = (row: Record<string, unknown>): Attempt => ({
 
 // The reason after the prefix; empty when the problem does not have the shape of the spec.
 function reason(outcome: Outcome | undefined): string {
-  if (outcome?.outcome !== 'onbekend' || !outcome.probleem.startsWith(PREFIX)) return '';
-  return outcome.probleem.slice(PREFIX.length);
+  if (outcome?.outcome !== 'onbekend' || !outcome.problem.startsWith(PREFIX)) return '';
+  return outcome.problem.slice(PREFIX.length);
 }
 
 describe('suitecontract/AC-9: updaterechtUit reads a valid catalogue answer', () => {
   test('suitecontract/AC-9: true gives recht', () => {
-    expect(read(answer({ ok: true }))).toStrictEqual({ uitkomst: 'recht' });
+    expect(read(answer({ ok: true }))).toStrictEqual({ outcome: 'recht' });
   });
 
   test('suitecontract/AC-9: false gives geen-recht', () => {
-    expect(read(answer({ ok: false }))).toStrictEqual({ uitkomst: 'geen-recht' });
+    expect(read(answer({ ok: false }))).toStrictEqual({ outcome: 'geen-recht' });
   });
 });
 
@@ -137,6 +137,6 @@ describe('suitecontract/AC-9: updaterechtUit is fail-closed (onbekend, never gee
     const outcome = read(answer({ ok: null }));
 
     expect(outcome?.outcome).toBe('onbekend');
-    expect(outcome?.outcome === 'onbekend' ? outcome.probleem.startsWith(PREFIX) : undefined).toBe(true);
+    expect(outcome?.outcome === 'onbekend' ? outcome.problem.startsWith(PREFIX) : undefined).toBe(true);
   });
 });
