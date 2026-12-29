@@ -16,7 +16,7 @@ same or a better quality.
       (#1896, #1907, #1940), a route that was first too low (#1928, #1947), many agents for a small text or number change (#1922, #1939), and `pnpm leespad` that is slow or does
       not finish (#1695, #1762)
 - [x] The landing, retro and lesson steps next to the numbers of ticket 64. Counted on 29 December 2026 for #1947, #1949 and #1950, all landed by the owner: about $0.30 to $0.40 each
-      from green to the end (4 to 6 calls), no prompt. Before F1 landing and wrap-up together took $0.75 to $3.01. Read with care: one project thread did all three next to other work, with a
+      from green to the end (4 to 6 calls); prompts were not counted, and the retro step is left out, as in ticket 64. Before F1 landing and wrap-up together took $0.75 to $3.01. Read with care: one project thread did all three next to other work, with a
       context of 200K to 370K, so the split is an estimate, and none of them filed a lesson
 - [ ] Per pick the lowest form that holds. One pick: `pnpm leespad` reads the files of the base in one git call instead of one per file. Measured on 29 December 2026 in a cloud
       session, where a git call takes some 40 ms: over 1,100 calls and 52 seconds for one run, 130 seconds for its test on the real repository. Waits for the translation of the names in the
@@ -33,8 +33,8 @@ same or a better quality.
 - [x] What waited for "after measurement round 1" went to the owner on 29 December 2026, and both stay as they are (ADR 0128 points 5 and 6). The reviewer reads every brief: in 27 full PRs
       that review found a blocking fault before the build. The owner lands full work with new behavior. The full PRs from #1692 on waited a median of 33 minutes from green to
       the merge, whoever landed them
-- [x] Look in the retros whether the brief is thick enough. No comparison with before F1: those PRs have no fixed line for it. In the 27 PRs above the reviews found 81 blocking points on the brief
-      and 27 on the code, so the faults mostly come out before the build. No reason to make the brief thicker or thinner now
+- [x] Look in the retros whether the brief is thick enough. No comparison with before F1: those PRs have no fixed line for it. In the 27 PRs above, chosen because their brief had a blocking fault, the reviews found 81 blocking points on the brief
+      and 27 on the code, so those faults came out before the build. No reason to make the brief thicker or thinner now
 - [x] How long measured data is kept: no new rule (choice of the main session). The metrics stay on the machine that made them, the numbers of a PR stand in its retro, and ticket 71 cuts the page
       with the benchmark, so nothing in the repository grows per PR. Tokens per role: what `retro.mjs` prints
 
