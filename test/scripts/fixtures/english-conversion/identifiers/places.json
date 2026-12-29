@@ -1,0 +1,753 @@
+{
+  "comment": "Places of this repository, frozen from the tree of 29 December 2026 (spec english-conversion-identifiers, AC-38): `git grep -w` on the names, read by hand. A string in `files` is a wrapper line; an object is a source line, `from` its line number in the repository, `found` the names the list must give for it.",
+  "goalNames": [
+    "GATE_WEINIG_GEHEUGEN",
+    "KIT_MELDING",
+    "METING_DIR",
+    "METING_GH",
+    "METING_GH_TIMEOUT_MS",
+    "MFA_ROLLEN",
+    "NIEUWE_APP_BEZETTE_POORTEN",
+    "Naam",
+    "RAILS_ANKER",
+    "Rol",
+    "UI_DEEL",
+    "achterstand",
+    "achterstandMelding",
+    "ander",
+    "basis",
+    "bestanden",
+    "binnen",
+    "classificatie",
+    "classificatieProblemen",
+    "commitFout",
+    "componenten",
+    "createTweede",
+    "eigen",
+    "eigenaar",
+    "eigenaarId",
+    "en",
+    "gebouwd",
+    "gegevens",
+    "laag",
+    "leerpunt",
+    "lezen",
+    "lijst",
+    "melding",
+    "meldingen",
+    "mfaRollen",
+    "naam",
+    "nieuw",
+    "nu",
+    "onbekend",
+    "onderhoud",
+    "op",
+    "oud",
+    "rol",
+    "routeClassificatie",
+    "sampleVoor",
+    "schillen",
+    "schrijven",
+    "soort",
+    "tabel",
+    "tekst",
+    "verboden",
+    "vervallen"
+  ],
+  "fields": {
+    "rol": "role",
+    "tabel": "table",
+    "createTweede": "createSecond",
+    "updateRij": "updateRow",
+    "rij": "row",
+    "lijst": "list",
+    "afronden": "finish",
+    "ResourceRegel": "ResourceRow",
+    "RouteKlasse": "RouteClass",
+    "Actie": "Action",
+    "actie": "action",
+    "AfrondContext": "FinishContext",
+    "antwoord": "answer",
+    "zend": "send",
+    "pad": "path",
+    "invoer": "input",
+    "tekst": "text"
+  },
+  "values": {
+    "eigenaar": "owner",
+    "eigen-account": "own-account"
+  },
+  "noPlace": {
+    "RouteKlasse": "only typechecked identifiers and types: no string, key, shell, code-span or unchecked place in the repository",
+    "Actie": "only typechecked identifiers and types: no string, key, shell, code-span or unchecked place in the repository",
+    "AfrondContext": "only typechecked identifiers and types: no string, key, shell, code-span or unchecked place in the repository",
+    "zend": "only typechecked identifiers and types: no string, key, shell, code-span or unchecked place in the repository"
+  },
+  "otherDeclarations": [
+    {
+      "old": "updateRij",
+      "file": "test/security/suite-contract.int.test.ts",
+      "from": [89, 473, 489]
+    }
+  ],
+  "files": {
+    "scripts/kit/geheugen.mjs": [
+      {
+        "from": 14,
+        "text": "export const MEMORY_ENV_PAIR = ['GATE_WEINIG_GEHEUGEN', 'GATE_LOW_MEMORY'];",
+        "found": ["GATE_WEINIG_GEHEUGEN"]
+      }
+    ],
+    "test/support/env-pairs.test.ts": [
+      "export const list0 = [",
+      {
+        "from": 8,
+        "text": "  ['KIT_MELDING', 'KIT_NOTIFY'],",
+        "found": ["KIT_MELDING"]
+      },
+      "];",
+      "export const list1 = [",
+      {
+        "from": 10,
+        "text": "  ['METING_DIR', 'METRICS_DIR'],",
+        "found": ["METING_DIR"]
+      },
+      "];",
+      "export const list2 = [",
+      {
+        "from": 11,
+        "text": "  ['METING_GH', 'METRICS_GH'],",
+        "found": ["METING_GH"]
+      },
+      "];",
+      "export const list3 = [",
+      {
+        "from": 12,
+        "text": "  ['METING_GH_TIMEOUT_MS', 'METRICS_GH_TIMEOUT_MS'],",
+        "found": ["METING_GH_TIMEOUT_MS"]
+      },
+      "];"
+    ],
+    "test/security/app-parts.test.ts": [
+      {
+        "from": 302,
+        "text": "  test('kit-app-parts/AC-72: classificatieProblemen names the app part and its constant', () => {",
+        "found": ["classificatieProblemen"]
+      },
+      "});",
+      "export const cases = [",
+      {
+        "from": 654,
+        "text": "    ['fixtures.ts', 'MFA_ROLLEN', 'joinOracle'],",
+        "found": ["MFA_ROLLEN"]
+      },
+      "];",
+      "export const more = [",
+      {
+        "from": 655,
+        "text": "    ['resources.ts', 'routeClassificatie', 'joinSuite'],",
+        "found": ["routeClassificatie"]
+      },
+      "];"
+    ],
+    "scripts/poorten.mjs": [
+      {
+        "from": 53,
+        "text": "  const lijst = process.env['NIEUWE_APP_BEZETTE_POORTEN'];",
+        "found": ["NIEUWE_APP_BEZETTE_POORTEN"]
+      }
+    ],
+    "src/core/web/copy/account.nl.ts": [
+      "export const name = {",
+      {
+        "from": 8,
+        "text": "    name: 'Naam',",
+        "found": ["Naam"]
+      },
+      "};",
+      "export const role = {",
+      {
+        "from": 10,
+        "text": "    role: 'Rol',",
+        "found": ["Rol"]
+      },
+      "};",
+      "export const created = {",
+      {
+        "from": 172,
+        "text": "      createdAt: 'Ingelogd op',",
+        "found": ["op"]
+      },
+      "};"
+    ],
+    "test/support/github-route-stub.ts": [
+      "export const list0 = [",
+      {
+        "from": 97,
+        "text": "    ([name]) => !['RAILS_ANKER', 'CLAUDE_CODE_REMOTE', 'GH_REPO', 'GH_HOST'].includes(name),",
+        "found": ["RAILS_ANKER"]
+      },
+      "];"
+    ],
+    "playwright.config.ts": [
+      {
+        "from": 13,
+        "text": "const uiDeel = process.env['UI_DEEL'] ?? '';",
+        "found": ["UI_DEEL"]
+      }
+    ],
+    "test/scripts/main-achterstand.test.ts": [
+      {
+        "from": 30,
+        "text": "describe('achterstandMelding', () => {",
+        "found": ["achterstandMelding"]
+      },
+      "});",
+      {
+        "from": 51,
+        "text": "describe('achterstand', () => {",
+        "found": ["achterstand"]
+      },
+      "});"
+    ],
+    "test/rails/new-resource-security.test.ts": [
+      {
+        "from": 248,
+        "text": "    expect(tekstVan(eigenschap(klasse, 'actie'))).toBe(actie);",
+        "found": ["actie"]
+      },
+      {
+        "from": 265,
+        "text": "    const lijst = tekstVan(eigenschap(regel, 'lijst'));",
+        "found": ["lijst"]
+      },
+      "export const keys = [",
+      {
+        "from": 322,
+        "text": "      'createTweede',",
+        "found": ["createTweede"]
+      },
+      "];"
+    ],
+    "scripts/kit/new-resource.mjs": [
+      "export const list0 = [",
+      {
+        "from": 30,
+        "text": "  ['vervallen', 'withdrawn'],",
+        "found": ["vervallen"]
+      },
+      "];",
+      "export const list1 = [",
+      {
+        "from": 375,
+        "text": "    `${APP_FILE}: APP_LANGUAGE is not written here as 'en' or 'nl'; the generator has no texts for it, add the resource yourself`,",
+        "found": ["en"]
+      },
+      "];",
+      "export const list2 = [",
+      {
+        "from": 509,
+        "text": "      `\\n  '${methode} /${n.naam}${achter}': { scope: 'eigenaar', resource: '${n.tabel}', actie: '${actie}' },`,",
+        "found": ["eigenaar", "actie"]
+      },
+      "];",
+      "export const list3 = [",
+      {
+        "from": 514,
+        "text": "    `\\n    tabel: 'public.${n.tabel}',`,",
+        "found": ["tabel"]
+      },
+      "];",
+      "export const list4 = [",
+      {
+        "from": 515,
+        "text": "    `\\n    rol: '${rol}',`,",
+        "found": ["rol"]
+      },
+      "];",
+      "export const list5 = [",
+      {
+        "from": 523,
+        "text": "    `\\n    lijst: 'GET /${n.naam}',`,",
+        "found": ["lijst"]
+      },
+      "];"
+    ],
+    "test/security/controles.ts": [
+      "export const read = (sql, tabel, id) =>",
+      {
+        "from": 72,
+        "text": "  sql`select to_jsonb(t) as rij from ${sql.raw(tabel)} t where t.id = ${id}`;",
+        "found": ["rij"]
+      },
+      "export interface Source {",
+      {
+        "from": 105,
+        "text": "  readonly bron: 'sample.update' | 'sample.updateRij';",
+        "found": ["updateRij"]
+      },
+      "}",
+      {
+        "from": 478,
+        "text": "  if (fetch === undefined) throw new Error(`${ctx.naam}: afronden needs EigenaarOpzet.fetch (the app of the fixtures)`);",
+        "found": ["afronden"]
+      }
+    ],
+    "test/security/mfa-doorgang.test.ts": [
+      {
+        "from": 25,
+        "text": "  expect(typeof functie, 'test/security/fixtures.ts exports mfaDoorgangProbleem(antwoord)').toBe('function');",
+        "found": ["antwoord"]
+      }
+    ],
+    "src/core/shared/account/contracts.ts": [
+      "export const value0 = {",
+      {
+        "from": 188,
+        "text": "          actor: z.enum(['zelf', 'ander', 'systeem']),",
+        "found": ["ander"]
+      },
+      "};"
+    ],
+    "src/web/features/design-system/example-targets.ts": [
+      "export const value0 = {",
+      {
+        "from": 158,
+        "text": "    vak: 'schillen',",
+        "found": ["schillen"]
+      },
+      "};",
+      "export const value1 = {",
+      {
+        "from": 164,
+        "text": "    vak: 'meldingen',",
+        "found": ["meldingen"]
+      },
+      "};",
+      "export const value2 = {",
+      {
+        "from": 269,
+        "text": "    vak: 'basis',",
+        "found": ["basis"]
+      },
+      "};"
+    ],
+    "src/api/privacy.ts": [
+      "export const value0 = {",
+      {
+        "from": 20,
+        "text": "  name: 'bestanden',",
+        "found": ["bestanden"]
+      },
+      "};"
+    ],
+    "scripts/kit/kooi.mjs": [
+      "export function trial(r, map) {",
+      {
+        "from": 177,
+        "text": "    return oordeelProef(r, existsSync(path.join(map, 'binnen')));",
+        "found": ["binnen"]
+      },
+      "}"
+    ],
+    "test/security/probe-eigenaar.ts": [
+      {
+        "from": 305,
+        "text": "type Declaratie = Pick<EigenaarOpzet, 'classificatie' | 'resources'>;",
+        "found": ["classificatie"]
+      }
+    ],
+    "test/scripts/commit-msg.test.ts": [
+      {
+        "from": 10,
+        "text": "describe('commitFout', () => {",
+        "found": ["commitFout"]
+      },
+      "});"
+    ],
+    "scripts/tokens.mjs": [
+      {
+        "from": 170,
+        "text": "  groepen['componenten'] = components",
+        "found": ["componenten"]
+      },
+      "  .length;",
+      {
+        "from": 187,
+        "text": "  groepen['onbekend'] = app",
+        "found": ["onbekend"]
+      }
+    ],
+    "test/security/actorsoorten.test.ts": [
+      "export const kinds = {",
+      {
+        "from": 143,
+        "text": "  'eigen:beheer': ['eigenaar'],",
+        "found": ["eigen", "eigenaar"]
+      },
+      "};",
+      {
+        "from": 573,
+        "text": "  test('suitecontract/AC-16: mfaRollen equal to the admin roles of the registry: []', () => {",
+        "found": ["mfaRollen"]
+      },
+      "});"
+    ],
+    "test/security/resources.ts": [
+      "export const value0 = {",
+      {
+        "from": 75,
+        "text": "  'GET /me': { scope: 'eigen-account' },",
+        "found": ["eigen-account"]
+      },
+      "};"
+    ],
+    "test/security/sample-for.test.ts": [
+      {
+        "from": 56,
+        "text": "  expect(z.safeParse(z.uuid(), sample.invoer['eigenaarId']).success).toBe(true);",
+        "found": ["eigenaarId"]
+      }
+    ],
+    "test/rails/new-resource.test.ts": [
+      {
+        "from": 97,
+        "text": "  test.each(['voorstel', 'gebouwd', 'vervallen'])('status %s: refuse', (status) => {",
+        "found": ["gebouwd", "vervallen"]
+      },
+      "});"
+    ],
+    "src/core/web/ui/wizard.test.tsx": [
+      "export const value0 = {",
+      {
+        "from": 41,
+        "text": "      id: 'gegevens',",
+        "found": ["gegevens"]
+      },
+      "};"
+    ],
+    "test/ui/componenttokens-catalogus.test.ts": [
+      "export function read(token, item) {",
+      {
+        "from": 54,
+        "text": "    return { token, laag: item?.['laag'], component: item?.['component'], standaard: item?.['standaard'] };",
+        "found": ["laag"]
+      },
+      "}"
+    ],
+    "scripts/kit/app-lesson.mjs": [
+      {
+        "from": 12,
+        "text": "const LABEL = 'leerpunt';",
+        "found": ["leerpunt"]
+      }
+    ],
+    "src/shared/contracts/rate-limit.test.ts": [
+      "export const value0 = {",
+      {
+        "from": 11,
+        "text": "    'GET /me': 'lezen',",
+        "found": ["lezen"]
+      },
+      "};"
+    ],
+    "test/setup/skip-reporter.ts": [
+      "export function read(kooi) {",
+      {
+        "from": 26,
+        "text": "    const melding: unknown = Reflect.get(kooi, 'melding');",
+        "found": ["melding"]
+      },
+      "}"
+    ],
+    "src/core/web/ui/list-toolbar-navigation.test.tsx": [
+      "export const bar = (",
+      "<ListToolbar",
+      {
+        "from": 17,
+        "text": "      sort=\"naam\"",
+        "found": ["naam"]
+      },
+      "/>",
+      ");"
+    ],
+    "src/core/shared/account/me-sessions.test.ts": [
+      "export const list0 = [",
+      {
+        "from": 44,
+        "text": "      { step: 'oud' },",
+        "found": ["oud"]
+      },
+      "];",
+      "export const list1 = [",
+      {
+        "from": 45,
+        "text": "      { step: 'nieuw' },",
+        "found": ["nieuw"]
+      },
+      "];"
+    ],
+    "src/core/web/lib/format-relative.test.ts": [
+      "export const list0 = [",
+      {
+        "from": 22,
+        "text": "    [0, 'nu'],",
+        "found": ["nu"]
+      },
+      "];"
+    ],
+    "scripts/kit/check-migrations.mjs": [
+      "export function mode(readFileSync, isTemplateGates, gates) {",
+      {
+        "from": 452,
+        "text": "    if (isTemplateGates(readFileSync(gates, 'utf8'), ['onderhoud', 'maintenance'])) return 'none';",
+        "found": ["onderhoud"]
+      },
+      "}"
+    ],
+    "src/web/dev/role-switcher-language.test.tsx": [
+      "export const list0 = [",
+      {
+        "from": 13,
+        "text": "    ['en', devTextsEn],",
+        "found": ["en"]
+      },
+      "];"
+    ],
+    "test/security/sample-voor.test.ts": [
+      "export const list0 = [",
+      {
+        "from": 174,
+        "text": "      'sampleVoor',",
+        "found": ["sampleVoor"]
+      },
+      "];"
+    ],
+    "src/core/api/http/partner-route.test.ts": [
+      "export const list0 = [",
+      {
+        "from": 61,
+        "text": "    [\"with rateLimit: 'schrijven'\", 'schrijven'],",
+        "found": ["schrijven"]
+      },
+      "];"
+    ],
+    "src/core/web/account/invitation/invitation-page.test.tsx": [
+      {
+        "from": 185,
+        "text": "    show('?soort=reset');",
+        "found": ["soort"]
+      }
+    ],
+    "rails/eslint/klassen-kit.mjs": [
+      "export function report(context, node, klasse) {",
+      {
+        "from": 165,
+        "text": "          context.report({ node, messageId: 'verboden', data: { wat: `\\`${klasse}\\`` } });",
+        "found": ["verboden"]
+      },
+      "}"
+    ],
+    "test/datapad/app-lists.int.test.ts": [
+      "export const list0 = [",
+      {
+        "from": 228,
+        "text": "      'tabel',",
+        "found": ["tabel"]
+      },
+      "];",
+      "export const list1 = [",
+      {
+        "from": 239,
+        "text": "      'rol',",
+        "found": ["rol"]
+      },
+      "];"
+    ],
+    "e2e/ontwerp-meten.spec.ts": [
+      {
+        "from": 197,
+        "text": "    for (const soort of ['tekst', 'vlak', 'rand'])",
+        "found": ["tekst"]
+      },
+      "  expect(soort).toBeDefined();"
+    ],
+    "test/rails/eslint-klassen-kit.test.ts": [
+      "export const list0 = [",
+      {
+        "from": 70,
+        "text": "    'app-thema/AC-8: $klasse in $drager ($pad) gives one report',",
+        "found": ["pad"]
+      },
+      "];"
+    ],
+    "compose.yaml": [
+      "services:",
+      "  e2e:",
+      "    environment:",
+      {
+        "from": 34,
+        "text": "    UI_DEEL: ${UI_DEEL:-}",
+        "found": ["UI_DEEL"]
+      }
+    ],
+    ".claude/gates.json": [
+      "{",
+      {
+        "from": 116,
+        "text": "  \"onderhoud\": { \"repository\": \"BramLambertJansen/template\" },",
+        "found": ["onderhoud"]
+      },
+      {
+        "from": 121,
+        "text": "  \"leerpunt\": {",
+        "found": ["leerpunt"]
+      },
+      "    \"accounts\": []",
+      "  }",
+      "}"
+    ],
+    "scripts/kit/templates/copy.nl.ts.tmpl": [
+      "export const value0 = {",
+      {
+        "from": 10,
+        "text": "    stale: 'De lijst is mogelijk niet bijgewerkt.',",
+        "found": ["lijst"]
+      },
+      "};"
+    ],
+    "scripts/check-snapshot.sh": [
+      {
+        "from": 41,
+        "text": "    case \"$pad\" in",
+        "found": ["pad"]
+      },
+      "  *) ;;",
+      "  esac"
+    ],
+    "scripts/kit/templates/contract.ts.tmpl": [
+      {
+        "from": 12,
+        "text": "// Rate limit (spec rate-limit): without `rateLimit` the default per method applies (GET → 'lezen', otherwise 'schrijven');",
+        "found": ["lezen", "schrijven"]
+      }
+    ],
+    "scripts/kit/templates/spec.md.tmpl": [
+      {
+        "from": 84,
+        "text": "  (`node scripts/kit/feiten.mjs componenten`).",
+        "found": ["componenten"]
+      }
+    ],
+    "docs/operations/rollen.md": [
+      {
+        "from": 70,
+        "text": "`alter role <rol> password '<nieuw>';`, then update the URL in the secret manager and roll out the app again. Existing",
+        "found": ["rol", "nieuw"]
+      }
+    ],
+    ".claude/skills/deliver/landing.md": [
+      {
+        "from": 5,
+        "text": "A PR that touches an owner path (`node scripts/kit/feiten.mjs pad <pad>` shows `merge eigenaar`), changes the status line of a",
+        "found": ["eigenaar", "pad"]
+      }
+    ],
+    "docs/gouden-pad.md": [
+      {
+        "from": 43,
+        "text": "     `APP_ROUTES` (scope `eigenaar`) and one line in `APP_RESOURCES`, with the samples as `INVULLEN`. `createTweede` is",
+        "found": ["eigenaar", "createTweede"]
+      },
+      {
+        "from": 46,
+        "text": "     for an update route or an update grant; if the API field name differs from the column name, `updateRij` gives the column. The",
+        "found": ["updateRij"]
+      }
+    ],
+    "docs/template/specs/suite-volgt-contract.md": [
+      {
+        "from": 391,
+        "text": "  (`ResourceRegel.rol` keeps `Role`).",
+        "found": ["ResourceRegel", "rol"]
+      }
+    ],
+    "docs/operations/privacyregister.md": [
+      {
+        "from": 13,
+        "text": "- Categories of personal data: name, email address, sessions (time and user agent), audit rows, `<eigen gegevens van de app>`",
+        "found": ["eigen", "gegevens"]
+      }
+    ],
+    "starter/scripts/kit/ontwerp-meten.mjs": [
+      "export function colour(css, leesRgb, invoer) {",
+      {
+        "from": 158,
+        "text": "  const rgba = leesRgb(invoer);",
+        "found": ["invoer"]
+      },
+      "}",
+      {
+        "from": 191,
+        "text": "function tel(lijst) {",
+        "found": ["lijst"]
+      },
+      "  return lijst;",
+      "}",
+      "export async function follow(haal, huidig) {",
+      {
+        "from": 294,
+        "text": "    const antwoord = await haal(huidig);",
+        "found": ["antwoord"]
+      },
+      "}"
+    ],
+    "starter/scripts/dev.mjs": [
+      {
+        "from": 38,
+        "text": "  let tekst = '';",
+        "found": ["tekst"]
+      }
+    ],
+    "starter/scripts/kit/kooi.mjs": [
+      "export function guard(homedir, ROOT) {",
+      {
+        "from": 46,
+        "text": "  for (const verboden of ['/', homedir(), ROOT]) {",
+        "found": ["verboden"]
+      },
+      "  }",
+      "}",
+      "export function prune(mappen, map, binnenIn) {",
+      {
+        "from": 73,
+        "text": "    for (const ander of mappen) if (ander !== map && binnenIn(map, ander)) mappen.delete(map);",
+        "found": ["ander"]
+      },
+      "}"
+    ],
+    "test/security/suite-contract.int.test.ts": [
+      "export function case89() {",
+      {
+        "from": 89,
+        "text": "  const extra = { updateRij: { label: 'securitytest-changed' } };",
+        "found": []
+      },
+      "}",
+      "export function case473() {",
+      {
+        "from": 473,
+        "text": "    const extra = { updateRij: { label: 'securitytest-changed' } };",
+        "found": []
+      },
+      "}",
+      "export function case489() {",
+      {
+        "from": 489,
+        "text": "    const extra = { updateRij: { created_at: '2020-01-01T00:00:00Z' } };",
+        "found": []
+      },
+      "}"
+    ]
+  }
+}

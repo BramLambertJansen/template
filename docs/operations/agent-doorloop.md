@@ -531,10 +531,18 @@ a whole-entry drop needs a line without a title). CI hands the body over as `PR_
 notice. The line makes a drop visible, it is no consent: the landing script still refuses every floor change.
 
 `pnpm check:language` (`scripts/kit/check-language.mjs`, spec english-part-tests-retired) compares per changed file the
-Dutch texts of the merge-base and of `HEAD`; it reads commits, so commit first. A file that gained more texts than it
-lost, moves not counted, is red on a pull request unless the PR body has a line `Dutch-kept:` with the reason; elsewhere
-it is a notice. `--count` gives the count per directory, `--units <file>` the units of one file
-(`scripts/kit/check-language-cli.mjs`).
+Dutch texts of the merge-base and of `HEAD`, and apart from those the Dutch names a code file chooses
+(`scripts/kit/check-language-names.mjs:dutchNames`); it reads commits, so commit first. A file that gained more texts or
+names than it lost, moves not counted, is red on a pull request unless the PR body has a line `Dutch-kept:` with the
+reason; elsewhere it is a notice. `--count` gives both counts per directory, `--units <file>` the text units of one file
+and, on standard error, the names it chooses (`scripts/kit/check-language-cli.mjs`).
+
+A commit that only renames identifiers carries `Invariance: rename`; `pnpm check:invariance <base>..<head> --names`
+proves it from the diff and lists each pair and each changed file outside the typecheck, which has only the rules per
+file (`scripts/kit/invariance-rename.mjs:judgeRename`). Across files it reads a temporary copy of the code before and
+after the run with TypeScript (`scripts/kit/invariance-program.mjs:proveAcross`).
+`node scripts/kit/rename-identifiers.mjs <list.json> [--dry-run]` does the renaming and lists what reads an old name as
+text (`scripts/kit/rename-identifiers.mjs:planRename`, spec english-conversion-identifiers).
 
 `pnpm check:brief` (`scripts/kit/brief-gate.mjs`, spec brief-gate) reads the brief under `## Spec` in the PR body and refuses
 a line under "Done when" whose test file is missing or has no live test with that title. CI hands the body over as `PR_BODY`;

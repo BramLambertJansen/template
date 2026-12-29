@@ -1153,3 +1153,208 @@ describe('english-part-tests-retired/AC-25: test names in templates and behind a
     expect(listed(run, file)[0]).toContain(NL_A);
   });
 });
+
+// Part A of docs/template/specs/english-conversion-identifiers.md, rule 4: names are judged too. The word lists are
+// those of this repository; the temporary repository holds a copy, wherever the check reads them from.
+const WORD_LISTS = Object.fromEntries(
+  ['.kit/language-words.json', '.kit/parser-dutch-words.json'].map((file) => [
+    file,
+    readFileSync(path.join(ROOT, file), 'utf8'),
+  ]),
+);
+const source = (...items: string[]): string => `${items.join('\n')}\n`;
+const namedRepo = (base: Record<string, string>, write: Record<string, string>): string =>
+  makeRepo({ base: { ...WORD_LISTS, ...base }, head: { write } });
+const nameFinding = (file: string, added: number, gone: number): string =>
+  `check:language: ${file}: ${String(added)} new Dutch name(s), ${String(gone)} gone`;
+const nameLines = (run: Run): string[] => outputLines(run).filter((line) => line.includes(' new Dutch name(s), '));
+
+/** Red on a pull request with exactly this one name finding, listed with its line and name. */
+function expectName(run: Run, file: string, listedName: string): void {
+  expect(nameLines(run), run.output).toEqual([nameFinding(file, 1, 0)]);
+  expect(listed(run, file), run.output).toEqual([listedName]);
+  expect(run.status, run.output).toBe(1);
+}
+
+describe('english-conversion-identifiers/AC-8: a new Dutch name of the file itself is red', () => {
+  const FILE = 'src/a.ts';
+  test.each<[string, string, string]>([
+    ['a variable', 'const naam = 1;', 'naam'],
+    ['a camelCase variable', 'const userNaam = 1;', 'userNaam'],
+    ['a function', 'function lijst() {}', 'lijst'],
+    ['a class', 'class Regel {}', 'Regel'],
+    ['a type alias', 'type Regel = string;', 'Regel'],
+    ['an interface', 'interface Regel {}', 'Regel'],
+    ['an enum', 'enum Regel {}', 'Regel'],
+    ['an enum member', 'enum Kind {\n  naam,\n}', 'naam'],
+    ['a parameter', 'export const f = (naam: string) => 1;', 'naam'],
+    ['a renamed destructuring binding', 'const { user: naam } = load();', 'naam'],
+    ['a renamed import', "import { user as naam } from './b.ts';", 'naam'],
+    ['a property of a type', 'interface Kind {\n  naam: string;\n}', 'naam'],
+    ['a method of a class', 'class Kind {\n  lijst() {}\n}', 'lijst'],
+  ])('english-conversion-identifiers/AC-8: %s', (_what, declaration, name) => {
+    const repo = namedRepo({ [FILE]: source('// Start.') }, { [FILE]: source('// Start.', declaration) });
+    // The declared name stands on line 2, or on line 3 for a member written on its own line.
+    const line = declaration.includes('\n') ? 3 : 2;
+    expectName(check(repo), FILE, `${String(line)} ${name}`);
+  });
+
+  test.each([
+    { what: 'a JSDoc typedef', added: '/** @typedef {string} Regel */', name: 'Regel', line: 2 },
+    { what: 'a JSDoc callback', added: '/** @callback Regel */', name: 'Regel', line: 2 },
+    {
+      what: 'a JSDoc property',
+      added: '/**\n * @typedef {object} Kind\n * @property {string} naam\n */',
+      name: 'naam',
+      line: 4,
+    },
+  ])('english-conversion-identifiers/AC-8: $what in .mjs', ({ added, name, line }) => {
+    const file = 'src/a.mjs';
+    const repo = namedRepo({ [file]: source('// Start.') }, { [file]: source('// Start.', added) });
+    // The comment line itself may also count as a Dutch text, so only the name lines are pinned.
+    const run = check(repo);
+    expect(nameLines(run), run.output).toEqual([nameFinding(file, 1, 0)]);
+    expect(listed(run, file), run.output).toContain(`${String(line)} ${name}`);
+    expect(run.status, run.output).toBe(1);
+  });
+
+  test.each<[string, string, string]>([
+    ['a class property', 'class Kind {\n  naam = 1;\n}', 'naam'],
+    ['a getter', 'class Kind {\n  get naam() {\n    return 1;\n  }\n}', 'naam'],
+    ['a setter', 'class Kind {\n  set naam(value: number) {}\n}', 'naam'],
+    ['an exported alias', 'const first = 1;\nexport { first as naam };', 'naam'],
+    ['a default import', "import lijst from './d.ts';", 'lijst'],
+    ['a namespace import', "import * as naam from './d.ts';", 'naam'],
+    ['a type parameter', 'export type Kind<Regel> = Regel;', 'Regel'],
+    ['a rest binding', 'const [first, ...lijst] = load();', 'lijst'],
+  ])('english-conversion-identifiers/AC-8: %s', (_what, declaration, name) => {
+    const repo = namedRepo({ 'src/a.ts': source('// Start.') }, { 'src/a.ts': source('// Start.', declaration) });
+    const written = source('// Start.', declaration).split('\n');
+    const at = written.findIndex((line) => line.includes(name)) + 1;
+    expectName(check(repo), 'src/a.ts', `${String(at)} ${name}`);
+  });
+
+  test('english-conversion-identifiers/AC-8: a name in a .tmpl code file counts', () => {
+    const file = 'scripts/kit/templates/x.ts.tmpl';
+    expectName(check(namedRepo({}, { [file]: source('export const naam = 1;') })), file, '1 naam');
+  });
+
+  test('english-conversion-identifiers/AC-8: --units prints all names of a file', () => {
+    const file = 'src/a.ts';
+    const repo = namedRepo({}, { [file]: source('export const naam = 1;', 'export const first = naam;') });
+    const run = cli(repo, ['--units', file], {});
+    expect(outputLines(run), run.output).toContain('1 identifier dutch naam');
+    expect(outputLines(run), run.output).toContain('2 identifier - first');
+  });
+
+  test('english-conversion-identifiers/AC-8: a name in a test file counts, once for two declarations', () => {
+    const file = 'test/a.test.ts';
+    const repo = namedRepo({}, { [file]: source('export const a = (naam: string) => 1;', 'const naam = 2;') });
+    const run = check(repo);
+    expect(nameLines(run), run.output).toEqual([nameFinding(file, 1, 0)]);
+    expect(run.status, run.output).toBe(1);
+  });
+
+  test('english-conversion-identifiers/AC-8: a word only in the list `names` makes a name red', () => {
+    const repo = namedRepo({}, { [FILE]: source('export const antwoord = 1;') });
+    expectName(check(repo), FILE, '1 antwoord');
+  });
+
+  test('english-conversion-identifiers/AC-8: the list `names` holds the seven missed words and no text is judged by it', () => {
+    const words = unsafeCast<{ names?: string[] }>(
+      readJson(path.join(ROOT, '.kit/language-words.json')),
+      'shape of the word file',
+    );
+    const SEVEN = ['antwoord', 'zend', 'invoer', 'actie', 'klasse', 'rij', 'afronden'];
+    expect(words.names).toEqual(expect.arrayContaining(SEVEN));
+    const repo = namedRepo({}, { [FILE]: source(`// ${SEVEN.join(' ')}`) });
+    expectClean(check(repo));
+  });
+
+  // Each exclusion beside a control in another file, so the check is seen judging names in the same run.
+  const CONTROL = { 'src/control.ts': source('export const regel = 1;') };
+  test.each<[string, Record<string, string>, Record<string, string>]>([
+    [
+      'a name that moved from another changed file',
+      { 'src/b.ts': source('export const keepThis = 1;', 'export const naam = 2;') },
+      { 'src/b.ts': source('export const keepThis = 1;'), 'src/c.ts': source('export const naam = 2;') },
+    ],
+    // CHANGED (english-conversion-identifiers/AC-8, rule 4): a default import is a name the file chooses and is a finding
+    // now; only a named import is another file's choice.
+    ['a named import', {}, { 'src/c.ts': source("import { naam, lijst } from './b.ts';") }],
+    ['a shorthand', {}, { 'src/c.ts': source("import { naam } from './b.ts';", 'export const o = { naam };') }],
+    ['an object key', {}, { 'src/c.ts': source('export const o = { naam: 1, lijst: 2 };') }],
+    ['`en` as in `validationTextsEn`', {}, { 'src/c.ts': source('export const validationTextsEn = 1;') }],
+    ['`op` as in `opMain`', {}, { 'src/c.ts': source('export const opMain = 1;') }],
+  ])('english-conversion-identifiers/AC-8: %s is no finding', (_what, base, write) => {
+    const repo = namedRepo(base, { ...write, ...CONTROL });
+    expectName(check(repo), 'src/control.ts', '1 regel');
+  });
+
+  test('english-conversion-identifiers/AC-8: a Dutch-kept line makes a new name green', () => {
+    const repo = namedRepo({}, { [FILE]: source('export const naam = 1;') });
+    const run = check(repo, 'Dutch-kept: it follows a database column');
+    expect(nameLines(run), run.output).toEqual([nameFinding(FILE, 1, 0)]);
+    expect(run.status, run.output).toBe(0);
+  });
+});
+
+describe('english-conversion-identifiers/AC-34: a removed name never hides a new text', () => {
+  test('english-conversion-identifiers/AC-34: three Dutch names gone and one Dutch comment added is red', () => {
+    const file = 'src/a.ts';
+    const repo = namedRepo(
+      { [file]: source('export const naam = 1;', 'export const lijst = 2;', 'export const regel = 3;') },
+      {
+        [file]: source(`// ${NL_A}`, 'export const first = 1;', 'export const second = 2;', 'export const third = 3;'),
+      },
+    );
+    expectFindings(check(repo), [finding(file, 1, 0)]);
+  });
+});
+
+describe('english-conversion-identifiers/AC-39: --count counts Dutch names apart from Dutch texts', () => {
+  const comment = `// ${NL_B}`;
+  const base = {
+    'src/web/a.ts': source(comment, 'export const naam = 1;', 'export const regel = 2;'),
+    'src/web/b.ts': source('export const naam = 1;'),
+  };
+  const count = (write: Record<string, string>): Run => cli(namedRepo(base, write), ['--count'], PR);
+  const rose = (run: Run): string[] => outputLines(run).filter((line) => line.includes(' -> '));
+  const totals = (run: Run, texts: [number, number], names: [number, number]): void => {
+    expect(run.output).toContain(`${String(texts[0])} Dutch units at the base, ${String(texts[1])} at HEAD`);
+    expect(run.output).toContain(`${String(names[0])} Dutch names at the base, ${String(names[1])} at HEAD`);
+  };
+
+  test('english-conversion-identifiers/AC-39: nothing rose prints both totals and exits 0', () => {
+    const run = count({ 'src/web/c.ts': source('export const first = 1;') });
+    totals(run, [1, 1], [3, 3]);
+    expect(run.status, run.output).toBe(0);
+  });
+
+  test('english-conversion-identifiers/AC-39: names that rose exit 1 although the texts fell', () => {
+    const run = count({
+      'src/web/a.ts': source('export const naam = 1;', 'export const regel = 2;'),
+      'scripts/kit/n.mjs': source('export const lijst = 1;'),
+    });
+    expect(rose(run), run.output).toEqual(['scripts/kit: 0 -> 1 (Dutch names)']);
+    totals(run, [1, 0], [3, 4]);
+    expect(run.status, run.output).toBe(1);
+  });
+
+  test('english-conversion-identifiers/AC-39: a file that git cannot read is an error, not a zero', () => {
+    const repo = namedRepo(base, { 'src/web/c.ts': source('export const third = 3;') });
+    const id = gitOut(repo, 'rev-parse', 'HEAD:src/web/c.ts');
+    rmSync(path.join(repo, '.git/objects', id.slice(0, 2), id.slice(2)));
+    const run = cli(repo, ['--count'], PR);
+    expect(run.output).toContain('src/web/c.ts');
+    expect(run.output).not.toContain('no directory rose');
+    expect(run.status, run.output).not.toBe(0);
+  });
+
+  test('english-conversion-identifiers/AC-39: texts that rose exit 1 although the names fell', () => {
+    const run = count({ 'src/web/b.ts': source(`// ${NL_C}`) });
+    expect(rose(run), run.output).toEqual(['src/web: 1 -> 2 (Dutch units)']);
+    totals(run, [1, 2], [3, 2]);
+    expect(run.status, run.output).toBe(1);
+  });
+});

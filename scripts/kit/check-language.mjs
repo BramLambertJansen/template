@@ -1,15 +1,18 @@
 // The logic of `pnpm check:language` (spec english-part-tests-retired, ADR 0132): the fast gate that stops new Dutch.
-// Per changed file it compares the counted Dutch texts of the merge-base and of HEAD. A text that moved from another
-// changed file is not new; a file with more new texts than departed ones is a finding. A unit is a Markdown paragraph, a
-// comment, a string, a test name or a file name (extractUnits); the language detector judges each
-// (scripts/kit/language-detector.mjs). Not counted: file names, strings in test files and strings of at most two words
-// (english-conversion-tools/AC-39). It reads only the blobs of `git diff -M <base>...HEAD`, so its cost follows the size
-// of the change. Only in the template: an app has nothing to check. `perDirectory` is the count behind `--count`.
+// Per changed file it compares the counted Dutch texts of the merge-base and of HEAD, and apart from those the Dutch
+// names the file chooses (check-language-names.mjs; spec english-conversion-identifiers, rule 4). A text or name that
+// moved from another changed file is not new; a file with more new ones than departed ones is a finding. A text unit is
+// a Markdown paragraph, a comment, a string, a test name or a file name (extractUnits); the language detector judges
+// each (scripts/kit/language-detector.mjs). Not counted: file names, strings in test files and strings of at most two
+// words (english-conversion-tools/AC-39). It reads only the blobs of `git diff -M <base>...HEAD`, so its cost follows
+// the size of the change. Only in the template: an app has nothing to check. `perDirectory` is the count behind
+// `--count`.
 import { Buffer } from 'node:buffer';
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 import ts from 'typescript';
 import { geenBasisTekst, vergelijkingsbasis } from './basis.mjs';
+import { dutchNames } from './check-language-names.mjs';
 import { commentFileType, fileComments } from './invariance-files.mjs';
 import { literalSpans } from './invariance-literals.mjs';
 import { commentRanges } from './invariance-scan.mjs';
@@ -61,10 +64,11 @@ function git(root, args, input) {
   return { ok: r.status === 0, out, err: r.error?.message ?? (r.stderr ?? '').toString('utf8').trim() };
 }
 
-/** @param {string} root @returns {ReadBlob} */
+/** A tracked file that git cannot read is an error, never a count of zero. @param {string} root @returns {ReadBlob} */
 const gitReader = (root) => (ref, file) => {
   const r = git(root, ['show', `${ref}:${file}`]);
-  return r.ok ? r.out.toString('utf8') : null;
+  if (!r.ok) throw new Error(`${file}: git cannot read it at ${ref}: ${r.err}`);
+  return r.out.toString('utf8');
 };
 
 /** The file name as one unit: the basename without extension, `-`, `_` and `.` as spaces. @param {string} file @returns {Unit} */
@@ -262,43 +266,52 @@ function counted(file, unit) {
   return !TEST_FILE.test(name) && unit.text.trim().split(/\s+/).length > MAX_SHORT_WORDS;
 }
 
-/**
- * The number of Dutch units of one file that count, or 0 when it is missing.
- * @param {{ ref: string, file: string, keywords: readonly string[], readBlob: ReadBlob }} source
- */
-function countFile({ ref, file, keywords, readBlob }) {
-  const text = readable(file) ? readBlob(ref, file) : '';
-  if (text === null) return 0;
-  return extractUnits(file, text).filter((unit) => counted(file, unit) && isDutch(unit.text, keywords)).length;
-}
+/** The counted Dutch texts of a file. @param {string} file @param {string} text @param {readonly string[]} keywords @returns {Text[]} */
+const textsIn = (file, text, keywords) =>
+  extractUnits(file, text)
+    .filter((unit) => counted(file, unit) && isDutch(unit.text, keywords))
+    .map((unit) => ({ line: unit.line, text: unit.text }));
 
-/** @param {string} root @param {string} ref */
+/** The files of a commit, without submodules. @param {string} root @param {string} ref */
 function trackedFiles(root, ref) {
-  const { out } = git(root, ['ls-tree', '-r', '--name-only', '-z', ref]);
-  return out.toString('utf8').split('\u0000').filter(Boolean);
+  const { ok, out, err } = git(root, ['ls-tree', '-r', '-z', ref]);
+  if (!ok) throw new Error(`git ls-tree ${ref} failed: ${err}`);
+  return out
+    .toString('utf8')
+    .split('\u0000')
+    .filter((line) => line !== '' && !line.startsWith(`${GITLINK} `))
+    .map((line) => line.slice(line.indexOf('\t') + 1));
 }
 
 /**
- * Dutch units per directory over every file tracked at `ref`, minus the exceptions.
+ * Dutch texts and names per directory over every file tracked at `ref`, minus the exceptions.
  * @param {string} root
  * @param {{ ref?: string, base?: string | null, readBlob?: ReadBlob }} [options]
- * @returns {Record<string, number>}
+ * @returns {{ texts: Record<string, number>, names: Record<string, number> }}
  */
-export function perDirectory(root, options = {}) {
+export function countsPerDirectory(root, options = {}) {
   const ref = options.ref ?? 'HEAD';
   const base = options.base === undefined ? vergelijkingsbasis(root).basis : options.base;
   const readBlob = options.readBlob ?? gitReader(root);
   const keywords = readParserKeywords(root);
   const baseFiles = new Set(base === null ? [] : trackedFiles(root, base));
-  /** @type {Record<string, number>} */
-  const counts = {};
+  /** @type {{ texts: Record<string, number>, names: Record<string, number> }} */
+  const counts = { texts: {}, names: {} };
+  const add = (/** @type {Record<string, number>} */ into, /** @type {string} */ file, /** @type {number} */ n) => {
+    if (n > 0) into[directoryOf(file)] = (into[directoryOf(file)] ?? 0) + n;
+  };
   for (const file of trackedFiles(root, ref)) {
     if (excepted(file, (f) => baseFiles.has(f))) continue;
-    const n = countFile({ ref, file, keywords, readBlob });
-    if (n > 0) counts[directoryOf(file)] = (counts[directoryOf(file)] ?? 0) + n;
+    const text = readable(file) ? readBlob(ref, file) : null;
+    if (text === null) continue;
+    add(counts.texts, file, textsIn(file, text, keywords).length);
+    add(counts.names, file, dutchNames(file, text).length);
   }
   return counts;
 }
+
+/** Dutch texts per directory. @param {string} root @param {Parameters<typeof countsPerDirectory>[1]} [options] */
+export const perDirectory = (root, options) => countsPerDirectory(root, options).texts;
 
 /** @typedef {{ status: string, from: string, to: string, fromMode: string, toMode: string, fromSha: string, toSha: string }} Change */
 /** @typedef {{ file: string, sha: string } | null} Side a side of a change that the check reads */
@@ -306,7 +319,7 @@ export function perDirectory(root, options = {}) {
 /** @typedef {{ line: number, text: string }} Text */
 /** @typedef {{ file: string, fresh: Text[], left: Map<string, number>, gone: number }} Delta */
 /** @typedef {{ file: string, fresh: Text[], gone: number }} Finding */
-/** @typedef {{ findings: Finding[], files: number, app: boolean, error: string | null }} Result */
+/** @typedef {{ findings: Finding[], names: Finding[], files: number, app: boolean, error: string | null }} Result */
 
 /**
  * The changed paths of `<base>...HEAD` with their blobs, NUL-separated so a non-ASCII name is not quoted.
@@ -369,12 +382,18 @@ function readBlobs(root, pairs) {
   return blobs;
 }
 
-/** The counted Dutch texts of one side. @param {Side} read @param {Map<string, string>} blobs @param {readonly string[]} keywords @returns {Text[]} */
-function dutchTexts(read, blobs, keywords) {
-  if (read === null) return [];
-  return extractUnits(read.file, blobs.get(read.sha) ?? '')
-    .filter((unit) => counted(read.file, unit) && isDutch(unit.text, keywords))
-    .map(({ line, text }) => ({ line, text }));
+/**
+ * The files with more new texts or names than departed ones, read by `find` from both sides.
+ * @param {readonly Pair[]} pairs @param {Map<string, string>} blobs @param {(file: string, text: string) => Text[]} find
+ * @returns {Finding[]}
+ */
+function findingsOf(pairs, blobs, find) {
+  const read = (/** @type {Side} */ from) => (from === null ? [] : find(from.file, blobs.get(from.sha) ?? ''));
+  const deltas = pairs.map(({ file, old, head }) => deltaOf(file, read(old), read(head)));
+  settleMoves(deltas);
+  return deltas
+    .filter(({ fresh, gone }) => fresh.length > gone)
+    .map(({ file, fresh, gone }) => ({ file, fresh, gone }));
 }
 
 /**
@@ -412,37 +431,34 @@ function settleMoves(deltas) {
   }
 }
 
-/** @param {string} root @param {readonly Change[]} changes @returns {Finding[]} */
+/** The findings in texts and, weighed apart, in names. @param {string} root @param {readonly Change[]} changes */
 function findingsIn(root, changes) {
   const pairs = changes.map(pairOf).toSorted((a, b) => (a.file < b.file ? -1 : a.file > b.file ? 1 : 0));
   const blobs = readBlobs(root, pairs);
   const keywords = readParserKeywords(root);
-  const deltas = pairs.map(({ file, old, head }) =>
-    deltaOf(file, dutchTexts(old, blobs, keywords), dutchTexts(head, blobs, keywords)),
-  );
-  settleMoves(deltas);
-  return deltas
-    .filter(({ fresh, gone }) => fresh.length > gone)
-    .map(({ file, fresh, gone }) => ({ file, fresh, gone }));
+  return {
+    findings: findingsOf(pairs, blobs, (file, text) => textsIn(file, text, keywords)),
+    names: findingsOf(pairs, blobs, dutchNames),
+  };
 }
 
 /** @param {string} root @returns {Result} */
 function newDutch(root) {
   /** @type {Result} */
-  const none = { findings: [], files: 0, app: false, error: null };
+  const none = { findings: [], names: [], files: 0, app: false, error: null };
   try {
     if (!inTemplate(root)) return { ...none, app: true };
     const { basis, fout } = vergelijkingsbasis(root);
     if (basis === null) return { ...none, error: fout ?? geenBasisTekst() };
     const changes = changedPaths(root, basis);
-    return { ...none, files: changes.length, findings: findingsIn(root, changes) };
+    return { ...none, files: changes.length, ...findingsIn(root, changes) };
   } catch (error) {
     return { ...none, error: error instanceof Error ? error.message : String(error) };
   }
 }
 
 /**
- * The check: the files of the branch that gained Dutch texts. `error` is set when git or a file cannot be read.
+ * The check: the files of the branch that gained Dutch texts or names. `error` is set when git or a file cannot be read.
  * @param {string} root @returns {Promise<Result>}
  */
 export function checkLanguage(root) {

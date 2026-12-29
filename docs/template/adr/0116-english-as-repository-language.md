@@ -11,6 +11,7 @@ Revised: 2026-12-22: decision 5: the check `leerpunt-bewijs` is not renamed but 
 Revised: 2026-12-24: decision 6: the skill `opleveren` becomes `/deliver` instead of `/ship`, the name of the plan for own skills (D39, ticket 78, spec `deliver`)
 Revised: 2026-12-27: by [0132](0132-one-check-on-new-dutch.md): criteria A and D and phases 6 and 7: `check:language` judges what a PR adds per file, as a fast gate, instead of a count per directory; the part tests go and the parts still to do get none
 Revised: 2026-12-28: by [0134](0134-issues-instead-of-the-roadmap.md): point 7: `docs/roadmap-archief.md` is gone and leaves the closed list of exceptions
+Revised: 2026-12-29: by [0135](0135-renames-proven-from-the-diff.md): criteria A, C and D: identifier renames are proven from the diff instead of the rename map, without aliases for apps; `check:language` also judges names
 
 Thresholds: risk class A3 (R-CODE-10 changes; until phase 9 the language rule is not strict to 0 and the parsers accept two languages) and risk class A4 (accepted ADRs are revised and translated in phase 4). Trigger: owner decision
 (2026-12-02), worked out with the main session; the merge by the owner is the decision. Plan and checklist:

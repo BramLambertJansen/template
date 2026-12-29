@@ -29,7 +29,7 @@ the test file of the part that builds it.
 |---|---|---|---|
 | deel A | rename map and R-id alias generator | C1 | — |
 | deel B | shared lexer, `check:language` detector, parser keyword list, corpus, shadow runner | D1, D3, risk map item 1, T | — |
-| deel C | invariance CLI | A2, A4, A5, B1, B2, T | deel A (A5), deel B (lexer) |
+| deel C | invariance CLI | A2, A4, A5, B1, B2, T | deel B (lexer) |
 | deel D | `.git-blame-ignore-revs` convention and check | T | — |
 | deel E | glossary check | B4, T | deel A |
 | deel F | parser keyword scan | risk map item 1, T | deel B (`.kit/parser-keywords.json`, lexer) |
@@ -277,10 +277,11 @@ Deel C — invariance CLI (A2, A4, A5, B1, B2)
   literal, JSX text, a regex containing `//`, or removes a directive comment (`@ts-expect-error`, `eslint-disable`,
   `prettier-ignore`), when A4 runs, then each is red, and a pure comment translation is green. Test:
   `test/scripts/invariance-tokens.test.ts`
-- **english-conversion-tools/AC-11** — Given a rename map, when A5 compares two TypeScript files, then a mapped rename is
-  green, and an unmapped identifier change, a mapped identifier left unchanged in scope, a property rename under an
-  `identifier`-only entry, and a mapped rename combined with any other token change (for example a changed number
-  literal) are red. Test: `test/scripts/invariance-rename.test.ts`
+- **english-conversion-tools/AC-11** — Given two TypeScript files of a `rename` commit, when A5 compares them, then a
+  rename of names, read from the diff without the rename map
+  ([english-conversion-identifiers](english-conversion-identifiers.md), rule 1), is green, and a name left unchanged in
+  scope or a rename combined with any other token change (for example a changed number literal) is red. Test:
+  `test/scripts/invariance-rename.test.ts`
 - **english-conversion-tools/AC-12** — Given a translated Markdown file, when B1 runs, then a changed number
   (`90 %` becomes `80 %`), a dropped R-id, a translated code span, an altered URL, a renumbered AC id or ADR number, or a
   changed path is red with the bucket and its multiset difference; and a faithful translation with reordered words,
@@ -408,7 +409,7 @@ Deel F — parser keyword scan
 | Directory granularity of D1 (owner, 2026-12-03) | A directory is the first two path segments (`src/web`, `scripts/kit`, `docs/template`); a file at the root counts under `.` | n/a |
 | Invariance trailer (owner, 2026-12-03) | `Invariance: comments\|rename\|docs\|test-names\|paths\|none: <reason>`, one kind per commit (P2); a missing trailer is red only with `--require-trailer` | n/a |
 | Invariance kind to checks | `comments` → A4; `rename` → A5; `docs` → B1 and B2; `test-names` → A4 with the text of the first argument of `describe`/`suite`/`it`/`test` treated as a comment (the `${…}` expressions of a template literal stay tokens, each within its own boundaries; a tagged `test.each` table stays tokens); `paths` → only pure renames (`git diff -M`, 100 % similarity) of a mapped `file` entry (AC-29); `none` → no content check. A2 runs on every commit that touches a test file, whatever the kind; only a loss is red (fewer tests, describes or expects, more skips, or fewer skips without as many new cases, so a deleted skipped test stays red), growth is a note that does not change the exit code (owner, 2026-12-06; AC-33, AC-34); a test file renamed to a name outside `*.test.*`/`*.spec.*` is red as `A2: renamed out of test discovery (<old>)`. | n/a |
-| What A4 and A5 compare (Codex review of #1139) | A4: every leaf token; JSX text as React renders it (a text without a line break is kept whole, whitespace included; across line breaks indentation and empty lines drop out), so re-indenting is green and a dropped space is red; every directive comment is tied to the token after it, so moving one to other code is red. A5: a shorthand (`{ aantal }`, `const { aantal } = o`) is a property key and a binding or reference at once, so a mapped shorthand is red whether it is renamed or left: it is first expanded to `aantal: aantal` in a commit of its own (`Invariance: none`), so the `rename` commit only changes the value side. A rest element (`...aantal`) is a binding only. | n/a |
+| What A4 and A5 compare (Codex review of #1139) | A4: every leaf token; JSX text as React renders it (a text without a line break is kept whole, whitespace included; across line breaks indentation and empty lines drop out), so re-indenting is green and a dropped space is red; every directive comment is tied to the token after it, so moving one to other code is red. A5 (since [english-conversion-identifiers](english-conversion-identifiers.md), rule 1, `scripts/kit/invariance-rename.mjs:judgeRename`): the old text with only the renamed names replaced, formatted by Prettier, is the new text; variables, types and imports keep their declaration; a property is neither swapped nor split within a file; a comment word follows only a pair of the run. | n/a |
 | File types per check | A4 and A5: `.ts`, `.tsx`, `.mts`, `.cts`, `.js`, `.mjs`, `.cjs`. A2: `*.test.*` and `*.spec.*` with those extensions. B1 and B2: `.md`. Fail closed applies only to the kinds with a content check (`comments`, `rename`, `docs`, `test-names`): a file with another extension under one of them is red (AC-22). `paths` and `none` accept every extension. | n/a |
 | pgTAP and non-JS comments (owner, 2026-12-03) | pgTAP tests in `db/tests/` (phase 6) and comments in `.sh`, `.yml`, `.yaml` and `.sql` (phase 5) are out of phase 1 and fail closed under a kind with a content check until then; a later AC in this spec adds a `#`/`--` line-comment mode to the lexer and a pgTAP `plan(n)` and assertion count to A2 before phase 5 starts | n/a |
 | Numbers in B1 | Only digit sequences count; spelled-out numbers count on neither side. A separator followed by exactly three digits within a digit group (`1.000`, `1,000`) is a thousands separator and is removed; any other `,` or `.` between digits is a decimal point (`0,98` equals `0.98`). Spacing around `%` and units is ignored. | n/a |
@@ -417,7 +418,7 @@ Deel F — parser keyword scan
 | Cost of the shadow runner in `pnpm ratchet` | Reclassifies only the files changed in `git diff -M <base>...HEAD`; an unchanged file adds the same count on both sides. The full per-directory count runs only in `pnpm check:language` (AC-24). A rename carries its count to the directory of its new name, so a rename across directories is no hit in the runner, while the CLI shows the new directory as risen and the old one as dropped (AC-8); a rename out of an exception entry counts its old side as 0, as the full count does | n/a |
 | No merge-base (shallow clone) | Shadow runner and strict channels report a hit, never a skip (`schaduw.mjs` turns a skip red) | n/a |
 | Cleanup in one file hides new Dutch in another of the same directory | Accepted by D1; the shadow threshold notes it | n/a |
-| Dutch identifiers until phase 7 | Masked; file name segments are reported as kind `path` (AC-6, C3) but not counted from the shadow adjustment of 2026-12-16 until phase 9 (AC-39) | n/a |
+| Dutch identifiers | Masked in texts; `check:language` judges names apart since [english-conversion-identifiers](english-conversion-identifiers.md), rule 4; file name segments are reported as kind `path` (AC-6, C3) but not counted from the shadow adjustment of 2026-12-16 until phase 9 (AC-39) | n/a |
 | Squash merge by `pr:merge` (`scripts/kit/pr-merge.mjs:280`) drops per-commit trailers and SHAs (owner, 2026-12-03) | Squash stays. A mechanical conversion PR has one invariance kind; the invariance CLI checks each commit of the PR range before the merge (a run of consecutive commits of one kind counts as one change, spec `english-conversion-strings`, Check rule 4); the squash SHA is added to `.git-blame-ignore-revs` in a follow-up PR. A PR merged with a merge commit instead keeps its branch commits on main, and `git blame` follows them, not the merge commit: then the follow-up PR lists the mechanical branch commits (`docs`, `comments`), not the merge SHA or a `none` commit (#1186) | n/a |
 | Blame-ignore scope (owner, 2026-12-03) | List R-id and identifier rename commits and A4 comment-only commits; not pure file renames, which `git blame -M` follows | n/a |
 | Alias line `- <old id> → <new id>` while `<new id>` is not yet defined | Refused by `doelProbleem` (`scripts/kit/normen.mjs:161`), so the lines land in the R-id rename PR, generated by AC-2 | n/a |

@@ -3540,6 +3540,26 @@
       "literal": "check:catalogus",
       "file": "scripts/kit/gates.mjs",
       "class": "document"
+    },
+    {
+      "literal": "en",
+      "file": "scripts/kit/check-language-names.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "op",
+      "file": "scripts/kit/check-language-names.mjs",
+      "class": "document"
+    },
+    {
+      "literal": ".kit/language-words.json",
+      "file": "scripts/kit/check-language-names.mjs",
+      "class": "document"
+    },
+    {
+      "literal": ".kit/parser-dutch-words.json",
+      "file": "scripts/kit/check-language-names.mjs",
+      "class": "document"
     }
   ]
 }

@@ -57,6 +57,9 @@ No new dependency and no workflow change: CI already gives every gate `PR_BODY` 
    Dutch text is one left and one new, so it stays allowed (R-CODE-10).
 6. **Outcome.** A finding is red on a pull request without a valid line, and a notice elsewhere or with the line. No base, a failed
    git call and an unreadable blob are red everywhere. An app has nothing to check.
+7. **Names** are judged too, apart from texts ([english-conversion-identifiers](english-conversion-identifiers.md),
+   rule 4, `scripts/kit/check-language-names.mjs:dutchNames`): `check:language: <file>: <n> new Dutch name(s), <m> gone`,
+   and `--count` counts them apart.
 
 Output, verbatim, per finding, then once the ask (`<text>` on one line, control characters escaped, at most 160 characters):
 

@@ -614,3 +614,128 @@ describe('english-conversion-tools/AC-34: A2 growth is a note, a loss is red', (
     expect(run.output).toContain(`${line(sha, 'test/a.test.ts', 'A2')}skips: 1 -> 0`);
   });
 });
+
+describe('english-conversion-identifiers/AC-35: --names lists each pair and marks what breaks across files', () => {
+  const read = (name: string) => `export const f = (x) => x.${name};\n`;
+  // file -> [old property, new property]
+  const renames: Record<string, [string, string]> = {
+    'src/a.mjs': ['aantal', 'count'],
+    'src/b.mjs': ['aantal', 'count'],
+    'src/c.mjs': ['van', 'from'],
+    'src/d.mjs': ['van', 'start'],
+    'src/e.mjs': ['begin', 'first'],
+    'src/f.mjs': ['eerste', 'first'],
+    'src/g.mjs': ['soort', 'kind'],
+  };
+  const used = (name: string) => `export const f = (x) => x.${name} + x.kind;\n`;
+  const content = (file: string, name: string) => (file === 'src/g.mjs' ? used(name) : read(name));
+
+  function renamed(files: readonly string[]): string {
+    const names = files.map((file) => ({ file, pair: renames[file] ?? ['', ''] }));
+    const dir = makeRepo(Object.fromEntries(names.map(({ file, pair }) => [file, content(file, pair[0])])), []);
+    const write = Object.fromEntries(names.map(({ file, pair }) => [file, content(file, pair[1])]));
+    commit(dir, { write }, 'Invariance: rename: names');
+    return dir;
+  }
+  /** The one line of `--names` for a pair. */
+  function pairLine(run: CliResult, old: string, next: string): string {
+    const found = run.output.split('\n').filter((item) => item.includes(`"${old}" -> "${next}"`));
+    expect(found, run.output).toHaveLength(1);
+    return found[0] ?? '';
+  }
+
+  test('english-conversion-identifiers/AC-35: each pair once with its number of files; a green range stays exit 0', () => {
+    const dir = renamed(['src/a.mjs', 'src/b.mjs']);
+    const run = runCli(dir, rangeFromBase(dir), '--names');
+    expect(run.status, run.output).toBe(0);
+    expect(pairLine(run, 'aantal', 'count')).toContain('2 file(s)');
+    expect(pairLine(run, 'aantal', 'count')).not.toContain('mark');
+  });
+
+  test.each([
+    ['one property with two new names in two files', ['van', 'from'], ['van', 'start']],
+    ['two old properties with one new name in two files', ['begin', 'first'], ['eerste', 'first']],
+    ['a new name that a file already used', ['soort', 'kind']],
+  ])('english-conversion-identifiers/AC-35: %s is marked', (_what, ...marked) => {
+    const dir = renamed(Object.keys(renames));
+    const run = runCli(dir, rangeFromBase(dir), '--names');
+    for (const [old = '', next = ''] of marked) {
+      expect(pairLine(run, old, next)).toContain('1 file(s)');
+      expect(pairLine(run, old, next)).toContain('mark');
+    }
+    expect(pairLine(run, 'aantal', 'count')).not.toContain('mark');
+  });
+
+  test.each([
+    { range: 'a green range', next: read('count'), status: 0 },
+    { range: 'a red range', next: 'export const f = (x) => x.count + 1;\n', status: 1 },
+  ])(
+    'english-conversion-identifiers/AC-35: $range has the same exit code with and without --names',
+    ({ next, status }) => {
+      const dir = makeRepo({ 'src/a.mjs': read('aantal') }, []);
+      commit(dir, { write: { 'src/a.mjs': next } }, 'Invariance: rename: names');
+      for (const flags of [[], ['--names']]) {
+        const run = runCli(dir, rangeFromBase(dir), ...flags);
+        expect(run.status, run.output).toBe(status);
+      }
+    },
+  );
+});
+
+const RENAMING = 'Invariance: rename: aantal to count';
+const declared = (name: string): string => `export const ${name} = 1;\n`;
+
+describe('english-conversion-identifiers/AC-41: a moved or unreadable code file is red under rename', () => {
+  test.each([
+    { how: 'without a change', content: declared('aantal') },
+    { how: 'with a renamed name', content: declared('count') },
+  ])('english-conversion-identifiers/AC-41: a code file that moves $how is red', ({ content }) => {
+    const dir = makeRepo({ 'src/a.ts': declared('aantal') }, []);
+    const move: [string, string][] = [['src/a.ts', 'src/b.ts']];
+    const change = { move, write: { 'src/b.ts': content } };
+    const sha = commit(dir, change, RENAMING);
+    const run = runCli(dir, rangeFromBase(dir));
+    expect(run.output).toContain(`${sha} src/b.ts A5: rename: a code file moves; that is kind paths`);
+    expect(run.status, run.output).toBe(1);
+  });
+
+  // Without its object git can list the file but not read it.
+  test.each([
+    { side: 'the new side', kind: RENAMING, lost: ['HEAD:src/a.ts'] },
+    { side: 'both sides', kind: RENAMING, lost: ['HEAD:src/a.ts', 'HEAD^:src/a.ts'] },
+    // A kind without a proof across files: nothing but the read of the file itself can notice.
+    { side: 'the old side under comments', kind: 'Invariance: comments', lost: ['HEAD^:src/a.ts'] },
+  ])('english-conversion-identifiers/AC-41: git cannot read $side of a file', ({ kind, lost }) => {
+    const dir = makeRepo({ 'src/a.ts': declared('aantal') }, []);
+    commit(dir, { write: { 'src/a.ts': declared('count') } }, kind);
+    const range = rangeFromBase(dir);
+    const ids = lost.map((spec) => rev(dir, spec));
+    expect(ids.length).toBeGreaterThan(0);
+    for (const id of ids) rmSync(path.join(dir, '.git/objects', id.slice(0, 2), id.slice(2)));
+    const run = runCli(dir, range);
+    expect(run.output).toContain('cannot read src/a.ts at');
+    expect(run.status, run.output).not.toBe(0);
+  });
+});
+
+test('english-conversion-tools/AC-14: a change in the number of tokens is printed as `5 -> 6 tokens`', () => {
+  const dir = makeRepo({ 'src/a.ts': 'const a = 1;\n' }, []);
+  commit(dir, { write: { 'src/a.ts': 'const a = -1;\n' } }, 'Invariance: comments');
+  const run = runCli(dir, rangeFromBase(dir));
+  expect(run.output).toContain('tokens: 5 -> 6 tokens; first change at line 1: ');
+  expect(run.status, run.output).toBe(1);
+});
+
+describe('english-conversion-identifiers/AC-41: a broken Prettier config is an error, not an unformatted file', () => {
+  // A file that does not parse fails when it is read; a bad value fails only when Prettier formats with it.
+  test.each([
+    { how: 'does not parse', config: '{ not json\n', reason: /\.prettierrc\.json/ },
+    { how: 'holds a bad value', config: '{ "printWidth": "wide" }\n', reason: /printWidth|\.prettierrc\.json/ },
+  ])('english-conversion-identifiers/AC-41: check:invariance says why when the config $how', ({ config, reason }) => {
+    const dir = makeRepo({ '.prettierrc.json': config, 'src/a.ts': declared('aantal') }, []);
+    commit(dir, { write: { 'src/a.ts': declared('count') } }, RENAMING);
+    const run = runCli(dir, rangeFromBase(dir));
+    expect(run.output).toMatch(reason);
+    expect(run.status, run.output).not.toBe(0);
+  });
+});
