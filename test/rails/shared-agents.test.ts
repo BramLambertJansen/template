@@ -5,8 +5,9 @@ import { CODESPAN } from '../../scripts/kit/markdown.mjs';
 import { plan } from '../../scripts/kit/starter-assemble.mjs';
 import { deriveAgentOverlay, derivedOverlays, OVERLAYS } from '../../scripts/kit/starter-overlays.mjs';
 import { inTemplate } from '../../scripts/kit/template-release.mjs';
+import { expectAbsent } from '../support/absence.ts';
 
-// Spec shared-agents/AC-1 to AC-11: architect, developer and tester have one text for template and starter.
+// Spec shared-agents/AC-1 to AC-19: architect, developer and tester have one text for template and starter.
 const ROOT = path.join(import.meta.dirname, '../..');
 const ROLES = ['architect', 'developer', 'tester'];
 const HEADING = '## In this repository';
@@ -601,5 +602,143 @@ describe('rights, roles, skills, size and trials', () => {
     const found = Object.fromEntries(ROLES.map((role) => [role, taskLabels(read(`plugins/evals/${role}/tasks.md`))]));
 
     expect(found).toStrictEqual(Object.fromEntries(ROLES.map((role) => [role, [[], []]])));
+  });
+});
+
+// --- AC-15 to AC-19: the texts that seemed to contradict each other in the trial build ----------------------------------
+
+const BUDGET =
+  /^Budget: the first version of [^.\n]*\bskeleton\b[^.\n]*\bafter at most 15 tool calls; then fill it in\./m;
+const TEST_USERS =
+  /^3\. .*\btest kit\b[^()\n]*; real accounts for a race, a real session or committed rows: `docs\/gouden-pad\.md`/m;
+
+const THREE_CASES =
+  /two requests at the same moment, a real sign-in or session, or rows that are committed uses real accounts\b/;
+const INTEGRATION_NAMES = [
+  'The test kit is the default',
+  '`createSecurityFixtures`',
+  '`test/security/fixtures.ts`',
+  '`test/api/files.int.test.ts`',
+];
+const JOB_SHAPE = /A test of a background job has another shape: "([^"\n]+)"/;
+const JOB_TEST = 'test/jobs/files-delete-blobs.int.test.ts';
+const ROUTE_TESTS =
+  /\btestkit\b.*; for a race, a real session or committed rows real accounts \(step 6 of the golden path\)/;
+
+const COMMIT_ORDER = /(?:^|\. )Except a spec: commit first, then have that commit reviewed\./m;
+const SPEC_ORDER =
+  /^7\. Have the reviewer check the spec in spec review mode before building; the reviewer reads the file, so it need not be committed yet\. Then commit the spec, before the first code or test\./m;
+const HOOK_LINE =
+  /^ +- a new or changed hook in `queries\.ts` \(query or mutation\): the spec gives its name, input and result under "Reuse and UX"/;
+
+/** The step **Integration tests** of a golden path, on one line; '' when it is not there. */
+function integrationStep(page: string): string {
+  const step = /^\d+\. \*\*Integration tests\*\*.*(?:\n {3}.*)*/m.exec(page)?.[0] ?? '';
+  return step.replace(/\s+/g, ' ');
+}
+
+/** The body of the section with this title; '' when the page has none. */
+function section(page: string, title: string): string {
+  const found = page.split(/^## /m).find((part) => part.startsWith(`${title}\n`));
+  return found ?? '';
+}
+
+/** AC-17: the four test files are in the starter and have the shape that the step says. */
+function expectShapes(): void {
+  const paths = starterPaths();
+  const files = ['test/security/fixtures.ts', 'test/api/files.int.test.ts', 'test/api/accounts.int.test.ts', JOB_TEST];
+  expect(files.filter((file) => !paths.includes(file))).toStrictEqual([]);
+
+  expect(read('test/security/fixtures.ts')).toMatch(/^export function createSecurityFixtures\b/m);
+  expect(read('test/api/files.int.test.ts')).toMatch(/\bcreateSecurityFixtures\(/);
+  expect(read('test/api/accounts.int.test.ts')).toMatch(/\bbeginTestDb\(/);
+  expect(read(JOB_TEST)).toMatch(/\bcreateWithJob\(/);
+  expectAbsent(read(JOB_TEST), /\bcreateSecurityFixtures\b/, {
+    recognizes: ["import { createSecurityFixtures } from '../security/fixtures.ts';"],
+  });
+}
+
+/** The good sample matches and no turned one does: the form of AC-6, for one pattern. */
+function expectTells(pattern: RegExp, good: string, turned: string[]): void {
+  expect(good).toMatch(pattern);
+  expect(turned.filter((sample) => pattern.test(sample))).toStrictEqual([]);
+}
+
+describe('the texts of the trial build', () => {
+  test('shared-agents/AC-15: the 15 tool calls of the architect are for the first version of the file', () => {
+    const good =
+      'Budget: the first version of the spec or ADR file, a skeleton (headings), exists after at most 15 tool calls; then fill it in.';
+    const old =
+      'Budget: write the spec or ADR file after at most 15 tool calls, first as a skeleton (headings), then fill it in.';
+    expectTells(BUDGET, good, [old, good.replace('first version of the ', '')]);
+
+    expect(parts(read(templateFile('architect'))).shared).toMatch(BUDGET);
+  });
+
+  test('shared-agents/AC-16: the tester is told when a test needs real accounts', () => {
+    const without =
+      '3. Place: integration in `test/` (`*.int.test.ts`, with the test kit `beginTestDb`/`asUser`), e2e.';
+    const good = without.replace(
+      '`asUser`',
+      '`asUser`; real accounts for a race, a real session or committed rows: `docs/gouden-pad.md`, "Integration tests"',
+    );
+    expectTells(TEST_USERS, good, [without]);
+
+    expect(parts(read(templateFile('tester'))).shared).toMatch(TEST_USERS);
+  });
+
+  test.each(['docs/gouden-pad.md', 'starter/docs/gouden-pad.md'])(
+    'shared-agents/AC-17: the integration step of %s names when real accounts are needed and the job shape',
+    (file) => {
+      if (!inTemplate(ROOT)) return;
+
+      const page = read(file);
+      const step = integrationStep(page);
+      expect(step).toMatch(THREE_CASES);
+      expect(INTEGRATION_NAMES.filter((name) => !step.includes(name))).toStrictEqual([]);
+
+      const title = JOB_SHAPE.exec(step)?.[1] ?? '';
+      expect(title, 'the step names the section on jobs').not.toBe('');
+      expect(section(page, title), `section "${title}"`).toContain(JOB_TEST);
+      expectShapes();
+    },
+  );
+
+  test('shared-agents/AC-17: the rule on route tests names the test kit and the cases for real accounts', () => {
+    const rule = read('.claude/rules/api.md').replace(/\s+/g, ' ');
+    const sentence = /Route tests against the real database:.*?(?=Tables and views)/.exec(rule)?.[0] ?? '';
+    const without = 'Route tests against the real database: the testkit (`asUser(rol)` with an `auth` gateway).';
+    expect([without].filter((sample) => ROUTE_TESTS.test(sample))).toStrictEqual([]);
+
+    expect(sentence).toMatch(ROUTE_TESTS);
+  });
+
+  test('shared-agents/AC-18: the starter names a spec as the exception to commit first', () => {
+    expectTells(COMMIT_ORDER, 'Except a spec: commit first, then have that commit reviewed.', [
+      'Commit first, then have that commit reviewed.',
+      'Code: commit first, then have that commit reviewed.',
+    ]);
+
+    const agents = read('starter/AGENTS.md');
+    expect(agents.match(/commit first/gi)).toHaveLength(1);
+    expect(agents).toMatch(COMMIT_ORDER);
+  });
+
+  test('shared-agents/AC-18: step 7 of the starter spec skill reviews first and commits before code', () => {
+    const good =
+      '7. Have the reviewer check the spec in spec review mode before building; the reviewer reads the file, so it need not be committed yet. Then commit the spec, before the first code or test.';
+    const turned =
+      '7. Commit the spec before the first code or test. Then have the reviewer check the spec in spec review mode before building.';
+    expectTells(SPEC_ORDER, good, [turned, good.replace('before the first code', 'after the first code')]);
+
+    expect(read('starter/.claude/skills/spec/SKILL.md')).toMatch(SPEC_ORDER);
+  });
+
+  test('shared-agents/AC-19: the starter closing check asks for name, input and result of a hook', () => {
+    const check = closingCheck(read('starter/.claude/skills/spec/SKILL.md'));
+    const stub = check.findIndex((line) => line.includes('a new module has a stub with final signatures'));
+
+    expect(stub).toBeGreaterThan(-1);
+    expect(check[stub + 1]).toMatch(HOOK_LINE);
   });
 });

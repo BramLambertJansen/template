@@ -1,6 +1,7 @@
 // Spec kit-lesson-marker: the command `node scripts/kit/lesson-marker.mjs` on real git repositories with a class file.
 import { execFileSync, spawnSync } from 'node:child_process';
-import { chmodSync, existsSync, mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { chmodSync, existsSync, mkdirSync, openSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { createServer } from 'node:net';
 import path from 'node:path';
 import { afterAll, describe, expect, test } from 'vitest';
 import { commit, git, removeFixtures, tempDir, write } from '../support/github-route-fixture.ts';
@@ -383,17 +384,101 @@ describe('a pipe in the place of a tracked file', () => {
   });
 });
 
+// Each expected line is typed: `\\u{…}` is how `shown()` writes a character, and it cuts at 200.
+const NAMES: [string, string, string][] = [
+  ['a line end and a command', 'src/a\n::error::x.ts', 'src/a\\u{a}::error::x.ts'],
+  ['the mark of a command', 'src/##[error].ts', 'src/#\\u{23}[error].ts'],
+  ['an escape character', 'src/a\u001b[31m.ts', 'src/a\\u{1b}[31m.ts'],
+  ['U+202E', 'src/a\u202ecod.ts', 'src/a\\u{202e}cod.ts'],
+  ['300 characters', `src/${'a'.repeat(150)}/${'b'.repeat(142)}.ts`, `src/${'a'.repeat(150)}/${'b'.repeat(45)}…`],
+];
+
 describe('a name from the PR in the output', () => {
-  // Each expected line is typed: `\\u{…}` is how `shown()` writes a character, and it cuts at 200.
-  test.each([
-    ['a line end and a command', 'src/a\n::error::x.ts', 'src/a\\u{a}::error::x.ts'],
-    ['the mark of a command', 'src/##[error].ts', 'src/#\\u{23}[error].ts'],
-    ['an escape character', 'src/a\u001b[31m.ts', 'src/a\\u{1b}[31m.ts'],
-    ['U+202E', 'src/a\u202ecod.ts', 'src/a\\u{202e}cod.ts'],
-    ['300 characters', `src/${'a'.repeat(150)}/${'b'.repeat(142)}.ts`, `src/${'a'.repeat(150)}/${'b'.repeat(45)}…`],
-  ])('kit-lesson-marker/AC-12: a file name with %s', (_what, file, printed) => {
+  test.each(NAMES)('kit-lesson-marker/AC-12: a file name with %s', (_what, file, printed) => {
     const root = repository({ [file]: BAD });
 
     expect(run(root)).toStrictEqual(red(`${printed}:1: ${FORM}`));
+  });
+});
+
+/** The could-not-finish line for one file that is there and cannot be read; `file` as the output prints it. */
+const unread = (file: string): string =>
+  `the check could not finish, so nothing is proven: ${file} is not a regular file that can be read here. Put it back; when a sandbox hides it, ask the user to run this, and a push, outside that sandbox. Never skip the hook.`;
+
+/** A folder in the place of a file: it is there and it is no regular file, also for root. */
+function folderAt(root: string, file: string): void {
+  rmSync(path.join(root, file));
+  mkdirSync(path.join(root, file));
+}
+
+describe('the file it could not read', () => {
+  test('kit-lesson-marker/AC-20: a folder in the place of the class file is named', () => {
+    const root = repository(PLAIN);
+    expect(run(root)).toStrictEqual(green(0, 1));
+
+    folderAt(root, CLASS_FILE);
+
+    expect(run(root)).toStrictEqual(red(unread(CLASS_FILE)));
+  });
+
+  test('kit-lesson-marker/AC-21: a socket that cannot be opened is named, without the error of the system', async () => {
+    const root = repository(PLAIN);
+    expect(run(root)).toStrictEqual(green(0, 1));
+    const file = path.join(root, 'src/plain.ts');
+    rmSync(file);
+    const server = createServer();
+    await new Promise<void>((resolve, reject) => {
+      server.once('error', reject).listen(file, resolve);
+    });
+
+    try {
+      expect(() => openSync(file, 'r')).toThrow('ENXIO');
+      // The whole output: no `ENXIO`, no `open`, no absolute path of the repository.
+      expect(run(root)).toStrictEqual(red(unread('src/plain.ts')));
+    } finally {
+      server.close();
+    }
+  });
+
+  test.each(NAMES)('kit-lesson-marker/AC-22: one line for a file name with %s', (_what, file, printed) => {
+    const root = repository({ [file]: BAD });
+    expect(run(root)).toStrictEqual(red(`${printed}:1: ${FORM}`));
+
+    folderAt(root, file);
+
+    expect(run(root)).toStrictEqual(red(unread(printed)));
+  });
+
+  test('kit-lesson-marker/AC-23: only the first file that cannot be read, not the markers found before it', () => {
+    const root = repository({ 'src/a.ts': BAD, 'src/m.ts': 'export {};\n', 'src/z.ts': 'export {};\n' });
+    expect(run(root)).toStrictEqual(red(`src/a.ts:1: ${FORM}`));
+
+    folderAt(root, 'src/m.ts');
+    folderAt(root, 'src/z.ts');
+
+    expect(run(root)).toStrictEqual(red(unread('src/m.ts')));
+  });
+
+  test('kit-lesson-marker/AC-23: the class file is named before a file whose path comes first', () => {
+    const root = repository({ '.a.ts': 'export {};\n' });
+    expect(run(root)).toStrictEqual(green(0, 1));
+    expect(git(root, ['ls-files']).split('\n')[0]).toBe('.a.ts');
+
+    folderAt(root, '.a.ts');
+    folderAt(root, CLASS_FILE);
+
+    expect(run(root)).toStrictEqual(red(unread(CLASS_FILE)));
+  });
+
+  test.each([
+    ['of class kit', 'src/x.ts'],
+    ['that is Markdown', 'docs/note.md'],
+  ])('kit-lesson-marker/AC-24: a folder in the place of a file %s does not stop the run', (_what, file) => {
+    const root = repository({ ...PLAIN, [file]: BAD }, { 'src/x.ts': 'kit' });
+    expect(run(root)).toStrictEqual(green(0, 1));
+
+    folderAt(root, file);
+
+    expect(run(root)).toStrictEqual(green(0, 1));
   });
 });

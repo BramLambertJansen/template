@@ -1,5 +1,6 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
+import { expectAbsent } from '../support/absence.ts';
 
 // Text checks on the skill `security-review` and its frontmatter. This does not prove that `context: fork` is enforced
 // at runtime; it pins that the skill names the reviewer agent and names the targeted checkpoints.
@@ -132,4 +133,56 @@ describe('skill security-review: build-skills', () => {
 
     expect(pointProblems(skill)).toStrictEqual([]);
   });
+});
+
+// Spec build-skills, revision of 29 December 2026: the spec decides which app actions are logged.
+const AUDIT_RULE = [
+  /^Audit: which app actions are logged is decided in the spec\b/,
+  /An action that changes data and that the spec says nothing about is a question\./,
+  /One that is logged is registered \(defineAuditActions\) and written through ctx\.audit\b/,
+];
+
+/** The text of point 10, on one line and without backticks. */
+const auditPoint = (text: string): string =>
+  (/^10\. (.*(?:\n {3}.*)*)/m.exec(text)?.[1] ?? '').replaceAll('`', '').replace(/\s+/g, ' ');
+
+const LOG_LINE =
+  /^ +- each app action that changes data\b[^:]*: the spec says that it is logged \(`ctx\.audit`\), or that it is not\b/;
+const KEYS_LINE = /^ +- every key and id says where\b/;
+
+/** The line directly above the one on keys and ids in step 6, the closing check, of a `spec` skill. */
+function aboveKeys(file: string): string {
+  const lines = existsSync(file) ? readFileSync(file, 'utf8').split('\n') : [];
+  const start = lines.findIndex((line) => line.startsWith('6. Closing check'));
+  const keys = lines.findIndex((line, index) => index > start && KEYS_LINE.test(line));
+  return start === -1 || keys === -1 ? '' : (lines[keys - 1] ?? '');
+}
+
+describe('logging of app actions', () => {
+  test('build-skills/AC-18: point 10 leaves it to the spec and asks when the spec is silent', () => {
+    const says = (text: string) => AUDIT_RULE.every((rule) => rule.test(text));
+    const old =
+      'Audit: an app route registers its action (defineAuditActions) and writes through ctx.audit; actions through Better Auth go through app.audit_account_action.';
+    const good =
+      'Audit: which app actions are logged is decided in the spec; the files example logs none. An action that changes data and that the spec says nothing about is a question. One that is logged is registered (defineAuditActions) and written through ctx.audit;';
+    expect(says(good)).toBe(true);
+    expect([old, good.replace('is a question', 'is fine')].filter(says)).toStrictEqual([]);
+
+    const point = auditPoint(skill);
+    for (const rule of AUDIT_RULE) expect(point).toMatch(rule);
+    expectAbsent(point, /\ban app route registers its action\b/i, { recognizes: [old] });
+  });
+
+  test.each(['.claude/skills/spec/SKILL.md', 'starter/.claude/skills/spec/SKILL.md'])(
+    'build-skills/AC-19: the closing check of %s asks whether each changing action is logged',
+    (file) => {
+      const good =
+        '   - each app action that changes data: the spec says that it is logged (`ctx.audit`), or that it is not;';
+      expect(good).toMatch(LOG_LINE);
+      const turned = [good.replace(', or that it is not', ''), good.replace('the spec says', 'the spec may say')];
+      expect(turned.filter((sample) => LOG_LINE.test(sample))).toStrictEqual([]);
+
+      expect(aboveKeys(file)).toMatch(LOG_LINE);
+    },
+  );
 });
