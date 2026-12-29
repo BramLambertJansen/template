@@ -14,7 +14,7 @@ const root = process.cwd();
 function large(f: Fixture, args: string[]) {
   return spawnSync(process.execPath, [path.join(root, 'scripts/kit/meting.mjs'), ...args], {
     cwd: f.cwd,
-    env: envWith(process.env, { METING_DIR: f.storage, METING_GH: f.gh, METING_GH_TIMEOUT_MS: '1000' }), // GEWIJZIGD (english-conversion-expand/AC-44)
+    env: envWith(process.env, { METING_DIR: f.storage, METING_GH: f.gh, METING_GH_TIMEOUT_MS: '1000' }), // GEWIJZIGD (english-conversion-expand/AC-44, AC text holds)
     encoding: 'utf8',
     timeout: 30_000,
     maxBuffer: 64 * 1024 * 1024,

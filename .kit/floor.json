@@ -274,7 +274,7 @@
         "file": "test/hooks/rolhek-aanvalscorpus.test.ts",
         "titles": [
           "rolhek-aanvalscorpus/AC-1 bases: decide refuses every base row for each of its roles, with the fragment of the rule",
-          "rolhek-aanvalscorpus/AC-2 form $naam",
+          "rolhek-aanvalscorpus/AC-2 form $name",
           "rolhek-aanvalscorpus/AC-2 the number of tested cases equals forms × bases × roles"
         ]
       },
@@ -392,7 +392,7 @@
       {
         "file": "test/rails/vereiste-checks.test.ts",
         "titles": [
-          "vereiste-checks/AC-1 gates.mjs exports vereisteChecks with exactly the checks from requiredChecks, in order",
+          "vereiste-checks/AC-1 gates.mjs exports requiredChecks with exactly the checks from requiredChecks, in order",
           "vereiste-checks/AC-1 the comparison catches a missing, an extra and a swapped check"
         ]
       },
@@ -462,13 +462,13 @@
       },
       {
         "file": "test/hooks/rolhek-aanvalscorpus.test.ts",
-        "titles": ["rolhek-aanvalscorpus/AC-1 base $regel: $commando"]
+        "titles": ["rolhek-aanvalscorpus/AC-1 base $line: $command"]
       },
       {
         "file": "test/hooks/rolhek-label.test.ts",
         "titles": [
-          "compacte-kennisbasis-rails/AC-17 $rol: $command → deny",
-          "compacte-kennisbasis-rails/AC-17 $rol: gh pr review and API labels stay refused"
+          "compacte-kennisbasis-rails/AC-17 $role: $command → deny",
+          "compacte-kennisbasis-rails/AC-17 $role: gh pr review and API labels stay refused"
         ]
       },
       {
@@ -527,7 +527,7 @@
       {
         "file": "test/hooks/vertrouwde-basis-anker.test.ts",
         "titles": [
-          "A5: a set but $naam anchor: exit 2 and no fallback to the valid gates.json in the worktree",
+          "A5: a set but $name anchor: exit 2 and no fallback to the valid gates.json in the worktree",
           "A5: a forged gates.json object under the anchor: exit 2"
         ]
       },
@@ -592,7 +592,7 @@
       },
       {
         "file": "test/hooks/shell-lezer-differentieel.test.ts",
-        "titles": ["rolhek-leerpunten/AC-1: verdict per row, wrapper and role no weaker than on origin/main: $naam"]
+        "titles": ["rolhek-leerpunten/AC-1: verdict per row, wrapper and role no weaker than on origin/main: $name"]
       },
       {
         "file": "test/hooks/rolhek-script.test.ts",
@@ -658,7 +658,7 @@
       },
       {
         "file": "test/hooks/shell-glob-klasse-bash.test.ts",
-        "titles": ["$naam: every raw word that bash matches is deny for the developer"]
+        "titles": ["$name: every raw word that bash matches is deny for the developer"]
       },
       {
         "file": "test/rails/check-core-zones.test.ts",

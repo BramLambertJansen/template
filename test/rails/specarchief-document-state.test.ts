@@ -94,7 +94,7 @@ describe('specarchief-en-bouwvorm/AC-7: a living spec and the marker (nog niet g
     expect(result.result).toBe('besluit');
   });
 
-  // CHANGED (gebouwd-zonder-nummer/AC-20, ADR 0104): `decideTransition` no longer knows an outcome `gebouwd`; marker
+  // CHANGED (gebouwd-zonder-nummer/AC-20, AC text holds, ADR 0104): `decideTransition` no longer knows an outcome `gebouwd`; marker
   // removed with another PR number in the status line (comment) and equal content is a free change.
   test('specarchief-en-bouwvorm/AC-7 marker removed with gebouwd # #<this PR>: vrij (no build evidence any more)', () => {
     const result = decideTransition(SPEC, spec('gebouwd # #120', [NEW_MARKED]), spec('gebouwd # #130', [NEW_BARE]));

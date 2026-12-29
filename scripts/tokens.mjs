@@ -235,11 +235,11 @@ export function readTokens() {
 }
 
 /**
- * The items as `--json` prints them. The fields keep their Dutch names until the last phase of the English conversion:
+ * The items as `--json` prints them, here and in `feiten.mjs tokens`. The fields keep their Dutch names until the last phase of the English conversion:
  * the script is in every app, so code there may read them.
  * @param {Record<string, readonly TokenItem[]>} groups
  */
-function jsonForm(groups) {
+export function jsonForm(groups) {
   return Object.fromEntries(
     Object.entries(groups).map(([group, items]) => [
       group,

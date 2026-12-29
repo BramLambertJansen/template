@@ -166,7 +166,7 @@ Texts, verbatim (`<id>` is `namespace` or otherwise the file name without `.md`)
   `<pad>: this status transition has no valid decision from the trusted base` and
   `<pad>: only the architect and the main session write an owner status or the content of an approved spec (ADR 0046 point 6)`.
 - `feiten specs`: the status column shows `gebouwd`, `deels <n>/<m>` or the owner status; `--json` gives per spec
-  `{ spec, status, stand, gebouwd, levend }` with `gebouwd` and `levend` as counts. The count line counts per state.
+  `{ spec, status, stand, built, living }` with `built` and `living` as counts. The count line counts per state.
 - The header line of `docs/specs/_template.md` becomes:
   `status: voorstel # voorstel | goedgekeurd | vervallen — architect of hoofdsessie zet de status in het voorstel, de merge door de eigenaar is het besluit (ADR 0046); gebouwd volgt uit de AC-dekking (ADR 0104)`;
   that of `docs/specs/_mini.md` the same, with "de architect zet" as now.
@@ -281,7 +281,7 @@ Texts, verbatim (`<id>` is `namespace` or otherwise the file name without `.md`)
 - **gebouwd-zonder-nummer/AC-25** — Given specs with state `gebouwd`, `deels` and `niet` and one with an old
   `gebouwd` line, when `node scripts/kit/feiten.mjs specs` runs, then the status column shows `gebouwd`, `deels <n>/<m>`
   or the owner status according to AC-16, the default list shows no spec with state `gebouwd` and the count line counts per state;
-  with `--json` every spec has `{ spec, status, stand, gebouwd, levend }`. The test calls the pure function `specs(lezer, map)`
+  with `--json` every spec has `{ spec, status, stand, built, living }`. The test calls the pure function `specs(lezer, map)`
   with an in-memory reader (with `boom`), not the CLI. Test: `test/rails/ac-dekking.test.ts`
 - **gebouwd-zonder-nummer/AC-26** — Given a worktree without a merge-base with `origin/main` (also a shallow clone), when
   `pnpm ratchet` runs, then AC-18, AC-19, AC-21 and AC-33 give no violation of their own, `docsKrimp`

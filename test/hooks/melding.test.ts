@@ -120,7 +120,7 @@ afterEach(() => {
 });
 
 function entry(input: string, env: Record<string, string>) {
-  const base = envWithout(process.env, 'WSL_DISTRO_NAME', 'WSL_INTEROP', 'KIT_MELDING'); // GEWIJZIGD (english-conversion-expand/AC-44)
+  const base = envWithout(process.env, 'WSL_DISTRO_NAME', 'WSL_INTEROP', 'KIT_MELDING'); // GEWIJZIGD (english-conversion-expand/AC-44, AC text holds)
   const result = spawnSync(process.execPath, [path.join(root, 'rails/hooks/melding.mjs')], {
     cwd: root,
     input,

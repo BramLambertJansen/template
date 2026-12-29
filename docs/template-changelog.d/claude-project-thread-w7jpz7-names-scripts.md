@@ -26,5 +26,12 @@ soort: gewijzigd
   | `scripts/kit/main-achterstand.mjs` | `achterstandMelding` → `behindMessage`, `achterstand` → `backlog` |
   | `scripts/kit/migratie-volgorde.mjs` | `volgordeHernoemingen` → `orderRenames` |
   | `scripts/kit/new-resource.mjs` | `ROLLEN_FLAG` → `ROLES_FLAG`, `namen` → `names`, `controleerNaam` → `checkName`, `fase` → `phase`, `parseRollen` → `parseRoles`, `botsingen` → `collisions`, `migratieVersie` → `migrationVersion`, `pasToe` → `applyIt`, `bestandsplan` → `filePlan`, `schrijf` → `write` |
+  | `scripts/kit/ontwerp-meten.mjs` | `naarOklch` → `toOklch`, `vatStijlenSamen` → `summarizeStyles`, `uitvoerToegestaan` → `outputPermitted`, `verzoekToegestaan` → `requestPermitted`, `volgRedirects` → `followRedirects`, `laadBron` → `loadSource`, `meetPagina` → `measurePage`, `voerUit` → `execute`, `GEBRUIK` → `USAGE`, `ONGELDIGE_NAAM` → `INVALID_NAME`, `ALLEEN_HTML` → `ONLY_HTML`, `GEEN_CHROMIUM` → `NO_CHROMIUM`, `nietGenegeerd` → `notIgnored` |
   | `scripts/poorten.mjs` | `STANDAARD_POORTEN` → `DEFAULT_PORTS`, `isVrij` → `isFree` |
   | `scripts/tokens.mjs` | `cssDeclaraties` → `cssDeclarations`, `tokenOverzicht` → `tokenOverview`, `tokensTekst` → `tokensText`, `leesTokens` → `readTokens` |
+
+- The type check does not see an old name of an optional field when it arrives through a spread or from plain JavaScript;
+  the field is then ignored. Search your own code for calls of `scripts/` with one of these:
+  `git grep -nE '\b(streng|krapEnBelast|tot|vanaf|rollen|nu|totaal|beschikbaar)\??:' -- '*.ts' '*.mjs'`. New names:
+  `strict` (`inKooi`, `bwrapArgs`), `tightAndLoaded`, `until`, `from`, `roles`, `now`, `total` and `available`. The
+  cage without `strict: true` is the ordinary cage, not the strict one.

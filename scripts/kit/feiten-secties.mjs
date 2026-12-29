@@ -14,7 +14,7 @@ import {
   perMap,
   specsOverview,
 } from './feiten-tekst.mjs';
-import { readTokens, tokensText } from '../tokens.mjs';
+import { jsonForm, readTokens, tokensText } from '../tokens.mjs';
 
 /** @typedef {import('../../rails/hooks/lib/ac-dekking.mjs').Boom} Boom */
 /** @typedef {import('../../rails/hooks/lib/ac-dekking.mjs').Coverage} Coverage */
@@ -347,7 +347,7 @@ export const codeSections = {
   tokens: () => {
     const groups = readTokens();
     return {
-      json: groups,
+      json: jsonForm(groups),
       heading: `klasse · standaard (licht) · donker · app (${THEME}) · bron; onbekend = not in semantic.css`,
       content: tokensText(groups),
     };

@@ -139,13 +139,13 @@ Point 5 ("Regels uit AGENTS.md: …") becomes `5. Nooit pushen, mergen of rebase
 - In `--pr-tabel` two rows are added, after `Weigeringen (bovengrens)`: `Weigeringen per rol` (value
   `<rol> <n> · <rol> <n>` in the same order, or `0`) and `Subagents per rol` (value `<rol> <runs> runs, <toolcalls> toolcalls · …`
   in the same order as the text line, or `0` without runs).
-- JSON: `weigeringenPerRol` (object role → count) and `subagentsPerRol` (object role → `{ runs, toolcalls, zonderTelling }`)
-  are per session and per branch, next to `weigeringenPerSleutel`, and under `prTabel`. Without refusals or runs the
+- JSON: `refusalsPerRole` (object role → count) and `subagentsPerRole` (object role → `{ runs, toolcalls, withoutCount }`)
+  are per session and per branch, next to `refusalsPerKey`, and under `prTable`. Without refusals or runs the
   value is `{}`.
 - A run: `PostToolUse` or `PostToolUseFailure` with a key that `agentSleutel` makes (tool `Agent`, or `Task`, the older
   name of the same tool); the role is the part after `agent `, without a subagent type `onbekend`.
 - Without a count: a run without `tc`. `toolcalls` is the sum of the
-  present `tc`; a run without `tc` does not count as zero, only in `zonderTelling`.
+  present `tc`; a run without `tc` does not count as zero, only in `withoutCount`.
 - In `HELP`, added to the count definitions:
   - `weigeringen per rol: the same refusals, by the role (a) of the refused event; without a role: onbekend.`
   - `subagents per rol: PostToolUse and PostToolUseFailure of Agent (or Task), by subagent type; tool calls from totalToolUseCount of the tool_response; if that is missing (a run in the background, an error), then without a count, no zero.`
@@ -161,21 +161,21 @@ Point 5 ("Regels uit AGENTS.md: …") becomes `5. Nooit pushen, mergen of rebase
   tool or another event never gets `tc`. Test: `test/hooks/meting-per-rol.test.ts`
 - **agents-leveren/AC-2** — Given metrics files with a `PermissionDenied` from `reviewer`, a `PreToolUse` without a Post from
   `reviewer`, a `PreToolUse` and a `PermissionDenied` with the same `id` from `hoofdsessie` (together one refusal) and a
-  `PermissionDenied` without `a`, when `pnpm meting --json` runs, then `weigeringenPerRol` of that session and of that
+  `PermissionDenied` without `a`, when `pnpm meting --json` runs, then `refusalsPerRole` of that session and of that
   branch is `{ reviewer: 2, hoofdsessie: 1, onbekend: 1 }`. The text output contains
   `  weigeringen per rol: reviewer 2, hoofdsessie 1, onbekend 1`. Without refusals that line is missing.
   Test: `test/rails/meting-per-rol.test.ts`
 - **agents-leveren/AC-3** — Given two `PostToolUse` records of `agent reviewer` (`tc` 20 and 28), one
   `PostToolUseFailure` of `agent reviewer` without `tc`, one `PostToolUse` of `agent developer` with `tc` 30 and one
-  `PreToolUse` of `agent developer`, when `pnpm meting --json` runs, then `subagentsPerRol` of that session and of that
-  branch is `{ reviewer: { runs: 3, toolcalls: 48, zonderTelling: 1 }, developer: { runs: 1, toolcalls: 30, zonderTelling: 0 } }`.
+  `PreToolUse` of `agent developer`, when `pnpm meting --json` runs, then `subagentsPerRole` of that session and of that
+  branch is `{ reviewer: { runs: 3, toolcalls: 48, withoutCount: 1 }, developer: { runs: 1, toolcalls: 30, withoutCount: 0 } }`.
   The text output contains `  subagents: reviewer 3 runs, 48 toolcalls (1 without a count); developer 1 runs, 30 toolcalls`.
   A `PreToolUse` of a subagent does not count as a run. Test: `test/rails/meting-per-rol.test.ts`
 - **agents-leveren/AC-4** — Given the metrics files from AC-2 and AC-3 on one branch, when
   `pnpm meting --pr-tabel --branch <naam>` runs, then after `| Weigeringen (bovengrens) | … |` follow the rows
   `| Weigeringen per rol | reviewer 2 · hoofdsessie 1 · onbekend 1 |` and
-  `| Subagents per rol | reviewer 3 runs, 48 toolcalls · developer 1 runs, 30 toolcalls |`. With `--json`, `prTabel` has the
-  fields `weigeringenPerRol` and `subagentsPerRol`. Without refusals or runs the value of that row is `0`.
+  `| Subagents per rol | reviewer 3 runs, 48 toolcalls · developer 1 runs, 30 toolcalls |`. With `--json`, `prTable` has the
+  fields `refusalsPerRole` and `subagentsPerRole`. Without refusals or runs the value of that row is `0`.
   Test: `test/rails/meting-per-rol.test.ts`
 
 **PR-2: point 1a** (built in #850; the tests for AC-7 and AC-8 come in PR-3)
@@ -253,7 +253,7 @@ Point 5 ("Regels uit AGENTS.md: …") becomes `5. Nooit pushen, mergen of rebase
 | Situation | Behaviour | Error code |
 |---|---|---|
 | Old metrics record without `a` | role `onbekend` (AC-2) | n/a |
-| `tool_response` without `totalToolUseCount` (a start in the background, an error, another Claude Code version) | no `tc`; the run counts as `zonderTelling`, not as zero (AC-1, AC-3). The real cost of background runs only follows with the SubagentStop route (OV-2) | n/a |
+| `tool_response` without `totalToolUseCount` (a start in the background, an error, another Claude Code version) | no `tc`; the run counts as `withoutCount`, not as zero (AC-1, AC-3). The real cost of background runs only follows with the SubagentStop route (OV-2) | n/a |
 | `totalTokens` in `tool_response` | not stored: counts only the last request of the subagent, not the run (OV-2) | n/a |
 | Agent call without a valid `subagent_type` | key `agent`, role `onbekend` (existing `agentSleutel`) | n/a |
 | `tool_response` with prompt or answer text | never stored; only the integer `tc` (AC-1) | n/a |
@@ -288,10 +288,10 @@ decision PR of its own outside this spec.
 **Existing tests that PR-1 changes** (R-TEST-02; reason: this spec adds rows and JSON fields to `pnpm meting`)
 
 - `test/rails/meting-zonder-externe-review.test.ts`: the text output of `--pr-tabel` gets rows 6 and 7
-  (`Weigeringen per rol`, `Subagents per rol`) and `prTabel` in `--json` the fields `weigeringenPerRol` and `subagentsPerRol`;
+  (`Weigeringen per rol`, `Subagents per rol`) and `prTable` in `--json` the fields `refusalsPerRole` and `subagentsPerRole`;
   the test names "precies de vijf" become "precies de zeven". The absence of the external review service stays checked.
-- `test/rails/meting-volume.test.ts` (meting-volume AC-3): the expected session JSON gets `weigeringenPerRol` and
-  `subagentsPerRol`; the existing counts stay the same.
+- `test/rails/meting-volume.test.ts` (meting-volume AC-3): the expected session JSON gets `refusalsPerRole` and
+  `subagentsPerRole`; the existing counts stay the same.
 - Any other test that pins the full output of `pnpm meting` verbatim gets the same addition with this reason.
 
 **Checks and metrics**

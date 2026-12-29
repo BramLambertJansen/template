@@ -48,7 +48,7 @@ n/a — no UI. The table is markdown for the PR description.
 |---|---|---|
 | Branch without events | lead time `onbekend`, counters 0 | n/a |
 | gh fails or times out | CI red `onbekend` | n/a |
-| File missing at a ref | counts 0, listed in `ontbreekt` | n/a |
+| File missing at a ref | counts 0, listed in `missing` | n/a |
 | Invalid or `-` ref | error message, exit 1 | n/a |
 
 ## Also affects
