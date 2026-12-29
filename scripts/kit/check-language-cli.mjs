@@ -1,10 +1,11 @@
-// `pnpm check:language` (spec english-part-tests-retired, ADR 0132): names each changed file that gained Dutch texts
-// against the merge-base (check-language.mjs). On a pull request that is an error (exit 1) unless a line of the PR body
+// `pnpm check:language` (spec english-part-tests-retired, ADR 0132): names each changed file that gained Dutch texts or
+// names against the merge-base (check-language.mjs). On a pull request that is an error (exit 1) unless a line of the PR body
 // starts with `Dutch-kept:` and gives the reason; elsewhere it is a notice. No base, a failed git call and an unreadable
 // blob are errors everywhere; an app has nothing to check.
 // `pnpm check:language --count` (spec english-conversion-tools, AC-39) counts the Dutch text units of every tracked file
-// per directory at the merge-base and at HEAD and names each directory whose count rose. Exit 1 when one rose, 0
-// otherwise; without a merge-base it names the base it needs and exits 2.
+// per directory at the merge-base and at HEAD and names each directory whose count rose, and the Dutch names apart from
+// those (spec english-conversion-identifiers, AC-39). Exit 1 when one rose, 0 otherwise; without a merge-base it names
+// the base it needs and exits 2.
 // `pnpm check:language --units <file>` (spec english-conversion-strings, Check rule 6) prints the units of one file of
 // the working tree, one line per unit `<line> <kind> <dutch|-> <text>` with a line break shown as `\n`, and exits 0; it
 // only reads and needs no merge-base. A missing file exits 2.
@@ -12,7 +13,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { vergelijkingsbasis } from './basis.mjs';
 import { declaresLine } from './budget.mjs';
-import { checkLanguage, extractUnits, perDirectory } from './check-language.mjs';
+import { checkLanguage, countsPerDirectory, extractUnits } from './check-language.mjs';
 import { isDutch, readParserKeywords } from './language-detector.mjs';
 import { hasRecallWord } from './parser-keywords.mjs';
 import { naarSamenvatting } from './samenvatting.mjs';
@@ -36,37 +37,42 @@ function oneLine(text) {
   return chars.length > MAX_TEXT ? `${chars.slice(0, MAX_TEXT - 1).join('')}…` : escaped;
 }
 
+/** @typedef {Awaited<ReturnType<typeof checkLanguage>>} Result */
+
 /**
- * The lines of the findings, then once the ask.
- * @param {Awaited<ReturnType<typeof checkLanguage>>['findings']} findings
+ * The lines of the findings in texts and names, then once the ask.
+ * @param {Result} result
  * @param {{ strict: boolean, declared: boolean }} context
  */
-function report(findings, { strict, declared }) {
+function report({ findings, names }, { strict, declared }) {
   const mark = strict ? '' : 'notice: ';
-  const lines = findings.flatMap(({ file, fresh, gone }) => [
-    `${PREFIX}${mark}${oneLine(file)}: ${String(fresh.length)} new Dutch text(s), ${String(gone)} gone`,
-    ...fresh.map(({ line, text }) => `  ${oneLine(file)}:${String(line)}: ${oneLine(text)}`),
-  ]);
-  return [...lines, `${PREFIX}${declared ? DECLARED : ASK}`];
+  const section = (/** @type {Result['findings']} */ found, /** @type {string} */ what) =>
+    found.flatMap(({ file, fresh, gone }) => [
+      `${PREFIX}${mark}${oneLine(file)}: ${String(fresh.length)} new Dutch ${what}(s), ${String(gone)} gone`,
+      ...fresh.map(({ line, text }) => `  ${oneLine(file)}:${String(line)}: ${oneLine(text)}`),
+    ]);
+  return [...section(findings, 'text'), ...section(names, 'name'), `${PREFIX}${declared ? DECLARED : ASK}`];
 }
 
 /** The check of the branch. @param {NodeJS.ProcessEnv} env */
 async function check(env) {
-  const { findings, files, app, error } = await checkLanguage(root);
+  const result = await checkLanguage(root);
+  const { findings, names, files, app, error } = result;
+  const flagged = [...new Set([...findings, ...names].map(({ file }) => file))];
   if (error !== null) {
     console.error(`${PREFIX}${error}`);
     process.exitCode = 1;
   } else if (app) console.info(`${PREFIX}nothing to check, this is an app`);
-  else if (findings.length === 0) console.info(`✓ ${PREFIX}no new Dutch in ${String(files)} changed file(s)`);
+  else if (flagged.length === 0) console.info(`✓ ${PREFIX}no new Dutch in ${String(files)} changed file(s)`);
   else {
     const strict = env['GITHUB_EVENT_NAME'] === 'pull_request';
     const declared = declaresLine(env['PR_BODY'] ?? null, 'Dutch-kept');
-    const lines = report(findings, { strict, declared });
+    const lines = report(result, { strict, declared });
     console.info(lines.join('\n'));
     naarSamenvatting('pnpm check:language (new Dutch)', lines);
     if (strict && !declared) process.exitCode = 1;
     // A green gate shows only its lines that start with this sign (gate-fast.mjs).
-    else console.info(`⚠ ${PREFIX}new Dutch in ${findings.map(({ file }) => oneLine(file)).join(', ')}; ${LISTS}`);
+    else console.info(`⚠ ${PREFIX}new Dutch in ${flagged.map(oneLine).join(', ')}; ${LISTS}`);
   }
 }
 
@@ -97,19 +103,31 @@ function countAll() {
     process.exitCode = 2;
     return;
   }
-  const before = perDirectory(root, { ref: basis, base: basis });
-  const after = perDirectory(root, { ref: 'HEAD', base: basis });
+  const before = countsPerDirectory(root, { ref: basis, base: basis });
+  const after = countsPerDirectory(root, { ref: 'HEAD', base: basis });
+  const units = compareCounts(before.texts, after.texts, 'Dutch units');
+  const names = compareCounts(before.names, after.names, 'Dutch names');
+  const rose = units.rose || names.rose;
+  if (rose) process.exitCode = 1;
+  const verdict = rose ? 'check:language: a directory rose' : '✓ check:language: no directory rose';
+  console.info(`${verdict} (${units.totals})`);
+  console.info(`${rose ? '' : '✓ '}check:language: ${names.totals}`);
+}
+
+/**
+ * Prints each directory whose count rose; gives the totals of both sides.
+ * @param {Record<string, number>} before @param {Record<string, number>} after @param {string} what
+ */
+function compareCounts(before, after, what) {
   const rose = Object.keys(after)
     .filter((dir) => (after[dir] ?? 0) > (before[dir] ?? 0))
     .sort();
-  for (const dir of rose)
-    console.error(`${dir}: ${String(before[dir] ?? 0)} -> ${String(after[dir] ?? 0)} (Dutch units)`);
+  for (const dir of rose) console.error(`${dir}: ${String(before[dir] ?? 0)} -> ${String(after[dir] ?? 0)} (${what})`);
   const total = (/** @type {Record<string, number>} */ counts) => Object.values(counts).reduce((sum, n) => sum + n, 0);
-  if (rose.length > 0) process.exitCode = 1;
-  else
-    console.info(
-      `✓ check:language: no directory rose (${String(total(before))} Dutch units at the base, ${String(total(after))} at HEAD)`,
-    );
+  return {
+    rose: rose.length > 0,
+    totals: `${String(total(before))} ${what} at the base, ${String(total(after))} at HEAD`,
+  };
 }
 
 if (args[0] === '--units') printUnits(args[1]);

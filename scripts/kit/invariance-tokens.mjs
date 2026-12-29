@@ -1,20 +1,19 @@
-// A4 and A5 of the invariance CLI (spec english-conversion-tools, deel C). Both compare the leaf tokens of the
-// TypeScript parse tree, so comments are left out and `//` inside a string, regex or template stays a token.
+// A4 of the invariance CLI (spec english-conversion-tools, deel C). It compares the leaf tokens of the TypeScript parse
+// tree, so comments are left out and `//` inside a string, regex or template stays a token.
 //   A4 tokenCompare   every token equal (JSX text as rendered); every directive comment kept before the same token;
 //                     other comment text is free; an R-id of a prefix in state `both` or `new-only` counts under its
 //                     Dutch name (spec english-conversion-expand/AC-30)
-//   A5 renameCompare  every token equal except identifiers renamed exactly as the `identifier` entries of the rename
-//                     map with `scope` equal to the file say, and every mapped identifier renamed (property names
-//                     never: an identifier-only entry renames bindings and references)
 //   With `references` (kind `comments`, spec english-conversion-comments, Check rules 3 and 4) A4 also compares the
 //   references in all comment text (B1 buckets) and the JSDoc tags with their type and name, in order.
+// A5 (kind `rename`) lives in invariance-rename.mjs and reads the tokens and comments of `lex`.
 import ts from 'typescript';
+import { parse } from './identifiers.mjs';
 import { directiveChanges, referenceChanges } from './invariance-files.mjs';
 import { dutchRid } from './rename-map.mjs';
 
 /** @typedef {{ kind: string, old: string, new: string, scope?: string, state: string }} Entry */
 /** @typedef {{ shape: string, body: string, flags: string }} Literal */
-/** @typedef {{ text: string, line: number, identifier: boolean, property: boolean, shorthand: boolean, literal?: Literal | null, kind?: ts.SyntaxKind }} Token */
+/** @typedef {{ text: string, line: number, literal?: Literal | null, kind?: ts.SyntaxKind }} Token */
 /** @typedef {import('./invariance-files.mjs').Directive} Directive */
 
 /** Directive comments: their removal or change is never a translation. */
@@ -88,38 +87,6 @@ const TEST_CALLS = new Set(['describe', 'it', 'test', 'suite']);
 // description beside a `{@link}` is JSDocText); tag types, names and link targets stay tokens.
 const SKIPPED_LEAVES = new Set([ts.SyntaxKind.EndOfFileToken, ts.SyntaxKind.JSDoc, ts.SyntaxKind.JSDocText]);
 
-/** @param {string} file */
-function scriptKind(file) {
-  if (file.endsWith('.tsx')) return ts.ScriptKind.TSX;
-  if (file.endsWith('.jsx')) return ts.ScriptKind.JSX;
-  return /\.[mc]?js$/.test(file) ? ts.ScriptKind.JS : ts.ScriptKind.TS;
-}
-
-/**
- * A shorthand (`{ aantal }`, `const { aantal } = o`, not a rest `...aantal`) is a property key and a binding or
- * reference at once: renaming it changes the object's shape, leaving it breaks the renamed binding.
- * @param {ts.Identifier} node
- */
-function isShorthand(node) {
-  const parent = node.parent;
-  if (ts.isShorthandPropertyAssignment(parent)) return parent.name === node;
-  return (
-    ts.isBindingElement(parent) &&
-    parent.name === node &&
-    parent.propertyName === undefined &&
-    parent.dotDotDotToken === undefined &&
-    ts.isObjectBindingPattern(parent.parent)
-  );
-}
-
-/** A name that is a property, not only a binding or reference. @param {ts.Identifier} node */
-function isProperty(node) {
-  const parent = node.parent;
-  if (ts.isQualifiedName(parent)) return parent.right === node;
-  if (ts.isBindingElement(parent)) return parent.propertyName === node;
-  return PROPERTY_PARENTS.has(parent.kind) && 'name' in parent && parent.name === node;
-}
-
 /**
  * JSX text as React renders it: a text without a line break is kept whole, whitespace included; across line breaks
  * each line loses its indentation and line-end whitespace, empty lines drop out and the rest joins with one space.
@@ -136,20 +103,6 @@ function jsxText(raw) {
     .filter((line) => line !== '')
     .join(' ');
 }
-
-/** Parents whose `name` is a property name. */
-const PROPERTY_PARENTS = new Set([
-  ts.SyntaxKind.PropertyAccessExpression,
-  ts.SyntaxKind.PropertyAssignment,
-  ts.SyntaxKind.PropertySignature,
-  ts.SyntaxKind.PropertyDeclaration,
-  ts.SyntaxKind.MethodDeclaration,
-  ts.SyntaxKind.MethodSignature,
-  ts.SyntaxKind.GetAccessor,
-  ts.SyntaxKind.SetAccessor,
-  ts.SyntaxKind.EnumMember,
-  ts.SyntaxKind.JsxAttribute,
-]);
 
 /** The leftmost name of a callee: `it.skip.each(t)` and `test.each\`…\`` → `it`, `test`. @param {ts.Expression} callee */
 function calleeRoot(callee) {
@@ -207,7 +160,7 @@ export function stringsTokenCompare(oldText, newText, { file, prefixes = [] }) {
     ...referenceChanges(before.commentTexts, after.commentTexts, prefixes),
   ];
   if (before.tokens.length !== after.tokens.length)
-    return { differences: [lengthDifference(before.tokens, after.tokens, 'tokens'), ...directives], pairs: [] };
+    return { differences: [lengthDifference(before.tokens, after.tokens), ...directives], pairs: [] };
   /** @type {string[]} */
   const differences = [];
   /** @type {[string, string][]} */
@@ -288,8 +241,8 @@ function isTestName(node) {
  * @param {string} text
  * @param {{ file: string, testNames?: boolean }} options
  */
-function lex(text, { file, testNames = false }) {
-  const source = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true, scriptKind(file));
+export function lex(text, { file, testNames = false }) {
+  const source = parse(file, text);
   const lineOf = (/** @type {number} */ pos) => source.getLineAndCharacterOfPosition(pos).line + 1;
   /** @type {Token[]} */
   const tokens = [];
@@ -301,8 +254,8 @@ function lex(text, { file, testNames = false }) {
   const commentTexts = [];
   /** @type {string[]} */
   const tags = [];
-  /** @type {Set<number>} */
-  const seen = new Set();
+  /** @type {Map<number, ts.TextRange>} */
+  const seen = new Map();
   /**
    * The directive comments before position `pos`, each tied to the index of the token that follows it, so moving a
    * directive to other code is a change, not a translation.
@@ -314,7 +267,7 @@ function lex(text, { file, testNames = false }) {
       ...(ts.getLeadingCommentRanges(text, pos) ?? []),
     ]) {
       if (seen.has(range.pos)) continue;
-      seen.add(range.pos);
+      seen.set(range.pos, range);
       const raw = text.slice(range.pos, range.end);
       const body = raw.startsWith('//') ? raw.slice(2) : raw.slice(2, -2);
       commentTexts.push(body);
@@ -324,8 +277,7 @@ function lex(text, { file, testNames = false }) {
     }
   };
   /** A boundary marker of a template expression in a test name. @param {string} text @param {number} pos */
-  const marker = (text, pos) =>
-    tokens.push({ text, line: lineOf(pos), identifier: false, property: false, shorthand: false });
+  const marker = (text, pos) => tokens.push({ text, line: lineOf(pos) });
   /** @param {ts.Node} node */
   const visit = (node) => {
     if (testNames && isTestName(node)) {
@@ -348,28 +300,25 @@ function lex(text, { file, testNames = false }) {
     if (SKIPPED_LEAVES.has(node.kind)) return;
     const value = ts.isJsxText(node) ? jsxText(node.text) : node.getText(source);
     if (value === '') return;
-    const identifier = ts.isIdentifier(node);
     tokens.push({
       text: value,
       line: lineOf(node.getStart(source)),
-      identifier,
-      property: identifier && isProperty(node),
-      shorthand: identifier && isShorthand(node),
       literal: literalOf(node, value),
       kind: node.kind,
     });
   };
   visit(source);
-  return { tokens, directives, commentTexts, tags };
+  const ranges = [...seen.values()].sort((a, b) => a.pos - b.pos);
+  return { tokens, directives, commentTexts, tags, comments: ranges };
 }
 
-/** @param {readonly Token[]} before @param {readonly Token[]} after @param {string} prefix */
-function lengthDifference(before, after, prefix) {
+/** @param {readonly Token[]} before @param {readonly Token[]} after */
+function lengthDifference(before, after) {
   const index = before.findIndex((token, i) => token.text !== after[i]?.text);
   const at = index === -1 ? Math.min(before.length, after.length) : index;
   const old = before[at];
   const next = after[at];
-  return `${prefix}: ${String(before.length)} -> ${String(after.length)} tokens; first change at line ${String(old?.line ?? next?.line ?? 0)}: ${JSON.stringify(old?.text ?? '')} -> ${JSON.stringify(next?.text ?? '')}`;
+  return `tokens: ${String(before.length)} ->${String(after.length)} tokens; first change at line ${String(old?.line ?? next?.line ?? 0)}: ${JSON.stringify(old?.text ?? '')} -> ${JSON.stringify(next?.text ?? '')}`;
 }
 
 /** A whole R-id inside a token (string, template, regex or JSX text; an identifier holds no hyphen). */
@@ -397,8 +346,7 @@ export function tokenCompare(oldText, newText, options) {
   const after = lex(newText, options);
   /** @type {string[]} */
   const differences = [];
-  if (before.tokens.length !== after.tokens.length)
-    differences.push(lengthDifference(before.tokens, after.tokens, 'tokens'));
+  if (before.tokens.length !== after.tokens.length) differences.push(lengthDifference(before.tokens, after.tokens));
   else
     before.tokens.forEach((token, index) => {
       const next = after.tokens[index];
@@ -425,44 +373,4 @@ function tagChanges(before, after) {
   return Array.from({ length: Math.max(before.length, after.length) }, (_, i) => [before[i] ?? '', after[i] ?? ''])
     .filter(([old, next]) => old !== next)
     .map(([old, next]) => `JSDoc tag changed: ${JSON.stringify(old)} -> ${JSON.stringify(next)}`);
-}
-
-/**
- * A5: `rename: …` for every token change that is not a mapped identifier rename, and for every mapped identifier that
- * was left unchanged.
- * @param {string} oldText
- * @param {string} newText
- * @param {{ file: string, entries: readonly Entry[] }} options
- * @returns {string[]}
- */
-export function renameCompare(oldText, newText, { file, entries }) {
-  /** @type {Map<string, string>} */
-  const map = new Map(
-    entries
-      .filter((entry) => entry.kind === 'identifier' && entry.scope === file)
-      .map((entry) => [entry.old, entry.new]),
-  );
-  const before = lex(oldText, { file }).tokens;
-  const after = lex(newText, { file }).tokens;
-  if (before.length !== after.length) return [lengthDifference(before, after, 'rename')];
-  return before.flatMap((token, index) => {
-    const next = after[index];
-    if (next === undefined) return [];
-    // A mapped shorthand is red whatever happens to it: expanding it to `old: old` first (under `none`) leaves the
-    // rename commit only the value side to change, which A5 can check.
-    if (token.shorthand && map.has(token.text))
-      return [
-        `rename: line ${String(next.line)}: shorthand ${JSON.stringify(token.text)} is a property and a reference; expand it to ${JSON.stringify(`${token.text}: ${token.text}`)} in a commit of its own first`,
-      ];
-    const mapped = token.identifier && !token.property ? map.get(token.text) : undefined;
-    if (mapped !== undefined && next.text !== mapped)
-      return [
-        `rename: line ${String(next.line)}: ${JSON.stringify(token.text)} must become ${JSON.stringify(mapped)}, not ${JSON.stringify(next.text)}`,
-      ];
-    if (mapped === undefined && token.text !== next.text)
-      return [
-        `rename: line ${String(next.line)}: ${JSON.stringify(token.text)} -> ${JSON.stringify(next.text)} is not a mapped identifier rename in ${file}`,
-      ];
-    return [];
-  });
 }

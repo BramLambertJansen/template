@@ -25,8 +25,8 @@ and flag a few English ones, and they were taken before #1927, which gives the l
   milliseconds; `tabel` in `test/security/resources.ts` has 9 references in 5 files.
 - 614 exported names and properties are Dutch; 206 of them also occur as a whole string or as a JSON or YAML key, 52 of
   those in files for apps. Typecheck does not see such a reader.
-- A check on new Dutch names, replayed on the last 120 merges, finds 21 PRs. The only false alarms are `en` (the locale in
-  `validationTextsEn`) and `op` (operation).
+- A check on new Dutch names, replayed on the last 120 merges, finds 12 PRs that gain more Dutch names in a file than
+  they lose (the rule for texts, ADR 0132). The only false alarms were `en` (the locale in `validationTextsEn`) and `op`.
 - An app registers resources in `test/security/app/resources.ts` with the Dutch fields and values of
   `test/security/resources.ts`; `scripts/kit/new-resource.mjs` holds those fields as text and prints them as a change
   to take over; it does not write that file.
@@ -129,6 +129,8 @@ Rules of part A:
    - **Properties** (key, access, destructuring key, JSX attribute), which are often declared in another file: within one
      file an old name gets one new name, and two old names never get the same new name. An old name may also stay in
      places, because another type can have it. So a swap (`{ van, tot }` to `{ from, to }` with `x.van` to `x.to`) is red.
+   - A property or an imported name never takes a name that the same file renames away (`a` to `b` while `b` changes too):
+     two names of another file that trade places would pass typecheck. A real chain goes in two commits.
    - A shorthand is a variable and a property, each under its own rule: `{ naam }` becomes `{ name }`, `{ naam: name }`
      or `{ name: naam }`.
    - In a comment a whole word may change only as a pair that the code of the same run renames (types in JSDoc are code
@@ -166,6 +168,7 @@ Visible text:
 - `rename: line <n>: "<new>" does not point to the declaration of "<old>"`
 - `rename: line <n>: property "<old>" becomes both "<new>" and "<other>"`
 - `rename: line <n>: properties "<old>" and "<other>" both become "<new>"`
+- `rename: line <n>: "<old>" takes the name "<new>", which this file renames away`
 - `rename: line <n>: comment changed beyond a renamed name: "<old>" -> "<new>"`
 - `rename-identifiers: no declaration "<old>" in <in>`
 - `edit by hand: <file>:<line>: <new line>`
@@ -188,11 +191,11 @@ Part A
 - **english-conversion-identifiers/AC-6** — Given a temporary repository with a TypeScript and a `.mjs` module that
   export a Dutch name and importers of both, when the tool runs with a list, then every declaration under `in`, every
   reference, import and JSDoc name has the new name without an `as` alias, an entry with `old` equal to `new` keeps its
-  name, `check:invariance` on the commit is green and typecheck passes. Test: `test/scripts/rename-identifiers.test.ts` (new)
+  name, `check:invariance` on the commit is green and typecheck passes. Test: `test/scripts/rename-identifiers.test.ts`
 - **english-conversion-identifiers/AC-7** — Given the same repository, when an entry has no declaration, or a new name
   makes A5 red in any file, then the tool exits 1, names it and writes no file; `--dry-run` writes no file either; an
   edit under `.claude/` or `test/setup/` is printed with its new line and not written, while the
-  other files are, and with the printed lines put in, `check:invariance` on the commit is green. Test: `test/scripts/rename-identifiers.test.ts` (new)
+  other files are, and with the printed lines put in, `check:invariance` on the commit is green. Test: `test/scripts/rename-identifiers.test.ts`
 - **english-conversion-identifiers/AC-8** — Given a branch, when `pnpm check:language` runs on a pull request, then a file
   that gains a Dutch name of its own (rule 4) is red with file and line, also in a test file, and also when its word is
   only in the list `names`, which makes no text red; a name that moved from
@@ -202,15 +205,16 @@ Part A
   keeps the old name, when the new name is caught by another declaration in scope, or when a global changes, then A5 is
   red; the same new name in two separate functions is green. Test: `test/scripts/invariance-rename.test.ts`
 - **english-conversion-identifiers/AC-37** — Given a `rename` commit, when `{ van, tot }` becomes `{ from, to }` and one
-  access `x.van` becomes `x.to`, or when two old property names become one new name in a file, then A5 is red. Test:
+  access `x.van` becomes `x.to`, or when two old property names become one new name in a file, or when two imported names or two properties of a type from
+  another file trade places everywhere in a file, then A5 is red. Test:
   `test/scripts/invariance-rename.test.ts`
 - **english-conversion-identifiers/AC-33** — Given a renamed export, a renamed property and a `value`, when the tool runs,
   then its list names each kind of place of rule 3, with an object that holds the old optional field and is spread into the
-  renamed type, and not a local variable with the same name. Test: `test/scripts/rename-identifiers.test.ts` (new)
+  renamed type, and not a local variable with the same name. Test: `test/scripts/rename-identifiers.test.ts`
 - **english-conversion-identifiers/AC-38** — Given a frozen fixture of places in this repository, made before the tool with
   `git grep -w` on the 52 names of Goal (the fixture lists them) and on the fields of D6, and read by hand, with at least
   one place per name or the reason why it has none, when the tool lists the places on the source lines in that fixture, then each item is found as an entry of its own (for `other
-  declaration`: the line of its file with the same count), or stands in the list of exceptions in the test with a reason. Test: `test/scripts/rename-identifiers-places.test.ts` (new)
+  declaration`: the line of its file with the same count), or stands in the list of exceptions in the test with a reason. Test: `test/scripts/rename-identifiers-places.test.ts`
 - **english-conversion-identifiers/AC-34** — Given a file that loses three Dutch names and gains one Dutch comment, when
   `check:language` runs, then the comment is red. Test: `test/scripts/check-language.test.ts`
 - **english-conversion-identifiers/AC-35** — Given a range with `rename` commits, when `check:invariance` runs with

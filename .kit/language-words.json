@@ -243,6 +243,7 @@
     "rood",
     "groen"
   ],
+  "names": ["antwoord", "zend", "invoer", "actie", "klasse", "rij", "afronden"],
   "english": [
     "the",
     "a",

@@ -1,8 +1,8 @@
-// `pnpm check:invariance <base>..<head> [--require-trailer] [--one-kind]` (spec english-conversion-tools, deel C;
+// `pnpm check:invariance <base>..<head> [--require-trailer] [--one-kind] [--names]` (spec english-conversion-tools, deel C;
 // ADR 0116, criteria A2, A4, A5, B1, B2, P2). Checks every commit of a range against its `Invariance:` trailer, so a
 // mechanical conversion commit is proven to change nothing but what its kind allows:
 //   strings → A4 with the text of literals free and their references kept (spec english-conversion-strings, part A);
-//   comments → A4 (code, and `.sql`, `#`, `.css` and `.html` files: spec english-conversion-comments, part A); test-names → A4 with test names as comments; rename → A5; docs → B1 and B2; paths → only pure
+//   comments → A4 (code, and `.sql`, `#`, `.css` and `.html` files: spec english-conversion-comments, part A); test-names → A4 with test names as comments; rename → A5, the names read from the diff (spec english-conversion-identifiers), listed with `--names`; docs → B1 and B2; paths → only pure
 //   renames (100 % similarity) of a `file` entry of .kit/rename-map.json; none → no content check.
 // A2 runs on every run (below) that touches a test file, whatever the trailer; only a loss is red, growth is a note that
 // never changes the exit code (AC-33, AC-34). A file type without a check under a kind with
@@ -15,12 +15,12 @@ import { spawnSync } from 'node:child_process';
 import {
   bucketCompare,
   fileCommentCompare,
-  renameCompare,
   structureCompare,
   testInventory,
   testInventoryGrowth,
   tokenCompare,
 } from './invariance-checks.mjs';
+import { analyzeRename, judgeRename, nameList, pairsOf } from './invariance-rename.mjs';
 import { scriptNames, stringsCompare } from './invariance-strings.mjs';
 import { readRenameMap } from './rename-map.mjs';
 
@@ -30,7 +30,8 @@ const TEST = /\.(?:test|spec)\.(?:ts|tsx|mts|cts|js|jsx|mjs|cjs)$/;
 
 /** @typedef {import('./rename-map.mjs').Entry} Entry */
 /** @typedef {{ status: string, from: string, to: string }} Change */
-/** @typedef {{ lines: string[], notes: string[], usage: boolean }} Report */
+/** @typedef {import('./invariance-rename.mjs').Analysis} Analysis */
+/** @typedef {{ lines: string[], notes: string[], usage: boolean, renamed: Analysis[] }} Report */
 /** @typedef {{ sha: string, kind: string | null, merge: boolean }} Commit */
 /** @typedef {{ from: string, to: string, short: string, kind: string | null, entries: readonly Entry[], scripts: readonly string[] }} Run */
 
@@ -105,6 +106,7 @@ function mergeChangesFiles(sha) {
 
 /**
  * The content check of one file under one kind: `[check, differences]` pairs, or null for a file type without a check.
+ * A code file of the kind `rename` is judged apart (runReport).
  * @param {string} kind
  * @param {Change} change
  * @param {{ before: string, after: string, entries: readonly Entry[], scripts: readonly string[] }} texts
@@ -129,8 +131,7 @@ function contentCheck(kind, change, { before, after, entries, scripts }) {
     const differences = stringsCompare(before, after, { file, prefixes, scripts });
     return differences === null ? null : [['A4', differences]];
   }
-  if (!CODE.test(file)) return null;
-  if (kind === 'rename') return [['A5', renameCompare(before, after, { file, entries })]];
+  if (!CODE.test(file) || kind === 'rename') return null;
   const references = kind === 'comments';
   return [['A4', tokenCompare(before, after, { file, testNames: kind === 'test-names', prefixes, references })]];
 }
@@ -143,16 +144,23 @@ function pureMappedRename(change, entries) {
   );
 }
 
+/** The old and the new text of a changed file of a run. @param {Run} run @param {Change} change */
+const textsOf = ({ from, to }, change) => ({
+  before: change.status.startsWith('A') ? '' : blob(from, change.from),
+  after: change.status.startsWith('D') ? '' : blob(to, change.to),
+});
+
 /**
- * The output lines of one file of one run; A2 growth goes to `notes`, never to the lines.
+ * The output lines of one file of one run; A2 growth goes to `notes`, never to the lines. The A5 lines of a `rename`
+ * run are not among them (renameLines).
  * @param {Run} run
  * @param {Change} change
  * @param {string[]} notes
  * @returns {string[]}
  */
-function fileLines({ from, to, short, kind, entries, scripts }, change, notes) {
-  const before = change.status.startsWith('A') ? '' : blob(from, change.from);
-  const after = change.status.startsWith('D') ? '' : blob(to, change.to);
+function fileLines(run, change, notes) {
+  const { short, kind, entries, scripts } = run;
+  const { before, after } = textsOf(run, change);
   /** @type {string[]} */
   const lines = [];
   if (TEST.test(change.to) && !change.status.startsWith('A')) {
@@ -169,6 +177,7 @@ function fileLines({ from, to, short, kind, entries, scripts }, change, notes) {
     if (!pureMappedRename(change, entries)) lines.push(`${short} ${change.to} paths: not a pure mapped rename`);
     return lines;
   }
+  if (kind === 'rename' && CODE.test(change.to)) return lines;
   const checks = contentCheck(kind, change, { before, after, entries, scripts });
   if (checks === null) return [...lines, `${short} ${change.to} ${kind}: no check for this file type`];
   for (const [check, differences] of checks)
@@ -186,17 +195,33 @@ function parentCount(sha) {
  * the lines carry the short SHA of the last commit.
  * @param {readonly string[]} shas
  * @param {{ kind: string | null, entries: readonly Entry[], scripts: readonly string[] }} context
- * @param {string[]} notes
- * @returns {{ lines: string[], usage: boolean }}
+ * @param {Report} report gets the lines, the notes and the analyses of renamed files
  */
-function runReport(shas, { kind, entries, scripts }, notes) {
+async function runReport(shas, { kind, entries, scripts }, report) {
   const first = shas[0] ?? '';
   const to = shas.at(-1) ?? first;
   const changed = changes(`${first}^`, to);
-  if (changed === null)
-    return { lines: [`check:invariance: cannot read the parent of ${first.slice(0, 7)}`], usage: true };
+  if (changed === null) {
+    report.lines.push(`check:invariance: cannot read the parent of ${first.slice(0, 7)}`);
+    report.usage = true;
+    return;
+  }
   const run = { from: `${first}^`, to, short: to.slice(0, 7), kind, entries, scripts };
-  return { lines: changed.flatMap((change) => fileLines(run, change, notes)), usage: false };
+  const renamed = changed
+    .filter((change) => kind === 'rename' && CODE.test(change.to))
+    .map((change) => {
+      const { before, after } = textsOf(run, change);
+      return analyzeRename(before, after, change.to);
+    });
+  // A comment may follow a name that any file of the run renames.
+  const pairs = pairsOf(renamed);
+  for (const change of changed) {
+    report.lines.push(...fileLines(run, change, report.notes));
+    const analysis = renamed.find((item) => item.file === change.to);
+    const differences = analysis === undefined ? [] : await judgeRename(analysis, pairs);
+    report.lines.push(...differences.map((d) => `${run.short} ${change.to} A5: ${d}`));
+  }
+  report.renamed.push(...renamed);
 }
 
 /**
@@ -305,32 +330,34 @@ function addTo(report, part) {
 }
 
 /**
- * Checks a range; returns the output lines, A2 and merge recovery notes (never red) and whether a usage error occurred.
+ * Checks a range; returns the output lines, A2 and merge recovery notes (never red), the analyses of renamed files and
+ * whether a usage error occurred.
  * @param {string} range
  * @param {{ requireTrailer: boolean, oneKind: boolean, entries: readonly Entry[], scripts?: readonly string[] }} options
- * @returns {Report}
+ * @returns {Promise<Report>}
  */
-export function checkRange(range, { requireTrailer, oneKind, entries, scripts = [] }) {
+export async function checkRange(range, { requireTrailer, oneKind, entries, scripts = [] }) {
   // First-parent only: the commits a merge brings in from the base are not this branch's work (AC-31).
   const list = git(['rev-list', '--first-parent', '--reverse', range]);
-  if (!list.ok) return { lines: [`check:invariance: cannot read range ${range}`], notes: [], usage: true };
+  if (!list.ok) return { lines: [`check:invariance: cannot read range ${range}`], notes: [], usage: true, renamed: [] };
   /** @type {Report} */
-  const report = { lines: [], notes: [], usage: false };
+  const report = { lines: [], notes: [], usage: false, renamed: [] };
   /** @type {string[]} */
   const kinds = [];
   /** @type {{ kind: string | null, shas: string[] } | null} */
   let run = null;
-  const flush = () => {
+  const flush = async () => {
     if (run === null) return;
-    addTo(report, runReport(run.shas, { kind: run.kind, entries, scripts }, report.notes));
+    const { kind, shas } = run;
     run = null;
+    await runReport(shas, { kind, entries, scripts }, report);
   };
   const commits = list.out.split('\n').filter(Boolean);
   const tip = commits.at(-1);
   for (const sha of commits) {
     const commit = classify(sha);
     if (!('kind' in commit)) {
-      flush();
+      await flush();
       addTo(
         report,
         'merge' in commit
@@ -343,16 +370,33 @@ export function checkRange(range, { requireTrailer, oneKind, entries, scripts = 
     if (commit.kind !== null && commit.kind !== 'none' && !kinds.includes(commit.kind)) kinds.push(commit.kind);
     if (run !== null && run.kind === commit.kind) run.shas.push(sha);
     else {
-      flush();
+      await flush();
       run = { kind: commit.kind, shas: [sha] };
     }
   }
-  flush();
+  await flush();
   if (oneKind && kinds.length > 1) report.lines.push(`one invariance kind per PR: ${kinds.join(', ')}`);
   return report;
 }
 
-const OPTIONS = Object.freeze(['--require-trailer', '--one-kind']);
+const OPTIONS = Object.freeze(['--require-trailer', '--one-kind', '--names']);
+
+/** Checks the range, prints the report and sets the exit code. @param {string} range @param {readonly string[]} args */
+async function printRange(range, args) {
+  const map = readRenameMap(process.cwd());
+  const { lines, notes, usage, renamed } = await checkRange(range, {
+    requireTrailer: args.includes('--require-trailer'),
+    oneKind: args.includes('--one-kind'),
+    entries: 'error' in map ? [] : map.entries,
+    scripts: scriptNames(git(['rev-parse', '--show-toplevel']).out.trim() || process.cwd()),
+  });
+  if (args.includes('--names')) for (const line of nameList(renamed)) console.info(line);
+  for (const note of notes) console.info(note);
+  for (const line of lines) console.error(line);
+  if (usage) process.exitCode = 2;
+  else if (lines.length > 0) process.exitCode = 1;
+  else console.info('✓ check:invariance: every commit keeps what its Invariance trailer names');
+}
 
 if (import.meta.main) {
   const args = process.argv.slice(2);
@@ -364,20 +408,7 @@ if (import.meta.main) {
     console.error(`check:invariance: unknown option ${unknown}`);
     process.exitCode = 2;
   } else if (range === undefined || positional.length > 1 || !range.includes('..')) {
-    console.error('usage: node scripts/kit/invariance.mjs <base>..<head> [--require-trailer] [--one-kind]');
+    console.error('usage: node scripts/kit/invariance.mjs <base>..<head> [--require-trailer] [--one-kind] [--names]');
     process.exitCode = 2;
-  } else {
-    const map = readRenameMap(process.cwd());
-    const { lines, notes, usage } = checkRange(range, {
-      requireTrailer: args.includes('--require-trailer'),
-      oneKind: args.includes('--one-kind'),
-      entries: 'error' in map ? [] : map.entries,
-      scripts: scriptNames(git(['rev-parse', '--show-toplevel']).out.trim() || process.cwd()),
-    });
-    for (const note of notes) console.info(note);
-    for (const line of lines) console.error(line);
-    if (usage) process.exitCode = 2;
-    else if (lines.length > 0) process.exitCode = 1;
-    else console.info('✓ check:invariance: every commit keeps what its Invariance trailer names');
-  }
+  } else await printRange(range, args);
 }
