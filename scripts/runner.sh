@@ -266,9 +266,16 @@ compose() { "${COMPOSE[@]}" "$@"; }
 # Pull images first, every attempt bounded: a hanging pull (seen on mcr.microsoft.com) otherwise ate up the whole
 # timeout of gate:slow and ended as "cancelled" without a cause. A healthy pull takes well under a minute in CI.
 pull_images() {
-  local attempt
+  local attempt status
   for attempt in 1 2 3; do
-    if timeout --kill-after=10s 300 "${COMPOSE[@]}" pull --ignore-buildable --include-deps "${services[@]}"; then return 0; fi
+    status=0
+    timeout --kill-after=10s 300 "${COMPOSE[@]}" pull --ignore-buildable --include-deps "${services[@]}" || status=$?
+    if (( status == 0 )); then return 0; fi
+    # A pull that hung (124, or 137 after the kill) had a docker to talk to; one that failed by itself may have none.
+    if (( status != 124 && status != 137 )) && ! timeout --kill-after=10s 30 docker info >/dev/null 2>&1; then
+      printf '✗ docker cannot be reached: not installed, not running, or no access. Fix that, or push and let CI run it.\n' >&2
+      exit 1
+    fi
     printf '✗ pulling images: attempt %s of 3 failed or hung longer than 300 s.\n' "$attempt" >&2
   done
   printf '✗ pulling images failed after 3 attempts; the registry is slow or unreachable. Run the job again later.\n' >&2
