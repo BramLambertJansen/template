@@ -219,8 +219,8 @@ importers:
         specifier: 1.94.0
         version: 1.94.0(@types/react@19.3.4)(react@19.3.1)
       nodemailer:
-        specifier: 10.6.9
-        version: 10.6.9
+        specifier: 11.1.0
+        version: 11.1.0
       pg:
         specifier: 8.23.1
         version: 8.23.1
@@ -2188,8 +2188,8 @@ packages:
     resolution: {integrity: sha512-kQK9LGGFiHtrWiNhZtA7Qbw17AQz+dmsEKODRIVTXA9+e5MS/2gZEBhYJt13GrAz5/IOZKddH/0Z3TP/Zgo+yw==}
     engines: {node: '>=18'}
 
-  nodemailer@10.6.9:
-    resolution: {integrity: sha512-EtKPeK2V22g11Uq7WjjBNB1QRPvtBTTC7/2YWvBO/yWEzqU+Ra6cHImMceP80a01tNWnTXFF8PJ8LAvUq2joLg==}
+  nodemailer@11.1.0:
+    resolution: {integrity: sha512-Bg69Z1Pb+k6fYoeoyJsNLmRWflW+sINpDq8+Ad5QDyEOT32qk/NpH6elDIqkrcEe7PHLrlRN+RJZp6z0nDFN0w==}
     engines: {node: '>=20.0.0'}
 
   obug@3.0.0:
@@ -4321,7 +4321,7 @@ snapshots:
 
   node-releases@2.0.57: {}
 
-  nodemailer@10.6.9: {}
+  nodemailer@11.1.0: {}
 
   obug@3.0.0: {}
 
