@@ -1,6 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { expect, test } from 'vitest';
+import { expectAbsent } from '../support/absence';
 
 // Brief of ticket 83: the shared skill `dependency-vetting` and what points to it. The title of a test is its "Done when"
 // line. Whether the text works shows in the trial tasks (plugins/evals/dependency-vetting/tasks.md).
@@ -69,6 +70,18 @@ test('dependency-vetting: nothing is installed or run before the yes of the owne
   expect(section('4. Advice')).toMatch(/ask one yes.*and wait/);
   expect(section('When')).toMatch(/Also for one run/);
   expect(section('After the yes')).toMatch(/holds for this name and version/);
+});
+
+test('intake/AC-14: one line of "4. Advice" shows the whole advice with the question, and asks no separate question', () => {
+  const TEXT =
+    'Then ask one yes and wait. The whole advice and the question stand together, inside the question prompt or in your last message: text before a tool call reaches the user only as a summary.';
+  const advice = section('4. Advice');
+  const line = advice.split('\n').find((candidate) => candidate.includes(TEXT)) ?? '';
+
+  expect(line).toContain(TEXT);
+  expect(line).toContain('a yes on the card alone is no yes on the package');
+  expect(line).toContain('Without the owner there is no yes');
+  expectAbsent(advice, /separate question/i, { recognizes: ['a separate question'] });
 });
 
 test('dependency-vetting: a request that names the package is not that yes', () => {
