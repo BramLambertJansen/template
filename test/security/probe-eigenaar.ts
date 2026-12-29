@@ -8,7 +8,7 @@ import { AppError } from '../../src/core/api/errors.ts';
 import { createApp, type App, type AppConfig } from '../../src/core/api/http/create-app.ts';
 import { createFileService } from '../../src/core/api/storage/index.ts';
 import { containsPattern, decodeListCursor } from '../../src/core/api/route/list-query.ts';
-import { decodeCursor, encodeCursor, pageSchema } from '../../src/core/shared/cursor.ts';
+import { decodeCursor, encodeCursor, listCursorTimestamp, pageSchema } from '../../src/core/shared/cursor.ts';
 import {
   DEFAULT_PAGE_SIZE,
   MAX_CURSOR_LENGTH,
@@ -217,7 +217,7 @@ const genLijst = defineRoute(
   }),
   async ({ tx, input }) => {
     const { sort, q, limit } = input;
-    const van = decodeListCursor(genSearch, input, [z.iso.datetime({ offset: true }), z.uuid()]);
+    const van = decodeListCursor(genSearch, input, [listCursorTimestamp, z.uuid()]);
     const aflopend = sort === 'newest';
     const operator = aflopend ? sql`<` : sql`>`;
     const na =

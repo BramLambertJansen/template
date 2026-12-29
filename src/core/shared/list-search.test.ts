@@ -132,7 +132,7 @@ describe('defineListSearch: contract and reserved keys', () => {
   });
 });
 
-test('a NUL in q is refused by the API and dropped by the web', () => {
+test('a NUL in q is refused by the API and dropped by the web (lijstpagina/AC-25)', () => {
   const input = { q: 'a\u0000da', rol: 'admin' };
 
   expect.soft(() => search.api.parse(input)).toThrow(z.ZodError);

@@ -208,7 +208,7 @@ describe('files/AC-7: the whole flow against the real stack', { timeout: LANG },
 });
 
 test(
-  'the files list answers VALIDATION, not 500, for a NUL in q and for a forged cursor',
+  'the files list answers VALIDATION, not 500, for a NUL in q and for a forged cursor (lijstpagina/AC-25)',
   { timeout: LANG },
   async () => {
     const user = await newUser();

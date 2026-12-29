@@ -100,13 +100,13 @@ cursor contract (`src/core/shared/cursor.ts`) and `Table`; first on `/admin/acco
   - Use `listCursorTimestamp` (`src/core/shared/cursor.ts`) for timestamp keys. It accepts ISO datetime strings with `Z` or a numeric offset below 16 hours
     in absolute value, forbids year zero, and caps the length at `MAX_TIMESTAMP_LENGTH`. It preserves the input string and microseconds.
   - `src/core/api/account/accounts.ts` uses both and loses `after()`, `containsPattern()` and the import of `decodeCursor`. Behaviour and error codes of
-    `GET /api/accounts` stay the same, and `src/core/api/account/accounts-cursor.test.ts` stays green unchanged.
+    `GET /api/accounts` stay the same (AC-25 came later), and `src/core/api/account/accounts-cursor.test.ts` stays green unchanged.
   - **Rail `lijstquery`** (ESLint, `eslint.config.js`, fixtures in `test/rails/eslint.test.ts`; R-DOC-02) applies in `src/api/**/*.ts` outside tests
     (`TESTS` in `eslint.config.js`). Each of these forms gives an error:
     1. An import, re-export (`export { … } from`, `export * from`) or `import()` of a source that matches
        `/(^#core|core)[/]shared[/]cursor[.]ts$/` (alias or relative path). That applies with a named specifier `decodeCursor` or `encodeCursor`,
        with a namespace specifier (`import * as`), with a default specifier, and always for `export *` and `import()`.
-       Named imports of `pageSchema`, `pageQuery` and `maxCursorLength` are allowed.
+       Named imports of `pageSchema`, `pageQuery`, `maxCursorLength` and `listCursorTimestamp` are allowed.
     2. A regex literal whose pattern contains both `%` and `_`.
     3. `RegExp(…)` or `new RegExp(…)` with as first argument a string literal, or a template literal without expressions, that contains both `%`
        and `_`.
@@ -127,7 +127,7 @@ cursor contract (`src/core/shared/cursor.ts`) and `Table`; first on `/admin/acco
 
     State before the build PR: outside `src/api/routes/accounts.ts` (withdrawn) there was in `src/api` (without tests) no `.replace` or `.replaceAll` and no regex
     with `%` and `_`, and outside tests only `accounts.ts` imported from `#core/shared/cursor.ts`. After the build PR no file
-    in `src/api` does that any more.
+    in `src/api` does that any more (since AC-25 a route imports `listCursorTimestamp` from it).
     Also not covered: a template literal as the second argument of `.replace` with a `\` in a third or later fixed part, and an import with a
     string name (`import { 'decodeCursor' as d } from …`).
     `src/core/api/account/accounts-cursor.test.ts` imports `encodeCursor` from that file, but as a test falls outside the rail.
@@ -277,6 +277,10 @@ n/a — built before this heading was in the template; the shape follows `docs/g
   `sort` the API gives `400` with `VALIDATION`, and a cursor made with the old sort name `nieuwste` also gives `VALIDATION` with `sort=newest`
   (hard switch, OV-10). A web URL with `sort=naam-az` falls back to the default sorting: `accountsSearch.web` then gives no
   `sort`. Test: `test/api/accounts-english-sorts.int.test.ts`
+- **lijstpagina/AC-25** — Given a `q` with NUL, a cursor with NUL in a text key, or a cursor timestamp that Postgres refuses (year 0000,
+  an offset of 16 hours or more) or that is longer than `MAX_TIMESTAMP_LENGTH`, then the list answers `VALIDATION` (400) and no query
+  runs; on the web the `q` is dropped. A timestamp as the database writes it comes back unchanged, with its microseconds. Test: `src/core/api/route/list-query.test.ts`,
+  `src/core/shared/list-search.test.ts`, `test/api/files.int.test.ts`, `test/api/accounts-cursor-validation.int.test.ts`
 
 ## Edge cases
 

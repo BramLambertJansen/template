@@ -51,7 +51,7 @@ test.each(['newest', 'oldest'])('pagination with %s keeps microseconds without l
   expect(new Set([...first.items, ...second.items].map((row) => row.id)).size).toBe(26);
 });
 
-test('the accounts list answers VALIDATION, not 500, for a NUL in the name cursor and for a forged time cursor', async () => {
+test('the accounts list answers VALIDATION, not 500, for a NUL in the name cursor and for a forged time cursor (lijstpagina/AC-25)', async () => {
   const admin = await t.account('admin');
   await t.enableTotp(admin.browser);
 

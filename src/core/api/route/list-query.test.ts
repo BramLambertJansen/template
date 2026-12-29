@@ -152,7 +152,7 @@ describe('decodeListCursor: bugs come out visibly (lijstpagina/AC-20)', () => {
   });
 });
 
-test('a cursor with a NUL in a text key gives VALIDATION', () => {
+test('a cursor with a NUL in a text key gives VALIDATION (lijstpagina/AC-25)', () => {
   const cursor = search.encodeCursor('name-asc', ['a\u0000da', ID]);
 
   expectValidation(thrownBy(() => decodeListCursor(search, inputFor('name-asc', cursor), [z.string(), z.string()])));
@@ -166,11 +166,14 @@ test.each([
   '2026-01-02T03:04:05-16:00',
   '2026-01-02T03:04:05+23:59',
   `2026-01-02T03:04:05.${'1'.repeat(MAX_TIMESTAMP_LENGTH)}Z`,
-])('a cursor timestamp that Postgres cannot hold gives VALIDATION', (timestamp) => {
-  const cursor = search.encodeCursor('newest', [timestamp, ID]);
+])(
+  'a cursor timestamp that Postgres cannot hold, or that is too long, gives VALIDATION (lijstpagina/AC-25)',
+  (timestamp) => {
+    const cursor = search.encodeCursor('newest', [timestamp, ID]);
 
-  expectValidation(thrownBy(() => decodeListCursor(search, inputFor('newest', cursor), timestampParts)));
-});
+    expectValidation(thrownBy(() => decodeListCursor(search, inputFor('newest', cursor), timestampParts)));
+  },
+);
 
 test.each([
   TIME,
@@ -178,7 +181,7 @@ test.each([
   '2026-01-02T03:04:05+05:30',
   '2026-01-02T03:04:05-15:59',
   '2026-01-02T03:04:05Z',
-])('a cursor timestamp from the database is accepted unchanged', (timestamp) => {
+])('a cursor timestamp from the database is accepted unchanged (lijstpagina/AC-25)', (timestamp) => {
   const cursor = search.encodeCursor('newest', [timestamp, ID]);
 
   expect(decodeListCursor(search, inputFor('newest', cursor), timestampParts)).toStrictEqual([timestamp, ID]);
