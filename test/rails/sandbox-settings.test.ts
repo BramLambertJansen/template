@@ -4,8 +4,9 @@ import { expect, test } from 'vitest';
 
 // The deny rule on `*secret*` also becomes sandbox `denyRead`, and the sandbox masks every file that matches. Over the
 // whole repo (`./**/*secret*`) that also hit node_modules (better-auth `secret-utils.mjs`, jose `generate_secret.js`):
-// typed lint, unit tests and the pre-push hook failed only in the sandbox. `allowRead` cannot reopen that (a more
-// specific refusal wins). Hence one rule per tracked directory, and this test fails as soon as a tracked directory is
+// typed lint, unit tests and the pre-push hook failed only in the sandbox. An `allowRead` with the folder does not reopen
+// a package (the refusal wins); one with a pattern does (measured 2026-12-29, Claude Code 2.1.358, Linux). The template
+// keeps one rule per tracked directory, and this test fails as soon as a tracked directory is
 // not covered: so the protection is not narrower than before the change (docs/reviews/2026-10-13-wrijving.md, S-2).
 // The root rule is `/*secret*`: `./*secret*` is a bare file name and, for the built-in file tools, matches at any depth,
 // so also in node_modules; a single `/` anchors to the project root and `*` does not cross `/`
@@ -15,6 +16,8 @@ import { expect, test } from 'vitest';
 // In the sandbox a bare name such as `.env` reaches only the folder in which the session starts (measured 2026-12-28,
 // Claude Code 2.1.358, Linux). Hence also `**/.env` and `**/.env.*` (AC-15), and an `allowRead` for `.env.example` in
 // every folder (AC-16).
+// The app starter keeps the refusal over the whole project and reopens `*secret*` below `node_modules` only (AC-17); its
+// refusals (AC-18) and the switches that make them count (AC-19) are pinned exactly.
 type Json = Record<string, unknown>;
 
 function section(value: unknown): Json {
@@ -62,14 +65,10 @@ test('every tracked directory and the root are covered by a *secret* refusal', (
   expect(trackedDirs.filter((dir) => !deny.includes(`Read(./${dir}/**/*secret*)`))).toStrictEqual([]);
 });
 
-// The template and the app starter ship the same environment-file rules.
+// The template and the app starter ship the same environment-file refusals; what they reopen differs (AC-16, AC-17).
 const bothSettings = ['.claude/settings.json', 'starter/.claude/settings.json'].map((path) => {
   const parsed = section(JSON.parse(readFileSync(path, 'utf8')));
-  return {
-    path,
-    deny: strings(section(parsed['permissions'])['deny']),
-    allowRead: strings(section(section(parsed['sandbox'])['filesystem'])['allowRead']),
-  };
+  return { path, deny: strings(section(parsed['permissions'])['deny']) };
 });
 
 test.each(bothSettings)('claude-sandbox-werkstraat/AC-15: $path refuses environment files in every folder', (file) => {
@@ -78,8 +77,81 @@ test.each(bothSettings)('claude-sandbox-werkstraat/AC-15: $path refuses environm
   );
 });
 
-test.each(bothSettings)('claude-sandbox-werkstraat/AC-16: $path reopens only .env.example, in every folder', (file) => {
-  expect(file.allowRead).toStrictEqual(['./**/.env.example']);
+test('claude-sandbox-werkstraat/AC-16: .claude/settings.json reopens only .env.example, in every folder', () => {
+  expect(filesystem['allowRead']).toStrictEqual(['./**/.env.example']);
+});
+
+const starter = section(JSON.parse(readFileSync('starter/.claude/settings.json', 'utf8')));
+const starterSandbox = section(starter['sandbox']);
+const starterFilesystem = section(starterSandbox['filesystem']);
+const starterDeny = strings(section(starter['permissions'])['deny']);
+
+test('claude-sandbox-werkstraat/AC-17: the starter reopens only .env.example and *secret* in node_modules', () => {
+  expect(starterFilesystem['allowRead']).toStrictEqual(['./**/.env.example', './**/node_modules/**/*secret*']);
+});
+
+// The checks of AC-18 and AC-19 take the settings, so that samples turned around can show that they fail.
+function expectSecretRefusals(parsed: Json): void {
+  const refused = strings(section(parsed['permissions'])['deny']).filter((rule) => rule.includes('secret'));
+  expect(refused).toStrictEqual(['Read(./**/*secret*)']);
+  const hidden = section(section(parsed['sandbox'])['filesystem'])['denyRead'];
+  expect(hidden).toStrictEqual(['~/.ssh', '~/.aws', './**/*secret*']);
+}
+
+function expectSwitches(parsed: Json): void {
+  const switches = section(parsed['sandbox']);
+  expect(switches['enabled']).toBe(true);
+  expect(switches['failIfUnavailable']).toBe(true);
+  expect(switches['allowUnsandboxedCommands']).toBe(false);
+}
+
+function starterWithDeny(deny: string[]): Json {
+  return { ...starter, permissions: { ...section(starter['permissions']), deny } };
+}
+
+function starterWithSandbox(patch: Json): Json {
+  return { ...starter, sandbox: { ...starterSandbox, ...patch } };
+}
+
+function starterWithDenyRead(denyRead: string[]): Json {
+  return starterWithSandbox({ filesystem: { ...starterFilesystem, denyRead } });
+}
+
+const otherDeny = starterDeny.filter((rule) => !rule.includes('secret'));
+
+test('claude-sandbox-werkstraat/AC-18: the starter refuses *secret* over the whole project', () => {
+  expectSecretRefusals(starter);
+});
+
+test.each([
+  ['deny narrowed to one folder', starterWithDeny([...otherDeny, 'Read(./src/**/*secret*)'])],
+  ['deny narrowed to the root', starterWithDeny([...otherDeny, 'Read(/*secret*)'])],
+  ['deny widened beyond the project', starterWithDeny([...otherDeny, 'Read(//**/*secret*)'])],
+  ['deny with a second *secret* rule', starterWithDeny([...starterDeny, 'Read(~/**/*secret*)'])],
+  ['deny without the rule', starterWithDeny(otherDeny)],
+  ['denyRead narrowed to one folder', starterWithDenyRead(['~/.ssh', '~/.aws', './src/**/*secret*'])],
+  ['denyRead widened beyond the project', starterWithDenyRead(['~/.ssh', '~/.aws', '//**/*secret*'])],
+  ['denyRead with an extra entry', starterWithDenyRead(['~/.ssh', '~/.aws', './**/*secret*', '~/.config'])],
+  ['denyRead without the pattern', starterWithDenyRead(['~/.ssh', '~/.aws'])],
+  ['denyRead without ~/.ssh', starterWithDenyRead(['~/.aws', './**/*secret*'])],
+])('claude-sandbox-werkstraat/AC-18: the check fails on %s', (_, sample) => {
+  expect(() => {
+    expectSecretRefusals(sample);
+  }).toThrow('to strictly equal');
+});
+
+test('claude-sandbox-werkstraat/AC-19: the sandbox of the starter is on, fail-closed and without escape', () => {
+  expectSwitches(starter);
+});
+
+test.each([
+  ['enabled', false],
+  ['failIfUnavailable', false],
+  ['allowUnsandboxedCommands', true],
+])('claude-sandbox-werkstraat/AC-19: the check fails on %s: %s', (key, turned) => {
+  expect(() => {
+    expectSwitches(starterWithSandbox({ [key]: turned }));
+  }).toThrow('to be');
 });
 
 test('the boundary stays: sandbox mandatory, no escape, credentials and .env shielded', () => {
