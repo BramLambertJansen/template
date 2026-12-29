@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { expect } from 'vitest';
 import { z } from 'zod';
+import { mailTexts } from '../../src/core/api/mail/texts.ts';
 import { Browser, freshTotp } from '../auth/harness.ts';
 import {
   confirmTokenFrom,
@@ -112,9 +113,9 @@ export function openAccessSteps(t: ReturnType<typeof createAccountTestApp>) {
   // Request an email change and confirm step 1; returns the token of step 2.
   async function startEmailChange(browser: Browser, oldEmail: string, newEmail: string): Promise<string> {
     expect((await browser.post('/api/auth/change-email', { newEmail })).status).toBe(200);
-    const first = await waitForMail(oldEmail, 'Bevestig de wijziging van je e-mailadres');
+    const first = await waitForMail(oldEmail, mailTexts.confirmOld.subject);
     expect((await confirmEmail(browser, confirmTokenFrom(first.text))).status).toBe(200);
-    const second = await waitForMail(newEmail, 'Bevestig je nieuwe e-mailadres');
+    const second = await waitForMail(newEmail, mailTexts.verifyNew.subject);
     return confirmTokenFrom(second.text);
   }
 
