@@ -10,7 +10,7 @@ test('no selection and busy block all actions; the status stays reachable', () =
   const props = { selectedCount: 0, summary: '0 selected', label: 'Selection actions', clearLabel: 'Clear', onClear };
   const view = render(
     <BulkActions {...props}>
-      <Button onClick={run}>Verwerken</Button>
+      <Button onClick={run}>Process items</Button>
     </BulkActions>,
   );
   fireEvent.click(screen.getByRole('button', { name: 'Clear' }));
@@ -20,7 +20,7 @@ test('no selection and busy block all actions; the status stays reachable', () =
   const status = screen.getByRole('status');
   view.rerender(
     <BulkActions {...props} selectedCount={2} summary="2 selected" busy>
-      <Button onClick={run}>Verwerken</Button>
+      <Button onClick={run}>Process items</Button>
     </BulkActions>,
   );
   fireEvent.click(screen.getByRole('button', { name: 'Process items' }));
@@ -28,7 +28,7 @@ test('no selection and busy block all actions; the status stays reachable', () =
   expect(screen.getByRole('status')).toBe(status);
   view.rerender(
     <BulkActions {...props} selectedCount={2} summary="2 selected">
-      <Button onClick={run}>Verwerken</Button>
+      <Button onClick={run}>Process items</Button>
     </BulkActions>,
   );
   fireEvent.click(screen.getByRole('button', { name: 'Process items' }));

@@ -59,7 +59,7 @@ function Editor() {
 async function show() {
   const root = createRootRoute({ component: Outlet });
   const edit = createRoute({ getParentRoute: () => root, path: '/edit', component: Editor });
-  const done = createRoute({ getParentRoute: () => root, path: '/done', component: () => <p>Bestemming</p> });
+  const done = createRoute({ getParentRoute: () => root, path: '/done', component: () => <p>Destination</p> });
   const router = createRouter({
     routeTree: root.addChildren([edit, done]),
     history: createMemoryHistory({ initialEntries: ['/edit'] }),

@@ -69,7 +69,7 @@ function show(search: string, { paths: own = {}, texts = {}, reply = answer(200,
     validateSearch: account.routes.invitation.validateSearch,
     component: InvitationPage,
   });
-  const login = createRoute({ getParentRoute: () => root, path: paths.login, component: () => <p>aanmeldscherm</p> });
+  const login = createRoute({ getParentRoute: () => root, path: paths.login, component: () => <p>login screen</p> });
   const router = createRouter({
     routeTree: root.addChildren([invitation, login]),
     history: createMemoryHistory({ initialEntries: [`${paths.invitation}${search}`] }),

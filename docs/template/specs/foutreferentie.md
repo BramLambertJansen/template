@@ -135,7 +135,7 @@ n/a — no external service; everything stays within the own API and the browser
   succeeds, then the message and reference are gone; if it fails again with a different id, only the new id is shown. Test: `src/core/web/ui/form-reference.test.tsx`
 - **foutreferentie/AC-15** — In no display of this spec does `code`, HTTP status, `message` or any property of the error other
   than the validated requestId appear: a test with an `ApiError` 500 whose body also contains `message`, `stack`
-  and `detail` with the text "geheim" does not find "geheim" in the DOM. Test: `src/core/web/ui/error-reference.test.tsx`
+  and `detail` with the text "secret" does not find "secret" in the DOM. Test: `src/core/web/ui/error-reference.test.tsx`
 - **foutreferentie/AC-16** — An error from the real `createApp` (route that throws, unknown route) has a `requestId` for which
   `safeRequestId(requestId) === requestId` holds; that way the test fails if the server ever chooses a shape the web client refuses. Test: `src/core/api/http/request-id-shape.test.ts`
 - **foutreferentie/AC-17** — `ErrorReference` is in `src/web/ui/index.ts` and the catalog on `/design-system` shows an example

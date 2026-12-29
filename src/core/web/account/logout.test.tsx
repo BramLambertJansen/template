@@ -63,7 +63,7 @@ async function logOut(texts: AccountTexts) {
   }
   const root = createRootRoute();
   const own = createRoute({ getParentRoute: () => root, path: '/account', component: Leave });
-  const login = createRoute({ getParentRoute: () => root, path: '/login', component: () => <p>aanmeldscherm</p> });
+  const login = createRoute({ getParentRoute: () => root, path: '/login', component: () => <p>login screen</p> });
   const router = createRouter({
     routeTree: root.addChildren([own, login]),
     history: createMemoryHistory({ initialEntries: ['/account'] }),

@@ -153,7 +153,7 @@ describe('paths in force in the session', () => {
     const login = createRoute({
       getParentRoute: () => root,
       path: '/aanmelden',
-      component: () => <p>aanmeldscherm</p>,
+      component: () => <p>login screen</p>,
     });
     const router = createRouter({
       routeTree: root.addChildren([start, login]),

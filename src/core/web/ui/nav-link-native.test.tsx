@@ -25,7 +25,7 @@ async function show(props: Omit<ComponentProps<typeof NavLink>, 'href' | 'childr
     ),
   });
   const index = createRoute({ getParentRoute: () => root, path: '/', component: () => <p>Start</p> });
-  const next = createRoute({ getParentRoute: () => root, path: '/next', component: () => <p>Bestemming</p> });
+  const next = createRoute({ getParentRoute: () => root, path: '/next', component: () => <p>Destination</p> });
   const router = createRouter({
     routeTree: root.addChildren([index, next]),
     history: createMemoryHistory({ initialEntries: ['/'] }),

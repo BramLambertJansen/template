@@ -99,7 +99,7 @@ function Screens() {
   const logout = useLogout();
   return (
     <main>
-      <h1>Bestanden</h1>
+      <h1>File overview</h1>
       <Input aria-label="Field" />
       <Button
         onClick={() => {

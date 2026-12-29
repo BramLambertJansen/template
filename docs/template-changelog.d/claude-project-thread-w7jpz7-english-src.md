@@ -8,5 +8,7 @@ soort: gewijzigd
 
 ### Bij een update
 
+- An own test that finds a case of `shellContractCases` (`src/core/web/ui/testing.tsx`) by its Dutch name must use the
+  English one.
 - An own test that looks for the old Dutch message of such an error (`bestaat al in core`, `geen geldige ISO-tijd`) must
   look for the English one.

@@ -68,7 +68,7 @@ function show(address: string, { paths: own = {}, reply = () => answer(404, {}),
     ...(guarded ? { beforeLoad } : {}),
     component: EmailConfirmPage,
   });
-  const login = createRoute({ getParentRoute: () => root, path: paths.login, component: () => <p>aanmeldscherm</p> });
+  const login = createRoute({ getParentRoute: () => root, path: paths.login, component: () => <p>login screen</p> });
   const router = createRouter({
     routeTree: root.addChildren([confirm, login]),
     context: { queryClient },

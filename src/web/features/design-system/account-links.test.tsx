@@ -50,7 +50,7 @@ async function show() {
   const accounts = createRoute({
     getParentRoute: () => root,
     path: accountPaths.accounts,
-    component: () => <h1>Accountbeheerbestemming</h1>,
+    component: () => <h1>Account management destination</h1>,
   });
   const router = createRouter({
     routeTree: root.addChildren([catalogue, accounts]),

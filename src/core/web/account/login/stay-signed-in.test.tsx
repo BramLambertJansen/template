@@ -111,7 +111,7 @@ function show(server: Server = stubServer(), staySignedIn = true) {
   const router = createRouter({
     routeTree: root.addChildren([
       login,
-      createRoute({ getParentRoute: () => root, path: '/', component: () => <p>startscherm</p> }),
+      createRoute({ getParentRoute: () => root, path: '/', component: () => <p>start screen</p> }),
     ]),
     context: { queryClient },
     history: createMemoryHistory({ initialEntries: [paths.login] }),

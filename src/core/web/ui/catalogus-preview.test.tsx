@@ -12,9 +12,9 @@ test('screen examples keep one main and h1 and keep the real document title', ()
   document.title = 'Overview page';
   render(
     <main>
-      <h1>Overzichtspagina</h1>
+      <h1>Overview page</h1>
       <CenteredCard preview title="Preview title">
-        <p>Voorbeeld</p>
+        <p>Example</p>
       </CenteredCard>
       <NotFound preview />
       <PageTitle preview title="Example title" />

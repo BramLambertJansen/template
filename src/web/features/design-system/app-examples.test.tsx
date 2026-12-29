@@ -27,7 +27,7 @@ const METER: AppExample = {
   text: 'A custom meter.',
   content: (
     <Section id="own-meter" title="Custom meter">
-      <p>Meterstand</p>
+      <p>Meter reading</p>
     </Section>
   ),
 };
@@ -38,7 +38,7 @@ const GAUGE: AppExample = {
   text: 'A custom gauge.',
   content: (
     <Section id="own-gauge" title="Custom gauge">
-      <p>Wijzerstand</p>
+      <p>Dial reading</p>
     </Section>
   ),
 };
