@@ -18,9 +18,9 @@ Pick a provisional route ("Routes"); it only sets how much you ask. lite: no que
 ## Facts and questions
 
 - Look up what repo, ticket or docs can answer ("Facts" in the repo file); never ask it.
-- More than one PR, or the goal stays unclear: first offer only the skill `council` in one line, with its price, and wait; its questions join this round. Never unattended.
+- More than one PR, or the goal stays unclear: first offer only the skill `council` in one line, with its price, and wait; its questions join the first round. Never unattended.
 - Ask only decisions that change what is built, in plain words, each with a recommendation and the smallest option (nothing, reuse, later).
-- One round, through the question prompt; a second only when an answer opens a new decision.
+- Ask in rounds until no choice is left: read [rounds.md](rounds.md) first.
 - Unknown why it matters: ask, never invent.
 
 ### Challenge questions
@@ -96,4 +96,4 @@ An assignment that says it runs without the owner, or to ask nothing, and holds 
 
 ## Sources
 
-`supermatt`, `mattpocock-skills`. Licences: `plugins/THIRD-PARTY-NOTICES.md`.
+`supermatt`, `mattpocock-skills`, `agent-skills`. Licences: `plugins/THIRD-PARTY-NOTICES.md`.
