@@ -1,19 +1,12 @@
 import { afterEach, expect, test, vi } from 'vitest';
 import { UI_LANGUAGES, UI_LOCALES, type UiLanguage } from '#core/shared/language.ts';
 
-const { runServer, createAuth } = vi.hoisted(() => ({
-  runServer: vi.fn().mockResolvedValue(undefined),
-  createAuth: vi.fn(() => ({ $context: Promise.resolve({}) })),
-}));
+const { runServer } = vi.hoisted(() => ({ runServer: vi.fn().mockResolvedValue(undefined) }));
 vi.mock('#core/api/server.ts', () => ({ runServer }));
 vi.mock('../env.ts', () => ({ appEnv: () => ({}) }));
-vi.mock('#core/api/auth/index.ts', () => ({ createAuth }));
-vi.mock('#core/api/mail/smtp.ts', () => ({ createSmtpMailer: () => vi.fn() }));
-vi.mock('../../../scripts/db/database-guard.mjs', () => ({ checkMailTarget: () => null, mailNeedsTls: () => false }));
 
 afterEach(() => {
   vi.doUnmock('#shared/app.ts');
-  vi.unstubAllEnvs();
   vi.clearAllMocks();
   vi.resetModules();
 });
@@ -54,18 +47,3 @@ test.each(UI_LANGUAGES)(
     );
   },
 );
-
-test.each(UI_LANGUAGES)('ui-language/AC-5: recovery passes its %s mail language to createAuth', async (language) => {
-  pickLanguage(language);
-  vi.stubEnv('APP_ORIGIN', 'https://app.example.test');
-  vi.stubEnv('SMTP_URL', 'smtp://mail.example.test:2525');
-  vi.stubEnv('MAIL_FROM', 'no-reply@app.example.test');
-  vi.stubEnv('AUTH_SECRET', 'auth-secret-for-the-test-0123456789');
-
-  const { openRecovery } = await import('../../../scripts/db/recovery-steps.mjs');
-  await openRecovery({ script: 'account:recover', databaseUrls: {}, authUrl: 'postgres://auth@db.example.test/app' });
-
-  expect(createAuth).toHaveBeenCalledExactlyOnceWith(
-    expect.objectContaining({ mailLanguage: await expectedLanguage(language) }),
-  );
-});

@@ -8,4 +8,4 @@ export const invitationMailTextsNl = {
   action: 'Wachtwoord instellen',
   closing: (days: number) =>
     `De link werkt ${String(days)} dagen en één keer. Verwachtte je deze mail niet, dan kun je hem negeren.`,
-} satisfies TextsOf<typeof invitationMailTextsEn>;
+} as const satisfies TextsOf<typeof invitationMailTextsEn>;

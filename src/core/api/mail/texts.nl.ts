@@ -31,4 +31,4 @@ export const mailTextsNl = {
     intro: (appName: string, newEmail: string) =>
       `Het e-mailadres van je account bij ${appName} is nu ${newEmail}. Je andere sessies zijn beëindigd. Was jij het niet? Neem direct contact op met een beheerder.`,
   },
-} satisfies TextsOf<typeof mailTextsEn>;
+} as const satisfies TextsOf<typeof mailTextsEn>;
