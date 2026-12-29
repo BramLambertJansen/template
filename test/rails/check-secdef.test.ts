@@ -219,6 +219,8 @@ test('the migrations in db/migrations are green, and without `owner to app_defin
     'db/migrations/20261223120000_admin_recheck.sql:24: app.set_account_blocked',
     'db/migrations/20261223120000_admin_recheck.sql:72: app.set_account_deactivated',
     'db/migrations/20261223120000_admin_recheck.sql:120: app.assign_role',
+    // CHANGED (spec privacy, part D): new definer function app.kit_export_me.
+    'db/migrations/20261229120060_kit_export_me.sql:7: app.kit_export_me',
   ]);
 });
 

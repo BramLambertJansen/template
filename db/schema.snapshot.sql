@@ -645,6 +645,79 @@ CREATE FUNCTION app.is_mfa_admin() RETURNS boolean
 ALTER FUNCTION app.is_mfa_admin() OWNER TO app_definer;
 
 --
+-- Name: kit_export_me(); Type: FUNCTION; Schema: app; Owner: app_definer
+--
+
+CREATE FUNCTION app.kit_export_me() RETURNS jsonb
+    LANGUAGE plpgsql STABLE SECURITY DEFINER
+    SET search_path TO ''
+    AS $$
+  declare
+    v_user text := app.current_user_id();
+    v_account jsonb;
+  begin
+    if v_user is null then
+      raise exception 'UNAUTHENTICATED';
+    end if;
+    select pg_catalog.jsonb_build_object(
+             'id', u.id,
+             'name', u.name,
+             'email', u.email,
+             'createdAt', u."createdAt",
+             'lastLoginAt', u.last_login_at,
+             'role', (select r.role from public.user_roles r where r.user_id = u.id order by r.role limit 1))
+      into v_account
+      from better_auth."user" u
+      where u.id = v_user;
+    if v_account is null then
+      raise exception 'UNAUTHENTICATED';
+    end if;
+    return pg_catalog.jsonb_build_object(
+      'account', v_account,
+      'sessions', coalesce((
+        select pg_catalog.jsonb_agg(
+                 pg_catalog.jsonb_build_object('createdAt', s."createdAt", 'userAgent', s."userAgent")
+                 order by s."createdAt")
+          from better_auth.session s
+          where s."userId" = v_user), '[]'::jsonb),
+      'mails', coalesce((
+        select pg_catalog.jsonb_agg(
+                 pg_catalog.jsonb_build_object(
+                   'kind', m.kind,
+                   'status', case
+                               when m.failed_at is not null then 'failed'
+                               when m.sent_at is not null then 'sent'
+                               else 'queued'
+                             end,
+                   'createdAt', m.created_at)
+                 order by m.created_at, m.id)
+          from app.mail_outbox m
+          where m.user_id = v_user), '[]'::jsonb),
+      'audit', coalesce((
+        select pg_catalog.jsonb_agg(
+                 pg_catalog.jsonb_build_object(
+                   'at', a.at,
+                   'action', a.action,
+                   'targetType', a.target_type,
+                   'targetId', a.target_id,
+                   'actor', case
+                              when a.actor_id = v_user then 'self'
+                              when a.actor_id is null then 'system'
+                              else 'other'
+                            end,
+                   'details', case when a.actor_id = v_user then a.details else '{}'::jsonb end)
+                 order by a.at, a.id)
+          from app.audit_log a
+          where a.actor_id = v_user
+             or (a.target_type = 'account' and a.target_id = v_user)), '[]'::jsonb)
+    );
+  end;
+  $$;
+
+
+ALTER FUNCTION app.kit_export_me() OWNER TO app_definer;
+
+--
 -- Name: mark_mail_failed(bigint, integer, text, integer, integer); Type: FUNCTION; Schema: app; Owner: app_definer
 --
 
@@ -2241,6 +2314,14 @@ GRANT ALL ON FUNCTION app.integration_enabled(p_name text) TO app_authenticated;
 
 REVOKE ALL ON FUNCTION app.is_mfa_admin() FROM PUBLIC;
 GRANT ALL ON FUNCTION app.is_mfa_admin() TO app_authenticated;
+
+
+--
+-- Name: FUNCTION kit_export_me(); Type: ACL; Schema: app; Owner: app_definer
+--
+
+REVOKE ALL ON FUNCTION app.kit_export_me() FROM PUBLIC;
+GRANT ALL ON FUNCTION app.kit_export_me() TO app_authenticated;
 
 
 --

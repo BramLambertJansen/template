@@ -55,7 +55,7 @@ Background jobs (`startJobs`, `runJobsOnce`, `src/core/api/jobs`; an app registe
 only a row with `select app.enqueue_mail('core.invitation' of 'core.password_reset', id)` (`src/core/api/account/actions.ts`); the job `core.mail`
 sends with `sendCoreMail` (`src/core/api/auth/core-mail.ts`); the route sends no mail itself (runbook
 `docs/operations/mail-outbox.md`). Privacy (R-PRIV-04): `GET /api/me/export` (`src/core/api/account/own-account.ts`) with
-`app.export_me()` and the exporters from `createApp({ privacy })` (template: exporter `bestanden`). Deletion (R-PRIV-02):
+`app.kit_export_me()` and the exporters from `createApp({ privacy })` (template: exporter `files`). Deletion (R-PRIV-02):
 `DELETE /api/accounts/:id` (`src/core/api/account/actions.ts`) through `ctx.privacy.deleteAccount(id)`: `app.delete_account` and then the
 erasers from `createApp({ privacy })`, in the same tx.
 

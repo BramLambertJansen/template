@@ -54,13 +54,13 @@ export function createConfirmEmailRoute(defineRoute: DefineAccountRoute) {
   });
 }
 
-// Spec privacy, part B: app.export_me() (the actor from withUser, no argument) and then every exporter
-// (ctx.privacy.exportForActor), in the same tx. The contract checks the shape of kern.
+// Spec privacy, parts B and D: app.kit_export_me() (the actor from withUser, no argument) and then every exporter
+// (ctx.privacy.exportForActor), in the same tx. The contract checks the shape of core.
 export function createExportRoute(defineRoute: DefineAccountRoute) {
   return defineRoute(exportContract, async ({ tx, privacy }) => {
-    const result = await tx.execute<{ kern: unknown }>(sql`select app.export_me() as kern`);
-    const kern = exportKern.parse(result.rows[0]?.kern);
+    const result = await tx.execute<{ core: unknown }>(sql`select app.kit_export_me() as core`);
+    const core = exportKern.parse(result.rows[0]?.core);
     const app = await privacy.exportForActor();
-    return { formaat: 1 as const, gemaakt: new Date().toISOString(), kern, app };
+    return { format: 2 as const, createdAt: new Date().toISOString(), core, app };
   });
 }

@@ -133,7 +133,7 @@ from `id` (never input), a row has a status (`pending` until `complete`), and th
 
 ## Own data in the export and on deletion
 
-`GET /api/me/export` returns `kern` from `app.export_me()` and under `app` the output of every registered exporter. An app
+`GET /api/me/export` returns `core` from `app.kit_export_me()` and under `app` the output of every registered exporter. An app
 table with personal data adds one: `defineExporter({ name, output, run })` (`src/core/api/privacy/index.ts`, example
 `filesExporter` in `src/api/privacy.ts`), registered in `privacy.exporters` in `src/api/privacy.ts`. `run(tx, userId)` filters
 explicitly on `userId`; the output must pass `output`. Test with two users that the export of A holds no row of B
