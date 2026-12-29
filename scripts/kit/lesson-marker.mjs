@@ -85,6 +85,18 @@ const PROBLEMS = {
 };
 const UNFINISHED =
   'the check could not finish, so nothing is proven: git, .kit/classes.json or a tracked file cannot be read. Run it in the checkout of the app; .kit/classes.json must be as it is on main.';
+/** @param {string} file */
+const unreadable = (file) =>
+  `the check could not finish, so nothing is proven: a tracked file is there but cannot be read here as a regular file. When a sandbox hides it, ask the user to run "pnpm lint" outside that sandbox; when something else took its place, restore it. Never skip the hook. File: ${shown(file)}`;
+
+/** A tracked file that is there but was not read. It holds the tracked path only, never what the system said. */
+class UnreadFile extends Error {
+  /** @param {string} file */
+  constructor(file) {
+    super('a tracked file cannot be read');
+    this.file = file;
+  }
+}
 
 /** Git only from an absolute folder outside `node_modules`; with none left `PATH` goes, as an empty one searches here. */
 function cleanPath() {
@@ -125,8 +137,8 @@ function opened(full) {
   }
 }
 
-/** The bytes of a tracked file, judged and read through one descriptor; null when it is gone or a link. @param {string} full */
-function contentOf(full) {
+/** The bytes of a file, judged and read through one descriptor; null when it is gone or a link. @param {string} full */
+function bytesOf(full) {
   const file = opened(full);
   if (file === null) return null;
   try {
@@ -137,9 +149,18 @@ function contentOf(full) {
   }
 }
 
+/** The bytes of a tracked file; a failure names that file. @param {string} root @param {string} file */
+function contentOf(root, file) {
+  try {
+    return bytesOf(path.join(root, file));
+  } catch {
+    throw new UnreadFile(file);
+  }
+}
+
 /** The classes of the files of the release. @param {string} root @param {ReadonlyMap<string, boolean>} files */
 function classesOf(root, files) {
-  const bytes = files.get(CLASSES_FILE) === false ? contentOf(path.join(root, CLASSES_FILE)) : null;
+  const bytes = files.get(CLASSES_FILE) === false ? contentOf(root, CLASSES_FILE) : null;
   const classes = entriesOf(objectIn(bytes?.toString('utf8') ?? '')?.get('classes'));
   if (classes === null || ![...classes.values()].every((one) => typeof one === 'string' && CLASSES.has(one))) {
     throw new Error('no class file');
@@ -154,7 +175,7 @@ function judge(root) {
   const result = { files: 0, markers: 0, wrong: /** @type {string[]} */ ([]) };
   for (const [file, notFollowed] of files) {
     if (notFollowed || NOT_OF_THE_APP.has(String(classes.get(file))) || /\.md$/i.test(file)) continue;
-    const bytes = contentOf(path.join(root, file));
+    const bytes = contentOf(root, file);
     if (bytes === null || bytes.subarray(0, BINARY_PROBE).includes(0)) continue;
     result.files += 1;
     for (const { line, problem } of markersIn(bytes.toString('utf8'))) {
@@ -177,9 +198,9 @@ function main() {
     const { files, markers, wrong } = judge(path.join(import.meta.dirname, '../..'));
     if (wrong.length > 0) refuse(wrong);
     else process.stdout.write(`${NAME}: ${String(markers)} markers in ${String(files)} files, each in its form.\n`);
-  } catch {
+  } catch (error) {
     // Whatever failed, nothing is proven; what it said may name text of the PR.
-    refuse([UNFINISHED]);
+    refuse([error instanceof UnreadFile ? unreadable(error.file) : UNFINISHED]);
   }
 }
 

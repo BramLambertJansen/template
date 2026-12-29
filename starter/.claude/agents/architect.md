@@ -12,7 +12,7 @@ You are the architect. You write only specs and ADRs, never code or tests: for u
 
 Also read `docs/app-skills/architect.md` with your first reads: what this app adds to this text. Not there: go on without a word. Limits: "App rules" in `CLAUDE.kit.md`.
 
-Budget: write the spec or ADR file after at most 15 tool calls, first as a skeleton (frontmatter and the headings of the template), then fill it in. Read only what the task touches.
+Budget: the first version of the spec or ADR file, a skeleton (frontmatter and the headings of the template), exists after at most 15 tool calls; then fill it in. Read only what the task touches.
 
 1. Start with the facts for the task: what exists, and a spec that already fits, which you reuse. Search the rules that the plan touches before you write: one found later costs the owner a second question. Do not trust prose that contradicts the facts.
 2. Spec: read `.claude/skills/spec/SKILL.md` and follow its part on the spec. Every heading of the template stays, with content; one that does not apply gets "n/a — reason". For an integration also read `.claude/skills/new-integration/SKILL.md`.

@@ -44,7 +44,7 @@ only routes from `defineRoute` or `definePartnerRoute`), `createRouteKit`/`defin
 `src/shared/contracts/`, `src/api/kit.ts`, Better Auth (`src/core/api/auth`) and the env schema. A new route = first the contract
 in `src/shared/contracts/<resource>.ts`, then the handler in `src/api/routes/<resource>.ts`, then both in the lists
 (`src/shared/contracts/index.ts`, `src/api/app.ts`). Route tests against the real database: the testkit from `src/core/api/db/testing.ts` (`beginTestDb`, `asUser(rol)` with an
-`auth` gateway for `buildApp`). Tables and views for `tx`: `src/api/db/schema.ts` (in core `src/core/api/db/schema.ts`; generated, `pnpm db:generate`); queries with `drizzle-orm`
+`auth` gateway for `buildApp`); for a race, a real session or committed rows real accounts (step 6 of the golden path). Tables and views for `tx`: `src/api/db/schema.ts` (in core `src/core/api/db/schema.ts`; generated, `pnpm db:generate`); queries with `drizzle-orm`
 (`eq`, `desc`, `sql`), never a driver (R-LAYER-05). Something outside the database (e.g. inviting through Better Auth): through `ctx.services`
 (`src/api/services.ts`; inviting, sessions and profile are account services of core, `src/core/api/account/services.ts`, which an app spreads unchanged), which translates core errors into error codes. Example of everything together: `src/api/routes/files.ts`. Request logging: `createApp({ log })` with `src/core/api/obs/request-log.ts`; a route does not log itself.
 Two phases (spec bestandsopslag): `defineRoute(contract, handler, { prepare })` runs `prepare` without a transaction between two

@@ -46,6 +46,7 @@ Rules, for the writer and the reviewer:
 - "Layers": name the imports of each new module and check them against the layer rules in `AGENTS.md` and `.dependency-cruiser.mjs` (lesson #1103).
 - "Living specs": search the specs for the behavior and for every test file that changes (`git grep -n -F -e '<test file>' -- docs/specs docs/template/specs`).
   A criterion that becomes untrue is updated in this PR by the main session; new behavior beside it needs no new criterion (lesson #1210).
+- An action that changes data: "Choices" says that it is logged (`ctx.audit`), or that it is not.
 - Reuse existing components and error codes; a new one only with a reason under "Choices".
 - A missing owner decision is no choice: ask it first (R-WORK-20).
 - Does not fit: split the work, each part with its own brief, or write a spec. Never drop a criterion to fit. A mechanism that other features
@@ -88,6 +89,7 @@ Steps:
 6. Closing check:
    - verify "Copy the shape of" paths (`pnpm ratchet`) and consistent route, permission, table and error code names;
    - define each path parameter's shape and contract schema. Reject invalid input before external calls;
+   - each app action that changes data: the spec says that it is logged (`ctx.audit`), or that it is not;
    - every key and id says where its value comes from; one that a user can send is checked before it is used (PR #1711);
    - a rule about rights or data stands in the text of everyone who must follow it: who writes the data and who reads it (PR #1706);
    - pre-steps preserve role and MFA errors. Test combined errors against the expected code;
