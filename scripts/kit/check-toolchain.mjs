@@ -513,7 +513,7 @@ function githubEnv(env) {
 
 /**
  * The whole check: read the pins, fetch the sources, assess and with `--issue` keep the issue up to date. Every error is
- * exit code 2, with `--json` as `{ "fout": … }`.
+ * exit code 2, with `--json` as `{ "error": … }`.
  * @param {{ args: string[], env: Record<string, string | undefined>, fetch: typeof globalThis.fetch, now: number, read: Reader }} env
  * @returns {Promise<Result>}
  */

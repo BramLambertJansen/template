@@ -11,8 +11,8 @@ import { afterAll, describe, expect, test } from 'vitest';
 //   parseArgs(argv: string[])  argv without node and script, like process.argv.slice(2); does not check that the source
 //     exists → { ok: true, options: { source, name, js, out } } | { ok: false, code: 2, message }
 //   toOklch(css: string) → 'oklch(L C H)' | 'oklch(L C H / a)' | null (fully transparent)
-//   summarizeStyles(elements) → { colors: { text, surface, border }, fonts: { families, sizes, weights, lineHeights },
-//     distances, radii }, every list [{ value: string, count: number }]; an element is an object with the computed
+//   summarizeStyles(elements) → { kleuren: { tekst, vlak, rand }, lettertypen: { families, maten, gewichten, regelhoogtes },
+//     afstanden, radii }, every list [{ waarde: string, aantal: number }]; an element is an object with the computed
 //     styles in camelCase (see ELEMENTS)
 //   outputPermitted(path: string, isIgnored: (path) => boolean) → { ok: true } | { ok: false, code: 2, message }
 //   execute(argv: string[], { launcher: { launch(options) }, isIgnored, report: (line) => void }) → Promise<number>
@@ -229,50 +229,50 @@ const ELEMENTS = [
   },
 ];
 
-const values = (list: unknown) => (Array.isArray(list) ? list.map((item: unknown) => field(item, 'value')) : []);
+const values = (list: unknown) => (Array.isArray(list) ? list.map((item: unknown) => field(item, 'waarde')) : []);
 
 describe('ontwerp-overnemen/AC-8: summarizeStyles', () => {
   test('ontwerp-overnemen/AC-8: counts colors separately for text, surface and border, sorted, without transparent', async () => {
     const together = await call('summarizeStyles', ELEMENTS);
 
-    expect(field(together, 'colors')).toStrictEqual({
-      text: [
-        { value: 'oklch(0 0 0)', count: 2 },
-        { value: 'oklch(1 0 0)', count: 1 },
+    expect(field(together, 'kleuren')).toStrictEqual({
+      tekst: [
+        { waarde: 'oklch(0 0 0)', aantal: 2 },
+        { waarde: 'oklch(1 0 0)', aantal: 1 },
       ],
       // Equal count: then by value.
-      surface: [
-        { value: 'oklch(0 0 0)', count: 1 },
-        { value: 'oklch(1 0 0)', count: 1 },
+      vlak: [
+        { waarde: 'oklch(0 0 0)', aantal: 1 },
+        { waarde: 'oklch(1 0 0)', aantal: 1 },
       ],
-      border: [{ value: 'oklch(0 0 0)', count: 2 }],
+      rand: [{ waarde: 'oklch(0 0 0)', aantal: 2 }],
     });
   });
 
   test('ontwerp-overnemen/AC-8: sizes in rem and families without quotes', async () => {
     const together = await call('summarizeStyles', ELEMENTS);
 
-    expect(field(together, 'fonts', 'families')).toStrictEqual([{ value: 'Inter, sans-serif', count: 3 }]);
-    expect(field(together, 'fonts', 'sizes')).toStrictEqual([
-      { value: '1rem', count: 2 },
-      { value: '0.875rem', count: 1 },
+    expect(field(together, 'lettertypen', 'families')).toStrictEqual([{ waarde: 'Inter, sans-serif', aantal: 3 }]);
+    expect(field(together, 'lettertypen', 'maten')).toStrictEqual([
+      { waarde: '1rem', aantal: 2 },
+      { waarde: '0.875rem', aantal: 1 },
     ]);
-    expect(field(together, 'fonts', 'lineHeights')).toStrictEqual([
-      { value: '1.5rem', count: 2 },
-      { value: '1.25rem', count: 1 },
+    expect(field(together, 'lettertypen', 'regelhoogtes')).toStrictEqual([
+      { waarde: '1.5rem', aantal: 2 },
+      { waarde: '1.25rem', aantal: 1 },
     ]);
-    expect(values(field(together, 'fonts', 'weights')).map(String)).toStrictEqual(['400', '700']);
+    expect(values(field(together, 'lettertypen', 'gewichten')).map(String)).toStrictEqual(['400', '700']);
   });
 
   test('ontwerp-overnemen/AC-8: spacings and radii without duplicate values', async () => {
     const together = await call('summarizeStyles', ELEMENTS);
-    const distances = values(field(together, 'distances'));
+    const distances = values(field(together, 'afstanden'));
 
     expect(distances).toStrictEqual(['1rem', '0.5rem']);
     expect(new Set(distances).size).toBe(distances.length);
     expect(field(together, 'radii')).toStrictEqual([
-      { value: '0.5rem', count: 2 },
-      { value: '0.25rem', count: 1 },
+      { waarde: '0.5rem', aantal: 2 },
+      { waarde: '0.25rem', aantal: 1 },
     ]);
   });
 
@@ -281,7 +281,7 @@ describe('ontwerp-overnemen/AC-8: summarizeStyles', () => {
     const backwards = await call('summarizeStyles', [...ELEMENTS].reverse());
     const shuffled = await call('summarizeStyles', [ELEMENTS[1], ELEMENTS[2], ELEMENTS[0]]);
 
-    expect(field(ahead, 'colors')).toBeDefined();
+    expect(field(ahead, 'kleuren')).toBeDefined();
     expect(backwards).toStrictEqual(ahead);
     expect(shuffled).toStrictEqual(ahead);
   });

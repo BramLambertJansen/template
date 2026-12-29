@@ -33,7 +33,7 @@ const MAX_REDIRECTS = 20;
 // Requests that a new width triggers (media queries, srcset) get a moment to reach the route.
 const RUST_MS = 250;
 
-/** @typedef {{ value: string, count: number }} Telling */
+/** @typedef {{ waarde: string, aantal: number }} Telling */
 /** @typedef {Record<string, string>} Element computed styles of one visible element, in camelCase */
 /** @typedef {{ source: string, name: string, js: boolean, out: string }} Options */
 /** @typedef {{ ok: false, code: 2, message: string }} Refusal */
@@ -198,8 +198,8 @@ function tel(list) {
   const counts = new Map();
   for (const value of list) if (value !== null) counts.set(value, (counts.get(value) ?? 0) + 1);
   return [...counts]
-    .map(([value, count]) => ({ value, count }))
-    .sort((a, b) => b.count - a.count || (a.value < b.value ? -1 : a.value > b.value ? 1 : 0));
+    .map(([value, count]) => ({ waarde: value, aantal: count }))
+    .sort((a, b) => b.aantal - a.aantal || (a.waarde < b.waarde ? -1 : a.waarde > b.waarde ? 1 : 0));
 }
 
 /**
@@ -212,14 +212,14 @@ export function summarizeStyles(elements) {
   const color = (/** @type {string} */ key) => tel(column(key).map(toOklch));
   const distances = ['padding', 'margin', 'gap'].flatMap((key) => column(key).flatMap(parts));
   return {
-    colors: { text: color('color'), surface: color('backgroundColor'), border: color('borderColor') },
-    fonts: {
+    kleuren: { tekst: color('color'), vlak: color('backgroundColor'), rand: color('borderColor') },
+    lettertypen: {
       families: tel(column('fontFamily').map((family) => withoutQuotes(family) || null)),
-      sizes: tel(column('fontSize').map(toRem)),
-      weights: tel(column('fontWeight').map((weight) => weight || null)),
-      lineHeights: tel(column('lineHeight').map((height) => (height === 'normal' ? height : toRem(height)))),
+      maten: tel(column('fontSize').map(toRem)),
+      gewichten: tel(column('fontWeight').map((weight) => weight || null)),
+      regelhoogtes: tel(column('lineHeight').map((height) => (height === 'normal' ? height : toRem(height)))),
     },
-    distances: tel(distances.map(toRem)),
+    afstanden: tel(distances.map(toRem)),
     radii: tel(column('borderRadius').flatMap(parts).map(toRem)),
   };
 }
@@ -434,7 +434,7 @@ export async function measurePage(page) {
     const measured = await page.evaluate(ELEMENTS_IN_BROWSER);
     elements.push(...measured);
   }
-  return { screenshots, styles: { widths: WIDTHS, ...summarizeStyles(elements) } };
+  return { screenshots, styles: { breedtes: WIDTHS, ...summarizeStyles(elements) } };
 }
 
 /**
@@ -454,8 +454,8 @@ async function measureAndWrite(browser, { source, js, out }) {
   const { blocked } = loaded;
   mkdirSync(out, { recursive: true });
   for (const [width, png] of Object.entries(screenshots)) writeFileSync(path.join(out, `${width}.png`), png);
-  // `geblokkeerd` keeps its Dutch name as long as the skill adopt-design reads it (phase 8).
-  const json = { source, measured: new Date().toISOString(), ...styles, geblokkeerd: blocked };
+  // The fields of the file keep their Dutch names until phase 8 of the English conversion (spec D8).
+  const json = { bron: source, gemeten: new Date().toISOString(), ...styles, geblokkeerd: blocked };
   writeFileSync(path.join(out, 'stijlen.json'), `${JSON.stringify(json, null, 2)}\n`);
 }
 

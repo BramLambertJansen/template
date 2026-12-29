@@ -162,8 +162,8 @@ const texts = (nodes, pattern = false) =>
     return parts.filter((part) => part.trim() !== '' && (pattern || part.trim().split(/\s+/).length <= MAX_PARTS));
   });
 
-// Calls that only write text out: their arguments are messages, not keywords. The Dutch names are the message helpers
-// of the kit (`fout(...)`, `v.fout(...)`, `geweigerd(...)`).
+// Calls that only write text out: their arguments are messages, not keywords. The last three are message helpers
+// of the kit, as is `error(...)` and `v.error(...)`.
 const OUTPUT = new Set([
   'log',
   'info',
@@ -174,11 +174,9 @@ const OUTPUT = new Set([
   'push',
   'fail',
   'exit',
-  'naarSamenvatting',
-  'fout',
-  'geweigerd',
-  'meld',
-  'waarschuw',
+  'toSummary',
+  'refused',
+  'report',
 ]);
 
 /** Whether a call only writes text out (`console.error(...)`, `process.stdout.write(...)`, `lines.push(...)`). @param {ts.Expression} callee */
