@@ -1,10 +1,11 @@
 import { describe, expect, test } from 'vitest';
 import { z } from 'zod';
 import { AssertionError } from '../../shared/assert.ts';
+import { listCursorTimestamp } from '../../shared/cursor.ts';
 import { MAX_ID_LENGTH, MAX_SEARCH_LENGTH, MAX_TIMESTAMP_LENGTH } from '../../shared/limits.ts';
 import { defineListSearch } from '../../shared/list-search.ts';
 import { AppError } from '../errors.ts';
-import { containsPattern, decodeListCursor, listCursorTimestamp } from './list-query.ts';
+import { containsPattern, decodeListCursor } from './list-query.ts';
 
 // Spec lijstpagina, "Lijstquery-helpers" (lesson #662): lijstpagina/AC-17 (containsPattern), AC-19 and AC-20
 // (decodeListCursor).
@@ -163,6 +164,7 @@ test.each([
   '0000-01-02T03:04:05Z',
   '2026-01-02T03:04:05+16:00',
   '2026-01-02T03:04:05-16:00',
+  '2026-01-02T03:04:05+23:59',
   `2026-01-02T03:04:05.${'1'.repeat(MAX_TIMESTAMP_LENGTH)}Z`,
 ])('a cursor timestamp that Postgres cannot hold gives VALIDATION', (timestamp) => {
   const cursor = search.encodeCursor('newest', [timestamp, ID]);
@@ -170,11 +172,14 @@ test.each([
   expectValidation(thrownBy(() => decodeListCursor(search, inputFor('newest', cursor), timestampParts)));
 });
 
-test.each([TIME, '2026-01-02T03:04:05+00:00', '2026-01-02T03:04:05+05:30', '2026-01-02T03:04:05Z'])(
-  'a cursor timestamp from the database is accepted unchanged',
-  (timestamp) => {
-    const cursor = search.encodeCursor('newest', [timestamp, ID]);
+test.each([
+  TIME,
+  '2026-01-02T03:04:05+00:00',
+  '2026-01-02T03:04:05+05:30',
+  '2026-01-02T03:04:05-15:59',
+  '2026-01-02T03:04:05Z',
+])('a cursor timestamp from the database is accepted unchanged', (timestamp) => {
+  const cursor = search.encodeCursor('newest', [timestamp, ID]);
 
-    expect(decodeListCursor(search, inputFor('newest', cursor), timestampParts)).toStrictEqual([timestamp, ID]);
-  },
-);
+  expect(decodeListCursor(search, inputFor('newest', cursor), timestampParts)).toStrictEqual([timestamp, ID]);
+});

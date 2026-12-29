@@ -1,11 +1,12 @@
 import { type SQL, and, asc, desc, eq, sql } from 'drizzle-orm';
 import { z } from 'zod';
 import { ACCOUNT_SORTS, type AccountContracts } from '../../shared/account/contracts.ts';
+import { listCursorTimestamp } from '../../shared/cursor.ts';
 import { ACCOUNTS_PAGE_SIZE } from '../../shared/limits.ts';
 import type { Roles } from '../../shared/roles.ts';
 import { appAccounts } from '../db/schema.ts';
 import type { Tx } from '../db/types.ts';
-import { containsPattern, decodeListCursor, listCursorTimestamp } from '../route/list-query.ts';
+import { containsPattern, decodeListCursor } from '../route/list-query.ts';
 import type { DefineAccountRoute } from './me.ts';
 
 // The account list (spec accountbeheer). app.accounts shows something only to an admin with MFA (view, pgTAP); can()

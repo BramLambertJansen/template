@@ -97,7 +97,7 @@ cursor contract (`src/core/shared/cursor.ts`) and `Table`; first on `/admin/acco
     other error passes through unchanged, so a bug becomes `INTERNAL_ERROR` and not `VALIDATION`; the current `catch {}` catches everything. Before
     decoding, `assert()` requires that `parts.length` equals `search.cursorKeys[sort].length` (otherwise `AssertionError` → `INTERNAL_ERROR`). So
     decoding and `search.encodeCursor` follow the same declaration. Text key parts containing NUL give `VALIDATION`.
-  - Use `listCursorTimestamp` for timestamp keys. It accepts ISO datetime strings with `Z` or a numeric offset below 16 hours
+  - Use `listCursorTimestamp` (`src/core/shared/cursor.ts`) for timestamp keys. It accepts ISO datetime strings with `Z` or a numeric offset below 16 hours
     in absolute value, forbids year zero, and caps the length at `MAX_TIMESTAMP_LENGTH`. It preserves the input string and microseconds.
   - `src/core/api/account/accounts.ts` uses both and loses `after()`, `containsPattern()` and the import of `decodeCursor`. Behaviour and error codes of
     `GET /api/accounts` stay the same, and `src/core/api/account/accounts-cursor.test.ts` stays green unchanged.
