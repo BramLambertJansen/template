@@ -9,7 +9,7 @@ import { z } from 'zod';
 // Expected shape (the spec does not name the shape of the result; this test pins it, the developer follows):
 //   updateRightFrom(table: string, attempt: Attempt):
 //     | { outcome: 'recht' } | { outcome: 'geen-recht' } | { outcome: 'onbekend'; problem: string }
-// `attempt` is the existing (non-exported) interface Attempt from controles.ts: { rows, count, pg, message }, and the
+// `attempt` is the exported interface Attempt from controles.ts: { rows, count, pg, notice }, and the
 // catalogue answer is a row with the boolean in the column `ok` (like the existing `has_column_privilege(...) as ok`).
 //
 // Unit test without a database: controles.ts reads APP_ORIGIN via fixtures.ts on load, so stub first and then import
