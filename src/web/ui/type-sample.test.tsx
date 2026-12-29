@@ -32,7 +32,7 @@ describe('semantische-tokens/AC-21: size en weight geven precies text-{size} en 
   for (const size of SIZES)
     for (const weight of WEIGHTS)
       test(`${size} · ${weight}`, () => {
-        const classes = sample({ size, weight }, `Tekst ${size} · ${weight}`);
+        const classes = sample({ size, weight }, `Text ${size} · ${weight}`);
         expect(sizeClasses(classes)).toStrictEqual([`text-${size}`]);
         expect(weightClasses(classes)).toStrictEqual([`font-${weight}`]);
         expect(classes).not.toContain('font-mono');

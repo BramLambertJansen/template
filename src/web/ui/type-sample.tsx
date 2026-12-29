@@ -19,6 +19,6 @@ export interface TypeSampleProps {
 }
 
 export function TypeSample({ size = 'base', weight = 'normal', family = 'sans' }: TypeSampleProps) {
-  const text = family === 'mono' ? `Code ${size}` : `Tekst ${size} · ${weight}`;
+  const text = family === 'mono' ? `Code ${size}` : `Text ${size} · ${weight}`;
   return <p className={cn(typeSampleVariants({ size, weight, family }))}>{text}</p>;
 }

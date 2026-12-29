@@ -21,11 +21,9 @@ function renderSections() {
 // foutreferentie).
 test('de regio RouteError en NotFound heeft na opnieuw proberen precies één status en geen referentie', async () => {
   renderSections();
-  const errors = within(await screen.findByRole('region', { name: 'RouteError en NotFound' }));
+  const errors = within(await screen.findByRole('region', { name: 'RouteError and NotFound' }));
   fireEvent.click(errors.getByRole('button', { name: 'Opnieuw proberen' }));
-  expect(errors.getAllByRole('status').map((status) => status.textContent)).toStrictEqual([
-    'Opnieuw geprobeerd (voorbeeld).',
-  ]);
+  expect(errors.getAllByRole('status').map((status) => status.textContent)).toStrictEqual(['Tried again (example).']);
   expect(errors.queryByRole('button', { name: 'Referentie kopiëren' })).toBeNull();
 });
 

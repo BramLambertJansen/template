@@ -84,7 +84,8 @@ test('stay-signed-in/AC-68: signing out in one tab brings the other to the sign-
   await expect(nameOn(second)).toBeVisible();
 
   await page.getByRole('button', { name: 'Profielmenu' }).click();
-  await page.getByRole('menuitem', { name: 'Uitloggen' }).click();
+  // Signing out is the last item of the profile menu; its words are the app's, so a kit spec does not write them out.
+  await page.getByRole('menuitem').last().click();
 
   await expectPath(page, accountPaths.login);
   await expect(submitOn(second)).toBeVisible();

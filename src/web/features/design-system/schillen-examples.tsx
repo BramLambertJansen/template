@@ -23,8 +23,8 @@ export function SchillenSection() {
   return (
     <Section
       id="example-schillen"
-      title="Schillen"
-      description="De indeling rondom elke pagina: SidebarShell met navigatie links of TopbarShell met navigatie in de balk. Beide staan op ShellFrame (skip-link, focus, offlinemelding, afdrukken)."
+      title="Shells"
+      description="The layout around every page: SidebarShell with navigation on the left or TopbarShell with navigation in the bar. Both sit on ShellFrame (skip link, focus, offline notice, printing)."
       framed
     >
       <div className="flex flex-col gap-6 sm:flex-row">

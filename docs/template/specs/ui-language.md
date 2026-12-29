@@ -36,18 +36,19 @@ the texts from the composition root, the way `ErrorTextsProvider` gets the error
 (`src/core/web/ui/error-texts.tsx:5-15`, `src/web/main.tsx`). App code (`src/web`, `src/shared`, `src/api`) picks its
 own set from the constant.
 
-Parts, one PR each, in this order. Parts A, B and D use the full route. Part C uses the ultra route because it touches
+Parts, one PR each, in this order. Parts A, B1, B2 and D use the full route. Part C uses the ultra route because it touches
 `src/core/api/auth`. The owner merges every part because `src/core/**` is an owner path.
 
 | Part | Content |
 |---|---|
 | deel A | `APP_LANGUAGE`, the core sets and `UiLanguageProvider`, language-aware `format`, `<html lang>`, key-equality tests |
-| deel B | app copy, error texts and validation messages as language sets; the dev role switcher, sample theme labels and the literals outside copy (`list-toolbar.tsx:166`, `:171`, `:190`) into the sets; `pnpm new:resource` writes the texts of the new screen in the language of the app (D5); the design-system catalog in English |
+| deel B1 | app copy, error texts and validation messages as language sets; the dev role switcher, sample theme labels and the literals outside copy (`list-toolbar.tsx:166`, `:171`, `:190`) into the sets; `pnpm new:resource` writes the texts of the new screen in the language of the app (D5) |
+| deel B2 | the design-system catalog in English (point 9), with its tests; independent of B1 |
 | deel C | mail texts (core and app) as language sets, `runServer` takes the mail texts and a locale, `lang` in the mail layout |
 | deel D | the template switches to `APP_LANGUAGE = 'en'`: text selectors in unit and e2e tests move to English, the Dutch smoke test, the word list per language, the `check:language` exceptions for the Dutch set files, replacing the interim directory entries `src/web/copy/` and `src/core/web/copy/` (english-conversion-tools, shadow adjustment 2026-12-16) |
 
 Until deel D merges, the template keeps `APP_LANGUAGE = 'nl'` and core keeps `DEFAULT_UI_LANGUAGE = 'nl'`, so every
-screen, test and e2e run stays as it is while deel A to C restructure (P1: expand before the switch). Deel D sets both
+screen, test and e2e run stays as it is while deel A to C restructure (P1: expand before the switch), except the design-system page and its tests (deel B2). Deel D sets both
 to `'en'`.
 
 ## Rollen en wie wat ziet
@@ -90,11 +91,12 @@ No new component and no visual change. Design of the sets:
    - core: `src/core/web/copy/ui.{en,nl}.ts`, `src/core/web/copy/errors.{en,nl}.ts`, `src/core/web/copy/account.{en,nl}.ts`,
      `src/core/api/mail/texts.{en,nl}.ts` (password reset, the four e-mail change mails, the layout line),
      `src/core/shared/account/mail-texts.{en,nl}.ts` (invitation; the app keeps only its own wording, in `src/shared/account.ts`);
-   - app: `src/web/copy/ui.{en,nl}.ts` (`copy`, `roleLabels`, `fileTypeLabels`, theme labels, dev role switcher),
+   - app: `src/web/copy/ui.{en,nl}.ts` (the texts of the sample screens, `roleLabels`, `fileTypeLabels`, theme labels),
      `src/web/copy/errors.{en,nl}.ts`;
    - core, deel B: `src/core/shared/account/validation-texts.{en,nl}.ts` (nieuw; the zod messages of `contracts.ts` and
      `schemas.ts` there, point 7);
-   - `src/core/web/copy/design-system.ts` stays one file: English in deel B (OV-1).
+   - dev only: `src/web/dev/texts.{en,nl}.ts` (the role switcher; not in the production bundle);
+   - `src/core/web/copy/design-system.ts` stays one file: English in deel B2 (OV-1).
 
    `overrideTexts` stays: an app still lays its own words over a shipped set. The texts of an app's own screens stand in
    `src/web/copy/ui.ts`, next to the picked set and in one language (D5).
@@ -120,7 +122,7 @@ No new component and no visual change. Design of the sets:
    import `format` (`relative-time.tsx`, `files-page.tsx`, `upload-dialog.tsx`, `account-row.tsx`, `idle-sign-out.tsx`,
    `sessions-section.tsx`, `display-basics-examples.tsx`) move to the hook in deel A; a use in a module constant
    (the columns of `files-page.tsx`, the help text of `upload-dialog.tsx`) moves into the component. The generator
-   template `scripts/kit/templates/page.tsx.tmpl` follows in deel B, with its columns inside the component.
+   template `scripts/kit/templates/page.tsx.tmpl` follows in deel B1, with its columns inside the component.
 6. **App picks by constant.** `src/web/copy/ui.ts` exports `copy = sets[APP_LANGUAGE]` (and so on for every app
    module, deel B); already in deel A `src/web/copy/ui.ts` and `src/web/copy/errors.ts` lay the app's words over
    `accountTextSets[APP_LANGUAGE]` and `coreErrorTextSets[APP_LANGUAGE]`, and `src/web/main.tsx` wraps the tree in
@@ -134,14 +136,21 @@ No new component and no visual change. Design of the sets:
 7. **Validation messages** are shared by API and web; the API never sends them out (it answers `VALIDATION`). The sets
    stand in core, next to the schemas that use them (core may not import app code, R-LAYER-02); core makes the schemas
    from texts it is given (`createAccountContracts` and a factory for `schemas.ts`), and the app calls it once with the
-   set of `APP_LANGUAGE`. A check without its own message (for example `.max(MAX_EMAIL_LENGTH)` at
+   set of `APP_LANGUAGE`. The second argument of `createAccountContracts` is optional and the exported schemas and contracts
+   stay, made from the set of `DEFAULT_UI_LANGUAGE`, so an app from before deel B1 needs no change. The contracts carry
+   the texts, and an account screen makes its form schemas from them in its own chunk: `schemas.ts` stays out of the entry
+   (`test/ui/bundle.test.ts`). A check without its own message (for example `.max(MAX_EMAIL_LENGTH)` at
    `src/core/shared/account/contracts.ts`) gets an explicit message from the validation set, so a Dutch app never shows
    zod's English default.
 8. **Tests do not pin a language.** A test of the template that checks visible text takes it from the set of
    `APP_LANGUAGE` (or selects by role or structure); no literal UI text in either language, in e2e and in unit tests of
    the template (lesson #983), so an app that picks `'nl'` keeps a green `ui:check`.
 9. **Design-system catalog** (`src/web/features/design-system/`, about 206 attribute literals and 60 text lines): a
-   developer page, not app UI; it becomes English in deel B and is not part of a language set (OV-1).
+   developer page, not app UI; it becomes English in deel B2 and is not part of a language set (OV-1).
+   Older specs quote Dutch texts of this page, some as "literal texts" (among others `csv-export`, `design-system`,
+   `designsystem-toolbox`, `kit-and-app-parts`, `relatieve-tijd`, `semantische-tokens`, `stappenformulier`, `text-link`,
+   `typografie-en-layout`, `ui-collections`, `ui-data-display`, `ui-weergave-basis`). For a text of this page, and for the file names and
+   the headers of its example downloads, the English one on the page and in its tests replaces the quoted Dutch one; what those specs ask of the behaviour stays.
 10. **Not translated by this spec:** Better Auth error messages and server log text (not shown to a user, R-SEC-02),
    the stop messages of `src/core/api/env.ts` (operator text), internal messages such as `ongeldige cursor`
    (`src/core/shared/cursor.ts:51`): they are script or log output and follow phase 6.
@@ -246,7 +255,7 @@ sentence (not `E-mail`, `Username`), `Password`, `Two-step verification`; senten
 - The shell contract suite that apps run, `src/core/web/ui/testing.tsx`, renders without a provider and compares with
   `uiTexts`, the same default set; that stays right in every language.
 - `pnpm check:catalogus` (the catalog stays reachable) and the bundle budget (`src/web/bundle-budget.ts`): `sets[APP_LANGUAGE]`
-  is an indexed lookup, so both sets always ship. Deel A: 3,0 kB more, `entry` from 175 to 178; deel B measures its own growth.
+  is an indexed lookup, so both sets always ship. Deel A: 3,0 kB more, `entry` from 175 to 178; deel B1 measures its own growth.
 - `check:language` baseline: goes down in deel B to D.
 - Plan `docs/english-conversion.md`, section "UI language".
 
@@ -260,7 +269,7 @@ sentence (not `E-mail`, `Username`), `Password`, `Two-step verification`; senten
 ## Testplan
 
 - Deel A to C keep Dutch in the template and as core's default: the e2e suite and the unit tests stay green unchanged,
-  proof that the restructure changes no text; AC-1 to AC-4 and AC-12 to AC-14 come with deel A, AC-6 with deel B, AC-5 with deel C.
+  proof that the restructure changes no text, except the tests of the catalog, which follow its English text in deel B2; AC-1 to AC-4 and AC-12 to AC-14 come with deel A, AC-6 with deel B1, AC-5 with deel C.
 - Deel D: switch to `'en'`, move the selectors to the set of `APP_LANGUAGE` or to role and structure (point 8), add
   AC-7 to AC-11; `pnpm ui:check` (e2e with axe) green in English, and once in the runner with `APP_LANGUAGE = 'nl'` as proof
   that the template tests do not pin a language (a step in the PR, not an AC).

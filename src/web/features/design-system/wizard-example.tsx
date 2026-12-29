@@ -17,19 +17,19 @@ import {
 } from '#web/ui/kit.ts';
 
 const personal = z
-  .object({ name: z.string().min(1, 'Vul een naam in.'), email: z.email('Vul een geldig e-mailadres in.') })
+  .object({ name: z.string().min(1, 'Enter a name.'), email: z.email('Enter a valid email address.') })
   .strict();
 const address = z
   .object({
-    street: z.string().min(1, 'Vul een straat en huisnummer in.'),
-    postcode: z.string().regex(/^\d{4} ?[A-Za-z]{2}$/, 'Vul een geldige postcode in, bijvoorbeeld 1234 AB.'),
-    city: z.string().min(1, 'Vul een plaats in.'),
+    street: z.string().min(1, 'Enter a street and house number.'),
+    postcode: z.string().regex(/^\d{4} ?[A-Za-z]{2}$/, 'Enter a valid postcode, for example 1234 AB.'),
+    city: z.string().min(1, 'Enter a city.'),
   })
   .strict();
 const confirmation = z
-  .object({ confirmed: z.boolean().refine((value) => value, 'Bevestig de gegevens om te versturen.') })
+  .object({ confirmed: z.boolean().refine((value) => value, 'Confirm the details to send.') })
   .strict();
-const title = 'Controleer de invoer';
+const title = 'Check your input';
 
 function useRegistrationForms() {
   const first = useZodForm(personal, { name: '', email: '' });
@@ -40,21 +40,21 @@ function useRegistrationForms() {
   const steps = [
     wizardStep({
       id: 'gegevens',
-      title: 'Gegevens',
+      title: 'Details',
       form: first,
       errorSummary: {
         title,
         fields: [
-          { name: 'name', label: 'Naam' },
-          { name: 'email', label: 'E-mailadres' },
+          { name: 'name', label: 'Name' },
+          { name: 'email', label: 'Email address' },
         ],
       },
       content: (
         <>
-          <FormField form={first} name="name" label="Naam">
+          <FormField form={first} name="name" label="Name">
             {(field) => <Input {...field} autoComplete="name" />}
           </FormField>
-          <FormField form={first} name="email" label="E-mailadres">
+          <FormField form={first} name="email" label="Email address">
             {(field) => <Input {...field} type="email" autoComplete="email" />}
           </FormField>
         </>
@@ -62,25 +62,25 @@ function useRegistrationForms() {
     }),
     wizardStep({
       id: 'adres',
-      title: 'Adres',
+      title: 'Address',
       form: second,
       errorSummary: {
         title,
         fields: [
-          { name: 'street', label: 'Straat en huisnummer' },
+          { name: 'street', label: 'Street and house number' },
           { name: 'postcode', label: 'Postcode' },
-          { name: 'city', label: 'Plaats' },
+          { name: 'city', label: 'City' },
         ],
       },
       content: (
         <>
-          <FormField form={second} name="street" label="Straat en huisnummer">
+          <FormField form={second} name="street" label="Street and house number">
             {(field) => <Input {...field} autoComplete="street-address" />}
           </FormField>
-          <FormField form={second} name="postcode" label="Postcode" description="Bijvoorbeeld 1234 AB.">
+          <FormField form={second} name="postcode" label="Postcode" description="For example 1234 AB.">
             {(field) => <Input {...field} autoComplete="postal-code" />}
           </FormField>
-          <FormField form={second} name="city" label="Plaats">
+          <FormField form={second} name="city" label="City">
             {(field) => <Input {...field} autoComplete="address-level2" />}
           </FormField>
         </>
@@ -88,21 +88,21 @@ function useRegistrationForms() {
     }),
     wizardStep({
       id: 'controleren',
-      title: 'Controleren',
+      title: 'Review',
       form: third,
-      errorSummary: { title, fields: [{ name: 'confirmed', label: 'Ik bevestig dat deze gegevens kloppen.' }] },
+      errorSummary: { title, fields: [{ name: 'confirmed', label: 'I confirm that these details are correct.' }] },
       content: (
         <>
           <DescriptionList
             items={[
-              { id: 'name', term: 'Naam', value: details.name },
-              { id: 'email', term: 'E-mailadres', value: details.email },
-              { id: 'street', term: 'Straat en huisnummer', value: place.street },
+              { id: 'name', term: 'Name', value: details.name },
+              { id: 'email', term: 'Email address', value: details.email },
+              { id: 'street', term: 'Street and house number', value: place.street },
               { id: 'postcode', term: 'Postcode', value: place.postcode },
-              { id: 'city', term: 'Plaats', value: place.city },
+              { id: 'city', term: 'City', value: place.city },
             ]}
           />
-          <FormCheckboxField form={third} name="confirmed" label="Ik bevestig dat deze gegevens kloppen." />
+          <FormCheckboxField form={third} name="confirmed" label="I confirm that these details are correct." />
         </>
       ),
     }),
@@ -119,7 +119,7 @@ function useRegistrationForms() {
 }
 
 // `send` stands for the server request of a real app; the catalogue succeeds at once, a test passes a deferred promise
-// to see "Bezig…" and the guard while sending (AC-15).
+// to see the busy state and the guard while sending (AC-15).
 export function WizardExample({ send = () => Promise.resolve() }: { readonly send?: () => Promise<unknown> }) {
   const registration = useRegistrationForms();
   const [sent, setSent] = useState(false);
@@ -131,14 +131,14 @@ export function WizardExample({ send = () => Promise.resolve() }: { readonly sen
   return (
     <Section
       id="example-wizard"
-      title="Stappenformulier"
-      description="Meerstaps-invoer met voortgang, validatie per stap en terugbladeren zonder dataverlies."
+      title="Multi-step form"
+      description="Multi-step input with progress, validation per step and going back without losing data."
       framed
     >
-      <p>Vul drie stappen in; Vorige bewaart je invoer. Dit voorbeeld bewaart niets buiten de browser.</p>
+      <p>Fill in three steps; Previous keeps your input. This example stores nothing outside the browser.</p>
       {sent ? (
         <div ref={success} tabIndex={-1} className="flex flex-col items-start gap-4">
-          <Notice tone="success">Aanmelding verstuurd. Dit voorbeeld bewaart niets.</Notice>
+          <Notice tone="success">Registration sent. This example stores nothing.</Notice>
           <Button
             variant="outline"
             onClick={() => {
@@ -147,13 +147,13 @@ export function WizardExample({ send = () => Promise.resolve() }: { readonly sen
               setSent(false);
             }}
           >
-            Nieuwe aanmelding
+            New registration
           </Button>
         </div>
       ) : (
         <Wizard
           key={round}
-          label="Voortgang aanmelding"
+          label="Registration progress"
           headingLevel={3}
           steps={registration.steps}
           onSubmit={async () => {
@@ -162,13 +162,13 @@ export function WizardExample({ send = () => Promise.resolve() }: { readonly sen
           }}
         />
       )}
-      <NavLink href={accountPaths.accounts}>Terug naar accounts</NavLink>
+      <NavLink href={accountPaths.accounts}>Back to accounts</NavLink>
       <UnsavedChangesGuard
         when={!sent && registration.dirty}
         busy={registration.busy}
-        title="Pagina verlaten?"
-        description="Je hebt onopgeslagen wijzigingen. Bij verlaten gaan deze verloren."
-        discardLabel="Wijzigingen verwerpen en verlaten"
+        title="Leave page?"
+        description="You have unsaved changes. They are lost when you leave."
+        discardLabel="Discard changes and leave"
       />
     </Section>
   );

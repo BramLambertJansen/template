@@ -54,22 +54,22 @@ function TypeTokens() {
 }
 
 const DENSITY = [
-  { id: 'control', term: 'min-h-control', value: '--density-control · standaard 2.75rem (nooit onder 44 px)' },
+  { id: 'control', term: 'min-h-control', value: '--density-control · default 2.75rem (never below 44 px)' },
 ];
 
 const LAYERS = [
-  { id: 'sticky', term: 'z-sticky', value: '--layer-sticky · standaard 10' },
-  { id: 'dropdown', term: 'z-dropdown', value: '--layer-dropdown · standaard 20' },
-  { id: 'overlay', term: 'z-overlay', value: '--layer-overlay · standaard 30' },
-  { id: 'modal', term: 'z-modal', value: '--layer-modal · standaard 40' },
-  { id: 'toast', term: 'z-toast', value: '--layer-toast · standaard 50' },
+  { id: 'sticky', term: 'z-sticky', value: '--layer-sticky · default 10' },
+  { id: 'dropdown', term: 'z-dropdown', value: '--layer-dropdown · default 20' },
+  { id: 'overlay', term: 'z-overlay', value: '--layer-overlay · default 30' },
+  { id: 'modal', term: 'z-modal', value: '--layer-modal · default 40' },
+  { id: 'toast', term: 'z-toast', value: '--layer-toast · default 50' },
 ];
 
 const MOTION = [
-  { id: 'fast', term: 'duration-fast', value: '--motion-fast · standaard 150ms' },
-  { id: 'normal', term: 'duration-normal', value: '--motion-normal · standaard 200ms' },
-  { id: 'standard', term: 'ease-standard', value: '--motion-ease-standard · standaard cubic-bezier(0.4, 0, 0.2, 1)' },
-  { id: 'out', term: 'ease-out', value: '--motion-ease-out · standaard cubic-bezier(0, 0, 0.2, 1)' },
+  { id: 'fast', term: 'duration-fast', value: '--motion-fast · default 150ms' },
+  { id: 'normal', term: 'duration-normal', value: '--motion-normal · default 200ms' },
+  { id: 'standard', term: 'ease-standard', value: '--motion-ease-standard · default cubic-bezier(0.4, 0, 0.2, 1)' },
+  { id: 'out', term: 'ease-out', value: '--motion-ease-out · default cubic-bezier(0, 0, 0.2, 1)' },
 ];
 
 export function TokensExamples() {
@@ -77,21 +77,21 @@ export function TokensExamples() {
     <Section
       id="example-tokens"
       title="Tokens"
-      description="De basis van het uiterlijk: alle andere onderdelen gebruiken deze waarden."
+      description="The basis of the appearance: all other components use these values."
       framed
     >
       <Text tone="muted">
-        Kleur, typografie, dichtheid, lagen en beweging uit de tokens; een app past ze aan in src/web/styles/theme.css.
+        Colour, typography, density, layers and motion from the tokens; an app adjusts them in src/web/styles/theme.css.
       </Text>
-      <Heading level={3}>Kleur</Heading>
+      <Heading level={3}>Colour</Heading>
       <ColorTokens />
-      <Heading level={3}>Typografie</Heading>
+      <Heading level={3}>Typography</Heading>
       <TypeTokens />
-      <Heading level={3}>Dichtheid</Heading>
+      <Heading level={3}>Density</Heading>
       <DescriptionList items={DENSITY} />
-      <Heading level={3}>Lagen</Heading>
+      <Heading level={3}>Layers</Heading>
       <DescriptionList items={LAYERS} />
-      <Heading level={3}>Beweging</Heading>
+      <Heading level={3}>Motion</Heading>
       <DescriptionList items={MOTION} />
     </Section>
   );

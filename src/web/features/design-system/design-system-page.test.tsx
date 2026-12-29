@@ -25,32 +25,32 @@ function setup() {
   );
 }
 
-test('de sectie Toast heeft de knoppen "Toon succes-toast" en "Toon fout-toast"', async () => {
+test('de sectie Toast heeft de knoppen "Show success toast" en "Show error toast"', async () => {
   setup();
   expect(await screen.findByRole('heading', { name: 'Toast' })).toBeTruthy();
-  expect(screen.getByRole('button', { name: 'Toon succes-toast' })).toBeTruthy();
-  expect(screen.getByRole('button', { name: 'Toon fout-toast' })).toBeTruthy();
+  expect(screen.getByRole('button', { name: 'Show success toast' })).toBeTruthy();
+  expect(screen.getByRole('button', { name: 'Show error toast' })).toBeTruthy();
 });
 
-test('"Toon succes-toast" voegt een toast met sluitknop toe aan de status-meldingen', async () => {
+test('"Show success toast" voegt een toast met sluitknop toe aan de status-meldingen', async () => {
   setup();
   await screen.findByRole('heading', { name: 'Toast' });
   // The Notice example section already has a role=status itself; the toast comes on top.
   const before = screen.getAllByRole('status').length;
   expect(screen.queryByRole('button', { name: 'Sluiten' })).toBeNull();
-  fireEvent.click(screen.getByRole('button', { name: 'Toon succes-toast' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Show success toast' }));
   expect(screen.getAllByRole('status')).toHaveLength(before + 1);
-  expect(screen.getByText('Wijziging opgeslagen.')).toBeTruthy();
+  expect(screen.getByText('Change saved.')).toBeTruthy();
   expect(screen.getByRole('button', { name: 'Sluiten' })).toBeTruthy();
 });
 
-test('"Toon fout-toast" voegt een toast in role=alert toe', async () => {
+test('"Show error toast" voegt een toast in role=alert toe', async () => {
   setup();
   await screen.findByRole('heading', { name: 'Toast' });
   // The Notice example section already has a role=alert itself; the toast comes on top.
   const before = screen.getAllByRole('alert').length;
-  fireEvent.click(screen.getByRole('button', { name: 'Toon fout-toast' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Show error toast' }));
   expect(screen.getAllByRole('alert')).toHaveLength(before + 1);
-  expect(screen.getByText('Opslaan mislukt. Probeer het later opnieuw.')).toBeTruthy();
+  expect(screen.getByText('Could not save. Try again later.')).toBeTruthy();
   expect(screen.getByRole('button', { name: 'Sluiten' })).toBeTruthy();
 });

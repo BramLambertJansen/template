@@ -70,9 +70,9 @@ test('idle-sign-out/AC-31: a form with unsaved text ends on the sign-in screen w
   await signIn(page, await createAccount('admin', { totp: true }));
   await page.goto('/design-system?vak=patronen');
   // The example forms of /design-system are of the kit and have fixed texts.
-  const detail = page.getByRole('region', { name: 'Detail bekijken en bewerken' });
-  await detail.getByRole('button', { name: 'Contactgegevens bewerken' }).click();
-  await detail.getByRole('textbox', { name: 'Naam', exact: true }).fill('Half getypt');
+  const detail = page.getByRole('region', { name: 'View and edit details' });
+  await detail.getByRole('button', { name: 'Edit contact details' }).click();
+  await detail.getByRole('textbox', { name: 'Name', exact: true }).fill('Half getypt');
 
   const signedOut = page.waitForResponse((response) => response.url().endsWith('/api/auth/sign-out'));
   await passTheEnd(context);

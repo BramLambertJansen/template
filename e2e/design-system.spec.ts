@@ -9,21 +9,19 @@ import { signIn } from './support/eigen-account.ts';
 
 // Opens a tab of /design-system (spec designsystem-toolbox); a section outside the open tab is hidden.
 async function openVak(page: Page, label: string): Promise<void> {
-  const tab = page
-    .getByRole('tablist', { name: 'Onderdelen per soort' })
-    .getByRole('tab', { name: label, exact: true });
+  const tab = page.getByRole('tablist', { name: 'Components by kind' }).getByRole('tab', { name: label, exact: true });
   await tab.click();
   await expect(tab).toHaveAttribute('aria-selected', 'true');
 }
 
 const VAKKEN = [
-  'Basis',
-  'Acties',
-  'Formulieren',
-  'Meldingen en status',
-  'Gegevens tonen',
-  'Navigatie en layout',
-  'Patronen',
+  'Basics',
+  'Actions',
+  'Forms',
+  'Notices and status',
+  'Data display',
+  'Navigation and layout',
+  'Patterns',
 ];
 
 // The catalogue as a protected page in the app (spec design-system): admin with MFA, inside the AppShell. At 375 and
@@ -79,10 +77,10 @@ test('dialoog: focus erin, Esc sluit, focus terug op de knop', async ({ page }) 
   const csp = collectCspViolations(page);
   await signInAsAdmin(page);
   await page.goto('/design-system?vak=acties');
-  const opener = page.getByRole('button', { name: 'Dialoog openen' });
+  const opener = page.getByRole('button', { name: 'Open dialog' });
 
   await opener.click();
-  const dialog = page.getByRole('dialog', { name: 'Account uitnodigen' });
+  const dialog = page.getByRole('dialog', { name: 'Invite account' });
   await expect(dialog).toBeVisible();
   await scanAxe(page);
   await page.keyboard.press('Escape');
@@ -96,29 +94,27 @@ test('UI-index toont tabblad zonder bronpad of importnaam; beide toastvoorbeelde
 }) => {
   await signInAsAdmin(page);
   await page.goto('/design-system?vak=meldingen');
-  const index = page.getByRole('region', { name: 'Componentenindex' });
-  await index.getByLabel('Component zoeken').fill('RouteError');
+  const index = page.getByRole('region', { name: 'Component index' });
+  await index.getByLabel('Search components').fill('RouteError');
   await expect(page).toHaveURL(/q=RouteError/);
   await page.reload();
-  await expect(index.getByLabel('Component zoeken')).toHaveValue('RouteError');
+  await expect(index.getByLabel('Search components')).toHaveValue('RouteError');
   // designsystem-toolbox/AC-9: source path and import name are only in feiten.mjs componenten (ADR 0048).
   const row = index.getByRole('row', { name: /RouteError/ });
-  await expect(row).toContainText('Meldingen en status');
+  await expect(row).toContainText('Notices and status');
   await expect(row).not.toContainText('src/core/web/ui/route-error.tsx');
-  await expect(row).not.toContainText(/Publiek|Intern/);
-  const errors = page.getByRole('region', { name: 'RouteError en NotFound' });
+  await expect(row).not.toContainText(/Public|Internal/);
+  const errors = page.getByRole('region', { name: 'RouteError and NotFound' });
   await errors.getByRole('button', { name: 'Opnieuw proberen' }).click();
-  await expect(errors.getByRole('status')).toHaveText('Opnieuw geprobeerd (voorbeeld).');
-  await page.getByRole('button', { name: 'Toon succes-toast' }).click();
-  const success = page.getByRole('status').filter({ hasText: 'Wijziging opgeslagen.' });
+  await expect(errors.getByRole('status')).toHaveText('Tried again (example).');
+  await page.getByRole('button', { name: 'Show success toast' }).click();
+  const success = page.getByRole('status').filter({ hasText: 'Change saved.' });
   await expect(success).toBeVisible();
   await scanAxe(page);
   await success.getByRole('button', { name: 'Sluiten' }).click();
   await expect(success).toHaveCount(0);
-  await page.getByRole('button', { name: 'Toon fout-toast' }).click();
-  await expect(
-    page.getByRole('alert').filter({ hasText: 'Opslaan mislukt. Probeer het later opnieuw.' }),
-  ).toBeVisible();
+  await page.getByRole('button', { name: 'Show error toast' }).click();
+  await expect(page.getByRole('alert').filter({ hasText: 'Could not save. Try again later.' })).toBeVisible();
   await scanAxe(page);
 });
 
@@ -128,9 +124,9 @@ test('bevestigen: focus op Annuleren, Enter annuleert; tijdens Bezig… houdt oo
   const csp = collectCspViolations(page);
   await signInAsAdmin(page);
   await page.goto('/design-system?vak=acties');
-  const opener = page.getByRole('button', { name: 'Account blokkeren' });
-  const dialog = page.getByRole('alertdialog', { name: 'Account blokkeren?' });
-  const status = page.getByRole('status').filter({ hasText: 'Geblokkeerd' });
+  const opener = page.getByRole('button', { name: 'Block account' });
+  const dialog = page.getByRole('alertdialog', { name: 'Block account?' });
+  const status = page.getByRole('status').filter({ hasText: 'Blocked' });
 
   await opener.click();
   await expect(dialog).toBeVisible();
@@ -142,7 +138,7 @@ test('bevestigen: focus op Annuleren, Enter annuleert; tijdens Bezig… houdt oo
   await expect(status).toHaveCount(0);
 
   await opener.click();
-  await dialog.getByRole('button', { name: 'Blokkeren' }).click();
+  await dialog.getByRole('button', { name: 'Block' }).click();
   await expect(dialog.getByRole('button', { name: 'Bezig…' })).toBeFocused();
   await page.keyboard.press('Escape');
   await page.keyboard.press('Escape');
@@ -156,11 +152,11 @@ test('menu: met het toetsenbord open, Esc sluit, focus terug op de knop', async 
   const csp = collectCspViolations(page);
   await signInAsAdmin(page);
   await page.goto('/design-system?vak=acties');
-  const trigger = page.getByRole('main').getByRole('button', { name: 'Menu openen' });
+  const trigger = page.getByRole('main').getByRole('button', { name: 'Open menu' });
 
   await trigger.focus();
   await page.keyboard.press('Enter');
-  await expect(page.getByRole('menuitem', { name: 'Uitloggen' })).toBeVisible();
+  await expect(page.getByRole('menuitem', { name: 'Sign out' })).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(page.getByRole('menu')).toBeHidden();
   await expect(trigger).toBeFocused();
@@ -190,10 +186,10 @@ test('design-system/AC-10: de pagina doet geen aanroep naar /api/ buiten /api/me
   await openDesignSystem(page);
   // Spec designsystem-toolbox/AC-8: switching tabs and "Toon" make no call either.
   for (const vak of VAKKEN) await openVak(page, vak);
-  const index = page.getByRole('region', { name: 'Componentenindex' });
-  await index.getByLabel('Component zoeken').fill('Combobox');
-  await index.getByRole('button', { name: 'Toon Combobox', exact: true }).click();
-  await expect(page.getByRole('tab', { name: 'Formulieren', exact: true })).toHaveAttribute('aria-selected', 'true');
+  const index = page.getByRole('region', { name: 'Component index' });
+  await index.getByLabel('Search components').fill('Combobox');
+  await index.getByRole('button', { name: 'Show Combobox', exact: true }).click();
+  await expect(page.getByRole('tab', { name: 'Forms', exact: true })).toHaveAttribute('aria-selected', 'true');
 
   expect(calls.filter((pathname) => pathname !== '/api/me')).toStrictEqual([]);
 });
@@ -225,31 +221,31 @@ test('lijsttoolbar: zoeken met debounce, filter en sortering, wissen houdt sorte
   await signInAsAdmin(page);
   await page.goto('/design-system?vak=patronen');
   const section = page.getByRole('region', { name: 'ListToolbar' });
-  const search = section.getByLabel('Zoeken');
-  const role = section.getByLabel('Rol');
-  const sort = section.getByLabel('Sorteren');
+  const search = section.getByLabel('Search');
+  const role = section.getByLabel('Role');
+  const sort = section.getByLabel('Sort');
   const clear = section.getByRole('button', { name: 'Filters wissen' });
   const status = section.getByRole('status');
 
   await expect(clear).toBeHidden();
-  await expect(section.getByText('Zoek op naam of e-mailadres.')).toBeVisible();
+  await expect(section.getByText('Search by name or email address.')).toBeVisible();
 
   await search.click();
   await page.keyboard.type('ada');
   await expect(search).toBeFocused();
-  await expect(status).toHaveText('Zoeken: ada; rol: alle; sortering: Nieuwste eerst');
+  await expect(status).toHaveText('Search: ada; role: all; sorting: Newest first');
   await expect(clear).toBeVisible();
   await expect(search).toBeFocused();
 
-  await role.selectOption({ label: 'Beheerder' });
-  await sort.selectOption({ label: 'Naam A–Z' });
-  await expect(status).toHaveText('Zoeken: ada; rol: Beheerder; sortering: Naam A–Z');
+  await role.selectOption({ label: 'Administrator' });
+  await sort.selectOption({ label: 'Name A–Z' });
+  await expect(status).toHaveText('Search: ada; role: Administrator; sorting: Name A–Z');
 
   await clear.click();
   await expect(search).toHaveValue('');
-  await expect(role.locator('option:checked')).toHaveText('Alle rollen');
-  await expect(sort.locator('option:checked')).toHaveText('Naam A–Z');
-  await expect(status).toHaveText('Zoeken: geen; rol: alle; sortering: Naam A–Z');
+  await expect(role.locator('option:checked')).toHaveText('All roles');
+  await expect(sort.locator('option:checked')).toHaveText('Name A–Z');
+  await expect(status).toHaveText('Search: none; role: all; sorting: Name A–Z');
   await expect(search).toBeFocused();
   await expect(clear).toBeHidden();
 

@@ -59,11 +59,11 @@ async function show() {
     await router.load();
   });
   render(<RouterProvider router={router} />);
-  await screen.findByRole('link', { name: 'Terug naar accounts' });
+  await screen.findByRole('link', { name: 'Back to accounts' });
   return router;
 }
 
-test.each(['Terug naar accounts', 'Accounts'])('%s bereikt de bestaande accountbeheerroute', async (name) => {
+test.each(['Back to accounts', 'Accounts'])('%s bereikt de bestaande accountbeheerroute', async (name) => {
   const router = await show();
   const link = screen.getByRole('link', { name });
   expect(link.getAttribute('href')).toBe(accountPaths.accounts);
@@ -75,22 +75,22 @@ test.each(['Terug naar accounts', 'Accounts'])('%s bereikt de bestaande accountb
 
 test('gewijzigde invoer blijft na annuleren; verwerpen vervolgt de accountlink', async () => {
   const router = await show();
-  fireEvent.click(screen.getByRole('button', { name: 'Contactgegevens bewerken' }));
-  const details = within(screen.getByRole('region', { name: 'Contactgegevens' }));
-  fireEvent.change(details.getByRole('textbox', { name: 'Naam' }), { target: { value: 'Gewijzigde naam' } });
-  const link = screen.getByRole('link', { name: 'Terug naar accounts' });
+  fireEvent.click(screen.getByRole('button', { name: 'Edit contact details' }));
+  const details = within(screen.getByRole('region', { name: 'Contact details' }));
+  fireEvent.change(details.getByRole('textbox', { name: 'Name' }), { target: { value: 'Gewijzigde naam' } });
+  const link = screen.getByRole('link', { name: 'Back to accounts' });
   fireEvent.click(link);
-  const dialog = within(await screen.findByRole('alertdialog', { name: 'Pagina verlaten?' }));
+  const dialog = within(await screen.findByRole('alertdialog', { name: 'Leave page?' }));
   expect(router.state.location.pathname).toBe('/design-system');
   fireEvent.click(dialog.getByRole('button', { name: 'Annuleren' }));
   await waitFor(() => {
     expect(screen.queryByRole('alertdialog')).toBeNull();
   });
   expect(router.state.location.pathname).toBe('/design-system');
-  expect(details.getByDisplayValue('Gewijzigde naam')).toBe(details.getByRole('textbox', { name: 'Naam' }));
+  expect(details.getByDisplayValue('Gewijzigde naam')).toBe(details.getByRole('textbox', { name: 'Name' }));
   fireEvent.click(link);
-  const reopened = within(await screen.findByRole('alertdialog', { name: 'Pagina verlaten?' }));
-  fireEvent.click(reopened.getByRole('button', { name: 'Wijzigingen verwerpen en verlaten' }));
+  const reopened = within(await screen.findByRole('alertdialog', { name: 'Leave page?' }));
+  fireEvent.click(reopened.getByRole('button', { name: 'Discard changes and leave' }));
   await waitFor(() => {
     expect(router.state.location.pathname).toBe(accountPaths.accounts);
   });

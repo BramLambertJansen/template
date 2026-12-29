@@ -5,7 +5,7 @@ const rows = [
   { id: 'anna', name: 'Anna de Vries' },
   { id: 'bert', name: 'Bert Jansen' },
 ];
-const columns = [{ id: 'name', header: 'Naam', cell: (row: { name: string }) => row.name }];
+const columns = [{ id: 'name', header: 'Name', cell: (row: { name: string }) => row.name }];
 
 export function BulkActionsExample() {
   const [selected, setSelected] = useState<readonly string[]>([]);
@@ -20,7 +20,7 @@ export function BulkActionsExample() {
     pending.current = null;
     const failures = ids.includes('bert') && !failedOnce.current ? ['bert'] : [];
     if (failures.length > 0) failedOnce.current = true;
-    setResult(`${String(ids.length - failures.length)} verwerkt; ${String(failures.length)} mislukt.`);
+    setResult(`${String(ids.length - failures.length)} processed; ${String(failures.length)} failed.`);
     setSelected(failures);
     setFailed(failures.length > 0);
     setBusy(false);
@@ -28,16 +28,16 @@ export function BulkActionsExample() {
   return (
     <Section
       id="example-bulk-actions"
-      title="Selectie en bulkacties"
-      description="Meerdere rijen kiezen en in één keer verwerken."
+      title="Selection and bulk actions"
+      description="Choose several rows and process them in one go."
       framed
     >
       <p>
-        Selecteer rijen en kies Verwerken. Afronden beëindigt de lokale voorbeeldactie. Bert mislukt de eerste keer en
-        blijft geselecteerd.
+        Select rows and choose Process. Finish ends the local example action. Bert fails the first time and stays
+        selected.
       </p>
       <DataTable
-        label="Selecteer voorbeeldaccounts"
+        label="Select example accounts"
         rows={rows}
         columns={columns}
         getRowId={(row) => row.id}
@@ -45,15 +45,15 @@ export function BulkActionsExample() {
         selection={{
           selectedIds: selected,
           onSelectionChange: setSelected,
-          selectionLabel: (row) => `Selecteer ${row.name}`,
-          selectAllLabel: 'Selecteer alle zichtbare voorbeeldaccounts',
+          selectionLabel: (row) => `Select ${row.name}`,
+          selectAllLabel: 'Select all visible example accounts',
         }}
       />
       <BulkActions
-        label="Acties voor geselecteerde accounts"
+        label="Actions for selected accounts"
         selectedCount={selected.length}
-        summary={`${String(selected.length)} geselecteerd`}
-        clearLabel="Selectie wissen"
+        summary={`${String(selected.length)} selected`}
+        clearLabel="Clear selection"
         busy={busy}
         onClear={() => {
           setSelected([]);
@@ -67,11 +67,11 @@ export function BulkActionsExample() {
             setBusy(true);
           }}
         >
-          Verwerken
+          Process
         </Button>
       </BulkActions>
       <Button variant="outline" disabled={!busy} onClick={finish}>
-        Afronden
+        Finish
       </Button>
       {result === '' ? null : <Notice tone={failed ? 'error' : 'info'}>{result}</Notice>}
     </Section>

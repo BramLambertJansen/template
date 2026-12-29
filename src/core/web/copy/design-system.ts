@@ -1,26 +1,27 @@
-// Dutch texts of the kit screens (/design-system); an app overrides them in src/web/copy/ui.ts with overrideTexts.
+// English texts of the kit screens (/design-system), a developer page without a language set; an app overrides them in
+// src/web/copy/ui.ts with overrideTexts.
 export const designSystemTexts = {
   // Spec design-system: the page title; the example texts are with the catalogue.
   designSystem: { title: 'Design system' },
-  // Spec schillen: the shell switch on /design-system ("Schillen" tab) and the example navigation in the chosen shell.
+  // Spec schillen: the shell switch on /design-system ("Shells" tab) and the example navigation in the chosen shell.
   schillen: {
-    schilLabel: 'Schil',
+    schilLabel: 'Shell',
     sidebar: 'Sidebar',
-    topbalk: 'Topbalk',
-    itemsLabel: 'Aantal navigatie-items',
+    topbalk: 'Topbar',
+    itemsLabel: 'Number of navigation items',
     items3: '3 items',
     items9: '9 items',
-    gewoneNavigatie: 'Gewone navigatie',
+    gewoneNavigatie: 'Normal navigation',
     voorbeeld: {
-      schillen: 'Schillen',
-      basis: 'Basis',
-      acties: 'Acties',
-      formulieren: 'Formulieren',
-      meldingen: 'Meldingen en status',
-      tabellen: 'Tabellen',
-      kaarten: 'Kaarten',
-      layout: 'Navigatie en layout',
-      patronen: 'Patronen',
+      schillen: 'Shells',
+      basis: 'Basics',
+      acties: 'Actions',
+      formulieren: 'Forms',
+      meldingen: 'Notices and status',
+      tabellen: 'Tables',
+      kaarten: 'Cards',
+      layout: 'Navigation and layout',
+      patronen: 'Patterns',
     },
   },
 } as const;

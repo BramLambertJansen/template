@@ -44,14 +44,14 @@ const GAUGE: AppExample = {
 };
 
 const KIT_TABS = [
-  'Basis',
-  'Acties',
-  'Formulieren',
-  'Meldingen en status',
-  'Gegevens tonen',
-  'Navigatie en layout',
-  'Schillen',
-  'Patronen',
+  'Basics',
+  'Actions',
+  'Forms',
+  'Notices and status',
+  'Data display',
+  'Navigation and layout',
+  'Shells',
+  'Patterns',
 ];
 
 afterEach(cleanup);
@@ -79,12 +79,12 @@ async function openPage(entry: string, examples: readonly AppExample[]) {
       </QueryClientProvider>
     </ToastProvider>,
   );
-  await screen.findByRole('tablist', { name: 'Onderdelen per soort' });
+  await screen.findByRole('tablist', { name: 'Components by kind' });
   return router;
 }
 
 function tabs(): HTMLElement[] {
-  return within(screen.getByRole('tablist', { name: 'Onderdelen per soort' })).getAllByRole('tab');
+  return within(screen.getByRole('tablist', { name: 'Components by kind' })).getAllByRole('tab');
 }
 
 function tabNames(): string[] {
@@ -100,8 +100,8 @@ function selectedTab(): string | undefined {
 test('kit-app-parts/AC-39: an example gives the last tab Eigen onderdelen; an empty list the tabs of today', async () => {
   await openPage('/?vak=eigen', [METER, GAUGE]);
 
-  expect(tabNames()).toStrictEqual([...KIT_TABS, 'Eigen onderdelen']);
-  expect(selectedTab()).toBe('Eigen onderdelen');
+  expect(tabNames()).toStrictEqual([...KIT_TABS, 'Own components']);
+  expect(selectedTab()).toBe('Own components');
   const headings = within(screen.getByRole('tabpanel')).getAllByRole('heading', { level: 2 });
   expect(headings.map((heading) => heading.textContent)).toStrictEqual(['Eigen meter', 'Eigen wijzer']);
 
@@ -113,8 +113,8 @@ test('kit-app-parts/AC-39: an example gives the last tab Eigen onderdelen; an em
 
 test('kit-app-parts/AC-84: Toon opens the tab eigen with focus on the section; empty, ?vak=eigen is the first tab', async () => {
   const router = await openPage('/', [METER]);
-  fireEvent.change(screen.getByLabelText('Component zoeken'), { target: { value: 'Meter' } });
-  const button = screen.queryByRole('button', { name: 'Toon Meter' });
+  fireEvent.change(screen.getByLabelText('Search components'), { target: { value: 'Meter' } });
+  const button = screen.queryByRole('button', { name: 'Show Meter' });
 
   expect(button).toBeTruthy();
   if (button !== null) fireEvent.click(button);
@@ -122,12 +122,12 @@ test('kit-app-parts/AC-84: Toon opens the tab eigen with focus on the section; e
     expect(document.activeElement?.id).toBe('own-meter');
   });
   expect(router.state.location.search).toMatchObject({ vak: 'eigen' });
-  expect(selectedTab()).toBe('Eigen onderdelen');
+  expect(selectedTab()).toBe('Own components');
 
   cleanup();
   await openPage('/?vak=eigen', []);
 
-  expect(selectedTab()).toBe('Basis');
+  expect(selectedTab()).toBe('Basics');
 }, 60_000);
 
 const KNOWN = { kit: { ids: ['buttons'], names: ['Button'] }, components: ['Button', 'Meter', 'Gauge'] };

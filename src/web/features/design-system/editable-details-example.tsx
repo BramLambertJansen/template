@@ -19,16 +19,16 @@ import {
 
 const schema = z
   .object({
-    name: z.string().min(1, 'Vul een naam in.'),
-    email: z.email('Vul een geldig e-mailadres in.'),
+    name: z.string().min(1, 'Enter a name.'),
+    email: z.email('Enter a valid email address.'),
   })
   .strict();
 const initial = { name: 'Anna de Vries', email: 'anna@example.test' };
 const summary = {
-  title: 'Controleer de invoer',
+  title: 'Check your input',
   fields: [
-    { name: 'name', label: 'Naam' },
-    { name: 'email', label: 'E-mailadres' },
+    { name: 'name', label: 'Name' },
+    { name: 'email', label: 'Email address' },
   ],
 } as const;
 
@@ -46,19 +46,18 @@ export function EditableDetailsExample() {
   return (
     <Section
       id="example-editable-details"
-      title="Detail bekijken en bewerken"
-      description="Een detailpagina die per blok te bewerken is, met een waarschuwing bij weggaan."
+      title="View and edit details"
+      description="A detail page that is edited block by block, with a warning when you leave."
       framed
     >
       <p>
-        Dit voorbeeld bewaart lokaal. Bewerk gegevens, controleer fouten of probeer de pagina met gewijzigde invoer te
-        verlaten.
+        This example stores locally. Edit the details, check the errors or try to leave the page with changed input.
       </p>
-      <Notice>{done ? 'Wijziging opgeslagen.' : 'Voorbeeldgegevens; wijzigingen verlaten de browser niet.'}</Notice>
+      <Notice>{done ? 'Change saved.' : 'Example data; changes do not leave the browser.'}</Notice>
       <EditableSection
-        title="Contactgegevens"
+        title="Contact details"
         editing={editing}
-        editLabel="Contactgegevens bewerken"
+        editLabel="Edit contact details"
         onEdit={() => {
           setEditing(true);
           setDone(false);
@@ -66,15 +65,15 @@ export function EditableDetailsExample() {
         summary={
           <DescriptionList
             items={[
-              { id: 'name', term: 'Naam', value: saved.name },
-              { id: 'email', term: 'E-mailadres', value: saved.email },
+              { id: 'name', term: 'Name', value: saved.name },
+              { id: 'email', term: 'Email address', value: saved.email },
             ]}
           />
         }
       >
         <Form
           form={form}
-          submitLabel="Contactgegevens opslaan"
+          submitLabel="Save contact details"
           errorSummary={summary}
           onSubmit={(values) => {
             setSaved(values);
@@ -91,38 +90,33 @@ export function EditableDetailsExample() {
                 else close();
               }}
             >
-              Annuleren
+              Cancel
             </Button>
           }
         >
-          <FormField form={form} name="name" label="Naam">
+          <FormField form={form} name="name" label="Name">
             {(field) => <Input {...field} autoComplete="name" />}
           </FormField>
-          <FormField form={form} name="email" label="E-mailadres">
+          <FormField form={form} name="email" label="Email address">
             {(field) => <Input {...field} autoComplete="email" />}
           </FormField>
-          <FormChanges
-            form={form}
-            message="Onopgeslagen wijzigingen"
-            discardLabel="Wijzigingen wissen"
-            focusOnDiscard="name"
-          />
+          <FormChanges form={form} message="Unsaved changes" discardLabel="Clear changes" focusOnDiscard="name" />
         </Form>
       </EditableSection>
-      <NavLink href={accountPaths.accounts}>Terug naar accounts</NavLink>
+      <NavLink href={accountPaths.accounts}>Back to accounts</NavLink>
       <UnsavedChangesGuard
         when={editing && form.formState.isDirty}
         busy={form.formState.isSubmitting}
-        title="Pagina verlaten?"
-        description="Je hebt onopgeslagen wijzigingen. Bij verlaten gaan deze verloren."
-        discardLabel="Wijzigingen verwerpen en verlaten"
+        title="Leave page?"
+        description="You have unsaved changes. They are lost when you leave."
+        discardLabel="Discard changes and leave"
       />
       <ConfirmDialog
         open={confirm}
         onOpenChange={setConfirm}
-        title="Wijzigingen verwerpen?"
-        description="De opgeslagen gegevens blijven behouden."
-        confirmLabel="Wijzigingen verwerpen"
+        title="Discard changes?"
+        description="The saved data is kept."
+        confirmLabel="Discard changes"
         onConfirm={close}
       />
     </Section>
