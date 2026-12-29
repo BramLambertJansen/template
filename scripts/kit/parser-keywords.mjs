@@ -162,8 +162,8 @@ const texts = (nodes, pattern = false) =>
     return parts.filter((part) => part.trim() !== '' && (pattern || part.trim().split(/\s+/).length <= MAX_PARTS));
   });
 
-// Calls that only write text out: their arguments are messages, not keywords. The last three are message helpers
-// of the kit, as is `error(...)` and `v.error(...)`.
+// Calls that only write text out: their arguments are messages, not keywords. The last names are the message
+// helpers of the kit; the Dutch `fout(...)` and `v.fout(...)` go with the conversion tools.
 const OUTPUT = new Set([
   'log',
   'info',
@@ -174,6 +174,7 @@ const OUTPUT = new Set([
   'push',
   'fail',
   'exit',
+  'fout',
   'toSummary',
   'refused',
   'report',
