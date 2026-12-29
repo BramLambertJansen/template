@@ -8,4 +8,5 @@ soort: opgelost
 ### Bij een update
 
 - Does your app take an empty string and turn it into `null` only because the security suite could not handle a nullable
-  field? You may now write `.nullable()` in the input of that route. Nothing breaks if you leave it.
+  field? You may now write `.nullable()` in the body of that route (`POST`, `PUT`, `PATCH`); a query string still refuses
+  it. Nothing breaks if you leave it.

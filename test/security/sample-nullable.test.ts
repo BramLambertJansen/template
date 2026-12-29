@@ -59,7 +59,7 @@ test.each([
   { order: 'nullable, default', field: z.string().nullable().default('x') },
   { order: 'default, nullable', field: z.string().default('x').nullable() },
   { order: 'nullable, transform', field: z.string().nullable().transform(String) },
-])('nullable combined with optional or default is unwrapped in every order: $order', ({ field }) => {
+])('nullable combined with optional, default or a transform is unwrapped in every order: $order', ({ field }) => {
   const wrong = fixtures.onjuisteVelden(routeWith(field));
 
   expect(wrong).toHaveLength(1);
