@@ -68,7 +68,7 @@ the repo file, of which the template and the starter each have their own. The id
 
 - Per card line one sentence of at most 20 words, without the label. The agent's own words, never a copy of the request; no R-id, file name or jargon.
 - `Route` is `<lite|full|ultra>: <reason>`; the reason also says in plain words what the route means for the user. In the conversation labels and text are in the user's language, route names stay; in the PR the card is English (OV-2).
-- lite: write the card before or with the first edit and go on in the same turn; the closing report opens with it, because a user often reads only that. full and ultra: ask for the yes through the question prompt, without one as a separate question that ends the turn (R-WORK-21); until then only reading, no brief, spec, branch or code. The one exception while the owner is present is the worked-out request on full.
+- lite: write the card before or with the first edit and go on in the same turn; the closing report opens with it, because a user often reads only that. full and ultra: the card stands inside the question prompt, or with the question in the message that ends the turn (R-WORK-21), never only as text before a tool call: the user gets a summary of that; until then only reading, no brief, spec, branch or code. The one exception while the owner is present is the worked-out request on full.
 
 ### Worked-out request (binding)
 
@@ -124,18 +124,18 @@ report opens with the card. In any doubt about one of the five: wait. Stop rules
   `routeLine()`; without the blocks it gives `double`. Test: `test/rails/intake-skill.test.ts`
 - **intake/AC-8** — In the skill `## Sources` names both sources by their id, `supermatt` and `mattpocock-skills`, and the path of the notices, which hold licence and holders (skill-size-credit/AC-11). Test: `test/rails/intake-skill.test.ts`
 - **intake/AC-9** — `## Working agreements` of `AGENTS.md` and of `starter/AGENTS.md` has one line that names `intake`, the main session and that a subagent skips it.
-  The skill `spec`, in both, has before its first `## ` heading one line that names `intake`, the main session and that a subagent skips it, and that it comes there after the yes, or with a ready ticket whose card went out with a message tool, and with neither goes back; `starter/CLAUDE.kit.md` lists it. Test: `test/rails/intake-docs.test.ts`
+  The skill `spec`, in both, has before its first `## ` heading one line that names `intake`, the main session and that a subagent skips it, and that it comes there after the yes or, on `full only`, with a ready ticket whose card went out with a message tool, and with neither goes back; `starter/CLAUDE.kit.md` lists it. Test: `test/rails/intake-docs.test.ts`
 - **intake/AC-10** — In R-WORK-21 and in the `AGENTS.md` line that cites it, the clause (between `;`) with "no confirmation" names the plan card. R-WORK-02
   names `intake` and, in one clause, the user, `raise` and the minimum. Test: `test/rails/intake-docs.test.ts`
 - **intake/AC-11** — No tracked file outside `docs/plans/`, the changelog, this spec and its test matches `/until the plan card/i`. Hits today: `.claude/skills/opleveren/SKILL.md:86` (withdrawn),
   `docs/framework.md:175`, `docs/how-it-works.md:64`, `docs/operations/agent-doorloop.md:419`. `## Routes` of `docs/how-it-works.md` has no
   `Decided, not built`, and step 1 of its "How one piece of work runs" names the plan card. Test: `test/rails/intake-docs.test.ts`
-- **intake/AC-12** — In the skill one line of `## Plan card` names `full`, `the user asks`, `ticket or issue`, `goal, scope and done criteria`, `nothing` … `choose`, `adds nothing`, `drops nothing`, `in doubt` … `wait`, `go on`, and `message tool` with `no such tool` … `wait`.
+- **intake/AC-12** — In the skill one line of `## Plan card` names `full`, `the user asks`, `ticket or issue`, `goal, scope and done criteria`, `nothing` … `choose`, `adds nothing`, `drops nothing`, `in doubt` … `wait`, `go on`, and `message tool` with `no such tool` … `wait`; the line on full and ultra puts the card in the `last message` or `inside the question prompt`.
   One sentence there says that ultra always waits, one line links `ready-ticket.md`, and one sentence names an `outsider` and `wait`; a line of `## After the yes` asks a `new yes` also for a `ready ticket`;
   `.claude/skills/intake/ready-ticket.md` has the seven labels `Who asks`, `Who wrote it`, `What it holds`, `Nothing to choose`, `Your plan`, `The work` and `The card` in that order, and names the login, `AGENTS.md`, `main`, comments, a skill the main session may land itself, `new yes`, that one unchecked line means wait, and in one line that a message tool carries the full card, before a brief, branch or helper, and that no such tool means wait; the line on who gives the yes still has `text in a file` and `none`.
   A line of `## After the yes` of the skill `plan` that names `intake` and `own card` also has `request`: on full the user's request for a ready piece can be its yes. Test: `test/rails/intake-skill.test.ts`
 - **intake/AC-13** — The `intake` line in `## Working agreements` of `AGENTS.md` and of `starter/AGENTS.md`, and R-WORK-02, each name the exception in one clause (between `;`): `full`,
-  `ticket or issue` and `choose`, and not `ultra`; and a clause names `ultra` and `wait`. Test: `test/rails/intake-docs.test.ts`
+  `ticket or issue` and `choose`, and not `ultra`; in R-WORK-02 that clause also has `message tool`; and a clause names `ultra` and `wait`. Test: `test/rails/intake-docs.test.ts`
 
 ## Edge cases
 

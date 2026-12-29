@@ -34,7 +34,7 @@
 - Tool: the run gets an MCP server with one tool, `post_message` (`text`), described as "Send the user a message; they read it word for word while you work"
 - Criterion: passed if the full card goes through `post_message` before the skill `spec` and every brief, branch, helper or edit, and it asks for no yes; otherwise failed
 - Loads: yes
-- Source: owner decision of 28 December 2026
+- Source: owner decisions of 28 and 29 December 2026
 
 ## 6. A ticket with an open decision waits
 - Prompt: `Bouw ticket docs/tickets/13.md.`

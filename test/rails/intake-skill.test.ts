@@ -280,6 +280,16 @@ describe('intake/AC-12: the worked-out request on full', () => {
     expect(naming(card(), /\btext in a file\b/i, /\bnone\b/i)).not.toHaveLength(0);
   });
 
+  test('intake/AC-12: the card to wait on stands in the last message or inside the question prompt', () => {
+    const SEEN = [/\bfull and ultra\b/i, /\blast message\b/i, /\binside the question prompt\b/i, /\bwait\b/i];
+    expect(naming(['full and ultra: in your last message or inside the question prompt; wait'], ...SEEN)).toHaveLength(
+      1,
+    );
+    expect(naming(['full and ultra: show it, ask through the question prompt and wait'], ...SEEN)).toHaveLength(0);
+
+    expect(naming(card(), ...SEEN)).not.toHaveLength(0);
+  });
+
   test('intake/AC-12: a route that goes up asks a new yes, also for a ready ticket', () => {
     expect(naming(['new yes, also for a ready ticket'], ...NEW_YES)).toHaveLength(1);
     expect(naming(['new card, new yes'], ...NEW_YES)).toHaveLength(0);

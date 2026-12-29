@@ -54,12 +54,14 @@ describe('intake/AC-9: who loads intake and who skips it', () => {
       const BACK = [
         /\bmain session\b/i,
         /\bafter the yes\b/i,
-        /\bready ticket\b.*\bmessage tool\b/i,
+        /\bfull only\b.*\bready ticket\b.*\bmessage tool\b/i,
         /\bneither\b.*\bback\b/i,
       ];
       const asks = (text: string) => text.split('\n').filter((line) => BACK.every((word) => word.test(line)));
-      const sample = 'Main session: after the yes, or a ready ticket whose card a message tool sent. Neither: back.';
+      const sample =
+        'Main session: after the yes or, full only, a ready ticket whose card a message tool sent. Neither: back.';
       expect(asks(sample)).toHaveLength(1);
+      expect(asks(sample.replace('full only, ', ''))).toHaveLength(0);
       expect(asks(sample.replace('Neither: back.', ''))).toHaveLength(0);
       expect(asks(sample.replace('a message tool sent', 'you wrote'))).toHaveLength(0);
 
@@ -173,5 +175,13 @@ describe('intake/AC-13: the exception in the rules', () => {
 
     expect(exception(source())).not.toHaveLength(0);
     expect(naming(source(), [/\bultra\b/i, /\bwait/i])).not.toHaveLength(0);
+  });
+
+  test('intake/AC-13: R-WORK-02 ties the exception to a message tool', () => {
+    const tied = (text: string) => exception(text).filter((clause) => /\bmessage tool\b/i.test(clause));
+    expect(tied('full ticket or issue choose message tool')).toHaveLength(1);
+    expect(tied('full ticket or issue choose; message tool')).toHaveLength(0);
+
+    expect(tied(rule('R-WORK-02'))).not.toHaveLength(0);
   });
 });
