@@ -179,7 +179,7 @@ test('inviting an existing address: field error from the spec', async ({ page })
 test('AC-8: outside APP_ENV=local /api/dev/login-as does not exist', async ({ page, baseURL }) => {
   const response = await page.request.post('/api/dev/login-as', {
     headers: { origin: baseURL ?? '', 'content-type': 'application/json' },
-    data: { rol: 'admin' },
+    data: { role: 'admin' },
   });
 
   expect(response.status()).toBe(404);

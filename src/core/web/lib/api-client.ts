@@ -139,12 +139,12 @@ export function createApiClient<Contracts extends readonly AnyContract[]>() {
   }
 
   // Local only (ADR 0043): logs in as the seed account of the role from the app's registry; elsewhere the server returns 404.
-  async function devLoginAs(rol: string): Promise<void> {
+  async function devLoginAs(role: string): Promise<void> {
     const response = await fetch('/api/dev/login-as', {
       method: 'POST',
       credentials: 'same-origin',
       headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ rol }),
+      body: JSON.stringify({ role }),
     });
     if (!response.ok) throw await apiError(response);
     // A new session starts with a new idle time (spec idle-sign-out).

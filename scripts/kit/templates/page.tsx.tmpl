@@ -21,8 +21,8 @@ import { use__Naam__ } from './queries.ts';
 // loaded rows when "Meer laden" or a repeated fetch fails with a server error. Columns, filters and actions
 // follow from the spec.
 const sortOptions: readonly SelectOption[] = [
-  { value: 'nieuwste', label: copy.__naamCamel__.sorts.nieuwste },
-  { value: 'oudste', label: copy.__naamCamel__.sorts.oudste },
+  { value: 'newest', label: copy.__naamCamel__.sorts.newest },
+  { value: 'oldest', label: copy.__naamCamel__.sorts.oldest },
 ];
 
 type __Naam__Item = z.output<typeof __naamCamel__Item>;
@@ -32,7 +32,7 @@ export function __Naam__Page() {
   // The format of the language of the app, so inside the component (spec ui-language).
   const format = useFormat();
   const columns: readonly DataTableColumn<__Naam__Item>[] = [
-    { id: 'aangemaakt', header: copy.__naamCamel__.created, cell: (item) => format.dateTime(item.aangemaakt) },
+    { id: 'createdAt', header: copy.__naamCamel__.created, cell: (item) => format.dateTime(item.createdAt) },
   ];
   // The router leaves invalid keys from the URL in place: clean again before use.
   const route = __naamCamel__Search.web.parse(useSearch({ from: '/_app/__naam__' }));

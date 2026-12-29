@@ -349,10 +349,10 @@ the link. With only a new answer it would use up the link and then not understan
 
 - **eigen-account/AC-50** — Given a signed-in user who requested an email change, when they confirm the link of step 1 and then that of step 2 with
   `POST /api/me/email/confirm`, then the answers are exactly `{ step: 'old' }` and `{ step: 'new' }`, and the address has changed after the second.
-  Test: `test/api/me-english-confirm.int.test.ts` (new)
+  Test: `test/api/me-english-confirm.int.test.ts`
 - **eigen-account/AC-51** — Given an unused link of step 1, when the signed-in user sends it to the old path `/api/me/email/bevestigen`, then 404 with
   `NOT_FOUND`, no mail to the new address, and the same link afterwards works on `/api/me/email/confirm` (hard switch, OV-10).
-  Test: `test/api/me-english-confirm.int.test.ts` (new)
+  Test: `test/api/me-english-confirm.int.test.ts`
 - **eigen-account/AC-52** — The output schema of `confirmEmailContract` accepts `{ step: 'old' }` and `{ step: 'new' }`, and refuses `{ stap: 'old' }`,
   `{ step: 'oud' }`, `{ step: 'nieuw' }` and an answer with both keys. Test: `src/core/shared/account/me-sessions.test.ts`
 - **eigen-account/AC-53** — Given `/email-bevestigen` with a token, when "Bevestigen" gets `{ step: 'old' }`, then the text after step 1 shows, the text after step 2

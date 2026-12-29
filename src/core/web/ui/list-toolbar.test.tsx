@@ -42,10 +42,10 @@ function props(overrides: Partial<ListToolbarProps> = {}): ListToolbarProps {
       },
     ],
     sortLabel: 'Sort',
-    sort: 'nieuwste',
+    sort: 'newest',
     sortOptions: [
-      { value: 'nieuwste', label: accountTexts.accounts.sorts.newest },
-      { value: 'naam-az', label: accountTexts.accounts.sorts['name-asc'] },
+      { value: 'newest', label: accountTexts.accounts.sorts.newest },
+      { value: 'name-asc', label: accountTexts.accounts.sorts['name-asc'] },
     ],
     onSortChange: vi.fn(),
     onClear: vi.fn(),
@@ -119,7 +119,7 @@ describe('ListToolbar: Clear filters', () => {
   });
 
   test('a different sorting alone does not count as an active filter', () => {
-    render(<ListToolbar {...props({ sort: 'naam-az' })} />);
+    render(<ListToolbar {...props({ sort: 'name-asc' })} />);
 
     expect(screen.queryByRole('button', { name: uiTexts.clearFilters })).toBeNull();
   });
@@ -127,13 +127,13 @@ describe('ListToolbar: Clear filters', () => {
   test('clicking calls onClear, leaves the sorting as it is and moves the focus to the search field', () => {
     const onClear = vi.fn();
     const onSortChange = vi.fn();
-    render(<ListToolbar {...props({ query: 'ada', sort: 'naam-az', onClear, onSortChange })} />);
+    render(<ListToolbar {...props({ query: 'ada', sort: 'name-asc', onClear, onSortChange })} />);
 
     fireEvent.click(screen.getByRole('button', { name: uiTexts.clearFilters }));
 
     expect(onClear).toHaveBeenCalledTimes(1);
     expect(onSortChange).not.toHaveBeenCalled();
-    expect(select('Sort').value).toBe('naam-az');
+    expect(select('Sort').value).toBe('name-asc');
     expect(document.activeElement).toBe(screen.getByLabelText('Search'));
   });
 });
@@ -207,9 +207,9 @@ describe('ListToolbar: filters and sorting', () => {
     const onSortChange = vi.fn();
     render(<ListToolbar {...props({ onSortChange })} />);
 
-    fireEvent.change(screen.getByLabelText('Sort'), { target: { value: 'naam-az' } });
+    fireEvent.change(screen.getByLabelText('Sort'), { target: { value: 'name-asc' } });
 
-    expect(onSortChange).toHaveBeenCalledWith('naam-az');
+    expect(onSortChange).toHaveBeenCalledWith('name-asc');
   });
 });
 

@@ -208,11 +208,11 @@ function routeHandler<Services>(
 // createApp refuses at startup.
 function devLoginHandler(devLogin: DevLogin, roles: Roles | undefined) {
   if (roles === undefined) throw new Error('createApp: devLogin needs roles (the role registry of the app)');
-  const input = z.object({ rol: z.enum(roles.names) }).strict();
+  const input = z.object({ role: z.enum(roles.names) }).strict();
   return async (c: Context) => {
     const parsed = input.safeParse(await c.req.json().catch(() => null));
     if (!parsed.success) throw new AppError('VALIDATION');
-    for (const cookie of await devLogin(parsed.data.rol, c.req.raw.headers)) {
+    for (const cookie of await devLogin(parsed.data.role, c.req.raw.headers)) {
       c.header('set-cookie', cookie, { append: true });
     }
     return c.body(null, 204);

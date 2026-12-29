@@ -22,7 +22,7 @@ const EXPECTED = [
   'POST /accounts/:id/reset-link accounts:manage duur',
   'POST /accounts/:id/unblock accounts:manage schrijven',
   'POST /accounts/invite accounts:invite duur',
-  'POST /me/email/bevestigen me:update duur',
+  'POST /me/email/confirm me:update duur',
   'POST /me/sessions/revoke-others me:update schrijven',
 ];
 

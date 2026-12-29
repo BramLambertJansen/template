@@ -18,10 +18,10 @@ function props(overrides: Partial<ListToolbarProps> = {}): ListToolbarProps {
     query: '',
     onQueryChange: vi.fn(),
     sortLabel: 'Sort',
-    sort: 'nieuwste',
+    sort: 'newest',
     sortOptions: [
-      { value: 'nieuwste', label: accountTexts.accounts.sorts.newest },
-      { value: 'naam-az', label: accountTexts.accounts.sorts['name-asc'] },
+      { value: 'newest', label: accountTexts.accounts.sorts.newest },
+      { value: 'name-asc', label: accountTexts.accounts.sorts['name-asc'] },
     ],
     onSortChange: vi.fn(),
     onClear: vi.fn(),
@@ -35,7 +35,7 @@ async function advance(ms: number) {
 
 // The parent owns the list state; callbacks keep the other values from their render.
 function ControlledList() {
-  const [search, setSearch] = useState({ query: '', sort: 'nieuwste' });
+  const [search, setSearch] = useState({ query: '', sort: 'newest' });
   return (
     <>
       <ListToolbar
@@ -57,12 +57,12 @@ test('searching keeps the sorting that the parent changed during the debounce', 
   render(<ControlledList />);
   fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'Ada' } });
   await advance(250);
-  fireEvent.change(screen.getByLabelText('Sort'), { target: { value: 'naam-az' } });
-  expect(screen.getByLabelText('List status').textContent).toBe(' | naam-az');
+  fireEvent.change(screen.getByLabelText('Sort'), { target: { value: 'name-asc' } });
+  expect(screen.getByLabelText('List status').textContent).toBe(' | name-asc');
 
   await advance(50);
 
-  expect(screen.getByLabelText('List status').textContent).toBe('Ada | naam-az');
+  expect(screen.getByLabelText('List status').textContent).toBe('Ada | name-asc');
   expect(screen.getByDisplayValue(accountTexts.accounts.sorts['name-asc'])).toBe(screen.getByLabelText('Sort'));
 });
 

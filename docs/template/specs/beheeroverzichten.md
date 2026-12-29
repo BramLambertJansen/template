@@ -206,7 +206,7 @@ Starter code next to account management (ADR 0115 point 7): contracts in `src/sh
 - **Path parameter `:id`** (both retry routes): a `bigint` identity. Shape `^[1-9][0-9]{0,18}$` and value `<= 9223372036854775807`,
   as the shared schema `bigintId` in `src/shared/contracts/beheer.ts` (new); invalid → `VALIDATION` before the handler, so before any
   database call. `0`, `-1`, `1e3`, `01`, `9223372036854775808` and `..%2F..%2Fx` give `VALIDATION`.
-- **List input** via `defineListSearch` (spec [lijstpagina](lijstpagina.md)), sortings `nieuwste` (default) and `oudste`, key
+- **List input** via `defineListSearch` (spec [lijstpagina](lijstpagina.md)), sortings `newest` (default) and `oldest`, key
   `(tijd, id)` with `cursorKeys` `[MAX_TIMESTAMP_LENGTH, 20]`; page size `BEHEER_PAGE_SIZE = 50` in `src/shared/limits.ts`
   (≤ `MAX_PAGE_SIZE`). Cursor with `decodeListCursor`, `q` with `containsPattern` (`#core/api/route/list-query.ts`).
   - audit log: `q` (name of actor or target), filter `actie` (enum: the core actions from `CORE_AUDIT_ACTIONS` (new, `src/core/shared/audit.ts`)

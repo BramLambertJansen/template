@@ -154,9 +154,9 @@ export const revokeOtherSessionsContract = defineContract({
 // Spec eigen-account: confirm step 1 (old address) or 2 (new address) of an email change with the token from the mail.
 export const confirmEmailContract = defineContract({
   method: 'POST',
-  path: '/me/email/bevestigen',
+  path: '/me/email/confirm',
   input: z.object({ token: z.string().min(1).max(2000) }).strict(),
-  output: z.object({ stap: z.enum(['oud', 'nieuw']) }).strict(),
+  output: z.object({ step: z.enum(['old', 'new']) }).strict(),
   permission: 'me:update',
   // Can send mail (step 1 sends mail 2).
   rateLimit: 'duur',

@@ -64,8 +64,8 @@ function textsOf(ui: string): Record<string, string> {
   return found;
 }
 
-const DUTCH = { empty: 'Nog niets.', search: 'Zoeken', nieuwste: 'Nieuwste eerst', created: 'Aangemaakt' };
-const ENGLISH = { empty: 'Nothing here yet.', search: 'Search', nieuwste: 'Newest first', created: 'Created' };
+const DUTCH = { empty: 'Nog niets.', search: 'Zoeken', newest: 'Nieuwste eerst', created: 'Aangemaakt' };
+const ENGLISH = { empty: 'Nothing here yet.', search: 'Search', newest: 'Newest first', created: 'Created' };
 
 describe('ui-language: new:resource writes the texts in the language of the app', () => {
   test.each([
@@ -89,6 +89,17 @@ describe('ui-language: new:resource writes the texts in the language of the app'
     const same = Object.keys(english).filter((key) => english[key] === dutch[key]);
     // `home: { title: 'Home' }` of the fixture and the generated title, the name of the resource.
     expect(same).toStrictEqual(['title']);
+  });
+
+  test('the generated texts have the keys newest and oldest and not nieuwste and oudste, in English and in Dutch', async () => {
+    for (const language of ['en', 'nl']) {
+      const app = APP(`export const APP_LANGUAGE = '${language}';`);
+      const keys = Object.keys(textsOf((await generated(app))['src/web/copy/ui.ts'] ?? ''));
+
+      expect(keys, language).toEqual(expect.arrayContaining(['newest', 'oldest']));
+      expect(keys, language).not.toContain('nieuwste');
+      expect(keys, language).not.toContain('oudste');
+    }
   });
 
   test.each([

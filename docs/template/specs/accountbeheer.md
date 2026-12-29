@@ -398,7 +398,7 @@ English field of the dev login (ADR 0116; hard switch, as eigen-account OV-10):
 - **accounts/AC-62** — Given that app, when the body is `{ rol: 'admin' }` or `{ role: 'admin', rol: 'admin' }`, then 400 `VALIDATION`, no cookie, and the dev login
   is not called. Test: `src/core/api/http/dev-login.test.ts`
 - **accounts/AC-63** — `devLoginAs('user')` of the API client sends exactly the body `{"role":"user"}` to `/api/dev/login-as`.
-  Test: `src/core/web/lib/api-client-dev-login.test.ts` (new)
+  Test: `src/core/web/lib/api-client-dev-login.test.ts`
 
 ## Edge cases
 

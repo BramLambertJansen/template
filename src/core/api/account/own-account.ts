@@ -50,7 +50,7 @@ export function createRevokeOtherSessionsRoute(defineRoute: DefineAccountRoute) 
 
 export function createConfirmEmailRoute(defineRoute: DefineAccountRoute) {
   return defineRoute(confirmEmailContract, async ({ actor, input, services, headers }) => {
-    return { stap: await services.profile.confirmEmail(actor, input.token, headers) };
+    return { step: await services.profile.confirmEmail(actor, input.token, headers) };
   });
 }
 

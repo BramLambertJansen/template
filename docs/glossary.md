@@ -153,6 +153,7 @@ confirms them with the merge. A term that is still open when its phase starts go
 | exporter `bestanden` with `naam`, `type`, `grootte`, `aangemaakt` | `files` with `filename`, `contentType`, `sizeBytes`, `createdAt` |
 | dev login field `rol` | `role` |
 | sort values `nieuwste`, `oudste`, `naam-az`, `naam-za` | `newest`, `oldest`, `name-asc`, `name-desc` |
+| generated list item field `aangemaakt` | `createdAt` |
 | test comment `GEWIJZIGD` / `AC-tekst klopt` | `CHANGED` / `AC text holds` |
 | changelog fragment key `soort:` | `kind:` |
 | normen list target `geschrapt:` | `dropped:` |

@@ -257,10 +257,10 @@ async function requestChange(browser: Browser, newEmail: string): Promise<Respon
 }
 
 async function confirm(browser: Browser, token: string): Promise<Response> {
-  return t.call(browser, 'POST /api/me/email/bevestigen', { token });
+  return t.call(browser, 'POST /api/me/email/confirm', { token });
 }
 
-describe('POST /api/auth/change-email and /api/me/email/bevestigen', () => {
+describe('POST /api/auth/change-email and /api/me/email/confirm', () => {
   test('AC-8: confirming both links; new address active, old address closed, other session gone, notice to the old address', async () => {
     const { browser, email } = await t.account('user');
     const other = await t.signIn(email);
@@ -274,13 +274,13 @@ describe('POST /api/auth/change-email and /api/me/email/bevestigen', () => {
     expect(await countMails(nieuw)).toBe(0);
 
     const step1 = await confirm(browser, confirmTokenFrom(first.text));
-    expect([step1.status, await json(step1)]).toStrictEqual([200, { stap: 'oud' }]);
+    expect([step1.status, await json(step1)]).toStrictEqual([200, { step: 'old' }]);
     const second = await waitForMail(nieuw, SUBJECT_NEW);
     expect(second.text).toContain(mailTexts.verifyNew.action);
     expect(await json(await browser.get('/api/me'))).toMatchObject({ email });
 
     const step2 = await confirm(browser, confirmTokenFrom(second.text));
-    expect([step2.status, await json(step2)]).toStrictEqual([200, { stap: 'nieuw' }]);
+    expect([step2.status, await json(step2)]).toStrictEqual([200, { step: 'new' }]);
 
     expect(await json(await browser.get('/api/me'))).toMatchObject({ email: nieuw });
     await expect(t.signIn(nieuw)).resolves.toBeInstanceOf(Browser);
@@ -443,7 +443,7 @@ describe('POST /api/auth/change-email and /api/me/email/bevestigen', () => {
     ['unknown field', { token: 'x', userId: 'other' }],
   ])('invalid input (%s): 400 VALIDATION', async (_, body) => {
     const { browser } = await t.account('user');
-    const response = await t.call(browser, 'POST /api/me/email/bevestigen', body);
+    const response = await t.call(browser, 'POST /api/me/email/confirm', body);
 
     expect([response.status, await json(response)]).toMatchObject([400, { code: 'VALIDATION' }]);
   });
@@ -484,7 +484,7 @@ describe('POST /api/auth/change-email and /api/me/email/bevestigen', () => {
     const once = await confirm(browser, token);
     const twice = await confirm(browser, token);
 
-    expect([once.status, await json(once)]).toStrictEqual([200, { stap: 'oud' }]);
+    expect([once.status, await json(once)]).toStrictEqual([200, { step: 'old' }]);
     expect([twice.status, await json(twice)]).toMatchObject([409, { code: 'EMAIL_LINK_INVALID' }]);
     expect(await countMails(nieuw, SUBJECT_NEW)).toBe(1);
   });

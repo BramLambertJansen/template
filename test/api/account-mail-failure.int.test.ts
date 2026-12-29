@@ -27,7 +27,7 @@ const requestChange = (browser: Browser, newEmail: string, app = t.app) =>
   t.callWith(browser, 'POST /api/auth/change-email', { app, body: { newEmail } });
 
 const confirm = (browser: Browser, token: string, app = t.app) =>
-  t.callWith(browser, 'POST /api/me/email/bevestigen', { app, body: { token } });
+  t.callWith(browser, 'POST /api/me/email/confirm', { app, body: { token } });
 
 // A signed-in user with sessions in browsers A and B.
 async function twoBrowsers() {
@@ -168,9 +168,9 @@ describe('confirming step 1 while the mail server cannot be reached', () => {
 
     const first = await confirm(browser, await otherLink(email, used));
 
-    expect([first.status, await json(first)]).toStrictEqual([200, { stap: 'oud' }]);
+    expect([first.status, await json(first)]).toStrictEqual([200, { step: 'old' }]);
     const second = await confirm(browser, confirmTokenFrom((await waitForMail(newEmail, SUBJECT_NEW)).text));
-    expect([second.status, await json(second)]).toStrictEqual([200, { stap: 'nieuw' }]);
+    expect([second.status, await json(second)]).toStrictEqual([200, { step: 'new' }]);
     expect((await s.userRow(userId)).email).toBe(newEmail);
   });
 });

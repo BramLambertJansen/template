@@ -2,7 +2,7 @@ import { defaultParseSearch, defaultStringifySearch } from '@tanstack/react-rout
 import { describe, expect, test } from 'vitest';
 import { defineListSearch } from '../../shared/list-search.ts';
 
-const search = defineListSearch({ sorts: ['nieuwste'], filters: {}, cursorKeys: { nieuwste: [1] } });
+const search = defineListSearch({ sorts: ['newest'], filters: {}, cursorKeys: { newest: [1] } });
 
 describe.each(['true', 'false'])('search term %s in a shared URL', (q) => {
   test('keeps the search term when the router reads it as a boolean', () => {
@@ -19,7 +19,7 @@ describe.each(['true', 'false'])('search term %s in a shared URL', (q) => {
   });
 
   test('the API accepts text and keeps refusing a boolean', () => {
-    expect(search.api.parse({ q })).toStrictEqual({ q, sort: 'nieuwste' });
+    expect(search.api.parse({ q })).toStrictEqual({ q, sort: 'newest' });
     expect(search.api.safeParse(defaultParseSearch(`?q=${q}`)).success).toBe(false);
   });
 });
