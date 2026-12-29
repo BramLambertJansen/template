@@ -10,7 +10,7 @@ import { Button } from './button.tsx';
 afterEach(cleanup);
 const schema = z
   .object({
-    contact: z.object({ name: z.string().min(1, 'Vul een naam in.') }),
+    contact: z.object({ name: z.string().min(1, 'Geef een naam op.') }),
     accepted: z.boolean().refine((value) => value, 'Bevestig de keuze.'),
   })
   .strict();
@@ -53,7 +53,7 @@ test('samenvatting verschijnt pas na verzenden, focust overzicht en navigeert na
   const name = screen.getByLabelText('Naam');
   fireEvent.change(name, { target: { value: '' } });
   fireEvent.blur(name);
-  await screen.findByText('Vul een naam in.');
+  await screen.findByText('Geef een naam op.');
   expect(screen.queryByText('Controleer invoer')).toBeNull();
   fireEvent.click(screen.getByLabelText('Keuze'));
   fireEvent.click(screen.getByRole('button', { name: 'Opslaan' }));
@@ -73,13 +73,13 @@ test('samenvatting verschijnt pas na verzenden, focust overzicht en navigeert na
   await waitFor(() => {
     expect(document.activeElement).toBe(screen.getByLabelText('Keuze'));
   });
-  fireEvent.click(screen.getByRole('button', { name: 'Naam: Vul een naam in.' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Naam: Geef een naam op.' }));
   await waitFor(() => {
     expect(document.activeElement).toBe(name);
   });
   fireEvent.change(name, { target: { value: 'Bert' } });
   await waitFor(() => {
-    expect(screen.queryByRole('button', { name: 'Naam: Vul een naam in.' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Naam: Geef een naam op.' })).toBeNull();
   });
   expect(document.activeElement).toBe(name);
   expect(save).not.toHaveBeenCalled();

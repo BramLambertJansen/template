@@ -4,6 +4,7 @@ import { pageSchema } from '../cursor.ts';
 import { MAX_EMAIL_LENGTH, MAX_ID_LENGTH, MAX_NAME_LENGTH, MAX_TIMESTAMP_LENGTH } from '../limits.ts';
 import { defineListSearch, type ListSearch } from '../list-search.ts';
 import type { Roles } from '../roles.ts';
+import { validationTexts as defaultValidationTexts, type ValidationTexts } from './validation-texts.ts';
 
 // The contracts of the account module (ADR 0124): the /me routes and account management (spec accountbeheer). Only
 // GET /me, the list and the invitation depend on the role registry of the app; the other contracts are constants.
@@ -93,30 +94,31 @@ export const deleteAccountContract = defineContract({
   permission: 'accounts:manage',
 });
 
-// Spec eigen-account: change the own name. The account comes from the session, never from the input.
-export const renameInput = z
-  .object({
-    name: z
-      .string()
-      .trim()
-      .min(1, 'Vul een naam in.')
-      .max(MAX_NAME_LENGTH, `Hooguit ${String(MAX_NAME_LENGTH)} tekens.`),
-  })
-  .strict();
+// Spec eigen-account: change the own name. The account comes from the session, never from the input. A function,
+// because the messages are of the set the contracts are made with (spec ui-language).
+const nameField = (texts: ValidationTexts) =>
+  z.string().trim().min(1, texts.name).max(MAX_NAME_LENGTH, texts.maxLength(MAX_NAME_LENGTH));
 
-export const renameContract = defineContract({
-  method: 'PATCH',
-  path: '/me',
-  input: renameInput,
-  output: z.null(),
-  permission: 'me:update',
-});
+function createRename(texts: ValidationTexts) {
+  const renameInput = z.object({ name: nameField(texts) }).strict();
+  const renameContract = defineContract({
+    method: 'PATCH',
+    path: '/me',
+    input: renameInput,
+    output: z.null(),
+    permission: 'me:update',
+  });
+  return { renameInput, renameContract };
+}
+
+// With the messages of the default set.
+export const { renameInput, renameContract } = createRename(defaultValidationTexts);
 
 // Spec eigen-account: own sessions. Never tokens or IP to the browser; `id` is the session ID, not a token.
 export const sessionItem = z
   .object({
     id: z.string(),
-    device: z.string(),
+    device: z.string().nullable(),
     // ISO 8601 with time zone; display via format.dateTime.
     createdAt: z.string(),
     lastActiveAt: z.string(),
@@ -297,6 +299,10 @@ export interface AccountContracts {
   readonly accountsSearch: AccountsSearch;
   readonly inviteContract: InviteContract;
   readonly inviteInput: InviteInput;
+  readonly renameContract: typeof renameContract;
+  readonly renameInput: typeof renameInput;
+  // The set the messages of these contracts come from; the account screens make their form schemas from it.
+  readonly validationTexts: ValidationTexts;
   readonly roles: Roles;
 }
 
@@ -361,15 +367,11 @@ function createList(roles: Roles): Pick<AccountContracts, 'accountsListContract'
   return { accountsListContract, accountItem, accountsSearch };
 }
 
-function createInvite(roles: Roles): Pick<AccountContracts, 'inviteContract' | 'inviteInput'> {
+function createInvite(roles: Roles, texts: ValidationTexts): Pick<AccountContracts, 'inviteContract' | 'inviteInput'> {
   const inviteInput = z
     .object({
-      naam: z
-        .string()
-        .trim()
-        .min(1, 'Vul een naam in.')
-        .max(MAX_NAME_LENGTH, `Hooguit ${String(MAX_NAME_LENGTH)} tekens.`),
-      email: z.email('Vul een geldig e-mailadres in.').max(MAX_EMAIL_LENGTH),
+      naam: nameField(texts),
+      email: z.email(texts.email).max(MAX_EMAIL_LENGTH, texts.maxLength(MAX_EMAIL_LENGTH)),
       rol: z.enum(roles.names),
     })
     .strict();
@@ -385,14 +387,20 @@ function createInvite(roles: Roles): Pick<AccountContracts, 'inviteContract' | '
   return { inviteContract, inviteInput };
 }
 
-export function createAccountContracts(roles: Roles): AccountContracts {
+export function createAccountContracts(
+  roles: Roles,
+  validationTexts: ValidationTexts = defaultValidationTexts,
+): AccountContracts {
   const me = createMe(roles);
   const list = createList(roles);
-  const invite = createInvite(roles);
+  const invite = createInvite(roles, validationTexts);
+  const rename = createRename(validationTexts);
   return {
     ...me,
     ...list,
     ...invite,
+    ...rename,
+    validationTexts,
     roles,
     all: [
       me.meContract,
@@ -406,7 +414,7 @@ export function createAccountContracts(roles: Roles): AccountContracts {
       deactivateContract,
       activateContract,
       deleteAccountContract,
-      renameContract,
+      rename.renameContract,
       sessionsListContract,
       revokeSessionContract,
       revokeOtherSessionsContract,

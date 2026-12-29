@@ -1,5 +1,7 @@
 import { describe, expect, test } from 'vitest';
-import { accountTexts } from './account.ts';
+import { accountTextSets } from './account.ts';
+
+const accountTexts = accountTextSets.nl;
 
 // Spec eigen-account and privacy part B: the texts of the own account, word for word as they were in the app
 // (spec account-module, "Own account (PR 5)"). A text with an argument is read with 'X'.
@@ -269,4 +271,10 @@ describe('accountTexts: the own account', () => {
     );
     expect(Object.keys(accountTexts.backupCodes).sort()).toStrictEqual(['explanation', 'saved', 'title']);
   });
+});
+
+// Spec ui-language point 11: the API sends no words for an unknown device, so each set has its own. The Dutch one is
+// pinned with the sessions above.
+test('eigen-account/AC-46: the English text for an unknown device', () => {
+  expect(accountTextSets.en.account.sessions.unknownDevice).toBe('Unknown device');
 });

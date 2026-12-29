@@ -1,3 +1,4 @@
+import { accountTexts } from '../copy/account.ts';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, test } from 'vitest';
 import { z } from 'zod';
@@ -8,7 +9,7 @@ import { Input } from './input.tsx';
 
 afterEach(cleanup);
 
-const schema = z.object({ email: z.email('Vul een geldig e-mailadres in.') }).strict();
+const schema = z.object({ email: z.email('Geef een geldig e-mailadres op.') }).strict();
 
 function Invite({ onSubmit }: { onSubmit: (values: z.output<typeof schema>) => Promise<unknown> }) {
   const form = useZodForm(schema, { email: '' });
@@ -16,7 +17,7 @@ function Invite({ onSubmit }: { onSubmit: (values: z.output<typeof schema>) => P
     <Form
       form={form}
       onSubmit={onSubmit}
-      submitLabel="Uitnodiging versturen"
+      submitLabel={accountTexts.inviteDialog.submit}
       fieldForCode={{ ALREADY_EXISTS: 'email' }}
     >
       <FormField form={form} name="email" label="E-mailadres" description="Het adres krijgt een uitnodiging.">
@@ -29,7 +30,7 @@ function Invite({ onSubmit }: { onSubmit: (values: z.output<typeof schema>) => P
 function show(onSubmit: (values: { email: string }) => Promise<unknown>) {
   render(
     <ErrorTextsProvider
-      texts={{ ALREADY_EXISTS: 'Er bestaat al een account met dit e-mailadres.', INTERNAL_ERROR: 'Er ging iets mis.' }}
+      texts={{ ALREADY_EXISTS: accountTexts.inviteDialog.exists, INTERNAL_ERROR: 'Er ging iets mis.' }}
     >
       <Invite onSubmit={onSubmit} />
     </ErrorTextsProvider>,
@@ -42,10 +43,10 @@ describe('Form en FormField', () => {
     const { input } = show(() => Promise.resolve());
 
     fireEvent.change(input, { target: { value: 'geen-adres' } });
-    expect(screen.queryByText('Vul een geldig e-mailadres in.')).toBeNull();
+    expect(screen.queryByText('Geef een geldig e-mailadres op.')).toBeNull();
     fireEvent.blur(input);
 
-    const error = await screen.findByText('Vul een geldig e-mailadres in.');
+    const error = await screen.findByText('Geef een geldig e-mailadres op.');
     expect(input.getAttribute('aria-invalid')).toBe('true');
     expect(input.getAttribute('aria-describedby')?.split(' ')).toContain(error.id);
   });
@@ -80,7 +81,7 @@ describe('Form en FormField', () => {
     fireEvent.change(input, { target: { value: 'anna@example.test' } });
     fireEvent.click(button);
 
-    expect(await screen.findByText('Er bestaat al een account met dit e-mailadres.')).toBeDefined();
+    expect(await screen.findByText(accountTexts.inviteDialog.exists)).toBeDefined();
     expect(screen.queryByRole('alert')).toBeNull();
   });
 

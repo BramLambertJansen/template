@@ -85,7 +85,7 @@ async function show(own: TextOverrides<typeof accountTexts>, roles: Roles = defi
   );
   await screen.findByText('Anna', {}, { timeout: 5000 });
   // The row menu appears once the own id is known.
-  await screen.findByRole('button', { name: 'Acties voor Anna' }, { timeout: 5000 });
+  await screen.findByRole('button', { name: accountTexts.accounts.rowActions('Anna') }, { timeout: 5000 });
   const labels = [...view.container.querySelectorAll('[aria-label]')].map((node) => node.getAttribute('aria-label'));
   return { text: view.container.textContent, labels };
 }
@@ -100,21 +100,29 @@ describe('account list texts', () => {
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Teamleden');
     expect(screen.getByRole('table')).toBeDefined();
     expect(screen.getAllByRole('columnheader').map((header) => header.textContent)).toStrictEqual([
-      'Naam',
-      'E-mailadres',
-      'Rol',
-      'Status',
-      'Laatst ingelogd',
-      'Acties',
+      accountTexts.accounts.name,
+      accountTexts.accounts.email,
+      accountTexts.accounts.role,
+      accountTexts.accounts.status,
+      accountTexts.accounts.lastLogin,
+      accountTexts.accounts.actions,
     ]);
-    expect(screen.getByRole('button', { name: 'Account uitnodigen' })).toBeDefined();
-    for (const part of ['Zoeken', 'Alle rollen', 'Alle statussen', 'Sorteren', 'Gewoon', '1 accounts getoond.']) {
+    expect(screen.getByRole('button', { name: accountTexts.accounts.invite })).toBeDefined();
+    for (const part of [
+      accountTexts.accounts.search,
+      accountTexts.accounts.allRoles,
+      accountTexts.accounts.allStatuses,
+      accountTexts.accounts.sort,
+      'Gewoon',
+      accountTexts.accounts.shown(1, false),
+    ]) {
       expect(own.text).toContain(part);
     }
     // Nothing else differs from the screen with the kit texts.
-    expect(kit.text).toContain('Accounts');
-    expect(own.text).toBe(kit.text.replaceAll('Accounts', 'Teamleden'));
-    expect(own.labels).toStrictEqual(kit.labels.map((label) => label?.replaceAll('Accounts', 'Teamleden') ?? null));
+    const { title } = accountTexts.accounts;
+    expect(kit.text).toContain(title);
+    expect(own.text).toBe(kit.text.replaceAll(title, 'Teamleden'));
+    expect(own.labels).toStrictEqual(kit.labels.map((label) => label?.replaceAll(title, 'Teamleden') ?? null));
   });
 
   test('account-module/AC-14: the role filter and the invite form offer an own role under its name', async () => {
@@ -124,8 +132,17 @@ describe('account list texts', () => {
         .getAllByRole('option')
         .map((option) => option.textContent);
 
-    expect(options('Rol', document.body)).toStrictEqual(['Alle rollen', 'Gewoon', 'Beheer', 'Planning']);
-    fireEvent.click(screen.getByRole('button', { name: 'Account uitnodigen' }));
-    expect(options('Rol', await screen.findByRole('dialog'))).toStrictEqual(['Gewoon', 'Beheer', 'Planning']);
+    expect(options(accountTexts.accounts.role, document.body)).toStrictEqual([
+      accountTexts.accounts.allRoles,
+      'Gewoon',
+      'Beheer',
+      'Planning',
+    ]);
+    fireEvent.click(screen.getByRole('button', { name: accountTexts.accounts.invite }));
+    expect(options(accountTexts.inviteDialog.role, await screen.findByRole('dialog'))).toStrictEqual([
+      'Gewoon',
+      'Beheer',
+      'Planning',
+    ]);
   });
 });

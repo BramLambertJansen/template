@@ -9,7 +9,7 @@ afterEach(() => {
   cleanup();
   vi.useRealTimers();
 });
-const schema = z.object({ name: z.string().min(1, 'Vul een naam in.') }).strict();
+const schema = z.object({ name: z.string().min(1, 'Geef een naam op.') }).strict();
 
 function Example() {
   const form = useZodForm(schema, { name: '' });

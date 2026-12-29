@@ -1,3 +1,4 @@
+import { mailTexts } from '../../src/core/api/mail/texts.ts';
 import { afterAll, describe, expect, test } from 'vitest';
 import { z } from 'zod';
 import * as limits from '../../src/core/shared/limits.ts';
@@ -33,7 +34,7 @@ const RESET = (id: string) => `POST /api/accounts/${id}/reset-link`;
 const INVITE = 'POST /api/accounts/invite';
 const BLOCK = (id: string) => `POST /api/accounts/${id}/block`;
 const DEACTIVATE = (id: string) => `POST /api/accounts/${id}/deactivate`;
-const RESET_SUBJECT = `Nieuw wachtwoord instellen voor ${new URL(APP_ORIGIN).hostname}`;
+const RESET_SUBJECT = mailTexts.passwordReset.subject(new URL(APP_ORIGIN).hostname);
 
 // The TTL is in limits.ts only after the build; until then the first assertion here fails, not an import.
 function resetTtl(): number {
@@ -224,10 +225,7 @@ describe('sending a reset link (accounts/AC-16)', () => {
     expect([response.status, await json(response)]).toStrictEqual([200, null]);
     await deliver(user.userId);
     const [mail] = await resetMails(user.email);
-    expect(mail?.text).toContain(
-      'Een beheerder heeft een link voor je aangevraagd om een nieuw wachtwoord in te stellen.',
-    );
-    expect(mail?.text).toContain('De link is 1 uur geldig.');
+    expect(mail?.text).toContain(mailTexts.passwordReset.intro(1));
     expect(mail?.text).toContain(`${APP_ORIGIN}${accountPaths.invitation}?token=`);
     expect(mail?.text).toContain('&soort=reset');
   });

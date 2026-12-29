@@ -1,3 +1,5 @@
+import { uiTexts } from '../copy/ui.ts';
+import { coreErrorTexts } from '../copy/errors.ts';
 import {
   createMemoryHistory,
   createRootRoute,
@@ -43,9 +45,7 @@ function show(path: string, load: () => Promise<void> = () => Promise.resolve())
     defaultNotFoundComponent: NotFound,
   });
   render(
-    <ErrorTextsProvider
-      texts={{ FORBIDDEN: 'Je hebt geen toegang tot deze pagina.', INTERNAL_ERROR: 'Er ging iets mis.' }}
-    >
+    <ErrorTextsProvider texts={{ FORBIDDEN: coreErrorTexts.FORBIDDEN, INTERNAL_ERROR: 'Er ging iets mis.' }}>
       <RouterProvider router={router} />
     </ErrorTextsProvider>,
   );
@@ -55,7 +55,7 @@ describe('RouteError en NotFound', () => {
   test('geen rechten: de vaste tekst uit de spec, zonder "opnieuw proberen"', async () => {
     show('/beheer');
 
-    expect((await screen.findByRole('alert')).textContent).toBe('Je hebt geen toegang tot deze pagina.');
+    expect((await screen.findByRole('alert')).textContent).toBe(coreErrorTexts.FORBIDDEN);
     expect(screen.queryByRole('button')).toBeNull();
   });
 
@@ -67,25 +67,25 @@ describe('RouteError en NotFound', () => {
     });
 
     expect((await screen.findByRole('alert')).textContent).toBe('Er ging iets mis.');
-    fireEvent.click(screen.getByRole('button', { name: 'Opnieuw proberen' }));
+    fireEvent.click(screen.getByRole('button', { name: uiTexts.retry }));
     expect(await screen.findByText('lijst geladen')).toBeDefined();
   });
 
   test('een onbekend pad: "Pagina niet gevonden"', async () => {
     show('/bestaat-niet');
 
-    expect((await screen.findByRole('heading')).textContent).toBe('Pagina niet gevonden');
+    expect((await screen.findByRole('heading')).textContent).toBe(uiTexts.notFoundTitle);
   });
 
   test('elke uitkomst zet een eigen paginatitel (WCAG 2.4.2), ook geen rechten zonder h1', async () => {
     document.title = 'Home';
     show('/beheer');
     await screen.findByRole('alert');
-    expect(document.title).toBe('Geen toegang');
+    expect(document.title).toBe(uiTexts.forbiddenTitle);
     cleanup();
 
     show('/bestaat-niet');
     await screen.findByRole('heading');
-    expect(document.title).toBe('Pagina niet gevonden');
+    expect(document.title).toBe(uiTexts.notFoundTitle);
   });
 });

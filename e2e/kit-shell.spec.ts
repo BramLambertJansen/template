@@ -1,5 +1,5 @@
 import { expect, test, type BrowserContext, type Page } from '@playwright/test';
-import { uiTexts } from '../src/core/web/copy/ui.ts';
+import { coreTexts } from './support/language.ts';
 import { copy } from '../src/web/copy/ui.ts';
 import { clientIpHeaders, createAccount } from './support/accounts.ts';
 import { scanAxe } from './support/axe.ts';
@@ -21,7 +21,7 @@ async function expectSkipLink(page: Page): Promise<void> {
   await page.reload();
   await expect(heading(page)).toBeVisible();
   await page.keyboard.press('Tab');
-  const skip = page.getByRole('link', { name: uiTexts.skipToContent });
+  const skip = page.getByRole('link', { name: coreTexts.skipToContent });
   await expect(skip).toBeFocused();
   await expect(skip).toBeVisible();
   await page.keyboard.press('Enter');
@@ -31,7 +31,7 @@ async function expectSkipLink(page: Page): Promise<void> {
 
 async function expectFocusAfterNavigation(page: Page): Promise<void> {
   await openDesignSystem(page, '?vak=layout');
-  const breadcrumbs = page.getByRole('navigation', { name: 'Voorbeeldkruimelpad' });
+  const breadcrumbs = page.getByRole('navigation', { name: 'Example breadcrumbs' });
   await breadcrumbs.getByRole('link', { name: 'Accounts' }).click();
   await expect(page.getByRole('heading', { level: 1, name: copy.accounts.title, exact: true })).toBeFocused();
   await page.goBack();
@@ -41,9 +41,9 @@ async function expectFocusAfterNavigation(page: Page): Promise<void> {
 
 async function expectOfflineNotice(page: Page, context: BrowserContext): Promise<void> {
   await context.setOffline(true);
-  await expect(page.getByRole('status').filter({ hasText: uiTexts.offline })).toBeVisible();
+  await expect(page.getByRole('status').filter({ hasText: coreTexts.offline })).toBeVisible();
   await context.setOffline(false);
-  await expect(page.getByRole('status').filter({ hasText: uiTexts.backOnline })).toBeVisible();
+  await expect(page.getByRole('status').filter({ hasText: coreTexts.backOnline })).toBeVisible();
 }
 
 // As text: e2e has no DOM types.
@@ -53,11 +53,11 @@ async function widthOf(page: Page, selector: string): Promise<number> {
 
 async function expectPrintLayout(page: Page): Promise<void> {
   await page.emulateMedia({ media: 'print' });
-  const skip = page.getByRole('link', { name: uiTexts.skipToContent, includeHidden: true });
+  const skip = page.getByRole('link', { name: coreTexts.skipToContent, includeHidden: true });
   await expect(skip).toHaveCSS('display', 'none');
   await expect(sideMenu(page)).toHaveCSS('display', 'none');
   await expect(page.locator('header').first()).toHaveCSS('display', 'none');
-  await expect(page.getByText(uiTexts.offline, { exact: true })).toHaveCSS('display', 'none');
+  await expect(page.getByText(coreTexts.offline, { exact: true })).toHaveCSS('display', 'none');
   await expect(page.locator('.z-toast').first()).toHaveCSS('display', 'none');
   expect(Math.abs((await widthOf(page, 'main')) - (await widthOf(page, 'body')))).toBeLessThanOrEqual(1);
   await page.emulateMedia({ media: 'screen' });
@@ -77,7 +77,7 @@ for (const width of [375, 1280]) {
     await scanAxe(page);
     await expectOfflineNotice(page, context);
     await context.setOffline(true);
-    await expect(page.getByRole('status').filter({ hasText: uiTexts.offline })).toBeVisible();
+    await expect(page.getByRole('status').filter({ hasText: coreTexts.offline })).toBeVisible();
     await expectPrintLayout(page);
     await context.setOffline(false);
   });

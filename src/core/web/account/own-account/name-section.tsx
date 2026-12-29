@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { renameInput } from '../../../shared/account/contracts.ts';
 import { useAccount } from '../provider.tsx';
 import { Card, CardContent } from '../../ui/card.tsx';
 import { Form, FormField, useZodForm } from '../../ui/form.tsx';
@@ -10,10 +9,11 @@ import { useRename } from './queries.ts';
 
 // Spec eigen-account, AC-2: your own name; afterwards the profile menu and /api/me show the new name.
 export function NameSection({ name }: { readonly name: string }) {
-  const texts = useAccount().texts.account.name;
+  const { contracts, texts: all } = useAccount();
+  const texts = all.account.name;
   const rename = useRename();
   const [saved, setSaved] = useState(false);
-  const form = useZodForm(renameInput, { name });
+  const form = useZodForm(contracts.renameInput, { name });
   const submit = async (values: { name: string }) => {
     setSaved(false);
     await rename.mutateAsync(values.name);

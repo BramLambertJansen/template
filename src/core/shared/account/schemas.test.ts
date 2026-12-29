@@ -1,3 +1,4 @@
+import { validationTexts } from './validation-texts.ts';
 import { describe, expect, test } from 'vitest';
 import { MIN_PASSWORD_LENGTH } from '../limits.ts';
 import { loginInput, newPasswordInput, totpInput } from './schemas.ts';
@@ -17,7 +18,7 @@ describe('form schemas around login', () => {
     expect(MIN_PASSWORD_LENGTH).toBe(12);
     expect(newPasswordInput.safeParse({ wachtwoord: exact, herhaal: exact }).success).toBe(true);
     expect(newPasswordInput.safeParse({ wachtwoord: short, herhaal: short }).error?.issues[0]?.message).toBe(
-      'Minstens 12 tekens.',
+      validationTexts.minLength(12),
     );
   });
 
@@ -25,7 +26,7 @@ describe('form schemas around login', () => {
     const result = newPasswordInput.safeParse({ wachtwoord: 'a'.repeat(12), herhaal: 'b'.repeat(12) });
 
     expect(result.error?.issues.map((issue) => [issue.path.join('.'), issue.message])).toStrictEqual([
-      ['herhaal', 'De wachtwoorden zijn niet gelijk.'],
+      ['herhaal', validationTexts.passwordsDiffer],
     ]);
   });
 });

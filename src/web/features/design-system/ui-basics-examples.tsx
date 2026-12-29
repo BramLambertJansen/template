@@ -20,11 +20,11 @@ import {
 import { useEmptyExampleQuery } from './queries.ts';
 
 const schema = z
-  .object({ name: z.string().min(1, 'Vul een naam in.'), notifications: z.boolean(), role: z.enum(['user', 'admin']) })
+  .object({ name: z.string().min(1, 'Enter a name.'), notifications: z.boolean(), role: z.enum(['user', 'admin']) })
   .strict();
 const roles = [
-  { value: 'user', label: 'Gebruiker' },
-  { value: 'admin', label: 'Beheerder' },
+  { value: 'user', label: 'User' },
+  { value: 'admin', label: 'Administrator' },
 ];
 
 function FormControlsExample() {
@@ -34,7 +34,7 @@ function FormControlsExample() {
     <div className="flex max-w-sm flex-col gap-4">
       <Form
         form={form}
-        submitLabel="Versturen"
+        submitLabel="Send"
         onSubmit={(values) => {
           setSent(values);
           return Promise.resolve();
@@ -47,15 +47,15 @@ function FormControlsExample() {
               setSent(null);
             }}
           >
-            Annuleren
+            Cancel
           </Button>
         }
       >
-        <FormField form={form} name="name" label="Naam" description="Naam">
+        <FormField form={form} name="name" label="Name" description="Name">
           {(field) => <Textarea {...field} />}
         </FormField>
-        <FormCheckboxField form={form} name="notifications" label="Meldingen" description="Meldingen" />
-        <FormRadioGroupField form={form} name="role" label="Rol" options={roles} description="Rol" />
+        <FormCheckboxField form={form} name="notifications" label="Notifications" description="Notifications" />
+        <FormRadioGroupField form={form} name="role" label="Role" options={roles} description="Role" />
       </Form>
       {sent === null ? null : <output>{JSON.stringify(sent)}</output>}
     </div>
@@ -65,9 +65,9 @@ function FormControlsExample() {
 function DisabledControlsExample() {
   return (
     <div className="flex max-w-sm flex-col gap-4">
-      <Textarea aria-label="Naam" value="Naam" disabled />
-      <Checkbox label="Meldingen" defaultChecked disabled />
-      <RadioGroup label="Rol" value="admin" options={roles} disabled onValueChange={() => undefined} />
+      <Textarea aria-label="Name" value="Name" disabled />
+      <Checkbox label="Notifications" defaultChecked disabled />
+      <RadioGroup label="Role" value="admin" options={roles} disabled onValueChange={() => undefined} />
     </div>
   );
 }
@@ -75,11 +75,11 @@ function DisabledControlsExample() {
 function InvalidControlsExample() {
   return (
     <div className="flex max-w-sm flex-col gap-4">
-      <Textarea aria-label="Naam" aria-invalid aria-describedby="textarea-example-error" defaultValue="" />
-      <p id="textarea-example-error">Vul een naam in.</p>
-      <Checkbox label="Meldingen" aria-invalid aria-describedby="checkbox-example-error" />
-      <p id="checkbox-example-error">Vul een naam in.</p>
-      <RadioGroup label="Rol" value="" options={roles} error="Vul een naam in." onValueChange={() => undefined} />
+      <Textarea aria-label="Name" aria-invalid aria-describedby="textarea-example-error" defaultValue="" />
+      <p id="textarea-example-error">Enter a name.</p>
+      <Checkbox label="Notifications" aria-invalid aria-describedby="checkbox-example-error" />
+      <p id="checkbox-example-error">Enter a name.</p>
+      <RadioGroup label="Role" value="" options={roles} error="Enter a name." onValueChange={() => undefined} />
     </div>
   );
 }
@@ -89,16 +89,16 @@ export function FormControlSections() {
     <>
       <Section
         id="example-controls"
-        title="Textarea, Checkbox en RadioGroup"
-        description="Lange tekst, een ja-of-nee-keuze en één keuze uit een paar opties."
+        title="Textarea, Checkbox and RadioGroup"
+        description="Long text, a yes-or-no choice and one choice from a few options."
         framed
       >
         <FormControlsExample />
       </Section>
-      <Section title="Invoervelden: disabled" description="Een veld dat nu niet te wijzigen is." framed>
+      <Section title="Input fields: disabled" description="A field that cannot be changed now." framed>
         <DisabledControlsExample />
       </Section>
-      <Section title="Invoervelden: invalid" description="Een veld met een foutmelding." framed>
+      <Section title="Input fields: invalid" description="A field with an error message." framed>
         <InvalidControlsExample />
       </Section>
     </>
@@ -108,24 +108,19 @@ export function FormControlSections() {
 export function StatusSections() {
   return (
     <>
-      <Section
-        id="example-badges"
-        title="StatusBadge"
-        description="De status van een item in een lijst of tabel."
-        framed
-      >
+      <Section id="example-badges" title="StatusBadge" description="The status of an item in a list or table." framed>
         <div className="flex flex-wrap gap-3">
-          <StatusBadge tone="neutral">Uitgenodigd</StatusBadge>
-          <StatusBadge tone="accent">Actief</StatusBadge>
-          <StatusBadge tone="destructive">Geblokkeerd</StatusBadge>
-          <StatusBadge tone="success">Voltooid</StatusBadge>
-          <StatusBadge tone="warning">Verloopt binnenkort</StatusBadge>
+          <StatusBadge tone="neutral">Invited</StatusBadge>
+          <StatusBadge tone="accent">Active</StatusBadge>
+          <StatusBadge tone="destructive">Blocked</StatusBadge>
+          <StatusBadge tone="success">Completed</StatusBadge>
+          <StatusBadge tone="warning">Expires soon</StatusBadge>
         </div>
       </Section>
       <Section
         id="example-empty"
-        title="EmptyState en AsyncView"
-        description="Wat je toont als er nog niets is."
+        title="EmptyState and AsyncView"
+        description="What you show when there is nothing yet."
         framed
       >
         <EmptyExample />
@@ -136,7 +131,7 @@ export function StatusSections() {
 
 export function BusyButtonSection() {
   return (
-    <Section title="Button: busy" description="Een knop tijdens een actie die even duurt." framed>
+    <Section title="Button: busy" description="A button during an action that takes a moment." framed>
       <BusyButtonExample />
     </Section>
   );
@@ -144,7 +139,7 @@ export function BusyButtonSection() {
 
 export function BusyMenuSection() {
   return (
-    <Section title="DropdownMenu: busy" description="Een menu-item tijdens een actie die even duurt." framed>
+    <Section title="DropdownMenu: busy" description="A menu item during an action that takes a moment." framed>
       <BusyMenuExample />
     </Section>
   );
@@ -162,7 +157,7 @@ function BusyButtonExample() {
           setBusy(true);
         }}
       >
-        Versturen
+        Send
       </Button>
       <Button
         variant="outline"
@@ -170,10 +165,10 @@ function BusyButtonExample() {
           setBusy(false);
         }}
       >
-        Annuleren
+        Cancel
       </Button>
       <Button busy busyLabel={uiTexts.busy}>
-        Versturen
+        Send
       </Button>
     </div>
   );
@@ -186,10 +181,10 @@ function BusyMenuExample() {
     <div className="flex flex-wrap gap-3">
       <DropdownMenu
         align="start"
-        trigger={<Button variant="outline">Meldingen</Button>}
+        trigger={<Button variant="outline">Notifications</Button>}
         items={[
           {
-            label: 'Versturen',
+            label: 'Send',
             busy,
             busyLabel: uiTexts.busy,
             onSelect: () => {
@@ -197,13 +192,13 @@ function BusyMenuExample() {
             },
           },
           {
-            label: 'Annuleren',
+            label: 'Cancel',
             onSelect: () => {
               setBusy(false);
             },
           },
-          { label: 'Geblokkeerd', disabled: true, onSelect: () => undefined },
-          { label: 'Bezig…', busy: true, onSelect: () => undefined },
+          { label: 'Blocked', disabled: true, onSelect: () => undefined },
+          { label: 'Working…', busy: true, onSelect: () => undefined },
         ]}
       />
       {busy ? <p role="status">{uiTexts.busy}</p> : null}
@@ -232,7 +227,7 @@ function EmptyExample() {
                   setDone(true);
                 }}
               >
-                Versturen
+                Send
               </Button>
             }
           />
@@ -240,7 +235,7 @@ function EmptyExample() {
       >
         {(items) => <p>{items.join(' ')}</p>}
       </AsyncView>
-      {done ? <p role="status">Actief</p> : null}
+      {done ? <p role="status">Active</p> : null}
     </div>
   );
 }

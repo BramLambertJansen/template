@@ -4,15 +4,15 @@ import { DescriptionList, RelativeTime, Section, type DescriptionItem } from '#w
 const NOW = new Date('2026-11-13T10:00:00Z');
 
 const examples: readonly (readonly [string, string])[] = [
-  ['Zojuist', '2026-11-13T09:59:30Z'],
-  ['Minuten geleden', '2026-11-13T09:57:00Z'],
-  ['Vandaag', '2026-11-13T07:00:00Z'],
-  ['Gisteren', '2026-11-12T09:00:00Z'],
-  ['Vorige week', '2026-11-05T10:00:00Z'],
-  ['Maanden geleden', '2026-08-13T10:00:00Z'],
-  ['Jaren geleden', '2023-11-13T10:00:00Z'],
-  ['Morgen', '2026-11-14T10:00:00Z'],
-  ['Over 2 weken', '2026-11-27T10:00:00Z'],
+  ['Just now', '2026-11-13T09:59:30Z'],
+  ['Minutes ago', '2026-11-13T09:57:00Z'],
+  ['Today', '2026-11-13T07:00:00Z'],
+  ['Yesterday', '2026-11-12T09:00:00Z'],
+  ['Last week', '2026-11-05T10:00:00Z'],
+  ['Months ago', '2026-08-13T10:00:00Z'],
+  ['Years ago', '2023-11-13T10:00:00Z'],
+  ['Tomorrow', '2026-11-14T10:00:00Z'],
+  ['In 2 weeks', '2026-11-27T10:00:00Z'],
 ];
 
 const items: readonly DescriptionItem[] = examples.map(([term, iso]) => ({
@@ -26,7 +26,7 @@ export function RelativeTimeSection() {
     <Section
       id="example-relative-time"
       title="RelativeTime"
-      description="Een tijdstip ten opzichte van nu, met de volledige datum voor schermlezers en als tooltip."
+      description="A moment relative to now, with the full date for screen readers and as a tooltip."
       framed
     >
       <DescriptionList items={items} />

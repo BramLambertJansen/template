@@ -1,3 +1,4 @@
+import { copy } from '#web/copy/ui.ts';
 import path from 'node:path';
 import { gzipSync } from 'node:zlib';
 import { build, type Rolldown } from 'vite';
@@ -68,6 +69,8 @@ function staticClosure(start: readonly Chunk[], chunks: readonly Chunk[]): Reado
   return seen;
 }
 
+// Only for development: nothing of it may reach production.
+const DEV_FOLDER = path.join(root, 'src/web/dev/');
 const modulesOf = (chunks: Iterable<Chunk>) => [...chunks].flatMap((chunk) => chunk.moduleIds);
 
 // Spec account-module PR 2b: the sign-in client and the packages it stands on.
@@ -78,17 +81,25 @@ const signInModules = (moduleIds: readonly string[]) =>
 
 describe('production bundle', () => {
   test('does not contain the role switcher from src/web/dev (spec accounts/AC-8)', async () => {
-    const bundle = (await productionChunks()).map((chunk) => chunk.code).join('\n');
+    const chunks = await productionChunks();
+    const bundle = chunks.map((chunk) => chunk.code).join('\n');
 
-    expect(bundle).toContain('Inloggen');
-    expect(bundle).not.toContain('Lokaal inloggen als');
-    expect(bundle).not.toContain('Rol wisselen (alleen lokaal)');
+    expect(bundle).toContain(copy.login.title);
+    expect(modulesOf(chunks).filter((id) => id.startsWith(DEV_FOLDER))).toStrictEqual([]);
+    // Both wordings, because the texts of the switcher belong to the app and an app may not have a set for them.
+    for (const text of [
+      'Lokaal inloggen als',
+      'Rol wisselen (alleen lokaal)',
+      'Sign in locally as',
+      'Switch role (local only)',
+    ])
+      expect(bundle).not.toContain(text);
   }, 30_000);
 
-  test('contains the catalog ("Dialoog openen") in a chunk other than the entry chunk (spec design-system/AC-6)', async () => {
+  test('contains the catalog ("Open dialog") in a chunk other than the entry chunk (spec design-system/AC-6)', async () => {
     const chunks = await productionChunks();
 
-    const withCatalogue = chunks.filter((chunk) => chunk.code.includes('Dialoog openen'));
+    const withCatalogue = chunks.filter((chunk) => chunk.code.includes('Open dialog'));
     expect(withCatalogue.length).toBeGreaterThan(0);
     expect(withCatalogue.filter((chunk) => chunk.isEntry)).toStrictEqual([]);
     expect(chunks.some((chunk) => chunk.isEntry)).toBe(true);
@@ -99,8 +110,8 @@ describe('production bundle', () => {
     const chunks = await productionChunks();
     const entries = chunks.filter((chunk) => chunk.isEntry);
     expect(entries.length).toBeGreaterThan(0);
-    expect(chunks.some((chunk) => !chunk.isEntry && chunk.code.includes('Dialoog openen'))).toBe(true);
-    for (const entry of entries) expect(entry.code).not.toContain('Dialoog openen');
+    expect(chunks.some((chunk) => !chunk.isEntry && chunk.code.includes('Open dialog'))).toBe(true);
+    for (const entry of entries) expect(entry.code).not.toContain('Open dialog');
     const entryKb = entries.reduce((sum, entry) => sum + gzipSync(entry.code).length, 0) / 1024;
     expect(entryKb).toBeLessThanOrEqual(bundleBudgetKb.entry);
   }, 30_000);

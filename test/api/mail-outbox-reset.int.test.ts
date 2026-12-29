@@ -1,3 +1,4 @@
+import { mailTexts } from '../../src/core/api/mail/texts.ts';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, test, vi } from 'vitest';
 import { createAuth, sendCoreMail, AccountNotFoundError, type Auth } from '../../src/core/api/auth/index.ts';
 import { testPasswordHashing } from '../../src/core/api/auth/testing.ts';
@@ -82,7 +83,7 @@ const RESET = (id: string) => `POST /api/accounts/${id}/reset-link`;
 const INVITE = 'POST /api/accounts/invite';
 const BLOCK = (id: string) => `POST /api/accounts/${id}/block`;
 const DEACTIVATE = (id: string) => `POST /api/accounts/${id}/deactivate`;
-const RESET_SUBJECT = `Nieuw wachtwoord instellen voor ${new URL(APP_ORIGIN).hostname}`;
+const RESET_SUBJECT = mailTexts.passwordReset.subject(new URL(APP_ORIGIN).hostname);
 const RESET_KIND = 'core.password_reset';
 
 async function mfaAdmin() {

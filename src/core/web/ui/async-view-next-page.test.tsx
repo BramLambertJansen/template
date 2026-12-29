@@ -1,3 +1,5 @@
+import { uiTexts } from '../copy/ui.ts';
+import { accountTexts } from '../copy/account.ts';
 import { QueryClient, QueryClientProvider, useInfiniteQuery } from '@tanstack/react-query';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, expect, test } from 'vitest';
@@ -41,7 +43,9 @@ function List({ load, withRefresh }: { load: (page: number) => Promise<Page>; wi
                 <li key={item}>{item}</li>
               ))}
           </ul>
-          {query.hasNextPage ? <Button onClick={() => void query.fetchNextPage()}>Meer laden</Button> : null}
+          {query.hasNextPage ? (
+            <Button onClick={() => void query.fetchNextPage()}>{accountTexts.accounts.more}</Button>
+          ) : null}
         </>
       )}
     </AsyncView>
@@ -75,19 +79,19 @@ test('web-kit-correctheid/AC-6: een mislukte volgende pagina laat de lijst staan
   });
   expect(await names()).toStrictEqual(['Anna', 'Bert']);
 
-  fireEvent.click(screen.getByRole('button', { name: 'Meer laden' }));
+  fireEvent.click(screen.getByRole('button', { name: accountTexts.accounts.more }));
 
-  const alert = await screen.findByText('Meer laden is niet gelukt. Er ging iets mis.');
+  const alert = await screen.findByText(`${uiTexts.loadMoreFailed} Er ging iets mis.`);
   expect(alert.closest('[role="alert"]')).not.toBeNull();
   expect(screen.getByText('req-9')).toBeTruthy();
   expect(await names()).toStrictEqual(['Anna', 'Bert']);
-  expect(screen.getByRole('button', { name: 'Meer laden' })).toBeTruthy();
+  expect(screen.getByRole('button', { name: accountTexts.accounts.more })).toBeTruthy();
 
-  fireEvent.click(screen.getByRole('button', { name: 'Opnieuw proberen' }));
+  fireEvent.click(screen.getByRole('button', { name: uiTexts.retry }));
 
   await screen.findByText('Cor');
   expect(await names()).toStrictEqual(['Anna', 'Bert', 'Cor']);
-  expect(screen.queryByText(/Meer laden is niet gelukt/)).toBeNull();
+  expect(screen.queryByText(new RegExp(uiTexts.loadMoreFailed.replace(/\.$/, '')))).toBeNull();
   expect(calls).toStrictEqual([0, 1, 1]);
 });
 
@@ -111,11 +115,11 @@ test('web-kit-correctheid/AC-6: met refresh toont de verouderd-melding de fout; 
   }, true);
   expect(await names()).toStrictEqual(['Anna', 'Bert']);
 
-  fireEvent.click(screen.getByRole('button', { name: 'Meer laden' }));
+  fireEvent.click(screen.getByRole('button', { name: accountTexts.accounts.more }));
 
   expect((await screen.findByRole('alert')).textContent).toContain(REFRESH.staleLabel);
-  expect(screen.getAllByRole('button', { name: 'Opnieuw proberen' })).toHaveLength(1);
-  fireEvent.click(screen.getByRole('button', { name: 'Opnieuw proberen' }));
+  expect(screen.getAllByRole('button', { name: uiTexts.retry })).toHaveLength(1);
+  fireEvent.click(screen.getByRole('button', { name: uiTexts.retry }));
 
   await screen.findByText('Cor');
   expect(calls).toStrictEqual([0, 1, 1]);

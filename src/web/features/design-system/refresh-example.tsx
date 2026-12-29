@@ -12,16 +12,16 @@ function RefreshDemo({ id, title, description, refresh }: RefreshDemoProps) {
   const { query, finish } = useRefreshExampleQuery();
   return (
     <Section id={id} title={title} description={description} framed>
-      <p>Start verversen en rond af met succes of fout. De bestaande invoer en gegevens blijven beschikbaar.</p>
+      <p>Start a refresh and finish it with success or failure. The existing input and data stay available.</p>
       <div className="flex flex-wrap gap-2">
-        <Button onClick={() => void query.refetch()}>Verversen</Button>
+        <Button onClick={() => void query.refetch()}>Refresh</Button>
         <Button
           variant="outline"
           onClick={() => {
             finish(false);
           }}
         >
-          Verversen afronden
+          Finish refreshing
         </Button>
         <Button
           variant="outline"
@@ -29,7 +29,7 @@ function RefreshDemo({ id, title, description, refresh }: RefreshDemoProps) {
             finish(true);
           }}
         >
-          Verversen laten mislukken
+          Let refreshing fail
         </Button>
       </div>
       <AsyncView query={query} {...(refresh === undefined ? {} : { refresh })}>
@@ -49,11 +49,11 @@ export function RefreshExample() {
   return (
     <RefreshDemo
       id="example-refresh"
-      title="Verversen met behoud van inhoud"
-      description="Gegevens verversen terwijl de oude inhoud zichtbaar blijft."
+      title="Refresh that keeps the content"
+      description="Refresh data while the old content stays visible."
       refresh={{
-        refreshingLabel: 'Gegevens verversen…',
-        staleLabel: 'De getoonde gegevens zijn mogelijk verouderd.',
+        refreshingLabel: 'Refreshing data…',
+        staleLabel: 'The data shown may be out of date.',
       }}
     />
   );
@@ -64,8 +64,8 @@ export function RefreshErrorExample() {
   return (
     <RefreshDemo
       id="example-refresh-error"
-      title="Mislukte verversing op de achtergrond"
-      description="De standaard van AsyncView: de inhoud blijft staan, met een melding erboven."
+      title="Failed background refresh"
+      description="The AsyncView default: the content stays, with a notice above it."
     />
   );
 }

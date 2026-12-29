@@ -2,8 +2,10 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import ts from 'typescript';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
-import { accountTexts } from '#core/web/copy/account.ts';
+import { accountTextSets } from '#core/web/copy/account.ts';
 import { defineAccountPaths } from '#core/shared/account/paths.ts';
+import { appUiTextsEn } from '#web/copy/ui.en.ts';
+import { appUiTextsNl } from '#web/copy/ui.nl.ts';
 import { roleLabels } from '#web/copy/ui.ts';
 import { plan } from '../../scripts/kit/starter-assemble.mjs';
 import { inTemplate } from '../../scripts/kit/template-release.mjs';
@@ -22,9 +24,11 @@ const SEED_ACCOUNT_TESTS: Record<string, string> = {
   'e2e/login-user-switch.spec.ts': 'the layout: another user in a second tab',
   'e2e/shell.spec.ts': 'the layout and its menu',
   'e2e/start-screens.spec.ts': 'the start screens, the menu and the layout',
+  'src/api/domain/mail-language.test.ts': 'the app mail language, including the invitation texts',
   'src/shared/email-length.test.ts': 'the limits of the app, passed to the module',
   'src/web/copy/app-language.test.ts': 'the texts of the app, in its language',
-  'src/web/copy/woordenlijst.test.ts': 'the texts of the app',
+  'src/web/copy/word-list-en.test.ts': 'the English texts of the app',
+  'src/web/copy/woordenlijst.test.ts': 'the Dutch texts of the app',
   'src/web/features/files/files-page.test.tsx': 'the files screen',
   'src/web/features/files/upload-close.test.tsx': 'the files screen',
   'src/web/features/files/upload-user-switch.test.tsx': 'the files screen',
@@ -44,6 +48,7 @@ const SEED_ACCOUNT_TESTS: Record<string, string> = {
 // The app files that hold the account module ("What the app holds").
 const APP_FILES = [
   'src/api/app.ts',
+  'src/api/domain/mail-language.ts',
   'src/api/server.ts',
   'src/api/services.ts',
   'src/shared/account.ts',
@@ -155,10 +160,16 @@ const PATHS = Object.entries(defineAccountPaths({}))
   .filter(([key]) => key !== 'home')
   .map(([, value]) => String(value));
 const PATH_RULES = { paths: PATHS, texts: new Set<string>(), fragments: [] };
+// The texts of both sets: a browser test that writes one out in either language breaks an app that picks the other.
+const ACCOUNT_SETS = Object.values(accountTextSets);
 const TEXT_RULES = {
   paths: PATHS,
-  texts: new Set([...textValues(accountTexts), ...textValues(roleLabels)]),
-  fragments: textFragments(accountTexts),
+  texts: new Set([
+    ...textValues(ACCOUNT_SETS),
+    ...textValues(roleLabels),
+    ...textValues([appUiTextsEn.roleLabels, appUiTextsNl.roleLabels]),
+  ]),
+  fragments: ACCOUNT_SETS.flatMap(textFragments),
 };
 
 const findingsOf = (file: string, text: string) =>
@@ -205,12 +216,13 @@ describe('the classes of the account tests in the assembled starter', () => {
 });
 
 // Text that a kit test may still write out, each with why.
-const EXCEPTIONS = [
+const EXCEPTIONS: readonly { file: string; text: string; count: number; reason: string }[] = [
   {
     file: 'e2e/login-idle-sign-out.spec.ts',
-    text: 'Naam',
+    text: 'Name',
     count: 1,
-    reason: 'the field of the example form on /design-system, which is fixed',
+    reason:
+      'the label of the example form on /design-system, which the catalog writes out itself: English in every app (ui-language point 9), and no key of a set',
   },
 ];
 
@@ -296,6 +308,26 @@ describe('what an account test writes out', () => {
       'a pattern on the start of a text function',
       "page.getByRole('button', { name: /^Acties voor/ });",
       { kind: 'text', text: 'Acties voor' },
+    ],
+    [
+      'a part of an English text',
+      "await expect(status).toHaveText('email failed');",
+      { kind: 'text', text: 'email failed' },
+    ],
+    [
+      'a fixed part of an English text function',
+      "page.getByRole('button', { name: 'Actions for Bea Blocked' });",
+      { kind: 'text', text: 'Actions for Bea Blocked' },
+    ],
+    [
+      'the fixed end of an English text function',
+      "await expect(status).toContainText('has been revoked.');",
+      { kind: 'text', text: 'has been revoked.' },
+    ],
+    [
+      'a pattern on the start of an English text function',
+      "page.getByRole('button', { name: /^Actions for/ });",
+      { kind: 'text', text: 'Actions for' },
     ],
     ['a pattern with a word boundary', 'await page.waitForURL(/\\/login\\b/);', { kind: 'path', text: '/login\\b' }],
     [

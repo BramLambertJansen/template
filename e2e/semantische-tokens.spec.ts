@@ -3,22 +3,18 @@ import { clientIpHeaders, createAccount } from './support/accounts.ts';
 import { scanAxe } from './support/axe.ts';
 import { openDesignSystem } from './support/design-system.ts';
 import { signIn } from './support/eigen-account.ts';
+import { coreTexts } from './support/language.ts';
 
 // Spec semantische-tokens/AC-8 and AC-17: this suite runs in `pnpm ui:check`, which also compares screenshot baselines;
 // AC-17 also checks that the status examples are in the catalogue, with axe in light and dark.
-// Spec designsystem-toolbox: the status examples are in "Meldingen en status".
+// Spec designsystem-toolbox: the status examples are in "Notices and status".
 async function openCatalog(page: Page) {
   await signIn(page, await createAccount('admin', { totp: true }));
   await openDesignSystem(page, '?vak=meldingen');
 }
 
 async function expectStatusExamples(page: Page) {
-  for (const text of [
-    'Voltooid',
-    'Verloopt binnenkort',
-    'Wijzigingen opgeslagen.',
-    'Je sessie verloopt over 5 minuten.',
-  ])
+  for (const text of ['Completed', 'Expires soon', 'Changes saved.', 'Your session expires in 5 minutes.'])
     await expect(page.getByText(text, { exact: true })).toBeVisible();
 }
 
@@ -37,7 +33,7 @@ for (const width of [375, 1280]) {
       await expectStatusExamples(page);
       await scanAxe(page);
 
-      await page.getByRole('button', { name: 'Donker thema' }).click();
+      await page.getByRole('button', { name: coreTexts.darkTheme }).click();
       await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
       await expectStatusExamples(page);
       await scanAxe(page);

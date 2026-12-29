@@ -1,3 +1,5 @@
+import { uiTexts } from '../copy/ui.ts';
+import { accountTexts } from '../copy/account.ts';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterAll, afterEach, beforeAll, beforeEach, expect, test, vi } from 'vitest';
 import { ListToolbar, type ListToolbarProps } from './list-toolbar.tsx';
@@ -21,7 +23,7 @@ function props(): ListToolbarProps {
         searchable: true,
         onChange: vi.fn(),
         options: [
-          { value: '', label: 'Alle rollen' },
+          { value: '', label: accountTexts.accounts.allRoles },
           { value: 'admin', label: 'Beheerder' },
           { value: 'off', label: 'Uitgeschakeld', disabled: true },
         ],
@@ -51,9 +53,9 @@ test('searchable adapter gebruikt lege optie als placeholder en respecteert disa
   const onChange = vi.fn();
   render(<ListToolbar {...base} filters={(base.filters ?? []).map((filter) => ({ ...filter, onChange }))} />);
   const field = screen.getByRole('combobox', { name: 'Rol' });
-  expect(field.getAttribute('placeholder')).toBe('Alle rollen');
+  expect(field.getAttribute('placeholder')).toBe(accountTexts.accounts.allRoles);
   fireEvent.keyDown(field, { key: 'ArrowDown' });
-  expect(screen.queryByRole('option', { name: 'Alle rollen' })).toBeNull();
+  expect(screen.queryByRole('option', { name: accountTexts.accounts.allRoles })).toBeNull();
   expect(screen.getByRole('option', { name: 'Uitgeschakeld' }).getAttribute('aria-disabled')).toBe('true');
   fireEvent.keyDown(field, { key: 'Enter' });
   expect(onChange).toHaveBeenCalledWith('admin');
@@ -69,7 +71,7 @@ test('filterchip wist alleen eigen waarde, onbekende waarden blijven leesbaar en
       filters={(base.filters ?? []).map((filter) => ({ ...filter, value: 'onbekend', onChange }))}
     />,
   );
-  fireEvent.click(screen.getByRole('button', { name: 'Verwijder Rol: onbekend' }));
+  fireEvent.click(screen.getByRole('button', { name: uiTexts.removeFilter('Rol: onbekend') }));
   expect(onChange).toHaveBeenCalledWith('');
   expect(base.onQueryChange).not.toHaveBeenCalled();
   expect(base.onSortChange).not.toHaveBeenCalled();
@@ -82,7 +84,7 @@ test('zoekchip annuleert pending debounce en roept eenmaal de lege waarde aan', 
   const onQueryChange = vi.fn();
   const { rerender } = render(<ListToolbar {...base} query="Anna" onQueryChange={onQueryChange} />);
   fireEvent.change(screen.getByLabelText('Zoeken'), { target: { value: 'Anna nieuw' } });
-  fireEvent.click(screen.getByRole('button', { name: 'Verwijder Zoeken: Anna' }));
+  fireEvent.click(screen.getByRole('button', { name: uiTexts.removeFilter('Zoeken: Anna') }));
   rerender(<ListToolbar {...base} query="" onQueryChange={onQueryChange} />);
   await act(async () => {
     await vi.advanceTimersByTimeAsync(1000);

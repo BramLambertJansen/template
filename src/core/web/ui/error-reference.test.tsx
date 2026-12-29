@@ -1,3 +1,4 @@
+import { uiTexts } from '../copy/ui.ts';
 import { QueryClient, QueryClientProvider, useQuery } from '@tanstack/react-query';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, expect, test, vi } from 'vitest';
@@ -25,14 +26,14 @@ test('foutreferentie/AC-9: kopiëren zet precies de id op het klembord en meldt 
   const write = vi.fn(() => Promise.resolve());
   clipboard(write);
   render(<ErrorReference error={new ApiError('INTERNAL_ERROR', 500, id)} />);
-  expect(referenceText(`Referentie: ${id}`)).toBeDefined();
-  const button = screen.getByRole('button', { name: 'Referentie kopiëren' });
+  expect(referenceText(`${uiTexts.errorReference} ${id}`)).toBeDefined();
+  const button = screen.getByRole('button', { name: uiTexts.copyErrorReference });
   // Enter and Space activate a native <button type="button"> themselves (R-UI-06); the click is the same path.
   expect(button.tagName).toBe('BUTTON');
   expect(button.getAttribute('type')).toBe('button');
   button.focus();
   fireEvent.click(button);
-  await screen.findByText('Referentie gekopieerd.');
+  await screen.findByText(uiTexts.errorReferenceCopied);
   expect(write).toHaveBeenCalledExactlyOnceWith(id);
   expect(document.activeElement).toBe(button);
 });
@@ -40,9 +41,9 @@ test('foutreferentie/AC-9: kopiëren zet precies de id op het klembord en meldt 
 test('foutreferentie/AC-9: een geweigerd klembord meldt de fout en de referentie blijft zichtbaar', async () => {
   clipboard(() => Promise.reject(new Error('denied')));
   render(<ErrorReference error={new ApiError('INTERNAL_ERROR', 500, id)} />);
-  fireEvent.click(screen.getByRole('button', { name: 'Referentie kopiëren' }));
-  await screen.findByText('Kopiëren is niet gelukt. Selecteer en kopieer de tekst zelf.');
-  expect(referenceText(`Referentie: ${id}`)).toBeDefined();
+  fireEvent.click(screen.getByRole('button', { name: uiTexts.copyErrorReference }));
+  await screen.findByText(uiTexts.copyFailed);
+  expect(referenceText(`${uiTexts.errorReference} ${id}`)).toBeDefined();
 });
 
 test.each([
@@ -87,7 +88,9 @@ test('foutreferentie/AC-15: van een foutbody met message, stack en detail komt a
       <Example />
     </QueryClientProvider>,
   );
-  await screen.findAllByText((_, element) => element?.tagName === 'P' && element.textContent === `Referentie: ${id}`);
+  await screen.findAllByText(
+    (_, element) => element?.tagName === 'P' && element.textContent === `${uiTexts.errorReference} ${id}`,
+  );
   expect(document.body.textContent).not.toContain('geheim');
   expect(document.body.textContent).not.toContain('INTERNAL_ERROR');
   expect(document.body.textContent).not.toContain('500');

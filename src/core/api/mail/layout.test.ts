@@ -1,5 +1,9 @@
 import { expect, test } from 'vitest';
 import { escapeHtml, renderMail } from './layout.ts';
+import { mailTextSets } from './texts.ts';
+
+// The subject of the snapshot is the Dutch layout, so the set is named.
+const DUTCH = { locale: 'nl', texts: mailTextSets.nl };
 
 // Mail layout: text and HTML with the same content; user input is escaped.
 const content = {
@@ -11,7 +15,7 @@ const content = {
 };
 
 test('de opmaak ligt vast (tekst en HTML)', () => {
-  const mail = renderMail(content);
+  const mail = renderMail(content, DUTCH);
   expect(mail.text).toMatchSnapshot('tekst');
   expect(mail.html).toMatchSnapshot('html');
 });
@@ -82,7 +86,7 @@ const KNOWN_ATTRIBUTES = new Set([
 ]);
 
 test('the HTML has only whole, known attributes', () => {
-  const { html } = renderMail(content);
+  const { html } = renderMail(content, DUTCH);
   const tags = html.match(/<[a-z][^>]*>/g) ?? [];
   const broken = tags.filter((tag) => {
     const attributes = [...tag.matchAll(/\s([a-z-]+)="([^"]*)"/g)];
@@ -94,7 +98,7 @@ test('the HTML has only whole, known attributes', () => {
 });
 
 test('every paragraph has the font; help line and footer are small', () => {
-  const { html } = renderMail(content);
+  const { html } = renderMail(content, DUTCH);
   const paragraphs = [...html.matchAll(/<p style="([^"]*)">([^<]*)/g)];
   expect(paragraphs.every(([, style = '']) => style.includes("'Segoe UI'"))).toBe(true);
   const small = paragraphs.filter(([, style = '']) => style.includes('font-size:13px')).map(([, , text]) => text);

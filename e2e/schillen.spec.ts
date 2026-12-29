@@ -5,6 +5,7 @@ import { copy } from '../src/web/copy/ui.ts';
 import { clientIpHeaders, createAccount } from './support/accounts.ts';
 import { scanAxe } from './support/axe.ts';
 import { signIn } from './support/eigen-account.ts';
+import { coreTexts } from './support/language.ts';
 
 // Spec schillen, deel A, against the real stack: SidebarShell and TopbarShell via the shell switch on /design-system
 // (?schil=topbalk&items=9). A style variant (shell tokens, text at 200 %) is not in theme.css and is no inline style
@@ -29,14 +30,14 @@ const NINE = [
   items.patronen,
 ];
 
-const topNav = (page: Page) => page.getByRole('navigation', { name: 'Hoofdnavigatie' });
+const topNav = (page: Page) => page.getByRole('navigation', { name: coreTexts.mainNavigation });
 // The column of the shell, not every <aside>: locally the panel of the dev role switcher is also on the page, and it
 // loads later (src/web/dev/role-switcher.tsx); how many <aside>s exist at measuring time is therefore timing.
 // Structural: ShellFrame puts the column directly before the wrapper with <main> (src/core/web/ui/shell-frame.tsx).
 const shellAside = (page: Page) => page.locator('xpath=//aside[following-sibling::div[.//main]]');
-const sideNav = (page: Page) => shellAside(page).getByRole('navigation', { name: 'Hoofdmenu' });
-const menuButton = (page: Page) => page.locator('header').getByRole('button', { name: 'Menu openen' });
-const more = (page: Page) => topNav(page).getByRole('button', { name: 'Meer' });
+const sideNav = (page: Page) => shellAside(page).getByRole('navigation', { name: coreTexts.mainMenu });
+const menuButton = (page: Page) => page.locator('header').getByRole('button', { name: coreTexts.openMenu });
+const more = (page: Page) => topNav(page).getByRole('button', { name: coreTexts.more });
 
 test.beforeEach(async ({ context }) => {
   await context.setExtraHTTPHeaders(clientIpHeaders());
@@ -105,7 +106,7 @@ test.describe('schillen op 375 px', () => {
     await open(page, '/design-system?schil=topbalk&items=9');
     await expect(topNav(page)).toBeHidden();
     await menuButton(page).click();
-    const sheet = page.getByRole('dialog', { name: 'Hoofdmenu' });
+    const sheet = page.getByRole('dialog', { name: coreTexts.mainMenu });
     await expect(sheet).toBeVisible();
     await expect(sheet.getByRole('link')).toHaveText(NINE);
     await sheet.getByRole('link', { name: items.formulieren, exact: true }).click();
@@ -134,7 +135,7 @@ for (const width of [375, 1280]) {
           await scanAxe(page);
         }
         if (mode === 'licht') {
-          await page.getByRole('button', { name: 'Donker thema' }).click();
+          await page.getByRole('button', { name: coreTexts.darkTheme }).click();
           await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
         }
       }
@@ -191,7 +192,7 @@ test.describe('schillen op 1280 px', () => {
     await page.keyboard.press('Escape');
     await expect(shellAside(page)).toHaveCount(0);
     await expect(page.getByRole('main')).toHaveCount(1);
-    await expect(page.getByRole('link', { name: 'Naar de inhoud' })).toHaveCount(1);
+    await expect(page.getByRole('link', { name: coreTexts.skipToContent })).toHaveCount(1);
     await scanAxe(page);
 
     await open(page, '/design-system?schil=sidebar&items=3');

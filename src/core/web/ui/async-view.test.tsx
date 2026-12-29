@@ -1,3 +1,5 @@
+import { uiTexts } from '../copy/ui.ts';
+import { accountTexts } from '../copy/account.ts';
 import { QueryClient, QueryClientProvider, useQuery } from '@tanstack/react-query';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, test } from 'vitest';
@@ -10,7 +12,7 @@ afterEach(cleanup);
 function List({ load }: { load: () => Promise<string[]> }) {
   const query = useQuery({ queryKey: ['lijst'], queryFn: load, retry: false });
   return (
-    <AsyncView query={query} isEmpty={(items) => items.length === 0} emptyText="Nog geen accounts.">
+    <AsyncView query={query} isEmpty={(items) => items.length === 0} emptyText={accountTexts.accounts.empty}>
       {(items) => (
         <ul>
           {items.map((item) => (
@@ -36,14 +38,14 @@ describe('AsyncView', () => {
   test('laden, daarna de data', async () => {
     show(() => Promise.resolve(['Anna', 'Bert']));
 
-    expect(screen.getByRole('status').textContent).toBe('Laden…');
+    expect(screen.getByRole('status').textContent).toBe(uiTexts.loading);
     expect((await screen.findAllByRole('listitem')).map((item) => item.textContent)).toStrictEqual(['Anna', 'Bert']);
   });
 
   test('leeg: de lege tekst in plaats van de lijst', async () => {
     show(() => Promise.resolve([]));
 
-    expect(await screen.findByText('Nog geen accounts.')).toBeDefined();
+    expect(await screen.findByText(accountTexts.accounts.empty)).toBeDefined();
     expect(screen.queryByRole('list')).toBeNull();
   });
 
@@ -57,7 +59,7 @@ describe('AsyncView', () => {
     const alert = await screen.findByRole('alert');
     expect(alert.textContent).toContain('Geen toegang.');
     expect(alert.textContent).not.toContain('FORBIDDEN');
-    fireEvent.click(screen.getByRole('button', { name: 'Opnieuw proberen' }));
+    fireEvent.click(screen.getByRole('button', { name: uiTexts.retry }));
     expect((await screen.findByRole('listitem')).textContent).toBe('Anna');
   });
 

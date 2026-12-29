@@ -17,6 +17,8 @@ export const uiTextsNl = {
   close: 'Sluiten',
   noResults: 'Geen resultaten.',
   clearFilters: 'Filters wissen',
+  activeFilters: 'Actieve filters',
+  removeFilter: (name: string) => `Verwijder ${name}`,
   loadMoreFailed: 'Meer laden is niet gelukt.',
   refreshFailed: 'Verversen is niet gelukt.',
   busy: 'Bezig…',

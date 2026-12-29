@@ -1,14 +1,13 @@
 import { expect, test, type Page } from '@playwright/test';
 import { copy } from '../src/web/copy/ui.ts';
+import { coreTexts } from './support/language.ts';
 import { clientIpHeaders, createAccount } from './support/accounts.ts';
 import { collectCspViolations, scanAxe } from './support/axe.ts';
 import { signIn } from './support/eigen-account.ts';
 
 // Open a tab of /design-system (spec designsystem-toolbox); a section outside the open tab is hidden.
 async function openVak(page: Page, label: string): Promise<void> {
-  const tab = page
-    .getByRole('tablist', { name: 'Onderdelen per soort' })
-    .getByRole('tab', { name: label, exact: true });
+  const tab = page.getByRole('tablist', { name: 'Components by kind' }).getByRole('tab', { name: label, exact: true });
   await tab.click();
   await expect(tab).toHaveAttribute('aria-selected', 'true');
 }
@@ -17,7 +16,7 @@ async function openCatalog(page: Page) {
   await signIn(page, await createAccount('admin', { totp: true }));
   await page.goto('/design-system?vak=formulieren');
   // The route loads its catalogue chunk lazily; wait for the real screen content within the existing test timeout.
-  await page.getByRole('region', { name: 'Textarea, Checkbox en RadioGroup' }).waitFor();
+  await page.getByRole('region', { name: 'Textarea, Checkbox and RadioGroup' }).waitFor();
   await expect(page.getByRole('heading', { level: 1, name: copy.designSystem.title })).toBeVisible();
 }
 
@@ -32,15 +31,15 @@ for (const width of [375, 1280]) {
     test('AC-2/3/4/9/10: native bediening, payload, reset en alle staten met CSP en axe', async ({ page }) => {
       const csp = collectCspViolations(page);
       await openCatalog(page);
-      const controls = page.getByRole('region', { name: 'Textarea, Checkbox en RadioGroup' });
-      const name = controls.getByLabel('Naam', { exact: true });
-      const checkbox = controls.getByRole('checkbox', { name: 'Meldingen' });
-      const user = controls.getByRole('radio', { name: 'Gebruiker' });
-      const admin = controls.getByRole('radio', { name: 'Beheerder' });
-      await controls.getByRole('button', { name: 'Versturen' }).click();
+      const controls = page.getByRole('region', { name: 'Textarea, Checkbox and RadioGroup' });
+      const name = controls.getByLabel('Name', { exact: true });
+      const checkbox = controls.getByRole('checkbox', { name: 'Notifications' });
+      const user = controls.getByRole('radio', { name: 'User' });
+      const admin = controls.getByRole('radio', { name: 'Administrator' });
+      await controls.getByRole('button', { name: 'Send' }).click();
       await expect(name).toBeFocused();
       await expect(name).toHaveAttribute('aria-invalid', 'true');
-      await expect(controls.getByText('Vul een naam in.')).toBeVisible();
+      await expect(controls.getByText('Enter a name.')).toBeVisible();
       await checkbox.focus();
       await page.keyboard.press('Space');
       await expect(checkbox).toBeChecked();
@@ -52,17 +51,17 @@ for (const width of [375, 1280]) {
       await expect(admin).toBeChecked();
       await expect(user).not.toBeChecked();
       await expect(admin).toBeFocused();
-      await controls.getByRole('button', { name: 'Versturen' }).click();
+      await controls.getByRole('button', { name: 'Send' }).click();
       await expect(controls.locator('output')).toHaveText(
         JSON.stringify({ name: 'Ada\nLovelace', notifications: true, role: 'admin' }),
       );
-      await controls.getByRole('button', { name: 'Annuleren' }).click();
+      await controls.getByRole('button', { name: 'Cancel' }).click();
       await expect(name).toHaveValue('');
       await expect(checkbox).not.toBeChecked();
       await expect(user).toBeChecked();
       await checkbox.locator('..').click();
       await expect(checkbox).toBeChecked();
-      const disabled = page.getByRole('region', { name: 'Invoervelden: disabled' });
+      const disabled = page.getByRole('region', { name: 'Input fields: disabled' });
       await expect(disabled.getByRole('checkbox')).toBeDisabled();
       const label = disabled.getByRole('checkbox').locator('..');
       await label.scrollIntoViewIfNeeded();
@@ -72,8 +71,8 @@ for (const width of [375, 1280]) {
       await page.mouse.click(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2);
       await expect(disabled.getByRole('checkbox')).toBeChecked();
       await expect(disabled.getByRole('textbox')).toBeDisabled();
-      await expect(disabled.getByRole('radio', { name: 'Beheerder' })).toBeDisabled();
-      await page.getByRole('button', { name: 'Donker thema' }).click();
+      await expect(disabled.getByRole('radio', { name: 'Administrator' })).toBeDisabled();
+      await page.getByRole('button', { name: coreTexts.darkTheme }).click();
       await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
       await scanAxe(page);
       expect(
@@ -86,50 +85,52 @@ for (const width of [375, 1280]) {
     test('AC-6/7/8: badge, lege actie en busy-herstel zonder dubbele activering', async ({ page }) => {
       const csp = collectCspViolations(page);
       await openCatalog(page);
-      await openVak(page, 'Meldingen en status');
+      await openVak(page, 'Notices and status');
       const badges = page.getByRole('region', { name: 'StatusBadge' });
-      await expect(badges.getByText('Actief', { exact: true })).toBeVisible();
-      await expect(badges.getByText('Uitgenodigd', { exact: true })).toBeVisible();
-      await expect(badges.getByText('Geblokkeerd', { exact: true })).toBeVisible();
-      const empty = page.getByRole('region', { name: 'EmptyState en AsyncView' });
-      await empty.getByRole('button', { name: 'Versturen' }).click();
-      await expect(empty.getByRole('status')).toHaveText('Actief');
-      await openVak(page, 'Acties');
+      await expect(badges.getByText('Active', { exact: true })).toBeVisible();
+      await expect(badges.getByText('Invited', { exact: true })).toBeVisible();
+      await expect(badges.getByText('Blocked', { exact: true })).toBeVisible();
+      const empty = page.getByRole('region', { name: 'EmptyState and AsyncView' });
+      await empty.getByRole('button', { name: 'Send' }).click();
+      await expect(empty.getByRole('status')).toHaveText('Active');
+      await openVak(page, 'Actions');
       const buttons = page.getByRole('region', { name: 'Button: busy' });
-      const action = buttons.getByRole('button', { name: 'Versturen' });
+      const action = buttons.getByRole('button', { name: 'Send' });
       await action.click();
-      const busy = buttons.getByRole('button', { name: 'Bezig…' }).first();
+      const busy = buttons.getByRole('button', { name: coreTexts.busy }).first();
       await expect(busy).toBeFocused();
       await expect(busy).toHaveAttribute('aria-disabled', 'true');
       await page.keyboard.press('Enter');
       await page.keyboard.press('Space');
       await expect(busy).toBeFocused();
       await expect(busy).toHaveAttribute('aria-busy', 'true');
-      await buttons.getByRole('button', { name: 'Annuleren' }).click();
+      await buttons.getByRole('button', { name: 'Cancel' }).click();
       await expect(action).not.toHaveAttribute('aria-busy', 'true');
       await action.click();
       await expect(busy).toHaveAttribute('aria-busy', 'true');
       const menuExample = page.getByRole('region', { name: 'DropdownMenu: busy' });
-      const trigger = menuExample.getByRole('button', { name: 'Meldingen' });
+      const trigger = menuExample.getByRole('button', { name: 'Notifications' });
       await trigger.click();
-      await page.getByRole('menuitem', { name: 'Versturen' }).click();
+      await page.getByRole('menuitem', { name: 'Send' }).click();
       await trigger.click();
-      const menuBusy = page.getByRole('menuitem', { name: 'Bezig…' }).first();
+      const menuBusy = page.getByRole('menuitem', { name: coreTexts.busy }).first();
+      // The example also has an item of its own that is always busy; so prove that the chosen item itself is.
+      await expect(page.getByRole('menuitem', { name: 'Send' })).toHaveCount(0);
       await menuBusy.focus();
       await page.keyboard.press('Enter');
       await page.keyboard.press('Space');
       await expect(page.getByRole('menu')).toBeVisible();
       await expect(menuBusy).toBeFocused();
-      await expect(page.getByRole('menuitem', { name: 'Geblokkeerd' })).toHaveAttribute('aria-disabled', 'true');
+      await expect(page.getByRole('menuitem', { name: 'Blocked' })).toHaveAttribute('aria-disabled', 'true');
       await scanAxe(page);
       await page.keyboard.press('Escape');
       await expect(trigger).toBeFocused();
       await trigger.click();
-      await page.getByRole('menuitem', { name: 'Annuleren' }).click();
+      await page.getByRole('menuitem', { name: 'Cancel' }).click();
       await trigger.click();
-      await expect(page.getByRole('menuitem', { name: 'Versturen' })).not.toHaveAttribute('aria-disabled', 'true');
+      await expect(page.getByRole('menuitem', { name: 'Send' })).not.toHaveAttribute('aria-disabled', 'true');
       await page.keyboard.press('Escape');
-      await page.getByRole('button', { name: 'Donker thema' }).click();
+      await page.getByRole('button', { name: coreTexts.darkTheme }).click();
       await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
       await scanAxe(page);
       expect(csp).toStrictEqual([]);

@@ -1,3 +1,5 @@
+import { uiTexts } from '#core/web/copy/ui.ts';
+import { copy } from '#web/copy/ui.ts';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { createMemoryHistory, RouterProvider } from '@tanstack/react-router';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
@@ -87,16 +89,16 @@ async function rowOf(name: string) {
 
 test('web-kit-correctheid/AC-7: een mislukte verwijdering staat in de dialoog; bij een ander bestand is die fout weg', async () => {
   show();
-  (await rowOf('offerte.pdf')).getByRole('button', { name: 'Verwijderen' }).click();
-  const dialog = await screen.findByRole('alertdialog', { name: 'Bestand verwijderen?' });
-  fireEvent.click(within(dialog).getByRole('button', { name: 'Verwijderen' }));
+  (await rowOf('offerte.pdf')).getByRole('button', { name: copy.files.delete }).click();
+  const dialog = await screen.findByRole('alertdialog', { name: copy.files.deleteDialog.title });
+  fireEvent.click(within(dialog).getByRole('button', { name: copy.files.delete }));
 
   expect(await within(dialog).findByText('req-del')).toBeTruthy();
   expect(within(dialog).getByText(errorTexts.INTERNAL_ERROR).getAttribute('role')).toBe('alert');
 
-  fireEvent.click(within(dialog).getByRole('button', { name: 'Annuleren' }));
-  (await rowOf('factuur.pdf')).getByRole('button', { name: 'Verwijderen' }).click();
-  const again = await screen.findByRole('alertdialog', { name: 'Bestand verwijderen?' });
+  fireEvent.click(within(dialog).getByRole('button', { name: uiTexts.cancel }));
+  (await rowOf('factuur.pdf')).getByRole('button', { name: copy.files.delete }).click();
+  const again = await screen.findByRole('alertdialog', { name: copy.files.deleteDialog.title });
   expect(within(again).queryByText(errorTexts.INTERNAL_ERROR)).toBeNull();
   expect(within(again).queryByText('req-del')).toBeNull();
 });
@@ -104,13 +106,13 @@ test('web-kit-correctheid/AC-7: een mislukte verwijdering staat in de dialoog; b
 test('web-kit-correctheid/AC-8: een mislukte "Meer laden" laat de tabel staan; opnieuw proberen haalt alleen de volgende pagina', async () => {
   const calls = show({ failNextPage: true });
   await rowOf('offerte.pdf');
-  fireEvent.click(screen.getByRole('button', { name: 'Meer laden' }));
+  fireEvent.click(screen.getByRole('button', { name: copy.files.more }));
 
   expect(await screen.findByText('req-page')).toBeTruthy();
   expect(screen.getByText('offerte.pdf')).toBeTruthy();
   expect(screen.getByText('factuur.pdf')).toBeTruthy();
 
-  fireEvent.click(screen.getByRole('button', { name: 'Opnieuw proberen' }));
+  fireEvent.click(screen.getByRole('button', { name: uiTexts.retry }));
 
   expect(await screen.findByText('contract.pdf')).toBeTruthy();
   expect(screen.getByText('offerte.pdf')).toBeTruthy();

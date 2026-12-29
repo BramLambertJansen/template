@@ -1,3 +1,4 @@
+import { uiTexts } from '../copy/ui.ts';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, expect, test, vi } from 'vitest';
 import { AppShell } from './app-shell.tsx';
@@ -29,7 +30,7 @@ async function nextFrame() {
 test('de skip-link is het eerste focusbare element en wijst naar main', () => {
   const { container } = render(shell('/', 'Home'));
   const first = container.querySelector('a, button, input, [tabindex]:not([tabindex="-1"])');
-  expect(first?.textContent).toBe('Naar de inhoud');
+  expect(first?.textContent).toBe(uiTexts.skipToContent);
   expect(first?.getAttribute('href')).toBe('#inhoud');
   expect(screen.getByRole('main').id).toBe('inhoud');
 });
@@ -127,7 +128,7 @@ test('zonder h1 gaat de focus na het wachten naar main', async () => {
 test('de skip-link zet de focus op main, zonder fragment in de URL', () => {
   render(shell('/', 'Home'));
   const before = window.location.href;
-  fireEvent.click(screen.getByRole('link', { name: 'Naar de inhoud' }));
+  fireEvent.click(screen.getByRole('link', { name: uiTexts.skipToContent }));
   expect(document.activeElement).toBe(screen.getByRole('main'));
   expect(window.location.href).toBe(before);
 });
@@ -135,11 +136,11 @@ test('de skip-link zet de focus op main, zonder fragment in de URL', () => {
 test('een voorbeeld-PageHeader met documentTitle={false} laat de paginatitel staan', () => {
   render(
     <AppShell nav={[]} userName="Ada Admin" menuItems={[]} routeKey="/">
-      <PageHeader title="Design system" />
+      <PageHeader title="Overzichtspagina" />
       <PageHeader title="Accounts" documentTitle={false} />
     </AppShell>,
   );
-  expect(document.title).toBe('Design system');
+  expect(document.title).toBe('Overzichtspagina');
 });
 
 // Toasts: ToastProvider renders the notices (spec schillen); a toast called via useToast inside the shell is visible.

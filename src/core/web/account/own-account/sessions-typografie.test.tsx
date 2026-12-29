@@ -1,3 +1,4 @@
+import { accountTexts } from '../../copy/account.ts';
 import { QueryClient, QueryClientProvider, useQuery } from '@tanstack/react-query';
 import { cleanup, render, screen, within } from '@testing-library/react';
 import { afterEach, expect, test } from 'vitest';
@@ -48,7 +49,7 @@ test('typografie-en-layout/AC-8: apparaatnaam en "Dit apparaat" zijn afzonderlij
   const device = await screen.findByText('Chrome op Windows');
   const row = device.closest('tr');
   expect(row).not.toBeNull();
-  const label = within(row ?? document.body).getByText('Dit apparaat');
+  const label = within(row ?? document.body).getByText(accountTexts.account.sessions.current);
 
   expect(device).not.toBe(label);
   expect(device.tagName).toBe('SPAN');
@@ -67,7 +68,7 @@ test('typografie-en-layout/AC-8: een andere sessie toont alleen de apparaatnaam,
   show();
   const device = await screen.findByText('Safari op iOS');
   const row = device.closest('tr');
-  expect(within(row ?? document.body).queryByText('Dit apparaat')).toBeNull();
+  expect(within(row ?? document.body).queryByText(accountTexts.account.sessions.current)).toBeNull();
   expect(device.parentElement?.classList.contains('flex-wrap')).toBe(true);
-  expect(screen.getAllByText('Dit apparaat')).toHaveLength(1);
+  expect(screen.getAllByText(accountTexts.account.sessions.current)).toHaveLength(1);
 });

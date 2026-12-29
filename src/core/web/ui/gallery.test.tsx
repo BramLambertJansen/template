@@ -1,3 +1,4 @@
+import { uiTexts } from '../copy/ui.ts';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterAll, afterEach, beforeAll, expect, test } from 'vitest';
 import { Gallery } from './gallery.tsx';
@@ -25,7 +26,7 @@ afterAll(() => {
 afterEach(cleanup);
 const item = { id: '__proto__', src: '/land.svg', alt: 'Bergen', caption: 'Landschap' };
 const base = { label: 'Foto’s', items: [item], unavailableText: 'Niet beschikbaar' };
-const preview = { previewLabel: () => 'Bekijken', closeLabel: 'Sluiten' };
+const preview = { previewLabel: () => 'Bekijken', closeLabel: uiTexts.close };
 
 // ui-data-display/AC-5
 test('fout behoudt caption en nieuwe src probeert opnieuw; lege inhoud is configureerbaar', () => {

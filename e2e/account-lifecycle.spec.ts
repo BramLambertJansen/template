@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { clientIpHeaders, createAccount, PASSWORD, type TestAccount } from './support/accounts.ts';
 import { collectCspViolations } from './support/axe.ts';
 import { axeAtBothWidths, expectPath, signIn } from './support/eigen-account.ts';
-import { uiTexts } from '../src/core/web/copy/ui.ts';
+import { coreTexts, escapeRegExp, format } from './support/language.ts';
 import { accountPaths } from '../src/shared/account.ts';
 import { errorTexts } from '../src/web/copy/errors.ts';
 import { copy, roleLabels } from '../src/web/copy/ui.ts';
@@ -74,7 +74,11 @@ test('account-lifecycle: laatste login, afzonderlijk uitschakelen en herstellen,
   });
   const menuItem = (name: string) => page.getByRole('menuitem', { name, exact: true });
   await expect(row).toContainText(statuses.actief);
-  await expect(row.getByRole('cell').nth(4)).toHaveText(/\d{1,2} \S+ \d{4} om \d{2}:\d{2}/);
+  // What the locale writes between the date and the time.
+  const sample = '2026-01-01T12:00:00Z';
+  const joiner = format.dateTime(sample).slice(format.date(sample).length, -format.time(sample).length);
+  const dateTime = new RegExp(`\\d{1,2} \\S+ \\d{4}${escapeRegExp(joiner)}\\d{2}:\\d{2}`);
+  await expect(row.getByRole('cell').nth(4)).toHaveText(dateTime);
   const lastLogin = await row.getByRole('cell').nth(4).innerText();
   await actions.click();
   await menuItem(copy.accounts.deactivate).click();
@@ -82,7 +86,7 @@ test('account-lifecycle: laatste login, afzonderlijk uitschakelen en herstellen,
     name: copy.accounts.deactivateDialog.title('Lifecycle Gebruiker'),
     exact: true,
   });
-  await expect(deactivation.getByRole('button', { name: uiTexts.cancel, exact: true })).toBeFocused();
+  await expect(deactivation.getByRole('button', { name: coreTexts.cancel, exact: true })).toBeFocused();
   await expect(deactivation).toContainText(copy.accounts.deactivateDialog.description);
   await axeAtBothWidths(page);
   await deactivation.getByRole('button', { name: copy.accounts.deactivate, exact: true }).click();

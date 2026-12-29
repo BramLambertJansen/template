@@ -1,6 +1,10 @@
 import { describe, expect, test } from 'vitest';
 import { MAX_EMAIL_LENGTH, MAX_PASSWORD_LENGTH } from '../limits.ts';
-import { changeEmailInput, changePasswordInput, loginInput } from './schemas.ts';
+import { createAccountSchemas } from './schemas.ts';
+import { validationTextSets } from './validation-texts.ts';
+
+// The subject is the Dutch message, so the set is named.
+const { changeEmailInput, changePasswordInput, loginInput } = createAccountSchemas(validationTextSets.nl);
 
 const password = 'a'.repeat(MAX_PASSWORD_LENGTH);
 const email = `${'a'.repeat(64)}@${'b'.repeat(63)}.${'c'.repeat(63)}.${'d'.repeat(56)}.test`;

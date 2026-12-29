@@ -1,3 +1,4 @@
+import { uiTexts } from '../copy/ui.ts';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { toCsv, type CsvColumn } from './csv.ts';
@@ -16,8 +17,8 @@ const columns: readonly CsvColumn<Person>[] = [
   { header: 'Naam', value: (row) => row.name },
   { header: 'Rol', value: (row) => row.roleLabel },
 ];
-const DONE = 'CSV-bestand aangemaakt.';
-const FAILED = 'Exporteren is niet gelukt. Probeer het opnieuw.';
+const DONE = uiTexts.exportCsvDone;
+const FAILED = uiTexts.exportCsvFailed;
 
 interface Clicked {
   readonly download: string;
@@ -52,7 +53,7 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-function button(name = 'CSV exporteren'): HTMLElement {
+function button(name = uiTexts.exportCsv): HTMLElement {
   return screen.getByRole('button', { name });
 }
 

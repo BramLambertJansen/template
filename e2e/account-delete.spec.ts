@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import { clientIpHeaders, createAccount } from './support/accounts.ts';
 import { collectCspViolations } from './support/axe.ts';
 import { axeAtBothWidths, signIn } from './support/eigen-account.ts';
-import { uiTexts } from '../src/core/web/copy/ui.ts';
+import { coreTexts } from './support/language.ts';
 import { accountPaths } from '../src/shared/account.ts';
 import { copy } from '../src/web/copy/ui.ts';
 
@@ -38,7 +38,7 @@ test('privacy/AC-18: Verwijderen met bevestiging; de rij verdwijnt, de statusreg
     exact: true,
   });
   await expect(dialog).toContainText(copy.accounts.deleteDialog.description);
-  await expect(dialog.getByRole('button', { name: uiTexts.cancel, exact: true })).toBeFocused();
+  await expect(dialog.getByRole('button', { name: coreTexts.cancel, exact: true })).toBeFocused();
   await axeAtBothWidths(page);
   await dialog.getByRole('button', { name: copy.accounts.deleteDialog.confirm, exact: true }).click();
 
@@ -65,7 +65,7 @@ test('privacy/AC-18: annuleren verwijdert niets; de focus keert terug op de knop
   await page.getByRole('menuitem', { name: copy.accounts.delete, exact: true }).click();
   await page
     .getByRole('alertdialog', { name: copy.accounts.deleteDialog.title('Anton Annuleer'), exact: true })
-    .getByRole('button', { name: uiTexts.cancel, exact: true })
+    .getByRole('button', { name: coreTexts.cancel, exact: true })
     .click();
 
   await expect(page.getByRole('alertdialog')).toHaveCount(0);

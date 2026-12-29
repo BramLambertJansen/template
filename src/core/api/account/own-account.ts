@@ -3,17 +3,17 @@ import {
   confirmEmailContract,
   exportContract,
   exportKern,
-  renameContract,
   revokeOtherSessionsContract,
   revokeSessionContract,
   sessionsListContract,
+  type AccountContracts,
 } from '../../shared/account/contracts.ts';
 import type { DefineAccountRoute } from './me.ts';
 
 // The own account (spec eigen-account), one factory per route: always via ctx.actor, never an ID from the input for
 // whom it is, and via Better Auth (better_auth."user" belongs to auth_service).
-export function createRenameRoute(defineRoute: DefineAccountRoute) {
-  return defineRoute(renameContract, async ({ actor, input, services }) => {
+export function createRenameRoute(defineRoute: DefineAccountRoute, contracts: AccountContracts) {
+  return defineRoute(contracts.renameContract, async ({ actor, input, services }) => {
     await services.profile.rename(actor.userId, input.name);
     return null;
   });

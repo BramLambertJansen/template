@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { clientIpHeaders, createAccount, PASSWORD } from './support/accounts.ts';
 import { collectCspViolations } from './support/axe.ts';
 import { axeAtBothWidths, secondDevice, signIn } from './support/eigen-account.ts';
-import { accountPaths } from '../src/shared/account.ts';
+import { accountContracts, accountPaths } from '../src/shared/account.ts';
 import { errorTexts } from '../src/web/copy/errors.ts';
 import { copy } from '../src/web/copy/ui.ts';
 
@@ -48,7 +48,7 @@ test('naam leeg: veldfout uit de spec, geen request', async ({ page }) => {
   await page.getByRole('textbox', { name: copy.account.name.label, exact: true }).fill('  ');
   await page.getByRole('button', { name: copy.account.name.submit, exact: true }).click();
 
-  await expect(page.getByText('Vul een naam in.')).toBeVisible();
+  await expect(page.getByText(accountContracts.validationTexts.name)).toBeVisible();
 });
 
 test('eigen-account/AC-3: wachtwoord wijzigen beëindigt de andere sessie; alleen het nieuwe wachtwoord werkt', async ({

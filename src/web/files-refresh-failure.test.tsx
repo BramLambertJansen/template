@@ -1,3 +1,4 @@
+import { uiTexts } from '#core/web/copy/ui.ts';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { createMemoryHistory, RouterProvider } from '@tanstack/react-router';
 import { act, cleanup, render, screen } from '@testing-library/react';
@@ -58,7 +59,7 @@ for (const [status, code] of failures) {
     const fail = await show('/bestanden');
     await screen.findByText('offerte.pdf');
     await fail(status, code, ['files']);
-    expect(await screen.findByText(/Verversen is niet gelukt\./)).toBeDefined();
+    expect(await screen.findByText(new RegExp(uiTexts.refreshFailed.replaceAll('.', String.raw`\.`)))).toBeDefined();
     expect(screen.getByText('offerte.pdf')).toBeDefined();
   });
 }

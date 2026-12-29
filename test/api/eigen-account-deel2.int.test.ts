@@ -1,7 +1,8 @@
+import { mailTexts } from '../../src/core/api/mail/texts.ts';
 import { afterAll, describe, expect, test } from 'vitest';
 import { z } from 'zod';
 import { inviteUser } from '../../src/core/api/auth/index.ts';
-import { Browser, uniqueEmail } from '../auth/harness.ts';
+import { APP_ORIGIN, Browser, uniqueEmail } from '../auth/harness.ts';
 import { expectAbsent } from '../support/absence.ts';
 import {
   confirmTokenFrom,
@@ -23,10 +24,10 @@ afterAll(async () => {
   await t.close();
 });
 
-const SUBJECT_OLD = 'Bevestig de wijziging van je e-mailadres';
-const SUBJECT_NEW = 'Bevestig je nieuwe e-mailadres';
-const SUBJECT_TAKEN = 'Je e-mailadres is niet gewijzigd';
-const SUBJECT_CHANGED = 'Je e-mailadres is gewijzigd';
+const SUBJECT_OLD = mailTexts.confirmOld.subject;
+const SUBJECT_NEW = mailTexts.verifyNew.subject;
+const SUBJECT_TAKEN = mailTexts.addressTaken.subject;
+const SUBJECT_CHANGED = mailTexts.emailChanged.subject;
 const FIREFOX_WINDOWS = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:128.0) Gecko/20100101 Firefox/128.0';
 const DAY = 24 * 60 * 60;
 
@@ -34,7 +35,7 @@ const sessionList = z.object({
   items: z.array(
     z.object({
       id: z.string(),
-      device: z.string(),
+      device: z.string().nullable(),
       createdAt: z.string(),
       lastActiveAt: z.string(),
       current: z.boolean(),
@@ -82,7 +83,7 @@ describe('GET /api/me/sessions', () => {
     expect(mine.find((item) => !item.current)?.id).toBe(theirs.find((item) => item.current)?.id);
   });
 
-  test('the device comes from the user-agent ("Firefox op Windows"); without a user-agent "Onbekend apparaat"', async () => {
+  test('eigen-account/AC-44: the device comes from the user-agent ("Firefox, Windows"); without a user-agent it is null', async () => {
     const { email } = await t.account('user');
     const firefox = new Browser(t.app);
     const signIn = await t.callWith(firefox, 'POST /api/auth/sign-in/email', {
@@ -92,9 +93,12 @@ describe('GET /api/me/sessions', () => {
     expect(signIn.status).toBe(200);
     const bare = await t.signIn(email);
 
-    const devices = (await listSessions(bare)).map((item) => item.device).sort();
+    // The schema of the list requires the key `device`, so a missing key is not taken for null.
+    const devices = (await listSessions(bare)).map((item) => item.device);
 
-    expect(devices).toStrictEqual(['Firefox op Windows', 'Onbekend apparaat', 'Onbekend apparaat']);
+    expect(devices).toHaveLength(3);
+    expect(devices.filter((device) => device === null)).toHaveLength(2);
+    expect(devices.filter((device) => device !== null)).toStrictEqual(['Firefox, Windows']);
   });
 
   test('a session older than 7 days is not in the list', async () => {
@@ -266,13 +270,13 @@ describe('POST /api/auth/change-email and /api/me/email/bevestigen', () => {
     expect([request.status, await json(request)]).toStrictEqual([200, { status: true }]);
     const first = await waitForMail(email, SUBJECT_OLD);
     expect(first.text).toContain(nieuw);
-    expect(first.text).toContain('Wijziging bevestigen');
+    expect(first.text).toContain(mailTexts.confirmOld.action);
     expect(await countMails(nieuw)).toBe(0);
 
     const step1 = await confirm(browser, confirmTokenFrom(first.text));
     expect([step1.status, await json(step1)]).toStrictEqual([200, { stap: 'oud' }]);
     const second = await waitForMail(nieuw, SUBJECT_NEW);
-    expect(second.text).toContain('E-mailadres bevestigen');
+    expect(second.text).toContain(mailTexts.verifyNew.action);
     expect(await json(await browser.get('/api/me'))).toMatchObject({ email });
 
     const step2 = await confirm(browser, confirmTokenFrom(second.text));
@@ -285,7 +289,8 @@ describe('POST /api/auth/change-email and /api/me/email/bevestigen', () => {
     expect((await browser.get('/api/me')).status).toBe(200);
     const notice = await waitForMail(email, SUBJECT_CHANGED);
     expect(notice.text).toContain(nieuw);
-    expect(notice.text).toContain('Je andere sessies zijn beëindigd');
+    // No app name in this Better Auth, so the mail names the host of the origin.
+    expect(notice.text).toContain(mailTexts.emailChanged.intro(new URL(APP_ORIGIN).hostname, nieuw));
   });
 
   test('after step 2 the address is verified (emailVerified)', async () => {
@@ -315,7 +320,7 @@ describe('POST /api/auth/change-email and /api/me/email/bevestigen', () => {
     expect([response.status, await json(response)]).toStrictEqual([free.status, await json(free)]);
     const notice = await waitForMail(email, SUBJECT_TAKEN);
     expect(notice.text).toContain(owner.email);
-    expect(notice.text).toContain('Er is niets gewijzigd');
+    expect(notice.text).toContain(mailTexts.addressTaken.intro(new URL(APP_ORIGIN).hostname, owner.email));
     expect((await mailsTo(email)).map((mail) => mail.subject)).not.toContain(SUBJECT_OLD);
     expect(await countMails(owner.email)).toBe(before);
     expect(await json(await browser.get('/api/me'))).toMatchObject({ email });

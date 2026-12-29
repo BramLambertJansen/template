@@ -1,3 +1,4 @@
+import { mailTexts } from '../../src/core/api/mail/texts.ts';
 import { afterAll, describe, expect, test } from 'vitest';
 import { MAX_EMAIL_LENGTH } from '../../src/core/shared/limits.ts';
 import { Browser } from '../auth/harness.ts';
@@ -10,8 +11,8 @@ afterAll(async () => {
   await t.close();
 });
 
-const SUBJECT_OLD = 'Bevestig de wijziging van je e-mailadres';
-const SUBJECT_TAKEN = 'Je e-mailadres is niet gewijzigd';
+const SUBJECT_OLD = mailTexts.confirmOld.subject;
+const SUBJECT_TAKEN = mailTexts.addressTaken.subject;
 
 // Valid per RFC 5321 on every component (local part 64, labels ≤ 63), so only the total length hits the limit.
 let counter = 0;

@@ -5,7 +5,7 @@ export const UI_LANGUAGES = ['en', 'nl'] as const;
 export type UiLanguage = (typeof UI_LANGUAGES)[number];
 
 // Only where no provider and no app choice is: a component outside UiLanguageProvider, code outside React.
-export const DEFAULT_UI_LANGUAGE: UiLanguage = 'nl';
+export const DEFAULT_UI_LANGUAGE: UiLanguage = 'en';
 
 // The BCP 47 tag of each shipped language, for Intl and `<html lang>`.
 export const UI_LOCALES: Readonly<Record<UiLanguage, string>> = { en: 'en-GB', nl: 'nl-NL' };

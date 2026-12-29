@@ -16,7 +16,7 @@ import {
 } from '#web/ui/kit.ts';
 
 const schema = z
-  .object({ password: z.string().min(1, 'Vul een wachtwoord in.'), date: z.iso.date('Vul een geldige datum in.') })
+  .object({ password: z.string().min(1, 'Enter a password.'), date: z.iso.date('Enter a valid date.') })
   .strict();
 
 function InputUtilitiesForm() {
@@ -26,7 +26,7 @@ function InputUtilitiesForm() {
     <div className="flex max-w-sm flex-col gap-4">
       <Form
         form={form}
-        submitLabel="Voorbeeld versturen"
+        submitLabel="Send example"
         onSubmit={() => {
           setSent(true);
           return Promise.resolve();
@@ -39,35 +39,35 @@ function InputUtilitiesForm() {
               setSent(false);
             }}
           >
-            Wissen
+            Clear
           </Button>
         }
       >
-        <FormField form={form} name="password" label="Voorbeeldwachtwoord">
+        <FormField form={form} name="password" label="Example password">
           {(field) => <PasswordInput {...field} autoComplete="new-password" />}
         </FormField>
-        <FormField form={form} name="date" label="Voorbeelddatum" description="Kies een kalenderdatum.">
+        <FormField form={form} name="date" label="Example date" description="Choose a calendar date.">
           {(field) => <DateInput {...field} />}
         </FormField>
       </Form>
-      {sent ? <p role="status">Voorbeeld verstuurd.</p> : null}
-      <Field id="disabled-password" label="Uitgeschakeld wachtwoord">
-        <PasswordInput id="disabled-password" defaultValue="voorbeeld" disabled />
+      {sent ? <p role="status">Example sent.</p> : null}
+      <Field id="disabled-password" label="Disabled password">
+        <PasswordInput id="disabled-password" defaultValue="example" disabled />
       </Field>
-      <Field id="disabled-date" label="Uitgeschakelde datum">
+      <Field id="disabled-date" label="Disabled date">
         <DateInput id="disabled-date" defaultValue="2026-10-20" disabled />
       </Field>
       <Field
         id="example-file"
-        label="Voorbeeldbestand"
-        description="Input met type file: alleen de knop in het veld is anders."
+        label="Example file"
+        description="Input with type file: only the button in the field is different."
       >
         <Input id="example-file" type="file" aria-describedby="example-file-hulp" />
       </Field>
-      <Field id="example-file-invalid" label="Bestand met fout" error="Dit bestandstype is niet toegestaan.">
+      <Field id="example-file-invalid" label="File with error" error="This file type is not allowed.">
         <Input id="example-file-invalid" type="file" aria-invalid aria-describedby="example-file-invalid-fout" />
       </Field>
-      <Field id="bounded-date" label="Datum binnen oktober" description="Van 1 tot en met 31 oktober 2026.">
+      <Field id="bounded-date" label="Date within October" description="From 1 to 31 October 2026.">
         <DateInput
           id="bounded-date"
           min="2026-10-01"
@@ -84,8 +84,8 @@ export function InputUtilitiesSection() {
   return (
     <Section
       id="example-input-utilities"
-      title="PasswordInput en DateInput"
-      description="Een wachtwoord dat je kunt tonen, en een datum."
+      title="PasswordInput and DateInput"
+      description="A password that you can show, and a date."
       framed
     >
       <InputUtilitiesForm />
@@ -98,18 +98,18 @@ export function BreadcrumbsSection() {
     <Section
       id="example-breadcrumbs"
       title="Breadcrumbs"
-      description="Laat zien waar een pagina in de structuur zit."
+      description="Shows where a page sits in the structure."
       framed
     >
       <Breadcrumbs
-        label="Voorbeeldkruimelpad"
+        label="Example breadcrumbs"
         items={[
           { id: 'home', label: 'Start', href: '/' },
           { id: 'accounts', label: 'Accounts', href: accountPaths.accounts },
         ]}
-        currentPage="Accountgegevens met een lange beschrijving"
+        currentPage="Account details with a long description"
       />
-      <Breadcrumbs label="Kruimelpad zonder bovenliggende pagina" items={[]} currentPage="Design system" />
+      <Breadcrumbs label="Breadcrumbs without a parent page" items={[]} currentPage="Design system" />
     </Section>
   );
 }
@@ -119,12 +119,12 @@ export function CopyButtonSection() {
     <Section
       id="example-copy-button"
       title="CopyButton"
-      description="Een waarde zoals een adres of code met één klik kopiëren."
+      description="Copy a value such as an address or code with one click."
       framed
     >
       <p>anna@example.test</p>
-      <CopyButton value="anna@example.test" label="E-mailadres kopiëren" />
-      <CopyButton value="anna@example.test" label="Kopiëren uitgeschakeld" disabled />
+      <CopyButton value="anna@example.test" label="Copy email address" />
+      <CopyButton value="anna@example.test" label="Copying disabled" disabled />
     </Section>
   );
 }

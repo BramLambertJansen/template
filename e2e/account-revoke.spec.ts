@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { clientIpHeaders, createAccount, endRateLimitWindow, invitationLink, PASSWORD } from './support/accounts.ts';
 import { collectCspViolations, scanAxe } from './support/axe.ts';
 import { signIn } from './support/eigen-account.ts';
-import { uiTexts } from '../src/core/web/copy/ui.ts';
+import { coreTexts } from './support/language.ts';
 import { accountPaths } from '../src/shared/account.ts';
 import { errorTexts } from '../src/web/copy/errors.ts';
 import { copy, roleLabels } from '../src/web/copy/ui.ts';
@@ -75,7 +75,7 @@ test('accounts/AC-15: intrekken met bevestiging; rij weg, focus op de tabel, de 
 
   const dialog = dialogOf(page);
   await expect(dialog).toContainText(revokeDialog.description(email));
-  await expect(dialog.getByRole('button', { name: uiTexts.cancel, exact: true })).toBeFocused();
+  await expect(dialog.getByRole('button', { name: coreTexts.cancel, exact: true })).toBeFocused();
   await expect(dialog.getByRole('button', { name: revokeDialog.confirm, exact: true })).toBeVisible();
   await axeAtBothWidths(page);
   await dialog.getByRole('button', { name: revokeDialog.confirm, exact: true }).click();
@@ -137,7 +137,7 @@ test('accounts/AC-15: annuleren in de dialoog trekt niets in; de focus keert ter
   const menuButton = actionsOf(row, 'Anke Annuleer');
   await menuButton.click();
   await menuItem(page, copy.accounts.revoke).click();
-  await dialogOf(page).getByRole('button', { name: uiTexts.cancel, exact: true }).click();
+  await dialogOf(page).getByRole('button', { name: coreTexts.cancel, exact: true }).click();
 
   await expect(page.getByRole('alertdialog')).toHaveCount(0);
   await expect(row).toContainText(copy.accounts.statuses.uitgenodigd);
@@ -169,6 +169,6 @@ test('accounts/AC-15: intrekken terwijl de genodigde al accepteerde: ALREADY_ACT
 
   await expect(dialog.getByRole('alert')).toHaveText(revokeDialog.alreadyActive);
   await axeAtBothWidths(page);
-  await dialog.getByRole('button', { name: uiTexts.cancel, exact: true }).click();
+  await dialog.getByRole('button', { name: coreTexts.cancel, exact: true }).click();
   await expect(row).toContainText(copy.accounts.statuses.actief);
 });

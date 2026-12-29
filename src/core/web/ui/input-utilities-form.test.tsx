@@ -1,3 +1,4 @@
+import { uiTexts } from '../copy/ui.ts';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, expect, test, vi } from 'vitest';
 import { z } from 'zod';
@@ -60,7 +61,7 @@ test('RHF behoudt validatie, foutfocus, stringpayload en reset voor beide velden
   fireEvent.blur(password);
   fireEvent.change(date, { target: { value: '2026-10-20' } });
   fireEvent.blur(date);
-  fireEvent.click(screen.getByRole('button', { name: 'Wachtwoord tonen' }));
+  fireEvent.click(screen.getByRole('button', { name: uiTexts.visibilityToggle }));
   expect(submit).not.toHaveBeenCalled();
   fireEvent.click(screen.getByRole('button', { name: 'Versturen' }));
   await waitFor(() => {

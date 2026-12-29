@@ -1,6 +1,6 @@
 // Spec app-thema (AC-7): every component token from src/core/web/styles/components.css with component and default; the
 // section Componenttokens shows the computed value with it. test/ui/componenttokens-catalogus.test.ts requires that
-// this list follows exactly the declarations of components.css (except --layer-*, which are under Lagen in the section
+// this list follows exactly the declarations of components.css (except --layer-*, which are under Layers in the section
 // Tokens).
 export const COMPONENT_TOKENS = [
   { token: '--control-h', component: 'control', standaard: 'max(var(--density-control), 2.75rem)' },

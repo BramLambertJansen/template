@@ -30,7 +30,9 @@ runs it; `--dry-run` shows the plan without writing, and if a target already exi
      `src/web/features/<naam>/queries.ts`, `src/web/features/<naam>/<naam>-page.tsx`, `src/web/routes/_app/<naam>.tsx`
      (and `src/web/routeTree.gen.ts` regenerated);
    - changed: `src/shared/contracts/index.ts`, `src/shared/ids.ts` (created if it is missing) and `db/ids.json` (brand `<Naam>Id`), `src/shared/limits.ts`
-     (page size), `src/web/copy/ui.ts` (texts, to be replaced by the ones from the spec), `src/web/lib/nav.ts` (menu item),
+     (page size), `src/web/copy/ui.ts` (texts in the language of `APP_LANGUAGE` in `src/shared/app.ts`, Dutch without it; it stops
+     when that constant is there with anything but a written `'en'` or `'nl'`;
+     to be replaced by the ones from the spec), `src/web/lib/nav.ts` (menu item),
      `src/shared/permissions.ts` (`<naam>:read` and `<naam>:write`) and `src/api/app.ts` (the routes); those two are no longer a
      gate path (ADR 0046 point 32), but they are an owner path in the template (the owner merges; in an app the main session,
      `node scripts/kit/feiten.mjs pad <pad>`, framework R-REPO-03), and the reviewer checks the new permission and routes (R-WORK-09);
@@ -290,7 +292,7 @@ layout component is invisible to it and it reports that as an error; give the ro
    domain policy, record both a deletable and a protected row; the delete filter must select both.
 3. **Generate the schema**: `pnpm db:generate` (snapshot, `src/core/api/db/schema.ts` and `src/api/db/schema.ts`); new id column → `db/ids.json`.
    Without a database here: [the three files from the CI log](operations/agent-doorloop.md#migratie-in-de-cloud).
-4. **Permission** and **error code**: `src/shared/permissions.ts`, `src/shared/errors.ts`, text in `src/web/copy/errors.ts`.
+4. **Permission** and **error code**: `src/shared/permissions.ts`, `src/shared/errors.ts`, text in `src/web/copy/errors.ts` (in the language of the app, `APP_LANGUAGE` in `src/shared/app.ts`).
    The permissions of accounts are in the kit table (`src/core/shared/permissions.ts`).
 5. **Contract** (zod, `.strict()`): in the app `src/shared/contracts/files.ts`, included in `src/shared/contracts/index.ts`; the account
    contracts are in `src/core/shared/account/contracts.ts`, registered by `src/shared/account.ts`.
@@ -307,14 +309,14 @@ layout component is invisible to it and it reports that as an error; give the ro
    Outside the database use `ctx.services` (`src/api/services.ts`). For lists, use `decodeListCursor`
    and `containsPattern` for `q` (`ilike`) from `#core/api/route/list-query.ts`. The `lijstquery` rule rejects copies.
 8. **Queries** (key factory with the search in the key, hooks, `placeholderData`, mutations that invalidate): `src/web/features/files/queries.ts`.
-9. **Screen** with kit components from `src/web/ui` and texts from `src/web/copy/ui.ts`. An own component of an app is
+9. **Screen** with kit components from `src/web/ui` and texts from `src/web/copy/ui.ts`, in the language of the app and by its word list (`src/web/copy/word-list-en.test.ts` or `woordenlijst.test.ts`). An own component of an app is
    exported in `src/web/ui/index.ts`, with its example in `src/web/features/app-examples/examples.tsx`; a new kit component
    is exported in `src/web/ui/kit.ts`, with its example in `src/web/features/design-system/`. The list and dialog example is the
    files feature: `src/web/features/files/files-page.tsx`, `upload-dialog.tsx` there. A list with search and sorting in the search params (`defineListSearch`, `useListSearch`, `uniqueById`, `ListToolbar`;
    spec [lijstpagina](template/specs/lijstpagina.md)); `new:resource` builds it from the templates, with the sort orders newest and oldest. Every sort order
    names in `cursorKeys` the maximum length of its key parts; `defineListSearch` fails at load time on a key that is too long, and the route
    builds the cursor with `search.encodeCursor` (`src/core/api/account/accounts.ts`).
-   A list with "Meer laden" is always `DataTable` with `loadMore`, inside `AsyncView` with `refresh`, so that a failed next
+   A list that loads more is always `DataTable` with `loadMore`, inside `AsyncView` with `refresh`, so that a failed next
    page leaves the loaded rows in place (shape: `src/web/features/files/files-page.tsx`, template `scripts/kit/templates/page.tsx.tmpl`;
    spec [resource-generator](template/specs/resource-generator.md)). The rows go through `uniqueById`, because `DataTable` rejects duplicate ids. A plain
    `Table` only for a fixed table without pagination or load button.

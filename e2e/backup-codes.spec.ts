@@ -45,7 +45,7 @@ async function enrolWithTotp(page: Page, admin: TestAccount): Promise<string[]> 
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(copy.totpSetup.title);
   await button(page, copy.totpSetup.showKey).click();
   const secret = (await page.locator('code').textContent()) ?? '';
-  await page.getByLabel(copy.totpSetup.code, { exact: true }).fill(freshTotpFor(base32Decode(secret)));
+  await page.getByLabel(copy.totp.code, { exact: true }).fill(freshTotpFor(base32Decode(secret)));
   await button(page, copy.totpSetup.submit).click();
   await expect(page.getByRole('heading', { name: copy.backupCodes.title, exact: true })).toBeVisible();
   return readCodes(page);

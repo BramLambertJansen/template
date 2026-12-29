@@ -1,3 +1,4 @@
+import { uiTexts } from '../copy/ui.ts';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, expect, test, vi } from 'vitest';
 import { CopyButton } from './copy-button.tsx';
@@ -20,7 +21,7 @@ test('kopieert uitsluitend na activering, blokkeert dubbele acties en meldt pas 
   clipboard(write);
   render(<CopyButton value={'precies\ndeze tekst'} />);
   expect(write).not.toHaveBeenCalled();
-  const button = screen.getByRole('button', { name: 'Kopiëren' });
+  const button = screen.getByRole('button', { name: uiTexts.copy });
   button.focus();
   fireEvent.click(button);
   fireEvent.click(button);
@@ -31,7 +32,7 @@ test('kopieert uitsluitend na activering, blokkeert dubbele acties en meldt pas 
     finish();
     await pending;
   });
-  expect(screen.getByRole('status').textContent).toBe('Gekopieerd.');
+  expect(screen.getByRole('status').textContent).toBe(uiTexts.copied);
   expect(document.activeElement).toBe(button);
   expect(button.getAttribute('type')).toBe('button');
 });
@@ -41,10 +42,10 @@ test('geweigerd klembord geeft fout en kan opnieuw proberen', async () => {
   clipboard(write);
   render(<CopyButton value="tekst" />);
   fireEvent.click(screen.getByRole('button'));
-  await screen.findByText('Kopiëren is niet gelukt. Selecteer en kopieer de tekst zelf.');
+  await screen.findByText(uiTexts.copyFailed);
   expect(screen.getByRole('status').textContent).toBe('');
   fireEvent.click(screen.getByRole('button'));
-  await screen.findByText('Gekopieerd.');
+  await screen.findByText(uiTexts.copied);
   expect(screen.getByRole('alert').textContent).toBe('');
 });
 
@@ -55,7 +56,7 @@ test('ontbrekende Clipboard API meldt een fout; disabled voert niets uit', async
   expect(screen.getByRole('alert').textContent).toBe('');
   view.rerender(<CopyButton value="tekst" />);
   fireEvent.click(screen.getByRole('button'));
-  await screen.findByText('Kopiëren is niet gelukt. Selecteer en kopieer de tekst zelf.');
+  await screen.findByText(uiTexts.copyFailed);
 });
 
 test('een oude afgeronde kopie toont geen succes bij een inmiddels gewijzigde waarde', async () => {

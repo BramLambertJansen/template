@@ -1,3 +1,5 @@
+import { uiTexts } from '../copy/ui.ts';
+import { accountTexts } from '../copy/account.ts';
 import { QueryClient, QueryClientProvider, useInfiniteQuery } from '@tanstack/react-query';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, expect, test } from 'vitest';
@@ -37,7 +39,7 @@ function Example({ load }: { load: (page: number) => Promise<Page> }) {
                 <li key={item}>{item}</li>
               ))}
           </ul>
-          <Button onClick={() => void query.fetchNextPage()}>Meer laden</Button>
+          <Button onClick={() => void query.fetchNextPage()}>{accountTexts.accounts.more}</Button>
         </div>
       )}
     </AsyncView>
@@ -56,11 +58,11 @@ test('resource-generator/AC-6: een 500 bij Meer laden laat de rijen van pagina 1
   );
 
   await screen.findByText('Anna');
-  fireEvent.click(screen.getByRole('button', { name: 'Meer laden' }));
+  fireEvent.click(screen.getByRole('button', { name: accountTexts.accounts.more }));
 
   const alert = await screen.findByRole('alert');
   expect(alert.textContent).toContain('De lijst is mogelijk niet bijgewerkt.');
-  expect(screen.getByRole('button', { name: 'Opnieuw proberen' })).toBeDefined();
+  expect(screen.getByRole('button', { name: uiTexts.retry })).toBeDefined();
   expect(screen.getByText('Anna')).toBeDefined();
   expect(screen.getByText('Bert')).toBeDefined();
 });

@@ -1,3 +1,5 @@
+import { devTexts } from '#web/dev/texts.ts';
+import { roleLabels } from '#web/copy/ui.ts';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { createMemoryHistory, createRootRoute, createRouter, RouterProvider } from '@tanstack/react-router';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
@@ -21,16 +23,19 @@ vi.mock('#shared/permissions.ts', async () => {
   const permissions = definePermissions(roles, {});
   return { permissions, can: permissions.can, check: permissions.check };
 });
-vi.mock('#web/copy/ui.ts', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('#web/copy/ui.ts')>()),
-  roleLabels: {
-    user: 'Gebruiker',
-    admin: 'Beheerder',
-    planner: 'Planner',
-    eigenaar: 'Eigenaar',
-    toezicht: 'Toezicht',
-  },
-}));
+vi.mock('#web/copy/ui.ts', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('#web/copy/ui.ts')>();
+  return {
+    ...actual,
+    roleLabels: {
+      user: actual.roleLabels.user,
+      admin: actual.roleLabels.admin,
+      planner: 'Planner',
+      eigenaar: 'Eigenaar',
+      toezicht: 'Toezicht',
+    },
+  };
+});
 
 afterEach(cleanup);
 
@@ -44,14 +49,14 @@ async function show(current: string) {
       <RouterProvider router={router} />
     </QueryClientProvider>,
   );
-  return screen.findByRole('button', { name: 'Rol wisselen (alleen lokaal)' });
+  return screen.findByRole('button', { name: devTexts.open });
 }
 
 describe('DevRoleSwitcher met een rollenregister', () => {
   test('rollenregister/AC-15: het paneel toont een knop per rol uit het register, ook de rollen van de app', async () => {
     fireEvent.click(await show('eigenaar'));
 
-    const labels = ['Gebruiker', 'Beheerder', 'Planner', 'Eigenaar', 'Toezicht'];
+    const labels = [roleLabels.user, roleLabels.admin, 'Planner', 'Eigenaar', 'Toezicht'];
     expect(roles.names).toHaveLength(labels.length);
     const buttons = labels.map((name) => screen.getByRole('button', { name }));
     expect(buttons).toHaveLength(roles.names.length);

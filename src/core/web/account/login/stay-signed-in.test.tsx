@@ -34,9 +34,8 @@ afterEach(() => {
 });
 
 // Verbatim from the spec.
-const BOX = 'Ingelogd blijven op dit apparaat';
-const HINT =
-  'Je blijft hooguit 7 dagen ingelogd. Kies dit alleen op een apparaat dat je met niemand deelt. Voor beheerders geldt dit niet.';
+const BOX = accountTexts.login.staySignedIn;
+const HINT = accountTexts.login.staySignedInHint;
 const EMAIL = 'bea@example.test';
 const PASSWORD = 'ab-'.repeat(5);
 
@@ -147,7 +146,7 @@ const submit = () => {
 };
 const passwordForm = () =>
   waitFor(() => {
-    expect(screen.queryByLabelText('E-mailadres')).not.toBeNull();
+    expect(screen.queryByLabelText(accountTexts.login.email)).not.toBeNull();
   });
 
 function tick(): void {
@@ -160,8 +159,8 @@ function tick(): void {
 async function signIn(options: { readonly ticked: boolean }): Promise<void> {
   await passwordForm();
   if (options.ticked) tick();
-  type('E-mailadres', EMAIL);
-  type('Wachtwoord', PASSWORD);
+  type(accountTexts.login.email, EMAIL);
+  type(accountTexts.login.passwordLabel, PASSWORD);
   submit();
 }
 
@@ -237,9 +236,9 @@ describe('the sign-in screen', () => {
   test('stay-signed-in/AC-52: ticked, then a TOTP code: that request has the field too', async () => {
     const server = show(secondStepServer());
     await signIn({ ticked: true });
-    await titled('Verificatiecode');
+    await titled(accountTexts.totp.title);
 
-    await giveCode('Code', '123456');
+    await giveCode(accountTexts.totp.code, '123456');
 
     expect(await sent(server, VERIFY)).toMatchObject({ code: '123456', staySignedIn: true });
   });
@@ -247,11 +246,11 @@ describe('the sign-in screen', () => {
   test('stay-signed-in/AC-53: ticked, then from the TOTP code to the recovery code: that request has the field too', async () => {
     const server = show(secondStepServer());
     await signIn({ ticked: true });
-    await titled('Verificatiecode');
-    fireEvent.click(screen.getByRole('button', { name: 'Gebruik een herstelcode' }));
-    await titled('Herstelcode');
+    await titled(accountTexts.totp.title);
+    fireEvent.click(screen.getByRole('button', { name: accountTexts.totp.useBackupCode }));
+    await titled(accountTexts.backupCode.title);
 
-    await giveCode('Herstelcode', 'aaaaa-11111');
+    await giveCode(accountTexts.backupCode.code, 'aaaaa-11111');
 
     expect(await sent(server, RECOVER)).toMatchObject({ code: 'aaaaa-11111', staySignedIn: true });
   });
@@ -261,18 +260,18 @@ describe('the sign-in screen', () => {
     server.on(VERIFY, refusal(401, 'INVALID_TWO_FACTOR_COOKIE'));
     show(server);
     await signIn({ ticked: true });
-    await titled('Verificatiecode');
-    await giveCode('Code', '123456');
+    await titled(accountTexts.totp.title);
+    await giveCode(accountTexts.totp.code, '123456');
     await passwordForm();
-    expect(screen.getByText('Je sessie is verlopen. Log opnieuw in.')).toBeDefined();
+    expect(screen.getByText(accountTexts.login.sessionExpired)).toBeDefined();
 
     expect(box()?.checked).toBe(false);
     await signIn({ ticked: false });
 
     expect(Object.keys(await sent(server, SIGN_IN, 2))).not.toContain('staySignedIn');
     // The choice of the first attempt is gone for the code too.
-    await titled('Verificatiecode');
-    await giveCode('Code', '654321');
+    await titled(accountTexts.totp.title);
+    await giveCode(accountTexts.totp.code, '654321');
     const code = await sent(server, VERIFY, 2);
     expect(code).toMatchObject({ code: '654321' });
     expect(Object.keys(code)).not.toContain('staySignedIn');

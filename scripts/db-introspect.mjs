@@ -19,16 +19,58 @@ if (url === undefined || outputDir === undefined) {
   console.error('db-introspect: only in the runner (MIGRATOR_DATABASE_URL and RUNNER_OUTPUT_DIR are missing)');
   process.exit(1);
 }
-await guardDatabase({
-  script: 'db-introspect',
-  urls: { MIGRATOR_DATABASE_URL: url },
-  allow: 'local-and-test',
-  person: false,
-});
-
-const client = new pg.Client({ connectionString: url });
-await client.connect();
 try {
+  await guardDatabase({
+    script: 'db-introspect',
+    urls: { MIGRATOR_DATABASE_URL: url },
+    allow: 'local-and-test',
+    person: false,
+  });
+
+  const client = new pg.Client({ connectionString: url });
+  await client.connect();
+  try {
+    await generateSchemas(client, outputDir);
+  } finally {
+    await client.end();
+  }
+} catch (error) {
+  try {
+    const dir = path.join(outputDir, 'gen');
+    await mkdir(dir, { recursive: true });
+    await writeFile(path.join(dir, 'schema-error.txt'), `${errorMessage(error, url)}\n`);
+  } catch {
+    // The failed build must still report the original error if the diagnostic cannot be saved.
+  }
+  throw error;
+}
+
+/** @param {unknown} error @param {string} connectionString */
+function errorMessage(error, connectionString) {
+  const message = error instanceof Error ? error.message : typeof error === 'string' ? error : '';
+  const code = error instanceof Error && 'code' in error ? error.code : undefined;
+  const fallback =
+    typeof code === 'string' || typeof code === 'number' ? String(code) : 'Unknown schema generation error';
+  const password = URL.parse(connectionString)?.password ?? '';
+  let decodedPassword = password;
+  try {
+    decodedPassword = decodeURIComponent(password);
+  } catch {
+    // A malformed password escape can be the error being reported.
+  }
+
+  const detail = message.trim() === '' ? fallback : message;
+  let safeMessage = detail
+    .replaceAll(connectionString, '[redacted]')
+    .replace(/postgres(?:ql)?:\/\/\S+/gi, '[redacted]');
+  for (const secret of [password, decodedPassword]) {
+    if (secret !== '') safeMessage = safeMessage.replaceAll(secret, '[redacted]');
+  }
+  return safeMessage;
+}
+
+/** @param {pg.Client} client @param {string} outputDir */
+async function generateSchemas(client, outputDir) {
   const { rows: columns } = await client.query(`
     select c.table_schema as schema, c.table_name as "table", c.column_name as name,
            case when c.data_type = 'ARRAY' then substr(c.udt_name, 2) else c.udt_name end as udt,
@@ -82,6 +124,4 @@ try {
   }
   const count = new Set(columns.map((c) => `${c.schema}.${c.table}`)).size;
   console.log(`✓ ${TARGETS.map(({ target }) => target).join(' and ')}: ${String(count)} table(s)`);
-} finally {
-  await client.end();
 }

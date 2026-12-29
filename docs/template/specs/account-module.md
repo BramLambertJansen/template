@@ -302,21 +302,16 @@ export { overrideTexts, type TextOverrides, type TextsOf } from '../../shared/ov
 
 // src/core/shared/account/schemas.ts (new): newPasswordInput, moved word for word
 
-// src/core/shared/account/mail-texts.ts (new)
-export const invitationMailTexts = {
-  subject: (appName: string) => `Uitnodiging voor ${appName}`,
-  greeting: (name: string) => `Hallo ${name},`,
-  intro: (appName: string) => `Je bent uitgenodigd voor ${appName}. Stel via deze link je wachtwoord in:`,
-  action: 'Wachtwoord instellen',
-  closing: (days: number) =>
-    `De link werkt ${String(days)} dagen en één keer. Verwachtte je deze mail niet, dan kun je hem negeren.`,
-} as const;
-export type AccountMailTexts = TextOverrides<typeof invitationMailTexts>;
+// src/core/shared/account/mail-texts.ts (spec ui-language, part C)
+export const invitationMailTextSets: Readonly<Record<UiLanguage, InvitationMailTexts>>;
+export const invitationMailTexts: InvitationMailTexts; // the set for DEFAULT_UI_LANGUAGE
+export type AccountMailTexts = TextOverrides<typeof invitationMailTextsEn>;
 
-// src/core/api/account/invitation-mail.ts (new): lays the own texts over those of the kit once, when it is made
+// src/core/api/account/invitation-mail.ts: lays the app's wording over the selected set
 export function createInvitationMail(config: {
   readonly appName: string;
   readonly texts: AccountMailTexts;
+  readonly language?: MailLanguage | undefined;
 }): (invitation: Invitation) => Mail;
 
 // src/core/web/account/invitation/search.ts (new): the schema of the route of today, both keys with .catch(undefined)
@@ -331,7 +326,7 @@ export function InvitationPage(): ReactNode;
 
 - **Where `overrideTexts` lives.** The production image has no `src/core/web` (`Dockerfile`, the `COPY` lines) and `api-niet-naar-web` refuses the import, so the API cannot take it from there. `src/web/copy/ui.ts` and
   `src/web/copy/errors.ts` of every app import the old path, so that one stays as a file that only passes on; its test stays there too and so proves both. Core code imports the new path: `types.ts` of the module, `mail-texts.ts` and `invitation-mail.ts`.
-- **Mail.** `createInvitationMail` calls `overrideTexts` before anything is sent, so a wrong key stops the server at startup. An own text has the kind of the kit text: a function stays a function, but may ignore its argument.
+- **Mail.** `mail-texts.en.ts` defines the keys and `mail-texts.nl.ts` implements the same shape. `createInvitationMail` uses the selected invitation set, locale and fallback link wording from `language`. Without it, core uses its defaults. `createInvitationMail` calls `overrideTexts` before anything is sent, so a wrong key stops the server at startup. An own text has the kind of the kit text: a function stays a function, but may ignore its argument.
   It never gets the link: address, link and app name in the footer stay core's. All parts except the subject go through `renderMail`, which escapes HTML and turns a line break into a space, so markup in an own text shows as text.
   Only `greeting` gets something a user typed (the name); `subject` gets only the app name, so no user input reaches a mail header. `days` is `INVITATION_TTL_SECONDS` in days.
 - **One place for the own mail texts.** The server and `scripts/db/recovery-steps.mjs` (for `admin:create` and `account:recover`) both send this mail. The app therefore exports its overrides from `src/shared/account.ts` as `accountMailTexts` (`{}` by default) and both pass that one; a literal in
@@ -893,7 +888,7 @@ PR 3 to PR 7:
 - `.claude/gates.json`, PR 2: `src/shared/account.ts` (new) and `src/web/lib/account.ts` (new) get `besluit: eigenaar`, with `CODEOWNERS` derived from it; PR 6 drops the row of the login policy. The module itself already falls under `src/core/**`.
 - PR 3 in those lists: only `comments/d.json` names `src/api/routes/accounts.ts` (withdrawn), which goes to `removed`. `strings/d.json` does not list it, and `src/api/services.ts` stays in both, with its two `kept` rows in the second. The frozen samples in `labelled-sample.json`, `docs/deel-p/` and `expand/deel-j/new-resource/` stay.
 - `scripts/kit/feiten-secties.mjs`, PR 3: the handler folder (AC-40); the place of a new error code stays the app file. `scripts/kit/check-schillen.mjs` looks at layout routes only: no change.
-- `scripts/kit/new-resource.mjs` and its templates: anchors in lists that now start with a spread, and an `APP_LIMITS` that can be empty (PR 2). `scripts/admin-create.mjs` (since `account:recover` in `scripts/db/recovery-steps.mjs`), `scripts/seed.mjs` and `scripts/auth-schema.mjs`, PR 4: all three pass `paths: accountPaths`; only the first sends mail and makes it with `createInvitationMail({ appName: APP_NAME, texts: accountMailTexts })`.
+- `scripts/kit/new-resource.mjs` and its templates: anchors in lists that now start with a spread, and an `APP_LIMITS` that can be empty (PR 2). `scripts/admin-create.mjs` (since `account:recover` in `scripts/db/recovery-steps.mjs`), `scripts/seed.mjs` and `scripts/auth-schema.mjs`, PR 4: all three pass `paths: accountPaths`; only the first sends mail and makes it with `createInvitationMail({ appName: APP_NAME, texts: accountMailTexts, language: mailLanguage })`. The recovery commands select `mailLanguage` from `APP_LANGUAGE` (spec [ui-language](ui-language.md), part C).
 - `scripts/kit/mapindeling.mjs` checks R-ARCH-10, so that rule changes in the PR that adds or empties a folder.
 - **Old path, PR 3** (AC-41). A text that uses the file as the example goes to `src/api/routes/files.ts`, a text that says where account code lives goes to `src/core/api/account/`:
   - Example: `.claude/skills/new-route/SKILL.md` step 5, `.claude/rules/api.md` ("Example of everything together"), `docs/gouden-pad.md` (the generated spec, and step 7 for the actions), `starter/docs/gouden-pad.md`, `docs/specs/_template.md` and `_mini.md` there with their

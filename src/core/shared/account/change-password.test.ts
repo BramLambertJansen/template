@@ -1,3 +1,4 @@
+import { validationTexts } from './validation-texts.ts';
 import { describe, expect, test } from 'vitest';
 import { MAX_PASSWORD_LENGTH, MIN_PASSWORD_LENGTH } from '../limits.ts';
 import { changePasswordInput } from './schemas.ts';
@@ -18,17 +19,17 @@ describe('changePasswordInput', () => {
   test('too short and too long', () => {
     const short = 'n'.repeat(MIN_PASSWORD_LENGTH - 1);
     const long = 'n'.repeat(MAX_PASSWORD_LENGTH + 1);
-    expect(messages({ ...valid, nieuw: short, herhaal: short })).toStrictEqual(['Minstens 12 tekens.']);
-    expect(messages({ ...valid, nieuw: long, herhaal: long })).toStrictEqual(['Hooguit 128 tekens.']);
+    expect(messages({ ...valid, nieuw: short, herhaal: short })).toStrictEqual([validationTexts.minLength(12)]);
+    expect(messages({ ...valid, nieuw: long, herhaal: long })).toStrictEqual([validationTexts.maxLength(128)]);
   });
 
   test('a different repetition: "De wachtwoorden zijn niet gelijk."', () => {
     expect(messages({ ...valid, herhaal: 'something other than new' })).toStrictEqual([
-      'De wachtwoorden zijn niet gelijk.',
+      validationTexts.passwordsDiffer,
     ]);
   });
 
   test('current password empty', () => {
-    expect(messages({ ...valid, huidig: '' })).toStrictEqual(['Vul je huidige wachtwoord in.']);
+    expect(messages({ ...valid, huidig: '' })).toStrictEqual([validationTexts.currentPasswordMissing]);
   });
 });

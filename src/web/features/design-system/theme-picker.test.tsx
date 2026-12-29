@@ -1,3 +1,4 @@
+import { uiTexts } from '#core/web/copy/ui.ts';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, expect, test, vi } from 'vitest';
 import { defineThemes } from '#core/web/lib/theme.ts';
@@ -11,9 +12,9 @@ afterEach(cleanup);
 test('app-thema/AC-16: de kiezer toont Standaard, Strak en Zacht en geeft de keuze door zonder <html> te wijzigen', () => {
   const onChange = vi.fn();
   render(<ThemePicker themes={themes} value={null} onChange={onChange} />);
-  const select = screen.getByRole('combobox', { name: 'Thema' });
+  const select = screen.getByRole('combobox', { name: uiTexts.appTheme });
   expect(screen.getAllByRole('option').map((option) => option.textContent)).toStrictEqual([
-    'Standaard',
+    uiTexts.defaultAppTheme,
     'Strak',
     'Zacht',
   ]);

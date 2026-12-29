@@ -8,7 +8,7 @@ import { ToastProvider } from '#core/web/ui/toast.tsx';
 import { errorTexts } from '#web/copy/errors.ts';
 import { copy } from '#web/copy/ui.ts';
 import { createAppRouter } from '#web/lib/router.ts';
-import { accountPaths } from '#shared/account.ts';
+import { accountPaths, accountContracts } from '#shared/account.ts';
 
 // Spec eigen-account: /account with the app's file routes; the API is mocked here (the real flows are in
 // e2e/eigen-account.spec.ts). The profile menu of the app is in src/web/profile-menu.test.tsx.
@@ -100,7 +100,7 @@ describe('/account (spec eigen-account)', () => {
     fireEvent.change(screen.getByLabelText(texts.repeat), { target: { value: 'nieuw-wachtwoord-2' } });
     fireEvent.click(screen.getByRole('button', { name: texts.submit }));
 
-    expect(await screen.findByText('De wachtwoorden zijn niet gelijk.')).toBeTruthy();
+    expect(await screen.findByText(accountContracts.validationTexts.passwordsDiffer)).toBeTruthy();
     expect(calls.some((call) => call.url.includes('change-password'))).toBe(false);
   });
 });

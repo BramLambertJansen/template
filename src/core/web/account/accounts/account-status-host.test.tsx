@@ -1,3 +1,5 @@
+import { accountTexts } from '../../copy/account.ts';
+import { uiTexts } from '../../copy/ui.ts';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterAll, afterEach, beforeAll, expect, test, vi } from 'vitest';
@@ -71,11 +73,11 @@ async function show(before: readonly Account[], after: readonly Account[], actio
     </ErrorTextsProvider>,
     { wrapper: TestAccountProvider },
   );
-  await screen.findByRole('button', { name: 'Acties voor Anna' });
+  await screen.findByRole('button', { name: accountTexts.accounts.rowActions('Anna') });
 }
 
 async function choose(item: string) {
-  const trigger = screen.getByRole('button', { name: 'Acties voor Anna' });
+  const trigger = screen.getByRole('button', { name: accountTexts.accounts.rowActions('Anna') });
   trigger.focus();
   fireEvent.keyDown(trigger, { key: 'Enter' });
   fireEvent.click(await screen.findByRole('menuitem', { name: item }));
@@ -99,49 +101,49 @@ const focused = (role: string, name: string) =>
 // Only blocking refetches after an error (useBlock, onSettled): that is where the row goes away under the error.
 test('Blokkeren: de fout blijft zichtbaar als de rij door het filter verdwijnt; sluiten zet de focus op de region', async () => {
   await show([ANNA, BERT], [BERT], 500);
-  await confirm('Blokkeren');
+  await confirm(accountTexts.accounts.block);
   await rowGone();
 
   const dialog = screen.getByRole('alertdialog');
   expect(await within(dialog).findByText(errorTexts.INTERNAL_ERROR)).toBeDefined();
-  fireEvent.click(within(dialog).getByRole('button', { name: 'Annuleren' }));
-  await focused('region', 'Accounts');
+  fireEvent.click(within(dialog).getByRole('button', { name: uiTexts.cancel }));
+  await focused('region', accountTexts.accounts.title);
 });
 
-for (const item of ['Blokkeren', 'Deactiveren']) {
+for (const item of [accountTexts.accounts.block, accountTexts.accounts.deactivate]) {
   test(`${item}: na succes zonder rij gaat de focus naar de region "Accounts"`, async () => {
     await show([ANNA, BERT], [BERT]);
     await confirm(item);
     await rowGone();
-    await focused('region', 'Accounts');
+    await focused('region', accountTexts.accounts.title);
     expect(screen.queryByRole('alertdialog')).toBeNull();
   });
 }
 
 test('na succes met de rij nog in de lijst gaat de focus naar haar menuknop', async () => {
   await show([ANNA, BERT], [account('a-1', 'Anna', true), BERT]);
-  await confirm('Blokkeren');
-  expect(await screen.findByText('Anna is geblokkeerd.')).toBeDefined();
-  await focused('button', 'Acties voor Anna');
+  await confirm(accountTexts.accounts.block);
+  expect(await screen.findByText(accountTexts.accounts.blocked('Anna'))).toBeDefined();
+  await focused('button', accountTexts.accounts.rowActions('Anna'));
 });
 
 test('na succes met een lege lijst gaat de focus naar "Account uitnodigen"', async () => {
   await show([ANNA], []);
-  await confirm('Blokkeren');
+  await confirm(accountTexts.accounts.block);
   await rowGone();
-  await focused('button', 'Account uitnodigen');
+  await focused('button', accountTexts.accounts.invite);
 });
 
 test('deblokkeren dat de rij laat verdwijnen zet de focus op de region "Accounts"', async () => {
   await show([account('a-1', 'Anna', true), BERT], [BERT]);
-  await choose('Deblokkeren');
+  await choose(accountTexts.accounts.unblock);
   await rowGone();
-  await focused('region', 'Accounts');
+  await focused('region', accountTexts.accounts.title);
 });
 
 test('activeren dat de laatste rij laat verdwijnen zet de focus op "Account uitnodigen"', async () => {
   await show([{ ...ANNA, gedeactiveerd: true }], []);
-  await choose('Activeren');
+  await choose(accountTexts.accounts.activate);
   await rowGone();
-  await focused('button', 'Account uitnodigen');
+  await focused('button', accountTexts.accounts.invite);
 });

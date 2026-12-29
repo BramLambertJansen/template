@@ -1,3 +1,4 @@
+import { uiTexts } from '../copy/ui.ts';
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, expect, test, vi } from 'vitest';
 import { z } from 'zod';
@@ -13,7 +14,7 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-const personal = z.object({ name: z.string().min(1, 'Vul een naam in.') }).strict();
+const personal = z.object({ name: z.string().min(1, 'Geef een naam op.') }).strict();
 const address = z.object({ city: z.string().min(2, 'Vul een plaats in.') }).strict();
 const review = z.object({ note: z.string().min(1, 'Vul een notitie in.') }).strict();
 
@@ -90,7 +91,7 @@ function heading(name: string) {
 
 async function fillAndNext(fieldLabel: string, value: string, scope: Pick<typeof screen, 'getByRole'> = screen) {
   fireEvent.change(scope.getByRole('textbox', { name: fieldLabel }), { target: { value } });
-  fireEvent.click(scope.getByRole('button', { name: 'Volgende' }));
+  fireEvent.click(scope.getByRole('button', { name: uiTexts.wizardNext }));
   await act(async () => {
     await Promise.resolve();
   });
@@ -98,9 +99,9 @@ async function fillAndNext(fieldLabel: string, value: string, scope: Pick<typeof
 
 async function toLastStep() {
   await fillAndNext('Naam', 'Anna de Vries');
-  await screen.findByRole('heading', { name: 'Stap 2 van 3: Adres' });
+  await screen.findByRole('heading', { name: uiTexts.wizardStepHeading(2, 3, 'Adres') });
   await fillAndNext('Plaats', 'Voorbeeldstad');
-  return screen.findByRole('heading', { name: 'Stap 3 van 3: Controleren' });
+  return screen.findByRole('heading', { name: uiTexts.wizardStepHeading(3, 3, 'Controleren') });
 }
 
 async function flushMicrotasks() {
@@ -111,7 +112,7 @@ async function flushMicrotasks() {
 
 test('stappenformulier/AC-1 eerste render: kop, benoemde lijst, aria-current alleen op stap 1, geen focusroof', () => {
   render(<Harness />);
-  expect(heading('Stap 1 van 3: Gegevens').tagName).toBe('H2');
+  expect(heading(uiTexts.wizardStepHeading(1, 3, 'Gegevens')).tagName).toBe('H2');
   const list = screen.getByRole('list', { name: 'Voortgang' });
   expect(list.tagName).toBe('OL');
   const items = within(list).getAllByRole('listitem');
@@ -122,37 +123,37 @@ test('stappenformulier/AC-1 eerste render: kop, benoemde lijst, aria-current all
 
 test('stappenformulier/AC-2 ongeldige stap blijft actief en focust de foutsamenvatting (klik en Enter)', async () => {
   render(<Harness />);
-  fireEvent.click(screen.getByRole('button', { name: 'Volgende' }));
+  fireEvent.click(screen.getByRole('button', { name: uiTexts.wizardNext }));
   const title = await screen.findByRole('heading', { name: 'Controleer de invoer' });
   await waitFor(() => {
     expect(document.activeElement).toBe(title.parentElement);
   });
-  expect(screen.getAllByText('Vul een naam in.').length).toBeGreaterThan(0);
-  expect(heading('Stap 1 van 3: Gegevens')).toBeTruthy();
+  expect(screen.getAllByText('Geef een naam op.').length).toBeGreaterThan(0);
+  expect(heading(uiTexts.wizardStepHeading(1, 3, 'Gegevens'))).toBeTruthy();
   const name = screen.getByRole('textbox', { name: 'Naam' });
   name.focus();
   fireEvent.submit(name.closest('form') ?? name);
   await waitFor(() => {
     expect(document.activeElement).toBe(screen.getByRole('heading', { name: 'Controleer de invoer' }).parentElement);
   });
-  expect(heading('Stap 1 van 3: Gegevens')).toBeTruthy();
+  expect(heading(uiTexts.wizardStepHeading(1, 3, 'Gegevens'))).toBeTruthy();
 });
 
 test('stappenformulier/AC-2 zonder errorSummary krijgt het eerste ongeldige veld de focus', async () => {
   render(<Harness summaries={false} />);
-  fireEvent.click(screen.getByRole('button', { name: 'Volgende' }));
-  await screen.findByText('Vul een naam in.');
+  fireEvent.click(screen.getByRole('button', { name: uiTexts.wizardNext }));
+  await screen.findByText('Geef een naam op.');
   await waitFor(() => {
     expect(document.activeElement).toBe(screen.getByRole('textbox', { name: 'Naam' }));
   });
-  expect(heading('Stap 1 van 3: Gegevens')).toBeTruthy();
+  expect(heading(uiTexts.wizardStepHeading(1, 3, 'Gegevens'))).toBeTruthy();
 });
 
 test('stappenformulier/AC-3 geldige stap gaat door, verschuift aria-current en focust de nieuwe stapkop', async () => {
   const onSubmit = vi.fn(() => Promise.resolve());
   render(<Harness onSubmit={onSubmit} />);
   await fillAndNext('Naam', 'Anna de Vries');
-  const next = await screen.findByRole('heading', { name: 'Stap 2 van 3: Adres' });
+  const next = await screen.findByRole('heading', { name: uiTexts.wizardStepHeading(2, 3, 'Adres') });
   await waitFor(() => {
     expect(document.activeElement).toBe(next);
   });
@@ -164,12 +165,12 @@ test('stappenformulier/AC-3 geldige stap gaat door, verschuift aria-current en f
 test('stappenformulier/AC-4 Vorige valideert niet, focust de vorige stapkop en bewaart alle invoer', async () => {
   render(<Harness />);
   await fillAndNext('Naam', 'Anna de Vries');
-  await screen.findByRole('heading', { name: 'Stap 2 van 3: Adres' });
+  await screen.findByRole('heading', { name: uiTexts.wizardStepHeading(2, 3, 'Adres') });
   fireEvent.change(screen.getByRole('textbox', { name: 'Plaats' }), { target: { value: 'V' } });
-  const previous = screen.getByRole('button', { name: 'Vorige' });
+  const previous = screen.getByRole('button', { name: uiTexts.wizardPrevious });
   expect(fireEvent.pointerDown(previous, { button: 0, cancelable: true })).toBe(false);
   fireEvent.click(previous);
-  const back = await screen.findByRole('heading', { name: 'Stap 1 van 3: Gegevens' });
+  const back = await screen.findByRole('heading', { name: uiTexts.wizardStepHeading(1, 3, 'Gegevens') });
   await waitFor(() => {
     expect(document.activeElement).toBe(back);
   });
@@ -177,24 +178,24 @@ test('stappenformulier/AC-4 Vorige valideert niet, focust de vorige stapkop en b
   expect(screen.getByText('Pogingen stap 2: 0')).toBeTruthy();
   expect(screen.queryByText('Controleer de invoer')).toBeNull();
   await fillAndNext('Naam', 'Anna de Vries');
-  await screen.findByRole('heading', { name: 'Stap 2 van 3: Adres' });
+  await screen.findByRole('heading', { name: uiTexts.wizardStepHeading(2, 3, 'Adres') });
   expect(screen.getByRole('textbox', { name: 'Plaats' })).toHaveProperty('value', 'V');
 });
 
 test('stappenformulier/AC-5 geen Vorige op stap 1; Volgende tussendoor; submitLabel op de laatste stap', async () => {
   render(<Harness submitLabel="Aanmelden" />);
-  expect(screen.queryByRole('button', { name: 'Vorige' })).toBeNull();
-  expect(screen.getByRole('button', { name: 'Volgende' })).toBeTruthy();
+  expect(screen.queryByRole('button', { name: uiTexts.wizardPrevious })).toBeNull();
+  expect(screen.getByRole('button', { name: uiTexts.wizardNext })).toBeTruthy();
   await toLastStep();
   expect(screen.getByRole('button', { name: 'Aanmelden' })).toBeTruthy();
-  expect(screen.getByRole('button', { name: 'Vorige' })).toBeTruthy();
-  expect(screen.queryByRole('button', { name: 'Volgende' })).toBeNull();
+  expect(screen.getByRole('button', { name: uiTexts.wizardPrevious })).toBeTruthy();
+  expect(screen.queryByRole('button', { name: uiTexts.wizardNext })).toBeNull();
 });
 
 test('stappenformulier/AC-5 standaard submitLabel is Versturen', async () => {
   render(<Harness />);
   await toLastStep();
-  expect(screen.getByRole('button', { name: 'Versturen' })).toBeTruthy();
+  expect(screen.getByRole('button', { name: uiTexts.wizardSubmit })).toBeTruthy();
 });
 
 test('stappenformulier/AC-6 verzenden roept onSubmit één keer aan; Bezig… schakelt verzenden en Vorige uit', async () => {
@@ -208,10 +209,10 @@ test('stappenformulier/AC-6 verzenden roept onSubmit één keer aan; Bezig… sc
   render(<Harness onSubmit={onSubmit} />);
   await toLastStep();
   fireEvent.change(screen.getByRole('textbox', { name: 'Notitie' }), { target: { value: 'Klopt' } });
-  fireEvent.click(screen.getByRole('button', { name: 'Versturen' }));
-  const busy = await screen.findByRole('button', { name: 'Bezig…' });
+  fireEvent.click(screen.getByRole('button', { name: uiTexts.wizardSubmit }));
+  const busy = await screen.findByRole('button', { name: uiTexts.busy });
   expect(busy).toHaveProperty('disabled', true);
-  expect(screen.getByRole('button', { name: 'Vorige' })).toHaveProperty('disabled', true);
+  expect(screen.getByRole('button', { name: uiTexts.wizardPrevious })).toHaveProperty('disabled', true);
   fireEvent.click(busy);
   await flushMicrotasks();
   expect(onSubmit).toHaveBeenCalledTimes(1);
@@ -219,7 +220,7 @@ test('stappenformulier/AC-6 verzenden roept onSubmit één keer aan; Bezig… sc
     finish(undefined);
     await Promise.resolve();
   });
-  await screen.findByRole('button', { name: 'Versturen' });
+  await screen.findByRole('button', { name: uiTexts.wizardSubmit });
   expect(onSubmit).toHaveBeenCalledTimes(1);
 });
 
@@ -227,11 +228,11 @@ test('stappenformulier/AC-7 verworpen onSubmit: laatste stap blijft, waarden int
   render(<Harness onSubmit={() => Promise.reject(new Error('mislukt'))} />);
   await toLastStep();
   fireEvent.change(screen.getByRole('textbox', { name: 'Notitie' }), { target: { value: 'Klopt' } });
-  fireEvent.click(screen.getByRole('button', { name: 'Versturen' }));
+  fireEvent.click(screen.getByRole('button', { name: uiTexts.wizardSubmit }));
   const alert = await screen.findByRole('alert');
   expect(alert.textContent).toBe(coreErrorTexts.INTERNAL_ERROR);
-  expect(heading('Stap 3 van 3: Controleren')).toBeTruthy();
-  expect(screen.getByRole('button', { name: 'Versturen' })).toHaveProperty('disabled', false);
+  expect(heading(uiTexts.wizardStepHeading(3, 3, 'Controleren'))).toBeTruthy();
+  expect(screen.getByRole('button', { name: uiTexts.wizardSubmit })).toHaveProperty('disabled', false);
   expect(screen.getByRole('textbox', { name: 'Notitie' })).toHaveProperty('value', 'Klopt');
   const hidden = [...document.querySelectorAll('input')].map((input) => input.value);
   expect(hidden).toStrictEqual(['Anna de Vries', 'Voorbeeldstad', 'Klopt']);
@@ -241,19 +242,19 @@ test('stappenformulier/AC-7 verworpen onSubmit met fieldForCode toont de veldfou
   render(<Harness codeToField onSubmit={() => Promise.reject(new ApiError('VALIDATION', 400))} />);
   await toLastStep();
   fireEvent.change(screen.getByRole('textbox', { name: 'Notitie' }), { target: { value: 'Klopt' } });
-  fireEvent.click(screen.getByRole('button', { name: 'Versturen' }));
+  fireEvent.click(screen.getByRole('button', { name: uiTexts.wizardSubmit }));
   await waitFor(() => {
     expect(screen.getByRole('textbox', { name: 'Notitie' }).getAttribute('aria-invalid')).toBe('true');
   });
-  expect(heading('Stap 3 van 3: Controleren')).toBeTruthy();
-  expect(screen.getByRole('button', { name: 'Versturen' })).toHaveProperty('disabled', false);
+  expect(heading(uiTexts.wizardStepHeading(3, 3, 'Controleren'))).toBeTruthy();
+  expect(screen.getByRole('button', { name: uiTexts.wizardSubmit })).toHaveProperty('disabled', false);
 });
 
 test('stappenformulier/AC-8 ongeldige laatste stap verstuurt niet en focust de foutsamenvatting', async () => {
   const onSubmit = vi.fn(() => Promise.resolve());
   render(<Harness onSubmit={onSubmit} />);
   await toLastStep();
-  fireEvent.click(screen.getByRole('button', { name: 'Versturen' }));
+  fireEvent.click(screen.getByRole('button', { name: uiTexts.wizardSubmit }));
   const title = await screen.findByRole('heading', { name: 'Controleer de invoer' });
   await waitFor(() => {
     expect(document.activeElement).toBe(title.parentElement);
@@ -276,9 +277,9 @@ test.each([
 
 test('stappenformulier/AC-10 één stap: kop 1 van 1, geen Vorige, knop submitLabel', () => {
   render(<Harness count={1} />);
-  expect(heading('Stap 1 van 1: Gegevens')).toBeTruthy();
-  expect(screen.queryByRole('button', { name: 'Vorige' })).toBeNull();
-  expect(screen.getByRole('button', { name: 'Versturen' })).toBeTruthy();
+  expect(heading(uiTexts.wizardStepHeading(1, 1, 'Gegevens'))).toBeTruthy();
+  expect(screen.queryByRole('button', { name: uiTexts.wizardPrevious })).toBeNull();
+  expect(screen.getByRole('button', { name: uiTexts.wizardSubmit })).toBeTruthy();
 });
 
 test('stappenformulier/AC-11 ingekorte lijst maakt de laatste bestaande stap actief zonder verzenden of focus', async () => {
@@ -289,13 +290,13 @@ test('stappenformulier/AC-11 ingekorte lijst maakt de laatste bestaande stap act
     expect(document.activeElement).toBe(last);
   });
   view.rerender(<Harness onSubmit={onSubmit} count={2} />);
-  const second = heading('Stap 2 van 2: Adres');
+  const second = heading(uiTexts.wizardStepHeading(2, 2, 'Adres'));
   await act(async () => {
     await new Promise((resolve) => setTimeout(resolve, 20));
   });
   expect(document.activeElement).not.toBe(second);
   expect(onSubmit).not.toHaveBeenCalled();
-  expect(screen.getByRole('button', { name: 'Versturen' })).toBeTruthy();
+  expect(screen.getByRole('button', { name: uiTexts.wizardSubmit })).toBeTruthy();
 });
 
 test('stappenformulier/AC-12 twee instanties: unieke ids, eigen kop- en lijstverwijzingen, onafhankelijke stappen', async () => {
@@ -328,43 +329,43 @@ test('stappenformulier/AC-12 twee instanties: unieke ids, eigen kop- en lijstver
   const a = within(screen.getByTestId('a'));
   const b = within(screen.getByTestId('b'));
   await fillAndNext('Naam', 'Anna de Vries', a);
-  await a.findByRole('heading', { name: 'Stap 2 van 3: Adres' });
-  expect(b.getByRole('heading', { name: 'Stap 1 van 3: Gegevens' })).toBeTruthy();
+  await a.findByRole('heading', { name: uiTexts.wizardStepHeading(2, 3, 'Adres') });
+  expect(b.getByRole('heading', { name: uiTexts.wizardStepHeading(1, 3, 'Gegevens') })).toBeTruthy();
   expect(b.getAllByRole('listitem')[0]?.getAttribute('aria-current')).toBe('step');
 });
 
 test('stappenformulier/AC-13 een eerder geldige stap valideert opnieuw na Vorige', async () => {
   render(<Harness />);
   await fillAndNext('Naam', 'Anna de Vries');
-  await screen.findByRole('heading', { name: 'Stap 2 van 3: Adres' });
-  fireEvent.click(screen.getByRole('button', { name: 'Vorige' }));
-  await screen.findByRole('heading', { name: 'Stap 1 van 3: Gegevens' });
+  await screen.findByRole('heading', { name: uiTexts.wizardStepHeading(2, 3, 'Adres') });
+  fireEvent.click(screen.getByRole('button', { name: uiTexts.wizardPrevious }));
+  await screen.findByRole('heading', { name: uiTexts.wizardStepHeading(1, 3, 'Gegevens') });
   await fillAndNext('Naam', '');
   await screen.findByRole('heading', { name: 'Controleer de invoer' });
-  expect(heading('Stap 1 van 3: Gegevens')).toBeTruthy();
-  expect(screen.queryByRole('heading', { name: 'Stap 2 van 3: Adres' })).toBeNull();
+  expect(heading(uiTexts.wizardStepHeading(1, 3, 'Gegevens'))).toBeTruthy();
+  expect(screen.queryByRole('heading', { name: uiTexts.wizardStepHeading(2, 3, 'Adres') })).toBeNull();
 });
 
 test('stappenformulier/AC-18 terugkeer naar een ongeldige stap: de stapkop houdt de focus na alle timers', async () => {
   vi.useFakeTimers();
   render(<Harness />);
   fireEvent.change(screen.getByRole('textbox', { name: 'Naam' }), { target: { value: 'Anna de Vries' } });
-  fireEvent.click(screen.getByRole('button', { name: 'Volgende' }));
+  fireEvent.click(screen.getByRole('button', { name: uiTexts.wizardNext }));
   await flushMicrotasks();
   act(() => {
     vi.runAllTimers();
   });
-  fireEvent.click(screen.getByRole('button', { name: 'Volgende' }));
+  fireEvent.click(screen.getByRole('button', { name: uiTexts.wizardNext }));
   await flushMicrotasks();
   expect(screen.getByRole('heading', { name: 'Controleer de invoer' })).toBeTruthy();
-  fireEvent.click(screen.getByRole('button', { name: 'Vorige' }));
+  fireEvent.click(screen.getByRole('button', { name: uiTexts.wizardPrevious }));
   await flushMicrotasks();
-  fireEvent.click(screen.getByRole('button', { name: 'Volgende' }));
+  fireEvent.click(screen.getByRole('button', { name: uiTexts.wizardNext }));
   await flushMicrotasks();
   act(() => {
     vi.runAllTimers();
   });
-  const step = heading('Stap 2 van 3: Adres');
+  const step = heading(uiTexts.wizardStepHeading(2, 3, 'Adres'));
   expect(document.activeElement).toBe(step);
   expect(screen.getByRole('heading', { name: 'Controleer de invoer' })).toBeTruthy();
 });
@@ -380,6 +381,6 @@ test('stappenformulier/AC-19 alle stappen gemount als secties; alleen de actieve
   }
   expect(sections().map((section) => section.hidden)).toStrictEqual([false, true, true]);
   await fillAndNext('Naam', 'Anna de Vries');
-  await screen.findByRole('heading', { name: 'Stap 2 van 3: Adres' });
+  await screen.findByRole('heading', { name: uiTexts.wizardStepHeading(2, 3, 'Adres') });
   expect(sections().map((section) => section.hidden)).toStrictEqual([true, false, true]);
 });

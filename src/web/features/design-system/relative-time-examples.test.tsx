@@ -1,3 +1,5 @@
+import { UiLanguageProvider } from '#core/web/ui/ui-language.tsx';
+import { uiTexts } from '#core/web/copy/ui.ts';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { createMemoryHistory, createRootRoute, createRouter, RouterProvider } from '@tanstack/react-router';
 import { cleanup, render, screen, within } from '@testing-library/react';
@@ -9,7 +11,7 @@ import { exampleTarget } from './example-targets.ts';
 
 afterEach(cleanup);
 
-const USAGE = 'Een tijdstip ten opzichte van nu, met de volledige datum voor schermlezers en als tooltip.';
+const USAGE = 'A moment relative to now, with the full date for screen readers and as a tooltip.';
 
 // Spec relatieve-tijd: the section is in the Gegevens tonen tab.
 function setup() {
@@ -18,12 +20,15 @@ function setup() {
     routeTree: route,
     history: createMemoryHistory({ initialEntries: ['/?vak=gegevens'] }),
   });
+  // The subject is the format, so the locale is named and the literals stay.
   return render(
-    <ToastProvider>
-      <QueryClientProvider client={new QueryClient()}>
-        <RouterProvider router={router} />
-      </QueryClientProvider>
-    </ToastProvider>,
+    <UiLanguageProvider locale="nl-NL" texts={uiTexts}>
+      <ToastProvider>
+        <QueryClientProvider client={new QueryClient()}>
+          <RouterProvider router={router} />
+        </QueryClientProvider>
+      </ToastProvider>
+    </UiLanguageProvider>,
   );
 }
 
@@ -36,7 +41,7 @@ test('relatieve-tijd/AC-10: vindplaats in het tabblad gegevens met de zoekdoelte
     names: ['RelativeTime'],
     id: 'example-relative-time',
     vak: 'gegevens',
-    text: 'Bekijk tijdstippen in het verleden en de toekomst; de volledige datum staat in de tooltip.',
+    text: 'Look at moments in the past and the future; the full date is in the tooltip.',
   });
 });
 
@@ -47,15 +52,15 @@ test('relatieve-tijd/AC-10: de sectie toont de gebruikszin en de negen voorbeeld
   expect(region.id).toBe('example-relative-time');
   expect(view.getByText(USAGE)).toBeTruthy();
   const cases: readonly (readonly [string, string])[] = [
-    ['Zojuist', 'nu'],
-    ['Minuten geleden', '3 minuten geleden'],
-    ['Vandaag', '3 uur geleden'],
-    ['Gisteren', 'gisteren'],
-    ['Vorige week', 'vorige week'],
-    ['Maanden geleden', '3 maanden geleden'],
-    ['Jaren geleden', '3 jaar geleden'],
-    ['Morgen', 'morgen'],
-    ['Over 2 weken', 'over 2 weken'],
+    ['Just now', 'nu'],
+    ['Minutes ago', '3 minuten geleden'],
+    ['Today', '3 uur geleden'],
+    ['Yesterday', 'gisteren'],
+    ['Last week', 'vorige week'],
+    ['Months ago', '3 maanden geleden'],
+    ['Years ago', '3 jaar geleden'],
+    ['Tomorrow', 'morgen'],
+    ['In 2 weeks', 'over 2 weken'],
   ];
   const terms = region.querySelectorAll('dt');
   expect([...terms].map((term) => term.textContent)).toStrictEqual(cases.map(([term]) => term));

@@ -2,6 +2,8 @@ import { expect, test, type Page } from '@playwright/test';
 import { clientIpHeaders, createAccount } from './support/accounts.ts';
 import { signIn } from './support/eigen-account.ts';
 import { scanAxe } from './support/axe.ts';
+import { coreTexts, format } from './support/language.ts';
+import { cents } from '../src/core/shared/money.ts';
 
 // Spec ui-weergave-basis: Avatar, Image and StatTile in the catalogue (AC-16 through AC-18).
 async function openCatalogue(page: Page, path: string, ready: string) {
@@ -31,9 +33,9 @@ for (const width of [375, 1280]) {
     test('ui-weergave-basis/AC-16 en ui-weergave-basis/AC-17: index toont varianten en Toon opent Gegevens tonen met focus', async ({
       page,
     }) => {
-      await openCatalogue(page, '/design-system', 'Componentenindex');
-      const index = page.getByRole('region', { name: 'Componentenindex' });
-      const search = index.getByLabel('Component zoeken');
+      await openCatalogue(page, '/design-system', 'Component index');
+      const index = page.getByRole('region', { name: 'Component index' });
+      const search = index.getByLabel('Search components');
       const variants = [
         ['Avatar', 'size', ['lg', 'md', 'sm']],
         ['Image', 'ratio', ['portrait', 'square', 'video']],
@@ -48,10 +50,10 @@ for (const width of [375, 1280]) {
           await expect(cell).toContainText(`${property}:`);
           for (const value of values) await expect(cell).toContainText(value);
         }
-        await index.getByRole('button', { name: `Toon ${name}`, exact: true }).click();
+        await index.getByRole('button', { name: `Show ${name}`, exact: true }).click();
         await expect(page.getByRole('region', { name, exact: true })).toBeFocused();
         await expect(page).toHaveURL(/vak=gegevens/);
-        await expect(page.getByRole('tab', { name: 'Gegevens tonen', exact: true })).toHaveAttribute(
+        await expect(page.getByRole('tab', { name: 'Data display', exact: true })).toHaveAttribute(
           'aria-selected',
           'true',
         );
@@ -66,11 +68,11 @@ for (const width of [375, 1280]) {
       await expect(avatar.getByRole('img', { name: 'Bert Jansen', exact: true })).toHaveText('BJ');
       const image = page.locator('#example-image');
       await image.scrollIntoViewIfNeeded();
-      await expect(image.getByRole('status')).toHaveText('Afbeelding niet beschikbaar.');
+      await expect(image.getByRole('status')).toHaveText('Image not available.');
       const tiles = page.locator('#example-stat-tile').getByRole('group');
       await expect(tiles).toHaveCount(4);
       // Exact via textContent: toContainText normalizes whitespace and then misses a plain space instead of U+00A0.
-      expect(await tiles.nth(1).locator('p').nth(1).textContent()).toBe('€\u00a012.345,67');
+      expect(await tiles.nth(1).locator('p').nth(1).textContent()).toBe(format.cents(cents(1234567)));
       const boxes = [];
       for (let i = 0; i < 4; i++) {
         const tile = tiles.nth(i);
@@ -83,7 +85,7 @@ for (const width of [375, 1280]) {
       expect(tops.size).toBe(width === 375 ? 4 : 1);
       expect(await pageOverflow(page)).toBeLessThanOrEqual(0);
       await scanAxe(page);
-      await page.getByRole('button', { name: /Donker thema|Licht thema/ }).click();
+      await page.getByRole('button', { name: coreTexts.darkTheme, exact: true }).click();
       await scanAxe(page);
       expect(await pageOverflow(page)).toBeLessThanOrEqual(0);
     });

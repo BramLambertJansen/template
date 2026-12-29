@@ -3,6 +3,7 @@ import { accountPaths } from '../src/shared/account.ts';
 import { clientIpHeaders, createAccount } from './support/accounts.ts';
 import { collectCspViolations, scanAxe } from './support/axe.ts';
 import { expectPath, signIn } from './support/eigen-account.ts';
+import { coreTexts } from './support/language.ts';
 
 // Spec stappenformulier: AC-15 through AC-17 against the real local stack, on mobile and desktop, light and dark.
 for (const width of [375, 1280]) {
@@ -15,52 +16,52 @@ for (const width of [375, 1280]) {
     const csp = collectCspViolations(page);
     await signIn(page, await createAccount('admin', { totp: true }));
     await page.goto('/design-system?vak=patronen');
-    const wizard = page.getByRole('region', { name: 'Stappenformulier' });
-    await expect(wizard.getByRole('heading', { name: 'Stap 1 van 3: Gegevens' })).toBeVisible();
-    await wizard.getByRole('button', { name: 'Volgende' }).click();
-    await expect(wizard.getByRole('heading', { name: 'Controleer de invoer' }).locator('..')).toBeFocused();
+    const wizard = page.getByRole('region', { name: 'Multi-step form' });
+    await expect(wizard.getByRole('heading', { name: coreTexts.wizardStepHeading(1, 3, 'Details') })).toBeVisible();
+    await wizard.getByRole('button', { name: coreTexts.wizardNext }).click();
+    await expect(wizard.getByRole('heading', { name: 'Check your input' }).locator('..')).toBeFocused();
     await scanAxe(page);
-    await wizard.getByRole('textbox', { name: 'Naam', exact: true }).fill('Anna de Vries');
-    const email = wizard.getByRole('textbox', { name: 'E-mailadres', exact: true });
+    await wizard.getByRole('textbox', { name: 'Name', exact: true }).fill('Anna de Vries');
+    const email = wizard.getByRole('textbox', { name: 'Email address', exact: true });
     await email.fill('anna@example.test');
     await email.press('Enter');
-    await expect(wizard.getByRole('heading', { name: 'Stap 2 van 3: Adres' })).toBeFocused();
-    await wizard.getByRole('textbox', { name: 'Straat en huisnummer' }).fill('Dorpsstraat 1');
+    await expect(wizard.getByRole('heading', { name: coreTexts.wizardStepHeading(2, 3, 'Address') })).toBeFocused();
+    await wizard.getByRole('textbox', { name: 'Street and house number' }).fill('Dorpsstraat 1');
     await wizard.getByRole('textbox', { name: 'Postcode' }).fill('1234 AB');
-    await wizard.getByRole('button', { name: 'Vorige' }).press('Enter');
-    await expect(wizard.getByRole('heading', { name: 'Stap 1 van 3: Gegevens' })).toBeFocused();
-    await expect(wizard.getByRole('textbox', { name: 'Naam', exact: true })).toHaveValue('Anna de Vries');
+    await wizard.getByRole('button', { name: coreTexts.wizardPrevious }).press('Enter');
+    await expect(wizard.getByRole('heading', { name: coreTexts.wizardStepHeading(1, 3, 'Details') })).toBeFocused();
+    await expect(wizard.getByRole('textbox', { name: 'Name', exact: true })).toHaveValue('Anna de Vries');
     await email.press('Enter');
     await expect(wizard.getByRole('textbox', { name: 'Postcode' })).toHaveValue('1234 AB');
-    const city = wizard.getByRole('textbox', { name: 'Plaats' });
+    const city = wizard.getByRole('textbox', { name: 'City' });
     await city.fill('Voorbeeldstad');
     await city.press('Enter');
-    await expect(wizard.getByRole('heading', { name: 'Stap 3 van 3: Controleren' })).toBeFocused();
+    await expect(wizard.getByRole('heading', { name: coreTexts.wizardStepHeading(3, 3, 'Review') })).toBeFocused();
     await expect(wizard.getByText('Voorbeeldstad')).toBeVisible();
     await scanAxe(page);
     expect(await page.evaluate<number>('document.documentElement.scrollWidth - window.innerWidth')).toBeLessThanOrEqual(
       0,
     );
-    await wizard.getByRole('checkbox', { name: 'Ik bevestig dat deze gegevens kloppen.' }).press('Space');
-    await wizard.getByRole('button', { name: 'Versturen' }).press('Enter');
-    const notice = wizard.getByText('Aanmelding verstuurd. Dit voorbeeld bewaart niets.');
+    await wizard.getByRole('checkbox', { name: 'I confirm that these details are correct.' }).press('Space');
+    await wizard.getByRole('button', { name: coreTexts.wizardSubmit }).press('Enter');
+    const notice = wizard.getByText('Registration sent. This example stores nothing.');
     await expect(notice.locator('..')).toBeFocused();
-    await page.getByRole('button', { name: 'Donker thema' }).click();
+    await page.getByRole('button', { name: coreTexts.darkTheme }).click();
     await scanAxe(page);
     expect(await page.evaluate<number>('document.documentElement.scrollWidth - window.innerWidth')).toBeLessThanOrEqual(
       0,
     );
-    await wizard.getByRole('button', { name: 'Nieuwe aanmelding' }).click();
-    const first = wizard.getByRole('heading', { name: 'Stap 1 van 3: Gegevens' });
+    await wizard.getByRole('button', { name: 'New registration' }).click();
+    const first = wizard.getByRole('heading', { name: coreTexts.wizardStepHeading(1, 3, 'Details') });
     await expect(first).toBeVisible();
     await expect(first).not.toBeFocused();
-    const name = wizard.getByRole('textbox', { name: 'Naam', exact: true });
+    const name = wizard.getByRole('textbox', { name: 'Name', exact: true });
     await expect(name).toHaveValue('');
     await name.fill('Bert');
-    await wizard.getByRole('link', { name: 'Terug naar accounts' }).click();
-    const leave = page.getByRole('alertdialog', { name: 'Pagina verlaten?' });
-    await expect(leave.getByText('Je hebt onopgeslagen wijzigingen. Bij verlaten gaan deze verloren.')).toBeVisible();
-    await leave.getByRole('button', { name: 'Wijzigingen verwerpen en verlaten' }).click();
+    await wizard.getByRole('link', { name: 'Back to accounts' }).click();
+    const leave = page.getByRole('alertdialog', { name: 'Leave page?' });
+    await expect(leave.getByText('You have unsaved changes. They are lost when you leave.')).toBeVisible();
+    await leave.getByRole('button', { name: 'Discard changes and leave' }).click();
     await expectPath(page, accountPaths.accounts);
     expect(csp).toStrictEqual([]);
   });

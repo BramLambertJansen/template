@@ -1,3 +1,4 @@
+import { uiTexts } from '#core/web/copy/ui.ts';
 import { createMemoryHistory, createRootRoute, createRouter, RouterProvider } from '@tanstack/react-router';
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterAll, afterEach, beforeAll, expect, test } from 'vitest';
@@ -36,7 +37,7 @@ async function renderPending() {
     await router.load();
   });
   render(<RouterProvider router={router} />);
-  const scope = within(await screen.findByRole('region', { name: 'Stappenformulier' }));
+  const scope = within(await screen.findByRole('region', { name: 'Multi-step form' }));
   return {
     scope,
     router,
@@ -53,7 +54,7 @@ function type(scope: Scope, label: string, value: string) {
 }
 
 async function next(scope: Scope, heading: string) {
-  fireEvent.click(scope.getByRole('button', { name: 'Volgende' }));
+  fireEvent.click(scope.getByRole('button', { name: uiTexts.wizardNext }));
   await scope.findByRole('heading', { name: heading });
 }
 
@@ -65,22 +66,22 @@ async function settle() {
 
 test('stappenformulier/AC-15 tijdens Bezig… blokkeert de guard verlaten; na de verzending mag het weer', async () => {
   const { scope, router, finish } = await renderPending();
-  type(scope, 'Naam', 'Anna de Vries');
-  type(scope, 'E-mailadres', 'anna@example.test');
-  await next(scope, 'Stap 2 van 3: Adres');
-  type(scope, 'Straat en huisnummer', 'Dorpsstraat 1');
+  type(scope, 'Name', 'Anna de Vries');
+  type(scope, 'Email address', 'anna@example.test');
+  await next(scope, uiTexts.wizardStepHeading(2, 3, 'Address'));
+  type(scope, 'Street and house number', 'Dorpsstraat 1');
   type(scope, 'Postcode', '1234 AB');
-  type(scope, 'Plaats', 'Voorbeeldstad');
-  await next(scope, 'Stap 3 van 3: Controleren');
-  fireEvent.click(scope.getByRole('checkbox', { name: 'Ik bevestig dat deze gegevens kloppen.' }));
-  fireEvent.click(scope.getByRole('button', { name: 'Versturen' }));
-  await scope.findByRole('button', { name: 'Bezig…' });
+  type(scope, 'City', 'Voorbeeldstad');
+  await next(scope, uiTexts.wizardStepHeading(3, 3, 'Review'));
+  fireEvent.click(scope.getByRole('checkbox', { name: 'I confirm that these details are correct.' }));
+  fireEvent.click(scope.getByRole('button', { name: uiTexts.wizardSubmit }));
+  await scope.findByRole('button', { name: uiTexts.busy });
 
-  fireEvent.click(scope.getByRole('link', { name: 'Terug naar accounts' }));
-  const dialog = await screen.findByRole('alertdialog', { name: 'Pagina verlaten?' });
-  expect(within(dialog).queryByRole('button', { name: 'Wijzigingen verwerpen en verlaten' })).toBeNull();
-  expect(within(dialog).getByRole('button', { name: 'Annuleren' })).toHaveProperty('disabled', true);
-  const confirm = within(dialog).getByRole('button', { name: 'Bezig…' });
+  fireEvent.click(scope.getByRole('link', { name: 'Back to accounts' }));
+  const dialog = await screen.findByRole('alertdialog', { name: 'Leave page?' });
+  expect(within(dialog).queryByRole('button', { name: 'Discard changes and leave' })).toBeNull();
+  expect(within(dialog).getByRole('button', { name: uiTexts.cancel })).toHaveProperty('disabled', true);
+  const confirm = within(dialog).getByRole('button', { name: uiTexts.busy });
   expect(confirm.getAttribute('aria-disabled')).toBe('true');
   fireEvent.click(confirm);
   await settle();
@@ -90,12 +91,12 @@ test('stappenformulier/AC-15 tijdens Bezig… blokkeert de guard verlaten; na de
     finish();
     await Promise.resolve();
   });
-  await scope.findByText('Aanmelding verstuurd. Dit voorbeeld bewaart niets.');
+  await scope.findByText('Registration sent. This example stores nothing.');
   await waitFor(() => {
     expect(screen.queryByRole('alertdialog')).toBeNull();
   });
   expect(router.state.location.pathname).toBe('/');
-  fireEvent.click(scope.getByRole('link', { name: 'Terug naar accounts' }));
+  fireEvent.click(scope.getByRole('link', { name: 'Back to accounts' }));
   await waitFor(() => {
     expect(router.state.location.pathname).toBe(accountPaths.accounts);
   });

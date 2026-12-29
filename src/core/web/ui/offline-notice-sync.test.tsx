@@ -1,11 +1,12 @@
+import { uiTexts } from '../copy/ui.ts';
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, expect, test, vi } from 'vitest';
 import { OfflineNotice } from './offline-notice.tsx';
 
 // A change of navigator.onLine between the first render and attaching the listeners falls before addEventListener;
 // the notice therefore reads navigator.onLine again after attaching (review offline-en-print).
-const OFFLINE = 'Je bent offline. Wijzigingen worden niet opgeslagen tot de verbinding terug is.';
-const BACK_ONLINE = 'Weer online.';
+const OFFLINE = uiTexts.offline;
+const BACK_ONLINE = uiTexts.backOnline;
 
 afterEach(() => {
   cleanup();

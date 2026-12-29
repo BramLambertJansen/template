@@ -1,3 +1,4 @@
+import { uiTexts } from '../copy/ui.ts';
 import { createMemoryHistory, createRootRoute, createRouter, RouterContextProvider } from '@tanstack/react-router';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { useState } from 'react';
@@ -101,10 +102,10 @@ test('elke toast heeft een sluitknop "Sluiten" die alleen die toast verwijdert',
   fire('fout');
   const status = screen.getByRole('status');
   const close = status.querySelector('button');
-  expect(close?.getAttribute('aria-label') ?? close?.textContent).toBe('Sluiten');
-  expect(screen.getAllByRole('button', { name: 'Sluiten' })).toHaveLength(2);
+  expect(close?.getAttribute('aria-label') ?? close?.textContent).toBe(uiTexts.close);
+  expect(screen.getAllByRole('button', { name: uiTexts.close })).toHaveLength(2);
 
-  fireEvent.click(screen.getAllByRole('button', { name: 'Sluiten' })[0] ?? status);
+  fireEvent.click(screen.getAllByRole('button', { name: uiTexts.close })[0] ?? status);
   expect(screen.queryByText('Opgeslagen')).toBeNull();
   expect(screen.getByText('Opslaan mislukt')).toBeTruthy();
 });
@@ -130,7 +131,7 @@ test('een fout-toast verdwijnt niet vanzelf: hij blijft tot de gebruiker hem slu
   });
   expect(screen.getByText('Opslaan mislukt')).toBeTruthy();
 
-  fireEvent.click(screen.getByRole('button', { name: 'Sluiten' }));
+  fireEvent.click(screen.getByRole('button', { name: uiTexts.close }));
   expect(screen.queryByText('Opslaan mislukt')).toBeNull();
 });
 
@@ -164,7 +165,7 @@ test('een succes-toast pauzeert zolang er focus in staat en loopt daarna verder'
   act(() => {
     vi.advanceTimersByTime(4000);
   });
-  const close = screen.getByRole('button', { name: 'Sluiten' });
+  const close = screen.getByRole('button', { name: uiTexts.close });
   fireEvent.focus(close);
   act(() => {
     vi.advanceTimersByTime(60_000);
@@ -186,7 +187,7 @@ test('pauze door hover én focus: pas als beide weg zijn loopt de tijd verder', 
   setup();
   fire('succes');
   const toast = screen.getByRole('status');
-  const close = screen.getByRole('button', { name: 'Sluiten' });
+  const close = screen.getByRole('button', { name: uiTexts.close });
   fireEvent.mouseEnter(toast);
   fireEvent.focus(close);
   fireEvent.mouseLeave(toast);
@@ -206,7 +207,7 @@ test('een toast die tijdens de pauze sluit, houdt de andere toasts niet vast', (
   setup();
   fire('succes');
   fire('fout');
-  const [closeSuccess] = screen.getAllByRole('button', { name: 'Sluiten' });
+  const [closeSuccess] = screen.getAllByRole('button', { name: uiTexts.close });
   if (closeSuccess === undefined) throw new Error('sluitknop ontbreekt');
   fireEvent.focus(closeSuccess);
   fireEvent.click(closeSuccess);
@@ -239,7 +240,7 @@ test('focus die binnen dezelfde toast blijft, geeft de pauze niet vrij', () => {
   setup();
   fire('succes');
   const toast = screen.getByRole('status');
-  const close = screen.getByRole('button', { name: 'Sluiten' });
+  const close = screen.getByRole('button', { name: uiTexts.close });
   fireEvent.focus(close);
   fireEvent.blur(close, { relatedTarget: toast });
   act(() => {
@@ -308,7 +309,7 @@ test('maximaal 3 toasts tegelijk: de oudste valt weg', () => {
   expect(screen.getByText('twee')).toBeTruthy();
   expect(screen.getByText('drie')).toBeTruthy();
   expect(screen.getByText('vier')).toBeTruthy();
-  expect(screen.getAllByRole('button', { name: 'Sluiten' })).toHaveLength(3);
+  expect(screen.getAllByRole('button', { name: uiTexts.close })).toHaveLength(3);
 });
 
 // One place for notices (spec schillen): ToastProvider renders the notices, not the shell; a notice survives a shell
@@ -365,7 +366,7 @@ test('schillen/AC-15: een toast overleeft de wissel van SidebarShell naar Topbar
   expect(container.querySelectorAll('[data-toaster]')).toHaveLength(1);
 
   fireEvent.click(screen.getByRole('button', { name: 'Wissel' }));
-  expect(screen.getByRole('navigation', { name: 'Hoofdnavigatie' })).toBeTruthy();
+  expect(screen.getByRole('navigation', { name: uiTexts.mainNavigation })).toBeTruthy();
   expect(screen.getByRole('status').textContent).toContain('Opgeslagen');
   expect(container.querySelectorAll('[data-toaster]')).toHaveLength(1);
 });

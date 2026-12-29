@@ -7,10 +7,11 @@
 // 180,7 while it held the client), so the client does not slip back in unnoticed. The other budgets are those of the
 // first introductions (2026-10-10 and 2026-10-22). Raised from 175 to 178 on 2026-12-28: core ships its fixed texts in
 // English and Dutch and the app picks one at run time (spec ui-language), 3,0 kB more (172,6 to 175,6). The sign-in client
-// (about 8) still does not fit unnoticed.
+// (about 8) still does not fit unnoticed. The texts of the template and the validation messages in both languages: 0,5 more
+// (176,0 to 176,5). Raised from 178 to 180 with it, because a new app with one own list screen came to 178,1.
 export const bundleBudgetKb = {
   // What every screen loads, the login screen included.
-  entry: 178,
+  entry: 180,
   // The heaviest ordinary screen: entry plus layout plus route.
   zwaarsteRoute: 285,
   // /design-system (admins only): the catalogue with all components, separate so it does not set the size.

@@ -5,6 +5,7 @@ import type { SendMail } from '../mail/smtp.ts';
 import { createHooks } from './hooks.ts';
 import { captureMailError } from './mail-outcome.ts';
 import { createAccountLifecycle, type AccountLifecycle } from './account-lifecycle.ts';
+import type { CoreMailLanguage } from '../mail/texts.ts';
 import { createMailing, type Mailing } from './mailing.ts';
 import { createClaimOnce } from './one-time-use.ts';
 import { createResetOwner, createSendResetPassword } from './reset-password.ts';
@@ -42,6 +43,7 @@ export interface AuthConfig {
   readonly clientIpHeader?: string | undefined;
   // The mails of an email change (spec eigen-account). Without it changeEmail is off.
   readonly sendMail?: SendMail | undefined;
+  readonly mailLanguage?: CoreMailLanguage;
   // Name in those mails; without it the host name of the origin (core does not know the name of the app).
   readonly appName?: string | undefined;
   readonly loginRequiresMfa: (userId: string) => Promise<boolean>;

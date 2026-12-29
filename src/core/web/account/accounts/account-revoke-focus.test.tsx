@@ -1,3 +1,4 @@
+import { accountTexts } from '../../copy/account.ts';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterAll, afterEach, beforeAll, describe, expect, test, vi } from 'vitest';
@@ -85,11 +86,11 @@ async function revokeAnna() {
     </ErrorTextsProvider>,
     { wrapper: TestAccountProvider },
   );
-  const trigger = await screen.findByRole('button', { name: 'Acties voor Anna' });
+  const trigger = await screen.findByRole('button', { name: accountTexts.accounts.rowActions('Anna') });
   fireEvent.keyDown(trigger, { key: 'Enter' });
-  fireEvent.click(await screen.findByRole('menuitem', { name: 'Uitnodiging intrekken' }));
-  const dialog = await screen.findByRole('alertdialog', { name: 'Uitnodiging intrekken?' });
-  fireEvent.click(within(dialog).getByRole('button', { name: 'Intrekken' }));
+  fireEvent.click(await screen.findByRole('menuitem', { name: accountTexts.accounts.revoke }));
+  const dialog = await screen.findByRole('alertdialog', { name: accountTexts.accounts.revokeDialog.title });
+  fireEvent.click(within(dialog).getByRole('button', { name: accountTexts.accounts.revokeDialog.confirm }));
   return client;
 }
 
@@ -102,7 +103,7 @@ describe('accounts/AC-15: focus na intrekken op AccountsPage', () => {
       expect(screen.queryByText('anna@example.test')).toBeNull();
     });
     await waitFor(() => {
-      expect(document.activeElement).toBe(screen.getByRole('region', { name: 'Accounts' }));
+      expect(document.activeElement).toBe(screen.getByRole('region', { name: accountTexts.accounts.title }));
     });
   });
 
@@ -111,9 +112,9 @@ describe('accounts/AC-15: focus na intrekken op AccountsPage', () => {
     await revokeAnna();
 
     await waitFor(() => {
-      expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Account uitnodigen' }));
+      expect(document.activeElement).toBe(screen.getByRole('button', { name: accountTexts.accounts.invite }));
     });
-    expect(screen.queryByRole('region', { name: 'Accounts' })).toBeNull();
+    expect(screen.queryByRole('region', { name: accountTexts.accounts.title })).toBeNull();
   });
 
   test('accounts/AC-15: de refetch faalt en de rij blijft: de focus verschuift niet naar de region', async () => {
@@ -130,8 +131,8 @@ describe('accounts/AC-15: focus na intrekken op AccountsPage', () => {
     });
     // AsyncView shows the error above the table; the row is still in the cached data, so the focus stays.
     expect((await screen.findAllByRole('alert')).length).toBeGreaterThan(0);
-    expect(document.activeElement).not.toBe(screen.getByRole('region', { name: 'Accounts' }));
-    expect(document.activeElement).not.toBe(screen.getByRole('button', { name: 'Account uitnodigen' }));
+    expect(document.activeElement).not.toBe(screen.getByRole('region', { name: accountTexts.accounts.title }));
+    expect(document.activeElement).not.toBe(screen.getByRole('button', { name: accountTexts.accounts.invite }));
   }, 15_000);
 
   test('accounts/AC-15: de refetch slaagt maar de rij staat er nog: de focus gaat niet naar de region', async () => {
@@ -149,8 +150,8 @@ describe('accounts/AC-15: focus na intrekken op AccountsPage', () => {
       expect(state?.isInvalidated === false && state.fetchStatus === 'idle').toBe(true);
     });
     expect(screen.getByText('anna@example.test')).toBeDefined();
-    const region = screen.getByRole('region', { name: 'Accounts' });
+    const region = screen.getByRole('region', { name: accountTexts.accounts.title });
     expect(document.activeElement).not.toBe(region);
-    expect(document.activeElement).not.toBe(screen.getByRole('button', { name: 'Account uitnodigen' }));
+    expect(document.activeElement).not.toBe(screen.getByRole('button', { name: accountTexts.accounts.invite }));
   });
 });

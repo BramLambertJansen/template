@@ -1,3 +1,4 @@
+import { accountTexts } from '../copy/account.ts';
 import {
   createMemoryHistory,
   createRootRoute,
@@ -19,7 +20,7 @@ async function show(props: Omit<ComponentProps<typeof TextLink>, 'href' | 'child
     component: () => (
       <>
         <TextLink href="/account" {...props}>
-          Naar Mijn account
+          {accountTexts.account.confirmEmail.toAccount}
         </TextLink>
         <Outlet />
       </>
@@ -35,7 +36,7 @@ async function show(props: Omit<ComponentProps<typeof TextLink>, 'href' | 'child
     await router.load();
   });
   render(<RouterProvider router={router} />);
-  return { router, link: await screen.findByRole('link', { name: 'Naar Mijn account' }) };
+  return { router, link: await screen.findByRole('link', { name: accountTexts.account.confirmEmail.toAccount }) };
 }
 
 interface NativeCase {
@@ -54,12 +55,12 @@ function routerTakesClick({ target, download, click }: NativeCase): boolean {
   render(
     <RouterContextProvider router={router}>
       <TextLink href="/account" target={target === '' ? undefined : target} download={download ? true : undefined}>
-        Naar Mijn account
+        {accountTexts.account.confirmEmail.toAccount}
       </TextLink>
     </RouterContextProvider>,
   );
   try {
-    return intercepted(screen.getByRole('link', { name: 'Naar Mijn account' }), click) === true;
+    return intercepted(screen.getByRole('link', { name: accountTexts.account.confirmEmail.toAccount }), click) === true;
   } finally {
     cleanup();
   }

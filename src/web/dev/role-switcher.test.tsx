@@ -1,3 +1,4 @@
+import { devTexts } from '#web/dev/texts.ts';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { createMemoryHistory, createRootRoute, createRouter, RouterProvider } from '@tanstack/react-router';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
@@ -27,7 +28,7 @@ async function show(current: 'user' | 'admin' | null) {
       <RouterProvider router={router} />
     </QueryClientProvider>,
   );
-  return screen.findByRole('button', { name: 'Rol wisselen (alleen lokaal)' });
+  return screen.findByRole('button', { name: devTexts.open });
 }
 
 describe('DevRoleSwitcher', () => {

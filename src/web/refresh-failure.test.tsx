@@ -1,3 +1,4 @@
+import { uiTexts } from '#core/web/copy/ui.ts';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { createMemoryHistory, RouterProvider } from '@tanstack/react-router';
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
@@ -77,7 +78,7 @@ for (const [status, code] of failures) {
 
     await fail(status, code, ['me']);
 
-    expect(await screen.findByText(/Verversen is niet gelukt\./)).toBeDefined();
+    expect(await screen.findByText(new RegExp(uiTexts.refreshFailed.replaceAll('.', String.raw`\.`)))).toBeDefined();
     expect(screen.getByRole('textbox', { name: copy.account.name.label })).toBe(naam);
     expect(screen.getByDisplayValue('Half getypt')).toBe(naam);
     expect(screen.getByText('code-twee')).toBeDefined();
@@ -87,7 +88,7 @@ for (const [status, code] of failures) {
     const fail = await show(accountPaths.accounts);
     await screen.findByText('bert@x.test');
     await fail(status, code, ['accounts']);
-    expect(await screen.findByText(/Verversen is niet gelukt\./)).toBeDefined();
+    expect(await screen.findByText(new RegExp(uiTexts.refreshFailed.replaceAll('.', String.raw`\.`)))).toBeDefined();
     expect(screen.getByText('bert@x.test')).toBeDefined();
   });
 }

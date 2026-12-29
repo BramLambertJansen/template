@@ -1,3 +1,4 @@
+import { uiTexts } from '../copy/ui.ts';
 import { createRef } from 'react';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
@@ -19,7 +20,7 @@ afterEach(() => {
 test('het wachtwoordlabel blijft het invoerveld vinden naast de toegankelijke oogknop', () => {
   render(<PasswordInput aria-label="Wachtwoord" />);
   const input = screen.getByLabelText('Wachtwoord', { exact: false });
-  const toggle = screen.getByRole('button', { name: 'Wachtwoord tonen' });
+  const toggle = screen.getByRole('button', { name: uiTexts.visibilityToggle });
   expect(input.getAttribute('type')).toBe('password');
   fireEvent.click(toggle);
   expect(input.getAttribute('type')).toBe('text');
@@ -57,7 +58,7 @@ test.each([{ disabled: true }, { readOnly: true }])(
     const picker = vi.fn();
     render(<DateInput ref={ref} aria-label="Datum" {...state} />);
     Object.defineProperty(ref.current, 'showPicker', { value: picker });
-    const button = screen.getByRole('button', { name: 'Kalender openen' });
+    const button = screen.getByRole('button', { name: uiTexts.openCalendar });
     expect(button.hasAttribute('disabled')).toBe(true);
     fireEvent.click(button);
     expect(picker).not.toHaveBeenCalled();
@@ -74,7 +75,7 @@ test.each([
   const change = vi.fn();
   render(<DateInput ref={ref} aria-label="Datum" onChange={change} />);
   Object.defineProperty(ref.current, 'showPicker', { value: showPicker });
-  fireEvent.click(screen.getByRole('button', { name: 'Kalender openen' }));
+  fireEvent.click(screen.getByRole('button', { name: uiTexts.openCalendar }));
   expect(document.activeElement).toBe(ref.current);
   fireEvent.change(screen.getByLabelText('Datum'), { target: { value: '2026-10-20' } });
   expect(ref.current?.value).toBe('2026-10-20');

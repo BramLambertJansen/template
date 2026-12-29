@@ -37,9 +37,16 @@ export const EXCEPTIONS = Object.freeze(
     { path: '.kit/language-words.json', presentOnBase: false },
     { path: 'db/migrations/', presentOnBase: true },
     { path: 'docs/template-changelog.d/', presentOnBase: true },
-    // The Dutch UI copy (shadow adjustment 2026-12-16); the ui-language spec replaces these by its Dutch set files.
-    { path: 'src/web/copy/', presentOnBase: false },
-    { path: 'src/core/web/copy/', presentOnBase: false },
+    // The Dutch set files of the UI languages (spec ui-language, AC-11).
+    { path: 'src/core/api/mail/texts.nl.ts', presentOnBase: false },
+    { path: 'src/core/shared/account/mail-texts.nl.ts', presentOnBase: false },
+    { path: 'src/core/shared/account/validation-texts.nl.ts', presentOnBase: false },
+    { path: 'src/core/web/copy/account.nl.ts', presentOnBase: false },
+    { path: 'src/core/web/copy/errors.nl.ts', presentOnBase: false },
+    { path: 'src/core/web/copy/ui.nl.ts', presentOnBase: false },
+    { path: 'src/web/copy/errors.nl.ts', presentOnBase: false },
+    { path: 'src/web/copy/ui.nl.ts', presentOnBase: false },
+    { path: 'src/web/dev/texts.nl.ts', presentOnBase: false },
   ].map((entry) => Object.freeze(entry)),
 );
 
