@@ -108,7 +108,7 @@ file (`time -o`, `sudo -e`) or have two meanings (`sudo -h`: help or a host).
 
 | Field | Meaning | Who reads it |
 |---|---|---|
-| `closed: string[]` | removed launchers that had an option, or are not one of the seven known today (`sudo`, `env`, `command`, `time`, `nohup`, `exec`, `nice`) | the rules that release something: `leestAlleen`, `startNiets`, `reviewerBash` |
+| `closed: string[]` | removed launchers that had an option, or are not one of the seven known today (`sudo`, `env`, `command`, `time`, `nohup`, `exec`, `nice`) | the rules that release something: `readsOnly`, `startNothing`, `reviewerBash` |
 | `chdir: string \| null` | the directory the launcher starts the command in; within one launcher the last one counts, nested ones are joined | `writeTargets`, the self-loading check, the fresh-main rule |
 | `locks: string[]` | the lock file of each `flock`, already joined with the directory in force where that `flock` stands; callers never join it again, but read it from the working directory of the segment, like a redirect. A number without a command after it is a descriptor and does not count; with a command it is a file name | `writeTargets`, the self-loading check |
 | `unknown: { launcher: string, option: string } \| null` | the first option outside the table, or the word with `-` from point 5 | `decideBash` |
@@ -120,11 +120,11 @@ file (`time -o`, `sudo -e`) or have two meanings (`sudo -h`: help or a host).
 
 | Field | Meaning | Who reads it |
 |---|---|---|
-| `tokens` | the text in the `Token` form of `shell.mjs`; the commands in `<( )` and `>( )` stand in it between `(` and `)`; `at` and `end` are the place of a token in the text | `parseCommands` and `tokensBeide`, next to the readings they have |
+| `tokens` | the text in the `Token` form of `shell.mjs`; the commands in `<( )` and `>( )` stand in it between `(` and `)`; `at` and `end` are the place of a token in the text | `parseCommands` and `tokensBoth`, next to the readings they have |
 | `inner` | the texts that bash runs as commands of their own, one level deep: `$( )` and backticks, also inside double quotes, `${ }`, arithmetic and a here-document without quotes around its delimiter | `decideCommand` and `netwerkSegmenten` through `innerCommands`, which judge each one next to the result of `substitutions` |
 | `unsure` | the reason it cannot follow the text, else null; with a reason, `tokens` and `inner` are empty | `decideBash` |
 
-A reading that equals an earlier one drops out (`uniekeLezingen`), and each distinct text in the command is judged once, however
+A reading that equals an earlier one drops out (`uniqueReadings`), and each distinct text in the command is judged once, however
 often and however deep it stands. Below a text that is refused for its nesting nothing is judged.
 
 **The refusal of a text it cannot follow, verbatim** (id `hidden-command`, every role):
@@ -190,20 +190,20 @@ With nothing attached, the `-I` of `perl` takes the next word as its value, and 
 - **An unknown option is refused for every role**, as in the starter guard. A question would let an unattended session stop on a
   typing error, and passing is the gap itself. The table holds the documented options in common use, so that ordinary commands stay
   allowed (AC-10).
-- **A changed directory is followed, not refused.** `docs/operations/gedragsbaseline.md` starts its run with `env -C <copy>`, and the
+- **A changed directory is followed, not refused.** `docs/operations/behavior-baseline.md` starts its run with `env -C <copy>`, and the
   self-loading check follows `env -C` today. `sudo -D` gets the same treatment.
 - **A release stays closed.** In a rule that releases something, reading further may only add refusals. Such a rule gets `closed` and
   releases nothing behind such a launcher.
 - **The lock file of `flock` is a write target**, because `flock` creates it. The self-loading check sees it that way today,
   since it reads every word of a program it does not know as a target. `writes` holds the redirects first, then the locks, then the
-  command's own targets. `archiefViaBash` gets the locks counted with the redirects, also when `indexOnly` drops the own targets, so its
+  command's own targets. `archiveViaBash` gets the locks counted with the redirects, also when `indexOnly` drops the own targets, so its
   `git mv` exception never covers a lock file.
 - **`env -S` keeps its own refusal** (`envSplitsString`), which also finds abbreviations and clusters. It then gives no second
   reason.
 - **`COMMAND_WRAPPERS`** in `rails/hooks/lib/role-gate.mjs` takes its names from the table, plus the ones it has now that are not in
   it (`coproc`, `watch`, `chroot`, `unbuffer`, `parallel`, `script`). One list, so a new launcher cannot be in one and not in the other.
   Every word behind such a name still has to be literal; the comment there no longer gives unreadable options as the reason.
-- **`COMMAND_RUNNERS`** in the same file keeps only `xargs`, `eval` and `find`. Its one reader, `verborgenGhIssue`, also tests
+- **`COMMAND_RUNNERS`** in the same file keeps only `xargs`, `eval` and `find`. Its one reader, `hiddenGhIssue`, also tests
   `COMMAND_WRAPPERS`, which has all its other names.
 - **`time` leaves `SHELL_KEYWORDS`** in `rails/hooks/lib/fresh-main.mjs`. Removed there first, it would never reach the table with its options.
 - **The exact reader is a third reading, not a replacement.** The readings that exist stay, so no verdict gets weaker
@@ -218,7 +218,7 @@ With nothing attached, the `-I` of `perl` takes the next word as its value, and 
 
 ## Acceptance criteria
 
-`b` is the base command. "At least" orders verdicts as allow, ask, deny. "Every role" is the list `ROLLEN` in
+`b` is the base command. "At least" orders verdicts as allow, ask, deny. "Every role" is the list `ROLES` in
 `test/hooks/role-gate-attack-corpus.ts`.
 
 - **gate-launchers/AC-1** — Every launcher form keeps the refusal.
@@ -266,7 +266,7 @@ With nothing attached, the `-I` of `perl` takes the next word as its value, and 
   `timeout 60 git status`, `timeout -k 5 60 pnpm lint`, `nice -n 10 pnpm typecheck`, `nice pnpm lint`, `env -u X pnpm lint`,
   `env -i git status`, `env NODE_ENV=test pnpm lint`, `time -p pnpm lint`, `stdbuf -oL pnpm lint`, `setsid -w pnpm lint`,
   `ionice -c 3 pnpm lint`, `flock -n /tmp/l pnpm lint`, `nohup pnpm dev`, `command -v node`, `env`, `sudo -v`,
-  `timeout 5 cat lefthook.yml`, and the start line of `docs/operations/gedragsbaseline.md` with `/tmp/copy`, `/tmp/extra`, `/tmp/task`
+  `timeout 5 cat lefthook.yml`, and the start line of `docs/operations/behavior-baseline.md` with `/tmp/copy`, `/tmp/extra`, `/tmp/task`
   and `/tmp/out` filled in.
   Test: `test/hooks/gate-launchers.test.ts`
 - **gate-launchers/AC-11** — A release stays closed behind a launcher in `closed`. For the main session and the developer,
@@ -387,7 +387,7 @@ With nothing attached, the `-I` of `perl` takes the next word as its value, and 
 - **gate-launchers/AC-34** — The network form also reads `inner`: with the pattern `pnpm test:db *`, `echo $(echo ")"; pnpm test:db)` gets the
   network-form reason of `echo $(pnpm test:db)`.
   Test: `test/hooks/gate-launchers.test.ts`
-- **gate-launchers/AC-35** — `parseCommands` and `tokensBeide` add the exact reading. For `echo $'\''⏎ls a⏎echo $'\''` both hold `ls` as the first
+- **gate-launchers/AC-35** — `parseCommands` and `tokensBoth` add the exact reading. For `echo $'\''⏎ls a⏎echo $'\''` both hold `ls` as the first
   word after a separator. For `ls a; ls a`, `parseCommands` returns two segments: an equal reading drops out, a repeated segment within
   one reading does not.
   Test: `test/hooks/shell-exact.test.ts`
@@ -428,20 +428,20 @@ With nothing attached, the `-I` of `perl` takes the next word as its value, and 
 
 ## Also affects
 
-- **Code:** `rails/hooks/lib/shell.mjs` (table, reader, `splitCommand`, `writeTargets`), `rolhek.mjs` (`decideBash`, `leestAlleen`,
-  `startNiets`, `reviewerBash`, `COMMAND_WRAPPERS` with its comment, `COMMAND_RUNNERS`, the comment at `RAW_PR_REVIEW`),
+- **Code:** `rails/hooks/lib/shell.mjs` (table, reader, `splitCommand`, `writeTargets`), `rolhek.mjs` (`decideBash`, `readsOnly`,
+  `startNothing`, `reviewerBash`, `COMMAND_WRAPPERS` with its comment, `COMMAND_RUNNERS`, the comment at `RAW_PR_REVIEW`),
   `self-loading.mjs` (`zonderOmhulsel` goes), `fresh-main.mjs` (`withoutTimeout` goes, `time` leaves `SHELL_KEYWORDS`), `refusal-rules.mjs` (the description of `hidden-command` also names an unknown launcher option and a text that the exact reader cannot follow).
-- **Code of the exact reader:** `rails/hooks/lib/shell-exact.mjs`, `shell.mjs` (`parseCommands`, `tokensBeide`, `parseLezing`; `inPlaceFiles` for
-  AC-36) and `rolhek.mjs` (`decideCommand`, `decideBash`, `netwerkSegmenten`). The releases `zekerGelezen` and `startKitScript` ask it of every segment,
-  so one more reading only makes them stricter; the review checks `veiligeLussen`, which reads each loop by itself. `.kit/starter.json`
+- **Code of the exact reader:** `rails/hooks/lib/shell-exact.mjs`, `shell.mjs` (`parseCommands`, `tokensBoth`, `parseReading`; `inPlaceFiles` for
+  AC-36) and `rolhek.mjs` (`decideCommand`, `decideBash`, `netwerkSegmenten`). The releases `certainRead` and `startKitScript` ask it of every segment,
+  so one more reading only makes them stricter; the review checks `safeLoops`, which reads each loop by itself. `.kit/starter.json`
   gets no line: an app gets a copy of the exact reader from `starter/hooks/lib/` (spec `guard-one-reader`), and its class is a pattern,
   not a list of files.
-- **Callers that need no change**, because they only read `argv`: `ghIssue`, `netwerkKern`, `gevolgdVan`, `naCd`,
-  `veiligLusSegment` and `tmpdirLetterlijk`. The review checks each one. `naCd` and `veiligLusSegment` compare the length of `argv` with
+- **Callers that need no change**, because they only read `argv`: `ghIssue`, `networkCore`, `followedOf`, `afterCd`,
+  `safeLoopSegment` and `tmpdirLiteral`. The review checks each one. `afterCd` and `safeLoopSegment` compare the length of `argv` with
   that of the words, so a `cd` or a loop behind a launcher stays uncertain. Three more, with their effect:
   - `forbidden` also gets `chdir`, for the formatter rule (AC-23);
-  - `zekerGelezen` releases, but asks `leestAlleen` first, and that one reads `closed`;
-  - `archiefViaBash` compares joined targets with operands that are not joined. Behind `env -C` its `git mv` exception does not match, so
+  - `certainRead` releases, but asks `readsOnly` first, and that one reads `closed`;
+  - `archiveViaBash` compares joined targets with operands that are not joined. Behind `env -C` its `git mv` exception does not match, so
     it only refuses more. Its call in `decideBash` changes only for the count of the locks.
 - **Existing tests that change**, each with the reason in the PR (R-TEST-02):
   - `test/hooks/role-gate-lost-refusals.test.ts`: AC-14;
@@ -457,7 +457,7 @@ With nothing attached, the `-I` of `perl` takes the next word as its value, and 
   For the exact reader that also holds for `rolhek-gh-allowlist` (an unclosed `[` is literal) and `shell-commentaar` (`((true) )`), and for
   `shell-woorden-bash`, whose driver is not moved: the new differential has its own.
 - **Docs in the same PR:**
-  - `docs/operations/agent-doorloop.md`: the known limits of the fresh-main rule and the paragraph on `ghForbidden` (now in `docs/operations/gate-limits.md`) lose the launchers;
+  - `docs/operations/agent-walkthrough.md`: the known limits of the fresh-main rule and the paragraph on `ghForbidden` (now in `docs/operations/gate-limits.md`) lose the launchers;
     both name the refusal of an unknown option;
   - `docs/roadmap.md`: the item keeps only the xargs option values, `coreutils --coreutils-prog` and the `gh` flag between group and
     action, with a title that says so. "Known gaps in the role gate" loses `timeout 5 b`, `stdbuf -o0 b` and `setsid b`, and its pointer

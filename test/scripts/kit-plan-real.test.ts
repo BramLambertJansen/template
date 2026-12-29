@@ -327,7 +327,7 @@ const withZod = (text: string, zod: string): string => {
 function older(files: kp.Files): kp.Files {
   const workspace = textIn(files, 'pnpm-workspace.yaml');
   return {
-    ...fx.without(files, 'docs/gouden-pad.md'),
+    ...fx.without(files, 'docs/golden-path.md'),
     'AGENTS.md': kit('old agents\n'),
     'docs/kit-old.md': kit('goes\n'),
     // Lower than any version that the kit can bring.
@@ -410,7 +410,7 @@ describe('the real assembly', () => {
       'docs/kit-old.md',
     ]);
     isGreen(applied(made), next);
-    expect(existsSync(path.join(made.app.dir, 'docs/gouden-pad.md'))).toBe(true);
+    expect(existsSync(path.join(made.app.dir, 'docs/golden-path.md'))).toBe(true);
     const result = PACKAGE.parse(JSON.parse(readFileSync(path.join(made.app.dir, 'package.json'), 'utf8')));
     expect(above(files)).toMatch(/^\d+\.\d+\.\d+$/);
     expect(result.dependencies['zod']).toBe(above(files));

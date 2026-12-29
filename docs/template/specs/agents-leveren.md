@@ -57,19 +57,19 @@ n/a — no external service.
 
 ## Copy the shape of
 
-- `rails/hooks/lib/metrics.mjs` — `regel()` and `agentSleutel()`: store only counts and fixed keys. `tc` follows that
+- `rails/hooks/lib/metrics.mjs` — `regel()` and `agentKey()`: store only counts and fixed keys. `tc` follows that
   rule.
-- `scripts/kit/metrics.mjs` — `parse()`, `weigeringen()`, `tel()`, `prTabel()` and `prTabelTekst()`. `parse()` and the typedef
+- `scripts/kit/metrics.mjs` — `parse()`, `weigeringen()`, `tel()`, `prTable()` and `prTableText()`. `parse()` and the typedef
   `Regel` now also pass on `a` and `tc`; `a` is free text and goes only into Maps and `object()`, like the other keys;
   `tc` is valid on the reading side only as an integer ≥ 0 (old or hand-made metrics files). The counts per role
-  come next to `weigeringenPerSleutel`.
+  come next to `refusalsPerKey`.
 - `test/rails/metrics-overview.test.ts` — fixtures as `.jsonl` in a temporary `METING_DIR`, checked with `toMatchObject`.
-- `test/hooks/agents.test.ts` — read the front matter of all agents and skills with `readdirSync`; since #850 also `yamlFouten()`.
-- `scripts/kit/reading-path.mjs` — `basisVan`: the base as `git merge-base origin/main HEAD`, git via `execFileSync` without a shell.
+- `test/hooks/agents.test.ts` — read the front matter of all agents and skills with `readdirSync`; since #850 also `yamlErrors()`.
+- `scripts/kit/reading-path.mjs` — `baseOf`: the base as `git merge-base origin/main HEAD`, git via `execFileSync` without a shell.
 
 ## Reuse and UX
 
-No UI. Reuse: `opslagmap`, `regel` and `sleutel` from `rails/hooks/lib/metrics.mjs`, and `overzicht`, `prTabel` and
+No UI. Reuse: `storageDir`, `regel` and `sleutel` from `rails/hooks/lib/metrics.mjs`, and `overview`, `prTable` and
 `weigeringen` from `scripts/kit/metrics.mjs`. `.claude/hooks/meting.mjs` (the shim) and the hook registration in
 `.claude/settings.json` stay unchanged. The metrics hook already receives `PostToolUse` for every tool.
 
@@ -77,7 +77,7 @@ Texts, verbatim (historical quotes of PR-1 to PR-5; only the heading names follo
 
 **Point 1a** (built in #850; the texts there are the source)
 
-- The messages of the front matter test are in `yamlFouten()` in `test/hooks/agents.test.ts`.
+- The messages of the front matter test are in `yamlErrors()` in `test/hooks/agents.test.ts`.
 - `.claude/agents/architect.md:3` and `.claude/agents/docs.md:3` (withdrawn): the same `description`, in double quotes.
 - `.claude/agents/tester.md`, the line `- Hook:` (was point 4, spec shared-agents): what the SubagentStop hook does run (typecheck, lint, Vitest on changed
   `*.test.ts(x)`) and does not (integration, pgTAP, e2e).
@@ -110,7 +110,7 @@ Point 5 ("Regels uit AGENTS.md: …") becomes `5. Nooit pushen, mergen of rebase
   Short, because `reviewer.md` stays within 3900 bytes (`test/rails/review-checklists.test.ts`, review-checklists AC-3); for that,
   three duplicates are dropped from `reviewer.md`: "eerste review volledig, daarna het verschil" (it is in the way of working of
   `docs/operations/review-checklists.md`), the list `| head`, `| wc` and `git -C` (the role gate allows them and names them in
-  its refusal messages, `LEZER_MELDING` and `WERKMAP_MELDING` in `rails/hooks/lib/role-gate.mjs`) and "Geen stijl." in the
+  its refusal messages, `READER_MESSAGE` and `WORKTREE_MESSAGE` in `rails/hooks/lib/role-gate.mjs`) and "Geen stijl." in the
   spec review mode. The closing part under `## Bevindingen` stays in `## Report`. PR-5 puts "Geen stijl." back (a
   spec review is about prose, which no lint covers) and in exchange removes the code reference to `uxScreenshot` from the
   UX mode (the main session passes the paths of the screenshots, spec `ontwerp-overnemen`).
@@ -142,7 +142,7 @@ Point 5 ("Regels uit AGENTS.md: …") becomes `5. Nooit pushen, mergen of rebase
 - JSON: `refusalsPerRole` (object role → count) and `subagentsPerRole` (object role → `{ runs, toolcalls, withoutCount }`)
   are per session and per branch, next to `refusalsPerKey`, and under `prTable`. Without refusals or runs the
   value is `{}`.
-- A run: `PostToolUse` or `PostToolUseFailure` with a key that `agentSleutel` makes (tool `Agent`, or `Task`, the older
+- A run: `PostToolUse` or `PostToolUseFailure` with a key that `agentKey` makes (tool `Agent`, or `Task`, the older
   name of the same tool); the role is the part after `agent `, without a subagent type `onbekend`.
 - Without a count: a run without `tc`. `toolcalls` is the sum of the
   present `tc`; a run without `tc` does not count as zero, only in `withoutCount`.
@@ -181,11 +181,11 @@ Point 5 ("Regels uit AGENTS.md: …") becomes `5. Nooit pushen, mergen of rebase
 **PR-2: point 1a** (built in #850; the tests for AC-7 and AC-8 come in PR-3)
 
 - **agents-leveren/AC-5** — Given a front matter fixture with an unquoted value that contains `: ` or ` #`, a value that
-  starts with a YAML indicator or a quote that does not close, when `yamlFouten()` reads it, then it gives one
+  starts with a YAML indicator or a quote that does not close, when `yamlErrors()` reads it, then it gives one
   message per line with `<pad>:<regel>`. The same value in double quotes gives no message. PR-3 puts `agents-leveren/AC-5` and
   `agents-leveren/AC-6` in the test names (only the name; R-TEST-02, reason: AC coverage).
   Test: `test/hooks/agents.test.ts`
-- **agents-leveren/AC-6** — Given every `.claude/agents/*.md` and every `.claude/skills/*/SKILL.md`, when `yamlFouten()`
+- **agents-leveren/AC-6** — Given every `.claude/agents/*.md` and every `.claude/skills/*/SKILL.md`, when `yamlErrors()`
   runs on them, then there is no message. Before #850 the test was red on `.claude/agents/architect.md:3` and
   `.claude/agents/docs.md:3` (withdrawn). Test: `test/hooks/agents.test.ts`
 - **agents-leveren/AC-7** — Given `.claude/agents/tester.md`, when `subagentStop` from `rails/hooks/lib/workflow.mjs`
@@ -255,7 +255,7 @@ Point 5 ("Regels uit AGENTS.md: …") becomes `5. Nooit pushen, mergen of rebase
 | Old metrics record without `a` | role `onbekend` (AC-2) | n/a |
 | `tool_response` without `totalToolUseCount` (a start in the background, an error, another Claude Code version) | no `tc`; the run counts as `withoutCount`, not as zero (AC-1, AC-3). The real cost of background runs only follows with the SubagentStop route (OV-2) | n/a |
 | `totalTokens` in `tool_response` | not stored: counts only the last request of the subagent, not the run (OV-2) | n/a |
-| Agent call without a valid `subagent_type` | key `agent`, role `onbekend` (existing `agentSleutel`) | n/a |
+| Agent call without a valid `subagent_type` | key `agent`, role `onbekend` (existing `agentKey`) | n/a |
 | `tool_response` with prompt or answer text | never stored; only the integer `tc` (AC-1) | n/a |
 | Front matter in valid YAML outside the subset (e.g. a block scalar `>`) | refused; the subset is deliberately stricter than YAML (AC-5, OV-1) | n/a |
 | New skill without a role for the developer | red until it is in the router or in the exceptions (AC-9) | n/a |
@@ -272,13 +272,13 @@ Point 5 ("Regels uit AGENTS.md: …") becomes `5. Nooit pushen, mergen of rebase
 | PR | Path | Write | Decision |
 |---|---|---|---|
 | PR-1 | `rails/hooks/lib/metrics.mjs`, `scripts/kit/metrics.mjs` | `voorReview` | — |
-| PR-1 | `docs/operations/agent-doorloop.md` ("Metingen lezen") | — | owner |
+| PR-1 | `docs/operations/agent-walkthrough.md` ("Metingen lezen") | — | owner |
 | PR-1 | `docs/template/specs/agents-leveren.md` | `gate` | owner |
 | PR-2 (#850), PR-3, PR-4 | `.claude/agents/*.md` | `voorReview` | owner (`**/.*/**`) |
 | PR-5 | `scripts/kit/review-package.mjs` (new) | `voorReview` | — |
 | PR-5 | `.gitignore` | — | owner (`**/.*`) |
 | PR-5 | `.claude/agents/reviewer.md` | `voorReview` | owner |
-| PR-5 | `docs/operations/agent-doorloop.md` (review package in the run-through) | — | owner |
+| PR-5 | `docs/operations/agent-walkthrough.md` (review package in the run-through) | — | owner |
 | all | `test/**` | `gate` | — |
 
 Not touched: `.claude/settings.json`, `.claude/hooks/**`, `.claude/skills/**`, `.claude/gates.json`, `package.json` and
@@ -302,7 +302,7 @@ decision PR of its own outside this spec.
   `lichte-fix` (`scripts/kit/reading-path.mjs`). PR-3 and PR-4 report the change in bytes in the PR (PR-2: #850).
 - `koppeling-agentlaag/AC-13` (`test/rails/integration-agent-layer.test.ts`) pins `new-integration` and
   `facts.mjs koppelingen` in `architect.md`. The new point 6 line keeps those words (AC-8).
-- `test/hooks/agents.test.ts`: #850 added the describe block with `yamlFouten()` (AC-5, AC-6). PR-3 and PR-4 leave the
+- `test/hooks/agents.test.ts`: #850 added the describe block with `yamlErrors()` (AC-5, AC-6). PR-3 and PR-4 leave the
   file unchanged: `disallowedTools` keeps `mcp__*`.
 - `docs/template-changelog.md`: one line per PR that affects an app (agents, metrics, review package). An app has nothing to do.
 
@@ -354,7 +354,7 @@ decision PR of its own outside this spec.
 
 ## Open questions
 
-- **OV-1 ✅ decided** (owner 2026-11-19: the recommendation; built in #850 as `yamlFouten()` in
+- **OV-1 ✅ decided** (owner 2026-11-19: the recommendation; built in #850 as `yamlErrors()` in
   `test/hooks/agents.test.ts`) — Front matter test: an own strict subset, or the `yaml` library
   as a devDependency (threshold A2: ADR, approval, `package.json` and `pnpm-lock.yaml`). Recommendation: the own subset. It catches
   the real defect, needs no dependency and is stricter than YAML. The latter is no burden for five agents and nine skills.

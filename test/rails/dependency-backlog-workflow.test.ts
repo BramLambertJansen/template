@@ -4,7 +4,7 @@ import { expectAbsent } from '../support/absence.ts';
 
 // Spec dependency-achterstand AC-8: the weekly check only reads, does not run on PR or push, and the token is only in
 // the step that runs the script.
-const WORKFLOW = readFileSync('.github/workflows/dependency-achterstand.yml', 'utf8');
+const WORKFLOW = readFileSync('.github/workflows/dependency-backlog.yml', 'utf8');
 const SCRIPT = readFileSync('scripts/kit/dependency-backlog.mjs', 'utf8');
 
 /** The steps of the only job, each as a text block. */

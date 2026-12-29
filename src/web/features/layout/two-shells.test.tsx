@@ -29,7 +29,7 @@ import {
 } from '#web/ui/index.ts';
 
 // Spec schillen, AC-12: two layout routes in a memory router, each with its own shell, navigation list and ThemeScope.
-// It is the fixture of the recipe "Een tweede schil" in docs/gouden-pad.md. The routes are in code, so routeTree, the
+// It is the fixture of the recipe "Een tweede schil" in docs/golden-path.md. The routes are in code, so routeTree, the
 // catalogue and check:schillen do not see them. The theme names are fixture values: an app may remove strak and zacht.
 
 const THEME_ONE = 'fixture-one';

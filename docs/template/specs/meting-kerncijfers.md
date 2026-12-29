@@ -53,7 +53,7 @@ n/a — no UI. The table is markdown for the PR description.
 
 ## Also affects
 
-`docs/operations/agent-doorloop.md` ("Metingen lezen").
+`docs/operations/agent-walkthrough.md` ("Metingen lezen").
 
 ## Out of scope
 

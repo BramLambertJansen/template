@@ -207,7 +207,7 @@ AC-16 to AC-24: an integration with `direction: ['read']`; a valid reading that 
   allows new content of a built spec only in the feature lane and this build touches critical paths (ADR 0062 point 2).
   They follow once that gap is closed (lesson); until then this spec is the source for registry, switch and message.
 - AC-11 to AC-27: `register.ts`, `client.ts`, `types.ts` and `index.ts` (export `IntegrationRequest`) in `src/core/api/integrations/`;
-  `docs/gouden-pad.md`, `starter/docs/gouden-pad.md`, the skill `new-integration`, the comment in `src/core/api/outbound/url.ts`. One existing test
+  `docs/golden-path.md`, `starter/docs/golden-path.md`, the skill `new-integration`, the comment in `src/core/api/outbound/url.ts`. One existing test
   changes: `test/scripts/facts-integrations.test.ts`, because koppeling-agentlaag/AC-5 lets `src/core/api/env.ts` load. The contract test factory
   (`testing.ts`) does not change: it runs with `APP_ENV` unset, `local` or `test`, and its `direction` is `read`.
 

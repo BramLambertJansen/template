@@ -8,7 +8,7 @@ page; you look them up with `node scripts/kit/facts.mjs componenten` ([ADR 0048]
 
 Below the index are the examples, spread over tabs. The search parameter `vak` opens the matching tab. On
 `/design-system?vak=schillen`, for example, you compare navigation in a sidebar and in the top bar. To add such a layout
-to your app, follow [Een tweede schil](gouden-pad.md#een-tweede-schil).
+to your app, follow [Een tweede schil](golden-path.md#een-tweede-schil).
 The tab names and their URL values are in [sections.ts](../src/web/features/design-system/sections.ts). An unknown value
 opens Basics.
 Every example has a title, one sentence on its use and a framed example area
@@ -32,8 +32,8 @@ The examples come with the following usage recipes.
 | A searchable select field, accordion or list | [Combobox and collections](ui-collections.md) |
 | A date field, password field, breadcrumb trail or copy button | [Input and utilities](ui-input-utilities.md) |
 | An editable detail, a form with unsaved changes or a bulk action | [Form and list patterns](ui-ux-patterns.md) |
-| A form in steps, as on the Patterns tab | [Step form](ui-stappenformulier.md) |
-| An avatar, image or key figure | [Avatar, Image and StatTile](ui-weergave-basis.md) |
+| A form in steps, as on the Patterns tab | [Step form](ui-step-form.md) |
+| An avatar, image or key figure | [Avatar, Image and StatTile](ui-display-basics.md) |
 
 Every index row has **Show [component]**. That button opens the tab of the example, scrolls to it and moves the
 keyboard focus to the named section. The search is kept. Parts such as CardHeader and TableCell are shown in their

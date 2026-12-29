@@ -82,7 +82,7 @@ function lessonStep(): string {
   return section(lessons, /^Lesson \(ADR 0059\)/m, /^#{1,3} /m);
 }
 const ADR_0059 = 'template/adr/0059-leerlus-van-app-naar-template.md';
-const PROTOCOL = 'docs/operations/st-09-praktijkproef.md';
+const PROTOCOL = 'docs/operations/st-09-field-trial.md';
 const protocol = existsSync(PROTOCOL) ? readFileSync(PROTOCOL, 'utf8') : '';
 
 /** Text between two headings (the end heading does not count); empty when the start heading is missing. */
@@ -228,7 +228,7 @@ describe('leerlus-bewijs/AC-8 MCP in the cloud and the section Lesson', () => {
     const step = flat(lessonStep());
     expect(step).toContain('pnpm issue:lesson create <title-file> <body-file>');
     expect(step).toContain('## Lesson');
-    const card = readFileSync('docs/operations/recepten.md', 'utf8').split('\n');
+    const card = readFileSync('docs/operations/recipes.md', 'utf8').split('\n');
     const rows = card.filter((line) =>
       /^\| (Create|Comment on|Update the title and body of|Close) a lesson/.test(line),
     );
@@ -272,7 +272,7 @@ describe('agent-recepten/AC-8: deliver in the cloud', () => {
   // CHANGED (github-route/AC-21, "specs ... agent-recepten with their tests", R-TEST-02): the skill holds no
   // `gh api "repos/` form; it names the card row, and the row holds the endpoint. Was: the endpoint in the skill.
   const cardRow = (task: string): string =>
-    readFileSync('docs/operations/recepten.md', 'utf8')
+    readFileSync('docs/operations/recipes.md', 'utf8')
       .split('\n')
       .find((line) => line.startsWith(`| ${task}`)) ?? '';
 

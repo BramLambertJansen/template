@@ -1,4 +1,4 @@
-// The deterministic setup steps of docs/nieuwe-app.md as a script (spec docs/template/specs/nieuwe-app-script.md):
+// The deterministic setup steps of docs/new-app.md as a script (spec docs/template/specs/nieuwe-app-script.md):
 // `node scripts/kit/new-app.mjs <preflight|poorten|db-bewijs> [opties] [--dry-run]`. Per step ✓, · or ✗ with a repair,
 // and a result file `.template/nieuwe-app-<deelcommando>.json` at the git root (outside a repo: ~/setup/.template/).
 // Exit 0 when every step is ok or skipped, 1 on an error, 2 on wrong usage (then no result file).
@@ -432,7 +432,7 @@ async function ports(v, ctx) {
     v.error(
       'keuze',
       'no free port set between +0 and +90',
-      'stop an old stack of this slug or ask the owner (docs/nieuwe-app.md, Fout → oorzaak)',
+      'stop an old stack of this slug or ask the owner (docs/new-app.md, Fout → oorzaak)',
     );
     return;
   }
@@ -454,7 +454,7 @@ async function ports(v, ctx) {
 // --- db-bewijs (playbook 8) ------------------------------------------------------------------------------------------
 
 const REPAIR_FINDING =
-  'a deviation is a finding about the template: do not repair, note it for the handover (docs/nieuwe-app.md, Fase 8)';
+  'a deviation is a finding about the template: do not repair, note it for the handover (docs/new-app.md, Fase 8)';
 const ROLE = 'set local role app_authenticated';
 const COMMAND_TAGS = new Set(['BEGIN', 'SET', 'COMMIT', 'ROLLBACK']);
 
@@ -608,7 +608,7 @@ function stepOs(v) {
   return v.error(
     'os',
     `operating system not supported: ${name}`,
-    'this setup supports Ubuntu 24.04 and 26.04 (START-NIEUWE-APP.md)',
+    'this setup supports Ubuntu 24.04 and 26.04 (START-NEW-APP.md)',
   );
 }
 
@@ -619,7 +619,7 @@ function stepMachine(v, ctx) {
     v.error(
       'pad',
       `the working directory is on a Windows drive (${worktree})`,
-      'work on ext4: ~/setup or ~/code/<slug> (docs/nieuwe-app.md, Harde regels)',
+      'work on ext4: ~/setup or ~/code/<slug> (docs/new-app.md, Harde regels)',
     );
   else v.ok('pad', 'the working directory is not on a Windows drive');
 
@@ -630,13 +630,13 @@ function stepMachine(v, ctx) {
     v.error(
       'systemd',
       `systemd is not PID 1 (${pid1 || 'unknown'})`,
-      'turn systemd on in /etc/wsl.conf and restart WSL (docs/nieuwe-app.md, Fase 3)',
+      'turn systemd on in /etc/wsl.conf and restart WSL (docs/new-app.md, Fase 3)',
     );
 
   const mist = ['git', 'gh', 'jq', 'bwrap', 'socat', 'psql'].filter((name) => !onPath(name));
   if (!executable(path.join(homedir(), '.local/bin/mise'))) mist.push('mise (~/.local/bin/mise)');
   if (mist.length > 0)
-    v.error('tools', `tools missing: ${mist.join(', ')}`, 'the owner installs them (docs/nieuwe-app.md, Fase 3)');
+    v.error('tools', `tools missing: ${mist.join(', ')}`, 'the owner installs them (docs/new-app.md, Fase 3)');
   else v.ok('tools', 'git, gh, jq, bwrap, socat, psql and mise present');
 
   const file = process.env['NEW_APP_INOTIFY_WATCHES'] ?? '/proc/sys/fs/inotify/max_user_watches';
@@ -646,18 +646,18 @@ function stepMachine(v, ctx) {
     v.error(
       'inotify',
       `inotify max_user_watches ${String(watches)}, expected at least ${String(MIN_INOTIFY)}`,
-      'fs.inotify.max_user_watches=524288 (docs/nieuwe-app.md, Fase 3)',
+      'fs.inotify.max_user_watches=524288 (docs/new-app.md, Fase 3)',
     );
 }
 
 /**
- * Outside a repo there is no `.claude/gates.json`: then preflight checks the starter that START-NIEUWE-APP.md names in "You start a
+ * Outside a repo there is no `.claude/gates.json`: then preflight checks the starter that START-NEW-APP.md names in "You start a
  * new application from [<owner>/<repo>]", next to this script or in ~/setup (step 6 puts both there). Not the repo of the
  * download links: those fetch the guide from the template. No literal repo here: a fork only adjusts that page.
  */
 function starterOutputStart() {
   for (const map of [import.meta.dirname, path.join(homedir(), 'setup')]) {
-    const text = readText(path.join(map, 'START-NIEUWE-APP.md')) ?? '';
+    const text = readText(path.join(map, 'START-NEW-APP.md')) ?? '';
     const repo = /^You start a new application from \[([\w.-]+\/[\w.-]+)\]/m.exec(text)?.[1];
     if (repo !== undefined) return repo;
   }
@@ -669,8 +669,8 @@ function stepTemplate(v, gh, repo) {
   if (repo === undefined)
     return v.error(
       'template',
-      'starter unknown: no .claude/gates.json, and no START-NIEUWE-APP.md next to the script that names the starter',
-      'run preflight from ~/setup (START-NIEUWE-APP.md, step 6) or from the app repo',
+      'starter unknown: no .claude/gates.json, and no START-NEW-APP.md next to the script that names the starter',
+      'run preflight from ~/setup (START-NEW-APP.md, step 6) or from the app repo',
     );
   const template = gh('api', `repos/${repo}`, '--jq', '.is_template');
   if (template.ok && template.stdout.trim() === 'true') return v.ok('template', `${repo} is a template repo`);
@@ -678,7 +678,7 @@ function stepTemplate(v, gh, repo) {
     return v.error(
       'template',
       `${repo} is not a template repo`,
-      'handover: turn on Settings → Template repository (docs/nieuwe-app.md, 4.2)',
+      'handover: turn on Settings → Template repository (docs/new-app.md, 4.2)',
     );
   return v.error(
     'template',
@@ -691,7 +691,7 @@ function stepTemplate(v, gh, repo) {
 function stepGithub(v, gh, ctx) {
   const status = gh('auth', 'status');
   const login =
-    'handover: gh auth login --hostname github.com --git-protocol https --web --scopes workflow (docs/nieuwe-app.md, 4.1)';
+    'handover: gh auth login --hostname github.com --git-protocol https --web --scopes workflow (docs/new-app.md, 4.1)';
   if (!status.ok) v.error('gh-login', 'gh is not logged in', login);
   else if (!/Token scopes:.*\bworkflow\b/.test(`${status.stdout}\n${status.stderr}`))
     v.error('gh-login', 'the gh login lacks the scope workflow', login);
@@ -709,11 +709,11 @@ function stepGithub(v, gh, ctx) {
     v.error(
       'plan',
       'plan unknown',
-      'the owner reads the plan at https://github.com/settings/billing (docs/nieuwe-app.md, 4.1)',
+      'the owner reads the plan at https://github.com/settings/billing (docs/new-app.md, 4.1)',
     );
   else {
     v.gegevens['plan'] = name;
-    v.ok('plan', `plan ${name} (free: no ruleset on a private repo; docs/nieuwe-app.md, 4.1)`);
+    v.ok('plan', `plan ${name} (free: no ruleset on a private repo; docs/new-app.md, 4.1)`);
   }
 }
 
@@ -724,14 +724,13 @@ function githubRepo(url) {
 
 /** @param {Trend} v @param {Program} gh @param {string | undefined} slug */
 function stepSlug(v, gh, slug) {
-  const overwrite =
-    'stop and ask the owner; never overwrite a directory or repo (docs/nieuwe-app.md, Standaardwaarden)';
+  const overwrite = 'stop and ask the owner; never overwrite a directory or repo (docs/new-app.md, Standaardwaarden)';
   if (slug === undefined) return v.store('slug', 'no --slug given');
   if (!SLUG.test(slug) || slug.length > MAX_SLUG)
     return v.error(
       'slug',
       `slug "${slug}" invalid: lower case letters, digits and hyphens, starts with a letter, at most ${String(MAX_SLUG)} characters`,
-      'choose a valid slug (docs/nieuwe-app.md, Standaardwaarden)',
+      'choose a valid slug (docs/new-app.md, Standaardwaarden)',
     );
   const user = gh('api', 'user', '--jq', '.login');
   const login = user.ok ? user.stdout.trim() : '';

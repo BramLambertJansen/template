@@ -11,7 +11,7 @@ const skill = readFileSync('.claude/skills/deliver/lessons.md', 'utf8');
 const prTemplate = readFileSync('.github/pull_request_template.md', 'utf8');
 // CHANGED (spec retro, AC-14, ticket 69, R-TEST-02): step 8 holds no CLI block any more; the rationale parts and the
 // order of the headings are read from the issue form, which step 8 names.
-const form = readFileSync('.github/ISSUE_TEMPLATE/leerpunt.yml', 'utf8');
+const form = readFileSync('.github/ISSUE_TEMPLATE/lesson.yml', 'utf8');
 
 /** The lesson step of `deliver` up to the next numbered step or heading. */
 // CHANGED (deliver/AC-9, R-TEST-02): the lesson step is the file lessons.md of `deliver`, without a number.

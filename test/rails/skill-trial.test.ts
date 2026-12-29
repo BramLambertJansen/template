@@ -13,7 +13,7 @@ import { expectAbsent } from '../support/absence';
 // and the recipe holds one command that starts a run.
 const ROOT = path.join(import.meta.dirname, '../..');
 const EVALS = 'plugins/evals';
-const RECIPE = 'docs/operations/gedragsbaseline.md';
+const RECIPE = 'docs/operations/behavior-baseline.md';
 
 /** '' for a missing file, so that the test fails on its assertion and not on reading. */
 function read(file: string): string {

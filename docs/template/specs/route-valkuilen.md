@@ -98,7 +98,7 @@ n/a — no external service.
 - Existing contracts in `src/shared/contracts/` stay valid: their GET and DELETE fields are strings, enums or `z.coerce.number()` (via `defineListSearch` and `pageQuery`, `src/core/shared/list-search.ts:124`, `src/core/shared/cursor.ts:15`). The existing unit tests and `pnpm test:db` show that.
 - No app route now uses `ctx.audit` in a GET handler (`src/api/routes/`).
 - **App API, breaking for an app that got it wrong:** an app contract with GET or DELETE input outside the list throws from now on when it loads, a duplicate route or one that collides with core throws at startup, and `ctx.audit` in a GET handler no longer compiles. Such routes already did not work; the changelog fragment names it under "Bij een update".
-- `docs/gouden-pad.md`, "Transaction boundary in the spec": one sentence that a GET runs read-only, without `ctx.audit` and without writing, and that an audited read is a POST. At the contract: one sentence with the allowed GET and DELETE fields (point 3) and the reserved first segments (point 2).
+- `docs/golden-path.md`, "Transaction boundary in the spec": one sentence that a GET runs read-only, without `ctx.audit` and without writing, and that an audited read is a POST. At the contract: one sentence with the allowed GET and DELETE fields (point 3) and the reserved first segments (point 2).
 - `src/core/web/lib/api-client.test.ts:14-15` builds a contract with `z.number()` and `z.boolean()` bypassing `defineContract`; that test checks only `String(v)` in the client and stays unchanged.
 - No migration, permission, `test/security/resources.ts` or `check:migrations`.
 

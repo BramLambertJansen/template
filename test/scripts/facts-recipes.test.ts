@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import { recipesSection, recipeRows } from '../../scripts/kit/recipes.mjs';
 
-// Spec agent-recepten, AC-7: the card docs/operations/recepten.md as facts section `recepten`
+// Spec agent-recepten, AC-7: the card docs/operations/recipes.md as facts section `recepten`
 // (scripts/kit/recipes.mjs).
 const CARD = [
   '# Recipes',
@@ -63,10 +63,10 @@ describe('agent-recepten/AC-7: recipesSection', () => {
 
   test('agent-recepten/AC-7: without a card or without a table one line', () => {
     expect(recipesSection(null, { cloud: false, all: false }).content).toStrictEqual([
-      'docs/operations/recepten.md is missing',
+      'docs/operations/recipes.md is missing',
     ]);
     expect(recipesSection('# Empty\n', { cloud: false, all: false }).content).toStrictEqual([
-      'docs/operations/recepten.md: no table with | Taak | Lokaal | Cloud |',
+      'docs/operations/recipes.md: no table with | Taak | Lokaal | Cloud |',
     ]);
   });
 });

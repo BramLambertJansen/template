@@ -22,7 +22,7 @@ afterEach(() => {
   removeFixtures();
 });
 
-const CARD = 'All GitHub forms: docs/operations/recepten.md.';
+const CARD = 'All GitHub forms: docs/operations/recipes.md.';
 const FILES = '.pr-text/title.txt .pr-text/body.md';
 const CREATE = `pnpm pr:create ${FILES}`;
 const [OWNER = '', REPO = ''] = REPOSITORY.split('/');

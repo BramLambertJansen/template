@@ -57,11 +57,11 @@ n/a — no external service.
 
 - `.github/workflows/ci.yml`: the jobs `gate-slow-part` (matrix, `fail-fast: false`, name with the part) and `gate-slow`
   (name of the required check, `needs`, `if: always()`, red unless `success`).
-- `scripts/kit/gate-fast.mjs`: `banen()` and `gateFast()`; the part choice filters the list before `banen()`.
+- `scripts/kit/gate-fast.mjs`: `jobs()` and `gateFast()`; the part choice filters the list before `jobs()`.
 
 ## Reuse and UX
 
-- Reused: `snelleGates()` from `scripts/kit/gate-fast.mjs` (on the registry in `scripts/kit/gates.mjs`), `draaiProef()` and `genereer()` of `check:new-resource`,
+- Reused: `fastGates()` from `scripts/kit/gate-fast.mjs` (on the registry in `scripts/kit/gates.mjs`), `runTrial()` and `generate()` of `check:new-resource`,
   `vitest --shard` and Playwright `--shard`.
 - All visible text verbatim:
   - unknown part: `✗ gate:fast: unknown shard <name>; pick checks, test-1 or test-2`
@@ -75,7 +75,7 @@ n/a — no external service.
 
 1. **Parts of the fast suite.** `pnpm gate:fast --deel <naam>` knows three names: `checks` (every fast gate from the
    registry except `test:unit`, in the existing lanes), `test-1` and `test-2` (`test:unit` with `--shard=1/2` and `--shard=2/2`).
-   Without `--deel` everything runs as now. The part definition is in one place (`scripts/kit/gate-fast.mjs`); `draaiProef()`
+   Without `--deel` everything runs as now. The part definition is in one place (`scripts/kit/gate-fast.mjs`); `runTrial()`
    uses the same one.
 2. **CI for gate:fast.** Job `gate-fast-part` with `matrix.deel: [checks, test-1, test-2]`, name `gate:fast (${{ matrix.deel }})`,
    `fail-fast: false`, and `fetch-depth: 0` in every part (check:migrations, ratchet and the copy read the history). The cage step is in every part (the cage tests can fall in either half). `pnpm build`,
@@ -95,7 +95,7 @@ n/a — no external service.
 ## Acceptance criteria
 
 - **ci-in-delen/AC-1** — Given the gate registry, the union of the gates of `checks`, `test-1` and `test-2` is
-  exactly `snelleGates()`, and every gate is in exactly one part, except `test:unit`, which is in `test-1` and `test-2`. Test: `test/rails/ci-in-parts.test.ts`
+  exactly `fastGates()`, and every gate is in exactly one part, except `test:unit`, which is in `test-1` and `test-2`. Test: `test/rails/ci-in-parts.test.ts`
 - **ci-in-delen/AC-2** — Given the test projects `unit` and `web`, when `vitest list --shard=1/2` and `--shard=2/2` run,
   the union is exactly the list of `vitest list` without shard, and the two lists have no file in common. Test: `test/rails/ci-in-parts.test.ts`
 - **ci-in-delen/AC-3** — Given `pnpm gate:fast` without `--deel`, it runs the same gates in the same order and
@@ -107,7 +107,7 @@ n/a — no external service.
   result is `success` (`gate:slow` also accepts the skip that `docs-lane` decided, docs-lane/AC-6); the matrix jobs have
   `fail-fast: false`, no `paths` filter and no job-level `if:`, except the lane condition of `gate-slow-part`. Test: `test/rails/ci-in-parts.test.ts`
 - **ci-in-delen/AC-6** — Given the matrix of `check-new-resource-part`, the parts are exactly `checks`, `test-1` and
-  `test-2` (on a docs-only PR `checks`, docs-lane/AC-7), and `draaiProef()` uses the same part definition as `gate-fast.mjs`; a fixture in which a gate is red only in
+  `test-2` (on a docs-only PR `checks`, docs-lane/AC-7), and `runTrial()` uses the same part definition as `gate-fast.mjs`; a fixture in which a gate is red only in
   part `checks` makes only that part red (the red summary provides the negative evidence in the PR). Test: `test/rails/ci-in-parts.test.ts`
 - **ci-in-delen/AC-7** — Given the matrix of `gate-slow-part`, the parts cover exactly the slow gates from the register,
   with `ui:check` in two halves; `playwright test --list` with `UI_SHARD` 1/2 and 2/2 gives together exactly the list
@@ -115,7 +115,7 @@ n/a — no external service.
   `test/rails/ci-in-parts.test.ts`, `test/rails/gate-slow-ci.test.ts`
 - **ci-in-delen/AC-8** — `requiredChecks` in `.claude/decisions.json` is unchanged; a job from `.github/workflows/` that is not
   in `requiredChecks` is a part of a required check with a summarizing job, or is in the deliberately non-required list
-  (`NIET_VERPLICHT` in `test/scripts/github-ruleset.test.ts`: now `diff-guard`, `agent-merge`, `leerpunt-check`, `dependency-achterstand` and `toolchain`)
+  (`NOT_MANDATORY` in `test/scripts/github-ruleset.test.ts`: now `diff-guard`, `agent-merge`, `leerpunt-check`, `dependency-achterstand` and `toolchain`)
   (replaces the exception "the matrix parts of `gate:slow`" in `samenhang-checks-rollen/AC-1`). Test: `test/scripts/github-ruleset.test.ts`
 - **ci-in-delen/AC-9** — Withdrawn by ADR 0076 (revision of point 4 withdrawn on 2026-12-03: `test:db` runs in one
   part again). Was: Given the int project, when Vitest splits its files with each `DB_DEEL` value from the matrix, the
@@ -136,7 +136,7 @@ n/a — no external service.
 
 ## Also affects
 
-- Code: `scripts/kit/gate-fast.mjs` (`--deel`), `scripts/kit/check-new-resource.mjs` and the suite step in `draaiProef()`
+- Code: `scripts/kit/gate-fast.mjs` (`--deel`), `scripts/kit/check-new-resource.mjs` and the suite step in `runTrial()`
   (`--deel`), `compose.yaml` (`UI_SHARD` to the ui runner), `playwright.config.ts` (`shard`), `.github/workflows/ci.yml`,
   `.claude/settings.json` (`pnpm gate:fast --deel *` next to `pnpm gate:fast`).
 - Tests: new for AC-1 to AC-8; `test/rails/gate-slow-ci.test.ts` and `test/scripts/github-ruleset.test.ts` get the
@@ -145,11 +145,11 @@ n/a — no external service.
   `test/scripts/check-app-init.test.ts` (withdrawn) (existing tests changed because this spec changes the behaviour, with the reason in the PR).
 - Revision marker (R-CI-05): ADR 0073 point 1 (in this decision PR); spec `samenhang-checks-rollen` AC-1 (in the build PR,
   because a built spec only changes together with code, ADR 0062).
-- Docs: `docs/operations/agent-doorloop.md` (reading the CI result per part), `docs/operations/testuitvoering.md`, `CHANGELOG.md`.
+- Docs: `docs/operations/agent-walkthrough.md` (reading the CI result per part), `docs/operations/running-tests.md`, `CHANGELOG.md`.
 - Revision 2026-12-03 and its withdrawal the same day: `.github/workflows/ci.yml`, `playwright.config.ts`,
   `compose.yaml`, `scripts/runner.sh`, the tests `test/rails/ci-in-parts.test.ts`, `test/rails/gate-slow-ci.test.ts` and
   `test/scripts/runner.test.ts` are back as before the revision; ADR 0076 point 4, point 6 and Consequences;
-  `docs/operations/testuitvoering.md`; changelog fragments.
+  `docs/operations/running-tests.md`; changelog fragments.
 
 ## Out of scope
 

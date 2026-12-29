@@ -1,6 +1,6 @@
 // Backlog in dependency updates (spec dependency-achterstand): a weekly check on `main` that turns red when a
 // Renovate PR stays open too long, or Renovate cannot open an update as a PR, or reports an error. Reads only (`GET`) via
-// the GitHub API; workflow `.github/workflows/dependency-achterstand.yml`. Only `node:` and relative imports, no install.
+// the GitHub API; workflow `.github/workflows/dependency-backlog.yml`. Only `node:` and relative imports, no install.
 // An update PR with a red check run on its head counts too, whatever its age (AC-9).
 // Exit codes: 0 green, 1 findings, 2 error (never green without data that was read, AC-7).
 import { fieldOf } from './field.mjs';

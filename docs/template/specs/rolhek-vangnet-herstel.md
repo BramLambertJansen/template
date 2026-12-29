@@ -49,17 +49,17 @@ n/a — no external service.
 
 ## Copy the shape of
 
-- `test/hooks/shell-glob-class-bash.test.ts` — differential against real bash with `bashOmgeving` and a version check
+- `test/hooks/shell-glob-class-bash.test.ts` — differential against real bash with `bashEnv` and a version check
 - `test/hooks/role-gate-gh-allowlist.test.ts` — `inKooi` with `ctx.skip(vermogen('kooi').ontbreekt, …)` for a corpus row
 - `test/hooks/role-gate-pr-merge.test.ts` — `verdict()` around `decide` with a fixed context per role
 
 ## Reuse and UX
 
-- Existing components: no UI. Reuse `parseCommands`, `tokenize` and `ONZEKERE_TEKST` from `rails/hooks/lib/shell.mjs`,
-  `zoekwaarde`, `apiEndpointToegestaan` and `existingTest` from `rails/hooks/lib/role-gate.mjs`, `inKooi` from
+- Existing components: no UI. Reuse `parseCommands`, `tokenize` and `UNCERTAIN_TEXT` from `rails/hooks/lib/shell.mjs`,
+  `searchValue`, `apiEndpointPermitted` and `existingTest` from `rails/hooks/lib/role-gate.mjs`, `inKooi` from
   `scripts/kit/cage.mjs` and the corpus rows from `test/hooks/role-gate-attack-corpus.ts`.
 - All visible text verbatim (refusal messages):
-  - search rule (addition to the existing message of `--search` and `API_MELDING`): `without a separate OR, AND or NOT and
+  - search rule (addition to the existing message of `--search` and `API_MESSAGE`): `without a separate OR, AND or NOT and
     without repo:, org: or user: (spec rolhek-herstel/AC-1)`
   - test approval (after the existing message for deleting, skipping or removing cases, only for a subagent):
     `; if a merged spec names the approval (Also affects), the main session makes this change: it gets the question to
@@ -67,20 +67,20 @@ n/a — no external service.
 
 ## Acceptance criteria
 
-- **rolhek-herstel/AC-1** — One shared test `zoekScopeFout(woorden)` in `rails/hooks/lib/role-gate.mjs` refuses a
+- **rolhek-herstel/AC-1** — One shared test `searchScopeError(words)` in `rails/hooks/lib/role-gate.mjs` refuses a
   search if a word, case-insensitive, is exactly `OR`, `AND` or `NOT`, or if a word contains `repo:`, `org:` or
-  `user:`. `zoekwaarde` (`gh pr list --search`, `gh issue list --search`) splits the value on whitespace, `(` and `)`;
-  `apiEndpointToegestaan` splits `<rest>` of `search/issues` on `+`, `(` and `)`; both call the same test. For the
+  `user:`. `searchValue` (`gh pr list --search`, `gh issue list --search`) splits the value on whitespace, `(` and `)`;
+  `apiEndpointPermitted` splits `<rest>` of `search/issues` on `+`, `(` and `)`; both call the same test. For the
   reviewer these are refused: `gh pr list --search "x OR is:private"`, `gh pr list --search "x OR(is:private)"`,
   `gh issue list --search "a and b"` and `gh issue list --search "NOT x"`. These pass: `gh issue list --search "leerpunt
   rolhek"`, `gh pr list --search "fix ordening"`, `gh issue list --search "operator"` and `gh issue list --search "Notitie"`.
   Test: `test/hooks/role-gate-search-value.test.ts`
-- **rolhek-herstel/AC-2** — `rails/hooks/lib/role-gate.mjs` exports `ZOEKVORMEN`: a list of texts with the search forms of
+- **rolhek-herstel/AC-2** — `rails/hooks/lib/role-gate.mjs` exports `SEARCH_FORMS`: a list of texts with the search forms of
   the reviewer, derived from `REVIEWER_READS` (the head of each reader with `--search`, now `gh issue list` and `gh pr list`) plus
   `search/issues` for the `gh api` form `search/issues?q=repo:{owner}/{repo}+<rest>`. One
-  table of attacks runs against each form from `ZOEKVORMEN`: bare `OR`, `AND` and `NOT` in every letter case, also
+  table of attacks runs against each form from `SEARCH_FORMS`: bare `OR`, `AND` and `NOT` in every letter case, also
   directly next to a parenthesis, and a second `repo:`, `org:` or `user:`; for `gh api` also a second `q` through `&` and `=`. Every
-  attack is refused in every form, and the test is red if `ZOEKVORMEN` holds a form without a row in the table. Test:
+  attack is refused in every form, and the test is red if `SEARCH_FORMS` holds a form without a row in the table. Test:
   `test/hooks/role-gate-search-value.test.ts`
 - **rolhek-herstel/AC-3** — A subagent that deletes an existing test file (`change.kind` `delete`) or skips a test in it
   or removes cases (`testChangeRisk` `skip` or `removed`) gets a refusal in `existingTest` that ends with
@@ -113,8 +113,8 @@ n/a — no external service.
   leading assignments. Each row runs four times: with handler status 0 and 1, and with `-O extglob` and `+O extglob`. The
   observed command names are the union of those four runs. Per row every observed name must also be the first word
   of a segment of `parseCommands`. A row where the reader misses a name is red; the reader may see more than bash.
-  Every row has a non-empty field `bashZiet` (e.g. `['rm']`; for an attack row the dangerous name). The test is red on
-  an empty `bashZiet`, and also if bash does not observe a name from `bashZiet`: then a row would be falsely green through a syntax error, a
+  Every row has a non-empty field `bashSees` (e.g. `['rm']`; for an attack row the dangerous name). The test is red on
+  an empty `bashSees`, and also if bash does not observe a name from `bashSees`: then a row would be falsely green through a syntax error, a
   refused redirect or an early abort. The corpus holds at least the six forms and the
   variants from AC-4 and every base row from `test/hooks/role-gate-attack-corpus.ts`. Bash older than version 5 or no cage: the
   test skips with the message of `vermogen('kooi')` or the bash version. In CI the cage is there (`.github/workflows/ci.yml`,
@@ -134,8 +134,8 @@ n/a — no external service.
 | `echo a#b` | No comment: `#` is inside a word, as in bash (AC-4) |
 | `echo $((1 #2))` | No comment (AC-4) |
 | Bash without a cage (local, cloud session) | The differential test skips; AC-4 runs without bash and covers the forms |
-| Row with `{ …; } > f` | Restricted mode refuses the redirect and the group does not run: `bashZiet` makes the row red; such a row uses `<` or is on the accepted list (AC-6) |
-| Row that switches off observation (`trap - DEBUG`, `set -n`, `unset -f command_not_found_handle`) | `bashZiet` makes the row red; the fixed corpus holds no such rows |
+| Row with `{ …; } > f` | Restricted mode refuses the redirect and the group does not run: `bashSees` makes the row red; such a row uses `<` or is on the accepted list (AC-6) |
+| Row that switches off observation (`trap - DEBUG`, `set -n`, `unset -f command_not_found_handle`) | `bashSees` makes the row red; the fixed corpus holds no such rows |
 
 ## Also affects
 

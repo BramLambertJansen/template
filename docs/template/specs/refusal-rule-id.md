@@ -43,12 +43,12 @@ n/a — no routes.
   (`gitForbidden`, `ghForbidden`, `rawForbidden`, `indirectForbidden`, …) is one group, with its return type staying
   `string[]`; direct sites that refuse for the same reason may share an id; plus `internal-error`. The list is the only place an id is defined; the id parameter of the helpers in AC-3
   has the union type derived from it, so `pnpm typecheck` refuses an unknown id. Test: `test/hooks/refusal-rule-id.test.ts`
-- **refusal-rule-id/AC-2** — The id is carried beside the decision, not in it: `Decision` and the `ZelfBesluit` of
+- **refusal-rule-id/AC-2** — The id is carried beside the decision, not in it: `Decision` and the `SelfDecision` of
   `rails/hooks/lib/self-loading.mjs` keep exactly the fields they have now, and `ruleIdsOf(decision)` in
   `refusal-rules.mjs` returns one id per deny reason, in the order of `decision.deny` (a side table keyed by the decision
   object). Given any decision of `decide()` with deny reasons, `ruleIdsOf` gives exactly one listed id per reason. A merge
   that drops a duplicate text keeps the id of the first occurrence; text appended to a reason (the route of
-  `overnameRoute`) keeps its id. The test runs the attack corpus (`test/hooks/role-gate-attack-corpus.ts`), the path corpus
+  `takeoverRoute`) keeps its id. The test runs the attack corpus (`test/hooks/role-gate-attack-corpus.ts`), the path corpus
   (`test/hooks/role-gate-path-corpus.ts`) and at least one case per rule id, and fails on a reason without an id, a length
   mismatch, or an id outside the list; every id except `internal-error` is produced by at least one case. That the deny
   texts and their order did not change is proven by the existing role-gate tests, which stay unchanged and green. Test:
@@ -57,7 +57,7 @@ n/a — no routes.
   `rails/hooks/lib/self-loading.mjs` and any other module that fills a deny list for the role gate) change a deny list only
   through three helpers: `refuse(decision, id, ...reasons)` adds reasons with an id,
   `mergeRefusals(from, to, { againstTarget })` moves reasons with their ids in their current order, and
-  `amendLast(decision, text)` appends text to the last reason (for `overnameRoute`). Each merge site keeps its dedup rule
+  `amendLast(decision, text)` appends text to the last reason (for `takeoverRoute`). Each merge site keeps its dedup rule
   of today: `perMap` drops duplicates only within `from` (as `new Set(besluit.deny)` at `rolhek.mjs:1085`), the tree walk
   also skips texts already in `to` (`againstTarget: true`, as at `rolhek.mjs:1413`). The `[key]` loop of the tree walk
   becomes one `mergeRefusals` call that moves deny (with ids), ask and context in that order with the same dedup rule. The test reads those modules and fails on `.deny.push`,
@@ -74,7 +74,7 @@ n/a — no routes.
   not writable, path is a file) changes nothing: exit code, stdout and stderr are the same as with a writable directory,
   for deny, ask, allow, context-only and an internal error. Test: `test/hooks/refusal-rule-id.test.ts`
 - **refusal-rule-id/AC-6** — When the role gate fails internally after reading a valid payload (trigger: a temporary git
-  repo without `.claude/gates.json` in the trusted base, so `rolhekContext` throws), it still exits 2 with the same
+  repo without `.claude/gates.json` in the trusted base, so `roleGateContext` throws), it still exits 2 with the same
   `rolhek: internal error, so refused: …` message and records one line with `r` = `internal-error` in `METING_DIR`.
   Test: `test/hooks/refusal-rule-id.test.ts`
 - **refusal-rule-id/AC-7** — Changed by spec schaduwmodus-weg (no `Schaduw` record any more): `parse` in
@@ -83,7 +83,7 @@ n/a — no routes.
   without such lines is equal, also with `--json`. Test: `test/hooks/refusal-rule-id.test.ts`
 - **refusal-rule-id/AC-8** — Docs that would be untrue after the build go along: R-ROLE-09 in `docs/framework.md:278` (the
   role gate records a refusal with a rule id and never stores content; a failed record changes no verdict), the metrics
-  section of `docs/operations/agent-doorloop.md` ("Metingen lezen": the `Refusal` record and its writer) and the help text
+  section of `docs/operations/agent-walkthrough.md` ("Metingen lezen": the `Refusal` record and its writer) and the help text
   of `scripts/kit/metrics.mjs`. The test checks that each of the three names `Refusal` or the rule id. Test:
   `test/hooks/refusal-rule-id.test.ts`
 

@@ -66,21 +66,21 @@ const line = (out: string, name: string) => out.split('\n').find((l) => l.starts
 
 describe('meting-stuurt/AC-1: "let op" only against the base', { timeout: 60_000 }, () => {
   test('meting-stuurt/AC-1 scenario: 1023 bytes of growth no "let op", 1024 does; equal says "equal to the base"', () => {
-    const base = { 'docs/gouden-pad.md': x(2000) };
+    const base = { 'docs/golden-path.md': x(2000) };
     const equal = readPath(repo(base));
     expect(equal.status).toBe(0);
     expect(equal.stdout).toMatch(/^basis: [0-9a-f]{40}$/m);
     expect(line(equal.stdout, 'nieuwe-feature')).toContain('equal to the base');
-    const net = readPath(repo(base, { 'docs/gouden-pad.md': x(2000 + 1023) }));
+    const net = readPath(repo(base, { 'docs/golden-path.md': x(2000 + 1023) }));
     expect(line(net.stdout, 'nieuwe-feature')).toContain('was 2000');
     expect(line(net.stdout, 'nieuwe-feature')).not.toContain('let op');
-    const growth = readPath(repo(base, { 'docs/gouden-pad.md': x(2000 + KB) }));
+    const growth = readPath(repo(base, { 'docs/golden-path.md': x(2000 + KB) }));
     expect(line(growth.stdout, 'nieuwe-feature')).toContain('let op: 1024 bytes grown against the base (was 2000)');
     expect(line(growth.stdout, 'review')).not.toContain('let op');
   });
 
   test('meting-stuurt/AC-1 above the threshold and equal: threshold added, without "let op"', () => {
-    const r = readPath(repo({ 'docs/gouden-pad.md': x(89 * KB) }));
+    const r = readPath(repo({ 'docs/golden-path.md': x(89 * KB) }));
     expect(line(r.stdout, 'nieuwe-feature')).toContain('threshold 88 KB');
     expect(line(r.stdout, 'nieuwe-feature')).toContain('above the threshold, equal to the base');
     expect(r.stdout).not.toContain('let op');
@@ -134,7 +134,7 @@ describe('meting-stuurt/AC-1: "let op" only against the base', { timeout: 60_000
     const dir = mkdtempSync(path.join(tmpdir(), 'metrics-steers-'));
     dirs.push(dir);
     git(dir, 'init', '-q');
-    write(dir, { 'docs/gouden-pad.md': x(60 * KB) });
+    write(dir, { 'docs/golden-path.md': x(60 * KB) });
     git(dir, 'add', '-A');
     const r = readPath(dir);
     expect(r.status).toBe(0);
@@ -145,8 +145,8 @@ describe('meting-stuurt/AC-1: "let op" only against the base', { timeout: 60_000
   });
 
   test('meting-stuurt/AC-1 --basis and --ref together; leespad writes nothing', () => {
-    const dir = repo({ 'docs/gouden-pad.md': x(2000) });
-    write(dir, { 'docs/gouden-pad.md': x(4000) });
+    const dir = repo({ 'docs/golden-path.md': x(2000) });
+    write(dir, { 'docs/golden-path.md': x(4000) });
     git(dir, 'commit', '-qam', 'growth');
     const status = git(dir, 'status', '--porcelain');
     const r = readPath(dir, ['--ref', 'HEAD', '--basis', 'HEAD~1', '--json']);
@@ -158,15 +158,15 @@ describe('meting-stuurt/AC-1: "let op" only against the base', { timeout: 60_000
   });
 
   test('meting-stuurt/AC-1 the base is the merge-base, not the head of origin/main', () => {
-    const dir = repo({ 'docs/gouden-pad.md': x(2000) });
+    const dir = repo({ 'docs/golden-path.md': x(2000) });
     const split = git(dir, 'rev-parse', 'HEAD');
     // main moves on with a large growth that does not belong to this branch.
     git(dir, 'checkout', '-q', '-b', 'main-onward');
-    write(dir, { 'docs/gouden-pad.md': x(9000) });
+    write(dir, { 'docs/golden-path.md': x(9000) });
     git(dir, 'commit', '-qam', 'main onward');
     git(dir, 'update-ref', 'refs/remotes/origin/main', 'HEAD');
     git(dir, 'checkout', '-q', split);
-    write(dir, { 'docs/gouden-pad.md': x(2500) });
+    write(dir, { 'docs/golden-path.md': x(2500) });
     git(dir, 'add', '-A');
     const r = readPath(dir, ['--json']);
     expect(r.status, r.stderr).toBe(0);
@@ -179,7 +179,7 @@ describe('meting-stuurt/AC-1: "let op" only against the base', { timeout: 60_000
   test.each([['--basis', 'does-not-exist-xyz'], ['--basis', '-x'], ['--basis=--upload-pack=touch pwn']])(
     'meting-stuurt/AC-1 invalid base %s: exit 1',
     (...args) => {
-      const r = readPath(repo({ 'docs/gouden-pad.md': x(10) }), args);
+      const r = readPath(repo({ 'docs/golden-path.md': x(10) }), args);
       expect(r.status).toBe(1);
       expect(r.stderr).toMatch(/leespad: (ongeldige|onbekende) ref/);
     },
@@ -197,7 +197,7 @@ describe('meting-stuurt/AC-3: notices in the summary of the CI job', { timeout: 
 
   test('meting-stuurt/AC-3 leespad writes its output against the base to $GITHUB_STEP_SUMMARY', () => {
     const file = summary();
-    const r = readPath(repo({ 'docs/gouden-pad.md': x(2000) }, { 'docs/gouden-pad.md': x(4000) }), [], {
+    const r = readPath(repo({ 'docs/golden-path.md': x(2000) }, { 'docs/golden-path.md': x(4000) }), [], {
       GITHUB_STEP_SUMMARY: file,
     });
     expect(r.status).toBe(0);
@@ -225,7 +225,7 @@ describe('meting-stuurt/AC-3: notices in the summary of the CI job', { timeout: 
   });
 
   test('meting-stuurt/AC-3 without $GITHUB_STEP_SUMMARY leespad writes no summary', () => {
-    const dir = repo({ 'docs/gouden-pad.md': x(10) });
+    const dir = repo({ 'docs/golden-path.md': x(10) });
     const r = readPath(dir, [], { GITHUB_STEP_SUMMARY: '' });
     expect(r.status).toBe(0);
     expect(git(dir, 'status', '--porcelain')).toBe('');

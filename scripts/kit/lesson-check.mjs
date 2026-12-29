@@ -361,7 +361,7 @@ async function main() {
   if (maintenance === null || maintenance.toLowerCase() !== repo.toLowerCase()) return;
   const g = readEvent(JSON.parse(readFileSync(env('GITHUB_EVENT_PATH'), 'utf8')), env('GITHUB_EVENT_NAME'));
   const check = toCheck(g);
-  const fields = readTemplate(readFileSync(path.join(ROOT, '.github/ISSUE_TEMPLATE/leerpunt.yml'), 'utf8'));
+  const fields = readTemplate(readFileSync(path.join(ROOT, '.github/ISSUE_TEMPLATE/lesson.yml'), 'utf8'));
   const errors = check.template ? checkBody(g.body, fields, g.number) : null;
   const verdict = check.close ? await closingVerdictFor(repo, g, lessonAccounts(gates)) : null;
   for (const step of stepsFor({ errors, verdict, reopened: check.reopened, fields })) await execute(repo, g, step);

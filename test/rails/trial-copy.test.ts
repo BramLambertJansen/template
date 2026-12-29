@@ -137,7 +137,7 @@ const longFolder = () => path.join(temporary(), 'a'.repeat(200), 'b'.repeat(200)
 
 /** The "How a run goes" section of the recipe; '' when the heading is gone. */
 function section(): string {
-  const text = read('docs/operations/gedragsbaseline.md').split('\n## How a run goes\n')[1] ?? '';
+  const text = read('docs/operations/behavior-baseline.md').split('\n## How a run goes\n')[1] ?? '';
   return text.split('\n## ')[0] ?? '';
 }
 

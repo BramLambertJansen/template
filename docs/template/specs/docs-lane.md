@@ -33,7 +33,7 @@ n/a — no external service.
 ## Copy the shape of
 
 - `scripts/kit/early-tests.mjs`: `changedPaths()` and the way it starts as a CLI.
-- `scripts/kit/base.mjs`: `vergelijkingsbasis()`, the comparison base.
+- `scripts/kit/base.mjs`: `comparisonBase()`, the comparison base.
 - `.github/workflows/ci.yml`: the pairs `gate-slow-part` and `gate-slow`, `new-resource-part` and `new-resource`.
 - `test/rails/ci-scan.test.ts`: running a `run` block of the workflow in the cage.
 
@@ -111,7 +111,7 @@ n/a — no external service.
 - Existing tests that fix the old shape of `ci.yml`: `test/rails/ci-in-parts.test.ts`, `test/rails/gate-slow-ci.test.ts`,
   `test/rails/early-tests-ci.test.ts` (the list of `needs`), `test/rails/ci-scan.test.ts` (where the job `secrets` ends),
   `test/scripts/github-ruleset.test.ts` (`docs-lane` is not required, `image (build)` is a part).
-- `docs/operations/testuitvoering.md`, `docs/operations/agent-doorloop.md`, the comments in `ci.yml`, a changelog fragment.
+- `docs/operations/running-tests.md`, `docs/operations/agent-walkthrough.md`, the comments in `ci.yml`, a changelog fragment.
 
 ## Out of scope
 

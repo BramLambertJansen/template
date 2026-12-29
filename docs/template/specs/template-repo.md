@@ -27,20 +27,20 @@ The only value in configuration, `onderhoud.repository`, is removed by `app:init
 
 ## Design
 
-- **Key.** `.claude/gates.json` gets `"template": { "repository": "<owner>/<repo>" }`, with the same form and the same regular expression as `onderhoud` (`onderhoudVan`, `rails/hooks/lib/role-gate.mjs:79`). The key is on its own line that does not border the onderhoud line: that line disappears in an app, and a change to a neighboring line would then give a conflict at every template update. `app:init` leaves it in place.
+- **Key.** `.claude/gates.json` gets `"template": { "repository": "<owner>/<repo>" }`, with the same form and the same regular expression as `onderhoud` (`maintenanceOf`, `rails/hooks/lib/role-gate.mjs:79`). The key is on its own line that does not border the onderhoud line: that line disappears in an app, and a change to a neighboring line would then give a conflict at every template update. `app:init` leaves it in place.
 - **Two meanings stay separate.** `onderhoud.repository` stays the marker "this is the template" where only its presence counts (`check-migrations.mjs` `isTemplate`, `run-trial.mjs`) and maintenance mode (R-ROLE-02); `template.repository` is the identity of the template, also in an app. A check that tests only for presence never switches to `template`, because then every app would pass for the template.
-- **Form.** `templateVan(found)` next to `onderhoudVan`, both in `rails/hooks/lib/path-table.mjs` (a module without the rest of the role gate, so that `check-core` and `app-init` load it separately; `rolhek.mjs` re-exports them): missing returns `undefined`, any other form throws. `loadConfig` sets `config.template` (`{ repository }` or `undefined`). `check-docs` checks the form (`docs:gates:template`), demands the key, and demands that `onderhoud.repository`, if present, equals `template.repository` (`docs:gates:template-onderhoud`).
+- **Form.** `templateOf(found)` next to `maintenanceOf`, both in `rails/hooks/lib/path-table.mjs` (a module without the rest of the role gate, so that `check-core` and `app-init` load it separately; `rolhek.mjs` re-exports them): missing returns `undefined`, any other form throws. `loadConfig` sets `config.template` (`{ repository }` or `undefined`). `check-docs` checks the form (`docs:gates:template`), demands the key, and demands that `onderhoud.repository`, if present, equals `template.repository` (`docs:gates:template-onderhoud`).
 - **Readers, each from a trusted source:**
   - Role gate, target of a lesson (`rolhek.mjs` at `leerpuntAfwijking`): `ctx.config.template?.repository`. In a hook the configuration comes from the anchor (`role-gate-context.mjs` `configuratie`). If the key is missing, every `gh issue create` of the main session is ask with the reason `template.repository ontbreekt in .claude/gates.json`.
   - Role gate, the notice for core UI (`rolhek.mjs` at `isCoreUiSource`): `ctx.authority?.repository` equal to `ctx.config.template?.repository`; missing counts as unequal.
   - *(withdrawn by ADR 0095)* `built-evidence.mjs` `approvedBefore`: the value from `authority.trusted('.claude/gates.json')` (anchor or `origin/main`, never the worktree, because it decides on an approval); missing or unreadable counts as "not the template".
   - `functional-ui.mjs` `functionalUiReason` has no caller (no code, no test); the function and its helpers `invalidUiPath` and `isUiSource`, used only there, are dropped, instead of extending a dead function.
   - `check-core.mjs`: first `isTemplateRepo` (onderhoud equal to `REPO`: the check is off, also without a valid `template` key); then the URL from the pure function `templateUrl(gatesJson)` → `https://github.com/<template.repository>.git`, on the `gates.json` the script already reads (in `guard.yml` the checkout of `BASE_SHA`). If the key is missing or wrong, the check is red with `✗ check-core: template.repository is missing or invalid in .claude/gates.json` and the annotation `::error title=check-core::template.repository is missing or invalid`. `isTemplateRepo` stays on `onderhoud`.
-  - One parser: `check-core.mjs`, `check-migrations.mjs`, `check-docs.mjs` and `app-init.mjs` use `templateVan` from `path-table.mjs` (directly or through `rolhek.mjs`).
+  - One parser: `check-core.mjs`, `check-migrations.mjs`, `check-docs.mjs` and `app-init.mjs` use `templateOf` from `path-table.mjs` (directly or through `rolhek.mjs`).
   - `check-migrations.mjs`: only when the template is really needed (an older added migration in an app, without a local `template/main`), it reads the URL from `git show origin/main:.claude/gates.json`, not from the worktree: the worktree comes from the PR. If the key is missing there, the check is red with the reason.
   - `app-init.mjs`: reads `template.repository` from the `gates.json` of the fresh copy. It removes the onderhoud line if it is exactly `"onderhoud": { "repository": "<template.repository>" },` (otherwise the existing error), and writes the provenance line of the README with that value. If the key is missing, `app:init` stops with `.claude/gates.json: template.repository is missing`.
 - **Gone:** `TEMPLATE_REPOSITORY` (`task-authority.mjs`) and the fixed `TEMPLATE_URL` (`check-core.mjs`). No literal template repo remains in `rails/` or `scripts/kit/`.
-- **Stays literal:** the allow rule `Bash(gh issue create --repo <repo> --label leerpunt *)` in `.claude/settings.json` (settings read no configuration); `test/rails/lesson-settings.test.ts` binds it to `template.repository`. The startup commands in `docs/nieuwe-app.md` and `START-NIEUWE-APP.md` run before there is a repo and stay literal.
+- **Stays literal:** the allow rule `Bash(gh issue create --repo <repo> --label leerpunt *)` in `.claude/settings.json` (settings read no configuration); `test/rails/lesson-settings.test.ts` binds it to `template.repository`. The startup commands in `docs/new-app.md` and `START-NEW-APP.md` run before there is a repo and stay literal.
 - **No network added, no node_modules added:** all readers use only `node:` imports and `JSON.parse`.
 
 ## Data changes (with grants)
@@ -57,7 +57,7 @@ n/a — no external service.
 
 ## Copy the shape of
 
-- `rails/hooks/lib/role-gate.mjs` `onderhoudVan` and `scripts/kit/check-docs.mjs` `onderhoudViolations` for `templateVan` and its check.
+- `rails/hooks/lib/role-gate.mjs` `maintenanceOf` and `scripts/kit/check-docs.mjs` `maintenanceViolations` for `templateOf` and its check.
 - `scripts/kit/check-migrations.mjs` for `git show origin/main:<bestand>` with a clear red message.
 
 ## Reuse and UX
@@ -72,7 +72,7 @@ No screens. Messages verbatim:
 
 ## Acceptance criteria
 
-- **template-repo/AC-1** — `templateVan`: missing returns `undefined`; `{ "repository": "a/b" }` returns `{ repository: 'a/b' }`; any other form (extra key, no text, no `owner/repo`) throws. `loadConfig` sets `config.template`. Test: `test/rails/template-repo.test.ts`
+- **template-repo/AC-1** — `templateOf`: missing returns `undefined`; `{ "repository": "a/b" }` returns `{ repository: 'a/b' }`; any other form (extra key, no text, no `owner/repo`) throws. `loadConfig` sets `config.template`. Test: `test/rails/template-repo.test.ts`
 - **template-repo/AC-2** — check-docs on `.claude/gates.json`: without `template` red (`is missing`); wrong form red; `onderhoud.repository` different from `template.repository` red; the real `gates.json` green. Test: `test/rails/template-repo.test.ts`
 - **template-repo/AC-3** — Role gate, main session, `gh issue create --repo <x> --label leerpunt …`: with `template.repository` = x and without `onderhoud` (an app) no ask; with another repo ask; without `template` ask with the reason from Reuse and UX. Test: `test/hooks/template-repo-role-gate.test.ts`
 - **template-repo/AC-4** — Role gate, core-UI notice: if origin equals `template.repository`, no question and no refusal, and the notice `<pad>: functional UI (ADR 0056): no prior decision; new behavior starts from a brief in the PR, a new component in the kit from a spec, a limited fix from neither (ADR 0128); the owner reviews it in the PR`; another origin or a missing key does not give the notice. Test: `test/hooks/template-repo-role-gate.test.ts`
@@ -99,7 +99,7 @@ No screens. Messages verbatim:
 - Risk work (the role gate and a trust boundary): separate tester; critical (`rails/hooks/**`, `.claude/gates.json`): the owner approves the PR.
 - Code: `rails/hooks/lib/role-gate.mjs`, `task-authority.mjs`, `built-evidence.mjs`, `functional-ui.mjs`; `scripts/kit/check-core.mjs`, `check-migrations.mjs`, `check-docs.mjs`, `app-init.mjs`.
 - Config: `.claude/gates.json` (`template`, `$comment`).
-- Docs: `docs/framework.md` R-ROLE-07, ADR 0040 (revision line: no fixed template URL anymore), spec `template-update` (`:27` the fetch comes from `template.repository` on `origin/main`; the recognition of the template stays `onderhoud`), spec `leerlus` (`:38`, `:98`: the lesson target in an app is `template.repository`), `docs/nieuwe-app.md` (a fork adjusts `template.repository` and the allow rule; `:482` `git remote add template` names the repo literally and stays a startup step), `docs/template-changelog.md` (with the "When updating" note from Edge cases).
+- Docs: `docs/framework.md` R-ROLE-07, ADR 0040 (revision line: no fixed template URL anymore), spec `template-update` (`:27` the fetch comes from `template.repository` on `origin/main`; the recognition of the template stays `onderhoud`), spec `leerlus` (`:38`, `:98`: the lesson target in an app is `template.repository`), `docs/new-app.md` (a fork adjusts `template.repository` and the allow rule; `:482` `git remote add template` names the repo literally and stays a startup step), `docs/template-changelog.md` (with the "When updating" note from Edge cases).
 - `.claude/skills/opleveren/SKILL.md` (withdrawn) names the lesson target in an app literally; the agent's sandbox cannot write `.claude/skills/`, so the owner adjusts that line (stated in the PR).
 - Notice text of AC-4 since ADR 0128: `rails/hooks/lib/role-gate.mjs`; existing tests that change are `test/hooks/functional-ui-role.test.ts` and `test/hooks/template-repo-role-gate.test.ts` (search: `git grep -n -F 'scope are judged in CI'`).
 - Existing tests (R-TEST-02, with the reason in the PR): `test/hooks/role-gate-lesson.test.ts`, `test/hooks/functional-ui-role.test.ts`, `test/rails/lesson-settings.test.ts` (the export disappears), `test/scripts/app-init.test.ts` (withdrawn) (the onderhoud line and the README line come from the configuration), and every test that runs check-docs or `app:init` on a fixture `gates.json` without `template` (among others `test/scripts/trial-base-fixture.ts`; `test/rails/fixtures/path-table/gates-30cc352.json` is a frozen fixture and stays, the test that runs check-docs on it then expects the message `template ontbreekt` in addition).
@@ -108,7 +108,7 @@ No screens. Messages verbatim:
 
 - The path-table extension of an app (spec `app-padtabel` (separate PR)).
 - `goedkeurders` in `.claude/gates.json` is changed in the app by `app:init`; that is the same kind of conflict at a template update, but one line that rarely changes. Follow-up if it pinches in the trial app.
-- Comments in `.github/workflows/guard.yml` and `leerpunt.yml` that name `onderhoud.repository` stay correct (those checks stay on `onderhoud`).
+- Comments in `.github/workflows/guard.yml` and `lesson.yml` that name `onderhoud.repository` stay correct (those checks stay on `onderhoud`).
 
 ## Test plan
 

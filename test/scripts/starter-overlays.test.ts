@@ -201,7 +201,7 @@ describe('starter overlays do not drift from the template', () => {
       ],
       [
         'the docker hint',
-        { source: dbGenerate, anchor: 'docs/operations/agent-doorloop.md', derive: deriveDbGenerateOverlay },
+        { source: dbGenerate, anchor: 'docs/operations/agent-walkthrough.md', derive: deriveDbGenerateOverlay },
       ],
       [
         'the hint of the failure message',

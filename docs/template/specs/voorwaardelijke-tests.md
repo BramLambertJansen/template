@@ -45,7 +45,7 @@ n/a — no UI. Existing messages stay: the role gate gives `skip a test only wit
 
 ## Acceptance criteria
 
-- **voorwaardelijke-tests/AC-1** — `telTests(bron, pad)` returns, besides `cases` and `skips`, also `voorwaardelijk`:
+- **voorwaardelijke-tests/AC-1** — `telTests(bron, pad)` returns, besides `cases` and `skips`, also `conditional`:
   the number of test cases (as `cases` counts them) that are registered conditionally. A case is conditional if its call:
   (a) is inside a block that follows `if (…)`, `else`, `switch (…)` or `catch (…)`/`catch`, also nested; without braces
   (`if (c) test(…)`) only the one chain that directly follows counts. Loops (`for`, `while`, `do`, `forEach`) and `try`/`finally`
@@ -53,16 +53,16 @@ n/a — no UI. Existing messages stay: the role gate gives `skip a test only wit
   ternary: then every case within that chain counts, also within `ok && describe('s', () => { … })`; or (c) stands lexically after a `return`
   or `throw` in the same or an enclosing function, as long as that `return`/`throw` is not in a nested function that is already
   closed. A function boundary is every `{` that does not follow one of the control forms from (a), `try`, `finally` or a
-  loop; so `function f(): number { return 1 }` is also a function of its own. The pass uses `haakjesParen` and looking back over the
-  tokens, not only `naControle` (which does not know `switch` and `catch`). Test: `test/hooks/test-counter.test.ts`
-- **voorwaardelijke-tests/AC-2** — `test`, `it`, `describe` or `suite` as a value counts as one `voorwaardelijk` per place:
+  loop; so `function f(): number { return 1 }` is also a function of its own. The pass uses `parensParen` and looking back over the
+  tokens, not only `afterCheck` (which does not know `switch` and `catch`). Test: `test/hooks/test-counter.test.ts`
+- **voorwaardelijke-tests/AC-2** — `test`, `it`, `describe` or `suite` as a value counts as one `conditional` per place:
   not followed by `.`, `(`, `<…>(` or a tagged template, and not after `.` (property). Excluded, each with its own test:
   a name directly after `const`, `let`, `var`, `function`, `typeof`, `export`, `import`, `as`, `of`, `in` or in an
   import list; a name followed by `=>` or `=` (not `==`/`===`); a name followed by `:` if the token before it is `(`, `,` or `{`
   (parameter annotation or object key; after `?` it does count); and a name within the parameter list of an arrow function
   (`(it) => it.id`). So `const t = ok ? test : test.skip` and `[test, it].forEach(…)` fall under it, but
   `for (const test of rows)` and `export const test = base.extend(…)` do not. Test: `test/hooks/test-counter.test.ts`
-- **voorwaardelijke-tests/AC-3** — `testChangeRisk(before, after, file)` returns `'skip'` if `voorwaardelijk` in `after`
+- **voorwaardelijke-tests/AC-3** — `testChangeRisk(before, after, file)` returns `'skip'` if `conditional` in `after`
   is greater than in `before`, with the same precedence as now: first skips, then conditional, then `removed`. Only an increase
   counts, and only if `before` already had at least one case (`cases > 0`): existing conditional tests stay untouched
   as long as their number does not increase, and a new test file (`before` empty, as `functional-ui-status.mjs` checks an added
@@ -71,7 +71,7 @@ n/a — no UI. Existing messages stay: the role gate gives `skip a test only wit
   registers no test and changes nothing. A `describe` or `test` within a conditional block counts every case within it
   as conditional, even if the innermost calls are themselves unconditional. Test: `test/hooks/test-counter.test.ts`
 - **voorwaardelijke-tests/AC-5** — Non-script files (pgTAP) keep the existing heuristic (`SQL_SKIP`/`SQL_CASES`);
-  `voorwaardelijk` is 0 there. Test: `test/hooks/test-counter.test.ts`
+  `conditional` is 0 there. Test: `test/hooks/test-counter.test.ts`
 
 ## Edge cases
 
@@ -111,7 +111,7 @@ from outside (the lexer counts those lists separately). Both limits go into the 
 ## Test plan
 
 Table tests in `test/hooks/test-counter.test.ts`: per form from AC-1 (a, b, c), AC-2 and the edge cases a pair
-`before`/`after` with the expected result of `testChangeRisk`, plus `telTests(…).voorwaardelijk` on separate sources, also in
+`before`/`after` with the expected result of `testChangeRisk`, plus `telTests(…).conditional` on separate sources, also in
 `.tsx` with JSX and in template literals. A positive check (existing conditional case stays `null`) and a
 Write payload through `decide` in the role gate with an existing test file (`if` around it → gate). Every negative test fails on
 the current code (R-PRIN-04); the reproduction from #410 and the `if` variant from `docs/operations/review-checklists.md:21` are

@@ -170,7 +170,7 @@ Build in one PR with this spec (R-WORK-18):
   vak: 'patronen' }` with the usage sentence.
 - `e2e/step-form.spec.ts` — new; AC-15 to AC-17 at 375/1280 px, light/dark, axe, against the real local stack.
 - `src/core/web/ui/wizard-busy.test.tsx`, `src/web/features/design-system/wizard-example-busy.test.tsx` and `e2e/step-form-long-title.spec.ts` — new; double submit and long title (AC-6, AC-15, AC-17).
-- `docs/ui-stappenformulier.md` — new user documentation (contract, guard composition, AC → test).
+- `docs/ui-step-form.md` — new user documentation (contract, guard composition, AC → test).
 - `docs/design-system-catalogue.md` — one line for the example; `docs/README.md` — link to the user doc.
 
 Checks the build touches: `pnpm check:catalog`, `component-index.test.tsx`, word list test, lint (R-UI-04/R-UI-05,

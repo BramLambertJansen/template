@@ -31,7 +31,7 @@ n/a — no external service.
 - `eslint.config.js` — rails `fetch` and `kooi`: `restrict()`, name in `ruleNames`, `fromModule` for imports, `WEB` and
   `TESTS` as scope and exclusion.
 - `test/rails/eslint-web.test.ts` — fixtures as `{ name, file, code, rule }` via `railsIn`.
-- `scripts/kit/conflictmarkers.mjs` — check in the channel `strikt` of `scripts/kit/ratchet.mjs`: `Violation[]` with
+- `scripts/kit/conflictmarkers.mjs` — check in the channel `strict` of `scripts/kit/ratchet.mjs`: `Violation[]` with
   `key` and `message`; `pgtap-vorm` has no CLI entry of its own, the ratchet runs it.
 - `test/rails/check-secdef.test.ts` — per violation a fixture that fails, plus a good one.
 
@@ -127,9 +127,9 @@ Lint fixtures in `test/rails/eslint-route.test.ts`; per fixture the set of rail 
 
 - `eslint.config.js`: three names in `ruleNames` (`route-guard`, `router`, `web-globaal`) and three `restrict()` blocks;
   voorReview path, owner decision. Regex in a selector without `/` (esquery): `[/]` or `[.]`.
-- `scripts/kit/check-policies.mjs`: export `pgTapVormViolations(root)` next to `pgTapBronnen`, with the file name per source;
-  `scripts/kit/ratchet.mjs`: `pgtap-vorm` in `strikt`.
-- `scripts/kit/gates.mjs` (besluit-pr path, ADR 0090): `bewaakt` of `ratchet`
+- `scripts/kit/check-policies.mjs`: export `pgTapFormViolations(root)` next to `pgTapSources`, with the file name per source;
+  `scripts/kit/ratchet.mjs`: `pgtap-vorm` in `strict`.
+- `scripts/kit/gates.mjs` (besluit-pr path, ADR 0090): `guarded` of `ratchet`
   ends with "… en elk pgTAP-bestand in db/tests in de vorm van R-TEST-05".
 - `docs/framework.md` and the mirrors `.claude/rules/web.md` and `.claude/rules/database.md` (word for word equal):
   - R-WEB-01: after "…`isMobile`" comes "(lint rules rails/route-guard, rails/router, rails/web-globaal)", without backticks: check-docs reads an
@@ -150,7 +150,7 @@ roadmap item; shortening the `AGENTS.md` rule "No global store …" (its own top
 - Unit `test/rails/eslint-route.test.ts`: AC-1 to AC-9 as `test.each`, per message one fixture that tests the literal
   text.
 - Unit `test/rails/pgtap-form.test.ts`: AC-10 and AC-11 per fixture; AC-12 with the pure function in a temporary root and
-  `pgtap-vorm` in `strikt` of `ratchet.mjs`.
+  `pgtap-vorm` in `strict` of `ratchet.mjs`.
 - Regression: AC-13 with `pnpm lint` and `pnpm ratchet`. No database needed.
 
 ## Open questions

@@ -50,9 +50,9 @@ report of the owner's session, 20 November 2026.
 | R1 | "Running pnpm/Git outside the sandbox" is a rejected alternative; the existing runner exceptions are preserved. | ADR 0061, Alternatives and point 5 |
 | R2 | The test compares `sandbox.excludedCommands` with a recorded list. | `test/rails/claude-sandbox-workflow.test.ts:60`, `test/rails/fixtures/claude-sandbox-workflow/boundaries.json` |
 | R3 | Of the `mcp__` tools the role gate lets through only the names from `mcpLezen`; every other one is a question (main session) or a refusal (subagent), except following a PR and its own check-in (main session, ADR 0125). | `rails/hooks/lib/role-gate.mjs:517` |
-| R4 | The run-through and the allow rules use `gh pr create`, `gh pr view`, `gh pr list`, `gh pr diff` and `gh pr checks`. | `.claude/settings.json`, `docs/operations/agent-doorloop.md` |
+| R4 | The run-through and the allow rules use `gh pr create`, `gh pr view`, `gh pr list`, `gh pr diff` and `gh pr checks`. | `.claude/settings.json`, `docs/operations/agent-walkthrough.md` |
 | R5 | `pnpm pr:verify` reads GitHub with `gh api <endpoint>` and runs code from the worktree (`scripts/`). | `scripts/kit/github-evidence.mjs:29` |
-| R6 | `Bash(gh api *merge*)` is in `deny`; the role gate also refuses the word `merge` next to `gh` or `/pulls/` (deliberate false report). A command with the word "mergen" in the PR text was refused with `Permission to use Bash with command … has been denied`, without a rule or reason. Which of the two it was has not been reported. | `.claude/settings.json`; `docs/operations/agent-doorloop.md`, "Ordinary commits, pushes and PR creation in Claude Code"; report of the session |
+| R6 | `Bash(gh api *merge*)` is in `deny`; the role gate also refuses the word `merge` next to `gh` or `/pulls/` (deliberate false report). A command with the word "mergen" in the PR text was refused with `Permission to use Bash with command … has been denied`, without a rule or reason. Which of the two it was has not been reported. | `.claude/settings.json`; `docs/operations/agent-walkthrough.md`, "Ordinary commits, pushes and PR creation in Claude Code"; report of the session |
 | R7 | The seven existing runner exceptions are all in `ask`; R-TOOL-02 and ADR 0044 point 5 let only those run outside the sandbox, "each after approval". `git commit *`, `git push origin HEAD` and `pnpm pr:verify *` are in `allow`. | `docs/framework.md` (R-TOOL-02), ADR 0044 point 5, `.claude/settings.json` |
 | R8 | ADR 0084 rejects "`pr:verify` in `sandbox.excludedCommands`": then code from the worktree runs outside the sandbox. An excludedCommand protects only the role gate beforehand (ADR 0082 point 4). | ADR 0084, Alternatives; ADR 0082 point 4 |
 | R9 | MCP write actions are forbidden, with one exception: the lesson issue in the cloud. | ADR 0078 point 4; R-SEC-09, R-ROLE-12 |
@@ -146,7 +146,7 @@ No UI and no new visible text.
 4. **Reading goes via `gh api` and `pnpm pr:verify`** (F8, F11). `mcpLezen` stays empty: the MCP read tools are then not needed.
 5. **The documentation says what has been measured.** `docs/ENVIRONMENT.md`: `gh` on GraphQL does not work in the cloud, the route
    for commit, push, PR and evidence, the level "Limited" next to "Trusted", and the choice of the environment at startup
-   (M5); the sentence "Geen nieuwe runneruitzondering" disappears. `docs/operations/agent-doorloop.md`: the cloud variant of
+   (M5); the sentence "Geen nieuwe runneruitzondering" disappears. `docs/operations/agent-walkthrough.md`: the cloud variant of
    PR creation. `docs/template/specs/claude-sandbox-werkstraat.md` stays built and unchanged; this spec supplements it.
 6. **The existing test changes along** (R-TEST-02): the test "only existing runner exceptions" in
    `test/rails/claude-sandbox-workflow.test.ts` gets a name that mentions the cloud route, and
@@ -165,7 +165,7 @@ No UI and no new visible text.
 - **cloud-pr-route/AC-3** — `docs/ENVIRONMENT.md` names under "Problemen" the 401 of `gh` inside the sandbox and the 403 on
   GraphQL with their literal text, describes the route for commit, push, PR and evidence in the cloud, and no longer contains the
   sentence "Geen nieuwe runneruitzondering". Test: `test/docs/cloud-pr-route.test.ts`
-- **cloud-pr-route/AC-4** — `docs/operations/agent-doorloop.md` names `mcp__github__create_pull_request` as the cloud
+- **cloud-pr-route/AC-4** — `docs/operations/agent-walkthrough.md` names `mcp__github__create_pull_request` as the cloud
   fallback for a PR (first route: `pnpm pr:create`, spec github-route), and R-SEC-09 and R-ROLE-12 in `docs/framework.md` name creating a PR in the cloud next to the
   lesson issue. Test: `test/docs/cloud-pr-route.test.ts`
 

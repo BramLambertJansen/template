@@ -7,7 +7,7 @@ namespace: skill-trial
 
 ## Goal
 
-One recipe, `docs/operations/gedragsbaseline.md`, says how a new or changed skill is tried and how a text fix for a lesson is proved, with one command that starts a run
+One recipe, `docs/operations/behavior-baseline.md`, says how a new or changed skill is tried and how a text fix for a lesson is proved, with one command that starts a run
 (ticket 74 part 2, `docs/plans/backlog/skills-plugin.md` §6, plan D53). Ultra: it changes what counts as proof, [ADR 0107](../adr/0107-gedragsbaseline-voor-tekstwijzigingen.md).
 
 ## Roles and who sees what
@@ -123,7 +123,7 @@ shows that its text works, not that it loads on its path. A refused command (a c
 
 - **skill-trial/AC-1** — Given the real repository, when `plan()` of the assembly runs, then `plugins/evals/` holds at least one `tasks.md` and no path in `copy` or `overlay` (source or
   target) starts with `plugins/evals/`, so the tasks never ship with the starter. Test: `test/rails/skill-trial.test.ts`
-- **skill-trial/AC-2** — Given `.claude/gates.json`, when `padNiveau()` reads `plugins/evals/x/tasks.md` and every tracked file under `plugins/evals/`, then `besluit` is not `agent`. On a small made-up configuration
+- **skill-trial/AC-2** — Given `.claude/gates.json`, when `pathLevel()` reads `plugins/evals/x/tasks.md` and every tracked file under `plugins/evals/`, then `besluit` is not `agent`. On a small made-up configuration
   with the row `"plugins/**": { "besluit": "agent" }` it is, so the test can fail. Test: `test/rails/skill-trial.test.ts`
 - **skill-trial/AC-3** — Given the recipe, when its code blocks are read, then exactly one line holds `claude -p`. It starts with `env -C <copy> claude -p`, so that folder and run stay together. That line has `--max-budget-usd` with a number,
   `--strict-mcp-config`, `--setting-sources project`, `--permission-mode acceptEdits` and a `--disallowedTools` with `git push` and `gh`, it has no `bypassPermissions` or `--dangerously-skip-permissions`, and `decide()` does not refuse it for
@@ -147,7 +147,7 @@ The line form in the PR template, in `opleveren` and in the recipe is `gedragsba
 
 **What states the old numbers or the old form, and changes in the build PR**
 
-- `docs/operations/gedragsbaseline.md`: rewritten in the two parts above; the task text between `<<<` and `>>>` stays as it is.
+- `docs/operations/behavior-baseline.md`: rewritten in the two parts above; the task text between `<<<` and `>>>` stays as it is.
 - `.github/pull_request_template.md:58` and `:60`: the new line form, and "one line per run" instead of "six run lines".
 - `.claude/skills/opleveren/SKILL.md:208` (withdrawn): the new line form. The main session edits it, with the owner's approval.
 - `docs/template/specs/gedragsbaseline.md`: changed with this spec. `docs/template/specs/leerlus-bewijs.md:69`: the new line form (main session or architect).
@@ -165,7 +165,7 @@ The line form in the PR template, in `opleveren` and in the recipe is `gedragsba
 
 **Existing tests (R-TEST-02, reason in the PR)**
 
-- `test/rails/behavior-baseline.test.ts:28`: `REGEL_BASELINE` gets the new form; the recipe joins the texts that must hold it; the old form is absent in all three. Reason: ADR 0107 revised.
+- `test/rails/behavior-baseline.test.ts:28`: `LINE_BASELINE` gets the new form; the recipe joins the texts that must hold it; the old form is absent in all three. Reason: ADR 0107 revised.
 - `test/scripts/english-strings-z.test.ts` (withdrawn): sample values for the new placeholders `<n>` and `<b>`. Same reason.
 - No change: `test/rails/leerpunt-bewijs-weg.test.ts:122` (withdrawn) to `:124`, `test/rails/learning-loop-revised.test.ts`, `test/rails/deliver-skill-text.test.ts`, `test/scripts/lesson-check.test.ts`,
   `test/docs/english-docs-specs-j.test.ts` (withdrawn) (`gedragsbaseline` keeps AC-6 and AC-7 built and AC-1 to AC-5 withdrawn), `test/docs/english-docs-adr-e.test.ts` (withdrawn) and

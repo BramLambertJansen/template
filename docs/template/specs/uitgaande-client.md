@@ -221,7 +221,7 @@ Against the fake partner; "no call" means that its counter stays 0.
   - §6: "**R-SEC-10** Partner errors go outside only as `UPSTREAM_INVALID` (502), `UPSTREAM_UNAVAILABLE` (503) or
     `UPSTREAM_TIMEOUT` (504); never text, status or body of the partner in the response; in the log only the HTTP status, never
     text or body (0077)"
-- `docs/gouden-pad.md`, "Transaction boundary in the spec": one sentence that the client refuses in the `withUser` of a route or via `guardWithUser`, and in `afterCommit`.
+- `docs/golden-path.md`, "Transaction boundary in the spec": one sentence that the client refuses in the `withUser` of a route or via `guardWithUser`, and in `afterCommit`.
 - `docs/roadmap.md` ST-15: do not tick off; from "Rulebook requirements" go error codes, fake partner and the ban for `withUser`
   and `afterCommit` (R-DOC-10); the lint rules against network outside the client and `withJob` stay.
 - ST-03: the runner wraps `withJob` the same way and passes its run ID as `requestId`.

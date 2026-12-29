@@ -243,7 +243,7 @@ describe('nieuwe-app-script/AC-12: preflight', () => {
     expect(stepStatus(result, 'os')).toBe('fout');
     expect(r.stdout).toContain('✗ operating system not supported: ');
     expect(r.stdout).toContain(contains);
-    expect(r.stdout).toContain('→ this setup supports Ubuntu 24.04 and 26.04 (START-NIEUWE-APP.md)');
+    expect(r.stdout).toContain('→ this setup supports Ubuntu 24.04 and 26.04 (START-NEW-APP.md)');
   });
 
   test.each(['24.04', '26.04'])('nieuwe-app-script/AC-12 os is ok with Ubuntu %s', (version) => {
@@ -334,7 +334,7 @@ describe('nieuwe-app-script/AC-12: preflight', () => {
   });
 
   describe('outside a repo', () => {
-    // The real script with HOME in the fixture: next to it stands no START-NIEUWE-APP.md, so ~/setup counts.
+    // The real script with HOME in the fixture: next to it stands no START-NEW-APP.md, so ~/setup counts.
     const inSetup = (start: string | null): Fixture => {
       const fx = fixture({
         gh: (db) => ({
@@ -347,13 +347,13 @@ describe('nieuwe-app-script/AC-12: preflight', () => {
         }),
       });
       mkdirSync(path.join(fx.home, 'setup'));
-      if (start !== null) writeFileSync(path.join(fx.home, 'setup', 'START-NIEUWE-APP.md'), start);
+      if (start !== null) writeFileSync(path.join(fx.home, 'setup', 'START-NEW-APP.md'), start);
       return fx;
     };
     const run = (fx: Fixture) => runApp(fx, ['preflight'], { cwd: path.join(fx.home, 'setup') });
-    const LINK = 'curl -fsSL https://raw.githubusercontent.com/owner/template/main/docs/nieuwe-app.md\n';
+    const LINK = 'curl -fsSL https://raw.githubusercontent.com/owner/template/main/docs/new-app.md\n';
 
-    test('nieuwe-app-script/AC-12 outside a repo preflight checks the repo in "You start a new application from [owner/repo]" of START-NIEUWE-APP.md, not that of the download links', () => {
+    test('nieuwe-app-script/AC-12 outside a repo preflight checks the repo in "You start a new application from [owner/repo]" of START-NEW-APP.md, not that of the download links', () => {
       const r = run(
         inSetup(
           `# Start\n\n${LINK}\nYou start a new application from [owner/starter](https://github.com/owner/starter).\n`,
@@ -361,18 +361,18 @@ describe('nieuwe-app-script/AC-12: preflight', () => {
       );
       expect(r.status, r.out).toBe(0);
       expect(r.stdout).toContain('✓ owner/starter is a template repo');
-      const real = readFileSync(path.join(ROOT, 'START-NIEUWE-APP.md'), 'utf8');
+      const real = readFileSync(path.join(ROOT, 'START-NEW-APP.md'), 'utf8');
       expect(run(inSetup(real)).stdout).toContain('BramLambertJansen/app-starter');
     });
 
-    test('nieuwe-app-script/AC-12 outside a repo preflight fails without START-NIEUWE-APP.md and with one that lacks that sentence', () => {
+    test('nieuwe-app-script/AC-12 outside a repo preflight fails without START-NEW-APP.md and with one that lacks that sentence', () => {
       for (const start of [null, `# Start\n\n${LINK}`]) {
         const r = run(inSetup(start));
         expect(r.status, r.out).toBe(1);
         expect(r.stdout).toContain(
-          '✗ starter unknown: no .claude/gates.json, and no START-NIEUWE-APP.md next to the script that names the starter',
+          '✗ starter unknown: no .claude/gates.json, and no START-NEW-APP.md next to the script that names the starter',
         );
-        expect(r.stdout).toContain('→ run preflight from ~/setup (START-NIEUWE-APP.md, step 6) or from the app repo');
+        expect(r.stdout).toContain('→ run preflight from ~/setup (START-NEW-APP.md, step 6) or from the app repo');
       }
     });
   });

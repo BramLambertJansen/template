@@ -42,18 +42,18 @@ n/a — no external service; the routine reads GitHub Actions with `gh api`, rea
 
 ## Copy the shape of
 
-n/a for `docs/gouden-pad.md` (no resource); rails work follows existing shapes:
+n/a for `docs/golden-path.md` (no resource); rails work follows existing shapes:
 
-- `scripts/kit/lesson.mjs` — `toetsBody` and `regelFout` each get one branch; `leesLeerpuntSectie` and the type `Regel`
+- `scripts/kit/lesson.mjs` — `checkBody` and `regelFout` each get one branch; `readLessonSection` and the type `Regel`
   get a field `meting` (the same parser, one shape added)
 - `scripts/kit/diff-guard.mjs` — the reason `leerpunt zonder test` for agent merge `nee` is reused
 
 ## Reuse and UX
 
-- Existing parts: issue form `leerpunt.yml`, `leerpunt-check`, `leerpunt-bewijs` (removed since, spec leerpunt-bewijs-weg),
+- Existing parts: issue form `lesson.yml`, `leerpunt-check`, `leerpunt-bewijs` (removed since, spec leerpunt-bewijs-weg),
   `pr-merge.mjs`. No new workflow, permission or dependency.
 - New option in `Proposed place`, verbatim and first: `Remove or simplify`. In code its own constant
-  (`PLEK_SCHRAPPEN`), not in `LADDER`; the options of the template are `[PLEK_SCHRAPPEN, ...LADDER]`.
+  (`DROP_SPOT`), not in `LADDER`; the options of the template are `[DROP_SPOT, ...LADDER]`.
 - New field after `Proposed place`, not mandatory in the form (GitHub has no conditionally mandatory field),
   label verbatim `Rationale`, description verbatim:
   `Only with Remove or simplify, and then mandatory. Three lines - Metrics: now and expected, each a number or unknown with a reason, and the source. Takeover: which risk the piece covers and what covers it afterwards, or why it is gone. Fallback: the signal that it was wrong and how to go back. No app code, app data or secrets.`
@@ -70,19 +70,19 @@ n/a for `docs/gouden-pad.md` (no resource); rails work follows existing shapes:
 
 ## Acceptance criteria
 
-- **leerlus-herzien/AC-1** — `leerpunt.yml` has `Remove or simplify` as the first option in `Proposed place`,
-  followed by the six steps unchanged; `LADDER` stays six steps, `PLEK_SCHRAPPEN` is its own constant. After `Proposed
+- **leerlus-herzien/AC-1** — `lesson.yml` has `Remove or simplify` as the first option in `Proposed place`,
+  followed by the six steps unchanged; `LADDER` stays six steps, `DROP_SPOT` is its own constant. After `Proposed
   place` comes the field `onderbouwing` (textarea, label `Rationale`, not mandatory) with the description from "Reuse and
-  UX". The tests of leerlus/AC-1 and AC-2 (`VELDEN`, "exactly the seven fields") go to eight fields; the safeguard stays: any
+  UX". The tests of leerlus/AC-1 and AC-2 (`FIELDS`, "exactly the seven fields") go to eight fields; the safeguard stays: any
   other extra field makes the test fail, and the description of `onderbouwing` excludes app code, app data and secrets.
   Test: `test/rails/lesson-template.test.ts`
-- **leerlus-herzien/AC-2** — For place `Remove or simplify`, `toetsBody` gives an error per missing or empty part
+- **leerlus-herzien/AC-2** — For place `Remove or simplify`, `checkBody` gives an error per missing or empty part
   `rationale missing: <deel>` for the parts `Meting`, `Overname` and `Terugval` (in that order). A part counts as
   present if a line in the field starts with `<deel>:` (same case, optionally after `- ` or `**`) and is not empty after
-  that. The order check of `toetsBody` also applies to this field when it is present. For another place the field may be missing, be empty or contain `_No response_`. Table test: all three present (no
+  that. The order check of `checkBody` also applies to this field when it is present. For another place the field may be missing, be empty or contain `_No response_`. Table test: all three present (no
   error), each part removed separately, field empty, another place with an empty field (no error).
   Test: `test/scripts/learning-loop-revised.test.ts`
-- **leerlus-herzien/AC-3** — Withdrawn by ADR 0078 (revision of 2026-12-22: the job `leerpunt-bewijs` is removed, spec leerpunt-bewijs-weg). Was: `leesLeerpuntSectie` reads `bewijs meting: <tekst>` as a measurement. For
+- **leerlus-herzien/AC-3** — Withdrawn by ADR 0078 (revision of 2026-12-22: the job `leerpunt-bewijs` is removed, spec leerpunt-bewijs-weg). Was: `readLessonSection` reads `bewijs meting: <tekst>` as a measurement. For
   `step Remove or simplify`, `regelFout` gives null only if the evidence is a measurement of the shape `<before> → <after> (<source>)` (also
   `->`), where `<before>` and `<after>` each start with a digit and `<source>` is not empty; `onbekend`, a test path or
   `geen test:` for this step is red, and so is a measurement for another step. Besides the labels, the preparatory workflow step of
@@ -91,13 +91,13 @@ n/a for `docs/gouden-pad.md` (no resource); rails work follows existing shapes:
   no test for a measurement. Table test per case. Test: `test/scripts/learning-loop-revised.test.ts`
 - **leerlus-herzien/AC-4** — Withdrawn by ADR 0078 (revision of 2026-12-22: the job `leerpunt-bewijs` is removed, spec leerpunt-bewijs-weg). Was: A line with `bewijs meting:` gives agent merge `nee` with reason `leerpunt zonder test`, in the
   diff guard and in `pr-merge.mjs` when merging (the same parser, as in leerlus-bewijs AC-4); `bewijsPlan` then also sets
-  `zonderTest`. Withdrawn for the diff guard and the merge script by ADR 0089 point 5 (ADR 0078 Revised #696): the owner
-  merges by agreement. The field `zonderTest` was removed afterwards (lesson #737): nothing outside the tests read it anymore.
+  `withoutTest`. Withdrawn for the diff guard and the merge script by ADR 0089 point 5 (ADR 0078 Revised #696): the owner
+  merges by agreement. The field `withoutTest` was removed afterwards (lesson #737): nothing outside the tests read it anymore.
   Test: `test/scripts/learning-loop-revised.test.ts`
-- **leerlus-herzien/AC-5** — `sluitOordeel` counts a merged PR with a line `bewijs meting:` for that number as evidence
+- **leerlus-herzien/AC-5** — `closingVerdict` counts a merged PR with a line `bewijs meting:` for that number as evidence
   (already true on the base; regression test). Test: `test/scripts/learning-loop-revised.test.ts`
 - **leerlus-herzien/AC-6** — Step 8 of the skill `opleveren` names the signal from ADR 0081 point 4 with the signal moments, with the place `Remove or simplify`: a step, check, hook or
-  instruction that cost much without catching anything, or code that could be much shorter or faster with equal behaviour. In `.github/ISSUE_TEMPLATE/leerpunt.yml` `Proposed place` has the option
+  instruction that cost much without catching anything, or code that could be much shorter or faster with equal behaviour. In `.github/ISSUE_TEMPLATE/lesson.yml` `Proposed place` has the option
   `Remove or simplify`, `Rationale` follows directly after it and its description names `Metrics:`, `Takeover:` and `Fallback:`; the line shape `evidence metrics:` is in the PR template (changed by
   retro/AC-14: until then in a CLI block and at `## Lesson` in step 8). `.github/pull_request_template.md` keeps the existing line and gets the line shape from "Reuse and UX"
   as an extra line. `.claude/agents/reviewer.md` says that the reviewer may report such a part with place "Remove or simplify".
@@ -117,10 +117,10 @@ n/a for `docs/gouden-pad.md` (no resource); rails work follows existing shapes:
 
 ## Also affects
 
-- Changed: `.github/ISSUE_TEMPLATE/leerpunt.yml`, `scripts/kit/lesson.mjs`, `.claude/skills/opleveren/SKILL.md` (withdrawn),
-  `.claude/agents/reviewer.md`, `.github/pull_request_template.md`, `docs/operations/leerpunten-voorsorteren.md`.
+- Changed: `.github/ISSUE_TEMPLATE/lesson.yml`, `scripts/kit/lesson.mjs`, `.claude/skills/opleveren/SKILL.md` (withdrawn),
+  `.claude/agents/reviewer.md`, `.github/pull_request_template.md`, `docs/operations/presorting-lessons.md`.
 - `scripts/kit/leerpunt-bewijs.mjs` (withdrawn) (the preparation fetches the issue body, AC-3).
-- Existing tests that read fields, ladder or line shape verbatim change: `VELDEN`, `LADDER` and the tests on "seven
+- Existing tests that read fields, ladder or line shape verbatim change: `FIELDS`, `LADDER` and the tests on "seven
   fields" in `test/rails/lesson-template.test.ts`, the closing step (sentence test, becomes a structure test per R-TEST-02) and the CLI block in `test/rails/deliver-skill-text.test.ts`. The
   merge of this decision PR is the owner approval for that (R-TEST-02), with the reason in the build PR.
 - Spec `leerlus` AC-1 and AC-2 change through ADR 0081 (eight fields); the text follows after the build of ADR 0080 (see ADR 0081,

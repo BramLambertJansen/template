@@ -66,8 +66,8 @@ each, because every shared skill loads it whole. Rule ids and `facts.mjs` only i
 | `## Pull request` | The body file of the skill `deliver`. The plan card goes at the end of `## In plain words`, in a `text` block: elsewhere its route line makes `pnpm pr:merge` refuse. The route followed is the `Route:` line under `## What and why` | No PR template: the plan card is a section of its own in the PR body file, and the PR states the route |
 | `## Issues` | No command: a write to GitHub goes only through a kit script (ADR 0120); the list of the skill `plan` goes in a file | The `gh api` command that files one issue, title and body from files, without a label, and the read-only search for an open one |
 | `## Landing` | R-REPO-01 | "Merging" in `CLAUDE.kit.md` |
-| `## Red CI` (skill `debug`) | `pnpm pr:log <nr>`; refused or not complete: the rows for red jobs on `docs/operations/recepten.md` | No script: the check runs of the commit, then the log of the red job through `gh api` in a file, read around `##[error]` |
-| `## Conflicts` (skill `merge-conflicts`) | "Conflicts with `main`" on `docs/operations/recepten.md`: the forms, a path the sandbox cannot write, the lockfile and the schema files | "Merge conflicts" in `docs/gouden-pad.md`: the same forms, and where the guard asks or refuses |
+| `## Red CI` (skill `debug`) | `pnpm pr:log <nr>`; refused or not complete: the rows for red jobs on `docs/operations/recipes.md` | No script: the check runs of the commit, then the log of the red job through `gh api` in a file, read around `##[error]` |
+| `## Conflicts` (skill `merge-conflicts`) | "Conflicts with `main`" on `docs/operations/recipes.md`: the forms, a path the sandbox cannot write, the lockfile and the schema files | "Merge conflicts" in `docs/golden-path.md`: the same forms, and where the guard asks or refuses |
 
 ### Where the text of `intake` goes (binding; what is not here is equal today and stays)
 
@@ -102,7 +102,7 @@ each, because every shared skill loads it whole. Rule ids and `facts.mjs` only i
   under it, and each file is at most 2048 bytes. Test: `test/rails/shared-skills.test.ts`
 - **shared-skills/AC-6** — The skill names that stand in both `.claude/skills/` and `starter/.claude/skills/` are exactly `spec`: it stays two files.
   Test: `test/rails/shared-skills.test.ts`
-- **shared-skills/AC-7** — `receptRolhekViolations()` reports a command in `.claude/repo.md` that the role gate refuses (`git push -u origin HEAD`), as it does in a `SKILL.md`: commands
+- **shared-skills/AC-7** — `recipeRoleGateViolations()` reports a command in `.claude/repo.md` that the role gate refuses (`git push -u origin HEAD`), as it does in a `SKILL.md`: commands
   that move from a skill to the repo file stay in this check. Test: `test/rails/shared-skills.test.ts`
 
 ## Edge cases
@@ -121,7 +121,7 @@ each, because every shared skill loads it whole. Rule ids and `facts.mjs` only i
 - **Rights:** `intake` loses its `allowed-tools` and gets nothing back. `facts.mjs` stays allowed in `.claude/settings.json:136` and `:137`.
   The main session edits the skill with Edit, after the owner's approval. The Bash sandbox shields `.claude/skills/`, not `.claude/repo.md` (`docs/ENVIRONMENT.md:190`): the repo file only
   points to the rules on landing and stopping, which stay where they are, and its path stays with the owner.
-- **Recipe check:** `INSTRUCTIES` in `scripts/kit/recipe-role-gate.mjs:21` gets `.claude/repo.md` (AC-7), and the file list in the spec agent-recepten ("The check", point 1) with it.
+- **Recipe check:** `INSTRUCTIONS` in `scripts/kit/recipe-role-gate.mjs:21` gets `.claude/repo.md` (AC-7), and the file list in the spec agent-recepten ("The check", point 1) with it.
 - **Tests that list the skill files:** `test/docs/github-route-replaced-docs.test.ts:44`, `test/docs/github-route-reply-docs.test.ts:78` and `test/rails/docs-code-block-role-gate.test.ts:90` get
   `.claude/repo.md` in their list, so text that moves there stays checked (main session, only wider).
 - **Plan:** the first box of ticket 74 and `docs/plans/backlog/skills-plugin.md` §2 say "adapter file"; they get the word "repo file".

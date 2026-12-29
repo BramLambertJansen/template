@@ -8,7 +8,7 @@ import { looksLikePath, pathExists } from '../../scripts/kit/check-docs.mjs';
 // Shape of security-review-skill.test.ts (frontmatter) and deliver-skill-text.test.ts (`test.each` over terms).
 // CHANGED (spec build-skills, PR 4): the skill has its English name, `adopt-design`; the spec and its ids keep theirs.
 const SKILL = '.claude/skills/adopt-design/SKILL.md';
-const TEMPLATE = 'docs/ontwerp/_template.md';
+const TEMPLATE = 'docs/design/_template.md';
 const read = (path: string) => (existsSync(path) ? readFileSync(path, 'utf8') : '');
 const skill = read(SKILL);
 const template = read(TEMPLATE);

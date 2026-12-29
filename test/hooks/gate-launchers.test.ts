@@ -267,7 +267,7 @@ describe('gate-launchers/AC-9 the lock file of flock is a write target', () => {
 
 // ---------- AC-10: ordinary commands ----------
 
-/** The start line of docs/operations/gedragsbaseline.md, filled in. */
+/** The start line of docs/operations/behavior-baseline.md, filled in. */
 const BASELINE_LINE =
   'env -C /tmp/copy claude -p --output-format stream-json --verbose --max-budget-usd 2 --permission-mode acceptEdits ' +
   '--setting-sources project --strict-mcp-config --disallowedTools "Bash(git push *)" "Bash(gh *)" "Bash(curl *)" ' +

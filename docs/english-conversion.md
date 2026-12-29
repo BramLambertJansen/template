@@ -36,11 +36,11 @@ What must not break, and the phase that handles it.
      `meting` in a trigger (`scripts/kit/check-roadmap.mjs`); `fase <n>, stuk <n>` in a roadmap item
      (`scripts/kit/facts-text.mjs`); `Herzien:`; the spec template (`scripts/kit/templates/spec.md.tmpl`); the
      README lines `# App-template`, `Fundering…` and `## Nieuwe app starten` (`scripts/kit/app-init.mjs`); the heading
-     `## Een tweede schil` in `docs/gouden-pad.md` (`scripts/kit/check-shells.mjs`).
+     `## Een tweede schil` in `docs/golden-path.md` (`scripts/kit/check-shells.mjs`).
    - _GitHub text:_ the PR section `## Leerpunt` with `- #<nr>: trede …; bewijs …`; the place values, `Onderbouwing`
      and the owner comment `achterhaald:` (`scripts/kit/lesson.mjs`); the issue-form
-     headings and options of `.github/ISSUE_TEMPLATE/leerpunt.yml` (`scripts/kit/lesson.mjs`,
-     `scripts/kit/lesson-check.mjs`). `.github/pull_request_template.md` and `.github/ISSUE_TEMPLATE/leerpunt.yml` are
+     headings and options of `.github/ISSUE_TEMPLATE/lesson.yml` (`scripts/kit/lesson.mjs`,
+     `scripts/kit/lesson-check.mjs`). `.github/pull_request_template.md` and `.github/ISSUE_TEMPLATE/lesson.yml` are
      not translated, and a `## Leerpunt` section in a PR body stays Dutch, until phase 2 makes these parsers bilingual.
    - _Agent reports:_ `## Bevindingen`, `Runnerbewijs: … groen op …` and `goedgekeurd onder voorbehoud van
      runnerchecks` (`rails/hooks/lib/workflow.mjs`, mirror in `.claude/hooks/`), the only report forms that hook
@@ -52,7 +52,7 @@ What must not break, and the phase that handles it.
 4. **External names:** `requiredChecks` and the ruleset (`scripts/github-ruleset.sh`), `pnpm` scripts (`meting`,
    `leespad`, `check:catalog`, `check:shells`), hook paths in `.claude/settings.json` (the role gate has
    `onFailure: block`: rename it in one atomic PR with no other open branches), skill and agent names; the labels
-   `leerpunt`, `leerpunt-onvolledig` and `leerpunt-zonder-bewijs` and the code that matches them (`.github/workflows/leerpunt.yml`,
+   `leerpunt`, `leerpunt-onvolledig` and `leerpunt-zonder-bewijs` and the code that matches them (`.github/workflows/lesson.yml`,
    `scripts/kit/lesson.mjs`, `scripts/kit/lesson-check.mjs`, `rails/hooks/lib/role-gate.mjs`); issue titles a job matches
    (`TITEL` in `scripts/kit/check-toolchain.mjs`).
 5. **Config keys:** `.claude/gates.json` (`paden`, `onderhoud`, `schrijven`, `besluit`, `altijdVragen`, `voorReview`,
@@ -229,10 +229,10 @@ rename PR is merged on `main`; deel A merges before deel T, deel B before deel C
 - [x] ADRs, each with a `Revised:` line (R-CI-05); the text of old revision lines stays verbatim, only their label may
       become `Revised:` (deel C to E).
 - [x] Specs, `docs/operations/`, UI docs, roadmap, `docs/template-changelog.md`, and every other doc no phase owns
-      (`docs/gouden-pad.md`, `docs/ENVIRONMENT.md`, `docs/nieuwe-app.md`, `docs/app-naslag.md`, `docs/README.md`,
-      `README.md`, `START-NIEUWE-APP.md`, `docs/design-system-catalogue.md`, `docs/offline-en-print.md`,
+      (`docs/golden-path.md`, `docs/ENVIRONMENT.md`, `docs/new-app.md`, `docs/app-reference.md`, `docs/README.md`,
+      `README.md`, `START-NEW-APP.md`, `docs/design-system-catalogue.md`, `docs/offline-and-print.md`,
       `docs/template-changelog.d/README.md`, the intro of `docs/normen-vervallen.md`); not the templates
-      (`docs/specs/_template.md`, `docs/specs/_mini.md`, `docs/adr/_template.md`, `docs/ontwerp/_template.md`,
+      (`docs/specs/_template.md`, `docs/specs/_mini.md`, `docs/adr/_template.md`, `docs/design/_template.md`,
       `.github/pull_request_template.md`), which move in phase 6. A bare roadmap `stuk <n>` becomes `phase 1, part <n>`
       (deel F to R and T to W).
 - [x] `docs/roadmap-archief.md` frozen in Dutch with an English summary at the top (deel S; `docs/reviews/` was
@@ -256,15 +256,15 @@ Each PR ticks its own line with the test file that proves it; the last part also
 - [x] Deel L: specs `privacy.md` to `rolhek-vooraf.md`.
 - [x] Deel M: specs `rolhek-weigerroute.md` to `suite-volgt-contract.md` (`test/rails/built-without-number.test.ts`).
 - [x] Deel N: specs from `template-release.md` to the end.
-- [x] Deel O: `docs/operations/agent-doorloop.md`, `recepten.md`, `review-checklists.md`.
+- [x] Deel O: `docs/operations/agent-walkthrough.md`, `recipes.md`, `review-checklists.md`.
 - [x] Deel P: the other `docs/operations/*.md`.
 - [x] Deel Q: UI docs.
 - [x] Deel R: `docs/roadmap.md` (`test/rails/metrics-steer-reading-path.test.ts`).
 - [x] Deel S: English summary of `docs/roadmap-archief.md` (`docs/reviews/` was removed on 2026-12-18).
 - [x] Deel T: `docs/template-changelog.md`, `docs/template-changelog.d/README.md`, `CHANGELOG.md`.
-- [x] Deel U: `docs/gouden-pad.md`, `docs/README.md`, `docs/app-naslag.md`, the intro of `docs/normen-vervallen.md`.
+- [x] Deel U: `docs/golden-path.md`, `docs/README.md`, `docs/app-reference.md`, the intro of `docs/normen-vervallen.md`.
 - [x] Deel V: `docs/ENVIRONMENT.md`.
-- [x] Deel W: `docs/nieuwe-app.md`, `README.md`, `START-NIEUWE-APP.md`.
+- [x] Deel W: `docs/new-app.md`, `README.md`, `START-NEW-APP.md`.
 
 ### Phase 5 — comments
 
@@ -321,10 +321,10 @@ the templates.
 - [ ] Script output, test names and non-UI strings per area (A2, A3, A6).
 - [x] The spec templates `docs/specs/_template.md`, `docs/specs/_mini.md` and `scripts/kit/templates/spec.md.tmpl`
       together with the three tests that pin their headings, in one PR with owner approval.
-- [x] The other templates `docs/adr/_template.md`, `docs/ontwerp/_template.md` (its headings are pinned by
+- [x] The other templates `docs/adr/_template.md`, `docs/design/_template.md` (its headings are pinned by
       `test/rails/adopt-design-skill.test.ts`) and `.github/pull_request_template.md` (read by the lesson scripts),
       moved here from phase 4 (owner, 2026-12-06).
-- [x] Translate the visible text of the lesson issue form in `.github/ISSUE_TEMPLATE/leerpunt.yml`, including the form
+- [x] Translate the visible text of the lesson issue form in `.github/ISSUE_TEMPLATE/lesson.yml`, including the form
       name, title prefix, descriptions, field labels and dropdown options. Prove that the lesson scripts read a
       submission from the English form. The file name and applied GitHub label move in phase 8.
 

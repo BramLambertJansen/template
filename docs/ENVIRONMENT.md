@@ -64,7 +64,7 @@ session from the cache contains the `node_modules` of the repo, and whether one 
 | `prompt-design` | off | Fixed load of every session |
 | `claude-code-setup` | off | Fixed load of every session |
 | `agentic-council` | off | Replaced by our skill `council` |
-| `skill-creator` | off | Not used: we try a skill as in `docs/operations/gedragsbaseline.md` |
+| `skill-creator` | off | Not used: we try a skill as in `docs/operations/behavior-baseline.md` |
 | `typescript-lsp` | off | Needs the package `typescript-language-server`, which we do not add; `node scripts/kit/facts.mjs where <word>` helps with finding. Look again at the move to TypeScript 7 |
 | `hookify` | not taken | Runs on every tool call, prompt and stop; we record mistakes through lessons and checks |
 | `security-guidance` | not taken | An extra model review after every turn and commit, and it installs a large Python package |
@@ -94,7 +94,7 @@ session from the cache contains the `node_modules` of the repo, and whether one 
 
 | Step | Why |
 |---|---|
-| Install `bubblewrap` and `socat` via `apt-get`, only if they are missing; if that fails, a `!` line and continue | The cage (`scripts/kit/cage.mjs`, ADR 0072) needs bubblewrap: it runs adopted commands in tests and fails closed without bubblewrap. If the cage cannot start, `gate:fast` skips those tests locally with a `⚠` line; in CI that is red (ADR 0088, `docs/operations/testuitvoering.md`). A cloud session also starts without it; see the startup message under Problemen. |
+| Install `bubblewrap` and `socat` via `apt-get`, only if they are missing; if that fails, a `!` line and continue | The cage (`scripts/kit/cage.mjs`, ADR 0072) needs bubblewrap: it runs adopted commands in tests and fails closed without bubblewrap. If the cage cannot start, `gate:fast` skips those tests locally with a `⚠` line; in CI that is red (ADR 0088, `docs/operations/running-tests.md`). A cloud session also starts without it; see the startup message under Problemen. |
 | `git fetch --unshallow origin +refs/heads/main:refs/remotes/origin/main`, only if the clone is shallow; if that fails, a `!` line and continue | A cloud clone is shallow, which makes `pnpm ratchet` (`blame-ignore-revs`) red with unrelated messages (lesson #1558). This reaches only the clone the setup ran on: a session from the cache gets a new shallow clone, which the startup hook completes (`rails/hooks/lib/git-history.mjs`). |
 | Fetch `mise` as a release binary from github.com (pinned version) | `mise.run` is not on the allowlist of network access Trusted. |
 | `mise install` | Toolchain from `mise.toml`. |
@@ -214,7 +214,7 @@ version stays an installation error, not a reason to turn off the sandbox.
 current feature branch with `git push origin HEAD`. This form writes no upstream setting into the
 shielded Git config. When creating a PR, the main session names the work branch with `--head` and uses `--body-file`,
 so that gh does not need to ask for an extra push choice. The full pre-commit, commit-msg and pre-push hooks keep running.
-The [agent workflow](operations/agent-doorloop.md#development-and-runner-checks) describes the handover to CI.
+The [agent workflow](operations/agent-walkthrough.md#development-and-runner-checks) describes the handover to CI.
 
 `ask`, `deny`, the role gate from main and the required GitHub checks stay leading. Subagents get no push or
 PR write rights; main push, force, skipping hooks, PR merge and self-review stay refused. The existing local
@@ -320,14 +320,14 @@ sandbox for their `gh` reads: standalone only, and a variable before them is ref
 |---|---|---|
 | Commit | `git commit -F <bestand>` | outside the sandbox; lefthook runs along, never `--no-verify` |
 | Push | `git push origin HEAD` | the narrow form; `deny` and the role gate refuse push to `main` and force |
-| Open PR | `pnpm pr:create <title-file> <body-file> [<branch>] [--draft]`, files in `.pr-text/` | REST, under the anchor check (ADR 0120). When the branch changes `scripts/`, `rails/` or a host file: `mcp__github__create_pull_request`, only in that case (the role gate refuses it otherwise). Only when that tool is not in this session, also not after a tool search: `gh api -X POST "repos/{owner}/{repo}/pulls"` (full form on the [card](operations/recepten.md)). For the tool Claude Code asks the owner once per PR (measured: one prompt, spec `cloud-pr-route` F10; ADR 0078 point 4, revised); a prompt for the command depends on the permission mode. A declined prompt is a stop |
+| Open PR | `pnpm pr:create <title-file> <body-file> [<branch>] [--draft]`, files in `.pr-text/` | REST, under the anchor check (ADR 0120). When the branch changes `scripts/`, `rails/` or a host file: `mcp__github__create_pull_request`, only in that case (the role gate refuses it otherwise). Only when that tool is not in this session, also not after a tool search: `gh api -X POST "repos/{owner}/{repo}/pulls"` (full form on the [card](operations/recipes.md)). For the tool Claude Code asks the owner once per PR (measured: one prompt, spec `cloud-pr-route` F10; ADR 0078 point 4, revised); a prompt for the command depends on the permission mode. A declined prompt is a stop |
 | Follow the PR | `mcp__claude-code-remote__subscribe_pr_activity` and `…__unsubscribe_pr_activity` | without a question, main session only (ADR 0125); either this and `pnpm pr:verify <nummer>` at each wake, or `pnpm pr:verify <nummer> --watch`, not both |
 | Own check-in | `mcp__claude-code-remote__send_later`; `…__delete_trigger` with `own_check_in: true` | without a question, main session only, cancels only its own; the role gate turns the string `"true"` into the boolean (ADR 0125) |
 | Read evidence | `pnpm pr:verify <nummer>`, `gh api "repos/{owner}/{repo}/…"` (endpoint between quotes) | REST only, also locally: the main session reads this repository and the template without a prompt; the role gate refuses the `gh pr`, `gh run` and `gh repo view` reads and names the row of the card (ADR 0120) |
 | Lessons | `pnpm issue:lesson create\|comment\|update\|close-duplicate\|close-resolved …` | REST, under the anchor check, main session only; the role gate refuses `gh issue` and the GitHub MCP issue tools (ADR 0120, spec `issue-leerpunt`) |
 
 Locally `pnpm pr:create` is the same route. Every action with git,
-gh and CI per runtime is in the [recipe card](operations/recepten.md) (`node scripts/kit/facts.mjs recepten`).
+gh and CI per runtime is in the [recipe card](operations/recipes.md) (`node scripts/kit/facts.mjs recepten`).
 
 The role gate refuses, locally and in the cloud, for every role a command that hits a pattern from `excludedCommands` but does
 not match it in its entirety: `git commit -F m 2>&1 | tail`, `git push -u origin <branch>`, `pnpm run test:db`. The reason names

@@ -24,8 +24,8 @@ recovery code left gets back in through `pnpm account:recover`, without becoming
 - Every account has exactly one role (`user_roles`, primary key `user_id`). The role comes from the database per request, never from the session.
 - Every admin permission requires an MFA session (framework §6). An admin without TOTP first gets the enrolment screen after the password.
 - **Always someone inside:** locally `scripts/seed` creates fixed accounts (`admin@template.test`, `gebruiker@template.test`, demo password,
-  fixed TOTP secret for the admin; `docs/app-naslag.md` gives the otpauth URI). The seed refuses outside `APP_ENV=local` or against a non-local database.
-  Elsewhere `pnpm admin:create --email …` is the first admin and the emergency exit (runbook `docs/operations/eerste-admin.md`);
+  fixed TOTP secret for the admin; `docs/app-reference.md` gives the otpauth URI). The seed refuses outside `APP_ENV=local` or against a non-local database.
+  Elsewhere `pnpm admin:create --email …` is the first admin and the emergency exit (runbook `docs/operations/first-admin.md`);
   on a database that is not local or test only a person in their own terminal (spec production-database-guard).
   What it does with an existing account: "Emergency recovery with `admin:create`" below.
 - **The last admin** cannot be demoted, blocked or deleted (database rule; UI for it is out of scope).
@@ -133,7 +133,7 @@ a value that the shell does not set comes unseen from `.env.local`, and then the
 Order: first `APP_ORIGIN` (missing, then not usable), then `SMTP_URL` (the same, then the query), then the combination, then `MAIL_FROM`; the first problem is the only text. Texts,
 verbatim; they never hold a URL, host, user or password. `<target>` is `APP_ORIGIN` when that is not local, otherwise `the database`:
 
-- `admin:create refuses: <target> is not local, but SMTP_URL points to a local mail server; nothing was changed. A variable that the shell does not set can come from .env.local (docs/operations/eerste-admin.md)`
+- `admin:create refuses: <target> is not local, but SMTP_URL points to a local mail server; nothing was changed. A variable that the shell does not set can come from .env.local (docs/operations/first-admin.md)`
 - `admin:create refuses: <NAME> is missing`, for `APP_ORIGIN` or `SMTP_URL` that is not set or empty; the same form as the database guard, and it
   replaces the uncaught error of today
 - `admin:create refuses: APP_ORIGIN is not a usable URL`: not parseable, or another scheme than `http:` or `https:`
@@ -440,7 +440,7 @@ English field of the dev login (ADR 0116; hard switch, as eigen-account OV-10):
   - `scripts/admin-create.mjs`, `scripts/db/database-guard.mjs`, a new migration, `db/schema.snapshot.sql` (generated, from CI). `check:migrations`,
     `check:secdef` and the function catalog `db/tests/functions.sql` (one row, class `intern`) apply; no policy, permission, route, error code, UI text
     or row in `test/security/resources.ts`.
-  - `docs/operations/eerste-admin.md`: the table under "Steps" and the paragraph after it (what each flag ends, and when), the output under
+  - `docs/operations/first-admin.md`: the table under "Steps" and the paragraph after it (what each flag ends, and when), the output under
     "Verification", what to do after a failure, and the mail server check with its host name advice.
   - `docs/framework.md` R-DB-16 and its copy in `.claude/rules/api.md`: the 2FA reset of the emergency command through
     `app.audit_second_factor_reset`; the writers in `.claude/rules/database.md`.
@@ -452,7 +452,7 @@ English field of the dev login (ADR 0116; hard switch, as eigen-account OV-10):
   - No action list or screen validates audit actions: the CHECK on `action` accepts the new one (it allows no digits, hence `reset_mfa`), and
     `GET /api/me/export` shows the row to the person with actor `system` (spec [privacy](privacy.md), part D).
   - No ADR: ADR 0051 point 2 and ADR 0043 point 5 already cover it.
-- **TLS and sender (AC-44 to AC-46), risk work (recovery path):** `scripts/admin-create.mjs`, `scripts/db/database-guard.mjs`, and in `docs/operations/eerste-admin.md` the section "The mail server check" (TLS, no
+- **TLS and sender (AC-44 to AC-46), risk work (recovery path):** `scripts/admin-create.mjs`, `scripts/db/database-guard.mjs`, and in `docs/operations/first-admin.md` the section "The mail server check" (TLS, no
   query) and the list of environment variables (`MAIL_FROM`, the same value as the API). No existing assertion changes. The changelog fragment of create-server names that
   `admin:create` now needs TLS and refuses a query for every mail server that is not local, also with a local target.
 - **`account:recover` (AC-47 to AC-60)**, risk work (recovery path, R-WORK-04); no migration, route, permission, error code or UI text; the owner lands it:
@@ -463,7 +463,7 @@ English field of the dev login (ADR 0116; hard switch, as eigen-account OV-10):
   - Existing tests that change, because each holds an exact list (R-TEST-02): `test/scripts/starter-started-scripts.test.ts` (AC-5, one entry) and
     `test/rails/database-guard-scripts.test.ts` (one entry, `helper`). `test/auth/admin-create-recovery-harness.ts` may get an optional role and script
     name. No assertion about `admin:create` changes.
-  - `docs/operations/eerste-admin.md`, no new page: the refusals of both checks already point there, and it holds the prerequisites. A new section for an
+  - `docs/operations/first-admin.md`, no new page: the refusals of both checks already point there, and it holds the prerequisites. A new section for an
     account that is not an admin: first a recovery code; the check of the person (see "Abuse"), noted with who asked, who ran it and how it was
     checked; the command; what the person does next (password, TOTP and new recovery codes on `/account`); a failure and a false request (see "Undo"). Its
     texts about `admin:create` in "A database that is not local or test" and "The mail server check" then name both commands.

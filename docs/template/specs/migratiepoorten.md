@@ -111,11 +111,11 @@ n/a — no external service.
 
 ## Copy the shape of
 
-- `scripts/kit/check-secdef.mjs` — `statements()`/`verwerk()` and the fixtures in `test/rails/fixtures/secdef/` with one file per
+- `scripts/kit/check-secdef.mjs` — `statements()`/`applyStatement()` and the fixtures in `test/rails/fixtures/secdef/` with one file per
   violation and a good one.
 - `db/tests/security.sql` — C1 with a catalogue function in `pg_temp`, an empty result as evidence and per rule a probe that
   is caught, within `begin; … rollback;`.
-- `scripts/kit/check-policies.mjs` — `pgTapStatements`/`scanRegel` as the basis for reading per statement.
+- `scripts/kit/check-policies.mjs` — `pgTapStatements`/`scanLine` as the basis for reading per statement.
 
 ## Reuse and UX
 
@@ -234,13 +234,13 @@ The static checks read text, not an SQL tree. They become stricter than on `main
 ## Test plan
 
 - Test surface, fixed so that tester and developer choose the same: check-migrations exports a pure function
-  `migratieVormRegels(bestanden)` with `bestanden: { naam, sql }[]` that returns error lines, with new fixtures in a
-  new directory `migrations-vorm` under `test/rails/fixtures`; check-secdef keeps using `secdefRegels([{ naam, sql }])`,
-  with new fixtures in a new directory `secdef-poorten` next to it; check-policies keeps using `policiesZonderTest(policies,
+  `migrationFormLines(bestanden)` with `bestanden: { naam, sql }[]` that returns error lines, with new fixtures in a
+  new directory `migrations-vorm` under `test/rails/fixtures`; check-secdef keeps using `secdefLines([{ naam, sql }])`,
+  with new fixtures in a new directory `secdef-poorten` next to it; check-policies keeps using `policiesWithoutTest(policies,
   sources)`.
 - Tester before the developer: every new test fails on `main` on an assertion (fixtures and probes), except AC-11 and AC-13:
   they guard that the generator output and the real migrations stay green, and fail on `main` only because
-  `migratieVormRegels` does not exist yet. AC-12 tests the literal messages that the tester records in the tests of AC-4 and AC-5.
+  `migrationFormLines` does not exist yet. AC-12 tests the literal messages that the tester records in the tests of AC-4 and AC-5.
 - Developer: `pnpm exec vitest run test/rails`, `pnpm check:migrations`, `pnpm check:secdef`, `pnpm ratchet`.
 - `test/data-path/policies.int.test.ts` runs check-policies on the real pgTAP sources and must stay green unchanged
   (no existing policy assert may drop out after rule 10).

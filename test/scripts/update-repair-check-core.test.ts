@@ -5,7 +5,7 @@ import path from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
 import { coreErrors } from '../../scripts/kit/check-core.mjs';
 
-// Procedure "Een template-update binnenhalen" (docs/nieuwe-app.md, spec template-update), repair step for `src/core/`
+// Procedure "Een template-update binnenhalen" (docs/new-app.md, spec template-update), repair step for `src/core/`
 // and `docs/template/`: if an app deviates from the template there, the procedure restores them DURING the conflict
 // resolution, before the merge commit (or with `git commit --amend` on the merge commit). A separate repair commit
 // AFTER the merge is an ordinary commit with one parent that changes the zones, and check-core refuses it
@@ -83,7 +83,7 @@ function mergeWithConflict(app: string): void {
   expect(git(app, 'diff', '--name-only', '--diff-filter=U').split('\n').sort()).toStrictEqual([DOCS, CORE]);
 }
 
-/** The repair step of step 3 (docs/nieuwe-app.md): zones from `template/main`; `--no-overlay` also removes own files. */
+/** The repair step of step 3 (docs/new-app.md): zones from `template/main`; `--no-overlay` also removes own files. */
 function putZonesBack(app: string): void {
   git(app, 'checkout', '--no-overlay', 'template/main', '--', ...ZONES);
 }

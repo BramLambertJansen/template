@@ -5,7 +5,7 @@ import { readTemplate, DROP_SPOT, closingVerdict, checkBody } from '../../script
 // Learning loop also for removing and simplifying (ADR 0081, spec leerlus-herzien AC-2 and AC-5).
 // CHANGED (spec leerpunt-bewijs-weg, owner decision 2026-12-22): the cases of AC-3 and AC-4 are gone with the
 // evidence job that checked the metrics.
-const fields = readTemplate(readFileSync('.github/ISSUE_TEMPLATE/leerpunt.yml', 'utf8'));
+const fields = readTemplate(readFileSync('.github/ISSUE_TEMPLATE/lesson.yml', 'utf8'));
 
 const RATIONALE =
   'Meting: 90 s → 30 s (CI duration job x)\nOvername: check y catches the same\nTerugval: error z comes back';

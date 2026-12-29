@@ -197,7 +197,7 @@ n/a — no new external service; the mails go via the existing mail path (spec [
 - ADR 0043 point 3 (decision PR) and the test per path from `disabledPaths`.
 - `check:secdef`, `db/tests/functions.sql`, `db/tests/rate_limits.sql`; `e2e/rate-limit.spec.ts` stays green.
 - The security suite: the path is anonymous and goes into the list of paths without login with its own negative cases.
-- `docs/operations/eerste-admin.md`: an administrator who has also lost their second factor still uses the runbook.
+- `docs/operations/first-admin.md`: an administrator who has also lost their second factor still uses the runbook.
 - Audit: an audit line for self-service reset needs its own writer for Better Auth actions without admin (`app.audit_account_action`
   requires `app.is_mfa_admin()`, ADR 0051 point 2) and its own decision; until that exists, no line. ST-04 (archived) only covered admin actions.
 

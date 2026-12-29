@@ -50,7 +50,7 @@ A list and not a search: the list has no delay after a new issue. A text from Gi
 
 ## Copy the shape of
 
-n/a for `docs/gouden-pad.md` — no app code. Shapes in this repository:
+n/a for `docs/golden-path.md` — no app code. Shapes in this repository:
 
 - `scripts/kit/check-kit.mjs` — a script that lives in `scripts/kit/`, ships through `files` in `.kit/starter.json` and imports only `node:` and the module of the birth card
 - `scripts/kit/issue-lesson.mjs` — the subcommands, the target check before a write, one line of output
@@ -126,7 +126,7 @@ between two parts may stand nothing, or at most ten characters that are no lette
 
 ### The form of the lesson
 
-The headings, kinds and places are fixed text in `lesson-lint.mjs`, in English, equal in meaning to `.github/ISSUE_TEMPLATE/leerpunt.yml` of the kit, whose workflow checks each lesson. The app does not get that file: it would become an issue form of the app. An app on an older release has the form of that release.
+The headings, kinds and places are fixed text in `lesson-lint.mjs`, in English, equal in meaning to `.github/ISSUE_TEMPLATE/lesson.yml` of the kit, whose workflow checks each lesson. The app does not get that file: it would become an issue form of the app. An app on an older release has the form of that release.
 
 `create` and `update` want:
 
@@ -227,7 +227,7 @@ The command (`test/scripts/app-lesson.test.ts`: a real git repository with a car
 
 The linter (`test/scripts/lesson-lint.test.ts`, with a card and class file made from `plan()` of the real assembly where the kit's paths matter):
 
-- **app-lessons/AC-13** (risk) — Given the headings, kinds and places in `lesson-lint.mjs`, then they equal the English labels and options in `.github/ISSUE_TEMPLATE/leerpunt.yml`, read from the file itself, in the same order and as required; and each body in the test that the app accepts gives no error in `toetsBody()`. Test: `test/scripts/lesson-lint.test.ts`
+- **app-lessons/AC-13** (risk) — Given the headings, kinds and places in `lesson-lint.mjs`, then they equal the English labels and options in `.github/ISSUE_TEMPLATE/lesson.yml`, read from the file itself, in the same order and as required; and each body in the test that the app accepts gives no error in `checkBody()`. Test: `test/scripts/lesson-lint.test.ts`
 - **app-lessons/AC-16** (risk) — Given per required heading a body without it, empty, twice and out of order, an unknown kind and place, `Remove or simplify` without one of the three lines, no signal line, two, one outside Source and one with a name that is too long or holds a `:` (`check:kit`, where the line names `+`), and a title without `Lesson: `, then the form line names each problem by its heading and not its value. Test: `test/scripts/lesson-lint.test.ts`
 - **app-lessons/AC-17** (risk) — Given each spelling of the rule `app name` for each of the four sources, with an accent, an invisible character between the letters, inside a longer word, over a line end (also in a quote or a list), with two spaces, with Markdown marks between or around its parts, with `\_` and with the dashes U+2010 to U+2014 between them, then refused, with the line where the name starts; a name of four letters inside another word passes. The name in the placeholder of an accepted path, or behind the repository in an accepted link, is refused too; a link to a commit, an issue or a file of the kit passes. Test: `test/scripts/lesson-lint.test.ts`
 - **app-lessons/AC-18** (risk) — Given the sources with their default value, the repository of the starter or the owner of the kit, then they are no app name; given no `origin`, an unreadable `package.json` or an `src/shared/app.ts` without a readable `APP_NAME`, then the name line, exit 1, without a call. A remote through a local proxy (`http://<host>:<port>/git/<owner>/<repo>`) gives the same name. Test: `test/scripts/app-lesson.test.ts`
@@ -299,7 +299,7 @@ Not touched: `starter/scripts/kit/pr-merge.mjs`, `starter/github/CODEOWNERS`, `s
 `deliver/AC-13` and `deliver/AC-14` stay: they read the new texts, so those write `.pr-text/<name>` with a placeholder and call `.kit/owned.json` "the birth card", because `plan()` has no class for it.
 
 **Texts of the kit.** `docs/plans/backlog/app-updates.md:30` (writing a lesson from an app: built, not tried) and §11 (a cloud session asks the owner first); `docs/plans/backlog/starter-design.md`, row 34 (KEEP, refuse and ask) with its line under the totals; `docs/how-it-works.md:97`, the row **Lesson** (an app files its own, through a linter); the boxes of
-`docs/plans/backlog/framework-refactor-tickets/61-app-lesson-route.md`; a fragment in `docs/template-changelog.d/`. `docs/operations/recepten.md:46` is about an app made on the old route and stays.
+`docs/plans/backlog/framework-refactor-tickets/61-app-lesson-route.md`; a fragment in `docs/template-changelog.d/`. `docs/operations/recipes.md:46` is about an app made on the old route and stays.
 
 **Checks touched:** `check:docs`, `check:budget`, `check:language`, `check:floor`, the starter tests, the secrets check (no token or 64-character hash in a fixture). Not touched: `check:migrations`, `check:secdef`, `test:db`, `test/security/app/resources.ts`, permissions.
 

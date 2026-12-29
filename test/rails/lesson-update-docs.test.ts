@@ -4,13 +4,13 @@ import { expectAbsent } from '../support/absence.ts';
 import { ruleId } from '../support/rule-ids.ts';
 
 // Spec leerlus-bewijs AC-14 and AC-15, ADR 0101: text checks on the skill `deliver` (the lesson step), docs/framework.md,
-// AGENTS.md and docs/app-naslag.md. Only fragments that carry meaning, no whole sentences.
+// AGENTS.md and docs/app-reference.md. Only fragments that carry meaning, no whole sentences.
 const SKILL = readFileSync('.claude/skills/deliver/lessons.md', 'utf8');
 const PULL_REQUEST = readFileSync('.claude/skills/deliver/pull-request.md', 'utf8');
 const framework = readFileSync('docs/framework.md', 'utf8');
 const agents = readFileSync('AGENTS.md', 'utf8');
-// CHANGED (old-app-route-removed, ADR 0133, PR 2): the text for a fork moved from the page of the old route to app-naslag.md.
-const reference = readFileSync('docs/app-naslag.md', 'utf8');
+// CHANGED (old-app-route-removed, ADR 0133, PR 2): the text for a fork moved from the page of the old route to app-reference.md.
+const reference = readFileSync('docs/app-reference.md', 'utf8');
 
 /** The lesson step of `deliver`, up to the next heading or the end. */
 // CHANGED (deliver/AC-9, R-TEST-02): the lesson step is the file lessons.md of `deliver`, without a number.
@@ -27,7 +27,7 @@ const first = (text: string): number => step.indexOf(text);
 
 // CHANGED (spec retro, AC-14, ticket 69, R-TEST-02): the forms, what they post and the label rule left step 8 for the
 // recipe card and R-WORK-13; those assertions read them there.
-const card = readFileSync('docs/operations/recepten.md', 'utf8');
+const card = readFileSync('docs/operations/recipes.md', 'utf8');
 /** The row of the recipe card whose task starts with `task`. */
 const row = (task: string): string => card.split('\n').find((line) => line.startsWith(`| ${task}`)) ?? '';
 const rWork13 = (): string => framework.split('\n').find((line) => line.startsWith('- **R-WORK-13**')) ?? '';
@@ -42,7 +42,7 @@ describe('leerlus-bewijs/AC-14 deliver lesson step: align, update and close', ()
   });
 
   // CHANGED (issue-leerpunt/AC-8, R-TEST-02): the search is the card row; was `gh issue list … --search`.
-  test.each(['"Search lessons"', 'docs/operations/recepten.md', 'template.repository', 'open lessons'])(
+  test.each(['"Search lessons"', 'docs/operations/recipes.md', 'template.repository', 'open lessons'])(
     'leerlus-bewijs/AC-14: names the search for touched open lessons (%s)',
     (fragment) => {
       expect(step).toContain(fragment);
@@ -131,7 +131,7 @@ describe('leerlus-bewijs/AC-14 deliver lesson step: align, update and close', ()
   });
 });
 
-describe('leerlus-bewijs/AC-15 framework, AGENTS.md and app-naslag.md refer to ADR 0101', () => {
+describe('leerlus-bewijs/AC-15 framework, AGENTS.md and app-reference.md refer to ADR 0101', () => {
   test.each(['R-WERK-13', 'R-ROL-07', 'R-ROL-12', 'R-SEC-09'])(
     'leerlus-bewijs/AC-15: framework %s names updating and closing as a duplicate with ADR 0101',
     (id) => {
@@ -158,12 +158,12 @@ describe('leerlus-bewijs/AC-15 framework, AGENTS.md and app-naslag.md refer to A
     expect(line).toMatch(/\bupdate\b/i);
   });
 
-  test('leerlus-bewijs/AC-15: app-naslag.md refers to 0101', () => {
+  test('leerlus-bewijs/AC-15: app-reference.md refers to 0101', () => {
     expect(reference).toContain('0101');
   });
 
-  // CHANGED (issue-leerpunt/AC-1, R-TEST-02): the four allow rules are gone; was that nieuwe-app.md names them at the fork.
-  test('leerlus-bewijs/AC-15: app-naslag.md says a fork changes template.repository and names no gh issue rule', () => {
+  // CHANGED (issue-leerpunt/AC-1, R-TEST-02): the four allow rules are gone; was that new-app.md names them at the fork.
+  test('leerlus-bewijs/AC-15: app-reference.md says a fork changes template.repository and names no gh issue rule', () => {
     const line = lineWith(reference, 'A fork of the template changes `template.repository`');
     expect(line).toContain('pnpm issue:lesson');
     expectAbsent(reference, /Bash\(gh issue/, {

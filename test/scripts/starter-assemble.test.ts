@@ -50,13 +50,13 @@ function fakeRepo(): string {
   put(
     repo,
     '.kit/starter.json',
-    JSON.stringify({ files: ['a.txt', 'docs/gouden-pad.md', 'CLAUDE.md'], classes: { kit: ['**'] } }),
+    JSON.stringify({ files: ['a.txt', 'docs/golden-path.md', 'CLAUDE.md'], classes: { kit: ['**'] } }),
   );
   put(repo, 'a.txt', 'a');
-  put(repo, 'docs/gouden-pad.md', 'template golden path');
+  put(repo, 'docs/golden-path.md', 'template golden path');
   put(repo, 'CLAUDE.md', 'template claude');
   put(repo, 'unlisted.txt', 'must not travel');
-  put(repo, 'starter/docs/gouden-pad.md', 'app golden path');
+  put(repo, 'starter/docs/golden-path.md', 'app golden path');
   put(repo, 'starter/CLAUDE.md', 'app claude');
   put(repo, 'starter/github/CODEOWNERS', 'owners');
   put(repo, 'starter/hooks/guard.mjs', 'guard');
@@ -69,7 +69,7 @@ describe('overlayTarget', () => {
     ['github/CODEOWNERS', '.github/CODEOWNERS'],
     ['github/workflows/ci.yml', '.github/workflows/ci.yml'],
     ['hooks/guard.mjs', '.claude/hooks/guard.mjs'],
-    ['docs/gouden-pad.md', 'docs/gouden-pad.md'],
+    ['docs/golden-path.md', 'docs/golden-path.md'],
     ['CLAUDE.md', 'CLAUDE.md'],
     ['.claude/agents/developer.md', '.claude/agents/developer.md'],
     ['githubby/x', 'githubby/x'],
@@ -88,12 +88,12 @@ describe('assemble (fake repo)', () => {
     const result = assemble(target, { repo, trial: true });
 
     expect(readFileSync(path.join(target, 'a.txt'), 'utf8')).toBe('a');
-    expect(readFileSync(path.join(target, 'docs/gouden-pad.md'), 'utf8')).toBe('app golden path');
+    expect(readFileSync(path.join(target, 'docs/golden-path.md'), 'utf8')).toBe('app golden path');
     expect(readFileSync(path.join(target, 'CLAUDE.md'), 'utf8')).toBe('app claude');
     expect(readFileSync(path.join(target, '.github/CODEOWNERS'), 'utf8')).toBe('owners');
     expect(readFileSync(path.join(target, '.claude/hooks/guard.mjs'), 'utf8')).toBe('guard');
     expect(existsSync(path.join(target, '.claude/settings.json'))).toBe(true);
-    expect(result.overridden.sort()).toEqual(['CLAUDE.md', 'docs/gouden-pad.md']);
+    expect(result.overridden.sort()).toEqual(['CLAUDE.md', 'docs/golden-path.md']);
     expect(result.copied).toBe(3);
     // Three replace nothing, two replace a manifest file, one is the list of classes.
     expect(result.overlaid).toBe(6);
@@ -115,7 +115,7 @@ describe('assemble (fake repo)', () => {
         '.kit/owned.json',
         'CLAUDE.md',
         'a.txt',
-        'docs/gouden-pad.md',
+        'docs/golden-path.md',
       ].sort(),
     );
     expect(existsSync(path.join(target, 'unlisted.txt'))).toBe(false);
@@ -201,7 +201,7 @@ describe('the real repo', () => {
     assemble(target, { repo: REAL_REPO, trial: true });
 
     for (const [landed, source] of [
-      ['docs/gouden-pad.md', 'starter/docs/gouden-pad.md'],
+      ['docs/golden-path.md', 'starter/docs/golden-path.md'],
       ['.claude/settings.json', 'starter/.claude/settings.json'],
       ['.github/CODEOWNERS', 'starter/github/CODEOWNERS'],
       ['package.json', 'starter/package.json'],
@@ -222,13 +222,13 @@ describe('the real repo', () => {
     const kitOnly: [string, RegExp, [string, ...string[]]][] = [
       ['--van-pr', /--van-pr|--from-pr/, ['--van-pr', '--from-pr']],
       ['snapshot-van-ci', /snapshot-van-ci/, ['snapshot-from-ci.mjs']],
-      ['agent-doorloop', /agent-doorloop/, ['docs/operations/agent-doorloop.md']],
+      ['agent-doorloop', /agent-doorloop/, ['docs/operations/agent-walkthrough.md']],
       ['a template ADR number', /\bADR \d{4}\b/, ['ADR 0042', '(ADR 0104)']],
       ['the ratchet', /ratchet/i, ['pnpm ratchet']],
       ['the Dutch golden-path heading', /Padparameters/, ['"Padparameters en foutvolgorde"']],
       ['a kit spec name', /\(spec [a-z-]+/, ['(spec spec-koppen)']],
       ['framework §', /framework\s§/, ['framework §6']],
-      ['docs/nieuwe-app.md', /nieuwe-app/, ['(docs/nieuwe-app.md, error table)']],
+      ['docs/new-app.md', /nieuwe-app/, ['(docs/new-app.md, error table)']],
       ['check-docs', /check-docs/, ['`check-docs` checks the']],
       ['facts.mjs', /feiten/, ['node scripts/kit/facts.mjs componenten']],
       ['the table-pattern review', /table-pattern review/, ['(table-pattern review, B2)']],
@@ -473,7 +473,7 @@ describe('symlinks', () => {
     symlinkSync(outside, path.join(target, 'docs'));
 
     expect(() => assemble(target, { repo, trial: true, force: true })).toThrow(/docs is a symlink/);
-    expect(existsSync(path.join(outside, 'gouden-pad.md'))).toBe(false);
+    expect(existsSync(path.join(outside, 'golden-path.md'))).toBe(false);
     expect(existsSync(path.join(target, 'a.txt'))).toBe(false);
   });
 

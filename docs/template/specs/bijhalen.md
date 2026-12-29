@@ -90,15 +90,15 @@ refused by the script up front; that is rare and stays manual work.
 
 **Signatures** (final):
 
-- `isSandboxBeschermd(pad)` returns `boolean`. A prefix under `.claude/skills/`, `.claude/agents/` or `.claude/hooks/`, or
+- `isSandboxProtected(pad)` returns `boolean`. A prefix under `.claude/skills/`, `.claude/agents/` or `.claude/hooks/`, or
   exactly `.claude/settings.json` or `.claude/settings.local.json` (example). That is the same list as in the opleveren skill. Locally
   `.claude/agents/` is writable (`docs/ENVIRONMENT.md`), but for simplicity it still falls under the list.
-- `verdeelPaden(paden, schrijfbaar)` returns `{ schrijven, beschermd }`. `schrijfbaar` is a function from path to boolean.
-  Protected is what `isSandboxBeschermd` or `!schrijfbaar` says. The order of the input is kept.
-- `bijhalenArgumenten(args)` returns `{ stand: 'main' } | { stand: 'volg', ref } | { stand: 'terug' }`.
-- `pasWerkmapToe(stappen, io)`: `stappen` is a list of `{ pad, inhoud: Buffer | null, uitvoerbaar: boolean }`, where
-  `null` means delete. `io` has `lees` (returns `{ inhoud, uitvoerbaar } | null`), `schrijf(pad, inhoud, uitvoerbaar)`
-  and `verwijder(pad)`. On success the function returns the restore steps (newest first), with which the script resets the
+- `dividePaths(paden, schrijfbaar)` returns `{ schrijven, isProtected }`. `schrijfbaar` is a function from path to boolean.
+  Protected is what `isSandboxProtected` or `!schrijfbaar` says. The order of the input is kept.
+- `catchUpArgs(args)` returns `{ stand: 'main' } | { stand: 'volg', ref } | { stand: 'terug' }`.
+- `applyToWorktree(stappen, io)`: `stappen` is a list of `{ pad, inhoud: Buffer | null, executable: boolean }`, where
+  `null` means delete. `io` has `lees` (returns `{ inhoud, executable } | null`), `schrijf(pad, inhoud, executable)`
+  and `remove(pad)`. On success the function returns the restore steps (newest first), with which the script resets the
   worktree if step 3 or 4 fails. If a step fails, the function resets the earlier steps and rethrows
   the original error.
 
@@ -137,16 +137,16 @@ refused by the script up front; that is rare and stays manual work.
 
 ## Acceptance criteria
 
-- **bijhalen/AC-1**: Given `isSandboxBeschermd` and `verdeelPaden`:
+- **bijhalen/AC-1**: Given `isSandboxProtected` and `dividePaths`:
   - Paths under the three prefixes and the two exact names are protected. `.claude/rules/x.md` (example), `.claude/settings.jsonc` (example),
     `.claude/skillsx/a` and `docs/a.md` are not.
-  - `verdeelPaden` puts a path for which `schrijfbaar` returns `false` under `beschermd`, also outside the list.
-  - `verdeelPaden` keeps the order of the input. Test: `test/scripts/sync.test.ts`
-- **bijhalen/AC-2**: Given `bijhalenArgumenten`:
+  - `dividePaths` puts a path for which `schrijfbaar` returns `false` under `isProtected`, also outside the list.
+  - `dividePaths` keeps the order of the input. Test: `test/scripts/sync.test.ts`
+- **bijhalen/AC-2**: Given `catchUpArgs`:
   - `['main']`, `['terug']` and `['volg', 'origin/x']` are valid.
   - Empty input, an unknown mode, `volg` without a ref, a ref that starts with `-` and an extra argument give the
     usage message. Test: `test/scripts/sync.test.ts`
-- **bijhalen/AC-3**: Given `pasWerkmapToe` with an `io` whose `schrijf` fails at the second step. Then afterwards all
+- **bijhalen/AC-3**: Given `applyToWorktree` with an `io` whose `schrijf` fails at the second step. Then afterwards all
   paths are back at their old content or absence, and the error comes through. Without an error all steps are applied.
   Test: `test/scripts/sync.test.ts`
 - **bijhalen/AC-4**: Given a git fixture with a clean branch. `origin/main` changes `docs/a.md` without a conflict,
@@ -244,9 +244,9 @@ refused by the script up front; that is rare and stays manual work.
   owner. No `-a`/`-u`/`-A`/`.` until `git diff --quiet -- <paden>` succeeds and no deleted protected path
   exists any more. This is a protected path: Edit in the
   main session with the owner's approval.
-- `docs/operations/recepten.md`: the rows "Bring `main` into the PR branch" and "New work after a merge on the same branch" name the script and the steps
+- `docs/operations/recipes.md`: the rows "Bring `main` into the PR branch" and "New work after a merge on the same branch" name the script and the steps
   for the case with protected paths. `pnpm ratchet` tests them against the role gate (`docs:recept-rolhek`).
-- `docs/operations/agent-doorloop.md`, "Branch switches in a sandbox": points to the script.
+- `docs/operations/agent-walkthrough.md`, "Branch switches in a sandbox": points to the script.
 - Changelog fragment.
 - No existing tests change.
 - Critical work (workflow and git steps): the owner approves the PR.

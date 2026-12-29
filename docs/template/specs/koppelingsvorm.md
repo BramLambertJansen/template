@@ -302,7 +302,7 @@ n/a — no screen; the texts of the `UPSTREAM_*` codes exist (spec uitgaande-cli
     HTTP), `adapter.ts` (enige aanroeper van de client, vangt geen `UPSTREAM_*`), `schemas.ts` (strip, geen `.strict()`),
     `contract.test.ts` (`describeContract`) en `fixtures/` (geen geheimen of echte persoonsgegevens); `<naam>` staat in het
     register; een route kent alleen de poort; check `test/rails/integration-form.test.ts` (0077)".
-- `docs/gouden-pad.md`, under "Transaction boundary in the spec": one paragraph saying that an integration follows the fixed shape of this spec, the
+- `docs/golden-path.md`, under "Transaction boundary in the spec": one paragraph saying that an integration follows the fixed shape of this spec, the
   adapter gets its client from the composition root and the route gets the port via `ctx.services` with `{ reading, requestId }` from the
   partner call. The full chapter follows with the skill (M8).
 - `docs/roadmap.md` ST-15: "Gebouwd:" gets "vaste vorm met contracttest en check (spec koppelingsvorm)"; do not tick it off.

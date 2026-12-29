@@ -41,13 +41,13 @@ n/a — no external service; reading GitHub as now.
 ## Copy the shape of
 
 - `scripts/kit/check-document-status.mjs`: `verhuisBron` and `verifyVerhuizingen` (the ADR archive).
-- `rails/hooks/lib/role-gate.mjs`: `archiefViaBash`; `rails/hooks/lib/effect.mjs`: `verhuizingen`.
-- `scripts/kit/check-docs.mjs`: `linkDoelen`.
+- `rails/hooks/lib/role-gate.mjs`: `archiveViaBash`; `rails/hooks/lib/effect.mjs`: `verhuizingen`.
+- `scripts/kit/check-docs.mjs`: `linkTargets`.
 - `rails/hooks/lib/built-evidence.mjs`: `mergedRefusal`.
 
 ## Reuse and UX
 
-- Reused: `documentKind`, `isArchief`, `beslisOvergang`, `builtReference` (reads both forms), `mergedEvidence`.
+- Reused: `documentKind`, `isArchive`, `decideTransition`, `builtReference` (reads both forms), `mergedEvidence`.
   Components, states, focus: n/a, no UI.
 - All visible text verbatim:
   - role gate: "the archive is immutable; via Bash only `git mv docs/adr/<naam> docs/adr/archief/` or
@@ -65,7 +65,7 @@ n/a — no external service; reading GitHub as now.
 1. **Archive** like the ADR archive: immutable (`a4`); entry only via a byte-equal rename of a spec withdrawn on main
    (AC-1 to AC-3). Links: from the archive as if in `docs/specs/`; a target `docs/specs/<naam>.md` from
    `docs/adr/**` and `docs/specs/**` also resolves to the archive; elsewhere the literal path.
-2. **Living spec** (AC-7, AC-8). `beslisOvergang`: same owner status, different digest is `besluit`; an old line
+2. **Living spec** (AC-7, AC-8). `decideTransition`: same owner status, different digest is `besluit`; an old line
    `status: gebouwd` reads as `goedgekeurd` (ADR 0104). A new AC only gets a new id, without a mark; until its
    test exists, the spec is `deels` (ADR 0104). The digest counts without markings: only removing them is no change of
    content. In `check-document-status`
@@ -79,7 +79,7 @@ n/a — no external service; reading GitHub as now.
 
 ## Acceptance criteria
 
-- **specarchief-en-bouwvorm/AC-1** — `documentKind` returns `spec` and `isArchief` true for `docs/specs/archief/a.md`; not for
+- **specarchief-en-bouwvorm/AC-1** — `documentKind` returns `spec` and `isArchive` true for `docs/specs/archief/a.md`; not for
   `docs/specs/archief/_a.md` or `docs/specs/archief/x/a.md`. Test: `test/rails/spec-archive-document-state.test.ts`
 - **specarchief-en-bouwvorm/AC-2** — Withdrawn by ADR 0089 (points 1 and 5: template specs have no archive and `check-document-status` with the archive route is gone). Was: Byte-equal `git mv` of a spec withdrawn on main to `docs/specs/archief/`, only
   with `docs/` changes: green. Red: other status on main; different content; different name; back; new, changed or
@@ -129,7 +129,7 @@ n/a — no external service; reading GitHub as now.
 - Spec `compacte-kennisbasis-rails` AC-5: the part "move to `docs/template/specs/`" is dropped (update in the build PR).
 - Docs: framework R-WORK-07 (living spec), R-WORK-08 (one form; the step back to `voorstel` keeps the AC ids), R-CI-06
   (`docs/specs/archief/`), R-ROLE-08, R-DOC-10 (names `docs/template/specs/` as an example); `docs/dod.md` (two forms),
-  `docs/specs/_template.md`, `docs/operations/agent-doorloop.md`, `CHANGELOG.md`; the 17 status lines.
+  `docs/specs/_template.md`, `docs/operations/agent-walkthrough.md`, `CHANGELOG.md`; the 17 status lines.
 - Revised marking (R-CI-05): ADR 0046, 0054, 0062, 0063 (this PR).
 - Move PR afterwards: `agent-merge.md`, `taakmandaat-frameworkwerk.md`, `taakmandaat-vervolg.md`.
 
@@ -153,7 +153,7 @@ n/a — no external service; reading GitHub as now.
   owner approval for exactly this list (781fcd6). Every deviation needs separate approval in advance.
   - **(i) Path or text, outcome equal:** `test/docs/agent-merge-docs.test.ts` (withdrawn) (reads `docs/specs/agent-merge.md`: becomes
     the path that exists, archive or old); `test/rails/mandate-follow-up-docs.test.ts` (withdrawn) (same for `taakmandaat-frameworkwerk.md`,
-    and the literal texts of `_template.md`, `gates.mjs` and `agent-doorloop.md`);
+    and the literal texts of `_template.md`, `gates.mjs` and `agent-walkthrough.md`);
     `test/rails/check-roadmap.test.ts` (withdrawn) and `test/rails/check-roadmap-bewijsvorm.test.ts` (withdrawn) (message without a SHA);
     `test/rails/gebouwd-na-merge-git.test.ts` (withdrawn) AC-1, first test of AC-8 and AC-9 (expected line `gebouwd # #<n>`).
   - **(ii) New outcome:** `test/hooks/authority.test.ts` (`changeStatus` without a SHA; refusals over the SHA dropped); `test/hooks/mandate-follow-up-status.test.ts` (withdrawn) ("schrijft alleen statusregel en vinkje":

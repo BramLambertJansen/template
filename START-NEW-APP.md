@@ -10,7 +10,7 @@ development machine, put the name and the owner in it, protect `main` and delive
 A newer kit release reaches the app with `pnpm kit:update <tag> --apply`, run in the app:
 the section "Updating the kit" of `docs/landing-boundary.md` in the app says how.
 
-This is the short entry point before the app repo exists. The [setup playbook](docs/nieuwe-app.md) is the only detailed
+This is the short entry point before the app repo exists. The [setup playbook](docs/new-app.md) is the only detailed
 source for the execution; only the one-time installation before the first agent session is below. Use the current version on `main` of the template; report contradictions and do not invent a second setup path.
 
 ## Supported operating systems
@@ -22,7 +22,7 @@ macOS is outside the current support.
 
 The user is the owner of the new app, but does not need to know anything about programming, GitHub, terminals or
 databases. You do the technical work and guide them. The full guidance rules (tone, owner tasks, choices, explanation in
-plain words) are in the playbook, section *Guidance: also for non-technical users* in `nieuwe-app.md`. Use that section as
+plain words) are in the playbook, section *Guidance: also for non-technical users* in `new-app.md`. Use that section as
 the sole source and read it before you ask the first question.
 
 ## Intake: ask only what is missing
@@ -46,7 +46,7 @@ into the README of the app later; the description also goes to the GitHub repo. 
 repo name from the answers; you never invent an app name.
 
 The starter contains no chosen trial app or app data. Only when the owner orders ST-09 do you also follow the
-[generic practice protocol](docs/operations/st-09-praktijkproef.md). Do not choose an app or data model on behalf of the owner.
+[generic practice protocol](docs/operations/st-09-field-trial.md). Do not choose an app or data model on behalf of the owner.
 
 ## Order and owner steps
 
@@ -126,8 +126,8 @@ skip the matching installation step.
 
    ```bash
    mkdir -p ~/setup &&
-   curl -fsSL https://raw.githubusercontent.com/BramLambertJansen/template/main/START-NIEUWE-APP.md -o ~/setup/START-NIEUWE-APP.md &&
-   curl -fsSL https://raw.githubusercontent.com/BramLambertJansen/template/main/docs/nieuwe-app.md -o ~/setup/nieuwe-app.md &&
+   curl -fsSL https://raw.githubusercontent.com/BramLambertJansen/template/main/START-NEW-APP.md -o ~/setup/START-NEW-APP.md &&
+   curl -fsSL https://raw.githubusercontent.com/BramLambertJansen/template/main/docs/new-app.md -o ~/setup/new-app.md &&
    curl -fsSL https://raw.githubusercontent.com/BramLambertJansen/template/main/scripts/kit/new-app.mjs -o ~/setup/new-app.mjs &&
    cd ~/setup && claude
    ```
@@ -135,7 +135,7 @@ skip the matching installation step.
 7. **Give the task.** In the Claude session that opened, paste this task and press Enter:
 
    ```text
-   Start een nieuwe app vanuit BramLambertJansen/app-starter. Volg START-NIEUWE-APP.md en daarna nieuwe-app.md.
+   Start een nieuwe app vanuit BramLambertJansen/app-starter. Volg START-NEW-APP.md en daarna new-app.md.
    Vraag alleen de ontbrekende appnaam en korte beschrijving. Voer de setup stap voor stap uit, wacht bij eigenaarstaken
    op mijn reactie en controleer het resultaat voordat je doorgaat. Begin nog niet aan features.
    ```

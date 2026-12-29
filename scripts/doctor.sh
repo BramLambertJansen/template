@@ -138,13 +138,13 @@ if [[ "$os_id" == ubuntu && ("$os_version" == 24.04 || "$os_version" == 26.04) ]
   ok "Ubuntu $os_version"
 else
   fail "operating system '${os_id:-unknown} ${os_version:-unknown}' is not supported (Ubuntu 24.04 or 26.04)" \
-    "stop and ask the owner (docs/nieuwe-app.md, Standaardwaarden)"
+    "stop and ask the owner (docs/new-app.md, Standaardwaarden)"
 fi
 
 # Not on a Windows drive (R-WORK-25): via 9p everything is much slower and file watching does not work. DOCTOR_REPO_PATH only for test/scripts/doctor.test.ts.
 repo_path="${DOCTOR_REPO_PATH:-$(pwd -P)}"
 if [[ "$repo_path" == /mnt/[a-zA-Z] || "$repo_path" == /mnt/[a-zA-Z]/* ]]; then
-  fail "the repo is on a Windows drive ($repo_path)" "clone to ext4, for example ~/code/<slug> (docs/nieuwe-app.md, Fout → oorzaak)"
+  fail "the repo is on a Windows drive ($repo_path)" "clone to ext4, for example ~/code/<slug> (docs/new-app.md, Fout → oorzaak)"
 else
   ok "the repo is not on a Windows drive"
 fi
@@ -157,18 +157,18 @@ expect_version betterleaks "$(mise_version betterleaks)" mise exec -- betterleak
 expect_version osv-scanner "$(mise_version osv-scanner)" mise exec -- osv-scanner --version
 
 for tool in git gh jq bwrap socat; do
-  if command -v "$tool" >/dev/null; then ok "$tool present"; else fail "$tool is missing" "sudo apt-get install -y $tool (docs/nieuwe-app.md)"; fi
+  if command -v "$tool" >/dev/null; then ok "$tool present"; else fail "$tool is missing" "sudo apt-get install -y $tool (docs/new-app.md)"; fi
 done
 
 watches="$(sysctl -n fs.inotify.max_user_watches 2>/dev/null || echo 0)"
-if ((watches >= 524288)); then ok "inotify max_user_watches $watches"; else fail "inotify max_user_watches $watches" "fs.inotify.max_user_watches=524288 (docs/nieuwe-app.md)"; fi
+if ((watches >= 524288)); then ok "inotify max_user_watches $watches"; else fail "inotify max_user_watches $watches" "fs.inotify.max_user_watches=524288 (docs/new-app.md)"; fi
 
 if [[ "$(sysctl -n kernel.apparmor_restrict_unprivileged_userns 2>/dev/null || echo 0)" == "1" ]]; then
-  fail "AppArmor restricts user namespaces: the Claude Code sandbox does not start" "do not change it yourself; report it (docs/nieuwe-app.md)"
+  fail "AppArmor restricts user namespaces: the Claude Code sandbox does not start" "do not change it yourself; report it (docs/new-app.md)"
 elif bwrap --ro-bind / / --unshare-all true 2>/dev/null; then
   ok "bubblewrap starts a sandbox"
 else
-  fail "bubblewrap does not start a sandbox" "docs/nieuwe-app.md, problem table"
+  fail "bubblewrap does not start a sandbox" "docs/new-app.md, problem table"
 fi
 # The cage for destructive and adopted commands (ADR 0072): the same trial as before every cage command.
 if mise exec -- node scripts/kit/cage.mjs --proef >/dev/null 2>&1; then
@@ -194,7 +194,7 @@ else
   fi
 fi
 
-if docker info >/dev/null 2>&1; then ok "Docker is running"; else fail "Docker is not running or you are not in the docker group" "sudo systemctl start docker (docs/nieuwe-app.md)"; fi
+if docker info >/dev/null 2>&1; then ok "Docker is running"; else fail "Docker is not running or you are not in the docker group" "sudo systemctl start docker (docs/new-app.md)"; fi
 
 if [[ -x .git/hooks/pre-commit ]] && grep -q lefthook .git/hooks/pre-commit; then ok "git hooks (lefthook) installed"; else fail "git hooks are missing" "pnpm exec lefthook install"; fi
 

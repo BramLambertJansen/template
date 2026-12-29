@@ -93,7 +93,7 @@ interface IssueForm {
 }
 const FORM = unsafeCast<IssueForm>(json('issue-form.json'), SHAPE);
 const FIELDS = readTemplate(
-  readFileSync(path.resolve(import.meta.dirname, '../../.github/ISSUE_TEMPLATE/leerpunt.yml'), 'utf8'),
+  readFileSync(path.resolve(import.meta.dirname, '../../.github/ISSUE_TEMPLATE/lesson.yml'), 'utf8'),
 );
 
 const english = (dutch: string, pairs: readonly [string, string][]): string =>

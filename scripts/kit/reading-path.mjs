@@ -32,7 +32,7 @@ export const SCENARIOS = {
     '.claude/agents/architect.md',
     '.claude/skills/spec/SKILL.md',
     'docs/framework.md',
-    'docs/gouden-pad.md',
+    'docs/golden-path.md',
     'docs/dod.md',
   ],
   'lichte-fix': ['AGENTS.md', 'CLAUDE.md', 'docs/app.md', '.claude/agents/developer.md'],
@@ -117,7 +117,7 @@ export function readPath(read, scenarios) {
 /**
  * Target value, unit and which paths count per kind (ADR 0065 point 2); operations without a target value. `app` is
  * `docs/app.md`, the facts of the app that CLAUDE.md imports (spec app-agentregels, R-DOC-01). `playbook` is the
- * setup playbook `docs/nieuwe-app.md` (spec nieuwe-app-script, OV-5).
+ * setup playbook `docs/new-app.md` (spec nieuwe-app-script, OV-5).
  */
 const KINDS = /** @type {const} */ ({
   chapters: { aimValue: 12 * KB, unit: 'bytes', filePath: null },

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Once after cloning, by the owner (framework §8: the owner installs the toolchain, not the agent).
-# Beforehand: the machine from docs/nieuwe-app.md (Ubuntu 24.04 or 26.04, native or WSL2, Docker Engine, mise, gh, bubblewrap, socat).
+# Beforehand: the machine from docs/new-app.md (Ubuntu 24.04 or 26.04, native or WSL2, Docker Engine, mise, gh, bubblewrap, socat).
 # Writes the result per step to .template/bootstrap.json (spec nieuwe-app-script, item 9), also on an error (trap on
 # EXIT): the failing step `fout`, the steps after it `overgeslagen`. With printf, without Node or jq: with a failing
 # `mise install` there is no Node. At the start our own old file and that of the machine check are removed.

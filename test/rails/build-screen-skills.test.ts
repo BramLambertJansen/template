@@ -165,7 +165,7 @@ describe('build-skills', () => {
     expect(missingScripts(made, '{ "scripts": { "a:b": "x", "c": "y" } }')).toStrictEqual(['gone']);
 
     // `starter/package.json` is the file an app gets: an overlay of the starter, not assembled from the template's.
-    const goldenPath = read('starter/docs/gouden-pad.md');
+    const goldenPath = read('starter/docs/golden-path.md');
     const packageJson = read('starter/package.json');
 
     expect(pnpmScripts(goldenPath)).toStrictEqual(expect.arrayContaining(['new:resource', 'db:generate', 'ui:check']));

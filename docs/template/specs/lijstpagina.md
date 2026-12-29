@@ -62,7 +62,7 @@ cursor contract (`src/core/shared/cursor.ts`) and `Table`; first on `/admin/acco
   value per list (like the earlier 500) can no longer drift from the key.
 - **Key budget enforced** (lesson #444): `cursorKeys` is mandatory and gives per sorting a non-empty tuple with the maximum UTF-16 length
   of each key part after the sort name, e.g. `{ newest: [MAX_TIMESTAMP_LENGTH, MAX_ID_LENGTH] }`. The type requires exactly one entry per sorting
-  (missing or extra = type error). At definition `defineListSearch` throws an `Error` if `maxCursorLength([sort.length, ...lengtes])` is greater than
+  (missing or extra = type error). At definition `defineListSearch` throws an `Error` if `maxCursorLength([sort.length, ...lengths])` is greater than
   `MAX_CURSOR_LENGTH` (the message names the sorting and the computed length; exactly at the limit is allowed); also without types (JS) it throws on a missing
   or extra entry and on a length that is not an integer ≥ 0. The result gets `encodeCursor(sort, parts)`: `assert()` on the number of parts
   from the declaration (otherwise `AssertionError` → `INTERNAL_ERROR`), then the core `encodeCursor([sort, ...parts])`. Routes use it instead of
@@ -145,7 +145,7 @@ n/a — no external service; only the own API and the own database.
 
 ## Copy the shape of
 
-n/a — built before this heading was in the template; the shape follows `docs/gouden-pad.md` (accountbeheer).
+n/a — built before this heading was in the template; the shape follows `docs/golden-path.md` (accountbeheer).
 
 ## Reuse and UX
 
@@ -203,7 +203,7 @@ n/a — built before this heading was in the template; the shape follows `docs/g
   it throws an `AssertionError` instead of returning the cursor. Test: `src/core/shared/cursor-budget.test.ts`
 - **lijstpagina/AC-12** — Given a maximum length per key part, then the real length of `encodeCursor` for every worst character is at most
   `maxCursorLength`, and with only U+0001 exactly equal. Test: `src/core/shared/cursor-budget.test.ts`
-- **lijstpagina/AC-13** — Given a `cursorKeys` declaration whose `maxCursorLength([sort.length, ...lengtes])` is greater than `MAX_CURSOR_LENGTH`,
+- **lijstpagina/AC-13** — Given a `cursorKeys` declaration whose `maxCursorLength([sort.length, ...lengths])` is greater than `MAX_CURSOR_LENGTH`,
   then `defineListSearch` throws at definition an `Error` that names the sorting; a declaration of exactly `MAX_CURSOR_LENGTH` does not throw.
   Test: `src/core/shared/list-search-cursor-keys.test.ts`
 - **lijstpagina/AC-14** — Given `cursorKeys` with a missing or extra sorting, then that is a type error and `defineListSearch` also throws an `Error`
@@ -315,12 +315,12 @@ n/a — built before this heading was in the template; the shape follows `docs/g
   `src/core/shared/limits.ts`; `src/core/shared/account/contracts.ts`, `src/core/api/account/accounts.ts`, `src/core/web/account/accounts/*`, route `/_app/admin/accounts` (`validateSearch`).
 - Generator: `scripts/kit/templates/` (`contract.ts.tmpl`, `route.ts.tmpl`, `queries.ts.tmpl`, `page.tsx.tmpl`, `web-route.tsx.tmpl`, `spec.md.tmpl`) and
   `scripts/kit/check-new-resource.mjs`: gate paths (ADR 0016), so a gate change by the owner.
-- Framework §5 (Pagination, Routing) and `docs/gouden-pad.md` point to this pattern; `/design-system` gets an example of `ListToolbar`.
+- Framework §5 (Pagination, Routing) and `docs/golden-path.md` point to this pattern; `/design-system` gets an example of `ListToolbar`.
 - Cursor budget (#411): `src/core/shared/cursor.ts` (`maxCursorLength`, assert in `encodeCursor`), `src/core/shared/limits.ts` (`MAX_CURSOR_LENGTH`,
   `MAX_ID_LENGTH`), `src/core/shared/ids.ts`, `src/core/shared/list-search.ts` (core, gate path); `src/core/shared/account/contracts.ts` (test on the budget).
 - Key budget (#444): `src/core/shared/list-search.ts` (`cursorKeys`, `encodeCursor`), `src/core/shared/limits.ts` (`MAX_TIMESTAMP_LENGTH`; core,
   gate path); `src/core/shared/account/contracts.ts`, `src/core/api/account/accounts.ts`; generator `contract.ts.tmpl`, `route.ts.tmpl`, `spec.md.tmpl` (gate paths)
-  with `check:new-resource`; `docs/gouden-pad.md`, `CHANGELOG.md`. No migration, route or permission.
+  with `check:new-resource`; `docs/golden-path.md`, `CHANGELOG.md`. No migration, route or permission.
 - `src/core/shared/cursor.ts`: the comment says "cursor in the URL"; that becomes "cursor only in the TanStack Query query" (OV-1).
 - List query helpers (#662), per path with the level from `facts.mjs pad`:
   - `src/core/api/route/list-query.ts` (new) and `src/core/api/route/list-query.test.ts`: write `gate` (`src/core/**`), owner decides. The
@@ -334,7 +334,7 @@ n/a — built before this heading was in the template; the shape follows `docs/g
     stay green unchanged: `src/core/api/account/accounts-cursor.test.ts` (requires `new AppError('VALIDATION')` without `cause`), the three
     integration tests from AC-22, and the test "escapen van %, _ en \\ bij zoeken" in `test/rails/new-resource-list.test.ts` (requires the escape sentence
     in `spec.md.tmpl`). No test reads the text of `route.ts.tmpl` literally.
-  - `src/api/routes/accounts.ts` (withdrawn): write free. `docs/gouden-pad.md` (step 6 Route: the list uses the helpers): owner decides.
+  - `src/api/routes/accounts.ts` (withdrawn): write free. `docs/golden-path.md` (step 6 Route: the list uses the helpers): owner decides.
     `CHANGELOG.md`: free.
   - No migration, route, permission, error code or resource. `check:migrations`, `check:secdef`, `test:db` policies,
     `test/security/resources.ts` and permission tests per forbidden role are therefore not affected. `pnpm test:db` does run, for AC-18 and AC-22.
@@ -360,7 +360,7 @@ n/a — built before this heading was in the template; the shape follows `docs/g
      missing import, so a module that does not exist yet first needs such a stub. Then the tester: AC-17, AC-19, AC-20,
      AC-21 and AC-23 fail red on assertions. AC-18 is a protection test and is already green against the old `accounts.ts`; it guards that the
      move does not change the escape. Then the developer (core helper, `accounts.ts`), then the main session (`eslint.config.js`, templates).
-     After that the build PR removes the markers and sets `gebouwd # #<deze PR>`. Docs (`docs/gouden-pad.md`, `CHANGELOG.md`) go along in the same
+     After that the build PR removes the markers and sets `gebouwd # #<deze PR>`. Docs (`docs/golden-path.md`, `CHANGELOG.md`) go along in the same
      PR.
 
 ## Out of scope

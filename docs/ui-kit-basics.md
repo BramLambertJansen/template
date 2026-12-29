@@ -31,7 +31,7 @@ in light and dark (`test/ui/contrast.test.ts`). Core knows no account statuses.
 `EmptyState` has `title`, an optional `description` and `action`. The app decides on access to the action.
 Use `AsyncView.emptyContent` for this composed display, next to `isEmpty`; without custom content
 `emptyText` still applies. Loading/error/retry stay in AsyncView. An error in a confirmation (ConfirmDialog `error`)
-and a failed next page: [ui-kit-correctheid.md](ui-kit-correctheid.md).
+and a failed next page: [ui-kit-correctness.md](ui-kit-correctness.md).
 
 ## Busy actions
 
@@ -210,7 +210,7 @@ a reference the existing style stays the base; with a reference,
 `node scripts/kit/measure-design.mjs <bron> --naam <naam>` measures screenshots at 375 and 1280 px and the computed
 styles (`oklch`, `rem`) into `.runner-output/ontwerp/<naam>/` (ignored by git; exit code 3 without Chromium).
 The translation into tokens and components is in `docs/ontwerp/<bron>.md`, following
-[the template](ontwerp/_template.md). Then the reviewer in UX mode (`.claude/agents/reviewer.md`) checks the screenshots
+[the template](design/_template.md). Then the reviewer in UX mode (`.claude/agents/reviewer.md`) checks the screenshots
 from `uxScreenshot(page, testInfo, naam)` (`e2e/support/ux.ts`, 375 and 1280 px, in the output folder of the test)
 against the UX checklist (`.claude/review/ux.md`) and against that mapping document.
 

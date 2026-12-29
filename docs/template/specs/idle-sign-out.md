@@ -355,7 +355,7 @@ time and no countdown: it stays right when the warning opens late, and a screen 
   `src/shared/limits.ts`, `src/api/server.ts` and `src/web/routes/_app.tsx` are `seed`: an existing app makes those three edits itself (the fourth, in `src/web/routes/login.tsx`, moved to core with account-module).
 - **Changelog:** a file in `docs/template-changelog.d/` with "When updating": those three edits, the choice of a time, and that an own way of signing in must
   remove the key `app-last-input`.
-- **Docs:** `docs/app-naslag.md`, a short part on picking the idle time and what a user sees. The plan `docs/plans/backlog/idle-sign-out.md`: piece 1 done.
+- **Docs:** `docs/app-reference.md`, a short part on picking the idle time and what a user sees. The plan `docs/plans/backlog/idle-sign-out.md`: piece 1 done.
 - **Bundle:** only `idle-clock.ts` and the texts join it; the warning goes into the chunk of the signed-in screens. The budget is not raised.
 - **Checks:** `pnpm typecheck`, `lint`, `ratchet`, `check:shells`, `test:db`, `ui:check`, `test/ui/bundle-budget.test.ts`. No migration, `security definer`, policy or permission, so
   `check:migrations`, `check:secdef`, `test/security/app/resources.ts` and a test per forbidden role are not touched.

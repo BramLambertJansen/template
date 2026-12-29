@@ -10,7 +10,7 @@ import { MAINTENANCE_LINE, run, gatesText, git, copyKit, newDir, write } from '.
 // app-padtabel/AC-12: an app starts with its own gates.json (`goedkeurders` changed, `onderhoud` gone) and has its own
 // `.claude/gates.app.json`. The template adds a row to `.claude/gates.json` and the app runs `git merge template/main`:
 // no conflict in gates.json, both rows apply.
-// CODEOWNERS can conflict; the repair is generating it again (docs/nieuwe-app.md).
+// CODEOWNERS can conflict; the repair is generating it again (docs/new-app.md).
 const dirs: string[] = [];
 const APP_OWNER = 'appowner';
 const TEMPLATE_ROW = '"deploy/**": { "schrijven": "gate" }';

@@ -182,11 +182,11 @@ describe('WS-02: the architect writes its own documents and no other docs', () =
     { file: 'docs/framework.md', expected: 'deny' },
     { file: 'docs/dod.md', expected: 'deny' },
     { file: 'docs/roadmap.md', expected: 'deny' },
-    { file: 'docs/nieuwe-app.md', expected: 'deny' },
+    { file: 'docs/new-app.md', expected: 'deny' },
     { file: 'docs/operations/x.md', expected: 'deny' },
     { file: 'docs/operations/runbook.md', expected: 'deny' },
     { file: 'docs/README.md', expected: 'deny' },
-    { file: 'docs/gouden-pad.md', expected: 'deny' },
+    { file: 'docs/golden-path.md', expected: 'deny' },
     { file: 'README.md', expected: 'deny' },
     { file: 'CHANGELOG.md', expected: 'deny' },
   ])('architect writes $file → $expected', ({ file, expected }) => {

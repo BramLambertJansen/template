@@ -48,13 +48,13 @@ n/a — change to existing hooks; no new build pattern.
    Grep tool (without those tools: `git ls-files '<glob>'`).
 2. **Reviewer and facts.** `node P …` counts as `node scripts/kit/facts.mjs …` if `P` is literal (no expansion,
    glob or `~`) and exactly equal to `<root>/scripts/kit/facts.mjs`, with `<root>` the repo root or a root from
-   `git worktree list` (the existing `werkmappen` facts, `rails/hooks/lib/role-gate.mjs:1198`). No normalisation: `..` or
+   `git worktree list` (the existing `worktrees` facts, `rails/hooks/lib/role-gate.mjs:1198`). No normalisation: `..` or
    `//` in the path does not count. Every other path that ends in `scripts/kit/facts.mjs` gets its own refusal with the
    route (relative path from the worktree root, or the absolute path to a worktree). The absolute path runs the same
    code as the relative form from that worktree; the relative form itself stays as it is (edge cases).
 3. **Kit script name as a path.** The rule from spec rolhek-lezen AC-17 stays unchanged (owner decision, OV-1): the name
    `pr-merge`, `pr-reply` or `pr-log` in a command counts as starting, except for readers and `git add`/`commit`/….
-   If the command names the file name (also via a glob, `globRaakt`, `rails/hooks/lib/role-gate.mjs:276`) and not the
+   If the command names the file name (also via a glob, `globTouches`, `rails/hooks/lib/role-gate.mjs:276`) and not the
    script word (`pr:merge`), and a program in the command is `vitest`, `eslint`, `prettier` or `tsc` (bare or after
    `pnpm exec`), then the refusal gets the route added: test or lint the folder (`pnpm exec vitest run test/scripts`,
    `pnpm exec eslint scripts/kit`), or read with the Read, Grep or Glob tool. For every other program (`node
@@ -62,7 +62,7 @@ n/a — change to existing hooks; no new build pattern.
    form `pnpm pr:<naam> <nummer>` (main session) is the route.
 4. **Tester stop.** Own means: a file the tester may write, so under `testpaden` from
    `.claude/gates.json` (`rails/hooks/lib/role-gate.mjs:698`). The hook reads `testpaden` from the anchor, like the role gate
-   (`rolhekContext`). If that fails, every red tsc or eslint blocks, as now (closed).
+   (`roleGateContext`). If that fails, every red tsc or eslint blocks, as now (closed).
    - ESLint runs separately on the changed lintable files under `testpaden` and on the other changed ones. Red on the
      own files blocks; red on the others is a message.
    - `tsc -b` runs once. A diagnostic (`pad(r,k): error TS…` or `pad:r:k - error TS…`) counts as own if the path
@@ -78,7 +78,7 @@ n/a — change to existing hooks; no new build pattern.
 
 ## Reuse and UX
 
-- Existing helpers: `werkmappen` facts and `werkmapRoot` (role gate), `globMatch` (`rails/hooks/lib/path-table.mjs:66`),
+- Existing helpers: `worktrees` facts and `worktreeRoot` (role gate), `globMatch` (`rails/hooks/lib/path-table.mjs:66`),
   `block` and `lastLines` (workflow).
 - Texts verbatim:
   - glob: `` `<word>` can point to gh (glob, brace expansion or POSIX class); forbidden, for every role. Route: put a

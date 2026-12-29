@@ -118,7 +118,7 @@ shield is no reason to skip: that test fails. A project without this setup makes
   the same skip line in the local helper function that starts the cage.
 
 Locally green with the `⚠` line is therefore no evidence for the cage and role gate tests; only CI is (`pnpm pr:verify`).
-Measured in the Claude Code sandbox: `docs/operations/sandbox-bewijs.md` (Limitations).
+Measured in the Claude Code sandbox: `docs/operations/sandbox-evidence.md` (Limitations).
 
 ## Local metrics (21 October 2026)
 

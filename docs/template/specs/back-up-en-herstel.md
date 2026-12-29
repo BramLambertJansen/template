@@ -191,7 +191,7 @@ n/a — the app calls no external service ("Roles and who sees what": the app do
 - `db/migrations/20261021120000_account_lifecycle.sql` — SQL that raises `session_version` and writes an audit entry.
 - `db/docker/Dockerfile` — an image pinned on version and digest; the image `backup` builds on it.
 - `compose.yaml` — a service under its own profile, for the test variant.
-- `docs/operations/eerste-admin.md` — a runbook that someone other than the builder can follow.
+- `docs/operations/first-admin.md` — a runbook that someone other than the builder can follow.
 
 ## Reuse and UX
 
@@ -287,7 +287,7 @@ No screen. Texts for people are in the mails and the runbook.
 - `compose.yaml` (test variant), `deploy/backup/`, `.github/workflows/backup-prune.yml` and the GitHub environment `backup`:
   gate paths and a setting the owner sets.
 - `test:db`; `gate:fast` gets the validation of `deploy/backup.env` and the check on workflows (AC-11).
-- `docs/nieuwe-app.md` names the production gate; `docs/operations/back-up-en-herstel.md` is new.
+- `docs/new-app.md` names the production gate; `docs/operations/back-up-en-herstel.md` is new.
 - Spec [achtergrondtaken](achtergrondtaken.md): a switch that keeps jobs off at start, for after a restore.
 
 ## Out of scope

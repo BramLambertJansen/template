@@ -97,7 +97,7 @@ never to accessibility or to the rails. Core stays closed in an app (R-ARCH-07):
   | First screen of a new kind | "Dit is het eerste scherm van de soort '{soort}'. Heb je een voorbeeld van hoe zo'n scherm eruit moet zien, of zal ik de stijl van de rest van de app volgen?" |
   | Proposal for rung 5 or 6 | "Voor '{onderdeel}' volstaat geen bestaand component. Voorstel: {voorstel}. Lagere treden die ik heb geprobeerd: {treden en waarom niet}. Akkoord?" |
 
-- **Existing parts**: the skill `adopt-design`, `docs/ontwerp/_template.md`, `scripts/kit/measure-design.mjs`,
+- **Existing parts**: the skill `adopt-design`, `docs/design/_template.md`, `scripts/kit/measure-design.mjs`,
   `scripts/kit/lesson.mjs`, `node scripts/kit/facts.mjs tokens componenten`. New: the register, `stijl.md` and the check.
 - **States, focus and keyboard**: no screen; this spec supplies a way of working, documents and a check.
 
@@ -106,7 +106,7 @@ never to accessibility or to the rails. Core stays closed in an app (R-ARCH-07):
 - `scripts/kit/check-integration-form.mjs` — a check that enforces a fixed form per part and names the file.
 - `scripts/kit/catalog.mjs` — find the exports of `src/web/ui` via the source, not with a regex (R-CODE-01).
 - `scripts/kit/ratchet.mjs` — a count that may not rise without a gate change.
-- `docs/ontwerp/_template.md` — the mapping document that gets two extra sections.
+- `docs/design/_template.md` — the mapping document that gets two extra sections.
 - `test/rails/catalog.test.ts` — table tests with failing fixtures for a check on the kit.
 
 ## Acceptance criteria
@@ -121,7 +121,7 @@ never to accessibility or to the rails. Core stays closed in an app (R-ARCH-07):
 - **stijlladder/AC-4** — Given more rows on rung 6 than the baseline, then `pnpm ratchet` fails; fewer than the baseline fails
   until `pnpm ratchet:update`. Test: `test/rails/check-stijl.test.ts` (new)
 - **stijlladder/AC-5** — Given the template itself, then `pnpm check:stijl` passes: every component in `src/web/ui/` has a row. Test: `test/rails/check-stijl.test.ts` (new)
-- **stijlladder/AC-6** — Given `docs/ontwerp/_template.md`, then it has the sections "Ladder" and "Afwijkingen van het
+- **stijlladder/AC-6** — Given `docs/design/_template.md`, then it has the sections "Ladder" and "Afwijkingen van het
   ontwerp" with their column headers, and `docs/ontwerp/stijl.md` the sections "Stijl-PR", "Referenties" and "Schermsoorten". Test: `test/docs/ontwerp-sjablonen.test.ts` (new)
 - **stijlladder/AC-7** — Given the skill `adopt-design`, then it names the six rungs in order, who decides per rung,
   the two invitation moments, `docs/ontwerp/stijl.md`, the register and the rule that accessibility wins (structure test:
@@ -149,7 +149,7 @@ never to accessibility or to the rails. Core stays closed in an app (R-ARCH-07):
   `docs/operations/review-checklists.md` ("had een lagere trede volstaan?"): protected paths.
 - `scripts/kit/gates.mjs` (new check in `gate:fast`) and `.kit/baseline.json` (count of rung 6): gate paths.
 - `docs/framework.md` §7: R-UI-03 refers to the ladder instead of "stop en stel variant voor"; a new rule records
-  who decides per rung. `docs/gouden-pad.md`, `docs/ui-ux-patterns.md`, `docs/nieuwe-app.md` (the opening assignment names
+  who decides per rung. `docs/golden-path.md`, `docs/ui-ux-patterns.md`, `docs/new-app.md` (the opening assignment names
   the offer of the style PR).
 - The spec ontwerp-overnemen: the mapping document gets two sections via a spec change.
 - Reading load of the agent: `pnpm reading-path` shows the growth in the PR (skill `opleveren`, step 8).

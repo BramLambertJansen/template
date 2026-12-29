@@ -31,7 +31,7 @@ n/a — no external service; the components and examples use only local data.
 
 ## Copy the shape of
 
-n/a — presentation components without a resource, route or form path of account management from `docs/gouden-pad.md`;
+n/a — presentation components without a resource, route or form path of account management from `docs/golden-path.md`;
 the basis is the existing kit under Reuse and UX.
 
 ## Reuse and UX

@@ -156,7 +156,7 @@ describe('roles', () => {
     // docs paths went from allow to deny.
     {
       name: 'unknown subagent in docs/',
-      payload: write('docs/gouden-pad.md', 'x', 'general-purpose'),
+      payload: write('docs/golden-path.md', 'x', 'general-purpose'),
       expected: 'deny',
     },
     { name: 'reviewer writes nothing', payload: write('docs/x.md', 'x', 'reviewer'), expected: 'deny' },

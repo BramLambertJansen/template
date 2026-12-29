@@ -112,12 +112,12 @@ smallest areas go, from both lines together, on a tie the last by name, with `�
 are numbers of files. The limits per group and file apply unless `--all`; the byte limit is for text only.
 
 **In `facts.mjs`:** `where` is an English-only first word, without a pair in `rails/hooks/lib/bilingual.mjs`. It comes after the
-toolchain check, refuses an unknown option like the standalone script (usage line, exit 2), is not in `VOLGORDE` and is no section, so the output without a section stays as it is.
+toolchain check, refuses an unknown option like the standalone script (usage line, exit 2), is not in `ORDER` and is no section, so the output without a section stays as it is.
 
 **Instructions, verbatim.** (Of the two starter agents the pointer now stands in their section `## In this repository`, in other words: spec shared-agents.) Each is one clause; the edits stay this small because PR #1669 changes the same files.
 
 - `AGENTS.md`, bullet "Start with task-relevant facts", after "for git, gh and CI": `` ; `where <word>` for where something is in the code `` (inside the parentheses)
-- `starter/AGENTS.md`, first paragraph, after "build order `docs/gouden-pad.md`": `` ; find code with `node scripts/kit/code-map.mjs <word>` (reviewer: Grep) ``
+- `starter/AGENTS.md`, first paragraph, after "build order `docs/golden-path.md`": `` ; find code with `node scripts/kit/code-map.mjs <word>` (reviewer: Grep) ``
 - `starter/.claude/agents/developer.md`, step 1, after "existing code to copy": `` (find it with `node scripts/kit/code-map.mjs <word>`) ``
 - `starter/.claude/agents/architect.md`, end of step 1: `` Find the code the task touches with `node scripts/kit/code-map.mjs <word>`. ``
 
@@ -139,7 +139,7 @@ toolchain check, refuses an unknown option like the standalone script (usage lin
 - **code-map/AC-12** — Given a tracked file that cannot be read as text (a directory in its place, so that it also holds for root), a tracked symlink to a file outside the repo and a snapshot that `lexPostgres` cannot read, then the other files are answered as usual, the symlink is not followed, the first two count at most by path, and stderr names the snapshot with the line where reading stopped. Test: `test/scripts/code-map.test.ts`
 - **code-map/AC-13** — Given this repo, then every export that the TypeScript program sees in a file under `src/` (except `*.gen.ts`, and names that arrive through `export *`, which count in their own file) is a name of that file, and every contract in `src/shared/contracts/index.ts` is found by method, path and permission. Test: `test/scripts/code-map-repo.test.ts`
 - **code-map/AC-14** — Given this repo, then `facts.mjs where files --json` equals the output of the standalone script; `where phase` and `where path` search for that word; `where` alone gives the areas; `--alle` and `--all` give the same; `facts.mjs` without a section has no part `where`, and `facts.mjs specs where` ends with exit 2 as an unknown section. Test: `test/scripts/code-map-repo.test.ts`
-- **code-map/AC-15** — Given the four instruction files, then each names the command once, `AGENTS.md` is at most 9216 bytes and 100 lines (`scripts/kit/reading-budget.mjs:25`), and `feitenAanroepen` (`scripts/kit/reading-path-facts.mjs:51`) gives the same sections for `AGENTS.md` as before: `gates specs fase`. Test: `test/scripts/code-map-repo.test.ts`
+- **code-map/AC-15** — Given the four instruction files, then each names the command once, `AGENTS.md` is at most 9216 bytes and 100 lines (`scripts/kit/reading-budget.mjs:25`), and `factsCalls` (`scripts/kit/reading-path-facts.mjs:51`) gives the same sections for `AGENTS.md` as before: `gates specs fase`. Test: `test/scripts/code-map-repo.test.ts`
 - **code-map/AC-16** — Given `.kit/starter.json`, then `files` holds `scripts/kit/code-map.mjs` and `test/scripts/code-map.test.ts`, and not `test/scripts/code-map-repo.test.ts`; the existing manifest test proves that the first two reach no factory code. Test: `test/scripts/code-map-repo.test.ts`
 
 ## Edge cases

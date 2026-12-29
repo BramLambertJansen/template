@@ -5,7 +5,7 @@ import { expectAbsent } from '../support/absence.ts';
 // Spec leerlus (docs/template/specs/leerlus.md), ADR 0059: the issue form `leerpunt`, the CLI headings in the skill
 // `deliver` and the reviewer report keep the same fields, labels and kinds.
 //
-// Fixed layout of .github/ISSUE_TEMPLATE/leerpunt.yml (no YAML dependency; this test reads line by line and
+// Fixed layout of .github/ISSUE_TEMPLATE/lesson.yml (no YAML dependency; this test reads line by line and
 // fails on every line that does not fit this form):
 //
 //   name: Leerpunt
@@ -32,7 +32,7 @@ import { expectAbsent } from '../support/absence.ts';
 // Reviewer: .claude/agents/reviewer.md lists the nine kinds as backtick spans (`Doorgeglipte fout`, …), contiguous and
 // in the order of the template.
 
-const TEMPLATE = '.github/ISSUE_TEMPLATE/leerpunt.yml';
+const TEMPLATE = '.github/ISSUE_TEMPLATE/lesson.yml';
 const SKILL = '.claude/skills/deliver/lessons.md';
 const REVIEWER = '.claude/agents/reviewer.md';
 
@@ -270,7 +270,7 @@ describe('leerpunt-sjabloon: equal to skill and reviewer', () => {
   test('leerlus/AC-3: the headings of the CLI text in deliver are the labels of the template, in order', () => {
     const labels = form.fields.map((field) => field.label);
     expect(labels).toStrictEqual(FIELDS.map((field) => field.label));
-    expect(read(SKILL)).toContain('`.github/ISSUE_TEMPLATE/leerpunt.yml`');
+    expect(read(SKILL)).toContain('`.github/ISSUE_TEMPLATE/lesson.yml`');
     expectAbsent(read(SKILL), /^\s*### Kind/m, { recognizes: ['   ### Kind'], allows: ['under `### Source`'] });
   });
 
@@ -285,7 +285,7 @@ describe('leerpunt-sjabloon: equal to skill and reviewer', () => {
 });
 
 describe('leerlus-bewijs/AC-9 and AC-10 presorting, metrics and status', () => {
-  const PRESORT = 'docs/operations/leerpunten-voorsorteren.md';
+  const PRESORT = 'docs/operations/presorting-lessons.md';
 
   test('leerlus-bewijs/AC-9: the presorting is in the repo, without an expansion stop, with the two labels as their own bin', () => {
     const text = read(PRESORT);
@@ -311,7 +311,7 @@ describe('leerlus-bewijs/AC-9 and AC-10 presorting, metrics and status', () => {
     // CHANGED (english-conversion-docs/AC-11): spec leerlus is English, its status word is `approved` (D9); the legacy
     // comment # #538 stays. Was /^status: goedgekeurd # #538$/m.
     expect(read('docs/template/specs/leerlus.md')).toMatch(/^status: approved # #538$/m);
-    const protocol = read('docs/operations/st-09-praktijkproef.md').replace(/\s+/g, ' ');
+    const protocol = read('docs/operations/st-09-field-trial.md').replace(/\s+/g, ' ');
     // CHANGED (english-conversion-docs/AC-17): English key words; was /opgepakte leerpunten \(gesloten met sluitbewijs of als achterhaald/.
     expect(protocol).toMatch(/lessons picked up \(closed with closing evidence or as outdated/);
   });

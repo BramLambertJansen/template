@@ -66,7 +66,7 @@ export const cardOf = (extra: Readonly<Record<string, unknown>> = {}): string =>
     commit: COMMIT,
     releaseHash: '',
     kitFiles: { 'scripts/kit/check-kit.mjs': 'x', '.claude/review/README.md': 'x' },
-    seedFiles: { 'src/shared/app.ts': 'x', 'docs/gouden-pad.md': 'x' },
+    seedFiles: { 'src/shared/app.ts': 'x', 'docs/golden-path.md': 'x' },
     ...extra,
   });
 

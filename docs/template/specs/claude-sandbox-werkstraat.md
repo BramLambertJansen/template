@@ -36,7 +36,7 @@ n/a — no external service of the app; push, PR creation and CI evidence via Gi
 
 ## Copy the shape of
 
-No functional account management path from `docs/gouden-pad.md` fits: this concerns the existing workflow, without product UI.
+No functional account management path from `docs/golden-path.md` fits: this concerns the existing workflow, without product UI.
 
 - `test/rails/sandbox-settings.test.ts` — preservation of sandbox boundaries and targeted settings regressions.
 - `test/scripts/cloud-setup.test.ts` — setup order, idempotence and stopping explicitly on errors.
@@ -231,18 +231,18 @@ makes readable, so that a next run can read it back. It never writes it to the r
 ## Also affects
 
 Implementation limited to `mise.toml`, `.claude/settings.json`, the necessary existing toolchain/setup check and their
-tests, with user documentation in `docs/ENVIRONMENT.md` and `docs/operations/agent-doorloop.md`. Change setup scripts
+tests, with user documentation in `docs/ENVIRONMENT.md` and `docs/operations/agent-walkthrough.md`. Change setup scripts
 only when the version check requires it. Existing sandbox tests change exclusively for the decided behaviour,
 with the reason in the PR. Protected paths, role gate from main, CI and owner merge keep applying; no new source code mandate,
 except for AC-10 up to and including AC-12: the new script `scripts/kit/worktree-install.mjs` with its test
 `test/scripts/worktree-install.test.ts`, plus `scripts/kit/toolchain.mjs` and `.claude/settings.json` with their tests.
 
 AC-13 and AC-14 (route full, R-WORK-04: trust boundary of the runner): `scripts/runner.sh` and a new test file
-under `test/scripts/`; existing runner tests unchanged. Docs in the same PR: `docs/operations/sandbox-bewijs.md` (point
+under `test/scripts/`; existing runner tests unchanged. Docs in the same PR: `docs/operations/sandbox-evidence.md` (point
 `excludedCommands`: only if every command in the call fits the list, measurement 2026-11-10; update the outdated references
-to `.claude/settings.json` on line 3, 13, 43 and 45), `docs/operations/agent-doorloop.md` (supplement the existing passage "without … compound
+to `.claude/settings.json` on line 3, 13, 43 and 45), `docs/operations/agent-walkthrough.md` (supplement the existing passage "without … compound
 shell command" in "Development and runner checks", no new paragraph; update the references to `scripts/runner.sh`)
-and `docs/operations/runner-invoer.md` (paragraph about the base: the supplementary line). R-RUNNER-02 and ADR 0044
+and `docs/operations/runner-input.md` (paragraph about the base: the supplementary line). R-RUNNER-02 and ADR 0044
 stay true. `.claude/hooks/laden.mjs` and `rails/hooks/lib/runner-authority.mjs`: no change. The PR closes #658 (section
 `## Leerpunt` in the PR body). `check:migrations`, `check:secdef`, `test:db`/policies, `test/security/resources.ts` and
 permission tests: n/a — no database, route or permission.
@@ -251,12 +251,12 @@ AC-15 and AC-16: the two settings files. Existing tests that change, reason this
 `test/rails/sandbox-settings.test.ts` (exact `allowRead`, the four refusals, both settings files, and its comment on how a bare
 name matches), `test/rails/hidden-names.test.ts` (`SAMPLES`: `a/b/.env` and `a/.env.local` for the new refusals) and
 `test/rails/fixtures/claude-sandbox-workflow/boundaries.json` (`deny` in the same order, and `allowRead`). `scripts/kit/hidden-names.mjs` changes only in its comment: the check stays stricter than the sandbox for a `.env.example`
-below the root. `docs/operations/gedragsbaseline.md` keeps its dated observation of 24 December. Docs:
-`docs/operations/sandbox-bewijs.md` and a fragment in `docs/template-changelog.d/`. Database checks, routes and permission tests: n/a.
+below the root. `docs/operations/behavior-baseline.md` keeps its dated observation of 24 December. Docs:
+`docs/operations/sandbox-evidence.md` and a fragment in `docs/template-changelog.d/`. Database checks, routes and permission tests: n/a.
 
 AC-16 to AC-19: `starter/.claude/settings.json` (main session, with the owner's yes). Existing test that changes, reason this section (R-TEST-02): `test/rails/sandbox-settings.test.ts`; its test of AC-16 reads both files and now reads
 the template only, and its opening comment says that `allowRead` with a folder does not reopen a package and with a pattern does, instead of that it cannot. `test/rails/hidden-names.test.ts`, `boundaries.json`, `.kit/floor.json`
-and `.claude/settings.json` stay. Docs: `docs/operations/sandbox-bewijs.md` gets the measurement of 2026-12-29, with version, system, and each case with its result: the trial app before and after
+and `.claude/settings.json` stay. Docs: `docs/operations/sandbox-evidence.md` gets the measurement of 2026-12-29, with version, system, and each case with its result: the trial app before and after
 (`generate_secret.js`, a stand-in in `src/` and in a new folder, `playwright test --list`, the unit and the integration files of `test/security`, the token in both places); the edges (a package folder with
 `secret` in its name, `.env`, `.env.local` and `.env.secret` in a package, `.env` and `.env.local` in a reopened folder and one level deeper, `src/node_modules/`, `src/secrets/`, links from `node_modules`); and the forms that did not work
 (`allowRead` with the folder, `!node_modules/**` in `deny`). Also the line on `*secret*` in `docs/plans/backlog/framework-refactor-tickets/42-canary.md`, and a fragment
@@ -291,10 +291,10 @@ the throwaway CI and `pnpm pr:verify` (R-RUNNER-03).
 
 AC-15 and AC-16: the tester first extends the settings tests (red on the current files), then the two settings files change.
 These tests cover the settings, not the behaviour of the sandbox: that is the measurement above, recorded in
-`docs/operations/sandbox-bewijs.md`. The main session repeats it in a new session after landing, because a session reads its
+`docs/operations/sandbox-evidence.md`. The main session repeats it in a new session after landing, because a session reads its
 settings at the start, and reports a different result to the owner.
 
-AC-17 to AC-19: the tester first changes the settings test (red on AC-17), then the settings file changes. The tests cover the settings, not the sandbox: that is the measurement in `docs/operations/sandbox-bewijs.md`, on an assembled trial
+AC-17 to AC-19: the tester first changes the settings test (red on AC-17), then the settings file changes. The tests cover the settings, not the sandbox: that is the measurement in `docs/operations/sandbox-evidence.md`, on an assembled trial
 app before and after the change. There the new `allowRead` came in through `--settings`, because in the environment of the measurement no folder counts as trusted. Still to prove, before the owner lands it: the same with
 `allowRead` only in the `.claude/settings.json` of an assembled trial app, in a session in a folder the user has trusted. Expected: the unit files of `test/security` load and pass, a stand-in in `src/` stays hidden. The
 PR gives the result, or says that it is missing. After landing the main session repeats it in the first app that takes the release.

@@ -32,7 +32,7 @@ describe('signal-answers/AC-18: the docs name the third answer', () => {
 
   test('signal-answers/AC-18: the review package paragraph of agent-doorloop gains the cloud sentence', () => {
     const paragraph =
-      read('docs/operations/agent-doorloop.md')
+      read('docs/operations/agent-walkthrough.md')
         .split('\n\n')
         .map(oneLine)
         .find((block) =>

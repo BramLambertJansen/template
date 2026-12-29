@@ -51,11 +51,11 @@ percent-encoded; bodies as JSON on `--input -`. A 404 in the last column is a re
 
 ## Copy the shape of
 
-n/a — no app code, so no path from `docs/gouden-pad.md` applies; new scripts take the shape of `pr-log` and `pr-snapshot`.
+n/a — no app code, so no path from `docs/golden-path.md` applies; new scripts take the shape of `pr-log` and `pr-snapshot`.
 
 ## Reuse and UX
 
-- Components: n/a — command line. Reuse `KIT_SCRIPTS`, `decideKitScript`, `werkmapRoots`, `ankerVerouderd`; one new helper
+- Components: n/a — command line. Reuse `KIT_SCRIPTS`, `decideKitScript`, `worktreeRoots`, `anchorStale`; one new helper
   `scripts/kit/github-rest.mjs` for calls, file rules and the error line. The helper and every new script import only
   `node:` modules and files under `scripts/` and `rails/` (`node_modules` is outside the anchor check).
 - Forms (`<file>`: a path without spaces or shell characters; `<nr>`, `<id>`: `[1-9]\d{0,19}`; `<branch>`: passes
@@ -64,7 +64,7 @@ n/a — no app code, so no path from `docs/gouden-pad.md` applies; new scripts t
 - Thread rule of `pr:merge` (ADR 0120 point 3): comments are grouped by root (`in_reply_to_id`); a thread passes when its root
   has `user.type` `Bot` and either a later comment, after the last bot comment, comes from a `user.id` in `leerpunt.accounts`
   of `.claude/gates.json` (answered), or the root has `subject_type` `line` with `line` null (outdated; `position` is
-  not read: the measurement found it 1 on an outdated comment, `docs/operations/github-rest-meting.md`). Any other account is
+  not read: the measurement found it 1 on an outdated comment, `docs/operations/github-rest-metrics.md`). Any other account is
   no answer; a file-level comment is never outdated (it reports `line` 1). The read is the last one before the merge call. Its
   reason line: `review threads open: <k>, first <url> (root <id>): answer with pnpm pr:reply <nr> <id> <body-file>`; when the read
   fails or reaches the page limit: `the review threads cannot be read: the owner lands it`.
@@ -91,11 +91,11 @@ n/a — no app code, so no path from `docs/gouden-pad.md` applies; new scripts t
   No program the scripts start (`gh`, `git`, `node`) in `node_modules/.bin`.
 - Branch fallback (ADR 0120 point 4), when a checked file differs in the committed branch (`HEAD` against the merge-base),
   in the session root and in a worktree alike; a difference on disk, also next to a committed one, gets the anchor-check
-  reason. The hint that the anchor is behind (`ankerVerouderd`) goes first. `<file>` is the
+  reason. The hint that the anchor is behind (`anchorStale`) goes first. `<file>` is the
   first differing path in sorted order; the check is never relaxed. Messages, verbatim, each
-  ending with `All GitHub forms: docs/operations/recepten.md.` (as every refusal of this route):
+  ending with `All GitHub forms: docs/operations/recipes.md.` (as every refusal of this route):
   - No root-copy message exists: an excluded command sees `TMPDIR=/tmp`, not the sandbox's directory, so a copy from another
-    root cannot take its files from there (measurement, `docs/operations/github-rest-meting.md`). Each script has a fixed
+    root cannot take its files from there (measurement, `docs/operations/github-rest-metrics.md`). Each script has a fixed
     REST, MCP, UI or terminal step (the local `pr:create` step is the one terminal command of the owner, by owner decision):
     - `pr:create`, in the cloud (`CLAUDE_CODE_REMOTE=true`): `pr:create is refused here: <file> differs from the anchor and
       no unchanged copy can run. Open the PR with mcp__github__create_pull_request (owner <owner>, repo <repo>, head
@@ -131,7 +131,7 @@ n/a — no app code, so no path from `docs/gouden-pad.md` applies; new scripts t
   | Cloud fallback of `pr:create` without the MCP tool, and the second form is refused for a name (Edge cases) | the branch on GitHub | Create pull request |
   | The measurement concludes `stop` | the measurement PR | read the conclusion; the decision follows in chat |
 
-- Toolbox card: `docs/operations/recepten.md` is the single card with every GitHub action an agent needs (open a PR, read
+- Toolbox card: `docs/operations/recipes.md` is the single card with every GitHub action an agent needs (open a PR, read
   CI and failed logs, read threads and their root ids, reply, land, the branch fallback; lessons from spec issue-leerpunt),
   each row with the exact form, what it prints and the roles that may run it. The session-start line and every refusal
   point to it; agents and skills name the card instead of repeating forms. Failed logs: job ids from
@@ -178,7 +178,7 @@ n/a — no app code, so no path from `docs/gouden-pad.md` applies; new scripts t
   --exclude-standard` (a file of the worktree) or lies directly in `.pr-text/` (next point); name not `.env*` or `*secret*`; no link in the path; opened once with `O_NOFOLLOW`, `fstat`: regular file,
   `nlink` 1, read from that descriptor. Title: one trailing newline stripped, one non-empty line ≤ 256 characters, no control
   characters. Body: UTF-8, ≤ 65,536 bytes. No word check. A path under `TMPDIR` is never accepted: the measurement showed that an excluded command sees
-  `TMPDIR=/tmp`, not the sandbox's directory (`docs/operations/github-rest-meting.md`). One exception: when `TMPDIR` holds the
+  `TMPDIR=/tmp`, not the sandbox's directory (`docs/operations/github-rest-metrics.md`). One exception: when `TMPDIR` holds the
   whole worktree, the other rules alone decide. A call with too few or too many arguments: `pr:create: usage: pnpm pr:create
   <title-file> <body-file> [<branch>] [--draft]`, exit 1.
 - Place of the text files: `.pr-text/` in the worktree root, ignored by `.gitignore`. A file directly in it is accepted although it is
@@ -195,7 +195,7 @@ n/a — no app code, so no path from `docs/gouden-pad.md` applies; new scripts t
 
 Measurement PR:
 
-- **github-route/AC-1** — Given `docs/operations/github-rest-meting.md` after the measurement, then it holds its recipe (one
+- **github-route/AC-1** — Given `docs/operations/github-rest-metrics.md` after the measurement, then it holds its recipe (one
   `gh api` call per step, bodies from files under the sandbox's `$TMPDIR` via `--input`, all on a scratch PR and a scratch
   lesson, never a real PR) and, for local and cloud, a row with HTTP status and pass or fail for: POST `pulls`; three POST
   `pulls/{n}/comments` by the agent (a line it then changes, an unchanged line, `subject_type: "file"`); after the push,
@@ -267,7 +267,7 @@ Build PR a:
   `pr:resolve` or `pr-resolve`. `starter/.claude/settings.json` names neither script: the starter has no anchor check and
   no such script, so an exclusion there would run an unchecked command outside the sandbox. Test: `test/rails/claude-sandbox-workflow.test.ts`,
   `test/scripts/ruleset-check.test.ts`, `test/docs/github-route-docs.test.ts` (new)
-- **github-route/AC-15** — Given `docs/operations/recepten.md` parsed as a table, then it holds one row each for
+- **github-route/AC-15** — Given `docs/operations/recipes.md` parsed as a table, then it holds one row each for
   `pr:create` (with and without `<branch>`, and `--draft`), `pr:reply`, `pr:merge`, the root-id read, the failed-log read, the replaced-forms rows marked a
   and the branch-fallback cases (for `pr:create` in the cloud both forms, the second only without the MCP tool), each with the exact form as in this spec, what it prints and the roles that may run it; the
   session-start line names the card. Test: `test/docs/github-route-docs.test.ts`
@@ -303,10 +303,10 @@ Build PR b:
   except `rolhek.mjs`, then no line matches `mcp__github__` (outside issue tools and the fallback of AC-17),
   `gh pr (create|ready|view|diff|checks|list|status)`, `gh run (view|list|watch)`, `gh repo view`, `api graphql` or a `gh`
   argument list starting with `'pr'` or `'run'`, except the test's allowlist of lines that name a form as refused or not a
-  route, and the lines that give the owner's local `pr:create` fallback command of Reuse and UX (the card row, skill `opleveren`) (today `.claude/skills/opleveren/SKILL.md:33` (withdrawn), `docs/ENVIRONMENT.md:276`, `docs/operations/agent-doorloop.md:446`,
+  route, and the lines that give the owner's local `pr:create` fallback command of Reuse and UX (the card row, skill `opleveren`) (today `.claude/skills/opleveren/SKILL.md:33` (withdrawn), `docs/ENVIRONMENT.md:276`, `docs/operations/agent-walkthrough.md:446`,
   `:652`, `rails/hooks/lib/role-gate-readers.mjs:13`, `scripts/kit/metrics-trend.mjs:89`); the cloud start line names
   `pnpm pr:create`; skill `opleveren` names the branch fallback of AC-5. Test: `test/docs/github-route-replaced-docs.test.ts`
-- **github-route/AC-21** — Given `docs/operations/recepten.md` parsed as a table, then every replaced-forms row marked b
+- **github-route/AC-21** — Given `docs/operations/recipes.md` parsed as a table, then every replaced-forms row marked b
   has its card rows with the exact form, what it prints and its roles; the card holds the unknown-task row verbatim; skill
   `opleveren` names adding a needed form to the card or filing a missing-recipe lesson; and `.claude/agents/*.md` and
   `.claude/skills/*/SKILL.md` hold no `gh api "repos/` form and name the card where they use the `gh` command. Test:
@@ -349,7 +349,7 @@ A cloud session without the MCP tool (2026-12-27, #1785; one PR of its own, test
 - **github-route/AC-28** (risk) — Given the second form with a branch whose last word is `merge` (`claude/merge`), or with a branch
   that names a kit script (`fix/pr-log`), when the main session runs it, then the role gate refuses it with the reason it already has
   for that word, as the exception to AC-26. Test: `test/hooks/role-gate-github-route-second-form.test.ts`
-- **github-route/AC-29** — Given the paragraph "In a cloud session" of `docs/operations/agent-doorloop.md` and the row "Open PR" of
+- **github-route/AC-29** — Given the paragraph "In a cloud session" of `docs/operations/agent-walkthrough.md` and the row "Open PR" of
   `docs/ENVIRONMENT.md`, then each names `mcp__github__create_pull_request` first and then the second form
   (`gh api -X POST "repos/{owner}/{repo}/pulls"`, the rest on the card), the second only when the session has no such tool. Test:
   `test/docs/github-route-docs.test.ts`
@@ -385,18 +385,18 @@ A cloud session without the MCP tool (2026-12-27, #1785; one PR of its own, test
   `metrics-tokens.mjs:112`, `meting.mjs`, `metrics-trend.mjs`; `scripts/github-ruleset.sh:89`, `starter/github/ruleset.json:17`,
   `ruleset-check.mjs:27`, spec `nieuwe-app-script`; `.claude/settings.json`, `mcpLezen`, `package.json`.
 - Texts: skill `opleveren` `:4`, `:33`–`:40`, `:70`–`:77`, `:91`, fallback, cleanup step and the learning rule (a needed
-  form onto the card, else a missing-recipe lesson); `recepten.md` (the card, unknown-task row),
-  `agent-doorloop.md`, `ENVIRONMENT.md` (the `gh issue` form in the practice-run protocol: spec issue-leerpunt); a fragment in `docs/template-changelog.d/`
+  form onto the card, else a missing-recipe lesson); `recipes.md` (the card, unknown-task row),
+  `agent-walkthrough.md`, `ENVIRONMENT.md` (the `gh issue` form in the practice-run protocol: spec issue-leerpunt); a fragment in `docs/template-changelog.d/`
   for apps (PR a1, a2).
 - `Revised:` lines on ADR 0061, 0069, 0078, 0098, 0101, 0102, 0109, 0119; specs `botgesprekken-sluiten`, `reviewer-opties`
   AC-4, `rolhek-lezen` AC-3 and AC-21, `cloud-pr-route`, `agent-recepten` with their tests.
-- Drafts and text files (AC-23, AC-24): `.gitignore`, the card, skill `opleveren`, `ENVIRONMENT.md`, `agent-doorloop.md`, a changelog fragment.
-- Second form (AC-26 to AC-29): `createUitweg` in `rails/hooks/lib/role-gate.mjs` (text only); the expected cloud message in
+- Drafts and text files (AC-23, AC-24): `.gitignore`, the card, skill `opleveren`, `ENVIRONMENT.md`, `agent-walkthrough.md`, a changelog fragment.
+- Second form (AC-26 to AC-29): `createWayOut` in `rails/hooks/lib/role-gate.mjs` (text only); the expected cloud message in
   `test/hooks/role-gate-github-route.test.ts` (AC-5) and `test/hooks/role-gate-github-route-draft.test.ts` (AC-23), and the card test
   `test/docs/github-route-docs.test.ts` (AC-15, AC-29); `test/docs/english-docs-operations-o.test.ts` (withdrawn) compares the code spans of the
   card with `test/scripts/fixtures/english-conversion/docs/deel-o/fixture.json` (withdrawn), so the `cloud` list of the fallback row there gains
-  the new command; `test/hooks/gh-endpoint-form.test.ts` fills in the placeholders of every card row; the cloud cell of the fallback row in `recepten.md`, the cloud paragraph of
-  `agent-doorloop.md`, the row "Open PR" in `ENVIRONMENT.md`, a changelog fragment. Unchanged: `replaced-forms.mjs`, the settings,
+  the new command; `test/hooks/gh-endpoint-form.test.ts` fills in the placeholders of every card row; the cloud cell of the fallback row in `recipes.md`, the cloud paragraph of
+  `agent-walkthrough.md`, the row "Open PR" in `ENVIRONMENT.md`, a changelog fragment. Unchanged: `replaced-forms.mjs`, the settings,
   `docs/framework.md` (R-SEC-09 already allows `gh api` REST on the card) and `.claude/skills/deliver/pull-request.md` (it follows
   the step the refusal names).
 - Checks: `docs:recept-rolhek`, `check-docs`, the pinned settings fixture; no migration or resource.
@@ -409,7 +409,7 @@ A cloud session without the MCP tool (2026-12-27, #1785; one PR of its own, test
 ## Test plan
 
 1. **Measurement PR first**: a recipe, not a script (that would need what PR a1 adds), written and recorded in
-   `docs/operations/github-rest-meting.md` (AC-1), run locally and in the cloud. Outdatedness is measured on the agent's own
+   `docs/operations/github-rest-metrics.md` (AC-1), run locally and in the cloud. Outdatedness is measured on the agent's own
    comments, independent of the bot. The `Bot` row needs a bot review (owner click if none comes); still none: the row
    names bot comments of earlier PRs instead (AC-1), next to GitHub's documented `user.type` (`Bot` for app and bot accounts, login ending in
    `[bot]`). First run (2026-12-18, PR #1513): `stop`, local only. The ADR 0120 revisions that answer its findings are
@@ -450,7 +450,7 @@ A cloud session without the MCP tool (2026-12-27, #1785; one PR of its own, test
   session, the unknown-task row with learning, and the safety net.
 - **OV-18 ✅ decided** (owner, 2026-12-18) — Git forms: no git route and no git rows now; they are counted (AC-19). The
   card gets git rows only when a PR touches the card anyway. Trigger: the `Git forms` line shows more than 3 refusals or
-  retries in a run, then the main session asks the owner whether to add git rows to the card (`docs/operations/recepten.md`)
+  retries in a run, then the main session asks the owner whether to add git rows to the card (`docs/operations/recipes.md`)
   or give git a route of its own. Recommendation: card rows first, a route of its own only if the counts stay above 3 with
   the rows in place. Origin: measurement PR #1513, about three git refusals in one run (counted from memory).
 - **OV-19 ✅ decided** (recommendation taken in an unattended run, 2026-12-27; the owner confirms it by landing the PR) — A cloud

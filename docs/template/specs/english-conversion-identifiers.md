@@ -349,8 +349,8 @@ Withdrawn
 - Part B updates the living texts that name the fields and values of D6 or a renamed export of `test/security`:
   `security-suite.md` (the example, the rules on `scope` and samples, AC-8, AC-9, AC-11), `suite-volgt-contract.md` (the update
   trial with `sample.updateRij`, `sampleVoor`, `ResourceRegel.rol`), `kit-and-app-parts.md` (the types, the messages,
-  AC-31, AC-66, AC-75, AC-79), `bestandsopslag.md` (scope and `createTweede`) and `docs/gouden-pad.md` (the printed
-  declaration). `starter/docs/gouden-pad.md` does not name them, and `eigenaar` in `rollenregister.md` is a role name.
+  AC-31, AC-66, AC-75, AC-79), `bestandsopslag.md` (scope and `createTweede`) and `docs/golden-path.md` (the printed
+  declaration). `starter/docs/golden-path.md` does not name them, and `eigenaar` in `rollenregister.md` is a role name.
 - `docs/english-conversion.md`: each part ticks its line; part G ticks the phase.
 - `docs/template-changelog.d/`: parts B and C, with the table old → new of every name an app can use, and the optional
   fields of D5 apart.

@@ -27,10 +27,10 @@ Owner decisions (2026-12-06):
   of an English unit stay red, so the relaxation closes itself once the file is English. ADR 0116 point 7 (the
   changelog is translated, with no exception) stays as it is.
 - D2 scope: phase 4 translates every `.md` document that no other phase owns: the areas the plan names and also
-  `docs/gouden-pad.md`, `docs/ENVIRONMENT.md`, `docs/nieuwe-app.md`, `docs/app-naslag.md`, `docs/README.md`,
-  `README.md`, `START-NIEUWE-APP.md`, `docs/design-system-catalogue.md`, `docs/offline-en-print.md` and
+  `docs/golden-path.md`, `docs/ENVIRONMENT.md`, `docs/new-app.md`, `docs/app-reference.md`, `docs/README.md`,
+  `README.md`, `START-NEW-APP.md`, `docs/design-system-catalogue.md`, `docs/offline-and-print.md` and
   `docs/template-changelog.d/README.md`. The three remaining templates, `docs/adr/_template.md`,
-  `docs/ontwerp/_template.md` and `.github/pull_request_template.md`, move to phase 6 with the spec templates, because
+  `docs/design/_template.md` and `.github/pull_request_template.md`, move to phase 6 with the spec templates, because
   tests pin their headings (`test/rails/adopt-design-skill.test.ts:94-104`) or scripts read them
   (`scripts/kit/lesson.mjs`). This spec's PR updates the plan lines of phase 4 and phase 6 and adds a revision line to
   ADR 0116.
@@ -120,7 +120,7 @@ Design decisions:
   one. A heading whose name a non-`.md` file cites keeps its Dutch text until phase 6 translates that string, because
   the citing message would otherwise point at a section that does not exist. Found at `d6eeb06`
   (`git grep -n -e 'agent-doorloop' -e 'ENVIRONMENT.md' -e 'gouden-pad' -- rails scripts .claude/hooks ':!*.md'`):
-  - `docs/operations/agent-doorloop.md`: "Migratie in de cloud" (`rails/hooks/lib/workflow.mjs:34`,
+  - `docs/operations/agent-walkthrough.md`: "Migratie in de cloud" (`rails/hooks/lib/workflow.mjs:34`,
     `scripts/db-generate.sh:20`), "Metingen lezen" (`scripts/kit/metrics.mjs:77`);
   - `docs/ENVIRONMENT.md`: "Cloud: commit, push, PR en bewijs" (`rails/hooks/lib/role-gate.mjs:3008`,
     `scripts/kit/pr-resolve.mjs:25`, `scripts/kit/snapshot-from-ci.mjs:6`), "Grens van de sandbox"
@@ -128,7 +128,7 @@ Design decisions:
     `rails/hooks/lib/toolchain-repair.mjs:397`, `scripts/cloud-setup.sh:46`, `:212`,
     `scripts/kit/pnpm-install.mjs:180-181`), "Opzetten" (`scripts/cloud-environment.sh:2`), "Terugval"
     (`scripts/cloud-setup.sh:136`, `:145`);
-  - `docs/gouden-pad.md`: "Een tweede schil" (`scripts/kit/check-shells.mjs:12`), "Padparameters en foutvolgorde"
+  - `docs/golden-path.md`: "Een tweede schil" (`scripts/kit/check-shells.mjs:12`), "Padparameters en foutvolgorde"
     (`scripts/kit/templates/spec.md.tmpl:58`).
   Exception found by deel U: the code comment in `src/shared/roles.ts` cites "Een rol toevoegen of weghalen"; AC-22 needs
   that section in English, so deel U points the comment at the English heading (a comment is no printed message). The
@@ -201,15 +201,15 @@ Design decisions:
 | deel L | specs from `privacy.md` to `rolhek-vooraf.md` (14 files) | B1–B4 | B |
 | deel M | specs from `rolhek-weigerroute.md` to `suite-volgt-contract.md` (14 files) | B1–B4 | B |
 | deel N | specs from `template-release.md` to the end (21 files) | B1–B4 | B |
-| deel O | `docs/operations/agent-doorloop.md`, `recepten.md`, `review-checklists.md` (quoted by the rulebook) | B1–B4 | R-id rename |
+| deel O | `docs/operations/agent-walkthrough.md`, `recipes.md`, `review-checklists.md` (quoted by the rulebook) | B1–B4 | R-id rename |
 | deel P | the other `docs/operations/*.md` | B1–B4 | R-id rename |
-| deel Q | UI docs: `docs/ui-*.md`, `docs/design-system-catalogue.md`, `docs/offline-en-print.md` | B1–B4 | R-id rename |
+| deel Q | UI docs: `docs/ui-*.md`, `docs/design-system-catalogue.md`, `docs/offline-and-print.md` | B1–B4 | R-id rename |
 | deel R | `docs/roadmap.md` | B1–B4 | R-id rename |
 | deel S | summaries of `docs/reviews/*.md` and `docs/roadmap-archief.md` (D17) | B4 | R-id rename |
 | deel T | `docs/template-changelog.md`, `docs/template-changelog.d/README.md`, `CHANGELOG.md` | B1–B4 | A |
-| deel U | `docs/gouden-pad.md`, `docs/README.md`, `docs/app-naslag.md`, the intro of `docs/normen-vervallen.md` | B1–B4 | R-id rename |
+| deel U | `docs/golden-path.md`, `docs/README.md`, `docs/app-reference.md`, the intro of `docs/normen-vervallen.md` | B1–B4 | R-id rename |
 | deel V | `docs/ENVIRONMENT.md` | B1–B4 | R-id rename |
-| deel W | `docs/nieuwe-app.md`, `README.md`, `START-NIEUWE-APP.md` | B1–B4 | R-id rename |
+| deel W | `docs/new-app.md`, `README.md`, `START-NEW-APP.md` | B1–B4 | R-id rename |
 
 Route and classification (the main session names it in each PR, the reviewer checks it):
 
@@ -225,10 +225,10 @@ Path facts (`node scripts/kit/facts.mjs pad <pad>` at this spec):
 | Path | Write | Decision |
 |---|---|---|
 | `docs/template/specs/*.md`, `docs/template/adr/*.md` | `gate` | `eigenaar` |
-| `docs/operations/*.md`, `docs/gouden-pad.md`, `docs/reviews/*.md`, `README.md`, `START-NIEUWE-APP.md` | `vrij` | `eigenaar` |
-| `docs/roadmap.md`, `docs/roadmap-archief.md`, `docs/nieuwe-app.md` | `gate` | `eigenaar` |
+| `docs/operations/*.md`, `docs/golden-path.md`, `docs/reviews/*.md`, `README.md`, `START-NEW-APP.md` | `vrij` | `eigenaar` |
+| `docs/roadmap.md`, `docs/roadmap-archief.md`, `docs/new-app.md` | `gate` | `eigenaar` |
 | `docs/normen-vervallen.md` | `voorReview` | `eigenaar` |
-| `docs/ui-*.md`, `docs/design-system-catalogue.md`, `docs/ENVIRONMENT.md`, `docs/README.md`, `docs/app-naslag.md`, `docs/template-changelog.md` | `vrij` | `agent` |
+| `docs/ui-*.md`, `docs/design-system-catalogue.md`, `docs/ENVIRONMENT.md`, `docs/README.md`, `docs/app-reference.md`, `docs/template-changelog.md` | `vrij` | `agent` |
 | `scripts/kit/check-docs.mjs` (deel A) | `voorReview` | `eigenaar` |
 | `test/**` | `gate` | `eigenaar` |
 | `CLAUDE.md`, `.claude/skills/*/SKILL.md` (reference fixes, D14) | `voorReview`, skills protected (main-session Edit) | `eigenaar` |
@@ -374,7 +374,7 @@ Deel F to N — specs
 
 Deel O to W — the other docs
 
-- **english-conversion-docs/AC-16** — Given `docs/operations/agent-doorloop.md`, `recepten.md` and
+- **english-conversion-docs/AC-16** — Given `docs/operations/agent-walkthrough.md`, `recipes.md` and
   `review-checklists.md` at the head, when the tests run, then the eight review-checklist headings are found in English
   in their order, the file stays within 4600 bytes and keeps `#395` to `#412`, the recipe card is read by `receptRijen`
   with the English task cells and its commands and placeholders (`<nr>`, `<run-id>`, `<job-id>`, `<volledige-sha>`,
@@ -404,11 +404,11 @@ Deel O to W — the other docs
   byte-equal to the base, every `### Bij een update` is `### When updating`, `releasesUit` reads the same versions and
   update steps as on the base, and `changelog-behoud` reports nothing. Test:
   `test/scripts/template-changelog-unreleased.test.ts`
-- **english-conversion-docs/AC-22** — Given `docs/gouden-pad.md`, `docs/README.md`, `docs/app-naslag.md` and
+- **english-conversion-docs/AC-22** — Given `docs/golden-path.md`, `docs/README.md`, `docs/app-reference.md` and
   `docs/normen-vervallen.md` at the head, when the tests run, then the golden path keeps "Een tweede schil" and
   "Padparameters en foutvolgorde" as Dutch headings (D14), its other headings that tests read are found in English
   (the resource start heading at line 19, the integration section, the role section with its `**Permissions**` step),
-  the three reference headings of `docs/app-naslag.md` are English and each over 300 characters, and every row of
+  the three reference headings of `docs/app-reference.md` are English and each over 300 characters, and every row of
   `docs/normen-vervallen.md` is byte-equal to the base and `leesLijst` reports no error. Test:
   `test/rails/integration-agent-layer.test.ts`, `test/rails/web-role-guide.test.ts`,
   `test/docs/new-app-script-docs.test.ts`
@@ -417,12 +417,12 @@ Deel O to W — the other docs
   phrase assertions read English key words, and the script messages it quotes stay byte-equal. Test:
   `test/docs/cloud-pr-route.test.ts`, `test/docs/cloud-toolchain-self-repair.test.ts`,
   `test/docs/cloud-self-install.test.ts`, `test/docs/role-gate-closed-docs.test.ts`
-- **english-conversion-docs/AC-24** — Given `docs/nieuwe-app.md`, `README.md` and `START-NIEUWE-APP.md` at the head,
+- **english-conversion-docs/AC-24** — Given `docs/new-app.md`, `README.md` and `START-NEW-APP.md` at the head,
   when the tests run, then `README.md` starts with `# App-template` and a `Foundation` line and `app:init` still removes
   its setup section and writes the English origin line `Built on [` (in an app copy the README tests assert that app
-  form), the README link into `START-NIEUWE-APP.md` resolves to the English heading of the supported
-  operating systems, the setup step 6 of `START-NIEUWE-APP.md` still runs its bash block, the headings of
-  `docs/nieuwe-app.md` and `docs/operations/template-app.md` that tests split on are found in English, and the sentence assertions on the workflow push read
+  form), the README link into `START-NEW-APP.md` resolves to the English heading of the supported
+  operating systems, the setup step 6 of `START-NEW-APP.md` still runs its bash block, the headings of
+  `docs/new-app.md` and `docs/operations/template-app.md` that tests split on are found in English, and the sentence assertions on the workflow push read
   English key words. Test: `test/docs/new-app-script-docs.test.ts`,
   `test/docs/workflow-push-docs.test.ts`, `test/docs/setup-platforms.test.ts`, `test/docs/start-new-app.test.ts`,
   `test/scripts/app-start-docs.test.ts`, `test/scripts/github-ruleset.test.ts`, `test/scripts/app-init-template.test.ts`,
@@ -438,7 +438,7 @@ Deel O to W — the other docs
 | Heading cited by code or frozen text | Keep the heading until the code citation can change in phase 6 or the frozen citation can be updated (D14). List it in the part's verbatim file. | n/a |
 | Quoted names of Dutch docs | Stay verbatim while their target heading is Dutch; the part that translates the target fixes every quote (D14), `doc-refs` catches a miss | n/a |
 | Two parts edit the same line | The later PR resolves it in its merge commit and keeps both translations (D14) | n/a |
-| Spec and design templates | `docs/specs/_template.md`, `docs/specs/_mini.md`, `docs/adr/_template.md`, `docs/ontwerp/_template.md`, `.github/pull_request_template.md`: phase 6 (D2) | n/a |
+| Spec and design templates | `docs/specs/_template.md`, `docs/specs/_mini.md`, `docs/adr/_template.md`, `docs/design/_template.md`, `.github/pull_request_template.md`: phase 6 (D2) | n/a |
 | UI strings | Stay Dutch (the Dutch UI language set, plan criterion D2) | n/a |
 | `docs/normen-vervallen.md` rows | Byte-equal (D3); listed in its verbatim file | n/a |
 | Frozen history | Dutch body byte-equal below an English summary (D17) | n/a |

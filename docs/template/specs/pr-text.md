@@ -31,7 +31,7 @@ n/a — no external service; GitHub shows `<details>` itself.
 
 ## Copy the shape of
 
-n/a — no app code, so no path from `docs/gouden-pad.md` applies. The test takes the shape of
+n/a — no app code, so no path from `docs/golden-path.md` applies. The test takes the shape of
 `test/rails/guard-shrink-docs.test.ts` (AC-17): the real template, filled in, through the real parsers.
 
 ## Reuse and UX
@@ -122,7 +122,7 @@ Where a criterion names more than one reader, each reader has its own test title
   errors and that path as `spec`. Test: `test/rails/pr-text.test.ts`
 - **pr-text/AC-7** — Filled body: `signalsSection` holds the answer, and neither `</details>` nor text of the next
   section. Test: `test/rails/pr-text.test.ts`
-- **pr-text/AC-8** — Filled body: `leesLeerpuntSectie` gives exactly the two issue numbers. Test: `test/rails/pr-text.test.ts`
+- **pr-text/AC-8** — Filled body: `readLessonSection` gives exactly the two issue numbers. Test: `test/rails/pr-text.test.ts`
 - **pr-text/AC-9** — Filled body: `declaredDrops` gives exactly that drop and `trialsLine` that line. Test: `test/rails/pr-text.test.ts`
 - **pr-text/AC-10** — Filled body without the sections after Signals, so that `</details>` follows it, then the answer is
   still read, and no other label counts as answered. Test: `test/rails/pr-text.test.ts`
@@ -158,7 +158,7 @@ Where a criterion names more than one reader, each reader has its own test title
 | `routeLine` (`scripts/kit/route.mjs:62`), `trialsLine` (`scripts/kit/own-skills.mjs:90`) | Any visible line; Route now stands above the fold |
 | `signalsSection` (`rails/hooks/lib/signal-answers.mjs:35`) | Ends at the next `## `; as last section it also holds `</details>`, which answers no label |
 | `briefItems`, `briefGate` (`scripts/kit/brief-gate.mjs`) | Ends at the next heading. Without one, `</details>` after "Done when" is refused: red, no silent pass |
-| `leesLeerpuntSectie` (`scripts/kit/lesson.mjs:207`) | Skips a line of another form |
+| `readLessonSection` (`scripts/kit/lesson.mjs:207`) | Skips a line of another form |
 | `hasSignal` (`scripts/kit/signal-search.mjs:19`), the retro filters in the skill `skill-sharpen` | Line by line, and from Retro to Checklist, an order that stays |
 | `declaredDrops` (`scripts/kit/floor-gate.mjs:62`), `declaresGrowth` (`scripts/kit/budget.mjs:174`) | Line by line, anywhere |
 
@@ -185,7 +185,7 @@ meting-stuurt/AC-3, minimum-route/AC-5, signal-answers/AC-11 and retro/AC-15 sta
 the skill `intake` keep the plan card under In plain words; `skill-sharpen` names its own place. An app from the starter has its own
 `starter/.claude/skills/deliver/pull-request.md` and no PR template (`.kit/starter.json:134`): unchanged.
 
-**Docs**: none becomes untrue. `docs/operations/agent-doorloop.md:368` ("The `## Signals` heading after `## Spec`") is about the review
+**Docs**: none becomes untrue. `docs/operations/agent-walkthrough.md:368` ("The `## Signals` heading after `## Spec`") is about the review
 package, not the PR text.
 
 **Changelog**: `docs/template-changelog.d/claude-project-thread-j4rj9z-2.md` (new; the name without suffix is taken),

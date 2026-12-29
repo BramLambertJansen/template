@@ -35,7 +35,7 @@ n/a — no external service.
 - `scripts/kit/check-storage-adapters.mjs` — reads test files through the TypeScript AST (`ts.createSourceFile`,
   `ts.forEachChild`), as R-CODE-01 requires; `scripts/kit/floor-tests.mjs` is a kit script, not loaded by the guard or a hook, so
   it may use the parser (`scripts/kit/floor.mjs` stays on Node built-ins).
-- `rails/hooks/lib/test-counter.mjs` — the skip vocabulary (`SKIP_OVERAL`, `SKIP_SUITE`, `SKIP_FUNCTIES`) is the
+- `rails/hooks/lib/test-counter.mjs` — the skip vocabulary (`SKIP_EVERYWHERE`, `SKIP_SUITE`, `SKIP_FUNCTIONS`) is the
   starting point; deviations: `skipIf`/`runIf` and `only` keep a title present (OV-3), and a runtime `ctx.skip()` or a
   bare `skip(` inside a test body is not read (edge row). `testteller` itself is not reused: it drops string literals,
   so it cannot read titles, and it lives on a hook path.

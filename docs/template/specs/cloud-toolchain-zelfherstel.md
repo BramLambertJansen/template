@@ -124,13 +124,13 @@ Visible text, verbatim (one line, `<…>` filled in):
    its own). Locally, and on `resume`, `clear`, `compact` and `fork`, the hook does nothing: there the worktree has been
    written by the agent (0085).
 4. **Cheap detection without worktree code.** The hook reads `mise.toml` and `package.json` as text (no import, no
-   execution) and applies the same rules as `toolchainProbleemIn` in `scripts/kit/toolchain.mjs`:
+   execution) and applies the same rules as `toolchainProblemIn` in `scripts/kit/toolchain.mjs`:
    - Node: `process.version` of the hook itself, which like the Bash tool and the git hooks starts `node` via `PATH` (R8, M3),
-     against the pin with the rule of `passend`. No Node pin in `mise.toml`: no Node problem;
+     against the pin with the rule of `fitting`. No Node pin in `mise.toml`: no Node problem;
    - pnpm: `pnpm --version` with `cwd` `$HOME` (no project configuration, no self-switch to the pin) and the timeout
      `PNPM_TIMEOUT_MS` (20 s), exactly against `packageManager`. Timeout: version unknown, do not install, but give a line. Pin
      missing or invalid: do not install (the script does not solve that), but give a line;
-   - `node_modules`: the same marker files as `INSTALLATIE`, with `existsSync`.
+   - `node_modules`: the same marker files as `INSTALLATION`, with `existsSync`.
 
    The logic exists twice (the loader unpacks only `rails/hooks/`); AC-3 keeps both equal. If everything is right, the
    hook stops without a network and without output (cf. F8: even a second run of the script costs 2.8 s).
@@ -181,9 +181,9 @@ Visible text, verbatim (one line, `<…>` filled in):
 9. **Failing.** The session always starts (D5). The hook ends with exit 0 and the `✗` or `!` line, also on an unexpected
    error: then `rails/hooks/werkstraat.mjs` writes the `✗` line for `toolchain-herstel` on stdout, so that it ends up in the
    context (AC-13). `facts.mjs` then gives
-   in the cloud the message with the cause "omgevingscache van vóór een pin-bump". `toolchainProbleem` stays pure: a
+   in the cloud the message with the cause "omgevingscache van vóór een pin-bump". `toolchainProblem` stays pure: a
    new parameter `cloud` (default `false`) chooses that text; only the entry point fills it, `facts.mjs` from
-   `CLAUDE_CODE_REMOTE`, passed on via `toolchainProbleemIn`.
+   `CLAUDE_CODE_REMOTE`, passed on via `toolchainProblemIn`.
 10. **Complete git history.** The clone of a cloud session is made after the cached setup (M10), so the hook completes it, in a
     module of its own, `rails/hooks/lib/git-history.mjs`: `completeHistory(payload, { root, env, limitMs?, elapsedMs? })` returns `''` or the
     `!` line with its newline and never throws. The entry runs it after the toolchain part, also when that part stopped or failed, and
@@ -200,14 +200,14 @@ Visible text, verbatim (one line, `<…>` filled in):
 - **cloud-toolchain-zelfherstel/AC-1** — Given `CLAUDE_CODE_REMOTE` not `true`, or `source` other than `startup`, when
   `toolchain-herstel` runs, then it starts no process, gives no output and ends with exit 0, even if the pins
   deviate. Test: `test/hooks/toolchain-repair.test.ts`
-- **cloud-toolchain-zelfherstel/AC-2** — Given cloud and `startup`, a Node that is `passend`, a `pnpm --version` equal to
+- **cloud-toolchain-zelfherstel/AC-2** — Given cloud and `startup`, a Node that is `fitting`, a `pnpm --version` equal to
   `packageManager` and all marker files present, when the hook runs, then the only started command is
   `pnpm --version` with `cwd` `$HOME`, there is no output and no log file, and exit 0; on a shallow clone AC-14 adds its fetch. Test: `test/hooks/toolchain-repair.test.ts`
 - **cloud-toolchain-zelfherstel/AC-3** — For a table of Node versions, `mise.toml` with and without a Node pin,
   `packageManager` values (valid, missing, invalid) and present or absent marker files, with a `pnpm` stub on
   `PATH` that gives a fixed version regardless of its `cwd`, and the Node version injected the same way on both sides,
-  the hook's detection gives "klopt" exactly when `toolchainProbleemIn` returns `null`; that the hook starts `pnpm` in `$HOME`
-  and `toolchainProbleemIn` in the project root does not change the outcome. A stub that does not answer within the
+  the hook's detection gives "klopt" exactly when `toolchainProblemIn` returns `null`; that the hook starts `pnpm` in `$HOME`
+  and `toolchainProblemIn` in the project root does not change the outcome. A stub that does not answer within the
   timeout gives in the hook the line `! toolchain not repaired: pnpm --version gave no answer within` and no installation.
   Test: `test/hooks/toolchain-repair.test.ts`
 - **cloud-toolchain-zelfherstel/AC-4** — Every module in the import tree of `rails/hooks/werkstraat.mjs` (static and
@@ -261,7 +261,7 @@ Visible text, verbatim (one line, `<…>` filled in):
   `toolchain-herstel`; (d) a loader error on `toolchain-herstel` gives exit 0 and stdout
   `! toolchain-herstel not started (ADR 0045):`, without "fails closed"; (e) with a planted `.git/commondir`
   `toolchain-herstel` gives exit 0 and the message on stdout, like `session-start`. Test: `test/hooks/loader-parallel.test.ts`
-- **cloud-toolchain-zelfherstel/AC-11** — `toolchainProbleem` without the parameter `cloud` gives for every input the same
+- **cloud-toolchain-zelfherstel/AC-11** — `toolchainProblem` without the parameter `cloud` gives for every input the same
   text as before this spec. With `cloud: true` and a deviating Node or pnpm version the message ends with
   `→ in the cloud probably an environment cache from before a pin bump: start a new session (the startup hook repairs it), or the owner changes the field "Setup script"; if this branch itself brings the higher pin (pin bump), a new session does not help: run `mise exec -- <commando>` (the pre-push does that itself), see docs/ENVIRONMENT.md`
   (lesson #1087), it contains no other repair route (no `scripts/bootstrap.sh`, no `bash scripts/cloud-setup.sh`), and if only
@@ -297,7 +297,7 @@ Visible text, verbatim (one line, `<…>` filled in):
 | Cloud, cache from before a pin bump, input equal to `main` | script runs, `✓` line (AC-7); every new session repeats that until the field changes |
 | Branch with a pin bump that is not yet on `main` (Renovate branch) | input deviates: `!` line, no installation (AC-6) |
 | Branch from before the bump, cache matches the branch | detection "klopt": nothing |
-| No Node pin in `mise.toml` | no Node problem, like `toolchainProbleemIn` (AC-3) |
+| No Node pin in `mise.toml` | no Node problem, like `toolchainProblemIn` (AC-3) |
 | `packageManager` missing or invalid | `!` line, no installation (AC-3) |
 | `pnpm --version` does not answer within 20 s | version unknown: `!` line, no installation (AC-3) |
 | Real pnpm would switch to the pin in the project root, not in `$HOME` | hook sees a deviation that `facts.mjs` might not see; the script is idempotent, so at most one unnecessary run |

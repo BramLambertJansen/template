@@ -74,7 +74,7 @@ describe('writing-repo-files: the item in CLAUDE.md', () => {
     'rails/hooks/lib/role-gate.mjs',
     'CLAUDE.md',
     // CHANGED (roadmap-removed, ADR 0134): another file of level gate, was docs/roadmap.md.
-    'docs/nieuwe-app.md',
+    'docs/new-app.md',
     'src/web/main.tsx',
   ])('writing-repo-files/AC-2: the levels in the item are the ones where Edit asks, on %s', (file) => {
     if (!inTemplate(ROOT)) return;

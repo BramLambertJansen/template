@@ -149,7 +149,7 @@ n.v.t. — no UI; the text a user sees comes from the error code, not from the d
   `app.assert_roles_registered()` with a role row `baas` outside `app.roles` (FK dropped in the rolled-back
   transaction) → `P0001` `register role baas first`. Toets: `db/tests/english_database.sql` (nieuw)
 - **english-conversion-database/AC-7** — After deel A, the tracked files under `src/`, `scripts/`, `db/tests/` and
-  `test/`, and the docs `docs/framework.md`, `.claude/rules/core.md`, `docs/gouden-pad.md`,
+  `test/`, and the docs `docs/framework.md`, `.claude/rules/core.md`, `docs/golden-path.md`,
   `docs/template/specs/rollenregister.md` and `docs/template/specs/privacy.md`, name neither `roles_keep_one_beheer`
   nor the SQL column `beheer` of `app.roles` (`ro.beheer`, `r.beheer`, `select beheer`, `select name, beheer`,
   `roles (name, beheer)`) nor a Dutch message of the table as a whole quoted string (`'…'`, `%` standing for one word);
@@ -187,7 +187,7 @@ n.v.t. — no UI; the text a user sees comes from the error code, not from the d
   `test/scripts/fixtures/english-conversion/`, and the accepted ADRs 0052 (line 5) and 0092 (point 5), which name
   `has_counted_beheer` as history and are translated in phase 4.
 - Docs that name the SQL names, changed in deel A without touching an R-id: rule text of R-ARCH-03, R-AUTH-03, R-AUTH-07
-  and R-PRIV-02 in `docs/framework.md` and their mirror in `.claude/rules/core.md`; `docs/gouden-pad.md:209-235`;
+  and R-PRIV-02 in `docs/framework.md` and their mirror in `.claude/rules/core.md`; `docs/golden-path.md:209-235`;
   spec `rollenregister` (AC-8, AC-10, AC-11, AC-17 and the design lines that name `has_counted_beheer`,
   `roles_keep_one_beheer` and the column; changed AC text, same ids and tests); spec `privacy` (line 84).
 - Plan `docs/english-conversion.md`, section "Database": one box per part.

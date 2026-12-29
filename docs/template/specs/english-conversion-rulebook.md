@@ -43,15 +43,15 @@ Design decisions:
   per pair of source file and target file, and is relative: a reference that was already broken at the base never
   blocks (Reuse and UX, "Channel rules").
 - D6 the already broken references are not fixed in deel A, which stays one topic: "Nieuwe resource"
-  (`.claude/skills/nieuw-route/SKILL.md:17`, no such heading in `docs/gouden-pad.md`) is fixed in deel F, which edits
-  that skill anyway, to the heading `Begin met \`pnpm new:resource <naam>\`` (`docs/gouden-pad.md:19`); AGENTS.md "Docs
+  (`.claude/skills/nieuw-route/SKILL.md:17`, no such heading in `docs/golden-path.md`) is fixed in deel F, which edits
+  that skill anyway, to the heading `Begin met \`pnpm new:resource <naam>\`` (`docs/golden-path.md:19`); AGENTS.md "Docs
   in dezelfde PR" lives in comments of `.github/workflows/ci.yml:62`, `scripts/kit/check-docs-drift.mjs:1` and
   `test/rails/check-docs-drift.test.ts:4`, which phase 5 (comments) handles. The channel reads only `.md` files.
 - D7 a heading rename carries its references: the PR that translates a heading updates every reference to it in the
   same PR, in any file outside the frozen list of D5, and a quoted name of a heading in a doc that is still Dutch stays
   verbatim. Known cases: `## 8. Werkstraat` (deel B: `docs/README.md:14`, and line 10 of the practice-trial protocol in
   `docs/operations/`), `### Template-updates naar een app` (deel B: `docs/template/specs/template-release.md:157`;
-  by hand `docs/template/specs/leerlus.md:116`), `## Werkafspraken` (deel C: `docs/nieuwe-app.md:141`, `:147`,
+  by hand `docs/template/specs/leerlus.md:116`), `## Werkafspraken` (deel C: `docs/new-app.md:141`, `:147`,
   `docs/template/specs/agent-recepten.md:167`), `## Stoppen en vragen` (deel C:
   `docs/template/adr/0105-begrensde-fixlus.md:6`, `:56`), `## Altijd` (deel D: `docs/dod.md:3`,
   `.claude/agents/reviewer.md:14`, `docs/template/specs/vereiste-checks.md:63`, `:83`,
@@ -232,7 +232,7 @@ Channel rules (deel A):
   `begin-met-pnpm-newresource-naam`; `## Één — twee` → `één--twee`; `## **Vet** en <kbd>Esc</kbd>` → `vet-en-esc`;
   `## gate_pad` → `gate_pad`; a second `## Doel` → `doel-1`.
 - Quote candidates: on one line, a quoted name (`"…"` or `“…”`, 1 to 100 characters, outside code spans) together
-  with a target path to a `.md` file (backticked or bare, such as `` `docs/gouden-pad.md` `` or `CLAUDE.md`). A line
+  with a target path to a `.md` file (backticked or bare, such as `` `docs/golden-path.md` `` or `CLAUDE.md`). A line
   suffix after the path (`:19`, `:63-83`, `#slug`) is dropped before resolving. A path resolves from the repository
   root, then from the source's directory, then as the unique tracked file with that base name; a path that resolves to
   no file names no target. No pairing by position: a quoted name belongs to every target path on its line.
@@ -244,7 +244,7 @@ Channel rules (deel A):
 - Keys: a resolving candidate has the key target plus fragment (link) or, for a quote, target plus name for each target
   where it resolves. An unresolved candidate counts against every target on its line. So in
   `.claude/agents/reviewer.md:22`, where `.claude/skills/spec/SKILL.md` comes before `"Padparameters en foutvolgorde"
-  in `docs/gouden-pad.md``, the quote resolves at `docs/gouden-pad.md` and its key is that target and that name.
+  in `docs/golden-path.md``, the quote resolves at `docs/golden-path.md` and its key is that target and that name.
 - Counts per pair of source file S and target file T, at the base and at the head: `R(k)`, the number of candidates
   in S that resolve at T with key k; `U`, the number of unresolved candidates in S that count against T.
 - Verdict per pair, for links and quotes separately; two rules, either one makes it red:
@@ -283,19 +283,19 @@ Deel A — strict channel `doc-refs`
   resolves`; when the head also changes the link to `#working-agreements`, or deletes the link, it reports nothing; and
   a link to `#kop` alone into the source itself behaves the same. Test: `test/scripts/doc-refs.test.ts`
 - **english-conversion-rulebook/AC-3** — Given a base where `CLAUDE.md` holds `` "Grens van de sandbox"
-  (`docs/ENVIRONMENT.md`) ``, a `.claude/skills/x/SKILL.md` line holds `` (`docs/gouden-pad.md`, "Een tweede schil") ``
+  (`docs/ENVIRONMENT.md`) ``, a `.claude/skills/x/SKILL.md` line holds `` (`docs/golden-path.md`, "Een tweede schil") ``
   and a line holds `` "Foutvolgorde" in `docs/p.md` `` where `docs/p.md` has the list item `**Foutvolgorde:**`, and a
   line names `"Leerpunten zoeken"` with a recipe file whose table row starts with that cell, when the head translates
   any one of these quoted names while its target stays Dutch, then exactly that line is reported with the
   `section "<name>" of <target>` message; when the head translates the target heading and every quote together, it
   reports nothing. In the shape of `.claude/agents/reviewer.md:22`, a line
-  `` `docs/s.md:12` … "Padparameters en foutvolgorde" in `docs/gouden-pad.md` `` (first path with a suffix, no such
-  section in `docs/s.md`) resolves at `docs/gouden-pad.md`; when the head translates the quote only, the line is
-  reported once, for `docs/gouden-pad.md` and not for `docs/s.md` (that pair had no key), and when the head renames
-  the heading in `docs/gouden-pad.md` only, it is reported too; a quoted name inside a code span is no candidate. Test:
+  `` `docs/s.md:12` … "Padparameters en foutvolgorde" in `docs/golden-path.md` `` (first path with a suffix, no such
+  section in `docs/s.md`) resolves at `docs/golden-path.md`; when the head translates the quote only, the line is
+  reported once, for `docs/golden-path.md` and not for `docs/s.md` (that pair had no key), and when the head renames
+  the heading in `docs/golden-path.md` only, it is reported too; a quoted name inside a code span is no candidate. Test:
   `test/scripts/doc-refs.test.ts`
 - **english-conversion-rulebook/AC-4** — Given a base with a quote that already names no section ("Nieuwe resource"
-  with `docs/gouden-pad.md`), a link with an unknown fragment, and a head that adds a quote naming no section next to a
+  with `docs/golden-path.md`), a link with an unknown fragment, and a head that adds a quote naming no section next to a
   `.md` path, when the channel runs, then it reports nothing; given a head that both deletes one resolving reference
   and breaks another of the same pair, it reports the broken one; and given a base where `docs/a.md` holds a working
   link `AGENTS.md#werkafspraken` and a head that renames that heading, keeps the link and adds a second working link of
@@ -400,13 +400,13 @@ Deel F — skills except `opleveren`
   the `spec` skill's own test (split off in deel E) holds `n/a — reason`, and its absence assertions get English
   equivalents ("omit" except "never omit", "leave … out") with English `recognizes` and `allows` samples beside the
   Dutch ones; the AC-together point of the `spec` skill holds `#1081` and the English key words `exception` and `id of
-  that AC`; and `new-screen` still quotes "Een tweede schil" with `docs/gouden-pad.md` (proved by `pnpm check:shells`,
+  that AC`; and `new-screen` still quotes "Een tweede schil" with `docs/golden-path.md` (proved by `pnpm check:shells`,
   `scripts/kit/check-shells.mjs`, in `gate:fast`; lesson #1181 dropped the duplicate test). Each changed key-word
   assertion is red on the Dutch base, each English absence assertion red on its `recognizes` samples. Test: `test/rails/adopt-design-skill.test.ts`,
   `test/rails/security-review-skill.test.ts`, `test/rails/spec-headings.test.ts`,
   `test/hooks/agent-texts-ac-together.test.ts`
 - **english-conversion-rulebook/AC-17** — Withdrawn by ADR 0132 (the test of the rulebook went). Was: Given the eight skills at the head, when the language test runs, then the
-  detector classes as Dutch only their verbatim units, and `new-route` points to `docs/gouden-pad.md` with "Start with
+  detector classes as Dutch only their verbatim units, and `new-route` points to `docs/golden-path.md` with "Start with
   `pnpm new:resource`", the start of its heading, instead of "Nieuwe resource" (D6). Test: `test/docs/rulebook-english.test.ts`
 
 Deel G — skill `opleveren`
@@ -423,8 +423,8 @@ Deel G — skill `opleveren`
   `test/rails/behavior-baseline.test.ts`, `test/rails/learning-loop-revised.test.ts`,
   `test/rails/deliver-lesson-notice.test.ts`
 - **english-conversion-rulebook/AC-19** — Withdrawn by ADR 0132 (the test of the rulebook went). Was: Given the skill at the head, when the language test runs, then the detector
-  classes as Dutch only its verbatim units (the quoted section names of `docs/operations/agent-doorloop.md`,
-  `docs/operations/review-checklists.md` and `docs/operations/recepten.md`, the PR-body forms, code spans). Test:
+  classes as Dutch only its verbatim units (the quoted section names of `docs/operations/agent-walkthrough.md`,
+  `docs/operations/review-checklists.md` and `docs/operations/recipes.md`, the PR-body forms, code spans). Test:
   `test/docs/rulebook-english.test.ts`
 
 ## Edge cases
@@ -433,7 +433,7 @@ Deel G — skill `opleveren`
 |---|---|---|
 | Parsed protocol words | In a code span they stay as written in phase 3 (B1): `## Bevindingen`, `Runnerbewijs: … groen op …`, `goedgekeurd onder voorbehoud van runnerchecks` (concept `reviewReport`, `rails/hooks/lib/workflow.mjs:363-373`), `Leerpunt: ja`. In prose a frozen row is used in English: `Decided, not yet built`, `How (not a norm)` (D2; `normHeading`, `scripts/kit/check-docs.mjs:570`). The PR-body forms `## Leerpunt`, `trede`, `bewijs` (`lessonSection`) stayed Dutch in this phase, because their row was still proposed; part Z of spec english-conversion-strings froze the row and switched the PR template and the skill to `## Lesson`, `step`, `evidence`. Claim words ("without a prompt", `scripts/kit/without-prompt.mjs:29-38`) and refusal words (`scripts/kit/recipe-role-gate.mjs:29`) are read in both languages, so a translated sentence keeps its exemption. Covered by AC-10, AC-15, AC-18 | n/a |
 | Quoted names of Dutch docs | Stay verbatim while their target is Dutch: `CLAUDE.md` "Nieuw werk beginnen", "Grens van de sandbox", "Branchwissels in een sandbox"; `opleveren` "Als pr:verify niet start of de werkmap weigert", "Werkwijze", "PR en statussen afronden", "Nieuw werk na een merge op dezelfde branch", "Branchwissels in een sandbox", "Leerpunten zoeken", "Issue bekijken"; `migratie` "Migratie in de cloud"; `nieuw-scherm` "Een tweede schil" (also read by `scripts/kit/check-shells.mjs:386`); `ontwerp-overnemen` "Thema en tokens"; `spec` and `reviewer.md` "Padparameters en foutvolgorde"; `.claude/rules/web.md` "Screenshot-baselines van de catalogus"; `nieuwe-koppeling` "Foutvolgorde". The channel of deel A catches a change (AC-3) | n/a |
-| Spec and design template headings | The headings of `docs/specs/_template.md` are English since phase 6 part Y ("Reuse and UX", "Copy the shape of", "Open questions", "Also affects", "Integration"); the design template has "Deliberately left out" (`docs/ontwerp/_template.md`) since phase 6 part Z | n/a |
+| Spec and design template headings | The headings of `docs/specs/_template.md` are English since phase 6 part Y ("Reuse and UX", "Copy the shape of", "Open questions", "Also affects", "Integration"); the design template has "Deliberately left out" (`docs/design/_template.md`) since phase 6 part Z | n/a |
 | UI strings | `Meer laden` (`docs/framework.md:84`) and the Dutch UI word list `Annuleren`/`Annuleer` (`.claude/rules/web.md:33`) stay: they are the Dutch UI language set, a fixed exception (D2 of the plan) | n/a |
 | Frontmatter | `name:` stays the Dutch directory or role name (phase 8); an English `description:` stays strict YAML: quoted when it holds `: ` or ` #` (`test/hooks/agents.test.ts:91-105`) | n/a |
 | Two parts quote each other | The part that renames the heading edits the quote, also in another part's file (D7); a merge conflict on that one line is resolved in the later PR's merge commit, keeping the renamed form | n/a |
@@ -491,7 +491,7 @@ Deel G — skill `opleveren`
   `test/hooks/agent-texts-ac-together.test.ts` (E and F, separate tests), `.claude/agents/reviewer.md` (E, plus one
   line of D).
 - Reference fixes outside the rulebook (D7): `docs/README.md`, the practice-trial protocol in `docs/operations/`,
-  `docs/nieuwe-app.md`, `docs/template/specs/template-release.md`, `docs/template/specs/leerlus.md`,
+  `docs/new-app.md`, `docs/template/specs/template-release.md`, `docs/template/specs/leerlus.md`,
   `docs/template/specs/agent-recepten.md`, `docs/template/specs/vereiste-checks.md`,
   `docs/template/specs/security-suite.md`, `docs/template/adr/0105-begrensde-fixlus.md`,
   `docs/template/adr/0063-compacte-kennisbasis-en-lichtere-werkstraat.md`.

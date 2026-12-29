@@ -35,7 +35,7 @@ n/a — no external service.
 ## Copy the shape of
 
 - `test/setup/tmp-root.ts` — global setup that runs once per run and cleans up afterwards
-- `scripts/kit/cage.mjs` — `proef()` and `beoordeelProef()`: the probe of the cage and the messages
+- `scripts/kit/cage.mjs` — `proef()` and `judgeTrial()`: the probe of the cage and the messages
 - `scripts/kit/gate-fast.mjs` — buffered output per gate and the closing line
 - `test/scripts/cage.test.ts` — tests that call the cage
 
@@ -49,12 +49,12 @@ n/a — no UI. Literal texts (`<…>` is filled in):
 - in CI on a missing cage, in the setup: `✗ cage missing in CI (<reden>); in CI no test is skipped (ADR 0088)`
 - skip note per test: `kooi ontbreekt hier; draait in CI`
 
-`<reden>` is the message from the probe of `scripts/kit/cage.mjs` (`✗ kooi: bubblewrap does not start …` or `MELDING_GEEN_BWRAP`).
+`<reden>` is the message from the probe of `scripts/kit/cage.mjs` (`✗ kooi: bubblewrap does not start …` or `MESSAGE_NO_BWRAP`).
 
 ## Acceptance criteria
 
 - **tests-naar-vermogen/AC-1** — `scripts/kit/cage.mjs` gives, next to the message, a structured result of the probe with
-  an exported kind: `goed`, `start-niet` (bubblewrap is missing or does not start) or `schermt-niet-af` (`MELDING_PROEF`).
+  an exported kind: `goed`, `start-niet` (bubblewrap is missing or does not start) or `schermt-niet-af` (`MESSAGE_TRIAL`).
   One module `test/setup/capability.ts` knows one capability, `kooi`: absent only on `start-niet`; on `schermt-niet-af` it is
   present and the tests fail. No variable, environment name or option switches skipping directly; the probe measures the environment.
   The probe runs once per vitest run as the global setup of the projects `unit` and `web` (not `int`), after
@@ -102,11 +102,11 @@ n/a — no UI. Literal texts (`<…>` is filled in):
   extra. Test: `test/rails/gate-fast-warning.test.ts`
 - **tests-naar-vermogen/AC-9** — Withdrawn by ADR 0100 (process evidence is not an acceptance criterion). Was: On the head of the build PR the CI jobs `gate:fast (test-1)`, `gate:fast (test-2)`,
   `check:new-resource (test-1)` and `check:new-resource (test-2)` are green with AC-6 active and 0 skipped tests; that also proves
-  that `describe.skipIf(!bashAanwezig)` in `test/hooks/shell-glob-class-bash.test.ts` and the four `test.skipIf(IS_ROOT)` in
+  that `describe.skipIf(!bashPresent)` in `test/hooks/shell-glob-class-bash.test.ts` and the four `test.skipIf(IS_ROOT)` in
   `test/hooks/loader-commondir.test.ts` do not skip in CI. If that does not work, the build stops and asks the owner.
-- **tests-naar-vermogen/AC-10** — Withdrawn by ADR 0100 (process evidence is not an acceptance criterion). Was: Docs in the build PR: `docs/operations/testuitvoering.md` (the condition, the message, red in CI),
-  `docs/operations/agent-doorloop.md` (locally green with `⚠ overgeslagen` is no evidence; CI through `pnpm pr:verify`),
-  `docs/operations/sandbox-bewijs.md` (no nested cage in the sandbox) and `CHANGELOG.md`. The edge case row in
+- **tests-naar-vermogen/AC-10** — Withdrawn by ADR 0100 (process evidence is not an acceptance criterion). Was: Docs in the build PR: `docs/operations/running-tests.md` (the condition, the message, red in CI),
+  `docs/operations/agent-walkthrough.md` (locally green with `⚠ overgeslagen` is no evidence; CI through `pnpm pr:verify`),
+  `docs/operations/sandbox-evidence.md` (no nested cage in the sandbox) and `CHANGELOG.md`. The edge case row in
   `docs/template/specs/kooi.md` has been there since the decision PR with the forms of AC-3; the build PR does not touch `kooi.md`.
 
 ## Edge cases

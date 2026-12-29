@@ -20,7 +20,7 @@ afterEach(() => {
   removeFixtures();
 });
 
-const CARD = 'All GitHub forms: docs/operations/recepten.md.';
+const CARD = 'All GitHub forms: docs/operations/recipes.md.';
 const CREATE = 'pnpm pr:create title.txt body.txt';
 
 function verdictOf(

@@ -126,7 +126,7 @@ n/a — no external service.
   horizontal navigation "Hoofdnavigatie"; in `src/web/features/design-system/sections.ts` the section "Schillen"; in
   `src/core/web/copy/design-system.ts` the choices "Sidebar", "Topbalk", "3 items", "9 items", the link "Gewone navigatie" and the names of
   the example items. The existing texts of skip link and menu button stay.
-- **Contract test** (in part A, because AC-5 and AC-16 use it): core provides `shellContract(Schil, opties)` for Vitest
+- **Contract test** (in part A, because AC-5 and AC-16 use it): core provides `shellContract(Shell, opties)` for Vitest
   (like `fileStorageContract` in the spec bestandsopslag) in `src/core/web/ui/testing.tsx`, following the existing convention
   `<map>/testing.ts`. The first argument is the shell component as an identifier, so `check:shells` sees statically which
   shell a suite tests; `opties` gives the props and whether a `ShellSessionProvider` with a previously rendered document
@@ -176,7 +176,7 @@ n/a — no external service.
   memory router (shape: `src/web/features/design-system/account-links.test.tsx`), so `routeTree`, the catalog and
   `check:shells` do not see it. The second route uses an existing permission (`accounts:read`), and the themes are
   two fixture themes from the test itself, not the example themes of the app (an app may remove those, lesson #983).
-- **Recipe "Een tweede schil"** (new section in `docs/gouden-pad.md`): an app that starts from the template can connect
+- **Recipe "Een tweede schil"** (new section in `docs/golden-path.md`): an app that starts from the template can connect
   without research. The section names in order:
   1. the choice: `SidebarShell`, `TopbarShell` or an own shell on `ShellFrame` in `src/web/ui/` (then first the owner's
      approval, step five of the stijlladder);
@@ -261,7 +261,7 @@ n/a — no external service.
   route to the other, then the shell and `data-app-theme` on the wrapper change, the focus is on the `h1` and there is
   always exactly one `main`, one `OfflineNotice` and one `[data-toaster]`; and a role without `accounts:read` is refused by the guard of the second route and sees
   no link to it in the first shell. The template app gets no second route or permission. Test: `src/web/features/layout/two-shells.test.tsx`
-- **schillen/AC-13** — Given the section "Een tweede schil" in `docs/gouden-pad.md`, then it names `ShellFrame`,
+- **schillen/AC-13** — Given the section "Een tweede schil" in `docs/golden-path.md`, then it names `ShellFrame`,
   `shellContract`, `src/shared/permissions.ts`, `src/web/features/layout/`, `src/web/lib/nav.ts`, `e2e/shell.spec.ts` and the
   fixture from AC-12, every path in backticks in that section exists (text that starts with `src/`, `e2e/`, `test/`, `docs/` or
   `.claude/` and contains no `<`), and the skill `new-screen` points to it; if a
@@ -286,8 +286,8 @@ n/a — no external service.
 
 ## Also affects
 
-- `docs/framework.md` §7 (shells and frame at R-UI-02), R-WEB-01 (every layout route a guard); `docs/gouden-pad.md`;
-  `docs/ui-ux-patterns.md`; `docs/offline-en-print.md` (the notice sits in the frame, no longer in `AppShell`).
+- `docs/framework.md` §7 (shells and frame at R-UI-02), R-WEB-01 (every layout route a guard); `docs/golden-path.md`;
+  `docs/ui-ux-patterns.md`; `docs/offline-and-print.md` (the notice sits in the frame, no longer in `AppShell`).
 - `scripts/kit/gates.mjs` (new check in `gate:fast`: gate path, owner approval), `pnpm check:catalog`, `pnpm ui:check`.
 - `src/web/bundle-budget.ts`: `TopbarShell` is in the start bundle, because `AppLayout` can render it for the catalog
   example (owner's choice: real switching); the increase must fit within the existing budget.
@@ -296,7 +296,7 @@ n/a — no external service.
   `src/core/web/ui/nav-link.tsx` (active with search parameters), `src/web/main.tsx` (`ShellSessionProvider`),
   `test/ui/bundle.test.ts` (AC-17).
 - Notifications: `src/core/web/ui/toast.tsx` (provider renders the notifications, `Toaster` internal, comment at the top),
-  `src/web/ui/index.ts` (export removed), the eight tests with `<Toaster />` (reason in the PR), `docs/gouden-pad.md` line 9,
+  `src/web/ui/index.ts` (export removed), the eight tests with `<Toaster />` (reason in the PR), `docs/golden-path.md` line 9,
   `.claude/rules/web.md` ("plaatsing van `Toaster`"), `docs/template-changelog.md` (new line: "`Toaster` is geen export
   meer; verwijder een eigen `<Toaster />`"), `docs/roadmap.md` (toast item names the AppShell).
 - `.dependency-cruiser.mjs` and `eslint.config.js`: `src/core/web/ui/testing.tsx` at the testing rules (gate paths,

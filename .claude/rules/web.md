@@ -21,7 +21,7 @@ Verbatim from `docs/framework.md`; on a difference the rulebook wins.
 - **R-UI-05** No raw `<button> <input> <select> <textarea> <dialog> <a>` outside `src/core/web/ui` and `src/web/ui`; no hex colours outside tokens; `outline-none` only with `focus-visible:ring-*`; one `scanAxe(page)` without exceptions (fw)
 - **R-WEB-05** All visible text in the language sets, following the word list of its language, also zod messages; the texts of an app are in `src/web/copy`; `src/web/copy/errors.ts` is `Record<ErrorCode, string>` (app codes added); the base error texts and the texts of kit screens are in `src/core/web/copy`; an app overrides them through `overrideTexts` in `src/web/copy`; a per-format difference through one shared hook (fw, 0124)
 - **R-CODE-07** Amounts in whole cents (`Cents`); time `timestamptz`/ISO string; formatting only through `lib/format.ts`; limits only from `limits.ts` (a CHECK with the same value gets an equality test) (0040)
-- **R-WEB-07** Screen work is done after `pnpm ui:check` (375 and 1280 px, axe); a feature follows `docs/gouden-pad.md` (dod)
+- **R-WEB-07** Screen work is done after `pnpm ui:check` (375 and 1280 px, axe); a feature follows `docs/golden-path.md` (dod)
 - **R-UI-06** WCAG 2.2 AA, responsive with breakpoints and container queries, `prefers-reduced-motion`, one focus ring and a touch target of 44 px (never switch off), a contrast test per recipe variant (fw)
 - **R-UI-07** Every component and every finite string variant has an example on `/design-system`; public components of the kit in `src/web/ui/kit.ts`, own ones in `src/web/ui/index.ts` with their example in `src/web/features/app-examples/examples.tsx`; no exceptions list (0048)
 - **R-WEB-08** `/design-system` behind `guard('design-system:read')`, lazy, only sample data (real data needs an ADR); `/design`, dev role switcher only in dev (0048)
@@ -49,12 +49,12 @@ Built (account management): the auth client `src/core/web/lib/auth.ts` (`createA
 on demand, so never import it statically in the layout or entry), the
 login screen, the account list, the invitation screen, the own account and the email confirmation in `src/core/web/account` (thin route file, texts and paths through `src/web/lib/account.ts`), the other screens in
 `src/web/features/*` with routes in `src/web/routes` (`_app` = the logged-in layout with guard), Table, Select, PageHeader, Notice and
-QrCode in the kit. Example of a screen through all layers: `docs/gouden-pad.md`.
+QrCode in the kit. Example of a screen through all layers: `docs/golden-path.md`.
 `pnpm check:catalog` discovers UI from both UI folders and demands barrel exports, reachable examples and finite
 string variants; no exceptions. The same source index is in `facts.mjs componenten` and on `/design-system` (R-UI-07). The word list tests
 `src/web/copy/word-list-en.test.ts` and `word-list.test.ts`; `test/ui/visible-text.test.ts` refuses a text written in a screen.
 `scanAxe` without exceptions: two lint rules (axe import and axe exception in `eslint.config.js`) stop them.
-Toast use is in `docs/gouden-pad.md`; `ToastProvider` renders the notices itself (no own `Toaster`); use the existing `useToast` API.
+Toast use is in `docs/golden-path.md`; `ToastProvider` renders the notices itself (no own `Toaster`); use the existing `useToast` API.
 Lite fixes without a document, other functional UI with a brief; route and roles: framework §8 (R-WORK-03, R-WORK-18).
 Also in the kit: Checkbox, RadioGroup, Textarea, StatusBadge, EmptyState, `busy` on Button and DropdownMenu, the
 related Form fields, Combobox, FormComboboxField, Accordion, List and DescriptionList; findable catalogue examples. The

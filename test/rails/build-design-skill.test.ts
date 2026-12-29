@@ -22,7 +22,7 @@ import {
 // `adopt-design` needs.
 const ROOT = path.join(import.meta.dirname, '../..');
 const SELF = 'test/rails/build-design-skill.test.ts';
-const DESIGN_TEMPLATE = 'docs/ontwerp/_template.md';
+const DESIGN_TEMPLATE = 'docs/design/_template.md';
 const MEASURE = 'scripts/kit/measure-design.mjs';
 const REVIEW_SKILL = '.claude/skills/security-review/SKILL.md';
 const INVALID_NAME = "Invalid --naam: only lower case letters, digits and '-'.";

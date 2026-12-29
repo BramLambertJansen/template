@@ -38,7 +38,7 @@ n/a — no external service.
 ## Copy the shape of
 
 - `.github/workflows/ci.yml`, `gate-fast-part` and `gate-slow-part`: checkout, toolchain, pnpm store, cage, runner.
-- `scripts/kit/base.mjs`, `vergelijkingsbasis()`: the comparison base, red without one.
+- `scripts/kit/base.mjs`, `comparisonBase()`: the comparison base, red without one.
 - `scripts/runner.sh`, suite `db`: a second service runs also after a red first one.
 - `test/rails/ci-in-parts.test.ts`: real Vitest runs from a test, and reading one job from the workflow file.
 
@@ -128,9 +128,9 @@ n/a — no external service.
 
 - Code: `scripts/kit/early-tests.mjs` (new), `scripts/runner.sh` (suite `early`), `compose.yaml` (service
   `early-runner`), `.github/workflows/ci.yml` (job `early-tests`).
-- Tests: `test/scripts/github-ruleset.test.ts` gets `early-tests (${{ matrix.part }})` in `NIET_VERPLICHT`, because
+- Tests: `test/scripts/github-ruleset.test.ts` gets `early-tests (${{ matrix.part }})` in `NOT_MANDATORY`, because
   this spec adds a deliberately non-required job; `test/scripts/runner.test.ts` gets new cases.
-- Docs: `docs/operations/testuitvoering.md`, `docs/operations/agent-doorloop.md` (read the block after the tests commit), a changelog fragment, `.kit/budget.json` (owner decision).
+- Docs: `docs/operations/running-tests.md`, `docs/operations/agent-walkthrough.md` (read the block after the tests commit), a changelog fragment, `.kit/budget.json` (owner decision).
 
 ## Out of scope
 

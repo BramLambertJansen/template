@@ -138,7 +138,7 @@ export interface ComposedServer {
 // host, port or role name; the top-level await in src/api/server.ts prints it.
 function jobsStartupError(error: unknown): Error {
   return new Error(
-    `startup check: no connection as app_jobs (${errorClass(error)}); check JOBS_DATABASE_URL and the role (docs/operations/rollen.md)`,
+    `startup check: no connection as app_jobs (${errorClass(error)}); check JOBS_DATABASE_URL and the role (docs/operations/roles.md)`,
   );
 }
 

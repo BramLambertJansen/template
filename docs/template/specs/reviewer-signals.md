@@ -71,7 +71,7 @@ not repeat that the signals do not replace the review; the checklist line says i
 - **reviewer-signals/AC-5** — The manual evasion list is gone from the checklist: it holds none of the literals
   `Spot as a skip yourself`, `testChangeRisk`, `test-condition.mjs`, `test.extend`, `net equal count` and `#424`. Test:
   `test/rails/reviewer-signals.test.ts`
-- **reviewer-signals/AC-6** — In the paragraph on the review package in `docs/operations/agent-doorloop.md` (the one
+- **reviewer-signals/AC-6** — In the paragraph on the review package in `docs/operations/agent-walkthrough.md` (the one
   signals/AC-13 finds), the sentence "The reviewer judges every non-zero line." is replaced by one that says the reviewer
   answers every non-zero line with `` `Omzeiling: geen` `` or `` `signal file:line` `` (R-WORK-15); the words signals/AC-13
   pins (counts … not findings, `refused then retried`, `friction.mjs`) stay. Test: `test/rails/reviewer-signals.test.ts`

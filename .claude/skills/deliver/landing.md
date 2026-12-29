@@ -3,7 +3,7 @@
 ## Merging
 
 A PR that touches an owner path (`node scripts/kit/facts.mjs pad <pad>` shows `merge eigenaar`), changes the status line of a
-spec, is on route ultra, or is full with added or changed behavior (also after a yes on the plan card, ADR 0128) is merged by the owner with the button on GitHub: open the PR under their account, notify them and wait. Exception: only text of skills on `ownSkills`, see "Landing a skill yourself" in `docs/operations/gedragsbaseline.md`. Other work
+spec, is on route ultra, or is full with added or changed behavior (also after a yes on the plan card, ADR 0128) is merged by the owner with the button on GitHub: open the PR under their account, notify them and wait. Exception: only text of skills on `ownSkills`, see "Landing a skill yourself" in `docs/operations/behavior-baseline.md`. Other work
 (ADR 0069, ADR 0093) is merged by the main session, only like this:
 
 1. The PR touches no owner path and no status line of a spec, and the mandatory checks are green on the head (the script
@@ -12,10 +12,10 @@ spec, is on route ultra, or is full with added or changed behavior (also after a
    `Route: <lite|full|ultra>: <reason>` line outside a comment, and a line lower than the reviewed route.
 2. A fresh reviewer approved exactly the head, again after every push (the script reads the verdict that the reviewer's stop hook recorded, spec reviewer-verdict; it stops mistakes, not a forged record), also after
    bringing in `main` (step 9 of `pull-request.md`). If the reviewer approved "onder voorbehoud van runnerchecks", then
-   the owner merges, not `pr:merge` (`docs/operations/agent-doorloop.md`, spec ci-bewijs).
+   the owner merges, not `pr:merge` (`docs/operations/agent-walkthrough.md`, spec ci-bewijs).
 3. Every bot thread is answered or outdated; an external review is no condition. Answer a processed bot finding in its thread,
    after the push with the fix, with `pnpm pr:reply <nr> <id> <body-file>` (`<id>`: the root id, read as on the card
-   `docs/operations/recepten.md`), locally and in the cloud (ADR 0120). Nobody closes a thread. With a thread opened by a
+   `docs/operations/recipes.md`), locally and in the cloud (ADR 0120). Nobody closes a thread. With a thread opened by a
    human, the owner merges.
 4. `pnpm pr:merge <nr>` checks mode, paths, the `Route:` line and mandatory checks via GitHub and names what is missing. It always refuses a
    floor file, a deleted test file, a path under `.claude/` (but that exception), `.github/` or `rails/hooks/` or a lefthook file, and a head

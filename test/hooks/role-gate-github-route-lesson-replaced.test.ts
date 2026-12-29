@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 import { decide, loadConfig } from '../../rails/hooks/lib/role-gate.mjs';
 
-const CARD = 'All GitHub forms: docs/operations/recepten.md.';
+const CARD = 'All GitHub forms: docs/operations/recipes.md.';
 const config = loadConfig(readFileSync('.claude/gates.json', 'utf8'));
 const TEMPLATE = config.template?.repository ?? '';
 

@@ -54,7 +54,7 @@ dependency, permission or screen. `security-review` keeps `context: fork` and `a
 
 ### Where a difference goes (binding)
 
-1. **Golden path**, `docs/gouden-pad.md` and `starter/docs/gouden-pad.md`: what only a build step needs. A build skill sends the reader there anyway, and `council` or `handoff` does not have
+1. **Golden path**, `docs/golden-path.md` and `starter/docs/golden-path.md`: what only a build step needs. A build skill sends the reader there anyway, and `council` or `handoff` does not have
    to load it. The skill quotes a heading only when both have it, with the step numbers 1 to 11 equal in both.
 2. **Repo file**: what several skills need. It gets a longer `## Facts` (PR 1) and a new `## Core` after it (PR 2). That does not fit in 1536 bytes (1508 and 1516 today), so the limit becomes
    **2048**: about 130 tokens more per session that loads a shared skill, against seven skills with their own facts. With the texts below the files are 1785 and 1900 bytes.
@@ -69,7 +69,7 @@ Golden paths:
 
 | Where | Template | Starter |
 |---|---|---|
-| step 3, no database here | link to "Migratie in de cloud" in `docs/operations/agent-doorloop.md` (PR 1) | `Without docker: commit and push the migration, open the PR and wait until check:snapshot is red (a PR that conflicts with main gets no CI: solve that first). Then pnpm schema:from-ci takes the snapshot and src/api/db/schema.ts from its log; read their diff, then commit and push them. When it refuses, do what it says or stop and say so; never write the three files by hand.` (spec `kit-schema-from-ci`) |
+| step 3, no database here | link to "Migratie in de cloud" in `docs/operations/agent-walkthrough.md` (PR 1) | `Without docker: commit and push the migration, open the PR and wait until check:snapshot is red (a PR that conflicts with main gets no CI: solve that first). Then pnpm schema:from-ci takes the snapshot and src/api/db/schema.ts from its log; read their diff, then commit and push them. When it refuses, do what it says or stop and say so; never write the three files by hand.` (spec `kit-schema-from-ci`) |
 | second shell | unchanged | the sentence on `pnpm check:shells` goes: an app has no such script (PR 2) |
 | step 9 | — | no component fits: skill `new-component` (PR 2); a design to adopt: skill `adopt-design` (PR 4) |
 | "Integration with an external service" | names `new-integration`; adds that the template names no existing service (ADR 0077 point 8) (PR 3) | unchanged |
@@ -219,7 +219,7 @@ T is the template's old skill, S the starter's. A step is a step of the new skil
 | T, S: text in `src/web/copy/ui.ts`; T: Dutch, by the word list | step 3: in the language of the app, by `src/web/copy/word-list.test.ts` |
 | S: read `src/shared/permissions.ts` and the components of `src/web/ui/index.ts` and `src/core/web/ui` | "Facts"; the index gives those of core too |
 | T, S: route under the right layout route, guard, menu item; S: ErrorBoundary | step 4: the router gives every route one (`src/web/lib/router.ts`) |
-| T: another shell: "Een tweede schil" | step 4: `docs/gouden-pad.md`, the part on a second shell ("A second shell", in the template still "Een tweede schil") |
+| T: another shell: "Een tweede schil" | step 4: `docs/golden-path.md`, the part on a second shell ("A second shell", in the template still "Een tweede schil") |
 | T, S: e2e per criterion, axe at 375 and 1280 px, no horizontal scrolling | step 5 |
 | T: `uxScreenshot` for the reviewer | step 5; `e2e/support/ux.ts` ships already |
 | T, S: proof | step 6 |
@@ -274,7 +274,7 @@ T is the template's old skill, S the starter's. A step is a step of the new skil
 | components and variants; none fits: `new-component`; no arbitrary values in a variant | step 5 |
 | fonts: "Theme and tokens" in `docs/ui-kit-basics.md` | dropped: one-sided, the list itself has the rules |
 | fonts: woff2 with licence, `@font-face`, weights, CSP, OFL or Apache, origin, 4 KB | step 6 |
-| mapping document from `docs/ontwerp/_template.md`; no screenshots; an own image in `designs/` | step 7 |
+| mapping document from `docs/design/_template.md`; no screenshots; an own image in `designs/` | step 7 |
 | proof and UX review | step 8 |
 | the marks OV-1 to OV-4 | dropped: they point into the spec |
 
@@ -291,8 +291,8 @@ T is the template's old skill, S the starter's. A step is a step of the new skil
 
 | File | How | Class |
 |---|---|---|
-| `scripts/kit/measure-design.mjs` | derived overlay `starter/scripts/kit/measure-design.mjs` from `scripts/kit/starter-overlays.mjs`: without `nederlandseVlaggen()`, its call in `parseArgs`, the import of `rails/hooks/lib/bilingual.mjs` and the spec path. `--naam` and `--uit` work in both, so the skill names those | `kit` (`scripts/**`) |
-| `docs/ontwerp/_template.md` | in `files`; first without the spec link and `facts.mjs`: tokens as "Facts" in the repo file says | `kit`, new pattern `docs/ontwerp/_*.md` |
+| `scripts/kit/measure-design.mjs` | derived overlay `starter/scripts/kit/measure-design.mjs` from `scripts/kit/starter-overlays.mjs`: without `toDutchFlags()`, its call in `parseArgs`, the import of `rails/hooks/lib/bilingual.mjs` and the spec path. `--naam` and `--uit` work in both, so the skill names those | `kit` (`scripts/**`) |
+| `docs/design/_template.md` | in `files`; first without the spec link and `facts.mjs`: tokens as "Facts" in the repo file says | `kit`, new pattern `docs/ontwerp/_*.md` |
 | `docs/ontwerp/<source>.md` | written in the app | the app's, not in the manifest |
 
 The word table does not ship. `test/scripts/measure-design.test.ts` and `e2e/measure-design.spec.ts` stay here: they test the source of the overlay.
@@ -353,7 +353,7 @@ Per skill in `plugins/evals/<name>/tasks.md`, following the recipe. A skill that
 - **build-skills/AC-4** — What the new text of `new-route` and `migration` names exists: `completeFileRoute` and `filesListRoute` are exports of `src/api/routes/files.ts`, `app.file_deletions`,
   `app.mail_outbox`, `app.claim_file_deletions` and `app.finish_file_deletion` stand in `db/schema.snapshot.sql`, and `INTERNAL_ERROR`, `ALREADY_EXISTS` and `NOT_FOUND` in the error codes of core. Neither skill names `Idempotency-Key` or
   `request_receipts`. Test: `test/rails/build-skills.test.ts`
-- **build-skills/AC-5** — Step 3 of both golden paths says what to do without a database: the template links to the cloud part of `docs/operations/agent-doorloop.md`, the starter gives the route with
+- **build-skills/AC-5** — Step 3 of both golden paths says what to do without a database: the template links to the cloud part of `docs/operations/agent-walkthrough.md`, the starter gives the route with
   `pnpm schema:from-ci` and names no `pr:snapshot`. Test: `test/rails/build-skills.test.ts`
 - **build-skills/AC-6** — `plugins/evals/<name>/tasks.md` of `migration` and `new-route` has two or three tasks, each with the five labels of the recipe, and at least one with `Loads: no`.
   Test: `test/rails/build-skills.test.ts`
@@ -365,7 +365,7 @@ Per skill in `plugins/evals/<name>/tasks.md`, following the recipe. A skill that
   `src/web/features/files/queries.ts`. Test: `test/rails/build-screen-skills.test.ts`
 - **build-skills/AC-9** — `new-component` sends the reader to `"Core" in the repo file` in the step that names `src/core/web/ui/`. "Core" says "closed" in the starter and not in the template.
   Test: `test/rails/build-screen-skills.test.ts`
-- **build-skills/AC-10** — Every `pnpm <script>` in a code span of `starter/docs/gouden-pad.md` exists in `starter/package.json`, except `exec` and `install`, which pnpm has itself. Hit today: `check:shells`, line 169.
+- **build-skills/AC-10** — Every `pnpm <script>` in a code span of `starter/docs/golden-path.md` exists in `starter/package.json`, except `exec` and `install`, which pnpm has itself. Hit today: `check:shells`, line 169.
   Test: `test/rails/build-screen-skills.test.ts`
 
 **PR 3**
@@ -379,8 +379,8 @@ Per skill in `plugins/evals/<name>/tasks.md`, following the recipe. A skill that
 - **build-skills/AC-13** — AC-1, AC-2 and AC-6 hold for `ontwerp-overnemen` and `adopt-design`; for `security-review` AC-2 holds without the two `developer.md` files, and AC-6.
   Test: `test/rails/build-design-skill.test.ts`
 - **build-skills/AC-14** — In an assembled starter without `rails/hooks/`, `node scripts/kit/measure-design.mjs x.html --naam ../x` exits 2 with the message on `--naam`; so the overlay loads and reads its flags.
-  `docs/ontwerp/_template.md` is in `copy` with class `kit`. Test: `test/rails/build-design-skill.test.ts`
-- **build-skills/AC-15** — `docs/ontwerp/_template.md` holds no `facts.mjs`, no link into `docs/template/` and no rule id. Test: `test/rails/build-design-skill.test.ts`
+  `docs/design/_template.md` is in `copy` with class `kit`. Test: `test/rails/build-design-skill.test.ts`
+- **build-skills/AC-15** — `docs/design/_template.md` holds no `facts.mjs`, no link into `docs/template/` and no rule id. Test: `test/rails/build-design-skill.test.ts`
 - **build-skills/AC-16** — `security-review` keeps `context: fork` and `agent: reviewer`, and that agent exists in the assembled starter. "Ultra" in `starter/AGENTS.md` and
   `starter/.claude/agents/reviewer.md` name the skill. Test: `test/rails/build-design-skill.test.ts`
 - **build-skills/AC-17** — Point 9 of `security-review` names the id in the body and point 5 the hidden fault; the twelve points keep their numbers. Test: `test/rails/security-review-skill.test.ts`
@@ -403,10 +403,10 @@ Per skill in `plugins/evals/<name>/tasks.md`, following the recipe. A skill that
 
 - shared-skills (PR 1): in "The repo file" and AC-5 `1536` becomes `2048`; row "Facts" gets the new sentences; the first binding line gets "What only a build step needs goes in the golden path of each repository
   (spec build-skills)". AC-6: "are exactly `spec`: it stays two files". Out of scope loses "and the build skills (ticket 84)". PR 2: a row "Core".
-- english-conversion-rulebook/AC-17 (PR 1): "`new-route` points to `docs/gouden-pad.md` with "Start with `pnpm new:resource`", the start of its heading, instead of "Nieuwe resource" (D6)".
+- english-conversion-rulebook/AC-17 (PR 1): "`new-route` points to `docs/golden-path.md` with "Start with `pnpm new:resource`", the start of its heading, instead of "Nieuwe resource" (D6)".
 - english-conversion-expand/AC-43 (PR 2), schillen/AC-13 and lines 18, 196 and 309 there (PR 2): `.claude/skills/new-screen/SKILL.md` and `new-screen`.
 - koppeling-agentlaag (PR 3): AC-7 "The skill `new-integration` is a shared skill (spec shared-skills) of at most 120 lines, points to "Facts" in the repo file, and that heading of the template names `koppelingen`".
-  AC-9 "The skill sends the reader to "Integration with an external service" in `docs/gouden-pad.md`, which has the six links (AC-12), and names `pnpm integration:switch`". AC-13 and the other
+  AC-9 "The skill sends the reader to "Integration with an external service" in `docs/golden-path.md`, which has the six links (AC-12), and names `pnpm integration:switch`". AC-13 and the other
   places: the new name. The section on the skill loses `allowed-tools` and the facts line. Lines 71 and 133 name `nieuw-route` and change in PR 1.
 - ontwerp-overnemen (PR 4): AC-1 with `.claude/skills/adopt-design/SKILL.md` and `name: adopt-design`; the message in "Texts" with `(skill adopt-design)`; the other places: the new name.
   Its file, namespace and ids stay. stijlladder: the same in AC-7 and the text. Where these two name `nieuw-scherm` or `nieuw-component`, the name changes in PR 2.
@@ -423,11 +423,11 @@ Per skill in `plugins/evals/<name>/tasks.md`, following the recipe. A skill that
 |---|---|
 | 1 | both repo files, both golden paths, `docs/operations/maintaining-skills.md` ("Adding a shared skill", point 4), `docs/how-it-works.md:132`, `docs/plans/backlog/skills-plugin.md` §3 and §7 |
 | 1, tests | `test/rails/shared-skills.test.ts` (2048), `test/hooks/developer-skillrouter.test.ts:68` and `:70`, `test/docs/rulebook-english.test.ts:198` (withdrawn) and `:215` to `:228` |
-| 2 | both repo files ("Core"), `starter/docs/gouden-pad.md`, `scripts/kit/check-shells.mjs:330`, `.kit/parser-keywords.json:1125`, `docs/how-it-works.md:132`, `docs/roadmap.md:223` and `:442`, `docs/ontwerp/_template.md:33`, the skill that was `ontwerp-overnemen` then, line 61 |
+| 2 | both repo files ("Core"), `starter/docs/golden-path.md`, `scripts/kit/check-shells.mjs:330`, `.kit/parser-keywords.json:1125`, `docs/how-it-works.md:132`, `docs/roadmap.md:223` and `:442`, `docs/design/_template.md:33`, the skill that was `ontwerp-overnemen` then, line 61 |
 | 2, tests | `test/rails/check-shells.test.ts:222`, `test/scripts/expand-kit.test.ts:760`, `:1010` and `:1027`, `test/scripts/fixtures/english-conversion/expand/deel-l/shell-pointer.json` (the two messages), a comment in `test/rails/reviewer-ux-mode.test.ts:5` |
-| 3 | `.claude/agents/architect.md:20`, `.claude/agents/reviewer.md:24`, `.claude/skills/spec/SKILL.md`, `docs/gouden-pad.md:121`, `docs/specs/_template.md:35`, `docs/README.md:18`, `docs/how-it-works.md:132`, `docs/roadmap.md:121`, `scripts/kit/facts-text.mjs:313` |
+| 3 | `.claude/agents/architect.md:20`, `.claude/agents/reviewer.md:24`, `.claude/skills/spec/SKILL.md`, `docs/golden-path.md:121`, `docs/specs/_template.md:35`, `docs/README.md:18`, `docs/how-it-works.md:132`, `docs/roadmap.md:121`, `scripts/kit/facts-text.mjs:313` |
 | 3, tests | `test/rails/integration-agent-layer.test.ts` (path, AC-7, AC-9, AC-12, AC-13), `test/scripts/facts-integrations.test.ts:22`, `test/rails/dependency-vetting-skill.test.ts:106` (one file) |
-| 4 | `scripts/kit/measure-design.mjs:1` and `:22`, `scripts/kit/starter-overlays.mjs` and its overlay, `docs/ontwerp/_template.md`, `.kit/starter.json` (`files`, class), `starter/AGENTS.md`, `starter/.claude/agents/reviewer.md`, `starter/docs/gouden-pad.md`, `docs/README.md:20`, `docs/ui-kit-basics.md:206`, `docs/roadmap.md:223`, `docs/english-conversion.md:438` (skills done, except `/ship`) |
+| 4 | `scripts/kit/measure-design.mjs:1` and `:22`, `scripts/kit/starter-overlays.mjs` and its overlay, `docs/design/_template.md`, `.kit/starter.json` (`files`, class), `starter/AGENTS.md`, `starter/.claude/agents/reviewer.md`, `starter/docs/golden-path.md`, `docs/README.md:20`, `docs/ui-kit-basics.md:206`, `docs/roadmap.md:223`, `docs/english-conversion.md:438` (skills done, except `/ship`) |
 | 4, tests | `test/rails/adopt-design-skill.test.ts` (path, name), `test/scripts/measure-design.test.ts` (the message), `test/scripts/starter-overlays.test.ts` (a case for the new cut), `test/rails/security-review-skill.test.ts` (AC-17) |
 
 Reason for every changed test (R-TEST-02): the skill has a new name and is shared, or the limit of the repo file changed, by this spec. No test is deleted.

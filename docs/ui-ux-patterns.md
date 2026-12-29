@@ -32,7 +32,7 @@ and with working examples on `/design-system`. No new API route, permission, mig
   the same branches. Background refresh keeps the same mounted content and shows a status; after an error its own
   stale warning with retry replaces the default notice. Exception to the 4xx rule: if only the next page of an
   infinite list fails, the data always stays, also on a 4xx and without `refresh` ([one main, errors in a confirmation
-  and a failed next page](ui-kit-correctheid.md), spec web-kit-correctheid). Skeletons need a concrete layout and are
+  and a failed next page](ui-kit-correctness.md), spec web-kit-correctheid). Skeletons need a concrete layout and are
   outside this first build.
 - `EditableSection` is a controlled detail/edit section: existing DescriptionList as summary, existing Form
   as editor. Opening focuses the section heading; closing restores focus to Bewerken if the editor focus is lost or is on
@@ -48,7 +48,7 @@ and with working examples on `/design-system`. No new API route, permission, mig
 
 All labels are passed by the caller. Example texts are next to the examples; examples contain exclusively
 local data. New components are exported via the existing app barrel and get reachable catalog targets.
-Multiselect belongs to a later concrete app need. Step forms: `Wizard` ([step form](ui-stappenformulier.md));
+Multiselect belongs to a later concrete app need. Step forms: `Wizard` ([step form](ui-step-form.md));
 files: the page `/bestanden` (`src/web/features/files/files-page.tsx`, [spec](template/specs/bestandsopslag.md)).
 
 ## Validation

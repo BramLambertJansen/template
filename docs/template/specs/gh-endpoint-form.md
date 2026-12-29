@@ -31,10 +31,10 @@ main session (github-route/AC-22). No role gains a right.
 | `apiCall` | removes host, leading slashes, `api/v3/`; hands the rest on | hands on raw text |
 | `apiMerges` (`MERGE_API`), `apiWritesSelfReview` (`SELF_REVIEW_API`) | raw | percent escapes, single, double and of `/`; the first also a closing dot segment |
 | `apiWritesReviewComment` | raw, then `%2e` and dot segments | every other percent escape |
-| `apiVerzetMain` (`MAIN_REF`) | all escapes, double slashes | dot segments |
+| `apiMovesMain` (`MAIN_REF`) | all escapes, double slashes | dot segments |
 | `isGraphql`, used by five checks | raw | escapes, dot segments, a double closing slash |
 | `apiUnreadable`, `apiReads` | raw: `$`, `\`, backtick | dot segments |
-| `apiEndpointToegestaan` (reviewer), `isOwnEndpoint` (free reads) | raw, a closed list | none: another spelling is not on the list |
+| `apiEndpointPermitted` (reviewer), `isOwnEndpoint` (free reads) | raw, a closed list | none: another spelling is not on the list |
 | `rawForbidden`, `subagentTokens` (curl and wget), `permissions.deny` in `.claude/settings.json` | the whole command text | nets on words, not endpoint checks. Unchanged |
 
 The shell reader removes quotes and `\` before `apiCall`; `$'…'` counts as unreadable. No gap.
@@ -66,7 +66,7 @@ n/a — no external service; the gate only reads text.
 
 ## Copy the shape of
 
-n/a — no app code, so no path from `docs/gouden-pad.md` applies.
+n/a — no app code, so no path from `docs/golden-path.md` applies.
 
 ## Reuse and UX
 
@@ -76,7 +76,7 @@ No UI, no dependency.
 
 1. Split at the first literal `?` or `#`. Only the part before it changes; the rest is put back as typed.
 2. Remove `http(s)://<host>`, in any letter case.
-3. Decode every `%XX` until nothing changes (`decodeerEscapes`), except `%3F` and `%23` in either letter case: decoded, those would look like
+3. Decode every `%XX` until nothing changes (`decodeEscapes`), except `%3F` and `%23` in either letter case: decoded, those would look like
    the start of a query, while for GitHub they are characters in a name.
 4. `path.posix.normalize('/' + …)`: dot segments and repeated slashes; then drop the closing `/`, the leading `/` and `api/` or `api/v3/`.
 
@@ -88,7 +88,7 @@ It keeps letter case and placeholders.
   same text) is replaced by it.
 - The type `NormalEndpoint` (`string & { readonly normal: true }`, JSDoc) stops raw text in `isGraphql` and `ApiCall.endpoint` at `pnpm typecheck` (one
   cast, AC-14). A check with its own pattern on other words is not stopped; AC-1 to AC-10 guard that.
-- `apiWritesReviewComment` and `apiVerzetMain` lose their own normalisation. `MAIN_REF` still looks only before the query.
+- `apiWritesReviewComment` and `apiMovesMain` lose their own normalisation. `MAIN_REF` still looks only before the query.
 - The two closed lists judge the word as typed and also require `normalEndpoint(word) === word`; this replaces the check on `''`, `.` and
   `..` in `isOwnEndpoint`. The normal form would widen what passes.
 
@@ -216,7 +216,7 @@ plain spelling is refused; escapes and segments go into the fixed words.
   `contents/a.%24id.tsx` by the developer gets none either. Test: `test/hooks/gh-endpoint-form.test.ts`
 - **gh-endpoint-form/AC-12** — The closed lists do not widen: for `pulls/5` in each spelling of AC-1 to AC-6 the reviewer is refused and the main
   session gets no `allow`, while the plain spelling passes and gets `allow` (context of `test/hooks/role-gate-github-route-reads.test.ts`). Test: `test/hooks/gh-endpoint-form.test.ts`
-- **gh-endpoint-form/AC-13** — No recipe is lost: every `gh api` command in `docs/operations/recepten.md`, placeholders filled in, gets no refusal for the main session. At least 20
+- **gh-endpoint-form/AC-13** — No recipe is lost: every `gh api` command in `docs/operations/recipes.md`, placeholders filled in, gets no refusal for the main session. At least 20
   are found, among them: runs, red jobs, job log, PR state, events, checks, comments, both searches, view a lesson, delete the remote branch (`feat/x`,
   `feat%2Fx`), rerun a job. Test: `test/hooks/gh-endpoint-form.test.ts`
 - **gh-endpoint-form/AC-14** — `rolhek.mjs` holds exactly one cast `/** @type {NormalEndpoint} */`, inside `normalEndpoint`. Test: `test/hooks/gh-endpoint-form.test.ts`
@@ -298,8 +298,8 @@ session". AC-33, AC-34 and AC-36 are about the starter guard, read as AC-28 to A
   Living text, by the main session in that PR: cloud-netwerkvorm point 8 N-1, "Also accepted (review): the gh placeholder `{branch}`." becomes "A writing call with the gh placeholder
   `{branch}` or `:branch` is refused as unreadable (gh-endpoint-form/AC-23)."; the comments above `apiUnreadable` and `shortCluster`; a changelog fragment that also names
   `starter/hooks/guard.mjs`. The starter has no changelog or README of its own.
-  No flow in `recepten.md`, `.claude/skills` or `AGENTS.md` is refused, and the kit scripts are not affected. Steps 9 to 11 of
-  `docs/operations/github-rest-meting.md` close an issue or PR with `--input`; that is a finished measurement and stays as the record. Again, it would need `-f state=closed`.
+  No flow in `recipes.md`, `.claude/skills` or `AGENTS.md` is refused, and the kit scripts are not affected. Steps 9 to 11 of
+  `docs/operations/github-rest-metrics.md` close an issue or PR with `--input`; that is a finished measurement and stays as the record. Again, it would need `-f state=closed`.
 - **Extension "Deleting a repository"**: no existing test changes; the three test files only gain rows. Attack corpus: no new member, for the same reason as above. By the main session in that PR: a changelog fragment that also names
   `starter/hooks/guard.mjs`, and in R-ROLE-08 of `docs/framework.md`, behind "changing, deleting or hiding a review comment through `gh api` (0098),", the words "deleting a repository,". No recipe, skill or script is refused.
 

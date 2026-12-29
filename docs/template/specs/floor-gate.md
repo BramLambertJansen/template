@@ -139,7 +139,7 @@ changelog fragment, because the 0.5.0 entry says that such a base is accepted; n
 outcomes, so no app that follows the releases notices it. The other readers of the list need no change:
 
 - `scripts/kit/pr-merge.mjs`, `scripts/kit/pr-preflight.mjs` and `scripts/kit/route.mjs` check the shape through
-  `vloerBestanden`, which already passes only the list.
+  `floorFiles`, which already passes only the list.
 - `scripts/kit/floor-tests.mjs` uses `FLOOR_OUTCOMES`, which keeps its names and order.
 - `scripts/kit/budget.mjs` and `scripts/kit/guard-shrink.mjs` read the files under any outcome name, without a shape check.
 
@@ -147,7 +147,7 @@ For the gate itself (ticket 24): `package.json` (script `check:floor`), `scripts
 shard split in `test/rails/ci-in-parts.test.ts` follow the registry), `scripts/kit/floor.mjs` (`VLOER_EIGEN`),
 `scripts/kit/budget.mjs` (header comment), `.github/workflows/ci.yml` (`PR_BODY` on the gate step; the budget step
 goes), `.kit/floor.json` (two entries), `docs/how-it-works.md` (Floor row: the
-list check exists), `docs/operations/agent-doorloop.md` (`check:budget` blocks; `check:floor` and the `Floor-drop:`
+list check exists), `docs/operations/agent-walkthrough.md` (`check:budget` blocks; `check:floor` and the `Floor-drop:`
 line), `docs/framework.md` (R-PRIN-09, R-PRIN-10, link to the vision page), `docs/template/specs/floor-list.md` (the
 edge row on deleting `floor-list.test.ts` and the budget sentence now point here), the ticket
 `docs/plans/backlog/framework-refactor-tickets/24-floor-pr.md` (checkboxes). Growth of the factory: spec budget-per-pr.

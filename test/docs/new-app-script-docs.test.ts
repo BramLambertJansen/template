@@ -3,7 +3,7 @@ import path from 'node:path';
 import { describe, expect, test } from 'vitest';
 import { ROOT, loadModule } from '../scripts/new-app-kit.ts';
 
-// Docs tests of spec nieuwe-app-script (AC-15 and AC-16, build step 1), written before the build: playbook, docs/app-naslag.md,
+// Docs tests of spec nieuwe-app-script (AC-15 and AC-16, build step 1), written before the build: playbook, docs/app-reference.md,
 // .env.example and dev.mjs. No size limit: the size of the playbook is a measurement in `pnpm reading-path` (ADR 0065 point 2,
 // test/rails/reading-budget-playbook.test.ts). "Een template-update binnenhalen" stays unchanged in build step 1 (How it works, item 10).
 const mod = await loadModule();
@@ -24,8 +24,8 @@ function section(text: string, heading: string): string {
   return [heading, ...(end < 0 ? lines : lines.slice(0, end))].join('\n');
 }
 
-const playbook = read('docs/nieuwe-app.md');
-const reference = (): string => read('docs/app-naslag.md');
+const playbook = read('docs/new-app.md');
+const reference = (): string => read('docs/app-reference.md');
 
 // CHANGED (old-app-route-removed, ADR 0133): the cases on 5.1 and 6.2 of docs/operations/template-app.md left with
 // koppel, repo-instellingen and that page.
@@ -95,9 +95,9 @@ describe('nieuwe-app-script/AC-15: the playbook names the subcommands instead of
   });
 
   // CHANGED (old-app-route-removed, ADR 0133): the page of the old route that pointed here is gone.
-  test('nieuwe-app-script/AC-15 the reference headings are in docs/app-naslag.md and no longer in the playbook', () => {
+  test('nieuwe-app-script/AC-15 the reference headings are in docs/app-reference.md and no longer in the playbook', () => {
     const target = reference();
-    // CHANGED (english-conversion-docs/AC-22): docs/app-naslag.md carries the English headings; AC text holds.
+    // CHANGED (english-conversion-docs/AC-22): docs/app-reference.md carries the English headings; AC text holds.
     // CHANGED (english-conversion-docs/AC-24): the playbook's pointer heading is the same English heading; the Dutch
     // fallback is gone and the Dutch heading may not come back in either file; AC text holds.
     const paren: [string, string][] = [
@@ -109,14 +109,14 @@ describe('nieuwe-app-script/AC-15: the playbook names the subcommands instead of
       for (const text of [target, playbook]) expect(section(text, gone), `${gone} is gone`).toBe('');
     // CHANGED (plan §9 candidate 14): the playbook follows the starter and has no pointer headings left.
     for (const [heading, nlHeading] of paren) {
-      expect(section(target, heading).length, `${heading} is in docs/app-naslag.md with content`).toBeGreaterThan(300); // CHANGED (english-conversion-docs/AC-22, AC text holds): AC-tekst klopt
-      expect(section(target, nlHeading), `${nlHeading} is no longer a heading in docs/app-naslag.md`).toBe(''); // CHANGED (english-conversion-docs/AC-22, AC text holds)
+      expect(section(target, heading).length, `${heading} is in docs/app-reference.md with content`).toBeGreaterThan(300); // CHANGED (english-conversion-docs/AC-22, AC text holds): AC-tekst klopt
+      expect(section(target, nlHeading), `${nlHeading} is no longer a heading in docs/app-reference.md`).toBe(''); // CHANGED (english-conversion-docs/AC-22, AC text holds)
       expect(section(playbook, heading), `${heading} is no longer a heading in the playbook`).toBe('');
       expect(section(playbook, nlHeading), `${nlHeading} is no longer a heading in the playbook`).toBe('');
     }
   });
 
-  // CHANGED (old-app-route-removed, ADR 0133): the check is `ruleset-check.mjs`, documented in docs/app-naslag.md;
+  // CHANGED (old-app-route-removed, ADR 0133): the check is `ruleset-check.mjs`, documented in docs/app-reference.md;
   // was `repo-instellingen --controleer` in 6.2 of the removed page.
   test('nieuwe-app-script/AC-15 the reference names ruleset-check.mjs as the check of ruleset and settings', () => {
     const text = section(reference(), '## Ruleset and repo settings');

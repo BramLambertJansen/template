@@ -40,8 +40,8 @@ n/a — no external service of the app: the script reads and resolves review con
 ## Copy the shape of
 
 - `scripts/kit/pr-merge.mjs` — pure functions that return reasons, the API as a parameter, every call caught, write
-  actions only at the end, reasons on stderr and closing lines on stdout. Reuse `leesModus`, `padRedenen`,
-  `bestandOp`, `gh` and `ZONDER_BIN` (now from `github-evidence.mjs`; exporting is allowed; `beschermdPad` uses `padRedenen` itself). `nummerUit(args, script =
+  actions only at the end, reasons on stderr and closing lines on stdout. Reuse `readMode`, `pathReasons`,
+  `fileAt`, `gh` and `WITHOUT_BIN` (now from `github-evidence.mjs`; exporting is allowed; `protectedPath` uses `pathReasons` itself). `numberFrom(args, script =
   'pr:merge')` gets a second parameter for the usage line (`Usage: pnpm <script> <nummer>`); without that parameter
   the message stays the same.
 - `test/scripts/pr-merge-joining.test.ts` — unit tests with a fake API; per reason no write action.
@@ -70,7 +70,7 @@ with the fixed query or mutation as literal text in the script (never built from
 `$after: String` is then `null`). An exit code other than 0 or no JSON on stdout: the wrapper throws.
 
 Reading via REST, like the merge script: `repos/<repo>/branches/main` (the head of main), `.claude/gates.json` at that SHA
-(`bestandOp`, `leesModus`) and the path check `padRedenen` at the same SHA. That way mode and path table come from one
+(`fileAt`, `readMode`) and the path check `pathReasons` at the same SHA. That way mode and path table come from one
 commit. Reading via GraphQL, one query per page, of `repository(owner:, name:).pullRequest(number:)`: `state`,
 `isCrossRepository`, `baseRefName`, `headRefOid` and `reviewThreads(first: 100, after:)` with `totalCount`, `pageInfo { hasNextPage endCursor }` and
 `nodes`, per conversation `id`, `isResolved`, `isOutdated`, `viewerCanResolve`, `path` and `comments(first: 100)` with
@@ -89,7 +89,7 @@ Output verbatim (`<nr>`, `<pad>`, `<url>` filled in; `<url>` is that of the firs
      is not "niet-kritiek": the owner resolves the threads`.
   2. Each alone: `the PR or the threads cannot be read`; `more than 1000 threads: the owner resolves them`.
   3. Together, in this order: `the PR is not open`; `the base is not main`; `the head is not in this repository (fork)`;
-     `the head of the PR (<7 tekens>) is not the local HEAD (<7 tekens>)`; and the reason from `padRedenen` verbatim: `touches
+     `the head of the PR (<7 tekens>) is not the local HEAD (<7 tekens>)`; and the reason from `pathReasons` verbatim: `touches
      a protected path (<paden>): the owner lands it` or `the files of the PR or the path table on main cannot
      be read: the owner lands it`.
 
@@ -121,9 +121,9 @@ On stdout, after the checks:
 - **botgesprekken-sluiten/AC-3** — Withdrawn by ADR 0120 (`pnpm pr:reply` replaces the close script). Was: Before any mutation `sluitGesprekken` checks the three tiers from "Reuse and UX": tier 1
   stops at the first reason (local HEAD 40 hex characters; `rest` on `repos/<repo>/branches/main` does not throw and gives
   40 hex characters in `commit.sha`, otherwise `the tip of main cannot be read`; mode `merge` in `gates.json` at that SHA
-  `niet-kritiek`, unreadable counts as `eigenaar` via `leesModus`); tier 2 follows AC-4; tier 3 gives all reasons together
+  `niet-kritiek`, unreadable counts as `eigenaar` via `readMode`); tier 2 follows AC-4; tier 3 gives all reasons together
   (`state` `OPEN`, `baseRefName` `main`, `isCrossRepository` `false`, `headRefOid` equal to the local HEAD, and no reason
-  from `padRedenen` on the head of main, OV-2). Every reason gives `No thread resolved (ADR 0098):` with the reasons, exit 1,
+  from `pathReasons` on the head of main, OV-2). Every reason gives `No thread resolved (ADR 0098):` with the reasons, exit 1,
   no line per conversation, no closing line and zero calls of the mutation. Test: `test/scripts/gesprekken-sluiten.test.ts` (withdrawn)
 - **botgesprekken-sluiten/AC-4** — Withdrawn by ADR 0120 (`pnpm pr:reply` replaces the close script). Was: Pagination: as long as `hasNextPage` is `true`, the script reads the next page with the
   variables `{ owner, name, number, after }` and `after` equal to `endCursor` (page 1: `after` `null`). After ten
@@ -140,7 +140,7 @@ On stdout, after the checks:
   equal to the requested `id`, then that conversation becomes `- open: <pad> (<url>): resolving failed`, the others continue and the exit code is 1. Test: `test/scripts/gesprekken-sluiten.test.ts` (withdrawn)
 - **botgesprekken-sluiten/AC-6** — Withdrawn by ADR 0120 (`pnpm pr:reply` replaces the close script). Was: Output, channel and exit code as in "Reuse and UX", verbatim: usage, base and
   stop on stderr; lines per conversation and closing line on stdout. Exit 0 only if no open conversation remains after the
-  run (also for a PR without conversations: `PR #<nr>: 0 resolved, 0 open, 0 were already resolved.`). `nummerUit(args, 'pr:resolve')`
+  run (also for a PR without conversations: `PR #<nr>: 0 resolved, 0 open, 0 were already resolved.`). `numberFrom(args, 'pr:resolve')`
   refuses `0`, `012`, `12a`, no argument and more than one argument with `Usage: pnpm pr:resolve <nummer>`;
   `test/scripts/pr-merge.test.ts` passes unchanged. Test: `test/scripts/gesprekken-sluiten.test.ts` (withdrawn)
 - **botgesprekken-sluiten/AC-7** — Withdrawn by ADR 0120 (`pnpm pr:reply` replaces the close script). Was: Role gate: `pnpm pr:resolve <nr>` (spaces normalized as for the merge script) from the
@@ -238,7 +238,7 @@ On stdout, after the checks:
 | More than 100 comments in one conversation | open: `cannot be read` (AC-2) | n/a |
 | PR without conversations | exit 0 with the closing line (AC-6) | n/a |
 | Closed or merged PR | stop: `the PR is not open` (AC-3) | n/a |
-| PR touches a protected path, or files or path table unreadable | stop with the reason from `padRedenen`, zero mutations; the owner resolves and merges (AC-3, OV-2) | n/a |
+| PR touches a protected path, or files or path table unreadable | stop with the reason from `pathReasons`, zero mutations; the owner resolves and merges (AC-3, OV-2) | n/a |
 | Push after reading | no effect: every conversation is checked on what was read; a new bot conversation needs a new run | n/a |
 | Agent deletes, changes or hides a comment with a direct `gh` form | role gate refuses, for every role (AC-9, AC-10) | n/a |
 | An agent does that via an interpreter or an own script (every role), or the main session via a wrapper (`env -i`) | the role gate does not see it; accepted risk (ADR 0098, R-ROLE-10) | n/a |
@@ -247,7 +247,7 @@ On stdout, after the checks:
 ## Also affects
 
 - `docs/template/adr/0098-botgesprekken-sluiten.md` (new); `Herzien:` lines in ADR 0093, 0063 and 0069.
-- `scripts/kit/pr-merge.mjs`: exports and the second parameter of `nummerUit`; the behavior of the merge script does not change.
+- `scripts/kit/pr-merge.mjs`: exports and the second parameter of `numberFrom`; the behavior of the merge script does not change.
 - `rails/hooks/lib/role-gate.mjs`: a second exact form next to that of the merge script, with the same safety nets on the
   shell text (`startMergescript`, `PR_MERGE_EXACT`, `PR_MERGE_BESTAND`, `globRaaktMerge` get a counterpart or become
   generic); in `ghForbidden` its own rule for the delete route (AC-10); the GraphQL pattern of `apiWritesSelfReview` gets
@@ -262,13 +262,13 @@ On stdout, after the checks:
   that changes (R-TEST-02, approval via this spec): the fixture `test/rails/fixtures/claude-sandbox-workflow/boundaries.json`,
   because `test/rails/claude-sandbox-workflow.test.ts` compares `permissions.ask` and `excludedCommands` exactly.
 - `package.json` (script line; `test/rails/excluded-commands.test.ts` requires it in the same PR).
-- `scripts/kit/check-docs.mjs`: the comment at `mergeModusViolations` also names `pnpm pr:resolve` as a reader of the mode.
-- `docs/operations/sandbox-bewijs.md`: the line numbers of `.claude/settings.json` shift.
-- `docs/operations/agent-doorloop.md`, at merging: the reply route from "Roles and who sees what" and first `pnpm pr:resolve`,
+- `scripts/kit/check-docs.mjs`: the comment at `mergeModeViolations` also names `pnpm pr:resolve` as a reader of the mode.
+- `docs/operations/sandbox-evidence.md`: the line numbers of `.claude/settings.json` shift.
+- `docs/operations/agent-walkthrough.md`, at merging: the reply route from "Roles and who sees what" and first `pnpm pr:resolve`,
   then `pnpm pr:merge`.
 - `docs/ENVIRONMENT.md`, "Grens van de sandbox": the paragraph about the lagging anchor also applies to `pnpm pr:resolve`,
   with the reason "(ADR 0098)".
-- `docs/nieuwe-app.md`, the paragraph "Who merges": the main session resolves an answered and outdated bot conversation
+- `docs/new-app.md`, the paragraph "Who merges": the main session resolves an answered and outdated bot conversation
   with `pnpm pr:resolve` before merging; the owner resolves every other conversation.
 - `docs/framework.md`: R-ROLE-08 (exception `pnpm pr:resolve <nr>` next to `pnpm pr:merge`; the role gate refuses for every role
   changing, deleting or hiding a review comment via `gh api`), R-WORK-12 (first `pnpm pr:resolve`, then `pnpm pr:merge`)
@@ -301,10 +301,10 @@ AC-5 gives `resolving failed` and exit 1 and AC-12 shows that. AC-1 and AC-2 as 
 `expectNegativeTable`, with a resolvable conversation as the base and one row per condition. AC-3 to AC-6 in
 `test/scripts/gesprekken-sluiten.test.ts` (withdrawn) with:
 
-- a fake `rest` that supplies what the script and `padRedenen` read: `repos/<repo>/branches/main` (`{ commit: { sha } }`),
+- a fake `rest` that supplies what the script and `pathReasons` read: `repos/<repo>/branches/main` (`{ commit: { sha } }`),
   `repos/<repo>/contents/.claude/gates.json?ref=<sha>` (`{ content: <base64> }`), for
   `repos/<repo>/contents/.claude/gates.app.json?ref=<sha>` an error with `HTTP 404` in the message (only then does it count as
-  absent, see `appBestand`), and `repos/<repo>/pulls/<nr>/files?per_page=100&page=<n>` as a list with `filename`;
+  absent, see `appFile`), and `repos/<repo>/pulls/<nr>/files?per_page=100&page=<n>` as a list with `filename`;
 - a fake `graphql` that separates query and mutation, records the variables, gives a body `{ data }` or `{ errors }` and
   counts the mutations: per stop reason zero mutations, on success exactly the expected `threadId`s.
 

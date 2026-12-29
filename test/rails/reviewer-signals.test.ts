@@ -6,7 +6,7 @@ import { expectAbsent } from '../support/absence.ts';
 // the checklist is gone because the signals exist.
 const CHECKLIST = 'docs/operations/review-checklists.md';
 const REVIEWER = '.claude/agents/reviewer.md';
-const WALKTHROUGH = 'docs/operations/agent-doorloop.md';
+const WALKTHROUGH = 'docs/operations/agent-walkthrough.md';
 const checklist = readFileSync(CHECKLIST, 'utf8');
 const reviewer = readFileSync(REVIEWER, 'utf8');
 const walkthrough = readFileSync(WALKTHROUGH, 'utf8');

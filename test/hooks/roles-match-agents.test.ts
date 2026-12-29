@@ -69,7 +69,7 @@ describe('shared-agents/AC-13: agent files, write rows and role names are one li
 });
 
 // The paths of the old row `schrijfrecht.docs`, written out: the row itself is gone after the build.
-const DOCS_PATHS = ['docs/operations/x.md', 'docs/README.md', 'docs/gouden-pad.md', 'README.md', 'CHANGELOG.md'];
+const DOCS_PATHS = ['docs/operations/x.md', 'docs/README.md', 'docs/golden-path.md', 'README.md', 'CHANGELOG.md'];
 const UNKNOWN = 'general-purpose';
 
 describe('shared-agents/AC-14: a subagent named docs has the rights of an unknown one', () => {

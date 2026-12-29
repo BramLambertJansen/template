@@ -141,8 +141,8 @@ n/a — no external service; the checks run as pgTAP against the local migrated 
 
 ## Copy the shape of
 
-- `db/tests/user_roles.sql` — pgTAP against real roles and policies, named in `docs/gouden-pad.md:102`.
-- `db/tests/accounts.sql` — effective column privileges and row visibility, named in `docs/gouden-pad.md:102`.
+- `db/tests/user_roles.sql` — pgTAP against real roles and policies, named in `docs/golden-path.md:102`.
+- `db/tests/accounts.sql` — effective column privileges and row visibility, named in `docs/golden-path.md:102`.
 
 ## Reuse and UX
 

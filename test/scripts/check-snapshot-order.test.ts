@@ -286,7 +286,7 @@ test('account-module/AC-5: if only the core schema differs from the migrations, 
 // Spec kit-migrations (docs/template/specs/kit-migrations.md), AC-26 to AC-31: the messages of a failing build, in the
 // script of the template and in that of the starter. Each message is written here by hand from the spec.
 const TEMPLATE_CASE =
-  'if it comes from a template release, hold the update back (leave the PR open) until that cause has a fix that can be carried out (docs/nieuwe-app.md, error table)';
+  'if it comes from a template release, hold the update back (leave the PR open) until that cause has a fix that can be carried out (docs/new-app.md, error table)';
 const STARTER_CASE =
   'if this PR brings a migration of the kit, also when the one that fails is your own and already on main, the update waits for the kit: leave the PR open and report it as a kit lesson. Nobody edits a migration of the kit or gives it a new timestamp';
 const versionOrderMessage = (kitCase: string): string =>

@@ -15,7 +15,7 @@ afterEach(() => {
   removeFixtures();
 });
 
-const CARD = 'All GitHub forms: docs/operations/recepten.md.';
+const CARD = 'All GitHub forms: docs/operations/recipes.md.';
 const REPLY = 'pnpm pr:reply 12 34 body.txt';
 const BASE = 'equal to the anchor (ADR 0120)';
 const NO_COPY = 'differs from the anchor and no unchanged copy can run.';

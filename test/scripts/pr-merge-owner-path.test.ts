@@ -183,7 +183,7 @@ describe('agent-samenvoegen/AC-18: what refuses and what lands, on landReasons',
   test.each([
     'AGENTS.md',
     'docs/framework.md',
-    'docs/operations/agent-doorloop.md',
+    'docs/operations/agent-walkthrough.md',
     'src/core/api/auth/x.ts',
     'db/init/x.sql',
     'db/migrations/1_x.sql',

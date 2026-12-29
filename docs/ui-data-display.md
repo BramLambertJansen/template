@@ -29,7 +29,7 @@ resets on filtering. `rowActions` with `actionsLabel` stays a separate column; m
 
 `loadMore` receives hasMore/loading/onLoadMore/label/loadingLabel; the parent manages cursor/data and loading state.
 A list with "Meer laden" is always `DataTable` with `loadMore` inside `AsyncView` with `refresh`, with rows via
-`uniqueById` (`docs/gouden-pad.md`, step 9; spec `resource-generator`).
+`uniqueById` (`docs/golden-path.md`, step 9; spec `resource-generator`).
 No page numbers or totals are made up. Set loading as soon as loading starts, to block repeated actions.
 The existing named Table region scrolls internally on mobile and stays reachable with the keyboard.
 

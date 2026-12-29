@@ -296,7 +296,7 @@ describe('leesbudget/AC-3: leespad counts §8 and shows measurements', { timeout
   // CHANGED (meting-stuurt/AC-1, ADR 0070 point 1): "let op" comes only from the difference with the base; without a
   // base the threshold is shown without "let op". The case with a base is in test/rails/metrics-steer-reading-path.test.ts.
   test('leesbudget/AC-3 CLI text: target and thresholds; above the threshold without a base no "let op"', () => {
-    const r = node(repo({ 'docs/gouden-pad.md': text(89 * KB) }), ['scripts/kit/reading-path.mjs']);
+    const r = node(repo({ 'docs/golden-path.md': text(89 * KB) }), ['scripts/kit/reading-path.mjs']);
     expect(r.status).toBe(0);
     // CHANGED (ADR 0070 point 4): recalibrated values.
     for (const kb of ['50 KB', '88 KB', '34 KB', '22 KB']) expect(r.stdout).toContain(kb);

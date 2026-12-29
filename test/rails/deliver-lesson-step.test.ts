@@ -75,7 +75,7 @@ describe('retro/AC-14 lesson step: every decision and safeguard stays', () => {
       text: 'code that could be much shorter or faster with equal behaviour',
     },
     { what: 'the title form', text: 'title Lesson: <kind>: <one sentence>' },
-    { what: 'the path of the lesson form', text: 'body in the form of .github/ISSUE_TEMPLATE/leerpunt.yml' },
+    { what: 'the path of the lesson form', text: 'body in the form of .github/ISSUE_TEMPLATE/lesson.yml' },
     {
       what: 'the search with keywords, also with nothing to file',
       text: 'Before filing, and also with nothing to file, search the open lessons of template.repository with keywords',

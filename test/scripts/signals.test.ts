@@ -781,7 +781,7 @@ describe('signals/AC-12 --sinds', () => {
 
 describe('signals/AC-13 the docs name the block', () => {
   test('signals/AC-13: the paragraph on the review package names ## Signals, counts not findings and friction.mjs', () => {
-    const doc = readFileSync(path.join(REPO_ROOT, 'docs/operations/agent-doorloop.md'), 'utf8');
+    const doc = readFileSync(path.join(REPO_ROOT, 'docs/operations/agent-walkthrough.md'), 'utf8');
     const paragraph = doc
       .split('\n\n')
       .find((block) => block.includes('node scripts/kit/review-package.mjs') && block.includes('--sinds'));

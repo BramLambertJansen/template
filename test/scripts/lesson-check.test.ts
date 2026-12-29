@@ -19,7 +19,7 @@ import {
 } from '../../scripts/kit/lesson-check.mjs';
 
 // Issue check for lessons (ADR 0078 point 3, spec leerlus-bewijs AC-5 and AC-6).
-const fields = readTemplate(readFileSync('.github/ISSUE_TEMPLATE/leerpunt.yml', 'utf8'));
+const fields = readTemplate(readFileSync('.github/ISSUE_TEMPLATE/lesson.yml', 'utf8'));
 
 // A body as the GitHub form writes it: `### <label>`, empty line, value.
 const VALUES: Record<string, string> = {

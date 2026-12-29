@@ -5,7 +5,7 @@ import { COMMENT_INCOMPLETE, commentIncomplete, readTemplate, checkBody } from '
 import { stepsFor } from '../../scripts/kit/lesson-check.mjs';
 import { expectAbsent } from '../support/absence';
 
-const FORM = readFileSync('.github/ISSUE_TEMPLATE/leerpunt.yml', 'utf8');
+const FORM = readFileSync('.github/ISSUE_TEMPLATE/lesson.yml', 'utf8');
 const fields = readTemplate(FORM);
 const DUTCH = fields.map((field) => field.label);
 const ENGLISH = [...FORM.matchAll(/^ {6}label: (.+)$/gm)].map((match) => match[1] ?? '');

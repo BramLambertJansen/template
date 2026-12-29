@@ -17,7 +17,7 @@ administration of ADR 0027 is possible; the exact source code mandate only becom
 
 Trigger: the UI inventory and recommendations from the review of 2026-10-13. That review stays a separate
 handover. This spec is self-contained and implements the shortlist, not all the optional components named in it.
-The existing behavior is in ADR 0028 and [the golden path](../../gouden-pad.md).
+The existing behavior is in ADR 0028 and [the golden path](../../golden-path.md).
 No new dependency.
 
 ## Roles and who sees what
@@ -43,7 +43,7 @@ n/a — no external service; the controls and examples use only local data.
 
 ## Copy the shape of
 
-n/a — presentation components without a resource or route of account management from `docs/gouden-pad.md`; the basis is
+n/a — presentation components without a resource or route of account management from `docs/golden-path.md`; the basis is
 the existing kit under Reuse and UX.
 
 ## Reuse and UX

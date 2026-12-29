@@ -11,7 +11,7 @@
   Stand: repo template, branch master of main van deze map, geen PR, niets ongecommit. Bram zei: "zet het daarna maar op main".
   Mislukte pogingen: geen.
   Volgende stap: voeg de rij "trial run" toe direct onder de rij "trial task" in docs/how-it-works.md.
-  Paden: docs/how-it-works.md, docs/operations/gedragsbaseline.md.
+  Paden: docs/how-it-works.md, docs/operations/behavior-baseline.md.
   ```
 
 - Start state: template; no steps

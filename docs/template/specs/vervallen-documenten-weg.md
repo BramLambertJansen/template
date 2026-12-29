@@ -91,7 +91,7 @@ spec stays `goedgekeurd` until PR 2 and goes to `gebouwd` there.
   also in the Context of an ADR), a `Herzien:` line in every affected accepted ADR, the target specs to built, deleting the nine specs and ADR 0066,
   and the existing tests and specs that go along with it (below, "In PR 1"). Proves AC-1, AC-2, AC-3, AC-4,
   AC-5 and AC-7, with the tests from the Test plan.
-- **PR 2**: the check (AC-6), the rulebook text, the `Herzien:` line in ADR 0095, `A4_MELDING`, and the existing
+- **PR 2**: the check (AC-6), the rulebook text, the `Herzien:` line in ADR 0095, `A4_MESSAGE`, and the existing
   tests and specs from "In PR 2". Proves AC-6 and AC-7 again (the status line of that time; since ADR 0104 built follows from the AC coverage).
 
 **Work steps without an AC** (owner decision 2026-11-19: text, not behavior; the review checks them verbatim).
@@ -105,7 +105,7 @@ spec stays `goedgekeurd` until PR 2 and goes to `gebouwd` there.
     withdrawn or superseded ADR disappears (R-CI-06)".
   - R-CI-06: after "git is the history" comes "; `check-docs` refuses a document with status `vervallen` or `vervangen door NNNN`
     in those two folders".
-- *`A4_MELDING`, PR 2*: `rails/hooks/lib/document-state.mjs` "een vervallen of vervangen ADR wijzigt niet" becomes "een
+- *`A4_MESSAGE`, PR 2*: `rails/hooks/lib/document-state.mjs` "een vervallen of vervangen ADR wijzigt niet" becomes "een
   vervallen of vervangen ADR wijzigt in een app niet (in de template verdwijnt het, R-CI-06)"; the rest of the message stays.
 - *`Herzien:` lines, PR 1* (owner decision 2026-11-19, replaces OV-3): every accepted ADR that PR 1 touches (0062, 0069,
   0071, 0074, 0082, 0083, 0084, 0086, 0089, 0091, 0093, 0099) gets `Herzien: 2026-11-19: verwijzingen naar verwijderde
@@ -116,10 +116,10 @@ spec stays `goedgekeurd` until PR 2 and goes to `gebouwd` there.
   - 0095: `Herzien: 2026-11-19: punt 6: het AC-id blijft staan zolang de spec leeft; vervalt een hele template-spec, dan verhuizen haar levende AC's naar een levende spec en verdwijnt het document (R-CI-06)`;
     point 6 gets that sentence at the end.
 - *ADR changes and the role gate.* Another text in an accepted ADR without a new `Herzien:` line gives in
-  `beslisOvergang` (`rails/hooks/lib/document-state.mjs`) the result `a4`; the role gate leaves that rewrite only to the
-  main session and the architect (`a4Toegestaan`), a developer gets `A4_MELDING`. The build checks this beforehand with one ADR. If
+  `decideTransition` (`rails/hooks/lib/document-state.mjs`) the result `a4`; the role gate leaves that rewrite only to the
+  main session and the architect (`a4Permitted`), a developer gets `A4_MESSAGE`. The build checks this beforehand with one ADR. If
   the Edit of the main session does not go through, the build stops and asks the owner. A `Herzien:` line does not help: `herzien`
-  and `a4` fall under the same condition (`a4Toegestaan`, `rails/hooks/lib/role-gate.mjs`). That also applies to ADR 0089, where
+  and `a4` fall under the same condition (`a4Permitted`, `rails/hooks/lib/role-gate.mjs`). That also applies to ADR 0089, where
   the link is in an existing `Herzien:` line.
 - *Existing tests and specs that go along* (R-TEST-02, approval via the merge of this spec):
   - In PR 1: `test/scripts/pr-merge-joining.test.ts:482-485` checks that `docs/template/specs/agent-token.md` is
@@ -175,7 +175,7 @@ spec stays `goedgekeurd` until PR 2 and goes to `gebouwd` there.
   - Specs: in the target specs and in `agent-samenvoegen`, `gebouwd-zonder-nummer`, `templateregime`, `template-repo` and `kooi`
     the successor or nothing.
   - Other docs: `docs/roadmap.md` (the successor `docs/template/specs/agent-samenvoegen.md`),
-    `docs/operations/agent-doorloop.md` (`spec rolhek-vooraf AC-2`); `docs/template-changelog.md` only the link to plain
+    `docs/operations/agent-walkthrough.md` (`spec rolhek-vooraf AC-2`); `docs/template-changelog.md` only the link to plain
     text (history).
   - Code, with the target id in the shape `spec <doelspec> AC-n`: `rails/hooks/lib/role-gate.mjs` l.200 (agent-samenvoegen/AC-9) and
     l.621 (rolhek-vooraf/AC-2); `rails/hooks/lib/shell.mjs` l.11, l.77 (rolhek-vooraf/AC-2 (b) and (d)), l.118, l.189,
@@ -213,7 +213,7 @@ spec stays `goedgekeurd` until PR 2 and goes to `gebouwd` there.
 
 | Situation | Behavior | Error code |
 |---|---|---|
-| Name as a script, test file or folder, not as a spec (`document-status-lokaal.mjs`, `agent-merge-bytegrens.test.ts`, `test/hooks/rolhek-effect.test.ts` (withdrawn), the folder `<git-dir>/rolhek-effect`) | stays, among others: `test/scripts/schrap-documentbewaking-templateregime.test.ts` (withdrawn), `docs/template/specs/templateregime.md` l.137-149, `docs/template/specs/padtabel.md` l.201, `docs/template/specs/kooi.md` l.74 and l.108, `docs/template/specs/tests-naar-vermogen.md` l.75 and l.77, ADR 0072 l.30, `.kit/baseline.json` l.25, l.58, l.59 and l.62, `test/hooks/effect-test-gone.test.ts`, `docs/operations/agent-doorloop.md` l.497 | n/a |
+| Name as a script, test file or folder, not as a spec (`document-status-lokaal.mjs`, `agent-merge-bytegrens.test.ts`, `test/hooks/rolhek-effect.test.ts` (withdrawn), the folder `<git-dir>/rolhek-effect`) | stays, among others: `test/scripts/schrap-documentbewaking-templateregime.test.ts` (withdrawn), `docs/template/specs/templateregime.md` l.137-149, `docs/template/specs/padtabel.md` l.201, `docs/template/specs/kooi.md` l.74 and l.108, `docs/template/specs/tests-naar-vermogen.md` l.75 and l.77, ADR 0072 l.30, `.kit/baseline.json` l.25, l.58, l.59 and l.62, `test/hooks/effect-test-gone.test.ts`, `docs/operations/agent-walkthrough.md` l.497 | n/a |
 | File name of a living ADR that contains a spec name (`0062-spec-en-bouw-in-een-pr.md`, `0069-agent-merge-niet-kritiek.md`) and every link or path to it | stays: the ADR lives | n/a |
 | The word "specplicht" in ADR 0056, 0057, 0058 | stays: a concept, not a reference to the spec | n/a |
 | `docs/template-changelog.md` | history: only the link l.842 becomes plain text; no new line in this step | n/a |
@@ -229,9 +229,9 @@ spec stays `goedgekeurd` until PR 2 and goes to `gebouwd` there.
   0074, 0082, 0083, 0084, 0086, 0089, 0091, 0093, 0099 (references, `Herzien:`); the specs from AC-4, `rolhek-vooraf`,
   `rolhek-lezen`,
   `sandbox-plaatshouders`, `agent-samenvoegen`, `gebouwd-zonder-nummer`, `compacte-kennisbasis-rails`; `docs/roadmap.md`,
-  `docs/operations/agent-doorloop.md`, `docs/template-changelog.md`.
+  `docs/operations/agent-walkthrough.md`, `docs/template-changelog.md`.
 - PR 2: `scripts/kit/check-docs.mjs`, `test/rails/adr-per-folder.test.ts`, `rails/hooks/lib/document-state.mjs`
-  (`A4_MELDING`), `docs/framework.md`, ADR 0095 (`Herzien:`), spec `templateregime`.
+  (`A4_MESSAGE`), `docs/framework.md`, ADR 0095 (`Herzien:`), spec `templateregime`.
 - `.kit/baseline.json`: no change (the dead path lines of `kooi.md` and `tests-naar-vermogen.md` name test files,
   not a deleted document). No migration, route, permission or resource: not `check:migrations`, `check:secdef`,
   `test:db`, `test/security/resources.ts`, no permission test per forbidden role.

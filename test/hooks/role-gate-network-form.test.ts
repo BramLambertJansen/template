@@ -258,7 +258,7 @@ describe('cloud-netwerkvorm/AC-9 mcp__github__create_pull_request does not fall 
     const { deny, ask } = mcp(PR, role, options);
     if (`${deny}${ask}`.includes('lefthook')) return `unjustified lefthook notice: ${deny}${ask}`;
     const named = deny.includes('pnpm pr:create <title-file> <body-file>');
-    const card = deny.endsWith('All GitHub forms: docs/operations/recepten.md.');
+    const card = deny.endsWith('All GitHub forms: docs/operations/recipes.md.');
     return named && card && ask === '' ? null : `not refused with the pr:create row: ${deny}${ask}`;
   };
 

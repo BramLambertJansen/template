@@ -27,7 +27,7 @@ Then the retros from the latest of those dates on. No earlier run: from 2026-12-
 gh api "search/issues?q=repo:{owner}/{repo}+Retro+in:body+is:pr+is:merged+closed:>=<date>&per_page=100" --jq '.total_count, (.items[] | {n: .number, user: .user.login, retro: (.body | tostring | split(" Retro") | .[1:] | join(" Retro") | split(" Checklist") | first)})'
 ```
 
-The first number is how many PRs there are; above 100: again with `&page=2`. Keep these forms: the role gate refuses a filter with a line break or a pattern in it. A read that fails is "not read", never "nothing found". A PR that only quotes the heading `## Retro` in its text comes back too: skip it. Last, the open proposals: "Search lessons" on `docs/operations/recepten.md`, once per skill, check or file that the retros name.
+The first number is how many PRs there are; above 100: again with `&page=2`. Keep these forms: the role gate refuses a filter with a line break or a pattern in it. A read that fails is "not read", never "nothing found". A PR that only quotes the heading `## Retro` in its text comes back too: skip it. Last, the open proposals: "Search lessons" on `docs/operations/recipes.md`, once per skill, check or file that the retros name.
 
 ## 2. Group what came back
 
@@ -58,7 +58,7 @@ Before you file a proposal, and again before the work on it starts, check three 
 gh api "search/issues?q=repo:{owner}/{repo}+<term>+is:issue+is:closed+label:lesson,leerpunt&per_page=50" --jq '[.items[] | {number, title, state_reason, user: .user.login}]'
 ```
 
-Each proposal that is left becomes a lesson, one per problem: "Create a lesson" on `docs/operations/recepten.md`, or a comment on the open one about the same problem. `Proposed place` follows the form you chose; for an agent file take `AGENTS.md` and name the file. The text names the find run: `retros up to <YYYY-MM-DD>`. A weakness that opens a running app or its data goes to the owner directly, never in an issue or PR.
+Each proposal that is left becomes a lesson, one per problem: "Create a lesson" on `docs/operations/recipes.md`, or a comment on the open one about the same problem. `Proposed place` follows the form you chose; for an agent file take `AGENTS.md` and name the file. The text names the find run: `retros up to <YYYY-MM-DD>`. A weakness that opens a running app or its data goes to the owner directly, never in an issue or PR.
 
 End with this list, at most five, the most costly problem first, and stop: the owner picks.
 
@@ -87,11 +87,11 @@ Change the sentence that failed before you add one, and take out what the change
 
 ## 6. Try it
 
-Follow `docs/operations/gedragsbaseline.md`: the failure itself becomes a task in `plugins/evals/<skill or agent>/tasks.md`, in place of an invented one (a skill on `ownSkills`: see "Landing a skill yourself" there). It fails on the old text and passes on the new one, and you name both runs, also when someone else has to do them. How many runs: "Proving a text fix for a lesson" there. One good run on the old text proves nothing; after three the text stays as it is and the owner decides on the lesson. Then run the other tasks that the change touches. No task or criterion gets easier to make a text pass.
+Follow `docs/operations/behavior-baseline.md`: the failure itself becomes a task in `plugins/evals/<skill or agent>/tasks.md`, in place of an invented one (a skill on `ownSkills`: see "Landing a skill yourself" there). It fails on the old text and passes on the new one, and you name both runs, also when someone else has to do them. How many runs: "Proving a text fix for a lesson" there. One good run on the old text proves nothing; after three the text stays as it is and the owner decides on the lesson. Then run the other tasks that the change touches. No task or criterion gets easier to make a text pass.
 
 ## 7. Land it, and look again
 
-The owner lands every change of a skill, check or agent text, except the text of a skill on `ownSkills` ("Landing a skill yourself" in `docs/operations/gedragsbaseline.md`). The PR says under `## What and why`:
+The owner lands every change of a skill, check or agent text, except the text of a skill on `ownSkills` ("Landing a skill yourself" in `docs/operations/behavior-baseline.md`). The PR says under `## What and why`:
 
 ```text
 Sharpened: retros up to <YYYY-MM-DD>

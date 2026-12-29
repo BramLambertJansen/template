@@ -46,7 +46,7 @@ n/a — no external service; the verdict is read from the local disk, the reads 
 
 ## Copy the shape of
 
-n/a — no app code, so no path from `docs/gouden-pad.md` applies. The kit shapes: `rails/hooks/lib/signal-answers.mjs` (a module that hook
+n/a — no app code, so no path from `docs/golden-path.md` applies. The kit shapes: `rails/hooks/lib/signal-answers.mjs` (a module that hook
 and landing script share), `signalsCheck` with its optional `deps` in `rails/hooks/lib/workflow.mjs`, `reviewedReasons` in
 `scripts/kit/pr-merge.mjs`, and `REPLACED_RESOLVE` with `startKitScript` in `rails/hooks/lib/role-gate.mjs`.
 
@@ -58,9 +58,9 @@ anchor check of the role gate already covers:
 - new `rails/hooks/lib/review-verdict.mjs` (builtins, `./bilingual.mjs` and `./signal-answers.mjs`, whose `unfenced` gets exported);
 - `rails/hooks/lib/worktree-changes.mjs`, moved out of `scripts/kit/pr-verify.mjs`: `worktreeChanges({ root, base })` returns the paths that
   block, or `null` when git gives no status. It keeps every rule of `verifyWorktree`: `node_modules` left out (also a symlink), the empty
-  sandbox placeholders (`SANDBOX_LEEG`) and `werkmapNegeer` from the trusted base. It reads with `gitText`, so stdout only: a warning of git
+  sandbox placeholders (`SANDBOX_EMPTY`) and `werkmapNegeer` from the trusted base. It reads with `gitText`, so stdout only: a warning of git
   on stderr is no change. `verifyWorktree` calls it and keeps its messages; `pr-verify.mjs` keeps exporting `werkmapNegeer` and
-  `onbekendeWerkmapBestanden`. The hook passes the base of `trustedBase(root, undefined)` (its `.sha`); without a base the result counts as `null`,
+  `unknownWorktreeFiles`. The hook passes the base of `trustedBase(root, undefined)` (its `.sha`); without a base the result counts as `null`,
   and also when git cannot give the changed files of the branch (`refs/remotes/origin/main...HEAD`): then nobody knows which runner checks
   to ask.
 
@@ -95,7 +95,7 @@ because the report has a mistake in its form. Then the existing checks: heading,
 `Verdict: spec only` skip the runner evidence, because they approve nothing (this changes ci-bewijs/AC-1). Then the first three messages below, in
 this order, each blocks the stop. Last, an approval is recorded. The fourth message is a `systemMessage`, because the reviewer cannot
 repair those causes. Measured on 24 December 2026: the person sees that message, the main session does not; it meets the missing record at
-`pnpm pr:merge`, and `agent-doorloop.md` says what to look at then. Verbatim:
+`pnpm pr:merge`, and `agent-walkthrough.md` says what to look at then. Verbatim:
 
 - `Reviewer: end with exactly one verdict line, alone on its line and outside a code block: "Verdict: approved <sha>", "Verdict: approved subject to runner checks <sha>" or "Verdict: blocked <sha>", with the sha of the head you reviewed (7 to 40 characters); for a spec or brief review before the build "Verdict: spec only".`
 - `Reviewer: an approving verdict cannot stand next to a list item that starts with "blocking": start a handled finding with "resolved", or write "Verdict: blocked <sha>".`
@@ -176,7 +176,7 @@ Other texts, each in its own words and with the limit of "What it does and does 
   `(the script reads the verdict that the reviewer's stop hook recorded, spec reviewer-verdict; it stops mistakes, not a forged record)`.
 - `docs/framework.md`: R-REPO-01 names the recorded verdict next to the review package; R-ROLE-05 says the stop gate records the verdict
   and that this proves no independence.
-- `docs/operations/agent-doorloop.md`: the review package section gets the verdict line, where the record is, that the session must be in the
+- `docs/operations/agent-walkthrough.md`: the review package section gets the verdict line, where the record is, that the session must be in the
   worktree of the branch when it starts the reviewer, which verdict wins and point 6.
 - A changelog fragment. Ticket 37: the box "Verdict".
 
@@ -238,7 +238,7 @@ records none; only the skipped runner evidence of AC-4 holds then too. `deps.wor
   has no history in common with HEAD. With a git that writes a warning on stderr, a `blocked` and an approval each still land in their own file.
   Test: `test/hooks/workflow-verdict-script.test.ts`
 - **reviewer-verdict/AC-11** — The role gate refuses, for the main session, developer, tester, architect, reviewer and an unknown
-  agent, a command that names both `werkstraat.mjs` (also through a glob) and `subagent` and in which not every part starts nothing (`startNiets`),
+  agent, a command that names both `werkstraat.mjs` (also through a glob) and `subagent` and in which not every part starts nothing (`startNothing`),
   with the text of point 7. Built as two calls of `startKitScript` that must both be true: one with only the file name, one with only the word.
   Refused: `node rails/hooks/werkstraat.mjs subagent-stop < x.json`, `node .claude/hooks/werkstraat.mjs subagent-stop`,
   `bash -c "node rails/hooks/werkstraat.mjs subagent-stop"`, `S=subagent-stop; node rails/hooks/werkstraat.mjs $S`,
@@ -269,7 +269,7 @@ records none; only the skipped runner evidence of AC-4 holds then too. `deps.wor
   on that same docs-only PR. Test: `test/scripts/pr-merge-verdict.test.ts`
 - **reviewer-verdict/AC-16** — `.claude/agents/reviewer.md` names `Verdict:`, the three verdict words and `Verdict: spec only` in its
   section "Report" and stays within 3900 bytes. `landing.md` of the skill `deliver` no longer says that the script does not check the
-  approval. It, R-REPO-01, R-ROLE-05 and the review package section of `docs/operations/agent-doorloop.md` name this spec.
+  approval. It, R-REPO-01, R-ROLE-05 and the review package section of `docs/operations/agent-walkthrough.md` name this spec.
   Test: `test/rails/reviewer-verdict-docs.test.ts`
 - **reviewer-verdict/AC-17** — `worktreeChanges({ root, base })` on a temporary repository gives `[]` for a clean worktree, an untracked empty
   `.bashrc`, an untracked path on `werkmapNegeer` of the base and a `node_modules` symlink; also `[]` when git writes a warning on stderr and
@@ -278,11 +278,11 @@ records none; only the skipped runner evidence of AC-4 holds then too. `deps.wor
 
 Existing tests that change (R-TEST-02, reason: `mergeVerdict` now also asks for a verdict; no expected outcome changes):
 
-- `test/scripts/pr-merge-conversations.test.ts`: `DOEL` gets `verdicts` with one approval that has the sha256 of `PACKAGE`.
+- `test/scripts/pr-merge-conversations.test.ts`: `TARGET` gets `verdicts` with one approval that has the sha256 of `PACKAGE`.
 - `test/scripts/pr-merge-route.test.ts`: the helper `verdict` adds `verdicts` with one approval that has the sha256 of the `packageText`
   it gets.
 
-The tests of `verifyWorktree`, `werkmapNegeer` and `onbekendeWerkmapBestanden` do not change: they import from `pr-verify.mjs`.
+The tests of `verifyWorktree`, `werkmapNegeer` and `unknownWorktreeFiles` do not change: they import from `pr-verify.mjs`.
 `landVerdict` does not change, so `pr-merge-not-measured.test.ts`, `pr-merge-signals.test.ts` and `pr-merge-floor.test.ts` stay as they
 are. The third report of `test/hooks/workflow-signal-answers-script.test.ts` now blocks on the verdict line; what it asserts (not
 blocked on Signals, one metrics line) stays true.

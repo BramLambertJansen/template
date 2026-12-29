@@ -23,7 +23,7 @@ test('starter-release/AC-27: the page holds the steps, the two tags, the checks,
 });
 
 test('starter-release/AC-27: the card has a row per form', () => {
-  const rows = read('docs/operations/recepten.md')
+  const rows = read('docs/operations/recipes.md')
     .split('\n')
     .filter((line) => line.startsWith('|') && line.includes('pnpm starter:release'));
   expect(rows.filter((row) => /`pnpm starter:release template-v\d+\.\d+\.\d+`/.test(row))).toHaveLength(1);
@@ -32,7 +32,7 @@ test('starter-release/AC-27: the card has a row per form', () => {
 
 test.each([
   ['docs/how-it-works.md', '](operations/kit-release.md)'],
-  ['docs/nieuwe-app.md', '](operations/kit-release.md)'],
+  ['docs/new-app.md', '](operations/kit-release.md)'],
 ])('starter-release/AC-27: %s names the command and links to the page', (file, link) => {
   const text = read(file);
   expect(text).toContain('pnpm starter:release');
@@ -48,7 +48,7 @@ test('starter-release/AC-27: the kit tag by link with git as fallback, and the d
   expect(page.indexOf('Read `release.diff`')).toBeLessThan(page.indexOf(link));
 });
 
-test.each(['docs/how-it-works.md', 'docs/operations/gedragsbaseline.md'])(
+test.each(['docs/how-it-works.md', 'docs/operations/behavior-baseline.md'])(
   'app-knows-its-kit/AC-20: %s gives the command of the assembler with --trial',
   (file) => {
     const commands = [...read(file).matchAll(/`node scripts\/kit\/starter-assemble\.mjs[^`]*`/g)].map(([found]) => found);
@@ -189,7 +189,7 @@ test('starter renovate: the setup of an app has a step that switches Renovate on
   expect(section(BOUNDARY, '## Setup (owner, once)')).toContain(
     '6. Switch Renovate on: install the [Renovate app](https://github.com/apps/renovate) for this repository. It reports a new kit release in a PR that only names the new tag. Never land that PR: `check:kit` stays red on it, and it closes itself once the update is on `main`.',
   );
-  const [, after = ''] = read('docs/nieuwe-app.md').split('\n### 6.3 ');
+  const [, after = ''] = read('docs/new-app.md').split('\n### 6.3 ');
   const owner = (after.split('\n## Phase 7 ')[0] ?? '').replace(/\s+/g, ' ');
   const ruleset = owner.indexOf('node scripts/github-ruleset.mjs <owner>/<slug>');
   expect(ruleset).toBeGreaterThan(-1);

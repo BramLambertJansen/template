@@ -164,7 +164,7 @@ checked by shared-skills/AC-1 to AC-8 and skill-size-credit/AC-4, AC-5.
 
 - **New:** `.claude/skills/handoff/SKILL.md`, `plugins/evals/handoff/tasks.md`, the test above.
 - **Existing tests (R-TEST-02, main session, reason in the PR):** `test/hooks/agents.test.ts:78`, the list of skills gets `handoff`; `test/hooks/developer-skillrouter.test.ts:7`,
-  `UITZONDERINGEN` gets `handoff`: no build skill, so no row in the router. `test/hooks/status-line.test.ts` only gets cases.
+  `EXCEPTIONS` gets `handoff`: no build skill, so no row in the router. `test/hooks/status-line.test.ts` only gets cases.
 - **Tests that read a changed file** are found with `git grep -l -F -e '<path>' -- 'test/'` per changed file and stay green unchanged. Watch: the closing sentence stays the last line of
   Cleanup (`test/rails/deliver-lesson-notice.test.ts`), and new test titles and comments against `test/scripts/fixtures/english-conversion/` (`comments/n.json` and `strings/n.json` name `test/hooks/status-line.test.ts`).
 - **Manifest:** `.kit/starter.json`, one `trees` entry `.claude/skills/handoff`. `plugins/sources.json`: `handoff` in both entries, `pattern`, paths `skills/handoff` and
@@ -172,7 +172,7 @@ checked by shared-skills/AC-1 to AC-8 and skill-size-credit/AC-4, AC-5.
 - **R-WORK-14** says "no separate file", and the local form is one. One sentence is added to `docs/framework.md`, nothing else in that rule changes: "This is the handover to a helper; one to a fresh session follows the
   skill `handoff`, where a file outside the worktree is allowed."
 - **R-WORK-11** puts the review before the push. It gets half a sentence: unfinished work that would be lost with the container may be pushed to the own branch first (skill `handoff`).
-- **Docs:** `docs/how-it-works.md`, one sentence after "How one piece of work runs" and the row "handover", which gets the second meaning; `docs/operations/agent-doorloop.md:279` (the status line also shows the
+- **Docs:** `docs/how-it-works.md`, one sentence after "How one piece of work runs" and the row "handover", which gets the second meaning; `docs/operations/agent-walkthrough.md:279` (the status line also shows the
   share of context in use, and what 100 % means). `rails/hooks/lib/status-line.mjs:1` and the type of `statusregel()`. A changelog fragment.
 - **Plan:** ticket 75: the boxes and the status line "built, the owner lands it (spec handoff)", the same in its row of the ticket README; ticket 78 gets a line that `## Fresh session` moves along to `deliver`.
 - **Rights:** no `allowed-tools`, no change in `.claude/settings.json` or a gate. Both gates leave a write to the temporary folder alone (`rails/hooks/lib/role-gate.mjs:586`,
@@ -193,7 +193,7 @@ No migration, route, permission or resource: `check:migrations`, `check:secdef`,
 
 - The `tester` writes `test/rails/handoff-skill.test.ts` and the cases in `test/hooks/status-line.test.ts` first; the main session changes the two lists.
 - The reviewer reads both sources at the commit pinned in `plugins/sources.json` and judges `pattern`.
-- Five trial tasks in `plugins/evals/handoff/tasks.md`, one run each, at most eight in all, results in the PR (`docs/operations/gedragsbaseline.md`):
+- Five trial tasks in `plugins/evals/handoff/tasks.md`, one run each, at most eight in all, results in the PR (`docs/operations/behavior-baseline.md`):
 
 | # | Tries | Start | Passed if | Loads |
 |---|---|---|---|---|

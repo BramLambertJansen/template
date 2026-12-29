@@ -133,8 +133,8 @@ Line 27 becomes:
 - Specs, updated with this one: minimum-route/AC-3, agent-samenvoegen/AC-17, budget-per-pr/AC-7 and its output list, the output list of skill-size-credit, floor-gate (preflight "only prints" the floor shape), deliver row 10.
 - Code: `scripts/kit/pr-preflight.mjs` (also its header: "informs and never blocks", usage), `scripts/kit/budget.mjs`, `scripts/kit/brief-gate.mjs`;
   `.kit/parser-keywords.json` when its check asks for it.
-- Docs, by the developer: `docs/operations/recepten.md` ("What the owner must land": the command and "blocks nothing"),
-  `docs/operations/agent-doorloop.md` (the paragraphs on `check:budget` and `check:brief`), a changelog fragment.
+- Docs, by the developer: `docs/operations/recipes.md` ("What the owner must land": the command and "blocks nothing"),
+  `docs/operations/agent-walkthrough.md` (the paragraphs on `check:budget` and `check:brief`), a changelog fragment.
 - The skill, by the main session with the owner's approval: the sandbox and the role gate shield `.claude/skills/`.
 - Existing tests (R-TEST-02): in `test/scripts/pr-preflight-route.test.ts` only `USAGE` changes, and refusal rows are added for a body file without a route
   and for a third argument. `test/rails/deliver-moved-rules.test.ts`, `test/rails/budget.test.ts` and `test/rails/brief-gate.test.ts` stay green unchanged.

@@ -11,7 +11,7 @@ import { fieldOf } from './field.mjs';
 
 const SCRIPT = 'issue:lesson';
 const [LABEL] = LESSON_LABELS;
-const FORM = '.github/ISSUE_TEMPLATE/leerpunt.yml';
+const FORM = '.github/ISSUE_TEMPLATE/lesson.yml';
 const TITLE = /^Lesson: .*\S/;
 /** `update` also accepts the Dutch title of an older lesson. */
 const UPDATE_TITLE = /^(?:Lesson|Leerpunt): .*\S/;

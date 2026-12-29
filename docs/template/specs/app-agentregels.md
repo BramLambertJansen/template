@@ -9,7 +9,7 @@ namespace: app-agentregels
 
 An app puts what every session must know about that app in one file of its own, `docs/app.md`, which `CLAUDE.md` imports, so that `CLAUDE.md` and `AGENTS.md` stay the template's, a template update gives no conflict on them and the main session can merge a change of those facts itself.
 
-**Checked against framework §1.** Trigger: the owner's question on 2026-11-17 for a `CLAUDE.md` that an app takes over and extends, and the owner's choices through the question prompt ("App-bestand, nu bouwen", "Agent mag zelf mergen", "docs/app.md met import"). Measured gap: `docs/nieuwe-app.md` forbids an app to touch `AGENTS.md`, `CLAUDE.md` and `.claude/`, so nothing app-specific loads automatically. No new dependency.
+**Checked against framework §1.** Trigger: the owner's question on 2026-11-17 for a `CLAUDE.md` that an app takes over and extends, and the owner's choices through the question prompt ("App-bestand, nu bouwen", "Agent mag zelf mergen", "docs/app.md met import"). Measured gap: `docs/new-app.md` forbids an app to touch `AGENTS.md`, `CLAUDE.md` and `.claude/`, so nothing app-specific loads automatically. No new dependency.
 
 ## Roles and who sees what
 
@@ -69,15 +69,15 @@ A file under `.claude/` (for example a rule file without `paths`) loads by itsel
   ```
 
 - **Content.** Only facts of the app: what the app is, provider and host, roles, concepts, own commands and pitfalls (what fails, and why). No copy of the rulebook and no norm: a norm of the app is in an app ADR (framework, introduction) and the file refers to it by its number.
-- **Filling in.** `docs/operations/template-app.md` (an app made from the template): the sentence "raak `docs/` … niet aan" gets `docs/app.md` as an exception; after the intake the main session fills in "What the app is" and, once the app ADR exists, "Provider and host"; the heading `The app's own agent instructions` in `docs/app-naslag.md` says what belongs in it and what does not, and refers to `appAgentregels()` for the skeleton. The table of `app:init` gets the row; the table of red checks on a template update gets the row "conflict op `docs/app.md`: houd de versie van de app".
+- **Filling in.** `docs/operations/template-app.md` (an app made from the template): the sentence "raak `docs/` … niet aan" gets `docs/app.md` as an exception; after the intake the main session fills in "What the app is" and, once the app ADR exists, "Provider and host"; the heading `The app's own agent instructions` in `docs/app-reference.md` says what belongs in it and what does not, and refers to `appAgentregels()` for the skeleton. The table of `app:init` gets the row; the table of red checks on a template update gets the row "conflict op `docs/app.md`: houd de versie van de app".
 - **Keeping up to date.** New rule R-DOC-11 in `docs/framework.md` §9: "Een app zet wat elke sessie over die app moet weten (doel, provider en host, rollen, begrippen, eigen commando's en valkuilen) als feiten in `docs/app.md`, dat `CLAUDE.md` importeert; in de template is het een vaste stub; het bevat geen norm, wordt gemeten in `pnpm reading-path` (R-DOC-01) en gaat mee in de PR die een van die feiten wijzigt (fw)". The reviewer checks it with the existing question about docs in the same PR (R-WORK-15). The line "Afgedwongen door" of §9 also names the stub of `docs/app.md` under `check-docs`.
 - **check-docs, new rule 13** (key `docs:app-md:<…>`, text after `docs/app.md: `; the header comment of `check-docs.mjs` gets the number):
   - in the template (`onderhoud.repository` is in `.claude/gates.json`): `differs from the stub; the template does not change this file (an app rewrites it, spec app-agentregels)`, if the content is not byte-equal to the stub;
   - everywhere: `is missing; CLAUDE.md imports it`, if the file is not tracked while `CLAUDE.md` has the line `@docs/app.md`.
 
   The stub text is in one place in code (`APP_STUB`, exported from `scripts/kit/app-init.mjs` (withdrawn)); `check-docs` and the tests read it there.
-- **Size.** Measure only (the owner's choice): `pnpm reading-path` gets the kind `app` in `SOORTEN` (`{ streefwaarde: 60, eenheid: 'regels', pad: /^docs\/app\.md$/ }`), never red, as R-DOC-01 says for everything outside `AGENTS.md` and `CLAUDE.md`; in R-DOC-01 "rule 60 en skill 200 regels" becomes "rule 60, `docs/app.md` 60 en skill 200 regels". The number is only there. The file counts in every scenario that contains `CLAUDE.md` ("nieuwe-feature" and "lichte-fix").
-- **Shrink.** Does not apply: `docs/app.md` is no binding document for R-DOC-07 (`bindend()` in `scripts/kit/norms.mjs` does not name it).
+- **Size.** Measure only (the owner's choice): `pnpm reading-path` gets the kind `app` in `KINDS` (`{ streefwaarde: 60, eenheid: 'regels', pad: /^docs\/app\.md$/ }`), never red, as R-DOC-01 says for everything outside `AGENTS.md` and `CLAUDE.md`; in R-DOC-01 "rule 60 en skill 200 regels" becomes "rule 60, `docs/app.md` 60 en skill 200 regels". The number is only there. The file counts in every scenario that contains `CLAUDE.md` ("nieuwe-feature" and "lichte-fix").
+- **Shrink.** Does not apply: `docs/app.md` is no binding document for R-DOC-07 (`binding()` in `scripts/kit/norms.mjs` does not name it).
 - **Protection.** No change of the path table: `docs/**` has decision `agent` and write `vrij`. So the main session can merge a PR that touches only `docs/app.md` through `pnpm pr:merge`.
 
 ## Data changes (with grants)
@@ -118,17 +118,17 @@ No screens. The messages of `check-docs`, the stub and the skeleton are verbatim
 |---|---|---|
 | The template | the stub loads in every session (three lines) | n/a |
 | Existing app with the stub | no message; `app:init` no longer runs there, so the main session writes the skeleton from `appAgentregels()` | n/a |
-| The template must change the stub after all | every app gets a one-time conflict on `docs/app.md`; repair: keep the app's version (`docs/nieuwe-app.md`); in the template `APP_STUB` must change in the same PR | n/a |
+| The template must change the stub after all | every app gets a one-time conflict on `docs/app.md`; repair: keep the app's version (`docs/new-app.md`); in the template `APP_STUB` must change in the same PR | n/a |
 | Runtime that does not follow `@` imports | does not load the file; R-DOC-11 says where it is | n/a |
 | `docs/app.md` names `facts.mjs` | counts as a facts call of the scenario, like the other reading-path files; an unrecognized call makes the total unknown, as now | n/a |
 | Explore and Plan subagents | do not get `CLAUDE.md` and so not this file either (Claude Code behaviour) | n/a |
 
 ## Also affects
 
-- No risk work and not critical (`facts.mjs pad`: the touched paths are at most `voorReview` with decision `eigenaar`). Protected paths, though: `CLAUDE.md`, `docs/framework.md`, `docs/nieuwe-app.md`, `scripts/kit/check-docs.mjs`, `scripts/kit/app-init.mjs` (withdrawn); the owner approves the PR.
+- No risk work and not critical (`facts.mjs pad`: the touched paths are at most `voorReview` with decision `eigenaar`). Protected paths, though: `CLAUDE.md`, `docs/framework.md`, `docs/new-app.md`, `scripts/kit/check-docs.mjs`, `scripts/kit/app-init.mjs` (withdrawn); the owner approves the PR.
 - `CLAUDE.md` changes only with the import line; `AGENTS.md` is not in the diff (the reviewer checks that). `CLAUDE.md` is also in the open PRs #768 and #770, on other lines.
 - Code: `scripts/kit/app-init.mjs` (withdrawn), `scripts/kit/check-docs.mjs`, `scripts/kit/reading-path.mjs`.
-- Docs: `docs/app.md` (new, the stub), `docs/framework.md` (R-DOC-11 new, R-DOC-01), `docs/nieuwe-app.md`, `docs/template-changelog.md`.
+- Docs: `docs/app.md` (new, the stub), `docs/framework.md` (R-DOC-11 new, R-DOC-01), `docs/new-app.md`, `docs/template-changelog.md`.
 - Existing tests (R-TEST-02, with the reason in the PR): `test/scripts/app-init.test.ts` (withdrawn), `test/scripts/app-init-changelog.test.ts` (withdrawn) and `test/scripts/app-init-template.test.ts` (withdrawn) pin the full list of `planAppInit` and get the row; tests that pin the list or the bytes of a reading-path scenario (`test/rails/leesbudget*.test.ts`, `test/rails/meting-*-leespad.test.ts`) get the file.
 
 ## Out of scope

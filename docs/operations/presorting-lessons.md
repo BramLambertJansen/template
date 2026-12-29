@@ -14,9 +14,9 @@ no branches, commits or PRs. The owner decides; you only pre-sort.
    [ADR 0081](../template/adr/0081-leerlus-schrappen-en-vereenvoudigen.md).
 2. Fetch all open issues with label `leerpunt`, and the closed issues with label `leerpunt-zonder-bewijs`. Read the text
    and the comments of each issue. Read GitHub only with `gh api`: the role gate refuses the GitHub MCP tools. For the
-   lists use the command of [Baseline count of lessons](st-09-praktijkproef.md#baseline-count-of-lessons), once with
+   lists use the command of [Baseline count of lessons](st-09-field-trial.md#baseline-count-of-lessons), once with
    `state=open` and `labels=leerpunt` and once with `state=closed` and `labels=leerpunt-zonder-bewijs`. Per issue use the
-   rows "View a lesson" and "PR comments" (which works for an issue too) of [the recipes](recepten.md); for a read without a
+   rows "View a lesson" and "PR comments" (which works for an issue too) of [the recipes](recipes.md); for a read without a
    row the line "Task not on this card" there applies.
 3. Check for each open issue whether it is already resolved on main: search for the issue number in `docs/template/specs/`,
    `docs/template/adr/`, `docs/template-changelog.md` and in merged PRs that name the number.
@@ -50,5 +50,5 @@ If you are in doubt about a bin, choose "Decision needed" and say why.
 The skill `skill-sharpen` (`.claude/skills/skill-sharpen/SKILL.md`) does this, in the main session: at each kit release, once during F3, and
 earlier when the same problem came back. It groups the `## Retro` blocks of the PRs merged since the last time.
 What came back at least twice becomes a change in the lowest form that holds, in this order: remove, check, skill, agent text.
-The owner lands every such change (the text of a skill on `ownSkills`: "Landing a skill yourself" in `docs/operations/gedragsbaseline.md`), and its PR names the retros that must show the effect; a change that does not help is undone.
+The owner lands every such change (the text of a skill on `ownSkills`: "Landing a skill yourself" in `docs/operations/behavior-baseline.md`), and its PR names the retros that must show the effect; a change that does not help is undone.
 This is not part of the weekly routine above.

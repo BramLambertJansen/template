@@ -548,7 +548,7 @@ describe('retro/AC-5 meting.mjs runs only as the entry point', () => {
 
 describe('retro/AC-6 the documentation', () => {
   test('retro/AC-6 agent-doorloop names the command, what it reads and that whole branch sessions count', () => {
-    const doc = readFileSync(path.join(root, 'docs/operations/agent-doorloop.md'), 'utf8');
+    const doc = readFileSync(path.join(root, 'docs/operations/agent-walkthrough.md'), 'utf8');
     expect(doc).toContain('node scripts/kit/retro.mjs');
     const paragraph = doc.split('\n\n').find((part) => part.startsWith('`node scripts/kit/retro.mjs')) ?? '';
     expect(paragraph).toMatch(/whole branch sessions/);

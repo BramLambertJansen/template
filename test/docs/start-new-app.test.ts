@@ -5,9 +5,9 @@ import { expect, onTestFinished, test } from 'vitest';
 import { inKooi } from '../../scripts/kit/cage.mjs';
 import { vermogen } from '../setup/capability.ts';
 
-const document = readFileSync(new URL('../../START-NIEUWE-APP.md', import.meta.url), 'utf8');
-const firstDocument = 'START-NIEUWE-APP.md';
-const secondDocument = 'nieuwe-app.md';
+const document = readFileSync(new URL('../../START-NEW-APP.md', import.meta.url), 'utf8');
+const firstDocument = 'START-NEW-APP.md';
+const secondDocument = 'new-app.md';
 // Since spec nieuwe-app-script (OV-3), step 6 also fetches the setup script, after the two instructions.
 const setupScript = 'new-app.mjs';
 

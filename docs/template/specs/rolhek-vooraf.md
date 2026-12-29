@@ -53,7 +53,7 @@ No UI. The messages of `rails/hooks/lib/self-loading.mjs` stay verbatim as they 
   character class (`[z-a]`, a `[` without a closing `]`) is literal and gives no internal error; a `]` directly after `[`, `[!` or
   `[^` belongs to the class; a negation is case-sensitive; (d) a word that starts with `$TMPDIR/`, `"$TMPDIR/` or
   `"$TMPDIR"/`, or that is exactly `$TMPDIR`, `${TMPDIR}` or `"$TMPDIR"`, is literal if `TMPDIR` appears nowhere else in the
-  command (`TMPDIR_VOORAAN` in `rails/hooks/lib/shell.mjs`); (e) a `for` loop whose every segment starts a program from
+  command (`TMPDIR_FIRST` in `rails/hooks/lib/shell.mjs`); (e) a `for` loop whose every segment starts a program from
   `EXPANSION_SAFE` or git with a reading subcommand passes. Still refused: `$G pr merge`, `${x}h`,
   `$(echo gh)`, `g[h]`, `{g,x}h`, `[[:alpha:]]h`, `env -S`. Evidence now: `test/hooks/role-gate-gh-allowlist.test.ts:735`, `:1209`,
   `:1222`, `:1246`, `:1264`; `test/hooks/role-gate-self-loading.test.ts:244`, `:330`. Test: `test/hooks/role-gate-gh-allowlist.test.ts`
@@ -75,7 +75,7 @@ No UI. The messages of `rails/hooks/lib/self-loading.mjs` stay verbatim as they 
   `:390`, `:402`, `:423`, `:454`, `:526`; `test/hooks/shell-glob-class-bash.test.ts` (the describes around `:315` and `:392`). Test: `test/hooks/role-gate-self-loading.test.ts`
 - **rolhek-vooraf/AC-4** — Quoted heredoc (ADR 0086; lesson #619). `substitutions()` skips the body of a heredoc
   with a quoted delimiter (`<<'E'`, `<<"E"`, `<<\E`, also `<<-`), on the body ranges that `tokenize` in
-  `rails/hooks/lib/shell.mjs` returns (`{start, end, gesloten, aangehaald}`); without a closing line the body counts as
+  `rails/hooks/lib/shell.mjs` returns (`{start, end, gesloten, quoted}`); without a closing line the body counts as
   non-literal, and only a `<<` at command level opens a body (not in `(( … ))` or `[[ … ]]`). Passed for every
   role: `cat > f <<'EOF'` with `` `g*.md` `` or `$(rm -rf x)` in the body, `git commit -F - <<'EOF'` with Markdown code. Still
   tested: unquoted delimiter, `<<$x`, body without a closing line, closing line with a space or `\r`, `<<<`, the rest of the
@@ -88,7 +88,7 @@ No UI. The messages of `rails/hooks/lib/self-loading.mjs` stay verbatim as they 
   SessionStart and Notification only report. Without a `.git` directory, in a linked worktree or without `commondir` it renames
   nothing. Evidence now: `test/hooks/loader-commondir.test.ts:163`. Test: `test/hooks/loader-commondir.test.ts`
 - **rolhek-vooraf/AC-6** — Start form. `git fetch origin main && git switch --no-track -c <naam> origin/main` passes for every role;
-  `VERSE_MAIN_MELDING` in `rails/hooks/lib/fresh-main.mjs` and `sessionStart` on `Branch: main` name only that form,
+  `FRESH_MAIN_MESSAGE` in `rails/hooks/lib/fresh-main.mjs` and `sessionStart` on `Branch: main` name only that form,
   without `checkout -b`, `git branch` or `worktree add`; the role gate does allow those variants. Evidence now:
   `test/hooks/role-gate-fresh-main.test.ts:210`; the test "session-start op main" in `test/hooks/workflow.test.ts`. Test: `test/hooks/role-gate-fresh-main.test.ts`
 

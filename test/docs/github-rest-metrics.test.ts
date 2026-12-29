@@ -5,7 +5,7 @@ import { describe, expect, test } from 'vitest';
 // conclusion line that agrees with the rows of the last run.
 // CHANGED (spec github-route Test plan 1, R-TEST-02): the conclusion rests on the cloud run of 2026-12-22, not on the first
 // local run, whose deviations ADR 0120 answered; that column stays as it was measured.
-const DOC = 'docs/operations/github-rest-meting.md';
+const DOC = 'docs/operations/github-rest-metrics.md';
 
 /** The section under `## <kop>` up to the next level-2 heading. */
 function section(text: string, heading: string): string {

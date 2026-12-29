@@ -680,14 +680,14 @@ describe('the texts of the trial build', () => {
       '3. Place: integration in `test/` (`*.int.test.ts`, with the test kit `beginTestDb`/`asUser`), e2e.';
     const good = without.replace(
       '`asUser`',
-      '`asUser`; real accounts for a race, a real session or committed rows: `docs/gouden-pad.md`, "Integration tests"',
+      '`asUser`; real accounts for a race, a real session or committed rows: `docs/golden-path.md`, "Integration tests"',
     );
     expectTells(TEST_USERS, good, [without]);
 
     expect(parts(read(templateFile('tester'))).shared).toMatch(TEST_USERS);
   });
 
-  test.each(['docs/gouden-pad.md', 'starter/docs/gouden-pad.md'])(
+  test.each(['docs/golden-path.md', 'starter/docs/golden-path.md'])(
     'shared-agents/AC-17: the integration step of %s names when real accounts are needed and the job shape',
     (file) => {
       if (!inTemplate(ROOT)) return;

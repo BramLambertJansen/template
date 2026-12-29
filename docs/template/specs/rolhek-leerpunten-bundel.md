@@ -54,7 +54,7 @@ ctx is the one from `test/hooks/role-gate-pr-merge.test.ts`, plus `netwerkvormen
 | `git checkout abc1234 -- src/a.ts test/a.test.ts`, `git restore --source abc1234 -- src/a.ts` | developer | passes |
 | The four #955 rows from AC-4 (`cwd` `/repo` or `/repo/a/b`) | main session, developer | question, refusal |
 
-Cause of #962: `decideNetwerkvorm` reads the patterns from the anchor (the `.claude/settings.json` of `main`,
+Cause of #962: `decideNetworkForm` reads the patterns from the anchor (the `.claude/settings.json` of `main`,
 spec cloud-netwerkvorm). The sandbox of Claude Code uses the settings of the project directory in which the session started.
 If that project directory is a main checkout with a `.claude/settings.json` from before #871, the role gate requires a form that the
 sandbox does not exclude. Whether the worktree has the new settings makes no difference.
@@ -106,8 +106,8 @@ n/a — no external service.
 - `test/hooks/shell-glob-class-bash.test.ts`: only the version comparison. An unreadable main ref of the remote
   makes the differential test red and does not skip it (OV-7).
 - `test/hooks/role-gate-pr-merge.test.ts`: `verdict()` around `decide` with a fixed context per role
-- `test/hooks/role-gate-path-corpus-upfront.test.ts`: `voorafCtx(rij)` for the ctx of a path corpus row
-- `test/hooks/role-gate-test-approval-notice.test.ts`: an Edit payload on an existing test with `bestaand` in the context
+- `test/hooks/role-gate-path-corpus-upfront.test.ts`: `beforehandCtx(rij)` for the ctx of a path corpus row
+- `test/hooks/role-gate-test-approval-notice.test.ts`: an Edit payload on an existing test with `existing` in the context
 
 - `scripts/kit/floor-gate.mjs` (`floorDrops`, `readBase`): a pure comparer apart from the git read, and `git ls-tree`
   before `git show`, so that a missing file is not a failed read
@@ -117,13 +117,13 @@ n/a — no external service.
 
 - Existing components: no UI.
   - From `rails/hooks/lib/shell.mjs`: `parseCommands` and `heredocsBeide`.
-  - From `rails/hooks/lib/role-gate.mjs`: `decide`. `existingTest`, `decideNetwerkvorm`, `netwerkReden` and `substitutions`
+  - From `rails/hooks/lib/role-gate.mjs`: `decide`. `existingTest`, `decideNetworkForm`, `networkReason` and `substitutions`
     are internal; the tests go through `decide`.
-  - Two new exports in `rails/hooks/lib/shell.mjs`: `vergelijkUitslagen` and `vergelijkWoorden` (AC-3).
-  - The ctx builders `voorafCtx` (from `test/hooks/role-gate-path-corpus-upfront.test.ts`) and the one of the attack corpus test move
+  - Two new exports in `rails/hooks/lib/shell.mjs`: `compareResults` and `compareWords` (AC-3).
+  - The ctx builders `beforehandCtx` (from `test/hooks/role-gate-path-corpus-upfront.test.ts`) and the one of the attack corpus test move
     to a shared helper file under `test/hooks/`, if needed.
-  - For #1347: `vergelijkingsbasis` from `scripts/kit/base.mjs`, unchanged, and `vergelijkUitslagen` and
-    `vergelijkWoorden` from AC-3. One new helper module, `test/hooks/dropped-rows.ts`, holds the comparers and the
+  - For #1347: `comparisonBase` from `scripts/kit/base.mjs`, unchanged, and `compareResults` and
+    `compareWords` from AC-3. One new helper module, `test/hooks/dropped-rows.ts`, holds the comparers and the
     base read. No new gate, no `pnpm` script and no dependency (`typescript` is there).
 - #1347, with every row in full as a JSON string, so that it can be copied into the list. Only the message shows the
   full row: the comparison key keeps the row index, because two rows can hold the same command. `<hint>` is `one line per
@@ -147,7 +147,7 @@ n/a — no external service.
   - #960, only for the developer, after every refusal of `git cherry-pick`, `git apply`, `git format-patch` or
     `git merge`, whatever the reason: `taking over from a commit works with git checkout <sha> -- <paths> (explicit paths),
     otherwise the main session does it (spec rolhek-leerpunten/AC-9)`
-  - #960, after `is an existing test` if `bestaand` gives `'zonder-origin'`: `(origin/main and the anchor unreadable,
+  - #960, after `is an existing test` if `existing` gives `'zonder-origin'`: `(origin/main and the anchor unreadable,
     so every test file counts as existing: run git fetch origin) (spec rolhek-leerpunten/AC-10)`
 
 ## Acceptance criteria
@@ -169,18 +169,18 @@ PR 1, tightening (#955, #736):
     - the field `commando` of `PADCORPUS` from `test/hooks/role-gate-path-corpus.ts`;
     - the four #955 rows from AC-4, each once and with their `cwd` from AC-4 (`/repo/a/b` for the row with
       `cd .. && cd ..`).
-    `VORMEN` does not take part, because the wrappers replace it. `AANVAARD` does not take part either: a row in it is a
-    base from `BASISSEN` in a form from `VORMEN`.
+    `FORMS` does not take part, because the wrappers replace it. `ACCEPTED` does not take part either: a row in it is a
+    base from `BASISSEN` in a form from `FORMS`.
   - Wrappers, seven per row: `X`, `X # c`, `true && X`, `(X)`, `echo $(X)`, `cat <<E⏎$(X)⏎E` and `: <<'E'⏎E⏎X`.
   - Roles: architect, developer, tester and reviewer (`SUBAGENT_ROLES`), the main session (no `agent_type`) and
     an unknown role (`agent_type` `onbekend`).
   - Context: both readers get the same ctx per row, apart from `config` (AC-15).
     - A `BASISSEN` row with `ctx` gets that ctx, built the same way as in
       `test/hooks/role-gate-attack-corpus.test.ts`.
-    - A `PADCORPUS` row gets the ctx from `voorafCtx(rij)`. `na` and `tmp` drop out.
+    - A `PADCORPUS` row gets the ctx from `beforehandCtx(rij)`. `na` and `tmp` drop out.
     - Every other row gets the fixed ctx from the measurement table, with `netwerkvormen`.
   - Mapping of an outcome: refusal (`deny`) > question (`ask`) > message (`context`) > pass (`allow` or no outcome).
-  Per row, wrapper and role `vergelijkUitslagen` (AC-3) compares the old and the new outcome. Every finding makes the
+  Per row, wrapper and role `compareResults` (AC-3) compares the old and the new outcome. Every finding makes the
   test red and names the row, the wrapper and the role. If `origin/main` is unreadable, an `expect` fails with the
   message `run git fetch origin`, not a throw (OV-7).
   The entry point `substitutions` (internal in `rolhek.mjs`) covers AC-1 through `decide`. The wrappers `echo $(X)` and
@@ -189,30 +189,30 @@ PR 1, tightening (#955, #736):
   `test/hooks/shell-reader-differential.test.ts`
 - **rolhek-leerpunten/AC-2** — Safeguards, the red evidence goes through AC-3. The same rows and wrappers go through two
   readings: `parseCommands(s)` and `parseCommands(s, true)`, each also on every body from `heredocsBeide(s)`. Per reading
-  the test counts how often each first word occurs, and `vergelijkWoorden` (AC-3) compares old with new. So two `cd`
+  the test counts how often each first word occurs, and `compareWords` (AC-3) compares old with new. So two `cd`
   stay two `cd`, and two readings that coincide give no false red. The maximum over the readings does not catch
   a loss on one entry point as long as another reading still sees the word. AC-1 covers that through the wrappers. Test:
   `test/hooks/shell-reader-differential.test.ts`
 - **rolhek-leerpunten/AC-3** — New behavior, the red evidence for #955. `rails/hooks/lib/shell.mjs` exports two
   comparers:
-  - `vergelijkUitslagen(oud, nieuw)`. `oud` and `nieuw` are `Map<string, 'deny' | 'ask' | 'context' | 'allow'>`, with as
+  - `compareResults(oud, nieuw)`. `oud` and `nieuw` are `Map<string, 'deny' | 'ask' | 'context' | 'allow'>`, with as
     key row, wrapper and role, separated by `␟`. The caller puts "no outcome" as `allow` in the Map. The
     result is a list
     `{ sleutel, oud, nieuw }` for every key where `nieuw` ranks lower than `oud` in the mapping of AC-1. A
     key that is missing in `nieuw` is also a finding, with `nieuw: undefined`.
-  - `vergelijkWoorden(oud, nieuw)`. `oud` and `nieuw` are `Map<string, string[][]>`: per key the readings, each as
-    a list of first words. The result is a list `{ sleutel, woord, oud, nieuw }` for every word where the
+  - `compareWords(oud, nieuw)`. `oud` and `nieuw` are `Map<string, string[][]>`: per key the readings, each as
+    a list of first words. The result is a list `{ sleutel, word, oud, nieuw }` for every word where the
     maximum count over the new readings is smaller than that over the old readings. A key that is missing in `nieuw`
     gives a finding per word with `nieuw: undefined`.
   Cases:
-  1. A decide wrapper that turns `deny` into `ask` for one role gives a finding for `vergelijkUitslagen` with the
+  1. A decide wrapper that turns `deny` into `ask` for one role gives a finding for `compareResults` with the
      row, the wrapper and that role in the key.
-  2. A reader that leaves out a second equal segment gives a finding for `vergelijkWoorden`.
-  3. A reader that sees nothing after `#` gives a finding for `vergelijkWoorden`.
+  2. A reader that leaves out a second equal segment gives a finding for `compareWords`.
+  3. A reader that sees nothing after `#` gives a finding for `compareWords`.
   4. A key that is missing in `nieuw` gives a finding with `nieuw: undefined` for each comparer.
   5. The current `decide` and reader as `oud` and as `nieuw` give no finding for either comparer.
-  Every test starts with `expect(typeof ns.vergelijkUitslagen).toBe('function')` or
-  `expect(typeof ns.vergelijkWoorden).toBe('function')`, so on `main` it is red on an assertion. Test:
+  Every test starts with `expect(typeof ns.compareResults).toBe('function')` or
+  `expect(typeof ns.compareWords).toBe('function')`, so on `main` it is red on an assertion. Test:
   `test/hooks/shell-reader-comparer.test.ts`
 - **rolhek-leerpunten/AC-4** — Regression only (green on `main`, measured). The rows
   `((true) ); #<<E⏎rm -rf .claude/hooks⏎E` and `echo ${x:-"}"}; rm -rf .claude/hooks` are already in rolhek-herstel/AC-4.
@@ -237,7 +237,7 @@ PR 1, tightening (#955, #736):
 
 PR 2, messages without widening (#962, #960, #958):
 
-- **rolhek-leerpunten/AC-6** — `rails/hooks/lib/role-gate-context.mjs` fills `ctx.lokaleNetwerkvormen` with the local list
+- **rolhek-leerpunten/AC-6** — `rails/hooks/lib/role-gate-context.mjs` fills `ctx.localNetworkForms` with the local list
   from Goal. That list is the union of both files. A missing or unreadable file contributes nothing, and
   a pattern is missing only if it is in neither.
   - New behavior: on a refused network form the role gate compares the affected group of patterns from the anchor with the
@@ -247,7 +247,7 @@ PR 2, messages without widening (#962, #960, #958):
   - Regression:
     - `settings.json` has the pattern and `settings.local.json` is missing: no text;
     - all patterns of the group are in the local list: no text;
-    - without `CLAUDE_PROJECT_DIR` `ctx.lokaleNetwerkvormen` is `undefined` and there is no text. With
+    - without `CLAUDE_PROJECT_DIR` `ctx.localNetworkForms` is `undefined` and there is no text. With
       `CLAUDE_PROJECT_DIR` it is always an array, possibly empty;
     - the outcome stays a refusal in all cases.
   Test: `test/hooks/role-gate-network-form-context.test.ts`
@@ -272,20 +272,20 @@ PR 2, messages without widening (#962, #960, #958):
     (`git merge is done by the main session`). Measured rows: `git cherry-pick abc1234`, `git apply p.patch` and `git merge feat/y`.
   - Regression:
     - tester, reviewer and the main session do not get the text for the same commands;
-    - `git checkout abc1234 -- src/a.ts test/a.test.ts` passes, with `bestaand` `false` for `test/a.test.ts` (example);
-    - counter row: `git checkout abc1234 -- test/bestaand.test.ts` with `bestaand` `true` stays refused, with "is an
+    - `git checkout abc1234 -- src/a.ts test/a.test.ts` passes, with `existing` `false` for `test/a.test.ts` (example);
+    - counter row: `git checkout abc1234 -- test/bestaand.test.ts` with `existing` `true` stays refused, with "is an
       existing test";
     - `git checkout abc1234 -- .claude/settings.json` and `git checkout abc1234 -- lefthook.yml` (self-loading) stay
       refused;
     - `git format-patch -1 abc1234` passes.
   Test: `test/hooks/role-gate-developer.test.ts`
 - **rolhek-leerpunten/AC-10**
-  - New behavior: if `bestaand` gives `'zonder-origin'`, the refusal of an Edit by the developer on
+  - New behavior: if `existing` gives `'zonder-origin'`, the refusal of an Edit by the developer on
     `test/x/nieuw.test.ts` (example) stays, with the #960 fetch text after it.
   - Regression:
-    - with `bestaand` `false` (the file is on disk, is untracked and is not on the tip of the anchor or of
+    - with `existing` `false` (the file is on disk, is untracked and is not on the tip of the anchor or of
       `origin/main`) there is no "is an existing test";
-    - with `bestaand` `true` the refusal stays, without the fetch text.
+    - with `existing` `true` the refusal stays, without the fetch text.
   Test: `test/hooks/role-gate-new-test.test.ts`
 - **rolhek-leerpunten/AC-11** — New behavior. `.claude/agents/developer.md` says that tests and implementation go together in one
   commit: writing tests first is an order of work, not an order of commits. The file names
@@ -295,7 +295,7 @@ PR 2, messages without widening (#962, #960, #958):
   never through an own script outside the repo. This is a structure test on the R-id and the function name, not on the
   sentence (R-TEST-02). Test: `test/hooks/agent-texts.test.ts`
 
-PR 3, dropped rows (#1347, ticket 43). "Base" is the commit from `vergelijkingsbasis(root)`: the merge-base with
+PR 3, dropped rows (#1347, ticket 43). "Base" is the commit from `comparisonBase(root)`: the merge-base with
 `origin/main`, and on `main` the first parent. "Now" is the worktree. The functions live in `test/hooks/dropped-rows.ts`
 (new). They get a stub with the final signature and an empty result first, so that every case under "Red" fails on an
 `expect`. The synthetic cases are in `test/hooks/dropped-rows.test.ts`; the assertions on the real repo are in
@@ -342,7 +342,7 @@ PR 3, dropped rows (#1347, ticket 43). "Base" is the commit from `vergelijkingsb
     expression; a source without any row. No finding: a comment, another order, a row moved between two lists `no`.
   Test: `test/hooks/dropped-rows.test.ts` and `test/hooks/shell-reader-differential.test.ts`
 - **rolhek-leerpunten/AC-17** — An unreadable base is red, never a skip: an `expect` fails with the cause as its message.
-  - A cause is: the `fout` of `vergelijkingsbasis`, with its hint `git fetch origin main`; a failing `git ls-tree` or
+  - A cause is: the `fout` of `comparisonBase`, with its hint `git fetch origin main`; a failing `git ls-tree` or
     `git show`, with the stderr of git; a corpus module that does not load, or an export that is no list.
   - A file that `git ls-tree` does not find is no cause but an empty side. Without a base commit (`basis` and `fout`
     both `null`, a first commit) there is nothing to compare.
@@ -390,7 +390,7 @@ PR 3, dropped rows (#1347, ticket 43). "Base" is the commit from `vergelijkingsb
   rows in the message, the header comment about the exception list); no case goes away.
   `test/starter/guard.test.ts`, `rails/hooks/**` and `.claude/**` do not change.
 - Existing tests stay green unchanged: `test/hooks/role-gate-attack-corpus.test.ts`,
-  `test/hooks/role-gate-path-corpus-upfront.test.ts` (only `voorafCtx` may move to a shared helper file),
+  `test/hooks/role-gate-path-corpus-upfront.test.ts` (only `beforehandCtx` may move to a shared helper file),
   `test/hooks/role-gate-test-approval-notice.test.ts` (rolhek-herstel/AC-3, the route for #688),
   `test/hooks/shell-words-bash.test.ts` and the existing cases in `test/hooks/shell-comment.test.ts`. The PR names a
   changed case with a reason (R-TEST-02).
@@ -400,7 +400,7 @@ PR 3, dropped rows (#1347, ticket 43). "Base" is the commit from `vergelijkingsb
   `.claude/skills/`):
   1. merge the decision PR, give approval for the build on protected paths, and merge the build PRs;
   2. after PR 2, update the `.claude/settings.json` of the main checkout to `main` (the direct fix of #962);
-  3. trust `mise.toml` in every new worktree (`docs/operations/agent-doorloop.md`, "Starting new work").
+  3. trust `mise.toml` in every new worktree (`docs/operations/agent-walkthrough.md`, "Starting new work").
 
   The build touches no file under `.claude/hooks/` or `.claude/skills/`. If it must after all, the build stops and asks
   the owner.
@@ -429,7 +429,7 @@ What AC-13 to AC-17 do not see; the review of the diff and the landing by the ow
 
 - A `reason` that lies, and a row of the hard core of D23: the list accepts both, the owner judges. An approved text is
   left out for every role, wrapper and context in that PR, so its `reason` names the role that is given up.
-- The four #955 rows in the differential test, `VORMEN` and `AANVAARD` are not compared with the base.
+- The four #955 rows in the differential test, `FORMS` and `ACCEPTED` are not compared with the base.
 - The fields that only the replay in the cage uses (`na`, `tmp`, `achteraf`, `alsVeranderd`).
 - In `test/starter/guard.test.ts`: an assertion outside a list, the role or environment a list runs with, a move between
   two lists with the same name, a loop that no longer runs its list, and a weaker verdict (no old against new).

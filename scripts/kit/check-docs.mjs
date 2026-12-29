@@ -3,7 +3,7 @@
 // non-ASCII); a path in the index that is not on disk is strictly red (`docs:index-zonder-bestand`, spec gate-basis).
 //  1. Every path and every `pnpm <script>` between backticks in AGENTS.md, CLAUDE.md and .claude/**/*.md exists
 //     (a bare name or relative path counts when a file in git ends with it; `/route` is a URL, not a path); in
-//     docs/framework.md, docs/dod.md, docs/gouden-pad.md and docs/operations/**/*.md only the script (spec vereiste-checks).
+//     docs/framework.md, docs/dod.md, docs/golden-path.md and docs/operations/**/*.md only the script (spec vereiste-checks).
 //  2. Relative links in docs/**/*.md and README.md point to an existing file.
 //  3. ADR and spec statuses come from the fixed word list; an approved spec (also an old `status: gebouwd`, which counts
 //     as `goedgekeurd`, ADR 0104) has "Hergebruik en UX".
@@ -161,7 +161,7 @@ export {
 
 // Package-manager commands of pnpm itself, no scripts from package.json.
 // Binding docs in which only `pnpm <script>` is checked, next to every .md file in docs/operations/ (spec vereiste-checks).
-const SCRIPT_DOCS = ['docs/framework.md', 'docs/dod.md', 'docs/gouden-pad.md'];
+const SCRIPT_DOCS = ['docs/framework.md', 'docs/dod.md', 'docs/golden-path.md'];
 const PNPM_COMMANDS = new Set([
   'add',
   'install',

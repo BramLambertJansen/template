@@ -34,7 +34,7 @@ Every response re-reads the whole context. These groups go in one response each;
    and then `git commit -F <bestand>` (the bare merge cannot sign in the cloud). If
    `git diff --name-only HEAD...origin/main -- .claude/skills .claude/agents .claude/hooks .claude/settings.json .claude/settings.local.json` shows anything, then
    `node scripts/kit/sync.mjs main`, update the named paths that the sandbox cannot write with Edit (owner approval), `git diff --quiet -- <paden>`
-   and only then `git commit -F <bestand>`; no `add -u`/`-A`/`.`/`commit -a` before that (spec bijhalen, lesson #789; `docs/operations/recepten.md`).
+   and only then `git commit -F <bestand>`; no `add -u`/`-A`/`.`/`commit -a` before that (spec bijhalen, lesson #789; `docs/operations/recipes.md`).
    Before opening the PR (ADR 0101 point 6): search the open lessons the work touches (see step 8 of Cleanup); if
    the PR resolves one, the description gets `Closes #<nr>` and the section `## Lesson` with evidence, so that GitHub closes it at the
    merge. Only in the template itself: in an app `#<nr>` points to an issue of the app, so never a closing
@@ -64,12 +64,12 @@ Every response re-reads the whole context. These groups go in one response each;
    session on CI events, end the turn instead and run `pnpm pr:verify <nr>` at the wake: still pending, end the turn again; red, step 3. No other wait command: only this script checks the SHA, branch and origin of the check.
    Follow the PR in one way, never both: the watch, or a subscription to its events (then no `--watch`: `pnpm pr:verify <nr>` at each wake
    stays the evidence, one own check-in covers a CI that stays silent, and unsubscribe when the work on the PR is done).
-   If pnpm does not start or the worktree refuses despite equal head SHAs, follow `docs/operations/agent-doorloop.md`,
+   If pnpm does not start or the worktree refuses despite equal head SHAs, follow `docs/operations/agent-walkthrough.md`,
    "When pr:verify does not start or the worktree refuses" (lesson #329); the same verification stays mandatory. In the cloud, when
    the worktree demonstrably cannot reach the PR head, `pnpm pr:verify <nr> --zonder-werkmap` counts as evidence; state that in the PR (spec cloud-werkmap-herstel).
    Only the output of `pr:verify` that the main session ran itself counts as evidence, not that of a subagent (ADR 0084 point 5).
 3. On red: `pnpm pr:log <nr>` shows per red job the cause with its `file:line`, or the lines around each error when the causes are not complete (ADR 0102). If that does not work: the rows "Red jobs of a run" and "Log of a job" of the card
-   `docs/operations/recepten.md`, locally and in the cloud. Then fix the cause (skill `debug`), commit, push and wait again. No fixed number of rounds.
+   `docs/operations/recipes.md`, locally and in the cloud. Then fix the cause (skill `debug`), commit, push and wait again. No fixed number of rounds.
 4. Every review gets the path of `node scripts/kit/review-package.mjs --route "<route>: <reason>" [--sinds <reviewer-sha>]` (R-WORK-11), on full also the brief, and the three opening lines when the PR has them. The route is that of the `Route:` line: up when the work turns out heavier, never down. After fixes the reviewer looks only at the difference: `git diff <reviewer-sha>..HEAD` (package with `--sinds`), per blocking finding resolved or not (exceptions: `docs/operations/review-checklists.md`, "Way of working"). This also holds after bringing in `main` and after a commit with only a roadmap tick (step 1 and 7): first that review, with the same exceptions, then `pr:merge`. Small findings do not go into the loop: one list `## Kleine bevindingen` in the PR description. If something is still unresolved after the fixdiff, a fresh developer, one effort level higher (R-WORK-14), gets only the open findings, the spec with its ACs or the brief, and the branch, not the earlier conversation; their fix again gets a fixdiff review. If something is still open then, stop and put one bundled decision to the owner (ADR 0105).
 5. Stop and ask the owner on: (a) a fix that would weaken a rule, check, hook or test; (b) the same error three times in a row (then first carry out the lesson step from Cleanup step 8);
    (c) a cause outside the code (runner, GitHub outage); (d) a gate path that must change (framework R-REPO-03).
@@ -77,7 +77,7 @@ Every response re-reads the whole context. These groups go in one response each;
 7. If the PR holds the implementation of a spec: `gebouwd` follows from the AC coverage (the tests name the AC ids), nobody
    writes a status line (ADR 0104). If the PR builds the spec completely and the spec names a roadmap item, set the
    roadmap tick with a test path or check name in a normal commit; that can happen before opening the PR and does not wait for
-   green. There is no separate status PR (`docs/operations/agent-doorloop.md`, "Finishing the PR and statuses").
+   green. There is no separate status PR (`docs/operations/agent-walkthrough.md`, "Finishing the PR and statuses").
 8. Run `pnpm metrics --trend` and `pnpm reading-path`. Put every "let op" line (the trend: a real step up in review rounds
    or CI red; `pnpm reading-path`: growth against the base) in the PR description and name it in the shipping message
    to the owner; the owner decides (R-DOC-08, ADR 0070). Report "onbekend" as unknown. Also put the table of
@@ -102,10 +102,10 @@ spec, is on route ultra, or is full with added or changed behavior (also after a
    `Route: <lite|full|ultra>: <reason>` line outside a comment, and a line lower than the reviewed route.
 2. A fresh reviewer approved exactly the head, again after every push (agreement; the script no longer checks this), also after
    bringing in `main` or a roadmap tick (CI loop step 4). If the reviewer approved "onder voorbehoud van runnerchecks", then
-   the owner merges, not `pr:merge` (`docs/operations/agent-doorloop.md`, spec ci-bewijs).
+   the owner merges, not `pr:merge` (`docs/operations/agent-walkthrough.md`, spec ci-bewijs).
 3. Every bot thread is answered or outdated; an external review is no condition. Answer a processed bot finding in its thread,
    after the push with the fix, with `pnpm pr:reply <nr> <id> <body-file>` (`<id>`: the root id, read as on the card
-   `docs/operations/recepten.md`), locally and in the cloud (ADR 0120). Nobody closes a thread. With a thread opened by a
+   `docs/operations/recipes.md`), locally and in the cloud (ADR 0120). Nobody closes a thread. With a thread opened by a
    human, the owner merges.
 4. `pnpm pr:merge <nr>` checks mode, paths, the `Route:` line and mandatory checks via GitHub and names what is missing. It always refuses a
    floor file, a deleted test file, a path under `.claude/`, `.github/` or `rails/hooks/` or a lefthook file, and a head
@@ -132,11 +132,11 @@ recipe row "New work after a merge on the same branch". If the owner gave permis
 next branch starts as it does locally, from a freshly fetched main; leave the merged branch in place (the container is
 temporary). Steps 1, 2, 6, 7 and 8 do apply, and the removal of the review packages in step 5.
 
-1. Trigger: `merged_at` is filled in the row "State and head of a PR" of the card `docs/operations/recepten.md`, locally and in the
+1. Trigger: `merged_at` is filled in the row "State and head of a PR" of the card `docs/operations/recipes.md`, locally and in the
    cloud; its `ref` and `sha` are `<headRefName>` and `<headRefOid>` below. Otherwise clean up nothing.
 2. Stop and report, force nothing, if: `git status --porcelain` is not empty; the local branch is not `headRefName`; or the local branch
    has commits that are not in `headRefOid` (unpushed work).
-3. First `git fetch origin` and the check from `docs/operations/agent-doorloop.md`, "Branch switches in a sandbox",
+3. First `git fetch origin` and the check from `docs/operations/agent-walkthrough.md`, "Branch switches in a sandbox",
    before the switch. If the step touches a file protected by the runtime (such as under
    `.claude/skills/`), do not try the switch: a separate clean worktree if that is allowed, otherwise the owner.
    Then `git switch --detach origin/main`, with the check against that target ref: a lagging local `main` can
@@ -168,9 +168,9 @@ temporary). Steps 1, 2, 6, 7 and 8 do apply, and the removal of the review packa
      A lesson when `node scripts/kit/signal-search.mjs <name>` prints a hit, or at once: a gap in a protection, a risk of data loss, an app that
      cannot go on without a workaround, a missing extension point, `--take-kit`, a skill proposal. A failed search is "not searched", not "no hits".
    - **Does it exist?** Before filing, and also with nothing to file, search the open lessons of `template.repository` with keywords from the touched paths and
-     rules: "Search lessons" in `docs/operations/recepten.md`, which has every form below. No match: "no open lesson touched".
+     rules: "Search lessons" in `docs/operations/recipes.md`, which has every form below. No match: "no open lesson touched".
    - **Which outcome?** New: `pnpm issue:lesson create <title-file> <body-file>`, title `Lesson: <kind>: <one sentence>`, body in the form of
-     `.github/ISSUE_TEMPLATE/leerpunt.yml` with the signal line under `### Source`; report only the issue number (#<nr>), not the text. Solved in this PR: `Closes #<nr>`
+     `.github/ISSUE_TEMPLATE/lesson.yml` with the signal line under `### Source`; report only the issue number (#<nr>), not the text. Solved in this PR: `Closes #<nr>`
      and `## Lesson` as in the PR template (in an app `deels`); without evidence only a comment, no closing. `deels`: a comment `deels: <done>; open: <left>` with the PR, if needed
      the body shortened to what remains. `zelfde les opnieuw`: a comment with the new reproduction, no new issue. `opgelost op main` (fixed there without
      `Closes`): `close-resolved`; without a valid reference `deels`. A duplicate: `close-duplicate`. A solved lesson that came back: a new one, and a fix in another form than one more rule of the same kind.

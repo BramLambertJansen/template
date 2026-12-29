@@ -52,7 +52,7 @@ n/a — no external service. No script reads the issues.
 
 No new script, check or dependency. No screen.
 
-**`Closes #<n>` without `## Lesson` clashes with nothing.** The lesson workflow runs only on an issue with the label `leerpunt` (`.github/workflows/leerpunt.yml`, `teToetsen` in `scripts/kit/lesson-check.mjs`), and `pr-preflight.mjs`, `pr-create.mjs` and `pr-merge.mjs` do not read a closing word.
+**`Closes #<n>` without `## Lesson` clashes with nothing.** The lesson workflow runs only on an issue with the label `leerpunt` (`.github/workflows/lesson.yml`, `toCheck` in `scripts/kit/lesson-check.mjs`), and `pr-preflight.mjs`, `pr-create.mjs` and `pr-merge.mjs` do not read a closing word.
 
 ### Where the protection goes
 
@@ -105,7 +105,7 @@ No new script, check or dependency. No screen.
 
 **`.github/pull_request_template.md`**: `- Phase(s) from `docs/dod.md` and why:`.
 
-**`facts.mjs fase`** prints exactly two lines under `## fase`; the second lists the `## ` headings of the DoD, joined with ` · `. `faseOverzicht` gets one argument, the text of `docs/dod.md` or `null`; the roadmap, the specs and `--alle` no longer play a part:
+**`facts.mjs fase`** prints exactly two lines under `## fase`; the second lists the `## ` headings of the DoD, joined with ` · `. `phaseOverview` gets one argument, the text of `docs/dod.md` or `null`; the roadmap, the specs and `--alle` no longer play a part:
 
 ```text
 regel: choose the phase from the work itself; several phases: go through them all; doubt: the owner (docs/dod.md:3)
@@ -124,7 +124,7 @@ dod: <headings, or "unknown → read docs/dod.md">
 | `.claude/rules/api.md`, `core.md`, `database.md` | "the requirements are in issue #1881"; the line "Build a core part only in the section of the roadmap …" goes | 1 |
 | `.claude/rules/web.md`, `.claude/agents/reviewer.md`, skill `deliver` (`landing.md`, `pull-request.md`, `lessons.md`) | #1886; "(unknown: ask the owner)"; without the roadmap tick, and as under "Texts" | 1 |
 | `README.md`, `docs/README.md` | as under "Texts"; "Planned work belongs in an issue" | 1 |
-| `docs/operations/`: `agent-doorloop.md`, `gate-limits.md`, `measurements.md`, `leerpunten-voorsorteren.md`, `st-09-praktijkproef.md`, `sandbox-bewijs.md` | reword; in `gate-limits.md` the two mentions of the roadmap point to the new section; the example command in `agent-doorloop.md` becomes `pnpm check:floor`; at ST09-09 the chain is lesson issue → template PR; ST-09 links to its text at commit d042c0b70 | 1 |
+| `docs/operations/`: `agent-walkthrough.md`, `gate-limits.md`, `measurements.md`, `presorting-lessons.md`, `st-09-field-trial.md`, `sandbox-evidence.md` | reword; in `gate-limits.md` the two mentions of the roadmap point to the new section; the example command in `agent-walkthrough.md` becomes `pnpm check:floor`; at ST09-09 the chain is lesson issue → template PR; ST-09 links to its text at commit d042c0b70 | 1 |
 | `docs/english-conversion.md`, line 4 and the exceptions in D2 | the point is issue #1383; the archive leaves the list | 1 |
 | `docs/plans/backlog/`: `framework-refactor.md` §9 candidates 6 and 17; tickets 28, 32, 44, 85 and 94; the row "Update channel, roadmap …" in the README of the tickets | mark done; point to the issue (32 and 44: #1875 and #1876; 85: #1886) or to the moved section (94); ticket 28 gets a line on how long measured data is kept and on tokens per role. The other plan files are history | 1 |
 | `docs/operations/incidents.md` | "(roadmap ST-08)" and "(roadmap ST-10a, …)" go. An app gets this page, so it names no issue number of the template | 1 |
@@ -132,7 +132,7 @@ dod: <headings, or "unknown → read docs/dod.md">
 | `docs/roadmap*.md` in the exception lists of `check-language.mjs`, `doc-refs.mjs` and `old-rids.mjs` (two lists) | delete | 2 |
 | Comments such as "(roadmap 3f)" in `src/core/**`, `src/web/index.html`, `src/web/public/robots.txt`, `eslint.config.js` with its overlay in `starter/`, `e2e/shell.spec.ts`, `test/ui/`, `check-secdef.mjs`, `ruleset-check.mjs`, `codeql.yml`, and in tests | drop only the reference | 2 |
 | The roadmap words in `rails/hooks/lib/bilingual.mjs`, `scripts/kit/g2-copy.mjs` and `docs/glossary.md` | keep: `bilingual-form.test.ts` tests a rule of the table on one of them, and the whole table goes with the tools of the conversion | – |
-| ADRs, specs, `docs/template-changelog.md`, `docs/normen-vervallen.md`, the rest of `docs/english-conversion.md`, `.kit/rename-map.json`, the lists that are frozen on purpose (`OUDE_KRITIEK` in `path-table.mjs`, `test/rails/fixtures/padtabel/`, `deliver/`, `ci-cause/`) | keep: history | – |
+| ADRs, specs, `docs/template-changelog.md`, `docs/normen-vervallen.md`, the rest of `docs/english-conversion.md`, `.kit/rename-map.json`, the lists that are frozen on purpose (`OLD_CRITICAL` in `path-table.mjs`, `test/rails/fixtures/padtabel/`, `deliver/`, `ci-cause/`) | keep: history | – |
 
 **What an app receives.** Not the roadmap, its check or a rule about it. Only comments, `docs/operations/incidents.md` and old release notes name it (assembled on 28 December 2026). `.claude/rules/**`, the rulebook, the DoD and the three files of `deliver` that change do not ship, so an issue number of the template in them reaches no app. An app has nothing to do.
 
@@ -158,10 +158,10 @@ The owner's yes is needed per row (R-TEST-02); landing the PR is not enough on i
 | 1, change | `test/rails/suppressions-ratchet.test.ts` | the line on the suppressions | same test, new text |
 | 1, change | `test/rails/gates-key-readers.test.ts`, `parser-keywords-recall.json` (read by `parser-keywords-forms.test.ts`), one title in `test/rails/check-docs-scripts.test.ts` | lists of files that read a word or key | without the rows of the removed files and the words that left `facts-text.mjs` |
 | 2, change | `test/scripts/doc-refs.test.ts`, `old-skills.test.ts`, `test/support/build-skill-checks.ts`, `language/exceptions.json` (read by `check-language.test.ts`), `deel-k/cases.json` (read by `expand-rids.test.ts`) | the exception lists | same lists without the two files |
-| 2, change | `test/docs/writing-repo-files.test.ts` (AC-2), `test/hooks/role-gate-before-review.test.ts` (3 cases) | a path at level `gate` gives a notice and no question | same cases with `docs/nieuwe-app.md`, also level `gate`; in the list of the second file, which has that path already, with `starter/renovate.json` |
-| 2, change | `test/scripts/pr-merge-joining.test.ts` (7 cases, and 4 samples of a path that is free in an app) | an owner path stops a landing by the main session | same cases with `docs/nieuwe-app.md`: without its row `docs/roadmap.md` falls under `docs/**`, which an agent may land |
-| 2, change | `test/scripts/route.test.ts` (one row of minimum-route/AC-7) | an owner path by default gives no judge line at lite | same row with `docs/nieuwe-app.md`, for the same reason |
-| 2, change | one row of `test/hooks/role-gate-path-corpus.ts`, recorded in `test/hooks/dropped-rows.json` (owner, 28 December 2026) | `sed -i` on a path at level `gate` gives a notice | same row with `docs/nieuwe-app.md` |
+| 2, change | `test/docs/writing-repo-files.test.ts` (AC-2), `test/hooks/role-gate-before-review.test.ts` (3 cases) | a path at level `gate` gives a notice and no question | same cases with `docs/new-app.md`, also level `gate`; in the list of the second file, which has that path already, with `starter/renovate.json` |
+| 2, change | `test/scripts/pr-merge-joining.test.ts` (7 cases, and 4 samples of a path that is free in an app) | an owner path stops a landing by the main session | same cases with `docs/new-app.md`: without its row `docs/roadmap.md` falls under `docs/**`, which an agent may land |
+| 2, change | `test/scripts/route.test.ts` (one row of minimum-route/AC-7) | an owner path by default gives no judge line at lite | same row with `docs/new-app.md`, for the same reason |
+| 2, change | one row of `test/hooks/role-gate-path-corpus.ts`, recorded in `test/hooks/dropped-rows.json` (owner, 28 December 2026) | `sed -i` on a path at level `gate` gives a notice | same row with `docs/new-app.md` |
 | 2, change | `test/rails/path-table-equivalent.test.ts` (padtabel/AC-2; owner, 28 December 2026) | no path becomes looser than the frozen list | skips exactly the two removed files of that list; a file with such a name that comes back is tested again |
 | 2, change | `test/hooks/follow-up-kit.ts` | helper of other tests | without the loader of the removed check |
 | 2, words only | the title "the skills from the roadmap (without release: phase 3)" in `test/hooks/agents.test.ts` becomes "the skills of the template (without release)"; comments in `refused-word-forms`, `sessionstart-slank`, `check-secdef`, `migratie-volgorde`, `expand-config`, `review-checklists`, `ontwerp-meten`, `expand-rids`, `bundle-budget`, `public`, `e2e/shell.spec.ts` and the seven tests in `src/core/` that name the roadmap | – | no assertion changes |
@@ -172,10 +172,10 @@ None of the deleted files is in `.kit/floor.json`. Names that stay on purpose: `
 
 That something is gone gets no lasting test (ADR 0100); the Test plan shows it once.
 
-- **roadmap-removed/AC-1** — Given a DoD with the headings `Always`, `Phase 0 — Evidence` and `Phase 3 — Release`, when `faseOverzicht` runs on it, then the result is exactly `regel` with the text under "Texts" and `dod` with `Always · Phase 0 — Evidence · Phase 3 — Release`. Test: `test/scripts/facts.test.ts`
+- **roadmap-removed/AC-1** — Given a DoD with the headings `Always`, `Phase 0 — Evidence` and `Phase 3 — Release`, when `phaseOverview` runs on it, then the result is exactly `regel` with the text under "Texts" and `dod` with `Always · Phase 0 — Evidence · Phase 3 — Release`. Test: `test/scripts/facts.test.ts`
 - **roadmap-removed/AC-2** — Given no DoD, or one without a `## ` heading, then `dod` is `unknown → read docs/dod.md`. Test: `test/scripts/facts.test.ts`
 - **roadmap-removed/AC-3** — `docs/operations/gate-limits.md` has one section `Known gaps in the role gate`, R-ROLE-10 names that page and that section, and the section names each gap of this list, frozen in the test: `--arg-file F`, `gh pr -b x review 1 --comment`, `sed -n`, `\u000a`, `git restore <map>`, awk with `-f`, `node -e`, `curl -K`, `curl -d @file`, `node_modules/.bin`, `-execdir`, `cp -l`, `git checkout <ref> <pad>` without `--`, `core.pager`, `git -C <map>`, `--dump-variables`, `coreutils --coreutils-prog`, `CLAUDE_CODE_REMOTE=`. Test: `test/docs/known-gate-gaps.test.ts`
-- **roadmap-removed/AC-4** — `doelPad`, `looksLikePath`, `pathExists`, `packageScripts` and `SPEC_STATUS` of `scripts/kit/check-docs.mjs` give the results that the last describe of `check-roadmap.test.ts` fixes today, with the same inputs. Test: `test/rails/check-docs-helpers.test.ts`
+- **roadmap-removed/AC-4** — `targetPath`, `looksLikePath`, `pathExists`, `packageScripts` and `SPEC_STATUS` of `scripts/kit/check-docs.mjs` give the results that the last describe of `check-roadmap.test.ts` fixes today, with the same inputs. Test: `test/rails/check-docs-helpers.test.ts`
 - **roadmap-removed/AC-5** — In the real repository `node scripts/kit/facts.mjs fase` ends with exit 0 and prints under `## fase` exactly the two lines, with the headings of `docs/dod.md`. Test: `test/scripts/facts.test.ts`
 
 ## Edge cases

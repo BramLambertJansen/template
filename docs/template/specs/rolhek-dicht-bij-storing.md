@@ -46,7 +46,7 @@ n/a — no routes.
   path (CI) the doctor skips the check with a line that says so.
   `werkstraat session-start` puts the same message in the context for a version that is too old or unreadable. A table test covers
   older (2.1.313 too), equal, newer, unreadable and absent. `scripts/doctor.sh`, `docs/ENVIRONMENT.md` and R-ROLE-09 name the
-  same number as `MIN_CLAUDE_VERSIE`. Only the first build (#478) records in its description what a version below 2.1.295 does
+  same number as `MIN_CLAUDE_VERSION`. Only the first build (#478) records in its description what a version below 2.1.295 does
   with the unknown key, and stops for a decision PR if that version rejects the hook or the whole file; a PR that only raises the
   minimum does not measure this again. Test: `test/hooks/claude-version.test.ts`, `test/scripts/doctor-claude-version.test.ts`,
   `test/docs/role-gate-closed-docs.test.ts`

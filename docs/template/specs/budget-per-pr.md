@@ -111,7 +111,7 @@ a line that itself declares growth.
 - Code: `scripts/kit/gates.mjs` (description), `scripts/kit/docs-lane.mjs`, `scripts/kit/pr-preflight.mjs`, the comment at
   `PR_BODY` in `.github/workflows/ci.yml`, `.github/pull_request_template.md` (a hint in a comment).
 - Rulebook: `docs/framework.md` (R-CI-08 names the file).
-- Docs: `docs/operations/agent-doorloop.md`, `docs/operations/testuitvoering.md`, ADR 0122 (names the exception), a
+- Docs: `docs/operations/agent-walkthrough.md`, `docs/operations/running-tests.md`, ADR 0122 (names the exception), a
   changelog fragment that also corrects the fragment of the docs lane.
 - Specs: `docs-lane` (AC-1, AC-4, the output reason, the rule on the file), `floor-list` (the budget sentence) and
   `floor-gate`: AC-6 becomes "`check:budget` is a fast gate without a CI step of its own, exempts the files that

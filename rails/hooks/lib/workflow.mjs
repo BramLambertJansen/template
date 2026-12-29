@@ -44,7 +44,7 @@ const MIGRATION_HINT =
   'migration changed: run `pnpm db:generate`, so that db/schema.snapshot.sql, src/api/db/schema.ts and ' +
   'src/core/api/db/schema.ts follow ' +
   '(check:snapshot in gate:slow checks that). Without docker (cloud): push, wait for the red check:snapshot and run ' +
-  '`pnpm pr:snapshot <nr>` (or `pnpm db:generate --van-pr <nr>`, which asks) (docs/operations/agent-doorloop.md, "Migratie in de cloud"). New table: RLS enabled and forced, grants and a pgTAP test per policy (AGENTS.md).';
+  '`pnpm pr:snapshot <nr>` (or `pnpm db:generate --van-pr <nr>`, which asks) (docs/operations/agent-walkthrough.md, "Migratie in de cloud"). New table: RLS enabled and forced, grants and a pgTAP test per policy (AGENTS.md).';
 // The same line as driftWarning in scripts/kit/check-docs-drift.mjs; the hooks run from main and load only rails/hooks.
 const DRIFT_GENERATED = new Set([
   'src/web/routeTree.gen.ts',
@@ -664,7 +664,7 @@ function mainLag(deps) {
   const behind = Number(counts.output.trim().split(/\s+/)[0]);
   const stale = fetched.code === 0 ? '' : 'fetching origin/main failed (state of the last fetch). ';
   if (!Number.isFinite(behind) || behind === 0) return stale.trim();
-  return `${stale}Note: ${behind} commits behind origin/main; bring them in before you build (git merge origin/main, never rebase; in the cloud with --no-commit and then git commit -F, see docs/operations/recepten.md).`;
+  return `${stale}Note: ${behind} commits behind origin/main; bring them in before you build (git merge origin/main, never rebase; in the cloud with --no-commit and then git commit -F, see docs/operations/recipes.md).`;
 }
 
 const CHECK_GREEN = new Set(['SUCCESS', 'NEUTRAL', 'SKIPPED']);
@@ -795,7 +795,7 @@ export function doctorShort(output) {
 
 // Spec cloud-netwerkvorm (Design point 6): the forms that run outside the sandbox in a cloud session.
 const CLOUD_LINE =
-  'Cloud: commit `git commit -F <bestand>`, push `git push origin HEAD`, PR via `pnpm pr:create <title-file> <body-file>`, each as a separate command. All GitHub forms: docs/operations/recepten.md.';
+  'Cloud: commit `git commit -F <bestand>`, push `git push origin HEAD`, PR via `pnpm pr:create <title-file> <body-file>`, each as a separate command. All GitHub forms: docs/operations/recipes.md.';
 
 /**
  * Spec rolhek-leerpunten/AC-7 (#962): the anchor patterns missing in the local settings, in anchor order; without a local

@@ -70,7 +70,7 @@ Definitions:
 - **Base** is the merge-base of HEAD with `origin/main`, whatever `--basis` or `--sinds` says; **head** is HEAD.
 - **Floor files**: the files named in `.kit/floor.json` at the base and at the head, the entries of `VLOER_EIGEN` at the base, and
   the `VLOER_EIGEN` of the running script. From the list every string `file` in the arrays under `outcomes` counts, whatever the
-  names of the outcomes; an entry without one makes the list unreadable (AC-5): `vloerBestanden` refuses a list whose outcomes differ from the running script. A missing list or `floor.mjs` adds nothing.
+  names of the outcomes; an entry without one makes the list unreadable (AC-5): `floorFiles` refuses a list whose outcomes differ from the running script. A missing list or `floor.mjs` adds nothing.
 - **Assertion**, in a `.ts` or `.tsx` file: a call of one of these forms, and no other: `expect(…)`, `expect.soft(…)`, `expect.poll(…)`,
   `expect<Name>(…)` and `assert<Name>(…)` with a capital after the prefix (`expectAbsent`, `expectNegativeTable`), `assert(…)`, and
   `assert.<name>(…)` except `assert.fail(…)`. The matcher call on the result does not count again. A matcher helper such as
@@ -131,7 +131,7 @@ The criteria:
   `{ route: 'ultra', reason: 'a reason' }`, `declaredDrops` that one drop, `signalsSection` holds the answer and `briefItems` gives that one criterion. The same body with an
   attribution line above the three lines gives the same four values. Test: `test/rails/guard-shrink-docs.test.ts`
 - **guard-shrink/AC-18** — `docs/operations/review-checklists.md`, `.claude/skills/opleveren/SKILL.md` (withdrawn) and
-  `docs/operations/agent-doorloop.md` hold the texts of "Texts", line breaks aside. Changed by deliver/AC-9: the rules for the skill stand in `.claude/skills/deliver/pull-request.md`, in shorter words. Test: `test/rails/guard-shrink-docs.test.ts`
+  `docs/operations/agent-walkthrough.md` hold the texts of "Texts", line breaks aside. Changed by deliver/AC-9: the rules for the skill stand in `.claude/skills/deliver/pull-request.md`, in shorter words. Test: `test/rails/guard-shrink-docs.test.ts`
 - **guard-shrink/AC-19** — Without `origin/main` the package is still made (minimum-route/AC-11 with `--basis`), and the value is
   `unknown (no merge-base with origin/main)`, without rows. That value is non-zero. Test: `test/scripts/guard-shrink.test.ts`
 - **guard-shrink/AC-20** — A branch that adds an outcome to `FLOOR_OUTCOMES` and to `.kit/floor.json` still reads the list at the base: a file named
@@ -175,7 +175,7 @@ When `guard files touched` in the review package is not `0`, the PR description 
 In that file `The PR description opens with` becomes `Next, or first when those lines are not there, comes`, and step 4 gets, after "on full also the brief":
 `, and the three opening lines when the PR has them`.
 
-`docs/operations/agent-doorloop.md`, in the paragraph on the review package, after the sentence on `friction.mjs`:
+`docs/operations/agent-walkthrough.md`, in the paragraph on the review package, after the sentence on `friction.mjs`:
 
 ```text
 "guard files touched" (`scripts/kit/guard-shrink.mjs`, spec `guard-shrink`) also covers the whole branch, from the merge-base with `origin/main`: per touched floor file the assertions and table rows before and after, with DROP at a drop. A drop does not block. Equal numbers prove nothing: the reviewer still judges whether an assertion got weaker.

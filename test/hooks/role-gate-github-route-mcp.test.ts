@@ -14,7 +14,7 @@ afterEach(() => {
   removeFixtures();
 });
 
-const CARD = 'All GitHub forms: docs/operations/recepten.md.';
+const CARD = 'All GitHub forms: docs/operations/recipes.md.';
 const UNKNOWN_TASK = 'Task not on this card: find the REST endpoint and read with gh api';
 const CREATE_ROW = 'pnpm pr:create <title-file> <body-file>';
 const config = loadConfig(readFileSync('.claude/gates.json', 'utf8'));

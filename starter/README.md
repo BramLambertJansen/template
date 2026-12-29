@@ -48,7 +48,7 @@ Claude Code runs the setup script once and keeps the result. After an update tha
 | File | What it tells you |
 |---|---|
 | [AGENTS.md](AGENTS.md) | The rules a code agent follows; Claude Code starts at [CLAUDE.md](CLAUDE.md) |
-| [docs/gouden-pad.md](docs/gouden-pad.md) | How a feature is built, from database to screen |
+| [docs/golden-path.md](docs/golden-path.md) | How a feature is built, from database to screen |
 | [docs/landing-boundary.md](docs/landing-boundary.md) | Which changes you merge yourself and which the agent may |
 | `docs/operations/` | What to do for the first admin, a secret, mail or an incident |
 

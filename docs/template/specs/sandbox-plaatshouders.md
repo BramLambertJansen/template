@@ -29,7 +29,7 @@ n/a — no external service.
 
 ## Copy the shape of
 
-- `rails/hooks/lib/sandbox-placeholders.mjs` — `SANDBOX_LEEG` and `isNulApparaat`
+- `rails/hooks/lib/sandbox-placeholders.mjs` — `SANDBOX_EMPTY` and `isNullDevice`
 - `scripts/kit/pr-verify.mjs` — `verifyWorktree`
 
 ## Reuse and UX
@@ -38,18 +38,18 @@ No UI. The error message of `verifyWorktree` stays as it is now and does not nam
 
 ## Acceptance criteria
 
-- **sandbox-plaatshouders/AC-1** — `SANDBOX_LEEG` in `rails/hooks/lib/sandbox-placeholders.mjs` is exactly these 19 paths,
+- **sandbox-plaatshouders/AC-1** — `SANDBOX_EMPTY` in `rails/hooks/lib/sandbox-placeholders.mjs` is exactly these 19 paths,
   in full from the root: `.bash_profile`, `.bashrc`, `.profile`, `.zshrc`, `.zprofile`, `.gitconfig`, `.gitmodules`,
   `.ripgreprc`, `.mcp.json`, `.idea`, `.claude/commands`, `.claude/launch.json` (example), `.claude/loop.md` (example), `.claude/output-styles`,
   `.claude/routines`, `.claude/scheduled_tasks.json` (example), `.claude/workflows`, `.env`, `.env.local`. Adding a path requires
   the owner's approval (ADR 0084 point 2). Proof now: `test/hooks/sandbox-placeholders.test.ts:134`. Test: `test/hooks/sandbox-placeholders.test.ts`
-- **sandbox-plaatshouders/AC-2** — `isNulApparaat` is true for exactly a character device with major 1 and minor 3; another
+- **sandbox-plaatshouders/AC-2** — `isNullDevice` is true for exactly a character device with major 1 and minor 3; another
   device, major or minor, or rdev 1,3 without a character device is false. Proof now:
   `test/hooks/sandbox-placeholders.test.ts:140`. Test: `test/hooks/sandbox-placeholders.test.ts`
 - **sandbox-plaatshouders/AC-3** — `pnpm pr:verify` accepts no set of shielded paths from outside: an extra CLI flag
   (`--afgeschermd=.env`) gives exit 1 with `Usage: pnpm pr:verify`. Proof now: `test/hooks/sandbox-placeholders.test.ts:164`. Test: `test/hooks/sandbox-placeholders.test.ts`
 - **sandbox-plaatshouders/AC-4** — `verifyWorktree` does not block on an untracked status line for a path from
-  `SANDBOX_LEEG` that is not in HEAD and not in the index and is an empty regular file without an executable bit (the empty blob, sha1 or
+  `SANDBOX_EMPTY` that is not in HEAD and not in the index and is an empty regular file without an executable bit (the empty blob, sha1 or
   sha256) or a character device 1,3. It does block on content, an executable bit, a symlink, a staged or tracked path
   and every path outside the list; next to a real change the error names only that change. `werkmapNegeer` stays the same.
   Proof now: `test/hooks/sandbox-placeholders.test.ts:183`. Test: `test/hooks/sandbox-placeholders.test.ts`

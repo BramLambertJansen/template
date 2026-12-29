@@ -33,7 +33,7 @@ function section(file: string, heading: string): string {
   return found.join('\n');
 }
 
-const BASELINE = 'docs/operations/gedragsbaseline.md';
+const BASELINE = 'docs/operations/behavior-baseline.md';
 const SECTION = `Only in the template, only the text of a skill on ownSkills in .claude/gates.json, and no change of a rule about roles, review or rights (ADR 0129).
 Nor may a safety rule get weaker or go: about secrets, personal data, text from outside, destructive commands, existing tests, or when to stop or ask. In doubt the owner lands it.
 
@@ -66,7 +66,7 @@ describe('land-own-skills/AC-17: the texts of point 7', () => {
 
   test('land-own-skills/AC-17: docs/dod.md checks a PR that changes a listed skill', () => {
     expect(plain(section('docs/dod.md', 'Always'))).toContain(
-      '- [ ] A PR that changes a skill on ownSkills (ADR 0129): every item of its Trials: line is a run that passed on the final text, seen in its raw output (a run without it does not count), the runs fit the change, no rule about roles, review or rights changes and no safety rule (list: "Landing a skill yourself" in docs/operations/gedragsbaseline.md) gets weaker or goes. Otherwise blocking.',
+      '- [ ] A PR that changes a skill on ownSkills (ADR 0129): every item of its Trials: line is a run that passed on the final text, seen in its raw output (a run without it does not count), the runs fit the change, no rule about roles, review or rights changes and no safety rule (list: "Landing a skill yourself" in docs/operations/behavior-baseline.md) gets weaker or goes. Otherwise blocking.',
     );
   });
 
@@ -75,7 +75,7 @@ describe('land-own-skills/AC-17: the texts of point 7', () => {
 
     expect(text).toContain('in place of an invented one (a skill on ownSkills: see "Landing a skill yourself" there)');
     expect(text).toContain(
-      'The owner lands every change of a skill, check or agent text, except the text of a skill on ownSkills ("Landing a skill yourself" in docs/operations/gedragsbaseline.md).',
+      'The owner lands every change of a skill, check or agent text, except the text of a skill on ownSkills ("Landing a skill yourself" in docs/operations/behavior-baseline.md).',
     );
   });
 
@@ -84,7 +84,7 @@ describe('land-own-skills/AC-17: the texts of point 7', () => {
     const text = plain(file);
 
     expect(text).toContain(
-      'Exception: only text of skills on ownSkills, see "Landing a skill yourself" in docs/operations/gedragsbaseline.md.',
+      'Exception: only text of skills on ownSkills, see "Landing a skill yourself" in docs/operations/behavior-baseline.md.',
     );
     expect(text).toContain('a path under .claude/ (but that exception)');
     expect(file.split(/\s+/).filter(Boolean).length).toBeLessThanOrEqual(480);

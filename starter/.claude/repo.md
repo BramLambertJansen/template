@@ -44,4 +44,4 @@ The red job: `gh api --paginate "repos/{owner}/{repo}/commits/<sha>/check-runs" 
 
 ## Conflicts
 
-"Merge conflicts" in `docs/gouden-pad.md`.
+"Merge conflicts" in `docs/golden-path.md`.

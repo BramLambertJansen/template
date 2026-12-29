@@ -180,7 +180,7 @@ itself, with the provider in an app ADR (spec [bestandsopslag](bestandsopslag.md
 ## Also affects
 
 - `check:migrations`, `check:secdef`, `check-policies`, `db/tests/functions.sql`; the new check from AC-14 in `gate:fast`.
-- `docs/framework.md`: R-STOR-02 (view next to attachment) and the CSP rule; `docs/gouden-pad.md`: section "An image on a row".
+- `docs/framework.md`: R-STOR-02 (view next to attachment) and the CSP rule; `docs/golden-path.md`: section "An image on a row".
 - `test/security/resources.ts`: a resource with a link field gets the case "reader without ownership" in its samples.
 - The spec bestandsopslag: AC-1 and the port description get the fifth method through a spec change (decision route).
 - After ST-05: the owner's GDPR export holds the metadata of a shared file, not of those who can only see it.

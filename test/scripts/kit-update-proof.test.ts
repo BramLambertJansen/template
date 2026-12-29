@@ -85,7 +85,7 @@ function sharedAdditions(): kp.Entries {
 
 const migration = (statement: string): string => `-- migrate:up\n${statement}\n\n-- migrate:down\n`;
 const SEED = 'src/shared/roles.ts';
-const KIT_DOC = 'docs/gouden-pad.md';
+const KIT_DOC = 'docs/golden-path.md';
 const KIT_MIGRATION = 'db/migrations/20270101000000_kit_next.sql';
 const OWN_MIGRATION = 'db/migrations/20990101000000_own.sql';
 

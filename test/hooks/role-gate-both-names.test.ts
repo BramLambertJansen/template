@@ -271,7 +271,7 @@ describe('english-conversion-names/AC-5: the rows of the path corpus with an old
   test('english-conversion-names/AC-5: the corpus holds such a row', () => {
     expect(CORPUS.map((row) => row.command)).toStrictEqual([
       "pnpm meting --branch '$(touch x)'",
-      "sed -i 's/a/b/' docs/nieuwe-app.md",
+      "sed -i 's/a/b/' docs/new-app.md",
     ]);
   });
 

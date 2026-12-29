@@ -6,9 +6,9 @@ import { afterEach, describe, expect, test } from 'vitest';
 import { docsViolations } from '../../scripts/kit/check-docs.mjs';
 
 // vereiste-checks/AC-4 (docs/template/specs/vereiste-checks.md): check-docs tests `pnpm <script>` against package.json
-// also in docs/framework.md, docs/dod.md, docs/gouden-pad.md and every tracked .md file under docs/operations/. The
+// also in docs/framework.md, docs/dod.md, docs/golden-path.md and every tracked .md file under docs/operations/. The
 // path rule stays limited to AGENTS.md, CLAUDE.md and .claude/**.
-const SOURCES = ['docs/framework.md', 'docs/dod.md', 'docs/gouden-pad.md', 'docs/operations/recepten.md'];
+const SOURCES = ['docs/framework.md', 'docs/dod.md', 'docs/golden-path.md', 'docs/operations/recipes.md'];
 
 const dirs: string[] = [];
 afterEach(() => {
@@ -68,6 +68,6 @@ test('vereiste-checks/AC-4 the path rule keeps its scope: AGENTS.md still gives 
 });
 
 // CHANGED (roadmap-removed, ADR 0134): the sample file outside the sources was docs/roadmap.md.
-test('vereiste-checks/AC-4 a file outside the sources, such as docs/nieuwe-app.md, is not checked for scripts', async () => {
-  expect(await keys('docs/nieuwe-app.md', '`pnpm bestaat-niet`\n')).toStrictEqual([]);
+test('vereiste-checks/AC-4 a file outside the sources, such as docs/new-app.md, is not checked for scripts', async () => {
+  expect(await keys('docs/new-app.md', '`pnpm bestaat-niet`\n')).toStrictEqual([]);
 });

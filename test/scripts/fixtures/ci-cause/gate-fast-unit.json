@@ -87,7 +87,7 @@
     "2026-12-21T20:23:57.8676549Z ",
     "2026-12-21T20:23:57.8676636Z \u001b[32m- []\u001b[39m",
     "2026-12-21T20:23:57.8676729Z \u001b[31m+ [\u001b[39m",
-    "2026-12-21T20:23:57.8677288Z \u001b[31m+   \"test/rails/check-shells.test.ts: kept parsed-dutch entry gone: english-conversion-rulebook/AC-16: nieuw-scherm still quotes \\\"Een tweede schil\\\" together with docs/gouden-pad.md\",\u001b[39m",
+    "2026-12-21T20:23:57.8677288Z \u001b[31m+   \"test/rails/check-shells.test.ts: kept parsed-dutch entry gone: english-conversion-rulebook/AC-16: nieuw-scherm still quotes \\\"Een tweede schil\\\" together with docs/golden-path.md\",\u001b[39m",
     "2026-12-21T20:23:57.8677372Z \u001b[31m+ ]\u001b[39m",
     "2026-12-21T20:23:57.8677481Z ",
     "2026-12-21T20:23:57.8677681Z \u001b[36m \u001b[2m❯\u001b[22m test/scripts/helpers/english-part.ts:\u001b[2m402:51\u001b[22m\u001b[39m",

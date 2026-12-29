@@ -26,7 +26,7 @@ The template ships no production adapter; an app chooses a provider in its own A
   `Content-Type: application/octet-stream` and where possible `X-Content-Type-Options: nosniff` (response header overrides).
 - **Lifecycle**: no own expiry rule that removes objects that have a row; purging goes through the queue
   `app.file_deletions`: the job `files.delete-blobs` calls `delete` as soon as a key has been in the queue for at least `uploadUrlTtlSeconds` plus
-  `FILE_DELETION_MARGIN_SECONDS` (`src/api/jobs/files.ts`, runbook `docs/operations/achtergrondtaken.md`).
+  `FILE_DELETION_MARGIN_SECONDS` (`src/api/jobs/files.ts`, runbook `docs/operations/background-jobs.md`).
   A provider usually checks the upload URL only at the start of the PUT; that margin covers an upload that began just before
   the expiry. `delete` is idempotent: a missing object is not an error. A rule for unfinished multipart uploads is allowed.
 - **Region**: the same region as API and database (R-ARCH-06); record it in the app ADR.

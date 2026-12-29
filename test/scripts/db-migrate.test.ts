@@ -25,7 +25,7 @@ const url = (host: string, rest = '/app') => `postgres://zanzibar-owner:${PASSWO
 const LOCAL = url('127.0.0.1', '/app?sslmode=disable');
 
 const POINTER =
-  '; a person can run this in their own terminal, outside an agent session (docs/operations/eerste-admin.md)';
+  '; a person can run this in their own terminal, outside an agent session (docs/operations/first-admin.md)';
 const refusal = (command: string, host = REMOTE) =>
   `✗ db-migrate ${command} refuses: database on '${host}' is not local or test`;
 

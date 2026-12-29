@@ -14,7 +14,7 @@ const read = (path: string): string => (existsSync(path) ? readFileSync(path, 'u
 const skill = read(SKILL);
 const template = read('docs/specs/_template.md');
 const specTemplate = read('scripts/kit/templates/spec.md.tmpl');
-const goldenPath = read('docs/gouden-pad.md');
+const goldenPath = read('docs/golden-path.md');
 // CHANGED (english-conversion-docs/AC-22): the golden path is English; its integration section has this heading.
 const CHAPTER = 'Integration with an external service';
 
@@ -102,11 +102,11 @@ describe('koppeling-agentlaag/AC-8: stop lines follow the catalog', () => {
 // CHANGED (build-skills, "Also affects"): the six links moved from the skill to the chapter of the golden path (AC-12);
 // the skill sends the reader there.
 describe('koppeling-agentlaag/AC-9: the way to the six specs and the switch script', () => {
-  test('koppeling-agentlaag/AC-9: the skill sends to the chapter in docs/gouden-pad.md and names the switch script', () => {
+  test('koppeling-agentlaag/AC-9: the skill sends to the chapter in docs/golden-path.md and names the switch script', () => {
     const text = skill.replace(/\s+/g, ' ');
 
     expect(text).toContain(`"${CHAPTER}"`);
-    expect(text).toContain('docs/gouden-pad.md');
+    expect(text).toContain('docs/golden-path.md');
     expect(text).toContain('pnpm integration:switch');
   });
 

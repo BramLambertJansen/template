@@ -205,7 +205,7 @@ test.each([
   'docs/roadmap.md',
   'docs/adr/**',
   'docs/specs/**',
-  'docs/nieuwe-app.md',
+  'docs/new-app.md',
   'src/api/kit.ts',
   'src/api/server.ts',
   'src/api/env.ts',

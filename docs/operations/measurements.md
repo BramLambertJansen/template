@@ -1,6 +1,6 @@
 # Measuring
 
-What the measurements of a session, a PR and the host mean. The steps of the work itself: [agent workflow](agent-doorloop.md);
+What the measurements of a session, a PR and the host mean. The steps of the work itself: [agent workflow](agent-walkthrough.md);
 the commands for the retro and the checks on the PR text are there under "Metingen lezen" and "Finishing the PR and statuses".
 
 ## Local load
@@ -117,6 +117,6 @@ subagent and is not stored; that measurement follows in its own decision PR (OV-
 
 Only received and stored events count. A `Read`, `Edit` or `Write` that a deny rule refuses (such as `Read(.env.*)`) produces
 no hook event at all in Claude Code (checked with 2.1.312 for Read, Edit and Write) and so never counts; a Bash deny such as `docker ps` does.
-So you prove the deny rule for `.env.*` with the notice in the session (`docs/nieuwe-app.md`, Phase 9.2), not with this count. The hook is fail-open:
+So you prove the deny rule for `.env.*` with the notice in the session (`docs/new-app.md`, Phase 9.2), not with this count. The hook is fail-open:
 missing registrations prove no zero. The count and regression trials are in `scripts/kit/metrics.mjs` and
 `test/rails/metrics-event-chain.test.ts`. `--json` uses the same count definitions as the text output.

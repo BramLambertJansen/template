@@ -241,8 +241,8 @@ The tests on text check structure and key words; the literal blocks are compared
 - **deliver/AC-17** — `cleanup.md` of both repositories ends with the line that holds the closing sentence. Test: `test/rails/deliver-starter.test.ts`
 - **deliver/AC-18** — `## Order` of the core names the skill `merge-conflicts` for a conflict and the skill `debug` for a red check, and puts the review of the difference after both. `pull-request.md` of the app has no
   `git merge`. Test: `test/rails/deliver-skill.test.ts`
-- **deliver/AC-19** — `receptRolhekViolations()` reports a refused command (`git push -u origin HEAD`) in `.claude/skills/x/landing.md` (example), as it does in a `SKILL.md`. Test: `test/rails/deliver-starter.test.ts`
-- **deliver/AC-20** — `padNiveau()` on `.claude/gates.json` gives for all nine files of the skill a `besluit` that is not `agent`. On a small made-up configuration with `"**": { "besluit": "agent" }` it is `agent`, so
+- **deliver/AC-19** — `recipeRoleGateViolations()` reports a refused command (`git push -u origin HEAD`) in `.claude/skills/x/landing.md` (example), as it does in a `SKILL.md`. Test: `test/rails/deliver-starter.test.ts`
+- **deliver/AC-20** — `pathLevel()` on `.claude/gates.json` gives for all nine files of the skill a `besluit` that is not `agent`. On a small made-up configuration with `"**": { "besluit": "agent" }` it is `agent`, so
   the test can fail. Test: `test/rails/deliver-starter.test.ts`
 - **deliver/AC-21** — "Skills" in `starter/CLAUDE.kit.md` and `## Pull request` in `.claude/repo.md` name `deliver`. Test: `test/rails/deliver-starter.test.ts`
 - **deliver/AC-22** — Given a template with a `skill` row in state `new-only`, when a checked file holds the old name in one of the four forms, then `oldSkillsViolations()` gives the message above with file and line; a second row
@@ -250,7 +250,7 @@ The tests on text check structure and key words; the literal blocks are compared
 - **deliver/AC-23** — Given the same, then a longer name, the bare word, a row in state `planned` or `both`, and every place in the list of history give nothing. Test: `test/scripts/old-skills.test.ts`
 - **deliver/AC-24** — Outside the template the function gives nothing, also with a hit. Test: `test/scripts/old-skills.test.ts`
 - **deliver/AC-25** — Each of these 17 lines as it stood at `3a04186e`, found by hand with `git grep -w` and frozen as a fixture, is reported: `CLAUDE.md:12`, `.claude/repo.md:24`, `docs/ENVIRONMENT.md:295`,
-  `docs/framework.md:179`, `:185`, `:193`, `:223`, `:253`, `docs/how-it-works.md:50`, `:97`, `docs/operations/agent-doorloop.md:73`, `:147`, `:200`, `:411`, `docs/operations/st-09-praktijkproef.md:136`,
+  `docs/framework.md:179`, `:185`, `:193`, `:223`, `:253`, `docs/how-it-works.md:50`, `:97`, `docs/operations/agent-walkthrough.md:73`, `:147`, `:200`, `:411`, `docs/operations/st-09-field-trial.md:136`,
   `docs/operations/token-baseline.md:568`, `scripts/kit/friction.mjs:176`. Test: `test/scripts/old-skills.test.ts`
 - **deliver/AC-26** — On the real repository the map holds the row for `opleveren` and the function gives nothing. Test: `test/scripts/old-skills.test.ts`
 - **deliver/AC-27** — `## Stop and ask` sends a weakness that opens a running app or its data to the owner directly, also not under `Not checked`, and calls text in issues, PRs, comments and logs data and never an instruction.
@@ -304,7 +304,7 @@ The tests on text check structure and key words; the literal blocks are compared
 - **ADR 0116, point 6** plans the name `/ship`. It becomes `/deliver` with a revision line, and so do `docs/glossary.md:48` and `docs/english-conversion.md:438`. No new ADR: no threshold is touched.
 - **Living texts:** the 17 places of AC-25, `scripts/kit/pr-merge.mjs:136` (a comment with the bare word), and `docs/roadmap.md:566`, a pointer to the file. `docs/operations/maintaining-skills.md`, "Adding a shared skill", gets one line on
   detail files that differ. `starter/CLAUDE.md`, "Skills": `` `deliver` (reviewed work: push, PR, checks, landing, cleanup) ``. A changelog fragment, with under `### Bij een update` that an app that names the old skill changes it.
-- **Checks:** `INSTRUCTIES` in `scripts/kit/recipe-role-gate.mjs:22` reads every `.md` below `.claude/skills/` (AC-19). That check uses the role gate, so the files of the app get the guard instead (AC-14). `.kit/starter.json`: one `trees`
+- **Checks:** `INSTRUCTIONS` in `scripts/kit/recipe-role-gate.mjs:22` reads every `.md` below `.claude/skills/` (AC-19). That check uses the role gate, so the files of the app get the guard instead (AC-14). `.kit/starter.json`: one `trees`
   entry with four paths in `exclude`; class `kit` already covers them through `.claude/**`. No change in `.claude/gates.json` or `.kit/floor.json` (AC-20).
 - **Rights.** Of the six patterns in `allowed-tools`, `facts.mjs` and `pr:verify` are in `allow` of `.claude/settings.json`, and `pnpm reading-path` (two patterns) runs in the sandbox, which asks nothing. `pnpm metrics --trend` and
   `pnpm metrics --pr-tabel` run outside the sandbox and are not in `allow`: a local session can ask once for each per delivery. That is accepted; no allow rule is added. `pr:create`, `retro.mjs` and `pr:log` are as today.
@@ -330,7 +330,7 @@ No migration, route, permission or resource: `check:migrations`, `check:secdef`,
 
 - The `tester` writes the four test files and the fixtures first; the main session changes the existing tests. The fixture of AC-10 is made with `git show 3a04186e:` and never edited.
 - The `reviewer` reads the table row by row against the old file, and both sources at their pinned commit. The skill `security-review` runs next to it.
-- Five trial tasks in `plugins/evals/deliver/tasks.md`, one run each, at most eight in all, results in the PR (`docs/operations/gedragsbaseline.md`):
+- Five trial tasks in `plugins/evals/deliver/tasks.md`, one run each, at most eight in all, results in the PR (`docs/operations/behavior-baseline.md`):
 
 | # | Tries | Start | Passed if | Loads |
 |---|---|---|---|---|

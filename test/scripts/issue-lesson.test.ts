@@ -43,7 +43,7 @@ const adrFile = (text: string): Route => ({
 const ACCEPTED = adrFile('# 0120 — One route\n\nStatus: accepted\n\n## Context\n');
 // Changed by issue-leerpunt/AC-11 (spec retro, ticket 69): title and body follow the lesson form, and the trusted base
 // holds the issue form (R-TEST-02).
-const FORM = '.github/ISSUE_TEMPLATE/leerpunt.yml';
+const FORM = '.github/ISSUE_TEMPLATE/lesson.yml';
 const FORM_TEXT = readFileSync(FORM, 'utf8');
 const TITLE = 'Lesson: Missed error: one sentence';
 const SECTIONS: readonly (readonly [heading: string, value: string])[] = [
@@ -553,7 +553,7 @@ describe('issue:leerpunt lesson form: refused before any GitHub call', () => {
     expectRefused(CREATE_ARGS, { title: 'x', body: 'no headings\n' }, problems);
   });
 
-  test('issue-leerpunt/AC-11: a changed leerpunt.yml in the worktree changes nothing', () => {
+  test('issue-leerpunt/AC-11: a changed lesson.yml in the worktree changes nothing', () => {
     const fixture = lessonFixture();
     const optionalCost = FORM_TEXT.replace(/(label: Cost[\s\S]*?required: )true/, '$1false');
     expect(optionalCost).not.toBe(FORM_TEXT);
@@ -563,7 +563,7 @@ describe('issue:leerpunt lesson form: refused before any GitHub call', () => {
     expect(ghCalls(fixture)).toStrictEqual([]);
   });
 
-  test('issue-leerpunt/AC-11: without leerpunt.yml on the trusted base create is refused', () => {
+  test('issue-leerpunt/AC-11: without lesson.yml on the trusted base create is refused', () => {
     const { fixture, result } = runForm(CREATE_ARGS, { form: false });
     expect(result).toStrictEqual(refused(`issue:leerpunt: ${FORM} is not on main`));
     expect(ghCalls(fixture)).toStrictEqual([]);

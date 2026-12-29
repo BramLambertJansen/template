@@ -7,7 +7,7 @@ so with more instances at most one batch of a job runs at a time. Core jobs (`CO
 `app.purge_expired` as `app_jobs`), every minute (`JOBS_INTERVAL_SECONDS`), the first round right after the start; and
 `core.mail` (number 3, the mail outbox as `app_jobs`, every 5 s (`MAIL_JOBS_INTERVAL_SECONDS`); runbook [mail-outbox](mail-outbox.md)). Jobs of the app
 have a number from 100 up and are preferably named `app.<naam>`; how to add one is in the golden path,
-"Adding a background job" (`docs/gouden-pad.md`).
+"Adding a background job" (`docs/golden-path.md`).
 
 `src/api/server.ts` passes the app's jobs (numbers from 100 up) as `jobs` to `runServer`: a list, or a function that
 receives `{ files }` (the `FileService` of `composeFiles`, the same as `buildApp`; `src/core/api/server/compose.ts`,
@@ -27,7 +27,7 @@ log errors of the runner and the jobs and does not wait for the log writer (`src
 
 | `errorClass` | Meaning | Recovery |
 |---|---|---|
-| `DatabaseError:28P01` or a connection error | `app_jobs` (or `auth_service` for `core.purge_auth`) cannot log in | compare the password and `JOBS_DATABASE_URL` (`docs/operations/rollen.md`, "Rotating a secret") |
+| `DatabaseError:28P01` or a connection error | `app_jobs` (or `auth_service` for `core.purge_auth`) cannot log in | compare the password and `JOBS_DATABASE_URL` (`docs/operations/roles.md`, "Rotating a secret") |
 | `DatabaseError:57014` | a batch ran longer than `statement_timeout` (5 s) | rolls back; the next round tries again. If it persists: measure the table, consider an index (spec OV-D2) |
 | `DatabaseError:42501` | privileges are missing (e.g. `execute` on a `job` function) | migrations run? `pnpm test:db` locally: function catalog and invariants |
 | `DatabaseError:22023` | `app.purge_expired` refuses the table (no or wrong row in `app.retention`) | repair the row in the retention list with a migration |

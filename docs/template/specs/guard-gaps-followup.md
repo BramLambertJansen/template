@@ -37,7 +37,7 @@ n/a — no external service. The rules and the hook only read the text of a comm
 ## Copy the shape of
 
 - `.claude/settings.json`: the rows `Bash(git push --force*)` and `Bash(git push * --force*)`.
-- `test/rails/gh-api-deny.test.ts`: a covered and a not-covered list against the rows, matched with `dekt` from `scripts/kit/without-prompt.mjs`.
+- `test/rails/gh-api-deny.test.ts`: a covered and a not-covered list against the rows, matched with `covers` from `scripts/kit/without-prompt.mjs`.
 - `starter/hooks/guard.mjs`: `uncommittedRule` (an ask with its number), `outside` and `shortFlags`.
 - `test/starter/guard.test.ts`: the tables with `no`, `ask` and `yes` lists.
 
@@ -47,7 +47,7 @@ No new dependency, role or file in `rails/hooks`. `decide(payload, base)` of the
 
 How Claude Code reads a rule, from its documentation (`code.claude.com/docs/en/permissions.md`, read on 24 December 2026):
 
-- `*` matches any text, spaces included, anywhere in the rule. A closing ` *` also matches the bare command, but only as the only `*` of the rule. `dekt` does that for every closing ` *`; the one row here that ends so (`git clean *`) has no other `*`, so both read all rows below alike.
+- `*` matches any text, spaces included, anywhere in the rule. A closing ` *` also matches the bare command, but only as the only `*` of the rule. `covers` does that for every closing ` *`; the one row here that ends so (`git clean *`) has no other `*`, so both read all rows below alike.
 - The order is deny, ask, allow; the first match decides, and a narrower rule makes no exception. So a deny cannot spare `.env.example`.
 - A deny or ask rule also applies to a part of a compound command (`cd x && git clean -f`).
 - An ask rule with content still asks when `autoAllowBashIfSandboxed` is on, and also when a hook answered `allow`.
@@ -183,7 +183,7 @@ The role gate reads these values right (`clusterFlags`).
 - `.claude/settings.json`: only with Edit in the main session, after the owner's yes; the sandbox cannot write it.
 - `test/rails/fixtures/claude-sandbox-workflow/boundaries.json`: the same rows at the same place in `deny` and `ask`, because `test/rails/claude-sandbox-workflow.test.ts` compares both lists exactly and in order (reason: this spec, R-TEST-02). That test file itself does not change.
 - `test/starter/guard.test.ts:8-9` and `starter/hooks/guard.mjs:10`: the comment with the rule numbers also names #33. No existing row changes.
-- `docs/operations/recepten.md:177`: one sentence after the paragraph on the `gh api` rules: `permissions.deny` also refuses `gh` with a secret file, and `permissions.ask` asks before git throws away uncommitted work.
+- `docs/operations/recipes.md:177`: one sentence after the paragraph on the `gh api` rules: `permissions.deny` also refuses `gh` with a secret file, and `permissions.ask` asks before git throws away uncommitted work.
 - `docs/plans/backlog/starter-design.md`: row #33 KEEP (ask) in §1b with its own approval line (24 December 2026) and the totals 33 categories, 22 KEEP, 11 KIT; the `gh` part of §1.
 - `docs/template-changelog.d/claude-project-thread-sgxx7j-2.md` (new; the name without `-2` is taken), `soort: gewijzigd`, with `### Bij een update`: `.claude/settings.json` comes from the template; an app that changed `permissions` itself keeps its own rows.
 - `docs:recept-rolhek` (`pnpm ratchet`) checks every prescribed command against `permissions.deny`. No recipe changes.
@@ -201,7 +201,7 @@ The role gate reads these values right (`clusterFlags`).
 
 1. The tester writes AC-1 to AC-10 and adds the rows to the fixture. Red first: AC-1, AC-2, AC-4, AC-5, AC-8 (except `git commit -m x src/x.ts`, `git commit -Fmsg.txt src/x.ts` and the forms with a separate `-S` or `-u`) and the fixture comparison. AC-3, AC-6, AC-7 (except the two label commands), AC-9 and AC-10 are green before and after and catch a rule that is too wide.
 2. The main session adds the rows to `.claude/settings.json` (owner's yes). The developer builds parts C and D and updates the docs above, until `pnpm exec vitest run test/rails/guard-gaps-settings.test.ts test/rails/claude-sandbox-workflow.test.ts test/rails/gh-api-deny.test.ts test/rails/check-docs-recipe-role-gate.test.ts test/hooks/dropped-rows.test.ts test/starter` and `pnpm ratchet` are green.
-3. The tests match with `dekt`, not with Claude Code itself. Before the merge a session of Claude Code with these rows, and with `git *` and `gh *` allowed, runs commands from the tables in a scratch repo; it asks for the forms of part B and refuses those of part A, while a plain command runs. The result goes in the PR.
+3. The tests match with `covers`, not with Claude Code itself. Before the merge a session of Claude Code with these rows, and with `git *` and `gh *` allowed, runs commands from the tables in a scratch repo; it asks for the forms of part B and refuses those of part A, while a plain command runs. The result goes in the PR.
 4. The `reviewer` and the skill `security-review` look at the exact head; the owner lands the PR.
 
 ## Open questions

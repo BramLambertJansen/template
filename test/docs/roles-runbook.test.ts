@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 
-// Spec achtergrondtaken (namespace jobs), jobs/AC-18: docs/operations/rollen.md names every role from db/init/01-roles.sql with
+// Spec achtergrondtaken (namespace jobs), jobs/AC-18: docs/operations/roles.md names every role from db/init/01-roles.sql with
 // the same attributes (login/nologin, noinherit, in role) and the same `alter role … set` settings (timeouts, search_path).
 // The SQL file is parsed: a new role or setting without a runbook line makes this test fail.
 //
@@ -9,7 +9,7 @@ import { describe, expect, test } from 'vitest';
 // a line or list item with the role name, or in the section under a heading that contains the role name. The test joins
 // those pieces.
 const SQL = readFileSync('db/init/01-roles.sql', 'utf8');
-const RUNBOOK_PATH = 'docs/operations/rollen.md';
+const RUNBOOK_PATH = 'docs/operations/roles.md';
 
 interface RoleSpec {
   readonly name: string;
@@ -101,7 +101,7 @@ describe('db/init/01-roles.sql is read', () => {
   });
 });
 
-describe('docs/operations/rollen.md', () => {
+describe('docs/operations/roles.md', () => {
   const runbook = (() => {
     try {
       return readFileSync(RUNBOOK_PATH, 'utf8');

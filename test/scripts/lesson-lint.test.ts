@@ -67,7 +67,7 @@ interface Field {
 
 /** The fields of the issue form, read line by line from the file itself. */
 function issueForm(): Field[] {
-  const text = readFileSync(path.join(ROOT, '.github/ISSUE_TEMPLATE/leerpunt.yml'), 'utf8');
+  const text = readFileSync(path.join(ROOT, '.github/ISSUE_TEMPLATE/lesson.yml'), 'utf8');
   return text
     .split(/^ {2}- type: /m)
     .slice(1)
@@ -103,7 +103,7 @@ describe('the lesson form', () => {
   });
 
   test('app-lessons/AC-13: each body that the app accepts gives no error in checkBody()', () => {
-    const fields = readTemplate(readFileSync(path.join(ROOT, '.github/ISSUE_TEMPLATE/leerpunt.yml'), 'utf8'));
+    const fields = readTemplate(readFileSync(path.join(ROOT, '.github/ISSUE_TEMPLATE/lesson.yml'), 'utf8'));
     const bodies = [BODY, bodyOf(removal()), ...SAMPLES.map((entry) => entry.body)];
     for (const body of bodies) {
       expect(formProblems({ title: TITLE, body })).toStrictEqual([]);
@@ -395,7 +395,7 @@ describe('the rule path not in the kit', () => {
     if (!inTemplate(ROOT)) return;
     const file = 'src/web/routes/_app/invoices.tsx';
     refusedBy('path not in the kit', [`(${file})`, `\`${file}:18\``, `"${file}:18-20",`, `${file}#totals.`]);
-    const kit = ['(scripts/kit/check-kit.mjs)', '`src/api/server.ts:18-20`', 'docs/gouden-pad.md#merge-conflicts.'];
+    const kit = ['(scripts/kit/check-kit.mjs)', '`src/api/server.ts:18-20`', 'docs/golden-path.md#merge-conflicts.'];
     expect(verdicts(kit)).toStrictEqual(passing(kit));
   });
 
@@ -440,7 +440,7 @@ describe('the rule path not in the kit', () => {
       'file:src/api/server.ts',
       'file=src/api/server.ts',
       'see:src/api/server.ts:18',
-      'docs/gouden-pad.md:18',
+      'docs/golden-path.md:18',
       'src/api/server.ts:18',
       'node:fs/promises',
     ];

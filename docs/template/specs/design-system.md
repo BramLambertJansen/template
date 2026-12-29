@@ -62,7 +62,7 @@ n/a — no external service; the page shows only local example data and calls no
 
 ## Copy the shape of
 
-n/a — no new path from `docs/gouden-pad.md`; the existing catalog moves, see Current state, Decisions (OV-2, OV-8) and Also affects.
+n/a — no new path from `docs/golden-path.md`; the existing catalog moves, see Current state, Decisions (OV-2, OV-8) and Also affects.
 
 ## Reuse and UX
 

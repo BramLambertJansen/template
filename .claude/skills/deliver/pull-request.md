@@ -20,8 +20,8 @@ None of the steps, checks and stops below is dropped, and all final checks stay.
    `git merge --no-commit origin/main`, then `git commit -F <bestand>` (the bare merge cannot sign in the cloud). If
    `git diff --name-only HEAD...origin/main -- .claude/skills .claude/agents .claude/hooks .claude/settings.json .claude/settings.local.json` shows anything, then
    `node scripts/kit/sync.mjs main`, update the named paths that the sandbox cannot write with Edit (owner approval), `git diff --quiet -- <paden>`
-   and only then `git commit -F <bestand>`; no `add -u`/`-A`/`.`/`commit -a` before that (`docs/operations/recepten.md`).
-2. **Lessons, before opening the PR.** Search the open lessons the work touches ("Search lessons" on `docs/operations/recepten.md`). If the PR resolves a lesson, the description
+   and only then `git commit -F <bestand>`; no `add -u`/`-A`/`.`/`commit -a` before that (`docs/operations/recipes.md`).
+2. **Lessons, before opening the PR.** Search the open lessons the work touches ("Search lessons" on `docs/operations/recipes.md`). If the PR resolves a lesson, the description
    gets `Closes #<nr>` and the section `## Lesson` with evidence. Only in the template itself: in an app `#<nr>` points to an issue of the app, so never a
    closing keyword there; the outcome is `deels` or a comment. A work issue gets only `Closes #<nr>`, with its evidence (step 10).
 3. **Preflight.** `pnpm pr:preflight <route> <body-file>` says who lands by path and refuses missing text (`pnpm check:brief <body-file>` included). Full with added or changed behavior is the owner's, also when it names the main session.
@@ -51,7 +51,7 @@ None of the steps, checks and stops below is dropped, and all final checks stay.
    result is the evidence for that head SHA. Verify again only after a new commit or a rerun job. If the platform wakes the session on CI events, end the turn instead and run `pnpm pr:verify <nr>` at each wake.
    Follow the PR in one way, never both: with a subscription no `--watch`, one own check-in for a CI that stays silent, and unsubscribe when the work on the PR
    is done. No other wait command: only this script checks the SHA, branch and origin of the check. pnpm does not start, or the worktree refuses despite equal
-   head SHAs: `docs/operations/agent-doorloop.md`, "When pr:verify does not start or the worktree refuses". In the cloud, when the worktree demonstrably
+   head SHAs: `docs/operations/agent-walkthrough.md`, "When pr:verify does not start or the worktree refuses". In the cloud, when the worktree demonstrably
    cannot reach the head, the check stays mandatory: `pnpm pr:verify <nr> --zonder-werkmap` counts as evidence; state that in the PR.
 8. **Red:** `pnpm pr:log <nr>` shows per red job the cause with its `file:line`. If that does not work: the rows "Red jobs of a run" and "Log of a job" of the card. Fix the cause
    (skill `debug`), commit, push and wait again. No fixed number of rounds; stop at the same error three times in a row, or a gate path that must change.

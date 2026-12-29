@@ -239,7 +239,7 @@ n/a — no external service.
   (tokens section), `eslint.config.js` and `rails/` (new rule; gate paths, owner approval).
 - `docs/framework.md` (protected path): the change to R-UI-01 goes past the owner.
 - `docs/design-system-catalogue.md`, `docs/ui-kit-basics.md` and the skill `adopt-design` (the table "Tokens" in
-  `docs/ontwerp/_template.md` gets a column for the layer); `.claude/rules/web.md`. Skill and rules are protected paths.
+  `docs/design/_template.md` gets a column for the layer); `.claude/rules/web.md`. Skill and rules are protected paths.
 - `pnpm check:catalog`, `pnpm ui:check`, the bundle budget (`src/web/bundle-budget.ts`): `themes.ts` and the two theme blocks
   count toward the startup bundle.
 - The spec [schillen](schillen.md): the fixture "twee schillen" can use the shipped themes.

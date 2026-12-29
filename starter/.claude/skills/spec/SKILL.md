@@ -28,7 +28,7 @@ Living specs: <namespace/AC-n and its new text>, or none; searched <test files, 
 Choices: <question: option taken, why>, or none
 ```
 
-- "Done when" walks through: the normal case, every error with its code, invalid path parameters and combined errors (`docs/gouden-pad.md`), nothing found, a role that may not, a row of someone else, limits, and on a screen loading, empty, error, busy, keyboard and new text verbatim. What applies gets a line that can fail; two code paths are two lines. The test title says the same as the line: on full the tests are the only record.
+- "Done when" walks through: the normal case, every error with its code, invalid path parameters and combined errors (`docs/golden-path.md`), nothing found, a role that may not, a row of someone else, limits, and on a screen loading, empty, error, busy, keyboard and new text verbatim. What applies gets a line that can fail; two code paths are two lines. The test title says the same as the line: on full the tests are the only record.
 - "Done when" also asks, for each action: what happens to what the user entered, where the focus goes, and what Back, reload, a second click, a late answer or data that changed meanwhile does. User text that reaches a query pattern, file, link or other program gets a line of its own; when it can inject, the work is ultra.
 - A line that refuses something names the whole class or what alone is allowed, as in step 6. If it also stops harmless input, ask the owner before the build. The comparison with another program is a "Done when" line of its own.
 - "Also affects": every place that shows or uses the same data or list, found by a search, not from memory. In a larger app this line matters most.
@@ -48,7 +48,7 @@ The architect writes it. Reuse a fitting spec in `docs/specs/`; an ADR is needed
 
 1. Copy `docs/specs/_template.md` to `docs/specs/<name>.md`, `status: approved` (`proposed` only for a parked proposal). Mark the route: `ultra`, or `full` for a mechanism that others build on.
 2. Every heading stays with content; one that does not apply gets "n/a — reason". Texts verbatim. Acceptance criteria are testable: each ends with `Test:` and the test file that names `<namespace>/AC-n`, with `(new)` until it exists.
-3. "Copy the shape of": per line an existing path from `docs/gouden-pad.md` and what to take over. "Reuse and UX": name existing components; a new one only with a reason.
+3. "Copy the shape of": per line an existing path from `docs/golden-path.md` and what to take over. "Reuse and UX": name existing components; a new one only with a reason.
 4. "Routes and error codes": reuse existing codes; a new code gets a text. For every path parameter record shape, schema and validation before any external call.
 5. Open decisions go under "Open questions": `⚠ open` without a recommendation blocks `approved`; otherwise add `Recommendation:`. Assume nothing; ask the owner.
 6. Closing check:

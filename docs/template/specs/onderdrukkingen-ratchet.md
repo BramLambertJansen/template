@@ -30,8 +30,8 @@ n/a — no external service.
 ## Copy the shape of
 
 - `scripts/kit/reading-budget.mjs` — comparing with `git merge-base origin/main HEAD` and the behavior without a base
-  (`zonderBasis`)
-- `scripts/kit/ratchet.mjs` — the channels `strikt` (never in the baseline) and `meldingen` (never a different exit code)
+  (`withoutBase`)
+- `scripts/kit/ratchet.mjs` — the channels `strict` (never in the baseline) and `meldingen` (never a different exit code)
 
 ## Reuse and UX
 
@@ -41,7 +41,7 @@ n/a — no UI. A violation names the lint rule, the count on the base and now, a
 
 - **onderdrukkingen-ratchet/AC-1** — `pnpm ratchet` compares every pair (file, lint rule) in `eslint-suppressions.json`
   in the worktree with the same pair on `git merge-base origin/main HEAD`. If `count` is now larger, `pnpm ratchet` is red
-  with one violation per pair in the channel `strikt` (never in `.kit/baseline.json`). Equal or smaller is green. A file
+  with one violation per pair in the channel `strict` (never in `.kit/baseline.json`). Equal or smaller is green. A file
   that `git diff -M --name-status <basis>` shows as a rename (`R`) carries over the counts of its old path; a copy (`C`)
   does not. The state per lint rule (sum over all files) is only a notice (AC-4).
   Test: `test/rails/suppressions-ratchet.test.ts`
@@ -80,7 +80,7 @@ n/a — no UI. A violation names the lint rule, the count on the base and now, a
 
 ## Also affects
 
-`scripts/kit/ratchet.mjs` (registration in `strikt` and `meldingen`), `scripts/kit/gates.mjs` (description),
+`scripts/kit/ratchet.mjs` (registration in `strict` and `meldingen`), `scripts/kit/gates.mjs` (description),
 `docs/framework.md` R-CI-02, `docs/roadmap.md` (one item with the count and the target per suppressed lint rule). On a
 notice from AC-2 the reviewer checks whether the PR names the suppressions per file.
 

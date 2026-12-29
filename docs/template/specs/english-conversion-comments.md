@@ -168,7 +168,7 @@ Decisions:
 | part S | `test/security`, `test/api` | 36 | 533 | tester | A, B |
 | part T | the other `test/` directories (`jobs`, `auth`, `ui`, `docs`, `datapad`, `integrations`, `setup`, `support`, `outbound`, `audit`, `isolatie`) | ≈ 100 | 596 | tester; main session for `test/setup` | A, B |
 | part U | `e2e` with `e2e/support` and the `.css` and `.html` files of `e2e/fixtures`, and `db/tests` (pgTAP) | 43 + 7 + 23 | 237 + CSS/HTML (7 comments) + `db/tests` (524 comment lines), counted by part A | tester | A, B |
-| part V | config, CI and shell: root config files, `scripts/*.sh`, `scripts/*.mjs`, `scripts/db`, `db/init`, `db/docker`, `.github/workflows`, `.github/ISSUE_TEMPLATE/leerpunt.yml` | 13 code + ≈ 33 other | 154 + ≈ 370 comment lines | main session | A |
+| part V | config, CI and shell: root config files, `scripts/*.sh`, `scripts/*.mjs`, `scripts/db`, `db/init`, `db/docker`, `.github/workflows`, `.github/ISSUE_TEMPLATE/lesson.yml` | 13 code + ≈ 33 other | 154 + ≈ 370 comment lines | main session | A |
 | part V2 | `.env.example` (protected, R-SEC-05), deferred from part V because the main session could not read it there | 1 | 2 | main session, owner approval per change | V |
 
 Units and files marked ≈ are estimated from comment lines per file (`scripts/kit`: 81 files with Dutch comments,

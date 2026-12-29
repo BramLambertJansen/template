@@ -2540,9 +2540,9 @@ export const PATH_CORPUS: readonly Row[] = [
   {
     source: 'role-gate-before-review.test.ts',
     // CHANGED (roadmap-removed, ADR 0134): was docs/roadmap.md; this file has the same level (gate).
-    command: "sed -i 's/a/b/' docs/nieuwe-app.md",
+    command: "sed -i 's/a/b/' docs/new-app.md",
     role: '',
-    files: { 'docs/nieuwe-app.md': null },
+    files: { 'docs/new-app.md': null },
     outcome: 'melding',
   },
   {

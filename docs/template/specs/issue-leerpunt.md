@@ -46,7 +46,7 @@ evidence of a closing. A 404 in the last column is a refusal (exit 1); every oth
 
 ## Copy the shape of
 
-n/a — no app code, so no path from `docs/gouden-pad.md` applies; the script takes the shape of `pr-create` (spec
+n/a — no app code, so no path from `docs/golden-path.md` applies; the script takes the shape of `pr-create` (spec
 github-route).
 
 ## Reuse and UX
@@ -70,10 +70,10 @@ github-route).
 - No-root state (spec github-route, branch fallback: a checked file differs; no separate session root is tried since the 2026-12-18 revision of ADR 0120): the
   refusal reads, verbatim, `issue:leerpunt is refused here: <file> differs from the anchor and no unchanged copy can run.
   Put the lesson text in the PR body under "## Lesson (to file)" and file it with the same pnpm issue:lesson create
-  <title-file> <body-file> once the PR has landed. All GitHub forms: docs/operations/recepten.md.` No MCP and no owner step;
+  <title-file> <body-file> once the PR has landed. All GitHub forms: docs/operations/recipes.md.` No MCP and no owner step;
   the cleanup step of skill `opleveren` files every `## Lesson (to file)` section of a landed PR with that command.
 - Owner principles of spec github-route apply: the same form locally and in the cloud, no terminal work for the owner
-  (this PR adds no owner action besides landing it), and every form above on the card `docs/operations/recepten.md`.
+  (this PR adds no owner action besides landing it), and every form above on the card `docs/operations/recipes.md`.
 - Output, verbatim, one line ≤ 512 bytes. Success on stdout, exit 0: `lesson #<n> <url>` · `comment on #<n> <url>` ·
   `lesson #<n> updated` · `lesson #<n> closed as duplicate of #<m>` · `lesson #<n> closed as completed: <reference>`.
   Refusal on stderr, exit 1: the Edge-case line. GitHub error, exit 2: the line of spec github-route.
@@ -108,22 +108,22 @@ github-route).
 - **issue-leerpunt/AC-8** — Given the file set of github-route/AC-20, then no line matches `mcp__github__` (outside the
   fallback of github-route/AC-17), `gh issue (create|comment|edit|close|view|list|status)` or a `gh` argument list starting
   with `'issue'`, except the allowlist of that AC. Test: `test/docs/github-route-docs.test.ts`
-- **issue-leerpunt/AC-9** — Given `docs/operations/recepten.md` parsed as a table, then it holds one row each for the five
+- **issue-leerpunt/AC-9** — Given `docs/operations/recipes.md` parsed as a table, then it holds one row each for the five
   `issue:lesson` forms, the search read, the view read and the no-root lesson route, each with the exact form of Reuse and
   UX, what it prints and the roles that may run it; every refusal of AC-1, AC-2 and AC-10 ends with
-  `All GitHub forms: docs/operations/recepten.md.` Test: `test/docs/github-route-docs.test.ts`
+  `All GitHub forms: docs/operations/recipes.md.` Test: `test/docs/github-route-docs.test.ts`
 - **issue-leerpunt/AC-10** (risk) — Given `issue:lesson` in the no-root state of github-route/AC-5, then the role gate
   refuses it with the no-root message of Reuse and UX verbatim, which names no MCP tool and no owner step; and skill
   `opleveren` names, in its cleanup step, filing each `## Lesson (to file)` section of a landed PR with
   `pnpm issue:lesson create <title-file> <body-file>`. Test: `test/hooks/role-gate-github-route-lesson.test.ts`,
   `test/docs/issue-lesson-deliver-docs.test.ts`
 - **issue-leerpunt/AC-11** (risk) — Given `create` or `update` with a title or body that does not follow the lesson form, then no GitHub call happens and one line
-  names everything that is wrong, exit 1 (Edge cases). The body is read by `leesSjabloon` and `toetsBody` of `scripts/kit/lesson.mjs`, as the workflow `leerpunt` does on
-  `opened` and `edited`, against `.github/ISSUE_TEMPLATE/leerpunt.yml` of the trusted base; Dutch headings and values count as their English form, and the optional `Rationale` and `Earlier`
-  may be left out. `create` refuses on every problem of `toetsBody` (a required heading missing or empty, an unknown kind or place, a wrong order, a missing rationale part with `Remove or simplify`): exactly what
+  names everything that is wrong, exit 1 (Edge cases). The body is read by `readTemplate` and `checkBody` of `scripts/kit/lesson.mjs`, as the workflow `leerpunt` does on
+  `opened` and `edited`, against `.github/ISSUE_TEMPLATE/lesson.yml` of the trusted base; Dutch headings and values count as their English form, and the optional `Rationale` and `Earlier`
+  may be left out. `create` refuses on every problem of `checkBody` (a required heading missing or empty, an unknown kind or place, a wrong order, a missing rationale part with `Remove or simplify`): exactly what
   that workflow would label `leerpunt-onvolledig`. `update` refuses only on a missing required heading. The title is `Lesson: ` with text after it; `update` also accepts `Leerpunt: `.
   Cases: a full English body; a full Dutch body on `update`; a body shortened under its headings on `update`; `Check: <explanation>` as place, refused on `create` and accepted on
-  `update`; per required heading one body without it; title and body both wrong (one line names both); all six required headings missing with a wrong title, and a place with a long explanation: the whole line fits in 512 bytes and ends uncut; a changed `leerpunt.yml` in the worktree changes nothing; `comment` and the closings are not checked.
+  `update`; per required heading one body without it; title and body both wrong (one line names both); all six required headings missing with a wrong title, and a place with a long explanation: the whole line fits in 512 bytes and ends uncut; a changed `lesson.yml` in the worktree changes nothing; `comment` and the closings are not checked.
   Test: `test/scripts/issue-lesson.test.ts`
 
 ## Edge cases
@@ -131,8 +131,8 @@ github-route).
 | Situation | Behaviour | Error code |
 |---|---|---|
 | A file breaks a file rule | `issue:leerpunt: <file> is not allowed (<rule>)` | exit 1 |
-| Title or body does not follow the form (AC-11) | `issue:leerpunt: not the lesson form: <problem>; <problem>`; problems are `title must start with "Lesson: "` and those of `toetsBody`, each as a word and the English heading, never the value: `missing: Kind`, `empty: Cost`, `unknown value: Proposed place`, `order: Source`, `twice: Kind`, `rationale missing: Metrics` | exit 1 |
-| No `leerpunt.yml` on the trusted base | `issue:leerpunt: .github/ISSUE_TEMPLATE/leerpunt.yml is not on main` | exit 1 |
+| Title or body does not follow the form (AC-11) | `issue:leerpunt: not the lesson form: <problem>; <problem>`; problems are `title must start with "Lesson: "` and those of `checkBody`, each as a word and the English heading, never the value: `missing: Kind`, `empty: Cost`, `unknown value: Proposed place`, `order: Source`, `twice: Kind`, `rationale missing: Metrics` | exit 1 |
+| No `lesson.yml` on the trusted base | `issue:leerpunt: .github/ISSUE_TEMPLATE/lesson.yml is not on main` | exit 1 |
 | Issue 404, moved to another repository, a PR, no label or closed | `issue:leerpunt: #<n> is not an open lesson` | exit 1 |
 | Duplicate target equal, 404 or not a lesson | `issue:leerpunt: #<m> is not an open lesson` | exit 1 |
 | Account not in the list | `issue:leerpunt: account <id> is not in leerpunt.accounts; a closing would not count` | exit 1 |
@@ -149,9 +149,9 @@ the lesson before retrying a closing.
 
 - `docs/template/specs/rolhek-lezen.md` AC-21 (the two lesson reads); `docs/framework.md`: R-ROLE-07 (the `gh issue` releases go) and the final R-SEC-09 wording (ADR 0120 point 9).
 - `rails/hooks/lib/role-gate.mjs` (the `gh issue` releases, the refusal messages of row c, `KIT_SCRIPTS`,
-  `NETWERK_EIGEN_REGEL`); `.claude/settings.json`; `mcpLezen` (issue tools); `package.json`.
-- Texts: skill `opleveren` `:121`–`:139` and its cleanup step (filing `## Lesson (to file)` after landing), `docs/operations/recepten.md:39`–`:41`, `docs/ENVIRONMENT.md`,
-  `docs/operations/agent-doorloop.md:502`, `docs/operations/st-09-praktijkproef.md:137`–`:138`.
+  `NETWORK_OWN_LINE`); `.claude/settings.json`; `mcpLezen` (issue tools); `package.json`.
+- Texts: skill `opleveren` `:121`–`:139` and its cleanup step (filing `## Lesson (to file)` after landing), `docs/operations/recipes.md:39`–`:41`, `docs/ENVIRONMENT.md`,
+  `docs/operations/agent-walkthrough.md:502`, `docs/operations/st-09-field-trial.md:137`–`:138`.
 - Specs with their tests: `leerlus` AC-7, `leerlus-bewijs` AC-11 to AC-15 (`test/rails/lesson-settings.test.ts`,
   `test/hooks/role-gate-lesson-update.test.ts`); `Revised:` lines on ADR 0078, 0101, 0109.
 

@@ -17,7 +17,7 @@ not replace the review (R-WORK-17, R-ROLE-05); the reviewer's answer per line is
 ## Roles and who sees what
 
 n/a — a local kit script for the main session, whose output the `reviewer` agent reads; no app users. It reads git and
-the local metrics directory (`opslagmap`, `rails/hooks/lib/metrics.mjs:231`) and writes only what it writes today: the package file and `.reviewpakket/.gitignore` (`scripts/kit/review-package.mjs:203`).
+the local metrics directory (`storageDir`, `rails/hooks/lib/metrics.mjs:231`) and writes only what it writes today: the package file and `.reviewpakket/.gitignore` (`scripts/kit/review-package.mjs:203`).
 
 ## Routes and error codes
 
@@ -28,7 +28,7 @@ n/a — no routes.
 
 ## Copy the shape of
 
-- `scripts/kit/friction.mjs` — a pure data function plus a separate text function; `frictie(dir, branch)` (line 118) is
+- `scripts/kit/friction.mjs` — a pure data function plus a separate text function; `frictionOf(dir, branch)` (line 118) is
   reused for the retry line
 - `scripts/kit/floor-tests.mjs` — reading test call chains (`test.skip`, `xit`) through the TypeScript AST
 - `test/scripts/review-package.test.ts` — a real temporary git repo with a main ref and a feature branch, no mock of git
@@ -37,11 +37,11 @@ n/a — no routes.
 
 Definitions used below.
 
-- The **range** is the range of the package: `<base>..HEAD`, or `<sinds>..HEAD` with `--sinds` (`pakket` in
+- The **range** is the range of the package: `<base>..HEAD`, or `<sinds>..HEAD` with `--sinds` (`packageName` in
   `scripts/kit/review-package.mjs:136`). "Base text" is the file at the start of the range (for a rename: the old path),
   "head text" the file at HEAD; a file missing on one side has empty text there. Changes come from
   `git diff --name-status -M <range>`.
-- A **test file** matches `TESTBESTAND` (`rails/hooks/lib/ac-coverage.mjs:20`). A **script test file** is a test file
+- A **test file** matches `TEST_FILE` (`rails/hooks/lib/ac-coverage.mjs:20`). A **script test file** is a test file
   ending in `.ts`, `.tsx`, `.mts`, `.cts`, `.js`, `.jsx`, `.mjs` or `.cjs`; only those are read through the TypeScript
   AST (a pgTAP file counts only for AC-6, AC-7 and AC-15, which reads it with `lexPostgres`).
 - A **code file** is a file that is no test file, not under `docs/`, and ends in one of the script extensions above or
@@ -71,10 +71,10 @@ for spec `guard-shrink` they gain `guard files touched` after that.
   is `not changed`. A branch that changes four existing test files gives
   `- tests changed: 4 (<p1>, <p2>, <p3>, … 1 more)` (the detail rule). Test: `test/scripts/signals.test.ts`
 - **signals/AC-2** — `lint suppressions added` is the sum over every (file, rule) pair in `eslint-suppressions.json` of
-  `max(0, head − base)`, read with `leesOnderdrukkingen` (`scripts/kit/suppressions.mjs:24`); a missing file counts as
+  `max(0, head − base)`, read with `readSuppressions` (`scripts/kit/suppressions.mjs:24`); a missing file counts as
   empty, an invalid one on either side gives `- lint suppressions added: unreadable`. A source file renamed in the range
-  (`leesHernoemingen`, `scripts/kit/suppressions.mjs:161`, on `git diff -M --name-status -z <range>`) compares with
-  the base counts of its old path, as `onderdrukkingViolations` does (`scripts/kit/suppressions.mjs:98`). Detail per
+  (`readRenames`, `scripts/kit/suppressions.mjs:161`, on `git diff -M --name-status -z <range>`) compares with
+  the base counts of its old path, as `suppressionViolations` does (`scripts/kit/suppressions.mjs:98`). Detail per
   rule `<rule> +<k>` (the sum of that rule's rises), sorted by `<k>` high first, then rule name. A fixture with a rise in
   two files for one rule and a fall in a third, and two rules with the same rise whose first-seen order is not byte
   order, gives the expected sum and order; a renamed file with unchanged suppressions gives 0. Test: `test/scripts/signals.test.ts`
@@ -102,9 +102,9 @@ for spec `guard-shrink` they gain `guard files touched` after that.
   `.github/workflows/`; file name `eslint.config.*`, `vitest.config.*`, `vitest.workspace.*` or `tsconfig*.json` in any
   directory; `.claude/gates.json`; `lefthook.yml`. `eslint-suppressions.json` and `.kit/*.json` have their own lines and
   do not count here. Detail: the path. Test: `test/scripts/signals.test.ts`
-- **signals/AC-9** — `refused then retried` is the number of candidates of `frictie(opslagmap(root, env), branch)` for the
+- **signals/AC-9** — `refused then retried` is the number of candidates of `frictionOf(storageDir(root, env), branch)` for the
   branch of the package, whatever the range; detail `<rule> <role> <key>` in frictie's order (an empty key as
-  `(no key)`), not re-sorted. When `opslagmap` gives null, a missing directory or one with only events without a session id (retro/AC-7) the line is
+  `(no key)`), not re-sorted. When `storageDir` gives null, a missing directory or one with only events without a session id (retro/AC-7) the line is
   `- refused then retried: unknown (no measurement data)`; on a detached HEAD
   `- refused then retried: unknown (detached HEAD)`. A fixture `METING_DIR` with one refusal and a passed retry on the
   branch gives 1. Test: `test/scripts/signals.test.ts`
@@ -128,7 +128,7 @@ for spec `guard-shrink` they gain `guard files touched` after that.
   `test/scripts/signals.test.ts`
 - **signals/AC-12** — With `--sinds <sha>` every line except AC-9 and `guard files touched` (guard-shrink/AC-2) counts over `<sha>..HEAD`: a skip added before `<sha>`
   is 0 in the fix package and 1 in the full package. Test: `test/scripts/signals.test.ts`
-- **signals/AC-13** — `docs/operations/agent-doorloop.md`, in the paragraph on the review package, names the `## Signals`
+- **signals/AC-13** — `docs/operations/agent-walkthrough.md`, in the paragraph on the review package, names the `## Signals`
   heading, that its lines are counts and not findings, and that "refused then retried" comes from `friction.mjs`. Test:
   `test/scripts/signals.test.ts`
 - **signals/AC-14** — `test titles lost` counts the live test titles that a branch renames, removes or switches off (ADR 0128: on full the tests are

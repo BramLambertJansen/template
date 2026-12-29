@@ -35,7 +35,7 @@ n/a — no external service of the app: the script reads the jobs and logs of Gi
 
 - `scripts/kit/pr-verify.mjs` — the trusted base (origin/main), `readAuthority` for the repository, the argument format and
   the error handling in `main()`.
-- `scripts/kit/github-evidence.mjs` — `ZONDER_BIN`: `gh` runs with only the absolute PATH entries, without
+- `scripts/kit/github-evidence.mjs` — `WITHOUT_BIN`: `gh` runs with only the absolute PATH entries, without
   the `.bin` folder of `node_modules` (an empty or relative entry is the working directory); if none is left, PATH is left out, since
   an empty PATH also searches the working directory;
   `parsePullRequest` for the head of the PR (also the refusal of a fork).
@@ -50,20 +50,20 @@ script imports only `node:` modules and files from `scripts/` and `rails/` (whic
 
 ### The script
 
-1. **Arguments** (`argumenten(args)`): exactly one, a positive integer (`^[1-9]\d*$`). Otherwise stderr
+1. **Arguments** (`parseLogArgs(args)`): exactly one, a positive integer (`^[1-9]\d*$`). Otherwise stderr
    `Usage: pnpm pr:log <nummer>` and exit code 1.
 2. **GitHub:** the initial call is `gh api <endpoint>` (`ghArgs(endpoint)` returns exactly `['api', endpoint]`: no `-X`, `-f`,
-   `-F`, `--method` or `--input`), with `env: ZONDER_BIN`. JSON responses and the log (text) go through an `Api` object
-   (`{ json, tekst }`), so that the flow can be tested without a network. `maakApi(exec)` builds that object on an `exec`
+   `-F`, `--method` or `--input`), with `env: WITHOUT_BIN`. JSON responses and the log (text) go through an `Api` object
+   (`{ json, tekst }`), so that the flow can be tested without a network. `makeApi(exec)` builds that object on an `exec`
    (by default `gh` through `execFileSync`): every final error after AC-10 and unreadable JSON becomes `GitHub cannot be read: <endpoint>`.
 3. **Source:** base `origin/main`, repository from `readAuthority`, the head from `parsePullRequest(api.json('repos/<repo>/pulls/<nr>'))`.
    Without a readable base: `No readable trusted base` and exit code 1. A PR from a fork gives the message of
    `parsePullRequest`. A head that is not a sha of 40 hex characters does not go into an endpoint: then
    `GitHub cannot be read: <endpoint van de PR>`.
-4. **Runs** (`rodeRuns(antwoord)`, pure): from `repos/<repo>/actions/runs?head_sha=<sha>&per_page=100` the runs with `conclusion`
+4. **Runs** (`redRuns(antwoord)`, pure): from `repos/<repo>/actions/runs?head_sha=<sha>&per_page=100` the runs with `conclusion`
    `failure` or `timed_out`, plus every run with a `status` other than `completed` (it may already have a red job); and the
    number of runs still in progress.
-5. **Red jobs** (`rodeJobs(antwoord)`, pure): from `repos/<repo>/actions/runs/<id>/jobs?per_page=100` the jobs with `conclusion`
+5. **Red jobs** (`redJobs(antwoord)`, pure): from `repos/<repo>/actions/runs/<id>/jobs?per_page=100` the jobs with `conclusion`
    `failure` or `timed_out`.
 6. **Log:** per red job `repos/<repo>/actions/jobs/<id>/logs` as text (GitHub redirects to blob storage; measured in a cloud
    session on 21 November 2026 with `gh api`: works). Both this reader and the shadow report in `pnpm pr:verify`
@@ -74,22 +74,22 @@ script imports only `node:` modules and files from `scripts/` and `rails/` (whic
    On either successful read, keep numeric ANSI colors (ci-bewijs/AC-5), tabs and LF or CRLF line endings.
    Neutralize all other C0 controls (including lone CR), DEL and C1 before display. Never retry a JSON request
    or turn a failed read into an empty log.
-7. **Excerpt** (`foutUittreksel(log)`, pure, per job): `logLines` (`scripts/kit/github-evidence.mjs`) drops a leading BOM,
+7. **Excerpt** (`errorExcerpt(log)`, pure, per job): `logLines` (`scripts/kit/github-evidence.mjs`) drops a leading BOM,
    a trailing `\r` and the GitHub timestamp at the start of each line. For each line with `##[error]` a window from
    the 15 lines before it up to and including that line; windows that overlap or directly adjoin become one block; blocks separated by a line `…`. At most 120 lines per job, the `…` lines
    included; above that the first 120 and then `… (<n> lines left out)`. Without `##[error]` the last 30 lines.
    Error markers of failing tests outside those lines come first, followed by `…` (ci-bewijs/AC-5 and AC-6).
-8. **Output** (`verslag(uitslag)`, pure), verbatim:
+8. **Output** (`report(uitslag)`, pure), verbatim:
    - first line `PR #<nummer> · <sha>`;
    - per red job an empty line, `## <runnaam> / <jobnaam> (<conclusion>)` and the excerpt;
    - without a red job `No red jobs on <sha>.`;
    - if runs are in progress: as the last line `Still running: <n> run(s)`.
    Exit code 0, also with red jobs (`pnpm pr:verify` gives the verdict).
-   The lines of a job come from `jobLines(log, foutUittreksel)` (point 10); the excerpt of point 7 is its fallback.
+   The lines of a job come from `jobLines(log, errorExcerpt)` (point 10); the excerpt of point 7 is its fallback.
 9. **Errors:** an unreadable response, or a response with the wrong shape, gives
    `GitHub cannot be read: <endpoint>` and exit code 1. The script writes nothing
    to GitHub or the disk.
-10. **Cause** (`jobLines(log, excerpt)` in `scripts/kit/ci-cause.mjs`, pure, per job; `excerpt` is `foutUittreksel`, passed in
+10. **Cause** (`jobLines(log, excerpt)` in `scripts/kit/ci-cause.mjs`, pure, per job; `excerpt` is `errorExcerpt`, passed in
    so that the two modules do not import each other). Causes only replace the excerpt when they are complete: every tool
    that reports red is recognised, and the number found equals the number the tool itself reports. A tool without its own summary is not
    complete. When in doubt the excerpt stays, so a real error never disappears. ANSI codes are stripped for recognition and
@@ -154,14 +154,14 @@ script imports only `node:` modules and files from `scripts/` and `rails/` (whic
   The subagent message is `Only the main session reads the CI log via pnpm pr:log (ADR 0102)`, the shape message
   ``The log script runs only as exactly `pnpm pr:log <nummer>` (ADR 0102)``. The file name only counts as a whole name:
   `pr-log(?![\w-])`, so that `pr-login` does not match; for `pr:merge` and `pr:resolve` the pattern does not change.
-- `NETWERK_EIGEN_REGEL` gets `pnpm pr:log`: the network shape and `decideKitScript` do not refuse twice.
+- `NETWORK_OWN_LINE` gets `pnpm pr:log`: the network shape and `decideKitScript` do not refuse twice.
 - `runner-authority.mjs`: `trustedKitScript(root, basis)` returns no without a base, and otherwise: no program from `MERGE_BIN` in
   `node_modules/.bin` and `MERGE_FILES` equal to the anchor. `trustedMerge` becomes `basis !== null && mergeMode(…) &&
   trustedKitScript(root, basis)`; the behaviour of `pr:merge` and `pr:resolve` does not change.
-- `rolhekContext` fills `kitTrusted` lazily, like `mergeTrusted`; the `Ctx` typedef gets `kitTrusted`.
+- `roleGateContext` fills `kitTrusted` lazily, like `mergeTrusted`; the `Ctx` typedef gets `kitTrusted`.
 - Tests that know the list of kit scripts: the attack corpus (`test/hooks/role-gate-attack-corpus.ts`: `REGELS`, `FRAGMENT` with
   `'(ADR 0102)'`, a base row `node scripts/kit/pr-log.mjs 5`) and the AC-17 table in `test/hooks/role-gate-pr-merge.test.ts`
-  (`SCRIPTS_17`, `KIT_REDENEN`) get `log` added (R-TEST-02: the list of kit scripts grows through ADR 0102).
+  (`SCRIPTS_17`, `KIT_REASONS`) get `log` added (R-TEST-02: the list of kit scripts grows through ADR 0102).
 
 ### Configuration and documents
 
@@ -180,24 +180,24 @@ script imports only `node:` modules and files from `scripts/` and `rails/` (whic
 
 ## Acceptance criteria
 
-- **ci-log/AC-1** — Given the arguments `[]`, `['0']`, `['12', 'x']`, `['abc']` or `['-1']`, when `argumenten` runs,
+- **ci-log/AC-1** — Given the arguments `[]`, `['0']`, `['12', 'x']`, `['abc']` or `['-1']`, when `parseLogArgs` runs,
   it throws `Usage: pnpm pr:log <nummer>`; `['12']` gives `12`. Test: `test/scripts/ci-log-excerpt.test.ts`
 - **ci-log/AC-2** — Given a jobs response with the conclusions `success`, `failure`, `timed_out`, `cancelled` and `null`, when
-  `rodeJobs` runs, only `failure` and `timed_out` remain; given runs with `failure`, `success`, `cancelled` and
-  one with `status` `in_progress`, when `rodeRuns` runs, then the red and the running run, and `bezig` 1. Test:
+  `redJobs` runs, only `failure` and `timed_out` remain; given runs with `failure`, `success`, `cancelled` and
+  one with `status` `in_progress`, when `redRuns` runs, then the red and the running run, and `running` 1. Test:
   `test/scripts/ci-log-excerpt.test.ts`
 - **ci-log/AC-3** — Given a log with timestamps, a BOM and two `##[error]` lines 5 lines apart, when
-  `foutUittreksel` runs, then one block without timestamps and BOM from 15 lines before the first error up to and including
+  `errorExcerpt` runs, then one block without timestamps and BOM from 15 lines before the first error up to and including
   the second; two errors 40 lines apart give two blocks with `…` between them. Test: `test/scripts/ci-log-excerpt.test.ts`
  
-- **ci-log/AC-4** — Given a log with 30 errors far apart, when `foutUittreksel` runs, then exactly 120 lines and
+- **ci-log/AC-4** — Given a log with 30 errors far apart, when `errorExcerpt` runs, then exactly 120 lines and
   after that `… (<n> lines left out)`, with `<n>` the number of omitted lines of the excerpt, `…` lines included; without `##[error]` the last 30 lines. Test:
   `test/scripts/ci-log-excerpt.test.ts`
-- **ci-log/AC-5** — Given two red jobs and a running run, and given no red jobs, when `verslag` runs, then the
+- **ci-log/AC-5** — Given two red jobs and a running run, and given no red jobs, when `report` runs, then the
   verbatim output from "The script" point 8. Test: `test/scripts/ci-log-excerpt.test.ts`
-- **ci-log/AC-6** — Given a fake `Api` with a PR, a red and a running run each with a red job, when `leesPr` runs,
+- **ci-log/AC-6** — Given a fake `Api` with a PR, a red and a running run each with a red job, when `readPr` runs,
   then the report with both jobs and `Still running: 1 run(s)`, and every requested endpoint starts with `repos/<repo>/`; `ghArgs(x)` is
-  exactly `['api', x]`; `maakApi` with an `exec` that throws or returns no JSON, runs with the wrong shape and a head that
+  exactly `['api', x]`; `makeApi` with an `exec` that throws or returns no JSON, runs with the wrong shape and a head that
   is not a sha give `GitHub cannot be read: <endpoint>` (the head: without a further endpoint). Test:
   `test/scripts/ci-log-excerpt.test.ts`
 - **ci-log/AC-7** — Role gate: `pnpm pr:log 12` as main session from the repo root with `kitTrusted` true gives allow, also with
@@ -205,7 +205,7 @@ script imports only `node:` modules and files from `scripts/` and `rails/` (whic
   subagent message; `pnpm pr:log`, `pnpm pr:log 12 --x`, `pnpm pr:log 12 && ls`, `pnpm pr:log 12; ls`,
   `node scripts/kit/pr-log.mjs 12` and `pnpm run pr:log 12` deny with the shape message (main session); `cat scripts/kit/pr-log.mjs`
   and `git add test/scripts/pr-login.ts` not; `pnpm pr:merge 12` with `mergeTrusted` false and `kitTrusted` true stays deny;
-  with `netwerkvormen` `['pnpm pr:log *']` `pnpm pr:log 12 --x` gives exactly one deny, the shape message (`NETWERK_EIGEN_REGEL`).
+  with `netwerkvormen` `['pnpm pr:log *']` `pnpm pr:log 12 --x` gives exactly one deny, the shape message (`NETWORK_OWN_LINE`).
   Test: `test/hooks/role-gate-log-script.test.ts`
 - **ci-log/AC-8** — `trustedKitScript` is no without a base; `trustedMerge` is no with another mode, even if
   `trustedKitScript` is yes. Test: `test/hooks/role-gate-log-script.test.ts`
@@ -243,7 +243,7 @@ script imports only `node:` modules and files from `scripts/` and `rails/` (whic
   `jobLines` runs, then 10 causes and `… (2 more)`, the line cut at 300 characters with `…`, and 6 difference lines. Given 7
   tests with one shared error, then one cause with 5 names and `… (2 more tests)`. Given more than 120 lines, then 120 and
   `… (<n> lines left out)`, with every red script in the first line `red: <scripts>`. Test: `test/scripts/ci-cause.test.ts`
-- **ci-log/AC-15** — Given a red job with a complete cause, when `leesPr` runs, then it prints that cause under the job. Guard
+- **ci-log/AC-15** — Given a red job with a complete cause, when `readPr` runs, then it prints that cause under the job. Guard
   (existing behaviour, lesson #1120): given a failed or cancelled run on an older commit and no red run on the head, then it asks
   only for the runs of the head and reports `No red jobs on <sha>.`. Test: `test/scripts/ci-cause.test.ts`
 

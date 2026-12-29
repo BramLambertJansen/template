@@ -84,7 +84,7 @@ describe('docs-lane/AC-2: one other path makes the lane full', () => {
 });
 
 describe('docs-lane/AC-3: docs/operations/ is never docs-only', () => {
-  const operations = ['docs/operations/agent-doorloop.md', 'docs/operations/deep/er.md', 'docs/operations/x.json'];
+  const operations = ['docs/operations/agent-walkthrough.md', 'docs/operations/deep/er.md', 'docs/operations/x.json'];
 
   test.each(operations)('docs-lane/AC-3 %s alone, next to documents, new and deleted: full', (file) => {
     for (const changes of [

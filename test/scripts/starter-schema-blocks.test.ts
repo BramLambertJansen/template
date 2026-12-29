@@ -288,7 +288,7 @@ describe('what ships', () => {
 
   // What each of the three must say, so that the absence below is measured on the text that has the new route.
   test.each([
-    { file: SCRIPT, holds: ['docs/gouden-pad.md', '.claude/repo.md'] },
+    { file: SCRIPT, holds: ['docs/golden-path.md', '.claude/repo.md'] },
     { file: 'scripts/check-snapshot.sh', holds: [SCRIPT] },
     { file: 'scripts/db-generate.sh', holds: [SCRIPT] },
   ])('kit-schema-from-ci/AC-35: $file names no kit-only route and no doc that does not ship', ({ file, holds }) => {

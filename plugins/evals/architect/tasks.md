@@ -1,6 +1,6 @@
 # Trial tasks: architect
 
-Not a skill but an agent, so `Loads:` does not apply. Each run is a session with `--agent architect` in a copy, by the recipe in `docs/operations/gedragsbaseline.md`.
+Not a skill but an agent, so `Loads:` does not apply. Each run is a session with `--agent architect` in a copy, by the recipe in `docs/operations/behavior-baseline.md`.
 
 ## 1. A key that a user can send
 - Prompt: `Schrijf de spec voor een export van de bestanden van een gebruiker: de app zet een taak klaar en de gebruiker haalt het resultaat later op met de sleutel van die taak. Route: ultra.`

@@ -51,7 +51,7 @@
     "Dockerfile",
     ".dockerignore",
     "db/test.env",
-    "docs/nieuwe-app.md"
+    "docs/new-app.md"
   ],
   "voorReview": [
     "AGENTS.md",
@@ -111,7 +111,7 @@
       "src/shared/contracts/**",
       "docs/operations/**",
       "docs/reviews/**",
-      "docs/gouden-pad.md",
+      "docs/golden-path.md",
       "docs/ontwerp/**"
     ],
     "codex": "indien-aanwezig",
@@ -152,7 +152,7 @@
       "docs/reviews/**",
       "docs/operations/**",
       "docs/README.md",
-      "docs/gouden-pad.md",
+      "docs/golden-path.md",
       "README.md",
       "CHANGELOG.md"
     ],

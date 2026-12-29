@@ -43,9 +43,9 @@ describe('the rule in the agent files', () => {
   });
 });
 
-const CARD = 'docs/operations/recepten.md';
+const CARD = 'docs/operations/recipes.md';
 const SKILL = '.claude/skills/skill-sharpen/SKILL.md';
-const TRIAL = 'docs/operations/st-09-praktijkproef.md';
+const TRIAL = 'docs/operations/st-09-field-trial.md';
 const REPO = 'starter/.claude/repo.md';
 
 const R = {

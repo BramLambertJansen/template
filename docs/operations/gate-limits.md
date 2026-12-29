@@ -1,7 +1,7 @@
 # Limits of the role gate and the hooks
 
 What the role gate refuses and lets through, and what the hooks do not see. The steps of the work itself, also what to do on a refusal:
-[agent workflow](agent-doorloop.md).
+[agent workflow](agent-walkthrough.md).
 
 ## What the role gate refuses and lets through
 
@@ -12,7 +12,7 @@ Other runtimes use their own policy; these settings apply only to Claude Code.
 
 The role gate reserves PR creation and every writing gh command for the main session; subagents get only a
 read list (REST GET via `gh api`) and no GraphQL, not even a read query. For every role the `gh` reads, the PR creation and `gh issue`
-that the [recipe card](recepten.md) replaces are refused with the row to use instead (ADR 0120 point 8, `rails/hooks/lib/replaced-forms.mjs`)
+that the [recipe card](recipes.md) replaces are refused with the row to use instead (ADR 0120 point 8, `rails/hooks/lib/replaced-forms.mjs`)
 (R-ROLE-12 in `docs/framework.md`; the binding list is `test/hooks/role-gate-gh-allowlist.test.ts`). Searching for that text a subagent may do, if every segment is a
 reader with arguments inside the repo (`git grep -n -F -e 'gh pr list' -- docs`; `certainRead` in
 `rails/hooks/lib/role-gate.mjs`, spec rolhek-lezen/AC-18), and the name of a kit script the role gate does not refuse for any role

@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 import { sessionStart } from '../../rails/hooks/lib/workflow.mjs';
 
-const CARD = 'docs/operations/recepten.md';
+const CARD = 'docs/operations/recipes.md';
 const card = readFileSync(CARD, 'utf8');
 
 /** The cells of every table row; `\|` is a pipe inside a cell. */
@@ -92,7 +92,7 @@ describe('toolbox card', () => {
 
 describe('cloud texts for a session without the MCP tool', () => {
   const PLACES = [
-    { file: 'docs/operations/agent-doorloop.md', start: '**In a cloud session**', end: '\n\n' },
+    { file: 'docs/operations/agent-walkthrough.md', start: '**In a cloud session**', end: '\n\n' },
     { file: 'docs/ENVIRONMENT.md', start: '| Open PR |', end: '\n' },
   ];
   test.each(PLACES)(
@@ -109,7 +109,7 @@ describe('cloud texts for a session without the MCP tool', () => {
       expect(tool, part).toBeGreaterThan(-1);
       expect(second, part).toBeGreaterThan(tool);
       expect(part.slice(tool, second)).toMatch(ONLY_WITHOUT_TOOL);
-      expect(part.slice(second)).toContain('recepten.md');
+      expect(part.slice(second)).toContain('recipes.md');
     },
   );
 });
@@ -123,7 +123,7 @@ const LESSON_FORMS =
 const MCP_ALLOWED: readonly (readonly [file: string, part: string])[] = [
   ['docs/ENVIRONMENT.md', 'only in that case (the role gate refuses it otherwise)'],
   ['docs/ENVIRONMENT.md', '`mcp__github__push_files`), skip lefthook'],
-  ['docs/operations/agent-doorloop.md', 'open the PR there with `mcp__github__create_pull_request`'],
+  ['docs/operations/agent-walkthrough.md', 'open the PR there with `mcp__github__create_pull_request`'],
   [CARD, 'Open a PR when the branch changes `scripts/`'],
 ];
 

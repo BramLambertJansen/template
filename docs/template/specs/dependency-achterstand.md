@@ -42,7 +42,7 @@ n/a — no external service of the app; a CI workflow reading the GitHub API is 
 
 ## Copy the shape of
 
-No resource from `docs/gouden-pad.md`. Rail work follows existing shapes:
+No resource from `docs/golden-path.md`. Rail work follows existing shapes:
 
 - `scripts/kit/lesson-check.mjs` — `api()` with `fetch` to `api.github.com`, only `node:` imports, `import.meta.main`
 - `.github/workflows/osv.yml` — weekly job with `permissions: read-all`, runner, `timeout-minutes`, checkout without
@@ -91,7 +91,7 @@ Limit: 7 with label `security`, otherwise 60 with label `major`, otherwise 14. E
   exit code 0 and the green line with the number of update PRs. Test: `test/scripts/dependency-backlog.test.ts`
 - **dependency-achterstand/AC-7** — Given a response that is not 2xx, a `fetch` that throws, a response that is not a
   valid JSON list, a missing `GITHUB_TOKEN` or `GITHUB_REPOSITORY`, or a tenth page with exactly 100
-  elements (more than 10 pages, like `alleComments` in `scripts/kit/lesson-check.mjs`), when the check
+  elements (more than 10 pages, like `allComments` in `scripts/kit/lesson-check.mjs`), when the check
   runs, then it ends with exit code 2 and the error line; it never turns green without data it has read. Test:
   `test/scripts/dependency-backlog.test.ts`
 - **dependency-achterstand/AC-8** — The workflow runs only on `schedule` (Tuesday 06:23 UTC, after the Renovate run of
@@ -121,7 +121,7 @@ Limit: 7 with label `security`, otherwise 60 with label `major`, otherwise 14. E
 - `renovate.json` (other PR): `prConcurrentLimit: 0` and `prHourlyLimit: 0`, so that open majors never hold back another
   update; AC-5 is the safety net.
 - `docs/framework.md` R-SEC-06: the weekly backlog check next to CodeQL and osv-scanner.
-- No required check (R-CI-01): does not run on PRs. `test/scripts/github-ruleset.test.ts` (`NIET_VERPLICHT`) gets the
+- No required check (R-CI-01): does not run on PRs. `test/scripts/github-ruleset.test.ts` (`NOT_MANDATORY`) gets the
   job `dependency-achterstand`, with the reason in the PR (R-TEST-02).
 
 ## Out of scope

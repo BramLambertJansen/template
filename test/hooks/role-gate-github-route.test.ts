@@ -27,7 +27,7 @@ afterEach(() => {
   removeFixtures();
 });
 
-const CARD = 'All GitHub forms: docs/operations/recepten.md.';
+const CARD = 'All GitHub forms: docs/operations/recipes.md.';
 const CREATE = 'pnpm pr:create title.txt body.txt';
 const LOG = 'pnpm pr:log 12';
 const EXISTING = [LOG, 'pnpm pr:snapshot 12', 'pnpm pr:merge 12'];

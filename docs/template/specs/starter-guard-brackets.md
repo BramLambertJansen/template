@@ -29,7 +29,7 @@ n/a — no external service. The hook reads the text of a command or tool call.
 
 ## Copy the shape of
 
-n/a for `docs/gouden-pad.md` — no app code. Shapes in this repository:
+n/a for `docs/golden-path.md` — no app code. Shapes in this repository:
 
 - `starter/hooks/guard.mjs` — `bracketClass`, `globSource`, `pathspecRegex`, `relReason`, `globHitsSecret` and `braceWords`, which change; the refusal in `listWords` for braces that the guard does not read
 - `test/starter/guard-lost-refusals.test.ts` — rows of commands per verdict, with a fake environment
@@ -37,7 +37,7 @@ n/a for `docs/gouden-pad.md` — no app code. Shapes in this repository:
 
 ## Reuse and UX
 
-The only code file is `starter/hooks/guard.mjs`. No new dependency, export, role or rule number; `decide(payload, base)` keeps its signature. Functions: at most 60 lines, 3 parameters, depth 3. The reader of the kit (`globTekstRegex` in `rails/hooks/lib/shell.mjs`) is not imported: an app gets only the exact reader of the kit (spec `guard-one-reader`).
+The only code file is `starter/hooks/guard.mjs`. No new dependency, export, role or rule number; `decide(payload, base)` keeps its signature. Functions: at most 60 lines, 3 parameters, depth 3. The reader of the kit (`globTextRegex` in `rails/hooks/lib/shell.mjs`) is not imported: an app gets only the exact reader of the kit (spec `guard-one-reader`).
 
 ### How a bracket is read
 

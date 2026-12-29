@@ -303,8 +303,8 @@ const QUOTE_CASES: QuoteCase[] = [
   {
     title: 'a path then a quote in one parenthesis, in a skill',
     sourceFile: '.claude/skills/x/SKILL.md',
-    line: 'See (`docs/gouden-pad.md`, "{name}").',
-    targetFile: 'docs/gouden-pad.md',
+    line: 'See (`docs/golden-path.md`, "{name}").',
+    targetFile: 'docs/golden-path.md',
     target: '# Golden path\n\n### {section}\n\ntext\n',
     name: 'Een tweede schil',
     translated: 'A second shell',
@@ -321,8 +321,8 @@ const QUOTE_CASES: QuoteCase[] = [
   {
     title: 'the first cell of a table row',
     sourceFile: 'docs/q.md',
-    line: 'Run "{name}" with `docs/recepten.md`.',
-    targetFile: 'docs/recepten.md',
+    line: 'Run "{name}" with `docs/recipes.md`.',
+    targetFile: 'docs/recipes.md',
     target: '# Recipes\n\n| Recipe | Command |\n|---|---|\n| {section} | `gh issue list` |\n',
     name: 'Leerpunten zoeken',
     translated: 'Finding lessons',
@@ -551,47 +551,47 @@ describe('english-conversion-rulebook/AC-3: quote candidates', () => {
   });
 
   describe('a quote belongs to every target path on its line (the shape of .claude/agents/reviewer.md:22)', () => {
-    const LINE = '# R\n\nRead `docs/s.md:12` and "Padparameters en foutvolgorde" in `docs/gouden-pad.md`.\n';
+    const LINE = '# R\n\nRead `docs/s.md:12` and "Padparameters en foutvolgorde" in `docs/golden-path.md`.\n';
     const GOLDEN = (title: string): string => `# Golden path\n\n## ${title}\n`;
     const S = '# S\n\n## Something else\n';
 
-    test('english-conversion-rulebook/AC-3: translating the quote only is reported once, for docs/gouden-pad.md and not docs/s.md', async () => {
+    test('english-conversion-rulebook/AC-3: translating the quote only is reported once, for docs/golden-path.md and not docs/s.md', async () => {
       const found = await messages({
         base: {
           '.claude/agents/r.md': LINE,
           'docs/s.md': S,
-          'docs/gouden-pad.md': GOLDEN('Padparameters en foutvolgorde'),
+          'docs/golden-path.md': GOLDEN('Padparameters en foutvolgorde'),
         },
         head: {
           '.claude/agents/r.md': LINE.replace('Padparameters en foutvolgorde', 'Path parameters and error order'),
         },
       });
       expect(found).toEqual([
-        sectionHit('.claude/agents/r.md', 3, 'Path parameters and error order', 'docs/gouden-pad.md'),
+        sectionHit('.claude/agents/r.md', 3, 'Path parameters and error order', 'docs/golden-path.md'),
       ]);
     });
 
-    test('english-conversion-rulebook/AC-3: renaming the heading in docs/gouden-pad.md only is reported too', async () => {
+    test('english-conversion-rulebook/AC-3: renaming the heading in docs/golden-path.md only is reported too', async () => {
       const found = await messages({
         base: {
           '.claude/agents/r.md': LINE,
           'docs/s.md': S,
-          'docs/gouden-pad.md': GOLDEN('Padparameters en foutvolgorde'),
+          'docs/golden-path.md': GOLDEN('Padparameters en foutvolgorde'),
         },
-        head: { 'docs/gouden-pad.md': GOLDEN('Path parameters and error order') },
+        head: { 'docs/golden-path.md': GOLDEN('Path parameters and error order') },
       });
       expect(found).toEqual([
-        sectionHit('.claude/agents/r.md', 3, 'Padparameters en foutvolgorde', 'docs/gouden-pad.md'),
+        sectionHit('.claude/agents/r.md', 3, 'Padparameters en foutvolgorde', 'docs/golden-path.md'),
       ]);
     });
 
     test('english-conversion-rulebook/AC-3: a quote that resolves at any one target on its line is not unresolved', async () => {
-      // Both targets exist; the quote resolves only at gouden-pad.md. Renaming a section of docs/s.md changes nothing.
+      // Both targets exist; the quote resolves only at golden-path.md. Renaming a section of docs/s.md changes nothing.
       const found = await messages({
         base: {
           '.claude/agents/r.md': LINE,
           'docs/s.md': S,
-          'docs/gouden-pad.md': GOLDEN('Padparameters en foutvolgorde'),
+          'docs/golden-path.md': GOLDEN('Padparameters en foutvolgorde'),
         },
         head: { 'docs/s.md': '# S\n\n## Renamed\n' },
       });
@@ -610,13 +610,13 @@ const SRC = (...lines: string[]): string => `# A\n\n${lines.join('\n\n')}\n`;
 describe('english-conversion-rulebook/AC-4: relative verdicts', () => {
   test('english-conversion-rulebook/AC-4: a base that is already broken stays green, also with a new quote naming no section', async () => {
     const base = {
-      'docs/gouden-pad.md': '# Golden path\n\n## Something\n',
+      'docs/golden-path.md': '# Golden path\n\n## Something\n',
       'docs/a.md':
-        '# A\n\nSee "Nieuwe resource" in `docs/gouden-pad.md`.\n\nSee [x](gouden-pad.md#no-such-fragment).\n',
+        '# A\n\nSee "Nieuwe resource" in `docs/golden-path.md`.\n\nSee [x](golden-path.md#no-such-fragment).\n',
       'docs/other.md': '# O\n\n',
     };
     const head = {
-      'docs/other.md': '# O\n\nAlso "Nobody home" in `docs/gouden-pad.md`.\n',
+      'docs/other.md': '# O\n\nAlso "Nobody home" in `docs/golden-path.md`.\n',
     };
     expect(await messages({ base, head })).toEqual([]);
   });

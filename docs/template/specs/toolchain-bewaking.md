@@ -46,12 +46,12 @@ the token of the workflow, as rail work (see Roles and who sees what).
 
 ## Copy the shape of
 
-No resource from `docs/gouden-pad.md`. Rail work follows existing shapes:
+No resource from `docs/golden-path.md`. Rail work follows existing shapes:
 
 - `scripts/kit/dependency-backlog.mjs`: a pure assessment with `nu` as input, an API layer with an injectable
   `fetch`, exit codes 0/1/2 and only `node:` and relative imports.
 - `scripts/kit/lesson-check.mjs`: writing an issue with the token of the workflow.
-- `.github/workflows/dependency-achterstand.yml`: a weekly job with `concurrency`, checkout without credentials and mise
+- `.github/workflows/dependency-backlog.yml`: a weekly job with `concurrency`, checkout without credentials and mise
   for node.
 - `test/rails/dependency-backlog-workflow.test.ts`: workflow checks on text.
 
@@ -272,7 +272,7 @@ On an error one of these lines follows:
   - The workflow stays read-only (`permissions: read-all`; `check-runs` falls under it).
 - **`docs/framework.md` §3:** the line "Enforced by" names `pnpm check:toolchain` and the workflow `toolchain`
   (R-PROV-04).
-- **`test/scripts/github-ruleset.test.ts`:** `NIET_VERPLICHT` gets the job `toolchain`, because it does not run on a PR
+- **`test/scripts/github-ruleset.test.ts`:** `NOT_MANDATORY` gets the job `toolchain`, because it does not run on a PR
   (R-CI-01). The reason is in the PR (R-TEST-02).
 - **`package.json`:** the script `check:toolchain`.
 - **`.github/workflows/toolchain.yml`:** new, protected path.

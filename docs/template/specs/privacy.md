@@ -141,7 +141,7 @@ No new error code and no new permission: `OWN_ACCOUNT` and `LAST_ADMIN` (`src/co
   eraser, in the same `tx`.
   No external call; objects in storage disappear via `app.file_deletions` and the job of file storage part C.
 
-Error order: that of the kit (`src/core/api/http/create-app.ts:165`, `docs/gouden-pad.md:66`): CSRF (`CSRF_REJECTED`) → session
+Error order: that of the kit (`src/core/api/http/create-app.ts:165`, `docs/golden-path.md:66`): CSRF (`CSRF_REJECTED`) → session
 (`UNAUTHENTICATED`) → rate limit (`RATE_LIMITED`) → input (`VALIDATION`) → permission (`FORBIDDEN`) → MFA (`MFA_REQUIRED`) →
 database (`FORBIDDEN` when the actor was deleted or lost its admin role while waiting for the lock, `NOT_FOUND`,
 `OWN_ACCOUNT`, `LAST_ADMIN`). `:id` is validated in `withUser`, after the rate limit, before the role check:
@@ -338,7 +338,7 @@ n/a — no external service.
 - Rulebook: the build PR of part B puts the access requirement back as R-PRIV-04 (R-PRIV-01 is deleted and not reused), that of part C the grants of `app_definer` back in
   R-DB-14 (R-DOC-10; now in the roadmap under ST-05). R-PRIV-02 already exists and matches part C.
 - Core: `src/core/api/privacy/`, `createApp` and the route kit (`ctx.privacy`); kit component `DownloadJsonButton` with catalog.
-- Docs: usage doc in `docs/gouden-pad.md` (registering an exporter and eraser), runbook line in
+- Docs: usage doc in `docs/golden-path.md` (registering an exporter and eraser), runbook line in
   `docs/operations/privacyregister.md`, changelog fragment (an app gets `privacy` in `createApp`).
 - File storage: `files/AC-28` names `app.delete_account`; with part C that AC is also proven via this route.
 - Second check after the lock (AC-20): a new migration with `create or replace function app.delete_account` (`check:migrations`,
@@ -350,7 +350,7 @@ n/a — no external service.
     `check:migrations`, `check:secdef`, `check:snapshot`. `db/tests/invariants.sql` and `scripts/kit/kit-names.json` stay (that list never grows).
   - Code: `exportCore` and `exportOutput` in `src/core/shared/account/contracts.ts`, `createExportRoute` in `src/core/api/account/own-account.ts`,
     `src/api/privacy.ts`, the comment in `src/api/app.ts`. The web needs no change: `loadExport` saves the answer without reading a field.
-  - Docs: R-PRIV-04 in `docs/framework.md`, `.claude/rules/api.md`, `docs/gouden-pad.md` and `starter/docs/gouden-pad.md` ("Own data in the export and
+  - Docs: R-PRIV-04 in `docs/framework.md`, `.claude/rules/api.md`, `docs/golden-path.md` and `starter/docs/golden-path.md` ("Own data in the export and
     on deletion") take `core`, `files` and `app.kit_export_me()`; the box of the remaining contract names in `docs/english-conversion.md` is ticked
     for the export, and a new open box "drop `app.export_me()` (spec privacy, OV-10)" stays until the contract PR.
   - Existing tests that change, names and one row more in two lists, no assertion weaker (R-TEST-02): `test/api/me-export.int.test.ts` and `e2e/me-export.spec.ts` (their schema of

@@ -73,7 +73,7 @@ Feature places:
 - `src/core/web/ui/empty-state.test.tsx` — shape of a unit test for a kit component.
 - `src/web/features/design-system/ui-basics-examples.tsx` — examples per component and variant on `/design-system`.
 - `src/web/features/design-system/example-targets.ts` — location and explanation per kit part in the catalog.
-- `src/core/web/account/accounts/accounts-page.tsx` — golden path (`docs/gouden-pad.md`, screen); is itself adjusted here.
+- `src/core/web/account/accounts/accounts-page.tsx` — golden path (`docs/golden-path.md`, screen); is itself adjusted here.
 
 ## Acceptance criteria
 

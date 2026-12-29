@@ -39,7 +39,7 @@ n/a — no external service; the script reads local files only.
 
 ## Copy the shape of
 
-n/a — no app code, so no path from `docs/gouden-pad.md` applies; the change extends `scripts/kit/metrics-tokens.mjs` in its
+n/a — no app code, so no path from `docs/golden-path.md` applies; the change extends `scripts/kit/metrics-tokens.mjs` in its
 own style (`countUsage`, `report`, `render`, `--json`), as `context-mix` did.
 
 ## Reuse and UX

@@ -300,7 +300,7 @@ describe('the texts of an app', () => {
   });
 
   test('app-landing-floor/AC-15: the golden path says who lands the security lists', () => {
-    expect(doc('gouden-pad.md')).toContain(
+    expect(doc('golden-path.md')).toContain(
       'the kit files in `db/tests` are not edited. The owner lands every change in `db/tests/app/` and `test/security/app/`.',
     );
   });

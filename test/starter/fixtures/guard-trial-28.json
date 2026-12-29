@@ -5,7 +5,7 @@
   },
   {
     "planned": "pass",
-    "command": "sed -n 45,140p .claude/repo.md; cat docs/gouden-pad.md | cut -c1-1500"
+    "command": "sed -n 45,140p .claude/repo.md; cat docs/golden-path.md | cut -c1-1500"
   },
   {
     "planned": "ask",

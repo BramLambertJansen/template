@@ -158,7 +158,7 @@ export function deriveDevOverlay(source) {
         'copy .env.example to .env.local and change the port everywhere it occurs`',
       ],
       ['sudo systemctl start docker; then scripts/doctor.sh', 'sudo systemctl start docker; then run pnpm dev again'],
-      ['logs postgres; see docs/nieuwe-app.md, problem table', 'logs postgres shows why the stack did not start'],
+      ['logs postgres; see docs/new-app.md, problem table', 'logs postgres shows why the stack did not start'],
     ],
     'scripts/dev.mjs',
   );
@@ -302,7 +302,7 @@ export function deriveDbGenerateOverlay(source) {
       [
         '(the runner needs it). In a cloud session: commit and push the" \\\n' +
           '    "migration, wait for the red gate:slow (check:snapshot) and then run pnpm pr:snapshot <nr> (or pnpm db:generate --van-pr <nr>)" \\\n' +
-          '    "(docs/operations/agent-doorloop.md, \\"Migratie in de cloud\\")." >&2',
+          '    "(docs/operations/agent-walkthrough.md, \\"Migratie in de cloud\\")." >&2',
         '(the runner needs it). Start docker and run pnpm db:generate again. Without docker: commit and push the ' +
           'migration, open the PR, wait until check:snapshot is red and run pnpm schema:from-ci." >&2',
       ],
@@ -364,12 +364,12 @@ export function deriveCheckSnapshotOverlay(source) {
       [' (spec template-update, AC-7)', ''],
       [' (lesson #810)', ''],
       [
-        'kit_case="if it comes from a template release, hold the update back (leave the PR open) until that cause has a fix that can be carried out (docs/nieuwe-app.md, error table)"',
+        'kit_case="if it comes from a template release, hold the update back (leave the PR open) until that cause has a fix that can be carried out (docs/new-app.md, error table)"',
         'kit_case="if this PR brings a migration of the kit, also when the one that fails is your own and already on main, the update ' +
           'waits for the kit: leave the PR open and report it as a kit lesson. Nobody edits a migration of the kit or gives it a new timestamp"',
       ],
       [
-        'herstel="record the intended end result in a new migration (docs/nieuwe-app.md, \\"Een template-update binnenhalen\\")"',
+        'herstel="record the intended end result in a new migration (docs/new-app.md, \\"Een template-update binnenhalen\\")"',
         'herstel="give an older migration of your own, not on main yet, a newer timestamp; $kit_case"',
       ],
       [

@@ -18,11 +18,11 @@ const changed = (...paden: string[]) => ({ changed: paden, existing: paden, adde
 // gate:fast when a change steers every check.
 describe('gate:push plan', () => {
   test('a source and a doc change: format both, lint only the source', () => {
-    expect(plan(changed('src/api/server.ts', 'docs/gouden-pad.md'), NONE)).toStrictEqual({
+    expect(plan(changed('src/api/server.ts', 'docs/golden-path.md'), NONE)).toStrictEqual({
       complete: false,
-      format: ['src/api/server.ts', 'docs/gouden-pad.md'],
+      format: ['src/api/server.ts', 'docs/golden-path.md'],
       lint: ['src/api/server.ts'],
-      related: ['src/api/server.ts', 'docs/gouden-pad.md'],
+      related: ['src/api/server.ts', 'docs/golden-path.md'],
     });
   });
 

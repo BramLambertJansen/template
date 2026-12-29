@@ -35,10 +35,10 @@ n/a — no routes.
 
 ## Copy the shape of
 
-n/a — no app code, so no path from `docs/gouden-pad.md` applies. The script follows the kit scripts it builds on:
+n/a — no app code, so no path from `docs/golden-path.md` applies. The script follows the kit scripts it builds on:
 
 - `scripts/kit/friction.mjs` — a pure function over the metrics directory for one branch, a separate text function, the
-  option parsing (`--branch`, `--help`, one stderr line and exit 1 on a usage error) and `frictieTekst` as the friction
+  option parsing (`--branch`, `--help`, one stderr line and exit 1 on a usage error) and `frictionText` as the friction
   part of the block
 - `scripts/kit/metrics-tokens.mjs` — `collect`, `report` and the per-model table of spec `tokens-per-model`
 - `scripts/kit/metrics.mjs` — the session windows and the `gh run list` call behind `ci-rondes` of `pnpm metrics --branch`
@@ -69,13 +69,13 @@ Definitions.
 
 Criteria.
 
-- **retro/AC-1** — `scripts/kit/metrics.mjs` exports `sessieVensters(dir, branch)` (the branch sessions with their window,
+- **retro/AC-1** — `scripts/kit/metrics.mjs` exports `sessionWindows(dir, branch)` (the branch sessions with their window,
   as a Map in code-unit order of the session id) and `ghRuns(env)` (per branch its runs with their `createdAt` time and head SHA,
   or null on a gh error, timeout or invalid output; `ghCi` uses it too). `collect(dir, sessions)` in `scripts/kit/metrics-tokens.mjs` takes an
   optional set of session ids and then counts only the transcripts in `dir` whose name is such an id plus `.jsonl` (a
   filter over the existing file list) and their `subagents/`; without the set it counts every transcript as today.
-  `retro({ metingDir, transcriptDir, branch, runs, skills })` (`skills`: AC-9, default none) in `scripts/kit/retro.mjs` returns the branch sessions, the
-  report of `collect` over them, the friction record of `frictie(metingDir, branch)` and the CI rounds. Given one metrics
+  `retro({ measurementDir, transcriptDir, branch, runs, skills })` (`skills`: AC-9, default none) in `scripts/kit/retro.mjs` returns the branch sessions, the
+  report of `collect` over them, the friction record of `frictie(measurementDir, branch)` and the CI rounds. Given one metrics
   file with, in this line order, session `s1` only on the branch, `S9` on the branch and on another branch, `s3` only on
   another branch, `s4` on the branch without a transcript and `s5` with only a `Refusal` line on the branch, and
   transcripts for `s1`, `S9` (repeating one message id of `s1`), `s3` and `s5`, plus a reviewer subagent of `s1`, then the
@@ -85,9 +85,9 @@ Criteria.
 - **retro/AC-2** — Given an injected `runs` and two branch sessions with distinct times whose windows overlap, a run
   inside the overlap counts once, a run inside only one window counts once, and a run outside every window does not count
   (expected 2); three runs of one head SHA over two windows are one round, and each run without a head SHA is one; for one
-  session the number equals `ci-rondes` of `pnpm metrics --branch` (both use `ciRondes` of `scripts/kit/metrics.mjs`); given `runs` returning null, then `unknown`; given no branch session, then `unknown`. Test:
+  session the number equals `ci-rondes` of `pnpm metrics --branch` (both use `countCiRounds` of `scripts/kit/metrics.mjs`); given `runs` returning null, then `unknown`; given no branch session, then `unknown`. Test:
   `test/scripts/retro.test.ts`
-- **retro/AC-3** — `retroTekst(result, branch)` prints exactly this block, in this order (Test: `test/scripts/retro.test.ts`):
+- **retro/AC-3** — `retroText(result, branch)` prints exactly this block, in this order (Test: `test/scripts/retro.test.ts`):
 
   ````text
   ## Retro
@@ -134,9 +134,9 @@ Criteria.
 - **retro/AC-4** — The command parses as `friction.mjs`: `--branch <name>` picks the branch (an empty value or one that
   starts with `-` is a usage error), otherwise the current branch (`branch(repoRoot(cwd))` of
   `rails/hooks/lib/metrics.mjs`); `--transcripts <dir>` picks the transcript directory with the same value rule, otherwise
-  `defaultDirectory(repoRoot(cwd) ?? cwd)` of `metrics-tokens.mjs`; the metrics directory is `opslagmap(cwd, env)` (so
+  `defaultDirectory(repoRoot(cwd) ?? cwd)` of `metrics-tokens.mjs`; the metrics directory is `storageDir(cwd, env)` (so
   `METING_DIR` works; null gives zero sessions and exit 0); the CI rounds use `ghRuns(process.env)` (so `METING_GH`
-  works). A metrics variable set under both its Dutch and English name exits 1 with the error of `omgevingFouten`, as
+  works). A metrics variable set under both its Dutch and English name exits 1 with the error of `envErrors`, as
   `pnpm metrics` does. `--help` prints a short explanation: what each number is; that whole branch sessions count (also
   work before the branch and on other branches); that a session started in another checkout has its transcripts under
   another project directory and then adds no tokens; that the refusals are role-gate refusals and candidates only
@@ -152,7 +152,7 @@ Criteria.
 - **retro/AC-6** — Changed by deliver/AC-9: the step after green in `.claude/skills/deliver/pull-request.md` names
   `node scripts/kit/retro.mjs --branch <branch>` and says its output goes under `## Retro` in the PR description, with every
   `[fill in]` replaced by an answer (AC-14);
-  `docs/operations/agent-doorloop.md` ("Metingen lezen") names the command, what it reads and that whole branch sessions
+  `docs/operations/agent-walkthrough.md` ("Metingen lezen") names the command, what it reads and that whole branch sessions
   count. Test: `test/scripts/retro.test.ts`
 - **retro/AC-7** — Events without a session id do not count as a measurement (lesson #1622). The hooks write them to
   `onbekend.jsonl`; Claude Code always gives a session id, so they come from a test or a call by hand. `sessionFiles(dir)`
@@ -170,7 +170,7 @@ Criteria.
 
 The form, the signals and the lesson step (ticket 69). **risk**: the tester writes the test before the build.
 
-- **retro/AC-9** — `retroTekst` ends with the form "Form" of Reuse and UX, verbatim, after the numbers. The two values the script knows are
+- **retro/AC-9** — `retroText` ends with the form "Form" of Reuse and UX, verbatim, after the numbers. The two values the script knows are
   filled in. `Green on the first CI run of the branch` is `yes` when, of the runs in the session windows, all runs of the head SHA with the earliest
   `createdAt` have conclusion `success`, `skipped` or `neutral` and `run_attempt` 1; `no` when one of them has `failure`, `timed_out` or `startup_failure` and all have
   `run_attempt` 1; in every other case `[fill in]`: null runs, no session, no SHA, a run still going or cancelled, a `run_attempt` that is above 1 or missing (a
@@ -223,7 +223,7 @@ The form, the signals and the lesson step (ticket 69). **risk**: the tester writ
   comment of Reuse and UX; it repeats no question of the form. The lines under `## Lesson` do not change here (ticket 74 does). Test: `test/rails/deliver-lesson-step.test.ts`
 - **retro/AC-16** — The texts "Rulebook", "Docs" and "Starter" of Reuse and UX stand in their files: R-WORK-13 and R-PRIN-12 name `0127`; the Retro row of
   `docs/how-it-works.md` and the line in `starter/AGENTS.md` name the four questions in the order of AC-9; the starter line is at most three lines and names no
-  `signal-search`; `docs/operations/leerpunten-voorsorteren.md` has the section `## Learning loop` outside `## Prompt`; the recipe card has the row
+  `signal-search`; `docs/operations/presorting-lessons.md` has the section `## Learning loop` outside `## Prompt`; the recipe card has the row
   for the search. Test: `test/docs/retro-docs.test.ts`
 
 Edge cases (covered by the ACs above):
@@ -294,9 +294,9 @@ much shorter or faster with equal behaviour. Keep each as a `- signal:` line in 
   A lesson when `node scripts/kit/signal-search.mjs <name>` prints a hit, or at once: a gap in a protection, a risk of data loss, an app that
   cannot go on without a workaround, a missing extension point, `--take-kit`, a skill proposal. A failed search is "not searched", not "no hits".
 - **Does it exist?** Before filing, and also with nothing to file, search the open lessons of `template.repository` with keywords from the touched paths and
-  rules: "Search lessons" in `docs/operations/recepten.md`, which has every form below. No match: "no open lesson touched".
+  rules: "Search lessons" in `docs/operations/recipes.md`, which has every form below. No match: "no open lesson touched".
 - **Which outcome?** New: `pnpm issue:lesson create <title-file> <body-file>`, title `Lesson: <kind>: <one sentence>`, body in the form of
-  `.github/ISSUE_TEMPLATE/leerpunt.yml` with the signal line under `### Source`; report only the issue number (#<nr>), not the text. Lesson solved in this PR: `Closes #<nr>`
+  `.github/ISSUE_TEMPLATE/lesson.yml` with the signal line under `### Source`; report only the issue number (#<nr>), not the text. Lesson solved in this PR: `Closes #<nr>`
   and `## Lesson` as in the PR template (in an app `deels`); without evidence only a comment, no closing. `deels`: a comment `deels: <done>; open: <left>` with the PR, if needed
   the body shortened to what remains. `zelfde les opnieuw`: a comment with the new reproduction, no new issue. `opgelost op main` (fixed there without
   `Closes`): `close-resolved`; without a valid reference `deels`. A duplicate: `close-duplicate`. A solved lesson that came back: a new one, and a fix in another form than one more rule of the same kind.
@@ -331,11 +331,11 @@ came back counts as a trigger (R-PRIN-08), a one-off stays in the PR; in an app 
 - `docs/how-it-works.md`, row Retro: `The end of every PR, also one that never lands. First: was the ticket needed. Then four questions, each with evidence or
   "nothing": the agents, the way of working, the use of subagents, the interaction with the owner. scripts/kit/retro.mjs prints the numbers and the form; step 8 of opleveren decides what becomes a
   lesson`. Row Lesson: `what went wrong` becomes `what went wrong twice, or once when it is serious (ADR 0127)`. Row Learning loop: a link to the section below.
-- `docs/operations/leerpunten-voorsorteren.md`, last section `## Learning loop`: it points to the skill `skill-sharpen`, which does the grouping since ticket 87, and keeps the
+- `docs/operations/presorting-lessons.md`, last section `## Learning loop`: it points to the skill `skill-sharpen`, which does the grouping since ticket 87, and keeps the
   rule: `What came back at least twice becomes a change in the lowest form that holds, in this order: remove, check, skill, agent text.` and `This is not part of the weekly routine above.`
-- `docs/operations/recepten.md`, new row after "View a lesson": `Search a signal name in merged PRs and open lessons (main session, developer)`, the command, what it prints, `exit 1 or 2: not a full search`; the row create names the form (title `Lesson: <kind>: <one sentence>`, body as in `.github/ISSUE_TEMPLATE/leerpunt.yml`); the rows create and update add
+- `docs/operations/recipes.md`, new row after "View a lesson": `Search a signal name in merged PRs and open lessons (main session, developer)`, the command, what it prints, `exit 1 or 2: not a full search`; the row create names the form (title `Lesson: <kind>: <one sentence>`, body as in `.github/ISSUE_TEMPLATE/lesson.yml`); the rows create and update add
   `refuses a title or body that does not follow the lesson form and names what is missing`.
-- `docs/operations/agent-doorloop.md`, "Metingen lezen", the `retro.mjs` paragraph: the form and the `Not measured:` lines in one sentence.
+- `docs/operations/agent-walkthrough.md`, "Metingen lezen", the `retro.mjs` paragraph: the form and the `Not measured:` lines in one sentence.
 
 **Starter** (AC-16), `starter/AGENTS.md`, last line of "Working agreements": `- Every PR ends with ## Retro: was it needed; then one line each, with evidence (a number, file:line or a
 PR) or "nothing": the agents, the way of working, the use of subagents, the interaction with the owner. Say what was not measured. A weakness that opens a running app or its data goes to the owner directly, never in a PR or issue, also not as a gap in a protection.`
@@ -349,7 +349,7 @@ n/a — no database; reads the local metrics log and transcripts only.
 ## Also affects
 
 - `scripts/kit/metrics-tokens.mjs` (`collect` with an optional session set, exported `modelTable` and `mega`, header
-  comment); `scripts/kit/metrics.mjs` (`sessieVensters`, `ghRuns`, `ciRondes`, the `import.meta.main` guard).
+  comment); `scripts/kit/metrics.mjs` (`sessionWindows`, `ghRuns`, `countCiRounds`, the `import.meta.main` guard).
 - Cost (23 December 2026): `scripts/kit/token-cost.mjs`, `HELP` of `scripts/kit/retro.mjs` and the exact blocks in
   `test/scripts/retro.test.ts`. Step 8 of `opleveren` lists the parts of the block without the cost; that text stays, it needs
   no other step.
@@ -358,34 +358,34 @@ n/a — no database; reads the local metrics log and transcripts only.
   given 19 December 2026; the owner lands the PR). Adding `Bash(node scripts/kit/retro.mjs *)` to the skill's
   `allowed-tools` widens a permission; auto mode refused that edit, so it is a follow-up for the owner, not part of this
   spec (without it, step 8 asks before it runs the command).
-- `docs/operations/agent-doorloop.md`, "Metingen lezen"; a changelog fragment in `docs/template-changelog.d/`.
+- `docs/operations/agent-walkthrough.md`, "Metingen lezen"; a changelog fragment in `docs/template-changelog.d/`.
 
 For ticket 69:
 
-- `scripts/kit/retro.mjs`; `scripts/kit/metrics.mjs` (the type `CiRun` gets the `conclusie` that `runs` already returns, and `runAttempt`); `scripts/kit/ci-runs.mjs` (AC-9; `metrics-trend.mjs` shares it and ignores the field); `scripts/kit/signal-search.mjs`; `scripts/kit/issue-lesson.mjs` (issue-leerpunt/AC-11, and the shared
+- `scripts/kit/retro.mjs`; `scripts/kit/metrics.mjs` (the type `CiRun` gets the `conclusion` that `runs` already returns, and `runAttempt`); `scripts/kit/ci-runs.mjs` (AC-9; `metrics-trend.mjs` shares it and ignores the field); `scripts/kit/signal-search.mjs`; `scripts/kit/issue-lesson.mjs` (issue-leerpunt/AC-11, and the shared
   reader of `template.repository`). `test/support/github-route-stub.ts` answers only `repos/…` and `user`: add `search/issues`, keyed on `q`.
 - `.kit/starter.json`: no new entry. `signal-search.mjs` and the new tests do not go to the starter (the list `files` is opt-in), and the class patterns `scripts/**`,
-  `test/rails/**` and `test/scripts/**` already cover them; `test/scripts/starter-manifest.test.ts` proves it. `.kit/parser-keywords.json`: `leerpunt` in `signal-search.mjs`, `Leerpunt: ` and `leerpunt.yml` in
-  `issue-lesson.mjs`, `conclusie` in `retro.mjs`, as far as `check:language` asks.
+  `test/rails/**` and `test/scripts/**` already cover them; `test/scripts/starter-manifest.test.ts` proves it. `.kit/parser-keywords.json`: `leerpunt` in `signal-search.mjs`, `Leerpunt: ` and `lesson.yml` in
+  `issue-lesson.mjs`, `conclusion` in `retro.mjs`, as far as `check:language` asks.
 - Changelog fragment, kind `gewijzigd`. The PR lists R-WORK-13 and R-PRIN-12 as changed rules, and a `Factory-growth:` line when `pnpm check:budget` asks for it.
 - `rails/hooks/lib/replaced-forms.mjs`: only the sentence of the unknown-task row, equal to the card (spec github-route), changes: a missing recipe is a signal line, no lesson. No decision of the role gate changes.
 - Not touched: `.claude/gates.json`, `package.json`, `allowed-tools` of the skill, `starter/.claude/settings.json`.
-- OV-4, together in one commit: `.claude/settings.json` (`excludedCommands`, not `allow`; the main session edits it with the owner's approval); `test/rails/claude-sandbox-workflow.test.ts` (`CLOUDROUTE`) with
-  `test/rails/fixtures/claude-sandbox-workflow/boundaries.json`; `test/rails/excluded-commands.test.ts` (`GEEN_SCRIPT`: exactly these two more, because they are no pnpm script; a broader `node` pattern stays a finding); `docs/ENVIRONMENT.md` (the two
+- OV-4, together in one commit: `.claude/settings.json` (`excludedCommands`, not `allow`; the main session edits it with the owner's approval); `test/rails/claude-sandbox-workflow.test.ts` (`CLOUD_ROUTE`) with
+  `test/rails/fixtures/claude-sandbox-workflow/boundaries.json`; `test/rails/excluded-commands.test.ts` (`NO_SCRIPT`: exactly these two more, because they are no pnpm script; a broader `node` pattern stays a finding); `docs/ENVIRONMENT.md` (the two
   lists of what runs outside the sandbox, and the network form for both). The `Revised:` line on ADR 0061 stands in this change.
 
 Where each removed rule of step 8 lives (the PR copies this table):
 
 | Removed from step 8 | Lives in, or why it may go |
 |---|---|
-| Title form, the eight headings, kinds, places, `Metrics:`/`Takeover:`/`Fallback:` | step 8 and the card row name the title form and the path; the rest in `.github/ISSUE_TEMPLATE/leerpunt.yml`; `issue:lesson` refuses and names what is wrong (issue-leerpunt/AC-11) |
+| Title form, the eight headings, kinds, places, `Metrics:`/`Takeover:`/`Fallback:` | step 8 and the card row name the title form and the path; the rest in `.github/ISSUE_TEMPLATE/lesson.yml`; `issue:lesson` refuses and names what is wrong (issue-leerpunt/AC-11) |
 | "Search lessons" is not the whole list; the same form everywhere | the card row; its column Cloud says "same" |
 | Forms of comment, update, close-duplicate, close-resolved; the comments they post; the reference forms | five rows of the card; usage line of the script |
 | Target check, account check, "reference must be valid" | the script refuses (issue-leerpunt/AC-4 to AC-6); card rows |
 | Main session only; the role gate refuses `gh issue` and MCP issue tools; which repository | R-WORK-13, R-SEC-09, R-ROLE-12, the refusal itself; card rows |
 | The script sets only the label `leerpunt`; report a missing label | issue-leerpunt/AC-3; a missing label gives a GitHub error, exit 2; the label exists |
 | Files under `.pr-text/<name>.md` | the card row and the refusal `put it in .pr-text/` |
-| The evidence lines of `## Lesson`, `### Scenario`, "the owner merges" | the comment in the PR template; R-WORK-13; `docs/operations/gedragsbaseline.md` |
+| The evidence lines of `## Lesson`, `### Scenario`, "the owner merges" | the comment in the PR template; R-WORK-13; `docs/operations/behavior-baseline.md` |
 | "Search already belongs before opening the PR" | CI loop step 1, unchanged |
 | Triage and pickup are for the owner | R-WORK-13 |
 
@@ -397,17 +397,17 @@ Existing tests that pin changed text. An assertion moves, it does not disappear;
 | `test/scripts/retro-signals.test.ts` | the case with only zeros | place of the `Signals:` line in a measured block |
 | `test/rails/deliver-skill-text.test.ts` | leerlus-bewijs/AC-8: "same locally and in the cloud", "refuses gh issue …", the two evidence lines leave the skill | the same on the card rows, R-SEC-09 and the PR template; leerlus/AC-3, AC-11 and agent-recepten/AC-8 stay green unchanged |
 | `test/rails/lesson-update-docs.test.ts` | leerlus-bewijs/AC-14, AC-17, AC-18: forms, target check, posted comments, reference forms, label rule read the card (and R-WORK-13) instead of step 8 | in step 8: the search before filing, the four outcomes, `Closes #`, `## Lesson`, "no open lesson touched", `deels` without a valid reference, what is for the owner; no `gh issue` or `mcp__github__` |
-| `test/rails/learning-loop-revised.test.ts` | the three rationale parts, the order Proposed place → Rationale and `evidence metrics:` read `leerpunt.yml` and the PR template | step 8 names ADR 0081, `Remove or simplify` and both halves of the signal |
-| `test/rails/lesson-template.test.ts` | leerlus/AC-3: no CLI block in the skill to compare | the labels in order against `leerpunt.yml` (stays); no `### Kind` in the skill; issue-leerpunt/AC-11 |
+| `test/rails/learning-loop-revised.test.ts` | the three rationale parts, the order Proposed place → Rationale and `evidence metrics:` read `lesson.yml` and the PR template | step 8 names ADR 0081, `Remove or simplify` and both halves of the signal |
+| `test/rails/lesson-template.test.ts` | leerlus/AC-3: no CLI block in the skill to compare | the labels in order against `lesson.yml` (stays); no `### Kind` in the skill; issue-leerpunt/AC-11 |
 | `test/rails/behavior-baseline.test.ts` | gedragsbaseline/AC-7: line forms, scenario heading and recipe path only in the PR template | the absence check on both texts. Ticket 74 changes the baseline line and lands first: take its form over |
 | `test/rails/leerpunt-bewijs-weg.test.ts` (withdrawn) | AC-5: `evidence <test path>` no longer in step 8 | `## Lesson` in step 8, both in the PR template; no `leerpunt-bewijs` |
-| `test/scripts/issue-lesson.test.ts` | the fixture's title and body follow the form; its trusted base holds `leerpunt.yml` | every existing outcome |
+| `test/scripts/issue-lesson.test.ts` | the fixture's title and body follow the form; its trusted base holds `lesson.yml` | every existing outcome |
 | `test/rails/metrics-overview.test.ts`, `test/scripts/github-route-rest-reads.test.ts` | the exact `--jq` of the runs read gets `run_attempt` (AC-9) | the whole query, with that field |
 
 Read these too, expected green unchanged: `test/rails/deliver-lesson-notice.test.ts`, `test/docs/issue-lesson-deliver-docs.test.ts`, `test/docs/rulebook-english.test.ts` (withdrawn) (with the empty verbatim list of
 `opleveren` in `test/scripts/fixtures/english-conversion/rulebook/verbatim/` (withdrawn)), `test/rails/metrics-steer.test.ts`, `test/docs/github-route-docs.test.ts`, `test/scripts/facts-recipes.test.ts`,
 `test/scripts/english-strings-z.test.ts` (withdrawn) (the PR template against its base), `test/rails/spec-and-build.test.ts`, `test/rails/signal-answers-docs.test.ts`, `test/rails/intake-skill.test.ts`, `test/rails/intake-docs.test.ts`,
-`test/docs/english-docs-operations-p.test.ts` (withdrawn) (`leerpunten-voorsorteren.md`), `test/scripts/code-map-repo.test.ts` (`starter/AGENTS.md`), `test/rails/budget.test.ts`.
+`test/docs/english-docs-operations-p.test.ts` (withdrawn) (`presorting-lessons.md`), `test/scripts/code-map-repo.test.ts` (`starter/AGENTS.md`), `test/rails/budget.test.ts`.
 The ACs in the specs `leerlus`, `leerlus-bewijs`, `leerlus-herzien`, `gedragsbaseline` and `leerpunt-bewijs-weg` that pinned step 8 carry a line "Changed by retro/AC-14".
 
 ## Open questions

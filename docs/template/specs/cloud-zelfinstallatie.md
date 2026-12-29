@@ -36,7 +36,7 @@ F4 and F14 contradict F5; see M2. F13 shows that `~/.bashrc` does not reach hook
 | F6 | Without Node 26 the script aborts at the fallback for node (`nodejs.org` gave 403 there; that host is on the Trusted list, see D7). One refused download stops everything. | `bash scripts/cloud-setup.sh`, exit 22 after 1 min 8 s (including `apt-get update`) |
 | F7 | With Node 26.11.1 present the whole script succeeds: `mise install` fails on the GitHub API (403), the fallback provides pnpm, dbmate, betterleaks and osv-scanner, then `pnpm install` (18.1 s), lefthook and the final check. | exit 0 after 1 min 37 s |
 | F8 | A second run changes nothing and does not ask the network. | exit 0 after 2.8 s, no 403 in the output |
-| F9 | The pre-check from `scripts/kit/toolchain.mjs` alone takes 0.64 s. | `mise exec -- node -e …toolchainProbleemIn` |
+| F9 | The pre-check from `scripts/kit/toolchain.mjs` alone takes 0.64 s. | `mise exec -- node -e …toolchainProblemIn` |
 | F10 | `bubblewrap` and `socat` are not in the VM; `apt-get` installs them. | output of the first run |
 | F11 | The default `PATH` is `…:/root/.local/bin:/root/.cargo/bin:/usr/local/go/bin:/opt/node22/bin:…`: `~/.local/bin` comes before the preinstalled Node 22. | `echo $PATH` before the script |
 | F12 | `node scripts/kit/facts.mjs` reports in that session `⚠ bewaking niet actief`: no metrics, directory above the repo writable. That session attached the repo only after the start; so it says nothing about a session that begins with the repo. | `facts.mjs` |
@@ -276,7 +276,7 @@ script runs before the session.
 the file from the repo, and once `bash scripts/cloud-setup.sh` by hand in a session without a configured environment
 (F3 must not recur).
 
-**Step 3 — an app.** A new app from the template (`START-NIEUWE-APP.md`) in the same environment: same result without
+**Step 3 — an app.** A new app from the template (`START-NEW-APP.md`) in the same environment: same result without
 configuring anything.
 
 The result of steps 0 and 1 is in the PR before the merge: M3 and M6 can change points 1 and 2 of the design.

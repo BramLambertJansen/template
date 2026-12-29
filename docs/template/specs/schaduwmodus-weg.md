@@ -61,16 +61,16 @@ parts.
   `test/rails/repo-kit.ts` without `SCHADUW_MODULE`, `SchaduwModule`, `laad`, `DREMPEL`, `controle`,
   `echteRegisterRijen`, `echteRegisterSpecs` and `zonder`, and no tracked file imports `schaduw-kit`. Test:
   `test/rails/schaduwmodus-weg.test.ts` (withdrawn)
-- **schaduwmodus-weg/AC-2** — Withdrawn by ADR 0100 (point 4: a finished removal is shown in its own PR). Was: Given the ratchet module, when you import it, then `strikt` has no key `schaduw-register`
+- **schaduwmodus-weg/AC-2** — Withdrawn by ADR 0100 (point 4: a finished removal is shown in its own PR). Was: Given the ratchet module, when you import it, then `strict` has no key `schaduw-register`
   or `schaduw-termijn`, `meldingen` has no key `schaduw-termijn` or `schaduw`, there is no export `schaduw`, and no key of
-  `checks`, `strikt` or `meldingen` runs `check-language`. Test: `test/rails/schaduwmodus-weg.test.ts` (withdrawn)
+  `checks`, `strict` or `meldingen` runs `check-language`. Test: `test/rails/schaduwmodus-weg.test.ts` (withdrawn)
 - **schaduwmodus-weg/AC-3** — Given a green ratchet whose output holds a line that starts with `schaduw: `, when
   `gate:fast` reports, then that line is not shown, and the `⚠ ` lines are still shown. Test:
   `test/rails/gate-fast-warning.test.ts`
 - **schaduwmodus-weg/AC-4** — Withdrawn by ADR 0100 (point 4: a finished removal is shown in its own PR). Was: Given the module `scripts/kit/pr-verify.mjs`, when you import it, then it has no export
   `shadowReport`, `shadowLines` or `gateFastParts`, and its source neither imports nor calls `jobLog`. Test:
   `test/rails/schaduwmodus-weg.test.ts` (withdrawn)
-- **schaduwmodus-weg/AC-5** — Given a template with no `.kit/schaduw.json`, when `brengUit` runs, then the release goes
+- **schaduwmodus-weg/AC-5** — Given a template with no `.kit/schaduw.json`, when `bringOut` runs, then the release goes
   through. Given a template where that file holds a row, then the release also goes through and the file is not read.
   Test: `test/scripts/template-release.test.ts`
 - **schaduwmodus-weg/AC-6** — Given the role reviewer, when it runs `pnpm metrics --schaduw`, then the role gate denies
@@ -153,8 +153,8 @@ parts.
 - Rulebook and docs: R-PRIN-13 leaves `docs/framework.md` and goes into `docs/normen-vervallen.md` (R-DOC-07). The
   stale sentence "A check in shadow does not count as a check (R-PRIN-10)" leaves R-PRIN-13,
   `docs/template/specs/english-conversion-tools.md` (part B: `check-language` becomes a manual command, not a ratchet
-  runner) and the header comment of `scripts/kit/check-language.mjs`. Also `docs/operations/agent-doorloop.md`
-  (lines 118–122 and 637–638), `docs/operations/testuitvoering.md` (lines 58–59), `docs/glossary.md` rows that name
+  runner) and the header comment of `scripts/kit/check-language.mjs`. Also `docs/operations/agent-walkthrough.md`
+  (lines 118–122 and 637–638), `docs/operations/running-tests.md` (lines 58–59), `docs/glossary.md` rows that name
   removed keys or flags, and the `scripts/kit/base.mjs` comment.
 - ADR 0106 and spec `schaduwmodus` are deleted (R-CI-06; git is the history). A deleted spec raises no AC loss
   (`scripts/kit/check-docs.mjs:331`). In ADRs 0091 and 0071, the existing `Revised:` line that links 0106 is rewritten to

@@ -137,7 +137,7 @@ Then ask one yes and wait. The whole advice and the question stand together, ins
 - **intake/AC-10** — In R-WORK-21 and in the `AGENTS.md` line that cites it, the clause (between `;`) with "no confirmation" names the plan card. R-WORK-02
   names `intake` and, in one clause, the user, `raise` and the minimum. Test: `test/rails/intake-docs.test.ts`
 - **intake/AC-11** — No tracked file outside `docs/plans/`, the changelog, this spec and its test matches `/until the plan card/i`. Hits today: `.claude/skills/opleveren/SKILL.md:86` (withdrawn),
-  `docs/framework.md:175`, `docs/how-it-works.md:64`, `docs/operations/agent-doorloop.md:419`. `## Routes` of `docs/how-it-works.md` has no
+  `docs/framework.md:175`, `docs/how-it-works.md:64`, `docs/operations/agent-walkthrough.md:419`. `## Routes` of `docs/how-it-works.md` has no
   `Decided, not built`, and step 1 of its "How one piece of work runs" names the plan card. Test: `test/rails/intake-docs.test.ts`
 - **intake/AC-12** — In the skill one line of `## Plan card` names `full`, `the user asks`, `ticket or issue`, `goal, scope and done criteria`, `nothing` … `choose`, `adds nothing`, `drops nothing`, `in doubt` … `wait`, `go on`, and `message tool` with `no such tool` … `wait`; the line on full and ultra puts the card in the `last message` or `inside the question prompt`.
   One sentence there says that ultra always waits, one line links `ready-ticket.md`, and one sentence names an `outsider` and `wait`; a line of `## After the yes` asks a `new yes` also for a `ready ticket`;
@@ -171,7 +171,7 @@ What a model does here is judged in the trial runs, not by a test.
 ## Also affects
 
 - The worked-out request (AC-12, AC-13): `AGENTS.md`, `starter/AGENTS.md`, `docs/framework.md` R-WORK-02, `docs/how-it-works.md`,
-  `docs/operations/agent-doorloop.md`, the skill `plan` (the yes per piece), `plugins/evals/intake/tasks.md`, ADR 0126 point 6 and a changelog fragment. The skill is at 5120 of 5120 bytes: tighten its text, drop no rule.
+  `docs/operations/agent-walkthrough.md`, the skill `plan` (the yes per piece), `plugins/evals/intake/tasks.md`, ADR 0126 point 6 and a changelog fragment. The skill is at 5120 of 5120 bytes: tighten its text, drop no rule.
 - The advice on a package (AC-14): `.claude/skills/dependency-vetting/SKILL.md`, its test, a changelog fragment, and in `plugins/evals/dependency-vetting/tasks.md` the criterion of tasks 1 to 3: the
   last message holds all nine lines (a line of a skipped step may say `not checked`) and the question. Existing assertions stay unchanged. The starter gets the skill through `trees`: no separate change.
 - `docs/framework.md` R-WORK-02, R-WORK-04, R-WORK-21; `AGENTS.md` (8381 of 9216 bytes); the texts of AC-9 to AC-11. ADR 0126 and 0128 change with this spec.
@@ -207,6 +207,6 @@ What a model does here is judged in the trial runs, not by a test.
 
 - **OV-1** — After a yes on the card, does the owner still land full work that adds or changes behavior? Asked, answer pending.
   Recommendation: yes, looked at again at the end of the refactor (ticket 28): the yes is about the plan, not the result. Written that way here and in ADR 0128 point 6. A no
-  changes only text: that point, ADR 0126, R-WORK-04, R-REPO-01, `opleveren`, `docs/how-it-works.md`, `docs/operations/agent-doorloop.md`, `starter/AGENTS.md`, `starter/CLAUDE.md`.
+  changes only text: that point, ADR 0126, R-WORK-04, R-REPO-01, `opleveren`, `docs/how-it-works.md`, `docs/operations/agent-walkthrough.md`, `starter/AGENTS.md`, `starter/CLAUDE.md`.
 - **OV-2** — D42 wants the card in the user's language, R-CODE-10 wants GitHub text in English. Recommendation: the user's language in the
   conversation, English in the PR.

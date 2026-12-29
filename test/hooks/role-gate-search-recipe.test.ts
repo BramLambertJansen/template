@@ -2,11 +2,11 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 import { decide, loadConfig } from '../../rails/hooks/lib/role-gate.mjs';
 
-// Lesson #1118: the search recipes of docs/operations/recepten.md pass the role gate for the words that its raw guards
+// Lesson #1118: the search recipes of docs/operations/recipes.md pass the role gate for the words that its raw guards
 // react to, and the guards themselves stay. The commands come from its code blocks, so text and gate cannot
 // drift apart.
 const config = loadConfig(readFileSync('.claude/gates.json', 'utf8'));
-const CARD = readFileSync('docs/operations/recepten.md', 'utf8');
+const CARD = readFileSync('docs/operations/recipes.md', 'utf8');
 const SEARCH = CARD.split('\n').filter((line) => line.startsWith('gh api "search/issues'));
 
 // CHANGED (issue-leerpunt/AC-9, R-TEST-02): the lesson search of the card is a `gh api` recipe with its own

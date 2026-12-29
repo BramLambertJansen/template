@@ -211,7 +211,7 @@ n/a — no external service; partner routes are outside this spec (Out of scope)
 ## Also affects
 
 - `check:migrations`, `check:secdef`, `db/tests/functions.sql`, `db/tests/invariants.sql` and the retention catalog (`db/tests/retention.sql`).
-- `docs/framework.md`: R-CODE-11 gets the name of the building block and the coverage test; `docs/gouden-pad.md` gets a section
+- `docs/framework.md`: R-CODE-11 gets the name of the building block and the coverage test; `docs/golden-path.md` gets a section
   "Geld of voorraad muteren" (contract option, key in `queries.ts`, the unknown state).
 - The route kit is core and a gate path: risk work with a separate tester (R-WORK-04).
 - After ST-05 the receipt belongs to the deleter of the account (cascade) and not to the export: it contains no data that the

@@ -109,8 +109,8 @@ and `src/core/api/auth/profile.ts:156`. The last two are critical paths. The war
 Ticket 35 (AC-5 to AC-9), risk work, in the same PR as the migration of spec [rollenregister](rollenregister.md):
 
 - `src/core/api/http/safe-error-log.ts`, `src/core/api/jobs/runner.ts`, `src/core/api/db/with-user.ts`, `src/core/api/db/with-job.ts`, `src/core/api/db/commit.ts`.
-- `docs/framework.md` R-SEC-02 with its copy in `.claude/rules/api.md` (only the SQLSTATE of a cause, nothing else of it); `docs/operations/databasefoutlogging.md` (the same) and
-  `docs/operations/transactie-uitkomsten.md` (the row `rolledBack`: also when Postgres answers COMMIT with ROLLBACK).
+- `docs/framework.md` R-SEC-02 with its copy in `.claude/rules/api.md` (only the SQLSTATE of a cause, nothing else of it); `docs/operations/database-error-logging.md` (the same) and
+  `docs/operations/transaction-outcomes.md` (the row `rolledBack`: also when Postgres answers COMMIT with ROLLBACK).
 - Changelog fragment with "Bij een update": a handler or job that catches a database error and goes on now fails visibly; let the error through instead (R-DB-04).
 - No existing assertion changes: the fake clients in the unit tests answer `commit` without a command, and only `ROLLBACK` counts as a rollback.
 

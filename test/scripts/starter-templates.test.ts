@@ -61,8 +61,8 @@ describe('starter spec and ADR templates', () => {
   });
 
   test('the referenced starter golden path and its cited section exist', () => {
-    expect(existsSync(path.join(REAL_REPO, 'starter/docs/gouden-pad.md'))).toBe(true);
-    expect(read('starter/docs/gouden-pad.md')).toContain('## Path parameters and error order');
+    expect(existsSync(path.join(REAL_REPO, 'starter/docs/golden-path.md'))).toBe(true);
+    expect(read('starter/docs/golden-path.md')).toContain('## Path parameters and error order');
 
     for (const file of ['starter/docs/specs/_template.md', 'starter/docs/specs/_mini.md'])
       expect(read(file), file).toContain('"Path parameters\nand error order"');

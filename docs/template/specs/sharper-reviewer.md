@@ -177,7 +177,7 @@ agents, with a pinned commit and the notice.
 - **Agent files:** `reviewer.md` and `developer.md` in both trees; the main session edits `.claude/` with the owner's approval.
 - **Settings:** `.claude/settings.json` refuses reading `*secret*` per folder under `.claude/`, so the new folder gets its line there, with the owner's yes, and in `test/rails/fixtures/claude-sandbox-workflow/boundaries.json`. The starter refuses it for the whole repo.
 - **Starter:** `starter/AGENTS.md`, "Ultra": "two extra readers before the reviewer (`.claude/review/README.md`)"; `starter/CLAUDE.md`, "Agents" (AC-13). `.kit/starter.json`: the entry.
-- **Docs:** `docs/how-it-works.md`, row "Review", ultra, and the term "extra reader"; `docs/operations/agent-doorloop.md`, before the paragraph on the review package: the readers go first; `docs/ui-kit-basics.md:212`: the checklist is
+- **Docs:** `docs/how-it-works.md`, row "Review", ultra, and the term "extra reader"; `docs/operations/agent-walkthrough.md`, before the paragraph on the review package: the readers go first; `docs/ui-kit-basics.md:212`: the checklist is
   `.claude/review/ux.md`. A changelog fragment.
 - **No change:** `docs/dod.md`, `docs/operations/review-checklists.md`, `.claude/skills/spec/SKILL.md`, the skills `adopt-design` and `new-screen` and `e2e/support/ux.ts` name the UX mode or the reviewer file, and both stay.
 - **Shipping:** `.claude/skills/deliver/pull-request.md`, "Review again": the readers, the questions and the line per finding, so the box of ticket 78 is done here.
@@ -194,7 +194,7 @@ agents, with a pinned commit and the notice.
 ## Test plan
 
 - The `tester` writes `test/rails/sharper-reviewer.test.ts` first, on structure and key words (R-TEST-02). The reviewer walks the table of old lines against `reviewer.md` on `origin/main`.
-- **Trial** (recipe `docs/operations/gedragsbaseline.md`, part 1; at most eight runs; written and run by the main session, results and price in the PR). `skill-trial/AC-1` and `AC-2` already cover any folder under
+- **Trial** (recipe `docs/operations/behavior-baseline.md`, part 1; at most eight runs; written and run by the main session, results and price in the PR). `skill-trial/AC-1` and `AC-2` already cover any folder under
   `plugins/evals/`. `Loads:` is "n/a (agent)".
   1. **Five test defects** of run 3 (`docs/operations/token-baseline.md`, "B4 spike") in one small diff, with the code that makes each visible, from before `04933770`. Reviewer. Passed: all five as finding or question with
      `file:line`; a missed one is named in the PR.

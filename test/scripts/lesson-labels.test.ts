@@ -355,7 +355,7 @@ describe('english-conversion-names/AC-9: the lesson command of the template', ()
   function comment(label: string) {
     const fixture = scriptFixture();
     write(fixture.root, 'body.txt', VALID_BODY);
-    const form = '.github/ISSUE_TEMPLATE/leerpunt.yml';
+    const form = '.github/ISSUE_TEMPLATE/lesson.yml';
     write(fixture.root, form, readFileSync(form, 'utf8'));
     git(fixture.root, ['update-ref', 'refs/remotes/origin/main', commit(fixture.root, [form])]);
     const issue = {

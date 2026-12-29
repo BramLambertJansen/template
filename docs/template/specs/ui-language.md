@@ -76,7 +76,7 @@ n.v.t. — no external service.
 - `src/core/web/ui/error-texts.tsx`: a React context with a default set, filled once by the composition root; the
   same form for `UiLanguageProvider`.
 - `src/web/main.tsx`: the composition root that passes the set (`ErrorTextsProvider texts={errorTexts}`).
-- `src/shared/app.ts`: the per-app constant that an app replaces (`APP_NAME`, `docs/nieuwe-app.md`).
+- `src/shared/app.ts`: the per-app constant that an app replaces (`APP_NAME`, `docs/new-app.md`).
 - `src/web/copy/errors.ts`: `satisfies Record<ErrorCode, string>`, the existing type check on complete keys.
 
 ## Hergebruik en UX
@@ -249,8 +249,8 @@ sentence (not `E-mail`, `Username`), `Password`, `Two-step verification`; senten
 
 - Rule text, in deel D2, when the screens turn English (no R-id changes): R-WEB-05 (`docs/framework.md:105` and `.claude/rules/web.md:22`) becomes "all visible
   text in the language sets, following the word list of its language"; R-CODE-10 names the Dutch set files as the fixed
-  exception; the word-list bullet of `.claude/rules/web.md:33`; `docs/gouden-pad.md:33`, `:220`, `:279`, `:291`;
-  `docs/nieuwe-app.md` (choose `APP_LANGUAGE`).
+  exception; the word-list bullet of `.claude/rules/web.md:33`; `docs/golden-path.md:33`, `:220`, `:279`, `:291`;
+  `docs/new-app.md` (choose `APP_LANGUAGE`).
 - Tests that pin Dutch texts move in deel D1 with the reason in the PR (R-TEST-02): about 915 text selectors in 40 e2e
   specs and about 954 in 110 unit test files (heaviest `src/core/web/ui/wizard.test.tsx`,
   `src/web/account-part2.test.tsx`, `e2e/accounts.spec.ts`); `src/web/copy/own-account.test.ts` and

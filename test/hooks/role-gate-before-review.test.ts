@@ -55,7 +55,7 @@ const OUTSIDE_BEFORE_REVIEW = [
   'docs/adr/0099-x.md',
   // CHANGED (roadmap-removed, ADR 0134): the cases with docs/roadmap.md use another file of level gate.
   'starter/renovate.json',
-  'docs/nieuwe-app.md',
+  'docs/new-app.md',
   'src/api/kit.ts',
   'src/api/server.ts',
   'src/api/env.ts',
@@ -107,7 +107,7 @@ describe('gate path outside voorReview: allowed with a notice (main session and 
     { command: 'echo x > deploy/a.ts', agent: undefined },
     { command: 'echo x > deploy/a.ts', agent: 'developer' },
     { command: 'echo {} > renovate.json', agent: undefined },
-    { command: "sed -i 's/a/b/' docs/nieuwe-app.md", agent: undefined },
+    { command: "sed -i 's/a/b/' docs/new-app.md", agent: undefined },
   ])('Bash $command ($agent): no ask or deny', ({ command, agent }) => {
     expect(['context', 'allow']).toContain(verdict(bash(command, agent)));
     expect(run(bash(command, agent)).context.join('\n')).toContain('gate path');
@@ -181,7 +181,7 @@ describe('other roles: write access unchanged', () => {
     // CHANGED (shared-agents/AC-14): no agent has the role docs any more; an unknown subagent only reads, so its
     // docs paths went from allow to deny.
     { agent: 'general-purpose', file: 'docs/adr/0099-x.md', expected: 'deny' },
-    { agent: 'general-purpose', file: 'docs/nieuwe-app.md', expected: 'deny' },
+    { agent: 'general-purpose', file: 'docs/new-app.md', expected: 'deny' },
     { agent: 'general-purpose', file: 'docs/operations/x.md', expected: 'deny' },
   ])('$agent writes $file → $expected', ({ agent, file, expected }) => {
     expect(verdict(write(file, 'x', agent))).toBe(expected);

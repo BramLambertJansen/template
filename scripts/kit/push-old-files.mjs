@@ -8,7 +8,7 @@ import { PROTECTED_FILES, PROTECTED_DIRS } from './sync.mjs';
 
 const HEADING = '✗ gate:push: push refused: skill, agent or hook files differ from the commit. Nothing was pushed.';
 const SLOT =
-  'See "Branch switches in a sandbox" in docs/operations/agent-doorloop.md; without the owner: stop and report.';
+  'See "Branch switches in a sandbox" in docs/operations/agent-walkthrough.md; without the owner: stop and report.';
 
 /** The output of git, or null when it fails. @param {string} root @param {string[]} args */
 function git(root, args) {

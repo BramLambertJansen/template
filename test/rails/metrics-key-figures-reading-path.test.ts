@@ -25,7 +25,7 @@ const NEW = [
   '.claude/agents/architect.md',
   '.claude/skills/spec/SKILL.md',
   'docs/framework.md',
-  'docs/gouden-pad.md',
+  'docs/golden-path.md',
   'docs/dod.md',
 ];
 const LIGHT = ['AGENTS.md', 'CLAUDE.md', 'docs/app.md', '.claude/agents/developer.md'];
@@ -128,7 +128,7 @@ test('meting-kerncijfers/AC-3: text output names each scenario with its bytes', 
 test('meting-kerncijfers/AC-3: a missing file counts 0 and is in ontbreekt (no crash)', () => {
   const f = fullPath();
   const dir = repo(f);
-  rmSync(path.join(dir, 'docs/gouden-pad.md'));
+  rmSync(path.join(dir, 'docs/golden-path.md'));
 
   const r = cli(dir, ['--json']);
 
@@ -137,10 +137,10 @@ test('meting-kerncijfers/AC-3: a missing file counts 0 and is in ontbreekt (no c
   expect(field(data, 'scenarios', 'nieuwe-feature', 'bytes')).toBe(
     sum(
       f,
-      NEW.filter((p) => p !== 'docs/gouden-pad.md'),
+      NEW.filter((p) => p !== 'docs/golden-path.md'),
     ),
   );
-  expect(field(data, 'scenarios', 'nieuwe-feature', 'missing')).toEqual(['docs/gouden-pad.md']);
+  expect(field(data, 'scenarios', 'nieuwe-feature', 'missing')).toEqual(['docs/golden-path.md']);
 });
 
 test('meting-kerncijfers/AC-3: --ref reads through git show, not from the worktree', () => {

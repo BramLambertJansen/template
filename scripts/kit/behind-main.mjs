@@ -11,7 +11,7 @@ import { pathToFileURL } from 'node:url';
  */
 export function behindMessage(behind) {
   if (!Number.isFinite(behind) || behind <= 0) return null;
-  return `pre-push: ${String(behind)} ${behind === 1 ? 'commit' : 'commits'} behind origin/main; bring them in with \`git merge origin/main\` (never rebase; in the cloud with \`--no-commit\` and then \`git commit -F\`, see docs/operations/recepten.md) and run the checks again`;
+  return `pre-push: ${String(behind)} ${behind === 1 ? 'commit' : 'commits'} behind origin/main; bring them in with \`git merge origin/main\` (never rebase; in the cloud with \`--no-commit\` and then \`git commit -F\`, see docs/operations/recipes.md) and run the checks again`;
 }
 
 /**

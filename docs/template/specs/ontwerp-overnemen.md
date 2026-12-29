@@ -51,11 +51,11 @@ instructions and safeguards. That is outside the light boundary.
 
 | Path | Kind | Consequence |
 |---|---|---|
-| `.claude/skills/adopt-design/SKILL.md` (new), `.claude/agents/reviewer.md`, `.claude/skills/new-screen/SKILL.md` | agent instruction (gate `.claude/**`, `voorReview`) | outside ADR 0056 (`INSTRUCTIES` in `scripts/kit/lane.mjs`) |
+| `.claude/skills/adopt-design/SKILL.md` (new), `.claude/agents/reviewer.md`, `.claude/skills/new-screen/SKILL.md` | agent instruction (gate `.claude/**`, `voorReview`) | outside ADR 0056 (`INSTRUCTIONS` in `scripts/kit/lane.mjs`) |
 | `scripts/kit/measure-design.mjs` (new) | safeguards/kit (gate `scripts/**`, `voorReview`) | no `--path`: only `protectedSource` in `rails/hooks/lib/task-authority.mjs` (`src/core/**` and a few `src/api` files) can fall under a mandate; with a mandate `verifyScopedFile` in `scripts/kit/check-document-status.mjs` refuses this path ("bewaking blijft beschermd") |
 | `docs/framework.md` | agent instruction (gate, `voorReview`) | same |
 | new tests and fixtures in `test/` and `e2e/` | test path | adding is free; the tester writes them |
-| `docs/ui-kit-basics.md`, `docs/ontwerp/_template.md` (new), `docs/README.md`, `CHANGELOG.md` | docs, no gate | free |
+| `docs/ui-kit-basics.md`, `docs/design/_template.md` (new), `docs/README.md`, `CHANGELOG.md` | docs, no gate | free |
 
 So there is no record in `.claude/decisions.json`. Without a mandate `verifyScope` skips the task scope and the work falls
 under the ordinary owner review of the diff guard: rail work in maintenance mode. On the `voorReview` paths the role gate
@@ -126,7 +126,7 @@ A shared skill (specs `shared-skills` and `build-skills`): one file for template
    `src/web/styles/fonts/`, `@font-face` with a relative `url()` and `font-display: swap`. Only the weights in use. No
    `<link>`, no `@import url(` and no CDN URL. OFL 1.1 and Apache 2.0 may be used; any other licence: stop and ask the
    owner (OV-3). Origin: OV-4.
-7. **Mapping document** `docs/ontwerp/<bron>.md` following `docs/ontwerp/_template.md`.
+7. **Mapping document** `docs/ontwerp/<bron>.md` following `docs/design/_template.md`.
 8. **Evidence.** `pnpm test:unit` (contrast and font guard read `theme.css`), `pnpm lint`, `pnpm ui:check`, and then the
    reviewer in UX mode.
 
@@ -148,12 +148,12 @@ in `scripts/kit/facts.mjs`).
   regelhoogtes }, afstanden, radii, geblokkeerd }`. Each list holds `{ waarde, aantal }`, descending by `aantal` and then
   by `waarde`. Colours are `oklch(L C H)` (sRGB → OKLCH, three decimals; with alpha `/ a`). Fully transparent does not
   count. Sizes are in `rem` (16 px base) and families without quotes.
-- Exports for tests: `parseArgs(argv)`, `naarOklch(css)`, `vatStijlenSamen(elementen)`, `uitvoerToegestaan(pad,
+- Exports for tests: `parseArgs(argv)`, `toOklch(css)`, `summarizeStyles(elementen)`, `outputPermitted(pad,
   isGenegeerd)`, `laadBron(page, bron, opties)` and `meetPagina(page)`. The CLI is a thin layer over them.
 - Exit codes: 0 done (also when requests were refused: see `geblokkeerd`), 1 measuring failed (a time-out, a source
   that points outside its origin or answers with an error status), 2 invalid input, 3 no Chromium.
 
-### Mapping template `docs/ontwerp/_template.md` (5a)
+### Mapping template `docs/design/_template.md` (5a)
 
 Headings, literally: "Source" (kind, origin, date, measured yes/no, path to the output), "Tokens" (table: reference, token,
 value light/dark, contrast), "Components" (table: element, component, variant), "Proposed variants", "Fonts"
@@ -209,7 +209,7 @@ n/a — no external service; a URL as design source is only read.
 - `test/scripts/facts-tokens.test.ts` — test on a kit script with fixtures.
 - `e2e/semantic-tokens.spec.ts` — e2e in the runner of `pnpm ui:check`.
 - `test/ui/semantic-tokens.test.ts` — `fontGuard`, which the skill refers to.
-- `src/core/web/account/accounts/accounts-page.tsx` — golden path (`docs/gouden-pad.md`): the reference screen for consistency
+- `src/core/web/account/accounts/accounts-page.tsx` — golden path (`docs/golden-path.md`): the reference screen for consistency
   in the UX checklist; unchanged.
 
 ## Reuse and UX
@@ -238,7 +238,7 @@ Every AC id is in the test name. "Text test" means: the test reads the file and 
   `name: adopt-design`, a `description` of at least 40 characters that names "HTML", "URL" and "image", and at most
   200 lines. A fixture without `name`, or with 201 lines, makes the same check function fail.
   Test: `test/rails/adopt-design-skill.test.ts`
-- **ontwerp-overnemen/AC-5** — `docs/ontwerp/_template.md` holds the headings `## Source`, `## Tokens`, `## Components`,
+- **ontwerp-overnemen/AC-5** — `docs/design/_template.md` holds the headings `## Source`, `## Tokens`, `## Components`,
   `## Proposed variants`, `## Fonts` and `## Deliberately left out`, in that order. `pnpm ratchet` is green, so every
   path in backticks in the skill exists (check-docs). Test: `test/rails/adopt-design-skill.test.ts`
 - **ontwerp-overnemen/AC-6** — `parseArgs`:
@@ -246,24 +246,24 @@ Every AC id is in the test name. "Text test" means: the test reads the file and 
     and a source with `http:`, `file:` or `ftp:`;
   - accepts `voorbeeld.html --naam mijn-bron` and `https://example.com --naam ex --js`, with
     `.runner-output/ontwerp/<naam>/` as the default `--uit`. Test: `test/scripts/measure-design.test.ts`
-- **ontwerp-overnemen/AC-7** — `naarOklch`:
+- **ontwerp-overnemen/AC-7** — `toOklch`:
   - `#ffffff` → `oklch(1 0 0)` and `rgb(0, 0, 0)` → `oklch(0 0 0)`;
   - `rgb(29, 78, 216)` within 0.002 of a reference value from the OKLab formula;
   - `rgba(255, 0, 0, 0.5)` ends in `/ 0.5`;
   - `rgba(0, 0, 0, 0)` and `transparent` give `null`. Test: `test/scripts/measure-design.test.ts`
-- **ontwerp-overnemen/AC-8** — `vatStijlenSamen` on a fixture with computed styles:
+- **ontwerp-overnemen/AC-8** — `summarizeStyles` on a fixture with computed styles:
   - counts colours separately for text, surface and border, sorts by `aantal` and then `waarde`, and leaves out
     transparent;
   - converts `16px` to `1rem` and `"Inter", sans-serif` to `Inter, sans-serif`;
   - gives spacing and radii without duplicate values;
   - gives the same output for input in a different order. Test: `test/scripts/measure-design.test.ts`
-- **ontwerp-overnemen/AC-9** — `uitvoerToegestaan` with an injected `isGenegeerd` refuses a folder that is not ignored,
+- **ontwerp-overnemen/AC-9** — `outputPermitted` with an injected `isIgnored` refuses a folder that is not ignored,
   with the literal message. The CLI with a launcher that fails ends with exit code 3 and the message "No Chromium …",
   and writes no file. Test: `test/scripts/measure-design.test.ts`
 - **ontwerp-overnemen/AC-10** — e2e in `pnpm ui:check` (`e2e/measure-design.spec.ts`, fixture
   `e2e/fixtures/design-example.html` with a known colour, family, radius, a `<script>` that changes the background and
   an `<img>` pointing to an external URL):
-  - `laadBron` and `meetPagina` give `375.png` and `1280.png` (not empty) and a `stijlen.json` with that colour as
+  - `loadSource` and `measurePage` give `375.png` and `1280.png` (not empty) and a `stijlen.json` with that colour as
     `oklch`, that family and that radius in `rem`;
   - the external URL is listed under `geblokkeerd`;
   - a hidden file, or a file in a hidden folder, beside the source is refused;

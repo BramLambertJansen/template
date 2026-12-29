@@ -147,7 +147,7 @@ The core test (`src/core/api/server/compose.test.ts`) uses simulated `parts`, an
 - Comments that name `src/api/server.ts` as the place of the wiring and become untrue: `src/core/api/auth/auth.ts`, `src/core/api/db/index.ts`, `src/core/api/dev/login-as.ts`, `src/core/api/http/serve.ts`, `src/core/api/env.ts`.
 - Docs: `docs/framework.md` R-LAYER-06 and R-LAYER-02 with their mirrors in `.claude/rules/`, `AGENTS.md` (names `src/api/server.ts` as the entry point), ADR 0040 (a rule added: the app zone holds configuration and registrations, no wiring between core parts; the merge of this PR is that decision), `CHANGELOG.md` (release note: an app replaces its `server.ts`).
 - AC-12 and AC-13 (review 2026-12-01): `src/core/api/server/compose.ts`, `src/api/services.ts`, `src/api/app.ts`, the comments there
-  and in `docs/gouden-pad.md` ("Files", Wiring), and a changelog fragment with a note for an app with its own
+  and in `docs/golden-path.md` ("Files", Wiring), and a changelog fragment with a note for an app with its own
   `createServices` or `buildApp`. Spec bestandsopslag does not change in behavior: `ctx.services.files` stays the composed service.
 - **Start-up checks (AC-5, AC-14 to AC-17), risk work (trust boundary to the mail server):** `src/core/api/env.ts`, `src/core/api/server/compose.ts`, `src/core/api/mail/smtp.ts`, `src/core/api/mail/sender.ts`,
   `scripts/check-image.sh`. `compose.yaml` and `.env.example` stay as they are: the variable is optional and the runner uses the default.

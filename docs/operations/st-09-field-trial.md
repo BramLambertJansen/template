@@ -6,9 +6,9 @@ only in the separate app repo. A working setup is the first checkpoint, not the 
 
 ## Preparing
 
-1. Start with [the start instruction](../../START-NIEUWE-APP.md) and the current [setup playbook](../nieuwe-app.md).
+1. Start with [the start instruction](../../START-NEW-APP.md) and the current [setup playbook](../new-app.md).
    Read the app instructions and the existing [workflow](../framework.md#8-workflow), [DoD](../dod.md),
-   [agent loop](agent-doorloop.md), [ADR 0040](../template/adr/0040-template-app-en-grens-core-app.md) and
+   [agent loop](agent-walkthrough.md), [ADR 0040](../template/adr/0040-template-app-en-grens-core-app.md) and
    [ADR 0046](../template/adr/0046-werkstraat-en-beslisroute.md). Check facts, code and open PRs; described is not proven.
 2. Ask only for a missing app name and short description. The chosen app must be able to prove a small vertical flow with an
    owner-scoped resource and an admin action. Discuss concrete fields, permissions and behavior only at the

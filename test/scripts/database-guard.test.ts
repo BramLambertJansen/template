@@ -17,7 +17,7 @@ const PASSWORD = 'zq-'.repeat(6);
 const LOCAL_HOSTS = ['127.0.0.1', 'localhost', '[::1]'];
 
 const POINTER =
-  '; a person can run this in their own terminal, outside an agent session (docs/operations/eerste-admin.md)';
+  '; a person can run this in their own terminal, outside an agent session (docs/operations/first-admin.md)';
 const UNUSABLE_TAIL =
   'is not a usable database URL (postgres://user:password@host:port/database; parameters only sslmode, sslrootcert, channel_binding, connect_timeout, application_name)';
 

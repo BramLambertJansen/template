@@ -179,8 +179,8 @@ describe('the print list (security-suite PR 4, option a)', () => {
     expect(expected.gates).toStrictEqual(['src/shared/permissions.test.ts', 'src/web/routes.test.tsx']);
   });
 
-  test('docs/gouden-pad.md names test/security/app/resources.ts', () => {
-    expect(readFileSync('docs/gouden-pad.md', 'utf8')).toContain(RESOURCES);
+  test('docs/golden-path.md names test/security/app/resources.ts', () => {
+    expect(readFileSync('docs/golden-path.md', 'utf8')).toContain(RESOURCES);
   });
 });
 

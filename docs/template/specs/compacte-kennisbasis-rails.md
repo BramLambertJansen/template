@@ -29,7 +29,7 @@ n/a — no external service; the rails check documents, the role gate and the wo
 
 ## Copy the shape of
 
-No account management path from `docs/gouden-pad.md` fits (workflow, no UI).
+No account management path from `docs/golden-path.md` fits (workflow, no UI).
 
 - `test/rails/document-state-a4.test.ts` — table tests per transition.
 - `test/hooks/role-gate-indirect-writes.test.ts` — real payloads.
@@ -45,7 +45,7 @@ No account management path from `docs/gouden-pad.md` fits (workflow, no UI).
 
 - **compacte-kennisbasis-rails/AC-1** — Withdrawn by ADR 0089 points 5 and 7 (`check-document-status` and the ADR archive are gone). Was: `document-status` is green for a byte-equal `git mv` of a superseded or withdrawn
   ADR to `docs/adr/archief/`; red for a changed byte, an `geaccepteerd` ADR, another rename, a move back or
-  a new file in `archief/` (`verifyAdrWeg`, `verifyGeenRename`, `verifyDocument`, `beslisOvergang`).
+  a new file in `archief/` (`verifyAdrWeg`, `verifyGeenRename`, `verifyDocument`, `decideTransition`).
 - **compacte-kennisbasis-rails/AC-2** — Every change or deletion in `archief/` gives `a4`, also in the role gate (`documentKind`).
   Test: `test/rails/archive-document-state.test.ts`
 - **compacte-kennisbasis-rails/AC-3** — A number in both directories is red; `feiten adr` counts both for the next number and
@@ -112,7 +112,7 @@ No account management path from `docs/gouden-pad.md` fits (workflow, no UI).
   writes `goedgekeurd`/`geaccepteerd`; `gebouwd` only by the main session and the architect (ADR 0095); the A4 base from main, also after Bash; the UI message;
   `readRegistry`; `permissions.ts`, `app.ts`, `new:resource` and the golden path.
 - **compacte-kennisbasis-rails/AC-16** — Withdrawn by ADR 0089 point 5 (the diff guard is gone). Was: The diff guard does
-  not depend on a label: `overgang` if the author is an approver, otherwise an APPROVED from a non-author on the head SHA.
+  not depend on a label: `transition` if the author is an approver, otherwise an APPROVED from a non-author on the head SHA.
 - **compacte-kennisbasis-rails/AC-17** — Refused for every role at `gh pr create` and `gh pr edit`: `-l x`, `--label x`,
   `--label=x`, `--add-label x`, `--add-label=x`, `--remove-label x`, `--remove-label=x`; also `gh pr review` and labels, reviews
   and statuses via the API. Unchanged: `gh issue create` (the lesson form and the question to the owner from ADR 0059,
@@ -136,7 +136,7 @@ No account management path from `docs/gouden-pad.md` fits (workflow, no UI).
   `check-document-status.mjs`, `check-roadmap.mjs`, `task-authority.mjs` and `authority-context.mjs` (the modules, the
   non-record part of `canRecordStatus`, the A4 base and the refusal of owner statuses stay), `KRITIEK` in `lane.mjs`,
   `check-docs`, `guard.yml`, `package.json`, `.claude/decisions.json`, `gateMarker` in `.claude/gates.json` (owner);
-  mandate tests removed only with owner approval. Docs: `AGENTS.md`, framework §8/§10, `docs/operations/agent-doorloop.md`, skill
+  mandate tests removed only with owner approval. Docs: `AGENTS.md`, framework §8/§10, `docs/operations/agent-walkthrough.md`, skill
   `opleveren`, `.github/pull_request_template.md`, `CHANGELOG.md`.
 - Checks: `check-docs`, `document-status`, `gate:fast`; not `check:migrations`, `check:secdef`, `test:db`/policies,
   `test/security/resources.ts` or permission tests.

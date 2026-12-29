@@ -64,7 +64,7 @@ test('the new explicit docs list → no violation', async () => {
     'docs/reviews/**',
     'docs/operations/**',
     'docs/README.md',
-    'docs/gouden-pad.md',
+    'docs/golden-path.md',
     'README.md',
     'CHANGELOG.md',
   ];

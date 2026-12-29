@@ -143,7 +143,7 @@ Tests (new; do not change or skip existing tests):
 Outside the ACs, as evidence in the PR: `pnpm check:catalog` green, existing tests (including `app-shell.test.tsx`,
 `toast.test.tsx`) unchanged and green, no new dependency, token or stylesheet change.
 
-User doc: `docs/offline-en-print.md` (what the notice does, where you place it yourself, how printing works, ACs to tests).
+User doc: `docs/offline-and-print.md` (what the notice does, where you place it yourself, how printing works, ACs to tests).
 
 Checks: `pnpm check:catalog`, `check-docs` (AC traceability after `gebouwd`), `pnpm ui:check` (375/1280, axe light and
 dark), lint/typecheck/format. Not affected: `check:migrations`, `check:secdef`, `test:db`/policies,

@@ -1,6 +1,6 @@
 // check-schillen (spec schillen, deel B; framework §7): every shell on ShellFrame has a shellContract suite, every layout
 // route renders a registered shell and ShellFrame is only in a shell in src/core/web/ui or src/web/ui.
-// Besides, the recipe "Een tweede schil" in docs/gouden-pad.md (AC-13). Pure functions on a root, like
+// Besides, the recipe "Een tweede schil" in docs/golden-path.md (AC-13). Pure functions on a root, like
 // check-integration-form.mjs; test/rails/check-shells.test.ts calls them with fixture repos. Static: the TypeScript
 // parser reads the sources, nothing is loaded or run.
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
@@ -9,7 +9,7 @@ import { pathToFileURL } from 'node:url';
 import ts from 'typescript';
 import { conceptOf } from '../../rails/hooks/lib/bilingual.mjs';
 
-const RECIPE = 'see docs/gouden-pad.md, section "Een tweede schil"';
+const RECIPE = 'see docs/golden-path.md, section "Een tweede schil"';
 const UI_DIRS = ['src/core/web/ui/', 'src/web/ui/'];
 const ROUTES = 'src/web/routes/';
 const FIXED_SHELLS = new Set(['SidebarShell', 'TopbarShell', 'AppShell']);
@@ -364,26 +364,26 @@ function section(text) {
 /** @param {string} [root] @returns {string[]} */
 export function recipeErrors(root = '.') {
   const read = (/** @type {string} */ rel) => readOrNull(path.join(root, rel)) ?? '';
-  const text = section(read('docs/gouden-pad.md'));
+  const text = section(read('docs/golden-path.md'));
   /** @type {string[]} */
   const errors = [];
-  if (text === null) errors.push('docs/gouden-pad.md: section "## Een tweede schil" is missing');
+  if (text === null) errors.push('docs/golden-path.md: section "## Een tweede schil" is missing');
   else if (typeof text !== 'string')
-    errors.push(`docs/gouden-pad.md: heading "${SECTION_HEADINGS.join('" and "')}" both present`);
+    errors.push(`docs/golden-path.md: heading "${SECTION_HEADINGS.join('" and "')}" both present`);
   else {
     for (const reference of REFERENCES) {
       if (!text.includes(reference))
-        errors.push(`docs/gouden-pad.md, section "Een tweede schil": does not name \`${reference}\``);
+        errors.push(`docs/golden-path.md, section "Een tweede schil": does not name \`${reference}\``);
     }
     for (const [, content] of text.matchAll(/`([^`]+)`/g)) {
       const filePath = withoutEntry(content ?? '');
       if (!PATH.test(filePath) || filePath.includes('<')) continue;
       if (!existsSync(path.join(root, filePath)))
-        errors.push(`docs/gouden-pad.md, section "Een tweede schil": path \`${filePath}\` does not exist`);
+        errors.push(`docs/golden-path.md, section "Een tweede schil": path \`${filePath}\` does not exist`);
     }
   }
   const skill = read(SKILL);
-  if (!skill.includes('docs/gouden-pad.md')) errors.push(`${SKILL}: does not point to "docs/gouden-pad.md"`);
+  if (!skill.includes('docs/golden-path.md')) errors.push(`${SKILL}: does not point to "docs/golden-path.md"`);
   // The section name in Dutch or English, as the heading itself (spec english-conversion-expand, AC-43); a pointer that
   // names both passes, because it is no heading.
   if (

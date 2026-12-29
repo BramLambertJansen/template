@@ -4,11 +4,11 @@ import { expectAbsent } from '../support/absence';
 import { ruleId } from '../support/rule-ids.ts';
 
 // Spec gedragsbaseline AC-7 (ADR 0107): the line forms, the scenario block and the recipe are in the PR template, the
-// lesson step of `deliver`, `docs/operations/gedragsbaseline.md` and R-WORK-13. On structure (R-TEST-02), no whole sentences.
+// lesson step of `deliver`, `docs/operations/behavior-baseline.md` and R-WORK-13. On structure (R-TEST-02), no whole sentences.
 const read = (path: string) => (existsSync(path) ? readFileSync(path, 'utf8') : '');
 const skill = read('.claude/skills/deliver/lessons.md');
 const prTemplate = read('.github/pull_request_template.md');
-const recipe = read('docs/operations/gedragsbaseline.md');
+const recipe = read('docs/operations/behavior-baseline.md');
 const framework = read('docs/framework.md');
 
 /** The lesson step of `deliver` up to the next numbered step or heading. */
@@ -73,7 +73,7 @@ describe('gedragsbaseline/AC-7 line forms and scenario block in template and ski
   });
 
   test('gedragsbaseline/AC-7: the PR template refers to the recipe', () => {
-    expect(prTemplate).toContain('docs/operations/gedragsbaseline.md');
+    expect(prTemplate).toContain('docs/operations/behavior-baseline.md');
   });
 
   test.each(TEXTS)(

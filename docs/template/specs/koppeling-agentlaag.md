@@ -47,9 +47,9 @@ frozen `hosts`): a later change of the input object or of `defs` does not change
 
 ### Facts section `koppelingen`
 
-In `codeSecties` (`scripts/kit/facts-sections.mjs`) and in `VOLGORDE` after `foutcodes` (OV-6); the usage line of `facts.mjs`
+In `codeSections` (`scripts/kit/facts-sections.mjs`) and in `ORDER` after `foutcodes` (OV-6); the usage line of `facts.mjs`
 names it. It imports `src/api/integrations/index.ts` (free of side effects, spec koppelingsregister) and
-`integrationTraitCatalog`, and passes both to the pure function `koppelingenOverzicht(defs, catalogus)` in
+`integrationTraitCatalog`, and passes both to the pure function `integrationsOverview(defs, catalogus)` in
 `scripts/kit/facts-text.mjs`. No env, database, network, TypeScript compiler or catalogue.
 
 JSON: `{ register: 'src/api/integrations/index.ts', registered: [{ name, hosts, traits }], traits: [{ trait, list, built,
@@ -70,7 +70,7 @@ Empty registry: `(none)` under `registered:`; nothing missing: `ontbreekt: (none
 
 A shared skill (spec `shared-skills`): one file for template and starter, ≤ 120 lines, front matter `name` and `description`. Its text and
 where every rule stands: spec `build-skills`. What only the template has (the facts command, the six specs) is in the repo file and in
-`docs/gouden-pad.md`. Every path between backticks exists (check-docs); the app's env file and the lint rules are therefore in prose. What it asks:
+`docs/golden-path.md`. Every path between backticks exists (check-docs); the app's env file and the lint rules are therefore in prose. What it asks:
 
 1. **Preconditions**: an app ADR (in `docs/adr/`) that names the partner and a spec `approved`. That the template names no existing service
    (ADR 0077 point 8) stands in the template's golden path.
@@ -118,7 +118,7 @@ The six specs are links in the chapter of the golden path. No URL.
   |---|---|---|---|---|---|
   ```
 
-- `docs/gouden-pad.md`: the paragraph "Een koppeling met een externe dienst volgt…" is dropped; a new heading
+- `docs/golden-path.md`: the paragraph "Een koppeling met een externe dienst volgt…" is dropped; a new heading
   `## Koppeling met een externe dienst` before "Stappen" with the skill, the facts and per building block one line with a link (six specs,
   `pnpm integration:switch`). Growth ≤ 1 KB.
 - Closing checks in .claude/agents/architect.md (step 6, via the closing check of the skill `spec`) and reviewer.md (Spec review mode, blocking): for an integration every
@@ -132,7 +132,7 @@ n/a — this spec builds the agent layer itself, not an integration.
 ## Copy the shape of
 
 - `.claude/skills/new-route/SKILL.md` — front matter, numbered steps.
-- `scripts/kit/facts-sections.mjs` — section in `codeSecties` with a lazy import from `src/` and its own `kop`.
+- `scripts/kit/facts-sections.mjs` — section in `codeSections` with a lazy import from `src/` and its own `kop`.
 - `test/scripts/facts-lazy.test.ts` — import trial with `registerHooks` in a child process.
 - `test/rails/security-review-skill.test.ts` — text checks on a skill.
 - `src/core/api/integrations/register.test.ts` — registry with a `def` helper.
@@ -149,7 +149,7 @@ n/a — no screen.
   `(none)` under `registered:` and six trait lines (`auth`, `direction`, `cadence`, `sensitivity`, `cost`, `source`) with
   `gebouwd` and `ontbreekt` equal to the catalogue; `--json` gives the same data.
   Test: `test/scripts/facts-integrations.test.ts`
-- **koppeling-agentlaag/AC-2** — With the fixture registry `koppelingenOverzicht` gives per integration, in registry order, the
+- **koppeling-agentlaag/AC-2** — With the fixture registry `integrationsOverview` gives per integration, in registry order, the
   line from "Text" with hosts and all six traits (list values with `|`), and the same values in JSON.
   Test: `test/scripts/facts-integrations.test.ts`
 - **koppeling-agentlaag/AC-3** — Every catalogue value with `built: true` is accepted by `registerIntegrations`; with `built: false`
@@ -167,7 +167,7 @@ n/a — no screen.
   "Facts" in the repo file, and that heading of the template names `koppelingen`. Test: `test/rails/integration-agent-layer.test.ts`
 - **koppeling-agentlaag/AC-8** — Every catalogue value with `built: false` is between backticks on a stop line of the skill,
   and no value with `built: true` is on a stop line. Test: `test/rails/integration-agent-layer.test.ts`
-- **koppeling-agentlaag/AC-9** — The skill sends the reader to "Integration with an external service" in `docs/gouden-pad.md`, which has
+- **koppeling-agentlaag/AC-9** — The skill sends the reader to "Integration with an external service" in `docs/golden-path.md`, which has
   the six links (AC-12), and names `pnpm integration:switch`. Test: `test/rails/integration-agent-layer.test.ts`
 - **koppeling-agentlaag/AC-10** — The skill, the section "Koppeling" of `_template.md` and the chapter "Koppeling met een externe
   dienst" in the golden path contain no `http://`, `https://` or `www.`.
@@ -195,7 +195,7 @@ n/a — no screen.
 - **Lane: feature.** Nothing from `KRITIEK` (`scripts/kit/lane.mjs`) or `altijdVragen`: `.claude/skills/**` and `.claude/agents/**`
   fall under `VASTE_INSTRUCTIES`; `scripts/kit/feiten*.mjs`, `scripts/kit/templates/spec.md.tmpl` and
   `src/core/api/integrations/**` are gate paths outside `KRITIEK`. No migration or deleted test. `.claude/**` and
-  `scripts/**` (`voorReview`) are written by the main session. Owner merge: `docs/gouden-pad.md` is in `agentMerge.kritiek`.
+  `scripts/**` (`voorReview`) are written by the main session. Owner merge: `docs/golden-path.md` is in `agentMerge.kritiek`.
 - Code: new `.claude/skills/new-integration/SKILL.md`; changed `src/core/api/integrations/register.ts`, `types.ts`,
   `index.ts`, `scripts/kit/facts-sections.mjs`, `facts-text.mjs`, `facts.mjs`, `scripts/kit/templates/spec.md.tmpl`,
   `docs/specs/_template.md`, `.claude/agents/architect.md`, `reviewer.md`.
@@ -218,7 +218,7 @@ leespad scenario.
 
 ## Test plan
 
-- **Unit**: `koppelingenOverzicht` with the fixture registry and the real catalogue (AC-2); CLI on the repo (AC-1, AC-6); import hook
+- **Unit**: `integrationsOverview` with the fixture registry and the real catalogue (AC-2); CLI on the repo (AC-1, AC-6); import hook
   with an empty env in a child process (AC-5); `register.test.ts` (AC-3, AC-4).
 - **Rails**: text checks on skill, template, golden path and agents (AC-7 to AC-13); AC-8 reads the catalogue from core.
 - **Manual, main session** (no AC): dry run. A fresh subagent with only the skill classifies a fictional partner (read

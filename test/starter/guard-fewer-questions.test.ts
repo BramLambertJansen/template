@@ -47,7 +47,7 @@ const FILES = [
   // What the commands of the trial name.
   ...[
     '.claude/repo.md',
-    'docs/gouden-pad.md',
+    'docs/golden-path.md',
     'docs/specs/_template.md',
     'scripts/cloud-setup.sh',
     'scripts/runner.sh',

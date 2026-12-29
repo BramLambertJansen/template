@@ -208,9 +208,9 @@ Tests (new; each names the AC ids it covers):
 
 User documentation:
 
-- `docs/ui-weergave-basis.md` (new) — use of the three components with `bestand:regel` references, when
+- `docs/ui-display-basics.md` (new) — use of the three components with `bestand:regel` references, when
   `decorative`, and that the app formats the value of StatTile with `format`; link to this spec.
-- `docs/design-system-catalogue.md` — one sentence with a link to `docs/ui-weergave-basis.md`, next to the existing link to
+- `docs/design-system-catalogue.md` — one sentence with a link to `docs/ui-display-basics.md`, next to the existing link to
   Data display and navigation.
 
 Checks: `pnpm check:catalog`, `pnpm ratchet` (with check-docs), lint/typecheck/format, `pnpm test:unit` (web project), `pnpm test:e2e`,

@@ -5,7 +5,7 @@ import { describe, expect, test } from 'vitest';
 import { recipeErrors, shellsErrors } from '../../scripts/kit/check-shells.mjs';
 
 // Spec schillen, AC-11, AC-13 and AC-14: the check that links every shell to the contract test (shellsErrors) and the
-// test of the recipe "Een tweede schil" in docs/gouden-pad.md (recipeErrors). The fixture repos are in a temporary
+// test of the recipe "Een tweede schil" in docs/golden-path.md (recipeErrors). The fixture repos are in a temporary
 // directory under TMPDIR (test/setup/tmp-root.ts cleans up), as .tsx text, so that no fixtures end up in typecheck,
 // lint or depcruise.
 
@@ -218,7 +218,7 @@ describe('schillen/AC-14: ShellFrame outside the shell directories', () => {
 });
 
 // --- Fixtures for recipeErrors ---------------------------------------------------------------------------------------
-const GOLDEN_PATH = 'docs/gouden-pad.md';
+const GOLDEN_PATH = 'docs/golden-path.md';
 const SKILL = '.claude/skills/new-screen/SKILL.md';
 const REQUIRED = [
   'ShellFrame',
@@ -234,7 +234,7 @@ const FILES = [
   'e2e/shell.spec.ts',
   'src/web/features/layout/two-shells.test.tsx',
 ];
-const goodSkill = 'A new layout route: follow `docs/gouden-pad.md`, section "Een tweede schil".\n';
+const goodSkill = 'A new layout route: follow `docs/golden-path.md`, section "Een tweede schil".\n';
 
 interface RecipeOptions {
   readonly gone?: string;
@@ -248,7 +248,7 @@ function recipeRoot({ gone, extra, skill = goodSkill, withoutSection = false }: 
   const root = emptyRoot();
   for (const file of FILES) put(root, file, '// fixture\n');
   const lines = REQUIRED.filter((ref) => ref !== gone).map((ref) => `- \`${ref}\``);
-  lines.push('- A route: `src/web/routes/_<naam>.tsx`, with line `docs/gouden-pad.md:3`.');
+  lines.push('- A route: `src/web/routes/_<naam>.tsx`, with line `docs/golden-path.md:3`.');
   if (extra !== undefined) lines.push(`- ${extra}`);
   const section = withoutSection ? '' : `## ${REFERENCE}\n\n${lines.join('\n')}\n\n`;
   // A path outside the section does not count.
@@ -299,7 +299,7 @@ describe('schillen/AC-13: the recipe "Een tweede schil" in the golden path', () 
   });
 
   test('schillen/AC-13: a skill without a reference to the section fails with that reference', () => {
-    const errors = recipeErrors(recipeRoot({ skill: 'Follow `docs/gouden-pad.md`.\n' }));
+    const errors = recipeErrors(recipeRoot({ skill: 'Follow `docs/golden-path.md`.\n' }));
 
     expect(errors).toHaveLength(1);
     expect(errors[0]).toContain(REFERENCE);

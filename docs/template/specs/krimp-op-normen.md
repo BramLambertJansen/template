@@ -67,7 +67,7 @@ n/a — no UI. A violation names per R-id or document what is missing or wrong a
 
 ## Also affects
 
-`scripts/kit/reading-budget.mjs` (`krimpViolations`, `inventarissen`, `regelProblemen`), `scripts/kit/check-docs.mjs` (the R-id check and `docsKrimp` share the pattern of AC-1), `test/rails/reading-budget.test.ts` (shrink cases of leesbudget/AC-6 become cases of this spec; no cases removed without replacement, with the reason in the PR), `test/rails/reading-budget-instructions.test.ts` (leesbudget/AC-8 now names "Normeninventaris" in an R-DOC line; changes with the reason in the PR), `.claude/gates.json` and `.github/CODEOWNERS` (protected path), `docs/framework.md` R-DOC-07, `docs/template/specs/leesbudget.md`, `.github/pull_request_template.md`, `docs/operations/review-checklists.md`, `.claude/agents/reviewer.md`.
+`scripts/kit/reading-budget.mjs` (`krimpViolations`, `inventarissen`, `regelProblemen`), `scripts/kit/check-docs.mjs` (the R-id check and `docsShrink` share the pattern of AC-1), `test/rails/reading-budget.test.ts` (shrink cases of leesbudget/AC-6 become cases of this spec; no cases removed without replacement, with the reason in the PR), `test/rails/reading-budget-instructions.test.ts` (leesbudget/AC-8 now names "Normeninventaris" in an R-DOC line; changes with the reason in the PR), `.claude/gates.json` and `.github/CODEOWNERS` (protected path), `docs/framework.md` R-DOC-07, `docs/template/specs/leesbudget.md`, `.github/pull_request_template.md`, `docs/operations/review-checklists.md`, `.claude/agents/reviewer.md`.
 
 ## Out of scope
 

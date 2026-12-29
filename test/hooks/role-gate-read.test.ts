@@ -1406,7 +1406,7 @@ describe('rolhek-lezen/AC-20: the other roles keep the read forms and writing st
 
 // rolhek-lezen/AC-21: the reviewer reads PR and CI data with `gh api` (GET, a fixed list of endpoints of its own
 // repository, only `--paginate` and `--jq <filter>`). The endpoint is quoted as a whole (without quotes `gh api` gave
-// HTTP 401 in the cloud). The read recipes come from docs/operations/recepten.md via scripts/kit/recipes.mjs, not
+// HTTP 401 in the cloud). The read recipes come from docs/operations/recipes.md via scripts/kit/recipes.mjs, not
 // retyped.
 describe('rolhek-lezen/AC-21: gh api with GET on a fixed list of endpoints for the reviewer', () => {
   const REPO = 'repos/{owner}/{repo}';
@@ -1449,7 +1449,7 @@ describe('rolhek-lezen/AC-21: gh api with GET on a fixed list of endpoints for t
 
   // The read recipes of the card with the placeholders filled in; only `gh api` without -X, -F or -f. A row that the card
   // itself gives to every role except the reviewer (the bare repository read) is not the reviewer's.
-  const recipes = recipeRows(readFileSync('docs/operations/recepten.md', 'utf8'))
+  const recipes = recipeRows(readFileSync('docs/operations/recipes.md', 'utf8'))
     .filter(({ task }) => !task.includes('except the reviewer'))
     .flatMap(({ local, cloud }) => [local, cloud])
     .flatMap((cell) => [...cell.matchAll(/`([^`]+)`/g)].map((m) => m[1] ?? ''))

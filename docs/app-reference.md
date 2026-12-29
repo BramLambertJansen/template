@@ -1,7 +1,7 @@
 # Reference for an app on the template
 
 Reference for the template itself. An app from the starter has its own docs;
-only [Local accounts](#local-accounts) holds there too, and the setup playbook [nieuwe-app.md](nieuwe-app.md) points to it.
+only [Local accounts](#local-accounts) holds there too, and the setup playbook [new-app.md](new-app.md) points to it.
 
 ## Reference: daily work
 
@@ -49,7 +49,7 @@ Add the local admin to your authenticator app with this URI:
 otpauth://totp/localhost:admin%40template.test?secret=NRXWWYLBNQWWIZLNN4WXI33UOAWXG3DFOV2GK3BNGAYDAMBQGAYA&issuer=localhost&digits=6&period=30
 ```
 
-These accounts and values are for local use only. For a first admin or account recovery in another environment, follow the [admin runbook](operations/eerste-admin.md).
+These accounts and values are for local use only. For a first admin or account recovery in another environment, follow the [admin runbook](operations/first-admin.md).
 
 ## Ruleset and repo settings
 
@@ -125,7 +125,7 @@ file belongs to the template, and a row of your own in it causes a conflict at e
 
 ```json
 {
-  "$comment": "Eigen beschermde paden van de app (docs/app-naslag.md).",
+  "$comment": "Eigen beschermde paden van de app (docs/app-reference.md).",
   "paden": { "payments/**": { "schrijven": "voorReview", "besluit": "besluit-pr" } }
 }
 ```

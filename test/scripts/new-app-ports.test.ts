@@ -143,9 +143,7 @@ describe('nieuwe-app-script/AC-6: port choice', () => {
     const r = runApp(fx, ['poorten']);
     expect(r.status, r.out).toBe(1);
     expect(r.stdout).toContain('✗ no free port set between +0 and +90');
-    expect(r.stdout).toContain(
-      '→ stop an old stack of this slug or ask the owner (docs/nieuwe-app.md, Fout → oorzaak)',
-    );
+    expect(r.stdout).toContain('→ stop an old stack of this slug or ask the owner (docs/new-app.md, Fout → oorzaak)');
     expect(readResult(fx.repo, 'poorten').uitslag).toBe('fout');
   });
 });

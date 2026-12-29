@@ -16,7 +16,7 @@ step understandable; leave out the explanation for a technical user.
 
 The app starts from the starter, `BramLambertJansen/app-starter`: the product with a small agent setup, without the tools that only the
 template needs. This file and `new-app.mjs` stay in the template and work from `~/setup`; the app holds neither.
-The only start route before the app repo exists is [START-NIEUWE-APP.md](../START-NIEUWE-APP.md): it holds the curl block and the
+The only start route before the app repo exists is [START-NEW-APP.md](../START-NEW-APP.md): it holds the curl block and the
 task with which the user puts this file in place and lets the agent begin. Always work with the version on `main` of the template.
 
 **A later kit release reaches the app with `pnpm kit:update <tag> --apply`**, run in the app:
@@ -155,7 +155,7 @@ commands, paths, product names (Settings → Rules → Rulesets, Reopen in WSL).
 
 | What | Value |
 |---|---|
-| Starter | `BramLambertJansen/app-starter` (public), branch `main`. Each kit release reaches it through `pnpm starter:release`, run in the template ([kit release](operations/kit-release.md)). A fork changes the first sentence and the download links of START-NIEUWE-APP.md; `preflight` reads the starter from that sentence |
+| Starter | `BramLambertJansen/app-starter` (public), branch `main`. Each kit release reaches it through `pnpm starter:release`, run in the template ([kit release](operations/kit-release.md)). A fork changes the first sentence and the download links of START-NEW-APP.md; `preflight` reads the starter from that sentence |
 | Owner of the new repo | the account of `gh api user --jq .login` |
 | Visibility | `public`. Private needs GitHub Pro or Team for the ruleset; check before the repo exists (Phase 4.1) |
 | Folder | `~/code/<slug>` |
@@ -185,7 +185,7 @@ In non-interactive shells `~/.bashrc` is not loaded. So always call mise as `~/.
 and `db-bewijs` (8).
 Exit code 0: every step ok or skipped; 1: an error; 2: wrong usage. The script starts no Docker, package manager or root command and does not push.
 
-- **Always the copy in `~/setup`** (START-NIEUWE-APP.md, step 6), also for steps in the app: the app does not hold the script.
+- **Always the copy in `~/setup`** (START-NEW-APP.md, step 6), also for steps in the app: the app does not hold the script.
 - **Node version.** Before the clone you run it only with the version from `mise.toml` of the starter:
 
   ```bash
@@ -389,7 +389,7 @@ mkdir -p ~/code
   >    cd ~/setup && claude
   >    ```
   >
-  > 3. Typ: *verder met nieuwe-app.md*
+  > 3. Typ: *verder met new-app.md*
 - **Native:** no restart; until the next login use `sg docker -c "<cmd>"` for docker checks and tell the user to log out and in once.
 
 ### Check
@@ -473,11 +473,11 @@ Note the plan and the choice in the progress file. CodeQL is off in the starter 
 
 ### 4.2 Checking the starter
 
-1. If `docs/nieuwe-app.md` on `main` of the template differs from the file you follow, `curl` it again (START-NIEUWE-APP.md, step 6), report it and start at
+1. If `docs/new-app.md` on `main` of the template differs from the file you follow, `curl` it again (START-NEW-APP.md, step 6), report it and start at
    the first open phase. No output means equal:
 
    ```bash
-   curl -fsSL https://raw.githubusercontent.com/BramLambertJansen/template/main/docs/nieuwe-app.md | diff -q - ~/setup/nieuwe-app.md
+   curl -fsSL https://raw.githubusercontent.com/BramLambertJansen/template/main/docs/new-app.md | diff -q - ~/setup/new-app.md
    ```
 
 2. Run `preflight` from `~/setup` (*The setup script*, with `--slug <slug>` and `--zichtbaarheid <public|private>`) and
@@ -805,8 +805,8 @@ screen, which logs in as a local user or admin and exists only on the own machin
 
 Check that the logged-in start page and the admin screen open for the matching role and that logging out goes back to
 the login page. The role switcher proves no password/MFA login. Check that separately with the existing local
-accounts: `curl -fsSL https://raw.githubusercontent.com/BramLambertJansen/template/main/docs/app-naslag.md -o ~/setup/app-naslag.md`, section "Local accounts" (the rest of that file is not for this app). Or let the owner do it without sharing a password or TOTP secret. For an own
-admin the owner follows `docs/operations/eerste-admin.md` in the app, not a new recovery path.
+accounts: `curl -fsSL https://raw.githubusercontent.com/BramLambertJansen/template/main/docs/app-reference.md -o ~/setup/app-reference.md`, section "Local accounts" (the rest of that file is not for this app). Or let the owner do it without sharing a password or TOTP secret. For an own
+admin the owner follows `docs/operations/first-admin.md` in the app, not a new recovery path.
 
 If you have no browser access, make only this step an owner step, with the app URL, the flow and the expected screens:
 
@@ -894,18 +894,18 @@ spec in the setup session. An answer "klaar" to the previous owner task is no ta
 
 ## After the setup
 
-Everything for daily work is in the app itself: `docs/gouden-pad.md` (how a feature is built), `docs/landing-boundary.md` (who merges what),
+Everything for daily work is in the app itself: `docs/golden-path.md` (how a feature is built), `docs/landing-boundary.md` (who merges what),
 `docs/app.md` (facts of the app, kept up to date in the PR that changes them) and `docs/operations/` (first admin, secrets, mail, incidents). Start the app with `pnpm dev`; stop it with Ctrl+C.
 
 ## Een template-update binnenhalen
 
 An app from the starter gets a newer kit with `pnpm kit:update <tag> --apply`: the section "Updating the kit" of `docs/landing-boundary.md` in the app says how.
 
-For a red check on a migration, see [A red check on a migration](operations/testuitvoering.md#a-red-check-on-a-migration).
+For a red check on a migration, see [A red check on a migration](operations/running-tests.md#a-red-check-on-a-migration).
 
 ## Fout → oorzaak
 
-A red `check:migrations` or `check:snapshot`: [A red check on a migration](operations/testuitvoering.md#a-red-check-on-a-migration).
+A red `check:migrations` or `check:snapshot`: [A red check on a migration](operations/running-tests.md#a-red-check-on-a-migration).
 
 | You see | Cause | Do |
 |---|---|---|

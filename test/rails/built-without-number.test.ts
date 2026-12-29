@@ -294,8 +294,8 @@ describe('gebouwd-zonder-nummer/AC-11: docs:status is no longer in the rulebooks
     'docs/framework.md',
     'AGENTS.md',
     'docs/dod.md',
-    'docs/operations/agent-doorloop.md',
-    // CHANGED (plan §9 candidate 14, piece 2): the pages split off agent-doorloop.md stay under this check.
+    'docs/operations/agent-walkthrough.md',
+    // CHANGED (plan §9 candidate 14, piece 2): the pages split off agent-walkthrough.md stay under this check.
     'docs/operations/measurements.md',
     'docs/operations/gate-limits.md',
     'docs/operations/maintaining-skills.md',
@@ -414,8 +414,8 @@ describe('gebouwd-zonder-nummer/AC-28: the instructions no longer prescribe stat
   const NONE = [
     'AGENTS.md',
     'docs/dod.md',
-    'docs/operations/agent-doorloop.md',
-    // CHANGED (plan §9 candidate 14, piece 2): the pages split off agent-doorloop.md stay under this check.
+    'docs/operations/agent-walkthrough.md',
+    // CHANGED (plan §9 candidate 14, piece 2): the pages split off agent-walkthrough.md stay under this check.
     'docs/operations/measurements.md',
     'docs/operations/gate-limits.md',
     'docs/operations/maintaining-skills.md',

@@ -5,9 +5,9 @@ import { expectAbsent } from '../support/absence.ts';
 // The issue check of the learning loop (ADR 0078, spec leerlus-bewijs AC-7): minimal permissions, no token in the
 // checkout, nothing that closes, reopens or edits issues, and no event text in a shell
 // line.
-const CHECK = readFileSync('.github/workflows/leerpunt.yml', 'utf8');
+const CHECK = readFileSync('.github/workflows/lesson.yml', 'utf8');
 // CHANGED (spec leerpunt-bewijs-weg, owner decision 2026-12-22): the cases for the evidence job are gone with its
-// workflow; the cases for leerpunt.yml that named AC-3 now name AC-7.
+// workflow; the cases for lesson.yml that named AC-3 now name AC-7.
 
 /** The block under a key at a given indentation, up to the next line with that or less indentation. */
 function block(text: string, key: string, indent: number): string {
@@ -35,7 +35,7 @@ describe('leerlus-bewijs/AC-7 permissions', () => {
     expect(rights(CHECK)).toEqual(['issues: write', 'pull-requests: read']);
   });
 
-  test('leerlus-bewijs/AC-7: leerpunt.yml: no permissions per job', () => {
+  test('leerlus-bewijs/AC-7: lesson.yml: no permissions per job', () => {
     expectAbsent(CHECK, /^ +permissions:/m, {
       recognizes: ['    permissions:', '  permissions:'],
       allows: ['permissions:'],
@@ -78,7 +78,7 @@ describe('leerlus-bewijs/AC-7 no token in the environment or the checkout', () =
     expectAbsent(CHECK, /^( {4})?env:/m, { recognizes: ['env:', '    env:'], allows: ['        env:'] });
   });
 
-  test('leerlus-bewijs/AC-7: leerpunt.yml: checkout without a token and with persist-credentials false', () => {
+  test('leerlus-bewijs/AC-7: lesson.yml: checkout without a token and with persist-credentials false', () => {
     const checkouts = steps(CHECK).filter((s) => s.includes('actions/checkout@'));
     expect(checkouts.length).toBeGreaterThan(0);
     for (const s of checkouts) {
@@ -89,7 +89,7 @@ describe('leerlus-bewijs/AC-7 no token in the environment or the checkout', () =
 });
 
 describe('leerlus-bewijs/AC-7 no event text in a shell line', () => {
-  test('leerlus-bewijs/AC-7: leerpunt.yml', () => {
+  test('leerlus-bewijs/AC-7: lesson.yml', () => {
     const shell = steps(CHECK)
       .map((s) => s.split(/\n {8}run: /)[1] ?? '')
       .filter((r) => r !== '');

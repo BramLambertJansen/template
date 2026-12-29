@@ -374,7 +374,7 @@ describe('how the scan recognises an account test', () => {
   });
 });
 
-const EXAMPLE_DOCS = ['docs/gouden-pad.md', 'starter/docs/gouden-pad.md', '.claude/skills/new-screen/SKILL.md'];
+const EXAMPLE_DOCS = ['docs/golden-path.md', 'starter/docs/golden-path.md', '.claude/skills/new-screen/SKILL.md'];
 const ACCOUNT_EXAMPLES = [
   /e2e\/accounts\.spec\.ts/,
   /accounts\/queries\.ts/,

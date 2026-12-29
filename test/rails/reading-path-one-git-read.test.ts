@@ -145,9 +145,9 @@ describe('leespad reads the documents of a ref in one git call', { timeout: 240_
   });
 
   test('when the one read of the documents ends with an error, every document is read on its own and the output is the same as when it succeeds', () => {
-    const documents = ['AGENTS.md', 'docs/gouden-pad.md', 'docs/specs/a.md'];
+    const documents = ['AGENTS.md', 'docs/golden-path.md', 'docs/specs/a.md'];
     const dir = repo(Object.fromEntries(documents.map((name) => [name, `${name}\n`])));
-    write(dir, { 'docs/gouden-pad.md': `${'x'.repeat(2047)}\n` });
+    write(dir, { 'docs/golden-path.md': `${'x'.repeat(2047)}\n` });
     const succeeds = runReadingPath(dir);
     expect(succeeds).toContain('let op:');
     const shim = gitShim(true);

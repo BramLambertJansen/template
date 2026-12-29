@@ -40,7 +40,7 @@ n/a — no external service. An init app may fetch the template as it does now (
 
 ## Copy the shape of
 
-- `scripts/kit/check-migrations.mjs` — `veiligheid`: judge the added migrations first, ask for the exemption only when one is red; and `exemptionSource`, `asOnCard`, `cardKitFiles` and `inTemplate`, reused as they are
+- `scripts/kit/check-migrations.mjs` — `safety`: judge the added migrations first, ask for the exemption only when one is red; and `exemptionSource`, `asOnCard`, `cardKitFiles` and `inTemplate`, reused as they are
 - `scripts/kit/migration-safety.mjs` — a pure module over the text of a migration, without an import from `scripts/kit/check-migrations.mjs`
 - `scripts/kit/migration-statements.mjs` — `readStatements`, `nameAt`, `tableAt`, `skipAny`: names are read with these, not with a new pattern
 - `test/rails/kit-migrations.test.ts` — fixture repositories with a card, an init app and the template
@@ -50,12 +50,12 @@ n/a — no external service. An init app may fetch the template as it does now (
 
 - Existing components: the readers above and `shown` of `scripts/kit/kit-card.mjs`, through which every printed name goes.
 - New: `scripts/kit/kit-names.mjs` (`definedNames(sql)` and the rules, pure) and `scripts/kit/kit-names.json` (the fixed list). In `check-migrations.mjs` one new exported verdict, `reservedVerdict(root, base, templateRef)`, with the same
-  result type as `migratieOordeel`. The CLI joins the two, as it already does with `vormFouten`, so `migratieOordeel` and what existing tests expect of it stay the same.
+  result type as `migrationVerdict`. The CLI joins the two, as it already does with `formErrors`, so `migrationVerdict` and what existing tests expect of it stay the same.
 - States, focus order and keyboard: n/a, no screen.
 
 ### Which names count
 
-Only **added** migrations (`ouderToegevoegd`), only the up section, only what the statement itself makes:
+Only **added** migrations (`addedOlder`), only the up section, only what the statement itself makes:
 
 | Statement | Name | Stands in |
 |---|---|---|
@@ -103,13 +103,13 @@ A version of the kit ends in **60 to 99**; one of an app ends in 00 to 59. `dbma
 - The kit takes the timestamp of `dbmate new` and makes the last two digits 60, or one more than the highest that `db/migrations` already has from 60 up in that minute. That is later than the clock it came from, so "later than the newest" holds as before.
   The message works that number out. Advice given earlier in the same run counts as taken, in version order; after 99 comes 60 in the next minute of the clock (after `…105999` comes `…110060`), and there the same rule holds again.
 - The 24 existing versions all end below 60. The check judges only added migrations, so it needs no list of them; the test that reads the repository of the kit has the exact 24 (AC-34).
-- `migratieVersie` in `scripts/kit/new-resource.mjs` counts on from the newest version when that is later than the clock. It would then make a version of the kit. When the last two digits of the result are 60 or more, it takes the next round hundred.
+- `migrationVersion` in `scripts/kit/new-resource.mjs` counts on from the newest version when that is later than the clock. It would then make a version of the kit. When the last two digits of the result are 60 or more, it takes the next round hundred.
 
 Not chosen: a year far ahead or a fixed first digit (breaks "later than the newest" for every app after it), and a mark in the file name (dbmate knows a migration by its version only, so two could still be equal).
 
 ### Which side a repository is on
 
-Decided by the **comparison commit** alone (`bestaand` in `vergelijkingspunt`), so no PR can change the side it is judged on in CI:
+Decided by the **comparison commit** alone (`existing` in `comparisonPoint`), so no PR can change the side it is judged on in CI:
 
 | In the comparison commit | Side |
 |---|---|
@@ -134,7 +134,7 @@ nor its version are judged. Its findings are used as they are, also where it giv
 
 The success line of the CLI does not change. A name that starts with `kit_` gives only the prefix line. A migration that the lexer cannot read has no name lines, but its version is judged: that stands in the file name.
 
-Without a comparison commit (`origin/main` cannot be read, or a first commit without a parent) `reservedVerdict` returns no errors and `templateOntbreekt` false. `migratieOordeel` already gives the line about an unreadable `origin/main`, so it appears once.
+Without a comparison commit (`origin/main` cannot be read, or a first commit without a parent) `reservedVerdict` returns no errors and `templateMissing` false. `migrationVerdict` already gives the line about an unreadable `origin/main`, so it appears once.
 
 ## Acceptance criteria
 
@@ -154,7 +154,7 @@ Every fixture has one migration on main and adds a newer one, unless the criteri
 - **kit-names/AC-12** — Given the kit, when a migration replaces a listed function, drops and remakes a listed policy, or makes a temporary table, then it is green. Test: `test/rails/kit-names.test.ts`
 - **kit-names/AC-13** — Given the kit, then a version that ends in 00 or 59 is red with the version line, and one that ends in 60 or 99 is green. Test: `test/rails/kit-names.test.ts`
 - **kit-names/AC-14** — Given the kit, when a migration makes `better_auth.passkey`, or `passkey` with an index and a constraint after `set local search_path = better_auth`, then it is green; a table made after `reset search_path` is red. Test: `test/rails/kit-names.test.ts`
-- **kit-names/AC-15** — Given an app and an added migration that the lexer cannot read, with a version that ends in 60, then the verdict has only the version line and the closing line, and the line of `migration-safety` stays in that of `migratieOordeel`. Test: `test/rails/kit-names-check.test.ts`
+- **kit-names/AC-15** — Given an app and an added migration that the lexer cannot read, with a version that ends in 60, then the verdict has only the version line and the closing line, and the line of `migration-safety` stays in that of `migrationVerdict`. Test: `test/rails/kit-names-check.test.ts`
 - **kit-names/AC-16** — Given an app from the starter, when its own added migration has two `kit_` names, then it is red with two prefix lines and the closing line for a PR once; a migration that is on main and has such a name gives nothing. Test: `test/rails/kit-names-check.test.ts`
 - **kit-names/AC-17** — Given an app from the starter, when an added migration with `kit_` names, a listed name and a version that ends in 60 is as on the card, then it is green. Test: `test/rails/kit-names-check.test.ts`
 - **kit-names/AC-18** — Given the same, when its content differs from the card, or the card cannot be read, then it is red with its lines and the closing line for a PR. Test: `test/rails/kit-names-check.test.ts`
@@ -162,12 +162,12 @@ Every fixture has one migration on main and adds a newer one, unless the criteri
 - **kit-names/AC-20** — Given the template, when the branch also deletes `.claude/gates.json` or takes the maintenance key out of it, then the outcome is that of AC-19. Test: `test/rails/kit-names-check.test.ts`
 - **kit-names/AC-21** — Given an init app, when a branch adds the maintenance key together with a migration that has `kit_` names and a version that ends in 60, then it is red as an app. Test: `test/rails/kit-names-check.test.ts`
 - **kit-names/AC-22** — Given an app from the starter, when `.claude/gates.json` with the maintenance key is added in the branch, or is on main beside the card, then such a migration is red as an app. The card has the migration as it is, so only the missing exemption makes it red. Test: `test/rails/kit-names-check.test.ts`
-- **kit-names/AC-23** — Given an init app, when such a migration is in the template ref with the same content, then it is green; without a template ref it is red and `templateOntbreekt` is true. Test: `test/rails/kit-names-check.test.ts`
+- **kit-names/AC-23** — Given an init app, when such a migration is in the template ref with the same content, then it is green; without a template ref it is red and `templateMissing` is true. Test: `test/rails/kit-names-check.test.ts`
 - **kit-names/AC-24** — Given an init app without a template ref, when the CLI judges such a migration that the template has, then it fetches the template and exits 0. Test: `test/rails/kit-names-check.test.ts`
 - **kit-names/AC-25** — Given `HEAD` on `origin/main` with a clean worktree, when the last merge added a migration of the app with a `kit_` name and a version that ends in 60, then its lines and the closing line have the text for main. Test: `test/rails/kit-names-check.test.ts`
 - **kit-names/AC-26** — Given the same in the template, with a plain name and a plain version, then its lines have the text for main. Test: `test/rails/kit-names-check.test.ts`
 - **kit-names/AC-27** — Given an app with an older migration of its own that has a `kit_` name, when the CLI runs, then it exits 1 with the line of the order rule, then the prefix line and the closing line. Test: `test/rails/kit-names-check.test.ts`
-- **kit-names/AC-28** — Given no comparison commit, when a migration has a `kit_` name and a version that ends in 60, then `reservedVerdict` gives no errors and `templateOntbreekt` false. A named test case for each: `origin/main` cannot be read, a first commit without a parent. Test: `test/rails/kit-names-check.test.ts`
+- **kit-names/AC-28** — Given no comparison commit, when a migration has a `kit_` name and a version that ends in 60, then `reservedVerdict` gives no errors and `templateMissing` false. A named test case for each: `origin/main` cannot be read, a first commit without a parent. Test: `test/rails/kit-names-check.test.ts`
 - **kit-names/AC-29** — Given the kit and a version that ends in 15, then the version line advises 60; with 60 and 62 of that minute in `db/migrations` it advises 63; with two such versions in one run 60 and 61, in version order; with 99 taken, 60 in the next minute. Test: `test/rails/kit-names.test.ts`
 - **kit-names/AC-30** — The fixed list equals the names in the lines of `pg_dump` in the snapshot of commit `61bd5668fe6976e3712201151b7556ab2d01178b`, kept as a fixture and read by a parser of the test itself, without `better_auth.*` and `public.schema_migrations` with its key. A line that makes something and that the test cannot read fails it. Test: `test/rails/kit-names-list.test.ts`
 - **kit-names/AC-31** — In the template, every such name in `db/schema.snapshot.sql` of now is on the list or starts with `kit_`. Test: `test/rails/kit-names-list.test.ts`
@@ -216,10 +216,10 @@ What the reader does not see, and what still catches it:
 
 ## Also affects
 
-- `scripts/kit/check-migrations.mjs`: `reservedVerdict`, the CLI that joins it, and the comment at the top. `scripts/kit/new-resource.mjs`: `migratieVersie`. `.kit/starter.json`: the two new files in `files`; class `kit` through the existing pattern, or a new line if none matches.
+- `scripts/kit/check-migrations.mjs`: `reservedVerdict`, the CLI that joins it, and the comment at the top. `scripts/kit/new-resource.mjs`: `migrationVersion`. `.kit/starter.json`: the two new files in `files`; class `kit` through the existing pattern, or a new line if none matches.
 - R-DB-07 in `docs/framework.md` and, letter for letter, in `.claude/rules/database.md`: after "on main the check compares afterwards with the previous commit)" comes `; names that start with kit_, the names in scripts/kit/kit-names.json and versions that end in 60 to 99 are the kit's: an app makes none, and a new migration of the kit makes only kit_ names (or listed ones) with such a version (check:migrations, spec kit-names)`, with the code words in backticks. The line "Enforced by" gets `reserved names, spec kit-names` at `check-migrations`.
 - `.claude/skills/migration/SKILL.md`, step 1 (ships; the main session edits it), at the end: `Names that start with kit_ and versions that end in 60 to 99 are the kit's. In an app use neither, and make no object under a name the kit has (scripts/kit/kit-names.json). In the kit every new name starts with kit_, and the last two digits of the timestamp become 60, or the next free number up to 99.`
-- `docs/gouden-pad.md` and `starter/docs/gouden-pad.md`, step 2 (Migration): `Names that start with kit_ are the kit's (skill migration, step 1).`
+- `docs/golden-path.md` and `starter/docs/golden-path.md`, step 2 (Migration): `Names that start with kit_ are the kit's (skill migration, step 1).`
 - `docs/operations/template-app.md`, the table of red checks (init apps), a row under "changed or deleted". Check: `check:migrations`: "kept for the kit" or "is a name of the kit". On a migration of the app: give it another name or a new timestamp. On one of the template: the advice of the row about "the same message on a migration of the template"; an init app has no card to put back.
 - `docs/plans/backlog/app-updates.md` §9 ("a name prefix or a schema" becomes "the name prefix `kit_`") and the two boxes of piece 2 in ticket 58.
 - Living spec `kit-migrations`, "Out of scope": the line about reserved names points here. `resource-generator` and `template-update` state nothing that becomes untrue.

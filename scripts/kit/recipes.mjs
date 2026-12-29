@@ -1,9 +1,9 @@
-// Spec agent-recepten: the recipe card docs/operations/recepten.md as the facts section `recepten` and as the source for
+// Spec agent-recepten: the recipe card docs/operations/recipes.md as the facts section `recepten` and as the source for
 // the check docs:recept-rolhek (recipe-role-gate.mjs). Pure: the caller reads the file.
 
 import { canonical, pairAlternation } from '../../rails/hooks/lib/bilingual.mjs';
 
-export const CARD = 'docs/operations/recepten.md';
+export const CARD = 'docs/operations/recipes.md';
 // Each column takes only its own Dutch or English word from the shared word table (spec english-conversion-expand, deel J).
 const HEADING = new RegExp(
   `^\\|\\s*${pairAlternation('recipeTable', 'Taak')}\\s*\\|\\s*${pairAlternation('recipeTable', 'Lokaal')}\\s*\\|\\s*Cloud\\s*\\|\\s*$`,

@@ -37,7 +37,7 @@ n/a — no external service. The guard reads the text of a command, files of the
 
 ## Copy the shape of
 
-n/a for `docs/gouden-pad.md` — no app code. Shapes in this repository:
+n/a for `docs/golden-path.md` — no app code. Shapes in this repository:
 
 - `starter/hooks/guard.mjs` — section 6c: `START_FILES`, `startFilesOf`, `isStartFile`, `plainBytes`, `asOnMain`, and `lesson` as an optional function of `Env` that `realEnv` fills
 - `test/starter/guard-lesson.test.ts` — a fake environment for the text of commands, and a real git repository through the entry point for the comparison
@@ -359,7 +359,7 @@ The files of part A run the entry point on a real git repository with a local `r
 - `starter/hooks/guard.mjs`: besides the code the comment at the top (the questions of #32 to #35) and the lines of `Env`.
 - `docs/plans/backlog/starter-design.md`: §1, the paragraph on built choices and the bullet on launchers (`xargs`), the bullet on repo scripts; §1b a row 35, KEEP (ask and refuse), spec `starter-guard-commands`, `test/starter/guard-hook-files.test.ts`; under the totals: "#35 was added later (27 December 2026, on our recommendation; the owner decides by landing): 35 categories, 24 KEEP, 11 KIT." The sentence on one line, there and in row 35, names the free list; the bullet on launchers names the launcher under `xargs`.
 - `starter/CLAUDE.kit.md` does not change: every session loads it, "One simple command per Bash call" covers the line, and each refusal and question names the way on.
-- `starter/docs/gouden-pad.md`, "Merge conflicts": the sentence on what asks a yes gets "and the commit when a file that the git hooks start differs from `main`".
+- `starter/docs/golden-path.md`, "Merge conflicts": the sentence on what asks a yes gets "and the commit when a file that the git hooks start differs from `main`".
 - Texts of the starter that name a command of part C: `starter/docs/landing-boundary.md` (twice) and a comment in `starter/github/workflows/codeql.yml`, `node scripts/github-ruleset.mjs <owner>/<repo>`. The owner runs it with an own login, so the texts stay. All other texts (`starter/`, and the skills, agents and review files that `.kit/starter.json` ships) use `pnpm <name>`, or `code-map.mjs`, `cage.mjs` and `measure-design.mjs`, which have no name in `starter/package.json`. No text of the starter prescribes `xargs`.
 - `docs/template-changelog.d/claude-project-thread-cia5fp.md` (new): what asks and what is refused, and for an update that the guard comes with the kit.
 - Existing tests: none changes. Searched `xargs`, `git commit`, `git push` and `node scripts` in `test/starter`: the rows with a fake environment have no `hooks` and no `scripts`; the `xargs` rows that must pass (`echo a | xargs cat`, `echo a | xargs -n 1 cat`) stay allowed, and those without input in front (`xargs gh pr merge 1`, `xargs -n1 git log`, `xargs env a.b=/x/cat …`, `xargs -n …`) are refusals or compare that no verdict gets milder. Searched too for `--target-directory`, `--sandbox`, `ln -s`, `git fetch` with a refspec, and a launcher under `xargs`: no row that passes gets another verdict. If one has to change after all, the build stops and reports it (R-TEST-02).

@@ -41,24 +41,24 @@ n/a — no UI. The message is one line that starts with `⚠ safeguards inactive
 
 ## Acceptance criteria
 
-- **bewaking-zichtbaar/AC-1** — `scripts/kit/safeguards.mjs` exports a pure `bewakingMelding({ inClaudeCode, recenteMeting,
+- **bewaking-zichtbaar/AC-1** — `scripts/kit/safeguards.mjs` exports a pure `monitorMessage({ inClaudeCode, recentMeasurement,
   buitenWerkmapSchrijfbaar, map, ouder })`. Without `inClaudeCode` it returns `null` (CI, a terminal, a git hook). Otherwise
-  it returns `null` if `recenteMeting` is true and `buitenWerkmapSchrijfbaar` false, and in every other case one line that
+  it returns `null` if `recentMeasurement` is true and `outsideWorktreeWritable` false, and in every other case one line that
   starts with `⚠ safeguards inactive in this session:`, names one part per problem found (`project hooks from
   .claude/settings.json do not run (no recent metrics found in <map>)` and/or `the Bash sandbox does not shield
   (<ouder> is writable)`) and ends with the consequences: the role gate, the effect test and the workflow hooks stop nothing, do not claim
   them (R-WORK-23), destructive or copied commands only in the cage (R-TOOL-03), see `docs/ENVIRONMENT.md`. Test: `test/scripts/safeguards.test.ts`
-- **bewaking-zichtbaar/AC-2** — `bewakingMeldingIn(root, env, nu)` gathers the facts: `inClaudeCode` is `env.CLAUDECODE ===
+- **bewaking-zichtbaar/AC-2** — `monitorMessageIn(root, env, nu)` gathers the facts: `inClaudeCode` is `env.CLAUDECODE ===
   '1'`; `map` is `opslagmap(root, env)` from `rails/hooks/lib/metrics.mjs` (the same folder the metrics hook writes to on every
   tool call, so with PreToolUse also before the Bash call that starts `facts.mjs`). With
-  `env.CLAUDE_CODE_SESSION_ID`, `recenteMeting` is true if the file of that session (`bestand({ session_id, cwd: root },
+  `env.CLAUDE_CODE_SESSION_ID`, `recentMeasurement` is true if the file of that session (`bestand({ session_id, cwd: root },
   env)` from the same module) has a modification time of at most 120 s before `nu`; another session that fills the same (shared)
   folder then does not count. Without a session id every `*.jsonl` in the folder counts, except the file of events without a session id
   (`onbekend.jsonl`: a test or a call by hand), with a window of at most 10 s. `ouder` is the folder
-  above `root` and `buitenWerkmapSchrijfbaar` is true if `access(ouder, W_OK)` succeeds. Test: `test/scripts/safeguards.test.ts`
-- **bewaking-zichtbaar/AC-3** — Missing or unreadable input fails closed, so with a message: no storage folder (`opslagmap` returns
+  above `root` and `outsideWorktreeWritable` is true if `access(ouder, W_OK)` succeeds. Test: `test/scripts/safeguards.test.ts`
+- **bewaking-zichtbaar/AC-3** — Missing or unreadable input fails closed, so with a message: no storage folder (`storageDir` returns
   `null`), a folder that does not exist, an empty folder, a folder that cannot be read, a `*.jsonl` whose `stat` fails, or only
-  older files: `recenteMeting` is false. An `access` that fails counts as not writable. Every branch has its own test
+  older files: `recentMeasurement` is false. An `access` that fails counts as not writable. Every branch has its own test
   (lesson #504). Test: `test/scripts/safeguards.test.ts`
 - **bewaking-zichtbaar/AC-4** — `scripts/kit/facts.mjs` writes the message, if there is one, on stderr before the
   toolchain check (a fresh cloud session without setup fails precisely there, #462) and before every section, also with `hoofdstuk` and
@@ -95,7 +95,7 @@ n/a — no UI. The message is one line that starts with `⚠ safeguards inactive
 ## Also affects
 
 For AC-1 to AC-5: new `scripts/kit/safeguards.mjs`, `test/scripts/safeguards.test.ts`. Changed: `scripts/kit/facts.mjs` (call),
-`docs/ENVIRONMENT.md`, `CHANGELOG.md`. Only read: `rails/hooks/lib/metrics.mjs` (`opslagmap`, `bestand`). No
+`docs/ENVIRONMENT.md`, `CHANGELOG.md`. Only read: `rails/hooks/lib/metrics.mjs` (`storageDir`, `bestand`). No
 `altijdVragen` path and no hook changes; `scripts/**` and `test/**` are gate paths (owner merge, no agent merge).
 
 For AC-6 only the repo detection in the shared metrics helper `rails/hooks/lib/metrics.mjs` changes. This touches a critical path
@@ -110,7 +110,7 @@ Making `facts.mjs` fail on the message: then a cloud session could no longer do 
 
 ## Test plan
 
-Table tests in `test/scripts/safeguards.test.ts` for `bewakingMelding` (AC-1, every combination) and for `bewakingMeldingIn` with a
+Table tests in `test/scripts/safeguards.test.ts` for `monitorMessage` (AC-1, every combination) and for `monitorMessageIn` with a
 real temporary folder and `METING_DIR` (AC-2, AC-3: every branch with missing input separately, also a `*.jsonl` that is a broken
 symlink), and a test that runs `facts.mjs` as a child process with `CLAUDECODE=1` and an empty `METING_DIR`: message on
 stderr, `--json` valid, exit code 0 (AC-4); and without `CLAUDECODE` no message. Every test sets `CLAUDECODE`,

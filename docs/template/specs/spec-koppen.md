@@ -30,10 +30,10 @@ n/a — no external service.
 
 ## Copy the shape of
 
-- `scripts/kit/check-docs.mjs` — `dekkingKrimp`: per spec in the worktree the text at the merge base (with renames) from
-  `dekkingTegenBasis`, strict via `docsKrimp`; `sjabloonViolations` for the mini marker. Not `sectie`: it does not
+- `scripts/kit/check-docs.mjs` — `coverageShrink`: per spec in the worktree the text at the merge base (with renames) from
+  `coverageAgainstBase`, strict via `docsShrink`; `skeletonViolations` for the mini marker. Not `sectie`: it does not
   escape the heading and matches with `\b`; here a heading is escaped and compared anchored (`^## <kop>\s*$`).
-- `scripts/kit/ac-check.mjs` — `acItems` and `normaliseer`: when an AC item is new or changed (AC-3).
+- `scripts/kit/ac-check.mjs` — `acItems` and `normalize`: when an AC item is new or changed (AC-3).
 
 ## Reuse and UX
 
@@ -48,7 +48,7 @@ Open vragen. The mini template (`sjabloon: mini` in the front matter) has Doel, 
 foutcodes, Kopieer de vorm van, Acceptatiecriteria, Hergebruik en UX, Datawijzigingen (met grants) and Open vragen. A
 heading counts when it occurs as a line `## <kop>`, optionally with whitespace after it (`## Doel en scope` is not the
 heading Doel); the order does not count. A spec is a file
-matching `SPEC_BESTAND` that is tracked, as it stands in the worktree.
+matching `SPEC_FILE` that is tracked, as it stands in the worktree.
 
 - **spec-koppen/AC-1** — Given a spec that does not exist at the merge base with origin/main and misses a heading of its
   template, when `pnpm ratchet` runs, then the result is red with key `docs:<spec>:kop-ontbreekt:<kop>` and a message
@@ -65,12 +65,12 @@ matching `SPEC_BESTAND` that is tracked, as it stands in the worktree.
   lines differs from the one at the merge base; if git recognizes the file as renamed (`git diff -M`), the comparison is
   with the old path. No message for a spec that only changes elsewhere in the text (a link, a path, a sentence outside
   the AC items), that is only renamed, for a spec with
-  `status: vervallen` and for files outside `SPEC_BESTAND` (such as `_template.md`, `_mini.md` and `archief/`). Without a
-  merge base the rule checks nothing; the existing `zonderBasis` gives the message for that.
+  `status: vervallen` and for files outside `SPEC_FILE` (such as `_template.md`, `_mini.md` and `archief/`). Without a
+  merge base the rule checks nothing; the existing `withoutBase` gives the message for that.
   Test: `test/rails/spec-headings.test.ts`
-- **spec-koppen/AC-4** — The rule runs in `docsKrimp` of `scripts/kit/check-docs.mjs`: a violation is always red and
+- **spec-koppen/AC-4** — The rule runs in `docsShrink` of `scripts/kit/check-docs.mjs`: a violation is always red and
   `pnpm ratchet:update` does not take it into `.kit/baseline.json`. Test: `test/rails/spec-headings.test.ts`
-- **spec-koppen/AC-5** — The lists `KOPPEN_VOL` and `KOPPEN_MINI` that `scripts/kit/check-docs.mjs` exports are exactly
+- **spec-koppen/AC-5** — The lists `HEADINGS_FULL` and `HEADINGS_MINI` that `scripts/kit/check-docs.mjs` exports are exactly
   the `## ` headings of `docs/specs/_template.md` and `scripts/kit/templates/spec.md.tmpl` (full) and of
   `docs/specs/_mini.md` (mini), as a set (the order may differ); none of those three templates contains the word
   "weglaten" or a sentence with "laat" followed by "weg", and each names "n.v.t. — reden". Also `.claude/agents/architect.md`
@@ -97,11 +97,11 @@ matching `SPEC_BESTAND` that is tracked, as it stands in the worktree.
 
 ## Also affects
 
-`scripts/kit/check-docs.mjs` (line 23 in the header comment, `docsKrimp`, the exports), `docs/specs/_template.md`,
+`scripts/kit/check-docs.mjs` (line 23 in the header comment, `docsShrink`, the exports), `docs/specs/_template.md`,
 `docs/specs/_mini.md`, `scripts/kit/templates/spec.md.tmpl`, skill `spec` steps 1 and 2, R-WORK-07 and R-WORK-18 in
 `docs/framework.md`, `scripts/kit/gates.mjs` (description of `pnpm ratchet`), `test/rails/new-resource-spec-form.test.ts`
 if it checks the skeleton, a changelog fragment. The texts that name the rule land in the same PR as the build.
-`MINI_KOPPEN` (line 3, five headings, all mini specs) stays unchanged next to `KOPPEN_MINI` (only new or changed),
+`MINI_HEADINGS` (line 3, five headings, all mini specs) stays unchanged next to `HEADINGS_MINI` (only new or changed),
 so that existing mini specs do not turn red. `check:migrations`, `check:secdef`, `test:db`/policies,
 `test/security/resources.ts` and permission tests: n/a (no database, route or permission).
 
@@ -113,7 +113,7 @@ filled in.
 ## Test plan
 
 `test/rails/spec-headings.test.ts`: per AC a temporary git repository with an `origin/main` (base) and a worktree (head),
-like `test/rails/ac-check.test.ts`, and `docsKrimp` as entry point; AC-5 reads the three templates from the repo. Per AC at
+like `test/rails/ac-check.test.ts`, and `docsShrink` as entry point; AC-5 reads the three templates from the repo. Per AC at
 least one failing case that must be red (R-PRIN-04).
 
 ## Open questions

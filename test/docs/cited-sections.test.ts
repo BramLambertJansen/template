@@ -7,9 +7,9 @@ import { describe, expect, test } from 'vitest';
 
 const ROOT = path.join(import.meta.dirname, '../..');
 const ENVIRONMENT = 'docs/ENVIRONMENT.md';
-const RUNBOOK = 'docs/operations/agent-doorloop.md';
-const NEW_APP = 'docs/nieuwe-app.md';
-const GOLDEN = 'docs/gouden-pad.md';
+const RUNBOOK = 'docs/operations/agent-walkthrough.md';
+const NEW_APP = 'docs/new-app.md';
+const GOLDEN = 'docs/golden-path.md';
 
 /** The citing file, the doc and the start of the heading. */
 type Row = readonly [citing: string, doc: string, heading: string];

@@ -19,7 +19,7 @@ the generated list has one pattern that survives a failed "Meer laden".
 ## Roles and who sees what
 
 No new role or permission. The generator still creates `<naam>:read` and `<naam>:write` for the roles from `--rollen`
-(`permissieEnApp` in `scripts/kit/new-resource.mjs`). Only the main session runs the generator (`docs/gouden-pad.md:20-21`).
+(`permissionAndApp` in `scripts/kit/new-resource.mjs`). Only the main session runs the generator (`docs/golden-path.md:20-21`).
 
 Risk work (R-WORK-04, spec review): the diff fixes the validation of path parameters before the database in every generated resource.
 The separate tester therefore writes the tests first. It is not critical work: the owner merges, because `docs/template/**` and `src/core/**`
@@ -40,7 +40,7 @@ No new route in the template. The contract that the generator creates does chang
 
 Path parameter `:id`: form UUID (the column is `id uuid`, `scripts/kit/templates/migration.sql.tmpl`). Contract schema:
 `z.uuid().pipe(<Naam>Id)`. `z.uuid()` checks the form; the pipe to the branded id from `src/shared/ids.ts` keeps the type
-`<Naam>Id` in the handler. The schema is in the contract once, as `<naamCamel>IdParam`, and the input of PATCH and DELETE uses it.
+`<Naam>Id` in the handler. The schema is in the contract once, as `<nameCamel>IdParam`, and the input of PATCH and DELETE uses it.
 An invalid form gives `VALIDATION` before the handler, so before the database. Now `abc` reaches Postgres. Postgres then answers with
 22P02, and `translateDatabaseError` does not translate that code (`src/core/api/errors.ts:76-81`), so the client gets a 500. `brandedId` from `src/core/shared/ids.ts` checks only the length and stays
 unchanged. The item and the output of POST keep `<Naam>Id`: they come from the database, not from the client.
@@ -123,7 +123,7 @@ n/a — no external service.
 
 - `pnpm check:new-resource` (CI) creates a resource from the new templates and proves that the output passes `gate:fast`
   (`scripts/kit/check-new-resource.mjs`).
-- `docs/gouden-pad.md`:
+- `docs/golden-path.md`:
   - step 9 gets the sentence about the list pattern;
   - the generator part names `src/api/routes/files.ts` for the shape of a route and for an own row;
   - the sentence that `brandedId` checks only the length stays: it is about core.

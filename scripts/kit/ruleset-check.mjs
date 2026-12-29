@@ -2,7 +2,7 @@
 // docs/template/specs/old-app-route-removed.md, PR 2): `node scripts/kit/ruleset-check.mjs`, the start of
 // scripts/check-github.mjs from ST-01. Exit 0 equal, 1 a finding or refusal, 2 wrong usage.
 // `checkRuleset` checks against the payload of scripts/github-ruleset.sh (ADR 0093 point 2), `checkSettings`
-// against docs/app-naslag.md, "Ruleset and repo settings". Both return a list `{ code, details }` (empty = equal);
+// against docs/app-reference.md, "Ruleset and repo settings". Both return a list `{ code, details }` (empty = equal);
 // `details` are names (field, rule type, check name or endpoint), never a value from a response. The texts per finding
 // belong to the command line below.
 // `gh` is injected, `(args) => { ok, stdout, stderr }`, and is only called as `api <endpoint>`; never an exception on
@@ -285,7 +285,7 @@ export function checkRuleset(gh, { repo, requiredChecks }) {
   return checkDetail(json, requiredChecks);
 }
 
-// --- settings (docs/app-naslag.md) -------------------------------------------------------------------------------------
+// --- settings (docs/app-reference.md) -------------------------------------------------------------------------------------
 
 /** ACTIONS; a missing `sha_pinning_required` is SHA_PINNING_ONBEKEND, no deviation. @param {Obj} actions @returns {CheckResult} */
 function checkActions(actions) {
@@ -296,7 +296,7 @@ function checkActions(actions) {
 }
 
 /**
- * The repo settings against docs/app-naslag.md: merge methods, workflow permissions and Actions.
+ * The repo settings against docs/app-reference.md: merge methods, workflow permissions and Actions.
  * @param {Gh} gh @param {{ repo: string }} options @returns {Finding[]}
  */
 export function checkSettings(gh, { repo }) {
@@ -317,7 +317,7 @@ export function checkSettings(gh, { repo }) {
 
 const USAGE = 'Usage: node scripts/kit/ruleset-check.mjs';
 const ROOT = path.resolve(import.meta.dirname, '../..');
-const PAGE = 'docs/app-naslag.md, "Ruleset and repo settings"';
+const PAGE = 'docs/app-reference.md, "Ruleset and repo settings"';
 const REPAIR_READING =
   'check that gh is installed, gh auth status and your admin access to the repo, then run again; if it persists, ask the owner';
 const REPAIR_SETTING = `the owner sets it on GitHub (${PAGE})`;
@@ -443,7 +443,7 @@ function execute(args) {
   const ruleset = checkRuleset(gh, { repo, requiredChecks });
   reportFindings(ruleset, { repo, id: 'ruleset', ok: `ruleset main of ${repo} equal to scripts/github-ruleset.sh` });
   const settings = checkSettings(gh, { repo });
-  reportFindings(settings, { repo, id: 'settings', ok: `repo settings of ${repo} equal to docs/app-naslag.md` });
+  reportFindings(settings, { repo, id: 'settings', ok: `repo settings of ${repo} equal to docs/app-reference.md` });
   return ruleset.length + settings.length === 0 ? 0 : 1;
 }
 

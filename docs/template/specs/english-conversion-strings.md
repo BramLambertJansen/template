@@ -53,11 +53,11 @@ first argument of `it`, `test` or `describe`, `scripts/kit/check-language.mjs:71
   `scripts/kit/spec-headings.mjs:21-37` through the shared word table (concept `specHeading`, both languages since phase 2)
   and pinned by `test/scripts/spec-headings.test.ts:441-449`, `test/scripts/new-resource-spec-form.test.ts:63-81`,
   `test/scripts/check-docs-mini.test.ts:65` and the hashes above; `docs/adr/_template.md` by
-  `test/docs/document-integrity.test.ts:62`; `docs/ontwerp/_template.md` by
+  `test/docs/document-integrity.test.ts:62`; `docs/design/_template.md` by
   `test/rails/adopt-design-skill.test.ts:99-103`; `.github/pull_request_template.md` (read by the lesson scripts,
   bilingual since phase 2 deel H) by `test/rails/spec-and-build.test.ts:70-75`, `test/rails/deliver-skill-text.test.ts:218-222`,
   `test/rails/learning-loop-revised.test.ts:40-46`, `test/rails/behavior-baseline.test.ts:68-71`; the issue form
-  `.github/ISSUE_TEMPLATE/leerpunt.yml` by `test/scripts/expand-github.test.ts:263-264`,
+  `.github/ISSUE_TEMPLATE/lesson.yml` by `test/scripts/expand-github.test.ts:263-264`,
   `test/scripts/lesson-template.test.ts:34`, `test/scripts/lesson-check.test.ts:20` and
   `test/rails/learning-loop-revised.test.ts:14`. Every app is created from the GitHub template repository
   (`scripts/kit/new-app.mjs:816`), so every template reaches every new app.
@@ -94,7 +94,7 @@ confirms D1 to D18 with the merge of this spec):
   exactly the pins of that template, and nothing else: its golden hash (K5), the tests that pin its headings (part Y)
   and the reader tests that read it (part Z). Its proof is the part test (AC-16, AC-31 to AC-34), those pins and
   `check:new-resource`; the reviewer reads the base and the head side by side. The issue form
-  `.github/ISSUE_TEMPLATE/leerpunt.yml` is a `#` file and goes in a `strings` commit (rule 1), unless its K2 pins
+  `.github/ISSUE_TEMPLATE/lesson.yml` is a `#` file and goes in a `strings` commit (rule 1), unless its K2 pins
   include Markdown (the CLI block of the skill `opleveren`, the kind list of the reviewer): then it goes in the template
   group with those pins, as part Z did.
 - D5 parts and fixtures: one PR per part (table below), one area each. Each part fixes its file list at its own base:
@@ -196,8 +196,8 @@ confirms D1 to D18 with the merge of this spec):
 - D16 templates (owner approval per the plan, OV-1): part Y switches `docs/specs/_template.md`, `docs/specs/_mini.md`
   and `scripts/kit/templates/spec.md.tmpl` to the English names of the concept `specHeading` and English guidance text,
   with the tests that pin their headings, in one PR; part Z switches `docs/adr/_template.md`,
-  `docs/ontwerp/_template.md`, `.github/pull_request_template.md` and the visible text of
-  `.github/ISSUE_TEMPLATE/leerpunt.yml`. The readers read both languages since phase 2, so a Dutch spec, ADR, PR body
+  `docs/design/_template.md`, `.github/pull_request_template.md` and the visible text of
+  `.github/ISSUE_TEMPLATE/lesson.yml`. The readers read both languages since phase 2, so a Dutch spec, ADR, PR body
   or lesson issue written before stays valid. Each part adds a changelog fragment under `docs/template-changelog.d/`,
   because the templates reach apps.
 - D17 deferred files: a listed file a part cannot translate (for example a file the main session cannot read in its
@@ -233,7 +233,7 @@ confirms D1 to D18 with the merge of this spec):
 | part W | `db/tests` (pgTAP descriptions; comments inside dollar-quoted bodies) | 22 | 1278 | — | tester | A |
 | part X | `test/rails/fixtures/` (strings and the comments phase 5 left there) | 33 | 39 + 13 comment units, 37 comment lines | 0 | main session | A, O, P |
 | part Y | spec templates: `docs/specs/_template.md`, `docs/specs/_mini.md`, `scripts/kit/templates/spec.md.tmpl` and the tests that pin them | 3 | — | — | main session; tests by a tester | spec; owner approval (OV-1) |
-| part Z | `docs/adr/_template.md`, `docs/ontwerp/_template.md`, `.github/pull_request_template.md`, the visible text of `.github/ISSUE_TEMPLATE/leerpunt.yml` | 4 | — | — | main session; tests by a tester | spec; owner approval (OV-1) |
+| part Z | `docs/adr/_template.md`, `docs/design/_template.md`, `.github/pull_request_template.md`, the visible text of `.github/ISSUE_TEMPLATE/lesson.yml` | 4 | — | — | main session; tests by a tester | spec; owner approval (OV-1) |
 
 Parts F and G split 95 files, 587 strings and 603 test names of `src/core/api` outside `auth` and `db` (≈: split by
 estimate along the phase 5 split); part V's `#`-file strings and part J's `.tmpl` lines are counted exactly by part A's
@@ -272,7 +272,7 @@ Path facts (`node scripts/kit/facts.mjs pad <pad>` at 34de58c):
 | `test/**`, `**/*.test.*`, `e2e/**`, `db/tests/**`, `test/rails/fixtures/**` | `gate` | `eigenaar` | owner |
 | `docs/specs/_template.md`, `docs/specs/_mini.md` | `gate` | `eigenaar` | owner |
 | `docs/adr/_template.md` | `gate` | `besluit-pr` | owner |
-| `docs/ontwerp/_template.md` | `vrij` | `eigenaar` | owner |
+| `docs/design/_template.md` | `vrij` | `eigenaar` | owner |
 
 ## Roles and who sees what
 
@@ -468,11 +468,11 @@ Parts Y and Z — templates
 - **english-conversion-strings/AC-32** — Withdrawn by ADR 0132 (the part tests went). Was: Given `pnpm new:resource <name>` in a temporary copy after part Y, when it
   writes `docs/specs/<name>.md`, then the spec has the English headings and `AC-n` lines with `Test:`, and
   `pnpm ratchet` (`spec-koppen`, `ac-toets`) reads it as a complete spec. Test: `test/scripts/english-strings-y.test.ts`
-- **english-conversion-strings/AC-33** — Withdrawn by ADR 0132 (the part tests went). Was: Changed by spec leerpunt-bewijs-weg (the lesson-evidence script is gone). Given `docs/adr/_template.md`, `docs/ontwerp/_template.md` and
+- **english-conversion-strings/AC-33** — Withdrawn by ADR 0132 (the part tests went). Was: Changed by spec leerpunt-bewijs-weg (the lesson-evidence script is gone). Given `docs/adr/_template.md`, `docs/design/_template.md` and
   `.github/pull_request_template.md`, when the part Z test reads them, then they hold no Dutch prose unit, and a PR body
   filled from the English PR template with a lesson section is read by `scripts/kit/lesson.mjs` with the same result as the Dutch body of the base. Test:
   `test/scripts/english-strings-z.test.ts`
-- **english-conversion-strings/AC-34** — Withdrawn by ADR 0132 (the part tests went). Was: Given `.github/ISSUE_TEMPLATE/leerpunt.yml` at the head, when the part Z test
+- **english-conversion-strings/AC-34** — Withdrawn by ADR 0132 (the part tests went). Was: Given `.github/ISSUE_TEMPLATE/lesson.yml` at the head, when the part Z test
   renders a submission from it (each field label as a `### ` heading with a sample answer, the first option of each
   dropdown), then `scripts/kit/lesson-check.mjs` accepts it as a complete lesson with the same kind and place as the
   Dutch submission of the base; the form name, title prefix, descriptions, labels and options hold no Dutch unit; the

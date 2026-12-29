@@ -67,12 +67,12 @@ No dependency, no screen, no code that the two guards share (piece 2b).
 
 ### What the role gate does with a text
 
-1. `decideCommand` keeps one queue: the command, the substitutions in it, and for each of them the texts it hands over with their own substitutions. Each goes through `decideBash` as a command of its own. A text counts as typed, so its quotes are read as such (`onzeker` false). A reason that is already there is not added again.
+1. `decideCommand` keeps one queue: the command, the substitutions in it, and for each of them the texts it hands over with their own substitutions. Each goes through `decideBash` as a command of its own. A text counts as typed, so its quotes are read as such (`uncertain` false). A reason that is already there is not added again.
 2. **A text that is not `sure` is not judged but refused**, for every role, with `indirect-command` and the reason that `bash -c "$X"` gets today, now with a route: write the text to a file and run that file.
 3. **Directory.** A text starts in every directory its segment can be in, joined with `chdir`; write targets count from the directory of the segment joined with `chdir`. A `cd` in the text ends with it. Except for `sameShell`: when such a text names `cd` or `pushd`, read without quotes, backslashes and line continuations, an unknown directory is added to those that what follows can be in; none goes.
 4. **Bound.** The gate judges at most 32 different texts per command, all levels together. Two texts are the same only when the text, its directories (also the one for write targets) and its `stdin` are equal; with more it refuses with `hidden-command` (route: split the command). Each level takes at least one, so this bounds the depth too. It stops reading at the text that is one too many.
 5. `indirectForbidden` refuses a text behind `xargs` or `find -exec` with `indirect-command`, as it refuses a shell there.
-6. The network form and the route for taking over a commit (`decideNetwerkvorm`, `overnameRoute`) read all texts of the queue. A network command inside a text is therefore refused with its form, as it is inside `( )`: it has to be the whole command. The kit scripts and the read list keep judging the whole command.
+6. The network form and the route for taking over a commit (`decideNetworkForm`, `takeoverRoute`) read all texts of the queue. A network command inside a text is therefore refused with its form, as it is inside `( )`: it has to be the whole command. The kit scripts and the read list keep judging the whole command.
 
 ### Known limits
 
@@ -147,9 +147,9 @@ These rows join `ORDINARY`, with the same `spec`. The fourth letter is the `revi
 
 ## Also affects
 
-- **Code, kit:** `rails/hooks/lib/shell.mjs` (`handedTexts`, the walk of `launchedCommands` with `builtin`, `Command.here`; `SHELLS` moves here from `rolhek.mjs` and gets `rbash`, `ash` and `mksh`; the header, which says that `bash -c` is not caught), `rails/hooks/lib/shell-exact.mjs` (the body on the token), `rails/hooks/lib/role-gate.mjs` (`decideCommand`, `decideBash`, `mapStand` with more than one start, `indirectForbidden`, `INDIRECT_LAUNCHERS` with its shells from `SHELLS`, `decideNetwerkvorm`, `overnameRoute`; `netwerkSegmenten` goes). **Code, app:** none.
+- **Code, kit:** `rails/hooks/lib/shell.mjs` (`handedTexts`, the walk of `launchedCommands` with `builtin`, `Command.here`; `SHELLS` moves here from `rolhek.mjs` and gets `rbash`, `ash` and `mksh`; the header, which says that `bash -c` is not caught), `rails/hooks/lib/shell-exact.mjs` (the body on the token), `rails/hooks/lib/role-gate.mjs` (`decideCommand`, `decideBash`, `mapStand` with more than one start, `indirectForbidden`, `INDIRECT_LAUNCHERS` with its shells from `SHELLS`, `decideNetworkForm`, `takeoverRoute`; `netwerkSegmenten` goes). **Code, app:** none.
 - **Tests that change**, with this spec as the reason (R-TEST-02); any other red test is a stop:
-  - `test/hooks/role-gate-attack-corpus.ts`: all 77 rows of `AANVAARD` go (every row is `eval 'b'`, `bash -c 'b'` or `bash <<<'b'`), with `PER_PROGRAMMA`, `gaten` and their constants. The list stays, empty, with its check (rolhek-aanvalscorpus/AC-5);
+  - `test/hooks/role-gate-attack-corpus.ts`: all 77 rows of `ACCEPTED` go (every row is `eval 'b'`, `bash -c 'b'` or `bash <<<'b'`), with `PER_PROGRAMMA`, `gaten` and their constants. The list stays, empty, with its check (rolhek-aanvalscorpus/AC-5);
   - `test/hooks/role-gate-lesson.test.ts`, leerlus/AC-5, the case `bash -c`: from ask to deny, because the bare command is refused;
   - `test/scripts/english-strings-k.test.ts` (withdrawn), A6: a case that hands over a text may differ from the base, but only as a decision that is at least as strict, like the exception for launchers there;
   - `test/hooks/hard-core-rows.ts`: the rows and the name in `SPECS`.

@@ -646,7 +646,7 @@ async function formatted(root, filePath, content) {
 }
 
 /**
- * Which files phase 2 creates, changes and prints as a gate change (docs/gouden-pad.md names them all).
+ * Which files phase 2 creates, changes and prints as a gate change (docs/golden-path.md names them all).
  * @param {Names} n
  * @param {string} version  timestamp of the migration
  */

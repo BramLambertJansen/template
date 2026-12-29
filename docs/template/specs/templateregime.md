@@ -29,7 +29,7 @@ n/a — GitHub is the existing host, no new integration of the app.
 
 ## Copy the shape of
 
-- `scripts/kit/check-core.mjs` — `coreTree` and `commitFout` as the shape for the second zone.
+- `scripts/kit/check-core.mjs` — `coreTree` and `commitError` as the shape for the second zone.
 
 ## Reuse and UX
 
@@ -86,8 +86,8 @@ Step 2 = build of ADR 0089 points 2 and 3 with activation; step 3 = removal of p
   | head of main in the PR | nothing: accepted risk, the CI on main catches it |
   | `merge: eigenaar` | the owner sets one required approval if needed |
 
-- **templateregime/AC-8** — `check-core` guards `src/core` and `docs/template` each as a zone (`coreTree`, `coreBron`,
-  `oudereCore`, `commitFout` and messages per zone): an app PR that changes `docs/template/` outside a trusted template merge
+- **templateregime/AC-8** — `check-core` guards `src/core` and `docs/template` each as a zone (`coreTree`, `coreSource`,
+  `olderCore`, `commitError` and messages per zone): an app PR that changes `docs/template/` outside a trusted template merge
   fails with the zone in the message. Test: `test/rails/check-core-zones.test.ts`
 - **templateregime/AC-9** — `check-docs` checks in `docs/adr/`, `docs/specs/`, `docs/template/adr/` and `docs/template/specs/`:
   links, status words, unique numbers per directory, heading number equal to file number, AC→test and the heading checks for specs
@@ -95,7 +95,7 @@ Step 2 = build of ADR 0089 points 2 and 3 with activation; step 3 = removal of p
   `adrHerzienViolations` and the archive name rule disappear in step 3; the series 0001–0099 / 0100+ is no longer stated anywhere.
   Test: `test/rails/adr-per-folder.test.ts`
 - **templateregime/AC-10** — Step 2, role gate: the write access of the architect covers `docs/template/adr/**` and
-  `docs/template/specs/**` (also in `SCHRIJFRECHT_VRIJ`); `check-docs` is green on the consistency with the path table. The A4 and
+  `docs/template/specs/**` (also in `WRITE_RIGHT_FREE`); `check-docs` is green on the consistency with the path table. The A4 and
   identity rules of the role gate stay until ADR 0089 point 9.
   Test: `test/rails/check-docs-write-right-template.test.ts`
 - **templateregime/AC-11** — Step 4: under `docs/adr/` there is only `_template.md`, under `docs/specs/` only `_template.md` and `_mini.md`; no
@@ -103,8 +103,8 @@ Step 2 = build of ADR 0089 points 2 and 3 with activation; step 3 = removal of p
   `specs` show two lists with a heading per directory, app first. Test: `test/scripts/facts-per-folder.test.ts`
 - **templateregime/AC-12** — Withdrawn by ADR 0103 (process evidence; App and code-owner review gone through ADR 0093 points 1 and 2). Was: Docs, review point per place: `docs/framework.md` (opening, §8 with the heading "Enforced by", §10,
   R-PROV-01, R-WORK-05 to R-WORK-09, R-WORK-12, R-WORK-23, R-WORK-24, R-CI-01, R-CI-04 to R-CI-08, R-REPO-01,
-  R-REPO-02 with the bypass, R-REPO-05, R-ROLE-10, R-ARCH-07), `AGENTS.md`, `CLAUDE.md`, `docs/operations/agent-doorloop.md`, the
-  skill `opleveren`, `.claude/agents/architect.md` and `docs/nieuwe-app.md`. The latter and the step for template updates read
+  R-REPO-02 with the bypass, R-REPO-05, R-ROLE-10, R-ARCH-07), `AGENTS.md`, `CLAUDE.md`, `docs/operations/agent-walkthrough.md`, the
+  skill `opleveren`, `.claude/agents/architect.md` and `docs/new-app.md`. The latter and the step for template updates read
   the ruleset of the app before the merge and name: the App on the app repo, the handle from `goedkeurders` in `CODEOWNERS`, an
   installation with `issues: write` on the template repo for lessons, and the paid plan for a ruleset on a
   private repo.
@@ -112,7 +112,7 @@ Step 2 = build of ADR 0089 points 2 and 3 with activation; step 3 = removal of p
   tests only those cases; the list with reasons is in the PR (owner approval through this spec, R-TEST-02).
   Test: `test/scripts/schrap-documentbewaking-templateregime.test.ts` (withdrawn)
 - **templateregime/AC-14** — Withdrawn by ADR 0093 point 5 (the boundary check is gone; the merge script decides on the
-  path table, spec agent-samenvoegen). Was: The merge script of the main session (`scripts/kit/pr-merge.mjs`, `beoordeelMerge`) merges only if
+  path table, spec agent-samenvoegen). Was: The merge script of the main session (`scripts/kit/pr-merge.mjs`, `judgeMerge`) merges only if
   GitHub really guards the boundary of ADR 0089 point 2 for whoever runs the script. After the mode check (the mode `eigenaar` still stops
   first) it reads through the API, every call caught:
   1. `repos/<repo>/rules/branches/main` (all pages, also rules from an organization ruleset) and requires at least one rule of
@@ -177,7 +177,7 @@ first, with every edge case from the table. The `goed()` world of `test/scripts/
 (a rule `pull_request` with `require_code_owner_review: true` and a `ruleset_id`), `rulesets/<id>`
 (`current_user_can_bypass: "never"`) and `codeowners/errors?ref=<main>` (`{ errors: [] }`); beyond that those tests do not change
 (behavior change through this spec, R-TEST-02, reason in the PR). Also affects: `docs/framework.md` R-REPO-01 (the list of
-merge conditions), ADR 0069 point 3 (`Herzien:` line), the header comment of `scripts/kit/pr-merge.mjs`, `docs/nieuwe-app.md`
+merge conditions), ADR 0069 point 3 (`Herzien:` line), the header comment of `scripts/kit/pr-merge.mjs`, `docs/new-app.md`
 phase 6 ("`pnpm pr:merge` refuses if the ruleset does not require a review by a code owner, whoever merges can bypass it, or
 `CODEOWNERS` has errors (templateregime AC-14); nothing checks whether the rest of the ruleset stays in place: `check-github`
 does not exist yet (roadmap ST-01)"), `docs/template-changelog.md`.

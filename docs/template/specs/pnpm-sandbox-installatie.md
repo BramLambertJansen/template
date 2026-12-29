@@ -42,7 +42,7 @@ n/a — no external service of the app; pnpm fetches packages from the registry 
 
 ## Copy the shape of
 
-- `scripts/kit/worktree-install.mjs`: the pure core `worktreeInstallCommando` (pnpm arguments and XDG directories under one
+- `scripts/kit/worktree-install.mjs`: the pure core `worktreeInstallCommand` (pnpm arguments and XDG directories under one
   base directory), creating `XDG_RUNTIME_DIR` (0700) before pnpm starts, and the message when pnpm does not start.
 - `scripts/kit/cage.mjs`: `bwrapArgs` and `inKooi`, extended with an option instead of a second cage.
 - `test/rails/ci-scan.test.ts`: a cage test with `ctx.skip(vermogen('kooi').ontbreekt, vermogen('kooi').melding)`. Locally
@@ -61,19 +61,19 @@ n/a — no external service of the app; pnpm fetches packages from the registry 
   `TMPDIR` is `<werkmap>/tmp` (created).
   Without `streng` the behaviour stays exactly as it is now. CLI: `--streng` before `--werkmap`.
 - **Installation module.** New: `scripts/kit/pnpm-install.mjs`, without dependencies. The pure core
-  `pnpmInstallCommando(basis, { modus, cloud })` returns `{ command: 'pnpm', args, env }`:
+  `pnpmInstallCommand(basis, { modus, cloud })` returns `{ command: 'pnpm', args, env }`:
   - `modus: 'werkmap'`: arguments `install --frozen-lockfile --package-import-method=copy --store-dir=<basis>/store --cache-dir=<basis>/cache`,
     environment `XDG_DATA_HOME=<basis>/data`, `XDG_CACHE_HOME=<basis>/xdg-cache`, `XDG_STATE_HOME=<basis>/xdg-state`,
-    `XDG_RUNTIME_DIR=<basis>/xdg-run`. Those are exactly the values of `worktreeInstallCommando` (`worktree-install.mjs:63-79`).
+    `XDG_RUNTIME_DIR=<basis>/xdg-run`. Those are exactly the values of `worktreeInstallCommand` (`worktree-install.mjs:63-79`).
   - `modus: 'setup'` (main checkout and cloud container): arguments `install --frozen-lockfile`, environment only
     `XDG_RUNTIME_DIR=<basis>/xdg-run`. The usual store, cache and state stay (owner decision, OV-1).
   - `cloud: true` adds `--config.confirm-modules-purge=false` as the last argument.
 - The module also exports `installeer({ modus, cloud })`, the only place that starts pnpm for an installation. That function
   creates the base directory and the directories (`xdg-run` with 0700), cleans the environment (removes `npm_config_*`,
-  `pnpm_config_*` and `NODE_OPTIONS`, as `pnpmOmgeving` does now), starts pnpm in the current directory (`process.cwd()`), passes the output on, classifies an
-  error and returns the exit code of pnpm. `veiligeBasismap`, `pnpmOmgeving` and `miseMappen` move from
+  `pnpm_config_*` and `NODE_OPTIONS`, as `pnpmEnv` does now), starts pnpm in the current directory (`process.cwd()`), passes the output on, classifies an
+  error and returns the exit code of pnpm. `safeBaseDir`, `pnpmEnv` and `miseDirs` move from
   `worktree-install.mjs` to the module; `worktree-install.mjs` imports the module, never the other way round. The base directory is
-  `veiligeBasismap()` for `werkmap`, and a new `mkdtemp` under `os.tmpdir()` for `setup`, which is cleaned up afterwards.
+  `safeBaseDir()` for `werkmap`, and a new `mkdtemp` under `os.tmpdir()` for `setup`, which is cleaned up afterwards.
 - CLI `node scripts/kit/pnpm-install.mjs --modus werkmap|setup [--cloud]` calls `installeer`.
 - `worktree-install.mjs` keeps its refusals and then calls `installeer({ modus: 'werkmap', cloud })`. `cloud-setup.sh`
   calls `mise exec -- node scripts/kit/pnpm-install.mjs --modus setup --cloud`, without the `netwerk` wrapper around it;
@@ -109,7 +109,7 @@ n/a — no external service of the app; pnpm fetches packages from the registry 
   `ERR_PNPM_STORE_DIR_OPEN_OPERATION_LOCK`, `Read-only file system` or `EROFS`. That proves the cage reproduces the behaviour
   from ADR 0110. If a later pnpm restores the fallback to `/tmp`, this AC is withdrawn via the decision route; AC-1 stays the evidence for the cage.
   Test: `test/scripts/pnpm-install.test.ts`
-- **pnpm-sandbox/AC-4** — `pnpmInstallCommando` returns for `werkmap`, `setup` and each of both with `cloud: true` exactly the
+- **pnpm-sandbox/AC-4** — `pnpmInstallCommand` returns for `werkmap`, `setup` and each of both with `cloud: true` exactly the
   arguments and environment from "Reuse and UX". Test: `test/scripts/pnpm-install.test.ts`
 - **pnpm-sandbox/AC-5** — In `scripts/` only `scripts/kit/pnpm-install.mjs` starts a pnpm installation, and
   `scripts/kit/worktree-install.mjs` imports `installeer` from that module. What counts as a call:
@@ -126,8 +126,8 @@ n/a — no external service of the app; pnpm fetches packages from the registry 
   network". With `ERR_PNPM_FETCH_404` it says "probably no network", and with `--cloud` also the second line about Trusted and the proxy. Test: `test/scripts/pnpm-install.test.ts`
 - **pnpm-sandbox/AC-7** — Given a `TMPDIR` under a directory that is not writable (for example `/proc/none`), when the
   CLI starts with `--modus werkmap` and also with `--modus setup`, then the exit code is 1 each time with the base directory message and pnpm has not started. Test: `test/scripts/pnpm-install.test.ts`
-- **pnpm-sandbox/AC-8** — `stdioVoor(terminal)` returns `['inherit', 'inherit', 'inherit']` if `terminal` is true and
-  `['inherit', 'pipe', 'pipe']` otherwise; `installeer` uses `stdioVoor(process.stdout.isTTY === true)`. Given a
+- **pnpm-sandbox/AC-8** — `stdioFor(terminal)` returns `['inherit', 'inherit', 'inherit']` if `terminal` is true and
+  `['inherit', 'pipe', 'pipe']` otherwise; `installeer` uses `stdioFor(process.stdout.isTTY === true)`. Given a
   pnpm stub that writes to stdout whether its stdout is a terminal (`test -t 1`), when the CLI runs under `script -qec`
   (a pseudo-terminal), then the stub reports a terminal; without `script` it does not. Test: `test/scripts/pnpm-install.test.ts`
 - **pnpm-sandbox/AC-9** — Given a pnpm stub that writes its pid and then sleeps 60 s, when the CLI runs with
@@ -160,7 +160,7 @@ n/a — no external service of the app; pnpm fetches packages from the registry 
   now checks the call of the module), `test/scripts/cloud-setup.test.ts` (the `mise` stub sees `node … pnpm-install.mjs`; the
   expectation "melding met Trusted" on every failed install at `:309` and the expectations at `:145`, `:271` and `:295` follow the new
   messages), `test/scripts/cloud-self-install.test.ts` (stub `PATH`).
-- Docs: `docs/ENVIRONMENT.md` (table "What the script does", Problemen), `docs/operations/agent-doorloop.md` (worktree-install),
+- Docs: `docs/ENVIRONMENT.md` (table "What the script does", Problemen), `docs/operations/agent-walkthrough.md` (worktree-install),
   ADR 0110 (consequence: one path, tested in the strict cage), `docs/template/specs/kooi.md` (the option `streng`). Major checklist item 3 in
   `.github/pull_request_template.md` stays unchanged (`.github/` requires a decision PR); `gate:fast` now tests the sandbox behaviour itself.
 - No migration, route, permission or `test/security/resources.ts`; no change in `.github/workflows/`.

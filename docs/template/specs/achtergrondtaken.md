@@ -116,7 +116,7 @@ above), C builds on B and D on C, and each part keeps its own acceptance criteri
   or by hand (note "Bij een update").
 - **Migration `…_app_jobs.sql`**: `grant usage on schema app to app_jobs`. No table grants. The migration fails if the role does not exist:
   in every environment the runbook first.
-- **Runbook** `docs/operations/rollen.md` (new): all roles from `db/init/01-roles.sql` per environment with real secrets, attributes,
+- **Runbook** `docs/operations/roles.md` (new): all roles from `db/init/01-roles.sql` per environment with real secrets, attributes,
   timeouts and `connect` (OV-B2); fills in the reference in framework §6 (`:182`).
 - **Env** (`src/core/api/env.ts`): `JOBS_DATABASE_URL` mandatory (postgres URL, like `DATABASE_URL`, OV-B1); `'app_jobs'` in
   `DEMO_DB_PASSWORDS` and in the loop of `checkSecrets`; `Env.jobsDatabaseUrl`. Demo value in `.env.example` and
@@ -297,7 +297,7 @@ n/a — parts A to D are built; the shape is in the files that "Also affects" an
   as for Playwright, its own non-internal bridge, `POSTGRES_USER=app_jobs` with a random password): with an unreachable `JOBS_DATABASE_URL` the image stops at startup with an exit code ≠ 0
   (startup check, AC-44); with `JOBS_DATABASE_URL` pointing to its own Postgres container (role `app_jobs`) it starts and readiness gives 503
   without the API database (existing behavior), and the other checks of the script still apply. Test: `test/scripts/check-image-inputs.test.ts`
-- **jobs/AC-18** — `docs/operations/rollen.md` exists and names every role from `db/init/01-roles.sql` with the same attributes and
+- **jobs/AC-18** — `docs/operations/roles.md` exists and names every role from `db/init/01-roles.sql` with the same attributes and
   timeouts. Test: `test/docs/roles-runbook.test.ts`
 
 ### Part C — runner
@@ -423,7 +423,7 @@ Protected paths (framework §10; owner approval needed, label `gate-wijziging` w
   in the bullet audit log, `:215`, becomes "append-only, behalve verwijderen na de termijn") and `.claude/rules/database.md:43` (same).
 - **Part B:** `db/init/01-roles.sql`; `.env.example`; `db/test.env`; `compose.yaml`; `scripts/check-image.sh`; `src/core/api/env.ts`
   (+ tests); `db/tests/functions.sql`, `db/tests/invariants.sql`, `db/tests/role_attributes.sql`; `docs/framework.md` §6 (role list `:180`, timeouts `:184`,
-  "Systeemjobs krijgen een aparte rol" `:176`, runbook `:182`, function catalog `:210`). Not protected: `docs/operations/rollen.md` (new),
+  "Systeemjobs krijgen een aparte rol" `:176`, runbook `:182`, function catalog `:210`). Not protected: `docs/operations/roles.md` (new),
   a changelog fragment in `docs/template-changelog.d/` with a note for an update: add `JOBS_DATABASE_URL` to your own `.env.local` (an existing
   checkout does not start otherwise), and create role `app_jobs` locally or recreate the database volume.
 - **Amending ADR:** withdrawn (revision 2026-11-26): the deviations are in ADR 0049, 0050 and 0051.
@@ -440,7 +440,7 @@ Protected paths (framework §10; owner approval needed, label `gate-wijziging` w
   start), `src/core/api/env.ts` (comment on `SHUTDOWN_TIMEOUT_MS`: for the whole stop), new
   `src/core/api/http/serve-deadline.test.ts`, the two rewritten tests in `src/core/api/server/compose-jobs.test.ts` (test plan), the
   comment with the options of `startServer` in `src/core/api/server/compose.test.ts`. Not protected, but included:
-  `docs/operations/achtergrondtaken.md` (SIGTERM: at the same time as the drain, one deadline), `docs/operations/mail-outbox.md` (the
+  `docs/operations/background-jobs.md` (SIGTERM: at the same time as the drain, one deadline), `docs/operations/mail-outbox.md` (the
   closing falls within the same deadline; a hanging send rolls back), and a changelog fragment (`ServeOptions` gets an
   optional field; behavior: at most once `SHUTDOWN_TIMEOUT_MS` instead of twice).
 

@@ -127,7 +127,7 @@ n/a — no external service; only Better Auth within the own API.
 
 ## Copy the shape of
 
-n/a — built before this heading was in the template; the shape follows `docs/gouden-pad.md` (accountbeheer).
+n/a — built before this heading was in the template; the shape follows `docs/golden-path.md` (accountbeheer).
 
 ## Reuse and UX
 
@@ -305,7 +305,7 @@ n/a — no external service.
 
 ### Copy the shape of
 
-n/a — core auth internals; there is no shape in `docs/gouden-pad.md` for a database hook.
+n/a — core auth internals; there is no shape in `docs/golden-path.md` for a database hook.
 
 ### Reuse and UX
 

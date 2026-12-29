@@ -7,7 +7,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 # What to do when a migration of a release is the cause: the last part of the messages of a failing build.
-kit_case="if it comes from a template release, hold the update back (leave the PR open) until that cause has a fix that can be carried out (docs/nieuwe-app.md, error table)"
+kit_case="if it comes from a template release, hold the update back (leave the PR open) until that cause has a fix that can be carried out (docs/new-app.md, error table)"
 
 rm -rf .runner-output/gen
 if ! scripts/runner.sh gen "$@" || [[ ! -s .runner-output/gen/schema.snapshot.sql ]]; then
@@ -76,7 +76,7 @@ hernoemingen="$(node scripts/kit/migration-order.mjs)"
 if [[ -n "$hernoemingen" ]]; then
   namen=""
   while read -r van _; do namen="${namen:+$namen, }$van"; done <<<"$hernoemingen"
-  herstel="record the intended end result in a new migration (docs/nieuwe-app.md, \"Een template-update binnenhalen\")"
+  herstel="record the intended end result in a new migration (docs/new-app.md, \"Een template-update binnenhalen\")"
   rm -rf .runner-output/volgorde
   mkdir -p .runner-output/volgorde
   cp .runner-output/gen/schema.snapshot.stabiel.sql .runner-output/volgorde/versievolgorde.sql

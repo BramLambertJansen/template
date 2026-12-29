@@ -733,7 +733,7 @@ Deel K — R-ids
 Deel L — gaps of the phase 2 audit
 
 - **english-conversion-expand/AC-43** — Given `.claude/skills/new-screen/SKILL.md` that points to
-  `docs/gouden-pad.md` and names the section `Een tweede schil` or `A second shell`, when `receptFouten` in
+  `docs/golden-path.md` and names the section `Een tweede schil` or `A second shell`, when `receptFouten` in
   `scripts/kit/check-shells.mjs` checks the recipe, then both forms pass, with the gouden-pad heading in either
   language; a skill that names both forms passes too (it is a pointer, not a heading, so D23 does not apply), and a
   skill that names neither form is red with the message it gives today for the Dutch form (D27). Test:
@@ -803,7 +803,7 @@ Deel L — gaps of the phase 2 audit
 - Deel L: `scripts/kit/check-shells.mjs`, `scripts/kit/reading-path-facts.mjs`, `scripts/kit/memory.mjs`,
   `scripts/kit/metrics.mjs`, `scripts/kit/safeguards.mjs`, `rails/hooks/lib/metrics.mjs`, `rails/hooks/lib/bilingual.mjs`,
   `.kit/rename-map.json`, `docs/glossary.md`, `docs/english-conversion.md` (the deel L line and the two shared bullets,
-  D19), the tests of D17, and the English names next to the Dutch ones in `docs/operations/agent-doorloop.md` and
+  D19), the tests of D17, and the English names next to the Dutch ones in `docs/operations/agent-walkthrough.md` and
   `docs/ENVIRONMENT.md` (R-WORK-15). The Dutch side of each pair lives in `bilingual.mjs`; the Dutch literals that stay in
   the readers are in comments and messages, so their entries in `.kit/parser-keywords.json` stay valid; `node scripts/kit/parser-keywords.mjs --write` settles any entry the build moves.
 - Not touched: `.claude/settings.json`, `.claude/gates.json`, `.claude/hooks/**`, `.claude/skills/**`, `.github/**`,
@@ -816,7 +816,7 @@ Deel L — gaps of the phase 2 audit
 - Translating any document, config file, comment or string; renaming any file, identifier, script, label, check or R-id
   (phases 3 to 8).
 - Switching generator output, the spec templates, `.github/pull_request_template.md` or
-  `.github/ISSUE_TEMPLATE/leerpunt.yml` to English (phase 6 and 8).
+  `.github/ISSUE_TEMPLATE/lesson.yml` to English (phase 6 and 8).
 - Double CI names, check names in `requiredChecks` and the ruleset (D6, phase 8). The dead items of D11 (own PRs).
 - English GitHub labels (D20) and the hook events of `rails/hooks/lib/workflow.mjs` with `.claude/hooks/laden.mjs`
   and its anchor variable `RAILS_ANKER` (D25) (phase 8).

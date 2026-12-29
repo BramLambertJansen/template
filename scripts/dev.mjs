@@ -110,7 +110,7 @@ if (!existsSync(ENV_FILE)) {
 step(
   'docker',
   ['compose', '--env-file', ENV_FILE, 'up', '-d', '--build', '--wait'],
-  'docker compose --env-file .env.local logs postgres; see docs/nieuwe-app.md, problem table',
+  'docker compose --env-file .env.local logs postgres; see docs/new-app.md, problem table',
 );
 step('scripts/db-migrate.sh', [ENV_FILE, 'up'], 'read the dbmate error above; never change a committed migration');
 step(process.execPath, [`--env-file=${ENV_FILE}`, 'scripts/seed.mjs'], 'read the seed error above (scripts/seed.mjs)');

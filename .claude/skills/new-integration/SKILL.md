@@ -7,7 +7,7 @@ description: Classify and build an integration with an external service followin
 
 Read [`.claude/repo.md`](../../repo.md), the repo file, first, together with your other first reads: it says what holds in this repository.
 
-Every integration follows one pattern: you classify, and the classification fixes the building blocks. You choose no shape of your own. It is always ultra. The parts and where they are described: "Integration with an external service" in `docs/gouden-pad.md`.
+Every integration follows one pattern: you classify, and the classification fixes the building blocks. You choose no shape of your own. It is always ultra. The parts and where they are described: "Integration with an external service" in `docs/golden-path.md`.
 
 ## 1. Before you build
 

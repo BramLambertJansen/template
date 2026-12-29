@@ -84,7 +84,7 @@ leading digits of a version (`1x` and `01` are 1, `2026-12-25` is 2026).
 With another correction the app starts, but whoever set up TOTP under the refused entry gets a 500. The old value is still refused, so
 do not put it back; bring its **secret** back through the right row of the table. After a wrong `1:<new>` that is
 `2:<new>,1:<weak>`: TOTP set up during the wrong correction is lost. An administrator sets it up again with `--reset-mfa`; for an ordinary user run
-[`account:recover`](eerste-admin.md#a-user-who-lost-phone-and-recovery-codes). Leave `AUTH_SECRET` as it is. After a wrong `2:<secret>` it is
+[`account:recover`](first-admin.md#a-user-who-lost-phone-and-recovery-codes). Leave `AUTH_SECRET` as it is. After a wrong `2:<secret>` it is
 `1:<secret>,2:<secret>`, and nothing is lost.
 
 ## Check
@@ -126,9 +126,9 @@ from better_auth."twoFactor";
      "Opnieuw uitnodigen" for every invited account on `/admin/accounts`; that ends the old link at once.
    - **Open reset links** (valid for 1 hour): send a new one, which ends the old one, or keep the app offline for that hour.
    - **TOTP secrets, recovery codes and password hashes.** For every administrator, both flags:
-     `pnpm admin:create --email <address> --reset-mfa --reset-password` ([administrator runbook](eerste-admin.md)). With only
+     `pnpm admin:create --email <address> --reset-mfa --reset-password` ([administrator runbook](first-admin.md)). With only
      `--reset-mfa`, someone who cracks the password can set up their own authenticator.
-   - **Ordinary users with a second factor.** For each one [`account:recover`](eerste-admin.md#a-user-who-lost-phone-and-recovery-codes):
+   - **Ordinary users with a second factor.** For each one [`account:recover`](first-admin.md#a-user-who-lost-phone-and-recovery-codes):
      it ends the password and the TOTP secret at once.
    - **Ordinary users without one.** Send each a reset link ("Resetlink sturen"); the old password works until they use it.
 3. Go through [incidents](incidents.md), also for the question whether personal data leaked.
@@ -140,7 +140,7 @@ Do **not** run `admin:create` for an ordinary user: it gives the account the rol
 Then no stored TOTP secret or recovery code can be read; signing in with a second factor answers 500. Put a new value in
 `AUTH_SECRET`, restart all instances and let administrators set up TOTP again with `--reset-mfa`. Accounts without a second
 factor only sign in again; for each ordinary user with one run
-[`account:recover`](eerste-admin.md#a-user-who-lost-phone-and-recovery-codes).
+[`account:recover`](first-admin.md#a-user-who-lost-phone-and-recovery-codes).
 
 ## Not there yet
 

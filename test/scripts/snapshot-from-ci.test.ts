@@ -101,7 +101,7 @@ function fakeApi({
   };
   const runs = {
     workflow_runs: [
-      { id: 7, name: 'leerpunt', path: '.github/workflows/leerpunt.yml', status: 'completed', conclusion: 'success' },
+      { id: 7, name: 'leerpunt', path: '.github/workflows/lesson.yml', status: 'completed', conclusion: 'success' },
       { id: 9, name: 'ci', path: '.github/workflows/ci.yml', status: 'completed', conclusion: 'failure' },
     ],
   };

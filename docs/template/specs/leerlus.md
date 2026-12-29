@@ -11,7 +11,7 @@ A lesson from building an app ends up as an issue with label `leerpunt` in the t
 without app data, so that the owner can pick it up and the next app benefits from it, without always-loaded prose growing.
 
 **Check against framework §1 (P1, points 5 and 9).** Trigger: ST09-08, ST09-09 and ST09-11 in
-[the ST-09 protocol](../../operations/st-09-praktijkproef.md) ask that template findings come back, but there is no fixed
+[the ST-09 protocol](../../operations/st-09-field-trial.md) ask that template findings come back, but there is no fixed
 channel; the closing question of `opleveren` has no follow-up. Baseline: zero template improvements brought back from apps.
 Decision: [ADR 0059](../adr/0059-leerlus-van-app-naar-template.md) (owner, 2026-10-27). No new roadmap item: carried out within ST-09.
 
@@ -53,7 +53,7 @@ n/a — no external service.
 
 ## Copy the shape of
 
-n/a for `docs/gouden-pad.md` (no resource); rails work follows the existing shapes:
+n/a for `docs/golden-path.md` (no resource); rails work follows the existing shapes:
 
 - `.claude/skills/opleveren/SKILL.md` (withdrawn) — the fixed closing line after the cleanup; the lesson step comes directly after it, in the same skill
 - `.github/pull_request_template.md` — headings as a fixed structure that an agent fills in
@@ -66,7 +66,7 @@ n/a for `docs/gouden-pad.md` (no resource); rails work follows the existing shap
 - Existing components: n/a — no app UI. Reused: GitHub issue forms, `gh issue create`, `pnpm metrics`
   (counts), the closing question of `opleveren`, `template.repository` (since spec `agent-recepten`). No new dependency.
 - States per screen: n/a — GitHub shows the form; the CLI outcome is created (issue URL), asked or refused.
-- All visible text verbatim, for `.github/ISSUE_TEMPLATE/leerpunt.yml` (issue form, `labels: [leerpunt]`, title `Lesson: `):
+- All visible text verbatim, for `.github/ISSUE_TEMPLATE/lesson.yml` (issue form, `labels: [leerpunt]`, title `Lesson: `):
   - Name: `Lesson`. Description: `A lesson from building an app that can improve the template. Only in the template repo; no app code, app data or secrets.`
   - `soort` (dropdown, mandatory), label `Kind`, options in this order: `Missed error`, `Repeated manual work`,
     `Unclear instruction`, `Missing component`, `Friction in the workflow`, `Pitfall without a check`,
@@ -86,7 +86,7 @@ n/a for `docs/gouden-pad.md` (no resource); rails work follows the existing shap
 
 ## Acceptance criteria
 
-- **leerlus/AC-1** — `.github/ISSUE_TEMPLATE/leerpunt.yml` has exactly the fields `soort`, `bron`, `kosten`, `reproductie`,
+- **leerlus/AC-1** — `.github/ISSUE_TEMPLATE/lesson.yml` has exactly the fields `soort`, `bron`, `kosten`, `reproductie`,
   `ladder`, `template_sha` and `eerder` with the labels from "Reuse and UX"; all except `eerder` are mandatory; `soort` has
   exactly the nine options and `ladder` the six, in that order; `labels` is `[leerpunt]`. A missing, extra or renamed field,
   a missing option or a mandatory field that is not mandatory makes the test fail.
@@ -123,7 +123,7 @@ n/a for `docs/gouden-pad.md` (no resource); rails work follows the existing shap
 - **leerlus/AC-8** — `.claude/settings.json` allows the exact shape `gh issue create --repo <onderhoud.repository> --label leerpunt …`
   (no permission prompt); no other `gh issue create` falls under an allow rule. A test reads the rule and
   compares the repo with `onderhoud.repository`. Test: `test/rails/lesson-settings.test.ts`
-- **leerlus/AC-9** — `docs/framework.md` §10 (Template updates to an app) and `docs/operations/st-09-praktijkproef.md`
+- **leerlus/AC-9** — `docs/framework.md` §10 (Template updates to an app) and `docs/operations/st-09-field-trial.md`
   (at ST09-08, ST09-09 and ST09-11 and in the final report) name the label `leerpunt` as the channel with a link to ADR 0059;
   framework §8 (role gate table) names the new `gh issue` rules. The protocol explicitly says at ST09-09 that the evidence is the
   chain lesson issue → template PR with merge commit (without the roadmap item since ADR 0134). If one of the
@@ -132,7 +132,7 @@ n/a for `docs/gouden-pad.md` (no resource); rails work follows the existing shap
   owner correction, blocking review finding, second failed correction attempt) with their source from the table under "Roles and
   who sees what" (`pnpm metrics` for CI rounds and corrections, `Leerpunt: ja` from the reviewer report). If a moment or
   its source is missing, the test fails. Test: `test/rails/deliver-skill-text.test.ts`
-- **leerlus/AC-10** — `docs/operations/st-09-praktijkproef.md` asks in the final report for the three counts from the
+- **leerlus/AC-10** — `docs/operations/st-09-field-trial.md` asks in the final report for the three counts from the
   measurement agreement under "Test plan" (total, picked up, repeats), with the command `gh issue list --label leerpunt --state all`
   and the baseline 0. If a count, the command or the baseline is missing, the test fails.
   Test: `test/rails/deliver-skill-text.test.ts`
@@ -155,11 +155,11 @@ n/a for `docs/gouden-pad.md` (no resource); rails work follows the existing shap
 
 ## Also affects
 
-- New: `.github/ISSUE_TEMPLATE/leerpunt.yml` (protected path `.github/`, owner approval).
+- New: `.github/ISSUE_TEMPLATE/lesson.yml` (protected path `.github/`, owner approval).
 - `.claude/skills/opleveren/SKILL.md` (withdrawn), `.claude/agents/reviewer.md`, `.claude/settings.json` (`altijdVragen`),
   `rails/hooks/lib/role-gate.mjs`: protected paths, diff guard with label `gate-wijziging` and owner review. A role gate change
   only works after the merge (anchor on main).
-- `docs/framework.md` §8 and §10, `docs/operations/st-09-praktijkproef.md`; `check:docs-drift` (no `src/`).
+- `docs/framework.md` §8 and §10, `docs/operations/st-09-field-trial.md`; `check:docs-drift` (no `src/`).
 - `check-docs` rule 1: in `.claude/**` no repo name `<owner>/<repo>` between backticks (reads as a path); refer to `onderhoud.repository`.
 - No `check:migrations`, `check:secdef`, `test:db`, `test/security/resources.ts` or permission test: no database or route.
 - `specplicht`: not touched (no migration, route, permission or page).

@@ -15,7 +15,7 @@ afterEach(() => {
   removeFixtures();
 });
 
-const CARD = 'All GitHub forms: docs/operations/recepten.md.';
+const CARD = 'All GitHub forms: docs/operations/recipes.md.';
 const SHA = '0123456789abcdef0123456789abcdef01234567';
 const COMMENT = 'pnpm issue:lesson comment 5 body.txt';
 const BASE = 'equal to the anchor (';

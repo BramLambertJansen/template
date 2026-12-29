@@ -45,13 +45,13 @@ API: it follows a symlink and shows no mode. Tried on this repository on 24 Dece
 
 ## Copy the shape of
 
-n/a — no app code, so no path from `docs/gouden-pad.md` applies. The kit shapes: `scripts/kit/route.mjs` (a module of its own beside the
+n/a — no app code, so no path from `docs/golden-path.md` applies. The kit shapes: `scripts/kit/route.mjs` (a module of its own beside the
 landing script), `signalOutcomeFrom` in `scripts/kit/pr-merge.mjs` (reasons and notices, never a throw) and the fake
 API per endpoint in `test/scripts/pr-merge-verdict.test.ts`.
 
 ## Reuse and UX
 
-No UI, no new dependency or command. One new module, `scripts/kit/own-skills.mjs`; reused: `onderhoudVan` and `nederlandseGates`, and from
+No UI, no new dependency or command. One new module, `scripts/kit/own-skills.mjs`; reused: `maintenanceOf` and `dutchGates`, and from
 `route.mjs` `HIDDEN` and `visibleLines` (gets exported). The role gate does not change.
 
 **1. The list.** `ownSkills` in `.claude/gates.json`: the nine exact paths `.claude/skills/<name>/SKILL.md`, read from the tip of `main`. The list is
@@ -62,7 +62,7 @@ empty when the key is missing, is no list, or holds one entry that is not of tha
 (folders, whose sha changes with every file in them) are skipped; every other type counts. All or nothing:
 
 - one or more listed files, each a plain file (`100644`, `blob`) on both sides;
-- exactly one new changelog fragment, `docs/template-changelog.d/<name>.md` whose name fits `FRAGMENT_NAAM` of `scripts/kit/template-release.mjs` (exported, with `FRAGMENT_MAP`), `100644` and absent in the merge
+- exactly one new changelog fragment, `docs/template-changelog.d/<name>.md` whose name fits `FRAGMENT_NAME` of `scripts/kit/template-release.mjs` (exported, with `FRAGMENT_MAP`), `100644` and absent in the merge
   base. It is required: these skills ship to apps, and the release notes are made from fragments;
 - nothing else. Not the file list of GitHub decides here but the trees, so a rename, mode change or symlink cannot look like a changed text.
 
@@ -114,8 +114,8 @@ A changed or second file in the fragment folder with a fragment name gives reaso
 - R-WORK-04, at the end: `Exception (0129), template only: a text change of a skill on ownSkills in .claude/gates.json that changes no rule about roles, review or rights and weakens no safety rule is full; the main session writes and lands it (R-REPO-01), with trial runs instead of failing tests and spec land-own-skills under ## Spec instead of a brief.`
 - R-REPO-01, after the sentence about the recorded approval: `exception (0129), template only: the files on ownSkills, when the PR changes only their text and adds one changelog fragment, also when that changes behavior (spec land-own-skills);`
 - `AGENTS.md`, line R-REPO-01: after `not ultra or full with changed behavior` comes ``, or full, only `ownSkills` (ADR 0129)``, and `framework R-REPO-01` in that line becomes `R-REPO-01` (the file has 28 bytes left).
-- `docs/dod.md`, "Always": ``- [ ] A PR that changes a skill on `ownSkills` (ADR 0129): every item of its `Trials:` line is a run that passed on the final text, seen in its raw output (a run without it does not count), the runs fit the change, no rule about roles, review or rights changes and no safety rule (list: "Landing a skill yourself" in `docs/operations/gedragsbaseline.md`) gets weaker or goes. Otherwise blocking.``
-- `docs/operations/gedragsbaseline.md`: `the owner merges` in the opening becomes `the owner merges, except under "Landing a skill yourself"`, and a new section:
+- `docs/dod.md`, "Always": ``- [ ] A PR that changes a skill on `ownSkills` (ADR 0129): every item of its `Trials:` line is a run that passed on the final text, seen in its raw output (a run without it does not count), the runs fit the change, no rule about roles, review or rights changes and no safety rule (list: "Landing a skill yourself" in `docs/operations/behavior-baseline.md`) gets weaker or goes. Otherwise blocking.``
+- `docs/operations/behavior-baseline.md`: `the owner merges` in the opening becomes `the owner merges, except under "Landing a skill yourself"`, and a new section:
 
 ```text
 ## Landing a skill yourself
@@ -130,8 +130,8 @@ Nor may a safety rule get weaker or go: about secrets, personal data, text from 
 5. `pnpm pr:merge <nr>`. When it refuses and the cause is no slip in the form, the owner lands the PR.
 ```
 
-- `skill-sharpen` step 6, after "in place of an invented one": `(a skill on ownSkills: see "Landing a skill yourself" there)`. Step 7: `The owner lands every change of a skill, check or agent text, except the text of a skill on ownSkills ("Landing a skill yourself" in docs/operations/gedragsbaseline.md).`
-- `landing.md` of `deliver`, end of the first paragraph: `Exception: only text of skills on ownSkills, see "Landing a skill yourself" in docs/operations/gedragsbaseline.md.` In step 4 `a path under .claude/` gets `(but that exception)`. The file has 480 words at most.
+- `skill-sharpen` step 6, after "in place of an invented one": `(a skill on ownSkills: see "Landing a skill yourself" there)`. Step 7: `The owner lands every change of a skill, check or agent text, except the text of a skill on ownSkills ("Landing a skill yourself" in docs/operations/behavior-baseline.md).`
+- `landing.md` of `deliver`, end of the first paragraph: `Exception: only text of skills on ownSkills, see "Landing a skill yourself" in docs/operations/behavior-baseline.md.` In step 4 `a path under .claude/` gets `(but that exception)`. The file has 480 words at most.
 
 ## Acceptance criteria
 
@@ -178,8 +178,8 @@ that name all protected paths of the PR.
 - **land-own-skills/AC-14** — No `own skills:` reason, no notice, today's reasons, and no call to `compare`, `git/trees` or `git/blobs` for: a PR without a listed file, a list that is missing or malformed on `main`,
   an app (no `onderhoud`), and a skill that only the PR itself puts on the list.
   Test: `test/scripts/pr-merge-own-skills.test.ts`
-- **land-own-skills/AC-15** — `hardeRedenen` with the excused paths leaves them out of the reason about settings, hooks and workflows only: an excused path that is in the floor list still gives the floor
-  reason. `beoordeelMerge` and `voorwaarden` without them refuse a listed skill as today.
+- **land-own-skills/AC-15** — `hardReasons` with the excused paths leaves them out of the reason about settings, hooks and workflows only: an excused path that is in the floor list still gives the floor
+  reason. `judgeMerge` and `conditions` without them refuse a listed skill as today.
   Test: `test/scripts/pr-merge-own-skills.test.ts`
 - **land-own-skills/AC-16** — `scripts/kit/own-skills.mjs` is in `VLOER_EIGEN`, so `pnpm pr:merge` refuses every change to it.
   Test: `test/scripts/own-skills.test.ts`
@@ -203,13 +203,13 @@ that name all protected paths of the PR.
 
 ## Also affects
 
-- `scripts/kit/pr-merge.mjs` (`landRedenen` asks the module and passes the excused paths; header comment), `scripts/kit/template-release.mjs` (exports), `scripts/kit/floor.mjs`, `scripts/kit/route.mjs` (one export),
+- `scripts/kit/pr-merge.mjs` (`landReasons` asks the module and passes the excused paths; header comment), `scripts/kit/template-release.mjs` (exports), `scripts/kit/floor.mjs`, `scripts/kit/route.mjs` (one export),
   `.claude/gates.json` (the key, and one sentence in `$comment`). The main session edits `.claude/` with the owner's approval. `rails/hooks/lib/role-gate.mjs` does not change.
 - Living specs: agent-samenvoegen AC-14 (file list, excused paths) and AC-16 (order of reasons). Existing tests that change (R-TEST-02): the own-file lists in `test/scripts/floor-files.test.ts`
   and `test/scripts/pr-merge-floor.test.ts`.
 - `.kit/floor.json`: the main tests of this exception under `review-of-risk-work`, so weakening them is the owner's.
-- `docs/framework.md`: also step 7 of §8 (`R-WORK-04` holds the exception). `docs/operations/agent-doorloop.md`, "Routes and mini spec": the sentences that the script always refuses `.claude/` (around line 417) and that full with changed behavior is the owner's (around 421 and 430).
-  `docs/operations/leerpunten-voorsorteren.md`: "The owner lands every such change".
+- `docs/framework.md`: also step 7 of §8 (`R-WORK-04` holds the exception). `docs/operations/agent-walkthrough.md`, "Routes and mini spec": the sentences that the script always refuses `.claude/` (around line 417) and that full with changed behavior is the owner's (around 421 and 430).
+  `docs/operations/presorting-lessons.md`: "The owner lands every such change".
 - ADRs with a `Revised:` line: 0069 point 1, 0078 (the owner merges on a `baseline:` line, by agreement), 0093 point 4, 0107 point 7 (the owner checks the runs), 0126 point 3 and
   the row "Lands", 0128 points 1 and 6; the header comment of `pr-merge.mjs` repeats the one of 0078. Specs: skill-trial (role table and "in the PR").
 - Plan: rows D34 and P23, `skills-plugin.md` §5 and §7, ticket 88 and its row in the README.

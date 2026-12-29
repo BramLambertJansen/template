@@ -55,7 +55,7 @@ fields from "Open questions". Index on `owner_id`. RLS enabled and forced.
 Path parameter `:id`: the table uses a UUID. The generated contract checks the UUID shape with
 `__naamCamel__IdParam` (`z.uuid().pipe(__Naam__Id)`): an invalid id, also `..%2F..%2Fx`, gives `VALIDATION` before the
 handler. For external calls also describe the validation before that call and the error order of any preceding steps.
-Include combined error cases as acceptance criteria following "Padparameters en foutvolgorde" in `docs/gouden-pad.md`.
+Include combined error cases as acceptance criteria following "Padparameters en foutvolgorde" in `docs/golden-path.md`.
 
 A row of someone else does not exist for the user: `NOT_FOUND`, not `FORBIDDEN`. The list has a fixed page size
 (`__NAAM___PAGE_SIZE`, at most `MAX_PAGE_SIZE`), accepts `limit` up to that limit and has a cursor.
@@ -71,7 +71,7 @@ n/a — no external service.
 
 ## Copy the shape of
 
-Per line an existing path from `docs/gouden-pad.md` (the files feature) and what you take over; `check-docs` checks the
+Per line an existing path from `docs/golden-path.md` (the files feature) and what you take over; `check-docs` checks the
 path.
 
 - `src/api/routes/files.ts` — the shape of a route with `defineRoute`, permission and error codes; deleting an own row under RLS, and updating by analogy: `.returning()`, 0 rows is `NOT_FOUND`

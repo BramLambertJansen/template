@@ -43,9 +43,9 @@ n/a — GitHub is no partner of the app here, but the place where its code stand
 ## Copy the shape of
 
 - `starter/scripts/kit/pr-merge.mjs` — a script that ships by itself: only `node:` imports, `gh api` to read, exported functions with a `main()` behind `import.meta.main`
-- `scripts/kit/snapshot-from-ci.mjs` — the reader of the numbered lines (`kandidaten`, `blokVanaf`) and the write without following a link (`eisGeenSymlink`, `schrijfSnapshot`)
+- `scripts/kit/snapshot-from-ci.mjs` — the reader of the numbered lines (`candidates`, `blockFrom`) and the write without following a link (`requireNoSymlink`, `writeSnapshot`)
 - `rails/hooks/lib/authority-context.mjs` — `repositoryName`, copied whole: which `origin` is a repository on github.com
-- `scripts/kit/github-evidence.mjs` — `logLines`, the `PATH` of `ZONDER_BIN`, and the second try of `jobLog` when `gh` refuses a log with escape sequences
+- `scripts/kit/github-evidence.mjs` — `logLines`, the `PATH` of `WITHOUT_BIN`, and the second try of `jobLog` when `gh` refuses a log with escape sequences
 - `scripts/kit/starter-overlays.mjs` — `deriveCheckSnapshotOverlay` and `deriveDbGenerateOverlay`: a cut that must match exactly once
 - `test/scripts/snapshot-cloud-route.test.ts` — the real shell script with a simulated runner, and its output read back as a job log
 
@@ -135,11 +135,11 @@ A refusal goes to stderr as `✗ schema:from-ci: <text> Nothing was written.` wi
 | E3 | a path is no regular file or folder | `<path> is a symlink, or not a regular file or folder. Put a regular one back first.` |
 | E4 | inputs not committed | `<path>, <path> not committed. CI builds only what is pushed: commit and push, wait for check:snapshot, then run this again.` |
 | E5 | `gh` or GitHub gives no answer that can be used | `GitHub cannot be read with gh (<why>). Check that gh is installed and signed in to github.com, and run this command bare, as the only command: otherwise it stays in the sandbox.` |
-| E6 | no run that counts | `there is no CI run on <sha> for a PR from this repository. Push this commit and open a PR for this branch. GitHub starts no run while the PR conflicts with main: bring main in first ("Merge conflicts" in docs/gouden-pad.md).` |
+| E6 | no run that counts | `there is no CI run on <sha> for a PR from this repository. Push this commit and open a PR for this branch. GitHub starts no run while the PR conflicts with main: bring main in first ("Merge conflicts" in docs/golden-path.md).` |
 | E7 | the job is not completed, or not there yet in a run that is not completed | `check:snapshot is not finished on <sha>. Wait until it is done, then run this again.` |
 | E8 | the job has no result that can be taken over | `check:snapshot has no usable result on <sha>: <why>. Run it again on GitHub or push a new commit, wait until it is done, then run this again.` |
 | E9 | red, and no `inputs` line and no block at all | `check:snapshot is red on <sha>, but its log holds no schema to take over. Read that log ("Red CI" in .claude/repo.md).` |
-| E10 | the inputs differ | `CI made the schema from other files than this branch has (migrations, db/ids.json, roles or generator), because it builds the branch together with main. Bring main in ("Merge conflicts" in docs/gouden-pad.md), push, wait for check:snapshot, then run this again.` |
+| E10 | the inputs differ | `CI made the schema from other files than this branch has (migrations, db/ids.json, roles or generator), because it builds the branch together with main. Bring main in ("Merge conflicts" in docs/golden-path.md), push, wait for check:snapshot, then run this again.` |
 | E11 | the core schema differs | `src/core/api/db/schema.ts would change, and that file is the kit's: a migration of this app changed a table of the kit. Undo that with a new migration. If this PR brings a kit release, or that file was changed here, put it back as the release has it.` |
 | E12 | green, but a generated file here differs from the commit | `check:snapshot is green on <sha>, but <path>, <path> here differ from that commit. Put back what the commit has.` |
 
@@ -231,7 +231,7 @@ pnpm runs a `preschema:from-ci` or `postschema:from-ci` from `package.json` arou
 - **kit-schema-from-ci/AC-37** (risk) — Given the same guard, then it refuses `pnpm schema:from-ci` to the `tester` and to the `reviewer`. Test: `test/starter/guard-schema-from-ci.test.ts`
 - **kit-schema-from-ci/AC-38** (risk) — Given `starter/.claude/settings.json`, then exactly one entry of `excludedCommands` and one of `allow` name `schema:from-ci`, both without `*`. Test: `test/starter/guard-schema-from-ci.test.ts`
 - **kit-schema-from-ci/AC-40** (risk) — Given the same guard, then it asks for every other form. A named case each: `pnpm schema:from-ci 5`, `pnpm run schema:from-ci`, `npm run schema:from-ci`, `yarn schema:from-ci`, `./pnpm schema:from-ci`, a redirect, a pipe, `git status &&` before it, `TZ=x` before it, `timeout 5` before it, a no-break space behind it. Test: `test/starter/guard-schema-from-ci.test.ts`
-- **kit-schema-from-ci/AC-39** — Given "Merge conflicts" in `starter/docs/gouden-pad.md`, then it holds the sentence of "Also affects" about schema files without docker. Test: `test/rails/merge-conflicts-skill.test.ts`
+- **kit-schema-from-ci/AC-39** — Given "Merge conflicts" in `starter/docs/golden-path.md`, then it holds the sentence of "Also affects" about schema files without docker. Test: `test/rails/merge-conflicts-skill.test.ts`
 - **kit-schema-from-ci/AC-41** — Given a green job, and a generated file here that differs from the commit or is gone, then refused with E12 and its path. A named case each: one changed file; one deleted and one changed. Test: `test/starter/schema-from-ci.test.ts`
 - **kit-schema-from-ci/AC-42** (risk) — Given the same guard started as a process from a repository, then the bare command passes in its root and in a linked worktree, and asks in a subfolder, in a repository cloned inside it, in a folder with a `.git` file that points to it, in a folder outside git, and in a subfolder with `GIT_DIR` and `GIT_WORK_TREE` set; one named case each. Test: `test/starter/guard-schema-from-ci.test.ts`
 
@@ -269,7 +269,7 @@ pnpm runs a `preschema:from-ci` or `postschema:from-ci` from `package.json` arou
   the kit-only snapshot-from-CI route" but name `scripts/kit/schema-from-ci.mjs` (example); they stay two lines, because the test skips two. Then `node scripts/kit/starter-overlays.mjs --write`. The scripts of the template do not change.
 - `starter/package.json`: the new script. It starts a file in `scripts/kit/`, so it is a tied script (check-kit-shared, "`package.json`", point 4).
 - `starter/hooks/guard.mjs` and `starter/.claude/settings.json`: "Running it without a question".
-- `starter/docs/gouden-pad.md` (there each command, path and check name stands in backticks):
+- `starter/docs/golden-path.md` (there each command, path and check name stands in backticks):
   - step 3, the sentence "Without a local database: …" becomes: `Without docker: commit and push the migration, open the PR and wait until check:snapshot is red (a PR that conflicts with main gets no CI: solve that first). Then pnpm schema:from-ci takes the snapshot and src/api/db/schema.ts from its log; read their diff, then commit and push them. When it refuses, do what it says or stop and say so; never write the three files by hand.`
   - "Merge conflicts", after "Schema files: `pnpm db:generate`.": `Without docker: none of them in conflict, then pnpm schema:from-ci after the push and a red check:snapshot; one in conflict, then stop and report it.`
 - `starter/docs/landing-boundary.md`, "The kit check": "Their own commands make them." gets ` Without docker, pnpm schema:from-ci takes the two schema files from the CI log; the green check:snapshot after that proves them.`

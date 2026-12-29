@@ -76,7 +76,7 @@ Count definitions (only received and stored Claude Code events):
   A gh error, timeout or missing time window gives unknown, no zero.
 
 Storage: METING_DIR (METRICS_DIR) or <git common dir>/agent-meting/ (shared by worktrees, outside git tracking).
-More explanation: docs/operations/agent-doorloop.md, "Metingen lezen".
+More explanation: docs/operations/agent-walkthrough.md, "Metingen lezen".
 `;
 
 /** @param {unknown} value @param {string} fallback */

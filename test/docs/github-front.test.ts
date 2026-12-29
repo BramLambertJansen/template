@@ -20,7 +20,7 @@ const CONTRIBUTING = 'CONTRIBUTING.md';
 const CONFIG = '.github/ISSUE_TEMPLATE/config.yml';
 const BUG = '.github/ISSUE_TEMPLATE/bug.yml';
 const IDEA = '.github/ISSUE_TEMPLATE/idea.yml';
-const REFERENCE = 'docs/app-naslag.md';
+const REFERENCE = 'docs/app-reference.md';
 const AI_OPTIONS = ['No AI used', 'AI helped, I checked it myself'];
 
 /** The text of a `## ` section without its heading, up to the next `## ` heading; empty without the heading. */
@@ -193,8 +193,8 @@ test('github-front/AC-13: the anchors that the README links in the reference and
   if (!IS_TEMPLATE) return;
   expect(links(read('README.md'))).toEqual(
     expect.arrayContaining([
-      'docs/app-naslag.md#reference-daily-work',
-      'docs/app-naslag.md#local-accounts',
+      'docs/app-reference.md#reference-daily-work',
+      'docs/app-reference.md#local-accounts',
       'docs/ENVIRONMENT.md#opzetten',
     ]),
   );

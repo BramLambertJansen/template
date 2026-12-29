@@ -73,7 +73,7 @@ n/a — no external service of the app: `pnpm pr:verify` and `pnpm pr:log` read 
 
 - `test/hooks/workflow.test.ts`: `fakeDeps` and the reviewer test around `subagentStop`.
 - `test/rails/ci-scan.test.ts`: `runBlock()` and `scan(event)` for the job `secrets`; the hook test takes over the stub on `PATH` and the cage.
-- `test/scripts/ci-log-excerpt.test.ts`: `log()` and `bereik()` for `foutUittreksel`.
+- `test/scripts/ci-log-excerpt.test.ts`: `log()` and `bereik()` for `errorExcerpt`.
 
 ## Reuse and UX
 
@@ -110,7 +110,7 @@ No UI. Changes:
      every line says `--validate=false --analyze=false`. `-v` now means validate, no longer verbose.
    - `--ignore-file=` (empty) switches off a list of ignored findings that `BETTERLEAKS_IGNORE_FILE` in the environment, also from `[env]` in `mise.toml`, would bring in.
    - The comments in both workflows and the header of `test/rails/ci-scan.test.ts` follow.
-3. **`scripts/kit/pr-log.mjs`**, `foutUittreksel`: error markers.
+3. **`scripts/kit/pr-log.mjs`**, `errorExcerpt`: error markers.
    - An error marker is a line that, without timestamp and without ANSI color codes (`/\x1b\[[0-9;]*m/g`), matches
      `^\s*(?:FAIL\s|×\s|✘\s|not ok \d|\d+\) \[[^\]]+\] › )`. That way it recognizes vitest (`FAIL`, `×`), Playwright (`✘`,
      `1) [chromium] › …`) and TAP (`not ok 3`).
@@ -120,9 +120,9 @@ No UI. Changes:
    - After the markers follows a line `…`, and then the existing excerpt: the windows, or without `##[error]` the
      last 30 lines. A marker that falls within those last 30 lines does not come first.
    - The limit of 120 lines and the count line apply to the whole. Without a marker the output stays the same as now.
-4. **`scripts/kit/pr-verify.mjs`**: new export `roodMelding(nummer)` returns
+4. **`scripts/kit/pr-verify.mjs`**: new export `redMessage(nummer)` returns
    `CI is red; fix the cause and check the new commit (errors per red job: pnpm pr:log <nummer>)`.
-   `volgChecks` gets the PR number and throws that message on red.
+   `followChecks` gets the PR number and throws that message on red.
    `--watch` prints only changes (framework refactor ticket 13), through two pure exports on the result of `checkProgress`:
    - `watchRound(previous, progress)` returns `{ states, lines }`: `states` is a `Map` from check to state for the next round,
      `previous` that of the round before (an empty `Map` before the first). The name of a check is the text before the last
@@ -132,16 +132,16 @@ No UI. Changes:
      check whose state differs from `previous`, in the order of `progress.lines`; a check that is not in `previous` counts as `pending`.
    - `resultLine(progress)` returns `Result: success (<n> required checks)` with the number of lines, `Result: failure`, or
      `Result: pending (<checks>)` with the checks that are not `success`, separated by `, `.
-   - `volgChecks(ronde, deps)` is exported; `deps` (`{ read, wait, now, print }`, by default `checkRuns`, 10 s, `Date.now`,
+   - `followChecks(ronde, deps)` is exported; `deps` (`{ read, wait, now, print }`, by default `checkRuns`, 10 s, `Date.now`,
      `console.log`) makes the loop testable without waiting. With `--watch` it prints the heading once, the lines per round and
      the result line once at the end, also at the deadline. A guard that stops the run prints no result line. The errors,
      exit codes, guards per round, interval and deadline do not change.
    - Without `--watch` the output stays as it is: the heading and the whole block.
 5. **Docs:**
-   - `docs/operations/agent-doorloop.md`, at the review package: which runner evidence the main session passes along and what the hook
+   - `docs/operations/agent-walkthrough.md`, at the review package: which runner evidence the main session passes along and what the hook
      tests. Not in `docs/operations/review-checklists.md`: that doc is at its limit of 4600 bytes.
    - `docs/template/specs/ci-log.md`, point 7: a reference to ci-bewijs/AC-5 and AC-6.
-   - `docs/operations/recepten.md`: no change, because the row `pnpm pr:log <nr>` is already there.
+   - `docs/operations/recipes.md`: no change, because the row `pnpm pr:log <nr>` is already there.
    - `docs/ENVIRONMENT.md`, "Invisible to mise": the hook is no longer `mise exec -- betterleaks`.
    - `docs/plans/backlog/framework-refactor-tickets/45-housekeeping.md`: the Betterleaks part is done.
    - A changelog fragment.
@@ -170,14 +170,14 @@ and read it with `Reflect.get`, as in `test/hooks/metrics.test.ts`; the test sta
   `merge_group` or `workflow_dispatch`, then betterleaks runs once, with `git` and `--revision HEAD`, and `origin/main` is not in its arguments. Every line
   with `betterleaks git` in both jobs has `--revision`. Test: `test/rails/ci-scan.test.ts`
 - **ci-bewijs/AC-5** — Given a log with `FAIL  test/a.test.ts > x` (with ANSI color codes and timestamp) on line 10
-  and a `##[error]` on line 80, when `foutUittreksel` runs, then first the line `FAIL  …` without timestamp, then
+  and a `##[error]` on line 80, when `errorExcerpt` runs, then first the line `FAIL  …` without timestamp, then
   `…`, then the window from line 65 through 80; the ANSI codes in the line at the front stay. A marker inside the
   window does not come first. Without a marker the result stays the same as ci-log/AC-3 and ci-log/AC-4. Test: `test/scripts/ci-log-excerpt.test.ts`
-- **ci-bewijs/AC-6** — Given 30 marker lines far before a single `##[error]`, when `foutUittreksel` runs, then the
+- **ci-bewijs/AC-6** — Given 30 marker lines far before a single `##[error]`, when `errorExcerpt` runs, then the
   first 20, `…` and the window. Given a log without `##[error]` with `  1) [chromium] › e2e/a.spec.ts:3:1 › t` on
   line 5 and `not ok 2 - x` on line 90 of 100, then that first line, `…` and the last 30 lines. Test:
   `test/scripts/ci-log-excerpt.test.ts`
-- **ci-bewijs/AC-7** — `roodMelding(12)` returns literally
+- **ci-bewijs/AC-7** — `redMessage(12)` returns literally
   `CI is red; fix the cause and check the new commit (errors per red job: pnpm pr:log 12)`. Test:
   `test/scripts/pr-verify-red.test.ts`
 - **ci-bewijs/AC-8** — Given `pr:verify` as a subprocess with a `gh` stub on `PATH`, when the PR is merged
@@ -190,10 +190,10 @@ and read it with `Reflect.get`, as in `test/hooks/metrics.test.ts`; the test sta
   `[]` and `['gate:fast: success']`. A check that goes from `success` back to `in_progress` gives `<check>: pending`;
   `CodeQL: neutral` in a pending round gives no line; a check with `failure` in the first round gives its line at once. `resultLine` gives the
   three forms. Test: `test/scripts/pr-verify-watch.test.ts`
-- **ci-bewijs/AC-10** — Given `volgChecks` with `watch` and injected `deps`, when the checks go from pending to green in three rounds,
+- **ci-bewijs/AC-10** — Given `followChecks` with `watch` and injected `deps`, when the checks go from pending to green in three rounds,
   then the heading once, one line per check and one `Result: success (<n> required checks)`; with a red check that line,
   `Result: failure` and the message of AC-7 as an error; past the deadline `Result: pending (<checks>)` and the existing error. A
-  `bewaak` that throws gives no `Result:` line. `bewaak` still runs twice per round. Without `watch` the heading with the whole
+  `guard` that throws gives no `Result:` line. `guard` still runs twice per round. Without `watch` the heading with the whole
   block and no `Result:` line. Test: `test/scripts/pr-verify-watch.test.ts`
 - **ci-bewijs/AC-11** — Given the same two `run` blocks, when they run with `EVENT` `pull_request`, then betterleaks runs once, with `git` and
   `--revision origin/main..HEAD`. Test: `test/rails/ci-scan.test.ts`

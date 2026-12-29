@@ -2,7 +2,7 @@
 // it, plus the matching. Pure; every text ends with the card line. The literal commands are those of the card.
 import { isPinned } from './runner-authority.mjs';
 
-export const CARD = 'All GitHub forms: docs/operations/recepten.md.';
+export const CARD = 'All GitHub forms: docs/operations/recipes.md.';
 
 const VIEW = '`gh api "repos/{owner}/{repo}/pulls/<nr>" --jq ' +
   "'{state, merged_at, merge_commit_sha, closed_at, draft, ref: .head.ref, sha: .head.sha}'`";

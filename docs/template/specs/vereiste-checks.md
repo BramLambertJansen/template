@@ -31,7 +31,7 @@ n/a — no external service.
 ## Copy the shape of
 
 - `scripts/kit/gates.mjs` — the gate registry as data with a test (`test/rails/gates.test.ts`).
-- `scripts/kit/facts.mjs` — the section `specs` with its own `json` and `inhoud` (`specsTekst`); `codeSecties.gates` in
+- `scripts/kit/facts.mjs` — the section `specs` with its own `json` and `inhoud` (`specsText`); `codeSections.gates` in
   `scripts/kit/facts-sections.mjs` gets such a split instead of `plain`.
 - `scripts/kit/check-docs.mjs` — `identifierViolations` for the script check and its key shape.
 
@@ -41,13 +41,13 @@ n/a — no UI. Text of a required check in `facts.mjs gates` (one line per check
 
 - with a local command: `- required <check> · local: <commando> · <what runs only in CI, if there is any>`
 - without: `- required <check> · CI only · evidence: pnpm pr:verify <nr> on the head SHA (R-CI-08)`
-- the row with a local command and an `alleenCi` ends in `· only in CI: <alleenCi>; evidence: pnpm pr:verify <nr> on the head SHA (R-CI-08)`
+- the row with a local command and an `onlyCi` ends in `· only in CI: <onlyCi>; evidence: pnpm pr:verify <nr> on the head SHA (R-CI-08)`
 
 ## Design
 
-`scripts/kit/gates.mjs` exports, next to `gates`, a list `vereisteChecks` of `{ check, lokaal, alleenCi }`: `check` is
+`scripts/kit/gates.mjs` exports, next to `gates`, a list `requiredChecks` of `{ check, lokaal, onlyCi }`: `check` is
 a name from `requiredChecks` in `.claude/decisions.json` (same order), `lokaal` a `pnpm` command or null, and
-`alleenCi` a short text about what of it runs only in CI, or null. Layout:
+`onlyCi` a short text about what of it runs only in CI, or null. Layout:
 
 | Check | Local | Only in CI |
 |---|---|---|
@@ -65,13 +65,13 @@ local command; prove the rest, and `pnpm build`, with `pnpm pr:verify <nr>` on t
 the exception (choice of the owner, 23 December 2026): nobody starts it by hand before the push, because the pre-push hook
 runs `pnpm gate:push` and CI the whole gate; by hand only to reproduce a red CI job. The single checks that fit the change stay.
 
-`check-docs` checks `pnpm <script>` against `package.json` also in `docs/framework.md`, `docs/dod.md`, `docs/gouden-pad.md` and
+`check-docs` checks `pnpm <script>` against `package.json` also in `docs/framework.md`, `docs/dod.md`, `docs/golden-path.md` and
 every tracked `.md` file under `docs/operations/`; the path rule of `identifierViolations` keeps its reach (AGENTS.md,
 CLAUDE.md, `.claude/**`). R-CI-01 names runner `ubuntu-26.04`, which all workflows already use.
 
 ## Acceptance criteria
 
-- **vereiste-checks/AC-1** — Given `scripts/kit/gates.mjs`, then the list `check` of `vereisteChecks` equals
+- **vereiste-checks/AC-1** — Given `scripts/kit/gates.mjs`, then the list `check` of `requiredChecks` equals
   `requiredChecks` in `.claude/decisions.json`, in the same order; every non-null `local` starts with `pnpm <script>` and
   that script is in `package.json`; `gate:fast` has an `onlyCi` that names `pnpm build` and `cage.mjs --proef` and
   `check:new-resource` one that names `cage.mjs --proef`, and `.github/workflows/ci.yml` runs both steps in the jobs
@@ -89,7 +89,7 @@ CLAUDE.md, `.claude/**`). R-CI-01 names runner `ubuntu-26.04`, which all workflo
   al bestaat" is no longer there. The rest of the item (passing result, approval of the owner, the exception for a
   check whose issue is open, the sentence that opening or reopening an issue to bypass a check does not count (ADR 0134)) stays. Test: `test/rails/required-checks.test.ts`
 - **vereiste-checks/AC-4** — Given a temporary repo with `pnpm bestaat-niet` between backticks in `docs/framework.md`,
-  `docs/dod.md`, `docs/gouden-pad.md` or `docs/operations/recepten.md`, when `docsViolations` runs, then per file a
+  `docs/dod.md`, `docs/golden-path.md` or `docs/operations/recipes.md`, when `docsViolations` runs, then per file a
   violation `docs:<bestand>:script:bestaat-niet`; with a script that exists, or a pnpm command such as `pnpm install`,
   nothing; a non-existent path between backticks in those files gives no `:pad:` violation from this rule (the own
   path rule of `docs/framework.md`, rule 9 of `check-docs`, stays). Test:

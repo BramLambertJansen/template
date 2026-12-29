@@ -4,7 +4,7 @@ import { COMMENT_INCOMPLETE, commentIncomplete, readTemplate, checkBody } from '
 import { stepsFor } from '../../scripts/kit/lesson-check.mjs';
 
 // Lesson #759: on an unknown choice value the comment names which values are allowed.
-const fields = readTemplate(readFileSync('.github/ISSUE_TEMPLATE/leerpunt.yml', 'utf8'));
+const fields = readTemplate(readFileSync('.github/ISSUE_TEMPLATE/lesson.yml', 'utf8'));
 
 const VALUES: Record<string, string> = {
   Soort: 'Valkuil zonder check',

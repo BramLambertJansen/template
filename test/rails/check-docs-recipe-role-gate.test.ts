@@ -52,9 +52,9 @@ describe('agent-recepten: the template itself', () => {
   test('agent-recepten/AC-1: no report on its own files, and the card has the core tasks', async () => {
     expect((await docsViolations(REPO)).filter((v) => v.key.startsWith('docs:recept-rolhek'))).toStrictEqual([]);
     // First an assertion on the card: at the base (lesson evidence) the test thus fails red, not on a read error.
-    expect(existsSync(path.join(REPO, 'docs/operations/recepten.md'))).toBe(true);
+    expect(existsSync(path.join(REPO, 'docs/operations/recipes.md'))).toBe(true);
     const { recipeRows } = await import('../../scripts/kit/recipes.mjs');
-    const taken = recipeRows(readFileSync(path.join(REPO, 'docs/operations/recepten.md'), 'utf8')).map(
+    const taken = recipeRows(readFileSync(path.join(REPO, 'docs/operations/recipes.md'), 'utf8')).map(
       (row) => row.task,
     );
     // CHANGED (english-conversion-docs/AC-16): the card is English, so are its task cells (D9).
@@ -65,7 +65,7 @@ describe('agent-recepten: the template itself', () => {
     // CHANGED (issue-leerpunt/AC-9, R-TEST-02): filing a lesson is the row "Create a lesson".
     for (const task of ['Commit', 'Push', 'Open a PR', 'Log of a job', 'Events of a PR', 'Create a lesson'])
       expect(taken.filter(has(task)), task).toHaveLength(1);
-    const rows = recipeRows(readFileSync(path.join(REPO, 'docs/operations/recepten.md'), 'utf8'));
+    const rows = recipeRows(readFileSync(path.join(REPO, 'docs/operations/recipes.md'), 'utf8'));
     // CHANGED (english-conversion-docs/AC-16): the same three rows under their English task cells.
     for (const task of ['Events of a PR', 'Review comments', 'Open PRs'])
       expect(rows.find((row) => has(task)(row.task))?.local).toContain('--paginate');
@@ -147,33 +147,33 @@ describe('agent-recepten: agent instructions', () => {
 
 describe('agent-recepten: the card', () => {
   test('agent-recepten/AC-4: the card has no exception for a rejecting sentence', async () => {
-    const error = await found({ 'docs/operations/recepten.md': card('nooit `git push -u origin HEAD`') });
+    const error = await found({ 'docs/operations/recipes.md': card('nooit `git push -u origin HEAD`') });
     expect(error.map((v) => v.key)).toStrictEqual([
-      'docs:recept-rolhek:docs/operations/recepten.md:git push -u origin HEAD',
+      'docs:recept-rolhek:docs/operations/recipes.md:git push -u origin HEAD',
     ]);
-    expect(error[0]?.message).toContain('docs/operations/recepten.md:5:');
+    expect(error[0]?.message).toContain('docs/operations/recipes.md:5:');
   });
 
   test('agent-recepten/AC-4: a form that permissions.deny covers gives a report', async () => {
     // CHANGED (owner decision 2026-12-18, R-TEST-02): reads of check-runs are no longer denied; statuses still are.
     const cmd = 'gh api "repos/{owner}/{repo}/commits/<sha>/statuses" --jq length';
-    const error = await found({ 'docs/operations/recepten.md': card(`\`${cmd}\``) });
+    const error = await found({ 'docs/operations/recipes.md': card(`\`${cmd}\``) });
     expect(error.map((v) => v.message)).toStrictEqual([
-      `docs/operations/recepten.md:5: \`${cmd}\` is in permissions.deny of .claude/settings.json`,
+      `docs/operations/recipes.md:5: \`${cmd}\` is in permissions.deny of .claude/settings.json`,
     ]);
   });
 
   test('agent-recepten/AC-5: an endpoint with {owner} without quotes gives a report', async () => {
     const bare = "gh api repos/{owner}/{repo}/pulls/<nr>/comments --jq '.[].id'";
-    const error = await found({ 'docs/operations/recepten.md': card(`\`${bare}\``) });
+    const error = await found({ 'docs/operations/recipes.md': card(`\`${bare}\``) });
     expect(error.map((v) => v.message)).toStrictEqual([
-      `docs/operations/recepten.md:5: \`${bare}\`: put an endpoint with {owner} or {repo} in quotes, otherwise gh api runs in the sandbox and returns 401`,
+      `docs/operations/recipes.md:5: \`${bare}\`: put an endpoint with {owner} or {repo} in quotes, otherwise gh api runs in the sandbox and returns 401`,
     ]);
     for (const quoted of [
       'gh api "repos/{owner}/{repo}/pulls/<nr>/comments" --jq \'.[].id\'',
       "gh api 'repos/{owner}/{repo}/pulls/<nr>/comments' --jq '.[].id'",
     ])
-      expect(await found({ 'docs/operations/recepten.md': card(`\`${quoted}\``) })).toStrictEqual([]);
+      expect(await found({ 'docs/operations/recipes.md': card(`\`${quoted}\``) })).toStrictEqual([]);
     expect((await found({ '.claude/skills/x/SKILL.md': `Read \`${bare}\`.\n` })).map((v) => v.message)).toStrictEqual([
       `.claude/skills/x/SKILL.md:1: \`${bare}\`: put an endpoint with {owner} or {repo} in quotes, otherwise gh api runs in the sandbox and returns 401`,
     ]);

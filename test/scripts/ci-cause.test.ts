@@ -75,7 +75,7 @@ const UNIT = [
   '  AssertionError: expected [ Array(1) ] to deeply equal []',
   '  - []',
   '  + [',
-  '  +   "test/rails/check-shells.test.ts: kept parsed-dutch entry gone: english-conversion-rulebook/AC-16: nieuw-scherm still quotes \\"Een tweede schil\\" together with docs/gouden-pad.md",',
+  '  +   "test/rails/check-shells.test.ts: kept parsed-dutch entry gone: english-conversion-rulebook/AC-16: nieuw-scherm still quotes \\"Een tweede schil\\" together with docs/golden-path.md",',
   '  + ]',
   'test/scripts/helpers/english-part.ts:402:51',
   `  unit  test/scripts/english-strings-o.test.ts > ${AC21}: no lost finding`,

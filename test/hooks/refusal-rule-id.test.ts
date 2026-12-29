@@ -832,8 +832,8 @@ describe('refusal-rule-id/AC-8 the docs name the Refusal record', () => {
     expect(line).toMatch(/Refusal|rule id/);
   });
 
-  test('refusal-rule-id/AC-8 "Metingen lezen" in docs/operations/agent-doorloop.md names Refusal', () => {
-    const text = readFileSync(path.join(root, 'docs/operations/agent-doorloop.md'), 'utf8');
+  test('refusal-rule-id/AC-8 "Metingen lezen" in docs/operations/agent-walkthrough.md names Refusal', () => {
+    const text = readFileSync(path.join(root, 'docs/operations/agent-walkthrough.md'), 'utf8');
     const start = text.indexOf('## Metingen lezen');
     expect(start).toBeGreaterThanOrEqual(0);
     const next = text.indexOf('\n## ', start + 1);

@@ -5,7 +5,7 @@ import path from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
 
 // nieuwe-app-script/AC-15 (docs/template/specs/nieuwe-app-script.md, How it works 10, OV-5): `pnpm reading-path` measures
-// the playbook `docs/nieuwe-app.md` as kind `playbook` against 35 KB. A measurement, never red (ADR 0065 point 2): only
+// the playbook `docs/new-app.md` as kind `playbook` against 35 KB. A measurement, never red (ADR 0065 point 2): only
 // that the kind exists, has its target value and unit and reports an overrun, with exit code 0. No test demands the
 // limit itself: the measured size of the playbook is in the PR as evidence. Beside test/rails/reading-budget.test.ts, which
 // stays unchanged.
@@ -64,7 +64,7 @@ describe(
   { timeout: 60_000 },
   () => {
     test('nieuwe-app-script/AC-15: --json gives the kind playbook with target value 35 KB, unit bytes and the playbook as the largest', () => {
-      const r = readPath(repo({}, { 'docs/nieuwe-app.md': bytes(40 * KB) }), ['--json']);
+      const r = readPath(repo({}, { 'docs/new-app.md': bytes(40 * KB) }), ['--json']);
       expect(r.status, r.stderr).toBe(0);
       const data: unknown = JSON.parse(r.stdout);
       expect(field(data, 'measurements', 'playbook')).toStrictEqual({
@@ -72,12 +72,12 @@ describe(
         unit: 'bytes',
         count: 1,
         above: 1,
-        largest: [{ name: 'docs/nieuwe-app.md', value: 40 * KB }],
+        largest: [{ name: 'docs/new-app.md', value: 40 * KB }],
       });
     });
 
     test('nieuwe-app-script/AC-15: the text output shows playbook with its target value, also below the limit, without a notice', () => {
-      const r = readPath(repo({ 'docs/nieuwe-app.md': bytes(30 * KB) }));
+      const r = readPath(repo({ 'docs/new-app.md': bytes(30 * KB) }));
       expect(r.status, r.stderr).toBe(0);
       const lines = r.stdout.split('\n');
       expect(lines).toContain('playbook: 1, target value 35 KB');
@@ -85,16 +85,16 @@ describe(
     });
 
     test('nieuwe-app-script/AC-15: newly above 35 KB gives a notice and exit code 0, never red', () => {
-      const r = readPath(repo({ 'docs/nieuwe-app.md': bytes(30 * KB) }, { 'docs/nieuwe-app.md': bytes(40 * KB) }));
+      const r = readPath(repo({ 'docs/new-app.md': bytes(30 * KB) }, { 'docs/new-app.md': bytes(40 * KB) }));
       expect(r.status, r.stderr).toBe(0);
       expect(r.stdout.split('\n')).toContain(
-        'let op: playbook: docs/nieuwe-app.md 40 KB, nieuw boven de streefwaarde 35 KB',
+        'let op: playbook: docs/new-app.md 40 KB, nieuw boven de streefwaarde 35 KB',
       );
     });
 
-    test('nieuwe-app-script/AC-15: only docs/nieuwe-app.md counts as playbook, no other file', () => {
+    test('nieuwe-app-script/AC-15: only docs/new-app.md counts as playbook, no other file', () => {
       const r = readPath(
-        repo({}, { 'docs/app-naslag.md': bytes(40 * KB), 'docs/operations/nieuwe-app.md': bytes(40 * KB) }),
+        repo({}, { 'docs/app-reference.md': bytes(40 * KB), 'docs/operations/new-app.md': bytes(40 * KB) }),
         ['--json'],
       );
       expect(r.status, r.stderr).toBe(0);

@@ -221,7 +221,7 @@ on, unless stated otherwise.
   rest stays (budget: now 8252 of 9216 bytes, this adds about 25 bytes).
 - `docs/roadmap.md` ST-15: "Gebouwd:" gets "partnerstap (spec partnerstap)"; the error order of the partner step and
   `rateLimit: 'duur'` leave "Rulebook requirements"; do not tick it off.
-- `docs/gouden-pad.md`, "Padparameters en foutvolgorde": one sentence saying that a partner step follows the order of this
+- `docs/golden-path.md`, "Padparameters en foutvolgorde": one sentence saying that a partner step follows the order of this
   spec, with `src/core/api/http/partner-route.ts` as the source, and that existence and ownership of a resource from the
   input are checked in `load`, so before the call.
 - **Built specs**: no text has to change along. `uitgaande-client` (OV-5 leaves the web retry to this spec; the line on

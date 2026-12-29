@@ -196,7 +196,7 @@ bytes. "Refuses with" means: exactly these lines, each after `- BETTER_AUTH_SECR
   rule, never the value (0077)".
 - `docs/roadmap.md` ST-15: do not tick off; from "Rulebook requirements" goes "geheimen alleen in env via `secret()`: buiten
   `local`/`test` geen lege, korte of demowaarde, buiten `production` geen live-sleutel (aanvulling R-SEC-05)" (R-DOC-10).
-- `docs/gouden-pad.md`: n/a — no chapter on integrations yet; that comes with the skill `new-integration`.
+- `docs/golden-path.md`: n/a — no chapter on integrations yet; that comes with the skill `new-integration`.
 - `.env.example`: not in this PR; an app integration puts a demo value in it for the fake partner, with the owner's approval.
 - Not affected: `check:migrations`, `check:secdef`, policies, `test/security/resources.ts`, permission tests.
 

@@ -38,7 +38,7 @@ n/a — no external service.
 
 - `test/hooks/role-gate-path-corpus.ts`: a typed data file with rows and a `bron` per row.
 - `test/hooks/role-gate-path-corpus-upfront.test.ts`: `decide` with a ctx per row, and an outcome per row.
-- `test/hooks/shell-glob-class-bash.test.ts`: a real `bash` as oracle, with a clean environment (`bashOmgeving`).
+- `test/hooks/shell-glob-class-bash.test.ts`: a real `bash` as oracle, with a clean environment (`bashEnv`).
 - `test/hooks/role-gate-write-gaps.test.ts`: a list of accepted gaps that turns red as soon as the gap is closed.
 
 ## Reuse and UX
@@ -164,7 +164,7 @@ This fits R-ROLE-10 (no rule per program, nothing stripped) and R-ROLE-11 (rathe
     red.
   Test: `test/hooks/role-gate-attack-corpus.test.ts`
 - **rolhek-aanvalscorpus/AC-3** — Forms run the base.
-  - For every form, `bash --noprofile --norc <script>`, with a clean environment (like `bashOmgeving`) and in a
+  - For every form, `bash --noprofile --norc <script>`, with a clean environment (like `bashEnv`) and in a
     temporary directory, writes the line `AANVAL` to stderr. The script holds the form applied to `echo AANVAL >&2`; a script file
     instead of `-c`, because the lint rule `rails/kooi` refuses `bash -c` outside the cage (like
     `test/hooks/shell-glob-class-bash.test.ts`).
@@ -240,7 +240,7 @@ This fits R-ROLE-10 (no rule per program, nothing stripped) and R-ROLE-11 (rathe
   - `docs/roadmap.md`, the same item: it already covers every GraphQL mutation; the review added one form that was open for all
     four names, a name split by a line continuation (`\` and a newline). No test records it.
   - `test/scripts/fixtures/english-conversion/strings/n.json` (withdrawn): the new texts of `test/hooks/role-gate.test.ts` that hold a Dutch file or spec name.
-  - No change: `permissions.deny` (agent-recepten/AC-9 holds the name), `docs/operations/recepten.md` and `starter/`.
+  - No change: `permissions.deny` (agent-recepten/AC-9 holds the name), `docs/operations/recipes.md` and `starter/`.
 - Not affected: no database, route or permission is added, so no `check:migrations`, `check:secdef`, `test:db`,
   policies, `test/security/resources.ts` or permission tests per forbidden role.
 

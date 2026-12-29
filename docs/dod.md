@@ -15,7 +15,7 @@ The reviewer first determines the phase from the work itself (R-PHASE-01): evide
 - [ ] The chosen route (lite only for limited fixes within existing behavior; ultra for risk work, floor files and what guards the work; otherwise full) and the roles it requires match framework §8 (R-WORK-02 to R-WORK-04); a small code size does not change that.
 - [ ] On full the PR holds the brief (R-WORK-07), the reviewer read it before the build, each done criterion has the test it names, whose title says the criterion (`pnpm check:brief <body-file>` counts them), and every living spec it changes is updated. Without that the PR is not done.
 - [ ] On ultra a fitting approved spec exists in `docs/specs/` (template: `docs/template/specs/`); a spec may be reused, an ADR only at the existing thresholds. Without that spec the PR is not done. The status `approved` is in the proposal and the merge by the owner is the decision (R-WORK-08). Spec and build may go in one PR after a spec review (R-WORK-07); in an app, a path of R-WORK-05 goes first in a decision PR. The tests of the build name the AC ids, so that the AC coverage and the dead-path check of `check-docs` already run in that same PR; a built AC that loses its test is red in `pnpm ratchet` (R-WORK-08, ADR 0104).
-- [ ] A PR that changes a skill on `ownSkills` (ADR 0129): every item of its `Trials:` line is a run that passed on the final text, seen in its raw output (a run without it does not count), the runs fit the change, no rule about roles, review or rights changes and no safety rule (list: "Landing a skill yourself" in `docs/operations/gedragsbaseline.md`) gets weaker or goes. Otherwise blocking.
+- [ ] A PR that changes a skill on `ownSkills` (ADR 0129): every item of its `Trials:` line is a run that passed on the final text, seen in its raw output (a run without it does not count), the runs fit the change, no rule about roles, review or rights changes and no safety rule (list: "Landing a skill yourself" in `docs/operations/behavior-baseline.md`) gets weaker or goes. Otherwise blocking.
 
 ### Security and data (applies in every phase)
 
@@ -38,7 +38,7 @@ The reviewer first determines the phase from the work itself (R-PHASE-01): evide
 
 - [ ] Every acceptance criterion from the applicable approved spec, on full every done criterion of the brief, or for lite work the expected outcome from the task or PR, is covered by a substantive test; report missing criteria separately.
 - [ ] For screen work: run `pnpm ui:check` (375 and 1280 px + axe) and record the result; claim no UI check as passed that did not run.
-- [ ] The feature follows the golden path (`docs/gouden-pad.md`); a resource with an owner per row starts with `pnpm new:resource <naam>` (ultra: first the spec skeleton, after `approved` the code). If the generator does not fit (for example a view or security definer functions), report that in the PR.
+- [ ] The feature follows the golden path (`docs/golden-path.md`); a resource with an owner per row starts with `pnpm new:resource <naam>` (ultra: first the spec skeleton, after `approved` the code). If the generator does not fit (for example a view or security definer functions), report that in the PR.
 
 ## Phase 3 — Release
 

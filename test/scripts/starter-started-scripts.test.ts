@@ -98,7 +98,7 @@ describe('the check itself', () => {
   });
 
   test('it reads only files that start something, not tests or documents', () => {
-    expect(startedScripts('docs/gouden-pad.md', 'scripts/a.sh')).toEqual([]);
+    expect(startedScripts('docs/golden-path.md', 'scripts/a.sh')).toEqual([]);
     expect(startedScripts('test/scripts/a.test.ts', "'scripts/a.sh'")).toEqual([]);
   });
 });

@@ -43,7 +43,7 @@ n/a — no external service and no new network call. An app with a card fetches 
 
 ## Copy the shape of
 
-- `scripts/kit/check-migrations.mjs` — `volgorde` and `veiligheid`, where the exemption is applied, and `exemptionSource`, which says where it is read
+- `scripts/kit/check-migrations.mjs` — `volgorde` and `safety`, where the exemption is applied, and `exemptionSource`, which says where it is read
 - `scripts/kit/kit-card.mjs` — `CARD`, `objectIn`, `entriesOf` and `fileValue`: the card is read and a file is valued with these, not again
 - `scripts/kit/starter-overlays.mjs` — `deriveCheckSnapshotOverlay`: a cut that must match exactly once
 - `test/rails/migration-safety-added.test.ts` — a fixture repository with main, a branch and the CLI
@@ -56,7 +56,7 @@ n/a — no external service and no new network call. An app with a card fetches 
 
 ### Which source recognizes a migration
 
-One source per repository, decided by `.claude/gates.json`, in the worktree and in the comparison commit (`bestaand` in `vergelijkingspunt`):
+One source per repository, decided by `.claude/gates.json`, in the worktree and in the comparison commit (`existing` in `comparisonPoint`):
 
 | `.claude/gates.json` | This is | Exemption |
 |---|---|---|
@@ -114,7 +114,7 @@ A safety rule keeps its own line and gets none of these: `check:kit` names an ed
 
 `scripts/check-snapshot.sh` gets one variable `kit_case`, used in the first two messages below. `starter-overlays.mjs` replaces that assignment and that of `herstel` with the text for the starter, each as a cut that matches once.
 
-- `kit_case` in the template: `if it comes from a template release, hold the update back (leave the PR open) until that cause has a fix that can be carried out (docs/nieuwe-app.md, error table)` (the text of now).
+- `kit_case` in the template: `if it comes from a template release, hold the update back (leave the PR open) until that cause has a fix that can be carried out (docs/new-app.md, error table)` (the text of now).
 - `kit_case` in the starter: `if this PR brings a migration of the kit, also when the one that fails is your own and already on main, the update waits for the kit: leave the PR open and report it as a kit lesson. Nobody edits a migration of the kit or gives it a new timestamp`.
 - `herstel` in the template: as now. In the starter: `give an older migration of your own, not on main yet, a newer timestamp; ` followed by the starter text of `kit_case`.
 
@@ -134,7 +134,7 @@ A clash with a kit migration is red in the build where it shows. In version orde
 
 All in a fixture repository whose `.claude` holds a file but no `gates.json`, on main and on the branch, unless the criterion says otherwise. "Older" is not later than the newest migration in the comparison point.
 
-- **kit-migrations/AC-1** — Given an app whose newest migration on main is its own and not on the card, when a branch adds one or two older migrations that the card has with the same path and value, then `migratieOordeel` gives no error. Test: `test/rails/kit-migrations.test.ts`
+- **kit-migrations/AC-1** — Given an app whose newest migration on main is its own and not on the card, when a branch adds one or two older migrations that the card has with the same path and value, then `migrationVerdict` gives no error. Test: `test/rails/kit-migrations.test.ts`
 - **kit-migrations/AC-2** — Given the same app, when a branch adds an older migration without an entry on the card, then it is red with M1; with an older kit migration beside it, only the own one is named. Test: `test/rails/kit-migrations.test.ts`
 - **kit-migrations/AC-3** — Given an older added migration with an entry on the card, when its content differs by one byte, then it is red with M2. Test: `test/rails/kit-migrations.test.ts`
 - **kit-migrations/AC-4** — Given an older added migration with an entry without `+x`, when the file has the right bytes but is executable, then it is red with M2. Test: `test/rails/kit-migrations.test.ts`
@@ -145,9 +145,9 @@ All in a fixture repository whose `.claude` holds a file but no `gates.json`, on
 - **kit-migrations/AC-9** — Given an older added migration, when its entry on the card is odd, then it is red with M2. A named test case for each form: no text, without `sha256:`, the hash in capitals. Test: `test/rails/kit-migrations.test.ts`
 - **kit-migrations/AC-10** — Given a card that has the older added migration, when `.claude/gates.json` does not count as absent in the worktree, then the migration is red with the message of the template, without M1, M2 or M3. A named test case for each form: the maintenance key, invalid JSON, a broken symlink at that path, `.claude` itself a broken symlink. Test: `test/rails/kit-migrations.test.ts`
 - **kit-migrations/AC-11** — Given the template (`.claude/gates.json` with the maintenance key on main), when one branch deletes that file and adds an older migration that breaks a safety rule, with a card that has it, then the migration is red with the message of the template and with its safety line. Test: `test/rails/kit-migrations.test.ts`
-- **kit-migrations/AC-12** — Given an init app (`.claude/gates.json` without that key on main), when one branch does the same as in AC-11, then the outcome is the same, and `templateOntbreekt` is false. Test: `test/rails/kit-migrations.test.ts`
+- **kit-migrations/AC-12** — Given an init app (`.claude/gates.json` without that key on main), when one branch does the same as in AC-11, then the outcome is the same, and `templateMissing` is false. Test: `test/rails/kit-migrations.test.ts`
 - **kit-migrations/AC-13** — Given a comparison commit without a folder `.claude`, and a worktree with that folder but without `gates.json`, when a branch adds an older migration that the card has, then it is red with the message of the template. Test: `test/rails/kit-migrations.test.ts`
-- **kit-migrations/AC-14** — Given an init app that keeps its `.claude/gates.json`, when the branch adds a card that has the older added migration and the comparison commit has no card, then the verdict is the same as without that card. A named test case for each: green when the template ref has it, red when it has not, `templateOntbreekt` when that ref cannot be read. A fourth case has a migration that breaks a safety rule and is on the card but not in the template ref: its safety line stays. Test: `test/rails/kit-migrations.test.ts`
+- **kit-migrations/AC-14** — Given an init app that keeps its `.claude/gates.json`, when the branch adds a card that has the older added migration and the comparison commit has no card, then the verdict is the same as without that card. A named test case for each: green when the template ref has it, red when it has not, `templateMissing` when that ref cannot be read. A fourth case has a migration that breaks a safety rule and is on the card but not in the template ref: its safety line stays. Test: `test/rails/kit-migrations.test.ts`
 - **kit-migrations/AC-15** — Given an added migration, older or newer, that breaks a safety rule without a reason, when the card has it with the same value, then there is no error. Test: `test/rails/kit-migrations.test.ts`
 - **kit-migrations/AC-16** — Given an added, newer migration that breaks a safety rule without a reason, when the card does not exempt it, then its safety lines stay, and no other line comes with them. A named test case for each: no entry, another value, no readable card. Test: `test/rails/kit-migrations.test.ts`
 - **kit-migrations/AC-17** — Given `HEAD` on `origin/main` with a clean worktree, when the last merge added an older migration that the card has, then it is green. Test: `test/rails/kit-migrations.test.ts`
@@ -158,7 +158,7 @@ All in a fixture repository whose `.claude` holds a file but no `gates.json`, on
 - **kit-migrations/AC-22** — Given the same, when the migration is not on the card, then the CLI exits 1 with M1, without a word about `template.repository` or a fetch. Test: `test/rails/kit-migrations.test.ts`
 - **kit-migrations/AC-23** — Given a migration that is on main, when a branch changes it and gives the card its new value, then it is red with the existing "changed" line. Test: `test/rails/kit-migrations.test.ts`
 - **kit-migrations/AC-24** — Given an older kit migration that is on the card, when its version is also that of a migration of the app, then the existing line about a version that occurs more than once stays. Test: `test/rails/kit-migrations.test.ts`
-- **kit-migrations/AC-25** — Given an older added migration that the card exempts, when `volgordeHernoemingen` runs, then it is in the list, so the second build runs. Test: `test/rails/kit-migrations.test.ts`
+- **kit-migrations/AC-25** — Given an older added migration that the card exempts, when `orderRenames` runs, then it is in the list, so the second build runs. Test: `test/rails/kit-migrations.test.ts`
 - **kit-migrations/AC-26** — Given the script of the template, when the runner fails on `gen`, then `check:snapshot` exits 1 with message 1, does not start `gen-volgorde` and prints no `✓ check:snapshot`. Test: `test/scripts/check-snapshot-order.test.ts`
 - **kit-migrations/AC-27** — Given the script of the template, when the runner ends well on `gen` but leaves no dump, or an empty one, then the outcome is that of AC-26. Test: `test/scripts/check-snapshot-order.test.ts`
 - **kit-migrations/AC-28** — Given the script of the template with an older added migration, when the build in order of arrival fails, then the message advises a newer timestamp only for a failing migration that is `your own and not on main yet`. Test: `test/scripts/check-snapshot-order.test.ts`
@@ -237,7 +237,7 @@ Commands: `pnpm exec vitest run test/rails test/scripts/check-snapshot-order.tes
 6. `check:kit` is red there, as it should be: the card names no release. Close the PR and delete the branch. The PR of this spec names the two runs and the SHA.
 
 **What it proves, and what not.** It proves the real chain: assembler, card, exemption, dbmate in both orders, `pg_dump` and the tests. The newer migration on main there is one of the kit, not of an app. That makes no difference to what
-runs: the order rule and the renaming read only the versions on main (`nieuwsteVersie`, `ouderToegevoegd`), never whose they are, and the card is asked only about added migrations. AC-1 holds the case with one of the app. A clash needs no
+runs: the order rule and the renaming read only the versions on main (`newestVersion`, `addedOlder`), never whose they are, and the card is asked only about added migrations. AC-1 holds the case with one of the app. A clash needs no
 real build: that dbmate stops at a failing migration is known (lesson #810), and AC-26 to AC-31 hold what the script then says.
 
 ## Open questions

@@ -185,7 +185,7 @@ Files: `test/security/*.int.test.ts` (run in `pnpm test:db`, so in `gate:slow`; 
 - **security/AC-12** — Given `db/tests/security.sql`, when the catalog contains a violation of C1, C2 or C3, then the test fails with the name of the table or policy; for every invariant a probe proves that it catches a deliberate error and lets the correct variant through. Test: `db/tests/security.sql`
 - **security/AC-13** — Given the probe resource from the generator template, when it goes through the full suite, then it is green; with a deliberately broken variant (policy removed, column privilege on `owner_id`, `using (true)`, route without strict input) the suite is red on the matching AC. Test: `test/security/self.int.test.ts`
 - **security/AC-14** — The suite in `test/security/` runs against the real local stack (Postgres, Better Auth, Mailpit), without a mocked API or database, without `skip` or `todo`; the only deviation is the session of the probe app via the test gateway of `asUser` (see "Data changes"). Process part withdrawn by ADR 0103. Was: "Given `pnpm gate:slow`, when the suite runs, then …, and it fits within the existing runner (ADR 0044)." Test: `test/rails/security-suite-real.test.ts`
-- **security/AC-15** — Withdrawn by ADR 0103 (process evidence is not an acceptance criterion). Was: Given the PR, when it is done, then the relevant docs in it are updated with `bestand:regel` (framework §4 Tests and §8, `docs/gouden-pad.md`, `docs/dod.md` Security, one line in `AGENTS.md`, `CHANGELOG.md`).
+- **security/AC-15** — Withdrawn by ADR 0103 (process evidence is not an acceptance criterion). Was: Given the PR, when it is done, then the relevant docs in it are updated with `bestand:regel` (framework §4 Tests and §8, `docs/golden-path.md`, `docs/dod.md` Security, one line in `AGENTS.md`, `CHANGELOG.md`).
 - **security/AC-16** — Given an owner resource with `q` in the list contract, then the suite, as A, requests the list separately
   with `q=%` and `q=_`. Across all pages each request returns only the id of A's second row, exactly once. Any other
   outcome is a suite problem with the resource name and the search term concerned. If the two samples do not meet the fixture
@@ -210,7 +210,7 @@ Files: `test/security/*.int.test.ts` (run in `pnpm test:db`, so in `gate:slow`; 
 ## Also affects
 
 - `docs/framework.md` §4 (Tests), §6 (authorization, MFA, grants) and §8 (step 3: the tester declares in `resources.ts`) — protected, owner approval.
-- `docs/gouden-pad.md` (step for the tester), `docs/dod.md` section Security and data, `AGENTS.md` line under **Tests** (one line; no budget overrun, framework §9).
+- `docs/golden-path.md` (step for the tester), `docs/dod.md` section Security and data, `AGENTS.md` line under **Tests** (one line; no budget overrun, framework §9).
 - `scripts/kit/new-resource.mjs` and its templates: only printing the declaration lines (option a, see "Beslissing").
 - Search escape (AC-16): `test/security/checks.ts`, the sample agreement in `test/security/resources.ts` and a new
   integration test. The existing AC-9 tests run the same check for the real registry (including `/files`) and the

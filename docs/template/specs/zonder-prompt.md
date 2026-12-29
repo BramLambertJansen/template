@@ -31,14 +31,14 @@ n/a — no external service.
 
 ## Copy the shape of
 
-- `scripts/kit/check-docs.mjs` — `docsViolations` adds a list `{ key, message }` per sub-check; `CODESPAN` and `HEK`
+- `scripts/kit/check-docs.mjs` — `docsViolations` adds a list `{ key, message }` per sub-check; `CODESPAN` and `FENCE`
   for code between backticks and code blocks; `ADR_STATUS` for the status of an ADR.
 - `test/rails/check-docs-worktree-ignore.test.ts` — a temporary git repo per fixture, filtered on the key.
 
 ## Reuse and UX
 
 No UI. New file `scripts/kit/without-prompt.mjs` (`check-docs.mjs` is already long) with one export
-`zonderPromptViolations(files, read)`, called from `docsViolations`.
+`withoutPromptViolations(files, read)`, called from `docsViolations`.
 
 How it works:
 
@@ -85,7 +85,7 @@ Without a tracked `.claude/settings.json` the check gives nothing; unreadable JS
 - **zonder-prompt/AC-6** — Given a claim broken over two lines, when `check-docs` runs, then the message names the
   line of "zonder prompt"; an unreadable `.claude/settings.json` gives key `docs:zonder-prompt:settings`.
   Test: `test/rails/check-docs-without-prompt.test.ts`
-- **zonder-prompt/AC-7** — Given the tracked files of the template itself, when `zonderPromptViolations` runs, then no
+- **zonder-prompt/AC-7** — Given the tracked files of the template itself, when `withoutPromptViolations` runs, then no
   message. Test: `test/rails/check-docs-without-prompt.test.ts`
 
 ## Edge cases

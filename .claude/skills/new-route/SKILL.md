@@ -9,7 +9,7 @@ Read [`.claude/repo.md`](../../repo.md), the repo file, first, together with you
 
 First: on ultra (also a new or widened permission) a spec with status `approved`, on full a brief; both reviewed, without an open blocking finding. Without that you build nothing.
 
-Look up the permissions, error codes and contracts that exist ("Facts" in the repo file). A new resource starts with `pnpm new:resource <name> --roles <roles>` (main session only): contract, permissions and handlers that return 501. What it prints and does not write, the right role applies (`docs/gouden-pad.md`, "Start with `pnpm new:resource`"). Then, or for a single route, steps 4 to 7 of `docs/gouden-pad.md`, in this order:
+Look up the permissions, error codes and contracts that exist ("Facts" in the repo file). A new resource starts with `pnpm new:resource <name> --roles <roles>` (main session only): contract, permissions and handlers that return 501. What it prints and does not write, the right role applies (`docs/golden-path.md`, "Start with `pnpm new:resource`"). Then, or for a single route, steps 4 to 7 of `docs/golden-path.md`, in this order:
 
 1. **Errors first.** Write down every way this can go wrong before you write the contract: what the user did or what is down, the code, and what is then in the database. Each one is a test. A code of its own only when the user can do something about it. The rest stays `INTERNAL_ERROR`: catch nothing, and never answer a fault with an empty list or `null`.
 2. **Permission and code.** Permission in `src/shared/permissions.ts` with a test per forbidden role; who lands that: "Landing" in the repo file. Error code in `src/shared/errors.ts`, with its text in `src/web/copy/errors.ts`.

@@ -5,7 +5,7 @@ Lite only for limited fixes within existing behavior; otherwise full or ultra �
 For other functional UI changes to existing components in the template, the brief,
 code, tests and user documentation go in one PR (ADR 0056, ADR 0128). The brief shortens the
 document, not the roles: they stay as framework §8 requires them. The
-[agent procedure](operations/agent-doorloop.md#routes-and-mini-spec-adr-0046) describes scope and build evidence.
+[agent procedure](operations/agent-walkthrough.md#routes-and-mini-spec-adr-0046) describes scope and build evidence.
 The existing toast API is `useToast().success/error/clear`, with `ToastProvider` in `src/web/main.tsx`; the provider renders the messages itself, once for the whole app, also on
 `/login` and `/uitnodiging` and across a shell switch (spec schillen), except when the signed-in layout goes away: it then calls `clear`, as when another user turns out to be signed in, so a message shown just before or on leaving it does not stay. A separate `<Toaster />` no longer exists.
 A success message disappears after five seconds of active time, even when a screen creates it from a mount effect.
@@ -51,7 +51,7 @@ runs it; `--dry-run` shows the plan without writing, and if a target already exi
    (pgTAP per policy, integration, e2e), puts the declaration in
    `test/security/app/resources.ts` and fills in the samples (until then `pnpm test:db` is red); the developer adds the fields with
    column grants to the generated, not yet committed migration (a PR holds at most one new migration,
-   `docs/operations/agent-doorloop.md`) and builds the handlers. A create on such a table is written as SQL, as in
+   `docs/operations/agent-walkthrough.md`) and builds the handlers. A create on such a table is written as SQL, as in
    `src/api/routes/files.ts` (`startFileRoute`): `tx.insert()` of Drizzle names every column, also `owner_id`, so the database refuses
    it and the route answers 403 `FORBIDDEN`. The steps below then apply per file.
 
@@ -187,7 +187,7 @@ already disappears through the cascade (R-DB-14); an eraser is only for data wit
 
 A periodic job of the app (for example sending reminders) runs in the core runner, without changing `src/core`
 (spec [achtergrondtaken](template/specs/achtergrondtaken.md), "Extension point"; ADR 0050; runbook
-`docs/operations/achtergrondtaken.md`).
+`docs/operations/background-jobs.md`).
 
 1. **Definition**: a `JobDefinition` (`src/core/api/jobs/runner.ts`) with `name` (without data, for example
    `files.delete-blobs`), `key` from 100 up (1–99 is core: `core.purge_auth` 1, `core.purge` 2, `core.mail` 3; the template
@@ -292,7 +292,7 @@ layout component is invisible to it and it reports that as an error; give the ro
    domain policy, record both a deletable and a protected row; the delete filter must select both.
 3. **Generate the schema**: `pnpm db:generate` (snapshot, `src/core/api/db/schema.ts` and `src/api/db/schema.ts`); new id column → `db/ids.json`.
    Before pushing, run `pnpm check:migrations` to catch a missing entry for a new table’s UUID `id` without a database.
-   Without a database here: [the three files from the CI log](operations/agent-doorloop.md#migratie-in-de-cloud).
+   Without a database here: [the three files from the CI log](operations/agent-walkthrough.md#migratie-in-de-cloud).
 4. **Permission** and **error code**: `src/shared/permissions.ts`, `src/shared/errors.ts`, text in `src/web/copy/errors.ts` (in the language of the app, `APP_LANGUAGE` in `src/shared/app.ts`).
    The permissions of accounts are in the kit table (`src/core/shared/permissions.ts`).
 5. **Contract** (zod, `.strict()`): in the app `src/shared/contracts/files.ts`, included in `src/shared/contracts/index.ts`; the account
@@ -331,4 +331,4 @@ layout component is invisible to it and it reports that as an error; give the ro
     unique result (the new row, for example), not for a toast: toasts stack, so a strict `getByRole('status')` locator
     resolves to two elements from the second time on (lesson #1572; shape: `uploadViaUi` in `e2e/files.spec.ts`).
 
-PR evidence: `pnpm gate:fast`, `pnpm test:db`, `pnpm ui:check` via the [safe runner or CI on the PR SHA](operations/agent-doorloop.md).
+PR evidence: `pnpm gate:fast`, `pnpm test:db`, `pnpm ui:check` via the [safe runner or CI on the PR SHA](operations/agent-walkthrough.md).

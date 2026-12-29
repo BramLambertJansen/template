@@ -311,7 +311,7 @@ describe('gh-endpoint-form/AC-12: the closed lists do not widen', () => {
 
 /** Every `gh api` command of the recipe card: code spans and the lines of its code blocks, placeholders filled in. */
 function recipes() {
-  const card = readFileSync('docs/operations/recepten.md', 'utf8');
+  const card = readFileSync('docs/operations/recipes.md', 'utf8');
   const spans = [...card.matchAll(/`(gh api [^`\n]+)`/g)].map(([, span]) => (span ?? '').replaceAll('\\|', '|'));
   const blocks = [...card.matchAll(/^```sh\n([\s\S]*?)^```/gm)].flatMap(([, block]) =>
     (block ?? '')

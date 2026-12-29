@@ -132,7 +132,7 @@
   {
     "corpus": "PATH_CORPUS",
     "row": "sed -i 's/a/b/' docs/roadmap.md",
-    "reason": "the roadmap is gone (spec roadmap-removed, ADR 0134); the same row runs for docs/nieuwe-app.md, same level"
+    "reason": "the roadmap is gone (spec roadmap-removed, ADR 0134); the same row runs for docs/new-app.md, same level"
   },
   {
     "corpus": "ORDINARY",

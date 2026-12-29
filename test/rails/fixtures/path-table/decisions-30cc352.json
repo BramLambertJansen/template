@@ -220,7 +220,7 @@
       "paths": [
         "scripts/kit/new-resource.mjs",
         "docs/framework.md",
-        "docs/gouden-pad.md",
+        "docs/golden-path.md",
         "docs/dod.md",
         "AGENTS.md",
         "CHANGELOG.md"

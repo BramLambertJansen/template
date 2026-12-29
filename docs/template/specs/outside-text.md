@@ -14,7 +14,7 @@ yes to the plan on 24 December 2026.
 An agent that reads an issue, PR or comment sees who wrote it and takes requests only from the owner's accounts, and the lesson
 bot never repeats what someone submitted.
 
-Need: the repository is public, `.github/ISSUE_TEMPLATE/leerpunt.yml` sets the label `leerpunt` itself, and anyone can comment. The
+Need: the repository is public, `.github/ISSUE_TEMPLATE/lesson.yml` sets the label `leerpunt` itself, and anyone can comment. The
 skills already call such text data, but not who may ask for something, and no recipe for lessons shows the author.
 
 ## Roles and who sees what
@@ -46,8 +46,8 @@ n/a — no new external service; the reads stay `gh api` with GET, only the `--j
 
 ## Copy the shape of
 
-n/a — no app code, so no path from `docs/gouden-pad.md` applies. The field takes the shape of the row "PR comments" on
-`docs/operations/recepten.md`: `user: .user.login`.
+n/a — no app code, so no path from `docs/golden-path.md` applies. The field takes the shape of the row "PR comments" on
+`docs/operations/recipes.md`: `user: .user.login`.
 
 ## Reuse and UX
 
@@ -75,7 +75,7 @@ has no `gates.json`; its owner is the handle that replaces `@OWNER` in `.github/
 
 | Id | Place | New command |
 |---|---|---|
-| R1 | `docs/operations/recepten.md`, row "Search issues" | `gh api "search/issues?q=repo:{owner}/{repo}+is:issue+<zoekwoord>" --jq '.items[] \| {number, title, state, user: .user.login}'` |
+| R1 | `docs/operations/recipes.md`, row "Search issues" | `gh api "search/issues?q=repo:{owner}/{repo}+is:issue+<zoekwoord>" --jq '.items[] \| {number, title, state, user: .user.login}'` |
 | R2 | the same card, row "Search lessons"; what it prints becomes ``one array of `{number, title, user}` `` | `gh api "search/issues?q=repo:<template.repository>+is:issue+is:open+label:leerpunt+<term>" --jq '[.items[] \| {number, title, user: .user.login}]'` |
 | R3 | the same card, row "View a lesson" | `gh api "repos/<template.repository>/issues/<n>" --jq '{state, title, user: .user.login, labels: [.labels[].name], pr: (.pull_request != null)}'` |
 | R4 | the same row, after `prints one object`: `; its text:` and this command | `gh api "repos/<template.repository>/issues/<n>" --jq '{user: .user.login, title, body}'` |
@@ -93,7 +93,7 @@ has no `gates.json`; its owner is the handle that replaces `@OWNER` in `.github/
   row, so the card gets no extra row.
 - R7 and R8 read merged PRs only, but the author of a merged PR can still edit its text, so they show the author too.
 
-**The lesson bot.** `toetsBody` (`scripts/kit/lesson.mjs:139`) gives `unknown value for <kop>`, without a colon and without the
+**The lesson bot.** `checkBody` (`scripts/kit/lesson.mjs:139`) gives `unknown value for <kop>`, without a colon and without the
 value. The hint with the allowed options stays as it is, so the comment still says what to do. The whole comment for a wrong kind:
 
 ```text
@@ -105,14 +105,14 @@ For Soort choose exactly one of: <the options of the form, each in backticks, se
 
 Two readers of that line change with it:
 
-- `keuzeHints` in the same file compares the whole line with `unknown value for <label>`; the Dutch form
+- `choiceHints` in the same file compares the whole line with `unknown value for <label>`; the Dutch form
   `onbekende waarde bij <label>: ` keeps its prefix match (english-conversion-strings D8 K1).
 - `named` in `scripts/kit/issue-lesson.mjs:60` reads the label up to the end of the line; what it prints
   (`unknown value: <English heading>`, issue-leerpunt/AC-11) stays the same.
 
 This was the only way in for submitted text. The other lines of the comment hold only labels and options of the form on `main`, fixed words
-and the issue number: `missing`, `order`, `empty` (`lesson.mjs:132-137`), `dubbeleKoppen` (`:102-108`, the word pairs),
-`onderbouwingFouten` (`:170`) and `COMMENT_ZONDER_BEWIJS` (`:24`).
+and the issue number: `missing`, `order`, `empty` (`lesson.mjs:132-137`), `duplicateHeadings` (`:102-108`, the word pairs),
+`rationaleErrors` (`:170`) and `COMMENT_WITHOUT_EVIDENCE` (`:24`).
 
 ## Acceptance criteria
 
@@ -132,7 +132,7 @@ and the issue number: `missing`, `order`, `empty` (`lesson.mjs:132-137`), `dubbe
   an unknown subagent, developer, tester and architect; R7 to R9 get neither for the main session, the only role that loads that
   skill. The guard of the starter (`starter/hooks/guard.mjs`) gives R11 no refusal for its main session; its reviewer has
   no `gh`, and that stays. R10 is an endpoint and a filter on two lines of a document, for one trial by hand, so AC-3 and AC-4 cover it. Test: `test/hooks/outside-text-gate.test.ts`
-- **outside-text/AC-7** — `toetsBody` gives exactly `unknown value for Soort` for a wrong kind and
+- **outside-text/AC-7** — `checkBody` gives exactly `unknown value for Soort` for a wrong kind and
   `unknown value for Voorstel voor de plek` for a wrong place, also when the value has several lines or starts with an allowed option, and the comment is
   the text of Reuse and UX with one hint per wrong field. Test: `test/scripts/outside-text-bot.test.ts`
 - **outside-text/AC-8** — No submitted text reaches the comment. Given a body with a marker word in every field value, in an unknown
@@ -151,7 +151,7 @@ and the issue number: `missing`, `order`, `empty` (`lesson.mjs:132-137`), `dubbe
 | Deleted account (`user` is null) | jq prints `"user": null`: nobody, so information | n/a |
 | An app made from the template that still has the template's accounts in the list | Its owner is set at the setup (`docs/operations/template-app.md`); until then its own owner asks in the session. An app from the starter has its owner in `.github/CODEOWNERS` | n/a |
 | `.github/CODEOWNERS` or `gates.json` changed in a PR | Does not count: only the version on `main` | n/a |
-| An older bot comment repeats a value and the issue is edited but still wrong | The bot overwrites its comment with the new text, without the value (`lesson-check.mjs`, `voerUit`: PATCH on its own comment; unchanged) | n/a |
+| An older bot comment repeats a value and the issue is edited but still wrong | The bot overwrites its comment with the new text, without the value (`lesson-check.mjs`, `execute`: PATCH on its own comment; unchanged) | n/a |
 | The same, and the issue is now right or is never edited | The old comment stays; only the label goes. It is text of a bot, so information; the owner can delete it | n/a |
 
 ## Also affects
@@ -183,9 +183,9 @@ Left alone, with the reason:
 | `scripts/kit/signal-search.mjs` | Prints numbers only, never a title or text. An outsider can add a hit; a hit leads at most to a lesson, never to a landing |
 | The rows for comments and review threads on the card | They already show `user` |
 | The row "Open PRs" and its copy in `replaced-forms.mjs` | No lesson and no body; the rule of `AGENTS.md` holds for the title |
-| `docs/operations/leerpunten-voorsorteren.md` | A read-only prompt that holds no recipe; its session loads `AGENTS.md` too |
+| `docs/operations/presorting-lessons.md` | A read-only prompt that holds no recipe; its session loads `AGENTS.md` too |
 
-Docs in the same PR: `docs/nieuwe-app.md`, at `leerpunt.accounts`, gains "Only these accounts can ask an agent for something in an issue, PR
+Docs in the same PR: `docs/new-app.md`, at `leerpunt.accounts`, gains "Only these accounts can ask an agent for something in an issue, PR
 or comment; set both the id and the login, because the scripts read the id and the agent the login."; ticket 37: both boxes ticked, with the
 note that `deliver` (was `opleveren`) stays unchanged and why; `starter/docs/landing-boundary.md`, "Setup" step 1, gains "The accounts named there are also the only ones that can ask an
 agent for something in an issue, PR or comment."; a changelog fragment, kind `gewijzigd`, that tells apps to check their accounts.

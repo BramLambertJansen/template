@@ -125,7 +125,7 @@ get `null` (a `bigint` sequence number, no brand of its own; `bigintId` guards t
   `src/core/shared/limits.ts`, next to `JOBS_INTERVAL_SECONDS` `:89`; `validateJobs` requires 60–86400) and `run` may return
   `Promise<void | { processed: number }>`. The core jobs return their count (purged rows; mail: sent mails).
   `validateJobs` also requires the name shape of `job_name` (at startup, not only in the database). That is a breaking change for an app job with a
-  different name: `docs/operations/achtergrondtaken.md` and the note on the template update mention it (the core names `core.purge` and
+  different name: `docs/operations/background-jobs.md` and the note on the template update mention it (the core names `core.purge` and
   `core.purge_auth` fit).
 - **Options of `startJobs`**: `retryPollSeconds` (default `JOB_RETRY_POLL_SECONDS`) and `recordAfterSeconds` (default
   `JOB_RUN_RECORD_AFTER_SECONDS`), so that integration tests use short times.
@@ -414,8 +414,8 @@ n/a — no external service; the overviews read own tables and send nothing (the
   `src/core/shared/audit.ts` (`CORE_AUDIT_ACTIONS`, part A); `core.purge` takes its count from the existing return value of `purgeAppTables` (`src/core/api/db/purge-app.ts:16`).
 - **ADRs:** ADR 0051 point 1 ("core only uses target type `account`") gets a Revised line in the PR of part B pointing to ADR 0115
   point 5 for target type `job_run` (decision OV-6).
-- **Docs:** `docs/operations/achtergrondtaken.md` (recording, stuck, restarting), `docs/operations/mail-outbox.md` (comes with mail-outbox part B)
-  (part C: recovery via `/admin/mail`), `docs/gouden-pad.md` only if the shape differs; the processing register template names
+- **Docs:** `docs/operations/background-jobs.md` (recording, stuck, restarting), `docs/operations/mail-outbox.md` (comes with mail-outbox part B)
+  (part C: recovery via `/admin/mail`), `docs/golden-path.md` only if the shape differs; the processing register template names
   `app.job_runs` (30 days).
 - **Mail-outbox part B:** `CORE_JOB_KEYS.mail = 3` is set there; this spec takes 4. If mail-outbox B is built later than part B of this spec,
   part B keeps number 3 free.

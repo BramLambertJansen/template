@@ -10,7 +10,7 @@ import { comparisonBase } from './base.mjs';
 /** @typedef {{ path: string, oldMode: string, newMode: string }} Change */
 /** @typedef {{ lane: 'docs' | 'full', line: string }} Verdict */
 
-// Checks and tests execute what is written here, such as the commands in recepten.md.
+// Checks and tests execute what is written here, such as the commands in recipes.md.
 const EXECUTED = 'docs/operations/';
 // A normal file, or no file on that side (new or deleted). Not a symlink, an executable file or a submodule.
 const PLAIN = new Set(['100644', '000000']);

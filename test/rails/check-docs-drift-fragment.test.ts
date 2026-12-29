@@ -30,7 +30,7 @@ describe('template-release/AC-10: driftWarning with { template: true }', () => {
   test('template-release/AC-10: a path outside docs/ and test/ without a fragment gives the fragment warning', () => {
     expect(drift.driftWarning(['package.json'], TEMPLATE)).toBe(FRAGMENT);
     expect(drift.driftWarning(['scripts/kit/template-status.mjs'], TEMPLATE)).toBe(FRAGMENT);
-    expect(drift.driftWarning(['.github/workflows/ci.yml', 'docs/nieuwe-app.md'], TEMPLATE)).toBe(FRAGMENT);
+    expect(drift.driftWarning(['.github/workflows/ci.yml', 'docs/new-app.md'], TEMPLATE)).toBe(FRAGMENT);
   });
 
   test('template-release/AC-10: a path under docs/template-changelog.d/ that changes along silences the warning', () => {
@@ -38,9 +38,9 @@ describe('template-release/AC-10: driftWarning with { template: true }', () => {
   });
 
   test('template-release/AC-10: only docs/ or only test/ gives no fragment warning', () => {
-    expect(drift.driftWarning(['docs/nieuwe-app.md'], TEMPLATE)).toBeNull();
+    expect(drift.driftWarning(['docs/new-app.md'], TEMPLATE)).toBeNull();
     expect(drift.driftWarning(['test/scripts/template-status.test.ts'], TEMPLATE)).toBeNull();
-    expect(drift.driftWarning(['docs/nieuwe-app.md', 'test/rails/x.test.ts'], TEMPLATE)).toBeNull();
+    expect(drift.driftWarning(['docs/new-app.md', 'test/rails/x.test.ts'], TEMPLATE)).toBeNull();
   });
 
   test('template-release/AC-10: a test file outside test/ and a generated file do not count', () => {

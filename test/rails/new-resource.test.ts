@@ -18,7 +18,7 @@ import {
 import { expectAbsent } from '../support/absence.ts';
 
 // pnpm new:resource (ADR 0047): name, phases, roles, refusing without writing, gate changes that can be set with Edit,
-// the route tree without Vite and the file plan in docs/gouden-pad.md. That the output passes the fast checks of the starter is proven by
+// the route tree without Vite and the file plan in docs/golden-path.md. That the output passes the fast checks of the starter is proven by
 // check:new-resource (OV-7).
 
 // The files that phase 2 reads, in a temporary directory: the real repo stays untouched.
@@ -313,9 +313,9 @@ test('the route tree without Vite equals the committed one (same options as vite
   );
 });
 
-test('docs/gouden-pad.md names every file of the file plan (OV-3b)', () => {
+test('docs/golden-path.md names every file of the file plan (OV-3b)', () => {
   // The starter's golden path writes the placeholders in English (`<name>`, `<timestamp>`); the plan uses the Dutch ones.
-  const filePath = readFileSync('docs/gouden-pad.md', 'utf8')
+  const filePath = readFileSync('docs/golden-path.md', 'utf8')
     .replaceAll('<name>', '<naam>')
     .replaceAll('<timestamp>', '<tijdstempel>');
   const plan = filePlan(names('<naam>'), '<tijdstempel>');

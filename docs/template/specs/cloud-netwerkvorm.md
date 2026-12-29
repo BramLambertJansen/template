@@ -92,7 +92,7 @@ string `"false"`, which a session with the old schema probably sends for another
    A command that hits must fit, as a **whole**, a pattern with that prefix:
    - exactly one segment, without an operator (`|`, `;`, `&&`, `||`, `&`), group, compound, `$(…)`, backticks, process substitution or
      heredoc;
-   - in that segment `redirects`, `kopieen` (`2>&1`) and `inputs` (`<`) are empty, and there are no assignments or wrappers before
+   - in that segment `redirects`, `copies` (`2>&1`) and `inputs` (`<`) are empty, and there are no assignments or wrappers before
      the program;
    - the words, after shell parsing (quotes removed), are literally equal to the pattern words, the
      program word too (`/usr/bin/git` does not fit `git`). A closing ` *` stands for zero or more further words, and those
@@ -137,7 +137,7 @@ string `"false"`, which a session with the old schema probably sends for another
    whether it is still there; if so, the final message names it and the owner deletes it on GitHub.
 6. **Start message.** `sessionStart` (`rails/hooks/lib/workflow.mjs`) shows one line if the environment of the hook
    has `CLAUDE_CODE_REMOTE=true`:
-   `Cloud: commit \`git commit -F <bestand>\`, push \`git push origin HEAD\`, PR via \`pnpm pr:create <title-file> <body-file>\`, each as a separate command. All GitHub forms: docs/operations/recepten.md.` (revised: spec github-route)
+   `Cloud: commit \`git commit -F <bestand>\`, push \`git push origin HEAD\`, PR via \`pnpm pr:create <title-file> <body-file>\`, each as a separate command. All GitHub forms: docs/operations/recipes.md.` (revised: spec github-route)
    Without that variable, or with another value, the line is not there (OV-3). The function gets the environment via `deps`,
    so that the test can set it.
 7. **Attack corpus.** `netwerkvorm` gets a member in `REGELS` with a fragment and a base row in
@@ -159,7 +159,7 @@ string `"false"`, which a session with the old schema probably sends for another
    - **B-3** (AC-17): a corpus test reads the code blocks in `docs/**` and `.claude/skills/**` with the candidate rules of
      spec agent-recepten (Design point 2) and tests them against `decide` for the main session. A block for the terminal of the
      owner is directly under the line `<!-- terminal: eigenaar -->` and does not count (OV-11). Explanation in
-     `docs/operations/recepten.md` (at the top). The existing check `docs:recept-rolhek` stays the same and does not know the marker:
+     `docs/operations/recipes.md` (at the top). The existing check `docs:recept-rolhek` stays the same and does not know the marker:
      so in a `SKILL.md` it does not help. An app tests with `.claude/gates.app.json` if that file exists.
 
 9. **Following a PR** (ADR 0125, OV-14). For the main session `decideMcp` answers exactly
@@ -234,7 +234,7 @@ No UI. Visible text is literally in Design point 2, 3 and 6.
   `git push origin HEAD --force` get for every role a `deny` that names `git push origin HEAD`. That also applies outside the
   cloud (OV-5). `git push origin --delete feat/x` and `git push origin :feat/x` get a `deny` that also names
   `gh api -X DELETE "repos/{owner}/{repo}/git/refs/heads/<branch>"`, with the endpoint in quotes
-  (without them `gh api` gave `HTTP 401` in the cloud, lesson #898, `docs/operations/recepten.md`). Test: `test/hooks/role-gate-network-form.test.ts`
+  (without them `gh api` gave `HTTP 401` in the cloud, lesson #898, `docs/operations/recipes.md`). Test: `test/hooks/role-gate-network-form.test.ts`
 - **cloud-netwerkvorm/AC-4** — `gh api repos/o/r | jq .x` gets a `deny` that names `gh api …`; `gh api repos/o/r` gets
   no refusal from this rule. Test: `test/hooks/role-gate-network-form.test.ts`
 - **cloud-netwerkvorm/AC-5** — `git log --oneline`, `git status`, `pnpm test:unit` and `echo "git push" > notes.txt` get
@@ -242,7 +242,7 @@ No UI. Visible text is literally in Design point 2, 3 and 6.
 - **cloud-netwerkvorm/AC-6** — A ctx with an extra pattern `foo bar *` gives on `foo bar x | cat` a `deny` that
   names `foo bar …`. Without that pattern no message comes. So the rule takes its patterns from the ctx. Test:
   `test/hooks/role-gate-network-form.test.ts`
-- **cloud-netwerkvorm/AC-7** — `rolhekContext` reads `sandbox.excludedCommands` from the trusted base. In a hook (anchor
+- **cloud-netwerkvorm/AC-7** — `roleGateContext` reads `sandbox.excludedCommands` from the trusted base. In a hook (anchor
   set) without `.claude/settings.json` in the anchor the function returns an empty list, without an error (OV-8). With a
   settings file with invalid JSON in the anchor the function throws, and the role gate fails closed. A valid settings file
   without `excludedCommands` returns an empty list, without an error. Test:
@@ -365,9 +365,9 @@ No UI. Visible text is literally in Design point 2, 3 and 6.
     lege lijst" (OV-8).
 - Docs (R-WORK-15), with `bestand:regel`:
   - `docs/ENVIRONMENT.md` "Cloud: commit, push, PR en bewijs";
-  - `docs/operations/agent-doorloop.md` (the cloud route around l.314-320);
-  - follow-up (point 8): `test/rails/docs-code-block-role-gate.test.ts` (new), `docs/nieuwe-app.md` (marker above two
-    owner blocks, comment removed from the `gh api user` line), `docs/operations/recepten.md` (the marker) and
+  - `docs/operations/agent-walkthrough.md` (the cloud route around l.314-320);
+  - follow-up (point 8): `test/rails/docs-code-block-role-gate.test.ts` (new), `docs/new-app.md` (marker above two
+    owner blocks, comment removed from the `gh api user` line), `docs/operations/recipes.md` (the marker) and
     `docs/ENVIRONMENT.md` (N-1, N-3, F14);
   - a fragment in `docs/template-changelog.d/`.
 - Point 9: `test/hooks/role-gate-follow-pr.test.ts`; R-SEC-09, R-ROLE-12, `AGENTS.md`, `docs/ENVIRONMENT.md`, the `$comment` of

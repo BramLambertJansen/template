@@ -77,7 +77,7 @@ Instructions PR:
 
 ## Out of scope
 
-Splitting `docs/operations/agent-doorloop.md` (remaining item), the rulebook in separate files, red checks on chapter, rulebook, specs, ADRs, rules, skills, operations docs or reading-path scenarios (ADR 0065).
+Splitting `docs/operations/agent-walkthrough.md` (remaining item), the rulebook in separate files, red checks on chapter, rulebook, specs, ADRs, rules, skills, operations docs or reading-path scenarios (ADR 0065).
 
 ## Test plan
 

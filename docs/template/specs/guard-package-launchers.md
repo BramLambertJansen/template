@@ -56,7 +56,7 @@ No dependency, no screen, no code that the two guards share.
 | `yarn` | as `pnpm` | `-s`, `--silent` | `-p`, `--package`, `--registry` | `--cwd` |
 | `bunx` | after the options | `--bun`, `--no-install`, `--silent`, `--verbose` | `-p`, `--package`, `--registry`, `--env-file` | `--cwd` |
 | `mise` | after `exec` or `x`, behind the first `--`; without `--` there is no command | `-q`, `--quiet`, `-v`, `--verbose`, `-y`, `--yes`, `--silent` | `-E`, `--env`, `-j`, `--jobs` | `-C`, `--cd` |
-| `coproc` | the next word; with a name in front of a keyword (`{`, `if`, `while`), at that keyword (`SLEUTELWOORDEN`) | none | none | none |
+| `coproc` | the next word; with a name in front of a keyword (`{`, `if`, `while`), at that keyword (`KEYWORDS`) | none | none | none |
 | `builtin` | the next word, behind a `--` (spec `guard-text-commands`) | none | none | none |
 
 1. A version behind the name of a launcher counts as the name (`pnpm@9`). Options count in front of and behind `exec`. A leading `--` drops out. A value counts as the next word or attached (`--dir=src`, `-Csrc`).
@@ -68,7 +68,7 @@ No dependency, no screen, no code that the two guards share.
 ### What the role gate does with a start
 
 1. `decideBash` gives each start to the rules per segment, next to the whole command and without its redirects. **The verdict is that of the bare command, or that of the whole when that is stronger**; so a command that asks also asks behind a launcher. A reason that is already there is not added again.
-2. **A start never moves the working directory.** Only the whole command does (`naCd`, `naScheiding`): a `cd` behind a launcher ends with that launcher.
+2. **A start never moves the working directory.** Only the whole command does (`afterCd`, `afterSeparator`): a `cd` behind a launcher ends with that launcher.
 3. `staleBranchStart` reads the starts too, but a `git fetch` behind a launcher does not count as done. `coproc` therefore stays out of the table `LAUNCHERS` of the kit.
 4. `indirectForbidden` gives the words behind `xargs` and `find -exec` to the same reader and checks the first word of each start as it checks the first word itself.
 5. A segment that launches more than 32 commands is refused for every role with `hidden-command`: each start is judged over all its words, and the hook has to stay within its time limit.

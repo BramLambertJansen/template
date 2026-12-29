@@ -39,7 +39,7 @@ n/a — no external call.
 
 - `scripts/kit/starter-versions.mjs`: a module beside the assembly that throws `AssembleError` from `scripts/kit/starter-error.mjs`.
 - `test/scripts/starter-classes.test.ts`: `plan()` on a small made-up repository and on the real one.
-- `test/docs/english-docs-roadmap.test.ts` (withdrawn): a unit test that compares a file with the merge base through `vergelijkingsbasis()`.
+- `test/docs/english-docs-roadmap.test.ts` (withdrawn): a unit test that compares a file with the merge base through `comparisonBase()`.
 - `starter/docs/adr/_template.md`: a kit file with `_` in a folder that belongs to the app, class pattern `docs/adr/_*.md`.
 
 ## Reuse and UX
@@ -219,7 +219,7 @@ A piece touches at most one of the modules booking and invoicing.
 - **Hash:** SHA-256 in lower case hex over the UTF-8 text from the `## ` line up to the next `## ` line outside a fence or the end of the file, with `\n` line ends and without white space at the end. Per addition and not per
   file, because the kit often takes one of several. An extension without additions left is deleted.
 - Ticket 59 builds the function that computes it, for the updater and for adopting. Before that no entry is added.
-- **Only grows:** a unit test compares the file with the merge base through `vergelijkingsbasis()`, on a PR and on `main` (there with the previous commit). Every pair of `name` and `sha256` on the base is still there. No
+- **Only grows:** a unit test compares the file with the merge base through `comparisonBase()`, on a PR and on `main` (there with the previous commit). Every pair of `name` and `sha256` on the base is still there. No
   readable base is red. There is no line in the PR that allows a drop. A wrong entry stays and matches nothing; the right one is added. The unit job in CI has the whole history (`.github/workflows/ci.yml:61`).
 
 ### The fixed load of an app (binding)
@@ -322,7 +322,7 @@ now tells an agent to change files that an update replaces.
 skill. Ticket 86: when an agent becomes shared, its line moves to the repo file. Ticket 91: composing inserts, and its spec settles how the linter knows a floor step. `docs/plans/backlog/app-updates.md`: §3 (the two new kit files), §7 (one
 line in the repo file for shared skills) and §8 (per addition). `docs/plans/backlog/skills-plugin.md` §2: the places, with a link to this spec.
 
-**Docs.** `docs/operations/gedragsbaseline.md:89` (`<extra>` as in skill-trial), `docs/operations/maintaining-skills.md` "Adding a shared skill" (a name that no agent has, never `app-`; it goes in "Skills" of `starter/CLAUDE.kit.md`),
+**Docs.** `docs/operations/behavior-baseline.md:89` (`<extra>` as in skill-trial), `docs/operations/maintaining-skills.md` "Adding a shared skill" (a name that no agent has, never `app-`; it goes in "Skills" of `starter/CLAUDE.kit.md`),
 `docs/how-it-works.md` (the words "extension" and "app rules"), a changelog fragment.
 
 **Checks.** `pnpm ratchet`, `check:budget` (a `Factory-growth:` line for the module and the trial tasks), the starter tests. No migration, `security definer`, permission or resource: `check:migrations`, `check:secdef`, `test:db` and
@@ -341,7 +341,7 @@ line in the repo file for shared skills) and §8 (per addition). `docs/plans/bac
 - The `tester` writes the three new test files and the rows for AC-15 to AC-17 first; the developer first makes `scripts/kit/starter-extensions.mjs` with its two signatures, so the assertions can fail. The main session changes the other existing tests.
 - In the PR: the bytes of the table measured before and after; an assembled starter in a temporary folder with the output; one run in which the line is taken out of an agent, with the message.
 - The skill `security-review` runs next to the reviewer.
-- **Trial**, following `docs/operations/gedragsbaseline.md`, in an assembled starter; tasks in `plugins/evals/app-extensions/tasks.md` in the form of the recipe, written before the first run. Five tasks, at most eight runs, so three
+- **Trial**, following `docs/operations/behavior-baseline.md`, in an assembled starter; tasks in `plugins/evals/app-extensions/tasks.md` in the form of the recipe, written before the first run. Five tasks, at most eight runs, so three
   are left for a fix. `<extra>` holds all five loaded files. Expected price about $4 to $6 (`docs/plans/backlog/skills-plugin.md` §6).
 
 | Task | Start state | Passed if | Loads |
