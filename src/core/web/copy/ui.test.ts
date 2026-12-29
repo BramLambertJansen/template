@@ -50,6 +50,13 @@ describe('uiTexts: wordings of the specs', () => {
     expect(uiTexts.darkTheme).toBe('Donker thema');
   });
 
+  test('design-system, idle-sign-out and eigen-account: the menu, a dialog and a busy button', () => {
+    expect(uiTexts.mainMenu).toBe('Hoofdmenu');
+    expect(uiTexts.close).toBe('Sluiten');
+    expect(uiTexts.cancel).toBe('Annuleren');
+    expect(uiTexts.busy).toBe('Bezig…');
+  });
+
   test('app-thema: the choice of a theme', () => {
     expect(uiTexts.appTheme).toBe('Thema');
     expect(uiTexts.defaultAppTheme).toBe('Standaard');
