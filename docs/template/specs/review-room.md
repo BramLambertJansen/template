@@ -44,7 +44,7 @@ n/a — no external service.
 
 ## Copy the shape of
 
-- `test/hooks/agent-budget.test.ts` — `budgetAlinea()`: checks the number and key words in the budget paragraph, no whole sentences (R-TEST-02)
+- `test/hooks/agent-budget.test.ts` — `budgetAlinea()`: checks the number and key words in the budget paragraph, no whole sentences (R-TEST-02), except the ceiling and the duty to name what was not checked
 
 ## Reuse and UX
 

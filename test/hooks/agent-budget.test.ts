@@ -68,7 +68,8 @@ describe('agents-leveren/AC-11 no nested Agent tool and no MCP for the roles', (
 });
 
 // R-TEST-02: these tests look at structure (the paragraph `Budget:` before step 1, the number, the skeleton, the
-// heading `## Report`), not at whole sentences; a rewording with the same requirements stays green.
+// heading `## Report`), not at whole sentences. Two phrases of the reviewer are pinned literally (review-room),
+// because turning them around stayed green: the ceiling ("max", "at most") and "name what was not checked".
 /** The paragraph before step 1 that starts with `Budget:`. */
 function budgetAlinea(tekst: string): string {
   return (
