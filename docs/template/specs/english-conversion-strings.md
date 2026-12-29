@@ -176,11 +176,13 @@ confirms D1 to D18 with the merge of this spec):
   ordinary word with a colon (`Gebruik:`, `Fout:`, `Let op:`) is prose and is translated. A parsed word of `.kit/parser-keywords.json` stays verbatim
   too, except where K1 or K5 switches it together with its reader; that exception is checked by the reviewer and by the
   strict channel `parser-keywords` (a listed literal that leaves its file without `--write` is red), not by rule 2.
-- D12 readers found by search (lessons #1318, #1319, #1210): before translating, the part runs for each listed file
-  `git grep -l -F -e '<file path>' -- test e2e src db/tests` and for each changed literal a distinctive fragment
-  `git grep -n -F -e '<fragment>' -- test e2e src db/tests docs scripts rails`. Each hit in a test is changed under K2;
-  each hit in a doc changes in a `none` commit of the same PR; each other hit is named in the PR as not a reader. The PR
-  names every AC of another spec whose `Test:` names a changed test file, and says why that AC still holds.
+- D12 readers found by search (lessons #1318, #1319, #1210): before translating, the part gets the test reader list with
+  `node scripts/kit/touched-tests.mjs --readers <path> [<path> …]`, supplements it with
+  `git grep -l -F -e '<file path>' -- db/tests` for each listed file, and still searches manually for a distinctive fragment
+  of each changed literal with `git grep -n -F -e '<fragment>' -- test e2e src db/tests docs scripts rails`.
+  Each hit in a test is changed under K2; each hit in a doc changes in a `none` commit of the same PR; each other hit is
+  named in the PR as not a reader. The PR names every AC of another spec whose `Test:` names a changed test file, and says
+  why that AC still holds.
 - D13 test names: translated like strings; an AC id in a test name stays a whole literal (a `<ns>/AC-${n}` template
   literal hides it from the AC coverage, lesson #1285); a test name that keys a snapshot changes with its `.snap` file in
   the same commit, and only the key line of the snapshot changes; a test name that is a change-marker line follows

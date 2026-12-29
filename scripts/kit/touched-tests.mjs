@@ -9,8 +9,11 @@
 // with what it imports, and the setup and global setup files with their relative imports, all read at run time.
 // Known limits: folder paths supplied by runtime variables cannot be resolved; a setup file's
 // import without an extension or through a `#` alias is not followed.
+// `node scripts/kit/touched-tests.mjs --readers <path> [<path> …]` lists why tests read each repository-relative file.
+// It includes integration and e2e tests, uses the current worktree without a base comparison, and runs no tests.
+// The scan recognizes full paths, folder listings, and direct relative imports. Transitive imports are not followed.
 import { spawnSync } from 'node:child_process';
-import { existsSync, readFileSync, realpathSync } from 'node:fs';
+import { existsSync, readFileSync, realpathSync, statSync } from 'node:fs';
 import path from 'node:path';
 import ts from 'typescript';
 import { loadConfigFromFile } from 'vite';
@@ -38,6 +41,11 @@ const Config = Setup.extend({
 /** What the unit and web projects of vitest.config.ts run. */
 const UNIT = /^(src|test)\/.*\.test\.ts$|^src\/.*\.test\.tsx$/;
 const NO_TEST = /^test\/rails\/fixtures\//;
+
+/** @param {TestFile} test */
+function isTestFile({ file }) {
+  return !NO_TEST.test(file) && (UNIT.test(file) || ELSEWHERE.test(file));
+}
 
 /** @param {ts.Expression} expression */
 function callName(expression) {
@@ -140,7 +148,7 @@ function listedFolders({ file, text }) {
  *   notRun = changed or matching integration and e2e tests, wholeSuite = changed files kept from Vitest, related = what it gets
  */
 export function selectTests({ diff, byPath, tests, runsAll }) {
-  const candidates = tests.filter(({ file }) => !NO_TEST.test(file) && (UNIT.test(file) || ELSEWHERE.test(file)));
+  const candidates = tests.filter(isTestFile);
   const listing = (diff.changed.length ? candidates : [])
     .filter((test) => listedFolders(test).some((folder) => diff.changed.some((file) => file.startsWith(folder))))
     .map((test) => test.file)
@@ -158,6 +166,11 @@ export function selectTests({ diff, byPath, tests, runsAll }) {
   return { naming, listing, run, notRun: [...new Set(elsewhere)].toSorted(), wholeSuite, related };
 }
 
+/** @param {string} text */
+function importNames(text) {
+  return ts.preProcessFile(text, true, true).importedFiles.map(({ fileName }) => fileName);
+}
+
 /**
  * The files and everything they import by a relative path, also a deleted one.
  * @param {readonly string[]} files absolute paths
@@ -167,7 +180,7 @@ function withImports(files) {
   // A Set also visits what is added while it is read.
   for (const file of found) {
     if (!existsSync(file)) continue;
-    for (const { fileName } of ts.preProcessFile(readFileSync(file, 'utf8'), true, true).importedFiles)
+    for (const fileName of importNames(readFileSync(file, 'utf8')))
       if (fileName.startsWith('.')) found.add(path.resolve(path.dirname(file), fileName));
   }
   return [...found];
@@ -235,6 +248,73 @@ function testFiles(root) {
 
 /**
  * @param {string} root
+ * @param {TestFile} test
+ */
+function directImports(root, { file, text }) {
+  const importer = path.join(root, file);
+  const options = { moduleResolution: ts.ModuleResolutionKind.Bundler };
+  const imported = importNames(text)
+    .filter((name) => /^\.{1,2}\//.test(name))
+    .map(
+      (name) =>
+        ts.resolveModuleName(name, importer, options, ts.sys).resolvedModule?.resolvedFileName ??
+        path.resolve(path.dirname(importer), name),
+    );
+  return new Set(imported.map((name) => path.relative(root, name).split(path.sep).join('/')));
+}
+
+/**
+ * @param {string} root
+ * @param {string[]} inputs
+ */
+function showReaders(root, inputs) {
+  if (inputs.length === 0) {
+    console.error('touched-tests: --readers requires at least one file path');
+    return 1;
+  }
+  /** @type {Set<string>} */
+  const paths = new Set();
+  for (const input of inputs) {
+    const file = path.relative(root, path.resolve(root, input)).split(path.sep).join('/');
+    if (path.isAbsolute(input) || file === '..' || file.startsWith('../')) {
+      console.error(`touched-tests: expected a repository-relative file path: ${input}`);
+      return 1;
+    }
+    if (!statSync(path.join(root, file), { throwIfNoEntry: false })?.isFile()) {
+      console.error(`touched-tests: file does not exist or is not a regular file: ${input}`);
+      return 1;
+    }
+    paths.add(file);
+  }
+  const { tests, fout } = testFiles(root);
+  if (tests === null) {
+    console.error(`touched-tests: ${fout}`);
+    return 1;
+  }
+  const candidates = new Map(tests.filter(isTestFile).map((test) => [test.file, test]));
+  const readers = [...candidates.values()]
+    .sort((a, b) => a.file.localeCompare(b.file))
+    .map((test) => ({ ...test, folders: listedFolders(test), imports: directImports(root, test) }));
+  console.info('touched-tests: test readers. Transitive imports are not followed.');
+  for (const file of paths) {
+    console.info(`${file}:`);
+    const matches = readers.flatMap((test) => {
+      const reasons = [];
+      if (test.text.includes(file)) reasons.push('names the full path');
+      if (test.folders.some((folder) => file.startsWith(folder))) reasons.push('lists a containing folder');
+      if (test.imports.has(file)) reasons.push('imports directly');
+      if (reasons.length === 0) return [];
+      const elsewhere = ELSEWHERE.test(test.file) ? ' [not run here]' : '';
+      return [`  ${test.file} (${reasons.join(', ')})${elsewhere}`];
+    });
+    for (const match of matches) console.info(match);
+    if (matches.length === 0) console.info('  No tests read this file.');
+  }
+  return 0;
+}
+
+/**
+ * @param {string} root
  * @param {Io} io
  * @returns {Promise<number>} the exit code
  */
@@ -275,5 +355,9 @@ function spawnRun({ command, args }) {
 }
 
 if (import.meta.main) {
-  process.exitCode = await touchedTests(process.cwd(), { run: spawnRun, print: (line) => console.info(line) });
+  const [, , option, ...paths] = process.argv;
+  process.exitCode =
+    option === '--readers'
+      ? showReaders(process.cwd(), paths)
+      : await touchedTests(process.cwd(), { run: spawnRun, print: (line) => console.info(line) });
 }
