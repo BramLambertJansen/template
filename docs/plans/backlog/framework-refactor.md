@@ -41,7 +41,7 @@ only what is needed, change surgically, write no prose an agent does not act on.
 As of 22 December 2026 (`f0a9ec0a`; ticket 14 part C: 23 December): steps 1 to 3 of the order of work, stage C and stage D are done. Of the two stage B
 levers that weighed most, the fixed load (ticket 11) is done and the consultant's context (ticket 14, part C)
 was tried and rejected: earlier compaction gave fewer tokens, not lower cost. The other levers of stage B (tickets 38, 39
-and 46) are on `main` since 23 December 2026. The small lite run of D47 showed no gain (n=1). Next: the rest of F1, F2 and F3, then G and H, with
+and 46) are on `main` since 23 December 2026. The small lite run of D47 showed no gain (n=1). F1, F2 and F3 are done since, except ticket 91; next are the trial build (42), G and H, with
 the retro of each job to steer by (D52).
 
 | Fact | Evidence |
@@ -226,7 +226,7 @@ Added on 22 December 2026, apart from these steps: tickets 33 to 35 (bugs and se
 any stage. Ticket 36 has a date, 1 January. Ticket 43 comes before stage G, ticket 44 before an app holds production data.
 Two tracks run side by side. Guideline, not a rule: the app track goes first when both need the owner.
 
-- **App:** 40, 41, 49 to 53, 54, 56, 57, 60 and 63 are done, 55 except its last proof, 58 and 59 except the pieces that wait for a first need, 61 except a try from a local session, and 62 except the notice of Renovate. The trial build in the starter (42) comes when F2 is done, before the first real app.
+- **App:** 40, 41, 49 to 53, 54, 56, 57, 60, 62 and 63 are done, 55 except its last proof, 58 and 59 except the pieces that wait for a first need, and 61 except a try from a local session. F2 is done, so the trial build in the starter (42) can start, before the first real app.
 - **Tokens:** 11, 14 part C (rejected), 38, 39 and 46, all settled except the check-in proof of 38; the small lite run, F1, F3 (except 91) and the sweep (31) are done; now G and H, with 28 and 71 at the end of H (D52).
 
 The first real app needs F1, F2 and the trial build (42). The `ask` on landing can go now that 37 and 40 are done (ticket 09).

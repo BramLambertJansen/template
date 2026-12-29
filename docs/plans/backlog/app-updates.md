@@ -26,7 +26,7 @@ On `3326954` a starter was assembled and its 976 files were sorted with a throwa
 - **`check:catalogus` turns red** when the kit adds a component and `src/web/ui/index.ts` belongs to the app: a component
   must be in that file and on `/design-system`.
 
-Tried on 27 December 2026 in a trial repository: an update between two real releases (ticket 62) and a lesson from a cloud session (ticket 61, #1865). Not tried: a lesson from a local session.
+Tried on 27 December 2026 in a trial repository: an update between two real releases (ticket 62) and a lesson from a cloud session (ticket 61, #1865). On 29 December Renovate reported a release there. Not tried: a lesson from a local session.
 
 ## 3. Classes
 
@@ -223,7 +223,7 @@ lands. No waiting time and no weekly schedule for this one, since the owner make
 ([spec check-kit-shared](../../template/specs/check-kit-shared.md), "Renovate in the app"). The message of `check:kit` and the note on that PR name the command: `pnpm kit:update <tag> --apply` on a new branch from `main` (ticket 59).
 
 The kit release is found by a regex manager with the datasource `github-tags`; the versioning reads the whole tag, so a tag of another form is no release.
-Renovate must be switched on per app; that is a step in the setup.
+Renovate must be switched on per app, and out of silent mode; that is a step in the setup.
 
 ## 11. Lessons from an app
 
@@ -239,8 +239,8 @@ of point 2 there. A workaround carries `kit-lesson: #<nr>`, or `kit-lesson: to-f
 
 ## 12. Order
 
-40, 41, 49 to 54, 56, 57, 60 and 63 are done, 55 except its last proof, 58 and 59 except the pieces that wait for a first need, 61 except a try from a local session, and 62 except the notice of Renovate. No ticket waits for the trial build in the starter
-(42): it comes when F2 is done (D52).
+40, 41, 49 to 54, 56, 57, 60, 62 and 63 are done, 55 except its last proof, 58 and 59 except the pieces that wait for a first need, and 61 except a try from a local session. No ticket waits for the trial build in the starter
+(42): F2 is done, so it can start (D52).
 
 | # | Ticket | Blocked by |
 |---|---|---|
