@@ -63,12 +63,16 @@ function nederlandseVlaggen(argv) {
   }
 }
 
+// The flags as they are typed: keys of `parseArgs`, not names of this file.
+const NAME_KEY = 'naam';
+const OUT_KEY = 'uit';
+
 /** @param {string[]} argv */
 function leesArgv(argv) {
   try {
     return nodeParseArgs({
       args: argv,
-      options: { naam: { type: 'string' }, uit: { type: 'string' }, js: { type: 'boolean' } },
+      options: { [NAME_KEY]: { type: 'string' }, [OUT_KEY]: { type: 'string' }, js: { type: 'boolean' } },
       allowPositionals: true,
       strict: true,
     });
@@ -89,12 +93,13 @@ export function parseArgs(argv) {
   if (gelezen === null) return weiger(GEBRUIK);
   const { values, positionals } = gelezen;
   const [ruweBron] = positionals;
-  if (positionals.length !== 1 || ruweBron === undefined || values.naam === undefined) return weiger(GEBRUIK);
-  if (!NAAM.test(values.naam)) return weiger(ONGELDIGE_NAAM);
+  const naam = values[NAME_KEY];
+  if (positionals.length !== 1 || ruweBron === undefined || naam === undefined) return weiger(GEBRUIK);
+  if (!NAAM.test(naam)) return weiger(ONGELDIGE_NAAM);
   const bron = normaliseerBron(ruweBron);
   if (bron === null) return weiger(ALLEEN_HTML);
-  const uit = values.uit ?? path.join('.runner-output', 'ontwerp', values.naam);
-  return { ok: true, opties: { bron, naam: values.naam, js: values.js === true, uit } };
+  const uit = values[OUT_KEY] ?? path.join('.runner-output', 'ontwerp', naam);
+  return { ok: true, opties: { bron, naam, js: values.js === true, uit } };
 }
 
 /** @param {number} getal */

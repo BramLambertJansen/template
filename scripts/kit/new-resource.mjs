@@ -87,13 +87,13 @@ export function fase(spec, naam) {
 }
 
 /**
- * @param {string | undefined} rollen  e.g. `user,admin`
+ * @param {string | undefined} given  e.g. `user,admin`
  * @returns {string[]}
  */
-export function parseRollen(rollen) {
-  if (rollen === undefined || rollen.trim() === '')
+export function parseRollen(given) {
+  if (given === undefined || given.trim() === '')
     throw new NewResourceError(`--rollen is required (e.g. --rollen ${roles.names.join(',')}); there is no default`);
-  const lijst = rollen.split(',').map((rol) => rol.trim());
+  const lijst = given.split(',').map((rol) => rol.trim());
   const onbekend = lijst.filter((rol) => roles.parse(rol) === null);
   if (onbekend.length > 0)
     throw new NewResourceError(`unknown role: ${onbekend.join(', ')} (roles: ${roles.names.join(', ')})`);
@@ -799,17 +799,21 @@ export function dutchArgs(argv) {
   return [...mapped, ...(end === -1 ? [] : argv.slice(end))];
 }
 
+// The flag as it is typed: a key of `parseArgs`, not a name of this file.
+const ROLES_KEY = 'rollen';
+
 /** @param {readonly string[]} argv */
 async function main(argv) {
   const { values, positionals } = parseArgs({
     args: dutchArgs(argv),
     allowPositionals: true,
-    options: { rollen: { type: 'string' }, 'dry-run': { type: 'boolean', default: false } },
+    options: { [ROLES_KEY]: { type: 'string' }, 'dry-run': { type: 'boolean', default: false } },
   });
   const [naam, ...rest] = positionals;
   if (naam === undefined || rest.length > 0)
     throw new NewResourceError('usage: pnpm new:resource <name> [--rollen user,admin] [--dry-run]');
-  const p = await plan('.', naam, values.rollen === undefined ? {} : { rollen: values.rollen.split(',') });
+  const given = values[ROLES_KEY];
+  const p = await plan('.', naam, given === undefined ? {} : { rollen: given.split(',') });
   if (!values['dry-run']) await schrijf('.', p);
   console.log(verslag(p, values['dry-run']).join('\n'));
 }

@@ -209,9 +209,9 @@ function uniqueChanges(/** @type {readonly Change[]} */ changes) {
  * @param {readonly Change[]} changes @param {{ table: unknown, floor: unknown }} lists the merged path table and `.kit/floor.json`
  * @returns {Minimum}
  */
-export function minimumRoute(changes, { table, floor }) {
+export function minimumRoute(changes, { table: given, floor }) {
   const list = uniqueChanges(changes);
-  const tabel = nederlandseGates(table);
+  const tabel = nederlandseGates(given);
   /** @type {Rules} */
   const rules = {
     tabel,
