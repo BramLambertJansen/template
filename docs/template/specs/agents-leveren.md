@@ -216,7 +216,7 @@ Point 5 ("Regels uit AGENTS.md: …") becomes `5. Nooit pushen, mergen of rebase
   `Agent` and `mcp__*`. On the current `main` the test fails for developer (neither), tester and docs (no `Agent`).
   Test: `test/hooks/agent-budget.test.ts`
 - **agents-leveren/AC-12** — Given `.claude/agents/reviewer.md`, when the test reads it, then before the first
-  numbered step there is a paragraph that starts with `Budget:` and names `25 tool calls`, `skeleton` and `not checked`, and its own section `## Report`
+  numbered step there is a paragraph that starts with `Budget:` and names `50 tool calls`, `skeleton` and `not checked`, and its own section `## Report`
   names `## Bevindingen` (a mention elsewhere does not count). The test looks at that structure, not at the whole sentence
   (R-TEST-02). Test: `test/hooks/agent-budget.test.ts`
 - **agents-leveren/AC-13** — Given `.claude/agents/architect.md`, when the test reads it, then before the first
@@ -259,7 +259,7 @@ Point 5 ("Regels uit AGENTS.md: …") becomes `5. Nooit pushen, mergen of rebase
 | `tool_response` with prompt or answer text | never stored; only the integer `tc` (AC-1) | n/a |
 | Front matter in valid YAML outside the subset (e.g. a block scalar `>`) | refused; the subset is deliberately stricter than YAML (AC-5, OV-1) | n/a |
 | New skill without a role for the developer | red until it is in the router or in the exceptions (AC-9) | n/a |
-| Reviewer has not seen everything after 25 tool calls | delivers the report with what was not checked; the main session decides on a follow-up round | n/a |
+| Reviewer has not seen everything after 50 tool calls | delivers the report with what was not checked; the main session decides on a follow-up round | n/a |
 | Review package on a branch with generated files (`db/schema.snapshot.sql`, `pnpm-lock.yaml`, `.github/CODEOWNERS`) | only in Stat, with the line `Weggelaten …` (AC-15, OV-5) | n/a |
 | `--sinds` with a sha that is already on `main` | valid as an ancestor of HEAD; the package then also contains commits by others. The main session gives the last reviewed commit | n/a |
 | Branch name with `/` | `-` in the file name, `/` in the heading (AC-14, AC-15) | n/a |
