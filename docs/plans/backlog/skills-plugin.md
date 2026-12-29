@@ -92,7 +92,7 @@ The list with a status and a reason per plugin is in `docs/ENVIRONMENT.md`, "Plu
 There is no `plugins-setup.mjs`: the official marketplace refuses a pin to a commit, and a local terminal session loads the plugins of claude.ai too. The gain
 in fixed load is measured before and after with `claude plugin details` and `Min ctx` of `pnpm meting:tokens`.
 
-**One-off audits after stage G** (under D20, session-only, a report as the only output): claude-security scan and
+**One-off audits after stage G** (since D55 only the claude-security scan belongs to the refactor, the rest waits in #1941; under D20, session-only, a report as the only output): claude-security scan and
 attack surface, supermatt `improve-architecture`, `improve-tests`, `improve-file-structure`, claude-code-setup
 `claude-automation-recommender`, backend-design `audit`.
 
