@@ -30,11 +30,16 @@ test('on opening the focus is on the first field', () => {
 test('pressing the close button keeps the focus in the field, only for the main mouse button', () => {
   render(
     <Dialog open onOpenChange={() => undefined} title="Invite" closeLabel="Close invite">
-      <Input aria-label="Name" />
+      <form>
+        <Input aria-label="Name of the invitee" />
+      </form>
     </Dialog>,
   );
   const close = screen.getByRole('button', { name: 'Close invite' });
 
+  close.focus();
+  expect(fireEvent.pointerDown(close, { button: 0 })).toBe(true);
+  screen.getByLabelText('Name of the invitee').focus();
   // fireEvent answers false when the default action, here the focus change, was prevented.
   expect(fireEvent.pointerDown(close, { button: 0 })).toBe(false);
   expect(fireEvent.pointerDown(close, { button: 2 })).toBe(true);

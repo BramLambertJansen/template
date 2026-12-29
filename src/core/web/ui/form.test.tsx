@@ -48,13 +48,15 @@ test('pressing the secondary action keeps the focus in the field, only for the m
         submitLabel="Save"
         secondaryAction={<button type="button">Cancel</button>}
       >
-        {null}
+        <input aria-label="Name" />
       </Form>
     );
   }
   render(<WithCancel />);
   const cancel = screen.getByRole('button', { name: 'Cancel' });
-  // fireEvent answers false when the default action, here the focus change, was prevented.
+  // fireEvent answers false when the default action, here the focus change, was prevented. Nothing has the focus yet.
+  expect(fireEvent.pointerDown(cancel, { button: 0 })).toBe(true);
+  screen.getByLabelText('Name').focus();
   expect(fireEvent.pointerDown(cancel, { button: 0 })).toBe(false);
   expect(fireEvent.pointerDown(cancel, { button: 2 })).toBe(true);
   expect(fireEvent.pointerDown(screen.getByRole('button', { name: 'Save' }), { button: 0 })).toBe(true);

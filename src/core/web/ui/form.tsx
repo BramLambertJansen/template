@@ -16,7 +16,7 @@ import { ErrorReference } from './error-reference.tsx';
 import { useErrorText } from './error-texts.tsx';
 import { Field } from './field.tsx';
 import { FormErrorSummary, type FormErrorSummaryOptions } from './form-error-summary.tsx';
-import { keepFocus } from './keep-focus.ts';
+import { keepFieldFocus } from './keep-field-focus.ts';
 import { useUiTexts } from './ui-language.tsx';
 
 // Forms (framework §5): zodResolver on the shared schema, validate on blur and then while typing
@@ -88,15 +88,16 @@ export function Form<Input extends FieldValues, Output>(props: FormProps<Input, 
       {formError === null ? null : <ErrorReference error={formError.error} />}
       {children}
       <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-        <div className="contents" onPointerDown={keepFocus}>
+        <div className="contents" onPointerDown={keepFieldFocus}>
           {secondaryAction}
         </div>
         <Button
           type="submit"
           disabled={form.formState.isSubmitting}
           onPointerDown={(event) => {
-            // Only with an error summary, which then handles the error focus.
-            if (errorSummary !== undefined) keepFocus(event);
+            // Blur validation can insert error text between pointerdown and click and move the button off the pointer.
+            // Keep the field focused until the click actually submits; the error summary then handles the error focus.
+            if (errorSummary !== undefined && event.button === 0) event.preventDefault();
           }}
         >
           {form.formState.isSubmitting ? uiTexts.busy : submitLabel}

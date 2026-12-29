@@ -2,7 +2,7 @@ import { X } from 'lucide-react';
 import { useEffect, useId, useRef, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from 'react';
 import { Button } from './button.tsx';
 import { cn } from './cn.ts';
-import { keepFocus } from './keep-focus.ts';
+import { keepFieldFocus } from './keep-field-focus.ts';
 import { useUiTexts } from './ui-language.tsx';
 
 // Dialog on the native <dialog> (showModal): modal, focus trapped, Esc cancels, focus back to the opener.
@@ -97,7 +97,7 @@ function closeButton({ label, disabled, onClose, className }: CloseButtonProps) 
       size="icon"
       aria-label={label}
       disabled={disabled}
-      onPointerDown={keepFocus}
+      onPointerDown={keepFieldFocus}
       onClick={onClose}
       className={className}
     >

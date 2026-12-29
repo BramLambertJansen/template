@@ -62,7 +62,15 @@ export function wizardStep<Input extends FieldValues, Output>(config: WizardStep
         {...(fieldForCode === undefined ? {} : { fieldForCode })}
         secondaryAction={
           onPrevious === undefined ? null : (
-            <Button variant="outline" disabled={form.formState.isSubmitting} onClick={onPrevious}>
+            <Button
+              variant="outline"
+              disabled={form.formState.isSubmitting}
+              onPointerDown={(event) => {
+                // Like the submit button: blur validation must not move the button between press and release.
+                if (event.button === 0) event.preventDefault();
+              }}
+              onClick={onPrevious}
+            >
               {previousLabel}
             </Button>
           )
