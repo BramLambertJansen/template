@@ -29,9 +29,10 @@
 
 ## Tried beforehand (25 December 2026)
 
-Tried outside the repository, against the version that is pinned now. What was tried for Betterleaks 2 is in the spec `ci-bewijs`.
+Tried outside the repository, against the version that was pinned then. What was tried for Betterleaks 2 is in the spec `ci-bewijs`.
 
 **Nodemailer 11.1.0** needs no change in `src/core/api/mail/smtp.ts`: it compiles, and against a small local SMTP server it accepted and
 refused the same recipients and senders as 10.6.7 (plus sign, apostrophe, capitals, `no-reply@localhost`, an IP address as host, two
 addresses in one field), and it still refuses a server without TLS under `requireTLS`. Its breaking change is about malformed addresses, which `z.email()` already
-refuses. `test:db` ran with the update itself.
+refuses. On 29 December 2026 again against 10.6.9, the version it replaces: 20,000 generated addresses that `z.email()` accepts gave the same
+envelope in both. `test:db` runs in the CI of the PR with the update.
