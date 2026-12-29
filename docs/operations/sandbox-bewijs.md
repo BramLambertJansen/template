@@ -58,7 +58,7 @@ Two layers: an earlier, compound command that also read `.env` was already refus
   Edges with the new entry. Readable: a file in a package folder with `secret` in its name (`client-secrets-manager/`,
   `x/secrets/index.js`), `node_modules/x/.env.secret`, and `src/node_modules/y/my-secret.js`. Hidden: `.env` and `.env.local` in a package, in a
   reopened folder (`node_modules/x/secrets/`) and one level deeper; everything under `src/secrets/`, also a `node_modules` there; an own
-  file that a link in `node_modules` points to. Did not work, packages stayed hidden: `allowRead` with the folder
+  file or folder that a link in `node_modules` points to, with or without `secret` in the name of the link (seven links tried). Did not work, packages stayed hidden: `allowRead` with the folder
   (`./node_modules`), and `Read(!node_modules/**)` in `deny`. macOS was not tried. **Not proven:** the same with the entry only in the
   `.claude/settings.json` of the app, in a folder the user has trusted; no folder counted as trusted where this was measured.
 - **Stand-in files** (measured 6 November 2026, Claude Code 2.1.318): in the sandbox the measured shielded paths were

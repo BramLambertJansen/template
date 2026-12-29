@@ -31,7 +31,7 @@ repair brings too little. The open boxes come in three PRs: the message without 
 In the sandbox or the cloud:
 
 - [x] The deny rule `*secret*` in the settings of the starter also hides files of packages, so 14 of the 15 unit files of the security suite, the integration
-      files and `playwright --list` do not load
+      files and `playwright --list` do not load. Repaired in the settings; still to prove in an app folder that the user has trusted
 - [ ] `pnpm lint` stops in `scripts/kit/lesson-marker.mjs` without naming the file it could not read
 - [x] `git diff --stat` fails on `.env.example` ("unsupported file type"). Lapsed
 - [x] `pnpm test:db` without Docker blames a slow or unreachable registry

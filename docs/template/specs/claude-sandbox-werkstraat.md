@@ -126,7 +126,7 @@ The limits, measured on 2026-12-29 with Claude Code 2.1.358 on Linux; macOS was 
 - That a pattern in `allowRead` wins from a refusal is measured, not promised by the documentation; `./**/.env.example` already relies on it. If it stops, packages are hidden again and the tests do not start: it fails closed.
 - `allowRead` from the settings of the project does not count in a folder the user has not trusted, nor, because it has a wildcard, when managed settings switch the sandbox on and
   `allowUnsandboxedCommands: false` (there or through `--settings`) or `allowManagedDomainsOnly` is set ([documentation](https://code.claude.com/docs/en/sandbox-admin-config)). Packages then stay hidden: also closed.
-- It concerns commands in the sandbox. The Read tool still refuses these files, also in `node_modules`. `starter/hooks/guard.mjs` refuses a command that names a file with `secret` in its own name; it does not refuse one that names
+- It concerns commands in the sandbox. The Read tool still refuses these files, also in `node_modules`. `starter/hooks/guard.mjs` normally refuses a command that names a file with `secret` in its own name; it does not refuse one that names
   a file with another name in such a folder, and it does not see what a program opens itself.
 
 A list of file types instead (`*secret*.js`, `*secret*.mjs` and so on) would also keep `.env.secret` hidden, but it hides every package folder with `secret` in its name, such as `client-secrets-manager/`, so the same

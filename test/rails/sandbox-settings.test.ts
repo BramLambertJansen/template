@@ -17,7 +17,7 @@ import { expect, test } from 'vitest';
 // Claude Code 2.1.358, Linux). Hence also `**/.env` and `**/.env.*` (AC-15), and an `allowRead` for `.env.example` in
 // every folder (AC-16).
 // The app starter keeps the refusal over the whole project and reopens `*secret*` below `node_modules` only (AC-17); its
-// refusals (AC-18) and the switches that make them count (AC-19) are pinned exactly.
+// refusals on `*secret*` (AC-18) and the switches that make them count (AC-19) are pinned exactly.
 type Json = Record<string, unknown>;
 
 function section(value: unknown): Json {
@@ -140,7 +140,7 @@ test.each([
   }).toThrow('to strictly equal');
 });
 
-test('claude-sandbox-werkstraat/AC-19: the sandbox of the starter is on, fail-closed and without escape', () => {
+test('claude-sandbox-werkstraat/AC-19: the sandbox of the starter is on, fail-closed and not to be left on request', () => {
   expectSwitches(starter);
 });
 
