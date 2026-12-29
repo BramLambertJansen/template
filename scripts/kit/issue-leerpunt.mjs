@@ -4,10 +4,10 @@
 import { Buffer } from 'node:buffer';
 import { readAuthority } from '../../rails/hooks/lib/authority-context.mjs';
 import { conceptOf } from '../../rails/hooks/lib/bilingual.mjs';
-import { nederlandseGates, templateUitGates } from '../../rails/hooks/lib/padtabel.mjs';
+import { dutchGates, templateFromGates } from '../../rails/hooks/lib/padtabel.mjs';
 import { call, git, GitHubError, readInput, Refusal, run } from './github-rest.mjs';
-import { leesSjabloon, toetsBody } from './leerpunt.mjs';
-import { veld } from './veld.mjs';
+import { readTemplate, checkBody } from './leerpunt.mjs';
+import { fieldOf } from './veld.mjs';
 
 const SCRIPT = 'issue:leerpunt';
 const LABEL = 'leerpunt';
@@ -36,10 +36,10 @@ export function lessons(root, script = SCRIPT) {
   const authority = readAuthority({ root, base: 'refs/remotes/origin/main' });
   const text = authority?.trusted('.claude/gates.json') ?? null;
   if (text === null) throw new Error('no readable trusted base');
-  const repo = templateUitGates(text)?.repository;
+  const repo = templateFromGates(text)?.repository;
   if (repo === undefined) throw new Refusal(`${script}: .claude/gates.json on main names no template.repository`);
-  const accounts = veld(veld(nederlandseGates(JSON.parse(text)), 'leerpunt'), 'accounts');
-  const ids = Array.isArray(accounts) ? accounts.map((account) => veld(account, 'id')) : [];
+  const accounts = fieldOf(fieldOf(dutchGates(JSON.parse(text)), 'leerpunt'), 'accounts');
+  const ids = Array.isArray(accounts) ? accounts.map((account) => fieldOf(account, 'id')) : [];
   return { root, repo, accounts: ids, form: authority?.trusted(FORM) ?? null };
 }
 
@@ -71,7 +71,7 @@ function named(problem) {
  */
 function checkForm({ form }, { title, body }, action) {
   if (form === null) throw new Refusal(`${SCRIPT}: ${FORM} is not on main`);
-  const found = toetsBody(body, leesSjabloon(form));
+  const found = checkBody(body, readTemplate(form));
   const problems = action === 'create' ? found : found.filter((problem) => problem.startsWith('missing: '));
   const titled = (action === 'create' ? TITLE : UPDATE_TITLE).test(title);
   const all = [...(titled ? [] : ['title must start with "Lesson: "']), ...problems.map(named)];
@@ -93,7 +93,7 @@ function readOrMissing(read) {
 
 /** @param {unknown} answer @param {string} key @returns {string} */
 function textOf(answer, key) {
-  const value = veld(answer, key);
+  const value = fieldOf(answer, key);
   if (typeof value !== 'string') throw new TypeError(`no ${key} in the answer`);
   return value;
 }
@@ -105,16 +105,16 @@ function checkLesson({ repo }, n) {
     params: { repo, n },
     jq: '{state, repository_url, pr: (.pull_request != null), labels: [.labels[].name]}',
   });
-  const labels = veld(issue, 'labels');
-  const here = String(veld(issue, 'repository_url')).toLowerCase().endsWith(`/repos/${repo.toLowerCase()}`);
-  const lesson = here && veld(issue, 'state') === 'open' && veld(issue, 'pr') === false;
+  const labels = fieldOf(issue, 'labels');
+  const here = String(fieldOf(issue, 'repository_url')).toLowerCase().endsWith(`/repos/${repo.toLowerCase()}`);
+  const lesson = here && fieldOf(issue, 'state') === 'open' && fieldOf(issue, 'pr') === false;
   if (!lesson || !Array.isArray(labels) || !labels.includes(LABEL))
     throw new Refusal(`${SCRIPT}: #${n} is not an open lesson`);
 }
 
 /** A closing by another account would not count for `leerpunt-check`. @param {Lessons} to */
 function checkAccount({ accounts }) {
-  const id = veld(call({ method: 'GET', template: 'user', params: {}, jq: '{id}' }), 'id');
+  const id = fieldOf(call({ method: 'GET', template: 'user', params: {}, jq: '{id}' }), 'id');
   if (typeof id !== 'number') throw new TypeError('no id in the answer');
   if (!accounts.includes(id))
     throw new Refusal(`${SCRIPT}: account ${String(id)} is not in leerpunt.accounts; a closing would not count`);
@@ -132,18 +132,18 @@ function onMain(repo, reference) {
   if (pull !== undefined) {
     const jq = '{merged_at, ref: .base.ref}';
     const found = readOrMissing({ template: 'repos/{repo}/pulls/{n}', params: { repo, n: pull }, jq });
-    return typeof veld(found, 'merged_at') === 'string' && veld(found, 'ref') === 'main';
+    return typeof fieldOf(found, 'merged_at') === 'string' && fieldOf(found, 'ref') === 'main';
   }
   if (COMMIT_REFERENCE.test(reference)) {
     const template = 'repos/{repo}/compare/main...{sha}';
     const found = readOrMissing({ template, params: { repo, sha: reference }, jq: '{status}' });
-    return ['behind', 'identical'].includes(String(veld(found, 'status')));
+    return ['behind', 'identical'].includes(String(fieldOf(found, 'status')));
   }
   const template = 'repos/{repo}/contents/{path}';
   const query = { ref: 'main' };
   const found = readOrMissing({ template, params: { repo, path: reference }, query, jq: '{type, content}' });
-  if (veld(found, 'type') !== 'file') return false;
-  if (!isAccepted(veld(found, 'content'))) throw new Refusal(`${SCRIPT}: ${reference} is not an accepted ADR`);
+  if (fieldOf(found, 'type') !== 'file') return false;
+  if (!isAccepted(fieldOf(found, 'content'))) throw new Refusal(`${SCRIPT}: ${reference} is not an accepted ADR`);
   return true;
 }
 
@@ -166,7 +166,7 @@ function patchIssue({ repo }, n, body) {
   const template = 'repos/{repo}/issues/{n}';
   const answer = call({ method: 'PATCH', template, params: { repo, n }, body, jq: '{title, state, state_reason}' });
   const applied = Object.entries(body).every(
-    ([key, sent]) => key === 'body' || String(veld(answer, key)).trim() === sent.trim(),
+    ([key, sent]) => key === 'body' || String(fieldOf(answer, key)).trim() === sent.trim(),
   );
   if (!applied) throw new Error('the answer does not show the PATCH');
 }
@@ -177,7 +177,7 @@ function create(to, [titleFile = '', bodyFile = '']) {
   checkForm(to, body, 'create');
   const jq = '{number, html_url}';
   const created = call({ method: 'POST', template: 'repos/{repo}/issues', params: { repo: to.repo }, body, jq });
-  const number = veld(created, 'number');
+  const number = fieldOf(created, 'number');
   if (typeof number !== 'number') throw new TypeError('no number in the answer');
   return `lesson #${String(number)} ${textOf(created, 'html_url')}`;
 }

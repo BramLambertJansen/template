@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterAll, assert, describe, expect, test } from 'vitest';
-import { padNiveau } from '../../rails/hooks/lib/padtabel.mjs';
+import { pathLevel } from '../../rails/hooks/lib/padtabel.mjs';
 import * as checkDocs from '../../scripts/kit/check-docs.mjs';
 import { plan } from '../../scripts/kit/starter-assemble.mjs';
 import { inTemplate } from '../../scripts/kit/template-release.mjs';
@@ -266,7 +266,7 @@ function repo(files: Files, template: boolean): string {
 }
 
 async function reported(files: Files, template: boolean): Promise<string[]> {
-  const violations = await checkDocs.docsKrimp(repo(files, template));
+  const violations = await checkDocs.docsShrink(repo(files, template));
   return violations.map(({ key }) => key).filter((key) => key.startsWith('docs:credit:'));
 }
 
@@ -296,10 +296,10 @@ describe('skill-size-credit/AC-7: the starter', () => {
 describe('skill-size-credit/AC-8: the owner lands the two files', () => {
   test('skill-size-credit/AC-8: no file in plugins/ has the agent as its decider', () => {
     const made = { paden: { 'plugins/**': { besluit: 'agent' } } };
-    expect(padNiveau(SOURCES, made).besluit).toBe('agent');
+    expect(pathLevel(SOURCES, made).besluit).toBe('agent');
 
     const gates: unknown = JSON.parse(readFileSync(path.join(ROOT, '.claude/gates.json'), 'utf8'));
-    const byAgent = [SOURCES, NOTICES].filter((file) => padNiveau(file, gates).besluit === 'agent');
+    const byAgent = [SOURCES, NOTICES].filter((file) => pathLevel(file, gates).besluit === 'agent');
 
     expect(byAgent).toStrictEqual([]);
   });

@@ -2,7 +2,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
 import { expectAbsent } from '../support/absence.ts';
-import { draaiRulesetScript as run, requiredChecks, ruimGhStubOp } from './helpers/gh-stub.ts';
+import { runRulesetScript as run, requiredChecks, cleanGhStubUp } from './helpers/gh-stub.ts';
 
 // scripts/github-ruleset.sh (docs/app-naslag.md, "Ruleset and repo settings"): the ruleset `main` of a repo, with `gh` as a stub.
 // The stub logs every call and keeps the payload; nothing goes to GitHub.
@@ -18,7 +18,7 @@ const WORKFLOWS = path.join(ROOT, '.github/workflows');
 // CHANGED (spec dependency-achterstand): dependency-achterstand runs weekly on main, not on a PR: never mandatory.
 // CHANGED (spec toolchain-bewaking): toolchain runs weekly on main, not on a PR: never mandatory.
 // CHANGED (early-tests/AC-9): the early job runs next to the required checks and is deliberately not one.
-const NIET_VERPLICHT = [
+const NOT_MANDATORY = [
   'diff-guard',
   'agent-merge',
   'leerpunt-check',
@@ -34,7 +34,7 @@ const NIET_VERPLICHT = [
 // job is. CHANGED (ADR 0076, ci-in-delen/AC-8): no longer only gate:slow, also gate:fast and check:new-resource
 // (AC text holds).
 // Exactly these names: another new matrix name stays literal and makes the test fail.
-const DEELNAMEN = [
+const PART_NAMES = [
   'gate:fast (${{ matrix.deel }})',
   'gate:slow (${{ matrix.deel }})',
   'check:new-resource (${{ matrix.deel }})',
@@ -43,7 +43,7 @@ const DEELNAMEN = [
 ];
 const GITHUB_ACTIONS = 15368;
 // CHANGED (spec leerpunt-bewijs-weg, owner decision 2026-12-22): without `leerpunt-bewijs`.
-const OPDRACHT = [
+const STATEMENT_ON = [
   'gate:fast',
   'gate:slow',
   'secrets',
@@ -55,14 +55,14 @@ const OPDRACHT = [
   'osv-scanner',
 ];
 const CODEQL = ['codeql (actions)', 'codeql (javascript-typescript)'];
-const REGELS = ['deletion', 'non_fast_forward', 'pull_request', 'required_status_checks'];
+const LINES = ['deletion', 'non_fast_forward', 'pull_request', 'required_status_checks'];
 // CHANGED (spec nieuwe-app-script, build step 2, R-TEST-02): the gh stub, `run` and `requiredChecks` are now in the
 // shared helper test/scripts/helpers/gh-stub.ts (also for ruleset-controle.test.ts and
 // ruleset-check-cli.test.ts); behaviour unchanged.
-afterEach(ruimGhStubOp);
+afterEach(cleanGhStubUp);
 
 // Job names as they appear on a PR: `name:` at job level, with the matrix of codeql written out.
-function checksUitWorkflows(): string[] {
+function checksFromWorkflows(): string[] {
   const names: string[] = [];
   for (const file of readdirSync(WORKFLOWS)) {
     if (!file.endsWith('.yml')) continue;
@@ -70,7 +70,7 @@ function checksUitWorkflows(): string[] {
     const matrix = /language: \[([^\]]+)\]/.exec(source)?.[1] ?? '';
     const languages = matrix === '' ? [] : matrix.split(', ');
     for (const [, name = ''] of source.matchAll(/^ {4}name: (.+)$/gm)) {
-      if (DEELNAMEN.includes(name)) continue;
+      if (PART_NAMES.includes(name)) continue;
       if (!name.includes('${{ matrix.language }}')) {
         names.push(name);
         continue;
@@ -78,13 +78,13 @@ function checksUitWorkflows(): string[] {
       for (const language of languages) names.push(name.replace('${{ matrix.language }}', language));
     }
   }
-  return names.filter((name) => !NIET_VERPLICHT.includes(name)).toSorted();
+  return names.filter((name) => !NOT_MANDATORY.includes(name)).toSorted();
 }
 
 type Check = { context: string; integration_id: number };
-type Regel = { type: string; parameters?: Record<string, unknown> };
+type Line = { type: string; parameters?: Record<string, unknown> };
 
-function isRegel(value: unknown): value is Regel {
+function isLine(value: unknown): value is Line {
   return typeof value === 'object' && value !== null && 'type' in value;
 }
 
@@ -92,30 +92,30 @@ function isCheck(value: unknown): value is Check {
   return typeof value === 'object' && value !== null && 'context' in value;
 }
 
-function regels(payload: unknown): Regel[] {
+function lines(payload: unknown): Line[] {
   if (typeof payload !== 'object' || payload === null || !('rules' in payload) || !Array.isArray(payload.rules)) {
     throw new Error('payload without rules');
   }
-  return payload.rules.filter(isRegel);
+  return payload.rules.filter(isLine);
 }
 
 function checks(payload: unknown): Check[] {
-  const regel = regels(payload).find((kandidaat) => kandidaat.type === 'required_status_checks');
-  const lijst = regel?.parameters?.['required_status_checks'];
-  if (!Array.isArray(lijst)) return [];
-  return lijst.filter(isCheck);
+  const line = lines(payload).find((candidate) => candidate.type === 'required_status_checks');
+  const list = line?.parameters?.['required_status_checks'];
+  if (!Array.isArray(list)) return [];
+  return list.filter(isCheck);
 }
 
 // What the payload lacks compared to the expected checks (empty = complete, all from GitHub Actions).
-function ontbrekend(payload: unknown, verwacht: string[]): string[] {
-  const vanActions = checks(payload).filter((check) => check.integration_id === GITHUB_ACTIONS);
-  const aanwezig = new Set(vanActions.map((check) => check.context));
-  return verwacht.filter((name) => !aanwezig.has(name));
+function missing(payload: unknown, expected: string[]): string[] {
+  const fromActions = checks(payload).filter((check) => check.integration_id === GITHUB_ACTIONS);
+  const present = new Set(fromActions.map((check) => check.context));
+  return expected.filter((name) => !present.has(name));
 }
 
 describe('check names', () => {
   test('the workflows deliver exactly the checks from the assignment', () => {
-    expect(checksUitWorkflows()).toStrictEqual(OPDRACHT.toSorted());
+    expect(checksFromWorkflows()).toStrictEqual(STATEMENT_ON.toSorted());
   });
 
   // CHANGED (old-app-route-removed/AC-12, ADR 0133): was "the setup playbook names exactly the mandatory checks from the
@@ -140,17 +140,17 @@ describe('check names', () => {
     const { status, payload } = run(['eigenaar/app']);
 
     expect(status).toBe(0);
-    expect(checksUitWorkflows()).not.toContain('document-status');
+    expect(checksFromWorkflows()).not.toContain('document-status');
     expect(checks(payload).map((check) => check.context)).not.toContain('document-status');
-    expect(ontbrekend(payload, checksUitWorkflows())).toStrictEqual([]);
+    expect(missing(payload, checksFromWorkflows())).toStrictEqual([]);
   });
 
   test('the check catches a payload with a missing check', () => {
     const { payload } = run(['eigenaar/app']);
-    const zonderOsv = checks(payload).filter((check) => check.context !== 'osv-scanner');
-    const kapot = { rules: [{ type: 'required_status_checks', parameters: { required_status_checks: zonderOsv } }] };
+    const withoutOsv = checks(payload).filter((check) => check.context !== 'osv-scanner');
+    const broken = { rules: [{ type: 'required_status_checks', parameters: { required_status_checks: withoutOsv } }] };
 
-    expect(ontbrekend(kapot, checksUitWorkflows())).toStrictEqual(['osv-scanner']);
+    expect(missing(broken, checksFromWorkflows())).toStrictEqual(['osv-scanner']);
   });
 });
 
@@ -177,21 +177,21 @@ describe('samenhang-checks-rollen/AC-1: requiredChecks is the only list', () => 
         .toSorted(),
     ).toStrictEqual(
       requiredChecks()
-        .filter((naam) => !CODEQL.includes(naam))
+        .filter((name) => !CODEQL.includes(name))
         .toSorted(),
     );
   });
 
   test('samenhang-checks-rollen/AC-1 every workflow job is in requiredChecks or deliberately not mandatory, and vice versa', () => {
-    expect(checksUitWorkflows()).toStrictEqual(requiredChecks().toSorted());
+    expect(checksFromWorkflows()).toStrictEqual(requiredChecks().toSorted());
   });
 
   test('ci-in-delen/AC-8 every matrix shard belongs to a mandatory check with a summarizing job', () => {
     const ci = readFileSync(path.join(WORKFLOWS, 'ci.yml'), 'utf8');
-    for (const deel of DEELNAMEN) {
-      const check = deel.slice(0, deel.indexOf(' ('));
+    for (const part of PART_NAMES) {
+      const check = part.slice(0, part.indexOf(' ('));
       expect(requiredChecks()).toContain(check);
-      expect(ci).toContain(`    name: ${deel}\n`);
+      expect(ci).toContain(`    name: ${part}\n`);
       expect(ci).toContain(`    name: ${check}\n`);
     }
   });
@@ -199,17 +199,17 @@ describe('samenhang-checks-rollen/AC-1: requiredChecks is the only list', () => 
 
 describe('scripts/github-ruleset.sh', () => {
   test('new ruleset: POST with the rules from framework §10 and all checks from GitHub Actions', () => {
-    const { status, aanroepen, payload } = run(['eigenaar/app']);
-    const pullRequest = regels(payload).find((regel) => regel.type === 'pull_request');
+    const { status, calls, payload } = run(['eigenaar/app']);
+    const pullRequest = lines(payload).find((line) => line.type === 'pull_request');
 
     expect(status).toBe(0);
     // CHANGED (templateregime, ADR 0089 point 3): the POST is no longer the last call (codeowners/errors follows it);
     // there is exactly one writing call.
-    expect(aanroepen.filter((aanroep) => aanroep.includes('-X '))).toStrictEqual([
+    expect(calls.filter((call) => call.includes('-X '))).toStrictEqual([
       'gh api -X POST repos/eigenaar/app/rulesets --input -',
     ]);
-    expect(ontbrekend(payload, checksUitWorkflows())).toStrictEqual([]);
-    expect(checks(payload)).toHaveLength(checksUitWorkflows().length);
+    expect(missing(payload, checksFromWorkflows())).toStrictEqual([]);
+    expect(checks(payload)).toHaveLength(checksFromWorkflows().length);
     expect(payload).toMatchObject({
       name: 'main',
       target: 'branch',
@@ -217,7 +217,7 @@ describe('scripts/github-ruleset.sh', () => {
       bypass_actors: [],
       conditions: { ref_name: { include: ['~DEFAULT_BRANCH'], exclude: [] } },
     });
-    expect(regels(payload).map((regel) => regel.type)).toStrictEqual(REGELS);
+    expect(lines(payload).map((line) => line.type)).toStrictEqual(LINES);
     expect(pullRequest?.parameters).toMatchObject({
       required_approving_review_count: 0,
       // CHANGED (spec github-route/AC-14, ADR 0120, R-TEST-02; AC-tekst klopt): `pnpm pr:merge` checks the threads itself.
@@ -227,12 +227,12 @@ describe('scripts/github-ruleset.sh', () => {
   });
 
   test('existing ruleset `main`: PUT on the same id (running again is safe)', () => {
-    const { status, aanroepen } = run(['eigenaar/app'], 'bestaat');
+    const { status, calls } = run(['eigenaar/app'], 'bestaat');
 
     expect(status).toBe(0);
     // CHANGED (templateregime, ADR 0089 point 3): the PUT is no longer the last call (codeowners/errors follows it);
     // there is exactly one writing call.
-    expect(aanroepen.filter((aanroep) => aanroep.includes('-X '))).toStrictEqual([
+    expect(calls.filter((call) => call.includes('-X '))).toStrictEqual([
       'gh api -X PUT repos/eigenaar/app/rulesets/42 --input -',
     ]);
   });
@@ -241,26 +241,26 @@ describe('scripts/github-ruleset.sh', () => {
     const { status, payload, stderr } = run(['eigenaar/app', '--zonder-codeql']);
 
     expect(status).toBe(0);
-    expect(ontbrekend(payload, checksUitWorkflows())).toStrictEqual(CODEQL);
-    expect(checks(payload)).toHaveLength(checksUitWorkflows().length - CODEQL.length);
+    expect(missing(payload, checksFromWorkflows())).toStrictEqual(CODEQL);
+    expect(checks(payload)).toHaveLength(checksFromWorkflows().length - CODEQL.length);
     expect(stderr).toContain('not codeql.yml or the required checks of pr:verify');
     expect(stderr).toContain('do not finish the setup');
   });
 
   test('private repo without Pro/Team: clear message, no visibility changed', () => {
-    const { status, stderr, aanroepen } = run(['eigenaar/app'], 'upgrade');
+    const { status, stderr, calls } = run(['eigenaar/app'], 'upgrade');
 
     expect(status).not.toBe(0);
     expect(stderr).toContain('GitHub Pro');
     expect(stderr).toContain('visibility');
-    expect(aanroepen.some((regel) => /visibility|repo edit/.test(regel))).toBe(false);
+    expect(calls.some((line) => /visibility|repo edit/.test(line))).toBe(false);
   });
 
   test('without or with an invalid repo: usage message, no call of gh', () => {
     for (const args of [[], ['no-slash'], ['eigenaar/app', '--unknown']]) {
-      const { status, stderr, aanroepen } = run(args);
+      const { status, stderr, calls } = run(args);
 
-      expect([status, stderr.includes('Usage:'), aanroepen]).toStrictEqual([2, true, []]);
+      expect([status, stderr.includes('Usage:'), calls]).toStrictEqual([2, true, []]);
     }
   });
 });
@@ -268,31 +268,31 @@ describe('scripts/github-ruleset.sh', () => {
 describe('vereiste-checks/AC-5: the runner is in R-CI-01 and in every workflow', () => {
   const RUNNER = 'ubuntu-26.04';
 
-  function runners(bron: string): string[] {
-    return [...bron.matchAll(/^\s*runs-on:\s*(\S+)\s*$/gm)].map(([, naam = '']) => naam);
+  function runners(source: string): string[] {
+    return [...source.matchAll(/^\s*runs-on:\s*(\S+)\s*$/gm)].map(([, name = '']) => name);
   }
 
-  function regelRCI01(): string {
+  function lineRCI01(): string {
     const framework = readFileSync(path.join(ROOT, 'docs/framework.md'), 'utf8');
-    return framework.split('\n').find((regel) => regel.startsWith('- **R-CI-01**')) ?? '';
+    return framework.split('\n').find((line) => line.startsWith('- **R-CI-01**')) ?? '';
   }
 
   test('vereiste-checks/AC-5 R-CI-01 names the runner ubuntu-26.04 and no other Ubuntu version', () => {
-    const regel = regelRCI01();
-    expect(regel).toContain(`runner \`${RUNNER}\``);
-    expectAbsent(regel, /ubuntu-(?!26\.04)\d/, {
+    const line = lineRCI01();
+    expect(line).toContain(`runner \`${RUNNER}\``);
+    expectAbsent(line, /ubuntu-(?!26\.04)\d/, {
       recognizes: ['ubuntu-24.04', 'ubuntu-22.04'],
       allows: ['ubuntu-26.04'],
     });
   });
 
   test('vereiste-checks/AC-5 every runs-on in .github/workflows/*.yml is exactly ubuntu-26.04', () => {
-    const bestanden = readdirSync(WORKFLOWS).filter((bestand) => bestand.endsWith('.yml'));
-    expect(bestanden.length).toBeGreaterThan(0);
-    for (const bestand of bestanden) {
-      const gevonden = runners(readFileSync(path.join(WORKFLOWS, bestand), 'utf8'));
-      expect(gevonden.length, bestand).toBeGreaterThan(0);
-      expect(new Set(gevonden), bestand).toStrictEqual(new Set([RUNNER]));
+    const files = readdirSync(WORKFLOWS).filter((file) => file.endsWith('.yml'));
+    expect(files.length).toBeGreaterThan(0);
+    for (const file of files) {
+      const found = runners(readFileSync(path.join(WORKFLOWS, file), 'utf8'));
+      expect(found.length, file).toBeGreaterThan(0);
+      expect(new Set(found), file).toStrictEqual(new Set([RUNNER]));
     }
   });
 

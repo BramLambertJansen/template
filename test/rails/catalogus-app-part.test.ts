@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import ts from 'typescript';
 import { afterEach, expect, test } from 'vitest';
-import { catalogusFouten } from '../../scripts/kit/catalogus.mjs';
+import { catalogueErrors } from '../../scripts/kit/catalogus.mjs';
 import { relativeFile, uiSource } from '../../scripts/kit/catalogus-source.ts';
 import { inTemplate } from '../../scripts/kit/template-release.mjs';
 
@@ -29,7 +29,7 @@ function errorsOf(files: Readonly<Record<string, string>>): string[] {
     mkdirSync(path.dirname(path.join(root, file)), { recursive: true });
     writeFileSync(path.join(root, file), source);
   }
-  return catalogusFouten(root);
+  return catalogueErrors(root);
 }
 
 /** A page that shows the given JSX and every example of the app. */

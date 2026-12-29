@@ -7,7 +7,7 @@
 
 /**
  * The part of an ESTree/JSX node that this rule reads; the rest is untyped behind the index.
- * @typedef {{ type: string, parent?: AstNode | null, [veld: string]: unknown }} AstNode
+ * @typedef {{ type: string, parent?: AstNode | null, [field: string]: unknown }} AstNode
  */
 
 const MESSAGE =
@@ -15,80 +15,79 @@ const MESSAGE =
   '`style` with a fixed value ({{wat}}). A size or colour becomes a token with a class via `@theme` or `@utility` ' +
   'in src/core/web/styles/; arbitrary variants such as `data-[state=open]:` are allowed (framework §7, spec app-thema).';
 
-const KLASSE_FUNCTIES = new Set(['cn', 'cva']);
+const CLASS_FUNCTIONS = new Set(['cn', 'cva']);
 
 /**
- * @param {unknown} waarde
- * @returns {waarde is AstNode}
+ * @param {unknown} value
+ * @returns {value is AstNode}
  */
-function isNode(waarde) {
-  return typeof waarde === 'object' && waarde !== null && typeof Reflect.get(waarde, 'type') === 'string';
+function isNode(value) {
+  return typeof value === 'object' && value !== null && typeof Reflect.get(value, 'type') === 'string';
 }
 
 /**
  * @param {AstNode | null | undefined} node
- * @param {string} veld
+ * @param {string} field
  * @returns {AstNode | null}
  */
-function kind(node, veld) {
-  const waarde = node?.[veld];
-  return isNode(waarde) ? waarde : null;
+function kind(node, field) {
+  const value = node?.[field];
+  return isNode(value) ? value : null;
 }
 
 /**
  * Splits a class into variants and base on `:` outside brackets: `data-[a=b]:md:w-4` → ['data-[a=b]', 'md'] and 'w-4'.
- * @param {string} klasse
+ * @param {string} className
  */
-function splitVariants(klasse) {
+function splitVariants(className) {
   const variants = [];
-  let diepte = 0;
+  let depth = 0;
   let begin = 0;
-  for (let i = 0; i < klasse.length; i += 1) {
-    const teken = klasse[i];
-    if (teken === '[' || teken === '(') diepte += 1;
-    else if (teken === ']' || teken === ')') diepte -= 1;
-    else if (teken === ':' && diepte === 0) {
-      variants.push(klasse.slice(begin, i));
+  for (let i = 0; i < className.length; i += 1) {
+    const char = className[i];
+    if (char === '[' || char === '(') depth += 1;
+    else if (char === ']' || char === ')') depth -= 1;
+    else if (char === ':' && depth === 0) {
+      variants.push(className.slice(begin, i));
       begin = i + 1;
     }
   }
-  return { variants, basis: klasse.slice(begin) };
+  return { variants, base: className.slice(begin) };
 }
 
 /**
  * The reason why a class is not allowed in the kit, or null.
- * @param {string} klasse
+ * @param {string} className
  * @returns {string | null}
  */
-export function verbodenKlasse(klasse) {
-  const { variants, basis } = splitVariants(klasse);
+export function forbiddenClass(className) {
+  const { variants, base } = splitVariants(className);
   if (variants.includes('dark')) return 'dark';
-  if (basis.startsWith('!') || basis.endsWith('!')) return 'important';
-  if (basis.includes('[')) return 'arbitrary';
-  if (/(^|-)\(/.test(basis)) return 'css-variabele';
-  if (/#[0-9a-f]{3,8}\b|oklch\(/i.test(basis)) return 'kleur';
+  if (base.startsWith('!') || base.endsWith('!')) return 'important';
+  if (base.includes('[')) return 'arbitrary';
+  if (/(^|-)\(/.test(base)) return 'css-variabele';
+  if (/#[0-9a-f]{3,8}\b|oklch\(/i.test(base)) return 'kleur';
   return null;
 }
 
-/** @param {AstNode} waarde */
-function isVast(waarde) {
-  if (waarde.type === 'Literal') return true;
-  if (waarde.type === 'TemplateLiteral')
-    return Array.isArray(waarde['expressions']) && waarde['expressions'].length === 0;
-  return waarde.type === 'UnaryExpression' && kind(waarde, 'argument')?.type === 'Literal';
+/** @param {AstNode} value */
+function isFixed(value) {
+  if (value.type === 'Literal') return true;
+  if (value.type === 'TemplateLiteral') return Array.isArray(value['expressions']) && value['expressions'].length === 0;
+  return value.type === 'UnaryExpression' && kind(value, 'argument')?.type === 'Literal';
 }
 
 /** @param {AstNode} node */
-function isSleutel(node) {
-  const ouder = node.parent;
-  return ouder?.type === 'Property' && ouder['key'] === node && ouder['computed'] !== true;
+function isKey(node) {
+  const parent = node.parent;
+  return parent?.type === 'Property' && parent['key'] === node && parent['computed'] !== true;
 }
 
 /**
  * @param {AstNode} node
  * @returns {string | null}
  */
-function tekstVan(node) {
+function textOf(node) {
   if (node.type === 'Literal' && typeof node['value'] === 'string') return node['value'];
   if (node.type !== 'TemplateElement') return null;
   const cooked = Reflect.get(Object(node['value']), 'cooked');
@@ -96,51 +95,51 @@ function tekstVan(node) {
 }
 
 /** @param {AstNode} node */
-function isNaam(node) {
-  if (node.type !== 'Identifier' || isSleutel(node)) return false;
-  const ouder = node.parent;
-  return !(ouder?.type === 'MemberExpression' && ouder['property'] === node && ouder['computed'] !== true);
+function isName(node) {
+  if (node.type !== 'Identifier' || isKey(node)) return false;
+  const parent = node.parent;
+  return !(parent?.type === 'MemberExpression' && parent['property'] === node && parent['computed'] !== true);
 }
 
 /**
  * All string and template parts under a node, except keys of an object (cva: `variants: { size: … }`), and the names
  * that are read in them.
  * @param {unknown} node
- * @param {{ strings: AstNode[], namen: AstNode[] }} uit
+ * @param {{ strings: AstNode[], names: AstNode[] }} out
  */
-function verzamel(node, uit) {
+function collect(node, out) {
   if (Array.isArray(node)) {
-    for (const element of node) verzamel(element, uit);
+    for (const element of node) collect(element, out);
     return;
   }
   if (!isNode(node)) return;
-  if (tekstVan(node) !== null && !isSleutel(node)) uit.strings.push(node);
-  if (isNaam(node)) uit.namen.push(node);
-  for (const [veld, waarde] of Object.entries(node)) {
-    if (veld !== 'parent' && typeof waarde === 'object' && waarde !== null) verzamel(waarde, uit);
+  if (textOf(node) !== null && !isKey(node)) out.strings.push(node);
+  if (isName(node)) out.names.push(node);
+  for (const [field, value] of Object.entries(node)) {
+    if (field !== 'parent' && typeof value === 'object' && value !== null) collect(value, out);
   }
 }
 
 /** @type {import('eslint').Rule.RuleModule} */
-const regel = {
+const line = {
   meta: {
     type: 'problem',
     docs: { description: 'Only token classes in the UI kit (spec app-thema, part B).' },
     schema: [],
-    messages: { verboden: MESSAGE },
+    messages: { forbidden: MESSAGE },
   },
   create(context) {
     // Two sets: a followed initial value can itself be a string (`const k = 'w-[13rem]'`), which then still has to be reported.
     /** @type {WeakSet<object>} */
-    const gemeld = new WeakSet();
+    const reported = new WeakSet();
     /** @type {WeakSet<object>} */
-    const gevolgd = new WeakSet();
+    const followed = new WeakSet();
     // Every read name with its reference, built once per file (linear; searching all scopes per name was quadratic in
     // the file size).
     /** @type {Map<unknown, import('eslint').Scope.Reference> | null} */
     let index = null;
 
-    function verwijzingen() {
+    function references() {
       if (index === null) {
         const scopes = context.sourceCode.scopeManager?.scopes ?? [];
         index = new Map(scopes.flatMap((scope) => scope.references.map((ref) => [ref.identifier, ref])));
@@ -150,62 +149,62 @@ const regel = {
 
     /**
      * The initial value of the variable behind a read name in this file, or null (parameter, import).
-     * @param {AstNode} naam
+     * @param {AstNode} name
      * @returns {AstNode | null}
      */
-    function waardeVan(naam) {
-      const def = /** @type {unknown} */ (verwijzingen().get(naam)?.resolved?.defs[0]?.node);
+    function valueFor(name) {
+      const def = /** @type {unknown} */ (references().get(name)?.resolved?.defs[0]?.node);
       return isNode(def) && def.type === 'VariableDeclarator' ? kind(def, 'init') : null;
     }
 
     /** @param {AstNode} node */
-    function meld(node) {
-      for (const klasse of (tekstVan(node) ?? '').split(/\s+/)) {
-        if (klasse !== '' && verbodenKlasse(klasse) !== null)
-          context.report({ node, messageId: 'verboden', data: { wat: `\`${klasse}\`` } });
+    function report(node) {
+      for (const className of (textOf(node) ?? '').split(/\s+/)) {
+        if (className !== '' && forbiddenClass(className) !== null)
+          context.report({ node, messageId: 'verboden', data: { what: `\`${className}\`` } });
       }
     }
 
-    /** @param {unknown} wortel */
-    function controleer(wortel) {
-      /** @type {{ strings: AstNode[], namen: AstNode[] }} */
-      const gevonden = { strings: [], namen: [] };
-      verzamel(wortel, gevonden);
-      for (const waarde of gevonden.namen.map(waardeVan)) {
-        if (waarde !== null && !gevolgd.has(waarde)) {
-          gevolgd.add(waarde);
-          controleer(waarde);
+    /** @param {unknown} root */
+    function check(root) {
+      /** @type {{ strings: AstNode[], names: AstNode[] }} */
+      const found = { strings: [], names: [] };
+      collect(root, found);
+      for (const value of found.names.map(valueFor)) {
+        if (value !== null && !followed.has(value)) {
+          followed.add(value);
+          check(value);
         }
       }
-      for (const node of gevonden.strings.filter((s) => !gemeld.has(s))) {
-        gemeld.add(node);
-        meld(node);
+      for (const node of found.strings.filter((s) => !reported.has(s))) {
+        reported.add(node);
+        report(node);
       }
     }
 
-    /** @param {AstNode} attribuut */
-    function controleerStyle(attribuut) {
-      const expressie = kind(kind(attribuut, 'value'), 'expression');
-      const properties = expressie?.type === 'ObjectExpression' ? expressie['properties'] : [];
-      const vast = (Array.isArray(properties) ? properties : [])
+    /** @param {AstNode} attribute */
+    function checkStyle(attribute) {
+      const expression = kind(kind(attribute, 'value'), 'expression');
+      const properties = expression?.type === 'ObjectExpression' ? expression['properties'] : [];
+      const fixed = (Array.isArray(properties) ? properties : [])
         .filter(isNode)
-        .find((p) => p.type === 'Property' && isNode(p['value']) && isVast(p['value']));
-      if (vast !== undefined) context.report({ node: vast, messageId: 'verboden', data: { wat: 'fixed `style`' } });
+        .find((p) => p.type === 'Property' && isNode(p['value']) && isFixed(p['value']));
+      if (fixed !== undefined) context.report({ node: fixed, messageId: 'verboden', data: { what: 'fixed `style`' } });
     }
 
     return {
       /** @param {unknown} node */
       JSXAttribute(node) {
         if (!isNode(node)) return;
-        const naam = kind(node, 'name')?.['name'];
-        if (naam === 'className') controleer(node['value']);
-        if (naam === 'style') controleerStyle(node);
+        const name = kind(node, 'name')?.['name'];
+        if (name === 'className') check(node['value']);
+        if (name === 'style') checkStyle(node);
       },
       CallExpression(node) {
-        if (node.callee.type === 'Identifier' && KLASSE_FUNCTIES.has(node.callee.name)) controleer(node.arguments);
+        if (node.callee.type === 'Identifier' && CLASS_FUNCTIONS.has(node.callee.name)) check(node.arguments);
       },
     };
   },
 };
 
-export default regel;
+export default line;

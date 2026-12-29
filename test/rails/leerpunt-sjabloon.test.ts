@@ -52,7 +52,7 @@ type Form = { top: Map<string, string>; fields: Field[]; unknown: string[] };
 
 // CHANGED (leerlus/AC-1): AC text holds, its "Reuse and UX" moved with the form; the form's kinds are English (spec english-conversion-strings, part Z); was the nine Dutch
 // kinds of the base eb57d97, in the same order (the Dutch side of the concept lessonKind in rails/hooks/lib/bilingual.mjs).
-const SOORTEN = [
+const KINDS = [
   'Missed error',
   'Repeated manual work',
   'Unclear instruction',
@@ -67,13 +67,13 @@ const SOORTEN = [
 const LADDER = ['Type', 'Check', 'Golden path or generator', 'Skill', 'Path rule', 'AGENTS.md'];
 // Spec leerlus-herzien AC-1 (ADR 0081): the place for removing or simplifying is before the six steps.
 // CHANGED (leerlus-herzien/AC-1): the place is English (spec english-conversion-strings, part Z); was 'Schrappen of vereenvoudigen'.
-const PLEKKEN = ['Remove or simplify', ...LADDER];
+const SPOTS = ['Remove or simplify', ...LADDER];
 
 // Order, type, label and explanation literally from "Reuse and UX" of the spec.
 // CHANGED (leerlus/AC-1): AC text holds, its "Reuse and UX" moved with the form; labels and explanations are English (spec english-conversion-strings, part Z); was the eight
 // Dutch labels (the Dutch side of the concept issueFormHeading in rails/hooks/lib/bilingual.mjs) and the Dutch
 // explanations of the base eb57d97, each translated as a whole sentence.
-const VELDEN = [
+const FIELDS = [
   { id: 'soort', type: 'dropdown', label: 'Kind', description: null, required: true },
   {
     id: 'bron',
@@ -125,7 +125,7 @@ const VELDEN = [
 
 // CHANGED (leerlus/AC-2): AC text holds, its "Reuse and UX" moved with the form; the form description is English (spec english-conversion-strings, part Z); was the Dutch
 // description of the base eb57d97, translated as a whole sentence.
-const BESCHRIJVING =
+const DESCRIPTION =
   'A lesson from building an app that can improve the template. Only in the template repo; no app code, app data or secrets.';
 
 function unquote(value: string): string {
@@ -223,20 +223,20 @@ describe('leerpunt-sjabloon: fields and layout', () => {
 
   test('leerlus/AC-1: exactly the eight fields (leerlus-herzien/AC-1), in order, with type, label and requirement', () => {
     expect(form.fields.map(({ id, type, label, required }) => ({ id, type, label, required }))).toStrictEqual(
-      VELDEN.map(({ id, type, label, required }) => ({ id, type, label, required })),
+      FIELDS.map(({ id, type, label, required }) => ({ id, type, label, required })),
     );
   });
 
   test('leerlus/AC-1: soort has exactly the nine options and ladder the place plus the six steps, in order', () => {
-    expect(byId('soort')?.options).toStrictEqual(SOORTEN);
-    expect(byId('ladder')?.options).toStrictEqual(PLEKKEN);
-    const zonderOpties = form.fields.filter((field) => field.type !== 'dropdown').map((field) => field.options);
-    expect(zonderOpties.every((options) => options.length === 0)).toBe(true);
+    expect(byId('soort')?.options).toStrictEqual(KINDS);
+    expect(byId('ladder')?.options).toStrictEqual(SPOTS);
+    const withoutOptions = form.fields.filter((field) => field.type !== 'dropdown').map((field) => field.options);
+    expect(withoutOptions.every((options) => options.length === 0)).toBe(true);
   });
 
   test('leerlus/AC-1: the explanation per field is there literally', () => {
     expect(form.fields.map(({ id, description }) => ({ id, description }))).toStrictEqual(
-      VELDEN.map(({ id, description }) => ({ id, description })),
+      FIELDS.map(({ id, description }) => ({ id, description })),
     );
   });
 });
@@ -245,8 +245,8 @@ describe('leerpunt-sjabloon: no app data', () => {
   test('leerlus/AC-2: outside the eight field ids no input field, no attachment or log type', () => {
     expect(existsSync(TEMPLATE), `${TEMPLATE} missing`).toBe(true);
     const ids = form.fields.map((field) => field.id);
-    expect(ids.filter((id) => !VELDEN.some((veld) => veld.id === id))).toStrictEqual([]);
-    expect(ids).toHaveLength(VELDEN.length);
+    expect(ids.filter((id) => !FIELDS.some((field) => field.id === id))).toStrictEqual([]);
+    expect(ids).toHaveLength(FIELDS.length);
     expect(form.fields.filter((field) => !['dropdown', 'textarea', 'input'].includes(field.type))).toStrictEqual([]);
     // `render:` turns a textarea into a log or code block; `extra` catches every key outside the fixed layout.
     expect(formText).not.toMatch(/^\s*render:/m);
@@ -254,7 +254,7 @@ describe('leerpunt-sjabloon: no app data', () => {
   });
 
   test('leerlus/AC-2: description, source and reproduction exclude app code, app data or secrets', () => {
-    expect(form.top.get('description')).toBe(BESCHRIJVING);
+    expect(form.top.get('description')).toBe(DESCRIPTION);
     // CHANGED (leerlus/AC-2): AC text holds, its "Reuse and UX" moved with the form; the same fragments in English (spec english-conversion-strings, part Z); was the four Dutch
     // fragments of the base eb57d97, each the translated form of the same span (two whole sentences, two fragments).
     expect(form.top.get('description')).toContain('no app code, app data or secrets');
@@ -269,39 +269,39 @@ describe('leerpunt-sjabloon: equal to skill and reviewer', () => {
   // the form, and `issue:leerpunt` checks a body against it (issue-leerpunt/AC-11). Title kept.
   test('leerlus/AC-3: the headings of the CLI text in deliver are the labels of the template, in order', () => {
     const labels = form.fields.map((field) => field.label);
-    expect(labels).toStrictEqual(VELDEN.map((veld) => veld.label));
+    expect(labels).toStrictEqual(FIELDS.map((field) => field.label));
     expect(read(SKILL)).toContain('`.github/ISSUE_TEMPLATE/leerpunt.yml`');
     expectAbsent(read(SKILL), /^\s*### Kind/m, { recognizes: ['   ### Kind'], allows: ['under `### Source`'] });
   });
 
   test('leerlus/AC-4: reviewer names the same list of kinds as the template', () => {
-    const opties = byId('soort')?.options ?? [];
-    expect(opties).toStrictEqual(SOORTEN);
+    const options = byId('soort')?.options ?? [];
+    expect(options).toStrictEqual(KINDS);
     const spans = [...read(REVIEWER).matchAll(/`([^`\n]+)`/g)].map((match) => match[1] ?? '');
-    const start = spans.indexOf(opties[0] ?? '');
+    const start = spans.indexOf(options[0] ?? '');
     expect(start, 'reviewer.md does not name the first kind as a backtick span').toBeGreaterThanOrEqual(0);
-    expect(spans.slice(start, start + opties.length)).toStrictEqual(opties);
+    expect(spans.slice(start, start + options.length)).toStrictEqual(options);
   });
 });
 
 describe('leerlus-bewijs/AC-9 and AC-10 presorting, metrics and status', () => {
-  const VOORSORTEREN = 'docs/operations/leerpunten-voorsorteren.md';
+  const PRESORT = 'docs/operations/leerpunten-voorsorteren.md';
 
   test('leerlus-bewijs/AC-9: the presorting is in the repo, without an expansion stop, with the two labels as their own bin', () => {
-    const tekst = read(VOORSORTEREN);
-    expect(tekst).toMatch(/^## Prompt$/m);
-    expectAbsent(tekst, /uitbreiding(s)?stop/i, {
+    const text = read(PRESORT);
+    expect(text).toMatch(/^## Prompt$/m);
+    expectAbsent(text, /uitbreiding(s)?stop/i, {
       recognizes: ['uitbreidingsstop', 'Uitbreidingstop', 'UITBREIDINGSSTOP'],
     });
     // CHANGED (english-conversion-docs/AC-17): English equivalent of the absence assertion above.
-    expectAbsent(tekst, /\b(?:expansion|extension) (?:stop|freeze)\b/i, {
+    expectAbsent(text, /\b(?:expansion|extension) (?:stop|freeze)\b/i, {
       recognizes: ['expansion stop', 'Extension freeze', 'EXPANSION FREEZE'],
       allows: ['expansion of the template', 'stop the extension work'],
     });
     // CHANGED (english-conversion-docs/AC-17): the bin name is English; was '**Sjabloon of bewijs ontbreekt**'.
-    const bak = tekst.split('\n').find((regel) => regel.includes('**Template or evidence missing**')) ?? '';
+    const bak = text.split('\n').find((line) => line.includes('**Template or evidence missing**')) ?? '';
     expect(bak).toContain('`leerpunt-onvolledig`');
-    expect(tekst).toContain('`leerpunt-zonder-bewijs`');
+    expect(text).toContain('`leerpunt-zonder-bewijs`');
   });
 
   // CHANGED (gebouwd-zonder-nummer/AC-27, ADR 0104): `status: gebouwd` is converted to `goedgekeurd`; the comment

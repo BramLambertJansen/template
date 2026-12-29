@@ -120,10 +120,10 @@ describe('english-conversion-tools/AC-9: A2 test inventory', () => {
     for (const lines of samples) {
       const source = text(lines);
       const counts = checks.testInventoryCounts(source, { file: FILE });
-      const teller = telTests(source, FILE);
+      const counter = telTests(source, FILE);
       expect({ tests: counts.tests, skips: counts.skips }, `testteller disagrees on:\n${source}`).toEqual({
-        tests: teller.cases,
-        skips: teller.skips,
+        tests: counter.cases,
+        skips: counter.skips,
       });
     }
   });

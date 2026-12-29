@@ -20,13 +20,13 @@ import { expectAbsent } from '../support/absence.ts';
 const REPO = path.resolve(import.meta.dirname, '../..');
 const DIRS: string[] = [];
 // A hook runs with GIT_DIR and the like set; those would point the fixture at this repository.
-const ENV = Object.fromEntries(Object.entries(process.env).filter(([naam]) => !naam.startsWith('GIT_')));
+const ENV = Object.fromEntries(Object.entries(process.env).filter(([name]) => !name.startsWith('GIT_')));
 const HEADER = '✗ gate:push: push refused: skill, agent or hook files differ from the commit. Nothing was pushed.';
 const LAST =
   'See "Branch switches in a sandbox" in docs/operations/agent-doorloop.md; without the owner: stop and report.';
-const restore = (pad: string) => `  ${pad}: restore it (owner approval), or commit your change`;
-const remove = (pad: string) =>
-  `  ${pad}: gone from the commit, delete it (in a sandbox: the owner), or commit it if it is new`;
+const restore = (filePath: string) => `  ${filePath}: restore it (owner approval), or commit your change`;
+const remove = (filePath: string) =>
+  `  ${filePath}: gone from the commit, delete it (in a sandbox: the owner), or commit it if it is new`;
 const SKILL = '.claude/skills/a/SKILL.md';
 const AGENT = '.claude/agents/een agent é.md';
 const HOOK = '.claude/hooks/guard.mjs';
@@ -36,165 +36,165 @@ afterEach(() => {
   for (const dir of DIRS.splice(0)) rmSync(dir, { recursive: true, force: true });
 });
 
-function programma(bestand: string, regels: readonly string[]) {
-  writeFileSync(bestand, `${['#!/bin/sh', ...regels].join('\n')}\n`);
-  chmodSync(bestand, 0o755);
+function program(file: string, lines: readonly string[]) {
+  writeFileSync(file, `${['#!/bin/sh', ...lines].join('\n')}\n`);
+  chmodSync(file, 0o755);
 }
 
-function opzet() {
+function setup() {
   const dir = mkdtempSync(path.join(tmpdir(), 'push-old-files-'));
   DIRS.push(dir);
-  const werk = path.join(dir, 'werk');
+  const work = path.join(dir, 'werk');
   const bin = path.join(dir, 'bin');
-  const poort = path.join(dir, 'gate-ran');
-  mkdirSync(path.join(werk, 'scripts/kit'), { recursive: true });
+  const port = path.join(dir, 'gate-ran');
+  mkdirSync(path.join(work, 'scripts/kit'), { recursive: true });
   mkdirSync(bin);
-  programma(path.join(bin, 'mise'), ['while [ "$1" != "--" ]; do shift; done', 'shift', 'exec "$@"']);
-  programma(path.join(bin, 'pnpm'), [`exec "${process.execPath}" "${path.join(REPO, 'scripts/kit/gate-push.mjs')}"`]);
+  program(path.join(bin, 'mise'), ['while [ "$1" != "--" ]; do shift; done', 'shift', 'exec "$@"']);
+  program(path.join(bin, 'pnpm'), [`exec "${process.execPath}" "${path.join(REPO, 'scripts/kit/gate-push.mjs')}"`]);
   const env = {
     ...ENV,
     PATH: `${bin}:${process.env['PATH'] ?? ''}`,
     GIT_CONFIG_GLOBAL: '/dev/null',
     GIT_CONFIG_NOSYSTEM: '1',
   };
-  const probeer = (...args: string[]) => {
+  const attemptQuery = (...args: string[]) => {
     const r = spawnSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@example.test', ...args], {
-      cwd: werk,
+      cwd: work,
       env,
       encoding: 'utf8',
     });
-    return { status: r.status, uit: `${r.stdout}${r.stderr}` };
+    return { status: r.status, out: `${r.stdout}${r.stderr}` };
   };
   const git = (...args: string[]) => {
-    const { status, uit } = probeer(...args);
-    if (status !== 0) throw new Error(`git ${args.join(' ')}: ${uit}`);
-    return uit.trim();
+    const { status, out } = attemptQuery(...args);
+    if (status !== 0) throw new Error(`git ${args.join(' ')}: ${out}`);
+    return out.trim();
   };
-  const schrijf = (pad: string, tekst: string) => {
-    mkdirSync(path.dirname(path.join(werk, pad)), { recursive: true });
-    writeFileSync(path.join(werk, pad), tekst);
+  const write = (filePath: string, text: string) => {
+    mkdirSync(path.dirname(path.join(work, filePath)), { recursive: true });
+    writeFileSync(path.join(work, filePath), text);
   };
   git('init', '-q', '--bare', path.join(dir, 'remote.git'));
   git('init', '-q', '-b', 'feat/a');
   git('remote', 'add', 'origin', path.join(dir, 'remote.git'));
-  copyFileSync(path.join(REPO, 'lefthook.yml'), path.join(werk, 'lefthook.yml'));
-  for (const pad of [SKILL, AGENT, HOOK, SETTINGS, 'readme.md']) schrijf(pad, 'committed\n');
+  copyFileSync(path.join(REPO, 'lefthook.yml'), path.join(work, 'lefthook.yml'));
+  for (const filePath of [SKILL, AGENT, HOOK, SETTINGS, 'readme.md']) write(filePath, 'committed\n');
   git('add', 'lefthook.yml', '.claude', 'readme.md');
   git('commit', '-qm', 'base');
-  programma(path.join(werk, '.git/hooks/pre-push'), [
+  program(path.join(work, '.git/hooks/pre-push'), [
     `exec "${path.join(REPO, 'node_modules/.bin/lefthook')}" run pre-push --no-tty --no-auto-install "$@"`,
   ]);
   writeFileSync(
-    path.join(werk, 'scripts/kit/gate-fast.mjs'),
-    `import { writeFileSync } from 'node:fs';\nwriteFileSync(${JSON.stringify(poort)}, '');\n`,
+    path.join(work, 'scripts/kit/gate-fast.mjs'),
+    `import { writeFileSync } from 'node:fs';\nwriteFileSync(${JSON.stringify(port)}, '');\n`,
   );
   /** gate-push.mjs as the hook starts it, with nothing on stdin. */
   const hook = () => {
     const r = spawnSync(process.execPath, [path.join(REPO, 'scripts/kit/gate-push.mjs')], {
-      cwd: werk,
+      cwd: work,
       env: { ...env, GATE_PUSH_REFS: '1' },
       encoding: 'utf8',
       input: '',
     });
-    return { status: r.status, uit: `${r.stdout}${r.stderr}` };
+    return { status: r.status, out: `${r.stdout}${r.stderr}` };
   };
-  const push = (ref = 'HEAD') => probeer('push', 'origin', ref);
+  const push = (ref = 'HEAD') => attemptQuery('push', 'origin', ref);
   const opRemote = () => git('ls-remote', '--heads', 'origin').split('\n').filter(Boolean);
-  const weg = (pad: string) => {
-    unlinkSync(path.join(werk, pad));
+  const gone = (filePath: string) => {
+    unlinkSync(path.join(work, filePath));
   };
-  return { werk, git, schrijf, weg, push, hook, opRemote, poortLiep: () => existsSync(poort) };
+  return { work, git, write, gone, push, hook, opRemote, poortLiep: () => existsSync(port) };
 }
 
 /** A refused push: the remote stays empty and the gate never started. */
-function geweigerd({ push, opRemote, poortLiep }: ReturnType<typeof opzet>) {
-  const { status, uit } = push();
-  expect(opRemote(), uit).toEqual([]);
+function refused({ push, opRemote, poortLiep }: ReturnType<typeof setup>) {
+  const { status, out } = push();
+  expect(opRemote(), out).toEqual([]);
   expect(status).not.toBe(0);
-  expect(uit).toContain(HEADER);
-  expect(uit).toContain(LAST);
+  expect(out).toContain(HEADER);
+  expect(out).toContain(LAST);
   expect(poortLiep()).toBe(false);
-  return uit;
+  return out;
 }
 
 /** A push that goes through, after the gate. */
-function doorgegaan({ push, opRemote, poortLiep }: ReturnType<typeof opzet>) {
-  const { status, uit } = push();
-  expect({ status, uit }).toMatchObject({ status: 0 });
+function continued({ push, opRemote, poortLiep }: ReturnType<typeof setup>) {
+  const { status, out } = push();
+  expect({ status, out }).toMatchObject({ status: 0 });
   expect(poortLiep()).toBe(true);
   expect(opRemote()).toHaveLength(1);
-  return uit;
+  return out;
 }
 
 describe('push-old-files: skill, agent and hook files that differ from the pushed commit', () => {
   test('a changed file under .claude/skills, .claude/agents or .claude/hooks stops the push before the checks and is named', () => {
-    const repo = opzet();
-    for (const pad of [SKILL, AGENT, HOOK]) repo.schrijf(pad, 'old\n');
-    const uit = geweigerd(repo);
-    for (const pad of [SKILL, AGENT, HOOK]) expect(uit).toContain(restore(pad));
+    const repo = setup();
+    for (const filePath of [SKILL, AGENT, HOOK]) repo.write(filePath, 'old\n');
+    const out = refused(repo);
+    for (const filePath of [SKILL, AGENT, HOOK]) expect(out).toContain(restore(filePath));
   });
 
   test('an untracked file there that an earlier commit of the branch held stops the push, and its line says to delete it', () => {
-    const repo = opzet();
+    const repo = setup();
     repo.git('rm', '-q', HOOK);
     repo.git('commit', '-qm', 'drop the hook');
-    repo.schrijf(HOOK, 'committed\n');
-    expect(geweigerd(repo)).toContain(remove(HOOK));
+    repo.write(HOOK, 'committed\n');
+    expect(refused(repo)).toContain(remove(HOOK));
   });
 
   test('a new untracked file there does not stop the push', () => {
-    const repo = opzet();
-    repo.schrijf('.claude/skills/new/SKILL.md', 'new\n');
-    doorgegaan(repo);
+    const repo = setup();
+    repo.write('.claude/skills/new/SKILL.md', 'new\n');
+    continued(repo);
   });
 
   test('a file there that is gone from disk but still in the commit stops the push and is named', () => {
-    const repo = opzet();
-    repo.weg(SKILL);
-    expect(geweigerd(repo)).toContain(restore(SKILL));
+    const repo = setup();
+    repo.gone(SKILL);
+    expect(refused(repo)).toContain(restore(SKILL));
   });
 
   test('a changed .claude/settings.json is named in a warning and the checks go on', () => {
-    const repo = opzet();
-    repo.schrijf(SETTINGS, 'old\n');
-    expect(doorgegaan(repo)).toMatch(/⚠ gate:push: \.claude\/settings\.json differs from the commit/);
+    const repo = setup();
+    repo.write(SETTINGS, 'old\n');
+    expect(continued(repo)).toMatch(/⚠ gate:push: \.claude\/settings\.json differs from the commit/);
   });
 
   test('changed files elsewhere do not stop the push', () => {
-    const repo = opzet();
-    repo.schrijf('readme.md', 'changed\n');
-    repo.schrijf('.claude/repo.md', 'new\n');
-    doorgegaan(repo);
+    const repo = setup();
+    repo.write('readme.md', 'changed\n');
+    repo.write('.claude/repo.md', 'new\n');
+    continued(repo);
   });
 
   test('a push that only deletes a remote branch goes on', () => {
-    const repo = opzet();
+    const repo = setup();
     expect(repo.push('HEAD:refs/heads/feat/c')).toMatchObject({ status: 0 });
-    repo.schrijf(SKILL, 'old\n');
-    const { status, uit } = repo.push(':feat/c');
-    expect({ status, uit }).toMatchObject({ status: 0 });
-    expectAbsent(uit, /push refused/, { recognizes: [HEADER], allows: ['[deleted]'] });
+    repo.write(SKILL, 'old\n');
+    const { status, out } = repo.push(':feat/c');
+    expect({ status, out }).toMatchObject({ status: 0 });
+    expectAbsent(out, /push refused/, { recognizes: [HEADER], allows: ['[deleted]'] });
     expect(repo.opRemote()).toEqual([]);
   });
 
   test('a git status that cannot be read stops the push', () => {
-    const { werk, hook, poortLiep } = opzet();
-    writeFileSync(path.join(werk, '.git/index'), 'not an index');
-    const { status, uit } = hook();
-    expect({ status, uit }).toMatchObject({ status: 1 });
-    expect(uit).toContain('push refused: git status cannot be read. Nothing was pushed.');
+    const { work, hook, poortLiep } = setup();
+    writeFileSync(path.join(work, '.git/index'), 'not an index');
+    const { status, out } = hook();
+    expect({ status, out }).toMatchObject({ status: 1 });
+    expect(out).toContain('push refused: git status cannot be read. Nothing was pushed.');
     expect(poortLiep()).toBe(false);
   });
 
   test('a history that cannot be read stops the push and is named as the cause', () => {
-    const { werk, git, schrijf, hook, poortLiep } = opzet();
-    const oud = git('rev-parse', 'HEAD');
+    const { work, git, write, hook, poortLiep } = setup();
+    const old = git('rev-parse', 'HEAD');
     git('commit', '-q', '--allow-empty', '-m', 'second');
-    schrijf('.claude/skills/new/SKILL.md', 'new\n');
-    unlinkSync(path.join(werk, '.git/objects', oud.slice(0, 2), oud.slice(2)));
-    const { status, uit } = hook();
-    expect({ status, uit }).toMatchObject({ status: 1 });
-    expect(uit).toContain(
+    write('.claude/skills/new/SKILL.md', 'new\n');
+    unlinkSync(path.join(work, '.git/objects', old.slice(0, 2), old.slice(2)));
+    const { status, out } = hook();
+    expect({ status, out }).toMatchObject({ status: 1 });
+    expect(out).toContain(
       'push refused: git history cannot be read for .claude/skills/new/SKILL.md. Nothing was pushed.',
     );
     expect(poortLiep()).toBe(false);

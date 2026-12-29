@@ -3,12 +3,12 @@ import { mkdirSync, mkdtempSync, renameSync, rmSync, writeFileSync } from 'node:
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { expect, test } from 'vitest';
-import { migratieFouten, migratieRegels } from '../../scripts/kit/check-migrations.mjs';
+import { migrationErrors, migrationLines } from '../../scripts/kit/check-migrations.mjs';
 
 // check:migrations (framework §10): proves that the check fails on a changed, deleted or renamed migration, on a wrong
 // name and on a duplicate version number, and that a new migration or a branch that is behind main is green.
-const EERSTE = '20261009000000_baseline.sql';
-const TWEEDE = '20261010120000_notes.sql';
+const FIRST = '20261009000000_baseline.sql';
+const SECOND = '20261010120000_notes.sql';
 
 function git(root: string, ...args: string[]): void {
   execFileSync('git', ['-c', 'user.name=Test', '-c', 'user.email=test@example.test', ...args], {
@@ -17,8 +17,8 @@ function git(root: string, ...args: string[]): void {
   });
 }
 
-function migratie(root: string, naam: string, sql: string): void {
-  writeFileSync(path.join(root, 'db/migrations', naam), sql);
+function migration(root: string, name: string, sql: string): void {
+  writeFileSync(path.join(root, 'db/migrations', name), sql);
 }
 
 // A repo with one migration on main, and a branch `werk` that branches off from it.
@@ -26,7 +26,7 @@ function repo(): string {
   const root = mkdtempSync(path.join(tmpdir(), 'check-migrations-'));
   mkdirSync(path.join(root, 'db/migrations'), { recursive: true });
   git(root, 'init', '-q', '-b', 'main');
-  migratie(root, EERSTE, 'create table a ();\n');
+  migration(root, FIRST, 'create table a ();\n');
   git(root, 'add', '-A');
   git(root, 'commit', '-q', '-m', 'baseline');
   git(root, 'switch', '-q', '-c', 'work');
@@ -35,61 +35,61 @@ function repo(): string {
 
 test('a new migration is green', () => {
   const root = repo();
-  migratie(root, TWEEDE, 'create table b ();\n');
+  migration(root, SECOND, 'create table b ();\n');
   git(root, 'add', '-A');
   git(root, 'commit', '-q', '-m', 'notes');
 
-  expect(migratieFouten(root, 'main')).toStrictEqual([]);
+  expect(migrationErrors(root, 'main')).toStrictEqual([]);
 });
 
 test('a branch that is behind main is green (compares with the branch point)', () => {
   const root = repo();
   git(root, 'switch', '-q', 'main');
-  migratie(root, TWEEDE, 'create table b ();\n');
+  migration(root, SECOND, 'create table b ();\n');
   git(root, 'add', '-A');
   git(root, 'commit', '-q', '-m', 'notes on main');
   git(root, 'switch', '-q', 'work');
 
-  expect(migratieFouten(root, 'main')).toStrictEqual([]);
+  expect(migrationErrors(root, 'main')).toStrictEqual([]);
 });
 
 test.each([
   [
     'changed',
     (root: string) => {
-      migratie(root, EERSTE, 'create table a (id int);\n');
+      migration(root, FIRST, 'create table a (id int);\n');
     },
-    `db/migrations/${EERSTE}: changed`,
+    `db/migrations/${FIRST}: changed`,
   ],
   [
     'deleted',
     (root: string) => {
-      rmSync(path.join(root, 'db/migrations', EERSTE));
+      rmSync(path.join(root, 'db/migrations', FIRST));
     },
-    `db/migrations/${EERSTE}: deleted`,
+    `db/migrations/${FIRST}: deleted`,
   ],
   [
     'renamed',
     (root: string) => {
-      renameSync(path.join(root, 'db/migrations', EERSTE), path.join(root, 'db/migrations', TWEEDE));
+      renameSync(path.join(root, 'db/migrations', FIRST), path.join(root, 'db/migrations', SECOND));
     },
-    `db/migrations/${EERSTE}: deleted`,
+    `db/migrations/${FIRST}: deleted`,
   ],
-])('a committed migration %s (also not committed yet) fails', (_, wijzig, fout) => {
+])('a committed migration %s (also not committed yet) fails', (_, update, error) => {
   const root = repo();
-  wijzig(root);
+  update(root);
 
-  expect(migratieFouten(root, 'main').map((regel) => regel.split(';')[0])).toStrictEqual([fout]);
+  expect(migrationErrors(root, 'main').map((line) => line.split(';')[0])).toStrictEqual([error]);
 });
 
 test('without a readable base the check fails', () => {
-  expect(migratieFouten(repo(), 'origin/main')).toStrictEqual([
+  expect(migrationErrors(repo(), 'origin/main')).toStrictEqual([
     'origin/main cannot be read; fetch it (git fetch origin main) or use fetch-depth: 0 in CI',
   ]);
 });
 
 test('a wrong name and a duplicate version number fail', () => {
-  expect(migratieRegels([], [EERSTE, '20261009000000_duplicate.sql', 'notes.sql', 'README.md'])).toStrictEqual([
+  expect(migrationLines([], [FIRST, '20261009000000_duplicate.sql', 'notes.sql', 'README.md'])).toStrictEqual([
     'db/migrations/notes.sql: name is not <14 digits>_<name>.sql (dbmate new <name>)',
     'version 20261009000000 occurs more than once',
   ]);

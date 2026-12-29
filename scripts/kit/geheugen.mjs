@@ -30,62 +30,62 @@ function hostOverride() {
   return dutchValue ?? englishValue;
 }
 
-/** @typedef {{ override?: string, totaal?: number, beschikbaar?: number, platform?: string, last?: number, cpus?: number }} Meting */
+/** @typedef {{ override?: string, total?: number, available?: number, platform?: string, last?: number, cpus?: number }} Measurement */
 
 /**
  * Tight memory: less than 6 GiB available. On macOS libuv counts only free pages (no inactive or cache), so
  * `availableMemory()` is structurally low there; there a total of at most 8 GiB counts as tight. Elsewhere no total
  * limit: a CI runner with 8 GB stays parallel.
- * @param {Meting} [meting]
+ * @param {Measurement} [measurement]
  */
-export function geheugenKrap({
-  totaal = os.totalmem(),
-  beschikbaar = process.availableMemory(),
+export function memoryTight({
+  total = os.totalmem(),
+  available = process.availableMemory(),
   platform = process.platform,
 } = {}) {
-  return platform === 'darwin' ? totaal <= 8 * GIB : beschikbaar < 6 * GIB;
+  return platform === 'darwin' ? total <= 8 * GIB : available < 6 * GIB;
 }
 
 /**
  * High CPU load: a loadavg over 1 minute of at least the number of cores, for example from a second session (lesson
  * #1000). It is an average that lags behind. On Windows loadavg is always 0, there the load is never high.
- * @param {Meting} [meting]
+ * @param {Measurement} [measurement]
  */
-export function hogeLast({ last = os.loadavg()[0] ?? 0, cpus = os.availableParallelism() } = {}) {
+export function highLoad({ last = os.loadavg()[0] ?? 0, cpus = os.availableParallelism() } = {}) {
   return last >= cpus;
 }
 
 /**
  * Limited planning? `GATE_WEINIG_GEHEUGEN=1|0` (or `GATE_LOW_MEMORY`) decides for the host; otherwise tight memory or high
  * CPU load. The name is older than the load check.
- * @param {Meting} [meting]
+ * @param {Measurement} [measurement]
  */
-export function weinigGeheugen(meting = {}) {
-  const { override = hostOverride() } = meting;
+export function littleMemory(measurement = {}) {
+  const { override = hostOverride() } = measurement;
   if (override === '1') return true;
   if (override === '0') return false;
-  return geheugenKrap(meting) || hogeLast(meting);
+  return memoryTight(measurement) || highLoad(measurement);
 }
 
 /**
  * Tight memory and high load: then Vitest runs with one worker. `GATE_WEINIG_GEHEUGEN=0` (or `GATE_LOW_MEMORY=0`) turns it
  * off; `1` alone does not make it true.
- * @param {Meting} [meting]
+ * @param {Measurement} [measurement]
  */
-export function krapEnBelast(meting = {}) {
-  const { override = hostOverride() } = meting;
+export function tightAndLoaded(measurement = {}) {
+  const { override = hostOverride() } = measurement;
   if (override === '0') return false;
-  return geheugenKrap(meting) && hogeLast(meting);
+  return memoryTight(measurement) && highLoad(measurement);
 }
 
 /**
  * The number of Vitest workers: at most four, with a limited planning at most two, with tight memory and high load one,
  * at least one. With four workers web tests ran into their limit of 5 s with less than 6 GiB free, while on their own
  * they passed in 1,4 s (lesson #866).
- * @param {{ beperkt: boolean, cpus: number, krapEnBelast?: boolean }} opties
+ * @param {{ limited: boolean, cpus: number, tightAndLoaded?: boolean }} options
  * @returns {number}
  */
-export function vitestWorkers({ beperkt, cpus, krapEnBelast: enBelast = false }) {
-  if (enBelast) return 1;
-  return Math.max(1, Math.min(beperkt ? 2 : 4, cpus));
+export function vitestWorkers({ limited, cpus, tightAndLoaded: andLoaded = false }) {
+  if (andLoaded) return 1;
+  return Math.max(1, Math.min(limited ? 2 : 4, cpus));
 }

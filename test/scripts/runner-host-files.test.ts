@@ -20,46 +20,45 @@ afterEach(() => {
 // --- AC-15: the two lists stay equal -------------------------------------------------------------------------------
 
 /** The `HOST_FILES=( … )` array verbatim from runner.sh: to the closing `)`, `#` comments ignored, quotes removed. */
-function hostFilesUit(script: string): string[] {
+function hostFilesFrom(script: string): string[] {
   const begin = script.indexOf('HOST_FILES=(');
   if (begin === -1) throw new Error('HOST_FILES=( missing');
   const rest = script.slice(begin + 'HOST_FILES=('.length);
   const body = rest.slice(0, rest.indexOf(')'));
   return body
     .split('\n')
-    .map((regel) => regel.replace(/#.*$/, ''))
-    .flatMap((regel) => regel.split(/\s+/))
-    .filter((woord) => woord !== '')
-    .map((woord) => woord.replace(/^(['"])(.*)\1$/, '$2'));
+    .map((line) => line.replace(/#.*$/, ''))
+    .flatMap((line) => line.split(/\s+/))
+    .filter((word) => word !== '')
+    .map((word) => word.replace(/^(['"])(.*)\1$/, '$2'));
 }
 
-function gelijk(links: readonly string[], rechts: readonly string[]): boolean {
-  return links.length === rechts.length && [...links].sort().join('\n') === [...rechts].sort().join('\n');
+function equal(links: readonly string[], right: readonly string[]): boolean {
+  return links.length === right.length && [...links].sort().join('\n') === [...right].sort().join('\n');
 }
 
-async function hostFilesVanHook(): Promise<string[]> {
-  const geladen: unknown = await import(/* @vite-ignore */ AUTHORITY_MODULE);
-  const lijst: unknown =
-    typeof geladen === 'object' && geladen !== null ? Reflect.get(geladen, 'HOST_FILES') : undefined;
-  if (!Array.isArray(lijst)) throw new Error('runner-authority.mjs does not export HOST_FILES as a list');
-  const items: unknown[] = lijst;
+async function hostFilesOfHook(): Promise<string[]> {
+  const loaded: unknown = await import(/* @vite-ignore */ AUTHORITY_MODULE);
+  const list: unknown = typeof loaded === 'object' && loaded !== null ? Reflect.get(loaded, 'HOST_FILES') : undefined;
+  if (!Array.isArray(list)) throw new Error('runner-authority.mjs does not export HOST_FILES as a list');
+  const items: unknown[] = list;
   return items.map(String);
 }
 
 describe('mandate-follow-up/AC-15: HOST_FILES in runner.sh and in the hook are the same set', () => {
   test('the lists are equal (quotes stripped, as a set)', async () => {
-    expect(gelijk(hostFilesUit(SCRIPT), await hostFilesVanHook())).toBe(true);
+    expect(equal(hostFilesFrom(SCRIPT), await hostFilesOfHook())).toBe(true);
   });
 
   test('the parser reads a multi-line array with comments and quotes', () => {
     const fixture = 'HOST_FILES=(scripts \'compose.*.yaml\' # comment\n  "db/test.env" package.json)\nrest=(x)\n';
-    expect(hostFilesUit(fixture)).toStrictEqual(['scripts', 'compose.*.yaml', 'db/test.env', 'package.json']);
+    expect(hostFilesFrom(fixture)).toStrictEqual(['scripts', 'compose.*.yaml', 'db/test.env', 'package.json']);
   });
 
   test('a fixture with one entry missing is recognized as different', async () => {
-    const zonderEen = SCRIPT.replace(/ playwright\.config\.ts/, '');
-    expect(hostFilesUit(zonderEen)).not.toContain('playwright.config.ts');
-    expect(gelijk(hostFilesUit(zonderEen), await hostFilesVanHook())).toBe(false);
+    const withoutOne = SCRIPT.replace(/ playwright\.config\.ts/, '');
+    expect(hostFilesFrom(withoutOne)).not.toContain('playwright.config.ts');
+    expect(equal(hostFilesFrom(withoutOne), await hostFilesOfHook())).toBe(false);
   });
 });
 
@@ -70,7 +69,7 @@ function git(cwd: string, ...args: string[]): void {
   if (result.status !== 0) throw new Error(`git ${args.join(' ')}: ${result.stderr}`);
 }
 
-function schrijf(repo: string, rel: string, text: string): void {
+function write(repo: string, rel: string, text: string): void {
   mkdirSync(path.dirname(path.join(repo, rel)), { recursive: true });
   writeFileSync(path.join(repo, rel), text);
 }
@@ -80,7 +79,7 @@ function commit(repo: string, message: string): void {
   git(repo, 'commit', '-q', '-m', message);
 }
 
-interface Omgeving {
+interface Env {
   repo: string;
   stubs: string;
 }
@@ -89,16 +88,16 @@ interface Omgeving {
  * main (= origin/main) with runner.sh, host files and `basis`; then the branch feat/x. `voorPush` changes the repo
  * before the commit.
  */
-function maakRepo(voorPush: (repo: string) => void = () => undefined): Omgeving {
+function makeRepo(beforePush: (repo: string) => void = () => undefined): Env {
   const repo = mkdtempSync(path.join(tmpdir(), 'runner-hosts-'));
   const stubs = mkdtempSync(path.join(tmpdir(), 'runner-stubs-'));
   const bare = mkdtempSync(path.join(tmpdir(), 'runner-bare-'));
   dirs.push(repo, stubs, bare);
   git(repo, 'init', '-q', '-b', 'main');
-  schrijf(repo, 'scripts/runner.sh', SCRIPT);
-  schrijf(repo, 'scripts/x.sh', 'echo old\n');
-  schrijf(repo, 'package.json', '{}\n');
-  voorPush(repo);
+  write(repo, 'scripts/runner.sh', SCRIPT);
+  write(repo, 'scripts/x.sh', 'echo old\n');
+  write(repo, 'package.json', '{}\n');
+  beforePush(repo);
   commit(repo, 'baseline');
   writeFileSync(path.join(stubs, 'docker'), '#!/usr/bin/env bash\necho "docker $*" >> "$STUB_DIR/log"\n');
   chmodSync(path.join(stubs, 'docker'), 0o755);
@@ -111,32 +110,32 @@ function maakRepo(voorPush: (repo: string) => void = () => undefined): Omgeving 
   return { repo, stubs };
 }
 
-interface Uitkomst {
+interface Outcome {
   status: number | null;
   stderr: string;
   reachedDocker: boolean;
 }
 
-function run(omgeving: Omgeving, opties: { ci?: boolean; flag?: string; cwd?: string } = {}): Uitkomst {
-  const cwd = opties.cwd ?? omgeving.repo;
-  const result = spawnSync('bash', ['scripts/runner.sh', 'ui', ...(opties.flag === undefined ? [] : [opties.flag])], {
+function run(env: Env, options: { ci?: boolean; flag?: string; cwd?: string } = {}): Outcome {
+  const cwd = options.cwd ?? env.repo;
+  const result = spawnSync('bash', ['scripts/runner.sh', 'ui', ...(options.flag === undefined ? [] : [options.flag])], {
     cwd,
     encoding: 'utf8',
     env: {
-      HOME: omgeving.stubs,
+      HOME: env.stubs,
       TMPDIR: tmpdir(),
-      PATH: `${omgeving.stubs}:/usr/bin:/bin`,
-      STUB_DIR: omgeving.stubs,
+      PATH: `${env.stubs}:/usr/bin:/bin`,
+      STUB_DIR: env.stubs,
       PWD: cwd,
       ...GIT_ENV,
-      ...(opties.ci === true ? { CI: 'true' } : {}),
+      ...(options.ci === true ? { CI: 'true' } : {}),
     },
   });
-  const reachedDocker = readFileSync(path.join(omgeving.stubs, 'log'), 'utf8').length > 0;
+  const reachedDocker = readFileSync(path.join(env.stubs, 'log'), 'utf8').length > 0;
   return { status: result.status, stderr: result.stderr, reachedDocker };
 }
 
-const STOPT = { status: 1, reachedDocker: false };
+const STOPS = { status: 1, reachedDocker: false };
 const MODI = [
   ['local', false],
   ['with CI=true', true],
@@ -144,92 +143,92 @@ const MODI = [
 
 describe('mandate-follow-up/AC-16: a removed compose.<x>.yaml does not drop out of the comparison', () => {
   test('compose.a.yaml removed relative to the merge-base: stops before docker with "differ from origin/main (merge-base)" and D line', () => {
-    const omgeving = maakRepo((repo) => {
-      schrijf(repo, 'compose.a.yaml', 'services: {}\n');
-      schrijf(repo, 'compose.b.yaml', 'services: {}\n');
+    const env = makeRepo((repo) => {
+      write(repo, 'compose.a.yaml', 'services: {}\n');
+      write(repo, 'compose.b.yaml', 'services: {}\n');
     });
-    git(omgeving.repo, 'rm', '-q', 'compose.a.yaml');
-    commit(omgeving.repo, 'remove compose.a.yaml');
+    git(env.repo, 'rm', '-q', 'compose.a.yaml');
+    commit(env.repo, 'remove compose.a.yaml');
 
-    const resultaat = run(omgeving);
+    const result = run(env);
 
-    expect({ status: resultaat.status, reachedDocker: resultaat.reachedDocker }).toStrictEqual(STOPT);
-    expect(resultaat.stderr).toContain('differ from origin/main (merge-base)');
-    expect(resultaat.stderr).toContain('D\tcompose.a.yaml');
+    expect({ status: result.status, reachedDocker: result.reachedDocker }).toStrictEqual(STOPS);
+    expect(result.stderr).toContain('differ from origin/main (merge-base)');
+    expect(result.stderr).toContain('D\tcompose.a.yaml');
   });
 });
 
-describe.each(MODI)('mandate-follow-up/AC-17: ignored and unsafe host files, %s', (_naam, ci) => {
+describe.each(MODI)('mandate-follow-up/AC-17: ignored and unsafe host files, %s', (_name, ci) => {
   test('(a) an ignored file under a host path: stops with the literal message', () => {
-    const omgeving = maakRepo((repo) => {
-      schrijf(repo, '.gitignore', '*.log\n');
+    const env = makeRepo((repo) => {
+      write(repo, '.gitignore', '*.log\n');
     });
-    schrijf(omgeving.repo, 'scripts/x.log', 'ignored\n');
+    write(env.repo, 'scripts/x.log', 'ignored\n');
 
-    const resultaat = run(omgeving, { ci });
+    const result = run(env, { ci });
 
-    expect({ status: resultaat.status, reachedDocker: resultaat.reachedDocker }).toStrictEqual(STOPT);
-    expect(resultaat.stderr).toContain('✗ Ignored files in host paths; the host would use them unseen:');
-    expect(resultaat.stderr).toContain('scripts/x.log');
-    expect(resultaat.stderr).toContain('  → remove them or use the disposable CI (ADR 0044 point 6).');
+    expect({ status: result.status, reachedDocker: result.reachedDocker }).toStrictEqual(STOPS);
+    expect(result.stderr).toContain('✗ Ignored files in host paths; the host would use them unseen:');
+    expect(result.stderr).toContain('scripts/x.log');
+    expect(result.stderr).toContain('  → remove them or use the disposable CI (ADR 0044 point 6).');
   });
 
   test('(b) a host file committed in the base that is a symlink: stops with the literal message', () => {
-    const omgeving = maakRepo((repo) => {
+    const env = makeRepo((repo) => {
       symlinkSync('elders.sh', path.join(repo, 'scripts/link.sh'));
     });
 
-    const resultaat = run(omgeving, { ci });
+    const result = run(env, { ci });
 
-    expect({ status: resultaat.status, reachedDocker: resultaat.reachedDocker }).toStrictEqual(STOPT);
-    expect(resultaat.stderr).toContain('✗ Host path is a symlink or not a safe path: scripts/link.sh');
-    expect(resultaat.stderr).toContain('  → use the disposable CI (ADR 0044 point 6); no agent override.');
+    expect({ status: result.status, reachedDocker: result.reachedDocker }).toStrictEqual(STOPS);
+    expect(result.stderr).toContain('✗ Host path is a symlink or not a safe path: scripts/link.sh');
+    expect(result.stderr).toContain('  → use the disposable CI (ADR 0044 point 6); no agent override.');
   });
 });
 
 describe('mandate-follow-up/AC-17: owner override keeps the read boundary of the runner', () => {
   test('an override for changed host code allows no symlink in the input', () => {
-    const omgeving = maakRepo((repo) => {
-      schrijf(repo, '.gitignore', '*.log\n');
+    const env = makeRepo((repo) => {
+      write(repo, '.gitignore', '*.log\n');
       symlinkSync('elders.sh', path.join(repo, 'scripts/link.sh'));
     });
-    schrijf(omgeving.repo, 'scripts/x.log', 'ignored\n');
+    write(env.repo, 'scripts/x.log', 'ignored\n');
 
-    const resultaat = run(omgeving, { flag: '--sta-wijzigingen-toe' });
+    const result = run(env, { flag: '--sta-wijzigingen-toe' });
 
-    expect({ status: resultaat.status, reachedDocker: resultaat.reachedDocker }).toStrictEqual({
+    expect({ status: result.status, reachedDocker: result.reachedDocker }).toStrictEqual({
       status: 1,
       reachedDocker: false,
     });
-    expect(resultaat.stderr).toContain('symlink');
+    expect(result.stderr).toContain('symlink');
   });
 });
 
 describe.each(MODI)(
   'mandate-follow-up/AC-24: path outside the safe alphabet and a repository via a symlink, %s',
-  (_naam, ci) => {
+  (_name, ci) => {
     test('a host file with a space in the name: stops with "Host path is a symlink or not a safe path"', () => {
-      const omgeving = maakRepo((repo) => {
-        schrijf(repo, 'scripts/a b.sh', 'echo\n');
+      const env = makeRepo((repo) => {
+        write(repo, 'scripts/a b.sh', 'echo\n');
       });
 
-      const resultaat = run(omgeving, { ci });
+      const result = run(env, { ci });
 
-      expect({ status: resultaat.status, reachedDocker: resultaat.reachedDocker }).toStrictEqual(STOPT);
-      expect(resultaat.stderr).toContain('Host path is a symlink or not a safe path');
+      expect({ status: result.status, reachedDocker: result.reachedDocker }).toStrictEqual(STOPS);
+      expect(result.stderr).toContain('Host path is a symlink or not a safe path');
     });
 
     test('the repository is called via a symlink (pwd -P differs from $PWD): stops with the same message', () => {
-      const omgeving = maakRepo();
-      const buiten = mkdtempSync(path.join(tmpdir(), 'runner-link-'));
-      dirs.push(buiten);
-      const link = path.join(buiten, 'repo-link');
-      symlinkSync(omgeving.repo, link);
+      const env = makeRepo();
+      const outside = mkdtempSync(path.join(tmpdir(), 'runner-link-'));
+      dirs.push(outside);
+      const link = path.join(outside, 'repo-link');
+      symlinkSync(env.repo, link);
 
-      const resultaat = run(omgeving, { ci, cwd: link });
+      const result = run(env, { ci, cwd: link });
 
-      expect({ status: resultaat.status, reachedDocker: resultaat.reachedDocker }).toStrictEqual(STOPT);
-      expect(resultaat.stderr).toContain('Host path is a symlink or not a safe path');
+      expect({ status: result.status, reachedDocker: result.reachedDocker }).toStrictEqual(STOPS);
+      expect(result.stderr).toContain('Host path is a symlink or not a safe path');
     });
   },
 );

@@ -3,7 +3,7 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { afterEach, describe, expect, test, vi } from 'vitest';
-import { rolhekContext } from '../../rails/hooks/lib/rolhek-context.mjs';
+import { roleGateContext } from '../../rails/hooks/lib/rolhek-context.mjs';
 import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
 import { projectRoot } from '../../rails/hooks/lib/root.mjs';
 import { commit, git, removeFixtures, repository, worktree, write } from '../support/github-route-fixture.ts';
@@ -17,7 +17,7 @@ afterEach(() => {
 
 const CARD = 'All GitHub forms: docs/operations/recepten.md.';
 const REPLY = 'pnpm pr:reply 12 34 body.txt';
-const BASIS = 'equal to the anchor (ADR 0120)';
+const BASE = 'equal to the anchor (ADR 0120)';
 const NO_COPY = 'differs from the anchor and no unchanged copy can run.';
 const released = { allow: true, deny: [], ask: [] };
 
@@ -27,7 +27,7 @@ interface Call {
   remote?: boolean;
 }
 
-function beslis(cwd: string, command: string, { agent = '', projectDir, remote = false }: Call) {
+function verdictOf(cwd: string, command: string, { agent = '', projectDir, remote = false }: Call) {
   vi.stubEnv('CLAUDE_PROJECT_DIR', projectDir);
   vi.stubEnv('CLAUDE_CODE_REMOTE', remote ? 'true' : undefined);
   vi.stubEnv('RAILS_ANKER', undefined);
@@ -35,13 +35,13 @@ function beslis(cwd: string, command: string, { agent = '', projectDir, remote =
   vi.stubEnv('GIT_CONFIG_SYSTEM', '/dev/null');
   try {
     const payload = { tool_name: 'Bash', tool_input: { command }, agent_type: agent };
-    return decide(payload, rolhekContext(projectRoot(cwd), cwd));
+    return decide(payload, roleGateContext(projectRoot(cwd), cwd));
   } finally {
     vi.unstubAllEnvs();
   }
 }
 
-function verdict(decision: ReturnType<typeof beslis>) {
+function verdict(decision: ReturnType<typeof verdictOf>) {
   return { allow: decision.allow === true, deny: decision.deny, ask: decision.ask };
 }
 
@@ -59,13 +59,13 @@ describe('role gate releases pr:reply', () => {
     'github-route/AC-2: main session in the $kind: allow ($command)',
     ({ kind, command }) => {
       const { dir, root } = place(kind);
-      expect(verdict(beslis(dir, command, { projectDir: root }))).toStrictEqual(released);
+      expect(verdict(verdictOf(dir, command, { projectDir: root }))).toStrictEqual(released);
     },
   );
 
   test.each(PLACES)('github-route/AC-2: main session in the cloud, %s: allow', (kind) => {
     const { dir, root } = place(kind);
-    expect(verdict(beslis(dir, REPLY, { projectDir: root, remote: true }))).toStrictEqual(released);
+    expect(verdict(verdictOf(dir, REPLY, { projectDir: root, remote: true }))).toStrictEqual(released);
   });
 
   test('github-route/AC-2: with mode "eigenaar" in the anchor pr:reply is not released, pr:log still is', () => {
@@ -75,10 +75,10 @@ describe('role gate releases pr:reply', () => {
     expect(changed, 'the fixture holds the mode').not.toBe(gates);
     write(repo.root, '.claude/gates.json', changed);
     git(repo.root, ['update-ref', 'refs/remotes/origin/main', commit(repo.root, ['.claude/gates.json'])]);
-    expect(verdict(beslis(repo.root, 'pnpm pr:log 12', { projectDir: repo.root }))).toStrictEqual(released);
-    const decision = beslis(repo.root, REPLY, { projectDir: repo.root });
-    const basis = decision.deny.filter((reason) => reason.includes(BASIS) && reason.endsWith(CARD));
-    expect({ allow: decision.allow === true, basis: basis.length }).toStrictEqual({ allow: false, basis: 1 });
+    expect(verdict(verdictOf(repo.root, 'pnpm pr:log 12', { projectDir: repo.root }))).toStrictEqual(released);
+    const decision = verdictOf(repo.root, REPLY, { projectDir: repo.root });
+    const base = decision.deny.filter((reason) => reason.includes(BASE) && reason.endsWith(CARD));
+    expect({ allow: decision.allow === true, base: base.length }).toStrictEqual({ allow: false, base: 1 });
   });
 });
 
@@ -87,15 +87,19 @@ describe('repository of the release', () => {
     const { dir, root } = place('worktree');
     git(root, ['config', 'remote.origin.url', 'https://github.com/other/widget.git']);
     const reason = `pr:reply: origin is not the repository that .claude/gates.json on main names. ${CARD}`;
-    expect(verdict(beslis(dir, REPLY, { projectDir: root }))).toStrictEqual({ allow: false, deny: [reason], ask: [] });
+    expect(verdict(verdictOf(dir, REPLY, { projectDir: root }))).toStrictEqual({
+      allow: false,
+      deny: [reason],
+      ask: [],
+    });
   });
 });
 
 /** Refused with the anchor-check reason, never with the branch fallback. */
 function anchorRefusal(cwd: string, projectDir: string) {
-  const decision = beslis(cwd, REPLY, { projectDir });
+  const decision = verdictOf(cwd, REPLY, { projectDir });
   const fallback = decision.deny.some((reason) => reason.includes(NO_COPY));
-  const good = decision.deny.some((reason) => reason.includes(BASIS) && reason.endsWith(CARD));
+  const good = decision.deny.some((reason) => reason.includes(BASE) && reason.endsWith(CARD));
   return decision.allow !== true && good && !fallback ? 'refused' : verdict(decision);
 }
 
@@ -128,7 +132,7 @@ function stubDecide(command: string, agent = '', cloud = false) {
       branch: 'feat/x',
       mergeTrusted: true,
       kitTrusted: true,
-      netwerkvormen: [],
+      networkForms: [],
       cloud,
     },
   );
@@ -227,7 +231,7 @@ describe('role gate: branch fallback of pr:reply', () => {
     'github-route/AC-5: pr:reply in the $kind, cloud $remote: the owner lands it',
     ({ kind, remote }) => {
       const { dir, root } = changedBranch(kind);
-      const decision = beslis(dir, REPLY, { projectDir: root, remote });
+      const decision = verdictOf(dir, REPLY, { projectDir: root, remote });
       expect(decision.allow === true ? 'released' : 'held').toBe('held');
       expect(decision.deny.map((reason) => reason.replace(/\s+/g, ' '))).toContain(
         `pr:reply is refused here: scripts/kit/pr-log.mjs ${NO_COPY} The owner lands this PR on GitHub. ${CARD}`,

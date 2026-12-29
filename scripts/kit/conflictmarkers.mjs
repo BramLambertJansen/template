@@ -11,36 +11,36 @@ import path from 'node:path';
 /** @typedef {{ key: string, message: string }} Violation */
 
 const BEGIN = /^<{7}(?: |$)/;
-const EIND = /^>{7}(?: |$)/;
-const MIDDEN = /^(?:={7}|\|{7}(?: .*)?)$/;
+const END = /^>{7}(?: |$)/;
+const MIDDLE = /^(?:={7}|\|{7}(?: .*)?)$/;
 
 /** Bytes git also uses to recognize binary: a NUL at the start. */
-const BINAIR_PROEF = 8000;
+const BINARY_TRIAL = 8000;
 
 /**
  * Line numbers (from 1) with a conflict marker.
  * @param {string} text
  * @returns {number[]}
  */
-export function markerRegels(text) {
+export function markerLines(text) {
   /** @type {number[]} */
-  const regels = [];
-  let binnen = false;
+  const lines = [];
+  let inside = false;
   text
     .replace(/^\uFEFF/, '')
     .split(/\r?\n/)
-    .forEach((regel, index) => {
-      if (BEGIN.test(regel)) binnen = true;
-      else if (EIND.test(regel)) binnen = false;
-      else if (!(binnen && MIDDEN.test(regel))) return;
-      regels.push(index + 1);
+    .forEach((line, index) => {
+      if (BEGIN.test(line)) inside = true;
+      else if (END.test(line)) inside = false;
+      else if (!(inside && MIDDLE.test(line))) return;
+      lines.push(index + 1);
     });
-  return regels;
+  return lines;
 }
 
-/** @param {Buffer} inhoud */
-function isBinair(inhoud) {
-  return inhoud.subarray(0, BINAIR_PROEF).includes(0);
+/** @param {Buffer} content */
+function isBinary(content) {
+  return content.subarray(0, BINARY_TRIAL).includes(0);
 }
 
 /**
@@ -58,18 +58,18 @@ export function conflictMarkerViolations(root) {
     .filter(Boolean);
   return files.flatMap((file) => {
     /** @type {Buffer} */
-    let inhoud;
+    let content;
     try {
-      inhoud = readFileSync(path.join(root, file));
+      content = readFileSync(path.join(root, file));
     } catch (error) {
       // Only: deleted in the worktree but still tracked, or a directory (submodule, symlink to a directory). Every
       // other read error aborts the check instead of silently skipping the file.
       if (error instanceof Error && 'code' in error && (error.code === 'ENOENT' || error.code === 'EISDIR')) return [];
       throw error;
     }
-    if (isBinair(inhoud)) return [];
-    return markerRegels(inhoud.toString('utf8')).map((regel) => ({
-      key: `${file}:${String(regel)}`,
+    if (isBinary(content)) return [];
+    return markerLines(content.toString('utf8')).map((line) => ({
+      key: `${file}:${String(line)}`,
       message: 'conflict marker from a merge; resolve the conflict and remove the marker (lesson #495)',
     }));
   });

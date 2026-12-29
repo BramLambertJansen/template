@@ -1,10 +1,8 @@
 /**
  * The own enumerable entry `sleutel` of an object, or undefined for a non-object, null or an inherited key.
  * Shared by the scripts in scripts/kit; rails/hooks keep their own copies (the hooks loader unpacks only rails/hooks/).
- * @param {unknown} waarde @param {string} sleutel @returns {unknown}
+ * @param {unknown} value @param {string} key @returns {unknown}
  */
-export function veld(waarde, sleutel) {
-  return typeof waarde === 'object' && waarde !== null
-    ? Object.entries(waarde).find(([k]) => k === sleutel)?.[1]
-    : undefined;
+export function fieldOf(value, key) {
+  return typeof value === 'object' && value !== null ? Object.entries(value).find(([k]) => k === key)?.[1] : undefined;
 }

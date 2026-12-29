@@ -9,7 +9,7 @@ import { spawn, spawnSync } from 'node:child_process';
 import { copyFileSync, existsSync, readFileSync } from 'node:fs';
 import { parseEnv } from 'node:util';
 import { guardDatabase } from './db/database-guard.mjs';
-import { STANDAARD_POORTEN, isVrij, testBind } from './poorten.mjs';
+import { DEFAULT_PORTS, isFree, testBind } from './poorten.mjs';
 
 const ENV_FILE = '.env.local';
 
@@ -28,31 +28,31 @@ function databaseUrls() {
 
 /**
  * A port key from the env file (only a line with digits counts, like `port()` in scripts/doctor.sh).
- * @param {string} tekst
- * @param {string} sleutel
- * @param {number} terugval
+ * @param {string} text
+ * @param {string} key
+ * @param {number} fallback
  */
-function poort(tekst, sleutel, terugval) {
-  const waarden = [...tekst.matchAll(new RegExp(`^${sleutel}=([0-9]+)\\s*$`, 'gm'))].map((m) => Number(m[1]));
-  return waarden.at(-1) ?? terugval;
+function port(text, key, fallback) {
+  const values = [...text.matchAll(new RegExp(`^${key}=([0-9]+)\\s*$`, 'gm'))].map((m) => Number(m[1]));
+  return values.at(-1) ?? fallback;
 }
 
 /** Stops when API_PORT or WEB_PORT is taken: before compose, so that no half stack starts. */
-async function eisVrijePoorten() {
-  let tekst = '';
+async function requireFreePorts() {
+  let text = '';
   try {
-    tekst = readFileSync(existsSync(ENV_FILE) ? ENV_FILE : '.env.example', 'utf8');
+    text = readFileSync(existsSync(ENV_FILE) ? ENV_FILE : '.env.example', 'utf8');
   } catch {
     // not readable: the default ports
   }
-  for (const [sleutel, terugval] of /** @type {const} */ ([
+  for (const [key, fallback] of /** @type {const} */ ([
     ['API_PORT', 8787],
     ['WEB_PORT', 5173],
   ])) {
-    const nummer = poort(tekst, sleutel, terugval);
-    if (await isVrij(nummer, testBind())) continue;
+    const number = port(text, key, fallback);
+    if (await isFree(number, testBind())) continue;
     console.error(
-      `✗ port ${String(nummer)} (${sleutel}) is in use\n  → stop the other pnpm dev, or choose ports with node scripts/kit/nieuwe-app.mjs poorten`,
+      `✗ port ${String(number)} (${key}) is in use\n  → stop the other pnpm dev, or choose ports with node scripts/kit/nieuwe-app.mjs poorten`,
     );
     process.exit(1);
   }
@@ -63,15 +63,15 @@ async function eisVrijePoorten() {
  * (the stack of another app), stop before the copy: `poorten --env` takes over an existing .env.local and then
  * shifts nothing any more.
  */
-async function eisVrijeStackPoorten() {
-  for (const [sleutel, nummer] of /** @type {const} */ ([
-    ['PG_PORT', STANDAARD_POORTEN.pg],
-    ['MAIL_UI_PORT', STANDAARD_POORTEN.mailUi],
-    ['SMTP_PORT', STANDAARD_POORTEN.smtp],
+async function requireFreeStackPorts() {
+  for (const [key, number] of /** @type {const} */ ([
+    ['PG_PORT', DEFAULT_PORTS.pg],
+    ['MAIL_UI_PORT', DEFAULT_PORTS.mailUi],
+    ['SMTP_PORT', DEFAULT_PORTS.smtp],
   ])) {
-    if (await isVrij(nummer, testBind())) continue;
+    if (await isFree(number, testBind())) continue;
     console.error(
-      `✗ port ${String(nummer)} (${sleutel}) is in use and .env.local is missing\n  → choose a free set with node scripts/kit/nieuwe-app.mjs poorten --env`,
+      `✗ port ${String(number)} (${key}) is in use and .env.local is missing\n  → choose a free set with node scripts/kit/nieuwe-app.mjs poorten --env`,
     );
     process.exit(1);
   }
@@ -99,10 +99,10 @@ if (spawnSync('docker', ['info'], { stdio: 'ignore' }).status !== 0) {
   process.exit(1);
 }
 
-await eisVrijePoorten();
+await requireFreePorts();
 
 if (!existsSync(ENV_FILE)) {
-  await eisVrijeStackPoorten();
+  await requireFreeStackPorts();
   copyFileSync('.env.example', ENV_FILE);
   console.info(`${ENV_FILE} created from .env.example (local demo values).`);
 }

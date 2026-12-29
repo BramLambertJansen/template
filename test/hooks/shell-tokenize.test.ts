@@ -19,9 +19,9 @@ const NBSP = String.fromCharCode(0x00a0);
 const LS = String.fromCharCode(0x2028);
 const PS = String.fromCharCode(0x2029);
 
-type Functie = 'tokenize' | 'parseCommands' | 'tmpdirLetterlijk';
+type SqlFunction = 'tokenize' | 'parseCommands' | 'tmpdirLetterlijk';
 
-const KINDPROCES = `
+const CHILD_PROCESS = `
 const lib = await import(process.argv[1]);
 const script = process.argv[3];
 let out;
@@ -32,32 +32,32 @@ process.stdout.write(JSON.stringify(out));
 `;
 
 // A hang (timeout) or crash in the child process fails here on an assertion, with the function and the script in the message.
-function draai(functie: Functie, script: string): unknown {
-  const result = spawnSync(process.execPath, ['--input-type=module', '-e', KINDPROCES, SHELL, functie, script], {
+function run(fn: SqlFunction, script: string): unknown {
+  const result = spawnSync(process.execPath, ['--input-type=module', '-e', CHILD_PROCESS, SHELL, fn, script], {
     encoding: 'utf8',
     timeout: TIMEOUT_MS,
   });
-  const melding = `${functie}(${JSON.stringify(script)}) hangs or crashes: ${result.stderr}`;
-  expect(result.error, melding).toBeUndefined();
-  expect(result.status, melding).toBe(0);
-  const uit: unknown = JSON.parse(result.stdout);
-  return uit;
+  const message = `${fn}(${JSON.stringify(script)}) hangs or crashes: ${result.stderr}`;
+  expect(result.error, message).toBeUndefined();
+  expect(result.status, message).toBe(0);
+  const out: unknown = JSON.parse(result.stdout);
+  return out;
 }
 
-function eerste(woorden: unknown): unknown {
-  if (!Array.isArray(woorden)) return undefined;
-  const woord: unknown = woorden[0];
-  return woord;
+function first(words: unknown): unknown {
+  if (!Array.isArray(words)) return undefined;
+  const word: unknown = words[0];
+  return word;
 }
 
-function programmas(script: string): unknown[] {
-  const uit = draai('parseCommands', script);
-  if (!Array.isArray(uit)) throw new Error('parseCommands returned no list');
-  return uit.map(eerste);
+function programs(script: string): unknown[] {
+  const out = run('parseCommands', script);
+  if (!Array.isArray(out)) throw new Error('parseCommands returned no list');
+  return out.map(first);
 }
 
 // Whitespace other than space, tab and `\n`: in bash it belongs to the word.
-const ZONDER_SCHEIDING: readonly (readonly [string, string])[] = [
+const WITHOUT_SEPARATOR: readonly (readonly [string, string])[] = [
   ['\\r (CR)', '\r'],
   ['\\v (VT)', '\v'],
   ['\\f (FF)', '\f'],
@@ -65,28 +65,28 @@ const ZONDER_SCHEIDING: readonly (readonly [string, string])[] = [
   ['U+2028 (LINE SEPARATOR)', LS],
   ['U+2029 (PARAGRAPH SEPARATOR)', PS],
 ];
-const MET_SCHEIDING: readonly (readonly [string, string])[] = [
+const WITH_SEPARATOR: readonly (readonly [string, string])[] = [
   ['space', ' '],
   ['tab', '\t'],
 ];
 
 describe('tokenize: whitespace', () => {
-  test.each(ZONDER_SCHEIDING)('%s does not split words', (_naam, teken) => {
-    const uit = draai('tokenize', `ls${teken}a`);
-    expect(uit).toEqual([['word', `ls${teken}a`]]);
+  test.each(WITHOUT_SEPARATOR)('%s does not split words', (_name, char) => {
+    const out = run('tokenize', `ls${char}a`);
+    expect(out).toEqual([['word', `ls${char}a`]]);
   });
 
-  test.each(MET_SCHEIDING)('%s splits words', (_naam, teken) => {
-    const uit = draai('tokenize', `ls${teken}a`);
-    expect(uit).toEqual([
+  test.each(WITH_SEPARATOR)('%s splits words', (_name, char) => {
+    const out = run('tokenize', `ls${char}a`);
+    expect(out).toEqual([
       ['word', 'ls'],
       ['word', 'a'],
     ]);
   });
 
   test('\\n stays an op token', () => {
-    const uit = draai('tokenize', 'ls\na');
-    expect(uit).toEqual([
+    const out = run('tokenize', 'ls\na');
+    expect(out).toEqual([
       ['word', 'ls'],
       ['op', '\n'],
       ['word', 'a'],
@@ -95,25 +95,25 @@ describe('tokenize: whitespace', () => {
 });
 
 describe('parseCommands: comment and heredoc', () => {
-  test.each(ZONDER_SCHEIDING)('`#` after %s is no comment start: rm stays visible', (_naam, teken) => {
-    expect(programmas(`true${teken}#; rm -rf src`)).toContain('rm');
+  test.each(WITHOUT_SEPARATOR)('`#` after %s is no comment start: rm stays visible', (_name, char) => {
+    expect(programs(`true${char}#; rm -rf src`)).toContain('rm');
   });
 
   test('`#` after a space is a comment: no rm', () => {
-    expect(programmas('true #x; rm y')).not.toContain('rm');
+    expect(programs('true #x; rm y')).not.toContain('rm');
   });
 
   test('`#` after a tab is a comment: no rm', () => {
-    expect(programmas('true\t#x; rm y')).not.toContain('rm');
+    expect(programs('true\t#x; rm y')).not.toContain('rm');
   });
 
   test('heredoc with CRLF: the delimiter is `EOF\\r`, the command after it stays visible', () => {
-    expect(programmas('cat <<EOF\r\nbody\nEOF\r\nrm -rf src\n')).toContain('rm');
+    expect(programs('cat <<EOF\r\nbody\nEOF\r\nrm -rf src\n')).toContain('rm');
   });
 
   test('`#` in the middle of a word is no comment', () => {
-    const uit = draai('tokenize', 'echo a#b');
-    expect(uit).toEqual([
+    const out = run('tokenize', 'echo a#b');
+    expect(out).toEqual([
       ['word', 'echo'],
       ['word', 'a#b'],
     ]);
@@ -121,12 +121,12 @@ describe('parseCommands: comment and heredoc', () => {
 });
 
 describe('tmpdirLetterlijk: other whitespace', () => {
-  const letterlijk = (script: string): boolean => draai('tmpdirLetterlijk', script) === true;
+  const literal = (script: string): boolean => run('tmpdirLetterlijk', script) === true;
 
   test('`$TMPDIR` followed by `\\v` is not literal and does not hang', () => {
     expectNegativeTable({
       base: 'ls $TMPDIR',
-      check: letterlijk,
+      check: literal,
       cases: [{ name: '`\\v` after `$TMPDIR`', change: (base) => `${base}\v` }],
     });
   });
@@ -134,7 +134,7 @@ describe('tmpdirLetterlijk: other whitespace', () => {
   test('`\\v` before `$TMPDIR/a` is not literal and does not hang', () => {
     expectNegativeTable({
       base: 'ls x $TMPDIR/a',
-      check: letterlijk,
+      check: literal,
       cases: [{ name: '`\\v` instead of the space before `$TMPDIR/a`', change: (base) => base.replace('x ', 'x\v') }],
     });
   });

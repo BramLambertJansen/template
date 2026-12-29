@@ -9,8 +9,8 @@ import { payloadCwd } from './root.mjs';
 const TOOL_EVENTS = new Set(['PreToolUse', 'PermissionRequest', 'PermissionDenied', 'PostToolUse', 'PostToolUseFailure']);
 const EVENTS = new Set([...TOOL_EVENTS, 'UserPromptSubmit', 'Stop', 'SessionEnd']);
 // Only for these programs is the second word a subcommand; for others it can be a secret or a name.
-const SUBCOMMANDO = new Set(['git', 'pnpm', 'npm', 'npx', 'gh', 'mise', 'corepack', 'dbmate', 'yarn']);
-const PAD_VELD = new Map([
+const SUBCOMMAND = new Set(['git', 'pnpm', 'npm', 'npx', 'gh', 'mise', 'corepack', 'dbmate', 'yarn']);
+const PATH_FIELD = new Map([
   ['Edit', 'file_path'],
   ['Write', 'file_path'],
   ['MultiEdit', 'file_path'],
@@ -48,15 +48,15 @@ function symbolicRef(head) {
 function gitDir(root) {
   const dir = path.join(root, '.git');
   /** @type {string} */
-  let inhoud;
+  let content;
   try {
-    inhoud = readFileSync(dir, 'utf8');
+    content = readFileSync(dir, 'utf8');
   } catch (error) {
     if (error instanceof Error && 'code' in error && error.code === 'EISDIR') return dir;
     throw error;
   }
-  const verwijzing = /^gitdir: ([^\r\n]+)$/.exec(inhoud.replace(/[ \t\r\n]+$/, ''))?.[1];
-  return verwijzing === undefined ? null : path.resolve(root, verwijzing);
+  const reference = /^gitdir: ([^\r\n]+)$/.exec(content.replace(/[ \t\r\n]+$/, ''))?.[1];
+  return reference === undefined ? null : path.resolve(root, reference);
 }
 
 /** An empty sandbox mount point named `.git` is no checkout. @param {string} root */
@@ -87,8 +87,8 @@ export function repoRoot(cwd) {
 
 /** The shared git dir: `<gitdir>/commondir` if it exists (a worktree), otherwise the git dir itself. @param {string} dir */
 function commonDir(dir) {
-  const bestand = path.join(dir, 'commondir');
-  return existsSync(bestand) ? path.resolve(dir, readFileSync(bestand, 'utf8').trim()) : dir;
+  const metricsFile = path.join(dir, 'commondir');
+  return existsSync(metricsFile) ? path.resolve(dir, readFileSync(metricsFile, 'utf8').trim()) : dir;
 }
 
 /** @param {string | undefined} head */
@@ -105,35 +105,35 @@ export function branch(root) {
 }
 
 /** Bash: at most two safe words (the second only after a program from SUBCOMMANDO); `X=..` can be a secret. @param {string} command */
-export function bashSleutel(command) {
-  const [eerste = '', tweede = '', ...rest] = command.trim().split(/\s+/);
-  if (/^[A-Za-z_][A-Za-z0-9_]*=/.test(eerste)) return 'env-toewijzing';
-  if (!/^[A-Za-z0-9_][A-Za-z0-9_.-]*$/.test(eerste)) return '';
+export function bashKey(command) {
+  const [first = '', second = '', ...rest] = command.trim().split(/\s+/);
+  if (/^[A-Za-z_][A-Za-z0-9_]*=/.test(first)) return 'env-toewijzing';
+  if (!/^[A-Za-z0-9_][A-Za-z0-9_.-]*$/.test(first)) return '';
   // A trial push is no CI round: fixed label; the arguments are only read, never stored.
-  if (eerste === 'git' && tweede === 'push' && rest.some((w) => w === '--dry-run' || w === '-n')) return 'git push --dry-run';
-  return SUBCOMMANDO.has(eerste) && /^[a-z][a-z0-9:_-]*$/.test(tweede) ? `${eerste} ${tweede}` : eerste;
+  if (first === 'git' && second === 'push' && rest.some((w) => w === '--dry-run' || w === '-n')) return 'git push --dry-run';
+  return SUBCOMMAND.has(first) && /^[a-z][a-z0-9:_-]*$/.test(second) ? `${first} ${second}` : first;
 }
 
 /** Subagent: only the type (fixed lower-case letters), never prompt or description. @param {unknown} type */
-function agentSleutel(type) {
+function agentKey(type) {
   return typeof type === 'string' && /^[a-z][a-z0-9-]{0,63}$/.test(type) ? `agent ${type}` : 'agent';
 }
 
-/** Path relative to the repo root (without a repo: to cwd); outside it `buiten-repo`. @param {unknown} pad @param {string} cwd */
-function padSleutel(pad, cwd) {
-  if (typeof pad !== 'string' || pad === '') return '';
-  const rel = path.relative(repoRoot(cwd) ?? path.resolve(cwd), path.resolve(cwd, pad));
+/** Path relative to the repo root (without a repo: to cwd); outside it `buiten-repo`. @param {unknown} filePath @param {string} cwd */
+function pathKey(filePath, cwd) {
+  if (typeof filePath !== 'string' || filePath === '') return '';
+  const rel = path.relative(repoRoot(cwd) ?? path.resolve(cwd), path.resolve(cwd, filePath));
   if (rel === '..' || rel.startsWith(`..${path.sep}`) || path.isAbsolute(rel)) return 'buiten-repo';
   return rel === '' ? '.' : rel.split(path.sep).join('/');
 }
 
 /** @param {string} tool @param {Record<string, unknown>} input @param {string} cwd */
-export function sleutel(tool, input, cwd) {
+export function key(tool, input, cwd) {
   if (tool.startsWith('mcp__')) return tool;
-  if (tool === 'Bash') return bashSleutel(text(input['command']) ?? '');
-  if (tool === 'Agent' || tool === 'Task') return agentSleutel(input['subagent_type']);
-  const veld = PAD_VELD.get(tool);
-  return veld === undefined ? '' : padSleutel(input[veld], cwd);
+  if (tool === 'Bash') return bashKey(text(input['command']) ?? '');
+  if (tool === 'Agent' || tool === 'Task') return agentKey(input['subagent_type']);
+  const field = PATH_FIELD.get(tool);
+  return field === undefined ? '' : pathKey(input[field], cwd);
 }
 
 /**
@@ -147,21 +147,21 @@ function toolcalls(response) {
 }
 
 /** @param {unknown} value */
-function sessieId(value) {
+function sessionId(value) {
   return typeof value === 'string' && /^[A-Za-z0-9_-]+$/.test(value) ? value : 'onbekend';
 }
 
 /** The permission_mode as a fixed mode name (letters only); otherwise undefined and `m` is left out. @param {unknown} value */
-function modus(value) {
+function mode(value) {
   return typeof value === 'string' && /^[a-zA-Z]+$/.test(value) ? value : undefined;
 }
 
-/** The fields `{t,e,s,b,a}` that every metrics line has. @param {Record<string, unknown>} p @param {string} e @param {Date} nu */
-function basisVelden(p, e, nu) {
+/** The fields `{t,e,s,b,a}` that every metrics line has. @param {Record<string, unknown>} p @param {string} e @param {Date} now */
+function baseFields(p, e, now) {
   return {
-    t: nu.toISOString(),
+    t: now.toISOString(),
     e,
-    s: sessieId(p['session_id']),
+    s: sessionId(p['session_id']),
     b: branchFromHead(findRepo(payloadCwd(p))?.head),
     a: text(p['agent_type']) ?? 'hoofdsessie',
   };
@@ -171,14 +171,14 @@ function basisVelden(p, e, nu) {
  * A refusal of the role gate (spec refusal-rule-id): `{t,e:"Refusal",s,b,a,k,r}`, with `k` the key of the tool call from
  * the same payload and `r` the rule id (rails/hooks/lib/refusal-rules.mjs); never the reason text or content.
  * @param {unknown} payload
- * @param {string} regelId
- * @param {Date} nu
+ * @param {string} lineId
+ * @param {Date} now
  */
-export function refusalRegel(payload, regelId, nu) {
+export function refusalLine(payload, lineId, now) {
   const p = record(payload);
   const tool = text(p['tool_name']);
-  const k = tool === undefined ? '' : sleutel(tool, record(p['tool_input']), payloadCwd(payload));
-  return { ...basisVelden(p, 'Refusal', nu), k, r: regelId };
+  const k = tool === undefined ? '' : key(tool, record(p['tool_input']), payloadCwd(payload));
+  return { ...baseFields(p, 'Refusal', now), k, r: lineId };
 }
 
 /**
@@ -187,32 +187,32 @@ export function refusalRegel(payload, regelId, nu) {
  * and 0 without; numbers only, never labels, places or report text.
  * @param {unknown} payload
  * @param {{ n: number, ans: number, o: number, p: 0 | 1 }} counts
- * @param {Date} nu
+ * @param {Date} now
  */
-export function signalsLine(payload, { n, ans, o, p }, nu) {
-  return { ...basisVelden(record(payload), 'Signals', nu), n, ans, o, p };
+export function signalsLine(payload, { n, ans, o, p }, now) {
+  return { ...baseFields(record(payload), 'Signals', now), n, ans, o, p };
 }
 
 /**
  * One metrics line `{t,e,s,b,a,m,tool,id,k,tc}` (`m` only with a valid permission_mode; `tc` only for a PostToolUse of
  * Agent or Task with a valid count), or null for an event that is not measured.
  * @param {unknown} payload
- * @param {Date} nu
+ * @param {Date} now
  */
-export function regel(payload, nu) {
+export function line(payload, now) {
   const p = record(payload);
   const e = text(p['hook_event_name']);
   if (e === undefined || !EVENTS.has(e)) return null;
   const cwd = payloadCwd(payload);
-  const basis = basisVelden(p, e, nu);
-  const m = modus(p['permission_mode']);
-  if (m !== undefined) Object.assign(basis, { m });
-  if (!TOOL_EVENTS.has(e)) return basis;
+  const base = baseFields(p, e, now);
+  const m = mode(p['permission_mode']);
+  if (m !== undefined) Object.assign(base, { m });
+  if (!TOOL_EVENTS.has(e)) return base;
   const tool = text(p['tool_name']);
-  const k = tool === undefined ? '' : sleutel(tool, record(p['tool_input']), cwd);
-  const uit = { ...basis, tool, id: text(p['tool_use_id']), k };
+  const k = tool === undefined ? '' : key(tool, record(p['tool_input']), cwd);
+  const out = { ...base, tool, id: text(p['tool_use_id']), k };
   const tc = e === 'PostToolUse' && (tool === 'Agent' || tool === 'Task') ? toolcalls(p['tool_response']) : undefined;
-  return tc === undefined ? uit : { ...uit, tc };
+  return tc === undefined ? out : { ...out, tc };
 }
 
 /**
@@ -222,11 +222,11 @@ export function regel(payload, nu) {
  * @param {string} cwd
  * @param {Record<string, string | undefined>} env
  */
-export function opslagmap(cwd, env) {
-  const gelezen = envValue('metricsEnv', 'METING_DIR', env);
-  if ('error' in gelezen) return null;
-  const eigen = gelezen.value;
-  if (eigen !== undefined && eigen !== '') return eigen;
+export function storageDir(cwd, env) {
+  const parsed = envValue('metricsEnv', 'METING_DIR', env);
+  if ('error' in parsed) return null;
+  const own = parsed.value;
+  if (own !== undefined && own !== '') return own;
   const repo = findRepo(cwd);
   return repo === null ? null : path.join(commonDir(repo.dir), 'agent-meting');
 }
@@ -236,7 +236,7 @@ export function opslagmap(cwd, env) {
  * @param {unknown} payload
  * @param {Record<string, string | undefined>} env
  */
-export function bestand(payload, env) {
-  const map = opslagmap(payloadCwd(payload), env);
-  return map === null ? null : path.join(map, `${sessieId(record(payload)['session_id'])}.jsonl`);
+export function metricsFile(payload, env) {
+  const map = storageDir(payloadCwd(payload), env);
+  return map === null ? null : path.join(map, `${sessionId(record(payload)['session_id'])}.jsonl`);
 }

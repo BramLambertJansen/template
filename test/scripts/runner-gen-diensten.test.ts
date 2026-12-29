@@ -52,9 +52,9 @@ function fixture(): string {
   return dir;
 }
 
-function diensten(dir: string, doel: string): string[] {
+function services(dir: string, target: string): string[] {
   // Only fixture code and a Docker stub: no real runner override or Docker call.
-  const result = spawnSync('bash', ['scripts/runner.sh', doel, '--sta-wijzigingen-toe'], {
+  const result = spawnSync('bash', ['scripts/runner.sh', target, '--sta-wijzigingen-toe'], {
     cwd: dir,
     encoding: 'utf8',
     timeout: 30_000,
@@ -72,9 +72,9 @@ function diensten(dir: string, doel: string): string[] {
 }
 
 test('lesson #812: gen builds the SQL dump and the TypeScript schema', () => {
-  expect(diensten(fixture(), 'gen')).toStrictEqual(['gen-snapshot', 'gen-schema']);
+  expect(services(fixture(), 'gen')).toStrictEqual(['gen-snapshot', 'gen-schema']);
 });
 
 test('lesson #812: gen-volgorde builds only the SQL dump that check:snapshot compares', () => {
-  expect(diensten(fixture(), 'gen-volgorde')).toStrictEqual(['gen-snapshot']);
+  expect(services(fixture(), 'gen-volgorde')).toStrictEqual(['gen-snapshot']);
 });

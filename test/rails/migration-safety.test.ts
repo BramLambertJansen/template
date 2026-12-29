@@ -10,7 +10,7 @@ import { expected, FILE, FIRST, up, type Expected, type Kind, type Rule } from '
 // table. The first line of the statements is line 4 (`FIRST`).
 
 function check(sql: string): string[] {
-  return migrationSafetyLines([{ naam: FILE, sql }]).toSorted();
+  return migrationSafetyLines([{ name: FILE, sql }]).toSorted();
 }
 
 /** One statement that breaks `rule`, starting on the first line. */
@@ -714,8 +714,8 @@ describe('migration-safety/AC-19: files share nothing', () => {
   const B = '20300102000000_b.sql';
   const both = (first: string, second: string) =>
     migrationSafetyLines([
-      { naam: A, sql: first },
-      { naam: B, sql: second },
+      { name: A, sql: first },
+      { name: B, sql: second },
     ]).toSorted();
 
   test.each<{ name: string; first: string; second: string; errors: Expected[] }>([
@@ -910,13 +910,13 @@ test('migration-safety/AC-25: the migration of pnpm new:resource is green', asyn
     for (const file of NEEDED) cpSync(file, path.join(root, file), { recursive: true });
     mkdirSync(path.join(root, 'docs/specs'), { recursive: true });
     writeFileSync(path.join(root, 'docs/specs/invoices.md'), '---\nstatus: approved\nnamespace: invoices\n---\n');
-    const result = await plan(root, 'invoices', { rollen: ['user'], nu: new Date('2000-01-01T00:00:00Z') });
-    const migration = result.bestanden.find(({ pad }) => /^db\/migrations\/\d{14}_invoices\.sql$/.test(pad));
+    const result = await plan(root, 'invoices', { roles: ['user'], now: new Date('2000-01-01T00:00:00Z') });
+    const migration = result.files.find(({ filePath }) => /^db\/migrations\/\d{14}_invoices\.sql$/.test(filePath));
 
-    expect(migration?.inhoud).toContain('create table public.invoices');
-    expect(migration?.inhoud).toContain('create index invoices_owner_id_idx');
+    expect(migration?.content).toContain('create table public.invoices');
+    expect(migration?.content).toContain('create index invoices_owner_id_idx');
     expect(
-      migrationSafetyLines([{ naam: path.posix.basename(migration?.pad ?? ''), sql: migration?.inhoud ?? '' }]),
+      migrationSafetyLines([{ name: path.posix.basename(migration?.filePath ?? ''), sql: migration?.content ?? '' }]),
     ).toStrictEqual([]);
   } finally {
     rmSync(root, { recursive: true, force: true });
@@ -927,5 +927,5 @@ test('migration-safety/AC-26: the committed roles register migration has one err
   const name = '20261114120000_roles_register.sql';
   const sql = readFileSync(path.join('db/migrations', name), 'utf8');
 
-  expect(migrationSafetyLines([{ naam: name, sql }])).toStrictEqual(expected([['constraint', 152]], name));
+  expect(migrationSafetyLines([{ name: name, sql }])).toStrictEqual(expected([['constraint', 152]], name));
 });

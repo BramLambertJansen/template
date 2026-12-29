@@ -5,7 +5,7 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { branch as currentBranch, opslagmap, repoRoot } from '../../rails/hooks/lib/meting.mjs';
+import { branch as currentBranch, storageDir, repoRoot } from '../../rails/hooks/lib/meting.mjs';
 import { sessionFiles } from './metrics-files.mjs';
 
 /** @typedef {{ r: string, a: string, k: string }} Candidate */
@@ -117,7 +117,7 @@ function counts(refusals) {
  * lines without a session id do not count (`sessionFiles`).
  * @param {string | null} dir @param {string} branch @returns {Friction}
  */
-export function frictie(dir, branch) {
+export function frictionOf(dir, branch) {
   if (dir === null) return { refusals: 0, perRuleRole: [], candidates: [], stopRows: [] };
   const found = sessionFiles(dir).flatMap((name) => {
     const lines = readFile(path.join(dir, name), branch);
@@ -141,7 +141,7 @@ function section(title, rows, max) {
 }
 
 /** The text of at most 15 lines for the `## Retro` heading. @param {Friction} result @param {string} branch @returns {string} */
-export function frictieTekst(result, branch) {
+export function frictionText(result, branch) {
   const key = (/** @type {string} */ k) => (k === '' ? '(no key)' : k);
   const header = `frictie ${branch}: ${String(result.refusals)} gate refusals (one per reason), ${String(result.candidates.length)} candidates, ${String(result.stopRows.length)} stop rows`;
   const lines = [
@@ -208,7 +208,7 @@ function main(argv) {
     return;
   }
   const name = args.branch ?? currentBranch(repoRoot(process.cwd()));
-  process.stdout.write(frictieTekst(frictie(opslagmap(process.cwd(), process.env), name), name));
+  process.stdout.write(frictionText(frictionOf(storageDir(process.cwd(), process.env), name), name));
 }
 
 const entry = process.argv[1];

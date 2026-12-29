@@ -6,19 +6,19 @@ import path from 'node:path';
 // `git push origin HEAD`, `git commit *`) from the trusted base.
 // Data, not tests; reads the file, so that a second list in a test can never deviate from the source.
 
-function kind(waarde: unknown, sleutel: string): unknown {
-  if (typeof waarde !== 'object' || waarde === null) return undefined;
-  return Object.entries(waarde).find(([naam]) => naam === sleutel)?.[1];
+function kind(value: unknown, key: string): unknown {
+  if (typeof value !== 'object' || value === null) return undefined;
+  return Object.entries(value).find(([name]) => name === key)?.[1];
 }
 
 /** `sandbox.excludedCommands` from the text of a settings file; empty when the key is missing. */
-export function netwerkvormenUit(tekst: string): string[] {
-  const ruw: unknown = JSON.parse(tekst);
-  const lijst = kind(kind(ruw, 'sandbox'), 'excludedCommands');
-  return Array.isArray(lijst) ? lijst.filter((regel): regel is string => typeof regel === 'string') : [];
+export function networkFormsFrom(text: string): string[] {
+  const raw: unknown = JSON.parse(text);
+  const list = kind(kind(raw, 'sandbox'), 'excludedCommands');
+  return Array.isArray(list) ? list.filter((line): line is string => typeof line === 'string') : [];
 }
 
 /** The real list of this repo. */
-export function echteNetwerkvormen(): string[] {
-  return netwerkvormenUit(readFileSync(path.resolve(import.meta.dirname, '../../.claude/settings.json'), 'utf8'));
+export function realNetworkForms(): string[] {
+  return networkFormsFrom(readFileSync(path.resolve(import.meta.dirname, '../../.claude/settings.json'), 'utf8'));
 }

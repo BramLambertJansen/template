@@ -184,13 +184,13 @@ function TotpSetup({ totpURI, step }: { totpURI: string; step: CodeStep }) {
 // One notice: an ended sign-in goes first; otherwise the first that the address asks for, in a fixed order.
 function SignInCard({ ended, ...credentials }: CredentialsProps & { readonly ended: boolean }) {
   const { texts } = useAccount();
-  const { ingesteld, gewijzigd, sessie } = loginSearch.parse(useSearch({ strict: false }));
+  const { ingesteld: enrolled, gewijzigd: changed, sessie: session } = loginSearch.parse(useSearch({ strict: false }));
   const fromAddress =
-    ingesteld === true
+    enrolled === true
       ? texts.login.passwordSet
-      : gewijzigd === true
+      : changed === true
         ? texts.login.passwordChanged
-        : sessie === 'verlopen'
+        : session === 'verlopen'
           ? texts.login.sessionExpired
           : null;
   const notice = ended ? texts.login.sessionExpired : fromAddress;

@@ -9,15 +9,15 @@ import { pathToFileURL } from 'node:url';
 import ts from 'typescript';
 import { conceptOf } from '../../rails/hooks/lib/bilingual.mjs';
 
-const RECEPT = 'see docs/gouden-pad.md, section "Een tweede schil"';
+const RECIPE = 'see docs/gouden-pad.md, section "Een tweede schil"';
 const UI_DIRS = ['src/core/web/ui/', 'src/web/ui/'];
 const ROUTES = 'src/web/routes/';
-const VASTE_SCHILLEN = new Set(['SidebarShell', 'TopbarShell', 'AppShell']);
+const FIXED_SHELLS = new Set(['SidebarShell', 'TopbarShell', 'AppShell']);
 const LAYOUT_ID = /^\/_[^/]+$/;
-const EXTENSIES = ['.tsx', '.ts'];
+const EXTENSIONS = ['.tsx', '.ts'];
 
 /** @typedef {{ file: string, name: string }} Ref */
-/** @typedef {{ rel: string, sf: ts.SourceFile }} Bron */
+/** @typedef {{ rel: string, sf: ts.SourceFile }} Source */
 
 const isTest = (/** @type {string} */ rel) =>
   /\.test\.tsx?$/.test(rel) || rel.startsWith('test/') || rel.startsWith('e2e/');
@@ -25,21 +25,21 @@ const inUi = (/** @type {string} */ rel) => UI_DIRS.some((dir) => rel.startsWith
 const key = (/** @type {Ref} */ ref) => `${ref.file}#${ref.name}`;
 
 /** All .ts and .tsx files under dir (repo-relative, with /), without node_modules and the generated route tree. */
-function bestanden(/** @type {string} */ root, /** @type {string} */ dir) {
+function files(/** @type {string} */ root, /** @type {string} */ dir) {
   const abs = path.join(root, dir);
   if (!existsSync(abs)) return [];
   /** @type {string[]} */
-  const uit = [];
+  const out = [];
   for (const entry of readdirSync(abs, { withFileTypes: true })) {
     const rel = `${dir}/${entry.name}`;
-    if (entry.isDirectory() && entry.name !== 'node_modules') uit.push(...bestanden(root, rel));
-    else if (entry.isFile() && /\.tsx?$/.test(entry.name) && !entry.name.endsWith('.gen.ts')) uit.push(rel);
+    if (entry.isDirectory() && entry.name !== 'node_modules') out.push(...files(root, rel));
+    else if (entry.isFile() && /\.tsx?$/.test(entry.name) && !entry.name.endsWith('.gen.ts')) out.push(rel);
   }
-  return uit;
+  return out;
 }
 
 /** The content of a file, or null when it is not there or is no file: read and catch the error, do not look first. */
-function leesOfNull(/** @type {string} */ abs) {
+function readOrNull(/** @type {string} */ abs) {
   try {
     return readFileSync(abs, 'utf8');
   } catch {
@@ -47,17 +47,17 @@ function leesOfNull(/** @type {string} */ abs) {
   }
 }
 
-function bronnen(/** @type {string} */ root) {
+function sources(/** @type {string} */ root) {
   /** @type {Map<string, ts.SourceFile>} */
   const cache = new Map();
   /** @param {string} rel @returns {ts.SourceFile | null} */
   return (rel) => {
     const hit = cache.get(rel);
     if (hit !== undefined) return hit;
-    const tekst = leesOfNull(path.join(root, rel));
-    if (tekst === null) return null;
+    const text = readOrNull(path.join(root, rel));
+    if (text === null) return null;
     const kind = rel.endsWith('.tsx') ? ts.ScriptKind.TSX : ts.ScriptKind.TS;
-    const sf = ts.createSourceFile(rel, tekst, ts.ScriptTarget.Latest, true, kind);
+    const sf = ts.createSourceFile(rel, text, ts.ScriptTarget.Latest, true, kind);
     cache.set(rel, sf);
     return sf;
   };
@@ -72,8 +72,8 @@ function resolve(/** @type {string} */ root, /** @type {string} */ from, /** @ty
   else if (spec.startsWith('#shared/')) base = `src/shared/${spec.slice(8)}`;
   else if (spec.startsWith('.')) base = path.posix.normalize(path.posix.join(path.posix.dirname(from), spec));
   if (base === null) return null;
-  const kandidaten = [base, ...EXTENSIES.map((ext) => base + ext), ...EXTENSIES.map((ext) => `${base}/index${ext}`)];
-  return kandidaten.find((rel) => existsSync(path.join(root, rel)) && statSync(path.join(root, rel)).isFile()) ?? null;
+  const candidates = [base, ...EXTENSIONS.map((ext) => base + ext), ...EXTENSIONS.map((ext) => `${base}/index${ext}`)];
+  return candidates.find((rel) => existsSync(path.join(root, rel)) && statSync(path.join(root, rel)).isFile()) ?? null;
 }
 
 /** Local name → { specifier, imported name } for every named import. */
@@ -95,7 +95,7 @@ function imports(/** @type {ts.SourceFile} */ sf) {
 }
 
 /** Top-level components: name → node (function or the initializer of a const). */
-function componenten(/** @type {ts.SourceFile} */ sf) {
+function components(/** @type {ts.SourceFile} */ sf) {
   /** @type {Map<string, ts.Node>} */
   const map = new Map();
   for (const stmt of sf.statements) {
@@ -109,23 +109,23 @@ function componenten(/** @type {ts.SourceFile} */ sf) {
 }
 
 /** Names that a node renders as a JSX tag or as the first argument of createElement. */
-function gerenderd(/** @type {ts.Node} */ node) {
+function rendered(/** @type {ts.Node} */ node) {
   /** @type {Set<string>} */
-  const namen = new Set();
+  const names = new Set();
   const loop = (/** @type {ts.Node} */ n) => {
     if ((ts.isJsxOpeningElement(n) || ts.isJsxSelfClosingElement(n)) && ts.isIdentifier(n.tagName))
-      namen.add(n.tagName.text);
+      names.add(n.tagName.text);
     if (
       ts.isCallExpression(n) &&
       n.arguments[0] !== undefined &&
       ts.isIdentifier(n.arguments[0]) &&
       (n.expression.getText() === 'createElement' || n.expression.getText().endsWith('.createElement'))
     )
-      namen.add(n.arguments[0].text);
+      names.add(n.arguments[0].text);
     ts.forEachChild(n, loop);
   };
   loop(node);
-  return namen;
+  return names;
 }
 
 /**
@@ -133,7 +133,7 @@ function gerenderd(/** @type {ts.Node} */ node) {
  * (export { A as B } from …). Null when the file does not bring in the name that way.
  * @returns {{ spec: string, name: string } | null}
  */
-function bron(/** @type {ts.SourceFile} */ sf, /** @type {string} */ name) {
+function source(/** @type {ts.SourceFile} */ sf, /** @type {string} */ name) {
   const imp = imports(sf).get(name);
   if (imp !== undefined) return imp;
   for (const stmt of sf.statements) {
@@ -152,45 +152,45 @@ function bron(/** @type {ts.SourceFile} */ sf, /** @type {string} */ name) {
  * Null when it lies outside the repo.
  * @returns {Ref | null}
  */
-function herkomst(/** @type {Ctx} */ ctx, /** @type {Ref} */ ref, depth = 0) {
-  const sf = ctx.bron(ref.file);
+function origin(/** @type {Ctx} */ ctx, /** @type {Ref} */ ref, depth = 0) {
+  const sf = ctx.source(ref.file);
   if (sf === null || depth > 5) return null;
-  if (componenten(sf).has(ref.name)) return ref;
-  const via = bron(sf, ref.name);
-  const doel = via === null ? null : resolve(ctx.root, ref.file, via.spec);
-  return via === null || doel === null ? null : herkomst(ctx, { file: doel, name: via.name }, depth + 1);
+  if (components(sf).has(ref.name)) return ref;
+  const via = source(sf, ref.name);
+  const target = via === null ? null : resolve(ctx.root, ref.file, via.spec);
+  return via === null || target === null ? null : origin(ctx, { file: target, name: via.name }, depth + 1);
 }
 
-/** @typedef {{ refs: Set<string>, namen: Set<string> }} Register */
-/** @typedef {{ root: string, bron: (rel: string) => ts.SourceFile | null, register: Register }} Ctx */
+/** @typedef {{ refs: Set<string>, names: Set<string> }} Register */
+/** @typedef {{ root: string, source: (rel: string) => ts.SourceFile | null, register: Register }} Ctx */
 
 /** Is name in file (after resolving) ShellFrame? */
 function isFrame(/** @type {Ctx} */ ctx, /** @type {string} */ file, /** @type {string} */ name) {
   if (name === 'ShellFrame') return true;
-  const sf = ctx.bron(file);
+  const sf = ctx.source(file);
   return sf !== null && imports(sf).get(name)?.name === 'ShellFrame';
 }
 
 /** Rule 1 and the candidates: components in the UI directories that render ShellFrame. */
-function frameSchillen(/** @type {Ctx} */ ctx, /** @type {string[]} */ src) {
+function frameShells(/** @type {Ctx} */ ctx, /** @type {string[]} */ src) {
   /** @type {Ref[]} */
-  const uit = [];
+  const out = [];
   for (const file of src.filter((rel) => inUi(rel) && !isTest(rel))) {
-    const sf = ctx.bron(file);
+    const sf = ctx.source(file);
     if (sf === null) continue;
-    for (const [name, node] of componenten(sf)) {
-      if ([...gerenderd(node)].some((tag) => isFrame(ctx, file, tag))) uit.push({ file, name });
+    for (const [name, node] of components(sf)) {
+      if ([...rendered(node)].some((tag) => isFrame(ctx, file, tag))) out.push({ file, name });
     }
   }
-  return uit;
+  return out;
 }
 
 /** The shells on which a test file runs shellContract(, resolved to their file. */
 function suites(/** @type {Ctx} */ ctx, /** @type {string[]} */ tests) {
   /** @type {Set<string>} */
-  const uit = new Set();
+  const out = new Set();
   for (const file of tests) {
-    const sf = ctx.bron(file);
+    const sf = ctx.source(file);
     if (sf === null) continue;
     const loop = (/** @type {ts.Node} */ n) => {
       if (
@@ -200,14 +200,14 @@ function suites(/** @type {Ctx} */ ctx, /** @type {string[]} */ tests) {
         n.arguments[0] !== undefined &&
         ts.isIdentifier(n.arguments[0])
       ) {
-        const ref = imports(sf).has(n.arguments[0].text) ? herkomst(ctx, { file, name: n.arguments[0].text }) : null;
-        if (ref !== null) uit.add(key(ref));
+        const ref = imports(sf).has(n.arguments[0].text) ? origin(ctx, { file, name: n.arguments[0].text }) : null;
+        if (ref !== null) out.add(key(ref));
       }
       ts.forEachChild(n, loop);
     };
     loop(sf);
   }
-  return uit;
+  return out;
 }
 
 /**
@@ -248,76 +248,76 @@ function fileRoute(/** @type {ts.SourceFile} */ sf) {
  * be resolved to a file in the repo counts by name.
  * @param {Ctx} ctx @param {Ref} ref @param {number} [depth] @returns {boolean}
  */
-function rendertSchil(ctx, ref, depth = 0) {
+function rendersShell(ctx, ref, depth = 0) {
   const { register } = ctx;
   // A fixed shell counts only from core, so a local function with the same name does not count.
-  if (VASTE_SCHILLEN.has(ref.name) && ref.file.startsWith('src/core/web/ui/')) return true;
+  if (FIXED_SHELLS.has(ref.name) && ref.file.startsWith('src/core/web/ui/')) return true;
   if (register.refs.has(key(ref))) return true;
-  const sf = ctx.bron(ref.file);
-  const node = sf === null || depth > 1 ? undefined : componenten(sf).get(ref.name);
+  const sf = ctx.source(ref.file);
+  const node = sf === null || depth > 1 ? undefined : components(sf).get(ref.name);
   if (node === undefined) return false;
-  return [...gerenderd(node)].some((/** @type {string} */ tag) => /** @returns {boolean} */ {
-    const doel = herkomst(ctx, { file: ref.file, name: tag });
-    if (doel === null) return VASTE_SCHILLEN.has(tag) || register.namen.has(tag);
-    return rendertSchil(ctx, doel, depth + 1);
+  return [...rendered(node)].some((/** @type {string} */ tag) => /** @returns {boolean} */ {
+    const target = origin(ctx, { file: ref.file, name: tag });
+    if (target === null) return FIXED_SHELLS.has(tag) || register.names.has(tag);
+    return rendersShell(ctx, target, depth + 1);
   });
 }
 
 /** Rule 1: a shell on ShellFrame without a suite. Fills the registry with the shells that do have a suite. */
-function schilFouten(/** @type {Ctx} */ ctx, /** @type {string[]} */ src) {
-  const getoetst = suites(ctx, [...src.filter(isTest), ...bestanden(ctx.root, 'test')]);
+function shellErrors(/** @type {Ctx} */ ctx, /** @type {string[]} */ src) {
+  const checked = suites(ctx, [...src.filter(isTest), ...files(ctx.root, 'test')]);
   /** @type {string[]} */
-  const fouten = [];
-  for (const schil of frameSchillen(ctx, src)) {
-    if (getoetst.has(key(schil))) {
-      ctx.register.refs.add(key(schil));
-      ctx.register.namen.add(schil.name);
+  const errors = [];
+  for (const shell of frameShells(ctx, src)) {
+    if (checked.has(key(shell))) {
+      ctx.register.refs.add(key(shell));
+      ctx.register.names.add(shell.name);
     } else
-      fouten.push(
-        `${schil.file}: ${schil.name} renders ShellFrame without a test with shellContract(${schil.name}, …); ${RECEPT}`,
+      errors.push(
+        `${shell.file}: ${shell.name} renders ShellFrame without a test with shellContract(${shell.name}, …); ${RECIPE}`,
       );
   }
-  return fouten;
+  return errors;
 }
 
 /** Rule 2: a layout route (/_<naam>) whose component renders no registered shell. */
-function layoutrouteFouten(/** @type {Ctx} */ ctx, /** @type {string[]} */ src) {
+function layoutRouteErrors(/** @type {Ctx} */ ctx, /** @type {string[]} */ src) {
   /** @type {string[]} */
-  const fouten = [];
+  const errors = [];
   for (const file of src.filter((rel) => rel.startsWith(ROUTES) && !isTest(rel))) {
-    const sf = ctx.bron(file);
+    const sf = ctx.source(file);
     const route = sf === null ? null : fileRoute(sf);
     if (route === null || !LAYOUT_ID.test(route.id)) continue;
     const name = route.component;
-    const ref = name === null ? null : (herkomst(ctx, { file, name }) ?? { file, name });
-    if (ref === null || !rendertSchil(ctx, ref))
-      fouten.push(
-        `${file}: layout route ${route.id} renders no registered shell (SidebarShell, TopbarShell or an own shell with shellContract); ${RECEPT}`,
+    const ref = name === null ? null : (origin(ctx, { file, name }) ?? { file, name });
+    if (ref === null || !rendersShell(ctx, ref))
+      errors.push(
+        `${file}: layout route ${route.id} renders no registered shell (SidebarShell, TopbarShell or an own shell with shellContract); ${RECIPE}`,
       );
   }
-  return fouten;
+  return errors;
 }
 
 /** Rule 3: ShellFrame rendered outside the UI directories and test files. */
-function frameBuitenUiFouten(/** @type {Ctx} */ ctx, /** @type {string[]} */ src) {
+function frameOutsideUiErrors(/** @type {Ctx} */ ctx, /** @type {string[]} */ src) {
   return src
     .filter((rel) => !inUi(rel) && !isTest(rel))
     .filter((file) => {
-      const sf = ctx.bron(file);
-      return sf !== null && [...gerenderd(sf)].some((tag) => isFrame(ctx, file, tag));
+      const sf = ctx.source(file);
+      return sf !== null && [...rendered(sf)].some((tag) => isFrame(ctx, file, tag));
     })
-    .map((file) => `${file}: renders ShellFrame outside a shell in src/core/web/ui/ or src/web/ui/; ${RECEPT}`);
+    .map((file) => `${file}: renders ShellFrame outside a shell in src/core/web/ui/ or src/web/ui/; ${RECIPE}`);
 }
 
 /** @param {string} [root] @returns {string[]} */
-export function schillenFouten(root = '.') {
+export function shellsErrors(root = '.') {
   /** @type {Ctx} */
-  const ctx = { root, bron: bronnen(root), register: { refs: new Set(), namen: new Set() } };
-  const src = bestanden(root, 'src');
-  return [...schilFouten(ctx, src), ...layoutrouteFouten(ctx, src), ...frameBuitenUiFouten(ctx, src)];
+  const ctx = { root, source: sources(root), register: { refs: new Set(), names: new Set() } };
+  const src = files(root, 'src');
+  return [...shellErrors(ctx, src), ...layoutRouteErrors(ctx, src), ...frameOutsideUiErrors(ctx, src)];
 }
 
-const VERWIJZINGEN = [
+const REFERENCES = [
   'ShellFrame',
   'shellContract',
   'src/shared/permissions.ts',
@@ -326,78 +326,78 @@ const VERWIJZINGEN = [
   'e2e/shell.spec.ts',
   'src/web/features/layout/twee-schillen.test.tsx',
 ];
-const PAD = /^(src|e2e|test|docs|\.claude)\//;
+const PATH = /^(src|e2e|test|docs|\.claude)\//;
 const SKILL = '.claude/skills/new-screen/SKILL.md';
 
 /** A path without a line suffix (`pad:12` or `pad:12-20`); without a regex with backtracking. */
-function zonderRegel(/** @type {string} */ tekst) {
-  const dubbelepunt = tekst.lastIndexOf(':');
-  if (dubbelepunt === -1) return tekst;
-  const [van, tot, ...rest] = tekst.slice(dubbelepunt + 1).split('-');
-  const getal = (/** @type {string | undefined} */ deel) =>
-    deel !== undefined && deel !== '' && [...deel].every((teken) => teken >= '0' && teken <= '9');
-  const regel = rest.length === 0 && getal(van) && (tot === undefined || getal(tot));
-  return regel ? tekst.slice(0, dubbelepunt) : tekst;
+function withoutEntry(/** @type {string} */ text) {
+  const colon = text.lastIndexOf(':');
+  if (colon === -1) return text;
+  const [from, until, ...rest] = text.slice(colon + 1).split('-');
+  const number = (/** @type {string | undefined} */ part) =>
+    part !== undefined && part !== '' && [...part].every((char) => char >= '0' && char <= '9');
+  const line = rest.length === 0 && number(from) && (until === undefined || number(until));
+  return line ? text.slice(0, colon) : text;
 }
 
 // The section heading in Dutch or English from the shared word table (spec english-conversion-expand, deel J).
-const SECTIEKOPPEN = conceptOf('shellHeading')
+const SECTION_HEADINGS = conceptOf('shellHeading')
   .pairs.flat()
-  .map((woord) => `## ${woord}`);
+  .map((word) => `## ${word}`);
 
 /**
  * The text of the section "## Een tweede schil" (or "## A second shell") up to the next level-2 heading, or null. Both
  * headings at once is an error (D23).
- * @param {string} tekst @returns {string | null | { beide: string[] }}
+ * @param {string} text @returns {string | null | { both: string[] }}
  */
-function sectie(tekst) {
-  const regels = tekst.split('\n');
-  const gevonden = SECTIEKOPPEN.filter((kop) => regels.some((regel) => regel.trim() === kop));
-  if (gevonden.length > 1) return { beide: gevonden };
-  const start = regels.findIndex((regel) => SECTIEKOPPEN.includes(regel.trim()));
+function section(text) {
+  const lines = text.split('\n');
+  const found = SECTION_HEADINGS.filter((heading) => lines.some((line) => line.trim() === heading));
+  if (found.length > 1) return { both: found };
+  const start = lines.findIndex((line) => SECTION_HEADINGS.includes(line.trim()));
   if (start === -1) return null;
-  const rest = regels.slice(start + 1);
-  const eind = rest.findIndex((regel) => regel.startsWith('## '));
-  return (eind === -1 ? rest : rest.slice(0, eind)).join('\n');
+  const rest = lines.slice(start + 1);
+  const end = rest.findIndex((line) => line.startsWith('## '));
+  return (end === -1 ? rest : rest.slice(0, end)).join('\n');
 }
 
 /** @param {string} [root] @returns {string[]} */
-export function receptFouten(root = '.') {
-  const lees = (/** @type {string} */ rel) => leesOfNull(path.join(root, rel)) ?? '';
-  const tekst = sectie(lees('docs/gouden-pad.md'));
+export function recipeErrors(root = '.') {
+  const read = (/** @type {string} */ rel) => readOrNull(path.join(root, rel)) ?? '';
+  const text = section(read('docs/gouden-pad.md'));
   /** @type {string[]} */
-  const fouten = [];
-  if (tekst === null) fouten.push('docs/gouden-pad.md: section "## Een tweede schil" is missing');
-  else if (typeof tekst !== 'string')
-    fouten.push(`docs/gouden-pad.md: heading "${SECTIEKOPPEN.join('" and "')}" both present`);
+  const errors = [];
+  if (text === null) errors.push('docs/gouden-pad.md: section "## Een tweede schil" is missing');
+  else if (typeof text !== 'string')
+    errors.push(`docs/gouden-pad.md: heading "${SECTION_HEADINGS.join('" and "')}" both present`);
   else {
-    for (const verwijzing of VERWIJZINGEN) {
-      if (!tekst.includes(verwijzing))
-        fouten.push(`docs/gouden-pad.md, section "Een tweede schil": does not name \`${verwijzing}\``);
+    for (const reference of REFERENCES) {
+      if (!text.includes(reference))
+        errors.push(`docs/gouden-pad.md, section "Een tweede schil": does not name \`${reference}\``);
     }
-    for (const [, inhoud] of tekst.matchAll(/`([^`]+)`/g)) {
-      const pad = zonderRegel(inhoud ?? '');
-      if (!PAD.test(pad) || pad.includes('<')) continue;
-      if (!existsSync(path.join(root, pad)))
-        fouten.push(`docs/gouden-pad.md, section "Een tweede schil": path \`${pad}\` does not exist`);
+    for (const [, content] of text.matchAll(/`([^`]+)`/g)) {
+      const filePath = withoutEntry(content ?? '');
+      if (!PATH.test(filePath) || filePath.includes('<')) continue;
+      if (!existsSync(path.join(root, filePath)))
+        errors.push(`docs/gouden-pad.md, section "Een tweede schil": path \`${filePath}\` does not exist`);
     }
   }
-  const skill = lees(SKILL);
-  if (!skill.includes('docs/gouden-pad.md')) fouten.push(`${SKILL}: does not point to "docs/gouden-pad.md"`);
+  const skill = read(SKILL);
+  if (!skill.includes('docs/gouden-pad.md')) errors.push(`${SKILL}: does not point to "docs/gouden-pad.md"`);
   // The section name in Dutch or English, as the heading itself (spec english-conversion-expand, AC-43); a pointer that
   // names both passes, because it is no heading.
   if (
     !conceptOf('shellHeading')
       .pairs.flat()
-      .some((naam) => skill.includes(naam))
+      .some((name) => skill.includes(name))
   )
-    fouten.push(`${SKILL}: does not point to "Een tweede schil"`);
-  return fouten;
+    errors.push(`${SKILL}: does not point to "Een tweede schil"`);
+  return errors;
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
-  const fouten = [...schillenFouten(), ...receptFouten()];
-  for (const fout of fouten) console.error(fout);
-  if (fouten.length > 0) process.exit(1);
+  const errors = [...shellsErrors(), ...recipeErrors()];
+  for (const error of errors) console.error(error);
+  if (errors.length > 0) process.exit(1);
   console.log('check:schillen: every shell tested, every layout route with a shell, recipe complete');
 }

@@ -2,10 +2,10 @@ import path from 'node:path';
 import ts from 'typescript';
 
 export interface UiComponent {
-  readonly naam: string;
-  readonly bron: string;
-  readonly publiek: boolean;
-  readonly varianten: Readonly<Record<string, readonly string[]>>;
+  readonly name: string;
+  readonly source: string;
+  readonly isPublic: boolean;
+  readonly variants: Readonly<Record<string, readonly string[]>>;
   readonly symbol: ts.Symbol;
   readonly declaration: ts.Declaration;
 }
@@ -171,7 +171,7 @@ function discover({
     for (const declaration of declarations) {
       const candidate = componentCandidate(declaration, { checker, file });
       if (candidate === undefined) continue;
-      result.push(...componentTree(candidate, { root, checker, file, publiek: exports.has(candidate.symbol) }));
+      result.push(...componentTree(candidate, { root, checker, file, isPublic: exports.has(candidate.symbol) }));
     }
   }
   return result;
@@ -190,7 +190,7 @@ function componentTree(
     root: string;
     checker: ts.TypeChecker;
     file: ts.SourceFile;
-    publiek: boolean;
+    isPublic: boolean;
     ancestors?: ReadonlySet<ts.Symbol>;
   },
 ): UiComponent[] {
@@ -207,10 +207,10 @@ function componentTree(
   const current: UiComponent[] = own
     ? [
         {
-          naam: name,
-          bron: relativeFile(context.root, context.file.fileName),
-          publiek: context.publiek,
-          varianten: variants({ root: context.root, checker: context.checker, declaration: node, type }),
+          name: name,
+          source: relativeFile(context.root, context.file.fileName),
+          isPublic: context.isPublic,
+          variants: variants({ root: context.root, checker: context.checker, declaration: node, type }),
           symbol,
           declaration: node,
         },

@@ -16,8 +16,8 @@ import { expectAbsent } from '../support/absence.ts';
 // Note: the assertion that pnpm writes its cache under `--cache-dir` depends on an internal pnpm file name
 // (`lockfile-verified.jsonl`, measured with pnpm 11.28.5 and 12.21.0). If that test is red after a pnpm bump, first
 // check whether that file name still holds before you suspect the implementation or the script.
-const MODULE_PAD = '../../scripts/kit/worktree-install.mjs';
-const mod: unknown = await import(MODULE_PAD);
+const MODULE_PATH = '../../scripts/kit/worktree-install.mjs';
+const mod: unknown = await import(MODULE_PATH);
 const PNPM = process.env['npm_execpath'] ?? 'pnpm';
 const TIMEOUT = 20_000;
 // Up to three pnpm calls per test (version, lockfile, install), each with `TIMEOUT`; vitest.config sets testTimeout to
@@ -29,38 +29,38 @@ afterEach(() => {
   for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true });
 });
 
-function veld(raw: unknown): Record<string, unknown> {
+function field(raw: unknown): Record<string, unknown> {
   if (typeof raw !== 'object' || raw === null) throw new Error('object verwacht');
   return Object.fromEntries(Object.entries(raw));
 }
 
-function commando(tmp: string): { args: string[]; env: Record<string, string> } {
+function command(tmp: string): { args: string[]; env: Record<string, string> } {
   const f: unknown = typeof mod === 'object' && mod !== null ? Reflect.get(mod, 'worktreeInstallCommando') : undefined;
   expect(typeof f, 'export worktreeInstallCommando').toBe('function');
   if (typeof f !== 'function') return { args: [], env: {} };
-  const raw = veld(Reflect.apply(f, mod, [tmp]));
+  const raw = field(Reflect.apply(f, mod, [tmp]));
   const args = Array.isArray(raw['args']) ? raw['args'].filter((a): a is string => typeof a === 'string') : [];
   const env = Object.fromEntries(
-    Object.entries(veld(raw['env'])).flatMap(([k, v]) => (typeof v === 'string' ? [[k, v]] : [])),
+    Object.entries(field(raw['env'])).flatMap(([k, v]) => (typeof v === 'string' ? [[k, v]] : [])),
   );
   return { args, env };
 }
 
 // Absolute path from the caller's environment; empty or relative counts as unset.
-function absoluut(naam: string): string | undefined {
-  const waarde = process.env[naam];
-  return waarde !== undefined && path.isAbsolute(waarde) ? waarde : undefined;
+function absolute(name: string): string | undefined {
+  const value = process.env[name];
+  return value !== undefined && path.isAbsolute(value) ? value : undefined;
 }
 
 // MISE_* directories with their original value (from the caller, otherwise derived from the original XDG_* or HOME),
 // because in the test XDG_* points to tmp and HOME to an empty directory; this keeps any mise shim reachable.
-function miseMappen(): Record<string, string> {
-  const thuis = absoluut('HOME') ?? userInfo().homedir;
+function miseDirs(): Record<string, string> {
+  const home = absolute('HOME') ?? userInfo().homedir;
   return {
     MISE_DATA_DIR:
-      absoluut('MISE_DATA_DIR') ?? path.join(absoluut('XDG_DATA_HOME') ?? path.join(thuis, '.local/share'), 'mise'),
+      absolute('MISE_DATA_DIR') ?? path.join(absolute('XDG_DATA_HOME') ?? path.join(home, '.local/share'), 'mise'),
     MISE_STATE_DIR:
-      absoluut('MISE_STATE_DIR') ?? path.join(absoluut('XDG_STATE_HOME') ?? path.join(thuis, '.local/state'), 'mise'),
+      absolute('MISE_STATE_DIR') ?? path.join(absolute('XDG_STATE_HOME') ?? path.join(home, '.local/state'), 'mise'),
   };
 }
 
@@ -68,12 +68,12 @@ function miseMappen(): Record<string, string> {
 // CLAUDE_CODE_REMOTE (cloud-werkmap-herstel: that variable puts the install in cloud mode) and without CI (that would
 // make --frozen-lockfile implicit). Then: an unreachable registry and no update notifier, so nothing touches the
 // network.
-function basisEnv(): Record<string, string> {
-  const schoon = Object.entries(process.env).flatMap(([k, v]): [string, string][] =>
+function baseEnv(): Record<string, string> {
+  const clean = Object.entries(process.env).flatMap(([k, v]): [string, string][] =>
     v === undefined || /^((npm|pnpm)_config_|NODE_OPTIONS$|CI$|CLAUDE_CODE_REMOTE$)/i.test(k) ? [] : [[k, v]],
   );
   return {
-    ...Object.fromEntries(schoon),
+    ...Object.fromEntries(clean),
     npm_config_registry: 'http://127.0.0.1:9/',
     pnpm_config_registry: 'http://127.0.0.1:9/',
     npm_config_update_notifier: 'false',
@@ -86,8 +86,8 @@ function pnpm(cwd: string, args: string[], env: Record<string, string>) {
 }
 
 // Error message for a failed pnpm: the start error (missing binary, timeout) is in it too.
-function uitvoer(r: SpawnSyncReturns<string>): string {
-  return [r.error?.message, r.stdout, r.stderr].filter((deel) => deel !== undefined && deel !== '').join('\n');
+function output(r: SpawnSyncReturns<string>): string {
+  return [r.error?.message, r.stdout, r.stderr].filter((part) => part !== undefined && part !== '').join('\n');
 }
 
 // The fixture has no packageManager pin: a different pin makes pnpm switch version and download, and pnpm 12 fetches
@@ -95,7 +95,7 @@ function uitvoer(r: SpawnSyncReturns<string>): string {
 // without network, measured with 12.21.0). But first check that the found pnpm starts.
 function pnpmStart(cwd: string, env: Record<string, string>): void {
   const r = pnpm(cwd, ['--version'], env);
-  expect(r.status, uitvoer(r)).toBe(0);
+  expect(r.status, output(r)).toBe(0);
 }
 
 function tmp(prefix: string): string {
@@ -110,17 +110,17 @@ function fixture() {
   const base = tmp('wti-real-pnpm-');
   const dir = path.join(base, 'project');
   const dependency = path.join(base, 'dependency');
-  const eigen = path.join(base, 'own');
+  const own = path.join(base, 'own');
   const home = path.join(base, 'home');
-  for (const map of [dir, dependency, eigen, home]) mkdirSync(map);
+  for (const map of [dir, dependency, own, home]) mkdirSync(map);
   writeFileSync(path.join(dependency, 'package.json'), JSON.stringify({ name: 'local', version: '1.0.0' }));
-  const { args, env } = commando(eigen);
+  const { args, env } = command(own);
   // The MISE_* directories are derived before HOME is replaced. HOME points to an empty directory: if pnpm still leaks
   // to the home besides XDG_*, --store-dir and --cache-dir, you see it there.
-  const uitvoerEnv = { ...basisEnv(), ...miseMappen(), HOME: home, ...env };
+  const outputEnv = { ...baseEnv(), ...miseDirs(), HOME: home, ...env };
   // The script itself creates the runtime directory (store lock of pnpm 12) before pnpm starts; so here too.
   if (env['XDG_RUNTIME_DIR'] !== undefined) mkdirSync(env['XDG_RUNTIME_DIR'], { recursive: true, mode: 0o700 });
-  pnpmStart(eigen, uitvoerEnv);
+  pnpmStart(own, outputEnv);
   writeFileSync(
     path.join(dir, 'package.json'),
     JSON.stringify({
@@ -132,12 +132,12 @@ function fixture() {
   );
   const lock = pnpm(
     dir,
-    ['install', '--lockfile-only', '--offline', `--store-dir=${path.join(eigen, 'store')}`],
-    uitvoerEnv,
+    ['install', '--lockfile-only', '--offline', `--store-dir=${path.join(own, 'store')}`],
+    outputEnv,
   );
-  expect(lock.status, uitvoer(lock)).toBe(0);
+  expect(lock.status, output(lock)).toBe(0);
   expect(existsSync(path.join(dir, 'pnpm-lock.yaml'))).toBe(true);
-  return { dir, eigen, home, args, env: uitvoerEnv };
+  return { dir, own, home, args, env: outputEnv };
 }
 
 describe('worktreeInstallCommando against the real pnpm', () => {
@@ -145,21 +145,21 @@ describe('worktreeInstallCommando against the real pnpm', () => {
     'the args and env of the script are accepted by real pnpm; store under the own tmp directory, home stays empty',
     { timeout: TEST_TIMEOUT },
     () => {
-      const { dir, eigen, home, args, env } = fixture();
+      const { dir, own, home, args, env } = fixture();
       expect(args).toContain('--frozen-lockfile');
 
       const r = pnpm(dir, args, env);
 
-      expect(r.error, uitvoer(r)).toBeUndefined();
+      expect(r.error, output(r)).toBeUndefined();
       expectAbsent(r.stderr, /Unknown option/, {
         recognizes: ["[ERROR] Unknown option: 'state-dir'", 'ERR_PNPM_UNKNOWN_OPTION: Unknown option: state-dir'],
         allows: ['Lockfile is up to date, resolution step is skipped'],
       });
-      expect(r.status, uitvoer(r)).toBe(0);
+      expect(r.status, output(r)).toBe(0);
       expect(existsSync(path.join(dir, 'node_modules/local/package.json'))).toBe(true);
       // Checked: the store (via --store-dir) is under the own directory and filled, and the fake home stays empty.
-      expect(existsSync(path.join(eigen, 'store')), 'store under tmp').toBe(true);
-      expect(readdirSync(path.join(eigen, 'store')).length).toBeGreaterThan(0);
+      expect(existsSync(path.join(own, 'store')), 'store under tmp').toBe(true);
+      expect(readdirSync(path.join(own, 'store')).length).toBeGreaterThan(0);
       expect(readdirSync(home), 'nothing in the home of the user').toStrictEqual([]);
       // Measured with pnpm 11.28.5: even a frozen install with only a `file:` dependency writes a
       // `lockfile-verified.jsonl` in the cache directory (the path from `--cache-dir`); that is the only thing this
@@ -167,7 +167,7 @@ describe('worktreeInstallCommando against the real pnpm', () => {
       const cacheDir = args.find((a) => a.startsWith('--cache-dir='))?.slice('--cache-dir='.length);
       expect(cacheDir, '--cache-dir in the args of the script').toBeDefined();
       expect(
-        path.relative(eigen, path.resolve(cacheDir ?? '')).startsWith('..'),
+        path.relative(own, path.resolve(cacheDir ?? '')).startsWith('..'),
         'cache-dir under the own tmp directory',
       ).toBe(false);
       expect(
@@ -182,17 +182,17 @@ describe('contract of real pnpm (guards that the test itself stays credible)', (
   // Measured with pnpm 11.28.2, 11.28.5 and 12.21.0: `install` accepts --cache-dir (exit 0), although it is not in the
   // help.
   test('accepts --cache-dir as install option and writes its cache there', { timeout: TEST_TIMEOUT }, () => {
-    const { dir, eigen, env } = fixture();
-    const cache = path.join(eigen, 'trial-cache');
+    const { dir, own, env } = fixture();
+    const cache = path.join(own, 'trial-cache');
 
     const r = pnpm(dir, ['install', '--frozen-lockfile', `--cache-dir=${cache}`], env);
 
-    expect(r.error, uitvoer(r)).toBeUndefined();
+    expect(r.error, output(r)).toBeUndefined();
     expectAbsent(r.stderr, /Unknown option/, {
       recognizes: ["[ERROR] Unknown option: 'cache-dir'"],
       allows: ['Lockfile is up to date, resolution step is skipped'],
     });
-    expect(r.status, uitvoer(r)).toBe(0);
+    expect(r.status, output(r)).toBe(0);
     expect(existsSync(path.join(cache, 'lockfile-verified.jsonl'))).toBe(true);
   });
 
@@ -200,12 +200,12 @@ describe('contract of real pnpm (guards that the test itself stays credible)', (
   // contract now tests a truly unknown option. pnpm 11 reported `Unknown option` (exit 1), pnpm 12
   // `unexpected argument` (exit 2); the fake pnpm in worktree-install.test.ts refuses likewise with a non-zero exit.
   test('refuses an unknown install option with an error message and non-zero exit', { timeout: TEST_TIMEOUT }, () => {
-    const { dir, eigen, env } = fixture();
+    const { dir, own, env } = fixture();
 
-    const r = pnpm(dir, ['install', '--frozen-lockfile', `--no-such-pnpm-option=${path.join(eigen, 'x')}`], env);
+    const r = pnpm(dir, ['install', '--frozen-lockfile', `--no-such-pnpm-option=${path.join(own, 'x')}`], env);
 
-    expect(r.error, uitvoer(r)).toBeUndefined();
-    expect(r.status, uitvoer(r)).not.toBe(0);
+    expect(r.error, output(r)).toBeUndefined();
+    expect(r.status, output(r)).not.toBe(0);
     expect(r.stderr).toMatch(/Unknown option|unexpected argument/);
   });
 });

@@ -66,7 +66,7 @@ function runAll(block: string): Outcome[] {
   ].join('\n');
   try {
     // A fragment from ci.yml: in the cage (ADR 0072).
-    const result = inKooi(loop, { werkmap: dir });
+    const result = inKooi(loop, { worktree: dir });
     expect(result.status, result.stderr).toBe(0);
     return result.stdout
       .split('\n')
@@ -93,7 +93,7 @@ function expected(): Outcome[] {
 }
 
 describe('docs-lane/AC-6: the summary jobs over every combination', () => {
-  test.skipIf(vermogen('kooi').ontbreekt).each(['gate-slow', 'image'])(
+  test.skipIf(vermogen('kooi').missing).each(['gate-slow', 'image'])(
     'docs-lane/AC-6 %s is green only on a successful part or a skip the classifier decided',
     (id) => {
       const block = runBlock(id);

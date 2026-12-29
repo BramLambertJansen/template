@@ -1,11 +1,11 @@
 import { expect, test } from 'vitest';
-import { policiesZonderTest } from '../../scripts/kit/check-policies.mjs';
+import { policiesWithoutTest } from '../../scripts/kit/check-policies.mjs';
 
 // Migration gates, part D (spec migratiepoorten, AC-10): a policy name only counts as a string literal `'<naam>: …'`
 // in a real assert. Not in a comment (line, block, or after code on the same line), not in pass, skip, todo or diag
 // and not in a $$ body or do block. Every negative case sits beside a valid assert of another policy ('zeker'), so
 // that the outcome is only the negative case.
-const ZEKER = "select ok(true, 'sure: counts');";
+const CERTAIN = "select ok(true, 'sure: counts');";
 
 test.each([
   ['line comment', "-- 'p_select_own: later'"],
@@ -22,12 +22,12 @@ test.each([
     "create function pg_temp.f() returns text language sql as $$\n  select ok(true, 'p_select_own: x')\n$$;",
   ],
   ['a do block', "do $$ begin perform ok(true, 'p_select_own: x'); end $$;"],
-])('migratiepoorten/AC-10: the name does not count in %s', (_naam, tekst) => {
-  expect(policiesZonderTest(['sure', 'p_select_own'], [`${ZEKER}\n${tekst}\n`])).toStrictEqual(['p_select_own']);
+])('migratiepoorten/AC-10: the name does not count in %s', (_name, text) => {
+  expect(policiesWithoutTest(['sure', 'p_select_own'], [`${CERTAIN}\n${text}\n`])).toStrictEqual(['p_select_own']);
 });
 
 test('migratiepoorten/AC-10: the name does count in ok, is, results_eq, a helper argument and a continuation line', () => {
-  const bron = [
+  const source = [
     "select ok(true, 'p_ok: x');",
     "select is(1, 1, 'p_is: x');",
     "select results_eq('select 1', 'select 1', 'p_results: x');",
@@ -38,9 +38,9 @@ test('migratiepoorten/AC-10: the name does count in ok, is, results_eq, a helper
   ].join('\n');
 
   expect(
-    policiesZonderTest(
+    policiesWithoutTest(
       ['p_ok', 'p_is', 'p_results', 'p_helper', 'p_continued', 'p_streepjes', 'p_comment_only'],
-      [bron],
+      [source],
     ),
   ).toStrictEqual(['p_comment_only']);
 });

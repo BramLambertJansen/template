@@ -2,8 +2,8 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import ts from 'typescript';
 import { describe, expect, test } from 'vitest';
-import { FLOOR_OUTCOMES, KERN_BESTANDEN, vloerBestanden, VLOER_EIGEN } from '../../scripts/kit/floor.mjs';
-import { hardeRedenen } from '../../scripts/kit/pr-merge.mjs';
+import { FLOOR_OUTCOMES, CORE_FILES, floorFiles, FLOOR_OWN } from '../../scripts/kit/floor.mjs';
+import { hardReasons } from '../../scripts/kit/pr-merge.mjs';
 
 // Spec minimum-route/AC-4: the floor files live in floor.mjs, without imports, and pr-merge.mjs uses them.
 const KIT = path.join(import.meta.dirname, '../../scripts/kit');
@@ -64,12 +64,12 @@ function fromFloor(file: string): string[] {
 
 describe('minimum-route/AC-4: floor.mjs holds the floor files', () => {
   test('minimum-route/AC-4: VLOER_EIGEN is the own files, route.mjs included, and floor.mjs has no import', () => {
-    expect([...VLOER_EIGEN].sort()).toStrictEqual([...OWN].sort());
+    expect([...FLOOR_OWN].sort()).toStrictEqual([...OWN].sort());
     expect(loads('floor.mjs')).toStrictEqual([]);
   });
 
   test('minimum-route/AC-4: KERN_BESTANDEN is the two lefthook files', () => {
-    expect([...KERN_BESTANDEN].sort()).toStrictEqual(['lefthook-local.yml', 'lefthook.yml']);
+    expect([...CORE_FILES].sort()).toStrictEqual(['lefthook-local.yml', 'lefthook.yml']);
   });
 
   test('minimum-route/AC-4: vloerBestanden adds the files of the list to the own files', () => {
@@ -80,7 +80,7 @@ describe('minimum-route/AC-4: floor.mjs holds the floor files', () => {
       ),
     };
 
-    const files = vloerBestanden(list);
+    const files = floorFiles(list);
 
     const listed = FLOOR_OUTCOMES.map((name) => `test/${name}.test.ts`);
     expect([...files].sort()).toStrictEqual([...OWN, ...listed].sort());
@@ -90,7 +90,7 @@ describe('minimum-route/AC-4: floor.mjs holds the floor files', () => {
     ['null', null],
     ['of the wrong shape', { outcomes: 'x' }],
   ])('minimum-route/AC-4: vloerBestanden throws on a list that is %s', (_name, list) => {
-    expect(() => vloerBestanden(list)).toThrow(/floor list/);
+    expect(() => floorFiles(list)).toThrow(/floor list/);
   });
 
   test('minimum-route/AC-4: pr-merge.mjs uses them from floor.mjs, without a copy of its own', () => {
@@ -102,7 +102,7 @@ describe('minimum-route/AC-4: floor.mjs holds the floor files', () => {
   });
 
   test('minimum-route/AC-4: hardeRedenen refuses scripts/kit/route.mjs as a floor file', () => {
-    expect(hardeRedenen([{ filename: 'scripts/kit/route.mjs', status: 'modified' }], FLOOR)).toStrictEqual([
+    expect(hardReasons([{ filename: 'scripts/kit/route.mjs', status: 'modified' }], FLOOR)).toStrictEqual([
       'touches a floor file (scripts/kit/route.mjs): the owner lands it',
     ]);
   });

@@ -18,7 +18,7 @@ function verdict(command: string, agent?: string): 'allow' | 'ask' | 'deny' {
   return decision.ask.length > 0 ? 'ask' : 'allow';
 }
 
-const SCHRIJVEN = [
+const WRITING = [
   "git config core.fsmonitor 'touch x'",
   'git config diff.external /bin/sh',
   "git config core.sshCommand 'touch x'",
@@ -52,7 +52,7 @@ const SCHRIJVEN = [
   'git -c init.templateDir=/tmp/t init',
 ];
 
-const LEZEN = [
+const READING = [
   'git config --get core.fsmonitor',
   'git config --get-all remote.origin.fetch',
   'git config --get-regexp ^alias',
@@ -73,20 +73,20 @@ const LEZEN = [
 ];
 
 describe('git: persistent program (config, alias, init template)', () => {
-  test.each(SCHRIJVEN)('subagent refused: %s', (command) => {
-    expect(SUBAGENTS.map((rol) => verdict(command, rol))).toStrictEqual(SUBAGENTS.map(() => 'deny'));
+  test.each(WRITING)('subagent refused: %s', (command) => {
+    expect(SUBAGENTS.map((role) => verdict(command, role))).toStrictEqual(SUBAGENTS.map(() => 'deny'));
   });
 
-  test.each(SCHRIJVEN)('main session asks the owner: %s', (command) => {
+  test.each(WRITING)('main session asks the owner: %s', (command) => {
     expect(verdict(command)).toBe('ask');
   });
 });
 
 describe('git config: reading', () => {
   test('GIT_TEMPLATE_DIR is forbidden for every role', () => {
-    const rollen = [undefined, ...SUBAGENTS];
-    expect(rollen.map((rol) => verdict('GIT_TEMPLATE_DIR=/tmp/t git init', rol))).toStrictEqual(
-      rollen.map(() => 'deny'),
+    const roles = [undefined, ...SUBAGENTS];
+    expect(roles.map((role) => verdict('GIT_TEMPLATE_DIR=/tmp/t git init', role))).toStrictEqual(
+      roles.map(() => 'deny'),
     );
   });
 
@@ -94,7 +94,7 @@ describe('git config: reading', () => {
     expect([verdict(command), verdict(command, 'developer')]).toStrictEqual(['allow', 'allow']);
   });
 
-  test.each(LEZEN)('counts as reading: %s', (command) => {
+  test.each(READING)('counts as reading: %s', (command) => {
     const rest = command
       .replace(/^git config ?/, '')
       .split(' ')
@@ -102,7 +102,7 @@ describe('git config: reading', () => {
     expect(configReadsOnly(rest)).toBe(true);
   });
 
-  test.each(LEZEN)('main session and developer may: %s', (command) => {
+  test.each(READING)('main session and developer may: %s', (command) => {
     expect([verdict(command), verdict(command, 'developer')]).toStrictEqual(['allow', 'allow']);
   });
 });

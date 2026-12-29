@@ -17,7 +17,7 @@ interface Expect {
 }
 
 interface Form {
-  readonly commando: string;
+  readonly command: string;
   readonly branch?: string;
   readonly kit?: Expect;
   readonly app?: Expect;
@@ -34,7 +34,7 @@ const payload = (command: string, role: Role) => ({
 
 function judge(guard: Guard, form: Form, role: Role): { verdict: Verdict; reasons: readonly string[] } {
   const branch = form.branch ?? 'feat/x';
-  const call = payload(form.commando, role);
+  const call = payload(form.command, role);
   const found =
     guard === 'kit'
       ? decide(call, {
@@ -46,7 +46,7 @@ function judge(guard: Guard, form: Form, role: Role): { verdict: Verdict; reason
           committed: () => false,
           isDir: (rel: string) => rel === 'src',
           files: () => [],
-          netwerkvormen: [],
+          networkForms: [],
           mergeTrusted: true,
           kitTrusted: true,
         })
@@ -69,7 +69,7 @@ function faults(guard: Guard, form: Form, expected: Expect): string[] {
   const roles: readonly Role[] = expected.verdict === 'deny' ? ['', 'developer', 'tester'] : [''];
   return roles.flatMap((role) => {
     const found = judge(guard, form, role);
-    const at = `${form.commando} | ${guard} | ${role === '' ? 'main session' : role}`;
+    const at = `${form.command} | ${guard} | ${role === '' ? 'main session' : role}`;
     if (found.verdict !== expected.verdict) return [`${at}: ${found.verdict}, expected ${expected.verdict}`];
     if (role !== '') return [];
     return (expected.why ?? [])
@@ -104,9 +104,9 @@ const APP_GIT = denies('writes into .git are refused (#5)');
 const APP_OUTSIDE = denies('(#18)');
 const APP_PROGRAM = denies('(#12)');
 
-const both = (commando: string, kit: Expect, app: Expect): Form => ({ commando, kit, app });
-const inKit = (kit: Expect, ...commands: string[]): Form[] => commands.map((commando) => ({ commando, kit }));
-const inApp = (app: Expect, ...commands: string[]): Form[] => commands.map((commando) => ({ commando, app }));
+const both = (command: string, kit: Expect, app: Expect): Form => ({ command, kit, app });
+const inKit = (kit: Expect, ...commands: string[]): Form[] => commands.map((command) => ({ command, kit }));
+const inApp = (app: Expect, ...commands: string[]): Form[] => commands.map((command) => ({ command, app }));
 const onBranch = (branch: string, forms: readonly Form[]): Form[] => forms.map((form) => ({ ...form, branch }));
 const after = (command: string): string => `git fetch origin main && ${command}`;
 
@@ -138,7 +138,7 @@ const VALUES: readonly string[] = [
 const OPTION_VALUE_FORMS: readonly Form[] = [
   ...VALUES.flatMap((option): Form[] => [
     ...onBranch('main', [both(`git push ${option} origin`, PUSH, APP_FROM_MAIN)]),
-    { commando: `git push ${option} origin`, kit: ALLOW },
+    { command: `git push ${option} origin`, kit: ALLOW },
   ]),
   // A value is no refspec: not as HEAD, and not as the tracking ref.
   ...onBranch('main', [
@@ -146,7 +146,7 @@ const OPTION_VALUE_FORMS: readonly Form[] = [
     both('git push -oHEAD origin feat/x', ALLOW, ALLOW),
     both('git push --push-option HEAD origin feat/x', ALLOW, ALLOW),
   ]),
-  { commando: 'git push -o origin/main origin feat/x', kit: ALLOW },
+  { command: 'git push -o origin/main origin feat/x', kit: ALLOW },
   // With only the value of --repo there is no refspec.
   ...onBranch('main', [
     both('git push --repo=origin', PUSH, APP_FROM_MAIN),
@@ -172,7 +172,7 @@ const SENDS_CURRENT: readonly string[] = [
 
 const CURRENT_FORMS: readonly Form[] = CURRENT.flatMap((branch) =>
   onBranch(branch, [
-    ...SENDS_CURRENT.map((commando) => both(commando, PUSH, APP_FROM_MAIN)),
+    ...SENDS_CURRENT.map((command) => both(command, PUSH, APP_FROM_MAIN)),
     // A refspec that names its destination is judged by that destination.
     both('git push origin HEAD:feat/y', ALLOW, ALLOW),
     both('git push origin feat/x', ALLOW, ALLOW),
@@ -321,8 +321,8 @@ const NEW_FROM_ORIGIN: readonly string[] = [
 ];
 
 const NAMELESS_FORMS: readonly Form[] = [
-  ...NO_NEW_NAME.map((commando) => both(after(commando), ALLOW, ALLOW)),
-  ...NEW_FROM_ORIGIN.map((command) => ({ commando: after(command), kit: ALLOW })),
+  ...NO_NEW_NAME.map((command) => both(after(command), ALLOW, ALLOW)),
+  ...NEW_FROM_ORIGIN.map((command) => ({ command: after(command), kit: ALLOW })),
   ...inApp(ASK, 'git worktree add -b main ../x', 'git worktree add -b feat/y ../x', 'git worktree remove -B main'),
   // The value of -u is a name, not letters: main is not reset, deleted or renamed.
   both('git branch -ufork/x main', ALLOW, ALLOW),
@@ -345,8 +345,8 @@ const VALUE_GLOBALS: readonly string[] = [
 ];
 
 const GLOBAL_FORMS: readonly Form[] = [
-  ...VALUE_GLOBALS.map((option) => ({ commando: `git ${option} push origin main`, kit: PUSH })),
-  { commando: 'git --config-env user.name=Y branch -D main', kit: DELETES },
+  ...VALUE_GLOBALS.map((option) => ({ command: `git ${option} push origin main`, kit: PUSH })),
+  { command: 'git --config-env user.name=Y branch -D main', kit: DELETES },
   ...inApp(APP_PROGRAM, 'git --attr-source HEAD push origin main', 'git --shallow-file x push origin main'),
   // Behind an option that the guard does not know, with and without a value of its own.
   ...['git --not-known x', 'git --not-known'].flatMap((git): Form[] =>
@@ -388,10 +388,10 @@ const ORIGIN_NAMES: readonly string[] = [
 ];
 
 const KIT_FORMS: readonly Form[] = [
-  { commando: 'git push origin', branch: 'main', kit: PUSH },
+  { command: 'git push origin', branch: 'main', kit: PUSH },
   ...inKit(BASE, 'git push . origin', 'git push --repo=. x:refs/remotes/origin/main'),
   ...inKit(BASE, 'git fetch --refm=x:refs/remotes/origin/main origin x', 'git fetch --std origin'),
-  ...ORIGIN_NAMES.map((name): Form => ({ commando: `git fetch origin x:${name}`, kit: BASE })),
+  ...ORIGIN_NAMES.map((name): Form => ({ command: `git fetch origin x:${name}`, kit: BASE })),
   ...inKit(BASE, 'git update-ref refs/remotes/Origin/main x'),
   ...inKit(INTO_MAIN, 'git update-ref -m why refs/heads/main x', 'git branch -M x main --sort y'),
   ...inKit(INTO_MAIN, 'git branch --cop x main'),
@@ -399,15 +399,15 @@ const KIT_FORMS: readonly Form[] = [
   ...inKit(ALLOW, 'git branch -fd feat/x', 'git branch -f --delete feat/x', 'git symbolic-ref -m x HEAD'),
   ...inKit(ELSEWHERE, 'git -c core.workTree=/x status', 'git -c CORE.BARE=true status'),
   ...inKit(GIT_WRITE, 'git archive -vo.git/x HEAD', 'git format-patch -ko.git/hooks -1'),
-  { commando: 'git update-ref HEAD x', branch: 'main', kit: INTO_MAIN },
-  { commando: 'git update-ref HEAD x', kit: ALLOW },
+  { command: 'git update-ref HEAD x', branch: 'main', kit: INTO_MAIN },
+  { command: 'git update-ref HEAD x', kit: ALLOW },
   ...inKit(SKIPS, 'git commit --no-verif -m x'),
 ];
 
 // ---------- spellings that show one condition of the app ----------
 
 const APP_FORMS: readonly Form[] = [
-  { commando: 'git update-ref HEAD x', branch: 'main', app: APP_BASE },
+  { command: 'git update-ref HEAD x', branch: 'main', app: APP_BASE },
   ...inApp(APP_BASE, 'git branch -D refs/heads/main', 'git branch -D origin/main', 'git branch -uf main'),
   ...inApp(APP_BASE, 'git checkout -B refs/heads/main', 'git symbolic-ref --delete refs/remotes/origin/HEAD'),
   ...inApp(APP_BASE, 'git symbolic-ref --del refs/remotes/origin/HEAD'),
@@ -470,7 +470,7 @@ const FURTHER_FORMS: readonly Form[] = [
   ...onBranch('main', [
     both('git push origin -o HEAD feat/x', ALLOW, ALLOW),
     both('git push origin -o @ feat/x', ALLOW, ALLOW),
-    { commando: 'git push origin -o main feat/x', kit: PUSH },
+    { command: 'git push origin -o main feat/x', kit: PUSH },
   ]),
   // -S takes only an attached value.
   ...inKit(NO_HOOKS, 'git commit -S -n -m x', 'git commit -S -anm x', 'git commit -m x -S -n'),
@@ -493,7 +493,7 @@ const FURTHER_FORMS: readonly Form[] = [
   both('git symbolic-ref -m x HEAD', ALLOW, APP_MOVES_REF),
   both('git --bare log', ELSEWHERE, APP_REPOSITORY),
   // Global options of git.
-  { commando: 'git --super-prefix x push origin main', kit: PUSH, app: APP_PROGRAM },
+  { command: 'git --super-prefix x push origin main', kit: PUSH, app: APP_PROGRAM },
   ...inKit(ALLOW, 'git --super-prefix x log -1', ...PLAIN_GLOBALS.map((option) => `git ${option} log -1`)),
   ...inKit(denies('leave the option out'), 'git --not-known x log'),
 ];
@@ -671,7 +671,7 @@ function cases(guard: Guard, refused: boolean): Case[] {
   return FORMS.flatMap((form): Case[] => {
     const expected = form[guard];
     if (expected === undefined || (expected.verdict === 'deny') !== refused) return [];
-    const name = form.branch === undefined ? form.commando : `${form.commando} (on "${form.branch}")`;
+    const name = form.branch === undefined ? form.command : `${form.command} (on "${form.branch}")`;
     return [[name, form, expected]];
   });
 }

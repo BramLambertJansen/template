@@ -14,18 +14,8 @@ import path from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
 import { expandAliases } from '../rails/workflow-text.ts';
 import { expectAbsent } from '../support/absence';
-import {
-  bewaardPad,
-  CHECK,
-  draaiNode,
-  git,
-  MODULE,
-  nieuweWerkmap,
-  overgebleven,
-  ROOT,
-  type Werkmap,
-} from './proef-fixture';
-import { LOG_PROBE, maakBron, schrijfDriver, steps, type BronOptions } from './trial-fixture';
+import { keptPath, CHECK, runNode, git, MODULE, newWorktree, remaining, ROOT, type Worktree } from './proef-fixture';
+import { LOG_PROBE, makeSource, writeDriver, steps, type SourceOptions } from './trial-fixture';
 
 // check:new-resource as one trial copy (docs/template/specs/een-proefkopie.md, ADR 0073; the trial is the assembled
 // starter since docs/template/specs/old-app-route-removed.md). The real generator takes minutes; here `genereer` is a
@@ -40,8 +30,8 @@ import { LOG_PROBE, maakBron, schrijfDriver, steps, type BronOptions } from './t
 // REMOVED with owner approval (ADR 0133, 28 December 2026): the AC-8 case "without .claude/gates.json"; the trial no
 // longer reads that file to choose between the template and an app.
 const PREFIX = 'new-resource-';
-const NAAM = 'check:new-resource';
-const RED = `✗ ${NAAM}: faal fails after new:resource in the starter`;
+const NAME = 'check:new-resource';
+const RED = `✗ ${NAME}: faal fails after new:resource in the starter`;
 const dirs: string[] = [];
 
 afterEach(() => {
@@ -61,23 +51,23 @@ const SCRIPTS: Record<string, string> = {
 };
 
 interface Setup {
-  werkmap: Werkmap;
+  worktree: Worktree;
   driver: string;
   log: string;
   scripts: readonly string[];
 }
 
-function opzet(scripts: readonly string[], options: BronOptions = {}): Setup {
-  const werkmap = nieuweWerkmap(dirs);
-  maakBron(werkmap, { scripts: SCRIPTS, probes: PROBES, ...options });
-  return { werkmap, driver: schrijfDriver(werkmap), log: path.join(werkmap.base, 'log.jsonl'), scripts };
+function arrange(scripts: readonly string[], options: SourceOptions = {}): Setup {
+  const worktree = newWorktree(dirs);
+  makeSource(worktree, { scripts: SCRIPTS, probes: PROBES, ...options });
+  return { worktree, driver: writeDriver(worktree), log: path.join(worktree.base, 'log.jsonl'), scripts };
 }
 
-function draai(setup: Setup, extra: { vlaggen?: string[]; env?: Record<string, string> } = {}) {
-  return draaiNode(
-    [setup.driver, setup.werkmap.bron, JSON.stringify(setup.scripts), ...(extra.vlaggen ?? [])],
-    setup.werkmap.bron,
-    { TMPDIR: setup.werkmap.tmp, LOG: setup.log, ...extra.env },
+function run(setup: Setup, extra: { flags?: string[]; env?: Record<string, string> } = {}) {
+  return runNode(
+    [setup.driver, setup.worktree.source, JSON.stringify(setup.scripts), ...(extra.flags ?? [])],
+    setup.worktree.source,
+    { TMPDIR: setup.worktree.tmp, LOG: setup.log, ...extra.env },
   );
 }
 
@@ -101,14 +91,14 @@ const escapeUnsafeJsLiteral = (str: string): string =>
 
 describe('a failing generator step', () => {
   test('een-proefkopie/AC-7: the generator fails: the message, no gate; with --bewaar the copy stays', () => {
-    const setup = opzet(['teller']);
-    const result = draai(setup, { env: { MODE: 'fail' }, vlaggen: ['--bewaar'] });
-    expect(result.code, result.alles).not.toBe(0);
-    expect(result.alles).toContain(`✗ ${NAAM}: node scripts/kit/new-resource.mjs time-entries faalde`);
+    const setup = arrange(['teller']);
+    const result = run(setup, { env: { MODE: 'fail' }, flags: ['--bewaar'] });
+    expect(result.code, result.all).not.toBe(0);
+    expect(result.all).toContain(`✗ ${NAME}: node scripts/kit/new-resource.mjs time-entries faalde`);
     expect(steps(setup.log).map(({ step }) => step)).toEqual(['generator']);
-    const pad = bewaardPad(result.stdout);
-    expect(result.stdout).toContain(`${NAAM}: kopie bewaard in ${pad}`);
-    expect(existsSync(pad)).toBe(true);
+    const filePath = keptPath(result.stdout);
+    expect(result.stdout).toContain(`${NAME}: kopie bewaard in ${filePath}`);
+    expect(existsSync(filePath)).toBe(true);
   });
 });
 
@@ -116,24 +106,24 @@ describe('cleanup', () => {
   test.each([
     ['successful', ['ok']],
     ['failed (red gate)', ['faal']],
-  ])('een-proefkopie/AC-8: after a %s run the temporary directory no longer exists', (_naam, scripts) => {
-    const setup = opzet(scripts);
-    const result = draai(setup);
-    if (scripts[0] === 'ok') expect(result.code, result.alles).toBe(0);
-    else expect(result.alles).toContain(RED);
-    expect(overgebleven(setup.werkmap, PREFIX)).toEqual([]);
+  ])('een-proefkopie/AC-8: after a %s run the temporary directory no longer exists', (_name, scripts) => {
+    const setup = arrange(scripts);
+    const result = run(setup);
+    if (scripts[0] === 'ok') expect(result.code, result.all).toBe(0);
+    else expect(result.all).toContain(RED);
+    expect(remaining(setup.worktree, PREFIX)).toEqual([]);
   });
 
   test('een-proefkopie/AC-8: --bewaar keeps the copy under TMPDIR, reports the path, origin/main is its HEAD', () => {
-    const setup = opzet(['ok']);
-    const result = draai(setup, { vlaggen: ['--bewaar'] });
-    expect(result.code, result.alles).toBe(0);
-    const kopie = bewaardPad(result.stdout);
-    expect(path.dirname(kopie)).toBe(setup.werkmap.tmp);
-    expect(overgebleven(setup.werkmap, PREFIX)).toEqual([path.basename(kopie)]);
+    const setup = arrange(['ok']);
+    const result = run(setup, { flags: ['--bewaar'] });
+    expect(result.code, result.all).toBe(0);
+    const copy = keptPath(result.stdout);
+    expect(path.dirname(copy)).toBe(setup.worktree.tmp);
+    expect(remaining(setup.worktree, PREFIX)).toEqual([path.basename(copy)]);
     // check:migrations compares with origin/main (CHANGED: from the old AC-12 case).
-    expect(git(kopie, ['rev-parse', 'origin/main'])).toBe(git(kopie, ['rev-parse', 'HEAD']));
-    expect(git(kopie, ['status', '--porcelain'])).toBe('');
+    expect(git(copy, ['rev-parse', 'origin/main'])).toBe(git(copy, ['rev-parse', 'HEAD']));
+    expect(git(copy, ['status', '--porcelain'])).toBe('');
   });
 
   test.each([
@@ -141,40 +131,40 @@ describe('cleanup', () => {
     ['SIGINT', 130],
   ] as const)(
     'een-proefkopie/AC-8: %s during a running gate cleans up and ends with exit %i',
-    async (signal, verwacht) => {
-      const werkmap = nieuweWerkmap(dirs);
-      const marker = path.join(werkmap.base, 'gate-running');
-      const laat = path.join(werkmap.base, 'gate-still-alive');
-      maakBron(werkmap, {
+    async (signal, expected) => {
+      const worktree = newWorktree(dirs);
+      const marker = path.join(worktree.base, 'gate-running');
+      const leave = path.join(worktree.base, 'gate-still-alive');
+      makeSource(worktree, {
         scripts: { hang: 'node probe/hang.mjs' },
         probes: {
           'hang.mjs': [
             "import { writeFileSync } from 'node:fs';",
             `writeFileSync(${escapeUnsafeJsLiteral(JSON.stringify(marker))}, 'x');`,
-            `setTimeout(() => { writeFileSync(${escapeUnsafeJsLiteral(JSON.stringify(laat))}, 'x'); }, 2_000);`,
+            `setTimeout(() => { writeFileSync(${escapeUnsafeJsLiteral(JSON.stringify(leave))}, 'x'); }, 2_000);`,
             'setTimeout(() => {}, 15_000);',
             '',
           ].join('\n'),
         },
       });
-      const child = spawn(process.execPath, [schrijfDriver(werkmap), werkmap.bron, JSON.stringify(['hang'])], {
-        cwd: werkmap.bron,
-        env: { ...process.env, TMPDIR: werkmap.tmp },
+      const child = spawn(process.execPath, [writeDriver(worktree), worktree.source, JSON.stringify(['hang'])], {
+        cwd: worktree.source,
+        env: { ...process.env, TMPDIR: worktree.tmp },
         stdio: 'ignore',
       });
-      const klaar = new Promise<number | null>((resolve) =>
+      const done = new Promise<number | null>((resolve) =>
         child.on('close', (code) => {
           resolve(code);
         }),
       );
-      for (let poging = 0; poging < 200 && !existsSync(marker); poging += 1) {
+      for (let attempt = 0; attempt < 200 && !existsSync(marker); attempt += 1) {
         await new Promise((resolve) => setTimeout(resolve, 50));
       }
       expect(existsSync(marker), 'the gate never started').toBe(true);
-      expect(overgebleven(werkmap, PREFIX)).toHaveLength(1);
+      expect(remaining(worktree, PREFIX)).toHaveLength(1);
       child.kill(signal);
       const code = await Promise.race([
-        klaar,
+        done,
         new Promise<'too-late'>((resolve) =>
           setTimeout(() => {
             resolve('too-late');
@@ -182,19 +172,19 @@ describe('cleanup', () => {
         ),
       ]);
       if (code === 'too-late') child.kill('SIGKILL');
-      expect(code).toBe(verwacht);
-      expect(overgebleven(werkmap, PREFIX)).toEqual([]);
+      expect(code).toBe(expected);
+      expect(remaining(worktree, PREFIX)).toEqual([]);
       // The detached gate has really stopped too: it no longer reaches its second marker (after 2 s).
       await new Promise((resolve) => setTimeout(resolve, 2_500));
-      expect(readdirSync(werkmap.base), 'the gate keeps running after the signal').not.toContain(path.basename(laat));
+      expect(readdirSync(worktree.base), 'the gate keeps running after the signal').not.toContain(path.basename(leave));
     },
     30_000,
   );
 });
 
 describe('the cleanup guard', () => {
-  function ruim(werkmap: Werkmap, pad: string, prefix: string) {
-    const driver = path.join(werkmap.base, 'ruim.mjs');
+  function clean(worktree: Worktree, filePath: string, prefix: string) {
+    const driver = path.join(worktree.base, 'ruim.mjs');
     writeFileSync(
       driver,
       [
@@ -204,54 +194,56 @@ describe('the cleanup guard', () => {
         '',
       ].join('\n'),
     );
-    return draaiNode([driver, pad, prefix], werkmap.base, { TMPDIR: werkmap.tmp });
+    return runNode([driver, filePath, prefix], worktree.base, { TMPDIR: worktree.tmp });
   }
 
-  function slachtoffer(pad: string): string {
-    mkdirSync(pad, { recursive: true });
-    writeFileSync(path.join(pad, 'bestand'), 'x');
-    return pad;
+  function victim(filePath: string): string {
+    mkdirSync(filePath, { recursive: true });
+    writeFileSync(path.join(filePath, 'bestand'), 'x');
+    return filePath;
   }
 
   test.each([
-    ['outside os.tmpdir()', (w: Werkmap) => path.join(w.base, `${PREFIX}x`), undefined],
-    ['without the prefix', (w: Werkmap) => path.join(w.tmp, 'other-x'), undefined],
-    ['deeper than directly under os.tmpdir()', (w: Werkmap) => path.join(w.tmp, 'sub', `${PREFIX}x`), undefined],
-    ['the old prefix of check:app-init', (w: Werkmap) => path.join(w.tmp, 'app-init-proef-x'), undefined],
+    ['outside os.tmpdir()', (w: Worktree) => path.join(w.base, `${PREFIX}x`), undefined],
+    ['without the prefix', (w: Worktree) => path.join(w.tmp, 'other-x'), undefined],
+    ['deeper than directly under os.tmpdir()', (w: Worktree) => path.join(w.tmp, 'sub', `${PREFIX}x`), undefined],
+    ['the old prefix of check:app-init', (w: Worktree) => path.join(w.tmp, 'app-init-proef-x'), undefined],
     [
       // Offered path contains .. and points to <base>/<prefix>esc: outside os.tmpdir(), but with prefix.
       'with .. that escapes os.tmpdir()',
-      (w: Werkmap) => [w.tmp, 'sub', '..', '..', `${PREFIX}esc`].join('/'),
-      (w: Werkmap) => path.join(w.base, `${PREFIX}esc`),
+      (w: Worktree) => [w.tmp, 'sub', '..', '..', `${PREFIX}esc`].join('/'),
+      (w: Worktree) => path.join(w.base, `${PREFIX}esc`),
     ],
-  ])('een-proefkopie/AC-8: refuses a path %s: nothing is removed and it is reported', (_naam, maak, bestaat) => {
-    const werkmap = nieuweWerkmap(dirs);
-    const pad = maak(werkmap);
-    const doel = slachtoffer(bestaat?.(werkmap) ?? pad);
-    const result = ruim(werkmap, pad, PREFIX);
-    expect(result.code, result.alles).toBe(0);
+  ])('een-proefkopie/AC-8: refuses a path %s: nothing is removed and it is reported', (_name, make, exists) => {
+    const worktree = newWorktree(dirs);
+    const filePath = make(worktree);
+    const target = victim(exists?.(worktree) ?? filePath);
+    const result = clean(worktree, filePath, PREFIX);
+    expect(result.code, result.all).toBe(0);
     expect(result.stdout).toContain('RESULTAAT:false');
-    expect(result.alles).toContain(`✗ check:new-resource: refuses to remove ${pad}: not its own temporary directory`);
-    expect(existsSync(path.join(doel, 'bestand'))).toBe(true);
+    expect(result.all).toContain(
+      `✗ check:new-resource: refuses to remove ${filePath}: not its own temporary directory`,
+    );
+    expect(existsSync(path.join(target, 'bestand'))).toBe(true);
   });
 
   test('een-proefkopie/AC-8: its own temporary directory (directly under TMPDIR, with the prefix) is removed', () => {
-    const werkmap = nieuweWerkmap(dirs);
-    const pad = slachtoffer(path.join(werkmap.tmp, `${PREFIX}ok`));
-    const result = ruim(werkmap, pad, PREFIX);
+    const worktree = newWorktree(dirs);
+    const filePath = victim(path.join(worktree.tmp, `${PREFIX}ok`));
+    const result = clean(worktree, filePath, PREFIX);
     expect(result.stdout).toContain('RESULTAAT:true');
-    expect(existsSync(pad)).toBe(false);
+    expect(existsSync(filePath)).toBe(false);
   });
 });
 
 describe('the source stays untouched', () => {
-  function toestand(bron: string) {
+  function condition(source: string) {
     return {
-      status: git(bron, ['status', '--porcelain']),
-      head: git(bron, ['rev-parse', 'HEAD']),
-      bin: readdirSync(path.join(bron, 'node_modules/.bin')).map((naam) => [
-        naam,
-        readFileSync(path.join(bron, 'node_modules/.bin', naam), 'utf8'),
+      status: git(source, ['status', '--porcelain']),
+      head: git(source, ['rev-parse', 'HEAD']),
+      bin: readdirSync(path.join(source, 'node_modules/.bin')).map((name) => [
+        name,
+        readFileSync(path.join(source, 'node_modules/.bin', name), 'utf8'),
       ]),
     };
   }
@@ -259,64 +251,64 @@ describe('the source stays untouched', () => {
   test.each([
     ['successful', ['ok']],
     ['failed', ['faal']],
-  ])('een-proefkopie/AC-8: after a %s run status, HEAD and node_modules/.bin are the same', (_naam, scripts) => {
-    const setup = opzet(scripts);
-    const voor = toestand(setup.werkmap.bron);
-    const result = draai(setup);
-    if (scripts[0] === 'ok') expect(result.code, result.alles).toBe(0);
-    else expect(result.alles).toContain(RED);
-    expect(toestand(setup.werkmap.bron)).toEqual(voor);
-    expect(existsSync(path.join(setup.werkmap.bron, 'node_modules'))).toBe(true);
+  ])('een-proefkopie/AC-8: after a %s run status, HEAD and node_modules/.bin are the same', (_name, scripts) => {
+    const setup = arrange(scripts);
+    const before = condition(setup.worktree.source);
+    const result = run(setup);
+    if (scripts[0] === 'ok') expect(result.code, result.all).toBe(0);
+    else expect(result.all).toContain(RED);
+    expect(condition(setup.worktree.source)).toEqual(before);
+    expect(existsSync(path.join(setup.worktree.source, 'node_modules'))).toBe(true);
   });
 
   test('een-proefkopie/AC-8: GIT_DIR and GIT_INDEX_FILE pointing to the source (git hook): no commit, index unchanged, run succeeds', () => {
-    const setup = opzet(['ok']);
-    const gitDir = path.join(setup.werkmap.bron, '.git');
-    const indexVoor = readFileSync(path.join(gitDir, 'index'));
-    const voor = toestand(setup.werkmap.bron);
-    const result = draai(setup, { env: { GIT_DIR: gitDir, GIT_INDEX_FILE: path.join(gitDir, 'index') } });
-    expect(result.code, result.alles).toBe(0);
-    expect(readFileSync(path.join(gitDir, 'index')).equals(indexVoor)).toBe(true);
-    expect(toestand(setup.werkmap.bron)).toEqual(voor);
-    expect(git(setup.werkmap.bron, ['rev-list', '--count', 'HEAD'])).toBe('1');
+    const setup = arrange(['ok']);
+    const gitDir = path.join(setup.worktree.source, '.git');
+    const indexFor = readFileSync(path.join(gitDir, 'index'));
+    const before = condition(setup.worktree.source);
+    const result = run(setup, { env: { GIT_DIR: gitDir, GIT_INDEX_FILE: path.join(gitDir, 'index') } });
+    expect(result.code, result.all).toBe(0);
+    expect(readFileSync(path.join(gitDir, 'index')).equals(indexFor)).toBe(true);
+    expect(condition(setup.worktree.source)).toEqual(before);
+    expect(git(setup.worktree.source, ['rev-list', '--count', 'HEAD'])).toBe('1');
   });
 });
 
 describe('no pnpm, npm or docker', () => {
   test('een-proefkopie/AC-8: fake executables at the front of PATH are never called', () => {
-    const setup = opzet(['samen']);
-    const nep = mkdtempSync(path.join(tmpdir(), 'fake-bin-'));
-    dirs.push(nep);
-    const marker = path.join(nep, 'called');
-    for (const naam of ['pnpm', 'npm', 'docker']) {
-      writeFileSync(path.join(nep, naam), `#!/bin/sh\necho ${naam} >> ${marker}\nexit 0\n`);
-      chmodSync(path.join(nep, naam), 0o755);
+    const setup = arrange(['samen']);
+    const fake = mkdtempSync(path.join(tmpdir(), 'fake-bin-'));
+    dirs.push(fake);
+    const marker = path.join(fake, 'called');
+    for (const name of ['pnpm', 'npm', 'docker']) {
+      writeFileSync(path.join(fake, name), `#!/bin/sh\necho ${name} >> ${marker}\nexit 0\n`);
+      chmodSync(path.join(fake, name), 0o755);
     }
-    const result = draai(setup, { env: { PATH: `${nep}${path.delimiter}${process.env['PATH'] ?? ''}` } });
-    expect(result.code, result.alles).toBe(0);
+    const result = run(setup, { env: { PATH: `${fake}${path.delimiter}${process.env['PATH'] ?? ''}` } });
+    expect(result.code, result.all).toBe(0);
     expect(existsSync(marker)).toBe(false);
   });
 });
 
 describe('stopping before the copy, and import', () => {
   test('een-proefkopie/AC-8: without node_modules: exit ≠ 0 with the message and no temporary directory', () => {
-    const setup = opzet(['ok'], { nodeModules: false });
-    const result = draai(setup);
-    expect(result.code, result.alles).not.toBe(0);
-    expect(result.alles).toContain(`✗ ${NAAM}: node_modules is missing; run pnpm install first`);
-    expect(readdirSync(setup.werkmap.tmp)).toEqual([]);
+    const setup = arrange(['ok'], { nodeModules: false });
+    const result = run(setup);
+    expect(result.code, result.all).not.toBe(0);
+    expect(result.all).toContain(`✗ ${NAME}: node_modules is missing; run pnpm install first`);
+    expect(readdirSync(setup.worktree.tmp)).toEqual([]);
   });
 
   test('een-proefkopie/AC-13: importing the module does nothing: no output, no directory, exit 0', () => {
-    const werkmap = nieuweWerkmap(dirs);
-    const leeg = path.join(werkmap.base, 'empty');
-    mkdirSync(leeg);
-    const result = draaiNode(['--input-type=module', '-e', `await import(${JSON.stringify(CHECK)});`], leeg, {
-      TMPDIR: werkmap.tmp,
+    const worktree = newWorktree(dirs);
+    const empty = path.join(worktree.base, 'empty');
+    mkdirSync(empty);
+    const result = runNode(['--input-type=module', '-e', `await import(${JSON.stringify(CHECK)});`], empty, {
+      TMPDIR: worktree.tmp,
     });
-    expect(result.code, result.alles).toBe(0);
+    expect(result.code, result.all).toBe(0);
     expect(result.stdout).toBe('');
-    expect(readdirSync(werkmap.tmp)).toEqual([]);
+    expect(readdirSync(worktree.tmp)).toEqual([]);
   });
 });
 
@@ -335,16 +327,15 @@ function rulesetChecks(): string[] {
   });
   const payload: unknown = JSON.parse(readFileSync(path.join(dir, 'payload.json'), 'utf8'));
   const rules: unknown = typeof payload === 'object' && payload !== null ? Reflect.get(payload, 'rules') : [];
-  const regel: unknown = Array.isArray(rules)
+  const line: unknown = Array.isArray(rules)
     ? rules.find(
-        (kandidaat) => typeof kandidaat === 'object' && Reflect.get(kandidaat, 'type') === 'required_status_checks',
+        (candidate) => typeof candidate === 'object' && Reflect.get(candidate, 'type') === 'required_status_checks',
       )
     : undefined;
-  const parameters: unknown =
-    typeof regel === 'object' && regel !== null ? Reflect.get(regel, 'parameters') : undefined;
-  const lijst: unknown =
+  const parameters: unknown = typeof line === 'object' && line !== null ? Reflect.get(line, 'parameters') : undefined;
+  const list: unknown =
     typeof parameters === 'object' && parameters !== null ? Reflect.get(parameters, 'required_status_checks') : [];
-  return Array.isArray(lijst) ? lijst.map((check) => String(Reflect.get(check, 'context'))) : [];
+  return Array.isArray(list) ? list.map((check) => String(Reflect.get(check, 'context'))) : [];
 }
 
 // CHANGED (build PR 2): AC-9 required that job and script still existed; AC-10 removes them.
@@ -360,9 +351,9 @@ describe('een-proefkopie/AC-9: check:app-init is no longer a required check', ()
     // CHANGED (templateregime, ADR 0089 point 3): scripts/github-ruleset.sh no longer has a literal list `checks=(…)`
     // but reads `requiredChecks`; the payload of the ruleset (gh as a stub) therefore names check:new-resource and not
     // check:app-init.
-    const lijst = rulesetChecks();
-    expect(lijst).toContain('check:new-resource');
-    expect(lijst).not.toContain('check:app-init');
+    const list = rulesetChecks();
+    expect(list).toContain('check:new-resource');
+    expect(list).not.toContain('check:app-init');
   });
 });
 
@@ -371,29 +362,28 @@ describe('een-proefkopie/AC-10: the job and the script check:app-init no longer 
   const ci = expandAliases(readFileSync(path.join(ROOT, '.github/workflows/ci.yml'), 'utf8'));
 
   /** The lines of a job (key indented by two spaces) up to the next job. */
-  function jobBlok(naam: string): string {
-    const regels = ci.split('\n');
-    const naamIndex = regels.findIndex((regel) => regel === `    name: ${naam}`);
-    if (naamIndex === -1) return '';
-    let start = naamIndex;
-    while (start > 0 && !/^ {2}[\w-]+:\s*$/.test(regels[start] ?? '')) start -= 1;
-    let eind = naamIndex + 1;
-    while (eind < regels.length && !/^ {2}[\w-]+:\s*$/.test(regels[eind] ?? '') && !/^\S/.test(regels[eind] ?? 'x'))
-      eind += 1;
-    return regels.slice(start, eind).join('\n');
+  function jobBlock(name: string): string {
+    const lines = ci.split('\n');
+    const nameIndex = lines.findIndex((line) => line === `    name: ${name}`);
+    if (nameIndex === -1) return '';
+    let start = nameIndex;
+    while (start > 0 && !/^ {2}[\w-]+:\s*$/.test(lines[start] ?? '')) start -= 1;
+    let end = nameIndex + 1;
+    while (end < lines.length && !/^ {2}[\w-]+:\s*$/.test(lines[end] ?? '') && !/^\S/.test(lines[end] ?? 'x')) end += 1;
+    return lines.slice(start, end).join('\n');
   }
 
   test('ci.yml has no job check:app-init; check:new-resource always runs and executes pnpm check:new-resource', () => {
-    expect(jobBlok('check:app-init')).toBe('');
+    expect(jobBlock('check:app-init')).toBe('');
     expect(ci).not.toContain('pnpm check:app-init');
     // CHANGED (ADR 0076, ci-in-delen/AC-6): the run step is in the matrix job; `check:new-resource` is the summary.
-    const job = jobBlok('check:new-resource (${{ matrix.deel }})');
+    const job = jobBlock('check:new-resource (${{ matrix.deel }})');
     expect(job).toContain('- run: pnpm check:new-resource --deel "$DEEL"');
-    const zonderCommentaar = job
+    const withoutComment = job
       .split('\n')
-      .filter((regel) => !regel.trim().startsWith('#'))
+      .filter((line) => !line.trim().startsWith('#'))
       .join('\n');
-    expectAbsent(zonderCommentaar, /^\s+(if|paths|paths-ignore):/m, {
+    expectAbsent(withoutComment, /^\s+(if|paths|paths-ignore):/m, {
       recognizes: ['    if: github.event_name', '      paths:', '    paths-ignore:'],
       allows: ['      - run: pnpm check:new-resource --deel "$DEEL"'],
     });
@@ -409,7 +399,7 @@ describe('een-proefkopie/AC-10: the job and the script check:app-init no longer 
   });
 
   test('draai-proef.mjs no longer has a CLI entry', () => {
-    const tekst = readFileSync(path.join(ROOT, 'scripts/kit/draai-proef.mjs'), 'utf8');
-    expectAbsent(tekst, /import\.meta\.main/, { recognizes: ['if (import.meta.main) {'] });
+    const text = readFileSync(path.join(ROOT, 'scripts/kit/draai-proef.mjs'), 'utf8');
+    expectAbsent(text, /import\.meta\.main/, { recognizes: ['if (import.meta.main) {'] });
   });
 });

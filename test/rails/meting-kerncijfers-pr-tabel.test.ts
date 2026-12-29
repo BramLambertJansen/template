@@ -2,14 +2,14 @@ import { chmodSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { expect, test } from 'vitest';
-import { branch, cli, fixture, geenGh, veld, type Fixture } from './meting-semantiek-kit';
+import { branch, cli, fixture, noGh, field, type Fixture } from './meting-semantiek-kit';
 
 // meting-kerncijfers/AC-2: `pnpm meting --pr-tabel [--branch X] [--json]`.
 const BRANCH = 'feat/core';
 
-function schrijf(f: Fixture, regels: Record<string, unknown>[]) {
-  const lijnen = regels.map((r) => JSON.stringify({ s: 'sessie', b: BRANCH, a: 'hoofdsessie', ...r }));
-  writeFileSync(path.join(f.opslag, 'sessie.jsonl'), lijnen.join('\n') + '\n');
+function write(f: Fixture, lines: Record<string, unknown>[]) {
+  const textLines = lines.map((r) => JSON.stringify({ s: 'sessie', b: BRANCH, a: 'hoofdsessie', ...r }));
+  writeFileSync(path.join(f.storage, 'sessie.jsonl'), textLines.join('\n') + '\n');
 }
 
 // Fake gh: every call returns the runs as JSON, or fails with exit 1.
@@ -35,11 +35,11 @@ const events = [
   { e: 'PermissionDenied', t: '2026-10-15T10:25:30.000Z', tool: 'Bash', id: 'w', k: 'git' },
 ];
 
-function rij(stdout: string, naam: RegExp): string {
-  return stdout.split('\n').find((l) => l.startsWith('|') && naam.test(l)) ?? '';
+function row(stdout: string, name: RegExp): string {
+  return stdout.split('\n').find((l) => l.startsWith('|') && name.test(l)) ?? '';
 }
 
-function tabel(f: Fixture) {
+function table(f: Fixture) {
   branch(f, BRANCH);
   const result = cli(f, ['--pr-tabel', '--branch', BRANCH]);
   expect(result.status).toBe(0);
@@ -48,84 +48,84 @@ function tabel(f: Fixture) {
 
 test('meting-kerncijfers/AC-2: the table has a row per key metric', () => {
   const f = ghStub(fixture(), [run('failure'), run('success'), run('failure')]);
-  schrijf(f, events);
+  write(f, events);
 
-  const uit = tabel(f);
+  const out = table(f);
 
-  expect(uit).toMatch(/^\|[^\n]*\|\n\|[\s:|-]+\|$/m);
+  expect(out).toMatch(/^\|[^\n]*\|\n\|[\s:|-]+\|$/m);
   // CHANGED (agent-samenvoegen/AC-11, R-TEST-02): the metrics no longer count findings of an external review service;
   // that row is gone.
-  for (const naam of [/leespad/i, /doorlooptijd/i, /reviewrondes/i, /CI-rood/i, /weigeringen/i])
-    expect(rij(uit, naam), String(naam)).not.toBe('');
+  for (const name of [/leespad/i, /doorlooptijd/i, /reviewrondes/i, /CI-rood/i, /weigeringen/i])
+    expect(row(out, name), String(name)).not.toBe('');
 });
 
 test('meting-kerncijfers/AC-2: leespad points to pnpm leespad', () => {
   const f = ghStub(fixture(), []);
-  schrijf(f, events);
-  expect(rij(tabel(f), /leespad/i)).toMatch(/pnpm leespad/);
+  write(f, events);
+  expect(row(table(f), /leespad/i)).toMatch(/pnpm leespad/);
 });
 
 test('meting-kerncijfers/AC-2: doorlooptijd is last minus first t, readable', () => {
   const f = ghStub(fixture(), []);
-  schrijf(f, events);
-  expect(rij(tabel(f), /doorlooptijd/i)).toMatch(/25:30/);
+  write(f, events);
+  expect(row(table(f), /doorlooptijd/i)).toMatch(/25:30/);
 });
 
 test('meting-kerncijfers/AC-2: doorlooptijd is onbekend without events of the branch', () => {
   const f = ghStub(fixture(), []);
-  schrijf(f, [{ e: 'Stop', b: 'other/branch', t: '2026-10-15T10:00:00.000Z' }]);
-  expect(rij(tabel(f), /doorlooptijd/i)).toMatch(/onbekend/i);
+  write(f, [{ e: 'Stop', b: 'other/branch', t: '2026-10-15T10:00:00.000Z' }]);
+  expect(row(table(f), /doorlooptijd/i)).toMatch(/onbekend/i);
 });
 
 test('meting-kerncijfers/AC-2: reviewrondes counts agent reviewer, deduplicated on tool_use_id', () => {
   const f = ghStub(fixture(), []);
-  schrijf(f, events);
-  expect(rij(tabel(f), /reviewrondes/i)).toMatch(/\b2\b/);
+  write(f, events);
+  expect(row(table(f), /reviewrondes/i)).toMatch(/\b2\b/);
 });
 
 test('meting-kerncijfers/AC-2: CI-rood counts runs with conclusion failure', () => {
   const f = ghStub(fixture(), [run('failure'), run('success'), run('failure'), run('cancelled')]);
-  schrijf(f, events);
-  expect(rij(tabel(f), /CI-rood/i)).toMatch(/\b2\b/);
+  write(f, events);
+  expect(row(table(f), /CI-rood/i)).toMatch(/\b2\b/);
 });
 
 test('meting-kerncijfers/AC-2: CI-rood is onbekend on a gh error, never 0', () => {
   const f = ghStub(fixture(), 'error');
-  schrijf(f, events);
-  const r = rij(tabel(f), /CI-rood/i);
+  write(f, events);
+  const r = row(table(f), /CI-rood/i);
   expect(r).toMatch(/onbekend/i);
   expect(r).not.toMatch(/\b0\b/);
 });
 
 test('meting-kerncijfers/AC-2: weigeringen carries the label bovengrens', () => {
   const f = ghStub(fixture(), []);
-  schrijf(f, events);
-  const r = rij(tabel(f), /weigeringen/i);
+  write(f, events);
+  const r = row(table(f), /weigeringen/i);
   expect(r).toMatch(/bovengrens/i);
   expect(r).toMatch(/\b1\b/);
 });
 
 test('meting-kerncijfers/AC-2: --json holds the same fields under prTabel', () => {
   const f = ghStub(fixture(), [run('failure')]);
-  schrijf(f, events);
+  write(f, events);
   branch(f, BRANCH);
 
   const result = cli(f, ['--pr-tabel', '--json', '--branch', BRANCH]);
 
   expect(result.status).toBe(0);
   const data: unknown = JSON.parse(result.stdout);
-  expect(veld(data, 'prTabel', 'doorlooptijd')).toBe(1530); // seconds, or 'onbekend'
-  expect(veld(data, 'prTabel', 'reviewrondes')).toBe(2);
-  expect(veld(data, 'prTabel', 'ciRood')).toBe(1);
-  expect(veld(data, 'prTabel', 'weigeringen')).toBe(1);
-  expect(String(veld(data, 'prTabel', 'leespad'))).toContain('leespad');
+  expect(field(data, 'prTabel', 'doorlooptijd')).toBe(1530); // seconds, or 'onbekend'
+  expect(field(data, 'prTabel', 'reviewrondes')).toBe(2);
+  expect(field(data, 'prTabel', 'ciRood')).toBe(1);
+  expect(field(data, 'prTabel', 'weigeringen')).toBe(1);
+  expect(String(field(data, 'prTabel', 'leespad'))).toContain('leespad');
 });
 
 test('meting-kerncijfers/AC-2: --json gives onbekend (not 0) on a gh error', () => {
   const f = ghStub(fixture(), 'error');
-  schrijf(f, events);
+  write(f, events);
   const result = cli(f, ['--pr-tabel', '--json', '--branch', BRANCH]);
-  expect(veld(JSON.parse(result.stdout), 'prTabel', 'ciRood')).toBe('onbekend');
+  expect(field(JSON.parse(result.stdout), 'prTabel', 'ciRood')).toBe('onbekend');
 });
 
 test('meting-kerncijfers/AC-2: --help names --pr-tabel and does not call gh', () => {
@@ -133,5 +133,5 @@ test('meting-kerncijfers/AC-2: --help names --pr-tabel and does not call gh', ()
   const result = cli(f, ['--help', '--pr-tabel']);
   expect(result.status).toBe(0);
   expect(result.stdout).toContain('--pr-tabel');
-  geenGh(f);
+  noGh(f);
 });

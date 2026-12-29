@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
-import { retro, retroTekst } from '../../scripts/kit/retro.mjs';
+import { retro, retroText } from '../../scripts/kit/retro.mjs';
 import { envWith } from '../support/env-pairs.ts';
 
 // Spec retro (docs/template/specs/retro.md), AC-9, ticket 87: the `Skills loaded:` line of the `## Retro` block.
@@ -51,8 +51,8 @@ const typed = (name: string) =>
 /** A branch session: its main transcript and subagent transcripts, or null for a session without a transcript. */
 type Session = { main: unknown[]; subagents?: unknown[][] } | null;
 
-function fixture(sessions: Session[]): { metingDir: string; transcriptDir: string } {
-  const metingDir = tmp();
+function fixture(sessions: Session[]): { measurementDir: string; transcriptDir: string } {
+  const measurementDir = tmp();
   const transcriptDir = tmp();
   const events = sessions.map((_, i) => ({
     e: 'UserPromptSubmit',
@@ -60,7 +60,7 @@ function fixture(sessions: Session[]): { metingDir: string; transcriptDir: strin
     b: B,
     t: new Date(Date.UTC(2026, 11, 1, 10, i)).toISOString(),
   }));
-  write(path.join(metingDir, 'm.jsonl'), events.map((e) => `${JSON.stringify(e)}\n`).join(''));
+  write(path.join(measurementDir, 'm.jsonl'), events.map((e) => `${JSON.stringify(e)}\n`).join(''));
   const jsonl = (lines: unknown[]): string => lines.map((line) => `${JSON.stringify(line)}\n`).join('');
   for (const [i, session] of sessions.entries()) {
     if (session === null) continue;
@@ -68,14 +68,14 @@ function fixture(sessions: Session[]): { metingDir: string; transcriptDir: strin
     for (const [j, lines] of (session.subagents ?? []).entries())
       write(path.join(transcriptDir, `s${String(i)}`, 'subagents', `agent-${String(j)}.jsonl`), jsonl(lines));
   }
-  return { metingDir, transcriptDir };
+  return { measurementDir, transcriptDir };
 }
 
 const skillsLine = (text: string): string | undefined => /^- Skills loaded: (.*)$/m.exec(text)?.[1];
 
 function line(...sessions: Session[]): string | undefined {
   const input = { ...fixture(sessions), branch: B, runs: () => null, skills: KNOWN };
-  return skillsLine(retroTekst(retro(input), B));
+  return skillsLine(retroText(retro(input), B));
 }
 
 const one = (...main: unknown[]): string | undefined => line({ main });
@@ -102,10 +102,10 @@ describe('retro/AC-9 skills loaded', () => {
     for (const name of ['debug', 'spec', 'tdd']) write(path.join(repo, '.claude/skills', name, 'SKILL.md'), '# x\n');
     write(path.join(repo, '.claude/skills/handoff/notes.md'), 'no SKILL.md\n');
     mkdirSync(path.join(repo, 'src'));
-    const { metingDir, transcriptDir } = fixture([...sessions, { main: load('handoff') }]);
+    const { measurementDir, transcriptDir } = fixture([...sessions, { main: load('handoff') }]);
     const run = command(
       ['--branch', B, '--transcripts', transcriptDir],
-      { METING_DIR: metingDir, METING_GH: '/does/not/exist/gh' },
+      { METING_DIR: measurementDir, METING_GH: '/does/not/exist/gh' },
       path.join(repo, 'src'),
     );
     expect(run.status).toBe(0);

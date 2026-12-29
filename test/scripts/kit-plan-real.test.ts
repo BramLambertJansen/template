@@ -8,7 +8,7 @@ import { rmdirSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { afterAll, describe, expect, test, vi } from 'vitest';
 import { z } from 'zod';
-import { padNiveau } from '../../rails/hooks/lib/padtabel.mjs';
+import { pathLevel } from '../../rails/hooks/lib/padtabel.mjs';
 import { mergedLines } from '../../scripts/kit/kit-merged.mjs';
 import { planUpdate, type Plan } from '../../scripts/kit/kit-plan.mjs';
 import { assemble } from '../../scripts/kit/starter-assemble.mjs';
@@ -458,14 +458,14 @@ test.each(['scripts/kit/kit-plan.mjs', 'scripts/kit/kit-plan-shared.mjs'])(
     if (!inTemplate(ROOT)) return;
     const gates: unknown = JSON.parse(readFileSync(path.join(ROOT, '.claude/gates.json'), 'utf8'));
 
-    const level = padNiveau(file, gates);
+    const level = pathLevel(file, gates);
     const owned = readFileSync(path.join(ROOT, '.github/CODEOWNERS'), 'utf8')
       .split('\n')
       .filter((line) => !line.startsWith('#'))
       .map((line) => line.split(/\s+/)[0]);
 
     expect(level.besluit).toBe('besluit-pr');
-    expect(level.bronnen.besluit).toContain(file);
+    expect(level.sources.besluit).toContain(file);
     expect(owned).toContain(`/${file}`);
   },
 );

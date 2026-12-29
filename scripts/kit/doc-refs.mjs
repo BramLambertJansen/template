@@ -9,8 +9,8 @@ import { Buffer } from 'node:buffer';
 import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
-import { vergelijkingsbasis } from './basis.mjs';
-import { CODESPAN, HEK, sluitHek } from './markdown.mjs';
+import { comparisonBase } from './basis.mjs';
+import { CODESPAN, FENCE, closingFence } from './markdown.mjs';
 
 /** @typedef {{ key: string, message: string }} Violation */
 /** @typedef {Violation & { file: string, line: number }} Hit */
@@ -83,10 +83,10 @@ function unfencedLines(markdown) {
   markdown.split('\n').forEach((raw, index) => {
     const text = raw.replace(/\r$/, '');
     if (open !== '') {
-      if (sluitHek(text, open)) open = '';
+      if (closingFence(text, open)) open = '';
       return;
     }
-    const fence = HEK.exec(text)?.[1];
+    const fence = FENCE.exec(text)?.[1];
     if (fence !== undefined) open = fence;
     else lines.push({ line: index + 1, text });
   });
@@ -479,12 +479,12 @@ function headTree(root) {
  * @returns {Violation[]}
  */
 export function docRefsViolations(root) {
-  const { basis, fout } = vergelijkingsbasis(root);
-  if (fout !== null) return [{ key: 'doc-refs:no-base', message: 'doc-refs: no merge-base, cannot compare' }];
-  if (basis === null) return [];
+  const { baseRef, error } = comparisonBase(root);
+  if (error !== null) return [{ key: 'doc-refs:no-base', message: 'doc-refs: no merge-base, cannot compare' }];
+  if (baseRef === null) return [];
   // No markdown file differs: every pair has the same candidates on both sides, so nothing can be red.
-  if (gitOut(root, ['diff', '--quiet', basis, '--', '*.md']).ok) return [];
-  const base = baseTree(root, basis);
+  if (gitOut(root, ['diff', '--quiet', baseRef, '--', '*.md']).ok) return [];
+  const base = baseTree(root, baseRef);
   const head = headTree(root);
   if (base.error !== undefined) return [readError('base', base.error)];
   if (head.error !== undefined) return [readError('head', head.error)];

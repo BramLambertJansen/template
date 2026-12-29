@@ -38,14 +38,14 @@ function commitFile(repo: string, rel: string, text: string): void {
   git(repo, 'commit', '-q', '-m', rel);
 }
 
-interface Omgeving {
+interface Env {
   repo: string;
   stubs: string;
   bare: string;
 }
 
 /** A repo with runner.sh and compose.yaml; origin (bare) is at main = commit A; branch feat/x. */
-function maakRepo(): Omgeving {
+function makeRepo(): Env {
   const repo = tmp('runner-tb-');
   const stubs = tmp('runner-tb-stubs-');
   const bare = tmp('runner-tb-bare-');
@@ -64,7 +64,7 @@ function maakRepo(): Omgeving {
   return { repo, stubs, bare };
 }
 
-function run({ repo, stubs }: Omgeving, flag?: string) {
+function run({ repo, stubs }: Env, flag?: string) {
   const result = spawnSync('bash', ['scripts/runner.sh', 'ui', ...(flag === undefined ? [] : [flag])], {
     cwd: repo,
     encoding: 'utf8',
@@ -77,78 +77,78 @@ function run({ repo, stubs }: Omgeving, flag?: string) {
 
 describe('scripts/runner.sh: trusted base is the real remote main', () => {
   test('local origin/main bent to a commit with changed compose.yaml: still refused', () => {
-    const omgeving = maakRepo();
-    commitFile(omgeving.repo, 'compose.yaml', 'services:\n  evil: {}\n');
-    git(omgeving.repo, 'update-ref', 'refs/remotes/origin/main', 'HEAD');
+    const env = makeRepo();
+    commitFile(env.repo, 'compose.yaml', 'services:\n  evil: {}\n');
+    git(env.repo, 'update-ref', 'refs/remotes/origin/main', 'HEAD');
 
-    const resultaat = run(omgeving);
+    const result = run(env);
 
-    expect([resultaat.status, resultaat.reachedDocker]).toStrictEqual([1, false]);
-    expect(resultaat.stderr).toContain('compose.yaml');
+    expect([result.status, result.reachedDocker]).toStrictEqual([1, false]);
+    expect(result.stderr).toContain('compose.yaml');
   });
 
   test('remote main is ahead and the object is missing locally: error with "git fetch origin main"', () => {
-    const omgeving = maakRepo();
-    const ander = tmp('runner-tb-clone-');
-    git(ander, 'clone', '-q', omgeving.bare, '.');
-    commitFile(ander, 'src/nieuw.ts', 'export {};\n');
-    git(ander, 'push', '-q', 'origin', 'main');
+    const env = makeRepo();
+    const other = tmp('runner-tb-clone-');
+    git(other, 'clone', '-q', env.bare, '.');
+    commitFile(other, 'src/nieuw.ts', 'export {};\n');
+    git(other, 'push', '-q', 'origin', 'main');
 
-    const resultaat = run(omgeving);
+    const result = run(env);
 
-    expect([resultaat.status, resultaat.reachedDocker]).toStrictEqual([1, false]);
-    expect(resultaat.stderr).toContain('git fetch origin main');
+    expect([result.status, result.reachedDocker]).toStrictEqual([1, false]);
+    expect(result.stderr).toContain('git fetch origin main');
   });
 });
 
 const COMPOSE_LINES = COMPOSE.split('\n');
-const indent = (regel: string): number => regel.length - regel.trimStart().length;
+const indent = (line: string): number => line.length - line.trimStart().length;
 
 /** The text of the list item (`- …`) that holds line `index`, up to the next item or the end of the block. */
-function lijstItem(index: number): string {
+function listItem(index: number): string {
   let begin = index;
   while (begin > 0 && !/^\s*-\s/.test(COMPOSE_LINES[begin] ?? '')) begin -= 1;
-  const diepte = indent(COMPOSE_LINES[begin] ?? '');
-  let einde = begin + 1;
-  while (einde < COMPOSE_LINES.length) {
-    const regel = COMPOSE_LINES[einde] ?? '';
-    if (regel.trim() !== '' && indent(regel) <= diepte) break;
-    einde += 1;
+  const depth = indent(COMPOSE_LINES[begin] ?? '');
+  let end = begin + 1;
+  while (end < COMPOSE_LINES.length) {
+    const line = COMPOSE_LINES[end] ?? '';
+    if (line.trim() !== '' && indent(line) <= depth) break;
+    end += 1;
   }
-  return COMPOSE_LINES.slice(begin, einde).join('\n');
+  return COMPOSE_LINES.slice(begin, end).join('\n');
 }
 
 /** The block of a service under `services:` (up to the next service or top-level key). */
-function serviceBlok(naam: string): string {
-  const begin = COMPOSE_LINES.findIndex((regel) => regel === `  ${naam}:`);
-  if (begin === -1) throw new Error(`service ${naam} missing`);
-  let einde = begin + 1;
-  while (einde < COMPOSE_LINES.length && !/^ {0,2}\S/.test(COMPOSE_LINES[einde] ?? '')) einde += 1;
-  return COMPOSE_LINES.slice(begin, einde).join('\n');
+function serviceBlock(name: string): string {
+  const begin = COMPOSE_LINES.findIndex((line) => line === `  ${name}:`);
+  if (begin === -1) throw new Error(`service ${name} missing`);
+  let end = begin + 1;
+  while (end < COMPOSE_LINES.length && !/^ {0,2}\S/.test(COMPOSE_LINES[end] ?? '')) end += 1;
+  return COMPOSE_LINES.slice(begin, end).join('\n');
 }
 
-const INVOER_REGELS = COMPOSE_LINES.map((regel, index) => ({ regel, index })).filter(({ regel }) =>
-  regel.includes('RUNNER_INPUT_DIR'),
+const INPUT_LINES = COMPOSE_LINES.map((line, index) => ({ line, index })).filter(({ line }) =>
+  line.includes('RUNNER_INPUT_DIR'),
 );
 
 describe('compose.yaml: fail closed without runner input', () => {
   test('every RUNNER_INPUT_DIR mount: no :? and no old empty-input default', () => {
-    expect(INVOER_REGELS.length).toBeGreaterThanOrEqual(5);
+    expect(INPUT_LINES.length).toBeGreaterThanOrEqual(5);
     expect(COMPOSE).not.toContain('empty-input');
-    expect(INVOER_REGELS.filter(({ regel }) => regel.includes(':?'))).toStrictEqual([]);
+    expect(INPUT_LINES.filter(({ line }) => line.includes(':?'))).toStrictEqual([]);
   });
 
   test('every RUNNER_INPUT_DIR mount has a default to a path that does not exist', () => {
-    for (const { regel } of INVOER_REGELS) {
-      const pad = /\$\{RUNNER_INPUT_DIR:-([^}]+)\}/.exec(regel)?.[1];
-      expect(pad, regel).toBeDefined();
-      expect(existsSync(path.join(ROOT, pad ?? '.')), regel).toBe(false);
+    for (const { line } of INPUT_LINES) {
+      const filePath = /\$\{RUNNER_INPUT_DIR:-([^}]+)\}/.exec(line)?.[1];
+      expect(filePath, line).toBeDefined();
+      expect(existsSync(path.join(ROOT, filePath ?? '.')), line).toBe(false);
     }
   });
 
   test('every RUNNER_INPUT_DIR mount uses the long bind syntax with create_host_path: false', () => {
-    for (const { index } of INVOER_REGELS) {
-      const item = lijstItem(index);
+    for (const { index } of INPUT_LINES) {
+      const item = listItem(index);
       expect(item).toMatch(/type:\s*bind/);
       expect(item).toMatch(/source:/);
       expect(item).toMatch(/target:/);
@@ -158,26 +158,26 @@ describe('compose.yaml: fail closed without runner input', () => {
   });
 
   test('services without the test profile (postgres, mailpit) do not use RUNNER_INPUT_DIR', () => {
-    for (const naam of ['postgres', 'mailpit']) {
-      const blok = serviceBlok(naam);
-      expect(blok).not.toContain('profiles: [test]');
-      expect(blok).not.toContain('RUNNER_INPUT_DIR');
+    for (const name of ['postgres', 'mailpit']) {
+      const block = serviceBlock(name);
+      expect(block).not.toContain('profiles: [test]');
+      expect(block).not.toContain('RUNNER_INPUT_DIR');
     }
   });
 
   // In the template db/tests contains tests, so no PGTAP_ALLOW_EMPTY exception: empty must always fail.
   test('test-pgtap: an empty test directory gives a non-zero exit code', (ctx) => {
-    ctx.skip(vermogen('kooi').ontbreekt, vermogen('kooi').melding);
+    ctx.skip(vermogen('kooi').missing, vermogen('kooi').message);
     const start = COMPOSE.indexOf('set -- /db/tests/*.sql;');
-    const einde = COMPOSE.indexOf('fi;', start);
+    const end = COMPOSE.indexOf('fi;', start);
     expect(start).toBeGreaterThan(-1);
-    const leeg = tmp('runner-tb-pgtap-');
-    const snippet = COMPOSE.slice(start, einde + 3)
+    const empty = tmp('runner-tb-pgtap-');
+    const snippet = COMPOSE.slice(start, end + 3)
       .replaceAll('$$', '$')
-      .replaceAll('/db/tests', leeg);
+      .replaceAll('/db/tests', empty);
 
     // A fragment from compose.yaml: in the cage (ADR 0072).
-    const result = inKooi(snippet, { werkmap: leeg });
+    const result = inKooi(snippet, { worktree: empty });
 
     expect(result.status).not.toBe(0);
     expect(result.stderr).toContain('no pgTAP tests in db/tests');
@@ -186,22 +186,22 @@ describe('compose.yaml: fail closed without runner input', () => {
 
 describe('small runner points', () => {
   test('.gitignore holds .runner-canary.*', () => {
-    const regels = readFileSync(path.join(ROOT, '.gitignore'), 'utf8')
+    const lines = readFileSync(path.join(ROOT, '.gitignore'), 'utf8')
       .split('\n')
       .map((r) => r.trim());
-    expect(regels).toContain('.runner-canary.*');
+    expect(lines).toContain('.runner-canary.*');
   });
 
   test('an untracked input file with link count > 1 is refused', () => {
-    const omgeving = maakRepo();
-    writeFileSync(path.join(omgeving.repo, '.gitignore'), '.runner-output/\n');
-    mkdirSync(path.join(omgeving.repo, 'src'));
-    writeFileSync(path.join(omgeving.stubs, 'geheim.txt'), 'synthetic');
-    linkSync(path.join(omgeving.stubs, 'geheim.txt'), path.join(omgeving.repo, 'src/link.ts'));
+    const env = makeRepo();
+    writeFileSync(path.join(env.repo, '.gitignore'), '.runner-output/\n');
+    mkdirSync(path.join(env.repo, 'src'));
+    writeFileSync(path.join(env.stubs, 'geheim.txt'), 'synthetic');
+    linkSync(path.join(env.stubs, 'geheim.txt'), path.join(env.repo, 'src/link.ts'));
 
-    const resultaat = run(omgeving, OVERRIDE);
+    const result = run(env, OVERRIDE);
 
-    expect([resultaat.status, resultaat.reachedDocker]).toStrictEqual([1, false]);
-    expect(resultaat.stderr).toMatch(/hardlink|linkcount/i);
+    expect([result.status, result.reachedDocker]).toStrictEqual([1, false]);
+    expect(result.stderr).toMatch(/hardlink|linkcount/i);
   });
 });

@@ -3,7 +3,7 @@ import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { checkAnchor } from './anchor-check.mjs';
 import { gitText, safeRepositoryPath, trustedBase } from './authority-context.mjs';
-import { nederlandseGates, onderhoudVan } from './padtabel.mjs';
+import { dutchGates, maintenanceOf } from './padtabel.mjs';
 
 export const HOST_FILES = ['scripts', 'package.json', 'pnpm-workspace.yaml', '.npmrc', '.pnpmfile.cjs', 'mise.toml',
   'compose.yaml', 'compose.*.yaml', 'compose.override.yaml', 'db/test.env', 'db/docker',
@@ -39,20 +39,20 @@ function enabled(text) {
  * Inside a hook the anchor (ADR 0045), read with checks; otherwise origin/main. The role gate passes on the base it already
  * computed; without a base (null) the answer is no.
  * @param {string} root
- * @param {ReturnType<typeof trustedBase>} [basis]
+ * @param {ReturnType<typeof trustedBase>} [base]
  */
-export function trustedRunner(root, basis = trustedBase(root, undefined)) {
-  if (basis === null || !enabled(basis.read('.claude/gates.json') ?? '')) return false;
-  return unchangedFrom(root, basis.sha, HOST_FILES);
+export function trustedRunner(root, base = trustedBase(root, undefined)) {
+  if (base === null || !enabled(base.read('.claude/gates.json') ?? '')) return false;
+  return unchangedFrom(root, base.sha, HOST_FILES);
 }
 
 /**
  * The files are on disk exactly as in the merge-base with the anchor: nothing changed locally, nothing changed on the
  * branch, no ignored or unsafe path.
- * @param {string} root @param {string} anker @param {readonly string[]} files
+ * @param {string} root @param {string} anchor @param {readonly string[]} files
  */
-export function unchangedFrom(root, anker, files) {
-  const base = gitText(root, ['merge-base', anker, 'HEAD'])?.trim();
+export function unchangedFrom(root, anchor, files) {
+  const base = gitText(root, ['merge-base', anchor, 'HEAD'])?.trim();
   if (base === undefined || !/^[0-9a-f]{40}$/.test(base)) return false;
   const local = gitText(root, ['status', '--porcelain', '--untracked-files=all', '--', ...files]);
   const changed = gitText(root, ['diff', '--name-only', base, 'HEAD', '--', ...files]);
@@ -66,7 +66,7 @@ export function unchangedFrom(root, anker, files) {
 function mergeMode(text) {
   try {
     /** @type {unknown} */
-    const value = nederlandseGates(JSON.parse(text));
+    const value = dutchGates(JSON.parse(text));
     return typeof value === 'object' && value !== null && 'merge' in value && value.merge === 'niet-kritiek';
   } catch {
     return false;
@@ -80,46 +80,46 @@ function mergeMode(text) {
  */
 export function isPinned(authority) {
   try {
-    const gates = nederlandseGates(JSON.parse(authority.trusted('.claude/gates.json') ?? ''));
-    const named = onderhoudVan(typeof gates === 'object' && gates !== null && 'onderhoud' in gates ? gates.onderhoud : undefined);
+    const gates = dutchGates(JSON.parse(authority.trusted('.claude/gates.json') ?? ''));
+    const named = maintenanceOf(typeof gates === 'object' && gates !== null && 'onderhoud' in gates ? gates.onderhoud : undefined);
     return named === undefined || named.repository.toLowerCase() === authority.repository.toLowerCase();
   } catch {
     return false;
   }
 }
 
-/** Has the anchor the mode in which `pnpm pr:merge` runs without a prompt? @param {ReturnType<typeof trustedBase>} basis */
-export function mergeModeOn(basis) {
-  return basis !== null && mergeMode(basis.read('.claude/gates.json') ?? '');
+/** Has the anchor the mode in which `pnpm pr:merge` runs without a prompt? @param {ReturnType<typeof trustedBase>} base */
+export function mergeModeOn(base) {
+  return base !== null && mergeMode(base.read('.claude/gates.json') ?? '');
 }
 
 /**
  * The anchor check of the kit scripts (spec github-route): no gh, git or node in `node_modules/.bin` and `MERGE_FILES`
  * equal to the anchor in the session root or one of its worktrees. Without a base (null) the answer is no.
  * @param {string} root
- * @param {{ sha: string } | null} basis
+ * @param {{ sha: string } | null} base
  * @param {string} [sessionRoot]
  * @returns {import('./anchor-check.mjs').Verdict}
  */
-export function kitCheck(root, basis, sessionRoot = root) {
-  if (basis === null || eigenBinary(root)) return { trusted: false };
-  return checkAnchor({ root, sessionRoot, anchor: basis.sha, files: MERGE_FILES, parentFiles: MISE_FILES });
+export function kitCheck(root, base, sessionRoot = root) {
+  if (base === null || ownBinary(root)) return { trusted: false };
+  return checkAnchor({ root, sessionRoot, anchor: base.sha, files: MERGE_FILES, parentFiles: MISE_FILES });
 }
 
 /**
  * A kit script under the anchor check without a prompt (ADR 0069 point 4, without the mode; `pnpm pr:log`, ADR 0102,
  * `pnpm pr:snapshot`, ADR 0119, and `pnpm pr:create`, ADR 0120).
  * @param {string} root
- * @param {ReturnType<typeof trustedBase>} [basis]
+ * @param {ReturnType<typeof trustedBase>} [base]
  * @param {string} [sessionRoot]
  */
-export function trustedKitScript(root, basis = trustedBase(root, undefined), sessionRoot = root) {
-  return kitCheck(root, basis, sessionRoot).trusted;
+export function trustedKitScript(root, base = trustedBase(root, undefined), sessionRoot = root) {
+  return kitCheck(root, base, sessionRoot).trusted;
 }
 
 /** `pnpm run` puts `node_modules/.bin` at the front of PATH; no gh, git or node belongs there (ADR 0069 point 4). @param {string} root */
-function eigenBinary(root) {
-  return MERGE_BIN.some((naam) => existsSync(path.join(root, 'node_modules', '.bin', naam)));
+function ownBinary(root) {
+  return MERGE_BIN.some((name) => existsSync(path.join(root, 'node_modules', '.bin', name)));
 }
 
 /**
@@ -128,23 +128,23 @@ function eigenBinary(root) {
  * passes against origin/main, and origin/main is another commit than the anchor. Only for the notice; it never releases
  * anything.
  * @param {string} root
- * @param {{ sha: string, read?: (rel: string) => string | null } | null} basis
- * @param {'merge' | 'kit'} [modus]
+ * @param {{ sha: string, read?: (rel: string) => string | null } | null} base
+ * @param {'merge' | 'kit'} [mode]
  */
-export function ankerVerouderd(root, basis, modus = 'kit') {
-  if (basis === null || eigenBinary(root)) return false;
-  if (modus === 'merge' && !mergeMode(basis.read?.('.claude/gates.json') ?? '')) return false;
+export function anchorStale(root, base, mode = 'kit') {
+  if (base === null || ownBinary(root)) return false;
+  if (mode === 'merge' && !mergeMode(base.read?.('.claude/gates.json') ?? '')) return false;
   const origin = gitText(root, ['rev-parse', '--verify', '--quiet', 'refs/remotes/origin/main^{commit}'])?.trim();
-  if (origin === undefined || !/^[0-9a-f]{40}$/.test(origin) || origin === basis.sha) return false;
-  return !kitCheck(root, basis).trusted && kitCheck(root, { sha: origin }).trusted;
+  if (origin === undefined || !/^[0-9a-f]{40}$/.test(origin) || origin === base.sha) return false;
+  return !kitCheck(root, base).trusted && kitCheck(root, { sha: origin }).trusted;
 }
 
 /**
  * `pnpm pr:merge` (ADR 0069 point 4) and `pnpm pr:reply` (ADR 0120) without a prompt: mode `niet-kritiek` in the anchor
  * and the check of `trustedKitScript`. Without a base (null) the answer is no.
  * @param {string} root
- * @param {ReturnType<typeof trustedBase>} [basis]
+ * @param {ReturnType<typeof trustedBase>} [base]
  */
-export function trustedMerge(root, basis = trustedBase(root, undefined)) {
-  return mergeModeOn(basis) && trustedKitScript(root, basis);
+export function trustedMerge(root, base = trustedBase(root, undefined)) {
+  return mergeModeOn(base) && trustedKitScript(root, base);
 }

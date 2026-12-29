@@ -43,11 +43,11 @@ export function ComponentTokensExamples() {
           </TableRow>
         </TableHeader>
         <TableBody>
-          {COMPONENT_TOKENS.map(({ token, component, standaard }) => (
+          {COMPONENT_TOKENS.map(({ token, component, standard }) => (
             <TableRow key={token}>
               <TableCell>{token}</TableCell>
               <TableCell>{component}</TableCell>
-              <TableCell>{standaard}</TableCell>
+              <TableCell>{standard}</TableCell>
               <TableCell>{computedValue(token)}</TableCell>
             </TableRow>
           ))}

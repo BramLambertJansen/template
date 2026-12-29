@@ -8,14 +8,14 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import ts from 'typescript';
 import { z } from 'zod';
-import type { Vergelijkingsbasis } from '../../scripts/kit/basis.mjs';
+import type { ComparisonBase } from '../../scripts/kit/basis.mjs';
 
 /** Ends every finding: how the owner approves a drop. */
 export const HINT: string =
   'one line per dropped row in test/hooks/dropped-rows.json, landed by the owner (spec rolhek-leerpunten/AC-13)';
 
 /**
- * Per corpus name its rows. A row is a string (`literalRows`) or an object whose text is `commando` or `tekst`. A
+ * Per corpus name its rows. A row is a string (`literalRows`) or an object whose text is `command` or `text`. A
  * missing name is an empty corpus.
  */
 export type Corpora = Readonly<Record<string, readonly unknown[]>>;
@@ -187,15 +187,15 @@ export function literalRows(source: string): {
  * that ls-tree does not find gives `text` and `cause` both `null`; a failing git call gives its stderr in `cause`.
  */
 export function baseFile(
-  basis: string,
+  baseRef: string,
   file: string,
   git: Git,
 ): { readonly text: string | null; readonly cause: string | null } {
-  const tree = git(['ls-tree', '-r', '--name-only', basis, '--', file]);
-  if (!tree.ok) return { text: null, cause: `git ls-tree ${basis} -- ${file} failed: ${tree.err}` };
+  const tree = git(['ls-tree', '-r', '--name-only', baseRef, '--', file]);
+  if (!tree.ok) return { text: null, cause: `git ls-tree ${baseRef} -- ${file} failed: ${tree.err}` };
   if (!tree.out.split('\n').includes(file)) return { text: null, cause: null };
-  const shown = git(['show', `${basis}:${file}`]);
-  if (!shown.ok) return { text: null, cause: `git show ${basis}:${file} failed: ${shown.err}` };
+  const shown = git(['show', `${baseRef}:${file}`]);
+  if (!shown.ok) return { text: null, cause: `git show ${baseRef}:${file} failed: ${shown.err}` };
   return { text: shown.out, cause: null };
 }
 
@@ -220,13 +220,13 @@ function worktreeSources(root: string): Sources {
   return { files: new Map(files), causes: [] };
 }
 
-function baseSources(basis: string, git: Git): Sources {
-  const tree = git(['ls-tree', '-r', '--name-only', basis, '--', HOOKS]);
-  if (!tree.ok) return { files: new Map(), causes: [`git ls-tree ${basis} -- ${HOOKS} failed: ${tree.err}`] };
+function baseSources(baseRef: string, git: Git): Sources {
+  const tree = git(['ls-tree', '-r', '--name-only', baseRef, '--', HOOKS]);
+  if (!tree.ok) return { files: new Map(), causes: [`git ls-tree ${baseRef} -- ${HOOKS} failed: ${tree.err}`] };
   const files = new Map<string, string>();
   const causes: string[] = [];
   for (const file of tree.out.split('\n').filter(isSource)) {
-    const { text, cause } = baseFile(basis, file, git);
+    const { text, cause } = baseFile(baseRef, file, git);
     if (text !== null) files.set(file, text);
     if (cause !== null) causes.push(cause);
   }
@@ -287,19 +287,19 @@ async function loadSide(sources: Sources, settings: string): Promise<{ corpora: 
 }
 
 /**
- * The corpora (`BASISSEN`, `TOEGESTAAN`, `COMMENTAAR_RIJEN`, `PADCORPUS`, `HARD_CORE`, `ORDINARY`) on the base commit
+ * The corpora (`BASES`, `PERMITTED`, `COMMENT_ROWS`, `PATH_CORPUS`, `HARD_CORE`, `ORDINARY`) on the base commit
  * and in the worktree `root`, both loaded the same way (AC-17): the non-test `.ts` files of `test/hooks/` in a temporary directory with the
  * `.claude/settings.json` of the worktree. The base files come from `git` (`ls-tree -r --name-only` on `test/hooks`,
  * then `show`). `causes` not empty is red. Without a base commit (`basis` and `fout` both `null`) `base` is empty.
  */
 export async function loadCorpora(
   root: string,
-  basis: Vergelijkingsbasis,
+  baseRef: ComparisonBase,
   git: Git,
 ): Promise<{ readonly base: Corpora; readonly now: Corpora; readonly causes: readonly string[] }> {
   const settings = readFileSync(path.join(root, '.claude/settings.json'), 'utf8');
   const now = await loadSide(worktreeSources(root), settings);
-  const base = basis.basis === null ? null : await loadSide(baseSources(basis.basis, git), settings);
-  const causes = [...(basis.fout === null ? [] : [basis.fout]), ...(base?.causes ?? []), ...now.causes];
+  const base = baseRef.baseRef === null ? null : await loadSide(baseSources(baseRef.baseRef, git), settings);
+  const causes = [...(baseRef.error === null ? [] : [baseRef.error]), ...(base?.causes ?? []), ...now.causes];
   return { base: base?.corpora ?? {}, now: now.corpora, causes };
 }

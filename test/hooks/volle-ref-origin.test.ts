@@ -4,14 +4,14 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, test } from 'vitest';
 import { trustedBase } from '../../rails/hooks/lib/authority-context.mjs';
-import { ankerVerouderd } from '../../rails/hooks/lib/runner-authority.mjs';
+import { anchorStale } from '../../rails/hooks/lib/runner-authority.mjs';
 import { changedFiles, sessionStart } from '../../rails/hooks/lib/werkstraat.mjs';
 import { GIT_ENV } from '../support/git-env.ts';
 
 // Lesson #932: the hooks read the trusted ref by the short name `origin/main`. Git looks for it first as
 // `refs/heads/origin/main`, so a local branch with that name shadows the remote-tracking ref. The four places must
 // use the full name `refs/remotes/origin/main`.
-const VOL = 'refs/remotes/origin/main';
+const FULL = 'refs/remotes/origin/main';
 const dirs: string[] = [];
 
 beforeEach(() => {
@@ -28,16 +28,16 @@ function git(cwd: string, ...args: string[]): string {
   return result.stdout.trim();
 }
 
-function commit(root: string, rel: string, tekst: string): string {
+function commit(root: string, rel: string, text: string): string {
   mkdirSync(path.dirname(path.join(root, rel)), { recursive: true });
-  writeFileSync(path.join(root, rel), tekst);
+  writeFileSync(path.join(root, rel), text);
   git(root, 'add', '--', rel);
   git(root, 'commit', '-q', '-m', rel);
   return git(root, 'rev-parse', 'HEAD');
 }
 
 /** Commit A with scripts/x.mjs and package.json; returns root and sha of A. */
-function repoMetA() {
+function repoWithA() {
   const root = realpathSync(mkdtempSync(path.join(tmpdir(), 'volle-ref-')));
   dirs.push(root);
   git(root, 'init', '-q', '-b', 'main');
@@ -51,9 +51,9 @@ function repoMetA() {
 
 describe('volle-ref-origin: trustedBase without anchor', () => {
   test('a local branch origin/main on A does not shadow refs/remotes/origin/main on B', () => {
-    const { root, a } = repoMetA();
+    const { root, a } = repoWithA();
     const b = commit(root, 'scripts/x.mjs', 'b\n');
-    git(root, 'update-ref', VOL, b);
+    git(root, 'update-ref', FULL, b);
     git(root, 'update-ref', 'refs/heads/origin/main', a);
     expect(trustedBase(root, undefined)?.sha).toBe(b);
   });
@@ -61,11 +61,11 @@ describe('volle-ref-origin: trustedBase without anchor', () => {
 
 describe('volle-ref-origin: ankerVerouderd', () => {
   test('anchor A, remote ref B, local branch origin/main on A: still true', () => {
-    const { root, a } = repoMetA();
+    const { root, a } = repoWithA();
     const b = commit(root, 'scripts/x.mjs', 'b\n');
-    git(root, 'update-ref', VOL, b);
+    git(root, 'update-ref', FULL, b);
     git(root, 'update-ref', 'refs/heads/origin/main', a);
-    expect(ankerVerouderd(root, { sha: a })).toBe(true);
+    expect(anchorStale(root, { sha: a })).toBe(true);
   });
 });
 
@@ -77,7 +77,7 @@ describe('volle-ref-origin: changedFiles', () => {
       return { code: 1, output: '' };
     };
     changedFiles(run, () => true);
-    expect(calls.find((args) => args[0] === 'merge-base')).toStrictEqual(['merge-base', VOL, 'HEAD']);
+    expect(calls.find((args) => args[0] === 'merge-base')).toStrictEqual(['merge-base', FULL, 'HEAD']);
   });
 });
 
@@ -94,6 +94,6 @@ describe('volle-ref-origin: mainLag (via sessionStart)', () => {
     };
     sessionStart(deps);
     const revList = calls.find((args) => args[0] === 'rev-list');
-    expect(revList).toContain(`${VOL}...HEAD`);
+    expect(revList).toContain(`${FULL}...HEAD`);
   });
 });

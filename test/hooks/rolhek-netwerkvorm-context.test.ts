@@ -3,19 +3,19 @@ import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
-import { rolhekContext } from '../../rails/hooks/lib/rolhek-context.mjs';
+import { roleGateContext } from '../../rails/hooks/lib/rolhek-context.mjs';
 import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
-import { nieuw } from '../rails/padtabel-kit';
+import { fresh } from '../rails/padtabel-kit';
 import { GIT_ENV } from '../support/git-env.ts';
 
 // Spec cloud-netwerkvorm/AC-7: `rolhekContext` reads `sandbox.excludedCommands` from the trusted base, like
-// `gates.json`. Chosen field name in the ctx: `netwerkvormen: string[]` (the patterns, e.g. `git push origin HEAD`,
-// `git commit *`); `decide` reads it from `ctx.netwerkvormen` (rolhek-netwerkvorm.test.ts). A test sets the anchor like
+// `gates.json`. Chosen field name in the ctx: `networkForms: string[]` (the patterns, e.g. `git push origin HEAD`,
+// `git commit *`); `decide` reads it from `ctx.networkForms` (rolhek-netwerkvorm.test.ts). A test sets the anchor like
 // app-padtabel-anker.test.ts: `vi.stubEnv('RAILS_ANKER', <sha>)` on a real temporary repo; outside a hook there is no
 // anchor.
 const SETTINGS = '.claude/settings.json';
-const GATES_TEKST = `${JSON.stringify(nieuw())}\n`;
-const LIJST = ['pnpm pr:merge *', 'git commit *', 'git push origin HEAD', 'gh api *'];
+const GATES_TEXT = `${JSON.stringify(fresh())}\n`;
+const LIST = ['pnpm pr:merge *', 'git commit *', 'git push origin HEAD', 'gh api *'];
 const dirs: string[] = [];
 
 function git(cwd: string, ...args: string[]): string {
@@ -25,14 +25,14 @@ function git(cwd: string, ...args: string[]): string {
 }
 
 function write(dir: string, files: Record<string, string>) {
-  for (const [rel, inhoud] of Object.entries(files)) {
+  for (const [rel, content] of Object.entries(files)) {
     mkdirSync(path.dirname(path.join(dir, rel)), { recursive: true });
-    writeFileSync(path.join(dir, rel), inhoud);
+    writeFileSync(path.join(dir, rel), content);
   }
 }
 
 /** A repo with one commit holding these files (branch feat/x); returns the directory and the SHA of that commit. */
-function repoMet(files: Record<string, string>): { dir: string; sha: string } {
+function repoWith(files: Record<string, string>): { dir: string; sha: string } {
   const dir = realpathSync(mkdtempSync(path.join(tmpdir(), 'netwerkvorm-context-')));
   dirs.push(dir);
   git(dir, 'init', '-q', '-b', 'main');
@@ -46,9 +46,9 @@ function repoMet(files: Record<string, string>): { dir: string; sha: string } {
 const settings = (sandbox?: unknown): string => `${JSON.stringify(sandbox === undefined ? {} : { sandbox })}\n`;
 
 /** The ctx list; `unknown` because the field only enters the context with the build (the type does not know it yet). */
-function netwerkvormen(dir: string): unknown {
-  const ctx: object = rolhekContext(dir, dir);
-  return Object.entries(ctx).find(([naam]) => naam === 'netwerkvormen')?.[1];
+function networkForms(dir: string): unknown {
+  const ctx: object = roleGateContext(dir, dir);
+  return Object.entries(ctx).find(([name]) => name === 'netwerkvormen')?.[1];
 }
 
 beforeEach(() => {
@@ -63,78 +63,78 @@ afterEach(() => {
 
 describe('cloud-netwerkvorm/AC-7 rolhekContext reads sandbox.excludedCommands from the trusted base', () => {
   test('cloud-netwerkvorm/AC-7 in a hook (anchor): the list from the settings file in the anchor', () => {
-    const { dir, sha } = repoMet({
-      '.claude/gates.json': GATES_TEKST,
-      [SETTINGS]: settings({ excludedCommands: LIJST, filesystem: { denyRead: ['~/.ssh'] } }),
+    const { dir, sha } = repoWith({
+      '.claude/gates.json': GATES_TEXT,
+      [SETTINGS]: settings({ excludedCommands: LIST, filesystem: { denyRead: ['~/.ssh'] } }),
     });
     vi.stubEnv('RAILS_ANKER', sha);
 
-    expect(netwerkvormen(dir)).toStrictEqual(LIJST);
+    expect(networkForms(dir)).toStrictEqual(LIST);
   });
 
   test('cloud-netwerkvorm/AC-7 in a hook the anchor wins over a changed worktree', () => {
-    const { dir, sha } = repoMet({
-      '.claude/gates.json': GATES_TEKST,
-      [SETTINGS]: settings({ excludedCommands: LIJST }),
+    const { dir, sha } = repoWith({
+      '.claude/gates.json': GATES_TEXT,
+      [SETTINGS]: settings({ excludedCommands: LIST }),
     });
     write(dir, { [SETTINGS]: settings({ excludedCommands: ['curl *'] }) });
     vi.stubEnv('RAILS_ANKER', sha);
 
-    expect(netwerkvormen(dir)).toStrictEqual(LIJST);
+    expect(networkForms(dir)).toStrictEqual(LIST);
   });
 
   // cloud-netwerkvorm OV-8 (R-TEST-02): was "gooit rolhekContext"; a missing settings file in the anchor now gives
   // an empty list.
   test('cloud-netwerkvorm/AC-7 in a hook without .claude/settings.json in the anchor rolhekContext gives an empty list, without an error', () => {
-    const { dir, sha } = repoMet({ '.claude/gates.json': GATES_TEKST, 'README.md': 'x\n' });
+    const { dir, sha } = repoWith({ '.claude/gates.json': GATES_TEXT, 'README.md': 'x\n' });
     // The worktree does have one, but the hook reads only the anchor: that has none, so empty.
-    write(dir, { [SETTINGS]: settings({ excludedCommands: LIJST }) });
+    write(dir, { [SETTINGS]: settings({ excludedCommands: LIST }) });
     vi.stubEnv('RAILS_ANKER', sha);
 
-    expect(netwerkvormen(dir)).toStrictEqual([]);
+    expect(networkForms(dir)).toStrictEqual([]);
   });
 
   test('cloud-netwerkvorm/AC-7 in a hook with a settings file that is not valid JSON rolhekContext throws', () => {
-    const { dir, sha } = repoMet({ '.claude/gates.json': GATES_TEKST, [SETTINGS]: '{ this is not json\n' });
+    const { dir, sha } = repoWith({ '.claude/gates.json': GATES_TEXT, [SETTINGS]: '{ this is not json\n' });
     vi.stubEnv('RAILS_ANKER', sha);
 
-    expect(() => rolhekContext(dir, dir)).toThrow(SyntaxError);
+    expect(() => roleGateContext(dir, dir)).toThrow(SyntaxError);
   });
 
   test('cloud-netwerkvorm/AC-7 a valid settings file without excludedCommands gives an empty list, without an error', () => {
-    const zonderSandbox = repoMet({ '.claude/gates.json': GATES_TEKST, [SETTINGS]: settings() });
-    vi.stubEnv('RAILS_ANKER', zonderSandbox.sha);
-    expect(netwerkvormen(zonderSandbox.dir)).toStrictEqual([]);
+    const withoutSandbox = repoWith({ '.claude/gates.json': GATES_TEXT, [SETTINGS]: settings() });
+    vi.stubEnv('RAILS_ANKER', withoutSandbox.sha);
+    expect(networkForms(withoutSandbox.dir)).toStrictEqual([]);
 
-    const zonderLijst = repoMet({
-      '.claude/gates.json': GATES_TEKST,
+    const withoutList = repoWith({
+      '.claude/gates.json': GATES_TEXT,
       [SETTINGS]: settings({ filesystem: { denyRead: ['~/.ssh'] } }),
     });
-    vi.stubEnv('RAILS_ANKER', zonderLijst.sha);
-    expect(netwerkvormen(zonderLijst.dir)).toStrictEqual([]);
+    vi.stubEnv('RAILS_ANKER', withoutList.sha);
+    expect(networkForms(withoutList.dir)).toStrictEqual([]);
   });
 
   test('cloud-netwerkvorm/AC-7 outside a hook without remote and base: fallback to the worktree', () => {
-    const { dir } = repoMet({ '.claude/gates.json': GATES_TEKST, README: 'x\n' });
-    write(dir, { [SETTINGS]: settings({ excludedCommands: LIJST }) });
+    const { dir } = repoWith({ '.claude/gates.json': GATES_TEXT, README: 'x\n' });
+    write(dir, { [SETTINGS]: settings({ excludedCommands: LIST }) });
 
-    expect(netwerkvormen(dir)).toStrictEqual(LIJST);
+    expect(networkForms(dir)).toStrictEqual(LIST);
   });
 });
 
 // Spec rolhek-leerpunten/AC-6: `ctx.lokaleNetwerkvormen` comes from `CLAUDE_PROJECT_DIR` (the project directory of the
 // session), apart from the anchor and the worktree; on a network-form refusal `decide` names the missing patterns of
 // the group hit.
-const LOKAAL = '.claude/settings.local.json';
-const ANKER_LIJST = ['git commit *', 'git push origin HEAD'];
-const TEKST6 = 'sandbox.excludedCommands of your local .claude/settings.json and settings.local.json lacks:';
-const STAART6 = 'so this form runs in the sandbox too; the owner updates the main checkout to main';
-const VERWIJZING6 = '(docs/ENVIRONMENT.md, "Grens van de sandbox") (spec rolhek-leerpunten/AC-6)';
-const aanhangsel6 = (patronen: string): string => `; ${TEKST6} ${patronen}, ${STAART6} ${VERWIJZING6}`;
-const COMMIT_COMMANDO = "printf 'x' > msg.txt && git commit -F msg.txt";
+const LOCAL = '.claude/settings.local.json';
+const ANCHOR_LIST = ['git commit *', 'git push origin HEAD'];
+const TEXT6 = 'sandbox.excludedCommands of your local .claude/settings.json and settings.local.json lacks:';
+const TAIL6 = 'so this form runs in the sandbox too; the owner updates the main checkout to main';
+const REFERENCE6 = '(docs/ENVIRONMENT.md, "Grens van de sandbox") (spec rolhek-leerpunten/AC-6)';
+const appendix6 = (patterns: string): string => `; ${TEXT6} ${patterns}, ${TAIL6} ${REFERENCE6}`;
+const COMMIT_COMMAND = "printf 'x' > msg.txt && git commit -F msg.txt";
 
 /** A separate project directory (not the repo) with settings.json and optionally settings.local.json. */
-function projectMet(files: Record<string, string>): string {
+function projectWith(files: Record<string, string>): string {
   const dir = realpathSync(mkdtempSync(path.join(tmpdir(), 'netwerkvorm-project-')));
   dirs.push(dir);
   write(dir, files);
@@ -142,15 +142,15 @@ function projectMet(files: Record<string, string>): string {
 }
 
 /** `lokaleNetwerkvormen` from the ctx; `unknown` because the type only knows the field after the build. */
-function lokaal(dir: string): unknown {
-  const ctx: object = rolhekContext(dir, dir);
-  return Object.entries(ctx).find(([naam]) => naam === 'lokaleNetwerkvormen')?.[1];
+function local(dir: string): unknown {
+  const ctx: object = roleGateContext(dir, dir);
+  return Object.entries(ctx).find(([name]) => name === 'lokaleNetwerkvormen')?.[1];
 }
 
-const gatesConfig = loadConfig(GATES_TEKST);
+const gatesConfig = loadConfig(GATES_TEXT);
 
 /** `decide` for the main session with the anchor and (optionally) the local list; the ctx is wider than `Ctx`. */
-function beslisHoofdsessie(command: string, lokaleLijst?: readonly string[]) {
+function decideMainSession(command: string, localList?: readonly string[]) {
   const ctx = {
     root: '/repo',
     cwd: '/repo',
@@ -161,11 +161,11 @@ function beslisHoofdsessie(command: string, lokaleLijst?: readonly string[]) {
     branch: 'feat/x',
     mergeTrusted: true,
     kitTrusted: true,
-    netwerkvormen: [...ANKER_LIJST],
-    ...(lokaleLijst === undefined ? {} : { lokaleNetwerkvormen: [...lokaleLijst] }),
+    networkForms: [...ANCHOR_LIST],
+    ...(localList === undefined ? {} : { localNetworkForms: [...localList] }),
   };
-  const besluit = decide({ tool_name: 'Bash', tool_input: { command } }, ctx);
-  return { deny: besluit.deny.join('\n') };
+  const decision = decide({ tool_name: 'Bash', tool_input: { command } }, ctx);
+  return { deny: decision.deny.join('\n') };
 }
 
 describe('rolhek-leerpunten/AC-6 rolhekContext reads the local list from CLAUDE_PROJECT_DIR', () => {
@@ -174,54 +174,54 @@ describe('rolhek-leerpunten/AC-6 rolhekContext reads the local list from CLAUDE_
   });
 
   test('rolhek-leerpunten/AC-6 without CLAUDE_PROJECT_DIR (or empty) lokaleNetwerkvormen is undefined', () => {
-    const { dir } = repoMet({ '.claude/gates.json': GATES_TEKST, [SETTINGS]: settings({ excludedCommands: LIJST }) });
-    expect(lokaal(dir)).toBeUndefined();
+    const { dir } = repoWith({ '.claude/gates.json': GATES_TEXT, [SETTINGS]: settings({ excludedCommands: LIST }) });
+    expect(local(dir)).toBeUndefined();
     vi.stubEnv('CLAUDE_PROJECT_DIR', '');
-    expect(lokaal(dir)).toBeUndefined();
+    expect(local(dir)).toBeUndefined();
   });
 
   test('rolhek-leerpunten/AC-6 with CLAUDE_PROJECT_DIR: the union of settings.json and settings.local.json, without duplicates', () => {
-    const { dir } = repoMet({
-      '.claude/gates.json': GATES_TEKST,
+    const { dir } = repoWith({
+      '.claude/gates.json': GATES_TEXT,
       [SETTINGS]: settings({ excludedCommands: ['curl *'] }),
     });
-    const projectDir = projectMet({
+    const projectDir = projectWith({
       [SETTINGS]: settings({ excludedCommands: ['git commit *', 'git push origin HEAD'] }),
-      [LOKAAL]: settings({ excludedCommands: ['git push origin HEAD', 'gh api *'] }),
+      [LOCAL]: settings({ excludedCommands: ['git push origin HEAD', 'gh api *'] }),
     });
     vi.stubEnv('CLAUDE_PROJECT_DIR', projectDir);
 
-    const lijst = lokaal(dir);
-    expect(Array.isArray(lijst)).toBe(true);
-    expect(lijst).toHaveLength(3);
-    expect(lijst).toEqual(expect.arrayContaining(['gh api *', 'git commit *', 'git push origin HEAD']));
+    const list = local(dir);
+    expect(Array.isArray(list)).toBe(true);
+    expect(list).toHaveLength(3);
+    expect(list).toEqual(expect.arrayContaining(['gh api *', 'git commit *', 'git push origin HEAD']));
   });
 
   test('rolhek-leerpunten/AC-6 a missing settings.local.json or invalid JSON adds nothing and does not throw', () => {
-    const { dir } = repoMet({ '.claude/gates.json': GATES_TEKST, [SETTINGS]: settings({ excludedCommands: LIJST }) });
-    vi.stubEnv('CLAUDE_PROJECT_DIR', projectMet({ [SETTINGS]: settings({ excludedCommands: ['git commit *'] }) }));
-    expect(lokaal(dir)).toStrictEqual(['git commit *']);
+    const { dir } = repoWith({ '.claude/gates.json': GATES_TEXT, [SETTINGS]: settings({ excludedCommands: LIST }) });
+    vi.stubEnv('CLAUDE_PROJECT_DIR', projectWith({ [SETTINGS]: settings({ excludedCommands: ['git commit *'] }) }));
+    expect(local(dir)).toStrictEqual(['git commit *']);
 
     vi.stubEnv(
       'CLAUDE_PROJECT_DIR',
-      projectMet({ [SETTINGS]: settings({ excludedCommands: ['git commit *'] }), [LOKAAL]: '{ this is not json\n' }),
+      projectWith({ [SETTINGS]: settings({ excludedCommands: ['git commit *'] }), [LOCAL]: '{ this is not json\n' }),
     );
-    expect(lokaal(dir)).toStrictEqual(['git commit *']);
+    expect(local(dir)).toStrictEqual(['git commit *']);
 
-    vi.stubEnv('CLAUDE_PROJECT_DIR', projectMet({ [SETTINGS]: '{ broken\n', [LOKAAL]: '[[' }));
-    expect(lokaal(dir)).toStrictEqual([]);
+    vi.stubEnv('CLAUDE_PROJECT_DIR', projectWith({ [SETTINGS]: '{ broken\n', [LOCAL]: '[[' }));
+    expect(local(dir)).toStrictEqual([]);
   });
 
   test('rolhek-leerpunten/AC-6 the local list is separate from the anchor and the worktree', () => {
-    const { dir, sha } = repoMet({
-      '.claude/gates.json': GATES_TEKST,
-      [SETTINGS]: settings({ excludedCommands: LIJST }),
+    const { dir, sha } = repoWith({
+      '.claude/gates.json': GATES_TEXT,
+      [SETTINGS]: settings({ excludedCommands: LIST }),
     });
     vi.stubEnv('RAILS_ANKER', sha);
-    vi.stubEnv('CLAUDE_PROJECT_DIR', projectMet({ [SETTINGS]: settings({ excludedCommands: ['local only *'] }) }));
+    vi.stubEnv('CLAUDE_PROJECT_DIR', projectWith({ [SETTINGS]: settings({ excludedCommands: ['local only *'] }) }));
 
-    expect(lokaal(dir)).toStrictEqual(['local only *']);
-    expect(netwerkvormen(dir)).toStrictEqual(LIJST);
+    expect(local(dir)).toStrictEqual(['local only *']);
+    expect(networkForms(dir)).toStrictEqual(LIST);
   });
 });
 
@@ -231,53 +231,53 @@ describe('rolhek-leerpunten/AC-6 decide names the missing patterns of the group 
   });
 
   test('rolhek-leerpunten/AC-6 ticket row: local lacks git commit *, then the text with git commit * follows the refusal', () => {
-    const uitslag = beslisHoofdsessie(COMMIT_COMMANDO, ['git push origin HEAD']);
-    expect(uitslag.deny).toContain('Network form:');
-    expect(uitslag.deny).toContain(aanhangsel6('git commit *'));
+    const result = decideMainSession(COMMIT_COMMAND, ['git push origin HEAD']);
+    expect(result.deny).toContain('Network form:');
+    expect(result.deny).toContain(appendix6('git commit *'));
   });
 
   test('rolhek-leerpunten/AC-6 an empty local list names only the patterns of the group hit (git commit *)', () => {
-    const uitslag = beslisHoofdsessie(COMMIT_COMMANDO, []);
-    expect(uitslag.deny).toContain(aanhangsel6('git commit *'));
+    const result = decideMainSession(COMMIT_COMMAND, []);
+    expect(result.deny).toContain(appendix6('git commit *'));
   });
 
   test('rolhek-leerpunten/AC-6 end-to-end: ctx from rolhekContext with a project directory without git commit *', () => {
-    const { dir } = repoMet({
-      '.claude/gates.json': GATES_TEKST,
-      [SETTINGS]: settings({ excludedCommands: ANKER_LIJST }),
+    const { dir } = repoWith({
+      '.claude/gates.json': GATES_TEXT,
+      [SETTINGS]: settings({ excludedCommands: ANCHOR_LIST }),
     });
     vi.stubEnv(
       'CLAUDE_PROJECT_DIR',
-      projectMet({ [SETTINGS]: settings({ excludedCommands: ['git push origin HEAD'] }) }),
+      projectWith({ [SETTINGS]: settings({ excludedCommands: ['git push origin HEAD'] }) }),
     );
 
-    const ctx = { ...rolhekContext(dir, dir), mergeTrusted: true, kitTrusted: true };
-    const besluit = decide({ tool_name: 'Bash', tool_input: { command: COMMIT_COMMANDO } }, ctx);
-    expect(besluit.deny.join('\n')).toContain(aanhangsel6('git commit *'));
+    const ctx = { ...roleGateContext(dir, dir), mergeTrusted: true, kitTrusted: true };
+    const decision = decide({ tool_name: 'Bash', tool_input: { command: COMMIT_COMMAND } }, ctx);
+    expect(decision.deny.join('\n')).toContain(appendix6('git commit *'));
   });
 
   test('rolhek-leerpunten/AC-6 regression: if the group is in the local list, then no text and still a refusal', () => {
-    const uitslag = beslisHoofdsessie(COMMIT_COMMANDO, ['git commit *', 'git push origin HEAD']);
-    expect(uitslag.deny).toContain('Network form:');
-    expect(uitslag.deny).not.toContain(TEKST6);
+    const result = decideMainSession(COMMIT_COMMAND, ['git commit *', 'git push origin HEAD']);
+    expect(result.deny).toContain('Network form:');
+    expect(result.deny).not.toContain(TEXT6);
   });
 
   test('rolhek-leerpunten/AC-6 regression: without lokaleNetwerkvormen no text and still a refusal', () => {
-    const uitslag = beslisHoofdsessie(COMMIT_COMMANDO);
-    expect(uitslag.deny).toContain('Network form:');
-    expect(uitslag.deny).not.toContain(TEKST6);
+    const result = decideMainSession(COMMIT_COMMAND);
+    expect(result.deny).toContain('Network form:');
+    expect(result.deny).not.toContain(TEXT6);
   });
 
   test('rolhek-leerpunten/AC-6 regression: settings.json has the pattern and settings.local.json is missing, then no text', () => {
-    const { dir } = repoMet({
-      '.claude/gates.json': GATES_TEKST,
-      [SETTINGS]: settings({ excludedCommands: ANKER_LIJST }),
+    const { dir } = repoWith({
+      '.claude/gates.json': GATES_TEXT,
+      [SETTINGS]: settings({ excludedCommands: ANCHOR_LIST }),
     });
-    vi.stubEnv('CLAUDE_PROJECT_DIR', projectMet({ [SETTINGS]: settings({ excludedCommands: ANKER_LIJST }) }));
+    vi.stubEnv('CLAUDE_PROJECT_DIR', projectWith({ [SETTINGS]: settings({ excludedCommands: ANCHOR_LIST }) }));
 
-    const ctx = { ...rolhekContext(dir, dir), mergeTrusted: true, kitTrusted: true };
-    const besluit = decide({ tool_name: 'Bash', tool_input: { command: COMMIT_COMMANDO } }, ctx);
-    expect(besluit.deny.join('\n')).toContain('Network form:');
-    expect(besluit.deny.join('\n')).not.toContain(TEKST6);
+    const ctx = { ...roleGateContext(dir, dir), mergeTrusted: true, kitTrusted: true };
+    const decision = decide({ tool_name: 'Bash', tool_input: { command: COMMIT_COMMAND } }, ctx);
+    expect(decision.deny.join('\n')).toContain('Network form:');
+    expect(decision.deny.join('\n')).not.toContain(TEXT6);
   });
 });

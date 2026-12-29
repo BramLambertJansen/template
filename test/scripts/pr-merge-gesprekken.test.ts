@@ -6,8 +6,8 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import ts from 'typescript';
 import { describe, expect, test } from 'vitest';
-import { eersteGoedkeurder } from '../../scripts/kit/codeowners.mjs';
-import { nieuw, object } from '../rails/padtabel-kit';
+import { firstApprover } from '../../scripts/kit/codeowners.mjs';
+import { fresh, object } from '../rails/padtabel-kit';
 
 const MODULE = path.join(import.meta.dirname, '../../scripts/kit/pr-merge.mjs');
 const REPO = 'BramLambertJansen/template';
@@ -91,14 +91,14 @@ const ACCOUNTS = [
   { id: SECOND, login: 'Jan-Bramsen' },
 ];
 const gates = (accounts: unknown = ACCOUNTS) => ({
-  content: b64({ ...object(nieuw()), leerpunt: { accounts } }),
+  content: b64({ ...object(fresh()), leerpunt: { accounts } }),
 });
 
 function world(comments: unknown = []): World {
   return { [`repos/${REPO}/branches/main`]: { commit: { sha: MAIN } }, [GATES]: gates(), [COMMENTS]: comments };
 }
 
-const reasons = (w: World, calls: string[] = []) => call('threadReasons', fakeApi(w, calls), { repo: REPO, nummer: 7 });
+const reasons = (w: World, calls: string[] = []) => call('threadReasons', fakeApi(w, calls), { repo: REPO, number: 7 });
 
 const open = (count: number, id: number) =>
   `review threads open: ${String(count)}, first ${url(id)} (root ${String(id)}): answer with pnpm pr:reply 7 ${String(id)} <body-file>`;
@@ -162,7 +162,7 @@ describe('thread rule: an open thread', () => {
 
   test('github-route/AC-11, english-conversion-expand/AC-16: the English key lesson gives the same decision', () => {
     const answered = [comment(1), comment(2, { root: 1, user: OWNER })];
-    const { leerpunt, ...rest } = { ...object(nieuw()), leerpunt: { accounts: ACCOUNTS } };
+    const { leerpunt, ...rest } = { ...object(fresh()), leerpunt: { accounts: ACCOUNTS } };
     const english = { content: b64({ ...rest, lesson: leerpunt }) };
     expect(reasons({ ...world(answered), [GATES]: english })).toStrictEqual([]);
     expect(reasons({ ...world([comment(1)]), [GATES]: english })).toStrictEqual([open(1, 1)]);
@@ -231,7 +231,7 @@ describe('thread rule: what cannot be read', () => {
 });
 
 // `mergeVerdict` on a PR that passes every other check: a documents-only PR with the one "not measured" notice.
-const APPROVER = eersteGoedkeurder(nieuw()) ?? 'owner';
+const APPROVER = firstApprover(fresh()) ?? 'owner';
 const REQUIRED = ['gate:fast', 'check-core'];
 const RETRIED = 'refused then retried';
 const NOTICE = `NOT MEASURED (ADR 0123): ${RETRIED}; accepted because the PR changes only documents`;
@@ -239,12 +239,12 @@ const NOTICE = `NOT MEASURED (ADR 0123): ${RETRIED}; accepted because the PR cha
 const PACKAGE = `## Route\n\nChosen: lite: fixture\nminimum route: lite\n\n## Signals\n\n- tests changed: 0\n- ${RETRIED}: unknown (no measurement data)\n`;
 const BODY = `Route: lite: fixture\n\n## Signals\n\n${RETRIED}: not measured\n`;
 const FLOOR: unknown = JSON.parse(readFileSync(path.join(import.meta.dirname, '../../.kit/floor.json'), 'utf8'));
-const DOEL = {
+const TARGET = {
   repo: REPO,
-  nummer: 7,
+  number: 7,
   head: HEAD,
   branch: 'feat-x',
-  pakketten: ['feat-x-abcdef1.md'],
+  packages: ['feat-x-abcdef1.md'],
   packageText: PACKAGE,
   // reviewer-verdict/AC-13: a reviewer approved this head with this package.
   verdicts: [{ verdict: 'approved', package: createHash('sha256').update(PACKAGE).digest('hex') }],
@@ -280,33 +280,33 @@ function landWorld(comments: unknown, draft = false): World {
   };
 }
 
-const verdict = (w: World, calls: string[] = []) => call('mergeVerdict', fakeApi(w, calls), DOEL);
+const verdict = (w: World, calls: string[] = []) => call('mergeVerdict', fakeApi(w, calls), TARGET);
 
 describe('mergeVerdict: the thread rule on a PR that passes every other check', () => {
   test.each([
     ['answered but not outdated', [comment(1), comment(2, { root: 1, user: OWNER })]],
     ['outdated but not answered', [comment(1, { line: null })]],
   ])('github-route/AC-11: a bot thread %s: no reason, so it merges', (_name, comments) => {
-    expect(verdict(landWorld(comments))).toStrictEqual({ redenen: [], notities: [NOTICE] });
+    expect(verdict(landWorld(comments))).toStrictEqual({ reasons: [], notes: [NOTICE] });
   });
 
   test('github-route/AC-11: an open thread: its reason line and no notice, so no merge', () => {
     const w = landWorld([comment(1)]);
-    expect(call('landVerdict', fakeApi(w), DOEL), 'every other check passes').toStrictEqual({
-      redenen: [],
-      notities: [NOTICE],
+    expect(call('landVerdict', fakeApi(w), TARGET), 'every other check passes').toStrictEqual({
+      reasons: [],
+      notes: [NOTICE],
     });
-    expect(verdict(w)).toStrictEqual({ redenen: [open(1, 1)], notities: [] });
+    expect(verdict(w)).toStrictEqual({ reasons: [open(1, 1)], notes: [] });
   });
 
   test('github-route/AC-11: unreadable comments: no merge', () => {
-    expect(verdict(landWorld(new Error('boom')))).toStrictEqual({ redenen: [UNREADABLE], notities: [] });
+    expect(verdict(landWorld(new Error('boom')))).toStrictEqual({ reasons: [UNREADABLE], notes: [] });
   });
 
   test('github-route/AC-11: the thread reason comes after the other reasons', () => {
     expect(verdict(landWorld([comment(1)], true))).toStrictEqual({
-      redenen: ['the PR is a draft', open(1, 1)],
-      notities: [],
+      reasons: ['the PR is a draft', open(1, 1)],
+      notes: [],
     });
   });
 

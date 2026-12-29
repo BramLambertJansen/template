@@ -3,7 +3,7 @@ import { chmodSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rm
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, expect, test } from 'vitest';
-import { doctorKort } from '../../rails/hooks/lib/werkstraat.mjs';
+import { doctorShort } from '../../rails/hooks/lib/werkstraat.mjs';
 
 const ROOT = path.join(import.meta.dirname, '../..');
 const dirs: string[] = [];
@@ -134,14 +134,14 @@ function expectStackDown(folded: string): void {
 }
 
 test('english-part-tests-retired/AC-17: a session start folds the doctor run with the stack down into one line', () => {
-  expectStackDown(doctorKort(downRun()));
+  expectStackDown(doctorShort(downRun()));
 });
 
 test('english-part-tests-retired/AC-18: the Dutch output of an older doctor folds the same way', () => {
   const older = downRun().replaceAll('not reachable', 'niet bereikbaar');
 
   expect(older).not.toContain('not reachable');
-  expectStackDown(doctorKort(older));
+  expectStackDown(doctorShort(older));
 });
 
 test('bootstrap stops on a failed installation, without starting doctor', () => {

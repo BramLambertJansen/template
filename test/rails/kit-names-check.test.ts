@@ -4,7 +4,7 @@ import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } f
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
-import { migratieOordeel, reservedVerdict } from '../../scripts/kit/check-migrations.mjs';
+import { migrationVerdict, reservedVerdict } from '../../scripts/kit/check-migrations.mjs';
 import { plan } from '../../scripts/kit/new-resource.mjs';
 import { errorLine } from './migration-safety-kit';
 import { ROOT } from './template-repo-kit';
@@ -127,19 +127,19 @@ function land(root: string): string {
 }
 
 const judge = (root: string) => reservedVerdict(root, 'origin/main', TEMPLATE_REF);
-const green = { fouten: [], templateOntbreekt: false };
+const green = { errors: [], templateMissing: false };
 
 /** Exactly these lines, in any order, except that each closing line stands after the other lines of its file. */
 function expectRed(
   verdict: ReturnType<typeof judge>,
   { lines, closings = [], missing = false }: { lines: string[]; closings?: string[]; missing?: boolean },
 ) {
-  expect(verdict.fouten.toSorted()).toStrictEqual([...lines, ...closings].toSorted());
-  expect(verdict.templateOntbreekt).toBe(missing);
+  expect(verdict.errors.toSorted()).toStrictEqual([...lines, ...closings].toSorted());
+  expect(verdict.templateMissing).toBe(missing);
   for (const line of closings) {
     const file = `${line.split(': ')[0] ?? ''}:`;
-    const others = lines.filter((one) => one.startsWith(file)).map((one) => verdict.fouten.indexOf(one));
-    expect(verdict.fouten.indexOf(line)).toBeGreaterThan(Math.max(...others));
+    const others = lines.filter((one) => one.startsWith(file)).map((one) => verdict.errors.indexOf(one));
+    expect(verdict.errors.indexOf(line)).toBeGreaterThan(Math.max(...others));
   }
 }
 
@@ -147,7 +147,9 @@ test('kit-names/AC-15: a migration that cannot be read has only its version line
   const file = '20261011000060_bad.sql';
   const root = repo({ main: STARTER, added: { [file]: "-- migrate:up\ncreate table kit_x ();\nselect 'abc;\n" } });
 
-  expect(migratieOordeel(root, 'origin/main', TEMPLATE_REF).fouten).toStrictEqual([errorLine(file, ['unreadable', 3])]);
+  expect(migrationVerdict(root, 'origin/main', TEMPLATE_REF).errors).toStrictEqual([
+    errorLine(file, ['unreadable', 3]),
+  ]);
   expectRed(judge(root), { lines: [versionLine(file, '60')], closings: [closing(file)] });
 });
 
@@ -404,10 +406,10 @@ async function generated(name: string): Promise<string> {
   dirs.push(copy);
   for (const file of GENERATOR_INPUT) cpSync(path.join(ROOT, file), path.join(copy, file), { recursive: true });
   write(copy, { [`docs/specs/${name}.md`]: `---\nstatus: goedgekeurd\nnamespace: ${name}\n---\n\n# ${name}\n` });
-  const made = await plan(copy, name, { rollen: ['user'] });
-  const migration = made.bestanden.find(({ pad }) => pad.startsWith('db/migrations/'));
+  const made = await plan(copy, name, { roles: ['user'] });
+  const migration = made.files.find(({ filePath }) => filePath.startsWith('db/migrations/'));
   if (migration === undefined) throw new Error(`no migration for ${name}`);
-  return migration.inhoud;
+  return migration.content;
 }
 
 test('kit-names/AC-36: the migration of new:resource probe-invoices is green, that of kit-notes has kit_ names', async () => {

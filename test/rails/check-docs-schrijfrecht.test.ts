@@ -45,10 +45,10 @@ function repoWith(gatesJson: GatesJson | string): string {
 }
 
 async function overlaps(schrijfrecht: Record<string, string[]>) {
-  return schrijfrechtOf(repo(schrijfrecht));
+  return writeRightOr(repo(schrijfrecht));
 }
 
-async function schrijfrechtOf(root: string) {
+async function writeRightOr(root: string) {
   return (await docsViolations(root)).filter((violation) => violation.key.includes('schrijfrecht'));
 }
 
@@ -87,9 +87,9 @@ test('another role on docs/adr/** or the tester on a gate outside the test paths
 
 // Follow-up point 2: only file-name gates (`**/*.test.*`) from test paths fall outside check 5; directory gates count.
 const REAL_GATES = ['docs/specs/**', 'docs/adr/**', 'scripts/**', '**/*.test.*', '**/*.spec.*', 'e2e/**', 'test/**'];
-const REAL_TESTPADEN = ['**/*.test.*', '**/*.spec.*', 'e2e/**', 'test/**'];
+const REAL_TEST_PATHS = ['**/*.test.*', '**/*.spec.*', 'e2e/**', 'test/**'];
 const withRealGates = (schrijfrecht: Record<string, string[]>) =>
-  schrijfrechtOf(repoWith({ gates: REAL_GATES, testpaden: REAL_TESTPADEN, schrijfrecht }));
+  writeRightOr(repoWith({ gates: REAL_GATES, testpaden: REAL_TEST_PATHS, schrijfrecht }));
 
 test.each([['test/**'], ['e2e/**']])(
   'docs (or an invented role) with %s → violation (directory gate from testpaden counts)',
@@ -133,7 +133,7 @@ test.each([
 });
 
 test('the real .claude/gates.json gives 0 schrijfrecht violations (regression)', async () => {
-  const found = await schrijfrechtOf(repoWith(readFileSync('.claude/gates.json', 'utf8')));
+  const found = await writeRightOr(repoWith(readFileSync('.claude/gates.json', 'utf8')));
 
   expect(found).toStrictEqual([]);
 });

@@ -15,7 +15,7 @@ export interface Violation {
   message: string;
 }
 /** Key and message together, for toContain assertions that do not pin what is key and what is message. */
-export function tekst(violations: readonly Violation[]): string {
+export function text(violations: readonly Violation[]): string {
   return violations.map((violation) => `${violation.key}\n${violation.message}`).join('\n');
 }
 
@@ -23,45 +23,45 @@ export function tekst(violations: readonly Violation[]): string {
 
 const dirs: string[] = [];
 /** For `afterEach`. */
-export function ruimOp(): void {
+export function cleanUpRepos(): void {
   for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true });
 }
 
 // The real path table of the template: check-docs in the temporary repo demands the floor, approvers and CODEOWNERS.
 // `onderhoud` always added: in an app it is missing from the real path table.
-const GATES_ECHT: unknown = JSON.parse(readFileSync(path.join(ROOT, '.claude/gates.json'), 'utf8'));
+const GATES_REAL: unknown = JSON.parse(readFileSync(path.join(ROOT, '.claude/gates.json'), 'utf8'));
 export const GATES_TEMPLATE = JSON.stringify({
   onderhoud: { repository: 'BramLambertJansen/template' },
-  ...(typeof GATES_ECHT === 'object' && GATES_ECHT !== null ? GATES_ECHT : {}),
+  ...(typeof GATES_REAL === 'object' && GATES_REAL !== null ? GATES_REAL : {}),
 });
 export const GATES_APP = JSON.stringify({ paden: {}, template: { repository: 'acme/sjabloon' } });
 
-export function git(cwd: string, datum: string | undefined, ...args: string[]): void {
-  const env = { ...process.env, ...(datum === undefined ? {} : { GIT_COMMITTER_DATE: datum, GIT_AUTHOR_DATE: datum }) };
+export function git(cwd: string, date: string | undefined, ...args: string[]): void {
+  const env = { ...process.env, ...(date === undefined ? {} : { GIT_COMMITTER_DATE: date, GIT_AUTHOR_DATE: date }) };
   const r = spawnSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@t', ...args], { cwd, encoding: 'utf8', env });
   expect(r.status, r.stderr).toBe(0);
 }
 
-export interface Opzet {
+export interface Setup {
   /** The content of .claude/gates.json; by default a template (with `onderhoud`). */
   gates?: string;
   /** The committer date of HEAD (ISO with time zone). */
-  datum?: string;
+  date?: string;
   /** No origin/main ref: then there is no merge base. */
-  zonderOrigin?: boolean;
+  withoutOrigin?: boolean;
   /** Extra files (path to content) and empty directories in the temporary repo. */
-  extraBestanden?: Record<string, string>;
-  extraMappen?: string[];
+  extraFiles?: Record<string, string>;
+  extraDirs?: string[];
 }
 
 /**
  * A git repo with a base commit (origin/main) and then an empty commit with the given committer date.
  */
-export function maakRepo(opzet: Opzet = {}): string {
-  const { gates = GATES_TEMPLATE, datum = '2026-11-05T12:00:00Z', zonderOrigin = false } = opzet;
+export function makeGateRepo(setup: Setup = {}): string {
+  const { gates = GATES_TEMPLATE, date = '2026-11-05T12:00:00Z', withoutOrigin = false } = setup;
   const dir = mkdtempSync(path.join(tmpdir(), 'repo-kit-'));
   dirs.push(dir);
-  const bestanden: Record<string, string> = {
+  const files: Record<string, string> = {
     'package.json': JSON.stringify({ scripts: {} }),
     'src/leeg.ts': 'export {};\n',
     '.kit/baseline.json': '{}\n',
@@ -80,18 +80,18 @@ export function maakRepo(opzet: Opzet = {}): string {
     '.github/CODEOWNERS': readFileSync(path.join(ROOT, '.github/CODEOWNERS'), 'utf8'),
     [SPEC]: '---\nstatus: voorstel\nnamespace: x\n---\n\n# X\n',
   };
-  Object.assign(bestanden, opzet.extraBestanden ?? {});
-  for (const map of opzet.extraMappen ?? []) mkdirSync(path.join(dir, map), { recursive: true });
-  for (const [pad, inhoud] of Object.entries(bestanden)) {
-    mkdirSync(path.dirname(path.join(dir, pad)), { recursive: true });
-    writeFileSync(path.join(dir, pad), inhoud);
+  Object.assign(files, setup.extraFiles ?? {});
+  for (const map of setup.extraDirs ?? []) mkdirSync(path.join(dir, map), { recursive: true });
+  for (const [filePath, content] of Object.entries(files)) {
+    mkdirSync(path.dirname(path.join(dir, filePath)), { recursive: true });
+    writeFileSync(path.join(dir, filePath), content);
   }
   git(dir, undefined, 'init', '-q');
   git(dir, '2026-10-01T12:00:00Z', 'add', '-A');
   git(dir, '2026-10-01T12:00:00Z', 'commit', '-qm', 'base');
-  if (!zonderOrigin) git(dir, undefined, 'update-ref', 'refs/remotes/origin/main', 'HEAD');
-  git(dir, datum, 'add', '-A');
-  git(dir, datum, 'commit', '-q', '--allow-empty', '-m', 'head');
+  if (!withoutOrigin) git(dir, undefined, 'update-ref', 'refs/remotes/origin/main', 'HEAD');
+  git(dir, date, 'add', '-A');
+  git(dir, date, 'commit', '-q', '--allow-empty', '-m', 'head');
   return dir;
 }
 

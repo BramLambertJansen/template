@@ -6,13 +6,13 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { conceptOf, dutchFlags, escape } from '../../rails/hooks/lib/bilingual.mjs';
-import { DELEN, deel, deelUitArgs } from './gate-fast.mjs';
-import { pasToe, plan, schrijf } from './new-resource.mjs';
-import { draaiProef } from './draai-proef.mjs';
+import { PARTS, part, partFromArgs } from './gate-fast.mjs';
+import { applyIt, plan, write } from './new-resource.mjs';
+import { runTrial } from './draai-proef.mjs';
 import { start } from './proef-kopie.mjs';
 
 // With a hyphen, so the derivation of table, camel and PascalCase names goes through the checks too.
-const NAAM = 'time-entries';
+const NAME = 'time-entries';
 // The checks of job `fast` in starter/github/workflows/ci.yml; a test holds the two lists equal.
 const STARTER_CHECKS = [
   'format:check',
@@ -25,15 +25,15 @@ const STARTER_CHECKS = [
   'check:migrations',
   'check:layers',
 ];
-const ROLLEN = ['user', 'admin'];
+const ROLES = ['user', 'admin'];
 
-/** @param {string} cwd @param {string} commando @param {readonly string[]} args */
-async function draai(cwd, commando, args) {
-  if ((await start(cwd, commando, args)) !== 0) throw new Error(`${commando} ${args.join(' ')} faalde`);
+/** @param {string} cwd @param {string} command @param {readonly string[]} args */
+async function run(cwd, command, args) {
+  if ((await start(cwd, command, args)) !== 0) throw new Error(`${command} ${args.join(' ')} faalde`);
 }
 
 // The proposed status in Dutch or English (spec english-conversion-expand/AC-8); the written status stays Dutch (D2).
-const VOORSTEL = new RegExp(
+const PROPOSAL = new RegExp(
   `^status: (?:${conceptOf('specStatus')
     .pairs.filter(([dutch]) => dutch === 'voorstel')
     .flat()
@@ -48,23 +48,23 @@ const VOORSTEL = new RegExp(
  * @param {string} text @returns {string}
  */
 export function approveSkeleton(text) {
-  return text.replace(VOORSTEL, 'status: goedgekeurd').replace('**OV-1 ⚠ open**', '**OV-1 ✅ besloten**');
+  return text.replace(PROPOSAL, 'status: goedgekeurd').replace('**OV-1 ⚠ open**', '**OV-1 ✅ besloten**');
 }
 
 /** @param {string} root */
-export async function genereer(root) {
+export async function generate(root) {
   // Phase 1 through the command line: the spec skeleton. The architect sets it to status goedgekeurd, the owner merge is
   // the decision; here the check does it.
-  await draai(root, 'node', ['scripts/kit/new-resource.mjs', NAAM]);
-  const spec = path.join(root, 'docs/specs', `${NAAM}.md`);
+  await run(root, 'node', ['scripts/kit/new-resource.mjs', NAME]);
+  const spec = path.join(root, 'docs/specs', `${NAME}.md`);
   writeFileSync(spec, approveSkeleton(readFileSync(spec, 'utf8')));
-  await draai(root, 'node', ['scripts/kit/new-resource.mjs', NAAM, '--rollen', ROLLEN.join(','), '--dry-run']);
+  await run(root, 'node', ['scripts/kit/new-resource.mjs', NAME, '--rollen', ROLES.join(','), '--dry-run']);
   // Phase 2 with the plan itself, so the check can apply the printed gate changes.
-  const p = await plan(root, NAAM, { rollen: ROLLEN });
-  await schrijf(root, p);
-  for (const wijziging of p.gates) {
-    const pad = path.join(root, wijziging.pad);
-    writeFileSync(pad, pasToe(readFileSync(pad, 'utf8'), wijziging));
+  const p = await plan(root, NAME, { roles: ROLES });
+  await write(root, p);
+  for (const change of p.gates) {
+    const filePath = path.join(root, change.filePath);
+    writeFileSync(filePath, applyIt(readFileSync(filePath, 'utf8'), change));
   }
 }
 
@@ -94,19 +94,19 @@ export function keepsCopy(args) {
 if (import.meta.main) {
   // `--deel` (ADR 0076): every shard makes its own copy with the generator, and runs its part of the checks.
   const argv = dutchArgs(process.argv.slice(2));
-  const keuze = deelUitArgs(argv, 'check-new-resource.mjs');
-  if (keuze !== null && keuze.deel === null) {
+  const choice = partFromArgs(argv, 'check-new-resource.mjs');
+  if (choice !== null && choice.part === null) {
     console.error(
-      `✗ check:new-resource: unknown shard ${keuze.naam}; pick ${DELEN.join(', ').replace(/, (?=[^,]*$)/, ' or ')}`,
+      `✗ check:new-resource: unknown shard ${choice.name}; pick ${PARTS.join(', ').replace(/, (?=[^,]*$)/, ' or ')}`,
     );
     process.exit(1);
   }
-  const part = keuze === null ? null : deel(keuze.naam, STARTER_CHECKS);
-  process.exitCode = await draaiProef(process.cwd(), part?.scripts ?? STARTER_CHECKS, {
-    bewaar: keepsCopy(argv),
-    genereer,
-    naam: keuze === null ? 'check:new-resource' : `check:new-resource (${keuze.naam})`,
-    onderwerp: NAAM,
-    ...(keuze === null || part === null ? {} : { deel: keuze.naam, args: part.args }),
+  const shard = choice === null ? null : part(choice.name, STARTER_CHECKS);
+  process.exitCode = await runTrial(process.cwd(), shard?.scripts ?? STARTER_CHECKS, {
+    keep: keepsCopy(argv),
+    generate,
+    name: choice === null ? 'check:new-resource' : `check:new-resource (${choice.name})`,
+    subject: NAME,
+    ...(choice === null || shard === null ? {} : { part: choice.name, args: shard.args }),
   });
 }

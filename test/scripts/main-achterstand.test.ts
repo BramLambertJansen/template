@@ -3,7 +3,7 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
-import { achterstand, achterstandMelding } from '../../scripts/kit/main-achterstand.mjs';
+import { backlog, behindMessage } from '../../scripts/kit/main-achterstand.mjs';
 
 // Developer convenience 5: pre-push warns (never blocks) when the branch is behind origin/main.
 
@@ -11,17 +11,17 @@ const FETCH = ['fetch', '--quiet', '--no-tags', 'origin', '+refs/heads/main:refs
 // The full ref name (lesson #934): the short `origin/main` can shadow a local branch.
 const REV_LIST = ['rev-list', '--count', 'HEAD..refs/remotes/origin/main'];
 
-interface Opties {
+interface Options {
   readonly timeout?: number;
   readonly env?: Record<string, string>;
 }
 
-function nepGit(antwoord: { fetch?: number; count?: string; countCode?: number }) {
-  const calls: { args: string[]; opties: Opties }[] = [];
-  const run = (args: readonly string[], opties: Opties = {}) => {
-    calls.push({ args: [...args], opties });
-    if (args[0] === 'fetch') return { code: antwoord.fetch ?? 0, output: '' };
-    if (args[0] === 'rev-list') return { code: antwoord.countCode ?? 0, output: `${antwoord.count ?? '0'}\n` };
+function fakeGit(answer: { fetch?: number; count?: string; countCode?: number }) {
+  const calls: { args: string[]; options: Options }[] = [];
+  const run = (args: readonly string[], options: Options = {}) => {
+    calls.push({ args: [...args], options });
+    if (args[0] === 'fetch') return { code: answer.fetch ?? 0, output: '' };
+    if (args[0] === 'rev-list') return { code: answer.countCode ?? 0, output: `${answer.count ?? '0'}\n` };
     return { code: 1, output: 'onverwacht' };
   };
   return { calls, run };
@@ -29,53 +29,53 @@ function nepGit(antwoord: { fetch?: number; count?: string; countCode?: number }
 
 describe('achterstandMelding', () => {
   test.each([0, Number.NaN, Number.POSITIVE_INFINITY])('no notice at %d', (n) => {
-    expect(achterstandMelding(n)).toBeNull();
+    expect(behindMessage(n)).toBeNull();
   });
 
   test('one commit: singular and the merge pointer', () => {
-    const tekst = achterstandMelding(1);
+    const text = behindMessage(1);
 
-    expect(tekst).toContain('1 commit behind origin/main');
-    expect(tekst).not.toContain('1 commits');
-    expect(tekst).toContain('git merge origin/main');
+    expect(text).toContain('1 commit behind origin/main');
+    expect(text).not.toContain('1 commits');
+    expect(text).toContain('git merge origin/main');
   });
 
   test('more commits: plural', () => {
-    const tekst = achterstandMelding(5);
+    const text = behindMessage(5);
 
-    expect(tekst).toContain('5 commits behind origin/main');
-    expect(tekst).toContain('git merge origin/main');
+    expect(text).toContain('5 commits behind origin/main');
+    expect(text).toContain('git merge origin/main');
   });
 });
 
 describe('achterstand', () => {
   test('fetches origin/main first (hard timeout, no prompt) and then counts the backlog', () => {
-    const { calls, run } = nepGit({ count: '3' });
-    const tekst = achterstand(run);
+    const { calls, run } = fakeGit({ count: '3' });
+    const text = backlog(run);
 
     expect(calls.map((call) => call.args)).toStrictEqual([FETCH, REV_LIST]);
-    const fetch = calls[0]?.opties;
+    const fetch = calls[0]?.options;
     expect(fetch?.timeout).toBeGreaterThan(0);
     expect(fetch?.timeout).toBeLessThanOrEqual(10_000);
     expect(fetch?.env?.['GIT_TERMINAL_PROMPT']).toBe('0');
-    expect(tekst).toBe(achterstandMelding(3));
-    expect(tekst).toContain('3 commits behind origin/main');
+    expect(text).toBe(behindMessage(3));
+    expect(text).toContain('3 commits behind origin/main');
   });
 
   test('no backlog: null', () => {
-    expect(achterstand(nepGit({ count: '0' }).run)).toBeNull();
+    expect(backlog(fakeGit({ count: '0' }).run)).toBeNull();
   });
 
   test('rev-list fails (no origin/main): null', () => {
-    expect(achterstand(nepGit({ count: 'fatal', countCode: 128 }).run)).toBeNull();
+    expect(backlog(fakeGit({ count: 'fatal', countCode: 128 }).run)).toBeNull();
   });
 
   test('failed fetch: notice based on the last fetch', () => {
-    expect(achterstand(nepGit({ fetch: 1, count: '2' }).run)).toContain('2 commits behind origin/main');
+    expect(backlog(fakeGit({ fetch: 1, count: '2' }).run)).toContain('2 commits behind origin/main');
   });
 
   test('failed fetch without backlog: null', () => {
-    expect(achterstand(nepGit({ fetch: 128, count: '0' }).run)).toBeNull();
+    expect(backlog(fakeGit({ fetch: 128, count: '0' }).run)).toBeNull();
   });
 });
 
@@ -94,10 +94,10 @@ function git(cwd: string, ...args: string[]) {
   if (result.status !== 0) throw new Error(result.stderr);
 }
 
-function commit(cwd: string, naam: string) {
-  writeFileSync(path.join(cwd, naam), `${naam}\n`);
+function commit(cwd: string, name: string) {
+  writeFileSync(path.join(cwd, name), `${name}\n`);
   git(cwd, 'add', '.');
-  git(cwd, 'commit', '-qm', naam);
+  git(cwd, 'commit', '-qm', name);
 }
 
 function script(cwd: string) {
@@ -112,13 +112,13 @@ function script(cwd: string) {
 
 describe('script scripts/kit/main-achterstand.mjs', () => {
   test('behind origin/main: warning on stderr, exit 0', () => {
-    const basis = mkdtempSync(path.join(tmpdir(), 'achterstand-'));
-    dirs.push(basis);
-    const origin = path.join(basis, 'origin');
-    const clone = path.join(basis, 'clone');
+    const base = mkdtempSync(path.join(tmpdir(), 'achterstand-'));
+    dirs.push(base);
+    const origin = path.join(base, 'origin');
+    const clone = path.join(base, 'clone');
     spawnSync('git', ['init', '-q', '-b', 'main', origin]);
     commit(origin, 'a');
-    git(basis, 'clone', '-q', origin, clone);
+    git(base, 'clone', '-q', origin, clone);
     git(clone, 'switch', '-qc', 'feat/x');
     commit(origin, 'b');
     commit(origin, 'c');

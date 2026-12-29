@@ -93,9 +93,9 @@ describe('task mandate against real git objects', () => {
     // A path from altijdVragen: in the template repo maintenance mode is on (ADR 0045), in which scripts/** is only a
     // notice. The path table (ADR 0079): remove the row `.github/**` from `paden`; the line itself has the form
     // `".github/**": { … },`.
-    const zonderRij = CONFIG.replace(/^\s*"\.github\/\*\*":\s*\{[^}]*\},\n/m, '');
-    expect(zonderRij).not.toContain('".github/**"');
-    write(root, '.claude/gates.json', zonderRij);
+    const withoutRow = CONFIG.replace(/^\s*"\.github\/\*\*":\s*\{[^}]*\},\n/m, '');
+    expect(withoutRow).not.toContain('".github/**"');
+    write(root, '.claude/gates.json', withoutRow);
     const payload = {
       cwd: root,
       tool_name: 'Write',

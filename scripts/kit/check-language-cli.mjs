@@ -12,13 +12,13 @@
 // merge-base. A missing file exits 2.
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
-import { vergelijkingsbasis } from './basis.mjs';
+import { comparisonBase } from './basis.mjs';
 import { declaresLine } from './budget.mjs';
 import { chosenNames, isDutchName } from './check-language-names.mjs';
 import { checkLanguage, countsPerDirectory, extractUnits } from './check-language.mjs';
 import { isDutch, readParserKeywords } from './language-detector.mjs';
 import { hasRecallWord } from './parser-keywords.mjs';
-import { naarSamenvatting } from './samenvatting.mjs';
+import { toSummary } from './samenvatting.mjs';
 
 const root = process.cwd();
 const args = process.argv.slice(2);
@@ -71,7 +71,7 @@ async function check(env) {
     const declared = declaresLine(env['PR_BODY'] ?? null, 'Dutch-kept');
     const lines = report(result, { strict, declared });
     console.info(lines.join('\n'));
-    naarSamenvatting('pnpm check:language (new Dutch)', lines);
+    toSummary('pnpm check:language (new Dutch)', lines);
     if (strict && !declared) process.exitCode = 1;
     // A green gate shows only its lines that start with this sign (gate-fast.mjs).
     else console.info(`⚠ ${PREFIX}new Dutch in ${flagged.map(oneLine).join(', ')}; ${LISTS}`);
@@ -103,8 +103,8 @@ function printUnits(file) {
 
 /** Counts every tracked file at the base and at HEAD. */
 function countAll() {
-  const { basis } = vergelijkingsbasis(root);
-  if (basis === null) {
+  const { baseRef } = comparisonBase(root);
+  if (baseRef === null) {
     console.error('check:language: no base, run against origin/main');
     process.exitCode = 2;
     return;
@@ -112,8 +112,8 @@ function countAll() {
   let before;
   let after;
   try {
-    before = countsPerDirectory(root, { ref: basis, base: basis });
-    after = countsPerDirectory(root, { ref: 'HEAD', base: basis });
+    before = countsPerDirectory(root, { ref: baseRef, base: baseRef });
+    after = countsPerDirectory(root, { ref: 'HEAD', base: baseRef });
   } catch (error) {
     console.error(`${PREFIX}${error instanceof Error ? error.message : String(error)}`);
     process.exitCode = 1;

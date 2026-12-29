@@ -5,16 +5,16 @@ import path from 'node:path';
 import { deflateSync } from 'node:zlib';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { trustedBase } from '../../rails/hooks/lib/authority-context.mjs';
-import { rolhekContext } from '../../rails/hooks/lib/rolhek-context.mjs';
-import { APP_PAYMENTS, laadVertrouwdeTekstOptioneel, optioneel, type Optioneel } from '../rails/app-padtabel-kit';
-import { nieuw } from '../rails/padtabel-kit';
+import { roleGateContext } from '../../rails/hooks/lib/rolhek-context.mjs';
+import { APP_PAYMENTS, loadTrustedTextOptional, optional, type Optional } from '../rails/app-padtabel-kit';
+import { fresh } from '../rails/padtabel-kit';
 import { GIT_ENV } from '../support/git-env.ts';
 
 // Spec app-padtabel: the role gate reads `.claude/gates.app.json` from the same source as `.claude/gates.json`. In a
 // hook (anchor set) from the anchor, read with verification (AC-7, AC-8); outside one from the same commit as
 // gates.json, and only when gates.json comes from the worktree does the app file come from the worktree too (Design,
 // Readers). Remotes and network play no part.
-const ROLHEK_SCRIPT = path.join(process.cwd(), 'rails/hooks/rolhek.mjs');
+const ROLE_GATE_SCRIPT = path.join(process.cwd(), 'rails/hooks/rolhek.mjs');
 const APP = '.claude/gates.app.json';
 const dirs: string[] = [];
 
@@ -85,8 +85,8 @@ function forgeLoose(dir: string, oid: string, object: { type: string; body: Buff
 
 function mktree(dir: string, entries: Entry[]): string {
   const lines = entries.map(([mode, name, oid]) => {
-    const soort = mode === '40000' ? 'tree' : 'blob';
-    return `${mode.padStart(6, '0')} ${soort} ${oid}\t${name}\n`;
+    const kind = mode === '40000' ? 'tree' : 'blob';
+    return `${mode.padStart(6, '0')} ${kind} ${oid}\t${name}\n`;
   });
   return gitIn(dir, lines.join(''), 'mktree');
 }
@@ -99,15 +99,15 @@ function hashObject(dir: string, text: string): string {
 
 // ---------- AC-7: vertrouwdeTekstOptioneel ----------
 
-const APP_TEKST = `${JSON.stringify(APP_PAYMENTS)}\n`;
-const GATES_TEKST = `${JSON.stringify(nieuw())}\n`;
+const APP_TEXT = `${JSON.stringify(APP_PAYMENTS)}\n`;
+const GATES_TEXT = `${JSON.stringify(fresh())}\n`;
 
 /** A repo with an app file, a regular file, a symlink and a submodule; `.claude` exists. */
-function metApp() {
+function withApp() {
   const dir = newRepo();
   const sha = commit(dir, {
-    '.claude/gates.json': GATES_TEKST,
-    [APP]: APP_TEKST,
+    '.claude/gates.json': GATES_TEXT,
+    [APP]: APP_TEXT,
     'diep/in/map/bestand.txt': 'deep ë\n',
     'script.sh': '#!/bin/sh\n',
   });
@@ -120,16 +120,16 @@ function metApp() {
 }
 
 /** A repo in which `.claude` exists but the app file is missing. */
-function zonderApp() {
+function withoutApp() {
   const dir = newRepo();
-  const sha = commit(dir, { '.claude/gates.json': GATES_TEKST, 'README.md': 'x\n' });
+  const sha = commit(dir, { '.claude/gates.json': GATES_TEXT, 'README.md': 'x\n' });
   return { dir, sha };
 }
 
 /** A repo in which the app file is a symlink. */
-function appAlsSymlink() {
+function appAsSymlink() {
   const dir = newRepo();
-  write(dir, { '.claude/gates.json': GATES_TEKST });
+  write(dir, { '.claude/gates.json': GATES_TEXT });
   symlinkSync('gates.json', path.join(dir, APP));
   git(dir, 'add', '-A');
   git(dir, 'commit', '-q', '-m', 'symlink');
@@ -138,57 +138,57 @@ function appAlsSymlink() {
 
 describe('app-padtabel/AC-7 vertrouwdeTekstOptioneel(root, sha, pad)', () => {
   test('app-padtabel/AC-7: a regular file gives the utf8 text, also deep in a tree and executable', async () => {
-    const lees = await laadVertrouwdeTekstOptioneel();
-    const { dir, sha } = metApp();
+    const read = await loadTrustedTextOptional();
+    const { dir, sha } = withApp();
 
-    expect([lees(dir, sha, APP), lees(dir, sha, 'diep/in/map/bestand.txt'), lees(dir, sha, 'script.sh')]).toStrictEqual(
-      [APP_TEKST, 'deep ë\n', '#!/bin/sh\n'],
+    expect([read(dir, sha, APP), read(dir, sha, 'diep/in/map/bestand.txt'), read(dir, sha, 'script.sh')]).toStrictEqual(
+      [APP_TEXT, 'deep ë\n', '#!/bin/sh\n'],
     );
   });
 
   test('app-padtabel/AC-7: absent in a verified tree gives { afwezig: true }', async () => {
-    const lees = await laadVertrouwdeTekstOptioneel();
-    const { dir, sha } = zonderApp();
+    const read = await loadTrustedTextOptional();
+    const { dir, sha } = withoutApp();
 
-    expect(lees(dir, sha, APP)).toStrictEqual({ afwezig: true });
-    expect(lees(dir, sha, 'bestaat-niet.json')).toStrictEqual({ afwezig: true });
+    expect(read(dir, sha, APP)).toStrictEqual({ absent: true });
+    expect(read(dir, sha, 'bestaat-niet.json')).toStrictEqual({ absent: true });
     // The existing file next to it stays readable.
-    expect(lees(dir, sha, '.claude/gates.json')).toBe(GATES_TEKST);
+    expect(read(dir, sha, '.claude/gates.json')).toBe(GATES_TEXT);
   });
 
   test('app-padtabel/AC-7: a text and { afwezig: true } are different outcomes (no empty text for absent)', async () => {
-    const lees = await laadVertrouwdeTekstOptioneel();
-    const { dir, sha } = zonderApp();
-    const leeg = commit(dir, { [APP]: '' }, 'empty app file');
+    const read = await loadTrustedTextOptional();
+    const { dir, sha } = withoutApp();
+    const empty = commit(dir, { [APP]: '' }, 'empty app file');
 
-    expect(lees(dir, sha, APP)).not.toBe('');
-    expect(lees(dir, leeg, APP)).toBe('');
+    expect(read(dir, sha, APP)).not.toBe('');
+    expect(read(dir, empty, APP)).toBe('');
   });
 
   test('app-padtabel/AC-7: a forged loose blob object throws (and never gives { afwezig: true })', async () => {
-    const lees = await laadVertrouwdeTekstOptioneel();
-    const { dir, sha } = metApp();
+    const read = await loadTrustedTextOptional();
+    const { dir, sha } = withApp();
     forgeLoose(dir, git(dir, 'rev-parse', `${sha}:${APP}`), { type: 'blob', body: Buffer.from('{"paden":{}}\n') });
     expect(git(dir, 'cat-file', 'blob', `${sha}:${APP}`)).toBe('{"paden":{}}');
 
-    expect(() => lees(dir, sha, APP)).toThrow();
-    expect(lees(dir, sha, 'diep/in/map/bestand.txt')).toBe('deep ë\n');
+    expect(() => read(dir, sha, APP)).toThrow();
+    expect(read(dir, sha, 'diep/in/map/bestand.txt')).toBe('deep ë\n');
   });
 
   test('app-padtabel/AC-7: a forged tree without the name throws: a forged object does not imitate absent', async () => {
-    const lees = await laadVertrouwdeTekstOptioneel();
-    const { dir, sha } = metApp();
+    const read = await loadTrustedTextOptional();
+    const { dir, sha } = withApp();
     const gates = git(dir, 'rev-parse', `${sha}:.claude/gates.json`);
     const claude = git(dir, 'rev-parse', `${sha}:.claude`);
     forgeLoose(dir, claude, { type: 'tree', body: treeBody([['100644', 'gates.json', gates]]) });
     expect(() => git(dir, 'cat-file', '-e', `${sha}:${APP}`)).toThrow();
 
-    expect(() => lees(dir, sha, APP)).toThrow();
+    expect(() => read(dir, sha, APP)).toThrow();
   });
 
   test('app-padtabel/AC-7: a forged loose commit object throws', async () => {
-    const lees = await laadVertrouwdeTekstOptioneel();
-    const { dir, sha } = metApp();
+    const read = await loadTrustedTextOptional();
+    const { dir, sha } = withApp();
     const evil = hashObject(dir, '{"paden":{}}\n');
     const claude = mktree(dir, [['100644', 'gates.app.json', evil]]);
     const root = mktree(dir, [['40000', '.claude', claude]]);
@@ -198,120 +198,119 @@ describe('app-padtabel/AC-7 vertrouwdeTekstOptioneel(root, sha, pad)', () => {
       body: Buffer.from(`tree ${root}\nauthor ${who}\ncommitter ${who}\n\nforged\n`),
     });
 
-    expect(() => lees(dir, sha, APP)).toThrow();
+    expect(() => read(dir, sha, APP)).toThrow();
   });
 
   test('app-padtabel/AC-7: a symlink on the path throws (also when the app file itself is a symlink)', async () => {
-    const lees = await laadVertrouwdeTekstOptioneel();
-    const { dir, sha } = metApp();
-    const link = appAlsSymlink();
+    const read = await loadTrustedTextOptional();
+    const { dir, sha } = withApp();
+    const link = appAsSymlink();
 
-    expect(() => lees(dir, sha, 'link')).toThrow();
-    expect(() => lees(link.dir, link.sha, APP)).toThrow();
+    expect(() => read(dir, sha, 'link')).toThrow();
+    expect(() => read(link.dir, link.sha, APP)).toThrow();
   });
 
   test.each([
-    { naam: 'a submodule (160000)', pad: 'submodule' },
-    { naam: 'a tree', pad: 'diep/in' },
-  ])('app-padtabel/AC-7: $naam on the path throws', async ({ pad }) => {
-    const lees = await laadVertrouwdeTekstOptioneel();
-    const { dir, sha } = metApp();
+    { name: 'a submodule (160000)', path: 'submodule' },
+    { name: 'a tree', path: 'diep/in' },
+  ])('app-padtabel/AC-7: $naam on the path throws', async ({ path }) => {
+    const read = await loadTrustedTextOptional();
+    const { dir, sha } = withApp();
 
-    expect(() => lees(dir, sha, pad)).toThrow();
+    expect(() => read(dir, sha, path)).toThrow();
   });
 
   test('app-padtabel/AC-7: an unreadable commit (unknown, or a tree oid) throws, never { afwezig: true }', async () => {
-    const lees = await laadVertrouwdeTekstOptioneel();
-    const { dir, sha } = zonderApp();
+    const read = await loadTrustedTextOptional();
+    const { dir, sha } = withoutApp();
 
-    expect(() => lees(dir, 'a'.repeat(40), APP)).toThrow();
-    expect(() => lees(dir, git(dir, 'rev-parse', `${sha}^{tree}`), APP)).toThrow();
+    expect(() => read(dir, 'a'.repeat(40), APP)).toThrow();
+    expect(() => read(dir, git(dir, 'rev-parse', `${sha}^{tree}`), APP)).toThrow();
   });
 });
 
 // ---------- the base object of authority-context: readOptional ----------
 
 /** `readOptional` of the base object, or a failed assertion if it is missing; throws only once the reader is called. */
-function basisLezer(basis: ReturnType<typeof trustedBase>): (pad: string) => Optioneel {
-  const functie: unknown =
-    basis === null ? undefined : Object.entries(basis).find(([sleutel]) => sleutel === 'readOptional')?.[1];
-  if (typeof functie !== 'function') return expect.fail('the base object of trustedBase has no readOptional');
-  return (pad) => {
-    const uit: unknown = Reflect.apply(functie, undefined, [pad]);
-    return optioneel(uit);
+function baseReader(base: ReturnType<typeof trustedBase>): (path: string) => Optional {
+  const fn: unknown = base === null ? undefined : Object.entries(base).find(([key]) => key === 'readOptional')?.[1];
+  if (typeof fn !== 'function') return expect.fail('the base object of trustedBase has no readOptional');
+  return (path) => {
+    const out: unknown = Reflect.apply(fn, undefined, [path]);
+    return optional(out);
   };
 }
 
 describe('app-padtabel/AC-7 the base object gets readOptional', () => {
   test('app-padtabel/AC-7: outside a hook (base): text when the file is there, { afwezig: true } when it is missing', () => {
-    const { dir, sha } = metApp();
-    const zonder = zonderApp();
+    const { dir, sha } = withApp();
+    const without = withoutApp();
 
-    expect(basisLezer(trustedBase(dir, sha))(APP)).toBe(APP_TEKST);
-    expect(basisLezer(trustedBase(zonder.dir, zonder.sha))(APP)).toStrictEqual({ afwezig: true });
+    expect(baseReader(trustedBase(dir, sha))(APP)).toBe(APP_TEXT);
+    expect(baseReader(trustedBase(without.dir, without.sha))(APP)).toStrictEqual({ absent: true });
   });
 
   test('app-padtabel/AC-7: in a hook (anchor): read with verification; absent is absent', () => {
-    const { dir, sha } = metApp();
-    const zonder = zonderApp();
+    const { dir, sha } = withApp();
+    const without = withoutApp();
 
     vi.stubEnv('RAILS_ANKER', sha);
-    expect(basisLezer(trustedBase(dir, undefined))(APP)).toBe(APP_TEKST);
-    vi.stubEnv('RAILS_ANKER', zonder.sha);
-    expect(basisLezer(trustedBase(zonder.dir, undefined))(APP)).toStrictEqual({ afwezig: true });
+    expect(baseReader(trustedBase(dir, undefined))(APP)).toBe(APP_TEXT);
+    vi.stubEnv('RAILS_ANKER', without.sha);
+    expect(baseReader(trustedBase(without.dir, undefined))(APP)).toStrictEqual({ absent: true });
   });
 
   test('app-padtabel/AC-7: in a hook a forged blob object throws, and a forged tree gives no absent', () => {
-    const een = metApp();
-    forgeLoose(een.dir, git(een.dir, 'rev-parse', `${een.sha}:${APP}`), { type: 'blob', body: Buffer.from('{}\n') });
-    vi.stubEnv('RAILS_ANKER', een.sha);
-    const lezerEen = basisLezer(trustedBase(een.dir, undefined));
-    expect(() => lezerEen(APP)).toThrow();
+    const one = withApp();
+    forgeLoose(one.dir, git(one.dir, 'rev-parse', `${one.sha}:${APP}`), { type: 'blob', body: Buffer.from('{}\n') });
+    vi.stubEnv('RAILS_ANKER', one.sha);
+    const readerOne = baseReader(trustedBase(one.dir, undefined));
+    expect(() => readerOne(APP)).toThrow();
 
-    const twee = metApp();
-    const gates = git(twee.dir, 'rev-parse', `${twee.sha}:.claude/gates.json`);
-    forgeLoose(twee.dir, git(twee.dir, 'rev-parse', `${twee.sha}:.claude`), {
+    const two = withApp();
+    const gates = git(two.dir, 'rev-parse', `${two.sha}:.claude/gates.json`);
+    forgeLoose(two.dir, git(two.dir, 'rev-parse', `${two.sha}:.claude`), {
       type: 'tree',
       body: treeBody([['100644', 'gates.json', gates]]),
     });
-    vi.stubEnv('RAILS_ANKER', twee.sha);
-    const lezerTwee = basisLezer(trustedBase(twee.dir, undefined));
-    expect(() => lezerTwee(APP)).toThrow();
+    vi.stubEnv('RAILS_ANKER', two.sha);
+    const readerTwo = baseReader(trustedBase(two.dir, undefined));
+    expect(() => readerTwo(APP)).toThrow();
   });
 
   test('app-padtabel/AC-7: the existing read of the base object stays as it is (null for a missing file)', () => {
-    const { dir, sha } = zonderApp();
+    const { dir, sha } = withoutApp();
     vi.stubEnv('RAILS_ANKER', sha);
 
     expect(trustedBase(dir, undefined)?.read(APP)).toBeNull();
-    expect(trustedBase(dir, undefined)?.read('.claude/gates.json')).toBe(GATES_TEKST);
+    expect(trustedBase(dir, undefined)?.read('.claude/gates.json')).toBe(GATES_TEXT);
   });
 });
 
 // ---------- AC-8: the role gate script in a hook ----------
 
-interface AnkerOpzet {
+interface AnchorSetup {
   /** gates.json of the anchor */
   gates?: string;
   /** the app file in the anchor; null: the anchor has none */
   app: string | null;
   /** the app file in the worktree (not committed) */
-  werk?: string;
+  work?: string;
 }
 
 /** Repo with the anchor as its only commit (github url without network), branch feat/x and a worktree. */
-function ankerRepo(opzet: AnkerOpzet) {
+function anchorRepo(setup: AnchorSetup) {
   const dir = newRepo();
-  const bestanden: Record<string, string> = { '.claude/gates.json': opzet.gates ?? GATES_TEKST, 'README.md': 'x\n' };
-  if (opzet.app !== null) bestanden[APP] = opzet.app;
-  const anker = commit(dir, bestanden, 'anchor');
+  const files: Record<string, string> = { '.claude/gates.json': setup.gates ?? GATES_TEXT, 'README.md': 'x\n' };
+  if (setup.app !== null) files[APP] = setup.app;
+  const anchor = commit(dir, files, 'anchor');
   git(dir, 'remote', 'add', 'origin', 'https://github.com/acme/app.git');
   git(dir, 'switch', '-q', '-c', 'feat/x');
-  if (opzet.werk !== undefined) write(dir, { [APP]: opzet.werk });
-  return { dir, anker };
+  if (setup.work !== undefined) write(dir, { [APP]: setup.work });
+  return { dir, anchor };
 }
 
-function runRolhek({ dir, anker }: { dir: string; anker: string }, file: string, agent?: string) {
+function runRoleGate({ dir, anchor }: { dir: string; anchor: string }, file: string, agent?: string) {
   const payload = {
     tool_name: 'Write',
     tool_input: { file_path: `${dir}/${file}`, content: 'x\n' },
@@ -320,10 +319,10 @@ function runRolhek({ dir, anker }: { dir: string; anker: string }, file: string,
   };
   const base: Record<string, string | undefined> = { ...process.env, ...GIT_ENV, CLAUDE_PROJECT_DIR: dir };
   delete base['RAILS_ANKER'];
-  const result = spawnSync('node', [ROLHEK_SCRIPT], {
+  const result = spawnSync('node', [ROLE_GATE_SCRIPT], {
     input: JSON.stringify(payload),
     encoding: 'utf8',
-    env: { ...base, RAILS_ANKER: anker },
+    env: { ...base, RAILS_ANKER: anchor },
   });
   return { status: result.status, stdout: result.stdout, stderr: result.stderr };
 }
@@ -332,84 +331,84 @@ const asks = (stdout: string) => stdout.includes('"permissionDecision":"ask"');
 
 describe('app-padtabel/AC-8 role gate in a hook: the app file from the anchor', () => {
   test('app-padtabel/AC-8: with an app file in the anchor the developer is refused on payments/x.ts (voorReview)', () => {
-    const { dir, anker } = ankerRepo({ app: APP_TEKST });
+    const { dir, anchor } = anchorRepo({ app: APP_TEXT });
 
-    const result = runRolhek({ dir, anker }, 'payments/x.ts', 'developer');
+    const result = runRoleGate({ dir, anchor }, 'payments/x.ts', 'developer');
 
     expect(result.status).toBe(2);
     expect(result.stderr.trim()).not.toBe('');
   });
 
   test('app-padtabel/AC-8: with an app file in the anchor the main session asks on payments/x.ts', () => {
-    const { dir, anker } = ankerRepo({ app: APP_TEKST });
+    const { dir, anchor } = anchorRepo({ app: APP_TEXT });
 
-    const result = runRolhek({ dir, anker }, 'payments/x.ts');
+    const result = runRoleGate({ dir, anchor }, 'payments/x.ts');
 
     expect([result.status, asks(result.stdout)]).toStrictEqual([0, true]);
   });
 
   test('app-padtabel/AC-8: no app file in the anchor: as now, payments/x.ts is free', () => {
-    const { dir, anker } = ankerRepo({ app: null });
+    const { dir, anchor } = anchorRepo({ app: null });
 
-    const developer = runRolhek({ dir, anker }, 'payments/x.ts', 'developer');
-    const hoofd = runRolhek({ dir, anker }, 'payments/x.ts');
+    const developer = runRoleGate({ dir, anchor }, 'payments/x.ts', 'developer');
+    const main = runRoleGate({ dir, anchor }, 'payments/x.ts');
 
-    expect([developer.status, hoofd.status, asks(hoofd.stdout)]).toStrictEqual([0, 0, false]);
+    expect([developer.status, main.status, asks(main.stdout)]).toStrictEqual([0, 0, false]);
     // What the template already protects stays protected: .claude/** is voorReview.
-    expect(runRolhek({ dir, anker }, '.claude/x.json', 'developer').status).toBe(2);
+    expect(runRoleGate({ dir, anchor }, '.claude/x.json', 'developer').status).toBe(2);
   });
 
   test('app-padtabel/AC-8: an app file only in the worktree does not count', () => {
-    const { dir, anker } = ankerRepo({ app: null, werk: APP_TEKST });
+    const { dir, anchor } = anchorRepo({ app: null, work: APP_TEXT });
 
-    const developer = runRolhek({ dir, anker }, 'payments/x.ts', 'developer');
-    const hoofd = runRolhek({ dir, anker }, 'payments/x.ts');
+    const developer = runRoleGate({ dir, anchor }, 'payments/x.ts', 'developer');
+    const main = runRoleGate({ dir, anchor }, 'payments/x.ts');
 
-    expect([developer.status, hoofd.status, asks(hoofd.stdout)]).toStrictEqual([0, 0, false]);
+    expect([developer.status, main.status, asks(main.stdout)]).toStrictEqual([0, 0, false]);
   });
 
   test('app-padtabel/AC-8: a relaxed app file in the worktree does not remove the row from the anchor', () => {
-    const { dir, anker } = ankerRepo({ app: APP_TEKST, werk: JSON.stringify({ paden: {} }) });
+    const { dir, anchor } = anchorRepo({ app: APP_TEXT, work: JSON.stringify({ paden: {} }) });
 
-    expect(runRolhek({ dir, anker }, 'payments/x.ts', 'developer').status).toBe(2);
+    expect(runRoleGate({ dir, anchor }, 'payments/x.ts', 'developer').status).toBe(2);
   });
 
   test('app-padtabel/AC-8: a forged app object in the anchor makes the role gate fail closed (exit 2)', () => {
-    const { dir, anker } = ankerRepo({ app: APP_TEKST });
-    forgeLoose(dir, git(dir, 'rev-parse', `${anker}:${APP}`), { type: 'blob', body: Buffer.from('{"paden":{}}\n') });
-    expect(git(dir, 'show', `${anker}:${APP}`)).toContain('"paden":{}');
+    const { dir, anchor } = anchorRepo({ app: APP_TEXT });
+    forgeLoose(dir, git(dir, 'rev-parse', `${anchor}:${APP}`), { type: 'blob', body: Buffer.from('{"paden":{}}\n') });
+    expect(git(dir, 'show', `${anchor}:${APP}`)).toContain('"paden":{}');
 
     for (const agent of [undefined, 'developer']) {
-      const result = runRolhek({ dir, anker }, 'payments/x.ts', agent);
+      const result = runRoleGate({ dir, anchor }, 'payments/x.ts', agent);
       expect(result.status).toBe(2);
       expect(result.stderr.trim()).not.toBe('');
     }
   });
 
   test.each([
-    { naam: 'invalid JSON', app: '{broken' },
-    { naam: 'not an object', app: '[]' },
-    { naam: 'without paden', app: '{}' },
-    { naam: 'paden as a list', app: '{"paden":[]}' },
+    { name: 'invalid JSON', app: '{broken' },
+    { name: 'not an object', app: '[]' },
+    { name: 'without paden', app: '{}' },
+    { name: 'paden as a list', app: '{"paden":[]}' },
   ])('app-padtabel/AC-8: an app file in the anchor with $naam makes the role gate fail closed (exit 2)', ({ app }) => {
-    const { dir, anker } = ankerRepo({ app });
+    const { dir, anchor } = anchorRepo({ app });
 
-    expect(runRolhek({ dir, anker }, 'payments/x.ts', 'developer').status).toBe(2);
+    expect(runRoleGate({ dir, anchor }, 'payments/x.ts', 'developer').status).toBe(2);
   });
 
   test('app-padtabel/AC-8: other keys in the app file of the anchor are not read', () => {
-    const { dir, anker } = ankerRepo({
+    const { dir, anchor } = anchorRepo({
       app: JSON.stringify({ ...APP_PAYMENTS, merge: 'eigenaar', autoRunner: false }),
     });
 
-    expect(runRolhek({ dir, anker }, 'payments/x.ts', 'developer').status).toBe(2);
+    expect(runRoleGate({ dir, anchor }, 'payments/x.ts', 'developer').status).toBe(2);
   });
 
   test('app-padtabel/AC-8: the app file itself is refused for the developer and ask for the main session (floor)', () => {
-    const { dir, anker } = ankerRepo({ app: null });
+    const { dir, anchor } = anchorRepo({ app: null });
 
-    expect(runRolhek({ dir, anker }, APP, 'developer').status).toBe(2);
-    expect(asks(runRolhek({ dir, anker }, APP).stdout)).toBe(true);
+    expect(runRoleGate({ dir, anchor }, APP, 'developer').status).toBe(2);
+    expect(asks(runRoleGate({ dir, anchor }, APP).stdout)).toBe(true);
   });
 });
 
@@ -417,51 +416,51 @@ describe('app-padtabel/AC-8 role gate in a hook: the app file from the anchor', 
 
 /** The lists from the role gate context; `voorReview` holds the globs with schrijven voorReview or higher. */
 function voorReview(dir: string): string[] {
-  return rolhekContext(dir, dir).config.voorReview ?? [];
+  return roleGateContext(dir, dir).config.voorReview ?? [];
 }
 
 /** A repo with origin/main on a first commit (the trusted base), github url without network and a worktree. */
-function basisRepo(opzet: { app: string | null; werk?: string | null }) {
+function baseRepo(setup: { app: string | null; work?: string | null }) {
   const dir = newRepo();
-  const bestanden: Record<string, string> = { '.claude/gates.json': GATES_TEKST, 'README.md': 'x\n' };
-  if (opzet.app !== null) bestanden[APP] = opzet.app;
-  const sha = commit(dir, bestanden, 'base');
+  const files: Record<string, string> = { '.claude/gates.json': GATES_TEXT, 'README.md': 'x\n' };
+  if (setup.app !== null) files[APP] = setup.app;
+  const sha = commit(dir, files, 'base');
   git(dir, 'update-ref', 'refs/remotes/origin/main', sha);
   git(dir, 'remote', 'add', 'origin', 'https://github.com/acme/app.git');
   git(dir, 'switch', '-q', '-c', 'feat/x');
-  if (typeof opzet.werk === 'string') write(dir, { [APP]: opzet.werk });
-  if (opzet.werk === null) rmSync(path.join(dir, APP), { force: true });
+  if (typeof setup.work === 'string') write(dir, { [APP]: setup.work });
+  if (setup.work === null) rmSync(path.join(dir, APP), { force: true });
   return dir;
 }
 
 describe('app-padtabel/AC-8 outside a hook (without anchor)', () => {
   test('app-padtabel/AC-8: gates.json from origin/main: the app file comes from the same commit', () => {
-    const dir = basisRepo({ app: APP_TEKST });
+    const dir = baseRepo({ app: APP_TEXT });
 
     expect(voorReview(dir)).toContain('payments/**');
   });
 
   test('app-padtabel/AC-8: an app file only in the worktree does not count beside a trusted gates.json', () => {
-    const dir = basisRepo({ app: null, werk: APP_TEKST });
+    const dir = baseRepo({ app: null, work: APP_TEXT });
 
     expect(voorReview(dir)).not.toContain('payments/**');
   });
 
   test('app-padtabel/AC-8: the app file of the trusted base counts also when the worktree removes or relaxes it', () => {
-    expect(voorReview(basisRepo({ app: APP_TEKST, werk: null }))).toContain('payments/**');
-    expect(voorReview(basisRepo({ app: APP_TEKST, werk: JSON.stringify({ paden: {} }) }))).toContain('payments/**');
+    expect(voorReview(baseRepo({ app: APP_TEXT, work: null }))).toContain('payments/**');
+    expect(voorReview(baseRepo({ app: APP_TEXT, work: JSON.stringify({ paden: {} }) }))).toContain('payments/**');
   });
 
   test('app-padtabel/AC-8: without a trusted base gates.json comes from the worktree, and then the app file too', () => {
     const dir = tmp('app-padtabel-werkmap-');
-    write(dir, { '.claude/gates.json': GATES_TEKST, [APP]: APP_TEKST });
+    write(dir, { '.claude/gates.json': GATES_TEXT, [APP]: APP_TEXT });
 
     expect(voorReview(dir)).toContain('payments/**');
   });
 
   test('app-padtabel/AC-8: in the worktree ENOENT is absent: no app file means no app rows', () => {
     const dir = tmp('app-padtabel-werkmap-');
-    write(dir, { '.claude/gates.json': GATES_TEKST });
+    write(dir, { '.claude/gates.json': GATES_TEXT });
 
     expect(voorReview(dir)).not.toContain('payments/**');
     expect(voorReview(dir)).toContain('.claude/**');
@@ -469,15 +468,15 @@ describe('app-padtabel/AC-8 outside a hook (without anchor)', () => {
 
   test('app-padtabel/AC-8: in the worktree every error other than ENOENT throws (here: the app file is a directory)', () => {
     const dir = tmp('app-padtabel-werkmap-');
-    write(dir, { '.claude/gates.json': GATES_TEKST, [`${APP}/x`]: 'x' });
+    write(dir, { '.claude/gates.json': GATES_TEXT, [`${APP}/x`]: 'x' });
 
-    expect(() => rolhekContext(dir, dir)).toThrow();
+    expect(() => roleGateContext(dir, dir)).toThrow();
   });
 
   test('app-padtabel/AC-8: invalid JSON in the app file throws, also outside a hook', () => {
     const dir = tmp('app-padtabel-werkmap-');
-    write(dir, { '.claude/gates.json': GATES_TEKST, [APP]: '{broken' });
+    write(dir, { '.claude/gates.json': GATES_TEXT, [APP]: '{broken' });
 
-    expect(() => rolhekContext(dir, dir)).toThrow();
+    expect(() => roleGateContext(dir, dir)).toThrow();
   });
 });

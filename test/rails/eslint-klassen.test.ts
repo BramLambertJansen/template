@@ -8,7 +8,7 @@ import { describe, expect, test } from 'vitest';
 // are in test/rails/eslint.test.ts.
 const eslint = new ESLint({ cwd: process.cwd(), overrideConfig: [tseslint.configs.disableTypeChecked] });
 
-async function klassenMeldingen(filePath: string, code: string): Promise<string[]> {
+async function classesMessages(filePath: string, code: string): Promise<string[]> {
   const [result] = await eslint.lintText(code, { filePath });
   return (result?.messages ?? []).filter((m) => m.ruleId === 'rails/klassen').map((m) => m.message);
 }
@@ -16,17 +16,17 @@ async function klassenMeldingen(filePath: string, code: string): Promise<string[
 describe('rails/klassen', () => {
   // klassenrail/AC-10: the message points to the component list and framework §7.
   test('klassenrail/AC-10: message names the components facts command and framework §7', async () => {
-    const meldingen = await klassenMeldingen('src/web/features/x.tsx', 'export const x = <div className="text-sm" />;');
+    const messages = await classesMessages('src/web/features/x.tsx', 'export const x = <div className="text-sm" />;');
 
-    expect(meldingen).toHaveLength(1);
-    expect(meldingen[0]).toContain('node scripts/kit/feiten.mjs componenten');
-    expect(meldingen[0]).toContain('framework §7');
+    expect(messages).toHaveLength(1);
+    expect(messages[0]).toContain('node scripts/kit/feiten.mjs componenten');
+    expect(messages[0]).toContain('framework §7');
   });
 
   test('klassenrail/AC-10: message is literally the one from the spec', async () => {
-    const meldingen = await klassenMeldingen('src/web/routes/x.tsx', 'export const x = <div style={{}} />;');
+    const messages = await classesMessages('src/web/routes/x.tsx', 'export const x = <div style={{}} />;');
 
-    expect(meldingen).toStrictEqual([
+    expect(messages).toStrictEqual([
       'In features/ and routes/ only layout classes as a plain string (flex, grid, gap, padding, width); colour, ' +
         'typography, border, shadow, arbitrary values, `!`, `dark:` and `style` come from components. Use `Text`, ' +
         "`Heading`, `Stack` or `Inline` from '#web/ui/…' (list: `node scripts/kit/feiten.mjs componenten`). If " +
@@ -39,10 +39,10 @@ describe('rails/klassen', () => {
     'account-module/AC-7: a colour class in src/core/web/account is refused as in features/: %s',
     async (cls) => {
       const code = `export const x = <div className="${cls}" />;`;
-      const inFeatures = await klassenMeldingen('src/web/features/x.tsx', code);
+      const inFeatures = await classesMessages('src/web/features/x.tsx', code);
 
       expect(inFeatures).toHaveLength(1);
-      expect(await klassenMeldingen('src/core/web/account/accounts/x.tsx', code)).toStrictEqual(inFeatures);
+      expect(await classesMessages('src/core/web/account/accounts/x.tsx', code)).toStrictEqual(inFeatures);
     },
   );
 
@@ -60,11 +60,11 @@ describe('rails/klassen', () => {
 
   test('klassenrail/AC-9: current features/ and routes/ without a report from rails/klassen', async () => {
     const results = await eslint.lintFiles(['src/web/features/**/*.{ts,tsx}', 'src/web/routes/**/*.{ts,tsx}']);
-    const schendingen = results.flatMap((r) =>
+    const breaches = results.flatMap((r) =>
       r.messages.filter((m) => m.ruleId === 'rails/klassen').map((m) => `${r.filePath}:${String(m.line)}`),
     );
 
     expect(results.length).toBeGreaterThan(0);
-    expect(schendingen).toStrictEqual([]);
+    expect(breaches).toStrictEqual([]);
   }, 60_000);
 });

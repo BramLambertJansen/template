@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import { conceptOf, dutchFlags } from '../../rails/hooks/lib/bilingual.mjs';
-import { dutchArgs, ROLLEN_FLAG, SPEC_STATUS_PAIRS } from '../../scripts/kit/new-resource.mjs';
+import { dutchArgs, ROLES_FLAG, SPEC_STATUS_PAIRS } from '../../scripts/kit/new-resource.mjs';
 
 // Split inventory (docs/plans/backlog/split-inventory.md, section 3, S4): scripts/kit/new-resource.mjs holds fixed copies of
 // the specStatus pairs and the newResourceFlags pair and imports no factory code (test/scripts/starter-manifest.test.ts
@@ -16,7 +16,7 @@ describe('new-resource: the fixed copies equal the shared word table', () => {
 
   test('the flag pair equals the newResourceFlags concept', () => {
     const { pairs, booleans } = conceptOf('newResourceFlags');
-    expect([...ROLLEN_FLAG]).toStrictEqual([...(pairs[0] ?? [])]);
+    expect([...ROLES_FLAG]).toStrictEqual([...(pairs[0] ?? [])]);
     expect(pairs).toHaveLength(1);
     expect(booleans ?? []).toStrictEqual([]);
     expect(conceptOf('newResourceFlags').variants ?? []).toStrictEqual([]);

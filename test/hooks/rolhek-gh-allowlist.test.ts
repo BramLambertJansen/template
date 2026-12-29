@@ -216,12 +216,12 @@ describe('raw-text-rule', () => {
   // Was a deliberately accepted false positive (`gh` as a separate word in a non-gh command); rolhek-lezen/AC-18 lets a
   // segment through that is a reader with a path inside the repo. Every case has a negative case that stays refused.
   test.each([
-    { command: 'grep gh x', geweigerd: 'grep gh /home/x/.config/gh/hosts.yml' },
-    { command: 'cat x | grep api.github.com', geweigerd: 'cat x | grep api.github.com | sh' },
-  ])('rolhek-lezen/AC-18: subagent allowed: $command; $geweigerd stays refused', ({ command, geweigerd }) => {
+    { command: 'grep gh x', refused: 'grep gh /home/x/.config/gh/hosts.yml' },
+    { command: 'cat x | grep api.github.com', refused: 'cat x | grep api.github.com | sh' },
+  ])('rolhek-lezen/AC-18: subagent allowed: $command; $geweigerd stays refused', ({ command, refused }) => {
     for (const role of SUBAGENTS) {
       expect(run(command, role).deny, `${role}: ${command}`).toEqual([]);
-      expect(run(geweigerd, role).deny.length, `${role}: ${geweigerd}`).toBeGreaterThan(0);
+      expect(run(refused, role).deny.length, `${role}: ${refused}`).toBeGreaterThan(0);
     }
   });
   test.each(ALL_RAW_DENIED)('safety net for every role: %s', (command) => {
@@ -730,7 +730,7 @@ describe('bypasses round 4: empty word before the gh group', () => {
 // expands. Every case let through below fails on the safety nets that test the whole command or quoted words.
 describe('rolhek-vooraf/AC-2: vangnetten per segment', () => {
   const ROLES: (string | undefined)[] = [undefined, ...SUBAGENTS];
-  const doorgelaten = (command: string, roles: readonly (string | undefined)[] = ROLES) => {
+  const letThrough = (command: string, roles: readonly (string | undefined)[] = ROLES) => {
     for (const role of roles) {
       const decision = run(command, role);
       expect({ role, deny: decision.deny, ask: decision.ask }).toEqual({ role, deny: [], ask: [] });
@@ -741,7 +741,7 @@ describe('rolhek-vooraf/AC-2: vangnetten per segment', () => {
   // bare `$TMPDIR` counts as literal under the condition of (d)). Subagents keep
   // "gh alleen als één direct gh-leescommando".
   test('(a) main session: subcommand in another segment goes through: ls $HOME | gh api …', () => {
-    doorgelaten('ls $HOME | gh api repos/o/r/actions/runs', [undefined]);
+    letThrough('ls $HOME | gh api repos/o/r/actions/runs', [undefined]);
   });
 
   // Owner decision: after `cd $TMPDIR` the working directory is unknown (TMPDIR_MAP is dropped); an ask from AC-3 is
@@ -767,7 +767,7 @@ describe('rolhek-vooraf/AC-2: vangnetten per segment', () => {
   ])('(a) subagent: no message about a variable word next to a gh subcommand: %s', (command) => {
     for (const role of SUBAGENTS) {
       expect(
-        run(command, role).deny.filter((melding) => melding.includes('variable word next to a gh subcommand')),
+        run(command, role).deny.filter((message) => message.includes('variable word next to a gh subcommand')),
       ).toEqual([]);
     }
   });
@@ -787,11 +787,11 @@ describe('rolhek-vooraf/AC-2: vangnetten per segment', () => {
     `node -e "console.log({a:1,b:2})"`,
     `echo '[[:alpha:]]'`,
   ])('(b) quoted word is literal: %s', (command) => {
-    doorgelaten(command, [undefined, 'developer', 'tester']);
+    letThrough(command, [undefined, 'developer', 'tester']);
   });
 
   test.each([`echo '{a,b}'`])('(b) quoted word is literal for the architect: %s', (command) => {
-    doorgelaten(command, ['architect']);
+    letThrough(command, ['architect']);
   });
 
   // The spec examples themselves already pass on the current code (no comma for `{`, no class that yields gh); they
@@ -799,7 +799,7 @@ describe('rolhek-vooraf/AC-2: vangnetten per segment', () => {
   test.each([`python3 -c "print(s.get('hooks', {}))"`, `gh api repos/o/r/pulls/1/files --jq '.[].filename'`])(
     '(b) spec example stays let through: %s',
     (command) => {
-      doorgelaten(command, [undefined, 'developer', 'tester']);
+      letThrough(command, [undefined, 'developer', 'tester']);
     },
   );
 
@@ -820,7 +820,7 @@ describe('rolhek-vooraf/AC-2: vangnetten per segment', () => {
     '(c) invalid class is literal, no internal error: %s',
     (command) => {
       for (const role of ROLES) expect(() => run(command, role)).not.toThrow();
-      doorgelaten(command);
+      letThrough(command);
     },
   );
 
@@ -828,7 +828,7 @@ describe('rolhek-vooraf/AC-2: vangnetten per segment', () => {
   test.each(['ls $TMPDIR/x', 'cat "$TMPDIR/x"', 'cat "$TMPDIR"/x', 'cat $TMPDIR/x pr', 'cat "$TMPDIR/x" run'])(
     '(d) $TMPDIR/ is literal: %s',
     (command) => {
-      doorgelaten(command);
+      letThrough(command);
     },
   );
 
@@ -846,7 +846,7 @@ describe('rolhek-vooraf/AC-2: vangnetten per segment', () => {
     'for f in docs/*.md; do cat "$f"; done',
     'for d in .claude/worktrees/*/; do git -C "$d" log -1; done',
   ])('(e) for loop with only safe segments: %s', (command) => {
-    doorgelaten(command);
+    letThrough(command);
   });
 
   test('(e) for loop with a writing git subcommand stays refused for a subagent', () => {
@@ -954,7 +954,7 @@ describe('rolhek-vooraf/AC-2: vangnetten per segment', () => {
   test.each(['status -sb', 'log -1', 'diff', 'show'])(
     'review B3: loop with git %s stays let through for the main session',
     (sub) => {
-      doorgelaten(`for d in a b; do git -C "$d" ${sub}; done`, [undefined]);
+      letThrough(`for d in a b; do git -C "$d" ${sub}; done`, [undefined]);
     },
   );
 
@@ -1015,7 +1015,7 @@ describe('rolhek-vooraf/AC-2: vangnetten per segment', () => {
   );
 
   test("without substitution echo '{a,b}' stays let through for a subagent", () => {
-    doorgelaten("echo '{a,b}'", ['developer', 'tester']);
+    letThrough("echo '{a,b}'", ['developer', 'tester']);
   });
 
   test.each(['source x; cd $TMPDIR && gh api repos/o/r/issues', '. x; cd $TMPDIR && gh api repos/o/r/issues'])(
@@ -1053,7 +1053,7 @@ describe('rolhek-vooraf/AC-2: vangnetten per segment', () => {
     `python3 -c "print(s.get('hooks', {}))"`,
     `gh api repos/o/r/pulls/1/files --jq '.[] | {path: .filename, n: .additions}'`,
   ])('(b) stays let through for main session, developer and tester: %s', (command) => {
-    doorgelaten(command, [undefined, 'developer', 'tester']);
+    letThrough(command, [undefined, 'developer', 'tester']);
   });
 
   test.each(["echo '{a,b}' # x", 'echo "${HOME}" \'{a,b}\''])(
@@ -1065,7 +1065,7 @@ describe('rolhek-vooraf/AC-2: vangnetten per segment', () => {
 
   // Backslash-newline is a line continuation, as in bash.
   test('line continuation: ca\\<nl>t x reads as cat and goes through for developer and main session', () => {
-    doorgelaten('ca\\\nt x', [undefined, 'developer']);
+    letThrough('ca\\\nt x', [undefined, 'developer']);
   });
 
   test('line continuation: g\\<nl>h pr merge 1 reads as gh pr merge and is refused for every role', () => {
@@ -1094,10 +1094,10 @@ describe('rolhek-vooraf/AC-2: vangnetten per segment', () => {
 
   // R4-2: a continuation as a separate word before gh makes the first word empty and does not change the outcome.
   test('review R4-2: a separate line continuation before gh gives the same outcome for the main session', () => {
-    const zonder = run('gh api repos/o/r/labels -f name=x');
-    const met = run('\\\n gh api repos/o/r/labels -f name=x');
-    expect(met.deny).toEqual(zonder.deny);
-    expect(met.ask).toEqual(zonder.ask);
+    const without = run('gh api repos/o/r/labels -f name=x');
+    const withIt = run('\\\n gh api repos/o/r/labels -f name=x');
+    expect(withIt.deny).toEqual(without.deny);
+    expect(withIt.ask).toEqual(without.ask);
   });
 
   // review round 6 P1-1: a loop variable can become a git or program option (`--output=docs/framework.md`, `-rf`, a
@@ -1125,7 +1125,7 @@ describe('rolhek-vooraf/AC-2: vangnetten per segment', () => {
     'for d in .claude/worktrees/*/; do git -C "$d" status -sb; done',
     'for f in docs/*.md; do cat "$f"; done',
   ])('review round 6 P1-1: loop with a safe prefix stays let through: %s', (command) => {
-    doorgelaten(command, [undefined, 'developer']);
+    letThrough(command, [undefined, 'developer']);
   });
 
   // Strict allowlist for safe loops: loop name [a-z_][a-z0-9_]*, head values ^[A-Za-z0-9_./][A-Za-z0-9_./*-]*$, loop
@@ -1184,7 +1184,7 @@ describe('rolhek-vooraf/AC-2: vangnetten per segment', () => {
     'for d in a b; do git -C "$d" log -1; done',
     'for d in a b; do git -C "$d" diff "$d"/x; done',
   ])('review round 6: safe loop stays let through for main session and developer: %s', (command) => {
-    doorgelaten(command, [undefined, 'developer']);
+    letThrough(command, [undefined, 'developer']);
   });
 
   test('a brace in the loop head is unsafe: main session ask or deny, subagent deny', () => {
@@ -1205,7 +1205,7 @@ describe('rolhek-vooraf/AC-2: vangnetten per segment', () => {
         { tool_name: 'Bash', tool_input: { command }, ...(role === undefined ? {} : { agent_type: role }) },
         tmpCtx,
       );
-      expect({ role, dicht: decision.deny.length + decision.ask.length > 0 }).toEqual({ role, dicht: true });
+      expect({ role, closing: decision.deny.length + decision.ask.length > 0 }).toEqual({ role, closing: true });
     }
   });
 });
@@ -1240,7 +1240,7 @@ describe('rolhek-vooraf/AC-2 (c): [ without a closing ] is literal', () => {
     (command) => {
       for (const role of [undefined, 'developer']) {
         const decision = run(command, role);
-        expect({ role, dicht: decision.deny.length + decision.ask.length > 0 }).toEqual({ role, dicht: true });
+        expect({ role, closing: decision.deny.length + decision.ask.length > 0 }).toEqual({ role, closing: true });
       }
     },
   );
@@ -1254,7 +1254,7 @@ describe('rolhek-vooraf/AC-2 (c): a negation with a capital letter can point to 
     (command) => {
       for (const role of [undefined, ...SUBAGENTS]) {
         const decision = run(command, role);
-        expect({ role, dicht: decision.deny.length + decision.ask.length > 0 }).toEqual({ role, dicht: true });
+        expect({ role, closing: decision.deny.length + decision.ask.length > 0 }).toEqual({ role, closing: true });
       }
     },
   );
@@ -1273,7 +1273,7 @@ describe('rolhek-vooraf/AC-2 (c) (B3): an escape in a glob class can point to gh
     (command) => {
       for (const role of [undefined, ...SUBAGENTS]) {
         const decision = run(command, role);
-        expect({ role, dicht: decision.deny.length + decision.ask.length > 0 }).toEqual({ role, dicht: true });
+        expect({ role, closing: decision.deny.length + decision.ask.length > 0 }).toEqual({ role, closing: true });
       }
     },
   );
@@ -1281,15 +1281,15 @@ describe('rolhek-vooraf/AC-2 (c) (B3): an escape in a glob class can point to gh
 
 // Lesson #619, rolhek-vooraf/AC-4 (ADR 0086): the body of a heredoc with a quoted delimiter is literal for the
 // substitution finder; everything bash does run stays closed. The bash version is in the test name (#626).
-const BASH_VERSIE = spawnSync('bash', ['--version'], { encoding: 'utf8' }).stdout.split('\n')[0] ?? 'bash unknown';
-const NIET_LETTERLIJK = 'a command word that is not literal';
+const BASH_VERSION = spawnSync('bash', ['--version'], { encoding: 'utf8' }).stdout.split('\n')[0] ?? 'bash unknown';
+const NOT_LITERAL = 'a command word that is not literal';
 
-function geweigerd(command: string, role?: string): boolean {
-  return run(command, role).deny.some((melding) => melding.includes(NIET_LETTERLIJK));
+function refused(command: string, role?: string): boolean {
+  return run(command, role).deny.some((message) => message.includes(NOT_LITERAL));
 }
 
 describe('rolhek-vooraf/AC-4: a quoted heredoc is no substitution', () => {
-  const DOORGELATEN = [
+  const LET_THROUGH = [
     "cat > /tmp/x.txt <<'EOF'\nso `g*.md` did not match\nEOF",
     "cat > /tmp/x.txt <<'EOF'\nso `lefthook.ym[]l]` x\nEOF",
     'cat > /tmp/x.txt <<"EOF"\nso `g*.md` x\nEOF',
@@ -1302,12 +1302,12 @@ describe('rolhek-vooraf/AC-4: a quoted heredoc is no substitution', () => {
     'cat <<E"O"F\n`g*.md`\nEOF',
   ];
 
-  test.each(DOORGELATEN)('let through for main session and subagent: %j', (command) => {
+  test.each(LET_THROUGH)('let through for main session and subagent: %j', (command) => {
     for (const role of [undefined, ...SUBAGENTS])
-      expect({ role, geweigerd: geweigerd(command, role) }).toEqual({ role, geweigerd: false });
+      expect({ role, refused: refused(command, role) }).toEqual({ role, refused: false });
   });
 
-  const BLIJFT_DICHT = [
+  const STAYS_CLOSED = [
     ['unquoted delimiter', 'cat > /tmp/x.txt <<EOF\nso `g*.md` x\nEOF'],
     ['delimiter with a variable', 'cat <<$x\n`g*.md`\nx'],
     ['body without a closing line', "cat <<'EOF'\n`g*.md`\nEOFX"],
@@ -1326,31 +1326,31 @@ describe('rolhek-vooraf/AC-4: a quoted heredoc is no substitution', () => {
     ['heredoc inside $(…) keeps being checked', 'echo $(cat <<E\n`g*.md`\nE\n)'],
   ] as const;
 
-  test.each(BLIJFT_DICHT)('stays closed for main session and subagent: %s', (_naam, command) => {
+  test.each(STAYS_CLOSED)('stays closed for main session and subagent: %s', (_name, command) => {
     for (const role of [undefined, ...SUBAGENTS])
-      expect({ role, geweigerd: geweigerd(command, role) }).toEqual({ role, geweigerd: true });
+      expect({ role, refused: refused(command, role) }).toEqual({ role, refused: true });
   });
 
   test('the raw safety nets still see the body: gh pr merge in a quoted heredoc stays refused', () => {
     const command = "cat <<'EOF'\ngh pr merge 1\nEOF";
     for (const role of [undefined, ...SUBAGENTS]) {
       const decision = run(command, role);
-      expect({ role, dicht: decision.deny.length > 0 }).toEqual({ role, dicht: true });
+      expect({ role, closing: decision.deny.length > 0 }).toEqual({ role, closing: true });
     }
   });
 
-  test(`differential (${BASH_VERSIE}): bash runs nothing in a quoted heredoc, but does in an unquoted one and with a shift`, (ctx) => {
-    ctx.skip(vermogen('kooi').ontbreekt, vermogen('kooi').melding);
+  test(`differential (${BASH_VERSION}): bash runs nothing in a quoted heredoc, but does in an unquoted one and with a shift`, (ctx) => {
+    ctx.skip(vermogen('kooi').missing, vermogen('kooi').message);
     const map = mkdtempSync(path.join(tmpdir(), 'heredoc-'));
     try {
-      const draai = (naam: string, script: string): boolean => {
-        const marker = path.join(map, naam);
-        inKooi(script.replaceAll('MARKER', marker), { werkmap: map });
+      const executes = (name: string, script: string): boolean => {
+        const marker = path.join(map, name);
+        inKooi(script.replaceAll('MARKER', marker), { worktree: map });
         return existsSync(marker);
       };
-      expect(draai('quoted', "cat > /dev/null <<'EOF'\n`touch MARKER`\n$(touch MARKER)\nEOF")).toBe(false);
-      expect(draai('unquoted', 'cat > /dev/null <<EOF\n`touch MARKER`\nEOF')).toBe(true);
-      expect(draai('shift', '(( 1 << "2" ))\n`touch MARKER`\n2')).toBe(true);
+      expect(executes('quoted', "cat > /dev/null <<'EOF'\n`touch MARKER`\n$(touch MARKER)\nEOF")).toBe(false);
+      expect(executes('unquoted', 'cat > /dev/null <<EOF\n`touch MARKER`\nEOF')).toBe(true);
+      expect(executes('shift', '(( 1 << "2" ))\n`touch MARKER`\n2')).toBe(true);
     } finally {
       rmSync(map, { recursive: true, force: true });
     }
@@ -1363,7 +1363,7 @@ describe('rolhek-vooraf/AC-4: a quoted heredoc is no substitution', () => {
 // "zonder METING_DIR, worktree met gitdir en commondir"); review and CodeQL check that there is no statSync any more
 // and the CodeQL result (AC-5).
 describe('codeql-bewaking: broad github match in subagentTokens', () => {
-  const MELDING =
+  const MESSAGE =
     'subagent: the GitHub API with a token via curl/wget bypasses the gh allowlist; use a reading gh command';
 
   test.each([
@@ -1375,7 +1375,7 @@ describe('codeql-bewaking: broad github match in subagentTokens', () => {
   ])('codeql-bewaking/AC-1: subagent refused with the existing message: %s', (command) => {
     for (const role of SUBAGENTS) {
       const decision = run(command, role);
-      expect(decision.deny.join(' | '), role).toContain(MELDING);
+      expect(decision.deny.join(' | '), role).toContain(MESSAGE);
     }
   });
 
@@ -1383,7 +1383,7 @@ describe('codeql-bewaking: broad github match in subagentTokens', () => {
   test('codeql-bewaking/AC-1: curl -U (capital) with github stays refused with the existing message', () => {
     for (const role of SUBAGENTS) {
       const decision = run('curl -U user:x https://github.com/x', role);
-      expect(decision.deny.join(' | '), role).toContain(MELDING);
+      expect(decision.deny.join(' | '), role).toContain(MESSAGE);
     }
   });
 
@@ -1398,7 +1398,7 @@ describe('codeql-bewaking: broad github match in subagentTokens', () => {
     const command = 'curl https://raw.githubusercontent.com/o/r/main/src/tokens.ts';
     for (const role of SUBAGENTS) {
       const decision = run(command, role);
-      expect(decision.deny.join(' | '), role).toContain(MELDING);
+      expect(decision.deny.join(' | '), role).toContain(MESSAGE);
     }
   });
 });

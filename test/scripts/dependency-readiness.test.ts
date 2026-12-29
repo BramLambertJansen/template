@@ -89,7 +89,7 @@ function fixture() {
 // passed check writes timestamps into it (and with a copy the new paths); a refusal leaves it byte-equal.
 const STATE = 'node_modules/.pnpm-workspace-state-v1.json';
 
-function snapshot(dir: string, metState = true) {
+function snapshot(dir: string, withState = true) {
   return Object.fromEntries(
     [
       'package.json',
@@ -97,7 +97,7 @@ function snapshot(dir: string, metState = true) {
       'pnpm-lock.yaml',
       'node_modules/.modules.yaml',
       'node_modules/.pnpm/lock.yaml',
-      ...(metState ? [STATE] : []),
+      ...(withState ? [STATE] : []),
       'node_modules/local/package.json',
       'node_modules/local/payload.txt',
     ].map((file) => [file, readFileSync(path.join(dir, file))]),

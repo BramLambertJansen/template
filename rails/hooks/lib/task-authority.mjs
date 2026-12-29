@@ -1,6 +1,6 @@
 // The caller reads the registry from main. A status in the worktree is no permission (ADR 0046). Since ADR 0063 point 5
 // records in `decisions` grant nothing any more; readRegistry still reads them, because older commits of main hold them.
-import { gebouwdRegel } from './ac-dekking.mjs';
+import { builtLine } from './ac-dekking.mjs';
 import { documentInfo, documentKind, validStatus } from './document-state.mjs';
 
 /** @typedef {{ file: string, digest: string, repository: string, branch: string, status: string, paths: string[] }} OwnerDecision */
@@ -64,13 +64,13 @@ export function readRegistry(text) {
   /** @type {unknown} */
   const parsed = JSON.parse(text);
   // Spec padtabel, How it works 8: the registry without `decisions` (ADR 0079 point 8) and the old form with records.
-  const zonderRecords = typeof parsed === 'object' && parsed !== null && !('decisions' in parsed);
-  const raw = objectWithKeys(parsed, zonderRecords ? ['version', 'requiredChecks'] : ['version', 'requiredChecks', 'decisions']);
+  const withoutRecords = typeof parsed === 'object' && parsed !== null && !('decisions' in parsed);
+  const raw = objectWithKeys(parsed, withoutRecords ? ['version', 'requiredChecks'] : ['version', 'requiredChecks', 'decisions']);
   if (field(raw, 'version') !== 1) throw new Error('Decisions: unknown version');
   const requiredChecks = stringList(field(raw, 'requiredChecks'));
   if (requiredChecks.length === 0 || requiredChecks.some((name) => name.trim() !== name || name === '') ||
     new Set(requiredChecks).size !== requiredChecks.length) throw new Error('Decisions: required checks missing or invalid');
-  const values = zonderRecords ? [] : field(raw, 'decisions');
+  const values = withoutRecords ? [] : field(raw, 'decisions');
   if (!Array.isArray(values)) throw new Error('Decisions: decisions is not a list');
   const decisions = values.map((value) => readDecision(value));
   const identifiers = decisions.map((entry) => `${entry.repository}\0${entry.branch}\0${entry.file}`);
@@ -86,9 +86,9 @@ export function readRegistry(text) {
 export function canRecordStatus(target, authority) {
   const info = documentInfo(target.file, target.text);
   if (info === null || !authority.safe(target.file)) return false;
-  const basis = authority.trusted(target.file) ?? '';
-  if (info.kind === 'spec' && gebouwdRegel(target.text) !== gebouwdRegel(basis)) return false;
-  const trusted = documentInfo(target.file, basis);
+  const base = authority.trusted(target.file) ?? '';
+  if (info.kind === 'spec' && builtLine(target.text) !== builtLine(base)) return false;
+  const trusted = documentInfo(target.file, base);
   return trusted !== null && !['voorstel', 'voorgesteld'].includes(trusted.status) && trusted.digest === info.digest &&
     trusted.status === info.status;
 }

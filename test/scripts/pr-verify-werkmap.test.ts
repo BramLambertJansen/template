@@ -3,12 +3,12 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
-import { onbekendeWerkmapBestanden, werkmapNegeer } from '../../scripts/kit/pr-verify.mjs';
+import { unknownWorktreeFiles, werkmapNegeer } from '../../scripts/kit/pr-verify.mjs';
 import { gitFixtureEnv } from '../support/git-env.ts';
 
 // ADR 0045 point 23: pr:verify refuses a dirty worktree, except untracked files under `werkmapNegeer`
 // (from origin/main). Pure function: onbekendeWerkmapBestanden(statusPorcelain, negeer) → the paths that block.
-const NEGEER = ['.claude/launch.json', '.claude/loop.md', '.claude/output-styles/', '.claude/routines/'];
+const IGNORE = ['.claude/launch.json', '.claude/loop.md', '.claude/output-styles/', '.claude/routines/'];
 const REPO = path.resolve(import.meta.dirname, '../..');
 
 describe('onbekendeWerkmapBestanden: untracked under the list does not count', () => {
@@ -19,18 +19,18 @@ describe('onbekendeWerkmapBestanden: untracked under the list does not count', (
     '?? .claude/routines/diep/x.md',
     '?? .claude/output-styles/kort.md',
     '?? .claude/routines/',
-  ])('%s: passes', (regel) => {
-    expect(onbekendeWerkmapBestanden(`${regel}\n`, NEGEER)).toStrictEqual([]);
+  ])('%s: passes', (line) => {
+    expect(unknownWorktreeFiles(`${line}\n`, IGNORE)).toStrictEqual([]);
   });
 
   test('an empty status is clean', () => {
-    expect(onbekendeWerkmapBestanden('', NEGEER)).toStrictEqual([]);
+    expect(unknownWorktreeFiles('', IGNORE)).toStrictEqual([]);
   });
 
   test('only the blocking path remains in a mix', () => {
     const status = '?? .claude/launch.json\n?? .mcp.json\n?? .claude/routines/a.md\n';
 
-    expect(onbekendeWerkmapBestanden(status, NEGEER)).toStrictEqual(['.mcp.json']);
+    expect(unknownWorktreeFiles(status, IGNORE)).toStrictEqual(['.mcp.json']);
   });
 });
 
@@ -40,8 +40,8 @@ describe('onbekendeWerkmapBestanden: everything else refuses', () => {
     ['.claude/commands/deploy.md', '?? .claude/commands/deploy.md'],
     ['src/nieuw.ts', '?? src/nieuw.ts'],
     ['.vitest/results.json', '?? .vitest/results.json'],
-  ])('untracked elsewhere: %s', (pad, regel) => {
-    expect(onbekendeWerkmapBestanden(`${regel}\n`, NEGEER)).toStrictEqual([pad]);
+  ])('untracked elsewhere: %s', (path, line) => {
+    expect(unknownWorktreeFiles(`${line}\n`, IGNORE)).toStrictEqual([path]);
   });
 
   test.each([
@@ -52,20 +52,20 @@ describe('onbekendeWerkmapBestanden: everything else refuses', () => {
     [' D', '.claude/loop.md'],
     ['D ', '.claude/output-styles/kort.md'],
     ['MM', '.claude/routines/x.md'],
-  ])('tracked changed (%j) under an ignored path: %s', (code, pad) => {
-    expect(onbekendeWerkmapBestanden(`${code} ${pad}\n`, NEGEER)).toStrictEqual([pad]);
+  ])('tracked changed (%j) under an ignored path: %s', (code, path) => {
+    expect(unknownWorktreeFiles(`${code} ${path}\n`, IGNORE)).toStrictEqual([path]);
   });
 
   test('a rename to an ignored path is tracked and refuses', () => {
-    const blokkerend = onbekendeWerkmapBestanden('R  old.md -> .claude/routines/x.md\n', NEGEER);
+    const blocking = unknownWorktreeFiles('R  old.md -> .claude/routines/x.md\n', IGNORE);
 
-    expect(blokkerend.length).toBeGreaterThan(0);
+    expect(blocking.length).toBeGreaterThan(0);
   });
 
   test.each(['.claude/launch.json.x', '.claude/launch.jsonx', '.claude/loop.md/extra', '.claude/LAUNCH.json'])(
     'no exact match of a file path: %s',
-    (pad) => {
-      expect(onbekendeWerkmapBestanden(`?? ${pad}\n`, NEGEER)).toStrictEqual([pad]);
+    (path) => {
+      expect(unknownWorktreeFiles(`?? ${path}\n`, IGNORE)).toStrictEqual([path]);
     },
   );
 
@@ -74,25 +74,25 @@ describe('onbekendeWerkmapBestanden: everything else refuses', () => {
     '.claude/routines/../../src/x.ts',
     '.claude/routines/../launch.json.x',
     '../.claude/routines/x.md',
-  ])('path with ../ refuses: %s', (pad) => {
-    expect(onbekendeWerkmapBestanden(`?? ${pad}\n`, NEGEER)).toStrictEqual([pad]);
+  ])('path with ../ refuses: %s', (path) => {
+    expect(unknownWorktreeFiles(`?? ${path}\n`, IGNORE)).toStrictEqual([path]);
   });
 });
 
 describe('onbekendeWerkmapBestanden: a directory prefix matches at the directory boundary', () => {
   test('.claude/routines/x is a file in a subdirectory: passes', () => {
-    expect(onbekendeWerkmapBestanden('?? .claude/routines/x\n', NEGEER)).toStrictEqual([]);
+    expect(unknownWorktreeFiles('?? .claude/routines/x\n', IGNORE)).toStrictEqual([]);
   });
 
   test.each(['.claude/routinesX', '.claude/routines-oud/x.md', '.claude/output-stylesheet.css', '.claude/routines'])(
     '%s falls outside the directory: refuse',
-    (pad) => {
-      expect(onbekendeWerkmapBestanden(`?? ${pad}\n`, NEGEER)).toStrictEqual([pad]);
+    (path) => {
+      expect(unknownWorktreeFiles(`?? ${path}\n`, IGNORE)).toStrictEqual([path]);
     },
   );
 
   test('without a list every file is refused', () => {
-    expect(onbekendeWerkmapBestanden('?? .claude/launch.json\n', [])).toStrictEqual(['.claude/launch.json']);
+    expect(unknownWorktreeFiles('?? .claude/launch.json\n', [])).toStrictEqual(['.claude/launch.json']);
   });
 });
 
@@ -136,13 +136,13 @@ describe('werkmapNegeer: the list comes from origin/main, never from the worktre
   });
 
   test.each([
-    { naam: 'uncommitted change', stap: 'worktree' },
-    { naam: 'committed change', stap: 'commit' },
-  ])('an extended list in the worktree version ($naam) is ignored', ({ stap }) => {
+    { name: 'uncommitted change', step: 'worktree' },
+    { name: 'committed change', step: 'commit' },
+  ])('an extended list in the worktree version ($naam) is ignored', ({ step }) => {
     const main = JSON.stringify({ werkmapNegeer: ['.claude/launch.json'] });
-    const lokaal = JSON.stringify({ werkmapNegeer: ['.claude/launch.json', 'src/', '.mcp.json'] });
-    const { root, base } = fixture(main, lokaal);
-    if (stap === 'commit') {
+    const local = JSON.stringify({ werkmapNegeer: ['.claude/launch.json', 'src/', '.mcp.json'] });
+    const { root, base } = fixture(main, local);
+    if (step === 'commit') {
       git(root, ['add', '.']);
       git(root, ['commit', '-q', '-m', 'local']);
     }
@@ -157,10 +157,10 @@ describe('werkmapNegeer: the list comes from origin/main, never from the worktre
   });
 
   test.each([
-    { naam: 'broken JSON', main: '{"werkmapNegeer":[' },
-    { naam: 'not an array', main: '{"werkmapNegeer":".claude/launch.json"}' },
-    { naam: 'array with non-text', main: '{"werkmapNegeer":[1,null]}' },
-    { naam: 'gates.json missing on main', main: null },
+    { name: 'broken JSON', main: '{"werkmapNegeer":[' },
+    { name: 'not an array', main: '{"werkmapNegeer":".claude/launch.json"}' },
+    { name: 'array with non-text', main: '{"werkmapNegeer":[1,null]}' },
+    { name: 'gates.json missing on main', main: null },
   ])('unreadable or invalid ($naam): empty list', ({ main }) => {
     const { root, base } = fixture(main, JSON.stringify({ werkmapNegeer: ['src/'] }));
 
@@ -171,9 +171,9 @@ describe('werkmapNegeer: the list comes from origin/main, never from the worktre
 describe('repo facts: initial list and .gitignore', () => {
   test('.claude/gates.json contains exactly the initial list of ADR 0045 point 23', () => {
     const gates: unknown = JSON.parse(readFileSync(path.join(REPO, '.claude/gates.json'), 'utf8'));
-    const lijst = typeof gates === 'object' && gates !== null && 'werkmapNegeer' in gates ? gates.werkmapNegeer : null;
+    const list = typeof gates === 'object' && gates !== null && 'werkmapNegeer' in gates ? gates.werkmapNegeer : null;
 
-    expect(lijst).toStrictEqual([
+    expect(list).toStrictEqual([
       '.claude/launch.json',
       '.claude/loop.md',
       '.claude/output-styles/',
@@ -191,10 +191,10 @@ describe('repo facts: initial list and .gitignore', () => {
   });
 
   test('.vitest/ is in .gitignore', () => {
-    const regels = readFileSync(path.join(REPO, '.gitignore'), 'utf8')
+    const lines = readFileSync(path.join(REPO, '.gitignore'), 'utf8')
       .split('\n')
-      .map((regel) => regel.trim());
+      .map((line) => line.trim());
 
-    expect(regels).toContain('.vitest/');
+    expect(lines).toContain('.vitest/');
   });
 });

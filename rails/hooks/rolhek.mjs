@@ -8,9 +8,9 @@
 import { appendFileSync, mkdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { decide } from './lib/rolhek.mjs';
-import { rolhekContext } from './lib/rolhek-context.mjs';
-import { uitvoer } from './lib/rolhek-uitvoer.mjs';
-import { bestand, refusalRegel } from './lib/meting.mjs';
+import { roleGateContext } from './lib/rolhek-context.mjs';
+import { output } from './lib/rolhek-uitvoer.mjs';
+import { metricsFile, refusalLine } from './lib/meting.mjs';
 import { ruleIdsOf } from './lib/refusal-rules.mjs';
 import { payloadCwd, projectRoot } from './lib/root.mjs';
 
@@ -21,11 +21,11 @@ import { payloadCwd, projectRoot } from './lib/root.mjs';
  */
 function recordRefusals(payload, ids) {
   try {
-    const file = bestand(payload, process.env);
+    const file = metricsFile(payload, process.env);
     if (file === null || ids.length === 0) return;
     const now = new Date();
     mkdirSync(path.dirname(file), { recursive: true });
-    appendFileSync(file, ids.map((id) => `${JSON.stringify(refusalRegel(payload, id, now))}\n`).join(''));
+    appendFileSync(file, ids.map((id) => `${JSON.stringify(refusalLine(payload, id, now))}\n`).join(''));
   } catch {
     // The record never changes the verdict.
   }
@@ -41,8 +41,8 @@ function main() {
   const cwd = payloadCwd(payload);
   // Not CLAUDE_PROJECT_DIR but the git root of cwd: see lib/root.mjs.
   const root = projectRoot(cwd);
-  const decision = decide(payload, rolhekContext(root, cwd));
-  const { exitCode, stdout, stderr } = uitvoer(decision);
+  const decision = decide(payload, roleGateContext(root, cwd));
+  const { exitCode, stdout, stderr } = output(decision);
   if (exitCode !== 0) recordRefusals(payload, ruleIdsOf(decision));
   if (stderr !== '') process.stderr.write(stderr);
   if (stdout !== '') process.stdout.write(stdout);

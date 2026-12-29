@@ -15,13 +15,13 @@ import { useAccountSchemas } from '../use-account-schemas.ts';
 // spec accountbeheer-uitbreiding) the same fields with their own title, error code (RESET_LINK_INVALID) and message
 // after success. No props: the input comes from the address and useAccount().
 export function InvitationPage(): ReactNode {
-  const { token, soort = 'uitnodiging' } = invitationSearch.parse(useSearch({ strict: false }));
+  const { token, soort: kind = 'uitnodiging' } = invitationSearch.parse(useSearch({ strict: false }));
   const { texts, loginHref } = useAccount();
   const errorText = useErrorText();
   const navigate = useNavigate();
   const { newPasswordInput } = useAccountSchemas();
   const form = useZodForm(newPasswordInput, { password: '', repeat: '' });
-  const reset = soort === 'reset';
+  const reset = kind === 'reset';
   const title = reset ? texts.invitation.resetTitle : texts.invitation.title;
 
   if (token === undefined) {
@@ -32,7 +32,7 @@ export function InvitationPage(): ReactNode {
     );
   }
   const submit = async ({ password }: { password: string }) => {
-    await createAuthApi(window.location.origin).setPassword(token, password, soort);
+    await createAuthApi(window.location.origin).setPassword(token, password, kind);
     await navigate({ href: loginHref(reset ? { gewijzigd: true } : { ingesteld: true }) });
   };
   return (

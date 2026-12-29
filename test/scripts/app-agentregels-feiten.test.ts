@@ -9,14 +9,14 @@ const REPO = path.join(import.meta.dirname, '../..');
 
 describe('app-agentregels/AC-6 feiten.mjs pad docs/app.md', () => {
   test('app-agentregels/AC-6: gives schrijven vrij and besluit agent', () => {
-    const uit = spawnSync(process.execPath, ['scripts/kit/feiten.mjs', 'pad', 'docs/app.md'], {
+    const out = spawnSync(process.execPath, ['scripts/kit/feiten.mjs', 'pad', 'docs/app.md'], {
       cwd: REPO,
       encoding: 'utf8',
     });
 
-    expect(uit.status, uit.stderr).toBe(0);
-    expect(uit.stdout).toContain('docs/app.md: ');
-    expect(uit.stdout).toContain('schrijven vrij');
-    expect(uit.stdout).toContain('besluit agent');
+    expect(out.status, out.stderr).toBe(0);
+    expect(out.stdout).toContain('docs/app.md: ');
+    expect(out.stdout).toContain('schrijven vrij');
+    expect(out.stdout).toContain('besluit agent');
   });
 });

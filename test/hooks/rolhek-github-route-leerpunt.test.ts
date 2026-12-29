@@ -3,7 +3,7 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { afterEach, describe, expect, test, vi } from 'vitest';
-import { rolhekContext } from '../../rails/hooks/lib/rolhek-context.mjs';
+import { roleGateContext } from '../../rails/hooks/lib/rolhek-context.mjs';
 import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
 import { projectRoot } from '../../rails/hooks/lib/root.mjs';
 import { commit, git, removeFixtures, repository, worktree, write } from '../support/github-route-fixture.ts';
@@ -18,7 +18,7 @@ afterEach(() => {
 const CARD = 'All GitHub forms: docs/operations/recepten.md.';
 const SHA = '0123456789abcdef0123456789abcdef01234567';
 const COMMENT = 'pnpm issue:leerpunt comment 5 body.txt';
-const BASIS = 'equal to the anchor (';
+const BASE = 'equal to the anchor (';
 const NO_COPY = 'differs from the anchor and no unchanged copy can run.';
 const SCRIPT = 'scripts/kit/issue-leerpunt.mjs';
 const released = { allow: true, deny: [], ask: [] };
@@ -44,7 +44,7 @@ interface Call {
   remote?: boolean;
 }
 
-function beslis(cwd: string, command: string, { projectDir, remote = false }: Call) {
+function verdictOf(cwd: string, command: string, { projectDir, remote = false }: Call) {
   vi.stubEnv('CLAUDE_PROJECT_DIR', projectDir ?? undefined);
   vi.stubEnv('CLAUDE_CODE_REMOTE', remote ? 'true' : undefined);
   vi.stubEnv('RAILS_ANKER', undefined);
@@ -52,13 +52,13 @@ function beslis(cwd: string, command: string, { projectDir, remote = false }: Ca
   vi.stubEnv('GIT_CONFIG_SYSTEM', '/dev/null');
   try {
     const payload = { tool_name: 'Bash', tool_input: { command }, agent_type: '' };
-    return decide(payload, rolhekContext(projectRoot(cwd), cwd));
+    return decide(payload, roleGateContext(projectRoot(cwd), cwd));
   } finally {
     vi.unstubAllEnvs();
   }
 }
 
-function verdict(decision: ReturnType<typeof beslis>) {
+function verdict(decision: ReturnType<typeof verdictOf>) {
   return { allow: decision.allow === true, deny: decision.deny, ask: decision.ask };
 }
 
@@ -79,22 +79,22 @@ describe('role gate releases the exact issue:leerpunt forms', () => {
     'issue-leerpunt/AC-1: main session in the $kind: allow ($command)',
     ({ kind, command }) => {
       const { dir, root } = place(kind);
-      expect(verdict(beslis(dir, command, { projectDir: root }))).toStrictEqual(released);
+      expect(verdict(verdictOf(dir, command, { projectDir: root }))).toStrictEqual(released);
     },
   );
 
   test.each(FORMS)('issue-leerpunt/AC-1: main session in the cloud: allow (%s)', (command) => {
     const { dir, root } = place('worktree');
-    expect(verdict(beslis(dir, command, { projectDir: root, remote: true }))).toStrictEqual(released);
+    expect(verdict(verdictOf(dir, command, { projectDir: root, remote: true }))).toStrictEqual(released);
   });
 });
 
 /** Refused with the anchor-check reason of this script and the card line, never with the fallback. */
 function anchorRefusal(cwd: string, projectDir: string | null) {
-  const decision = beslis(cwd, COMMENT, { projectDir });
+  const decision = verdictOf(cwd, COMMENT, { projectDir });
   const fallback = decision.deny.some((reason) => reason.includes(NO_COPY));
   const good = decision.deny.some(
-    (reason) => reason.includes('issue:leerpunt') && reason.includes(BASIS) && reason.endsWith(CARD),
+    (reason) => reason.includes('issue:leerpunt') && reason.includes(BASE) && reason.endsWith(CARD),
   );
   return decision.allow !== true && good && !fallback ? 'refused' : verdict(decision);
 }
@@ -139,7 +139,7 @@ function stubDecide(command: string, agent = '') {
       branch: 'feat/x',
       mergeTrusted: true,
       kitTrusted: true,
-      netwerkvormen: [],
+      networkForms: [],
     },
   );
 }
@@ -246,7 +246,7 @@ interface Fallback {
 
 function fallback(command: string, { kind, remote, file = SCRIPT }: Fallback) {
   const { dir, root } = changedBranch(kind, file);
-  const decision = beslis(dir, command, { projectDir: root, remote });
+  const decision = verdictOf(dir, command, { projectDir: root, remote });
   return { outcome: decision.allow === true ? 'released' : 'held', deny: flat(decision.deny) };
 }
 

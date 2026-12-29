@@ -11,7 +11,7 @@ import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 const ROOT = path.resolve(import.meta.dirname, '..', '..');
 const VITEST = path.join(ROOT, 'node_modules', 'vitest', 'vitest.mjs');
 const REPORTER = path.join(ROOT, 'test', 'setup', 'skip-reporter.ts');
-const CI_NAMEN = ['CI', 'GITHUB_ACTIONS'];
+const CI_NAMES = ['CI', 'GITHUB_ACTIONS'];
 
 let map = '';
 
@@ -45,29 +45,29 @@ afterAll(() => {
   rmSync(map, { recursive: true, force: true });
 });
 
-function draai(bestand: string) {
-  const schoon = Object.fromEntries(Object.entries(process.env).filter(([naam]) => !CI_NAMEN.includes(naam)));
+function run(file: string) {
+  const clean = Object.fromEntries(Object.entries(process.env).filter(([name]) => !CI_NAMES.includes(name)));
   const r = spawnSync(
     process.execPath,
-    [VITEST, 'run', '--root', map, '--config', path.join(map, 'unit.config.mjs'), '--no-color', bestand],
-    { cwd: map, encoding: 'utf8', env: { ...schoon, CI: '', GITHUB_ACTIONS: '' }, timeout: 60_000 },
+    [VITEST, 'run', '--root', map, '--config', path.join(map, 'unit.config.mjs'), '--no-color', file],
+    { cwd: map, encoding: 'utf8', env: { ...clean, CI: '', GITHUB_ACTIONS: '' }, timeout: 60_000 },
   );
-  return { code: r.status, uit: `${r.stdout}\n${r.stderr}` };
+  return { code: r.status, out: `${r.stdout}\n${r.stderr}` };
 }
 
-const regels = (uit: string, begin: string) =>
-  uit
+const lines = (out: string, begin: string) =>
+  out
     .split('\n')
     .map((r) => r.trim())
     .filter((r) => r.startsWith(begin));
 
 describe('reporter locally with a working cage (AC-6)', () => {
   test('AC-6: cage works and tests skipped: exit code 0 and one ⚠ line without a cage reason', () => {
-    const { code, uit } = draai('skip.test.ts');
+    const { code, out } = run('skip.test.ts');
 
-    expect(code, uit).toBe(0);
-    expect(regels(uit, '⚠ ')).toStrictEqual(['⚠ skipped: 3 tests; they run in CI, where skipping is red (ADR 0088)']);
-    expect(uit).not.toContain('because the cage cannot start here');
-    expect(uit).not.toContain('✗ skipped in CI');
+    expect(code, out).toBe(0);
+    expect(lines(out, '⚠ ')).toStrictEqual(['⚠ skipped: 3 tests; they run in CI, where skipping is red (ADR 0088)']);
+    expect(out).not.toContain('because the cage cannot start here');
+    expect(out).not.toContain('✗ skipped in CI');
   });
 });

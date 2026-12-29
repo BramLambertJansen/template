@@ -9,7 +9,7 @@ export const ROOT = path.join(import.meta.dirname, '../..');
 export const GATES = '.claude/gates.json';
 
 /** The real `.claude/gates.json`, as text. */
-export function echteGates(): string {
+export function realGates(): string {
   return readFileSync(path.join(ROOT, GATES), 'utf8');
 }
 
@@ -26,7 +26,7 @@ export function prop(value: unknown, key: string): unknown {
 }
 
 /** `template.repository` from a gates text, or undefined. */
-export function templateRepositoryVan(text: string): unknown {
+export function templateRepositoryOf(text: string): unknown {
   return prop(prop(JSON.parse(text), 'template'), 'repository');
 }
 
@@ -34,8 +34,8 @@ export function templateRepositoryVan(text: string): unknown {
  * The `template.repository` of the real `.claude/gates.json`: the value every other test relies on. If the key is
  * missing, the test fails here on an assertion (the implementation of AC-1 adds it).
  */
-export function echteTemplateRepository(): string {
-  const value = templateRepositoryVan(echteGates());
+export function realTemplateRepository(): string {
+  const value = templateRepositoryOf(realGates());
   expect(value, '.claude/gates.json has no template.repository').toEqual(expect.any(String));
   return String(value);
 }
@@ -44,40 +44,40 @@ export function echteTemplateRepository(): string {
  * The real gates.json with `template` and/or `onderhoud` replaced; `undefined` removes the key. A key that is not in
  * `wijziging` stays as it is in the real gates.json.
  */
-export function gatesMet(wijziging: { template?: unknown; onderhoud?: unknown }): string {
-  const ruw = object(JSON.parse(echteGates()));
-  const vervangen = new Set(Object.keys(wijziging));
-  const behouden = Object.entries(ruw).filter(([sleutel]) => !vervangen.has(sleutel));
-  const nieuw = Object.entries(wijziging).filter(([, waarde]) => waarde !== undefined);
-  return JSON.stringify(Object.fromEntries([...behouden, ...nieuw]));
+export function gatesWith(change: { template?: unknown; onderhoud?: unknown }): string {
+  const raw = object(JSON.parse(realGates()));
+  const replaced = new Set(Object.keys(change));
+  const preserved = Object.entries(raw).filter(([key]) => !replaced.has(key));
+  const fresh = Object.entries(change).filter(([, value]) => value !== undefined);
+  return JSON.stringify(Object.fromEntries([...preserved, ...fresh]));
 }
 
 /** An app: the real gates.json without `onderhoud`, with `template` (or without, when `repository` is undefined). */
 export function appGates(repository: string | undefined): string {
-  return gatesMet({ onderhoud: undefined, template: repository === undefined ? undefined : { repository } });
+  return gatesWith({ onderhoud: undefined, template: repository === undefined ? undefined : { repository } });
 }
 
-type Functie = (...args: unknown[]) => unknown;
+type SqlFunction = (...args: unknown[]) => unknown;
 
-function isFunctie(value: unknown): value is Functie {
+function isFunction(value: unknown): value is SqlFunction {
   return typeof value === 'function';
 }
 
 /** An exported function of a module, or a failed assertion when it does not exist (yet). */
-export function exported(module: object, name: string): Functie {
+export function exported(module: object, name: string): SqlFunction {
   const value: unknown = Reflect.get(module, name);
   expect(typeof value, `${name} is not exported (or not a function)`).toBe('function');
-  if (!isFunctie(value)) throw new Error(`${name} is not a function`);
+  if (!isFunction(value)) throw new Error(`${name} is not a function`);
   return value;
 }
 
 /** The outcome of `fn`: `{ waarde }` or `{ fout }` with the message, so that a test can check both. */
-export function probeer(fn: () => unknown): { waarde?: unknown; fout?: string } {
+export function attemptQuery(fn: () => unknown): { value?: unknown; error?: string } {
   try {
-    return { waarde: fn() };
+    return { value: fn() };
   } catch (error) {
     // A failed assertion (for example a missing export) is not a "throws" of the code under test.
     if (error instanceof Error && error.name === 'AssertionError') throw error;
-    return { fout: error instanceof Error ? error.message : String(error) };
+    return { error: error instanceof Error ? error.message : String(error) };
   }
 }

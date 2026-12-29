@@ -5,22 +5,22 @@
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import {
-  APP_BESTAND,
+  APP_FILE,
   appGlobs,
   globMatch,
-  nederlandseGates,
-  onderhoudVan,
-  padNiveau,
-  samengevoegd,
+  dutchGates,
+  maintenanceOf,
+  pathLevel,
+  combined,
 } from '../../rails/hooks/lib/padtabel.mjs';
-import { veld } from './veld.mjs';
+import { fieldOf } from './veld.mjs';
 
-/** The parsed app file; invalid JSON throws with the name of the file. @param {string} bestand @returns {unknown} */
-function leesApp(bestand) {
+/** The parsed app file; invalid JSON throws with the name of the file. @param {string} file @returns {unknown} */
+function readApp(file) {
   try {
-    return JSON.parse(readFileSync(bestand, 'utf8'));
-  } catch (fout) {
-    throw new Error(`${APP_BESTAND}: ${fout instanceof Error ? fout.message : String(fout)}`, { cause: fout });
+    return JSON.parse(readFileSync(file, 'utf8'));
+  } catch (error) {
+    throw new Error(`${APP_FILE}: ${error instanceof Error ? error.message : String(error)}`, { cause: error });
   }
 }
 
@@ -28,28 +28,28 @@ function leesApp(bestand) {
  * The path table of the worktree in `root` (default the current directory): `.claude/gates.json` merged with the app file (spec
  * app-padtabel). `uitApp` are the globs only the app file has. Throws when one of the two
  * cannot be read; an error about the app file starts with its name.
- * @param {string} [root] @returns {{ uitApp: string[], tabel: unknown }}
+ * @param {string} [root] @returns {{ fromApp: string[], table: unknown }}
  */
-export function leesPadtabel(root = '.') {
+export function readPathTable(root = '.') {
   /** @type {unknown} */
   const gates = JSON.parse(readFileSync(path.join(root, '.claude/gates.json'), 'utf8'));
-  const appPad = path.join(root, APP_BESTAND);
-  const app = existsSync(appPad) ? leesApp(appPad) : null;
-  const uitApp = app === null ? [] : appGlobs(app, gates);
-  return { uitApp, tabel: samengevoegd(gates, app) };
+  const appPath = path.join(root, APP_FILE);
+  const app = existsSync(appPath) ? readApp(appPath) : null;
+  const fromApp = app === null ? [] : appGlobs(app, gates);
+  return { fromApp, table: combined(gates, app) };
 }
 
 // The zones of `check-core`: in an app always an owner path (ADR 0093 point 4).
 const CORE_ZONES = ['src/core/', 'docs/template/'];
-const SPEC_MAPPEN = ['docs/specs/', 'docs/template/specs/'];
+const SPEC_DIRS = ['docs/specs/', 'docs/template/specs/'];
 
-/** The globs from `migraties`; missing is empty, another shape throws. @param {unknown} tabel @returns {string[]} */
-function migraties(tabel) {
-  const lijst = veld(tabel, 'migraties');
-  if (lijst === undefined) return [];
-  if (!Array.isArray(lijst) || !lijst.every((glob) => typeof glob === 'string'))
+/** The globs from `migraties`; missing is empty, another shape throws. @param {unknown} table @returns {string[]} */
+function migrations(table) {
+  const list = fieldOf(table, 'migraties');
+  if (list === undefined) return [];
+  if (!Array.isArray(list) || !list.every((glob) => typeof glob === 'string'))
     throw new Error('.claude/gates.json: migraties is not a list');
-  return lijst;
+  return list;
 }
 
 /**
@@ -58,30 +58,30 @@ function migraties(tabel) {
  * `besluit-pr`, write `voorReview` or higher, a migration, or a zone of `check-core`. `tabel` is the raw gates content,
  * already merged with the app file; throws on a path table that cannot be read (old shape, `paden` not an object).
  * English keys and values count as the Dutch ones (spec english-conversion-expand, part F).
- * @param {string} bestand @param {unknown} ruw @param {string} repo @returns {boolean}
+ * @param {string} file @param {unknown} raw @param {string} repo @returns {boolean}
  */
-export function beschermdPad(bestand, ruw, repo) {
-  const tabel = nederlandseGates(ruw);
-  const niveau = padNiveau(bestand, tabel);
-  const onderhoud = onderhoudVan(veld(tabel, 'onderhoud'));
-  if (onderhoud?.repository.toLowerCase() === repo.toLowerCase()) return niveau.besluit !== 'agent';
+export function protectedPath(file, raw, repo) {
+  const table = dutchGates(raw);
+  const level = pathLevel(file, table);
+  const maintenance = maintenanceOf(fieldOf(table, 'onderhoud'));
+  if (maintenance?.repository.toLowerCase() === repo.toLowerCase()) return level.besluit !== 'agent';
   return (
-    niveau.besluit === 'besluit-pr' ||
-    niveau.schrijven === 'voorReview' ||
-    niveau.schrijven === 'altijdVragen' ||
-    migraties(tabel).some((glob) => globMatch(glob, bestand)) ||
-    CORE_ZONES.some((zone) => bestand.startsWith(zone))
+    level.besluit === 'besluit-pr' ||
+    level.schrijven === 'voorReview' ||
+    level.schrijven === 'altijdVragen' ||
+    migrations(table).some((glob) => globMatch(glob, file)) ||
+    CORE_ZONES.some((zone) => file.startsWith(zone))
   );
 }
 
-/** A spec path: under a spec directory and ends in `.md` (AC-12). @param {unknown} pad */
-export function isSpecPad(pad) {
-  return typeof pad === 'string' && pad.endsWith('.md') && SPEC_MAPPEN.some((map) => pad.startsWith(map));
+/** A spec path: under a spec directory and ends in `.md` (AC-12). @param {unknown} path */
+export function isSpecPath(path) {
+  return typeof path === 'string' && path.endsWith('.md') && SPEC_DIRS.some((map) => path.startsWith(map));
 }
 
 /** An added or removed line that starts with `status:`; header lines `+++`/`---` do not count. @param {string} patch */
 function statusInPatch(patch) {
-  return patch.split('\n').some((regel) => /^[+-]status:/.test(regel));
+  return patch.split('\n').some((line) => /^[+-]status:/.test(line));
 }
 
 /**
@@ -90,26 +90,26 @@ function statusInPatch(patch) {
  * directories.
  * @param {unknown} item @returns {boolean}
  */
-export function specStatusGeraakt(item) {
-  const naam = veld(item, 'filename');
-  const vorige = veld(item, 'previous_filename');
-  const heeftVorige = typeof vorige === 'string' && vorige !== '';
-  if (heeftVorige && isSpecPad(naam) !== isSpecPad(vorige)) return true;
-  if (!isSpecPad(naam) && !(heeftVorige && isSpecPad(vorige))) return false;
-  const patch = veld(item, 'patch');
+export function specStatusTouched(item) {
+  const name = fieldOf(item, 'filename');
+  const previous = fieldOf(item, 'previous_filename');
+  const hasPrevious = typeof previous === 'string' && previous !== '';
+  if (hasPrevious && isSpecPath(name) !== isSpecPath(previous)) return true;
+  if (!isSpecPath(name) && !(hasPrevious && isSpecPath(previous))) return false;
+  const patch = fieldOf(item, 'patch');
   if (typeof patch === 'string') return statusInPatch(patch);
-  return veld(item, 'changes') !== 0;
+  return fieldOf(item, 'changes') !== 0;
 }
 
 /**
  * Who merges a PR that touches this path (AC-13): `eigenaar (modus)` outside mode `niet-kritiek`, `eigenaar` on an owner
  * path, otherwise `hoofdsessie`, for a spec path with ` (statusregel van een spec: eigenaar)`. The repository: the one
- * from `onderhoud` in the template, otherwise none (app). @param {string} pad @param {unknown} ruw @returns {string}
+ * from `onderhoud` in the template, otherwise none (app). @param {string} path @param {unknown} raw @returns {string}
  */
-export function mergeDoor(pad, ruw) {
-  const tabel = nederlandseGates(ruw);
-  if (veld(tabel, 'merge') !== 'niet-kritiek') return 'eigenaar (modus)';
-  const repo = onderhoudVan(veld(tabel, 'onderhoud'))?.repository ?? '';
-  if (beschermdPad(pad, tabel, repo)) return 'eigenaar';
-  return isSpecPad(pad) ? 'hoofdsessie (status line of a spec: eigenaar)' : 'hoofdsessie';
+export function mergedBy(path, raw) {
+  const table = dutchGates(raw);
+  if (fieldOf(table, 'merge') !== 'niet-kritiek') return 'eigenaar (modus)';
+  const repo = maintenanceOf(fieldOf(table, 'onderhoud'))?.repository ?? '';
+  if (protectedPath(path, table, repo)) return 'eigenaar';
+  return isSpecPath(path) ? 'hoofdsessie (status line of a spec: eigenaar)' : 'hoofdsessie';
 }

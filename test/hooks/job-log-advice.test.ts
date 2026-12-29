@@ -4,10 +4,10 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import { z } from 'zod';
-import { rolhekContext } from '../../rails/hooks/lib/rolhek-context.mjs';
+import { roleGateContext } from '../../rails/hooks/lib/rolhek-context.mjs';
 import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
 import { projectRoot } from '../../rails/hooks/lib/root.mjs';
-import { KAART, kaartRijen } from '../../scripts/kit/recepten.mjs';
+import { CARD, cardRows } from '../../scripts/kit/recepten.mjs';
 import { expectAbsent } from '../support/absence.ts';
 import { commit, removeFixtures, repository, REPOSITORY, write } from '../support/github-route-fixture.ts';
 
@@ -21,12 +21,12 @@ const ROOT = path.resolve(import.meta.dirname, '../..');
 const read = (file: string): string => readFileSync(path.join(ROOT, file), 'utf8');
 
 function logRows() {
-  return kaartRijen(read(KAART)).filter((row) => row.taak === 'Log of a job');
+  return cardRows(read(CARD)).filter((row) => row.task === 'Log of a job');
 }
 
 /** The job-log call as the card row has it, with its placeholders filled. */
 function jobLogCall(): string {
-  const spans = [...(logRows()[0]?.lokaal ?? '').matchAll(/`([^`]+)`/g)].map((match) => match[1] ?? '');
+  const spans = [...(logRows()[0]?.local ?? '').matchAll(/`([^`]+)`/g)].map((match) => match[1] ?? '');
   const [owner = '', repo = ''] = REPOSITORY.split('/');
   return (spans.find((span) => span.startsWith('gh api ')) ?? '')
     .replace('{owner}', owner)
@@ -48,7 +48,7 @@ function mainSession(command: string) {
     committed: () => false,
     isDir: () => false,
     branch: 'feat/x',
-    netwerkvormen: NETWORK_FORMS,
+    networkForms: NETWORK_FORMS,
   };
   const decision = decide({ tool_name: 'Bash', tool_input: { command } }, ctx);
   return { deny: decision.deny, ask: decision.ask };
@@ -65,7 +65,7 @@ function logFallback(): string {
   vi.stubEnv('GIT_CONFIG_GLOBAL', '/dev/null');
   vi.stubEnv('GIT_CONFIG_SYSTEM', '/dev/null');
   const payload = { tool_name: 'Bash', tool_input: { command: 'pnpm pr:log 12' } };
-  const decision = decide(payload, rolhekContext(projectRoot(root), root));
+  const decision = decide(payload, roleGateContext(projectRoot(root), root));
   return decision.deny.filter((reason) => reason.startsWith('pr:log is refused here:')).join('\n');
 }
 
@@ -116,7 +116,7 @@ describe('job log advice: the texts', () => {
   const cardRow = () => {
     const rows = logRows();
     expect(rows).toHaveLength(1);
-    return rows.map((row) => `${row.lokaal}\n${row.cloud}`).join('\n');
+    return rows.map((row) => `${row.local}\n${row.cloud}`).join('\n');
   };
 
   test('github-route/AC-25: the card row names no $TMPDIR', () => {

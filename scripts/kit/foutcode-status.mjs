@@ -6,75 +6,75 @@
 // the template gives it its status in core. In an app core is closed (R-ARCH-07).
 // Key `docs:<spec>:foutcode-status:<CODE>`. Called from `docsViolations` (check-docs.mjs).
 
-import { eigenaarStatus, SPEC_BESTAND } from '../../rails/hooks/lib/ac-dekking.mjs';
+import { ownerStatus, SPEC_FILE } from '../../rails/hooks/lib/ac-dekking.mjs';
 import { statusFor } from '../../src/core/api/errors.ts';
 import { coreErrorCodes } from '../../src/core/shared/errors.ts';
 
 /** @typedef {{ key: string, message: string }} Violation */
-/** @typedef {{ code: string, http: string, rij: string, intro: string }} Rij */
+/** @typedef {{ code: string, http: string, row: string, intro: string }} Row */
 
 const CORE_REGISTER = 'src/core/shared/errors.ts';
 const APP_REGISTER = 'src/shared/errors.ts';
-const CODE_CEL = /^`([A-Z][A-Z0-9_]*)`$/;
-const STATUS_CEL = /^(\d{3})(?!\d)/;
-const SCHEIDING = /^\|[\s:|-]+\|$/;
+const CODE_CELL = /^`([A-Z][A-Z0-9_]*)`$/;
+const STATUS_CELL = /^(\d{3})(?!\d)/;
+const SEPARATOR = /^\|[\s:|-]+\|$/;
 
-/** The cells of a table line, without the outer pipes. @param {string} regel */
-function cellen(regel) {
-  return regel
+/** The cells of a table line, without the outer pipes. @param {string} line */
+function cells(line) {
+  return line
     .trim()
     .replace(/^\||\|$/g, '')
     .split(/(?<!\\)\|/)
-    .map((cel) => cel.trim());
+    .map((cell) => cell.trim());
 }
 
-/** @param {string | undefined} regel */
-function isTabelregel(regel) {
-  return (regel ?? '').trimStart().startsWith('|');
+/** @param {string | undefined} line */
+function isTableLine(line) {
+  return (line ?? '').trimStart().startsWith('|');
 }
 
 /**
  * The column numbers of `Code` and `HTTP` (or `HTTP-status`) when line `i` heads such a table, otherwise null.
- * @param {readonly string[]} regels @param {number} i
+ * @param {readonly string[]} lines @param {number} i
  */
-function kolommen(regels, i) {
-  if (!isTabelregel(regels[i]) || !SCHEIDING.test((regels[i + 1] ?? '').trim())) return null;
-  const namen = cellen(regels[i] ?? '').map((naam) => naam.toLowerCase());
-  const code = namen.findIndex((naam) => naam === 'code' || naam === 'foutcode');
-  const http = namen.findIndex((naam) => /^http[ -]?status$|^http$/.test(naam));
+function columns(lines, i) {
+  if (!isTableLine(lines[i]) || !SEPARATOR.test((lines[i + 1] ?? '').trim())) return null;
+  const names = cells(lines[i] ?? '').map((name) => name.toLowerCase());
+  const code = names.findIndex((name) => name === 'code' || name === 'foutcode');
+  const http = names.findIndex((name) => /^http[ -]?status$|^http$/.test(name));
   return code < 0 || http < 0 ? null : { code, http };
 }
 
 /**
  * Rows with a code and an HTTP status from all tables with the columns `Code` and `HTTP` (or `HTTP-status`).
- * @param {string} text @returns {Rij[]}
+ * @param {string} text @returns {Row[]}
  */
-export function foutcodeRijen(text) {
-  const regels = text.split('\n');
-  /** @type {Rij[]} */
-  const rijen = [];
-  for (let i = 0; i + 1 < regels.length; i += 1) {
-    const kolom = kolommen(regels, i);
-    if (kolom === null) continue;
-    const intro = regels.slice(Math.max(0, i - 2), i).join('\n');
-    for (let j = i + 2; j < regels.length && isTabelregel(regels[j]); j += 1) {
-      const rij = regels[j] ?? '';
-      const delen = cellen(rij);
-      const code = CODE_CEL.exec(delen[kolom.code] ?? '')?.[1];
-      const http = STATUS_CEL.exec(delen[kolom.http] ?? '')?.[1];
-      if (code !== undefined && http !== undefined) rijen.push({ code, http, rij, intro });
+export function errorCodeRows(text) {
+  const lines = text.split('\n');
+  /** @type {Row[]} */
+  const rows = [];
+  for (let i = 0; i + 1 < lines.length; i += 1) {
+    const column = columns(lines, i);
+    if (column === null) continue;
+    const intro = lines.slice(Math.max(0, i - 2), i).join('\n');
+    for (let j = i + 2; j < lines.length && isTableLine(lines[j]); j += 1) {
+      const row = lines[j] ?? '';
+      const parts = cells(row);
+      const code = CODE_CELL.exec(parts[column.code] ?? '')?.[1];
+      const http = STATUS_CELL.exec(parts[column.http] ?? '')?.[1];
+      if (code !== undefined && http !== undefined) rows.push({ code, http, row, intro });
     }
   }
-  return rijen;
+  return rows;
 }
 
 /**
  * A new core code: the row names the core registry, or the introduction does and the row does not name the app one.
- * @param {string} file @param {Rij} rij
+ * @param {string} file @param {Row} row
  */
-function nieuweCoreCode(file, { code, rij, intro }) {
-  const inCore = coreErrorCodes.some((bekend) => bekend === code);
-  const core = rij.includes(CORE_REGISTER) || (intro.includes(CORE_REGISTER) && !rij.includes(APP_REGISTER));
+function newCoreCode(file, { code, row, intro }) {
+  const inCore = coreErrorCodes.some((known) => known === code);
+  const core = row.includes(CORE_REGISTER) || (intro.includes(CORE_REGISTER) && !row.includes(APP_REGISTER));
   return file.startsWith('docs/template/') && !inCore && core;
 }
 
@@ -82,14 +82,14 @@ function nieuweCoreCode(file, { code, rij, intro }) {
  * @param {readonly string[]} files @param {(file: string) => string} read
  * @returns {Violation[]}
  */
-export function foutcodeStatusViolations(files, read) {
+export function errorCodeStatusViolations(files, read) {
   return files
-    .filter((file) => SPEC_BESTAND.test(file))
+    .filter((file) => SPEC_FILE.test(file))
     .flatMap((file) => {
       const text = read(file);
-      if (eigenaarStatus(text) === 'vervallen') return [];
-      return foutcodeRijen(text)
-        .filter((rij) => !nieuweCoreCode(file, rij) && String(statusFor(rij.code)) !== rij.http)
+      if (ownerStatus(text) === 'vervallen') return [];
+      return errorCodeRows(text)
+        .filter((row) => !newCoreCode(file, row) && String(statusFor(row.code)) !== row.http)
         .map(({ code, http }) => ({
           key: `docs:${file}:foutcode-status:${code}`,
           message:

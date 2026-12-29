@@ -12,9 +12,9 @@ export const ROOT = path.join(import.meta.dirname, '../..');
 export const CHECK = path.join(ROOT, 'scripts/kit/draai-proef.mjs');
 export const MODULE = path.join(ROOT, 'scripts/kit/proef-kopie.mjs');
 
-export interface Werkmap {
+export interface Worktree {
   base: string;
-  bron: string;
+  source: string;
   tmp: string;
 }
 
@@ -25,23 +25,23 @@ export function git(cwd: string, args: string[]): string {
   }).trim();
 }
 
-export function nieuweWerkmap(dirs: string[]): Werkmap {
+export function newWorktree(dirs: string[]): Worktree {
   const base = mkdtempSync(path.join(tmpdir(), 'trial-test-'));
   dirs.push(base);
   const tmp = path.join(base, 'tmp');
   mkdirSync(tmp);
-  return { base, bron: path.join(base, 'bron'), tmp };
+  return { base, source: path.join(base, 'bron'), tmp };
 }
 
-export interface Uitslag {
+export interface Result {
   code: number | null;
   stdout: string;
   stderr: string;
-  alles: string;
+  all: string;
 }
 
 /** Runs node synchronously with an own TMPDIR; combines stdout and stderr in `alles`. */
-export function draaiNode(args: string[], cwd: string, env: Record<string, string>): Uitslag {
+export function runNode(args: string[], cwd: string, env: Record<string, string>): Result {
   const result = spawnSync(process.execPath, args, {
     cwd,
     encoding: 'utf8',
@@ -52,17 +52,17 @@ export function draaiNode(args: string[], cwd: string, env: Record<string, strin
     code: result.status,
     stdout: result.stdout,
     stderr: result.stderr,
-    alles: `${result.stdout}\n${result.stderr}`,
+    all: `${result.stdout}\n${result.stderr}`,
   };
 }
 
 /** All directories in the TMPDIR of the working directory with this prefix. */
-export function overgebleven(werkmap: Werkmap, prefix: string): string[] {
-  return readdirSync(werkmap.tmp).filter((naam) => naam.startsWith(prefix));
+export function remaining(worktree: Worktree, prefix: string): string[] {
+  return readdirSync(worktree.tmp).filter((name) => name.startsWith(prefix));
 }
 
-export function bewaardPad(uitvoer: string): string {
-  const match = /kopie bewaard in (.+)$/m.exec(uitvoer);
-  if (match?.[1] === undefined) throw new Error(`no "kopie bewaard in" in the output:\n${uitvoer}`);
+export function keptPath(output: string): string {
+  const match = /kopie bewaard in (.+)$/m.exec(output);
+  if (match?.[1] === undefined) throw new Error(`no "kopie bewaard in" in the output:\n${output}`);
   return match[1].trim();
 }

@@ -163,8 +163,8 @@ function roadmapRefForm(line, map) {
   const one = new RegExp(`^${source}$`);
   /** @param {string} ref */
   const copied = (ref) => {
-    const [, fase = '', n = '', comma = '', part] = one.exec(ref) ?? [];
-    return `${to(fase)}${n}${part === undefined ? '' : `${comma}${to('stuk')}${part}`}`;
+    const [, phase = '', n = '', comma = '', part] = one.exec(ref) ?? [];
+    return `${to(phase)}${n}${part === undefined ? '' : `${comma}${to('stuk')}${part}`}`;
   };
   return line
     .replace(new RegExp(`${NOT_WORD_BEFORE}${source}${NOT_WORD_AFTER}`, 'gu'), copied)

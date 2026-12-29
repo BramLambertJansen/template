@@ -27,30 +27,30 @@ const SCRIPTS = [
   'zonder-prompt',
 ].map((name) => `scripts/kit/${name}.mjs`);
 
-type Veld = (waarde: unknown, sleutel: string) => unknown;
+type Field = (value: unknown, key: string) => unknown;
 
-async function load(): Promise<Veld> {
+async function load(): Promise<Field> {
   expect(existsSync(MODULE), 'scripts/kit/veld.mjs exists').toBe(true);
   const mod: unknown = await import(pathToFileURL(MODULE).href);
-  const loaded = unsafeCast<{ veld: Veld }>(mod, 'veld.mjs exports veld');
-  expect(typeof loaded.veld, 'veld.mjs exports a function veld').toBe('function');
-  return loaded.veld;
+  const loaded = unsafeCast<{ fieldOf: Field }>(mod, 'veld.mjs exports veld');
+  expect(typeof loaded.fieldOf, 'veld.mjs exports a function veld').toBe('function');
+  return loaded.fieldOf;
 }
 
 describe('open point D #1316: shared veld() behavior', () => {
   test('an own key of an object is returned', async () => {
-    const veld = await load();
-    expect(veld({ a: 1, b: 'x' }, 'b')).toBe('x');
+    const field = await load();
+    expect(field({ a: 1, b: 'x' }, 'b')).toBe('x');
   });
 
   test('a missing key gives undefined', async () => {
-    const veld = await load();
-    expect(veld({ a: 1 }, 'z')).toBeUndefined();
+    const field = await load();
+    expect(field({ a: 1 }, 'z')).toBeUndefined();
   });
 
   test('null, a string and a number give undefined', async () => {
-    const veld = await load();
-    expect([veld(null, 'a'), veld('abc', 'length'), veld(42, 'toFixed')]).toStrictEqual([
+    const field = await load();
+    expect([field(null, 'a'), field('abc', 'length'), field(42, 'toFixed')]).toStrictEqual([
       undefined,
       undefined,
       undefined,
@@ -58,29 +58,29 @@ describe('open point D #1316: shared veld() behavior', () => {
   });
 
   test('an array answers to its index key as a string', async () => {
-    const veld = await load();
-    expect(veld(['first', 'second'], '0')).toBe('first');
-    expect(veld(['first'], 'length')).toBeUndefined();
+    const field = await load();
+    expect(field(['first', 'second'], '0')).toBe('first');
+    expect(field(['first'], 'length')).toBeUndefined();
   });
 
   test('an inherited key such as toString or constructor gives undefined', async () => {
-    const veld = await load();
-    expect(veld({}, 'toString')).toBeUndefined();
-    expect(veld({ a: 1 }, 'constructor')).toBeUndefined();
-    expect(veld({ constructor: 'own' }, 'constructor')).toBe('own');
+    const field = await load();
+    expect(field({}, 'toString')).toBeUndefined();
+    expect(field({ a: 1 }, 'constructor')).toBeUndefined();
+    expect(field({ constructor: 'own' }, 'constructor')).toBe('own');
   });
 
   test('an object with a null prototype works', async () => {
-    const veld = await load();
+    const field = await load();
     const bare = unsafeCast<Record<string, unknown>>(Object.create(null), 'a null-prototype object is a plain record');
     bare['a'] = 7;
-    expect(veld(bare, 'a')).toBe(7);
-    expect(veld(bare, 'toString')).toBeUndefined();
+    expect(field(bare, 'a')).toBe(7);
+    expect(field(bare, 'toString')).toBeUndefined();
   });
 
   test('a falsy own value is returned as it is', async () => {
-    const veld = await load();
-    expect([veld({ a: 0 }, 'a'), veld({ a: null }, 'a'), veld({ a: undefined }, 'a')]).toStrictEqual([
+    const field = await load();
+    expect([field({ a: 0 }, 'a'), field({ a: null }, 'a'), field({ a: undefined }, 'a')]).toStrictEqual([
       0,
       null,
       undefined,
@@ -90,10 +90,10 @@ describe('open point D #1316: shared veld() behavior', () => {
   test('leerpunt.mjs still exports veld, and it behaves the same', async () => {
     const shared = await load();
     const mod: unknown = await import(pathToFileURL(path.join(REPO, 'scripts/kit/leerpunt.mjs')).href);
-    const exported = unsafeCast<{ veld: Veld }>(mod, 'leerpunt.mjs exports veld');
-    expect(exported.veld({ a: 1 }, 'a')).toBe(1);
-    expect(exported.veld({}, 'toString')).toBeUndefined();
-    expect(exported.veld, 'one shared definition, re-exported').toBe(shared);
+    const exported = unsafeCast<{ fieldOf: Field }>(mod, 'leerpunt.mjs exports veld');
+    expect(exported.fieldOf({ a: 1 }, 'a')).toBe(1);
+    expect(exported.fieldOf({}, 'toString')).toBeUndefined();
+    expect(exported.fieldOf, 'one shared definition, re-exported').toBe(shared);
   });
 });
 

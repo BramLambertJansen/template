@@ -3,15 +3,15 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { describe, expect, test } from 'vitest';
 import {
-  bestandsplan,
-  controleerNaam,
-  fase,
+  filePlan,
+  checkName,
+  phase,
   hunk,
-  migratieVersie,
-  namen,
+  migrationVersion,
+  names,
   NewResourceError,
-  parseRollen,
-  pasToe,
+  parseRoles,
+  applyIt,
   plan,
   routeTree,
 } from '../../scripts/kit/new-resource.mjs';
@@ -22,7 +22,7 @@ import { expectAbsent } from '../support/absence.ts';
 // check:new-resource (OV-7).
 
 // The files that phase 2 reads, in a temporary directory: the real repo stays untouched.
-const NODIG = [
+const NEEDED = [
   '.prettierrc.json',
   'db/ids.json',
   'db/migrations',
@@ -38,81 +38,81 @@ const NODIG = [
   'docs/operations/privacyregister.md',
 ];
 
-function kopie(spec: string | null): string {
+function copy(spec: string | null): string {
   const root = mkdtempSync(path.join(tmpdir(), 'new-resource-test-'));
-  for (const pad of NODIG) cpSync(pad, path.join(root, pad), { recursive: true });
+  for (const filePath of NEEDED) cpSync(filePath, path.join(root, filePath), { recursive: true });
   mkdirSync(path.join(root, 'docs/specs'), { recursive: true });
   if (spec !== null) writeFileSync(path.join(root, 'docs/specs/kit-probe-invoices.md'), spec);
   return root;
 }
 
-const goedgekeurd = '---\nstatus: goedgekeurd\nnamespace: kit-probe-invoices\n---\n\n# kit-probe-invoices\n';
+const approved = '---\nstatus: goedgekeurd\nnamespace: kit-probe-invoices\n---\n\n# kit-probe-invoices\n';
 
 // The menu test names the link literally or from the texts of the app.
 const DASHBOARD = /'Dashboard'|copy\.nav\.dashboard/;
 
 // The lines of the menu test that name the new menu item.
-function menuRegels(tekst: string | undefined): string[] {
-  return (tekst ?? '').split('\n').filter((regel) => regel.includes("'kit-probe-invoices'"));
+function menuLines(text: string | undefined): string[] {
+  return (text ?? '').split('\n').filter((line) => line.includes("'kit-probe-invoices'"));
 }
 
-function weigert(actie: () => unknown, melding: RegExp): void {
-  expect(actie).toThrow(NewResourceError);
-  expect(actie).toThrow(melding);
+function refuses(action: () => unknown, message: RegExp): void {
+  expect(action).toThrow(NewResourceError);
+  expect(action).toThrow(message);
 }
 
 describe('name (OV-5)', () => {
   test('derivations without inflection', () => {
-    expect(namen('time-entries')).toStrictEqual({
-      naam: 'time-entries',
-      Naam: 'TimeEntries',
-      naamCamel: 'timeEntries',
-      tabel: 'time_entries',
-      NAAM: 'TIME_ENTRIES',
+    expect(names('time-entries')).toStrictEqual({
+      name: 'time-entries',
+      Name: 'TimeEntries',
+      nameCamel: 'timeEntries',
+      table: 'time_entries',
+      NAME: 'TIME_ENTRIES',
     });
   });
 
   test.each(['Invoices', 'invoice_items', '-invoices', 'invoices-', 'in--voices', '1invoices', 'x'.repeat(41), ''])(
     "'%s' is not a valid name",
-    (naam) => {
-      weigert(() => {
-        controleerNaam(naam);
+    (name) => {
+      refuses(() => {
+        checkName(name);
       }, /not a valid name/);
     },
   );
 
-  test.each(['api', 'auth', 'dev'])("'%s' is reserved", (naam) => {
-    weigert(() => {
-      controleerNaam(naam);
+  test.each(['api', 'auth', 'dev'])("'%s' is reserved", (name) => {
+    refuses(() => {
+      checkName(name);
     }, /reserved/);
   });
 });
 
 describe('phase from the spec (OV-2)', () => {
   test('without spec: the skeleton; goedgekeurd: build', () => {
-    expect(fase(null, 'kit-probe-invoices')).toBe('skelet');
-    expect(fase(goedgekeurd, 'kit-probe-invoices')).toBe('bouw');
+    expect(phase(null, 'kit-probe-invoices')).toBe('skelet');
+    expect(phase(approved, 'kit-probe-invoices')).toBe('bouw');
   });
 
   test.each(['voorstel', 'gebouwd', 'vervallen'])('status %s: refuse', (status) => {
-    weigert(() => fase(`---\nstatus: ${status}\n---\n`, 'kit-probe-invoices'), /approved/);
+    refuses(() => phase(`---\nstatus: ${status}\n---\n`, 'kit-probe-invoices'), /approved/);
   });
 });
 
 describe('--rollen (OV-5)', () => {
   test('mandatory, without a default', () => {
-    weigert(() => parseRollen(undefined), /required/);
-    weigert(() => parseRollen(' '), /required/);
+    refuses(() => parseRoles(undefined), /required/);
+    refuses(() => parseRoles(' '), /required/);
   });
 
   test('in the order of ROLES', () => {
-    expect(parseRollen('admin,user')).toStrictEqual(['user', 'admin']);
-    expect(parseRollen('admin')).toStrictEqual(['admin']);
+    expect(parseRoles('admin,user')).toStrictEqual(['user', 'admin']);
+    expect(parseRoles('admin')).toStrictEqual(['admin']);
   });
 
   test('an unknown or duplicate role: refuse', () => {
-    weigert(() => parseRollen('user,boss'), /unknown role: boss/);
-    weigert(() => parseRollen('user,user'), /twice/);
+    refuses(() => parseRoles('user,boss'), /unknown role: boss/);
+    refuses(() => parseRoles('user,user'), /twice/);
   });
 });
 
@@ -120,13 +120,13 @@ describe('plan', () => {
   // CHANGED (english-conversion-strings/AC-32): the spec skeleton is English since part Y (K2, K5); the status is
   // `proposed` and the admin question is the translated form of the same sentence.
   test('phase 1 makes only the spec skeleton, with status proposed and the derived names', async () => {
-    const root = kopie(null);
+    const root = copy(null);
     const p = await plan(root, 'kit-probe-invoices');
 
-    expect(p.fase).toBe('skelet');
+    expect(p.phase).toBe('skelet');
     expect(p.gates).toStrictEqual([]);
-    expect(p.bestanden.map(({ pad }) => pad)).toStrictEqual(['docs/specs/kit-probe-invoices.md']);
-    const spec = p.bestanden[0]?.inhoud ?? '';
+    expect(p.files.map(({ filePath }) => filePath)).toStrictEqual(['docs/specs/kit-probe-invoices.md']);
+    const spec = p.files[0]?.content ?? '';
     expect(spec).toMatch(/^status: proposed\b/m);
     expect(spec).toContain('| GET | /api/kit-probe-invoices | kit-probe-invoices:read |');
     expect(spec).toContain('kit_probe_invoices_select_own');
@@ -136,7 +136,7 @@ describe('plan', () => {
   });
 
   test('phase 1 with --rollen: refuse', async () => {
-    await expect(plan(kopie(null), 'kit-probe-invoices', { rollen: ['user'] })).rejects.toThrow(/phase 2/);
+    await expect(plan(copy(null), 'kit-probe-invoices', { roles: ['user'] })).rejects.toThrow(/phase 2/);
   });
 
   test('a name that already exists: refuse and write nothing', async () => {
@@ -144,23 +144,25 @@ describe('plan', () => {
   });
 
   test('phase 2 without --rollen: refuse', async () => {
-    await expect(plan(kopie(goedgekeurd), 'kit-probe-invoices')).rejects.toThrow(/--rollen is required/);
+    await expect(plan(copy(approved), 'kit-probe-invoices')).rejects.toThrow(/--rollen is required/);
   });
 
   test('phase 2 follows the file plan, with a migration after the last one', async () => {
-    const root = kopie(goedgekeurd);
-    const p = await plan(root, 'kit-probe-invoices', { rollen: ['user'], nu: new Date('2000-01-01T00:00:00Z') });
-    const laatste = readdirSync('db/migrations').sort().at(-1)?.slice(0, 14) ?? '';
-    const versie = p.bestanden.map(({ pad }) => /^db\/migrations\/(\d{14})_/.exec(pad)?.[1]).find(Boolean) ?? '';
+    const root = copy(approved);
+    const p = await plan(root, 'kit-probe-invoices', { roles: ['user'], now: new Date('2000-01-01T00:00:00Z') });
+    const last = readdirSync('db/migrations').sort().at(-1)?.slice(0, 14) ?? '';
+    const version = p.files.map(({ filePath }) => /^db\/migrations\/(\d{14})_/.exec(filePath)?.[1]).find(Boolean) ?? '';
     // Later than the newest one, close to it, and not a version of the kit (the last two digits 60 to 99).
-    expect(Number(versie)).toBeGreaterThan(Number(laatste));
-    expect(Number(versie) - Number(laatste)).toBeLessThanOrEqual(100);
-    expect(Number(versie.slice(-2))).toBeLessThan(60);
-    const verwacht = bestandsplan(namen('kit-probe-invoices'), versie);
+    expect(Number(version)).toBeGreaterThan(Number(last));
+    expect(Number(version) - Number(last)).toBeLessThanOrEqual(100);
+    expect(Number(version.slice(-2))).toBeLessThan(60);
+    const expected = filePlan(names('kit-probe-invoices'), version);
 
-    expect(p.fase).toBe('bouw');
-    expect(p.bestanden.map(({ pad }) => pad).sort()).toStrictEqual([...verwacht.nieuw, ...verwacht.gewijzigd].sort());
-    expect(p.gates.map(({ pad }) => pad)).toStrictEqual(verwacht.gates);
+    expect(p.phase).toBe('bouw');
+    expect(p.files.map(({ filePath }) => filePath).sort()).toStrictEqual(
+      [...expected.fresh, ...expected.changed].sort(),
+    );
+    expect(p.gates.map(({ filePath }) => filePath)).toStrictEqual(expected.gates);
     expect(readdirSync(path.join(root, 'db/migrations'))).toStrictEqual(readdirSync('db/migrations'));
   });
 
@@ -169,27 +171,27 @@ describe('plan', () => {
   // the invariant is proven only by a migration of a real resource in pnpm test:db, and by the lane test (lane.test.ts)
   // that the lane lets it through.
   test('the generated migration registers the table in app.retention (jobs/AC-10)', async () => {
-    const root = kopie(goedgekeurd);
-    const p = await plan(root, 'kit-probe-invoices', { rollen: ['user'], nu: new Date('2000-01-01T00:00:00Z') });
-    const migratie = p.bestanden.find(({ pad }) => /^db\/migrations\/\d{14}_kit_probe_invoices\.sql$/.test(pad));
-    const sql = migratie?.inhoud ?? '';
-    const rij =
+    const root = copy(approved);
+    const p = await plan(root, 'kit-probe-invoices', { roles: ['user'], now: new Date('2000-01-01T00:00:00Z') });
+    const migration = p.files.find(({ filePath }) => /^db\/migrations\/\d{14}_kit_probe_invoices\.sql$/.test(filePath));
+    const sql = migration?.content ?? '';
+    const row =
       /insert into app\.retention values \(\s*'public\.kit_probe_invoices',\s*null,\s*null,\s*'app',\s*'verdwijnt met het account \(owner_id, on delete cascade\)'\s*\);/;
 
-    expect(migratie).toBeDefined();
-    expect(sql).toMatch(rij);
+    expect(migration).toBeDefined();
+    expect(sql).toMatch(row);
     expect(sql).not.toContain('__');
     // After creating the table and before the down section.
-    expect(sql.search(rij)).toBeGreaterThan(sql.indexOf('create table public.kit_probe_invoices'));
-    expect(sql.search(rij)).toBeLessThan(sql.indexOf('-- migrate:down'));
+    expect(sql.search(row)).toBeGreaterThan(sql.indexOf('create table public.kit_probe_invoices'));
+    expect(sql.search(row)).toBeLessThan(sql.indexOf('-- migrate:down'));
   });
 
   // Spec privacy (privacy/AC-2): the privacy register gets a line for the new table, before the placeholder, so that
   // test/rails/privacyregister.test.ts stays green in an app with a generated resource (check:new-resource).
   test('the privacy register gets a line for the new table (privacy/AC-2)', async () => {
-    const root = kopie(goedgekeurd);
-    const p = await plan(root, 'kit-probe-invoices', { rollen: ['user'], nu: new Date('2000-01-01T00:00:00Z') });
-    const register = p.bestanden.find(({ pad }) => pad === 'docs/operations/privacyregister.md')?.inhoud ?? '';
+    const root = copy(approved);
+    const p = await plan(root, 'kit-probe-invoices', { roles: ['user'], now: new Date('2000-01-01T00:00:00Z') });
+    const register = p.files.find(({ filePath }) => filePath === 'docs/operations/privacyregister.md')?.content ?? '';
 
     expect(register).toContain('| `public.kit_probe_invoices` |');
     expect(register.indexOf('| `public.kit_probe_invoices` |')).toBeLessThan(register.indexOf('| `<app-tabel>` |'));
@@ -200,70 +202,73 @@ describe('plan', () => {
 
   // The catalogue is under FORCE RLS: the migration turns it off for the insert and on again after (jobs/AC-10).
   test('the generated migration turns FORCE RLS on app.retention off before and on again after the insert', async () => {
-    const root = kopie(goedgekeurd);
-    const p = await plan(root, 'kit-probe-invoices', { rollen: ['user'], nu: new Date('2000-01-01T00:00:00Z') });
+    const root = copy(approved);
+    const p = await plan(root, 'kit-probe-invoices', { roles: ['user'], now: new Date('2000-01-01T00:00:00Z') });
     const sql =
-      p.bestanden.find(({ pad }) => /^db\/migrations\/\d{14}_kit_probe_invoices\.sql$/.test(pad))?.inhoud ?? '';
-    const uit = sql.indexOf('alter table app.retention no force row level security');
-    const rij = sql.indexOf('insert into app.retention');
-    const aan = sql.indexOf('alter table app.retention force row level security');
+      p.files.find(({ filePath }) => /^db\/migrations\/\d{14}_kit_probe_invoices\.sql$/.test(filePath))?.content ?? '';
+    const out = sql.indexOf('alter table app.retention no force row level security');
+    const row = sql.indexOf('insert into app.retention');
+    const on = sql.indexOf('alter table app.retention force row level security');
 
-    expect(uit).toBeGreaterThan(-1);
-    expect(rij).toBeGreaterThan(uit);
-    expect(aan).toBeGreaterThan(rij);
-    expect(aan).toBeLessThan(sql.indexOf('-- migrate:down'));
+    expect(out).toBeGreaterThan(-1);
+    expect(row).toBeGreaterThan(out);
+    expect(on).toBeGreaterThan(row);
+    expect(on).toBeLessThan(sql.indexOf('-- migrate:down'));
   });
 
   // ADR 0046 point 32: permissions.ts and app.ts are no longer gate; the script writes them itself (files), the tests
   // stay gate.
   test('permissions.ts and app.ts are written; only the table test and the menu test stay a gate change', async () => {
-    const root = kopie(goedgekeurd);
-    const p = await plan(root, 'kit-probe-invoices', { rollen: ['user'] });
-    const inhoud = (pad: string) => p.bestanden.find((bestand) => bestand.pad === pad);
-    const na = Object.fromEntries(
-      p.gates.map((wijziging) => [
-        wijziging.pad,
-        pasToe(readFileSync(path.join(root, wijziging.pad), 'utf8'), wijziging),
+    const root = copy(approved);
+    const p = await plan(root, 'kit-probe-invoices', { roles: ['user'] });
+    const content = (filePath: string) => p.files.find((file) => file.filePath === filePath);
+    const after = Object.fromEntries(
+      p.gates.map((change) => [
+        change.filePath,
+        applyIt(readFileSync(path.join(root, change.filePath), 'utf8'), change),
       ]),
     );
 
-    expect(p.gates.map(({ pad }) => pad)).toStrictEqual(['src/shared/permissions.test.ts', 'src/web/routes.test.tsx']);
-    expect(inhoud('src/shared/permissions.ts')).toMatchObject({ nieuw: false });
-    expect(inhoud('src/shared/permissions.ts')?.inhoud).toContain("'kit-probe-invoices:read': { roles: ['user'] },");
-    expect(inhoud('src/shared/permissions.ts')?.inhoud).toContain("'kit-probe-invoices:write': { roles: ['user'] },");
-    expect(inhoud('src/api/app.ts')).toMatchObject({ nieuw: false });
-    expect(inhoud('src/api/app.ts')?.inhoud).toContain("from './routes/kit-probe-invoices.ts';");
-    expect(inhoud('src/api/app.ts')?.inhoud).toMatch(/kitProbeInvoicesDeleteRoute,?\s*\] as const;/);
-    expect(na['src/shared/permissions.test.ts']).toContain("'kit-probe-invoices:read': ['user'],");
+    expect(p.gates.map(({ filePath }) => filePath)).toStrictEqual([
+      'src/shared/permissions.test.ts',
+      'src/web/routes.test.tsx',
+    ]);
+    expect(content('src/shared/permissions.ts')).toMatchObject({ fresh: false });
+    expect(content('src/shared/permissions.ts')?.content).toContain("'kit-probe-invoices:read': { roles: ['user'] },");
+    expect(content('src/shared/permissions.ts')?.content).toContain("'kit-probe-invoices:write': { roles: ['user'] },");
+    expect(content('src/api/app.ts')).toMatchObject({ fresh: false });
+    expect(content('src/api/app.ts')?.content).toContain("from './routes/kit-probe-invoices.ts';");
+    expect(content('src/api/app.ts')?.content).toMatch(/kitProbeInvoicesDeleteRoute,?\s*\] as const;/);
+    expect(after['src/shared/permissions.test.ts']).toContain("'kit-probe-invoices:read': ['user'],");
     // Only the expectation of the user gets the menu item; that of the admin (with Dashboard) stays the same.
-    const menu = menuRegels(na['src/web/routes.test.tsx']);
+    const menu = menuLines(after['src/web/routes.test.tsx']);
     expect(menu).toHaveLength(1);
     expectAbsent(menu.join('\n'), DASHBOARD, { recognizes: ["'Dashboard'", 'copy.nav.dashboard'] });
   });
 
   test('the file plan: permissions.ts and app.ts are under gewijzigd, not under gates', () => {
-    const verwacht = bestandsplan(namen('kit-probe-invoices'), '20000101000000');
+    const expected = filePlan(names('kit-probe-invoices'), '20000101000000');
 
-    expect(verwacht.gewijzigd).toEqual(expect.arrayContaining(['src/shared/permissions.ts', 'src/api/app.ts']));
-    expect(verwacht.gates).toStrictEqual(['src/shared/permissions.test.ts', 'src/web/routes.test.tsx']);
+    expect(expected.changed).toEqual(expect.arrayContaining(['src/shared/permissions.ts', 'src/api/app.ts']));
+    expect(expected.gates).toStrictEqual(['src/shared/permissions.test.ts', 'src/web/routes.test.tsx']);
   });
 
   test('the menu test with --rollen admin: only the expectation of the admin', async () => {
-    const root = kopie(goedgekeurd);
-    const p = await plan(root, 'kit-probe-invoices', { rollen: ['admin'] });
-    const wijziging = p.gates.find(({ pad }) => pad === 'src/web/routes.test.tsx');
-    if (wijziging === undefined) throw new Error('no change of the menu test');
+    const root = copy(approved);
+    const p = await plan(root, 'kit-probe-invoices', { roles: ['admin'] });
+    const change = p.gates.find(({ filePath }) => filePath === 'src/web/routes.test.tsx');
+    if (change === undefined) throw new Error('no change of the menu test');
 
-    const na = pasToe(readFileSync(path.join(root, wijziging.pad), 'utf8'), wijziging);
-    expect(menuRegels(na)).toStrictEqual([expect.stringMatching(DASHBOARD)]);
+    const after = applyIt(readFileSync(path.join(root, change.filePath), 'utf8'), change);
+    expect(menuLines(after)).toStrictEqual([expect.stringMatching(DASHBOARD)]);
   });
 
   test('an unchanged file: gate changes unchanged, the plan writes nothing in the directory', async () => {
-    const root = kopie(goedgekeurd);
-    const voor = readFileSync(path.join(root, 'src/web/lib/nav.ts'), 'utf8');
-    await plan(root, 'kit-probe-invoices', { rollen: ['user', 'admin'] });
+    const root = copy(approved);
+    const before = readFileSync(path.join(root, 'src/web/lib/nav.ts'), 'utf8');
+    await plan(root, 'kit-probe-invoices', { roles: ['user', 'admin'] });
 
-    expect(readFileSync(path.join(root, 'src/web/lib/nav.ts'), 'utf8')).toBe(voor);
+    expect(readFileSync(path.join(root, 'src/web/lib/nav.ts'), 'utf8')).toBe(before);
     expect(existsSync(path.join(root, 'src/shared/contracts/kit-probe-invoices.ts'))).toBe(false);
   });
 });
@@ -279,7 +284,7 @@ describe('kit-names/AC-35: counting on from a version later than the clock', () 
     mkdirSync(path.join(root, 'db/migrations'), { recursive: true });
     writeFileSync(path.join(root, `db/migrations/${newest}_m.sql`), '-- migrate:up\n');
 
-    expect(migratieVersie(root, new Date('2000-01-01T00:00:00Z'))).toBe(next);
+    expect(migrationVersion(root, new Date('2000-01-01T00:00:00Z'))).toBe(next);
   });
 });
 
@@ -289,11 +294,11 @@ describe('hunk', () => {
     ['repeated lines', 'x\n};\ny\n};\n', 'x\n};\ny\n  z,\n};\n'],
     ['two places', 'import a;\n\nconst l = [a];\n', 'import a;\nimport b;\n\nconst l = [a, b];\n'],
     ['at the end', 'a\n', 'a\nb\n'],
-  ])('%s: found exactly once and can be restored', (_, oud, nieuw) => {
-    const wijziging = hunk('f.ts', oud, nieuw);
+  ])('%s: found exactly once and can be restored', (_, old, fresh) => {
+    const change = hunk('f.ts', old, fresh);
 
-    expect(oud.split(wijziging.zoek)).toHaveLength(2);
-    expect(pasToe(oud, wijziging)).toBe(nieuw);
+    expect(old.split(change.search)).toHaveLength(2);
+    expect(applyIt(old, change)).toBe(fresh);
   });
 });
 
@@ -309,13 +314,11 @@ test('the route tree without Vite equals the committed one (same options as vite
 
 test('docs/gouden-pad.md names every file of the file plan (OV-3b)', () => {
   // The starter's golden path writes the placeholders in English (`<name>`, `<timestamp>`); the plan uses the Dutch ones.
-  const pad = readFileSync('docs/gouden-pad.md', 'utf8')
+  const filePath = readFileSync('docs/gouden-pad.md', 'utf8')
     .replaceAll('<name>', '<naam>')
     .replaceAll('<timestamp>', '<tijdstempel>');
-  const plan = bestandsplan(namen('<naam>'), '<tijdstempel>');
+  const plan = filePlan(names('<naam>'), '<tijdstempel>');
 
-  expect(pad).toContain('pnpm new:resource');
-  expect([...plan.nieuw, ...plan.gewijzigd, ...plan.gates].filter((bestand) => !pad.includes(bestand))).toStrictEqual(
-    [],
-  );
+  expect(filePath).toContain('pnpm new:resource');
+  expect([...plan.fresh, ...plan.changed, ...plan.gates].filter((file) => !filePath.includes(file))).toStrictEqual([]);
 });

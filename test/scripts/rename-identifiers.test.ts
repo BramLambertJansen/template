@@ -25,7 +25,7 @@ describe('english-conversion-identifiers/AC-6: the tool renames declarations, re
       '  return all.length;',
       '}',
     );
-  const groet = (fn: string, name: string): string =>
+  const greeting = (fn: string, name: string): string =>
     lines(
       '/** @param {string} ' + name + ' */',
       `export function ${fn}(${name}) {`,
@@ -75,7 +75,7 @@ describe('english-conversion-identifiers/AC-6: the tool renames declarations, re
     'src/shared/barrel.ts': barrel('countRows'),
     'src/shared/limit.ts': limit('maximum'),
     'scripts/room.mjs': room('countRows', 'maximum'),
-    'src/shared/groet.mjs': groet('greet', 'name'),
+    'src/shared/groet.mjs': greeting('greet', 'name'),
     'scripts/use.mjs': script(NEW),
     'src/web/page.ts': page(NEW),
     'src/api/keep.ts': KEEP,
@@ -95,7 +95,7 @@ describe('english-conversion-identifiers/AC-6: the tool renames declarations, re
   beforeAll(() => {
     dir = makeProject({
       [RULES_FILE]: rulesSource('Regel', 'naam', 'telRegels'),
-      'src/shared/groet.mjs': groet('groet', 'naam'),
+      'src/shared/groet.mjs': greeting('groet', 'naam'),
       'scripts/use.mjs': script(OLD),
       'src/web/page.ts': page(OLD),
       'src/api/keep.ts': KEEP,

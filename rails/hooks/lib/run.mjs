@@ -10,7 +10,7 @@ import { checkEnv } from './check-env.mjs';
  * @param {string} command
  * @param {number | undefined} timeout
  */
-function foutregel(error, command, timeout) {
+function errorLine(error, command, timeout) {
   const code = 'code' in error ? String(error.code) : error.message;
   if (code === 'ETIMEDOUT') return `aborted after ${String(timeout)} ms: ${command}`;
   if (code === 'ENOBUFS') return `output too large: ${command}`;
@@ -35,8 +35,8 @@ export function createRun(root) {
     if (result.error !== undefined) {
       // The error line comes after the partial output (empty on a start error): of a red check the hook keeps only the
       // last lines (lastLines in werkstraat.mjs), so at the front it would drop off with a lot of output.
-      const regel = foutregel(result.error, command, options.timeout);
-      return { code: 1, output: output === '' ? regel : `${output.trimEnd()}\n${regel}` };
+      const line = errorLine(result.error, command, options.timeout);
+      return { code: 1, output: output === '' ? line : `${output.trimEnd()}\n${line}` };
     }
     return { code: result.status ?? 1, output };
   };

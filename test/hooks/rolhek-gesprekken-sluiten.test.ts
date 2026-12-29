@@ -13,57 +13,57 @@ const config = loadConfig(readFileSync('.claude/gates.json', 'utf8'));
 // `expectNegativeTable` fails with the rows that are not guarded (since lesson #875 already as an AssertionError); here
 // that becomes an assertion on that message, so that a row that is not yet refused fails as an assertion (SubagentStop
 // hook) and the message names the rows.
-function verwachtTabel<B>(tabel: Parameters<typeof expectNegativeTable<B>>[0]): void {
-  let melding = '';
+function expectedTable<B>(table: Parameters<typeof expectNegativeTable<B>>[0]): void {
+  let message = '';
   try {
-    expectNegativeTable(tabel);
+    expectNegativeTable(table);
   } catch (error) {
-    melding = error instanceof Error ? error.message : String(error);
+    message = error instanceof Error ? error.message : String(error);
   }
-  expect(melding, 'every row of the negative table is guarded').toBe('');
+  expect(message, 'every row of the negative table is guarded').toBe('');
 }
 
-interface Opties {
+interface Options {
   agent?: string;
-  vertrouwd?: boolean;
+  trusted?: boolean;
   cwd?: string;
 }
 
-function beslis(command: string, opties: Opties = {}) {
+function verdictOf(command: string, options: Options = {}) {
   return decide(
-    { tool_name: 'Bash', tool_input: { command }, agent_type: opties.agent ?? '' },
+    { tool_name: 'Bash', tool_input: { command }, agent_type: options.agent ?? '' },
     {
       root: '/repo',
-      cwd: opties.cwd ?? '/repo',
+      cwd: options.cwd ?? '/repo',
       config,
       read: () => null,
       committed: () => false,
       isDir: () => false,
       branch: 'feat/x',
-      mergeTrusted: opties.vertrouwd ?? true,
+      mergeTrusted: options.trusted ?? true,
     },
   );
 }
 
-function verdict(command: string, opties: Opties = {}) {
-  const decision = beslis(command, opties);
-  if (decision.deny.length > 0) return { uitslag: 'deny', reden: decision.deny.join('; ') };
-  if (decision.ask.length > 0) return { uitslag: 'ask', reden: decision.ask.join('; ') };
-  return { uitslag: decision.allow === true ? 'allow' : 'context', reden: '' };
+function verdict(command: string, options: Options = {}) {
+  const decision = verdictOf(command, options);
+  if (decision.deny.length > 0) return { result: 'deny', reason: decision.deny.join('; ') };
+  if (decision.ask.length > 0) return { result: 'ask', reason: decision.ask.join('; ') };
+  return { result: decision.allow === true ? 'allow' : 'context', reason: '' };
 }
 
 const SUBAGENTS = ['developer', 'tester', 'architect', 'reviewer'];
-const ROLLEN = ['hoofdsessie', ...SUBAGENTS];
-const alsRol = (rol: string): Opties => (rol === 'hoofdsessie' ? {} : { agent: rol });
-const weigertMet = (command: string, reden: string, rol: string) =>
-  beslis(command, alsRol(rol)).deny.join('; ').includes(reden);
+const ROLES = ['hoofdsessie', ...SUBAGENTS];
+const asRole = (role: string): Options => (role === 'hoofdsessie' ? {} : { agent: role });
+const refusesWith = (command: string, reason: string, role: string) =>
+  verdictOf(command, asRole(role)).deny.join('; ').includes(reason);
 
-const REDEN_MUTATIE = 'gh api: only the owner sets labels, reviews and statuses';
-const REDEN_WISROUTE = 'gh api: only the owner changes or deletes a review comment, for every role (ADR 0098)';
+const REASON_MUTATION = 'gh api: only the owner sets labels, reviews and statuses';
+const REASON_WIPE_ROUTE = 'gh api: only the owner changes or deletes a review comment, for every role (ADR 0098)';
 
 // The bare mutations: for the main session and every subagent the same reason as for labels, reviews and statuses
 // (AC-9).
-const MUTATIES = [
+const MUTATIONS = [
   'resolveReviewThread',
   'unresolveReviewThread',
   'deletePullRequestReviewComment',
@@ -71,35 +71,35 @@ const MUTATIES = [
   'minimizeComment',
   'unminimizeComment',
 ];
-const mutatieCommand = (naam: string) =>
-  `gh api graphql -f query='mutation { ${naam}(input: {threadId: "x"}) { thread { id } } }'`;
-const LEES_QUERY = "gh api graphql -f query='query { viewer { login } }'";
+const mutationCommand = (name: string) =>
+  `gh api graphql -f query='mutation { ${name}(input: {threadId: "x"}) { thread { id } } }'`;
+const READ_QUERY = "gh api graphql -f query='query { viewer { login } }'";
 
 describe('botgesprekken-sluiten/AC-9 bare mutations on review conversations and comments are closed for every role', () => {
-  describe.each(ROLLEN)('%s', (rol) => {
+  describe.each(ROLES)('%s', (role) => {
     test('botgesprekken-sluiten/AC-9: every mutation gives the existing reason (negative table; the read query is the base)', () => {
-      verwachtTabel({
-        base: LEES_QUERY,
-        check: (command) => !weigertMet(command, REDEN_MUTATIE, rol),
-        cases: MUTATIES.map((naam) => ({ name: naam, change: () => mutatieCommand(naam) })),
+      expectedTable({
+        base: READ_QUERY,
+        check: (command) => !refusesWith(command, REASON_MUTATION, role),
+        cases: MUTATIONS.map((name) => ({ name: name, change: () => mutationCommand(name) })),
       });
     });
   });
 
-  test.each(MUTATIES)(
+  test.each(MUTATIONS)(
     'botgesprekken-sluiten/AC-9: %s: the main session gets a deny with the existing reason',
-    (naam) => {
-      const uitslag = verdict(mutatieCommand(naam));
-      expect(uitslag.uitslag).toBe('deny');
-      expect(uitslag.reden).toContain(REDEN_MUTATIE);
+    (name) => {
+      const result = verdict(mutationCommand(name));
+      expect(result.result).toBe('deny');
+      expect(result.reason).toContain(REASON_MUTATION);
     },
   );
 });
 
 // The delete route (AC-10): `gh api` that changes or deletes a review comment, for every role, also the main session.
 // The table of the spec.
-const LEES_OPMERKING = 'gh api repos/o/r/pulls/comments/1';
-const WEIGERINGEN = [
+const READ_REMARK = 'gh api repos/o/r/pulls/comments/1';
+const REFUSALS = [
   'gh api -X DELETE repos/o/r/pulls/comments/1',
   'gh api -XDELETE repos/o/r/pulls/comments/1',
   'gh api -iX DELETE repos/o/r/pulls/comments/1',
@@ -125,30 +125,30 @@ const WEIGERINGEN = [
 ];
 
 describe('botgesprekken-sluiten/AC-10 delete route closed: changing or deleting a review comment via gh api, for every role', () => {
-  describe.each(ROLLEN)('%s', (rol) => {
+  describe.each(ROLES)('%s', (role) => {
     test('botgesprekken-sluiten/AC-10: every writing form gives the reason of the delete route (negative table; the read form is the base)', () => {
-      verwachtTabel({
-        base: LEES_OPMERKING,
-        check: (command) => !weigertMet(command, REDEN_WISROUTE, rol),
-        cases: WEIGERINGEN.map((command) => ({ name: command, change: () => command })),
+      expectedTable({
+        base: READ_REMARK,
+        check: (command) => !refusesWith(command, REASON_WIPE_ROUTE, role),
+        cases: REFUSALS.map((command) => ({ name: command, change: () => command })),
       });
     });
   });
 
   // The reviewer may never run `gh api` itself (existing rule, framework §8), so it is not in this list.
   test('botgesprekken-sluiten/AC-10: the main session and the subagent may read a comment: no deny', () => {
-    expect(beslis(LEES_OPMERKING).deny).toStrictEqual([]);
+    expect(verdictOf(READ_REMARK).deny).toStrictEqual([]);
     for (const agent of ['developer', 'tester', 'architect']) {
-      expect(beslis(LEES_OPMERKING, { agent }).deny).toStrictEqual([]);
+      expect(verdictOf(READ_REMARK, { agent }).deny).toStrictEqual([]);
     }
   });
 
   test('botgesprekken-sluiten/AC-10: -X GET: the main session gets no deny; a subagent keeps the existing deny (only reading options), not the one of the delete route', () => {
     const command = 'gh api -X GET repos/o/r/pulls/comments/1';
-    expect(beslis(command).deny).toStrictEqual([]);
+    expect(verdictOf(command).deny).toStrictEqual([]);
     for (const agent of SUBAGENTS) {
-      expect(beslis(command, { agent }).deny.length).toBeGreaterThan(0);
-      expect(weigertMet(command, REDEN_WISROUTE, agent)).toBe(false);
+      expect(verdictOf(command, { agent }).deny.length).toBeGreaterThan(0);
+      expect(refusesWith(command, REASON_WIPE_ROUTE, agent)).toBe(false);
     }
   });
 
@@ -158,10 +158,10 @@ describe('botgesprekken-sluiten/AC-10 delete route closed: changing or deleting 
       'gh api -X POST repos/BramLambertJansen/template/pulls/803/comments/4617193252/replies -F body=@antwoord.md',
     ];
     for (const command of commands) {
-      expect(beslis(command).deny).toStrictEqual([]);
+      expect(verdictOf(command).deny).toStrictEqual([]);
       for (const agent of SUBAGENTS) {
-        expect(beslis(command, { agent }).deny.length).toBeGreaterThan(0);
-        expect(weigertMet(command, REDEN_WISROUTE, agent)).toBe(false);
+        expect(verdictOf(command, { agent }).deny.length).toBeGreaterThan(0);
+        expect(refusesWith(command, REASON_WIPE_ROUTE, agent)).toBe(false);
       }
     }
   });

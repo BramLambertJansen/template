@@ -75,8 +75,8 @@ function sourceOf(oracle: Pick<Source, 'oracle' | 'mfaRoles'>): Source {
 const outcomes = (source: Source): unknown[] =>
   fixtures
     .actorKinds(source)
-    .flatMap(({ kind: soort }) =>
-      Object.keys(source.oracle).map((name) => [soort, name, fixtures.expectedOutcome(soort, name, source)]),
+    .flatMap(({ kind: kind }) =>
+      Object.keys(source.oracle).map((name) => [kind, name, fixtures.expectedOutcome(kind, name, source)]),
     );
 
 describe('refusals of the joins', () => {

@@ -28,95 +28,96 @@ import path from 'node:path';
 import { canonical } from '../../rails/hooks/lib/bilingual.mjs';
 
 /**
- * @typedef {{ stand: 'main' } | { stand: 'volg', ref: string } | { stand: 'terug' }} BijhalenStand
- * @typedef {{ pad: string, inhoud: Buffer | null, uitvoerbaar: boolean }} WerkmapStap
+ * @typedef {{ stand: 'main' } | { stand: 'volg', ref: string } | { stand: 'terug' }} CatchUpState
+ * @typedef {{ filePath: string, content: Buffer | null, executable: boolean }} WorktreeStep
  * @typedef {{
- *   lees: (pad: string) => { inhoud: Buffer, uitvoerbaar: boolean } | null,
- *   schrijf: (pad: string, inhoud: Buffer, uitvoerbaar: boolean) => void,
- *   verwijder: (pad: string) => void,
- * }} WerkmapIo
- * @typedef {{ pad: string, oudModus: string, nieuwModus: string, nieuwSha: string }} Wijziging
- * @typedef {{ sha: string, boom: string, wijzigingen: Wijziging[], refs: () => void, herstelRefs: () => void }} Plan
+ *   read: (filePath: string) => { content: Buffer, executable: boolean } | null,
+ *   write: (filePath: string, content: Buffer, executable: boolean) => void,
+ *   remove: (filePath: string) => void,
+ * }} WorktreeIo
+ * @typedef {{ filePath: string, oldMode: string, newMode: string, newSha: string }} Change
+ * @typedef {{ sha: string, boom: string, changes: Change[], refs: () => void, repairRefs: () => void }} Plan
  */
 
-export const GEBRUIK = 'Usage: node scripts/kit/bijhalen.mjs main | volg <ref> | terug';
+export const USAGE = 'Usage: node scripts/kit/bijhalen.mjs main | volg <ref> | terug';
 
-export const BESCHERMDE_MAPPEN = ['.claude/skills/', '.claude/agents/', '.claude/hooks/'];
-export const BESCHERMDE_BESTANDEN = ['.claude/settings.json', '.claude/settings.local.json'];
-const GEEN = '000000';
-const BIJZONDER = ['120000', '160000'];
+export const PROTECTED_DIRS = ['.claude/skills/', '.claude/agents/', '.claude/hooks/'];
+export const PROTECTED_FILES = ['.claude/settings.json', '.claude/settings.local.json'];
+const NONE = '000000';
+const SPECIAL = ['120000', '160000'];
 
 /** A refusal or error with the lines the script reports literally. */
-class Melding extends Error {
-  /** @param {string[]} regels */
-  constructor(regels) {
-    super(regels[0] ?? '');
-    this.regels = regels;
+class Message extends Error {
+  /** @param {string[]} lines */
+  constructor(lines) {
+    super(lines[0] ?? '');
+    this.lines = lines;
   }
 }
 
-/** @param {string} reden @returns {Melding} */
-const geweigerd = (reden) => new Melding([`✗ bijhalen refused: ${reden}`]);
+/** @param {string} reason @returns {Message} */
+const refused = (reason) => new Message([`✗ bijhalen refused: ${reason}`]);
 
-/** @param {unknown} fout @returns {string} */
-const reden = (fout) => (fout instanceof Error ? fout.message : String(fout));
+/** @param {unknown} error @returns {string} */
+const reason = (error) => (error instanceof Error ? error.message : String(error));
 
-/** @param {unknown} fout @returns {string} */
-const foutcode = (fout) =>
-  fout instanceof Error && 'code' in fout && typeof fout.code === 'string' ? fout.code : reden(fout);
+/** @param {unknown} error @returns {string} */
+const errorCode = (error) =>
+  error instanceof Error && 'code' in error && typeof error.code === 'string' ? error.code : reason(error);
 
 /**
  * Does the path fall under the fixed list that the sandbox cannot write?
- * @param {string} pad path relative to the worktree root, with `/`
+ * @param {string} filePath path relative to the worktree root, with `/`
  * @returns {boolean}
  */
-export function isSandboxBeschermd(pad) {
-  return BESCHERMDE_BESTANDEN.includes(pad) || BESCHERMDE_MAPPEN.some((map) => pad.startsWith(map));
+export function isSandboxProtected(filePath) {
+  return PROTECTED_FILES.includes(filePath) || PROTECTED_DIRS.some((map) => filePath.startsWith(map));
 }
 
 /**
  * Splits paths into writable and protected, keeping the order of the input.
  * @param {readonly string[]} paden
- * @param {(pad: string) => boolean} schrijfbaar
- * @returns {{ schrijven: string[], beschermd: string[] }}
+ * @param {(filePath: string) => boolean} writable
+ * @returns {{ schrijven: string[], isProtected: string[] }}
  */
-export function verdeelPaden(paden, schrijfbaar) {
+export function dividePaths(paden, writable) {
   /** @type {string[]} */
   const schrijven = [];
   /** @type {string[]} */
-  const beschermd = [];
-  for (const pad of paden) (isSandboxBeschermd(pad) || !schrijfbaar(pad) ? beschermd : schrijven).push(pad);
-  return { schrijven, beschermd };
+  const isProtected = [];
+  for (const filePath of paden)
+    (isSandboxProtected(filePath) || !writable(filePath) ? isProtected : schrijven).push(filePath);
+  return { schrijven, isProtected };
 }
 
 /**
  * Reads the mode from the arguments; invalid input throws an Error with the usage message.
  * @param {readonly string[]} args
- * @returns {BijhalenStand}
+ * @returns {CatchUpState}
  */
-export function bijhalenArgumenten(args) {
-  const [woord, ref] = args;
+export function catchUpArgs(args) {
+  const [word, ref] = args;
   // `follow` and `back` read as `volg` and `terug` (spec english-conversion-expand, AC-19 and AC-35).
-  const stand = woord === undefined ? undefined : (canonical('syncSubcommands', woord) ?? woord);
+  const stand = word === undefined ? undefined : (canonical('syncSubcommands', word) ?? word);
   if (args.length === 1 && stand === 'main') return { stand: 'main' };
   if (args.length === 1 && stand === 'terug') return { stand: 'terug' };
   if (args.length === 2 && stand === 'volg' && ref !== undefined && ref !== '' && !ref.startsWith('-'))
     return { stand: 'volg', ref };
-  throw new Error(GEBRUIK);
+  throw new Error(USAGE);
 }
 
-/** @param {WerkmapStap} stap @param {WerkmapIo} io */
-function zetStap(stap, io) {
-  if (stap.inhoud === null) io.verwijder(stap.pad);
-  else io.schrijf(stap.pad, stap.inhoud, stap.uitvoerbaar);
+/** @param {WorktreeStep} step @param {WorktreeIo} io */
+function putStep(step, io) {
+  if (step.content === null) io.remove(step.filePath);
+  else io.write(step.filePath, step.content, step.executable);
 }
 
 /** Restores recovery steps as well as possible; an error here does not displace the original error.
- * @param {readonly WerkmapStap[]} herstel @param {WerkmapIo} io */
-function herstelStil(herstel, io) {
-  for (const stap of herstel) {
+ * @param {readonly WorktreeStep[]} repair @param {WorktreeIo} io */
+function repairSilently(repair, io) {
+  for (const step of repair) {
     try {
-      zetStap(stap, io);
+      putStep(step, io);
     } catch {
       // Best effort: the original error takes precedence.
     }
@@ -127,44 +128,44 @@ function herstelStil(herstel, io) {
  * Applies the steps to the worktree (`inhoud: null` is delete). When a step fails, the function restores the earlier
  * steps and rethrows the original error. Returns the recovery steps (newest first), with which the caller can restore
  * everything when a later step fails.
- * @param {readonly WerkmapStap[]} stappen
- * @param {WerkmapIo} io
- * @returns {WerkmapStap[]}
+ * @param {readonly WorktreeStep[]} steps
+ * @param {WorktreeIo} io
+ * @returns {WorktreeStep[]}
  */
-export function pasWerkmapToe(stappen, io) {
-  /** @type {WerkmapStap[]} */
-  const herstel = [];
-  for (const stap of stappen) {
+export function applyToWorktree(steps, io) {
+  /** @type {WorktreeStep[]} */
+  const repair = [];
+  for (const step of steps) {
     try {
-      const oud = io.lees(stap.pad);
-      herstel.unshift({ pad: stap.pad, inhoud: oud?.inhoud ?? null, uitvoerbaar: oud?.uitvoerbaar ?? false });
-      zetStap(stap, io);
-    } catch (fout) {
-      herstelStil(herstel, io);
-      throw fout;
+      const old = io.read(step.filePath);
+      repair.unshift({ filePath: step.filePath, content: old?.content ?? null, executable: old?.executable ?? false });
+      putStep(step, io);
+    } catch (error) {
+      repairSilently(repair, io);
+      throw error;
     }
   }
-  return herstel;
+  return repair;
 }
 
 /** @returns {Record<string, string>} */
-function omgevingZonderGit() {
+function envWithoutGit() {
   /** @type {Record<string, string>} */
   const env = {};
-  for (const [naam, waarde] of Object.entries(process.env))
-    if (waarde !== undefined && !/^GIT_/i.test(naam)) env[naam] = waarde;
+  for (const [name, value] of Object.entries(process.env))
+    if (value !== undefined && !/^GIT_/i.test(name)) env[name] = value;
   return env;
 }
 
 const MAX_BUFFER = 512 * 1024 * 1024;
 
-/** First non-empty line of an error output, without further explanation. @param {string} tekst @returns {string} */
-const eersteRegel = (tekst) =>
+/** First non-empty line of an error output, without further explanation. @param {string} text @returns {string} */
+const firstLine = (text) =>
   (
-    tekst
+    text
       .split('\n')
-      .map((regel) => regel.trim())
-      .find((regel) => regel !== '') ?? ''
+      .map((line) => line.trim())
+      .find((line) => line !== '') ?? ''
   ).replace(/\s+/g, ' ');
 
 /**
@@ -172,61 +173,61 @@ const eersteRegel = (tekst) =>
  * `toegestaan` is an error with a short message, without a stack trace.
  * @param {string} root
  * @param {string[]} args
- * @param {number[]} [toegestaan]
+ * @param {number[]} [permitted]
  * @returns {{ status: number, stdout: string, stderr: string }}
  */
-function git(root, args, toegestaan = []) {
-  const r = spawnSync('git', args, { cwd: root, encoding: 'utf8', env: omgevingZonderGit(), maxBuffer: MAX_BUFFER });
-  if (r.error !== undefined || r.status === null || (r.status !== 0 && !toegestaan.includes(r.status))) {
-    throw new Error(`git ${args[0] ?? ''} fails: ${eersteRegel(r.error?.message ?? r.stderr)}`);
+function git(root, args, permitted = []) {
+  const r = spawnSync('git', args, { cwd: root, encoding: 'utf8', env: envWithoutGit(), maxBuffer: MAX_BUFFER });
+  if (r.error !== undefined || r.status === null || (r.status !== 0 && !permitted.includes(r.status))) {
+    throw new Error(`git ${args[0] ?? ''} fails: ${firstLine(r.error?.message ?? r.stderr)}`);
   }
   return { status: r.status, stdout: r.stdout, stderr: r.stderr };
 }
 
 /** @param {string} root @param {string} sha @returns {Buffer} */
 function gitBlob(root, sha) {
-  const r = spawnSync('git', ['cat-file', 'blob', sha], { cwd: root, env: omgevingZonderGit(), maxBuffer: MAX_BUFFER });
+  const r = spawnSync('git', ['cat-file', 'blob', sha], { cwd: root, env: envWithoutGit(), maxBuffer: MAX_BUFFER });
   if (r.error !== undefined || r.status !== 0)
     throw new Error(`git cat-file fails: ${(r.error?.message ?? r.stderr.toString()).trim()}`);
   return r.stdout;
 }
 
-/** @param {string} root @param {string} naam @returns {string} */
-const gitPad = (root, naam) => path.resolve(root, git(root, ['rev-parse', '--git-path', naam]).stdout.trim());
+/** @param {string} root @param {string} name @returns {string} */
+const gitPath = (root, name) => path.resolve(root, git(root, ['rev-parse', '--git-path', name]).stdout.trim());
 
 /** @param {string} root @param {string} ref @returns {string | null} */
-function commitVan(root, ref) {
+function commitOf(root, ref) {
   const r = git(root, ['rev-parse', '--verify', '-q', `${ref}^{commit}`], [1, 128]);
   return r.status === 0 ? r.stdout.trim() : null;
 }
 
 /** @param {string} root @param {string} a @param {string} b @returns {boolean} */
-const isVoorouder = (root, a, b) => git(root, ['merge-base', '--is-ancestor', a, b], [1]).status === 0;
+const isAncestor = (root, a, b) => git(root, ['merge-base', '--is-ancestor', a, b], [1]).status === 0;
 
 /**
  * Writable according to the file system: W_OK on the path itself, or else on the deepest existing ancestor.
- * @param {string} root @param {string} pad @returns {boolean}
+ * @param {string} root @param {string} filePath @returns {boolean}
  */
-function schrijfbaar(root, pad) {
-  let huidig = path.join(root, pad);
+function writable(root, filePath) {
+  let current = path.join(root, filePath);
   for (;;) {
     try {
-      accessSync(huidig, constants.W_OK);
+      accessSync(current, constants.W_OK);
       return true;
-    } catch (fout) {
-      const code = foutcode(fout);
+    } catch (error) {
+      const code = errorCode(error);
       if (code !== 'ENOENT' && code !== 'ENOTDIR') return false;
     }
-    const ouder = path.dirname(huidig);
-    if (ouder === huidig) return false;
-    huidig = ouder;
+    const parent = path.dirname(current);
+    if (parent === current) return false;
+    current = parent;
   }
 }
 
-/** @param {string} vol @returns {boolean} */
-function bestaat(vol) {
+/** @param {string} fullPath @returns {boolean} */
+function exists(fullPath) {
   try {
-    lstatSync(vol);
+    lstatSync(fullPath);
     return true;
   } catch {
     return false;
@@ -236,15 +237,19 @@ function bestaat(vol) {
 /**
  * Writes a worktree file through one fd: open without following a symlink, write and set the mode on the same fd, so
  * no path is looked up again between check and use.
- * @param {string} vol @param {{ inhoud: Buffer, uitvoerbaar: boolean }} staat
+ * @param {string} fullPath @param {{ content: Buffer, executable: boolean }} state
  */
-function schrijfWerkmapBestand(vol, { inhoud, uitvoerbaar }) {
-  mkdirSync(path.dirname(vol), { recursive: true });
-  const fd = openSync(vol, constants.O_WRONLY | constants.O_CREAT | constants.O_TRUNC | constants.O_NOFOLLOW, 0o666);
+function writeWorktreeFile(fullPath, { content, executable }) {
+  mkdirSync(path.dirname(fullPath), { recursive: true });
+  const fd = openSync(
+    fullPath,
+    constants.O_WRONLY | constants.O_CREAT | constants.O_TRUNC | constants.O_NOFOLLOW,
+    0o666,
+  );
   try {
-    writeFileSync(fd, inhoud);
-    const modus = fstatSync(fd).mode & 0o777;
-    fchmodSync(fd, uitvoerbaar ? modus | ((modus & 0o444) >> 2) : modus & ~0o111);
+    writeFileSync(fd, content);
+    const mode = fstatSync(fd).mode & 0o777;
+    fchmodSync(fd, executable ? mode | ((mode & 0o444) >> 2) : mode & ~0o111);
   } finally {
     closeSync(fd);
   }
@@ -255,36 +260,36 @@ function schrijfWerkmapBestand(vol, { inhoud, uitvoerbaar }) {
  * (like veiligeBasismap() in pnpm-installeer.mjs). An own directory with too wide permissions is closed first.
  * @returns {string}
  */
-function veiligeTmpBasis() {
-  const basis = path.join(tmpdir(), 'bijhalen');
-  mkdirSync(basis, { recursive: true, mode: 0o700 });
+function safeTmpBase() {
+  const base = path.join(tmpdir(), 'bijhalen');
+  mkdirSync(base, { recursive: true, mode: 0o700 });
   const uid = process.getuid?.();
-  const ruim = () => {
-    const stat = lstatSync(basis);
-    if (!stat.isDirectory()) throw new Error(`${basis} is no plain directory`);
-    if (uid !== undefined && stat.uid !== uid) throw new Error(`${basis} belongs to another user`);
+  const clean = () => {
+    const stat = lstatSync(base);
+    if (!stat.isDirectory()) throw new Error(`${base} is no plain directory`);
+    if (uid !== undefined && stat.uid !== uid) throw new Error(`${base} belongs to another user`);
     return (stat.mode & 0o077) !== 0;
   };
-  if (ruim()) chmodSync(basis, 0o700);
-  if (ruim()) throw new Error(`${basis} is accessible to others (expected mode 0700)`);
-  return basis;
+  if (clean()) chmodSync(base, 0o700);
+  if (clean()) throw new Error(`${base} is accessible to others (expected mode 0700)`);
+  return base;
 }
 
 /**
  * Writes a new tmp file under the safe base directory: `wx` (never an existing file or symlink) and mode 0600,
  * or 0700 when the content is executable.
- * @param {string} vol @param {{ inhoud: Buffer, uitvoerbaar: boolean }} staat
+ * @param {string} fullPath @param {{ content: Buffer, executable: boolean }} state
  */
-function schrijfTmpBestand(vol, { inhoud, uitvoerbaar }) {
-  mkdirSync(path.dirname(vol), { recursive: true, mode: 0o700 });
-  writeFileSync(vol, inhoud, { flag: 'wx', mode: uitvoerbaar ? 0o700 : 0o600 });
+function writeTmpFile(fullPath, { content, executable }) {
+  mkdirSync(path.dirname(fullPath), { recursive: true, mode: 0o700 });
+  writeFileSync(fullPath, content, { flag: 'wx', mode: executable ? 0o700 : 0o600 });
 }
 
-/** Deletes a file and then the empty directories above it, up to the root (like git). @param {string} root @param {string} pad */
-function verwijderBestand(root, pad) {
-  const vol = path.join(root, pad);
-  rmSync(vol, { force: true });
-  let map = path.dirname(vol);
+/** Deletes a file and then the empty directories above it, up to the root (like git). @param {string} root @param {string} filePath */
+function removeFile(root, filePath) {
+  const fullPath = path.join(root, filePath);
+  rmSync(fullPath, { force: true });
+  let map = path.dirname(fullPath);
   while (map !== root && map.startsWith(`${root}${path.sep}`)) {
     try {
       rmdirSync(map);
@@ -297,58 +302,58 @@ function verwijderBestand(root, pad) {
 
 /**
  * Reads a file through one fd without following a symlink (ELOOP is an error). Absent (ENOENT, ENOTDIR) returns null.
- * @param {string} vol @returns {{ inhoud: Buffer, modus: number, gewoon: boolean } | null}
+ * @param {string} fullPath @returns {{ content: Buffer, mode: number, plain: boolean } | null}
  */
-function leesZonderSymlink(vol) {
+function readWithoutSymlink(fullPath) {
   let fd;
   try {
-    fd = openSync(vol, constants.O_RDONLY | constants.O_NOFOLLOW);
-  } catch (fout) {
-    const code = foutcode(fout);
+    fd = openSync(fullPath, constants.O_RDONLY | constants.O_NOFOLLOW);
+  } catch (error) {
+    const code = errorCode(error);
     if (code === 'ENOENT' || code === 'ENOTDIR') return null;
-    throw fout;
+    throw error;
   }
   try {
     const stat = fstatSync(fd);
-    if (!stat.isFile()) return { inhoud: Buffer.alloc(0), modus: stat.mode, gewoon: false };
-    return { inhoud: readFileSync(fd), modus: stat.mode, gewoon: true };
+    if (!stat.isFile()) return { content: Buffer.alloc(0), mode: stat.mode, plain: false };
+    return { content: readFileSync(fd), mode: stat.mode, plain: true };
   } finally {
     closeSync(fd);
   }
 }
 
-/** @param {string} vol @returns {{ inhoud: Buffer, uitvoerbaar: boolean } | null} */
-function leesBestand(vol) {
-  const staat = leesZonderSymlink(vol);
-  if (staat === null) return null;
-  if (!staat.gewoon) throw new Error('no plain file');
-  return { inhoud: staat.inhoud, uitvoerbaar: (staat.modus & 0o100) !== 0 };
+/** @param {string} fullPath @returns {{ content: Buffer, executable: boolean } | null} */
+function readFile(fullPath) {
+  const state = readWithoutSymlink(fullPath);
+  if (state === null) return null;
+  if (!state.plain) throw new Error('no plain file');
+  return { content: state.content, executable: (state.mode & 0o100) !== 0 };
 }
 
-/** Content of a regular file, or null when it is missing. @param {string} vol @returns {Buffer | null} */
-const inhoudOfNull = (vol) => leesBestand(vol)?.inhoud ?? null;
+/** Content of a regular file, or null when it is missing. @param {string} fullPath @returns {Buffer | null} */
+const contentOrNull = (fullPath) => readFile(fullPath)?.content ?? null;
 
 /**
  * @template T
- * @param {string} pad @param {() => T} actie @returns {T}
+ * @param {string} filePath @param {() => T} action @returns {T}
  */
-function metPad(pad, actie) {
+function withPath(filePath, action) {
   try {
-    return actie();
-  } catch (fout) {
-    throw new Error(`${pad}: ${foutcode(fout)}`, { cause: fout });
+    return action();
+  } catch (error) {
+    throw new Error(`${filePath}: ${errorCode(error)}`, { cause: error });
   }
 }
 
 /**
  * Is an existing directory between the root and the path a symlink? Then writing or deleting could end up outside the
  * worktree (R-TOOL-03).
- * @param {string} root @param {string} pad @returns {boolean}
+ * @param {string} root @param {string} filePath @returns {boolean}
  */
-function heeftSymlinkVoorouder(root, pad) {
+function hasSymlinkAncestor(root, filePath) {
   let map = root;
-  for (const deel of pad.split('/').slice(0, -1)) {
-    map = path.join(map, deel);
+  for (const part of filePath.split('/').slice(0, -1)) {
+    map = path.join(map, part);
     try {
       if (lstatSync(map).isSymbolicLink()) return true;
     } catch {
@@ -358,59 +363,59 @@ function heeftSymlinkVoorouder(root, pad) {
   return false;
 }
 
-/** @param {string} root @param {string} pad */
-function eisGeenSymlinkVoorouder(root, pad) {
-  if (heeftSymlinkVoorouder(root, pad)) throw new Error('a directory on the path is a symlink');
+/** @param {string} root @param {string} filePath */
+function requireNoSymlinkAncestor(root, filePath) {
+  if (hasSymlinkAncestor(root, filePath)) throw new Error('a directory on the path is a symlink');
 }
 
-/** The real worktree; writing and deleting never follow a symlink in an ancestor. @param {string} root @returns {WerkmapIo} */
-function werkmapIo(root) {
+/** The real worktree; writing and deleting never follow a symlink in an ancestor. @param {string} root @returns {WorktreeIo} */
+function worktreeIo(root) {
   return {
-    lees: (pad) => metPad(pad, () => leesBestand(path.join(root, pad))),
-    schrijf: (pad, inhoud, uitvoerbaar) =>
-      metPad(pad, () => {
-        eisGeenSymlinkVoorouder(root, pad);
-        schrijfWerkmapBestand(path.join(root, pad), { inhoud, uitvoerbaar });
+    read: (filePath) => withPath(filePath, () => readFile(path.join(root, filePath))),
+    write: (filePath, content, executable) =>
+      withPath(filePath, () => {
+        requireNoSymlinkAncestor(root, filePath);
+        writeWorktreeFile(path.join(root, filePath), { content, executable });
       }),
-    verwijder: (pad) =>
-      metPad(pad, () => {
-        eisGeenSymlinkVoorouder(root, pad);
-        verwijderBestand(root, pad);
+    remove: (filePath) =>
+      withPath(filePath, () => {
+        requireNoSymlinkAncestor(root, filePath);
+        removeFile(root, filePath);
       }),
   };
 }
 
-/** Reads raw diff output with `-z`: `:<oud> <nieuw> <oudsha> <nieuwsha> <status>\0<pad>\0`. @param {string} uit @returns {Wijziging[]} */
-function leesRaw(uit) {
-  const delen = uit.split('\0');
-  /** @type {Wijziging[]} */
-  const lijst = [];
-  for (let i = 0; i + 1 < delen.length; i += 2) {
-    const [oudModus = '', nieuwModus = '', , nieuwSha = ''] = (delen[i] ?? '').slice(1).split(' ');
-    lijst.push({ pad: delen[i + 1] ?? '', oudModus, nieuwModus, nieuwSha });
+/** Reads raw diff output with `-z`: `:<oud> <nieuw> <oudsha> <nieuwsha> <status>\0<pad>\0`. @param {string} out @returns {Change[]} */
+function readRaw(out) {
+  const parts = out.split('\0');
+  /** @type {Change[]} */
+  const list = [];
+  for (let i = 0; i + 1 < parts.length; i += 2) {
+    const [oldMode = '', newMode = '', , newSha = ''] = (parts[i] ?? '').slice(1).split(' ');
+    list.push({ filePath: parts[i + 1] ?? '', oldMode, newMode, newSha });
   }
-  return lijst;
+  return list;
 }
 
-/** @param {string} root @param {string[]} args @returns {Wijziging[]} */
-const wijzigingen = (root, args) =>
-  leesRaw(git(root, [...args.slice(0, 1), '-r', '-z', '--no-renames', '--no-abbrev', ...args.slice(1)]).stdout);
+/** @param {string} root @param {string[]} args @returns {Change[]} */
+const changes = (root, args) =>
+  readRaw(git(root, [...args.slice(0, 1), '-r', '-z', '--no-renames', '--no-abbrev', ...args.slice(1)]).stdout);
 
-/** @param {string} kop @param {string[]} paden @returns {Melding} */
-const lijstMelding = (kop, paden) => new Melding([kop, ...paden]);
+/** @param {string} heading @param {string[]} paden @returns {Message} */
+const listMessage = (heading, paden) => new Message([heading, ...paden]);
 
 /**
  * Is the untracked file on the path of the change a regular file with exactly the content of the target? Anything else
  * (other bytes, a symlink, a directory, unreadable) counts as different. Writing the target over it loses nothing.
- * @param {string} root @param {Wijziging} w @returns {boolean}
+ * @param {string} root @param {Change} w @returns {boolean}
  */
-function isGelijkAanDoel(root, w) {
+function equalsTarget(root, w) {
   try {
-    const vol = path.join(root, w.pad);
+    const fullPath = path.join(root, w.filePath);
     // lstat first: opening a FIFO would block until a writer appears.
-    if (!lstatSync(vol).isFile()) return false;
-    const staat = leesBestand(vol);
-    return staat !== null && staat.inhoud.equals(gitBlob(root, w.nieuwSha));
+    if (!lstatSync(fullPath).isFile()) return false;
+    const state = readFile(fullPath);
+    return state !== null && state.content.equals(gitBlob(root, w.newSha));
   } catch {
     return false;
   }
@@ -420,63 +425,63 @@ function isGelijkAanDoel(root, w) {
  * Checks on the writable paths of the plan: symlinks or submodules, and untracked files that the target adds. An
  * untracked file that is byte for byte equal to its target is not an obstacle (a failed `git merge` in a sandbox leaves
  * those behind); the function returns those paths so the caller can report them.
- * @param {string} root @param {readonly Wijziging[]} gewoon @returns {string[]}
+ * @param {string} root @param {readonly Change[]} plain @returns {string[]}
  */
-function controleerGewoon(root, gewoon) {
-  const bijzonder = gewoon.filter((w) => BIJZONDER.includes(w.oudModus) || BIJZONDER.includes(w.nieuwModus));
-  if (bijzonder.length > 0)
-    throw lijstMelding(
+function checkPlain(root, plain) {
+  const special = plain.filter((w) => SPECIAL.includes(w.oldMode) || SPECIAL.includes(w.newMode));
+  if (special.length > 0)
+    throw listMessage(
       '✗ bijhalen refused: symlink or submodule on a changed path:',
-      bijzonder.map((w) => w.pad),
+      special.map((w) => w.filePath),
     );
-  const viaSymlink = gewoon.filter((w) => heeftSymlinkVoorouder(root, w.pad));
+  const viaSymlink = plain.filter((w) => hasSymlinkAncestor(root, w.filePath));
   if (viaSymlink.length > 0)
-    throw lijstMelding(
+    throw listMessage(
       '✗ bijhalen refused: a directory on the path is a symlink:',
-      viaSymlink.map((w) => w.pad),
+      viaSymlink.map((w) => w.filePath),
     );
-  const ongetrackt = gewoon.filter((w) => w.oudModus === GEEN && bestaat(path.join(root, w.pad)));
-  const afwijkend = ongetrackt.filter((w) => !isGelijkAanDoel(root, w));
-  if (afwijkend.length > 0)
-    throw lijstMelding(
+  const untracked = plain.filter((w) => w.oldMode === NONE && exists(path.join(root, w.filePath)));
+  const deviating = untracked.filter((w) => !equalsTarget(root, w));
+  if (deviating.length > 0)
+    throw listMessage(
       '✗ bijhalen refused: untracked files would be overwritten:',
-      afwijkend.map((w) => w.pad),
+      deviating.map((w) => w.filePath),
     );
-  return ongetrackt.map((w) => w.pad);
+  return untracked.map((w) => w.filePath);
 }
 
 /** @param {readonly string[]} paden @returns {string[]} */
-const overgenomenBlok = (paden) =>
+const adoptedBlock = (paden) =>
   paden.length === 0 ? [] : ['Taken over (untracked, byte for byte equal to the target):', ...paden];
 
-/** @param {string} pad @returns {string} */
-const shellPad = (pad) => (/^[\w./@+-]+$/.test(pad) ? pad : `'${pad.replaceAll("'", "'\\''")}'`);
+/** @param {string} filePath @returns {string} */
+const shellPath = (filePath) => (/^[\w./@+-]+$/.test(filePath) ? filePath : `'${filePath.replaceAll("'", "'\\''")}'`);
 
 /**
  * Writes the new content of the protected paths to `<os.tmpdir()>/bijhalen/<sha>/` (emptied first) and returns the
  * block for the agent.
- * @param {string} root @param {string} sha @param {readonly Wijziging[]} beschermd @returns {string[]}
+ * @param {string} root @param {string} sha @param {readonly Change[]} isProtected @returns {string[]}
  */
-function bewaarBeschermd(root, sha, beschermd) {
-  const basis = path.join(veiligeTmpBasis(), sha);
-  rmSync(basis, { recursive: true, force: true });
-  if (beschermd.length === 0) return [];
-  const regels = beschermd.map((w) => {
-    if (w.nieuwModus === GEEN) return `${w.pad} delete (owner)`;
-    const doel = path.join(basis, w.pad);
-    schrijfTmpBestand(doel, { inhoud: gitBlob(root, w.nieuwSha), uitvoerbaar: w.nieuwModus === '100755' });
-    return `${w.pad} ← ${doel}`;
+function keepProtected(root, sha, isProtected) {
+  const base = path.join(safeTmpBase(), sha);
+  rmSync(base, { recursive: true, force: true });
+  if (isProtected.length === 0) return [];
+  const lines = isProtected.map((w) => {
+    if (w.newMode === NONE) return `${w.filePath} delete (owner)`;
+    const target = path.join(base, w.filePath);
+    writeTmpFile(target, { content: gitBlob(root, w.newSha), executable: w.newMode === '100755' });
+    return `${w.filePath} ← ${target}`;
   });
-  const paden = beschermd.map((w) => shellPad(w.pad)).join(' ');
-  const kop = `Protected, update with Edit (owner approval); then git diff --quiet -- ${paden} must succeed and no deleted path may still exist:`;
-  return [kop, ...regels];
+  const paden = isProtected.map((w) => shellPath(w.filePath)).join(' ');
+  const heading = `Protected, update with Edit (owner approval); then git diff --quiet -- ${paden} must succeed and no deleted path may still exist:`;
+  return [heading, ...lines];
 }
 
-/** @param {string} root @param {Wijziging} w @returns {WerkmapStap} */
-const stapVoor = (root, w) => ({
-  pad: w.pad,
-  inhoud: w.nieuwModus === GEEN ? null : gitBlob(root, w.nieuwSha),
-  uitvoerbaar: w.nieuwModus === '100755',
+/** @param {string} root @param {Change} w @returns {WorktreeStep} */
+const stepFor = (root, w) => ({
+  filePath: w.filePath,
+  content: w.newMode === NONE ? null : gitBlob(root, w.newSha),
+  executable: w.newMode === '100755',
 });
 
 /**
@@ -484,128 +489,128 @@ const stapVoor = (root, w) => ({
  * go back to the state from before the files. Returns the block with protected paths.
  * @param {string} root @param {Plan} plan @returns {string[]}
  */
-function voerUit(root, plan) {
-  const { beschermd } = verdeelPaden(
-    plan.wijzigingen.map((w) => w.pad),
-    (pad) => schrijfbaar(root, pad),
+function execute(root, plan) {
+  const { isProtected } = dividePaths(
+    plan.changes.map((w) => w.filePath),
+    (filePath) => writable(root, filePath),
   );
-  const isBeschermd = new Set(beschermd);
-  const gewoon = plan.wijzigingen.filter((w) => !isBeschermd.has(w.pad));
-  const overgenomen = controleerGewoon(root, gewoon);
-  const stappen = gewoon.map((w) => stapVoor(root, w));
-  const blok = bewaarBeschermd(
+  const protectedSet = new Set(isProtected);
+  const plain = plan.changes.filter((w) => !protectedSet.has(w.filePath));
+  const adopted = checkPlain(root, plain);
+  const steps = plain.map((w) => stepFor(root, w));
+  const block = keepProtected(
     root,
     plan.sha,
-    plan.wijzigingen.filter((w) => isBeschermd.has(w.pad)),
+    plan.changes.filter((w) => protectedSet.has(w.filePath)),
   );
-  const io = werkmapIo(root);
-  const voor = { bestanden: stappen.map((stap) => huidigeStap(io, stap.pad)), index: leesIndex(root) };
+  const io = worktreeIo(root);
+  const before = { files: steps.map((step) => currentStep(io, step.filePath)), index: readIndex(root) };
   try {
-    pasWerkmapToe(stappen, io);
-  } catch (fout) {
-    throw herstelMelding(`writing fails (${reden(fout)})`, nietHersteld(voor.bestanden, io));
+    applyToWorktree(steps, io);
+  } catch (error) {
+    throw repairMessage(`writing fails (${reason(error)})`, notRepaired(before.files, io));
   }
   try {
     git(root, ['read-tree', plan.boom]);
     plan.refs();
-  } catch (fout) {
-    throw herstelMelding(reden(fout), herstelAlles(plan, voor, io));
+  } catch (error) {
+    throw repairMessage(reason(error), repairAll(plan, before, io));
   }
   try {
     git(root, ['update-index', '-q', '--refresh'], [1]);
   } catch {
     // Only stat information; the steps succeeded (K1).
   }
-  return [...blok, ...overgenomenBlok(overgenomen)];
+  return [...block, ...adoptedBlock(adopted)];
 }
 
-/** @param {WerkmapIo} io @param {string} pad @returns {WerkmapStap} */
-function huidigeStap(io, pad) {
-  const staat = io.lees(pad);
-  return { pad, inhoud: staat?.inhoud ?? null, uitvoerbaar: staat?.uitvoerbaar ?? false };
+/** @param {WorktreeIo} io @param {string} filePath @returns {WorktreeStep} */
+function currentStep(io, filePath) {
+  const state = io.read(filePath);
+  return { filePath, content: state?.content ?? null, executable: state?.executable ?? false };
 }
 
-/** Paths that are not (or no longer) in their old state. @param {readonly WerkmapStap[]} voor @param {WerkmapIo} io @returns {string[]} */
-function nietHersteld(voor, io) {
-  return voor
-    .filter((oud) => {
+/** Paths that are not (or no longer) in their old state. @param {readonly WorktreeStep[]} before @param {WorktreeIo} io @returns {string[]} */
+function notRepaired(before, io) {
+  return before
+    .filter((old) => {
       try {
-        const nu = huidigeStap(io, oud.pad);
-        if (oud.inhoud === null || nu.inhoud === null) return oud.inhoud !== nu.inhoud;
-        return !oud.inhoud.equals(nu.inhoud) || oud.uitvoerbaar !== nu.uitvoerbaar;
+        const now = currentStep(io, old.filePath);
+        if (old.content === null || now.content === null) return old.content !== now.content;
+        return !old.content.equals(now.content) || old.executable !== now.executable;
       } catch {
         return true;
       }
     })
-    .map((oud) => oud.pad);
+    .map((old) => old.filePath);
 }
 
-/** @param {string} root @returns {{ vol: string, inhoud: Buffer | null }} */
-function leesIndex(root) {
-  const vol = gitPad(root, 'index');
-  return { vol, inhoud: inhoudOfNull(vol) };
+/** @param {string} root @returns {{ fullPath: string, content: Buffer | null }} */
+function readIndex(root) {
+  const fullPath = gitPath(root, 'index');
+  return { fullPath, content: contentOrNull(fullPath) };
 }
 
-/** Restores the index file byte for byte when it changed. @param {{ vol: string, inhoud: Buffer | null }} index */
-function herstelIndex({ vol, inhoud }) {
-  const nu = inhoudOfNull(vol);
-  if (inhoud === null || nu === null ? inhoud === nu : inhoud.equals(nu)) return;
-  if (inhoud === null) {
-    rmSync(vol, { force: true });
+/** Restores the index file byte for byte when it changed. @param {{ fullPath: string, content: Buffer | null }} index */
+function repairIndex({ fullPath, content }) {
+  const now = contentOrNull(fullPath);
+  if (content === null || now === null ? content === now : content.equals(now)) return;
+  if (content === null) {
+    rmSync(fullPath, { force: true });
     return;
   }
-  const tijdelijk = `${vol}.bijhalen-herstel`;
-  rmSync(tijdelijk, { force: true });
-  writeFileSync(tijdelijk, inhoud, { flag: 'wx' });
-  renameSync(tijdelijk, vol);
+  const temporary = `${fullPath}.bijhalen-herstel`;
+  rmSync(temporary, { force: true });
+  writeFileSync(temporary, content, { flag: 'wx' });
+  renameSync(temporary, fullPath);
 }
 
 /**
  * Restores refs, worktree and index after an error in step 3 or 4; returns what could not be restored.
  * @param {Plan} plan
- * @param {{ bestanden: WerkmapStap[], index: { vol: string, inhoud: Buffer | null } }} voor
- * @param {WerkmapIo} io
+ * @param {{ files: WorktreeStep[], index: { fullPath: string, content: Buffer | null } }} before
+ * @param {WorktreeIo} io
  * @returns {string[]}
  */
-function herstelAlles(plan, voor, io) {
+function repairAll(plan, before, io) {
   /** @type {string[]} */
-  const mislukt = [];
+  const failed = [];
   try {
-    plan.herstelRefs();
-  } catch (fout) {
-    mislukt.push(`refs (${reden(fout)})`);
+    plan.repairRefs();
+  } catch (error) {
+    failed.push(`refs (${reason(error)})`);
   }
-  herstelStil(voor.bestanden, io);
-  mislukt.push(...nietHersteld(voor.bestanden, io));
+  repairSilently(before.files, io);
+  failed.push(...notRepaired(before.files, io));
   try {
-    herstelIndex(voor.index);
-  } catch (fout) {
-    mislukt.push(`index (${reden(fout)})`);
+    repairIndex(before.index);
+  } catch (error) {
+    failed.push(`index (${reason(error)})`);
   }
-  return mislukt;
+  return failed;
 }
 
-/** @param {string} tekst @param {string[]} mislukt @returns {Melding} */
-function herstelMelding(tekst, mislukt) {
-  if (mislukt.length === 0) return new Melding([`✗ bijhalen: ${tekst}; everything is restored`]);
-  return lijstMelding(`✗ bijhalen: ${tekst}; not restored:`, mislukt);
+/** @param {string} text @param {string[]} failed @returns {Message} */
+function repairMessage(text, failed) {
+  if (failed.length === 0) return new Message([`✗ bijhalen: ${text}; everything is restored`]);
+  return listMessage(`✗ bijhalen: ${text}; not restored:`, failed);
 }
 
 /**
  * Checks beforehand for `main` and `volg`: no running merge, HEAD on a branch, clean worktree and index.
  * @param {string} root @returns {{ branchRef: string, branch: string, head: string }}
  */
-function controleerSchoon(root) {
-  if (existsSync(gitPad(root, 'MERGE_HEAD')))
-    throw geweigerd(
+function checkClean(root) {
+  if (existsSync(gitPath(root, 'MERGE_HEAD')))
+    throw refused(
       'a merge is already in progress (MERGE_HEAD); finish it with git commit -F <file> or abort with bijhalen.mjs terug',
     );
   const ref = git(root, ['symbolic-ref', '-q', 'HEAD'], [1]);
-  if (ref.status !== 0) throw geweigerd('HEAD is not on a branch');
-  const vuil =
+  if (ref.status !== 0) throw refused('HEAD is not on a branch');
+  const dirty =
     git(root, ['diff', '--quiet'], [1]).status !== 0 ||
     git(root, ['diff', '--cached', '--quiet', 'HEAD'], [1]).status !== 0;
-  if (vuil) throw geweigerd('worktree or index has changes; commit or restore them first');
+  if (dirty) throw refused('worktree or index has changes; commit or restore them first');
   const branchRef = ref.stdout.trim();
   const head = git(root, ['rev-parse', 'HEAD']).stdout.trim();
   return { branchRef, branch: branchRef.replace(/^refs\/heads\//, ''), head };
@@ -613,122 +618,122 @@ function controleerSchoon(root) {
 
 /**
  * The combined tree of HEAD and the target via `git merge-tree --write-tree -z --name-only`.
- * @param {string} root @param {string} head @param {string} doel @returns {string}
+ * @param {string} root @param {string} head @param {string} target @returns {string}
  */
-function mergeBoom(root, head, doel) {
-  const args = ['merge-tree', '--write-tree', '-z', '--name-only', head, doel];
-  const r = spawnSync('git', args, { cwd: root, encoding: 'utf8', env: omgevingZonderGit(), maxBuffer: MAX_BUFFER });
-  const delen = (r.stdout ?? '').split('\0');
-  if (r.status === 0) return delen[0] ?? '';
+function mergeBoom(root, head, target) {
+  const args = ['merge-tree', '--write-tree', '-z', '--name-only', head, target];
+  const r = spawnSync('git', args, { cwd: root, encoding: 'utf8', env: envWithoutGit(), maxBuffer: MAX_BUFFER });
+  const parts = (r.stdout ?? '').split('\0');
+  if (r.status === 0) return parts[0] ?? '';
   if (r.status === 1) {
-    const eind = delen.indexOf('', 1);
-    const paden = [...new Set(delen.slice(1, eind < 0 ? undefined : eind))];
-    throw lijstMelding(`✗ bijhalen: conflict in ${String(paden.length)} file(s); nothing has changed:`, paden);
+    const end = parts.indexOf('', 1);
+    const paden = [...new Set(parts.slice(1, end < 0 ? undefined : end))];
+    throw listMessage(`✗ bijhalen: conflict in ${String(paden.length)} file(s); nothing has changed:`, paden);
   }
-  const tekst = (r.error?.message ?? r.stderr ?? '').trim().replace(/\s+/g, ' ');
-  throw new Melding([`✗ bijhalen: git merge-tree fails: ${tekst}; nothing has changed`]);
+  const text = (r.error?.message ?? r.stderr ?? '').trim().replace(/\s+/g, ' ');
+  throw new Message([`✗ bijhalen: git merge-tree fails: ${text}; nothing has changed`]);
 }
 
-/** @param {string} root @param {string} doel @param {string} branch @returns {Pick<Plan, 'refs' | 'herstelRefs'>} */
-function mergeRefs(root, doel, branch) {
-  const mergeHead = gitPad(root, 'MERGE_HEAD');
-  const mergeMsg = gitPad(root, 'MERGE_MSG');
-  const geraakt = { head: false, msg: false };
+/** @param {string} root @param {string} target @param {string} branch @returns {Pick<Plan, 'refs' | 'repairRefs'>} */
+function mergeRefs(root, target, branch) {
+  const mergeHead = gitPath(root, 'MERGE_HEAD');
+  const mergeMsg = gitPath(root, 'MERGE_MSG');
+  const touched = { head: false, msg: false };
   /** @type {Buffer | null} */
-  let oudMsg = null;
+  let oldMsg = null;
   return {
     refs: () => {
       // One fd without following a symlink; a symlink or anything other than a regular file is an error.
-      oudMsg = metPad('MERGE_MSG', () => inhoudOfNull(mergeMsg));
+      oldMsg = withPath('MERGE_MSG', () => contentOrNull(mergeMsg));
       // `wx`: a MERGE_HEAD that was already there (also a symlink) is never overwritten.
-      metPad('MERGE_HEAD', () => writeFileSync(mergeHead, `${doel}\n`, { flag: 'wx' }));
-      geraakt.head = true;
-      geraakt.msg = true;
-      const bericht = Buffer.from(`Merge remote-tracking branch 'origin/main' into ${branch}\n`);
-      metPad('MERGE_MSG', () => schrijfWerkmapBestand(mergeMsg, { inhoud: bericht, uitvoerbaar: false }));
+      withPath('MERGE_HEAD', () => writeFileSync(mergeHead, `${target}\n`, { flag: 'wx' }));
+      touched.head = true;
+      touched.msg = true;
+      const notice = Buffer.from(`Merge remote-tracking branch 'origin/main' into ${branch}\n`);
+      withPath('MERGE_MSG', () => writeWorktreeFile(mergeMsg, { content: notice, executable: false }));
     },
-    herstelRefs: () => {
-      if (geraakt.head) rmSync(mergeHead, { force: true });
-      if (!geraakt.msg) return;
-      if (oudMsg === null) rmSync(mergeMsg, { force: true });
-      else schrijfWerkmapBestand(mergeMsg, { inhoud: oudMsg, uitvoerbaar: false });
+    repairRefs: () => {
+      if (touched.head) rmSync(mergeHead, { force: true });
+      if (!touched.msg) return;
+      if (oldMsg === null) rmSync(mergeMsg, { force: true });
+      else writeWorktreeFile(mergeMsg, { content: oldMsg, executable: false });
     },
   };
 }
 
 /** @param {string} root @returns {string[]} */
 function standMain(root) {
-  const { branch, head } = controleerSchoon(root);
-  const doel = commitVan(root, 'refs/remotes/origin/main');
-  if (doel === null) throw geweigerd('origin/main is no commit');
-  if (doel === head || isVoorouder(root, doel, head)) return ['✓ nothing to sync'];
-  if (isVoorouder(root, head, doel))
-    throw geweigerd('HEAD is only behind origin/main; use bijhalen.mjs volg origin/main');
-  const boom = mergeBoom(root, head, doel);
+  const { branch, head } = checkClean(root);
+  const target = commitOf(root, 'refs/remotes/origin/main');
+  if (target === null) throw refused('origin/main is no commit');
+  if (target === head || isAncestor(root, target, head)) return ['✓ nothing to sync'];
+  if (isAncestor(root, head, target))
+    throw refused('HEAD is only behind origin/main; use bijhalen.mjs volg origin/main');
+  const boom = mergeBoom(root, head, target);
   const plan = {
-    sha: doel,
+    sha: target,
     boom,
-    wijzigingen: wijzigingen(root, ['diff-tree', head, boom]),
-    ...mergeRefs(root, doel, branch),
+    changes: changes(root, ['diff-tree', head, boom]),
+    ...mergeRefs(root, target, branch),
   };
-  const blok = voerUit(root, plan);
+  const block = execute(root, plan);
   return [
-    `✓ merge is in the index (MERGE_HEAD ${doel}); update the protected files and finish with git commit -F <file>`,
-    ...blok,
+    `✓ merge is in the index (MERGE_HEAD ${target}); update the protected files and finish with git commit -F <file>`,
+    ...block,
   ];
 }
 
 /** @param {string} root @param {string} ref @returns {string[]} */
-function standVolg(root, ref) {
-  const { branchRef, branch, head } = controleerSchoon(root);
-  const doel = commitVan(root, ref);
-  if (doel === null) throw geweigerd(`${ref} is no commit`);
-  if (doel === head) return ['✓ nothing to sync'];
-  if (!isVoorouder(root, head, doel)) throw geweigerd(`${ref} is no descendant of HEAD; use bijhalen.mjs main`);
+function stateFollow(root, ref) {
+  const { branchRef, branch, head } = checkClean(root);
+  const target = commitOf(root, ref);
+  if (target === null) throw refused(`${ref} is no commit`);
+  if (target === head) return ['✓ nothing to sync'];
+  if (!isAncestor(root, head, target)) throw refused(`${ref} is no descendant of HEAD; use bijhalen.mjs main`);
   const plan = {
-    sha: doel,
-    boom: doel,
-    wijzigingen: wijzigingen(root, ['diff-tree', head, doel]),
-    refs: () => void git(root, ['update-ref', '-m', `bijhalen: volg ${ref}`, branchRef, doel, head]),
-    herstelRefs: () => undefined,
+    sha: target,
+    boom: target,
+    changes: changes(root, ['diff-tree', head, target]),
+    refs: () => void git(root, ['update-ref', '-m', `bijhalen: volg ${ref}`, branchRef, target, head]),
+    repairRefs: () => undefined,
   };
-  const blok = voerUit(root, plan);
-  return [`✓ ${branch} is at ${doel}`, ...blok];
+  const block = execute(root, plan);
+  return [`✓ ${branch} is at ${target}`, ...block];
 }
 
-/** @param {string} root @returns {Pick<Plan, 'refs' | 'herstelRefs'>} */
-function terugRefs(root) {
-  const bewaard = ['MERGE_HEAD', 'MERGE_MSG', 'MERGE_MODE'].map((naam) => {
-    const vol = gitPad(root, naam);
-    return { vol, inhoud: metPad(naam, () => inhoudOfNull(vol)) };
+/** @param {string} root @returns {Pick<Plan, 'refs' | 'repairRefs'>} */
+function backRefs(root) {
+  const kept = ['MERGE_HEAD', 'MERGE_MSG', 'MERGE_MODE'].map((name) => {
+    const fullPath = gitPath(root, name);
+    return { fullPath, content: withPath(name, () => contentOrNull(fullPath)) };
   });
   return {
     refs: () => {
-      for (const { vol } of bewaard) rmSync(vol, { force: true });
+      for (const { fullPath } of kept) rmSync(fullPath, { force: true });
     },
-    herstelRefs: () => {
+    repairRefs: () => {
       // The files were just deleted; `wx` never follows a symlink that was placed there meanwhile.
-      for (const { vol, inhoud } of bewaard) if (inhoud !== null) writeFileSync(vol, inhoud, { flag: 'wx' });
+      for (const { fullPath, content } of kept) if (content !== null) writeFileSync(fullPath, content, { flag: 'wx' });
     },
   };
 }
 
-/** @param {string} uit @returns {string[]} */
-const nulPaden = (uit) => uit.split('\0').filter((pad) => pad !== '');
+/** @param {string} out @returns {string[]} */
+const nulPaths = (out) => out.split('\0').filter((filePath) => filePath !== '');
 
 /** @param {string} root @returns {string[]} */
-function standTerug(root) {
-  if (!existsSync(gitPad(root, 'MERGE_HEAD'))) throw geweigerd('no merge in progress; nothing to restore');
+function stateBack(root) {
+  if (!existsSync(gitPath(root, 'MERGE_HEAD'))) throw refused('no merge in progress; nothing to restore');
   const head = git(root, ['rev-parse', 'HEAD']).stdout.trim();
   // Own work after `main`: the worktree differs from the index, or the index from the tree that `main` put in it.
   const boom = mergeBoom(root, head, git(root, ['rev-parse', 'MERGE_HEAD']).stdout.trim());
-  const afwijkend = new Set([
-    ...nulPaden(git(root, ['diff', '--name-only', '-z']).stdout),
-    ...nulPaden(git(root, ['diff-index', '--cached', '--name-only', '-z', boom]).stdout),
+  const deviating = new Set([
+    ...nulPaths(git(root, ['diff', '--name-only', '-z']).stdout),
+    ...nulPaths(git(root, ['diff-index', '--cached', '--name-only', '-z', boom]).stdout),
   ]);
-  const { schrijven } = verdeelPaden([...afwijkend], (pad) => schrijfbaar(root, pad));
+  const { schrijven } = dividePaths([...deviating], (filePath) => writable(root, filePath));
   if (schrijven.length > 0)
-    throw lijstMelding(
+    throw listMessage(
       '✗ bijhalen refused: these files changed after bijhalen; commit, restore or keep them first:',
       schrijven,
     );
@@ -736,43 +741,43 @@ function standTerug(root) {
   const plan = {
     sha: head,
     boom: head,
-    wijzigingen: wijzigingen(root, ['diff-index', '--cached', '-R', head]),
-    ...terugRefs(root),
+    changes: changes(root, ['diff-index', '--cached', '-R', head]),
+    ...backRefs(root),
   };
-  const blok = voerUit(root, plan);
-  return ['✓ merge aborted; index and writable files are back at HEAD', ...blok];
+  const block = execute(root, plan);
+  return ['✓ merge aborted; index and writable files are back at HEAD', ...block];
 }
 
-/** @param {string} root @param {BijhalenStand} stand @returns {string[]} */
-function voerStandUit(root, stand) {
+/** @param {string} root @param {CatchUpState} stand @returns {string[]} */
+function executeState(root, stand) {
   switch (stand.stand) {
     case 'main':
       return standMain(root);
     case 'volg':
-      return standVolg(root, stand.ref);
+      return stateFollow(root, stand.ref);
     case 'terug':
-      return standTerug(root);
+      return stateBack(root);
   }
 }
 
 /** @returns {number} */
-function uitvoeren() {
-  /** @type {BijhalenStand} */
+function runCli() {
+  /** @type {CatchUpState} */
   let stand;
   try {
-    stand = bijhalenArgumenten(process.argv.slice(2));
+    stand = catchUpArgs(process.argv.slice(2));
   } catch {
-    console.error(GEBRUIK);
+    console.error(USAGE);
     return 1;
   }
   try {
     const root = git(process.cwd(), ['rev-parse', '--show-toplevel']).stdout.trim();
-    console.log(voerStandUit(root, stand).join('\n'));
+    console.log(executeState(root, stand).join('\n'));
     return 0;
-  } catch (fout) {
-    console.error(fout instanceof Melding ? fout.regels.join('\n') : `✗ bijhalen: ${reden(fout)}`);
+  } catch (error) {
+    console.error(error instanceof Message ? error.lines.join('\n') : `✗ bijhalen: ${reason(error)}`);
     return 1;
   }
 }
 
-if (import.meta.main) process.exitCode = uitvoeren();
+if (import.meta.main) process.exitCode = runCli();

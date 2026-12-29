@@ -16,7 +16,7 @@ export const isUnsure = (part) => part.startsWith(UNSURE);
  * @returns {string} the word in lower case, or '' for every other token
  */
 export function word(token) {
-  return token?.soort === 'word' ? token.tekst.toLowerCase() : '';
+  return token?.kind === 'word' ? token.text.toLowerCase() : '';
 }
 
 /**
@@ -24,7 +24,7 @@ export function word(token) {
  * @param {string} char
  */
 export function isChar(token, char) {
-  return token?.soort === 'char' && token.tekst === char;
+  return token?.kind === 'char' && token.text === char;
 }
 
 /**
@@ -58,10 +58,10 @@ export function skipAny(code, i, words) {
 function identifierAt(code, i) {
   const token = code[i];
   const quoted = code[i + 2];
-  if (word(token) === 'u' && isChar(code[i + 1], '&') && quoted?.soort === 'qname')
-    return { part: `${UNSURE}${quoted.tekst}`, end: word(code[i + 3]) === 'uescape' ? i + 5 : i + 3 };
-  if (token?.soort === 'word') return { part: token.tekst.replace(/[A-Z]+/g, (s) => s.toLowerCase()), end: i + 1 };
-  return token?.soort === 'qname' ? { part: token.tekst.slice(1, -1).replaceAll('""', '"'), end: i + 1 } : undefined;
+  if (word(token) === 'u' && isChar(code[i + 1], '&') && quoted?.kind === 'qname')
+    return { part: `${UNSURE}${quoted.text}`, end: word(code[i + 3]) === 'uescape' ? i + 5 : i + 3 };
+  if (token?.kind === 'word') return { part: token.text.replace(/[A-Z]+/g, (s) => s.toLowerCase()), end: i + 1 };
+  return token?.kind === 'qname' ? { part: token.text.slice(1, -1).replaceAll('""', '"'), end: i + 1 } : undefined;
 }
 
 /**
@@ -148,7 +148,7 @@ export function splitActions(code) {
 
 /** @param {Token} token @returns {number} the line on which the token ends */
 export function endLine(token) {
-  return token.regel + token.tekst.split('\n').length - 1;
+  return token.line + token.text.split('\n').length - 1;
 }
 
 /**
@@ -157,7 +157,7 @@ export function endLine(token) {
  * @returns {Statement[]}
  */
 export function readStatements(tokens) {
-  const code = tokens.filter(({ soort }) => soort !== 'comment');
+  const code = tokens.filter(({ kind }) => kind !== 'comment');
   /** @type {Statement[]} */
   const statements = [];
   /** @type {Token[]} */
@@ -167,8 +167,8 @@ export function readStatements(tokens) {
     else {
       if (current.length === 0) {
         const before = code[i - 1];
-        const first = before === undefined || endLine(before) < token.regel;
-        statements.push({ code: current, line: token.regel, first });
+        const first = before === undefined || endLine(before) < token.line;
+        statements.push({ code: current, line: token.line, first });
       }
       current.push(token);
     }
@@ -203,8 +203,8 @@ export function atomicBody(tokens, begin) {
  */
 export function wordsIn(tokens) {
   return new Set(
-    tokens.flatMap(({ soort, tekst }) =>
-      (soort === 'estring' ? tekst.slice(1).replace(/\\./g, ' ') : tekst).toLowerCase().split(/[^\p{L}\p{N}_]+/u),
+    tokens.flatMap(({ kind, text }) =>
+      (kind === 'estring' ? text.slice(1).replace(/\\./g, ' ') : text).toLowerCase().split(/[^\p{L}\p{N}_]+/u),
     ),
   );
 }

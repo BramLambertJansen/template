@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import ts from 'typescript';
 import { describe, expect, test } from 'vitest';
-import { SLEUTEL_PAREN } from '../../rails/hooks/lib/padtabel.mjs';
+import { KEY_PAREN } from '../../rails/hooks/lib/padtabel.mjs';
 
 // Lesson #1379, case 3 (it happened in #1631): a script reads a renamed key of `.claude/gates.json` from the raw
 // object, so a file written with the other name is read as if the key were missing. A test over the syntax tree, per
@@ -13,7 +13,7 @@ import { SLEUTEL_PAREN } from '../../rails/hooks/lib/padtabel.mjs';
 // translated value in one place and the raw one in another (that counts as translated, on purpose). It goes away with the
 // Dutch names in stage H.
 const ROOT = path.resolve(import.meta.dirname, '../..');
-const RENAMED = new Set<string>(SLEUTEL_PAREN.flat());
+const RENAMED = new Set<string>(KEY_PAREN.flat());
 const TRANSLATORS = new Set(['nederlandseGates', 'loadConfig']);
 const GATES_PATH = /(^|\/)gates\.json$/;
 const JSON_PATH = /\.json$/;
@@ -215,7 +215,7 @@ const namesOtherJson = (call: ts.CallExpression): boolean =>
 
 function callSource(walk: Walk, call: ts.CallExpression): Source {
   if (TRANSLATORS.has(callName(call))) return 'translated';
-  // Without an app file `samengevoegd` returns its first argument as it is.
+  // Without an app file `combined` returns its first argument as it is.
   if (callName(call) === 'samengevoegd') return combined(walk, call.arguments.slice(0, 1));
   if (call.expression.getText() === 'JSON.parse') return namesOtherJson(call) ? undefined : 'raw';
   const own = returnSource(walk, call);
@@ -488,7 +488,7 @@ const UNREPORTED: [what: string, text: string][] = [
   ['a comparison is not an assignment', 'let gates; gates === JSON.parse(text); gates.leerpunt;'],
 ];
 
-// Made by hand from the code (a search for nederlandseGates and the key names), not from the output of the scan. A reader that
+// Made by hand from the code (a search for dutchGates and the key names), not from the output of the scan. A reader that
 // moves to another file or goes away is a reason to change its line here.
 const KNOWN_READERS: Record<string, string[]> = {
   'rails/hooks/lib/padtabel.mjs': ['paden'],
@@ -543,7 +543,7 @@ describe('a renamed key of gates.json is read through the translation (#1379)', 
   });
 
   test('every pair of `SLEUTEL_PAREN` is reported under its Dutch and its English name', () => {
-    const names = SLEUTEL_PAREN.flat();
+    const names = KEY_PAREN.flat();
     expect(names).toContain('leerpunt');
     const found = names.map((name) => rawReads(`${RAW}gates.${name};`));
     expect(found).toEqual(names.map((name) => [expected(2, name)]));

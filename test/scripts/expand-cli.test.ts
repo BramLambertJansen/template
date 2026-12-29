@@ -4,28 +4,22 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
 import { conceptOf, dutchFlags, refuseBothNames, WORDS } from '../../rails/hooks/lib/bilingual.mjs';
-import { bijhalenArgumenten } from '../../scripts/kit/bijhalen.mjs';
+import { catchUpArgs } from '../../scripts/kit/bijhalen.mjs';
 import { bilingualTableViolations, TIED_KINDS } from '../../scripts/kit/bilingual-table.mjs';
 import { keepsCopy } from '../../scripts/kit/check-new-resource.mjs';
-import { deelUitArgs } from '../../scripts/kit/gate-fast.mjs';
+import { partFromArgs } from '../../scripts/kit/gate-fast.mjs';
 import { g2Copy } from '../../scripts/kit/g2-copy.mjs';
-import { feitenAanroepen, scenarioFeiten } from '../../scripts/kit/leespad-feiten.mjs';
-import { parseArgs as ontwerpArgs } from '../../scripts/kit/ontwerp-meten.mjs';
-import { leesArgumenten } from '../../scripts/kit/pnpm-installeer.mjs';
+import { factsCalls, scenarioFacts } from '../../scripts/kit/leespad-feiten.mjs';
+import { parseArgs as designArgs } from '../../scripts/kit/ontwerp-meten.mjs';
+import { readArgs } from '../../scripts/kit/pnpm-installeer.mjs';
 import { argumentsFor } from '../../scripts/kit/pr-verify.mjs';
 import { KINDS, renameMapViolations } from '../../scripts/kit/rename-map.mjs';
-import { maakPakket } from '../../scripts/kit/reviewpakket.mjs';
+import { makePackage } from '../../scripts/kit/reviewpakket.mjs';
 import { unsafeCast } from '../../src/core/shared/unsafe-cast.ts';
-import { cli as metingCli, fixture as metingFixture } from '../rails/meting-semantiek-kit.ts';
+import { cli as measurementCli, fixture as measurementFixture } from '../rails/meting-semantiek-kit.ts';
 import { GATES_TEMPLATE } from '../rails/repo-kit.ts';
-import { draaiRulesetScript, ruimGhStubOp } from './helpers/gh-stub.ts';
-import {
-  draai as nieuweAppDraai,
-  leesResultaat,
-  maakFixture,
-  psqlLog,
-  ruimOp as nieuweAppOpruimen,
-} from './nieuwe-app-kit.ts';
+import { runRulesetScript, cleanGhStubUp } from './helpers/gh-stub.ts';
+import { runApp as newAppRun, readResult, makeFixture, psqlLog, cleanUp as newAppCleanUp } from './nieuwe-app-kit.ts';
 import { GIT_ENV } from '../support/git-env.ts';
 
 // Spec english-conversion-expand, deel G, PR 2 (the scripts): AC-19 every flag and subcommand reader gives the same result
@@ -248,20 +242,20 @@ describe(
   'english-conversion-expand/AC-19: feiten.mjs sections, pad, hoofdstuk and --alle',
   { timeout: 180_000 },
   () => {
-    const feiten = (args: string[]): Out => node(script('scripts/kit/feiten.mjs'), args);
+    const facts = (args: string[]): Out => node(script('scripts/kit/feiten.mjs'), args);
     const sections = KEYMAP['factsSubcommands']?.pairs.slice(2) ?? [];
-    const [pad, chapter] = [pair('factsSubcommands', 0), pair('factsSubcommands', 1)];
+    const [path, chapter] = [pair('factsSubcommands', 0), pair('factsSubcommands', 1)];
     const [allDutch, allEnglish] = pair('factsFlags', 0);
 
     test.each(sections)(
       'english-conversion-expand/AC-19: %s and %s print the same section, under the Dutch key (AC-35)',
       (dutch, english) => {
-        const control = feiten([dutch, '--json']);
+        const control = facts([dutch, '--json']);
         expect(control.status, control.stderr).toBe(0);
         expect(
           Object.keys(unsafeCast<object>(JSON.parse(control.stdout), 'feiten --json prints an object')),
         ).toStrictEqual([dutch]);
-        const result = feiten([english, '--json']);
+        const result = facts([english, '--json']);
         expect(result.status, result.stderr).toBe(0);
         expect(
           Object.keys(unsafeCast<object>(JSON.parse(result.stdout), 'feiten --json prints an object')),
@@ -271,54 +265,54 @@ describe(
     );
 
     test('english-conversion-expand/AC-19: pad and path print the same level of a path', () => {
-      const control = feiten([pad[0], CASES.feiten.path]);
+      const control = facts([path[0], CASES.feiten.path]);
       expect(control.status, control.stderr).toBe(0);
       expect(control.stdout).toContain(CASES.feiten.path);
-      expect(feiten([pad[1], CASES.feiten.path])).toStrictEqual(control);
+      expect(facts([path[1], CASES.feiten.path])).toStrictEqual(control);
     });
 
     test('english-conversion-expand/AC-19: hoofdstuk and chapter print the same chapter of the rulebook', () => {
-      const control = feiten([chapter[0], CASES.feiten.chapter]);
+      const control = facts([chapter[0], CASES.feiten.chapter]);
       expect(control.status, control.stderr).toBe(0);
       expect(control.stdout.length).toBeGreaterThan(0);
-      expect(feiten([chapter[1], CASES.feiten.chapter])).toStrictEqual(control);
+      expect(facts([chapter[1], CASES.feiten.chapter])).toStrictEqual(control);
     });
 
     test('english-conversion-expand/AC-19: --alle and --all give the same list', () => {
       const [phaseDutch, phaseEnglish] = pair('factsSubcommands', 7);
-      const control = feiten([phaseDutch, allDutch, '--json']);
+      const control = facts([phaseDutch, allDutch, '--json']);
       expect(control.status, control.stderr).toBe(0);
-      expect(feiten([phaseEnglish, allEnglish, '--json'])).toStrictEqual(control);
-      expect(feiten([phaseDutch, allEnglish, '--json'])).toStrictEqual(control);
+      expect(facts([phaseEnglish, allEnglish, '--json'])).toStrictEqual(control);
+      expect(facts([phaseDutch, allEnglish, '--json'])).toStrictEqual(control);
     });
 
     test('english-conversion-expand/AC-19: --alle and --all together count as the Dutch flag given twice (D23), which feiten accepts once', () => {
       const [phaseDutch] = pair('factsSubcommands', 7);
-      const control = feiten([phaseDutch, allDutch, '--json']);
+      const control = facts([phaseDutch, allDutch, '--json']);
       expect(control.status, control.stderr).toBe(0);
       for (const flags of [
         [allDutch, allEnglish],
         [allEnglish, allDutch],
       ]) {
-        const result = feiten([phaseDutch, ...flags, '--json']);
+        const result = facts([phaseDutch, ...flags, '--json']);
         expect(result.stderr).not.toContain('both given');
         expect(result).toStrictEqual(control);
       }
-      expect(feiten([phaseDutch, allDutch, allDutch, '--json'])).toStrictEqual(control);
+      expect(facts([phaseDutch, allDutch, allDutch, '--json'])).toStrictEqual(control);
     });
 
     test('english-conversion-expand/AC-19: an unknown section gets the Dutch usage error, and an English section next to it is not named', () => {
-      const control = feiten([CASES.feiten.unknownSection]);
+      const control = facts([CASES.feiten.unknownSection]);
       expect(control.status).toBe(2);
       expect(control.stderr).toContain(`: ${CASES.feiten.unknownSection}. `);
-      const result = feiten([chapter[0] === '' ? '' : pair('factsSubcommands', 7)[1], CASES.feiten.unknownSection]);
+      const result = facts([chapter[0] === '' ? '' : pair('factsSubcommands', 7)[1], CASES.feiten.unknownSection]);
       expect(result.status).toBe(2);
       expect(result.stderr).toBe(control.stderr);
     });
 
     test('english-conversion-expand/AC-19: the sections that are one word in both languages are unchanged', () => {
       for (const name of CASES.feiten.dutchSections) {
-        const result = feiten([name, '--json']);
+        const result = facts([name, '--json']);
         expect(
           Object.keys(unsafeCast<object>(JSON.parse(result.stdout), 'feiten --json prints an object')),
           name,
@@ -336,7 +330,7 @@ describe('english-conversion-expand/AC-19: meting.mjs --sessie and --pr-tabel', 
   const [tableDutch, tableEnglish] = pair('metricsFlags', 1);
 
   function withSessions() {
-    const f = metingFixture();
+    const f = measurementFixture();
     for (const name of CASES.meting.sessions) {
       const line = {
         t: '2026-10-15T10:00:00.000Z',
@@ -346,50 +340,50 @@ describe('english-conversion-expand/AC-19: meting.mjs --sessie and --pr-tabel', 
         b: 'x',
         k: `k-${name}`,
       };
-      writeFileSync(path.join(f.opslag, `${name}.jsonl`), `${JSON.stringify(line)}\n`);
+      writeFileSync(path.join(f.storage, `${name}.jsonl`), `${JSON.stringify(line)}\n`);
     }
     return f;
   }
   const names = (stdout: string): string[] =>
-    Object.keys(unsafeCast<{ sessies: object }>(JSON.parse(stdout), 'meting --json prints sessies').sessies);
+    Object.keys(unsafeCast<{ sessions: object }>(JSON.parse(stdout), 'meting --json prints sessies').sessions);
 
   test('english-conversion-expand/AC-19: --sessie and --session select the same session', () => {
     const f = withSessions();
-    const control = metingCli(f, ['--json', sessionDutch, CASES.meting.sessions[1] ?? '']);
+    const control = measurementCli(f, ['--json', sessionDutch, CASES.meting.sessions[1] ?? '']);
     expect(control.status, control.stderr).toBe(0);
     expect(names(control.stdout)).toStrictEqual([CASES.meting.sessions[1]]);
-    const result = metingCli(f, ['--json', sessionEnglish, CASES.meting.sessions[1] ?? '']);
+    const result = measurementCli(f, ['--json', sessionEnglish, CASES.meting.sessions[1] ?? '']);
     expect(result.stdout).toBe(control.stdout);
   });
 
   test('english-conversion-expand/AC-35: --sessie a --session b is a usage error naming both', () => {
     const f = withSessions();
-    const result = metingCli(f, ['--json', sessionDutch, 'a', sessionEnglish, 'b']);
+    const result = measurementCli(f, ['--json', sessionDutch, 'a', sessionEnglish, 'b']);
     expect(result.status).not.toBe(0);
     expect(result.stderr).toContain(bothGiven('meting.mjs', sessionDutch, sessionEnglish));
   });
 
   test('english-conversion-expand/AC-19: --pr-tabel and --pr-table print the same table, and both refuse a missing --branch alike', () => {
     const f = withSessions();
-    const noBranch = metingCli(f, [tableDutch]);
+    const noBranch = measurementCli(f, [tableDutch]);
     expect(noBranch.status).toBe(1);
     expect(noBranch.stderr).not.toBe('');
-    expect(metingCli(f, [tableEnglish]).stderr.replace(tableEnglish, tableDutch)).toBe(noBranch.stderr);
-    expect(metingCli(f, [tableEnglish]).status).toBe(1);
-    const control = metingCli(f, [tableDutch, '--branch', CASES.meting.branch, '--json']);
+    expect(measurementCli(f, [tableEnglish]).stderr.replace(tableEnglish, tableDutch)).toBe(noBranch.stderr);
+    expect(measurementCli(f, [tableEnglish]).status).toBe(1);
+    const control = measurementCli(f, [tableDutch, '--branch', CASES.meting.branch, '--json']);
     expect(control.status, control.stderr).toBe(0);
-    expect(metingCli(f, [tableEnglish, '--branch', CASES.meting.branch, '--json']).stdout).toBe(control.stdout);
+    expect(measurementCli(f, [tableEnglish, '--branch', CASES.meting.branch, '--json']).stdout).toBe(control.stdout);
   });
 
   test('english-conversion-expand/AC-19: --pr-tabel and --pr-table together behave as --pr-tabel given twice (D23)', () => {
     const f = withSessions();
-    const control = metingCli(f, [tableDutch, tableDutch, '--branch', CASES.meting.branch, '--json']);
+    const control = measurementCli(f, [tableDutch, tableDutch, '--branch', CASES.meting.branch, '--json']);
     expect(control.status, control.stderr).toBe(0);
     for (const flags of [
       [tableDutch, tableEnglish],
       [tableEnglish, tableDutch],
     ]) {
-      const result = metingCli(f, [...flags, '--branch', CASES.meting.branch, '--json']);
+      const result = measurementCli(f, [...flags, '--branch', CASES.meting.branch, '--json']);
       expect(result.stderr).not.toContain('both given');
       expect(result.status).toBe(control.status);
       expect(result.stdout).toBe(control.stdout);
@@ -398,9 +392,9 @@ describe('english-conversion-expand/AC-19: meting.mjs --sessie and --pr-tabel', 
 
   test('english-conversion-expand/AC-19: an unknown flag is ignored as before', () => {
     const f = withSessions();
-    const plain = metingCli(f, ['--json']);
+    const plain = measurementCli(f, ['--json']);
     expect(plain.status, plain.stderr).toBe(0);
-    expect(metingCli(f, ['--json', CASES.meting.unknownFlag]).stdout).toBe(plain.stdout);
+    expect(measurementCli(f, ['--json', CASES.meting.unknownFlag]).stdout).toBe(plain.stdout);
   });
 });
 
@@ -465,17 +459,17 @@ describe('english-conversion-expand/AC-19: gate-fast.mjs and check-new-resource.
 
   test('english-conversion-expand/AC-19: deelUitArgs reads --deel and --shard alike, a bad part as a null deel', () => {
     for (const name of ['checks', 'test-1', CASES.feiten.unknownSection]) {
-      const control = deelUitArgs([partDutch, name]);
-      expect(control?.naam, name).toBe(name);
-      expect(deelUitArgs([partEnglish, name]), name).toStrictEqual(control);
+      const control = partFromArgs([partDutch, name]);
+      expect(control?.name, name).toBe(name);
+      expect(partFromArgs([partEnglish, name]), name).toStrictEqual(control);
     }
-    expect(deelUitArgs([])).toBeNull();
-    expect(deelUitArgs([CASES.feiten.unknownSection])).toBeNull();
-    expect(deelUitArgs([`${partEnglish}=checks`])).toBeNull();
+    expect(partFromArgs([])).toBeNull();
+    expect(partFromArgs([CASES.feiten.unknownSection])).toBeNull();
+    expect(partFromArgs([`${partEnglish}=checks`])).toBeNull();
   });
 
   test('english-conversion-expand/AC-35: deelUitArgs refuses --deel and --shard together', () => {
-    expect(() => deelUitArgs([partDutch, 'checks', partEnglish, 'test-1'])).toThrow(
+    expect(() => partFromArgs([partDutch, 'checks', partEnglish, 'test-1'])).toThrow(
       bothGiven('gate-fast.mjs', partDutch, partEnglish),
     );
   });
@@ -596,7 +590,7 @@ describe(
       return { dir, first, second: git(dir, 'rev-parse', 'HEAD') };
     }
     const packet = (dir: string, args: string[]): string => {
-      const { rel } = maakPakket(args, dir);
+      const { rel } = makePackage(args, dir);
       return readFileSync(path.join(dir, rel), 'utf8');
     };
 
@@ -634,17 +628,17 @@ describe(
 
     test('english-conversion-expand/AC-35: the reviewpakket refuses a value flag under both names', () => {
       const { dir, first, second } = twoCommits();
-      expect(() => maakPakket([baseDutch, first, baseEnglish, second], dir)).toThrow(
+      expect(() => makePackage([baseDutch, first, baseEnglish, second], dir)).toThrow(
         bothGiven('reviewpakket.mjs', baseDutch, baseEnglish),
       );
-      expect(() => maakPakket([sinceDutch, first, sinceEnglish, second], dir)).toThrow(
+      expect(() => makePackage([sinceDutch, first, sinceEnglish, second], dir)).toThrow(
         bothGiven('reviewpakket.mjs', sinceDutch, sinceEnglish),
       );
     });
 
     test('english-conversion-expand/AC-19: an unknown option is refused with the Dutch message and the raw word', () => {
       const { dir } = twoCommits();
-      expect(() => maakPakket([CASES.reviewPacket.unknownFlag, 'x'], dir)).toThrow(CASES.reviewPacket.unknownFlag);
+      expect(() => makePackage([CASES.reviewPacket.unknownFlag, 'x'], dir)).toThrow(CASES.reviewPacket.unknownFlag);
       const control = node(script('scripts/kit/leespad.mjs'), ['--json', CASES.leespad.unknownFlag], { cwd: dir });
       expect(control.status, control.stderr).toBe(0);
     });
@@ -794,7 +788,7 @@ describe('english-conversion-expand/AC-19: pr-verify.mjs --zonder-werkmap', () =
 
   test('english-conversion-expand/AC-19: --zonder-werkmap and --without-worktree give the same arguments', () => {
     const control = argumentsFor([number, dutch], true);
-    expect(control).toStrictEqual({ number: Number(number), watch: false, zonderWerkmap: true });
+    expect(control).toStrictEqual({ number: Number(number), watch: false, withoutWorktree: true });
     expect(argumentsFor([number, english], true)).toStrictEqual(control);
     expect(argumentsFor([number, watch, english], true)).toStrictEqual(argumentsFor([number, watch, dutch], true));
     expect(argumentsFor([number, english, watch], true)).toStrictEqual(argumentsFor([number, dutch, watch], true));
@@ -829,17 +823,17 @@ describe('english-conversion-expand/AC-19: bijhalen.mjs volg and terug', () => {
   const { ref, keep } = CASES.sync;
 
   test('english-conversion-expand/AC-35: follow and back are stored as the Dutch stand volg and terug', () => {
-    expect(bijhalenArgumenten([followDutch, ref])).toStrictEqual({ stand: followDutch, ref });
-    expect(bijhalenArgumenten([followEnglish, ref])).toStrictEqual({ stand: followDutch, ref });
-    expect(bijhalenArgumenten([backDutch])).toStrictEqual({ stand: backDutch });
-    expect(bijhalenArgumenten([backEnglish])).toStrictEqual({ stand: backDutch });
-    expect(bijhalenArgumenten([keep])).toStrictEqual({ stand: keep });
+    expect(catchUpArgs([followDutch, ref])).toStrictEqual({ stand: followDutch, ref });
+    expect(catchUpArgs([followEnglish, ref])).toStrictEqual({ stand: followDutch, ref });
+    expect(catchUpArgs([backDutch])).toStrictEqual({ stand: backDutch });
+    expect(catchUpArgs([backEnglish])).toStrictEqual({ stand: backDutch });
+    expect(catchUpArgs([keep])).toStrictEqual({ stand: keep });
   });
 
   test('english-conversion-expand/AC-19: the usage errors of the English forms are those of the Dutch forms', () => {
     const message = (args: string[]): string => {
       try {
-        bijhalenArgumenten(args);
+        catchUpArgs(args);
       } catch (error) {
         return error instanceof Error ? error.message : String(error);
       }
@@ -869,33 +863,33 @@ describe('english-conversion-expand/AC-19: bijhalen.mjs volg and terug', () => {
 // --- AC-19, AC-35 and AC-36: pnpm-installeer.mjs --modus ----------------------------------------------------------------------------
 
 describe('english-conversion-expand/AC-36: pnpm-installeer.mjs --modus and its values', () => {
-  const [modusDutch, modusEnglish] = pair('pnpmInstallFlags', 0);
+  const [modeDutch, modeEnglish] = pair('pnpmInstallFlags', 0);
   const [worktreeDutch, worktreeEnglish] = pair('pnpmInstallValues', 0);
   const { other, invalid, cloud } = CASES.pnpmInstall;
 
   test('english-conversion-expand/AC-36: both values and both flag names give the same options', () => {
-    const control = leesArgumenten([modusDutch, worktreeDutch]);
-    expect(control).toStrictEqual({ modus: worktreeDutch, cloud: false });
-    expect(leesArgumenten([modusDutch, worktreeEnglish])).toStrictEqual(control);
-    expect(leesArgumenten([modusEnglish, worktreeDutch])).toStrictEqual(control);
-    expect(leesArgumenten([modusEnglish, worktreeEnglish])).toStrictEqual(control);
-    expect(leesArgumenten([modusEnglish, worktreeEnglish, cloud])).toStrictEqual({ modus: worktreeDutch, cloud: true });
+    const control = readArgs([modeDutch, worktreeDutch]);
+    expect(control).toStrictEqual({ mode: worktreeDutch, cloud: false });
+    expect(readArgs([modeDutch, worktreeEnglish])).toStrictEqual(control);
+    expect(readArgs([modeEnglish, worktreeDutch])).toStrictEqual(control);
+    expect(readArgs([modeEnglish, worktreeEnglish])).toStrictEqual(control);
+    expect(readArgs([modeEnglish, worktreeEnglish, cloud])).toStrictEqual({ mode: worktreeDutch, cloud: true });
   });
 
   test('english-conversion-expand/AC-19: the other mode and an invalid mode are read as before, under both flag names', () => {
-    expect(leesArgumenten([modusDutch, other])).toStrictEqual({ modus: other, cloud: false });
-    expect(leesArgumenten([modusEnglish, other])).toStrictEqual({ modus: other, cloud: false });
-    expect(leesArgumenten([modusDutch, invalid])).toBeNull();
-    expect(leesArgumenten([modusEnglish, invalid])).toBeNull();
-    expect(leesArgumenten([modusEnglish])).toBeNull();
+    expect(readArgs([modeDutch, other])).toStrictEqual({ mode: other, cloud: false });
+    expect(readArgs([modeEnglish, other])).toStrictEqual({ mode: other, cloud: false });
+    expect(readArgs([modeDutch, invalid])).toBeNull();
+    expect(readArgs([modeEnglish, invalid])).toBeNull();
+    expect(readArgs([modeEnglish])).toBeNull();
   });
 
   test('english-conversion-expand/AC-35: --modus a --mode b is a usage error naming both, with the usage exit code', () => {
-    const usage = node(script('scripts/kit/pnpm-installeer.mjs'), [modusDutch, invalid]);
+    const usage = node(script('scripts/kit/pnpm-installeer.mjs'), [modeDutch, invalid]);
     expect(usage.status).toBe(2);
-    const result = node(script('scripts/kit/pnpm-installeer.mjs'), [modusDutch, other, modusEnglish, other]);
+    const result = node(script('scripts/kit/pnpm-installeer.mjs'), [modeDutch, other, modeEnglish, other]);
     expect(result.status).toBe(usage.status);
-    expect(result.stderr).toContain(bothGiven('pnpm-installeer.mjs', modusDutch, modusEnglish));
+    expect(result.stderr).toContain(bothGiven('pnpm-installeer.mjs', modeDutch, modeEnglish));
   });
 });
 
@@ -907,44 +901,44 @@ describe('english-conversion-expand/AC-19: ontwerp-meten.mjs --naam and --uit', 
   const { source, name, out } = CASES.designMeasure;
 
   test('english-conversion-expand/AC-19: the English flags give the same options as the Dutch ones', () => {
-    const control = ontwerpArgs([nameDutch, name, outDutch, out, source]);
+    const control = designArgs([nameDutch, name, outDutch, out, source]);
     expect(control.ok).toBe(true);
-    expect(ontwerpArgs([nameEnglish, name, outEnglish, out, source])).toStrictEqual(control);
-    expect(ontwerpArgs([source, nameEnglish, name])).toStrictEqual(ontwerpArgs([source, nameDutch, name]));
+    expect(designArgs([nameEnglish, name, outEnglish, out, source])).toStrictEqual(control);
+    expect(designArgs([source, nameEnglish, name])).toStrictEqual(designArgs([source, nameDutch, name]));
   });
 
   test('english-conversion-expand/AC-35: the = form of the English names is accepted like the Dutch one', () => {
-    const control = ontwerpArgs([`${nameDutch}=${name}`, `${outDutch}=${out}`, source]);
+    const control = designArgs([`${nameDutch}=${name}`, `${outDutch}=${out}`, source]);
     expect(control.ok).toBe(true);
-    expect(ontwerpArgs([`${nameEnglish}=${name}`, `${outEnglish}=${out}`, source])).toStrictEqual(control);
+    expect(designArgs([`${nameEnglish}=${name}`, `${outEnglish}=${out}`, source])).toStrictEqual(control);
   });
 
   test('english-conversion-expand/AC-35: a value flag under both names is a usage error naming both', () => {
-    const result = ontwerpArgs([nameDutch, name, nameEnglish, name, source]);
+    const result = designArgs([nameDutch, name, nameEnglish, name, source]);
     expect(result.ok).toBe(false);
     expect(result).toMatchObject({
       ok: false,
       code: 2,
-      melding: bothGiven('ontwerp-meten.mjs', nameDutch, nameEnglish),
+      message: bothGiven('ontwerp-meten.mjs', nameDutch, nameEnglish),
     });
-    expect(ontwerpArgs([outDutch, out, outEnglish, out, nameEnglish, name, source])).toMatchObject({
+    expect(designArgs([outDutch, out, outEnglish, out, nameEnglish, name, source])).toMatchObject({
       ok: false,
       code: 2,
-      melding: bothGiven('ontwerp-meten.mjs', outDutch, outEnglish),
+      message: bothGiven('ontwerp-meten.mjs', outDutch, outEnglish),
     });
   });
 
   test('english-conversion-expand/AC-19: an unknown flag keeps the usage refusal', () => {
-    const control = ontwerpArgs([nameDutch, name, CASES.reviewPacket.unknownFlag, source]);
+    const control = designArgs([nameDutch, name, CASES.reviewPacket.unknownFlag, source]);
     expect(control.ok).toBe(false);
-    expect(ontwerpArgs([nameEnglish, name, CASES.reviewPacket.unknownFlag, source])).toStrictEqual(control);
+    expect(designArgs([nameEnglish, name, CASES.reviewPacket.unknownFlag, source])).toStrictEqual(control);
   });
 });
 
 // --- AC-19 and AC-35: nieuwe-app.mjs -----------------------------------------------------------------------------------------------------
 
 describe('english-conversion-expand/AC-19: nieuwe-app.mjs subcommands and flags', { timeout: 120_000 }, () => {
-  afterEach(nieuweAppOpruimen);
+  afterEach(newAppCleanUp);
   // CHANGED (old-app-route-removed, ADR 0133): the cases on connect and repo-settings and their flags left with those
   // subcommands; the pairs stay in the word table.
   const [portsDutch, portsEnglish] = pair('newAppSubcommands', 1);
@@ -954,53 +948,53 @@ describe('english-conversion-expand/AC-19: nieuwe-app.mjs subcommands and flags'
 
   /** What a result file says about the run, without the time and the head. */
   const summary = (fx: { repo: string }, command: string): unknown => {
-    const { commando, uitslag, dryRun, stappen } = leesResultaat(fx.repo, command);
+    const { commando, uitslag, dryRun, stappen } = readResult(fx.repo, command);
     return { commando, uitslag, dryRun, stappen };
   };
 
   test('english-conversion-expand/AC-35: ports then db-proof find .template/nieuwe-app-poorten.json, and write the Dutch result files', () => {
-    const control = maakFixture();
-    const dutch = nieuweAppDraai(control, [portsDutch], { env: free });
-    expect(dutch.status, dutch.uit).toBe(0);
-    const pg = leesResultaat(control.repo, portsDutch).gegevens?.['pg'];
-    expect(nieuweAppDraai(control, [proofDutch]).status).toBe(0);
-    const fx = maakFixture();
-    const result = nieuweAppDraai(fx, [portsEnglish], { env: free });
-    expect(result.status, result.uit).toBe(0);
+    const control = makeFixture();
+    const dutch = newAppRun(control, [portsDutch], { env: free });
+    expect(dutch.status, dutch.out).toBe(0);
+    const pg = readResult(control.repo, portsDutch).gegevens?.['pg'];
+    expect(newAppRun(control, [proofDutch]).status).toBe(0);
+    const fx = makeFixture();
+    const result = newAppRun(fx, [portsEnglish], { env: free });
+    expect(result.status, result.out).toBe(0);
     expect(existsSync(path.join(fx.repo, '.template', `nieuwe-app-${portsDutch}.json`))).toBe(true);
     expect(existsSync(path.join(fx.repo, '.template', `nieuwe-app-${portsEnglish}.json`))).toBe(false);
-    expect(leesResultaat(fx.repo, portsDutch).commando).toBe(portsDutch);
-    expect(leesResultaat(fx.repo, portsDutch).gegevens?.['pg']).toBe(pg);
-    const proof = nieuweAppDraai(fx, [proofEnglish]);
-    expect(proof.status, proof.uit).toBe(0);
-    expect(leesResultaat(fx.repo, proofDutch).commando).toBe(proofDutch);
+    expect(readResult(fx.repo, portsDutch).commando).toBe(portsDutch);
+    expect(readResult(fx.repo, portsDutch).gegevens?.['pg']).toBe(pg);
+    const proof = newAppRun(fx, [proofEnglish]);
+    expect(proof.status, proof.out).toBe(0);
+    expect(readResult(fx.repo, proofDutch).commando).toBe(proofDutch);
     expect(new Set(psqlLog(fx).map((line) => line.poort))).toStrictEqual(new Set([String(pg)]));
     expect(summary(fx, proofDutch)).toStrictEqual(summary(control, proofDutch));
   });
 
   test('english-conversion-expand/AC-19: --zichtbaarheid and --visibility refuse an invalid value alike', () => {
-    const fx = maakFixture();
-    const control = nieuweAppDraai(fx, ['preflight', visibilityDutch, CASES.newApp.visibility]);
+    const fx = makeFixture();
+    const control = newAppRun(fx, ['preflight', visibilityDutch, CASES.newApp.visibility]);
     expect(control.status).toBe(2);
     expect(control.stderr).toContain(`${CASES.newApp.visibility}: `);
-    const english = nieuweAppDraai(fx, ['preflight', visibilityEnglish, CASES.newApp.visibility]);
+    const english = newAppRun(fx, ['preflight', visibilityEnglish, CASES.newApp.visibility]);
     expect(english.status).toBe(2);
     expect(english.stderr).toContain(`${CASES.newApp.visibility}: `);
-    const equals = nieuweAppDraai(fx, ['preflight', `${visibilityEnglish}=${CASES.newApp.visibility}`]);
+    const equals = newAppRun(fx, ['preflight', `${visibilityEnglish}=${CASES.newApp.visibility}`]);
     expect(equals.status).toBe(2);
     expect(equals.stderr).toContain(`${CASES.newApp.visibility}: `);
   });
 
   test('english-conversion-expand/AC-35: a value flag under both names is a usage error naming both', () => {
-    const fx = maakFixture();
-    const visibility = nieuweAppDraai(fx, ['preflight', visibilityDutch, 'public', visibilityEnglish, 'private']);
+    const fx = makeFixture();
+    const visibility = newAppRun(fx, ['preflight', visibilityDutch, 'public', visibilityEnglish, 'private']);
     expect(visibility.status).toBe(2);
     expect(visibility.stderr).toContain(bothGiven('nieuwe-app.mjs', visibilityDutch, visibilityEnglish));
   });
 
   test('english-conversion-expand/AC-19: an unknown subcommand keeps the Dutch usage error', () => {
-    const fx = maakFixture();
-    const control = nieuweAppDraai(fx, [CASES.newApp.unknownSubcommand]);
+    const fx = makeFixture();
+    const control = newAppRun(fx, [CASES.newApp.unknownSubcommand]);
     expect(control.status).toBe(2);
     expect(control.stderr).toContain(portsDutch);
     expect(control.stderr).not.toContain(portsEnglish);
@@ -1076,26 +1070,26 @@ describe('english-conversion-expand/AC-19: nieuwe-app.mjs inlines the table pair
 });
 
 describe('english-conversion-expand/AC-19: github-ruleset.sh --zonder-codeql', () => {
-  afterEach(ruimGhStubOp);
+  afterEach(cleanGhStubUp);
   const [dutch, english] = pair('githubRulesetFlags', 0);
 
   test('english-conversion-expand/AC-19: --zonder-codeql and --without-codeql write the same ruleset and say the same', () => {
-    const control = draaiRulesetScript([CASES.ruleset.repo, dutch]);
+    const control = runRulesetScript([CASES.ruleset.repo, dutch]);
     expect(control.status, control.stderr).toBe(0);
     expect(control.payload).not.toBeNull();
-    const result = draaiRulesetScript([CASES.ruleset.repo, english]);
+    const result = runRulesetScript([CASES.ruleset.repo, english]);
     expect(result.status, result.stderr).toBe(0);
     expect(result.payload).toStrictEqual(control.payload);
     expect(result.stderr).toBe(control.stderr);
-    expect(result.aanroepen).toStrictEqual(control.aanroepen);
-    expect(draaiRulesetScript([CASES.ruleset.repo]).payload).not.toStrictEqual(control.payload);
+    expect(result.calls).toStrictEqual(control.calls);
+    expect(runRulesetScript([CASES.ruleset.repo]).payload).not.toStrictEqual(control.payload);
   });
 
   test('english-conversion-expand/AC-19: an unknown flag keeps the usage error, also next to the English flag', () => {
-    const control = draaiRulesetScript([CASES.ruleset.repo, CASES.ruleset.unknownFlag]);
+    const control = runRulesetScript([CASES.ruleset.repo, CASES.ruleset.unknownFlag]);
     expect(control.status).not.toBe(0);
-    expect(draaiRulesetScript([CASES.ruleset.repo, english, CASES.ruleset.unknownFlag])).toStrictEqual(
-      draaiRulesetScript([CASES.ruleset.repo, dutch, CASES.ruleset.unknownFlag]),
+    expect(runRulesetScript([CASES.ruleset.repo, english, CASES.ruleset.unknownFlag])).toStrictEqual(
+      runRulesetScript([CASES.ruleset.repo, dutch, CASES.ruleset.unknownFlag]),
     );
   });
 });
@@ -1270,17 +1264,17 @@ const RUNS: [Lang, Lang][] = [
   ['english', 'english'],
   ['dutch', 'english'],
 ];
-const FEITEN_CONCEPTS = ['factsFlags', 'factsSubcommands'].map((name) => {
+const FACTS_CONCEPTS = ['factsFlags', 'factsSubcommands'].map((name) => {
   const row = KEYMAP[name];
   if (row === undefined) throw new Error(`keymap.json has no ${name}`);
   return { pairs: row.pairs };
 });
-const copyOf = (text: string, lang: Lang): string => (lang === 'dutch' ? text : g2Copy(text, FEITEN_CONCEPTS));
+const copyOf = (text: string, lang: Lang): string => (lang === 'dutch' ? text : g2Copy(text, FACTS_CONCEPTS));
 const runName = ([base, head]: [Lang, Lang]): string => `${base} base and ${head} head`;
 
 interface CorpusExpectation {
-  files: Record<string, { aanroepen: unknown[]; zonder: unknown[] }>;
-  scenario: { secties: string[]; alle: boolean; zonder: string[] };
+  files: Record<string, { calls: unknown[]; without: unknown[] }>;
+  scenario: { sections: string[]; all: boolean; without: string[] };
   englishWords: string[];
   dutchWords: string[];
 }
@@ -1301,9 +1295,9 @@ describe('english-conversion-expand/AC-37: leespad-feiten reads the feiten calls
     'english-conversion-expand/AC-37: feitenAanroepen reads %s alike in Dutch and in the copy',
     (name) => {
       const expected = CORPUS.files[name];
-      const dutch = feitenAanroepen(read(`corpus/${name}`));
+      const dutch = factsCalls(read(`corpus/${name}`));
       expect(dutch).toStrictEqual(expected);
-      expect(feitenAanroepen(copyOf(read(`corpus/${name}`), 'english'))).toStrictEqual(dutch);
+      expect(factsCalls(copyOf(read(`corpus/${name}`), 'english'))).toStrictEqual(dutch);
     },
   );
 
@@ -1316,9 +1310,9 @@ describe('english-conversion-expand/AC-37: leespad-feiten reads the feiten calls
         (name: string): string | null =>
           files.includes(name) ? copyOf(read(`corpus/${name}`), lang) : null;
       const [base, head] = run;
-      expect(scenarioFeiten(files, reader('dutch'))).toStrictEqual(CORPUS.scenario);
-      expect(scenarioFeiten(files, reader(base)), runName(run)).toStrictEqual(CORPUS.scenario);
-      expect(scenarioFeiten(files, reader(head)), runName(run)).toStrictEqual(CORPUS.scenario);
+      expect(scenarioFacts(files, reader('dutch'))).toStrictEqual(CORPUS.scenario);
+      expect(scenarioFacts(files, reader(base)), runName(run)).toStrictEqual(CORPUS.scenario);
+      expect(scenarioFacts(files, reader(head)), runName(run)).toStrictEqual(CORPUS.scenario);
     },
   );
 });
@@ -1328,11 +1322,11 @@ describe(
   { timeout: 180_000 },
   () => {
     interface Placement {
-      scenarios: Record<string, { secties: string[]; alle: boolean }>;
+      scenarios: Record<string, { sections: string[]; all: boolean }>;
       files: Record<string, string>;
     }
-    const LEESPAD = unsafeCast<Placement>(json('leespad/expected.json'), 'leespad/expected.json shape');
-    const REAL_PATHS = Object.entries(LEESPAD.files);
+    const READ_PATH = unsafeCast<Placement>(json('leespad/expected.json'), 'leespad/expected.json shape');
+    const REAL_PATHS = Object.entries(READ_PATH.files);
 
     /** A repository whose origin/main holds the corpus in the base language and whose working tree holds it in the head language. */
     function corpusRepo(base: Lang, head: Lang): string {
@@ -1346,29 +1340,29 @@ describe(
       for (const [name, target] of REAL_PATHS) write(dir, target, copyOf(read(`leespad/${name}`), head));
       return dir;
     }
-    interface Feiten {
+    interface Facts {
       bytes: number | null;
-      secties: string[];
-      alle: boolean;
+      sections: string[];
+      all: boolean;
     }
     /** The `feiten` part of every scenario, for the head (the working tree) and for the base (origin/main). */
-    function feitenOf(dir: string): { head: Record<string, Feiten>; base: Record<string, Feiten> } {
+    function factsOr(dir: string): { head: Record<string, Facts>; base: Record<string, Facts> } {
       const result = node(script('scripts/kit/leespad.mjs'), ['--json'], { cwd: dir, timeout: 120_000 });
       expect(result.status, result.stderr).toBe(0);
       const data = unsafeCast<{
-        scenarios: Record<string, { feiten: Feiten }>;
-        basis: { scenarios?: Record<string, { feiten: Feiten }> };
+        scenarios: Record<string, { facts: Facts }>;
+        base: { scenarios?: Record<string, { facts: Facts }> };
       }>(JSON.parse(result.stdout), 'leespad --json shape');
-      const pick = (scenarios: Record<string, { feiten: Feiten }> | undefined): Record<string, Feiten> =>
-        Object.fromEntries(Object.entries(scenarios ?? {}).map(([name, { feiten }]) => [name, feiten]));
-      return { head: pick(data.scenarios), base: pick(data.basis.scenarios) };
+      const pick = (scenarios: Record<string, { facts: Facts }> | undefined): Record<string, Facts> =>
+        Object.fromEntries(Object.entries(scenarios ?? {}).map(([name, { facts }]) => [name, facts]));
+      return { head: pick(data.scenarios), base: pick(data.base.scenarios) };
     }
 
     test('english-conversion-expand/AC-37: Dutch base and Dutch head read the feiten calls and measure them (control)', () => {
-      const { head, base } = feitenOf(corpusRepo('dutch', 'dutch'));
-      for (const [scenario, expected] of Object.entries(LEESPAD.scenarios)) {
-        expect(head[scenario]?.secties, scenario).toStrictEqual(expected.secties);
-        expect(head[scenario]?.alle, scenario).toBe(expected.alle);
+      const { head, base } = factsOr(corpusRepo('dutch', 'dutch'));
+      for (const [scenario, expected] of Object.entries(READ_PATH.scenarios)) {
+        expect(head[scenario]?.sections, scenario).toStrictEqual(expected.sections);
+        expect(head[scenario]?.all, scenario).toBe(expected.all);
         expect(typeof head[scenario]?.bytes, `${scenario} bytes`).toBe('number');
         expect(base[scenario], scenario).toStrictEqual(head[scenario]);
       }
@@ -1377,8 +1371,8 @@ describe(
     test.each(RUNS.slice(1))(
       'english-conversion-expand/AC-37: the run %s base and %s head gives the result of Dutch against Dutch',
       (...run) => {
-        const control = feitenOf(corpusRepo('dutch', 'dutch'));
-        const result = feitenOf(corpusRepo(...run));
+        const control = factsOr(corpusRepo('dutch', 'dutch'));
+        const result = factsOr(corpusRepo(...run));
         expect(result.head, `${runName(run)}: head`).toStrictEqual(control.head);
         expect(result.base, `${runName(run)}: base`).toStrictEqual(control.base);
       },

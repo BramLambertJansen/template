@@ -2,7 +2,7 @@ import { spawnSync } from 'node:child_process';
 import { cpSync, mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { nieuwePaden } from '../rails/padtabel-kit';
+import { newPaths } from '../rails/padtabel-kit';
 import { GIT_ENV } from '../support/git-env.ts';
 
 export { GIT_ENV };
@@ -12,15 +12,15 @@ export { GIT_ENV };
 // real one (one row per line, so a git merge works row by row).
 export const ROOT = path.join(import.meta.dirname, '../..');
 
-export interface Uitslag {
+export interface Result {
   status: number | null;
   stdout: string;
   stderr: string;
 }
 
 /** Runs a command synchronously in `cwd`; the caller judges the result. */
-export function draai(cwd: string, [commando = '', ...args]: string[], env: Record<string, string> = {}): Uitslag {
-  const result = spawnSync(commando, args, {
+export function run(cwd: string, [command = '', ...args]: string[], env: Record<string, string> = {}): Result {
+  const result = spawnSync(command, args, {
     cwd,
     encoding: 'utf8',
     env: { ...process.env, ...GIT_ENV, CLAUDECODE: '', ...env },
@@ -31,50 +31,48 @@ export function draai(cwd: string, [commando = '', ...args]: string[], env: Reco
 
 /** Git in `cwd`; throws on an error and returns stdout (without trailing newline). */
 export function git(cwd: string, ...args: string[]): string {
-  const uit = draai(cwd, ['git', ...args]);
-  if (uit.status !== 0) throw new Error(`git ${args.join(' ')}: ${uit.stderr}`);
-  return uit.stdout.trim();
+  const out = run(cwd, ['git', ...args]);
+  if (out.status !== 0) throw new Error(`git ${args.join(' ')}: ${out.stderr}`);
+  return out.stdout.trim();
 }
 
-export function nieuweMap(prefix: string, dirs: string[]): string {
+export function newDir(prefix: string, dirs: string[]): string {
   const dir = mkdtempSync(path.join(tmpdir(), prefix));
   dirs.push(dir);
   return dir;
 }
 
-export function schrijf(dir: string, files: Record<string, string>) {
-  for (const [rel, inhoud] of Object.entries(files)) {
+export function write(dir: string, files: Record<string, string>) {
+  for (const [rel, content] of Object.entries(files)) {
     mkdirSync(path.dirname(path.join(dir, rel)), { recursive: true });
-    writeFileSync(path.join(dir, rel), inhoud);
+    writeFileSync(path.join(dir, rel), content);
   }
 }
 
 /** Copies `scripts/kit` and `rails/hooks/lib` to `dir`, so `node scripts/kit/<script>.mjs` runs there with its own imports. */
-export function kopieerKit(dir: string) {
+export function copyKit(dir: string) {
   for (const map of ['scripts/kit', 'rails/hooks/lib']) {
     mkdirSync(path.join(dir, map), { recursive: true });
     cpSync(path.join(ROOT, map), path.join(dir, map), { recursive: true });
   }
 }
 
-export const ONDERHOUD_REGEL = '  "onderhoud": { "repository": "BramLambertJansen/template" },\n';
+export const MAINTENANCE_LINE = '  "onderhoud": { "repository": "BramLambertJansen/template" },\n';
 
 /**
  * A gates.json in the new form, one row per line; `extraRij` comes after the first row (in the middle of `paden`),
  * `onderhoud` and `goedkeurders` are below it, far from the rows.
  */
-export function gatesTekst(extraRij?: string): string {
-  const rijen = Object.entries(nieuwePaden()).map(
-    ([glob, rij]) => `    ${JSON.stringify(glob)}: ${JSON.stringify(rij)}`,
-  );
-  const alle = extraRij === undefined ? rijen : [...rijen.slice(0, 1), `    ${extraRij}`, ...rijen.slice(1)];
+export function gatesText(extraRow?: string): string {
+  const rows = Object.entries(newPaths()).map(([glob, row]) => `    ${JSON.stringify(glob)}: ${JSON.stringify(row)}`);
+  const all = extraRow === undefined ? rows : [...rows.slice(0, 1), `    ${extraRow}`, ...rows.slice(1)];
   return [
     '{',
     '  "$comment": "template",',
     '  "paden": {',
-    alle.join(',\n'),
+    all.join(',\n'),
     '  },',
-    ONDERHOUD_REGEL.trimEnd(),
+    MAINTENANCE_LINE.trimEnd(),
     '  "merge": "niet-kritiek",',
     '  "testpaden": ["**/*.test.*", "test/**"],',
     '  "jsonGates": { "package.json": ["scripts"] },',

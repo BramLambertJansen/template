@@ -79,7 +79,7 @@ function kit({ command, role, branch = 'feat/x' }: Call): Found {
     committed: () => false,
     isDir: (rel: string) => rel === 'src',
     files: () => [],
-    netwerkvormen: [],
+    networkForms: [],
     mergeTrusted: true,
     kitTrusted: true,
   });
@@ -109,8 +109,8 @@ function kitFaults(row: HardCoreRow): string[] {
   return WORKERS.flatMap((index) => {
     const role = ROLES[index];
     const expected: KitVerdict = forRole(row.kit, index);
-    const found = kit({ command: row.commando, role, branch: row.branch });
-    const at = `${row.commando} | kit | ${roleName(role)}`;
+    const found = kit({ command: row.command, role, branch: row.branch });
+    const at = `${row.command} | kit | ${roleName(role)}`;
     const faults: string[] = [];
     if (found.verdict !== expected.verdict) faults.push(`${at}: ${found.verdict}, expected ${expected.verdict}`);
     if (expected.id !== undefined && !found.ids.some((id) => id === expected.id))
@@ -125,8 +125,8 @@ function appFaults(row: HardCoreRow): string[] {
   return WORKERS.flatMap((index) => {
     const role = ROLES[index];
     const expected: AppVerdict = forRole(row.app, index);
-    const found = app({ command: row.commando, role, branch: row.branch });
-    const at = `${row.commando} | app | ${roleName(role)}`;
+    const found = app({ command: row.command, role, branch: row.branch });
+    const at = `${row.command} | app | ${roleName(role)}`;
     const faults: string[] = [];
     if (found.verdict !== expected.verdict) faults.push(`${at}: ${found.verdict}, expected ${expected.verdict}`);
     if (expected.nr !== undefined && !hasNumber(found.reasons, expected.nr))
@@ -135,8 +135,8 @@ function appFaults(row: HardCoreRow): string[] {
   });
 }
 
-const label = (row: { readonly commando: string; readonly branch?: string }): string =>
-  row.branch === undefined ? row.commando : `${row.commando} (on ${row.branch})`;
+const label = (row: { readonly command: string; readonly branch?: string }): string =>
+  row.branch === undefined ? row.command : `${row.command} (on ${row.branch})`;
 
 const NAMED_ROWS = HARD_CORE.map((row) => [label(row), row] as const);
 
@@ -158,7 +158,7 @@ const allDeny = (row: HardCoreRow): boolean =>
   WORKERS.every((index) => forRole(row.kit, index).verdict === 'deny' && forRole(row.app, index).verdict === 'deny');
 
 function rowFaults(row: HardCoreRow, reasons: Table, texts: Table): string[] {
-  const at = row.commando;
+  const at = row.command;
   if (!allDeny(row)) {
     if (row.reason === undefined) return [`${at}: a difference without a reason`];
     return Object.hasOwn(reasons, row.reason) ? [] : [`${at}: unknown reason ${row.reason}`];
@@ -186,7 +186,7 @@ function listFaults(rows: readonly HardCoreRow[], reasons: Table, texts: Table):
 }
 
 const same: HardCoreRow = {
-  commando: 'a',
+  command: 'a',
   spec: 'guard-hard-core',
   category: 'main',
   kit: { verdict: 'deny', id: 'git-command' },
@@ -194,7 +194,7 @@ const same: HardCoreRow = {
   app: { verdict: 'deny', nr: '#7' },
 };
 const differing: HardCoreRow = {
-  commando: 'b',
+  command: 'b',
   spec: 'guard-hard-core',
   category: 'main',
   kit: { verdict: 'allow' },
@@ -203,7 +203,7 @@ const differing: HardCoreRow = {
 };
 const oneRole: HardCoreRow = {
   ...same,
-  commando: 'c',
+  command: 'c',
   app: [{ verdict: 'deny' }, { verdict: 'ask' }, { verdict: 'deny' }],
 };
 
@@ -227,7 +227,7 @@ describe('guard-hard-core/AC-2: a difference has its reason', () => {
 
   test('guard-hard-core/AC-2: a row with only deny and no text is a fault', () => {
     const bare: HardCoreRow = {
-      commando: 'a',
+      command: 'a',
       spec: 'guard-hard-core',
       category: 'main',
       kit: same.kit,
@@ -255,13 +255,13 @@ const DIFFERENT = ['### The differences that stay', '### What each guard refuses
 const WORK = ['### Ordinary work', '### Decisions'] as const;
 
 interface Named {
-  readonly commando: string;
+  readonly command: string;
   readonly spec: string;
 }
 
 function specFaults(rows: readonly Named[], specs: readonly string[], exists: (name: string) => boolean): string[] {
   return [
-    ...rows.filter((row) => !specs.includes(row.spec)).map((row) => `${row.commando}: unknown spec ${row.spec}`),
+    ...rows.filter((row) => !specs.includes(row.spec)).map((row) => `${row.command}: unknown spec ${row.spec}`),
     ...specs.filter((name) => !rows.some((row) => row.spec === name)).map((name) => `${name}: no row`),
     ...specs.filter((name) => !exists(name)).map((name) => `${name}: no file`),
   ];
@@ -278,7 +278,7 @@ describe('guard-hard-core/AC-3: the list is that of the spec', () => {
 
   test('guard-hard-core/AC-3: ORDINARY holds exactly the commands of "Ordinary work", each once', () => {
     expect(differences(ordinaryTable(spec, ...WORK), ORDINARY.filter(ofThisSpec).map(ordinaryLine))).toStrictEqual([]);
-    expect(new Set(ORDINARY.map((row) => row.commando)).size).toBe(ORDINARY.length);
+    expect(new Set(ORDINARY.map((row) => row.command)).size).toBe(ORDINARY.length);
   });
 
   test.each(CATEGORIES)('guard-hard-core/AC-3: the category %s has a row that both guards refuse', (category) => {
@@ -306,7 +306,7 @@ describe('guard-hard-core/AC-3: the list is that of the spec', () => {
   });
 
   test('guard-hard-core/AC-3: an unknown spec, a spec without a row and one without a file are faults', () => {
-    const rows = [{ commando: 'a', spec: 'other' }];
+    const rows = [{ command: 'a', spec: 'other' }];
     expect(specFaults(rows, ['one'], () => false)).toStrictEqual([
       'a: unknown spec other',
       'one: no row',
@@ -317,15 +317,15 @@ describe('guard-hard-core/AC-3: the list is that of the spec', () => {
 
 // ---------- AC-4 and AC-5: ordinary work ----------
 
-const ORDINARY_ROWS = ORDINARY.map((row) => [row.commando, row] as const);
+const ORDINARY_ROWS = ORDINARY.map((row) => [row.command, row] as const);
 const GUARDS = { kit, app } as const;
 
 function ordinaryFaults(row: OrdinaryRow, guard: 'kit' | 'app'): string[] {
   return ROLES.flatMap((role, index) => {
     const expected = row[guard][index];
-    const found = GUARDS[guard]({ command: row.commando, role }).verdict;
+    const found = GUARDS[guard]({ command: row.command, role }).verdict;
     if (found === expected) return [];
-    return [`${row.commando} | ${guard} | ${roleName(role)}: ${found}, expected ${String(expected)}`];
+    return [`${row.command} | ${guard} | ${roleName(role)}: ${found}, expected ${String(expected)}`];
   });
 }
 

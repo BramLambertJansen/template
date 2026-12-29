@@ -175,24 +175,24 @@ describe('english-conversion-tools/AC-18: single Dutch words of the frozen list'
 });
 
 describe('english-conversion-tools/AC-18: the words rule', () => {
-  const toets = [entry('Toets:')];
+  const check = [entry('Toets:')];
 
   test('english-conversion-tools/AC-18: a new Dutch word (deels) beside a listed Toets: is red', async () => {
     const source = 'export const T = /^Toets:\\s*(\\S+) \\(deels\\)/;\n';
-    const messages = (await load()).parserKeywordsViolations(repo(source, toets)).map((v) => v.message);
+    const messages = (await load()).parserKeywordsViolations(repo(source, check)).map((v) => v.message);
     expect(messages).toEqual([notListed('Toets:\\s*(\\S+) \\(deels\\)')]);
   });
 
   test('english-conversion-tools/AC-18: once deels is listed as well, the larger regex is covered', async () => {
     const source =
       "export const T = /^Toets:\\s*(\\S+) \\(deels\\)/;\nexport const U = (s) => s.startsWith('deels ');\n";
-    const violations = (await load()).parserKeywordsViolations(repo(source, [...toets, entry('deels ')]));
+    const violations = (await load()).parserKeywordsViolations(repo(source, [...check, entry('deels ')]));
     expect(violations).toEqual([]);
   });
 
   test('english-conversion-tools/AC-18: /^Toets:\\s*(\\S+)/ next to a listed Toets: stays covered', async () => {
     const source = 'export const T = /^Toets:\\s*(\\S+)/;\n';
-    expect((await load()).parserKeywordsViolations(repo(source, toets))).toEqual([]);
+    expect((await load()).parserKeywordsViolations(repo(source, check))).toEqual([]);
   });
 });
 

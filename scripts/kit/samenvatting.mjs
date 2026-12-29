@@ -2,9 +2,9 @@
 // text goes into the summary of the CI job, which shows on the PR; also when the job is red. Without that variable it does nothing.
 import { appendFileSync } from 'node:fs';
 
-/** @param {string} titel @param {readonly string[]} regels */
-export function naarSamenvatting(titel, regels) {
-  const bestand = process.env['GITHUB_STEP_SUMMARY'];
-  if (bestand === undefined || bestand === '' || regels.length === 0) return;
-  appendFileSync(bestand, `### ${titel}\n\n\`\`\`text\n${regels.join('\n')}\n\`\`\`\n\n`);
+/** @param {string} title @param {readonly string[]} lines */
+export function toSummary(title, lines) {
+  const file = process.env['GITHUB_STEP_SUMMARY'];
+  if (file === undefined || file === '' || lines.length === 0) return;
+  appendFileSync(file, `### ${title}\n\n\`\`\`text\n${lines.join('\n')}\n\`\`\`\n\n`);
 }

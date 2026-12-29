@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
 import { unsafeCast } from '../../src/core/shared/unsafe-cast.ts';
-import { prsUitGh } from '../../scripts/kit/meting-trend.mjs';
+import { prsFromGh } from '../../scripts/kit/meting-trend.mjs';
 
 // The red CI runs of a PR in the trend are those between its opening and its merge, not all runs of its branch name.
 
@@ -55,7 +55,7 @@ if (args[1].includes('/pulls?')) {
 `,
   );
   chmodSync(gh, 0o755);
-  const prs = prsUitGh({ gh, timeout: 10_000 }, () => 0);
+  const prs = prsFromGh({ gh, timeout: 10_000 }, () => 0);
   const calls = readFileSync(log, 'utf8')
     .split('\n')
     .filter(Boolean)
@@ -74,8 +74,8 @@ describe('red CI runs per PR in the trend', () => {
       reused: ['2026-12-04T09:00:00Z', '2026-12-04T10:00:00Z', '2026-12-20T09:00:00Z'],
     });
 
-    expect(prs?.find((p) => p.nummer === 19)?.ciRood).toBe(1);
-    expect(prs?.find((p) => p.nummer === 3)?.ciRood).toBe(2);
+    expect(prs?.find((p) => p.number === 19)?.ciRed).toBe(1);
+    expect(prs?.find((p) => p.number === 3)?.ciRed).toBe(2);
   });
 
   test('the runs of a PR are asked from its opening to its merge', () => {
@@ -98,7 +98,7 @@ describe('red CI runs per PR in the trend', () => {
 
     const { prs, runCalls } = trendFromGh(pulls, { b19: ['2026-12-20T09:00:00Z'] });
 
-    expect(prs?.find((p) => p.nummer === 19)?.ciRood).toBe('onbekend');
+    expect(prs?.find((p) => p.number === 19)?.ciRed).toBe('onbekend');
     expect(runCalls.map((query) => query.get('branch'))).not.toContain('b19');
     expect(runCalls).toHaveLength(19);
   });

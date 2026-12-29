@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterAll, assert, describe, expect, test } from 'vitest';
 import { z } from 'zod';
-import { snelleGates } from '../../scripts/kit/gate-fast.mjs';
+import { fastGates } from '../../scripts/kit/gate-fast.mjs';
 import { gates } from '../../scripts/kit/gates.mjs';
 
 // Spec brief-gate: `scripts/kit/brief-gate.mjs` (`pnpm check:brief`) ties every "Done when" line of the brief in the PR
@@ -507,8 +507,8 @@ describe('brief-gate/AC-10: registry and CI', () => {
       .object({ scripts: z.record(z.string(), z.string()) })
       .parse(JSON.parse(readFileSync(path.join(ROOT, 'package.json'), 'utf8'))).scripts;
     expect(scripts['check:brief']).toBe('node scripts/kit/brief-gate.mjs');
-    expect(gates.find((g) => g.script === 'check:brief')?.snel).toBe(true);
-    expect(snelleGates()).toContain('check:brief');
+    expect(gates.find((g) => g.script === 'check:brief')?.fast).toBe(true);
+    expect(fastGates()).toContain('check:brief');
     const ci = readFileSync(path.join(ROOT, '.github/workflows/ci.yml'), 'utf8');
     expect(ci).toMatch(/pnpm gate:fast[\s\S]{0,600}PR_BODY: \$\{\{ github\.event\.pull_request\.body \}\}/);
   });

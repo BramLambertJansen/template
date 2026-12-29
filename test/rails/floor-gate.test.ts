@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterAll, assert, describe, expect, test } from 'vitest';
 import { z } from 'zod';
-import { snelleGates } from '../../scripts/kit/gate-fast.mjs';
+import { fastGates } from '../../scripts/kit/gate-fast.mjs';
 import * as floor from '../../scripts/kit/floor.mjs';
 import { floorShape } from '../../scripts/kit/floor.mjs';
 import { gates } from '../../scripts/kit/gates.mjs';
@@ -425,8 +425,8 @@ describe('floor-gate/AC-8: a base with the first eight outcomes', () => {
 // AC-4: the registry, the package script, ci.yml and the CLI on a temporary git repo.
 describe('floor-gate/AC-4: gate registry, package script and ci.yml', () => {
   test('floor-gate/AC-4: check:floor is a fast gate and gate:fast runs it', () => {
-    expect(gates.find((g) => g.script === 'check:floor')?.snel).toBe(true);
-    expect(snelleGates()).toContain('check:floor');
+    expect(gates.find((g) => g.script === 'check:floor')?.fast).toBe(true);
+    expect(fastGates()).toContain('check:floor');
   });
 
   test('floor-gate/AC-4: package.json has a check:floor script that runs floor-gate.mjs', () => {
@@ -450,9 +450,9 @@ describe('floor-gate/AC-4: gate registry, package script and ci.yml', () => {
   });
 });
 
-const tijdelijk: string[] = [];
+const temporary: string[] = [];
 afterAll(() => {
-  for (const dir of tijdelijk) rmSync(dir, { recursive: true, force: true });
+  for (const dir of temporary) rmSync(dir, { recursive: true, force: true });
 });
 
 function git(root: string, ...args: string[]): void {
@@ -463,9 +463,9 @@ function git(root: string, ...args: string[]): void {
   expect(r.status, `git ${args.join(' ')}: ${r.stderr}`).toBe(0);
 }
 
-function schrijf(root: string, pad: string, tekst: string): void {
-  mkdirSync(path.dirname(path.join(root, pad)), { recursive: true });
-  writeFileSync(path.join(root, pad), tekst);
+function write(root: string, filePath: string, text: string): void {
+  mkdirSync(path.dirname(path.join(root, filePath)), { recursive: true });
+  writeFileSync(path.join(root, filePath), text);
 }
 
 const FLOOR_FILES = ['db/tests/a.sql', 'db/tests/b.sql'];
@@ -476,19 +476,19 @@ const floorJson = (auth: string[]) =>
 // text, null deletes the file) on top. Files of the list stay on disk, so only the list differs.
 function repo(opts: { base: string | null; head: string | null }): string {
   const root = mkdtempSync(path.join(tmpdir(), 'check-floor-'));
-  tijdelijk.push(root);
+  temporary.push(root);
   git(root, 'init', '-q', '-b', 'main');
-  for (const file of FLOOR_FILES) schrijf(root, file, 'select 1;\n');
-  schrijf(root, 'db/tests/security.sql', 'select 1;\n');
-  if (opts.base !== null) schrijf(root, '.kit/floor.json', opts.base);
-  schrijf(root, 'README.md', 'base\n');
+  for (const file of FLOOR_FILES) write(root, file, 'select 1;\n');
+  write(root, 'db/tests/security.sql', 'select 1;\n');
+  if (opts.base !== null) write(root, '.kit/floor.json', opts.base);
+  write(root, 'README.md', 'base\n');
   git(root, 'add', '-A');
   git(root, 'commit', '-q', '-m', 'base');
   git(root, 'update-ref', 'refs/remotes/origin/main', 'HEAD');
   git(root, 'switch', '-q', '-c', 'work');
   if (opts.head === null) rmSync(path.join(root, '.kit/floor.json'), { force: true });
-  else schrijf(root, '.kit/floor.json', opts.head);
-  schrijf(root, 'README.md', 'work\n');
+  else write(root, '.kit/floor.json', opts.head);
+  write(root, 'README.md', 'work\n');
   git(root, 'add', '-A');
   git(root, 'commit', '-q', '-m', 'work');
   return root;

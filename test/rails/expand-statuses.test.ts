@@ -3,18 +3,18 @@ import path from 'node:path';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import { unsafeCast } from '../../src/core/shared/unsafe-cast.ts';
 import { WORDS } from '../../rails/hooks/lib/bilingual.mjs';
-import { dekkingVanSpec, eigenaarStatus, specNamen, vervallenAcs } from '../../rails/hooks/lib/ac-dekking.mjs';
-import { specViolations as acToetsViolations } from '../../scripts/kit/ac-toets.mjs';
+import { coverageOfSpec, ownerStatus, specNames, lapsedAcs } from '../../rails/hooks/lib/ac-dekking.mjs';
+import { specViolations as acCheckViolations } from '../../scripts/kit/ac-toets.mjs';
 import { docsViolations } from '../../scripts/kit/check-docs.mjs';
 import { adrs, specs } from '../../scripts/kit/feiten-secties.mjs';
-import { adrOverzicht, specsOverzicht } from '../../scripts/kit/feiten-tekst.mjs';
-import { foutcodeStatusViolations } from '../../scripts/kit/foutcode-status.mjs';
+import { adrOverview, specsOverview } from '../../scripts/kit/feiten-tekst.mjs';
+import { errorCodeStatusViolations } from '../../scripts/kit/foutcode-status.mjs';
 import { g2Copy } from '../../scripts/kit/g2-copy.mjs';
 import { approveSkeleton } from '../../scripts/kit/check-new-resource.mjs';
-import { fase } from '../../scripts/kit/new-resource.mjs';
-import { specKoppenViolations } from '../../scripts/kit/spec-koppen.mjs';
-import { zonderPromptViolations } from '../../scripts/kit/zonder-prompt.mjs';
-import { git, maakRepo, ruimOp } from './repo-kit';
+import { phase } from '../../scripts/kit/new-resource.mjs';
+import { specHeadingsViolations } from '../../scripts/kit/spec-koppen.mjs';
+import { withoutPromptViolations } from '../../scripts/kit/zonder-prompt.mjs';
+import { git, makeGateRepo, cleanUpRepos } from './repo-kit';
 
 // Spec english-conversion-expand, deel C (statuses everywhere else): AC-8 every reader of a spec or ADR status accepts the
 // English word and gives the Dutch result; AC-9 the double run of check-docs and feiten specs on a g2Copy corpus. The Dutch
@@ -53,31 +53,31 @@ const keyed = (violations: readonly { key: string }[]): string[] => violations.m
 describe('english-conversion-expand/AC-8: ac-dekking', () => {
   test('english-conversion-expand/AC-8: eigenaarStatus reads an English spec status as its Dutch word', () => {
     for (const [english, dutch] of CASES.specStatus) {
-      expect(eigenaarStatus(specText(dutch)), `Dutch ${dutch}`).toBe(dutch);
-      expect(eigenaarStatus(specText(english)), `English ${english}`).toBe(dutch);
+      expect(ownerStatus(specText(dutch)), `Dutch ${dutch}`).toBe(dutch);
+      expect(ownerStatus(specText(english)), `English ${english}`).toBe(dutch);
     }
   });
 
   test('english-conversion-expand/AC-8: an unknown English status is no owner status, as an unknown Dutch one is not', () => {
-    expect(eigenaarStatus(specText(CASES.unknownDutchSpec))).toBeUndefined();
-    for (const unknown of CASES.unknownSpec) expect(eigenaarStatus(specText(unknown)), unknown).toBeUndefined();
+    expect(ownerStatus(specText(CASES.unknownDutchSpec))).toBeUndefined();
+    for (const unknown of CASES.unknownSpec) expect(ownerStatus(specText(unknown)), unknown).toBeUndefined();
   });
 
   test('english-conversion-expand/AC-8: dekkingVanSpec gives the same coverage for an English status', () => {
     const files = ['test/demo.test.ts'];
-    const boom = { bestanden: files, lees: (file: string) => (file === files[0] ? '// demo/AC-1\n' : null) };
+    const boom = { files: files, read: (file: string) => (file === files[0] ? '// demo/AC-1\n' : null) };
     for (const [english, dutch] of CASES.specStatus) {
-      const expected = dekkingVanSpec({ file: SPEC, text: specText(dutch) }, boom);
-      expect(dekkingVanSpec({ file: SPEC, text: specText(english) }, boom), english).toStrictEqual(expected);
+      const expected = coverageOfSpec({ file: SPEC, text: specText(dutch) }, boom);
+      expect(coverageOfSpec({ file: SPEC, text: specText(english) }, boom), english).toStrictEqual(expected);
     }
-    expect(dekkingVanSpec({ file: SPEC, text: specText('approved') }, boom).stand).toBe('gebouwd');
+    expect(coverageOfSpec({ file: SPEC, text: specText('approved') }, boom).stand).toBe('gebouwd');
   });
 
   test('english-conversion-expand/AC-8: an AC withdrawn by an ADR counts for an English accepted ADR only', () => {
     const text = fixture('spec-withdrawn-ac.md');
-    const eigen = specNamen(SPEC, text).eigen;
+    const own = specNames(SPEC, text).own;
     const withdrawn = (status: string) => [
-      ...vervallenAcs({ file: SPEC, text, eigen }, [SPEC, ADR], (file) => (file === ADR ? adrText(status) : text)),
+      ...lapsedAcs({ file: SPEC, text, own }, [SPEC, ADR], (file) => (file === ADR ? adrText(status) : text)),
     ];
     expect(withdrawn('geaccepteerd')).toStrictEqual(['AC-1']);
     expect(withdrawn('accepted')).toStrictEqual(['AC-1']);
@@ -112,7 +112,7 @@ describe('english-conversion-expand/AC-8: check-docs', () => {
     adrStatuses.forEach(([side, status], index) => {
       files[adrFile(index, side)] = adrText(status);
     });
-    const dir = maakRepo({ extraBestanden: files });
+    const dir = makeGateRepo({ extraFiles: files });
     kinds = new Map();
     for (const violation of await docsViolations(dir)) {
       if (!STATUS_KEY.test(violation.key)) continue;
@@ -129,7 +129,7 @@ describe('english-conversion-expand/AC-8: check-docs', () => {
     for (const unknown of [...CASES.unknownSpec, CASES.unknownDutchSpec])
       kinds.set(`spec unknown ${unknown}`, kinds.get(specFile('unknown', unknown)) ?? []);
   }, 120_000);
-  afterAll(ruimOp);
+  afterAll(cleanUpRepos);
 
   test('english-conversion-expand/AC-8: a spec with an English status gets the violations of its Dutch form', () => {
     for (const [english, dutch] of CASES.specStatus)
@@ -162,31 +162,34 @@ describe('english-conversion-expand/AC-8: check-docs', () => {
 describe('english-conversion-expand/AC-8: ac-toets and spec-koppen', () => {
   test('english-conversion-expand/AC-8: ac-toets gives the result of the Dutch status, a withdrawn spec needs no Toets', () => {
     for (const [english, dutch] of CASES.specStatus) {
-      const expected = acToetsViolations({ file: SPEC, nu: specText(dutch), toen: null }, new Set());
-      expect(acToetsViolations({ file: SPEC, nu: specText(english), toen: null }, new Set()), english).toStrictEqual(
-        expected,
-      );
+      const expected = acCheckViolations({ file: SPEC, now: specText(dutch), previous: null }, new Set());
+      expect(
+        acCheckViolations({ file: SPEC, now: specText(english), previous: null }, new Set()),
+        english,
+      ).toStrictEqual(expected);
     }
-    expect(acToetsViolations({ file: SPEC, nu: specText('withdrawn'), toen: null }, new Set())).toStrictEqual([]);
-    expect(acToetsViolations({ file: SPEC, nu: specText('approved'), toen: null }, new Set())).toHaveLength(1);
+    expect(acCheckViolations({ file: SPEC, now: specText('withdrawn'), previous: null }, new Set())).toStrictEqual([]);
+    expect(acCheckViolations({ file: SPEC, now: specText('approved'), previous: null }, new Set())).toHaveLength(1);
   });
 
   test('english-conversion-expand/AC-8: spec-koppen gives the result of the Dutch status, a withdrawn spec needs no headings', () => {
     for (const [english, dutch] of CASES.specStatus) {
-      const expected = specKoppenViolations({ file: SPEC, text: specText(dutch), oud: null });
-      expect(specKoppenViolations({ file: SPEC, text: specText(english), oud: null }), english).toStrictEqual(expected);
+      const expected = specHeadingsViolations({ file: SPEC, text: specText(dutch), old: null });
+      expect(specHeadingsViolations({ file: SPEC, text: specText(english), old: null }), english).toStrictEqual(
+        expected,
+      );
     }
-    expect(specKoppenViolations({ file: SPEC, text: specText('withdrawn'), oud: null })).toStrictEqual([]);
-    expect(specKoppenViolations({ file: SPEC, text: specText('approved'), oud: null }).length).toBeGreaterThan(0);
+    expect(specHeadingsViolations({ file: SPEC, text: specText('withdrawn'), old: null })).toStrictEqual([]);
+    expect(specHeadingsViolations({ file: SPEC, text: specText('approved'), old: null }).length).toBeGreaterThan(0);
   });
 });
 
 // --- feiten-secties and feiten-tekst (AC-8) -----------------------------------------------------------------------------
 
-function lezer(files: Record<string, string>) {
+function readerOf(files: Record<string, string>) {
   return {
-    lees: (file: string) => files[file] ?? null,
-    lijst: (map: string) =>
+    read: (file: string) => files[file] ?? null,
+    list: (map: string) =>
       Object.keys(files)
         .filter((file) => file.startsWith(`${map}/`) && !file.slice(map.length + 1).includes('/'))
         .map((file) => file.slice(map.length + 1)),
@@ -204,7 +207,7 @@ function adrList(lang: Lang) {
   const files = Object.fromEntries(
     statuses.map((pair, index) => [`${ADR_DIR}/${numbered(index)}-demo.md`, adrText(word(lang, pair))]),
   );
-  return adrs(lezer(files), ADR_DIR);
+  return adrs(readerOf(files), ADR_DIR);
 }
 
 /** The specs `feiten-secties` lists for the spec cases. */
@@ -215,35 +218,35 @@ function specList(lang: Lang) {
       specText(word(lang, pair)),
     ]),
   );
-  return specs(lezer(files), 'docs/template/specs');
+  return specs(readerOf(files), 'docs/template/specs');
 }
 
 interface SpecView {
-  lijst: { spec: string; status: string }[];
-  overig: string;
+  list: { spec: string; status: string }[];
+  rest: string;
 }
-const specView = (list: ReturnType<typeof specList>, alle: boolean): SpecView =>
-  unsafeCast<SpecView>(specsOverzicht(list, alle), 'a specs overview is a list when alle, else { lijst, overig }');
+const specView = (list: ReturnType<typeof specList>, all: boolean): SpecView =>
+  unsafeCast<SpecView>(specsOverview(list, all), 'a specs overview is a list when alle, else { lijst, overig }');
 
 describe('english-conversion-expand/AC-8: feiten', () => {
   test('english-conversion-expand/AC-8: feiten-secties lists an English ADR status as its Dutch word', () => {
     for (const [english, dutch] of CASES.adrStatus) {
-      const lijst = adrs(lezer({ [ADR]: adrText(english) }), ADR_DIR);
+      const list = adrs(readerOf({ [ADR]: adrText(english) }), ADR_DIR);
       expect(
-        lijst.map((adr) => adr.status),
+        list.map((adr) => adr.status),
         english,
       ).toStrictEqual([dutch]);
     }
-    expect(adrs(lezer({ [ADR]: adrText('accept') }), ADR_DIR).map((adr) => adr.status)).toStrictEqual(
-      adrs(lezer({ [ADR]: adrText(CASES.unknownDutchAdr) }), ADR_DIR).map((adr) => adr.status),
+    expect(adrs(readerOf({ [ADR]: adrText('accept') }), ADR_DIR).map((adr) => adr.status)).toStrictEqual(
+      adrs(readerOf({ [ADR]: adrText(CASES.unknownDutchAdr) }), ADR_DIR).map((adr) => adr.status),
     );
   });
 
   test('english-conversion-expand/AC-8: feiten-secties lists an English spec status as its Dutch word', () => {
     for (const [english, dutch] of CASES.specStatus) {
-      const lijst = specs(lezer({ [SPEC]: specText(english) }), 'docs/template/specs');
+      const list = specs(readerOf({ [SPEC]: specText(english) }), 'docs/template/specs');
       expect(
-        lijst.map((spec) => spec.status),
+        list.map((spec) => spec.status),
         english,
       ).toStrictEqual([dutch]);
     }
@@ -251,23 +254,23 @@ describe('english-conversion-expand/AC-8: feiten', () => {
 
   test('english-conversion-expand/AC-8: feiten-secties shows the raw word of an unknown English spec status', () => {
     const status = (raw: string) =>
-      specs(lezer({ [SPEC]: specText(raw) }), 'docs/template/specs').map((spec) => spec.status);
+      specs(readerOf({ [SPEC]: specText(raw) }), 'docs/template/specs').map((spec) => spec.status);
     expect(status('accept')).toStrictEqual(['accept']);
     expect(status(CASES.unknownDutchSpec)).toStrictEqual([CASES.unknownDutchSpec]);
   });
 
   test('english-conversion-expand/AC-8: feiten-tekst filters the ADR list of English statuses as the Dutch one', () => {
-    const [nl, en] = [adrOverzicht(adrList('dutch'), false), adrOverzicht(adrList('english'), false)];
-    expect(nl.lijst.length, 'the Dutch overview lists ADRs').toBeGreaterThan(0);
-    expect(nl.overig, 'the Dutch overview counts the older accepted ones').toContain('3 older geaccepteerd');
+    const [nl, en] = [adrOverview(adrList('dutch'), false), adrOverview(adrList('english'), false)];
+    expect(nl.list.length, 'the Dutch overview lists ADRs').toBeGreaterThan(0);
+    expect(nl.rest, 'the Dutch overview counts the older accepted ones').toContain('3 older geaccepteerd');
     expect(en).toStrictEqual(nl);
-    expect(adrOverzicht(adrList('english'), true)).toStrictEqual(adrOverzicht(adrList('dutch'), true));
-    expect(en.lijst.map((adr) => adr.status)).not.toContain('accepted');
+    expect(adrOverview(adrList('english'), true)).toStrictEqual(adrOverview(adrList('dutch'), true));
+    expect(en.list.map((adr) => adr.status)).not.toContain('accepted');
   });
 
   test('english-conversion-expand/AC-8: feiten-tekst filters the spec list of English statuses as the Dutch one', () => {
     const [nl, en] = [specView(specList('dutch'), false), specView(specList('english'), false)];
-    expect(nl.lijst.map((spec) => spec.status).sort(), 'the Dutch overview keeps the open specs').toStrictEqual([
+    expect(nl.list.map((spec) => spec.status).sort(), 'the Dutch overview keeps the open specs').toStrictEqual([
       'goedgekeurd',
       'voorstel',
     ]);
@@ -292,16 +295,18 @@ const statusLine = (text: string): string => /^status:.*$/m.exec(text)?.[0] ?? '
 
 describe('english-conversion-expand/AC-8: new-resource, foutcode-status and zonder-prompt', () => {
   test('english-conversion-expand/AC-8: new-resource builds from an approved spec and refuses a proposed one as before', () => {
-    expect(fase(specText('goedgekeurd'), 'demo')).toBe('bouw');
-    expect(fase(specText('approved'), 'demo')).toBe('bouw');
-    expect(message(() => fase(specText('proposed'), 'demo'))).toBe(message(() => fase(specText('voorstel'), 'demo')));
-    expect(message(() => fase(specText('proposed'), 'demo'))).toContain('is proposed');
-    expect(message(() => fase(specText('withdrawn'), 'demo'))).toBe(message(() => fase(specText('vervallen'), 'demo')));
+    expect(phase(specText('goedgekeurd'), 'demo')).toBe('bouw');
+    expect(phase(specText('approved'), 'demo')).toBe('bouw');
+    expect(message(() => phase(specText('proposed'), 'demo'))).toBe(message(() => phase(specText('voorstel'), 'demo')));
+    expect(message(() => phase(specText('proposed'), 'demo'))).toContain('is proposed');
+    expect(message(() => phase(specText('withdrawn'), 'demo'))).toBe(
+      message(() => phase(specText('vervallen'), 'demo')),
+    );
   });
 
   test('english-conversion-expand/AC-8: new-resource refuses an unknown English status as an unknown Dutch one', () => {
-    expect(message(() => fase(specText('accept'), 'demo'))).toContain("status 'accept'");
-    expect(message(() => fase(specText(CASES.unknownDutchSpec), 'demo'))).toContain(
+    expect(message(() => phase(specText('accept'), 'demo'))).toContain("status 'accept'");
+    expect(message(() => phase(specText(CASES.unknownDutchSpec), 'demo'))).toContain(
       `status '${CASES.unknownDutchSpec}'`,
     );
   });
@@ -320,7 +325,7 @@ describe('english-conversion-expand/AC-8: new-resource, foutcode-status and zond
   test('english-conversion-expand/AC-8: foutcode-status skips a withdrawn spec and checks an approved one', () => {
     const run = (status: string) => {
       const file = 'docs/specs/uploads.md';
-      return keyed(foutcodeStatusViolations([file], () => fixture('errors-spec.md').replace('{{status}}', status)));
+      return keyed(errorCodeStatusViolations([file], () => fixture('errors-spec.md').replace('{{status}}', status)));
     };
     for (const [english, dutch] of CASES.specStatus) expect(run(english), english).toStrictEqual(run(dutch));
     expect(run('withdrawn')).toStrictEqual([]);
@@ -335,7 +340,7 @@ describe('english-conversion-expand/AC-8: new-resource, foutcode-status and zond
     const adr = 'docs/template/adr/0030-demo.md';
     const run = (status: string) =>
       keyed(
-        zonderPromptViolations(['.claude/settings.json', adr], (file) =>
+        withoutPromptViolations(['.claude/settings.json', adr], (file) =>
           file === adr ? fixture('prompt-adr.md').replace('{{status}}', status) : settings,
         ),
       );
@@ -399,7 +404,7 @@ const canonicalKey = (key: string): string => key.replace(NEUTRAL_WORDS, (found)
 
 /** The check-docs keys of a temporary repository whose origin/main is the base tree and whose HEAD is the head tree. */
 async function checkDocsKeys(base: Record<string, string>, head: Record<string, string>): Promise<string[]> {
-  const dir = maakRepo({ extraBestanden: base });
+  const dir = makeGateRepo({ extraFiles: base });
   for (const [file, text] of Object.entries(head)) {
     mkdirSync(path.dirname(path.join(dir, file)), { recursive: true });
     writeFileSync(path.join(dir, file), text);
@@ -410,12 +415,12 @@ async function checkDocsKeys(base: Record<string, string>, head: Record<string, 
 }
 
 function featuresOf(files: Record<string, string>) {
-  const reader = lezer(files);
+  const reader = readerOf(files);
   return { specs: specs(reader, 'docs/template/specs'), adrs: adrs(reader, 'docs/template/adr') };
 }
 
 describe('english-conversion-expand/AC-9: double run', () => {
-  afterAll(ruimOp);
+  afterAll(cleanUpRepos);
 
   test('english-conversion-expand/AC-9: the status copy of the real trees changes status lines only', () => {
     const [dutch, english] = [realTree('dutch'), realTree('english')];

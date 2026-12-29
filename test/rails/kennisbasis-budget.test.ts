@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
 import { docsViolations } from '../../scripts/kit/check-docs.mjs';
-import { metingen } from '../../scripts/kit/leespad.mjs';
+import { measurements } from '../../scripts/kit/leespad.mjs';
 
 // compacte-kennisbasis-rails/AC-9 (ADR 0063 point 3): budget as a ratchet in `check-docs`, in bytes (1 KB = 1024):
 // AGENTS.md <= 100 lines and 9 KB. Framework.md 40 KB, a spec 10 KB and an ADR 6 KB are target values since ADR 0065
@@ -44,100 +44,98 @@ function repo(files: Record<string, string>): string {
 }
 
 /** A text of exactly `bytes` bytes (ASCII) in `regels` lines, each ended by a line break. */
-function tekst(bytes: number, regels = 1): string {
-  const per = Math.floor(bytes / regels);
-  const rest = bytes - per * regels;
-  return Array.from({ length: regels }, (_r, index) => `${'x'.repeat(per - 1 + (index === 0 ? rest : 0))}\n`).join('');
+function text(bytes: number, lines = 1): string {
+  const per = Math.floor(bytes / lines);
+  const rest = bytes - per * lines;
+  return Array.from({ length: lines }, (_r, index) => `${'x'.repeat(per - 1 + (index === 0 ? rest : 0))}\n`).join('');
 }
 
 /** The findings that `files` adds to an empty repo, for the file `file`. */
-async function budgetMeldingen(file: string, inhoud: string): Promise<{ key: string; message: string }[]> {
-  const meldingen = await docsViolations(repo({ [file]: inhoud }));
-  return meldingen.filter(({ key, message }) => key.includes(file) || message.includes(file));
+async function budgetMessages(file: string, content: string): Promise<{ key: string; message: string }[]> {
+  const messages = await docsViolations(repo({ [file]: content }));
+  return messages.filter(({ key, message }) => key.includes(file) || message.includes(file));
 }
 
 const KB = 1024;
 
 /** The largest unit of a kind in the reading-path metrics, for one file. */
-function gemeten(file: string, inhoud: string, soort: 'regelboek' | 'specs' | 'adrs'): unknown {
-  const uit: Record<string, { grootste: { waarde: number }[] }> = metingen([file], (p: string) =>
-    p === file ? inhoud : null,
+function measured(file: string, content: string, kind: 'regelboek' | 'specs' | 'adrs'): unknown {
+  const out: Record<string, { largest: { value: number }[] }> = measurements([file], (p: string) =>
+    p === file ? content : null,
   );
-  return uit[soort]?.grootste[0]?.waarde;
+  return out[kind]?.largest[0]?.value;
 }
 
-const SPEC_KOP = (naam: string): string => `---\nstatus: voorstel\nnamespace: ${naam}\n---\n\n`;
-const adrKop = (nr: string): string => `# ${nr} — Demo\n\nStatus: voorgesteld\n\n`;
+const SPEC_HEADING = (name: string): string => `---\nstatus: voorstel\nnamespace: ${name}\n---\n\n`;
+const adrHeading = (nr: string): string => `# ${nr} — Demo\n\nStatus: voorgesteld\n\n`;
 
 describe('compacte-kennisbasis-rails/AC-9: budgets in bytes (1 KB = 1024)', () => {
   test('compacte-kennisbasis-rails/AC-9 AGENTS.md at exactly 9 KB (9216 bytes) and 100 lines: green', async () => {
-    expect(await budgetMeldingen('AGENTS.md', tekst(9 * KB, 100))).toStrictEqual([]);
+    expect(await budgetMessages('AGENTS.md', text(9 * KB, 100))).toStrictEqual([]);
   });
 
   test('compacte-kennisbasis-rails/AC-9 AGENTS.md of 9 KB + 1 byte: red and the file is named', async () => {
-    const meldingen = await budgetMeldingen('AGENTS.md', tekst(9 * KB + 1, 100));
-    expect(meldingen).toHaveLength(1);
-    expect(meldingen[0]?.message).toContain('AGENTS.md');
+    const messages = await budgetMessages('AGENTS.md', text(9 * KB + 1, 100));
+    expect(messages).toHaveLength(1);
+    expect(messages[0]?.message).toContain('AGENTS.md');
   });
 
   test('compacte-kennisbasis-rails/AC-9 AGENTS.md with 101 lines (under 9 KB): red', async () => {
-    expect(await budgetMeldingen('AGENTS.md', tekst(2000, 101))).toHaveLength(1);
+    expect(await budgetMessages('AGENTS.md', text(2000, 101))).toHaveLength(1);
   });
 
   test('compacte-kennisbasis-rails/AC-9 AGENTS.md with 100 lines under 9 KB: green', async () => {
-    expect(await budgetMeldingen('AGENTS.md', tekst(2000, 100))).toStrictEqual([]);
+    expect(await budgetMessages('AGENTS.md', text(2000, 100))).toStrictEqual([]);
   });
 
   test('compacte-kennisbasis-rails/AC-9 AGENTS.md of 9100 bytes: green (the budget is 9216, not 9000)', async () => {
-    expect(await budgetMeldingen('AGENTS.md', tekst(9100, 100))).toStrictEqual([]);
+    expect(await budgetMessages('AGENTS.md', text(9100, 100))).toStrictEqual([]);
   });
 
   test('compacte-kennisbasis-rails/AC-9 docs/framework.md at exactly 40 KB (40960 bytes): green', async () => {
-    expect(await budgetMeldingen('docs/framework.md', tekst(40 * KB))).toStrictEqual([]);
+    expect(await budgetMessages('docs/framework.md', text(40 * KB))).toStrictEqual([]);
   });
 
   // Owner decision: the keys fit `compare()` and carry the value. Since ADR 0065 no key for the rulebook.
   test('compacte-kennisbasis-rails/AC-9 key form: docs:AGENTS.md:budget:<bytes> and docs:AGENTS.md:regels:<n>; none for the rulebook', async () => {
-    const groot = await docsViolations(
-      repo({ 'docs/framework.md': tekst(40 * KB + 7), 'AGENTS.md': tekst(9 * KB + 7) }),
-    );
-    expect(groot.map(({ key }) => key)).toContain(`docs:AGENTS.md:budget:${String(9 * KB + 7)}`);
-    expect(groot.map(({ key }) => key).filter((key) => key.includes('framework.md:budget'))).toStrictEqual([]);
-    const regels = await docsViolations(repo({ 'AGENTS.md': tekst(2000, 101) }));
-    expect(regels.map(({ key }) => key)).toContain('docs:AGENTS.md:regels:101');
+    const large = await docsViolations(repo({ 'docs/framework.md': text(40 * KB + 7), 'AGENTS.md': text(9 * KB + 7) }));
+    expect(large.map(({ key }) => key)).toContain(`docs:AGENTS.md:budget:${String(9 * KB + 7)}`);
+    expect(large.map(({ key }) => key).filter((key) => key.includes('framework.md:budget'))).toStrictEqual([]);
+    const lines = await docsViolations(repo({ 'AGENTS.md': text(2000, 101) }));
+    expect(lines.map(({ key }) => key)).toContain('docs:AGENTS.md:regels:101');
   });
 
   test('compacte-kennisbasis-rails/AC-9 docs/framework.md of 40 KB + 1 byte: no violation, but measured (ADR 0065)', async () => {
-    expect(await budgetMeldingen('docs/framework.md', tekst(40 * KB + 1))).toStrictEqual([]);
-    expect(gemeten('docs/framework.md', tekst(40 * KB + 1), 'regelboek')).toBe(40 * KB + 1);
+    expect(await budgetMessages('docs/framework.md', text(40 * KB + 1))).toStrictEqual([]);
+    expect(measured('docs/framework.md', text(40 * KB + 1), 'regelboek')).toBe(40 * KB + 1);
   });
 
   test('compacte-kennisbasis-rails/AC-9 a spec at exactly 10 KB (10240 bytes): green', async () => {
-    const kop = SPEC_KOP('groot');
-    expect(await budgetMeldingen('docs/specs/groot.md', kop + tekst(10 * KB - Buffer.byteLength(kop)))).toStrictEqual(
-      [],
-    );
+    const heading = SPEC_HEADING('groot');
+    expect(
+      await budgetMessages('docs/specs/groot.md', heading + text(10 * KB - Buffer.byteLength(heading))),
+    ).toStrictEqual([]);
   });
 
   test('compacte-kennisbasis-rails/AC-9 a spec of 10 KB + 1 byte: no violation, but measured (ADR 0065)', async () => {
-    const kop = SPEC_KOP('groot');
-    const inhoud = kop + tekst(10 * KB + 1 - Buffer.byteLength(kop));
-    expect(await budgetMeldingen('docs/specs/groot.md', inhoud)).toStrictEqual([]);
-    expect(gemeten('docs/specs/groot.md', inhoud, 'specs')).toBe(10 * KB + 1);
+    const heading = SPEC_HEADING('groot');
+    const content = heading + text(10 * KB + 1 - Buffer.byteLength(heading));
+    expect(await budgetMessages('docs/specs/groot.md', content)).toStrictEqual([]);
+    expect(measured('docs/specs/groot.md', content, 'specs')).toBe(10 * KB + 1);
   });
 
   test('compacte-kennisbasis-rails/AC-9 an ADR at exactly 6 KB (6144 bytes): green', async () => {
-    const kop = adrKop('0070');
-    expect(await budgetMeldingen('docs/adr/0070-groot.md', kop + tekst(6 * KB - Buffer.byteLength(kop)))).toStrictEqual(
-      [],
-    );
+    const heading = adrHeading('0070');
+    expect(
+      await budgetMessages('docs/adr/0070-groot.md', heading + text(6 * KB - Buffer.byteLength(heading))),
+    ).toStrictEqual([]);
   });
 
   test('compacte-kennisbasis-rails/AC-9 an ADR of 6 KB + 1 byte: no violation, but measured (ADR 0065)', async () => {
-    const kop = adrKop('0070');
-    const inhoud = kop + tekst(6 * KB + 1 - Buffer.byteLength(kop));
-    expect(await budgetMeldingen('docs/adr/0070-groot.md', inhoud)).toStrictEqual([]);
-    expect(gemeten('docs/adr/0070-groot.md', inhoud, 'adrs')).toBe(6 * KB + 1);
+    const heading = adrHeading('0070');
+    const content = heading + text(6 * KB + 1 - Buffer.byteLength(heading));
+    expect(await budgetMessages('docs/adr/0070-groot.md', content)).toStrictEqual([]);
+    expect(measured('docs/adr/0070-groot.md', content, 'adrs')).toBe(6 * KB + 1);
   });
 });
 
@@ -153,100 +151,100 @@ describe('compacte-kennisbasis-rails/AC-9: the ratchet is strict in two directio
   }
 
   const BASELINE = '.kit/baseline.json';
-  const OVER = tekst(40 * KB + 500);
-  const AGENTS_OVER = tekst(9 * KB + 500, 50);
+  const OVER = text(40 * KB + 500);
+  const AGENTS_OVER = text(9 * KB + 500, 50);
 
   /** A repo with `file` at `inhoud`, and a baseline that knows exactly what is then violated. */
-  function metBaseline(file = 'docs/framework.md', inhoud = OVER): string {
-    const root = repo({ [file]: inhoud });
+  function withBaseline(file = 'docs/framework.md', content = OVER): string {
+    const root = repo({ [file]: content });
     const update = ratchet(root, '--update');
     expect(update.status, update.stderr).toBe(0);
     return root;
   }
 
   /** Green and quiet: no violation, no resolved baseline entry. */
-  function groen(root: string) {
-    const uitslag = ratchet(root);
-    expect(uitslag.stderr).toBe('');
-    expect(uitslag.status).toBe(0);
+  function green(root: string) {
+    const result = ratchet(root);
+    expect(result.stderr).toBe('');
+    expect(result.status).toBe(0);
   }
 
   test('compacte-kennisbasis-rails/AC-9 an existing overrun in the baseline, unchanged: green', () => {
-    const root = metBaseline('AGENTS.md', tekst(9 * KB + 1, 50));
-    const uitslag = ratchet(root);
-    expect(uitslag.stderr).toBe('');
-    expect(uitslag.status).toBe(0);
+    const root = withBaseline('AGENTS.md', text(9 * KB + 1, 50));
+    const result = ratchet(root);
+    expect(result.stderr).toBe('');
+    expect(result.status).toBe(0);
   });
 
   test('compacte-kennisbasis-rails/AC-9 a rulebook over 40 KB without a baseline entry: green (metrics, ADR 0065)', () => {
-    const root = repo({ 'docs/framework.md': tekst(1000) });
+    const root = repo({ 'docs/framework.md': text(1000) });
     expect(ratchet(root, '--update').status).toBe(0);
     writeFileSync(path.join(root, 'docs/framework.md'), OVER);
-    groen(root);
+    green(root);
   });
 
   test('compacte-kennisbasis-rails/AC-9 growth of a rulebook over 40 KB by 1 byte: green (metrics, ADR 0065)', () => {
-    const root = metBaseline();
-    writeFileSync(path.join(root, 'docs/framework.md'), tekst(40 * KB + 501));
-    groen(root);
+    const root = withBaseline();
+    writeFileSync(path.join(root, 'docs/framework.md'), text(40 * KB + 501));
+    green(root);
   });
 
   test('compacte-kennisbasis-rails/AC-9 shrink of a rulebook over 40 KB by 1 byte: green without a baseline update (ADR 0065)', () => {
-    const root = metBaseline();
-    writeFileSync(path.join(root, 'docs/framework.md'), tekst(40 * KB + 499));
-    groen(root);
+    const root = withBaseline();
+    writeFileSync(path.join(root, 'docs/framework.md'), text(40 * KB + 499));
+    green(root);
   });
 
   test('compacte-kennisbasis-rails/AC-9 shrink of a rulebook to under 40 KB: green without a baseline update (ADR 0065)', () => {
-    const root = metBaseline();
-    writeFileSync(path.join(root, 'docs/framework.md'), tekst(1000));
-    groen(root);
+    const root = withBaseline();
+    writeFileSync(path.join(root, 'docs/framework.md'), text(1000));
+    green(root);
   });
 
   test('compacte-kennisbasis-rails/AC-9 shrink of an existing overrun of AGENTS.md without a baseline update: red', () => {
-    const root = metBaseline('AGENTS.md', AGENTS_OVER);
-    writeFileSync(path.join(root, 'AGENTS.md'), tekst(9 * KB + 499, 50));
+    const root = withBaseline('AGENTS.md', AGENTS_OVER);
+    writeFileSync(path.join(root, 'AGENTS.md'), text(9 * KB + 499, 50));
     expect(ratchet(root).status).toBe(1);
   });
 
   test('compacte-kennisbasis-rails/AC-9 an overly loose value in the baseline (the size of AGENTS.md raised): red', () => {
-    const root = metBaseline('AGENTS.md', AGENTS_OVER);
-    const bestand = path.join(root, BASELINE);
-    const ruim = readFileSync(bestand, 'utf8').replaceAll(String(9 * KB + 500), String(9 * KB + 5000));
-    expect(ruim).not.toBe(readFileSync(bestand, 'utf8'));
-    writeFileSync(bestand, ruim);
+    const root = withBaseline('AGENTS.md', AGENTS_OVER);
+    const file = path.join(root, BASELINE);
+    const clean = readFileSync(file, 'utf8').replaceAll(String(9 * KB + 500), String(9 * KB + 5000));
+    expect(clean).not.toBe(readFileSync(file, 'utf8'));
+    writeFileSync(file, clean);
     expect(ratchet(root).status).toBe(1);
   });
 
   // Since ADR 0065 an ADR has no budget entry: a move to the archive leaves the baseline alone.
   test('compacte-kennisbasis-rails/AC-9 an ADR over 6 KB moves byte-equal to archief/: green, no baseline entry', () => {
-    const groot = adrKop('0050') + tekst(7 * KB);
-    const root = repo({ 'docs/adr/0050-groot.md': groot });
+    const large = adrHeading('0050') + text(7 * KB);
+    const root = repo({ 'docs/adr/0050-groot.md': large });
     expect(ratchet(root, '--update').status).toBe(0);
     const baseline = readFileSync(path.join(root, BASELINE), 'utf8');
     expect(baseline).not.toContain('docs:adr:0050:budget');
     mkdirSync(path.join(root, 'docs/adr/archief'), { recursive: true });
     execFileSync('git', ['mv', 'docs/adr/0050-groot.md', 'docs/adr/archief/0050-groot.md'], { cwd: root });
-    const uitslag = ratchet(root);
-    expect(uitslag.stderr).toBe('');
-    expect(uitslag.status).toBe(0);
+    const result = ratchet(root);
+    expect(result.stderr).toBe('');
+    expect(result.status).toBe(0);
     expect(readFileSync(path.join(root, BASELINE), 'utf8')).toBe(baseline);
   });
 
   test('compacte-kennisbasis-rails/AC-9 an ADR over 6 KB only in archief/, not in the baseline: green (ADR 0065)', () => {
-    const root = repo({ 'docs/adr/0040-klein.md': `${adrKop('0040')}Kort.\n` });
+    const root = repo({ 'docs/adr/0040-klein.md': `${adrHeading('0040')}Kort.\n` });
     expect(ratchet(root, '--update').status).toBe(0);
     mkdirSync(path.join(root, 'docs/adr/archief'), { recursive: true });
-    writeFileSync(path.join(root, 'docs/adr/archief/0050-groot.md'), adrKop('0050') + tekst(7 * KB));
+    writeFileSync(path.join(root, 'docs/adr/archief/0050-groot.md'), adrHeading('0050') + text(7 * KB));
     execFileSync('git', ['add', '-A'], { cwd: root });
-    groen(root);
+    green(root);
   });
 
   test('compacte-kennisbasis-rails/AC-9 within all budgets and an empty baseline: green', () => {
-    const root = repo({ 'docs/framework.md': tekst(1000), 'AGENTS.md': tekst(1000, 50) });
+    const root = repo({ 'docs/framework.md': text(1000), 'AGENTS.md': text(1000, 50) });
     expect(ratchet(root, '--update').status).toBe(0);
-    const uitslag = ratchet(root);
-    expect(uitslag.stderr).toBe('');
-    expect(uitslag.status).toBe(0);
+    const result = ratchet(root);
+    expect(result.stderr).toBe('');
+    expect(result.status).toBe(0);
   });
 });

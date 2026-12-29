@@ -2,8 +2,8 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import ts from 'typescript';
 import { describe, expect, test } from 'vitest';
-import { eersteGoedkeurder } from '../../scripts/kit/codeowners.mjs';
-import { nieuw } from '../rails/padtabel-kit';
+import { firstApprover } from '../../scripts/kit/codeowners.mjs';
+import { fresh } from '../rails/padtabel-kit';
 
 // Spec signal-answers AC-9 (signalReasons, pure) and AC-10 (signalReasonsFrom, a fake GitHub API per endpoint, as in
 // pr-merge-vloer.test.ts). The functions do not exist yet: the module is loaded dynamically, so that a missing export fails
@@ -13,7 +13,7 @@ const REPO = 'BramLambertJansen/template';
 const HEAD = 'abcdef1234567890abcdef1234567890abcdef12';
 const OLDER = '1234567890abcdef1234567890abcdef12345678';
 const MAIN = 'b'.repeat(40);
-const APPROVER = eersteGoedkeurder(nieuw()) ?? 'owner';
+const APPROVER = firstApprover(fresh()) ?? 'owner';
 const b64 = (value: unknown) => Buffer.from(JSON.stringify(value)).toString('base64');
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
@@ -312,7 +312,7 @@ const READ_ERROR = 'the Signals answers or the reviews of the PR cannot be read:
 function world(body: unknown = CIRCUMVENTION, reviews: unknown = [review('APPROVED')]): World {
   return {
     [`repos/${REPO}/branches/main`]: { commit: { sha: MAIN } },
-    [`repos/${REPO}/contents/.claude/gates.json?ref=${MAIN}`]: { content: b64(nieuw()) },
+    [`repos/${REPO}/contents/.claude/gates.json?ref=${MAIN}`]: { content: b64(fresh()) },
     [`repos/${REPO}/pulls/7`]: { state: 'open', body },
     [`repos/${REPO}/pulls/7/reviews`]: reviews,
   };
@@ -335,7 +335,7 @@ function fakeApi(w: World, calls: string[] = []) {
 }
 
 const from = (w: World, packageText: string | null = PACKAGE, calls: string[] = []) =>
-  call('signalReasonsFrom', fakeApi(w, calls), { repo: REPO, nummer: 7, head: HEAD, packageText });
+  call('signalReasonsFrom', fakeApi(w, calls), { repo: REPO, number: 7, head: HEAD, packageText });
 
 describe('signal-answers/AC-10: signalReasonsFrom', () => {
   test('signal-answers/AC-10: answers and an approving review on the head give no reason', async () => {
@@ -418,7 +418,7 @@ describe('signal-answers/AC-10: signalReasonsFrom', () => {
 
   test('signal-answers/AC-10: no approver in gates.json gives only the unreadable reason', async () => {
     const w = world();
-    w[`repos/${REPO}/contents/.claude/gates.json?ref=${MAIN}`] = { content: b64({ ...nieuw(), goedkeurders: [] }) };
+    w[`repos/${REPO}/contents/.claude/gates.json?ref=${MAIN}`] = { content: b64({ ...fresh(), goedkeurders: [] }) };
 
     expect(await from(w)).toEqual([READ_ERROR]);
   });

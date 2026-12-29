@@ -1,7 +1,7 @@
 // The names and versions that are kept for the kit (R-DB-07, spec kit-names): what a migration makes, and the lines when an
 // app takes one of the kit or the kit takes one of an app. Pure: no git, no file but kit-names.json.
 import { readFileSync } from 'node:fs';
-import { upDeel } from './check-secdef.mjs';
+import { upPart } from './check-secdef.mjs';
 import { objectIn, shown } from './kit-card.mjs';
 import {
   depths,
@@ -229,10 +229,10 @@ function constraints(reading) {
 function pathFrom(code, i) {
   const token = code[i];
   const more = isChar(code[i + 1], ',');
-  const quoted = token?.soort === 'qname' ? /^"([A-Za-z_]\w*)"$/ : /^'([a-z_]\w*)'$/;
-  let schema = quoted.exec(token?.tekst ?? '')?.[1];
+  const quoted = token?.kind === 'qname' ? /^"([A-Za-z_]\w*)"$/ : /^'([a-z_]\w*)'$/;
+  let schema = quoted.exec(token?.text ?? '')?.[1];
   if (word(token) === 'default') schema = 'public';
-  else if (token?.soort === 'word') schema = nameAt(code, i)?.parts[0];
+  else if (token?.kind === 'word') schema = nameAt(code, i)?.parts[0];
   // Anything but a comma after the value makes it another value.
   if (i + 1 < code.length && !more) schema = undefined;
   const first = schema ?? UNKNOWN;
@@ -267,8 +267,8 @@ function pathAfter({ code, schema, onTable }) {
  * @returns {Made[]}
  */
 function madeNames(sql) {
-  const { tokens, fout } = lexPostgres(upDeel(sql));
-  if (fout !== null) return [];
+  const { tokens, error } = lexPostgres(upPart(sql));
+  if (error !== null) return [];
   let path = only('public');
   return readStatements(tokens).flatMap(({ code, line }) => {
     const reading = { code, ...path };
@@ -317,11 +317,11 @@ const remedy = (onMain, inPr) => (onMain ? 'it is on main already, so do not cha
 /**
  * One line per name.
  * @param {Side} side
- * @param {{ naam: string, sql: string }} migration
+ * @param {{ fileName: string, sql: string }} migration
  * @param {boolean} onMain
  * @returns {string[]}
  */
-function nameLines(side, { naam, sql }, onMain) {
+function nameLines(side, { fileName, sql }, onMain) {
   const rename = remedy(onMain, side === 'app' ? 'give yours another name' : 'put kit_ before the last part');
   const message = {
     prefix: `starts with kit_, and such names are kept for the kit; ${rename}`,
@@ -334,7 +334,7 @@ function nameLines(side, { naam, sql }, onMain) {
     const name = fullName(parts);
     if (fault === undefined || seen.has(name)) return [];
     seen.add(name);
-    return [`db/migrations/${shown(naam)}:${String(line)}: ${shown(name)} ${message[fault]} (R-DB-07)`];
+    return [`db/migrations/${shown(fileName)}:${String(line)}: ${shown(name)} ${message[fault]} (R-DB-07)`];
   });
 }
 
@@ -364,21 +364,21 @@ function kitVersion(version, taken) {
 /**
  * The line about the version of a file, if any; advice for the kit is added to `taken`.
  * @param {Side} side
- * @param {string} naam
+ * @param {string} fileName
  * @param {{ onMain: boolean, taken: string[] }} context
  * @returns {string[]}
  */
-function versionLines(side, naam, { onMain, taken }) {
-  const version = FILE_NAME.exec(naam)?.[1];
+function versionLines(side, fileName, { onMain, taken }) {
+  const version = FILE_NAME.exec(fileName)?.[1];
   if (version === undefined || Number(version.slice(12)) >= FIRST_OF_KIT === (side === 'kit')) return [];
-  const file = `db/migrations/${shown(naam)}`;
+  const file = `db/migrations/${shown(fileName)}`;
   if (side === 'app') {
     const rename = remedy(onMain, 'give your own migration a new timestamp (rename the file)');
     return [`${file}: the version ends in ${version.slice(12)}, and 60 to 99 is kept for the kit; ${rename} (R-DB-07)`];
   }
   const advised = kitVersion(version, taken);
   taken.push(advised);
-  const rename = remedy(onMain, `rename it to ${shown(`${advised}${naam.slice(14)}`)}`);
+  const rename = remedy(onMain, `rename it to ${shown(`${advised}${fileName.slice(14)}`)}`);
   return [
     `${file}: a migration of the kit has a version that ends in 60 to 99, so that no clock gives an app the same one; ${rename} (R-DB-07)`,
   ];
@@ -387,18 +387,18 @@ function versionLines(side, naam, { onMain, taken }) {
 /**
  * The lines per migration that has any, without the closing line for an app (that one belongs to `reservedVerdict`).
  * @param {Side} side
- * @param {readonly { naam: string, sql: string }[]} migrations the added migrations, `naam` without folder
+ * @param {readonly { fileName: string, sql: string }[]} migrations the added migrations, `naam` without folder
  * @param {Context} context
- * @returns {{ naam: string, lines: string[] }[]}
+ * @returns {{ fileName: string, lines: string[] }[]}
  */
 export function reservedLines(side, migrations, { onMain, versions }) {
   const taken = [...versions];
   // In version order, so that the advice of an earlier file counts as taken for a later one.
   return migrations
-    .toSorted((a, b) => (a.naam < b.naam ? -1 : 1))
+    .toSorted((a, b) => (a.fileName < b.fileName ? -1 : 1))
     .map((migration) => ({
-      naam: migration.naam,
-      lines: [...nameLines(side, migration, onMain), ...versionLines(side, migration.naam, { onMain, taken })],
+      fileName: migration.fileName,
+      lines: [...nameLines(side, migration, onMain), ...versionLines(side, migration.fileName, { onMain, taken })],
     }))
     .filter(({ lines }) => lines.length > 0);
 }

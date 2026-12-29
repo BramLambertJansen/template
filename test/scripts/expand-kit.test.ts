@@ -6,19 +6,19 @@ import path from 'node:path';
 import { afterAll, afterEach, describe, expect, test, vi } from 'vitest';
 import { unsafeCast } from '../../src/core/shared/unsafe-cast.ts';
 import { conceptOf } from '../../rails/hooks/lib/bilingual.mjs';
-import { opslagmap } from '../../rails/hooks/lib/meting.mjs';
-import { bewakingMeldingIn } from '../../scripts/kit/bewaking.mjs';
-import { krapEnBelast, weinigGeheugen } from '../../scripts/kit/geheugen.mjs';
-import { feitenAanroepen } from '../../scripts/kit/leespad-feiten.mjs';
-import { receptFouten } from '../../scripts/kit/check-schillen.mjs';
-import { maakEnvLocal } from '../../scripts/kit/nieuwe-app.mjs';
-import { bestandsplan, namen, plan } from '../../scripts/kit/new-resource.mjs';
-import { doelProbleem, normViolations } from '../../scripts/kit/normen.mjs';
+import { storageDir } from '../../rails/hooks/lib/meting.mjs';
+import { monitorMessageIn } from '../../scripts/kit/bewaking.mjs';
+import { tightAndLoaded, littleMemory } from '../../scripts/kit/geheugen.mjs';
+import { factsCalls } from '../../scripts/kit/leespad-feiten.mjs';
+import { recipeErrors } from '../../scripts/kit/check-schillen.mjs';
+import { makeEnvLocal } from '../../scripts/kit/nieuwe-app.mjs';
+import { filePlan, names, plan } from '../../scripts/kit/new-resource.mjs';
+import { targetProblem, normViolations } from '../../scripts/kit/normen.mjs';
 import { g2Copy } from '../../scripts/kit/g2-copy.mjs';
-import { receptRolhekViolations } from '../../scripts/kit/recept-rolhek.mjs';
-import { kaartRijen, receptRijen, receptenSectie } from '../../scripts/kit/recepten.mjs';
-import { fragmentFout, leesFragment, releaseSectie, releasesUit } from '../../scripts/kit/template-release.mjs';
-import { zonderPromptViolations } from '../../scripts/kit/zonder-prompt.mjs';
+import { recipeRoleGateViolations } from '../../scripts/kit/recept-rolhek.mjs';
+import { cardRows, recipeRows, recipesSection } from '../../scripts/kit/recepten.mjs';
+import { fragmentError, readFragment, releaseSection, releasesFrom } from '../../scripts/kit/template-release.mjs';
+import { withoutPromptViolations } from '../../scripts/kit/zonder-prompt.mjs';
 import { envPairs, envWithout } from '../support/env-pairs.ts';
 import { ruleId } from '../support/rule-ids.ts';
 
@@ -36,7 +36,7 @@ const escapeRegExp = (text: string): string => text.replace(/[.*+?^${}()|[\]\\]/
 
 // --- AC-26: normen ('geschrapt:' / 'dropped:') ---------------------------------------------------------------------------
 
-interface NormenFixture {
+interface NormsFixture {
   intro: string;
   bookBase: string;
   bookHead: string;
@@ -48,27 +48,27 @@ interface NormenFixture {
   goodReason: string;
   shortReason: string;
 }
-const NORMEN = unsafeCast<NormenFixture>(json('normen.json'), 'fixture normen.json has the shape of NormenFixture');
-const [DUTCH_WORD, ENGLISH_WORD] = NORMEN.words;
+const NORMS = unsafeCast<NormsFixture>(json('normen.json'), 'fixture normen.json has the shape of NormenFixture');
+const [DUTCH_WORD, ENGLISH_WORD] = NORMS.words;
 
 const list = (word: string, ...lines: string[]): string =>
-  NORMEN.intro + lines.map((line) => fill(line, { word })).join('');
-const WITHOUT_BYTES = { oud: {}, nieuw: {} };
+  NORMS.intro + lines.map((line) => fill(line, { word })).join('');
+const WITHOUT_BYTES = { old: {}, fresh: {} };
 const keys = (violations: { key: string }[]): string[] => violations.map(({ key }) => key).toSorted();
 
 /** One shrink-check run of `normen`: the rulebook before and after, and the list before and after. */
 function run(books: { base: string; head: string }, lists: { base: string; head: string }) {
   return normViolations({
-    boek: { oud: books.base, nieuw: books.head },
-    lijst: { oud: lists.base, nieuw: lists.head },
+    book: { old: books.base, fresh: books.head },
+    list: { old: lists.base, fresh: lists.head },
     bytes: WITHOUT_BYTES,
   });
 }
 
 describe('normen: the dropped keyword', () => {
-  const books = { base: NORMEN.bookBase, head: NORMEN.bookHead };
-  const baseLines = [NORMEN.dropLine];
-  const headLines = [NORMEN.dropLine, NORMEN.newLine];
+  const books = { base: NORMS.bookBase, head: NORMS.bookHead };
+  const baseLines = [NORMS.dropLine];
+  const headLines = [NORMS.dropLine, NORMS.newLine];
 
   test.each([
     ['Dutch base and Dutch head', DUTCH_WORD, DUTCH_WORD],
@@ -87,37 +87,37 @@ describe('normen: the dropped keyword', () => {
     'english-conversion-expand/AC-26: a line that vanished from the list gives the same keys in the run %s',
     (_run, baseWord, headWord) => {
       const expected = keys(
-        run(books, { base: list(DUTCH_WORD, ...headLines), head: list(DUTCH_WORD, NORMEN.newLine) }),
+        run(books, { base: list(DUTCH_WORD, ...headLines), head: list(DUTCH_WORD, NORMS.newLine) }),
       );
       expect(expected.some((key) => key.includes(':weg:'))).toBe(true);
-      const actual = keys(run(books, { base: list(baseWord, ...headLines), head: list(headWord, NORMEN.newLine) }));
+      const actual = keys(run(books, { base: list(baseWord, ...headLines), head: list(headWord, NORMS.newLine) }));
       expect(actual).toStrictEqual(expected);
     },
   );
 
   test('english-conversion-expand/AC-26: dropped: with a reason of at least three words is a valid target', () => {
-    const stand = { gedefinieerd: new Set<string>(), keten: new Map<string, string>() };
-    expect(doelProbleem(`${ENGLISH_WORD} ${NORMEN.goodReason}`, stand)).toBeNull();
-    expect(doelProbleem(`${DUTCH_WORD} ${NORMEN.goodReason}`, stand)).toBeNull();
+    const stand = { defined: new Set<string>(), chain: new Map<string, string>() };
+    expect(targetProblem(`${ENGLISH_WORD} ${NORMS.goodReason}`, stand)).toBeNull();
+    expect(targetProblem(`${DUTCH_WORD} ${NORMS.goodReason}`, stand)).toBeNull();
   });
 
   test('english-conversion-expand/AC-26: dropped: with a short reason is refused like the Dutch form', () => {
-    const stand = { gedefinieerd: new Set<string>(), keten: new Map<string, string>() };
-    const dutch = doelProbleem(`${DUTCH_WORD} ${NORMEN.shortReason}`, stand);
+    const stand = { defined: new Set<string>(), chain: new Map<string, string>() };
+    const dutch = targetProblem(`${DUTCH_WORD} ${NORMS.shortReason}`, stand);
     expect(dutch).not.toBeNull();
-    expect(doelProbleem(`${ENGLISH_WORD} ${NORMEN.shortReason}`, stand)).toBe(dutch);
+    expect(targetProblem(`${ENGLISH_WORD} ${NORMS.shortReason}`, stand)).toBe(dutch);
   });
 
   test('english-conversion-expand/AC-26: a short dropped: reason is red in the whole list, with the Dutch keys', () => {
-    const lines = [NORMEN.shortLine, NORMEN.newLine];
-    const dutch = run(books, { base: NORMEN.intro, head: list(DUTCH_WORD, ...lines) });
-    const english = run(books, { base: NORMEN.intro, head: list(ENGLISH_WORD, ...lines) });
+    const lines = [NORMS.shortLine, NORMS.newLine];
+    const dutch = run(books, { base: NORMS.intro, head: list(DUTCH_WORD, ...lines) });
+    const english = run(books, { base: NORMS.intro, head: list(ENGLISH_WORD, ...lines) });
     expect(dutch.length).toBeGreaterThan(0);
     expect(english.map(({ message }) => message)).toStrictEqual(dutch.map(({ message }) => message));
   });
 
-  test.each(NORMEN.unknownWords)('english-conversion-expand/AC-26: the unknown keyword %s is refused', (word) => {
-    const violations = run(books, { base: NORMEN.intro, head: list(word, ...headLines) });
+  test.each(NORMS.unknownWords)('english-conversion-expand/AC-26: the unknown keyword %s is refused', (word) => {
+    const violations = run(books, { base: NORMS.intro, head: list(word, ...headLines) });
     expect(violations.some(({ key }) => key.includes(':doel:'))).toBe(true);
   });
 });
@@ -154,28 +154,28 @@ describe('template-release: English fragment words', () => {
     (dutchKind, englishKind) => {
       const dutch = fragment(DUTCH_KEY, dutchKind, DUTCH_UPDATE);
       const english = fragment(ENGLISH_KEY, englishKind, ENGLISH_UPDATE);
-      expect(fragmentFout(RELEASE.fragmentName, dutch)).toBeNull();
-      expect(fragmentFout(RELEASE.fragmentName, english)).toBeNull();
-      expect(leesFragment(english)).toStrictEqual(leesFragment(dutch));
-      const release = { versie: '1.2.0', datum: '2026-01-02' };
-      expect(releaseSectie(release, [{ naam: RELEASE.fragmentName, fragment: leesFragment(english) }])).toBe(
-        releaseSectie(release, [{ naam: RELEASE.fragmentName, fragment: leesFragment(dutch) }]),
+      expect(fragmentError(RELEASE.fragmentName, dutch)).toBeNull();
+      expect(fragmentError(RELEASE.fragmentName, english)).toBeNull();
+      expect(readFragment(english)).toStrictEqual(readFragment(dutch));
+      const release = { version: '1.2.0', date: '2026-01-02' };
+      expect(releaseSection(release, [{ name: RELEASE.fragmentName, fragment: readFragment(english) }])).toBe(
+        releaseSection(release, [{ name: RELEASE.fragmentName, fragment: readFragment(dutch) }]),
       );
     },
   );
 
   test('english-conversion-expand/AC-26: the Dutch key with an English kind and the English key with a Dutch kind are read on their own', () => {
     const [dutchKind, englishKind] = RELEASE.kinds[2] ?? ['', ''];
-    const expected = leesFragment(fragment(DUTCH_KEY, dutchKind, DUTCH_UPDATE));
-    expect(fragmentFout(RELEASE.fragmentName, fragment(ENGLISH_KEY, dutchKind, ENGLISH_UPDATE))).toBeNull();
-    expect(leesFragment(fragment(ENGLISH_KEY, dutchKind, ENGLISH_UPDATE))).toStrictEqual(expected);
-    expect(fragmentFout(RELEASE.fragmentName, fragment(DUTCH_KEY, englishKind, DUTCH_UPDATE))).toBeNull();
-    expect(leesFragment(fragment(DUTCH_KEY, englishKind, DUTCH_UPDATE))).toStrictEqual(expected);
+    const expected = readFragment(fragment(DUTCH_KEY, dutchKind, DUTCH_UPDATE));
+    expect(fragmentError(RELEASE.fragmentName, fragment(ENGLISH_KEY, dutchKind, ENGLISH_UPDATE))).toBeNull();
+    expect(readFragment(fragment(ENGLISH_KEY, dutchKind, ENGLISH_UPDATE))).toStrictEqual(expected);
+    expect(fragmentError(RELEASE.fragmentName, fragment(DUTCH_KEY, englishKind, DUTCH_UPDATE))).toBeNull();
+    expect(readFragment(fragment(DUTCH_KEY, englishKind, DUTCH_UPDATE))).toStrictEqual(expected);
   });
 
   test.each(RELEASE.unknownKinds)('english-conversion-expand/AC-26: the unknown kind "%s" is refused', (kind) => {
-    const dutch = fragmentFout(RELEASE.fragmentName, fragment(DUTCH_KEY, kind, DUTCH_UPDATE));
-    const english = fragmentFout(RELEASE.fragmentName, fragment(ENGLISH_KEY, kind, ENGLISH_UPDATE));
+    const dutch = fragmentError(RELEASE.fragmentName, fragment(DUTCH_KEY, kind, DUTCH_UPDATE));
+    const english = fragmentError(RELEASE.fragmentName, fragment(ENGLISH_KEY, kind, ENGLISH_UPDATE));
     expect(english).not.toBeNull();
     expect(english).toBe(dutch);
   });
@@ -185,16 +185,16 @@ describe('template-release: English fragment words', () => {
     (heading) => {
       // The Dutch key keeps this negative independent of the `kind:` reader: only the heading is under test.
       const [dutchKind] = RELEASE.kinds[2] ?? ['', ''];
-      const refused = fragmentFout(RELEASE.fragmentName, fragment(DUTCH_KEY, dutchKind, heading));
+      const refused = fragmentError(RELEASE.fragmentName, fragment(DUTCH_KEY, dutchKind, heading));
       expect(refused).toContain('is not allowed');
       expect(refused).toContain(heading);
     },
   );
 
   test('english-conversion-expand/AC-26: ### When updating gives the same release notes as the Dutch heading', () => {
-    const dutch = releasesUit(fill(RELEASE.changelog, { update: DUTCH_UPDATE }));
-    const english = releasesUit(fill(RELEASE.changelog, { update: ENGLISH_UPDATE }));
-    expect(dutch[0]?.notities.length).toBeGreaterThan(0);
+    const dutch = releasesFrom(fill(RELEASE.changelog, { update: DUTCH_UPDATE }));
+    const english = releasesFrom(fill(RELEASE.changelog, { update: ENGLISH_UPDATE }));
+    expect(dutch[0]?.notes.length).toBeGreaterThan(0);
     expect(english).toStrictEqual(dutch);
   });
 
@@ -202,9 +202,9 @@ describe('template-release: English fragment words', () => {
     const [, englishKind] = RELEASE.kinds[2] ?? ['', ''];
     const bare = (key: string, kind: string, update: string): string =>
       fragment(key, kind, update).replace(/\n- Draai het opnieuw\.\n$/, '\n');
-    const dutch = fragmentFout(RELEASE.fragmentName, bare(DUTCH_KEY, 'opgelost', DUTCH_UPDATE));
+    const dutch = fragmentError(RELEASE.fragmentName, bare(DUTCH_KEY, 'opgelost', DUTCH_UPDATE));
     expect(dutch).not.toBeNull();
-    const english = fragmentFout(RELEASE.fragmentName, bare(ENGLISH_KEY, englishKind, ENGLISH_UPDATE));
+    const english = fragmentError(RELEASE.fragmentName, bare(ENGLISH_KEY, englishKind, ENGLISH_UPDATE));
     expect(english).toContain('without a list item');
   });
 
@@ -215,7 +215,7 @@ describe('template-release: English fragment words', () => {
     'english-conversion-expand/AC-26: both update headings in one fragment give the exact D23 message (%s)',
     (_order, first, second) => {
       const both = fill(RELEASE.bothUpdatesFragment, { first, second });
-      expect(fragmentFout(RELEASE.fragmentName, both)).toBe(RELEASE.bothUpdatesMessage);
+      expect(fragmentError(RELEASE.fragmentName, both)).toBe(RELEASE.bothUpdatesMessage);
     },
   );
 
@@ -225,7 +225,7 @@ describe('template-release: English fragment words', () => {
   ])(
     'english-conversion-expand/AC-26: both front-matter keys in one fragment give the exact D23 message (%s)',
     (_order, index) => {
-      expect(fragmentFout(RELEASE.fragmentName, RELEASE.bothKeysFragments[index] ?? '')).toBe(RELEASE.bothKeysMessage);
+      expect(fragmentError(RELEASE.fragmentName, RELEASE.bothKeysFragments[index] ?? '')).toBe(RELEASE.bothKeysMessage);
     },
   );
 
@@ -236,7 +236,7 @@ describe('template-release: English fragment words', () => {
     'english-conversion-expand/AC-26: a release section with both update headings throws the exact D23 message (%s)',
     (_order, first, second) => {
       const changelog = fill(RELEASE.bothChangelog, { first, second });
-      expect(() => releasesUit(changelog)).toThrow(new RegExp(`^${escapeRegExp(RELEASE.bothChangelogMessage)}$`));
+      expect(() => releasesFrom(changelog)).toThrow(new RegExp(`^${escapeRegExp(RELEASE.bothChangelogMessage)}$`));
     },
   );
 });
@@ -291,8 +291,8 @@ function resourceRoot(spec: string | null): string {
   return root;
 }
 
-const hashOf = (files: { pad: string; inhoud: string }[]): string =>
-  sha256(files.map(({ pad, inhoud }) => `${pad}\n${inhoud}`).join('\n--\n'));
+const hashOf = (files: { filePath: string; content: string }[]): string =>
+  sha256(files.map(({ filePath, content }) => `${filePath}\n${content}`).join('\n--\n'));
 
 describe('generators: output is byte-equal to before phase 2', () => {
   test('english-conversion-expand/AC-27: new-resource writes the same spec skeleton', async () => {
@@ -302,12 +302,12 @@ describe('generators: output is byte-equal to before phase 2', () => {
     // CHANGED (account-module/AC-41): the example of a route is src/api/routes/files.ts; was 48371dde…a563.
     // CHANGED (files-english-sort): the sorts of the spec skeleton are `newest` and `oldest`; was 22c3d019…1778.
     const skeleton = await plan(resourceRoot(null), 'golden-items');
-    expect(sha256(skeleton.bestanden[0]?.inhoud ?? '')).toBe(GOLDEN['newResourceSkeleton']);
+    expect(sha256(skeleton.files[0]?.content ?? '')).toBe(GOLDEN['newResourceSkeleton']);
   });
 
   test('english-conversion-expand/AC-27: new-resource writes the same files for an approved spec', async () => {
     const root = resourceRoot('---\nstatus: goedgekeurd\nnamespace: golden-items\n---\n\n# golden-items\n');
-    const built = await plan(root, 'golden-items', { rollen: ['user'], nu: new Date('2000-01-01T00:00:00Z') });
+    const built = await plan(root, 'golden-items', { roles: ['user'], now: new Date('2000-01-01T00:00:00Z') });
     // CHANGED (ticket 25): the golden `newResourceBuild` (was 82fa0b61…9531) follows the comment of the migration template,
     // which now points at the golden path instead of a removed review.
     // CHANGED (ui-language, part B1): the page template formats with useFormat() and makes its columns inside the
@@ -317,11 +317,9 @@ describe('generators: output is byte-equal to before phase 2', () => {
     // CHANGED (references an app lacks): the migration and route templates no longer name the rulebook, which an app does
     // not have, and the route template names `listCursorTimestamp` (lijstpagina/AC-25); was 3ac1b62c…50b6. Comments only; the
     // other files of the build are byte-equal.
-    expect(hashOf(built.bestanden)).toBe(GOLDEN['newResourceBuild']);
-    expect(sha256(JSON.stringify([built.gates, built.declaratie]))).toBe(GOLDEN['newResourceGates']);
-    expect(sha256(JSON.stringify(bestandsplan(namen('golden-items'), '20000101000000')))).toBe(
-      GOLDEN['newResourcePlan'],
-    );
+    expect(hashOf(built.files)).toBe(GOLDEN['newResourceBuild']);
+    expect(sha256(JSON.stringify([built.gates, built.declaration]))).toBe(GOLDEN['newResourceGates']);
+    expect(sha256(JSON.stringify(filePlan(names('golden-items'), '20000101000000')))).toBe(GOLDEN['newResourcePlan']);
   });
 
   test('english-conversion-expand/AC-27: the spec template is unchanged', () => {
@@ -357,11 +355,11 @@ describe('generators: output is byte-equal to before phase 2', () => {
 
   // The golden values of the next tests come from the code of b56db7f, the commit before the part A merge (#1150).
   test('english-conversion-expand/AC-27: template-release writes the same release section', () => {
-    const fragments = GOLDEN_INPUTS.fragments.map(({ naam, tekst }) => {
-      expect(fragmentFout(naam, tekst), naam).toBeNull();
-      return { naam, fragment: leesFragment(tekst) };
+    const fragments = GOLDEN_INPUTS.fragments.map(({ naam: name, tekst: text }) => {
+      expect(fragmentError(name, text), name).toBeNull();
+      return { name, fragment: readFragment(text) };
     });
-    const section = releaseSectie(GOLDEN_INPUTS.release, fragments);
+    const section = releaseSection(GOLDEN_INPUTS.release, fragments);
     expect(section).toContain('### When updating\n');
     expect(sha256(section)).toBe(GOLDEN['releaseSection']);
   });
@@ -369,7 +367,7 @@ describe('generators: output is byte-equal to before phase 2', () => {
   test('english-conversion-expand/AC-27: nieuwe-app writes the same .env.local', () => {
     const example = readFileSync(path.join(ROOT, '.env.example'), 'utf8');
     const ports = { pg: 54330, mailUi: 54331, smtp: 54332, api: 8790, web: 5180, origin: 'http://localhost:5180' };
-    expect(sha256(maakEnvLocal(example, ports))).toBe(GOLDEN['nieuweAppEnv']);
+    expect(sha256(makeEnvLocal(example, ports))).toBe(GOLDEN['nieuweAppEnv']);
   });
 });
 
@@ -395,7 +393,7 @@ const RECIPES = unsafeCast<RecipesFixture>(
   'fixture recepten.json has the shape of RecipesFixture',
 );
 const card = (cells: Cells): string => fill(RECIPES.card, { ...cells });
-const DUTCH_ROWS = receptRijen(card(RECIPES.dutch));
+const DUTCH_ROWS = recipeRows(card(RECIPES.dutch));
 
 describe('recepten: the table in English', () => {
   test.each([
@@ -404,29 +402,29 @@ describe('recepten: the table in English', () => {
     ['an English task column and a Dutch local column', RECIPES.mixedHeaders[1]],
   ])('english-conversion-expand/AC-26: %s give the same rows as the Dutch table', (_name, cells) => {
     expect(DUTCH_ROWS).toHaveLength(2);
-    expect(DUTCH_ROWS[0]?.cloud).toBe(DUTCH_ROWS[0]?.lokaal);
-    expect(receptRijen(card(unsafeCast<Cells>(cells, 'a row of the fixture list is a Cells record')))).toStrictEqual(
+    expect(DUTCH_ROWS[0]?.cloud).toBe(DUTCH_ROWS[0]?.local);
+    expect(recipeRows(card(unsafeCast<Cells>(cells, 'a row of the fixture list is a Cells record')))).toStrictEqual(
       DUTCH_ROWS,
     );
   });
 
   test('english-conversion-expand/AC-26: kaartRijen gives the same line numbers for the English table', () => {
-    expect(kaartRijen(card(RECIPES.dutch))).toHaveLength(2);
-    expect(kaartRijen(card(RECIPES.english))).toStrictEqual(kaartRijen(card(RECIPES.dutch)));
+    expect(cardRows(card(RECIPES.dutch))).toHaveLength(2);
+    expect(cardRows(card(RECIPES.english))).toStrictEqual(cardRows(card(RECIPES.dutch)));
   });
 
   test('english-conversion-expand/AC-26: `same` in one row and `idem` in another both take the local cell', () => {
-    const rows = kaartRijen(RECIPES.mixedSameRows);
+    const rows = cardRows(RECIPES.mixedSameRows);
     expect(rows).toHaveLength(2);
-    for (const row of rows) expect(row.cloud).toBe(row.lokaal);
+    for (const row of rows) expect(row.cloud).toBe(row.local);
   });
 
   test.each([true, false])(
     'english-conversion-expand/AC-26: the facts section gives the same output (cloud %s)',
     (cloud) => {
-      const options = { cloud, alle: false };
-      expect(receptenSectie(card(RECIPES.english), options)).toStrictEqual(
-        receptenSectie(card(RECIPES.dutch), options),
+      const options = { cloud, all: false };
+      expect(recipesSection(card(RECIPES.english), options)).toStrictEqual(
+        recipesSection(card(RECIPES.dutch), options),
       );
     },
   );
@@ -434,17 +432,17 @@ describe('recepten: the table in English', () => {
   test.each(RECIPES.nearMissHeaders)(
     'english-conversion-expand/AC-26: the near-miss header "$task | $local" is refused like an unknown Dutch one',
     (cells) => {
-      const dutch = receptenSectie(card(RECIPES.dutchUnknownHeader), { cloud: false, alle: false });
-      expect(kaartRijen(card(cells))).toStrictEqual([]);
-      expect(kaartRijen(card(RECIPES.dutchUnknownHeader))).toStrictEqual([]);
-      expect(receptenSectie(card(cells), { cloud: false, alle: false })).toStrictEqual(dutch);
+      const dutch = recipesSection(card(RECIPES.dutchUnknownHeader), { cloud: false, all: false });
+      expect(cardRows(card(cells))).toStrictEqual([]);
+      expect(cardRows(card(RECIPES.dutchUnknownHeader))).toStrictEqual([]);
+      expect(recipesSection(card(cells), { cloud: false, all: false })).toStrictEqual(dutch);
     },
   );
 
   test.each(RECIPES.nearMissSame)('english-conversion-expand/AC-26: the cloud cell "%s" stays literal', (same) => {
-    const rows = kaartRijen(card({ ...RECIPES.dutch, same }));
+    const rows = cardRows(card({ ...RECIPES.dutch, same }));
     expect(rows[0]?.cloud).toBe(same);
-    expect(rows[0]?.cloud).not.toBe(rows[0]?.lokaal);
+    expect(rows[0]?.cloud).not.toBe(rows[0]?.local);
   });
 });
 
@@ -475,7 +473,7 @@ function recipeViolations(extra: Record<string, string>) {
     [SETTINGS_FILE]: readFileSync(path.resolve(import.meta.dirname, '../..', SETTINGS_FILE), 'utf8'),
     ...extra,
   };
-  return receptRolhekViolations(Object.keys(files), (file) => files[file] ?? '');
+  return recipeRoleGateViolations(Object.keys(files), (file) => files[file] ?? '');
 }
 const skillViolations = (text: string) => recipeViolations({ [REFUSAL.skill]: text });
 const refusedKey = `docs:recept-rolhek:${REFUSAL.skill}:${REFUSAL.command}`;
@@ -562,7 +560,7 @@ function promptViolations(text: string, settings: SettingsFixture) {
     }),
     [NO_PROMPT.doc]: text,
   };
-  return zonderPromptViolations(Object.keys(files), (file) => files[file] ?? '');
+  return withoutPromptViolations(Object.keys(files), (file) => files[file] ?? '');
 }
 const { settings: SETTINGS } = NO_PROMPT;
 
@@ -706,7 +704,7 @@ interface ShellFixture {
 const SHELL = unsafeCast<ShellFixture>(json('schillen.json'), 'fixture schillen.json has the shape of ShellFixture');
 
 /** A root with the recipe files; `heading` is the whole heading block (it may hold `{{lines}}`), `weg` a reference left out. */
-function shellRoot({ heading, weg, extra }: { heading: string; weg?: string; extra?: string }): string {
+function shellRoot({ heading, gone, extra }: { heading: string; gone?: string; extra?: string }): string {
   const root = mkdtempSync(path.join(tmpdir(), 'expand-kit-shell-'));
   dirs.push(root);
   const put = (file: string, text: string): void => {
@@ -714,13 +712,13 @@ function shellRoot({ heading, weg, extra }: { heading: string; weg?: string; ext
     writeFileSync(path.join(root, file), text);
   };
   for (const file of SHELL.files) put(file, '// fixture\n');
-  const lines = [...SHELL.required.filter((ref) => ref !== weg).map((ref) => `- \`${ref}\``), SHELL.route];
+  const lines = [...SHELL.required.filter((ref) => ref !== gone).map((ref) => `- \`${ref}\``), SHELL.route];
   if (extra !== undefined) lines.push(`- ${extra}`);
   put('docs/gouden-pad.md', fill(SHELL.goldenPath, { heading, lines: lines.join('\n') }));
   put('.claude/skills/new-screen/SKILL.md', SHELL.skill);
   return root;
 }
-const shellErrors = (options: Parameters<typeof shellRoot>[0]): string[] => receptFouten(shellRoot(options));
+const shellErrors = (options: Parameters<typeof shellRoot>[0]): string[] => recipeErrors(shellRoot(options));
 const { dutch: DUTCH_SHELL, english: ENGLISH_SHELL } = SHELL.headings;
 
 describe('check-schillen: the shell heading in English', () => {
@@ -730,9 +728,9 @@ describe('check-schillen: the shell heading in English', () => {
   });
 
   test('english-conversion-expand/AC-26: a missing reference gives the same errors under the English heading', () => {
-    const dutch = shellErrors({ heading: DUTCH_SHELL, weg: SHELL.missingRef });
+    const dutch = shellErrors({ heading: DUTCH_SHELL, gone: SHELL.missingRef });
     expect(dutch.join('\n')).toContain(SHELL.missingRef);
-    expect(shellErrors({ heading: ENGLISH_SHELL, weg: SHELL.missingRef })).toStrictEqual(dutch);
+    expect(shellErrors({ heading: ENGLISH_SHELL, gone: SHELL.missingRef })).toStrictEqual(dutch);
   });
 
   test('english-conversion-expand/AC-26: a path that does not exist gives the same error under the English heading', () => {
@@ -788,7 +786,7 @@ const POINTER = unsafeCast<PointerFixture>(
 function pointerErrors(heading: string, skill: string): string[] {
   const root = shellRoot({ heading });
   writeFileSync(path.join(root, '.claude/skills/new-screen/SKILL.md'), skill);
-  return receptFouten(root);
+  return recipeErrors(root);
 }
 
 describe.each([
@@ -869,8 +867,8 @@ describe('environment names: the four pairs are in the rename map and the shared
 
 // scripts/kit/geheugen.mjs: `weinigGeheugen` and `krapEnBelast` read process.env when no override is injected.
 const GIB = 1024 ** 3;
-const AMPLE = { totaal: 64 * GIB, beschikbaar: 64 * GIB, platform: 'linux', last: 0, cpus: 8 };
-const TIGHT = { ...AMPLE, beschikbaar: 1 * GIB };
+const AMPLE = { total: 64 * GIB, available: 64 * GIB, platform: 'linux', last: 0, cpus: 8 };
+const TIGHT = { ...AMPLE, available: 1 * GIB };
 const TIGHT_BUSY = { ...TIGHT, last: 8 };
 const MEMORY = pairOf('GATE_WEINIG_GEHEUGEN');
 const MEMORY_NAMES = [MEMORY.dutch, MEMORY.english];
@@ -886,8 +884,8 @@ describe('geheugen: GATE_LOW_MEMORY beside GATE_WEINIG_GEHEUGEN', () => {
   });
 
   const readers = [
-    ['weinigGeheugen', weinigGeheugen],
-    ['krapEnBelast', krapEnBelast],
+    ['weinigGeheugen', littleMemory],
+    ['krapEnBelast', tightAndLoaded],
   ] as const;
   const situations = [
     ['ample memory', AMPLE],
@@ -897,50 +895,50 @@ describe('geheugen: GATE_LOW_MEMORY beside GATE_WEINIG_GEHEUGEN', () => {
 
   test('english-conversion-expand/AC-44: GATE_LOW_MEMORY gives the same result as GATE_WEINIG_GEHEUGEN with the same value', () => {
     for (const [name, read] of readers)
-      for (const [situation, meting] of situations)
+      for (const [situation, measurement] of situations)
         for (const value of ['1', '0', '', '2']) {
           memoryEnv({ [MEMORY.dutch]: value });
-          const dutch = read(meting);
+          const dutch = read(measurement);
           memoryEnv({ [MEMORY.english]: value });
-          expect(read(meting), `${name}, ${situation}, value "${value}"`).toBe(dutch);
+          expect(read(measurement), `${name}, ${situation}, value "${value}"`).toBe(dutch);
         }
   });
 
   test('english-conversion-expand/AC-44: GATE_LOW_MEMORY=1 and =0 decide for the host, as the Dutch name does', () => {
     memoryEnv({ [MEMORY.english]: '1' });
-    expect(weinigGeheugen(AMPLE)).toBe(true);
+    expect(littleMemory(AMPLE)).toBe(true);
     memoryEnv({ [MEMORY.english]: '0' });
-    expect(weinigGeheugen(TIGHT_BUSY)).toBe(false);
-    expect(krapEnBelast(TIGHT_BUSY)).toBe(false);
+    expect(littleMemory(TIGHT_BUSY)).toBe(false);
+    expect(tightAndLoaded(TIGHT_BUSY)).toBe(false);
     memoryEnv({});
-    expect(krapEnBelast(TIGHT_BUSY), 'the negative control: with neither name set').toBe(true);
+    expect(tightAndLoaded(TIGHT_BUSY), 'the negative control: with neither name set').toBe(true);
   });
 
   test('english-conversion-expand/AC-44: an empty name counts as unset, beside the other name and alone', () => {
     memoryEnv({ [MEMORY.dutch]: '1', [MEMORY.english]: '' });
-    expect(weinigGeheugen(AMPLE)).toBe(true);
+    expect(littleMemory(AMPLE)).toBe(true);
     memoryEnv({ [MEMORY.dutch]: '', [MEMORY.english]: '0' });
-    expect(weinigGeheugen(TIGHT)).toBe(false);
+    expect(littleMemory(TIGHT)).toBe(false);
     memoryEnv({ [MEMORY.dutch]: '', [MEMORY.english]: '' });
-    expect(weinigGeheugen(TIGHT), 'both empty: the measurement decides').toBe(true);
-    expect(weinigGeheugen(AMPLE), 'both empty: the measurement decides').toBe(false);
+    expect(littleMemory(TIGHT), 'both empty: the measurement decides').toBe(true);
+    expect(littleMemory(AMPLE), 'both empty: the measurement decides').toBe(false);
   });
 
   test.each(ENV_NAMES.bothValues)(
     'english-conversion-expand/AC-44: both names set (%s, %s) throw the exact D23 error in weinigGeheugen and krapEnBelast',
     (dutchValue, englishValue) => {
       memoryEnv({ [MEMORY.dutch]: dutchValue, [MEMORY.english]: englishValue });
-      expect(() => weinigGeheugen(AMPLE)).toThrow(exactly(bothMessage(MEMORY.dutch)));
-      expect(() => krapEnBelast(TIGHT_BUSY)).toThrow(exactly(bothMessage(MEMORY.dutch)));
+      expect(() => littleMemory(AMPLE)).toThrow(exactly(bothMessage(MEMORY.dutch)));
+      expect(() => tightAndLoaded(TIGHT_BUSY)).toThrow(exactly(bothMessage(MEMORY.dutch)));
     },
   );
 
   test('english-conversion-expand/AC-44: an injected override is not checked, whatever is in process.env', () => {
     memoryEnv({ [MEMORY.dutch]: '1', [MEMORY.english]: '0' });
-    expect(weinigGeheugen({ ...AMPLE, override: '1' })).toBe(true);
-    expect(weinigGeheugen({ ...TIGHT, override: '0' })).toBe(false);
-    expect(krapEnBelast({ ...TIGHT_BUSY, override: '0' })).toBe(false);
-    expect(krapEnBelast({ ...TIGHT_BUSY, override: '1' })).toBe(true);
+    expect(littleMemory({ ...AMPLE, override: '1' })).toBe(true);
+    expect(littleMemory({ ...TIGHT, override: '0' })).toBe(false);
+    expect(tightAndLoaded({ ...TIGHT_BUSY, override: '0' })).toBe(false);
+    expect(tightAndLoaded({ ...TIGHT_BUSY, override: '1' })).toBe(true);
   });
 });
 
@@ -971,18 +969,18 @@ describe('geheugen: the configs stop on both names set', () => {
 describe('opslagmap: METRICS_DIR beside METING_DIR', () => {
   const dutch = pairOf('METING_DIR').dutch;
   const english = pairOf('METING_DIR').english;
-  const fallback = opslagmap(ROOT, {});
+  const fallback = storageDir(ROOT, {});
 
   test('english-conversion-expand/AC-44: METRICS_DIR gives the same folder as METING_DIR with the same value', () => {
-    expect(opslagmap(ROOT, { [dutch]: '/some/store' })).toBe('/some/store');
-    expect(opslagmap(ROOT, { [english]: '/some/store' })).toBe('/some/store');
+    expect(storageDir(ROOT, { [dutch]: '/some/store' })).toBe('/some/store');
+    expect(storageDir(ROOT, { [english]: '/some/store' })).toBe('/some/store');
   });
 
   test('english-conversion-expand/AC-44: an empty name counts as unset: the other name decides, and both empty fall back to the repo', () => {
-    expect(opslagmap(ROOT, { [dutch]: '', [english]: '/e' })).toBe('/e');
-    expect(opslagmap(ROOT, { [dutch]: '/d', [english]: '' })).toBe('/d');
+    expect(storageDir(ROOT, { [dutch]: '', [english]: '/e' })).toBe('/e');
+    expect(storageDir(ROOT, { [dutch]: '/d', [english]: '' })).toBe('/d');
     expect(fallback).toMatch(/agent-meting$/);
-    expect(opslagmap(ROOT, { [dutch]: '', [english]: '' })).toBe(fallback);
+    expect(storageDir(ROOT, { [dutch]: '', [english]: '' })).toBe(fallback);
   });
 
   test.each([
@@ -991,7 +989,7 @@ describe('opslagmap: METRICS_DIR beside METING_DIR', () => {
   ])(
     'english-conversion-expand/AC-44: both names set with %s give null, so the meethook writes nothing',
     (_name, d, e) => {
-      expect(opslagmap(ROOT, { [dutch]: d, [english]: e })).toBeNull();
+      expect(storageDir(ROOT, { [dutch]: d, [english]: e })).toBeNull();
     },
   );
 });
@@ -1016,7 +1014,7 @@ describe('bewakingMeldingIn: the clash of METING_DIR and METRICS_DIR', () => {
     (_name, second) => {
       const store = emptyStore();
       const message =
-        bewakingMeldingIn(
+        monitorMessageIn(
           ROOT,
           { ...session, [dutch]: store, [english]: second === 'same' ? store : emptyStore() },
           Date.now(),
@@ -1028,8 +1026,8 @@ describe('bewakingMeldingIn: the clash of METING_DIR and METRICS_DIR', () => {
 
   test('english-conversion-expand/AC-44: METRICS_DIR alone gives the same message as METING_DIR with the same folder', () => {
     const store = emptyStore();
-    const viaDutch = bewakingMeldingIn(ROOT, { ...session, [dutch]: store }, Date.now());
-    const viaEnglish = bewakingMeldingIn(ROOT, { ...session, [english]: store }, Date.now());
+    const viaDutch = monitorMessageIn(ROOT, { ...session, [dutch]: store }, Date.now());
+    const viaEnglish = monitorMessageIn(ROOT, { ...session, [english]: store }, Date.now());
     expect(viaDutch).toContain(WARNING);
     expect(viaDutch).toContain(store);
     expect(viaEnglish).toBe(viaDutch);
@@ -1081,7 +1079,7 @@ describe('meting.mjs: METRICS_DIR, METRICS_GH and METRICS_GH_TIMEOUT_MS beside t
   }
 
   const sessionA = (out: string): unknown =>
-    unsafeCast<{ sessies: Record<string, unknown> }>(JSON.parse(out), 'meting --json has a sessies map').sessies['a'];
+    unsafeCast<{ sessions: Record<string, unknown> }>(JSON.parse(out), 'meting --json has a sessies map').sessions['a'];
 
   test('english-conversion-expand/AC-44: METRICS_DIR and METRICS_GH give the same overview as METING_DIR and METING_GH', () => {
     const dir = store();
@@ -1090,7 +1088,7 @@ describe('meting.mjs: METRICS_DIR, METRICS_GH and METRICS_GH_TIMEOUT_MS beside t
     const english = run({ [DIR.english]: dir, [GH.english]: gh }, '--json');
 
     expect(dutch.status, dutch.stderr).toBe(0);
-    expect(sessionA(dutch.stdout)).toMatchObject({ pushes: 2, ciRondes: 6 });
+    expect(sessionA(dutch.stdout)).toMatchObject({ pushes: 2, ciRounds: 6 });
     expect(english.status, english.stderr).toBe(0);
     expect(english.stdout).toBe(dutch.stdout);
   });
@@ -1101,7 +1099,7 @@ describe('meting.mjs: METRICS_DIR, METRICS_GH and METRICS_GH_TIMEOUT_MS beside t
     const dutch = run({ [DIR.dutch]: dir, [GH.dutch]: gh, [TIMEOUT.dutch]: '300' }, '--json');
     const english = run({ [DIR.dutch]: dir, [GH.dutch]: gh, [TIMEOUT.english]: '300' }, '--json');
 
-    expect(sessionA(dutch.stdout)).toMatchObject({ pushes: 2, ciRondes: 'onbekend' });
+    expect(sessionA(dutch.stdout)).toMatchObject({ pushes: 2, ciRounds: 'onbekend' });
     expect(english.stdout).toBe(dutch.stdout);
   });
 
@@ -1164,37 +1162,37 @@ describe('leespad-feiten: the facts line in English', () => {
   test.each(['numbered', 'bullet'] as const)(
     'english-conversion-expand/AC-45: the %s English facts line counts its call like the Dutch line',
     (kind) => {
-      const dutch = feitenAanroepen(`${heading}${FACTS[kind].dutch}\n`);
-      expect(dutch.aanroepen.length, 'the Dutch line is a facts line').toBeGreaterThan(0);
-      expect(dutch.zonder).toStrictEqual([]);
-      expect(feitenAanroepen(`${heading}${FACTS[kind].english}\n`)).toStrictEqual(dutch);
+      const dutch = factsCalls(`${heading}${FACTS[kind].dutch}\n`);
+      expect(dutch.calls.length, 'the Dutch line is a facts line').toBeGreaterThan(0);
+      expect(dutch.without).toStrictEqual([]);
+      expect(factsCalls(`${heading}${FACTS[kind].english}\n`)).toStrictEqual(dutch);
     },
   );
 
   test('english-conversion-expand/AC-45: both English lines of one text count, in order, with --alle and the other calls', () => {
     const text = [FACTS.numbered.english, FACTS.bullet.english].join('\n');
-    expect(feitenAanroepen(text)).toStrictEqual({
-      aanroepen: [
-        { secties: ['routes', 'permissies'], alle: false },
-        { secties: ['gates', 'specs', 'fase'], alle: false },
+    expect(factsCalls(text)).toStrictEqual({
+      calls: [
+        { sections: ['routes', 'permissies'], all: false },
+        { sections: ['gates', 'specs', 'fase'], all: false },
       ],
-      zonder: [],
+      without: [],
     });
   });
 
   test.each(['numbered', 'bullet'] as const)(
     'english-conversion-expand/AC-45: an English %s facts line without a call between backticks is reported in zonder, like the Dutch line',
     (kind) => {
-      const dutch = feitenAanroepen(`${heading}${FACTS.withoutCall[kind].dutch}\n`);
-      expect(dutch).toStrictEqual({ aanroepen: [], zonder: [3] });
-      expect(feitenAanroepen(`${heading}${FACTS.withoutCall[kind].english}\n`)).toStrictEqual(dutch);
+      const dutch = factsCalls(`${heading}${FACTS.withoutCall[kind].dutch}\n`);
+      expect(dutch).toStrictEqual({ calls: [], without: [3] });
+      expect(factsCalls(`${heading}${FACTS.withoutCall[kind].english}\n`)).toStrictEqual(dutch);
     },
   );
 
   test.each(FACTS.neither.map((line, index) => [index + 1, line] as const))(
     'english-conversion-expand/AC-45: a line in neither form is no facts line, so it is neither a call nor a missing call (case %i)',
     (_case, line) => {
-      expect(feitenAanroepen(`${heading}${line}\n`)).toStrictEqual({ aanroepen: [], zonder: [] });
+      expect(factsCalls(`${heading}${line}\n`)).toStrictEqual({ calls: [], without: [] });
     },
   );
 });

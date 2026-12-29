@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { doelPad, looksLikePath, packageScripts, pathExists, SPEC_STATUS } from '../../scripts/kit/check-docs.mjs';
+import { targetPath, looksLikePath, packageScripts, pathExists, SPEC_STATUS } from '../../scripts/kit/check-docs.mjs';
 
 // docs/template/specs/roadmap-removed.md (AC-4): the helpers of check-docs.mjs. These cases stood in the last describe
 // of test/rails/check-roadmap.test.ts, which goes with the roadmap gate; the inputs and results are unchanged.
@@ -9,8 +9,8 @@ describe('roadmap-removed/AC-4: the helper functions of check-docs.mjs', () => {
     ['#shared/limits.ts', 'src/shared/limits.ts'],
     ['scripts/kit/templates/', 'scripts/kit/templates'],
     ['mise.toml', 'mise.toml'],
-  ])('roadmap-removed/AC-4 doelPad(%s) is %s', (invoer, verwacht) => {
-    expect(doelPad(invoer)).toBe(verwacht);
+  ])('roadmap-removed/AC-4 doelPad(%s) is %s', (input, expected) => {
+    expect(targetPath(input)).toBe(expected);
   });
 
   test('roadmap-removed/AC-4 looksLikePath and pathExists work as in check-docs', () => {

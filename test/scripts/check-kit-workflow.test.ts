@@ -187,7 +187,7 @@ function fetchStep(lines: readonly string[], fetched: string) {
   writeFileSync(path.join(dir, 'git'), stub);
   chmodSync(path.join(dir, 'git'), 0o755);
   const env = { ...environment(lines, EVENT_HEAD), PATH: `${dir}:/usr/bin:/bin` };
-  const result = inKooi(`set -eo pipefail\n${script}`, { werkmap: dir, env });
+  const result = inKooi(`set -eo pipefail\n${script}`, { worktree: dir, env });
   const log = path.join(dir, 'git.log');
   const calls = existsSync(log) ? readFileSync(log, 'utf8').split('\n').filter(Boolean) : [];
   return { status: result.status, calls, script };
@@ -211,7 +211,7 @@ describe('kit.yml, the run', () => {
 
   test('check-kit/AC-33: a fetched head that is not that of the event is refused', (ctx) => {
     if (!inTemplate(ROOT)) return;
-    ctx.skip(vermogen('kooi').ontbreekt, vermogen('kooi').melding);
+    ctx.skip(vermogen('kooi').missing, vermogen('kooi').message);
     const lines = workflow();
 
     const same = fetchStep(lines, EVENT_HEAD);

@@ -3,31 +3,31 @@ import { accessSync, chmodSync, constants, mkdirSync, mkdtempSync, readFileSync,
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
-import { poorten, statusregel } from '../../rails/hooks/lib/statusregel.mjs';
+import { ports, statusLine } from '../../rails/hooks/lib/statusregel.mjs';
 
 /** The first executable `naam` on PATH, without a shell (ADR 0072). */
-function opPad(naam: string): string {
+function onPath(name: string): string {
   for (const map of (process.env['PATH'] ?? '').split(path.delimiter)) {
-    const kandidaat = path.join(map, naam);
+    const candidate = path.join(map, name);
     try {
-      accessSync(kandidaat, constants.X_OK);
-      return kandidaat;
+      accessSync(candidate, constants.X_OK);
+      return candidate;
     } catch {
       // next directory
     }
   }
-  throw new Error(`${naam} not on PATH`);
+  throw new Error(`${name} not on PATH`);
 }
 
 // Developer convenience 7: the Claude Code status line shows branch, lag, changes, the local stack and the model.
 
 describe('poorten', () => {
   test('without .env.local: the default ports of scripts/doctor.sh', () => {
-    expect(poorten(null)).toStrictEqual([
-      { naam: 'Postgres', poort: 54322 },
-      { naam: 'Mailpit', poort: 54324 },
-      { naam: 'API', poort: 8787 },
-      { naam: 'Web', poort: 5173 },
+    expect(ports(null)).toStrictEqual([
+      { name: 'Postgres', port: 54322 },
+      { name: 'Mailpit', port: 54324 },
+      { name: 'API', port: 8787 },
+      { name: 'Web', port: 5173 },
     ]);
   });
 
@@ -44,28 +44,28 @@ describe('poorten', () => {
       '',
     ].join('\n');
 
-    expect(poorten(envLocal)).toStrictEqual([
-      { naam: 'Postgres', poort: 6000 },
-      { naam: 'Mailpit', poort: 7001 },
-      { naam: 'API', poort: 9001 },
-      { naam: 'Web', poort: 5173 },
+    expect(ports(envLocal)).toStrictEqual([
+      { name: 'Postgres', port: 6000 },
+      { name: 'Mailpit', port: 7001 },
+      { name: 'API', port: 9001 },
+      { name: 'Web', port: 5173 },
     ]);
   });
 });
 
 describe('statusregel', () => {
   test('all parts, in order', () => {
-    expect(statusregel({ branch: 'feat/x', achter: 3, gewijzigd: 2, uit: ['API', 'Web'], model: 'Opus' })).toBe(
+    expect(statusLine({ branch: 'feat/x', behind: 3, changed: 2, out: ['API', 'Web'], model: 'Opus' })).toBe(
       'feat/x · 3 behind main · 2 changed · stack ✗ (API, Web) · Opus',
     );
   });
 
   test('nothing behind, nothing changed, stack running, no model', () => {
-    expect(statusregel({ branch: 'main', achter: 0, gewijzigd: 0, uit: [] })).toBe('main · stack ✓');
+    expect(statusLine({ branch: 'main', behind: 0, changed: 0, out: [] })).toBe('main · stack ✓');
   });
 
   test('an unknown lag drops out', () => {
-    expect(statusregel({ branch: 'feat/y', achter: null, gewijzigd: 1, uit: ['Postgres'], model: 'Sonnet' })).toBe(
+    expect(statusLine({ branch: 'feat/y', behind: null, changed: 1, out: ['Postgres'], model: 'Sonnet' })).toBe(
       'feat/y · 1 changed · stack ✗ (Postgres) · Sonnet',
     );
   });
@@ -87,20 +87,20 @@ function git(cwd: string, ...args: string[]) {
 }
 
 function fixture() {
-  const basis = mkdtempSync(path.join(tmpdir(), 'statusregel-'));
-  dirs.push(basis);
-  const repo = path.join(basis, 'repo');
+  const base = mkdtempSync(path.join(tmpdir(), 'statusregel-'));
+  dirs.push(base);
+  const repo = path.join(base, 'repo');
   spawnSync('git', ['init', '-q', '-b', 'feat/statusregel', repo]);
   writeFileSync(path.join(repo, 'a.txt'), 'a\n');
   git(repo, 'add', '.');
   git(repo, 'commit', '-qm', 'a');
   writeFileSync(path.join(repo, 'new.txt'), 'n\n');
-  const bin = path.join(basis, 'bin');
+  const bin = path.join(base, 'bin');
   mkdirSync(bin);
-  const log = path.join(basis, 'git.log');
+  const log = path.join(base, 'git.log');
   writeFileSync(log, '');
-  const echteGit = opPad('git');
-  writeFileSync(path.join(bin, 'git'), `#!/bin/sh\nprintf '%s\\n' "$*" >> '${log}'\nexec '${echteGit}' "$@"\n`);
+  const realGit = onPath('git');
+  writeFileSync(path.join(bin, 'git'), `#!/bin/sh\nprintf '%s\\n' "$*" >> '${log}'\nexec '${realGit}' "$@"\n`);
   chmodSync(path.join(bin, 'git'), 0o755);
   return { repo, bin, log };
 }
@@ -122,14 +122,14 @@ describe('entry rails/hooks/statusregel.mjs', () => {
     const result = entry(JSON.stringify({ cwd: repo, model: { display_name: 'Opus' } }), repo, bin);
 
     expect(result.status).toBe(0);
-    const regels = result.stdout.trimEnd().split('\n');
-    expect(regels).toHaveLength(1);
-    const regel = regels[0] ?? '';
-    expect(regel.startsWith('feat/statusregel · ')).toBe(true);
-    expect(regel).toContain('1 changed');
-    expect(regel).toMatch(/stack (✓|✗ \(.+\))/);
-    expect(regel.endsWith(' · Opus')).toBe(true);
-    expect(regel).not.toContain('behind main');
+    const lines = result.stdout.trimEnd().split('\n');
+    expect(lines).toHaveLength(1);
+    const line = lines[0] ?? '';
+    expect(line.startsWith('feat/statusregel · ')).toBe(true);
+    expect(line).toContain('1 changed');
+    expect(line).toMatch(/stack (✓|✗ \(.+\))/);
+    expect(line.endsWith(' · Opus')).toBe(true);
+    expect(line).not.toContain('behind main');
     expect(readFileSync(log, 'utf8')).not.toMatch(/(^|\s)fetch(\s|$)/m);
   });
 
@@ -141,7 +141,7 @@ describe('entry rails/hooks/statusregel.mjs', () => {
 });
 
 describe('statusregel: share of context in use', () => {
-  const facts = { branch: 'feat/x', achter: 0, gewijzigd: 2, uit: [] };
+  const facts = { branch: 'feat/x', behind: 0, changed: 2, out: [] };
 
   test.each([
     [42.4, '42% context'],
@@ -151,8 +151,8 @@ describe('statusregel: share of context in use', () => {
     const withModel = { ...facts, context, model: 'Opus' };
     const withoutModel = { ...facts, context };
 
-    expect(statusregel(withModel)).toBe(`feat/x · 2 changed · stack ✓ · ${part} · Opus`);
-    expect(statusregel(withoutModel)).toBe(`feat/x · 2 changed · stack ✓ · ${part}`);
+    expect(statusLine(withModel)).toBe(`feat/x · 2 changed · stack ✓ · ${part} · Opus`);
+    expect(statusLine(withoutModel)).toBe(`feat/x · 2 changed · stack ✓ · ${part}`);
   });
 });
 

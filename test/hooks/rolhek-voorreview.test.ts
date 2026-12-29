@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
-import { OUDE_GATES_TEKST } from '../rails/padtabel-kit';
+import { OLD_GATES_TEXT } from '../rails/padtabel-kit';
 
 // ADR 0046 point 28 (step 7): the role gate asks (main session ask, developer deny) only on paths in `voorReview` now
 // (.claude/gates.json). On the other gate paths the write action is allowed, with a notice "beschermd pad ... noem het
@@ -51,7 +51,7 @@ const edit = (file: string, [from, to]: [string, string], agent?: string) => ({
   ...as(agent),
 });
 
-const BUITEN_VOOR_REVIEW = [
+const OUTSIDE_BEFORE_REVIEW = [
   'docs/adr/0099-x.md',
   // CHANGED (roadmap-removed, ADR 0134): the cases with docs/roadmap.md use another file of level gate.
   'starter/renovate.json',
@@ -65,7 +65,7 @@ const BUITEN_VOOR_REVIEW = [
   'src/core/web/ui/x.tsx',
 ];
 
-const IN_VOOR_REVIEW = [
+const IN_BEFORE_REVIEW = [
   'scripts/kit/x.mjs',
   '.claude/gates.json',
   '.claude/hooks/lib/x.mjs',
@@ -84,15 +84,15 @@ const IN_VOOR_REVIEW = [
 ];
 
 describe('gate path outside voorReview: allowed with a notice (main session and developer)', () => {
-  test.each(BUITEN_VOOR_REVIEW.flatMap((file) => [[file, undefined] as const, [file, 'developer'] as const]))(
+  test.each(OUTSIDE_BEFORE_REVIEW.flatMap((file) => [[file, undefined] as const, [file, 'developer'] as const]))(
     '%s (%s): no ask or deny, but the notice',
     (file, agent) => {
       const decision = run(write(file, 'x', agent));
 
       expect([decision.deny, decision.ask]).toStrictEqual([[], []]);
-      const melding = decision.context.join('\n');
-      expect(melding).toContain('gate path');
-      expect(melding).toContain('name it in the PR');
+      const message = decision.context.join('\n');
+      expect(message).toContain('gate path');
+      expect(message).toContain('name it in the PR');
     },
   );
 
@@ -130,7 +130,7 @@ describe('src/api/app.ts and src/shared/permissions.ts: no gate any more', () =>
 });
 
 describe('gate path in voorReview: unchanged (main session ask, developer deny)', () => {
-  test.each(IN_VOOR_REVIEW)('%s', (file) => {
+  test.each(IN_BEFORE_REVIEW)('%s', (file) => {
     expect([verdict(write(file, 'x')), verdict(write(file, 'x', 'developer'))]).toStrictEqual(['ask', 'deny']);
   });
 
@@ -191,16 +191,16 @@ describe('other roles: write access unchanged', () => {
 // Review N1: without the key `voorReview` every gate counts as voorReview (fails closed); a non-list is a config error.
 describe('voorReview missing or invalid', () => {
   // Only the old form (30cc352) knows a missing voorReview; in the path table an empty list is empty (ADR 0079).
-  const raw: unknown = JSON.parse(OUDE_GATES_TEKST);
-  const zonder = Object.fromEntries(
+  const raw: unknown = JSON.parse(OLD_GATES_TEXT);
+  const without = Object.fromEntries(
     Object.entries(typeof raw === 'object' && raw !== null ? raw : {}).filter(([k]) => k !== 'voorReview'),
   );
-  const kaal = loadConfig(JSON.stringify(zonder));
-  const verdictKaal = (payload: unknown): Verdict => {
+  const bare = loadConfig(JSON.stringify(without));
+  const verdictBare = (payload: unknown): Verdict => {
     const decision = decide(payload, {
       root: ROOT,
       cwd: ROOT,
-      config: kaal,
+      config: bare,
       read: (rel: string) => FILES[rel] ?? null,
       committed: (rel: string) => rel in FILES,
       isDir: () => false,
@@ -213,7 +213,7 @@ describe('voorReview missing or invalid', () => {
   test.each(['docs/adr/0099-x.md', 'src/core/web/ui/x.tsx'])(
     'without voorReview: %s is ask (main session) and deny (developer)',
     (file) => {
-      expect([verdictKaal(write(file, 'x')), verdictKaal(write(file, 'x', 'developer'))]).toStrictEqual([
+      expect([verdictBare(write(file, 'x')), verdictBare(write(file, 'x', 'developer'))]).toStrictEqual([
         'ask',
         'deny',
       ]);
@@ -221,6 +221,6 @@ describe('voorReview missing or invalid', () => {
   );
 
   test('voorReview not a list: loadConfig throws', () => {
-    expect(() => loadConfig(JSON.stringify({ ...zonder, voorReview: 'x' }))).toThrow(/voorReview/);
+    expect(() => loadConfig(JSON.stringify({ ...without, voorReview: 'x' }))).toThrow(/voorReview/);
   });
 });

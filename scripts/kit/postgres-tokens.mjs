@@ -8,29 +8,29 @@
 // `n'…'` and `u&'…'` become a word plus a plain string: same end. `regel` counts `\n` only, as check-migrations does:
 // `\r\n` is one line break, a lone `\r` ends a comment but does not advance the reported line.
 
-/** @typedef {'word' | 'qname' | 'string' | 'estring' | 'body' | 'param' | 'number' | 'char' | 'comment'} Soort */
-/** @typedef {{ soort: Soort, tekst: string, regel: number }} Token */
-/** @typedef {{ tokens: Token[], fout: number | null }} Lexing `fout`: the line where reading failed, or null. */
-/** @typedef {{ soort: Soort, eind: number }} Stuk `eind` is exclusive; -1 means unterminated. */
+/** @typedef {'word' | 'qname' | 'string' | 'estring' | 'body' | 'param' | 'number' | 'char' | 'comment'} Kind */
+/** @typedef {{ kind: Kind, text: string, line: number }} Token */
+/** @typedef {{ tokens: Token[], error: number | null }} Lexing `fout`: the line where reading failed, or null. */
+/** @typedef {{ kind: Kind, end: number }} Piece `eind` is exclusive; -1 means unterminated. */
 
-const WIT = /[ \t\n\r\f\v]/;
-const NAAM = /[A-Za-z_\u0080-￿][A-Za-z0-9_$\u0080-￿]*/y;
+const WHITE = /[ \t\n\r\f\v]/;
+const NAME = /[A-Za-z_\u0080-￿][A-Za-z0-9_$\u0080-￿]*/y;
 const DOLLAR = /\$(?:[A-Za-z_\u0080-￿][A-Za-z0-9_\u0080-￿]*)?\$/y;
 const PARAM = /\$\d+/y;
-const GETAL = /[0-9]+(?:\.[0-9]*)?(?:[eE][-+]?[0-9]+)?/y;
-const REGELEINDE = /[\n\r]/g;
+const NUMBER = /[0-9]+(?:\.[0-9]*)?(?:[eE][-+]?[0-9]+)?/y;
+const LINE_END = /[\n\r]/g;
 // Settings that change how Postgres reads a string: a migration that names them is not read (fail-closed).
-const INSTELLING = /standard_conforming_strings|backslash_quote/i;
+const SETTING = /standard_conforming_strings|backslash_quote/i;
 
 /**
  * The end of a sticky match at `i`, or -1.
- * @param {RegExp} patroon a sticky pattern
+ * @param {RegExp} pattern a sticky pattern
  * @param {string} sql
  * @param {number} i
  */
-function eindVan(patroon, sql, i) {
-  patroon.lastIndex = i;
-  return patroon.test(sql) ? patroon.lastIndex : -1;
+function endOf(pattern, sql, i) {
+  pattern.lastIndex = i;
+  return pattern.test(sql) ? pattern.lastIndex : -1;
 }
 
 /**
@@ -38,17 +38,17 @@ function eindVan(patroon, sql, i) {
  * @param {string} sql
  * @param {number} i
  */
-function blokEinde(sql, i) {
-  let diepte = 1;
+function blockEnd(sql, i) {
+  let depth = 1;
   let j = i + 2;
   while (j < sql.length) {
     if (sql.startsWith('/*', j)) {
-      diepte += 1;
+      depth += 1;
       j += 2;
     } else if (sql.startsWith('*/', j)) {
-      diepte -= 1;
+      depth -= 1;
       j += 2;
-      if (diepte === 0) return j;
+      if (depth === 0) return j;
     } else j += 1;
   }
   return -1;
@@ -59,15 +59,15 @@ function blokEinde(sql, i) {
  * also takes the next character.
  * @param {string} sql
  * @param {number} j
- * @param {Soort} soort `string`, `estring` or `qname`
+ * @param {Kind} kind `string`, `estring` or `qname`
  */
-function aanhalingEinde(sql, j, soort) {
-  const quote = soort === 'qname' ? '"' : "'";
+function quoteEnd(sql, j, kind) {
+  const quote = kind === 'qname' ? '"' : "'";
   let k = j;
   while (k < sql.length) {
-    const teken = sql[k];
-    if (soort === 'estring' && teken === '\\') k += 2;
-    else if (teken !== quote) k += 1;
+    const char = sql[k];
+    if (kind === 'estring' && char === '\\') k += 2;
+    else if (char !== quote) k += 1;
     else if (sql[k + 1] === quote) k += 2;
     else return k + 1;
   }
@@ -80,15 +80,15 @@ function aanhalingEinde(sql, j, soort) {
  * @param {string} sql
  * @param {number} k
  */
-function vervolgStart(sql, k) {
+function continuationStart(sql, k) {
   let j = k;
-  let regeleinde = false;
+  let lineEnd = false;
   while (j < sql.length) {
-    const teken = sql[j] ?? '';
-    if (teken === '\n' || teken === '\r') regeleinde = true;
-    if (WIT.test(teken)) j += 1;
-    else if (sql.startsWith('--', j)) j = commentaarEinde(sql, j);
-    else return regeleinde && teken === "'" ? j + 1 : -1;
+    const char = sql[j] ?? '';
+    if (char === '\n' || char === '\r') lineEnd = true;
+    if (WHITE.test(char)) j += 1;
+    else if (sql.startsWith('--', j)) j = commentEnd(sql, j);
+    else return lineEnd && char === "'" ? j + 1 : -1;
   }
   return -1;
 }
@@ -97,14 +97,14 @@ function vervolgStart(sql, k) {
  * The end of a string or escape string whose body starts at `j`, with every continuation in the same mode.
  * @param {string} sql
  * @param {number} j
- * @param {Soort} soort `string` or `estring`
+ * @param {Kind} kind `string` or `estring`
  */
-function tekenreeksEinde(sql, j, soort) {
-  let eind = aanhalingEinde(sql, j, soort);
-  while (eind !== -1) {
-    const vervolg = vervolgStart(sql, eind);
-    if (vervolg === -1) return eind;
-    eind = aanhalingEinde(sql, vervolg, soort);
+function literalEnd(sql, j, kind) {
+  let end = quoteEnd(sql, j, kind);
+  while (end !== -1) {
+    const continuation = continuationStart(sql, end);
+    if (continuation === -1) return end;
+    end = quoteEnd(sql, continuation, kind);
   }
   return -1;
 }
@@ -114,58 +114,58 @@ function tekenreeksEinde(sql, j, soort) {
  * @param {string} sql
  * @param {number} i
  */
-function commentaarEinde(sql, i) {
-  REGELEINDE.lastIndex = i;
-  const treffer = REGELEINDE.exec(sql);
-  return treffer === null ? sql.length : treffer.index;
+function commentEnd(sql, i) {
+  LINE_END.lastIndex = i;
+  const hit = LINE_END.exec(sql);
+  return hit === null ? sql.length : hit.index;
 }
 
 /**
  * At a `$`: a dollar quote up to the next occurrence of the same delimiter, else a parameter, else one character.
  * @param {string} sql
  * @param {number} i
- * @returns {Stuk}
+ * @returns {Piece}
  */
-function dollarStuk(sql, i) {
-  const open = eindVan(DOLLAR, sql, i);
+function dollarPiece(sql, i) {
+  const open = endOf(DOLLAR, sql, i);
   if (open !== -1) {
-    const scheiding = sql.slice(i, open);
-    const sluit = sql.indexOf(scheiding, open);
-    return { soort: 'body', eind: sluit === -1 ? -1 : sluit + scheiding.length };
+    const separator = sql.slice(i, open);
+    const close = sql.indexOf(separator, open);
+    return { kind: 'body', end: close === -1 ? -1 : close + separator.length };
   }
-  const param = eindVan(PARAM, sql, i);
-  return param === -1 ? { soort: 'char', eind: i + 1 } : { soort: 'param', eind: param };
+  const param = endOf(PARAM, sql, i);
+  return param === -1 ? { kind: 'char', end: i + 1 } : { kind: 'param', end: param };
 }
 
 /**
  * The token that starts at `i` (not at whitespace).
  * @param {string} sql
  * @param {number} i
- * @returns {Stuk}
+ * @returns {Piece}
  */
-function stuk(sql, i) {
-  const teken = sql[i];
-  const volgend = sql[i + 1];
-  if (teken === '-' && volgend === '-') return { soort: 'comment', eind: commentaarEinde(sql, i) };
-  if (teken === '/' && volgend === '*') return { soort: 'comment', eind: blokEinde(sql, i) };
-  if (teken === "'") return { soort: 'string', eind: tekenreeksEinde(sql, i + 1, 'string') };
-  if ((teken === 'e' || teken === 'E') && volgend === "'")
-    return { soort: 'estring', eind: tekenreeksEinde(sql, i + 2, 'estring') };
-  if (teken === '"') return { soort: 'qname', eind: aanhalingEinde(sql, i + 1, 'qname') };
-  if (teken === '$') return dollarStuk(sql, i);
-  const naam = eindVan(NAAM, sql, i);
-  if (naam !== -1) return { soort: 'word', eind: naam };
-  const getal = eindVan(GETAL, sql, i);
-  if (getal !== -1) return { soort: 'number', eind: getal };
-  return { soort: 'char', eind: i + 1 };
+function piece(sql, i) {
+  const char = sql[i];
+  const next = sql[i + 1];
+  if (char === '-' && next === '-') return { kind: 'comment', end: commentEnd(sql, i) };
+  if (char === '/' && next === '*') return { kind: 'comment', end: blockEnd(sql, i) };
+  if (char === "'") return { kind: 'string', end: literalEnd(sql, i + 1, 'string') };
+  if ((char === 'e' || char === 'E') && next === "'")
+    return { kind: 'estring', end: literalEnd(sql, i + 2, 'estring') };
+  if (char === '"') return { kind: 'qname', end: quoteEnd(sql, i + 1, 'qname') };
+  if (char === '$') return dollarPiece(sql, i);
+  const name = endOf(NAME, sql, i);
+  if (name !== -1) return { kind: 'word', end: name };
+  const number = endOf(NUMBER, sql, i);
+  if (number !== -1) return { kind: 'number', end: number };
+  return { kind: 'char', end: i + 1 };
 }
 
 /**
- * @param {string} tekst
+ * @param {string} text
  * @returns {number} the number of line breaks
  */
-function regeleinden(tekst) {
-  return tekst.split('\n').length - 1;
+function lineEnds(text) {
+  return text.split('\n').length - 1;
 }
 
 /**
@@ -175,25 +175,25 @@ function regeleinden(tekst) {
  * @returns {Lexing}
  */
 export function lexPostgres(sql) {
-  const instelling = INSTELLING.exec(sql);
-  if (instelling !== null) return { tokens: [], fout: 1 + regeleinden(sql.slice(0, instelling.index)) };
+  const setting = SETTING.exec(sql);
+  if (setting !== null) return { tokens: [], error: 1 + lineEnds(sql.slice(0, setting.index)) };
   /** @type {Token[]} */
   const tokens = [];
-  let regel = 1;
+  let line = 1;
   let i = 0;
   while (i < sql.length) {
-    const teken = sql[i] ?? '';
-    if (WIT.test(teken)) {
-      if (teken === '\n') regel += 1;
+    const char = sql[i] ?? '';
+    if (WHITE.test(char)) {
+      if (char === '\n') line += 1;
       i += 1;
       continue;
     }
-    const { soort, eind } = stuk(sql, i);
-    if (eind === -1) return { tokens, fout: regel };
-    const tekst = sql.slice(i, eind);
-    tokens.push({ soort, tekst, regel });
-    regel += regeleinden(tekst);
-    i = eind;
+    const { kind, end } = piece(sql, i);
+    if (end === -1) return { tokens, error: line };
+    const text = sql.slice(i, end);
+    tokens.push({ kind, text, line });
+    line += lineEnds(text);
+    i = end;
   }
-  return { tokens, fout: null };
+  return { tokens, error: null };
 }

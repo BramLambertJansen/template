@@ -34,7 +34,7 @@ function isRunResult(value: unknown): value is RunResult {
 }
 
 /** Loads `createRun` and makes the `run` for `root`; if it is missing, the test fails on an assertion with the reason. */
-async function laadRunCommand(): Promise<(command: string, args: readonly string[], timeout?: number) => RunResult> {
+async function loadRunCommand(): Promise<(command: string, args: readonly string[], timeout?: number) => RunResult> {
   expect(existsSync(RUN_MODULE), 'rails/hooks/lib/run.mjs does not exist yet (export createRun)').toBe(true);
   const module: unknown = await import(pathToFileURL(RUN_MODULE).href);
   const createRun =
@@ -51,9 +51,9 @@ async function laadRunCommand(): Promise<(command: string, args: readonly string
 }
 
 const tmpDirs: string[] = [];
-const root = tijdelijkeMap('werkstraat-afgebroken-root-');
+const root = temporaryDir('werkstraat-afgebroken-root-');
 
-function tijdelijkeMap(prefix: string): string {
+function temporaryDir(prefix: string): string {
   const dir = mkdtempSync(path.join(tmpdir(), prefix));
   tmpDirs.push(dir);
   return dir;
@@ -65,7 +65,7 @@ afterAll(() => {
 
 describe('werkstraat run: a process that did start but was aborted', () => {
   test('timeout: reports "aborted after <ms> ms: <command>" and keeps the partial stdout and stderr', async () => {
-    const run = await laadRunCommand();
+    const run = await loadRunCommand();
     const script =
       'process.stdout.write("partial-stdout\\n"); process.stderr.write("partial-stderr\\n"); setTimeout(() => {}, 60000);';
 
@@ -79,7 +79,7 @@ describe('werkstraat run: a process that did start but was aborted', () => {
   });
 
   test('timeout: names the timeout that was passed, not a fixed value', async () => {
-    const run = await laadRunCommand();
+    const run = await loadRunCommand();
 
     const result = run(process.execPath, ['-e', 'setTimeout(() => {}, 60000);'], 700);
 
@@ -89,7 +89,7 @@ describe('werkstraat run: a process that did start but was aborted', () => {
   });
 
   test('maxBuffer (ENOBUFS): reports "output too large: <command>" and keeps the output up to the limit', async () => {
-    const run = await laadRunCommand();
+    const run = await loadRunCommand();
     // More than the 32 MiB maxBuffer of run; the head is at the front and so survives in the partial output.
     const script = 'process.stdout.write("begin-output\\n"); process.stdout.write("x".repeat(40 * 1024 * 1024));';
 
@@ -106,34 +106,34 @@ describe('werkstraat run: a process that did start but was aborted', () => {
   // is at the end: at the front it would drop out of the message with a lot of output (review point on #798).
   test.each([
     {
-      naam: 'a timeout',
+      name: 'a timeout',
       script: 'for (let i = 0; i < 200; i += 1) console.log("line " + i); setTimeout(() => {}, 60_000);',
       timeout: 1500,
-      melding: 'aborted after 1500 ms',
+      message: 'aborted after 1500 ms',
     },
     {
-      naam: 'too much output',
+      name: 'too much output',
       script: 'process.stdout.write(("line\\n").repeat(8 * 1024 * 1024));',
       timeout: undefined,
-      melding: 'output too large',
+      message: 'output too large',
     },
   ])(
     '$naam with many lines: the error line survives the truncation by the hook',
-    async ({ script, timeout, melding }) => {
-      const run = await laadRunCommand();
+    async ({ script, timeout, message }) => {
+      const run = await loadRunCommand();
 
       const result = run(process.execPath, ['-e', script], timeout);
 
       expect(result.code).toBe(1);
       expect(result.output.split('\n').length).toBeGreaterThan(50);
-      expect(lastLines(result.output, 5)).toContain(melding);
+      expect(lastLines(result.output, 5)).toContain(message);
     },
   );
 });
 
 describe('werkstraat run: a process that did not start keeps "could not start"', () => {
   test('ENOENT: a command that does not exist reports "could not start: <command> (ENOENT)" with code 1', async () => {
-    const run = await laadRunCommand();
+    const run = await loadRunCommand();
 
     const result = run('werkstraat-does-not-exist-xyz', ['--version']);
 
@@ -144,8 +144,8 @@ describe('werkstraat run: a process that did not start keeps "could not start"',
   });
 
   test('EACCES: a file without execute permission reports "could not start: <command> (EACCES)" with code 1', async () => {
-    const run = await laadRunCommand();
-    const script = path.join(tijdelijkeMap('werkstraat-afgebroken-eacces-'), 'no-permission.sh');
+    const run = await loadRunCommand();
+    const script = path.join(temporaryDir('werkstraat-afgebroken-eacces-'), 'no-permission.sh');
     writeFileSync(script, '#!/bin/sh\nexit 0\n');
     chmodSync(script, 0o644);
 
@@ -157,7 +157,7 @@ describe('werkstraat run: a process that did not start keeps "could not start"',
   });
 
   test('a plain red process keeps its own exit code and output, without an error message from run', async () => {
-    const run = await laadRunCommand();
+    const run = await loadRunCommand();
 
     const result = run(
       process.execPath,

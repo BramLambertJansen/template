@@ -19,7 +19,7 @@ function git(cwd: string, ...args: string[]): string {
 }
 
 /** A repo with the migration committed and a local origin/main one commit before it. Returns dir and migration SHA. */
-function makeRepo(): { dir: string; anker: string } {
+function makeRepo(): { dir: string; anchor: string } {
   const dir = mkdtempSync(path.join(tmpdir(), 'rolhek-anker-'));
   dirs.push(dir);
   git(dir, 'init', '-q', '-b', 'main');
@@ -31,10 +31,10 @@ function makeRepo(): { dir: string; anker: string } {
   writeFileSync(path.join(dir, MIGRATION), 'create table a();\n');
   git(dir, 'add', '-A');
   git(dir, 'commit', '-q', '-m', 'migration');
-  const anker = git(dir, 'rev-parse', 'HEAD');
+  const anchor = git(dir, 'rev-parse', 'HEAD');
   git(dir, 'update-ref', 'refs/remotes/origin/main', 'HEAD~1');
   git(dir, 'checkout', '-q', '-b', 'feat/x');
-  return { dir, anker };
+  return { dir, anchor };
 }
 
 function editMigration(dir: string, env: Record<string, string>) {
@@ -63,9 +63,9 @@ test('without an anchor only the local origin/main counts: the migration is not 
 });
 
 test('with an anchor that holds the migration it is committed, even when origin/main was reset: deny', () => {
-  const { dir, anker } = makeRepo();
+  const { dir, anchor } = makeRepo();
 
-  const result = editMigration(dir, { RAILS_ANKER: anker });
+  const result = editMigration(dir, { RAILS_ANKER: anchor });
 
   expect(result.status).toBe(2);
   expect(result.output).toContain('committed migration');

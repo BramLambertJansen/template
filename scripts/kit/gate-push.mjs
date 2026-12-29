@@ -13,18 +13,18 @@
 import { Buffer } from 'node:buffer';
 import { spawn, spawnSync } from 'node:child_process';
 import { performance } from 'node:perf_hooks';
-import { begrensZwareBanen, gateFast, snelleGates } from './gate-fast.mjs';
-import { vergelijkingsbasis } from './basis.mjs';
-import { weinigGeheugen } from './geheugen.mjs';
+import { limitHeavyJobs, gateFast, fastGates } from './gate-fast.mjs';
+import { comparisonBase } from './basis.mjs';
+import { littleMemory } from './geheugen.mjs';
 import { byPathTests } from './push-by-path.mjs';
-import { bewaakPush } from './push-drift.mjs';
+import { guardPush } from './push-drift.mjs';
 
-/** @typedef {{ script: string, code: number, output: string, seconds: number }} Uitslag */
+/** @typedef {{ script: string, code: number, output: string, seconds: number }} Result */
 /** @typedef {{ changed: string[], existing: string[], added: string[] }} Diff changed = every path, existing = without deleted */
-/** @typedef {{ volledig: true, reden: string } | { volledig: false, format: string[], lint: string[], related: string[] }} Plan */
+/** @typedef {{ complete: true, reason: string } | { complete: false, format: string[], lint: string[], related: string[] }} Plan */
 
 /** Files that steer every check: a change to one of them runs the whole gate:fast. */
-const ALLES_RAAKT = [
+const AFFECTS_EVERYTHING = [
   /^package\.json$/,
   /^pnpm-lock\.yaml$/,
   /^pnpm-workspace\.yaml$/,
@@ -51,10 +51,10 @@ const ALLES_RAAKT = [
   /^scripts\/kit\/push-by-path\.mjs$/,
 ];
 
-const LINTBAAR = /\.(ts|tsx|js|mjs|cjs)$/;
+const LINTABLE = /\.(ts|tsx|js|mjs|cjs)$/;
 
 /** Above this many changed files the scoped command lines get long and the gain small: run the whole gate:fast. */
-const MAX_BESTANDEN = 500;
+const MAX_FILES = 500;
 
 /**
  * What gate:push runs for the changed files.
@@ -63,16 +63,16 @@ const MAX_BESTANDEN = 500;
  * @returns {Plan}
  */
 export function plan(diff, byPath) {
-  const gewijzigd = diff.changed;
-  const raakt = gewijzigd.find((pad) => ALLES_RAAKT.some((patroon) => patroon.test(pad)));
-  if (raakt !== undefined) return { volledig: true, reden: `${raakt} steers every check` };
-  if (gewijzigd.length > MAX_BESTANDEN)
-    return { volledig: true, reden: `${String(gewijzigd.length)} changed files, more than ${String(MAX_BESTANDEN)}` };
+  const changed = diff.changed;
+  const touches = changed.find((path) => AFFECTS_EVERYTHING.some((pattern) => pattern.test(path)));
+  if (touches !== undefined) return { complete: true, reason: `${touches} steers every check` };
+  if (changed.length > MAX_FILES)
+    return { complete: true, reason: `${String(changed.length)} changed files, more than ${String(MAX_FILES)}` };
   return {
-    volledig: false,
+    complete: false,
     format: [...diff.existing],
-    lint: diff.existing.filter((pad) => LINTBAAR.test(pad)),
-    related: [...new Set([...gewijzigd, ...byPath])],
+    lint: diff.existing.filter((path) => LINTABLE.test(path)),
+    related: [...new Set([...changed, ...byPath])],
   };
 }
 
@@ -82,7 +82,7 @@ export function plan(diff, byPath) {
  * @param {{ format: readonly string[], lint: readonly string[], related: readonly string[] }} files
  * @returns {{ command: string, args: string[] } | null}
  */
-export function commando(script, { format, lint, related }) {
+export function command(script, { format, lint, related }) {
   if (script === 'format:check')
     return format.length === 0
       ? null
@@ -113,44 +113,44 @@ export function commando(script, { format, lint, related }) {
 
 /**
  * @param {string} script the name in the report
- * @param {{ command: string, args: string[] } | null} opdracht
- * @returns {Promise<Uitslag>}
+ * @param {{ command: string, args: string[] } | null} command
+ * @returns {Promise<Result>}
  */
-function draai(script, opdracht) {
-  if (opdracht === null) return Promise.resolve({ script, code: 0, output: 'no changed files\n', seconds: 0 });
+function runScript(script, command) {
+  if (command === null) return Promise.resolve({ script, code: 0, output: 'no changed files\n', seconds: 0 });
   const start = performance.now();
   return new Promise((resolve) => {
-    const child = spawn(opdracht.command, opdracht.args, { stdio: ['ignore', 'pipe', 'pipe'] });
+    const child = spawn(command.command, command.args, { stdio: ['ignore', 'pipe', 'pipe'] });
     /** @type {Buffer[]} */
     const chunks = [];
     child.stdout.on('data', (chunk) => chunks.push(chunk));
     child.stderr.on('data', (chunk) => chunks.push(chunk));
-    const klaar = (/** @type {number} */ code) =>
+    const done = (/** @type {number} */ code) =>
       resolve({ script, code, output: Buffer.concat(chunks).toString(), seconds: (performance.now() - start) / 1000 });
     child.on('error', (error) => {
       chunks.push(Buffer.from(`${error.message}\n`));
-      klaar(1);
+      done(1);
     });
-    child.on('close', (code) => klaar(code ?? 1));
+    child.on('close', (code) => done(code ?? 1));
   });
 }
 
 /**
  * NUL-delimited status and path pairs. Without -z git quotes and escapes a path with a non-ASCII character, a tab or a
  * quote, and Prettier and ESLint would get a path that does not exist.
- * @param {string} uitvoer the output of `git diff -z --name-status --no-renames`
+ * @param {string} output the output of `git diff -z --name-status --no-renames`
  * @returns {Diff}
  */
-export function diffUitGit(uitvoer) {
-  const velden = uitvoer.split('\0').filter(Boolean);
+export function diffFromGit(output) {
+  const fields = output.split('\0').filter(Boolean);
   /** @type {Diff} */
   const diff = { changed: [], existing: [], added: [] };
-  for (let i = 0; i + 1 < velden.length; i += 2) {
-    const status = velden[i] ?? '';
-    const pad = velden[i + 1] ?? '';
-    diff.changed.push(pad);
-    if (status !== 'D') diff.existing.push(pad);
-    if (status === 'A') diff.added.push(pad);
+  for (let i = 0; i + 1 < fields.length; i += 2) {
+    const status = fields[i] ?? '';
+    const path = fields[i + 1] ?? '';
+    diff.changed.push(path);
+    if (status !== 'D') diff.existing.push(path);
+    if (status === 'A') diff.added.push(path);
   }
   return diff;
 }
@@ -158,42 +158,41 @@ export function diffUitGit(uitvoer) {
 /**
  * The plan for the diff between the base and HEAD in `root`; null when git fails.
  * @param {string} root
- * @param {string} basis
+ * @param {string} baseRef
  * @returns {Plan | null}
  */
-export function planVoor(root, basis) {
-  const args = ['diff', '-z', '--name-status', '--no-renames', basis, 'HEAD'];
+export function planFor(root, baseRef) {
+  const args = ['diff', '-z', '--name-status', '--no-renames', baseRef, 'HEAD'];
   const r = spawnSync('git', args, { cwd: root, encoding: 'utf8' });
   if (r.status !== 0) return null;
-  const diff = diffUitGit(r.stdout);
+  const diff = diffFromGit(r.stdout);
   return plan(diff, byPathTests(root, diff));
 }
 
 /** Runs the whole gate:fast as its own process, with its exit code. */
-function heleGateFast() {
+function wholeGateFast() {
   return spawnSync('node', ['scripts/kit/gate-fast.mjs'], { stdio: 'inherit' }).status ?? 1;
 }
 
 /** The gates for this branch: scoped, or the whole gate:fast. @returns {Promise<number>} the exit code */
-async function draaiPoort() {
-  const { basis, fout } = vergelijkingsbasis(process.cwd());
-  const keuze = basis === null ? null : planVoor(process.cwd(), basis);
-  if (basis === null || keuze === null || keuze.volledig) {
-    const reden = keuze?.volledig === true ? keuze.reden : (fout ?? 'the changed files could not be read');
-    console.info(`gate:push: whole gate:fast (${reden})`);
-    return heleGateFast();
+async function runGate() {
+  const { baseRef, error } = comparisonBase(process.cwd());
+  const choice = baseRef === null ? null : planFor(process.cwd(), baseRef);
+  if (baseRef === null || choice === null || choice.complete) {
+    const reason = choice?.complete === true ? choice.reason : (error ?? 'the changed files could not be read');
+    console.info(`gate:push: whole gate:fast (${reason})`);
+    return wholeGateFast();
   }
   console.info(
-    `gate:push: ${String(keuze.format.length)} changed files against ${basis.slice(0, 8)}; CI runs the whole gate:fast`,
+    `gate:push: ${String(choice.format.length)} changed files against ${baseRef.slice(0, 8)}; CI runs the whole gate:fast`,
   );
-  const run = (/** @type {string} */ script) => draai(script, commando(script, keuze));
+  const run = (/** @type {string} */ script) => runScript(script, command(script, choice));
   // Like gate:fast (lesson #1000): with little memory, lint and the tests run one after the other.
-  const beperkt = weinigGeheugen();
-  if (beperkt) console.info('gate:push: little memory or high CPU load; lint and tests run one after the other');
-  return gateFast({ scripts: snelleGates(), naam: 'gate:push' }, beperkt ? begrensZwareBanen(run) : run);
+  const limited = littleMemory();
+  if (limited) console.info('gate:push: little memory or high CPU load; lint and tests run one after the other');
+  return gateFast({ scripts: fastGates(), name: 'gate:push' }, limited ? limitHeavyJobs(run) : run);
 }
 
 if (import.meta.main) {
-  process.exitCode =
-    process.env['GATE_PUSH_REFS'] === '1' ? await bewaakPush(process.cwd(), draaiPoort) : await draaiPoort();
+  process.exitCode = process.env['GATE_PUSH_REFS'] === '1' ? await guardPush(process.cwd(), runGate) : await runGate();
 }

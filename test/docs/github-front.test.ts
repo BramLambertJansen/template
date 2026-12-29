@@ -3,7 +3,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { expect, test } from 'vitest';
-import { leesSjabloon } from '../../scripts/kit/leerpunt.mjs';
+import { readTemplate } from '../../scripts/kit/leerpunt.mjs';
 import { SEED_ACCOUNTS } from '../../src/api/dev/seed-accounts.ts';
 import { SEED_ADMIN_TOTP_KEY, SEED_DEMO_WACHTWOORD } from '../../src/core/api/dev/seed-accounts.ts';
 import { expectAbsent } from '../support/absence.ts';
@@ -20,7 +20,7 @@ const CONTRIBUTING = 'CONTRIBUTING.md';
 const CONFIG = '.github/ISSUE_TEMPLATE/config.yml';
 const BUG = '.github/ISSUE_TEMPLATE/bug.yml';
 const IDEA = '.github/ISSUE_TEMPLATE/idea.yml';
-const NASLAG = 'docs/app-naslag.md';
+const REFERENCE = 'docs/app-naslag.md';
 const AI_OPTIONS = ['No AI used', 'AI helped, I checked it myself'];
 
 /** The text of a `## ` section without its heading, up to the next `## ` heading; empty without the heading. */
@@ -43,7 +43,7 @@ const links = (text: string): string[] => [...text.matchAll(/\]\(([^)\s]+)\)/g)]
 function fields(file: string) {
   const text = read(file);
   const types = [...text.matchAll(/^ {2}- type: (\S+)\s*$/gm)].map((match) => match[1]);
-  return leesSjabloon(text).filter((_field, index) => types[index] !== 'markdown');
+  return readTemplate(text).filter((_field, index) => types[index] !== 'markdown');
 }
 
 test('github-front/AC-1: CONTRIBUTING.md has the four headings in order and limits pull requests to collaborators', () => {
@@ -95,27 +95,27 @@ test('github-front/AC-5: the bug form has its label, its fields in order and the
   if (!IS_TEMPLATE) return;
   expect(read(BUG).split('\n')).toContain('labels: [bug]');
   const form = fields(BUG);
-  expect(form.map((field) => [field.label, field.verplicht])).toEqual([
+  expect(form.map((field) => [field.label, field.mandatory])).toEqual([
     ['What happens', true],
     ['What you expected', true],
     ['Steps to reproduce', true],
     ['Version or commit', false],
     ['Use of AI', true],
   ]);
-  expect(form.find((field) => field.label === 'Use of AI')?.opties).toEqual(AI_OPTIONS);
+  expect(form.find((field) => field.label === 'Use of AI')?.options).toEqual(AI_OPTIONS);
 });
 
 test('github-front/AC-6: the idea form has its label, its fields in order and the two AI options', () => {
   if (!IS_TEMPLATE) return;
   expect(read(IDEA).split('\n')).toContain('labels: [enhancement]');
   const form = fields(IDEA);
-  expect(form.map((field) => [field.label, field.verplicht])).toEqual([
+  expect(form.map((field) => [field.label, field.mandatory])).toEqual([
     ['The problem', true],
     ['The proposal', true],
     ['What you do now instead', false],
     ['Use of AI', true],
   ]);
-  expect(form.find((field) => field.label === 'Use of AI')?.opties).toEqual(AI_OPTIONS);
+  expect(form.find((field) => field.label === 'Use of AI')?.options).toEqual(AI_OPTIONS);
 });
 
 test('github-front/AC-7: the contributing page and the form files hold no web or mail address', () => {
@@ -181,7 +181,7 @@ function fromBase32(input: string): string {
 
 test('github-front/AC-12: the local accounts section of the reference holds the addresses, password and TOTP URI', () => {
   if (!IS_TEMPLATE) return;
-  const accounts = section(read(NASLAG), '## Local accounts');
+  const accounts = section(read(REFERENCE), '## Local accounts');
   for (const value of [SEED_ACCOUNTS.admin.email, SEED_ACCOUNTS.user.email, SEED_DEMO_WACHTWOORD]) {
     expect(accounts).toContain(value);
   }
@@ -198,7 +198,7 @@ test('github-front/AC-13: the anchors that the README links in the reference and
       'docs/ENVIRONMENT.md#opzetten',
     ]),
   );
-  expect(read(NASLAG).split('\n')).toContain('## Reference: daily work');
-  expect(read(NASLAG).split('\n')).toContain('## Local accounts');
+  expect(read(REFERENCE).split('\n')).toContain('## Reference: daily work');
+  expect(read(REFERENCE).split('\n')).toContain('## Local accounts');
   expect(read('docs/ENVIRONMENT.md').split('\n')).toContain('## Opzetten');
 });

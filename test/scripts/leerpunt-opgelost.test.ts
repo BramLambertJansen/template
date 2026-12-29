@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import * as check from '../../scripts/kit/leerpunt-check.mjs';
-import { LABEL_ZONDER_BEWIJS, stappen } from '../../scripts/kit/leerpunt-check.mjs';
+import { LABEL_WITHOUT_EVIDENCE, stepsFor } from '../../scripts/kit/leerpunt-check.mjs';
 import { exported } from '../rails/template-repo-kit';
 
 // Spec leerlus-bewijs AC-20, ADR 0109 (Gevolgen, OV-5): a closing with reason `completed` and a valid `opgelost:`
@@ -23,44 +23,44 @@ import { exported } from '../rails/template-repo-kit';
 //     With another reason it does not call `haalPr`. Never throws on `null`. The caller (main) calls it only when
 //     `beoordeelSluiting` gave 'zonder-bewijs' (evidence and achterhaald take precedence); `stappen` turns the label
 //     off on 'opgelost'.
-const leesOpgelost = (...args: unknown[]) => exported(check, 'leesOpgelost')(...args);
-const beoordeelOpgelost = (...args: unknown[]) => Promise.resolve(exported(check, 'beoordeelOpgelost')(...args));
-const beoordeelSluiting = (...args: unknown[]) => Promise.resolve(exported(check, 'beoordeelSluiting')(...args));
+const readResolved = (...args: unknown[]) => exported(check, 'leesOpgelost')(...args);
+const judgeResolved = (...args: unknown[]) => Promise.resolve(exported(check, 'beoordeelOpgelost')(...args));
+const judgeClosing = (...args: unknown[]) => Promise.resolve(exported(check, 'beoordeelSluiting')(...args));
 
 const NR = 9;
 const OWNER = 'OWNER';
 const PR_OK = { merged: true, base: { ref: 'main' } };
 
-const pr = (nr: string) => ({ soort: 'pr', waarde: nr });
-const commit = (sha: string) => ({ soort: 'commit', waarde: sha });
-const adr = (nnnn: string) => ({ soort: 'adr', waarde: nnnn });
+const pr = (nr: string) => ({ kind: 'pr', value: nr });
+const commit = (sha: string) => ({ kind: 'commit', value: sha });
+const adr = (nnnn: string) => ({ kind: 'adr', value: nnnn });
 
 /** A PR lookup without network: number → REST body or null (404). */
-function prs(tabel: Record<number, unknown>) {
-  const aangevraagd: number[] = [];
-  const haalPr = (nummer: number): Promise<unknown> => {
-    aangevraagd.push(nummer);
-    return Promise.resolve(tabel[nummer] ?? null);
+function prs(table: Record<number, unknown>) {
+  const requested: number[] = [];
+  const fetchPr = (number: number): Promise<unknown> => {
+    requested.push(number);
+    return Promise.resolve(table[number] ?? null);
   };
-  return { haalPr, aangevraagd };
+  return { fetchPr, requested };
 }
 
 // CHANGED (leerlus-bewijs/AC-22, ADR 0101 Revised 2026-11-24): an opgelost comment counts only from an id in
 // leerpunt.accounts, no longer on author_association; comments get an id and the source gets the list.
-const ID_PRIVE = 282014853;
-const ID_WERK = 194213038;
+const ID_PRIVATE = 282014853;
+const ID_WORK = 194213038;
 const ACCOUNTS = [
-  { id: ID_PRIVE, login: 'BramLambertJansen' },
-  { id: ID_WERK, login: 'Jan-Bramsen' },
+  { id: ID_PRIVATE, login: 'BramLambertJansen' },
+  { id: ID_WORK, login: 'Jan-Bramsen' },
 ];
-type Bron = { reden?: string; standaardBranch?: string; comments: { body: string; association: string; id: number }[] };
-const oordeel = (bron: Bron, tabel: Record<number, unknown> = {}) =>
-  beoordeelOpgelost(
-    NR,
-    { reden: 'completed', standaardBranch: 'main', accounts: ACCOUNTS, ...bron },
-    prs(tabel).haalPr,
-  );
-const comment = (body: string, association = OWNER, id = association === OWNER ? ID_PRIVE : 1) => ({
+type Source = {
+  reason?: string;
+  defaultBranch?: string;
+  comments: { body: string; association: string; id: number }[];
+};
+const verdict = (source: Source, table: Record<number, unknown> = {}) =>
+  judgeResolved(NR, { reason: 'completed', defaultBranch: 'main', accounts: ACCOUNTS, ...source }, prs(table).fetchPr);
+const comment = (body: string, association = OWNER, id = association === OWNER ? ID_PRIVATE : 1) => ({
   body,
   association,
   id,
@@ -81,8 +81,8 @@ describe('leerlus-bewijs/AC-20 the opgelost comment: shape of the list', () => {
     ['case-insensitive: Opgelost:', 'Opgelost: #834', [pr('834')]],
     ['case-insensitive: OPGELOST:', 'OPGELOST: ADR 0100', [adr('0100')]],
     ['leading whitespace', '  \n  opgelost: #834', [pr('834')]],
-  ])('leerlus-bewijs/AC-20: valid, %s', (_naam, body, verwacht) => {
-    expect(leesOpgelost(body)).toStrictEqual(verwacht);
+  ])('leerlus-bewijs/AC-20: valid, %s', (_name, body, expected) => {
+    expect(readResolved(body)).toStrictEqual(expected);
   });
 
   test.each([
@@ -111,8 +111,8 @@ describe('leerlus-bewijs/AC-20 the opgelost comment: shape of the list', () => {
     ['no colon', 'opgelost #834'],
     ['duplicate form', 'duplicaat van #7'],
     ['empty body', ''],
-  ])('leerlus-bewijs/AC-20: invalid, %s', (_naam, body) => {
-    expect(leesOpgelost(body)).toBeNull();
+  ])('leerlus-bewijs/AC-20: invalid, %s', (_name, body) => {
+    expect(readResolved(body)).toBeNull();
   });
 });
 
@@ -123,8 +123,8 @@ describe('leerlus-bewijs/AC-20 counts as evidence', () => {
     ['only an ADR: no lookup needed', [comment('opgelost: ADR 0100')], {}],
     ['PR and ADR, both valid', [comment('opgelost: ADR 0100, #834')], { 834: PR_OK }],
     ['two merged PRs and a commit', [comment('opgelost: #1, #2, abc1234')], { 1: PR_OK, 2: PR_OK }],
-    ['work account from the list (MEMBER)', [comment('opgelost: #834', 'MEMBER', ID_WERK)], { 834: PR_OK }],
-    ['work account from the list (COLLABORATOR)', [comment('opgelost: #834', 'COLLABORATOR', ID_WERK)], { 834: PR_OK }],
+    ['work account from the list (MEMBER)', [comment('opgelost: #834', 'MEMBER', ID_WORK)], { 834: PR_OK }],
+    ['work account from the list (COLLABORATOR)', [comment('opgelost: #834', 'COLLABORATOR', ID_WORK)], { 834: PR_OK }],
     ['case-insensitive with leading whitespace', [comment('  OPGELOST: #834')], { 834: PR_OK }],
     [
       'an invalid comment before, a valid one after',
@@ -136,30 +136,30 @@ describe('leerlus-bewijs/AC-20 counts as evidence', () => {
       [comment('see my previous one'), comment('opgelost: ADR 0100'), comment('done')],
       {},
     ],
-  ])('leerlus-bewijs/AC-20: %s', async (_naam, comments, tabel) => {
-    expect(await oordeel({ comments }, tabel)).toBe('opgelost');
+  ])('leerlus-bewijs/AC-20: %s', async (_name, comments, table) => {
+    expect(await verdict({ comments }, table)).toBe('opgelost');
   });
 
   test('leerlus-bewijs/AC-20: the default branch comes from the source, not hard-coded "main"', async () => {
     const trunk = { merged: true, base: { ref: 'trunk' } };
-    expect(await oordeel({ comments: [comment('opgelost: #834')], standaardBranch: 'trunk' }, { 834: trunk })).toBe(
+    expect(await verdict({ comments: [comment('opgelost: #834')], defaultBranch: 'trunk' }, { 834: trunk })).toBe(
       'opgelost',
     );
   });
 
   test('leerlus-bewijs/AC-20: every #<nr> is looked up with the PR number from the comment; commit and ADR are not', async () => {
-    const { haalPr, aangevraagd } = prs({ 1: PR_OK, 2: PR_OK });
-    await beoordeelOpgelost(
+    const { fetchPr, requested } = prs({ 1: PR_OK, 2: PR_OK });
+    await judgeResolved(
       NR,
       {
-        reden: 'completed',
-        standaardBranch: 'main',
+        reason: 'completed',
+        defaultBranch: 'main',
         accounts: ACCOUNTS,
         comments: [comment('opgelost: #1, ADR 0100, abc1234, #2')],
       },
-      haalPr,
+      fetchPr,
     );
-    expect([...aangevraagd].sort()).toStrictEqual([1, 2]);
+    expect([...requested].sort()).toStrictEqual([1, 2]);
   });
 });
 
@@ -186,62 +186,58 @@ describe('leerlus-bewijs/AC-20 does not count: label as in AC-6, the job does no
     ['comment without association', [comment('opgelost: ADR 0100', '')], {}],
     ['no comments', [], {}],
     ['only other comments', [comment('see #834'), comment('achterhaald: done')], { 834: PR_OK }],
-  ])('leerlus-bewijs/AC-20: %s', async (_naam, comments, tabel) => {
-    await expect(oordeel({ comments }, tabel)).resolves.toBe('zonder-bewijs');
+  ])('leerlus-bewijs/AC-20: %s', async (_name, comments, table) => {
+    await expect(verdict({ comments }, table)).resolves.toBe('zonder-bewijs');
   });
 
   test.each(['', 'not_planned', 'duplicate', 'Completed'])(
     'leerlus-bewijs/AC-20: closing reason "%s": the branch is not used and haalPr is not called',
-    async (reden) => {
-      const { haalPr, aangevraagd } = prs({ 834: PR_OK });
-      const uitkomst = await beoordeelOpgelost(
+    async (reason) => {
+      const { fetchPr, requested } = prs({ 834: PR_OK });
+      const outcome = await judgeResolved(
         NR,
-        { reden, standaardBranch: 'main', accounts: ACCOUNTS, comments: [comment('opgelost: #834')] },
-        haalPr,
+        { reason, defaultBranch: 'main', accounts: ACCOUNTS, comments: [comment('opgelost: #834')] },
+        fetchPr,
       );
-      expect(uitkomst).toBe('zonder-bewijs');
-      expect(aangevraagd).toStrictEqual([]);
+      expect(outcome).toBe('zonder-bewijs');
+      expect(requested).toStrictEqual([]);
     },
   );
 });
 
 describe('leerlus-bewijs/AC-20 label on or off; AC-6 and AC-13 unchanged', () => {
   test('leerlus-bewijs/AC-20: verdict opgelost removes the label, without a comment', () => {
-    expect(stappen({ fouten: null, oordeel: 'opgelost', heropend: false })).toMatchObject([
-      { label: LABEL_ZONDER_BEWIJS, aan: false, comment: null },
+    expect(stepsFor({ errors: null, verdict: 'opgelost', reopened: false })).toMatchObject([
+      { label: LABEL_WITHOUT_EVIDENCE, on: false, comment: null },
     ]);
   });
 
   test('leerlus-bewijs/AC-20: without evidence the label stays on, as in AC-6', () => {
-    expect(stappen({ fouten: null, oordeel: 'zonder-bewijs', heropend: false })).toMatchObject([
-      { label: LABEL_ZONDER_BEWIJS, aan: true },
+    expect(stepsFor({ errors: null, verdict: 'zonder-bewijs', reopened: false })).toMatchObject([
+      { label: LABEL_WITHOUT_EVIDENCE, on: true },
     ]);
   });
 
   test('leerlus-bewijs/AC-6: beoordeelSluiting does not know the opgelost branch: completed with an opgelost comment stays zonder-bewijs', async () => {
-    const bron = { prs: [], reden: 'completed', accounts: ACCOUNTS, comments: [comment('opgelost: ADR 0100')] };
-    await expect(beoordeelSluiting(NR, bron, () => Promise.resolve(null))).resolves.toBe('zonder-bewijs');
+    const source = { prs: [], reason: 'completed', accounts: ACCOUNTS, comments: [comment('opgelost: ADR 0100')] };
+    await expect(judgeClosing(NR, source, () => Promise.resolve(null))).resolves.toBe('zonder-bewijs');
   });
 
   test('leerlus-bewijs/AC-6: a merged PR with a ## Leerpunt line and an achterhaald comment still come first', async () => {
-    const regel = { merged: true, body: `## Leerpunt\n\n- #${String(NR)}: trede Check; bewijs test/a.test.ts` };
-    const nietsOpvragen = () => Promise.resolve(null);
+    const line = { merged: true, body: `## Leerpunt\n\n- #${String(NR)}: trede Check; bewijs test/a.test.ts` };
+    const queryNothing = () => Promise.resolve(null);
     await expect(
-      beoordeelSluiting(NR, { prs: [regel], reden: 'completed', accounts: ACCOUNTS, comments: [] }, nietsOpvragen),
+      judgeClosing(NR, { prs: [line], reason: 'completed', accounts: ACCOUNTS, comments: [] }, queryNothing),
     ).resolves.toBe('bewijs');
-    const achterhaald = comment('achterhaald: solved by #520');
+    const outdated = comment('achterhaald: solved by #520');
     await expect(
-      beoordeelSluiting(
-        NR,
-        { prs: [], reden: 'completed', accounts: ACCOUNTS, comments: [achterhaald] },
-        nietsOpvragen,
-      ),
+      judgeClosing(NR, { prs: [], reason: 'completed', accounts: ACCOUNTS, comments: [outdated] }, queryNothing),
     ).resolves.toBe('achterhaald');
   });
 
   test('leerlus-bewijs/AC-13: a duplicate closing stays duplicaat', async () => {
-    const doel = { number: 7, labels: [{ name: 'leerpunt' }] };
-    const bron = { prs: [], reden: 'duplicate', accounts: ACCOUNTS, comments: [comment('duplicaat van #7')] };
-    await expect(beoordeelSluiting(NR, bron, () => Promise.resolve(doel))).resolves.toBe('duplicaat');
+    const target = { number: 7, labels: [{ name: 'leerpunt' }] };
+    const source = { prs: [], reason: 'duplicate', accounts: ACCOUNTS, comments: [comment('duplicaat van #7')] };
+    await expect(judgeClosing(NR, source, () => Promise.resolve(target))).resolves.toBe('duplicaat');
   });
 });

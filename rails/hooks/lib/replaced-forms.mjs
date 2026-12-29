@@ -2,7 +2,7 @@
 // it, plus the matching. Pure; every text ends with the card line. The literal commands are those of the card.
 import { isPinned } from './runner-authority.mjs';
 
-export const KAART = 'All GitHub forms: docs/operations/recepten.md.';
+export const CARD = 'All GitHub forms: docs/operations/recepten.md.';
 
 const VIEW = '`gh api "repos/{owner}/{repo}/pulls/<nr>" --jq ' +
   "'{state, merged_at, merge_commit_sha, closed_at, draft, ref: .head.ref, sha: .head.sha}'`";
@@ -67,14 +67,14 @@ export function replacedFormReasons([group = '', action = ''], args) {
   const form = `${group} ${action}`;
   const variant = VARIANTS.find((found) => found.form === form && args.some((arg) => found.option.test(arg)));
   const row = variant?.row ?? FORMS.get(form);
-  return row === undefined ? [] : [`\`gh ${form}\` is replaced (ADR 0120). ${row}. ${KAART}`];
+  return row === undefined ? [] : [`\`gh ${form}\` is replaced (ADR 0120). ${row}. ${CARD}`];
 }
 
 const REPLY_ROWS = 'Answer a bot thread with `pnpm pr:reply <nr> <id> <body-file>`; the root ids: ' +
   '`gh api --paginate "repos/{owner}/{repo}/pulls/<nr>/comments" --jq ' +
   "'.[] | select(.in_reply_to_id == null) | {id, path, line, user: .user.login, body}'`";
 export const RESOLVE_REPLACED =
-  `The close script and the GraphQL mutation resolveReviewThread are replaced (ADR 0120). ${REPLY_ROWS}. ${KAART}`;
+  `The close script and the GraphQL mutation resolveReviewThread are replaced (ADR 0120). ${REPLY_ROWS}. ${CARD}`;
 
 // The unknown-task row of the card, verbatim.
 const UNKNOWN_TASK = 'Task not on this card: find the REST endpoint and read with gh api "<endpoint>" --jq <fields>. A ' +
@@ -117,10 +117,10 @@ function issueToolRow(name, input) {
 export function githubMcpRefusal({ tool, input, role }, ctx) {
   const name = githubToolName(tool);
   if (name === null) return null;
-  if (/issue/i.test(name)) return `${tool} is replaced (ADR 0120). ${issueToolRow(name, input)}. ${KAART}`;
-  if (name !== 'create_pull_request') return `${tool} has no row on the card. ${UNKNOWN_TASK} ${KAART}`;
+  if (/issue/i.test(name)) return `${tool} is replaced (ADR 0120). ${issueToolRow(name, input)}. ${CARD}`;
+  if (name !== 'create_pull_request') return `${tool} has no row on the card. ${UNKNOWN_TASK} ${CARD}`;
   if (role === 'hoofdsessie' && inFallback(input, ctx)) return null;
-  return `${tool} is replaced (ADR 0120). ${CREATE}. ${KAART}`;
+  return `${tool} is replaced (ADR 0120). ${CREATE}. ${CARD}`;
 }
 
 /**

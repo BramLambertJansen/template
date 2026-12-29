@@ -7,14 +7,14 @@ import { expect, test } from 'vitest';
 // apply eslint-suppressions.json: these are fixtures without a suppression.
 const eslint = new ESLint({ cwd: process.cwd(), overrideConfig: [tseslint.configs.disableTypeChecked] });
 
-async function hookFouten(filePath: string, code: string): Promise<string[]> {
+async function hookErrors(filePath: string, code: string): Promise<string[]> {
   const [result] = await eslint.lintText(code, { filePath });
   return (result?.messages ?? [])
     .map((message) => message.ruleId ?? 'parse-error')
     .filter((id) => id === 'react-hooks/rules-of-hooks' || id === 'parse-error');
 }
 
-const naVroegeReturn = `import { useState } from 'react';
+const afterEarlyReturn = `import { useState } from 'react';
 export function Layout({ ready }: { readonly ready: boolean }) {
   if (!ready) return null;
   const [teller] = useState(0);
@@ -22,7 +22,7 @@ export function Layout({ ready }: { readonly ready: boolean }) {
 }
 `;
 
-const voorVroegeReturn = `import { useState } from 'react';
+const beforeEarlyReturn = `import { useState } from 'react';
 export function Layout({ ready }: { readonly ready: boolean }) {
   const [teller] = useState(0);
   if (!ready) return null;
@@ -30,7 +30,7 @@ export function Layout({ ready }: { readonly ready: boolean }) {
 }
 `;
 
-const inVoorwaarde = `import { useState } from 'react';
+const inCondition = `import { useState } from 'react';
 export function Layout({ ready }: { readonly ready: boolean }) {
   if (ready) useState(0);
   return null;
@@ -38,10 +38,10 @@ export function Layout({ ready }: { readonly ready: boolean }) {
 `;
 
 test.each([
-  { bestand: 'src/web/features/layout/x.tsx', code: naVroegeReturn, verwacht: ['react-hooks/rules-of-hooks'] },
-  { bestand: 'src/web/features/layout/x.tsx', code: inVoorwaarde, verwacht: ['react-hooks/rules-of-hooks'] },
-  { bestand: 'src/core/web/ui/x.tsx', code: naVroegeReturn, verwacht: ['react-hooks/rules-of-hooks'] },
-  { bestand: 'src/web/features/layout/x.tsx', code: voorVroegeReturn, verwacht: [] },
-])('lesson #1031: $bestand, hook after or before the early return', async ({ bestand, code, verwacht }) => {
-  expect(await hookFouten(bestand, code)).toStrictEqual(verwacht);
+  { file: 'src/web/features/layout/x.tsx', code: afterEarlyReturn, expected: ['react-hooks/rules-of-hooks'] },
+  { file: 'src/web/features/layout/x.tsx', code: inCondition, expected: ['react-hooks/rules-of-hooks'] },
+  { file: 'src/core/web/ui/x.tsx', code: afterEarlyReturn, expected: ['react-hooks/rules-of-hooks'] },
+  { file: 'src/web/features/layout/x.tsx', code: beforeEarlyReturn, expected: [] },
+])('lesson #1031: $bestand, hook after or before the early return', async ({ file, code, expected }) => {
+  expect(await hookErrors(file, code)).toStrictEqual(expected);
 });

@@ -3,40 +3,40 @@
 
 /** Ports as scripts/doctor.sh reads them: from .env.local (`NAAM=<cijfers>`, last one wins), otherwise the default. */
 const STACK = [
-  { naam: 'Postgres', sleutel: 'PG_PORT', standaard: 54322 },
-  { naam: 'Mailpit', sleutel: 'MAIL_UI_PORT', standaard: 54324 },
-  { naam: 'API', sleutel: 'API_PORT', standaard: 8787 },
-  { naam: 'Web', sleutel: 'WEB_PORT', standaard: 5173 },
+  { name: 'Postgres', key: 'PG_PORT', standard: 54322 },
+  { name: 'Mailpit', key: 'MAIL_UI_PORT', standard: 54324 },
+  { name: 'API', key: 'API_PORT', standard: 8787 },
+  { name: 'Web', key: 'WEB_PORT', standard: 5173 },
 ];
 
 /**
  * @param {string | null} envLocal the content of .env.local, or null
- * @returns {{ naam: string, poort: number }[]}
+ * @returns {{ name: string, port: number }[]}
  */
-export function poorten(envLocal) {
-  const regels = (envLocal ?? '').split('\n');
-  return STACK.map(({ naam, sleutel, standaard }) => {
-    const waarden = regels.flatMap((regel) => {
-      const gevonden = new RegExp(`^${sleutel}=([0-9]+)$`).exec(regel.trimEnd());
-      return gevonden?.[1] === undefined ? [] : [Number(gevonden[1])];
+export function ports(envLocal) {
+  const lines = (envLocal ?? '').split('\n');
+  return STACK.map(({ name, key, standard }) => {
+    const values = lines.flatMap((line) => {
+      const found = new RegExp(`^${key}=([0-9]+)$`).exec(line.trimEnd());
+      return found?.[1] === undefined ? [] : [Number(found[1])];
     });
-    return { naam, poort: waarden.at(-1) ?? standaard };
+    return { name, port: values.at(-1) ?? standard };
   });
 }
 
 /**
- * @param {{ branch: string, achter: number | null, gewijzigd: number, uit: readonly string[], context?: number, model?: string }} feiten `context`: percentage of context in use
+ * @param {{ branch: string, behind: number | null, changed: number, out: readonly string[], context?: number, model?: string }} facts `context`: percentage of context in use
  * @returns {string}
  */
-export function statusregel({ branch, achter, gewijzigd, uit, context, model }) {
+export function statusLine({ branch, behind, changed, out, context, model }) {
   return [
     branch,
-    achter !== null && achter > 0 ? `${String(achter)} behind main` : '',
-    gewijzigd > 0 ? `${String(gewijzigd)} changed` : '',
-    uit.length === 0 ? 'stack ✓' : `stack ✗ (${uit.join(', ')})`,
+    behind !== null && behind > 0 ? `${String(behind)} behind main` : '',
+    changed > 0 ? `${String(changed)} changed` : '',
+    out.length === 0 ? 'stack ✓' : `stack ✗ (${out.join(', ')})`,
     typeof context === 'number' && Number.isFinite(context) ? `${String(Math.round(context))}% context` : '',
     model ?? '',
   ]
-    .filter((deel) => deel !== '')
+    .filter((part) => part !== '')
     .join(' · ');
 }

@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
-import { migratieOordeel } from '../../scripts/kit/check-migrations.mjs';
+import { migrationVerdict } from '../../scripts/kit/check-migrations.mjs';
 import { ROOT } from './template-repo-kit';
 
 // Spec template-repo (docs/template/specs/template-repo.md) AC-8: check-migrations reads the URL of the template only
@@ -15,13 +15,13 @@ afterEach(() => {
   for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true });
 });
 
-const BASIS = '20261009000000_baseline.sql';
+const BASE = '20261009000000_baseline.sql';
 const NOTES = '20261010120000_notes.sql';
-const TUSSEN = '20261009120000_tussen.sql';
-const ECHT = 'main/real';
-const LOKAAL = 'work/local';
+const BETWEEN = '20261009120000_tussen.sql';
+const REAL = 'main/real';
+const LOCAL = 'work/local';
 
-const inhoud = (naam: string) => `-- ${naam}\ncreate table t_${naam.slice(0, 14)} ();\n`;
+const content = (name: string) => `-- ${name}\ncreate table t_${name.slice(0, 14)} ();\n`;
 
 function git(cwd: string, ...args: string[]): string {
   return execFileSync('git', ['-c', 'user.name=Test', '-c', 'user.email=test@example.test', ...args], {
@@ -31,9 +31,9 @@ function git(cwd: string, ...args: string[]): string {
   }).trim();
 }
 
-function schrijf(root: string, bestand: string, tekst: string): void {
-  mkdirSync(path.dirname(path.join(root, bestand)), { recursive: true });
-  writeFileSync(path.join(root, bestand), tekst);
+function write(root: string, file: string, text: string): void {
+  mkdirSync(path.dirname(path.join(root, file)), { recursive: true });
+  writeFileSync(path.join(root, file), text);
 }
 
 function tempDir(): string {
@@ -42,60 +42,60 @@ function tempDir(): string {
   return dir;
 }
 
-interface Opzet {
+interface Setup {
   /** `.claude/gates.json` on origin/main (the trusted source). */
   main: unknown;
   /** `.claude/gates.json` in the worktree of the PR branch. */
-  werk: unknown;
+  work: unknown;
 }
 
 // An app repo: main (= refs/remotes/origin/main) with two migrations, then the branch `werk` with its own gates.json
 // and an older migration (TUSSEN) that is also in the template unchanged. No refs/remotes/template/main: it must be
 // fetched.
-function appRepo({ main, werk }: Opzet): { root: string; template: string } {
+function appRepo({ main, work }: Setup): { root: string; template: string } {
   const root = tempDir();
   git(root, 'init', '-q', '-b', 'main');
-  for (const naam of [BASIS, NOTES]) schrijf(root, `db/migrations/${naam}`, inhoud(naam));
-  schrijf(root, '.claude/gates.json', JSON.stringify(main));
+  for (const name of [BASE, NOTES]) write(root, `db/migrations/${name}`, content(name));
+  write(root, '.claude/gates.json', JSON.stringify(main));
   git(root, 'add', '-A');
   git(root, 'commit', '-q', '-m', 'baseline');
   git(root, 'update-ref', 'refs/remotes/origin/main', 'HEAD');
   git(root, 'switch', '-q', '-c', 'work');
-  schrijf(root, '.claude/gates.json', JSON.stringify(werk));
-  schrijf(root, `db/migrations/${TUSSEN}`, inhoud(TUSSEN));
+  write(root, '.claude/gates.json', JSON.stringify(work));
+  write(root, `db/migrations/${BETWEEN}`, content(BETWEEN));
   git(root, 'add', '-A');
   git(root, 'commit', '-q', '-m', 'work: older migration from the template');
   // The template: main with the same migration, byte for byte.
   const template = tempDir();
   git(template, 'init', '-q', '-b', 'main');
-  schrijf(template, `db/migrations/${TUSSEN}`, inhoud(TUSSEN));
+  write(template, `db/migrations/${BETWEEN}`, content(BETWEEN));
   git(template, 'add', '-A');
   git(template, 'commit', '-q', '-m', 'template');
   return { root, template };
 }
 
-interface Uitslag {
+interface Result {
   status: number | null;
   stdout: string;
   stderr: string;
 }
 
-function draaiCli(root: string, omleiding: { repo: string; naar: string } | null): Uitslag {
-  const gericht: [string, string][] =
-    omleiding === null ? [] : [[`https://github.com/${omleiding.repo}.git`, omleiding.naar]];
+function runCli(root: string, redirect: { repo: string; to: string } | null): Result {
+  const targeted: [string, string][] =
+    redirect === null ? [] : [[`https://github.com/${redirect.repo}.git`, redirect.to]];
   // Everything else on github.com does not exist: no network, a clear error.
-  const omleidingen: [string, string][] = [
-    ...gericht,
+  const redirects: [string, string][] = [
+    ...targeted,
     ['https://github.com/', 'file:///bestaat-niet-template-repo-test/'],
   ];
   const env: Record<string, string> = {
     ...Object.fromEntries(Object.entries(process.env).filter((e): e is [string, string] => typeof e[1] === 'string')),
     GIT_TERMINAL_PROMPT: '0',
-    GIT_CONFIG_COUNT: String(omleidingen.length),
+    GIT_CONFIG_COUNT: String(redirects.length),
   };
-  omleidingen.forEach(([van, naar], index) => {
-    env[`GIT_CONFIG_KEY_${String(index)}`] = `url.${naar}.insteadOf`;
-    env[`GIT_CONFIG_VALUE_${String(index)}`] = van;
+  redirects.forEach(([from, to], index) => {
+    env[`GIT_CONFIG_KEY_${String(index)}`] = `url.${to}.insteadOf`;
+    env[`GIT_CONFIG_VALUE_${String(index)}`] = from;
   });
   const result = spawnSync(process.execPath, [path.join(ROOT, 'scripts/kit/check-migrations.mjs')], {
     cwd: root,
@@ -106,66 +106,66 @@ function draaiCli(root: string, omleiding: { repo: string; naar: string } | null
   return { status: result.status, stdout: result.stdout, stderr: result.stderr };
 }
 
-const GROEN = '✓ check:migrations';
-const ONTBREEKT = 'template.repository is missing or invalid in origin/main:.claude/gates.json';
-const metTemplate = (repository: string) => ({ template: { repository } });
+const GREEN = '✓ check:migrations';
+const MISSING = 'template.repository is missing or invalid in origin/main:.claude/gates.json';
+const withTemplate = (repository: string) => ({ template: { repository } });
 
 describe('template-repo/AC-8: check-migrations reads the template URL from origin/main:.claude/gates.json', () => {
   test('template-repo/AC-8: app, older added migration, no local template ref → the URL comes from origin/main, even when the worktree has another template.repository', () => {
-    const { root, template } = appRepo({ main: metTemplate(ECHT), werk: metTemplate(LOKAAL) });
-    const uitslag = draaiCli(root, { repo: ECHT, naar: template });
+    const { root, template } = appRepo({ main: withTemplate(REAL), work: withTemplate(LOCAL) });
+    const result = runCli(root, { repo: REAL, to: template });
 
-    expect(uitslag.stderr).toBe('');
-    expect(uitslag.stdout).toContain(GROEN);
-    expect(uitslag.status).toBe(0);
+    expect(result.stderr).toBe('');
+    expect(result.stdout).toContain(GREEN);
+    expect(result.status).toBe(0);
   });
 
   test('template-repo/AC-8: a PR that removes the key from the worktree does not change the source', () => {
-    const { root, template } = appRepo({ main: metTemplate(ECHT), werk: { paden: {} } });
-    const uitslag = draaiCli(root, { repo: ECHT, naar: template });
+    const { root, template } = appRepo({ main: withTemplate(REAL), work: { paden: {} } });
+    const result = runCli(root, { repo: REAL, to: template });
 
-    expect(uitslag.stdout).toContain(GROEN);
-    expect(uitslag.status).toBe(0);
+    expect(result.stdout).toContain(GREEN);
+    expect(result.status).toBe(0);
   });
 
   test('template-repo/AC-8: the worktree alone is no source: the URL of the worktree is not used', () => {
     // Only the worktree repo is redirected; origin/main points to a repo that does not exist, so the fetch must fail.
-    const { root, template } = appRepo({ main: metTemplate(ECHT), werk: metTemplate(LOKAAL) });
-    const uitslag = draaiCli(root, { repo: LOKAAL, naar: template });
+    const { root, template } = appRepo({ main: withTemplate(REAL), work: withTemplate(LOCAL) });
+    const result = runCli(root, { repo: LOCAL, to: template });
 
-    expect(uitslag.stderr).toContain(`https://github.com/${ECHT}.git cannot be fetched`);
-    expect(uitslag.status).toBe(1);
+    expect(result.stderr).toContain(`https://github.com/${REAL}.git cannot be fetched`);
+    expect(result.status).toBe(1);
   });
 
   test.each([
-    { naam: 'without template', main: { paden: {} } },
-    { naam: 'with only onderhoud', main: { onderhoud: { repository: ECHT } } },
-    { naam: 'with template as text', main: { template: ECHT } },
-    { naam: 'with template without owner/repo', main: { template: { repository: 'real' } } },
-    { naam: 'with an extra key in template', main: { template: { repository: ECHT, x: 1 } } },
+    { name: 'without template', main: { paden: {} } },
+    { name: 'with only onderhoud', main: { onderhoud: { repository: REAL } } },
+    { name: 'with template as text', main: { template: REAL } },
+    { name: 'with template without owner/repo', main: { template: { repository: 'real' } } },
+    { name: 'with an extra key in template', main: { template: { repository: REAL, x: 1 } } },
   ])(
     'template-repo/AC-8: origin/main $naam → red with the message, even when the worktree has a valid key',
     ({ main }) => {
-      const { root, template } = appRepo({ main, werk: metTemplate(ECHT) });
-      const uitslag = draaiCli(root, { repo: ECHT, naar: template });
+      const { root, template } = appRepo({ main, work: withTemplate(REAL) });
+      const result = runCli(root, { repo: REAL, to: template });
 
-      expect(uitslag.stderr).toContain(ONTBREEKT);
-      expect(uitslag.stdout).not.toContain(GROEN);
-      expect(uitslag.status).toBe(1);
+      expect(result.stderr).toContain(MISSING);
+      expect(result.stdout).not.toContain(GREEN);
+      expect(result.status).toBe(1);
     },
   );
 
   test('template-repo/AC-8: origin/main without .claude/gates.json → red with the message', () => {
-    const { root, template } = appRepo({ main: {}, werk: metTemplate(ECHT) });
+    const { root, template } = appRepo({ main: {}, work: withTemplate(REAL) });
     git(root, 'switch', '-q', 'main');
     git(root, 'rm', '-q', '.claude/gates.json');
     git(root, 'commit', '-q', '-m', 'gates removed');
     git(root, 'update-ref', 'refs/remotes/origin/main', 'HEAD');
     git(root, 'switch', '-q', 'work');
-    const uitslag = draaiCli(root, { repo: ECHT, naar: template });
+    const result = runCli(root, { repo: REAL, to: template });
 
-    expect(uitslag.stderr).toContain(ONTBREEKT);
-    expect(uitslag.status).toBe(1);
+    expect(result.stderr).toContain(MISSING);
+    expect(result.status).toBe(1);
   });
 });
 
@@ -173,29 +173,29 @@ describe('template-repo/AC-8: the exception for the template stays on onderhoud'
   // A worktree with only `template` (no onderhoud) is an app: an older added migration without a local template ref is
   // then "the template is needed and missing".
   test('template-repo/AC-8: an app with template but without onderhoud is no template: templateOntbreekt', () => {
-    const { root } = appRepo({ main: metTemplate(ECHT), werk: metTemplate(ECHT) });
-    const oordeel = migratieOordeel(root, 'origin/main', 'refs/remotes/template/main');
+    const { root } = appRepo({ main: withTemplate(REAL), work: withTemplate(REAL) });
+    const verdict = migrationVerdict(root, 'origin/main', 'refs/remotes/template/main');
 
-    expect(oordeel.templateOntbreekt).toBe(true);
-    expect(oordeel.fouten.join('\n')).toContain(TUSSEN);
+    expect(verdict.templateMissing).toBe(true);
+    expect(verdict.errors.join('\n')).toContain(BETWEEN);
   });
 
   test('template-repo/AC-8: with onderhoud (the template itself) no template ref is needed, also with a template key', () => {
-    const gates = { onderhoud: { repository: ECHT }, template: { repository: ECHT } };
-    const { root } = appRepo({ main: gates, werk: gates });
-    const oordeel = migratieOordeel(root, 'origin/main', 'refs/remotes/template/main');
+    const gates = { onderhoud: { repository: REAL }, template: { repository: REAL } };
+    const { root } = appRepo({ main: gates, work: gates });
+    const verdict = migrationVerdict(root, 'origin/main', 'refs/remotes/template/main');
 
-    expect(oordeel.templateOntbreekt).toBe(false);
+    expect(verdict.templateMissing).toBe(false);
   });
 
   test('template-repo/AC-8: the template itself (onderhoud present) fetches nothing and does not read origin/main:gates.json', () => {
     // Even without a template key on origin/main: onderhoud in the worktree decides the exception, there is nothing to
     // fetch.
-    const gates = { onderhoud: { repository: ECHT } };
-    const { root } = appRepo({ main: gates, werk: gates });
-    const uitslag = draaiCli(root, null);
+    const gates = { onderhoud: { repository: REAL } };
+    const { root } = appRepo({ main: gates, work: gates });
+    const result = runCli(root, null);
 
-    expect(uitslag.stderr).not.toContain('template.repository');
-    expect(uitslag.stderr).not.toContain('cannot be fetched');
+    expect(result.stderr).not.toContain('template.repository');
+    expect(result.stderr).not.toContain('cannot be fetched');
   });
 });

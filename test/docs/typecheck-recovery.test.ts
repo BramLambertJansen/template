@@ -12,10 +12,10 @@ test('the recovery command without pnpm keeps the arguments of the typecheck scr
   if (typeof typecheck !== 'string' || !/^tsc(?=\s|$)/.test(typecheck)) {
     throw new Error('Expected a direct tsc command in package.json scripts.typecheck');
   }
-  const herstelcommando = typecheck.replace(/^tsc/, 'node node_modules/typescript/bin/tsc');
-  const draaiboek = readFileSync('docs/operations/agent-doorloop.md', 'utf8');
-  const blokken = draaiboek.matchAll(/^ {0,3}```(?:bash|sh)[ \t]*\r?\n([\s\S]*?)^ {0,3}```[ \t]*\r?$/gm);
-  const regels = Array.from(blokken).flatMap(([, blok = '']) => blok.split(/\r?\n/).map((regel) => regel.trim()));
+  const repairCommand = typecheck.replace(/^tsc/, 'node node_modules/typescript/bin/tsc');
+  const runbook = readFileSync('docs/operations/agent-doorloop.md', 'utf8');
+  const blocks = runbook.matchAll(/^ {0,3}```(?:bash|sh)[ \t]*\r?\n([\s\S]*?)^ {0,3}```[ \t]*\r?$/gm);
+  const lines = Array.from(blocks).flatMap(([, block = '']) => block.split(/\r?\n/).map((line) => line.trim()));
 
-  expect(regels).toContain(herstelcommando);
+  expect(lines).toContain(repairCommand);
 });

@@ -16,9 +16,9 @@ async function railsIn(filePath: string, code: string): Promise<string[]> {
   return ruleIds.filter((id) => id.startsWith('rails/') || id === 'parse-error');
 }
 
-const bestanden = ['scripts/kit/x.mjs', 'rails/hooks/lib/x.mjs'];
+const files = ['scripts/kit/x.mjs', 'rails/hooks/lib/x.mjs'];
 
-const fout = [
+const error = [
   "export const a = ['rev-parse', 'origin/main'];",
   "export const a = ['merge-base', \"origin/main\", 'HEAD'];",
   "export const a = 'origin/main^{commit}';",
@@ -33,7 +33,7 @@ const fout = [
   "export const BASE = 'origin/main';",
 ];
 
-const goed = [
+const good = [
   "export const a = 'refs/remotes/origin/main';",
   "export const a = 'refs/remotes/origin/main^{commit}';",
   "export const a = '+refs/heads/main:refs/remotes/origin/main';",
@@ -45,13 +45,13 @@ const goed = [
 ];
 
 describe('rails/korte-ref', () => {
-  for (const file of bestanden) {
+  for (const file of files) {
     describe(file, () => {
-      test.each(fout)('reports %s', async (code) => {
+      test.each(error)('reports %s', async (code) => {
         expect(await railsIn(file, code)).toEqual(['rails/korte-ref']);
       });
 
-      test.each(goed)('stays silent on %s', async (code) => {
+      test.each(good)('stays silent on %s', async (code) => {
         expect(await railsIn(file, code)).toEqual([]);
       });
     });
@@ -69,8 +69,8 @@ describe('rails/korte-ref', () => {
 
   test('the message names the full ref name refs/remotes/origin/main', async () => {
     const [result] = await eslint.lintText("export const a = 'origin/main';", { filePath: 'scripts/kit/x.mjs' });
-    const melding = result?.messages.find((message) => message.ruleId === 'rails/korte-ref');
-    expect(melding).toBeDefined();
-    expect(melding?.message).toContain('refs/remotes/origin/main');
+    const message = result?.messages.find((message) => message.ruleId === 'rails/korte-ref');
+    expect(message).toBeDefined();
+    expect(message?.message).toContain('refs/remotes/origin/main');
   });
 });

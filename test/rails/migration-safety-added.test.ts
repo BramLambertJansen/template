@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
-import { migratieOordeel } from '../../scripts/kit/check-migrations.mjs';
+import { migrationVerdict } from '../../scripts/kit/check-migrations.mjs';
 import { errorLine } from './migration-safety-kit';
 import { ROOT } from './template-repo-kit';
 
@@ -89,27 +89,27 @@ function withTemplateRef(root: string, files: Record<string, string>): void {
 }
 
 function judge(root: string) {
-  const { fouten, templateOntbreekt } = migratieOordeel(root, 'origin/main', TEMPLATE_REF);
-  return { fouten: fouten.toSorted(), templateOntbreekt };
+  const { errors, templateMissing } = migrationVerdict(root, 'origin/main', TEMPLATE_REF);
+  return { errors: errors.toSorted(), templateMissing };
 }
 
 test('migration-safety/AC-27: migratieOordeel is red on an added migration with drop table t', () => {
   const root = repo({ gates: TEMPLATE, added: { [NEWER]: DROP } });
 
-  expect(judge(root)).toStrictEqual({ fouten: [dropError(NEWER)], templateOntbreekt: false });
+  expect(judge(root)).toStrictEqual({ errors: [dropError(NEWER)], templateMissing: false });
 });
 
 describe('migration-safety/AC-28: only added migrations', () => {
   test('migration-safety/AC-28: a file that is already in the comparison point gives no error', () => {
     const root = repo({ gates: TEMPLATE, main: { [BASE_FILE]: HARMLESS, [NEWER]: DROP }, added: {} });
 
-    expect(judge(root)).toStrictEqual({ fouten: [], templateOntbreekt: false });
+    expect(judge(root)).toStrictEqual({ errors: [], templateMissing: false });
   });
 
   test('migration-safety/AC-28: a comparison point without migrations gives no error', () => {
     const root = repo({ gates: TEMPLATE, main: {}, added: { [NEWER]: DROP } });
 
-    expect(judge(root)).toStrictEqual({ fouten: [], templateOntbreekt: false });
+    expect(judge(root)).toStrictEqual({ errors: [], templateMissing: false });
   });
 });
 
@@ -123,7 +123,7 @@ describe('migration-safety/AC-29: a migration from the template', () => {
     const root = repo({ gates: APP, added: { [name]: DROP } });
     withTemplateRef(root, { [name]: DROP });
 
-    expect(judge(root)).toStrictEqual({ fouten: [], templateOntbreekt: false });
+    expect(judge(root)).toStrictEqual({ errors: [], templateMissing: false });
   });
 
   test.each(versions)('migration-safety/AC-29: app, $age, different content: red', ({ age, name }) => {
@@ -131,7 +131,7 @@ describe('migration-safety/AC-29: a migration from the template', () => {
     withTemplateRef(root, { [name]: CHANGED });
     const errors = age === 'older' ? [dropError(name), orderError(name)] : [dropError(name)];
 
-    expect(judge(root)).toStrictEqual({ fouten: errors.toSorted(), templateOntbreekt: false });
+    expect(judge(root)).toStrictEqual({ errors: errors.toSorted(), templateMissing: false });
   });
 
   test.each(versions)('migration-safety/AC-29: in the template itself, $age: red', ({ age, name }) => {
@@ -139,7 +139,7 @@ describe('migration-safety/AC-29: a migration from the template', () => {
     withTemplateRef(root, { [name]: DROP });
     const errors = age === 'older' ? [dropError(name), orderError(name)] : [dropError(name)];
 
-    expect(judge(root)).toStrictEqual({ fouten: errors.toSorted(), templateOntbreekt: false });
+    expect(judge(root)).toStrictEqual({ errors: errors.toSorted(), templateMissing: false });
   });
 });
 
@@ -172,7 +172,7 @@ describe('migration-safety/AC-30: an app without a readable template ref', () =>
   test('migration-safety/AC-30: an added migration with an error: templateOntbreekt, and the error stays', () => {
     const root = repo({ gates: APP, added: { [NEWER]: DROP } });
 
-    expect(judge(root)).toStrictEqual({ fouten: [dropError(NEWER)], templateOntbreekt: true });
+    expect(judge(root)).toStrictEqual({ errors: [dropError(NEWER)], templateMissing: true });
   });
 
   test('migration-safety/AC-30: the CLI fetches the template and is green when the file is unchanged there', () => {
@@ -193,7 +193,7 @@ describe('migration-safety/AC-30: an app without a readable template ref', () =>
   test('migration-safety/AC-30: a newer added migration without an error fetches nothing', () => {
     const root = repo({ gates: APP, added: { [NEWER]: HARMLESS } });
 
-    expect(judge(root)).toStrictEqual({ fouten: [], templateOntbreekt: false });
+    expect(judge(root)).toStrictEqual({ errors: [], templateMissing: false });
     expect(runCli(root, templateRepo({ [NEWER]: HARMLESS }))).toStrictEqual({ status: 0, stderr: '', fetched: false });
   });
 });

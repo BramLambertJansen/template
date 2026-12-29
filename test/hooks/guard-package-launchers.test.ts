@@ -41,7 +41,7 @@ const env = {
   committed: (rel: string) => rel in FILES,
   isDir: (rel: string) => DIRS.has(rel),
   files: (rel: string) => Object.keys(FILES).filter((file) => rel === '' || file.startsWith(`${rel}/`)),
-  netwerkvormen: [],
+  networkForms: [],
   mergeTrusted: true,
   kitTrusted: true,
 };
@@ -338,7 +338,7 @@ describe('guard-package-launchers/AC-7: the rows are those of the tables of the 
     const rows = ORDINARY.filter((row) => row.spec === SPEC);
     expect(table).toHaveLength(33);
     expect(differences(table, rows.map(ordinaryLine))).toStrictEqual([]);
-    expect(new Set(ORDINARY.map((row) => row.commando)).size).toBe(ORDINARY.length);
+    expect(new Set(ORDINARY.map((row) => row.command)).size).toBe(ORDINARY.length);
   });
 });
 

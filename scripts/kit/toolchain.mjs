@@ -8,12 +8,12 @@ import path from 'node:path';
 /**
  * Same major and at least the version from mise.toml; that falls within `engines` in package.json (`>=26.11 <27`).
  * @param {string} node
- * @param {string} verwacht
+ * @param {string} expected
  */
-function passend(node, verwacht) {
-  const delen = (/** @type {string} */ versie) => versie.replace(/^v/, '').split('.').map(Number);
-  const [major = 0, ...rest] = delen(node);
-  const [wantMajor = 0, ...wantRest] = delen(verwacht);
+function fitting(node, expected) {
+  const parts = (/** @type {string} */ version) => version.replace(/^v/, '').split('.').map(Number);
+  const [major = 0, ...rest] = parts(node);
+  const [wantMajor = 0, ...wantRest] = parts(expected);
   if (major !== wantMajor) return false;
   for (const [i, want] of wantRest.entries()) {
     const have = rest[i] ?? 0;
@@ -27,7 +27,7 @@ const BOOTSTRAP = '`scripts/bootstrap.sh`';
 // a pin bump; one repair route instead of a route per segment. Lesson #1087: when the branch itself brings the higher pin, a
 // new session does not help (the startup hook installs no pin that differs from main); `mise exec --` picks the pin
 // of the branch, like the pre-push in lefthook.yml.
-const CLOUD_OORZAAK =
+const CLOUD_CAUSE =
   '→ in the cloud probably an environment cache from before a pin bump: start a new session (the startup hook repairs it), or the owner changes the field "Setup script"; if this branch itself brings the higher pin (pin bump), a new session does not help: run `mise exec -- <commando>` (the pre-push does that itself), see docs/ENVIRONMENT.md';
 const WORKTREE_INSTALL = '`node scripts/kit/worktree-install.mjs`';
 
@@ -37,47 +37,47 @@ const WORKTREE_INSTALL = '`node scripts/kit/worktree-install.mjs`';
  * node_modules is something the agent repairs itself; Node and pnpm stay with the owner. A problem with its own `herstel`
  * (a slow pnpm, where the bootstrap does not help) names that repair.
  * With `cloud` and a deviating Node or pnpm version (`versie`): all reasons and one repair route, the cloud cause.
- * @param {Probleem[]} problemen
- * @param {{ worktree: boolean, cloud: boolean }} plek
+ * @param {Problem[]} problems
+ * @param {{ worktree: boolean, cloud: boolean }} spot
  */
-function setupProbleem(problemen, { worktree, cloud: inCloud }) {
-  if (inCloud && problemen.some((p) => p.versie === true))
-    return `✗ toolchain missing: ${problemen.map(({ reden }) => reden).join('; ')} ${CLOUD_OORZAAK}`;
-  const delen = problemen.map(({ reden, nodeModules, herstel }) => {
-    if (herstel !== undefined) return `${reden} → ${herstel}`;
-    return `${reden} → run ${worktree && nodeModules === true ? WORKTREE_INSTALL : BOOTSTRAP}`;
+function setupProblem(problems, { worktree, cloud: inCloud }) {
+  if (inCloud && problems.some((p) => p.version === true))
+    return `✗ toolchain missing: ${problems.map(({ reason }) => reason).join('; ')} ${CLOUD_CAUSE}`;
+  const parts = problems.map(({ reason, nodeModules, repair }) => {
+    if (repair !== undefined) return `${reason} → ${repair}`;
+    return `${reason} → run ${worktree && nodeModules === true ? WORKTREE_INSTALL : BOOTSTRAP}`;
   });
   const cloud = worktree ? '' : ', in the cloud `bash scripts/cloud-setup.sh`';
-  return `✗ toolchain missing: ${delen.join('; ')}${cloud}, see docs/ENVIRONMENT.md`;
+  return `✗ toolchain missing: ${parts.join('; ')}${cloud}, see docs/ENVIRONMENT.md`;
 }
 
-/** @typedef {{ reden: string, nodeModules?: boolean, herstel?: string, versie?: boolean }} Probleem */
+/** @typedef {{ reason: string, nodeModules?: boolean, repair?: string, version?: boolean }} Problem */
 
 /**
- * @param {{ node: string, miseToml: string, nodeModules: boolean }} feiten
- * @returns {Probleem[]}
+ * @param {{ node: string, miseToml: string, nodeModules: boolean }} facts
+ * @returns {Problem[]}
  */
-function nodeProblemen({ node, miseToml, nodeModules }) {
-  const verwacht = /^node\s*=\s*"([^"]+)"/m.exec(miseToml)?.[1];
-  /** @type {Probleem[]} */
-  const problemen = [];
-  if (verwacht !== undefined && !passend(node, verwacht))
-    problemen.push({
-      reden: `Node ${node}, expected ${verwacht} or newer within the same major (mise.toml)`,
-      versie: true,
+function nodeProblems({ node, miseToml, nodeModules }) {
+  const expected = /^node\s*=\s*"([^"]+)"/m.exec(miseToml)?.[1];
+  /** @type {Problem[]} */
+  const problems = [];
+  if (expected !== undefined && !fitting(node, expected))
+    problems.push({
+      reason: `Node ${node}, expected ${expected} or newer within the same major (mise.toml)`,
+      version: true,
     });
-  if (!nodeModules) problemen.push({ reden: 'node_modules is missing or incomplete', nodeModules: true });
-  return problemen;
+  if (!nodeModules) problems.push({ reason: 'node_modules is missing or incomplete', nodeModules: true });
+  return problems;
 }
 
 /**
- * @param {{ node: string, miseToml: string, nodeModules: boolean, worktree?: boolean, cloud?: boolean }} feiten
+ * @param {{ node: string, miseToml: string, nodeModules: boolean, worktree?: boolean, cloud?: boolean }} facts
  *   `worktree`: linked worktree (`.git` is a file); left out = main checkout. `cloud`: session on claude.ai/code.
  * @returns {string | null}
  */
-export function toolchainProbleem({ node, miseToml, nodeModules, worktree = false, cloud = false }) {
-  const problemen = nodeProblemen({ node, miseToml, nodeModules });
-  return problemen.length === 0 ? null : setupProbleem(problemen, { worktree, cloud });
+export function toolchainProblem({ node, miseToml, nodeModules, worktree = false, cloud = false }) {
+  const problems = nodeProblems({ node, miseToml, nodeModules });
+  return problems.length === 0 ? null : setupProblem(problems, { worktree, cloud });
 }
 
 /** @param {string} root */
@@ -103,11 +103,11 @@ export const PNPM_TIMEOUT_MS = 20_000;
 /**
  * @param {string} root
  * @param {number} timeoutMs
- * @returns {Probleem | null}
+ * @returns {Problem | null}
  */
-function pnpmProbleem(root, timeoutMs) {
-  const verwacht = pnpmPin(root);
-  if (verwacht === null) return { reden: 'packageManager must hold an exact pnpm@x.y.z version' };
+function pnpmProblem(root, timeoutMs) {
+  const expected = pnpmPin(root);
+  if (expected === null) return { reason: 'packageManager must hold an exact pnpm@x.y.z version' };
   const result = spawnSync('pnpm', ['--version'], {
     cwd: root,
     encoding: 'utf8',
@@ -117,20 +117,20 @@ function pnpmProbleem(root, timeoutMs) {
   });
   if (result.error !== undefined && 'code' in result.error && result.error.code === 'ETIMEDOUT')
     return {
-      reden: `pnpm does not respond within ${timeoutMs / 1000} s (machine busy or pnpm hangs), expected ${verwacht}`,
-      herstel: 'check whether `pnpm --version` gives the pin (global mise pin) or try again',
+      reason: `pnpm does not respond within ${timeoutMs / 1000} s (machine busy or pnpm hangs), expected ${expected}`,
+      repair: 'check whether `pnpm --version` gives the pin (global mise pin) or try again',
     };
   if (result.error !== undefined || result.status !== 0)
-    return { reden: `pnpm is missing or does not start, expected ${verwacht}`, versie: true };
-  const werkelijk = result.stdout.trim().replace(/\s+/g, ' ').slice(0, 120) || 'unknown';
-  return werkelijk === verwacht
+    return { reason: `pnpm is missing or does not start, expected ${expected}`, version: true };
+  const actual = result.stdout.trim().replace(/\s+/g, ' ').slice(0, 120) || 'unknown';
+  return actual === expected
     ? null
-    : { reden: `pnpm ${werkelijk}, expected exactly ${verwacht} (packageManager)`, versie: true };
+    : { reason: `pnpm ${actual}, expected exactly ${expected} (packageManager)`, version: true };
 }
 
 // Quick presence check: these files prove no sync with the lockfile or workspace.
 // For run/exec pnpm checks that itself with verifyDepsBeforeRun: error (pnpm-workspace.yaml).
-const INSTALLATIE = ['.modules.yaml', 'typescript/package.json'];
+const INSTALLATION = ['.modules.yaml', 'typescript/package.json'];
 
 /**
  * Linked worktree: `.git` is a file (in the main checkout a directory).
@@ -146,20 +146,20 @@ function isWorktree(root) {
 
 /**
  * @param {string} root
- * @param {{ pnpmTimeoutMs?: number, cloud?: boolean }} [opties] `pnpmTimeoutMs`: only for tests; default PNPM_TIMEOUT_MS.
+ * @param {{ pnpmTimeoutMs?: number, cloud?: boolean }} [options] `pnpmTimeoutMs`: only for tests; default PNPM_TIMEOUT_MS.
  *   `cloud`: the entry point passes it (feiten.mjs from `CLAUDE_CODE_REMOTE`); picks the cloud cause.
  */
-export function toolchainProbleemIn(root, { pnpmTimeoutMs = PNPM_TIMEOUT_MS, cloud = false } = {}) {
+export function toolchainProblemIn(root, { pnpmTimeoutMs = PNPM_TIMEOUT_MS, cloud = false } = {}) {
   const worktree = isWorktree(root);
   const mise = path.join(root, 'mise.toml');
-  const problemen = nodeProblemen({
+  const problems = nodeProblems({
     node: process.version,
     miseToml: existsSync(mise) ? readFileSync(mise, 'utf8') : '',
-    nodeModules: INSTALLATIE.every((rel) => existsSync(path.join(root, 'node_modules', rel))),
+    nodeModules: INSTALLATION.every((rel) => existsSync(path.join(root, 'node_modules', rel))),
   });
   // pnpm is also checked when node_modules is missing: both are then on one line, each with its own repair.
   // A missing or invalid packageManager pin is listed too, with the repair scripts/bootstrap.sh.
-  const pnpm = pnpmProbleem(root, pnpmTimeoutMs);
-  if (pnpm !== null) problemen.push(pnpm);
-  return problemen.length === 0 ? null : setupProbleem(problemen, { worktree, cloud });
+  const pnpm = pnpmProblem(root, pnpmTimeoutMs);
+  if (pnpm !== null) problems.push(pnpm);
+  return problems.length === 0 ? null : setupProblem(problems, { worktree, cloud });
 }

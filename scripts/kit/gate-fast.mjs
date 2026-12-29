@@ -15,51 +15,51 @@ import { performance } from 'node:perf_hooks';
 import { stripVTControlCharacters } from 'node:util';
 import { dutchFlags } from '../../rails/hooks/lib/bilingual.mjs';
 import { gates } from './gates.mjs';
-import { weinigGeheugen } from './geheugen.mjs';
+import { littleMemory } from './geheugen.mjs';
 
-/** @typedef {{ script: string, code: number, output: string, seconds: number }} Uitslag */
-/** @typedef {{ scripts: readonly string[], args: Readonly<Record<string, readonly string[]>> }} Deel */
+/** @typedef {{ script: string, code: number, output: string, seconds: number }} Result */
+/** @typedef {{ scripts: readonly string[], args: Readonly<Record<string, readonly string[]>> }} Part */
 
 /** Gates with a lane of their own; the rest share the last lane. */
-const EIGEN_BAAN = new Set(['test:unit', 'lint']);
+const OWN_JOB = new Set(['test:unit', 'lint']);
 
 /** The fast gates, in the order of the registry. */
-export function snelleGates() {
-  return gates.filter((gate) => gate.snel).map((gate) => gate.script);
+export function fastGates() {
+  return gates.filter((gate) => gate.fast).map((gate) => gate.script);
 }
 
 /** The parts of the fast suite in CI (ADR 0076 point 3); `check:new-resource` uses the same. */
-export const DELEN = Object.freeze(['checks', 'test-1', 'test-2']);
+export const PARTS = Object.freeze(['checks', 'test-1', 'test-2']);
 
 /**
  * What a part runs: the scripts and the extra arguments per script. Null for an unknown part.
- * @param {string} naam
- * @param {readonly string[]} [alle] the fast gates
- * @returns {Deel | null}
+ * @param {string} name
+ * @param {readonly string[]} [all] the fast gates
+ * @returns {Part | null}
  */
-export function deel(naam, alle = snelleGates()) {
-  if (naam === 'checks') return { scripts: alle.filter((script) => script !== 'test:unit'), args: {} };
-  const helft = /^test-([12])$/.exec(naam)?.[1];
-  if (helft === undefined || !alle.includes('test:unit')) return null;
-  return { scripts: ['test:unit'], args: { 'test:unit': [`--shard=${helft}/2`] } };
+export function part(name, all = fastGates()) {
+  if (name === 'checks') return { scripts: all.filter((script) => script !== 'test:unit'), args: {} };
+  const half = /^test-([12])$/.exec(name)?.[1];
+  if (half === undefined || !all.includes('test:unit')) return null;
+  return { scripts: ['test:unit'], args: { 'test:unit': [`--shard=${half}/2`] } };
 }
 
 /**
  * @param {readonly string[]} scripts
  * @returns {string[][]}
  */
-export function banen(scripts) {
-  const eigen = scripts.filter((script) => EIGEN_BAAN.has(script)).map((script) => [script]);
-  const rest = scripts.filter((script) => !EIGEN_BAAN.has(script));
-  return [...eigen, ...(rest.length === 0 ? [] : [rest])];
+export function jobs(scripts) {
+  const own = scripts.filter((script) => OWN_JOB.has(script)).map((script) => [script]);
+  const rest = scripts.filter((script) => !OWN_JOB.has(script));
+  return [...own, ...(rest.length === 0 ? [] : [rest])];
 }
 
 /**
  * @param {string} script
  * @param {readonly string[]} [args]
- * @returns {Promise<Uitslag>}
+ * @returns {Promise<Result>}
  */
-function draai(script, args = []) {
+function runScript(script, args = []) {
   const start = performance.now();
   return new Promise((resolve) => {
     const child = spawn('pnpm', [script, ...args], { stdio: ['ignore', 'pipe', 'pipe'] });
@@ -67,13 +67,13 @@ function draai(script, args = []) {
     const chunks = [];
     child.stdout.on('data', (chunk) => chunks.push(chunk));
     child.stderr.on('data', (chunk) => chunks.push(chunk));
-    const klaar = (/** @type {number} */ code) =>
+    const done = (/** @type {number} */ code) =>
       resolve({ script, code, output: Buffer.concat(chunks).toString(), seconds: (performance.now() - start) / 1000 });
     child.on('error', (error) => {
       chunks.push(Buffer.from(`${error.message}\n`));
-      klaar(1);
+      done(1);
     });
-    child.on('close', (code) => klaar(code ?? 1));
+    child.on('close', (code) => done(code ?? 1));
   });
 }
 
@@ -82,67 +82,67 @@ function draai(script, args = []) {
  * @param {string} output
  * @returns {string[]}
  */
-function waarschuwingen(output) {
-  return output.split(/\r?\n/).filter((regel) => regel.startsWith('⚠ '));
+function warnings(output) {
+  return output.split(/\r?\n/).filter((line) => line.startsWith('⚠ '));
 }
 
 /**
  * Runs the lanes at the same time, each lane one after another, and prints the results in the order of `scripts`. With
  * an object it runs a part and the closing line names that part.
- * @param {readonly string[] | { scripts: readonly string[], naam: string }} keuze
- * @param {(script: string) => Promise<Uitslag>} run
+ * @param {readonly string[] | { scripts: readonly string[], name: string }} choice
+ * @param {(script: string) => Promise<Result>} run
  * @param {(text: string) => void} write
  */
-export async function gateFast(keuze, run = draai, write = (text) => process.stdout.write(text)) {
-  const { scripts, naam } = 'naam' in keuze ? keuze : { scripts: keuze, naam: 'gate:fast' };
-  /** @type {Map<string, Promise<Uitslag>>} */
-  const lopend = new Map();
-  for (const baan of banen(scripts)) {
-    let vorige = Promise.resolve();
-    for (const script of baan) {
-      const uitslag = vorige.then(() => run(script));
-      lopend.set(script, uitslag);
-      vorige = uitslag.then(() => undefined);
+export async function gateFast(choice, run = runScript, write = (text) => process.stdout.write(text)) {
+  const { scripts, naam } = 'naam' in choice ? choice : { scripts: choice, naam: 'gate:fast' };
+  /** @type {Map<string, Promise<Result>>} */
+  const running = new Map();
+  for (const job of jobs(scripts)) {
+    let previous = Promise.resolve();
+    for (const script of job) {
+      const result = previous.then(() => run(script));
+      running.set(script, result);
+      previous = result.then(() => undefined);
     }
   }
-  /** @type {Uitslag[]} */
-  const uitslagen = [];
+  /** @type {Result[]} */
+  const results = [];
   for (const script of scripts) {
-    const uitslag = await lopend.get(script);
-    if (uitslag !== undefined) uitslagen.push(uitslag);
+    const result = await running.get(script);
+    if (result !== undefined) results.push(result);
   }
-  return rapporteer(uitslagen, naam, write);
+  return report(results, naam, write);
 }
 
 /**
  * Prints the results and returns the exit code: on red first a header (summary and failing tests), then the output of the
  * red gates, the ⚠ lines of the green ones, the list and the summary. So a truncated output shows in the header, and a
  * short tail in the closing part, which gates are red.
- * @param {readonly Uitslag[]} uitslagen
- * @param {string} naam
+ * @param {readonly Result[]} results
+ * @param {string} name
  * @param {(text: string) => void} write
  */
-function rapporteer(uitslagen, naam, write) {
-  const rood = uitslagen.filter((uitslag) => uitslag.code !== 0);
-  const groen = uitslagen.filter((uitslag) => uitslag.code === 0);
-  const samenvatting = `✗ ${naam} red: ${rood.map(({ script }) => script).join(', ')}\n`;
-  const tests = falendeTests(rood.find(({ script }) => script === 'test:unit')?.output ?? '');
-  const testblok = tests.length > 0 ? `Failing tests:\n${tests.join('\n')}\n` : '';
+function report(results, name, write) {
+  const red = results.filter((result) => result.code !== 0);
+  const green = results.filter((result) => result.code === 0);
+  const summary = `✗ ${name} red: ${red.map(({ script }) => script).join(', ')}\n`;
+  const tests = failingTests(red.find(({ script }) => script === 'test:unit')?.output ?? '');
+  const testBlock = tests.length > 0 ? `Failing tests:\n${tests.join('\n')}\n` : '';
   // Header on red (lesson #1000): an output that is cut off halfway (pre-push in the cloud) still shows which gates and
   // tests are red. The closing part below stays for whoever reads only the tail.
-  if (rood.length > 0) write(`${samenvatting}${testblok}`);
-  for (const { script, output } of rood) write(`── ${script} ──\n${output}${output.endsWith('\n') ? '' : '\n'}`);
+  if (red.length > 0) write(`${summary}${testBlock}`);
+  for (const { script, output } of red) write(`── ${script} ──\n${output}${output.endsWith('\n') ? '' : '\n'}`);
   // The ⚠ lines of a red gate are already in its output above.
-  for (const regel of groen.flatMap(({ output }) => waarschuwingen(output))) write(`${regel}\n`);
-  for (const { script, code, seconds } of uitslagen)
+  for (const line of green.flatMap(({ output }) => warnings(output))) write(`${line}\n`);
+  for (const { script, code, seconds } of results)
     write(`${code === 0 ? '✓' : '✗'} ${script} (${seconds.toFixed(1)} s)\n`);
-  write(rood.length === 0 ? `✓ ${naam} green\n` : samenvatting);
-  write(testblok);
-  return rood.length === 0 ? 0 : 1;
+  write(red.length === 0 ? `✓ ${name} green\n` : summary);
+  write(testBlock);
+  return red.length === 0 ? 0 : 1;
 }
 
 /** How many failing tests the closing block names at most. */
-const MAX_FALENDE_TESTS = 20;
+const MAX_FAILING_TESTS = 20;
 
 /**
  * The failing tests from the vitest output of test:unit (lesson #957): every `FAIL` line without `FAIL`, project marker
@@ -150,26 +150,26 @@ const MAX_FALENDE_TESTS = 20;
  * @param {string} output
  * @returns {string[]}
  */
-function falendeTests(output) {
+function failingTests(output) {
   /** @type {Set<string>} */
-  const namen = new Set();
+  const names = new Set();
   // Without ANSI colour codes: vitest colours its output when the environment allows it (e.g. FORCE_COLOR in CI).
-  for (const regel of stripVTControlCharacters(output).split(/\r?\n/)) {
-    const naam = /^\s*FAIL\s+(?:\|[^|]*\|\s*)?(.+?)\s*$/.exec(regel)?.[1];
-    if (naam !== undefined) namen.add(naam);
+  for (const line of stripVTControlCharacters(output).split(/\r?\n/)) {
+    const name = /^\s*FAIL\s+(?:\|[^|]*\|\s*)?(.+?)\s*$/.exec(line)?.[1];
+    if (name !== undefined) names.add(name);
   }
-  const lijst = [...namen];
-  if (lijst.length <= MAX_FALENDE_TESTS) return lijst;
-  return [...lijst.slice(0, MAX_FALENDE_TESTS), `… en ${String(lijst.length - MAX_FALENDE_TESTS)} meer`];
+  const list = [...names];
+  if (list.length <= MAX_FAILING_TESTS) return list;
+  return [...list.slice(0, MAX_FAILING_TESTS), `… en ${String(list.length - MAX_FAILING_TESTS)} meer`];
 }
 
-/** @param {(script: string) => Promise<Uitslag>} run */
-export function begrensZwareBanen(run) {
-  let vorige = Promise.resolve();
+/** @param {(script: string) => Promise<Result>} run */
+export function limitHeavyJobs(run) {
+  let previous = Promise.resolve();
   return (/** @type {string} */ script) => {
-    if (!EIGEN_BAAN.has(script)) return run(script);
-    const result = vorige.then(() => run(script));
-    vorige = result.then(
+    if (!OWN_JOB.has(script)) return run(script);
+    const result = previous.then(() => run(script));
+    previous = result.then(
       () => undefined,
       () => undefined,
     );
@@ -182,23 +182,23 @@ export function begrensZwareBanen(run) {
  * an Error (AC-35); `script` is the file name in that message.
  * @param {readonly string[]} argv
  * @param {string} [script]
- * @returns {{ naam: string, deel: Deel | null } | null}
+ * @returns {{ name: string, part: Part | null } | null}
  */
-export function deelUitArgs(argv, script = 'gate-fast.mjs') {
+export function partFromArgs(argv, script = 'gate-fast.mjs') {
   const args = dutchFlags(script, argv, ['gateFastFlags']);
-  const plek = args.indexOf('--deel');
-  if (plek === -1) return null;
-  const naam = args[plek + 1] ?? '';
-  return { naam, deel: deel(naam) };
+  const spot = args.indexOf('--deel');
+  if (spot === -1) return null;
+  const name = args[spot + 1] ?? '';
+  return { name, part: part(name) };
 }
 
 /**
  * `deelUitArgs` for the CLI: both names of `--deel` stop with exit code 1 and the message (AC-35).
  * @param {readonly string[]} argv
  */
-function deelKeuze(argv) {
+function partChoice(argv) {
   try {
-    return deelUitArgs(argv);
+    return partFromArgs(argv);
   } catch (error) {
     console.error(error instanceof Error ? error.message : String(error));
     process.exit(1);
@@ -207,24 +207,26 @@ function deelKeuze(argv) {
 
 if (import.meta.main) {
   // The part choice first: an unknown part stops without other output (ci-in-delen AC-4), also with little memory.
-  const keuze = deelKeuze(process.argv.slice(2));
-  if (keuze !== null && keuze.deel === null) {
-    console.error(`✗ gate:fast: unknown shard ${keuze.naam}; pick ${DELEN.join(', ').replace(/, (?=[^,]*$)/, ' or ')}`);
+  const choice = partChoice(process.argv.slice(2));
+  if (choice !== null && choice.part === null) {
+    console.error(
+      `✗ gate:fast: unknown shard ${choice.name}; pick ${PARTS.join(', ').replace(/, (?=[^,]*$)/, ' or ')}`,
+    );
     process.exit(1);
   }
   // During this hardening: an ESLint process of 1,8 GiB next to the tests on a shared 8-GiB host filled the swap too.
   // Leave room for the third lane and other processes; also under high CPU load (lesson #1000). This limit
   // (scripts/kit/geheugen.mjs) changes only the planning.
-  const beperkt = weinigGeheugen();
-  if (beperkt)
+  const limited = littleMemory();
+  if (limited)
     console.info(
       'gate:fast: little memory or high CPU load (scripts/kit/geheugen.mjs); lint and tests run one after the other',
     );
-  const args = keuze?.deel?.args ?? {};
-  const run = (/** @type {string} */ script) => draai(script, args[script] ?? []);
-  const scripts = keuze?.deel?.scripts ?? snelleGates();
+  const args = choice?.part?.args ?? {};
+  const run = (/** @type {string} */ script) => runScript(script, args[script] ?? []);
+  const scripts = choice?.part?.scripts ?? fastGates();
   process.exitCode = await gateFast(
-    keuze === null ? scripts : { scripts, naam: `gate:fast (${keuze.naam})` },
-    beperkt ? begrensZwareBanen(run) : run,
+    choice === null ? scripts : { scripts, name: `gate:fast (${choice.name})` },
+    limited ? limitHeavyJobs(run) : run,
   );
 }

@@ -6,7 +6,7 @@ import path from 'node:path';
 import { deflateSync } from 'node:zlib';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import { z } from 'zod';
-import { rolhekContext } from '../../rails/hooks/lib/rolhek-context.mjs';
+import { roleGateContext } from '../../rails/hooks/lib/rolhek-context.mjs';
 import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
 import { isPinned } from '../../rails/hooks/lib/runner-authority.mjs';
 import { projectRoot } from '../../rails/hooks/lib/root.mjs';
@@ -32,8 +32,8 @@ const CREATE = 'pnpm pr:create title.txt body.txt';
 const LOG = 'pnpm pr:log 12';
 const EXISTING = [LOG, 'pnpm pr:snapshot 12', 'pnpm pr:merge 12'];
 const HOSTS = 'scripts, rails and host files (package.json, .npmrc, …) equal to the anchor';
-const LOG_BASIS = `pnpm pr:log only from the repo root, with ${HOSTS} (ADR 0102)`;
-const CREATE_BASIS = 'equal to the anchor (ADR 0120)';
+const LOG_BASE = `pnpm pr:log only from the repo root, with ${HOSTS} (ADR 0102)`;
+const CREATE_BASE = 'equal to the anchor (ADR 0120)';
 const NO_COPY = 'differs from the anchor and no unchanged copy can run.';
 
 interface Call {
@@ -43,7 +43,7 @@ interface Call {
   remote?: boolean;
 }
 
-function beslis(cwd: string, command: string, { agent = '', projectDir, remote = false }: Call) {
+function verdictOf(cwd: string, command: string, { agent = '', projectDir, remote = false }: Call) {
   vi.stubEnv('CLAUDE_PROJECT_DIR', projectDir ?? undefined);
   vi.stubEnv('CLAUDE_CODE_REMOTE', remote ? 'true' : undefined);
   vi.stubEnv('RAILS_ANKER', undefined);
@@ -51,28 +51,28 @@ function beslis(cwd: string, command: string, { agent = '', projectDir, remote =
   vi.stubEnv('GIT_CONFIG_SYSTEM', '/dev/null');
   try {
     const payload = { tool_name: 'Bash', tool_input: { command }, agent_type: agent };
-    return decide(payload, rolhekContext(projectRoot(cwd), cwd));
+    return decide(payload, roleGateContext(projectRoot(cwd), cwd));
   } finally {
     vi.unstubAllEnvs();
   }
 }
 
 const released = { allow: true, deny: [], ask: [] };
-function verdict(decision: ReturnType<typeof beslis>) {
+function verdict(decision: ReturnType<typeof verdictOf>) {
   return { allow: decision.allow === true, deny: decision.deny, ask: decision.ask };
 }
 
 /** `refused` only when both `pr:create` and `pr:log` are refused with the anchor-check reason, never with the fallback. */
 function anchorRefusal(cwd: string, projectDir: string | null) {
   const summary = (command: string, matches: (reason: string) => boolean) => {
-    const decision = beslis(cwd, command, { projectDir });
+    const decision = verdictOf(cwd, command, { projectDir });
     const fallback = decision.deny.some((reason) => reason.includes(NO_COPY));
     const good = decision.allow !== true && decision.deny.some(matches) && !fallback;
     return good ? 'refused' : verdict(decision);
   };
   return {
-    create: summary(CREATE, (reason) => reason.includes(CREATE_BASIS) && reason.endsWith(CARD)),
-    log: summary(LOG, (reason) => reason === LOG_BASIS),
+    create: summary(CREATE, (reason) => reason.includes(CREATE_BASE) && reason.endsWith(CARD)),
+    log: summary(LOG, (reason) => reason === LOG_BASE),
   };
 }
 const REFUSED = { create: 'refused', log: 'refused' };
@@ -80,7 +80,7 @@ const REFUSED = { create: 'refused', log: 'refused' };
 /** For the graft case, a committed difference: AC-3 and "Branch fallback" name different reasons; either one counts. */
 function anyRouteRefusal(cwd: string, projectDir: string) {
   const summary = (command: string) => {
-    const decision = beslis(cwd, command, { projectDir });
+    const decision = verdictOf(cwd, command, { projectDir });
     const route = decision.deny.some((reason) => reason.includes('equal to the anchor (') || reason.includes(NO_COPY));
     return decision.allow !== true && route ? 'refused' : verdict(decision);
   };
@@ -110,21 +110,21 @@ describe('role gate releases the exact forms', () => {
     'github-route/AC-2: main session in the $kind: allow ($command)',
     ({ kind, command }) => {
       const { dir, root } = place(kind);
-      expect(verdict(beslis(dir, command, { projectDir: root }))).toStrictEqual(released);
+      expect(verdict(verdictOf(dir, command, { projectDir: root }))).toStrictEqual(released);
     },
   );
 
   test('github-route/AC-2: a worktree under .claude/worktrees: allow', () => {
     const repo = repository();
     const tree = worktree(repo, 'inner', path.join(repo.root, '.claude/worktrees/inner'));
-    expect(verdict(beslis(tree, CREATE, { projectDir: repo.root }))).toStrictEqual(released);
+    expect(verdict(verdictOf(tree, CREATE, { projectDir: repo.root }))).toStrictEqual(released);
   });
 
   test('github-route/AC-2: a committed change outside the checked files keeps the release', () => {
     const { tree, root } = setup();
     write(tree, 'README.md', 'changed\n');
     commit(tree, ['README.md']);
-    expect(verdict(beslis(tree, CREATE, { projectDir: root }))).toStrictEqual(released);
+    expect(verdict(verdictOf(tree, CREATE, { projectDir: root }))).toStrictEqual(released);
   });
 });
 
@@ -133,12 +133,12 @@ describe('repository of the release', () => {
     const { tree, root } = setup();
     git(root, ['config', 'remote.origin.url', 'https://github.com/other/widget.git']);
     const reason = `pr:create: origin is not the repository that .claude/gates.json on main names. ${CARD}`;
-    expect(verdict(beslis(tree, CREATE, { projectDir: root }))).toStrictEqual({
+    expect(verdict(verdictOf(tree, CREATE, { projectDir: root }))).toStrictEqual({
       allow: false,
       deny: [reason],
       ask: [],
     });
-    expect(verdict(beslis(tree, LOG, { projectDir: root }))).toStrictEqual(released);
+    expect(verdict(verdictOf(tree, LOG, { projectDir: root }))).toStrictEqual(released);
   });
 
   test('github-route/AC-7: an unreadable or missing gates.json in the anchor names nothing', () => {
@@ -210,7 +210,7 @@ describe('anchor check: place of the call', () => {
     (file) => {
       const repo = repository();
       const tree = worktree(repo, 'far', path.join(repo.base, 'elsewhere/far'));
-      expect(verdict(beslis(tree, CREATE, { projectDir: repo.root }))).toStrictEqual(released);
+      expect(verdict(verdictOf(tree, CREATE, { projectDir: repo.root }))).toStrictEqual(released);
       write(path.join(repo.base, 'elsewhere'), file, '# above the worktree\n');
       expect(anchorRefusal(tree, repo.root)).toStrictEqual(REFUSED);
     },
@@ -302,8 +302,8 @@ describe('anchor check: files on disk', () => {
     git(tree, ['update-index', '--refresh']);
     expect(existsSync(marker), 'the hook runs under plain git').toBe(true);
     rmSync(marker);
-    beslis(tree, CREATE, { projectDir: root });
-    beslis(tree, LOG, { projectDir: root });
+    verdictOf(tree, CREATE, { projectDir: root });
+    verdictOf(tree, LOG, { projectDir: root });
     expect(existsSync(marker)).toBe(false);
   });
 });
@@ -410,7 +410,7 @@ function stubDecide(command: string, agent = '') {
       branch: 'feat/x',
       mergeTrusted: true,
       kitTrusted: true,
-      netwerkvormen: [],
+      networkForms: [],
     },
   );
 }
@@ -494,21 +494,21 @@ const SCRIPT = 'scripts/kit/pr-log.mjs';
 describe('role gate: branch fallback', () => {
   test.each(PLACES)('github-route/AC-5: pr:create in the cloud, %s', (kind) => {
     const { dir, root, branch } = changedBranch(kind, [SCRIPT]);
-    const decision = beslis(dir, CREATE, { projectDir: root, remote: true });
+    const decision = verdictOf(dir, CREATE, { projectDir: root, remote: true });
     expect(flat(decision.deny)).toContain(cloudMessage(SCRIPT, branch));
     expectAbsent(decision.deny.join(' '), /terminal/i, { recognizes: ['in a terminal', 'Terminal'] });
   });
 
   test.each(PLACES)('github-route/AC-5: pr:create locally, %s', (kind) => {
     const { dir, root, branch } = changedBranch(kind, [SCRIPT]);
-    const decision = beslis(dir, CREATE, { projectDir: root });
+    const decision = verdictOf(dir, CREATE, { projectDir: root });
     expect(flat(decision.deny)).toContain(localMessage(SCRIPT, branch, dir));
   });
 
   test('github-route/AC-5: pr:create with a branch argument names that head', () => {
     const { dir, root } = changedBranch('worktree', [SCRIPT]);
     git(root, ['branch', 'feat/other', 'feat/w']);
-    const decision = beslis(dir, `${CREATE} feat/other`, { projectDir: root, remote: true });
+    const decision = verdictOf(dir, `${CREATE} feat/other`, { projectDir: root, remote: true });
     expect(flat(decision.deny)).toContain(cloudMessage(SCRIPT, 'feat/other'));
   });
 
@@ -535,7 +535,7 @@ describe('role gate: branch fallback', () => {
     'github-route/AC-5: $command in the $kind',
     ({ kind, command, expected }) => {
       const { dir, root } = changedBranch(kind, [SCRIPT]);
-      const decision = beslis(dir, command, { projectDir: root, remote: true });
+      const decision = verdictOf(dir, command, { projectDir: root, remote: true });
       expect(flat(decision.deny).join('\n')).toContain(expected(SCRIPT));
       expectAbsent(decision.deny.join(' '), /terminal/i, { recognizes: ['in a terminal', 'Terminal'] });
     },
@@ -549,7 +549,7 @@ describe('role gate: branch fallback', () => {
     { files: [SCRIPT, 'rails/hooks/lib/x.mjs', 'mise.toml'], first: 'mise.toml' },
   ])('github-route/AC-5: committed $files names $first', ({ files, first }) => {
     const { dir, root, branch } = changedBranch('worktree', files);
-    const decision = beslis(dir, CREATE, { projectDir: root, remote: true });
+    const decision = verdictOf(dir, CREATE, { projectDir: root, remote: true });
     expect(flat(decision.deny)).toContain(cloudMessage(first, branch));
   });
 });

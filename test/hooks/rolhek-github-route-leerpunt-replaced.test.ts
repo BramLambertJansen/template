@@ -27,7 +27,7 @@ function run(tool: string, { agent = '', cloud = false, input = {} }: Stub) {
       branch: 'feat/x',
       mergeTrusted: true,
       kitTrusted: true,
-      netwerkvormen: [],
+      networkForms: [],
       cloud,
     },
   );
@@ -193,7 +193,7 @@ function reviewer(command: string, gates = config, cloud = false) {
       committed: () => false,
       isDir: () => false,
       branch: 'feat/x',
-      netwerkvormen: [],
+      networkForms: [],
       cloud,
     },
   );

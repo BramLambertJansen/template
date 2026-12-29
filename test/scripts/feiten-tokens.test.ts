@@ -41,7 +41,7 @@ afterAll(() => {
   rmSync(dir, { recursive: true, force: true });
 });
 
-function feiten(cwd: string, ...args: string[]) {
+function facts(cwd: string, ...args: string[]) {
   return spawnSync(process.execPath, ['--import', hook, SCRIPT, ...args], { cwd, encoding: 'utf8' });
 }
 
@@ -176,7 +176,7 @@ function jsonEntry(tokens: unknown, token: string) {
 }
 
 function tokensJson(cwd: string): unknown {
-  const result = feiten(cwd, 'tokens', '--json');
+  const result = facts(cwd, 'tokens', '--json');
   expect(result.status, result.stderr).toBe(0);
   const parsed: unknown = JSON.parse(result.stdout);
   expect(parsed).toHaveProperty('tokens');
@@ -185,16 +185,16 @@ function tokensJson(cwd: string): unknown {
 
 function expectEntry(text: string, expected: Expected) {
   const label = expected.token;
-  const bron = `${expected.file}:${String(lineOf(expected.file, expected.token))}`;
+  const source = `${expected.file}:${String(lineOf(expected.file, expected.token))}`;
   expect(text, `${label}: default (light)`).toContain(expected.light);
   if (expected.dark !== undefined) expect(text, `${label}: default (dark)`).toContain(expected.dark);
-  expect(text, `${label}: source`).toContain(bron);
+  expect(text, `${label}: source`).toContain(source);
   for (const cls of expected.classes) expect(hasClass(text, cls), `${label}: class ${cls} in ${text}`).toBe(true);
 }
 
 describe('semantische-tokens/AC-18', () => {
   test('semantische-tokens/AC-18: every token per group with class, default (light/dark) and file:line', () => {
-    const result = feiten(ROOT, 'tokens');
+    const result = facts(ROOT, 'tokens');
     expect(result.status, result.stderr).toBe(0);
     const groups = new Set(tokenLines(result.stdout).map(({ group }) => group));
     for (const group of GROUPS) expect(groups.has(group), `group ${group}`).toBe(true);
@@ -206,7 +206,7 @@ describe('semantische-tokens/AC-18', () => {
   });
 
   test('semantische-tokens/AC-18: examples from the spec, --success with bg-success/text-success, --layer-dropdown with z-dropdown', () => {
-    const result = feiten(ROOT, 'tokens');
+    const result = facts(ROOT, 'tokens');
     expect(result.status, result.stderr).toBe(0);
     const success = textEntry(result.stdout, '--success').line;
     expect([hasClass(success, 'bg-success'), hasClass(success, 'text-success')]).toStrictEqual([true, true]);
@@ -228,7 +228,7 @@ describe('semantische-tokens/AC-18', () => {
   });
 
   test('app-thema/AC-7: the text form shows layer and component per component token', () => {
-    const result = feiten(ROOT, 'tokens');
+    const result = facts(ROOT, 'tokens');
     expect(result.status, result.stderr).toBe(0);
     const entry = textEntry(result.stdout, '--button-radius');
     expect(entry.group).toBe('componenten');
@@ -238,7 +238,7 @@ describe('semantische-tokens/AC-18', () => {
   });
 
   test('semantische-tokens/AC-18: an unknown section names tokens in "Choose from"', () => {
-    const result = feiten(ROOT, 'nonexistent');
+    const result = facts(ROOT, 'nonexistent');
     expect(result.status).toBe(2);
     const choices = /Choose from: (.+)$/m.exec(result.stderr)?.[1] ?? '';
     expect(choices.split(/,\s*/)).toContain('tokens');
@@ -262,7 +262,7 @@ describe('semantische-tokens/AC-19', () => {
   );
 
   test('semantische-tokens/AC-19: the app value from theme.css is next to --primary and --density-control', () => {
-    const result = feiten(fixture, 'tokens');
+    const result = facts(fixture, 'tokens');
     expect(result.status, result.stderr).toBe(0);
     expect(textEntry(result.stdout, '--primary').line).toContain(APP_PRIMARY);
     expect(textEntry(result.stdout, '--density-control').line).toContain(APP_DENSITY);
@@ -273,7 +273,7 @@ describe('semantische-tokens/AC-19', () => {
   });
 
   test('semantische-tokens/AC-19: a known token without a group (--radius) is under overig with the app value', () => {
-    const result = feiten(fixture, 'tokens');
+    const result = facts(fixture, 'tokens');
     expect(result.status, result.stderr).toBe(0);
     const line = textEntry(result.stdout, '--radius').line;
     expect(line).toContain(APP_RADIUS);
@@ -284,7 +284,7 @@ describe('semantische-tokens/AC-19', () => {
   });
 
   test('semantische-tokens/AC-19: --primairy (not in semantic.css) is under onbekend', () => {
-    const result = feiten(fixture, 'tokens');
+    const result = facts(fixture, 'tokens');
     expect(result.status, result.stderr).toBe(0);
     expect(textEntry(result.stdout, '--primairy').group).toBe('onbekend');
     expect(jsonEntry(tokensJson(fixture), '--primairy').group).toBe('onbekend');
@@ -292,7 +292,7 @@ describe('semantische-tokens/AC-19', () => {
 
   // Spec app-thema (part A): an app override of a component token on `:root, [data-app-theme]` is not a typo.
   test('app-thema/AC-7: a component token from theme.css is under componenten with the app value, not under onbekend', () => {
-    const result = feiten(fixture, 'tokens');
+    const result = facts(fixture, 'tokens');
     expect(result.status, result.stderr).toBe(0);
     const line = textEntry(result.stdout, '--button-radius');
     expect(line.group).toBe('componenten');
@@ -303,7 +303,7 @@ describe('semantische-tokens/AC-19', () => {
   });
 
   test('semantische-tokens/AC-19: tokens imports no tailwindcss, typescript or catalogus.mjs', () => {
-    const result = feiten(ROOT, 'tokens', '--json');
+    const result = facts(ROOT, 'tokens', '--json');
     expect(result.stderr).not.toContain('CATALOGUE_IMPORT');
     expect(result.stderr).not.toContain('TYPESCRIPT_IMPORT');
     expect(result.stderr).not.toContain('TAILWIND_IMPORT');

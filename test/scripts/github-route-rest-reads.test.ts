@@ -4,7 +4,7 @@ import path from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
 import { unsafeCast } from '../../src/core/shared/unsafe-cast.ts';
 import { sessionStart } from '../../rails/hooks/lib/werkstraat.mjs';
-import { prsUitGh } from '../../scripts/kit/meting-trend.mjs';
+import { prsFromGh } from '../../scripts/kit/meting-trend.mjs';
 import { ghRuns } from '../../scripts/kit/meting.mjs';
 
 // spec github-route/AC-20 (code part): no kit script or hook library starts a `gh` argument list with 'pr' or 'run'; CI runs
@@ -43,7 +43,7 @@ describe('github-route/AC-20 CI runs', () => {
     const fake = fakeGh(`const n = 1; process.stdout.write(JSON.stringify([${RUN}]));`);
     const runs = ghRuns({ METING_GH: fake.gh })('feat/a&b');
 
-    expect(runs).toEqual([{ t: Date.parse('2026-12-20T10:00:00Z'), conclusie: 'failure', sha: 's1' }]);
+    expect(runs).toEqual([{ t: Date.parse('2026-12-20T10:00:00Z'), conclusion: 'failure', sha: 's1' }]);
     // CHANGED (spec retro, AC-9, R-TEST-02): the runs read also takes `run_attempt`.
     expect(fake.calls()).toEqual([
       [
@@ -82,9 +82,9 @@ describe('github-route/AC-20 CI runs', () => {
       `const n = 1; process.stdout.write(args[1].includes('/pulls?') ? ${JSON.stringify(JSON.stringify(merged))} : JSON.stringify([${RUN}]));`,
     );
 
-    const prs = prsUitGh({ gh: fake.gh, timeout: 10_000 }, () => 0);
+    const prs = prsFromGh({ gh: fake.gh, timeout: 10_000 }, () => 0);
 
-    expect(prs?.map((p) => p.ciRood)).toEqual(Array.from({ length: 20 }, () => 1));
+    expect(prs?.map((p) => p.ciRed)).toEqual(Array.from({ length: 20 }, () => 1));
     expect(fake.calls()[1]?.slice(0, 2)).toEqual([
       'api',
       'repos/{owner}/{repo}/actions/runs?branch=b19&per_page=100&page=1&created=2026-11-30T00%3A00%3A00Z..2026-12-20T00%3A00%3A00Z',

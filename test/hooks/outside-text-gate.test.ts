@@ -20,7 +20,7 @@ function gate(command: string, { agent = '', cloud = false } = {}) {
       committed: () => false,
       isDir: () => false,
       branch: 'feat/x',
-      netwerkvormen: ['gh *'],
+      networkForms: ['gh *'],
       mergeTrusted: true,
       kitTrusted: true,
       runnerTrusted: true,

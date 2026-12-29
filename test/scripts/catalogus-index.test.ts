@@ -5,7 +5,7 @@ import path from 'node:path';
 import type { Plugin } from 'vite';
 import type { CacheKeyIdGenerator } from 'vitest/node';
 import { afterEach, describe, expect, test } from 'vitest';
-import { catalogusIndex } from '../../scripts/kit/catalogus-index.ts';
+import { catalogueIndex } from '../../scripts/kit/catalogus-index.ts';
 import { unsafeCast } from '../../src/core/shared/unsafe-cast.ts';
 
 // Spec push-gate-by-path, rule 5: Vitest's module cache may not keep a stale component list.
@@ -28,7 +28,7 @@ function generators(plugin: Plugin): CacheKeyIdGenerator[] {
 
 describe('catalogusIndex and the module cache', () => {
   test('push-gate-by-path/AC-16: the generator excludes the component list from the cache, and only that', () => {
-    const registered = generators(catalogusIndex(REPO));
+    const registered = generators(catalogueIndex(REPO));
     expect(registered).toHaveLength(1);
     const keyOf = (file: string) =>
       registered[0]?.(

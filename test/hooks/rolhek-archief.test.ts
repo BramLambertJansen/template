@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
-import { A4_MELDING } from '../../rails/hooks/lib/document-state.mjs';
+import { A4_MESSAGE } from '../../rails/hooks/lib/document-state.mjs';
 import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
 
 // compacte-kennisbasis-rails/AC-2 (ADR 0053 point 2, ADR 0063 point 1): the role gate also gives `a4` on an archived
@@ -9,14 +9,14 @@ const ROOT = '/repo';
 const config = loadConfig(readFileSync('.claude/gates.json', 'utf8'));
 type Ctx = Parameters<typeof decide>[1];
 
-const adr = (nr: string, status: string, besluit = 'Something.'): string =>
-  `# ${nr} — Old\n\nStatus: ${status}\n\n## Besluit\n\n${besluit}\n`;
+const adr = (nr: string, status: string, decision = 'Something.'): string =>
+  `# ${nr} — Old\n\nStatus: ${status}\n\n## Besluit\n\n${decision}\n`;
 
-const VERVALLEN = 'docs/adr/archief/0096-vervallen.md';
-const VERVANGEN = 'docs/adr/archief/0095-vervangen.md';
+const LAPSED = 'docs/adr/archief/0096-vervallen.md';
+const REPLACED = 'docs/adr/archief/0095-vervangen.md';
 const FILES: Record<string, string> = {
-  [VERVALLEN]: adr('0096', 'vervallen'),
-  [VERVANGEN]: adr('0095', 'vervangen door 0098'),
+  [LAPSED]: adr('0096', 'vervallen'),
+  [REPLACED]: adr('0095', 'vervangen door 0098'),
   'docs/adr/0098-actief.md': adr('0098', 'geaccepteerd'),
 };
 
@@ -55,7 +55,7 @@ const edit = (file: string, [from, to]: [string, string], agent?: string) => ({
 const bash = (command: string, agent?: string) => ({ tool_name: 'Bash', tool_input: { command }, ...as(agent) });
 
 // main session and architect (no agent_type or `architect`) write an owner status, but no one changes an archived ADR.
-const ROLLEN = [
+const ROLES = [
   ['main session', undefined],
   ['architect', 'architect'],
   ['developer', 'developer'],
@@ -63,47 +63,47 @@ const ROLLEN = [
   ['reviewer', 'reviewer'],
 ] as const;
 
-describe.each(ROLLEN)('compacte-kennisbasis-rails/AC-2: %s changes an archived ADR', (rol, agent) => {
+describe.each(ROLES)('compacte-kennisbasis-rails/AC-2: %s changes an archived ADR', (role, agent) => {
   test.each([
-    ['vervallen', VERVALLEN, 'Status: vervallen'],
-    ['vervangen door NNNN', VERVANGEN, 'Status: vervangen door 0098'],
-  ])('compacte-kennisbasis-rails/AC-2 Write with other content (%s): refused with A4_MELDING', (_naam, pad, regel) => {
-    const nummer = pad.slice('docs/adr/archief/'.length, 'docs/adr/archief/'.length + 4);
-    const tekst = `# ${nummer} — Old\n\n${regel}\n\n## Besluit\n\nSomething else.\n`;
-    const melding = run(write(pad, tekst, agent)).deny.join('\n');
+    ['vervallen', LAPSED, 'Status: vervallen'],
+    ['vervangen door NNNN', REPLACED, 'Status: vervangen door 0098'],
+  ])('compacte-kennisbasis-rails/AC-2 Write with other content (%s): refused with A4_MELDING', (_name, path, line) => {
+    const number = path.slice('docs/adr/archief/'.length, 'docs/adr/archief/'.length + 4);
+    const text = `# ${number} — Old\n\n${line}\n\n## Besluit\n\nSomething else.\n`;
+    const message = run(write(path, text, agent)).deny.join('\n');
     // tester and reviewer are already refused by their role rule (docs/adr is not their path), no A4 message.
-    if (!['tester', 'reviewer'].includes(rol)) expect(melding).toContain(A4_MELDING);
-    else expect(melding).not.toBe('');
+    if (!['tester', 'reviewer'].includes(role)) expect(message).toContain(A4_MESSAGE);
+    else expect(message).not.toBe('');
   });
 
   test('compacte-kennisbasis-rails/AC-2 Edit of the content: refused with A4_MELDING', () => {
-    const melding = run(edit(VERVALLEN, ['Something.', 'Something else.'], agent)).deny.join('\n');
-    if (!['tester', 'reviewer'].includes(rol)) expect(melding).toContain(A4_MELDING);
-    else expect(melding).not.toBe('');
+    const message = run(edit(LAPSED, ['Something.', 'Something else.'], agent)).deny.join('\n');
+    if (!['tester', 'reviewer'].includes(role)) expect(message).toContain(A4_MESSAGE);
+    else expect(message).not.toBe('');
   });
 
   test('compacte-kennisbasis-rails/AC-2 Edit of the status back to voorgesteld: refused with A4_MELDING', () => {
-    const melding = run(edit(VERVALLEN, ['vervallen', 'voorgesteld'], agent)).deny.join('\n');
-    if (!['tester', 'reviewer'].includes(rol)) expect(melding).toContain(A4_MELDING);
-    else expect(melding).not.toBe('');
+    const message = run(edit(LAPSED, ['vervallen', 'voorgesteld'], agent)).deny.join('\n');
+    if (!['tester', 'reviewer'].includes(role)) expect(message).toContain(A4_MESSAGE);
+    else expect(message).not.toBe('');
   });
 });
 
 // Owner decision (ADR 0053): deleting from archief/ is refused absolutely, also for main session and architect.
-describe.each(ROLLEN.filter(([rol]) => ['main session', 'architect', 'developer'].includes(rol)))(
+describe.each(ROLES.filter(([role]) => ['main session', 'architect', 'developer'].includes(role)))(
   'compacte-kennisbasis-rails/AC-2: %s deletes an archived ADR',
-  (_rol, agent) => {
+  (_role, agent) => {
     test.each([
-      ['rm', (pad: string) => `rm ${pad}`],
-      ['git rm', (pad: string) => `git rm -q ${pad}`],
-      ['unlink', (pad: string) => `unlink ${pad}`],
-    ])('compacte-kennisbasis-rails/AC-2 %s: refused with A4_MELDING', (_actie, commando) => {
-      for (const pad of [VERVALLEN, VERVANGEN])
-        expect(run(bash(commando(pad), agent)).deny.join('\n')).toContain(A4_MELDING);
+      ['rm', (path: string) => `rm ${path}`],
+      ['git rm', (path: string) => `git rm -q ${path}`],
+      ['unlink', (path: string) => `unlink ${path}`],
+    ])('compacte-kennisbasis-rails/AC-2 %s: refused with A4_MELDING', (_action, command) => {
+      for (const path of [LAPSED, REPLACED])
+        expect(run(bash(command(path), agent)).deny.join('\n')).toContain(A4_MESSAGE);
     });
 
     test('compacte-kennisbasis-rails/AC-2 Write with empty content: refused', () => {
-      for (const pad of [VERVALLEN, VERVANGEN]) expect(run(write(pad, '', agent)).deny).not.toHaveLength(0);
+      for (const path of [LAPSED, REPLACED]) expect(run(write(path, '', agent)).deny).not.toHaveLength(0);
     });
   },
 );

@@ -30,14 +30,14 @@ function isRecord(x: unknown): x is Record<string, unknown> {
   return typeof x === 'object' && x !== null && !Array.isArray(x);
 }
 
-function veld(x: unknown, ...namen: string[]): unknown {
-  for (const n of namen) x = isRecord(x) ? x[n] : undefined;
+function field(x: unknown, ...names: string[]): unknown {
+  for (const n of names) x = isRecord(x) ? x[n] : undefined;
   return x;
 }
 
-async function laad(bestand: string): Promise<Record<string, unknown> | undefined> {
+async function load(file: string): Promise<Record<string, unknown> | undefined> {
   try {
-    const mod: unknown = await import(pathToFileURL(path.join(root, bestand)).href);
+    const mod: unknown = await import(pathToFileURL(path.join(root, file)).href);
     return isRecord(mod) ? mod : undefined;
   } catch {
     return undefined;
@@ -45,9 +45,9 @@ async function laad(bestand: string): Promise<Record<string, unknown> | undefine
 }
 
 /** The export `naam` of `bestand` as a function; if it is missing, the test fails on an assertion. */
-async function functie(bestand: string, naam: string): Promise<(...args: unknown[]) => unknown> {
-  const fn = (await laad(bestand))?.[naam];
-  expect(typeof fn, `${bestand} exports ${naam}()`).toBe('function');
+async function func(file: string, name: string): Promise<(...args: unknown[]) => unknown> {
+  const fn = (await load(file))?.[name];
+  expect(typeof fn, `${file} exports ${name}()`).toBe('function');
   if (typeof fn !== 'function') throw new Error('unreachable');
   return (...args: unknown[]): unknown => Reflect.apply(fn, undefined, args);
 }
@@ -57,22 +57,22 @@ function git(cwd: string, ...args: string[]) {
   expect(r.status, r.stderr).toBe(0);
 }
 
-function schrijf(dir: string, bestanden: Record<string, string>) {
-  for (const [pad, inhoud] of Object.entries(bestanden)) {
-    mkdirSync(path.dirname(path.join(dir, pad)), { recursive: true });
-    writeFileSync(path.join(dir, pad), inhoud);
+function write(dir: string, files: Record<string, string>) {
+  for (const [filePath, content] of Object.entries(files)) {
+    mkdirSync(path.dirname(path.join(dir, filePath)), { recursive: true });
+    writeFileSync(path.join(dir, filePath), content);
   }
 }
 
 /** A git repo with the files (added, not committed), as in kennisbasis-budget.test.ts. */
-function repo(bestanden: Record<string, string>): string {
+function repo(files: Record<string, string>): string {
   const dir = mkdtempSync(path.join(tmpdir(), 'leesbudget-'));
   dirs.push(dir);
-  schrijf(dir, {
+  write(dir, {
     'package.json': JSON.stringify({ scripts: {} }),
     'src/leeg.ts': 'export {};\n',
     '.kit/baseline.json': '{}\n',
-    ...bestanden,
+    ...files,
   });
   git(dir, 'init', '-q');
   git(dir, 'add', '-A');
@@ -80,27 +80,27 @@ function repo(bestanden: Record<string, string>): string {
 }
 
 /** Commits what is in the repo and sets origin/main on it, so the ratchet has a base (spec gate-basis). */
-function metOrigin(dir: string): string {
+function withOrigin(dir: string): string {
   git(dir, 'commit', '-qm', 'base');
   git(dir, 'update-ref', 'refs/remotes/origin/main', 'HEAD');
   return dir;
 }
 
 /** A text of exactly `bytes` bytes (ASCII) in `regels` lines, each ended by a line break. */
-function tekst(bytes: number, regels = 1): string {
-  const per = Math.floor(bytes / regels);
-  const rest = bytes - per * regels;
-  return Array.from({ length: regels }, (_r, i) => `${'x'.repeat(per - 1 + (i === 0 ? rest : 0))}\n`).join('');
+function text(bytes: number, lines = 1): string {
+  const per = Math.floor(bytes / lines);
+  const rest = bytes - per * lines;
+  return Array.from({ length: lines }, (_r, i) => `${'x'.repeat(per - 1 + (i === 0 ? rest : 0))}\n`).join('');
 }
 
-const H = (n: string, inhoud: string): string => `## ${n}. Heading ${n}\n\n${inhoud}\n\n`;
-const VOOR = '# Framework\n\nINTRODUCTION before the first heading.\n\n';
+const H = (n: string, content: string): string => `## ${n}. Heading ${n}\n\n${content}\n\n`;
+const BEFORE = '# Framework\n\nINTRODUCTION before the first heading.\n\n';
 const H8 = H('8', 'EIGHT_MAIN\n\n### 8.1 Sub\n\nmore eight');
 const H8A = H('8a', 'EIGHT_A');
 const H8B = H('8b', 'EIGHT_B');
 /** A rulebook with preamble, §1, §7, §8 with 8a and 8b, §9, §11a, §13 and §80. */
 const FRAMEWORK =
-  VOOR +
+  BEFORE +
   H('1', 'ONE') +
   H('7', 'SEVEN') +
   H8 +
@@ -111,25 +111,25 @@ const FRAMEWORK =
   H('13', 'THIRTEEN') +
   H('80', 'EIGHTY');
 
-const SPEC_KOP = (naam: string): string => `---\nstatus: voorstel\nnamespace: ${naam}\n---\n\n`;
-const ADR_KOP = (nr: string): string => `# ${nr} — Demo\n\nStatus: voorgesteld\n\n`;
+const SPEC_HEADING = (name: string): string => `---\nstatus: voorstel\nnamespace: ${name}\n---\n\n`;
+const ADR_HEADING = (nr: string): string => `# ${nr} — Demo\n\nStatus: voorgesteld\n\n`;
 const budgetKeys = (v: { key: string }[]) => v.map(({ key }) => key).filter((k) => /:(budget|regels):/.test(k));
 
 async function docsViolations(dir: string): Promise<{ key: string; message: string }[]> {
-  const fn = await functie('scripts/kit/check-docs.mjs', 'docsViolations');
-  const uit: unknown = await fn(dir);
-  expect(Array.isArray(uit)).toBe(true);
-  return (Array.isArray(uit) ? uit : []).map((v: unknown) => ({
-    key: String(veld(v, 'key')),
-    message: String(veld(v, 'message')),
+  const fn = await func('scripts/kit/check-docs.mjs', 'docsViolations');
+  const out: unknown = await fn(dir);
+  expect(Array.isArray(out)).toBe(true);
+  return (Array.isArray(out) ? out : []).map((v: unknown) => ({
+    key: String(field(v, 'key')),
+    message: String(field(v, 'message')),
   }));
 }
 
-async function docsMeldingen(dir: string): Promise<string[]> {
-  const fn = await functie('scripts/kit/check-docs.mjs', 'docsMeldingen');
-  const uit: unknown = await fn(dir);
-  expect(Array.isArray(uit), 'docsMeldingen gives a list of text').toBe(true);
-  return (Array.isArray(uit) ? uit : []).map(String);
+async function docsMessages(dir: string): Promise<string[]> {
+  const fn = await func('scripts/kit/check-docs.mjs', 'docsMeldingen');
+  const out: unknown = await fn(dir);
+  expect(Array.isArray(out), 'docsMeldingen gives a list of text').toBe(true);
+  return (Array.isArray(out) ? out : []).map(String);
 }
 
 // A temporary repo without origin/main is red locally and in CI (spec gate-basis); a test that expects the whole
@@ -141,41 +141,41 @@ function node(cwd: string, [script = '', ...args]: string[], env: Record<string,
     timeout: 60_000,
     env: envWith(process.env, { METING_DIR: undefined, METING_GH: undefined, METING_GH_TIMEOUT_MS: undefined, ...env }), // GEWIJZIGD (english-conversion-expand/AC-44)
   });
-  return { status: r.status, stdout: r.stdout, stderr: r.stderr, uit: `${r.stdout}\n${r.stderr}` };
+  return { status: r.status, stdout: r.stdout, stderr: r.stderr, out: `${r.stdout}\n${r.stderr}` };
 }
 
 describe('leesbudget/AC-1: only AGENTS.md and CLAUDE.md have a hard limit', { timeout: 60_000 }, () => {
   test.each([
-    ['docs/framework.md of 60 KB', 'docs/framework.md', tekst(60 * KB)],
-    ['a spec of 50 KB', 'docs/specs/groot.md', SPEC_KOP('groot') + tekst(50 * KB)],
-    ['an ADR of 9 KB', 'docs/adr/0070-groot.md', ADR_KOP('0070') + tekst(9 * KB)],
-    ['an ADR of 9 KB in archief/', 'docs/adr/archief/0071-groot.md', ADR_KOP('0071') + tekst(9 * KB)],
-    ['a chapter of 20 KB', 'docs/framework.md', VOOR + H('8', tekst(20 * KB)) + H('9', 'NINE')],
-  ])('leesbudget/AC-1 %s: no budget violation', async (_naam, bestand, inhoud) => {
-    expect(budgetKeys(await docsViolations(repo({ [bestand]: inhoud })))).toStrictEqual([]);
+    ['docs/framework.md of 60 KB', 'docs/framework.md', text(60 * KB)],
+    ['a spec of 50 KB', 'docs/specs/groot.md', SPEC_HEADING('groot') + text(50 * KB)],
+    ['an ADR of 9 KB', 'docs/adr/0070-groot.md', ADR_HEADING('0070') + text(9 * KB)],
+    ['an ADR of 9 KB in archief/', 'docs/adr/archief/0071-groot.md', ADR_HEADING('0071') + text(9 * KB)],
+    ['a chapter of 20 KB', 'docs/framework.md', BEFORE + H('8', text(20 * KB)) + H('9', 'NINE')],
+  ])('leesbudget/AC-1 %s: no budget violation', async (_name, file, content) => {
+    expect(budgetKeys(await docsViolations(repo({ [file]: content })))).toStrictEqual([]);
   });
 
   test.each([
     [
       'AGENTS.md of 9 KB + 1 byte',
-      { bestand: 'AGENTS.md', inhoud: tekst(9 * KB + 1, 100), sleutel: 'docs:AGENTS.md:budget:9217' },
+      { file: 'AGENTS.md', content: text(9 * KB + 1, 100), entryKey: 'docs:AGENTS.md:budget:9217' },
     ],
     [
       'AGENTS.md with 101 lines',
-      { bestand: 'AGENTS.md', inhoud: tekst(2000, 101), sleutel: 'docs:AGENTS.md:regels:101' },
+      { file: 'AGENTS.md', content: text(2000, 101), entryKey: 'docs:AGENTS.md:regels:101' },
     ],
-    ['CLAUDE.md with 51 lines', { bestand: 'CLAUDE.md', inhoud: tekst(1000, 51), sleutel: 'docs:CLAUDE.md:regels:51' }],
-  ])('leesbudget/AC-1 %s: violation with the expected key', async (_naam, { bestand, inhoud, sleutel }) => {
-    const v = await docsViolations(repo({ [bestand]: inhoud }));
-    expect(budgetKeys(v)).toStrictEqual([sleutel]);
-    expect(v.find(({ key }) => key === sleutel)?.message).toContain(bestand);
+    ['CLAUDE.md with 51 lines', { file: 'CLAUDE.md', content: text(1000, 51), entryKey: 'docs:CLAUDE.md:regels:51' }],
+  ])('leesbudget/AC-1 %s: violation with the expected key', async (_name, { file, content, entryKey }) => {
+    const v = await docsViolations(repo({ [file]: content }));
+    expect(budgetKeys(v)).toStrictEqual([entryKey]);
+    expect(v.find(({ key }) => key === entryKey)?.message).toContain(file);
   });
 
   test.each([
-    ['AGENTS.md at 9 KB and 100 lines', 'AGENTS.md', tekst(9 * KB, 100)],
-    ['CLAUDE.md with 50 lines', 'CLAUDE.md', tekst(1000, 50)],
-  ])('leesbudget/AC-1 %s (equal to the limit): no violation', async (_naam, bestand, inhoud) => {
-    expect(budgetKeys(await docsViolations(repo({ [bestand]: inhoud })))).toStrictEqual([]);
+    ['AGENTS.md at 9 KB and 100 lines', 'AGENTS.md', text(9 * KB, 100)],
+    ['CLAUDE.md with 50 lines', 'CLAUDE.md', text(1000, 50)],
+  ])('leesbudget/AC-1 %s (equal to the limit): no violation', async (_name, file, content) => {
+    expect(budgetKeys(await docsViolations(repo({ [file]: content })))).toStrictEqual([]);
   });
 
   test('leesbudget/AC-1 rule 8: framework §13 and §8a are valid when the rulebook has that heading; §14 without a heading is not', async () => {
@@ -197,88 +197,88 @@ describe('leesbudget/AC-1: only AGENTS.md and CLAUDE.md have a hard limit', { ti
 
   test('leesbudget/AC-1 .kit/baseline.json no longer has a budget entry for rulebook, spec or ADR', () => {
     const baseline: unknown = JSON.parse(readFileSync(path.join(root, '.kit/baseline.json'), 'utf8'));
-    const lijst = veld(baseline, 'check-docs');
-    const keys = Array.isArray(lijst) ? lijst.map(String) : [];
+    const list = field(baseline, 'check-docs');
+    const keys = Array.isArray(list) ? list.map(String) : [];
     expect(keys.filter((k) => /^docs:(adr:\d{4}|docs\/.+\.md):budget:/.test(k))).toStrictEqual([]);
   });
 
   // CHANGED (gate-basis/AC-5): without origin/main the ratchet is now red; the fixture gets a base. AC text holds.
   test('leesbudget/AC-1 ratchet: an existing overrun of AGENTS.md in the baseline is green, growth red', () => {
-    const dir = metOrigin(repo({ 'AGENTS.md': tekst(9 * KB + 100, 100) }));
+    const dir = withOrigin(repo({ 'AGENTS.md': text(9 * KB + 100, 100) }));
     expect(node(dir, ['scripts/kit/ratchet.mjs', '--update']).status).toBe(0);
     expect(readFileSync(path.join(dir, '.kit/baseline.json'), 'utf8')).toContain('docs:AGENTS.md:budget:9316');
     expect(node(dir, ['scripts/kit/ratchet.mjs']).status).toBe(0);
-    writeFileSync(path.join(dir, 'AGENTS.md'), tekst(9 * KB + 101, 100));
-    const groei = node(dir, ['scripts/kit/ratchet.mjs']);
-    expect(groei.status).toBe(1);
-    expect(groei.stderr).toContain('AGENTS.md');
+    writeFileSync(path.join(dir, 'AGENTS.md'), text(9 * KB + 101, 100));
+    const growth = node(dir, ['scripts/kit/ratchet.mjs']);
+    expect(growth.status).toBe(1);
+    expect(growth.stderr).toContain('AGENTS.md');
   });
 
   test('leesbudget/AC-1 ratchet --update does not put an oversized rulebook in the baseline', () => {
-    const dir = repo({ 'docs/framework.md': tekst(45 * KB) });
+    const dir = repo({ 'docs/framework.md': text(45 * KB) });
     expect(node(dir, ['scripts/kit/ratchet.mjs', '--update']).status).toBe(0);
     expect(readFileSync(path.join(dir, '.kit/baseline.json'), 'utf8')).not.toContain('framework.md:budget');
   });
 });
 
-const MELDING = (eenheid: string, procent: number) =>
-  new RegExp(`^let op: .*${eenheid.replace('.', '\\.')}.* at ${String(procent)} % of the limit; move to a lower layer`);
+const MESSAGE = (unit: string, percent: number) =>
+  new RegExp(`^let op: .*${unit.replace('.', '\\.')}.* at ${String(percent)} % of the limit; move to a lower layer`);
 
 describe('leesbudget/AC-2: notice from 85 % of a hard limit', { timeout: 60_000 }, () => {
   test.each([
-    ['AGENTS.md at 7834 bytes (ceil(0,85 × 9216))', { bestand: 'AGENTS.md', inhoud: tekst(7834, 10), procent: 85 }],
-    ['AGENTS.md at exactly 9216 bytes (the limit)', { bestand: 'AGENTS.md', inhoud: tekst(9 * KB, 10), procent: 100 }],
-    ['AGENTS.md with 85 lines', { bestand: 'AGENTS.md', inhoud: tekst(1000, 85), procent: 85 }],
-    ['CLAUDE.md with 43 lines (ceil(0,85 × 50))', { bestand: 'CLAUDE.md', inhoud: tekst(500, 43), procent: 86 }],
-    ['CLAUDE.md with 50 lines (the limit)', { bestand: 'CLAUDE.md', inhoud: tekst(500, 50), procent: 100 }],
-  ])('leesbudget/AC-2 %s: notice, no violation', async (_naam, { bestand, inhoud, procent }) => {
-    const dir = repo({ [bestand]: inhoud });
-    const meldingen = await docsMeldingen(dir);
-    expect(meldingen.filter((m) => MELDING(bestand, procent).test(m))).toHaveLength(1);
+    ['AGENTS.md at 7834 bytes (ceil(0,85 × 9216))', { file: 'AGENTS.md', content: text(7834, 10), percent: 85 }],
+    ['AGENTS.md at exactly 9216 bytes (the limit)', { file: 'AGENTS.md', content: text(9 * KB, 10), percent: 100 }],
+    ['AGENTS.md with 85 lines', { file: 'AGENTS.md', content: text(1000, 85), percent: 85 }],
+    ['CLAUDE.md with 43 lines (ceil(0,85 × 50))', { file: 'CLAUDE.md', content: text(500, 43), percent: 86 }],
+    ['CLAUDE.md with 50 lines (the limit)', { file: 'CLAUDE.md', content: text(500, 50), percent: 100 }],
+  ])('leesbudget/AC-2 %s: notice, no violation', async (_name, { file, content, percent }) => {
+    const dir = repo({ [file]: content });
+    const messages = await docsMessages(dir);
+    expect(messages.filter((m) => MESSAGE(file, percent).test(m))).toHaveLength(1);
     expect(budgetKeys(await docsViolations(dir))).toStrictEqual([]);
   });
 
   test.each([
-    ['AGENTS.md at 7833 bytes and 84 lines', 'AGENTS.md', tekst(7833, 84)],
-    ['CLAUDE.md with 42 lines', 'CLAUDE.md', tekst(500, 42)],
-  ])('leesbudget/AC-2 %s (below the threshold): no notice', async (_naam, bestand, inhoud) => {
-    const meldingen = await docsMeldingen(repo({ [bestand]: inhoud }));
-    expect(meldingen.filter((m) => m.includes(bestand))).toStrictEqual([]);
+    ['AGENTS.md at 7833 bytes and 84 lines', 'AGENTS.md', text(7833, 84)],
+    ['CLAUDE.md with 42 lines', 'CLAUDE.md', text(500, 42)],
+  ])('leesbudget/AC-2 %s (below the threshold): no notice', async (_name, file, content) => {
+    const messages = await docsMessages(repo({ [file]: content }));
+    expect(messages.filter((m) => m.includes(file))).toStrictEqual([]);
   });
 
   // CHANGED (gate-basis/AC-5): without origin/main the ratchet is now red; the fixture gets a base. AC text holds.
   test('leesbudget/AC-2 pnpm ratchet prints the notice and stays at exit 0', () => {
-    const dir = metOrigin(repo({ 'AGENTS.md': tekst(8300, 10) }));
+    const dir = withOrigin(repo({ 'AGENTS.md': text(8300, 10) }));
     expect(node(dir, ['scripts/kit/ratchet.mjs', '--update']).status).toBe(0);
     const r = node(dir, ['scripts/kit/ratchet.mjs']);
     expect(r.status).toBe(0);
-    expect(r.uit).toMatch(/let op: .*AGENTS\.md.* at 90 % of the limit; move to a lower layer/);
+    expect(r.out).toMatch(/let op: .*AGENTS\.md.* at 90 % of the limit; move to a lower layer/);
   });
 
   test('leesbudget/AC-2 pnpm leespad prints the notice and stays at exit 0', () => {
-    const r = node(repo({ 'AGENTS.md': tekst(8300, 10) }), ['scripts/kit/leespad.mjs']);
+    const r = node(repo({ 'AGENTS.md': text(8300, 10) }), ['scripts/kit/leespad.mjs']);
     expect(r.status).toBe(0);
     expect(r.stdout).toMatch(/let op: .*AGENTS\.md.* at 90 % of the limit; move to a lower layer/);
   });
 });
 
-const VERWACHT_8 = VOOR + H8 + H8A + H8B;
+const EXPECTED_8 = BEFORE + H8 + H8A + H8B;
 
 describe('leesbudget/AC-3: leespad counts §8 and shows measurements', { timeout: 60_000 }, () => {
   test('leesbudget/AC-3 hoofdstukTekst: preamble plus chapter with letter subchapters; unknown gives null', async () => {
-    const fn = await functie('scripts/kit/leespad.mjs', 'hoofdstukTekst');
-    expect(fn(FRAMEWORK, '8')).toBe(VERWACHT_8);
-    expect(fn(FRAMEWORK, '13')).toBe(VOOR + H('13', 'THIRTEEN'));
-    expect(fn(FRAMEWORK, '11a')).toBe(VOOR + H('11a', 'ELEVEN_A'));
+    const fn = await func('scripts/kit/leespad.mjs', 'hoofdstukTekst');
+    expect(fn(FRAMEWORK, '8')).toBe(EXPECTED_8);
+    expect(fn(FRAMEWORK, '13')).toBe(BEFORE + H('13', 'THIRTEEN'));
+    expect(fn(FRAMEWORK, '11a')).toBe(BEFORE + H('11a', 'ELEVEN_A'));
     expect(fn(FRAMEWORK, '99')).toBeNull();
   });
 
   test('leesbudget/AC-3 leespad() counts only the preamble and §8 with 8a and 8b of docs/framework.md', async () => {
-    const fn = await functie('scripts/kit/leespad.mjs', 'leespad');
-    const inhoud: Record<string, string> = { 'docs/framework.md': FRAMEWORK, 'AGENTS.md': FRAMEWORK };
-    const uit = fn((p: string) => inhoud[p] ?? null, { fw: ['docs/framework.md'], ander: ['AGENTS.md'] });
-    expect(veld(uit, 'fw', 'bytes')).toBe(Buffer.byteLength(VERWACHT_8));
-    expect(veld(uit, 'ander', 'bytes')).toBe(Buffer.byteLength(FRAMEWORK));
+    const fn = await func('scripts/kit/leespad.mjs', 'leespad');
+    const content: Record<string, string> = { 'docs/framework.md': FRAMEWORK, 'AGENTS.md': FRAMEWORK };
+    const out = fn((p: string) => content[p] ?? null, { fw: ['docs/framework.md'], other: ['AGENTS.md'] });
+    expect(field(out, 'fw', 'bytes')).toBe(Buffer.byteLength(EXPECTED_8));
+    expect(field(out, 'ander', 'bytes')).toBe(Buffer.byteLength(FRAMEWORK));
   });
 
   test('leesbudget/AC-3 CLI --json: target and warning threshold per scenario', () => {
@@ -286,17 +286,17 @@ describe('leesbudget/AC-3: leespad counts §8 and shows measurements', { timeout
     expect(r.status).toBe(0);
     const data: unknown = JSON.parse(r.stdout);
     // CHANGED (ADR 0070 point 4): the build of meting-stuurt recalibrates the values on the honest measurement.
-    expect(veld(data, 'scenarios', 'nieuwe-feature', 'streefdoel')).toBe(50 * KB);
-    expect(veld(data, 'scenarios', 'nieuwe-feature', 'drempel')).toBe(88 * KB);
-    expect(veld(data, 'scenarios', 'lichte-fix', 'drempel')).toBe(22 * KB);
-    expect(veld(data, 'scenarios', 'review', 'drempel')).toBe(34 * KB);
-    expect(veld(data, 'scenarios', 'review', 'bytes')).toBe(Buffer.byteLength(VERWACHT_8));
+    expect(field(data, 'scenarios', 'nieuwe-feature', 'streefdoel')).toBe(50 * KB);
+    expect(field(data, 'scenarios', 'nieuwe-feature', 'drempel')).toBe(88 * KB);
+    expect(field(data, 'scenarios', 'lichte-fix', 'drempel')).toBe(22 * KB);
+    expect(field(data, 'scenarios', 'review', 'drempel')).toBe(34 * KB);
+    expect(field(data, 'scenarios', 'review', 'bytes')).toBe(Buffer.byteLength(EXPECTED_8));
   });
 
   // CHANGED (meting-stuurt/AC-1, ADR 0070 point 1): "let op" comes only from the difference with the base; without a
   // base the threshold is shown without "let op". The case with a base is in test/rails/meting-stuurt-leespad.test.ts.
   test('leesbudget/AC-3 CLI text: target and thresholds; above the threshold without a base no "let op"', () => {
-    const r = node(repo({ 'docs/gouden-pad.md': tekst(89 * KB) }), ['scripts/kit/leespad.mjs']);
+    const r = node(repo({ 'docs/gouden-pad.md': text(89 * KB) }), ['scripts/kit/leespad.mjs']);
     expect(r.status).toBe(0);
     // CHANGED (ADR 0070 point 4): recalibrated values.
     for (const kb of ['50 KB', '88 KB', '34 KB', '22 KB']) expect(r.stdout).toContain(kb);
@@ -306,78 +306,78 @@ describe('leesbudget/AC-3: leespad counts §8 and shows measurements', { timeout
 });
 
 /** A repo content with per kind one unit above and one at the target value. */
-function metingFixture(): Record<string, string> {
+function measurementFixture(): Record<string, string> {
   const specs = Object.fromEntries(
-    [1, 2, 3, 4, 5, 6, 7].map((i) => [`docs/specs/s${String(i)}.md`, SPEC_KOP(`s${String(i)}`) + tekst((10 + i) * KB)]),
+    [1, 2, 3, 4, 5, 6, 7].map((i) => [
+      `docs/specs/s${String(i)}.md`,
+      SPEC_HEADING(`s${String(i)}`) + text((10 + i) * KB),
+    ]),
   );
   return {
-    'docs/framework.md': VOOR + H('8', tekst(11 * KB)) + H('13', tekst(20 * KB)) + tekst(30 * KB),
+    'docs/framework.md': BEFORE + H('8', text(11 * KB)) + H('13', text(20 * KB)) + text(30 * KB),
     ...specs,
-    'docs/specs/klein.md': SPEC_KOP('klein') + 'short\n',
-    'docs/specs/_template.md': tekst(90 * KB),
-    'docs/adr/0070-groot.md': ADR_KOP('0070') + tekst(9 * KB),
-    'docs/adr/0071-klein.md': ADR_KOP('0071') + 'short\n',
-    '.claude/rules/lang.md': tekst(700, 61),
-    '.claude/rules/precies.md': tekst(600, 60),
-    '.claude/skills/groot/SKILL.md': tekst(3000, 201),
-    '.claude/skills/klein/SKILL.md': tekst(300, 200),
-    'docs/operations/runbook.md': tekst(70 * KB),
+    'docs/specs/klein.md': SPEC_HEADING('klein') + 'short\n',
+    'docs/specs/_template.md': text(90 * KB),
+    'docs/adr/0070-groot.md': ADR_HEADING('0070') + text(9 * KB),
+    'docs/adr/0071-klein.md': ADR_HEADING('0071') + 'short\n',
+    '.claude/rules/lang.md': text(700, 61),
+    '.claude/rules/precies.md': text(600, 60),
+    '.claude/skills/groot/SKILL.md': text(3000, 201),
+    '.claude/skills/klein/SKILL.md': text(300, 200),
+    'docs/operations/runbook.md': text(70 * KB),
   };
 }
 
-async function metingen(bestanden: Record<string, string>): Promise<unknown> {
-  const fn = await functie('scripts/kit/leespad.mjs', 'metingen');
-  return fn(Object.keys(bestanden), (p: string) => bestanden[p] ?? null);
+async function measurements(files: Record<string, string>): Promise<unknown> {
+  const fn = await func('scripts/kit/leespad.mjs', 'metingen');
+  return fn(Object.keys(files), (p: string) => files[p] ?? null);
 }
 
 describe('leesbudget/AC-3: measurements against target values', () => {
   test.each([
-    ['hoofdstukken', { streef: 12 * KB, eenheid: 'bytes', boven: 1 }],
-    ['regelboek', { streef: 40 * KB, eenheid: 'bytes', boven: 1 }],
-    ['specs', { streef: 10 * KB, eenheid: 'bytes', boven: 7 }],
-    ['adrs', { streef: 6 * KB, eenheid: 'bytes', boven: 1 }],
-    ['rules', { streef: 60, eenheid: 'regels', boven: 1 }],
-    ['skills', { streef: 200, eenheid: 'regels', boven: 1 }],
-  ])(
-    'leesbudget/AC-3 metingen().%s: target value, unit and count above it',
-    async (soort, { streef, eenheid, boven }) => {
-      const uit = await metingen(metingFixture());
-      expect(veld(uit, soort, 'streefwaarde')).toBe(streef);
-      expect(veld(uit, soort, 'eenheid')).toBe(eenheid);
-      expect(veld(uit, soort, 'boven')).toBe(boven);
-    },
-  );
+    ['hoofdstukken', { aim: 12 * KB, unit: 'bytes', above: 1 }],
+    ['regelboek', { aim: 40 * KB, unit: 'bytes', above: 1 }],
+    ['specs', { aim: 10 * KB, unit: 'bytes', above: 7 }],
+    ['adrs', { aim: 6 * KB, unit: 'bytes', above: 1 }],
+    ['rules', { aim: 60, unit: 'regels', above: 1 }],
+    ['skills', { aim: 200, unit: 'regels', above: 1 }],
+  ])('leesbudget/AC-3 metingen().%s: target value, unit and count above it', async (kind, { aim, unit, above }) => {
+    const out = await measurements(measurementFixture());
+    expect(field(out, kind, 'streefwaarde')).toBe(aim);
+    expect(field(out, kind, 'eenheid')).toBe(unit);
+    expect(field(out, kind, 'boven')).toBe(above);
+  });
 
   test('leesbudget/AC-3 metingen(): per kind at most the five largest, descending; _template.md does not count', async () => {
-    const uit = await metingen(metingFixture());
-    const grootste: unknown = veld(uit, 'specs', 'grootste');
-    const namen: unknown = Array.isArray(grootste) ? grootste.map((g: unknown) => veld(g, 'naam')) : grootste;
-    expect(namen).toStrictEqual([7, 6, 5, 4, 3].map((i) => `docs/specs/s${String(i)}.md`));
-    expect(veld(uit, 'specs', 'aantal')).toBe(8);
+    const out = await measurements(measurementFixture());
+    const largest: unknown = field(out, 'specs', 'grootste');
+    const names: unknown = Array.isArray(largest) ? largest.map((g: unknown) => field(g, 'naam')) : largest;
+    expect(names).toStrictEqual([7, 6, 5, 4, 3].map((i) => `docs/specs/s${String(i)}.md`));
+    expect(field(out, 'specs', 'aantal')).toBe(8);
   });
 
   test('leesbudget/AC-3 metingen(): a chapter (also §13) is a unit of its own; the largest is §13', async () => {
-    const uit = await metingen(metingFixture());
-    const eerste = veld(uit, 'hoofdstukken', 'grootste');
-    const top: unknown = Array.isArray(eerste) ? eerste[0] : undefined;
-    expect(String(veld(top, 'naam'))).toContain('13');
-    expect(veld(top, 'waarde')).toBeGreaterThan(20 * KB);
+    const out = await measurements(measurementFixture());
+    const first = field(out, 'hoofdstukken', 'grootste');
+    const top: unknown = Array.isArray(first) ? first[0] : undefined;
+    expect(String(field(top, 'naam'))).toContain('13');
+    expect(field(top, 'waarde')).toBeGreaterThan(20 * KB);
   });
 
   test('leesbudget/AC-3 metingen(): operations docs without a target value', async () => {
-    const uit = await metingen(metingFixture());
-    expect(veld(uit, 'operations', 'streefwaarde')).toBeNull();
-    expect(veld(uit, 'operations', 'aantal')).toBe(1);
+    const out = await measurements(measurementFixture());
+    expect(field(out, 'operations', 'streefwaarde')).toBeNull();
+    expect(field(out, 'operations', 'aantal')).toBe(1);
   });
 
   // CHANGED (meting-stuurt/AC-1): without a base "N erboven" instead of "let op".
   test('leesbudget/AC-3 CLI: measurements with the count above it, bounded output, exit 0 and never a violation', () => {
-    const r = node(repo(metingFixture()), ['scripts/kit/leespad.mjs']);
+    const r = node(repo(measurementFixture()), ['scripts/kit/leespad.mjs']);
     expect(r.status).toBe(0);
     expect(r.stdout).toContain('7 above it');
     expect(r.stdout).toContain('docs/specs/s7.md');
-    for (const klein of ['docs/specs/s1.md', 'docs/specs/s2.md']) expect(r.stdout).not.toContain(klein);
-    expect(r.uit).not.toMatch(/violation/i);
+    for (const small of ['docs/specs/s1.md', 'docs/specs/s2.md']) expect(r.stdout).not.toContain(small);
+    expect(r.out).not.toMatch(/violation/i);
     expect(r.stdout).toContain('docs/operations/runbook.md');
   });
 });
@@ -386,10 +386,10 @@ describe('leesbudget/AC-4: feiten.mjs hoofdstuk <n>', { timeout: 60_000 }, () =>
   test('leesbudget/AC-4 hoofdstuk 8: preamble, §8, §8a and §8b, nothing else', () => {
     const r = node(repo({ 'docs/framework.md': FRAMEWORK }), ['scripts/kit/feiten.mjs', 'hoofdstuk', '8']);
     expect(r.status, r.stderr).toBe(0);
-    expect(r.stdout).toContain(VOOR.trim());
+    expect(r.stdout).toContain(BEFORE.trim());
     expect(r.stdout).toContain((H8 + H8A + H8B).trim());
-    for (const ander of ['ONE', 'SEVEN', 'NINE', 'ELEVEN_A', 'THIRTEEN', 'EIGHTY'])
-      expect(r.stdout).not.toContain(ander);
+    for (const other of ['ONE', 'SEVEN', 'NINE', 'ELEVEN_A', 'THIRTEEN', 'EIGHTY'])
+      expect(r.stdout).not.toContain(other);
   });
 
   test('leesbudget/AC-4 hoofdstuk 13 (above §12) works', () => {
@@ -408,130 +408,138 @@ describe('leesbudget/AC-4: feiten.mjs hoofdstuk <n>', { timeout: 60_000 }, () =>
 
 describe('leesbudget/AC-5: growth test', { timeout: 60_000 }, () => {
   /** Chapter of 20 KB, rulebook of 60 KB with a new §13, spec of 50 KB and ADR of 9 KB. */
-  const GROEI = {
-    'docs/framework.md': VOOR + H('8', tekst(20 * KB)) + H('13', 'THIRTEEN' + tekst(11 * KB)) + H('14', tekst(11 * KB)),
-    'docs/specs/groot.md': SPEC_KOP('groot') + tekst(50 * KB),
-    'docs/adr/0070-groot.md': ADR_KOP('0070') + tekst(9 * KB),
+  const GROWTH = {
+    'docs/framework.md': BEFORE + H('8', text(20 * KB)) + H('13', 'THIRTEEN' + text(11 * KB)) + H('14', text(11 * KB)),
+    'docs/specs/groot.md': SPEC_HEADING('groot') + text(50 * KB),
+    'docs/adr/0070-groot.md': ADR_HEADING('0070') + text(9 * KB),
     'docs/x.md': 'See framework §13.\n',
   };
 
   test('leesbudget/AC-5 check-docs: no budget or anchor violation', async () => {
-    const keys = (await docsViolations(repo(GROEI))).map(({ key }) => key);
+    const keys = (await docsViolations(repo(GROWTH))).map(({ key }) => key);
     expect(keys.filter((k) => /:(budget|regels|paragraaf):/.test(k))).toStrictEqual([]);
   });
 
   // CHANGED (meting-stuurt/AC-1): "let op" comes from the difference with the base, so the growth now stands against a
   // base (an empty commit as origin/main) instead of only in the worktree.
   test('leesbudget/AC-5 leespad: "let op" for chapter, rulebook, spec and ADR against the base; exit 0', () => {
-    const r = node(repo(GROEI), ['scripts/kit/leespad.mjs', '--json']);
+    const r = node(repo(GROWTH), ['scripts/kit/leespad.mjs', '--json']);
     expect(r.status).toBe(0);
     const data: unknown = JSON.parse(r.stdout || '{}');
-    for (const soort of ['hoofdstukken', 'regelboek', 'specs', 'adrs'])
-      expect(veld(data, 'metingen', soort, 'boven')).toBe(1);
+    for (const kind of ['hoofdstukken', 'regelboek', 'specs', 'adrs'])
+      expect(field(data, 'metingen', kind, 'boven')).toBe(1);
     const dir = mkdtempSync(path.join(tmpdir(), 'leesbudget-base-'));
     dirs.push(dir);
     git(dir, 'init', '-q');
     git(dir, 'commit', '-q', '--allow-empty', '-m', 'base');
     git(dir, 'update-ref', 'refs/remotes/origin/main', 'HEAD');
-    schrijf(dir, GROEI);
+    write(dir, GROWTH);
     git(dir, 'add', '-A');
     git(dir, 'commit', '-qm', 'growth');
-    const tekstUit = node(dir, ['scripts/kit/leespad.mjs']);
-    expect(tekstUit.status).toBe(0);
-    for (const soort of ['hoofdstukken', 'regelboek', 'specs', 'adrs'])
-      expect(tekstUit.stdout).toMatch(new RegExp(`^let op: ${soort}: .+ nieuw boven de streefwaarde`, 'm'));
+    const textFrom = node(dir, ['scripts/kit/leespad.mjs']);
+    expect(textFrom.status).toBe(0);
+    for (const kind of ['hoofdstukken', 'regelboek', 'specs', 'adrs'])
+      expect(textFrom.stdout).toMatch(new RegExp(`^let op: ${kind}: .+ nieuw boven de streefwaarde`, 'm'));
   });
 
   test.each([
-    ['AGENTS.md above 9 KB', 'AGENTS.md', tekst(9 * KB + 1, 50)],
-    ['AGENTS.md above 100 lines', 'AGENTS.md', tekst(2000, 101)],
-    ['CLAUDE.md above 50 lines', 'CLAUDE.md', tekst(1000, 51)],
-  ])('leesbudget/AC-5 %s: red', async (_naam, bestand, inhoud) => {
-    expect(budgetKeys(await docsViolations(repo({ ...GROEI, [bestand]: inhoud })))).toHaveLength(1);
+    ['AGENTS.md above 9 KB', 'AGENTS.md', text(9 * KB + 1, 50)],
+    ['AGENTS.md above 100 lines', 'AGENTS.md', text(2000, 101)],
+    ['CLAUDE.md above 50 lines', 'CLAUDE.md', text(1000, 51)],
+  ])('leesbudget/AC-5 %s: red', async (_name, file, content) => {
+    expect(budgetKeys(await docsViolations(repo({ ...GROWTH, [file]: content })))).toHaveLength(1);
   });
 });
 
 // leesbudget/AC-6 is superseded by krimp-op-normen (ADR 0067): the byte threshold stays, the inventory is in
 // docs/normen-vervallen.md. The cases below are those of the old AC-6 with the list as the only place; the other
 // cases are in test/rails/krimp-op-normen.test.ts.
-type Krimp = { oud: Record<string, number>; nieuw: Record<string, number>; lijst?: string | null };
-const LIJST_KOP = '# Dropped norms\n\nExplanation.\n';
+type Shrink = { old: Record<string, number>; fresh: Record<string, number>; list?: string | null };
+const LIST_HEADING = '# Dropped norms\n\nExplanation.\n';
 
-async function krimp({ oud, nieuw, lijst = null }: Krimp): Promise<{ key: string; message: string }[]> {
-  const fn = await functie('scripts/kit/check-docs.mjs', 'normViolations');
-  const boek = '- **R-DOC-01** A norm.\n- **R-TEST-02** Another norm.\n';
-  const uit = fn({
-    boek: { oud: boek, nieuw: boek },
-    lijst: { oud: LIJST_KOP, nieuw: lijst ?? LIJST_KOP },
-    bytes: { oud, nieuw },
+async function shrink({ old, fresh, list = null }: Shrink): Promise<{ key: string; message: string }[]> {
+  const fn = await func('scripts/kit/check-docs.mjs', 'normViolations');
+  const book = '- **R-DOC-01** A norm.\n- **R-TEST-02** Another norm.\n';
+  const out = fn({
+    book: { old: book, fresh: book },
+    list: { old: LIST_HEADING, fresh: list ?? LIST_HEADING },
+    bytes: { old, fresh },
   });
-  expect(Array.isArray(uit)).toBe(true);
-  return (Array.isArray(uit) ? uit : []).map((v: unknown) => ({
-    key: String(veld(v, 'key')),
-    message: String(veld(v, 'message')),
+  expect(Array.isArray(out)).toBe(true);
+  return (Array.isArray(out) ? out : []).map((v: unknown) => ({
+    key: String(field(v, 'key')),
+    message: String(field(v, 'message')),
   }));
 }
 
-const INVENTARIS = (pad: string) =>
-  `${LIJST_KOP}\n## ${pad}\n\n- rule about X → R-DOC-01\n- rule about Y → geschrapt: duplicate of the lint\n`;
+const INVENTORY = (filePath: string) =>
+  `${LIST_HEADING}\n## ${filePath}\n\n- rule about X → R-DOC-01\n- rule about Y → geschrapt: duplicate of the lint\n`;
 
 describe('leesbudget/AC-6: shrinking a binding document requires a line in docs/normen-vervallen.md', () => {
   test.each(['docs/framework.md', 'AGENTS.md', 'CLAUDE.md', '.claude/rules/web.md', 'docs/dod.md'])(
     'leesbudget/AC-6 %s shrinks 22 % and 11000 bytes without an inventory: red',
-    async (pad) => {
-      const v = await krimp({ oud: { [pad]: 50_000 }, nieuw: { [pad]: 39_000 } });
+    async (filePath) => {
+      const v = await shrink({ old: { [filePath]: 50_000 }, fresh: { [filePath]: 39_000 } });
       expect(v).toHaveLength(1);
-      expect(v[0]?.message).toContain(pad);
+      expect(v[0]?.message).toContain(filePath);
     },
   );
 
   test.each(['docs/specs/x.md', 'docs/adr/0070-x.md', 'docs/operations/y.md', '.claude/skills/z/SKILL.md'])(
     'leesbudget/AC-6 %s (not binding) shrinks 50 %: green',
-    async (pad) => {
-      expect(await krimp({ oud: { [pad]: 50_000 }, nieuw: { [pad]: 25_000 } })).toStrictEqual([]);
+    async (filePath) => {
+      expect(await shrink({ old: { [filePath]: 50_000 }, fresh: { [filePath]: 25_000 } })).toStrictEqual([]);
     },
   );
 
   test.each([
-    ['exactly 20 % (2000 bytes)', { oud: 10_000, nieuw: 8000, aantal: 0 }],
-    ['20,01 % (2001 bytes)', { oud: 10_000, nieuw: 7999, aantal: 1 }],
-    ['25 % but 1000 bytes (< 1 KB)', { oud: 4000, nieuw: 3000, aantal: 0 }],
-    ['25,6 % and exactly 1024 bytes', { oud: 4000, nieuw: 2976, aantal: 1 }],
-    ['growth', { oud: 4000, nieuw: 9000, aantal: 0 }],
-  ])('leesbudget/AC-6 limit: %s', async (_naam, { oud, nieuw, aantal }) => {
-    expect(await krimp({ oud: { 'docs/framework.md': oud }, nieuw: { 'docs/framework.md': nieuw } })).toHaveLength(
-      aantal,
+    ['exactly 20 % (2000 bytes)', { old: 10_000, fresh: 8000, count: 0 }],
+    ['20,01 % (2001 bytes)', { old: 10_000, fresh: 7999, count: 1 }],
+    ['25 % but 1000 bytes (< 1 KB)', { old: 4000, fresh: 3000, count: 0 }],
+    ['25,6 % and exactly 1024 bytes', { old: 4000, fresh: 2976, count: 1 }],
+    ['growth', { old: 4000, fresh: 9000, count: 0 }],
+  ])('leesbudget/AC-6 limit: %s', async (_name, { old, fresh, count }) => {
+    expect(await shrink({ old: { 'docs/framework.md': old }, fresh: { 'docs/framework.md': fresh } })).toHaveLength(
+      count,
     );
   });
 
   test('leesbudget/AC-6 deleted counts as 100 % shrink; a new binding document does not', async () => {
-    expect(await krimp({ oud: { 'docs/dod.md': 5000 }, nieuw: {} })).toHaveLength(1);
-    expect(await krimp({ oud: {}, nieuw: { '.claude/rules/nieuw.md': 5000 } })).toStrictEqual([]);
+    expect(await shrink({ old: { 'docs/dod.md': 5000 }, fresh: {} })).toHaveLength(1);
+    expect(await shrink({ old: {}, fresh: { '.claude/rules/nieuw.md': 5000 } })).toStrictEqual([]);
   });
 
   test('leesbudget/AC-6 a rename counts against the old file; with a line under that heading green', async () => {
-    const rename = { oud: { '.claude/rules/a.md': 5000 }, nieuw: { '.claude/rules/b.md': 5000 } };
-    const v = await krimp(rename);
+    const rename = { old: { '.claude/rules/a.md': 5000 }, fresh: { '.claude/rules/b.md': 5000 } };
+    const v = await shrink(rename);
     expect(v).toHaveLength(1);
     expect(v[0]?.message).toContain('.claude/rules/a.md');
-    expect(await krimp({ ...rename, lijst: INVENTARIS('.claude/rules/a.md') })).toStrictEqual([]);
+    expect(await shrink({ ...rename, list: INVENTORY('.claude/rules/a.md') })).toStrictEqual([]);
   });
 
   test('leesbudget/AC-6 a new line under the heading of the document: green', async () => {
-    const k = { oud: { 'docs/dod.md': 50_000 }, nieuw: { 'docs/dod.md': 30_000 } };
-    expect(await krimp({ ...k, lijst: INVENTARIS('docs/dod.md') })).toStrictEqual([]);
+    const k = { old: { 'docs/dod.md': 50_000 }, fresh: { 'docs/dod.md': 30_000 } };
+    expect(await shrink({ ...k, list: INVENTORY('docs/dod.md') })).toStrictEqual([]);
   });
 
   test.each([
-    ['without a heading for the document', `${LIJST_KOP}\n## AGENTS.md\n\n- rule about X → R-DOC-01\n`, 'docs/dod.md'],
-    ['with the heading but without lines', `${LIJST_KOP}\n## docs/dod.md\n`, 'docs/dod.md'],
-    ['with an R-id that is not in the rulebook', `${LIJST_KOP}\n## docs/dod.md\n\n- rule X → R-DOC-99\n`, 'R-DOC-99'],
-    ['with "geschrapt:" without a reason', `${LIJST_KOP}\n## docs/dod.md\n\n- rule X → geschrapt:\n`, 'three words'],
-  ])('leesbudget/AC-6 inventory %s: red', async (_naam, lijst, genoemd) => {
-    const k = { oud: { 'docs/dod.md': 50_000 }, nieuw: { 'docs/dod.md': 30_000 } };
-    const v = await krimp({ ...k, lijst });
+    [
+      'without a heading for the document',
+      `${LIST_HEADING}\n## AGENTS.md\n\n- rule about X → R-DOC-01\n`,
+      'docs/dod.md',
+    ],
+    ['with the heading but without lines', `${LIST_HEADING}\n## docs/dod.md\n`, 'docs/dod.md'],
+    [
+      'with an R-id that is not in the rulebook',
+      `${LIST_HEADING}\n## docs/dod.md\n\n- rule X → R-DOC-99\n`,
+      'R-DOC-99',
+    ],
+    ['with "geschrapt:" without a reason', `${LIST_HEADING}\n## docs/dod.md\n\n- rule X → geschrapt:\n`, 'three words'],
+  ])('leesbudget/AC-6 inventory %s: red', async (_name, list, named) => {
+    const k = { old: { 'docs/dod.md': 50_000 }, fresh: { 'docs/dod.md': 30_000 } };
+    const v = await shrink({ ...k, list });
     expect(v.length).toBeGreaterThan(0);
-    expect(v.map(({ message }) => message).join('\n')).toContain(genoemd);
+    expect(v.map(({ message }) => message).join('\n')).toContain(named);
   });
 });
 
@@ -539,22 +547,22 @@ describe(
   'leesbudget/AC-6: shrink against git merge-base origin/main HEAD, never in the baseline',
   { timeout: 60_000 },
   () => {
-    const BOEK = (opvulling: number) => `# Framework\n\n## 9. Docs\n\n- **R-DOC-01** A norm.\n\n${tekst(opvulling)}`;
-    const LOKAAL = { GITHUB_ACTIONS: '' };
+    const BOOK = (padding: number) => `# Framework\n\n## 9. Docs\n\n- **R-DOC-01** A norm.\n\n${text(padding)}`;
+    const LOCAL = { GITHUB_ACTIONS: '' };
 
-    function gekrompen(): string {
-      const dir = repo({ 'docs/framework.md': BOEK(10_000), 'docs/normen-vervallen.md': LIJST_KOP });
+    function shrunk(): string {
+      const dir = repo({ 'docs/framework.md': BOOK(10_000), 'docs/normen-vervallen.md': LIST_HEADING });
       git(dir, 'commit', '-qm', 'base');
       git(dir, 'update-ref', 'refs/remotes/origin/main', 'HEAD');
       expect(node(dir, ['scripts/kit/ratchet.mjs', '--update']).status).toBe(0);
       git(dir, 'commit', '-qam', 'baseline');
-      writeFileSync(path.join(dir, 'docs/framework.md'), BOEK(4000));
+      writeFileSync(path.join(dir, 'docs/framework.md'), BOOK(4000));
       git(dir, 'commit', '-qam', 'shrink');
       return dir;
     }
 
     test('leesbudget/AC-6 ratchet: shrink without an inventory is red, also after ratchet --update', () => {
-      const dir = gekrompen();
+      const dir = shrunk();
       const r = node(dir, ['scripts/kit/ratchet.mjs']);
       expect(r.status).toBe(1);
       expect(r.stderr).toContain('docs/framework.md');
@@ -563,8 +571,8 @@ describe(
     });
 
     test('leesbudget/AC-6 ratchet: shrink with a new line in the list is green', () => {
-      const dir = gekrompen();
-      schrijf(dir, { 'docs/normen-vervallen.md': INVENTARIS('docs/framework.md') });
+      const dir = shrunk();
+      write(dir, { 'docs/normen-vervallen.md': INVENTORY('docs/framework.md') });
       git(dir, 'add', '-A');
       git(dir, 'commit', '-qm', 'inventory');
       const r = node(dir, ['scripts/kit/ratchet.mjs']);
@@ -574,21 +582,21 @@ describe(
 
     test('leesbudget/AC-6 ratchet: a line from an earlier PR does not cover a new shrink', () => {
       const dir = repo({
-        'docs/framework.md': BOEK(10_000),
-        'docs/normen-vervallen.md': INVENTARIS('docs/framework.md'),
+        'docs/framework.md': BOOK(10_000),
+        'docs/normen-vervallen.md': INVENTORY('docs/framework.md'),
       });
       git(dir, 'commit', '-qm', 'base with old inventory');
       git(dir, 'update-ref', 'refs/remotes/origin/main', 'HEAD');
       expect(node(dir, ['scripts/kit/ratchet.mjs', '--update']).status).toBe(0);
       git(dir, 'commit', '-qam', 'baseline');
-      writeFileSync(path.join(dir, 'docs/framework.md'), BOEK(4000));
+      writeFileSync(path.join(dir, 'docs/framework.md'), BOOK(4000));
       git(dir, 'commit', '-qam', 'shrink without a new line');
       expect(node(dir, ['scripts/kit/ratchet.mjs']).status).toBe(1);
     });
 
     test('leesbudget/AC-6 ratchet: a norm inventory in another file no longer counts', () => {
-      const dir = gekrompen();
-      schrijf(dir, { 'docs/notities.md': '# PR\n\n## Normeninventaris\n\n- rule about X → R-DOC-01\n' });
+      const dir = shrunk();
+      write(dir, { 'docs/notities.md': '# PR\n\n## Normeninventaris\n\n- rule about X → R-DOC-01\n' });
       git(dir, 'add', '-A');
       git(dir, 'commit', '-qm', 'inventory in the old place');
       expect(node(dir, ['scripts/kit/ratchet.mjs']).status).toBe(1);
@@ -597,84 +605,87 @@ describe(
     // CHANGED (gate-basis/AC-5): without origin/main the shrink check is red, locally and in CI; no "let op" notice any
     // more.
     test('leesbudget/AC-6 without origin/main: red with docs:normen:geen-basis, no let-op notice', () => {
-      const dir = repo({ 'docs/framework.md': BOEK(10_000) });
+      const dir = repo({ 'docs/framework.md': BOOK(10_000) });
       git(dir, 'commit', '-qm', 'base');
-      const r = node(dir, ['scripts/kit/ratchet.mjs'], LOKAAL);
+      const r = node(dir, ['scripts/kit/ratchet.mjs'], LOCAL);
       expect(r.status).toBe(1);
-      expect(r.uit).toContain('docs:normen:geen-basis');
-      expect(r.uit).toContain('no base: ');
-      expect(r.uit).not.toContain('let op: geen merge-base');
+      expect(r.out).toContain('docs:normen:geen-basis');
+      expect(r.out).toContain('no base: ');
+      expect(r.out).not.toContain('let op: geen merge-base');
     });
   },
 );
 
 type Pr = {
-  nummer: number;
-  ciRood: number | 'onbekend';
-  reviewrondes: number | 'onbekend';
+  number: number;
+  ciRed: number | 'onbekend';
+  reviewRounds: number | 'onbekend';
 };
 
 /** `aantal` PRs, newest first; the newest ten get `nieuw`, the rest `oud`. */
-function prs(aantal: number, nieuw: Partial<Pr>, oud: Partial<Pr> = {}): Pr[] {
-  return Array.from({ length: aantal }, (_x, i) => ({
-    nummer: 500 - i,
-    ciRood: 0,
-    reviewrondes: 1,
-    ...(i < 10 ? nieuw : oud),
+function prs(count: number, fresh: Partial<Pr>, old: Partial<Pr> = {}): Pr[] {
+  return Array.from({ length: count }, (_x, i) => ({
+    number: 500 - i,
+    ciRed: 0,
+    reviewRounds: 1,
+    ...(i < 10 ? fresh : old),
   }));
 }
 
-async function trend(lijst: Pr[]): Promise<{ uit: unknown; meldingen: string[] }> {
-  const fn = await functie('scripts/kit/meting-trend.mjs', 'trend');
-  const uit = fn(lijst);
-  const meldingen = veld(uit, 'meldingen');
-  return { uit, meldingen: Array.isArray(meldingen) ? meldingen.map(String) : [] };
+async function trend(list: Pr[]): Promise<{ out: unknown; messages: string[] }> {
+  const fn = await func('scripts/kit/meting-trend.mjs', 'trend');
+  const out = fn(list);
+  const messages = field(out, 'meldingen');
+  return { out, messages: Array.isArray(messages) ? messages.map(String) : [] };
 }
 
 describe('leesbudget/AC-7: meting --trend over twenty merged PRs', () => {
   // CHANGED (agent-samenvoegen/AC-11, R-TEST-02): the metrics no longer count findings of an external review service;
   // that row is gone.
   test.each([
-    ['CI-rood', { nieuw: { ciRood: 2 }, oud: { ciRood: 1 }, sleutel: 'ciRood' }],
-    ['reviewrondes', { nieuw: { reviewrondes: 3 }, oud: { reviewrondes: 1 }, sleutel: 'reviewrondes' }],
-  ])('leesbudget/AC-7 %s higher over the last ten: "let op: <measure> rose"', async (maat, { nieuw, oud, sleutel }) => {
-    const { uit, meldingen } = await trend(prs(20, nieuw, oud));
-    expect(meldingen.filter((m) => m.startsWith(`let op: ${maat} rose`))).toHaveLength(1);
-    expect(meldingen).toHaveLength(1);
-    expect(veld(uit, 'maten', sleutel, 'steeg')).toBe(true);
-    expect(veld(uit, 'teWeinigData')).toBe(false);
-  });
+    ['CI-rood', { fresh: { ciRed: 2 }, old: { ciRed: 1 }, entryKey: 'ciRood' }],
+    ['reviewrondes', { fresh: { reviewRounds: 3 }, old: { reviewRounds: 1 }, entryKey: 'reviewrondes' }],
+  ])(
+    'leesbudget/AC-7 %s higher over the last ten: "let op: <measure> rose"',
+    async (size, { fresh, old, entryKey }) => {
+      const { out, messages } = await trend(prs(20, fresh, old));
+      expect(messages.filter((m) => m.startsWith(`let op: ${size} rose`))).toHaveLength(1);
+      expect(messages).toHaveLength(1);
+      expect(field(out, 'maten', entryKey, 'steeg')).toBe(true);
+      expect(field(out, 'teWeinigData')).toBe(false);
+    },
+  );
 
   test('leesbudget/AC-7 equal or lower: no notice', async () => {
-    expect(
-      (await trend(prs(20, { ciRood: 1, reviewrondes: 1 }, { ciRood: 1, reviewrondes: 2 }))).meldingen,
-    ).toStrictEqual([]);
+    expect((await trend(prs(20, { ciRed: 1, reviewRounds: 1 }, { ciRed: 1, reviewRounds: 2 }))).messages).toStrictEqual(
+      [],
+    );
   });
 
   test('leesbudget/AC-7 averages over ten against the ten before', async () => {
-    const lijst = prs(20, {}, {}).map((p, i) => ({ ...p, ciRood: i === 0 ? 5 : i === 15 ? 2 : 0 }));
-    const { uit } = await trend(lijst);
-    expect(veld(uit, 'maten', 'ciRood', 'laatste')).toBe(0.5);
-    expect(veld(uit, 'maten', 'ciRood', 'vorige')).toBe(0.2);
+    const list = prs(20, {}, {}).map((p, i) => ({ ...p, ciRed: i === 0 ? 5 : i === 15 ? 2 : 0 }));
+    const { out } = await trend(list);
+    expect(field(out, 'maten', 'ciRood', 'laatste')).toBe(0.5);
+    expect(field(out, 'maten', 'ciRood', 'vorige')).toBe(0.2);
   });
 
   test('leesbudget/AC-7 fewer than twenty PRs: too little data, no notice', async () => {
-    const { uit, meldingen } = await trend(prs(19, { ciRood: 9 }));
-    expect(veld(uit, 'teWeinigData')).toBe(true);
-    expect(meldingen).toStrictEqual([]);
+    const { out, messages } = await trend(prs(19, { ciRed: 9 }));
+    expect(field(out, 'teWeinigData')).toBe(true);
+    expect(messages).toStrictEqual([]);
   });
 
   // If an implementation counts all 25 (ten against fifteen), the old average drops and a notice follows.
   test('leesbudget/AC-7 more than twenty: only the newest twenty count', async () => {
-    const lijst = prs(25, { ciRood: 1 }, { ciRood: 1 }).map((p, i) => (i >= 20 ? { ...p, ciRood: 0 } : p));
-    expect((await trend(lijst)).meldingen).toStrictEqual([]);
+    const list = prs(25, { ciRed: 1 }, { ciRed: 1 }).map((p, i) => (i >= 20 ? { ...p, ciRed: 0 } : p));
+    expect((await trend(list)).messages).toStrictEqual([]);
   });
 
   test('leesbudget/AC-7 reviewrondes without measurement data: "onbekend", never 0, no notice', async () => {
-    const { uit, meldingen } = await trend(prs(20, { reviewrondes: 'onbekend' }, { reviewrondes: 'onbekend' }));
-    expect(veld(uit, 'maten', 'reviewrondes', 'laatste')).toBe('onbekend');
-    expect(veld(uit, 'maten', 'reviewrondes', 'vorige')).toBe('onbekend');
-    expect(meldingen).toStrictEqual([]);
+    const { out, messages } = await trend(prs(20, { reviewRounds: 'onbekend' }, { reviewRounds: 'onbekend' }));
+    expect(field(out, 'maten', 'reviewrondes', 'laatste')).toBe('onbekend');
+    expect(field(out, 'maten', 'reviewrondes', 'vorige')).toBe('onbekend');
+    expect(messages).toStrictEqual([]);
   });
 });
 
@@ -682,12 +693,12 @@ describe('leesbudget/AC-7: meting --trend over twenty merged PRs', () => {
  * Fake gh (node): logs every call; `api …/pulls?state=closed` gives `aantal` merged PRs plus one closed without
  * merge, `api …/actions/runs?branch=` two red runs for the newest ten.
  */
-function nepGh(aantal: number): { gh: string; log: string } {
+function fakeGh(count: number): { gh: string; log: string } {
   const dir = mkdtempSync(path.join(tmpdir(), 'leesbudget-gh-'));
   dirs.push(dir);
   const log = path.join(dir, 'log');
-  const prLijst = [
-    ...Array.from({ length: aantal }, (_x, i) => ({
+  const prList = [
+    ...Array.from({ length: count }, (_x, i) => ({
       number: 500 - i,
       head: { ref: `b${String(500 - i)}` },
       // CHANGED (leesbudget/AC-7, R-TEST-02): the trend counts per period of the PR, so the list also has `created_at`.
@@ -697,7 +708,7 @@ function nepGh(aantal: number): { gh: string; log: string } {
     { number: 400, head: { ref: 'closed' }, merged_at: null },
   ];
   const body = `const a = process.argv.slice(2); require('node:fs').appendFileSync(${JSON.stringify(log)}, a.join(' ') + '\\n');
-const prs = ${JSON.stringify(prLijst)};
+const prs = ${JSON.stringify(prList)};
 const b = decodeURIComponent(/branch=([^&]*)/.exec(a[1] ?? '')?.[1] ?? '');
 const nieuw = prs.slice(0, 10).some((p) => p.head.ref === b);
 const run = (c) => ({ databaseId: 1, conclusion: c, status: 'completed', headBranch: b, createdAt: '2026-10-20T09:00:00Z' });
@@ -712,12 +723,12 @@ process.stdout.write(uit);`;
 }
 
 describe('leesbudget/AC-7: pnpm meting --trend as a process', { timeout: 60_000 }, () => {
-  function trendCli(aantal: number) {
-    const { gh, log } = nepGh(aantal);
-    const metingDir = mkdtempSync(path.join(tmpdir(), 'leesbudget-metrics-'));
-    dirs.push(metingDir);
-    const r = node(root, ['scripts/kit/meting.mjs', '--trend'], { METING_GH: gh, METING_DIR: metingDir });
-    return { ...r, aanroepen: existsSync(log) ? readFileSync(log, 'utf8').split('\n').filter(Boolean) : [] };
+  function trendCli(count: number) {
+    const { gh, log } = fakeGh(count);
+    const measurementDir = mkdtempSync(path.join(tmpdir(), 'leesbudget-metrics-'));
+    dirs.push(measurementDir);
+    const r = node(root, ['scripts/kit/meting.mjs', '--trend'], { METING_GH: gh, METING_DIR: measurementDir });
+    return { ...r, calls: existsSync(log) ? readFileSync(log, 'utf8').split('\n').filter(Boolean) : [] };
   }
 
   test('leesbudget/AC-7 CI-rood rose: notice, exit 0, reviewrondes onbekend without measurement data', () => {
@@ -731,8 +742,8 @@ describe('leesbudget/AC-7: pnpm meting --trend as a process', { timeout: 60_000 
   test('leesbudget/AC-7 never measures more than twenty PRs', () => {
     const r = trendCli(20);
     // CHANGED (L4): the list comes through REST instead of `gh pr list` (GraphQL, refused in cloud sessions).
-    expect(r.aanroepen.filter((a) => a.startsWith('pr '))).toStrictEqual([]);
-    const prList = r.aanroepen.filter((a) => a.startsWith('api ') && a.includes('/pulls?'));
+    expect(r.calls.filter((a) => a.startsWith('pr '))).toStrictEqual([]);
+    const prList = r.calls.filter((a) => a.startsWith('api ') && a.includes('/pulls?'));
     expect(prList).toHaveLength(1);
     expect(prList[0]).toContain('state=closed');
     expect(prList[0]).toContain('sort=updated');
@@ -741,10 +752,10 @@ describe('leesbudget/AC-7: pnpm meting --trend as a process', { timeout: 60_000 
     expect(prList[0]).not.toContain('--paginate');
     // CHANGED (agent-samenvoegen/AC-11, R-TEST-02): the metrics no longer count findings of an external review service:
     // the trend no longer requests comments per PR.
-    expect(r.aanroepen.filter((a) => a.startsWith('api ') && a.includes('/comments'))).toStrictEqual([]);
+    expect(r.calls.filter((a) => a.startsWith('api ') && a.includes('/comments'))).toStrictEqual([]);
     // CHANGED (github-route/AC-20): the CI runs come through REST too, not `gh run list`.
-    expect(r.aanroepen.filter((a) => a.startsWith('run '))).toStrictEqual([]);
-    const runList = r.aanroepen.filter((a) => a.includes('/actions/runs?'));
+    expect(r.calls.filter((a) => a.startsWith('run '))).toStrictEqual([]);
+    const runList = r.calls.filter((a) => a.includes('/actions/runs?'));
     expect(runList.length).toBeGreaterThan(0);
     expect(runList.length).toBeLessThanOrEqual(20);
   });

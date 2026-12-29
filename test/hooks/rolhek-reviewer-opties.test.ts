@@ -92,13 +92,13 @@ describe('reviewer-opties/AC-4: the ordinary review stays allowed', () => {
 
 describe('reviewer-opties/AC-5: the refusal names the allowed options', () => {
   test.each([
-    { command: 'git status --ignored=matching', opties: ['--short', '--porcelain', '--branch'] },
-    { command: 'gh issue view 1 --web', opties: ['--comments', '--json <value>', '--jq <value>'] },
-    { command: 'git log --format=%H', opties: ['--oneline', '-n <value>', '--grep <value>'] },
-    { command: 'pnpm test:unit -u', opties: ['no options'] },
-  ])('$command', ({ command, opties }) => {
-    const melding = run(command).deny.join('\n');
-    for (const optie of opties) expect(melding).toContain(optie);
+    { command: 'git status --ignored=matching', options: ['--short', '--porcelain', '--branch'] },
+    { command: 'gh issue view 1 --web', options: ['--comments', '--json <value>', '--jq <value>'] },
+    { command: 'git log --format=%H', options: ['--oneline', '-n <value>', '--grep <value>'] },
+    { command: 'pnpm test:unit -u', options: ['no options'] },
+  ])('$command', ({ command, options }) => {
+    const message = run(command).deny.join('\n');
+    for (const option of options) expect(message).toContain(option);
   });
 });
 

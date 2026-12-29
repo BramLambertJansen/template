@@ -2,7 +2,7 @@
 // Black box: `decide`, with real git repositories for the branch fallback and a stub context where only the name counts.
 import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, test, vi } from 'vitest';
-import { rolhekContext } from '../../rails/hooks/lib/rolhek-context.mjs';
+import { roleGateContext } from '../../rails/hooks/lib/rolhek-context.mjs';
 import { githubToolName } from '../../rails/hooks/lib/replaced-forms.mjs';
 import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
 import { projectRoot } from '../../rails/hooks/lib/root.mjs';
@@ -36,7 +36,7 @@ function stubDecide(tool: string, { agent = '', input = {}, cloud = false }: Stu
       committed: () => false,
       isDir: () => false,
       branch: 'feat/x',
-      netwerkvormen: [],
+      networkForms: [],
       cloud,
     },
   );
@@ -151,7 +151,7 @@ interface Call {
   tool?: string;
 }
 
-function beslis(
+function verdictOf(
   cwd: string,
   input: Record<string, unknown>,
   { projectDir, agent = '', remote = true, tool = TOOL }: Call,
@@ -163,7 +163,7 @@ function beslis(
   vi.stubEnv('GIT_CONFIG_SYSTEM', '/dev/null');
   try {
     const payload = { tool_name: tool, tool_input: input, agent_type: agent };
-    const decision = decide(payload, rolhekContext(projectRoot(cwd), cwd));
+    const decision = decide(payload, roleGateContext(projectRoot(cwd), cwd));
     return { allow: decision.allow === true, deny: decision.deny, ask: decision.ask };
   } finally {
     vi.unstubAllEnvs();
@@ -193,18 +193,18 @@ describe('create_pull_request in the branch fallback', () => {
     'github-route/AC-17: main session in the cloud, $kind, $name: the prompt stays',
     ({ kind, extra }) => {
       const { dir, root, branch } = place(kind);
-      expect(beslis(dir, { ...inputFor(branch), ...extra }, { projectDir: root })).toStrictEqual(prompt(TOOL));
+      expect(verdictOf(dir, { ...inputFor(branch), ...extra }, { projectDir: root })).toStrictEqual(prompt(TOOL));
     },
   );
 
   test.each(SERVERS)('github-route/AC-17: under any GitHub server name the prompt stays (%s)', (tool) => {
     const { dir, root, branch } = place('worktree');
-    expect(beslis(dir, inputFor(branch), { projectDir: root, tool })).toStrictEqual(prompt(tool));
+    expect(verdictOf(dir, inputFor(branch), { projectDir: root, tool })).toStrictEqual(prompt(tool));
   });
 });
 
 /** Refused with the card row of `pr:create`. */
-function refused(decision: ReturnType<typeof beslis>) {
+function refused(decision: ReturnType<typeof verdictOf>) {
   const named = decision.deny.some((reason) => reason.includes(CREATE_ROW) && reason.endsWith(CARD));
   return { allow: decision.allow, named, reasons: decision.deny };
 }
@@ -213,23 +213,23 @@ const REFUSED = { allow: false, named: true };
 describe('create_pull_request outside the branch fallback', () => {
   test.each(['developer', 'tester', 'reviewer', 'unknown'])('github-route/AC-17: %s is refused', (agent) => {
     const { dir, root, branch } = place('worktree');
-    expect(refused(beslis(dir, inputFor(branch), { projectDir: root, agent }))).toMatchObject(REFUSED);
+    expect(refused(verdictOf(dir, inputFor(branch), { projectDir: root, agent }))).toMatchObject(REFUSED);
   });
 
   test.each(PLACES)('github-route/AC-17: with a passing anchor check it is refused (%s)', (kind) => {
     const { dir, root, branch } = place(kind, false);
-    expect(refused(beslis(dir, inputFor(branch), { projectDir: root }))).toMatchObject(REFUSED);
+    expect(refused(verdictOf(dir, inputFor(branch), { projectDir: root }))).toMatchObject(REFUSED);
   });
 
   test('github-route/AC-17: an uncommitted difference is not the branch fallback: refused', () => {
     const { dir, root, branch } = place('worktree', false);
     write(dir, 'scripts/kit/pr-log.mjs', '// changed on disk only\n');
-    expect(refused(beslis(dir, inputFor(branch), { projectDir: root }))).toMatchObject(REFUSED);
+    expect(refused(verdictOf(dir, inputFor(branch), { projectDir: root }))).toMatchObject(REFUSED);
   });
 
   test.each(PLACES)('github-route/AC-17: a local session is refused (%s)', (kind) => {
     const { dir, root, branch } = place(kind);
-    expect(refused(beslis(dir, inputFor(branch), { projectDir: root, remote: false }))).toMatchObject(REFUSED);
+    expect(refused(verdictOf(dir, inputFor(branch), { projectDir: root, remote: false }))).toMatchObject(REFUSED);
   });
 
   const WRONG = [
@@ -243,7 +243,7 @@ describe('create_pull_request outside the branch fallback', () => {
   ];
   test.each(WRONG)('github-route/AC-17: $name is refused', ({ extra }) => {
     const { dir, root, branch } = place('worktree');
-    expect(refused(beslis(dir, { ...inputFor(branch), ...extra }, { projectDir: root }))).toMatchObject(REFUSED);
+    expect(refused(verdictOf(dir, { ...inputFor(branch), ...extra }, { projectDir: root }))).toMatchObject(REFUSED);
   });
 });
 
@@ -270,6 +270,6 @@ describe('the GitHub server segment', () => {
     { name: 'a repo that is a list', extra: { repo: [REPO] } },
   ])('github-route/AC-17: $name is refused', ({ extra }) => {
     const { dir, root, branch } = place('worktree');
-    expect(refused(beslis(dir, { ...inputFor(branch), ...extra }, { projectDir: root }))).toMatchObject(REFUSED);
+    expect(refused(verdictOf(dir, { ...inputFor(branch), ...extra }, { projectDir: root }))).toMatchObject(REFUSED);
   });
 });

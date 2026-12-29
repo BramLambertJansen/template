@@ -72,7 +72,7 @@ export function line(row: HardCoreRow): string {
       const one = forRole(value, index);
       return [one.verdict, one.id ?? one.nr ?? ''].join(' ').trim();
     }).join(', ');
-  const head = `${row.commando} | on ${row.branch ?? 'feat/x'} | ${row.category}`;
+  const head = `${row.command} | on ${row.branch ?? 'feat/x'} | ${row.category}`;
   const inKit = `kit ${roles(row.kit)} | text ${row.text ?? '-'}`;
   return `${head} | ${inKit} | app ${roles(row.app)} | reason ${row.reason ?? '-'}`;
 }
@@ -82,9 +82,9 @@ export function listTable(text: string, from: string, to: string): readonly stri
   const rows = tableRows(text, from, to);
   const lines = rows.flatMap((cells) => {
     const branch = cellAt(cells, 0).includes('on the branch `main`') ? { branch: 'main' } : {};
-    return codes(cellAt(cells, 4)).map((commando) =>
+    return codes(cellAt(cells, 4)).map((command) =>
       line({
-        commando,
+        command,
         spec: '',
         ...branch,
         category: categoryOf(cellAt(cells, 0)),
@@ -128,9 +128,9 @@ function differenceVerdicts(cells: readonly string[]): { kit: PerRole<KitVerdict
 export function differenceTable(text: string, from: string, to: string): readonly string[] {
   const rows = tableRows(text, from, to);
   const lines = rows.flatMap((cells) =>
-    codes(cellAt(cells, 6)).map((commando) =>
+    codes(cellAt(cells, 6)).map((command) =>
       line({
-        commando,
+        command,
         spec: '',
         category: categoryOf(cellAt(cells, 1)),
         ...differenceVerdicts(cells),
@@ -142,15 +142,15 @@ export function differenceTable(text: string, from: string, to: string): readonl
 }
 
 export const ordinaryLine = (row: OrdinaryRow): string =>
-  `${row.commando} | kit ${row.kit.join(', ')} | app ${row.app.join(', ')}`;
+  `${row.command} | kit ${row.kit.join(', ')} | app ${row.app.join(', ')}`;
 
 /** The table with the columns kit, app and commands. */
 export function ordinaryTable(text: string, from: string, to: string): readonly string[] {
   const rows = tableRows(text, from, to);
   const lines = rows.flatMap((cells) =>
-    codes(cellAt(cells, 2)).map((commando) => {
+    codes(cellAt(cells, 2)).map((command) => {
       const inKit = letters(cellAt(cells, 0), 4).join(', ');
-      return `${commando} | kit ${inKit} | app ${letters(cellAt(cells, 1), 4).join(', ')}`;
+      return `${command} | kit ${inKit} | app ${letters(cellAt(cells, 1), 4).join(', ')}`;
     }),
   );
   return nonEmpty(lines, from.replace(/^#+ /, ''));

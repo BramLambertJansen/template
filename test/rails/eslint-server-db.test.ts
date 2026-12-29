@@ -28,7 +28,7 @@ interface Fixture {
 }
 
 // Outside the two places: an import of either of the two names fails, also via an alias, a re-export or both at once.
-const WEIGERT: Fixture[] = [
+const REFUSES: Fixture[] = [
   { name: 'pingDatabase in the app (src/api/x.ts)', file: 'src/api/x.ts', code: PING },
   { name: 'closeDatabase in the app (src/api/x.ts)', file: 'src/api/x.ts', code: CLOSE },
   { name: 'closeDatabase in src/api/server.ts', file: 'src/api/server.ts', code: CLOSE },
@@ -62,7 +62,7 @@ const WEIGERT: Fixture[] = [
 ];
 
 // The allowed places: src/core/api/server.ts and everything under src/core/api/db/.
-const TOEGESTAAN: Fixture[] = [
+const PERMITTED: Fixture[] = [
   {
     name: 'both names in src/core/api/server.ts',
     file: 'src/core/api/server.ts',
@@ -82,7 +82,7 @@ const TOEGESTAAN: Fixture[] = [
 
 // Control that the rule looks at the names and not at the whole module: the rest of db/index.ts stays freely
 // importable.
-const VRIJ: Fixture[] = [
+const FREE: Fixture[] = [
   {
     name: 'withUser from the same module in the app',
     file: 'src/api/x.ts',
@@ -112,14 +112,14 @@ test('create-server/AC-11: a namespace import of the database module fails', asy
   expect(await restrictedImports('src/api/x.ts', code)).toBeGreaterThan(0);
 });
 
-test.each(WEIGERT)('create-server/AC-11: an import of $name fails', async ({ file, code }) => {
+test.each(REFUSES)('create-server/AC-11: an import of $name fails', async ({ file, code }) => {
   expect(await restrictedImports(file, code)).toBeGreaterThan(0);
 });
 
-test.each(TOEGESTAAN)('create-server/AC-11: allowed: $name', async ({ file, code }) => {
+test.each(PERMITTED)('create-server/AC-11: allowed: $name', async ({ file, code }) => {
   expect(await restrictedImports(file, code)).toBe(0);
 });
 
-test.each(VRIJ)('create-server/AC-11: the rule is bound to names: $name gives no report', async ({ file, code }) => {
+test.each(FREE)('create-server/AC-11: the rule is bound to names: $name gives no report', async ({ file, code }) => {
   expect(await restrictedImports(file, code)).toBe(0);
 });

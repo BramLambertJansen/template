@@ -8,29 +8,29 @@ import { createHash } from 'node:crypto';
 export const OID = /^[0-9a-f]{40}(?:[0-9a-f]{24})?$/;
 const GIT_ENV = { ...process.env, GIT_NO_REPLACE_OBJECTS: '1', GIT_TERMINAL_PROMPT: '0' };
 
-/** @param {string} soort @param {Uint8Array} data @param {number} lengte */
-function objectOid(soort, data, lengte) {
-  return createHash(lengte === 64 ? 'sha256' : 'sha1').update(`${soort} ${String(data.length)}\0`).update(data).digest('hex');
+/** @param {string} kind @param {Uint8Array} data @param {number} length */
+function objectOid(kind, data, length) {
+  return createHash(length === 64 ? 'sha256' : 'sha1').update(`${kind} ${String(data.length)}\0`).update(data).digest('hex');
 }
 
-/** The raw content of an object, only if it matches its oid. @param {string} root @param {string} soort @param {string} oid */
-function gecontroleerd(root, soort, oid) {
-  const data = execFileSync('git', ['cat-file', soort, oid], { cwd: root, env: GIT_ENV, stdio: ['ignore', 'pipe', 'ignore'] });
-  if (objectOid(soort, data, oid.length) !== oid) throw new Error(`object ${oid} does not match its hash`);
+/** The raw content of an object, only if it matches its oid. @param {string} root @param {string} kind @param {string} oid */
+function checked(root, kind, oid) {
+  const data = execFileSync('git', ['cat-file', kind, oid], { cwd: root, env: GIT_ENV, stdio: ['ignore', 'pipe', 'ignore'] });
+  if (objectOid(kind, data, oid.length) !== oid) throw new Error(`object ${oid} does not match its hash`);
   return data;
 }
 
-/** The entry `naam` in a checked tree. @param {string} root @param {string} oid @param {string} naam */
-function entry(root, oid, naam) {
-  const data = gecontroleerd(root, 'tree', oid);
-  const breedte = oid.length / 2;
+/** The entry `naam` in a checked tree. @param {string} root @param {string} oid @param {string} name */
+function entry(root, oid, name) {
+  const data = checked(root, 'tree', oid);
+  const width = oid.length / 2;
   for (let i = 0; i < data.length; ) {
-    const spatie = data.indexOf(0x20, i);
-    const nul = data.indexOf(0, spatie);
-    if (spatie < 0 || nul < 0) return null;
-    if (data.subarray(spatie + 1, nul).toString() === naam)
-      return { modus: data.subarray(i, spatie).toString(), oid: data.subarray(nul + 1, nul + 1 + breedte).toString('hex') };
-    i = nul + 1 + breedte;
+    const space = data.indexOf(0x20, i);
+    const nul = data.indexOf(0, space);
+    if (space < 0 || nul < 0) return null;
+    if (data.subarray(space + 1, nul).toString() === name)
+      return { mode: data.subarray(i, space).toString(), oid: data.subarray(nul + 1, nul + 1 + width).toString('hex') };
+    i = nul + 1 + width;
   }
   return null;
 }
@@ -38,21 +38,21 @@ function entry(root, oid, naam) {
 /**
  * The content of `pad` in commit `sha`, only if commit, trees and blob match their oid; otherwise, or if the path is not a
  * regular file, null.
- * @param {string} root @param {string} sha @param {string} pad
+ * @param {string} root @param {string} sha @param {string} path
  */
-export function vertrouwdeTekst(root, sha, pad) {
+export function trustedText(root, sha, path) {
   if (!OID.test(sha)) return null;
   try {
-    let oid = /^tree ([0-9a-f]+)\n/.exec(gecontroleerd(root, 'commit', sha).toString())?.[1];
-    const delen = pad.split('/');
-    for (const [index, naam] of delen.entries()) {
-      const gevonden = oid === undefined ? null : entry(root, oid, naam);
-      const laatste = index === delen.length - 1;
-      if (gevonden === null || (!laatste && gevonden.modus !== '40000')) return null;
-      if (laatste && gevonden.modus !== '100644' && gevonden.modus !== '100755') return null;
-      oid = gevonden.oid;
+    let oid = /^tree ([0-9a-f]+)\n/.exec(checked(root, 'commit', sha).toString())?.[1];
+    const parts = path.split('/');
+    for (const [index, name] of parts.entries()) {
+      const found = oid === undefined ? null : entry(root, oid, name);
+      const last = index === parts.length - 1;
+      if (found === null || (!last && found.mode !== '40000')) return null;
+      if (last && found.mode !== '100644' && found.mode !== '100755') return null;
+      oid = found.oid;
     }
-    return oid === undefined ? null : gecontroleerd(root, 'blob', oid).toString('utf8');
+    return oid === undefined ? null : checked(root, 'blob', oid).toString('utf8');
   } catch {
     return null;
   }
@@ -62,53 +62,53 @@ export function vertrouwdeTekst(root, sha, pad) {
  * Like `vertrouwdeTekst`, but with absence (spec app-padtabel): `{ afwezig: true }` only if a verified tree on the path
  * does not hold the name, the text for a verified regular blob; throws on a hash error, another mode (symlink, submodule,
  * tree) or an unreadable commit or tree. That way a forged object cannot fake absence.
- * @param {string} root @param {string} sha @param {string} pad @returns {string | { afwezig: true }}
+ * @param {string} root @param {string} sha @param {string} path @returns {string | { absent: true }}
  */
-export function vertrouwdeTekstOptioneel(root, sha, pad) {
+export function trustedTextOptional(root, sha, path) {
   if (!OID.test(sha)) throw new Error(`${sha} is not a commit oid`);
-  let oid = /^tree ([0-9a-f]+)\n/.exec(gecontroleerd(root, 'commit', sha).toString())?.[1];
+  let oid = /^tree ([0-9a-f]+)\n/.exec(checked(root, 'commit', sha).toString())?.[1];
   if (oid === undefined) throw new Error(`commit ${sha} without a tree`);
-  const delen = pad.split('/');
-  for (const [index, naam] of delen.entries()) {
-    const gevonden = entry(root, oid, naam);
-    const laatste = index === delen.length - 1;
-    if (gevonden === null) {
-      if (volledigGelezen(root, oid)) return { afwezig: true };
+  const parts = path.split('/');
+  for (const [index, name] of parts.entries()) {
+    const found = entry(root, oid, name);
+    const last = index === parts.length - 1;
+    if (found === null) {
+      if (completeRead(root, oid)) return { absent: true };
       throw new Error(`tree ${oid} is unreadable`);
     }
-    if (!laatste && gevonden.modus !== '40000') throw new Error(`${pad}: ${naam} is not a directory`);
-    if (laatste && gevonden.modus !== '100644' && gevonden.modus !== '100755')
-      throw new Error(`${pad} is not a regular file (mode ${gevonden.modus})`);
-    oid = gevonden.oid;
+    if (!last && found.mode !== '40000') throw new Error(`${path}: ${name} is not a directory`);
+    if (last && found.mode !== '100644' && found.mode !== '100755')
+      throw new Error(`${path} is not a regular file (mode ${found.mode})`);
+    oid = found.oid;
   }
-  return gecontroleerd(root, 'blob', oid).toString('utf8');
+  return checked(root, 'blob', oid).toString('utf8');
 }
 
 /** Whether a checked tree can be parsed to the end (a truncated entry is no absence). @param {string} root @param {string} oid */
-function volledigGelezen(root, oid) {
-  const data = gecontroleerd(root, 'tree', oid);
-  const breedte = oid.length / 2;
+function completeRead(root, oid) {
+  const data = checked(root, 'tree', oid);
+  const width = oid.length / 2;
   let i = 0;
   while (i < data.length) {
-    const spatie = data.indexOf(0x20, i);
-    const nul = data.indexOf(0, spatie);
-    if (spatie < 0 || nul < 0 || nul + 1 + breedte > data.length) return false;
-    i = nul + 1 + breedte;
+    const space = data.indexOf(0x20, i);
+    const nul = data.indexOf(0, space);
+    if (space < 0 || nul < 0 || nul + 1 + width > data.length) return false;
+    i = nul + 1 + width;
   }
   return true;
 }
 
 /** Whether `sha` is a commit that matches its oid. @param {string} root @param {string} sha */
-export function vertrouwdeCommit(root, sha) {
+export function trustedCommit(root, sha) {
   try {
-    return OID.test(sha) && gecontroleerd(root, 'commit', sha).length > 0;
+    return OID.test(sha) && checked(root, 'commit', sha).length > 0;
   } catch {
     return false;
   }
 }
 
 /** The anchor SHA the stub loader passes on (ADR 0045 point 3), or null outside a hook (tests, scripts). */
-export function anker() {
-  const waarde = process.env['RAILS_ANKER'];
-  return waarde === undefined || waarde === '' ? null : waarde;
+export function anchor() {
+  const value = process.env['RAILS_ANKER'];
+  return value === undefined || value === '' ? null : value;
 }

@@ -1,10 +1,10 @@
 import { describe, expect, test } from 'vitest';
 import { GITHUB_ACTIONS_APP_ID } from '../../rails/hooks/lib/built-evidence.mjs';
-import { resultLine, roodMelding, volgChecks, watchRound } from '../../scripts/kit/pr-verify.mjs';
+import { resultLine, redMessage, followChecks, watchRound } from '../../scripts/kit/pr-verify.mjs';
 
 // Spec ci-bewijs AC-9 and AC-10: `pnpm pr:verify --watch` prints only changes and one result line.
 
-type CheckRun = ReturnType<NonNullable<Parameters<typeof volgChecks>[1]>['read']>[number];
+type CheckRun = ReturnType<NonNullable<Parameters<typeof followChecks>[1]>['read']>[number];
 
 const progress = (state: string, ...lines: string[]) => ({ state, lines });
 
@@ -132,14 +132,14 @@ function follow(all: readonly CheckRun[][], { watch = true, step = 10000, failin
   let round = 0;
   let now = 0;
   let guards = 0;
-  const done = volgChecks(
+  const done = followChecks(
     {
       repository: 'owner/repo',
-      nummer: 12,
+      number: 12,
       required: { names: ['gate:fast', 'gate:slow'], sha: SHA },
-      kop: HEADING,
+      heading: HEADING,
       watch,
-      bewaak: () => {
+      guard: () => {
         guards += 1;
         if (guards === failingGuard) throw new Error('PR differs from the checked commit');
       },
@@ -180,7 +180,7 @@ describe('ci-bewijs/AC-10: volgChecks with --watch', () => {
 
   test('ci-bewijs/AC-10: a red check gives its line, Result: failure and the red notice as an error', async () => {
     const run = follow([QUEUED, RED]);
-    await expect(run.done).rejects.toThrow(roodMelding(12));
+    await expect(run.done).rejects.toThrow(redMessage(12));
     expect(run.output()).toStrictEqual([HEADING, 'gate:fast: failure', 'Result: failure']);
   });
 

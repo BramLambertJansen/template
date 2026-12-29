@@ -6,9 +6,9 @@
 import { canonical, conceptOf } from './bilingual.mjs';
 
 const MAX = 200;
-const STANDAARD_TITEL = 'Claude Code';
-const STANDAARD_TEKST = 'Claude wacht op je';
-const DOORGEVEN = 'KIT_MELDING_TITEL/w:KIT_MELDING_TEKST/w';
+const DEFAULT_TITLE = 'Claude Code';
+const DEFAULT_TEXT = 'Claude wacht op je';
+const PASS_ON = 'KIT_MELDING_TITEL/w:KIT_MELDING_TEKST/w';
 
 // Windows toast without a module; the AppUserModelID of PowerShell, because Windows does not show a toast of an unknown app.
 const TOAST = [
@@ -23,14 +23,14 @@ const TOAST = [
 ].join('; ');
 
 /**
- * @typedef {{ env: Record<string, string | undefined>, heeft: (programma: string) => boolean }} Omgeving
- * @typedef {{ command: string, args: string[], env: Record<string, string> }} Opdracht
+ * @typedef {{ env: Record<string, string | undefined>, has: (program: string) => boolean }} Env
+ * @typedef {{ command: string, args: string[], env: Record<string, string> }} Command
  */
 
-/** @param {unknown} payload @param {string} sleutel @param {string} standaard */
-function tekstVan(payload, sleutel, standaard) {
-  const waarde = typeof payload === 'object' && payload !== null ? Object.entries(payload).find(([naam]) => naam === sleutel)?.[1] : undefined;
-  return typeof waarde === 'string' && waarde !== '' ? waarde.slice(0, MAX) : standaard;
+/** @param {unknown} payload @param {string} key @param {string} standard */
+function textOf(payload, key, standard) {
+  const value = typeof payload === 'object' && payload !== null ? Object.entries(payload).find(([name]) => name === key)?.[1] : undefined;
+  return typeof value === 'string' && value !== '' ? value.slice(0, MAX) : standard;
 }
 
 /** @param {Record<string, string | undefined>} env */
@@ -39,42 +39,42 @@ function isWsl(env) {
 }
 
 // The environment name that switches the notification off, Dutch and English (english-conversion-expand/AC-25, D2).
-const NAMEN = conceptOf('notifyEnv').pairs.flat();
+const NAMES = conceptOf('notifyEnv').pairs.flat();
 
 /**
  * The D23 error when both names are set (non-empty), with any values, equal ones too; otherwise null.
  * @param {Record<string, string | undefined>} env
  * @returns {string | null}
  */
-export function meldingFout(env) {
-  const gezet = NAMEN.filter((naam) => (env[naam] ?? '') !== '');
-  return gezet.length > 1 ? `environment: ${gezet.map((naam) => `"${naam}"`).join(' and ')} both set` : null;
+export function messageError(env) {
+  const set = NAMES.filter((name) => (env[name] ?? '') !== '');
+  return set.length > 1 ? `environment: ${set.map((name) => `"${name}"`).join(' and ')} both set` : null;
 }
 
 /**
  * The command for the notification, or null (switched off with KIT_MELDING=uit or KIT_NOTIFY=off, in any combination; both
  * names set is the error of meldingFout; or no way to notify).
  * @param {unknown} payload
- * @param {Omgeving} omgeving
- * @returns {Opdracht | null}
+ * @param {Env} env
+ * @returns {Command | null}
  */
-export function meldingOpdracht(payload, { env, heeft }) {
-  if (meldingFout(env) !== null) return null;
-  if (NAMEN.some((naam) => canonical('notifyOff', env[naam] ?? '') !== undefined)) return null;
-  const titel = tekstVan(payload, 'title', STANDAARD_TITEL);
-  const tekst = tekstVan(payload, 'message', STANDAARD_TEKST);
+export function messageCommand(payload, { env, has }) {
+  if (messageError(env) !== null) return null;
+  if (NAMES.some((name) => canonical('notifyOff', env[name] ?? '') !== undefined)) return null;
+  const title = textOf(payload, 'title', DEFAULT_TITLE);
+  const text = textOf(payload, 'message', DEFAULT_TEXT);
   if (isWsl(env)) {
     const wslenv = env['WSLENV'];
     return {
       command: 'powershell.exe',
       args: ['-NoProfile', '-NonInteractive', '-Command', TOAST],
       env: {
-        KIT_MELDING_TITEL: titel,
-        KIT_MELDING_TEKST: tekst,
-        WSLENV: wslenv === undefined || wslenv === '' ? DOORGEVEN : `${wslenv}:${DOORGEVEN}`,
+        KIT_MELDING_TITEL: title,
+        KIT_MELDING_TEKST: text,
+        WSLENV: wslenv === undefined || wslenv === '' ? PASS_ON : `${wslenv}:${PASS_ON}`,
       },
     };
   }
-  if (heeft('notify-send')) return { command: 'notify-send', args: ['--app-name=Claude Code', '--', titel, tekst], env: {} };
+  if (has('notify-send')) return { command: 'notify-send', args: ['--app-name=Claude Code', '--', title, text], env: {} };
   return null;
 }

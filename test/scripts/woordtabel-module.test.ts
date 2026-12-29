@@ -39,7 +39,7 @@ function kitCopy(): string {
   return root;
 }
 
-/** Runs `woordtabel()` from the copy in a child process and reports `null`, the export names, or the thrown error. */
+/** Runs `wordTable()` from the copy in a child process and reports `null`, the export names, or the thrown error. */
 function run(root: string): { status: number | null; stdout: string; stderr: string } {
   const script = [
     "import { woordtabel } from './scripts/kit/woordtabel.mjs';",
@@ -55,7 +55,7 @@ function run(root: string): { status: number | null; stdout: string; stderr: str
 }
 
 interface Loaded {
-  woordtabel: () => Promise<Record<string, unknown> | null>;
+  wordTable: () => Promise<Record<string, unknown> | null>;
 }
 
 async function loadModule(): Promise<Loaded> {
@@ -71,12 +71,12 @@ describe('open point D #1316: shared word-table loader', () => {
   test('the module exports a function woordtabel', async () => {
     expectModule();
     const mod = await loadModule();
-    expect(typeof mod.woordtabel).toBe('function');
+    expect(typeof mod.wordTable).toBe('function');
   });
 
   test('in the real repo it resolves to the bilingual module with the exports both callers use', async () => {
     expectModule();
-    const table = await (await loadModule()).woordtabel();
+    const table = await (await loadModule()).wordTable();
     expect(table).not.toBeNull();
     expect(typeof table?.['dutchFlags'], 'pnpm-installeer.mjs and feiten.mjs use dutchFlags').toBe('function');
     expect(typeof table?.['canonical'], 'feiten.mjs uses canonical').toBe('function');

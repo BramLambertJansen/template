@@ -73,7 +73,7 @@ function ownRepo(): string {
   return repo;
 }
 
-function feiten(cwd: string, ...args: string[]) {
+function facts(cwd: string, ...args: string[]) {
   const result = spawnSync(process.execPath, ['scripts/kit/feiten.mjs', ...args], {
     cwd,
     encoding: 'utf8',
@@ -86,7 +86,7 @@ const lines = (...all: string[]) => `${all.join('\n')}\n`;
 
 describe('minimum-route/AC-8: feiten.mjs route', () => {
   test('minimum-route/AC-8: the example output, verbatim, without pnpm on the PATH', () => {
-    const run = feiten(REPO, 'route', 'CLAUDE.md');
+    const run = facts(REPO, 'route', 'CLAUDE.md');
 
     expect(run.stdout).toBe(
       lines(
@@ -101,14 +101,14 @@ describe('minimum-route/AC-8: feiten.mjs route', () => {
   });
 
   test('minimum-route/AC-8: on lite a judge line and "not in a path", no way down', () => {
-    const run = feiten(template, 'route', 'src/shared/permissions.ts');
+    const run = facts(template, 'route', 'src/shared/permissions.ts');
 
     expect(run.stdout).toBe(lines('minimum route: lite', `judge: ${AUTH}: src/shared/permissions.ts`, NOT_IN_A_PATH));
     expect(run.code).toBe(0);
   });
 
   test('minimum-route/AC-8: paths in input order, each once', () => {
-    const run = feiten(template, 'route', 'scripts/kit/x.mjs', 'CLAUDE.md', 'scripts/kit/x.mjs', 'CLAUDE.md');
+    const run = facts(template, 'route', 'scripts/kit/x.mjs', 'CLAUDE.md', 'scripts/kit/x.mjs', 'CLAUDE.md');
     const out = run.stdout.split('\n').filter(Boolean);
 
     expect(run.code).toBe(0);
@@ -126,7 +126,7 @@ describe('minimum-route/AC-8: feiten.mjs route', () => {
     ['only on the branch', NEW, 'full', `new migration (db/migrations/**), ${UNKNOWN}`],
     ['only on origin/main after the branch point', LATER, 'full', `new migration (db/migrations/**), ${UNKNOWN}`],
   ])('minimum-route/AC-8: a migration %s is %s', (...[, file, route, reason]) => {
-    const run = feiten(template, 'route', file);
+    const run = facts(template, 'route', file);
     const expected = [`minimum route: ${route}`, `${route}: ${file}: ${reason}`];
 
     expect(run.stdout.split('\n').slice(0, 2)).toStrictEqual(expected);
@@ -137,7 +137,7 @@ describe('minimum-route/AC-8: feiten.mjs route', () => {
     const repo = ownRepo();
     git(repo, 'update-ref', '-d', 'refs/remotes/origin/main');
 
-    const run = feiten(repo, 'route', NEW);
+    const run = facts(repo, 'route', NEW);
 
     expect(run.stdout.split('\n')[0]).toBe('minimum route: ultra');
     expect(run.stdout).toContain(`ultra: ${NEW}: existing migration (db/migrations/**)`);
@@ -145,7 +145,7 @@ describe('minimum-route/AC-8: feiten.mjs route', () => {
   });
 
   test('minimum-route/AC-8: a path named like a section is read as a path; routes and pad stay what they were', () => {
-    const run = feiten(template, 'route', 'routes', 'phase', 'pad');
+    const run = facts(template, 'route', 'routes', 'phase', 'pad');
 
     expect(run.stdout.split('\n').slice(0, 4)).toStrictEqual([
       'minimum route: full',
@@ -155,8 +155,8 @@ describe('minimum-route/AC-8: feiten.mjs route', () => {
     ]);
     expect(run.code).toBe(0);
 
-    const pad = feiten(REPO, 'pad', 'route');
-    expect(pad.stdout).toContain('route: schrijven vrij (standaard), besluit eigenaar (standaard)');
+    const path = facts(REPO, 'pad', 'route');
+    expect(path.stdout).toContain('route: schrijven vrij (standaard), besluit eigenaar (standaard)');
     const routes = spawnSync('node', ['scripts/kit/feiten.mjs', 'routes'], { cwd: REPO, encoding: 'utf8' });
     expect(routes.status).toBe(0);
     expect(routes.stdout).not.toContain('minimum route');
@@ -172,7 +172,7 @@ function expectFailed(run: { code: number | null; stdout: string; stderr: string
 
 describe('minimum-route/AC-9: never lite on failure', () => {
   test('minimum-route/AC-9: no path', () => {
-    expectFailed(feiten(template, 'route'));
+    expectFailed(facts(template, 'route'));
   });
 
   test.each([
@@ -193,8 +193,8 @@ describe('minimum-route/AC-9: never lite on failure', () => {
     ['a trailing slash', 'nothere/'],
     ['an existing directory', 'somedir'],
   ])('minimum-route/AC-9: a path that is %s, also next to a valid path', (_name, file) => {
-    expectFailed(feiten(template, 'route', file));
-    expectFailed(feiten(template, 'route', 'src/web/x.tsx', file));
+    expectFailed(facts(template, 'route', file));
+    expectFailed(facts(template, 'route', 'src/web/x.tsx', file));
   });
 
   const OLD_FORM = JSON.stringify({ gates: ['src/**'], voorReview: [], altijdVragen: [] });
@@ -245,12 +245,12 @@ describe('minimum-route/AC-9: never lite on failure', () => {
     const repo = ownRepo();
     breakIt(repo);
 
-    expectFailed(feiten(repo, 'route', 'src/web/x.tsx'));
+    expectFailed(facts(repo, 'route', 'src/web/x.tsx'));
   });
 });
 describe('minimum-route/AC-14: the way down for pins', () => {
   test('minimum-route/AC-14: a workflow is ultra and the way down names both cases', () => {
-    const run = feiten(REPO, 'route', '.github/workflows/ci.yml');
+    const run = facts(REPO, 'route', '.github/workflows/ci.yml');
     const out = run.stdout.split('\n').filter(Boolean);
 
     expect(out[0]).toBe('minimum route: ultra');

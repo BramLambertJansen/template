@@ -14,8 +14,8 @@ import {
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterAll, afterEach, describe, expect, test } from 'vitest';
-import { migratieOordeel } from '../../scripts/kit/check-migrations.mjs';
-import { volgordeHernoemingen } from '../../scripts/kit/migratie-volgorde.mjs';
+import { migrationVerdict } from '../../scripts/kit/check-migrations.mjs';
+import { orderRenames } from '../../scripts/kit/migratie-volgorde.mjs';
 import { errorLine } from './migration-safety-kit';
 import { ROOT } from './template-repo-kit';
 
@@ -145,12 +145,12 @@ function land(root: string): string {
 }
 
 function judge(root: string) {
-  const { fouten, templateOntbreekt } = migratieOordeel(root, 'origin/main', TEMPLATE_REF);
-  return { fouten: fouten.toSorted(), templateOntbreekt };
+  const { errors, templateMissing } = migrationVerdict(root, 'origin/main', TEMPLATE_REF);
+  return { errors: errors.toSorted(), templateMissing };
 }
 
-const green = { fouten: [], templateOntbreekt: false };
-const red = (...lines: string[]) => ({ fouten: lines.toSorted(), templateOntbreekt: false });
+const green = { errors: [], templateMissing: false };
+const red = (...lines: string[]) => ({ errors: lines.toSorted(), templateMissing: false });
 
 describe('kit-migrations/AC-1: older migrations of the kit that the card has', () => {
   test.each([
@@ -447,7 +447,7 @@ describe('kit-migrations/AC-14: an init app gets the same verdict with and witho
     {
       verdict: 'templateOntbreekt when that ref cannot be read',
       ref: null,
-      expected: { fouten: [unreadable], templateOntbreekt: true },
+      expected: { errors: [unreadable], templateMissing: true },
     },
   ];
 
@@ -641,6 +641,6 @@ test('kit-migrations/AC-25: an older migration that the card exempts is still in
   const added = { [OLDER]: HARMLESS };
   const root = repo({ added, files: card(entries(added)) });
 
-  expect(volgordeHernoemingen(root, 'origin/main')).toStrictEqual([{ van: OLDER, naar: '20261010000001_kit_a.sql' }]);
+  expect(orderRenames(root, 'origin/main')).toStrictEqual([{ from: OLDER, to: '20261010000001_kit_a.sql' }]);
   expect(judge(root)).toStrictEqual(green);
 });

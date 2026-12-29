@@ -4,7 +4,7 @@ import path from 'node:path';
 import ts from 'typescript';
 import { describe, expect, test, vi } from 'vitest';
 import { codeMap, namesOf } from '../../scripts/kit/code-map.mjs';
-import { feitenAanroepen } from '../../scripts/kit/leespad-feiten.mjs';
+import { factsCalls } from '../../scripts/kit/leespad-feiten.mjs';
 import { unsafeCast } from '../../src/core/shared/unsafe-cast.ts';
 import { contracts } from '../../src/shared/contracts/index.ts';
 import { expectAbsent } from '../support/absence.ts';
@@ -104,8 +104,8 @@ describe('code map on this repo: feiten.mjs where', () => {
   }, 60_000);
 
   test('code-map/AC-14: a reader that stops ends the output of where quietly', async () => {
-    const feiten = path.join(REPO, 'scripts/kit/feiten.mjs');
-    const child = spawn(process.execPath, [feiten, 'where', 'files', '--all', '--json'], { cwd: REPO });
+    const facts = path.join(REPO, 'scripts/kit/feiten.mjs');
+    const child = spawn(process.execPath, [facts, 'where', 'files', '--all', '--json'], { cwd: REPO });
     child.stdout.destroy();
     let stderr = '';
     child.stderr.on('data', (chunk) => (stderr += String(chunk)));
@@ -138,7 +138,7 @@ describe('code map: instructions and shipping', () => {
     const text = read('AGENTS.md');
     expect(Buffer.byteLength(text)).toBeLessThanOrEqual(9216);
     expect(text.trimEnd().split('\n').length).toBeLessThanOrEqual(100);
-    expect(feitenAanroepen(text).aanroepen.map((call) => call.secties)).toStrictEqual([['gates', 'specs', 'fase']]);
+    expect(factsCalls(text).calls.map((call) => call.sections)).toStrictEqual([['gates', 'specs', 'fase']]);
   });
 
   test('code-map/AC-16: the script and its test ship, the test of this repo does not', () => {

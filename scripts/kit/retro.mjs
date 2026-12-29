@@ -5,28 +5,28 @@
 // external call is the `gh api` read of the CI runs in scripts/kit/meting.mjs (`ghRuns`). Tested in test/scripts/retro.test.ts.
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
-import { branch as currentBranch, opslagmap, repoRoot } from '../../rails/hooks/lib/meting.mjs';
-import { frictie, frictieTekst } from './frictie.mjs';
-import { ciRondes, ghRuns, omgevingFouten, sessieVensters } from './meting.mjs';
+import { branch as currentBranch, storageDir, repoRoot } from '../../rails/hooks/lib/meting.mjs';
+import { frictionOf, frictionText } from './frictie.mjs';
+import { countCiRounds, ghRuns, envErrors, sessionWindows } from './meting.mjs';
 import { collect, defaultDirectory, mega, modelTable, report } from './meting-tokens.mjs';
 import { sessionFiles } from './metrics-files.mjs';
 import { knownSkills, skillTally } from './retro-skills.mjs';
 import { costHeading, costTable, costText } from './token-cost.mjs';
 
-/** @typedef {import('./meting.mjs').Venster} Venster */
+/** @typedef {import('./meting.mjs').Window} Window */
 /** @typedef {import('./meting.mjs').CiRun} CiRun */
 /** @typedef {(branch: string) => CiRun[] | null} Runs */
 
 /**
  * The CI rounds over all windows, one per head SHA (`ciRondes`, the count of `pnpm meting`). Null (unknown) without a
  * branch session, with a session without any time, or when the runs are unknown.
- * @param {Map<string, Venster>} sessions @param {readonly CiRun[] | null} runs @returns {number | null}
+ * @param {Map<string, Window>} sessions @param {readonly CiRun[] | null} runs @returns {number | null}
  */
 function ciRounds(sessions, runs) {
   const windows = [...sessions.values()];
   if (runs === null || windows.length === 0) return null;
   const known = windows.flatMap((w) => (w === null ? [] : [w]));
-  return known.length < windows.length ? null : ciRondes(runs, known);
+  return known.length < windows.length ? null : countCiRounds(runs, known);
 }
 
 const PASSED = new Set(['success', 'skipped', 'neutral']);
@@ -37,20 +37,20 @@ const FILL_IN = '[fill in]';
  * Whether the first CI run of the branch was green (retro/AC-9): all runs in the session windows of the head SHA of the
  * earliest run read. `[fill in]` when the runs cannot say: unknown, that run outside every window, no SHA, still going,
  * cancelled, or a rerun.
- * @param {Map<string, Venster>} sessions @param {readonly CiRun[] | null} runs @returns {'yes' | 'no' | '[fill in]'}
+ * @param {Map<string, Window>} sessions @param {readonly CiRun[] | null} runs @returns {'yes' | 'no' | '[fill in]'}
  */
 function firstRunGreen(sessions, runs) {
   if (runs === null || ciRounds(sessions, runs) === null) return FILL_IN;
   const windows = [...sessions.values()];
-  const isInside = (/** @type {number} */ t) => windows.some((w) => w !== null && t >= w.van && t <= w.tot);
+  const isInside = (/** @type {number} */ t) => windows.some((w) => w !== null && t >= w.from && t <= w.until);
   const timed = runs.flatMap((run) => (run.t === undefined ? [] : [{ ...run, t: run.t }]));
   const first = timed.toSorted((a, b) => a.t - b.t)[0];
   // An earlier run outside the windows (another container, an earlier PR) is the first run, and it was not measured here.
   const sha = first !== undefined && isInside(first.t) ? first.sha : undefined;
   const head = timed.filter((run) => sha !== undefined && run.sha === sha && isInside(run.t));
   if (head.length === 0 || head.some((run) => run.runAttempt !== 1)) return FILL_IN;
-  if (head.some((run) => FAILED.has(String(run.conclusie)))) return 'no';
-  return head.every((run) => PASSED.has(String(run.conclusie))) ? 'yes' : FILL_IN;
+  if (head.some((run) => FAILED.has(String(run.conclusion)))) return 'no';
+  return head.every((run) => PASSED.has(String(run.conclusion))) ? 'yes' : FILL_IN;
 }
 
 /** @typedef {{ stops: number, n: number, a: number, o: number, withoutPackage: number }} SignalCounts */
@@ -84,14 +84,14 @@ function signalsEntry(text, branch) {
  * The sums of the valid `Signals` lines of a branch over all session files of the metrics directory: `stops` (lines with a
  * package, `p` 1), over those `n` (non-zero lines), `a` (answered) and `o` (circumvention answers), and `withoutPackage`
  * (lines with `p` 0). A null or missing directory gives zeros; lines without a session id do not count.
- * @param {string | null} metingDir @param {string} branch
+ * @param {string | null} measurementDir @param {string} branch
  * @returns {SignalCounts}
  */
-export function signalCounts(metingDir, branch) {
+export function signalCounts(measurementDir, branch) {
   const sums = { stops: 0, n: 0, a: 0, o: 0, withoutPackage: 0 };
-  if (metingDir === null) return sums;
-  for (const name of sessionFiles(metingDir)) {
-    const lines = readFileSync(path.join(metingDir, name), 'utf8').split('\n');
+  if (measurementDir === null) return sums;
+  for (const name of sessionFiles(measurementDir)) {
+    const lines = readFileSync(path.join(measurementDir, name), 'utf8').split('\n');
     for (const entry of lines.map((text) => signalsEntry(text, branch))) {
       if (entry === null) continue;
       if (entry.p === 0) sums.withoutPackage += 1;
@@ -104,20 +104,20 @@ export function signalCounts(metingDir, branch) {
 
 /**
  * The data of the retro block of one branch. `skills` are the skills of this repository, the only ones named.
- * @param {{ metingDir: string | null, transcriptDir: string, branch: string, runs: Runs, skills?: readonly string[] }} input
+ * @param {{ measurementDir: string | null, transcriptDir: string, branch: string, runs: Runs, skills?: readonly string[] }} input
  */
-export function retro({ metingDir, transcriptDir, branch, runs, skills = [] }) {
-  const sessions = sessieVensters(metingDir, branch);
+export function retro({ measurementDir, transcriptDir, branch, runs, skills = [] }) {
+  const sessions = sessionWindows(measurementDir, branch);
   const tally = skillTally(skills);
   const tokens = report(collect(transcriptDir, new Set(sessions.keys()), tally.add));
   const ciRuns = sessions.size === 0 ? null : runs(branch);
   return {
     sessions,
     report: tokens,
-    friction: frictie(metingDir, branch),
+    friction: frictionOf(measurementDir, branch),
     ciRounds: ciRounds(sessions, ciRuns),
     firstRunGreen: firstRunGreen(sessions, ciRuns),
-    signals: signalCounts(metingDir, branch),
+    signals: signalCounts(measurementDir, branch),
     skillsLoaded: tally.line(sessions.size),
   };
 }
@@ -160,7 +160,7 @@ function answerLines(result, branch) {
     `Signals: ${String(signals.a)} of ${String(signals.n)} non-zero lines answered, ${String(signals.o)} as a circumvention, summed over ${String(signals.stops)} reviewer stops; ${String(signals.withoutPackage)} stops without a package`,
     '',
     '```text',
-    frictieTekst(friction, branch).replace(/\n$/, ''),
+    frictionText(friction, branch).replace(/\n$/, ''),
     '```',
   ];
 }
@@ -195,7 +195,7 @@ function formLines(green, skills) {
 }
 
 /** The block for the PR description. @param {Result} result @param {string} branch */
-export function retroTekst(result, branch) {
+export function retroText(result, branch) {
   const lines = [
     '## Retro',
     '',
@@ -272,9 +272,9 @@ function main(argv) {
     process.stdout.write(HELP);
     return;
   }
-  const fouten = omgevingFouten(process.env);
-  if (fouten.length > 0) {
-    process.stderr.write(fouten.map((fout) => `${fout}\n`).join(''));
+  const errors = envErrors(process.env);
+  if (errors.length > 0) {
+    process.stderr.write(errors.map((error) => `${error}\n`).join(''));
     process.exitCode = 1;
     return;
   }
@@ -282,13 +282,13 @@ function main(argv) {
   const name = args.branch ?? currentBranch(root);
   const transcriptDir = args.transcripts ?? defaultDirectory(root ?? process.cwd());
   const result = retro({
-    metingDir: opslagmap(process.cwd(), process.env),
+    measurementDir: storageDir(process.cwd(), process.env),
     transcriptDir,
     branch: name,
     runs: ghRuns(process.env),
     skills: knownSkills(root),
   });
-  process.stdout.write(retroTekst(result, name));
+  process.stdout.write(retroText(result, name));
 }
 
 if (import.meta.main) main(process.argv.slice(2));

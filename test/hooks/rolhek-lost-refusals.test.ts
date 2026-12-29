@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
-import { echteNetwerkvormen } from './netwerkvormen-kit.ts';
+import { realNetworkForms } from './netwerkvormen-kit.ts';
 
 // Refusals and questions of the role gate that could disappear while the other tests stayed green, found by switching off
 // one part of the gate at a time (docs/plans/backlog/guard-test-strength.md). A row states a command and its verdict, never
@@ -23,7 +23,7 @@ const env = {
   isDir: (rel: string) => DIRS.has(rel),
   files: (rel: string) => Object.keys(FILES).filter((file) => rel === '' || file.startsWith(`${rel}/`)),
   branch: 'feat/x',
-  netwerkvormen: [...echteNetwerkvormen()],
+  networkForms: [...realNetworkForms()],
 };
 
 type Role = 'developer' | 'architect' | 'reviewer';

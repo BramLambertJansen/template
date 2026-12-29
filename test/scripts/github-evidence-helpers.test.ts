@@ -4,8 +4,8 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { afterEach, describe, expect, test } from 'vitest';
-import { logLines as evidenceLogLines, ZONDER_BIN } from '../../scripts/kit/github-evidence.mjs';
-import { foutUittreksel } from '../../scripts/kit/pr-log.mjs';
+import { logLines as evidenceLogLines, WITHOUT_BIN } from '../../scripts/kit/github-evidence.mjs';
+import { errorExcerpt } from '../../scripts/kit/pr-log.mjs';
 import * as prMerge from '../../scripts/kit/pr-merge.mjs';
 
 // Follow-up of PR #1221: github-evidence.mjs is the one home of the job-log normalisation (`logLines`) and of
@@ -103,7 +103,7 @@ describe('logLines: one normalisation of a job log', () => {
 
 describe('ZONDER_BIN lives in github-evidence.mjs', () => {
   test('github-evidence.mjs exports ZONDER_BIN', () => {
-    expect(ZONDER_BIN, 'github-evidence.mjs exports ZONDER_BIN').toBeTypeOf('object');
+    expect(WITHOUT_BIN, 'github-evidence.mjs exports ZONDER_BIN').toBeTypeOf('object');
   });
 
   test('pr-merge.mjs no longer exports its own ZONDER_BIN', () => {
@@ -116,9 +116,9 @@ describe('ZONDER_BIN lives in github-evidence.mjs', () => {
       'process.stdout.write(JSON.stringify(evidence.ZONDER_BIN?.PATH ?? null));',
     );
     expect(result.status, result.err).toBe(0);
-    const zonderPath: unknown = JSON.parse(result.out);
-    expect(zonderPath, 'ZONDER_BIN.PATH is a string').toBeTypeOf('string');
-    const entries = String(zonderPath).split(path.delimiter);
+    const withoutPath: unknown = JSON.parse(result.out);
+    expect(withoutPath, 'ZONDER_BIN.PATH is a string').toBeTypeOf('string');
+    const entries = String(withoutPath).split(path.delimiter);
     expect(entries.filter((entry) => /(?:^|\/)node_modules\/\.bin\/?$/.test(entry))).toStrictEqual([]);
     expect(entries.some((entry) => entry.endsWith(`${path.sep}real-bin`))).toBe(true);
   });
@@ -129,9 +129,9 @@ describe('ZONDER_BIN lives in github-evidence.mjs', () => {
       'process.stdout.write(JSON.stringify(evidence.ZONDER_BIN?.PATH ?? null));',
     );
     expect(result.status, result.err).toBe(0);
-    const zonderPath: unknown = JSON.parse(result.out);
-    expect(zonderPath, 'ZONDER_BIN.PATH is a string').toBeTypeOf('string');
-    const entries = String(zonderPath).split(path.delimiter);
+    const withoutPath: unknown = JSON.parse(result.out);
+    expect(withoutPath, 'ZONDER_BIN.PATH is a string').toBeTypeOf('string');
+    const entries = String(withoutPath).split(path.delimiter);
     expect(entries.filter((entry) => !path.isAbsolute(entry))).toStrictEqual([]);
     expect(entries.filter((entry) => /(?:^|\/)node_modules\/\.bin\/?$/.test(entry))).toStrictEqual([]);
     expect(entries.some((entry) => entry.endsWith(`${path.sep}real-bin`))).toBe(true);
@@ -206,12 +206,12 @@ describe('the log readers use the shared normalisation', () => {
   // REMOVED with owner approval (spec schaduwmodus-weg, 2026-12-20): the shadowLines cases went with the shadow report.
 
   test('foutUittreksel on a CRLF log gives lines without a carriage return', () => {
-    const lines = foutUittreksel('2026-11-30T09:12:00Z a\r\n2026-11-30T09:12:01Z ##[error]boom\r\nb\r\n');
+    const lines = errorExcerpt('2026-11-30T09:12:00Z a\r\n2026-11-30T09:12:01Z ##[error]boom\r\nb\r\n');
     expect(lines).toStrictEqual(['a', '##[error]boom']);
     expect(lines.filter((line) => line.includes('\r'))).toStrictEqual([]);
   });
 
   test('foutUittreksel keeps a first word that only ends in Z', () => {
-    expect(foutUittreksel('XYZ foo\n##[error]boom')).toStrictEqual(['XYZ foo', '##[error]boom']);
+    expect(errorExcerpt('XYZ foo\n##[error]boom')).toStrictEqual(['XYZ foo', '##[error]boom']);
   });
 });

@@ -5,7 +5,7 @@
 // (`checkout -b`, `git branch`, `worktree add -b`) stay allowed, only the text does not name them.
 import { gitSubcommand, launchedCommands, programName, splitCommand, tokenize } from './shell.mjs';
 
-export const VERSE_MAIN_MELDING =
+export const FRESH_MAIN_MESSAGE =
   'new work starts from a fresh main: `git fetch origin main && git switch --no-track -c <naam> origin/main` in one ' +
   'command (framework §8). The owner creates a branch on another base.';
 
@@ -30,13 +30,13 @@ const FETCH_NO_UPDATE = /^--(?:dr|refm|pref|negotiate-o)/;
  * @param {string} command
  * @returns {Segment[]}
  */
-function segments(command, oud = false) {
+function segments(command, old = false) {
   /** @type {Segment[]} */
   const found = [];
   /** @type {Segment} */
   let current = { words: [], before: null };
   let skipNext = false;
-  for (const token of tokenize(command, [], oud)) {
+  for (const token of tokenize(command, [], old)) {
     if (token.kind === 'op' && SEPARATORS.has(token.value)) {
       // `&&` followed by a line end or `(` stays `&&`: no command stands between them yet.
       const continues = current.words.length === 0 && current.before !== null && ['\n', '('].includes(token.value);
@@ -329,14 +329,14 @@ function fetchesMain(subcommand, rest) {
 /**
  * `los`: a launcher runs git in another directory (`env -C ../x git fetch`) or can return before git is done (`setsid`).
  * @param {Segment} segment
- * @returns {{ subcommand: string, rest: string[], los: boolean } | null}
+ * @returns {{ subcommand: string, rest: string[], looseLines: boolean } | null}
  */
 function gitCall(segment) {
   const words = segment.words.slice(segment.words.findIndex((word) => !SHELL_KEYWORDS.has(word)));
   const { argv, chdir, closed } = splitCommand(words);
   if (programName(argv[0] ?? '') !== 'git') return null;
   const { subcommand, rest } = gitSubcommand(argv.slice(1));
-  return { subcommand, rest, los: chdir !== null || closed.includes('setsid') };
+  return { subcommand, rest, looseLines: chdir !== null || closed.includes('setsid') };
 }
 
 /**
@@ -359,9 +359,9 @@ function staleIn(parts) {
     const git = gitCall(segment);
     // Also behind a package launcher (spec guard-package-launchers); a fetch there does not count as done.
     const launched = launchedCommands(segment.words).map(({ words }) => gitCall({ ...segment, words }));
-    if ([git, ...launched].some((call) => startsStale(call, fetched))) found.push(VERSE_MAIN_MELDING);
+    if ([git, ...launched].some((call) => startsStale(call, fetched))) found.push(FRESH_MAIN_MESSAGE);
     // After `||` bash skips the fetch when the previous command succeeded; so it does not count.
-    if (git !== null && !git.los && fetchesMain(git.subcommand, git.rest)) fetched = segment.before !== '||';
+    if (git !== null && !git.looseLines && fetchesMain(git.subcommand, git.rest)) fetched = segment.before !== '||';
   }
   return found;
 }

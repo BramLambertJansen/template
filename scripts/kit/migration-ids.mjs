@@ -1,7 +1,7 @@
 // The ID columns declared by CREATE TABLE and the table changes after which they need no entry, or one under another name.
 // In doubt a column is not reported: check:snapshot reads the real catalog, and a correct migration may never turn red.
 // Known limit: SQL in a string or a do block is not read, so a foreign key added there leaves the finding in place.
-import { upDeel } from './check-secdef.mjs';
+import { upPart } from './check-secdef.mjs';
 import {
   depths,
   isChar,
@@ -72,7 +72,7 @@ function createdId(code, home) {
   if (close < 0) return [];
   const definitions = splitActions(code.slice(name.end + 1, close));
   const id = definitions.find(isUuidId)?.[0];
-  return id === undefined || definitions.some(referencesFromId) ? [] : [{ kind: 'create', table, line: id.regel }];
+  return id === undefined || definitions.some(referencesFromId) ? [] : [{ kind: 'create', table, line: id.line }];
 }
 
 /** @param {readonly Token[]} action @param {number} i @returns {boolean} `[column] [if exists] id` stands at `i` */
@@ -140,8 +140,8 @@ function homeAfter(code, home) {
  * @returns {IdChange[]}
  */
 export function migrationIdChanges(sql) {
-  const { tokens, fout } = lexPostgres(upDeel(sql));
-  if (fout !== null) return [];
+  const { tokens, error } = lexPostgres(upPart(sql));
+  if (error !== null) return [];
   let home = 'public';
   return readStatements(tokens).flatMap(({ code }) => {
     home = homeAfter(code, home);

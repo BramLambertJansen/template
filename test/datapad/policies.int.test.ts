@@ -1,6 +1,6 @@
 import pg from 'pg';
 import { afterAll, expect, test } from 'vitest';
-import { pgTapBronnen, policiesZonderTest } from '../../scripts/kit/check-policies.mjs';
+import { pgTapSources, policiesWithoutTest } from '../../scripts/kit/check-policies.mjs';
 import { required } from '../auth/harness.ts';
 
 // check-policies against the migrated database: every policy in public and app has a pgTAP assert by name.
@@ -16,5 +16,5 @@ test('every RLS policy has a pgTAP test that names it', async () => {
   const policies = rows.map((row) => row.policyname);
 
   expect(policies.length).toBeGreaterThan(0);
-  expect(policiesZonderTest(policies, pgTapBronnen())).toStrictEqual([]);
+  expect(policiesWithoutTest(policies, pgTapSources())).toStrictEqual([]);
 });

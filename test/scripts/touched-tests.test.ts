@@ -48,9 +48,9 @@ async function dryRun(dir: string) {
   const lines: string[] = [];
   const args: string[] = [];
   const code = await touchedTests(dir, {
-    run: (opdracht) => {
+    run: (command) => {
       lines.push('<run>');
-      args.push(...opdracht.args);
+      args.push(...command.args);
       return 0;
     },
     print: (line) => lines.push(line),
@@ -62,10 +62,10 @@ async function dryRun(dir: string) {
 async function withVitest(dir: string) {
   let output = '';
   const code = await touchedTests(dir, {
-    run: (opdracht) => {
+    run: (command) => {
       const env = Object.fromEntries(Object.entries(process.env).filter(([name]) => !name.startsWith('VITEST')));
       const bin = path.join(dir, 'node_modules/vitest/vitest.mjs');
-      const r = spawnSync(process.execPath, [bin, ...opdracht.args.slice(2)], {
+      const r = spawnSync(process.execPath, [bin, ...command.args.slice(2)], {
         cwd: dir,
         env: { ...env, VITEST_FS_MODULE_CACHE_PATH: path.join(dir, '.cache/modules') },
         encoding: 'utf8',

@@ -26,29 +26,29 @@ import { type NegativeCase, expectNegativeTable } from '../support/negative-tabl
 //     `id`; one bad element makes the whole list invalid.
 //   - `check-docs` reports an invalid `leerpunt.accounts` with a message whose key or text names `leerpunt` or
 //     `accounts`.
-const sluitOordeel = (...args: unknown[]) => exported(kit, 'sluitOordeel')(...args);
-const duplicaatDoelen = (...args: unknown[]) => exported(check, 'duplicaatDoelen')(...args);
-const beoordeelSluiting = (...args: unknown[]) => Promise.resolve(exported(check, 'beoordeelSluiting')(...args));
-const beoordeelOpgelost = (...args: unknown[]) => Promise.resolve(exported(check, 'beoordeelOpgelost')(...args));
+const closingVerdict = (...args: unknown[]) => exported(kit, 'sluitOordeel')(...args);
+const duplicateTargets = (...args: unknown[]) => exported(check, 'duplicaatDoelen')(...args);
+const judgeClosing = (...args: unknown[]) => Promise.resolve(exported(check, 'beoordeelSluiting')(...args));
+const judgeResolved = (...args: unknown[]) => Promise.resolve(exported(check, 'beoordeelOpgelost')(...args));
 
 const NR = 9;
 const ID_BRAM = 282014853;
 const ID_JAN = 194213038;
-const ID_ANDER = 555;
-const LIJST = [
+const ID_OTHER = 555;
+const LIST = [
   { id: ID_BRAM, login: 'BramLambertJansen' },
   { id: ID_JAN, login: 'Jan-Bramsen' },
 ];
 const PR_OK = { merged: true, base: { ref: 'main' } };
-const DOEL = { number: 7, labels: [{ name: 'leerpunt' }] };
+const TARGET = { number: 7, labels: [{ name: 'leerpunt' }] };
 
 type Comment = Record<string, unknown>;
-interface Basis {
+interface Base {
   readonly accounts: unknown;
   readonly comment: Comment;
 }
 
-const nietsOpvragen = () => Promise.resolve(null);
+const queryNothing = () => Promise.resolve(null);
 const comment = (body: string, id: unknown, extra: Comment = { association: 'NONE' }): Comment => ({
   body,
   association: 'NONE',
@@ -60,10 +60,10 @@ const comment = (body: string, id: unknown, extra: Comment = { association: 'NON
 // Rows that hold for every kind of comment: each row makes exactly one condition false on a base in which the comment
 // of ID_BRAM counts. The base has association OWNER, so a row that changes only the id also proves that OWNER is not
 // enough.
-const wijzig = (basis: Basis, patch: Comment): Basis => ({ ...basis, comment: { ...basis.comment, ...patch } });
-const metLijst = (basis: Basis, accounts: unknown): Basis => ({ ...basis, accounts });
+const update = (base: Base, patch: Comment): Base => ({ ...base, comment: { ...base.comment, ...patch } });
+const withList = (base: Base, accounts: unknown): Base => ({ ...base, accounts });
 
-const ELEMENT_FOUTEN: [string, unknown][] = [
+const ELEMENT_ERRORS: [string, unknown][] = [
   ['an element that is null', null],
   ['an element that is a string', 'BramLambertJansen'],
   ['an element without id', { login: 'x' }],
@@ -74,161 +74,159 @@ const ELEMENT_FOUTEN: [string, unknown][] = [
   ['an element with id NaN', { id: Number.NaN, login: 'x' }],
 ];
 
-const COMMENT_RIJEN: readonly NegativeCase<Basis>[] = [
+const COMMENT_ROWS: readonly NegativeCase<Base>[] = [
   {
     name: 'other id with COLLABORATOR (was: write access counted)',
-    change: (b) => wijzig(b, { id: ID_ANDER, association: 'COLLABORATOR' }),
+    change: (b) => update(b, { id: ID_OTHER, association: 'COLLABORATOR' }),
   },
-  { name: 'other id with MEMBER', change: (b) => wijzig(b, { id: ID_ANDER, association: 'MEMBER' }) },
-  { name: 'other id with OWNER', change: (b) => wijzig(b, { id: ID_ANDER, association: 'OWNER' }) },
+  { name: 'other id with MEMBER', change: (b) => update(b, { id: ID_OTHER, association: 'MEMBER' }) },
+  { name: 'other id with OWNER', change: (b) => update(b, { id: ID_OTHER, association: 'OWNER' }) },
   {
     name: 'login from the list but another id',
-    change: (b) => wijzig(b, { id: ID_ANDER, association: 'COLLABORATOR', login: 'Jan-Bramsen' }),
+    change: (b) => update(b, { id: ID_OTHER, association: 'COLLABORATOR', login: 'Jan-Bramsen' }),
   },
-  { name: 'id missing (undefined)', change: (b) => wijzig(b, { id: undefined }) },
-  { name: 'id is null', change: (b) => wijzig(b, { id: null }) },
-  { name: 'id is a string with the number from the list', change: (b) => wijzig(b, { id: String(ID_BRAM) }) },
-  { name: 'list missing', change: (b) => metLijst(b, undefined) },
-  { name: 'list is empty', change: (b) => metLijst(b, []) },
-  { name: 'list is null', change: (b) => metLijst(b, null) },
-  { name: 'list is an object instead of an array', change: (b) => metLijst(b, { id: ID_BRAM, login: 'x' }) },
-  { name: 'list is a string', change: (b) => metLijst(b, '282014853') },
-  ...ELEMENT_FOUTEN.map(([naam, element]) => ({
-    name: `list with the valid id and next to it ${naam}: the whole list is invalid`,
-    change: (b: Basis) => metLijst(b, [...LIJST, element]),
+  { name: 'id missing (undefined)', change: (b) => update(b, { id: undefined }) },
+  { name: 'id is null', change: (b) => update(b, { id: null }) },
+  { name: 'id is a string with the number from the list', change: (b) => update(b, { id: String(ID_BRAM) }) },
+  { name: 'list missing', change: (b) => withList(b, undefined) },
+  { name: 'list is empty', change: (b) => withList(b, []) },
+  { name: 'list is null', change: (b) => withList(b, null) },
+  { name: 'list is an object instead of an array', change: (b) => withList(b, { id: ID_BRAM, login: 'x' }) },
+  { name: 'list is a string', change: (b) => withList(b, '282014853') },
+  ...ELEMENT_ERRORS.map(([name, element]) => ({
+    name: `list with the valid id and next to it ${name}: the whole list is invalid`,
+    change: (b: Base) => withList(b, [...LIST, element]),
   })),
 ];
 
-const basisVoor = (body: string): Basis => ({
-  accounts: LIJST,
+const baseFor = (body: string): Base => ({
+  accounts: LIST,
   comment: comment(body, ID_BRAM, { association: 'OWNER', login: 'BramLambertJansen' }),
 });
 
 describe('leerlus-bewijs/AC-22 and AC-6: achterhaald counts only from an id in the list', () => {
-  const telt = ({ accounts, comment: c }: Basis) =>
-    sluitOordeel(NR, { prs: [], comments: [c], accounts }) === 'achterhaald';
+  const counts = ({ accounts, comment: c }: Base) =>
+    closingVerdict(NR, { prs: [], comments: [c], accounts }) === 'achterhaald';
 
   test('leerlus-bewijs/AC-22 and AC-6: achterhaald from an id in the list counts, also without a write-access association', () => {
     for (const id of [ID_BRAM, ID_JAN]) {
-      const basis = basisVoor('achterhaald: solved by #520');
-      expect(telt(wijzig(basis, { id, association: 'NONE', login: 'renamed' }))).toBe(true);
+      const base = baseFor('achterhaald: solved by #520');
+      expect(counts(update(base, { id, association: 'NONE', login: 'renamed' }))).toBe(true);
     }
   });
 
   test('leerlus-bewijs/AC-22 and AC-6: every row of the table makes achterhaald invalid, the base counts', () => {
-    expectNegativeTable({ base: basisVoor('achterhaald: solved by #520'), check: telt, cases: COMMENT_RIJEN });
+    expectNegativeTable({ base: baseFor('achterhaald: solved by #520'), check: counts, cases: COMMENT_ROWS });
   });
 
   test('leerlus-bewijs/AC-22 and AC-6: a merged PR with a lesson line stays evidence without a list', () => {
     const pr = { merged: true, body: `## Leerpunt\n\n- #${String(NR)}: trede Check; bewijs test/a.test.ts` };
-    expect(sluitOordeel(NR, { prs: [pr], comments: [], accounts: undefined })).toBe('bewijs');
+    expect(closingVerdict(NR, { prs: [pr], comments: [], accounts: undefined })).toBe('bewijs');
   });
 });
 
 describe('leerlus-bewijs/AC-22 and AC-13: duplicaat counts only from an id in the list', () => {
-  const doelen = ({ accounts, comment: c }: Basis) => duplicaatDoelen(NR, [c], accounts);
-  const telt = (basis: Basis) => {
-    const uitkomst = doelen(basis);
-    return Array.isArray(uitkomst) && uitkomst.includes(7);
+  const targets = ({ accounts, comment: c }: Base) => duplicateTargets(NR, [c], accounts);
+  const counts = (base: Base) => {
+    const outcome = targets(base);
+    return Array.isArray(outcome) && outcome.includes(7);
   };
 
   test('leerlus-bewijs/AC-22 and AC-13: duplicaatDoelen gives the target of an id in the list, also with association NONE', () => {
     for (const id of [ID_BRAM, ID_JAN])
-      expect(doelen(wijzig(basisVoor('duplicaat van #7'), { id, association: 'NONE' }))).toStrictEqual([7]);
+      expect(targets(update(baseFor('duplicaat van #7'), { id, association: 'NONE' }))).toStrictEqual([7]);
   });
 
   test('leerlus-bewijs/AC-22 and AC-13: every row of the table makes the duplicate invalid, the base counts', () => {
-    expectNegativeTable({ base: basisVoor('duplicaat van #7'), check: telt, cases: COMMENT_RIJEN });
+    expectNegativeTable({ base: baseFor('duplicaat van #7'), check: counts, cases: COMMENT_ROWS });
   });
 
   test('leerlus-bewijs/AC-22 and AC-13: beoordeelSluiting gives duplicaat for an id in the list with association NONE', async () => {
-    const bron = { prs: [], reden: 'duplicate', accounts: LIJST, comments: [comment('duplicaat van #7', ID_JAN)] };
-    await expect(beoordeelSluiting(NR, bron, () => Promise.resolve(DOEL))).resolves.toBe('duplicaat');
+    const source = { prs: [], reason: 'duplicate', accounts: LIST, comments: [comment('duplicaat van #7', ID_JAN)] };
+    await expect(judgeClosing(NR, source, () => Promise.resolve(TARGET))).resolves.toBe('duplicaat');
   });
 
   test.each([
-    ['other id with COLLABORATOR', LIJST, comment('duplicaat van #7', ID_ANDER, { association: 'COLLABORATOR' })],
+    ['other id with COLLABORATOR', LIST, comment('duplicaat van #7', ID_OTHER, { association: 'COLLABORATOR' })],
     [
       'login from the list, other id',
-      LIJST,
-      comment('duplicaat van #7', ID_ANDER, { association: 'OWNER', login: 'BramLambertJansen' }),
+      LIST,
+      comment('duplicaat van #7', ID_OTHER, { association: 'OWNER', login: 'BramLambertJansen' }),
     ],
-    ['id missing', LIJST, comment('duplicaat van #7', undefined, { association: 'OWNER' })],
+    ['id missing', LIST, comment('duplicaat van #7', undefined, { association: 'OWNER' })],
     ['list missing', undefined, comment('duplicaat van #7', ID_BRAM, { association: 'OWNER' })],
     ['list is empty', [], comment('duplicaat van #7', ID_BRAM, { association: 'OWNER' })],
     ['list is invalid', [{ id: '282014853' }], comment('duplicaat van #7', ID_BRAM, { association: 'OWNER' })],
   ])(
     'leerlus-bewijs/AC-22 and AC-13: beoordeelSluiting does not count, without a crash: %s',
-    async (_naam, accounts, c) => {
-      const bron = { prs: [], reden: 'duplicate', accounts, comments: [c] };
-      await expect(beoordeelSluiting(NR, bron, () => Promise.resolve(DOEL))).resolves.toBe('zonder-bewijs');
+    async (_name, accounts, c) => {
+      const source = { prs: [], reason: 'duplicate', accounts, comments: [c] };
+      await expect(judgeClosing(NR, source, () => Promise.resolve(TARGET))).resolves.toBe('zonder-bewijs');
     },
   );
 
   test('leerlus-bewijs/AC-22 and AC-6: beoordeelSluiting gives achterhaald for an id in the list and not for another id', async () => {
-    const achterhaald = (id: unknown, association: string) => ({
+    const outdated = (id: unknown, association: string) => ({
       prs: [],
-      reden: 'completed',
-      accounts: LIJST,
+      reason: 'completed',
+      accounts: LIST,
       comments: [comment('achterhaald: solved by #520', id, { association })],
     });
-    await expect(beoordeelSluiting(NR, achterhaald(ID_BRAM, 'NONE'), nietsOpvragen)).resolves.toBe('achterhaald');
-    await expect(beoordeelSluiting(NR, achterhaald(ID_ANDER, 'COLLABORATOR'), nietsOpvragen)).resolves.toBe(
-      'zonder-bewijs',
-    );
+    await expect(judgeClosing(NR, outdated(ID_BRAM, 'NONE'), queryNothing)).resolves.toBe('achterhaald');
+    await expect(judgeClosing(NR, outdated(ID_OTHER, 'COLLABORATOR'), queryNothing)).resolves.toBe('zonder-bewijs');
   });
 });
 
 describe('leerlus-bewijs/AC-22 and AC-20: opgelost counts only from an id in the list', () => {
-  type Bron = { accounts: unknown; comments: Comment[] };
-  const oordeel = (bron: Bron) =>
-    beoordeelOpgelost(NR, { reden: 'completed', standaardBranch: 'main', ...bron }, () => Promise.resolve(PR_OK));
-  const opgelost = (accounts: unknown, c: Comment) => oordeel({ accounts, comments: [c] });
+  type Source = { accounts: unknown; comments: Comment[] };
+  const verdict = (source: Source) =>
+    judgeResolved(NR, { reason: 'completed', defaultBranch: 'main', ...source }, () => Promise.resolve(PR_OK));
+  const resolved = (accounts: unknown, c: Comment) => verdict({ accounts, comments: [c] });
 
   test.each([
     ['Bram, association NONE', ID_BRAM, 'NONE'],
     ['Jan, association NONE', ID_JAN, 'NONE'],
     ['Jan, association OWNER', ID_JAN, 'OWNER'],
-  ])('leerlus-bewijs/AC-22 and AC-20: an id in the list counts: %s', async (_naam, id, association) => {
-    await expect(opgelost(LIJST, comment('opgelost: #834', id, { association }))).resolves.toBe('opgelost');
+  ])('leerlus-bewijs/AC-22 and AC-20: an id in the list counts: %s', async (_name, id, association) => {
+    await expect(resolved(LIST, comment('opgelost: #834', id, { association }))).resolves.toBe('opgelost');
   });
 
   test('leerlus-bewijs/AC-22 and AC-20: a valid comment from an id in the list after an invalid one from another id counts', async () => {
     const comments = [
-      comment('opgelost: #834', ID_ANDER, { association: 'COLLABORATOR' }),
+      comment('opgelost: #834', ID_OTHER, { association: 'COLLABORATOR' }),
       comment('opgelost: #834', ID_JAN, { association: 'NONE' }),
     ];
-    await expect(oordeel({ accounts: LIJST, comments })).resolves.toBe('opgelost');
+    await expect(verdict({ accounts: LIST, comments })).resolves.toBe('opgelost');
   });
 
   test.each([
-    ['other id with COLLABORATOR', LIJST, comment('opgelost: ADR 0100', ID_ANDER, { association: 'COLLABORATOR' })],
-    ['other id with MEMBER', LIJST, comment('opgelost: ADR 0100', ID_ANDER, { association: 'MEMBER' })],
-    ['other id with OWNER', LIJST, comment('opgelost: ADR 0100', ID_ANDER, { association: 'OWNER' })],
+    ['other id with COLLABORATOR', LIST, comment('opgelost: ADR 0100', ID_OTHER, { association: 'COLLABORATOR' })],
+    ['other id with MEMBER', LIST, comment('opgelost: ADR 0100', ID_OTHER, { association: 'MEMBER' })],
+    ['other id with OWNER', LIST, comment('opgelost: ADR 0100', ID_OTHER, { association: 'OWNER' })],
     [
       'login from the list, other id',
-      LIJST,
-      comment('opgelost: ADR 0100', ID_ANDER, { association: 'OWNER', login: 'Jan-Bramsen' }),
+      LIST,
+      comment('opgelost: ADR 0100', ID_OTHER, { association: 'OWNER', login: 'Jan-Bramsen' }),
     ],
-    ['id missing', LIJST, comment('opgelost: ADR 0100', undefined, { association: 'OWNER' })],
-    ['id is null', LIJST, comment('opgelost: ADR 0100', null, { association: 'OWNER' })],
+    ['id missing', LIST, comment('opgelost: ADR 0100', undefined, { association: 'OWNER' })],
+    ['id is null', LIST, comment('opgelost: ADR 0100', null, { association: 'OWNER' })],
     ['list missing', undefined, comment('opgelost: ADR 0100', ID_BRAM, { association: 'OWNER' })],
     ['list is empty', [], comment('opgelost: ADR 0100', ID_BRAM, { association: 'OWNER' })],
     ['list is null', null, comment('opgelost: ADR 0100', ID_BRAM, { association: 'OWNER' })],
     ['list is not an array', { id: ID_BRAM }, comment('opgelost: ADR 0100', ID_BRAM, { association: 'OWNER' })],
-    ...ELEMENT_FOUTEN.map(([naam, element]): [string, unknown, Comment] => [
-      `list with the valid id and next to it ${naam}`,
-      [...LIJST, element],
+    ...ELEMENT_ERRORS.map(([name, element]): [string, unknown, Comment] => [
+      `list with the valid id and next to it ${name}`,
+      [...LIST, element],
       comment('opgelost: ADR 0100', ID_BRAM, { association: 'OWNER' }),
     ]),
-  ])('leerlus-bewijs/AC-22 and AC-20: does not count, without a crash: %s', async (_naam, accounts, c) => {
-    await expect(opgelost(accounts, c)).resolves.toBe('zonder-bewijs');
+  ])('leerlus-bewijs/AC-22 and AC-20: does not count, without a crash: %s', async (_name, accounts, c) => {
+    await expect(resolved(accounts, c)).resolves.toBe('zonder-bewijs');
   });
 });
 
 // The shape rule of check-docs for `leerpunt.accounts` on a fixture gates.json. The fixture is a minimal repo as in
 // test/rails/check-docs-onderhoud.test.ts; only messages that name `leerpunt` or `accounts` count.
-function fixtureRepo(leerpunt: unknown, metSleutel = true): string {
+function fixtureRepo(leerpunt: unknown, withKey = true): string {
   const root = mkdtempSync(path.join(tmpdir(), 'lesson-owner-'));
   const gates = {
     gates: [],
@@ -236,7 +234,7 @@ function fixtureRepo(leerpunt: unknown, metSleutel = true): string {
     jsonGates: { 'package.json': ['scripts'] },
     onderhoud: { repository: 'o/template' },
     template: { repository: 'o/template' },
-    ...(metSleutel ? { leerpunt } : {}),
+    ...(withKey ? { leerpunt } : {}),
   };
   const files: Record<string, string> = {
     'package.json': JSON.stringify({ scripts: {} }),
@@ -253,21 +251,21 @@ function fixtureRepo(leerpunt: unknown, metSleutel = true): string {
   return root;
 }
 
-async function accountsMeldingen(root: string) {
-  const alle = await docsViolations(root);
-  return alle.filter(({ key, message }) => /leerpunt|accounts/i.test(`${key} ${message}`)).map(({ key }) => key);
+async function accountsMessages(root: string) {
+  const all = await docsViolations(root);
+  return all.filter(({ key, message }) => /leerpunt|accounts/i.test(`${key} ${message}`)).map(({ key }) => key);
 }
 
 describe('leerlus-bewijs/AC-22: check-docs checks the shape of leerpunt.accounts', () => {
   test.each([
-    ['valid list with two accounts', { accounts: LIJST }],
+    ['valid list with two accounts', { accounts: LIST }],
     ['valid list with one account', { accounts: [{ id: 1, login: 'x' }] }],
-  ])('leerlus-bewijs/AC-22: green: %s', async (_naam, leerpunt) => {
-    expect(await accountsMeldingen(fixtureRepo(leerpunt))).toStrictEqual([]);
+  ])('leerlus-bewijs/AC-22: green: %s', async (_name, leerpunt) => {
+    expect(await accountsMessages(fixtureRepo(leerpunt))).toStrictEqual([]);
   });
 
   test('leerlus-bewijs/AC-22: the key leerpunt is missing: check-docs reports nothing (the shape is checked when it exists)', async () => {
-    expect(await accountsMeldingen(fixtureRepo(undefined, false))).toStrictEqual([]);
+    expect(await accountsMessages(fixtureRepo(undefined, false))).toStrictEqual([]);
   });
 
   test.each([
@@ -281,9 +279,9 @@ describe('leerlus-bewijs/AC-22: check-docs checks the shape of leerpunt.accounts
     ['id missing', { accounts: [{ login: 'x' }] }],
     ['element is not an object', { accounts: [282014853] }],
     ['element is null', { accounts: [null] }],
-    ['element with an extra key', { accounts: [{ id: 1, login: 'x', rol: 'owner' }] }],
-    ['valid element and an invalid element', { accounts: [...LIJST, { id: 'x', login: 'y' }] }],
-  ])('leerlus-bewijs/AC-22: red: %s', async (_naam, leerpunt) => {
-    expect(await accountsMeldingen(fixtureRepo(leerpunt))).not.toStrictEqual([]);
+    ['element with an extra key', { accounts: [{ id: 1, login: 'x', role: 'owner' }] }],
+    ['valid element and an invalid element', { accounts: [...LIST, { id: 'x', login: 'y' }] }],
+  ])('leerlus-bewijs/AC-22: red: %s', async (_name, leerpunt) => {
+    expect(await accountsMessages(fixtureRepo(leerpunt))).not.toStrictEqual([]);
   });
 });

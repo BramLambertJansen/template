@@ -11,78 +11,78 @@ import { spawnSync } from 'node:child_process';
 
 export const BASE = 'refs/remotes/origin/main';
 
-/** @typedef {{ basis: string | null, opMain: boolean, fout: string | null }} Vergelijkingsbasis */
+/** @typedef {{ baseRef: string | null, opMain: boolean, error: string | null }} ComparisonBase */
 
 /**
  * @param {string} root @param {readonly string[]} args
- * @returns {{ ok: boolean, uit: string, status: number | null, err: string }}
+ * @returns {{ ok: boolean, out: string, status: number | null, err: string }}
  */
 function git(root, args) {
   const r = spawnSync('git', args, { cwd: root, encoding: 'utf8', maxBuffer: 16 * 1024 * 1024 });
   // A spawn error (ENOENT, ENOBUFS) leaves status null and stderr empty: name it as well.
   const err = [r.error?.message, (r.stderr ?? '').trim()].filter(Boolean).join('; ');
-  return { ok: r.status === 0, uit: (r.stdout ?? '').trim(), status: r.status, err };
+  return { ok: r.status === 0, out: (r.stdout ?? '').trim(), status: r.status, err };
 }
 
 /**
  * A git read whose failure the caller must report (lesson #1171): `fout` names the call and what git said, otherwise
  * `uit` is the untrimmed output.
  * @param {string} root @param {readonly string[]} args
- * @returns {{ uit: string, fout: null } | { uit: null, fout: string }}
+ * @returns {{ out: string, error: null } | { out: null, error: string }}
  */
-export function leesGit(root, args) {
+export function readGit(root, args) {
   const r = spawnSync('git', args, { cwd: root, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
-  if (r.status === 0) return { uit: r.stdout, fout: null };
+  if (r.status === 0) return { out: r.stdout, error: null };
   const err = [r.error?.message, (r.stderr ?? '').trim()].filter(Boolean).join('; ');
-  return { uit: null, fout: `git ${args.join(' ')} failed with status ${r.status}: ${err}` };
+  return { out: null, error: `git ${args.join(' ')} failed with status ${r.status}: ${err}` };
 }
 
 /**
  * A file at `ref`: `tekst` null when it is not in that tree; `fout` set when git could not tell or could not read it.
  * @param {string} root @param {string} ref @param {string} file
- * @returns {{ tekst: string | null, fout: string | null }}
+ * @returns {{ text: string | null, error: string | null }}
  */
-export function bestandOpBasis(root, ref, file) {
-  const lijst = leesGit(root, ['ls-tree', '--name-only', ref, '--', file]);
-  if (lijst.fout !== null || lijst.uit === '') return { tekst: null, fout: lijst.fout };
-  const inhoud = leesGit(root, ['show', `${ref}:${file}`]);
-  return { tekst: inhoud.uit, fout: inhoud.fout };
+export function fileAtBase(root, ref, file) {
+  const list = readGit(root, ['ls-tree', '--name-only', ref, '--', file]);
+  if (list.error !== null || list.out === '') return { text: null, error: list.error };
+  const content = readGit(root, ['show', `${ref}:${file}`]);
+  return { text: content.out, error: content.error };
 }
 
 /** The short name of a ref (`refs/remotes/origin/main` → `origin/main`). @param {string} base */
-export const korteNaam = (base) => base.replace(/^refs\/remotes\//, '');
+export const shortName = (base) => base.replace(/^refs\/remotes\//, '');
 
 /** @param {string} base */
-export function geenBasisTekst(base = BASE) {
-  return `no base: ${korteNaam(base)} is missing or has no merge-base with HEAD; fetch it with git fetch origin main (in CI: fetch-depth: 0)`;
+export function noBaseText(base = BASE) {
+  return `no base: ${shortName(base)} is missing or has no merge-base with HEAD; fetch it with git fetch origin main (in CI: fetch-depth: 0)`;
 }
 
-export const ONDIEP =
+export const SHALLOW =
   'no base: the clone is shallow and HEAD^1 is missing; fetch the history with git fetch --unshallow origin (in CI: fetch-depth: 0)';
 
 /** @param {number | null} status @param {string} err */
-export const diffFoutTekst = (status, err) => `no base: git diff --quiet HEAD failed with status ${status}: ${err}`;
+export const diffErrorText = (status, err) => `no base: git diff --quiet HEAD failed with status ${status}: ${err}`;
 
 /**
  * The base against which a gate compares the worktree (table in spec gate-basis, Ontwerp).
  * @param {string} root
  * @param {string} [base]
- * @returns {Vergelijkingsbasis}
+ * @returns {ComparisonBase}
  */
-export function vergelijkingsbasis(root, base = BASE) {
+export function comparisonBase(root, base = BASE) {
   const mergeBase = git(root, ['merge-base', base, 'HEAD']);
-  if (!mergeBase.ok || mergeBase.uit === '') return { basis: null, opMain: false, fout: geenBasisTekst(base) };
-  const head = git(root, ['rev-parse', 'HEAD']).uit;
-  if (mergeBase.uit !== head) return { basis: mergeBase.uit, opMain: false, fout: null };
+  if (!mergeBase.ok || mergeBase.out === '') return { baseRef: null, opMain: false, error: noBaseText(base) };
+  const head = git(root, ['rev-parse', 'HEAD']).out;
+  if (mergeBase.out !== head) return { baseRef: mergeBase.out, opMain: false, error: null };
   // HEAD is already in the base. With tracked changes (status 1) this is local work on a fresh branch: compare with
   // HEAD. Any other non-zero status (or null) is a git error, never a dirty worktree (gate-basis/AC-10).
   const diff = git(root, ['diff', '--quiet', 'HEAD', '--']);
-  if (diff.status === 1) return { basis: head, opMain: false, fout: null };
-  if (diff.status !== 0) return { basis: null, opMain: false, fout: diffFoutTekst(diff.status, diff.err) };
-  const ouder = git(root, ['rev-parse', '--verify', '--quiet', 'HEAD^1^{commit}']);
-  if (ouder.ok && ouder.uit !== '') return { basis: ouder.uit, opMain: true, fout: null };
+  if (diff.status === 1) return { baseRef: head, opMain: false, error: null };
+  if (diff.status !== 0) return { baseRef: null, opMain: false, error: diffErrorText(diff.status, diff.err) };
+  const parent = git(root, ['rev-parse', '--verify', '--quiet', 'HEAD^1^{commit}']);
+  if (parent.ok && parent.out !== '') return { baseRef: parent.out, opMain: true, error: null };
   // No readable parent. The raw commit object says whether there is one: in a shallow clone the `parent` line is there,
   // but the commit is missing (red); a first commit has none (nothing to compare, green).
-  const heeftOuder = /^parent /m.test(git(root, ['cat-file', 'commit', 'HEAD']).uit);
-  return { basis: null, opMain: true, fout: heeftOuder ? ONDIEP : null };
+  const hasParent = /^parent /m.test(git(root, ['cat-file', 'commit', 'HEAD']).out);
+  return { baseRef: null, opMain: true, error: hasParent ? SHALLOW : null };
 }

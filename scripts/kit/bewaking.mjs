@@ -4,66 +4,66 @@
 import { accessSync, constants, statSync } from 'node:fs';
 import path from 'node:path';
 import { envValue } from '../../rails/hooks/lib/bilingual.mjs';
-import { bestand, opslagmap } from '../../rails/hooks/lib/meting.mjs';
+import { metricsFile, storageDir } from '../../rails/hooks/lib/meting.mjs';
 import { sessionFiles } from './metrics-files.mjs';
 
 /** Window for the own metrics file; without a session id every session file counts, with a tight window (AC-2). */
-const VENSTER_SESSIE_MS = 120_000;
-const VENSTER_ELK_MS = 10_000;
+const WINDOW_SESSION_MS = 120_000;
+const WINDOW_EACH_MS = 10_000;
 
 /**
  * `fout` is the D23 error of `METING_DIR` and `METRICS_DIR` both set (english-conversion-expand/AC-44): it replaces the
  * reason of a missing storage map, because the metrics hook writes nothing then.
- * @param {{ inClaudeCode: boolean, recenteMeting: boolean, buitenWerkmapSchrijfbaar: boolean, map: string | null, ouder: string, fout?: string }} feiten
+ * @param {{ inClaudeCode: boolean, recentMeasurement: boolean, outsideWorktreeWritable: boolean, map: string | null, parent: string, error?: string }} facts
  * @returns {string | null}
  */
-export function bewakingMelding({ inClaudeCode, recenteMeting, buitenWerkmapSchrijfbaar, map, ouder, fout }) {
+export function monitorMessage({ inClaudeCode, recentMeasurement, outsideWorktreeWritable, map, parent, error }) {
   if (!inClaudeCode) return null;
   /** @type {string[]} */
-  const delen = [];
-  if (fout !== undefined) delen.push(`the metrics hook writes nothing: ${fout}`);
-  else if (!recenteMeting)
-    delen.push(
+  const parts = [];
+  if (error !== undefined) parts.push(`the metrics hook writes nothing: ${error}`);
+  else if (!recentMeasurement)
+    parts.push(
       `project hooks from .claude/settings.json do not run (no recent metrics found in ${map ?? '(no storage directory)'})`,
     );
-  if (buitenWerkmapSchrijfbaar) delen.push(`the Bash sandbox does not shield (${ouder} is writable)`);
-  if (delen.length === 0) return null;
+  if (outsideWorktreeWritable) parts.push(`the Bash sandbox does not shield (${parent} is writable)`);
+  if (parts.length === 0) return null;
   return (
-    `⚠ safeguards inactive in this session: ${delen.join('; ')}. Role gate and workflow hooks stop ` +
+    `⚠ safeguards inactive in this session: ${parts.join('; ')}. Role gate and workflow hooks stop ` +
     `nothing: do not claim them (R-WORK-23); destructive or copied commands only in the cage (R-TOOL-03). See docs/ENVIRONMENT.md.`
   );
 }
 
-/** Modification time in ms, or null when `stat` fails (broken link, no permissions). @param {string} pad */
-function mtime(pad) {
+/** Modification time in ms, or null when `stat` fails (broken link, no permissions). @param {string} path */
+function mtime(path) {
   try {
-    return statSync(pad).mtimeMs;
+    return statSync(path).mtimeMs;
   } catch {
     return null;
   }
 }
 
-/** @param {string} pad @param {number} nu @param {number} venster */
-function recent(pad, nu, venster) {
-  const tijd = mtime(pad);
-  return tijd !== null && nu - tijd <= venster;
+/** @param {string} path @param {number} now @param {number} window */
+function recent(path, now, window) {
+  const time = mtime(path);
+  return time !== null && now - time <= window;
 }
 
-/** Fails closed: no directory, an unreadable directory or no recent file is false (AC-3). @param {string | null} map @param {string | null} eigen @param {number} nu */
-function recenteMetingIn(map, eigen, nu) {
+/** Fails closed: no directory, an unreadable directory or no recent file is false (AC-3). @param {string | null} map @param {string | null} own @param {number} now */
+function recentMeasurementIn(map, own, now) {
   if (map === null) return false;
-  if (eigen !== null) return recent(eigen, nu, VENSTER_SESSIE_MS);
+  if (own !== null) return recent(own, now, WINDOW_SESSION_MS);
   try {
-    return sessionFiles(map).some((naam) => recent(path.join(map, naam), nu, VENSTER_ELK_MS));
+    return sessionFiles(map).some((name) => recent(path.join(map, name), now, WINDOW_EACH_MS));
   } catch {
     return false;
   }
 }
 
-/** @param {string} pad */
-function schrijfbaar(pad) {
+/** @param {string} path */
+function writable(path) {
   try {
-    accessSync(pad, constants.W_OK);
+    accessSync(path, constants.W_OK);
     return true;
   } catch {
     return false;
@@ -73,24 +73,26 @@ function schrijfbaar(pad) {
 /**
  * @param {string} root
  * @param {Record<string, string | undefined>} env
- * @param {number} nu ms since epoch
+ * @param {number} now ms since epoch
  * @returns {string | null}
  */
-export function bewakingMeldingIn(root, env, nu) {
+export function monitorMessageIn(root, env, now) {
   const inClaudeCode = env['CLAUDECODE'] === '1';
   if (!inClaudeCode) return null;
-  const map = opslagmap(root, env);
-  const sessie = env['CLAUDE_CODE_SESSION_ID'];
-  const eigen =
-    map !== null && sessie !== undefined && sessie !== '' ? bestand({ session_id: sessie, cwd: root }, env) : null;
-  const ouder = path.dirname(path.resolve(root));
-  const gelezen = envValue('metricsEnv', 'METING_DIR', env);
-  return bewakingMelding({
+  const map = storageDir(root, env);
+  const session = env['CLAUDE_CODE_SESSION_ID'];
+  const own =
+    map !== null && session !== undefined && session !== ''
+      ? metricsFile({ session_id: session, cwd: root }, env)
+      : null;
+  const parent = path.dirname(path.resolve(root));
+  const parsed = envValue('metricsEnv', 'METING_DIR', env);
+  return monitorMessage({
     inClaudeCode,
-    recenteMeting: recenteMetingIn(map, eigen, nu),
-    buitenWerkmapSchrijfbaar: schrijfbaar(ouder),
+    recentMeasurement: recentMeasurementIn(map, own, now),
+    outsideWorktreeWritable: writable(parent),
     map,
-    ouder,
-    ...('error' in gelezen ? { fout: gelezen.error } : {}),
+    parent,
+    ...('error' in parsed ? { error: parsed.error } : {}),
   });
 }

@@ -8,42 +8,42 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
-const PROEF_PAD = '/usr/.kooi-proef';
-const STANDAARD_TIMEOUT = 30_000;
-const PROC_ALLEEN_LEZEN = ['/proc/sys', '/proc/sysrq-trigger', '/proc/irq', '/proc/bus'];
-export const MELDING_GEEN_BWRAP =
+const TRIAL_PATH = '/usr/.kooi-proef';
+const DEFAULT_TIMEOUT = 30_000;
+const PROC_READ_ONLY = ['/proc/sys', '/proc/sysrq-trigger', '/proc/irq', '/proc/bus'];
+export const MESSAGE_NO_BWRAP =
   '✗ kooi: bubblewrap is missing; the command was not run → install it (scripts/bootstrap.sh locally, scripts/cloud-setup.sh in the cloud), see docs/ENVIRONMENT.md';
-export const MELDING_PROEF = '✗ kooi: the trial wrote outside the worktree; the command was not run';
+export const MESSAGE_TRIAL = '✗ kooi: the trial wrote outside the worktree; the command was not run';
 
 /** @type {'goed' | string | null} */
-let proefUitslag = null;
+let trialResult = null;
 
 /** @param {string} p */
-function echt(p) {
+function real(p) {
   return realpathSync(p);
 }
 
-/** @param {string} binnen @param {string} buiten */
-function binnenIn(binnen, buiten) {
-  const rel = path.relative(buiten, binnen);
+/** @param {string} inside @param {string} outside */
+function insideOf(inside, outside) {
+  const rel = path.relative(outside, inside);
   return rel !== '' && !rel.startsWith('..') && !path.isAbsolute(rel);
 }
 
 /**
  * The worktree must be a real subdirectory of the temporary directory (AC-2), and may not be or contain the repository,
  * the home directory or `/`.
- * @param {string} werkmap
+ * @param {string} worktree
  * @returns {string} the worktree after realpath
  */
-export function controleerWerkmap(werkmap) {
-  const map = echt(werkmap);
-  const tmp = echt(tmpdir());
+export function checkWorktree(worktree) {
+  const map = real(worktree);
+  const tmp = real(tmpdir());
   if (tmp === '/')
     throw new Error('✗ kooi: the temporary directory of the system is /; set TMPDIR to a real temporary directory');
-  if (!binnenIn(map, tmp)) throw new Error(`✗ kooi: worktree ${map} is not a subdirectory of ${tmp}`);
-  for (const verboden of ['/', homedir(), ROOT]) {
-    const v = existsSync(verboden) ? echt(verboden) : verboden;
-    if (map === v || binnenIn(v, map)) throw new Error(`✗ kooi: worktree ${map} is or contains ${v}`);
+  if (!insideOf(map, tmp)) throw new Error(`✗ kooi: worktree ${map} is not a subdirectory of ${tmp}`);
+  for (const forbidden of ['/', homedir(), ROOT]) {
+    const v = existsSync(forbidden) ? real(forbidden) : forbidden;
+    if (map === v || insideOf(v, map)) throw new Error(`✗ kooi: worktree ${map} is or contains ${v}`);
   }
   return map;
 }
@@ -54,22 +54,21 @@ export function controleerWerkmap(werkmap) {
  * relative PATH directory (`.`) would bring back the whole home directory.
  * @param {string} home
  */
-function toolchainMappen(home) {
-  const mappen = new Set();
+function toolchainDirs(home) {
+  const dirs = new Set();
   // mise-terugval: in the cloud scripts/cloud-setup.sh puts tools there and `mise link` points to them
   // (docs/ENVIRONMENT.md, "Invisible to mise"); without this bind the links resolve to an empty home directory in the
   // strict cage.
   const share = path.join(home, '.local', 'share');
-  const kandidaten = [path.join(share, 'mise'), path.join(share, 'mise-terugval'), path.dirname(process.execPath)];
-  for (const deel of (process.env['PATH'] ?? '').split(':')) if (path.isAbsolute(deel)) kandidaten.push(deel);
-  for (const kandidaat of kandidaten) {
-    if (!existsSync(kandidaat)) continue;
-    const map = echt(kandidaat);
-    if (binnenIn(map, home)) mappen.add(map);
+  const candidates = [path.join(share, 'mise'), path.join(share, 'mise-terugval'), path.dirname(process.execPath)];
+  for (const part of (process.env['PATH'] ?? '').split(':')) if (path.isAbsolute(part)) candidates.push(part);
+  for (const candidate of candidates) {
+    if (!existsSync(candidate)) continue;
+    const map = real(candidate);
+    if (insideOf(map, home)) dirs.add(map);
   }
-  for (const map of [...mappen])
-    for (const ander of mappen) if (ander !== map && binnenIn(map, ander)) mappen.delete(map);
-  return [...mappen].sort();
+  for (const map of [...dirs]) for (const other of dirs) if (other !== map && insideOf(map, other)) dirs.delete(map);
+  return [...dirs].sort();
 }
 
 /**
@@ -78,42 +77,42 @@ function toolchainMappen(home) {
  * too (`--remount-ro`, last: the binds of toolchain and worktree still need the tmpfs writable for their mount point).
  * Bubblewrap makes only that one mount point read-only, not the binds under it, so the worktree stays writable; outside
  * it only the volatile /dev.
- * @param {string} werkmap
- * @param {{ streng?: boolean }} [opties]
+ * @param {string} worktree
+ * @param {{ strict?: boolean }} [options]
  * @returns {string[]}
  */
-export function bwrapArgs(werkmap, opties = {}) {
-  const home = existsSync(homedir()) ? echt(homedir()) : homedir();
-  const leeg = ['/tmp', '/run', '/var/run', home];
+export function bwrapArgs(worktree, options = {}) {
+  const home = existsSync(homedir()) ? real(homedir()) : homedir();
+  const empty = ['/tmp', '/run', '/var/run', home];
   const runtime = process.env['XDG_RUNTIME_DIR'];
-  if (runtime !== undefined && runtime !== '' && existsSync(runtime)) leeg.push(echt(runtime));
-  const lege = [...new Set(leeg.filter((m) => existsSync(m)).map(echt))];
+  if (runtime !== undefined && runtime !== '' && existsSync(runtime)) empty.push(real(runtime));
+  const emptyDirs = [...new Set(empty.filter((m) => existsSync(m)).map(real))];
   const args = ['--ro-bind', '/', '/', '--dev', '/dev', '--proc', '/proc'];
   // A fresh /proc is writable for root, even without capabilities: sysctls such as kernel.core_pattern check only the
   // file permissions. The same parts that bubblewrap makes read-only without root, here too.
-  for (const deel of PROC_ALLEEN_LEZEN) if (existsSync(deel)) args.push('--ro-bind', deel, deel);
-  for (const map of lege) args.push('--tmpfs', map);
-  for (const map of toolchainMappen(home)) args.push('--ro-bind', map, map);
-  args.push('--bind', werkmap, werkmap);
-  if (opties.streng === true) for (const map of lege) args.push('--remount-ro', map);
-  args.push('--unshare-all', '--cap-drop', 'ALL', '--die-with-parent', '--new-session', '--chdir', werkmap);
+  for (const part of PROC_READ_ONLY) if (existsSync(part)) args.push('--ro-bind', part, part);
+  for (const map of emptyDirs) args.push('--tmpfs', map);
+  for (const map of toolchainDirs(home)) args.push('--ro-bind', map, map);
+  args.push('--bind', worktree, worktree);
+  if (options.strict === true) for (const map of emptyDirs) args.push('--remount-ro', map);
+  args.push('--unshare-all', '--cap-drop', 'ALL', '--die-with-parent', '--new-session', '--chdir', worktree);
   return args;
 }
 
-/** @param {string} werkmap @param {Record<string, string>} env @param {boolean} [streng] */
-function omgeving(werkmap, env, streng = false) {
+/** @param {string} worktree @param {Record<string, string>} env @param {boolean} [strict] */
+function cageEnv(worktree, env, strict = false) {
   // The directory of this `node` up front: a mise shim does not find its configuration in the cage (empty home directory).
-  const pad = `${path.dirname(process.execPath)}:${process.env['PATH'] ?? '/usr/bin:/bin'}`;
-  return { PATH: pad, ...env, HOME: werkmap, TMPDIR: streng ? path.join(werkmap, 'tmp') : '/tmp' };
+  const searchPath = `${path.dirname(process.execPath)}:${process.env['PATH'] ?? '/usr/bin:/bin'}`;
+  return { PATH: searchPath, ...env, HOME: worktree, TMPDIR: strict ? path.join(worktree, 'tmp') : '/tmp' };
 }
 
-/** @param {string} werkmap @param {string} commando @param {{ env: Record<string, string>, timeout: number, streng: boolean }} opties */
-function draai(werkmap, commando, { env, timeout, streng }) {
+/** @param {string} worktree @param {string} command @param {{ env: Record<string, string>, timeout: number, strict: boolean }} options */
+function run(worktree, command, { env, timeout, strict }) {
   // With `streng` /tmp is read-only: TMPDIR becomes a directory in the worktree, which must exist before the start.
-  if (streng) mkdirSync(path.join(werkmap, 'tmp'), { recursive: true });
-  return spawnSync('bwrap', [...bwrapArgs(werkmap, { streng }), '--', 'bash', '-c', commando], {
+  if (strict) mkdirSync(path.join(worktree, 'tmp'), { recursive: true });
+  return spawnSync('bwrap', [...bwrapArgs(worktree, { strict }), '--', 'bash', '-c', command], {
     encoding: 'utf8',
-    env: omgeving(werkmap, env, streng),
+    env: cageEnv(worktree, env, strict),
     timeout,
     killSignal: 'SIGKILL',
   });
@@ -124,92 +123,92 @@ function draai(werkmap, commando, { env, timeout, streng }) {
  * Besides the message the kind (tests-naar-vermogen AC-1): `start-niet` is an environment without a working bubblewrap,
  * `schermt-niet-af` a cage that runs but lets writes through outside the worktree.
  * @param {{ error?: Error, stdout: string, stderr: string }} r
- * @param {boolean} binnenGeschreven
- * @returns {{ soort: 'goed' | 'start-niet' | 'schermt-niet-af', melding: string }}
+ * @param {boolean} writtenInside
+ * @returns {{ kind: 'goed' | 'start-niet' | 'schermt-niet-af', message: string }}
  */
-export function oordeelProef(r, binnenGeschreven) {
+export function verdictTrial(r, writtenInside) {
   if (r.error !== undefined) {
     const code = /** @type {NodeJS.ErrnoException} */ (r.error).code;
-    const melding =
+    const message =
       code === 'ENOENT'
-        ? MELDING_GEEN_BWRAP
+        ? MESSAGE_NO_BWRAP
         : `✗ kooi: bubblewrap does not start (${String(code)}); the command was not run`;
-    return { soort: 'start-niet', melding };
+    return { kind: 'start-niet', message };
   }
-  if (!binnenGeschreven)
+  if (!writtenInside)
     return {
-      soort: 'start-niet',
-      melding: `✗ kooi: bubblewrap does not start; the command was not run (${r.stderr.trim()})`,
+      kind: 'start-niet',
+      message: `✗ kooi: bubblewrap does not start; the command was not run (${r.stderr.trim()})`,
     };
   return r.stdout.includes('Read-only file system')
-    ? { soort: 'goed', melding: 'goed' }
-    : { soort: 'schermt-niet-af', melding: MELDING_PROEF };
+    ? { kind: 'goed', message: 'goed' }
+    : { kind: 'schermt-niet-af', message: MESSAGE_TRIAL };
 }
 
 /**
  * The message of `oordeelProef`: `goed` or the error message.
  * @param {{ error?: Error, stdout: string, stderr: string }} r
- * @param {boolean} binnenGeschreven
+ * @param {boolean} writtenInside
  * @returns {'goed' | string}
  */
-export function beoordeelProef(r, binnenGeschreven) {
-  return oordeelProef(r, binnenGeschreven).melding;
+export function judgeTrial(r, writtenInside) {
+  return verdictTrial(r, writtenInside).message;
 }
 
 /**
  * Trial (AC-3): writing inside the worktree succeeds, writing in a system directory fails on a read-only file system.
  * `bouw` and `pad` exist for the test that runs the trial against a broken cage (R-PRIN-04).
  * Returns the kind and the message (tests-naar-vermogen AC-1); `proef` returns only the message.
- * @param {(werkmap: string) => string[]} [bouw]
- * @param {string} [pad]
- * @returns {{ soort: 'goed' | 'start-niet' | 'schermt-niet-af', melding: string }}
+ * @param {(worktree: string) => string[]} [build]
+ * @param {string} [searchPath]
+ * @returns {{ kind: 'goed' | 'start-niet' | 'schermt-niet-af', message: string }}
  */
-export function proefOordeel(bouw = bwrapArgs, pad = PROEF_PAD) {
-  const map = echt(mkdtempSync(path.join(tmpdir(), 'kooi-proef-')));
-  const bestondAl = existsSync(pad);
+export function trialVerdict(build = bwrapArgs, searchPath = TRIAL_PATH) {
+  const map = real(mkdtempSync(path.join(tmpdir(), 'kooi-proef-')));
+  const existedAlready = existsSync(searchPath);
   try {
-    const r = spawnSync('bwrap', [...bouw(map), '--', 'bash', '-c', `: > binnen && { : > ${pad}; } 2>&1`], {
+    const r = spawnSync('bwrap', [...build(map), '--', 'bash', '-c', `: > binnen && { : > ${searchPath}; } 2>&1`], {
       encoding: 'utf8',
-      env: omgeving(map, {}),
-      timeout: STANDAARD_TIMEOUT,
+      env: cageEnv(map, {}),
+      timeout: DEFAULT_TIMEOUT,
       killSignal: 'SIGKILL',
     });
-    return oordeelProef(r, existsSync(path.join(map, 'binnen')));
+    return verdictTrial(r, existsSync(path.join(map, 'binnen')));
   } finally {
-    if (!bestondAl && existsSync(pad)) rmSync(pad, { force: true });
+    if (!existedAlready && existsSync(searchPath)) rmSync(searchPath, { force: true });
     rmSync(map, { recursive: true, force: true });
   }
 }
 
 /**
  * The message of `proefOordeel`: `goed` or the error message.
- * @param {(werkmap: string) => string[]} [bouw]
- * @param {string} [pad]
+ * @param {(worktree: string) => string[]} [build]
+ * @param {string} [searchPath]
  * @returns {'goed' | string}
  */
-export function proef(bouw = bwrapArgs, pad = PROEF_PAD) {
-  return proefOordeel(bouw, pad).melding;
+export function trial(build = bwrapArgs, searchPath = TRIAL_PATH) {
+  return trialVerdict(build, searchPath).message;
 }
 
 /** Throws when the cage does not shield; one trial per process. */
-export function eisKooi() {
-  proefUitslag ??= proef();
-  if (proefUitslag !== 'goed') throw new Error(proefUitslag);
+export function requireCage() {
+  trialResult ??= trial();
+  if (trialResult !== 'goed') throw new Error(trialResult);
 }
 
 /**
  * Runs `commando` with `bash -c` in the cage (AC-1). Throws on an invalid worktree, a cage that does not shield and on
  * the timeout (bubblewrap and all child processes are stopped then); otherwise the result, also with a status that is not 0.
- * @param {string} commando
+ * @param {string} command
  * With `streng` /tmp, /run, /var/run, the home directory and XDG_RUNTIME_DIR are empty and read-only; only the worktree
  * and the volatile /dev stay writable, with TMPDIR on `<werkmap>/tmp` (spec pnpm-sandbox-installatie, AC-1).
- * @param {{ werkmap: string, env?: Record<string, string>, timeout?: number, streng?: boolean }} opties
+ * @param {{ worktree: string, env?: Record<string, string>, timeout?: number, strict?: boolean }} options
  * @returns {{ status: number | null, stdout: string, stderr: string }}
  */
-export function inKooi(commando, { werkmap, env = {}, timeout = STANDAARD_TIMEOUT, streng = false }) {
-  const map = controleerWerkmap(werkmap);
-  eisKooi();
-  const r = draai(map, commando, { env, timeout, streng });
+export function inKooi(command, { worktree, env = {}, timeout = DEFAULT_TIMEOUT, strict = false }) {
+  const map = checkWorktree(worktree);
+  requireCage();
+  const r = run(map, command, { env, timeout, strict });
   if (r.error !== undefined) throw r.error;
   return { status: r.status, stdout: r.stdout, stderr: r.stderr };
 }
@@ -217,38 +216,38 @@ export function inKooi(commando, { werkmap, env = {}, timeout = STANDAARD_TIMEOU
 /**
  * CLI: `--proef`, or `[--streng] --werkmap <map> -- <commando>`; dutchFlags reads the English names from the shared word
  * table (sandboxCageFlags, AC-19). The table loads only here, so inKooi stays importable without rails/.
- * @param {string[]} ruw
+ * @param {string[]} raw
  */
-async function main(ruw) {
+async function main(raw) {
   try {
     const { dutchFlags, refuseBothNames } = await import('../../rails/hooks/lib/bilingual.mjs');
     // kooi refuses a repeated flag (`--proef` stands alone, a second `--streng` is not `--werkmap`), so it also refuses
     // a boolean flag under both names (D23), before the proof can start.
-    refuseBothNames('kooi.mjs', ruw, ['sandboxCageFlags']);
-    const argv = dutchFlags('kooi.mjs', ruw, ['sandboxCageFlags']);
-    const gebruik = 'usage: node scripts/kit/kooi.mjs --proef | [--streng] --werkmap <map> -- <commando>';
+    refuseBothNames('kooi.mjs', raw, ['sandboxCageFlags']);
+    const argv = dutchFlags('kooi.mjs', raw, ['sandboxCageFlags']);
+    const usage = 'usage: node scripts/kit/kooi.mjs --proef | [--streng] --werkmap <map> -- <commando>';
     if (argv[0] === '--proef') {
       if (argv.length !== 1) {
-        console.error(gebruik);
+        console.error(usage);
         return 2;
       }
-      eisKooi();
+      requireCage();
       console.log('✓ kooi: the trial confines writes');
       return 0;
     }
-    const streng = argv[0] === '--streng';
-    const rest = streng ? argv.slice(1) : argv;
-    const scheiding = rest.indexOf('--');
-    if (rest[0] !== '--werkmap' || rest[1] === undefined || scheiding !== 2 || rest.length < 4) {
-      console.error(gebruik);
+    const strict = argv[0] === '--streng';
+    const rest = strict ? argv.slice(1) : argv;
+    const separator = rest.indexOf('--');
+    if (rest[0] !== '--werkmap' || rest[1] === undefined || separator !== 2 || rest.length < 4) {
+      console.error(usage);
       return 2;
     }
-    const r = inKooi(rest.slice(3).join(' '), { werkmap: rest[1], streng });
+    const r = inKooi(rest.slice(3).join(' '), { worktree: rest[1], strict });
     process.stdout.write(r.stdout);
     process.stderr.write(r.stderr);
     return r.status ?? 1;
-  } catch (fout) {
-    console.error(fout instanceof Error ? fout.message : String(fout));
+  } catch (error) {
+    console.error(error instanceof Error ? error.message : String(error));
     return 1;
   }
 }

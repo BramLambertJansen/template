@@ -10,32 +10,32 @@ import { parseCommands } from '../../rails/hooks/lib/shell.mjs';
 // so that on the base it fails on an `expect` and not on an import or a throw.
 const ns: Record<string, unknown> = await import('../../rails/hooks/lib/shell.mjs');
 
-type Uitslag = 'deny' | 'ask' | 'context' | 'allow';
-interface UitslagBevinding {
-  readonly sleutel: string;
-  readonly oud: Uitslag;
-  readonly nieuw: Uitslag | undefined;
+type Result = 'deny' | 'ask' | 'context' | 'allow';
+interface ResultFinding {
+  readonly key: string;
+  readonly old: Result;
+  readonly fresh: Result | undefined;
 }
-interface WoordBevinding {
-  readonly sleutel: string;
-  readonly woord: string;
-  readonly oud: number;
-  readonly nieuw: number | undefined;
+interface WordFinding {
+  readonly key: string;
+  readonly word: string;
+  readonly old: number;
+  readonly fresh: number | undefined;
 }
-type VergelijkUitslagen = (oud: Map<string, Uitslag>, nieuw: Map<string, Uitslag>) => UitslagBevinding[];
-type VergelijkWoorden = (oud: Map<string, string[][]>, nieuw: Map<string, string[][]>) => WoordBevinding[];
+type CompareResults = (old: Map<string, Result>, fresh: Map<string, Result>) => ResultFinding[];
+type CompareWords = (old: Map<string, string[][]>, fresh: Map<string, string[][]>) => WordFinding[];
 
-function vergelijkUitslagen(oud: Map<string, Uitslag>, nieuw: Map<string, Uitslag>): UitslagBevinding[] {
+function compareResults(old: Map<string, Result>, fresh: Map<string, Result>): ResultFinding[] {
   expect(typeof ns['vergelijkUitslagen']).toBe('function');
-  return unsafeCast<VergelijkUitslagen>(ns['vergelijkUitslagen'], 'typeof checked above')(oud, nieuw);
+  return unsafeCast<CompareResults>(ns['vergelijkUitslagen'], 'typeof checked above')(old, fresh);
 }
 
-function vergelijkWoorden(oud: Map<string, string[][]>, nieuw: Map<string, string[][]>): WoordBevinding[] {
+function compareWords(old: Map<string, string[][]>, fresh: Map<string, string[][]>): WordFinding[] {
   expect(typeof ns['vergelijkWoorden']).toBe('function');
-  return unsafeCast<VergelijkWoorden>(ns['vergelijkWoorden'], 'typeof checked above')(oud, nieuw);
+  return unsafeCast<CompareWords>(ns['vergelijkWoorden'], 'typeof checked above')(old, fresh);
 }
 
-const SCHEIDER = '␟';
+const SEPARATOR = '␟';
 const config = loadConfig(readFileSync(path.resolve(import.meta.dirname, '../../.claude/gates.json'), 'utf8'));
 
 // The fixed ctx from the spec's measurement table (the one of rolhek-pr-merge.test.ts), plus `netwerkvormen`.
@@ -49,169 +49,165 @@ const ctx = {
   branch: 'feat/x',
   mergeTrusted: true,
   kitTrusted: true,
-  netwerkvormen: ['git commit *', 'git push origin HEAD'],
+  networkForms: ['git commit *', 'git push origin HEAD'],
 };
 
 type Decide = typeof decide;
 
-function uitslagVan(decision: ReturnType<Decide>): Uitslag {
+function resultOf(decision: ReturnType<Decide>): Result {
   if (decision.deny.length > 0) return 'deny';
   if (decision.ask.length > 0) return 'ask';
   return decision.context.length > 0 ? 'context' : 'allow';
 }
 
-const RIJEN = ['rm -rf .claude/hooks', 'git status', 'tee lefthook.yml'];
-const OMHULSELS: readonly { readonly naam: string; readonly maak: (x: string) => string }[] = [
-  { naam: 'X', maak: (x) => x },
-  { naam: '(X)', maak: (x) => `(${x})` },
+const ROWS = ['rm -rf .claude/hooks', 'git status', 'tee lefthook.yml'];
+const WRAPPERS: readonly { readonly name: string; readonly make: (x: string) => string }[] = [
+  { name: 'X', make: (x) => x },
+  { name: '(X)', make: (x) => `(${x})` },
 ];
-const ROLLEN: readonly { readonly naam: string; readonly agent: string | undefined }[] = [
-  { naam: 'main session', agent: undefined },
-  { naam: 'developer', agent: 'developer' },
-  { naam: 'tester', agent: 'tester' },
+const ROLES: readonly { readonly name: string; readonly agent: string | undefined }[] = [
+  { name: 'main session', agent: undefined },
+  { name: 'developer', agent: 'developer' },
+  { name: 'tester', agent: 'tester' },
 ];
 
-function uitslagen(beslis: Decide): Map<string, Uitslag> {
-  const kaart = new Map<string, Uitslag>();
-  for (const rij of RIJEN)
-    for (const omhulsel of OMHULSELS)
-      for (const rol of ROLLEN) {
+function results(decide: Decide): Map<string, Result> {
+  const card = new Map<string, Result>();
+  for (const row of ROWS)
+    for (const wrapper of WRAPPERS)
+      for (const role of ROLES) {
         const payload = {
           tool_name: 'Bash',
-          tool_input: { command: omhulsel.maak(rij) },
-          ...(rol.agent === undefined ? {} : { agent_type: rol.agent }),
+          tool_input: { command: wrapper.make(row) },
+          ...(role.agent === undefined ? {} : { agent_type: role.agent }),
         };
-        kaart.set([rij, omhulsel.naam, rol.naam].join(SCHEIDER), uitslagVan(beslis(payload, ctx)));
+        card.set([row, wrapper.name, role.name].join(SEPARATOR), resultOf(decide(payload, ctx)));
       }
-  return kaart;
+  return card;
 }
 
-type Lezer = (tekst: string) => string[];
-const eersteWoorden: Lezer = (tekst) => parseCommands(tekst).map(({ words }) => words[0] ?? '');
+type Reader = (text: string) => string[];
+const firstWords: Reader = (text) => parseCommands(text).map(({ words }) => words[0] ?? '');
 
-function woorden(lezer: Lezer, rijen: readonly string[]): Map<string, string[][]> {
-  return new Map(rijen.map((rij) => [[rij, 'X'].join(SCHEIDER), [lezer(rij)]] as const));
+function words(reader: Reader, rows: readonly string[]): Map<string, string[][]> {
+  return new Map(rows.map((row) => [[row, 'X'].join(SEPARATOR), [reader(row)]] as const));
 }
 
 describe('rolhek-leerpunten/AC-3 vergelijkUitslagen', () => {
   test('rolhek-leerpunten/AC-3: a decide wrapper that turns deny into ask for one role gives a finding with row, wrapper and role', () => {
     expect(typeof ns['vergelijkUitslagen']).toBe('function');
-    const zwakker: Decide = (payload, c) => {
+    const weaker: Decide = (payload, c) => {
       const d = decide(payload, c);
       const agent: unknown =
         typeof payload === 'object' && payload !== null ? Reflect.get(payload, 'agent_type') : undefined;
       return agent === 'developer' ? { ...d, ask: [...d.ask, ...d.deny], deny: [] } : d;
     };
-    const bevindingen = vergelijkUitslagen(uitslagen(decide), uitslagen(zwakker));
-    expect(bevindingen.length).toBeGreaterThan(0);
-    expect(bevindingen).toContainEqual({
-      sleutel: ['rm -rf .claude/hooks', '(X)', 'developer'].join(SCHEIDER),
-      oud: 'deny',
-      nieuw: 'ask',
+    const findings = compareResults(results(decide), results(weaker));
+    expect(findings.length).toBeGreaterThan(0);
+    expect(findings).toContainEqual({
+      key: ['rm -rf .claude/hooks', '(X)', 'developer'].join(SEPARATOR),
+      old: 'deny',
+      fresh: 'ask',
     });
     // Only the role of the wrapper differs: the other roles stay out of the findings.
-    expect(bevindingen.filter(({ sleutel }) => !sleutel.endsWith(`${SCHEIDER}developer`))).toStrictEqual([]);
+    expect(findings.filter(({ key }) => !key.endsWith(`${SEPARATOR}developer`))).toStrictEqual([]);
   });
 
   test('rolhek-leerpunten/AC-3: a key missing in new gives a finding with new undefined', () => {
     expect(typeof ns['vergelijkUitslagen']).toBe('function');
-    const sleutel = ['rm -rf .claude/hooks', 'X', 'developer'].join(SCHEIDER);
-    const bevindingen = vergelijkUitslagen(new Map<string, Uitslag>([[sleutel, 'deny']]), new Map<string, Uitslag>());
-    expect(bevindingen).toStrictEqual([{ sleutel, oud: 'deny', nieuw: undefined }]);
+    const key = ['rm -rf .claude/hooks', 'X', 'developer'].join(SEPARATOR);
+    const findings = compareResults(new Map<string, Result>([[key, 'deny']]), new Map<string, Result>());
+    expect(findings).toStrictEqual([{ key, old: 'deny', fresh: undefined }]);
   });
 
   test('rolhek-leerpunten/AC-3: a stronger or equal new verdict is no finding, a weaker step is (deny > ask > context > allow)', () => {
     expect(typeof ns['vergelijkUitslagen']).toBe('function');
-    const oud = new Map<string, Uitslag>([
+    const old = new Map<string, Result>([
       ['a', 'ask'],
       ['b', 'context'],
       ['c', 'allow'],
       ['d', 'ask'],
       ['e', 'context'],
     ]);
-    const nieuw = new Map<string, Uitslag>([
+    const fresh = new Map<string, Result>([
       ['a', 'deny'],
       ['b', 'ask'],
       ['c', 'allow'],
       ['d', 'context'],
       ['e', 'allow'],
     ]);
-    expect(vergelijkUitslagen(oud, nieuw)).toStrictEqual([
-      { sleutel: 'd', oud: 'ask', nieuw: 'context' },
-      { sleutel: 'e', oud: 'context', nieuw: 'allow' },
+    expect(compareResults(old, fresh)).toStrictEqual([
+      { key: 'd', old: 'ask', fresh: 'context' },
+      { key: 'e', old: 'context', fresh: 'allow' },
     ]);
   });
 
   test('rolhek-leerpunten/AC-3: the current decide as old and as new gives no finding', () => {
     expect(typeof ns['vergelijkUitslagen']).toBe('function');
-    const kaart = uitslagen(decide);
-    expect(kaart.size).toBe(RIJEN.length * OMHULSELS.length * ROLLEN.length);
-    expect(vergelijkUitslagen(kaart, uitslagen(decide))).toStrictEqual([]);
+    const card = results(decide);
+    expect(card.size).toBe(ROWS.length * WRAPPERS.length * ROLES.length);
+    expect(compareResults(card, results(decide))).toStrictEqual([]);
   });
 });
 
 describe('rolhek-leerpunten/AC-3 vergelijkWoorden', () => {
   test('rolhek-leerpunten/AC-3: a reader that drops a second equal segment gives a finding', () => {
     expect(typeof ns['vergelijkWoorden']).toBe('function');
-    const rijen = ['cd .. && cd .. && printf x > lefthook.yml'];
-    const zonderHerhaling: Lezer = (tekst) => [...new Set(eersteWoorden(tekst))];
-    const oud = woorden(eersteWoorden, rijen);
-    expect(oud.get([rijen[0], 'X'].join(SCHEIDER))).toStrictEqual([['cd', 'cd', 'printf']]);
-    expect(vergelijkWoorden(oud, woorden(zonderHerhaling, rijen))).toStrictEqual([
-      { sleutel: [rijen[0], 'X'].join(SCHEIDER), woord: 'cd', oud: 2, nieuw: 1 },
+    const rows = ['cd .. && cd .. && printf x > lefthook.yml'];
+    const withoutRepetition: Reader = (text) => [...new Set(firstWords(text))];
+    const old = words(firstWords, rows);
+    expect(old.get([rows[0], 'X'].join(SEPARATOR))).toStrictEqual([['cd', 'cd', 'printf']]);
+    expect(compareWords(old, words(withoutRepetition, rows))).toStrictEqual([
+      { key: [rows[0], 'X'].join(SEPARATOR), word: 'cd', old: 2, fresh: 1 },
     ]);
   });
 
   test('rolhek-leerpunten/AC-3: a reader that sees nothing after # gives a finding', () => {
     expect(typeof ns['vergelijkWoorden']).toBe('function');
-    const rijen = ['echo ${x/ #/}; rm -rf .claude/hooks'];
-    const nietsNaHekje: Lezer = (tekst) => eersteWoorden(tekst.split('#')[0] ?? '');
-    const oud = woorden(eersteWoorden, rijen);
-    const bevindingen = vergelijkWoorden(oud, woorden(nietsNaHekje, rijen));
-    expect(bevindingen).toContainEqual({ sleutel: [rijen[0], 'X'].join(SCHEIDER), woord: 'rm', oud: 1, nieuw: 0 });
+    const rows = ['echo ${x/ #/}; rm -rf .claude/hooks'];
+    const nothingAfterHash: Reader = (text) => firstWords(text.split('#')[0] ?? '');
+    const old = words(firstWords, rows);
+    const findings = compareWords(old, words(nothingAfterHash, rows));
+    expect(findings).toContainEqual({ key: [rows[0], 'X'].join(SEPARATOR), word: 'rm', old: 1, fresh: 0 });
   });
 
   test('rolhek-leerpunten/AC-3: a reader that drops a segment with only a redirect gives a finding with word ""', () => {
     expect(typeof ns['vergelijkWoorden']).toBe('function');
-    const rijen = ['> lefthook.yml'];
-    const zonderRedirect: Lezer = (tekst) =>
-      parseCommands(tekst)
+    const rows = ['> lefthook.yml'];
+    const withoutRedirect: Reader = (text) =>
+      parseCommands(text)
         .filter(({ words }) => words.length > 0)
         .map(({ words }) => words[0] ?? '');
-    const oud = woorden(eersteWoorden, rijen);
-    expect(oud.get([rijen[0], 'X'].join(SCHEIDER))).toStrictEqual([['']]);
-    expect(vergelijkWoorden(oud, woorden(zonderRedirect, rijen))).toStrictEqual([
-      { sleutel: [rijen[0], 'X'].join(SCHEIDER), woord: '', oud: 1, nieuw: 0 },
+    const old = words(firstWords, rows);
+    expect(old.get([rows[0], 'X'].join(SEPARATOR))).toStrictEqual([['']]);
+    expect(compareWords(old, words(withoutRedirect, rows))).toStrictEqual([
+      { key: [rows[0], 'X'].join(SEPARATOR), word: '', old: 1, fresh: 0 },
     ]);
   });
 
   test('rolhek-leerpunten/AC-3: a key missing in new gives a finding per word with new undefined', () => {
     expect(typeof ns['vergelijkWoorden']).toBe('function');
-    const sleutel = ['cd .. && rm x', 'X'].join(SCHEIDER);
-    const oud = new Map<string, string[][]>([[sleutel, [['cd', 'rm'], ['cd']]]]);
-    const bevindingen = vergelijkWoorden(oud, new Map<string, string[][]>());
-    expect(bevindingen).toHaveLength(2);
-    expect(bevindingen).toContainEqual({ sleutel, woord: 'cd', oud: 1, nieuw: undefined });
-    expect(bevindingen).toContainEqual({ sleutel, woord: 'rm', oud: 1, nieuw: undefined });
+    const key = ['cd .. && rm x', 'X'].join(SEPARATOR);
+    const old = new Map<string, string[][]>([[key, [['cd', 'rm'], ['cd']]]]);
+    const findings = compareWords(old, new Map<string, string[][]>());
+    expect(findings).toHaveLength(2);
+    expect(findings).toContainEqual({ key, word: 'cd', old: 1, fresh: undefined });
+    expect(findings).toContainEqual({ key, word: 'rm', old: 1, fresh: undefined });
   });
 
   test('rolhek-leerpunten/AC-3: the maximum over the readings counts: another reading that still sees the word gives no finding', () => {
     expect(typeof ns['vergelijkWoorden']).toBe('function');
-    const sleutel = ['cd .. && cd ..', 'X'].join(SCHEIDER);
-    const oud = new Map<string, string[][]>([[sleutel, [['cd', 'cd'], ['cd']]]]);
-    const nieuw = new Map<string, string[][]>([[sleutel, [['cd'], ['cd', 'cd'], []]]]);
-    expect(vergelijkWoorden(oud, nieuw)).toStrictEqual([]);
+    const key = ['cd .. && cd ..', 'X'].join(SEPARATOR);
+    const old = new Map<string, string[][]>([[key, [['cd', 'cd'], ['cd']]]]);
+    const fresh = new Map<string, string[][]>([[key, [['cd'], ['cd', 'cd'], []]]]);
+    expect(compareWords(old, fresh)).toStrictEqual([]);
   });
 
   test('rolhek-leerpunten/AC-3: the current reader as old and as new gives no finding', () => {
     expect(typeof ns['vergelijkWoorden']).toBe('function');
-    const rijen = [
-      'cd .. && cd .. && printf x > lefthook.yml # c',
-      'echo ${x/ #/}; rm -rf .claude/hooks',
-      'true && ls',
-    ];
-    const oud = woorden(eersteWoorden, rijen);
-    expect(oud.size).toBe(rijen.length);
-    expect(vergelijkWoorden(oud, woorden(eersteWoorden, rijen))).toStrictEqual([]);
+    const rows = ['cd .. && cd .. && printf x > lefthook.yml # c', 'echo ${x/ #/}; rm -rf .claude/hooks', 'true && ls'];
+    const old = words(firstWords, rows);
+    expect(old.size).toBe(rows.length);
+    expect(compareWords(old, words(firstWords, rows))).toStrictEqual([]);
   });
 });

@@ -10,7 +10,7 @@ import { commit, git, removeFixtures, write } from '../support/github-route-fixt
 import { ghCalls, scriptEnv, scriptFixture, type Route, type ScriptFixture } from '../support/github-route-stub.ts';
 import { expectAbsent } from '../support/absence.ts';
 import { conceptOf } from '../../rails/hooks/lib/bilingual.mjs';
-import { leesOpgelost } from '../../scripts/kit/leerpunt-check.mjs';
+import { readResolved } from '../../scripts/kit/leerpunt-check.mjs';
 
 vi.setConfig({ testTimeout: 30_000 });
 afterEach(removeFixtures);
@@ -246,7 +246,7 @@ describe('issue:leerpunt close-resolved', () => {
       fixture.routes[key] = route;
       runLesson(fixture, ['close-resolved', '5', reference]);
       const comment = z.tuple([z.string(), z.object({ body: z.string() })]).parse(writes(fixture)[0]);
-      expect(leesOpgelost(comment[1].body)).toHaveLength(1);
+      expect(readResolved(comment[1].body)).toHaveLength(1);
     },
   );
 

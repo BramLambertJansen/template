@@ -28,7 +28,7 @@ interface Fixture {
 
 // Forms 1 to 5 of the rail lijstquery: one fixture per form (spec lijstpagina/AC-21). `declare` keeps the code free
 // of undefined names; the rails are purely syntactic.
-const lijstqueryFouten = [
+const listQueryErrors = [
   // Form 1: source #core/shared/cursor.ts (alias or relative path)
   "import { decodeCursor } from '#core/shared/cursor.ts'; export const a = decodeCursor;",
   "import { encodeCursor } from '#core/shared/cursor.ts'; export const a = encodeCursor;",
@@ -59,9 +59,9 @@ const lijstqueryFouten = [
 
 // The existing rail rails/import refuses in src/ every import() with a non-literal source, so also a template literal
 // without expressions: that fixture therefore also gives rails/import (in the scopes of lijstquery and beyond).
-const lijstqueryImportTemplate = 'const m = await import(`#core/shared/cursor.ts`); export const a = m;';
+const listQueryImportTemplate = 'const m = await import(`#core/shared/cursor.ts`); export const a = m;';
 
-const lijstqueryMag = [
+const listQueryAllowed = [
   "declare const name: string; export const a = name.replaceAll('_', ' ');",
   "declare const slug: string; export const a = slug.replace(/_/g, '-');",
   "import { pageQuery } from '#core/shared/cursor.ts'; export const a = pageQuery;",
@@ -668,32 +668,32 @@ const fixtures: Fixture[] = [
   // lijstquery (spec lijstpagina, Lijstquery-helpers, AC-21, lesson #662): a route uses decodeListCursor and
   // containsPattern from #core/api/route/list-query.ts and makes the cursor with search.encodeCursor; no own copy in
   // src/api outside tests.
-  ...lijstqueryFouten.map((code) => ({
+  ...listQueryErrors.map((code) => ({
     name: `lijstquery: ${code}`,
     file: 'src/api/routes/x.ts',
     code,
     rule: 'rails/lijstquery',
   })),
   {
-    name: `lijstquery: ${lijstqueryImportTemplate}`,
+    name: `lijstquery: ${listQueryImportTemplate}`,
     file: 'src/api/routes/x.ts',
-    code: lijstqueryImportTemplate,
+    code: listQueryImportTemplate,
     rule: 'rails/lijstquery',
     also: ['rails/import'],
   },
   ...['src/core/api/x.ts', 'src/api/routes/x.test.ts'].map((file) => ({
-    name: `lijstquery: outside the scope allowed (only rails/import): ${lijstqueryImportTemplate}`,
+    name: `lijstquery: outside the scope allowed (only rails/import): ${listQueryImportTemplate}`,
     file,
-    code: lijstqueryImportTemplate,
+    code: listQueryImportTemplate,
     rule: 'rails/import',
   })),
-  ...lijstqueryMag.map((code) => ({
+  ...listQueryAllowed.map((code) => ({
     name: `lijstquery: allowed: ${code}`,
     file: 'src/api/routes/x.ts',
     code,
     rule: null,
   })),
-  ...lijstqueryFouten.flatMap((code) =>
+  ...listQueryErrors.flatMap((code) =>
     ['src/core/api/x.ts', 'src/api/routes/x.test.ts'].map((file) => ({
       name: `lijstquery: outside the scope allowed: ${code}`,
       file,

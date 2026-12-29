@@ -6,7 +6,7 @@ import { afterEach, describe, expect, test } from 'vitest';
 import { answerCheck } from '../../rails/hooks/lib/signal-answers.mjs';
 import { FLOOR_OUTCOMES } from '../../scripts/kit/floor.mjs';
 import { countsOf } from '../../scripts/kit/guard-shrink.mjs';
-import { PADCORPUS } from '../hooks/rolhek-padcorpus.ts';
+import { PATH_CORPUS } from '../hooks/rolhek-padcorpus.ts';
 import { envWith } from '../support/env-pairs.ts';
 import { GIT_ENV } from '../support/git-env.ts';
 
@@ -450,7 +450,7 @@ describe('guard-shrink: on the real repo', () => {
     expect(sql.map((name) => [name, assertionsOf(`db/tests/${name}`)])).toStrictEqual(planned);
 
     const corpus = 'test/hooks/rolhek-padcorpus.ts';
-    expect(countsOf(read(corpus), corpus)?.rows).toBeGreaterThanOrEqual(PADCORPUS.length);
+    expect(countsOf(read(corpus), corpus)?.rows).toBeGreaterThanOrEqual(PATH_CORPUS.length);
 
     const registry = 'test/security/resources.ts';
     const lines = read(registry).split('\n');

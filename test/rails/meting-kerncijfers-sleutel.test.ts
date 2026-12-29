@@ -5,16 +5,16 @@ import { expect, test } from 'vitest';
 // meting-kerncijfers/AC-1: the key of a subagent call is `agent <type>`; never other input fields (prompt).
 const root = process.cwd();
 
-type SleutelFn = (tool: string, input: Record<string, unknown>, cwd: string) => string;
+type KeyFn = (tool: string, input: Record<string, unknown>, cwd: string) => string;
 
-async function laad(): Promise<SleutelFn> {
+async function load(): Promise<KeyFn> {
   const mod: unknown = await import(pathToFileURL(path.join(root, 'rails/hooks/lib/meting.mjs')).href);
   const fn: unknown =
     typeof mod === 'object' && mod !== null ? Object.entries(mod).find(([n]) => n === 'sleutel')?.[1] : undefined;
   if (typeof fn !== 'function') throw new Error('sleutel is missing');
   return (tool, input, cwd) => {
-    const uit: unknown = Reflect.apply(fn, undefined, [tool, input, cwd]);
-    return typeof uit === 'string' ? uit : '<no string>';
+    const out: unknown = Reflect.apply(fn, undefined, [tool, input, cwd]);
+    return typeof out === 'string' ? out : '<no string>';
   };
 }
 
@@ -25,9 +25,9 @@ test.each([
   ['Agent', 'a1', 'agent a1'],
   ['Agent', 'a'.repeat(64), `agent ${'a'.repeat(64)}`],
   ['Agent', 'a'.repeat(65), 'agent'],
-])('meting-kerncijfers/AC-1: %s with subagent_type %j gives %j', async (tool, type, verwacht) => {
-  const sleutel = await laad();
-  expect(sleutel(tool, { subagent_type: type }, root)).toBe(verwacht);
+])('meting-kerncijfers/AC-1: %s with subagent_type %j gives %j', async (tool, type, expected) => {
+  const key = await load();
+  expect(key(tool, { subagent_type: type }, root)).toBe(expected);
 });
 
 test.each<[string, Record<string, unknown>]>([
@@ -43,16 +43,16 @@ test.each<[string, Record<string, unknown>]>([
   ['newline', { subagent_type: 'reviewer\nrm -rf' }],
   ['underscore', { subagent_type: 'a_b' }],
   ['path', { subagent_type: '../etc' }],
-])('meting-kerncijfers/AC-1: invalid type (%s) gives bare `agent`', async (_naam, input) => {
-  const sleutel = await laad();
-  expect(sleutel('Agent', input, root)).toBe('agent');
+])('meting-kerncijfers/AC-1: invalid type (%s) gives bare `agent`', async (_name, input) => {
+  const key = await load();
+  expect(key('Agent', input, root)).toBe('agent');
 });
 
 test('meting-kerncijfers/AC-1: prompt and other fields never leak into the key', async () => {
-  const sleutel = await laad();
-  const geheim = 'SECRET-prompt-text';
-  const input = { subagent_type: 'reviewer', prompt: geheim, description: geheim, command: geheim, file_path: geheim };
-  expect(sleutel('Agent', input, root)).toBe('agent reviewer');
-  expect(sleutel('Task', { prompt: geheim, description: geheim }, root)).toBe('agent');
-  expect(sleutel('Agent', { subagent_type: geheim, prompt: geheim }, root)).toBe('agent');
+  const key = await load();
+  const secret = 'SECRET-prompt-text';
+  const input = { subagent_type: 'reviewer', prompt: secret, description: secret, command: secret, file_path: secret };
+  expect(key('Agent', input, root)).toBe('agent reviewer');
+  expect(key('Task', { prompt: secret, description: secret }, root)).toBe('agent');
+  expect(key('Agent', { subagent_type: secret, prompt: secret }, root)).toBe('agent');
 });

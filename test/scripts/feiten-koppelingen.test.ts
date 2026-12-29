@@ -3,8 +3,8 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterAll, describe, expect, test } from 'vitest';
-import { koppelingenOverzicht, toText } from '../../scripts/kit/feiten-tekst.mjs';
-import { VOLGORDE } from '../../scripts/kit/feiten-secties.mjs';
+import { integrationsOverview, toText } from '../../scripts/kit/feiten-tekst.mjs';
+import { ORDER } from '../../scripts/kit/feiten-secties.mjs';
 import {
   integrationTraitCatalog,
   registerIntegrations,
@@ -18,11 +18,11 @@ import {
 // The expected property lines come from the real catalogue in core, not from a copy.
 
 const REPO = path.join(import.meta.dirname, '../..');
-const KOP =
+const HEADING =
   '## koppelingen (register src/api/integrations/index.ts; ontbreekt = no building block: stop, skill new-integration)';
-const KENMERKEN = ['auth', 'direction', 'cadence', 'sensitivity', 'cost', 'source'];
+const TRAITS = ['auth', 'direction', 'cadence', 'sensitivity', 'cost', 'source'];
 
-function feiten(args: readonly string[], options: { env?: NodeJS.ProcessEnv; hook?: string } = {}) {
+function facts(args: readonly string[], options: { env?: NodeJS.ProcessEnv; hook?: string } = {}) {
   const prefix = options.hook === undefined ? [] : ['--import', options.hook];
   return spawnSync(process.execPath, [...prefix, 'scripts/kit/feiten.mjs', ...args], {
     cwd: REPO,
@@ -31,26 +31,26 @@ function feiten(args: readonly string[], options: { env?: NodeJS.ProcessEnv; hoo
   });
 }
 
-const gebouwd = (info: IntegrationTraitInfo): string[] =>
+const built = (info: IntegrationTraitInfo): string[] =>
   info.values.filter(({ built }) => built).map(({ value }) => value);
-const ontbreekt = (info: IntegrationTraitInfo): string[] =>
+const missing = (info: IntegrationTraitInfo): string[] =>
   info.values.filter(({ built }) => !built).map(({ value }) => value);
-const opsomming = (values: readonly string[]): string => (values.length === 0 ? '(none)' : values.join(', '));
+const enumeration = (values: readonly string[]): string => (values.length === 0 ? '(none)' : values.join(', '));
 
 // The property line from "Tekst" of the spec, derived from the catalogue.
-function kenmerkRegel(info: IntegrationTraitInfo): string {
-  const naam = `${info.trait}${info.list ? ' (list)' : ''}`;
-  return `- ${naam} · gebouwd: ${opsomming(gebouwd(info))} · ontbreekt: ${opsomming(ontbreekt(info))}`;
+function traitLine(info: IntegrationTraitInfo): string {
+  const name = `${info.trait}${info.list ? ' (list)' : ''}`;
+  return `- ${name} · gebouwd: ${enumeration(built(info))} · ontbreekt: ${enumeration(missing(info))}`;
 }
 
-function kenmerkJson(info: IntegrationTraitInfo) {
-  return { kenmerk: info.trait, lijst: info.list, gebouwd: gebouwd(info), ontbreekt: ontbreekt(info) };
+function traitJson(info: IntegrationTraitInfo) {
+  return { trait: info.trait, list: info.list, built: built(info), missing: missing(info) };
 }
 
 // The line of a registered integration from "Tekst" of the spec: list values with `|`.
-function koppelingRegel(def: IntegrationDef): string {
+function integrationLine(def: IntegrationDef): string {
   const { traits } = def;
-  const kenmerken = [
+  const traitList = [
     `auth=${traits.auth}`,
     `direction=${traits.direction.join('|')}`,
     `cadence=${traits.cadence.join('|')}`,
@@ -58,53 +58,53 @@ function koppelingRegel(def: IntegrationDef): string {
     `cost=${traits.cost}`,
     `source=${traits.source}`,
   ].join(' ');
-  return `- ${def.name} · hosts: ${def.hosts.join(', ')} · ${kenmerken}`;
+  return `- ${def.name} · hosts: ${def.hosts.join(', ')} · ${traitList}`;
 }
 
 // The lines under the heading: a section as feiten.mjs shows it, without the heading line.
-function regelsOnderKop(inhoud: unknown): string[] {
-  return toText([{ naam: 'koppelingen', inhoud }])
+function linesUnderHeading(content: unknown): string[] {
+  return toText([{ name: 'koppelingen', content }])
     .split('\n')
     .slice(1);
 }
 
-const catalogus = integrationTraitCatalog();
+const catalogue = integrationTraitCatalog();
 
 describe('koppeling-agentlaag/AC-1: feiten.mjs koppelingen on the empty template registry', () => {
   test('koppeling-agentlaag/AC-1: exit 0, the heading from "Tekst", (none) under geregistreerd: and six property lines from the catalog', () => {
-    const r = feiten(['koppelingen']);
+    const r = facts(['koppelingen']);
 
     expect(r.status).toBe(0);
     expect(r.stdout.trimEnd().split('\n')).toStrictEqual([
-      KOP,
+      HEADING,
       'geregistreerd:',
       '(none)',
       'kenmerken:',
-      ...catalogus.map(kenmerkRegel),
+      ...catalogue.map(traitLine),
     ]);
   });
 
   test('koppeling-agentlaag/AC-1: the six property lines in the order auth, direction, cadence, sensitivity, cost, source', () => {
-    const r = feiten(['koppelingen']);
-    const regels = r.stdout.split('\n').filter((regel) => / · gebouwd: /.test(regel));
+    const r = facts(['koppelingen']);
+    const lines = r.stdout.split('\n').filter((line) => / · gebouwd: /.test(line));
 
-    expect(regels.map((regel) => /^- (\w+)/.exec(regel)?.[1])).toStrictEqual(KENMERKEN);
+    expect(lines.map((line) => /^- (\w+)/.exec(line)?.[1])).toStrictEqual(TRAITS);
     // A property without a missing value shows `ontbreekt: (geen)`.
-    for (const info of catalogus.filter((item) => ontbreekt(item).length === 0)) {
-      expect(regels).toContain(kenmerkRegel(info));
-      expect(kenmerkRegel(info)).toMatch(/ontbreekt: \(none\)$/);
+    for (const info of catalogue.filter((item) => missing(item).length === 0)) {
+      expect(lines).toContain(traitLine(info));
+      expect(traitLine(info)).toMatch(/ontbreekt: \(none\)$/);
     }
   });
 
   test('koppeling-agentlaag/AC-1: --json gives the same data', () => {
-    const r = feiten(['koppelingen', '--json']);
+    const r = facts(['koppelingen', '--json']);
 
     expect(r.status).toBe(0);
     expect(JSON.parse(r.stdout)).toStrictEqual({
       koppelingen: {
         register: 'src/api/integrations/index.ts',
-        geregistreerd: [],
-        kenmerken: catalogus.map(kenmerkJson),
+        registered: [],
+        traits: catalogue.map(traitJson),
       },
     });
   });
@@ -140,27 +140,27 @@ describe('koppeling-agentlaag/AC-2: koppelingenOverzicht with the fixture regist
   ]);
 
   test('koppeling-agentlaag/AC-2: per integration in registry order the line with hosts and all six properties', () => {
-    const overzicht = koppelingenOverzicht(fixture.defs, catalogus);
+    const overview = integrationsOverview(fixture.defs, catalogue);
 
-    expect(regelsOnderKop(overzicht.inhoud)).toStrictEqual([
+    expect(linesUnderHeading(overview.content)).toStrictEqual([
       'geregistreerd:',
       '- south-source · hosts: 127.0.0.1 · auth=none direction=read cadence=on-demand sensitivity=normal cost=free source=partner',
       '- north-source · hosts: 127.0.0.1, localhost · auth=app-key direction=read cadence=on-demand sensitivity=money cost=paid source=shared',
       'kenmerken:',
-      ...catalogus.map(kenmerkRegel),
+      ...catalogue.map(traitLine),
     ]);
   });
 
   test('koppeling-agentlaag/AC-2: the same values in JSON', () => {
-    const overzicht = koppelingenOverzicht(fixture.defs, catalogus);
+    const overview = integrationsOverview(fixture.defs, catalogue);
 
-    expect(overzicht.json).toStrictEqual({
+    expect(overview.json).toStrictEqual({
       register: 'src/api/integrations/index.ts',
-      geregistreerd: [
+      registered: [
         {
-          naam: 'south-source',
+          name: 'south-source',
           hosts: ['127.0.0.1'],
-          kenmerken: {
+          traits: {
             auth: 'none',
             direction: ['read'],
             cadence: ['on-demand'],
@@ -170,9 +170,9 @@ describe('koppeling-agentlaag/AC-2: koppelingenOverzicht with the fixture regist
           },
         },
         {
-          naam: 'north-source',
+          name: 'north-source',
           hosts: ['127.0.0.1', 'localhost'],
-          kenmerken: {
+          traits: {
             auth: 'app-key',
             direction: ['read'],
             cadence: ['on-demand'],
@@ -182,7 +182,7 @@ describe('koppeling-agentlaag/AC-2: koppelingenOverzicht with the fixture regist
           },
         },
       ],
-      kenmerken: catalogus.map(kenmerkJson),
+      traits: catalogue.map(traitJson),
     });
   });
 
@@ -201,16 +201,16 @@ describe('koppeling-agentlaag/AC-2: koppelingenOverzicht with the fixture regist
         source: 'app',
       },
     };
-    const regels = regelsOnderKop(koppelingenOverzicht([def], catalogus).inhoud);
+    const lines = linesUnderHeading(integrationsOverview([def], catalogue).content);
 
-    expect(regels).toContain(koppelingRegel(def));
-    expect(koppelingRegel(def)).toContain('direction=read|write cadence=on-demand|periodic');
+    expect(lines).toContain(integrationLine(def));
+    expect(integrationLine(def)).toContain('direction=read|write cadence=on-demand|periodic');
   });
 
   test('koppeling-agentlaag/AC-2: an empty registry gives (none) under geregistreerd:', () => {
-    const regels = regelsOnderKop(koppelingenOverzicht([], catalogus).inhoud);
+    const lines = linesUnderHeading(integrationsOverview([], catalogue).content);
 
-    expect(regels.slice(0, 3)).toStrictEqual(['geregistreerd:', '(none)', 'kenmerken:']);
+    expect(lines.slice(0, 3)).toStrictEqual(['geregistreerd:', '(none)', 'kenmerken:']);
   });
 });
 
@@ -237,11 +237,11 @@ registerHooks({ resolve(specifier, context, nextResolve) {
     rmSync(dir, { recursive: true, force: true });
   });
 
-  const ZONDER = new Set(['DATABASE_URL', 'AUTH_SECRET', 'APP_ENV']);
-  const env: NodeJS.ProcessEnv = Object.fromEntries(Object.entries(process.env).filter(([key]) => !ZONDER.has(key)));
+  const WITHOUT = new Set(['DATABASE_URL', 'AUTH_SECRET', 'APP_ENV']);
+  const env: NodeJS.ProcessEnv = Object.fromEntries(Object.entries(process.env).filter(([key]) => !WITHOUT.has(key)));
 
   test('koppeling-agentlaag/AC-5: feiten.mjs koppelingen --json gives exit 0 with the section', () => {
-    const r = feiten(['koppelingen', '--json'], { env, hook });
+    const r = facts(['koppelingen', '--json'], { env, hook });
 
     expect(r.stderr).not.toContain('BLOCKED_IMPORT');
     expect(r.status).toBe(0);
@@ -266,32 +266,32 @@ registerHooks({ resolve(specifier, context, nextResolve) {
 
 describe('koppeling-agentlaag/AC-6: place in the order and in the choice list', () => {
   test('koppeling-agentlaag/AC-6: feiten.mjs without a section shows ## koppelingen right after ## foutcodes', () => {
-    const r = feiten([]);
-    const koppen = [...r.stdout.matchAll(/^## (\S+)/gm)].map((match) => match[1]);
+    const r = facts([]);
+    const headings = [...r.stdout.matchAll(/^## (\S+)/gm)].map((match) => match[1]);
 
     expect(r.status).toBe(0);
-    expect(koppen).toContain('koppelingen');
-    expect(koppen.indexOf('koppelingen')).toBe(koppen.indexOf('foutcodes') + 1);
+    expect(headings).toContain('koppelingen');
+    expect(headings.indexOf('koppelingen')).toBe(headings.indexOf('foutcodes') + 1);
   });
 
   test('koppeling-agentlaag/AC-6: VOLGORDE puts koppelingen right after foutcodes', () => {
-    expect(VOLGORDE.indexOf('koppelingen')).toBe(VOLGORDE.indexOf('foutcodes') + 1);
+    expect(ORDER.indexOf('koppelingen')).toBe(ORDER.indexOf('foutcodes') + 1);
   });
 
   test('koppeling-agentlaag/AC-6: an unknown section names koppelingen in the choice list', () => {
-    const r = feiten(['unknown']);
-    const keuzelijst = /Choose from: (.+)$/m.exec(r.stderr)?.[1] ?? '';
+    const r = facts(['unknown']);
+    const choiceList = /Choose from: (.+)$/m.exec(r.stderr)?.[1] ?? '';
 
     expect(r.status).toBe(2);
-    expect(keuzelijst.split(', ')).toContain('koppelingen');
+    expect(choiceList.split(', ')).toContain('koppelingen');
   });
 
   test('koppeling-agentlaag/AC-6: the usage line of feiten.mjs names koppelingen', () => {
-    const bron = readFileSync(path.join(REPO, 'scripts/kit/feiten.mjs'), 'utf8');
+    const source = readFileSync(path.join(REPO, 'scripts/kit/feiten.mjs'), 'utf8');
     // CHANGED (english-conversion-comments/AC-14): the usage comment of feiten.mjs is translated, so the matcher keys on
     // the English word `Usage:` (D11).
-    const gebruik = /^\/\/ Usage: node scripts\/kit\/feiten\.mjs \[([^\]]+)\]/m.exec(bron)?.[1] ?? '';
+    const usage = /^\/\/ Usage: node scripts\/kit\/feiten\.mjs \[([^\]]+)\]/m.exec(source)?.[1] ?? '';
 
-    expect(gebruik.split('|')).toContain('koppelingen');
+    expect(usage.split('|')).toContain('koppelingen');
   });
 });

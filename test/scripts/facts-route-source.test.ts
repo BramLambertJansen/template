@@ -1,7 +1,7 @@
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 import { beforeAll, describe, expect, test } from 'vitest';
-import { bronVan } from '../../scripts/kit/feiten-secties.mjs';
+import { sourceOf } from '../../scripts/kit/feiten-secties.mjs';
 import { accountContracts } from '../../src/shared/account.ts';
 
 // Spec account-module, "Facts script": the handler folder follows from the routes that the module has.
@@ -66,10 +66,10 @@ describe('feiten.mjs routes', () => {
     const none = { account: accountContracts, handled: new Set<object>() };
     const every = { account: accountContracts, handled: new Set<object>(accountContracts.all) };
 
-    expect(accountContracts.all.map((contract) => bronVan(contract, every))).toStrictEqual(
+    expect(accountContracts.all.map((contract) => sourceOf(contract, every))).toStrictEqual(
       accountContracts.all.map(() => source(IN_CORE)),
     );
-    expect(accountContracts.all.map((contract) => bronVan(contract, none))).toStrictEqual(
+    expect(accountContracts.all.map((contract) => sourceOf(contract, none))).toStrictEqual(
       accountContracts.all.map(() => source(IN_APP)),
     );
   });

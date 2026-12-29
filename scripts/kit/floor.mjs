@@ -99,7 +99,7 @@ export function floorShape(value) {
  * land-own-skills/AC-16), and the attack corpora, the security registry, the security exceptions of an app and the kit table list that security.sql runs, which are no test files and
  * so cannot stand in the list (agent-samenvoegen/AC-14).
  */
-export const VLOER_EIGEN = Object.freeze([
+export const FLOOR_OWN = Object.freeze([
   '.kit/floor.json',
   'scripts/kit/floor.mjs',
   'scripts/kit/floor-tests.mjs',
@@ -118,14 +118,14 @@ export const VLOER_EIGEN = Object.freeze([
 ]);
 
 /** The git hook files: hard refusals of the landing script (agent-samenvoegen/AC-14). @type {ReadonlySet<string>} */
-export const KERN_BESTANDEN = new Set(['lefthook.yml', 'lefthook-local.yml']);
+export const CORE_FILES = new Set(['lefthook.yml', 'lefthook-local.yml']);
 
-/** The files the floor list protects, with the floor files themselves; throws on an invalid list. @param {unknown} lijst */
-export function vloerBestanden(lijst) {
-  if (!isObject(lijst) || !isObject(lijst['outcomes']) || floorShape(lijst).length > 0)
+/** The files the floor list protects, with the floor files themselves; throws on an invalid list. @param {unknown} list */
+export function floorFiles(list) {
+  if (!isObject(list) || !isObject(list['outcomes']) || floorShape(list).length > 0)
     throw new Error('floor list unreadable');
-  const named = Object.values(lijst['outcomes']).flatMap((entries) =>
+  const named = Object.values(list['outcomes']).flatMap((entries) =>
     Array.isArray(entries) ? entries.flatMap((entry) => (isObject(entry) ? [String(entry['file'])] : [])) : [],
   );
-  return new Set([...VLOER_EIGEN, ...named]);
+  return new Set([...FLOOR_OWN, ...named]);
 }

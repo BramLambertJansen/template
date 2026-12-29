@@ -47,8 +47,8 @@ afterAll(async () => {
 function kit(plannerBeheer: boolean) {
   const register = defineRoles({
     planner: { beheer: plannerBeheer },
-    eigenaar: { beheer: true },
-    toezicht: { beheer: true },
+    owner: { beheer: true },
+    supervisor: { beheer: true },
   });
   const permissions = definePermissions(
     register,
@@ -142,12 +142,12 @@ describe('routes with a role register of the app', () => {
   });
 
   test('rollenregister/AC-2: an admin role without the permission (toezicht with mfa) is FORBIDDEN on accounts:read and accounts:manage', async () => {
-    const toezicht = await db.asUser('toezicht');
+    const supervisor = await db.asUser('toezicht');
 
     expect([
-      await call(toezicht, PATHS['me:read']),
-      await call(toezicht, PATHS['accounts:read']),
-      await call(toezicht, PATHS['accounts:manage']),
+      await call(supervisor, PATHS['me:read']),
+      await call(supervisor, PATHS['accounts:read']),
+      await call(supervisor, PATHS['accounts:manage']),
     ]).toStrictEqual([
       [200, 'OK'],
       [403, 'FORBIDDEN'],
@@ -156,13 +156,13 @@ describe('routes with a role register of the app', () => {
   });
 
   test('rollenregister/AC-2: eigenaar with mfa (the default strength for an admin role): accounts:read and accounts:manage succeed, me:read is FORBIDDEN', async () => {
-    const eigenaar = await db.asUser('eigenaar');
+    const owner = await db.asUser('eigenaar');
 
-    expect(eigenaar.actor.sessionStrength).toBe('mfa');
+    expect(owner.actor.sessionStrength).toBe('mfa');
     expect([
-      await call(eigenaar, PATHS['accounts:read']),
-      await call(eigenaar, PATHS['accounts:manage']),
-      await call(eigenaar, PATHS['me:read']),
+      await call(owner, PATHS['accounts:read']),
+      await call(owner, PATHS['accounts:manage']),
+      await call(owner, PATHS['me:read']),
     ]).toStrictEqual([
       [200, 'OK'],
       [200, 'OK'],
@@ -177,13 +177,13 @@ describe('routes with a role register of the app', () => {
   });
 
   test('rollenregister/AC-3: eigenaar with a password session: every allowed route is 403 MFA_REQUIRED, app.use too', async () => {
-    const eigenaar = await db.asUser('eigenaar', { sessionStrength: 'password' });
+    const owner = await db.asUser('eigenaar', { sessionStrength: 'password' });
 
     expect([
-      await call(eigenaar, PATHS['app.use']),
-      await call(eigenaar, PATHS['accounts:read']),
-      await call(eigenaar, PATHS['accounts:manage']),
-      await call(eigenaar, PATHS['me:read']),
+      await call(owner, PATHS['app.use']),
+      await call(owner, PATHS['accounts:read']),
+      await call(owner, PATHS['accounts:manage']),
+      await call(owner, PATHS['me:read']),
     ]).toStrictEqual([
       [403, 'MFA_REQUIRED'],
       [403, 'MFA_REQUIRED'],
@@ -250,12 +250,12 @@ describe('the admin flag changes along with the register', () => {
   test('rollenregister/AC-16: if eigenaar stops being an admin role, an mfa session keeps only the permissions of the role and the database refuses account management', async () => {
     await migrator.query("select app.register_role('eigenaar', false)");
     try {
-      const eigenaar = await db.asUser('eigenaar', { sessionStrength: 'mfa' });
+      const owner = await db.asUser('eigenaar', { sessionStrength: 'mfa' });
       // One after the other, not at the same time: the test kit has one connection, and a refused call next to a running query
       // makes that query end up in an aborted transaction.
-      expect(await isMfaAdmin(eigenaar)).toBe(false);
-      const assign = db.withUser(eigenaar.actor, async (tx) => {
-        await tx.execute(sql`select app.assign_role(${eigenaar.actor.userId}, 'user')`);
+      expect(await isMfaAdmin(owner)).toBe(false);
+      const assign = db.withUser(owner.actor, async (tx) => {
+        await tx.execute(sql`select app.assign_role(${owner.actor.userId}, 'user')`);
       });
       await expect(assign).rejects.toMatchObject({ code: 'FORBIDDEN' });
     } finally {

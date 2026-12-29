@@ -20,28 +20,28 @@ function git(cwd: string, ...args: string[]) {
   expect(r.status, r.stderr).toBe(0);
 }
 
-function schrijf(dir: string, bestanden: Record<string, string>) {
-  for (const [pad, inhoud] of Object.entries(bestanden)) {
-    mkdirSync(path.dirname(path.join(dir, pad)), { recursive: true });
-    writeFileSync(path.join(dir, pad), inhoud);
+function write(dir: string, files: Record<string, string>) {
+  for (const [filePath, content] of Object.entries(files)) {
+    mkdirSync(path.dirname(path.join(dir, filePath)), { recursive: true });
+    writeFileSync(path.join(dir, filePath), content);
   }
 }
 
 /** A repo with `basis` committed as origin/main and `nu` then in the worktree (added, not committed). */
-function repo(basis: Record<string, string>, nu: Record<string, string> = {}): string {
+function repo(base: Record<string, string>, now: Record<string, string> = {}): string {
   const dir = mkdtempSync(path.join(tmpdir(), 'app-agentregels-leespad-'));
   dirs.push(dir);
   git(dir, 'init', '-q');
-  schrijf(dir, { 'package.json': '{}\n', ...basis });
+  write(dir, { 'package.json': '{}\n', ...base });
   git(dir, 'add', '-A');
   git(dir, 'commit', '-qm', 'base');
   git(dir, 'update-ref', 'refs/remotes/origin/main', 'HEAD');
-  schrijf(dir, nu);
+  write(dir, now);
   git(dir, 'add', '-A');
   return dir;
 }
 
-function leespad(cwd: string, args: string[] = []) {
+function readPath(cwd: string, args: string[] = []) {
   const r = spawnSync(process.execPath, [path.join(root, 'scripts/kit/leespad.mjs'), ...args], {
     cwd,
     encoding: 'utf8',
@@ -51,118 +51,118 @@ function leespad(cwd: string, args: string[] = []) {
   return { status: r.status, stdout: r.stdout, stderr: r.stderr };
 }
 
-const regels = (n: number) => 'r\n'.repeat(n);
+const lines = (n: number) => 'r\n'.repeat(n);
 
-function veld(x: unknown, ...namen: string[]): unknown {
-  for (const n of namen) x = typeof x === 'object' && x !== null ? new Map(Object.entries(x)).get(n) : undefined;
+function field(x: unknown, ...names: string[]): unknown {
+  for (const n of names) x = typeof x === 'object' && x !== null ? new Map(Object.entries(x)).get(n) : undefined;
   return x;
 }
 
 /** The bytes of files per scenario, from `pnpm leespad --json` in `dir`. */
 function bytes(dir: string): Record<string, unknown> {
-  const r = leespad(dir, ['--json']);
+  const r = readPath(dir, ['--json']);
   expect(r.status, r.stderr).toBe(0);
   const data: unknown = JSON.parse(r.stdout);
   return Object.fromEntries(
-    ['nieuwe-feature', 'lichte-fix', 'review'].map((naam) => [naam, veld(data, 'scenarios', naam, 'bytes')]),
+    ['nieuwe-feature', 'lichte-fix', 'review'].map((name) => [name, field(data, 'scenarios', name, 'bytes')]),
   );
 }
 
 /** The lines of a Markdown text outside a code block (``` or ~~~). */
-function buitenCodeblok(tekst: string): string[] {
-  let hek = '';
-  return tekst.split('\n').filter((regel) => {
-    const open = /^ {0,3}(`{3,}|~{3,})/.exec(regel)?.[1] ?? '';
-    if (hek === '') {
-      hek = open;
+function outsideCodeBlock(text: string): string[] {
+  let fence = '';
+  return text.split('\n').filter((line) => {
+    const open = /^ {0,3}(`{3,}|~{3,})/.exec(line)?.[1] ?? '';
+    if (fence === '') {
+      fence = open;
       return open === '';
     }
-    if (open.startsWith(hek) && open[0] === hek[0]) hek = '';
+    if (open.startsWith(fence) && open[0] === fence[0]) fence = '';
     return false;
   });
 }
 
 describe('app-agentregels/AC-5 CLAUDE.md imports docs/app.md', () => {
   test('app-agentregels/AC-5: CLAUDE.md has the line @docs/app.md outside a code block, right below @AGENTS.md', () => {
-    const buiten = buitenCodeblok(readFileSync(path.join(root, 'CLAUDE.md'), 'utf8'));
+    const outside = outsideCodeBlock(readFileSync(path.join(root, 'CLAUDE.md'), 'utf8'));
 
-    expect(buiten).toContain('@docs/app.md');
-    expect(buiten[buiten.indexOf('@AGENTS.md') + 1]).toBe('@docs/app.md');
+    expect(outside).toContain('@docs/app.md');
+    expect(outside[outside.indexOf('@AGENTS.md') + 1]).toBe('@docs/app.md');
   });
 });
 
 describe('app-agentregels/AC-5 leespad counts docs/app.md along', { timeout: 60_000 }, () => {
   test('app-agentregels/AC-5: SCENARIOS names docs/app.md in every scenario with CLAUDE.md and in no other', () => {
-    const metClaude = Object.entries(SCENARIOS).filter(([, paden]) => paden.includes('CLAUDE.md'));
-    const metApp = Object.entries(SCENARIOS).filter(([, paden]) => paden.includes('docs/app.md'));
+    const withClaude = Object.entries(SCENARIOS).filter(([, paths]) => paths.includes('CLAUDE.md'));
+    const withApp = Object.entries(SCENARIOS).filter(([, paths]) => paths.includes('docs/app.md'));
 
-    expect(metClaude.map(([naam]) => naam)).toStrictEqual(['nieuwe-feature', 'lichte-fix']);
-    expect(metApp.map(([naam]) => naam)).toStrictEqual(['nieuwe-feature', 'lichte-fix']);
+    expect(withClaude.map(([name]) => name)).toStrictEqual(['nieuwe-feature', 'lichte-fix']);
+    expect(withApp.map(([name]) => name)).toStrictEqual(['nieuwe-feature', 'lichte-fix']);
   });
 
   test('app-agentregels/AC-5: the CLI counts the bytes of docs/app.md in nieuwe-feature and lichte-fix and not in review', () => {
-    const basis = { 'AGENTS.md': 'a'.repeat(100), 'CLAUDE.md': 'c'.repeat(10), 'docs/dod.md': 'd'.repeat(30) };
+    const base = { 'AGENTS.md': 'a'.repeat(100), 'CLAUDE.md': 'c'.repeat(10), 'docs/dod.md': 'd'.repeat(30) };
     // é counts two bytes: 1 + 2 + 1 = 4 characters, 5 bytes per line.
     const app = 'aé\n\n'.repeat(7);
 
-    const zonder = bytes(repo(basis));
-    const met = bytes(repo({ ...basis, 'docs/app.md': app }));
+    const without = bytes(repo(base));
+    const withIt = bytes(repo({ ...base, 'docs/app.md': app }));
 
-    expect(zonder).toStrictEqual({ 'nieuwe-feature': 140, 'lichte-fix': 110, review: 30 });
-    expect(met).toStrictEqual({ 'nieuwe-feature': 140 + 35, 'lichte-fix': 110 + 35, review: 30 });
+    expect(without).toStrictEqual({ 'nieuwe-feature': 140, 'lichte-fix': 110, review: 30 });
+    expect(withIt).toStrictEqual({ 'nieuwe-feature': 140 + 35, 'lichte-fix': 110 + 35, review: 30 });
   });
 
   test('app-agentregels/AC-5: without docs/app.md it is in ontbreekt of the two scenarios, not of review', () => {
-    const r = leespad(repo({ 'AGENTS.md': 'a' }), ['--json']);
+    const r = readPath(repo({ 'AGENTS.md': 'a' }), ['--json']);
     expect(r.status, r.stderr).toBe(0);
     const data: unknown = JSON.parse(r.stdout);
 
-    expect(veld(data, 'scenarios', 'nieuwe-feature', 'ontbreekt')).toContain('docs/app.md');
-    expect(veld(data, 'scenarios', 'lichte-fix', 'ontbreekt')).toContain('docs/app.md');
-    expect(veld(data, 'scenarios', 'review', 'ontbreekt')).not.toContain('docs/app.md');
+    expect(field(data, 'scenarios', 'nieuwe-feature', 'ontbreekt')).toContain('docs/app.md');
+    expect(field(data, 'scenarios', 'lichte-fix', 'ontbreekt')).toContain('docs/app.md');
+    expect(field(data, 'scenarios', 'review', 'ontbreekt')).not.toContain('docs/app.md');
   });
 });
 
 describe('app-agentregels/AC-5 the kind app: 60 lines, only a notice', { timeout: 60_000 }, () => {
   test.each([
-    ['a base of 60 lines', { 'docs/app.md': regels(60) }],
-    ['a base of 3 lines (the stub)', { 'docs/app.md': regels(3) }],
+    ['a base of 60 lines', { 'docs/app.md': lines(60) }],
+    ['a base of 3 lines (the stub)', { 'docs/app.md': lines(3) }],
     ['a base without the file', {}],
-  ])('app-agentregels/AC-5: 61 lines against %s gives the notice and exit 0', (_naam, basis) => {
-    const r = leespad(repo(basis, { 'docs/app.md': regels(61) }));
+  ])('app-agentregels/AC-5: 61 lines against %s gives the notice and exit 0', (_name, base) => {
+    const r = readPath(repo(base, { 'docs/app.md': lines(61) }));
 
     expect(r.status, r.stderr).toBe(0);
     expect(r.stdout.split('\n')).toContain(LET_OP);
   });
 
   test('app-agentregels/AC-5: 60 lines does not give the notice', () => {
-    const r = leespad(repo({ 'docs/app.md': regels(3) }, { 'docs/app.md': regels(60) }));
+    const r = readPath(repo({ 'docs/app.md': lines(3) }, { 'docs/app.md': lines(60) }));
 
     expect(r.status, r.stderr).toBe(0);
-    expect(r.stdout.split('\n').filter((regel) => regel.startsWith('let op: app'))).toStrictEqual([]);
+    expect(r.stdout.split('\n').filter((line) => line.startsWith('let op: app'))).toStrictEqual([]);
     // The metric itself is there: the kind exists, with its target value.
     expect(r.stdout.split('\n')).toContain('app: 1, target value 60 regels');
   });
 
   test('app-agentregels/AC-5: --json gives the kind app with target value 60 lines and the number above it', () => {
-    const r = leespad(repo({}, { 'docs/app.md': regels(61) }), ['--json']);
+    const r = readPath(repo({}, { 'docs/app.md': lines(61) }), ['--json']);
     expect(r.status, r.stderr).toBe(0);
     const data: unknown = JSON.parse(r.stdout);
 
-    expect(veld(data, 'metingen', 'app')).toStrictEqual({
-      streefwaarde: 60,
-      eenheid: 'regels',
-      aantal: 1,
-      boven: 1,
-      grootste: [{ naam: 'docs/app.md', waarde: 61 }],
+    expect(field(data, 'metingen', 'app')).toStrictEqual({
+      aimValue: 60,
+      unit: 'regels',
+      count: 1,
+      above: 1,
+      largest: [{ name: 'docs/app.md', value: 61 }],
     });
-    expect(veld(data, 'letOp')).toStrictEqual([LET_OP]);
+    expect(field(data, 'letOp')).toStrictEqual([LET_OP]);
   });
 
   test('app-agentregels/AC-5: only docs/app.md counts as kind app, no other file with that name', () => {
-    const r = leespad(repo({}, { 'docs/operations/app.md': regels(61), 'docs/app.md.bak': regels(61) }), ['--json']);
+    const r = readPath(repo({}, { 'docs/operations/app.md': lines(61), 'docs/app.md.bak': lines(61) }), ['--json']);
     expect(r.status, r.stderr).toBe(0);
 
-    expect(veld(JSON.parse(r.stdout), 'metingen', 'app', 'aantal')).toBe(0);
+    expect(field(JSON.parse(r.stdout), 'metingen', 'app', 'aantal')).toBe(0);
   });
 });

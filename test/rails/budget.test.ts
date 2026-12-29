@@ -3,7 +3,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, 
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterAll, assert, describe, expect, test } from 'vitest';
-import { snelleGates } from '../../scripts/kit/gate-fast.mjs';
+import { fastGates } from '../../scripts/kit/gate-fast.mjs';
 import { gates } from '../../scripts/kit/gates.mjs';
 import { expectAbsent } from '../support/absence';
 import {
@@ -34,9 +34,9 @@ test('frontmatterValue reads only the frontmatter', () => {
 // floor-gate/AC-6: the fast gate without a CI step of its own; the floor exemption is at the end of this file.
 const ROOT = path.join(import.meta.dirname, '../..');
 const SCRIPT = path.join(ROOT, 'scripts/kit/budget.mjs');
-const tijdelijk: string[] = [];
+const temporary: string[] = [];
 afterAll(() => {
-  for (const dir of tijdelijk) rmSync(dir, { recursive: true, force: true });
+  for (const dir of temporary) rmSync(dir, { recursive: true, force: true });
 });
 
 function git(root: string, ...args: string[]): void {
@@ -47,9 +47,9 @@ function git(root: string, ...args: string[]): void {
   expect(r.status, `git ${args.join(' ')}: ${r.stderr}`).toBe(0);
 }
 
-function schrijf(root: string, pad: string, tekst: string): void {
-  mkdirSync(path.dirname(path.join(root, pad)), { recursive: true });
-  writeFileSync(path.join(root, pad), tekst);
+function write(root: string, filePath: string, text: string): void {
+  mkdirSync(path.dirname(path.join(root, filePath)), { recursive: true });
+  writeFileSync(path.join(root, filePath), text);
 }
 
 const floorList = (files: string[]) =>
@@ -70,8 +70,8 @@ const floorList = (files: string[]) =>
 
 describe('floor-gate/AC-6: registry and CI', () => {
   test('floor-gate/AC-6: check:budget is a fast gate and gate:fast runs it', () => {
-    expect(gates.find((g) => g.script === 'check:budget')?.snel).toBe(true);
-    expect(snelleGates()).toContain('check:budget');
+    expect(gates.find((g) => g.script === 'check:budget')?.fast).toBe(true);
+    expect(fastGates()).toContain('check:budget');
   });
 
   test('floor-gate/AC-6: ci.yml has no separate check:budget step any more', () => {
@@ -142,7 +142,7 @@ type Files = Record<string, string | null>;
 function put(root: string, files: Files): void {
   for (const [file, content] of Object.entries(files)) {
     if (content === null) rmSync(path.join(root, file));
-    else schrijf(root, file, content);
+    else write(root, file, content);
   }
 }
 
@@ -154,7 +154,7 @@ function commitAll(root: string, message: string): void {
 /** `main` and `origin/main` at one commit on top of an empty first commit, with branch `work` checked out. */
 function fresh(base: Files = {}): string {
   const root = mkdtempSync(path.join(tmpdir(), 'budget-pr-'));
-  tijdelijk.push(root);
+  temporary.push(root);
   git(root, 'init', '-q', '-b', 'main');
   git(root, 'commit', '-q', '--allow-empty', '-m', 'first');
   const files = Object.entries({ ...BASE_FILES, ...base }).filter(([, content]) => content !== null);
@@ -350,7 +350,7 @@ describe('budget-per-pr/AC-2: the two sides of a repository', () => {
 
   test('budget-per-pr/AC-2: an untracked file does not count until it is added', () => {
     const root = pr({ 'docs/new.md': 'a\n' });
-    schrijf(root, 'scripts/new.mjs', text(10));
+    write(root, 'scripts/new.mjs', text(10));
     expectGreenWithoutGrowth(onPr(root));
     git(root, 'add', 'scripts/new.mjs');
     expectRed(onPr(root), growthLine(10, 1));
@@ -358,20 +358,20 @@ describe('budget-per-pr/AC-2: the two sides of a repository', () => {
 
   test('budget-per-pr/AC-2: an uncommitted change on a fresh branch is seen', () => {
     const root = fresh();
-    schrijf(root, TOOL, text(45));
+    write(root, TOOL, text(45));
     expectRed(onPr(root), growthLine(15, 0));
   });
 
   test('budget-per-pr/AC-2: the head size is that of the working tree, not of the index', () => {
     const root = pr({ [TOOL]: text(35) });
-    schrijf(root, TOOL, text(50));
+    write(root, TOOL, text(50));
     expectRed(onPr(root), growthLine(20, 0));
   });
 
   test('budget-per-pr/AC-2: a tracked file that is gone from disk counts as deleted', () => {
     const root = fresh();
     rmSync(path.join(root, TOOL));
-    schrijf(root, 'scripts/new.mjs', text(10));
+    write(root, 'scripts/new.mjs', text(10));
     git(root, 'add', 'scripts/new.mjs');
     expectGreenWithoutGrowth(onPr(root));
     expect(value(() => factoryGrowth(root, 'worktree'))?.growth).toMatchObject({ bytes: -20, files: 0 });
@@ -379,7 +379,7 @@ describe('budget-per-pr/AC-2: the two sides of a repository', () => {
 
   test('budget-per-pr/AC-2: commit compares HEAD, worktree compares the index with the working tree', () => {
     const root = pr({ [TOOL]: text(40) });
-    schrijf(root, 'scripts/staged.mjs', text(100));
+    write(root, 'scripts/staged.mjs', text(100));
     git(root, 'add', 'scripts/staged.mjs');
     expect(value(() => factoryGrowth(root, 'commit'))?.growth).toMatchObject({ bytes: 10, files: 0 });
     expect(value(() => factoryGrowth(root, 'worktree'))?.growth).toMatchObject({ bytes: 110, files: 1 });
@@ -388,7 +388,7 @@ describe('budget-per-pr/AC-2: the two sides of a repository', () => {
   test('budget-per-pr/AC-2: what main gained after the branch point is no part of the comparison', () => {
     const root = pr({ [TOOL]: text(40) });
     git(root, 'switch', '-q', 'main');
-    schrijf(root, 'scripts/main.mjs', text(200));
+    write(root, 'scripts/main.mjs', text(200));
     commitAll(root, 'main moves on');
     git(root, 'update-ref', 'refs/remotes/origin/main', 'HEAD');
     git(root, 'switch', '-q', 'work');
@@ -409,7 +409,7 @@ describe('budget-per-pr/AC-2: the two sides of a repository', () => {
     symlinkSync(TARGET, path.join(root, 'scripts/link.md'));
     commitAll(root, 'link on the base');
     git(root, 'update-ref', 'refs/remotes/origin/main', 'HEAD');
-    schrijf(root, 'docs/new.md', 'a\n');
+    write(root, 'docs/new.md', 'a\n');
     commitAll(root, 'work');
     expectGreenWithoutGrowth(onPr(root));
     expect(value(() => factoryGrowth(root, 'worktree'))?.growth).toMatchObject({ bytes: 0, files: 0 });
@@ -724,7 +724,7 @@ describe('budget-per-pr/AC-5: what cannot be read', () => {
   test('budget-per-pr/AC-5: a .claude/gates.json that cannot be parsed exits 1', () => {
     const root = pr({ 'docs/new.md': 'a\n' });
     expectGreenWithoutGrowth(onPr(root));
-    schrijf(root, '.claude/gates.json', BROKEN);
+    write(root, '.claude/gates.json', BROKEN);
     const result = onPr(root, DECLARED);
     expect(result.status, result.out).toBe(1);
   });
@@ -757,7 +757,7 @@ describe('budget-per-pr/AC-5: what cannot be read', () => {
     ['another file, of which only the size is needed', TOOL, 'git ls-tree failed'],
   ])('budget-per-pr/AC-5: a git error (the object of %s is gone on the base) exits 1', (_name, file, message) => {
     const root = pr({ [file]: null }, { [file]: file === TOOL ? text(30) : floorList([LISTED, TOOL]) });
-    schrijf(root, file, file === TOOL ? text(31) : floorList([LISTED]));
+    write(root, file, file === TOOL ? text(31) : floorList([LISTED]));
     git(root, 'add', '-A');
     expect(onPr(root, DECLARED).status).toBe(0);
     removeObject(root, `origin/main:${file}`);
@@ -779,9 +779,9 @@ describe('budget-per-pr/AC-5: what cannot be read', () => {
 
   test('budget-per-pr/AC-5: a first commit compares nothing and exits 0', () => {
     const root = mkdtempSync(path.join(tmpdir(), 'budget-pr-first-'));
-    tijdelijk.push(root);
+    temporary.push(root);
     git(root, 'init', '-q', '-b', 'main');
-    for (const [file, content] of Object.entries(BASE_FILES)) schrijf(root, file, content);
+    for (const [file, content] of Object.entries(BASE_FILES)) write(root, file, content);
     commitAll(root, 'first');
     git(root, 'update-ref', 'refs/remotes/origin/main', 'HEAD');
     expectGreenWithoutGrowth(onPr(root));
@@ -956,7 +956,7 @@ describe('skill-size-credit/AC-2: a symlinked SKILL.md', () => {
     commitAll(root, 'link on the base');
     git(root, 'update-ref', 'refs/remotes/origin/main', 'HEAD');
     // Without a commit of its own the base would be the parent of main.
-    schrijf(root, 'docs/new.md', 'a\n');
+    write(root, 'docs/new.md', 'a\n');
     commitAll(root, 'work');
 
     const result = run(root);

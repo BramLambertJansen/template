@@ -5,7 +5,7 @@
 // jobs in ci.yml red. No dependencies: the job installs none.
 import { spawnSync } from 'node:child_process';
 import { appendFileSync } from 'node:fs';
-import { vergelijkingsbasis } from './basis.mjs';
+import { comparisonBase } from './basis.mjs';
 
 /** @typedef {{ path: string, oldMode: string, newMode: string }} Change */
 /** @typedef {{ lane: 'docs' | 'full', line: string }} Verdict */
@@ -56,9 +56,9 @@ function changesSince(root, base) {
 /** @param {string} root @param {string | undefined} event @returns {Verdict} */
 function decide(root, event) {
   if (event !== 'pull_request') return full('not a pull request');
-  const { basis, fout } = vergelijkingsbasis(root);
-  if (basis === null) return full(fout ?? 'no base: the first commit has nothing to compare with');
-  return classify(changesSince(root, basis));
+  const { baseRef, error } = comparisonBase(root);
+  if (baseRef === null) return full(error ?? 'no base: the first commit has nothing to compare with');
+  return classify(changesSince(root, baseRef));
 }
 
 if (import.meta.main) {

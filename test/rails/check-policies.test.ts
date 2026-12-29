@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { pgTapBronnen, policiesZonderTest } from '../../scripts/kit/check-policies.mjs';
+import { pgTapSources, policiesWithoutTest } from '../../scripts/kit/check-policies.mjs';
 
 // check-policies: a policy only counts once a pgTAP assert starts with its name; a name only in a comment does not
 // count.
@@ -9,11 +9,11 @@ test('a policy without an assert by name fails; with an assert it does not', () 
     '-- accounts_select_admin: only in a comment',
   ];
 
-  expect(policiesZonderTest(['user_roles_select_own', 'accounts_select_admin'], sources)).toStrictEqual([
+  expect(policiesWithoutTest(['user_roles_select_own', 'accounts_select_admin'], sources)).toStrictEqual([
     'accounts_select_admin',
   ]);
 });
 
 test('the pgTAP sources are read', () => {
-  expect(pgTapBronnen().some((source) => source.includes("'user_roles_select_own: "))).toBe(true);
+  expect(pgTapSources().some((source) => source.includes("'user_roles_select_own: "))).toBe(true);
 });

@@ -11,31 +11,31 @@ import { GIT_ENV } from '../support/git-env.ts';
 // So the developer may edit and delete a new, unmerged test file, even when it is already committed on the branch.
 const ROOT = '/repo';
 const config = loadConfig(readFileSync('.claude/gates.json', 'utf8'));
-const PAD = 'test/scripts/x.test.ts';
-const FILES: Record<string, string> = { [PAD]: "test('a', () => {});\ntest('b', () => {});\n" };
+const PATH = 'test/scripts/x.test.ts';
+const FILES: Record<string, string> = { [PATH]: "test('a', () => {});\ntest('b', () => {});\n" };
 
 type Committed = boolean | 'zonder-origin';
 
-function beslis(payload: unknown, committed: Committed) {
+function verdictOf(payload: unknown, committed: Committed) {
   return decide(payload, {
     root: ROOT,
     cwd: ROOT,
     config,
     read: (rel: string) => FILES[rel] ?? null,
     committed: () => false,
-    bestaand: () => committed,
+    existing: () => committed,
     isDir: () => false,
     branch: 'feat/x',
   });
 }
 
-const alleMeldingen = (d: ReturnType<typeof decide>) => [...d.deny, ...d.ask, ...d.context];
-const bestaandeTest = (d: ReturnType<typeof decide>) => alleMeldingen(d).filter((m) => m.includes('existing test'));
+const allMessages = (d: ReturnType<typeof decide>) => [...d.deny, ...d.ask, ...d.context];
+const existingTest = (d: ReturnType<typeof decide>) => allMessages(d).filter((m) => m.includes('existing test'));
 
 const edit = (agent?: string) => ({
   tool_name: 'Edit',
   tool_input: {
-    file_path: `${ROOT}/${PAD}`,
+    file_path: `${ROOT}/${PATH}`,
     old_string: "test('a', () => {});",
     new_string: "test('a', () => { expect(1).toBe(1); });",
   },
@@ -44,53 +44,53 @@ const edit = (agent?: string) => ({
 const write = (agent?: string) => ({
   tool_name: 'Write',
   tool_input: {
-    file_path: `${ROOT}/${PAD}`,
+    file_path: `${ROOT}/${PATH}`,
     content: "test('a', () => {});\ntest('b', () => {});\ntest('c', () => {});\n",
   },
   ...(agent === undefined ? {} : { agent_type: agent }),
 });
 const rm = (agent?: string) => ({
   tool_name: 'Bash',
-  tool_input: { command: `rm ${PAD}` },
+  tool_input: { command: `rm ${PATH}` },
   ...(agent === undefined ? {} : { agent_type: agent }),
 });
 
 describe('new test file (not on origin/main): developer may edit and delete', () => {
   test('developer Edit on a new test file: no "existing test"', () => {
-    expect(bestaandeTest(beslis(edit('developer'), false))).toEqual([]);
-    expect(beslis(edit('developer'), false).deny).toEqual([]);
+    expect(existingTest(verdictOf(edit('developer'), false))).toEqual([]);
+    expect(verdictOf(edit('developer'), false).deny).toEqual([]);
   });
 
   test('developer Write on a new test file: no "existing test"', () => {
-    expect(bestaandeTest(beslis(write('developer'), false))).toEqual([]);
-    expect(beslis(write('developer'), false).deny).toEqual([]);
+    expect(existingTest(verdictOf(write('developer'), false))).toEqual([]);
+    expect(verdictOf(write('developer'), false).deny).toEqual([]);
   });
 
   test('developer rm on a new test file: no deny or ask about an existing test', () => {
-    const d = beslis(rm('developer'), false);
-    expect(bestaandeTest(d)).toEqual([]);
+    const d = verdictOf(rm('developer'), false);
+    expect(existingTest(d)).toEqual([]);
     expect(d.deny).toEqual([]);
     expect(d.ask).toEqual([]);
   });
 
   test('main session Edit on a new test file: no context "is an existing test"', () => {
-    expect(bestaandeTest(beslis(edit(), false))).toEqual([]);
+    expect(existingTest(verdictOf(edit(), false))).toEqual([]);
   });
 });
 
-const BESTAAND: { naam: string; committed: Committed }[] = [
-  { naam: 'on origin/main (true)', committed: true },
-  { naam: 'without origin (fails closed)', committed: 'zonder-origin' },
+const EXISTING: { name: string; committed: Committed }[] = [
+  { name: 'on origin/main (true)', committed: true },
+  { name: 'without origin (fails closed)', committed: 'zonder-origin' },
 ];
 
-describe.each(BESTAAND)('existing test file $naam: developer stays locked', ({ committed }) => {
+describe.each(EXISTING)('existing test file $naam: developer stays locked', ({ committed }) => {
   test('developer Edit stays a deny with "is an existing test"', () => {
-    const d = beslis(edit('developer'), committed);
+    const d = verdictOf(edit('developer'), committed);
     expect(d.deny.some((m) => m.includes('is an existing test'))).toBe(true);
   });
 
   test('developer rm stays a gate (delete only with approval of the owner)', () => {
-    const d = beslis(rm('developer'), committed);
+    const d = verdictOf(rm('developer'), committed);
     const gates = [...d.deny, ...d.ask];
     expect(gates.some((m) => m.includes('delete it only with approval of the owner'))).toBe(true);
   });
@@ -98,38 +98,38 @@ describe.each(BESTAAND)('existing test file $naam: developer stays locked', ({ c
 
 // Spec rolhek-leerpunten/AC-10 (#960): with `bestaand` 'zonder-origin' the refusal points to `git fetch origin`.
 describe('rolhek-leerpunten/AC-10 the refusal without origin names git fetch origin', () => {
-  const FETCHTEKST =
+  const FETCH_TEXT =
     '; (origin/main and the anchor unreadable, so every test file counts as existing: run git fetch origin) (spec rolhek-leerpunten/AC-10)';
-  const NIEUW_PAD = `${ROOT}/test/x/nieuw.test.ts`;
-  const editNieuw = {
+  const NEW_PATH = `${ROOT}/test/x/nieuw.test.ts`;
+  const editNew = {
     tool_name: 'Edit',
-    tool_input: { file_path: NIEUW_PAD, old_string: 'a', new_string: 'b' },
+    tool_input: { file_path: NEW_PATH, old_string: 'a', new_string: 'b' },
     agent_type: 'developer',
   };
-  const beslisNieuw = (bestaand: Committed) =>
-    decide(editNieuw, {
+  const decideNew = (existing: Committed) =>
+    decide(editNew, {
       root: ROOT,
       cwd: ROOT,
       config,
       read: () => 'a',
       committed: () => false,
-      bestaand: () => bestaand,
+      existing: () => existing,
       isDir: () => false,
       branch: 'feat/x',
     });
 
   test('rolhek-leerpunten/AC-10 zonder-origin: deny with "is an existing test" and the fetch text after it', () => {
-    const deny = beslisNieuw('zonder-origin').deny.join('\n');
+    const deny = decideNew('zonder-origin').deny.join('\n');
     expect(deny).toContain('is an existing test');
-    expect(deny).toContain(FETCHTEKST);
+    expect(deny).toContain(FETCH_TEXT);
   });
 
   test('rolhek-leerpunten/AC-10 regression: bestaand false gives no "is an existing test"', () => {
-    expect(bestaandeTest(beslisNieuw(false))).toEqual([]);
+    expect(existingTest(decideNew(false))).toEqual([]);
   });
 
   test('rolhek-leerpunten/AC-10 regression: bestaand true stays a deny, without the fetch text', () => {
-    const deny = beslisNieuw(true).deny.join('\n');
+    const deny = decideNew(true).deny.join('\n');
     expect(deny).toContain('is an existing test');
     expect(deny).not.toContain('git fetch origin');
   });
@@ -155,22 +155,22 @@ describe('ctx without bestaand, and fixtures', () => {
     tool_input: { file_path: `${ROOT}/${FIXTURE}`, content: '{}\n' },
     agent_type: 'developer',
   };
-  const fixtureCtx = (bestaand: Committed) => ({
+  const fixtureCtx = (existing: Committed) => ({
     root: ROOT,
     cwd: ROOT,
     config,
     read: (rel: string) => (rel === FIXTURE ? '[]\n' : null),
     committed: () => false,
-    bestaand: () => bestaand,
+    existing: () => existing,
     isDir: () => false,
     branch: 'feat/x',
   });
-  const vergrendeld = (d: ReturnType<typeof decide>) =>
+  const locked = (d: ReturnType<typeof decide>) =>
     [...d.deny, ...d.ask].some((m) => m.includes('is a fixture or setup'));
 
   test('a fixture of main stays locked; a new fixture on the branch does not', () => {
-    expect(vergrendeld(decide(fixtureWrite, fixtureCtx(true)))).toBe(true);
-    expect(vergrendeld(decide(fixtureWrite, fixtureCtx(false)))).toBe(false);
+    expect(locked(decide(fixtureWrite, fixtureCtx(true)))).toBe(true);
+    expect(locked(decide(fixtureWrite, fixtureCtx(false)))).toBe(false);
   });
 });
 
@@ -187,7 +187,7 @@ describe('opMain against real git', () => {
     return result.stdout.trim();
   }
 
-  function schrijf(root: string, rel: string) {
+  function write(root: string, rel: string) {
     mkdirSync(path.dirname(path.join(root, rel)), { recursive: true });
     writeFileSync(path.join(root, rel), "test('a', () => {});\n");
     git(root, 'add', '--', rel);
@@ -195,15 +195,15 @@ describe('opMain against real git', () => {
   }
 
   // The export is new: first check that it exists, so the base fails on an assertion and not on loading (lesson #892).
-  function opMain(root: string, basis: string | null): (rel: string) => unknown {
+  function opMain(root: string, base: string | null): (rel: string) => unknown {
     expect(context).toHaveProperty('opMain');
-    const functie: unknown = Reflect.get(context, 'opMain');
-    if (typeof functie !== 'function') throw new Error('opMain is not a function');
-    const toets: unknown = Reflect.apply(functie, undefined, [root, basis]);
-    if (typeof toets !== 'function') throw new Error('opMain does not return a function');
+    const fn: unknown = Reflect.get(context, 'opMain');
+    if (typeof fn !== 'function') throw new Error('opMain is not a function');
+    const check: unknown = Reflect.apply(fn, undefined, [root, base]);
+    if (typeof check !== 'function') throw new Error('opMain does not return a function');
     return (rel) => {
-      const uitkomst: unknown = Reflect.apply(toets, undefined, [rel]);
-      return uitkomst;
+      const outcome: unknown = Reflect.apply(check, undefined, [rel]);
+      return outcome;
     };
   }
 
@@ -212,19 +212,19 @@ describe('opMain against real git', () => {
     const root = realpathSync(mkdtempSync(path.join(tmpdir(), 'rolhek-opmain-')));
     dirs.push(root);
     git(root, 'init', '-q', '-b', 'main');
-    schrijf(root, 'test/a.test.ts');
+    write(root, 'test/a.test.ts');
     const main = git(root, 'rev-parse', 'HEAD');
     if (origin) git(root, 'update-ref', 'refs/remotes/origin/main', main);
     git(root, 'switch', '-q', '-c', 'feat');
-    schrijf(root, 'test/b.test.ts');
+    write(root, 'test/b.test.ts');
     return { root, main };
   }
 
   test('a test of origin/main is existing, a test that is committed only on the branch is not', () => {
     const { root } = repo(true);
-    const bestaand = opMain(root, null);
-    expect(bestaand('test/a.test.ts')).toBe(true);
-    expect(bestaand('test/b.test.ts')).toBe(false);
+    const existing = opMain(root, null);
+    expect(existing('test/a.test.ts')).toBe(true);
+    expect(existing('test/b.test.ts')).toBe(false);
   });
 
   test('moving HEAD (checkout --orphan) does not make a test of main new', () => {

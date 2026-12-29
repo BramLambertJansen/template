@@ -22,18 +22,18 @@ const SCRIPT = /\.(?:[cm]?[jt]s|[jt]sx)$/;
 const SQL_SKIP = /\.(?:skip|todo|fixme)\s*\(|\b(?:xit|xtest|xdescribe)\s*\(|\bskip\s*\(/g;
 const SQL_CASES = /\b(?:test|it)(?:\.each\b[^(]*\([^)]*\))?\s*\(/g;
 
-/** @param {string} text @param {string} file @returns {{ cases: number, skips: number, voorwaardelijk: number }} */
+/** @param {string} text @param {string} file @returns {{ cases: number, skips: number, conditional: number }} */
 function count(text, file) {
   if (SCRIPT.test(file)) return telTests(text, file);
-  return { cases: (text.match(SQL_CASES) ?? []).length, skips: (text.match(SQL_SKIP) ?? []).length, voorwaardelijk: 0 };
+  return { cases: (text.match(SQL_CASES) ?? []).length, skips: (text.match(SQL_SKIP) ?? []).length, conditional: 0 };
 }
 
 /** @param {string} before @param {string} after @param {string} file repo path; the extension picks the counter */
 export function testChangeRisk(before, after, file) {
-  const voor = count(before, file);
-  const na = count(after, file);
-  if (na.skips > voor.skips) return 'skip';
+  const countBefore = count(before, file);
+  const countAfter = count(after, file);
+  if (countAfter.skips > countBefore.skips) return 'skip';
   // Spec voorwaardelijke-tests AC-3: only a rise, and only in a file that already had cases.
-  if (voor.cases > 0 && na.voorwaardelijk > voor.voorwaardelijk) return 'skip';
-  return na.cases < voor.cases ? 'removed' : null;
+  if (countBefore.cases > 0 && countAfter.conditional > countBefore.conditional) return 'skip';
+  return countAfter.cases < countBefore.cases ? 'removed' : null;
 }

@@ -6,7 +6,7 @@ import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { vergelijkingsbasis } from './basis.mjs';
+import { comparisonBase } from './basis.mjs';
 import { FLOOR_OUTCOMES, floorShape } from './floor.mjs';
 import { floorViolations } from './floor-tests.mjs';
 
@@ -112,13 +112,13 @@ function git(root, args) {
  * @param {string} root
  */
 function readBase(root) {
-  const { basis, fout } = vergelijkingsbasis(root);
-  if (fout !== null) throw new Error(fout);
-  if (basis === null) return null;
-  const listed = git(root, ['ls-tree', '--name-only', basis, '--', FLOOR_FILE]);
+  const { baseRef, error } = comparisonBase(root);
+  if (error !== null) throw new Error(error);
+  if (baseRef === null) return null;
+  const listed = git(root, ['ls-tree', '--name-only', baseRef, '--', FLOOR_FILE]);
   if (!listed.ok) throw new Error(`git ls-tree failed: ${listed.err}`);
   if (listed.out.trim() === '') return null;
-  const shown = git(root, ['show', `${basis}:${FLOOR_FILE}`]);
+  const shown = git(root, ['show', `${baseRef}:${FLOOR_FILE}`]);
   if (!shown.ok) throw new Error(`git show failed: ${shown.err}`);
   return JSON.parse(shown.out);
 }

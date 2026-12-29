@@ -7,17 +7,17 @@
 // node scripts/kit/pr-preflight.mjs [lite|full|ultra [<body-file>]]
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
-import { padenVan } from '../../rails/hooks/lib/padtabel.mjs';
+import { pathsOf } from '../../rails/hooks/lib/padtabel.mjs';
 import { briefLines } from './brief-gate.mjs';
 import { declaresGrowth, factoryGrowth, growthLines, growthRefused } from './budget.mjs';
-import { isSpecPad, leesPadtabel, mergeDoor, specStatusGeraakt } from './merge-door.mjs';
-import { hardeRedenen, leesModus } from './pr-merge.mjs';
+import { isSpecPath, readPathTable, mergedBy, specStatusTouched } from './merge-door.mjs';
+import { hardReasons, readMode } from './pr-merge.mjs';
 import { ROUTES } from './route.mjs';
 import { inTemplate } from './template-release.mjs';
 
 const BASE = 'refs/remotes/origin/main';
-const NIETS = 'lands: nothing to land';
-const GEEN_DIFF = 'git diff against origin/main failed';
+const NOTHING = 'lands: nothing to land';
+const NO_DIFF = 'git diff against origin/main failed';
 const DIFF = ['diff', '-M', '--no-ext-diff', '--no-textconv', '--no-color', '--no-relative'];
 const STATUS = new Map([
   ['A', 'added'],
@@ -38,30 +38,30 @@ function git(args) {
   });
 }
 
-/** @param {string[]} args @param {string} oorzaak @returns {string} */
-function gitOf(args, oorzaak) {
+/** @param {string[]} args @param {string} cause @returns {string} */
+function gitOf(args, cause) {
   try {
     return git(args);
-  } catch (fout) {
-    throw new Error(oorzaak, { cause: fout });
+  } catch (error) {
+    throw new Error(cause, { cause: error });
   }
 }
 
-/** The changed files between the merge base and HEAD. @param {string} bereik @returns {Item[]} */
-function gewijzigd(bereik) {
-  const velden = gitOf([...DIFF, '--name-status', '-z', bereik, '--'], GEEN_DIFF).split('\0');
+/** The changed files between the merge base and HEAD. @param {string} range @returns {Item[]} */
+function changed(range) {
+  const fields = gitOf([...DIFF, '--name-status', '-z', range, '--'], NO_DIFF).split('\0');
   /** @type {Item[]} */
   const items = [];
-  for (let index = 0; index + 1 < velden.length;) {
-    const code = velden[index] ?? '';
+  for (let index = 0; index + 1 < fields.length;) {
+    const code = fields[index] ?? '';
     const status = STATUS.get(code.charAt(0)) ?? 'modified';
-    const eerste = velden[index + 1] ?? '';
+    const first = fields[index + 1] ?? '';
     if (status === 'renamed') {
-      const gelijk = code === 'R100' ? { changes: 0 } : {};
-      items.push({ filename: velden[index + 2] ?? '', previous_filename: eerste, status, ...gelijk });
+      const equal = code === 'R100' ? { changes: 0 } : {};
+      items.push({ filename: fields[index + 2] ?? '', previous_filename: first, status, ...equal });
       index += 3;
     } else {
-      items.push({ filename: eerste, status });
+      items.push({ filename: first, status });
       index += 2;
     }
   }
@@ -71,18 +71,18 @@ function gewijzigd(bereik) {
 /**
  * A spec file with its patch from the first hunk on, as GitHub gives it; without a hunk (binary, pure rename) there is no
  * `patch`, and `specStatusGeraakt` decides on `changes`. Other files need no patch.
- * @param {string} bereik @param {Item} item @returns {Item}
+ * @param {string} range @param {Item} item @returns {Item}
  */
-function metPatch(bereik, item) {
-  const paden = [item.previous_filename, item.filename].filter((pad) => pad !== undefined);
-  if (!paden.some(isSpecPad)) return item;
-  const uit = gitOf([...DIFF, bereik, '--', ...paden], GEEN_DIFF);
-  const hunk = uit.indexOf('\n@@');
-  return hunk === -1 ? item : { ...item, patch: uit.slice(hunk + 1) };
+function withPatch(range, item) {
+  const paden = [item.previous_filename, item.filename].filter((path) => path !== undefined);
+  if (!paden.some(isSpecPath)) return item;
+  const out = gitOf([...DIFF, range, '--', ...paden], NO_DIFF);
+  const hunk = out.indexOf('\n@@');
+  return hunk === -1 ? item : { ...item, patch: out.slice(hunk + 1) };
 }
 
 /** `.kit/floor.json` of origin/main, or null when it is missing or no JSON. @returns {unknown} */
-function vloerOpMain() {
+function floorOnMain() {
   try {
     return JSON.parse(git(['show', `${BASE}:.kit/floor.json`]));
   } catch {
@@ -93,37 +93,37 @@ function vloerOpMain() {
 /**
  * The conclusion and the reasons (AC-17). An owner file is an item with an owner path, a touched spec status line or a
  * hard refusal; the hard reasons are printed once, over all items.
- * @param {Item[]} items @param {unknown} tabel @returns {string[]}
+ * @param {Item[]} items @param {unknown} table @returns {string[]}
  */
-function verdeling(items, tabel) {
-  const vloer = vloerOpMain();
-  const beoordeeld = items.map((item) => ({
+function distribution(items, table) {
+  const floor = floorOnMain();
+  const judged = items.map((item) => ({
     item,
     paden: [item.previous_filename, item.filename]
-      .filter((pad) => pad !== undefined)
-      .filter((pad) => mergeDoor(pad, tabel) === 'eigenaar'),
-    status: specStatusGeraakt(item),
-    hard: hardeRedenen([item], vloer).length > 0,
+      .filter((path) => path !== undefined)
+      .filter((path) => mergedBy(path, table) === 'eigenaar'),
+    status: specStatusTouched(item),
+    hard: hardReasons([item], floor).length > 0,
   }));
-  const totaal = String(items.length);
-  const vanEigenaar = beoordeeld.filter(({ paden, status, hard }) => paden.length > 0 || status || hard).length;
-  if (vanEigenaar === 0) return [`lands: the main session (${totaal} changed files, none for the owner)`];
+  const total = String(items.length);
+  const fromOwner = judged.filter(({ paden, status, hard }) => paden.length > 0 || status || hard).length;
+  if (fromOwner === 0) return [`lands: the main session (${total} changed files, none for the owner)`];
   return [
-    `lands: the owner (${String(vanEigenaar)} of ${totaal} changed files)`,
-    ...beoordeeld.flatMap(({ paden }) => paden.map((pad) => `owner path: ${pad}`)),
-    ...beoordeeld.filter(({ status }) => status).map(({ item }) => `spec status line: ${item.filename}`),
-    ...hardeRedenen(items, vloer),
+    `lands: the owner (${String(fromOwner)} of ${total} changed files)`,
+    ...judged.flatMap(({ paden }) => paden.map((path) => `owner path: ${path}`)),
+    ...judged.filter(({ status }) => status).map(({ item }) => `spec status line: ${item.filename}`),
+    ...hardReasons(items, floor),
   ];
 }
 
 /**
  * The lines with what the route adds (minimum-route/AC-3); without an argument the route is unknown.
- * @param {string[]} uit @param {string | undefined} route @returns {string[]}
+ * @param {string[]} out @param {string | undefined} route @returns {string[]}
  */
-function metRoute(uit, route) {
-  if (route === undefined) return [...uit, 'on route ultra the owner lands it'];
-  if (route !== 'ultra') return uit;
-  if (uit[0]?.startsWith('lands: the owner')) return [...uit, 'route ultra: the owner lands it'];
+function withRoute(out, route) {
+  if (route === undefined) return [...out, 'on route ultra the owner lands it'];
+  if (route !== 'ultra') return out;
+  if (out[0]?.startsWith('lands: the owner')) return [...out, 'route ultra: the owner lands it'];
   return ['lands: the owner (route ultra)'];
 }
 
@@ -131,112 +131,112 @@ function metRoute(uit, route) {
  * The lines on stdout; throws when origin/main, the merge base, the path table or a diff cannot be read.
  * @param {string | undefined} route
  */
-function regels(route) {
+function lines(route) {
   gitOf(
     ['rev-parse', '--verify', '--quiet', `${BASE}^{commit}`],
     `${BASE} is missing: fetch it with git fetch origin main`,
   );
-  const basis = gitOf(['merge-base', BASE, 'HEAD'], 'no merge base with origin/main').trim();
-  const { tabel } = leesPadtabel();
-  if (padenVan(tabel) === null) throw new Error('.claude/gates.json: paden is missing');
-  const bereik = `${basis}..HEAD`;
-  const items = gewijzigd(bereik).map((item) => metPatch(bereik, item));
-  if (items.length === 0) return [`${NIETS} (no committed changes against origin/main)`];
-  if (leesModus(tabel) !== 'niet-kritiek') return ['lands: the owner (mode)'];
-  return metRoute(verdeling(items, tabel), route);
+  const base = gitOf(['merge-base', BASE, 'HEAD'], 'no merge base with origin/main').trim();
+  const { table } = readPathTable();
+  if (pathsOf(table) === null) throw new Error('.claude/gates.json: paden is missing');
+  const range = `${base}..HEAD`;
+  const items = changed(range).map((item) => withPatch(range, item));
+  if (items.length === 0) return [`${NOTHING} (no committed changes against origin/main)`];
+  if (readMode(table) !== 'niet-kritiek') return ['lands: the owner (mode)'];
+  return withRoute(distribution(items, table), route);
 }
 
-/** A thrown error on one line. @param {unknown} fout */
-const opEenRegel = (fout) => (fout instanceof Error ? fout.message : String(fout)).replaceAll(/\s*\n\s*/g, ' ');
+/** A thrown error on one line. @param {unknown} error */
+const onOneLine = (error) => (error instanceof Error ? error.message : String(error)).replaceAll(/\s*\n\s*/g, ' ');
 
 /**
  * The growth and agent lines of the committed head; a failed measurement informs and changes nothing else. With a body,
  * growth that it does not declare gives exit 1.
  * @param {string | null} body
  */
-function groei(body) {
+function growth(body) {
   // Outside the try: a gates.json that leaves the template open is a fault, not a failed measurement (AC-21).
   const template = body !== null && inTemplate(process.cwd());
   try {
-    const gemeten = factoryGrowth(process.cwd(), 'commit');
-    if (gemeten === null) return;
+    const measured = factoryGrowth(process.cwd(), 'commit');
+    if (measured === null) return;
     const declared = body !== null && declaresGrowth(body);
-    const refused = body !== null && growthRefused(gemeten, template, declared);
+    const refused = body !== null && growthRefused(measured, template, declared);
     if (refused) process.exitCode = 1;
     // An unknown model or effort too: CI is red on it in the template.
-    for (const regel of [...growthLines(gemeten, !refused, declared), ...gemeten.unknown])
-      console.info(`check:budget: ${regel}`);
-  } catch (fout) {
-    console.error(`pr-preflight: factory growth not measured: ${opEenRegel(fout)}`);
+    for (const line of [...growthLines(measured, !refused, declared), ...measured.unknown])
+      console.info(`check:budget: ${line}`);
+  } catch (error) {
+    console.error(`pr-preflight: factory growth not measured: ${onOneLine(error)}`);
   }
 }
 
-/** A file of the committed head, or null; `briefLines` has checked the path. @param {string} pad */
-function uitHead(pad) {
+/** A file of the committed head, or null; `briefLines` has checked the path. @param {string} path */
+function fromHead(path) {
   try {
-    return git(['cat-file', 'blob', `HEAD:${pad}`]);
+    return git(['cat-file', 'blob', `HEAD:${path}`]);
   } catch {
     return null;
   }
 }
 
 /** The lines of `check:brief` on the body, read against the committed head. @param {string} body */
-function opdracht(body) {
-  const { lines, failed } = briefLines(body, uitHead);
+function command(body) {
+  const { lines, failed } = briefLines(body, fromHead);
   if (!failed) return void process.stdout.write(lines.join(''));
   process.stderr.write(lines.join(''));
   console.error('pr-preflight: test and spec files are read from the last commit, not from the working tree');
   process.exitCode = 1;
 }
 
-/** A thrown error as one line with its source, and exit 1. @param {unknown} fout */
-function meldFout(fout) {
-  const tekst = opEenRegel(fout);
-  const benoemd = /^(\.claude\/|refs\/|no merge base|git diff)/.test(tekst) ? tekst : `.claude/gates.json: ${tekst}`;
-  console.error(`pr-preflight: ${benoemd}`);
+/** A thrown error as one line with its source, and exit 1. @param {unknown} error */
+function reportError(error) {
+  const text = onOneLine(error);
+  const named = /^(\.claude\/|refs\/|no merge base|git diff)/.test(text) ? text : `.claude/gates.json: ${text}`;
+  console.error(`pr-preflight: ${named}`);
   process.exitCode = 1;
 }
 
 /** @param {string | undefined} route @param {string | null} body of the PR, null without a body file */
-function meld(route, body) {
-  let uit;
+function report(route, body) {
+  let out;
   try {
-    uit = regels(route);
-  } catch (fout) {
-    return meldFout(fout);
+    out = lines(route);
+  } catch (error) {
+    return reportError(error);
   }
-  for (const regel of uit) console.info(regel);
+  for (const line of out) console.info(line);
   // Without committed changes the base of basis.mjs can be the parent of main: not the growth of this branch.
-  if (uit[0]?.startsWith(NIETS)) return;
+  if (out[0]?.startsWith(NOTHING)) return;
   try {
-    groei(body);
-  } catch (fout) {
-    meldFout(fout);
+    growth(body);
+  } catch (error) {
+    reportError(error);
   }
   // A fault in the growth never skips the brief, and one in the brief check keeps its own cause.
-  if (body !== null) opdracht(body);
+  if (body !== null) command(body);
 }
 
-/** @param {string | undefined} route @param {string | undefined} bestand the body file */
-function start(route, bestand) {
-  if (bestand === undefined) return meld(route, null);
+/** @param {string | undefined} route @param {string | undefined} file the body file */
+function start(route, file) {
+  if (file === undefined) return report(route, null);
   let body;
   try {
-    body = readFileSync(bestand, 'utf8');
+    body = readFileSync(file, 'utf8');
   } catch {
-    console.error(`pr-preflight: ${bestand}: cannot be read`);
+    console.error(`pr-preflight: ${file}: cannot be read`);
     process.exitCode = 1;
     return;
   }
-  meld(route, body);
+  report(route, body);
 }
 
 const isRoute = (/** @type {string} */ name) => ROUTES.some((route) => route === name);
-const [route, bestand, ...rest] = process.argv.slice(2);
+const [route, file, ...rest] = process.argv.slice(2);
 // A body file named like a route is a second route by mistake: it is written as `./full`.
-if (rest.length > 0 || (route !== undefined && !isRoute(route)) || (bestand !== undefined && isRoute(bestand))) {
+if (rest.length > 0 || (route !== undefined && !isRoute(route)) || (file !== undefined && isRoute(file))) {
   console.error(`pr-preflight: usage: pnpm pr:preflight [${ROUTES.join('|')} [<body-file>]]`);
   process.exitCode = 1;
 } else {
-  start(route, bestand);
+  start(route, file);
 }

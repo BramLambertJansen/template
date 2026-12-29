@@ -47,13 +47,13 @@ const buttons: Target[] = ['primary', 'secondary', 'outline', 'ghost', 'destruct
   extra: ['height', 'min-height'],
 }));
 
-const ACTIES: readonly Target[] = [
+const ACTIONS: readonly Target[] = [
   ...buttons,
   { name: 'tabs-selected', locate: (page) => sectionTabs(page).getByRole('tab', { name: 'Actions', exact: true }) },
   { name: 'tabs-unselected', locate: (page) => sectionTabs(page).getByRole('tab', { name: 'Basics', exact: true }) },
 ];
 
-const FORMULIEREN: readonly Target[] = [
+const FORMS: readonly Target[] = [
   {
     name: 'control-input',
     locate: (page) =>
@@ -90,7 +90,7 @@ const BADGES: Target[] = [
 
 const table = (page: Page) => page.getByRole('region', { name: 'Example table', exact: true });
 
-const GEGEVENS: readonly Target[] = [
+const DATA: readonly Target[] = [
   { name: 'table-wrapper', locate: table },
   { name: 'table-header', locate: (page) => table(page).locator('thead') },
   { name: 'table-header-cell', locate: (page) => table(page).getByRole('columnheader', { name: 'Name', exact: true }) },
@@ -137,12 +137,12 @@ async function measureDialogAndToast(run: Run, into: Record<string, Styles>) {
 async function measureMode(run: Run): Promise<Record<string, Styles>> {
   const result: Record<string, Styles> = {};
   await openSection(run, 'acties');
-  await measureAll(run.page, ACTIES, result);
+  await measureAll(run.page, ACTIONS, result);
   await measureDialogAndToast(run, result);
   await openSection(run, 'formulieren');
-  await measureAll(run.page, FORMULIEREN, result);
+  await measureAll(run.page, FORMS, result);
   await openSection(run, 'gegevens');
-  await measureAll(run.page, GEGEVENS, result);
+  await measureAll(run.page, DATA, result);
   return result;
 }
 
@@ -174,11 +174,11 @@ function entriesOf(value: unknown): [string, unknown][] {
   return typeof value === 'object' && value !== null ? Object.entries(value) : [];
 }
 
-function withButtonRadius(standaard: unknown, radius: string): Record<string, Record<string, unknown>> {
+function withButtonRadius(standard: unknown, radius: string): Record<string, Record<string, unknown>> {
   const replace = (name: string, value: unknown) =>
     name.startsWith('button-') ? Object.fromEntries([...entriesOf(value), ['border-radius', radius]]) : value;
   return Object.fromEntries(
-    entriesOf(standaard).map(([mode, components]) => [
+    entriesOf(standard).map(([mode, components]) => [
       mode,
       Object.fromEntries(entriesOf(components).map(([name, value]) => [name, replace(name, value)])),
     ]),
@@ -223,9 +223,9 @@ for (const width of [375, 1280]) {
 const themeSelect = (page: Page) => page.getByRole('combobox', { name: coreTexts.appTheme, exact: true });
 const primaryButton = (page: Page) => region(page, 'Button').getByRole('button', { name: 'primary', exact: true });
 
-async function openCatalogue(page: Page, vak: string) {
+async function openCatalogue(page: Page, section: string) {
   await signIn(page, await createAccount('admin', { totp: true }));
-  await openDesignSystem(page, `?vak=${vak}`);
+  await openDesignSystem(page, `?vak=${section}`);
   await neutral(page);
 }
 
@@ -279,12 +279,12 @@ test('app-thema/AC-14: ThemeScope with zacht in a document with strak uses zacht
 
   // Scope equal to the document: the button gets the --primary of strak.
   await select.selectOption({ label: themeLabels.strak });
-  const strakPrimary = (await styles(primaryButton(page)))['background-color'];
+  const tightPrimary = (await styles(primaryButton(page)))['background-color'];
   await select.selectOption({ label: themeLabels.zacht });
 
   // Inside: the radius of zacht; zacht does not set --primary, so it inherits from strak (the document).
   const inside = await styles(primaryButton(page));
-  expect([inside['border-radius'], inside['background-color']]).toStrictEqual(['12px', strakPrimary]);
+  expect([inside['border-radius'], inside['background-color']]).toStrictEqual(['12px', tightPrimary]);
   // Outside (the picker itself): the control radius of strak.
   await expect(select).toHaveCSS('border-radius', '0px');
 

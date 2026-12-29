@@ -4,7 +4,7 @@ import path from 'node:path';
 import ts from 'typescript';
 import { describe, expect, test } from 'vitest';
 import { z } from 'zod';
-import { padNiveau } from '../../rails/hooks/lib/padtabel.mjs';
+import { pathLevel } from '../../rails/hooks/lib/padtabel.mjs';
 import { isPlain } from '../../scripts/kit/kit-plan.mjs';
 import { plan } from '../../scripts/kit/starter-assemble.mjs';
 import { inTemplate } from '../../scripts/kit/template-release.mjs';
@@ -93,9 +93,9 @@ const COMMAND = ['kit-update', 'kit-release', 'kit-plan-show'].map((name) => `sc
 test.each(COMMAND)('kit-update/AC-73 %s is besluit-pr by its own entry, and CODEOWNERS names it', (file) => {
   if (!inTemplate(ROOT)) return;
   const gates: unknown = JSON.parse(read('.claude/gates.json'));
-  const level = padNiveau(file, gates);
+  const level = pathLevel(file, gates);
   expect(level.besluit).toBe('besluit-pr');
-  expect(level.bronnen.besluit).toContain(file);
+  expect(level.sources.besluit).toContain(file);
   const owned = read('.github/CODEOWNERS')
     .split('\n')
     .filter((line) => !line.startsWith('#'))
@@ -164,9 +164,9 @@ test.each(APPLY_MODULES)(
   (file) => {
     if (!inTemplate(ROOT)) return;
     const gates: unknown = JSON.parse(read('.claude/gates.json'));
-    const level = padNiveau(file, gates);
+    const level = pathLevel(file, gates);
     expect(level.besluit).toBe('besluit-pr');
-    expect(level.bronnen.besluit).toContain(file);
+    expect(level.sources.besluit).toContain(file);
     const owned = read('.github/CODEOWNERS')
       .split('\n')
       .filter((line) => !line.startsWith('#'))
@@ -248,14 +248,14 @@ test('kit-update-text/AC-12 kit-pr-text.mjs ships as a file of the kit, with kit
 test('kit-update-text/AC-12 kit-pr-text.mjs is besluit-pr by its own entry, and CODEOWNERS names it', () => {
   if (!inTemplate(ROOT)) return;
   const gates: unknown = JSON.parse(read('.claude/gates.json'));
-  const level = padNiveau(TEXT_MODULE, gates);
+  const level = pathLevel(TEXT_MODULE, gates);
   const owned = read('.github/CODEOWNERS')
     .split('\n')
     .filter((line) => !line.startsWith('#'))
     .map((line) => line.split(/\s+/)[0]);
 
   expect(level.besluit).toBe('besluit-pr');
-  expect(level.bronnen.besluit).toContain(TEXT_MODULE);
+  expect(level.sources.besluit).toContain(TEXT_MODULE);
   expect(owned).toContain(`/${TEXT_MODULE}`);
 });
 

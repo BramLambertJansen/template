@@ -3,7 +3,7 @@
 // parsed transcript lines that `collect` of meting-tokens.mjs hands over. Tested in test/scripts/retro-skills.test.ts.
 import { existsSync, readdirSync } from 'node:fs';
 import path from 'node:path';
-import { veld } from './veld.mjs';
+import { fieldOf } from './veld.mjs';
 
 const FILL_IN = '[fill in]';
 // A typed command, in both stored forms: with or without `<command-message>` before the name.
@@ -25,14 +25,14 @@ export function knownSkills(root) {
  * @param {unknown} block @param {ReadonlySet<string>} known @returns {Effect | undefined}
  */
 function effectOf(block, known) {
-  const input = veld(block, 'input');
-  if (veld(block, 'name') === 'Skill') {
-    const skill = veld(input, 'skill');
+  const input = fieldOf(block, 'input');
+  if (fieldOf(block, 'name') === 'Skill') {
+    const skill = fieldOf(input, 'skill');
     if (typeof skill !== 'string') return undefined;
     return (found) => (known.has(skill) ? found.loaded : found.others).add(skill);
   }
-  if (veld(block, 'name') !== 'Read') return undefined;
-  const skill = SKILL_FILE.exec(String(veld(input, 'file_path')))?.[1];
+  if (fieldOf(block, 'name') !== 'Read') return undefined;
+  const skill = SKILL_FILE.exec(String(fieldOf(input, 'file_path')))?.[1];
   return skill === undefined || !known.has(skill) ? undefined : (found) => found.files.add(skill);
 }
 
@@ -42,12 +42,12 @@ function effectOf(block, known) {
  * @param {unknown} type the line type @param {unknown} block
  */
 function addBlock({ found, calls, known }, type, block) {
-  if (type === 'assistant' && veld(block, 'type') === 'tool_use') {
+  if (type === 'assistant' && fieldOf(block, 'type') === 'tool_use') {
     const effect = effectOf(block, known);
-    if (effect !== undefined) calls.set(veld(block, 'id'), effect);
+    if (effect !== undefined) calls.set(fieldOf(block, 'id'), effect);
   }
-  if (type === 'user' && veld(block, 'type') === 'tool_result' && veld(block, 'is_error') !== true)
-    calls.get(veld(block, 'tool_use_id'))?.(found);
+  if (type === 'user' && fieldOf(block, 'type') === 'tool_result' && fieldOf(block, 'is_error') !== true)
+    calls.get(fieldOf(block, 'tool_use_id'))?.(found);
 }
 
 /**
@@ -58,8 +58,8 @@ function addBlock({ found, calls, known }, type, block) {
 function addTranscript(found, lines, known) {
   const transcript = { found, calls: new Map(), known };
   for (const line of lines) {
-    const type = veld(line, 'type');
-    const content = veld(veld(line, 'message'), 'content');
+    const type = fieldOf(line, 'type');
+    const content = fieldOf(fieldOf(line, 'message'), 'content');
     if (Array.isArray(content)) for (const block of content) addBlock(transcript, type, block);
     else if (type === 'user' && typeof content === 'string') {
       const name = TYPED.exec(content)?.[1];

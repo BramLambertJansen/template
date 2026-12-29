@@ -4,7 +4,7 @@
 // Never a database. Network only for the fetch of session-start (hard timeout, never ask for credentials); the rest is
 // lint, typecheck, related unit tests and git. The fast gates stay in pre-push (gate:push, scoped) and CI (the whole gate:fast).
 import { conceptOf, escape } from './bilingual.mjs';
-import { claudeVersieMelding } from './claude-versie.mjs';
+import { claudeVersionMessage } from './claude-versie.mjs';
 import { signalsLine } from './meting.mjs';
 import { globMatch } from './padtabel.mjs';
 import { packageHash, verdictOf } from './review-verdict.mjs';
@@ -14,9 +14,9 @@ import { answerCheck, unfenced } from './signal-answers.mjs';
  * @typedef {{ code: number, output: string }} RunResult
  * @typedef {{ timeout?: number, env?: Record<string, string> }} RunOptions
  * @typedef {{ run: (command: string, args: readonly string[], options?: RunOptions) => RunResult, changed: () => string[],
- *   read: (rel: string) => string | null, onthoud?: (sleutel: string) => boolean,
+ *   read: (rel: string) => string | null, remember?: (key: string) => boolean,
  *   env?: Readonly<Record<string, string | undefined>>,
- *   netwerkvormen?: { anker: readonly string[], lokaal: readonly string[] | undefined } | undefined,
+ *   networkForms?: { anchor: readonly string[], local: readonly string[] | undefined } | undefined,
  *   testpaden?: readonly string[] | undefined, root?: string | undefined,
  *   reviewPackage?: () => { name: string, text: string } | null, record?: (line: Record<string, unknown>) => void,
  *   recordVerdict?: (record: import('./review-verdict.mjs').VerdictRecord) => string | null,
@@ -39,14 +39,14 @@ import { answerCheck, unfenced } from './signal-answers.mjs';
 const MAX_LINES = 40;
 const LINTABLE = /\.(?:ts|tsx|mjs|js)$/;
 const FORMATTABLE = /\.(?:ts|tsx|mjs|js|json|md|css|ya?ml)$/;
-const MIGRATIE = /^db\/migrations\/[^/]+\.sql$/;
-const MIGRATIE_HINT =
+const MIGRATION = /^db\/migrations\/[^/]+\.sql$/;
+const MIGRATION_HINT =
   'migration changed: run `pnpm db:generate`, so that db/schema.snapshot.sql, src/api/db/schema.ts and ' +
   'src/core/api/db/schema.ts follow ' +
   '(check:snapshot in gate:slow checks that). Without docker (cloud): push, wait for the red check:snapshot and run ' +
   '`pnpm pr:snapshot <nr>` (or `pnpm db:generate --van-pr <nr>`, which asks) (docs/operations/agent-doorloop.md, "Migratie in de cloud"). New table: RLS enabled and forced, grants and a pgTAP test per policy (AGENTS.md).';
 // The same line as driftWaarschuwing in scripts/kit/check-docs-drift.mjs; the hooks run from main and load only rails/hooks.
-const DRIFT_GEGENEREERD = new Set([
+const DRIFT_GENERATED = new Set([
   'src/web/routeTree.gen.ts',
   'src/api/db/schema.ts',
   'src/core/api/db/schema.ts',
@@ -117,9 +117,9 @@ function get(payload, key) {
   return Object.entries(payload).find(([name]) => name === key)?.[1];
 }
 
-/** Plain context for Claude (exit 0): `additionalContext` of a hook. @param {string} event @param {string} tekst */
-function context(event, tekst) {
-  return { stdout: JSON.stringify({ hookSpecificOutput: { hookEventName: event, additionalContext: tekst } }) };
+/** Plain context for Claude (exit 0): `additionalContext` of a hook. @param {string} event @param {string} text */
+function context(event, text) {
+  return { stdout: JSON.stringify({ hookSpecificOutput: { hookEventName: event, additionalContext: text } }) };
 }
 
 /** @param {string} reason */
@@ -137,7 +137,7 @@ export function postEdit(payload, { root, deps }) {
   const file = get(get(payload, 'tool_input'), 'file_path');
   if (typeof file !== 'string' || !file.startsWith(`${root}/`)) return {};
   const rel = file.slice(root.length + 1);
-  if (MIGRATIE.test(rel)) return context('PostToolUse', `${rel}: ${MIGRATIE_HINT}`);
+  if (MIGRATION.test(rel)) return context('PostToolUse', `${rel}: ${MIGRATION_HINT}`);
   if (!FORMATTABLE.test(file)) return {};
   if (rel.startsWith('node_modules/') || rel.startsWith('.runner-output/')) return {};
   const prettier = deps.run('pnpm', ['exec', 'prettier', '--write', '--ignore-unknown', '--log-level', 'warn', rel]);
@@ -179,10 +179,10 @@ function builderRuns(payload) {
  * the PR), a developer handover does not.
  * @param {unknown} payload
  * @param {Deps} deps
- * @param {boolean} herinneren
+ * @param {boolean} remind
  * @returns {HookResult}
  */
-function feedback(payload, deps, herinneren) {
+function feedback(payload, deps, remind) {
   if (get(payload, 'stop_hook_active') === true || get(payload, 'permission_mode') === 'plan') return {};
   const changed = deps.changed();
   const code = changed.filter((file) => LINTABLE.test(file) && !file.startsWith('.runner-output/'));
@@ -194,24 +194,24 @@ function feedback(payload, deps, herinneren) {
   ].filter(([, result]) => typeof result === 'object' && result.code !== 0);
   // Only on Stop (AC-13 compacte-kennisbasis-rails); a payload without an event is the Stop call of the hook.
   const event = get(payload, 'hook_event_name');
-  const drift = herinneren && (event === undefined || event === 'Stop') ? docsDrift(changed) : null;
-  const herinnering = drift === null || !eersteKeer(payload, deps, 'docs-drift') ? [] : [`${drift}. If the change touches no behaviour, API or conventions, you may stop again.`];
-  if (failures.length === 0) return herinnering.length === 0 ? {} : block(`Reminder (framework §8): ${herinnering.join('')}`);
+  const drift = remind && (event === undefined || event === 'Stop') ? docsDrift(changed) : null;
+  const reminder = drift === null || !firstTime(payload, deps, 'docs-drift') ? [] : [`${drift}. If the change touches no behaviour, API or conventions, you may stop again.`];
+  if (failures.length === 0) return reminder.length === 0 ? {} : block(`Reminder (framework §8): ${reminder.join('')}`);
   // Every red check gets its own share of the 40 lines: a long lint or test output does not push the type error out.
   const budget = Math.max(1, Math.floor(MAX_LINES / failures.length) - 1);
   const report = failures.map(([name, result]) => `✗ ${String(name)}\n${typeof result === 'object' ? lastLines(result.output, budget) : ''}`);
-  return block(`Not green yet (framework §8, Stop hook):\n${[...report, ...herinnering].join('\n')}`);
+  return block(`Not green yet (framework §8, Stop hook):\n${[...report, ...reminder].join('\n')}`);
 }
 
 /**
  * A reminder once per session: without a session id or `onthoud` always. Only asked once there is something to remind of.
  * @param {unknown} payload
  * @param {Deps} deps
- * @param {string} soort
+ * @param {string} kind
  */
-function eersteKeer(payload, deps, soort) {
-  const sessie = get(payload, 'session_id');
-  return typeof sessie !== 'string' || deps.onthoud === undefined || deps.onthoud(`${soort}-${sessie}`);
+function firstTime(payload, deps, kind) {
+  const session = get(payload, 'session_id');
+  return typeof session !== 'string' || deps.remember === undefined || deps.remember(`${kind}-${session}`);
 }
 
 /**
@@ -220,7 +220,7 @@ function eersteKeer(payload, deps, soort) {
  * @returns {string | null}
  */
 export function docsDrift(files) {
-  const code = files.filter((file) => file.startsWith('src/') && !DRIFT_TEST.test(file) && !DRIFT_GEGENEREERD.has(file));
+  const code = files.filter((file) => file.startsWith('src/') && !DRIFT_TEST.test(file) && !DRIFT_GENERATED.has(file));
   if (code.length === 0 || files.some((file) => file.startsWith('docs/') || file === 'CHANGELOG.md')) return null;
   return `docs-drift: src/ changes (${String(code.length)} file${code.length === 1 ? '' : 's'}) without a change in docs/ or CHANGELOG.md; if this touches behaviour, API or conventions, update the doc in this PR`;
 }
@@ -246,35 +246,35 @@ export function subagentStop(payload, deps) {
 function testerStop(deps) {
   const changed = deps.changed();
   const tests = changed.filter((file) => /\.test\.tsx?$/.test(file) && !file.endsWith('.int.test.ts'));
-  const { eigen, buiten } = testerControles(changed, deps);
-  const melding = buiten.length === 0 ? null : `${BUITEN_ROL}: ${buiten.join(', ')}`;
-  if (eigen.length > 0) return antwoord(`${EIGEN_ROOD}\n${lastLines(eigen.join('\n'))}`, melding);
-  if (tests.length === 0) return antwoord(null, melding);
+  const { own, outside } = testerChecks(changed, deps);
+  const message = outside.length === 0 ? null : `${OUTSIDE_ROLE}: ${outside.join(', ')}`;
+  if (own.length > 0) return answer(`${OWN_RED}\n${lastLines(own.join('\n'))}`, message);
+  if (tests.length === 0) return answer(null, message);
   const run = deps.run('pnpm', ['exec', 'vitest', 'run', '--reporter=json', `--outputFile.json=${TESTER_REPORT}`, ...tests]);
   const wrong = nonAssertionFailures(vitestReport(run.output, deps));
-  if (wrong.length === 0) return antwoord(null, melding);
+  if (wrong.length === 0) return answer(null, message);
   // lesson #817: without a readable report only the process output says why (timeout, crash, full disk).
   // The two parts share the 40 lines, as feedback() does.
   const half = Math.floor(MAX_LINES / 2);
-  const proces = wrong.every((regel) => GEEN_RAPPORT.has(regel)) ? `\n${lastLines(run.output, half)}` : '';
-  return antwoord(`Tester: a new test does not fail on an assertion (does it compile, does the import exist?):\n${lastLines(wrong.join('\n'), half)}${proces}`, melding);
+  const proc = wrong.every((line) => NO_REPORT.has(line)) ? `\n${lastLines(run.output, half)}` : '';
+  return answer(`Tester: a new test does not fail on an assertion (does it compile, does the import exist?):\n${lastLines(wrong.join('\n'), half)}${proc}`, message);
 }
 
 // Spec rolhek-weigerroute ("Ontwerp" point 4): the tester blocks only on errors in files it may write.
-const EIGEN_ROOD = 'Tester: lint and typecheck must be green in your own test files.';
-const BUITEN_ROL = 'Tester: outside your role (not blocking; report this to the main session)';
-const TSC_PAD = /^(.+?)(?:\(\d+,\d+\): |:\d+:\d+ - )error TS/;
+const OWN_RED = 'Tester: lint and typecheck must be green in your own test files.';
+const OUTSIDE_ROLE = 'Tester: outside your role (not blocking; report this to the main session)';
+const TSC_PATH = /^(.+?)(?:\(\d+,\d+\): |:\d+:\d+ - )error TS/;
 
 /**
  * A block with a reason, a notice (systemMessage, not blocking), both or neither.
  * @param {string | null} reason
- * @param {string | null} melding
+ * @param {string | null} message
  * @returns {HookResult}
  */
-function antwoord(reason, melding) {
-  if (reason === null && melding === null) return {};
-  const blok = reason === null ? {} : { decision: 'block', reason };
-  return { stdout: JSON.stringify(melding === null ? blok : { ...blok, systemMessage: melding }) };
+function answer(reason, message) {
+  if (reason === null && message === null) return {};
+  const block = reason === null ? {} : { decision: 'block', reason };
+  return { stdout: JSON.stringify(message === null ? block : { ...block, systemMessage: message }) };
 }
 
 /**
@@ -283,7 +283,7 @@ function antwoord(reason, melding) {
  * @param {string} rel
  * @param {readonly string[] | undefined} testpaden
  */
-function eigenPad(rel, testpaden) {
+function ownPath(rel, testpaden) {
   return testpaden === undefined || testpaden.some((glob) => globMatch(glob, rel));
 }
 
@@ -292,20 +292,20 @@ function eigenPad(rel, testpaden) {
  * the files with errors outside the role.
  * @param {readonly string[]} changed
  * @param {Deps} deps
- * @returns {{ eigen: string[], buiten: string[] }}
+ * @returns {{ own: string[], outside: string[] }}
  */
-function testerControles(changed, deps) {
+function testerChecks(changed, deps) {
   const code = changed.filter((file) => LINTABLE.test(file));
   // Read once: in the hook `testpaden` is a getter that reads the anchor.
   const testpaden = deps.testpaden;
-  const tsc = tscDiagnostiek(deps.run('pnpm', ['exec', 'tsc', '-b']), testpaden, deps.root);
-  const eigenCode = code.filter((file) => eigenPad(file, testpaden));
-  const overig = code.filter((file) => !eigenPad(file, testpaden));
-  const eigenLint = eslint(eigenCode, deps);
-  const overigLint = eslint(overig, deps);
-  const lintBuiten = overigLint === null ? [] : overig.filter((file) => overigLint.includes(file));
-  const buiten = [...tsc.buiten, ...(overigLint === null ? [] : lintBuiten.length > 0 ? lintBuiten : overig)];
-  return { eigen: [...tsc.eigen, ...(eigenLint === null ? [] : [eigenLint])], buiten: [...new Set(buiten)] };
+  const tsc = tscDiagnostics(deps.run('pnpm', ['exec', 'tsc', '-b']), testpaden, deps.root);
+  const ownCode = code.filter((file) => ownPath(file, testpaden));
+  const rest = code.filter((file) => !ownPath(file, testpaden));
+  const ownLint = eslint(ownCode, deps);
+  const restLint = eslint(rest, deps);
+  const lintOutside = restLint === null ? [] : rest.filter((file) => restLint.includes(file));
+  const outside = [...tsc.outside, ...(restLint === null ? [] : lintOutside.length > 0 ? lintOutside : rest)];
+  return { own: [...tsc.own, ...(ownLint === null ? [] : [ownLint])], outside: [...new Set(outside)] };
 }
 
 /**
@@ -325,33 +325,33 @@ function eslint(files, deps) {
  * @param {RunResult} result
  * @param {readonly string[] | undefined} testpaden
  * @param {string | undefined} root
- * @returns {{ eigen: string[], buiten: string[] }}
+ * @returns {{ own: string[], outside: string[] }}
  */
-function tscDiagnostiek(result, testpaden, root) {
-  if (result.code === 0) return { eigen: [], buiten: [] };
-  const regels = result.output.split('\n').filter((regel) => regel.includes('error TS'));
-  if (regels.length === 0) return { eigen: [lastLines(result.output)], buiten: [] };
+function tscDiagnostics(result, testpaden, root) {
+  if (result.code === 0) return { own: [], outside: [] };
+  const lines = result.output.split('\n').filter((line) => line.includes('error TS'));
+  if (lines.length === 0) return { own: [lastLines(result.output)], outside: [] };
   /** @type {string[]} */
-  const eigen = [];
+  const own = [];
   /** @type {string[]} */
-  const buiten = [];
-  for (const regel of regels) {
-    const pad = TSC_PAD.exec(regel.trim())?.[1];
-    const rel = pad === undefined ? undefined : relatief(pad, root);
+  const outside = [];
+  for (const line of lines) {
+    const path = TSC_PATH.exec(line.trim())?.[1];
+    const rel = path === undefined ? undefined : relative(path, root);
     // A path that stays absolute (outside the root, symlink, no root) is not recognisable: closed, so own.
-    if (rel === undefined || rel.startsWith('/') || eigenPad(rel, testpaden)) eigen.push(regel);
-    else buiten.push(rel);
+    if (rel === undefined || rel.startsWith('/') || ownPath(rel, testpaden)) own.push(line);
+    else outside.push(rel);
   }
-  return { eigen, buiten };
+  return { own, outside };
 }
 
-/** @param {string} pad @param {string | undefined} root */
-function relatief(pad, root) {
-  return root !== undefined && pad.startsWith(`${root}/`) ? pad.slice(root.length + 1) : pad;
+/** @param {string} path @param {string | undefined} root */
+function relative(path, root) {
+  return root !== undefined && path.startsWith(`${root}/`) ? path.slice(root.length + 1) : path;
 }
 
 /** The messages of nonAssertionFailures if there is no readable vitest report. */
-const GEEN_RAPPORT = new Set(['no output from vitest', 'unreadable output from vitest']);
+const NO_REPORT = new Set(['no output from vitest', 'unreadable output from vitest']);
 
 /** Fixed output file for the JSON report: vitest 5 writes it there and reports on stdout only where. */
 const TESTER_REPORT = '.vitest/json/tester-run.json';
@@ -407,20 +407,20 @@ function fileFailures(file) {
 // Spec ci-bewijs, Reuse and UX point 1 (lesson #683): runner paths, evidence line and reservation. The report may be
 // Dutch or English, each line as a whole in one language (spec english-conversion-expand/AC-24): per language one heading,
 // one evidence line and one reservation from the concept `reviewReport` in bilingual.mjs; the messages name the English form.
-const [KOP, BEWIJS, GROEN, VOORBEHOUDEN] = conceptOf('reviewReport').pairs;
-/** @param {0 | 1} taal */
-const taalvorm = (taal) => ({
-  kop: `## ${KOP?.[taal] ?? ''}`,
-  bewijs: new RegExp(
-    `^\\s*(?:[-*]\\s+)?${escape(BEWIJS?.[taal] ?? '')} (pnpm (?:test:db|ui:check)) ${escape(GROEN?.[taal] ?? '')} ([0-9a-f]{7,40})\\b`,
+const [HEADING, EVIDENCE, GREEN, RESERVATIONS] = conceptOf('reviewReport').pairs;
+/** @param {0 | 1} language */
+const languageForm = (language) => ({
+  heading: `## ${HEADING?.[language] ?? ''}`,
+  evidence: new RegExp(
+    `^\\s*(?:[-*]\\s+)?${escape(EVIDENCE?.[language] ?? '')} (pnpm (?:test:db|ui:check)) ${escape(GREEN?.[language] ?? '')} ([0-9a-f]{7,40})\\b`,
     'gm',
   ),
-  voorbehoud: VOORBEHOUDEN?.[taal] ?? '',
+  reservation: RESERVATIONS?.[language] ?? '',
 });
-const RAPPORT = [taalvorm(0), taalvorm(1)];
+const REPORT = [languageForm(0), languageForm(1)];
 // The heading named in the block message: the English word of the concept (RAPPORT[1]); the reader reads both.
 const REVIEW_HEADING = '## Findings';
-const VOORBEHOUD = RAPPORT[1]?.voorbehoud ?? '';
+const RESERVATION = REPORT[1]?.reservation ?? '';
 const FENCE = '```';
 
 /**
@@ -435,15 +435,15 @@ function runnerChecks(changed) {
 }
 
 /** The text inside code blocks (between two lines that start with three backticks). @param {string} message */
-function codeblokken(message) {
+function codeBlocks(message) {
   /** @type {string[]} */
-  const binnen = [];
+  const inside = [];
   let open = false;
-  for (const regel of message.split('\n')) {
-    if (regel.startsWith(FENCE)) open = !open;
-    else if (open) binnen.push(regel);
+  for (const line of message.split('\n')) {
+    if (line.startsWith(FENCE)) open = !open;
+    else if (open) inside.push(line);
   }
-  return binnen.join('\n');
+  return inside.join('\n');
 }
 
 /**
@@ -452,11 +452,11 @@ function codeblokken(message) {
  * @param {Deps} deps
  * @returns {Set<string>}
  */
-function bewezen(message, deps) {
+function provenChecks(message, deps) {
   const head = deps.run('git', ['rev-parse', 'HEAD']);
   if (head.code !== 0) return new Set();
   const sha = head.output.trim();
-  return new Set(RAPPORT.flatMap((vorm) => [...message.matchAll(vorm.bewijs)]).filter((match) => sha.startsWith(match[2] ?? '-')).map((match) => match[1] ?? ''));
+  return new Set(REPORT.flatMap((form) => [...message.matchAll(form.evidence)]).filter((match) => sha.startsWith(match[2] ?? '-')).map((match) => match[1] ?? ''));
 }
 
 // Spec signal-answers/AC-5 and AC-6: the answer word named in the block message is the English word of the fifth
@@ -498,11 +498,11 @@ function signalsCheck(payload, message, deps) {
 function runnerReason(message, deps) {
   const checks = runnerChecks(deps.changed());
   if (checks.length === 0) return null;
-  const blok = codeblokken(message);
-  if (RAPPORT.some((vorm) => message.includes(vorm.voorbehoud)) && checks.every((check) => blok.includes(check))) return null;
-  const bewijs = bewezen(message, deps);
-  if (checks.every((check) => bewijs.has(check))) return null;
-  return `Reviewer: the diff touches db/, test/security/ or e2e/ and the report has no runner evidence (lesson #683). Put per check a line "Runner evidence: <check> green on <sha of HEAD>" (output or CI evidence from the main session), or write "${VOORBEHOUD}" with the checks in a code block: the terminal block for the owner. Asked: ${checks.join(', ')}.`;
+  const block = codeBlocks(message);
+  if (REPORT.some((form) => message.includes(form.reservation)) && checks.every((check) => block.includes(check))) return null;
+  const evidence = provenChecks(message, deps);
+  if (checks.every((check) => evidence.has(check))) return null;
+  return `Reviewer: the diff touches db/, test/security/ or e2e/ and the report has no runner evidence (lesson #683). Put per check a line "Runner evidence: <check> green on <sha of HEAD>" (output or CI evidence from the main session), or write "${RESERVATION}" with the checks in a code block: the terminal block for the owner. Asked: ${checks.join(', ')}.`;
 }
 
 // Spec reviewer-verdict, point 4: the verdict messages, verbatim.
@@ -583,7 +583,7 @@ function recordApproval(payload, { verdict, sha }, deps) {
 /** "Verdict: approved" needs an evidence line per asked check, a reservation is not enough (AC-4). @param {string} message @param {Deps} deps */
 function evidenceReason(message, deps) {
   const checks = runnerChecks(deps.changed());
-  const proven = checks.length === 0 ? new Set() : bewezen(message, deps);
+  const proven = checks.length === 0 ? new Set() : provenChecks(message, deps);
   if (checks.every((check) => proven.has(check))) return null;
   return `Reviewer: "Verdict: approved" needs runner evidence for every asked check (${checks.join(', ')}); without it write "Verdict: approved subject to runner checks <sha>".`;
 }
@@ -608,7 +608,7 @@ function verdictReason(given, message, deps) {
  */
 function reportCheck(payload, given, deps) {
   const message = get(payload, 'last_assistant_message');
-  if (typeof message !== 'string' || !RAPPORT.some((vorm) => message.includes(vorm.kop)))
+  if (typeof message !== 'string' || !REPORT.some((form) => message.includes(form.heading)))
     return { reason: `Reviewer: end with the report under the heading "${REVIEW_HEADING}" (per finding file:line and the path from input to fault, or "No blocking findings").`, notice: null };
   const signals = signalsCheck(payload, message, deps);
   if (signals.reason !== null) return { reason: signals.reason, notice: null };
@@ -644,7 +644,7 @@ function reviewerStop(payload, deps) {
   const approving = approvalOf(given);
   const approval = reason === null && approving !== null ? recordApproval(payload, approving, deps) : null;
   const notices = [notice, blocked, approval].filter((text) => text !== null);
-  return antwoord(reason, notices.length === 0 ? null : notices.join(' '));
+  return answer(reason, notices.length === 0 ? null : notices.join(' '));
 }
 
 /**
@@ -667,25 +667,25 @@ function mainLag(deps) {
   return `${stale}Note: ${behind} commits behind origin/main; bring them in before you build (git merge origin/main, never rebase; in the cloud with --no-commit and then git commit -F, see docs/operations/recepten.md).`;
 }
 
-const CHECK_GROEN = new Set(['SUCCESS', 'NEUTRAL', 'SKIPPED']);
-const CHECK_ROOD = new Set(['FAILURE', 'TIMED_OUT', 'CANCELLED', 'ACTION_REQUIRED', 'STARTUP_FAILURE', 'ERROR']);
-const PR_STAAT = new Map([['MERGED', 'merged'], ['CLOSED', 'closed']]);
+const CHECK_GREEN = new Set(['SUCCESS', 'NEUTRAL', 'SKIPPED']);
+const CHECK_RED = new Set(['FAILURE', 'TIMED_OUT', 'CANCELLED', 'ACTION_REQUIRED', 'STARTUP_FAILURE', 'ERROR']);
+const PR_STATE = new Map([['MERGED', 'merged'], ['CLOSED', 'closed']]);
 const PR_REVIEW = new Map([['APPROVED', 'approved'], ['CHANGES_REQUESTED', 'changes requested'], ['REVIEW_REQUIRED', 'review required']]);
 
 /** CheckRun (`name`, `status`, `conclusion`) or StatusContext (`context`, `state`) → green, red or running. @param {unknown} check */
-function checkUitslag(check) {
-  const uitslag = get(check, 'conclusion') ?? get(check, 'state');
-  if (typeof uitslag === 'string' && CHECK_ROOD.has(uitslag)) return 'red';
-  return typeof uitslag === 'string' && CHECK_GROEN.has(uitslag) ? 'green' : 'running';
+function checkResult(check) {
+  const result = get(check, 'conclusion') ?? get(check, 'state');
+  if (typeof result === 'string' && CHECK_RED.has(result)) return 'red';
+  return typeof result === 'string' && CHECK_GREEN.has(result) ? 'green' : 'running';
 }
 
-/** @param {unknown} lijst */
-function checksTekst(lijst) {
-  if (!Array.isArray(lijst) || lijst.length === 0) return 'no checks';
-  const rood = lijst.filter((check) => checkUitslag(check) === 'red').map((check) => String(get(check, 'name') ?? get(check, 'context') ?? '?'));
-  const groen = lijst.filter((check) => checkUitslag(check) === 'green').length;
-  const bezig = lijst.length - groen - rood.length;
-  return `checks ${String(groen)} green, ${String(rood.length)} red${rood.length === 0 ? '' : ` (${rood.join(', ')})`}, ${String(bezig)} running`;
+/** @param {unknown} list */
+function checksText(list) {
+  if (!Array.isArray(list) || list.length === 0) return 'no checks';
+  const red = list.filter((check) => checkResult(check) === 'red').map((check) => String(get(check, 'name') ?? get(check, 'context') ?? '?'));
+  const green = list.filter((check) => checkResult(check) === 'green').length;
+  const running = list.length - green - red.length;
+  return `checks ${String(green)} green, ${String(red.length)} red${red.length === 0 ? '' : ` (${red.join(', ')})`}, ${String(running)} running`;
 }
 
 // The line when the PR read works but a checks read fails: no claim about the checks.
@@ -705,15 +705,15 @@ export function prStatus(output) {
   } catch {
     return '';
   }
-  const nummer = get(pr, 'number');
-  if (typeof nummer !== 'number') return '';
-  const staat = String(get(pr, 'state') ?? '');
+  const number = get(pr, 'number');
+  if (typeof number !== 'number') return '';
+  const state = String(get(pr, 'state') ?? '');
   const review = PR_REVIEW.get(String(get(pr, 'reviewDecision') ?? ''));
-  const kop = `PR #${String(nummer)} (${PR_STAAT.get(staat) ?? staat.toLowerCase()}${get(pr, 'isDraft') === true ? ', draft' : ''})`;
+  const heading = `PR #${String(number)} (${PR_STATE.get(state) ?? state.toLowerCase()}${get(pr, 'isDraft') === true ? ', draft' : ''})`;
   const rollup = get(pr, 'statusCheckRollup');
-  const checks = rollup === CHECKS_UNKNOWN ? CHECKS_UNKNOWN : checksTekst(rollup);
-  const regel = `${kop}: ${checks}${review === undefined ? '' : `; review: ${review}`}`;
-  return staat === 'MERGED' ? `${regel} — merged: start new work from a fresh origin/main` : regel;
+  const checks = rollup === CHECKS_UNKNOWN ? CHECKS_UNKNOWN : checksText(rollup);
+  const line = `${heading}: ${checks}${review === undefined ? '' : `; review: ${review}`}`;
+  return state === 'MERGED' ? `${line} — merged: start new work from a fresh origin/main` : line;
 }
 
 /**
@@ -721,7 +721,7 @@ export function prStatus(output) {
  * @param {Deps} deps @param {{ endpoint: string, jq: string }} read @param {number} deadline
  * @returns {unknown[] | null}
  */
-function ghLijst(deps, { endpoint, jq }, deadline) {
+function ghList(deps, { endpoint, jq }, deadline) {
   const timeout = deadline - Date.now();
   if (timeout <= 0) return null;
   const gh = deps.run('gh', ['api', endpoint, '--jq', jq], {
@@ -731,8 +731,8 @@ function ghLijst(deps, { endpoint, jq }, deadline) {
   if (gh.code !== 0) return null;
   try {
     /** @type {unknown} */
-    const lijst = JSON.parse(gh.output);
-    return Array.isArray(lijst) ? lijst : null;
+    const list = JSON.parse(gh.output);
+    return Array.isArray(list) ? list : null;
   } catch {
     return null;
   }
@@ -745,15 +745,15 @@ function ghLijst(deps, { endpoint, jq }, deadline) {
 function prChecks(deps, sha, deadline) {
   const commit = `repos/{owner}/{repo}/commits/${sha}`;
   const jq = '[.check_runs[] | {name, conclusion}]';
-  const runs = ghLijst(deps, { endpoint: `${commit}/check-runs?per_page=100`, jq }, deadline);
+  const runs = ghList(deps, { endpoint: `${commit}/check-runs?per_page=100`, jq }, deadline);
   if (runs === null) return null;
   const statusJq = '[.statuses[] | {context, state}]';
-  const statuses = ghLijst(deps, { endpoint: `${commit}/status?per_page=100`, jq: statusJq }, deadline);
+  const statuses = ghList(deps, { endpoint: `${commit}/status?per_page=100`, jq: statusJq }, deadline);
   if (statuses === null) return null;
-  const hoofd = (/** @type {unknown} */ waarde) => (typeof waarde === 'string' ? waarde.toUpperCase() : null);
+  const main = (/** @type {unknown} */ value) => (typeof value === 'string' ? value.toUpperCase() : null);
   return [
-    ...runs.map((run) => ({ name: get(run, 'name'), conclusion: hoofd(get(run, 'conclusion')) })),
-    ...statuses.map((status) => ({ context: get(status, 'context'), state: hoofd(get(status, 'state')) })),
+    ...runs.map((run) => ({ name: get(run, 'name'), conclusion: main(get(run, 'conclusion')) })),
+    ...statuses.map((status) => ({ context: get(status, 'context'), state: main(get(status, 'state')) })),
   ];
 }
 
@@ -763,12 +763,12 @@ function prChecks(deps, sha, deadline) {
  * together, without a prompt, fail-open.
  * @param {Deps} deps @param {string} branch
  */
-function prRegel(deps, branch) {
+function prLine(deps, branch) {
   if (branch === 'main' || branch === 'HEAD' || branch === '') return '';
   const deadline = Date.now() + 5000;
   const endpoint = `repos/{owner}/{repo}/pulls?head={owner}:${encodeURIComponent(branch)}&state=all&per_page=100`;
   const jq = '[.[] | {number, state, draft, merged_at, sha: .head.sha}]';
-  const prs = ghLijst(deps, { endpoint, jq }, deadline) ?? [];
+  const prs = ghList(deps, { endpoint, jq }, deadline) ?? [];
   const pr = prs.find((item) => get(item, 'state') !== 'closed') ?? prs[0];
   if (pr === undefined) return '';
   const statusCheckRollup = prChecks(deps, String(get(pr, 'sha')), deadline) ?? CHECKS_UNKNOWN;
@@ -780,34 +780,34 @@ function prRegel(deps, branch) {
  * The doctor in one line if every ✗ is "not reachable" (stack down; the Dutch form "niet bereikbaar" of an older
  * doctor is read too, until phase 9): the ✗ lines and their `→` follow-up become `stack down: <namen> — …`; warnings
  * stay. A mix with another error stays unchanged.
- * @param {string} uitvoer
+ * @param {string} output
  */
-export function doctorKort(uitvoer) {
-  const regels = uitvoer.split('\n');
-  const fouten = regels.filter((regel) => regel.startsWith('✗'));
-  const namen = fouten.map((regel) => /^✗ (.+) (?:not reachable|niet bereikbaar)/.exec(regel)?.[1]);
-  if (namen.some((naam) => naam === undefined)) return uitvoer;
+export function doctorShort(output) {
+  const lines = output.split('\n');
+  const errors = lines.filter((line) => line.startsWith('✗'));
+  const names = errors.map((line) => /^✗ (.+) (?:not reachable|niet bereikbaar)/.exec(line)?.[1]);
+  if (names.some((name) => name === undefined)) return output;
   // ✓ (everything works) is no warning; a → drops out only if it directly follows an omitted ✗.
-  const rest = regels.filter((regel, i) => !regel.startsWith('✓') && !regel.startsWith('✗') && !(/^\s*→/.test(regel) && regels[i - 1]?.startsWith('✗') === true));
-  const uit = fouten.length === 0 ? [] : [`stack down: ${namen.join(', ')} — the owner starts it with pnpm dev`];
-  return [...rest, ...uit].filter((regel) => regel !== '').join('\n');
+  const rest = lines.filter((line, i) => !line.startsWith('✓') && !line.startsWith('✗') && !(/^\s*→/.test(line) && lines[i - 1]?.startsWith('✗') === true));
+  const out = errors.length === 0 ? [] : [`stack down: ${names.join(', ')} — the owner starts it with pnpm dev`];
+  return [...rest, ...out].filter((line) => line !== '').join('\n');
 }
 
 // Spec cloud-netwerkvorm (Design point 6): the forms that run outside the sandbox in a cloud session.
-const CLOUD_REGEL =
+const CLOUD_LINE =
   'Cloud: commit `git commit -F <bestand>`, push `git push origin HEAD`, PR via `pnpm pr:create <title-file> <body-file>`, each as a separate command. All GitHub forms: docs/operations/recepten.md.';
 
 /**
  * Spec rolhek-leerpunten/AC-7 (#962): the anchor patterns missing in the local settings, in anchor order; without a local
  * list (no `CLAUDE_PROJECT_DIR`) or without a difference no notice.
- * @param {Deps['netwerkvormen']} netwerkvormen
+ * @param {Deps['networkForms']} networkForms
  */
-function netwerkDrift(netwerkvormen) {
-  const lokaal = netwerkvormen?.lokaal;
-  if (netwerkvormen === undefined || lokaal === undefined) return '';
-  const ontbreekt = netwerkvormen.anker.filter((patroon) => !lokaal.includes(patroon));
-  if (ontbreekt.length === 0) return '';
-  return `The local .claude/settings.json differs from main in sandbox.excludedCommands (missing: ${ontbreekt.join(', ')}); commit and push in the form the role gate requires then run in the sandbox. Owner: update the main checkout to main (spec rolhek-leerpunten/AC-7).`;
+function networkDrift(networkForms) {
+  const local = networkForms?.local;
+  if (networkForms === undefined || local === undefined) return '';
+  const missing = networkForms.anchor.filter((pattern) => !local.includes(pattern));
+  if (missing.length === 0) return '';
+  return `The local .claude/settings.json differs from main in sandbox.excludedCommands (missing: ${missing.join(', ')}); commit and push in the form the role gate requires then run in the sandbox. Owner: update the main checkout to main (spec rolhek-leerpunten/AC-7).`;
 }
 
 /**
@@ -823,20 +823,20 @@ export function sessionStart(deps) {
   const lastRun = deps.read('.runner-output/test-results/.last-run.json');
   const e2e = lastRun === null ? undefined : (/"status":\s*"(\w+)"/.exec(lastRun)?.[1] ?? 'unknown');
   const status = e2e === undefined || e2e === 'passed' ? '' : `last e2e run: ${e2e}`;
-  const doctor = doctorKort(deps.run('scripts/doctor.sh', ['--quick']).output.trim());
-  const versie = deps.run('claude', ['--version'], { timeout: 5000 });
-  const claude = claudeVersieMelding(versie.code === 0 ? versie.output : null).join('\n');
+  const doctor = doctorShort(deps.run('scripts/doctor.sh', ['--quick']).output.trim());
+  const version = deps.run('claude', ['--version'], { timeout: 5000 });
+  const claude = claudeVersionMessage(version.code === 0 ? version.output : null).join('\n');
   return {
     stdout: [
       `Branch: ${branch}${branch === 'main' ? ' (start new work with `git fetch origin main && git switch --no-track -c <naam> origin/main`)' : ''}`,
       mainLag(deps),
-      prRegel(deps, branch),
+      prLine(deps, branch),
       `Changed files: ${changed.length === 0 ? 'none' : changed.slice(0, 20).join(', ')}`,
       status,
       doctor,
       claude,
-      deps.env?.['CLAUDE_CODE_REMOTE'] === 'true' ? CLOUD_REGEL : '',
-      netwerkDrift(deps.netwerkvormen),
+      deps.env?.['CLAUDE_CODE_REMOTE'] === 'true' ? CLOUD_LINE : '',
+      networkDrift(deps.networkForms),
       'Ask only for task-relevant facts: node scripts/kit/feiten.mjs gates specs fase; componenten only for UI (framework §8).',
     ]
       .filter((line) => line !== '')

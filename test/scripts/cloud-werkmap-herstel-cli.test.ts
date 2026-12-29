@@ -10,7 +10,7 @@ const BRANCH = 'claude/cloud-herstel';
 const REPOSITORY = 'example/template';
 const ROOTS: string[] = [];
 const GIT_ENV = gitFixtureEnv('Test', 'test@example.test');
-const AFWIJKING = 'PR, branch or head differs from the checked commit';
+const DEVIATION = 'PR, branch or head differs from the checked commit';
 
 interface Fixture {
   root: string;
@@ -111,8 +111,8 @@ afterEach(() => {
 
 describe('pr:verify --zonder-werkmap as a subprocess', () => {
   test.each([
-    { naam: 'green checks', check: { status: 'completed', conclusion: 'success' } },
-    { naam: 'running checks', check: { status: 'in_progress', conclusion: null } },
+    { name: 'green checks', check: { status: 'completed', conclusion: 'success' } },
+    { name: 'running checks', check: { status: 'in_progress', conclusion: null } },
   ])(
     'cloud-werkmap-herstel/AC-8 (a): another head SHA on a later read gives a mismatch and exit 1, $naam',
     ({ check }) => {
@@ -122,7 +122,7 @@ describe('pr:verify --zonder-werkmap as a subprocess', () => {
       const result = run(setup, 'true');
 
       expect(result.status).toBe(1);
-      expect(result.stderr).toContain(AFWIJKING);
+      expect(result.stderr).toContain(DEVIATION);
       expect(result.output).not.toContain('gate:fast: success');
     },
   );
@@ -135,8 +135,8 @@ describe('pr:verify --zonder-werkmap as a subprocess', () => {
     const result = run(setup, 'true');
 
     expect(result.status).toBe(0);
-    const kopregel = result.stdout.split('\n')[0] ?? '';
-    expect(kopregel).toMatch(/^PR #329 · [0-9a-f]{40} .*working tree not checked/);
+    const headerLine = result.stdout.split('\n')[0] ?? '';
+    expect(headerLine).toMatch(/^PR #329 · [0-9a-f]{40} .*working tree not checked/);
     expect(result.stdout).toContain('gate:fast: success');
     expect(result.output).not.toContain('Working tree holds blocking changes');
   });
@@ -153,9 +153,9 @@ describe('pr:verify --zonder-werkmap as a subprocess', () => {
 
   test.each(['not-a-sha', 'ABCDEF'.repeat(6) + 'ABCD', 'a'.repeat(39)])(
     'cloud-werkmap-herstel/AC-8 (d): head SHA without a valid form (%s) ends with the existing error and exit 1',
-    (ongeldig) => {
+    (invalid) => {
       const setup = fixture();
-      stubGh(setup, [ongeldig, ongeldig]);
+      stubGh(setup, [invalid, invalid]);
 
       const result = run(setup, 'true');
 

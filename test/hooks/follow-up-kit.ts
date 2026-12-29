@@ -16,12 +16,12 @@ export const S3 = 'docs/specs/s3.md';
 export const ADR = 'docs/adr/0001-voorbeeld.md';
 export const ROADMAP = 'docs/roadmap.md';
 export const PR = 130;
-export const KOP = '# Roadmap\n\n## Stuk\n\n';
+export const HEADING = '# Roadmap\n\n## Stuk\n\n';
 
 const GATES = readFileSync('.claude/gates.json', 'utf8');
 const directories: string[] = [];
 
-export function opruimen(): void {
+export function cleanUp(): void {
   for (const dir of directories.splice(0)) rmSync(dir, { recursive: true, force: true });
 }
 
@@ -58,20 +58,20 @@ export function specBody(name: string, status = 'goedgekeurd'): string {
   return `---\nstatus: ${status}\nnamespace: ${name}\n---\n\n# Spec ${name}\n\n## Hergebruik en UX\n\nExisting kit.\n`;
 }
 
-export function roadmapTekst(regels: string[]): string {
-  return `${KOP}${regels.join('\n')}\n`;
+export function roadmapText(lines: string[]): string {
+  return `${HEADING}${lines.join('\n')}\n`;
 }
 
-export function openItem(spec: string, tekst = 'Task for'): string {
-  return `- [ ] ${tekst} \`${spec}\``;
+export function openItem(spec: string, text = 'Task for'): string {
+  return `- [ ] ${text} \`${spec}\``;
 }
 
-export function doneItem(spec: string, bewijs = ` (#${String(PR)})`, tekst = 'Task for'): string {
-  return `- [x] ${tekst} \`${spec}\`${bewijs}`;
+export function doneItem(spec: string, evidence = ` (#${String(PR)})`, text = 'Task for'): string {
+  return `- [x] ${text} \`${spec}\`${evidence}`;
 }
 
 /** The default roadmap: items of S1 and S2 (lines 5 and 6), an old checked item and an explanation. */
-export function basisRoadmap(): string[] {
+export function baseRoadmap(): string[] {
   return [openItem(S1), openItem(S2), '- [x] Old work (#5)', '', 'Explanation.'];
 }
 
@@ -91,15 +91,15 @@ function decisions(mandated: string[], branch: string): string {
   });
 }
 
-export interface Opties {
+export interface Options {
   /** Specs that are `goedgekeurd` on main; the rest of this list has a mandate when `mandaat` names them. */
   specs: string[];
-  mandaat: string[];
+  mandate: string[];
   roadmap: string[];
   /** No `.claude/decisions.json` (AC-7). */
-  zonderRegister?: boolean;
+  withoutRegister?: boolean;
   /** Branch in the decision; different from `BRANCH` means: no active mandate on this branch. */
-  besluitBranch?: string;
+  decisionBranch?: string;
 }
 
 export interface Fixture {
@@ -108,19 +108,19 @@ export interface Fixture {
 }
 
 /** main (= origin/main) with specs, roadmap, gates and registry; then the branch `feat/example`. */
-export function maakRepo(opties: Opties): Fixture {
+export function makeRepo(options: Options): Fixture {
   const root = tempDir('mandate-follow-up-');
   git(root, ['init', '-q', '-b', 'main']);
   git(root, ['remote', 'add', 'origin', `https://github.com/${REPOSITORY}.git`]);
-  for (const spec of opties.specs) write(root, spec, specBody(path.basename(spec, '.md')));
+  for (const spec of options.specs) write(root, spec, specBody(path.basename(spec, '.md')));
   write(root, ADR, '# 0001 — Example\n\nStatus: voorgesteld\n');
-  write(root, ROADMAP, roadmapTekst(opties.roadmap));
+  write(root, ROADMAP, roadmapText(options.roadmap));
   write(root, SOURCE, 'export const version = 1;\n');
   write(root, 'README.md', 'Example.\n');
   write(root, 'package.json', '{\n  "scripts": { "test:unit": "vitest" }\n}\n');
   write(root, '.claude/gates.json', GATES);
-  if (opties.zonderRegister !== true)
-    write(root, '.claude/decisions.json', decisions(opties.mandaat, opties.besluitBranch ?? BRANCH));
+  if (options.withoutRegister !== true)
+    write(root, '.claude/decisions.json', decisions(options.mandate, options.decisionBranch ?? BRANCH));
   const base = commit(root, 'baseline');
   git(root, ['update-ref', 'refs/remotes/origin/main', base]);
   git(root, ['switch', '-q', '-c', BRANCH]);

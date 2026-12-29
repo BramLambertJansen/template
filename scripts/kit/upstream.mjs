@@ -8,7 +8,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { inTemplate } from './template-release.mjs';
 import { keepIssue, oneLine, UpstreamError, visible } from './upstream-issue.mjs';
-import { veld } from './veld.mjs';
+import { fieldOf } from './veld.mjs';
 
 export { BODY_LIMIT, digestIn, fenced, TITLE, visible } from './upstream-issue.mjs';
 
@@ -49,7 +49,7 @@ function readSkills(id, skills) {
   if (typeof skills !== 'object' || skills === null || Array.isArray(skills)) bad(`${id}: skills is no object`);
   return Object.entries(skills).map(([name, skill]) => {
     if (!NAME.test(name)) bad(`${id}: skill name ${name} is not [a-z0-9-]+`);
-    const paths = veld(skill, 'paths');
+    const paths = fieldOf(skill, 'paths');
     if (!Array.isArray(paths) || paths.length === 0 || !paths.every(isPath))
       bad(`${id}: ${name}: paths must be a list of relative paths`);
     return { name, paths };
@@ -66,14 +66,14 @@ function isRepository(repository) {
 
 /** @param {unknown} entry @returns {Source} */
 function readSource(entry) {
-  const id = veld(entry, 'id');
+  const id = fieldOf(entry, 'id');
   if (typeof id !== 'string' || !NAME.test(id)) bad('an id is not [a-z0-9-]+');
-  const repository = veld(entry, 'repository');
+  const repository = fieldOf(entry, 'repository');
   if (typeof repository !== 'string' || !isRepository(repository))
     bad(`${id}: repository is not https://github.com/<owner>/<name>`);
-  const commit = veld(entry, 'commit');
+  const commit = fieldOf(entry, 'commit');
   if (typeof commit !== 'string' || !COMMIT.test(commit)) bad(`${id}: commit is not 40 lower-case hex`);
-  return { id, repository, commit, skills: readSkills(id, veld(entry, 'skills')) };
+  return { id, repository, commit, skills: readSkills(id, fieldOf(entry, 'skills')) };
 }
 
 /** Throws on a bad file. @param {string} text @returns {Source[]} */
@@ -85,7 +85,7 @@ export function readSources(text) {
   } catch (error) {
     bad(`no valid JSON (${oneLine(error)})`);
   }
-  const sources = veld(data, 'sources');
+  const sources = fieldOf(data, 'sources');
   if (!Array.isArray(sources) || sources.length === 0) bad('sources is missing or empty');
   return sources.map(readSource);
 }

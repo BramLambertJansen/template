@@ -2,7 +2,7 @@
 // filled database is red, unless the migration itself gives a reason. Reading: migration-statements.mjs; the actions of
 // `alter table`: migration-columns.mjs. A table name that cannot be read, or is written as U&"…", counts as an existing
 // table (red).
-import { upDeel } from './check-secdef.mjs';
+import { upPart } from './check-secdef.mjs';
 import { shown } from './kit-card.mjs';
 import { actionRules } from './migration-columns.mjs';
 import {
@@ -138,7 +138,7 @@ function createFunction(code, file) {
   if (name === undefined) return;
   const depth = depths(code);
   const as = code.findIndex((token, k) => depth[k] === 0 && word(token) === 'as');
-  const quoted = as === -1 ? [] : code.slice(as).filter(({ soort }) => ['string', 'estring', 'body'].includes(soort));
+  const quoted = as === -1 ? [] : code.slice(as).filter(({ kind }) => ['string', 'estring', 'body'].includes(kind));
   const begin = code.find((_, k) => skip(code, k, 'begin', 'atomic') > k);
   const body = begin === undefined ? quoted : [...quoted, ...atomicBody(file.tokens, begin)];
   file.made.push({ parts: name.parts, words: wordsIn(body) });
@@ -321,10 +321,10 @@ function judge(tokens, statements) {
 function commentLines(tokens) {
   const own = tokens.filter((token, i) => {
     const before = tokens[i - 1];
-    const alone = before === undefined || endLine(before) < token.regel;
-    return alone && token.soort === 'comment' && token.tekst.startsWith('--');
+    const alone = before === undefined || endLine(before) < token.line;
+    return alone && token.kind === 'comment' && token.text.startsWith('--');
   });
-  return new Map(own.map((token) => [token.regel, token]));
+  return new Map(own.map((token) => [token.line, token]));
 }
 
 /**
@@ -343,7 +343,7 @@ function findings(tokens, statements) {
     const covered = new Set();
     for (let above = line - 1; first && lines.has(above); above -= 1) {
       const comment = lines.get(above);
-      const rule = REASON.exec(comment?.tekst ?? '')?.[1];
+      const rule = REASON.exec(comment?.text ?? '')?.[1];
       if (comment === undefined || rule === undefined || !rules.has(rule)) continue;
       used.add(comment);
       covered.add(rule);
@@ -356,8 +356,8 @@ function findings(tokens, statements) {
       }));
   });
   const unused = tokens
-    .filter((token) => token.soort === 'comment' && /unsafe-ok/i.test(token.tekst) && !used.has(token))
-    .map(({ regel }) => ({ line: regel, message: BAD_REASON }));
+    .filter((token) => token.kind === 'comment' && /unsafe-ok/i.test(token.text) && !used.has(token))
+    .map(({ line }) => ({ line: line, message: BAD_REASON }));
   return [...errors, ...unused];
 }
 
@@ -366,17 +366,17 @@ function findings(tokens, statements) {
  * @returns {Finding[]} the errors of one migration, sorted by line
  */
 function fileFindings(sql) {
-  const { tokens, fout } = lexPostgres(upDeel(sql));
-  if (fout !== null) return [{ line: fout, message: UNREADABLE }];
+  const { tokens, error } = lexPostgres(upPart(sql));
+  if (error !== null) return [{ line: error, message: UNREADABLE }];
   return findings(tokens, readStatements(tokens)).toSorted((a, b) => a.line - b.line);
 }
 
 /**
- * @param {readonly { naam: string, sql: string }[]} files the added migrations
+ * @param {readonly { name: string, sql: string }[]} files the added migrations
  * @returns {string[]} the error lines, in the form `db/migrations/<file>:<line>: <what>; allowed: <form> (R-DB-07)`
  */
 export function migrationSafetyLines(files) {
-  return files.flatMap(({ naam, sql }) =>
-    fileFindings(sql).map(({ line, message }) => `${shown(`db/migrations/${naam}`)}:${String(line)}: ${message}`),
+  return files.flatMap(({ name, sql }) =>
+    fileFindings(sql).map(({ line, message }) => `${shown(`db/migrations/${name}`)}:${String(line)}: ${message}`),
   );
 }

@@ -1,7 +1,7 @@
 // `pnpm pr:create <title-file> <body-file> [<branch>] [--draft]` (spec github-route, ADR 0120): opens a PR on `main` through REST, the
 // same locally and in the cloud. Runs outside the sandbox under the anchor check of the role gate.
 import { call, git, GitHubError, readInput, Refusal, repository, run } from './github-rest.mjs';
-import { veld } from './veld.mjs';
+import { fieldOf } from './veld.mjs';
 
 const SCRIPT = 'pr:create';
 const NO_BRANCH = `${SCRIPT}: no PR from main, a detached HEAD or an invalid branch`;
@@ -28,7 +28,7 @@ function headBranch(root, given) {
 function remoteSha(repo, branch) {
   try {
     const template = 'repos/{repo}/git/ref/heads/{branch}';
-    return veld(call({ method: 'GET', template, params: { repo, branch }, jq: '{sha: .object.sha}' }), 'sha');
+    return fieldOf(call({ method: 'GET', template, params: { repo, branch }, jq: '{sha: .object.sha}' }), 'sha');
   } catch (error) {
     if (error instanceof GitHubError && error.status === 404) return undefined;
     throw error;
@@ -71,7 +71,7 @@ export function create(args) {
     body: { title, body, head, base: 'main', ...(draft ? { draft: true } : {}) },
     jq: '{number, html_url}',
   });
-  const [number, url] = [veld(created, 'number'), veld(created, 'html_url')];
+  const [number, url] = [fieldOf(created, 'number'), fieldOf(created, 'html_url')];
   if (typeof number !== 'number' || typeof url !== 'string') throw new TypeError('no PR in the answer');
   return `PR #${String(number)} ${url}`;
 }

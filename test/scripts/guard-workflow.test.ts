@@ -20,41 +20,41 @@ function job(name: string): string {
 }
 
 describe('guard.yml job check-core', () => {
-  const tekst = job('check-core');
+  const text = job('check-core');
 
   test('has its own job name, so the check list shows the cause', () => {
-    expect(tekst).toMatch(/^ {4}name: check-core$/m);
+    expect(text).toMatch(/^ {4}name: check-core$/m);
   });
 
   test('runs its script from the checkout of the base SHA', () => {
-    expect(tekst).toContain('node scripts/kit/check-core.mjs');
-    expect(tekst).toContain('ref: ${{ github.event.pull_request.base.sha }}');
+    expect(text).toContain('node scripts/kit/check-core.mjs');
+    expect(text).toContain('ref: ${{ github.event.pull_request.base.sha }}');
   });
 
   test('does not check out the PR and keeps no credentials', () => {
-    expect(tekst).toContain('persist-credentials: false');
-    expect(tekst).not.toMatch(/ref: \$\{\{ github\.event\.pull_request\.head/);
-    expect(tekst).not.toContain('github.head_ref');
+    expect(text).toContain('persist-credentials: false');
+    expect(text).not.toMatch(/ref: \$\{\{ github\.event\.pull_request\.head/);
+    expect(text).not.toContain('github.head_ref');
   });
 
   test('installs nothing from the PR', () => {
-    expect(tekst).not.toMatch(/\b(?:pnpm|npm|yarn) (?:i|install|ci|add)\b/);
+    expect(text).not.toMatch(/\b(?:pnpm|npm|yarn) (?:i|install|ci|add)\b/);
   });
 
   test("checks the base repo and SHA's", () => {
-    expect(tekst).toContain('base repo and SHA');
-    expect(tekst).toMatch(/\[0-9a-f\]\{40\}/);
+    expect(text).toContain('base repo and SHA');
+    expect(text).toMatch(/\[0-9a-f\]\{40\}/);
   });
 
   test('exactly one checkout, one node call and only its own script', () => {
-    expect(tekst.match(/uses: actions\/checkout@/g)).toHaveLength(1);
-    expect(tekst.match(/node scripts\/kit\//g)).toHaveLength(1);
-    expect(tekst).not.toMatch(/\bgit (?:checkout|switch|merge(?!-base)|cherry-pick|worktree|reset)\b/);
+    expect(text.match(/uses: actions\/checkout@/g)).toHaveLength(1);
+    expect(text.match(/node scripts\/kit\//g)).toHaveLength(1);
+    expect(text).not.toMatch(/\bgit (?:checkout|switch|merge(?!-base)|cherry-pick|worktree|reset)\b/);
   });
 
   test('the last step is the check itself, before it no run with PR code', () => {
-    const laatste = tekst.split(/\n(?= {6}- )/).at(-1) ?? '';
-    expect(laatste).toMatch(/run: node scripts\/kit\/check-core\.mjs\s*$/);
+    const last = text.split(/\n(?= {6}- )/).at(-1) ?? '';
+    expect(last).toMatch(/run: node scripts\/kit\/check-core\.mjs\s*$/);
   });
 });
 

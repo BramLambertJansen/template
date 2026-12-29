@@ -9,11 +9,11 @@ export interface Coverage {
 
 function localDeclaration(source: UiSource, symbol: ts.Symbol | undefined): ts.Declaration | undefined {
   return symbol?.declarations?.find((node) =>
-    isCatalogusFile(relativeFile(source.root, node.getSourceFile().fileName)),
+    isCatalogueFile(relativeFile(source.root, node.getSourceFile().fileName)),
   );
 }
 
-function isCatalogusFile(file: string): boolean {
+function isCatalogueFile(file: string): boolean {
   return (
     isUiFile(file) ||
     file.startsWith('src/web/features/design-system/') ||
@@ -135,7 +135,7 @@ function recordVariants(
   result: Coverage,
 ) {
   const found = result.variants.get(component.symbol) ?? new Map<string, Set<string>>();
-  for (const name of Object.keys(component.varianten)) {
+  for (const name of Object.keys(component.variants)) {
     const attribute = node.attributes.properties.find(
       (prop) => ts.isJsxAttribute(prop) && prop.name.getText() === name,
     );

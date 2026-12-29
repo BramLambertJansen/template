@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { describe, expect, test } from 'vitest';
-import { parseCommands, tokensBeide } from '../../rails/hooks/lib/shell.mjs';
+import { parseCommands, tokensBoth } from '../../rails/hooks/lib/shell.mjs';
 import { readExactly } from '../../rails/hooks/lib/shell-exact.mjs';
 import { inKooi } from '../../scripts/kit/kooi.mjs';
 import { vermogen } from '../setup/vermogen.ts';
@@ -318,7 +318,7 @@ function bashRuns(rows: readonly Row[]): string[][] {
     writeFileSync(path.join(dir, 'prelude.sh'), PRELUDE);
     const file = (index: number): string => `r${String(index).padStart(3, '0')}.sh`;
     for (const [index, { text }] of rows.entries()) writeFileSync(path.join(dir, 'rows', file(index)), `${text}\n`);
-    inKooi(driver(dir), { werkmap: dir, timeout: 60_000 });
+    inKooi(driver(dir), { worktree: dir, timeout: 60_000 });
     return rows.map((_, index) => {
       const names = STATUSES.flatMap((status) =>
         readFileSync(path.join(dir, 'out', `${file(index)}.${status}`), 'utf8')
@@ -334,7 +334,7 @@ function bashRuns(rows: readonly Row[]): string[][] {
 
 describe('gate-launchers/AC-33 against real bash (cage)', () => {
   test(`gate-launchers/AC-33 bash runs exactly the markers of each row (${bashVersion})`, (ctx) => {
-    ctx.skip(vermogen('kooi').ontbreekt, vermogen('kooi').melding);
+    ctx.skip(vermogen('kooi').missing, vermogen('kooi').message);
     ctx.skip(bashMajor < 5, `bash older than version 5 (${bashVersion})`);
     const found = bashRuns(ROWS);
 
@@ -354,7 +354,7 @@ describe('gate-launchers/AC-35 parseCommands and tokensBeide add the exact readi
   });
 
   test('gate-launchers/AC-35 tokensBeide holds ls as the first word after a separator', () => {
-    const tokens = tokensBeide(script);
+    const tokens = tokensBoth(script);
     const afterSeparator = tokens.filter((token, at) => {
       const before = tokens[at - 1];
       return token.kind === 'word' && before?.kind === 'op' && SEPARATORS.has(before.value);

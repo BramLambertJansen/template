@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
-import { beslisOvergang, documentInfo } from '../../rails/hooks/lib/document-state.mjs';
+import { decideTransition, documentInfo } from '../../rails/hooks/lib/document-state.mjs';
 import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
 import { canRecordStatus } from '../../rails/hooks/lib/task-authority.mjs';
 
@@ -17,22 +17,22 @@ const config = loadConfig(readFileSync('.claude/gates.json', 'utf8'));
 type Ctx = Parameters<typeof decide>[1];
 type Authority = NonNullable<Ctx['authority']>;
 
-const spec = (status: string, tekst = 'Existing kit.'): string =>
-  `---\nstatus: ${status}\nnamespace: demo\n---\n\n# Demo\n\n## Hergebruik en UX\n\n${tekst}\n\n## Acceptatiecriteria\n\n- **demo/AC-1** — Given something, then something.\n`;
+const spec = (status: string, text = 'Existing kit.'): string =>
+  `---\nstatus: ${status}\nnamespace: demo\n---\n\n# Demo\n\n## Hergebruik en UX\n\n${text}\n\n## Acceptatiecriteria\n\n- **demo/AC-1** — Given something, then something.\n`;
 
-const SPEC_VOORSTEL = 'docs/template/specs/voorstel.md';
-const SPEC_GOEDGEKEURD = 'docs/template/specs/goedgekeurd.md';
-const SPEC_OUD = 'docs/template/specs/oud.md';
-const SPEC_OUD_NUMMER = 'docs/template/specs/oud-nummer.md';
-const SPEC_NIEUW = 'docs/template/specs/nieuw.md';
-const APP_GOEDGEKEURD = 'docs/specs/goedgekeurd.md';
+const SPEC_PROPOSAL = 'docs/template/specs/voorstel.md';
+const SPEC_APPROVED = 'docs/template/specs/goedgekeurd.md';
+const SPEC_OLD = 'docs/template/specs/oud.md';
+const SPEC_OLD_NUMBER = 'docs/template/specs/oud-nummer.md';
+const SPEC_NEW = 'docs/template/specs/nieuw.md';
+const APP_APPROVED = 'docs/specs/goedgekeurd.md';
 
 const FILES: Record<string, string> = {
-  [SPEC_VOORSTEL]: spec('voorstel'),
-  [SPEC_GOEDGEKEURD]: spec('goedgekeurd'),
-  [SPEC_OUD]: spec('gebouwd'),
-  [SPEC_OUD_NUMMER]: spec('gebouwd # #5'),
-  [APP_GOEDGEKEURD]: spec('goedgekeurd'),
+  [SPEC_PROPOSAL]: spec('voorstel'),
+  [SPEC_APPROVED]: spec('goedgekeurd'),
+  [SPEC_OLD]: spec('gebouwd'),
+  [SPEC_OLD_NUMBER]: spec('gebouwd # #5'),
+  [APP_APPROVED]: spec('goedgekeurd'),
 };
 
 function authority(): Authority {
@@ -46,9 +46,9 @@ function authority(): Authority {
   };
 }
 
-type Basis = 'authority' | 'zonder';
+type Base = 'authority' | 'zonder';
 
-function run(payload: unknown, met: Basis = 'authority') {
+function run(payload: unknown, withIt: Base = 'authority') {
   return decide(payload, {
     root: ROOT,
     cwd: ROOT,
@@ -57,7 +57,7 @@ function run(payload: unknown, met: Basis = 'authority') {
     committed: (rel: string) => rel in FILES,
     isDir: () => false,
     branch: 'feat/x',
-    authority: met === 'authority' ? authority() : null,
+    authority: withIt === 'authority' ? authority() : null,
   });
 }
 
@@ -73,82 +73,78 @@ const edit = (file: string, [from, to]: [string, string], agent?: string) => ({
   ...as(agent),
 });
 
-const ROLLEN: [string, string | undefined][] = [
+const ROLES: [string, string | undefined][] = [
   ['hoofdsessie', undefined],
   ['architect', 'architect'],
   ['developer', 'developer'],
   ['tester', 'tester'],
 ];
-const BASIS: Basis[] = ['authority', 'zonder'];
+const BASE: Base[] = ['authority', 'zonder'];
 
-const weigering = (pad: string) =>
-  `${pad}: no one writes status built any more; built follows from the AC coverage on main (ADR 0104)`;
-const ingekort = (pad: string) => `${pad}: this status transition has no valid decision from the trusted base`;
+const refusal = (path: string) =>
+  `${path}: no one writes status built any more; built follows from the AC coverage on main (ADR 0104)`;
+const shortened = (path: string) => `${path}: this status transition has no valid decision from the trusted base`;
 
 /** Every write action that sets a new `status: gebouwd` line, with the path the refusal names. */
-const GEBOUWD_SCHRIJVEN: [string, string, (agent?: string) => unknown][] = [
+const BUILT_WRITE: [string, string, (agent?: string) => unknown][] = [
   [
     'goedgekeurd to gebouwd (Edit)',
-    SPEC_GOEDGEKEURD,
-    (a) => edit(SPEC_GOEDGEKEURD, ['status: goedgekeurd', 'status: gebouwd'], a),
+    SPEC_APPROVED,
+    (a) => edit(SPEC_APPROVED, ['status: goedgekeurd', 'status: gebouwd'], a),
   ],
   [
     'goedgekeurd to gebouwd # #<n> (Edit)',
-    SPEC_GOEDGEKEURD,
-    (a) => edit(SPEC_GOEDGEKEURD, ['status: goedgekeurd', 'status: gebouwd # #5'], a),
+    SPEC_APPROVED,
+    (a) => edit(SPEC_APPROVED, ['status: goedgekeurd', 'status: gebouwd # #5'], a),
   ],
-  ['voorstel to gebouwd (Edit)', SPEC_VOORSTEL, (a) => edit(SPEC_VOORSTEL, ['status: voorstel', 'status: gebouwd'], a)],
-  ['a new file with gebouwd (Write)', SPEC_NIEUW, (a) => write(SPEC_NIEUW, spec('gebouwd'), a)],
+  ['voorstel to gebouwd (Edit)', SPEC_PROPOSAL, (a) => edit(SPEC_PROPOSAL, ['status: voorstel', 'status: gebouwd'], a)],
+  ['a new file with gebouwd (Write)', SPEC_NEW, (a) => write(SPEC_NEW, spec('gebouwd'), a)],
   [
     'only the status line differs, whole file written (status from main)',
-    SPEC_GOEDGEKEURD,
-    (a) => write(SPEC_GOEDGEKEURD, spec('gebouwd'), a),
+    SPEC_APPROVED,
+    (a) => write(SPEC_APPROVED, spec('gebouwd'), a),
   ],
   [
     'gebouwd to gebouwd # #<n> (the line is not literally the one on main)',
-    SPEC_OUD,
-    (a) => edit(SPEC_OUD, ['status: gebouwd', 'status: gebouwd # #9'], a),
+    SPEC_OLD,
+    (a) => edit(SPEC_OLD, ['status: gebouwd', 'status: gebouwd # #9'], a),
   ],
   [
     'a new gevalideerd sha after an old line',
-    SPEC_OUD_NUMMER,
-    (a) => edit(SPEC_OUD_NUMMER, ['status: gebouwd # #5', `status: gebouwd # #5; gevalideerd: ${'a'.repeat(40)}`], a),
+    SPEC_OLD_NUMBER,
+    (a) => edit(SPEC_OLD_NUMBER, ['status: gebouwd # #5', `status: gebouwd # #5; gevalideerd: ${'a'.repeat(40)}`], a),
   ],
-  [
-    'content and gebouwd at once',
-    SPEC_GOEDGEKEURD,
-    (a) => write(SPEC_GOEDGEKEURD, spec('gebouwd', 'Other content.'), a),
-  ],
+  ['content and gebouwd at once', SPEC_APPROVED, (a) => write(SPEC_APPROVED, spec('gebouwd', 'Other content.'), a)],
   [
     'an app spec in docs/specs/',
-    APP_GOEDGEKEURD,
-    (a) => edit(APP_GOEDGEKEURD, ['status: goedgekeurd', 'status: gebouwd'], a),
+    APP_APPROVED,
+    (a) => edit(APP_APPROVED, ['status: goedgekeurd', 'status: gebouwd'], a),
   ],
 ];
 
 describe('AC-20: the role gate refuses a new status: gebouwd to every role', () => {
-  describe.each(ROLLEN)('%s', (_rol, agent) => {
-    test.each(GEBOUWD_SCHRIJVEN)(
+  describe.each(ROLES)('%s', (_role, agent) => {
+    test.each(BUILT_WRITE)(
       'gebouwd-zonder-nummer/AC-20: %s: refused with the role gate text, with and without a trusted base',
-      (_naam, pad, maak) => {
-        for (const basis of BASIS) expect(run(maak(agent), basis).deny, basis).toContain(weigering(pad));
+      (_name, path, make) => {
+        for (const base of BASE) expect(run(make(agent), base).deny, base).toContain(refusal(path));
       },
     );
   });
 
   test('gebouwd-zonder-nummer/AC-20: the refusal also comes when the trusted base already has a decision for the spec', () => {
     // An approved spec in the trusted base, with a record in the registry: the built status line opens nothing there.
-    const metRecord = authority();
-    metRecord.registry.decisions.push({
-      file: SPEC_GOEDGEKEURD,
-      digest: documentInfo(SPEC_GOEDGEKEURD, spec('goedgekeurd'))?.digest ?? '',
+    const withRecord = authority();
+    withRecord.registry.decisions.push({
+      file: SPEC_APPROVED,
+      digest: documentInfo(SPEC_APPROVED, spec('goedgekeurd'))?.digest ?? '',
       repository: 'BramLambertJansen/template',
       branch: 'feat/x',
       status: 'goedgekeurd',
-      paths: [SPEC_GOEDGEKEURD],
+      paths: [SPEC_APPROVED],
     });
-    for (const [, agent] of ROLLEN) {
-      const beslissing = decide(edit(SPEC_GOEDGEKEURD, ['status: goedgekeurd', 'status: gebouwd'], agent), {
+    for (const [, agent] of ROLES) {
+      const decision = decide(edit(SPEC_APPROVED, ['status: goedgekeurd', 'status: gebouwd'], agent), {
         root: ROOT,
         cwd: ROOT,
         config,
@@ -156,71 +152,71 @@ describe('AC-20: the role gate refuses a new status: gebouwd to every role', () 
         committed: (rel: string) => rel in FILES,
         isDir: () => false,
         branch: 'feat/x',
-        authority: metRecord,
+        authority: withRecord,
       });
-      expect(beslissing.deny, String(agent)).toContain(weigering(SPEC_GOEDGEKEURD));
+      expect(decision.deny, String(agent)).toContain(refusal(SPEC_APPROVED));
     }
   });
 });
 
 describe('AC-20: gebouwd to goedgekeurd and an unchanged old line', () => {
-  const NAAR_GOEDGEKEURD: [string, string, string][] = [
-    ['status: gebouwd', SPEC_OUD, 'status: gebouwd'],
-    ['status: gebouwd # #5', SPEC_OUD_NUMMER, 'status: gebouwd # #5'],
+  const TO_APPROVED: [string, string, string][] = [
+    ['status: gebouwd', SPEC_OLD, 'status: gebouwd'],
+    ['status: gebouwd # #5', SPEC_OLD_NUMBER, 'status: gebouwd # #5'],
   ];
 
-  test.each(NAAR_GOEDGEKEURD)(
+  test.each(TO_APPROVED)(
     'gebouwd-zonder-nummer/AC-20: main session and architect may set "%s" to goedgekeurd with otherwise equal content',
-    (_regel, pad, oud) => {
-      for (const basis of BASIS)
+    (_line, path, old) => {
+      for (const base of BASE)
         for (const agent of [undefined, 'architect']) {
-          const beslissing = run(edit(pad, [oud, 'status: goedgekeurd'], agent), basis);
-          expect([beslissing.deny, beslissing.ask], `${String(agent)} ${basis}`).toStrictEqual([[], []]);
+          const decision = run(edit(path, [old, 'status: goedgekeurd'], agent), base);
+          expect([decision.deny, decision.ask], `${String(agent)} ${base}`).toStrictEqual([[], []]);
         }
     },
   );
 
-  test.each(NAAR_GOEDGEKEURD)(
+  test.each(TO_APPROVED)(
     'gebouwd-zonder-nummer/AC-20: the developer gets "%s" to goedgekeurd refused by recordedStatus, with the shortened text',
-    (_regel, pad, oud) => {
-      const beslissing = run(edit(pad, [oud, 'status: goedgekeurd'], 'developer'));
-      expect(beslissing.deny).toContain(ingekort(pad));
-      expect(beslissing.deny.join('\n')).not.toContain('bouw-PR');
-      expect(beslissing.deny.join('\n')).not.toContain('ADR 0095');
+    (_line, path, old) => {
+      const decision = run(edit(path, [old, 'status: goedgekeurd'], 'developer'));
+      expect(decision.deny).toContain(shortened(path));
+      expect(decision.deny.join('\n')).not.toContain('bouw-PR');
+      expect(decision.deny.join('\n')).not.toContain('ADR 0095');
     },
   );
 
   test('gebouwd-zonder-nummer/AC-20: the two existing refusals lose their tail about the build PR', () => {
-    const besluit = run(edit(SPEC_GOEDGEKEURD, ['status: goedgekeurd', 'status: voorstel'], 'developer'));
-    const eigenaarstatus = run(write(SPEC_GOEDGEKEURD, spec('goedgekeurd', 'Other content.'), 'developer'));
-    const alles = [...besluit.deny, ...eigenaarstatus.deny].join('\n');
-    expect(alles).not.toContain('status: gebouwd zetten hoofdsessie en architect in de bouw-PR (ADR 0095)');
-    expect(eigenaarstatus.deny).toContain(
-      `${SPEC_GOEDGEKEURD}: only the architect and the main session write an owner status or the content of an approved spec (ADR 0046 point 6)`,
+    const besluit = run(edit(SPEC_APPROVED, ['status: goedgekeurd', 'status: voorstel'], 'developer'));
+    const ownerStatus = run(write(SPEC_APPROVED, spec('goedgekeurd', 'Other content.'), 'developer'));
+    const all = [...besluit.deny, ...ownerStatus.deny].join('\n');
+    expect(all).not.toContain('status: gebouwd zetten hoofdsessie en architect in de bouw-PR (ADR 0095)');
+    expect(ownerStatus.deny).toContain(
+      `${SPEC_APPROVED}: only the architect and the main session write an owner status or the content of an approved spec (ADR 0046 point 6)`,
     );
-    const developerOud = run(edit(SPEC_OUD, ['status: gebouwd', 'status: goedgekeurd'], 'developer'));
-    expect(developerOud.deny.join('\n')).not.toContain(
+    const developerOld = run(edit(SPEC_OLD, ['status: gebouwd', 'status: goedgekeurd'], 'developer'));
+    expect(developerOld.deny.join('\n')).not.toContain(
       'status: gebouwd zetten hoofdsessie en architect in de bouw-PR (ADR 0095)',
     );
   });
 
   test('gebouwd-zonder-nummer/AC-20: a change elsewhere in a spec with an unchanged old gebouwd line is allowed for main session and architect, touching the line itself is not', () => {
-    for (const [, pad] of [
-      ['without number', SPEC_OUD],
-      ['with number', SPEC_OUD_NUMMER],
+    for (const [, path] of [
+      ['without number', SPEC_OLD],
+      ['with number', SPEC_OLD_NUMBER],
     ] as const)
       for (const agent of [undefined, 'architect']) {
-        const elders = run(edit(pad, ['Existing kit.', 'New behavior.'], agent));
-        expect([elders.deny, elders.ask], `${pad} ${String(agent)}`).toStrictEqual([[], []]);
+        const elsewhere = run(edit(path, ['Existing kit.', 'New behavior.'], agent));
+        expect([elsewhere.deny, elsewhere.ask], `${path} ${String(agent)}`).toStrictEqual([[], []]);
         // Check: the same Write with a different built line is refused.
-        const regel = run(write(pad, spec('gebouwd # #77', 'New behavior.'), agent));
-        expect(regel.deny, `${pad} ${String(agent)} other line`).toContain(weigering(pad));
+        const line = run(write(path, spec('gebouwd # #77', 'New behavior.'), agent));
+        expect(line.deny, `${path} ${String(agent)} other line`).toContain(refusal(path));
       }
   });
 });
 
 describe('AC-20: beslisOvergang and canRecordStatus no longer know gebouwd', () => {
-  const OVERGANGEN: [string, string | null, string][] = [
+  const TRANSITIONS: [string, string | null, string][] = [
     ['goedgekeurd to gebouwd', spec('goedgekeurd'), spec('gebouwd')],
     ['voorstel to gebouwd', spec('voorstel'), spec('gebouwd')],
     ['a new spec with gebouwd', null, spec('gebouwd')],
@@ -236,20 +232,20 @@ describe('AC-20: beslisOvergang and canRecordStatus no longer know gebouwd', () 
   ];
 
   test('gebouwd-zonder-nummer/AC-20: beslisOvergang gives the outcome gebouwd for no transition any more', () => {
-    const gebouwd = OVERGANGEN.flatMap(([naam, voor, na]) =>
-      [SPEC_GOEDGEKEURD, APP_GOEDGEKEURD]
-        .filter((bestand) => beslisOvergang(bestand, voor, na).uitslag === 'gebouwd')
-        .map((bestand) => `${naam} (${bestand})`),
+    const built = TRANSITIONS.flatMap(([name, before, after]) =>
+      [SPEC_APPROVED, APP_APPROVED]
+        .filter((file) => decideTransition(file, before, after).result === 'gebouwd')
+        .map((file) => `${name} (${file})`),
     );
-    expect(gebouwd).toStrictEqual([]);
+    expect(built).toStrictEqual([]);
   });
 
   test('gebouwd-zonder-nummer/AC-20: gebouwd to goedgekeurd with equal content is no longer a refused transition for the main session', () => {
-    expect(beslisOvergang(SPEC_OUD, spec('gebouwd'), spec('goedgekeurd')).uitslag).not.toBe('geweigerd');
+    expect(decideTransition(SPEC_OLD, spec('gebouwd'), spec('goedgekeurd')).result).not.toBe('geweigerd');
   });
 
   test('gebouwd-zonder-nummer/AC-20: canRecordStatus is false when the gebouwd line differs from the trusted base, and stays recordable when it is equal', () => {
-    const maak = (trusted: string) => ({
+    const make = (trusted: string) => ({
       registry: { version: 1, requiredChecks: ['gate:fast'], decisions: [] },
       repository: 'BramLambertJansen/template',
       branch: 'feat/x',
@@ -258,14 +254,14 @@ describe('AC-20: beslisOvergang and canRecordStatus no longer know gebouwd', () 
       safe: () => true,
     });
     // The line differs (built to approved, and the other way round): not recordable.
-    expect(canRecordStatus({ file: SPEC_OUD, text: spec('goedgekeurd') }, maak(spec('gebouwd')))).toBe(false);
-    expect(canRecordStatus({ file: SPEC_OUD, text: spec('gebouwd') }, maak(spec('goedgekeurd')))).toBe(false);
-    expect(canRecordStatus({ file: SPEC_OUD, text: spec('gebouwd # #5') }, maak(spec('gebouwd')))).toBe(false);
+    expect(canRecordStatus({ file: SPEC_OLD, text: spec('goedgekeurd') }, make(spec('gebouwd')))).toBe(false);
+    expect(canRecordStatus({ file: SPEC_OLD, text: spec('gebouwd') }, make(spec('goedgekeurd')))).toBe(false);
+    expect(canRecordStatus({ file: SPEC_OLD, text: spec('gebouwd # #5') }, make(spec('gebouwd')))).toBe(false);
     // An unchanged old line with equal content stays recordable, like an approved one.
-    expect(canRecordStatus({ file: SPEC_OUD, text: spec('gebouwd') }, maak(spec('gebouwd')))).toBe(true);
+    expect(canRecordStatus({ file: SPEC_OLD, text: spec('gebouwd') }, make(spec('gebouwd')))).toBe(true);
     // A comment change with approved stays as it is now.
-    expect(
-      canRecordStatus({ file: SPEC_GOEDGEKEURD, text: spec('goedgekeurd') }, maak(spec('goedgekeurd # #12'))),
-    ).toBe(true);
+    expect(canRecordStatus({ file: SPEC_APPROVED, text: spec('goedgekeurd') }, make(spec('goedgekeurd # #12')))).toBe(
+      true,
+    );
   });
 });

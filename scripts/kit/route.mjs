@@ -5,10 +5,10 @@
 import { execFileSync } from 'node:child_process';
 import { readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
-import { globMatch, nederlandseGates, padNiveau, SCHRIJVEN, BESLUIT, VLOER } from '../../rails/hooks/lib/padtabel.mjs';
-import { KERN_BESTANDEN, vloerBestanden } from './floor.mjs';
-import { leesPadtabel } from './merge-door.mjs';
-import { veld } from './veld.mjs';
+import { globMatch, dutchGates, pathLevel, WRITING, DECISION, FLOOR } from '../../rails/hooks/lib/padtabel.mjs';
+import { CORE_FILES, floorFiles } from './floor.mjs';
+import { readPathTable } from './merge-door.mjs';
+import { fieldOf } from './veld.mjs';
 
 /** @typedef {'lite' | 'full' | 'ultra'} Route */
 /** @typedef {{ route: Route, reason: string }} ChosenRoute */
@@ -74,7 +74,7 @@ export const isLower = (a, b) => ROUTES.indexOf(a) < ROUTES.indexOf(b);
 /** @typedef {{ path: string, route: Route, reason: string }} Raise */
 /** @typedef {{ text: string, paths: string[] }} Judge */
 /** @typedef {{ route: Route, raises: Raise[], judge: Judge[] }} Minimum */
-/** @typedef {{ tabel: unknown, floor: ReadonlySet<string>, migraties: string[], architect: string[], testpaden: string[], code: boolean }} Rules */
+/** @typedef {{ table: unknown, floor: ReadonlySet<string>, migraties: string[], architect: string[], testpaden: string[], code: boolean }} Rules */
 
 const STARTER = 'starter/';
 
@@ -103,11 +103,11 @@ const JUDGE = [
 ];
 
 /** @param {string} write */
-const belowReview = (write) => SCHRIJVEN.findIndex((level) => level === write) < SCHRIJVEN.indexOf('voorReview');
+const belowReview = (write) => WRITING.findIndex((level) => level === write) < WRITING.indexOf('voorReview');
 
-/** A glob list under `keys` of the path table; missing or another shape throws: without `migraties` a changed migration would weigh too little. @param {unknown} tabel @param {...string} keys */
-function globList(tabel, ...keys) {
-  const list = keys.reduce((value, key) => veld(value, key), tabel);
+/** A glob list under `keys` of the path table; missing or another shape throws: without `migraties` a changed migration would weigh too little. @param {unknown} table @param {...string} keys */
+function globList(table, ...keys) {
+  const list = keys.reduce((value, key) => fieldOf(value, key), table);
   if (!Array.isArray(list) || !list.every((glob) => typeof glob === 'string'))
     throw new Error(`.claude/gates.json: ${keys.join('.')} is not a list`);
   return list;
@@ -126,17 +126,17 @@ function pathError(file) {
 /** The reasons of the ultra rows that hold for one path (spec "Rules per path"). */
 function ultraReasons(/** @type {Change} */ change, /** @type {Rules} */ rules) {
   const file = change.path;
-  const { schrijven, besluit, bronnen } = padNiveau(file, rules.tabel);
+  const { schrijven, besluit, sources } = pathLevel(file, rules.table);
   const migrations = rules.migraties.filter((glob) => globMatch(glob, file));
   const adr = rules.architect.filter((glob) => glob.split('/').includes('adr') && globMatch(glob, file));
   // Its row always says altijdVragen: a lower level means the table was loosened.
-  const floored = schrijven === 'altijdVragen' ? [] : VLOER.filter((glob) => globMatch(glob, file));
+  const floored = schrijven === 'altijdVragen' ? [] : FLOOR.filter((glob) => globMatch(glob, file));
   return [
     ...(rules.floor.has(file) ? ['floor file'] : []),
-    ...(KERN_BESTANDEN.has(file) ? ['git hooks'] : []),
-    ...(schrijven === 'altijdVragen' ? [`write altijdVragen (${bronnen.schrijven.join(', ')})`] : []),
+    ...(CORE_FILES.has(file) ? ['git hooks'] : []),
+    ...(schrijven === 'altijdVragen' ? [`write altijdVragen (${sources.schrijven.join(', ')})`] : []),
     ...(floored.length > 0 ? [`floor of the path table (${floored.join(', ')})`] : []),
-    ...(besluit === 'besluit-pr' ? [`decision besluit-pr (${bronnen.besluit.join(', ')})`] : []),
+    ...(besluit === 'besluit-pr' ? [`decision besluit-pr (${sources.besluit.join(', ')})`] : []),
     ...(change.inBase && migrations.length > 0 ? [`existing migration (${migrations.join(', ')})`] : []),
     ...(rules.code && adr.length > 0 ? [`ADR with code (${adr.join(', ')})`] : []),
   ];
@@ -145,12 +145,12 @@ function ultraReasons(/** @type {Change} */ change, /** @type {Rules} */ rules) 
 /** The reasons of the full rows that hold for one path. */
 function fullReasons(/** @type {Change} */ change, /** @type {Rules} */ rules) {
   const file = change.path;
-  const { schrijven, bronnen } = padNiveau(file, rules.tabel);
+  const { schrijven, sources } = pathLevel(file, rules.table);
   const specs = rules.architect.filter((glob) => globMatch(glob, file));
   const migrations = rules.migraties.filter((glob) => globMatch(glob, file));
-  const unknown = [...bronnen.schrijven, ...bronnen.besluit].every((source) => source === 'standaard');
+  const unknown = [...sources.schrijven, ...sources.besluit].every((source) => source === 'standaard');
   return [
-    ...(schrijven === 'voorReview' ? [`write voorReview (${bronnen.schrijven.join(', ')})`] : []),
+    ...(schrijven === 'voorReview' ? [`write voorReview (${sources.schrijven.join(', ')})`] : []),
     ...(specs.length > 0 ? [`spec or ADR (${specs.join(', ')})`] : []),
     ...(!change.inBase && migrations.length > 0 ? [`new migration (${migrations.join(', ')})`] : []),
     ...(unknown ? ['unknown path (no row in the path table)'] : []),
@@ -178,15 +178,15 @@ function raiseOf(/** @type {Change} */ change, /** @type {Rules} */ rules) {
 /** What the judge lines read of a path, per column the strictest of its places. @returns {Facts} */
 function factsOf(/** @type {string} */ file, /** @type {Rules} */ rules) {
   const places = placesOf(file);
-  const levels = places.map((place) => padNiveau(place, rules.tabel));
-  const write = Math.max(...levels.map((level) => SCHRIJVEN.indexOf(level.schrijven)));
-  const decision = Math.max(...levels.map((level) => BESLUIT.indexOf(level.besluit)));
+  const levels = places.map((place) => pathLevel(place, rules.table));
+  const write = Math.max(...levels.map((level) => WRITING.indexOf(level.schrijven)));
+  const decision = Math.max(...levels.map((level) => DECISION.indexOf(level.besluit)));
   return {
     md: file.endsWith('.md'),
     test: places.some((place) => rules.testpaden.some((glob) => globMatch(glob, place))),
-    write: SCHRIJVEN[write] ?? 'altijdVragen',
-    decision: BESLUIT[decision] ?? 'besluit-pr',
-    ownRow: levels.some((level) => level.besluit === 'eigenaar' && !level.bronnen.besluit.includes('standaard')),
+    write: WRITING[write] ?? 'altijdVragen',
+    decision: DECISION[decision] ?? 'besluit-pr',
+    ownRow: levels.some((level) => level.besluit === 'eigenaar' && !level.sources.besluit.includes('standaard')),
   };
 }
 
@@ -211,14 +211,14 @@ function uniqueChanges(/** @type {readonly Change[]} */ changes) {
  */
 export function minimumRoute(changes, { table: given, floor }) {
   const list = uniqueChanges(changes);
-  const tabel = nederlandseGates(given);
+  const table = dutchGates(given);
   /** @type {Rules} */
   const rules = {
-    tabel,
-    floor: vloerBestanden(floor),
-    migraties: globList(tabel, 'migraties'),
-    architect: globList(tabel, 'schrijfrecht', 'architect'),
-    testpaden: globList(tabel, 'testpaden'),
+    table,
+    floor: floorFiles(floor),
+    migraties: globList(table, 'migraties'),
+    architect: globList(table, 'schrijfrecht', 'architect'),
+    testpaden: globList(table, 'testpaden'),
     code: list.some((change) => !change.path.endsWith('.md')),
   };
   const all = list.map((change) => raiseOf(change, rules));
@@ -258,7 +258,7 @@ export function routeLines(minimum) {
 function listsOf(root) {
   /** @type {unknown} */
   const floor = JSON.parse(readFileSync(path.join(root, '.kit/floor.json'), 'utf8'));
-  return { table: leesPadtabel(root).tabel, floor };
+  return { table: readPathTable(root).table, floor };
 }
 
 /** @param {string} root @param {readonly string[]} args */

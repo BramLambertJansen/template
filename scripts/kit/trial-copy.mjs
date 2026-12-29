@@ -4,9 +4,9 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, lstatSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { ZONDER_BIN } from './github-evidence.mjs';
+import { WITHOUT_BIN } from './github-evidence.mjs';
 import { Refusal } from './github-rest.mjs';
-import { veld } from './veld.mjs';
+import { fieldOf } from './veld.mjs';
 
 const SCRIPT = 'trial-copy';
 const USAGE = 'usage: node scripts/kit/trial-copy.mjs <copy> <commit> [--keep <path>]...';
@@ -39,7 +39,7 @@ const nulSeparated = (/** @type {string} */ output) => output.split('\0').filter
  * @param {string} dir @param {readonly string[]} args
  */
 function git(dir, args, env = {}) {
-  const inherited = Object.entries(ZONDER_BIN).filter(([name]) => !name.startsWith('GIT_'));
+  const inherited = Object.entries(WITHOUT_BIN).filter(([name]) => !name.startsWith('GIT_'));
   return execFileSync('git', [...CONFIG, ...args], {
     cwd: dir,
     env: {
@@ -63,7 +63,7 @@ function git(dir, args, env = {}) {
 function errorLine(error) {
   // `message` is not an enumerable key, so `veld` does not see it.
   const message = error instanceof Error ? error.message : '';
-  const lines = String(veld(error, 'stderr') || message)
+  const lines = String(fieldOf(error, 'stderr') || message)
     .trim()
     .split('\n');
   return lines.find((line) => /^(fatal|error):/.test(line)) ?? lines[0] ?? '';
@@ -121,7 +121,7 @@ function trialSpecs(root, sha) {
     return nulSeparated(found).map((name) => name.slice(sha.length + 1));
   } catch (error) {
     // Status 1 is no match.
-    if (veld(error, 'status') === 1) return [];
+    if (fieldOf(error, 'status') === 1) return [];
     throw error;
   }
 }
@@ -152,7 +152,7 @@ function unpack({ root, sha, copy }, roots, keep) {
     for (const selection of selections) {
       git(root, ['archive', '-o', archive, sha, '--', ...selection]);
       execFileSync('tar', ['-xf', archive, '-C', copy], {
-        env: ZONDER_BIN,
+        env: WITHOUT_BIN,
         encoding: 'utf8',
         stdio: ['ignore', 'ignore', 'pipe'],
       });

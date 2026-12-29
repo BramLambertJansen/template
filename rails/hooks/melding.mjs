@@ -5,12 +5,12 @@ import { spawn } from 'node:child_process';
 import { accessSync, constants, readFileSync } from 'node:fs';
 import path from 'node:path';
 
-/** @param {string} programma */
-function opPad(programma) {
+/** @param {string} program */
+function onPath(program) {
   return (process.env['PATH'] ?? '').split(path.delimiter).some((map) => {
     if (map === '') return false;
     try {
-      accessSync(path.join(map, programma), constants.X_OK);
+      accessSync(path.join(map, program), constants.X_OK);
       return true;
     } catch {
       return false;
@@ -18,7 +18,7 @@ function opPad(programma) {
   });
 }
 
-function leesPayload() {
+function readPayload() {
   try {
     /** @type {unknown} */
     const payload = JSON.parse(readFileSync(0, 'utf8'));
@@ -29,15 +29,15 @@ function leesPayload() {
 }
 
 try {
-  const { meldingFout, meldingOpdracht } = await import('./lib/melding.mjs');
-  const fout = meldingFout(process.env);
-  if (fout !== null) process.stderr.write(`${fout}\n`);
-  const opdracht = meldingOpdracht(leesPayload(), { env: process.env, heeft: opPad });
-  if (opdracht !== null) {
-    const kind = spawn(opdracht.command, opdracht.args, {
+  const { messageError, messageCommand } = await import('./lib/melding.mjs');
+  const error = messageError(process.env);
+  if (error !== null) process.stderr.write(`${error}\n`);
+  const command = messageCommand(readPayload(), { env: process.env, has: onPath });
+  if (command !== null) {
+    const kind = spawn(command.command, command.args, {
       detached: true,
       stdio: 'ignore',
-      env: { ...process.env, ...opdracht.env },
+      env: { ...process.env, ...command.env },
     });
     kind.on('error', () => {});
     kind.unref();

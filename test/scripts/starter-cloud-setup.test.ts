@@ -35,7 +35,7 @@ function stub(dir: string, name: string, body: string) {
   chmodSync(file, 0o755);
 }
 
-/** A folder with the script as an app has it, run once; `metMise` puts mise on PATH, otherwise curl has to bring it. */
+/** A folder with the script as an app has it, run once; `withMise` puts mise on PATH, otherwise curl has to bring it. */
 function run(extra: Record<string, string> = {}, { metMise = true } = {}) {
   const root = mkdtempSync(path.join(tmpdir(), 'starter-cloud-setup-'));
   dirs.push(root);

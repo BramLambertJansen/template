@@ -138,13 +138,13 @@ describe('starter overlays do not drift from the template', () => {
 
   describe('the derivation fails loudly when the template no longer matches', () => {
     const eslint = readFileSync(path.join(REPO, 'eslint.config.js'), 'utf8');
-    const kooi = readFileSync(path.join(REPO, 'scripts/kit/kooi.mjs'), 'utf8');
+    const cage = readFileSync(path.join(REPO, 'scripts/kit/kooi.mjs'), 'utf8');
     const START = '// KIT-ONLY (repo split, S2)';
     const END = '// END KIT-ONLY (ac-sjabloon)';
 
     test('the real template derives without error', () => {
       expect(() => deriveEslintOverlay(eslint)).not.toThrow();
-      expect(() => deriveKooiOverlay(kooi)).not.toThrow();
+      expect(() => deriveKooiOverlay(cage)).not.toThrow();
     });
 
     test.each([
@@ -170,8 +170,8 @@ describe('starter overlays do not drift from the template', () => {
       ['the CLI doc comment', 'dutchFlags reads the English names from the shared word'],
       ['the flag comment', 'so it also refuses'],
     ])('kooi: without %s', (_name, anchor) => {
-      expect(kooi).toContain(anchor);
-      expect(() => deriveKooiOverlay(kooi.replace(anchor, 'x'))).toThrow(/scripts\/kit\/kooi\.mjs/);
+      expect(cage).toContain(anchor);
+      expect(() => deriveKooiOverlay(cage.replace(anchor, 'x'))).toThrow(/scripts\/kit\/kooi\.mjs/);
     });
 
     const spec = readFileSync(path.join(REPO, 'scripts/kit/templates/spec.md.tmpl'), 'utf8');
@@ -229,7 +229,7 @@ describe('starter overlays do not drift from the template', () => {
     });
 
     test('kooi: an anchor that occurs twice is refused too', () => {
-      expect(() => deriveKooiOverlay(`${kooi}\n${kooi}`)).toThrow(/exactly once/);
+      expect(() => deriveKooiOverlay(`${cage}\n${cage}`)).toThrow(/exactly once/);
     });
   });
 });

@@ -8,7 +8,7 @@ const WORKFLOW = readFileSync('.github/workflows/dependency-achterstand.yml', 'u
 const SCRIPT = readFileSync('scripts/kit/dependency-achterstand.mjs', 'utf8');
 
 /** The steps of the only job, each as a text block. */
-const stappen = (tekst: string) => tekst.split(/\n(?= {6}- )/).slice(1);
+const steps = (text: string) => text.split(/\n(?= {6}- )/).slice(1);
 
 describe('dependency-achterstand/AC-8 workflow', () => {
   test('dependency-achterstand/AC-8: only schedule (Tuesday 06:23 UTC) and workflow_dispatch', () => {
@@ -25,11 +25,11 @@ describe('dependency-achterstand/AC-8 workflow', () => {
   });
 
   test('dependency-achterstand/AC-8: checkout without credentials; token only in the script step', () => {
-    const checkout = stappen(WORKFLOW).find((s) => s.includes('actions/checkout@')) ?? '';
+    const checkout = steps(WORKFLOW).find((s) => s.includes('actions/checkout@')) ?? '';
     expect(checkout).toContain('persist-credentials: false');
-    const metToken = stappen(WORKFLOW).filter((s) => /token|secrets\./i.test(s));
-    expect(metToken).toHaveLength(1);
-    expect(metToken[0]).toContain('run: node scripts/kit/dependency-achterstand.mjs');
+    const withToken = steps(WORKFLOW).filter((s) => /token|secrets\./i.test(s));
+    expect(withToken).toHaveLength(1);
+    expect(withToken[0]).toContain('run: node scripts/kit/dependency-achterstand.mjs');
     expectAbsent(WORKFLOW, /^( {4})?env:/m, { recognizes: ['env:', '    env:'], allows: ['        env:'] });
   });
 

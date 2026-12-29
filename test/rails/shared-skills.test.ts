@@ -2,7 +2,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, test } from 'vitest';
 import { CODESPAN } from '../../scripts/kit/markdown.mjs';
-import { receptRolhekViolations } from '../../scripts/kit/recept-rolhek.mjs';
+import { recipeRoleGateViolations } from '../../scripts/kit/recept-rolhek.mjs';
 import { manifestFiles, manifestRules, plan } from '../../scripts/kit/starter-assemble.mjs';
 import { inTemplate } from '../../scripts/kit/template-release.mjs';
 
@@ -238,7 +238,7 @@ describe('shared skills', () => {
     const report = (file: string) => {
       const sources = ['.claude/gates.json', '.claude/settings.json', file];
       const textOf = (name: string) => (name === file ? `Run \`${command}\`.` : read(name));
-      return receptRolhekViolations(sources, textOf).map(({ key }) => key);
+      return recipeRoleGateViolations(sources, textOf).map(({ key }) => key);
     };
     const skill = '.claude/skills/x/SKILL.md';
 

@@ -5,10 +5,10 @@ import { expectAbsent } from '../support/absence.ts';
 // Spec toolchain-bewaking AC-10: the weekly toolchain check does not run on PR or push, gets only `contents: read` and
 // `issues: write`, and the token is only in the step that runs the script.
 const WORKFLOW = readFileSync('.github/workflows/toolchain.yml', 'utf8');
-const ACHTERSTAND = readFileSync('.github/workflows/dependency-achterstand.yml', 'utf8');
+const BACKLOG = readFileSync('.github/workflows/dependency-achterstand.yml', 'utf8');
 
 /** The steps of the only job, each as a text block. */
-const stappen = (tekst: string) => tekst.split(/\n(?= {6}- )/).slice(1);
+const steps = (text: string) => text.split(/\n(?= {6}- )/).slice(1);
 
 describe('toolchain-bewaking/AC-10 workflow', () => {
   test('toolchain-bewaking/AC-10: only schedule (cron 41 6 * * 2) and workflow_dispatch', () => {
@@ -31,12 +31,12 @@ describe('toolchain-bewaking/AC-10 workflow', () => {
   });
 
   test('toolchain-bewaking/AC-10: checkout without credentials; token only in the script step', () => {
-    const checkout = stappen(WORKFLOW).find((s) => s.includes('actions/checkout@')) ?? '';
+    const checkout = steps(WORKFLOW).find((s) => s.includes('actions/checkout@')) ?? '';
     expect(checkout).toContain('persist-credentials: false');
-    const metToken = stappen(WORKFLOW).filter((s) => /token|secrets\./i.test(s));
-    expect(metToken).toHaveLength(1);
-    expect(metToken[0]).toContain('GITHUB_TOKEN: ${{ github.token }}');
-    expect(metToken[0]).toContain('run: node scripts/kit/check-toolchain.mjs --issue');
+    const withToken = steps(WORKFLOW).filter((s) => /token|secrets\./i.test(s));
+    expect(withToken).toHaveLength(1);
+    expect(withToken[0]).toContain('GITHUB_TOKEN: ${{ github.token }}');
+    expect(withToken[0]).toContain('run: node scripts/kit/check-toolchain.mjs --issue');
     expectAbsent(WORKFLOW, /^( {4})?env:/m, { recognizes: ['env:', '    env:'], allows: ['        env:'] });
   });
 
@@ -46,8 +46,8 @@ describe('toolchain-bewaking/AC-10 workflow', () => {
   });
 
   test('toolchain-bewaking/AC-10: runner, action pins and mise as in dependency-achterstand', () => {
-    const regels = (tekst: string) =>
-      tekst.split('\n').filter((regel) => /runs-on:|uses: |version: |install_args:|timeout-minutes:/.test(regel));
-    expect(regels(WORKFLOW)).toStrictEqual(regels(ACHTERSTAND));
+    const lines = (text: string) =>
+      text.split('\n').filter((line) => /runs-on:|uses: |version: |install_args:|timeout-minutes:/.test(line));
+    expect(lines(WORKFLOW)).toStrictEqual(lines(BACKLOG));
   });
 });

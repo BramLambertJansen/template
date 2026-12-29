@@ -9,13 +9,13 @@ const root = path.resolve(import.meta.dirname, '../..');
 
 test('ci-bewijs/AC-7: roodMelding(12) refers to the log command for that PR', async () => {
   const mod: unknown = await import(pathToFileURL(path.join(root, 'scripts/kit/pr-verify.mjs')).href);
-  const roodMelding: unknown = typeof mod === 'object' && mod !== null ? Reflect.get(mod, 'roodMelding') : undefined;
+  const redMessage: unknown = typeof mod === 'object' && mod !== null ? Reflect.get(mod, 'roodMelding') : undefined;
 
-  expect(typeof roodMelding).toBe('function');
-  const uit: unknown = Reflect.apply(
-    unsafeCast<(...args: unknown[]) => unknown>(roodMelding, 'checked above'),
+  expect(typeof redMessage).toBe('function');
+  const out: unknown = Reflect.apply(
+    unsafeCast<(...args: unknown[]) => unknown>(redMessage, 'checked above'),
     undefined,
     [12],
   );
-  expect(uit).toBe('CI is red; fix the cause and check the new commit (errors per red job: pnpm pr:log 12)');
+  expect(out).toBe('CI is red; fix the cause and check the new commit (errors per red job: pnpm pr:log 12)');
 });

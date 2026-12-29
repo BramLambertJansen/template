@@ -11,223 +11,224 @@
 import { alternation } from '../../rails/hooks/lib/bilingual.mjs';
 
 /** @typedef {{ key: string, message: string }} Violation */
-/** @typedef {{ oud: string, doel: string }} Regel */
-/** @typedef {{ intro: string[], secties: Map<string, Regel[]>, fouten: string[] }} Lijst */
+/** @typedef {{ old: string, target: string }} Line */
+/** @typedef {{ intro: string[], sections: Map<string, Line[]>, errors: string[] }} List */
 
-export const LIJST = 'docs/normen-vervallen.md';
-export const REGELBOEK = 'docs/framework.md';
+export const LIST = 'docs/normen-vervallen.md';
+export const RULEBOOK = 'docs/framework.md';
 const KB = 1024;
 
 /** The only pattern of a definition (krimp-op-normen/AC-1). */
-export const DEFINITIE = /^- \*\*(R-[A-Z]+-\d+[a-z]?)\*\*(?=\s|$)/;
+export const DEFINITION = /^- \*\*(R-[A-Z]+-\d+[a-z]?)\*\*(?=\s|$)/;
 // Also without a bullet, numbered or with `+`: anything a reader can take for a definition.
-const LIJKT_OP_DEFINITIE = /^\s*(?:[-*+]|\d+[.)])?\s*(?:\*\*|__)?\s*R-[A-Z]+-\d/;
+const LOOKS_LIKE_DEFINITION = /^\s*(?:[-*+]|\d+[.)])?\s*(?:\*\*|__)?\s*R-[A-Z]+-\d/;
 const R_ID = /^R-[A-Z]+-\d+[a-z]?$/;
-const PIJL = ' → ';
+const ARROW = ' → ';
 // `geschrapt:` or its English word `dropped:` from the shared word table (spec english-conversion-expand, deel J).
-const SLEUTELWOORD = new RegExp(`^${alternation('dropped')}`);
-const GESCHRAPT = new RegExp(`${SLEUTELWOORD.source}\\s*(.*)$`);
+const KEYWORD = new RegExp(`^${alternation('dropped')}`);
+const DROPPED = new RegExp(`${KEYWORD.source}\\s*(.*)$`);
 
 /**
  * The lines outside code blocks (```` ``` ````, `~~~`; a block closes with the same character and at least as long) and outside
  * HTML comments, with their line number. A comment inside a line drops out, the rest of the line stays.
- * @param {string} tekst @returns {{ regels: { regel: string, nr: number }[], verborgen: boolean }}
+ * @param {string} text @returns {{ lines: { line: string, nr: number }[], hidden: boolean }}
  */
-export function zichtbareRegels(tekst) {
-  /** @type {{ regel: string, nr: number }[]} */
-  const regels = [];
-  const staat = { blok: '', commentaar: false, verborgen: false };
-  tekst.split('\n').forEach((regel, index) => {
-    const hek = /^\s*(`{3,}|~{3,})/.exec(regel)?.[1] ?? '';
+export function visibleLines(text) {
+  /** @type {{ line: string, nr: number }[]} */
+  const lines = [];
+  const state = { block: '', comment: false, hidden: false };
+  text.split('\n').forEach((line, index) => {
+    const fence = /^\s*(`{3,}|~{3,})/.exec(line)?.[1] ?? '';
     // A closing fence has nothing but whitespace after the characters; ```` ```voorbeeld ```` inside a block does not close it.
-    const sluitend = /^\s*(?:`{3,}|~{3,})\s*$/.test(regel);
-    if (!staat.commentaar && hek !== '' && (staat.blok === '' || (sluitend && sluit(staat.blok, hek)))) {
-      staat.blok = staat.blok === '' ? hek : '';
-      staat.verborgen = true;
-    } else if (staat.blok !== '') staat.verborgen = true;
+    const closing = /^\s*(?:`{3,}|~{3,})\s*$/.test(line);
+    if (!state.comment && fence !== '' && (state.block === '' || (closing && close(state.block, fence)))) {
+      state.block = state.block === '' ? fence : '';
+      state.hidden = true;
+    } else if (state.block !== '') state.hidden = true;
     else {
-      const rest = zonderCommentaar(regel, staat);
-      if (rest !== null) regels.push({ regel: rest, nr: index + 1 });
+      const rest = withoutComment(line, state);
+      if (rest !== null) lines.push({ line: rest, nr: index + 1 });
     }
   });
-  return { regels, verborgen: staat.verborgen };
+  return { lines, hidden: state.hidden };
 }
 
-/** Whether `hek` closes the block that began with `open`. @param {string} open @param {string} hek */
-const sluit = (open, hek) => hek[0] === open[0] && hek.length >= open.length;
+/** Whether `hek` closes the block that began with `open`. @param {string} open @param {string} fence */
+const close = (open, fence) => fence[0] === open[0] && fence.length >= open.length;
 
 /**
  * The line without HTML comments, or null when nothing of it is left; tracks whether a comment continues.
- * @param {string} regel @param {{ commentaar: boolean, verborgen: boolean }} staat
+ * @param {string} line @param {{ comment: boolean, hidden: boolean }} state
  */
-function zonderCommentaar(regel, staat) {
-  let rest = regel;
-  if (staat.commentaar) {
-    const einde = rest.indexOf('-->');
-    if (einde === -1) return null;
-    rest = rest.slice(einde + 3);
-    staat.commentaar = false;
+function withoutComment(line, state) {
+  let rest = line;
+  if (state.comment) {
+    const end = rest.indexOf('-->');
+    if (end === -1) return null;
+    rest = rest.slice(end + 3);
+    state.comment = false;
   }
   // From left to right, without replacing: what is left after a `-->` is read again (no `<!<!---->--` trick).
-  let zichtbaar = '';
+  let visible = '';
   for (let open = rest.indexOf('<!--'); open !== -1; open = rest.indexOf('<!--')) {
-    staat.verborgen = true;
-    zichtbaar += rest.slice(0, open);
-    const einde = rest.indexOf('-->', open + 4);
-    if (einde === -1) {
-      staat.commentaar = true;
+    state.hidden = true;
+    visible += rest.slice(0, open);
+    const end = rest.indexOf('-->', open + 4);
+    if (end === -1) {
+      state.comment = true;
       rest = '';
       break;
     }
-    rest = rest.slice(einde + 3);
+    rest = rest.slice(end + 3);
   }
-  rest = zichtbaar + rest;
-  return rest.trim() === '' && regel.trim() !== '' ? null : rest;
+  rest = visible + rest;
+  return rest.trim() === '' && line.trim() !== '' ? null : rest;
 }
 
 /**
  * The R-ids that the rulebook defines (with their line) and the errors of AC-1.
- * @param {string} tekst @returns {{ ids: Map<string, string>, fouten: string[] }}
+ * @param {string} text @returns {{ ids: Map<string, string>, errors: string[] }}
  */
-export function definities(tekst) {
+export function definitions(text) {
   /** @type {Map<string, string>} */
   const ids = new Map();
   /** @type {string[]} */
-  const fouten = [];
-  const ruw = tekst.split('\n');
-  for (const { regel, nr } of zichtbareRegels(tekst).regels) {
-    const id = DEFINITIE.exec(regel)?.[1];
+  const errors = [];
+  const raw = text.split('\n');
+  for (const { line, nr } of visibleLines(text).lines) {
+    const id = DEFINITION.exec(line)?.[1];
     // The raw next line: an indented code block or comment directly under a definition also counts as a continuation.
-    if (id !== undefined && /^\s+\S/.test(ruw[nr] ?? ''))
-      fouten.push(`line ${String(nr + 1)}: continuation line under a definition; a definition spans one line`);
+    if (id !== undefined && /^\s+\S/.test(raw[nr] ?? ''))
+      errors.push(`line ${String(nr + 1)}: continuation line under a definition; a definition spans one line`);
     if (id === undefined) {
-      if (LIJKT_OP_DEFINITIE.test(regel))
-        fouten.push(`line ${String(nr)}: looks like a definition but does not match \`- **R-<GROEP>-<n>**\``);
+      if (LOOKS_LIKE_DEFINITION.test(line))
+        errors.push(`line ${String(nr)}: looks like a definition but does not match \`- **R-<GROEP>-<n>**\``);
       continue;
     }
-    if (ids.has(id)) fouten.push(`${id} is defined more than once`);
-    ids.set(id, regel);
+    if (ids.has(id)) errors.push(`${id} is defined more than once`);
+    ids.set(id, line);
   }
-  return { ids, fouten };
+  return { ids, errors };
 }
 
 /**
  * Reads the list (AC-4): explanation up to the first `## ` heading, then headings, list lines and empty lines.
- * @param {string} tekst @returns {Lijst}
+ * @param {string} text @returns {List}
  */
-export function leesLijst(tekst) {
-  /** @type {Lijst} */
-  const lijst = { intro: [], secties: new Map(), fouten: [] };
-  const { regels: zichtbaar, verborgen } = zichtbareRegels(tekst);
-  if (verborgen) lijst.fouten.push('holds a code block or HTML comment');
-  /** @type {Regel[] | null} */
-  let sectie = null;
-  for (const { regel, nr } of zichtbaar) {
-    const kop = /^## (\S.*?)\s*$/.exec(regel)?.[1];
-    if (kop !== undefined) sectie = lijst.secties.get(kop) ?? lijst.secties.set(kop, []).get(kop) ?? [];
-    else if (sectie === null) lijst.intro.push(regel);
-    else sectieRegel(regel, { sectie, nr, fouten: lijst.fouten });
+export function readList(text) {
+  /** @type {List} */
+  const list = { intro: [], sections: new Map(), errors: [] };
+  const { lines: visible, hidden } = visibleLines(text);
+  if (hidden) list.errors.push('holds a code block or HTML comment');
+  /** @type {Line[] | null} */
+  let section = null;
+  for (const { line, nr } of visible) {
+    const heading = /^## (\S.*?)\s*$/.exec(line)?.[1];
+    if (heading !== undefined)
+      section = list.sections.get(heading) ?? list.sections.set(heading, []).get(heading) ?? [];
+    else if (section === null) list.intro.push(line);
+    else sectionLine(line, { section, nr, errors: list.errors });
   }
-  if (lijst.intro.some((regel) => /^\s*[-*]\s/.test(regel)))
-    lijst.fouten.push('the explanation before the first heading holds list lines');
-  return lijst;
+  if (list.intro.some((line) => /^\s*[-*]\s/.test(line)))
+    list.errors.push('the explanation before the first heading holds list lines');
+  return list;
 }
 
-/** @param {string} regel @param {{ sectie: Regel[], nr: number, fouten: string[] }} waar */
-function sectieRegel(regel, { sectie, nr, fouten }) {
-  if (regel.trim() === '') return;
-  const inhoud = /^- (.+)$/.exec(regel)?.[1];
-  const pijl = inhoud?.indexOf(PIJL) ?? -1;
-  if (inhoud === undefined || pijl <= 0) {
-    fouten.push(`line ${String(nr)}: only \`## <pad>\` and \`- <oud> → <doel>\` belong after the explanation`);
+/** @param {string} line @param {{ section: Line[], nr: number, errors: string[] }} where */
+function sectionLine(line, { section, nr, errors }) {
+  if (line.trim() === '') return;
+  const content = /^- (.+)$/.exec(line)?.[1];
+  const arrow = content?.indexOf(ARROW) ?? -1;
+  if (content === undefined || arrow <= 0) {
+    errors.push(`line ${String(nr)}: only \`## <pad>\` and \`- <oud> → <doel>\` belong after the explanation`);
     return;
   }
-  const oud = inhoud.slice(0, pijl).trim();
-  if (oud === '') {
-    fouten.push(`line ${String(nr)}: the old norm before \`${PIJL}\` is empty`);
+  const old = content.slice(0, arrow).trim();
+  if (old === '') {
+    errors.push(`line ${String(nr)}: the old norm before \`${ARROW}\` is empty`);
     return;
   }
-  sectie.push({ oud, doel: canoniekDoel(inhoud.slice(pijl + PIJL.length).trim()) });
+  section.push({ old, target: canonicalTarget(content.slice(arrow + ARROW.length).trim()) });
 }
 
 /**
  * The target with `dropped:` read as `geschrapt:` (D2), so a row keeps its identity when only the keyword changes language.
- * @param {string} doel
+ * @param {string} target
  */
-function canoniekDoel(doel) {
-  return doel.replace(SLEUTELWOORD, 'geschrapt:');
+function canonicalTarget(target) {
+  return target.replace(KEYWORD, 'geschrapt:');
 }
 
 /**
  * Why a target is invalid, or null (AC-2). An R-id target follows the chain in the rulebook section.
- * @param {string} doel @param {{ gedefinieerd: ReadonlySet<string>, keten: ReadonlyMap<string, string> }} stand
+ * @param {string} target @param {{ defined: ReadonlySet<string>, chain: ReadonlyMap<string, string> }} stand
  */
-export function doelProbleem(doel, { gedefinieerd, keten }) {
+export function targetProblem(target, { defined, chain }) {
   /** @type {Set<string>} */
-  const gezien = new Set();
-  let huidig = doel;
-  while (R_ID.test(huidig)) {
-    if (gedefinieerd.has(huidig)) return null;
-    if (gezien.has(huidig)) return `circular reference via ${huidig}`;
-    gezien.add(huidig);
-    const volgend = keten.get(huidig);
-    if (volgend === undefined) return `${huidig} is not defined and is not on the list`;
-    huidig = volgend;
+  const seen = new Set();
+  let current = target;
+  while (R_ID.test(current)) {
+    if (defined.has(current)) return null;
+    if (seen.has(current)) return `circular reference via ${current}`;
+    seen.add(current);
+    const next = chain.get(current);
+    if (next === undefined) return `${current} is not defined and is not on the list`;
+    current = next;
   }
-  const geschrapt = GESCHRAPT.exec(huidig);
-  if (geschrapt !== null)
-    return (geschrapt[1] ?? '').split(/\s+/).filter((woord) => /\p{L}/u.test(woord)).length >= 3
+  const dropped = DROPPED.exec(current);
+  if (dropped !== null)
+    return (dropped[1] ?? '').split(/\s+/).filter((word) => /\p{L}/u.test(word)).length >= 3
       ? null
       : 'the reason for dropping has fewer than three words';
-  return `"${huidig}" is no R-id and no "geschrapt: <reden>"`;
+  return `"${current}" is no R-id and no "geschrapt: <reden>"`;
 }
 
 /** @param {string} detail @param {string} message @returns {Violation} */
-const fout = (detail, message) => ({
+const error = (detail, message) => ({
   key: `docs:normen:${detail}`,
   message: `${message} (ADR 0067, spec krimp-op-normen)`,
 });
 
 /**
  * The list itself (AC-2, AC-4): shape, targets, duplicate and still defined R-ids, and shrink against the base.
- * @param {{ lijst: Lijst, basis: Lijst | null, gedefinieerd: ReadonlySet<string> }} stand
+ * @param {{ list: List, base: List | null, defined: ReadonlySet<string> }} stand
  * @returns {Violation[]}
  */
-export function lijstViolations({ lijst, basis, gedefinieerd }) {
-  const boek = lijst.secties.get(REGELBOEK) ?? [];
-  const keten = new Map(boek.map(({ oud, doel }) => [oud, doel]));
+export function listViolations({ list, base, defined }) {
+  const book = list.sections.get(RULEBOOK) ?? [];
+  const chain = new Map(book.map(({ old, target }) => [old, target]));
   // Under the rulebook a norm without an R-id may also stand (AC-3); only R-ids on the left count for chain and duplicate.
-  const links = boek.map(({ oud }) => oud).filter((oud) => R_ID.test(oud));
+  const links = book.map(({ old }) => old).filter((old) => R_ID.test(old));
   return [
-    ...lijst.fouten.map((tekst) => fout(`vorm:${tekst}`, `${LIJST}: ${tekst}`)),
+    ...list.errors.map((text) => error(`vorm:${text}`, `${LIST}: ${text}`)),
     ...[...new Set(links.filter((id, i) => links.indexOf(id) !== i))].map((id) =>
-      fout(`dubbel:${id}`, `${LIJST}: ${id} is there twice`),
+      error(`dubbel:${id}`, `${LIST}: ${id} is there twice`),
     ),
     ...links
-      .filter((id) => gedefinieerd.has(id))
-      .map((id) => fout(`bestaat:${id}`, `${LIJST}: ${id} is still defined in ${REGELBOEK}`)),
-    ...[...lijst.secties].flatMap(([pad, regels]) =>
-      regels.flatMap(({ oud, doel }) => {
-        const probleem = doelProbleem(doel, { gedefinieerd, keten });
-        return probleem === null ? [] : [fout(`doel:${pad}:${oud}`, `${LIJST}: ${oud} (${pad}): ${probleem}`)];
+      .filter((id) => defined.has(id))
+      .map((id) => error(`bestaat:${id}`, `${LIST}: ${id} is still defined in ${RULEBOOK}`)),
+    ...[...list.sections].flatMap(([path, lines]) =>
+      lines.flatMap(({ old, target }) => {
+        const problem = targetProblem(target, { defined, chain });
+        return problem === null ? [] : [error(`doel:${path}:${old}`, `${LIST}: ${old} (${path}): ${problem}`)];
       }),
     ),
-    ...krimpVanLijst(lijst, basis),
+    ...shrinkOfList(list, base),
   ];
 }
 
-/** Every heading and line of the base is still there, under the same heading (AC-4). @param {Lijst} lijst @param {Lijst | null} basis */
-function krimpVanLijst(lijst, basis) {
-  if (basis === null) return [];
-  return [...basis.secties].flatMap(([pad, regels]) => {
-    const nu = lijst.secties.get(pad);
-    if (nu === undefined)
-      return [fout(`weg:${pad}`, `${LIJST}: the heading "## ${pad}" disappeared; the list never shrinks`)];
+/** Every heading and line of the base is still there, under the same heading (AC-4). @param {List} list @param {List | null} base */
+function shrinkOfList(list, base) {
+  if (base === null) return [];
+  return [...base.sections].flatMap(([path, lines]) => {
+    const now = list.sections.get(path);
+    if (now === undefined)
+      return [error(`weg:${path}`, `${LIST}: the heading "## ${path}" disappeared; the list never shrinks`)];
     // What the base had and is missing now (as a multiset): gone or changed.
-    return nieuweRegels(nu, regels).map((r) =>
-      fout(
-        `weg:${pad}:${r.oud}`,
-        `${LIJST}: the line "${r.oud} → ${r.doel}" disappeared or changed; the list never shrinks`,
+    return newLines(now, lines).map((r) =>
+      error(
+        `weg:${path}:${r.old}`,
+        `${LIST}: the line "${r.old} → ${r.target}" disappeared or changed; the list never shrinks`,
       ),
     );
   });
@@ -235,80 +236,81 @@ function krimpVanLijst(lijst, basis) {
 
 /**
  * Lines of `na` that are not in `voor` (as a multiset): what this PR adds.
- * @param {readonly Regel[]} voor @param {readonly Regel[]} na
+ * @param {readonly Line[]} before @param {readonly Line[]} after
  */
-export function nieuweRegels(voor, na) {
+export function newLines(before, after) {
   /** @type {Map<string, number>} */
   const tel = new Map();
-  for (const r of voor) tel.set(`${r.oud}${PIJL}${r.doel}`, (tel.get(`${r.oud}${PIJL}${r.doel}`) ?? 0) + 1);
-  return na.filter((r) => {
-    const sleutel = `${r.oud}${PIJL}${r.doel}`;
-    const over = tel.get(sleutel) ?? 0;
-    if (over > 0) tel.set(sleutel, over - 1);
+  for (const r of before) tel.set(`${r.old}${ARROW}${r.target}`, (tel.get(`${r.old}${ARROW}${r.target}`) ?? 0) + 1);
+  return after.filter((r) => {
+    const key = `${r.old}${ARROW}${r.target}`;
+    const over = tel.get(key) ?? 0;
+    if (over > 0) tel.set(key, over - 1);
     return over === 0;
   });
 }
 
 /** A binding document (ADR 0067 point 3). @param {string} file */
-export function bindend(file) {
-  return [REGELBOEK, 'AGENTS.md', 'CLAUDE.md', 'docs/dod.md'].includes(file) || file.startsWith('.claude/rules/');
+export function binding(file) {
+  return [RULEBOOK, 'AGENTS.md', 'CLAUDE.md', 'docs/dod.md'].includes(file) || file.startsWith('.claude/rules/');
 }
 
 /**
  * Binding documents that shrank by more than 20 % and at least 1 KB without a new line under their heading (AC-3).
- * @param {{ oud: Record<string, number>, nieuw: Record<string, number> }} bytes @param {{ lijst: Lijst, basis: Lijst | null }} lijsten
+ * @param {{ old: Record<string, number>, fresh: Record<string, number> }} bytes @param {{ list: List, base: List | null }} lists
  * @returns {Violation[]}
  */
-export function byteViolations({ oud, nieuw }, { lijst, basis }) {
-  return Object.entries(oud)
+export function byteViolations({ old, fresh }, { list, base }) {
+  return Object.entries(old)
     .filter(
-      ([file, voor]) => bindend(file) && (voor - (nieuw[file] ?? 0)) * 5 > voor && voor - (nieuw[file] ?? 0) >= KB,
+      ([file, before]) =>
+        binding(file) && (before - (fresh[file] ?? 0)) * 5 > before && before - (fresh[file] ?? 0) >= KB,
     )
-    .filter(([file]) => nieuweRegels(basis?.secties.get(file) ?? [], lijst.secties.get(file) ?? []).length === 0)
-    .map(([file, voor]) =>
-      fout(
+    .filter(([file]) => newLines(base?.sections.get(file) ?? [], list.sections.get(file) ?? []).length === 0)
+    .map(([file, before]) =>
+      error(
         `krimp:${file}`,
-        `${file}: shrinks from ${String(voor)} to ${String(nieuw[file] ?? 0)} bytes (more than 20 % and 1 KB) without a new line under "## ${file}" in ${LIJST}`,
+        `${file}: shrinks from ${String(before)} to ${String(fresh[file] ?? 0)} bytes (more than 20 % and 1 KB) without a new line under "## ${file}" in ${LIST}`,
       ),
     );
 }
 
 /**
  * All violations of AC-1 up to and including AC-4, pure. `boek` and `lijst` are the texts (null: the file is missing).
- * @param {{ boek: { oud: string | null, nieuw: string | null }, lijst: { oud: string | null, nieuw: string | null }, bytes: { oud: Record<string, number>, nieuw: Record<string, number> } }} invoer
+ * @param {{ book: { old: string | null, fresh: string | null }, list: { old: string | null, fresh: string | null }, bytes: { old: Record<string, number>, fresh: Record<string, number> } }} input
  * @returns {Violation[]}
  */
-export function normViolations({ boek, lijst, bytes }) {
-  const nu = definities(boek.nieuw ?? '');
-  const toen = definities(boek.oud ?? '');
-  const lijstNu = leesLijst(lijst.nieuw ?? '');
-  const basis = lijst.oud === null ? null : leesLijst(lijst.oud);
-  const gedefinieerd = new Set(nu.ids.keys());
-  const opLijst = new Set((lijstNu.secties.get(REGELBOEK) ?? []).map(({ oud }) => oud));
+export function normViolations({ book, list, bytes }) {
+  const now = definitions(book.fresh ?? '');
+  const previous = definitions(book.old ?? '');
+  const listNow = readList(list.fresh ?? '');
+  const base = list.old === null ? null : readList(list.old);
+  const defined = new Set(now.ids.keys());
+  const onList = new Set((listNow.sections.get(RULEBOOK) ?? []).map(({ old }) => old));
   return [
-    ...nu.fouten.map((tekst) => fout(`definitie:${tekst}`, `${REGELBOEK}: ${tekst}`)),
-    ...[...toen.ids.keys()]
-      .filter((id) => !gedefinieerd.has(id) && !opLijst.has(id))
+    ...now.errors.map((text) => error(`definitie:${text}`, `${RULEBOOK}: ${text}`)),
+    ...[...previous.ids.keys()]
+      .filter((id) => !defined.has(id) && !onList.has(id))
       .map((id) =>
-        fout(
+        error(
           `vervallen:${id}`,
-          `${REGELBOEK}: ${id} disappeared without a line "${id} → <R-id>" or "${id} → geschrapt: <reden>" under "## ${REGELBOEK}" in ${LIJST}`,
+          `${RULEBOOK}: ${id} disappeared without a line "${id} → <R-id>" or "${id} → geschrapt: <reden>" under "## ${RULEBOOK}" in ${LIST}`,
         ),
       ),
-    ...lijstViolations({ lijst: lijstNu, basis, gedefinieerd }),
-    ...byteViolations(bytes, { lijst: lijstNu, basis }),
+    ...listViolations({ list: listNow, base, defined }),
+    ...byteViolations(bytes, { list: listNow, base }),
   ];
 }
 
 /**
  * Notices (AC-6): every R-id whose definition line changed; never a violation.
- * @param {{ oud: string | null, nieuw: string | null }} boek @returns {string[]}
+ * @param {{ old: string | null, fresh: string | null }} book @returns {string[]}
  */
-export function normMeldingen(boek) {
-  if (boek.oud === null || boek.nieuw === null) return [];
-  const nu = definities(boek.nieuw).ids;
-  return [...definities(boek.oud).ids]
-    .filter(([id, regel]) => nu.has(id) && nu.get(id) !== regel)
+export function normMessages(book) {
+  if (book.old === null || book.fresh === null) return [];
+  const now = definitions(book.fresh).ids;
+  return [...definitions(book.old).ids]
+    .filter(([id, line]) => now.has(id) && now.get(id) !== line)
     .map(
       ([id]) =>
         `note: the text of ${id} changed; the reviewer checks that the norm was not hollowed out (krimp-op-normen/AC-6)`,

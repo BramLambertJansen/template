@@ -10,7 +10,7 @@ const scripts: Record<string, unknown> =
     : {};
 
 test('gate:slow runs exactly the slow gates from the registry, in that order', () => {
-  const slow = gates.filter((gate) => !gate.snel).map((gate) => `pnpm ${gate.script}`);
+  const slow = gates.filter((gate) => !gate.fast).map((gate) => `pnpm ${gate.script}`);
 
   expect(scripts['gate:slow']).toBe(slow.join(' && '));
 });

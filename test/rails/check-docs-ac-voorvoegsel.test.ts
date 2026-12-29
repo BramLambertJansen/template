@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
-import { docsKrimp } from '../../scripts/kit/check-docs.mjs';
+import { docsShrink } from '../../scripts/kit/check-docs.mjs';
 
 // check-docs rule 6 (AC coverage, ADR 0104), addition to test/rails/check-docs-ac.test.ts: `<namespace>/AC-n` covers
 // only as a whole word. If a `/` or `.` comes before the name (`andere/mijn/AC-1`, `x.mijn/AC-1`), it is another word
@@ -24,7 +24,7 @@ function git(cwd: string, ...args: string[]) {
 }
 
 const SPEC = 'docs/specs/mijn-spec.md';
-const SPEC_TEKST = [
+const SPEC_TEXT = [
   '---',
   'status: goedgekeurd',
   'namespace: mijn',
@@ -42,10 +42,10 @@ const SPEC_TEKST = [
   '',
 ].join('\n');
 
-async function acKeys(testtekst: string): Promise<string[]> {
+async function acKeys(testText: string): Promise<string[]> {
   const root = mkdtempSync(path.join(tmpdir(), 'check-docs-ac-voorvoegsel-'));
   dirs.push(root);
-  const schrijf = (files: Record<string, string>) => {
+  const write = (files: Record<string, string>) => {
     for (const [file, content] of Object.entries(files)) {
       mkdirSync(path.dirname(path.join(root, file)), { recursive: true });
       writeFileSync(path.join(root, file), content);
@@ -53,9 +53,9 @@ async function acKeys(testtekst: string): Promise<string[]> {
   };
   // Base (origin/main): the spec is approved and `mijn/AC-1` is built; the worktree replaces that test with
   // `testtekst`.
-  schrijf({
+  write({
     'package.json': JSON.stringify({ scripts: {} }),
-    [SPEC]: SPEC_TEKST,
+    [SPEC]: SPEC_TEXT,
     'test/basis.test.ts': '// mijn/AC-1\n',
   });
   git(root, 'init', '-q');
@@ -63,9 +63,9 @@ async function acKeys(testtekst: string): Promise<string[]> {
   git(root, 'commit', '-qm', 'base');
   git(root, 'update-ref', 'refs/remotes/origin/main', 'HEAD');
   rmSync(path.join(root, 'test/basis.test.ts'));
-  schrijf({ 'src/a/a.test.ts': testtekst });
+  write({ 'src/a/a.test.ts': testText });
   git(root, 'add', '-A');
-  const violations = await docsKrimp(root);
+  const violations = await docsShrink(root);
   return violations.map((violation) => violation.key).filter((key) => key.startsWith('docs:ac:'));
 }
 
@@ -73,14 +73,14 @@ test.each([
   ['a longer prefix (andere/mijn/AC-1)', "test('andere/mijn/AC-1: something', () => {});\n"],
   ['a name with a dot before it (x.mijn/AC-1)', "test('x.mijn/AC-1: something', () => {});\n"],
   ['a spec name with a dot before it (x.mijn-spec/AC-1)', "test('x.mijn-spec/AC-1: something', () => {});\n"],
-])('<name>/AC-n as the tail of another word does not cover: %s', async (_soort, testtekst) => {
-  expect(await acKeys(testtekst)).toStrictEqual(['docs:ac:mijn-spec:AC-1']);
+])('<name>/AC-n as the tail of another word does not cover: %s', async (_kind, testText) => {
+  expect(await acKeys(testText)).toStrictEqual(['docs:ac:mijn-spec:AC-1']);
 });
 
 test.each([
   ['at the start of the test name', "test('mijn/AC-1: something', () => {});\n"],
   ['after a space', "test('something (mijn/AC-1)', () => {});\n"],
   ['in a comment', '// mijn-spec/AC-1\n'],
-])('control: <name>/AC-n as a whole word does cover (%s)', async (_soort, testtekst) => {
-  expect(await acKeys(testtekst)).toStrictEqual([]);
+])('control: <name>/AC-n as a whole word does cover (%s)', async (_kind, testText) => {
+  expect(await acKeys(testText)).toStrictEqual([]);
 });

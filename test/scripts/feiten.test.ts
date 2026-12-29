@@ -1,38 +1,38 @@
 import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
-import { adrOverzicht, componentenTekst, faseOverzicht, toText } from '../../scripts/kit/feiten-tekst.mjs';
+import { adrOverview, componentsText, phaseOverview, toText } from '../../scripts/kit/feiten-tekst.mjs';
 import { describe, expect, test } from 'vitest';
 
 // scripts/kit/feiten.mjs and feiten-tekst.mjs: readable components, ADR filter with --alle, next number and the fase
 // section.
 const REPO = path.join(import.meta.dirname, '../..');
 
-function feiten(...args: string[]) {
+function facts(...args: string[]) {
   return spawnSync('node', ['scripts/kit/feiten.mjs', ...args], { cwd: REPO, encoding: 'utf8' });
 }
 
 const ADRS = [
-  { nummer: '0001', titel: 'Old', status: 'vervangen door 0039' },
-  { nummer: '0039', titel: 'Stack', status: 'geaccepteerd' },
-  { nummer: '0039', titel: 'Lintcache', status: 'vervallen' },
-  { nummer: '0040', titel: 'Parked', status: 'voorgesteld' },
-  { nummer: '0041', titel: 'Broken', status: 'onbekend' },
+  { number: '0001', title: 'Old', status: 'vervangen door 0039' },
+  { number: '0039', title: 'Stack', status: 'geaccepteerd' },
+  { number: '0039', title: 'Lintcache', status: 'vervallen' },
+  { number: '0040', title: 'Parked', status: 'voorgesteld' },
+  { number: '0041', title: 'Broken', status: 'onbekend' },
 ];
 
 describe('componenten', () => {
   test('variants as prop=a|b, publiek/intern as label, import name only when it differs', () => {
     expect(
-      componentenTekst([
+      componentsText([
         {
-          naam: 'Button',
-          bron: 'src/core/web/ui/button.tsx',
-          publiek: true,
-          varianten: { variant: ['ghost', 'primary'], size: ['icon', 'md'] },
-          importnamen: ['Button'],
+          name: 'Button',
+          source: 'src/core/web/ui/button.tsx',
+          isPublic: true,
+          variants: { variant: ['ghost', 'primary'], size: ['icon', 'md'] },
+          importNames: ['Button'],
         },
-        { naam: 'Item', bron: 'src/core/web/ui/item.tsx', publiek: false, varianten: {}, importnamen: [] },
-        { naam: 'Tab', bron: 'src/core/web/ui/tabs.tsx', publiek: true, varianten: {}, importnamen: ['Tabs', 'Tab'] },
+        { name: 'Item', source: 'src/core/web/ui/item.tsx', isPublic: false, variants: {}, importNames: [] },
+        { name: 'Tab', source: 'src/core/web/ui/tabs.tsx', isPublic: true, variants: {}, importNames: ['Tabs', 'Tab'] },
       ]),
     ).toStrictEqual([
       'Button · publiek · src/core/web/ui/button.tsx · variant=ghost|primary · size=icon|md',
@@ -42,21 +42,21 @@ describe('componenten', () => {
   });
 
   test('in the real repo: no [object Object], no bare true/false, the catalog once in the section heading', () => {
-    const r = feiten('componenten');
-    const regels = r.stdout.trim().split('\n');
+    const r = facts('componenten');
+    const lines = r.stdout.trim().split('\n');
 
     expect(r.status).toBe(0);
     expect(r.stdout).not.toContain('[object Object]');
-    expect(regels[0]).toMatch(/^## componenten \(catalogus \/design-system; /);
-    expect(regels.slice(1).every((regel) => regel.startsWith('- ') && !regel.includes('/design-system'))).toBe(true);
-    expect(regels.slice(1).some((regel) => / · (true|false)( · |$)/.test(regel))).toBe(false);
+    expect(lines[0]).toMatch(/^## componenten \(catalogus \/design-system; /);
+    expect(lines.slice(1).every((line) => line.startsWith('- ') && !line.includes('/design-system'))).toBe(true);
+    expect(lines.slice(1).some((line) => / · (true|false)( · |$)/.test(line))).toBe(false);
     expect(r.stdout).toMatch(/^- Button · publiek · \S+ · variant=[a-z|]+/m);
     // This test and the next read the whole repo: 4 to 5 s alone; the next one went above the default 15 s in a full
     // gate:fast run on a slow machine.
   }, 60_000);
 
   test('all sections together: no [object Object] anywhere', () => {
-    const r = feiten();
+    const r = facts();
 
     expect([r.status, r.stdout.includes('[object Object]')]).toStrictEqual([0, false]);
   }, 60_000);
@@ -64,21 +64,21 @@ describe('componenten', () => {
 
 describe('adr', () => {
   test('by default only geaccepteerd, voorgesteld (and onbekend) plus one count line', () => {
-    const overzicht = adrOverzicht(ADRS, false);
+    const overview = adrOverview(ADRS, false);
 
-    expect(overzicht.lijst.map((adr) => adr.titel)).toStrictEqual(['Stack', 'Parked', 'Broken']);
+    expect(overview.list.map((adr) => adr.title)).toStrictEqual(['Stack', 'Parked', 'Broken']);
     // CHANGED (meting-stuurt/AC-5): the count line also counts the older accepted ADRs outside the ten newest.
-    expect(overzicht).toHaveProperty(
+    expect(overview).toHaveProperty(
       'overig',
       '0 older geaccepteerd, 2 superseded/withdrawn (feiten adr --alle, also for a valid ADR outside the ten)',
     );
   });
 
   test('--alle: the full list, without a count line', () => {
-    const overzicht = adrOverzicht(ADRS, true);
+    const overview = adrOverview(ADRS, true);
 
-    expect(overzicht.lijst).toStrictEqual(ADRS);
-    expect(overzicht).not.toHaveProperty('overig');
+    expect(overview.list).toStrictEqual(ADRS);
+    expect(overview).not.toHaveProperty('overig');
   });
 
   // CHANGED (templateregime AC-11, ADR 0089 point 6): the two tests on the next number (series 0099/0100) and on
@@ -86,46 +86,46 @@ describe('adr', () => {
 });
 
 const DOD = '# Definition of Done\n\n## Always\n\n- [ ] x\n\n## Phase 0 — Evidence\n\n## Phase 3 — Release\n';
-const REGEL =
+const LINE =
   'choose the phase from the work itself; several phases: go through them all; doubt: the owner (docs/dod.md:3)';
-const ONBEKEND = 'unknown → read docs/dod.md';
+const UNKNOWN = 'unknown → read docs/dod.md';
 
 // CHANGED (roadmap-removed, ADR 0134): the section `fase` no longer lists open roadmap items; `faseOverzicht` takes only
 // the text of the DoD. Was: the items under Nu and Volgende, and "unknown → read docs/roadmap.md" without a roadmap.
 describe('fase', () => {
   test('roadmap-removed/AC-1 exactly the rule line and the headings of the DoD', () => {
-    expect(faseOverzicht(DOD)).toStrictEqual({ regel: REGEL, dod: 'Always · Phase 0 — Evidence · Phase 3 — Release' });
+    expect(phaseOverview(DOD)).toStrictEqual({ line: LINE, dod: 'Always · Phase 0 — Evidence · Phase 3 — Release' });
   });
 
   test.each([
-    { naam: 'no DoD', dod: null },
-    { naam: 'a DoD without a "## " heading', dod: '# Definition of Done\n\n### Deeper\n\n- [ ] x\n' },
+    { name: 'no DoD', dod: null },
+    { name: 'a DoD without a "## " heading', dod: '# Definition of Done\n\n### Deeper\n\n- [ ] x\n' },
   ])('roadmap-removed/AC-2 $naam: dod is "unknown → read docs/dod.md"', ({ dod }) => {
-    expect(faseOverzicht(dod)).toStrictEqual({ regel: REGEL, dod: ONBEKEND });
+    expect(phaseOverview(dod)).toStrictEqual({ line: LINE, dod: UNKNOWN });
   });
 
   test('roadmap-removed/AC-5 in the real repo: exit 0 and exactly the two lines, with the headings of docs/dod.md', () => {
-    const koppen = readFileSync(path.join(REPO, 'docs/dod.md'), 'utf8')
+    const headings = readFileSync(path.join(REPO, 'docs/dod.md'), 'utf8')
       .split('\n')
-      .filter((regel) => regel.startsWith('## '))
-      .map((regel) => regel.slice(3));
-    const r = feiten('fase');
+      .filter((line) => line.startsWith('## '))
+      .map((line) => line.slice(3));
+    const r = facts('fase');
 
     expect(r.status).toBe(0);
-    expect(koppen.length).toBeGreaterThan(0);
-    expect(r.stdout.trimEnd().split('\n')).toStrictEqual(['## fase', `regel: ${REGEL}`, `dod: ${koppen.join(' · ')}`]);
+    expect(headings.length).toBeGreaterThan(0);
+    expect(r.stdout.trimEnd().split('\n')).toStrictEqual(['## fase', `regel: ${LINE}`, `dod: ${headings.join(' · ')}`]);
   });
 });
 
 describe('invocation', () => {
   test('several sections: only those sections, in the requested order', () => {
-    const r = feiten('specs', 'fase');
+    const r = facts('specs', 'fase');
 
-    expect(r.stdout.split('\n').filter((regel) => regel.startsWith('## '))).toStrictEqual(['## specs', '## fase']);
+    expect(r.stdout.split('\n').filter((line) => line.startsWith('## '))).toStrictEqual(['## specs', '## fase']);
   });
 
   test('unknown section: status 2 and the choice list with fase', () => {
-    const r = feiten('roadmap');
+    const r = facts('roadmap');
 
     expect([r.status, r.stderr.includes('Unknown section: roadmap'), r.stderr.includes('fase')]).toStrictEqual([
       2,
@@ -137,8 +137,8 @@ describe('invocation', () => {
 
 describe('text rendering', () => {
   test('an empty list stays visible as (none), so a permission without roles does not vanish as roleless', () => {
-    const tekst = toText([{ naam: 'permissies', inhoud: [{ permissie: 'x:read', rollen: [] }] }]);
+    const text = toText([{ name: 'permissies', content: [{ permission: 'x:read', roles: [] }] }]);
 
-    expect(tekst).toBe('## permissies\n- x:read · (none)');
+    expect(text).toBe('## permissies\n- x:read · (none)');
   });
 });

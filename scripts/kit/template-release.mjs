@@ -10,50 +10,50 @@
 import { existsSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { alternation, canonical, conceptOf, dutchFlags, readWords } from '../../rails/hooks/lib/bilingual.mjs';
-import { nederlandseGates, onderhoudVan } from '../../rails/hooks/lib/padtabel.mjs';
+import { dutchGates, maintenanceOf } from '../../rails/hooks/lib/padtabel.mjs';
 
 export const CHANGELOG = 'docs/template-changelog.md';
 export const FRAGMENT_MAP = 'docs/template-changelog.d';
-export const VERSIE_BESTAND = 'src/core/shared/template-version.ts';
-export const UPDATE_KOP = '### When updating';
+export const VERSION_FILE = 'src/core/shared/template-version.ts';
+export const UPDATE_HEADING = '### When updating';
 // The readers accept the update heading, the front-matter key and the kind in Dutch or English from the shared word table
 // (spec english-conversion-expand, deel J); the release keeps writing the Dutch forms until phase 6 (AC-27).
-const UPDATE_KOPPEN = new Set(readWords('updateHeading').map((woord) => `### ${woord}`));
-/** Whether the line is the heading `### Bij een update`, in Dutch or English. @param {string} regel */
-const isUpdateKop = (regel) => UPDATE_KOPPEN.has(regel);
-/** The Dutch and the English form of a pair, Dutch first (D23). @param {string} naam @param {string} prefix */
-const beideVormen = (naam, prefix) =>
-  conceptOf(naam)
+const UPDATE_HEADINGS = new Set(readWords('updateHeading').map((word) => `### ${word}`));
+/** Whether the line is the heading `### Bij een update`, in Dutch or English. @param {string} line */
+const isUpdateHeading = (line) => UPDATE_HEADINGS.has(line);
+/** The Dutch and the English form of a pair, Dutch first (D23). @param {string} name @param {string} prefix */
+const bothForms = (name, prefix) =>
+  conceptOf(name)
     .pairs.flat()
-    .map((woord) => `${prefix}${woord}`);
+    .map((word) => `${prefix}${word}`);
 /**
  * The D23 notice when the lines have the update heading in both languages, otherwise null.
- * @param {readonly string[]} regels
+ * @param {readonly string[]} lines
  */
-function beideUpdateKoppen(regels) {
-  const vormen = beideVormen('updateHeading', '### ').filter((kop) => regels.includes(kop));
-  return vormen.length > 1 ? `heading "${vormen.join('" and "')}" both present` : null;
+function bothUpdateHeadings(lines) {
+  const forms = bothForms('updateHeading', '### ').filter((heading) => lines.includes(heading));
+  return forms.length > 1 ? `heading "${forms.join('" and "')}" both present` : null;
 }
 /**
  * The D23 notice when the front matter has both the key `soort:` and `kind:`, otherwise null.
- * @param {string} tekst
+ * @param {string} text
  */
-function beideSleutels(tekst) {
-  if (!tekst.startsWith('---\n')) return null;
-  const einde = tekst.indexOf('\n---', 3);
-  const voorwerk = (einde === -1 ? '' : tekst.slice(4, einde)).split('\n');
-  const vormen = beideVormen('fragmentKey', '').filter((sleutel) => voorwerk.some((r) => r.startsWith(sleutel)));
-  return vormen.length > 1 ? `key "${vormen.join('" and "')}" both present` : null;
+function bothKeys(text) {
+  if (!text.startsWith('---\n')) return null;
+  const end = text.indexOf('\n---', 3);
+  const preparation = (end === -1 ? '' : text.slice(4, end)).split('\n');
+  const forms = bothForms('fragmentKey', '').filter((key) => preparation.some((r) => r.startsWith(key)));
+  return forms.length > 1 ? `key "${forms.join('" and "')}" both present` : null;
 }
 const GATES = '.claude/gates.json';
-const LEESMIJ = 'README.md';
-export const FRAGMENT_NAAM = /^[a-z0-9][a-z0-9-]*\.md$/;
-const RELEASEKOP = /^## \[(\d+\.\d+\.\d+)\] - (\d{4}-\d{2}-\d{2})$/;
+const README = 'README.md';
+export const FRAGMENT_NAME = /^[a-z0-9][a-z0-9-]*\.md$/;
+const RELEASE_HEADING = /^## \[(\d+\.\d+\.\d+)\] - (\d{4}-\d{2}-\d{2})$/;
 const SEMVER = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/;
-const VERSIE_REGEL = /(export const TEMPLATE_VERSION = ')([^']*)(')/;
-const VOORWERK = new RegExp(`^---\\n${alternation('fragmentKey')}[ \\t]*([^\\n]*)\\n---(?:\\n|$)`);
+const VERSION_LINE = /(export const TEMPLATE_VERSION = ')([^']*)(')/;
+const PREPARATION = new RegExp(`^---\\n${alternation('fragmentKey')}[ \\t]*([^\\n]*)\\n---(?:\\n|$)`);
 /** The kinds of a fragment with their subheading in a release, in the fixed order. */
-const SOORTEN = new Map([
+const KINDS = new Map([
   ['toegevoegd', '### Added'],
   ['gewijzigd', '### Changed'],
   ['opgelost', '### Fixed'],
@@ -61,39 +61,39 @@ const SOORTEN = new Map([
   ['documentatie', '### Documentation'],
 ]);
 /** The kinds as a fragment writes them in English, in the fixed order (the readers accept both languages). */
-const ENGLISH_KINDS = [...SOORTEN.keys()].map(
-  (soort) => conceptOf('fragmentKind').pairs.find(([nl]) => nl === soort)?.[1] ?? soort,
+const ENGLISH_KINDS = [...KINDS.keys()].map(
+  (kind) => conceptOf('fragmentKind').pairs.find(([nl]) => nl === kind)?.[1] ?? kind,
 );
 
-/** @typedef {{ versie: string, datum: string, notities: string[] }} Release */
-/** @typedef {{ soort: string, items: string[], notities: string[] }} Fragment `items` and `notities`: the lines of each list item. */
-/** @typedef {{ naam: string, fragment: Fragment }} BenoemdFragment */
+/** @typedef {{ version: string, date: string, notes: string[] }} Release */
+/** @typedef {{ kind: string, items: string[], notes: string[] }} Fragment `items` and `notities`: the lines of each list item. */
+/** @typedef {{ name: string, fragment: Fragment }} NamedFragment */
 
 /**
  * The list items in a block of lines, each as text without `- `; an indented continuation line belongs to the same item.
- * @param {readonly string[]} regels
+ * @param {readonly string[]} lines
  * @returns {string[]}
  */
-function lijstitems(regels) {
+function listItems(lines) {
   /** @type {string[]} */
   const items = [];
-  for (const regel of regels) {
-    if (regel.startsWith('- ')) items.push(regel.slice(2).trim());
-    else if (/^\s+\S/.test(regel) && items.length > 0) items[items.length - 1] += ` ${regel.trim()}`;
+  for (const line of lines) {
+    if (line.startsWith('- ')) items.push(line.slice(2).trim());
+    else if (/^\s+\S/.test(line) && items.length > 0) items[items.length - 1] += ` ${line.trim()}`;
   }
   return items;
 }
 
 /**
  * The list items under `### Bij een update` in the lines of one release.
- * @param {readonly string[]} sectie
+ * @param {readonly string[]} section
  */
-function notitiesVan(sectie) {
-  const begin = sectie.findIndex(isUpdateKop);
+function notesOf(section) {
+  const begin = section.findIndex(isUpdateHeading);
   if (begin === -1) return [];
-  const rest = sectie.slice(begin + 1);
-  const einde = rest.findIndex((regel) => regel.startsWith('#'));
-  return lijstitems(einde === -1 ? rest : rest.slice(0, einde));
+  const rest = section.slice(begin + 1);
+  const end = rest.findIndex((line) => line.startsWith('#'));
+  return listItems(end === -1 ? rest : rest.slice(0, end));
 }
 
 /**
@@ -102,20 +102,20 @@ function notitiesVan(sectie) {
  * @param {string} changelog the text of docs/template-changelog.md
  * @returns {Release[]}
  */
-export function releasesUit(changelog) {
-  const regels = changelog.split('\n');
-  const koppen = regels.flatMap((regel, index) => (regel.startsWith('## ') ? [{ regel, index }] : []));
-  if (koppen[0]?.regel !== '## [Unreleased]') throw new Error('the first heading is not "## [Unreleased]"');
-  const releases = koppen.slice(1);
+export function releasesFrom(changelog) {
+  const lines = changelog.split('\n');
+  const headings = lines.flatMap((line, index) => (line.startsWith('## ') ? [{ line, index }] : []));
+  if (headings[0]?.line !== '## [Unreleased]') throw new Error('the first heading is not "## [Unreleased]"');
+  const releases = headings.slice(1);
   if (releases.length === 0) throw new Error('no release heading under "## [Unreleased]"');
-  return releases.map(({ regel, index }, nummer) => {
-    const [, versie, datum] = RELEASEKOP.exec(regel) ?? [];
-    if (versie === undefined || datum === undefined)
-      throw new Error(`release heading without the form "## [x.y.z] - YYYY-MM-DD": ${regel}`);
-    const sectie = regels.slice(index + 1, releases[nummer + 1]?.index);
-    const beide = beideUpdateKoppen(sectie);
-    if (beide !== null) throw new Error(`release ${versie}: ${beide}`);
-    return { versie, datum, notities: notitiesVan(sectie) };
+  return releases.map(({ line, index }, number) => {
+    const [, version, date] = RELEASE_HEADING.exec(line) ?? [];
+    if (version === undefined || date === undefined)
+      throw new Error(`release heading without the form "## [x.y.z] - YYYY-MM-DD": ${line}`);
+    const section = lines.slice(index + 1, releases[number + 1]?.index);
+    const both = bothUpdateHeadings(section);
+    if (both !== null) throw new Error(`release ${version}: ${both}`);
+    return { version, date, notes: notesOf(section) };
   });
 }
 
@@ -126,22 +126,22 @@ export function releasesUit(changelog) {
  * @param {string} changelog the text of docs/template-changelog.md
  * @returns {Map<string, string>} version → section
  */
-export function releaseTeksten(changelog) {
+export function releaseTexts(changelog) {
   /** @type {Map<string, string>} */
-  const secties = new Map();
-  for (const deel of changelog.split(/^(?=## )/m)) {
-    const versie = /^## \[(\d+\.\d+\.\d+)\]/.exec(deel)?.[1];
-    if (versie !== undefined) secties.set(versie, deel.trimEnd());
+  const sections = new Map();
+  for (const part of changelog.split(/^(?=## )/m)) {
+    const version = /^## \[(\d+\.\d+\.\d+)\]/.exec(part)?.[1];
+    if (version !== undefined) sections.set(version, part.trimEnd());
   }
-  return secties;
+  return sections;
 }
 
 /**
- * @param {string} versie `x.y.z`
+ * @param {string} version `x.y.z`
  * @returns {number[]}
  */
-function delen(versie) {
-  return versie.split('.').map(Number);
+function parts(version) {
+  return version.split('.').map(Number);
 }
 
 /**
@@ -149,11 +149,11 @@ function delen(versie) {
  * @param {string} a
  * @param {string} b
  */
-export function vergelijkVersies(a, b) {
-  const links = delen(a);
-  const rechts = delen(b);
-  const verschil = [0, 1, 2].map((i) => (links[i] ?? 0) - (rechts[i] ?? 0)).find((v) => v !== 0);
-  return verschil ?? 0;
+export function compareVersions(a, b) {
+  const links = parts(a);
+  const right = parts(b);
+  const difference = [0, 1, 2].map((i) => (links[i] ?? 0) - (right[i] ?? 0)).find((v) => v !== 0);
+  return difference ?? 0;
 }
 
 /**
@@ -165,20 +165,20 @@ export function vergelijkVersies(a, b) {
  */
 export function isTemplate(root) {
   /** @type {unknown} */
-  let ruw;
+  let raw;
   try {
-    ruw = JSON.parse(readFileSync(path.join(root, GATES), 'utf8'));
+    raw = JSON.parse(readFileSync(path.join(root, GATES), 'utf8'));
   } catch (error) {
     throw new Error(`${GATES} cannot be read: ${error instanceof Error ? error.message : String(error)}`, {
       cause: error,
     });
   }
-  const nederlands = nederlandseGates(ruw);
-  const onderhoud =
-    typeof nederlands === 'object' && nederlands !== null
-      ? Object.entries(nederlands).find(([naam]) => naam === 'onderhoud')?.[1]
+  const dutch = dutchGates(raw);
+  const maintenance =
+    typeof dutch === 'object' && dutch !== null
+      ? Object.entries(dutch).find(([name]) => name === 'onderhoud')?.[1]
       : undefined;
-  return onderhoudVan(onderhoud) !== undefined;
+  return maintenanceOf(maintenance) !== undefined;
 }
 
 /**
@@ -192,14 +192,14 @@ export function inTemplate(root) {
 
 /**
  * The version in the line `export const TEMPLATE_VERSION = '…'`.
- * @param {string} tekst the text of src/core/shared/template-version.ts
+ * @param {string} text the text of src/core/shared/template-version.ts
  * @returns {string}
  */
-export function versieUit(tekst) {
-  const versie = VERSIE_REGEL.exec(tekst)?.[2];
-  if (versie === undefined || !SEMVER.test(versie))
-    throw new Error(`${VERSIE_BESTAND}: no line "export const TEMPLATE_VERSION = '<x.y.z>'"`);
-  return versie;
+export function versionFrom(text) {
+  const version = VERSION_LINE.exec(text)?.[2];
+  if (version === undefined || !SEMVER.test(version))
+    throw new Error(`${VERSION_FILE}: no line "export const TEMPLATE_VERSION = '<x.y.z>'"`);
+  return version;
 }
 
 /**
@@ -207,172 +207,172 @@ export function versieUit(tekst) {
  * @param {string} root
  * @returns {string[]}
  */
-function fragmentNamen(root) {
+function fragmentNames(root) {
   const map = path.join(root, FRAGMENT_MAP);
   if (!existsSync(map)) return [];
   return readdirSync(map)
-    .filter((naam) => naam !== LEESMIJ)
+    .filter((name) => name !== README)
     .toSorted();
 }
 
 /**
  * Splits the lines after the front matter into the part before and the part under `### Bij een update`.
- * @param {string} tekst
- * @returns {{ soort: string, voor: string[], onder: string[] | null, updateKop: string }}
+ * @param {string} text
+ * @returns {{ kind: string, before: string[], under: string[] | null, updateHeading: string }}
  */
-function splits(tekst) {
-  const voorwerk = VOORWERK.exec(tekst);
-  const regels = (voorwerk === null ? tekst : tekst.slice(voorwerk[0].length)).split('\n');
-  const kop = regels.findIndex(isUpdateKop);
-  const soort = voorwerk?.[1]?.trim() ?? '';
+function splits(text) {
+  const preparation = PREPARATION.exec(text);
+  const lines = (preparation === null ? text : text.slice(preparation[0].length)).split('\n');
+  const heading = lines.findIndex(isUpdateHeading);
+  const kind = preparation?.[1]?.trim() ?? '';
   return {
-    soort: canonical('fragmentKind', soort) ?? soort,
-    updateKop: regels[kop] ?? UPDATE_KOP,
-    voor: kop === -1 ? regels : regels.slice(0, kop),
-    onder: kop === -1 ? null : regels.slice(kop + 1),
+    kind: canonical('fragmentKind', kind) ?? kind,
+    updateHeading: lines[heading] ?? UPDATE_HEADING,
+    before: heading === -1 ? lines : lines.slice(0, heading),
+    under: heading === -1 ? null : lines.slice(heading + 1),
   };
 }
 
 /**
  * The lines of each list item in a block, with the continuation lines as they stand.
- * @param {readonly string[]} regels
+ * @param {readonly string[]} lines
  * @returns {string[]}
  */
-function itemBlokken(regels) {
+function itemBlocks(lines) {
   /** @type {string[]} */
   const items = [];
-  for (const regel of regels) {
-    if (regel.startsWith('- ')) items.push(regel.trimEnd());
-    else if (regel.trim() !== '' && items.length > 0) items[items.length - 1] += `\n${regel.trimEnd()}`;
+  for (const line of lines) {
+    if (line.startsWith('- ')) items.push(line.trimEnd());
+    else if (line.trim() !== '' && items.length > 0) items[items.length - 1] += `\n${line.trimEnd()}`;
   }
   return items;
 }
 
 /**
  * The first line in a block that is no list item, continuation line or empty line.
- * @param {readonly string[]} regels
+ * @param {readonly string[]} lines
  */
-function losseRegel(regels) {
+function looseLine(lines) {
   let inItem = false;
-  for (const regel of regels) {
-    if (regel.startsWith('- ')) inItem = true;
-    else if (regel.trim() === '') continue;
-    else if (!inItem || !/^\s/.test(regel)) return regel.trim();
+  for (const line of lines) {
+    if (line.startsWith('- ')) inItem = true;
+    else if (line.trim() === '') continue;
+    else if (!inItem || !/^\s/.test(line)) return line.trim();
   }
   return undefined;
 }
 
 /**
  * Why a fragment is invalid (spec template-release AC-1), or null when it is valid. One reason per fragment: the first.
- * @param {string} naam the file name inside docs/template-changelog.d/
- * @param {string} tekst
+ * @param {string} name the file name inside docs/template-changelog.d/
+ * @param {string} text
  * @returns {string | null}
  */
-export function fragmentFout(naam, tekst) {
-  if (!FRAGMENT_NAAM.test(naam))
-    return `the name does not match ${FRAGMENT_NAAM.source}: the branch name in lower case, every other character a "-"`;
-  const beide = beideSleutels(tekst) ?? beideUpdateKoppen(tekst.split('\n'));
-  if (beide !== null) return beide;
-  const { soort, voor, onder, updateKop } = splits(tekst);
-  if (!SOORTEN.has(soort))
-    return `the front matter has no valid kind (${soort === '' ? 'missing' : `"${soort}"`}); choose from ${ENGLISH_KINDS.join(', ')}`;
-  const kop = [...voor, ...(onder ?? [])].find((regel) => /^#{1,6}(\s|$)/.test(regel));
-  if (kop !== undefined)
-    return `the heading "${kop.trim()}" is not allowed; the only allowed heading is "${UPDATE_KOP}", once`;
-  const los = losseRegel(voor);
-  if (los !== undefined) return `"${los}" is no list item; a fragment consists of list items ("- …")`;
-  if (itemBlokken(voor).length === 0) return `no list item ("- …") after the front matter`;
-  if (onder === null) return null;
-  const losOnder = losseRegel(onder);
-  if (losOnder !== undefined || itemBlokken(onder).length === 0)
-    return `"${updateKop}" without a list item ("- …") below it`;
+export function fragmentError(name, text) {
+  if (!FRAGMENT_NAME.test(name))
+    return `the name does not match ${FRAGMENT_NAME.source}: the branch name in lower case, every other character a "-"`;
+  const both = bothKeys(text) ?? bothUpdateHeadings(text.split('\n'));
+  if (both !== null) return both;
+  const { kind, before, under, updateHeading } = splits(text);
+  if (!KINDS.has(kind))
+    return `the front matter has no valid kind (${kind === '' ? 'missing' : `"${kind}"`}); choose from ${ENGLISH_KINDS.join(', ')}`;
+  const heading = [...before, ...(under ?? [])].find((line) => /^#{1,6}(\s|$)/.test(line));
+  if (heading !== undefined)
+    return `the heading "${heading.trim()}" is not allowed; the only allowed heading is "${UPDATE_HEADING}", once`;
+  const looseLines = looseLine(before);
+  if (looseLines !== undefined) return `"${looseLines}" is no list item; a fragment consists of list items ("- …")`;
+  if (itemBlocks(before).length === 0) return `no list item ("- …") after the front matter`;
+  if (under === null) return null;
+  const looseUnder = looseLine(under);
+  if (looseUnder !== undefined || itemBlocks(under).length === 0)
+    return `"${updateHeading}" without a list item ("- …") below it`;
   return null;
 }
 
 /**
  * A valid fragment parsed; check first with `fragmentFout`.
- * @param {string} tekst
+ * @param {string} text
  * @returns {Fragment}
  */
-export function leesFragment(tekst) {
-  const { soort, voor, onder } = splits(tekst);
-  return { soort, items: itemBlokken(voor), notities: itemBlokken(onder ?? []) };
+export function readFragment(text) {
+  const { kind, before, under } = splits(text);
+  return { kind, items: itemBlocks(before), notes: itemBlocks(under ?? []) };
 }
 
 /**
  * The release section from the fragments: subheadings in the fixed order, empty ones left out, items in order of file name.
- * @param {{ versie: string, datum: string }} release
- * @param {readonly BenoemdFragment[]} fragmenten in order of file name
+ * @param {{ version: string, date: string }} release
+ * @param {readonly NamedFragment[]} fragments in order of file name
  * @returns {string}
  */
-export function releaseSectie({ versie, datum }, fragmenten) {
-  const blokken = [...SOORTEN].map(([soort, kop]) => ({
-    kop,
-    items: fragmenten.filter(({ fragment }) => fragment.soort === soort).flatMap(({ fragment }) => fragment.items),
+export function releaseSection({ version, date }, fragments) {
+  const blocks = [...KINDS].map(([kind, heading]) => ({
+    heading,
+    items: fragments.filter(({ fragment }) => fragment.kind === kind).flatMap(({ fragment }) => fragment.items),
   }));
-  blokken.push({ kop: UPDATE_KOP, items: fragmenten.flatMap(({ fragment }) => fragment.notities) });
-  const tekst = blokken
+  blocks.push({ heading: UPDATE_HEADING, items: fragments.flatMap(({ fragment }) => fragment.notes) });
+  const text = blocks
     .filter(({ items }) => items.length > 0)
-    .map(({ kop, items }) => `${kop}\n\n${items.join('\n')}\n`);
-  return [`## [${versie}] - ${datum}\n`, ...tekst].join('\n');
+    .map(({ heading, items }) => `${heading}\n\n${items.join('\n')}\n`);
+  return [`## [${version}] - ${date}\n`, ...text].join('\n');
 }
 
 /**
  * @param {readonly string[]} argv the arguments after the script name
- * @returns {{ versie: string, datum: string }}
+ * @returns {{ version: string, date: string }}
  */
-function argumenten(argv) {
-  const [versie, optie, waarde, ...rest] = argv;
-  if (versie === undefined || !SEMVER.test(versie))
+function args(argv) {
+  const [version, option, value, ...rest] = argv;
+  if (version === undefined || !SEMVER.test(version))
     throw new Error(
-      `the version "${versie ?? ''}" is no semver x.y.z; usage: pnpm template:release <x.y.z> [--datum YYYY-MM-DD]`,
+      `the version "${version ?? ''}" is no semver x.y.z; usage: pnpm template:release <x.y.z> [--datum YYYY-MM-DD]`,
     );
-  if (optie === undefined) return { versie, datum: vandaag() };
-  if (optie !== '--datum' || rest.length > 0)
-    throw new Error(`unknown argument "${rest[0] ?? optie}"; the only option is --datum`);
-  if (waarde === undefined || !/^\d{4}-\d{2}-\d{2}$/.test(waarde) || Number.isNaN(Date.parse(waarde)))
-    throw new Error(`the date "${waarde ?? ''}" does not have the form YYYY-MM-DD`);
-  return { versie, datum: waarde };
+  if (option === undefined) return { version, date: today() };
+  if (option !== '--datum' || rest.length > 0)
+    throw new Error(`unknown argument "${rest[0] ?? option}"; the only option is --datum`);
+  if (value === undefined || !/^\d{4}-\d{2}-\d{2}$/.test(value) || Number.isNaN(Date.parse(value)))
+    throw new Error(`the date "${value ?? ''}" does not have the form YYYY-MM-DD`);
+  return { version, date: value };
 }
 
 /** Today's date as JJJJ-MM-DD, in the local time zone. */
-function vandaag() {
-  const nu = new Date();
-  const twee = (/** @type {number} */ getal) => String(getal).padStart(2, '0');
-  return `${String(nu.getFullYear())}-${twee(nu.getMonth() + 1)}-${twee(nu.getDate())}`;
+function today() {
+  const now = new Date();
+  const two = (/** @type {number} */ number) => String(number).padStart(2, '0');
+  return `${String(now.getFullYear())}-${two(now.getMonth() + 1)}-${two(now.getDate())}`;
 }
 
 /**
  * The valid fragments in the directory; throws on no fragments or on the first invalid fragment.
  * @param {string} root
- * @returns {BenoemdFragment[]}
+ * @returns {NamedFragment[]}
  */
-function leesFragmenten(root) {
-  const namen = fragmentNamen(root);
-  if (namen.length === 0) throw new Error(`no fragments in ${FRAGMENT_MAP}/; there is nothing to release`);
-  return namen.map((naam) => {
-    const tekst = readFileSync(path.join(root, FRAGMENT_MAP, naam), 'utf8');
-    const fout = fragmentFout(naam, tekst);
-    if (fout !== null) throw new Error(`${FRAGMENT_MAP}/${naam}: ${fout}`);
-    return { naam, fragment: leesFragment(tekst) };
+function readFragments(root) {
+  const names = fragmentNames(root);
+  if (names.length === 0) throw new Error(`no fragments in ${FRAGMENT_MAP}/; there is nothing to release`);
+  return names.map((name) => {
+    const text = readFileSync(path.join(root, FRAGMENT_MAP, name), 'utf8');
+    const error = fragmentError(name, text);
+    if (error !== null) throw new Error(`${FRAGMENT_MAP}/${name}: ${error}`);
+    return { name, fragment: readFragment(text) };
   });
 }
 
 /**
  * The version rule of OV-1: higher than the current version, and no patch for a release with a "Bij een update" note.
- * @param {string} versie
- * @param {string} huidig
- * @param {readonly BenoemdFragment[]} fragmenten
+ * @param {string} version
+ * @param {string} current
+ * @param {readonly NamedFragment[]} fragments
  */
-function toetsVersie(versie, huidig, fragmenten) {
-  if (vergelijkVersies(versie, huidig) <= 0)
-    throw new Error(`the version ${versie} is not higher than TEMPLATE_VERSION ${huidig}`);
-  const metNotitie = fragmenten.filter(({ fragment }) => fragment.notities.length > 0).map(({ naam }) => naam);
-  const [major, minor] = delen(versie);
-  const [huidigMajor, huidigMinor] = delen(huidig);
-  if (metNotitie.length > 0 && major === huidigMajor && minor === huidigMinor)
+function checkVersion(version, current, fragments) {
+  if (compareVersions(version, current) <= 0)
+    throw new Error(`the version ${version} is not higher than TEMPLATE_VERSION ${current}`);
+  const withNote = fragments.filter(({ fragment }) => fragment.notes.length > 0).map(({ name }) => name);
+  const [major, minor] = parts(version);
+  const [currentMajor, currentMinor] = parts(current);
+  if (withNote.length > 0 && major === currentMajor && minor === currentMinor)
     throw new Error(
-      `${versie} raises only the patch number, but ${metNotitie.join(', ')} has a "When updating" note; raise the minor number (ADR 0094 point 3)`,
+      `${version} raises only the patch number, but ${withNote.join(', ')} has a "When updating" note; raise the minor number (ADR 0094 point 3)`,
     );
 }
 
@@ -382,27 +382,27 @@ function toetsVersie(versie, huidig, fragmenten) {
  * @param {readonly string[]} argv
  * @returns {string} the line for the output
  */
-export function brengUit(root, argv) {
-  const { versie, datum } = argumenten(dutchFlags('template-release.mjs', argv, ['templateReleaseFlags']));
+export function bringOut(root, argv) {
+  const { version, date } = args(dutchFlags('template-release.mjs', argv, ['templateReleaseFlags']));
   if (!isTemplate(root)) throw new Error(`only in the template: ${GATES} has no onderhoud (this is an app)`);
-  const versieTekst = readFileSync(path.join(root, VERSIE_BESTAND), 'utf8');
-  const fragmenten = leesFragmenten(root);
-  toetsVersie(versie, versieUit(versieTekst), fragmenten);
+  const versionText = readFileSync(path.join(root, VERSION_FILE), 'utf8');
+  const fragments = readFragments(root);
+  checkVersion(version, versionFrom(versionText), fragments);
   const changelog = readFileSync(path.join(root, CHANGELOG), 'utf8');
-  releasesUit(changelog);
-  const regels = changelog.split('\n');
-  const eerste = regels.findIndex((regel) => RELEASEKOP.test(regel));
-  const voor = regels.slice(0, eerste).join('\n');
-  const nieuw = `${voor}\n${releaseSectie({ versie, datum }, fragmenten)}\n${regels.slice(eerste).join('\n')}`;
-  writeFileSync(path.join(root, CHANGELOG), nieuw);
-  writeFileSync(path.join(root, VERSIE_BESTAND), versieTekst.replace(VERSIE_REGEL, `$1${versie}$3`));
-  for (const { naam } of fragmenten) rmSync(path.join(root, FRAGMENT_MAP, naam));
-  return `✓ template:release: ${versie} (${datum}) from ${String(fragmenten.length)} fragment${fragmenten.length === 1 ? '' : 's'}; check the diff, make the release PR and have the owner tag template-v${versie} after the merge`;
+  releasesFrom(changelog);
+  const lines = changelog.split('\n');
+  const first = lines.findIndex((line) => RELEASE_HEADING.test(line));
+  const before = lines.slice(0, first).join('\n');
+  const fresh = `${before}\n${releaseSection({ version, date }, fragments)}\n${lines.slice(first).join('\n')}`;
+  writeFileSync(path.join(root, CHANGELOG), fresh);
+  writeFileSync(path.join(root, VERSION_FILE), versionText.replace(VERSION_LINE, `$1${version}$3`));
+  for (const { name } of fragments) rmSync(path.join(root, FRAGMENT_MAP, name));
+  return `✓ template:release: ${version} (${date}) from ${String(fragments.length)} fragment${fragments.length === 1 ? '' : 's'}; check the diff, make the release PR and have the owner tag template-v${version} after the merge`;
 }
 
 if (import.meta.main) {
   try {
-    console.info(brengUit('.', process.argv.slice(2)));
+    console.info(bringOut('.', process.argv.slice(2)));
   } catch (error) {
     console.error(`✗ template:release: ${error instanceof Error ? error.message : String(error)}`);
     process.exit(1);

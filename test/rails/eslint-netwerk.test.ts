@@ -9,12 +9,12 @@ import { expect, test } from 'vitest';
 // deduplicated set of rail messages is exactly the expected rail, or empty.
 const eslint = new ESLint({ cwd: process.cwd(), overrideConfig: [tseslint.configs.disableTypeChecked] });
 
-interface Melding {
+interface Message {
   readonly ruleId: string;
   readonly message: string;
 }
 
-async function meldingenIn(filePath: string, code: string): Promise<Melding[]> {
+async function messagesIn(filePath: string, code: string): Promise<Message[]> {
   const [result] = await eslint.lintText(code, { filePath });
   return (result?.messages ?? [])
     .map((message) => ({ ruleId: message.ruleId ?? 'parse-error', message: message.message }))
@@ -22,7 +22,7 @@ async function meldingenIn(filePath: string, code: string): Promise<Melding[]> {
 }
 
 async function railsIn(filePath: string, code: string): Promise<string[]> {
-  const ids = (await meldingenIn(filePath, code)).map(({ ruleId }) => ruleId);
+  const ids = (await messagesIn(filePath, code)).map(({ ruleId }) => ruleId);
   return [...new Set(ids)].sort();
 }
 
@@ -37,131 +37,131 @@ interface Fixture {
 
 const API = 'src/api/x.ts';
 const ENV = 'src/api/env.ts';
-const NETWERK = 'rails/netwerk-api';
-const GEHEIM = 'rails/geheim';
+const NETWORK = 'rails/netwerk-api';
+const SECRET = 'rails/geheim';
 
 // Allowed baseline of src/api/env.ts (AC-12): only zod and core-env.
 const ENV_IMPORTS = "import { z } from 'zod';\nimport { readEnv, secret } from '#core/api/env.ts';\n";
 
 // Baseline without a message: `secret` only as a call, so only the tested form (key, import, widening) reports.
-function schema(velden: string, voor = ''): string {
-  return `${ENV_IMPORTS}${voor}export const e = readEnv((ctx) => z.object({ A: secret(ctx), ${velden} }));\n`;
+function schema(fields: string, before = ''): string {
+  return `${ENV_IMPORTS}${before}export const e = readEnv((ctx) => z.object({ A: secret(ctx), ${fields} }));\n`;
 }
 
-function fixture(name: string, code: string, waar: Rail | readonly [Rail, string]): Fixture {
-  const [rule, file] = waar === null || typeof waar === 'string' ? [waar, API] : waar;
+function fixture(name: string, code: string, where: Rail | readonly [Rail, string]): Fixture {
+  const [rule, file] = where === null || typeof where === 'string' ? [where, API] : where;
   return { name, file, code, rule };
 }
 
 // netwerk-en-geheim-rails/AC-1: network modules.
 const AC1: Fixture[] = [
-  fixture("AC-1: import http from 'node:http'", "import http from 'node:http';\nexport const h = http;\n", NETWERK),
+  fixture("AC-1: import http from 'node:http'", "import http from 'node:http';\nexport const h = http;\n", NETWORK),
   fixture(
     "AC-1: import { request } from 'https'",
     "import { request } from 'https';\nexport const r = request;\n",
-    NETWERK,
+    NETWORK,
   ),
   ...['node:http2', 'net', 'node:tls', 'dgram', 'undici', 'undici/agent'].map((module) =>
-    fixture(`AC-1: import from '${module}'`, `import * as m from '${module}';\nexport const x = m;\n`, NETWERK),
+    fixture(`AC-1: import from '${module}'`, `import * as m from '${module}';\nexport const x = m;\n`, NETWORK),
   ),
   fixture(
     "AC-1: import nodemailer from 'nodemailer'",
     "import nodemailer from 'nodemailer';\nexport const n = nodemailer;\n",
-    NETWERK,
+    NETWORK,
   ),
   fixture(
     "AC-1: import { hc } from 'hono/client' in core-api",
     "import { hc } from 'hono/client';\nexport const c = hc;\n",
-    [NETWERK, 'src/core/api/http/x.ts'],
+    [NETWORK, 'src/core/api/http/x.ts'],
   ),
 ];
 
 // netwerk-en-geheim-rails/AC-2: circumvention via another import form or loading path.
 const AC2: Fixture[] = [
-  fixture("AC-2: await import('node:https')", "export const m = await import('node:https');\n", NETWERK),
-  fixture("AC-2: export * from 'node:net'", "export * from 'node:net';\n", NETWERK),
-  fixture("AC-2: export { connect } from 'tls'", "export { connect } from 'tls';\n", NETWERK),
+  fixture("AC-2: await import('node:https')", "export const m = await import('node:https');\n", NETWORK),
+  fixture("AC-2: export * from 'node:net'", "export * from 'node:net';\n", NETWORK),
+  fixture("AC-2: export { connect } from 'tls'", "export { connect } from 'tls';\n", NETWORK),
   fixture(
     "AC-2: require('node:http')",
     "declare const require: (m: string) => unknown;\nexport const h = require('node:http');\n",
-    NETWERK,
+    NETWORK,
   ),
   fixture(
     "AC-2: import { createRequire } from 'node:module'",
     "import { createRequire } from 'node:module';\nexport const r = createRequire;\n",
-    NETWERK,
+    NETWORK,
   ),
   fixture(
     "AC-2: import { spawn } from 'node:child_process'",
     "import { spawn } from 'node:child_process';\nexport const s = spawn;\n",
-    NETWERK,
+    NETWORK,
   ),
   fixture(
     "AC-2: import { Worker } from 'node:worker_threads'",
     "import { Worker } from 'node:worker_threads';\nexport const w = Worker;\n",
-    NETWERK,
+    NETWORK,
   ),
-  fixture("AC-2: import vm from 'vm'", "import vm from 'vm';\nexport const v = vm;\n", NETWERK),
+  fixture("AC-2: import vm from 'vm'", "import vm from 'vm';\nexport const v = vm;\n", NETWORK),
   fixture(
     'AC-2: dynamic data: import',
     "export const m = await import('data:text/javascript,export default 1');\n",
-    NETWERK,
+    NETWORK,
   ),
   // Addition to the spec: the static form of a data: import.
   fixture(
     'AC-2: static data: import',
     "import x from 'data:text/javascript,export default 1';\nexport const y = x;\n",
-    NETWERK,
+    NETWORK,
   ),
-  fixture("AC-2: eval('1')", "export const r: unknown = eval('1');\n", NETWERK),
-  fixture('AC-2: const e = eval', 'export const e = eval;\n', NETWERK),
-  fixture("AC-2: import c from 'node:cluster'", "import c from 'node:cluster';\nexport const x = c;\n", NETWERK),
-  fixture("AC-2: import i from 'node:inspector'", "import i from 'node:inspector';\nexport const x = i;\n", NETWERK),
+  fixture("AC-2: eval('1')", "export const r: unknown = eval('1');\n", NETWORK),
+  fixture('AC-2: const e = eval', 'export const e = eval;\n', NETWORK),
+  fixture("AC-2: import c from 'node:cluster'", "import c from 'node:cluster';\nexport const x = c;\n", NETWORK),
+  fixture("AC-2: import i from 'node:inspector'", "import i from 'node:inspector';\nexport const x = i;\n", NETWORK),
   fixture(
     "AC-2: import { Session } from 'node:inspector/promises'",
     "import { Session } from 'node:inspector/promises';\nexport const x = Session;\n",
-    NETWERK,
+    NETWORK,
   ),
-  fixture("AC-2: import h = require('node:http')", "import h = require('node:http');\nexport const x = h;\n", NETWERK),
+  fixture("AC-2: import h = require('node:http')", "import h = require('node:http');\nexport const x = h;\n", NETWORK),
 ];
 
 // netwerk-en-geheim-rails/AC-3: global network API.
 const AC3: Fixture[] = [
-  fixture("AC-3: await fetch('https://x')", "export const r = await fetch('https://x');\n", NETWERK),
-  fixture('AC-3: const f = fetch', 'export const f = fetch;\n', NETWERK),
-  fixture('AC-3: use({ fetch })', 'declare function use(o: unknown): void;\nuse({ fetch });\n', NETWERK),
-  fixture("AC-3: new WebSocket('wss://x')", "export const w = new WebSocket('wss://x');\n", NETWERK),
-  fixture("AC-3: new EventSource('x')", "export const s = new EventSource('x');\n", NETWERK),
-  fixture('AC-3: new XMLHttpRequest()', 'export const x = new XMLHttpRequest();\n', NETWERK),
-  fixture('AC-3: fetch in src/shared', "export const r = await fetch('x');\n", [NETWERK, 'src/shared/x.ts']),
-  fixture('AC-3: fetch in src/core/shared', "export const r = await fetch('x');\n", [NETWERK, 'src/core/shared/x.ts']),
+  fixture("AC-3: await fetch('https://x')", "export const r = await fetch('https://x');\n", NETWORK),
+  fixture('AC-3: const f = fetch', 'export const f = fetch;\n', NETWORK),
+  fixture('AC-3: use({ fetch })', 'declare function use(o: unknown): void;\nuse({ fetch });\n', NETWORK),
+  fixture("AC-3: new WebSocket('wss://x')", "export const w = new WebSocket('wss://x');\n", NETWORK),
+  fixture("AC-3: new EventSource('x')", "export const s = new EventSource('x');\n", NETWORK),
+  fixture('AC-3: new XMLHttpRequest()', 'export const x = new XMLHttpRequest();\n', NETWORK),
+  fixture('AC-3: fetch in src/shared', "export const r = await fetch('x');\n", [NETWORK, 'src/shared/x.ts']),
+  fixture('AC-3: fetch in src/core/shared', "export const r = await fetch('x');\n", [NETWORK, 'src/core/shared/x.ts']),
 ];
 
 // netwerk-en-geheim-rails/AC-4: the global object.
 const AC4: Fixture[] = [
-  fixture("AC-4: globalThis.fetch('x')", "export const r = globalThis.fetch('x');\n", NETWERK),
-  fixture("AC-4: globalThis['fetch']('x')", "export const r = globalThis['fetch']('x');\n", NETWERK),
-  fixture('AC-4: const g = globalThis', 'export const g = globalThis;\n', NETWERK),
+  fixture("AC-4: globalThis.fetch('x')", "export const r = globalThis.fetch('x');\n", NETWORK),
+  fixture("AC-4: globalThis['fetch']('x')", "export const r = globalThis['fetch']('x');\n", NETWORK),
+  fixture('AC-4: const g = globalThis', 'export const g = globalThis;\n', NETWORK),
   fixture(
     "AC-4: self.fetch('x')",
     "declare const self: { fetch: (u: string) => unknown };\nexport const r = self.fetch('x');\n",
-    NETWERK,
+    NETWORK,
   ),
   fixture(
     "AC-4: global.fetch('x')",
     "declare const global: { fetch: (u: string) => unknown };\nexport const r = global.fetch('x');\n",
-    NETWERK,
+    NETWORK,
   ),
   fixture(
     "AC-4: obj['fetch'](1)",
     "declare const obj: { fetch: (n: number) => unknown };\nexport const r = obj['fetch'](1);\n",
-    NETWERK,
+    NETWORK,
   ),
   // Addition to the spec (OV-3: also refuse window as a bare name).
   fixture(
     "AC-4: window.fetch('x')",
     "declare const window: { fetch: (u: string) => unknown };\nexport const r = window.fetch('x');\n",
-    NETWERK,
+    NETWORK,
   ),
 ];
 
@@ -214,12 +214,12 @@ const AC6: Fixture[] = [
   fixture(
     "AC-6: import { type AddressInfo } from 'node:net'",
     "import { type AddressInfo } from 'node:net';\nexport type A = AddressInfo;\n",
-    NETWERK,
+    NETWORK,
   ),
 ];
 
 // netwerk-en-geheim-rails/AC-7: allowed places.
-const NETWERK_CODE = "import http from 'node:http';\nexport const h = http;\nexport const r = await fetch('x');\n";
+const NETWORK_CODE = "import http from 'node:http';\nexport const h = http;\nexport const r = await fetch('x');\n";
 const AC7: Fixture[] = [
   ...[
     'src/core/api/outbound/client.ts',
@@ -229,8 +229,8 @@ const AC7: Fixture[] = [
     'src/core/api/http/serve.ts',
     'src/api/x.test.ts',
     'src/shared/x.int.test.ts',
-  ].map((file) => fixture(`AC-7: allowed in ${file}`, NETWERK_CODE, [null, file])),
-  fixture('AC-7: rest of outbound/ falls under the rail', NETWERK_CODE, [NETWERK, 'src/core/api/outbound/retry.ts']),
+  ].map((file) => fixture(`AC-7: allowed in ${file}`, NETWORK_CODE, [null, file])),
+  fixture('AC-7: rest of outbound/ falls under the rail', NETWORK_CODE, [NETWORK, 'src/core/api/outbound/retry.ts']),
   fixture('AC-7: nodemailer in smtp.ts', "import nodemailer from 'nodemailer';\nexport const n = nodemailer;\n", [
     null,
     'src/core/api/mail/smtp.ts',
@@ -252,66 +252,66 @@ const AC8: Fixture[] = [
   'api_token',
   'apiToken',
   'clientSecret',
-].map((sleutel) => fixture(`AC-8: ${sleutel} without secret()`, schema(`${sleutel}: z.string()`), [GEHEIM, ENV]));
+].map((key) => fixture(`AC-8: ${key} without secret()`, schema(`${key}: z.string()`), [SECRET, ENV]));
 
 // Control: the same baseline with an ordinary key reports nothing, so the message above comes from the key.
-const AC8_BASIS: Fixture[] = [
+const AC8_BASE: Fixture[] = [
   fixture('AC-8: baseline with NOT_A_KEY reports nothing', schema('NOT_A_KEY: z.string()'), [null, ENV]),
 ];
 
 // netwerk-en-geheim-rails/AC-9: circumvention of the key.
 const S_DECL = 'declare const s: (c: unknown) => z.ZodString;\n';
 const AC9: Fixture[] = [
-  fixture("AC-9: key as string 'X_SECRET'", schema("'X_SECRET': z.string()"), [GEHEIM, ENV]),
-  fixture("AC-9: computed key ['X_SECRET']", schema("['X_SECRET']: z.string()"), [GEHEIM, ENV]),
-  fixture('AC-9: computed template key', schema('[`X_SECRET`]: z.string()'), [GEHEIM, ENV]),
-  fixture('AC-9: spread of an object literal', schema('...{ X_SECRET: z.string() }'), [GEHEIM, ENV]),
-  fixture('AC-9: secret(ctx).optional()', schema('X_TOKEN: secret(ctx).optional()'), [GEHEIM, ENV]),
-  fixture('AC-9: other function s(ctx)', schema('X_TOKEN: s(ctx)', S_DECL), [GEHEIM, ENV]),
+  fixture("AC-9: key as string 'X_SECRET'", schema("'X_SECRET': z.string()"), [SECRET, ENV]),
+  fixture("AC-9: computed key ['X_SECRET']", schema("['X_SECRET']: z.string()"), [SECRET, ENV]),
+  fixture('AC-9: computed template key', schema('[`X_SECRET`]: z.string()'), [SECRET, ENV]),
+  fixture('AC-9: spread of an object literal', schema('...{ X_SECRET: z.string() }'), [SECRET, ENV]),
+  fixture('AC-9: secret(ctx).optional()', schema('X_TOKEN: secret(ctx).optional()'), [SECRET, ENV]),
+  fixture('AC-9: other function s(ctx)', schema('X_TOKEN: s(ctx)', S_DECL), [SECRET, ENV]),
   fixture('AC-9: control: s(ctx) under an ordinary key reports nothing', schema('PORT: s(ctx)', S_DECL), [null, ENV]),
 ];
 
 // netwerk-en-geheim-rails/AC-10: an own secret.
 const ZOD = "import { z } from 'zod';\nexport const zz = z;\n";
 const AC10: Fixture[] = [
-  fixture('AC-10: const secret = …', `${ZOD}export const secret = (c: unknown) => z.string();\n`, [GEHEIM, ENV]),
-  fixture('AC-10: function secret() {}', `${ZOD}export function secret() {}\n`, [GEHEIM, ENV]),
-  fixture('AC-10: parameter secret', `${ZOD}export const f = (secret: unknown) => 1;\n`, [GEHEIM, ENV]),
+  fixture('AC-10: const secret = …', `${ZOD}export const secret = (c: unknown) => z.string();\n`, [SECRET, ENV]),
+  fixture('AC-10: function secret() {}', `${ZOD}export function secret() {}\n`, [SECRET, ENV]),
+  fixture('AC-10: parameter secret', `${ZOD}export const f = (secret: unknown) => 1;\n`, [SECRET, ENV]),
   fixture(
     'AC-10: destructuring to secret',
     `${ZOD}declare const x: { secret: unknown };\nexport const { secret } = x;\n`,
-    [GEHEIM, ENV],
+    [SECRET, ENV],
   ),
   fixture(
     "AC-10: import { secret } from './fake.ts'",
     `${ZOD}import { secret } from './fake.ts';\nexport const s: unknown = secret(1);\n`,
-    [GEHEIM, ENV],
+    [SECRET, ENV],
   ),
   fixture(
     'AC-10: readEnv as secret',
     `${ZOD}import { readEnv as secret } from '#core/api/env.ts';\nexport const s: unknown = secret(1);\n`,
-    [GEHEIM, ENV],
+    [SECRET, ENV],
   ),
   fixture(
     'AC-10: import * as secret',
     `${ZOD}import * as secret from '#core/api/env.ts';\nexport const s: unknown = secret(1);\n`,
-    [GEHEIM, ENV],
+    [SECRET, ENV],
   ),
 ];
 
 // netwerk-en-geheim-rails/AC-11: imports outside zod and core-env, and widening of the schema.
-const VELD = 'B: z.number()';
+const FIELD = 'B: z.number()';
 const DECLS =
   'declare const a: z.ZodObject;\ndeclare const b: z.ZodObject;\ndeclare const s: z.ZodObject;\n' +
   'declare const k: z.ZodString;\ndeclare const f: (v: unknown) => unknown;\n';
 const AC11: Fixture[] = [
   fixture(
     "AC-11: import from '#shared/limits.ts'",
-    schema(VELD, "import { x } from '#shared/limits.ts';\nexport const l = x;\n"),
-    [GEHEIM, ENV],
+    schema(FIELD, "import { x } from '#shared/limits.ts';\nexport const l = x;\n"),
+    [SECRET, ENV],
   ),
-  fixture("AC-11: import type from './x.ts'", schema(VELD, "import type { X } from './x.ts';\nexport type Y = X;\n"), [
-    GEHEIM,
+  fixture("AC-11: import type from './x.ts'", schema(FIELD, "import type { X } from './x.ts';\nexport type Y = X;\n"), [
+    SECRET,
     ENV,
   ]),
   ...[
@@ -328,22 +328,22 @@ const AC11: Fixture[] = [
     'z.object({}).and(s)',
     'z.record(k, s)',
     'z.looseObject({})',
-  ].map((expressie) =>
-    fixture(`AC-11: widening ${expressie}`, schema(VELD, `${DECLS}export const v = ${expressie};\n`), [GEHEIM, ENV]),
+  ].map((expression) =>
+    fixture(`AC-11: widening ${expression}`, schema(FIELD, `${DECLS}export const v = ${expression};\n`), [SECRET, ENV]),
   ),
   fixture(
     'AC-11: control: baseline with declarations and z.object({}) reports nothing',
-    schema(VELD, `${DECLS}export const v = z.object({});\n`),
+    schema(FIELD, `${DECLS}export const v = z.object({});\n`),
     [null, ENV],
   ),
 ];
 
 // netwerk-en-geheim-rails/AC-12: allowed forms for rails/geheim.
-const GOED_SCHEMA =
+const GOOD_SCHEMA =
   `${ENV_IMPORTS}export const e = readEnv((ctx) => z.object({ PARTNER_API_KEY: secret(ctx, { minBytes: 48 }), ` +
   'PORT: z.number().default(1), TOKEN_TTL: z.number(), tokenTtl: z.number() }));\n';
 const AC12: Fixture[] = [
-  fixture('AC-12: secret(ctx, …) and ordinary fields', GOED_SCHEMA, [null, ENV]),
+  fixture('AC-12: secret(ctx, …) and ordinary fields', GOOD_SCHEMA, [null, ENV]),
   fixture(
     'AC-12: destructuring of API_TOKEN',
     'declare const env: { API_TOKEN: string };\nexport const { API_TOKEN } = env;\n',
@@ -370,7 +370,7 @@ test.each([
   ...AC6,
   ...AC7,
   ...AC8,
-  ...AC8_BASIS,
+  ...AC8_BASE,
   ...AC9,
   ...AC10,
   ...AC11,
@@ -385,23 +385,23 @@ test.each([
     name: 'AC-14: message of rails/netwerk-api',
     file: API,
     code: "export const r = await fetch('x');\n",
-    rule: NETWERK,
-    teksten: ['integrations.client', 'R-CODE-12'],
+    rule: NETWORK,
+    texts: ['integrations.client', 'R-CODE-12'],
   },
   {
     name: 'AC-14: message of rails/geheim',
     file: ENV,
     code: schema('PARTNER_TOKEN: z.string()'),
-    rule: GEHEIM,
-    teksten: ['secret(ctx, …)', 'R-SEC-05'],
+    rule: SECRET,
+    texts: ['secret(ctx, …)', 'R-SEC-05'],
   },
-])('$name', async ({ file, code, rule, teksten }) => {
-  const tekst = (await meldingenIn(file, code))
+])('$name', async ({ file, code, rule, texts }) => {
+  const text = (await messagesIn(file, code))
     .filter(({ ruleId }) => ruleId === rule)
     .map(({ message }) => message)
     .join('\n');
-  for (const deel of teksten) {
-    expect(tekst).toContain(deel);
+  for (const part of texts) {
+    expect(text).toContain(part);
   }
 });
 
@@ -416,12 +416,12 @@ test('netwerk-en-geheim-rails/AC-13: current zone without a message from rails/n
     ...(existsSync(ENV) ? [ENV] : []),
   ];
   const results = await eslint.lintFiles(zone);
-  const schendingen = results.flatMap((r) =>
+  const breaches = results.flatMap((r) =>
     r.messages
-      .filter((m) => m.ruleId === NETWERK || m.ruleId === GEHEIM)
+      .filter((m) => m.ruleId === NETWORK || m.ruleId === SECRET)
       .map((m) => `${r.filePath}:${String(m.line)} ${m.ruleId ?? ''}`),
   );
 
   expect(results.length).toBeGreaterThan(0);
-  expect(schendingen).toStrictEqual([]);
+  expect(breaches).toStrictEqual([]);
 }, 120_000);

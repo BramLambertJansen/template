@@ -19,13 +19,13 @@ function repo(files: Record<string, string>): string {
   return root;
 }
 
-async function hoeNorm(rules: string, file = '.claude/rules/api.md'): Promise<string[]> {
+async function howNorm(rules: string, file = '.claude/rules/api.md'): Promise<string[]> {
   const violations = await docsViolations(repo({ [file]: rules }));
   return violations.filter(({ key }) => key.includes(':hoe-norm:')).map(({ key }) => key);
 }
 
-const regel = (hoe: string, na = '## Besloten, nog niet gebouwd\n\n- Moet nog: x.\n') =>
-  `# Regels\n\n- Altijd \`x\`; nooit \`y\`; alleen via \`z\`.\n\nHoe (geen norm):\n\n${hoe}\n\n${na}`;
+const line = (how: string, after = '## Besloten, nog niet gebouwd\n\n- Moet nog: x.\n') =>
+  `# Regels\n\n- Altijd \`x\`; nooit \`y\`; alleen via \`z\`.\n\nHoe (geen norm):\n\n${how}\n\n${after}`;
 
 describe('positive control: every norm word under "Hoe (geen norm)" stands out', () => {
   // The table proves that the recognition is broad enough (lesson from #402): every inflection and capital, Dutch and
@@ -52,76 +52,76 @@ describe('positive control: every norm word under "Hoe (geen norm)" stands out',
     ['mogen-niet', '- Handlers mogen  niet zelf zoeken.'],
     ['verplichten', '- De verplichten.'],
     ['mandatory', '- A race test is mandatory.'],
-  ])('%s in "%s"', async (woord, zin) => {
-    expect(await hoeNorm(regel(zin))).toStrictEqual([`docs:.claude/rules/api.md:hoe-norm:${woord}`]);
+  ])('%s in "%s"', async (word, sentence) => {
+    expect(await howNorm(line(sentence))).toStrictEqual([`docs:.claude/rules/api.md:hoe-norm:${word}`]);
   });
 
   test('in every file under .claude/rules/, also with a second "Hoe" section', async () => {
-    const tekst = `${regel('- Rate limit standaard.')}\nHoe (geen norm):\n\n- Nooit zonder test.\n`;
+    const text = `${line('- Rate limit standaard.')}\nHoe (geen norm):\n\n- Nooit zonder test.\n`;
 
-    expect(await hoeNorm(tekst, '.claude/rules/web.md')).toStrictEqual(['docs:.claude/rules/web.md:hoe-norm:nooit']);
+    expect(await howNorm(text, '.claude/rules/web.md')).toStrictEqual(['docs:.claude/rules/web.md:hoe-norm:nooit']);
   });
 
   test.each([
     ['without a colon', 'Hoe (geen norm)'],
     ['as a Markdown heading', '### Hoe (geen norm)'],
     ['bold', '**Hoe (geen norm):**'],
-  ])('the heading %s', async (_naam, kop) => {
-    const tekst = `# Regels\n\n${kop}\n\n- Nooit \`x\`.\n`;
+  ])('the heading %s', async (_name, heading) => {
+    const text = `# Regels\n\n${heading}\n\n- Nooit \`x\`.\n`;
 
-    expect(await hoeNorm(tekst)).toStrictEqual(['docs:.claude/rules/api.md:hoe-norm:nooit']);
+    expect(await howNorm(text)).toStrictEqual(['docs:.claude/rules/api.md:hoe-norm:nooit']);
   });
 
   test('text on the line of the heading itself', async () => {
-    expect(await hoeNorm('# Regels\n\nHoe (geen norm): alleen via `x`.\n')).toStrictEqual([
+    expect(await howNorm('# Regels\n\nHoe (geen norm): alleen via `x`.\n')).toStrictEqual([
       'docs:.claude/rules/api.md:hoe-norm:alleen',
     ]);
   });
 
   test('a # in a code block does not close the section', async () => {
-    expect(await hoeNorm(regel('```bash\n# commentaar\n```\n\n- Nooit `x`.'))).toStrictEqual([
+    expect(await howNorm(line('```bash\n# commentaar\n```\n\n- Nooit `x`.'))).toStrictEqual([
       'docs:.claude/rules/api.md:hoe-norm:nooit',
     ]);
   });
 
   test('a phrase across a line break, not across a blank line', async () => {
-    expect(await hoeNorm(regel('- De handler mag\n  niet zelf zoeken.'))).toStrictEqual([
+    expect(await howNorm(line('- De handler mag\n  niet zelf zoeken.'))).toStrictEqual([
       'docs:.claude/rules/api.md:hoe-norm:mag-niet',
     ]);
-    expect(await hoeNorm(regel('- De handler mag.\n\nniet-gerelateerd.'))).toStrictEqual([]);
+    expect(await howNorm(line('- De handler mag.\n\nniet-gerelateerd.'))).toStrictEqual([]);
   });
 
   test('a ~~~ block with a ``` line in it closes at ~~~', async () => {
-    expect(await hoeNorm(regel('~~~markdown\n```\n~~~\n\n- Nooit zelf zoeken.'))).toStrictEqual([
+    expect(await howNorm(line('~~~markdown\n```\n~~~\n\n- Nooit zelf zoeken.'))).toStrictEqual([
       'docs:.claude/rules/api.md:hoe-norm:nooit',
     ]);
   });
 
   test('the report names file, line and word, and points to an R-id', async () => {
-    const violations = await docsViolations(repo({ '.claude/rules/api.md': regel('- Racetest.\n- Moet dun.') }));
-    const melding = violations.find(({ key }) => key.includes(':hoe-norm:'))?.message ?? '';
+    const violations = await docsViolations(repo({ '.claude/rules/api.md': line('- Racetest.\n- Moet dun.') }));
+    const message = violations.find(({ key }) => key.includes(':hoe-norm:'))?.message ?? '';
 
-    expect(melding).toMatch(/^\.claude\/rules\/api\.md:8: "Moet"/);
-    expect(melding).toContain('R-id');
+    expect(message).toMatch(/^\.claude\/rules\/api\.md:8: "Moet"/);
+    expect(message).toContain('R-id');
   });
 });
 
 describe('allowed: outside the section or not a whole word', () => {
   test.each([
-    ['a norm word in the rules above "Hoe"', regel('- Rate limit standaard GET `lezen`.')],
-    ['a norm word after the next ## heading', regel('- Racetest: precies één slaagt.')],
-    ['a part of a word', regel('- Een alleenstaande handler; nooitgedacht; mustard; onlyness.')],
-    ['a norm word in a code span', regel('- Draai `pnpm test --only x` of `git log --never`.')],
-    ['a double-backtick code span with a backtick in it', regel('- Draai ``pnpm test --only `x` `` lokaal.')],
-    ['a norm word in a code block', regel('```bash\npnpm test --only x # moet\n```')],
-    ['a descriptive word', regel('- De check eist een test en dient als vangnet; Vitest vereist dat.')],
+    ['a norm word in the rules above "Hoe"', line('- Rate limit standaard GET `lezen`.')],
+    ['a norm word after the next ## heading', line('- Racetest: precies één slaagt.')],
+    ['a part of a word', line('- Een alleenstaande handler; nooitgedacht; mustard; onlyness.')],
+    ['a norm word in a code span', line('- Draai `pnpm test --only x` of `git log --never`.')],
+    ['a double-backtick code span with a backtick in it', line('- Draai ``pnpm test --only `x` `` lokaal.')],
+    ['a norm word in a code block', line('```bash\npnpm test --only x # moet\n```')],
+    ['a descriptive word', line('- De check eist een test en dient als vangnet; Vitest vereist dat.')],
     ['a section without "Hoe (geen norm)"', '# Regels\n\n- Nooit `x`.\n\n## Besloten\n\n- Alleen y.\n'],
-  ])('%s', async (_naam, tekst) => {
-    expect(await hoeNorm(tekst)).toStrictEqual([]);
+  ])('%s', async (_name, text) => {
+    expect(await howNorm(text)).toStrictEqual([]);
   });
 
   test('outside .claude/rules/ the heading does not count', async () => {
-    expect(await hoeNorm(regel('- Nooit `x`.'), 'docs/notities.md')).toStrictEqual([]);
+    expect(await howNorm(line('- Nooit `x`.'), 'docs/notities.md')).toStrictEqual([]);
   });
 });
 

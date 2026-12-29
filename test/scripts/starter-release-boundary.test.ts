@@ -4,7 +4,7 @@ import { spawnSync } from 'node:child_process';
 import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { afterEach, describe, expect, test, vi } from 'vitest';
-import { padNiveau } from '../../rails/hooks/lib/padtabel.mjs';
+import { pathLevel } from '../../rails/hooks/lib/padtabel.mjs';
 import { plan } from '../../scripts/kit/starter-assemble.mjs';
 import { ASSEMBLER_FILES } from '../../scripts/kit/starter-release.mjs';
 import { inTemplate } from '../../scripts/kit/template-release.mjs';
@@ -69,9 +69,9 @@ const TRUSTED = [
 test('check-kit-shared/AC-46: kit-merged.mjs is besluit-pr by its own entry, owned, and ships as a kit file', () => {
   const file = 'scripts/kit/kit-merged.mjs';
   const gates: unknown = JSON.parse(readFileSync('.claude/gates.json', 'utf8'));
-  const level = padNiveau(file, gates);
+  const level = pathLevel(file, gates);
   expect(level.besluit).toBe('besluit-pr');
-  expect(level.bronnen.besluit).toContain(file);
+  expect(level.sources.besluit).toContain(file);
   const owners = readFileSync('.github/CODEOWNERS', 'utf8').split('\n');
   expect(owners.filter((line) => !line.startsWith('#')).map((line) => line.split(/\s+/)[0])).toContain(`/${file}`);
   // Only the template assembles the starter (starter-release/AC-25).
@@ -83,9 +83,9 @@ test('check-kit-shared/AC-46: kit-merged.mjs is besluit-pr by its own entry, own
 
 test.each(TRUSTED)('check-kit/AC-37: %s has the level besluit-pr by its own entry, and CODEOWNERS names it', (file) => {
   const gates: unknown = JSON.parse(readFileSync('.claude/gates.json', 'utf8'));
-  const level = padNiveau(file, gates);
+  const level = pathLevel(file, gates);
   expect(level.besluit).toBe('besluit-pr');
-  expect(level.bronnen.besluit).toContain(file);
+  expect(level.sources.besluit).toContain(file);
   const owned = readFileSync('.github/CODEOWNERS', 'utf8')
     .split('\n')
     .filter((line) => !line.startsWith('#'))

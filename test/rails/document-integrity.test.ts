@@ -1,10 +1,10 @@
 import { afterEach, expect, test } from 'vitest';
 import { docsViolations } from '../../scripts/kit/check-docs.mjs';
-import { git, maakRepo, opruimen, write } from '../hooks/follow-up-kit';
+import { git, makeRepo, cleanUp, write } from '../hooks/follow-up-kit';
 
-afterEach(opruimen);
+afterEach(cleanUp);
 const adr = (number: string, status = 'voorgesteld') => `# ${number} — Test\n\nStatus: ${status}\n`;
-const fixture = () => maakRepo({ specs: [], mandaat: [], roadmap: [] });
+const fixture = () => makeRepo({ specs: [], mandate: [], roadmap: [] });
 
 test('check-docs counts active and archived numbers together', async () => {
   const f = fixture();

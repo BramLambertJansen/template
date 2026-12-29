@@ -4,9 +4,9 @@
 // hold an old one that the agent cannot replace.
 // Known limit: in a shallow clone the older commit can be missing, then an old file looks new.
 import { spawnSync } from 'node:child_process';
-import { BESCHERMDE_BESTANDEN, BESCHERMDE_MAPPEN } from './bijhalen.mjs';
+import { PROTECTED_FILES, PROTECTED_DIRS } from './bijhalen.mjs';
 
-const KOP = '✗ gate:push: push refused: skill, agent or hook files differ from the commit. Nothing was pushed.';
+const HEADING = '✗ gate:push: push refused: skill, agent or hook files differ from the commit. Nothing was pushed.';
 const SLOT =
   'See "Branch switches in a sandbox" in docs/operations/agent-doorloop.md; without the owner: stop and report.';
 
@@ -21,36 +21,36 @@ function git(root, args) {
  * @param {string} root
  * @returns {Map<string, boolean> | null}
  */
-function afwijkend(root) {
+function deviating(root) {
   const args = ['status', '--porcelain=v1', '-z', '--untracked-files=all', '--no-renames', '--', ':(top).claude'];
-  const uit = git(root, args);
-  if (uit === null) return null;
+  const out = git(root, args);
+  if (out === null) return null;
   /** @type {Map<string, boolean>} */
-  const paden = new Map();
-  for (const veld of uit.split('\0').filter(Boolean)) {
-    const pad = veld.slice(3);
+  const paths = new Map();
+  for (const field of out.split('\0').filter(Boolean)) {
+    const path = field.slice(3);
     // A path can be in the list twice (removed from the index, still on disk): then it is not untracked.
-    paden.set(pad, veld.startsWith('??') && paden.get(pad) !== false);
+    paths.set(path, field.startsWith('??') && paths.get(path) !== false);
   }
-  return paden;
+  return paths;
 }
 
 /**
  * The refusal line for a path, '' for a new untracked file, or null when the history cannot be read.
- * @param {string} root @param {string} pad @param {boolean} nietGevolgd
+ * @param {string} root @param {string} path @param {boolean} notFollowed
  */
-function regel(root, pad, nietGevolgd) {
-  if (!nietGevolgd) return `  ${pad}: restore it (owner approval), or commit your change`;
-  const eerder = git(root, ['--literal-pathspecs', 'log', '-1', '--full-history', '--format=%H', 'HEAD', '--', pad]);
-  if (eerder === null) return null;
-  return eerder === ''
+function line(root, path, notFollowed) {
+  if (!notFollowed) return `  ${path}: restore it (owner approval), or commit your change`;
+  const earlier = git(root, ['--literal-pathspecs', 'log', '-1', '--full-history', '--format=%H', 'HEAD', '--', path]);
+  if (earlier === null) return null;
+  return earlier === ''
     ? ''
-    : `  ${pad}: gone from the commit, delete it (in a sandbox: the owner), or commit it if it is new`;
+    : `  ${path}: gone from the commit, delete it (in a sandbox: the owner), or commit it if it is new`;
 }
 
-/** Reports that git could not read `wat`; the push stops. @param {string} wat @returns {true} */
-function onleesbaar(wat) {
-  console.error(`✗ gate:push: push refused: ${wat}. Nothing was pushed.`);
+/** Reports that git could not read `wat`; the push stops. @param {string} what @returns {true} */
+function unreadable(what) {
+  console.error(`✗ gate:push: push refused: ${what}. Nothing was pushed.`);
   return true;
 }
 
@@ -59,19 +59,19 @@ function onleesbaar(wat) {
  * @param {string} root
  * @returns {boolean}
  */
-export function stoptOpOudeBestanden(root) {
-  const paden = afwijkend(root);
-  if (paden === null) return onleesbaar('git status cannot be read');
-  const regels = [];
-  for (const [pad, nietGevolgd] of paden) {
-    const beschermd = BESCHERMDE_MAPPEN.some((map) => pad.startsWith(map));
-    if (!beschermd && !BESCHERMDE_BESTANDEN.includes(pad)) continue;
-    const tekst = regel(root, pad, nietGevolgd);
-    if (tekst === null) return onleesbaar(`git history cannot be read for ${pad}`);
-    if (tekst === '') continue;
-    if (beschermd) regels.push(tekst);
-    else console.warn(`⚠ gate:push: ${pad} differs from the commit; the checks go on.`);
+export function stopsOnOldFiles(root) {
+  const paths = deviating(root);
+  if (paths === null) return unreadable('git status cannot be read');
+  const lines = [];
+  for (const [path, notFollowed] of paths) {
+    const isProtected = PROTECTED_DIRS.some((map) => path.startsWith(map));
+    if (!isProtected && !PROTECTED_FILES.includes(path)) continue;
+    const text = line(root, path, notFollowed);
+    if (text === null) return unreadable(`git history cannot be read for ${path}`);
+    if (text === '') continue;
+    if (isProtected) lines.push(text);
+    else console.warn(`⚠ gate:push: ${path} differs from the commit; the checks go on.`);
   }
-  if (regels.length > 0) console.error([KOP, ...regels, SLOT].join('\n'));
-  return regels.length > 0;
+  if (lines.length > 0) console.error([HEADING, ...lines, SLOT].join('\n'));
+  return lines.length > 0;
 }

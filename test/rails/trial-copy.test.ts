@@ -13,7 +13,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterAll, describe, expect, test } from 'vitest';
 import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
-import { HEK, sluitHek } from '../../scripts/kit/markdown.mjs';
+import { FENCE, closingFence } from '../../scripts/kit/markdown.mjs';
 import { inTemplate } from '../../scripts/kit/template-release.mjs';
 import { GIT_ENV } from '../support/git-env';
 
@@ -146,8 +146,8 @@ function blockLines(text: string): string[] {
   const found: string[] = [];
   let open: string | null = null;
   for (const line of text.split('\n')) {
-    if (open === null) open = HEK.exec(line)?.[1] ?? null;
-    else if (sluitHek(line, open)) open = null;
+    if (open === null) open = FENCE.exec(line)?.[1] ?? null;
+    else if (closingFence(line, open)) open = null;
     else found.push(line.trim());
   }
   return found;
@@ -173,7 +173,7 @@ const ctx = {
   committed: () => false,
   isDir: () => false,
   branch: 'feat/x',
-  netwerkvormen: excludedCommands(),
+  networkForms: excludedCommands(),
   mergeTrusted: true,
   kitTrusted: true,
   runnerTrusted: true,

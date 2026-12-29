@@ -6,7 +6,7 @@ import { postEdit } from '../../rails/hooks/lib/werkstraat.mjs';
 // (`pnpm db:generate --van-pr <nr>`, docs/operations/agent-doorloop.md "Migratie in de cloud"), so a cloud session
 // need not guess how the snapshot gets there.
 const ROOT = '/repo';
-const SECTIE = 'Migratie in de cloud';
+const SECTION = 'Migratie in de cloud';
 const deps = { run: () => ({ code: 0, output: '' }), changed: () => [], read: () => null };
 
 function isRecord(x: unknown): x is Record<string, unknown> {
@@ -16,9 +16,9 @@ function isRecord(x: unknown): x is Record<string, unknown> {
 /** The `additionalContext` of the PostToolUse output, or '' when it is missing. */
 function context(stdout: string | undefined): string {
   const parsed: unknown = JSON.parse(stdout ?? 'null');
-  const specifiek = isRecord(parsed) ? parsed['hookSpecificOutput'] : undefined;
-  const tekst = isRecord(specifiek) ? specifiek['additionalContext'] : undefined;
-  return typeof tekst === 'string' ? tekst : '';
+  const specific = isRecord(parsed) ? parsed['hookSpecificOutput'] : undefined;
+  const text = isRecord(specific) ? specific['additionalContext'] : undefined;
+  return typeof text === 'string' ? text : '';
 }
 
 test('lesson #1079/#1047: the migration hint names the cloud route without docker', () => {
@@ -27,11 +27,11 @@ test('lesson #1079/#1047: the migration hint names the cloud route without docke
     { root: ROOT, deps },
   );
 
-  const tekst = context(result.stdout);
-  expect(tekst).toContain('pnpm db:generate --van-pr <nr>');
-  expect(tekst).toContain(SECTIE);
+  const text = context(result.stdout);
+  expect(text).toContain('pnpm db:generate --van-pr <nr>');
+  expect(text).toContain(SECTION);
 });
 
 test('lesson #1079/#1047: the section the hint points to exists', () => {
-  expect(readFileSync('docs/operations/agent-doorloop.md', 'utf8')).toContain(`### ${SECTIE}\n`);
+  expect(readFileSync('docs/operations/agent-doorloop.md', 'utf8')).toContain(`### ${SECTION}\n`);
 });

@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
-import { docsKrimp } from '../../scripts/kit/check-docs.mjs';
+import { docsShrink } from '../../scripts/kit/check-docs.mjs';
 
 // Lesson #1171: a strict check that compares with the base read a failed git call as "no change". Each case is a real
 // repo in which one object of the base is deleted, so exactly the read under test fails. HEAD is one commit after
@@ -61,7 +61,7 @@ function lose(root: string, spec: string): void {
 }
 
 async function found(root: string, prefix: string) {
-  const all = await docsKrimp(root);
+  const all = await docsShrink(root);
   expect(all.map(({ key }) => key)).not.toContain('docs:normen:geen-basis');
   return all.filter(({ key }) => key.startsWith(prefix));
 }

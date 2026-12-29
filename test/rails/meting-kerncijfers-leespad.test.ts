@@ -18,7 +18,7 @@ afterEach(() => {
 });
 
 // CHANGED (spec app-agentregels, R-TEST-02): `CLAUDE.md` imports `docs/app.md`, so it counts in both scenarios.
-const NIEUW = [
+const NEW = [
   'AGENTS.md',
   'CLAUDE.md',
   'docs/app.md',
@@ -28,19 +28,19 @@ const NIEUW = [
   'docs/gouden-pad.md',
   'docs/dod.md',
 ];
-const LICHT = ['AGENTS.md', 'CLAUDE.md', 'docs/app.md', '.claude/agents/developer.md'];
+const LIGHT = ['AGENTS.md', 'CLAUDE.md', 'docs/app.md', '.claude/agents/developer.md'];
 const REVIEW = ['.claude/agents/reviewer.md', 'docs/dod.md', 'docs/framework.md'];
 
 function isRecord(x: unknown): x is Record<string, unknown> {
   return typeof x === 'object' && x !== null && !Array.isArray(x);
 }
 
-function veld(x: unknown, ...namen: string[]): unknown {
-  for (const n of namen) x = isRecord(x) ? x[n] : undefined;
+function field(x: unknown, ...names: string[]): unknown {
+  for (const n of names) x = isRecord(x) ? x[n] : undefined;
   return x;
 }
 
-async function laad(): Promise<Record<string, unknown> | undefined> {
+async function load(): Promise<Record<string, unknown> | undefined> {
   try {
     const mod: unknown = await import(pathToFileURL(script).href);
     return isRecord(mod) ? mod : undefined;
@@ -54,79 +54,79 @@ function git(cwd: string, ...args: string[]) {
   expect(r.status, r.stderr).toBe(0);
 }
 
-function repo(bestanden: Record<string, string>): string {
+function repo(files: Record<string, string>): string {
   const dir = mkdtempSync(path.join(tmpdir(), 'reading-path-'));
   dirs.push(dir);
   git(dir, 'init', '-q');
-  for (const [pad, inhoud] of Object.entries(bestanden)) {
-    mkdirSync(path.dirname(path.join(dir, pad)), { recursive: true });
-    writeFileSync(path.join(dir, pad), inhoud);
+  for (const [filePath, content] of Object.entries(files)) {
+    mkdirSync(path.dirname(path.join(dir, filePath)), { recursive: true });
+    writeFileSync(path.join(dir, filePath), content);
   }
   return dir;
 }
 
-function commit(dir: string, bericht: string) {
+function commit(dir: string, notice: string) {
   git(dir, 'add', '-A');
-  git(dir, 'commit', '-qm', bericht);
+  git(dir, 'commit', '-qm', notice);
 }
 
 // Each file gets its own length (ASCII, so bytes = characters).
-function vol(): Record<string, string> {
-  const alle = new Set([...NIEUW, ...LICHT, ...REVIEW]);
-  return Object.fromEntries([...alle].map((p, i) => [p, 'x'.repeat(10 * (i + 1))]));
+function fullPath(): Record<string, string> {
+  const all = new Set([...NEW, ...LIGHT, ...REVIEW]);
+  return Object.fromEntries([...all].map((p, i) => [p, 'x'.repeat(10 * (i + 1))]));
 }
 
-const som = (f: Record<string, string>, ps: string[]) => ps.reduce((n, p) => n + (f[p]?.length ?? 0), 0);
+const sum = (f: Record<string, string>, ps: string[]) => ps.reduce((n, p) => n + (f[p]?.length ?? 0), 0);
 
 function cli(cwd: string, args: string[]) {
   return spawnSync(process.execPath, [script, ...args], { cwd, encoding: 'utf8', timeout: 5000 });
 }
 
 test('meting-kerncijfers/AC-3: SCENARIOS holds the three fixed reading paths', async () => {
-  const mod = await laad();
+  const mod = await load();
   const sc = mod?.['SCENARIOS'];
-  expect(veld(sc, 'nieuwe-feature')).toEqual(NIEUW);
-  expect(veld(sc, 'lichte-fix')).toEqual(LICHT);
-  expect(veld(sc, 'review')).toEqual(REVIEW);
+  expect(field(sc, 'nieuwe-feature')).toEqual(NEW);
+  expect(field(sc, 'lichte-fix')).toEqual(LIGHT);
+  expect(field(sc, 'review')).toEqual(REVIEW);
 });
 
 test('meting-kerncijfers/AC-3: leespad(lees, scenarios) sums bytes and reports missing files', async () => {
-  const mod = await laad();
+  const mod = await load();
   const fn = mod?.['leespad'];
   expect(typeof fn).toBe('function');
   if (typeof fn !== 'function') return;
-  const inhoud: Record<string, string> = { a: 'abc', b: 'é' }; // é = 2 bytes
-  const lees = (p: string) => inhoud[p] ?? null;
-  const uit: unknown = Reflect.apply(fn, undefined, [lees, { s1: ['a', 'b'], s2: ['a', 'no'], s3: [] }]);
-  expect(veld(uit, 's1', 'bytes')).toBe(5);
-  expect(veld(uit, 's1', 'ontbreekt')).toEqual([]);
-  expect(veld(uit, 's2', 'bytes')).toBe(3);
-  expect(veld(uit, 's2', 'ontbreekt')).toEqual(['no']);
-  expect(veld(uit, 's3', 'bytes')).toBe(0);
+  const content: Record<string, string> = { a: 'abc', b: 'é' }; // é = 2 bytes
+  const read = (p: string) => content[p] ?? null;
+  const out: unknown = Reflect.apply(fn, undefined, [read, { s1: ['a', 'b'], s2: ['a', 'no'], s3: [] }]);
+  expect(field(out, 's1', 'bytes')).toBe(5);
+  expect(field(out, 's1', 'ontbreekt')).toEqual([]);
+  expect(field(out, 's2', 'bytes')).toBe(3);
+  expect(field(out, 's2', 'ontbreekt')).toEqual(['no']);
+  expect(field(out, 's3', 'bytes')).toBe(0);
 });
 
 test('meting-kerncijfers/AC-3: CLI --json from the worktree sums per scenario', () => {
-  const f = vol();
+  const f = fullPath();
   const r = cli(repo(f), ['--json']);
 
   expect(r.status).toBe(0);
   const data: unknown = JSON.parse(r.stdout);
-  expect(veld(data, 'scenarios', 'nieuwe-feature', 'bytes')).toBe(som(f, NIEUW));
-  expect(veld(data, 'scenarios', 'lichte-fix', 'bytes')).toBe(som(f, LICHT));
-  expect(veld(data, 'scenarios', 'review', 'bytes')).toBe(som(f, REVIEW));
-  expect(veld(data, 'scenarios', 'review', 'ontbreekt')).toEqual([]);
+  expect(field(data, 'scenarios', 'nieuwe-feature', 'bytes')).toBe(sum(f, NEW));
+  expect(field(data, 'scenarios', 'lichte-fix', 'bytes')).toBe(sum(f, LIGHT));
+  expect(field(data, 'scenarios', 'review', 'bytes')).toBe(sum(f, REVIEW));
+  expect(field(data, 'scenarios', 'review', 'ontbreekt')).toEqual([]);
 });
 
 test('meting-kerncijfers/AC-3: text output names each scenario with its bytes', () => {
-  const f = vol();
+  const f = fullPath();
   const r = cli(repo(f), []);
   expect(r.status).toBe(0);
-  for (const naam of ['nieuwe-feature', 'lichte-fix', 'review']) expect(r.stdout).toContain(naam);
-  expect(r.stdout).toContain(String(som(f, REVIEW)));
+  for (const name of ['nieuwe-feature', 'lichte-fix', 'review']) expect(r.stdout).toContain(name);
+  expect(r.stdout).toContain(String(sum(f, REVIEW)));
 });
 
 test('meting-kerncijfers/AC-3: a missing file counts 0 and is in ontbreekt (no crash)', () => {
-  const f = vol();
+  const f = fullPath();
   const dir = repo(f);
   rmSync(path.join(dir, 'docs/gouden-pad.md'));
 
@@ -134,17 +134,17 @@ test('meting-kerncijfers/AC-3: a missing file counts 0 and is in ontbreekt (no c
 
   expect(r.status).toBe(0);
   const data: unknown = JSON.parse(r.stdout);
-  expect(veld(data, 'scenarios', 'nieuwe-feature', 'bytes')).toBe(
-    som(
+  expect(field(data, 'scenarios', 'nieuwe-feature', 'bytes')).toBe(
+    sum(
       f,
-      NIEUW.filter((p) => p !== 'docs/gouden-pad.md'),
+      NEW.filter((p) => p !== 'docs/gouden-pad.md'),
     ),
   );
-  expect(veld(data, 'scenarios', 'nieuwe-feature', 'ontbreekt')).toEqual(['docs/gouden-pad.md']);
+  expect(field(data, 'scenarios', 'nieuwe-feature', 'ontbreekt')).toEqual(['docs/gouden-pad.md']);
 });
 
 test('meting-kerncijfers/AC-3: --ref reads through git show, not from the worktree', () => {
-  const f = vol();
+  const f = fullPath();
   const dir = repo(f);
   commit(dir, 'base');
   writeFileSync(path.join(dir, 'AGENTS.md'), 'y'.repeat(9999)); // worktree differs from HEAD
@@ -154,27 +154,27 @@ test('meting-kerncijfers/AC-3: --ref reads through git show, not from the worktr
 
   expect(r.status).toBe(0);
   const data: unknown = JSON.parse(r.stdout);
-  expect(veld(data, 'scenarios', 'lichte-fix', 'bytes')).toBe(som(f, LICHT));
-  expect(veld(data, 'scenarios', 'review', 'bytes')).toBe(som(f, REVIEW));
-  expect(veld(data, 'scenarios', 'review', 'ontbreekt')).toEqual([]);
+  expect(field(data, 'scenarios', 'lichte-fix', 'bytes')).toBe(sum(f, LIGHT));
+  expect(field(data, 'scenarios', 'review', 'bytes')).toBe(sum(f, REVIEW));
+  expect(field(data, 'scenarios', 'review', 'ontbreekt')).toEqual([]);
 });
 
 test('meting-kerncijfers/AC-3: a file that does not exist at the ref counts 0 and is in ontbreekt', () => {
-  const f = vol();
+  const f = fullPath();
   const dir = repo(f);
   commit(dir, 'base');
   rmSync(path.join(dir, 'docs/dod.md'));
   commit(dir, 'gone');
 
-  const oud = cli(dir, ['--json', '--ref', 'HEAD~1']);
-  expect(oud.status).toBe(0);
-  expect(veld(JSON.parse(oud.stdout), 'scenarios', 'review', 'ontbreekt')).toEqual([]);
+  const old = cli(dir, ['--json', '--ref', 'HEAD~1']);
+  expect(old.status).toBe(0);
+  expect(field(JSON.parse(old.stdout), 'scenarios', 'review', 'ontbreekt')).toEqual([]);
 
-  const nu = cli(dir, ['--json', '--ref', 'HEAD']);
-  expect(nu.status).toBe(0);
-  const data: unknown = JSON.parse(nu.stdout);
-  expect(veld(data, 'scenarios', 'review', 'ontbreekt')).toEqual(['docs/dod.md']);
-  expect(veld(data, 'scenarios', 'review', 'bytes')).toBe(som(f, ['.claude/agents/reviewer.md', 'docs/framework.md']));
+  const now = cli(dir, ['--json', '--ref', 'HEAD']);
+  expect(now.status).toBe(0);
+  const data: unknown = JSON.parse(now.stdout);
+  expect(field(data, 'scenarios', 'review', 'ontbreekt')).toEqual(['docs/dod.md']);
+  expect(field(data, 'scenarios', 'review', 'bytes')).toBe(sum(f, ['.claude/agents/reviewer.md', 'docs/framework.md']));
 });
 
 test.each([
@@ -183,7 +183,7 @@ test.each([
   [['--ref', '-x']],
   [['--ref=-x']],
 ])('meting-kerncijfers/AC-3: an invalid ref or one starting with - %j gives an error message and exit 1', (args) => {
-  const dir = repo(vol());
+  const dir = repo(fullPath());
   commit(dir, 'base');
   expect(cli(dir, ['--ref', 'HEAD']).status).toBe(0); // the script exists and a valid ref works
 
@@ -197,5 +197,5 @@ test.each([
 
 test('meting-kerncijfers/AC-4: package.json has the script leespad', () => {
   const pkg: unknown = JSON.parse(readFileSync(path.join(root, 'package.json'), 'utf8'));
-  expect(veld(pkg, 'scripts', 'leespad')).toBe('node scripts/kit/leespad.mjs');
+  expect(field(pkg, 'scripts', 'leespad')).toBe('node scripts/kit/leespad.mjs');
 });

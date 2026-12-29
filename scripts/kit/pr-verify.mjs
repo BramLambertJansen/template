@@ -43,16 +43,16 @@ export function checkProgress(checks, required) {
   };
 }
 
-export { onbekendeWerkmapBestanden, werkmapNegeer } from '../../rails/hooks/lib/worktree-changes.mjs';
+export { unknownWorktreeFiles, werkmapNegeer } from '../../rails/hooks/lib/worktree-changes.mjs';
 
-const VLAGGEN = ['--watch', '--zonder-werkmap'];
+const FLAGS = ['--watch', '--zonder-werkmap'];
 
 /**
  * The flags with `--without-worktree` as `--zonder-werkmap` (spec english-conversion-expand, AC-19). Both names together
  * become the Dutch flag twice (D23), which the duplicate check of argumentsFor refuses as today.
  * @param {string[]} flags @returns {string[]}
  */
-function vlaggenNederlands(flags) {
+function flagsDutch(flags) {
   return dutchFlags('pr-verify.mjs', flags, ['prVerifyFlags']);
 }
 
@@ -61,32 +61,32 @@ function vlaggenNederlands(flags) {
  * only in a cloud session (spec cloud-werkmap-herstel AC-6).
  * @param {string[]} args
  * @param {boolean} cloud cloud session
- * @returns {{ number: number, watch: boolean, zonderWerkmap: boolean }}
+ * @returns {{ number: number, watch: boolean, withoutWorktree: boolean }}
  */
 export function argumentsFor(args, cloud) {
-  const [number, ...ruw] = args;
-  const flags = vlaggenNederlands(ruw);
+  const [number, ...raw] = args;
+  const flags = flagsDutch(raw);
   if (
     !/^[1-9]\d*$/.test(number ?? '') ||
     args.length > 3 ||
-    flags.some((flag) => !VLAGGEN.includes(flag)) ||
+    flags.some((flag) => !FLAGS.includes(flag)) ||
     new Set(flags).size !== flags.length
   )
     throw new Error('Usage: pnpm pr:verify <nummer> [--watch] [--zonder-werkmap]');
-  const zonderWerkmap = flags.includes('--zonder-werkmap');
-  if (zonderWerkmap && !cloud)
+  const withoutWorktree = flags.includes('--zonder-werkmap');
+  if (withoutWorktree && !cloud)
     throw new Error('--zonder-werkmap works only in a cloud session (CLAUDE_CODE_REMOTE=true)');
-  return { number: Number(number), watch: flags.includes('--watch'), zonderWerkmap };
+  return { number: Number(number), watch: flags.includes('--watch'), withoutWorktree };
 }
 
 /**
  * Whether the PR matches the checked commit: open, `pr.branch === branch` and `pr.headSha === head`, with `head` as
  * recorded at the start (spec cloud-werkmap-herstel AC-7).
  * @param {{ state: string, branch: string, headSha: string }} pr
- * @param {{ branch: string, head: string }} verwacht
+ * @param {{ branch: string, head: string }} expected
  * @returns {boolean}
  */
-export function prHeadKlopt(pr, { branch, head }) {
+export function prHeadMatches(pr, { branch, head }) {
   return pr.state === 'open' && pr.branch === branch && pr.headSha === head;
 }
 
@@ -128,10 +128,10 @@ function verifyHead(context) {
 
 /**
  * The notice on red CI, with the command that shows the errors per red job (spec ci-bewijs/AC-7).
- * @param {number} nummer
+ * @param {number} number
  */
-export function roodMelding(nummer) {
-  return `CI is red; fix the cause and check the new commit (errors per red job: pnpm pr:log ${String(nummer)})`;
+export function redMessage(number) {
+  return `CI is red; fix the cause and check the new commit (errors per red job: pnpm pr:log ${String(number)})`;
 }
 
 /** @typedef {{ state: string, lines: string[] }} Progress */
@@ -150,7 +150,7 @@ export function watchRound(previous, progress) {
   return { states, lines };
 }
 
-const NOG_BEZIG = new Set(['missing', 'queued', 'in_progress', 'waiting', 'requested', 'pending']);
+const STILL_RUNNING = new Set(['missing', 'queued', 'in_progress', 'waiting', 'requested', 'pending']);
 
 /**
  * Name and state of a progress line. In a pending round only `success` is settled (CodeQL is `neutral` while its
@@ -159,10 +159,10 @@ const NOG_BEZIG = new Set(['missing', 'queued', 'in_progress', 'waiting', 'reque
  * @returns {[string, string]}
  */
 function checkState(line, pending) {
-  const scheiding = line.lastIndexOf(': ');
-  const state = line.slice(scheiding + 2);
-  const open = pending ? state !== 'success' : NOG_BEZIG.has(state);
-  return [line.slice(0, scheiding), open ? 'pending' : state];
+  const separator = line.lastIndexOf(': ');
+  const state = line.slice(separator + 2);
+  const open = pending ? state !== 'success' : STILL_RUNNING.has(state);
+  return [line.slice(0, separator), open ? 'pending' : state];
 }
 
 /** The closing line of `--watch` (spec ci-bewijs/AC-9). @param {Progress} progress @returns {string} */
@@ -188,29 +188,29 @@ const WATCH_DEPS = {
 
 /**
  * Reads the checks until they pass or fail; `bewaak` runs before and after every round. On red it throws `roodMelding(nummer)`.
- * @param {{ repository: string, nummer: number, required: { names: string[], sha: string }, kop: string, watch: boolean, bewaak: () => void }} ronde
+ * @param {{ repository: string, number: number, required: { names: string[], sha: string }, heading: string, watch: boolean, guard: () => void }} ronde
  * @param {WatchDeps} [deps]
  */
-export async function volgChecks({ repository, nummer, required, kop, watch, bewaak }, deps = WATCH_DEPS) {
+export async function followChecks({ repository, number, required, heading, watch, guard }, deps = WATCH_DEPS) {
   const deadline = deps.now() + 30 * 60 * 1000;
   /** @type {Map<string, string> | null} the states of the round before; null before the first */
   let states = null;
   while (true) {
-    bewaak();
+    guard();
     const checks = deps.read(repository, required.sha);
     const progress = checkProgress(checks, required);
-    bewaak();
+    guard();
     if (watch) {
       const round = watchRound(states ?? new Map(), progress);
-      const lines = states === null ? [kop, ...round.lines] : round.lines;
+      const lines = states === null ? [heading, ...round.lines] : round.lines;
       if (lines.length > 0) deps.print(lines.join('\n'));
       states = round.states;
-    } else deps.print(`${kop}\n${progress.lines.join('\n')}`);
-    const klaar = progress.state !== 'pending' || !watch || deps.now() >= deadline;
-    if (klaar && watch) deps.print(resultLine(progress));
+    } else deps.print(`${heading}\n${progress.lines.join('\n')}`);
+    const done = progress.state !== 'pending' || !watch || deps.now() >= deadline;
+    if (done && watch) deps.print(resultLine(progress));
     if (progress.state === 'success') return;
-    if (progress.state === 'failure') throw new Error(roodMelding(nummer));
-    if (klaar) throw new Error('CI is missing or still running; no successful delivery');
+    if (progress.state === 'failure') throw new Error(redMessage(number));
+    if (done) throw new Error('CI is missing or still running; no successful delivery');
     await deps.wait();
   }
 }
@@ -218,24 +218,24 @@ export async function volgChecks({ repository, nummer, required, kop, watch, bew
 /**
  * `--zonder-werkmap` (spec cloud-werkmap-herstel): the head SHA comes from the PR once and is fixed after that; the
  * worktree and the local HEAD are not checked.
- * @param {{ authority: import('../../rails/hooks/lib/task-authority.mjs').Authority, number: number, watch: boolean }} doel
+ * @param {{ authority: import('../../rails/hooks/lib/task-authority.mjs').Authority, number: number, watch: boolean }} target
  */
-async function verifyZonderWerkmap({ authority, number, watch }) {
-  const verwacht = { branch: authority.branch, head: pullRequest(authority.repository, number).headSha };
-  if (!/^[0-9a-f]{40}$/.test(verwacht.head)) throw new Error('No trusted required checks or valid commit');
-  const bewaak = () => {
+async function verifyWithoutWorktree({ authority, number, watch }) {
+  const expected = { branch: authority.branch, head: pullRequest(authority.repository, number).headSha };
+  if (!/^[0-9a-f]{40}$/.test(expected.head)) throw new Error('No trusted required checks or valid commit');
+  const guard = () => {
     const pr = pullRequest(authority.repository, number);
     stopIfMerged(pr, number);
-    if (!prHeadKlopt(pr, verwacht))
+    if (!prHeadMatches(pr, expected))
       throw new Error('PR, branch or head differs from the checked commit; fetch the evidence again');
   };
-  await volgChecks({
+  await followChecks({
     repository: authority.repository,
-    nummer: number,
-    required: { names: authority.registry.requiredChecks, sha: verwacht.head },
-    kop: `PR #${String(number)} · ${verwacht.head} (only CI evidence on the PR head; working tree not checked)`,
+    number: number,
+    required: { names: authority.registry.requiredChecks, sha: expected.head },
+    heading: `PR #${String(number)} · ${expected.head} (only CI evidence on the PR head; working tree not checked)`,
     watch,
-    bewaak,
+    guard,
   });
 }
 
@@ -244,22 +244,22 @@ async function main() {
   const target = argumentsFor(process.argv.slice(2), process.env['CLAUDE_CODE_REMOTE'] === 'true');
   const base = gitText(root, ['rev-parse', 'refs/remotes/origin/main'])?.trim();
   const authority = base === undefined ? null : readAuthority({ root, base });
-  if (target.zonderWerkmap) {
+  if (target.withoutWorktree) {
     if (authority === null) throw new Error('No readable trusted base or HEAD');
-    await verifyZonderWerkmap({ authority, number: target.number, watch: target.watch });
+    await verifyWithoutWorktree({ authority, number: target.number, watch: target.watch });
     return;
   }
   const head = gitText(root, ['rev-parse', 'HEAD'])?.trim();
   if (authority === null || head === undefined || base === undefined)
     throw new Error('No readable trusted base or HEAD');
   const context = { root, head, base, authority, number: target.number };
-  await volgChecks({
+  await followChecks({
     repository: authority.repository,
-    nummer: target.number,
+    number: target.number,
     required: { names: authority.registry.requiredChecks, sha: head },
-    kop: `PR #${String(target.number)} · ${head}`,
+    heading: `PR #${String(target.number)} · ${head}`,
     watch: target.watch,
-    bewaak: () => verifyHead(context),
+    guard: () => verifyHead(context),
   });
 }
 

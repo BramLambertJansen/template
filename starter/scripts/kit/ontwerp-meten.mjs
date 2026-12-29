@@ -15,40 +15,40 @@ import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { parseArgs as nodeParseArgs } from 'node:util';
 
-export const GEBRUIK =
+export const USAGE =
   'Usage: node scripts/kit/ontwerp-meten.mjs <bron.html|https-url> --naam <bron> [--js] [--uit <map>]';
-export const ONGELDIGE_NAAM = "Invalid --naam: only lower case letters, digits and '-'.";
-export const ALLEEN_HTML = 'Only a local .html file or an https URL.';
-export const GEEN_CHROMIUM =
+export const INVALID_NAME = "Invalid --naam: only lower case letters, digits and '-'.";
+export const ONLY_HTML = 'Only a local .html file or an https URL.';
+export const NO_CHROMIUM =
   'No Chromium available: read the source statically (skill adopt-design) or run on a device with Playwright browsers.';
 /** @param {string} map */
-export const nietGenegeerd = (map) =>
+export const notIgnored = (map) =>
   `Output directory ${map} is not ignored by git; screenshots do not belong in the repo.`;
 
-const NAAM = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
-const BREEDTES = [375, 1280];
-const HOOGTE = 900;
+const NAME = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const WIDTHS = [375, 1280];
+const HEIGHT = 900;
 const REM = 16;
 const MAX_REDIRECTS = 20;
 // Requests that a new width triggers (media queries, srcset) get a moment to reach the route.
 const RUST_MS = 250;
 
-/** @typedef {{ waarde: string, aantal: number }} Telling */
+/** @typedef {{ value: string, count: number }} Telling */
 /** @typedef {Record<string, string>} Element computed styles of one visible element, in camelCase */
-/** @typedef {{ bron: string, naam: string, js: boolean, uit: string }} Opties */
-/** @typedef {{ ok: false, code: 2, melding: string }} Weigering */
+/** @typedef {{ source: string, name: string, js: boolean, out: string }} Options */
+/** @typedef {{ ok: false, code: 2, message: string }} Refusal */
 
-/** @param {string} melding @returns {Weigering} */
-const weiger = (melding) => ({ ok: false, code: 2, melding });
+/** @param {string} message @returns {Refusal} */
+const refuse = (message) => ({ ok: false, code: 2, message });
 
-/** An https URL is normalized, a local .html file made absolute; anything else is null. @param {string} bron */
-function normaliseerBron(bron) {
-  if (/^[a-z][a-z0-9+.-]+:/i.test(bron)) {
-    if (!URL.canParse(bron)) return null;
-    const url = new URL(bron);
+/** An https URL is normalized, a local .html file made absolute; anything else is null. @param {string} source */
+function normalizeSource(source) {
+  if (/^[a-z][a-z0-9+.-]+:/i.test(source)) {
+    if (!URL.canParse(source)) return null;
+    const url = new URL(source);
     return url.protocol === 'https:' ? url.href : null;
   }
-  return /\.html?$/i.test(bron) ? path.resolve(bron) : null;
+  return /\.html?$/i.test(source) ? path.resolve(source) : null;
 }
 
 // The flags as they are typed: keys of `parseArgs`, not names of this file.
@@ -56,7 +56,7 @@ const NAME_KEY = 'naam';
 const OUT_KEY = 'uit';
 
 /** @param {string[]} argv */
-function leesArgv(argv) {
+function readArgv(argv) {
   try {
     return nodeParseArgs({
       args: argv,
@@ -72,42 +72,42 @@ function leesArgv(argv) {
 /**
  * Reads the arguments without node and script (process.argv.slice(2)); does not check whether the source exists.
  * @param {string[]} argv
- * @returns {{ ok: true, opties: Opties } | Weigering}
+ * @returns {{ ok: true, options: Options } | Refusal}
  */
 export function parseArgs(argv) {
-  const gelezen = leesArgv(argv);
-  if (gelezen === null) return weiger(GEBRUIK);
-  const { values, positionals } = gelezen;
-  const [ruweBron] = positionals;
-  const naam = values[NAME_KEY];
-  if (positionals.length !== 1 || ruweBron === undefined || naam === undefined) return weiger(GEBRUIK);
-  if (!NAAM.test(naam)) return weiger(ONGELDIGE_NAAM);
-  const bron = normaliseerBron(ruweBron);
-  if (bron === null) return weiger(ALLEEN_HTML);
-  const uit = values[OUT_KEY] ?? path.join('.runner-output', 'ontwerp', naam);
-  return { ok: true, opties: { bron, naam, js: values.js === true, uit } };
+  const parsed = readArgv(argv);
+  if (parsed === null) return refuse(USAGE);
+  const { values, positionals } = parsed;
+  const [rawSource] = positionals;
+  const name = values[NAME_KEY];
+  if (positionals.length !== 1 || rawSource === undefined || name === undefined) return refuse(USAGE);
+  if (!NAME.test(name)) return refuse(INVALID_NAME);
+  const source = normalizeSource(rawSource);
+  if (source === null) return refuse(ONLY_HTML);
+  const out = values[OUT_KEY] ?? path.join('.runner-output', 'ontwerp', name);
+  return { ok: true, options: { source, name, js: values.js === true, out } };
 }
 
-/** @param {number} getal */
-const rond = (getal) => Number(getal.toFixed(3));
+/** @param {number} number */
+const around = (number) => Number(number.toFixed(3));
 
-/** @param {number} kanaal 0..255 */
-function lineair(kanaal) {
-  const c = kanaal / 255;
+/** @param {number} channel 0..255 */
+function linear(channel) {
+  const c = channel / 255;
   return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
 }
 
 /** sRGB → OKLab → OKLCH (Björn Ottosson). @param {number[]} rgb @returns {[number, number, number]} */
-function oklch([rood = 0, groen = 0, blauw = 0]) {
-  const [r, g, b] = [lineair(rood), lineair(groen), lineair(blauw)];
+function oklch([red = 0, green = 0, blue = 0]) {
+  const [r, g, b] = [linear(red), linear(green), linear(blue)];
   const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
   const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
   const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
-  const lichtheid = 0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s;
+  const lightness = 0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s;
   const a = 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s;
   const bAs = 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s;
   const tint = (Math.atan2(bAs, a) * 180) / Math.PI;
-  return [lichtheid, Math.hypot(a, bAs), tint < 0 ? tint + 360 : tint];
+  return [lightness, Math.hypot(a, bAs), tint < 0 ? tint + 360 : tint];
 }
 
 /**
@@ -115,40 +115,40 @@ function oklch([rood = 0, groen = 0, blauw = 0]) {
  * @param {string} css
  * @returns {[number, number, number, number] | null}
  */
-function leesRgb(css) {
+function readRgb(css) {
   const hex = /^#([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/i.exec(css)?.[1];
   if (hex !== undefined) {
-    const vol = hex.length <= 4 ? [...hex].map((teken) => teken + teken).join('') : hex;
-    const delen = (vol.match(/../g) ?? []).map((paar) => Number.parseInt(paar, 16));
-    return [delen[0] ?? 0, delen[1] ?? 0, delen[2] ?? 0, delen.length === 4 ? (delen[3] ?? 255) / 255 : 1];
+    const fullPath = hex.length <= 4 ? [...hex].map((char) => char + char).join('') : hex;
+    const parts = (fullPath.match(/../g) ?? []).map((pair) => Number.parseInt(pair, 16));
+    return [parts[0] ?? 0, parts[1] ?? 0, parts[2] ?? 0, parts.length === 4 ? (parts[3] ?? 255) / 255 : 1];
   }
   const rgb = /^rgba?\(\s*([\d.]+)[\s,]+([\d.]+)[\s,]+([\d.]+)(?:\s*[,/]\s*([\d.]+%?))?\s*\)$/i.exec(css);
   if (rgb === null) return null;
-  const alfa = rgb[4] === undefined ? 1 : Number.parseFloat(rgb[4]) / (rgb[4].endsWith('%') ? 100 : 1);
-  return [Number(rgb[1]), Number(rgb[2]), Number(rgb[3]), alfa];
+  const alpha = rgb[4] === undefined ? 1 : Number.parseFloat(rgb[4]) / (rgb[4].endsWith('%') ? 100 : 1);
+  return [Number(rgb[1]), Number(rgb[2]), Number(rgb[3]), alpha];
 }
 
 /** Alpha after `/` in a colour function (`/ 0.5`, `/ 50%`); without alpha 1. @param {string} css */
-function alfaVan(css) {
-  const ruw = /\/\s*([\d.]+%?)\s*\)$/.exec(css)?.[1];
-  return ruw === undefined ? 1 : Number.parseFloat(ruw) / (ruw.endsWith('%') ? 100 : 1);
+function alphaOf(css) {
+  const raw = /\/\s*([\d.]+%?)\s*\)$/.exec(css)?.[1];
+  return raw === undefined ? 1 : Number.parseFloat(raw) / (raw.endsWith('%') ? 100 : 1);
 }
 
 /** `oklab(L a b [/ α])` → [L, C, H, alpha]. @param {string} css @returns {[number, number, number, number] | null} */
-function leesOklab(css) {
-  const delen = /^oklab\(\s*(-?[\d.]+)\s+(-?[\d.]+)\s+(-?[\d.]+)/.exec(css);
-  if (delen === null) return null;
-  const [l, a, b] = [Number(delen[1]), Number(delen[2]), Number(delen[3])];
+function readOklab(css) {
+  const parts = /^oklab\(\s*(-?[\d.]+)\s+(-?[\d.]+)\s+(-?[\d.]+)/.exec(css);
+  if (parts === null) return null;
+  const [l, a, b] = [Number(parts[1]), Number(parts[2]), Number(parts[3])];
   const tint = (Math.atan2(b, a) * 180) / Math.PI;
-  return [l, Math.hypot(a, b), tint < 0 ? tint + 360 : tint, alfaVan(css)];
+  return [l, Math.hypot(a, b), tint < 0 ? tint + 360 : tint, alphaOf(css)];
 }
 
 /** [L, C, H, alpha] as `oklch(L C H[ / a])` with three decimals. @param {[number, number, number, number]} lcha */
-function schrijfOklch([l, c, h, alfa]) {
-  const chroma = rond(c);
-  const tint = chroma === 0 ? 0 : rond(h) % 360;
-  const deel = alfa < 1 ? ` / ${String(rond(alfa))}` : '';
-  return `oklch(${String(rond(l))} ${String(chroma)} ${String(tint)}${deel})`;
+function writeOklch([l, c, h, alpha]) {
+  const chroma = around(c);
+  const tint = chroma === 0 ? 0 : around(h) % 360;
+  const part = alpha < 1 ? ` / ${String(around(alpha))}` : '';
+  return `oklch(${String(around(l))} ${String(chroma)} ${String(tint)}${part})`;
 }
 
 /**
@@ -157,87 +157,87 @@ function schrijfOklch([l, c, h, alfa]) {
  * value, so that the mapping still sees it. Fully transparent (alpha 0, `transparent`) or empty is null.
  * @param {string} css
  */
-export function naarOklch(css) {
-  const invoer = css.trim().toLowerCase();
-  if (invoer === '' || invoer === 'transparent') return null;
-  const rgba = leesRgb(invoer);
+export function toOklch(css) {
+  const input = css.trim().toLowerCase();
+  if (input === '' || input === 'transparent') return null;
+  const rgba = readRgb(input);
   if (rgba !== null) {
     if (rgba[3] <= 0) return null;
     const [l, c, h] = oklch(rgba);
-    return schrijfOklch([l, c, h, rgba[3]]);
+    return writeOklch([l, c, h, rgba[3]]);
   }
-  if (alfaVan(invoer) <= 0) return null;
-  const lab = leesOklab(invoer);
-  if (lab !== null) return schrijfOklch(lab);
-  return /^[a-z-]+\(.*\)$/.test(invoer) ? invoer : null;
+  if (alphaOf(input) <= 0) return null;
+  const lab = readOklab(input);
+  if (lab !== null) return writeOklch(lab);
+  return /^[a-z-]+\(.*\)$/.test(input) ? input : null;
 }
 
-/** `16px` → `1rem`; `0px` and `auto` do not count, and here neither does `normal` (line height `normal` stays separate). @param {string} waarde */
-function naarRem(waarde) {
-  if (waarde === '' || waarde === 'auto' || waarde === 'normal') return null;
-  const px = /^(-?[\d.]+)px$/.exec(waarde)?.[1];
-  if (px === undefined) return waarde;
+/** `16px` → `1rem`; `0px` and `auto` do not count, and here neither does `normal` (line height `normal` stays separate). @param {string} value */
+function toRem(value) {
+  if (value === '' || value === 'auto' || value === 'normal') return null;
+  const px = /^(-?[\d.]+)px$/.exec(value)?.[1];
+  if (px === undefined) return value;
   const rem = Number((Number(px) / REM).toFixed(4));
   return rem === 0 ? null : `${String(rem)}rem`;
 }
 
-/** `"Inter", sans-serif` → `Inter, sans-serif`. @param {string} familie */
-const zonderAanhalingstekens = (familie) =>
-  familie
+/** `"Inter", sans-serif` → `Inter, sans-serif`. @param {string} family */
+const withoutQuotes = (family) =>
+  family
     .split(',')
-    .map((deel) => deel.trim().replace(/^["']|["']$/g, ''))
-    .filter((deel) => deel !== '')
+    .map((part) => part.trim().replace(/^["']|["']$/g, ''))
+    .filter((part) => part !== '')
     .join(', ');
 
-/** Shorthand like `16px 8px` or `8px / 4px` into separate values. @param {string | undefined} waarde */
-const delen = (waarde) => (waarde ?? '').split(/[\s/]+/).filter((deel) => deel !== '');
+/** Shorthand like `16px 8px` or `8px / 4px` into separate values. @param {string | undefined} value */
+const parts = (value) => (value ?? '').split(/[\s/]+/).filter((part) => part !== '');
 
-/** Counts values and sorts descending by count, then by value. @param {(string | null)[]} lijst @returns {Telling[]} */
-function tel(lijst) {
+/** Counts values and sorts descending by count, then by value. @param {(string | null)[]} list @returns {Telling[]} */
+function tel(list) {
   /** @type {Map<string, number>} */
-  const aantallen = new Map();
-  for (const waarde of lijst) if (waarde !== null) aantallen.set(waarde, (aantallen.get(waarde) ?? 0) + 1);
-  return [...aantallen]
-    .map(([waarde, aantal]) => ({ waarde, aantal }))
-    .sort((a, b) => b.aantal - a.aantal || (a.waarde < b.waarde ? -1 : a.waarde > b.waarde ? 1 : 0));
+  const counts = new Map();
+  for (const value of list) if (value !== null) counts.set(value, (counts.get(value) ?? 0) + 1);
+  return [...counts]
+    .map(([value, count]) => ({ value, count }))
+    .sort((a, b) => b.count - a.count || (a.value < b.value ? -1 : a.value > b.value ? 1 : 0));
 }
 
 /**
  * Summarizes the computed styles of visible elements; the order of the input does not matter.
- * @param {Element[]} elementen
+ * @param {Element[]} elements
  */
-export function vatStijlenSamen(elementen) {
-  /** @param {string} sleutel */
-  const kolom = (sleutel) => elementen.map((element) => element[sleutel] ?? '');
-  const kleur = (/** @type {string} */ sleutel) => tel(kolom(sleutel).map(naarOklch));
-  const afstanden = ['padding', 'margin', 'gap'].flatMap((sleutel) => kolom(sleutel).flatMap(delen));
+export function summarizeStyles(elements) {
+  /** @param {string} key */
+  const column = (key) => elements.map((element) => element[key] ?? '');
+  const color = (/** @type {string} */ key) => tel(column(key).map(toOklch));
+  const distances = ['padding', 'margin', 'gap'].flatMap((key) => column(key).flatMap(parts));
   return {
-    kleuren: { tekst: kleur('color'), vlak: kleur('backgroundColor'), rand: kleur('borderColor') },
+    colors: { text: color('color'), surface: color('backgroundColor'), rand: color('borderColor') },
     lettertypen: {
-      families: tel(kolom('fontFamily').map((familie) => zonderAanhalingstekens(familie) || null)),
-      maten: tel(kolom('fontSize').map(naarRem)),
-      gewichten: tel(kolom('fontWeight').map((gewicht) => gewicht || null)),
-      regelhoogtes: tel(kolom('lineHeight').map((hoogte) => (hoogte === 'normal' ? hoogte : naarRem(hoogte)))),
+      families: tel(column('fontFamily').map((family) => withoutQuotes(family) || null)),
+      sizes: tel(column('fontSize').map(toRem)),
+      gewichten: tel(column('fontWeight').map((weight) => weight || null)),
+      regelhoogtes: tel(column('lineHeight').map((height) => (height === 'normal' ? height : toRem(height)))),
     },
-    afstanden: tel(afstanden.map(naarRem)),
-    radii: tel(kolom('borderRadius').flatMap(delen).map(naarRem)),
+    distances: tel(distances.map(toRem)),
+    radii: tel(column('borderRadius').flatMap(parts).map(toRem)),
   };
 }
 
 /**
  * An output directory must be ignored by git: screenshots of references do not belong in the repo.
- * @param {string} pad
- * @param {(pad: string) => boolean} isGenegeerd
- * @returns {{ ok: true } | Weigering}
+ * @param {string} filePath
+ * @param {(filePath: string) => boolean} isIgnored
+ * @returns {{ ok: true } | Refusal}
  */
-export function uitvoerToegestaan(pad, isGenegeerd) {
-  return isGenegeerd(pad) ? { ok: true } : weiger(nietGenegeerd(pad));
+export function outputPermitted(filePath, isIgnored) {
+  return isIgnored(filePath) ? { ok: true } : refuse(notIgnored(filePath));
 }
 
-/** @param {string} pad */
-function gitNegeert(pad) {
+/** @param {string} filePath */
+function gitIgnores(filePath) {
   try {
-    execFileSync('git', ['check-ignore', '-q', '--', pad], { stdio: 'ignore' });
+    execFileSync('git', ['check-ignore', '-q', '--', filePath], { stdio: 'ignore' });
     return true;
   } catch {
     return false;
@@ -245,7 +245,7 @@ function gitNegeert(pad) {
 }
 
 /** A file: URL as a local path; a host (`file://andere-host/…`) or an unreadable URL is null. @param {string} url */
-function lokaalPad(url) {
+function localPath(url) {
   try {
     return fileURLToPath(url);
   } catch {
@@ -256,53 +256,53 @@ function lokaalPad(url) {
 /**
  * Whether this request may pass. For a file only file: inside the file's directory, but no hidden file or folder there
  * (settings, git), for a URL only the same origin.
- * @param {string} bron absolute path to an .html file or an https URL
+ * @param {string} source absolute path to an .html file or an https URL
  * @param {string} url
  */
-export function verzoekToegestaan(bron, url) {
-  if (bron.startsWith('https:')) return URL.canParse(url) && new URL(url).origin === new URL(bron).origin;
-  const pad = url.startsWith('file:') ? lokaalPad(url) : null;
+export function requestPermitted(source, url) {
+  if (source.startsWith('https:')) return URL.canParse(url) && new URL(url).origin === new URL(source).origin;
+  const filePath = url.startsWith('file:') ? localPath(url) : null;
   // Realpath on both sides: a symlink in the directory that points outside counts as outside. A file that does not
   // exist has nothing to load and is refused.
-  const doel = pad === null ? null : echtPad(pad);
-  if (doel === null) return false;
-  const map = path.dirname(bron);
-  const relatief = path.relative(echtPad(map) ?? path.resolve(map), doel);
-  return !path.isAbsolute(relatief) && !relatief.split(path.sep).some((deel) => deel.startsWith('.'));
+  const target = filePath === null ? null : realPath(filePath);
+  if (target === null) return false;
+  const map = path.dirname(source);
+  const relative = path.relative(realPath(map) ?? path.resolve(map), target);
+  return !path.isAbsolute(relative) && !relative.split(path.sep).some((part) => part.startsWith('.'));
 }
 
-/** @param {string} pad @returns {string | null} */
-function echtPad(pad) {
+/** @param {string} filePath @returns {string | null} */
+function realPath(filePath) {
   try {
-    return realpathSync(pad);
+    return realpathSync(filePath);
   } catch {
     return null;
   }
 }
 
-/** @typedef {{ status: number, headers: Record<string, string> }} Stap */
+/** @typedef {{ status: number, headers: Record<string, string> }} Step */
 
 /**
  * Follows a redirect chain under its own control: `haal` fetches one step without following a redirect. A target that
- * `verzoekToegestaan` refuses is not fetched but logged; after 20 steps it stops (toegestaan: false) and the target
+ * `verzoekToegestaan` refuses is not fetched but logged; after 20 steps it stops (permitted: false) and the target
  * no longer fetched is under `geblokkeerd`. `url` is the step that gave the final response.
- * @template {Stap} T
- * @param {string} bron
+ * @template {Step} T
+ * @param {string} source
  * @param {string} url
- * @param {(url: string) => Promise<T>} haal
- * @returns {Promise<{ toegestaan: boolean, antwoord?: T, url?: string, geblokkeerd: string[] }>}
+ * @param {(url: string) => Promise<T>} fetch
+ * @returns {Promise<{ permitted: boolean, answer?: T, url?: string, blocked: string[] }>}
  */
-export async function volgRedirects(bron, url, haal) {
-  let huidig = url;
-  for (let stap = 0; stap < MAX_REDIRECTS; stap += 1) {
-    if (!verzoekToegestaan(bron, huidig)) return { toegestaan: false, geblokkeerd: [huidig] };
-    const antwoord = await haal(huidig);
-    const locatie = antwoord.headers['location'];
-    if (antwoord.status < 300 || antwoord.status >= 400 || locatie === undefined)
-      return { toegestaan: true, antwoord, url: huidig, geblokkeerd: [] };
-    huidig = URL.canParse(locatie, huidig) ? new URL(locatie, huidig).href : locatie;
+export async function followRedirects(source, url, fetch) {
+  let current = url;
+  for (let step = 0; step < MAX_REDIRECTS; step += 1) {
+    if (!requestPermitted(source, current)) return { permitted: false, blocked: [current] };
+    const answer = await fetch(current);
+    const location = answer.headers['location'];
+    if (answer.status < 300 || answer.status >= 400 || location === undefined)
+      return { permitted: true, answer, url: current, blocked: [] };
+    current = URL.canParse(location, current) ? new URL(location, current).href : location;
   }
-  return { toegestaan: false, geblokkeerd: [huidig] };
+  return { permitted: false, blocked: [current] };
 }
 
 /**
@@ -310,66 +310,66 @@ export async function volgRedirects(bron, url, haal) {
  * there directly, so that relative URLs resolve against the right directory. A 3xx to the browser cannot work: a followed
  * redirect does not pass the route. When the chain leaves the origin or hits the limit, or the page answers with an error
  * status, an error (exit code 1): otherwise the error page would be measured as the design.
- * @param {string} bron
- * @param {(url: string) => Promise<Stap>} haal
+ * @param {string} source
+ * @param {(url: string) => Promise<Step>} fetch
  */
-export async function startUrl(bron, haal) {
-  const uitkomst = await volgRedirects(bron, bron, haal);
-  const status = uitkomst.antwoord?.status ?? 0;
-  if (status >= 400) throw new Error(`Source answers with status ${String(status)}: ${uitkomst.url ?? bron}`);
-  if (uitkomst.toegestaan && uitkomst.url !== undefined) return uitkomst.url;
-  throw new Error(`Source points outside the origin: ${uitkomst.geblokkeerd.join(', ')}`);
+export async function startUrl(source, fetch) {
+  const outcome = await followRedirects(source, source, fetch);
+  const status = outcome.answer?.status ?? 0;
+  if (status >= 400) throw new Error(`Source answers with status ${String(status)}: ${outcome.url ?? source}`);
+  if (outcome.permitted && outcome.url !== undefined) return outcome.url;
+  throw new Error(`Source points outside the origin: ${outcome.blocked.join(', ')}`);
 }
 
 /**
  * The resolver rule for Chromium: no host at all, or for an https URL only that host. WebRTC (STUN to an
  * IP address) goes around route and resolver; without a proxy the policy rule turns UDP off for it.
- * @param {string} bron
+ * @param {string} source
  */
-export function chromiumArgs(bron) {
-  const regel = bron.startsWith('https:') ? `MAP * ~NOTFOUND, EXCLUDE ${new URL(bron).hostname}` : 'MAP * ~NOTFOUND';
-  return [`--host-resolver-rules=${regel}`, '--force-webrtc-ip-handling-policy=disable_non_proxied_udp'];
+export function chromiumArgs(source) {
+  const line = source.startsWith('https:') ? `MAP * ~NOTFOUND, EXCLUDE ${new URL(source).hostname}` : 'MAP * ~NOTFOUND';
+  return [`--host-resolver-rules=${line}`, '--force-webrtc-ip-handling-policy=disable_non_proxied_udp'];
 }
 
 /**
  * An https request with the whole redirect chain under its own control (Playwright does not intercept a followed redirect):
  * every step via `route.fetch` without redirect, and only the last response goes to the browser.
  * @param {import('@playwright/test').Route} route
- * @param {string} bron
- * @param {Set<string>} geblokkeerd
+ * @param {string} source
+ * @param {Set<string>} blocked
  */
-async function haalOp(route, bron, geblokkeerd) {
-  const uitkomst = await volgRedirects(bron, route.request().url(), async (url) => {
+async function fetchPage(route, source, blocked) {
+  const outcome = await followRedirects(source, route.request().url(), async (url) => {
     const response = await route.fetch({ url, maxRedirects: 0 });
     return { status: response.status(), headers: response.headers(), response };
   });
-  for (const url of uitkomst.geblokkeerd) geblokkeerd.add(url);
-  if (!uitkomst.toegestaan || uitkomst.antwoord === undefined) return route.abort('blockedbyclient');
-  return route.fulfill({ response: uitkomst.antwoord.response });
+  for (const url of outcome.blocked) blocked.add(url);
+  if (!outcome.permitted || outcome.answer === undefined) return route.abort('blockedbyclient');
+  return route.fulfill({ response: outcome.answer.response });
 }
 
 /**
  * Routes everything in the context of the page (so also popups and frames): allowed passes, the rest is aborted
  * and logged. A redirect step that still goes around the route is also logged.
  * @param {import('@playwright/test').BrowserContext} context
- * @param {string} bron
- * @param {{ js: boolean, geblokkeerd: Set<string> }} opties
+ * @param {string} source
+ * @param {{ js: boolean, blocked: Set<string> }} options
  */
-async function routeer(context, bron, { js, geblokkeerd }) {
+async function route(context, source, { js, blocked }) {
   await context.route('**/*', async (route) => {
-    const verzoek = route.request();
-    const script = !js && verzoek.resourceType() === 'script';
-    if (script || !verzoekToegestaan(bron, verzoek.url())) {
-      geblokkeerd.add(verzoek.url());
+    const request = route.request();
+    const script = !js && request.resourceType() === 'script';
+    if (script || !requestPermitted(source, request.url())) {
+      blocked.add(request.url());
       return route.abort('blockedbyclient');
     }
-    return bron.startsWith('https:') ? haalOp(route, bron, geblokkeerd) : route.continue();
+    return source.startsWith('https:') ? fetchPage(route, source, blocked) : route.continue();
   });
-  context.on('request', (verzoek) => {
-    if (verzoek.redirectedFrom() !== null && !verzoekToegestaan(bron, verzoek.url())) geblokkeerd.add(verzoek.url());
+  context.on('request', (request) => {
+    if (request.redirectedFrom() !== null && !requestPermitted(source, request.url())) blocked.add(request.url());
   });
   await context.routeWebSocket(/.*/, (socket) => {
-    geblokkeerd.add(socket.url());
+    blocked.add(socket.url());
     return socket.close();
   });
 }
@@ -379,24 +379,24 @@ async function routeer(context, bron, { js, geblokkeerd }) {
  * `serviceWorkers: 'block'`); without `js` script files are aborted too. Every aborted request is in
  * `geblokkeerd`. That list is live: read it only after `meetPagina`, because another width can trigger new requests.
  * @param {import('@playwright/test').Page} page
- * @param {string} bron absolute path to an .html file or an https URL
- * @param {{ js: boolean }} opties
- * @returns {Promise<{ readonly geblokkeerd: string[] }>}
+ * @param {string} source absolute path to an .html file or an https URL
+ * @param {{ js: boolean }} options
+ * @returns {Promise<{ readonly blocked: string[] }>}
  */
-export async function laadBron(page, bron, { js }) {
+export async function loadSource(page, source, { js }) {
   /** @type {Set<string>} */
-  const geblokkeerd = new Set();
+  const blocked = new Set();
   const context = page.context();
-  await routeer(context, bron, { js, geblokkeerd });
-  const haal = async (/** @type {string} */ url) => {
+  await route(context, source, { js, blocked });
+  const fetch = async (/** @type {string} */ url) => {
     const response = await context.request.fetch(url, { maxRedirects: 0 });
     return { status: response.status(), headers: response.headers() };
   };
-  const start = bron.startsWith('https:') ? await startUrl(bron, haal) : pathToFileURL(bron).href;
+  const start = source.startsWith('https:') ? await startUrl(source, fetch) : pathToFileURL(source).href;
   await page.goto(start, { waitUntil: 'load' });
   return {
-    get geblokkeerd() {
-      return [...geblokkeerd].sort();
+    get blocked() {
+      return [...blocked].sort();
     },
   };
 }
@@ -405,7 +405,7 @@ export async function laadBron(page, bron, { js }) {
 // Visible: not `display: none`, not `visibility: hidden`, no `opacity: 0` (also not via an ancestor) and with
 // width. A border only counts when it has width (the first side top, right, bottom, left); otherwise
 // currentColor would count every text colour as a border colour.
-const ELEMENTEN_IN_BROWSER = `[...document.querySelectorAll('body, body *')]
+const ELEMENTS_IN_BROWSER = `[...document.querySelectorAll('body, body *')]
   .filter((el) => el.checkVisibility({ visibilityProperty: true, opacityProperty: true })
     && el.getBoundingClientRect().width > 0)
   .map((el) => {
@@ -421,88 +421,88 @@ const ELEMENTEN_IN_BROWSER = `[...document.querySelectorAll('body, body *')]
  * Measures the loaded page at every width: a screenshot of the whole page and the computed styles, summarized.
  * @param {import('@playwright/test').Page} page
  */
-export async function meetPagina(page) {
+export async function measurePage(page) {
   /** @type {Record<string, Buffer>} */
   const screenshots = {};
   /** @type {Element[]} */
-  const elementen = [];
-  for (const breedte of BREEDTES) {
-    await page.setViewportSize({ width: breedte, height: HOOGTE });
-    screenshots[String(breedte)] = await page.screenshot({ fullPage: true });
+  const elements = [];
+  for (const width of WIDTHS) {
+    await page.setViewportSize({ width: width, height: HEIGHT });
+    screenshots[String(width)] = await page.screenshot({ fullPage: true });
     await page.waitForTimeout(RUST_MS);
     /** @type {Element[]} */
-    const gemeten = await page.evaluate(ELEMENTEN_IN_BROWSER);
-    elementen.push(...gemeten);
+    const measured = await page.evaluate(ELEMENTS_IN_BROWSER);
+    elements.push(...measured);
   }
-  return { screenshots, stijlen: { breedtes: BREEDTES, ...vatStijlenSamen(elementen) } };
+  return { screenshots, stijlen: { breedtes: WIDTHS, ...summarizeStyles(elements) } };
 }
 
 /**
  * @param {import('@playwright/test').Browser} browser
- * @param {Opties} opties
+ * @param {Options} options
  */
-async function meetEnSchrijf(browser, { bron, js, uit }) {
+async function measureAndWrite(browser, { source, js, out }) {
   const context = await browser.newContext({
     javaScriptEnabled: js,
     serviceWorkers: 'block',
-    viewport: { width: BREEDTES[0] ?? 375, height: HOOGTE },
+    viewport: { width: WIDTHS[0] ?? 375, height: HEIGHT },
   });
   const page = await context.newPage();
-  const geladen = await laadBron(page, bron, { js });
-  const { screenshots, stijlen } = await meetPagina(page);
+  const loaded = await loadSource(page, source, { js });
+  const { screenshots, stijlen } = await measurePage(page);
   // Only after both widths: requests that arise only at 1280 px are in it too.
-  const { geblokkeerd } = geladen;
-  mkdirSync(uit, { recursive: true });
-  for (const [breedte, png] of Object.entries(screenshots)) writeFileSync(path.join(uit, `${breedte}.png`), png);
-  const json = { bron, gemeten: new Date().toISOString(), ...stijlen, geblokkeerd };
-  writeFileSync(path.join(uit, 'stijlen.json'), `${JSON.stringify(json, null, 2)}\n`);
+  const { blocked } = loaded;
+  mkdirSync(out, { recursive: true });
+  for (const [width, png] of Object.entries(screenshots)) writeFileSync(path.join(out, `${width}.png`), png);
+  const json = { source, measured: new Date().toISOString(), ...stijlen, geblokkeerd: blocked };
+  writeFileSync(path.join(out, 'stijlen.json'), `${JSON.stringify(json, null, 2)}\n`);
 }
 
 /**
  * The CLI as a function, with the browser and git injected for tests; returns the exit code.
  * @param {string[]} argv
- * @param {{ launcher: { launch(opties: { args: string[] }): Promise<import('@playwright/test').Browser> }, isGenegeerd: (pad: string) => boolean, meld: (regel: string) => void }} deps
+ * @param {{ launcher: { launch(options: { args: string[] }): Promise<import('@playwright/test').Browser> }, isIgnored: (filePath: string) => boolean, report: (line: string) => void }} deps
  */
-export async function voerUit(argv, { launcher, isGenegeerd, meld }) {
-  const gelezen = parseArgs(argv);
-  const toegestaan = gelezen.ok ? uitvoerToegestaan(gelezen.opties.uit, isGenegeerd) : gelezen;
-  if (!toegestaan.ok) {
-    meld(toegestaan.melding);
-    return toegestaan.code;
+export async function execute(argv, { launcher, isIgnored, report }) {
+  const parsed = parseArgs(argv);
+  const permitted = parsed.ok ? outputPermitted(parsed.options.out, isIgnored) : parsed;
+  if (!permitted.ok) {
+    report(permitted.message);
+    return permitted.code;
   }
-  if (!gelezen.ok) return 2;
-  const { opties } = gelezen;
-  if (!opties.bron.startsWith('https:') && !existsSync(opties.bron)) {
-    meld(ALLEEN_HTML);
+  if (!parsed.ok) return 2;
+  const { options } = parsed;
+  if (!options.source.startsWith('https:') && !existsSync(options.source)) {
+    report(ONLY_HTML);
     return 2;
   }
   /** @type {import('@playwright/test').Browser} */
   let browser;
   try {
-    browser = await launcher.launch({ args: chromiumArgs(opties.bron) });
+    browser = await launcher.launch({ args: chromiumArgs(options.source) });
   } catch {
-    meld(GEEN_CHROMIUM);
+    report(NO_CHROMIUM);
     return 3;
   }
   try {
-    await meetEnSchrijf(browser, opties);
-  } catch (fout) {
-    meld(`Measuring failed: ${(fout instanceof Error ? fout.message : String(fout)).split('\n')[0] ?? ''}`);
+    await measureAndWrite(browser, options);
+  } catch (error) {
+    report(`Measuring failed: ${(error instanceof Error ? error.message : String(error)).split('\n')[0] ?? ''}`);
     return 1;
   } finally {
     await browser.close();
   }
-  meld(`✓ ${path.join(opties.uit, '375.png')}, 1280.png and stijlen.json`);
+  report(`✓ ${path.join(options.out, '375.png')}, 1280.png and stijlen.json`);
   return 0;
 }
 
 if (import.meta.main) {
-  process.exitCode = await voerUit(process.argv.slice(2), {
+  process.exitCode = await execute(process.argv.slice(2), {
     // Lazy: without Playwright browsers (agent sandbox) only this step fails, with exit code 3.
-    launcher: { launch: async (opties) => (await import('@playwright/test')).chromium.launch(opties) },
-    isGenegeerd: gitNegeert,
-    meld: (regel) => {
-      console.error(regel);
+    launcher: { launch: async (options) => (await import('@playwright/test')).chromium.launch(options) },
+    isIgnored: gitIgnores,
+    report: (line) => {
+      console.error(line);
     },
   });
 }

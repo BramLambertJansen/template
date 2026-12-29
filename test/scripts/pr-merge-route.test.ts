@@ -2,8 +2,8 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, test } from 'vitest';
-import { eersteGoedkeurder } from '../../scripts/kit/codeowners.mjs';
-import { nieuw } from '../rails/padtabel-kit';
+import { firstApprover } from '../../scripts/kit/codeowners.mjs';
+import { fresh } from '../rails/padtabel-kit';
 
 // Spec minimum-route/AC-2: `mergeVerdict` of `pr-merge.mjs` reads the `Route:` line of the PR description. A fake GitHub
 // API per endpoint, as in pr-merge-gesprekken.test.ts.
@@ -12,7 +12,7 @@ const REPO = 'BramLambertJansen/template';
 const HEAD = 'abcdef1234567890abcdef1234567890abcdef12';
 const MAIN = 'b'.repeat(40);
 const BOT = 999;
-const APPROVER = eersteGoedkeurder(nieuw()) ?? 'owner';
+const APPROVER = firstApprover(fresh()) ?? 'owner';
 const REQUIRED = ['gate:fast', 'check-core'];
 const COMMENTS = `repos/${REPO}/pulls/7/comments`;
 const PULL = `repos/${REPO}/pulls/7`;
@@ -69,7 +69,7 @@ function world({ pr, file = 'docs/plans/a.md', comments = [] }: Options): World 
   return {
     [`repos/${REPO}/branches/main`]: { commit: { sha: MAIN } },
     [`repos/${REPO}/contents/.claude/gates.json?ref=${MAIN}`]: content({
-      ...nieuw(),
+      ...fresh(),
       leerpunt: { accounts: [{ id: 282014853, login: 'BramLambertJansen' }] },
     }),
     [`repos/${REPO}/contents/.claude/decisions.json?ref=${MAIN}`]: content({ requiredChecks: REQUIRED }),
@@ -84,28 +84,28 @@ function world({ pr, file = 'docs/plans/a.md', comments = [] }: Options): World 
   };
 }
 
-const DOEL = {
+const TARGET = {
   repo: REPO,
-  nummer: 7,
+  number: 7,
   head: HEAD,
   branch: 'feat-x',
-  pakketten: ['feat-x-abcdef1.md'],
+  packages: ['feat-x-abcdef1.md'],
   // minimum-route/AC-13: a package names its reviewed route; `lite` is below no route line.
   packageText: '## Route\n\nChosen: lite: fixture\nminimum route: lite\n\n## Signals\n\n- tests changed: 0\n',
 };
 
-type Verdict = { redenen: string[]; notities: string[] };
+type Verdict = { reasons: string[]; notes: string[] };
 
-function verdict(w: World, calls: string[] = [], doel: Record<string, unknown> = DOEL): Verdict {
+function verdict(w: World, calls: string[] = [], target: Record<string, unknown> = TARGET): Verdict {
   const fn = loaded['mergeVerdict'];
   if (typeof fn !== 'function') throw new Error('pr-merge.mjs exports mergeVerdict');
   // reviewer-verdict/AC-13: a reviewer approved this head with the package that the case gives.
-  const reviewed = createHash('sha256').update(String(doel['packageText'])).digest('hex');
+  const reviewed = createHash('sha256').update(String(target['packageText'])).digest('hex');
   const verdicts = [{ verdict: 'approved', package: reviewed }];
-  const result: unknown = Reflect.apply(fn, undefined, [fakeApi(w, calls), { verdicts, ...doel }]);
+  const result: unknown = Reflect.apply(fn, undefined, [fakeApi(w, calls), { verdicts, ...target }]);
   if (!isRecord(result) || !Array.isArray(result['redenen']) || !Array.isArray(result['notities']))
     throw new Error('mergeVerdict gave no verdict');
-  return { redenen: result['redenen'].map(String), notities: result['notities'].map(String) };
+  return { reasons: result['redenen'].map(String), notes: result['notities'].map(String) };
 }
 
 const described = (body: unknown, options: Options = {}) => world({ ...options, pr: pull({ body }) });
@@ -130,12 +130,12 @@ const REFUSED: [string, string | null, string][] = [
 
 describe('minimum-route/AC-2: the route reason', () => {
   test.each(REFUSED)('minimum-route/AC-2: %s gives its reason and no notice', (_name, body, reason) => {
-    expect(verdict(described(body))).toStrictEqual({ redenen: [reason], notities: [] });
+    expect(verdict(described(body))).toStrictEqual({ reasons: [reason], notes: [] });
   });
 
   test.each(['lite', 'full'])('minimum-route/AC-2: route %s adds nothing, while ultra on the same PR does', (route) => {
-    expect(verdict(described('Route: ultra: x')).redenen).toStrictEqual([ULTRA]);
-    expect(verdict(described(`Route: ${route}: a reason`))).toStrictEqual({ redenen: [], notities: [] });
+    expect(verdict(described('Route: ultra: x')).reasons).toStrictEqual([ULTRA]);
+    expect(verdict(described(`Route: ${route}: a reason`))).toStrictEqual({ reasons: [], notes: [] });
   });
 
   test.each([
@@ -143,14 +143,14 @@ describe('minimum-route/AC-2: the route reason', () => {
     ['a body that is a number', pull({ body: 42 })],
     ['a body that is an object', pull({ body: {} })],
   ])('minimum-route/AC-2: %s gives the unreadable route reason', (_name, pr) => {
-    expect(verdict(world({ pr }))).toStrictEqual({ redenen: [SIGNALS_UNREADABLE, UNREADABLE], notities: [] });
+    expect(verdict(world({ pr }))).toStrictEqual({ reasons: [SIGNALS_UNREADABLE, UNREADABLE], notes: [] });
   });
 
   test('minimum-route/AC-2: a failed read of the PR gives the unreadable route reason last', () => {
-    const { redenen } = verdict(world({ pr: new Error('boom') }));
+    const { reasons } = verdict(world({ pr: new Error('boom') }));
 
-    expect(redenen.at(-1)).toBe(UNREADABLE);
-    expect(redenen.filter((reason) => reason === UNREADABLE)).toHaveLength(1);
+    expect(reasons.at(-1)).toBe(UNREADABLE);
+    expect(reasons.filter((reason) => reason === UNREADABLE)).toHaveLength(1);
   });
 });
 
@@ -158,19 +158,19 @@ describe('minimum-route/AC-2: order and owner paths', () => {
   test('minimum-route/AC-2: after the reasons of landVerdict and before the thread reason', () => {
     const w = world({ pr: pull({ body: 'Route: ultra: x', draft: true }), comments: [openThread] });
 
-    const { redenen } = verdict(w);
+    const { reasons } = verdict(w);
 
-    expect(redenen).toHaveLength(3);
-    expect(redenen.slice(0, 2)).toStrictEqual(['the PR is a draft', ULTRA]);
-    expect(redenen[2]).toMatch(/^review threads open: 1,/);
+    expect(reasons).toHaveLength(3);
+    expect(reasons.slice(0, 2)).toStrictEqual(['the PR is a draft', ULTRA]);
+    expect(reasons[2]).toMatch(/^review threads open: 1,/);
   });
 
   test('minimum-route/AC-2: the thread rule stays the last read', () => {
     const calls: string[] = [];
 
-    const { redenen } = verdict(described('Route: ultra: x'), calls);
+    const { reasons } = verdict(described('Route: ultra: x'), calls);
 
-    expect(redenen).toStrictEqual([ULTRA]);
+    expect(reasons).toStrictEqual([ULTRA]);
     expect(calls.at(-1)).toBe(`${COMMENTS}#1`);
     expect(calls.lastIndexOf(PULL)).toBeLessThan(calls.indexOf(`${COMMENTS}#1`));
   });
@@ -180,8 +180,8 @@ describe('minimum-route/AC-2: order and owner paths', () => {
 
   test.each(REFUSED)('minimum-route/AC-2: an owner path is refused next to %s', (_name, body, reason) => {
     expect(verdict(described(body, { file: OWNER_PATH }))).toStrictEqual({
-      redenen: [PROTECTED, reason],
-      notities: [],
+      reasons: [PROTECTED, reason],
+      notes: [],
     });
   });
 
@@ -189,8 +189,8 @@ describe('minimum-route/AC-2: order and owner paths', () => {
     const lite = verdict(described('Route: lite: a typo', { file: OWNER_PATH }));
     const ultra = verdict(described('Route: ultra: x', { file: OWNER_PATH }));
 
-    expect(lite).toStrictEqual({ redenen: [PROTECTED], notities: [] });
-    expect(ultra).toStrictEqual({ redenen: [PROTECTED, ULTRA], notities: [] });
+    expect(lite).toStrictEqual({ reasons: [PROTECTED], notes: [] });
+    expect(ultra).toStrictEqual({ reasons: [PROTECTED, ULTRA], notes: [] });
   });
 });
 
@@ -205,7 +205,7 @@ const packaged = (chosen: string, minimum = 'full') =>
   `## Spec\n\nno spec in the diff\n\n## Route\n\nChosen: ${chosen}\nminimum route: ${minimum}\n\n## Signals\n\n- tests changed: 0\n`;
 
 const reviewed = (body: unknown, packageText: string | null | undefined) =>
-  verdict(described(body), [], { ...DOEL, packageText }).redenen;
+  verdict(described(body), [], { ...TARGET, packageText }).reasons;
 
 describe('minimum-route/AC-13: the route line against the reviewed route', () => {
   test.each([
@@ -268,9 +268,9 @@ describe('minimum-route/AC-13: the route line against the reviewed route', () =>
   test('minimum-route/AC-13: the thread reason stays last', () => {
     const w = world({ pr: pull({ body: 'Route: lite: x' }), comments: [openThread] });
 
-    const { redenen } = verdict(w, [], { ...DOEL, packageText: packaged('full: y') });
+    const { reasons } = verdict(w, [], { ...TARGET, packageText: packaged('full: y') });
 
-    expect(redenen).toStrictEqual([lower('lite', 'full'), expect.stringMatching(/^review threads open: 1,/)]);
+    expect(reasons).toStrictEqual([lower('lite', 'full'), expect.stringMatching(/^review threads open: 1,/)]);
   });
 });
 

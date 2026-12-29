@@ -1,7 +1,7 @@
 // The `test titles lost` line of the review package (spec signals, AC-14 and AC-15): live test titles that a branch
 // renames, removes or switches off, in script test files and in the pgTAP files of db/tests/. Pure: the caller reads the
 // texts. Tested in test/scripts/signals.test.ts.
-import { TESTBESTAND } from '../../rails/hooks/lib/ac-dekking.mjs';
+import { TEST_FILE } from '../../rails/hooks/lib/ac-dekking.mjs';
 import { liveTitles } from './floor-tests.mjs';
 import { lexPostgres } from './postgres-tokens.mjs';
 
@@ -20,7 +20,7 @@ const compare = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
 
 /** @param {string} file */
 const holdsTitles = (file) =>
-  !FIXTURES.test(file) && (SQL_TEST_FILE.test(file) || (TESTBESTAND.test(file) && SCRIPT_FILE.test(file)));
+  !FIXTURES.test(file) && (SQL_TEST_FILE.test(file) || (TEST_FILE.test(file) && SCRIPT_FILE.test(file)));
 
 /**
  * The string right before the `);` of a `select <name>(` statement without a schema; null for any other statement.
@@ -28,23 +28,23 @@ const holdsTitles = (file) =>
  */
 function titleOf(statement) {
   const [select, name, open] = statement;
-  if (select?.tekst.toLowerCase() !== 'select' || name?.soort !== 'word' || open?.tekst !== '(') return null;
-  if (NOT_A_TITLE.has(name.tekst.toLowerCase()) || statement.at(-1)?.tekst !== ')') return null;
+  if (select?.text.toLowerCase() !== 'select' || name?.kind !== 'word' || open?.text !== '(') return null;
+  if (NOT_A_TITLE.has(name.text.toLowerCase()) || statement.at(-1)?.text !== ')') return null;
   const last = statement.at(-2);
-  return last?.soort === 'string' ? last.tekst.slice(1, -1).replaceAll("''", "'") : null;
+  return last?.kind === 'string' ? last.text.slice(1, -1).replaceAll("''", "'") : null;
 }
 
 /** The titles of a pgTAP text (AC-15); null when it cannot be read. @param {string} sql */
 function sqlTitles(sql) {
-  const { tokens, fout } = lexPostgres(sql);
-  if (fout !== null) return null;
+  const { tokens, error } = lexPostgres(sql);
+  if (error !== null) return null;
   /** @type {Set<string>} */
   const titles = new Set();
   /** @type {typeof tokens} */
   let statement = [];
   for (const token of tokens) {
-    if (token.soort === 'comment') continue;
-    if (token.tekst !== ';') {
+    if (token.kind === 'comment') continue;
+    if (token.text !== ';') {
       statement.push(token);
       continue;
     }

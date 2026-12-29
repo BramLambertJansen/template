@@ -7,18 +7,18 @@ import { lstatSync, mkdirSync, mkdtempSync, rmSync } from 'node:fs';
 import { constants, tmpdir, userInfo } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { woordtabel } from './woordtabel.mjs';
+import { wordTable } from './woordtabel.mjs';
 
 // Codes in the output of pnpm that point to a network problem (spec pnpm-sandbox-installatie, "Reuse and UX").
-const NETWERKFOUT = /ERR_PNPM_FETCH_|ECONNREFUSED|ETIMEDOUT|ENOTFOUND|EAI_AGAIN/;
+const NETWORK_ERROR = /ERR_PNPM_FETCH_|ECONNREFUSED|ETIMEDOUT|ENOTFOUND|EAI_AGAIN/;
 // This many characters of the end of stdout and stderr `installeer` keeps to classify the error.
-const STAART = 64 * 1024;
-const GEBRUIK = 'usage: node scripts/kit/pnpm-installeer.mjs --modus werkmap|setup [--cloud]';
+const TAIL = 64 * 1024;
+const USAGE = 'usage: node scripts/kit/pnpm-installeer.mjs --modus werkmap|setup [--cloud]';
 
 /**
- * @typedef {'werkmap' | 'setup'} InstallModus
- * @typedef {{ modus: InstallModus, cloud?: boolean }} InstallOpties
- * @typedef {{ command: 'pnpm', args: string[], env: Record<string, string> }} InstallCommando
+ * @typedef {'werkmap' | 'setup'} InstallMode
+ * @typedef {{ mode: InstallMode, cloud?: boolean }} InstallOptions
+ * @typedef {{ command: 'pnpm', args: string[], env: Record<string, string> }} InstallCommand
  */
 
 /**
@@ -32,14 +32,14 @@ const GEBRUIK = 'usage: node scripts/kit/pnpm-installeer.mjs --modus werkmap|set
  *   without that variable hard-coded in `/tmp` (ADR 0110, pnpm#16390). `installeer` creates the directory beforehand (measured with 12.21.0).
  * - `cloud`: `--config.confirm-modules-purge=false` as the last argument, so that pnpm without a TTY replaces an existing
  *   node_modules instead of aborting (spec cloud-werkmap-herstel AC-3).
- * @param {string} basis
- * @param {InstallOpties} opties
- * @returns {InstallCommando}
+ * @param {string} base
+ * @param {InstallOptions} options
+ * @returns {InstallCommand}
  */
-export function pnpmInstallCommando(basis, { modus, cloud = false }) {
+export function pnpmInstallCommand(base, { mode, cloud = false }) {
   const purge = cloud ? ['--config.confirm-modules-purge=false'] : [];
-  const runtime = path.join(basis, 'xdg-run');
-  if (modus === 'setup')
+  const runtime = path.join(base, 'xdg-run');
+  if (mode === 'setup')
     return { command: 'pnpm', args: ['install', '--frozen-lockfile', ...purge], env: { XDG_RUNTIME_DIR: runtime } };
   return {
     command: 'pnpm',
@@ -47,40 +47,40 @@ export function pnpmInstallCommando(basis, { modus, cloud = false }) {
       'install',
       '--frozen-lockfile',
       '--package-import-method=copy',
-      `--store-dir=${path.join(basis, 'store')}`,
-      `--cache-dir=${path.join(basis, 'cache')}`,
+      `--store-dir=${path.join(base, 'store')}`,
+      `--cache-dir=${path.join(base, 'cache')}`,
       ...purge,
     ],
     env: {
-      XDG_DATA_HOME: path.join(basis, 'data'),
-      XDG_CACHE_HOME: path.join(basis, 'xdg-cache'),
-      XDG_STATE_HOME: path.join(basis, 'xdg-state'),
+      XDG_DATA_HOME: path.join(base, 'data'),
+      XDG_CACHE_HOME: path.join(base, 'xdg-cache'),
+      XDG_STATE_HOME: path.join(base, 'xdg-state'),
       XDG_RUNTIME_DIR: runtime,
     },
   };
 }
 
-/** @param {string} pad */
-function lstatOfNull(pad) {
+/** @param {string} path */
+function lstatOfNull(path) {
   try {
-    return lstatSync(pad);
+    return lstatSync(path);
   } catch {
     return null;
   }
 }
 
 /** Error when creating the base directory: `map` and `reden` go literally into the notice. */
-class BasismapFout extends Error {
-  /** @param {string} map @param {string} reden */
-  constructor(map, reden) {
-    super(`${map} cannot be created (${reden})`);
+class BaseDirError extends Error {
+  /** @param {string} map @param {string} reason */
+  constructor(map, reason) {
+    super(`${map} cannot be created (${reason})`);
   }
 }
 
-/** @param {unknown} fout @returns {string} the reason without the path the notice already names */
-function reden(fout) {
-  if (!(fout instanceof Error)) return String(fout);
-  return fout.message.split(',')[0] ?? fout.message;
+/** @param {unknown} error @returns {string} the reason without the path the notice already names */
+function reason(error) {
+  if (!(error instanceof Error)) return String(error);
+  return error.message.split(',')[0] ?? error.message;
 }
 
 /**
@@ -89,59 +89,59 @@ function reden(fout) {
  * accessible to others), so that nobody can prepare the store.
  * @returns {string}
  */
-export function veiligeBasismap() {
+export function safeBaseDir() {
   const uid = process.getuid?.();
-  const basis = path.join(tmpdir(), `pnpm-worktree-${uid ?? 'gebruiker'}`);
+  const base = path.join(tmpdir(), `pnpm-worktree-${uid ?? 'gebruiker'}`);
   try {
-    mkdirSync(basis, { recursive: true, mode: 0o700 });
-  } catch (fout) {
-    throw new BasismapFout(basis, reden(fout));
+    mkdirSync(base, { recursive: true, mode: 0o700 });
+  } catch (error) {
+    throw new BaseDirError(base, reason(error));
   }
-  const stat = lstatOfNull(basis);
-  if (stat === null || !stat.isDirectory()) throw new BasismapFout(basis, 'no regular directory');
-  if (uid !== undefined && stat.uid !== uid) throw new BasismapFout(basis, 'owned by another user');
-  if ((stat.mode & 0o077) !== 0) throw new BasismapFout(basis, 'accessible to others, expected mode 0700');
-  return basis;
+  const stat = lstatOfNull(base);
+  if (stat === null || !stat.isDirectory()) throw new BaseDirError(base, 'no regular directory');
+  if (uid !== undefined && stat.uid !== uid) throw new BaseDirError(base, 'owned by another user');
+  if ((stat.mode & 0o077) !== 0) throw new BaseDirError(base, 'accessible to others, expected mode 0700');
+  return base;
 }
 
 /**
  * The base directory per mode, with the cleanup action: `werkmap` reuses `veiligeBasismap()`, `setup` gets a new
  * `mkdtemp` under os.tmpdir() that goes away afterwards (only the lock is in it).
- * @param {InstallModus} modus
- * @returns {{ basis: string, opruimen: () => void }}
+ * @param {InstallMode} mode
+ * @returns {{ base: string, cleanUp: () => void }}
  */
-function basismap(modus) {
-  if (modus === 'werkmap') return { basis: veiligeBasismap(), opruimen: () => undefined };
-  const voorvoegsel = path.join(tmpdir(), 'pnpm-setup-');
+function baseDir(mode) {
+  if (mode === 'werkmap') return { base: safeBaseDir(), cleanUp: () => undefined };
+  const prefix = path.join(tmpdir(), 'pnpm-setup-');
   try {
-    const basis = mkdtempSync(voorvoegsel);
-    return { basis, opruimen: () => rmSync(basis, { recursive: true, force: true }) };
-  } catch (fout) {
-    throw new BasismapFout(voorvoegsel, reden(fout));
+    const base = mkdtempSync(prefix);
+    return { base, cleanUp: () => rmSync(base, { recursive: true, force: true }) };
+  } catch (error) {
+    throw new BaseDirError(prefix, reason(error));
   }
 }
 
 /**
  * The caller's environment without the variables that `uit` names.
- * @param {RegExp} uit
+ * @param {RegExp} out
  * @returns {Record<string, string>}
  */
-export function omgevingZonder(uit) {
+export function envWithout(out) {
   /** @type {Record<string, string>} */
   const env = {};
-  for (const [naam, waarde] of Object.entries(process.env))
-    if (waarde !== undefined && !uit.test(naam)) env[naam] = waarde;
+  for (const [name, value] of Object.entries(process.env))
+    if (value !== undefined && !out.test(name)) env[name] = value;
   return env;
 }
 
 /**
  * Value of an environment variable of the caller, only when it is an absolute path; empty or relative counts as not set.
- * @param {string} naam
+ * @param {string} name
  * @returns {string | undefined}
  */
-function absoluut(naam) {
-  const waarde = process.env[naam];
-  return waarde !== undefined && path.isAbsolute(waarde) ? waarde : undefined;
+function absolute(name) {
+  const value = process.env[name];
+  return value !== undefined && path.isAbsolute(value) ? value : undefined;
 }
 
 /**
@@ -149,13 +149,13 @@ function absoluut(naam) {
  * its own directories: the caller's value, else derived from the original XDG_* variable, else under $HOME.
  * @returns {Record<string, string>}
  */
-export function miseMappen() {
-  const thuis = absoluut('HOME') ?? userInfo().homedir;
+export function miseDirs() {
+  const home = absolute('HOME') ?? userInfo().homedir;
   return {
     MISE_DATA_DIR:
-      absoluut('MISE_DATA_DIR') ?? path.join(absoluut('XDG_DATA_HOME') ?? path.join(thuis, '.local/share'), 'mise'),
+      absolute('MISE_DATA_DIR') ?? path.join(absolute('XDG_DATA_HOME') ?? path.join(home, '.local/share'), 'mise'),
     MISE_STATE_DIR:
-      absoluut('MISE_STATE_DIR') ?? path.join(absoluut('XDG_STATE_HOME') ?? path.join(thuis, '.local/state'), 'mise'),
+      absolute('MISE_STATE_DIR') ?? path.join(absolute('XDG_STATE_HOME') ?? path.join(home, '.local/state'), 'mise'),
   };
 }
 
@@ -165,26 +165,24 @@ export function miseMappen() {
  * @param {Record<string, string>} extra
  * @returns {Record<string, string>}
  */
-export function pnpmOmgeving(extra) {
-  return { ...omgevingZonder(/^((npm|pnpm)_config_|NODE_OPTIONS$)/i), ...miseMappen(), ...extra };
+export function pnpmEnv(extra) {
+  return { ...envWithout(/^((npm|pnpm)_config_|NODE_OPTIONS$)/i), ...miseDirs(), ...extra };
 }
 
 /**
  * The notice lines after a failed installation (spec pnpm-sandbox-installatie, "Reuse and UX", messages verbatim).
  * @param {number} status
- * @param {string} uitvoer the tail of stdout and stderr of pnpm
+ * @param {string} output the tail of stdout and stderr of pnpm
  * @param {boolean} cloud
  * @returns {string[]}
  */
-export function foutmelding(status, uitvoer, cloud) {
-  const kop = `✗ pnpm install failed (exit ${String(status)}):`;
-  if (!NETWERKFOUT.test(uitvoer)) return [`${kop} see the pnpm error above → docs/ENVIRONMENT.md, Problemen.`];
-  const regels = [`${kop} probably no network → docs/ENVIRONMENT.md, Problemen.`];
+export function errorMessage(status, output, cloud) {
+  const heading = `✗ pnpm install failed (exit ${String(status)}):`;
+  if (!NETWORK_ERROR.test(output)) return [`${heading} see the pnpm error above → docs/ENVIRONMENT.md, Problemen.`];
+  const lines = [`${heading} probably no network → docs/ENVIRONMENT.md, Problemen.`];
   if (cloud)
-    regels.push(
-      '  → is the network access of the environment set to Trusted (claude.ai/code)? Is the proxy reachable?',
-    );
-  return regels;
+    lines.push('  → is the network access of the environment set to Trusted (claude.ai/code)? Is the proxy reachable?');
+  return lines;
 }
 
 /**
@@ -193,13 +191,13 @@ export function foutmelding(status, uitvoer, cloud) {
  * @param {boolean} terminal
  * @returns {['inherit', 'inherit' | 'pipe', 'inherit' | 'pipe']}
  */
-export function stdioVoor(terminal) {
+export function stdioFor(terminal) {
   return terminal ? ['inherit', 'inherit', 'inherit'] : ['inherit', 'pipe', 'pipe'];
 }
 
 /** Signals the module catches during the run and passes to pnpm (spec pnpm-sandbox-installatie, "Signalen"). */
 /** @type {NodeJS.Signals[]} */
-const DOORGEGEVEN = ['SIGINT', 'SIGTERM', 'SIGHUP'];
+const PASSED_ON = ['SIGINT', 'SIGTERM', 'SIGHUP'];
 
 /**
  * Catches SIGINT, SIGTERM and SIGHUP from creation until `stop()`, so the handlers cover the whole lifetime of the base
@@ -222,85 +220,85 @@ function createSignalCatcher() {
     caught ??= sig;
     kind?.kill(sig);
   };
-  for (const sig of DOORGEGEVEN) process.on(sig, handler);
+  for (const sig of PASSED_ON) process.on(sig, handler);
   return {
     attach: (child) => {
       kind = child;
     },
     caught: () => caught,
     stop: () => {
-      for (const sig of DOORGEGEVEN) process.off(sig, handler);
+      for (const sig of PASSED_ON) process.off(sig, handler);
       return caught;
     },
   };
 }
 
 /**
- * @typedef {{ status: number, uitvoer: string } | { signaal: NodeJS.Signals } | { fout: Error }} PnpmUitslag
+ * @typedef {{ status: number, output: string } | { signal: NodeJS.Signals } | { error: Error }} PnpmResult
  */
 
 /**
  * Starts pnpm in `process.cwd()`. Without a terminal the module forwards stdout and stderr at once and keeps the tail of both;
  * with a terminal pnpm inherits it and the tail stays empty. When pnpm stops by a signal, or the module caught one, the
  * result is that signal.
- * @param {InstallCommando} commando
+ * @param {InstallCommand} command
  * @param {SignalCatcher} catcher
- * @returns {Promise<PnpmUitslag>}
+ * @returns {Promise<PnpmResult>}
  */
-function draaiPnpm({ command, args, env }, catcher) {
-  return new Promise((klaar) => {
+function runPnpm({ command, args, env }, catcher) {
+  return new Promise((done) => {
     const kind = spawn(command, args, {
       cwd: process.cwd(),
-      stdio: stdioVoor(process.stdout.isTTY === true),
-      env: pnpmOmgeving(env),
+      stdio: stdioFor(process.stdout.isTTY === true),
+      env: pnpmEnv(env),
     });
     catcher.attach(kind);
-    let staart = '';
-    /** @param {NodeJS.WriteStream} doel @returns {(stuk: Buffer) => void} */
-    const door = (doel) => (stuk) => {
-      doel.write(stuk);
-      staart = (staart + stuk.toString('utf8')).slice(-STAART);
+    let tail = '';
+    /** @param {NodeJS.WriteStream} target @returns {(piece: Buffer) => void} */
+    const by = (target) => (piece) => {
+      target.write(piece);
+      tail = (tail + piece.toString('utf8')).slice(-TAIL);
     };
-    kind.stdout?.on('data', door(process.stdout));
-    kind.stderr?.on('data', door(process.stderr));
-    kind.on('error', (fout) => klaar({ fout }));
+    kind.stdout?.on('data', by(process.stdout));
+    kind.stderr?.on('data', by(process.stderr));
+    kind.on('error', (error) => done({ error }));
     kind.on('close', (status, sig) => {
-      const signaal = catcher.caught() ?? sig;
-      klaar(signaal === null ? { status: status ?? 1, uitvoer: staart } : { signaal });
+      const signal = catcher.caught() ?? sig;
+      done(signal === null ? { status: status ?? 1, output: tail } : { signal });
     });
   });
 }
 
 /**
  * The exit code for a signal: 128 plus the signal number (spec pnpm-sandbox-installatie, "Reuse and UX").
- * @param {NodeJS.Signals} signaal
+ * @param {NodeJS.Signals} signal
  * @returns {number}
  */
-export function signaalExitcode(signaal) {
-  return 128 + (constants.signals[signaal] ?? 0);
+export function signalExitcode(signal) {
+  return 128 + (constants.signals[signal] ?? 0);
 }
 
 /**
  * Installs with pnpm in `process.cwd()` and returns the exit code of pnpm; 1 when the base directory cannot be created or
  * pnpm does not start (then pnpm did not start); 128 plus the signal number when pnpm or the module got a signal. The only place that starts pnpm for an installation (pnpm-sandbox/AC-5).
- * @param {InstallOpties} opties
+ * @param {InstallOptions} options
  * @returns {Promise<number>}
  */
-export async function installeer({ modus, cloud = false }) {
+export async function install({ mode, cloud = false }) {
   // Registered before the base directory exists and removed after its cleanup, so no signal falls in between.
   const catcher = createSignalCatcher();
   try {
     let map;
     try {
-      map = basismap(modus);
-    } catch (fout) {
-      console.error(`✗ pnpm-installeer: ${fout instanceof Error ? fout.message : String(fout)}; check TMPDIR`);
+      map = baseDir(mode);
+    } catch (error) {
+      console.error(`✗ pnpm-installeer: ${error instanceof Error ? error.message : String(error)}; check TMPDIR`);
       return 1;
     }
     try {
-      return await installIn(map.basis, { modus, cloud }, catcher);
+      return await installIn(map.base, { mode, cloud }, catcher);
     } finally {
-      map.opruimen();
+      map.cleanUp();
     }
   } finally {
     catcher.stop();
@@ -309,49 +307,49 @@ export async function installeer({ modus, cloud = false }) {
 
 /**
  * The installation in an existing base directory; the exit code as for `installeer`.
- * @param {string} basis
- * @param {InstallOpties} opties
+ * @param {string} base
+ * @param {InstallOptions} options
  * @param {SignalCatcher} catcher
  * @returns {Promise<number>}
  */
-async function installIn(basis, { modus, cloud = false }, catcher) {
-  const commando = pnpmInstallCommando(basis, { modus, cloud });
-  const runtime = commando.env['XDG_RUNTIME_DIR'] ?? path.join(basis, 'xdg-run');
+async function installIn(base, { mode, cloud = false }, catcher) {
+  const command = pnpmInstallCommand(base, { mode, cloud });
+  const runtime = command.env['XDG_RUNTIME_DIR'] ?? path.join(base, 'xdg-run');
   try {
     // pnpm does not create XDG_RUNTIME_DIR itself and then falls back to /tmp; 0700 like a real runtime directory.
     mkdirSync(runtime, { recursive: true, mode: 0o700 });
-  } catch (fout) {
-    console.error(`✗ pnpm-installeer: ${runtime} cannot be created (${reden(fout)}); check TMPDIR`);
+  } catch (error) {
+    console.error(`✗ pnpm-installeer: ${runtime} cannot be created (${reason(error)}); check TMPDIR`);
     return 1;
   }
-  const r = await draaiPnpm(commando, catcher);
+  const r = await runPnpm(command, catcher);
   if ('fout' in r) {
     console.error(`✗ pnpm-installeer: pnpm is missing or does not start (${r.fout.message}); see scripts/bootstrap.sh`);
     return 1;
   }
   if ('signaal' in r) {
     console.error(`✗ pnpm install stopped by ${r.signaal}`);
-    return signaalExitcode(r.signaal);
+    return signalExitcode(r.signaal);
   }
-  if (r.status !== 0) for (const regel of foutmelding(r.status, r.uitvoer, cloud)) console.error(regel);
+  if (r.status !== 0) for (const line of errorMessage(r.status, r.uitvoer, cloud)) console.error(line);
   return r.status;
 }
 
-const TABEL = await woordtabel();
+const TABLE = await wordTable();
 
 /**
  * The options from the CLI arguments, or null on an invalid call. `--mode` and `worktree` read as `--modus`
  * and `werkmap` (spec english-conversion-expand, AC-19 and AC-36); both flag names together throw an Error (AC-35).
  * @param {string[]} argv
- * @returns {InstallOpties | null}
+ * @returns {InstallOptions | null}
  */
-export function leesArgumenten(argv) {
-  const [vlag, woord, ...rest] =
-    TABEL === null ? argv : TABEL.dutchFlags('pnpm-installeer.mjs', argv, ['pnpmInstallFlags']);
-  const modus = woord === undefined ? undefined : (TABEL?.canonical('pnpmInstallValues', woord) ?? woord);
-  if (vlag !== '--modus' || (modus !== 'werkmap' && modus !== 'setup')) return null;
+export function readArgs(argv) {
+  const [flag, word, ...rest] =
+    TABLE === null ? argv : TABLE.dutchFlags('pnpm-installeer.mjs', argv, ['pnpmInstallFlags']);
+  const mode = word === undefined ? undefined : (TABLE?.canonical('pnpmInstallValues', word) ?? word);
+  if (flag !== '--modus' || (mode !== 'werkmap' && mode !== 'setup')) return null;
   if (rest.length > 1 || (rest.length === 1 && rest[0] !== '--cloud')) return null;
-  return { modus, cloud: rest[0] === '--cloud' };
+  return { mode, cloud: rest[0] === '--cloud' };
 }
 
 /**
@@ -360,19 +358,19 @@ export function leesArgumenten(argv) {
  * @returns {Promise<number>}
  */
 async function main(argv) {
-  /** @type {InstallOpties | null} */
-  let opties;
+  /** @type {InstallOptions | null} */
+  let options;
   try {
-    opties = leesArgumenten(argv);
-  } catch (fout) {
-    console.error(fout instanceof Error ? fout.message : String(fout));
+    options = readArgs(argv);
+  } catch (error) {
+    console.error(error instanceof Error ? error.message : String(error));
     return 2;
   }
-  if (opties === null) {
-    console.error(GEBRUIK);
+  if (options === null) {
+    console.error(USAGE);
     return 2;
   }
-  return installeer(opties);
+  return install(options);
 }
 
 if (process.argv[1] !== undefined && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

@@ -3,7 +3,7 @@ import { appendFileSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'n
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, expect, test } from 'vitest';
-import { bestand, opslagmap, regel } from '../../rails/hooks/lib/meting.mjs';
+import { metricsFile, storageDir, line } from '../../rails/hooks/lib/meting.mjs';
 import { envWith } from '../support/env-pairs.ts'; // GEWIJZIGD (english-conversion-expand/AC-44)
 
 // claude-sandbox-werkstraat/AC-9 (metrics protocol part): compare received hook events per session and checkout branch.
@@ -11,7 +11,7 @@ import { envWith } from '../support/env-pairs.ts'; // GEWIJZIGD (english-convers
 // evidence.
 const script = path.resolve('scripts/kit/meting.mjs');
 const dirs: string[] = [];
-type Context = { cwd: string; sessie: string; tijd: Date };
+type Context = { cwd: string; session: string; time: Date };
 type BashCall = { id: string; command: string; events: string[] };
 
 afterEach(() => {
@@ -33,10 +33,10 @@ function fixture() {
   return { primary, worktree };
 }
 
-function schrijf(context: Context, event: Record<string, unknown>) {
-  const payload = { cwd: context.cwd, session_id: context.sessie, permission_mode: 'acceptEdits', ...event };
-  const entry = regel(payload, context.tijd);
-  const file = bestand(payload, {});
+function write(context: Context, event: Record<string, unknown>) {
+  const payload = { cwd: context.cwd, session_id: context.session, permission_mode: 'acceptEdits', ...event };
+  const entry = line(payload, context.time);
+  const file = metricsFile(payload, {});
   if (entry === null || file === null) throw new Error('Metrics fixture must yield a valid metrics line');
   mkdirSync(path.dirname(file), { recursive: true });
   appendFileSync(file, `${JSON.stringify(entry)}\n`);
@@ -44,7 +44,7 @@ function schrijf(context: Context, event: Record<string, unknown>) {
 
 function bash(context: Context, call: BashCall) {
   for (const hook_event_name of call.events)
-    schrijf(context, {
+    write(context, {
       hook_event_name,
       tool_name: 'Bash',
       tool_use_id: call.id,
@@ -52,7 +52,7 @@ function bash(context: Context, call: BashCall) {
     });
 }
 
-function overzicht(cwd: string, args: string[]) {
+function overview(cwd: string, args: string[]) {
   const result = spawnSync(process.execPath, [script, ...args], {
     cwd,
     encoding: 'utf8',
@@ -71,53 +71,53 @@ function overzicht(cwd: string, args: string[]) {
 
 test('shared worktree storage keeps before/after and reused tool IDs apart, without excusing missing evidence', () => {
   const f = fixture();
-  const voor = { cwd: f.primary, sessie: 'voor', tijd: new Date('2026-10-29T09:00:00Z') };
-  const na = { cwd: f.worktree, sessie: 'na', tijd: new Date('2026-10-29T10:00:00Z') };
-  expect(opslagmap(voor.cwd, {})).toBe(opslagmap(na.cwd, {}));
-  bash(voor, {
+  const before = { cwd: f.primary, session: 'voor', time: new Date('2026-10-29T09:00:00Z') };
+  const after = { cwd: f.worktree, session: 'na', time: new Date('2026-10-29T10:00:00Z') };
+  expect(storageDir(before.cwd, {})).toBe(storageDir(after.cwd, {}));
+  bash(before, {
     id: 'check',
     command: 'pnpm format:check',
     events: ['PreToolUse', 'PermissionRequest', 'PermissionDenied'],
   });
-  bash(voor, { id: 'commit', command: 'git commit -m "test: before"', events: ['PreToolUse'] });
-  bash(voor, { id: 'push', command: 'git push --dry-run origin HEAD', events: ['PreToolUse', 'PostToolUse'] });
-  schrijf(voor, { hook_event_name: 'Stop' });
+  bash(before, { id: 'commit', command: 'git commit -m "test: before"', events: ['PreToolUse'] });
+  bash(before, { id: 'push', command: 'git push --dry-run origin HEAD', events: ['PreToolUse', 'PostToolUse'] });
+  write(before, { hook_event_name: 'Stop' });
   for (const [id, command] of [
     ['check', 'pnpm format:check'],
     ['commit', 'git commit -m "test: after"'],
     ['push', 'git push origin HEAD'],
   ])
-    bash(na, { id: id ?? '', command: command ?? '', events: ['PreToolUse', 'PostToolUse'] });
-  schrijf(na, { hook_event_name: 'Stop' });
+    bash(after, { id: id ?? '', command: command ?? '', events: ['PreToolUse', 'PostToolUse'] });
+  write(after, { hook_event_name: 'Stop' });
 
-  const data: unknown = JSON.parse(overzicht(f.worktree, ['--json']));
+  const data: unknown = JSON.parse(overview(f.worktree, ['--json']));
   expect(data).toMatchObject({
-    sessies: {
+    sessions: {
       voor: {
         prompts: 1,
-        promptsPerSleutel: { 'pnpm format:check': 1 },
-        promptsPerModus: { acceptEdits: 1 },
-        weigeringen: 2,
-        weigeringenPerSleutel: { 'pnpm format:check': 1, 'git commit': 1 },
+        promptsPerKey: { 'pnpm format:check': 1 },
+        promptsPerMode: { acceptEdits: 1 },
+        refusals: 2,
+        refusalsPerKey: { 'pnpm format:check': 1, 'git commit': 1 },
         pushes: 0,
-        ciRondes: 'onbekend',
-        beurten: 1,
-        branches: { 'claude/sandbox-before': { prompts: 1, weigeringen: 2, pushes: 0, ciRondes: 'onbekend' } },
+        ciRounds: 'onbekend',
+        turns: 1,
+        branches: { 'claude/sandbox-before': { prompts: 1, refusals: 2, pushes: 0, ciRounds: 'onbekend' } },
       },
       na: {
         prompts: 0,
-        promptsPerModus: {},
-        weigeringen: 0,
+        promptsPerMode: {},
+        refusals: 0,
         pushes: 1,
-        ciRondes: 'onbekend',
-        beurten: 1,
-        branches: { 'claude/sandbox-after': { prompts: 0, weigeringen: 0, pushes: 1, ciRondes: 'onbekend' } },
+        ciRounds: 'onbekend',
+        turns: 1,
+        branches: { 'claude/sandbox-after': { prompts: 0, refusals: 0, pushes: 1, ciRounds: 'onbekend' } },
       },
     },
   });
-  const ontbreekt: unknown = JSON.parse(overzicht(f.primary, ['--json', '--sessie', 'missing']));
-  expect(ontbreekt).toEqual({ sessies: {} });
-  const tekst = overzicht(f.primary, ['--sessie', 'missing']);
-  expect(tekst).toContain('No measurements');
-  expect(tekst).not.toMatch(/prompts 0|pushes 0|ci-rondes 0/);
+  const missing: unknown = JSON.parse(overview(f.primary, ['--json', '--sessie', 'missing']));
+  expect(missing).toEqual({ sessions: {} });
+  const text = overview(f.primary, ['--sessie', 'missing']);
+  expect(text).toContain('No measurements');
+  expect(text).not.toMatch(/prompts 0|pushes 0|ci-rondes 0/);
 });

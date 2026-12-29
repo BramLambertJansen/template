@@ -57,7 +57,7 @@ const cases: [file: string, rules: string[]][] = [
 
 // Spec koppelingsvorm (AC-12): a route knows only the port, a port no HTTP or adapter, and the contract test factory
 // (integrations/testing.ts) only in tests; the factory itself may use vitest, the fake partner and the registry.
-const koppelingCases: [file: string, rules: string[]][] = [
+const integrationCases: [file: string, rules: string[]][] = [
   ['src/api/routes/koppeling-adapter.ts', ['koppeling-via-poort']],
   ['src/api/routes/koppeling-schemas.ts', ['koppeling-via-poort']],
   ['src/api/routes/koppeling-poort.ts', []],
@@ -72,7 +72,7 @@ const koppelingCases: [file: string, rules: string[]][] = [
 ];
 
 describe('koppelingsvorm/AC-12: integration rules in .dependency-cruiser.mjs', () => {
-  test.each(koppelingCases)('koppelingsvorm/AC-12: %s → %j', (file, rules) => {
+  test.each(integrationCases)('koppelingsvorm/AC-12: %s → %j', (file, rules) => {
     expect(rulesFor(file)).toStrictEqual(rules);
   });
 });

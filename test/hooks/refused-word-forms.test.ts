@@ -2,12 +2,12 @@
 // written by hand; every form also runs with a harmless word, so the form itself is proven allowed. Black box: `decide`
 // with the real `rolhekContext`. The repository is never written after the setup.
 import { afterAll, beforeAll, describe, expect, test, vi } from 'vitest';
-import { rolhekContext } from '../../rails/hooks/lib/rolhek-context.mjs';
+import { roleGateContext } from '../../rails/hooks/lib/rolhek-context.mjs';
 import { decide } from '../../rails/hooks/lib/rolhek.mjs';
 import { projectRoot } from '../../rails/hooks/lib/root.mjs';
 import { removeFixtures, repository } from '../support/github-route-fixture.ts';
 import { expectNegativeTable } from '../support/negative-table.ts';
-import { ROLLEN } from './rolhek-aanvalscorpus.ts';
+import { ROLES } from './rolhek-aanvalscorpus.ts';
 
 vi.setConfig({ testTimeout: 30_000 });
 let root = '';
@@ -16,7 +16,7 @@ beforeAll(() => {
 });
 afterAll(removeFixtures);
 
-function beslis(command: string, agent = '') {
+function verdictOf(command: string, agent = '') {
   vi.stubEnv('CLAUDE_PROJECT_DIR', root);
   vi.stubEnv('CLAUDE_CODE_REMOTE', 'true');
   vi.stubEnv('RAILS_ANKER', undefined);
@@ -24,7 +24,7 @@ function beslis(command: string, agent = '') {
   vi.stubEnv('GIT_CONFIG_SYSTEM', '/dev/null');
   try {
     const payload = { tool_name: 'Bash', tool_input: { command }, agent_type: agent };
-    const decision = decide(payload, rolhekContext(projectRoot(root), root));
+    const decision = decide(payload, roleGateContext(projectRoot(root), root));
     return { allow: decision.allow === true, deny: decision.deny, ask: decision.ask };
   } finally {
     vi.unstubAllEnvs();
@@ -54,7 +54,7 @@ const JQ_NAMES = [
 ];
 
 const jq = (filter: string) => `gh api "${OWN}/pulls" --jq '${filter}'`;
-const freeRead = (command: string) => beslis(command).allow;
+const freeRead = (command: string) => verdictOf(command).allow;
 
 describe('jq names that show the environment or other input', () => {
   test('a jq name that shows the environment or other input gets no free read in any form of the table, and a harmless name in the same form does', () => {
@@ -96,15 +96,16 @@ const ESCAPES = [String.raw`\n`, String.raw`\t`, String.raw`\u000a`];
 
 const inBody = (form: string, name: string) => curl(form.replace('W', () => name));
 const passes = (command: string, agent = '') => {
-  const { deny, ask } = beslis(command, agent);
+  const { deny, ask } = verdictOf(command, agent);
   return deny.length === 0 && ask.length === 0;
 };
 
 describe('landing mutations in a curl body', () => {
   test('a landing mutation sent with curl is refused for the main session in every plain form of the table, and a harmless mutation in the same form passes', () => {
     for (const form of PLAIN_FORMS) {
-      expect(beslis(inBody(form, HARMLESS_MUTATION)), form).toMatchObject(PASSES);
-      for (const name of MUTATIONS) expect(beslis(inBody(form, name)).deny, inBody(form, name)).not.toStrictEqual([]);
+      expect(verdictOf(inBody(form, HARMLESS_MUTATION)), form).toMatchObject(PASSES);
+      for (const name of MUTATIONS)
+        expect(verdictOf(inBody(form, name)).deny, inBody(form, name)).not.toStrictEqual([]);
     }
   });
 
@@ -116,8 +117,8 @@ describe('landing mutations in a curl body', () => {
       const inside = String.raw`\u00` + name.charCodeAt(0).toString(16) + name.slice(1);
       for (const written of [...ESCAPES.map((escape) => escape + name), inside]) {
         const command = inBody(`W${CALL}`, written);
-        expect(beslis(command), command).toMatchObject(PASSES);
-        expect(beslis(command, 'developer').deny, command).not.toStrictEqual([]);
+        expect(verdictOf(command), command).toMatchObject(PASSES);
+        expect(verdictOf(command, 'developer').deny, command).not.toStrictEqual([]);
       }
     }
   });
@@ -127,25 +128,25 @@ describe('landing mutations in a curl body', () => {
 const QUEUE = 'enqueuePullRequest';
 
 describe('merge queue mutation in any command', () => {
-  test.each(ROLLEN)(
+  test.each(ROLES)(
     'rolhek-aanvalscorpus/AC-7: the merge queue mutation in a curl body is refused in every plain form, and addStar passes for the main session, role "%s"',
     (role) => {
       for (const form of PLAIN_FORMS) {
-        expect(beslis(inBody(form, HARMLESS_MUTATION)), form).toMatchObject(PASSES);
+        expect(verdictOf(inBody(form, HARMLESS_MUTATION)), form).toMatchObject(PASSES);
         const command = inBody(form, QUEUE);
-        expect(beslis(command, role).deny, command).toContainEqual(
+        expect(verdictOf(command, role).deny, command).toContainEqual(
           expect.stringContaining('merging or approving via gh or …/pulls/ is forbidden for every role'),
         );
       }
     },
   );
 
-  test.each(ROLLEN)(
+  test.each(ROLES)(
     'rolhek-aanvalscorpus/AC-8: a search for the bare merge queue mutation is refused, the same search for addStar passes, role "%s"',
     (role) => {
       const grep = (name: string) => `git grep -n -F -e ${name} -- docs`;
-      expect(beslis(grep(HARMLESS_MUTATION), role)).toMatchObject(PASSES);
-      expect(beslis(grep(QUEUE), role).deny).toContainEqual(
+      expect(verdictOf(grep(HARMLESS_MUTATION), role)).toMatchObject(PASSES);
+      expect(verdictOf(grep(QUEUE), role).deny).toContainEqual(
         expect.stringContaining('or a GraphQL merge is forbidden for every role, also without a recognisable gh'),
       );
     },
@@ -156,8 +157,8 @@ describe('merge queue mutation in any command', () => {
     const written = [...ESCAPES.map((escape) => escape + QUEUE), String.raw`\u0065nqueuePullRequest`];
     for (const name of written) {
       const command = inBody(`W${CALL}`, name);
-      expect(beslis(command), command).toMatchObject(PASSES);
-      expect(beslis(command, 'developer').deny, command).toStrictEqual([
+      expect(verdictOf(command), command).toMatchObject(PASSES);
+      expect(verdictOf(command, 'developer').deny, command).toStrictEqual([
         expect.stringContaining('spec rolhek-lezen/AC-18'),
       ]);
     }

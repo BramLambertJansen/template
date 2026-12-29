@@ -22,13 +22,13 @@ import ts from 'typescript';
 import { loadConfigFromFile } from 'vite';
 import { configDefaults } from 'vitest/config';
 import { z } from 'zod';
-import { leesGit, vergelijkingsbasis } from './basis.mjs';
-import { commando, diffUitGit } from './gate-push.mjs';
+import { readGit, comparisonBase } from './basis.mjs';
+import { command, diffFromGit } from './gate-push.mjs';
 import { byPathTests } from './push-by-path.mjs';
 
 /** @typedef {import('./gate-push.mjs').Diff} Diff */
 /** @typedef {{ file: string, text: string }} TestFile */
-/** @typedef {{ run: (opdracht: { command: string, args: string[] }) => number, print: (line: string) => void }} Io */
+/** @typedef {{ run: (unitCommand: { command: string, args: string[] }) => number, print: (line: string) => void }} Io */
 
 /** A test that needs the runner or a browser. */
 const ELSEWHERE = /^(src|test)\/.*\.int\.test\.tsx?$|^e2e\/.*\.spec\.ts$/;
@@ -221,19 +221,19 @@ async function wholeSuiteTrigger(root) {
 /**
  * Every changed path of the worktree against the base, untracked files as added.
  * @param {string} root
- * @returns {{ diff: Diff, fout: null } | { diff: null, fout: string }}
+ * @returns {{ diff: Diff, error: null } | { diff: null, error: string }}
  */
 function changes(root) {
-  const { basis, opMain, fout } = vergelijkingsbasis(root);
+  const { baseRef, opMain, error } = comparisonBase(root);
   // On main (also a clean fresh branch) the gates compare with HEAD^1; here only local work counts.
-  if (!opMain && fout !== null) return { diff: null, fout };
-  const base = opMain || basis === null ? 'HEAD' : basis;
-  const tracked = leesGit(root, ['diff', '-z', '--name-status', '--no-renames', base, '--']);
-  if (tracked.fout !== null) return { diff: null, fout: tracked.fout };
-  const untracked = leesGit(root, ['ls-files', '-z', '--others', '--exclude-standard']);
-  if (untracked.fout !== null) return { diff: null, fout: untracked.fout };
-  const added = untracked.uit.split('\0').filter(Boolean);
-  return { diff: diffUitGit(tracked.uit + added.map((file) => `A\0${file}\0`).join('')), fout: null };
+  if (!opMain && error !== null) return { diff: null, error };
+  const base = opMain || baseRef === null ? 'HEAD' : baseRef;
+  const tracked = readGit(root, ['diff', '-z', '--name-status', '--no-renames', base, '--']);
+  if (tracked.error !== null) return { diff: null, error: tracked.error };
+  const untracked = readGit(root, ['ls-files', '-z', '--others', '--exclude-standard']);
+  if (untracked.error !== null) return { diff: null, error: untracked.error };
+  const added = untracked.out.split('\0').filter(Boolean);
+  return { diff: diffFromGit(tracked.out + added.map((file) => `A\0${file}\0`).join('')), error: null };
 }
 
 /**
@@ -241,15 +241,15 @@ function changes(root) {
  * @param {string} root
  * @param {readonly string[]} folders none = the whole repository
  * @param {(file: string) => boolean} wanted
- * @returns {{ tests: TestFile[], fout: null } | { tests: null, fout: string }}
+ * @returns {{ tests: TestFile[], error: null } | { tests: null, error: string }}
  */
 function filesWithText(root, folders, wanted) {
-  const list = leesGit(root, ['ls-files', '-z', '--cached', '--others', '--exclude-standard', '--', ...folders]);
-  if (list.fout !== null) return { tests: null, fout: list.fout };
-  const tests = [...new Set(list.uit.split('\0'))]
+  const list = readGit(root, ['ls-files', '-z', '--cached', '--others', '--exclude-standard', '--', ...folders]);
+  if (list.error !== null) return { tests: null, error: list.error };
+  const tests = [...new Set(list.out.split('\0'))]
     .filter((file) => wanted(file) && statSync(path.join(root, file), { throwIfNoEntry: false })?.isFile())
     .map((file) => ({ file, text: readFileSync(path.join(root, file), 'utf8') }));
-  return { tests, fout: null };
+  return { tests, error: null };
 }
 
 /** @param {string} root */
@@ -307,23 +307,23 @@ function resolved(root, from, names) {
  * The files to look up, relative to the root, or what is wrong with the arguments.
  * @param {string} root
  * @param {readonly string[]} inputs
- * @returns {{ paths: string[], fout: null } | { paths: null, fout: string }}
+ * @returns {{ paths: string[], error: null } | { paths: null, error: string }}
  */
 function askedFiles(root, inputs) {
-  if (inputs.length === 0) return { paths: null, fout: '--readers requires at least one file path' };
-  const below = leesGit(root, ['rev-parse', '--show-prefix']);
-  if (below.fout !== null) return { paths: null, fout: below.fout };
-  if (below.uit.trim() !== '') return { paths: null, fout: 'run --readers from the root of the repository' };
+  if (inputs.length === 0) return { paths: null, error: '--readers requires at least one file path' };
+  const below = readGit(root, ['rev-parse', '--show-prefix']);
+  if (below.error !== null) return { paths: null, error: below.error };
+  if (below.out.trim() !== '') return { paths: null, error: 'run --readers from the root of the repository' };
   const paths = [];
   for (const input of inputs) {
     const file = path.relative(root, path.resolve(root, input)).split(path.sep).join('/');
     if (path.isAbsolute(input) || file === '..' || file.startsWith('../'))
-      return { paths: null, fout: `expected a repository-relative file path: ${input}` };
+      return { paths: null, error: `expected a repository-relative file path: ${input}` };
     if (!statSync(path.join(root, file), { throwIfNoEntry: false })?.isFile())
-      return { paths: null, fout: `file does not exist or is not a regular file: ${input}` };
+      return { paths: null, error: `file does not exist or is not a regular file: ${input}` };
     paths.push(file);
   }
-  return { paths: [...new Set(paths)], fout: null };
+  return { paths: [...new Set(paths)], error: null };
 }
 
 /**
@@ -358,7 +358,7 @@ function showReaders(root, inputs) {
   const asked = askedFiles(root, inputs);
   const files = filesWithText(root, READERS_IN, () => true);
   if (asked.paths === null || files.tests === null) {
-    console.error(`touched-tests: ${asked.fout ?? files.fout}`);
+    console.error(`touched-tests: ${asked.error ?? files.error}`);
     return 1;
   }
   const lines = files.tests.toSorted((a, b) => a.file.localeCompare(b.file)).map((file) => readerLine(root, file));
@@ -378,10 +378,10 @@ function showReaders(root, inputs) {
  * @returns {Promise<number>} the exit code
  */
 export async function touchedTests(root, { run, print }) {
-  const { diff, fout } = changes(root);
+  const { diff, error } = changes(root);
   const files = testFiles(root);
   if (diff === null || files.tests === null) {
-    print(`touched-tests: ${fout ?? files.fout}`);
+    print(`touched-tests: ${error ?? files.error}`);
     return 1;
   }
   const byPath = byPathTests(root, diff);
@@ -401,12 +401,12 @@ export async function touchedTests(root, { run, print }) {
     if (naming.includes(file)) print(`names a changed file: ${file}`);
     if (chosen.listing.includes(file)) print(`lists a changed folder: ${file}`);
   }
-  const opdracht = commando('test:unit', { format: [], lint: [], related });
-  const code = opdracht === null ? 0 : run(opdracht);
+  const unitCommand = command('test:unit', { format: [], lint: [], related });
+  const code = unitCommand === null ? 0 : run(unitCommand);
   return code === 0 ? 0 : 1;
 }
 
-/** @param {{ command: string, args: string[] }} opdracht */
+/** @param {{ command: string, args: string[] }} command */
 function spawnRun({ command, args }) {
   const r = spawnSync(command, args, { stdio: 'inherit' });
   if (r.error !== undefined) console.error(`touched-tests: ${r.error.message}`);

@@ -17,7 +17,7 @@ function run(command: string, agent = 'reviewer') {
       committed: () => false,
       isDir: () => false,
       branch: 'feat/x',
-      netwerkvormen: [],
+      networkForms: [],
     },
   );
   return { deny: decision.deny, ask: decision.ask };

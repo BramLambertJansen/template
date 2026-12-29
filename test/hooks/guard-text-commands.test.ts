@@ -11,7 +11,7 @@ import {
   ordinaryTable,
 } from '../support/hard-core-tables.ts';
 import { HARD_CORE, ORDINARY, type Verdict } from './hard-core-rows.ts';
-import { echteNetwerkvormen } from './netwerkvormen-kit.ts';
+import { realNetworkForms } from './netwerkvormen-kit.ts';
 
 // Spec guard-text-commands (docs/template/specs/guard-text-commands.md): the role gate judges a command that a shell
 // gets as text as it judges that command itself. Every command here is data for `decide`; nothing is executed.
@@ -40,7 +40,7 @@ const env = {
   committed: (rel: string) => rel in FILES,
   isDir: (rel: string) => DIRS.has(rel),
   files: (rel: string) => Object.keys(FILES).filter((file) => rel === '' || file.startsWith(`${rel}/`)),
-  netwerkvormen: NO_FORMS,
+  networkForms: NO_FORMS,
   mergeTrusted: true,
   kitTrusted: true,
 };
@@ -356,7 +356,7 @@ describe('guard-text-commands/AC-8: input goes to the shell that reads it', () =
 // ---------- AC-10: the network form ----------
 
 describe('guard-text-commands/AC-10: a network command in a text is refused with its form', () => {
-  const context = { ...env, netwerkvormen: echteNetwerkvormen() };
+  const context = { ...env, networkForms: realNetworkForms() };
   const without = (command: string) =>
     ROLES.filter((role) => !judgeIn(context, command, role).ids.includes('network-form'));
 
@@ -407,7 +407,7 @@ describe('guard-text-commands/AC-12: the rows are those of the tables of the spe
     expect(table).toHaveLength(22);
     const rows = ORDINARY.filter((row) => row.spec === SPEC);
     expect(differences(table, rows.map(ordinaryLine))).toStrictEqual([]);
-    expect(new Set(ORDINARY.map((row) => row.commando)).size).toBe(ORDINARY.length);
+    expect(new Set(ORDINARY.map((row) => row.command)).size).toBe(ORDINARY.length);
   });
 });
 

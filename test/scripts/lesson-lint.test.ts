@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, test } from 'vitest';
 import { conceptOf } from '../../rails/hooks/lib/bilingual.mjs';
-import { leesSjabloon, toetsBody } from '../../scripts/kit/leerpunt.mjs';
+import { readTemplate, checkBody } from '../../scripts/kit/leerpunt.mjs';
 import { formProblems, LESSON_FORM, leakLine, leaks, signalName } from '../../scripts/kit/lesson-lint.mjs';
 import { plan } from '../../scripts/kit/starter-assemble.mjs';
 import { inTemplate } from '../../scripts/kit/template-release.mjs';
@@ -103,11 +103,11 @@ describe('the lesson form', () => {
   });
 
   test('app-lessons/AC-13: each body that the app accepts gives no error in toetsBody()', () => {
-    const fields = leesSjabloon(readFileSync(path.join(ROOT, '.github/ISSUE_TEMPLATE/leerpunt.yml'), 'utf8'));
+    const fields = readTemplate(readFileSync(path.join(ROOT, '.github/ISSUE_TEMPLATE/leerpunt.yml'), 'utf8'));
     const bodies = [BODY, bodyOf(removal()), ...SAMPLES.map((entry) => entry.body)];
     for (const body of bodies) {
       expect(formProblems({ title: TITLE, body })).toStrictEqual([]);
-      expect(toetsBody(body, fields)).toStrictEqual([]);
+      expect(checkBody(body, fields)).toStrictEqual([]);
     }
   });
 });

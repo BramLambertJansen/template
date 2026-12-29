@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, wr
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterAll, describe, expect, test } from 'vitest';
-import { pasToe, plan as resourcePlan, schrijf } from '../../scripts/kit/new-resource.mjs';
+import { applyIt, plan as resourcePlan, write } from '../../scripts/kit/new-resource.mjs';
 import { assemble, classRules, globToRegExp } from '../../scripts/kit/starter-assemble.mjs';
 import { inTemplate } from '../../scripts/kit/template-release.mjs';
 
@@ -52,11 +52,11 @@ describe('pnpm new:resource in an assembled starter', () => {
     writeFileSync(path.join(root, 'docs/specs/invoices.md'), '---\nstatus: approved\nnamespace: invoices\n---\n');
     const before = hashes(root);
 
-    const planned = await resourcePlan(root, 'invoices', { rollen: ['user'] });
-    await schrijf(root, planned);
-    for (const change of [...planned.gates, ...planned.declaratie]) {
-      const file = path.join(root, change.pad);
-      writeFileSync(file, pasToe(readFileSync(file, 'utf8'), change));
+    const planned = await resourcePlan(root, 'invoices', { roles: ['user'] });
+    await write(root, planned);
+    for (const change of [...planned.gates, ...planned.declaration]) {
+      const file = path.join(root, change.filePath);
+      writeFileSync(file, applyIt(readFileSync(file, 'utf8'), change));
     }
 
     const after = hashes(root);
@@ -67,7 +67,7 @@ describe('pnpm new:resource in an assembled starter', () => {
     expect(changed.filter(isKit)).toStrictEqual([]);
     // The migration of the app is a new file under the kit pattern db/migrations/**; it replaces no kit file.
     expect(added.filter((file) => isKit(file) && !file.startsWith('db/migrations/'))).toStrictEqual([]);
-    expect([...new Set(planned.declaratie.map((change) => change.pad))].sort()).toStrictEqual(SECURITY_FILES);
+    expect([...new Set(planned.declaration.map((change) => change.filePath))].sort()).toStrictEqual(SECURITY_FILES);
   });
 });
 
@@ -85,12 +85,12 @@ describe('pnpm new:resource and the security suite in an assembled starter', () 
     writeFileSync(path.join(root, 'docs/specs/invoices.md'), '---\nstatus: approved\nnamespace: invoices\n---\n');
     const before = hashes(root);
 
-    const planned = await resourcePlan(root, 'invoices', { rollen: ['user'] });
-    expect([...new Set(planned.declaratie.map((change) => change.pad))].sort()).toStrictEqual(APP_SECURITY_FILES);
-    await schrijf(root, planned);
-    for (const change of [...planned.gates, ...planned.declaratie]) {
-      const file = path.join(root, change.pad);
-      writeFileSync(file, pasToe(readFileSync(file, 'utf8'), change));
+    const planned = await resourcePlan(root, 'invoices', { roles: ['user'] });
+    expect([...new Set(planned.declaration.map((change) => change.filePath))].sort()).toStrictEqual(APP_SECURITY_FILES);
+    await write(root, planned);
+    for (const change of [...planned.gates, ...planned.declaration]) {
+      const file = path.join(root, change.filePath);
+      writeFileSync(file, applyIt(readFileSync(file, 'utf8'), change));
     }
 
     const after = hashes(root);

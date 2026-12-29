@@ -21,34 +21,34 @@ function revParse(dir: string, rev: string): string {
 }
 
 /** A source repo with two commits (gates.json committed so it is a template), cloned with `--depth 1` via file://. */
-function ondiepeKloon(): { kloon: string; oud: string } {
-  const ouder = mkdtempSync(path.join(tmpdir(), 'blame-shallow-'));
-  dirs.push(ouder);
-  const bron = path.join(ouder, 'bron');
-  mkdirSync(path.join(bron, '.claude'), { recursive: true });
-  git(bron, undefined, 'init', '-q', '-b', 'main');
-  writeFileSync(path.join(bron, '.claude/gates.json'), GATES_TEMPLATE);
-  writeFileSync(path.join(bron, 'a.txt'), 'a\n');
-  git(bron, undefined, 'add', '-A');
-  git(bron, undefined, 'commit', '-qm', 'a');
-  const oud = revParse(bron, 'HEAD');
-  writeFileSync(path.join(bron, 'b.txt'), 'b\n');
-  git(bron, undefined, 'add', '-A');
-  git(bron, undefined, 'commit', '-qm', 'b');
-  git(ouder, undefined, 'clone', '-q', '--depth', '1', `file://${bron}`, 'kloon');
-  const kloon = path.join(ouder, 'kloon');
-  expect(revParse(kloon, '--is-shallow-repository')).toBe('true');
+function shallowClone(): { clone: string; old: string } {
+  const parent = mkdtempSync(path.join(tmpdir(), 'blame-shallow-'));
+  dirs.push(parent);
+  const source = path.join(parent, 'bron');
+  mkdirSync(path.join(source, '.claude'), { recursive: true });
+  git(source, undefined, 'init', '-q', '-b', 'main');
+  writeFileSync(path.join(source, '.claude/gates.json'), GATES_TEMPLATE);
+  writeFileSync(path.join(source, 'a.txt'), 'a\n');
+  git(source, undefined, 'add', '-A');
+  git(source, undefined, 'commit', '-qm', 'a');
+  const old = revParse(source, 'HEAD');
+  writeFileSync(path.join(source, 'b.txt'), 'b\n');
+  git(source, undefined, 'add', '-A');
+  git(source, undefined, 'commit', '-qm', 'b');
+  git(parent, undefined, 'clone', '-q', '--depth', '1', `file://${source}`, 'kloon');
+  const clone = path.join(parent, 'kloon');
+  expect(revParse(clone, '--is-shallow-repository')).toBe('true');
   // A tracked change makes HEAD the comparison base (no HEAD^1 needed), so the SHA check itself is what runs.
-  writeFileSync(path.join(kloon, 'a.txt'), 'changed\n');
-  return { kloon, oud };
+  writeFileSync(path.join(clone, 'a.txt'), 'changed\n');
+  return { clone, old };
 }
 
 describe('blame-ignore-revs/shallow', () => {
   test('blame-ignore-revs/shallow: an unreachable SHA in a shallow clone names git fetch --unshallow origin main', () => {
-    const { kloon, oud } = ondiepeKloon();
-    writeFileSync(path.join(kloon, FILE), `# header\n# #1 rename\n${oud}\n`);
+    const { clone, old } = shallowClone();
+    writeFileSync(path.join(clone, FILE), `# header\n# #1 rename\n${old}\n`);
 
-    const messages = blameIgnoreViolations(kloon).map((v) => v.message);
+    const messages = blameIgnoreViolations(clone).map((v) => v.message);
 
     expect(messages).toStrictEqual([
       `${FILE}:3: SHA not reachable from the comparison base: the clone is shallow (git fetch --unshallow origin main)`,
@@ -56,14 +56,14 @@ describe('blame-ignore-revs/shallow', () => {
   });
 
   test('blame-ignore-revs/shallow: the same SHA in a full clone keeps the plain message', () => {
-    const { kloon, oud } = ondiepeKloon();
-    git(kloon, undefined, 'fetch', '-q', '--unshallow', 'origin');
-    expect(revParse(kloon, '--is-shallow-repository')).toBe('false');
+    const { clone, old } = shallowClone();
+    git(clone, undefined, 'fetch', '-q', '--unshallow', 'origin');
+    expect(revParse(clone, '--is-shallow-repository')).toBe('false');
     // Full history: the SHA is reachable now, so use a made-up one for the plain not-reachable message.
-    expect(oud).not.toBe('');
-    writeFileSync(path.join(kloon, FILE), `# header\n# #1 rename\n${'0123456789abcdef'.repeat(2)}01234567\n`);
+    expect(old).not.toBe('');
+    writeFileSync(path.join(clone, FILE), `# header\n# #1 rename\n${'0123456789abcdef'.repeat(2)}01234567\n`);
 
-    const messages = blameIgnoreViolations(kloon).map((v) => v.message);
+    const messages = blameIgnoreViolations(clone).map((v) => v.message);
 
     expect(messages).toStrictEqual([`${FILE}:3: SHA not reachable from the comparison base`]);
   });

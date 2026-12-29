@@ -8,20 +8,20 @@ import {
   RULESET_ID,
   ROOT,
   UPGRADE,
-  endpointsVoor,
-  faal,
-  ghFunctie,
-  goedeAntwoorden,
+  endpointsFor,
+  fail,
+  ghFunction,
+  goodAnswers,
   json,
-  lijst,
-  checkLijst,
+  list,
+  checkList,
   obj,
   parameters,
   requiredChecks,
-  tekst,
-  type Antwoorden,
+  text,
+  type Answers,
   type Endpoints,
-  type GhFunctie,
+  type GhFunction,
 } from './helpers/gh-stub.ts';
 
 // Tests for scripts/kit/ruleset-controle.mjs (spec nieuwe-app-script, build step 2, AC-19), written before the build.
@@ -33,224 +33,224 @@ const MIST =
   'scripts/kit/ruleset-controle.mjs does not exist: the developer builds it (spec nieuwe-app-script, build step 2)';
 const REPO = 'a/b';
 const ID = String(RULESET_ID);
-const LIJST_PAD = `repos/${REPO}/rulesets`;
-const DETAIL_PAD = `repos/${REPO}/rulesets/${ID}`;
-const REPO_PAD = `repos/${REPO}`;
-const WORKFLOW_PAD = `repos/${REPO}/actions/permissions/workflow`;
-const ACTIONS_PAD = `repos/${REPO}/actions/permissions`;
+const LIST_PATH = `repos/${REPO}/rulesets`;
+const DETAIL_PATH = `repos/${REPO}/rulesets/${ID}`;
+const REPO_PATH = `repos/${REPO}`;
+const WORKFLOW_PATH = `repos/${REPO}/actions/permissions/workflow`;
+const ACTIONS_PATH = `repos/${REPO}/actions/permissions`;
 
-const Bevindingen = z.array(z.object({ code: z.string(), details: z.array(z.string()) }));
-type Bevindingen = z.infer<typeof Bevindingen>;
+const Findings = z.array(z.object({ code: z.string(), details: z.array(z.string()) }));
+type Findings = z.infer<typeof Findings>;
 
 interface Module {
-  controleerRuleset: (gh: GhFunctie, opties: { repo: string; requiredChecks: string[] }) => unknown;
-  controleerInstellingen: (gh: GhFunctie, opties: { repo: string }) => unknown;
+  checkRuleset: (gh: GhFunction, options: { repo: string; requiredChecks: string[] }) => unknown;
+  checkSettings: (gh: GhFunction, options: { repo: string }) => unknown;
 }
 
-async function laad(): Promise<Module> {
+async function load(): Promise<Module> {
   expect(existsSync(MODULE), MIST).toBe(true);
   const mod: unknown = await import(pathToFileURL(MODULE).href);
   return unsafeCast<Module>(mod, 'dynamic import; the shape is in Module and is checked with zod per call');
 }
 
 interface Run {
-  bevindingen: Bevindingen;
+  findings: Findings;
   log: string[][];
 }
 
 // `await` works on a synchronous as well as an asynchronous module (the spec leaves that open).
 async function ruleset(endpoints: Endpoints, checks: string[] = requiredChecks()): Promise<Run> {
   const log: string[][] = [];
-  const mod = await laad();
-  const uit = await mod.controleerRuleset(ghFunctie(endpoints, log), { repo: REPO, requiredChecks: checks });
-  return { bevindingen: Bevindingen.parse(uit), log };
+  const mod = await load();
+  const out = await mod.checkRuleset(ghFunction(endpoints, log), { repo: REPO, requiredChecks: checks });
+  return { findings: Findings.parse(out), log };
 }
 
-async function instellingen(endpoints: Endpoints): Promise<Run> {
+async function settings(endpoints: Endpoints): Promise<Run> {
   const log: string[][] = [];
-  const mod = await laad();
-  const uit = await mod.controleerInstellingen(ghFunctie(endpoints, log), { repo: REPO });
-  return { bevindingen: Bevindingen.parse(uit), log };
+  const mod = await load();
+  const out = await mod.checkSettings(ghFunction(endpoints, log), { repo: REPO });
+  return { findings: Findings.parse(out), log };
 }
 
 /** Endpoints of a healthy repo, after a change of the answers. */
-function met(wijzig: (a: Antwoorden) => void, extra: Endpoints = {}): Endpoints {
-  const a = goedeAntwoorden();
-  wijzig(a);
-  return endpointsVoor(REPO, a, extra);
+function withIt(update: (a: Answers) => void, extra: Endpoints = {}): Endpoints {
+  const a = goodAnswers();
+  update(a);
+  return endpointsFor(REPO, a, extra);
 }
 
-function zonderRegel(a: Antwoorden, type: string): void {
-  a.detail['rules'] = lijst(a.detail['rules'])
+function withoutEntry(a: Answers, type: string): void {
+  a.detail['rules'] = list(a.detail['rules'])
     .map(obj)
-    .filter((kandidaat) => kandidaat['type'] !== type);
+    .filter((candidate) => candidate['type'] !== type);
 }
 
-interface Geval {
-  naam: string;
+interface TestCase {
+  name: string;
   code: string;
   /** The endpoints with one deviation. */
-  bouw: () => Endpoints;
+  build: () => Endpoints;
   /** Exactly the details (any order); omit when the spec does not pin the name, with `bevat` as the lower bound. */
   details?: string[];
   /** The details are exactly one name that contains this text (the spec says "endpoint (path) or the field name"). */
-  bevat?: string;
+  contains?: string;
 }
 
-function eisGeval(run: Run, geval: Geval): void {
+function requirementCase(run: Run, testCase: TestCase): void {
   expect(
-    run.bevindingen.map((bevinding) => bevinding.code),
-    `exactly the code ${geval.code}, once`,
-  ).toStrictEqual([geval.code]);
-  const details = run.bevindingen[0]?.details ?? [];
-  if (geval.details !== undefined) expect(details.toSorted()).toStrictEqual(geval.details.toSorted());
-  if (geval.bevat !== undefined) {
-    expect(details, `details contains one name with ${geval.bevat}`).toHaveLength(1);
-    expect(details[0]).toContain(geval.bevat);
+    run.findings.map((finding) => finding.code),
+    `exactly the code ${testCase.code}, once`,
+  ).toStrictEqual([testCase.code]);
+  const details = run.findings[0]?.details ?? [];
+  if (testCase.details !== undefined) expect(details.toSorted()).toStrictEqual(testCase.details.toSorted());
+  if (testCase.contains !== undefined) {
+    expect(details, `details contains one name with ${testCase.contains}`).toHaveLength(1);
+    expect(details[0]).toContain(testCase.contains);
   }
 }
 
 describe('nieuwe-app-script/AC-19: controleerRuleset', () => {
   test('nieuwe-app-script/AC-19 a ruleset equal to the payload of scripts/github-ruleset.sh gives an empty list', async () => {
-    const { bevindingen } = await ruleset(met(() => undefined));
-    expect(bevindingen).toStrictEqual([]);
+    const { findings } = await ruleset(withIt(() => undefined));
+    expect(findings).toStrictEqual([]);
   });
 
   test('nieuwe-app-script/AC-19 the healthy ruleset really contains the checks from requiredChecks (the expectation is the real payload)', () => {
-    const a = goedeAntwoorden();
-    const namen = checkLijst(a).map((check) => check['context']);
-    expect(namen).toStrictEqual(requiredChecks());
-    expect(checkLijst(a).every((check) => check['integration_id'] === 15368)).toBe(true);
+    const a = goodAnswers();
+    const names = checkList(a).map((check) => check['context']);
+    expect(names).toStrictEqual(requiredChecks());
+    expect(checkList(a).every((check) => check['integration_id'] === 15368)).toBe(true);
   });
 
-  const SCHRAAL: Geval[] = [
+  const LEAN: TestCase[] = [
     {
-      naam: 'ruleset list fails with "Upgrade to GitHub Pro" in stderr',
+      name: 'ruleset list fails with "Upgrade to GitHub Pro" in stderr',
       code: 'RULESETS_NIET_BESCHIKBAAR',
       details: [],
-      bouw: () => met(() => undefined, { [LIJST_PAD]: faal(UPGRADE) }),
+      build: () => withIt(() => undefined, { [LIST_PATH]: fail(UPGRADE) }),
     },
     {
-      naam: 'ruleset list fails with "Upgrade to GitHub Pro" in stdout',
+      name: 'ruleset list fails with "Upgrade to GitHub Pro" in stdout',
       code: 'RULESETS_NIET_BESCHIKBAAR',
       details: [],
-      bouw: () => met(() => undefined, { [LIJST_PAD]: { stdout: UPGRADE, stderr: '', exit: 1 } }),
+      build: () => withIt(() => undefined, { [LIST_PATH]: { stdout: UPGRADE, stderr: '', exit: 1 } }),
     },
     {
-      naam: 'no ruleset at all',
+      name: 'no ruleset at all',
       code: 'GEEN_RULESET',
       details: [],
-      bouw: () =>
-        met((a) => {
-          a.lijst = [];
+      build: () =>
+        withIt((a) => {
+          a.list = [];
         }),
     },
     {
-      naam: 'only a ruleset with another name',
+      name: 'only a ruleset with another name',
       code: 'GEEN_RULESET',
       details: [],
-      bouw: () =>
-        met((a) => {
-          a.lijst = [{ id: RULESET_ID, name: 'develop', source_type: 'Repository' }];
+      build: () =>
+        withIt((a) => {
+          a.list = [{ id: RULESET_ID, name: 'develop', source_type: 'Repository' }];
         }),
     },
     {
-      naam: 'only an org ruleset main (source_type Organization)',
+      name: 'only an org ruleset main (source_type Organization)',
       code: 'GEEN_RULESET',
       details: [],
-      bouw: () =>
-        met((a) => {
-          a.lijst = [{ id: 7, name: 'main', source_type: 'Organization' }];
+      build: () =>
+        withIt((a) => {
+          a.list = [{ id: 7, name: 'main', source_type: 'Organization' }];
         }),
     },
   ];
 
-  const NIET_ACTIEF: Geval[] = [
+  const NOT_ACTIVE: TestCase[] = [
     {
-      naam: 'enforcement disabled',
+      name: 'enforcement disabled',
       code: 'RULESET_NIET_ACTIEF',
       details: ['enforcement'],
-      bouw: () =>
-        met((a) => {
+      build: () =>
+        withIt((a) => {
           a.detail['enforcement'] = 'disabled';
         }),
     },
     {
-      naam: 'target tag',
+      name: 'target tag',
       code: 'RULESET_NIET_ACTIEF',
       details: ['target'],
-      bouw: () =>
-        met((a) => {
+      build: () =>
+        withIt((a) => {
           a.detail['target'] = 'tag';
         }),
     },
     {
-      naam: 'conditions.ref_name include differs',
+      name: 'conditions.ref_name include differs',
       code: 'RULESET_NIET_ACTIEF',
-      bevat: 'ref_name',
-      bouw: () =>
-        met((a) => {
+      contains: 'ref_name',
+      build: () =>
+        withIt((a) => {
           obj(obj(a.detail['conditions'])['ref_name'])['include'] = ['refs/heads/main'];
         }),
     },
     {
-      naam: 'conditions.ref_name exclude is not empty',
+      name: 'conditions.ref_name exclude is not empty',
       code: 'RULESET_NIET_ACTIEF',
-      bevat: 'ref_name',
-      bouw: () =>
-        met((a) => {
+      contains: 'ref_name',
+      build: () =>
+        withIt((a) => {
           obj(obj(a.detail['conditions'])['ref_name'])['exclude'] = ['refs/heads/x'];
         }),
     },
   ];
 
-  const BYPASS: Geval[] = [
+  const BYPASS: TestCase[] = [
     {
-      naam: 'bypass_actors is not empty',
+      name: 'bypass_actors is not empty',
       code: 'BYPASS',
       details: ['bypass_actors'],
-      bouw: () =>
-        met((a) => {
+      build: () =>
+        withIt((a) => {
           a.detail['bypass_actors'] = [{ actor_id: 5, actor_type: 'RepositoryRole', bypass_mode: 'always' }];
         }),
     },
     {
-      naam: 'current_user_can_bypass always',
+      name: 'current_user_can_bypass always',
       code: 'BYPASS',
       details: ['current_user_can_bypass'],
-      bouw: () =>
-        met((a) => {
+      build: () =>
+        withIt((a) => {
           a.detail['current_user_can_bypass'] = 'always';
         }),
     },
     {
-      naam: 'current_user_can_bypass pull_requests_only',
+      name: 'current_user_can_bypass pull_requests_only',
       code: 'BYPASS',
       details: ['current_user_can_bypass'],
-      bouw: () =>
-        met((a) => {
+      build: () =>
+        withIt((a) => {
           a.detail['current_user_can_bypass'] = 'pull_requests_only';
         }),
     },
   ];
 
-  const REGELS: Geval[] = [
-    ...['deletion', 'non_fast_forward', 'pull_request'].map((type): Geval => ({
-      naam: `the rule ${type} is missing`,
+  const LINES: TestCase[] = [
+    ...['deletion', 'non_fast_forward', 'pull_request'].map((type): TestCase => ({
+      name: `the rule ${type} is missing`,
       code: 'REGELS',
       details: [type],
-      bouw: () =>
-        met((a) => {
-          zonderRegel(a, type);
+      build: () =>
+        withIt((a) => {
+          withoutEntry(a, type);
         }),
     })),
     {
-      naam: 'a rule type besides the four',
+      name: 'a rule type besides the four',
       code: 'REGELS',
       details: ['required_linear_history'],
-      bouw: () =>
-        met((a) => {
-          lijst(a.detail['rules']).push({ type: 'required_linear_history' });
+      build: () =>
+        withIt((a) => {
+          list(a.detail['rules']).push({ type: 'required_linear_history' });
         }),
     },
     ...[
@@ -262,114 +262,114 @@ describe('nieuwe-app-script/AC-19: controleerRuleset', () => {
       ['required_review_thread_resolution', true],
       ['allowed_merge_methods', ['merge', 'squash', 'rebase']],
       ['allowed_merge_methods', ['merge']],
-    ].map(([naam = '', waarde]): Geval => ({
-      naam: `pull_request.${String(naam)} differs`,
+    ].map(([name = '', value]): TestCase => ({
+      name: `pull_request.${String(name)} differs`,
       code: 'REGELS',
-      details: [`pull_request.${String(naam)}`],
-      bouw: () =>
-        met((a) => {
-          parameters(a, 'pull_request')[String(naam)] = waarde;
+      details: [`pull_request.${String(name)}`],
+      build: () =>
+        withIt((a) => {
+          parameters(a, 'pull_request')[String(name)] = value;
         }),
     })),
   ];
 
-  const CHECKS: Geval[] = [
+  const CHECKS: TestCase[] = [
     {
-      naam: 'one required check fewer than requiredChecks',
+      name: 'one required check fewer than requiredChecks',
       code: 'CHECKS',
       details: ['osv-scanner'],
-      bouw: () =>
-        met((a) => {
-          parameters(a, 'required_status_checks')['required_status_checks'] = checkLijst(a).filter(
+      build: () =>
+        withIt((a) => {
+          parameters(a, 'required_status_checks')['required_status_checks'] = checkList(a).filter(
             (check) => check['context'] !== 'osv-scanner',
           );
         }),
     },
     {
-      naam: 'one required check more than requiredChecks',
+      name: 'one required check more than requiredChecks',
       code: 'CHECKS',
       details: ['extra-check'],
-      bouw: () =>
-        met((a) => {
+      build: () =>
+        withIt((a) => {
           parameters(a, 'required_status_checks')['required_status_checks'] = [
-            ...checkLijst(a),
+            ...checkList(a),
             { context: 'extra-check', integration_id: 15368 },
           ];
         }),
     },
     {
-      naam: 'a check with a different integration_id',
+      name: 'a check with a different integration_id',
       code: 'CHECKS',
       details: ['gate:fast'],
-      bouw: () =>
-        met((a) => {
-          const eerste = checkLijst(a).find((check) => check['context'] === 'gate:fast');
-          if (eerste === undefined) throw new Error('gate:fast is missing in the payload');
-          eerste['integration_id'] = 1;
+      build: () =>
+        withIt((a) => {
+          const first = checkList(a).find((check) => check['context'] === 'gate:fast');
+          if (first === undefined) throw new Error('gate:fast is missing in the payload');
+          first['integration_id'] = 1;
         }),
     },
     {
-      naam: 'strict_required_status_checks_policy true',
+      name: 'strict_required_status_checks_policy true',
       code: 'CHECKS',
       details: ['strict_required_status_checks_policy'],
-      bouw: () =>
-        met((a) => {
+      build: () =>
+        withIt((a) => {
           parameters(a, 'required_status_checks')['strict_required_status_checks_policy'] = true;
         }),
     },
     {
-      naam: 'the rule required_status_checks is missing',
+      name: 'the rule required_status_checks is missing',
       code: 'CHECKS',
       details: ['required_status_checks'],
-      bouw: () =>
-        met((a) => {
-          zonderRegel(a, 'required_status_checks');
+      build: () =>
+        withIt((a) => {
+          withoutEntry(a, 'required_status_checks');
         }),
     },
   ];
 
-  const ONLEESBAAR: Geval[] = [
+  const UNREADABLE: TestCase[] = [
     {
-      naam: 'the ruleset list fails with another gh error',
+      name: 'the ruleset list fails with another gh error',
       code: 'RULESET_ONLEESBAAR',
-      details: [LIJST_PAD],
-      bouw: () => met(() => undefined, { [LIJST_PAD]: faal('gh: Bad credentials (HTTP 401)') }),
+      details: [LIST_PATH],
+      build: () => withIt(() => undefined, { [LIST_PATH]: fail('gh: Bad credentials (HTTP 401)') }),
     },
     {
-      naam: 'the ruleset list is not JSON',
+      name: 'the ruleset list is not JSON',
       code: 'RULESET_ONLEESBAAR',
-      details: [LIJST_PAD],
-      bouw: () => met(() => undefined, { [LIJST_PAD]: tekst('<html>not json</html>') }),
+      details: [LIST_PATH],
+      build: () => withIt(() => undefined, { [LIST_PATH]: text('<html>not json</html>') }),
     },
     {
-      naam: 'the rules API of the ruleset fails',
+      name: 'the rules API of the ruleset fails',
       code: 'RULESET_ONLEESBAAR',
-      details: [DETAIL_PAD],
-      bouw: () => met(() => undefined, { [DETAIL_PAD]: faal('gh: Not Found (HTTP 404)') }),
+      details: [DETAIL_PATH],
+      build: () => withIt(() => undefined, { [DETAIL_PATH]: fail('gh: Not Found (HTTP 404)') }),
     },
     {
-      naam: 'the rules API of the ruleset gives no JSON',
+      name: 'the rules API of the ruleset gives no JSON',
       code: 'RULESET_ONLEESBAAR',
-      details: [DETAIL_PAD],
-      bouw: () => met(() => undefined, { [DETAIL_PAD]: tekst('not json') }),
+      details: [DETAIL_PATH],
+      build: () => withIt(() => undefined, { [DETAIL_PATH]: text('not json') }),
     },
     {
-      naam: 'a list item without source_type',
+      name: 'a list item without source_type',
       code: 'RULESET_ONLEESBAAR',
-      bevat: '',
-      bouw: () =>
-        met((a) => {
-          a.lijst = [{ id: RULESET_ID, name: 'main' }];
+      contains: '',
+      build: () =>
+        withIt((a) => {
+          a.list = [{ id: RULESET_ID, name: 'main' }];
         }),
     },
     ...['enforcement', 'target', 'conditions', 'bypass_actors', 'current_user_can_bypass', 'rules'].map(
-      (veld): Geval => ({
-        naam: `the top-level field ${veld} is missing`,
+      (field): TestCase => ({
+        name: `the top-level field ${field} is missing`,
         code: 'RULESET_ONLEESBAAR',
-        bevat: veld,
-        bouw: () =>
-          met((a) => {
-            Reflect.deleteProperty(a.detail, veld);
+        contains: field,
+        build: () =>
+          withIt((a) => {
+            Reflect.deleteProperty(a.detail, field);
           }),
       }),
     ),
@@ -380,262 +380,266 @@ describe('nieuwe-app-script/AC-19: controleerRuleset', () => {
       'require_last_push_approval',
       'required_review_thread_resolution',
       'allowed_merge_methods',
-    ].map((veld): Geval => ({
-      naam: `pull_request.${veld} is missing in a present rule (no REGELS)`,
+    ].map((field): TestCase => ({
+      name: `pull_request.${field} is missing in a present rule (no REGELS)`,
       code: 'RULESET_ONLEESBAAR',
-      details: [`pull_request.${veld}`],
-      bouw: () =>
-        met((a) => {
-          Reflect.deleteProperty(parameters(a, 'pull_request'), veld);
+      details: [`pull_request.${field}`],
+      build: () =>
+        withIt((a) => {
+          Reflect.deleteProperty(parameters(a, 'pull_request'), field);
         }),
     })),
-    ...['strict_required_status_checks_policy', 'required_status_checks'].map((veld): Geval => ({
-      naam: `${veld} is missing in the present rule required_status_checks (no CHECKS)`,
+    ...['strict_required_status_checks_policy', 'required_status_checks'].map((field): TestCase => ({
+      name: `${field} is missing in the present rule required_status_checks (no CHECKS)`,
       code: 'RULESET_ONLEESBAAR',
-      details: [`required_status_checks.${veld}`],
-      bouw: () =>
-        met((a) => {
-          Reflect.deleteProperty(parameters(a, 'required_status_checks'), veld);
+      details: [`required_status_checks.${field}`],
+      build: () =>
+        withIt((a) => {
+          Reflect.deleteProperty(parameters(a, 'required_status_checks'), field);
         }),
     })),
     {
-      naam: 'a check without integration_id (no CHECKS)',
+      name: 'a check without integration_id (no CHECKS)',
       code: 'RULESET_ONLEESBAAR',
       details: ['required_status_checks.integration_id'],
-      bouw: () =>
-        met((a) => {
-          const eerste = checkLijst(a).find((check) => check['context'] === 'gate:fast');
-          if (eerste === undefined) throw new Error('gate:fast is missing in the payload');
-          Reflect.deleteProperty(eerste, 'integration_id');
+      build: () =>
+        withIt((a) => {
+          const first = checkList(a).find((check) => check['context'] === 'gate:fast');
+          if (first === undefined) throw new Error('gate:fast is missing in the payload');
+          Reflect.deleteProperty(first, 'integration_id');
         }),
     },
   ];
 
   describe.each([
-    { groep: 'RULESETS_NIET_BESCHIKBAAR and GEEN_RULESET', gevallen: SCHRAAL },
-    { groep: 'RULESET_NIET_ACTIEF', gevallen: NIET_ACTIEF },
-    { groep: 'BYPASS', gevallen: BYPASS },
-    { groep: 'REGELS', gevallen: REGELS },
-    { groep: 'CHECKS', gevallen: CHECKS },
-    { groep: 'RULESET_ONLEESBAAR and the precedence rule', gevallen: ONLEESBAAR },
-  ])('$groep', ({ gevallen }) => {
-    test.each(gevallen)('nieuwe-app-script/AC-19 $naam gives exactly $code', async (geval) => {
-      eisGeval(await ruleset(geval.bouw()), geval);
+    { group: 'RULESETS_NIET_BESCHIKBAAR and GEEN_RULESET', testCases: LEAN },
+    { group: 'RULESET_NIET_ACTIEF', testCases: NOT_ACTIVE },
+    { group: 'BYPASS', testCases: BYPASS },
+    { group: 'REGELS', testCases: LINES },
+    { group: 'CHECKS', testCases: CHECKS },
+    { group: 'RULESET_ONLEESBAAR and the precedence rule', testCases: UNREADABLE },
+  ])('$groep', ({ testCases }) => {
+    test.each(testCases)('nieuwe-app-script/AC-19 $naam gives exactly $code', async (testCase) => {
+      requirementCase(await ruleset(testCase.build()), testCase);
     });
   });
 
   test('nieuwe-app-script/AC-19 an extra ruleset main of an organization and extra fields do not change the outcome', async () => {
-    const endpoints = met((a) => {
-      a.lijst = [{ id: 7, name: 'main', source_type: 'Organization' }, ...a.lijst];
+    const endpoints = withIt((a) => {
+      a.list = [{ id: 7, name: 'main', source_type: 'Organization' }, ...a.list];
       parameters(a, 'required_status_checks')['do_not_enforce_on_create'] = true;
       parameters(a, 'pull_request')['required_reviewers'] = [];
     });
-    const { bevindingen } = await ruleset(endpoints);
-    expect(bevindingen).toStrictEqual([]);
+    const { findings } = await ruleset(endpoints);
+    expect(findings).toStrictEqual([]);
   });
 
   test('nieuwe-app-script/AC-19 an org ruleset main whose detail is missing is not even fetched', async () => {
-    const endpoints = met((a) => {
-      a.lijst = [{ id: 7, name: 'main', source_type: 'Organization' }, ...a.lijst];
+    const endpoints = withIt((a) => {
+      a.list = [{ id: 7, name: 'main', source_type: 'Organization' }, ...a.list];
     });
-    const { bevindingen, log } = await ruleset(endpoints);
-    expect(bevindingen).toStrictEqual([]);
+    const { findings, log } = await ruleset(endpoints);
+    expect(findings).toStrictEqual([]);
     expect(
       log.map((args) => args[1]),
       'only the list and the repo ruleset',
-    ).toStrictEqual([LIJST_PAD, DETAIL_PAD]);
+    ).toStrictEqual([LIST_PATH, DETAIL_PATH]);
   });
 
   test('nieuwe-app-script/AC-19 two deviations in different codes give both codes, each once', async () => {
-    const endpoints = met((a) => {
+    const endpoints = withIt((a) => {
       a.detail['enforcement'] = 'disabled';
       a.detail['bypass_actors'] = [{ actor_id: 5 }];
     });
-    const { bevindingen } = await ruleset(endpoints);
-    expect(bevindingen.map((bevinding) => bevinding.code).toSorted()).toStrictEqual(['BYPASS', 'RULESET_NIET_ACTIEF']);
+    const { findings } = await ruleset(endpoints);
+    expect(findings.map((finding) => finding.code).toSorted()).toStrictEqual(['BYPASS', 'RULESET_NIET_ACTIEF']);
   });
 
   test('nieuwe-app-script/AC-19 another list requiredChecks gives CHECKS with the missing name', async () => {
-    const { bevindingen } = await ruleset(
-      met(() => undefined),
+    const { findings } = await ruleset(
+      withIt(() => undefined),
       [...requiredChecks(), 'new-check'],
     );
-    expect(bevindingen).toStrictEqual([{ code: 'CHECKS', details: ['new-check'] }]);
+    expect(findings).toStrictEqual([{ code: 'CHECKS', details: ['new-check'] }]);
   });
 
   test('nieuwe-app-script/AC-19 no details contain a value from an answer', async () => {
-    const MERK = 'SECRET-VALUE-98765';
-    const endpoints = met((a) => {
-      a.detail['enforcement'] = MERK;
-      a.detail['target'] = MERK;
-      a.detail['current_user_can_bypass'] = MERK;
+    const MARK = 'SECRET-VALUE-98765';
+    const endpoints = withIt((a) => {
+      a.detail['enforcement'] = MARK;
+      a.detail['target'] = MARK;
+      a.detail['current_user_can_bypass'] = MARK;
       parameters(a, 'pull_request')['required_approving_review_count'] = 98765;
-      parameters(a, 'pull_request')['allowed_merge_methods'] = [MERK];
-      parameters(a, 'required_status_checks')['strict_required_status_checks_policy'] = MERK;
-      const eerste = checkLijst(a)[0];
-      if (eerste !== undefined) eerste['integration_id'] = 98765;
+      parameters(a, 'pull_request')['allowed_merge_methods'] = [MARK];
+      parameters(a, 'required_status_checks')['strict_required_status_checks_policy'] = MARK;
+      const first = checkList(a)[0];
+      if (first !== undefined) first['integration_id'] = 98765;
     });
-    const { bevindingen } = await ruleset(endpoints);
-    expect(bevindingen.length, 'there are findings').toBeGreaterThan(0);
-    expect(JSON.stringify(bevindingen)).not.toContain('98765');
-    expect(JSON.stringify(bevindingen)).not.toContain(MERK);
+    const { findings } = await ruleset(endpoints);
+    expect(findings.length, 'there are findings').toBeGreaterThan(0);
+    expect(JSON.stringify(findings)).not.toContain('98765');
+    expect(JSON.stringify(findings)).not.toContain(MARK);
   });
 });
 
 describe('nieuwe-app-script/AC-19: controleerInstellingen', () => {
   test('nieuwe-app-script/AC-19 settings equal to playbook 6.2 give an empty list', async () => {
-    const { bevindingen } = await instellingen(met(() => undefined));
-    expect(bevindingen).toStrictEqual([]);
+    const { findings } = await settings(withIt(() => undefined));
+    expect(findings).toStrictEqual([]);
   });
 
-  const geval = (naam: string, code: string, ...rest: [bouw: () => Endpoints, extra?: Partial<Geval>]): Geval => ({
-    naam,
+  const testCase = (
+    name: string,
+    code: string,
+    ...rest: [build: () => Endpoints, extra?: Partial<TestCase>]
+  ): TestCase => ({
+    name,
     code,
-    bouw: rest[0],
+    build: rest[0],
     ...rest[1],
   });
-  const repoVeld = (veld: string, waarde: unknown): (() => Endpoints) => {
+  const repoField = (field: string, value: unknown): (() => Endpoints) => {
     return () =>
-      met((a) => {
-        a.repo[veld] = waarde;
+      withIt((a) => {
+        a.repo[field] = value;
       });
   };
 
-  const INSTELLINGEN: Geval[] = [
-    geval('allow_merge_commit false', 'MERGE_METHODEN', repoVeld('allow_merge_commit', false), {
+  const SETTINGS: TestCase[] = [
+    testCase('allow_merge_commit false', 'MERGE_METHODEN', repoField('allow_merge_commit', false), {
       details: ['allow_merge_commit'],
     }),
-    geval('allow_squash_merge false', 'MERGE_METHODEN', repoVeld('allow_squash_merge', false), {
+    testCase('allow_squash_merge false', 'MERGE_METHODEN', repoField('allow_squash_merge', false), {
       details: ['allow_squash_merge'],
     }),
-    geval('allow_rebase_merge true', 'MERGE_METHODEN', repoVeld('allow_rebase_merge', true), {
+    testCase('allow_rebase_merge true', 'MERGE_METHODEN', repoField('allow_rebase_merge', true), {
       details: ['allow_rebase_merge'],
     }),
-    geval('allow_auto_merge true', 'MERGE_METHODEN', repoVeld('allow_auto_merge', true), {
+    testCase('allow_auto_merge true', 'MERGE_METHODEN', repoField('allow_auto_merge', true), {
       details: ['allow_auto_merge'],
     }),
-    geval('delete_branch_on_merge false', 'MERGE_METHODEN', repoVeld('delete_branch_on_merge', false), {
+    testCase('delete_branch_on_merge false', 'MERGE_METHODEN', repoField('delete_branch_on_merge', false), {
       details: ['delete_branch_on_merge'],
     }),
-    geval(
+    testCase(
       'default_workflow_permissions write',
       'WORKFLOW_RECHTEN',
       () =>
-        met((a) => {
+        withIt((a) => {
           a.workflow['default_workflow_permissions'] = 'write';
         }),
       { details: ['default_workflow_permissions'] },
     ),
-    geval(
+    testCase(
       'can_approve_pull_request_reviews true',
       'WORKFLOW_RECHTEN',
       () =>
-        met((a) => {
+        withIt((a) => {
           a.workflow['can_approve_pull_request_reviews'] = true;
         }),
       { details: ['can_approve_pull_request_reviews'] },
     ),
-    geval(
+    testCase(
       'enabled false',
       'ACTIONS',
       () =>
-        met((a) => {
+        withIt((a) => {
           a.actions['enabled'] = false;
         }),
       { details: ['enabled'] },
     ),
-    geval(
+    testCase(
       'allowed_actions selected',
       'ACTIONS',
       () =>
-        met((a) => {
+        withIt((a) => {
           a.actions['allowed_actions'] = 'selected';
         }),
       { details: ['allowed_actions'] },
     ),
-    geval(
+    testCase(
       'sha_pinning_required false',
       'ACTIONS',
       () =>
-        met((a) => {
+        withIt((a) => {
           a.actions['sha_pinning_required'] = false;
         }),
       { details: ['sha_pinning_required'] },
     ),
-    geval(
+    testCase(
       'sha_pinning_required missing: only SHA_PINNING_ONBEKEND',
       'SHA_PINNING_ONBEKEND',
       () =>
-        met((a) => {
+        withIt((a) => {
           Reflect.deleteProperty(a.actions, 'sha_pinning_required');
         }),
       { details: [] },
     ),
-    geval(
+    testCase(
       'repos/<repo> fails',
       'INSTELLINGEN_ONLEESBAAR',
-      () => met(() => undefined, { [REPO_PAD]: faal('gh: Not Found (HTTP 404)') }),
+      () => withIt(() => undefined, { [REPO_PATH]: fail('gh: Not Found (HTTP 404)') }),
       {
-        details: [REPO_PAD],
+        details: [REPO_PATH],
       },
     ),
-    geval(
+    testCase(
       'the workflow permissions give no JSON',
       'INSTELLINGEN_ONLEESBAAR',
-      () => met(() => undefined, { [WORKFLOW_PAD]: tekst('not json') }),
-      { details: [WORKFLOW_PAD] },
+      () => withIt(() => undefined, { [WORKFLOW_PATH]: text('not json') }),
+      { details: [WORKFLOW_PATH] },
     ),
-    geval(
+    testCase(
       'actions/permissions fails',
       'INSTELLINGEN_ONLEESBAAR',
-      () => met(() => undefined, { [ACTIONS_PAD]: faal('gh: boom (HTTP 500)') }),
+      () => withIt(() => undefined, { [ACTIONS_PATH]: fail('gh: boom (HTTP 500)') }),
       {
-        details: [ACTIONS_PAD],
+        details: [ACTIONS_PATH],
       },
     ),
-    ...['allow_merge_commit', 'allow_rebase_merge', 'delete_branch_on_merge'].map((veld) =>
-      geval(
-        `${veld} missing: INSTELLINGEN_ONLEESBAAR, no MERGE_METHODEN`,
+    ...['allow_merge_commit', 'allow_rebase_merge', 'delete_branch_on_merge'].map((field) =>
+      testCase(
+        `${field} missing: INSTELLINGEN_ONLEESBAAR, no MERGE_METHODEN`,
         'INSTELLINGEN_ONLEESBAAR',
         () =>
-          met((a) => {
-            Reflect.deleteProperty(a.repo, veld);
+          withIt((a) => {
+            Reflect.deleteProperty(a.repo, field);
           }),
-        { bevat: veld },
+        { contains: field },
       ),
     ),
-    geval(
+    testCase(
       'default_workflow_permissions missing',
       'INSTELLINGEN_ONLEESBAAR',
       () =>
-        met((a) => {
+        withIt((a) => {
           Reflect.deleteProperty(a.workflow, 'default_workflow_permissions');
         }),
-      { bevat: 'default_workflow_permissions' },
+      { contains: 'default_workflow_permissions' },
     ),
-    geval(
+    testCase(
       'allowed_actions missing',
       'INSTELLINGEN_ONLEESBAAR',
       () =>
-        met((a) => {
+        withIt((a) => {
           Reflect.deleteProperty(a.actions, 'allowed_actions');
         }),
-      { bevat: 'allowed_actions' },
+      { contains: 'allowed_actions' },
     ),
   ];
 
-  test.each(INSTELLINGEN)('nieuwe-app-script/AC-19 $naam gives exactly $code', async (g) => {
-    eisGeval(await instellingen(g.bouw()), g);
+  test.each(SETTINGS)('nieuwe-app-script/AC-19 $naam gives exactly $code', async (g) => {
+    requirementCase(await settings(g.build()), g);
   });
 
   test('nieuwe-app-script/AC-19 deviations in different codes each give their code, once', async () => {
-    const endpoints = met((a) => {
+    const endpoints = withIt((a) => {
       a.repo['allow_rebase_merge'] = true;
       a.workflow['default_workflow_permissions'] = 'write';
       a.actions['allowed_actions'] = 'selected';
     });
-    const { bevindingen } = await instellingen(endpoints);
-    expect(bevindingen.map((bevinding) => bevinding.code).toSorted()).toStrictEqual([
+    const { findings } = await settings(endpoints);
+    expect(findings.map((finding) => finding.code).toSorted()).toStrictEqual([
       'ACTIONS',
       'MERGE_METHODEN',
       'WORKFLOW_RECHTEN',
@@ -643,79 +647,79 @@ describe('nieuwe-app-script/AC-19: controleerInstellingen', () => {
   });
 
   test('nieuwe-app-script/AC-19 no details contain a value from an answer', async () => {
-    const MERK = 'SECRET-VALUE-54321';
-    const endpoints = met((a) => {
-      a.repo['allow_rebase_merge'] = MERK;
-      a.workflow['default_workflow_permissions'] = MERK;
-      a.actions['allowed_actions'] = MERK;
+    const MARK = 'SECRET-VALUE-54321';
+    const endpoints = withIt((a) => {
+      a.repo['allow_rebase_merge'] = MARK;
+      a.workflow['default_workflow_permissions'] = MARK;
+      a.actions['allowed_actions'] = MARK;
     });
-    const { bevindingen } = await instellingen(endpoints);
-    expect(bevindingen.length, 'there are findings').toBeGreaterThan(0);
-    expect(JSON.stringify(bevindingen)).not.toContain(MERK);
+    const { findings } = await settings(endpoints);
+    expect(findings.length, 'there are findings').toBeGreaterThan(0);
+    expect(JSON.stringify(findings)).not.toContain(MARK);
   });
 });
 
 describe('nieuwe-app-script/AC-19: read only, without exception, only node: imports', () => {
-  const ONGELDIG_VLAG = new Set(['-X', '--method', '--input', '-f', '-F', '--field']);
+  const INVALID_FLAG = new Set(['-X', '--method', '--input', '-f', '-F', '--field']);
 
-  function eisAlleenLezen(log: string[][]): void {
+  function requireReadOnly(log: string[][]): void {
     expect(log.length, 'there is at least one gh call').toBeGreaterThan(0);
     for (const args of log) {
       expect(args[0], `gh ${args.join(' ')} starts with api`).toBe('api');
       expect(
-        args.filter((arg) => ONGELDIG_VLAG.has(arg) || arg.startsWith('--method=') || arg.startsWith('--field=')),
+        args.filter((arg) => INVALID_FLAG.has(arg) || arg.startsWith('--method=') || arg.startsWith('--field=')),
         `gh ${args.join(' ')} contains a writing flag`,
       ).toStrictEqual([]);
     }
   }
 
   test('nieuwe-app-script/AC-19 every gh call starts with api and contains no -X, --method, --input, -f, -F or --field', async () => {
-    const gezond = met(() => undefined);
-    const stuk = met((a) => {
+    const healthy = withIt(() => undefined);
+    const piece = withIt((a) => {
       a.detail['enforcement'] = 'disabled';
       a.repo['allow_rebase_merge'] = true;
     });
-    for (const endpoints of [gezond, stuk, {}]) {
-      eisAlleenLezen((await ruleset(endpoints)).log);
-      eisAlleenLezen((await instellingen(endpoints)).log);
+    for (const endpoints of [healthy, piece, {}]) {
+      requireReadOnly((await ruleset(endpoints)).log);
+      requireReadOnly((await settings(endpoints)).log);
     }
   });
 
   test('nieuwe-app-script/AC-19 a gh that fails or gives no JSON yields an ONLEESBAAR code and no exception', async () => {
-    const mod = await laad();
-    const geenJson = (): ReturnType<GhFunctie> => ({ ok: true, stdout: 'not json', stderr: '' });
-    const faalt = (): ReturnType<GhFunctie> => ({ ok: false, stdout: '', stderr: 'network gone' });
-    for (const gh of [geenJson, faalt]) {
-      const r = Bevindingen.parse(await mod.controleerRuleset(gh, { repo: REPO, requiredChecks: requiredChecks() }));
-      expect(r.map((bevinding) => bevinding.code)).toStrictEqual(['RULESET_ONLEESBAAR']);
-      expect(r[0]?.details).toStrictEqual([LIJST_PAD]);
-      const i = Bevindingen.parse(await mod.controleerInstellingen(gh, { repo: REPO }));
-      expect(i.map((bevinding) => bevinding.code)).toStrictEqual(['INSTELLINGEN_ONLEESBAAR']);
-      expect(i[0]?.details.toSorted()).toStrictEqual([ACTIONS_PAD, REPO_PAD, WORKFLOW_PAD].toSorted());
+    const mod = await load();
+    const noJson = (): ReturnType<GhFunction> => ({ ok: true, stdout: 'not json', stderr: '' });
+    const fails = (): ReturnType<GhFunction> => ({ ok: false, stdout: '', stderr: 'network gone' });
+    for (const gh of [noJson, fails]) {
+      const r = Findings.parse(await mod.checkRuleset(gh, { repo: REPO, requiredChecks: requiredChecks() }));
+      expect(r.map((finding) => finding.code)).toStrictEqual(['RULESET_ONLEESBAAR']);
+      expect(r[0]?.details).toStrictEqual([LIST_PATH]);
+      const i = Findings.parse(await mod.checkSettings(gh, { repo: REPO }));
+      expect(i.map((finding) => finding.code)).toStrictEqual(['INSTELLINGEN_ONLEESBAAR']);
+      expect(i[0]?.details.toSorted()).toStrictEqual([ACTIONS_PATH, REPO_PATH, WORKFLOW_PATH].toSorted());
     }
   });
 
   test('nieuwe-app-script/AC-19 the module has only static imports with prefix node: and no dynamic import()', () => {
     expect(existsSync(MODULE), MIST).toBe(true);
-    const bron = readFileSync(MODULE, 'utf8');
+    const source = readFileSync(MODULE, 'utf8');
     const imports = [
-      ...[...bron.matchAll(/^\s*(?:import|export)\s[^;]*?\sfrom\s+['"]([^'"]+)['"]/gm)].map((m) => m[1] ?? ''),
-      ...[...bron.matchAll(/^\s*import\s+['"]([^'"]+)['"]/gm)].map((m) => m[1] ?? ''),
+      ...[...source.matchAll(/^\s*(?:import|export)\s[^;]*?\sfrom\s+['"]([^'"]+)['"]/gm)].map((m) => m[1] ?? ''),
+      ...[...source.matchAll(/^\s*import\s+['"]([^'"]+)['"]/gm)].map((m) => m[1] ?? ''),
     ];
-    expect(imports.filter((naam) => !naam.startsWith('node:'))).toStrictEqual([]);
-    expect([...bron.matchAll(/\bimport\s*\(/g)]).toHaveLength(0);
+    expect(imports.filter((name) => !name.startsWith('node:'))).toStrictEqual([]);
+    expect([...source.matchAll(/\bimport\s*\(/g)]).toHaveLength(0);
   });
 
   test('nieuwe-app-script/AC-19 the module exports controleerRuleset and controleerInstellingen', async () => {
-    const mod = await laad();
-    expect(typeof mod.controleerRuleset).toBe('function');
-    expect(typeof mod.controleerInstellingen).toBe('function');
+    const mod = await load();
+    expect(typeof mod.checkRuleset).toBe('function');
+    expect(typeof mod.checkSettings).toBe('function');
   });
 });
 
 // The helper itself: json() delivers an answer that the module can read as JSON.
 test('nieuwe-app-script/AC-19 the helper builds a ruleset answer with id and current_user_can_bypass never', () => {
-  const a = goedeAntwoorden();
+  const a = goodAnswers();
   expect(a.detail['id']).toBe(RULESET_ID);
   expect(a.detail['current_user_can_bypass']).toBe('never');
   expect(json(a.detail).exit).toBe(0);
