@@ -30,7 +30,7 @@ The result is a list, not a design: how a piece is built is decided when it is i
 
 ## The list
 
-Show it in the user's language, in everyday words, without file names or rule numbers. Then ask one yes on the cut, the order and the open decisions, and wait. List and question stand together in your last message; text before a tool call, also before a question prompt, reaches the user only as a summary.
+Show it in the user's language, in everyday words, without file names or rule numbers. Then ask one yes on the cut, the order and the open decisions, and wait. List and question stand together, inside the question prompt or in your last message: text before a tool call reaches the user only as a summary.
 
 ```text
 Goal: <who can do what, and why it matters>
