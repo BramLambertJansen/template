@@ -7,5 +7,6 @@ soort: documentatie
 
 ### Bij een update
 
-- Look once at `https://developer.mend.io/github/<owner>/<repo>`. If it shows **Silent** behind Dependency Updates, follow step 6 of
-  "Setup" in `docs/landing-boundary.md`: until then Renovate reports no kit release.
+- Open `https://developer.mend.io/github/<owner>/<repo>` once. Whatever the page shows, turn **Silent mode** off and
+  **Automated PRs** on under Settings, save, and start a run under **Actions**. The issue "Dependency Dashboard" then appears in the
+  repository; if not, see step 6 of "Setup" in `docs/landing-boundary.md`.
