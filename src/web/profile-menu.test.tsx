@@ -19,16 +19,16 @@ afterEach(() => {
 });
 
 function show(path: string, name: string) {
-  let naam = name;
+  let currentName = name;
   vi.stubGlobal('fetch', (url: string, init: RequestInit = {}) => {
     const body: unknown = typeof init.body === 'string' ? JSON.parse(init.body) : undefined;
     if (url.startsWith('/api/me/sessions')) return Promise.resolve(new Response(JSON.stringify({ items: [] })));
     if (init.method === 'PATCH' && typeof body === 'object' && body !== null && 'name' in body) {
-      naam = String(body.name);
+      currentName = String(body.name);
       return Promise.resolve(new Response('null'));
     }
     return Promise.resolve(
-      new Response(JSON.stringify({ id: 'u1', name: naam, email: 'anna@example.test', role: 'user' })),
+      new Response(JSON.stringify({ id: 'u1', name: currentName, email: 'anna@example.test', role: 'user' })),
     );
   });
   const queryClient = createQueryClient();

@@ -101,7 +101,7 @@ function fail(step: Step, failure: AuthFailure): never {
 
 // Setting a password via a link: the invitation or the reset link from an admin (other error code). One line per kind, so
 // the secret scan (generic-password) does not read two step names on one line as a password.
-const stepBySoort: Readonly<Record<'uitnodiging' | 'reset', Step>> = {
+const stepByKind: Readonly<Record<'uitnodiging' | 'reset', Step>> = {
   uitnodiging: 'setPassword',
   reset: 'resetPassword',
 };
@@ -156,10 +156,10 @@ export function createAuthApi(baseURL: string) {
     async setPassword(
       token: string,
       newPassword: string,
-      soort: 'uitnodiging' | 'reset' = 'uitnodiging',
+      kind: 'uitnodiging' | 'reset' = 'uitnodiging',
     ): Promise<void> {
       const { error } = await getClient().resetPassword({ token, newPassword });
-      if (error !== null) fail(stepBySoort[soort], error);
+      if (error !== null) fail(stepByKind[kind], error);
     },
     // Spec eigen-account: revoking other sessions is mandatory (otherwise the server refuses with VALIDATION).
     async changePassword(currentPassword: string, newPassword: string): Promise<void> {

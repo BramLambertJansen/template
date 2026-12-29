@@ -81,7 +81,7 @@ from `kit.ts`. In addition, add the location, the tab (`vak`) and a short operat
 [example-targets.ts](../src/web/features/design-system/example-targets.ts), and put the section in the right tab in
 [vak-panels.tsx](../src/web/features/design-system/vak-panels.tsx), with `description` and `framed`. The target is the
 `id` of a Section; it only becomes programmatically focusable with an explicit id. New Section calls without an id do
-not change. In e2e tests you open a tab with a local `openVak` helper (click the tab in the list "Components by kind")
+not change. In e2e tests you open a tab with a local `openSection` helper (click the tab in the list "Components by kind")
 or directly via `?vak=`.
 
 `pnpm check:catalogus` checks source reachability and finite string variants. The e2e test

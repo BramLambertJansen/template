@@ -7,7 +7,7 @@ import { signIn } from './support/eigen-account.ts';
 import { coreTexts } from './support/language.ts';
 
 // Opens a tab of /design-system (spec designsystem-toolbox); a section outside the open tab is hidden.
-async function openVak(page: Page, label: string): Promise<void> {
+async function openSection(page: Page, label: string): Promise<void> {
   const tab = page.getByRole('tablist', { name: 'Components by kind' }).getByRole('tab', { name: label, exact: true });
   await tab.click();
   await expect(tab).toHaveAttribute('aria-selected', 'true');
@@ -58,7 +58,7 @@ for (const width of [375, 1280]) {
     test('local states, adapter validation and pending stay operable in light and dark', async ({ page }) => {
       const csp = collectCspViolations(page);
       await openCatalogue(page);
-      await openVak(page, 'Notices and status');
+      await openSection(page, 'Notices and status');
       const asyncSection = page.getByRole('region', { name: 'AsyncView', exact: true });
       await asyncSection.getByLabel('AsyncView state').selectOption('loading');
       await expect(asyncSection.getByRole('status')).toHaveText(coreTexts.loading);
@@ -69,7 +69,7 @@ for (const width of [375, 1280]) {
       await expect(asyncSection.getByText('Example loaded.')).toBeVisible();
       await asyncSection.getByLabel('AsyncView state').selectOption('empty');
       await expect(asyncSection.getByText(coreTexts.empty)).toBeVisible();
-      await openVak(page, 'Forms');
+      await openSection(page, 'Forms');
       const form = page.getByRole('region', { name: 'Form: states' });
       await form.getByRole('button', { name: 'Send example' }).click();
       await expect(form.getByLabel('Notifications')).toHaveAttribute('aria-invalid', 'true');

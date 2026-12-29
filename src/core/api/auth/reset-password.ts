@@ -20,7 +20,7 @@ export interface ResetMailDeps {
   readonly database: Pool;
   readonly mailing: Mailing | null;
   // Builds the link to the screen in the SPA; soort 'reset' adds `&soort=reset`.
-  readonly linkFor: (token: string, soort: 'uitnodiging' | 'reset') => string;
+  readonly linkFor: (token: string, kind: 'uitnodiging' | 'reset') => string;
   readonly sendInvitation: (invitation: { email: string; name: string; url: string }) => Promise<void>;
 }
 

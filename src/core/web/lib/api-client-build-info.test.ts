@@ -51,7 +51,7 @@ describe('release-versie/AC-12: buildInfo() of the API client', () => {
     ['empty version', { ok: true, version: '' }],
     ['not an object', ['0.2.0']],
     ['null', null],
-  ])('release-versie/AC-12: %s gives null', async (_naam, body) => {
+  ])('release-versie/AC-12: %s gives null', async (_name, body) => {
     respond(Response.json(body));
     await expect(client.buildInfo()).resolves.toBeNull();
   });

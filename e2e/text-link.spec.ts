@@ -18,9 +18,9 @@ for (const width of [375, 1280]) {
     await expect(link).toBeVisible();
     // The direct parent is the flex column (Stack) of the example in text-link-example.tsx; in it a link without
     // self-start would stretch over the full width. If the example gets an extra wrapper, adjust this locator.
-    const kolom = link.locator('..');
-    await expect(kolom).toHaveClass(/flex-col/);
-    const [box, column] = await Promise.all([link.boundingBox(), kolom.boundingBox()]);
+    const parent = link.locator('..');
+    await expect(parent).toHaveClass(/flex-col/);
+    const [box, column] = await Promise.all([link.boundingBox(), parent.boundingBox()]);
     if (box === null || column === null) throw new Error('Link and box must be visible.');
     expect(box.height).toBeGreaterThanOrEqual(44);
     expect(box.width).toBeLessThan(column.width);

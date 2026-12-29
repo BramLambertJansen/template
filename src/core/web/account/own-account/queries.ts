@@ -19,8 +19,8 @@ export function useRename() {
 export function useChangePassword() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ huidig, nieuw }: { readonly huidig: string; readonly nieuw: string }) =>
-      createAuthApi(window.location.origin).changePassword(huidig, nieuw),
+    mutationFn: ({ current, newPassword }: { readonly current: string; readonly newPassword: string }) =>
+      createAuthApi(window.location.origin).changePassword(current, newPassword),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: accountKeys.me }),
   });
 }
@@ -30,7 +30,7 @@ export function useChangePassword() {
 // forgotten remainder.
 export function useGenerateBackupCodes() {
   return useMutation({
-    mutationFn: (wachtwoord: string) => createAuthApi(window.location.origin).generateBackupCodes(wachtwoord),
+    mutationFn: (password: string) => createAuthApi(window.location.origin).generateBackupCodes(password),
     gcTime: 0,
   });
 }

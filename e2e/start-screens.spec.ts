@@ -244,10 +244,10 @@ test('eigen-account/AC-1 and eigen-account/AC-2: through the profile menu to /ac
   await expect(page).toHaveURL(new RegExp(`${accountPaths.account}$`));
   await axeAtBothAccountWidths(page);
 
-  const naam = page.getByRole('textbox', { name: copy.account.name.label });
-  await expect(naam).toHaveValue('Gert Guest');
-  await naam.fill('New Name');
-  await naam.press('Enter');
+  const name = page.getByRole('textbox', { name: copy.account.name.label });
+  await expect(name).toHaveValue('Gert Guest');
+  await name.fill('New Name');
+  await name.press('Enter');
 
   await expect(page.getByRole('status')).toHaveText(copy.account.name.saved);
   await expect(page.getByRole('button', { name: profileMenu })).toHaveText('NN');

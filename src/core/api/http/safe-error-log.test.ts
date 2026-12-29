@@ -52,10 +52,10 @@ describe('logUnexpectedError', () => {
   });
 
   test('the constructor name ends up in the log as errorClass', () => {
-    class VerbindingFout extends Error {}
-    logUnexpectedError({ requestId: 'r' }, new VerbindingFout('x'));
+    class ConnectionFailure extends Error {}
+    logUnexpectedError({ requestId: 'r' }, new ConnectionFailure('x'));
 
-    expect(spy.mock.calls[0]?.[1]).toMatchObject({ errorClass: 'VerbindingFout' });
+    expect(spy.mock.calls[0]?.[1]).toMatchObject({ errorClass: 'ConnectionFailure' });
   });
 
   test('no email address, SQL, stack, detail or cause in any argument', () => {
@@ -63,7 +63,7 @@ describe('logUnexpectedError', () => {
 
     const logged = JSON.stringify(spy.mock.calls);
     expect(logged).toContain('req-2');
-    for (const lek of [
+    for (const leak of [
       EMAIL,
       'alice',
       'SELECT',
@@ -74,18 +74,18 @@ describe('logUnexpectedError', () => {
       'stack',
       'at ',
     ]) {
-      expect(logged).not.toContain(lek);
+      expect(logged).not.toContain(leak);
     }
-    for (const veld of ['message', 'query', 'parameters', 'where', 'cause']) {
-      expect(logged).not.toContain(`"${veld}"`);
+    for (const field of ['message', 'query', 'parameters', 'where', 'cause']) {
+      expect(logged).not.toContain(`"${field}"`);
     }
   });
 
   test('non-Error values do not crash and leak nothing', () => {
-    for (const waarde of [`error for ${EMAIL}`, { message: EMAIL, detail: EMAIL }, null, undefined, 42]) {
+    for (const value of [`error for ${EMAIL}`, { message: EMAIL, detail: EMAIL }, null, undefined, 42]) {
       spy.mockClear();
       expect(() => {
-        logUnexpectedError({ requestId: 'r' }, waarde);
+        logUnexpectedError({ requestId: 'r' }, value);
       }).not.toThrow();
       expect(spy).toHaveBeenCalledOnce();
       expect(JSON.stringify(spy.mock.calls)).not.toContain('alice');

@@ -18,7 +18,7 @@ vi.mock('../app-examples/examples.tsx', () => ({
 }));
 
 vi.mock('#web/ui/component-metadata.ts', () => ({
-  components: [{ naam: 'Meter', bron: 'src/web/ui/meter.tsx', publiek: true, importnamen: ['Meter'], varianten: {} }],
+  components: [{ name: 'Meter', source: 'src/web/ui/meter.tsx', public: true, importNames: ['Meter'], variants: {} }],
 }));
 
 const METER: AppExample = {
@@ -154,7 +154,7 @@ test('kit-app-parts/AC-86: the list of the repo itself has no wrong entries', as
   await openPage('/', []);
   const ids = [...document.querySelectorAll('[id]')].map((element) => element.id);
   const { exampleTarget } = await import('./example-targets.ts');
-  const names = components.map(({ naam }) => naam);
+  const names = components.map(({ name: naam }) => naam);
   const kit = { ids, names: names.filter((name) => exampleTarget(name) !== undefined) };
 
   expect(kit.names).toContain('Button');

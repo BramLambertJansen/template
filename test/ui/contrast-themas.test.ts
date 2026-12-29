@@ -16,8 +16,8 @@ const block = (selector: string, tokens: ReadonlyMap<string, string>) =>
   [selector, '{', ...[...tokens].map(([name, value]) => [name, ': ', value, ';'].join('')), '}'].join(' ');
 
 function themed(theme: ThemeBlocks, mode: Mode): Record<string, string> {
-  const parts = [BASE, THEME, block(':root', theme.licht)];
-  if (mode === 'donker') parts.push(block("[data-theme='dark']", theme.donker));
+  const parts = [BASE, THEME, block(':root', theme.light)];
+  if (mode === 'donker') parts.push(block("[data-theme='dark']", theme.dark));
   return resolveTokens(parts.join('\n'), mode);
 }
 
@@ -68,7 +68,7 @@ describe('app-thema/AC-12: contrast per theme', () => {
   // No fixed theme names (an app removes or replaces the samples); the failure cases use their own theme `x`.
   test('app-thema/AC-12: the test computes every theme from the registry and knows the pairs', () => {
     expect([...themeBlocks(THEME).keys()].sort()).toStrictEqual(Object.keys(themes).sort());
-    expect(textPairs(themed({ licht: new Map(), donker: new Map() }, 'licht'))).toEqual(
+    expect(textPairs(themed({ light: new Map(), dark: new Map() }, 'licht'))).toEqual(
       expect.arrayContaining([
         ['--foreground', '--background'],
         ['--primary-foreground', '--primary'],

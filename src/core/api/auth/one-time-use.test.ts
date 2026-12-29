@@ -35,11 +35,11 @@ describe('signedPart and emailLinkKey', () => {
   });
 
   test('another spelling of the signature (last character, unused bits) gives the same key', () => {
-    const een = signedPart(`${HEADER}.${PAYLOAD}.${'A'.repeat(42)}A`);
-    const ander = signedPart(`${HEADER}.${PAYLOAD}.${'A'.repeat(42)}D`);
+    const one = signedPart(`${HEADER}.${PAYLOAD}.${'A'.repeat(42)}A`);
+    const other = signedPart(`${HEADER}.${PAYLOAD}.${'A'.repeat(42)}D`);
 
-    expect(een).not.toBeNull();
-    expect(emailLinkKey('u', een ?? '')).toBe(emailLinkKey('u', ander ?? ''));
+    expect(one).not.toBeNull();
+    expect(emailLinkKey('u', one ?? '')).toBe(emailLinkKey('u', other ?? ''));
   });
 
   test.each([
@@ -49,7 +49,7 @@ describe('signedPart and emailLinkKey', () => {
     ['four parts', `${HEADER}.${PAYLOAD}.${SIGNATURE}.x`],
     ['invalid character', `${HEADER}.${PAYLOAD}.${'A'.repeat(42)}=`],
     ['empty', ''],
-  ])('no HS256 form (%s): null', (_naam, token) => {
+  ])('no HS256 form (%s): null', (_name, token) => {
     expect(signedPart(token)).toBeNull();
   });
 

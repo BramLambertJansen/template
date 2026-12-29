@@ -61,7 +61,7 @@ const props: Omit<ShellProps, 'children'> = { nav: [], userName: 'Ada Admin', me
 describe.each([
   ['SidebarShell', SidebarShell],
   ['TopbarShell', TopbarShell],
-] as const)('release-versie/AC-11: %s passes buildInfo on', (_naam, Shell) => {
+] as const)('release-versie/AC-11: %s passes buildInfo on', (_name, Shell) => {
   test('release-versie/AC-11: with buildInfo the footer, without it no footer', () => {
     const { unmount } = withRouter(
       <Shell {...props} buildInfo={{ version: '0.2.0', build: 'abc1234' }}>

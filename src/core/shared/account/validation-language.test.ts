@@ -40,22 +40,32 @@ const CASES: readonly (readonly [name: string, schema: z.ZodType, input: unknown
   ['sign-in email', schemas.signInInput, { email: '', password: 'p', staySignedIn: false }, 'own-email'],
   ['totp', schemas.totpInput, { code: '1' }, 'own-totp'],
   ['recovery code', schemas.backupCodeInput, { code: '  ' }, 'own-backup'],
-  ['new password short', schemas.newPasswordInput, { wachtwoord: 'x', herhaal: 'x' }, minPassword],
-  ['new password long', schemas.newPasswordInput, { wachtwoord: longPassword, herhaal: longPassword }, maxPassword],
-  ['new password repeat', schemas.newPasswordInput, { wachtwoord: good, herhaal: `${good}y` }, 'own-differ'],
+  ['new password short', schemas.newPasswordInput, { password: 'x', repeat: 'x' }, minPassword],
+  ['new password long', schemas.newPasswordInput, { password: longPassword, repeat: longPassword }, maxPassword],
+  ['new password repeat', schemas.newPasswordInput, { password: good, repeat: `${good}y` }, 'own-differ'],
   // Generating recovery codes asks for the password the way signing in does.
-  ['recovery codes password', schemas.generateBackupCodesInput, { huidig: '' }, 'own-password'],
-  ['recovery codes length', schemas.generateBackupCodesInput, { huidig: longPassword }, maxPassword],
-  ['current password', schemas.changePasswordInput, { huidig: '', nieuw: good, herhaal: good }, 'own-current'],
-  ['current length', schemas.changePasswordInput, { huidig: longPassword, nieuw: good, herhaal: good }, maxPassword],
-  ['changed short', schemas.changePasswordInput, { huidig: 'p', nieuw: 'x', herhaal: 'x' }, minPassword],
+  ['recovery codes password', schemas.generateBackupCodesInput, { current: '' }, 'own-password'],
+  ['recovery codes length', schemas.generateBackupCodesInput, { current: longPassword }, maxPassword],
+  ['current password', schemas.changePasswordInput, { current: '', newPassword: good, repeat: good }, 'own-current'],
+  [
+    'current length',
+    schemas.changePasswordInput,
+    { current: longPassword, newPassword: good, repeat: good },
+    maxPassword,
+  ],
+  ['changed short', schemas.changePasswordInput, { current: 'p', newPassword: 'x', repeat: 'x' }, minPassword],
   [
     'changed long',
     schemas.changePasswordInput,
-    { huidig: 'p', nieuw: longPassword, herhaal: longPassword },
+    { current: 'p', newPassword: longPassword, repeat: longPassword },
     maxPassword,
   ],
-  ['changed repeat', schemas.changePasswordInput, { huidig: 'p', nieuw: good, herhaal: `${good}y` }, 'own-differ'],
+  [
+    'changed repeat',
+    schemas.changePasswordInput,
+    { current: 'p', newPassword: good, repeat: `${good}y` },
+    'own-differ',
+  ],
   ['new email', schemas.changeEmailInput, { email: '' }, 'own-email'],
   ['new email length', schemas.changeEmailInput, { email: longEmail }, maxEmail],
   ['rename empty', contracts.renameInput, { name: ' ' }, 'own-name'],
@@ -85,9 +95,9 @@ describe('ui-language/AC-6: validation messages come from the set the schemas ar
     const set = validationTextSets[language];
 
     expect(messages(createAccountSchemas(set).loginInput, { email: '', password: 'p' })).toStrictEqual([set.email]);
-    expect(
-      messages(createAccountSchemas(set).newPasswordInput, { wachtwoord: good, herhaal: `${good}y` }),
-    ).toStrictEqual([set.passwordsDiffer]);
+    expect(messages(createAccountSchemas(set).newPasswordInput, { password: good, repeat: `${good}y` })).toStrictEqual([
+      set.passwordsDiffer,
+    ]);
   });
 
   test('the contracts carry their texts, and the invite and rename routes validate with them', () => {

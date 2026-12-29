@@ -19,8 +19,8 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-function signedInAs(rol: string): void {
-  const me = { id: 'u1', name: 'Anna', email: 'anna@example.test', role: rol };
+function signedInAs(role: string): void {
+  const me = { id: 'u1', name: 'Anna', email: 'anna@example.test', role: role };
   vi.stubGlobal(
     'fetch',
     vi.fn(() => Promise.resolve(new Response(JSON.stringify(me), { status: 200 }))),
@@ -55,11 +55,11 @@ async function guardsAllow(href: string): Promise<boolean> {
 }
 
 describe('menu item and route guard', () => {
-  test.each(roles.names)('role %s: visible menu item = route that the guard lets through', async (rol) => {
-    const visible = visibleNavItems(navItems, actorFromMe({ role: rol }), can).map((item) => item.href);
+  test.each(roles.names)('role %s: visible menu item = route that the guard lets through', async (role) => {
+    const visible = visibleNavItems(navItems, actorFromMe({ role: role }), can).map((item) => item.href);
     const allowed: string[] = [];
     for (const item of navItems) {
-      signedInAs(rol);
+      signedInAs(role);
       if (await guardsAllow(item.href)) allowed.push(item.href);
     }
     expect(allowed).toStrictEqual(visible);

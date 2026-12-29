@@ -31,7 +31,7 @@ function tempDir(): string {
 }
 
 // A machine like the cloud container: every commit must be signed with a program that does not exist.
-function ondertekenendeConfig(dir: string): string {
+function signingConfig(dir: string): string {
   const file = path.join(dir, 'gitconfig');
   writeFileSync(
     file,
@@ -57,20 +57,20 @@ function runFixture(options: { setup: boolean; globalConfig: string }) {
 }
 
 test('regression: without the setup a signing global config breaks the fixture commit (the simulation is real)', () => {
-  const result = runFixture({ setup: false, globalConfig: ondertekenendeConfig(tempDir()) });
+  const result = runFixture({ setup: false, globalConfig: signingConfig(tempDir()) });
 
   expect(result.status, result.stderr).not.toBe(0);
   expect(result.stderr).toContain('signeerprogramma');
 });
 
 test('with the setup a fixture commit succeeds despite commit.gpgsign=true and a nonexistent signing program', () => {
-  const result = runFixture({ setup: true, globalConfig: ondertekenendeConfig(tempDir()) });
+  const result = runFixture({ setup: true, globalConfig: signingConfig(tempDir()) });
 
   expect(result.status, result.stderr).toBe(0);
 });
 
 test('the commit of the fixture does not come from the global identity and is not signed', () => {
-  const result = runFixture({ setup: true, globalConfig: ondertekenendeConfig(tempDir()) });
+  const result = runFixture({ setup: true, globalConfig: signingConfig(tempDir()) });
 
   expect(result.status, result.stderr).toBe(0);
   const [name, email, signature] = result.stdout.split('|');
@@ -89,16 +89,16 @@ test('after the setup GIT_CONFIG_GLOBAL points to /dev/null and git ignores the 
 
 test('a test that sets GIT_CONFIG_GLOBAL itself after the setup still gets that config', () => {
   const dir = tempDir();
-  const eigen = path.join(dir, 'own-gitconfig');
-  writeFileSync(eigen, '[user]\n\tname = Own Config\n');
+  const own = path.join(dir, 'own-gitconfig');
+  writeFileSync(own, '[user]\n\tname = Own Config\n');
   const script = `
     import { execFileSync } from 'node:child_process';
     await import(process.argv[1]);
     process.env.GIT_CONFIG_GLOBAL = process.argv[2];
     process.stdout.write(execFileSync('git', ['config', '--global', 'user.name'], { encoding: 'utf8' }).trim());
   `;
-  const result = spawnSync(process.execPath, ['--input-type=module', '-e', script, setupUrl, eigen], {
-    env: { PATH: process.env['PATH'] ?? '', HOME: dir, TMPDIR: tmpdir(), GIT_CONFIG_GLOBAL: ondertekenendeConfig(dir) },
+  const result = spawnSync(process.execPath, ['--input-type=module', '-e', script, setupUrl, own], {
+    env: { PATH: process.env['PATH'] ?? '', HOME: dir, TMPDIR: tmpdir(), GIT_CONFIG_GLOBAL: signingConfig(dir) },
     encoding: 'utf8',
   });
 

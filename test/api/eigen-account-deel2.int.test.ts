@@ -264,49 +264,49 @@ describe('POST /api/auth/change-email and /api/me/email/confirm', () => {
   test('AC-8: confirming both links; new address active, old address closed, other session gone, notice to the old address', async () => {
     const { browser, email } = await t.account('user');
     const other = await t.signIn(email);
-    const nieuw = uniqueEmail('new');
+    const fresh = uniqueEmail('new');
 
-    const request = await requestChange(browser, nieuw);
+    const request = await requestChange(browser, fresh);
     expect([request.status, await json(request)]).toStrictEqual([200, { status: true }]);
     const first = await waitForMail(email, SUBJECT_OLD);
-    expect(first.text).toContain(nieuw);
+    expect(first.text).toContain(fresh);
     expect(first.text).toContain(mailTexts.confirmOld.action);
-    expect(await countMails(nieuw)).toBe(0);
+    expect(await countMails(fresh)).toBe(0);
 
     const step1 = await confirm(browser, confirmTokenFrom(first.text));
     expect([step1.status, await json(step1)]).toStrictEqual([200, { step: 'old' }]);
-    const second = await waitForMail(nieuw, SUBJECT_NEW);
+    const second = await waitForMail(fresh, SUBJECT_NEW);
     expect(second.text).toContain(mailTexts.verifyNew.action);
     expect(await json(await browser.get('/api/me'))).toMatchObject({ email });
 
     const step2 = await confirm(browser, confirmTokenFrom(second.text));
     expect([step2.status, await json(step2)]).toStrictEqual([200, { step: 'new' }]);
 
-    expect(await json(await browser.get('/api/me'))).toMatchObject({ email: nieuw });
-    await expect(t.signIn(nieuw)).resolves.toBeInstanceOf(Browser);
+    expect(await json(await browser.get('/api/me'))).toMatchObject({ email: fresh });
+    await expect(t.signIn(fresh)).resolves.toBeInstanceOf(Browser);
     await expect(t.signIn(email)).rejects.toThrow();
     expect((await other.get('/api/me')).status).toBe(401);
     expect((await browser.get('/api/me')).status).toBe(200);
     const notice = await waitForMail(email, SUBJECT_CHANGED);
-    expect(notice.text).toContain(nieuw);
+    expect(notice.text).toContain(fresh);
     // No app name in this Better Auth, so the mail names the host of the origin.
-    expect(notice.text).toContain(mailTexts.emailChanged.intro(new URL(APP_ORIGIN).hostname, nieuw));
+    expect(notice.text).toContain(mailTexts.emailChanged.intro(new URL(APP_ORIGIN).hostname, fresh));
   });
 
   test('after step 2 the address is verified (emailVerified)', async () => {
     const { browser, email, userId } = await t.account('user');
-    const nieuw = uniqueEmail('new');
-    await requestChange(browser, nieuw);
+    const fresh = uniqueEmail('new');
+    await requestChange(browser, fresh);
     const first = await waitForMail(email, SUBJECT_OLD);
     await confirm(browser, confirmTokenFrom(first.text));
-    const second = await waitForMail(nieuw, SUBJECT_NEW);
+    const second = await waitForMail(fresh, SUBJECT_NEW);
     await confirm(browser, confirmTokenFrom(second.text));
 
     const { rows } = await t.authDb.query<{ email: string; emailVerified: boolean }>(
       'select email, "emailVerified" from "user" where id = $1',
       [userId],
     );
-    expect(rows[0]).toStrictEqual({ email: nieuw, emailVerified: true });
+    expect(rows[0]).toStrictEqual({ email: fresh, emailVerified: true });
   });
 
   test('AC-9: a taken address: the same answer as for a free address, the taken address gets nothing, the old one the neutral mail', async () => {
@@ -417,14 +417,14 @@ describe('POST /api/auth/change-email and /api/me/email/confirm', () => {
   test('AC-11: another signed-in user with the link of someone else: 409 EMAIL_LINK_INVALID, nothing changes', async () => {
     const owner = await t.account('user');
     const intruder = await t.account('user');
-    const nieuw = uniqueEmail('new');
-    await requestChange(owner.browser, nieuw);
+    const fresh = uniqueEmail('new');
+    await requestChange(owner.browser, fresh);
     const token = confirmTokenFrom((await waitForMail(owner.email, SUBJECT_OLD)).text);
 
     const response = await confirm(intruder.browser, token);
 
     expect([response.status, await json(response)]).toMatchObject([409, { code: 'EMAIL_LINK_INVALID' }]);
-    expect(await countMails(nieuw)).toBe(0);
+    expect(await countMails(fresh)).toBe(0);
     expect(await json(await owner.browser.get('/api/me'))).toMatchObject({ email: owner.email });
     expect(await json(await intruder.browser.get('/api/me'))).toMatchObject({ email: intruder.email });
   });
@@ -460,11 +460,11 @@ describe('POST /api/auth/change-email and /api/me/email/confirm', () => {
   test('the address gets taken between request and confirmation: step 2 gives 409 EMAIL_LINK_INVALID and nothing changes', async () => {
     const { browser, email } = await t.account('user');
     const other = await t.signIn(email);
-    const nieuw = uniqueEmail('new');
-    await requestChange(browser, nieuw);
+    const fresh = uniqueEmail('new');
+    await requestChange(browser, fresh);
     await confirm(browser, confirmTokenFrom((await waitForMail(email, SUBJECT_OLD)).text));
-    const second = confirmTokenFrom((await waitForMail(nieuw, SUBJECT_NEW)).text);
-    await inviteUser(t.auth, { name: 'Other', email: nieuw });
+    const second = confirmTokenFrom((await waitForMail(fresh, SUBJECT_NEW)).text);
+    await inviteUser(t.auth, { name: 'Other', email: fresh });
 
     const response = await confirm(browser, second);
 
@@ -477,8 +477,8 @@ describe('POST /api/auth/change-email and /api/me/email/confirm', () => {
   // Changed by spec inloggat-dichten/AC-6 (ADR 0075): a link works once; before, link 1 sent mail 2 again.
   test('inloggat-dichten/AC-6: link 1 opened again within its validity: 409 EMAIL_LINK_INVALID and one mail 2', async () => {
     const { browser, email } = await t.account('user');
-    const nieuw = uniqueEmail('new');
-    await requestChange(browser, nieuw);
+    const fresh = uniqueEmail('new');
+    await requestChange(browser, fresh);
     const token = confirmTokenFrom((await waitForMail(email, SUBJECT_OLD)).text);
 
     const once = await confirm(browser, token);
@@ -486,21 +486,21 @@ describe('POST /api/auth/change-email and /api/me/email/confirm', () => {
 
     expect([once.status, await json(once)]).toStrictEqual([200, { step: 'old' }]);
     expect([twice.status, await json(twice)]).toMatchObject([409, { code: 'EMAIL_LINK_INVALID' }]);
-    expect(await countMails(nieuw, SUBJECT_NEW)).toBe(1);
+    expect(await countMails(fresh, SUBJECT_NEW)).toBe(1);
   });
 
   test('link 2 no longer works after use: 409 EMAIL_LINK_INVALID', async () => {
     const { browser, email } = await t.account('user');
-    const nieuw = uniqueEmail('new');
-    await requestChange(browser, nieuw);
+    const fresh = uniqueEmail('new');
+    await requestChange(browser, fresh);
     await confirm(browser, confirmTokenFrom((await waitForMail(email, SUBJECT_OLD)).text));
-    const token = confirmTokenFrom((await waitForMail(nieuw, SUBJECT_NEW)).text);
+    const token = confirmTokenFrom((await waitForMail(fresh, SUBJECT_NEW)).text);
     expect((await confirm(browser, token)).status).toBe(200);
 
     const again = await confirm(browser, token);
 
     expect([again.status, await json(again)]).toMatchObject([409, { code: 'EMAIL_LINK_INVALID' }]);
-    expect(await json(await browser.get('/api/me'))).toMatchObject({ email: nieuw });
+    expect(await json(await browser.get('/api/me'))).toMatchObject({ email: fresh });
   });
 });
 

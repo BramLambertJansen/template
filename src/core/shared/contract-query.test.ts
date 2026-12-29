@@ -17,9 +17,9 @@ function define(method: 'GET' | 'DELETE' | 'POST', field: z.ZodType) {
     defineContract({ method, path: '/x', input: z.object({ q: field }).strict(), output, permission: 'x:read' });
 }
 
-function melding(method: string, soort: string, veld = 'q') {
+function message(method: string, kind: string, field = 'q') {
   return new Error(
-    `${method} /x: query field '${veld}' cannot be a query string (${soort}); use z.string(), z.enum(), z.coerce.number() or z.stringbool()`,
+    `${method} /x: query field '${field}' cannot be a query string (${kind}); use z.string(), z.enum(), z.coerce.number() or z.stringbool()`,
   );
 }
 
@@ -28,35 +28,35 @@ const methods = ['GET', 'DELETE'] as const;
 describe('route-valkuilen/AC-6: GET and DELETE refuse a field that cannot be a query string', () => {
   describe.each(methods)('%s', (method) => {
     test('route-valkuilen/AC-6: z.number() gives kind number', () => {
-      expect(define(method, z.number())).toThrow(melding(method, 'number'));
+      expect(define(method, z.number())).toThrow(message(method, 'number'));
     });
 
     test('route-valkuilen/AC-6: z.boolean() gives kind boolean', () => {
-      expect(define(method, z.boolean())).toThrow(melding(method, 'boolean'));
+      expect(define(method, z.boolean())).toThrow(message(method, 'boolean'));
     });
 
     test('route-valkuilen/AC-6: z.coerce.boolean() gives kind coerce.boolean (turns "false" into true)', () => {
-      expect(define(method, z.coerce.boolean())).toThrow(melding(method, 'coerce.boolean'));
+      expect(define(method, z.coerce.boolean())).toThrow(message(method, 'coerce.boolean'));
     });
 
     test('route-valkuilen/AC-6: z.array(z.string()) gives kind array', () => {
-      expect(define(method, z.array(z.string()))).toThrow(melding(method, 'array'));
+      expect(define(method, z.array(z.string()))).toThrow(message(method, 'array'));
     });
 
     test('route-valkuilen/AC-6: z.object({}) gives kind object', () => {
-      expect(define(method, z.object({}))).toThrow(melding(method, 'object'));
+      expect(define(method, z.object({}))).toThrow(message(method, 'object'));
     });
 
     test('route-valkuilen/AC-6: z.string().nullable() gives kind nullable', () => {
-      expect(define(method, z.string().nullable())).toThrow(melding(method, 'nullable'));
+      expect(define(method, z.string().nullable())).toThrow(message(method, 'nullable'));
     });
 
     test('route-valkuilen/AC-6: z.literal(1) gives kind literal', () => {
-      expect(define(method, z.literal(1))).toThrow(melding(method, 'literal'));
+      expect(define(method, z.literal(1))).toThrow(message(method, 'literal'));
     });
 
     test('route-valkuilen/AC-6: z.union([z.string(), z.number()]) gives the kind of the first refused option: number', () => {
-      expect(define(method, z.union([z.string(), z.number()]))).toThrow(melding(method, 'number'));
+      expect(define(method, z.union([z.string(), z.number()]))).toThrow(message(method, 'number'));
     });
   });
 
@@ -64,7 +64,7 @@ describe('route-valkuilen/AC-6: GET and DELETE refuse a field that cannot be a q
     const input = z.object({ ok: z.string(), pagina: z.number() }).strict();
 
     expect(() => defineContract({ method: 'GET', path: '/x', input, output, permission: 'x:read' })).toThrow(
-      melding('GET', 'number', 'pagina'),
+      message('GET', 'number', 'pagina'),
     );
   });
 
@@ -79,8 +79,8 @@ describe('route-valkuilen/AC-6: GET and DELETE refuse a field that cannot be a q
     ['z.string().readonly()', z.string().readonly(), 'readonly'],
     ['z.number().transform(String)', z.number().transform(String), 'number'],
     ['z.enum with a number value via z.literal([1, 2])', z.literal([1, 2]), 'literal'],
-  ])('route-valkuilen/AC-6: %s (also behind optional, default and prefault)', (_naam, field, soort) => {
-    expect(define('GET', field)).toThrow(melding('GET', soort));
+  ])('route-valkuilen/AC-6: %s (also behind optional, default and prefault)', (_name, field, kind) => {
+    expect(define('GET', field)).toThrow(message('GET', kind));
   });
 });
 
@@ -98,7 +98,7 @@ describe('route-valkuilen/AC-7: allowed fields', () => {
     ['z.string().transform((v) => v)', z.string().transform((v) => v)],
     ["z.union([z.literal('a'), z.literal('b')])", z.union([z.literal('a'), z.literal('b')])],
     ["z.string().prefault('x')", z.string().prefault('x')],
-  ])('route-valkuilen/AC-7: %s is allowed on GET and DELETE', (_naam, field) => {
+  ])('route-valkuilen/AC-7: %s is allowed on GET and DELETE', (_name, field) => {
     for (const method of methods) expect(define(method, field)).not.toThrow();
   });
 

@@ -139,7 +139,7 @@ describe('inviting again (audit/AC-24)', () => {
 });
 
 describe('blocking and unblocking (audit/AC-25)', () => {
-  const regel = (action: string, who: { actor: string; target: string; requestId: string }) => ({
+  const entry = (action: string, who: { actor: string; target: string; requestId: string }) => ({
     action,
     actor_id: who.actor,
     target_type: 'account',
@@ -163,7 +163,7 @@ describe('blocking and unblocking (audit/AC-25)', () => {
       expect(response.status).toBe(200);
       expect(await rowsFor(requestIdOf(response))).toStrictEqual(
         expected.map((action) =>
-          regel(action, { actor: admin.userId, target: user.userId, requestId: requestIdOf(response) }),
+          entry(action, { actor: admin.userId, target: user.userId, requestId: requestIdOf(response) }),
         ),
       );
     }

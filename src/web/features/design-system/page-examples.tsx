@@ -35,23 +35,23 @@ import {
 // Example sections that have no file of their own; the tab where they are is chosen by vak-panels.tsx (spec
 // designsystem-toolbox). Sample data only and no API calls (spec design-system/AC-10).
 
-const voorbeeld = z.object({
-  naam: z.string().min(1, 'Enter a name.'),
+const example = z.object({
+  name: z.string().min(1, 'Enter a name.'),
   email: z.email('Enter a valid email address.'),
-  rol: z.enum(['user', 'admin']),
+  role: z.enum(['user', 'admin']),
 });
 
 function FormExample() {
-  const form = useZodForm(voorbeeld, { naam: '', email: '', rol: 'user' });
+  const form = useZodForm(example, { name: '', email: '', role: 'user' });
   return (
     <Form form={form} onSubmit={() => Promise.resolve()} submitLabel="Send">
-      <FormField form={form} name="naam" label="Name">
+      <FormField form={form} name="name" label="Name">
         {(field) => <Input {...field} autoComplete="name" />}
       </FormField>
       <FormField form={form} name="email" label="Email address" description="We send an invitation here.">
         {(field) => <Input {...field} type="email" autoComplete="email" />}
       </FormField>
-      <FormField form={form} name="rol" label="Role">
+      <FormField form={form} name="role" label="Role">
         {(field) => (
           <Select
             {...field}

@@ -82,7 +82,7 @@ the same rows, order and masking as `app.export_me()` under English names. Same 
 English already. `actor` is `self`, `other` or `system` where format 1 has `zelf`, `ander` and `systeem`.
 
 A **new function** and not a replaced body. The database goes before the code (R-REL-01) and the previous code version keeps working (R-DB-07,
-expand/contract). The API of before checks the answer with the strict `exportKern`, so with a replaced body every export would be
+expand/contract). The API of before checks the answer with the strict `exportCore`, so with a replaced body every export would be
 `INTERNAL_ERROR` from the migration until the new API runs, and again after a rollback of the API. The name starts with `kit_` and the version
 of the migration ends in 60 to 99 (R-DB-07, spec [kit-names](kit-names.md)); the name `app.export_me` with an argument would be an overload (R-DB-09).
 
@@ -348,7 +348,7 @@ n/a — no external service.
   dependency. No ADR: ADR 0051 point 10 stays as it is, and neither provider, auth model, money nor an integration changes.
   - Database: the migration, `db/schema.snapshot.sql` (generated), a row `app.kit_export_me()` with class `client` in `db/tests/functies.sql`;
     `check:migrations`, `check:secdef`, `check:snapshot`. `db/tests/invarianten.sql` and `scripts/kit/kit-names.json` stay (that list never grows).
-  - Code: `exportKern` and `exportOutput` in `src/core/shared/account/contracts.ts`, `createExportRoute` in `src/core/api/account/own-account.ts`,
+  - Code: `exportCore` and `exportOutput` in `src/core/shared/account/contracts.ts`, `createExportRoute` in `src/core/api/account/own-account.ts`,
     `src/api/privacy.ts`, the comment in `src/api/app.ts`. The web needs no change: `loadExport` saves the answer without reading a field.
   - Docs: R-PRIV-04 in `docs/framework.md`, `.claude/rules/api.md`, `docs/gouden-pad.md` and `starter/docs/gouden-pad.md` ("Own data in the export and
     on deletion") take `core`, `files` and `app.kit_export_me()`; the box of the remaining contract names in `docs/english-conversion.md` is ticked
@@ -368,7 +368,7 @@ n/a — no external service.
 - More than one role per account in the export (known limit, owner 2026-12-08): `account.role` holds one role
   (`src/core/shared/account/contracts.ts`), so with several rows in `public.user_roles` only the first by name is exported (`order by r.role limit 1` in
   `app.kit_export_me()`). A list `roles` with a new export `format` (now `2`) follows when an app gets several roles per account.
-- Part D: a reader or converter for files in format 1; new or fewer data in the export; the names of the constants `exportKern` and `exportOutput`
+- Part D: a reader or converter for files in format 1; new or fewer data in the export; the names of the constants `exportCore` and `exportOutput`
   (identifiers, phase 7 of `docs/english-conversion.md`); the texts and the file name on `/account`, which are UI texts.
 - Anonymising, soft delete or a recovery period after deletion.
 - An audit screen that shows "deleted account": spec beheeroverzichten (ST-22).

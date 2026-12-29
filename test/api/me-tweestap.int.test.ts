@@ -42,7 +42,7 @@ async function enableTotp(browser: Browser): Promise<void> {
   expect(verify.status).toBe(200);
 }
 
-async function tweestap(browser: Browser): Promise<unknown> {
+async function twoFactor(browser: Browser): Promise<unknown> {
   const response = await browser.get('/api/me');
   expect(response.status).toBe(200);
   const payload: unknown = await response.json();
@@ -51,20 +51,20 @@ async function tweestap(browser: Browser): Promise<unknown> {
 
 describe('GET /api/me: twoFactor', () => {
   test('accounts/AC-27: a user without TOTP gets twoFactor false', async () => {
-    expect(await tweestap(await signedIn('user'))).toBe(false);
+    expect(await twoFactor(await signedIn('user'))).toBe(false);
   });
 
   test('accounts/AC-27: a user with TOTP gets twoFactor true, also without an admin role', async () => {
     const browser = await signedIn('user');
     await enableTotp(browser);
 
-    expect(await tweestap(browser)).toBe(true);
+    expect(await twoFactor(browser)).toBe(true);
   });
 
   test('accounts/AC-27: an admin with TOTP gets twoFactor true', async () => {
     const browser = await signedIn('admin');
     await enableTotp(browser);
 
-    expect(await tweestap(browser)).toBe(true);
+    expect(await twoFactor(browser)).toBe(true);
   });
 });

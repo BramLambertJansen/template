@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { clientIpHeaders, createAccount } from './support/accounts.ts';
-import { openVak, region, serveVariants, styles } from './support/app-thema.ts';
+import { openSection, region, serveVariants, styles } from './support/app-thema.ts';
 import { signIn } from './support/eigen-account.ts';
 
 // Spec app-thema, part A, at 375 and 1280 px: AC-2 (--control-radius) and AC-5b measure with their own style variant
@@ -54,7 +54,7 @@ for (const width of [375, 1280]) {
     }) => {
       await serveVariants(page);
       await signIn(page, await createAccount('admin', { totp: true }));
-      await openVak({ page, variant: 'control-radius', mode: 'licht' }, 'formulieren');
+      await openSection({ page, variant: 'control-radius', mode: 'licht' }, 'formulieren');
       const radii = await controlRadii(page);
       expect(Object.keys(radii)).toEqual(
         expect.arrayContaining(['input:email', 'select', 'textarea', 'combobox', 'input:date', 'input:password']),
@@ -67,7 +67,7 @@ for (const width of [375, 1280]) {
     }) => {
       await serveVariants(page);
       await signIn(page, await createAccount('admin', { totp: true }));
-      await openVak({ page, variant: 'dichtheid', mode: 'licht' }, 'acties');
+      await openSection({ page, variant: 'dichtheid', mode: 'licht' }, 'acties');
       const button = region(page, 'Button').getByRole('button', { name: 'primary', exact: true });
       await expect(button).toHaveCSS('height', '44px');
       await expect(button).toHaveCSS('min-height', '44px');
