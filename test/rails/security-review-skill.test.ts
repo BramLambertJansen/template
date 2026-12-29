@@ -187,7 +187,12 @@ describe('logging of app actions', () => {
       expect(turned.filter((sample) => LOG_LINE.test(sample))).toStrictEqual([]);
 
       expect(aboveKeys(file)).toMatch(LOG_LINE);
+    },
+  );
 
+  test.each(['.claude/skills/spec/SKILL.md', 'starter/.claude/skills/spec/SKILL.md'])(
+    'build-skills/AC-19: the part on the brief in %s asks the same under "Choices"',
+    (file) => {
       const lines = readFileSync(file, 'utf8').split('\n');
       const reuse = lines.findIndex((line) => line.startsWith('- Reuse existing components'));
       expect(lines[reuse - 1]).toBe(
