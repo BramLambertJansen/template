@@ -207,9 +207,12 @@ async function pathsLines(run, change, context) {
     return [`${at} not a pure mapped rename`];
   const [fromMode, toMode] = change.modes ?? ['', ''];
   const lines = fromMode === toMode ? [] : [`${at} the file mode changed`];
-  if (change.status === 'R100') return lines;
   const texts = textsOf(run, change);
-  if (binary(`${run.from}:${change.from}`, texts.before) || binary(`${run.to}:${change.to}`, texts.after))
+  // A file that moves unchanged can still name another file from its new place.
+  if (
+    change.status !== 'R100' &&
+    (binary(`${run.from}:${change.from}`, texts.before) || binary(`${run.to}:${change.to}`, texts.after))
+  )
     return [...lines, `${at} a binary file changed`];
   const found = await pathsDifferences({ ...context, from: change.from, to: change.to }, texts);
   return [...lines, ...found.map((difference) => `${at} ${difference}`)];

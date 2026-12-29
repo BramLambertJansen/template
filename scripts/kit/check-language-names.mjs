@@ -94,11 +94,8 @@ function hasDutchWord(name, inPath) {
 /** A name with a dash is that of a file or directory: no code name has one. @param {string} name */
 export const isDutchName = (name) => hasDutchWord(name, name.includes('-'));
 
-/** Whether one part of a path is a Dutch name: up to its first dot, a leading dot not counted. @param {string} part */
-export function isDutchPathPart(part) {
-  const [name = ''] = part.replace(/^\./, '').split('.');
-  return hasDutchWord(name, true);
-}
+/** Whether one part of a path is a Dutch name, its extension not counted. @param {string} part */
+export const isDutchPathPart = (part) => hasDutchWord(part.replace(/(?<=[^.])\.[^.]*$/, ''), true);
 
 /**
  * The distinct names a code file chooses, each with the line of its first declaration; none for another file. A `.tmpl`

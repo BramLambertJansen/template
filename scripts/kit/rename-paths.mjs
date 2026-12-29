@@ -61,8 +61,11 @@ function readList(listFile) {
 
 /** @param {readonly Entry[]} entries @returns {Plan} */
 function planOf(entries) {
+  // From a subdirectory git lists other paths than the entries hold, and the proof would read that same wrong list.
+  const top = spawnSync('git', ['rev-parse', '--show-prefix'], { encoding: 'utf8' });
+  if (top.status !== 0 || top.stdout.trim() !== '') throw new Error('run from the repository root');
   const listed = spawnSync('git', ['ls-files', '-s', '-z'], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
-  if (listed.status !== 0) throw new Error('git ls-files failed: run from the repository root');
+  if (listed.status !== 0) throw new Error('git ls-files failed');
   // `<mode> <id> <stage>\t<file>`; a link or a submodule has another mode and is not read.
   const staged = listed.stdout.split('\u0000').map((line) => [line.slice(0, 3), line.slice(line.indexOf('\t') + 1)]);
   const present = staged.filter(([, file = '']) => file !== '' && existsSync(file));
@@ -78,7 +81,9 @@ function planOf(entries) {
 function taken(plan) {
   const targets = [...plan.moves.values()];
   const twice = targets.filter((target, i) => targets.indexOf(target) !== i);
+  const files = plan.entries.filter((entry) => entry.kind === 'file');
   return [
+    ...files.filter(({ old }) => !plan.tracked.has(old)).map(({ old }) => `${old} is not a file of the repository`),
     ...targets.filter((target) => existsSync(target)).map((target) => `${target} exists already`),
     ...twice.map((target) => `${target} is the new name of two files`),
   ];
@@ -340,9 +345,14 @@ function report(results, dry) {
     for (const names of result.both) console.info(`both names, left as they are: ${result.file}: ${names}`);
     if (result.left.length > 0) console.info(`left alone, holds old names: ${result.file}: ${result.left.join(', ')}`);
   }
-  const moved = results.filter((result) => result.file !== result.to).length;
-  const edited = results.filter((result) => result.after !== result.before).length;
-  console.info(`rename-paths: ${String(moved)} moves, ${String(edited)} edited files${dry ? ' (dry run)' : ''}`);
+  const count = (/** @type {readonly Result[]} */ list) => {
+    const moved = list.filter((result) => result.file !== result.to).length;
+    const edited = list.filter((result) => result.after !== result.before).length;
+    return `${String(moved)} moves, ${String(edited)} edited files`;
+  };
+  const hand = results.filter((result) => BY_HAND.test(result.file));
+  const own = results.filter((result) => !BY_HAND.test(result.file));
+  console.info(`rename-paths: ${count(own)}${dry ? ' (dry run)' : ''}; left for a hand edit: ${count(hand)}`);
 }
 
 /** @param {readonly string[]} args */

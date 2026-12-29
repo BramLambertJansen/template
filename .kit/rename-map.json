@@ -3276,6 +3276,12 @@
     },
     {
       "kind": "file",
+      "old": "test/rails/leespad-one-git-read.test.ts",
+      "new": "test/rails/reading-path-one-git-read.test.ts",
+      "state": "planned"
+    },
+    {
+      "kind": "file",
       "old": "test/rails/meting-kerncijfers-leespad.test.ts",
       "new": "test/rails/metrics-key-figures-reading-path.test.ts",
       "state": "planned"

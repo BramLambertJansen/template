@@ -32,6 +32,9 @@ describe('english-conversion-names/AC-11: a new Dutch file or directory name is 
     'e2e/fixtures/overzicht/page.css',
     'docs/operations/privacyregister-kopie.md',
     'docs/template/lijst.md',
+    'src/web/routes/_app/users.bestanden.tsx',
+    'src/web/list.test-gebruikers.ts',
+    'src/web/ui/expand-gebruikers.tsx',
   ])('english-conversion-names/AC-11: %s', (file) => {
     const run = added(file);
     expect(run.status, run.output).toBe(1);

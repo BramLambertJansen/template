@@ -110,7 +110,7 @@ export function trustedCommit(root, sha) {
 /** The two environment names of the anchor (spec english-conversion-names, rule 5 point 3). */
 export const ANCHOR_NAMES = ['RAILS_ANKER', 'RAILS_ANCHOR'];
 // No object id, so every reader takes it as a set but unusable anchor, never as "no anchor".
-const CONFLICTING_ANCHOR = 'RAILS_ANKER and RAILS_ANCHOR differ';
+export const CONFLICTING_ANCHOR = 'RAILS_ANKER and RAILS_ANCHOR differ';
 
 /**
  * The anchor SHA the stub loader passes on (ADR 0045 point 3), or null outside a hook (tests, scripts). Either name

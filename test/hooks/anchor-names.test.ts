@@ -205,6 +205,7 @@ describe('english-conversion-names/AC-8: the toolchain hook', () => {
       const line = await repairLine(w, { [OLD]: old, [NEW]: next });
       expect(line.startsWith('! toolchain not repaired:'), line).toBe(true);
       expect(line).not.toContain(w.first.slice(0, 12));
+      expect(line).toContain('RAILS_ANKER and RAILS_ANCHOR differ');
     }
   }, 60_000);
 });

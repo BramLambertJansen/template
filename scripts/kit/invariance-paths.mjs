@@ -271,12 +271,28 @@ function firstDifference(expected, after) {
 }
 
 /**
+ * The relative references that a move to another directory leaves as they are, while they now name another file.
+ * @param {Place} place @param {{ before: string, after: string }} texts
+ */
+function otherTargets({ from, to, oldFiles, newFiles, forward }, { before, after }) {
+  const [old, next] = [path.posix.dirname(from), path.posix.dirname(to)];
+  if (old === next) return [];
+  const kept = new Set(before.match(RUN));
+  return [...new Set(after.match(RUN))].flatMap((ref) => {
+    const [was, is] = [path.posix.join(old, ref), path.posix.join(next, ref)];
+    if (!kept.has(ref) || !oldFiles.has(was) || !newFiles.has(is) || forward.full.get(was)?.to.has(is)) return [];
+    return [`${ref} now names ${is}, not ${was}`];
+  });
+}
+
+/**
  * What differs between the new text and the old one with permitted replacements made; empty when nothing does.
  * @param {Place} place @param {{ before: string, after: string }} texts
  * @returns {Promise<string[]>}
  */
 export async function pathsDifferences(place, { before, after }) {
-  if (before === after) return [];
+  const other = otherTargets(place, { before, after });
+  if (other.length > 0 || before === after) return other;
   const sites = permittedSites(place, before);
   if (sites.length === 0) return firstDifference(before, after);
   const edits = (/** @type {readonly Site[]} */ list) => applyEdits(before, list);

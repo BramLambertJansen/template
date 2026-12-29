@@ -74,7 +74,11 @@ function repository(files: Record<string, string>, map: RenameEntry[]): string {
   return dir;
 }
 
-function runTool(dir: string, entries: RenameEntry[], ...flags: string[]): CliResult {
+function runTool(
+  dir: string,
+  entries: RenameEntry[],
+  { flags = [], cwd = '' }: { flags?: string[]; cwd?: string } = {},
+): CliResult {
   expect(existsSync(TOOL), 'scripts/kit/rename-paths.mjs does not exist yet (spec english-conversion-names)').toBe(
     true,
   );
@@ -84,7 +88,11 @@ function runTool(dir: string, entries: RenameEntry[], ...flags: string[]): CliRe
     list,
     JSON.stringify(entries.map(({ kind, old, new: next, scope }) => ({ kind, old, new: next, scope }))),
   );
-  const result = spawnSync(process.execPath, [TOOL, list, ...flags], { cwd: dir, encoding: 'utf8', timeout: 60_000 });
+  const result = spawnSync(process.execPath, [TOOL, list, ...flags], {
+    cwd: path.join(dir, cwd),
+    encoding: 'utf8',
+    timeout: 60_000,
+  });
   rmSync(outside, { recursive: true, force: true });
   return { status: result.status, output: `${result.stdout}\n${result.stderr}` };
 }
@@ -185,7 +193,7 @@ describe('english-conversion-names/AC-3: nothing is written', () => {
 
   test('english-conversion-names/AC-3: with --dry-run', () => {
     const dir = repository(files, [moveKennel]);
-    const run = runTool(dir, [moveKennel], '--dry-run');
+    const run = runTool(dir, [moveKennel], { flags: ['--dry-run'] });
     expect(run.status, run.output).toBe(0);
     expect(dirty(dir)).toBe('');
   });
@@ -205,6 +213,23 @@ describe('english-conversion-names/AC-3: nothing is written', () => {
     const run = runTool(dir, [moveKennel]);
     expect(run.status, run.output).toBe(1);
     expect(run.output).toContain('scripts/kit/cage.mjs');
+    expect(dirty(dir)).toBe('');
+  });
+
+  test('english-conversion-names/AC-3: from a subdirectory', () => {
+    const dir = repository(files, [moveKennel]);
+    const run = runTool(dir, [moveKennel], { cwd: 'docs' });
+    expect(run.status, run.output).toBe(1);
+    expect(run.output).toContain('run from the repository root');
+    expect(dirty(dir)).toBe('');
+  });
+
+  test('english-conversion-names/AC-3: when an old path is not a file of the repository', () => {
+    const typo: RenameEntry = { ...moveKennel, old: 'scripts/kit/kooix.mjs', new: 'scripts/kit/cagex.mjs' };
+    const dir = repository(files, [moveKennel, typo]);
+    const run = runTool(dir, [moveKennel, typo]);
+    expect(run.status, run.output).toBe(1);
+    expect(run.output).toContain('scripts/kit/kooix.mjs is not a file of the repository');
     expect(dirty(dir)).toBe('');
   });
 });

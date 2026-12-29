@@ -13,8 +13,8 @@ const KEPT_FILES = new Set([
   'src/web/routes/_app/email-bevestigen.tsx',
   'src/web/routes/uitnodiging.tsx',
 ]);
-/** The tools, tests and fixtures of the conversion itself. */
-const CONVERSION = /english|expand-/;
+/** The tools, tests and fixtures of the conversion itself (D3). */
+const CONVERSION = /^(?:rails|scripts|test)\/.*(?:english|expand-)/;
 /** English names that read as Dutch: "input-nul" is about the NUL byte. */
 const ENGLISH_PARTS = /^input-nul(?:\.|$)/;
 

@@ -9,7 +9,7 @@ import { closeSync, existsSync, lstatSync, mkdirSync, mkdtempSync, openSync, rea
 import { homedir, tmpdir } from 'node:os';
 import path from 'node:path';
 import { clearTimeout, setTimeout } from 'node:timers';
-import { anchor } from './objecten.mjs';
+import { anchor, CONFLICTING_ANCHOR } from './objecten.mjs';
 
 /** Own deadline, well within the `timeout: 600` of the SessionStart entry in .claude/settings.json (AC-9). */
 export const DEADLINE_MS = 540_000;
@@ -419,7 +419,10 @@ export async function toolchainRepair(payload, deps) {
   if (detection.kind === 'stop') return { stdout: `${detection.line}\n`, exit: 0 };
   const fixed = anchor(deps.env) ?? '';
   if (!OID.test(fixed))
-    return { stdout: `! toolchain not repaired: no anchor to compare the input with main; ${FIELD}\n`, exit: 0 };
+    return {
+      stdout: `! toolchain not repaired: ${fixed === CONFLICTING_ANCHOR ? fixed : 'no anchor to compare the input with main'}; ${FIELD}\n`,
+      exit: 0,
+    };
   const paden = deviating(deps, fixed);
   if (paden.length > 0)
     return {

@@ -39,6 +39,8 @@ const MAP: RenameEntry[] = [
   // One bare name, two different new names.
   file('src/a/oud.ts', 'src/a/new.ts'),
   file('src/c/oud.ts', 'src/c/other.ts'),
+  // A move to a directory that has files of its own.
+  file('src/schil/use.ts', 'src/shell/use.ts'),
   script('meting', 'metrics'),
   script('issue:leerpunt', 'issue:lesson'),
   script('check:catalogus', 'check:catalog'),
@@ -324,6 +326,14 @@ const RED: [string, string, Scenario][] = [
       },
       edit('src/b/use.ts', ["import './oud.ts';"], ["import './new.ts';"]),
     ),
+  ],
+  [
+    'an unchanged import in a file that moves, which then names another file',
+    'src/shell/use.ts',
+    {
+      base: { 'src/schil/use.ts': lines("import './y.ts';"), 'src/schil/y.ts': TARGET, 'src/shell/y.ts': TARGET },
+      change: { move: [['src/schil/use.ts', 'src/shell/use.ts']] },
+    },
   ],
   [
     'a link that resolved to a file that is not moved',
