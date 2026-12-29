@@ -2,7 +2,9 @@ import { expect, test, type Page } from '@playwright/test';
 import { clientIpHeaders, createAccount, endRateLimitWindow, setInvitationState } from './support/accounts.ts';
 import { collectCspViolations, scanAxe } from './support/axe.ts';
 import { signIn } from './support/eigen-account.ts';
+import type { UiLanguage } from '../src/core/shared/language.ts';
 import { accountPaths } from '../src/shared/account.ts';
+import { APP_LANGUAGE } from '../src/shared/app.ts';
 import { copy, roleLabels } from '../src/web/copy/ui.ts';
 
 // Status of the invitation in the account list (spec mail-outbox, part C: outbox/AC-30, AC-31 and AC-33) on the real
@@ -15,6 +17,12 @@ const TEXT = {
   mislukt: copy.accounts.invitationFailed,
 } as const;
 const STATES = ['wachtrij', 'verstuurd', 'mislukt'] as const;
+
+// A notice from before the outbox claimed that the mail had already left. No set holds that wording any more, so the
+// claim is written here per language; a new language is a type error until it has one.
+const CLAIMS_SENT: RegExp = ({ en: /\bsent to\b/i, nl: /verstuurd naar/i } satisfies Record<UiLanguage, RegExp>)[
+  APP_LANGUAGE
+];
 
 async function inviteViaUi(page: Page, naam: string, email: string): Promise<void> {
   await page.getByRole('button', { name: copy.accounts.invite, exact: true }).click();
@@ -52,7 +60,7 @@ test('outbox/AC-30, outbox/AC-31 en outbox/AC-33: de lijst toont per toestand de
     await inviteViaUi(page, naam, email);
     await endRateLimitWindow(admin.email);
   }
-  await expect(page.getByText('Uitnodiging verstuurd naar')).toHaveCount(0);
+  await expect(page.getByText(CLAIMS_SENT)).toHaveCount(0);
 
   for (const state of STATES) await setInvitationState(people[state].email, state);
   await page.reload();
@@ -84,6 +92,6 @@ test('outbox/AC-30, outbox/AC-31 en outbox/AC-33: de lijst toont per toestand de
   await reinvite.click();
 
   await expect(page.getByRole('status')).toHaveText(copy.inviteDialog.sent(people.mislukt.email));
-  await expect(page.getByText('Uitnodiging verstuurd naar')).toHaveCount(0);
+  await expect(page.getByText(CLAIMS_SENT)).toHaveCount(0);
   expect(csp).toStrictEqual([]);
 });

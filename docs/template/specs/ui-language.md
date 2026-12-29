@@ -208,16 +208,18 @@ sentence (not `E-mail`, `Username`), `Password`, `Two-step verification`; senten
   `src/shared/app.ts` in the test file (so `copy` and the zod schemas load Dutch) and the screens wrapped in
   `UiLanguageProvider` with the Dutch set (as `main.tsx` does, which tests do not render), the login screen, the accounts list,
   the own-account page and a form with a field error render texts of the Dutch sets, and none of their English texts that
-  differ from the Dutch one. Toets: `src/web/ui-language-nl.test.tsx` (nieuw)
+  differ from the Dutch one. The test stays in the template: an app has one language and may reword the sets. Toets:
+  `src/web/ui-language-nl.test.tsx`
 - **ui-language/AC-8** — The English word-list test reports a label from the avoid list of "Hergebruik en UX" (for
   example `Login`, `E-mail`) in any English set, and passes on the template's sets; the Dutch word-list test keeps its
-  rules and runs on the Dutch sets only. Toets: `src/web/copy/word-list-en.test.ts` (nieuw)
+  rules and runs on the Dutch sets only. Toets: `src/web/copy/word-list-en.test.ts`; the API mail texts, which web may not
+  import, in `test/starter/app-language-sets.test.ts`
 - **ui-language/AC-9** — Outside the language files, the design-system catalog and test files, no production file in
   `src/core/web` or `src/web` has a JSX text node or an `aria-label`, `placeholder`, `title` or `alt` value that is a
   string literal or a template literal with a letter in its fixed part, except the names on an allow-list in the test
   (brand names, `APP_NAME`); `src/core/web/ui/list-toolbar.tsx:166`, `:171` and `:190`,
-  `src/web/dev/role-switcher.tsx:63-89` and `src/web/styles/themes.ts:7-8` are the current hits. Toets:
-  `test/ui/visible-text.test.ts` (nieuw)
+  `src/web/dev/role-switcher.tsx:63-89` and `src/web/styles/themes.ts:7-8` were the hits before deel B1. Toets:
+  `test/ui/visible-text.test.ts`
 - **ui-language/AC-10** — No file under `e2e/` and no test file outside `src/core/web/copy/` and `src/web/copy/` holds a
   string literal equal to a text of the English or the Dutch set (texts of at least two words, so a shared name does not
   count): template tests take visible text from the set of `APP_LANGUAGE` or select by role or structure. Two exceptions: a

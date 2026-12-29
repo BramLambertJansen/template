@@ -23,6 +23,17 @@ describe('ui-language/AC-2: the Dutch app set has exactly the key tree of the En
   });
 });
 
+describe('ui-language/AC-8: the English mail texts', () => {
+  test('follow the English word list', async () => {
+    const { mailTextSets } = await import('#core/api/mail/texts.ts');
+    const { englishViolations, texts } = await import('#web/copy/word-list.test-helper.ts');
+    const mails = texts(mailTextSets.en, 'mailTexts');
+
+    expect(mails.length).toBeGreaterThan(5);
+    expect(englishViolations(mails)).toStrictEqual([]);
+  });
+});
+
 describe.each(['en', 'nl'] as const)('ui-language: the app with APP_LANGUAGE %s', (language) => {
   const load = async () => {
     vi.resetModules();

@@ -215,7 +215,7 @@
     },
     {
       "path": "src",
-      "exclude": []
+      "exclude": ["src/web/ui-language-nl.test.tsx"]
     },
     {
       "path": "db",
@@ -481,6 +481,7 @@
       "test/ui/token-resolve.ts",
       "test/ui/tokens-catalogus.test.ts",
       "test/ui/typografie-en-layout.test.ts",
+      "test/ui/visible-text.test.ts",
       "test/ui/zod-csp-bundle.test.ts"
     ],
     "seed": [

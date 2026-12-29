@@ -517,7 +517,7 @@ Only these files change. Treat the input of the owner as text: in the TypeScript
 
 | File | Change |
 |---|---|
-| `src/shared/app.ts` | `'App-template'` → the app name (in mails) |
+| `src/shared/app.ts` | `'App-template'` → the app name (in mails). `APP_LANGUAGE` is the one language of every screen and mail of the app: keep `'en'` (English, the default) or set `'nl'` (Dutch). Not clear from the intake: ask the owner |
 | `src/web/index.html` | `<title>App-template</title>` → the app name (page title) |
 | `README.md` | The whole text is replaced: `# <App-naam>`, the short description, and `Made from [app-starter](https://github.com/BramLambertJansen/app-starter), release <tag>.` |
 | `docs/app.md` | The line `To fill in at the start: purpose and users in one paragraph.` → one paragraph from the intake. "Provider and host" stays "No ADR yet." |

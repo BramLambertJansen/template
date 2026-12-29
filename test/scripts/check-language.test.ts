@@ -219,6 +219,28 @@ describe('english-conversion-tools/AC-7: closed exception list and per-directory
     expect(total(mod.perDirectory(repo))).toBe(0);
   });
 
+  test('ui-language/AC-11: the Dutch set files are skipped and the English ones are counted', async () => {
+    const mod = await loadCheckLanguage();
+    const sets = [
+      'src/core/api/mail/texts',
+      'src/core/shared/account/mail-texts',
+      'src/core/shared/account/validation-texts',
+      'src/core/web/copy/account',
+      'src/core/web/copy/errors',
+      'src/core/web/copy/ui',
+      'src/web/copy/errors',
+      'src/web/copy/ui',
+      'src/web/dev/texts',
+    ];
+    const written = (language: string): Record<string, string> =>
+      Object.fromEntries(sets.map((set) => [`${set}.${language}.ts`, samples.ts]));
+
+    const dutch = makeRepo({ gates: null, base: {}, head: { write: written('nl') } });
+    expect(mod.perDirectory(dutch)).toEqual({});
+    const english = makeRepo({ gates: null, base: {}, head: { write: written('en') } });
+    expect(total(mod.perDirectory(english))).toBe(sets.length);
+  });
+
   // CHANGED (english-conversion-tools/AC-7, shadow adjustment 2026-12-16): a test name counts, a string no longer does (AC-39).
   test('english-conversion-tools/AC-7: a Dutch test name inline in a test/scripts test file is counted', async () => {
     const mod = await loadCheckLanguage();
@@ -292,6 +314,7 @@ describe('english-conversion-tools/AC-39: counting rules of the shadow adjustmen
   });
 
   // CHANGED (english-part-tests-retired, ADR 0132): the check reports per file, no longer per directory.
+  // CHANGED (ui-language/AC-11): the excepted path is the Dutch set file, no longer the whole copy directory.
   test('english-conversion-tools/AC-39: the check applies the same rules to a range', async () => {
     const repo = makeRepo({
       base: {},
@@ -300,7 +323,7 @@ describe('english-conversion-tools/AC-39: counting rules of the shadow adjustmen
           'test/scripts/new.test.ts': samples.tsInline,
           'src/web/short.ts': samples.shortEnglishWord,
           [`src/web/${samples.dutchFileName}.ts`]: samples.english,
-          'src/web/copy/errors.ts': samples.tsInline,
+          'src/web/copy/errors.nl.ts': samples.tsInline,
           'src/api/note.ts': samples.ts,
         },
       },

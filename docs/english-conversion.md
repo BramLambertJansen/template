@@ -431,7 +431,8 @@ proof is `check:invariance`, `check:language` and the reviewer (ADR 0132).
 
 ### UI language
 
-Spec: `docs/template/specs/ui-language.md` (deel A to D, one PR each; the template switches to English in deel D).
+Spec: `docs/template/specs/ui-language.md` (deel A to D, one PR each). Since deel D the template and the default of core
+are English; Dutch ships as the second set (`*.nl.ts`), picked with `APP_LANGUAGE` in `src/shared/app.ts`.
 
 - [x] Spec for the UI language sets (English default, language per app at build, no switcher, no i18n library, equal keys
       by type check), reviewed before building (#1191).

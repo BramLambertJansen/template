@@ -7,6 +7,13 @@
   { "path": ".kit/language-words.json", "presentOnBase": false, "ext": "json" },
   { "path": "db/migrations/", "presentOnBase": true, "ext": "sql" },
   { "path": "docs/template-changelog.d/", "presentOnBase": true, "ext": "md" },
-  { "path": "src/web/copy/", "presentOnBase": false, "ext": "ts" },
-  { "path": "src/core/web/copy/", "presentOnBase": false, "ext": "ts" }
+  { "path": "src/core/api/mail/texts.nl.ts", "presentOnBase": false, "ext": "ts" },
+  { "path": "src/core/shared/account/mail-texts.nl.ts", "presentOnBase": false, "ext": "ts" },
+  { "path": "src/core/shared/account/validation-texts.nl.ts", "presentOnBase": false, "ext": "ts" },
+  { "path": "src/core/web/copy/account.nl.ts", "presentOnBase": false, "ext": "ts" },
+  { "path": "src/core/web/copy/errors.nl.ts", "presentOnBase": false, "ext": "ts" },
+  { "path": "src/core/web/copy/ui.nl.ts", "presentOnBase": false, "ext": "ts" },
+  { "path": "src/web/copy/errors.nl.ts", "presentOnBase": false, "ext": "ts" },
+  { "path": "src/web/copy/ui.nl.ts", "presentOnBase": false, "ext": "ts" },
+  { "path": "src/web/dev/texts.nl.ts", "presentOnBase": false, "ext": "ts" }
 ]

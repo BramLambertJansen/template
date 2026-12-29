@@ -23,14 +23,18 @@ const TIMEOUT_MS = 300_000;
 // Run inside the changed app: the account web and the error texts it registers are what the screens of the module read.
 const PROBE = 'src/web/own-choices.test.tsx';
 const PROBE_SOURCE = `import { expect, test } from 'vitest';
+import { accountTextSets } from '#core/web/copy/account.ts';
+import { coreErrorTextSets } from '#core/web/copy/errors.ts';
+import { APP_LANGUAGE } from '#shared/app.ts';
 import { errorTexts } from './copy/errors.ts';
 import { copy } from './copy/ui.ts';
 import { account } from './lib/account.ts';
 
 test('the own texts and role labels are in force', () => {
-  expect(account.texts.login.title).toBe('Eigen Inloggen');
-  expect(account.texts.accounts.rowActions('Anna')).toBe('Eigen Acties voor Anna');
-  expect(errorTexts.LAST_ADMIN).toBe('Eigen Er moet minstens één beheerder overblijven.');
+  const shipped = accountTextSets[APP_LANGUAGE];
+  expect(account.texts.login.title).toBe('Eigen ' + shipped.login.title);
+  expect(account.texts.accounts.rowActions('Anna')).toBe('Eigen ' + shipped.accounts.rowActions('Anna'));
+  expect(errorTexts.LAST_ADMIN).toBe('Eigen ' + coreErrorTextSets[APP_LANGUAGE].LAST_ADMIN);
   expect([copy.home.title, copy.dashboard.title]).toEqual(['Start', 'Overzicht']);
   expect([account.roleLabel('user'), account.roleLabel('planner')]).toEqual(['Medewerker', 'Planner']);
 });
