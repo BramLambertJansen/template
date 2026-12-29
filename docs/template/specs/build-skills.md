@@ -461,4 +461,4 @@ Reason for every changed test (R-TEST-02): the skill has a new name and is share
 
 ## Open questions
 
-- **OV-1** — Must every app route that changes data write an audit row? (a) No: the spec says per action whether it is logged, the closing check of the skill `spec` asks for it, and the security review asks when the spec is silent. (b) Yes: then ADR 0051 gets that rule and the files example gets audit actions. Recommendation: (a); it is what the ADR and the decision on files already say, and only the sentence in the skill said more. With (b) every app logs also what nobody needs to look back at.
+- **OV-1 ✅ decided** — An app does not have to log every change: the spec, or on full the brief, says it per action, and the security review asks when it is silent (owner, 2026-12-29). Not chosen: an audit row for every changing route, with that rule in ADR 0051 and audit actions in the files example.
