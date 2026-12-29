@@ -20,6 +20,7 @@
 //   and it would name a template of its own choice.
 // Names and versions that are kept for the kit (spec kit-names, scripts/kit/kit-names.mjs): `reservedVerdict` judges
 // the added migrations, with the same exception in an app. Which side a repository is on says "bestaand" alone.
+// New tables need a brand entry for a UUID id without a reference. Other columns ending in _id are checked by check:snapshot.
 import { execFileSync } from 'node:child_process';
 import { closeSync, constants, fstatSync, lstatSync, openSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
@@ -28,6 +29,7 @@ import { downDeel, statements, upDeel } from './check-secdef.mjs';
 import { isTemplateGates, templateUrl } from './gates-lezen.mjs';
 import { CARD, entriesOf, fileValue, objectIn, oneLine, shown } from './kit-card.mjs';
 import { reservedLines } from './kit-names.mjs';
+import { migrationIdChanges } from './migration-ids.mjs';
 import { migrationSafetyLines } from './migration-safety.mjs';
 import { lexPostgres } from './postgres-tokens.mjs';
 
@@ -37,6 +39,8 @@ export const NAAM = /^(\d{14})_[a-z0-9_]+\.sql$/;
 const TEMPLATE_REF = 'refs/remotes/template/main';
 const OPGEHAALDE_REF = 'refs/check-migrations/template';
 const GATES = '.claude/gates.json';
+const KIT_IDS = 'scripts/db/kit-ids.json';
+const APP_IDS = 'db/ids.json';
 
 /** @typedef {{ status: string, pad: string }} Wijziging */
 /** @typedef {{ fouten: string[], templateOntbreekt: boolean }} Oordeel `templateOntbreekt`: the template ref was needed and cannot be read. */
@@ -587,11 +591,14 @@ function volgorde(root, { bestaand, opMain, templateRef }) {
 /**
  * @param {string} root
  * @param {string} bestaand
+ * @param {{ includeFirst?: boolean }} [options] include migrations even when the comparison commit has none
  * @returns {string[]} the paths of the added migrations, sorted
  */
-function addedMigrations(root, bestaand) {
-  return ouderToegevoegd(root, bestaand)
-    .toegevoegd.filter((pad) => path.posix.dirname(pad) === DIR && pad.endsWith('.sql'))
+function addedMigrations(root, bestaand, { includeFirst = false } = {}) {
+  if (!includeFirst && nieuwsteVersie(root, bestaand) === undefined) return [];
+  return wijzigingenSinds(root, bestaand)
+    .filter(({ status, pad }) => status === 'A' && path.posix.dirname(pad) === DIR && pad.endsWith('.sql'))
+    .map(({ pad }) => pad)
     .toSorted();
 }
 
@@ -647,6 +654,71 @@ function sideOf(root, bestaand) {
 }
 
 /**
+ * @param {string} root
+ * @param {string} file
+ * @returns {string[]} the keys of the brand entries, including entries set to null
+ */
+function brandKeys(root, file) {
+  let fd;
+  try {
+    fd = openSync(path.join(root, file), constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK);
+  } catch (error) {
+    if (error instanceof Error && 'code' in error && error.code === 'ENOENT') return [];
+    throw new Error(`${file}: cannot read ID file`, { cause: error });
+  }
+  let text;
+  try {
+    if (!fstatSync(fd).isFile()) throw new Error('expected a regular file');
+    text = readFileSync(fd, 'utf8');
+  } catch (error) {
+    throw new Error(`${file}: cannot read ID file`, { cause: error });
+  } finally {
+    closeSync(fd);
+  }
+  const brands = entriesOf(objectIn(text)?.get('brands'));
+  if (brands === null || [...brands.values()].some((value) => value !== null && typeof value !== 'string'))
+    throw new Error(`${file}: expected a JSON object with a "brands" object of strings or null`);
+  return [...brands.keys()];
+}
+
+/**
+ * Track IDs from added migrations by their current table names and keep the original column locations.
+ * @param {string} root
+ * @param {readonly string[]} added
+ */
+function addedIds(root, added) {
+  /** @type {Map<string, { key: string, file: string, line: number }>} */
+  const ids = new Map();
+  for (const file of added) {
+    for (const change of migrationIdChanges(readFileSync(path.join(root, file), 'utf8'))) {
+      const table = JSON.stringify(change.table);
+      const id = ids.get(table);
+      ids.delete(table);
+      if (change.kind === 'create') {
+        ids.set(table, { key: `${change.table.join('.')}.id`, file, line: change.line });
+      } else if (change.kind === 'rename' && id !== undefined) {
+        ids.set(JSON.stringify(change.to), { ...id, key: `${change.to.join('.')}.id` });
+      }
+    }
+  }
+  return ids.values();
+}
+
+/** @param {string} root @param {string | undefined} bestaand */
+function idFindings(root, bestaand) {
+  const brands = new Set([...brandKeys(root, KIT_IDS), ...brandKeys(root, APP_IDS)]);
+  if (bestaand === undefined) return [];
+  const added = addedMigrations(root, bestaand, { includeFirst: true });
+  const missing = [...addedIds(root, added)].filter(({ key }) => !brands.has(key));
+  if (missing.length === 0) return [];
+  const fileForBrand = sideOf(root, bestaand) === 'kit' ? KIT_IDS : APP_IDS;
+  return missing.map(
+    ({ key, file, line }) =>
+      `${shown(file)}:${String(line)}: missing brand entry for ${shown(key)}. Add ${shown(JSON.stringify(key))}: "NaamId" to ${fileForBrand}, or use null and give a reason in the PR`,
+  );
+}
+
+/**
  * The line that closes the findings of a migration in an app: it may be one of the kit that was changed.
  * @param {string} pad
  * @param {boolean} opMain
@@ -694,11 +766,12 @@ export function migratieOordeel(root = '.', base = BASE, templateRef = TEMPLATE_
   if (punt === undefined) return { fouten: [baseOnleesbaar(base)], templateOntbreekt: false };
   const { afsplitsing, bestaand, opMain } = punt;
   const regels = migratieRegels(wijzigingenSinds(root, afsplitsing), readdirSync(path.join(root, DIR)));
-  if (bestaand === undefined) return { fouten: regels, templateOntbreekt: false };
+  const ids = idFindings(root, bestaand);
+  if (bestaand === undefined) return { fouten: [...regels, ...ids], templateOntbreekt: false };
   const orde = volgorde(root, { bestaand, opMain, templateRef });
   const veilig = veiligheid(root, { bestaand, templateRef });
   return {
-    fouten: [...regels, ...orde.fouten, ...veilig.fouten],
+    fouten: [...regels, ...orde.fouten, ...veilig.fouten, ...ids],
     templateOntbreekt: orde.templateOntbreekt || veilig.templateOntbreekt,
   };
 }
