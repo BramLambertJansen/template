@@ -298,6 +298,8 @@ n/a — built before this heading was in the template; the shape follows `docs/g
 | `user` opens `/admin/accounts?q=x` | no access, as now | `FORBIDDEN` |
 | Name with capitals and accents | sorting on `lower(name)` in the database collation (OV-3) | — |
 | Bookmark or shared URL with an old sort value (`?sort=naam-az`, before ADR 0116) | web: default sorting `newest`, no error page (as AC-6) | — |
+| Bookmark or shared URL with the old filter `?rol=` or an old status value (`?status=geblokkeerd`) | web: that filter is dropped, no error page (as AC-6) | — |
+| Old filter `rol` or an old status value sent directly to `/api/accounts` | refused, no alias | `VALIDATION` |
 | Old sort value sent directly to `/api/accounts` | refused, no alias (OV-10) | `VALIDATION` |
 | Cursor from an old session, made with an old sort name | refused: the sort name in the cursor does not match `sort` (OV-10) | `VALIDATION` |
 

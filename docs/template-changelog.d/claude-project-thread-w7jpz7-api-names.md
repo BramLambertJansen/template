@@ -14,5 +14,6 @@ soort: gewijzigd
 - Status: `actief` is `active`, `uitgenodigd` is `invited`, `geblokkeerd` is `blocked`, `gedeactiveerd` is `deactivated`.
   Invitation: `wachtrij` is `queued`, `verstuurd` is `sent`, `mislukt` is `failed`.
 - Own texts for `accounts.statuses` use the new status values as keys; the type check names the ones to change.
-- A saved link to the account list with `?rol=` opens the list without that filter; the parameter is now `?role=`.
+- A saved link to the account list with `?rol=`, or with an old value such as `?status=geblokkeerd`, opens the list
+  without that filter, so it shows all accounts. The parameters are now `?role=` and `?status=blocked`.
 - A browser tab that was open during the update needs a reload before the account list works again.

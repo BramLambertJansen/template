@@ -606,7 +606,7 @@ SMTP error in the Better Auth log, AC-38, AC-25 tightened) are adjustments by th
 - **OV-8 — Texts.** The status texts and the new notice text after inviting and re-inviting ("Reuse and UX"); not chosen: a
   badge (`StatusBadge` `destructive`) for "mislukt".
 - **OV-9 — Shape of the status.** Field `uitnodiging` (`wachtrij` | `verstuurd` | `mislukt` | null) only for invited accounts; no filter
-  on this status (spec lijstpagina), not now. In English since the API contract names of ticket 25: `invitation` (`queued` | `sent` |
+  on this status (spec lijstpagina), not now. In English since the API contracts of [ADR 0116](../adr/0116-english-as-repository-language.md): `invitation` (`queued` | `sent` |
   `failed` | null).
 - **OV-10 — Interval of the mail job.** At 60 s (`JOBS_INTERVAL_SECONDS`) an invitation waits up to a minute, and e2e and
   integration tests wait along. Chosen: a separate interval of 5 s for `core.mail` in `limits.ts`; integration tests call `runJobsOnce()`.

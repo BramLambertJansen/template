@@ -3,7 +3,7 @@ import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import { z } from 'zod';
 import { createAccountTestApp, json } from './account-harness.ts';
 
-// Spec eigen-account, AC-15 (ADR 0116): the account list and the invitation speak English, keys, filters and values;
+// ADR 0116: the account list and the invitation speak English, keys, filters and values;
 // the old names are refused (hard switch, no alias). Real database and Better Auth (`pnpm test:db`).
 const t = createAccountTestApp();
 
@@ -38,8 +38,8 @@ async function items(query = '') {
 
 const idsOf = async (query: string) => (await items(query)).map((item) => item.id).sort();
 
-async function expectValidation(response: Response) {
-  expect([response.status, await json(response)]).toMatchObject([400, { code: 'VALIDATION' }]);
+async function expectValidation(response: Response, sent?: string) {
+  expect([response.status, await json(response)], sent).toMatchObject([400, { code: 'VALIDATION' }]);
 }
 
 async function accountsWith(email: string): Promise<number> {
@@ -94,14 +94,13 @@ describe('accounts-english-fields', () => {
     });
   });
 
-  test.each(['active', 'invited', 'blocked', 'deactivated'] as const)(
-    'accounts-english-fields: status %s gives only the accounts in that state',
-    async (status) => {
-      // The admin of this file is active too.
-      const expected = status === 'active' ? [ids.active, admin.userId] : [ids[status]];
-      expect(await idsOf(`&status=${status}`)).toStrictEqual(expected.sort());
-    },
-  );
+  test('accounts-english-fields: status active, invited, blocked and deactivated each give only the accounts in that state', async () => {
+    // The admin of this file is active too.
+    expect(await idsOf('&status=active')).toStrictEqual([ids.active, admin.userId].sort());
+    expect(await idsOf('&status=invited')).toStrictEqual([ids.invited]);
+    expect(await idsOf('&status=blocked')).toStrictEqual([ids.blocked]);
+    expect(await idsOf('&status=deactivated')).toStrictEqual([ids.deactivated]);
+  });
 
   test('accounts-english-fields: role=admin gives only admins', async () => {
     expect(await items()).toHaveLength(5);
@@ -112,12 +111,10 @@ describe('accounts-english-fields', () => {
     await expectValidation(await t.call(admin.browser, 'GET /api/accounts?rol=admin'));
   });
 
-  test.each(['actief', 'uitgenodigd', 'geblokkeerd', 'gedeactiveerd'])(
-    'accounts-english-fields: the old status value %s gives 400 VALIDATION',
-    async (status) => {
-      await expectValidation(await t.call(admin.browser, `GET /api/accounts?status=${status}`));
-    },
-  );
+  test('accounts-english-fields: each old status value gives 400 VALIDATION', async () => {
+    for (const status of ['actief', 'uitgenodigd', 'geblokkeerd', 'gedeactiveerd'])
+      await expectValidation(await t.call(admin.browser, `GET /api/accounts?status=${status}`), status);
+  });
 
   test('accounts-english-fields: an invitation with name, email and role makes an account with that name and role', async () => {
     const email = otherEmail();
@@ -129,18 +126,18 @@ describe('accounts-english-fields', () => {
     expect(answer.parse(await json(found)).items).toMatchObject([{ id, name: 'Second Admin', role: 'admin' }]);
   });
 
-  test.each([
-    ['naam', { naam: 'Old Key', role: 'user' }],
-    ['rol', { name: 'Old Key', rol: 'user' }],
-  ])(
-    'accounts-english-fields: an invitation with the old key %s gives 400 VALIDATION and makes no account',
-    async (_, body) => {
+  test('accounts-english-fields: an invitation with the old key naam or the old key rol gives 400 VALIDATION and makes no account', async () => {
+    const oldKeys = [
+      { naam: 'Old Key', role: 'user' },
+      { name: 'Old Key', rol: 'user' },
+    ];
+    for (const body of oldKeys) {
       const email = otherEmail();
-      await expectValidation(await invite({ ...body, email }));
+      await expectValidation(await invite({ ...body, email }), JSON.stringify(body));
       expect(await accountsWith(email)).toBe(0);
       // The same observer sees the account of the same invitation with the new keys.
       expect((await invite({ name: 'Old Key', email, role: 'user' })).status).toBe(200);
       expect(await accountsWith(email)).toBe(1);
-    },
-  );
+    }
+  });
 });
