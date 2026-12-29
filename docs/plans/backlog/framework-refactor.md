@@ -41,7 +41,7 @@ only what is needed, change surgically, write no prose an agent does not act on.
 As of 22 December 2026 (`f0a9ec0a`; ticket 14 part C: 23 December): steps 1 to 3 of the order of work, stage C and stage D are done. Of the two stage B
 levers that weighed most, the fixed load (ticket 11) is done and the consultant's context (ticket 14, part C)
 was tried and rejected: earlier compaction gave fewer tokens, not lower cost. The other levers of stage B (tickets 38, 39
-and 46) are on `main` since 23 December 2026. The small lite run of D47 showed no gain (n=1). Next: the rest of F1, F2 and F3, then G and H, with
+and 46) are on `main` since 23 December 2026. The small lite run of D47 showed no gain (n=1). F1, F2 and F3 are done since, except ticket 91; next are the trial build (42), G and H, with
 the retro of each job to steer by (D52).
 
 | Fact | Evidence |

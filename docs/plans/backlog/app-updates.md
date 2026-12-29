@@ -26,7 +26,7 @@ On `3326954` a starter was assembled and its 976 files were sorted with a throwa
 - **`check:catalogus` turns red** when the kit adds a component and `src/web/ui/index.ts` belongs to the app: a component
   must be in that file and on `/design-system`.
 
-Tried on 27 December 2026 in a trial repository: an update between two real releases (ticket 62) and a lesson from a cloud session (ticket 61, #1865). Not tried: a lesson from a local session.
+Tried on 27 December 2026 in a trial repository: an update between two real releases (ticket 62) and a lesson from a cloud session (ticket 61, #1865). On 29 December Renovate reported a release there. Not tried: a lesson from a local session.
 
 ## 3. Classes
 
