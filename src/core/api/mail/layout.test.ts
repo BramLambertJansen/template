@@ -14,9 +14,9 @@ const content = {
   closing: ['De link werkt 7 dagen.'],
 };
 
-test('de opmaak ligt vast (tekst en HTML)', () => {
+test('the layout is fixed (text and HTML)', () => {
   const mail = renderMail(content, DUTCH);
-  expect(mail.text).toMatchSnapshot('tekst');
+  expect(mail.text).toMatchSnapshot('text');
   expect(mail.html).toMatchSnapshot('html');
 });
 

@@ -10,7 +10,7 @@ function classesOf(element: HTMLElement) {
 
 // typografie-en-layout/AC-1
 test('typografie-en-layout/AC-1: Text without props is a p with text-base, text-foreground and font-normal', () => {
-  render(<Text>Standaardtekst</Text>);
+  render(<Text>Default text</Text>);
   const element = screen.getByText('Default text');
   expect(element.tagName).toBe('P');
   expect(classesOf(element)).toEqual(expect.arrayContaining(['text-base', 'text-foreground', 'font-normal']));
@@ -21,7 +21,7 @@ test.each([
   ['span', 'SPAN'],
   ['div', 'DIV'],
 ] as const)('typografie-en-layout/AC-1: Text as="%s" renders exactly that element', (as, tag) => {
-  const view = render(<Text as={as}>Inhoud</Text>);
+  const view = render(<Text as={as}>Content</Text>);
   expect(screen.getByText('Content').tagName).toBe(tag);
   expect(view.container.querySelector('p')).toBeNull();
 });

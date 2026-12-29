@@ -9,7 +9,7 @@ afterEach(cleanup);
 test('typografie-en-layout/AC-7: h2 with text-xl font-semibold, region by name and aria-labelledby to the h2', () => {
   render(
     <Section title="Dialog">
-      <p>Inhoud</p>
+      <p>Content</p>
     </Section>,
   );
   const heading = screen.getByRole('heading', { level: 2, name: 'Dialog' });
@@ -24,7 +24,7 @@ test('typografie-en-layout/AC-7: h2 with text-xl font-semibold, region by name a
 test('typografie-en-layout/AC-7: with landmark={false} aria-labelledby is absent and the h2 stays', () => {
   const view = render(
     <Section title="Dialog" landmark={false}>
-      <p>Inhoud</p>
+      <p>Content</p>
     </Section>,
   );
   expect(screen.queryByRole('region')).toBeNull();

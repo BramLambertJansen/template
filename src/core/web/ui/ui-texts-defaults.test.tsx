@@ -40,7 +40,7 @@ test('web-kit-correctheid/AC-9: Dialog without closeLabel and ListToolbar use ui
   render(
     <>
       <Dialog open onOpenChange={() => undefined} title="Title">
-        inhoud
+        content
       </Dialog>
       <ListToolbar
         searchLabel="Search"

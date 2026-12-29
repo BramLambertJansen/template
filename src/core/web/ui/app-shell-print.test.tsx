@@ -27,7 +27,7 @@ function shell() {
   return (
     <ToastProvider>
       <AppShell nav={[]} userName="Ada Admin" menuItems={[]}>
-        <p>inhoud</p>
+        <p>content</p>
       </AppShell>
     </ToastProvider>
   );

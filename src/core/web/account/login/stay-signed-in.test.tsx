@@ -115,7 +115,7 @@ function show(server: Server = stubServer(), staySignedIn = true) {
     ]),
     context: { queryClient },
     history: createMemoryHistory({ initialEntries: [paths.login] }),
-    defaultErrorComponent: () => <p>foutscherm</p>,
+    defaultErrorComponent: () => <p>error screen</p>,
   });
   render(
     <ErrorTextsProvider texts={coreErrorTexts}>

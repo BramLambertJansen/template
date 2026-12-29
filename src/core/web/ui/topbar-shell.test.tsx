@@ -20,7 +20,7 @@ function show(nav: readonly NavItem<string>[], at = '/') {
   return render(
     <RouterContextProvider router={router}>
       <TopbarShell nav={nav} userName="Ada Admin" menuItems={[]} routeKey={at}>
-        <h1>Inhoud</h1>
+        <h1>Content</h1>
       </TopbarShell>
     </RouterContextProvider>,
   );
@@ -98,7 +98,7 @@ describe('schillen/AC-7: shell without nav items', () => {
     const { container } = render(
       <RouterContextProvider router={router}>
         <SidebarShell nav={[]} userName="Ada Admin" menuItems={[]} routeKey="/">
-          <h1>Inhoud</h1>
+          <h1>Content</h1>
         </SidebarShell>
       </RouterContextProvider>,
     );

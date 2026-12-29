@@ -106,7 +106,7 @@ function Screens() {
           logout.mutate();
         }}
       >
-        menu-uitloggen
+        menu-sign-out
       </Button>
     </main>
   );

@@ -11,7 +11,7 @@ test('AC-8: busy/disabled do not select or close; recovery makes the action usab
   const action = vi.fn();
   const show = (busy: boolean) => (
     <DropdownMenu
-      trigger={<Button>Meldingen</Button>}
+      trigger={<Button>Notifications</Button>}
       items={[
         { label: 'Send', busy, busyLabel: uiTexts.busy, onSelect: action },
         { label: 'Geblokkeerd', disabled: true, onSelect: action },

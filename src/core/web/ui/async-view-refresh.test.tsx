@@ -18,7 +18,7 @@ function Example({ load, retain }: { load: () => Promise<string[]>; retain: bool
   });
   return (
     <>
-      <Button onClick={() => void query.refetch()}>Verversen</Button>
+      <Button onClick={() => void query.refetch()}>Refresh</Button>
       <AsyncView
         query={query}
         {...(retain ? { refresh: { refreshingLabel: 'Refreshing…', staleLabel: 'May be out of date.' } } : {})}

@@ -73,7 +73,7 @@ function show(search: string, { paths: own = {}, texts = {}, reply = answer(200,
   const router = createRouter({
     routeTree: root.addChildren([invitation, login]),
     history: createMemoryHistory({ initialEntries: [`${paths.invitation}${search}`] }),
-    defaultErrorComponent: () => <p>foutscherm</p>,
+    defaultErrorComponent: () => <p>error screen</p>,
   });
   const view = render(
     <ErrorTextsProvider texts={ERRORS}>

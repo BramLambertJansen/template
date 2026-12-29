@@ -130,7 +130,7 @@ function show(search = '', server: Server = stubServer()) {
     ]),
     context: { queryClient },
     history: createMemoryHistory({ initialEntries: [`${paths.login}${search}`] }),
-    defaultErrorComponent: () => <p>foutscherm</p>,
+    defaultErrorComponent: () => <p>error screen</p>,
   });
   render(
     <ErrorTextsProvider texts={ERRORS}>

@@ -15,14 +15,14 @@ function Example() {
       onEdit={() => {
         setEditing(true);
       }}
-      summary={<p>Samenvatting</p>}
+      summary={<p>Summary</p>}
     >
       <Button
         onClick={() => {
           setEditing(false);
         }}
       >
-        Annuleren
+        Cancel
       </Button>
     </EditableSection>
   );

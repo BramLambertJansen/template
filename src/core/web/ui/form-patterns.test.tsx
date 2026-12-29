@@ -41,7 +41,7 @@ function Example({ save }: { save: (values: z.output<typeof schema>) => Promise<
           form.reset(form.getValues());
         }}
       >
-        Als opgeslagen markeren
+        Mark as saved
       </Button>
     </Form>
   );

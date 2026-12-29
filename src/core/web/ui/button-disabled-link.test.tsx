@@ -74,7 +74,7 @@ describe('Button disabled asChild', () => {
     render(
       <Button asChild disabled={state === 'disabled'} busy={state === 'busy'} aria-label="Manage accounts">
         <a href="#accounts">
-          <span aria-hidden>icoon</span>
+          <span aria-hidden>icon</span>
         </a>
       </Button>,
     );
@@ -89,7 +89,7 @@ describe('Button disabled asChild', () => {
     render(
       <Button asChild disabled={state === 'disabled'} busy={state === 'busy'} aria-label="Manage accounts">
         <a href="#accounts" aria-label="Open account">
-          <span aria-hidden>icoon</span>
+          <span aria-hidden>icon</span>
         </a>
       </Button>,
     );
@@ -104,7 +104,7 @@ describe('Button disabled asChild', () => {
     render(
       <Button asChild disabled busy busyLabel="Busy…" aria-label="Manage accounts">
         <a href="#accounts" aria-label="Open account">
-          <span aria-hidden>icoon</span>
+          <span aria-hidden>icon</span>
         </a>
       </Button>,
     );

@@ -24,29 +24,29 @@ afterAll(() => {
   }
 });
 afterEach(cleanup);
-const item = { id: '__proto__', src: '/land.svg', alt: 'Bergen', caption: 'Landschap' };
-const base = { label: 'Foto’s', items: [item], unavailableText: 'Niet beschikbaar' };
-const preview = { previewLabel: () => 'Bekijken', closeLabel: uiTexts.close };
+const item = { id: '__proto__', src: '/land.svg', alt: 'Mountains', caption: 'Landschap' };
+const base = { label: 'Photos', items: [item], unavailableText: 'Not available' };
+const preview = { previewLabel: () => 'View', closeLabel: uiTexts.close };
 
 // ui-data-display/AC-5
-test('fout behoudt caption en nieuwe src probeert opnieuw; lege inhoud is configureerbaar', () => {
+test('an error keeps the caption and a new src tries again; empty content is configurable', () => {
   const { rerender } = render(<Gallery {...base} />);
-  expect(screen.getByRole('list', { name: 'Foto’s' })).toBeTruthy();
-  expect(screen.getByRole('img', { name: 'Bergen' }).getAttribute('loading')).toBe('lazy');
-  fireEvent.error(screen.getByRole('img', { name: 'Bergen' }));
+  expect(screen.getByRole('list', { name: 'Photos' })).toBeTruthy();
+  expect(screen.getByRole('img', { name: 'Mountains' }).getAttribute('loading')).toBe('lazy');
+  fireEvent.error(screen.getByRole('img', { name: 'Mountains' }));
   expect(screen.queryByRole('img')).toBeNull();
-  expect(screen.getByText('Niet beschikbaar')).toBeTruthy();
+  expect(screen.getByText('Not available')).toBeTruthy();
   expect(screen.getByText('Landschap')).toBeTruthy();
-  rerender(<Gallery {...base} items={[{ ...item, src: '/nieuw.svg' }]} />);
-  expect(screen.getByRole('img', { name: 'Bergen' }).getAttribute('src')).toBe('/nieuw.svg');
-  rerender(<Gallery {...base} items={[]} emptyContent="Lege galerij" />);
-  expect(screen.getByText('Lege galerij')).toBeTruthy();
+  rerender(<Gallery {...base} items={[{ ...item, src: '/new.svg' }]} />);
+  expect(screen.getByRole('img', { name: 'Mountains' }).getAttribute('src')).toBe('/new.svg');
+  rerender(<Gallery {...base} items={[]} emptyContent="Empty gallery" />);
+  expect(screen.getByText('Empty gallery')).toBeTruthy();
 });
 
 // ui-data-display/AC-5, ui-data-display/AC-8
-test('preview sluit met cancel en herstelt opener; verwijderen focust galerij', () => {
+test('the preview closes with cancel and restores the opener; removal focuses the gallery', () => {
   const { rerender } = render(<Gallery {...base} preview={preview} />);
-  const opener = screen.getByRole('button', { name: 'Bekijken' });
+  const opener = screen.getByRole('button', { name: 'View' });
   opener.focus();
   fireEvent.click(opener);
   fireEvent(
@@ -60,16 +60,16 @@ test('preview sluit met cancel en herstelt opener; verwijderen focust galerij', 
   fireEvent.click(opener);
   rerender(<Gallery {...base} items={[]} preview={preview} />);
   expect(screen.queryByRole('dialog')).toBeNull();
-  expect(document.activeElement?.getAttribute('aria-label')).toBe('Foto’s');
+  expect(document.activeElement?.getAttribute('aria-label')).toBe('Photos');
 });
 
 // ui-data-display/AC-5, ui-data-display/AC-8
-test('decoratieve preview zonder caption heeft een naam en ongeldige ids falen', () => {
+test('a decorative preview without a caption has a name and invalid ids fail', () => {
   const { unmount } = render(
     <Gallery {...base} items={[{ id: 'decor', src: '/decor.svg', alt: '' }]} preview={preview} />,
   );
-  fireEvent.click(screen.getByRole('button', { name: 'Bekijken' }));
-  expect(screen.getByRole('dialog', { name: 'Bekijken' })).toBeTruthy();
+  fireEvent.click(screen.getByRole('button', { name: 'View' }));
+  expect(screen.getByRole('dialog', { name: 'View' })).toBeTruthy();
   unmount();
   expect(() => render(<Gallery {...base} items={[item, item]} />)).toThrow();
   expect(() => render(<Gallery {...base} items={[{ ...item, id: '' }]} />)).toThrow();

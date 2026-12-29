@@ -8,7 +8,7 @@ const GAPS = ['gap-1', 'gap-2', 'gap-4', 'gap-6', 'gap-8'];
 
 // typografie-en-layout/AC-5
 test('typografie-en-layout/AC-5: Stack without props is a div with flex flex-col gap-4', () => {
-  render(<Stack data-testid="stapel">Inhoud</Stack>);
+  render(<Stack data-testid="stapel">Content</Stack>);
   const element = screen.getByTestId('stapel');
   expect(element.tagName).toBe('DIV');
   expect([...element.classList]).toEqual(expect.arrayContaining(['flex', 'flex-col', 'gap-4']));
@@ -24,7 +24,7 @@ test.each([
 ] as const)('typografie-en-layout/AC-5: gap="%s" gives only %s', (gap, expected) => {
   render(
     <Stack gap={gap} data-testid="stapel">
-      Inhoud
+      Content
     </Stack>,
   );
   const classes = [...screen.getByTestId('stapel').classList];
@@ -40,7 +40,7 @@ test.each([
 ] as const)('typografie-en-layout/AC-5: as="%s" renders that element and native props pass through', (as, tag) => {
   render(
     <Stack as={as} aria-label="Voorbeeldstapel">
-      {as === 'section' ? <p>Eerste</p> : <li>Eerste</li>}
+      {as === 'section' ? <p>First</p> : <li>First</li>}
     </Stack>,
   );
   const element = screen.getByLabelText('Voorbeeldstapel');

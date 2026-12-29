@@ -33,7 +33,7 @@ test('sheet: a click beside the panel closes, a click inside does not', () => {
   const onOpenChange = vi.fn();
   render(
     <Dialog open onOpenChange={onOpenChange} title="Page menu" variant="sheet">
-      <p>Inhoud</p>
+      <p>Content</p>
     </Dialog>,
   );
 

@@ -24,7 +24,7 @@ function withRouter(node: React.ReactNode) {
 function frame(buildInfo?: BuildInfo) {
   return withRouter(
     <ShellFrame header={null} nav={null} buildInfo={buildInfo}>
-      <h1>Inhoud</h1>
+      <h1>Content</h1>
     </ShellFrame>,
   );
 }
@@ -65,14 +65,14 @@ describe.each([
   test('release-versie/AC-11: with buildInfo the footer, without it no footer', () => {
     const { unmount } = withRouter(
       <Shell {...props} buildInfo={{ version: '0.2.0', build: 'abc1234' }}>
-        <h1>Inhoud</h1>
+        <h1>Content</h1>
       </Shell>,
     );
     expect(screen.getByRole('contentinfo').textContent).toBe(uiTexts.buildInfo('0.2.0', 'abc1234'));
     unmount();
     withRouter(
       <Shell {...props}>
-        <h1>Inhoud</h1>
+        <h1>Content</h1>
       </Shell>,
     );
     expect(screen.queryByRole('contentinfo')).toBeNull();

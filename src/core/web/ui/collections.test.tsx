@@ -14,8 +14,8 @@ test('AC-7: list items keep title, description, decoration and independent actio
       <ListItem
         title="Anna"
         description="User"
-        leading={<span>Decoratie</span>}
-        actions={<Button onClick={action}>Bekijken Anna</Button>}
+        leading={<span>Decoration</span>}
+        actions={<Button onClick={action}>View Anna</Button>}
       />
       <ListItem title="Bert" />
     </List>,

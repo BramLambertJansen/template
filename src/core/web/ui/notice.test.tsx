@@ -26,11 +26,11 @@ test.each([
 });
 
 test('semantische-tokens/AC-12: error stays role="alert" and without tone the classes stay the same as info', () => {
-  render(<Notice tone="error">Er ging iets mis.</Notice>);
+  render(<Notice tone="error">Something went wrong.</Notice>);
   expect(screen.getByRole('alert').textContent).toBe('Something went wrong.');
   cleanup();
 
-  render(<Notice>Uitnodiging verstuurd.</Notice>);
+  render(<Notice>Invitation sent.</Notice>);
   expect([...screen.getByRole('status').classList].sort()).toStrictEqual(
     [
       'rounded-notice',

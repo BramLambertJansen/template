@@ -24,8 +24,8 @@ function Pages({ load }: { load: (page: number) => Promise<Page> }) {
   });
   return (
     <>
-      <Button onClick={() => void query.refetch()}>Verversen</Button>
-      <Button onClick={() => void query.fetchNextPage()}>Volgende pagina</Button>
+      <Button onClick={() => void query.refetch()}>Refresh</Button>
+      <Button onClick={() => void query.fetchNextPage()}>Next page</Button>
       <p>{query.isFetching ? 'fetching' : 'idle'}</p>
       <AsyncView query={query}>{(data) => <p>{data.pages.map((page) => page.item).join(', ')}</p>}</AsyncView>
     </>

@@ -8,7 +8,7 @@ afterEach(cleanup);
 test('app-thema/AC-14: ThemeScope puts data-app-theme on a contents wrapper; without a theme no attribute', () => {
   const { rerender } = render(
     <ThemeScope theme="zacht">
-      <p>inhoud</p>
+      <p>content</p>
     </ThemeScope>,
   );
   const wrapper = screen.getByText('content').parentElement;
@@ -16,7 +16,7 @@ test('app-thema/AC-14: ThemeScope puts data-app-theme on a contents wrapper; wit
 
   rerender(
     <ThemeScope theme={null}>
-      <p>inhoud</p>
+      <p>content</p>
     </ThemeScope>,
   );
   expect(screen.getByText('content').parentElement?.hasAttribute('data-app-theme')).toBe(false);

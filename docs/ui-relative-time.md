@@ -12,7 +12,7 @@ locale without a provider.
   (`src/core/web/ui/ui-language.tsx:38`), outside React `format` or `createFormat(locale)`
   (`src/core/web/lib/format.ts:79`). `now` is mandatory: the function never
   reads the clock itself and is therefore deterministically testable. An invalid `iso` throws the same error as
-  `format.dateTime`; an invalid `now` throws `format: geen geldig referentietijdstip`.
+  `format.dateTime`; an invalid `now` throws `format: not a valid reference time`.
 - `<RelativeTime iso={...} now={...} />` (`src/core/web/ui/relative-time.tsx`, via `src/web/ui/index.ts`) renders a
   `<time dateTime>` with the full date (`format.dateTime`) as `title` and as hidden text for screen readers. Without
   `now` it computes with the moment of rendering. The component has no color or typography of its own: put it in

@@ -26,7 +26,7 @@ function Example({ submit }: { submit: (values: z.output<typeof schema>) => Prom
             form.reset();
           }}
         >
-          Wissen
+          Clear
         </Button>
       }
     >

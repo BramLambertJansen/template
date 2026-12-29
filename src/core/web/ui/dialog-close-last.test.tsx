@@ -26,8 +26,8 @@ function renderDialog(closeLast: boolean) {
       closeLast={closeLast}
       footer={
         <>
-          <Button data-autofocus="">Eerste</Button>
-          <Button>Tweede</Button>
+          <Button data-autofocus="">First</Button>
+          <Button>Second</Button>
         </>
       }
     >

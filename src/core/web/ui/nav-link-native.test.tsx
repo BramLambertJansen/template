@@ -18,7 +18,7 @@ async function show(props: Omit<ComponentProps<typeof NavLink>, 'href' | 'childr
     component: () => (
       <>
         <NavLink href="/next" {...props}>
-          Volgende
+          Next
         </NavLink>
         <Outlet />
       </>

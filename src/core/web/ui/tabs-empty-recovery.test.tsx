@@ -48,7 +48,7 @@ test('an empty intermediate state does not prevent selection recovery when new t
 test('after temporarily disabling all tabs the selection recovers without stealing focus outside the tabs', () => {
   const view = (disabled: boolean) => (
     <>
-      <button type="button">Buiten</button>
+      <button type="button">Outside</button>
       <Tabs label="Dossier" items={disabled ? items.map((item) => ({ ...item, disabled: true })) : items} />
     </>
   );

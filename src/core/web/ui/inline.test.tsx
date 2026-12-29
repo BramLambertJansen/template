@@ -16,7 +16,7 @@ function classes() {
 test('typografie-en-layout/AC-6: Inline without props is a div with flex flex-row flex-wrap gap-2 items-center justify-start', () => {
   render(
     <Inline data-testid="row" aria-label="Row">
-      Inhoud
+      Content
     </Inline>,
   );
   const element = screen.getByTestId('row');
@@ -37,7 +37,7 @@ test.each([
 ] as const)('typografie-en-layout/AC-6: gap="%s" gives only %s', (gap, expected) => {
   render(
     <Inline gap={gap} data-testid="row">
-      Inhoud
+      Content
     </Inline>,
   );
   expect(classes().filter((name) => GAPS.includes(name))).toStrictEqual([expected]);
@@ -51,7 +51,7 @@ test.each([
 ] as const)('typografie-en-layout/AC-6: align="%s" gives only %s', (align, expected) => {
   render(
     <Inline align={align} data-testid="row">
-      Inhoud
+      Content
     </Inline>,
   );
   expect(classes().filter((name) => ALIGNS.includes(name))).toStrictEqual([expected]);
@@ -65,7 +65,7 @@ test.each([
 ] as const)('typografie-en-layout/AC-6: justify="%s" gives only %s', (justify, expected) => {
   render(
     <Inline justify={justify} data-testid="row">
-      Inhoud
+      Content
     </Inline>,
   );
   expect(classes().filter((name) => JUSTIFIES.includes(name))).toStrictEqual([expected]);

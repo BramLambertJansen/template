@@ -98,7 +98,7 @@ test('disabling the active tab restores the uncontrolled selection and removed t
 test('structural changes steal no focus outside the tabs and an unknown default chooses nothing', () => {
   const { rerender } = render(
     <>
-      <button type="button">Buiten</button>
+      <button type="button">Outside</button>
       <Tabs label="Dossier" items={items} />
     </>,
   );
@@ -106,7 +106,7 @@ test('structural changes steal no focus outside the tabs and an unknown default 
   outside.focus();
   rerender(
     <>
-      <button type="button">Buiten</button>
+      <button type="button">Outside</button>
       <Tabs label="Dossier" items={items.slice(1)} />
     </>,
   );

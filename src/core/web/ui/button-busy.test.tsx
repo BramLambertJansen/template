@@ -10,7 +10,7 @@ test('AC-8: busy keeps focus, blocks click/Enter/Space and recovers after an err
   const key = vi.fn();
   const view = render(
     <Button onClick={action} onKeyDown={key}>
-      Versturen
+      Send
     </Button>,
   );
   const button = screen.getByRole('button', { name: 'Send' });
@@ -19,7 +19,7 @@ test('AC-8: busy keeps focus, blocks click/Enter/Space and recovers after an err
   expect(action).toHaveBeenCalledTimes(1);
   view.rerender(
     <Button busy busyLabel="Busy…" onClick={action} onKeyDown={key}>
-      Versturen
+      Send
     </Button>,
   );
   expect(screen.getByRole('button', { name: 'Busy…' })).toBe(button);
@@ -33,7 +33,7 @@ test('AC-8: busy keeps focus, blocks click/Enter/Space and recovers after an err
   expect(fireEvent.keyDown(button, { key: ' ' })).toBe(false);
   expect(action).toHaveBeenCalledTimes(1);
   expect(key).not.toHaveBeenCalled();
-  view.rerender(<Button onClick={action}>Versturen</Button>);
+  view.rerender(<Button onClick={action}>Send</Button>);
   expect(document.activeElement).toBe(button);
   fireEvent.click(button);
   expect(action).toHaveBeenCalledTimes(2);
@@ -84,7 +84,7 @@ test('busy submit prevents native submit, after recovery it works again', () => 
   const view = render(
     <form onSubmit={submit}>
       <Button type="submit" busy busyLabel="Busy…">
-        Versturen
+        Send
       </Button>
     </form>,
   );
@@ -92,7 +92,7 @@ test('busy submit prevents native submit, after recovery it works again', () => 
   expect(submit).not.toHaveBeenCalled();
   view.rerender(
     <form onSubmit={submit}>
-      <Button type="submit">Versturen</Button>
+      <Button type="submit">Send</Button>
     </form>,
   );
   fireEvent.click(screen.getByRole('button'));

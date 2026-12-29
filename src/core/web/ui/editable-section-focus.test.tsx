@@ -7,19 +7,13 @@ import { Input } from './input.tsx';
 function ControlledSection({ editing }: { readonly editing: boolean }) {
   return (
     <>
-      <EditableSection
-        title="Gegevens"
-        editing={editing}
-        editLabel="Edit"
-        onEdit={vi.fn()}
-        summary={<p>Samenvatting</p>}
-      >
+      <EditableSection title="Gegevens" editing={editing} editLabel="Edit" onEdit={vi.fn()} summary={<p>Summary</p>}>
         <Input aria-label="Editorveld" />
-        <Button>Opslaan</Button>
-        <Button>Annuleren</Button>
+        <Button>Save</Button>
+        <Button>Cancel</Button>
       </EditableSection>
       <Input aria-label="Other field" />
-      <Button>Andere actie</Button>
+      <Button>Other action</Button>
     </>
   );
 }

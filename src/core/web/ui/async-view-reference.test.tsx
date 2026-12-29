@@ -35,7 +35,7 @@ function Stale({ load }: { readonly load: () => Promise<string[]> }) {
   });
   return (
     <>
-      <Button onClick={() => void query.refetch()}>Verversen</Button>
+      <Button onClick={() => void query.refetch()}>Refresh</Button>
       <AsyncView query={query} refresh={{ refreshingLabel: 'Refreshing…', staleLabel: 'May be out of date.' }}>
         {(data) => <p>{data.join(', ')}</p>}
       </AsyncView>

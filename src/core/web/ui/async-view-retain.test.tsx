@@ -16,7 +16,7 @@ function Example({ load }: { load: () => Promise<string[]> }) {
   const query = useQuery({ queryKey: ['retain'], queryFn: load, initialData: ['Anna'] });
   return (
     <>
-      <Button onClick={() => void query.refetch()}>Verversen</Button>
+      <Button onClick={() => void query.refetch()}>Refresh</Button>
       <AsyncView query={query}>
         {(data) => (
           <div>
@@ -73,7 +73,7 @@ function Pages({ load }: { load: (page: number) => Promise<{ item: string; next:
   });
   return (
     <>
-      <Button onClick={() => void query.fetchNextPage()}>Volgende pagina</Button>
+      <Button onClick={() => void query.fetchNextPage()}>Next page</Button>
       <AsyncView query={query}>{(data) => <p>{data.pages.map((page) => page.item).join(', ')}</p>}</AsyncView>
     </>
   );

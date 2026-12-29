@@ -18,7 +18,7 @@ function Example({ action, custom }: { action: () => void; custom: boolean }) {
       emptyText="No data."
       emptyContent={
         custom ? (
-          <EmptyState title="Empty" description="Explanation" action={<Button onClick={action}>Versturen</Button>} />
+          <EmptyState title="Empty" description="Explanation" action={<Button onClick={action}>Send</Button>} />
         ) : undefined
       }
     >
@@ -67,7 +67,7 @@ test('EmptyState without an action or explanation invents no text or control', (
 test.each<NonNullable<StatusBadgeProps['tone']>>(['neutral', 'accent', 'destructive'])(
   'AC-6: badge %s has supplied text without a meaning that depends on color',
   (tone) => {
-    render(<StatusBadge tone={tone}>Aangeleverde status</StatusBadge>);
+    render(<StatusBadge tone={tone}>Supplied status</StatusBadge>);
     expect(screen.getByText('Supplied status').tagName).toBe('SPAN');
     expect(screen.queryByRole('button')).toBeNull();
   },

@@ -7,7 +7,7 @@ afterEach(cleanup);
 
 describe('Button', () => {
   test('default: type="button", 44 px and focus ring from the base', () => {
-    render(<Button>Opslaan</Button>);
+    render(<Button>Save</Button>);
     const button = screen.getByRole('button', { name: 'Save' });
 
     expect(button.getAttribute('type')).toBe('button');

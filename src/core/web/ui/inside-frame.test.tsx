@@ -26,7 +26,7 @@ describe('one main inside a shell', () => {
     inFrame(
       <>
         <NotFound />
-        <CenteredCard title={accountTexts.account.confirmEmail.title}>inhoud</CenteredCard>
+        <CenteredCard title={accountTexts.account.confirmEmail.title}>content</CenteredCard>
       </>,
     );
 
@@ -40,7 +40,7 @@ describe('one main inside a shell', () => {
     render(<NotFound />);
     expect(screen.getAllByRole('main')).toHaveLength(1);
     cleanup();
-    render(<CenteredCard title="Inloggen">inhoud</CenteredCard>);
+    render(<CenteredCard title="Inloggen">content</CenteredCard>);
     expect(screen.getAllByRole('main')).toHaveLength(1);
   });
 });

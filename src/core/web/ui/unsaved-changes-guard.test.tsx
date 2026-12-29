@@ -43,14 +43,14 @@ function Editor() {
           setDirty(false);
         }}
       >
-        Opgeslagen
+        Saved
       </Button>
       <Button
         onClick={() => {
           setBusy(true);
         }}
       >
-        Start opslaan
+        Start saving
       </Button>
       <UnsavedChangesGuard when={dirty} busy={busy} title="Leave?" description="Not saved." discardLabel="Discard" />
     </>

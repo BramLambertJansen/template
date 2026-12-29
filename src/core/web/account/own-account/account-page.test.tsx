@@ -62,7 +62,7 @@ function show(texts: TextOverrides<typeof accountTexts> = {}) {
   const router = createRouter({
     routeTree: root.addChildren([page]),
     history: createMemoryHistory({ initialEntries: [paths.account] }),
-    defaultErrorComponent: () => <p>foutscherm</p>,
+    defaultErrorComponent: () => <p>error screen</p>,
   });
   render(
     <ErrorTextsProvider texts={coreErrorTexts}>

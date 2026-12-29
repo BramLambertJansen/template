@@ -53,7 +53,7 @@ test('a usable autofocus target after a blocked target takes precedence over the
         Overslaan
       </Button>
       <Input aria-label="Name" />
-      <Button data-autofocus="">Annuleren</Button>
+      <Button data-autofocus="">Cancel</Button>
     </Dialog>,
   );
 

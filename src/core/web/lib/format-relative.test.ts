@@ -85,7 +85,7 @@ describe('format.relative (nl-NL, numeric auto)', () => {
   });
 
   test('relatieve-tijd/AC-5: an invalid iso or now throws a clear error', () => {
-    expect(() => format.relative('gisteren', NOW)).toThrow("format: not a valid ISO time: 'gisteren'");
+    expect(() => format.relative('yesterday', NOW)).toThrow("format: not a valid ISO time: 'yesterday'");
     expect(() => format.relative(NOW.toISOString(), new Date('x'))).toThrow('format: not a valid reference time');
   });
 

@@ -74,7 +74,7 @@ function Harness(props: HarnessProps) {
   ];
   return (
     <>
-      <p>Pogingen stap 2: {second.formState.submitCount}</p>
+      <p>Attempts step 2: {second.formState.submitCount}</p>
       <Wizard
         label={label}
         steps={steps.slice(0, count)}

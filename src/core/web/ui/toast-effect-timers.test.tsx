@@ -42,7 +42,7 @@ function Fixture({
           setFirst(true);
         }}
       >
-        eerste melding
+        first notice
       </button>
       <button
         type="button"
@@ -50,7 +50,7 @@ function Fixture({
           setSecond(true);
         }}
       >
-        latere melding
+        later notice
       </button>
       {first && <EffectToast message="First result" />}
       {second && <EffectToast message="Later result" />}

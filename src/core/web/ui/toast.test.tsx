@@ -32,7 +32,7 @@ function Trigger() {
           toast.success('Saved');
         }}
       >
-        succes
+        success
       </button>
       <button
         type="button"
@@ -40,7 +40,7 @@ function Trigger() {
           toast.error('Saving failed');
         }}
       >
-        fout
+        error
       </button>
     </>
   );
@@ -321,20 +321,20 @@ function ShellSwitcher() {
   const toast = useToast();
   const content = (
     <>
-      <h1>Scherm</h1>
+      <h1>Screen</h1>
       <Button
         onClick={() => {
           toast.success('Saved');
         }}
       >
-        Opslaan
+        Save
       </Button>
       <Button
         onClick={() => {
           setTopbar(true);
         }}
       >
-        Wissel
+        Switch
       </Button>
     </>
   );

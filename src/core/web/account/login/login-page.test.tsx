@@ -36,7 +36,7 @@ afterEach(() => {
 });
 
 // A text in force that differs from the kit, so a screen that ignores the provider fails.
-const INTERNAL = 'Er ging hier iets mis.';
+const INTERNAL = 'Something went wrong here.';
 const ERRORS: Readonly<Record<string, string>> = { ...coreErrorTexts, INTERNAL_ERROR: INTERNAL };
 const EMAIL = 'bea@example.test';
 const PASSWORD = 'ab-'.repeat(5);
@@ -106,7 +106,7 @@ function show(search = '', server: Server = stubServer(), texts: TextOverrides<t
     contracts: createAccountContracts(roles),
     paths,
     texts: overrideTexts(accountTexts, texts),
-    roleLabels: { user: 'Gebruiker', admin: 'Beheerder' },
+    roleLabels: { user: 'User', admin: 'Administrator' },
   });
   const queryClient = createQueryClient();
   // The retries stay, without their waiting time.
@@ -129,7 +129,7 @@ function show(search = '', server: Server = stubServer(), texts: TextOverrides<t
     ]),
     context: { queryClient },
     history: createMemoryHistory({ initialEntries: [`${paths.login}${search}`] }),
-    defaultErrorComponent: () => <p>foutscherm</p>,
+    defaultErrorComponent: () => <p>error screen</p>,
   });
   render(
     <ErrorTextsProvider texts={ERRORS}>
@@ -214,7 +214,7 @@ async function formWithoutNotice(): Promise<void> {
   expect(heading()).toBe(accountTexts.login.title);
   for (const notice of NOTICES) expect(screen.queryByText(notice)).toBeNull();
   expect(screen.queryByRole('alert')).toBeNull();
-  expect(screen.queryByText('foutscherm')).toBeNull();
+  expect(screen.queryByText('error screen')).toBeNull();
 }
 
 describe('login screen: where signing in leads', () => {
@@ -230,7 +230,7 @@ describe('login screen: where signing in leads', () => {
   });
 
   test.each([
-    ['to another origin', `?redirect=${encodeURIComponent('//elders.test')}`],
+    ['to another origin', `?redirect=${encodeURIComponent('//elsewhere.test')}`],
     ['that is no text', '?redirect=1'],
   ])('account-module/AC-79: with a redirect %s, signing in leads to the start of the role', async (_, search) => {
     const server = stubServer();
@@ -408,15 +408,15 @@ describe('login screen: the second step', () => {
     };
     const kit = await run({}, [accountTexts.login.title, accountTexts.totp.title]);
 
-    const own = await run({ login: { title: 'Aanmelden' }, totp: { title: 'Tweede stap' } }, [
+    const own = await run({ login: { title: 'Aanmelden' }, totp: { title: 'Second step' } }, [
       'Aanmelden',
-      'Tweede stap',
+      'Second step',
     ]);
 
     // The first match of each title is the heading; the button "Inloggen" keeps the kit text.
     expect(own).toStrictEqual([
       kit[0].replace(accountTexts.login.title, 'Aanmelden'),
-      kit[1].replace(accountTexts.totp.title, 'Tweede stap'),
+      kit[1].replace(accountTexts.totp.title, 'Second step'),
     ]);
   });
 });

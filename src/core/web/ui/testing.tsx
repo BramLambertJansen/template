@@ -223,7 +223,7 @@ function focusCases(shell: ShellFactory): Geval[] {
       naam: 'mount after the document already showed a screen (StrictMode): the focus is on the h1',
       run: async () => {
         const setup = { session: true, strict: true };
-        const { rerender } = render(wrap(<CenteredCard title="Inloggen">formulier</CenteredCard>, setup));
+        const { rerender } = render(wrap(<CenteredCard title="Sign in">form</CenteredCard>, setup));
         await nextFrame();
         rerender(wrap(shell('/', 'Dashboard'), setup));
         await nextFrame();

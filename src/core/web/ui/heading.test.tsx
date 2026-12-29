@@ -12,7 +12,7 @@ test.each([
 ] as const)('typografie-en-layout/AC-4: Heading level %i renders %s with %s and font-semibold', (level, tag, size) => {
   render(
     <Heading level={level} id={`heading-${String(level)}`}>
-      Kop
+      Heading
     </Heading>,
   );
   const heading = screen.getByRole('heading', { level, name: 'Heading' });
@@ -28,16 +28,16 @@ function invalidHeadings() {
   return [
     // @ts-expect-error -- typografie-en-layout/AC-4: level 1 does not exist (h1 only via PageTitle)
     <Heading key="one" level={1}>
-      Te hoog
+      Too high
     </Heading>,
     // @ts-expect-error -- typografie-en-layout/AC-4: level is required
-    <Heading key="none">Zonder niveau</Heading>,
+    <Heading key="none">Without level</Heading>,
   ];
 }
 
 // typografie-en-layout/AC-4
 test('typografie-en-layout/AC-4: without id there is no empty id on the heading', () => {
-  render(<Heading level={2}>Zonder id</Heading>);
+  render(<Heading level={2}>Without id</Heading>);
   expect(screen.getByRole('heading', { level: 2, name: 'Without id' }).hasAttribute('id')).toBe(false);
   expect(invalidHeadings()).toHaveLength(2);
 });

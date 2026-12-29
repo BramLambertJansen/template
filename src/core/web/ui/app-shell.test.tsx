@@ -54,7 +54,7 @@ test('an h1 that appears later (lazy component) still gets the focus', async () 
   const { rerender } = render(shell('/', 'Home'));
   rerender(
     <AppShell nav={[]} userName="Ada Admin" menuItems={[]} routeKey="/b">
-      <p>laden</p>
+      <p>loading</p>
     </AppShell>,
   );
   await nextFrame();
@@ -107,12 +107,12 @@ test('without an h1 the focus goes to main after the wait', async () => {
   try {
     const { rerender } = render(
       <AppShell nav={[]} userName="Ada Admin" menuItems={[]} routeKey="/">
-        <p>laden</p>
+        <p>loading</p>
       </AppShell>,
     );
     rerender(
       <AppShell nav={[]} userName="Ada Admin" menuItems={[]} routeKey="/b">
-        <p>laden</p>
+        <p>loading</p>
       </AppShell>,
     );
     await nextFrame();
@@ -153,7 +153,7 @@ function ToastButton() {
         toast.success('Change saved');
       }}
     >
-      Opslaan
+      Save
     </button>
   );
 }

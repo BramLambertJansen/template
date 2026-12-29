@@ -73,7 +73,7 @@ function show(address: string, { paths: own = {}, reply = () => answer(404, {}),
     routeTree: root.addChildren([confirm, login]),
     context: { queryClient },
     history: createMemoryHistory({ initialEntries: [`${paths.emailConfirm}${address}`] }),
-    defaultErrorComponent: () => <p>foutscherm</p>,
+    defaultErrorComponent: () => <p>error screen</p>,
   });
   render(
     <ErrorTextsProvider texts={ERRORS}>

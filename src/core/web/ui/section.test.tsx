@@ -9,10 +9,10 @@ test('a section gets its title as accessible name', () => {
   render(
     <>
       <Section title="Form, Field and Input">
-        <p>Inhoud</p>
+        <p>Content</p>
       </Section>
       <Section title="Dialog">
-        <p>Inhoud</p>
+        <p>Content</p>
       </Section>
     </>,
   );
@@ -29,7 +29,7 @@ test('a section gets its title as accessible name', () => {
 test('without description and framed the heading is directly in the section and the content has no surface', () => {
   render(
     <Section title="Gewoon" id="gewoon">
-      <p>Inhoud</p>
+      <p>Content</p>
     </Section>,
   );
   const region = screen.getByRole('region', { name: 'Gewoon' });
@@ -40,7 +40,7 @@ test('without description and framed the heading is directly in the section and 
 test('description is under the title and framed puts the content on its own surface', () => {
   render(
     <Section title="Voorbeeld" description="What you use this for." framed>
-      <p>Inhoud</p>
+      <p>Content</p>
     </Section>,
   );
   const region = screen.getByRole('region', { name: 'Voorbeeld' });

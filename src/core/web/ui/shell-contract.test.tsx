@@ -59,7 +59,7 @@ const topbar = (title: string) => (
     <PageHeader title={title} />
   </TopbarShell>
 );
-const login = <CenteredCard title="Inloggen">formulier</CenteredCard>;
+const login = <CenteredCard title="Inloggen">form</CenteredCard>;
 
 async function settle() {
   await nextFrame();
@@ -80,7 +80,7 @@ describe('schillen/AC-16: focus on the mount of a shell', () => {
     const wrap = appWithRouter();
     const { rerender } = render(wrap(null));
     await settle();
-    rerender(wrap(sidebar('Dashboard', <CenteredCard title="Email address confirmed">klaar</CenteredCard>)));
+    rerender(wrap(sidebar('Dashboard', <CenteredCard title="Email address confirmed">done</CenteredCard>)));
     await settle();
     expect(document.activeElement).toBe(document.body);
   });
