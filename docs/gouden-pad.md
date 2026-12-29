@@ -309,6 +309,8 @@ layout component is invisible to it and it reports that as an error; give the ro
    search and sorting: `src/core/api/account/accounts.ts`).
    Outside the database use `ctx.services` (`src/api/services.ts`). For lists, use `decodeListCursor`
    and `containsPattern` for `q` (`ilike`) from `#core/api/route/list-query.ts`. The `lijstquery` rule rejects copies.
+   A timestamp in the cursor uses `listCursorTimestamp` from `#core/shared/cursor.ts`: `z.iso.datetime()` lets through
+   values that Postgres refuses.
 8. **Queries** (key factory with the search in the key, hooks, `placeholderData`, mutations that invalidate): `src/web/features/files/queries.ts`.
 9. **Screen** with kit components from `src/web/ui` and texts from `src/web/copy/ui.ts`, in the language of the app and by its word list (`src/web/copy/word-list-en.test.ts` or `woordenlijst.test.ts`). An own component of an app is
    exported in `src/web/ui/index.ts`, with its example in `src/web/features/app-examples/examples.tsx`; a new kit component

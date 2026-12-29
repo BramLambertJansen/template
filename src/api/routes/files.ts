@@ -4,6 +4,7 @@ import { AppError } from '#core/api/errors.ts';
 import type { Tx } from '#core/api/db/types.ts';
 import type { PrepareContext } from '#core/api/route/kit.ts';
 import { containsPattern, decodeListCursor } from '#core/api/route/list-query.ts';
+import { listCursorTimestamp } from '#core/shared/cursor.ts';
 import {
   completeFileContract,
   deleteFileContract,
@@ -139,7 +140,7 @@ export const completeFileRoute = defineRoute(
 // Only ready files of the owner, newest first (files/AC-14); q searches in the file name (defineListSearch).
 export const filesListRoute = defineRoute(filesListContract, async ({ input, actor, tx, services }) => {
   services.files.ensureAvailable();
-  const from = decodeListCursor(filesSearch, input, [z.iso.datetime({ offset: true }), z.uuid()]);
+  const from = decodeListCursor(filesSearch, input, [listCursorTimestamp, z.uuid()]);
   const rows = await tx
     .select(fileColumns)
     .from(files)

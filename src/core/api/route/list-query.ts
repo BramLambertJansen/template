@@ -36,6 +36,9 @@ export function decodeListCursor<Config extends ListSearchConfig, Parts extends 
   const schema = unsafeCast<z.ZodType<readonly unknown[]>>(
     z.tuple([z.literal(sort), ...parts]),
     'z.tuple with a spread tuple does not yield a fixed tuple; the schema parses an array',
+  ).refine(
+    (key) => !key.some((part) => typeof part === 'string' && part.includes('\u0000')),
+    'Cursor text must not contain NUL',
   );
   try {
     const [, ...key] = decodeCursor(cursor, schema);

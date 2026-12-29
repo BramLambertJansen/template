@@ -71,11 +71,12 @@ function withoutUndefined<Values extends Record<string, unknown>>(values: Values
   );
 }
 
-// Trimmed, empty = gone. Too long is an error; `.catch()` on the web side turns it into "gone".
+// Trimmed, empty = gone. The web drops invalid search text through `.catch()`.
 const query = z
   .string()
   .trim()
   .max(MAX_SEARCH_LENGTH)
+  .refine((value) => !value.includes('\u0000'), 'Search text must not contain NUL')
   .transform((value) => (value === '' ? undefined : value));
 
 // TanStack Router reads `2026` as a number and `true` as a boolean; shared URLs must keep their text values.

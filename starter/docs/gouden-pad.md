@@ -56,6 +56,8 @@ writing; if a target already exists, nothing is written.
 7. **Route** with `defineRoute` and `tx`: `src/api/routes/<name>.ts`, included in `src/api/app.ts`. Anything outside the
    database goes through `ctx.services` (`src/api/services.ts`). A list route decodes the cursor with `decodeListCursor`
    and makes `q` fit for `ilike` with `containsPattern`, both from `#core/api/route/list-query.ts`.
+   A timestamp in the cursor uses `listCursorTimestamp` from `#core/shared/cursor.ts`: `z.iso.datetime()` lets through
+   values that Postgres refuses.
 8. **Queries** (key factory with the search in the key, hooks, `placeholderData`, mutations that invalidate):
    `src/web/features/<name>/queries.ts`.
 9. **Screen** with kit components from `src/web/ui` and texts from `src/web/copy/ui.ts`, in the language of the app: `src/web/features/<name>/`. A list

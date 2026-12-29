@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { assert } from './assert.ts';
-import { DEFAULT_PAGE_SIZE, MAX_CURSOR_LENGTH, MAX_PAGE_SIZE } from './limits.ts';
+import { DEFAULT_PAGE_SIZE, MAX_CURSOR_LENGTH, MAX_PAGE_SIZE, MAX_TIMESTAMP_LENGTH } from './limits.ts';
 
 // Cursor contract (framework §5): `{ items, nextCursor }`; the cursor lives only in the TanStack Query query ("Meer laden"),
 // not in the URL (spec lijstpagina, OV-1): search, filters and sort order do go there. The cursor is base64url JSON of the sort key;
@@ -15,6 +15,17 @@ export const pageQuery = z
     limit: z.coerce.number().int().min(1).max(MAX_PAGE_SIZE).default(DEFAULT_PAGE_SIZE),
   })
   .strict();
+
+// Timestamp part of a cursor key. PostgreSQL has no year zero and requires an absolute UTC offset below 16 hours, while
+// `z.iso.datetime()` lets both through. The text comes back unchanged, so microseconds stay.
+export const listCursorTimestamp = z
+  .string()
+  .max(MAX_TIMESTAMP_LENGTH)
+  .pipe(z.iso.datetime({ offset: true }))
+  .refine(
+    (value) => !value.startsWith('0000') && !/[+-](?:1[6-9]|2\d):\d{2}$/.test(value),
+    'Cursor timestamp is out of range',
+  );
 
 // base64url without Buffer: shared code also runs in the browser. The assert (spec lijstpagina, AC-11) stops a cursor the
 // input would refuse: better a visible INTERNAL_ERROR than a "Meer laden" that silently gets stuck (lesson #411).

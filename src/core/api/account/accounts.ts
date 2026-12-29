@@ -1,6 +1,7 @@
 import { type SQL, and, asc, desc, eq, sql } from 'drizzle-orm';
 import { z } from 'zod';
 import { ACCOUNT_SORTS, type AccountContracts } from '../../shared/account/contracts.ts';
+import { listCursorTimestamp } from '../../shared/cursor.ts';
 import { ACCOUNTS_PAGE_SIZE } from '../../shared/limits.ts';
 import type { Roles } from '../../shared/roles.ts';
 import { appAccounts } from '../db/schema.ts';
@@ -47,7 +48,7 @@ type Sort = (typeof ACCOUNT_SORTS)[number];
 // The cursor belongs to one sort order: [sort, key, id]; the helper supplies key and id, a foreign cursor gives
 // VALIDATION.
 function keyParts(sort: Sort): readonly [z.ZodType<string>, z.ZodType<string>] {
-  return [sort === 'newest' || sort === 'oldest' ? z.iso.datetime({ offset: true }) : z.string(), z.string()];
+  return [sort === 'newest' || sort === 'oldest' ? listCursorTimestamp : z.string(), z.string()];
 }
 
 const STATUS_COLUMN = {

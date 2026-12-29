@@ -50,3 +50,18 @@ test.each(['newest', 'oldest'])('pagination with %s keeps microseconds without l
   expect(second.nextCursor).toBeNull();
   expect(new Set([...first.items, ...second.items].map((row) => row.id)).size).toBe(26);
 });
+
+test('the accounts list answers VALIDATION, not 500, for a NUL in the name cursor and for a forged time cursor (lijstpagina/AC-25)', async () => {
+  const admin = await t.account('admin');
+  await t.enableTotp(admin.browser);
+
+  for (const [sort, key] of [
+    ['name-asc', 'a\u0000da'],
+    ['newest', '2026-01-02T03:04:05+16:00'],
+  ] as const) {
+    const cursor = encodeCursor([sort, key, admin.userId]);
+    const response = await t.call(admin.browser, `GET /api/accounts?sort=${sort}&cursor=${cursor}`);
+    expect.soft(response.status, sort).toBe(400);
+    expect.soft(await response.json(), sort).toMatchObject({ code: 'VALIDATION' });
+  }
+});
