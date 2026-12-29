@@ -46,7 +46,7 @@ afterEach(() => {
 const ME = { id: 'a1', name: 'Bea', email: 'bea@example.test', role: 'user', twoFactor: false };
 const CURRENT = {
   id: 's1',
-  device: 'Chrome op Windows',
+  device: 'Chrome, Windows',
   createdAt: '2026-10-11T08:00:00Z',
   lastActiveAt: '2026-10-11T09:00:00Z',
   current: true,
