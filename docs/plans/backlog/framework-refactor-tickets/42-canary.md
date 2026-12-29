@@ -7,14 +7,14 @@ out what does not work there.
 
 **Lands:** the owner (what it leads to in `starter/**`)
 
-**Status:** the run is done (29 December 2026, draft PR 17 in `app-starter`, never to be landed); open are the repair in #1937 and the points under "Left from the run"
+**Status:** the run is done (29 December 2026, draft PR 17 in `app-starter`, never to be landed); open are the points under "Left from the run"
 
 **Source:** P5, D5, D52 (owner, 23 December 2026: no measurement rounds); review of 22 December 2026
 
 - [x] One run, before the first real app. The feature is that of the ultra brief ("manage customers", `docs/operations/token-baseline.md`), written for an app:
       that brief names the template's rulebook and `pnpm meting:tokens`, and neither ships
 - [ ] The run ends green on the ultra route, and the reviewer finds no rule, command or file that an app does not have. The 15 required checks were green.
-      Texts did name files that only the template has: #1937 repairs them and adds a check
+      Texts did name files that only the template has: #1937 repaired them and added a check, on main since 29 December 2026
 - [ ] What got stuck becomes a repair in the starter or a lesson, each with its place. Placed: needless questions of the guard (#1934), a server error on unusable
       list input (#1932), nullable fields in the security suite (#1935), names an app does not have (#1937). The rest stands below
 - [x] No token target, no starting value and no second run to compare with. The usual retro numbers stand in the PR
@@ -26,7 +26,7 @@ here has no place yet. Each point becomes a repair or a lesson, or lapses by a d
 
 Decided by the owner on 29 December 2026: "Lapsed" below means that nobody repairs it, because it comes from the environment, is meant to be so, or a
 repair brings too little. The open boxes come in three PRs: the message without Docker, the texts of the starter with the file name in `lesson-marker.mjs`, and the
-`*secret*` rule. Not decided yet: the two points on `pnpm new:resource`, which touch the files of ticket 25, and the calls of the architect.
+`*secret*` rule, per own folder as in this repository and with a test that guards new folders. Not decided yet: the two points on `pnpm new:resource`, which touch the files of ticket 25, and the calls of the architect.
 
 In the sandbox or the cloud:
 
