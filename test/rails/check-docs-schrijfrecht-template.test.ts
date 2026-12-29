@@ -55,7 +55,7 @@ async function writeRightMessages(root: string) {
 describe('templateregime/AC-10 schrijfrecht of the architect on the template documents', () => {
   test('templateregime/AC-10 .claude/gates.json gives the architect docs/template/adr/** and docs/template/specs/** beside docs/adr/** and docs/specs/**', () => {
     const gates: unknown = JSON.parse(readFileSync(path.join(ROOT, '.claude/gates.json'), 'utf8'));
-    const architect = strings(field(field(gates, 'writeRight'), 'architect'));
+    const architect = strings(field(field(gates, 'schrijfrecht'), 'architect'));
 
     expect(architect).toEqual(expect.arrayContaining([...BASE, ...TEMPLATE_DOCUMENTS]));
   });

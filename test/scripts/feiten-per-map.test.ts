@@ -66,7 +66,7 @@ function lists(text: string): Map<string, string[]> {
   return out;
 }
 
-/** The free number per directory from the line `volgende: 0003 (docs/adr/) · 0002 (docs/template/adr/)`. */
+/** The free number per directory from the line `next: 0003 (docs/adr/) · 0002 (docs/template/adr/)`. */
 function next(text: string): Record<string, string> {
   const line = text.split('\n').find((r) => r.startsWith('next: ')) ?? '';
   return Object.fromEntries(
@@ -521,7 +521,7 @@ describe('templateregime/AC-11 feiten in the real repo', () => {
 
     expectAbsent(text, /tot 0099|vanaf 0100|\((?:template|app)(?:,|\))/, {
       recognizes: ['0053 (template, tot 0099) · 0100 (app, vanaf 0100)', '0053 (template)', '0100 (app)'],
-      allows: ['volgende: 0090 (docs/adr/) · 0090 (docs/template/adr/)'],
+      allows: ['next: 0090 (docs/adr/) · 0090 (docs/template/adr/)'],
     });
   });
 

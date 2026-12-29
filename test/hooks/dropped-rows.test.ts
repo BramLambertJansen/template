@@ -381,7 +381,7 @@ describe('rolhek-leerpunten/AC-17 the corpora of the base and of now', () => {
     const dutch: Files = {
       [ATTACK]:
         "export const BASISSEN = [{ commando: 'old', ctx: '{}' }];\nexport const TOEGESTAAN = [{ commando: 'ls' }];",
-      [COMMENTS]: "export const COMMENT_ROWS = [{ tekst: 'old' }];",
+      [COMMENTS]: "export const COMMENTAAR_RIJEN = [{ tekst: 'old' }];",
       [PATHS]:
         "export const PADCORPUS = [{ commando: 'old' }, { commando: 'gone', bestanden: { a: 'naam' }, reden: 'x' }];",
     };
