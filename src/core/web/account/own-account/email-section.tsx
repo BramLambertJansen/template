@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { changeEmailInput } from '../../../shared/account/schemas.ts';
 import { useAccount } from '../provider.tsx';
 import { Card, CardContent } from '../../ui/card.tsx';
 import { Form, FormField, useZodForm } from '../../ui/form.tsx';
@@ -7,6 +6,7 @@ import { Input } from '../../ui/input.tsx';
 import { Notice } from '../../ui/notice.tsx';
 import { Section } from '../../ui/section.tsx';
 import { useChangeEmail } from './queries.ts';
+import { useAccountSchemas } from '../use-account-schemas.ts';
 
 const empty = { email: '' };
 
@@ -16,6 +16,7 @@ export function EmailSection({ email }: { readonly email: string }) {
   const { account } = useAccount().texts;
   const change = useChangeEmail();
   const [requested, setRequested] = useState(false);
+  const { changeEmailInput } = useAccountSchemas();
   const form = useZodForm(changeEmailInput, empty);
   const texts = account.email;
   const submit = async (values: { email: string }) => {

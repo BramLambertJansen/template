@@ -75,19 +75,13 @@ function ownTexts(app: string): void {
     ['export const errorTexts = {', `${PREFIXED}\nexport const errorTexts = {`],
   ]);
   change(app, 'src/web/copy/ui.ts', [
-    ["{ user: 'Gebruiker', admin: 'Beheerder' }", "{ user: 'Medewerker', planner: 'Planner', admin: 'Hoofd' }"],
+    ['{ ...texts.roleLabels }', "{ user: 'Medewerker', planner: 'Planner', admin: 'Hoofd' }"],
     ['...overrideTexts(accountTexts, {})', '...overrideTexts(accountTexts, prefixed(accountTexts))'],
     ['export const copy = {', `${PREFIXED}\nexport const copy = {`],
-    [
-      "nav: { home: 'Home', dashboard: 'Dashboard', files: 'Bestanden' }",
-      "nav: { home: 'Begin', dashboard: 'Beheer', files: 'Stukken' }",
-    ],
-    [
-      "menu: { account: 'Mijn account', logout: 'Uitloggen' }",
-      "menu: { account: 'Mijn gegevens', logout: 'Afmelden' }",
-    ],
-    ["home: { title: 'Home' }", "home: { title: 'Start' }"],
-    ["dashboard: { title: 'Dashboard'", "dashboard: { title: 'Overzicht'"],
+    ['nav: texts.nav', "nav: { home: 'Begin', dashboard: 'Beheer', files: 'Stukken' }"],
+    ['menu: texts.menu', "menu: { account: 'Mijn gegevens', logout: 'Afmelden' }"],
+    ['home: texts.home', "home: { title: 'Start' }"],
+    ['dashboard: texts.dashboard', "dashboard: { ...texts.dashboard, title: 'Overzicht' }"],
   ]);
 }
 

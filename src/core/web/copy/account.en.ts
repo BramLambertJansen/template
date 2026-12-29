@@ -18,7 +18,7 @@ export const accountTextsEn = {
       gedeactiveerd: 'Deactivated',
     },
     // Spec mail-outbox, part C: status of the invitation mail next to 'Invited'.
-    invitationQueued: 'Invited · email in the queue',
+    invitationQueued: 'Invited · email queued',
     invitationFailed: 'Invited · email failed',
     reinvite: 'Invite again',
     // Spec accountbeheer-uitbreiding: menu per row and the block dialog.
@@ -30,34 +30,35 @@ export const accountTextsEn = {
     blockDialog: {
       title: (naam: string) => `Block ${naam}?`,
       description: (naam: string) =>
-        `${naam} is signed out everywhere at once and cannot sign in until you unblock the account.`,
+        `${naam} will be signed out everywhere immediately and cannot sign in until you unblock the account.`,
     },
-    blocked: (naam: string) => `${naam} is blocked.`,
-    unblocked: (naam: string) => `${naam} is unblocked.`,
+    blocked: (naam: string) => `${naam} has been blocked.`,
+    unblocked: (naam: string) => `${naam} has been unblocked.`,
     deactivateDialog: {
       title: (naam: string) => `Deactivate ${naam}?`,
       description:
-        'This account loses access at once. The data is kept. Activating does not lift a block that may be in place.',
+        'This account will lose access immediately. The data will be kept. Activating the account does not lift an existing block.',
     },
-    deactivated: (naam: string) => `${naam} is deactivated.`,
-    activated: (naam: string) => `${naam} is activated. A block that may be in place still applies.`,
+    deactivated: (naam: string) => `${naam} has been deactivated.`,
+    activated: (naam: string) => `${naam} has been activated. An existing block still applies.`,
     // Spec accountbeheer-uitbreiding: revoke an invitation; ALREADY_ACTIVE has its own text here (the general one stays
     // for inviting again).
     revoke: 'Revoke invitation',
     revokeDialog: {
       title: 'Revoke invitation?',
-      description: (email: string) => `The link to ${email} no longer works and the account disappears from the list.`,
+      description: (email: string) =>
+        `The link sent to ${email} will stop working and the account will disappear from the list.`,
       confirm: 'Revoke',
-      alreadyActive: 'This account is active by now; the invitation has already been used.',
+      alreadyActive: 'This account is already active; the invitation has been used.',
     },
-    revoked: (email: string) => `The invitation to ${email} is revoked.`,
+    revoked: (email: string) => `The invitation for ${email} has been revoked.`,
     // Spec accountbeheer-uitbreiding: send a reset link (ConfirmDialog, not red); ACCOUNT_DEACTIVATED has its own
     // text here (the general one stays the login error).
     resetLink: 'Send reset link',
     resetLinkDialog: {
       title: 'Send reset link?',
       description: (naam: string) =>
-        `${naam} gets an email with a link to set a new password. The current password keeps working until then.`,
+        `${naam} will receive an email with a link to set a new password. The current password will keep working until then.`,
       confirm: 'Send link',
       deactivated: 'This account is deactivated. Activate it first.',
     },
@@ -65,12 +66,12 @@ export const accountTextsEn = {
     // Spec privacy, part C: delete account (last row action, destructive); cancel is the default text of ConfirmDialog.
     delete: 'Delete',
     deleteDialog: {
-      title: (naam: string) => `Delete the account of ${naam}?`,
+      title: (naam: string) => `Delete ${naam}’s account?`,
       description:
-        'All data of this account is deleted for good. This cannot be undone. Audit records stay until their retention period ends.',
-      confirm: 'Delete for good',
+        'All data for this account will be permanently deleted. This cannot be undone. Audit records will be kept until their retention period ends.',
+      confirm: 'Delete permanently',
     },
-    deleted: (naam: string) => `${naam} is deleted.`,
+    deleted: (naam: string) => `${naam} has been deleted.`,
     invite: 'Invite account',
     empty: 'No accounts yet.',
     more: 'Load more',
@@ -115,13 +116,13 @@ export const accountTextsEn = {
     passwordLabel: 'Password',
     visibilityLabel: 'Show password',
     submit: 'Sign in',
-    passwordSet: 'Your password is set. Sign in to continue.',
-    passwordChanged: 'Your password is changed. Sign in to continue.',
+    passwordSet: 'Your password has been set. Sign in to continue.',
+    passwordChanged: 'Your password has been changed. Sign in to continue.',
     sessionExpired: 'Your session has expired. Sign in again.',
     // Spec stay-signed-in: the box on the password form.
     staySignedIn: 'Stay signed in on this device',
     staySignedInHint:
-      'You stay signed in for 7 days at most. Choose this only on a device that you share with nobody. This does not apply to administrators.',
+      'You will stay signed in for up to 7 days. Only choose this on a device you do not share. This does not apply to administrators.',
   },
   totp: {
     title: 'Verification code',
@@ -152,7 +153,7 @@ export const accountTextsEn = {
   backupCodes: {
     title: 'Recovery codes',
     explanation:
-      'Keep these codes in a safe place. Each code works once, for when you do not have your authenticator app at hand. You see them only once.',
+      'Keep these codes somewhere safe. Each code works once, for when you do not have your authenticator app to hand. You will only see them once.',
     saved: 'I have saved them',
   },
   // Spec eigen-account: /account, verbatim from the table "Alle zichtbare tekst".
@@ -162,16 +163,16 @@ export const accountTextsEn = {
       title: 'Name',
       label: 'Name',
       submit: 'Save name',
-      saved: 'Your name is saved.',
+      saved: 'Your name has been saved.',
     },
     password: {
       title: 'Password',
       current: 'Current password',
       new: 'New password',
       repeat: 'Repeat new password',
-      help: 'At least 12 characters. You are signed out on your other devices.',
+      help: 'At least 12 characters. You will be signed out on your other devices.',
       submit: 'Change password',
-      changed: 'Your password is changed. Your other sessions have ended.',
+      changed: 'Your password has been changed. Your other sessions have ended.',
     },
     backupCodes: {
       title: 'Recovery codes',
@@ -192,13 +193,13 @@ export const accountTextsEn = {
       actions: 'Actions',
       revokeDialog: {
         title: 'End session?',
-        description: (device: string) => `The device ${device} is signed out.`,
+        description: (device: string) => `The device ${device} will be signed out.`,
         confirm: 'End',
         done: 'The session has ended.',
       },
       revokeOthersDialog: {
         title: 'End all other sessions?',
-        description: 'You stay signed in on this device only.',
+        description: 'You will stay signed in on this device only.',
         confirm: 'End',
         done: 'Your other sessions have ended.',
       },
@@ -209,7 +210,7 @@ export const accountTextsEn = {
       label: 'New email address',
       submit: 'Change email address',
       requested: (email: string) =>
-        `We have sent a confirmation link to ${email}. After that, a link to the new address follows.`,
+        `We have sent a confirmation link to ${email}. Once you have confirmed it, we will send a link to your new address.`,
       same: 'This is already your email address.',
     },
     // Spec privacy, part B (privacy/AC-10): the export of one's own data.
@@ -218,14 +219,14 @@ export const accountTextsEn = {
       description: 'Download everything this app keeps about you, as a JSON file.',
       download: 'Download data',
       busy: 'Fetching your data…',
-      done: 'Your data is downloaded.',
+      done: 'Your data has been downloaded.',
       filename: (date: string) => `my-data-${date}.json`,
     },
     confirmEmail: {
       title: 'Confirm email address',
       submit: 'Confirm',
       oldDone: 'Done. Now open the link that we have sent to your new email address.',
-      newDone: 'Your email address is changed.',
+      newDone: 'Your email address has been changed.',
       toAccount: 'Go to My account',
     },
   },
@@ -236,7 +237,7 @@ export const accountTextsEn = {
   idleSignOut: {
     title: 'Are you still there?',
     description: (time: string) =>
-      `You are signed out automatically at ${time}, because you have not done anything for a while. Anything you have not saved is then lost.`,
+      `You will be signed out automatically at ${time} due to inactivity. Any unsaved changes will be lost.`,
     stay: 'Stay signed in',
     signOut: 'Sign out',
     ended: 'Your session has expired. Sign in again.',
