@@ -88,6 +88,7 @@ Steps:
 6. Closing check:
    - verify "Copy the shape of" paths (`pnpm ratchet`) and consistent route, permission, table and error code names;
    - define each path parameter's shape and contract schema. Reject invalid input before external calls;
+   - each app action that changes data: the spec says that it is logged (`ctx.audit`), or that it is not;
    - every key and id says where its value comes from; one that a user can send is checked before it is used (PR #1711);
    - a rule about rights or data stands in the text of everyone who must follow it: who writes the data and who reads it (PR #1706);
    - pre-steps preserve role and MFA errors. Test combined errors against the expected code;

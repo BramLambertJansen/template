@@ -363,24 +363,17 @@ describe('the check could not finish', () => {
       git(root, ['add', '-A']);
     });
   });
-
-  test('kit-lesson-marker/AC-11: a folder in the place of a tracked file', () => {
-    expectUnfinished((root) => {
-      rmSync(path.join(root, 'src/plain.ts'));
-      mkdirSync(path.join(root, 'src/plain.ts'));
-    });
-  });
 });
 
 describe('a pipe in the place of a tracked file', () => {
-  test('kit-lesson-marker/AC-11: a FIFO ends the run as could not finish', () => {
+  test('kit-lesson-marker/AC-20: a FIFO ends the run as could not finish', () => {
     const root = repository(PLAIN);
     expect(run(root)).toStrictEqual(green(0, 1));
     rmSync(path.join(root, 'src/plain.ts'));
     execFileSync('mkfifo', [path.join(root, 'src/plain.ts')]);
 
     // A read of the pipe would wait for a writer: the short limit turns that into a failure.
-    expect(run(root, process.env['PATH'], 10_000)).toStrictEqual(red(UNFINISHED));
+    expect(run(root, process.env['PATH'], 10_000)).toStrictEqual(red(unread('src/plain.ts')));
   });
 });
 
@@ -412,6 +405,14 @@ function folderAt(root: string, file: string): void {
 }
 
 describe('the file it could not read', () => {
+  test('kit-lesson-marker/AC-20: a folder in the place of a tracked file', () => {
+    const root = repository(PLAIN);
+    expect(run(root)).toStrictEqual(green(0, 1));
+    folderAt(root, 'src/plain.ts');
+
+    expect(run(root)).toStrictEqual(red(unread('src/plain.ts')));
+  });
+
   test('kit-lesson-marker/AC-20: a folder in the place of the class file is named', () => {
     const root = repository(PLAIN);
     expect(run(root)).toStrictEqual(green(0, 1));

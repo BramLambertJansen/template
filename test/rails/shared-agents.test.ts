@@ -455,7 +455,7 @@ const RIGHTS: Record<string, Record<string, string>> = {
 const SIZES: Record<string, number> = {
   [templateFile('architect')]: 3300,
   [templateFile('developer')]: 6100,
-  [templateFile('tester')]: 3900,
+  [templateFile('tester')]: 4000,
   [starterFile('architect')]: 2600,
   [starterFile('developer')]: 4850,
   [starterFile('tester')]: 3300,
