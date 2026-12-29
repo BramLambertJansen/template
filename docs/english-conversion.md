@@ -76,7 +76,7 @@ dropped; the numbers stay).
 
 - **A behaviour.** A1 all gates green. A2 test inventory per file equal or grown: counts of `it`, `test`, `describe` and
   `expect` do not drop, no new skip or todo; growth is a note, not red (owner, 2026-12-06). A3 changed assertions equally specific. A4 comment-only commits: the token stream without comments
-  is byte-equal. A5 identifier renames: equal AST after applying the rename map. A6 role gate refusals stay refusals.
+  is byte-equal. A5 identifier renames: only names change, each still points to the same declaration, read from the diff (ADR 0135). A6 role gate refusals stay refusals.
 - **G gates equally strict.** G1 red fixtures per parser in Dutch and English; after the contract, Dutch input is red, not
   silently ignored. G2 double run during expand: the parser on the corpus and on an English copy gives the same result;
   the copy substitutes only the parsed words from the shared word table (`scripts/kit/g2-copy.mjs`), it is not a machine
@@ -84,7 +84,7 @@ dropped; the numbers stay).
   (spec `schaduwmodus-weg`): `check:language` is no runner of the ratchet but its own fast gate (criterion D).
 - **B docs.** B1 per file an equal multiset of code spans, paths, URLs, R-ids, ADR numbers, AC ids and numbers. B2 equal
   structure: headings, list items, table rows. B3 links and anchors resolve. B4 glossary check.
-- **C names.** C1 one machine-readable rename map. C2 external names atomic: first both, then the old one goes. C3 end
+- **C names.** C1 one machine-readable rename map (not for identifiers, ADR 0135). C2 external names atomic: first both, then the old one goes. C3 end
   state: no Dutch path, script, job, label or skill name.
 - **D language check** `check:language`. D1 a fast gate on each pull request: no new Dutch per changed file, a moved
   text is not new (ADR 0132, spec `english-part-tests-retired`; replaces the count per directory). D2 end state 0 outside the closed list of
@@ -388,44 +388,30 @@ with the docs and tests that quote the message. The same part checks the prose t
 
 ### Phase 7 — identifiers
 
-Spec: `docs/template/specs/english-conversion-identifiers.md` (part A to V, one PR each). Part A merges before every
-rename part; parts B, C and T start after deel D of spec `ui-language`; a consumer part starts after the producer parts
-its table row names.
+Spec: `docs/template/specs/english-conversion-identifiers.md` (part A to G, one PR each, in this order: first the tools,
+then what apps receive, then the factory). The proof is read from the diff, without entries in the rename map (ADR 0135).
 
 - [ ] Identifiers per area (A5).
 
-Each PR ticks its own line with its PR number; the last part also ticks the phase box. A part gets no part test: its
-proof is `check:invariance`, `check:language` and the reviewer (ADR 0132).
+Each PR ticks its own line with its PR number; part G also ticks the phase box. A part gets no part test: its proof is
+`check:invariance`, typecheck, `check:language` and the reviewer (ADR 0132, ADR 0135).
 
-- [ ] Part A: map shards and kind `property`, wider A5, runs across disjoint `none` commits, the codemod
-      `scripts/kit/rename-identifiers.mjs`, identifier units, blame entries from the branch.
-- [ ] Part B: `src/web` outside the UI text modules.
-- [ ] Part C: `src/core/web`, `src/core/shared`.
-- [ ] Part D: `src/shared`, `src/api`.
-- [ ] Part E: `src/core/api`.
-- [ ] Part F: `scripts/kit` `ac-dekking.mjs` to `conflictmarkers.mjs`.
-- [ ] Part G: `scripts/kit` `depcruise.mjs` to `migratie-volgorde.mjs`.
-- [ ] Part H: `scripts/kit` from `new-resource.mjs` to the end.
-- [ ] Part I: the role gate in `rails/hooks/lib` (A6).
-- [ ] Part J: the other `rails/hooks`, `rails/eslint`.
-- [ ] Part K: `.claude/hooks` (owner approval per change).
-- [ ] Part L: `test/hooks` up to and including `test/hooks/rolhek-logscript.test.ts`.
-- [ ] Part M: `test/hooks` after `test/hooks/rolhek-logscript.test.ts`.
-- [ ] Part N: `test/rails` up to and including `test/rails/eslint.test.ts`, without `test/rails/fixtures/`.
-- [ ] Part O: `test/rails` after `test/rails/eslint.test.ts`, without `test/rails/fixtures/`.
-- [ ] Part P: `test/scripts` up to and including `test/scripts/nieuwe-app-kit.ts`.
-- [ ] Part Q: `test/scripts` after `test/scripts/nieuwe-app-kit.ts`.
-- [ ] Part R: `test/security`, `test/api`.
-- [ ] Part S: the other `test/` directories.
-- [ ] Part T: `e2e`.
-- [ ] Part U: root config files, `scripts/*.mjs`, `scripts/db`.
-- [ ] Part V: `test/rails/fixtures/`.
+- [ ] Part A: the rename tool `scripts/kit/rename-identifiers.mjs`, A5 from the diff, names in `check:language`.
+- [ ] Part B, apps: `src`, `e2e`, `test/security`, `test/api`, `test/setup` and the other `test/` trees of
+      `.kit/starter.json`, with the fields an app writes in `test/security/app/resources.ts`.
+- [ ] Part C, apps: the files of `.kit/starter.json` in `scripts`, `rails/eslint`, `test/rails`, `test/scripts` and the
+      root, and `starter/`.
+- [ ] Part D, factory: `rails/hooks` (A6) and `test/hooks`.
+- [ ] Part E, factory: the rest of `scripts/kit`, `src`, `e2e` and the root.
+- [ ] Part F, factory: the rest of `test/rails`, with its fixtures, `test/docs`, `test/starter` and `test/security`.
+- [ ] Part G, factory: the rest of `test/scripts`.
 
 ### Phase 8 — names
 
 - [x] The build skills: `/migration`, `/new-route`, `/new-screen`, `/new-component`, `/new-integration`, `/adopt-design`
       (ticket 84, spec build-skills).
 - [ ] File names, the skill `/deliver` (done in ticket 78), hooks, scripts, jobs (C2, C3).
+- [ ] The names inside `.claude/hooks/`, in a commit of their own (moved here from phase 7; owner approval per change).
 - [ ] Double CI names where a check is renamed (C2): both in `requiredChecks` and the ruleset, before the old name
       goes (moved here from phase 2: nothing is renamed before phase 8).
 - [ ] Label `leerpunt` → `lesson` (renamed) and labels `leerpunt-onvolledig` → `lesson-incomplete`, `leerpunt-zonder-bewijs` → `lesson-without-evidence`; the code
@@ -483,8 +469,8 @@ and detail in the live functions (18 distinct messages in 22 statements and 1 di
       exempt, and Dutch prose in that file's introduction must still fail.
 - [ ] Trial sessions in Dutch and English (E).
 - [ ] The release ships an update step that runs `g2Copy` on an app's `docs/specs` and `docs/adr`.
-- [ ] The release ships an update step that runs `scripts/kit/rename-identifiers.mjs` with the app-facing shard on an
-      app's own code, and the deprecated aliases of spec `english-conversion-identifiers` (D9, OV-3) go.
+- [ ] The conversion tools go, with `scripts/kit/rename-identifiers.mjs`. Identifiers need no update step or alias: apps
+      take the new names with parts B and C of phase 7 (ADR 0135).
 
 ## Before phase 1
 
