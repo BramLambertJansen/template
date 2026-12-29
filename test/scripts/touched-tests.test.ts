@@ -510,7 +510,36 @@ describe('--readers', () => {
     const [first] = readers(dir, 'src/a.ts').stdout.split('\n');
 
     expect(first).toContain('Transitive imports are not followed.');
-    expect(first).toContain('A path or folder that comes from a variable, a parameter or a helper is not found.');
+    expect(first).toContain(
+      'A path or folder that comes from a variable, a parameter, a helper or separate parts is not found.',
+    );
+  });
+
+  test('--readers lists a test with a folder glob from the root, and does not call a fixture an integration test', () => {
+    const dir = repository({
+      'src/web/a.tsx': 'export {};',
+      'src/glob.test.ts': "import.meta.glob('/src/web/*.tsx');",
+      'test/rails/fixtures/x.int.test.ts': "import 'src/web/a.tsx';",
+    });
+
+    const run = readers(dir, 'src/web/a.tsx');
+
+    expect(run.stdout.split('\n').slice(1)).toEqual([
+      'src/web/a.tsx:',
+      '  src/glob.test.ts (lists a containing folder)',
+      '  test/rails/fixtures/x.int.test.ts (names the full path) [not a test]',
+      '',
+    ]);
+  });
+
+  test('--readers from a folder inside the repository is an error and not an empty list', () => {
+    const dir = repository({ 'docs/x.md': 'x', 'test/a.test.ts': "readFileSync('docs/x.md');" });
+
+    const run = readers(path.join(dir, 'docs'), 'x.md');
+
+    expect(run.status).toBe(1);
+    expect(run.stderr).toContain('run --readers from the root of the repository');
+    expect(run.stdout).toBe('');
   });
 
   test('--readers refuses an absolute path, a path outside the repository and a folder', () => {

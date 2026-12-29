@@ -13,7 +13,7 @@
 // It includes integration, e2e and pgTAP tests, uses the current worktree without a base comparison, and runs no tests.
 // The scan recognizes full paths, folder listings, direct imports and other references by a relative path or a `#` alias.
 // Of every other file under test, e2e, src and db/tests only a full path counts. Transitive imports are not followed, and
-// a path or folder from a variable, a parameter or a helper is not found; the output says so.
+// a path or folder from a variable, a parameter, a helper or separate parts is not found; the output says so.
 import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync, realpathSync, statSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -311,6 +311,9 @@ function resolved(root, from, names) {
  */
 function askedFiles(root, inputs) {
   if (inputs.length === 0) return { paths: null, fout: '--readers requires at least one file path' };
+  const below = leesGit(root, ['rev-parse', '--show-prefix']);
+  if (below.fout !== null) return { paths: null, fout: below.fout };
+  if (below.uit.trim() !== '') return { paths: null, fout: 'run --readers from the root of the repository' };
   const paths = [];
   for (const input of inputs) {
     const file = path.relative(root, path.resolve(root, input)).split(path.sep).join('/');
@@ -331,10 +334,11 @@ function askedFiles(root, inputs) {
  */
 function readerLine(root, reader) {
   const test = isTestFile(reader);
-  const folders = test ? listedFolders(reader) : [];
+  // A Vite glob from the root starts with a slash.
+  const folders = test ? listedFolders(reader).map((folder) => folder.replace(/^\//, '')) : [];
   const imports = resolved(root, reader.file, test ? importNames(reader.text) : []);
   const references = resolved(root, reader.file, test ? literals(reader) : []);
-  const elsewhere = ELSEWHERE.test(reader.file) || reader.file.startsWith('db/tests/');
+  const elsewhere = (test && ELSEWHERE.test(reader.file)) || reader.file.startsWith('db/tests/');
   const mark = elsewhere ? ' [not run here]' : test ? '' : ' [not a test]';
   return (file) => {
     const reasons = [];
@@ -359,7 +363,7 @@ function showReaders(root, inputs) {
   }
   const lines = files.tests.toSorted((a, b) => a.file.localeCompare(b.file)).map((file) => readerLine(root, file));
   console.info(
-    'touched-tests: test readers. Transitive imports are not followed. A path or folder that comes from a variable, a parameter or a helper is not found.',
+    'touched-tests: test readers. Transitive imports are not followed. A path or folder that comes from a variable, a parameter, a helper or separate parts is not found.',
   );
   for (const file of asked.paths) {
     const found = lines.map((line) => line(file)).filter((line) => line !== undefined);
