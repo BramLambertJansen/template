@@ -1,5 +1,5 @@
 ---
-status: proposed
+status: approved
 namespace: english-conversion-identifiers
 ---
 
@@ -139,9 +139,10 @@ Rules of part A:
    `{ "in": "<file or directory/>", "old": "…", "new": "…" }`. The longest `in` wins; `old` equal to `new` means it stays.
    An entry `{ "value": "eigenaar", "new": "owner" }` is a string value (D6): only listed under rule 3, never written.
    All edits are computed on one state of the code and judged by A5 in memory; one red file means nothing is written.
-   Edits under `.claude/`, `test/setup/` and `test/rails/fixtures/` are judged too, but printed with their new line
-   instead of written: they go in with Edit, in the same `rename` commit, where `check:invariance` proves them with the
-   rest. Generated files and copies made by `scripts/kit/starter-overlays.mjs` come from their own command.
+   Edits under `.claude/` and `test/setup/` are judged too, but printed with their new line instead of written: they go in
+   with Edit, in the same `rename` commit, where `check:invariance` proves them with the rest. The tool does not load code
+   outside typecheck (Goal): `test/rails/fixtures/`, `eslint.config.js`, `.dependency-cruiser.mjs` and the hand-made code
+   in `starter/` change with Edit too, with A5 as proof. Generated files and copies made by `scripts/kit/starter-overlays.mjs` come from their own command.
 3. **The list "read as text"**, printed by the tool in both modes for each renamed export or property and each `value`:
    - every place where the old name stands as a whole word in a string or template, as a key in JSON or YAML, as a
      property on a value without a known type, in a code file outside typecheck, in a `.tmpl` or shell file, or in a code
@@ -190,7 +191,7 @@ Part A
   name, `check:invariance` on the commit is green and typecheck passes. Test: `test/scripts/rename-identifiers.test.ts` (new)
 - **english-conversion-identifiers/AC-7** — Given the same repository, when an entry has no declaration, or a new name
   makes A5 red in any file, then the tool exits 1, names it and writes no file; `--dry-run` writes no file either; an
-  edit under `.claude/`, `test/setup/` or `test/rails/fixtures/` is printed with its new line and not written, while the
+  edit under `.claude/` or `test/setup/` is printed with its new line and not written, while the
   other files are, and with the printed lines put in, `check:invariance` on the commit is green. Test: `test/scripts/rename-identifiers.test.ts` (new)
 - **english-conversion-identifiers/AC-8** — Given a branch, when `pnpm check:language` runs on a pull request, then a file
   that gains a Dutch name of its own (rule 4) is red with file and line, also in a test file, and also when its word is
@@ -207,14 +208,14 @@ Part A
   then its list names each kind of place of rule 3, with an object that holds the old optional field and is spread into the
   renamed type, and not a local variable with the same name. Test: `test/scripts/rename-identifiers.test.ts` (new)
 - **english-conversion-identifiers/AC-38** — Given a frozen fixture of places in this repository, made before the tool with
-  `git grep -w` on the 67 names of Goal and on the fields of D6, and read by hand, when the tool lists the places on the
-  source lines in that fixture, then each item is found as an entry of its own, or stands in the list of exceptions in the
-  test with a reason. Test: `test/scripts/rename-identifiers-places.test.ts` (new)
+  `git grep -w` on the 67 names of Goal (the fixture lists them) and on the fields of D6, and read by hand, when the tool
+  lists the places on the source lines in that fixture, then each item is found as an entry of its own (for `other
+  declaration`: the line of its file with the same count), or stands in the list of exceptions in the test with a reason. Test: `test/scripts/rename-identifiers-places.test.ts` (new)
 - **english-conversion-identifiers/AC-34** — Given a file that loses three Dutch names and gains one Dutch comment, when
   `check:language` runs, then the comment is red. Test: `test/scripts/check-language.test.ts`
 - **english-conversion-identifiers/AC-35** — Given a range with `rename` commits, when `check:invariance` runs with
   `--names`, then it prints each pair once with its number of files, with a mark when a property has two new names in two
-  files or a file already used the new name, and the exit code does not change. Test: `test/scripts/invariance-cli.test.ts`
+  files, two old properties get one new name in two files or a file already used the new name, and the exit code does not change. Test: `test/scripts/invariance-cli.test.ts`
 - **english-conversion-identifiers/AC-39** — Given a base and a head, when `pnpm check:language --count` runs, then it
   counts Dutch names per directory apart from Dutch texts, prints both totals and exits 1 when either rose in a directory.
   Test: `test/scripts/check-language.test.ts`
@@ -297,7 +298,7 @@ Withdrawn
   in `test/scripts/invariance-rename.test.ts` that need the map (reason: this spec). `english-part-tests-retired` gets a
   line that names are judged too.
 - Part B updates the living texts that name the fields and values of D6 or a renamed export of `test/security`:
-  `security-suite.md` (the example, the rules on `scope` and samples, AC-9, AC-11), `suite-volgt-contract.md` (the update
+  `security-suite.md` (the example, the rules on `scope` and samples, AC-8, AC-9, AC-11), `suite-volgt-contract.md` (the update
   trial with `sample.updateRij`, `sampleVoor`, `ResourceRegel.rol`), `kit-and-app-parts.md` (the types, the messages,
   AC-31, AC-66, AC-75, AC-79), `bestandsopslag.md` (scope and `createTweede`) and `docs/gouden-pad.md` (the printed
   declaration). `starter/docs/gouden-pad.md` does not name them, and `eigenaar` in `rollenregister.md` is a role name.
