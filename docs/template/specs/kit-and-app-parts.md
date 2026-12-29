@@ -372,11 +372,11 @@ export function invalidAppExamples(
 // src/web/features/app-examples/examples.tsx (new)
 export const appExamples: readonly AppExample[] = [];
 
-// src/web/features/design-system/vakken.ts; `vakken` itself is unchanged
-export type KitSectionId = (typeof vakken)[number]['id'];
+// src/web/features/design-system/vakken.ts; `sections` itself is unchanged
+export type KitSectionId = (typeof sections)[number]['id'];
 export type SectionId = KitSectionId | 'eigen';
 export const OWN_SECTION = { id: 'eigen', label: 'Eigen onderdelen' } as const;
-export const tabs: readonly { readonly id: SectionId; readonly label: string }[]; // `vakken`, plus OWN_SECTION when appExamples has entries
+export const tabs: readonly { readonly id: SectionId; readonly label: string }[]; // `sections`, plus OWN_SECTION when appExamples has entries
 
 // scripts/kit/catalogus-source.ts; barrelExports(source) stays as it is
 export function hiddenKitNames(source: UiSource): string[]; // empty without kit.ts

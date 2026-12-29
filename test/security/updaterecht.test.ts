@@ -9,7 +9,7 @@ import { z } from 'zod';
 // Expected shape (the spec does not name the shape of the result; this test pins it, the developer follows):
 //   updateRightFrom(table: string, attempt: Attempt):
 //     | { outcome: 'recht' } | { outcome: 'geen-recht' } | { outcome: 'onbekend'; problem: string }
-// `poging` is the existing (non-exported) interface Poging from controles.ts: { rijen, aantal, pg, bericht }, and the
+// `attempt` is the existing (non-exported) interface Attempt from controles.ts: { rows, count, pg, message }, and the
 // catalogue answer is a row with the boolean in the column `ok` (like the existing `has_column_privilege(...) as ok`).
 //
 // Unit test without a database: controles.ts reads APP_ORIGIN via fixtures.ts on load, so stub first and then import
@@ -67,7 +67,7 @@ function reason(outcome: Outcome | undefined): string {
   return outcome.problem.slice(PREFIX.length);
 }
 
-describe('suitecontract/AC-9: updaterechtUit reads a valid catalogue answer', () => {
+describe('suitecontract/AC-9: updateRightFrom reads a valid catalogue answer', () => {
   test('suitecontract/AC-9: true gives recht', () => {
     expect(read(answer({ ok: true }))).toStrictEqual({ outcome: 'recht' });
   });
@@ -77,7 +77,7 @@ describe('suitecontract/AC-9: updaterechtUit reads a valid catalogue answer', ()
   });
 });
 
-describe('suitecontract/AC-9: updaterechtUit is fail-closed (onbekend, never geen-recht)', () => {
+describe('suitecontract/AC-9: updateRightFrom is fail-closed (onbekend, never geen-recht)', () => {
   test('suitecontract/AC-9: an error of the catalogue query gives onbekend with the problem and the reason of the error', () => {
     const outcome = read({
       rows: [],

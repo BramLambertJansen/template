@@ -32,7 +32,7 @@ function answer(status: number, json?: unknown): Answer {
 
 const error = (status: number, code: string): Answer => answer(status, { code, requestId: 'req-1' });
 
-describe('suitecontract/AC-11: mfaDoorgangProbleem, the good responses', () => {
+describe('suitecontract/AC-11: mfaPassageProblem, the good responses', () => {
   test('suitecontract/AC-11: 200 is good (no notice)', () => {
     expect(verdict(answer(200, { items: [], nextCursor: null }))).toBeUndefined();
   });
@@ -46,7 +46,7 @@ describe('suitecontract/AC-11: mfaDoorgangProbleem, the good responses', () => {
   });
 });
 
-describe('suitecontract/AC-11: mfaDoorgangProbleem, every other response is a notice with status and code', () => {
+describe('suitecontract/AC-11: mfaPassageProblem, every other response is a notice with status and code', () => {
   test.each([
     { naam: '400 VALIDATION', status: 400, code: 'VALIDATION' },
     { naam: '401 UNAUTHENTICATED', status: 401, code: 'UNAUTHENTICATED' },

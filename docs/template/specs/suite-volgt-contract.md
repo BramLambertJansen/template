@@ -31,7 +31,7 @@ Starting point for Ontwerp 7 (main `1113a2a5`, read, not run):
 |---|---|---|
 | #719, C-2 | security/AC-4 demands that `roles.names` is exactly `['admin', 'user']`; an app with a third role is red with "een nieuwe rol vraagt een actorsoort" and must adjust the suite by hand. | `test/security/routes.int.test.ts:121-123` |
 | #719, C-2 | `ActorKind` is a fixed list; `expectedOutcome` maps every kind that is not `user` to `admin`, and the MFA requirement hangs on the name `admin`, not on `beheer`. | `test/security/fixtures.ts:43`, `:53-66`, `:78-80` |
-| #719, C-2 | `maak` makes an `admin` account of every kind that is not `zonderRol` or `user`; `A`/`B` make a `user` account for every role that is not `admin`, so `resources.ts` with `role: 'planner'` silently tests with `user`. `account()` only takes `'user' \| 'admin'`. | `test/security/fixtures.ts:321-327`, `:391-399`; `test/api/account-harness.ts:66` |
+| #719, C-2 | `make` makes an `admin` account of every kind that is not `zonderRol` or `user`; `A`/`B` make a `user` account for every role that is not `admin`, so `resources.ts` with `role: 'planner'` silently tests with `user`. `account()` only takes `'user' \| 'admin'`. | `test/security/fixtures.ts:321-327`, `:391-399`; `test/api/account-harness.ts:66` |
 | #719, C-2 | AC-4 only runs `user` and `zonderRol`; AC-5 only routes whose permission `admin` has. A management role of the app gets no MFA refusal, an ordinary role no FORBIDDEN trial. | `test/security/routes.int.test.ts:127`, `:147-173` |
 | #719 | The golden path names "een actorsoort in `test/security/fixtures.ts`" as a step for a new role. | `docs/gouden-pad.md:133-134` |
 
@@ -130,11 +130,11 @@ Per owner table the suite establishes, under the same app role as B, whether the
 
 Shape:
 
-- Reading the catalog answer is a separate, exported function `updateRightFrom(tabel, poging)` in `controles.ts`, with
+- Reading the catalog answer is a separate, exported function `updateRightFrom(table, attempt)` in `controles.ts`, with
   as outcome `recht`, `geen-recht` or `onbekend` with the problem `<tabel>: update privilege cannot be determined: <reden>`. An
   error, an empty row, `null` or an answer that is not a boolean gives `onbekend`. The report takes that problem over
   verbatim; this way the whole path can be proven with a unit test, without making a catalog query fail.
-- A new, exported `tableOwnerReport(spelers, resources)` returns `{ problemen, meldingen }`. The existing
+- A new, exported `tableOwnerReport(players, resources)` returns `{ problems, messages }`. The existing
   `tableOwnerProblems` stays and returns `(await tableOwnerReport(...)).problems`, so that the existing callers
   do not change. The test of AC-8 writes the notices to the test output (`console.info`).
 
@@ -173,7 +173,7 @@ is written by hand in the suite (no derivation from `permissions.ts`, `check()` 
   `adminDifference(source)` returns the roles where `register.isBeheer` and `MFA_ROLES` differ (in the order of
   `register.names`); a test next to the `appUseDifference` test demands `[]`, with in the message
   `put '<rol>' in APP_MFA_ROLES if it counts as admin, otherwise not (test/security/app/oracle.ts)`.
-- **Source.** `bron` is `{ register: Roles, oracle: Readonly<Record<string, readonly string[]>>, mfaRoles: readonly string[] }`,
+- **Source.** `source` is `{ register: Roles, oracle: Readonly<Record<string, readonly string[]>>, mfaRoles: readonly string[] }`,
   by default `{ register: roles, oracle: PERMISSION_ORACLE, mfaRoles: MFA_ROLES }`; every function below takes it as an
   optional last argument.
 - **Kinds.** A new, exported, pure function `actorKinds(source)` returns per kind
@@ -202,7 +202,7 @@ is written by hand in the suite (no derivation from `permissions.ts`, `check()` 
     MFA passage (`mfaPassageProblem`, Ontwerp 5).
   `test/security/routes.int.test.ts` iterates AC-4 and AC-5 over these functions; the test of AC-1 counts for AC-5 the routes with at
   least one management role.
-- **Accounts.** `maak(kind)` reads `{ role, mfa }` from `actorKinds`: `zonderRol` as now, otherwise `h.account(rol)` and with
+- **Accounts.** `make(kind)` reads `{ role, mfa }` from `actorKinds`: `zonderRol` as now, otherwise `h.account(rol)` and with
   `mfa` then `h.enableTotp`. `A(rol: string = 'user')`/`B(rol: string = 'user')` choose the kind `<rol>Mfa` if the role is in
   `mfaRoles`, otherwise `<rol>`; a role outside the registry throws with the role name. `realSender`
   (`test/security/controles.ts:404`) and `ResourceRow.role` (`test/security/resources.ts:22`) keep `Role`. `account()` in
@@ -261,11 +261,11 @@ is written by hand in the suite (no derivation from `permissions.ts`, `check()` 
   the column comes from `sample.updateRow` or otherwise `sample.update`; if both are missing, that is a problem and the select and
   delete trial of B and the comparison of the row of A still run (a broken select policy is in the same report). Test: `test/security/suite-contract.int.test.ts`
 - **suitecontract/AC-8** — Given an owner table without UPDATE privilege for the app role, when `tableOwnerReport` runs,
-  then `sample.update` is not needed, there is no problem about update privilege, `meldingen` contains a notice with the table name that the
+  then `sample.update` is not needed, there is no problem about update privilege, `messages` contains a notice with the table name that the
   update trial was skipped, and `update <tabel> set id = id` fails as A and as B with `42501`; select and delete by B touch
   0 rows. `tableOwnerProblems` gives the same problems as the report. Test: `test/security/suite-contract.int.test.ts`
 - **suitecontract/AC-9** — Given a catalog answer about update privilege that is an error, has no row, is `null` or is not a
-  boolean, when `updateRightFrom(tabel, poging)` reads it, then the outcome is `onbekend` with the problem
+  boolean, when `updateRightFrom(table, attempt)` reads it, then the outcome is `onbekend` with the problem
   `<tabel>: update privilege cannot be determined: <reden>`; `true` gives `recht` and `false` `geen-recht`. Test: `test/security/updaterecht.test.ts`
 - **suitecontract/AC-10** — Given the probe in generator form (`openGeneratorProbe`: template table with only
   `grant insert (label)`, list from `defineListSearch` with `pageSize`, create and delete, no `PATCH` and no `GET /:id`), when
@@ -363,7 +363,7 @@ Risk work (security suite): tester first, developer, reviewer before the push (f
   `voorReview`).
 - `test/security/**`: `controles.ts` (`OwnerSetup.routes`, `updateRightFrom`, `tableOwnerReport`, list check),
   `fixtures.ts` (`mfaPassageProblem`), `resources.ts` (`sample.updateRow`, `sampleForRoute` with samples map, comment about
-  `sample.update`), `probe-eigenaar.ts` (`opzet` fills `routes`, `openGeneratorProbe`).
+  `sample.update`), `probe-eigenaar.ts` (`setup` fills `routes`, `openGeneratorProbe`).
 - #813: `test/security/controles.ts` (`searchVariant`, `listProblems`), the comment at `sample.create` in
   `test/security/resources.ts` and the INVULLEN text for `sample.create` in `scripts/kit/new-resource.mjs` (`voorReview`): for
   a list with `q` the first text value is the search term and must find the row. A changelog fragment with "When updating"
@@ -384,8 +384,8 @@ Risk work (security suite): tester first, developer, reviewer before the push (f
 Ontwerp 7 (#719, C-2), also risk work (security suite): tester first, developer, reviewer before the push.
 
 - `test/security/fixtures.ts`: `actorKinds`, `ActorKind` as `string` (the line `export type ActorKind` was the anchor of
-  `new:resource` until spec kit-and-app-parts, PR 3), `MFA_ROLES`, `expectedOutcome` with `bron`, `adminRolesWith` instead of `adminHeeftPermissie`,
-  `ac4Cases`, `ac5Cases`, `appUseDifference`, `adminDifference`, `maak`/`A`/`B` from the source, `createSecurityFixtures(source)`.
+  `new:resource` until spec kit-and-app-parts, PR 3), `MFA_ROLES`, `expectedOutcome` with `source`, `adminRolesWith` instead of `adminHeeftPermissie`,
+  `ac4Cases`, `ac5Cases`, `appUseDifference`, `adminDifference`, `make`/`A`/`B` from the source, `createSecurityFixtures(source)`.
 - `test/api/account-harness.ts`: `account()` takes any role name (no other behavior for `user` and `admin`).
 - Affected but unchanged: `test/security/controles.ts` (`realSender` keeps `role: Role`) and `test/security/resources.ts`
   (`ResourceRow.role` keeps `Role`).
@@ -463,7 +463,7 @@ Ontwerp 7 (#719, C-2), also risk work (security suite): tester first, developer,
   record the move as a separate lesson if an app actually clashes on it. Since spec `kit-and-app-parts` the app's oracle
   lines are in `test/security/app/oracle.ts`.
 - **OV-6** — Does AC-17 do a real third role (committed in the shared test database), or does the unit evidence of AC-13 to
-  AC-16 suffice? Without AC-17 nothing proves that `maak`, `A` and `B` make the account with the right role and session strength. Recommendation:
+  AC-16 suffice? Without AC-17 nothing proves that `make`, `A` and `B` make the account with the right role and session strength. Recommendation:
   keep AC-17, with `cleanupTestRoles` from `test/auth/role-register-harness.ts`.
 - **OV-7 ✅ decided** — The MFA requirement does not come from `roles.isBeheer` but from `MFA_ROLES` by hand, guarded by
   `adminDifference` (owner, 2026-11-19).

@@ -24,10 +24,10 @@ soort: gewijzigd
   | `routeClassificatie`, `sampleVoor`, `resourcesBuitenProbe` | `routeClassification`, `sampleForRoute`, `resourcesOutsideProbe` |
 
 - **Optional fields.** An old optional field that reaches a row through a spread passes the typecheck and is then
-  ignored: `rol`, `updateRij`, `rij` and `afronden`. Search for them:
+  ignored: `rol`, `updateRij`, `rij` and `afronden`, and `ruw` (now `raw`) of a `SentRequest`. Search for them:
 
   ```bash
-  grep -rnwE "rol|updateRij|rij|afronden" test/security
+  grep -rnwE "rol|updateRij|rij|afronden|ruw" test/security
   ```
 
 - **Fields of the password forms.** The schemas in `src/core/shared/account/schemas.ts` read `password`, `repeat`,

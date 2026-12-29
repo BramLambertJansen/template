@@ -564,25 +564,25 @@ describe('suitecontract/AC-8: an owner table without UPDATE privilege', { timeou
     expect(errors).toStrictEqual({ A: '42501', B: '42501' });
   });
 
-  test('suitecontract/AC-8: tabelEigenaarProblemen gives the same problems as the report (too broad select and delete policy, sample.update missing)', async () => {
+  test('suitecontract/AC-8: tableOwnerProblems gives the same problems as the report (too broad select and delete policy, sample.update missing)', async () => {
     const preparation = [...ALL_VISIBLE, ...ALL_DELETABLE];
     const list = withSample(sampleWithoutUpdate());
     // Every call gets its own transaction: they all create rows with the same sample (unique index owner_id, label).
     const report = await withProbe(preparation, (ep) => reportOf(ep.players, list));
     const problems = await withProbe(preparation, async (ep) => {
-      const { tableOwnerProblems: tabelEigenaarProblemen } = await import('./controles.ts');
-      return tabelEigenaarProblemen(ep.players, list);
+      const { tableOwnerProblems } = await import('./controles.ts');
+      return tableOwnerProblems(ep.players, list);
     });
 
     expect(report.problems.length).toBeGreaterThan(0);
     expect(problems).toStrictEqual(report.problems);
   });
 
-  test('suitecontract/AC-8: tabelEigenaarProblemen gives the same (empty) problems as the report without UPDATE privilege', async () => {
+  test('suitecontract/AC-8: tableOwnerProblems gives the same (empty) problems as the report without UPDATE privilege', async () => {
     const report = await withProbe([NO_UPDATE_RIGHT], (ep) => reportOf(ep.players, resources));
     const problems = await withProbe([NO_UPDATE_RIGHT], async (ep) => {
-      const { tableOwnerProblems: tabelEigenaarProblemen } = await import('./controles.ts');
-      return tabelEigenaarProblemen(ep.players, resources);
+      const { tableOwnerProblems } = await import('./controles.ts');
+      return tableOwnerProblems(ep.players, resources);
     });
 
     expect(report.messages.some(isSkipped(TABLE))).toBe(true);
@@ -662,19 +662,19 @@ describe('suitecontract/AC-10: the probe in generator shape passes all checks', 
     expect(report.messages.some(isSkipped(GEN_TABLE))).toBe(true);
   });
 
-  test('suitecontract/AC-10: spoofDbProblemen gives no problems', async () => {
+  test('suitecontract/AC-10: spoofDbProblems gives no problems', async () => {
     const problems = await withGeneratorProbe((gp) => spoofDbProblems(gp.players, gp.setup().resources));
 
     expect(problems).toStrictEqual([]);
   });
 
-  test('suitecontract/AC-10: eigenaarApiProblemen gives no problems', async () => {
+  test('suitecontract/AC-10: ownerApiProblems gives no problems', async () => {
     const problems = await withGeneratorProbe((gp) => ownerApiProblems(gp.setup()));
 
     expect(problems).toStrictEqual([]);
   });
 
-  test('suitecontract/AC-10: spoofApiProblemen gives no problems', async () => {
+  test('suitecontract/AC-10: spoofApiProblems gives no problems', async () => {
     const problems = await withGeneratorProbe((gp) => spoofApiProblems(gp.setup()));
 
     expect(problems).toStrictEqual([]);
