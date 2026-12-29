@@ -5,7 +5,7 @@ change or a new model with that benchmark.
 
 There are no measurement rounds and no token target (owner decision, 23 December 2026, plan D52). Nobody has to start a run; real PRs are counted with the same commands.
 The separate runs, trials and pass rules stood here until commit `fcf6678ae`: `git show fcf6678ae:docs/operations/token-baseline.md`. An older document that names
-a line, a run or a defect you do not find here means that commit.
+a line, a section, a number, a run or a defect you do not find here means that commit.
 
 ## The benchmark
 
@@ -18,9 +18,10 @@ a line, a run or a defect you do not find here means that commit.
 | Calls of the main session | 45 and 47 | 147 and 124 | 148 and 132 |
 | Average context of the main session | 141K and 146K | 253K and 247K | 248K and 247K |
 | CI rounds until green | 1 and 1 | 3 and 2 | 2 and 3 |
-| Blocking review findings, all on the spec | 0 and 0 | 1 and not recorded | 0 and 2 |
+| Blocking findings in the spec review | no spec review | 1 and not recorded | 0 and 2 |
 
-- **Models:** main session and reviewer Opus 5.5, developer Sonnet 5.5 on lite; full and ultra recorded only "opus" and, for developer and tester, "sonnet". Only ultra has a tester.
+- **Models:** main session and reviewer Opus 5.5, developer and tester Sonnet 5.5. Only ultra has a tester.
+- **Code review:** no blocking finding on the code is recorded. On #1561 and #1575 the reviewer kept the raise of `.kit/budget.json` open as blocking until the owner decided.
 - **CI rounds:** a round per pushed commit that ran CI. One of the three on #1573 and one of the three on #1579 was cancelled by a newer push.
 - **Cost:** an estimate from the token tables at the list prices of 23 December 2026 (`scripts/kit/token-prices.mjs`): cache writes of the main session at the 1-hour
   price, those of a helper at the 5-minute price.
@@ -101,7 +102,7 @@ Built through the normal risk route (spec, spec review, separate tester, build, 
 > draft PR is green, then run `pnpm meting:tokens ~/.claude/projects/-home-user-template --json` and put the output in the
 > PR description.
 
-## Comparing two results
+## Side-by-side review
 
 A cheaper run is only better when its result is at least as good (plan D51). This method was never tried; nobody has to run it.
 
@@ -151,6 +152,8 @@ the likely cause and the owner decides what is repaired or goes back.
 
 ## How it is measured
 
+`pnpm meting:tokens` instead of the plugin `session-report`: it reads the same transcripts per role, needs no new dependency and runs in the cloud session.
+
 | Measure | Source |
 |---|---|
 | Tokens per role and model: input plus cache creation, cache read, output, calls | `pnpm meting:tokens --json` at the end of the run (`perModel` per role) |
@@ -182,7 +185,8 @@ start of the tester from 38.0K to 20.7K and of the developer from 38.5K to 32.2K
 ### B4 spike
 
 Three of the five test defects of run 3 were already red on the commit with only the tests, `9cc63802`: a cascade counted without an actor, a foreign cursor from a refused `limit`, and a
-helper that missed nullable fields. The menu list in an unchanged file and the two identical toasts were not. So CI got a job that runs new tests early and sets the expected 501s
+helper that missed nullable fields. The other two a job on changed and new tests misses: the menu list was red too, but in an unchanged file, and the two identical toasts
+needed the build. So CI got a job that runs new tests early and sets the expected 501s
 apart (spec `early-tests`).
 
 ### Where the lite calls go
@@ -196,13 +200,14 @@ Dispatches and reports are 2.1 to 2.8 % of what the main session re-reads. Too l
 
 ### Developer at low effort
 
-In a replay of one lite and one full task, low effort passed the same hidden tests as medium, and stayed within the task, so the developer runs at low effort. Not tried: risk work and tests
+In a replay of one lite and one full task, low effort passed the same hidden tests as medium, and stayed within the task, so the developer runs at low effort. One medium run per task, so the saving can be chance. Not tried: risk work and tests
 that need a database.
 
 ### Earlier compaction with a ledger
 
 Rejected (#1656). Compacting near 150K tokens used fewer tokens but made the full task dearer, $14.40 against $9.93, with two blocking review findings against none: each compaction writes
-the context to the cache again, and a write costs far more than a read. Judge by dollars, not by tokens alone.
+the context to the cache again, and a write costs far more than a read. Judge by dollars, not by tokens alone. One run per variant, so the findings can be chance; the price of
+the cache writes is not.
 
 ### lite between the levers and F1
 
