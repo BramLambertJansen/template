@@ -230,6 +230,26 @@ describe('english-conversion-names/AC-3: nothing is written', () => {
     expect(dirty(dir)).toBe('');
   });
 
+  test('english-conversion-names/AC-3: in a file that holds the new name in another spelling', () => {
+    const mixed = lines("export const names = ['scripts/kit/kooi.mjs', 'cage.mjs'];");
+    const dir = repository({ ...files, 'src/names.mjs': mixed }, [moveKennel]);
+    const run = runTool(dir, [moveKennel]);
+    expect(run.status, run.output).toBe(0);
+    expect(read(dir, 'src/names.mjs')).toBe(mixed);
+    expect(run.output).toContain(
+      'both names, left as they are: src/names.mjs: scripts/kit/kooi.mjs and scripts/kit/cage.mjs',
+    );
+  });
+
+  test('english-conversion-names/AC-3: except the references to a file that has moved already', () => {
+    const dir = repository({ 'scripts/kit/cage.mjs': files['scripts/kit/kooi.mjs'], 'docs/a.md': files['docs/a.md'] }, [
+      moveKennel,
+    ]);
+    const run = runTool(dir, [moveKennel]);
+    expect(run.status, run.output).toBe(0);
+    expect(read(dir, 'docs/a.md')).toBe(lines('See scripts/kit/cage.mjs.'));
+  });
+
   test('english-conversion-names/AC-3: from a subdirectory', () => {
     const dir = repository(files, [moveKennel]);
     const run = runTool(dir, [moveKennel], { cwd: 'docs' });

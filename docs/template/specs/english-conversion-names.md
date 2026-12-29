@@ -16,7 +16,7 @@ loaded, in a session that started after PR 1 (D5).
 
 Facts, counted on the branch of the phase 7 names (`56d6aad06`); PR 1 counts again at its start:
 
-- 741 files get a new name: 169 of the table in rule 1 and 572 under `test/` (188 of them fixtures). No new name exists already. 1,276 files
+- 742 files get a new name: 169 of the table in rule 1 and 573 under `test/` (188 of them fixtures). No new name exists already. 1,276 files
   name one of them.
 - `check:language` still counts 215 Dutch names in code: keys, output fields, names in `.claude/hooks/`, placeholders.
 - 110 specs hold 443 old code names from phase 7.

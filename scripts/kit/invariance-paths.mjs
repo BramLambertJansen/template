@@ -9,7 +9,7 @@ import { applyEdits, formatted } from './invariance-rename.mjs';
 /** @typedef {{ to: Set<string>, entries: Set<Entry> }} Target */
 /** @typedef {{ full: Map<string, Target>, tail: Map<string, Target>, script: Map<string, Target>, token: Map<string, Target>, identifier: Map<string, Entry[]> }} Index */
 /** @typedef {{ kind: string, start: number, end: number, found: string, text: string, entries: readonly Entry[] }} Site */
-/** @typedef {{ from: string, to: string, oldFiles: ReadonlySet<string>, newFiles: ReadonlySet<string>, forward: Index, backward: Index }} Place */
+/** @typedef {{ from: string, to: string, oldFiles: ReadonlySet<string>, oldTails: ReadonlySet<string>, newFiles: ReadonlySet<string>, forward: Index, backward: Index }} Place `oldTails`: every partial path of an old file */
 
 const RECORDS = /^(?:docs\/(?:template\/)?adr|docs\/plans)\//;
 const DATA = /\.(?:json|ya?ml)$/;
@@ -50,12 +50,19 @@ function indexOf(entries, backward) {
   return index;
 }
 
+/** The partial paths of a file, from its last directory on. @param {string} file */
+function tailsOf(file) {
+  const parts = file.split('/');
+  return parts.slice(1, -1).map((_, i) => parts.slice(i + 1).join('/'));
+}
+
 /**
  * What a run over commits reads for every file: the entries and the files of both trees.
  * @param {readonly Entry[]} entries @param {ReadonlySet<string>} oldFiles @param {ReadonlySet<string>} newFiles
  */
 export function pathsContext(entries, oldFiles, newFiles) {
-  return { oldFiles, newFiles, forward: indexOf(entries, false), backward: indexOf(entries, true) };
+  const oldTails = new Set([...oldFiles].flatMap(tailsOf));
+  return { oldFiles, oldTails, newFiles, forward: indexOf(entries, false), backward: indexOf(entries, true) };
 }
 
 /** @param {string} kind @param {{ start: number, found: string }} at @param {Target} target @returns {Site} */
@@ -86,6 +93,19 @@ function relativeSite(place, index, { start, found, resolved }) {
   return { ...site('file', { start, found }, target), text };
 }
 
+/** Whether the file of an entry stays where it is, so its path keeps its name. @param {Place} place @param {Entry} entry */
+const stays = ({ oldFiles, newFiles }, entry) => oldFiles.has(entry.old) && !newFiles.has(entry.new);
+
+/**
+ * The site of a known name, or null when it does not tell its new name. Backward the new name does not matter.
+ * @param {Place} place @param {Index} index @param {{ start: number, found: string, target: Target }} at
+ */
+function namedSite(place, index, { start, found, target }) {
+  if (index === place.forward && (target.to.size !== 1 || [...target.entries].some((entry) => stays(place, entry))))
+    return null;
+  return site('file', { start, found }, target);
+}
+
 /**
  * A whole path, or else the longest known tail of the run that has one new name.
  * @param {Place} place @param {Index} index @param {{ start: number, found: string }} run
@@ -95,11 +115,12 @@ function pathSite(place, index, { start, found }) {
   for (let at = lead; at >= 0 && at < found.length; at = found.indexOf('/', at) + 1 || -1) {
     const name = found.slice(at);
     const whole = index.full.get(name);
-    if (whole !== undefined) return site('file', { start: start + at, found: name }, whole);
-    // A run that names another file of the repository is that file.
+    if (whole !== undefined) return namedSite(place, index, { start: start + at, found: name, target: whole });
+    // A run that names another file of the repository is that file, also by a part of its path.
     if (at === lead && place.oldFiles.has(name)) return null;
     const tail = index.tail.get(name);
-    if (tail !== undefined) return tail.to.size === 1 ? site('file', { start: start + at, found: name }, tail) : null;
+    if (tail !== undefined) return namedSite(place, index, { start: start + at, found: name, target: tail });
+    if (at === lead && place.oldTails.has(name)) return null;
   }
   return null;
 }
@@ -209,8 +230,27 @@ function identifierSites(place, text) {
   );
 }
 
-/** @param {Site} item */
-const formOf = (item) => `${item.kind}\u0000${item.found}`;
+/** The old name with the kind, as `held` keeps them. @param {string} kind @param {string} old */
+const keyOf = (kind, old) => `${kind}\u0000${old}`;
+
+/**
+ * The entries whose new name the old text holds, in any spelling. A spelling that several entries share holds them all:
+ * holding too much only sends a file to a `none` commit.
+ * @param {Place} place @param {string} text
+ */
+function heldEntries(place, text) {
+  const sites = [...fileSites(place, place.backward, text), ...wordSites(place, place.backward, text)];
+  return new Set(
+    sites.flatMap(({ kind, found, entries }) => {
+      const parts = found.split('/').length;
+      // In `backward` old and new are swapped. A tail that a move leaves as it is does not tell the new name.
+      const tells = entries.filter(
+        (entry) => kind !== 'file' || entry.new.split('/').slice(-parts).join('/') !== found,
+      );
+      return tells.map((entry) => keyOf(kind, entry.new));
+    }),
+  );
+}
 
 /**
  * The places of the old text where a replacement is permitted. An entry whose old and new name the text both holds
@@ -218,17 +258,10 @@ const formOf = (item) => `${item.kind}\u0000${item.found}`;
  * @param {Place} place @param {string} text @returns {Site[]}
  */
 export function permittedSites(place, text) {
-  // A tail that a move leaves as it is replaces nothing and is no second name.
-  const find = (/** @type {Index} */ index) =>
-    [...fileSites(place, index, text), ...wordSites(place, index, text)].filter((item) => item.text !== item.found);
-  const present = new Set(find(place.backward).map(formOf));
-  const forward = find(place.forward);
-  const both = (/** @type {Site} */ item) => present.has(`${item.kind}\u0000${item.text}`);
-  // A form that several entries share does not tell which entry the text holds.
-  const held = new Set(
-    forward.flatMap((item) => (both(item) && item.entries.length === 1 ? [item.entries[0]?.old] : [])),
+  const held = heldEntries(place, text);
+  const free = [...fileSites(place, place.forward, text), ...wordSites(place, place.forward, text)].filter(
+    (item) => item.text !== item.found && !item.entries.some((entry) => held.has(keyOf(item.kind, entry.old))),
   );
-  const free = forward.filter((item) => !both(item) && !item.entries.some((entry) => held.has(entry.old)));
   const sorted = [...free, ...identifierSites(place, text)].sort((a, b) => a.start - b.start || b.end - a.end);
   let end = 0;
   return sorted.filter((item) => {
@@ -280,7 +313,8 @@ function otherTargets({ from, to, oldFiles, newFiles, forward }, { before, after
   const kept = new Set(before.match(RUN));
   return [...new Set(after.match(RUN))].flatMap((ref) => {
     const [was, is] = [path.posix.join(old, ref), path.posix.join(next, ref)];
-    if (!kept.has(ref) || !oldFiles.has(was) || !newFiles.has(is) || forward.full.get(was)?.to.has(is)) return [];
+    if (is === was || !kept.has(ref) || !oldFiles.has(was) || !newFiles.has(is) || forward.full.get(was)?.to.has(is))
+      return [];
     return [`${ref} now names ${is}, not ${was}`];
   });
 }

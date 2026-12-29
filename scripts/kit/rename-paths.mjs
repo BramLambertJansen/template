@@ -12,7 +12,7 @@ import { pathsContext, pathsDifferences } from './invariance-paths.mjs';
 import { formatted } from './invariance-rename.mjs';
 
 /** @typedef {{ kind: string, old: string, new: string, scope?: string, state: string }} Entry */
-/** @typedef {{ start: number, end: number, text: string, old: string }} Edit `old`: the old name of the entry */
+/** @typedef {{ start: number, end: number, text: string, old: string[] }} Edit `old`: the old names of the entries it can be of */
 /** @typedef {{ tracked: Set<string>, plain: Set<string>, moves: Map<string, string>, bases: Map<string, Entry[]>, entries: Entry[] }} Plan `plain`: the regular files */
 /** @typedef {{ file: string, to: string, text: string, records: boolean }} Source */
 /** @typedef {{ file: string, to: string, before: string, replaced: string, after: string, both: string[], left: string[] }} Result */
@@ -83,7 +83,10 @@ function taken(plan) {
   const twice = targets.filter((target, i) => targets.indexOf(target) !== i);
   const files = plan.entries.filter((entry) => entry.kind === 'file');
   return [
-    ...files.filter(({ old }) => !plan.tracked.has(old)).map(({ old }) => `${old} is not a file of the repository`),
+    // An entry whose file has moved already still gives its references.
+    ...files
+      .filter((entry) => !plan.tracked.has(entry.old) && !plan.tracked.has(entry.new))
+      .map(({ old }) => `${old} is not a file of the repository`),
     ...targets.filter((target) => existsSync(target)).map((target) => `${target} exists already`),
     ...twice.map((target) => `${target} is the new name of two files`),
   ];
@@ -92,9 +95,17 @@ function taken(plan) {
 /** Every maximal run of path characters of a text, without a closing period. @param {string} text */
 const runsOf = (text) => new Set([...text.matchAll(/[\w$@./-]+/g)].map((match) => match[0].replace(/\.+$/, '')));
 
-/** Whether the text names `name` itself, so a file holds it beside the old one. @param {Set<string>} runs @param {string} name */
-const named = (runs, name) =>
-  runs.has(name) || (name.includes('/') && [...runs].some((run) => run.endsWith(`/${name}`)));
+/**
+ * Whether a text names the new path of an entry, in full or by its shortest part that differs from the old one.
+ * @param {Set<string>} runs @param {Entry} entry
+ */
+function holdsNew(runs, entry) {
+  const [old, next] = [entry.old.split('/'), entry.new.split('/')];
+  let count = 1;
+  while (old.slice(-count).join('/') === next.slice(-count).join('/')) count += 1;
+  const name = next.slice(-count).join('/');
+  return runs.has(name) || [...runs].some((run) => run.endsWith(`/${name}`));
+}
 
 /** @param {Source} source @param {number} start */
 function isLink({ file, text }, start) {
@@ -120,8 +131,11 @@ function relativeEdit(plan, source, { start, ref }) {
     return null;
   const relative = path.posix.relative(path.posix.dirname(source.to), next);
   const text = ref.startsWith('./') && !relative.startsWith('.') ? `./${relative}` : relative;
-  return text === ref ? null : { start, end: start + ref.length, text, old: resolved };
+  return text === ref ? null : { start, end: start + ref.length, text, old: [resolved] };
 }
+
+/** Whether a path of two or more parts is the end of a file of the repository. @param {Plan} plan @param {string} name */
+const partOfOther = (plan, name) => name.includes('/') && [...plan.tracked].some((file) => file.endsWith(`/${name}`));
 
 /** A whole path or a tail of one inside a reference. @param {Plan} plan @param {{ start: number, ref: string }} at */
 function namedEdit(plan, { start, ref }) {
@@ -133,9 +147,11 @@ function namedEdit(plan, { start, ref }) {
     const name = parts.slice(from).join('/');
     const at = offset + trimmed.length - name.length;
     const whole = entries.find((entry) => entry.old === name);
-    if (whole !== undefined) return { start: at, end: at + name.length, text: whole.new, old: whole.old };
+    if (whole !== undefined) return { start: at, end: at + name.length, text: whole.new, old: [whole.old] };
     if (from === 0 && plan.tracked.has(name)) return null;
     const under = entries.filter((entry) => entry.old.endsWith(`/${name}`));
+    // A partial path of another file is that file.
+    if (under.length === 0 && from === 0 && partOfOther(plan, name)) return null;
     if (under.length === 0) continue;
     const count = parts.length - from;
     const tails = new Set(
@@ -145,7 +161,7 @@ function namedEdit(plan, { start, ref }) {
     );
     const [text = ''] = tails;
     if (tails.size !== 1 || text === '' || text === name) return null;
-    return { start: at, end: at + name.length, text, old: under.length === 1 ? (under[0]?.old ?? '') : '' };
+    return { start: at, end: at + name.length, text, old: under.map((entry) => entry.old) };
   }
   return null;
 }
@@ -182,7 +198,7 @@ const matches = (text, pattern, entry) =>
     start: match.index,
     end: match.index + match[0].length,
     text: entry.new,
-    old: entry.old,
+    old: [entry.old],
   }));
 
 /** The places of one `pnpm` script name or environment name. @param {Source} source @param {Entry} entry @param {string} name */
@@ -250,15 +266,18 @@ function editsOf(plan, source) {
         .filter((entry) => entry.kind === 'token' || entry.kind === 'pnpm-script')
         .flatMap((entry) => wordPlaces(source, entry, entry.old));
   const runs = runsOf(source.text);
-  const heldPaths = paths.filter((edit) => named(runs, edit.text));
-  const heldWords = words.filter((edit) => {
-    const entry = plan.entries.find((item) => item.old === edit.old && item.kind !== 'file');
-    return entry !== undefined && wordPlaces(source, entry, entry.new).length > 0;
-  });
-  const held = [...heldPaths, ...heldWords];
-  const heldOld = new Set(held.map((edit) => edit.old).filter(Boolean));
+  const files = new Set(paths.flatMap((edit) => edit.old));
+  const heldFiles = plan.entries.filter(
+    (entry) => entry.kind === 'file' && files.has(entry.old) && holdsNew(runs, entry),
+  );
+  const heldWords = plan.entries.filter(
+    (entry) => ['token', 'pnpm-script'].includes(entry.kind) && wordPlaces(source, entry, entry.new).length > 0,
+  );
+  const isHeld = (/** @type {Edit} */ edit, /** @type {readonly Entry[]} */ list) =>
+    list.some((entry) => edit.old.includes(entry.old));
+  const held = [...paths.filter((edit) => isHeld(edit, heldFiles)), ...words.filter((edit) => isHeld(edit, heldWords))];
   const both = [...new Set(held.map((edit) => `${source.text.slice(edit.start, edit.end)} and ${edit.text}`))];
-  const free = [...paths, ...words].filter((edit) => !held.includes(edit) && !heldOld.has(edit.old));
+  const free = [...paths, ...words].filter((edit) => !held.includes(edit));
   const quoting = source.records || CONVERSION_SPEC.test(source.file);
   return { edits: [...free, ...(quoting ? [] : codeNameEdits(source, plan.entries))], both };
 }

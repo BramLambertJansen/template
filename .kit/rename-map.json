@@ -4750,7 +4750,13 @@
       "scope": "docs/template/specs/",
       "state": "planned"
     },
-    { "kind": "identifier", "old": "bezig", "new": "running", "scope": "docs/template/specs/", "state": "planned" },
+    {
+      "kind": "identifier",
+      "old": "bezig",
+      "new": "running",
+      "scope": "docs/template/specs/ci-log.md",
+      "state": "planned"
+    },
     {
       "kind": "identifier",
       "old": "bijSignaal",
@@ -5042,7 +5048,6 @@
       "scope": "docs/template/specs/",
       "state": "planned"
     },
-    { "kind": "identifier", "old": "einde", "new": "end", "scope": "docs/template/specs/", "state": "planned" },
     {
       "kind": "identifier",
       "old": "eisGeenSymlink",
@@ -5082,7 +5087,14 @@
       "kind": "identifier",
       "old": "frictie",
       "new": "frictionOf",
-      "scope": "docs/template/specs/",
+      "scope": "docs/template/specs/frictie.md",
+      "state": "planned"
+    },
+    {
+      "kind": "identifier",
+      "old": "frictie",
+      "new": "frictionOf",
+      "scope": "docs/template/specs/signals.md",
       "state": "planned"
     },
     {
@@ -5190,13 +5202,6 @@
       "kind": "identifier",
       "old": "indexZonderBestand",
       "new": "indexWithoutFile",
-      "scope": "docs/template/specs/",
-      "state": "planned"
-    },
-    {
-      "kind": "identifier",
-      "old": "instellingen",
-      "new": "settings",
       "scope": "docs/template/specs/",
       "state": "planned"
     },
@@ -5746,7 +5751,6 @@
       "scope": "docs/template/specs/",
       "state": "planned"
     },
-    { "kind": "identifier", "old": "pogingen", "new": "attempts", "scope": "docs/template/specs/", "state": "planned" },
     {
       "kind": "identifier",
       "old": "policiesZonderTest",
@@ -6018,13 +6022,6 @@
     { "kind": "identifier", "old": "toen", "new": "previous", "scope": "docs/template/specs/", "state": "planned" },
     {
       "kind": "identifier",
-      "old": "toestand",
-      "new": "condition",
-      "scope": "docs/template/specs/",
-      "state": "planned"
-    },
-    {
-      "kind": "identifier",
       "old": "toetsBody",
       "new": "checkBody",
       "scope": "docs/template/specs/",
@@ -6084,13 +6081,6 @@
       "kind": "identifier",
       "old": "uitvoerbaar",
       "new": "executable",
-      "scope": "docs/template/specs/",
-      "state": "planned"
-    },
-    {
-      "kind": "identifier",
-      "old": "uitzondering",
-      "new": "exception",
       "scope": "docs/template/specs/",
       "state": "planned"
     },

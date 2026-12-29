@@ -120,6 +120,13 @@ const GREEN: [string, Scenario][] = [
     edit('docs/a.md', ['See kit/kooi.mjs and lib/rolhek.mjs.'], ['See kit/cage.mjs and lib/role-gate.mjs.']),
   ],
   [
+    'a move to a directory beside the old one, with an import from another directory',
+    {
+      base: { 'src/schil/use.ts': lines("import '../b/y.ts';"), 'src/b/y.ts': TARGET },
+      change: { move: [['src/schil/use.ts', 'src/shell/use.ts']] },
+    },
+  ],
+  [
     'a move with a relative import that follows it',
     {
       base: {
@@ -450,6 +457,49 @@ const RED: [string, string, Scenario][] = [
       ['["scripts/kit/kooi.mjs", "scripts/kit/cage.mjs"]'],
       ['["scripts/kit/cage.mjs", "scripts/kit/cage.mjs"]'],
     ),
+  ],
+  [
+    'a whole path in a file that holds the bare new name',
+    'src/x.mjs',
+    among(
+      { 'scripts/kit/kooi.mjs': TARGET },
+      edit(
+        'src/x.mjs',
+        ["export const names = ['scripts/kit/kooi.mjs', 'cage.mjs'];"],
+        ["export const names = ['scripts/kit/cage.mjs', 'cage.mjs'];"],
+      ),
+    ),
+  ],
+  [
+    'a bare name in a file that holds the whole new path',
+    'src/x.mjs',
+    edit(
+      'src/x.mjs',
+      ["export const names = ['kooi.mjs', 'scripts/kit/cage.mjs'];"],
+      ["export const names = ['cage.mjs', 'scripts/kit/cage.mjs'];"],
+    ),
+  ],
+  [
+    'a whole path in a file that holds a bare new name of several entries',
+    'src/x.mjs',
+    edit(
+      'src/x.mjs',
+      ["export const names = ['meting.mjs', 'metrics.mjs', 'scripts/kit/meting.mjs'];"],
+      ["export const names = ['meting.mjs', 'metrics.mjs', 'scripts/kit/metrics.mjs'];"],
+    ),
+  ],
+  [
+    'a whole path whose file stays where it is',
+    'docs/a.md',
+    among(
+      { 'scripts/kit/kooi.mjs': TARGET },
+      edit('docs/a.md', ['Run scripts/kit/kooi.mjs.'], ['Run scripts/kit/cage.mjs.']),
+    ),
+  ],
+  [
+    'a partial path of another file',
+    'docs/a.md',
+    among({ 'src/b/kooi.mjs': TARGET }, edit('docs/a.md', ['See b/kooi.mjs.'], ['See b/cage.mjs.'])),
   ],
   [
     'an environment name that is only part of a word',
