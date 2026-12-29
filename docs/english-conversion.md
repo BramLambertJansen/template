@@ -398,7 +398,7 @@ Each PR ticks its own line with its PR number; part G also ticks the phase box. 
 
 - [x] Part A: the rename tool `scripts/kit/rename-identifiers.mjs`, A5 from the diff, names in `check:language`
       (`test/scripts/rename-identifiers.test.ts`, `test/scripts/invariance-rename.test.ts`,
-      `test/scripts/check-language.test.ts`).
+      `test/scripts/check-language.test.ts`). #1931
 - [ ] Part B, apps: `src`, `e2e`, `test/security`, `test/api`, `test/setup` and the other `test/` trees of
       `.kit/starter.json`, with the fields an app writes in `test/security/app/resources.ts`.
 - [ ] Part C, apps: the files of `.kit/starter.json` in `scripts`, `rails/eslint`, `test/rails`, `test/scripts` and the
