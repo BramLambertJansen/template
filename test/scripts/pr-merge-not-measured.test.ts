@@ -414,8 +414,12 @@ describe('signal-answers/AC-17: landVerdict', () => {
 
   test('signal-answers/AC-17: a page in docs/operations is no document: the path check, then the reason of AC-16', () => {
     const page = 'docs/operations/a.md';
+    // The path table of this repository: the fixture `nieuw()` does not protect this folder.
+    const table = readFileSync(path.join(import.meta.dirname, '../../.claude/gates.json'), 'utf8');
+    const w = landWorld({ files: [file(page)] });
+    w[`repos/${REPO}/contents/.claude/gates.json?ref=${MAIN}`] = { content: b64(JSON.parse(table)) };
 
-    expect(verdict(landWorld({ files: [file(page)] }))).toEqual({
+    expect(verdict(w)).toEqual({
       redenen: [protectedPath(page), NOT_MEASURED],
       notities: [],
     });
