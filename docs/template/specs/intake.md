@@ -110,7 +110,7 @@ Owner decision of 29 December 2026: the owner reads the whole advice of the skil
 and question stand together, never as text before a tool call, also where R-WORK-21 asks for the question prompt. In `## 4. Advice` the first sentence of the last paragraph becomes this text, on one line with the rest of that paragraph, which stays:
 
 ```text
-Then ask one yes and wait. The whole advice and the question stand together, inside the question prompt or in your last message: text before a tool call reaches the user only as a summary.
+Then ask one yes and wait. The whole advice and the question stand together, inside the question prompt or, without one or when it does not fit there, in your last message: text before a tool call reaches the user only as a summary.
 ```
 
 ## Acceptance criteria

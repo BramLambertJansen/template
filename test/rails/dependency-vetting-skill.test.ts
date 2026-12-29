@@ -74,7 +74,7 @@ test('dependency-vetting: nothing is installed or run before the yes of the owne
 
 test('intake/AC-14: one line of "4. Advice" shows the whole advice with the question, and asks no separate question', () => {
   const TEXT =
-    'Then ask one yes and wait. The whole advice and the question stand together, inside the question prompt or in your last message: text before a tool call reaches the user only as a summary.';
+    'Then ask one yes and wait. The whole advice and the question stand together, inside the question prompt or, without one or when it does not fit there, in your last message: text before a tool call reaches the user only as a summary.';
   const advice = section('4. Advice');
   const line = advice.split('\n').find((candidate) => candidate.includes(TEXT)) ?? '';
 
