@@ -480,7 +480,7 @@ the link. With only a new answer it would use up the link and then not understan
 
 Profile photo (`image`), deleting the account yourself (`/delete-user` stays closed), a screen for turning TOTP on or off yourself for `user`, "forgot password",
 IP per session (OV-3), mail on a new sign-in, an automatic retry or the outbox for the mails of an email change (OV-16). The emergency command `admin:create`: spec [accountbeheer](accountbeheer.md), AC-29 to AC-43. An English path for the page `/email-bevestigen` (OV-19).
-English names for the export fields (`exportKern`, follows `app.export_me()`): a later item under "API contracts" in `docs/english-conversion.md`.
+The English names of the export: spec [privacy](privacy.md), part D.
 
 ## Test plan
 

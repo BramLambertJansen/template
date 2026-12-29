@@ -28,7 +28,11 @@ test.each([
 test.each(['linux', 'win32'])(
   '%s with 8 GiB total and enough available: no limit (CI runner stays parallel)',
   (platform) => {
-    expect(weinigGeheugen({ ...ruim, totaal: 8 * GIB, beschikbaar: 6 * GIB, platform })).toBe(false);
+    expectNegativeTable({
+      base: { ...ruim, totaal: 8 * GIB, beschikbaar: 6 * GIB - 1, platform },
+      check: weinigGeheugen,
+      cases: [{ name: 'at 6 GiB available', change: (basis) => ({ ...basis, beschikbaar: 6 * GIB }) }],
+    });
   },
 );
 

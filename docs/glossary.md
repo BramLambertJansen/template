@@ -147,6 +147,10 @@ confirms them with the merge. A term that is still open when its phase starts go
 | account status `actief`, `uitgenodigd`, `geblokkeerd`, `gedeactiveerd` | `active`, `invited`, `blocked`, `deactivated` |
 | invitation status `wachtrij`, `verstuurd`, `mislukt` | `queued`, `sent`, `failed` |
 | email confirmation path `/me/email/bevestigen`, field `stap`, values `oud`, `nieuw` | `/me/email/confirm`, `step`, `old`, `new` |
+| export envelope `formaat`, `gemaakt`, `kern`; lists `sessies` | `format`, `createdAt`, `core`; `sessions` |
+| export fields `naam`, `rol`, `aangemaakt`, `laatsteLogin`, `soort`, `tijd`, `actie`, `doeltype`, `doelId` | `name`, `role`, `createdAt`, `lastLoginAt`, `kind`, `at`, `action`, `targetType`, `targetId` |
+| export actor values `zelf`, `ander`, `systeem` | `self`, `other`, `system` |
+| exporter `bestanden` with `naam`, `type`, `grootte`, `aangemaakt` | `files` with `filename`, `contentType`, `sizeBytes`, `createdAt` |
 | dev login field `rol` | `role` |
 | sort values `nieuwste`, `oudste`, `naam-az`, `naam-za` | `newest`, `oldest`, `name-asc`, `name-desc` |
 | generated list item field `aangemaakt` | `createdAt` |

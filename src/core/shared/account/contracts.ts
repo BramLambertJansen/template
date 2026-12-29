@@ -162,30 +162,30 @@ export const confirmEmailContract = defineContract({
   rateLimit: 'duur',
 });
 
-// Spec privacy, part B: everything the app stores about the own user. `kern` has the shape of app.export_me(); `app`
-// the output of every registered exporter under its name (createApp({ privacy })). Times ISO 8601 with time zone.
+// Spec privacy, parts B and D: everything the app stores about the own user. `core` has the shape of app.kit_export_me();
+// `app` the output of every registered exporter under its name (createApp({ privacy })). Times ISO 8601 with time zone.
 export const exportKern = z
   .object({
     account: z
       .object({
         id: z.string(),
-        naam: z.string(),
+        name: z.string(),
         email: z.string(),
-        aangemaakt: z.string(),
-        laatsteLogin: z.string().nullable(),
-        rol: z.string().nullable(),
+        createdAt: z.string(),
+        lastLoginAt: z.string().nullable(),
+        role: z.string().nullable(),
       })
       .strict(),
-    sessies: z.array(z.object({ aangemaakt: z.string(), userAgent: z.string().nullable() }).strict()),
-    mails: z.array(z.object({ soort: z.string(), status: z.string(), aangemaakt: z.string() }).strict()),
+    sessions: z.array(z.object({ createdAt: z.string(), userAgent: z.string().nullable() }).strict()),
+    mails: z.array(z.object({ kind: z.string(), status: z.string(), createdAt: z.string() }).strict()),
     audit: z.array(
       z
         .object({
-          tijd: z.string(),
-          actie: z.string(),
-          doeltype: z.string().nullable(),
-          doelId: z.string().nullable(),
-          actor: z.enum(['zelf', 'ander', 'systeem']),
+          at: z.string(),
+          action: z.string(),
+          targetType: z.string().nullable(),
+          targetId: z.string().nullable(),
+          actor: z.enum(['self', 'other', 'system']),
           details: z.record(z.string(), z.unknown()),
         })
         .strict(),
@@ -195,9 +195,9 @@ export const exportKern = z
 
 export const exportOutput = z
   .object({
-    formaat: z.literal(1),
-    gemaakt: z.string(),
-    kern: exportKern,
+    format: z.literal(2),
+    createdAt: z.string(),
+    core: exportKern,
     app: z.record(z.string(), z.unknown()),
   })
   .strict();

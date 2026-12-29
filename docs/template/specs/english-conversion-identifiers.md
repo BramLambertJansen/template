@@ -331,7 +331,7 @@ Withdrawn
 
 ## Open questions
 
-- **OV-1** — A tool or renames by hand. Recommendation: the tool. It is an estimated 300 lines and serves six PRs with about 7,900
+- **OV-1** — A tool or renames by hand. Recommendation: the tool. It is about 580 lines and serves six PRs with about 7,900
   file-names; the proof does not depend on it.
 - **OV-2** — ADRs that name an old identifier. Recommendation: unchanged; they record a moment.
 - **OV-3** — The fields and values an app writes in its security rows. Recommendation: change them in part B without an

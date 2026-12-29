@@ -4,16 +4,14 @@ import { describe, expect, test } from 'vitest';
 import { KIT_TABLES } from '../../scripts/db/kit-tables.mjs';
 import { joinIds, renderSchema, renderSchemas } from '../../scripts/db/schema-source.mjs';
 import { plan } from '../../scripts/kit/starter-assemble.mjs';
+import { expectAbsent } from '../support/absence';
 
 // The generator of src/api/db/schema.ts (pnpm db:generate): catalogue → Drizzle schema with branded IDs.
 type Column = Parameters<typeof renderSchema>[0]['columns'][number];
 
-function column(table: string, name: string, udt: string, extra: Partial<Column> = {}): Column {
+function column(input: Pick<Column, 'table' | 'name' | 'udt'> & Partial<Column>): Column {
   return {
     schema: 'public',
-    table,
-    name,
-    udt,
     isArray: false,
     nullable: false,
     defaultExpr: null,
@@ -22,15 +20,15 @@ function column(table: string, name: string, udt: string, extra: Partial<Column>
     length: null,
     precision: null,
     scale: null,
-    ...extra,
+    ...input,
   };
 }
 
 const userRoles = {
   columns: [
-    column('user_roles', 'user_id', 'text'),
-    column('user_roles', 'role', 'text'),
-    column('user_roles', 'created_at', 'timestamptz', { defaultExpr: 'now()' }),
+    column({ table: 'user_roles', name: 'user_id', udt: 'text' }),
+    column({ table: 'user_roles', name: 'role', udt: 'text' }),
+    column({ table: 'user_roles', name: 'created_at', udt: 'timestamptz', defaultExpr: 'now()' }),
   ],
   primaryKeys: { 'public.user_roles': ['user_id'] },
   foreignKeys: [{ from: 'public.user_roles.user_id', to: 'better_auth.user.id' }],
@@ -57,7 +55,10 @@ describe('renderSchema', () => {
 
   test('an id column without a brand fails with the way to db/ids.json', () => {
     const notes = {
-      columns: [column('notes', 'id', 'uuid'), column('notes', 'owner_id', 'text')],
+      columns: [
+        column({ table: 'notes', name: 'id', udt: 'uuid' }),
+        column({ table: 'notes', name: 'owner_id', udt: 'text' }),
+      ],
       primaryKeys: { 'public.notes': ['id'] },
       foreignKeys: [{ from: 'public.notes.owner_id', to: 'better_auth.user.id' }],
     };
@@ -72,10 +73,10 @@ describe('renderSchema', () => {
   test('a brand carries along a chain of foreign keys; null in db/ids.json means no brand on purpose', () => {
     const catalog = {
       columns: [
-        column('notes', 'id', 'uuid'),
-        column('comments', 'id', 'int8', { identity: 'ALWAYS' }),
-        column('comments', 'note_id', 'uuid'),
-        column('comments', 'external_id', 'text', { nullable: true }),
+        column({ table: 'notes', name: 'id', udt: 'uuid' }),
+        column({ table: 'comments', name: 'id', udt: 'int8', identity: 'ALWAYS' }),
+        column({ table: 'comments', name: 'note_id', udt: 'uuid' }),
+        column({ table: 'comments', name: 'external_id', udt: 'text', nullable: true }),
       ],
       primaryKeys: { 'public.notes': ['id'], 'public.comments': ['id'] },
       foreignKeys: [{ from: 'public.comments.note_id', to: 'public.notes.id' }],
@@ -96,9 +97,9 @@ describe('renderSchema', () => {
   test('schema app, composite primary key and arrays', () => {
     const catalog = {
       columns: [
-        column('memberships', 'team_id', 'text', { schema: 'app' }),
-        column('memberships', 'user_id', 'text', { schema: 'app' }),
-        column('memberships', 'tags', 'text', { schema: 'app', isArray: true }),
+        column({ table: 'memberships', name: 'team_id', udt: 'text', schema: 'app' }),
+        column({ table: 'memberships', name: 'user_id', udt: 'text', schema: 'app' }),
+        column({ table: 'memberships', name: 'tags', udt: 'text', schema: 'app', isArray: true }),
       ],
       primaryKeys: { 'app.memberships': ['team_id', 'user_id'] },
       foreignKeys: [{ from: 'app.memberships.user_id', to: 'better_auth.user.id' }],
@@ -115,8 +116,8 @@ describe('renderSchema', () => {
   test('a view becomes an existing Drizzle view (read-only), with the brand from db/ids.json', () => {
     const catalog = {
       columns: [
-        column('accounts', 'id', 'text', { schema: 'app', isView: true, nullable: true }),
-        column('accounts', 'name', 'text', { schema: 'app', isView: true, nullable: true }),
+        column({ table: 'accounts', name: 'id', udt: 'text', schema: 'app', isView: true, nullable: true }),
+        column({ table: 'accounts', name: 'name', udt: 'text', schema: 'app', isView: true, nullable: true }),
       ],
       primaryKeys: {},
       foreignKeys: [],
@@ -131,7 +132,7 @@ describe('renderSchema', () => {
 
   test('timestamp without time zone and unknown types fail hard', () => {
     const at = (udt: string) => ({
-      columns: [column('t', 'at', udt)],
+      columns: [column({ table: 't', name: 'at', udt })],
       primaryKeys: {},
       foreignKeys: [],
     });
@@ -143,9 +144,9 @@ describe('renderSchema', () => {
   test('regclass becomes text (table name as text), also as primary key and nullable', () => {
     const catalog = {
       columns: [
-        column('r', 'table_name', 'regclass', { schema: 'app' }),
-        column('r', 'other', 'regclass', { schema: 'app', nullable: true }),
-        column('r', 'third', 'regclass', { schema: 'app' }),
+        column({ table: 'r', name: 'table_name', udt: 'regclass', schema: 'app' }),
+        column({ table: 'r', name: 'other', udt: 'regclass', schema: 'app', nullable: true }),
+        column({ table: 'r', name: 'third', udt: 'regclass', schema: 'app' }),
       ],
       primaryKeys: { 'app.r': ['table_name'] },
       foreignKeys: [],
@@ -162,9 +163,9 @@ describe('renderSchema', () => {
   test('interval becomes interval(name) without options, nullable and not null, with default as sql', () => {
     const catalog = {
       columns: [
-        column('t', 'keep', 'interval', { nullable: true }),
-        column('t', 'ttl', 'interval'),
-        column('t', 'grace', 'interval', { defaultExpr: "'1 day'::interval" }),
+        column({ table: 't', name: 'keep', udt: 'interval', nullable: true }),
+        column({ table: 't', name: 'ttl', udt: 'interval' }),
+        column({ table: 't', name: 'grace', udt: 'interval', defaultExpr: "'1 day'::interval" }),
       ],
       primaryKeys: {},
       foreignKeys: [],
@@ -181,16 +182,22 @@ describe('renderSchema', () => {
       source.split('\n').find((line) => line.includes('drizzle-orm/pg-core')) ?? '';
     const without = renderSchema(userRoles, {});
     const withInterval = renderSchema(
-      { columns: [column('t', 'keep', 'interval')], primaryKeys: {}, foreignKeys: [] },
+      { columns: [column({ table: 't', name: 'keep', udt: 'interval' })], primaryKeys: {}, foreignKeys: [] },
       {},
     );
 
-    expect(importLine(without)).not.toMatch(/\binterval\b/);
-    expect(importLine(withInterval)).toMatch(/\binterval\b/);
+    const intervalImport = importLine(withInterval);
+    const intervalName = /\binterval\b/;
+    expectAbsent(importLine(without), intervalName, { recognizes: [intervalImport] });
+    expect(intervalImport).toMatch(intervalName);
   });
 
   test('unknown types (point, regproc) still fail with "is not supported"', () => {
-    const at = (udt: string) => ({ columns: [column('t', 'x', udt)], primaryKeys: {}, foreignKeys: [] });
+    const at = (udt: string) => ({
+      columns: [column({ table: 't', name: 'x', udt })],
+      primaryKeys: {},
+      foreignKeys: [],
+    });
 
     expect(() => renderSchema(at('point'), {})).toThrow('type point is not supported');
     expect(() => renderSchema(at('regproc'), {})).toThrow('type regproc is not supported');
@@ -199,11 +206,11 @@ describe('renderSchema', () => {
   test('app.retention is rendered in full (regclass PK, nullable interval)', () => {
     const catalog = {
       columns: [
-        column('retention', 'table_name', 'regclass', { schema: 'app' }),
-        column('retention', 'time_column', 'text', { schema: 'app', nullable: true }),
-        column('retention', 'keep', 'interval', { schema: 'app', nullable: true }),
-        column('retention', 'purger', 'text', { schema: 'app' }),
-        column('retention', 'reason', 'text', { schema: 'app' }),
+        column({ table: 'retention', name: 'table_name', udt: 'regclass', schema: 'app' }),
+        column({ table: 'retention', name: 'time_column', udt: 'text', schema: 'app', nullable: true }),
+        column({ table: 'retention', name: 'keep', udt: 'interval', schema: 'app', nullable: true }),
+        column({ table: 'retention', name: 'purger', udt: 'text', schema: 'app' }),
+        column({ table: 'retention', name: 'reason', udt: 'text', schema: 'app' }),
       ],
       primaryKeys: { 'app.retention': ['table_name'] },
       foreignKeys: [],
@@ -280,19 +287,31 @@ const inApp = { schema: 'app' };
 
 // Only the column types the core tables need here, and no defaults: AC-2 adds the other types through app tables.
 const KIT_COLUMNS: Record<string, Column[]> = {
-  'app.accounts': [column('accounts', 'id', 'text', { schema: 'app', isView: true, nullable: true })],
+  'app.accounts': [column({ table: 'accounts', name: 'id', udt: 'text', schema: 'app', isView: true, nullable: true })],
   'app.audit_log': [
-    column('audit_log', 'id', 'int8', { schema: 'app', identity: 'ALWAYS' }),
-    column('audit_log', 'at', 'timestamptz', inApp),
-    column('audit_log', 'actor_id', 'text', { schema: 'app', nullable: true }),
-    column('audit_log', 'target_id', 'text', { schema: 'app', nullable: true }),
+    column({ table: 'audit_log', name: 'id', udt: 'int8', schema: 'app', identity: 'ALWAYS' }),
+    column({ table: 'audit_log', name: 'at', udt: 'timestamptz', ...inApp }),
+    column({ table: 'audit_log', name: 'actor_id', udt: 'text', schema: 'app', nullable: true }),
+    column({ table: 'audit_log', name: 'target_id', udt: 'text', schema: 'app', nullable: true }),
   ],
-  'app.mail_outbox': [column('mail_outbox', 'user_id', 'text', inApp)],
-  'app.rate_limits': [column('rate_limits', 'key', 'text', inApp), column('rate_limits', 'hits', 'int4', inApp)],
-  'app.retention': [column('retention', 'table_name', 'regclass', inApp)],
-  'app.roles': [column('roles', 'name', 'text', inApp), column('roles', 'beheer', 'bool', inApp)],
-  'public.files': [column('files', 'id', 'uuid'), column('files', 'owner_id', 'text')],
-  'public.user_roles': [column('user_roles', 'user_id', 'text'), column('user_roles', 'role', 'text')],
+  'app.mail_outbox': [column({ table: 'mail_outbox', name: 'user_id', udt: 'text', ...inApp })],
+  'app.rate_limits': [
+    column({ table: 'rate_limits', name: 'key', udt: 'text', ...inApp }),
+    column({ table: 'rate_limits', name: 'hits', udt: 'int4', ...inApp }),
+  ],
+  'app.retention': [column({ table: 'retention', name: 'table_name', udt: 'regclass', ...inApp })],
+  'app.roles': [
+    column({ table: 'roles', name: 'name', udt: 'text', ...inApp }),
+    column({ table: 'roles', name: 'beheer', udt: 'bool', ...inApp }),
+  ],
+  'public.files': [
+    column({ table: 'files', name: 'id', udt: 'uuid' }),
+    column({ table: 'files', name: 'owner_id', udt: 'text' }),
+  ],
+  'public.user_roles': [
+    column({ table: 'user_roles', name: 'user_id', udt: 'text' }),
+    column({ table: 'user_roles', name: 'role', udt: 'text' }),
+  ],
 };
 
 const KIT_BRANDS: Record<string, string | null> = {
@@ -313,7 +332,7 @@ const KIT_FOREIGN_KEYS = [
 function catalogOf(extra: Partial<Catalog> = {}): Catalog {
   const kit = Object.keys(KIT_TABLES).flatMap((key) => {
     const [schema = '', table = ''] = key.split('.');
-    return KIT_COLUMNS[key] ?? [column(table, 'name', 'text', { schema })];
+    return KIT_COLUMNS[key] ?? [column({ table, name: 'name', udt: 'text', schema })];
   });
   return {
     columns: [...(extra.columns ?? []), ...kit],
@@ -352,9 +371,9 @@ const REEXPORT = "export * from '#core/api/db/schema.ts';";
 test('account-module/AC-1: the core file holds exactly the core rows, the app file the re-export and every other table', () => {
   const catalog = catalogOf({
     columns: [
-      column('aaa_tags', 'name', 'text', { schema: 'app' }),
-      column('notes', 'id', 'uuid'),
-      column('notes', 'author_id', 'text'),
+      column({ table: 'aaa_tags', name: 'name', udt: 'text', schema: 'app' }),
+      column({ table: 'notes', name: 'id', udt: 'uuid' }),
+      column({ table: 'notes', name: 'author_id', udt: 'text' }),
     ],
     primaryKeys: { 'public.notes': ['id'] },
     foreignKeys: [{ from: 'public.notes.author_id', to: 'public.user_roles.user_id' }],
@@ -376,7 +395,8 @@ test('account-module/AC-1: the core file holds exactly the core rows, the app fi
 });
 
 test('account-module/AC-2: extra tables of an app leave the core file byte-identical', () => {
-  const extra = (name: string, udt: string, more: Partial<Column> = {}): Column => column('aaa', name, udt, more);
+  const extra = (name: string, udt: string, more: Partial<Column> = {}): Column =>
+    column({ table: 'aaa', name, udt, ...more });
   const extended = catalogOf({
     columns: [
       extra('id', 'uuid', { schema: 'app', defaultExpr: 'gen_random_uuid()' }),
@@ -388,10 +408,10 @@ test('account-module/AC-2: extra tables of an app leave the core file byte-ident
       extra('data', 'jsonb', { schema: 'app' }),
       extra('ttl', 'interval', { schema: 'app' }),
       extra('tags', 'text', { schema: 'app', isArray: true }),
-      column('notes', 'id', 'uuid'),
-      column('notes', 'kind', 'text'),
-      column('switch_notes', 'name', 'text'),
-      column('zz_view', 'name', 'text', { isView: true }),
+      column({ table: 'notes', name: 'id', udt: 'uuid' }),
+      column({ table: 'notes', name: 'kind', udt: 'text' }),
+      column({ table: 'switch_notes', name: 'name', udt: 'text' }),
+      column({ table: 'zz_view', name: 'name', udt: 'text', isView: true }),
     ],
     primaryKeys: { 'app.aaa': ['id', 'role'], 'public.notes': ['id'] },
     foreignKeys: [
@@ -413,7 +433,10 @@ test('account-module/AC-2: extra tables of an app leave the core file byte-ident
 
 test('account-module/AC-2: an app brand that is the start of a core brand adds no import to the core file', () => {
   const extended = catalogOf({
-    columns: [column('people', 'id', 'uuid'), column('people', 'friend_ids', 'uuid', { isArray: true })],
+    columns: [
+      column({ table: 'people', name: 'id', udt: 'uuid' }),
+      column({ table: 'people', name: 'friend_ids', udt: 'uuid', isArray: true }),
+    ],
   });
 
   const { core, app } = twoFiles(extended, {
@@ -446,7 +469,7 @@ test.each([
     fault: 'an app brand that reaches a core column through a foreign key',
     name: 'app.rate_limits',
     catalog: catalogOf({
-      columns: [column('notes', 'slug', 'text')],
+      columns: [column({ table: 'notes', name: 'slug', udt: 'text' })],
       foreignKeys: [{ from: 'app.rate_limits.key', to: 'public.notes.slug' }],
     }),
     brands: { ...KIT_BRANDS, 'public.notes.slug': 'NoteSlug' },
@@ -471,7 +494,7 @@ test.each(['app.roles', 'public.user_roles', 'public.files'])(
 
 test('account-module/AC-3: an app table with the export name of a core table throws with that name', () => {
   // public.app_roles and app.roles both become `appRoles`; `export *` would hide the core one without a word.
-  const catalog = catalogOf({ columns: [column('app_roles', 'name', 'text')] });
+  const catalog = catalogOf({ columns: [column({ table: 'app_roles', name: 'name', udt: 'text' })] });
 
   expect(() => renderSchemas(catalog, KIT_BRANDS, KIT_TABLES)).toThrow('appRoles');
 });

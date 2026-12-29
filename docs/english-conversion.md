@@ -443,12 +443,11 @@ are English; Dutch ships as the second set (`*.nl.ts`), picked with `APP_LANGUAG
       `test/api/me-english-confirm.int.test.ts`.
 - [x] The sort of the file list and of every list that `new:resource` makes (one PR, no alias): `newest|oldest`, and the
       generated item field `createdAt`, `test/api/files-english-sort.int.test.ts`.
-- [ ] The remaining Dutch contract names, out of scope for the items above (owner, 2026-12-06): the `exportOutput` keys
-      `formaat`/`gemaakt` in `me.ts` and the fields `naam`, `grootte`, `aangemaakt` of the exporter `bestanden` in
-      `src/api/privacy.ts`; `exportKern` in `me.ts`, owned by this track: its keys follow `app.export_me()`, which neither
-      ADR 0117 nor the Database spec covers, so that PR needs a migration and its own spec decision. Glossary rows first.
-      The unbuilt spec beheeroverzichten still has Dutch output fields and filter values (`tijd`, `actie`, `doeltype`,
+- [x] The data export, format 2 (one PR, no alias): the envelope and `core` in `src/core/shared/account/contracts.ts` and
+      the exporter `files` in `src/api/privacy.ts`, spec privacy part D, `test/api/me-english-export.int.test.ts`.
+- [ ] The unbuilt spec beheeroverzichten still has Dutch output fields and filter values (`tijd`, `actie`, `doeltype`,
       `toestand` and more): that spec needs English names before its build.
+- [ ] Drop `app.export_me()` (spec privacy, OV-10): a contract migration in its own PR, in a later release.
 
 ### Database
 

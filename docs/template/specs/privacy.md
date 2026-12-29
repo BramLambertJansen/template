@@ -12,9 +12,9 @@ Elaboration of [ADR 0051](../adr/0051-audit-log-en-avg.md) (leading) point 10 to
 the invariant on references (point 12), the export (point 10), the deletion (point 11) and the template for the register (point 15).
 Mechanism in core, content per app. Retention and deletion are technique, not a claim of GDPR compliance.
 
-Three parts: **A** (invariant and register template) builds in the same PR as this spec (ADR 0062, R-WORK-07); **B** (export) and
-**C** (deletion) each in their own PR on this spec, as with spec mail-outbox. B and C may run in parallel after A; the owner approves
-every build PR (critical work).
+Four parts: **A** (invariant and register template) builds in the same PR as this spec (ADR 0062, R-WORK-07); **B** (export) and
+**C** (deletion) each in their own PR on this spec, as with spec mail-outbox. B and C may run in parallel after A; **D** (English names in the
+export, format 2) came later, in a PR of its own. The owner approves every build PR (critical work).
 
 ## Goal
 
@@ -64,6 +64,32 @@ app mail may have another address until it is sent, R-JOB-05; the own address is
 token, password hash, TOTP secret or recovery code. `userAgent` is the stored raw value: the export is access to what is stored,
 not a session list in the sense of R-AUTH-02 (OV-7).
 
+**Part D — English names, format 2: `app.kit_export_me()`** (ADR 0116; owner: code is always English, the UI is a choice per app). It gives
+the same rows, order and masking as `app.export_me()` under English names. Same form: `returns jsonb`, `plpgsql`, `stable`, `security definer`,
+`set search_path = ''`, owner `app_definer`, no argument, `UNAUTHENTICATED` without an actor or without a user, `revoke all … from public` and
+`grant execute … to app_authenticated`. No new right on a table or column: the one on `better_auth.session` exists since part B.
+
+```json
+{
+  "account": { "id": "…", "name": "…", "email": "…", "createdAt": "…", "lastLoginAt": "…|null", "role": "user|admin|…|null" },
+  "sessions": [{ "createdAt": "…", "userAgent": "…|null" }],
+  "mails": [{ "kind": "…", "status": "…", "createdAt": "…" }],
+  "audit": [{ "at": "…", "action": "…", "targetType": "…|null", "targetId": "…|null", "actor": "self|other|system", "details": {} }]
+}
+```
+
+`status` stays `queued`, `sent` or `failed`. `kind`, `action`, `targetType` and `details` hold what is stored; the values that core writes are
+English already. `actor` is `self`, `other` or `system` where format 1 has `zelf`, `ander` and `systeem`.
+
+A **new function** and not a replaced body. The database goes before the code (R-REL-01) and the previous code version keeps working (R-DB-07,
+expand/contract). The API of before checks the answer with the strict `exportKern`, so with a replaced body every export would be
+`INTERNAL_ERROR` from the migration until the new API runs, and again after a rollback of the API. The name starts with `kit_` and the version
+of the migration ends in 60 to 99 (R-DB-07, spec [kit-names](kit-names.md)); the name `app.export_me` with an argument would be an overload (R-DB-09).
+
+1. **Expand (this part):** one new migration makes `app.kit_export_me()`; the API calls it. `app.export_me()` stays as it is, with its grant and test.
+2. **Contract (its own PR, in a later release, OV-10):** a migration drops `app.export_me()`. It removes a function and no data. AC-5, AC-9, AC-25,
+   the row in `db/tests/functies.sql` and `db/tests/export_me.sql` change there, not here.
+
 **Part C — `app.delete_account(p_user_id text) returns void`** (`security definer`, `set search_path = ''`, owner `app_definer`).
 Order, all in the caller's transaction (ADR 0051 point 11, R-PRIV-02):
 
@@ -103,8 +129,12 @@ No new error code and no new permission: `OWN_ACCOUNT` and `LAST_ADMIN` (`src/co
 `CANNOT_DELETE_SELF`, this spec uses the existing code (OV-1).
 
 - **Export**: contract in `src/core/shared/account/contracts.ts` (`exportContract`, input `z.object({}).strict()`, `rateLimit: 'duur'`). Output
-  `.strict()`: `{ formaat: 1, gemaakt: <ISO>, kern: <vorm van app.export_me>, app: Record<naam, unknown> }`. Handler in
-  `src/core/api/account/own-account.ts`: `app.export_me()` and then every registered exporter, in the same `tx`.
+  `.strict()`: `{ format: 2, createdAt: <ISO>, core: <shape of app.kit_export_me>, app: Record<name, unknown> }` (part D). Handler in
+  `src/core/api/account/own-account.ts`: `app.kit_export_me()` and then every registered exporter, in the same `tx`.
+  - **`format` is 2** because every name of the core part changes: a program that reads the file sees from one number which names to expect. The
+    number is about the envelope and `core`; under `app` the names are those of the exporters of the app. Format 1 was
+    `{ formaat: 1, gemaakt, kern, app }`. Nothing in the kit reads an export file, so a file saved earlier needs no conversion.
+  - No alias and no parameter to ask for format 1, as in eigen-account OV-10 and lijstpagina AC-24.
 - **Delete**: contract in `src/core/shared/account/contracts.ts` (`deleteAccountContract`, input `accountIdInput`, the existing shape
   `z.string().min(1).max(MAX_ID_LENGTH)`, `src/core/shared/account/contracts.ts`; output `z.null()`). Handler in
   `src/core/api/account/actions.ts`: `ctx.privacy.deleteAccount(id)`, which runs `select app.delete_account(id)` and then every registered
@@ -117,7 +147,7 @@ database (`FORBIDDEN` when the actor was deleted or lost its admin role while wa
 `OWN_ACCOUNT`, `LAST_ADMIN`). `:id` is validated in `withUser`, after the rate limit, before the role check:
 an invalid ID gives `VALIDATION` for every role, a valid ID from a `user` gives `FORBIDDEN`.
 
-**Registration (core).** New: `src/core/api/privacy/index.ts` (new) with `defineExporter({ name, output, run })` and
+**Registration (core).** New: `src/core/api/privacy/index.ts` with `defineExporter({ name, output, run })` and
 `defineEraser({ name, run })`; `run` receives `(tx, userId)`. `createApp({ privacy: { exporters, erasers } })` accepts them;
 `routeHandler` in `create-app.ts` (where `services` and `audit` also enter the context, `create-app.ts:169`) gives the handler
 `ctx.privacy`, in the ordinary path, not in the prepare and partner paths (neither route uses them). The type is in
@@ -140,8 +170,8 @@ export interface PrivacyContext {
 }
 ```
 
-The template registers one exporter in `src/api/privacy.ts` (list `privacy.exporters`, via `buildApp` in `src/api/app.ts`): `bestanden` (from `public.files`: `naam`, `type`, `grootte`, `status`,
-`aangemaakt`, with `where owner_id = userId`). No eraser: every template table has a foreign key with cascade.
+The template registers one exporter in `src/api/privacy.ts` (list `privacy.exporters`, via `buildApp` in `src/api/app.ts`): `files` (from `public.files`: `filename`, `contentType`, `sizeBytes`, `status`,
+`createdAt`, with `where owner_id = userId`; the names of `GET /api/files`, `src/shared/contracts/files.ts`). Until part D it was `bestanden` with `naam`, `type`, `grootte`, `status`, `aangemaakt`. No eraser: every template table has a foreign key with cascade.
 
 ## Integration
 
@@ -161,7 +191,7 @@ n/a — no external service.
 
 - Existing components: `ConfirmDialog` (role `alertdialog`), `Button` (variant `destructive` and `outline`), `Notice`, `Card`,
   `DropdownMenu` in the row actions. One new kit component: `DownloadJsonButton` in `src/core/web/ui/` (skill `new-component`),
-  with the download helper from `export-csv-button.tsx` moved to `src/core/web/ui/download.ts` (new) so both share it (OV-3).
+  with the download helper from `export-csv-button.tsx` moved to `src/core/web/ui/download.ts` so both share it (OV-3).
 - **Own account (`/account`)**, new card at the bottom:
   - title: `Mijn gegevens`
   - description: `Download alles wat deze app over jou bewaart, als JSON-bestand.`
@@ -192,12 +222,12 @@ n/a — no external service.
 
 **Part B**
 
-- **privacy/AC-3** — Given a logged-in `user`, when he requests `GET /api/me/export`, then `kern.account` holds his name,
-  e-mail, creation date and role, `kern.sessies` all his stored session rows (also an expired one) with time and user agent, and no field with a session token,
+- **privacy/AC-3** — Given a logged-in `user`, when he requests `GET /api/me/export`, then `core.account` holds his name,
+  e-mail, creation date and role, `core.sessions` all his stored session rows (also an expired one) with time and user agent, and no field with a session token,
   password hash, TOTP secret or recovery code. An admin without MFA gets `MFA_REQUIRED`. Test: `test/api/me-export.int.test.ts`
 - **privacy/AC-4** — Given two users A and B, each with sessions, mails, files and audit rows, then the export of A holds no
-  row of B, not in `app.bestanden` either. Test: `test/api/me-export.int.test.ts`, `test/api/files-export.int.test.ts`
-- **privacy/AC-5** — Given an audit row in which admin B blocked account A, then that row is in the export of A with
+  row of B, not in `app.files` either. Test: `test/api/me-export.int.test.ts`, `test/api/files-export.int.test.ts`
+- **privacy/AC-5** — Given an audit row in which admin B blocked account A, then that row is in the result of `app.export_me()` for A (format 1; format 2: AC-22) with
   `actor: "ander"`, without the ID of B and with `details` `{}`, also if the row had an ID in `details`; a row that A wrote himself
   is in it with `actor: "zelf"` and its `details`. Test: `db/tests/export_me.sql`
 - **privacy/AC-6** — Given two registered exporters, then every `run` receives the `tx` of the request and the ID of `ctx.actor`
@@ -250,6 +280,33 @@ n/a — no external service.
   `Definitief verwijderen` for another account, then the row disappears, `${naam} is verwijderd.` is in the status line, the focus is there and
   axe finds no violation; for the own account the action is not in the menu. Test: `e2e/account-delete.spec.ts`
 
+**Part D (English names, format 2)**
+
+- **privacy/AC-21** — Given the users of `db/tests/export_me.sql`, when `app.kit_export_me()` runs for A, then the result has exactly the keys and the
+  nesting of part D under "Data changes": `account`, `sessions`, `mails` and `audit`, and in each of them exactly the keys listed there, with the values of
+  A. Test: `db/tests/kit_export_me.sql`
+- **privacy/AC-22** — Given an audit row of B about A, one that A wrote himself and one without an actor about A, then `app.kit_export_me()` for A gives them
+  `actor` `other` with `details` `{}` and without the ID of B, `self` with its own `details`, and `system` with `details` `{}`; the export over the API shows `other` and `self` in the same
+  way. Test: `db/tests/kit_export_me.sql`, `test/api/me-export.int.test.ts`
+- **privacy/AC-23** — Given the same users, then the text of the result for A holds no session token, password hash, TOTP secret, backup code or address from
+  `app.mail_outbox.recipient`, no name, user agent, mail or `details` of B or C and no ID of B; the ID of C is there only as `targetId` of A's own
+  action. The result for B holds none of the sessions and mails of A. Test: `db/tests/kit_export_me.sql`
+- **privacy/AC-24** — `app.kit_export_me()` without an actor, with an empty actor and with the ID of a user that does not exist gives `P0001`
+  `UNAUTHENTICATED`; it is `security definer` with owner `app_definer` and an empty `search_path`; `app_authenticated` has `execute`, and `public`,
+  `app_jobs`, `api_user` and `auth_service` have not. Test: `db/tests/kit_export_me.sql`
+- **privacy/AC-25** — After the migration `app.export_me()` still answers `app_authenticated` in format 1, and for the same actor each list has the same
+  length, order and values as that of `app.kit_export_me()`, apart from the names and the three values of `actor`. Test: `db/tests/kit_export_me.sql`
+- **privacy/AC-26** — Given a user without a role, session, mail or audit row, then `app.kit_export_me()` gives `account.role` `null` and `sessions`, `mails` and
+  `audit` as empty lists, without an error. Test: `db/tests/kit_export_me.sql`
+- **privacy/AC-27** — Given a logged-in `user` with a session, a mail and an audit row, when he requests `GET /api/me/export`, then the answer has exactly the
+  keys `format`, `createdAt`, `core` and `app`, `format` is `2`, and `core` has exactly the keys of part D at every level. Test:
+  `test/api/me-english-export.int.test.ts`
+- **privacy/AC-28** — The output schema of `exportContract` accepts a complete format 2 answer, and refuses it with `format` `1`, with any one key of the envelope
+  or `core` replaced by its name of format 1, with `actor` `zelf`, `ander` or `systeem`, and with one key too many
+  on each level (one case each). Test: `src/core/shared/account/contracts.test.ts`
+- **privacy/AC-29** — Given a user with one finished file, when he requests the export, then `app.files` holds one item with exactly the keys `filename`,
+  `contentType`, `sizeBytes`, `status` and `createdAt`, and `app` has no key `bestanden`. Test: `test/api/files-export.int.test.ts`
+
 ## Edge cases
 
 | Situation | Behaviour | Error code |
@@ -264,7 +321,13 @@ n/a — no external service.
 | `2fa-attempts-*` rows in `verification` | stay until they expire; they hold no ID of the user | — |
 | Storage adapter missing | keys are in `app.file_deletions`; cleanup waits for file storage part C | — |
 | Actor deleted, no longer admin, blocked or deactivated while waiting for the last-admin lock | refused after the lock, nothing changes (AC-20; blocked or deactivated: rollenregister/AC-19) | `FORBIDDEN` |
-| Account with several roles (role register) | known limit: `kern.account.rol` (`src/core/shared/account/contracts.ts:174`) holds one role, so only the first by name is exported (`order by r.role limit 1` in `app.export_me`); the template has one role per account. A list `rollen` with a new export `formaat` follows when an app gets several roles per account | — |
+| Account with several roles (role register) | known limit: `core.account.role` (`src/core/shared/account/contracts.ts`) holds one role, so only the first by name is exported (`order by r.role limit 1` in `app.kit_export_me`); the template has one role per account. A list `roles` with a new export `format` follows when an app gets several roles per account | — |
+| Migration done, the API of before still runs (also some instances during a rolling deploy) | it calls `app.export_me()` and gives a file in format 1, complete and without an error (AC-25) | — |
+| The new API runs on a database without the migration (against R-REL-01) | only the export fails, with the text of `INTERNAL_ERROR`; nothing changes or gets lost, and it works after the migration | `INTERNAL_ERROR` |
+| The API is rolled back after the migration | as the first of these three: a file in format 1 | — |
+| A tab opened before the update asks the new API for the export | the page saves what it gets: a file in format 2 | — |
+| An app skips the release with the expand step and gets both migrations in one update | between the contract migration and the new API the export gives an error for the minutes of the deploy; asking again afterwards works | `INTERNAL_ERROR` |
+| An existing app keeps its own `src/api/privacy.ts` (seed) | `format` is 2 with `app.bestanden` and its Dutch fields: valid, because the app names its own exporters | — |
 
 ## Also affects
 
@@ -281,14 +344,32 @@ n/a — no external service.
 - Second check after the lock (AC-20): a new migration with `create or replace function app.delete_account` (`check:migrations`,
   `check:secdef`, `check:snapshot`), a changelog fragment (apps get a core migration), and the AC-15 database test expects
   `FORBIDDEN` instead of `LAST_ADMIN` (AC-15).
+- **Part D**, ultra (`security definer`, a kit migration, personal data); the owner lands it. No table, policy, permission, route, error code, UI text or
+  dependency. No ADR: ADR 0051 point 10 stays as it is, and neither provider, auth model, money nor an integration changes.
+  - Database: the migration, `db/schema.snapshot.sql` (generated), a row `app.kit_export_me()` with class `client` in `db/tests/functies.sql`;
+    `check:migrations`, `check:secdef`, `check:snapshot`. `db/tests/invarianten.sql` and `scripts/kit/kit-names.json` stay (that list never grows).
+  - Code: `exportKern` and `exportOutput` in `src/core/shared/account/contracts.ts`, `createExportRoute` in `src/core/api/account/own-account.ts`,
+    `src/api/privacy.ts`, the comment in `src/api/app.ts`. The web needs no change: `loadExport` saves the answer without reading a field.
+  - Docs: R-PRIV-04 in `docs/framework.md`, `.claude/rules/api.md`, `docs/gouden-pad.md` and `starter/docs/gouden-pad.md` ("Own data in the export and
+    on deletion") take `core`, `files` and `app.kit_export_me()`; the box of the remaining contract names in `docs/english-conversion.md` is ticked
+    for the export, and a new open box "drop `app.export_me()` (spec privacy, OV-10)" stays until the contract PR.
+  - Existing tests that change, names and one row more in two lists, no assertion weaker (R-TEST-02): `test/api/me-export.int.test.ts` and `e2e/me-export.spec.ts` (their schema of
+    the answer, `format` `2`, the keys and the values of `actor`; the title of the masking test goes from AC-5 to AC-22), `test/api/files-export.int.test.ts` (key `files` and its fields) and
+    `db/tests/functies.sql` (one row more) and `test/rails/check-secdef.test.ts` (the exact list of definer functions per migration gets `app.kit_export_me`). `src/core/api/privacy/privacy.test.ts` stays: its exporter `bestanden` is a made-up name.
+  - Update of an app: the migration comes with the kit and is green next to newer migrations of the app, because its name and version are the kit's
+    ([kit-migrations](kit-migrations.md)). Changelog fragment with "Bij een update": the old and new names, for whoever reads the file with
+    a program; `src/api/privacy.ts` and `test/api/files-export.int.test.ts` are seed (`.kit/starter.json`), so an app keeps `bestanden` until it takes the new names
+    itself, both files in one PR; an app that calls `app.export_me()` in own SQL goes over to `app.kit_export_me()` before OV-10.
 
 ## Out of scope
 
 - The user deletes their own account (ADR 0051 Alternatives: not chosen).
 - Content of files in the export (OV-2); export to a format other than JSON.
-- More than one role per account in the export (known limit, owner 2026-12-08): `account.rol` holds one role
+- More than one role per account in the export (known limit, owner 2026-12-08): `account.role` holds one role
   (`src/core/shared/account/contracts.ts`), so with several rows in `public.user_roles` only the first by name is exported (`order by r.role limit 1` in
-  `app.export_me()`). A list `rollen` with a new export `formaat` (now `1`) follows when an app gets several roles per account.
+  `app.kit_export_me()`). A list `roles` with a new export `format` (now `2`) follows when an app gets several roles per account.
+- Part D: a reader or converter for files in format 1; new or fewer data in the export; the names of the constants `exportKern` and `exportOutput`
+  (identifiers, phase 7 of `docs/english-conversion.md`); the texts and the file name on `/account`, which are UI texts.
 - Anonymising, soft delete or a recovery period after deletion.
 - An audit screen that shows "deleted account": spec beheeroverzichten (ST-22).
 - Legal content of the register (legal basis, processors, region, backup periods): per app (ADR 0051 point 15).
@@ -300,6 +381,10 @@ n/a — no external service.
   retention catalog in `db/tests/invarianten.sql:329`; rail test for the register template.
 - Part B: pgTAP for `app.export_me` (masking, grants), integration tests against the real stack with two users, unit for the
   registration, e2e with axe and a checked download.
+- Part D: risk work (`security definer`, personal data): a separate tester writes AC-21 to AC-29 before the build. Every statement of
+  `db/tests/kit_export_me.sql` that touches the new function goes through a helper that catches the error, as in `db/tests/export_me.sql`, so a missing
+  function is a failing assert and not an aborted script. `db/tests/export_me.sql` stays green without a change: the proof that the
+  API of before keeps working. The snapshot and the generated schema files come from CI where there is no runner.
 - Part C: risk work (definer function, `better_auth`, last-admin lock): a separate tester writes the tests before the build.
   Race test following `test/api/account-audit-race.int.test.ts`. In the PR: output of `pnpm test:db` and `pnpm ui:check`.
 
@@ -322,3 +407,9 @@ n/a — no external service.
   `src/core/api/auth/profile.ts:54`). Recommendation: raw; art. 15 is about the stored value, and the export is not a session list.
 - **OV-8** — `details` of an audit row of someone else: omit (`{}`) or unchanged with a limitation in the spec. Recommendation:
   omit; app actions may put IDs of others in `details`, and the promise "no ID of someone else" must be hard.
+- **OV-9** — English names in the export (part D): a new function `app.kit_export_me()` next to the old one, or the body of `app.export_me()` replaced in one step?
+  Recommendation: the new function. No user gets an error during a deploy or after a rollback, and it follows R-DB-07 (expand/contract).
+  The price is an old function that stays until OV-10. Replacing in one step is one migration less, but breaks the export between the
+  migration and the new API, and needs an exception to that rule.
+- **OV-10** — When does the contract migration drop `app.export_me()`? Recommendation: in its own PR after the first kit release with part D is out, no date.
+  Dropping it cannot be undone by a rollback of the API, only by a new migration; it touches no data.
