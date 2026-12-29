@@ -126,7 +126,7 @@
     ],
     "filesystem": {
       "denyRead": ["~/.ssh", "~/.aws", "./**/*secret*"],
-      "allowRead": ["./**/.env.example"]
+      "allowRead": ["./**/.env.example", "./**/node_modules/**/*secret*"]
     },
     "network": {
       "allowedDomains": ["registry.npmjs.org", "github.com", "api.github.com"]

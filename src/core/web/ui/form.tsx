@@ -16,6 +16,7 @@ import { ErrorReference } from './error-reference.tsx';
 import { useErrorText } from './error-texts.tsx';
 import { Field } from './field.tsx';
 import { FormErrorSummary, type FormErrorSummaryOptions } from './form-error-summary.tsx';
+import { keepFieldFocus } from './keep-field-focus.ts';
 import { useUiTexts } from './ui-language.tsx';
 
 // Forms (framework §5): zodResolver on the shared schema, validate on blur and then while typing
@@ -40,7 +41,7 @@ interface FormProps<Input extends FieldValues, Output> {
   readonly submitLabel: string;
   // Error code from the server → field (e.g. ALREADY_EXISTS → 'email'); any other code goes above the form.
   readonly fieldForCode?: Readonly<Partial<Record<string, FieldPath<Input>>>>;
-  // Next to the submit button, e.g. "Annuleren" in a dialog.
+  // A button next to the submit button, e.g. "Annuleren" in a dialog. Pressing it leaves the focus in the field.
   readonly secondaryAction?: ReactNode;
   readonly errorSummary?: FormErrorSummaryOptions<Input>;
   readonly children: ReactNode;
@@ -87,7 +88,9 @@ export function Form<Input extends FieldValues, Output>(props: FormProps<Input, 
       {formError === null ? null : <ErrorReference error={formError.error} />}
       {children}
       <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-        {secondaryAction}
+        <div className="contents" onPointerDown={keepFieldFocus}>
+          {secondaryAction}
+        </div>
         <Button
           type="submit"
           disabled={form.formState.isSubmitting}

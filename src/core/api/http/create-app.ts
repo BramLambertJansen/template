@@ -108,16 +108,36 @@ async function readRawInput(c: Context, method: string): Promise<RawInput> {
   return { kind: 'body', text: await c.req.text() };
 }
 
-function parseInput(raw: RawInput, params: Record<string, string>): unknown {
-  if (raw.kind === 'query') return { ...raw.value, ...params };
+// PostgreSQL rejects NUL in text and jsonb. Keep nesting off the call stack.
+function rejectNul(input: object): void {
+  const pending: unknown[] = [input];
+  while (pending.length > 0) {
+    const value = pending.pop();
+    if (typeof value === 'string' && value.includes('\0')) throw new AppError('VALIDATION');
+    if (typeof value !== 'object' || value === null) continue;
+    for (const [key, child] of Object.entries(value)) {
+      if (key.includes('\0')) throw new AppError('VALIDATION');
+      pending.push(child);
+    }
+  }
+}
+
+function parseBody(text: string): object {
   let body: unknown;
   try {
-    body = raw.text === '' ? {} : JSON.parse(raw.text);
+    body = text === '' ? {} : JSON.parse(text);
   } catch {
     throw new AppError('VALIDATION');
   }
   if (typeof body !== 'object' || body === null || Array.isArray(body)) throw new AppError('VALIDATION');
-  return { ...body, ...params };
+  return body;
+}
+
+function parseInput(raw: RawInput, params: Record<string, string>): unknown {
+  const input = raw.kind === 'query' ? raw.value : parseBody(raw.text);
+  rejectNul(input);
+  rejectNul(params);
+  return { ...input, ...params };
 }
 
 // Step 1 of every route: the session (UNAUTHENTICATED without one), with the set-cookie lines and the userId in the

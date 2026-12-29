@@ -38,6 +38,30 @@ function show(onSubmit: (values: { email: string }) => Promise<unknown>) {
   return { input: screen.getByLabelText('Address'), button: screen.getByRole('button') };
 }
 
+test('pressing the secondary action keeps the focus in the field, only for the main mouse button', () => {
+  function WithCancel() {
+    const form = useZodForm(schema, { email: '' });
+    return (
+      <Form
+        form={form}
+        onSubmit={() => Promise.resolve()}
+        submitLabel="Save"
+        secondaryAction={<button type="button">Cancel</button>}
+      >
+        <input aria-label="Name" />
+      </Form>
+    );
+  }
+  render(<WithCancel />);
+  const cancel = screen.getByRole('button', { name: 'Cancel' });
+  // fireEvent answers false when the default action, here the focus change, was prevented. Nothing has the focus yet.
+  expect(fireEvent.pointerDown(cancel, { button: 0 })).toBe(true);
+  screen.getByLabelText('Name').focus();
+  expect(fireEvent.pointerDown(cancel, { button: 0 })).toBe(false);
+  expect(fireEvent.pointerDown(cancel, { button: 2 })).toBe(true);
+  expect(fireEvent.pointerDown(screen.getByRole('button', { name: 'Save' }), { button: 0 })).toBe(true);
+});
+
 describe('Form and FormField', () => {
   test('label above the field; error only after leaving, linked through aria-describedby', async () => {
     const { input } = show(() => Promise.resolve());
