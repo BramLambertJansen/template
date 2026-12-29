@@ -37,7 +37,7 @@ Nothing is removed here until the owner says so; the recommendation is to keep b
       rulebook on purpose, so that an agent reads them next to the files they are about, and `check-docs` (rule 10, R-DOC-03)
       turns red when the two differ; no difference was found
 
-## Look again after the trial build (42)
+## Look again after the first real app
 
 - [ ] Candidate 19, unused skills and agents. Nothing goes now: every skill but `security-review` and `spec` dates from
       23 or 24 December 2026. In the retros since then `intake`, `deliver`, `spec`, `security-review`, `debug`, `tdd`, `council` and

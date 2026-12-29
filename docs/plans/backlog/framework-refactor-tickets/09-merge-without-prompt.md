@@ -7,7 +7,7 @@ script itself refuses what the owner must land.
 
 **Lands:** the owner (settings and a floor script)
 
-**Status:** part done (#1527: refusals and head check); the `ask` rule no longer waits for anything (37 and 40 are done) and goes in a PR of its own
+**Status:** part done (#1527: refusals and head check); the `ask` rule stays for now: on 27 December 2026 the owner chose to decide on it after 1 January 2027. It then goes in a PR of its own
 
 **Source:** P11, D2, B1, lesson #1517
 
