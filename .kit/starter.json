@@ -64,6 +64,7 @@
     "scripts/kit/main-achterstand.mjs",
     "scripts/kit/migratie-volgorde.mjs",
     "scripts/kit/migration-columns.mjs",
+    "scripts/kit/migration-ids.mjs",
     "scripts/kit/migration-safety.mjs",
     "scripts/kit/migration-statements.mjs",
     "scripts/kit/new-resource.mjs",

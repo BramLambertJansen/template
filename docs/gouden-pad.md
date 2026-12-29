@@ -291,6 +291,7 @@ layout component is invisible to it and it reports that as an error; give the ro
    in that file; a registration or an existing policy alone proves no successful operation. For protected
    domain policy, record both a deletable and a protected row; the delete filter must select both.
 3. **Generate the schema**: `pnpm db:generate` (snapshot, `src/core/api/db/schema.ts` and `src/api/db/schema.ts`); new id column → `db/ids.json`.
+   Before pushing, run `pnpm check:migrations` to catch a missing entry for a new table’s UUID `id` without a database.
    Without a database here: [the three files from the CI log](operations/agent-doorloop.md#migratie-in-de-cloud).
 4. **Permission** and **error code**: `src/shared/permissions.ts`, `src/shared/errors.ts`, text in `src/web/copy/errors.ts` (in the language of the app, `APP_LANGUAGE` in `src/shared/app.ts`).
    The permissions of accounts are in the kit table (`src/core/shared/permissions.ts`).
