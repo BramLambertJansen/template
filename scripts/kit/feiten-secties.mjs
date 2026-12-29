@@ -14,7 +14,7 @@ import {
   perMap,
   specsOverview,
 } from './feiten-tekst.mjs';
-import { readTokens, tokensText } from '../tokens.mjs';
+import { jsonForm, readTokens, tokensText } from '../tokens.mjs';
 
 /** @typedef {import('../../rails/hooks/lib/ac-dekking.mjs').Boom} Boom */
 /** @typedef {import('../../rails/hooks/lib/ac-dekking.mjs').Coverage} Coverage */
@@ -166,7 +166,7 @@ function statusColumn({ stand, owner, built, living }, raw) {
 }
 
 /**
- * The specs of one directory with their derived state (ADR 0104): `{ spec, status, stand, gebouwd, levend }`, `gebouwd`
+ * The specs of one directory with their derived state (ADR 0104): `{ spec, status, stand, built, living }`, `built`
  * and `living` as counts. The tree comes from `reader.boom` (lazy); a reader without a tree gives every spec an empty
  * `gebouwd`.
  * @param {Reader} reader @param {string} [map]
@@ -347,7 +347,7 @@ export const codeSections = {
   tokens: () => {
     const groups = readTokens();
     return {
-      json: groups,
+      json: jsonForm(groups),
       heading: `klasse · standaard (licht) · donker · app (${THEME}) · bron; onbekend = not in semantic.css`,
       content: tokensText(groups),
     };

@@ -86,7 +86,7 @@ describe('importing by the ratchet', () => {
   });
 });
 
-// CHANGED (english-conversion-rulebook/AC-7): doc-refs is a strict channel: listed in `strict`, never in `checks`
+// CHANGED (english-conversion-rulebook/AC-7, AC text holds): doc-refs is a strict channel: listed in `strict`, never in `checks`
 // (a baseline channel), so it can never be put in .kit/baseline.json.
 describe('english-conversion-rulebook/AC-7: doc-refs is a strict channel of the ratchet', () => {
   test('english-conversion-rulebook/AC-7: the modules list has doc-refs under strikt and not under checks', async () => {

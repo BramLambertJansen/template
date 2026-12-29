@@ -375,6 +375,20 @@ export function judge({ pins, sources, now }) {
   };
 }
 
+/** What `--json` prints; the field names are fixed in the spec toolchain-bewaking. @param {Verdict} verdict */
+function jsonForm({ backlog, nextMajor }) {
+  return JSON.stringify({
+    achterstand: backlog.map(({ tool, pinned, permitted, since, days }) => ({
+      tool,
+      gepind: pinned,
+      toegestaan: permitted,
+      sinds: since,
+      dagen: days,
+    })),
+    volgendeMajor: nextMajor.map(({ tool, major, reason }) => ({ tool, major, reden: reason })),
+  });
+}
+
 /** The messages, one line each: first backlog, then the next major. @param {Verdict} verdict @returns {string[]} */
 export function messages({ backlog, nextMajor }) {
   return [
@@ -526,7 +540,7 @@ export async function run({ args, env, fetch, now, read }) {
     const pins = readPins(read);
     const verdict = judge({ pins, sources: await fetchSources(fetch, pins), now });
     const result = report(verdict, pins);
-    const text = json ? JSON.stringify(verdict) : result.text;
+    const text = json ? jsonForm(verdict) : result.text;
     if (github === null) return { code: result.code, text };
     const line = await writeIssue(messages(verdict), dayOf(now), github).catch((/** @type {unknown} */ error) => {
       throw new ToolchainError(json ? notice(error) : `${result.text}\n${notice(error)}`);

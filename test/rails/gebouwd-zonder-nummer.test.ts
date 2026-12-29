@@ -323,9 +323,9 @@ describe('gebouwd-zonder-nummer/AC-12: check:docs is green without the spec gebo
   // English form too; the Dutch form is no longer expected in any row.
   const EN_FORM = /^- \*\*[^*]+\*\* — Withdrawn by ADR 0095\b.* Was: /;
   const LAPSED: [spec: string, ac: string, form: RegExp][] = [
-    ['docs/template/specs/specarchief-en-bouwvorm.md', 'specarchief-en-bouwvorm/AC-9', EN_FORM], // CHANGED (english-conversion-docs/AC-14)
-    ['docs/template/specs/specarchief-en-bouwvorm.md', 'specarchief-en-bouwvorm/AC-10', EN_FORM], // CHANGED (english-conversion-docs/AC-14)
-    ['docs/template/specs/template-repo.md', 'template-repo/AC-5', EN_FORM], // CHANGED (english-conversion-docs/AC-15)
+    ['docs/template/specs/specarchief-en-bouwvorm.md', 'specarchief-en-bouwvorm/AC-9', EN_FORM], // CHANGED (english-conversion-docs/AC-14, AC text holds)
+    ['docs/template/specs/specarchief-en-bouwvorm.md', 'specarchief-en-bouwvorm/AC-10', EN_FORM], // CHANGED (english-conversion-docs/AC-14, AC text holds)
+    ['docs/template/specs/template-repo.md', 'template-repo/AC-5', EN_FORM], // CHANGED (english-conversion-docs/AC-15, AC text holds)
   ];
 
   test('gebouwd-zonder-nummer/AC-12: docs/template/specs/gebouwd-na-merge.md does not exist', () => {
@@ -337,7 +337,7 @@ describe('gebouwd-zonder-nummer/AC-12: check:docs is green without the spec gebo
       .split('\n')
       .find((text) => text.startsWith(`- **${ac}** `));
     expect(line, `${ac} in ${spec}`).toBeDefined();
-    expect(line).toMatch(form); // CHANGED (english-conversion-docs/AC-15)
+    expect(line).toMatch(form); // CHANGED (english-conversion-docs/AC-15, AC text holds)
   });
 
   // CHANGED (english-conversion-docs/AC-15): the English form is red on the Dutch withdrawal line and on an English line

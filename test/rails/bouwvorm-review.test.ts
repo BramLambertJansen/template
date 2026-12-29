@@ -32,7 +32,7 @@ function spec(status: string, acs: string[] = [AC1], prose = 'Existing kit.'): s
   ].join('\n');
 }
 
-// CHANGED (gebouwd-zonder-nummer/AC-20, ADR 0104): `decideTransition` no longer has a result `gebouwd`; removing the
+// CHANGED (gebouwd-zonder-nummer/AC-20, AC text holds, ADR 0104): `decideTransition` no longer has a result `gebouwd`; removing the
 // marker is not build evidence but a free change (the marker does not count in the digest).
 describe('specarchief-en-bouwvorm/AC-7: removing the marker no longer gives new build evidence', () => {
   test('specarchief-en-bouwvorm/AC-7 marker gone, reference equal: vrij (no build evidence any more)', () => {

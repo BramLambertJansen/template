@@ -109,8 +109,8 @@ describe('nieuwe-app-script/AC-15: the playbook names the subcommands instead of
       for (const text of [target, playbook]) expect(section(text, gone), `${gone} is gone`).toBe('');
     // CHANGED (plan §9 candidate 14): the playbook follows the starter and has no pointer headings left.
     for (const [heading, nlHeading] of paren) {
-      expect(section(target, heading).length, `${heading} is in docs/app-naslag.md with content`).toBeGreaterThan(300); // CHANGED (english-conversion-docs/AC-22): AC-tekst klopt
-      expect(section(target, nlHeading), `${nlHeading} is no longer a heading in docs/app-naslag.md`).toBe(''); // CHANGED (english-conversion-docs/AC-22)
+      expect(section(target, heading).length, `${heading} is in docs/app-naslag.md with content`).toBeGreaterThan(300); // CHANGED (english-conversion-docs/AC-22, AC text holds): AC-tekst klopt
+      expect(section(target, nlHeading), `${nlHeading} is no longer a heading in docs/app-naslag.md`).toBe(''); // CHANGED (english-conversion-docs/AC-22, AC text holds)
       expect(section(playbook, heading), `${heading} is no longer a heading in the playbook`).toBe('');
       expect(section(playbook, nlHeading), `${nlHeading} is no longer a heading in the playbook`).toBe('');
     }

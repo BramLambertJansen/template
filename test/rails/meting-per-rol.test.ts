@@ -38,7 +38,7 @@ function measurement(dir: string, ...args: string[]) {
   const result = spawnSync(process.execPath, [path.join(root, 'scripts/kit/meting.mjs'), ...args], {
     cwd: root,
     encoding: 'utf8',
-    env: envWith(process.env, { METING_DIR: dir, METING_GH: ghEmpty, METING_GH_TIMEOUT_MS: undefined }), // GEWIJZIGD (english-conversion-expand/AC-44)
+    env: envWith(process.env, { METING_DIR: dir, METING_GH: ghEmpty, METING_GH_TIMEOUT_MS: undefined }), // GEWIJZIGD (english-conversion-expand/AC-44, AC text holds)
   });
   expect(result.status).toBe(0);
   return result.stdout;

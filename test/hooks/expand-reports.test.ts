@@ -180,7 +180,7 @@ function measurement(dir: string, ...args: string[]): string {
   const result = spawnSync('node', [path.join(REPO, 'scripts/kit/meting.mjs'), ...args], {
     cwd,
     encoding: 'utf8',
-    env: envWith(process.env, { METING_DIR: dir, ...MEASUREMENT_DIR_ENV }), // GEWIJZIGD (english-conversion-expand/AC-44)
+    env: envWith(process.env, { METING_DIR: dir, ...MEASUREMENT_DIR_ENV }), // GEWIJZIGD (english-conversion-expand/AC-44, AC text holds)
   });
   expect(result.status, result.stderr).toBe(0);
   return result.stdout;

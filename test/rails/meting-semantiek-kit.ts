@@ -35,7 +35,7 @@ export type Fixture = ReturnType<typeof fixture>;
 export function cli(f: Fixture, args: string[], storage = f.storage) {
   return spawnSync(process.execPath, [path.join(root, 'scripts/kit/meting.mjs'), ...args], {
     cwd: f.cwd,
-    env: envWith(process.env, { METING_DIR: storage, METING_GH: f.gh, METING_GH_TIMEOUT_MS: '1000' }), // GEWIJZIGD (english-conversion-expand/AC-44)
+    env: envWith(process.env, { METING_DIR: storage, METING_GH: f.gh, METING_GH_TIMEOUT_MS: '1000' }), // GEWIJZIGD (english-conversion-expand/AC-44, AC text holds)
     encoding: 'utf8',
     timeout: 2500,
   });
@@ -44,7 +44,7 @@ export function cli(f: Fixture, args: string[], storage = f.storage) {
 export function send(f: Fixture, event: Record<string, unknown>) {
   const result = spawnSync(process.execPath, [path.join(root, 'rails/hooks/meting.mjs')], {
     input: JSON.stringify({ session_id: 'sessie', cwd: f.cwd, ...event }),
-    env: envWith(process.env, { METING_DIR: f.storage, METING_GH: undefined, METING_GH_TIMEOUT_MS: undefined }), // GEWIJZIGD (english-conversion-expand/AC-44)
+    env: envWith(process.env, { METING_DIR: f.storage, METING_GH: undefined, METING_GH_TIMEOUT_MS: undefined }), // GEWIJZIGD (english-conversion-expand/AC-44, AC text holds)
     encoding: 'utf8',
     timeout: 2500,
   });

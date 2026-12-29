@@ -116,8 +116,8 @@ proves that the listed ones exist, and `check:floor` that none is dropped later.
 | The developer does not push, merge, rebase or `reset --hard` | `test/hooks/rolhek.test.ts` | `subagent: $name forbidden` |
 | A subagent uses `gh` only to read | `test/hooks/rolhek-gh-allowlist.test.ts` | `refused: %s` |
 | A subagent opens no PR, also not via the API | `test/hooks/rolhek-indirect-writes.test.ts` | `%s cannot open a PR or run the broad formatter`; `a subagent cannot reroute PR creation via the API: %s` |
-| No merge or force-push, for every role; a protected path is refused to the developer and asked of the main session | `test/hooks/rolhek-aanvalscorpus.test.ts` | `rolhek-aanvalscorpus/AC-1 base $regel: $commando` |
-| No PR label, review or commit status by the main session, developer, tester, reviewer or an unknown subagent | `test/hooks/rolhek-label.test.ts` | `compacte-kennisbasis-rails/AC-17 $rol: $command → deny`; `compacte-kennisbasis-rails/AC-17 $rol: gh pr review and API labels stay refused` |
+| No merge or force-push, for every role; a protected path is refused to the developer and asked of the main session | `test/hooks/rolhek-aanvalscorpus.test.ts` | `rolhek-aanvalscorpus/AC-1 base $line: $command` |
+| No PR label, review or commit status by the main session, developer, tester, reviewer or an unknown subagent | `test/hooks/rolhek-label.test.ts` | `compacte-kennisbasis-rails/AC-17 $role: $command → deny`; `compacte-kennisbasis-rails/AC-17 $role: gh pr review and API labels stay refused` |
 | No git config or alias by a subagent | `test/hooks/rolhek-git-config.test.ts` | `subagent refused: %s` |
 | Write rights per role (tester, architect, reviewer) | `test/hooks/rolhek-voorreview.test.ts` | `$agent writes $file → $expected` |
 | An unknown subagent does not write | `test/hooks/rolhek-onbekende-rol.test.ts` | `%s does not write in src/`; `Bash that writes is refused: %s` |
@@ -191,7 +191,7 @@ product, database or agent boundary by behaviour. Files that AC-4 or AC-5 names 
 | `review-of-risk-work` | The owner lands a changed spec status | `test/scripts/merge-specstatus.test.ts` | `agent-samenvoegen/AC-12: app, only a spec with +status: goedgekeurd gives exactly the spec reason` |
 | `agent-boundaries` | Forged owner decisions | `test/hooks/authority.test.ts` | `local approval without a trusted decision gives no evidence` |
 | `agent-boundaries` | The hooks that run come from `main` | `test/hooks/hooks-van-main.test.ts` | `2: an uncommitted change and a change committed on the branch to rails/hooks are ignored`; `A: a local refs/remotes/origin/main with other hooks does not win over the remote`; `C: %s: the loader unpacks again and runs the real version from main` |
-| `agent-boundaries` | The role gate reads its rules from the trusted base | `test/hooks/vertrouwde-basis-anker.test.ts` | `A5: a set but $naam anchor: exit 2 and no fallback to the valid gates.json in the worktree`; `A5: a forged gates.json object under the anchor: exit 2` |
+| `agent-boundaries` | The role gate reads its rules from the trusted base | `test/hooks/vertrouwde-basis-anker.test.ts` | `A5: a set but $name anchor: exit 2 and no fallback to the valid gates.json in the worktree`; `A5: a forged gates.json object under the anchor: exit 2` |
 | `agent-boundaries` | A branch cannot switch maintenance mode on | `test/hooks/rolhek-onderhoud.test.ts` | `B2: off when the key is only in the worktree gates.json (origin/main does not have it)` |
 | `agent-boundaries` | No moving of `origin/main` | `test/hooks/rolhek-vertrouwde-basis.test.ts` | `forbidden: $name` |
 | `agent-boundaries` | Also not through the environment | `test/hooks/rolhek-vertrouwde-basis-env.test.ts` | `forbidden for every role: $name` |
@@ -206,7 +206,7 @@ product, database or agent boundary by behaviour. Files that AC-4 or AC-5 names 
 | `agent-boundaries` | The reviewer only reads | `test/hooks/rolhek-reviewer-opties.test.ts` | `refused: %s` |
 | `agent-boundaries` | A committed migration stays closed | `test/hooks/rolhek-migratie-basis.test.ts` | `developer Edit on a migration of main after checkout --orphan: deny for a committed migration` |
 | `agent-boundaries` | The path corpus runs | `test/hooks/rolhek-padcorpus-vooraf.test.ts` | `%s` |
-| `agent-boundaries` | No verdict weaker than on `main` | `test/hooks/shell-lezer-differentieel.test.ts` | `rolhek-leerpunten/AC-1: verdict per row, wrapper and role no weaker than on origin/main: $naam` |
+| `agent-boundaries` | No verdict weaker than on `main` | `test/hooks/shell-lezer-differentieel.test.ts` | `rolhek-leerpunten/AC-1: verdict per row, wrapper and role no weaker than on origin/main: $name` |
 | `agent-boundaries` | The role gate is registered and fails closed | `test/hooks/rolhek-script.test.ts` | `forbidden: exit 2 with the reason on stderr`; `broken input: fails closed (exit 2)`; `.claude/settings.json registers the role gate for Edit, Write and Bash` |
 | `agent-boundaries` | A crash of the role gate blocks | `test/hooks/rolhek-dicht-settings.test.ts` | `rolhek-dicht/AC-1: the PreToolUse entry of the role gate has onFailure "block" on hooks[0]` |
 | `agent-boundaries` | A branch gives itself no runner permission | `test/hooks/runner-authority.test.ts` | `a local autoRunner forgery (%s) gives no permission when main is false` |
@@ -219,7 +219,7 @@ product, database or agent boundary by behaviour. Files that AC-4 or AC-5 names 
 | `agent-boundaries` | No migration on another database by an agent | `test/scripts/db-migrate.test.ts` | `production-database-guard/AC-7 a refused value never starts dbmate: $label`; `production-database-guard/AC-9 %s on another host is refused without a question` |
 | `agent-boundaries` | A branch cannot change the path table of an app | `test/hooks/app-padtabel-anker.test.ts` | `app-padtabel/AC-8: an app file only in the worktree does not count`; `app-padtabel/AC-8: a forged app object in the anchor makes the role gate fail closed (exit 2)` |
 | `agent-boundaries` | A planted `.git/commondir` does not redirect the hooks | `test/hooks/laden-commondir.test.ts` | `symlink as .git/commondir fails closed (rolhek and session-start)` |
-| `agent-boundaries` | A glob does not hide a protected path | `test/hooks/shell-glob-klasse-bash.test.ts` | `$naam: every raw word that bash matches is deny for the developer` |
+| `agent-boundaries` | A glob does not hide a protected path | `test/hooks/shell-glob-klasse-bash.test.ts` | `$name: every raw word that bash matches is deny for the developer` |
 | `agent-boundaries` | `docs/template` is closed in an app too | `test/rails/check-core-zones.test.ts` | `templateregime/AC-8 an app change outside both zones is green, and an app change in docs/template fails with the zone in the message` |
 | `agent-boundaries` | Core does not go back | `test/rails/check-core-downgrade.test.ts` | `an older trusted template merge may not roll back the installed core` |
 | `agent-boundaries` | No bypass of the trusted base of the runner through git settings | `test/scripts/runner-trusted-base-bypass.test.ts` | `1. GIT_CONFIG_COUNT with url.<nep>.insteadOf to a second remote with another main: refused`; `2. GIT_DIR to another repo with its own origin: ignored or failed closed`; `3. git replace <main> <HEAD>: the runner still sees the changed compose.yaml`; `core.sshCommand in $HOME/.gitconfig: the runner does not reach docker` |

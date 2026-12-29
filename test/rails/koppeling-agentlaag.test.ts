@@ -131,7 +131,7 @@ describe('koppeling-agentlaag/AC-10: no URL in skill, template and golden path',
     ['the section "Integration" of _template.md', section(template, 'Integration')],
     [
       'the chapter "Integration with an external service" in the golden path',
-      section(goldenPath, CHAPTER), // CHANGED (english-conversion-docs/AC-22)
+      section(goldenPath, CHAPTER), // CHANGED (english-conversion-docs/AC-22, AC text holds)
     ],
   ])('koppeling-agentlaag/AC-10: %s holds no http://, https:// or www.', (_label, text) => {
     expect(text.trim()).not.toBe('');
@@ -191,11 +191,11 @@ describe('koppeling-agentlaag/AC-11: section "Integration" in the spec template'
 });
 
 describe('koppeling-agentlaag/AC-12: chapter in the golden path', () => {
-  const chapter = section(goldenPath, CHAPTER); // CHANGED (english-conversion-docs/AC-22)
+  const chapter = section(goldenPath, CHAPTER); // CHANGED (english-conversion-docs/AC-22, AC text holds)
 
   test('koppeling-agentlaag/AC-12: ## Integration with an external service exists and names the skill', () => {
-    expect(headings(goldenPath)).toContain(CHAPTER); // CHANGED (english-conversion-docs/AC-22)
-    expect(headings(goldenPath)).not.toContain('Koppeling met een externe dienst'); // CHANGED (english-conversion-docs/AC-22)
+    expect(headings(goldenPath)).toContain(CHAPTER); // CHANGED (english-conversion-docs/AC-22, AC text holds)
+    expect(headings(goldenPath)).not.toContain('Koppeling met een externe dienst'); // CHANGED (english-conversion-docs/AC-22, AC text holds)
     expect(chapter).toContain('new-integration'); // CHANGED (build-skills, "Also affects"): the new name
   });
 

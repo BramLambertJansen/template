@@ -505,12 +505,12 @@ describe('agent-samenvoegen/AC-6 withdrawn parts', () => {
     test.each([1, 6, 7, 14])(
       'agent-samenvoegen/AC-6: templateregime/AC-%i refers to ADR 0093 as withdrawn',
       (number) => {
-        expect(block(number)).toMatch(/withdrawn[^.]{0,80}ADR 0093|ADR 0093[^.]{0,80}withdrawn/i); // CHANGED (english-conversion-docs/AC-15)
+        expect(block(number)).toMatch(/withdrawn[^.]{0,80}ADR 0093|ADR 0093[^.]{0,80}withdrawn/i); // CHANGED (english-conversion-docs/AC-15, AC text holds)
       },
     );
 
     test('agent-samenvoegen/AC-6: at templateregime/AC-7 the marking is at the part about the content check', () => {
-      expect(block(7)).toMatch(/content check[\s\S]{0,400}ADR 0093|ADR 0093[\s\S]{0,400}content check/i); // CHANGED (english-conversion-docs/AC-15)
+      expect(block(7)).toMatch(/content check[\s\S]{0,400}ADR 0093|ADR 0093[\s\S]{0,400}content check/i); // CHANGED (english-conversion-docs/AC-15, AC text holds)
     });
   });
 });
