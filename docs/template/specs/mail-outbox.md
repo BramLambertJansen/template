@@ -27,7 +27,7 @@ the latest invitation is queued, sent or failed.
 |---|---|---|---|
 | **A — database** | migration `app.mail_outbox`, `app.enqueue_mail` (client), claim/mark functions (class `job`), row in `app.retention`, column `invitation` in `app.accounts`; pgTAP | — (achtergrondtaken A to D are on `main`) | AC-1 to AC-14, AC-35, AC-36, AC-45 |
 | **B — worker and switching invitations over** | mail job in `coreJobs`, sending via `src/core/api/auth` with a visible SMTP error, `inviteUser`/`reinviteUser` and the routes enqueue; existing mail tests wait for the worker; recovery runbook | A | AC-15 to AC-28, AC-34, AC-37, AC-38, AC-46, AC-47 |
-| **C — status for the admin** | field `uitnodiging` in the list contract, text in the account list, new notice text | B | AC-29 to AC-33 |
+| **C — status for the admin** | field `invitation` in the list contract, text in the account list, new notice text | B | AC-29 to AC-33 |
 | **D — reset link by an admin via the outbox** | the reset link route enqueues `core.password_reset`, `sendResetLink` deletes the tokens before the commit, the worker sends only for an active account; new notice text; accounts/AC-16 adjusted | C | AC-39 to AC-44 |
 
 Part D follows from decision OV-14 (2026-11-29); the error code (OV-15) and the notice text (OV-16) were decided on 2026-12-01: `NOT_FOUND` and "Resetlink voor {email} staat klaar om te versturen."
@@ -199,7 +199,7 @@ to `src/core/api/db/schema.ts`.
 
 ### Part C — no migration
 
-- `accountItem` (`src/core/shared/account/contracts.ts`) gets `uitnodiging: z.enum(['wachtrij', 'verstuurd', 'mislukt']).nullable()`
+- `accountItem` (`src/core/shared/account/contracts.ts`) gets `invitation: z.enum(['queued', 'sent', 'failed']).nullable()`
   (OV-9); the list route (`src/core/api/account/accounts.ts`) reads `invitation` in the select and in `accountRow`.
 - Status column (`accountStatusText`, `src/core/web/account/accounts/account-row.tsx:11`, shown in `:44`; text `copy.accounts` in
   `src/web/copy/ui.ts:107`) and notice text (`copy.inviteDialog.sent`, `src/web/copy/ui.ts:179`, used after inviting
@@ -238,7 +238,7 @@ No new routes, permissions or error codes.
 |---|---|---|---|---|
 | POST | `/api/accounts/invite` | `accounts:invite` | unchanged | mail via the outbox; success = the row is in it (B) |
 | POST | `/api/accounts/:id/reinvite` | `accounts:invite` | unchanged (`NOT_FOUND`, `ALREADY_ACTIVE`) | old links invalid at once, mail via the outbox (B) |
-| GET | `/api/accounts` | `accounts:read` | unchanged | field `uitnodiging` per item (C) |
+| GET | `/api/accounts` | `accounts:read` | unchanged | field `invitation` per item (C) |
 | POST | `/api/accounts/:id/reset-link` | `accounts:manage` | unchanged (`NOT_FOUND`, `ACCOUNT_INVITED`, `ACCOUNT_BLOCKED`, `ACCOUNT_DEACTIVATED`, `VALIDATION`, `RATE_LIMITED`, `FORBIDDEN`, `MFA_REQUIRED`) | old links invalid at once, mail via the outbox (D) |
 
 An SMTP error no longer reaches the route: the route fails only if the transaction fails. `POST /api/accounts/:id/revoke-invitation`
@@ -273,9 +273,9 @@ n/a — no new external service; only the existing SMTP connection (`createSmtpM
 
 | State | Text |
 |---|---|
-| invited, no row (`null`) or `verstuurd` | Uitgenodigd |
-| invited, `wachtrij` | Uitgenodigd · mail in de wachtrij |
-| invited, `mislukt` | Uitgenodigd · mail mislukt |
+| invited, no row (`null`) or `sent` | Uitgenodigd |
+| invited, `queued` | Uitgenodigd · mail in de wachtrij |
+| invited, `failed` | Uitgenodigd · mail mislukt |
 | notice (`Notice`) after inviting and re-inviting; replaces "Uitnodiging verstuurd naar {email}." | Uitnodiging voor {email} staat klaar om te versturen. |
 | notice (`Notice`) after "Link sturen" (part D); replaces "Resetlink verstuurd naar {email}." | "Resetlink voor {email} staat klaar om te versturen." (OV-16) |
 
@@ -343,7 +343,7 @@ n/a — no new external service; only the existing SMTP connection (`createSmtpM
 - **outbox/AC-21** — `POST /api/accounts/:id/reinvite` invalidates the previous link at once and puts a row (or reuses a waiting one,
   AC-7); `NOT_FOUND` and `ALREADY_ACTIVE` leave no row and no audit entry. Test: `test/api/mail-outbox.int.test.ts`
 - **outbox/AC-22** — Re-inviting during sending: the worker has claimed row R and created the link; a reinvite deletes that link
-  and puts a new row R2 (R is claimed); R becomes `sent`, R2 is sent afterwards, the list first shows `wachtrij` and then `verstuurd`,
+  and puts a new row R2 (R is claimed); R becomes `sent`, R2 is sent afterwards, the list first shows `queued` and then `sent`,
   and the link from R2's mail works. Test: `test/api/mail-outbox.int.test.ts`
 - **outbox/AC-34** — Re-inviting during backoff (first attempt failed with `SMTP_ERROR`, SMTP reachable again): no second
   row is added, the existing row is sent in the very next round (not only after the backoff), and the link from that mail works. Test: `test/api/mail-outbox.int.test.ts`
@@ -377,9 +377,9 @@ n/a — no new external service; only the existing SMTP connection (`createSmtpM
 
 ### Part C — status for the admin
 
-- **outbox/AC-29** — `GET /api/accounts` returns `uitnodiging` `wachtrij`, `verstuurd` or `mislukt` for an invited account and `null` for
+- **outbox/AC-29** — `GET /api/accounts` returns `invitation` `queued`, `sent` or `failed` for an invited account and `null` for
   an active or blocked account; the response is strict (contract test). Test: `test/api/accounts.int.test.ts`
-- **outbox/AC-30** — For an invited account the account list shows verbatim the text from the text table per state; for "mislukt",
+- **outbox/AC-30** — For an invited account the account list shows verbatim the text from the text table per state; for `failed`,
   "Opnieuw uitnodigen" is in the row's action menu (as for every invited account). Test: `e2e/mail-outbox.spec.ts`
 - **outbox/AC-31** — After inviting and re-inviting the `Notice` shows "Uitnodiging voor {email} staat klaar om te versturen."; the text
   "Uitnodiging verstuurd naar" no longer appears. Test: `e2e/mail-outbox.spec.ts`
@@ -417,7 +417,7 @@ n/a — no new external service; only the existing SMTP connection (`createSmtpM
 | SMTP server refuses with a text that contains the address | `SMTP_ERROR`; the text ends up in no log at all, not even that of Better Auth (AC-38) | — |
 | Re-inviting twice while the row is waiting | second enqueue adds no row; one mail | — |
 | Re-inviting while the row is in backoff (`send_after` up to 60 min ahead) | no new row; `send_after` becomes now, the mail goes in the next round (≤ 5 s), so that "staat klaar om te versturen" is correct (AC-34) | — |
-| Re-inviting while the worker is sending that row | the current link becomes invalid, a new row is added (the claimed row does not count as waiting); the admin sees `wachtrij` until it is sent (AC-22) | — |
+| Re-inviting while the worker is sending that row | the current link becomes invalid, a new row is added (the claimed row does not count as waiting); the admin sees `queued` until it is sent (AC-22) | — |
 | Re-inviting: tokens deleted, then the route's transaction fails | the old link no longer works and there is no new row; the route returns the error, the admin re-invites (tokens are deliberately deleted before the commit, see part B) | that of the error |
 | Marking fails (database briefly gone) | lease expires, mail goes again (at-least-once) | — |
 | Account deleted or invitation revoked while a row is queued | cascade deletes the row (ADR 0051 point 11); already claimed: `sendCoreMail` returns `NOT_FOUND` or a mail with a dead link still goes, and marking returns `false` (`lease_lost`) | — |
@@ -606,7 +606,8 @@ SMTP error in the Better Auth log, AC-38, AC-25 tightened) are adjustments by th
 - **OV-8 — Texts.** The status texts and the new notice text after inviting and re-inviting ("Reuse and UX"); not chosen: a
   badge (`StatusBadge` `destructive`) for "mislukt".
 - **OV-9 — Shape of the status.** Field `uitnodiging` (`wachtrij` | `verstuurd` | `mislukt` | null) only for invited accounts; no filter
-  on this status (spec lijstpagina), not now.
+  on this status (spec lijstpagina), not now. In English since the API contract names of ticket 25: `invitation` (`queued` | `sent` |
+  `failed` | null).
 - **OV-10 — Interval of the mail job.** At 60 s (`JOBS_INTERVAL_SECONDS`) an invitation waits up to a minute, and e2e and
   integration tests wait along. Chosen: a separate interval of 5 s for `core.mail` in `limits.ts`; integration tests call `runJobsOnce()`.
 - **OV-11 — Error codes in `last_error`.** Chosen: a fixed list in core (`SMTP_ERROR`, `ALREADY_ACTIVE`, `NOT_FOUND`, `INTERNAL_ERROR`),

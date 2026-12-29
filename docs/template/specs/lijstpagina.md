@@ -31,21 +31,21 @@ cursor contract (`src/core/shared/cursor.ts`) and `Table`; first on `/admin/acco
 - **No migration** for the pattern. Search and sort on `app.accounts` run over the existing view (`security_barrier`: the filter
   `app.is_mfa_admin()` always comes before the search filter).
 - No index in this spec: an account list is small, and an index on `better_auth."user"` (e.g. `pg_trgm`) needs an extension and an ADR (OV-4).
-- Spec [accountbeheer-uitbreiding](accountbeheer-uitbreiding.md) adds status `geblokkeerd`; the status filter takes the values from the contract.
+- Spec [accountbeheer-uitbreiding](accountbeheer-uitbreiding.md) adds status `blocked`; the status filter takes the values from the contract.
 
 ## Routes and error codes
 
 | Method | Path | Permission | Error codes |
 |---|---|---|---|
-| GET | `/api/accounts?q=&rol=&status=&sort=&cursor=` → `{ items, nextCursor }` | `accounts:read` (unchanged) | `VALIDATION`, `FORBIDDEN`, `MFA_REQUIRED` |
+| GET | `/api/accounts?q=&role=&status=&sort=&cursor=` → `{ items, nextCursor }` | `accounts:read` (unchanged) | `VALIDATION`, `FORBIDDEN`, `MFA_REQUIRED` |
 
 - **Shared schema** in core: `defineListSearch({ sorts, filters, cursorKeys })` (`src/core/shared/list-search.ts`) makes one zod object with `q`
   (`trim`, 1..`MAX_SEARCH_LENGTH`, empty = gone), the filters (each a `z.enum` from the contract) and `sort` (enum, with a default). The contracts
   use it `.strict()` as input (invalid → `VALIDATION`); the web route uses it with `.catch()` per field in `validateSearch` (invalid →
   default value, no error page) and does not write default values into the URL.
-- **Accounts:** `accountsSearch = defineListSearch({ sorts: ['newest', 'oldest', 'name-asc', 'name-desc'], filters: { rol: ROLLEN, status: STATUSSEN },
+- **Accounts:** `accountsSearch = defineListSearch({ sorts: ['newest', 'oldest', 'name-asc', 'name-desc'], filters: { role: ROLLEN, status: STATUSSEN },
   cursorKeys })`, default `newest`. `q` searches case-insensitively in name and email address (`ilike`, `%`, `_` and `\` escaped). Sorting
-  `name-asc`/`name-desc` on `(lower(naam), id)`, `newest`/`oldest` on `(aangemaakt, id)`. The sort values are English (ADR 0116, glossary,
+  `name-asc`/`name-desc` on `(lower(name), id)`, `newest`/`oldest` on `(createdAt, id)`. The sort values are English (ADR 0116, glossary,
   row "sort values"); the old values `nieuwste`, `oudste`, `naam-az` and `naam-za` no longer exist, without an alias (OV-10).
 - **Cursor bound to the sorting:** the cursor is `encodeCursor([sort, …sleutel])`; `decodeCursor` with a tuple per sorting. A cursor of a
   different sorting or with a different key type gives `VALIDATION`. Search and filter values are in the query key of TanStack Query: every change
@@ -70,7 +70,7 @@ cursor contract (`src/core/shared/cursor.ts`) and `Table`; first on `/admin/acco
 - **Limit `MAX_TIMESTAMP_LENGTH` = 48** (`src/core/shared/limits.ts`): the ISO text of a `timestamptz` from Postgres (`to_json(...) #>> '{}'`) is in
   the worst case ~40 characters (6-digit year, microseconds, offset with seconds, " BC"); 48 with margin.
 - **Accounts `cursorKeys`:** `newest`/`oldest` `[MAX_TIMESTAMP_LENGTH, MAX_ID_LENGTH]`; `name-asc`/`name-desc` `[2 * MAX_NAME_LENGTH, MAX_ID_LENGTH]`,
-  because the key is `lower(naam)` and lowercasing can lengthen a character (İ → i + U+0307). Budget at most 3286 characters (`maxCursorLength([9, 200, 200])`,
+  because the key is `lower(name)` and lowercasing can lengthen a character (İ → i + U+0307). Budget at most 3286 characters (`maxCursorLength([9, 200, 200])`,
   9 is the length of `name-desc`).
   `src/core/api/account/accounts.ts` uses `accountsSearch.encodeCursor(sort, [...])`. Generator: `cursorKeys` for `nieuwste` and `oudste` with
   `[MAX_TIMESTAMP_LENGTH, MAX_ID_LENGTH]`; the route uses `__naamCamel__Search.encodeCursor`.
@@ -184,7 +184,7 @@ n/a — built before this heading was in the template; the shape follows `docs/g
 - **lijstpagina/AC-5** — Given a search without matches and sorting "Naam A–Z", then they see "Geen accounts gevonden. …" and "Filters
   wissen"; after a click the URL contains only `sort=name-asc` and the full list is shown in that sorting.
   Test: `e2e/lijstpagina.spec.ts`
-- **lijstpagina/AC-6** — Given a URL with `?sort=onzin&rol=koning`, when they open it, then they see the list with the default values and without an error message;
+- **lijstpagina/AC-6** — Given a URL with `?sort=onzin&role=koning`, when they open it, then they see the list with the default values and without an error message;
   the same values sent directly to `/api/accounts` give `VALIDATION`. Test: `e2e/lijstpagina.spec.ts`
 - **lijstpagina/AC-7** — Given a cursor that belongs to `newest`, when someone sends it to the API with `sort=name-asc`, then `VALIDATION`.
   Test: `test/api/accounts-english-sorts.int.test.ts`
@@ -296,7 +296,7 @@ n/a — built before this heading was in the template; the shape follows `docs/g
 | Account changes between two pages (e.g. renamed) | can come back on a later page (deduplicated on `id`, so visible once) or be skipped (visible after reloading) | — |
 | Fast typing | one request per 300 ms of quiet; an old response does not overwrite a new one (query key) | — |
 | `user` opens `/admin/accounts?q=x` | no access, as now | `FORBIDDEN` |
-| Name with capitals and accents | sorting on `lower(naam)` in the database collation (OV-3) | — |
+| Name with capitals and accents | sorting on `lower(name)` in the database collation (OV-3) | — |
 | Bookmark or shared URL with an old sort value (`?sort=naam-az`, before ADR 0116) | web: default sorting `newest`, no error page (as AC-6) | — |
 | Old sort value sent directly to `/api/accounts` | refused, no alias (OV-10) | `VALIDATION` |
 | Cursor from an old session, made with an old sort name | refused: the sort name in the cursor does not match `sort` (OV-10) | `VALIDATION` |
@@ -339,7 +339,7 @@ n/a — built before this heading was in the template; the shape follows `docs/g
   `test/api/accounts-sort.int.test.ts`, `e2e/lijstpagina.spec.ts`, `e2e/lijstpagina-sort.spec.ts`) and `docs/english-conversion.md` go along in one PR.
   A changelog fragment with "When updating" names old → new for an app's own callers. Outside this change: `FILE_SORTS` in
   `src/shared/contracts/files.ts`, the sortings of the generator (`scripts/kit/templates/`), of spec beheeroverzichten and of the security suite,
-  the filters `rol` and `status` and their values, and the fields of `accountItem` and `inviteInput` (follow-up item under "API contracts" in
+  the filters and the fields of `accountItem` and `inviteInput` (English since a later PR, item under "API contracts" in
   `docs/english-conversion.md`). Core tests that use `nieuwste` or `naam-az` as an arbitrary example value stay, as does the
   frozen fixture `test/scripts/fixtures/english-conversion/expand/deel-j/new-resource/src/web/copy/ui.ts.fixture`.
 - **PR split** (R-WORK-05, R-WORK-07, ADR 0080 point 4; no path is `besluit-pr` or `altijdVragen`, so no critical work):
@@ -375,7 +375,7 @@ key part derived from `cursorKeys`.
   (AC-14); `search.encodeCursor` with too few/too many parts and equal to core with the right number (AC-15); accounts declaration ≤ 3286.
 - **pgTAP:** n/a (no migration); the existing test "`app.accounts` alleen voor admin met MFA" stays green, now also with a search filter.
 - **Integration (`pnpm test:db`):** `GET /api/accounts` per filter, per sorting and with search; pagination over 3 pages without duplicate or missing
-  rows per sorting; invalid `sort`, `rol`, `status`, `q` and cursor → `VALIDATION`; `user` → `FORBIDDEN`, admin without MFA → `MFA_REQUIRED`.
+  rows per sorting; invalid `sort`, `role`, `status`, `q` and cursor → `VALIDATION`; `user` → `FORBIDDEN`, admin without MFA → `MFA_REQUIRED`.
   Order by name: exact asserts only on ASCII names; names with accents or capitals only on presence and without a duplicate row, because the
   collation differs per database (OV-3) and local is not equal to the provider.
 - **Generator:** `check:new-resource` makes a resource from the new templates and runs typecheck, lint and unit (AC-8, AC-16).

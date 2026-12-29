@@ -233,7 +233,7 @@ n/a — built before this heading was in the template; the shape follows `docs/g
 ## Also affects
 
 - `src/shared/permissions.ts`: `accounts:manage` (OV-2); error codes `OWN_ACCOUNT`, `ACCOUNT_INVITED`, `ACCOUNT_BLOCKED`, `RESET_LINK_INVALID`,
-  `INVALID_BACKUP_CODE` with texts; `RESET_LINK_TTL_SECONDS` in `src/core/shared/limits.ts`; contract `meOutput` gets `twoFactor` (AC-27); contract `accountItem.status` gets `geblokkeerd`
+  `INVALID_BACKUP_CODE` with texts; `RESET_LINK_TTL_SECONDS` in `src/core/shared/limits.ts`; contract `meOutput` gets `twoFactor` (AC-27); contract `accountItem.status` gets `blocked`
   (affects spec [lijstpagina](lijstpagina.md), filter "Status").
 - `src/core/api/auth` (options, `auth.ts`: `getSession` checks `blockedAt`; `invitations.ts`: `revoke`, `sendResetLink`), `src/core/api/account/services.ts`
   (translation of the new errors), reset mail in `src/core/api/mail/` (snapshot of the layout test), search schema of `/uitnodiging` (`soort`) and
@@ -245,7 +245,7 @@ n/a — built before this heading was in the template; the shape follows `docs/g
   The dialog of an action stays open until the user closes it, also when the status of the row changes after the refetch (otherwise the error disappears).
 - The separate button "Opnieuw uitnodigen" of an invited row (`src/core/web/account/accounts/row-actions.tsx`) becomes an item in the menu
   "Acties voor {naam}". Behaviour change in existing tests (reason in the PR, R-TEST-02): `e2e/rate-limit.spec.ts` opens the menu per attempt and
-  chooses the item "Opnieuw uitnodigen"; `src/core/web/account/accounts/account-lifecycle.test.tsx` expects for `uitgenodigd` the items
+  chooses the item "Opnieuw uitnodigen"; `src/core/web/account/accounts/account-lifecycle.test.tsx` expects for `invited` the items
   "Opnieuw uitnodigen" and "Uitnodiging intrekken". An error on re-inviting (without a dialog) stays in the `Notice` above the table (`role=alert`).
 - **Protected paths** (new ADR through `feiten.mjs`): ADR 0043 (backup codes closed, revised by ADR 0113; admin plugin rejected); ADR 0043 (allowlist; "no sessions"
   stays); framework §6 and ADR 0041 (`better_auth` closed except `auth_service`, now `update (blocked_at)` for `app_definer`); `db/tests/invarianten.sql`.

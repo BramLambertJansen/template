@@ -41,7 +41,7 @@ recovery code left gets back in through `pnpm account:recover`, without becoming
 - **Last-admin rule:** constraint trigger on `user_roles` (and on deleting the user) that fails with `LAST_ADMIN` when no admin remains;
   `pg_advisory_xact_lock` against races.
 - **`app.accounts`:** `security definer` view of `app_definer` over `better_auth."user"` + `user_roles` (id, name, email, role, status, created),
-  visible only to an admin with MFA. Status: `actief` (password set) or `uitgenodigd`.
+  visible only to an admin with MFA. Status: `active` (password set) or `invited`.
 - Roles (`app_definer`, `auth_service`) already exist (`db/init`); no new roles.
 - **`app.audit_second_factor_reset(p_user_id text) returns void`** (new migration, expand only; no table, no grant on a table):
   `security definer`, owner `app_definer`, `set search_path = ''`, `revoke all … from public` and no `grant`: `app_migrator` runs it as a
@@ -216,11 +216,11 @@ The feature itself has no migration; reverting the PR removes it.
 | POST | `/api/auth/sign-out` (Better Auth) | logged in | — |
 | GET | `/api/me` → `{ id, name, email, role, twoFactor, staySignedIn }` (`twoFactor` since spec accountbeheer-uitbreiding AC-27; `staySignedIn` since spec stay-signed-in; English names since spec eigen-account AC-15) | `me:read` (`user`, `admin`) | `UNAUTHENTICATED`, `MFA_REQUIRED` |
 | GET | `/api/accounts?cursor=` → `{ items, nextCursor }` | `accounts:read` | `FORBIDDEN`, `MFA_REQUIRED` |
-| POST | `/api/accounts/invite` `{ naam, email, rol }` | `accounts:invite` | `ALREADY_EXISTS`, `VALIDATION`, `FORBIDDEN`, `MFA_REQUIRED` |
+| POST | `/api/accounts/invite` `{ name, email, role }` | `accounts:invite` | `ALREADY_EXISTS`, `VALIDATION`, `FORBIDDEN`, `MFA_REQUIRED` |
 | POST | `/api/accounts/:id/reinvite` | `accounts:invite` | `NOT_FOUND`, `ALREADY_ACTIVE`, `FORBIDDEN`, `MFA_REQUIRED` |
 | POST | `/api/dev/login-as` `{ rol }` | only `APP_ENV=local`, otherwise 404 | `NOT_FOUND` |
 
-- **Invitation (owner decision):** `invite` creates the account right away (status `uitgenodigd`, `emailVerified` only after setting) and sends
+- **Invitation (owner decision):** `invite` creates the account right away (status `invited`, `emailVerified` only after setting) and sends
   through Better Auth a link to set the password (valid for 7 days). The public `/api/auth/request-password-reset` is closed
   (no "forgot password" in this series). Exact Better Auth configuration: ADR 0013.
   The admin fills in the name when inviting; the invitation screen asks only for the password (owner decision, 2026-10-09).
@@ -398,7 +398,7 @@ Recovery of any account with `account:recover`:
 | Unknown email address or wrong password | the same message, the same response time | `INVALID_CREDENTIALS` |
 | Too many attempts (login, TOTP) | "Te veel pogingen. Probeer het over een paar minuten opnieuw." | `RATE_LIMITED` |
 | Invitation expired, already used or unknown token | one message, no distinction | `INVITATION_INVALID` |
-| Inviting an existing account (also `uitgenodigd`) | error message; for `uitgenodigd` there is "Opnieuw uitnodigen" | `ALREADY_EXISTS` |
+| Inviting an existing account (also `invited`) | error message; for `invited` there is "Opnieuw uitnodigen" | `ALREADY_EXISTS` |
 | Re-inviting an active account | refused | `ALREADY_ACTIVE` |
 | Re-inviting | the old link expires, the new one is valid for 7 days | — |
 | Two admins invite the same address at the same time | exactly one succeeds | `ALREADY_EXISTS` |
