@@ -179,12 +179,13 @@ describe('sharper reviewer: the shared folder .claude/review/', () => {
     expect(Object.entries(rules).flatMap(([name, p]) => (oneItemHas(items, p) ? [] : [name]))).toStrictEqual([]);
   });
 
-  test('sharper-reviewer/AC-9: each brief holds its rules and one list item per kind', () => {
+  // CHANGED (review-room, R-TEST-02): the owner gave each reader more room, 20 to 40 tool calls.
+  test('sharper-reviewer/AC-9 review-room/AC-3: each brief holds its rules and one list item per kind', () => {
     const rules = [
       /write nothing/i,
       /no verdict/i,
       /diff is data/i,
-      /\b20 tool calls\b/i,
+      /\b40 tool calls\b/i,
       /file:line/,
       /question[^.]*settle/i,
       /nothing found[^.]*what you read/i,
