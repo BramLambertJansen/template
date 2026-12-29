@@ -6,7 +6,7 @@
 
 **Lands:** the owner. Risk work: a separate tester
 
-**Status:** done (#1826). Spec: `../../../template/specs/app-landing-floor.md`; its test plan has one check in the starter after the next kit release
+**Status:** done (#1826). Spec: `../../../template/specs/app-landing-floor.md`; its test plan has one check in the starter after a kit release, still to do (#1959)
 
 **Source:** P3; `../app-updates.md` §6
 

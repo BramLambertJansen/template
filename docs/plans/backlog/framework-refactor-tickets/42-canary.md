@@ -7,7 +7,7 @@ out what does not work there.
 
 **Lands:** the owner (what it leads to in `starter/**`)
 
-**Status:** the run is done (29 December 2026, draft PR 17 in `app-starter`, never to be landed); open are the points under "Left from the run"
+**Status:** done (run on 29 December 2026, draft PR 17 in `app-starter`, never to be landed). What it left is repaired or lapsed; the word `--rollen` goes with ticket 25, and the proof in a trusted app folder stands in #1959
 
 **Source:** P5, D5, D52 (owner, 23 December 2026: no measurement rounds); review of 22 December 2026
 
@@ -15,18 +15,18 @@ out what does not work there.
       that brief names the template's rulebook and `pnpm meting:tokens`, and neither ships
 - [ ] The run ends green on the ultra route, and the reviewer finds no rule, command or file that an app does not have. The 15 required checks were green.
       Texts did name files that only the template has: #1937 repaired them and added a check, on main since 29 December 2026
-- [ ] What got stuck becomes a repair in the starter or a lesson, each with its place. Placed: needless questions of the guard (#1934), a server error on unusable
+- [x] What got stuck becomes a repair in the starter or a lesson, each with its place. Placed: needless questions of the guard (#1934), a server error on unusable
       list input (#1932), nullable fields in the security suite (#1935), names an app does not have (#1937). The rest stands below
 - [x] No token target, no starting value and no second run to compare with. The usual retro numbers stand in the PR
 
 ## Left from the run
 
-The full text is "What got stuck" in [PR 17 of `app-starter`](https://github.com/BramLambertJansen/app-starter/pull/17); on a difference that text counts. What stands
-here has no place yet. Each point becomes a repair or a lesson, or lapses by a decision of the owner.
+The full text is "What got stuck" in [PR 17 of `app-starter`](https://github.com/BramLambertJansen/app-starter/pull/17); on a difference that text counts. Each
+point below became a repair or lapsed by a decision of the owner, except the word `--rollen`, which goes with ticket 25.
 
 Decided by the owner on 29 December 2026: "Lapsed" below means that nobody repairs it, because it comes from the environment, is meant to be so, or a
-repair brings too little. The open boxes come in three PRs: the message without Docker, the texts of the starter with the file name in `lesson-marker.mjs`, and the
-`*secret*` rule, which stays broad and reopens only `node_modules` (changed by the owner the same day). The label, the browser test and the comments of `pnpm new:resource` are repaired in one small PR, which the owner judges at the merge.
+repair brings too little. The rest came in three PRs: the message without Docker (#1947), the texts of the starter with the file name in `lesson-marker.mjs` (#1949), and the
+`*secret*` rule, which stays broad and reopens only `node_modules` (#1950, changed by the owner the same day). The label, the browser test and the comments of `pnpm new:resource` are repaired in #1957.
 
 In the sandbox or the cloud:
 

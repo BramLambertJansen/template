@@ -7,7 +7,7 @@ stays has a written reason, so nobody weighs it again without a new fact.
 
 **Lands:** the owner
 
-**Status:** in progress
+**Status:** done; the single cases below go with their file (#1960), unused skills are counted after the first real app (#1942)
 
 **Source:** §9 candidates 7 to 10, 18 and 19; D44 (nothing is dropped without the owner)
 
