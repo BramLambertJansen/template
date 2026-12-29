@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useEffect, useId, useRef, useState, type ChangeEvent, type ReactNode } from 'react';
+import { useEffect, useId, useRef, useState, type ChangeEvent, type PointerEvent, type ReactNode } from 'react';
 import {
   useController,
   useForm,
@@ -34,13 +34,19 @@ function codeOf(error: unknown): string | undefined {
     : undefined;
 }
 
+// Blur validation can insert error text between pointerdown and click and move the button off the pointer, so the click
+// misses. Keep the field focused until the click.
+function keepFocus(event: PointerEvent): void {
+  if (event.button === 0) event.preventDefault();
+}
+
 interface FormProps<Input extends FieldValues, Output> {
   readonly form: UseFormReturn<Input, unknown, Output>;
   readonly onSubmit: (values: Output) => Promise<unknown>;
   readonly submitLabel: string;
   // Error code from the server → field (e.g. ALREADY_EXISTS → 'email'); any other code goes above the form.
   readonly fieldForCode?: Readonly<Partial<Record<string, FieldPath<Input>>>>;
-  // Next to the submit button, e.g. "Annuleren" in a dialog.
+  // A button next to the submit button, e.g. "Annuleren" in a dialog. Pressing it leaves the focus in the field.
   readonly secondaryAction?: ReactNode;
   readonly errorSummary?: FormErrorSummaryOptions<Input>;
   readonly children: ReactNode;
@@ -87,14 +93,15 @@ export function Form<Input extends FieldValues, Output>(props: FormProps<Input, 
       {formError === null ? null : <ErrorReference error={formError.error} />}
       {children}
       <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-        {secondaryAction}
+        <div className="contents" onPointerDown={keepFocus}>
+          {secondaryAction}
+        </div>
         <Button
           type="submit"
           disabled={form.formState.isSubmitting}
           onPointerDown={(event) => {
-            // Blur validation can insert error text between pointerdown and click and move the button off the pointer.
-            // Keep the field focused until the click actually submits; the error summary then handles the error focus.
-            if (errorSummary !== undefined && event.button === 0) event.preventDefault();
+            // Only with an error summary, which then handles the error focus.
+            if (errorSummary !== undefined) keepFocus(event);
           }}
         >
           {form.formState.isSubmitting ? uiTexts.busy : submitLabel}
