@@ -1,5 +1,6 @@
 // The ID columns declared by CREATE TABLE and the table changes after which they need no entry, or one under another name.
 // In doubt a column is not reported: check:snapshot reads the real catalog, and a correct migration may never turn red.
+// Known limit: SQL in a string or a do block is not read, so a foreign key added there leaves the finding in place.
 import { upDeel } from './check-secdef.mjs';
 import {
   depths,
@@ -27,7 +28,6 @@ import { lexPostgres } from './postgres-tokens.mjs';
 const SCHEMAS = ['public', 'app'];
 /** The schema of a name without one, once the migration has changed the search path. */
 const ANY = '?';
-const PATH_SETTINGS = new Set(['search_path', 'schema', 'all']);
 
 /** @param {readonly string[] | undefined} parts @param {string} home the schema of a name without one @returns {TableName | undefined} */
 function tableName(parts, home) {
@@ -119,15 +119,22 @@ function changesOf(code, home) {
   });
 }
 
-/** @param {readonly Token[]} code @returns {boolean} from here on a name without a schema may be in any schema */
-function changesPath(code) {
-  if (!['set', 'reset'].includes(word(code[0]))) return false;
-  return code.some((_, i) => PATH_SETTINGS.has(nameAt(code, i)?.parts[0]?.toLowerCase() ?? ''));
+/**
+ * The schema of a name without one after this statement. A reset brings back the path the migration started with.
+ * @param {readonly Token[]} code
+ * @param {string} home the schema before it
+ */
+function homeAfter(code, home) {
+  const verb = word(code[0]);
+  /** @param {string} setting */
+  const names = (setting) => code.some((_, i) => nameAt(code, i)?.parts[0]?.toLowerCase() === setting);
+  if (verb === 'set' && (names('search_path') || names('schema'))) return ANY;
+  return verb === 'reset' && (names('search_path') || names('all')) ? 'public' : home;
 }
 
 /**
  * Read the ID changes in the up section, in statement order. Only explicit scalar UUID IDs without a foreign key count.
- * After a change of the search path a name without a schema creates nothing to report, and any other change to it ends
+ * While the search path is changed a name without a schema creates nothing to report, and any other change to it ends
  * what was known of a table with that name.
  * @param {string} sql
  * @returns {IdChange[]}
@@ -137,7 +144,7 @@ export function migrationIdChanges(sql) {
   if (fout !== null) return [];
   let home = 'public';
   return readStatements(tokens).flatMap(({ code }) => {
-    if (changesPath(code)) home = ANY;
+    home = homeAfter(code, home);
     return changesOf(code, home).flatMap((change) => {
       if (change.table[0] !== ANY) return [change];
       return SCHEMAS.map((schema) => ({
