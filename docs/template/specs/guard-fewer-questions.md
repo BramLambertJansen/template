@@ -61,10 +61,11 @@ No dependency, no screen, and nothing in the code that the two guards share. All
 | `cut`, `tr` | every form; they only read | none |
 | `sort` | all words on the line, and only `-b -d -f -g -i -M -h -n -R -r -V -c -C -m -u -s -z` and `-k`, `-t` with a value, also bundled and attached | every other option, among them `-o`, `--output`, `--compress-program`, `-T`, `-S`, `--files0-from` and every long one |
 | `uniq` | all words on the line, only `-c -d -D -i -u -z` and `-f`, `-s`, `-w` with a value, and at most one file; `-` and a word behind `--` count as a file | a second file, which `uniq` writes, and every other option |
-| `new:resource` | all words on the line: `pnpm new:resource <name>` or `pnpm run new:resource <name>`, with or without `--roles` or `--rollen` with a list (`a,b`, as the next word or behind `=`), with or without `--dry-run`, in any order; the same behind `node scripts/kit/new-resource.mjs` | `--roles` without a list, another option, the name behind an option, `npm` or `yarn` |
-| `test:unit` | `pnpm test:unit <words>` and `pnpm run test:unit <words>`, when `pnpm exec vitest run <words>` passes | what asks there, such as `--update` and `--config` |
+| `new:resource` | all words on the line: `pnpm new:resource <name>` or `pnpm run new:resource <name>`, with or without `--roles` or `--rollen` with a list (`a,b`, as the next word or behind `=`), with or without `--dry-run`, the name first and the options in any order; the same behind `node scripts/kit/new-resource.mjs` | `--roles` without a list, another option, the name behind an option, `npm` or `yarn` |
+| `test:unit` | `pnpm test:unit <words>` and `pnpm run test:unit <words>`, when `pnpm exec vitest run <words>` passes; for the `tester` only the first form | what asks there, such as `--update` and `--config` |
 | `prettier --write` | the next part | the next part |
 
+- **Behind `npx` and `pnpx`** all rows but the last, and `prettier --write` through `pnpx`, keep asking: such a launcher can fetch a package of that name. Behind `pnpm exec` and `mise exec` they pass.
 - **`cut`, `sort`, `uniq` and `tr`** follow the rule on secret files that every command follows (#1). A redirect behind them is judged as behind `cat`. They are no readers of `.git`: a word with a `.git` folder in it stays refused (#5). Between a list and `xargs` they stay refused (spec `starter-guard-commands`, part B).
 - **`node scripts/kit/new-resource.mjs`** passes by the name in `package.json`, as part C of that spec has it: the exception is for the name `new:resource`. A link under `scripts/` to the file of another script asks by the name of that one.
 
@@ -102,9 +103,9 @@ When 1, 2 and 3 hold, a file that Edit refuses is refused with the text of Edit:
 The `tester` may run these, with the output on screen, in `/dev/null` or in a test path, as for its test runner:
 
 - exactly `pnpm typecheck`;
-- `pnpm exec eslint <words>` and `pnpm exec prettier <words>` with `--check` among them, when `devToolReason` has nothing against the options and bash expands no word.
+- `pnpm exec eslint <words>` and `pnpm exec prettier <words>` with `--check` among them, when `devToolReason` has nothing against the options, bash expands no word and `--format` or `-f` of `eslint` holds no path (a `/`): `eslint` loads such a file.
 
-`--fix`, `--write`, `prettier` without `--check`, `pnpm run typecheck`, `npx eslint` and `mise exec -- pnpm typecheck` stay refused (#17).
+`--fix`, `--write`, `prettier` without `--check`, `pnpm run typecheck`, `pnpm run test:unit <words>`, `npx eslint` and `mise exec -- pnpm typecheck` stay refused (#17).
 
 ### On one line with a commit or push (#35)
 
@@ -155,12 +156,14 @@ Every other question and refusal keeps its text.
 - **guard-fewer-questions/AC-26** — `if [ -f a ]; then echo x; fi`, `case a in a) ls;; esac`, `{ ls; }`, `! ls`, `[[ -f a ]]`, `((i++))`, `select x in a; do echo $x; done`, `read x` and `set -e` keep asking with the texts of now. Test: `test/starter/guard-fewer-questions.test.ts`
 - **guard-fewer-questions/AC-27** (risk) — For the `reviewer`, every command of AC-21, `pnpm test:unit`, `node -v`, `cut -c1 a`, `sort a` and `pnpm new:resource customers` stay refused with #20. Test: `test/starter/guard-fewer-questions.test.ts`
 - **guard-fewer-questions/AC-28** — Given the same as in AC-23, then `pnpm test:unit && git commit -m x`, `pnpm exec vitest run a && git commit -m x` and `prettier --check a && git commit -m x` pass. Test: `test/starter/guard-hook-line.test.ts`
-- **guard-fewer-questions/AC-29** — For the `tester`, `pnpm test:unit test/a.test.ts` passes and `pnpm test:unit --update` asks. Test: `test/starter/guard-fewer-questions.test.ts`
+- **guard-fewer-questions/AC-29** — For the `tester`, `pnpm test:unit test/a.test.ts` passes, `pnpm test:unit --update` asks, and `pnpm run test:unit test/a.test.ts`, `pnpm run test:unit --update` and `./pnpm run test:unit src` stay refused (#17). Test: `test/starter/guard-fewer-questions.test.ts`
 - **guard-fewer-questions/AC-30** — `pnpm new:resource`, `pnpm new:resource customers --roles`, `pnpm new:resource customers --roles user --force`, `pnpm new:resource customers --roles $X`, `npm new:resource customers --roles user`, `echo x | xargs pnpm new:resource customers --roles` and a link `scripts/x.mjs` (example) to `scripts/kit/pr-merge.mjs` with the words `customers --roles user` do not pass. Test: `test/starter/guard-fewer-questions.test.ts`
 - **guard-fewer-questions/AC-31** — `node -v x`, `node -p 1`, `npm -v`, `pnpm -v x`, `mise`, `mise ls --json`, `mise which`, `mise which --plugin`, `mise which node bun`, `mise which $X`, `mise which gh` and `mise install` keep the verdict and texts of now. Test: `test/starter/guard-fewer-questions.test.ts`
 - **guard-fewer-questions/AC-32** (risk) — `sort .git/HEAD` stays refused (#5); `sort a > .claude/hooks/x.mjs` asks and `sort a > ../x` is refused, each with the text of `cat a > <the same>`. Test: `test/starter/guard-fewer-questions.test.ts`
 - **guard-fewer-questions/AC-33** (risk) — Given `a.ts` in the root and in `src`, then `find src -name x -execdir prettier --write a.ts \;`, the same with `-okdir`, and `find src -name x -execdir pnpm exec prettier --write a.ts \;` ask with the text of now. Test: `test/starter/guard-fewer-questions.test.ts`
 - **guard-fewer-questions/AC-34** — `sed -n 1p a.ts`, `sed -es/i/x/ a.ts`, `sed -n -e p a.ts` and `echo for f in a` pass. Test: `test/starter/guard-fewer-questions.test.ts`
+- **guard-fewer-questions/AC-35** (risk) — `npx pnpm -v`, `npx -y node --version`, `npx mise ls`, `npx mise which node`, `pnpx node -v`, `npx sort a`, `npx cut -c1 a`, `npx tr a b`, `npx uniq a`, `pnpx sort a`, `npx --no-install sort a`, `npx pnpm new:resource customers`, `npx pnpm test:unit src` and `pnpx prettier --write src/a.ts` (example) ask; `pnpm exec sort a` and `mise exec -- node -v` pass. Test: `test/starter/guard-fewer-questions.test.ts`
+- **guard-fewer-questions/AC-36** (risk) — For the `tester`, `pnpm exec eslint --format=./test/x.mjs test`, the same with `-f ./test/x.mjs` and `-f./test/x.mjs`, and `pnpm exec eslint --format=/tmp/x.mjs test` stay refused (#17); `pnpm exec eslint --format=json test/a.test.ts` passes. Test: `test/starter/guard-fewer-questions.test.ts`
 
 ## Edge cases
 
@@ -232,7 +235,7 @@ Every other question and refusal keeps its text.
 
 ## Test plan
 
-1. The tester writes AC-1 to AC-34, the fixture and the changed rows. The fixture is a copy of the list of the trial with `<root>` for the app folder; the paths in it are already shortened and it holds no name or secret. Green before and after, against a rule that is too wide: AC-3, AC-7, AC-12, AC-14, AC-18, AC-20, AC-22, AC-23, AC-26 to AC-28, AC-30, AC-31, AC-33 and AC-34. AC-6 and AC-25 are red only on their text. All others are red first.
+1. The tester writes AC-1 to AC-36, the fixture and the changed rows. The fixture is a copy of the list of the trial with `<root>` for the app folder; the paths in it are already shortened and it holds no name or secret. Green before and after, against a rule that is too wide: AC-3, AC-7, AC-12, AC-14, AC-18, AC-20, AC-22, AC-23, AC-26 to AC-28, AC-30, AC-31, AC-33 and AC-34. AC-6 and AC-25 are red only on their text. All others are red first.
 2. The generated commands of AC-8 and AC-15 run without a shell, in a fresh folder in the temp directory, with only names that stay inside it.
 3. The developer builds until green, and runs all tests that load the guard again. A row outside the table above that turns red is a stop, not a change.
 4. Two extra readers, the reviewer and the skill `security-review`.

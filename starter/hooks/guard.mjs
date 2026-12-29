@@ -33,10 +33,10 @@ import { fileURLToPath } from 'node:url';
 /** @typedef {{ deny: string[], ask: string[] }} Out */
 /** @typedef {{ root: string, cwd: string, tmp: string, migrations: () => string[], branch: () => string,
  *   cdpath?: string, unrooted?: boolean, unsureCwd?: boolean, noRepo?: boolean, line?: LineRepo | undefined, bareLine?: string, ownRoot?: () => boolean, lesson?: () => LessonEnv,
- *   hooks?: (cwd: string) => HookFiles, scripts?: () => Record<string, string> | null, mark?: Mark, fed?: boolean }} Env
+ *   hooks?: (cwd: string) => HookFiles, scripts?: () => Record<string, string> | null, mark?: Mark, fed?: boolean, fetched?: boolean, pnpx?: boolean }} Env
  *   `bareLine`: the whole line; `ownRoot`: the session stands in the root of the repository of this guard, or of a
  *   worktree of it; `scripts`: those of package.json in the root (null: it cannot be read); `mark`: of the command of the
- *   line; `fed`: a launcher under `xargs` starts this command */
+ *   line; `fed`: a launcher under `xargs` starts this command; `fetched`: `npx` or `pnpx` starts it, `pnpx`: the latter */
 /**
  * For #35, what one command of the line is: `other` when it is not on the free list, `detached` when the next one need not
  * wait for it, the `paths` it writes, and the commits and pushes it starts.
@@ -3121,7 +3121,7 @@ const TELLS = new Map([
 /** Exactly such a command: by the bare name of its program, and nothing added or filled in. @param {Cmd} cmd @param {Env} env */
 function onlyTells(cmd, env) {
   const { program, head, args } = cmd;
-  if (head !== program || isFed(cmd, env) || args.some(filledLater)) return false;
+  if (head !== program || env.fetched === true || isFed(cmd, env) || args.some(filledLater)) return false;
   // A word with a space in it would read as two.
   if (args.some((w) => /\s/.test(w.t))) return false;
   return TELLS.get(program)?.test(args.map((w) => w.t).join(' ')) === true;
@@ -3224,7 +3224,7 @@ function isResourceForm(words) {
 
 /** The two scripts by name that pass with words, or null. @param {Cmd} cmd @param {Env} env @param {{ script: string, extra: Word[] }} call @returns {Plan | null} */
 function wordsPlan(cmd, env, { script, extra }) {
-  if (cmd.program !== 'pnpm' || cmd.head !== 'pnpm' || isFed(cmd, env)) return null;
+  if (cmd.program !== 'pnpm' || cmd.head !== 'pnpm' || isFed(cmd, env) || env.fetched === true) return null;
   // Judged as `vitest run` with the same words.
   if (script === 'test:unit' && extra.length > 0)
     return { inner: [literal('vitest'), literal('run'), ...extra], notFree: true };
@@ -3302,6 +3302,8 @@ function listQuestion(cmd, env, spec) {
  * command. By the bare name, since `./sort` is a program of its own. @param {Cmd} cmd @param {Env} env
  */
 function harmlessQuestion(cmd, env) {
+  // `npx` and `pnpx` can fetch a package of that name.
+  if (env.fetched === true) return undefined;
   const p = cmd.program;
   if (cmd.head === p && FILTERS_THAT_READ.has(p)) return null;
   const spec = cmd.head === p ? READ_ONLY_FORMS.get(p) : undefined;
@@ -3335,7 +3337,8 @@ const isPlainFile = (path) => orNull(() => lstatSync(path).isFile()) === true;
  */
 function namedWrites(cmd, env) {
   const { program, head, args } = cmd;
-  if (program !== 'prettier' || head !== program || isFed(cmd, env) || env.unsureCwd === true) return null;
+  if (program !== 'prettier' || head !== program || env.pnpx === true) return null;
+  if (isFed(cmd, env) || env.unsureCwd === true) return null;
   if (args.some((w) => unreadable(w) || w.under === true)) return null;
   const dashes = args.findIndex((w) => w.t === '--');
   const front = dashes < 0 ? args : args.slice(0, dashes);
@@ -3383,7 +3386,9 @@ function checkAllowed(cmd, env, out) {
   if (LAUNCHERS.has(cmd.program)) {
     const plan = launcherPlan(cmd, env);
     // A launcher under `xargs` counts as a wrapper: what it starts gets the names.
-    const under = { ...env, fed: env.fed === true || cmd.wrappers.includes('xargs') };
+    const pnpx = env.pnpx === true || cmd.program === 'pnpx';
+    const fetched = pnpx || env.fetched === true || cmd.program === 'npx';
+    const under = { ...env, fed: isFed(cmd, env), pnpx, fetched };
     if (plan.inner !== undefined) return checkInner(plan.inner, under, out);
     if (plan.deny !== undefined) out.deny.push(plan.deny);
     if (plan.ask !== undefined) out.ask.push(`${plan.ask}: confirm`);
@@ -4728,9 +4733,17 @@ function isTestRunner(cmd) {
     (a[0] === 'exec' && a[1] === 'vitest' && a[2] === 'run') ||
     (a[0] === 'exec' && a[1] === 'playwright' && a[2] === 'test') ||
     a[0] === 'test:unit' ||
-    (a[0] === 'run' && a[1] === 'test:unit' && a.length > 2) ||
     a[0] === 'test:db'
   );
+}
+
+/** Whether `eslint` gets a path as its formatter: it loads that file. It takes no shortened option name. @param {string[]} words */
+function loadsFormatter(words) {
+  return words.some((word, i) => {
+    const attached = /^(?:--format|-f)=(.*)$/s.exec(word)?.[1];
+    const next = word === '--format' || word === '-f' ? words[i + 1] : '';
+    return /[/\\]/.test(attached ?? next ?? '');
+  });
 }
 
 /** The checks of its own files: `pnpm typecheck`, and `eslint` and `prettier --check` through `pnpm exec`. @param {Cmd} cmd */
@@ -4739,7 +4752,7 @@ function isTesterCheck({ head, args }) {
   const [first, tool = '', ...rest] = args.map((w) => w.t);
   if (first === 'typecheck') return args.length === 1;
   if (first !== 'exec' || !['eslint', 'prettier'].includes(tool)) return false;
-  if (devToolReason(tool, args.slice(2)) !== null) return false;
+  if (devToolReason(tool, args.slice(2)) !== null || (tool === 'eslint' && loadsFormatter(rest))) return false;
   const dashes = rest.indexOf('--');
   return tool === 'eslint' || rest.slice(0, dashes < 0 ? rest.length : dashes).includes('--check');
 }

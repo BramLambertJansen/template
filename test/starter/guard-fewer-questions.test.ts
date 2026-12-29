@@ -39,7 +39,7 @@ const STARTER_MANIFEST = readFileSync(path.resolve('starter/package.json'), 'utf
 const SCRIPTS = MANIFEST.parse(JSON.parse(STARTER_MANIFEST)).scripts;
 
 const FILES = [
-  ...['a', 'b', 'a.ts', 'b.ts', 'a.md', 'b.md', 'a.json', 'x.py', 'x.pl', 'init.sed', '-o'],
+  ...['a', 'b', 'x', '.github/x.yml', 'a.ts', 'b.ts', 'a.md', 'b.md', 'a.json', 'x.py', 'x.pl', 'init.sed', '-o'],
   ...['src/a.ts', 'src/b.ts', 'src/[id].ts', 'src/a.test.ts', 'src/web/x.ts', 'test/a.test.ts'],
   ...['src/web/routeTree.gen.ts', 'src/api/db/schema.ts', MIGRATION, '.git/config', '.git/HEAD', '.env', '.env.local'],
   ...['.claude/hooks/x.mjs', '.claude/settings.json', '.prettierrc', 'scripts/kit/pr-merge.mjs'],
@@ -69,6 +69,7 @@ symlinkSync(root, linked);
 symlinkSync('a.ts', path.join(root, 'link.ts'));
 symlinkSync('src', path.join(root, '.dotted'));
 symlinkSync('.claude/hooks', path.join(root, 'hooklink'));
+symlinkSync('.github', path.join(root, 'ghlink'));
 symlinkSync(away, path.join(root, 'outlink'));
 symlinkSync(path.join(root, 'src'), path.join(away, 'inlink'));
 symlinkSync('kit/pr-merge.mjs', path.join(root, 'scripts/x.mjs'));
@@ -224,6 +225,46 @@ describe('version and tools', () => {
   ])('guard-fewer-questions/AC-31: `%s` keeps its verdict', (command, expected) => {
     expect(shown(command)).toStrictEqual(expected);
   });
+
+  // `xargs` adds words to what would only tell.
+  test.each(['git ls-files | xargs node -v', 'git ls-files | xargs mise which node', 'echo x | xargs mise which node'])(
+    'guard-fewer-questions/AC-31: `%s` does not pass',
+    (command) => {
+      expect(verdictOf(judge(command))).not.toBe('pass');
+    },
+  );
+});
+
+// ---------- AC-35: npx and pnpx can fetch a package by that name ----------
+
+describe('the new harmless forms behind npx and pnpx', () => {
+  test.each([
+    'npx pnpm -v',
+    'npx -y node --version',
+    'npx mise ls',
+    'npx mise which node',
+    'pnpx node -v',
+    'npx sort a',
+    'npx cut -c1 a',
+    'npx tr a b',
+    'npx uniq a',
+    'pnpx sort a',
+    'npx --no-install sort a',
+    'npx pnpm new:resource customers',
+    'npx pnpm test:unit src',
+    'pnpx prettier --write src/a.ts',
+  ])('guard-fewer-questions/AC-35: `%s` keeps asking', (command) => {
+    const out = judge(command);
+    expect(verdictOf(out), out.deny.join('; ')).toBe('ask');
+  });
+
+  // `npx prettier --write src/a.ts` passes too: AC-11.
+  test.each(['npx prettier --write src/a.ts', 'pnpm exec sort a', 'mise exec -- node -v'])(
+    'guard-fewer-questions/AC-35: `%s` still passes',
+    (command) => {
+      expect(judge(command)).toStrictEqual(PASSES);
+    },
+  );
 });
 
 // ---------- AC-5, AC-6, AC-7, AC-32: cut, sort, uniq and tr ----------
@@ -273,6 +314,15 @@ describe('the tools that only read', () => {
     const out = judge(command);
     expect(out.deny).toStrictEqual([]);
     expect(out.ask).toContain(listText('uniq'));
+  });
+
+  test.each([
+    ['./sort a', 'sort'],
+    ['./cut -c1 a', 'cut'],
+    ['./tr a b', 'tr'],
+    ['/tmp/uniq a', 'uniq'],
+  ])('guard-fewer-questions/AC-6: `%s` is another program and keeps asking', (command, program) => {
+    expect(shown(command)).toStrictEqual(asks(unknownText(program)));
   });
 
   test.each([
@@ -339,6 +389,12 @@ describe('new:resource', () => {
     'pnpm new:resource --roles user customers',
     'echo x | xargs pnpm new:resource customers --roles',
     'node scripts/x.mjs customers --roles user',
+    'pnpm new:resource cust*',
+    // `xargs` adds words behind the name.
+    'git ls-files | xargs pnpm new:resource customers',
+    'echo x | xargs pnpm new:resource customers',
+    'echo x | xargs node scripts/kit/new-resource.mjs customers',
+    'git ls-files | xargs node scripts/kit/new-resource.mjs customers',
   ])('guard-fewer-questions/AC-30: `%s` does not pass', (command) => {
     expect(verdictOf(judge(command))).not.toBe('pass');
   });
@@ -368,6 +424,10 @@ describe('test:unit with words', () => {
     expect(shown(command)).toStrictEqual(vitest);
   });
 
+  test('guard-fewer-questions/AC-10: `git ls-files | xargs pnpm test:unit src` does not pass', () => {
+    expect(verdictOf(judge('git ls-files | xargs pnpm test:unit src'))).not.toBe('pass');
+  });
+
   test.each(['pnpm test:unit $X', 'pnpm run test:unit $X'])(
     'guard-fewer-questions/AC-10: `%s` stays refused',
     (command) => {
@@ -377,10 +437,14 @@ describe('test:unit with words', () => {
     },
   );
 
-  test.each(['pnpm test:unit test/a.test.ts', 'pnpm run test:unit test/a.test.ts'])(
-    'guard-fewer-questions/AC-29: tester: `%s` passes',
+  test('guard-fewer-questions/AC-29: tester: `pnpm test:unit test/a.test.ts` passes', () => {
+    expect(judge('pnpm test:unit test/a.test.ts', 'tester')).toStrictEqual(PASSES);
+  });
+
+  test.each(['pnpm run test:unit test/a.test.ts', 'pnpm run test:unit --update', './pnpm run test:unit src'])(
+    'guard-fewer-questions/AC-29: tester: `%s` stays refused',
     (command) => {
-      expect(judge(command, 'tester')).toStrictEqual(PASSES);
+      expect(judge(command, 'tester').deny.join('\n')).toContain('(#17)');
     },
   );
 
@@ -506,6 +570,8 @@ describe('prettier --write on a file that Edit does not change freely', () => {
     ['.prettierrc', '.prettierrc', null],
     ['.dotted/a.ts', 'a.ts', null],
     ['../away/inlink/a.ts', 'a.ts', null],
+    // A visible name that leads into `.github`: only the real path shows it.
+    ['ghlink/x.yml', 'x.yml', null],
   ])('guard-fewer-questions/AC-25: `prettier --write %s` asks', (words, named, ofEdit) => {
     const { deny, ask } = judge(`${WRITE} ${words}`);
     expect(deny).toStrictEqual([]);
@@ -580,6 +646,16 @@ describe('a change in place', () => {
     expect(judge(command).deny).toContain(inPlaceText('perl'));
   });
 
+  // guard.test.ts refuses these too, but every `sed -i` is refused now, so only the text shows that the path is seen.
+  test.each([
+    ['src/api/db/schema.ts', 'src/api/db/schema.ts is generated: run the script that makes it (#15)'],
+    [MIGRATION, `${MIGRATION} is a committed migration: never change it, make a new one (#16)`],
+  ])('guard-fewer-questions/AC-16: `sed -i s/a/b/ %s` keeps the text of that file', (file, text) => {
+    const { deny } = judge(`sed -i s/a/b/ ${file}`);
+    expect(deny).toContain(text);
+    expect(deny).toContain(inPlaceText('sed'));
+  });
+
   test('guard-fewer-questions/AC-16: tester and reviewer get (#36) next to their own refusal', () => {
     expectBoth('sed -i s/a/b/ a.ts', inPlaceText('sed'));
     expectBoth('perl -pi -e x a.ts', inPlaceText('perl'));
@@ -597,6 +673,14 @@ describe('python with its script in the command', () => {
   test.each(PYTHONS)('guard-fewer-questions/AC-17: `%s` is refused', (command) => {
     expect(judge(command).deny).toContain(PYTHON);
   });
+
+  // The here-document stands on the line of the launcher, not of the command behind it.
+  test.each([`pnpm exec python3 ${HERE}`, `mise exec -- python3 - ${HERE}`])(
+    'guard-fewer-questions/AC-17: `%s` is refused',
+    (command) => {
+      expect(judge(command).deny).toContain(PYTHON);
+    },
+  );
 
   test('guard-fewer-questions/AC-17: tester and reviewer get (#36) next to their own refusal', () => {
     expectBoth('python3 -c x', PYTHON);
@@ -706,8 +790,25 @@ describe('the checks of the tester', () => {
     'node -v',
     'sort a',
     'pnpm new:resource customers --roles user',
+    // Behind `--` the `--check` is a file name, and a bare `run test:unit` is not the runner form of the tester.
+    'pnpm exec prettier -- --check test/a.test.ts',
+    'pnpm run test:unit',
   ])('guard-fewer-questions/AC-22: tester: `%s` stays refused', (command) => {
     expect(judge(command, 'tester').deny.join('\n')).toContain('(#17)');
+  });
+
+  // eslint loads a formatter that is named by a path, so that would run a file of choice.
+  test.each([
+    'pnpm exec eslint --format=./test/x.mjs test',
+    'pnpm exec eslint -f ./test/x.mjs test',
+    'pnpm exec eslint -f./test/x.mjs test',
+    'pnpm exec eslint --format=/tmp/x.mjs test',
+  ])('guard-fewer-questions/AC-36: tester: `%s` stays refused', (command) => {
+    expect(judge(command, 'tester').deny.join('\n')).toContain('(#17)');
+  });
+
+  test('guard-fewer-questions/AC-36: tester: `pnpm exec eslint --format=json test/a.test.ts` passes', () => {
+    expect(judge('pnpm exec eslint --format=json test/a.test.ts', 'tester')).toStrictEqual(PASSES);
   });
 
   test.each([...CHECKS, 'pnpm test:unit', 'node -v', 'cut -c1 a', 'sort a', NEW])(
