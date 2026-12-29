@@ -41,6 +41,26 @@ Two layers: an earlier, compound command that also read `.env` was already refus
   folders deep, in a worktree, or made by an earlier command of the session (that last one tried with the template settings), also
   not through a link named `.env.example`; a link of that name into a folder under `denyRead` gave nothing either. `.env.example` stayed readable in the root and a worktree with `allowRead` `./**/.env.example`; with
   `./.env.example` it was hidden and `git status` showed it as changed. macOS was not tried. To repeat in a new session after landing.
+- **`secret` in the name, in an app** (measured 2026-12-29, Claude Code 2.1.358, Linux container, fake values, the settings of
+  `starter/` without hooks passed with `--settings`; the commands named no file, a script or a recursive `grep` read them). The
+  refusals on `./**/*secret*` stay; `allowRead` got `./**/node_modules/**/*secret*` (spec `claude-sandbox-werkstraat`, AC-17).
+
+  | In an assembled trial app | Before | After |
+  | --- | --- | --- |
+  | `generate_secret.js` of jose in `node_modules` | hidden | readable |
+  | `src/a-secret.ts`, and `new/b-secret.ts` in a new folder | hidden | hidden |
+  | `playwright test --list` | 0 tests (`EACCES` on jose) | 161 tests in 44 files |
+  | the unit files of `test/security` | 7 failed | 7 passed, 123 tests |
+  | the integration files of `test/security` | 8 fail on `EACCES` | that error is gone; they stop on a missing `APP_ORIGIN`, so not seen running |
+  | the Vitest token in `~/.local/share/vitest/` | readable | readable |
+  | the Vitest token in `node_modules/.vitest/` | hidden | readable |
+
+  Edges with the new entry. Readable: a file in a package folder with `secret` in its name (`client-secrets-manager/`,
+  `x/secrets/index.js`), `node_modules/x/.env.secret`, and `src/node_modules/y/my-secret.js`. Hidden: `.env` and `.env.local` in a package, in a
+  reopened folder (`node_modules/x/secrets/`) and one level deeper; everything under `src/secrets/`, also a `node_modules` there; an own
+  file that a link in `node_modules` points to. Did not work, packages stayed hidden: `allowRead` with the folder
+  (`./node_modules`), and `Read(!node_modules/**)` in `deny`. macOS was not tried. **Not proven:** the same with the entry only in the
+  `.claude/settings.json` of the app, in a folder the user has trusted; no folder counted as trusted where this was measured.
 - **Stand-in files** (measured 6 November 2026, Claude Code 2.1.318): in the sandbox the measured shielded paths were
   a read-only binding of `/dev/null` (character device 1,3 owned by `nobody`, `rdev` 259); outside the sandbox none of the then
   seventeen paths of `SANDBOX_LEEG` existed. AC-11 also covers the form of an empty file, which was not seen in the measurement of AC-11 (f).

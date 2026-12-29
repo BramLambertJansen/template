@@ -26,11 +26,11 @@ here has no place yet. Each point becomes a repair or a lesson, or lapses by a d
 
 Decided by the owner on 29 December 2026: "Lapsed" below means that nobody repairs it, because it comes from the environment, is meant to be so, or a
 repair brings too little. The open boxes come in three PRs: the message without Docker, the texts of the starter with the file name in `lesson-marker.mjs`, and the
-`*secret*` rule, per own folder as in this repository and with a test that guards new folders. Not decided yet: the two points on `pnpm new:resource`, which touch the files of ticket 25, and the calls of the architect.
+`*secret*` rule, which stays broad and reopens only `node_modules` (changed by the owner the same day). Not decided yet: the two points on `pnpm new:resource`, which touch the files of ticket 25, and the calls of the architect.
 
 In the sandbox or the cloud:
 
-- [ ] The deny rule `*secret*` in the settings of the starter also hides files of packages, so 14 of the 15 unit files of the security suite, the integration
+- [x] The deny rule `*secret*` in the settings of the starter also hides files of packages, so 14 of the 15 unit files of the security suite, the integration
       files and `playwright --list` do not load
 - [ ] `pnpm lint` stops in `scripts/kit/lesson-marker.mjs` without naming the file it could not read
 - [x] `git diff --stat` fails on `.env.example` ("unsupported file type"). Lapsed
