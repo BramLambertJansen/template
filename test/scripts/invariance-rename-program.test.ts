@@ -270,6 +270,17 @@ describe('english-conversion-identifiers/AC-40: a key in an assignment that take
       file: 'src/api/loop.ts',
       code: (key: string) => from('spans', 'let a = 0;', `for ({ ${key}: a } of spans) a += 1;`),
     },
+    {
+      what: 'a nested pattern with a default',
+      file: 'src/api/default.ts',
+      code: (key: string) =>
+        from('box', 'let a = 0;', '({', `  inner: { ${key}: a } = { van: 1, tot: 2 },`, '} = box);'),
+    },
+    {
+      what: 'a pattern in an array',
+      file: 'src/api/list.ts',
+      code: (key: string) => from('spans', 'let a = 0;', `[{ ${key}: a }] = spans;`),
+    },
   ];
   let run: CliResult = { status: null, output: '' };
 

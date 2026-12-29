@@ -146,8 +146,8 @@ function symbolsOf(node, side, checker) {
 }
 
 /**
- * Whether a key stands in an object whose type does not know it (`any`, `unknown`, a `Record`, a type parameter): it
- * then counts as its own declaration, so nothing proves it across files. A literal with an inferred type has no such type.
+ * Whether a key stands in an object whose type does not know it (`any`, `unknown`, a `Record`): it then
+ * counts as its own declaration, so nothing proves it across files. A literal with an inferred type has no such type.
  * @param {Name} node @param {ts.TypeChecker} checker
  */
 function isUnknownKey(node, checker) {
