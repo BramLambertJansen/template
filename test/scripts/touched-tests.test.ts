@@ -365,7 +365,7 @@ describe('--readers', () => {
 
     expect(run.status).toBe(0);
     expect(run.stdout).toContain('docs/x.md:\n  test/named.test.ts (names the full path)');
-    expect(run.stdout).not.toContain('sample.test.ts');
+    expect(run.stdout).toContain('  test/rails/fixtures/sample.test.ts (names the full path) [not a test]');
   });
 
   test('--readers lists a test that reads a folder with the file in it, and one that imports the file directly', () => {
@@ -435,7 +435,7 @@ describe('--readers', () => {
     expect(run.status).toBe(0);
     expect(run.stderr).toBe('');
     expect(run.stdout).toContain('test/reader.test.ts');
-    expect(run.stdout).toContain('src/b.ts:\n  No tests read this file.');
+    expect(run.stdout).toContain('src/b.ts:\n  No readers found by this scan.');
   });
 
   test('a path that does not exist, and --readers without a path, give an error and exit code 1', () => {
@@ -449,6 +449,82 @@ describe('--readers', () => {
     const empty = readers(dir);
     expect(empty.status).toBe(1);
     expect(empty.stderr).toContain('--readers requires at least one file path');
+  });
+
+  test('--readers lists a test that imports the file through a # alias, and one that only refers to it by a relative path or an alias', () => {
+    const dir = repository({
+      'package.json': '{"imports":{"#shared/*":"./src/shared/*"}}',
+      'src/shared/a.ts': 'export const a = 1;',
+      'src/shared/b.tsx': 'export const b = 1;',
+      'src/shared/no-test.ts': "export { a } from './a.ts';",
+      'src/web/alias.test.ts': "import { a } from '#shared/a.ts';",
+      'src/web/mock.test.ts': "vi.mock('#shared/a.ts', () => ({}));",
+      'src/web/other.test.ts':
+        "import { b } from '#shared/b.tsx'; import gone from '#shared/gone.ts'; vi.mock('#else/a.ts');",
+      'src/shared/url.test.ts': "readFileSync(new URL('./a.ts', import.meta.url));",
+    });
+
+    const run = readers(dir, 'src/shared/a.ts', 'src/shared/b.tsx');
+
+    expect(run.stderr).toBe('');
+    expect(run.status).toBe(0);
+    expect(run.stdout.split('\n').slice(1)).toEqual([
+      'src/shared/a.ts:',
+      '  src/shared/url.test.ts (refers to it)',
+      '  src/web/alias.test.ts (imports directly)',
+      '  src/web/mock.test.ts (refers to it)',
+      'src/shared/b.tsx:',
+      '  src/web/other.test.ts (imports directly)',
+      '',
+    ]);
+  });
+
+  test('--readers also lists a helper, a fixture, source code and a pgTAP test that name the full path, each with its mark', () => {
+    const dir = repository({
+      'docs/x.md': 'x',
+      'docs/y.md': 'docs/x.md',
+      'test/security/fixtures.ts': "readFileSync('docs/x.md');",
+      'test/scripts/fixtures/recall.json': '{"file":"docs/x.md"}',
+      'e2e/support.ts': "const file = 'docs/x.md';",
+      'db/tests/x.test.sql': '-- docs/x.md',
+      'src/a.ts': '// docs/x.md',
+    });
+
+    const run = readers(dir, 'docs/x.md', './docs/x.md');
+
+    expect(run.status).toBe(0);
+    expect(run.stdout.split('\n').slice(1)).toEqual([
+      'docs/x.md:',
+      '  db/tests/x.test.sql (names the full path) [not run here]',
+      '  e2e/support.ts (names the full path) [not a test]',
+      '  src/a.ts (names the full path) [not a test]',
+      '  test/scripts/fixtures/recall.json (names the full path) [not a test]',
+      '  test/security/fixtures.ts (names the full path) [not a test]',
+      '',
+    ]);
+  });
+
+  test('--readers says what the scan cannot find, also when it finds a reader', () => {
+    const dir = repository({ 'src/a.ts': 'export {};', 'test/a.test.ts': "import '../src/a.ts';" });
+
+    const [first] = readers(dir, 'src/a.ts').stdout.split('\n');
+
+    expect(first).toContain('Transitive imports are not followed.');
+    expect(first).toContain('A path or folder that comes from a variable, a parameter or a helper is not found.');
+  });
+
+  test('--readers refuses an absolute path, a path outside the repository and a folder', () => {
+    const dir = repository({ 'docs/x.md': 'x' });
+
+    for (const refused of [path.join(dir, 'docs/x.md'), '../x.md']) {
+      const run = readers(dir, refused);
+      expect(run.status).toBe(1);
+      expect(run.stderr).toContain(`expected a repository-relative file path: ${refused}`);
+      expect(run.stdout).toBe('');
+    }
+    const folder = readers(dir, 'docs');
+    expect(folder.status).toBe(1);
+    expect(folder.stderr).toContain('is not a regular file: docs');
   });
 
   test('without --readers the output for a changed file stays the same', async () => {
