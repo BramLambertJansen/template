@@ -3292,8 +3292,10 @@ function listQuestion(cmd, env, spec) {
   const { program, args } = cmd;
   const shown = !isFed(cmd, env) && !args.some((w) => unreadable(w) || w.under === true);
   const read = shown ? readList(args, spec) : null;
-  // A second file of `uniq` is the one it writes.
-  if (read !== null && (program !== 'uniq' || read.others.length <= 1)) return null;
+  // A second file of `uniq` is the one it writes, and some systems read an option behind the first file as one.
+  const [file, second] = read?.others ?? [];
+  const single = second === undefined && (file === undefined || file === args.at(-1));
+  if (read !== null && (program !== 'uniq' || single)) return null;
   return `${program} in this form can write a file, start a program or is not known to the guard: confirm`;
 }
 
@@ -4661,7 +4663,8 @@ function scriptNameRule(cmd, env) {
       .some((word) => REPO_SCRIPT.test(word) && fileOf(word, env.root) === file),
   );
   // `node` with the words of `new:resource` passes under that name; another name of the same file still asks.
-  const form = cmd.program === 'node' && cmd.head === 'node' && !isFed(cmd, env) && isResourceForm(cmd.args.slice(1));
+  const own = cmd.program === 'node' && cmd.head === 'node' && !isFed(cmd, env) && env.fetched !== true;
+  const form = own && isResourceForm(cmd.args.slice(1));
   const asks = names.find((name) => !SAFE_SCRIPT.test(name) && !(form && name === 'new:resource'));
   if (asks === undefined) return null;
   const safe = names.find((name) => SAFE_SCRIPT.test(name));

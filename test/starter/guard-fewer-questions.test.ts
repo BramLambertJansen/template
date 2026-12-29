@@ -252,6 +252,8 @@ describe('the new harmless forms behind npx and pnpx', () => {
     'npx --no-install sort a',
     'npx pnpm new:resource customers',
     'npx pnpm test:unit src',
+    'npx node scripts/kit/new-resource.mjs customers',
+    'pnpx node scripts/kit/new-resource.mjs customers --roles user',
     'pnpx prettier --write src/a.ts',
   ])('guard-fewer-questions/AC-35: `%s` keeps asking', (command) => {
     const out = judge(command);
@@ -308,7 +310,16 @@ describe('the tools that only read', () => {
   });
 
   test.each([
-    ...['uniq a b', 'uniq - b', 'uniq -c -- a b', 'uniq --count a', 'uniq -x a', 'uniq *.md'],
+    ...[
+      'uniq a b',
+      'uniq - b',
+      'uniq -c -- a b',
+      'uniq a -c',
+      'uniq a -f 1',
+      'uniq --count a',
+      'uniq -x a',
+      'uniq *.md',
+    ],
     ...['find . -name x -exec uniq {} +', 'git ls-files | xargs uniq', 'git ls-files | xargs pnpm exec uniq'],
   ])('guard-fewer-questions/AC-6: `%s` asks with the text for uniq', (command) => {
     const out = judge(command);
@@ -800,6 +811,7 @@ describe('the checks of the tester', () => {
   // eslint loads a formatter that is named by a path, so that would run a file of choice.
   test.each([
     'pnpm exec eslint --format=./test/x.mjs test',
+    'pnpm exec eslint --format ./test/x.mjs test',
     'pnpm exec eslint -f ./test/x.mjs test',
     'pnpm exec eslint -f./test/x.mjs test',
     'pnpm exec eslint --format=/tmp/x.mjs test',
