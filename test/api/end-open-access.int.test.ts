@@ -314,6 +314,21 @@ describe('the reset token counts only in the body', () => {
     expect(await s.linkExists(otherLink)).toBe(true);
   });
 
+  test('a reset token in the body that is no text: 400 INVALID_TOKEN and nothing changes', async () => {
+    const run = await openReset();
+
+    const response = await new Browser(t.app).post(`/api/auth/reset-password?token=${run.link}`, {
+      token: 5,
+      newPassword: NEW_PASSWORD,
+    });
+
+    expect(await outcome(response)).toStrictEqual([400, 'INVALID_TOKEN']);
+    expect(await s.linkExists(run.link)).toBe(true);
+    expect(await t.sessionsOf(run.userId)).toStrictEqual(run.sessions);
+    expect((await s.userRow(run.userId)).session_version).toBe(run.version);
+    await expect(t.signIn(run.email, PASSWORD)).resolves.toBeInstanceOf(Browser);
+  });
+
   // PostgreSQL cannot read a text with a NUL character: such a token is as invalid as any other wrong one.
   describe.each([
     ['without a query', false],
