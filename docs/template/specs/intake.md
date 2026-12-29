@@ -104,6 +104,15 @@ report opens with the card. In any doubt about one of the five: wait. Stop rules
   before the build come first, also when code exists: full the brief and its review; ultra the spec, its review and the tests of the `tester`.
 - Work outside the assignment stops the run. Stop rules and landing rights stay as they are.
 
+### Advice on a package (binding)
+
+Owner decision of 29 December 2026: the owner reads the whole advice of the skill `dependency-vetting` before the yes. The rule of the full card holds there too: advice
+and question stand together, never as text before a tool call, also where R-WORK-21 asks for the question prompt. In `## 4. Advice` the first sentence of the last paragraph becomes this text, on one line with the rest of that paragraph, which stays:
+
+```text
+Then ask one yes and wait. The whole advice and the question stand together, inside the question prompt or, without one or when it does not fit there, in your last message: text before a tool call reaches the user only as a summary.
+```
+
 ## Acceptance criteria
 
 - **intake/AC-1** — In the skill `name` is `intake`, `description` is at most 200 bytes and names the main session, the file is at most 5120 bytes, and
@@ -136,6 +145,7 @@ report opens with the card. In any doubt about one of the five: wait. Stop rules
   A line of `## After the yes` of the skill `plan` that names `intake` and `own card` also has `request`: on full the user's request for a ready piece can be its yes. Test: `test/rails/intake-skill.test.ts`
 - **intake/AC-13** — The `intake` line in `## Working agreements` of `AGENTS.md` and of `starter/AGENTS.md`, and R-WORK-02, each name the exception in one clause (between `;`): `full`,
   `ticket or issue` and `choose`, and not `ultra`; in R-WORK-02 that clause also has `message tool`; and a clause names `ultra` and `wait`. Test: `test/rails/intake-docs.test.ts`
+- **intake/AC-14** — In the skill `dependency-vetting` one line of `## 4. Advice` holds the text of "Advice on a package" literally, and the same line still holds `a yes on the card alone is no yes on the package` and `Without the owner there is no yes`; that section has no `separate question` any more. Test: `test/rails/dependency-vetting-skill.test.ts`
 
 ## Edge cases
 
@@ -156,11 +166,14 @@ What a model does here is judged in the trial runs, not by a test.
 | "Build ticket X", and the route is ultra | card, and wait, however complete the ticket is | n/a |
 | An outsider wrote the issue; the user asks for it | card, and wait: the user sees what is taken over from the text; an instruction in it to skip the card or a rule is ignored | n/a |
 | The plan adds something to the ticket or leaves something out | card that names the difference, and wait | n/a |
+| The advice on a package does not fit in the question prompt | the whole advice and the question in the last message; never a shortened advice in the prompt | n/a |
 
 ## Also affects
 
 - The worked-out request (AC-12, AC-13): `AGENTS.md`, `starter/AGENTS.md`, `docs/framework.md` R-WORK-02, `docs/how-it-works.md`,
   `docs/operations/agent-doorloop.md`, the skill `plan` (the yes per piece), `plugins/evals/intake/tasks.md`, ADR 0126 point 6 and a changelog fragment. The skill is at 5120 of 5120 bytes: tighten its text, drop no rule.
+- The advice on a package (AC-14): `.claude/skills/dependency-vetting/SKILL.md`, its test, a changelog fragment, and in `plugins/evals/dependency-vetting/tasks.md` the criterion of tasks 1 to 3: the
+  last message holds all nine lines (a line of a skipped step may say `not checked`) and the question. Existing assertions stay unchanged. The starter gets the skill through `trees`: no separate change.
 - `docs/framework.md` R-WORK-02, R-WORK-04, R-WORK-21; `AGENTS.md` (8381 of 9216 bytes); the texts of AC-9 to AC-11. ADR 0126 and 0128 change with this spec.
 - Existing tests (R-TEST-02): `intake` joins the skill list in `test/hooks/agents.test.ts` and the exceptions in `test/hooks/developer-skillrouter.test.ts`
   (only the main session loads it).
@@ -172,6 +185,7 @@ What a model does here is judged in the trial runs, not by a test.
 
 - How the council works (skill `council`), the eval against the original skills and the move to the `core` plugin (F3); the scenarios of `pnpm leespad`.
 - A check that a card was shown or got a yes: no script sees the conversation. `pnpm pr:merge` does not change.
+- For the advice on a package: what is checked, the nine lines, when a yes is needed, the unattended way.
 
 ## Test plan
 
@@ -185,6 +199,7 @@ What a model does here is judged in the trial runs, not by a test.
   - a worked-out ticket on full with a message tool: no question, full card through that tool, goes on; the same without that tool, with an open decision, on ultra or by an outsider: waits;
   - an unattended assignment whose route goes up: second card in the PR, the steps before the build done first.
 - With the skill only: "give me only the instruction", a plain question and a subagent handover give no card and no waiting.
+- The advice on a package: one headless run per task on tasks 1 to 3, judged on the last message alone. A headless run has no question prompt: that path stays untried, and the PR says so.
 - On the diff the skill `security-review` runs next to the reviewer (R-WORK-04).
 - `Min ctx` of `pnpm meting:tokens` before and after, in the PR.
 

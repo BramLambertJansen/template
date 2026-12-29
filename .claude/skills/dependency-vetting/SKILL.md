@@ -62,7 +62,7 @@ Comes along: <packages, scripts, size; for a plugin, skill, server or tool: righ
 Not checked: <what you could not see, or nothing>
 ```
 
-Then ask one yes through the question prompt (without one: a separate question) and wait. Inside a request to build this comes before the plan card, and a yes on the card alone is no yes on the package. Without the owner there is no yes, also when the assignment names the package: build the way without it, or leave that part, and open the report with the advice.
+Then ask one yes and wait. The whole advice and the question stand together, inside the question prompt or, without one or when it does not fit there, in your last message: text before a tool call reaches the user only as a summary. Inside a request to build this comes before the plan card, and a yes on the card alone is no yes on the package. Without the owner there is no yes, also when the assignment names the package: build the way without it, or leave that part, and open the report with the advice.
 
 ## After the yes
 
