@@ -82,7 +82,7 @@ function focusHeadingWhenPresent(main: HTMLElement): () => void {
     if (focusVisibleHeading(main)) focused = true;
   };
   // From the first Tab or press after that, the user decides where the focus is: a focus lost later (Tab past the last
-  // control, a pressed button that disappears) no longer goes back to the h1.
+  // control, a pressed button that disappears) no longer goes back to the h1. A touch that only scrolls counts as a press.
   const handleUserMove = (event: Event) => {
     if (focused && !(event instanceof KeyboardEvent && event.key !== 'Tab')) stop();
   };
