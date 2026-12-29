@@ -208,7 +208,7 @@ async function requestChange(browser: Browser, newEmail: string): Promise<Respon
 }
 
 async function confirm(browser: Browser, token: string): Promise<Response> {
-  return t.call(browser, 'POST /api/me/email/bevestigen', { token });
+  return t.call(browser, 'POST /api/me/email/confirm', { token });
 }
 
 // Link 1 of a new email change, with the account and the new address.
@@ -263,14 +263,14 @@ describe('email link: a link works once', () => {
     expect(await countMails(nieuw, SUBJECT_NEW)).toBe(1);
   });
 
-  test('inloggat-dichten/AC-7: two confirmations at the same time: one { stap: oud }, the other 409, and one mail 2', async () => {
+  test('inloggat-dichten/AC-7: two confirmations at the same time: one { step: old }, the other 409, and one mail 2', async () => {
     const { browser, nieuw, token } = await firstLink();
 
     const responses = await Promise.all([confirm(browser, token), confirm(browser, token)]);
     const bodies = await Promise.all(responses.map(json));
 
     expect(responses.map((response) => response.status).sort((a, b) => a - b)).toStrictEqual([200, 409]);
-    expect(bodies).toContainEqual({ stap: 'oud' });
+    expect(bodies).toContainEqual({ step: 'old' });
     expect(bodies).toContainEqual(expect.objectContaining({ code: 'EMAIL_LINK_INVALID' }));
     expect(await countMails(nieuw, SUBJECT_NEW)).toBe(1);
   });
@@ -285,7 +285,7 @@ describe('email link: a link works once', () => {
     expect(await claimed(userId, token)).toBe(false);
     expect(await claimed(intruder.userId, token)).toBe(false);
     const mine = await confirm(browser, token);
-    expect([mine.status, await json(mine)]).toStrictEqual([200, { stap: 'oud' }]);
+    expect([mine.status, await json(mine)]).toStrictEqual([200, { step: 'old' }]);
     await waitForMail(nieuw, SUBJECT_NEW);
   });
 
@@ -307,7 +307,7 @@ describe('email link: a link works once', () => {
       expect([name, await claimed(userId, forged)]).toStrictEqual([name, false]);
     }
     const real = await confirm(browser, token);
-    expect([real.status, await json(real)]).toStrictEqual([200, { stap: 'oud' }]);
+    expect([real.status, await json(real)]).toStrictEqual([200, { step: 'old' }]);
   });
 
   test('inloggat-dichten/AC-15: a truncated link: 409 without a claim, afterwards the full link works', async () => {
@@ -318,7 +318,7 @@ describe('email link: a link works once', () => {
     expect([truncated.status, await json(truncated)]).toMatchObject([409, { code: 'EMAIL_LINK_INVALID' }]);
     expect(await claimed(userId, token)).toBe(false);
     const full = await confirm(browser, token);
-    expect([full.status, await json(full)]).toStrictEqual([200, { stap: 'oud' }]);
+    expect([full.status, await json(full)]).toStrictEqual([200, { step: 'old' }]);
     expect(await claimed(userId, token)).toBe(true);
     await waitForMail(nieuw, SUBJECT_NEW);
   });

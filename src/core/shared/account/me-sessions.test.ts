@@ -36,10 +36,18 @@ describe('confirmEmailContract', () => {
     expect(confirmEmailContract.input.safeParse({ token: 'a', newEmail: 'x@y.test' }).success).toBe(false);
   });
 
-  test('the output stap is "oud" or "nieuw"', () => {
-    expect(confirmEmailContract.output.safeParse({ stap: 'oud' }).success).toBe(true);
-    expect(confirmEmailContract.output.safeParse({ stap: 'nieuw' }).success).toBe(true);
-    expect(confirmEmailContract.output.safeParse({ stap: 'two' }).success).toBe(false);
+  test('eigen-account/AC-52: the output is exactly step "old" or "new", never the Dutch key or values', () => {
+    expect(confirmEmailContract.output.safeParse({ step: 'old' }).success).toBe(true);
+    expect(confirmEmailContract.output.safeParse({ step: 'new' }).success).toBe(true);
+    for (const refused of [
+      { stap: 'old' },
+      { step: 'oud' },
+      { step: 'nieuw' },
+      { step: 'old', stap: 'old' },
+      { step: 'two' },
+    ]) {
+      expect(confirmEmailContract.output.safeParse(refused).success, JSON.stringify(refused)).toBe(false);
+    }
   });
 });
 

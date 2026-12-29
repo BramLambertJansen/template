@@ -1,4 +1,4 @@
-import { QueryClientProvider } from '@tanstack/react-query';
+import { type QueryClient, QueryClientProvider, QueryObserver } from '@tanstack/react-query';
 import {
   createMemoryHistory,
   createRootRouteWithContext,
@@ -86,8 +86,24 @@ function show(address: string, { paths: own = {}, reply = () => answer(404, {}),
       </AccountProvider>
     </ErrorTextsProvider>,
   );
-  return { router, server, account };
+  return { router, server, account, queryClient };
 }
+
+// A query that is on screen elsewhere: an invalidation of its key (or a prefix of it) fetches it again.
+function watch(queryClient: QueryClient, queryKey: readonly string[]) {
+  const queryFn = vi.fn(() => Promise.resolve(null));
+  new QueryObserver(queryClient, { queryKey, queryFn }).subscribe(() => undefined);
+  return queryFn;
+}
+
+async function pressConfirm(): Promise<HTMLButtonElement> {
+  const name = accountTexts.account.confirmEmail.submit;
+  const button = await screen.findByRole<HTMLButtonElement>('button', { name });
+  fireEvent.click(button);
+  return button;
+}
+
+const { oldDone, newDone, toAccount } = accountTexts.account.confirmEmail;
 
 async function showsInvalidLink(): Promise<void> {
   await waitFor(() => {
@@ -114,7 +130,7 @@ describe('email confirmation screen', () => {
   test('account-module/AC-66: with another account path the link after step 2 points to that path', async () => {
     const { server } = show('?token=abc', {
       paths: { account: '/profiel' },
-      reply: () => answer(200, { stap: 'nieuw' }),
+      reply: () => answer(200, { step: 'new' }),
     });
 
     const button = await screen.findByRole('button', { name: accountTexts.account.confirmEmail.submit });
@@ -123,7 +139,7 @@ describe('email confirmation screen', () => {
     const link = await screen.findByRole('link', { name: accountTexts.account.confirmEmail.toAccount });
     expect(link.getAttribute('href')).toBe('/profiel');
     const [input, init] = server.mock.calls[0] ?? [];
-    expect(String(input)).toContain('/api/me/email/bevestigen');
+    expect(String(input)).toContain('/api/me/email/confirm');
     expect(typeof init?.body === 'string' ? JSON.parse(init.body) : null).toStrictEqual({ token: 'abc' });
   });
 
@@ -150,5 +166,53 @@ describe('email confirmation screen', () => {
     await screen.findByRole('button', { name: accountTexts.account.confirmEmail.submit });
     expect(router.state.location.pathname).toBe('/profiel/e-mail');
     expect(Reflect.get(router.state.location.search, 'token')).toBe('abc');
+  });
+
+  test('eigen-account/AC-53: { step: old } shows the text after step 1, not that of step 2, and no button', async () => {
+    show('?token=abc', { reply: () => answer(200, { step: 'old' }) });
+
+    await pressConfirm();
+
+    expect(await screen.findByText(oldDone)).toBeTruthy();
+    expect(screen.queryByText(newDone)).toBeNull();
+    expect(screen.queryByRole('button')).toBeNull();
+  });
+
+  test('eigen-account/AC-54: { step: new } shows the text after step 2 with the account link and refetches me and accounts', async () => {
+    const { queryClient } = show('?token=abc', { reply: () => answer(200, { step: 'new' }) });
+    const me = watch(queryClient, ['me']);
+    const accounts = watch(queryClient, ['accounts', 'list']);
+    await waitFor(() => {
+      expect(queryClient.isFetching()).toBe(0);
+    });
+    expect([me.mock.calls.length, accounts.mock.calls.length]).toStrictEqual([1, 1]);
+
+    await pressConfirm();
+
+    expect(await screen.findByText(newDone)).toBeTruthy();
+    expect(screen.getByRole('link', { name: toAccount }).getAttribute('href')).toBe('/account');
+    await waitFor(() => {
+      expect([me.mock.calls.length, accounts.mock.calls.length]).toStrictEqual([2, 2]);
+    });
+  });
+
+  // A guard: a tab of before an update meets an API without its path. The link is not used up, so trying again works.
+  test('eigen-account/AC-56: 404 NOT_FOUND shows its text as an alert and the button sends the same token again', async () => {
+    const { server } = show('?token=abc', { reply: () => answer(404, { code: 'NOT_FOUND', requestId: 'r1' }) });
+
+    const button = await pressConfirm();
+
+    expect((await screen.findByRole('alert')).textContent).toBe(coreErrorTexts.NOT_FOUND);
+    expect(screen.queryByText(oldDone)).toBeNull();
+    expect(screen.queryByText(newDone)).toBeNull();
+    await waitFor(() => {
+      expect(button.disabled).toBe(false);
+    });
+    fireEvent.click(button);
+    await waitFor(() => {
+      expect(server).toHaveBeenCalledTimes(2);
+    });
+    const bodies = server.mock.calls.map(([, init]) => init?.body);
+    expect(bodies).toStrictEqual(['{"token":"abc"}', '{"token":"abc"}']);
   });
 });

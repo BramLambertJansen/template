@@ -251,7 +251,7 @@ describe('every read fails', () => {
   });
 });
 
-const confirm = (browser: Browser, token: string) => t.call(browser, 'POST /api/me/email/bevestigen', { token });
+const confirm = (browser: Browser, token: string) => t.call(browser, 'POST /api/me/email/confirm', { token });
 
 async function requestedChange() {
   const account = await t.account('user');

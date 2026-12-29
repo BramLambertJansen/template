@@ -68,7 +68,7 @@ interface Options {
   readonly path?: string;
   readonly me?: { name: string; email: string } | null;
   readonly sessions?: readonly Session[];
-  // Response to POST /api/auth/change-email and /api/me/email/bevestigen; succeeds by default.
+  // Response to POST /api/auth/change-email and /api/me/email/confirm; succeeds by default.
   readonly changeEmail?: { status: number; body: unknown };
   readonly confirm?: { status: number; body: unknown };
   // Response to DELETE /api/me/sessions/:id; succeeds by default.
@@ -83,7 +83,7 @@ function show({
   path = accountPaths.account,
   me = { name: 'Anna de Vries', email: 'anna@example.test' },
   changeEmail = { status: 200, body: { status: true } },
-  confirm = { status: 200, body: { stap: 'oud' } },
+  confirm = { status: 200, body: { step: 'old' } },
   ...options
 }: Options = {}) {
   const calls: Call[] = [];
@@ -95,7 +95,7 @@ function show({
     calls.push({ method, url, body });
     if (me === null) return reply(401, { code: 'UNAUTHENTICATED' });
     if (url.endsWith('/api/auth/change-email')) return reply(changeEmail.status, changeEmail.body);
-    if (url === '/api/me/email/bevestigen') return reply(confirm.status, confirm.body);
+    if (url === '/api/me/email/confirm') return reply(confirm.status, confirm.body);
     if (url === '/api/me/sessions/revoke-others') {
       sessions = sessions.filter((session) => session.current);
       return reply(200, null);
@@ -315,24 +315,24 @@ describe('/email-bevestigen', () => {
 
     expect(await screen.findByRole('heading', { level: 1, name: confirmEmail.title })).toBeTruthy();
     expect(screen.getByRole('button', { name: confirmEmail.submit })).toBeTruthy();
-    expect(calls.some((call) => call.url.includes('bevestigen'))).toBe(false);
+    expect(calls.some((call) => call.url.includes('/me/email/'))).toBe(false);
   });
 
-  test('step 1: POST /api/me/email/bevestigen with the token and the text about the new link', async () => {
+  test('step 1: POST /api/me/email/confirm with the token and the text about the new link', async () => {
     const { calls } = show({
       path: `${accountPaths.emailConfirm}?token=abc`,
-      confirm: { status: 200, body: { stap: 'oud' } },
+      confirm: { status: 200, body: { step: 'old' } },
     });
 
     fireEvent.click(await screen.findByRole('button', { name: confirmEmail.submit }));
 
     expect(await screen.findByText(confirmEmail.oldDone)).toBeTruthy();
-    expect(calls).toContainEqual({ method: 'POST', url: '/api/me/email/bevestigen', body: { token: 'abc' } });
+    expect(calls).toContainEqual({ method: 'POST', url: '/api/me/email/confirm', body: { token: 'abc' } });
     expect(screen.queryByRole('link', { name: confirmEmail.toAccount })).toBeNull();
   });
 
   test('AC-8: step 2: "Your email address has been changed." with the link "Go to My account"', async () => {
-    show({ path: `${accountPaths.emailConfirm}?token=abc`, confirm: { status: 200, body: { stap: 'nieuw' } } });
+    show({ path: `${accountPaths.emailConfirm}?token=abc`, confirm: { status: 200, body: { step: 'new' } } });
 
     fireEvent.click(await screen.findByRole('button', { name: confirmEmail.submit }));
 
@@ -341,7 +341,7 @@ describe('/email-bevestigen', () => {
   });
 
   test('text-link/AC-7: "Go to My account" is a TextLink: underlined, href /account', async () => {
-    show({ path: `${accountPaths.emailConfirm}?token=abc`, confirm: { status: 200, body: { stap: 'nieuw' } } });
+    show({ path: `${accountPaths.emailConfirm}?token=abc`, confirm: { status: 200, body: { step: 'new' } } });
 
     fireEvent.click(await screen.findByRole('button', { name: confirmEmail.submit }));
 
@@ -365,6 +365,6 @@ describe('/email-bevestigen', () => {
     const { calls } = show({ path: accountPaths.emailConfirm });
 
     expect((await screen.findByRole('alert')).textContent).toBe(errorTexts.EMAIL_LINK_INVALID);
-    expect(calls.some((call) => call.url.includes('bevestigen'))).toBe(false);
+    expect(calls.some((call) => call.url.includes('/me/email/'))).toBe(false);
   });
 });

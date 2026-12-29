@@ -137,13 +137,13 @@ describe('seed and dev-login with a role of the app (AC-15)', () => {
         seedAccounts: { ...seedAccounts, planner: { email: 'never-seeded-roles@template.test', name: 'Never' } },
       }),
     });
-    const response = await new Browser(unseeded).post('/api/dev/login-as', { rol: 'planner' });
+    const response = await new Browser(unseeded).post('/api/dev/login-as', { role: 'planner' });
 
     expect([response.status, await response.json()]).toMatchObject([500, { code: 'INTERNAL_ERROR' }]);
   });
 
   test('rollenregister/AC-15: an unknown role is 400 VALIDATION', async () => {
-    const response = await new Browser(devApp).post('/api/dev/login-as', { rol: 'boss' });
+    const response = await new Browser(devApp).post('/api/dev/login-as', { role: 'boss' });
 
     expect([response.status, await response.json()]).toMatchObject([400, { code: 'VALIDATION' }]);
   });
@@ -165,7 +165,7 @@ describe('seed and dev-login with a role of the app (AC-15)', () => {
 
       for (const role of ['planner', 'eigenaar', 'toezicht'] as const) {
         const browser = new Browser(devApp);
-        const response = await browser.post('/api/dev/login-as', { rol: role });
+        const response = await browser.post('/api/dev/login-as', { role });
         const cookie = [...browser.cookies].map(([name, value]) => `${name}=${value}`).join('; ');
         const { session } = await gateway.getSession(new Headers({ cookie }));
         seen.push(`${String(response.status)} ${role} ${session?.sessionStrength ?? '-'}`);

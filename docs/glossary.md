@@ -146,6 +146,8 @@ confirms them with the merge. A term that is still open when its phase starts go
 | account list and invitation fields `naam`, `rol`, `aangemaakt`, `laatstIngelogd`, `gedeactiveerd`, `geblokkeerd`, `uitnodiging` | `name`, `role`, `createdAt`, `lastLoginAt`, `deactivated`, `blocked`, `invitation` |
 | account status `actief`, `uitgenodigd`, `geblokkeerd`, `gedeactiveerd` | `active`, `invited`, `blocked`, `deactivated` |
 | invitation status `wachtrij`, `verstuurd`, `mislukt` | `queued`, `sent`, `failed` |
+| email confirmation path `/me/email/bevestigen`, field `stap`, values `oud`, `nieuw` | `/me/email/confirm`, `step`, `old`, `new` |
+| dev login field `rol` | `role` |
 | sort values `nieuwste`, `oudste`, `naam-az`, `naam-za` | `newest`, `oldest`, `name-asc`, `name-desc` |
 | generated list item field `aangemaakt` | `createdAt` |
 | test comment `GEWIJZIGD` / `AC-tekst klopt` | `CHANGED` / `AC text holds` |

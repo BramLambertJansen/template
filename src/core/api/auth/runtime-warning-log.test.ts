@@ -166,7 +166,7 @@ test.each([
   const sendMail = vi.fn<SendMail>(deliver);
   const { confirm, verifyEmail, endOpenAccess } = confirmationFixture(sendMail);
 
-  await expect(confirm()).resolves.toBe('nieuw');
+  await expect(confirm()).resolves.toBe('new');
   expect(verifyEmail).toHaveBeenCalledBefore(endOpenAccess);
   expect(endOpenAccess).toHaveBeenCalledExactlyOnceWith('u1', 'current');
   expect(endOpenAccess).toHaveBeenCalledBefore(sendMail);
@@ -180,7 +180,7 @@ test.each([
 test('veilige-runtime-logging/AC-4: a throwing warning writer does not change confirmation', async () => {
   captureWarnings(throwFromWriter);
 
-  await expect(confirmationFixture(rejectedDelivery).confirm()).resolves.toBe('nieuw');
+  await expect(confirmationFixture(rejectedDelivery).confirm()).resolves.toBe('new');
 });
 
 test('veilige-runtime-logging/AC-4: confirmation does not await the warning writer and handles its rejection', async () => {
@@ -190,7 +190,7 @@ test('veilige-runtime-logging/AC-4: confirmation does not await the warning writ
   const confirmation = confirmationFixture(rejectedDelivery).confirm();
 
   try {
-    expect(await Promise.race([confirmation, setImmediate()])).toBe('nieuw');
+    expect(await Promise.race([confirmation, setImmediate()])).toBe('new');
     expect(then.mock.calls.some(([, onRejected]) => typeof onRejected === 'function')).toBe(true);
     write.reject(new Error('writer unavailable'));
   } finally {

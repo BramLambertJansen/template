@@ -26,7 +26,7 @@ const MODULE_ROUTES = [
   'GET /api/me/sessions',
   'DELETE /api/me/sessions/:id',
   'POST /api/me/sessions/revoke-others',
-  'POST /api/me/email/bevestigen',
+  'POST /api/me/email/confirm',
   'GET /api/me/export',
 ];
 

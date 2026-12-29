@@ -450,15 +450,17 @@ are English; Dutch ships as the second set (`*.nl.ts`), picked with `APP_LANGUAG
 - [x] The account list and the invitation in `src/core/shared/account/contracts.ts` (one PR, no alias): the fields of
       `accountItem` and `inviteInput`, the filter `role`, the status and invitation values,
       `test/api/accounts-english-fields.int.test.ts`.
+- [x] The email confirmation and the dev login (one PR, no alias): `/me/email/confirm` with `step: old|new` and
+      `/api/dev/login-as { role }`, spec eigen-account AC-50 to AC-56 and accountbeheer AC-61 to AC-63,
+      `test/api/me-english-confirm.int.test.ts`.
 - [x] The sort of the file list and of every list that `new:resource` makes (one PR, no alias): `newest|oldest`, and the
       generated item field `createdAt`, `test/api/files-english-sort.int.test.ts`.
-- [ ] The remaining Dutch contract names, out of scope for the items above (owner, 2026-12-06): `stap: oud|nieuw` and the
-      path `/me/email/bevestigen` in `me.ts`; the `exportOutput` keys `formaat`/`gemaakt` in `me.ts` and the fields `naam`,
-      `grootte`, `aangemaakt` of the exporter `bestanden` in `src/api/privacy.ts`; `exportKern` in `me.ts`, owned by this
-      track: its keys follow `app.export_me()`, which neither ADR 0117 nor the Database spec covers, so that PR needs a
-      migration and its own spec decision; the dev route `/api/dev/login-as { rol }` (`src/core/api/http/create-app.ts`).
-      Glossary rows first. The unbuilt spec beheeroverzichten still has Dutch output fields and filter values (`tijd`,
-      `actie`, `doeltype`, `toestand` and more): that spec needs English names before its build.
+- [ ] The remaining Dutch contract names, out of scope for the items above (owner, 2026-12-06): the `exportOutput` keys
+      `formaat`/`gemaakt` in `me.ts` and the fields `naam`, `grootte`, `aangemaakt` of the exporter `bestanden` in
+      `src/api/privacy.ts`; `exportKern` in `me.ts`, owned by this track: its keys follow `app.export_me()`, which neither
+      ADR 0117 nor the Database spec covers, so that PR needs a migration and its own spec decision. Glossary rows first.
+      The unbuilt spec beheeroverzichten still has Dutch output fields and filter values (`tijd`, `actie`, `doeltype`,
+      `toestand` and more): that spec needs English names before its build.
 
 ### Database
 

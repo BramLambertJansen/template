@@ -71,9 +71,9 @@ export function useChangeEmail() {
 export function useConfirmEmail() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (token: string) => api.call('POST /me/email/bevestigen', { token }),
-    onSuccess: async ({ stap }) => {
-      if (stap === 'nieuw') {
+    mutationFn: (token: string) => api.call('POST /me/email/confirm', { token }),
+    onSuccess: async ({ step }) => {
+      if (step === 'new') {
         await queryClient.invalidateQueries({ queryKey: accountKeys.me });
         await queryClient.invalidateQueries({ queryKey: ['accounts'] });
       }

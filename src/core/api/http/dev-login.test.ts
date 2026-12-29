@@ -1,4 +1,4 @@
-import { describe, expect, test } from 'vitest';
+import { describe, expect, test, vi } from 'vitest';
 import { createApp, type DevLogin } from './create-app.ts';
 import { parseErrorBody } from './error-body.test-helper.ts';
 import { request } from './request.test-helper.ts';
@@ -18,14 +18,14 @@ function post(body: string, site = 'same-origin') {
 
 describe('/api/dev/login-as', () => {
   test('without devLogin (outside local): 404', async () => {
-    const response = await request(createApp({ appOrigin: ORIGIN }), '/api/dev/login-as', post('{"rol":"user"}'));
+    const response = await request(createApp({ appOrigin: ORIGIN }), '/api/dev/login-as', post('{"role":"user"}'));
 
     expect(response.status).toBe(404);
   });
 
-  test('with devLogin: 204 and the session cookie of the role', async () => {
+  test('accounts/AC-61: { role } gives 204 and the session cookie of the dev login, called with that role', async () => {
     const app = createApp({ appOrigin: ORIGIN, roles: baseRoles, devLogin });
-    const response = await request(app, '/api/dev/login-as', post('{"rol":"admin"}'));
+    const response = await request(app, '/api/dev/login-as', post('{"role":"admin"}'));
 
     expect(response.status).toBe(204);
     expect(response.headers.getSetCookie()).toStrictEqual([
@@ -37,17 +37,31 @@ describe('/api/dev/login-as', () => {
   test('an unknown role or an extra field: 400 VALIDATION', async () => {
     const app = createApp({ appOrigin: ORIGIN, roles: baseRoles, devLogin });
 
-    for (const body of ['{"rol":"baas"}', '{"rol":"user","x":1}', 'broken']) {
+    for (const body of ['{"role":"baas"}', '{"role":"user","x":1}', 'broken']) {
       const response = await request(app, '/api/dev/login-as', post(body));
       expect([response.status, parseErrorBody(await response.json()).code]).toStrictEqual([400, 'VALIDATION']);
     }
+  });
+
+  test('accounts/AC-62: the old key rol, alone or next to role: 400 VALIDATION, no cookie, dev login not called', async () => {
+    const spy = vi.fn(devLogin);
+    const app = createApp({ appOrigin: ORIGIN, roles: baseRoles, devLogin: spy });
+
+    for (const body of ['{"rol":"admin"}', '{"role":"admin","rol":"admin"}']) {
+      const response = await request(app, '/api/dev/login-as', post(body));
+
+      expect(response.status, body).toBe(400);
+      expect(parseErrorBody(await response.json()).code, body).toBe('VALIDATION');
+      expect(response.headers.getSetCookie(), body).toStrictEqual([]);
+    }
+    expect(spy).not.toHaveBeenCalled();
   });
 
   test('cross-site: refused by the CSRF check, like every POST', async () => {
     const response = await request(
       createApp({ appOrigin: ORIGIN, roles: baseRoles, devLogin }),
       '/api/dev/login-as',
-      post('{"rol":"user"}', 'cross-site'),
+      post('{"role":"user"}', 'cross-site'),
     );
 
     expect(response.status).toBe(403);

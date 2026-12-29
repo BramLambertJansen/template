@@ -48,7 +48,7 @@ export interface AccountServices {
       who: SessionOwner & { readonly name: string },
       token: string,
       headers: Headers,
-    ) => Promise<'oud' | 'nieuw'>;
+    ) => Promise<'old' | 'new'>;
   };
   readonly sessions: {
     // All sessions of an account, after blocking (ADR 0043); cleanup as auth_service, the guarantee is in getSession.

@@ -104,7 +104,7 @@ a failed step 1 the first link is used up (ADR 0075); the user requests the chan
 **Session cookie:** the 500 on `/change-email` has no `Set-Cookie`, for a free and for a taken address, like the other 500s of `/api/auth/*`
 (AC-23). A session can only be due for its refresh here in an app with an idle time under 2 hours, because `/change-email` asks for a session of at most 10
 minutes old. It is then extended on the server and keeps its old cookie, which stays valid until its own end; a later refresh renews it.
-On `/api/me/email/bevestigen` the cookie of a refreshed session does go out with the 500, as with every error of an own route.
+On `/api/me/email/confirm` the cookie of a refreshed session does go out with the 500, as with every error of an own route.
 
 ### Ending what was open
 
@@ -168,7 +168,7 @@ new password or factor. No automatic retry. Recovery is making the change again,
 | POST | `/api/auth/two-factor/disable` `{ password }` (Better Auth) | signed in; with TOTP `mfa` | `MFA_REQUIRED`, `INVALID_PASSWORD` (Better Auth), `RATE_LIMITED` |
 | POST | `/api/auth/reset-password` `{ token, newPassword }` (Better Auth) | anonymous, token in the body | `INVALID_TOKEN` (Better Auth; the SPA makes it `INVITATION_INVALID` or `RESET_LINK_INVALID`) |
 | POST | `/api/auth/change-email` `{ newEmail }` (Better Auth) | signed in, fresh session; with TOTP `mfa` | `VALIDATION`, `SESSION_NOT_FRESH`, `MFA_REQUIRED`, `RATE_LIMITED`, `INTERNAL_ERROR` (mail cannot be sent) |
-| POST | `/api/me/email/bevestigen` `{ token }` → `{ stap: 'oud' \| 'nieuw' }` | `me:update` | `EMAIL_LINK_INVALID`, `VALIDATION`, `INTERNAL_ERROR` (mail 2 cannot be sent) |
+| POST | `/api/me/email/confirm` `{ token }` → `{ step: 'old' \| 'new' }` (until AC-50 `/api/me/email/bevestigen` → `{ stap: 'oud' \| 'nieuw' }`) | `me:update` | `EMAIL_LINK_INVALID`, `VALIDATION`, `INTERNAL_ERROR` (mail 2 cannot be sent) |
 
 - **Name** via an own route (zod from `src/core/shared/account/contracts.ts`, limit `MAX_NAME_LENGTH`) and `ctx.services.profile.rename`
   (`internalAdapter.updateUser`), not via `/update-user`: that also accepts `image` and does not know our limits (OV-2).
@@ -181,7 +181,7 @@ new password or factor. No automatic retry. Recovery is making the change again,
   `Safari`; `Windows`, `Android`, `iOS`, `macOS`, `Linux`), never from the user agent, so the browser gets no raw user agent (R-AUTH-02).
   For `null` the web shows its own text `unknownDevice`.
 - **Email**: flow "change-email-confirmation": mail 1 to the old address, then mail 2 to the new one; after step 2 the address is changed and
-  `emailVerified` is true. The button on `/email-bevestigen` POSTs to `/api/me/email/bevestigen` (framework §6: GET links confirm with a POST);
+  `emailVerified` is true. The button on `/email-bevestigen` POSTs to `/api/me/email/confirm` (framework §6: GET links confirm with a POST);
   `ctx.services.profile.confirmEmail` calls `auth.api.verifyEmail({ query: { token }, headers })` server-side, without `callbackURL` (no
   redirect). `TOKEN_EXPIRED`, `INVALID_TOKEN`, `USER_NOT_FOUND`, `INVALID_USER` and a 23505 from `updateUserByEmail` explicitly become
   `EMAIL_LINK_INVALID` (not `ALREADY_EXISTS`). After step 2 the service ends what was open and mails the old address (OV-7).
@@ -344,6 +344,27 @@ n/a — built before this heading was in the template; the shape follows `docs/g
 - **eigen-account/AC-49** — Given a user agent with a known browser and system only after the first 512 characters, when `describeDevice` reads it,
   then it gives `null`. Test: `src/core/api/auth/user-agent.test.ts`
 
+English names of the confirmation (ADR 0116). The path and the answer change together, on purpose: a caller of before then gets a 404 before anything reads
+the link. With only a new answer it would use up the link and then not understand the result.
+
+- **eigen-account/AC-50** — Given a signed-in user who requested an email change, when they confirm the link of step 1 and then that of step 2 with
+  `POST /api/me/email/confirm`, then the answers are exactly `{ step: 'old' }` and `{ step: 'new' }`, and the address has changed after the second.
+  Test: `test/api/me-english-confirm.int.test.ts`
+- **eigen-account/AC-51** — Given an unused link of step 1, when the signed-in user sends it to the old path `/api/me/email/bevestigen`, then 404 with
+  `NOT_FOUND`, no mail to the new address, and the same link afterwards works on `/api/me/email/confirm` (hard switch, OV-10).
+  Test: `test/api/me-english-confirm.int.test.ts`
+- **eigen-account/AC-52** — The output schema of `confirmEmailContract` accepts `{ step: 'old' }` and `{ step: 'new' }`, and refuses `{ stap: 'old' }`,
+  `{ step: 'oud' }`, `{ step: 'nieuw' }` and an answer with both keys. Test: `src/core/shared/account/me-sessions.test.ts`
+- **eigen-account/AC-53** — Given `/email-bevestigen` with a token, when "Bevestigen" gets `{ step: 'old' }`, then the text after step 1 shows, the text after step 2
+  does not, and the button is gone. Test: `src/core/web/account/own-account/email-confirm-page.test.tsx`
+- **eigen-account/AC-54** — Given that page, when "Bevestigen" gets `{ step: 'new' }`, then the text after step 2 shows with the link to the account page, and
+  the queries of `me` and of the account list are fetched again. Test: `src/core/web/account/own-account/email-confirm-page.test.tsx`
+- **eigen-account/AC-55** — The links in both mails still go to the page `/email-bevestigen?token=…`, so a link from a mail sent before the update opens
+  the page and can be confirmed (OV-19). A guard: it holds today too. Test: `src/core/api/auth/mailing.test.ts`
+- **eigen-account/AC-56** — Given `/email-bevestigen` with a token, when "Bevestigen" gets 404 `NOT_FOUND`, then the text of `NOT_FOUND` shows as an alert,
+  neither done text shows, and the button is still there and sends the same token again. A guard: it holds today too.
+  Test: `src/core/web/account/own-account/email-confirm-page.test.tsx`
+
 ## Edge cases
 
 | Situation | Behaviour | Error code |
@@ -379,6 +400,9 @@ n/a — built before this heading was in the template; the shape follows `docs/g
 | Two sessions with an unknown device | two rows and buttons with the same name, as before; the times tell them apart | — |
 | A tab from before the update asks the updated API | an unknown device has an empty cell and "null" in the name of its button until a reload; ending the session works, because it goes by ID | — |
 | A new tab asks an API from before the update, for example after a rollback | the row shows the Dutch text of that API; nothing fails | — |
+| `/email-bevestigen` was opened before the update and "Bevestigen" is pressed after it | "Deze pagina of dit item bestaat niet (meer)." as an alert; the link is not used, and after a reload it works (AC-51) | `NOT_FOUND` |
+| The new page asks an API from before the update (rolling deploy or a rollback) | the same alert, the link is not used; pressing again works as soon as a new API answers | `NOT_FOUND` |
+| A mail with a link was sent before the update | the page and the token are the same, so the link works within its hour (AC-55) | — |
 | Session expires while filling in | to `/login` with a message, then back to `/account` | `UNAUTHENTICATED` |
 | An update of Better Auth adds, renames or removes an endpoint | AC-31 is red until someone puts it on a list; the update does not land unseen | — |
 | An app needs a closed endpoint (such as social login) | core is closed for an app: a template change with an ADR (R-AUTH-01) | — |
@@ -435,13 +459,28 @@ n/a — built before this heading was in the template; the shape follows `docs/g
     compares the exact value instead of a length), `user-agent-ios.test.ts` (names with a comma) and `test/api/eigen-account-deel2.int.test.ts`
     (its own schema takes `null`, the case on the device, and the text of the mail for a taken address, now whole from `mailTexts`). Tests with a made-up `device` such as `Chrome op Windows` stay as they are: to the
     web it is any text, and `src/web/account-deel2.test.tsx` passing unchanged shows that a known device needs no change in the web.
+- **English names of the confirmation (AC-50 to AC-56):** `confirmEmailContract` in `src/core/shared/account/contracts.ts`, `createConfirmEmailRoute` in
+  `src/core/api/account/own-account.ts`, the values `old` and `new` in `src/core/api/account/services.ts` and `src/core/api/auth/profile.ts`, and
+  `queries.ts` and `email-confirm-page.tsx` in `src/core/web/account/own-account/`. Ultra: a path of `src/core/api/auth`. The rename changes no check, claim,
+  mail, permission, rate limit or error code. No migration and no data step: the step comes from `requestType` in the token of Better Auth, and
+  the key of a used link (`emailLinkKey`) holds no step.
+  - `docs/english-conversion.md`, "API contracts": `stap`, the path and the dev login field move from the open box to a ticked one (these criteria and
+    accountbeheer AC-61 to AC-63); the export names stay open.
+  - Existing tests that change, names only and no assertion weaker (R-TEST-02). Path and answer: `me-sessions.test.ts` and `contracts.test.ts` in
+    `src/core/shared/account/`, `email-confirm-page.test.tsx`, `src/web/account-deel2.test.tsx`, `test/api/account-mail-failure.int.test.ts`,
+    `test/api/eigen-account-deel2.int.test.ts`, `test/auth/eenmalig.int.test.ts`, `test/auth/stay-signed-in-role.int.test.ts`. Only the path:
+    `src/core/api/account/registry.test.ts`, `src/web/email-change-mail-failure.test.tsx`, `test/api/end-open-access-harness.ts`,
+    `test/auth/session-read-failure.int.test.ts`, `test/security/resources.ts`, `test/security/app-parts-template.test.ts`, `test/scripts/facts-route-source.test.ts`. Only the value `new`:
+    `src/core/api/auth/runtime-warning-log.test.ts`. `e2e/eigen-account-deel2.spec.ts` stays as it is and proves the whole flow.
+  - Update of an app: the page and the caller are in core, so nothing for an app without its own caller. Changelog fragment with "Bij een update": the
+    old and new path and answer, and that a tab with the page open needs a reload.
 - **Session token in JSON:** `authGateway.handler` strips every `token` from JSON responses of `/api/auth/*` (spec `inloggat-dichten`, ADR 0075).
 
 ## Out of scope
 
 Profile photo (`image`), deleting the account yourself (`/delete-user` stays closed), a screen for turning TOTP on or off yourself for `user`, "forgot password",
-IP per session (OV-3), mail on a new sign-in, an automatic retry or the outbox for the mails of an email change (OV-16). The emergency command `admin:create`: spec [accountbeheer](accountbeheer.md), AC-29 to AC-43. Making `stap`, the path `/me/email/bevestigen` and the export fields English (`exportKern`,
-follows `app.export_me()`): a later item under "API contracts" in `docs/english-conversion.md` (owner, 2026-12-06).
+IP per session (OV-3), mail on a new sign-in, an automatic retry or the outbox for the mails of an email change (OV-16). The emergency command `admin:create`: spec [accountbeheer](accountbeheer.md), AC-29 to AC-43. An English path for the page `/email-bevestigen` (OV-19).
+English names for the export fields (`exportKern`, follows `app.export_me()`): a later item under "API contracts" in `docs/english-conversion.md`.
 
 ## Test plan
 
@@ -484,6 +523,9 @@ follows `app.export_me()`): a later item under "API contracts" in `docs/english-
   `account-page.test.tsx` does; they read the set, and `src/core/web/copy/account.test.ts` pins
   "Onbekend apparaat" and "Unknown device". AC-48 is a guard: the dialog already does this. No new e2e: the tests of
   AC-6 in `e2e/eigen-account-deel2.spec.ts` already compare the name in the row, the button and the dialog with each other, for any device.
+- **English names of the confirmation (AC-50 to AC-56):** a separate tester writes them first. AC-50 and AC-51 on the real stack with the links from Mailpit; AC-51
+  reads that no mail reached the new address before it uses the new path. AC-55 and AC-56 pass on the code of before. No new e2e: AC-8 and AC-11 in
+  `e2e/eigen-account-deel2.spec.ts` walk both links through the page, unchanged.
 - **E2E (`pnpm ui:check`, real stack, CSP on):** AC-1 to AC-11 (mails from Mailpit); axe at 375 and 1280 px for `/account` (also with an open
   `ConfirmDialog`) and `/email-bevestigen`. Better Auth counts per IP and path (locally one IP): `/sign-in/*`, `/change-password` and `/change-email`
   have 3 per 10 s; tests on those paths run serially, the rest signs in via the dev login (server-side, no limit), otherwise they flake.
@@ -527,3 +569,7 @@ follows `app.export_me()`): a later item under "API contracts" in `docs/english-
 - **OV-18** — What does the API send for an unknown device: `null`, an empty text or a code such as `unknown`? Recommendation: `null`. The type
   checker then points out every caller that forgets the case, and no text can be taken for a device name. No transition with both forms, as in
   OV-10. Taken in the same way.
+- **OV-19** — Does the page `/email-bevestigen` become English together with the API path? Recommendation: no, leave it out. It is no name in the API: a
+  user sees it in the address bar, links in mails already sent point to it, and an app can choose its own path through `AccountPaths`
+  (spec [account-module](account-module.md)). `/uitnodiging` and `/bestanden` are the same case, so one later decision can cover all
+  page paths, with a redirect from the old ones.

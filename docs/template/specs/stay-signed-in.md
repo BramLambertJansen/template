@@ -216,7 +216,7 @@ What happens with two kinds of sign-in in one browser:
 - **stay-signed-in/AC-24** — A user with a long session becomes an admin, is refused once on `GET /api/me`, and becomes a user again: `/me` gives 200 with `staySignedIn: true`. Test: `test/auth/stay-signed-in-role.int.test.ts`
 - **stay-signed-in/AC-25** — `GET /api/me` with a long session asks `loginRequiresMfa` no time. Test: `test/auth/stay-signed-in-role.int.test.ts`
 - **stay-signed-in/AC-26** — `POST /api/auth/change-password` with a normal session asks it no time. Test: `test/auth/stay-signed-in-role.int.test.ts`
-- **stay-signed-in/AC-27** — A user with a long session confirms both steps of a change of the e-mail address with `POST /api/me/email/bevestigen`: it succeeds, and `loginRequiresMfa` is not asked. Test: `test/auth/stay-signed-in-role.int.test.ts`
+- **stay-signed-in/AC-27** — A user with a long session confirms both steps of a change of the e-mail address with `POST /api/me/email/confirm`: it succeeds, and `loginRequiresMfa` is not asked. Test: `test/auth/stay-signed-in-role.int.test.ts`
 - **stay-signed-in/AC-28** — `loginRequiresMfa` fails on `POST /api/auth/change-password` with a long session: 500, the password did not change, and the session is still there. Test: `test/auth/stay-signed-in-role.int.test.ts`
 - **stay-signed-in/AC-29** — `authorize` with the mark and an admin role without `mfa` gives `UNAUTHENTICATED` and not `MFA_REQUIRED`; without the mark it gives `MFA_REQUIRED`. Test: `src/core/api/http/authorize-stay.test.ts`
 - **stay-signed-in/AC-30** — A partner route with that session: 401, and the partner is not called. Test: `src/core/api/http/authorize-stay.test.ts`
