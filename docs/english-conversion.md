@@ -457,7 +457,9 @@ are English; Dutch ships as the second set (`*.nl.ts`), picked with `APP_LANGUAG
       `grootte`, `aangemaakt` of the exporter `bestanden` in `src/api/privacy.ts`; `exportKern` in `me.ts`, owned by this
       track: its keys follow `app.export_me()`, which neither ADR 0117 nor the Database spec covers, so that PR needs a
       migration and its own spec decision; the dev route `/api/dev/login-as { rol }` (`src/core/api/http/create-app.ts`).
-      Glossary rows first.
+      Glossary rows first. The unbuilt spec beheeroverzichten still has Dutch output fields and filter values (`tijd`,
+      `actie`, `doeltype`, `toestand` and more): its build takes English names, the audit fields as in privacy part D
+      (`at`, `action`, `targetType`, `targetId`).
 
 ### Database
 
