@@ -3,11 +3,11 @@
 **What to build:** an agent builds one real feature in a freshly assembled starter, from request to green PR, so that the first real app does not find
 out what does not work there.
 
-**Blocked by:** 41 (done) and 62: the starter as the first real app gets it (F2)
+**Blocked by:** nothing any more; 41 and 62 are done: the starter as the first real app gets it (F2)
 
 **Lands:** the owner (what it leads to in `starter/**`)
 
-**Status:** waits for F2. No ticket of F2 waits for it
+**Status:** can start: F2 is done (62)
 
 **Source:** P5, D5, D52 (owner, 23 December 2026: no measurement rounds); review of 22 December 2026
 

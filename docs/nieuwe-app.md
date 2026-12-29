@@ -611,7 +611,8 @@ others are merged by the owner with the button on GitHub. That is a safety net, 
 Then Renovate, the bot that reports new versions:
 
 > 1. Open https://github.com/apps/renovate, klik **Install** (of **Configure**), kies **Only select repositories** en kies alleen `<owner>/<slug>`. Daarna meldt de bot updates en een nieuwe release van het framework. De PR over zo'n release merge je niet: die meldt hem alleen.
-> 2. Typ *klaar*, of zeg wat je ziet als het er anders uitziet.
+> 2. Open https://developer.mend.io/github/<owner>/<slug> en log in met GitHub. Staat er **Silent** achter "Dependency Updates (Renovate)", dan meldt de bot niets. Ga naar **Settings**, onderdeel Dependency Updates, zet **Silent mode** uit en **Automated PRs** aan, klik **Save** en start op de vorige pagina via **Actions** een run.
+> 3. Typ *klaar*, of zeg wat je ziet als het er anders uitziet.
 
 ## Phase 7 — Toolchain, git hooks and local stack
 

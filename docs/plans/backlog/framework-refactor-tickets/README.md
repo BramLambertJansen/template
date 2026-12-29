@@ -9,7 +9,7 @@ The status column gives the frontier; in a finished ticket a box may still be un
 
 Tickets 33 to 48 come from the review and the council of 22 December 2026 and are files here at the owner's request; other new
 work is filed as an issue (D37). Order now (D52): F1 and F3 are done, except 91; next are G and H. The app track runs next to it, as a guideline first when both
-need the owner: the end of F2 (62). Alongside: 45. 42 comes when F2 is done, 28 and 71 at the end of H. No ticket waits for a measurement round: there are none any more. 36 has one PR left, in early January. The tickets of F1 are files here, like those of F2 (49 to 63, design: `../app-updates.md`), so the work list
+need the owner. F2 is done, so 42 can start. Alongside: 45; 28 and 71 come at the end of H. No ticket waits for a measurement round: there are none any more. 36 has one PR left, in early January. The tickets of F1 are files here, like those of F2 (49 to 63, design: `../app-updates.md`), so the work list
 stays in one place; 71 is a file for the same reason. F3 is 74 to 91 (design and order: `../skills-plugin.md` §8); 74 to 90 are done; 91 waits for a second project.
 
 | # | Ticket | Blocked by | Step (§4) | Status |
@@ -55,7 +55,7 @@ stays in one place; 71 is a file for the same reason. F3 is 74 to 91 (design and
 | 39 | The instruments count the right thing | none | 4 | done (#1648) |
 | 40 | Gaps in the floor list | none | 5, before F2 and G | done |
 | 41 | Starter proof | none | now, app track | done (#1643) |
-| 42 | Trial build in the starter (was: canary) | 41, 62 | 7, after F2, before the first real app | waits |
+| 42 | Trial build in the starter (was: canary) | 41, 62 | 7, after F2, before the first real app | can start: 62 is done |
 | 43 | Close two holes in the guard tests | none | before 8 (G) | done |
 | 44 | Gate before the first production data | the owner decisions (build) | before production data | owner decisions open |
 | 45 | Housekeeping | none | alongside | open |
@@ -75,7 +75,7 @@ stays in one place; 71 is a file for the same reason. F3 is 74 to 91 (design and
 | 59 | `pnpm kit:update` with the proof from N to N+1 | none any more (55, 57 and 58 pieces 1 to 3 on `main`) | 7 (F2) | pieces 1 and 2 on `main` (#1830, #1831, #1849, #1852), and piece 3, the PR text and the steps for the ruleset (#1858, #1861); `db/init`, lessons and piece 4 only when first needed |
 | 60 | Notice of a new kit release | 55 | 7 (F2) | done (#1825) |
 | 61 | Lessons from an app | 17, 55, 69 | 7 (F2) | done (#1829, #1833), except a try from a local session: with the first real app |
-| 62 | One real update in a real repository | 54, 56, 59, 60, 61 | 7 (F2), before the first real app | the update is on `main` of the trial repository; left: Renovate reports the next release there |
+| 62 | One real update in a real repository | 54, 56, 59, 60, 61 | 7 (F2), before the first real app | done: the update is on `main` of the trial repository and Renovate reports the next release there |
 | 63 | Release to the starter repository | 41, 50 | 7 (F2) | done (#1735); 0.5.0 is the first release there |
 | 64 | What landing and the retro cost today | none | 7 (F1) | done |
 | 65 | The routes lite, full and ultra | none; lands after the small lite run | 7 (F1) | done |

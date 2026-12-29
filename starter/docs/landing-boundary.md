@@ -74,6 +74,7 @@ Every new clone first runs `scripts/bootstrap.sh`: toolchain, packages and the g
 5. Run `gh api repos/<owner>/<repo>/codeowners/errors` and expect an empty `errors` list; an unreplaced `@OWNER` or
    another bad line shows up here.
 6. Switch Renovate on: install the [Renovate app](https://github.com/apps/renovate) for this repository. It reports a new kit release in a PR that only names the new tag. Never land that PR: `check:kit` stays red on it, and it closes itself once the update is on `main`.
+   After installing, open `https://developer.mend.io/github/<owner>/<repo>`. When it shows **Silent** behind Dependency Updates, Renovate runs but makes no PR and no issue: turn **Silent mode** off and **Automated PRs** on under Settings, save, and start a run under **Actions**.
 
 The ruleset: no delete or force push on `main`, PR required, squash only, resolved conversations and the listed checks
 required, with zero required approvals and no code owner review. The payload has no bypass actors; see "Agent
