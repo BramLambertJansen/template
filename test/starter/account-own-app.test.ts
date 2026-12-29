@@ -66,7 +66,8 @@ describe('the tests of the account module in an assembled app with own choices',
       const own = await runAppTests(app, ['src/web/routes.test.tsx']);
 
       expect(own.status, own.output).not.toBe(0);
-      // That test reads its texts from the app, so the paths make it fail: the start of the admin and the login screen.
+      // That test reads its texts from the app, so the paths make it fail: the start of the admin, and
+      // the way to the login screen from the files page, which this app does not have.
       expect(own.output).toContain("expected '/beheer/start' to be '/admin'");
       expect(own.output).toContain('Expected: "/inloggen"');
     },

@@ -27,7 +27,7 @@ const NAMED_SUBJECT: Readonly<Record<string, string>> = {
   'src/core/api/auth/user-agent.test.ts': 'core writes a fixed Dutch device name, not a text of a set',
   'src/core/api/account/invitation-mail.test.ts': 'the Dutch invitation mail, sent with the set named',
   'src/core/api/auth/options-reset.test.ts': 'an auth path: named in its own pull request before deel D2',
-  'src/core/api/mail/texts.test.ts': 'the Dutch subjects of the e-mail change mails, with the set named',
+  'src/core/api/mail/texts.test.ts': 'the Dutch texts of the e-mail change mails, with the set named',
   'src/core/shared/account/validation-texts.test.ts': 'the Dutch messages the specs quote, with the set named',
   'test/auth/eenmalig.int.test.ts': 'an auth path: moves in its own pull request before deel D2',
   'test/api/eigen-account-deel2.int.test.ts': 'core writes a fixed Dutch device name, not a text of a set',

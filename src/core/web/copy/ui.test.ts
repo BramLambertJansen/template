@@ -20,9 +20,15 @@ describe('uiTexts: wordings of the specs', () => {
     expect(uiTexts.errorReference).toBe('Referentie:');
     expect(uiTexts.copyErrorReference).toBe('Referentie kopiëren');
     expect(uiTexts.errorReferenceCopied).toBe('Referentie gekopieerd.');
+    expect(uiTexts.copyFailed).toBe('Kopiëren is niet gelukt. Selecteer en kopieer de tekst zelf.');
   });
 
-  test('stappenformulier/AC-10: the heading of a step', () => {
+  test('stappenformulier/AC-10: the heading of a step and the buttons', () => {
+    expect([uiTexts.wizardNext, uiTexts.wizardPrevious, uiTexts.wizardSubmit]).toEqual([
+      'Volgende',
+      'Vorige',
+      'Versturen',
+    ]);
     expect(uiTexts.wizardStepHeading(2, 3, 'Adres')).toBe('Stap 2 van 3: Adres');
   });
 
@@ -33,5 +39,34 @@ describe('uiTexts: wordings of the specs', () => {
 
   test('web-kit-correctheid/AC-8: loading more failed', () => {
     expect(uiTexts.loadMoreFailed).toBe('Meer laden is niet gelukt.');
+  });
+
+  test('schillen, kit-and-app-parts and accountbeheer: the shell', () => {
+    expect(uiTexts.mainNavigation).toBe('Hoofdnavigatie');
+    expect(uiTexts.more).toBe('Meer');
+    expect(uiTexts.skipToContent).toBe('Naar de inhoud');
+    expect(uiTexts.openMenu).toBe('Menu openen');
+    expect(uiTexts.profileMenuLabel('AV')).toBe('Profielmenu AV');
+    expect(uiTexts.darkTheme).toBe('Donker thema');
+  });
+
+  test('app-thema: the choice of a theme', () => {
+    expect(uiTexts.appTheme).toBe('Thema');
+    expect(uiTexts.defaultAppTheme).toBe('Standaard');
+  });
+
+  test('ui-kit-basics, foutreferentie and account-module: loading, empty and error states', () => {
+    expect(uiTexts.loading).toBe('Laden…');
+    expect(uiTexts.retry).toBe('Opnieuw proberen');
+    expect(uiTexts.empty).toBe('Er is nog niets om te tonen.');
+    expect(uiTexts.errorTitle).toBe('Er ging iets mis');
+    expect(uiTexts.notFoundTitle).toBe('Pagina niet gevonden');
+  });
+
+  test('ui-data-display, ui-collections and datumkiezer-fallback: lists and the calendar', () => {
+    expect(uiTexts.noResults).toBe('Geen resultaten.');
+    expect(uiTexts.clearFilters).toBe('Filters wissen');
+    expect(uiTexts.activeFilters).toBe('Actieve filters');
+    expect(uiTexts.openCalendar).toBe('Kalender openen');
   });
 });

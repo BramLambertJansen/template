@@ -48,10 +48,10 @@ function kopie(spec: string | null): string {
 
 const goedgekeurd = '---\nstatus: goedgekeurd\nnamespace: kit-probe-invoices\n---\n\n# kit-probe-invoices\n';
 
-// The lines of the menu test that name the new menu item.
 // The menu test names the link literally or from the texts of the app.
 const DASHBOARD = /'Dashboard'|copy\.nav\.dashboard/;
 
+// The lines of the menu test that name the new menu item.
 function menuRegels(tekst: string | undefined): string[] {
   return (tekst ?? '').split('\n').filter((regel) => regel.includes("'kit-probe-invoices'"));
 }

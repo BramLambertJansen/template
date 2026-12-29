@@ -14,3 +14,21 @@ test('files/AC-8 and AC-9: the texts of a refused type and a file that is too la
   expect(appErrorTextsNl.FILE_TYPE_NOT_ALLOWED).toBe('Dit bestandstype is niet toegestaan.');
   expect(appErrorTextsNl.FILE_TOO_LARGE).toBe('Dit bestand is te groot.');
 });
+
+test('files: the list and its messages', () => {
+  const { files } = appUiTextsNl;
+
+  expect([files.name, files.size, files.uploadedAt]).toEqual(['Naam', 'Grootte', 'Geüpload op']);
+  expect([files.download, files.delete]).toEqual(['Downloaden', 'Verwijderen']);
+  expect(files.empty).toBe('Je hebt nog geen bestanden.');
+  expect(files.uploaded).toBe('Bestand geüpload.');
+  expect(files.deleted).toBe('Bestand verwijderd.');
+});
+
+test('files: the upload dialog', () => {
+  const { upload, uploadDialog } = appUiTextsNl.files;
+
+  expect([upload, uploadDialog.title]).toEqual(['Bestand uploaden', 'Bestand uploaden']);
+  expect([uploadDialog.field, uploadDialog.submit]).toEqual(['Bestand', 'Uploaden']);
+  expect(uploadDialog.help('PDF', '10 MB')).toBe('Toegestaan: PDF. Maximaal 10 MB.');
+});
