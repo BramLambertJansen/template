@@ -361,6 +361,9 @@ the link. With only a new answer it would use up the link and then not understan
   the queries of `me` and of the account list are fetched again. Test: `src/core/web/account/own-account/email-confirm-page.test.tsx`
 - **eigen-account/AC-55** — The links in both mails still go to the page `/email-bevestigen?token=…`, so a link from a mail sent before the update opens
   the page and can be confirmed (OV-19). A guard: it holds today too. Test: `src/core/api/auth/mailing.test.ts`
+- **eigen-account/AC-56** — Given `/email-bevestigen` with a token, when "Bevestigen" gets 404 `NOT_FOUND`, then the text of `NOT_FOUND` shows as an alert,
+  neither done text shows, and the button is still there and sends the same token again. A guard: it holds today too.
+  Test: `src/core/web/account/own-account/email-confirm-page.test.tsx`
 
 ## Edge cases
 
@@ -456,16 +459,18 @@ the link. With only a new answer it would use up the link and then not understan
     compares the exact value instead of a length), `user-agent-ios.test.ts` (names with a comma) and `test/api/eigen-account-deel2.int.test.ts`
     (its own schema takes `null`, the case on the device, and the text of the mail for a taken address, now whole from `mailTexts`). Tests with a made-up `device` such as `Chrome op Windows` stay as they are: to the
     web it is any text, and `src/web/account-deel2.test.tsx` passing unchanged shows that a known device needs no change in the web.
-- **English names of the confirmation (AC-50 to AC-55):** `confirmEmailContract` in `src/core/shared/account/contracts.ts`, `createConfirmEmailRoute` in
+- **English names of the confirmation (AC-50 to AC-56):** `confirmEmailContract` in `src/core/shared/account/contracts.ts`, `createConfirmEmailRoute` in
   `src/core/api/account/own-account.ts`, the values `old` and `new` in `src/core/api/account/services.ts` and `src/core/api/auth/profile.ts`, and
   `queries.ts` and `email-confirm-page.tsx` in `src/core/web/account/own-account/`. Ultra: a path of `src/core/api/auth`. The rename changes no check, claim,
   mail, permission, rate limit or error code. No migration and no data step: the step comes from `requestType` in the token of Better Auth, and
   the key of a used link (`emailLinkKey`) holds no step.
+  - `docs/english-conversion.md`, "API contracts": `stap`, the path and the dev login field move from the open box to a ticked one (these criteria and
+    accountbeheer AC-61 to AC-63); the export names stay open.
   - Existing tests that change, names only and no assertion weaker (R-TEST-02). Path and answer: `me-sessions.test.ts` and `contracts.test.ts` in
     `src/core/shared/account/`, `email-confirm-page.test.tsx`, `src/web/account-deel2.test.tsx`, `test/api/account-mail-failure.int.test.ts`,
     `test/api/eigen-account-deel2.int.test.ts`, `test/auth/eenmalig.int.test.ts`, `test/auth/stay-signed-in-role.int.test.ts`. Only the path:
     `src/core/api/account/registry.test.ts`, `src/web/email-change-mail-failure.test.tsx`, `test/api/end-open-access-harness.ts`,
-    `test/auth/session-read-failure.int.test.ts`, `test/security/resources.ts`, `test/security/app-parts-template.test.ts`. Only the value `new`:
+    `test/auth/session-read-failure.int.test.ts`, `test/security/resources.ts`, `test/security/app-parts-template.test.ts`, `test/scripts/facts-route-source.test.ts`. Only the value `new`:
     `src/core/api/auth/runtime-warning-log.test.ts`. `e2e/eigen-account-deel2.spec.ts` stays as it is and proves the whole flow.
   - Update of an app: the page and the caller are in core, so nothing for an app without its own caller. Changelog fragment with "Bij een update": the
     old and new path and answer, and that a tab with the page open needs a reload.
@@ -518,8 +523,8 @@ The English names of the export: spec [privacy](privacy.md), part D.
   `account-page.test.tsx` does; they read the set, and `src/core/web/copy/account.test.ts` pins
   "Onbekend apparaat" and "Unknown device". AC-48 is a guard: the dialog already does this. No new e2e: the tests of
   AC-6 in `e2e/eigen-account-deel2.spec.ts` already compare the name in the row, the button and the dialog with each other, for any device.
-- **English names of the confirmation (AC-50 to AC-55):** a separate tester writes them first. AC-50 and AC-51 on the real stack with the links from Mailpit; AC-51
-  reads that no mail reached the new address before it uses the new path. AC-55 passes on the code of before. No new e2e: AC-8 and AC-11 in
+- **English names of the confirmation (AC-50 to AC-56):** a separate tester writes them first. AC-50 and AC-51 on the real stack with the links from Mailpit; AC-51
+  reads that no mail reached the new address before it uses the new path. AC-55 and AC-56 pass on the code of before. No new e2e: AC-8 and AC-11 in
   `e2e/eigen-account-deel2.spec.ts` walk both links through the page, unchanged.
 - **E2E (`pnpm ui:check`, real stack, CSP on):** AC-1 to AC-11 (mails from Mailpit); axe at 375 and 1280 px for `/account` (also with an open
   `ConfirmDialog`) and `/email-bevestigen`. Better Auth counts per IP and path (locally one IP): `/sign-in/*`, `/change-password` and `/change-email`
