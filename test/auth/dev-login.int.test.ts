@@ -42,7 +42,7 @@ test('ten switches in a row from one IP: 204 every time and a session with the r
 
   for (let i = 0; i < 10; i += 1) {
     const role = i % 2 === 0 ? 'admin' : 'user';
-    const response = await browser.post('/api/dev/login-as', { rol: role });
+    const response = await browser.post('/api/dev/login-as', { role });
     const cookie = [...browser.cookies].map(([name, value]) => `${name}=${value}`).join('; ');
     const { session } = await gateway.getSession(new Headers({ cookie }));
     seen.push(`${String(response.status)} ${session?.email ?? '-'} ${session?.sessionStrength ?? '-'}`);

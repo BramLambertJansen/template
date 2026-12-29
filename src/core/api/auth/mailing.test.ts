@@ -29,4 +29,19 @@ describe('the links of an email change', () => {
 
     expect(await linksFor({})).toStrictEqual([link, link]);
   });
+
+  // A guard (spec eigen-account, OV-19): the English API path does not move the page, so sent links keep working.
+  test('eigen-account/AC-55: both mails still link to the page /email-bevestigen with the token', async () => {
+    const links = await linksFor({});
+
+    expect(links).toHaveLength(2);
+    for (const link of links) {
+      const url = new URL(link ?? '');
+      expect([url.origin, url.pathname, url.searchParams.get('token')]).toStrictEqual([
+        ORIGIN,
+        '/email-bevestigen',
+        TOKEN,
+      ]);
+    }
+  });
 });

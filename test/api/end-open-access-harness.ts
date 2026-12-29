@@ -108,7 +108,7 @@ export function openAccessSteps(t: ReturnType<typeof createAccountTestApp>) {
   const useLink = (token: string, newPassword = NEW_PASSWORD) =>
     new Browser(t.app).post('/api/auth/reset-password', { token, newPassword });
 
-  const confirmEmail = (browser: Browser, token: string) => t.call(browser, 'POST /api/me/email/bevestigen', { token });
+  const confirmEmail = (browser: Browser, token: string) => t.call(browser, 'POST /api/me/email/confirm', { token });
 
   // Request an email change and confirm step 1; returns the token of step 2.
   async function startEmailChange(browser: Browser, oldEmail: string, newEmail: string): Promise<string> {

@@ -31,7 +31,7 @@ describe('/api/dev/login-as with a role registry', () => {
     const app = createApp({ appOrigin: ORIGIN, roles, devLogin });
 
     for (const role of roles.names) {
-      const response = await request(app, '/api/dev/login-as', post(JSON.stringify({ rol: role })));
+      const response = await request(app, '/api/dev/login-as', post(JSON.stringify({ role })));
 
       expect(response.status, role).toBe(204);
       expect(response.headers.getSetCookie(), role).toStrictEqual([
@@ -46,11 +46,11 @@ describe('/api/dev/login-as with a role registry', () => {
     const app = createApp({ appOrigin: ORIGIN, roles, devLogin });
 
     for (const body of [
-      '{"rol":"baas"}',
-      '{"rol":"Eigenaar"}',
-      '{"rol":""}',
-      '{"rol":"constructor"}',
-      '{"rol":1}',
+      '{"role":"baas"}',
+      '{"role":"Eigenaar"}',
+      '{"role":""}',
+      '{"role":"constructor"}',
+      '{"role":1}',
       '{}',
     ]) {
       const response = await request(app, '/api/dev/login-as', post(body));
@@ -63,7 +63,7 @@ describe('/api/dev/login-as with a role registry', () => {
   test('rollenregister/AC-15: an extra field or a broken body is 400 VALIDATION (.strict())', async () => {
     const app = createApp({ appOrigin: ORIGIN, roles, devLogin: () => Promise.resolve([]) });
 
-    for (const body of ['{"rol":"planner","x":1}', 'broken']) {
+    for (const body of ['{"role":"planner","x":1}', 'broken']) {
       const response = await request(app, '/api/dev/login-as', post(body));
 
       expect([response.status, parseErrorBody(await response.json()).code], body).toStrictEqual([400, 'VALIDATION']);
@@ -76,7 +76,7 @@ describe('/api/dev/login-as with a role registry', () => {
       Promise.reject(new Error('dev-login: /sign-in/email failed (is the seed running?)'));
     const app = createApp({ appOrigin: ORIGIN, roles, devLogin });
 
-    const response = await request(app, '/api/dev/login-as', post('{"rol":"planner"}'));
+    const response = await request(app, '/api/dev/login-as', post('{"role":"planner"}'));
     const text = await response.text();
 
     expect(response.status).toBe(500);
@@ -88,7 +88,7 @@ describe('/api/dev/login-as with a role registry', () => {
     const response = await request(
       createApp({ appOrigin: ORIGIN, roles }),
       '/api/dev/login-as',
-      post('{"rol":"planner"}'),
+      post('{"role":"planner"}'),
     );
 
     expect(response.status).toBe(404);

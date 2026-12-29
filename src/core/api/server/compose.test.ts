@@ -84,7 +84,7 @@ const INVITATION: Invitation = {
 const LOGIN = {
   method: 'POST',
   headers: { 'content-type': 'application/json', 'sec-fetch-site': 'same-origin' },
-  body: JSON.stringify({ rol: 'planner' }),
+  body: JSON.stringify({ role: 'planner' }),
 };
 
 function only<T>(items: readonly T[]): T {

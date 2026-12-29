@@ -61,7 +61,7 @@ describe('the joined security suite of the template', () => {
       'GET /me/sessions': ownAccount,
       'DELETE /me/sessions/:id': ownAccount,
       'POST /me/sessions/revoke-others': ownAccount,
-      'POST /me/email/bevestigen': ownAccount,
+      'POST /me/email/confirm': ownAccount,
       'GET /me/export': ownAccount,
       'GET /accounts': admin,
       'POST /accounts/invite': admin,

@@ -221,15 +221,15 @@ describe('when the role is asked', () => {
     const first = await waitForMail(email, mailTexts.confirmOld.subject);
 
     asked.count = 0;
-    const step1 = await t.call(browser, 'POST /api/me/email/bevestigen', { token: confirmTokenFrom(first.text) });
+    const step1 = await t.call(browser, 'POST /api/me/email/confirm', { token: confirmTokenFrom(first.text) });
     expect(asked.count).toBe(0);
-    expect([step1.status, await step1.json()]).toStrictEqual([200, { stap: 'oud' }]);
+    expect([step1.status, await step1.json()]).toStrictEqual([200, { step: 'old' }]);
     const second = await waitForMail(next, mailTexts.verifyNew.subject);
 
     asked.count = 0;
-    const step2 = await t.call(browser, 'POST /api/me/email/bevestigen', { token: confirmTokenFrom(second.text) });
+    const step2 = await t.call(browser, 'POST /api/me/email/confirm', { token: confirmTokenFrom(second.text) });
     expect(asked.count).toBe(0);
-    expect([step2.status, await step2.json()]).toStrictEqual([200, { stap: 'nieuw' }]);
+    expect([step2.status, await step2.json()]).toStrictEqual([200, { step: 'new' }]);
   });
 
   test('stay-signed-in/AC-28: the question fails on change-password with a long session: 500, nothing changed', async () => {

@@ -50,7 +50,7 @@ describe('createAccountApi: the routes of the module', () => {
       'POST /accounts/:id/reset-link',
       'POST /accounts/:id/unblock',
       'POST /accounts/invite',
-      'POST /me/email/bevestigen',
+      'POST /me/email/confirm',
       'POST /me/sessions/revoke-others',
     ]);
     // The same object, not a copy with the same method and path.

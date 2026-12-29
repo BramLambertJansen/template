@@ -37,7 +37,7 @@ function show(path: string, changeEmail: readonly number[] = []) {
     if (url.endsWith('/api/auth/change-email')) {
       return answers.shift() === 200 ? reply(200, { status: true }) : internalError();
     }
-    if (url === '/api/me/email/bevestigen') return internalError();
+    if (url === '/api/me/email/confirm') return internalError();
     if (url.startsWith('/api/me/sessions')) return reply(200, { items: [] });
     return reply(200, { id: 'u1', name: 'Anna de Vries', email: 'anna@example.test', role: 'user' });
   });
@@ -89,6 +89,6 @@ test('eigen-account/AC-40: a failed confirmation shows the error, no success tex
   });
   fireEvent.click(button);
   await waitFor(() => {
-    expect(posts.filter((url) => url === '/api/me/email/bevestigen')).toHaveLength(2);
+    expect(posts.filter((url) => url === '/api/me/email/confirm')).toHaveLength(2);
   });
 });
