@@ -12,8 +12,9 @@ each rename is proven to change nothing else (ADR 0116, plan `docs/english-conve
 What apps receive goes first. A tool renames, a check reads the proof from the diff, and seven PRs do the work.
 
 Facts at `origin/main` 25ec8b3a0 (2026-12-29). A name is Dutch when one of its camelCase words is in
-`.kit/parser-dutch-words.json` or in the `dutch` list of `.kit/language-words.json`. The counts are an upper bound: distinct
-names per file, summed.
+`.kit/parser-dutch-words.json` or in the `dutch` list of `.kit/language-words.json`. The counts are distinct names per
+file, summed. They are rough: those lists miss words (`antwoord`, `zend`, `invoer`, `actie`, `klasse`, `rij`, `afronden`)
+and flag a few English ones, and they were taken before #1927, which gives the last export fields English names.
 
 - 831 code files, about 7,950 file-names, about 2,100 distinct names. Files that go to an app (`.kit/starter.json`,
   `starter/`): 227 files, about 1,330 file-names.
@@ -27,26 +28,30 @@ names per file, summed.
 - A check on new Dutch names, replayed on the last 120 merges, finds 21 PRs. The only false alarms are `en` (the locale in
   `validationTextsEn`) and `op` (operation).
 - An app registers resources in `test/security/app/resources.ts` with the Dutch fields and values of
-  `test/security/resources.ts`; `scripts/kit/new-resource.mjs` writes those fields as text.
-- The API contracts and the UI texts have English names already (plan, "API contracts" and "UI language").
+  `test/security/resources.ts`; `scripts/kit/new-resource.mjs` holds those fields as text and prints them as a change
+  to take over; it does not write that file.
+- The UI texts have English names, and the API contracts too once #1927 is on `main`, before part A.
 
 Decisions, confirmed by the owner with the merge (the reasons that change ADR 0116: ADR 0135):
 
 - D1 **The tool renames, the check proves.** `scripts/kit/rename-identifiers.mjs` finds references through the language
-  service, in both projects of `tsconfig.json` together (`src/shared` is in both). Check A5 does not trust the tool: it derives the renames from the diff (rule 1).
-  Nothing is listed in `.kit/rename-map.json`.
-- D2 **What proves what.** A5: inside a file only names changed, and each name still points to the same declaration.
-  Typecheck: all files agree on exported names and typed properties. The list of rule 3 and the tests: names read as text.
-  The assembled starter in CI (`check:new-resource`): the code in `starter/`.
+  service, in both projects of `tsconfig.json` together (`src/shared` is in both). Check A5 does not trust the tool: it
+  derives the renames from the diff (rule 1). Nothing is listed in `.kit/rename-map.json`.
+- D2 **What proves what.** A5: inside a file only names changed, each variable, type and import still points to the same
+  declaration, and no property is swapped or split. Typecheck: all files agree on exported names and on properties that a
+  type requires. The list of rule 3 and the tests: what is read as text, and optional properties. The assembled starter
+  in CI (`check:new-resource`): the code in `starter/`.
 - D3 **One list of names per PR**, outside the repository, pasted in the PR body. An entry covers a file or a directory, so
   `naam` → `name` is one entry for an area. The main session makes it, following `docs/glossary.md`; a word without a row
   goes under "Proposed terms" of the PR.
-- D4 **Commits.** What the tool wrote: `Invariance: rename`. Everything else (strings, docs, readers, the changelog):
+- D4 **Commits.** What the tool wrote, or printed for Edit: `Invariance: rename`. Everything else (strings, docs, readers, the changelog):
   `Invariance: none`, read line by line by the reviewer. `pnpm check:invariance <base>..HEAD --require-trailer --one-kind`
   is green before each push, with its output in the PR.
 - D5 **App-facing names change without an alias**, as the API names did. The old name fails `pnpm typecheck` in an app, and
   the changelog fragment lists old and new. No reader at run time only was found: app code is all under typecheck and
-  `deploy/` holds no code. This includes the fields and values an app writes in its rows (D6).
+  `deploy/` holds no code. This includes the fields and values an app writes in its rows (D6). One case passes the
+  typecheck of an app: an old **optional** field that reaches a row through a spread. The changelog names those fields
+  apart, with the search to run: `rol`, `updateRij`, `rij` and `afronden`. Parts B and C go out in one template release.
 - D6 **The rows an app registers** (`test/security/resources.ts`) change in part B, together with the generator:
 
   | Now | New |
@@ -60,7 +65,6 @@ Decisions, confirmed by the owner with the merge (the reasons that change ADR 01
   in the PR body lets one stay, as for texts (ADR 0132).
 - D8 **Names that stay in phase 7:**
   - a name that follows the database: `beheer`, `src/api/db/schema.ts` (database track);
-  - the export fields that the API track still has to do (`formaat`, `gemaakt`, `exportKern` and more);
   - a name that code outside the repository's code reads: an environment variable, a key of `.claude/gates.json` or
     `.kit/`, a field in a file, output or a GitHub payload (phases 8 and 9);
   - a name made from a file name, as in `src/web/routeTree.gen.ts` (phase 8);
@@ -72,9 +76,9 @@ Decisions, confirmed by the owner with the merge (the reasons that change ADR 01
   |---|---|---|---|---|
   | A | the tool, A5, the names in `check:language` | — | — | ultra |
   | B | apps: `src`, `e2e`, `test/security`, `test/api`, `test/setup` and the other `test/` trees of the manifest | 181 | 752 | ultra |
-  | C | apps: the files of the manifest in `scripts`, `rails/eslint`, `test/rails`, `test/scripts` and the root; `starter/` | 46 | 580 | ultra |
+  | C | apps: the files of the manifest in `scripts`, `rails/eslint`, `test/rails`, `test/scripts` and the root; `starter/`, and every template file that `scripts/kit/starter-overlays.mjs` copies to it | 48 | 617 | ultra |
   | D | factory: `rails/hooks`, `test/hooks` | 157 | 1,785 | ultra |
-  | E | factory: the rest of `scripts/kit` and of `src`, `e2e`, the root | 93 | 1,557 | ultra |
+  | E | factory: the rest of `scripts/kit` and of `src`, `e2e`, the root | 91 | 1,520 | ultra |
   | F | factory: the rest of `test/rails`, with `test/rails/fixtures`, `test/docs`, `test/starter`, `test/security` | 194 | 1,782 | full |
   | G | factory: the rest of `test/scripts` | 153 | 1,449 | full |
 
@@ -119,33 +123,53 @@ Rules of part A:
    - The old text with only those names replaced, formatted with the Prettier settings of the repository, equals the new
      text byte for byte. A file that Prettier ignores is compared without formatting. So a changed string, number or
      operator is red, and a line that Prettier wraps differently is not.
-   - Each name that has a declaration in the file points to the same declaration as before; a name without one stays as
-     it was. So a missed reference and a clash with a name in scope are red, and the same name in two separate functions
-     is fine.
-   - A shorthand may be written out: `{ naam }` becomes `{ name }`, `{ naam: name }` or `{ name: naam }`.
+   - **Variables, functions, types and imports:** each one that has a declaration in the file points to the same
+     declaration as before; one without a declaration there (a global) stays as it was. So a missed reference and a clash
+     with a name in scope are red, and the same name in two separate functions is fine.
+   - **Properties** (key, access, destructuring key, JSX attribute), which are often declared in another file: within one
+     file an old name gets one new name, and two old names never get the same new name. An old name may also stay in
+     places, because another type can have it. So a swap (`{ van, tot }` to `{ from, to }` with `x.van` to `x.to`) is red.
+   - A shorthand is a variable and a property, each under its own rule: `{ naam }` becomes `{ name }`, `{ naam: name }`
+     or `{ name: naam }`.
    - In a comment a whole word may change only as a pair that the code of the same run renames (types in JSDoc are code
      for the typecheck of `.mjs`).
-   - `--names` prints each pair once with its number of files.
+   - `--names` prints each pair once with its number of files. It marks a property that breaks the rule above across the
+     files of the run, and a new property name that a file already used; the PR explains each mark.
 2. **The tool**: `node scripts/kit/rename-identifiers.mjs <list.json> [--dry-run]`. The list holds
    `{ "in": "<file or directory/>", "old": "…", "new": "…" }`. The longest `in` wins; `old` equal to `new` means it stays.
-   Edits are computed on one state of the code, judged by A5 in memory and written only when every file is green. It
-   writes nothing under `.claude/`, in a generated file or in a file made by `scripts/kit/starter-overlays.mjs`.
-3. **The list "read as text"**, printed by the tool in both modes for each renamed export or property: every place
-   where the old name stands as a whole word in a string or template, as a key in JSON or YAML, as a property on a value
-   without a known type, in a code file outside typecheck, in a `.tmpl` or shell file, or in a code span of a living doc.
-   For each the PR says: changed along, or not the same name, or the name stays (D8). ADRs and frozen docs are not listed.
+   An entry `{ "value": "eigenaar", "new": "owner" }` is a string value (D6): only listed under rule 3, never written.
+   All edits are computed on one state of the code and judged by A5 in memory; one red file means nothing is written.
+   Edits under `.claude/`, `test/setup/` and `test/rails/fixtures/` are judged too, but printed with their new line
+   instead of written: they go in with Edit, in the same `rename` commit, where `check:invariance` proves them with the
+   rest. Generated files and copies made by `scripts/kit/starter-overlays.mjs` come from their own command.
+3. **The list "read as text"**, printed by the tool in both modes for each renamed export or property and each `value`:
+   - every place where the old name stands as a whole word in a string or template, as a key in JSON or YAML, as a
+     property on a value without a known type, in a code file outside typecheck, in a `.tmpl` or shell file, or in a code
+     span of a living doc;
+   - for a property: every property or key with the old name that belongs to another declaration and was not renamed, one
+     line per file. `const extra = { updateRij: … }`, spread into a sample, passes typecheck and is silently ignored
+     (`test/security/suite-contract.int.test.ts`).
+
+   For each the PR says: changed along, or not the same name, or the name stays (D8); lines with one answer may share it.
+   ADRs and frozen docs are not listed.
 4. **Names in `check:language`**: a unit `identifier` per distinct name that the file itself chooses: variable, function,
    class, type, enum and its members, parameter, renamed binding, and property or method of a type or class. Not an
    import, a shorthand or a key in an object, because another file chose those. A name is Dutch by the word lists of
-   Goal, without `en` and `op`. Names are weighed apart from texts, so a removed name never hides a new text.
+   Goal, without `en` and `op`, and by a new list `names` in `.kit/language-words.json` that no text or parser check reads.
+   Part A fills it with the seven missed words of Goal; each later part adds the words it found by reading. Names are
+   weighed apart from texts, so a removed name never hides a new text. `--count` counts them apart too.
 
 Visible text:
 
 - `rename: line <n>: changed beyond a name: "<old>" -> "<new>"`
 - `rename: line <n>: "<new>" does not point to the declaration of "<old>"`
+- `rename: line <n>: property "<old>" becomes both "<new>" and "<other>"`
+- `rename: line <n>: properties "<old>" and "<other>" both become "<new>"`
 - `rename: line <n>: comment changed beyond a renamed name: "<old>" -> "<new>"`
 - `rename-identifiers: no declaration "<old>" in <in>`
+- `edit by hand: <file>:<line>: <new line>`
 - `read as text: "<old>" -> "<new>" <file>:<line>`
+- `other declaration: "<old>" <file>: <n> time(s), first at line <line>`
 - `check:language: <file>: <n> new Dutch name(s), <m> gone`
 
 ## Acceptance criteria
@@ -153,8 +177,9 @@ Visible text:
 Part A
 
 - **english-conversion-identifiers/AC-2** — Given a `rename` commit, when A5 reads it, then a renamed property (key,
-  access, destructuring key, JSX attribute) and the three forms of a shorthand in rule 1 are green without an entry in
-  the rename map, and a shorthand written in any other form is red. Test: `test/scripts/invariance-rename.test.ts`
+  access, destructuring key, JSX attribute), also one declared in another file or with the old name kept on another type,
+  and the three forms of a shorthand in rule 1 are green without an entry in the rename map, and a shorthand written in
+  any other form is red. Test: `test/scripts/invariance-rename.test.ts`
 - **english-conversion-identifiers/AC-3** — Given a `rename` commit, when it also changes a string, a number, an operator
   or a comment word that is no renamed pair, then A5 is red with the text of "Reuse and UX"; a comment word or JSDoc name
   that follows a pair of the run, and a line that Prettier wraps differently after a longer name, are green. Test:
@@ -164,29 +189,41 @@ Part A
   reference, import and JSDoc name has the new name without an `as` alias, an entry with `old` equal to `new` keeps its
   name, `check:invariance` on the commit is green and typecheck passes. Test: `test/scripts/rename-identifiers.test.ts` (new)
 - **english-conversion-identifiers/AC-7** — Given the same repository, when an entry has no declaration, or a new name
-  makes A5 red in any file, then the tool exits 1, names it and writes no file; `--dry-run` writes no file either; a
-  place under `.claude/` or in a generated file is printed and not written. Test: `test/scripts/rename-identifiers.test.ts` (new)
+  makes A5 red in any file, then the tool exits 1, names it and writes no file; `--dry-run` writes no file either; an
+  edit under `.claude/`, `test/setup/` or `test/rails/fixtures/` is printed with its new line and not written, while the
+  other files are, and with the printed lines put in, `check:invariance` on the commit is green. Test: `test/scripts/rename-identifiers.test.ts` (new)
 - **english-conversion-identifiers/AC-8** — Given a branch, when `pnpm check:language` runs on a pull request, then a file
-  that gains a Dutch name of its own (rule 4) is red with file and line, also in a test file; a name that moved from
+  that gains a Dutch name of its own (rule 4) is red with file and line, also in a test file, and also when its word is
+  only in the list `names`, which makes no text red; a name that moved from
   another changed file, an import, a shorthand, an object key, `validationTextsEn` and `opMain` are not; a
   `Dutch-kept:` line makes it green. Test: `test/scripts/check-language.test.ts`
-- **english-conversion-identifiers/AC-32** — Given a `rename` commit, when one reference keeps the old name, when the new
-  name is caught by another declaration in scope, or when a name without a declaration in the file changes, then A5 is
+- **english-conversion-identifiers/AC-32** — Given a `rename` commit, when one reference to a variable, type or import
+  keeps the old name, when the new name is caught by another declaration in scope, or when a global changes, then A5 is
   red; the same new name in two separate functions is green. Test: `test/scripts/invariance-rename.test.ts`
-- **english-conversion-identifiers/AC-33** — Given a renamed export and a renamed property, when the tool runs, then its
-  list names each kind of place of rule 3, and not a local variable with the same name. Test:
-  `test/scripts/rename-identifiers.test.ts` (new)
+- **english-conversion-identifiers/AC-37** — Given a `rename` commit, when `{ van, tot }` becomes `{ from, to }` and one
+  access `x.van` becomes `x.to`, or when two old property names become one new name in a file, then A5 is red. Test:
+  `test/scripts/invariance-rename.test.ts`
+- **english-conversion-identifiers/AC-33** — Given a renamed export, a renamed property and a `value`, when the tool runs,
+  then its list names each kind of place of rule 3, with an object that holds the old optional field and is spread into the
+  renamed type, and not a local variable with the same name. Test: `test/scripts/rename-identifiers.test.ts` (new)
+- **english-conversion-identifiers/AC-38** — Given a frozen fixture of places in this repository, made before the tool with
+  `git grep -w` on the 67 names of Goal and on the fields of D6, and read by hand, when the tool lists the places on the
+  source lines in that fixture, then each item is found as an entry of its own, or stands in the list of exceptions in the
+  test with a reason. Test: `test/scripts/rename-identifiers-places.test.ts` (new)
 - **english-conversion-identifiers/AC-34** — Given a file that loses three Dutch names and gains one Dutch comment, when
   `check:language` runs, then the comment is red. Test: `test/scripts/check-language.test.ts`
 - **english-conversion-identifiers/AC-35** — Given a range with `rename` commits, when `check:invariance` runs with
-  `--names`, then it prints each pair once with its number of files, and the exit code does not change. Test:
-  `test/scripts/invariance-cli.test.ts`
+  `--names`, then it prints each pair once with its number of files, with a mark when a property has two new names in two
+  files or a file already used the new name, and the exit code does not change. Test: `test/scripts/invariance-cli.test.ts`
+- **english-conversion-identifiers/AC-39** — Given a base and a head, when `pnpm check:language --count` runs, then it
+  counts Dutch names per directory apart from Dutch texts, prints both totals and exits 1 when either rose in a directory.
+  Test: `test/scripts/check-language.test.ts`
 
 Part B
 
-- **english-conversion-identifiers/AC-36** — Given `pnpm new:resource`, when it writes the row and the routes of a new
-  resource into `test/security/app/resources.ts`, then they use the new fields and values of D6 and none of the old. Test:
-  `test/rails/new-resource-oracle.test.ts`
+- **english-conversion-identifiers/AC-36** — Given `pnpm new:resource`, when it prints the row and the routes for
+  `test/security/app/resources.ts`, then they use the new fields and values of D6 and none of the old. Test:
+  `test/rails/new-resource-security.test.ts`
 
 Withdrawn
 
@@ -246,20 +283,27 @@ Withdrawn
 |---|---|---|
 | The language service misses a reference | Typecheck is red; the place is edited by hand in the `rename` commit, and A5 judges it too | n/a |
 | Untyped data (`JSON.parse`, an index signature, a mock) holds the old property | On the list of rule 3; typecheck does not see it | n/a |
-| Merged objects get the same key twice after a rename | Typecheck sees it for typed literals, not for a spread; the reader checks new names that the file already used as a property | n/a |
+| Merged objects get the same key twice after a rename | Typecheck sees it for typed literals, not for a spread; `--names` marks a new name that the file already used as a property | n/a |
+| One old property name on two types needs two new names in one file | A5 is red; the PR picks one new name for both, or renames one of them in a later part | n/a |
 | A name read as text without a test that fails when one side moves | The tester adds that test before the rename (parts B to E) | n/a |
 | The message helpers in `scripts/kit/parser-keywords.mjs` (`fout`, `meld`) | That list follows in the same PR; the literals of `.kit/parser-keywords.json` stay | n/a |
 | A file in `starter/` made from a template file (`starter/scripts/dev.mjs`, `starter/hooks/lib/shell-exact.mjs`) | Made again with `node scripts/kit/starter-overlays.mjs --write` in the same PR, in a `none` commit; not renamed on its own | n/a |
 | A longer name pushes a function over its line limit | A shorter name, never a suppression | n/a |
-| A Dutch name that the word lists miss | The main session reads all declared names of the area (`--units`) when it makes the list | n/a |
+| A Dutch name that the word lists miss | The main session reads all declared names of the area (`--units`) when it makes the list, and adds the word to `names` (rule 4) | n/a |
 
 ## Also affects
 
 - Part A rewrites `english-conversion-tools/AC-11` and its lines about A5 and masked names, and changes the existing cases
   in `test/scripts/invariance-rename.test.ts` that need the map (reason: this spec). `english-part-tests-retired` gets a
   line that names are judged too.
+- Part B updates the living texts that name the fields and values of D6 or a renamed export of `test/security`:
+  `security-suite.md` (the example, the rules on `scope` and samples, AC-9, AC-11), `suite-volgt-contract.md` (the update
+  trial with `sample.updateRij`, `sampleVoor`, `ResourceRegel.rol`), `kit-and-app-parts.md` (the types, the messages,
+  AC-31, AC-66, AC-75, AC-79), `bestandsopslag.md` (scope and `createTweede`) and `docs/gouden-pad.md` (the printed
+  declaration). `starter/docs/gouden-pad.md` does not name them, and `eigenaar` in `rollenregister.md` is a role name.
 - `docs/english-conversion.md`: each part ticks its line; part G ticks the phase.
-- `docs/template-changelog.d/`: parts B and C, with the table old → new of every name an app can use.
+- `docs/template-changelog.d/`: parts B and C, with the table old → new of every name an app can use, and the optional
+  fields of D5 apart.
 - `.git-blame-ignore-revs`: the PR after each part lists its `rename` commits, once they are on `main`.
 - `pnpm test:db`, `pnpm ui:check` and `check:new-resource` (part B; the last also part C).
 - `check:migrations`, `check:secdef`, permission tests: n/a — no migration or permission.
@@ -273,16 +317,16 @@ Withdrawn
 
 ## Test plan
 
-- Part A: the tester writes the red tests of AC-2 to AC-8 and AC-32 to AC-35, then the build. The PR shows a dry run on
-  `test/security/resources.ts` and the replay of the name check on the last 120 merges.
-- Parts B to G, in the PR body: the list of names, the list of rule 3 with a decision per line, the output of D4 and
-  `pnpm check:language --count` before and after. The reviewer reads the names, the decisions and the `none` commits in
-  full, and the `rename` commits by sample.
+- Part A: the tester writes the red tests of AC-2, AC-3, AC-6 to AC-8, AC-32 to AC-35 and AC-37 to AC-39, then the
+  build. The PR shows a dry run on `test/security/resources.ts` and the replay of the name check on the last 120 merges.
+- Parts B to G, in the PR body: the list of names, the list of rule 3 with a decision per line, the output of D4 with
+  `--names` and a reason per mark, and `pnpm check:language --count` before and after. The reviewer reads
+  the names, the decisions and the `none` commits in full, and the `rename` commits by sample.
 - Part D also shows that no expected text in the attack corpus changed.
 
 ## Open questions
 
-- **OV-1** — A tool or renames by hand. Recommendation: the tool. It is about 250 lines and serves six PRs with about 7,900
+- **OV-1** — A tool or renames by hand. Recommendation: the tool. It is an estimated 300 lines and serves six PRs with about 7,900
   file-names; the proof does not depend on it.
 - **OV-2** — ADRs that name an old identifier. Recommendation: unchanged; they record a moment.
 - **OV-3** — The fields and values an app writes in its security rows. Recommendation: change them in part B without an

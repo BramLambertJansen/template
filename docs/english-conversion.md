@@ -400,7 +400,7 @@ Each PR ticks its own line with its PR number; part G also ticks the phase box. 
 - [ ] Part B, apps: `src`, `e2e`, `test/security`, `test/api`, `test/setup` and the other `test/` trees of
       `.kit/starter.json`, with the fields an app writes in `test/security/app/resources.ts`.
 - [ ] Part C, apps: the files of `.kit/starter.json` in `scripts`, `rails/eslint`, `test/rails`, `test/scripts` and the
-      root, and `starter/`.
+      root, `starter/`, and the template files that `scripts/kit/starter-overlays.mjs` copies to it. One release with part B.
 - [ ] Part D, factory: `rails/hooks` (A6) and `test/hooks`.
 - [ ] Part E, factory: the rest of `scripts/kit`, `src`, `e2e` and the root.
 - [ ] Part F, factory: the rest of `test/rails`, with its fixtures, `test/docs`, `test/starter` and `test/security`.
