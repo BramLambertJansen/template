@@ -47,8 +47,9 @@ address ends everything that was open on the account before it: other sessions, 
     is taken, the hook sends a neutral mail to the old address and itself responds `{ status: true }` (OV-9).
   - before `/verify-email`: session mandatory (safety net; otherwise Better Auth creates a session itself at step 2).
   - before `/reset-password`: the token counts only in the body. Better Auth takes `body.token || query.token`, and a token in a URL ends up in
-    logs. A body token that is missing or empty → 400 `INVALID_TOKEN`, whatever the query holds; nothing is read or consumed. With a body token
-    the query is ignored; only a repeated `token` in the query is refused by Better Auth with a 400, and that consumes nothing.
+    logs. A body token that is missing, is empty or holds a NUL character anywhere (Postgres refuses such a text) → 400 `INVALID_TOKEN`, whatever
+    the query holds; nothing is read or consumed. With any other body token the query is ignored; only a repeated `token` in the query is
+    refused by Better Auth with a 400, and that consumes nothing.
   - after `/two-factor/verify-totp`, `/two-factor/verify-backup-code` and `/two-factor/disable`: the strength (`mfa`, `mfa`, `password`) and the
     login registration of ADR 0052 apply only when the endpoint succeeded **and** itself created the session, so
     `ctx.context.newSession` has another token than the session at the start (or there was none). Better Auth runs after-hooks on an error
@@ -364,6 +365,12 @@ the link. With only a new answer it would use up the link and then not understan
 - **eigen-account/AC-56** — Given `/email-bevestigen` with a token, when "Bevestigen" gets 404 `NOT_FOUND`, then the text of `NOT_FOUND` shows as an alert,
   neither done text shows, and the button is still there and sends the same token again. A guard: it holds today too.
   Test: `src/core/web/account/own-account/email-confirm-page.test.tsx`
+
+A reset token that the database cannot read:
+
+- **eigen-account/AC-57** — Given an open reset link, when `/api/auth/reset-password` gets in the body its token with a NUL character at the start, in the
+  middle or at the end, or a token of only that character, then 400 `INVALID_TOKEN`, also with the good token in the query; the link, the password, the
+  sessions and `session_version` are unchanged. The token without that character then gives 200. Test: `test/api/end-open-access.int.test.ts`
 
 ## Edge cases
 
