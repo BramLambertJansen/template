@@ -5,7 +5,7 @@ import { UserId } from '../../src/core/shared/ids.ts';
 import type { Browser } from '../auth/harness.ts';
 import { createAccountTestApp } from './account-harness.ts';
 
-// The files part of the export of one's own data (spec privacy, part B: privacy/AC-3 and AC-4), split from
+// The files part of the export of one's own data (spec privacy, part B: privacy/AC-3 and AC-4; the names of format 2: AC-29), split from
 // test/api/me-export.int.test.ts: the exporter belongs to the files feature of the app.
 const t = createAccountTestApp();
 afterAll(async () => {
@@ -14,11 +14,11 @@ afterAll(async () => {
 
 const fileRows = z.array(
   z.looseObject({
-    naam: z.string(),
-    type: z.string(),
-    grootte: z.number(),
+    filename: z.string(),
+    contentType: z.string(),
+    sizeBytes: z.number(),
     status: z.string(),
-    aangemaakt: z.string(),
+    createdAt: z.string(),
   }),
 );
 
@@ -48,7 +48,7 @@ describe('GET /api/me/export: the files of the user', () => {
 
     const { body } = await exportOf(user.browser);
 
-    expect(body.app['bestanden']).toStrictEqual([]);
+    expect(body.app['files']).toStrictEqual([]);
   });
 
   test('privacy/AC-3: the template exporter for files: name, type, size, status and creation time of the own file', async () => {
@@ -56,9 +56,26 @@ describe('GET /api/me/export: the files of the user', () => {
 
     const { body } = await exportOf(a.browser);
 
-    const bestanden = fileRows.parse(body.app['bestanden']);
-    expect(bestanden).toHaveLength(1);
-    expect(bestanden[0]).toMatchObject({ naam: a.filename, type: 'application/pdf', grootte: 2048, status: 'ready' });
+    const rows = fileRows.parse(body.app['files']);
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toMatchObject({
+      filename: a.filename,
+      contentType: 'application/pdf',
+      sizeBytes: 2048,
+      status: 'ready',
+    });
+  });
+
+  test('privacy/AC-29: one finished file is one item in app.files with exactly the five keys, and app has no key bestanden', async () => {
+    const a = await withFile('Gibbon');
+
+    const { body } = await exportOf(a.browser);
+
+    expect(Object.keys(body.app)).not.toContain('bestanden');
+    const items = z.array(z.record(z.string(), z.unknown())).parse(body.app['files']);
+    expect(items.map((item) => Object.keys(item).sort())).toStrictEqual([
+      ['contentType', 'createdAt', 'filename', 'sizeBytes', 'status'],
+    ]);
   });
 
   test('privacy/AC-4: each of two users gets only the own file in the export', async () => {
@@ -68,8 +85,8 @@ describe('GET /api/me/export: the files of the user', () => {
     const exportA = await exportOf(a.browser);
     const exportB = await exportOf(b.browser);
 
-    expect(fileRows.parse(exportA.body.app['bestanden']).map((file) => file.naam)).toStrictEqual([a.filename]);
-    expect(fileRows.parse(exportB.body.app['bestanden']).map((file) => file.naam)).toStrictEqual([b.filename]);
+    expect(fileRows.parse(exportA.body.app['files']).map((file) => file.filename)).toStrictEqual([a.filename]);
+    expect(fileRows.parse(exportB.body.app['files']).map((file) => file.filename)).toStrictEqual([b.filename]);
     expect(exportA.text).not.toContain(b.filename);
     expect(exportB.text).not.toContain(a.filename);
   });

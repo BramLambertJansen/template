@@ -9,7 +9,7 @@ import { RATE_LIMIT_MAX } from '../../src/core/shared/limits.ts';
 import { APP_ORIGIN, Browser } from '../auth/harness.ts';
 import { createAccountTestApp, json } from './account-harness.ts';
 
-// Export of one's own data (spec privacy, part B: privacy/AC-3, AC-4 and AC-8), against the real database, Better Auth
+// Export of one's own data (spec privacy, part B: privacy/AC-3, AC-4 and AC-8; format 2 of part D, AC-22), against the real database, Better Auth
 // and Mailpit (`pnpm test:db`). Rows the routes cannot make themselves (mails, audit rows of another, an expired
 // session) the test puts down as owner or as app_definer, like test/api/account-revoke.int.test.ts. Responses are read
 // with local zod schemas: the test checks the behaviour, not the implementation.
@@ -22,25 +22,25 @@ afterEach(() => vi.restoreAllMocks());
 const EXPORT = 'GET /api/me/export';
 
 const exportBody = z.looseObject({
-  formaat: z.literal(1),
-  gemaakt: z.string(),
-  kern: z.looseObject({
+  format: z.literal(2),
+  createdAt: z.string(),
+  core: z.looseObject({
     account: z.looseObject({
       id: z.string(),
-      naam: z.string(),
+      name: z.string(),
       email: z.string(),
-      aangemaakt: z.string(),
-      rol: z.string().nullable(),
+      createdAt: z.string(),
+      role: z.string().nullable(),
     }),
-    sessies: z.array(z.looseObject({ aangemaakt: z.string(), userAgent: z.string().nullable() })),
-    mails: z.array(z.looseObject({ soort: z.string(), status: z.string(), aangemaakt: z.string() })),
+    sessions: z.array(z.looseObject({ createdAt: z.string(), userAgent: z.string().nullable() })),
+    mails: z.array(z.looseObject({ kind: z.string(), status: z.string(), createdAt: z.string() })),
     audit: z.array(
       z.looseObject({
-        tijd: z.string(),
-        actie: z.string(),
-        doeltype: z.string(),
-        doelId: z.string().nullable(),
-        actor: z.enum(['zelf', 'ander', 'systeem']),
+        at: z.string(),
+        action: z.string(),
+        targetType: z.string(),
+        targetId: z.string().nullable(),
+        actor: z.enum(['self', 'other', 'system']),
         details: z.record(z.string(), z.unknown()),
       }),
     ),
@@ -147,7 +147,7 @@ describe('GET /api/me/export: permissions (spec privacy, role matrix)', () => {
 
     const { body } = await exportOf(admin.browser);
 
-    expect(body.kern.account).toMatchObject({ id: admin.userId, email: admin.email, rol: 'admin' });
+    expect(body.core.account).toMatchObject({ id: admin.userId, email: admin.email, role: 'admin' });
   });
 
   test('privacy/AC-3: an ID in the query is refused (input .strict()): 400 VALIDATION', async () => {
@@ -165,12 +165,12 @@ describe('privacy/AC-3: the export of an ordinary user', () => {
 
     const { text, body } = await exportOf(a.browser);
 
-    expect(exportContract.output.parse(JSON.parse(text))).toMatchObject({ formaat: 1 });
-    expect(Number.isNaN(Date.parse(body.gemaakt))).toBe(false);
-    expect(body.kern.account).toMatchObject({ id: a.userId, naam: a.naam, email: a.email, rol: 'user' });
-    expect(Number.isNaN(Date.parse(body.kern.account.aangemaakt))).toBe(false);
-    expect(body.kern.sessies.map((sessie) => sessie.userAgent).sort()).toStrictEqual([...a.userAgents].sort());
-    for (const sessie of body.kern.sessies) expect(Number.isNaN(Date.parse(sessie.aangemaakt))).toBe(false);
+    expect(exportContract.output.parse(JSON.parse(text))).toMatchObject({ format: 2 });
+    expect(Number.isNaN(Date.parse(body.createdAt))).toBe(false);
+    expect(body.core.account).toMatchObject({ id: a.userId, name: a.naam, email: a.email, role: 'user' });
+    expect(Number.isNaN(Date.parse(body.core.account.createdAt))).toBe(false);
+    expect(body.core.sessions.map((sessie) => sessie.userAgent).sort()).toStrictEqual([...a.userAgents].sort());
+    for (const sessie of body.core.sessions) expect(Number.isNaN(Date.parse(sessie.createdAt))).toBe(false);
   });
 
   test('privacy/AC-3: no session token, password hash, TOTP secret, backup code or recipient in the response', async () => {
@@ -203,7 +203,7 @@ describe('privacy/AC-3: the export of an ordinary user', () => {
     for (const sleutel of ['token', 'password', 'secret', 'backupCodes', 'recipient', 'ipAddress']) {
       expect(text).not.toContain(`"${sleutel}"`);
     }
-    expect(body.kern.mails.map((mail) => mail.soort).sort()).toStrictEqual(['core.invitation', 'core.password_reset']);
+    expect(body.core.mails.map((mail) => mail.kind).sort()).toStrictEqual(['core.invitation', 'core.password_reset']);
   });
 
   test('privacy/AC-3: without mails and audit rows: empty lists, no error', async () => {
@@ -211,10 +211,10 @@ describe('privacy/AC-3: the export of an ordinary user', () => {
 
     const { body } = await exportOf(user.browser);
 
-    expect(body.kern.mails).toStrictEqual([]);
+    expect(body.core.mails).toStrictEqual([]);
     // Only the role assignment at the creation of the account (core.role.assign, without actor).
-    expect(body.kern.audit.map((regel) => [regel.actie, regel.actor])).toStrictEqual([['core.role.assign', 'systeem']]);
-    expect(body.kern.sessies.length).toBeGreaterThanOrEqual(1);
+    expect(body.core.audit.map((regel) => [regel.action, regel.actor])).toStrictEqual([['core.role.assign', 'system']]);
+    expect(body.core.sessions.length).toBeGreaterThanOrEqual(1);
   });
 });
 
@@ -231,25 +231,25 @@ describe('privacy/AC-4: two users, no row of the other', () => {
     const exportA = await exportOf(a.browser);
     const exportB = await exportOf(b.browser);
 
-    // The ID of B is in it only as doelId of A's own action (A unblocked B; privacy/AC-5), nowhere else.
-    const metIdVanB = exportA.body.kern.audit.filter((regel) => JSON.stringify(regel).includes(b.userId));
+    // The ID of B is in it only as targetId of A's own action (A unblocked B; privacy/AC-22), nowhere else.
+    const metIdVanB = exportA.body.core.audit.filter((regel) => JSON.stringify(regel).includes(b.userId));
     expect(metIdVanB).toStrictEqual([
-      expect.objectContaining({ actie: 'core.account.unblock', actor: 'zelf', doelId: b.userId }),
+      expect.objectContaining({ action: 'core.account.unblock', actor: 'self', targetId: b.userId }),
     ]);
-    expect(JSON.stringify({ ...exportA.body, kern: { ...exportA.body.kern, audit: [] } })).not.toContain(b.userId);
+    expect(JSON.stringify({ ...exportA.body, core: { ...exportA.body.core, audit: [] } })).not.toContain(b.userId);
     for (const verboden of [b.email, b.naam, b.mailAddress, ...b.userAgents, 'secret-system-Squirrel']) {
       expect(exportA.text).not.toContain(verboden);
     }
     for (const verboden of [a.email, a.naam, a.mailAddress, ...a.userAgents, 'secret-system-Dolphin']) {
       expect(exportB.text).not.toContain(verboden);
     }
-    expect(exportA.body.kern.account.id).toBe(a.userId);
-    expect(exportB.body.kern.account.id).toBe(b.userId);
-    expect(exportA.body.kern.sessies).toHaveLength(2);
-    expect(exportA.body.kern.mails).toHaveLength(2);
+    expect(exportA.body.core.account.id).toBe(a.userId);
+    expect(exportB.body.core.account.id).toBe(b.userId);
+    expect(exportA.body.core.sessions).toHaveLength(2);
+    expect(exportA.body.core.mails).toHaveLength(2);
   });
 
-  test('privacy/AC-4 and privacy/AC-5: the row of B about A has actor ander without the ID of B; the own action of A has actor zelf and its doelId', async () => {
+  test('privacy/AC-22 and privacy/AC-4: the row of B about A has actor other without the ID of B; the own action of A has actor self and its targetId', async () => {
     const a = await seeded('Pheasant');
     const b = await seeded('Chamois');
     await auditAsDefiner([
@@ -259,12 +259,12 @@ describe('privacy/AC-4: two users, no row of the other', () => {
 
     const { body } = await exportOf(a.browser);
 
-    const door = body.kern.audit.find((regel) => regel.actie === 'core.account.block');
-    expect(door).toMatchObject({ actor: 'ander', doelId: a.userId, details: {} });
-    const zelf = body.kern.audit.find((regel) => regel.actie === 'core.account.unblock');
-    expect(zelf).toMatchObject({ actor: 'zelf', doelId: b.userId });
-    const systeem = body.kern.audit.find((regel) => regel.actie === 'core.account.reinvite');
-    expect(systeem).toMatchObject({ actor: 'systeem', details: {} });
+    const door = body.core.audit.find((regel) => regel.action === 'core.account.block');
+    expect(door).toMatchObject({ actor: 'other', targetId: a.userId, details: {} });
+    const zelf = body.core.audit.find((regel) => regel.action === 'core.account.unblock');
+    expect(zelf).toMatchObject({ actor: 'self', targetId: b.userId });
+    const systeem = body.core.audit.find((regel) => regel.action === 'core.account.reinvite');
+    expect(systeem).toMatchObject({ actor: 'system', details: {} });
   });
 });
 

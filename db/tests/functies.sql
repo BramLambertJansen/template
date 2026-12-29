@@ -51,6 +51,8 @@ insert into catalogus values
   ('app.enqueue_file_deletion()', 'intern', 'trigger function of public.files'),
   -- Privacy (spec privacy, deel B): export of one's own data; without an actor UNAUTHENTICATED (privacy/AC-9).
   ('app.export_me()', 'client', null),
+  -- Privacy (spec privacy, part D): the same export in format 2, with English names (privacy/AC-24).
+  ('app.kit_export_me()', 'client', null),
   -- Privacy (spec privacy, deel C): delete an account fully; only an admin with MFA, otherwise 42501 (privacy/AC-17).
   ('app.delete_account(text)', 'client', null),
   -- File storage (spec bestandsopslag, deel C): the job files.delete-blobs claims and finishes keys as app_jobs.
