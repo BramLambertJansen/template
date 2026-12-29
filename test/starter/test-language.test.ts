@@ -19,7 +19,8 @@ import { appUiTextsNl } from '#web/copy/ui.nl.ts';
 
 const ROOT = path.resolve(import.meta.dirname, '../..');
 const CATALOGUE = 'src/web/features/design-system/';
-const CATALOGUE_TESTS = [CATALOGUE, 'e2e/design-system'];
+// How a browser test opens that page: by its address or through the helper of e2e/support.
+const OPENS_CATALOGUE = [/^\/design-system(?:$|\?)/, /\/design-system\.ts$/];
 
 // Test files whose subject is one named set or locale, with the reason.
 const NAMED_SUBJECT: Readonly<Record<string, string>> = {
@@ -71,8 +72,10 @@ function literals(file: string, text: string, withMarkup = false): string[] {
 /** The literals of a test file that are a set text; `catalogue` holds what the catalogue source writes out. */
 function hits(file: string, text: string, catalogue: ReadonlySet<string>): string[] {
   if (file in NAMED_SUBJECT) return [];
-  const ofPage = CATALOGUE_TESTS.some((prefix) => file.startsWith(prefix));
-  return literals(file, text).filter((value) => SET_TEXTS.has(value) && !(ofPage && catalogue.has(value)));
+  const written = literals(file, text);
+  const opens = file.startsWith('e2e/') && written.some((value) => OPENS_CATALOGUE.some((form) => form.test(value)));
+  const ofPage = file.startsWith(CATALOGUE) || opens;
+  return written.filter((value) => SET_TEXTS.has(value) && !(ofPage && catalogue.has(value)));
 }
 
 const isTest = (file: string): boolean => /\.test\.tsx?$/.test(file);
@@ -116,6 +119,10 @@ describe('ui-language/AC-10: the scan itself', () => {
 
     expect(hits(`${CATALOGUE}made-up.test.tsx`, source, catalogue)).toStrictEqual([dutch]);
     expect(hits('src/web/made-up.test.tsx', source, catalogue)).toStrictEqual([english, dutch]);
+    expect(hits('e2e/made-up.spec.ts', source, catalogue)).toStrictEqual([english, dutch]);
+    expect(hits('e2e/made-up.spec.ts', `page.goto('/design-system?vak=acties'); ${source}`, catalogue)).toStrictEqual([
+      dutch,
+    ]);
   });
 
   test('every listed file exists and says why it is listed', () => {

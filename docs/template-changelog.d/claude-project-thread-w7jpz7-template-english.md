@@ -8,5 +8,4 @@ soort: gewijzigd
 
 ### Bij een update
 
-- Nothing has to happen. An update replaces the tests of the kit; the tests of the screens of an app are the app's own. The browser
-  tests of the kit now follow `APP_LANGUAGE`, so they no longer stand in the way of `'en'`.
+- Nothing has to happen. An update replaces the tests of the kit; the tests of the screens of an app are the app's own.
