@@ -6,7 +6,7 @@ import { ruleId } from '../support/rule-ids.ts';
 
 // Spec rolhek-leerpunten/AC-5 (lesson #736), evidence file: `gh pr create --head <branch met merge>` stays refused for
 // the main session (WS-04, R-ROLE-11), now with a hint. No loosening follows (OV-3): the green rows are regression.
-// Ctx: the fixed ctx from the measurement table (the one of rolhek-pr-merge.test.ts), plus `netwerkvormen`.
+// Ctx: the fixed ctx from the measurement table (the one of rolhek-pr-merge.test.ts), plus `networkForms`.
 const config = loadConfig(readFileSync(path.resolve(import.meta.dirname, '../../.claude/gates.json'), 'utf8'));
 
 function verdict(command: string) {

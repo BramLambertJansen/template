@@ -1,11 +1,11 @@
 // Tests for scripts/kit/template-release.mjs (spec docs/template/specs/template-release.md, AC-2 and AC-3, plus
-// `releasesUit` with the messages of release-versie/AC-1), written before the build. No network, no docker: fixture
+// `releasesFrom` with the messages of release-versie/AC-1), written before the build. No network, no docker: fixture
 // templates in a temporary directory; the script runs via spawnSync with the fixture as working directory.
 //
 // The interface the developer builds:
 //
-//   export function releasesUit(changelog: string): { versie: string; datum: string; notities: string[] }[]
-//     the releases under `## [Unreleased]` in the order of the list (newest first); `notities` are the list items under
+//   export function releasesFrom(changelog: string): { versie: string; datum: string; notities: string[] }[]
+//     the releases under `## [Unreleased]` in the order of the list (newest first); `notes` are the list items under
 //     `### Bij een update` of that release. A note is the text of the item without `- `; an indented continuation line
 //     belongs to the same item (the test normalizes whitespace and checks only the text). Throws with the messages of
 //     `latestRelease` in test/scripts/template-version.test.ts: "de eerste kop is niet …", "geen releasekop …",
@@ -67,7 +67,7 @@ describe('english-part-tests-retired/AC-22: the error on a changelog fragment li
 
 const clean = (text: string): string => text.replace(/^-\s+/, '').replace(/\s+/g, ' ').trim();
 
-// --- releasesUit ---------------------------------------------------------------------------------------------------------
+// --- releasesFrom ---------------------------------------------------------------------------------------------------------
 
 describe('release-versie/AC-1 via releasesFrom: the messages for an invalid list', () => {
   test.each([

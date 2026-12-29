@@ -1,5 +1,5 @@
 // Lessons #1741 and #1747: a sandbox cannot write the skill, agent and hook files, so a branch switch left them old or
-// left a removed one behind, and that showed only as red tests after minutes. `stoptOpOudeBestanden` looks before the
+// left a removed one behind, and that showed only as red tests after minutes. `stopsOnOldFiles` looks before the
 // gates, names each file and reads only; it writes and deletes nothing. settings.json only warns: a cloud sandbox can
 // hold an old one that the agent cannot replace.
 // Known limit: in a shallow clone the older commit can be missing, then an old file looks new.
@@ -48,7 +48,7 @@ function line(root, path, notFollowed) {
     : `  ${path}: gone from the commit, delete it (in a sandbox: the owner), or commit it if it is new`;
 }
 
-/** Reports that git could not read `wat`; the push stops. @param {string} what @returns {true} */
+/** Reports that git could not read `what`; the push stops. @param {string} what @returns {true} */
 function unreadable(what) {
   console.error(`✗ gate:push: push refused: ${what}. Nothing was pushed.`);
   return true;

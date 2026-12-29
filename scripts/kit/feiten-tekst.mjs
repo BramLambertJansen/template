@@ -23,9 +23,9 @@ const ADR_SHOWN = 10;
 const SPEC_OPEN = ['voorstel', 'goedgekeurd'];
 
 /**
- * By default the proposed (and unknown) ADRs and the ten accepted ones with the highest number, plus one count line; `alle`
+ * By default the proposed (and unknown) ADRs and the ten accepted ones with the highest number, plus one count line; `all`
  * shows the full list (meting-stuurt/AC-5). So the output does not grow with every new ADR (R-DOC-09).
- * The list is of one directory; `volgende` is the free number of that directory.
+ * The list is of one directory; `next` is the free number of that directory.
  * @param {readonly Adr[]} list
  * @param {boolean} all
  * @param {readonly string[]} [reserved]
@@ -49,7 +49,7 @@ const isOpen = (status) => SPEC_OPEN.includes(status) || status.startsWith('deel
 
 /**
  * By default only specs on `voorstel`, `goedgekeurd` and partly built, plus one line with the count per other status (the
- * state `gebouwd` and `vervallen`); `alle` shows the full list (meting-stuurt/AC-5, gebouwd-zonder-nummer/AC-25).
+ * state `gebouwd` and `vervallen`); `all` shows the full list (meting-stuurt/AC-5, gebouwd-zonder-nummer/AC-25).
  * @param {readonly Spec[]} list
  * @param {boolean} all
  * @param {string} [map] the directory of this list, for the count line
@@ -77,9 +77,9 @@ function specsRow(row) {
 }
 
 /**
- * The text form of the section `specs`: per spec only name and status column; `stand`, `gebouwd` and `levend` are only in
+ * The text form of the section `specs`: per spec only name and status column; `stand`, `gebouwd` and `living` are only in
  * `--json` (gebouwd-zonder-nummer/AC-25), so the text does not grow with the AC coverage.
- * @param {unknown} section the output of `lezerSecties(…).specs()`
+ * @param {unknown} section the output of `readerSections(…).specs()`
  * @returns {unknown}
  */
 export function specsText(section) {

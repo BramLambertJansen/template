@@ -1,5 +1,5 @@
 // Spec github-route AC-22 (ADR 0120 point 2), build PR b: the free REST reads of the main session, on a real git
-// repository. Black box: `decide` with the real `rolhekContext`. The repository is never written after the setup.
+// repository. Black box: `decide` with the real `roleGateContext`. The repository is never written after the setup.
 import { readFileSync } from 'node:fs';
 import { afterAll, beforeAll, describe, expect, test, vi } from 'vitest';
 import { roleGateContext } from '../../rails/hooks/lib/rolhek-context.mjs';

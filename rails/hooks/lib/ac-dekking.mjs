@@ -13,8 +13,8 @@ export { AC_NR } from './ac-id.mjs';
 /** @typedef {{ files: readonly string[], read: (path: string) => string | null }} Boom */
 /** @typedef {'voorstel' | 'goedgekeurd' | 'vervallen'} OwnerStatus */
 /**
- * `gebouwd`, `genoemd` and `levend` are AC ids (`AC-n`, `AC-nb`: AC-30) in natural order: `gebouwd` the live ACs that a
- * test file that counts for them names, `genoemd` those that any test file names (AC-31); `vervallen` the own withdrawn
+ * `gebouwd`, `named` and `living` are AC ids (`AC-n`, `AC-nb`: AC-30) in natural order: `gebouwd` the live ACs that a
+ * test file that counts for them names, `named` those that any test file names (AC-31); `vervallen` the own withdrawn
  * ACs (AC-5).
  * @typedef {{ owner: OwnerStatus | undefined, stand: 'niet' | 'deels' | 'gebouwd', built: string[], named: string[], living: string[], lapsed: string[] }} Coverage
  */
@@ -32,7 +32,7 @@ export const ADR_STATUS = new RegExp(`^Status:\\s*(${ADR_WORDS.join('|')})\\b`, 
 // An AC id as a whole word, with an optional prefix `<naam>/` (group 1); group 2 is the id (`AC_NR`, AC-30).
 export const AC_ID = new RegExp(`(?<![\\w/-])(?:([\\w.-]+)\\/)?(${AC_NR})(?![\\w-])`, 'g');
 
-// The spec status line in Dutch or English plus the legacy `gebouwd`; group 1 is the raw word (AC-8). `eigenaarStatus`
+// The spec status line in Dutch or English plus the legacy `gebouwd`; group 1 is the raw word (AC-8). `ownerStatus`
 // gives the canonical Dutch status.
 export const SPEC_STATUS = new RegExp(
   `^status:\\s*(${longestFirst([...readWords('specStatus'), 'gebouwd']).map(escape).join('|')})\\b`,
@@ -40,11 +40,11 @@ export const SPEC_STATUS = new RegExp(
 );
 // `built` is no owner status but is refused as `gebouwd` is (spec english-conversion-expand/AC-6, decision D7).
 const BUILT_LINE = /^status:[ \t]*(?:gebouwd|built)\b[^\n]*$/m;
-// An id with a prefix as a whole word in a test file, as `heelWoord` checks it: the index of one test text.
+// An id with a prefix as a whole word in a test file, as `wholeWord` checks it: the index of one test text.
 const NAMED = new RegExp(`(?<![\\w/.-])([\\w.-]+\\/${AC_NR})(?![\\w-])`, 'g');
 
 /**
- * Regex that finds `naam` as a whole word: no word character, `/`, `.` or `-` before it (so not in `andere/mijn/AC-1` or
+ * Regex that finds `name` as a whole word: no word character, `/`, `.` or `-` before it (so not in `andere/mijn/AC-1` or
  * `x.mijn/AC-1`), no word character or `-` after it. @param {string} name
  */
 export function wholeWord(name) {
@@ -179,7 +179,7 @@ function checkPaths(text, own) {
   return paths;
 }
 
-/** The index per tree, so that `dekkingVanSpec` reads the test files of the same tree once. */
+/** The index per tree, so that `coverageOfSpec` reads the test files of the same tree once. */
 /** @typedef {{ perFile: ReadonlyMap<string, ReadonlySet<string>>, all: ReadonlySet<string> }} Index the named ids per test file and in all of them */
 /** @type {WeakMap<Boom, Index>} */
 const INDEX = new WeakMap();
@@ -199,7 +199,7 @@ function namedInTests(boom) {
 }
 
 /**
- * The state of a spec from its owner status and a set of its live ACs: `gebouwd`, or `genoemd` for the rules that write
+ * The state of a spec from its owner status and a set of its live ACs: `gebouwd`, or `named` for the rules that write
  * to the baseline (AC-22, AC-23).
  * @param {OwnerStatus | undefined} owner @param {readonly string[]} ids @param {readonly string[]} living
  * @returns {Coverage['stand']}
@@ -246,7 +246,7 @@ export function coverageOfSpec(spec, boom) {
 }
 
 /**
- * The coverage of every spec file (`SPEC_BESTAND`) in the tree.
+ * The coverage of every spec file (`SPEC_FILE`) in the tree.
  * @param {Boom} boom @returns {Map<string, Coverage>}
  */
 export function acCoverage(boom) {

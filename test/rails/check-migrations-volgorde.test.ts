@@ -66,7 +66,7 @@ function add(root: string, names: readonly string[]): void {
   }
 }
 
-// The template ref (a second ref in the same repo) holds main plus the given files; then back on `terug`.
+// The template ref (a second ref in the same repo) holds main plus the given files; then back on `back`.
 function putTemplate(root: string, files: Readonly<Record<string, string>>, back = 'work'): void {
   git(root, 'switch', '-q', '-c', 'template-branch', 'main');
   for (const [name, sql] of Object.entries(files)) write(root, name, sql);
@@ -76,7 +76,7 @@ function putTemplate(root: string, files: Readonly<Record<string, string>>, back
   git(root, 'switch', '-q', back);
 }
 
-// main moves on after `werk` branched off.
+// main moves on after `work` branched off.
 function mainAhead(root: string, names: readonly string[]): void {
   git(root, 'switch', '-q', 'main');
   add(root, names);

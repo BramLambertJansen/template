@@ -97,7 +97,7 @@ function hashObject(dir: string, text: string): string {
   return git(dir, 'hash-object', '-w', file);
 }
 
-// ---------- AC-7: vertrouwdeTekstOptioneel ----------
+// ---------- AC-7: trustedTextOptional ----------
 
 const APP_TEXT = `${JSON.stringify(APP_PAYMENTS)}\n`;
 const GATES_TEXT = `${JSON.stringify(fresh())}\n`;

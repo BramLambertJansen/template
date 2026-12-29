@@ -28,7 +28,7 @@ export function cleanEnv() {
 }
 
 /**
- * A child process with the clean environment, in its own process group so that `stopKinderen()` also reaches the grandchildren.
+ * A child process with the clean environment, in its own process group so that `stopChildren()` also reaches the grandchildren.
  * Async: a synchronous call would block signals on this process.
  * @param {string} cwd
  * @param {string} program
@@ -139,8 +139,8 @@ export function cleanUp(filePath, prefix) {
 
 /**
  * Cleans up the copy on SIGINT/SIGTERM (exit 130/143) and first stops the running children. Install it before the copy
- * is made and report its directory with `zet()` before filling it: a signal during the synchronous copy is only handled
- * after that, so the directory is known by then. `ontkoppel()` removes the handlers again.
+ * is made and report its directory with `put()` before filling it: a signal during the synchronous copy is only handled
+ * after that, so the directory is known by then. `unlink()` removes the handlers again.
  * @param {string} prefix
  * @param {boolean} keep
  * @returns {{ put: (target: string) => void, unlink: () => void }}

@@ -8,7 +8,7 @@ import { adapterErrors } from '../../scripts/kit/check-storage-adapters.mjs';
 // file that runs fileStorageContract on that adapter. The fixture repos are in
 // test/rails/fixtures/storage-adapters/<geval>/ as files with the extension .fixture (so they stay out of typecheck,
 // lint and depcruise); each test copies one to a temporary directory under TMPDIR (test/setup/tmp-root.ts cleans up)
-// and strips the extension. What the check reports (the name adapterFouten, source file and the word
+// and strips the extension. What the check reports (the name adapterErrors, source file and the word
 // fileStorageContract) is in the integration note of part A.
 
 const repo = path.join(import.meta.dirname, '../..');

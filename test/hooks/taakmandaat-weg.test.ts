@@ -44,7 +44,7 @@ const PATHS = [
 ];
 
 /**
- * main (= origin/main) with a spec and, if `metRecord`, an owner record that names all `PADEN`; then the branch
+ * main (= origin/main) with a spec and, if `withRecord`, an owner record that names all `PATHS`; then the branch
  * `feat/example`. The spec is at `status` (digest of the content, so valid for `voorstel` too).
  */
 function makeRepo(options: { status: string; withRecord: boolean; recordStatus?: string }): Fixture {

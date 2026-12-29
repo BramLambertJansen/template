@@ -19,11 +19,11 @@ import { isEnglish } from '../../scripts/kit/language-detector.mjs';
 // against the merge base are in test/rails/ac-dekking-basis.test.ts.
 //
 // The API the tests pin (rails/hooks/lib/ac-dekking.mjs, pure: no fs, no git):
-//   eigenaarStatus(text)                  `status: gebouwd…` (any comment) → 'goedgekeurd'; else status; none → undefined
-//   gebouwdRegel(text)                    the literal status line if it starts with `status: gebouwd`, else null
-//   dekkingVanSpec({ file, text }, boom)  → { eigenaar, stand: 'niet' | 'deels' | 'gebouwd', gebouwd: string[], genoemd: string[], levend: string[] }
-//   acDekking(boom)                       → Map<specpad, Dekking>; boom = { bestanden, lees }
-// The module takes over TESTBESTAND, SPEC_BESTAND and heelWoord from scripts/kit/check-docs.mjs (which re-exports
+//   ownerStatus(text)                  `status: gebouwd…` (any comment) → 'goedgekeurd'; else status; none → undefined
+//   builtLine(text)                    the literal status line if it starts with `status: gebouwd`, else null
+//   coverageOfSpec({ file, text }, boom)  → { eigenaar, stand: 'niet' | 'deels' | 'gebouwd', gebouwd: string[], genoemd: string[], levend: string[] }
+//   acCoverage(boom)                       → Map<specpad, Dekking>; boom = { bestanden, lees }
+// The module takes over TESTBESTAND, SPEC_FILE and wholeWord from scripts/kit/check-docs.mjs (which re-exports
 // them).
 const ROOT = path.resolve(import.meta.dirname, '../..');
 const MODULE = path.join(ROOT, 'rails/hooks/lib/ac-dekking.mjs');
@@ -174,7 +174,7 @@ describe('AC-5: an AC in the withdrawn form is not in levend', () => {
   });
 });
 
-// --- AC-16: acDekking ------------------------------------------------------------------------------------------------------
+// --- AC-16: acCoverage ------------------------------------------------------------------------------------------------------
 
 describe('AC-16: acCoverage per spec', () => {
   const twoAcs = (ns: string) => [ac(ns, 1), ac(ns, 2)];
@@ -493,7 +493,7 @@ describe('AC-22: rule 14 checks every spec with at least one built AC, except th
     expect(await deadPaths(withProse([`See \`${DEAD}\`.`], 'vervallen'))).toStrictEqual([]);
   });
 
-  // Rule 14 reads `genoemd`, so AC-31 adds and removes no baseline key.
+  // Rule 14 reads `named`, so AC-31 adds and removes no baseline key.
   test('gebouwd-zonder-nummer/AC-22: an AC that only a file outside its Test: field names gives the same keys as a built AC', async () => {
     const lines = [
       ac('demo', 1, `Given \`${DEAD}\`, then something. Test: \`test/demo.test.ts\``),
@@ -540,7 +540,7 @@ describe('AC-23: rule 7 (:vorm) checks "Kopieer de vorm van" as long as the spec
     expect(await form(withForm('gebouwd', [ac('demo', 1), ac('demo', 2)]))).toStrictEqual([FORM_KEY]);
   });
 
-  // Rule 7 reads `genoemd`, so AC-31 adds and removes no baseline key.
+  // Rule 7 reads `named`, so AC-31 adds and removes no baseline key.
   test('gebouwd-zonder-nummer/AC-23: not reported when a file outside the Test: fields names every live AC, reported when it names only some', async () => {
     const lines = [1, 2].map((n) => ac('demo', n, 'Given something. Test: `test/demo.test.ts`'));
     const elsewhere = (...ids: string[]) => ({

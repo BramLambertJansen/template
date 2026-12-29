@@ -26,8 +26,8 @@ import { GIT_ENV } from '../support/git-env.ts';
 //     export const INVOER: readonly string[]       pathspecs, each with `:(glob)` from the root (design point 5)
 //     export const DEADLINE_MS: number             540_000 (< 600 s of the settings entry)
 //     export const KILL_GRACE_MS: number           5_000 (between SIGTERM and SIGKILL)
-//     export async function toolchainHerstel(payload: unknown, deps: HerstelDeps): Promise<{ stdout?: string; exit?: number }>
-//   HerstelDeps = {
+//     export async function toolchainRepair(payload: unknown, deps: RepairDeps): Promise<{ stdout?: string; exit?: number }>
+//   RepairDeps = {
 //     root: string;                                project root (git root); cwd of `bash scripts/cloud-setup.sh`
 //     env: Record<string, string | undefined>;     environment of the hook: CLAUDE_CODE_REMOTE, HOME, PATH, RAILS_ANKER (anchor SHA)
 //     deadlineMs?: number;                         default DEADLINE_MS
@@ -39,7 +39,7 @@ import { GIT_ENV } from '../support/git-env.ts';
 //   - starts commands via the PATH of `deps.env` (pnpm, git, bash); pnpm with cwd = deps.env.HOME.
 //   - stdout is one line (ending in \n) or absent/empty; exit is always 0.
 //   - log file: `<env.HOME>/.cache/werkstraat/toolchain-herstel.log` (stdout+stderr of the script).
-//   rails/hooks/werkstraat.mjs: subcommand `toolchain-herstel` (runs toolchainHerstel with deps.root = project root,
+//   rails/hooks/werkstraat.mjs: subcommand `toolchain-herstel` (runs toolchainRepair with deps.root = project root,
 //   deps.env = process.env); on an unexpected error it writes `✗ toolchain-herstel failed: <melding> (report this; the session starts as usual)`
 //   to stdout and ends with exit 0.
 const REPO = path.join(import.meta.dirname, '../..');
@@ -138,7 +138,7 @@ interface Worktree {
   logFile: string;
 }
 
-/** A log stub: writes `naam<TAB>arg…<TAB>@cwd` to STUB_LOG and then runs `uitvoer`. */
+/** A log stub: writes `naam<TAB>arg…<TAB>@cwd` to STUB_LOG and then runs `output`. */
 function logStub(dir: string, name: string, output: string): void {
   const file = path.join(dir, name);
   const line = `printf '%s' ${name}; for a in "$@"; do printf '\\t%s' "$a"; done; printf '\\t@%s\\n' "$PWD" >> "$STUB_LOG"`;
@@ -296,7 +296,7 @@ describe('cloud-toolchain-zelfherstel/AC-3 detection equal to toolchainProblemIn
     ),
   );
 
-  /** `toolchainProbleemIn` is null? With the same injected Node version and the same pnpm stub as the hook. */
+  /** `toolchainProblemIn` is null? With the same injected Node version and the same pnpm stub as the hook. */
   function problemIsNull(w: Worktree, node: string): boolean {
     const original = Object.getOwnPropertyDescriptor(process, 'version');
     Object.defineProperty(process, 'version', { value: node, configurable: true });
@@ -439,7 +439,7 @@ const TABLE: { name: string; filePath: string; source: string }[] = [
   { name: 'scripts/kit/', filePath: 'scripts/kit/pnpm-installeer.mjs', source: 'cloud-setup.sh runs this' },
 ];
 
-/** Which of `paden` matches a pathspec from `invoer`? Real git, in a temporary repo with those paths as untracked files. */
+/** Which of `paden` matches a pathspec from `input`? Real git, in a temporary repo with those paths as untracked files. */
 function matched(input: readonly string[], paden: readonly string[]): Set<string> {
   const dir = tmp('th-invoer-');
   git(dir, 'init', '-q');
@@ -451,7 +451,7 @@ function matched(input: readonly string[], paden: readonly string[]): Set<string
   return new Set(r.stdout.split('\0').filter((p) => p !== ''));
 }
 
-/** Repo-relative paths of the relative imports of `bestand`, recursively. */
+/** Repo-relative paths of the relative imports of `file`, recursively. */
 function importTreePaths(start: string): string[] {
   const visited = new Set<string>();
   const wait = [path.join(REPO, start)];

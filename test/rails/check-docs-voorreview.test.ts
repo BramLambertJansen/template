@@ -224,7 +224,7 @@ test.each([
 });
 
 // CHANGED (templateregime, ADR 0089 point 3): CODEOWNERS follows the decision column of the path table; these two paths
-// are still not in gates, but (decision `eigenaar`) now do have the owner in CODEOWNERS (`eigenaarVan`, last pattern
+// are still not in gates, but (decision `eigenaar`) now do have the owner in CODEOWNERS (`ownerOf`, last pattern
 // wins).
 test.each(['src/api/app.ts', 'src/shared/permissions.ts'])(
   'point 18: %s is not in gates but has the owner in CODEOWNERS',

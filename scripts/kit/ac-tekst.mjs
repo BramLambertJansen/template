@@ -138,7 +138,7 @@ export function acItem(text, id) {
 
 /**
  * The spec in the tree with this name or namespace as prefix, or undefined. @param {Boom} boom @param {string} before
- * `namen` are the prefixes under which the list item of an own AC can stand (name and namespace).
+ * `names` are the prefixes under which the list item of an own AC can stand (name and namespace).
  * @returns {{ file: string, name: string, names: string[] } | undefined}
  */
 function specOf(boom, before) {

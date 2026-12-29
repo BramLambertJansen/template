@@ -28,7 +28,7 @@ import { makeSource, writeDriver } from './trial-fixture';
 //                                                          console.error `✗ check:new-resource: weigert <pad> te verwijderen: niet de eigen tijdelijke map`)
 // On import: no process, no directory, no output.
 // CHANGED (old-app-route-removed, ADR 0133): the copy is the assembled starter. The copy is tested through draaiProef
-// (the spec names no new function for it), no longer through `kopie()`.
+// (the spec names no new function for it), no longer through `copy()`.
 // REMOVED with owner approval (ADR 0133, 28 December 2026): the three cases for the history of the source in the copy
 // (lesson #363: parent commit, alternates, shallow boundary). The only test that needed it was the one of app:init.
 const dirs: string[] = [];
@@ -324,7 +324,7 @@ describe('onSignal', () => {
   });
 
   test('check:new-resource uses it, and a red gate gives a ✗ line without a stack trace', () => {
-    // CHANGED (ADR 0073): check:new-resource uses bijSignaal via draaiProef from draai-proef.mjs.
+    // CHANGED (ADR 0073): check:new-resource uses onSignal via draaiProef from draai-proef.mjs.
     expect(readFileSync(path.join(ROOT, 'scripts/kit/check-new-resource.mjs'), 'utf8')).toMatch(
       /import \{[^}]*\brunTrial\b[^}]*\} from '\.\/draai-proef\.mjs'/,
     );

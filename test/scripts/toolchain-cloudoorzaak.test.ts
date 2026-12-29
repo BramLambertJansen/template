@@ -5,8 +5,8 @@ import path from 'node:path';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import { toolchainProblem, toolchainProblemIn } from '../../scripts/kit/toolchain.mjs';
 
-// Spec cloud-toolchain-zelfherstel, AC-11. Expected (still to be built): `toolchainProbleem(feiten)` gets the optional
-// fact `cloud: boolean` (default false) and `toolchainProbleemIn(root, { pnpmTimeoutMs?, cloud? })` the option `cloud`.
+// Spec cloud-toolchain-zelfherstel, AC-11. Expected (still to be built): `toolchainProblem(feiten)` gets the optional
+// fact `cloud: boolean` (default false) and `toolchainProblemIn(root, { pnpmTimeoutMs?, cloud? })` the option `cloud`.
 // `scripts/kit/feiten.mjs` passes `cloud: true` only when `CLAUDE_CODE_REMOTE=true`.
 const REPO = path.join(import.meta.dirname, '../..');
 const MISE = '[tools]\nnode = "26.11.1"\npnpm = "11"\n';
@@ -37,7 +37,7 @@ const facts = (node: string, nodeModules: boolean, cloud?: boolean) => ({
   ...(cloud === undefined ? {} : { cloud }),
 });
 
-/** A project dir with pin pnpm@11.28.2, a pnpm stub that returns `versie` and (optionally) node_modules markers. */
+/** A project dir with pin pnpm@11.28.2, a pnpm stub that returns `version` and (optionally) node_modules markers. */
 function projectDir(pnpmVersion: string, withModules: boolean): string {
   const root = tmp('cloudoorzaak-');
   mkdirSync(path.join(root, '.git'));

@@ -1,7 +1,7 @@
 // Bytes of the mandatory reading path per scenario (V2 measuring): `pnpm leespad [--json] [--ref <git-ref>] [--basis <git-ref>]`.
 // Without --ref from the worktree, with --ref via `git show <ref>:<pad>`. A file that is not there counts 0 and is listed
-// in `ontbreekt`.
-// Of docs/framework.md only the text before the first `## ` heading counts, plus chapter 8 with 8a, 8b… (`hoofdstukTekst`,
+// in `missing`.
+// Of docs/framework.md only the text before the first `## ` heading counts, plus chapter 8 with 8a, 8b… (`chapterText`,
 // like `feiten.mjs hoofdstuk 8`); without §8 the whole file. Per scenario the facts output that the scenario files
 // prescribe (leespad-feiten.mjs) counts too and, for `nieuwe-feature`, the path rules of an app feature (meting-stuurt/AC-4).
 // "Let op" comes only from the difference with the base (ADR 0070 point 1, meting-stuurt/AC-1): by default
@@ -237,7 +237,7 @@ function measurementText(m) {
 /** @typedef {{ read: (filePath: string) => string | Buffer | null, reader: import('./feiten-secties.mjs').Reader }} Reading */
 
 /**
- * Files, facts output and path rules per scenario; `totaal` is null when the facts are unknown.
+ * Files, facts output and path rules per scenario; `total` is null when the facts are unknown.
  * @param {Reading} reading @param {ReturnType<import('./leespad-feiten.mjs').worktreeCode>} code
  * @returns {Promise<Record<string, Scenario>>}
  */

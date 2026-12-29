@@ -4,7 +4,7 @@ import { expectNegativeTable } from '../support/negative-table.ts';
 
 // Spec leerlus-bewijs AC-13: a duplicate target that does not exist gives no error but "does not exist". GitHub gives a
 // 404 for an unknown number and a 410 (Gone) for a deleted issue; both count as a missing target, so the job still sets
-// the label and still checks the next duplicate comment. Without `magOntbreken` every error stays an error.
+// the label and still checks the next duplicate comment. Without `mayBeMissing` every error stays an error.
 describe('leerlus-bewijs/AC-13 a missing or deleted target does not crash the job', () => {
   test.each([404, 410])('leerlus-bewijs/AC-13: target lookup with status %i counts as missing', (status) => {
     expect(countsAsMissing(status, { mayBeMissing: true })).toBe(true);

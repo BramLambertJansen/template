@@ -32,7 +32,7 @@ const SEPARATOR = /[^\w./*?[\]@+~-]+/;
 
 /**
  * @typedef {{ root: string, cwd: string, cwdUnknown?: boolean, clean?: boolean, config: { selfLoading?: readonly string[] | undefined } }} SelfCtx
- * `ruim`: `Command.ruim` of the segment; a glob class then reads broadly (`globTekstRegex`, review B3, #622).
+ * `clean`: `Command.clean` of the segment; a glob class then reads broadly (`globTextRegex`, review B3, #622).
  * @typedef {{ deny: string[], ask: string[] }} SelfDecision
  */
 
@@ -44,8 +44,8 @@ function base(glob) {
 /**
  * A glob word as a regular expression per path part; `*`, `?` and `[…]` do not match a leading `.` (bash without
  * dotglob). A class as bash reads it, also with POSIX classes (AC-3, #618); without a closing `]` the `[` is literal
- * (spec rolhek-vooraf AC-2 (c), #622). `ruim`: the command had a `\`, `'` or `"`; a class can then match any character
- * (review B3, owner decision 7 November 2026, `globTekstRegex`).
+ * (spec rolhek-vooraf AC-2 (c), #622). `clean`: the command had a `\`, `'` or `"`; a class can then match any character
+ * (review B3, owner decision 7 November 2026, `globTextRegex`).
  * @param {string} piece @param {boolean} [clean]
  */
 function pieceRegex(piece, clean = false) {
@@ -64,7 +64,7 @@ function pieceChar(char) {
 /**
  * The self-loading pattern `rel` points to, or null. A plain word points to the path itself or the directory of a
  * `/**` pattern; a glob points to it when bash can make it match such a path. Case does not count (`.Git` on macOS).
- * `ruim`: see `stukRegex` (review B3, #622).
+ * `clean`: see `pieceRegex` (review B3, #622).
  * @param {string} rel @param {readonly string[]} list @param {boolean} [clean]
  */
 export function selfLoadingPattern(rel, list, clean = false) {
@@ -184,7 +184,7 @@ function explicitOutside(path, ctx) {
  * @param {readonly string[]} argv @param {SelfCtx} ctx
  */
 function gitWorktreeWithoutPaths(argv, ctx) {
-  // `git -C /elders …` writes another repository; `doelen` checks the paths themselves.
+  // `git -C /elders …` writes another repository; `targets` checks the paths themselves.
   if (programName(argv[0] ?? '') !== 'git' || relative(ctx.cwd, ctx) === null && ctx.cwd !== ctx.root) return null;
   const { subcommand, rest } = gitSubcommand(argv.slice(1));
   if (!GIT_WORKTREE.has(subcommand) || withoutWorktreePaths(subcommand, rest, ctx)) return null;
@@ -362,7 +362,7 @@ function gitDecision(argv, { ctx, rerouted, role }, decision) {
 /**
  * AC-3: `.git/**` is deny for every role; the other self-loading paths deny for a subagent and ask for the main
  * session. `ctx.cwd` is the directory after an earlier `cd` in the same command.
- * `ruim`: `Command.ruim`; then a glob class in every word and every redirect matches any character (review B3, #622,
+ * `clean`: `Command.clean`; then a glob class in every word and every redirect matches any character (review B3, #622,
  * owner decision 7 November 2026).
  * `chdir`: the directory a launcher starts the command in; redirects and `locks` are read from before it.
  * @param {{ argv: readonly string[], redirects: readonly string[], role: string, clean?: boolean,
@@ -378,7 +378,7 @@ export function selfLoading({ argv, redirects, role, clean = false, locks = [], 
     const message = 'after a `cd` to a directory known only at run time ($, backtick, or more than 32 possible directories), the role gate does not see where paths land (spec rolhek-vooraf AC-3)';
     // A target with a `.git` part can hit `.git/**` from an unknown directory: deny for every role, as in a known
     // directory (R-ROLE-03; spec rolhek-aanvalscorpus, review B5).
-    // The same split as `doelen` (`--target-directory=.git/hooks`), then per path part.
+    // The same split as `targets` (`--target-directory=.git/hooks`), then per path part.
     const gitTarget = [...opened, ...writeWords(argv)]
       .flatMap((word) => [word, ...word.split(SEPARATOR)])
       .some((part) => part.split('/').some((piece) => pieceRegex(piece, clean).test('.git')));

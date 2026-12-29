@@ -69,7 +69,7 @@ test('low memory: lint and tests do not overlap; all fast gates run once', () =>
 }, 30_000);
 
 test('enough memory: the existing parallel heavy lanes stay available', () => {
-  // Memory and load fixed in the hook, no override: the real decision of weinigGeheugen is tested.
+  // Memory and load fixed in the hook, no override: the real decision of littleMemory is tested.
   const result = run(64);
   expect(result.status).toBe(0);
   expect(result.overlap).toBe(true);

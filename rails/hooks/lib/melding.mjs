@@ -53,7 +53,7 @@ export function messageError(env) {
 
 /**
  * The command for the notification, or null (switched off with KIT_MELDING=uit or KIT_NOTIFY=off, in any combination; both
- * names set is the error of meldingFout; or no way to notify).
+ * names set is the error of messageError; or no way to notify).
  * @param {unknown} payload
  * @param {Env} env
  * @returns {Command | null}

@@ -1,6 +1,6 @@
 // Corpus of the path decisions of the role gate on Bash commands (rolhek-vooraf/AC-1, ADR 0071). Each row is an
 // existing test case from the source, with the outcome the check beforehand gives now (letting through too).
-// `bestanden` is what the role gate reads beforehand (null: does not exist); `rolhek-padcorpus.test.ts` checks each
+// `files` is what the role gate reads beforehand (null: does not exist); `rolhek-padcorpus.test.ts` checks each
 // row beforehand and replays it in the cage.
 export type Outcome = 'deny' | 'ask' | 'melding' | 'door';
 
@@ -14,8 +14,8 @@ export interface Row {
   readonly committed?: readonly string[];
   readonly lists?: Readonly<Record<string, readonly string[]>>;
   /**
-   * Paths git tracks in the index (rolhek-lezen/AC-11): what `ctx.gevolgd(paden)` reports as tracked. Without the
-   * field `ctx.gevolgd` does not exist.
+   * Paths git tracks in the index (rolhek-lezen/AC-11): what `ctx.followed(paden)` reports as tracked. Without the
+   * field `ctx.followed` does not exist.
    */
   readonly followed?: readonly string[];
   readonly onderhoud?: true;
@@ -3493,7 +3493,7 @@ export const PATH_CORPUS: readonly Row[] = [
 // form or path is closed. Every refused row has a base that passes (the first row of each block). For the other roles
 // nothing changes: `sed -n '1w x'` and `sed -n '1e touch x'` still pass there (known gap, spec rolhek-lezen OV-5),
 // refused with a kit script name in it (AC-17).
-// (A function instead of separate constants: `PADCORPUS` calls it before this place is initialised.)
+// (A function instead of separate constants: `PATH_CORPUS` calls it before this place is initialised.)
 function readRows(): readonly Row[] {
   const sedBase = "sed -n '1,20p' docs/framework.md";
   const reviewer = (command: string, outcome: Outcome, files: Row['files'] = {}): Row => ({
@@ -3532,7 +3532,7 @@ function readRows(): readonly Row[] {
     'ls -lZ docs',
     'ls docs -a',
   ];
-  // The same command as the base, but `ctx.gevolgd` does not report the path: closed.
+  // The same command as the base, but `ctx.followed` does not report the path: closed.
   const withoutFollowed: Row = {
     ...reviewer(sedBase, 'deny'),
     source: 'rolhek-lezen/AC-11 (path not tracked)',

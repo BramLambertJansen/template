@@ -7,7 +7,7 @@ import { unsafeCast } from '../../src/core/shared/unsafe-cast.ts';
 
 // Lesson #940, check-docs rule 20: a new GEWIJZIGD line for an AC in a test file, while the list item of that AC in the
 // spec equals the one on the base (origin/main), is a violation. The trees are in memory; the link to the merge base is
-// in `docsKrimp` (scripts/kit/check-docs.mjs) and is the same as for rule 6.
+// in `docsShrink` (scripts/kit/check-docs.mjs) and is the same as for rule 6.
 type Boom = { files: string[]; read: (path: string) => string | null };
 
 const boom = (files: Record<string, string>): Boom => ({

@@ -5,13 +5,13 @@
 // `quotecontinue`); the continued part keeps the mode, so an E-string goes on with backslash escapes. It does not
 // lean on the statement scanner of check-secdef.mjs, which differs from Postgres there (spec migratiepoorten, rule 5,
 // issue #1304). Everything else is a single-character token; the end positions are what matters. `b'…'`, `x'…'`,
-// `n'…'` and `u&'…'` become a word plus a plain string: same end. `regel` counts `\n` only, as check-migrations does:
+// `n'…'` and `u&'…'` become a word plus a plain string: same end. `line` counts `\n` only, as check-migrations does:
 // `\r\n` is one line break, a lone `\r` ends a comment but does not advance the reported line.
 
 /** @typedef {'word' | 'qname' | 'string' | 'estring' | 'body' | 'param' | 'number' | 'char' | 'comment'} Kind */
 /** @typedef {{ kind: Kind, text: string, line: number }} Token */
-/** @typedef {{ tokens: Token[], error: number | null }} Lexing `fout`: the line where reading failed, or null. */
-/** @typedef {{ kind: Kind, end: number }} Piece `eind` is exclusive; -1 means unterminated. */
+/** @typedef {{ tokens: Token[], error: number | null }} Lexing `error`: the line where reading failed, or null. */
+/** @typedef {{ kind: Kind, end: number }} Piece `end` is exclusive; -1 means unterminated. */
 
 const WHITE = /[ \t\n\r\f\v]/;
 const NAME = /[A-Za-z_\u0080-￿][A-Za-z0-9_$\u0080-￿]*/y;

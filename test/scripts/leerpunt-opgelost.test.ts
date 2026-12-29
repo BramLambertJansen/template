@@ -7,21 +7,21 @@ import { exported } from '../rails/template-repo-kit';
 // comment counts as evidence. The tester fixes the following extension of scripts/kit/leerpunt-check.mjs (the
 // developer builds it):
 //
-//   leesOpgelost(body: string): { soort: 'pr' | 'commit' | 'adr', waarde: string }[] | null
+//   readResolved(body: string): { soort: 'pr' | 'commit' | 'adr', waarde: string }[] | null
 //     Pure. `null` if the comment does not match `^\s*opgelost:\s*<lijst>\s*$` (case-insensitive for `opgelost:`);
 //     else the references in order: `#834` → { pr, '834' }, 7 to 40 lowercase hex → { commit, <sha> },
 //     `ADR 0100` → { adr, '0100' }.
 //     Any other shape, an empty list or an empty element (`#1,,#2`, `#1,`) makes the whole comment invalid (`null`).
-//   beoordeelOpgelost(nummer, bron, haalPr): Promise<'opgelost' | 'zonder-bewijs'>
-//     bron   = { reden, comments, standaardBranch, accounts } (comments as with `beoordeelSluiting`:
+//   judgeResolved(nummer, bron, fetchPr): Promise<'opgelost' | 'zonder-bewijs'>
+//     bron   = { reden, comments, defaultBranch, accounts } (comments as with `judgeClosing`:
 //              { body, association, id })
-//     haalPr(prnummer) = Promise of the REST body of `repos/<repo>/pulls/<prnummer>` (`merged`, `base.ref`), or
+//     fetchPr(prnummer) = Promise of the REST body of `repos/<repo>/pulls/<prnummer>` (`merged`, `base.ref`), or
 //              `null` on 404/410 (the number is an issue or does not exist). No network in the test.
 //     'opgelost' only with reason `completed` and at least one comment from OWNER/MEMBER/COLLABORATOR of which ALL
-//     references are valid: every `#<nr>` is merged (`merged === true`) with `base.ref === standaardBranch`; commit
+//     references are valid: every `#<nr>` is merged (`merged === true`) with `base.ref === defaultBranch`; commit
 //     and ADR only on shape.
-//     With another reason it does not call `haalPr`. Never throws on `null`. The caller (main) calls it only when
-//     `beoordeelSluiting` gave 'zonder-bewijs' (evidence and achterhaald take precedence); `stappen` turns the label
+//     With another reason it does not call `fetchPr`. Never throws on `null`. The caller (main) calls it only when
+//     `judgeClosing` gave 'zonder-bewijs' (evidence and achterhaald take precedence); `steps` turns the label
 //     off on 'opgelost'.
 const readResolved = (...args: unknown[]) => exported(check, 'readResolved')(...args);
 const judgeResolved = (...args: unknown[]) => Promise.resolve(exported(check, 'judgeResolved')(...args));

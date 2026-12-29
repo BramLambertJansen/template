@@ -3,7 +3,7 @@ import { describe, expect, test } from 'vitest';
 
 // Lesson #1081: the tester's tests contradicted each other for ACs that apply together (a ban in one AC broke the
 // exception from another). Spec, tester and reviewer only looked per AC. Structure test on lesson number and key word,
-// not on the sentence (pattern of test/hooks/agent-teksten.test.ts, heeftRegel).
+// not on the sentence (pattern of test/hooks/agent-teksten.test.ts, hasLine).
 const read = (path: string): string => readFileSync(path, 'utf8');
 
 /** Point `n` of a numbered list: the line that starts with `n. `. */

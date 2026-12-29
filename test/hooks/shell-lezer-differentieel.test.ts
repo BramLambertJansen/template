@@ -234,7 +234,7 @@ function baseCtx(ctx: NonNullable<(typeof BASES)[number]['ctx']>): Context {
   };
 }
 
-/** As `voorafCtx` in rolhek-padcorpus-vooraf.test.ts; `na` and `tmp` are left out. */
+/** As `beforehandCtx` in rolhek-padcorpus-vooraf.test.ts; `after` and `tmp` are left out. */
 function beforehandCtx(row: Row): Context {
   const { files, lists, followed } = row;
   return {

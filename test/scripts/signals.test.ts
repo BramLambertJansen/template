@@ -502,7 +502,7 @@ const pre = (key: string, id: string): Rec => ({
 });
 const post = (id: string): Rec => ({ t: stamp(), e: 'PostToolUse', s: 's1', id });
 
-/** A refusal of the role `dev`, the refused call and a retry that passed: one candidate of `frictie`. */
+/** A refusal of the role `dev`, the refused call and a retry that passed: one candidate of `friction`. */
 function retried(retry: Retry, id: string): Rec[] {
   return [refusal(retry), pre(retry.key, `${id}-refused`), pre(retry.key, id), post(id)];
 }

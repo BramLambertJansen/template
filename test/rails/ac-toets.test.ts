@@ -8,10 +8,10 @@ import { acItems, acChecksFromGit, validCheck } from '../../scripts/kit/ac-toets
 // Spec ac-toets (docs/template/specs/ac-toets.md), tests before the build. Expected exports of
 // scripts/kit/ac-toets.mjs:
 // - acItems(tekst, eigen): { id, regel, tekst }[] — the AC items of the own namespace, text normalized.
-// - geldigeToets(tekst): boolean — at least one `Toets:` with a test path in backticks.
-// - acToetsUitGit(root): Violation[] — strict channel; key `docs:ac-toets:<bestand>:<regel>:<AC-n>`.
+// - validCheck(tekst): boolean — at least one `Toets:` with a test path in backticks.
+// - acChecksFromGit(root): Violation[] — strict channel; key `docs:ac-toets:<bestand>:<regel>:<AC-n>`.
 // CHANGED (gate-basis/AC-5): `inCi` and `acToetsMeldingen` are withdrawn; without a base the result is always red
-// (locally and in CI); the WP13 calls `acToetsUitGit(dir, false)` are `acToetsUitGit(dir)`, the AC-7 expectations (with
+// (locally and in CI); the WP13 calls `acChecksFromGit(dir, false)` are `acChecksFromGit(dir)`, the AC-7 expectations (with
 // a base) are unchanged.
 const root = path.resolve(import.meta.dirname, '../..');
 const dirs: string[] = [];
@@ -39,7 +39,7 @@ function spec(acs: string, status = 'voorstel'): string {
   return `---\nstatus: ${status}\nnamespace: x\n---\n\n# X\n\n## Acceptatiecriteria\n\n${acs}\n\n## Testplan\n`;
 }
 
-/** A repo with `basis` committed as origin/main and then `head` in the worktree (tracked, not committed). */
+/** A repo with `base` committed as origin/main and then `head` in the worktree (tracked, not committed). */
 function repo(base: Record<string, string>, head: Record<string, string> = {}): string {
   const dir = mkdtempSync(path.join(tmpdir(), 'ac-toets-'));
   dirs.push(dir);
@@ -233,7 +233,7 @@ function paths(dir: string): string[] {
 }
 
 describe('ac-toets: the test paths of a built AC', { timeout: 60_000 }, () => {
-  /** A new item `AC-1` with `toets` in a repo where `testbestanden` are in the worktree and x/AC-1 is built. */
+  /** A new item `AC-1` with `toets` in a repo where `testFiles` are in the worktree and x/AC-1 is built. */
   function built(check: string, testFiles: Record<string, string> = {}, status = 'voorstel'): string {
     return repo({}, { [SPEC]: spec(item('1', check), status), [T_X]: names('x/AC-1'), ...testFiles });
   }
@@ -357,7 +357,7 @@ describe('ac-toets: the test paths of a built AC', { timeout: 60_000 }, () => {
     expect(paths(withChange)).toEqual([`docs:ac-toets:${SPEC}:AC-1:nieuw:${T_X}`]);
   });
 
-  // On the base another file already named the id, so `genoemd` does not change; the AC comes newly into `gebouwd`.
+  // On the base another file already named the id, so `named` does not change; the AC comes newly into `gebouwd`.
   test.each([
     ['a new test file', {}],
     ['an existing test file', { [T_Y]: names('x/AC-2') }],
@@ -408,7 +408,7 @@ describe('ac-toets: AC-8 when AC-7 stays silent', { timeout: 60_000 }, () => {
     expect(paths(dir)).toEqual([`docs:ac-toets:${SPEC}:AC-2:bestaat-niet:${T_GONE}`]);
   });
 
-  // The base set is `genoemd` too: the AC is not built (gebouwd-zonder-nummer/AC-31), but a test file already named it.
+  // The base set is `named` too: the AC is not built (gebouwd-zonder-nummer/AC-31), but a test file already named it.
   test('ac-toets/AC-8: an unchanged AC that a file outside its Test: path already named on the base gives no message', () => {
     const text = spec(item('1', `Toets: \`${T_Y}\``));
     const base = { [SPEC]: text, [T_X]: names('x/AC-1'), [T_Y]: names('x/AC-2') };

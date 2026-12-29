@@ -2,7 +2,7 @@
 // skips `*.md` and `docs/` and tsc/ESLint see only code. This check reads every tracked text file and fails on a line
 // that starts in column 1 with `<<<<<<<` or `>>>>>>>` (with or without a label after it), and on `|||||||`
 // (diff3) or exactly `=======` between such markers. A lone `=======` is no marker: in Markdown it is a setext
-// heading. Channel `strikt` of `pnpm ratchet`: never in the baseline and no exception list. When a document must show
+// heading. Channel `strict` of `pnpm ratchet`: never in the baseline and no exception list. When a document must show
 // markers, it indents them (code block with four spaces or inside a quote), so they are not in column 1.
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';

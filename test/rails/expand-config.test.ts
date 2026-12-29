@@ -39,14 +39,14 @@ import { git, makeGateRepo, cleanUpRepos } from './repo-kit';
 //
 // API ASSUMED HERE (all existing exports, they must accept the English names; nothing new is imported):
 //   loadConfig(text, appText) and decide(payload, ctx)            rails/hooks/lib/rolhek.mjs
-//   afgeleid, padNiveau, padenVan, samengevoegd, rijFouten        rails/hooks/lib/padtabel.mjs
-//   rolhekContext(root, cwd).config                               rails/hooks/lib/rolhek-context.mjs (also the source of werkstraat testpaden)
+//   afgeleid, pathLevel, pathsOf, samengevoegd, rowErrors        rails/hooks/lib/padtabel.mjs
+//   roleGateContext(root, cwd).config                               rails/hooks/lib/rolhek-context.mjs (also the source of werkstraat testpaden)
 //   trustedMerge(root, { sha, read })                             rails/hooks/lib/runner-authority.mjs
 //   isTemplate(root), inTemplate(root)                            scripts/kit/template-release.mjs
-//   isTemplateRepo, driftVanRepo, docsViolations, onderhoudRepo, beschermdPad, mergeDoor, leesModus, padRedenen, werkmapNegeer,
-//   codeownersTekst, eersteGoedkeurder, migratieOordeel           the check-* and pr-* modules of scripts/kit
+//   isTemplateRepo, driftOfRepo, docsViolations, maintenanceRepo, protectedPath, mergedBy, readMode, pathReasons, werkmapNegeer,
+//   codeownersText, firstApprover, migrationVerdict           the check-* and pr-* modules of scripts/kit
 // Readers that only go through the shared loader (loadConfig) are reached through it: recept-rolhek, werkstraat (its testpaden
-// getter reads rolhekContext), zelfladend, the pr:merge mode (leesModus). draai-proef and mapindeling (private guard, or the guard is passed in) cannot be fed a fixture file
+// getter reads roleGateContext), zelfladend, the pr:merge mode (readMode). draai-proef and mapindeling (private guard, or the guard is passed in) cannot be fed a fixture file
 // without a new seam; see the report of the tester.
 const ROOT = path.resolve(import.meta.dirname, '../..');
 const FIXTURES = path.join(ROOT, 'test/scripts/fixtures/english-conversion/expand/deel-f');

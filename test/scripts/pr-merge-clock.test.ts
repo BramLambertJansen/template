@@ -74,7 +74,7 @@ function world(file: string, head: string, pr: { body: string; gates: unknown })
 
 const HEAD = 'a'.repeat(40);
 
-/** `mergeVerdict` with the key `nu` left over from the old caller, or without it. */
+/** `mergeVerdict` with the key `now` left over from the old caller, or without it. */
 function verdictAt(file: string, packageText: string, moment: string | undefined) {
   const answer = packageText === UNMEASURED ? `\n\n## Signals\n\n${RETRIED}: not measured\n` : '';
   const w = world(file, HEAD, { body: `Route: lite: a typo${answer}`, gates: GATES });

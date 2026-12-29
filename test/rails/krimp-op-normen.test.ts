@@ -212,7 +212,7 @@ function repo(files: Record<string, string>): string {
 
 describe('krimp-op-normen/AC-5: without a base red, locally and in CI', { timeout: 60_000 }, () => {
   // CHANGED (gate-basis/AC-5): without origin/main docs:normen:geen-basis is red locally too (`<wat>: no base: …`; AC text holds);
-  // there is no "let op" message in docsMeldingen any more.
+  // there is no "let op" message in docsMessages any more.
   test('krimp-op-normen/AC-5 without origin/main', async () => {
     const dir = repo({ 'docs/framework.md': BOOK });
     const ci = spawnSync(

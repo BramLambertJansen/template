@@ -349,7 +349,7 @@ function typescriptMajor(pinned, { typescript, eslint }) {
 }
 
 /**
- * The assessment (pure) over the pins, the sources and `nu`.
+ * The assessment (pure) over the pins, the sources and `now`.
  * @param {{ pins: Pins, sources: Sources, now: number }} input @returns {Verdict}
  */
 export function judge({ pins, sources, now }) {
@@ -444,7 +444,7 @@ async function api(path, { token, fetch }, options = {}) {
 
 /**
  * The fixed title, Dutch or its English word from the word table (spec english-conversion-expand AC-22, D2); new issues
- * keep the Dutch `TITEL`. @param {unknown} title
+ * keep the Dutch `TITLE`. @param {unknown} title
  */
 const isTitle = (title) => typeof title === 'string' && canonical('toolchainIssueTitle', title) === TITLE;
 

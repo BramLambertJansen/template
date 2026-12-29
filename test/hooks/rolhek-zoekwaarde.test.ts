@@ -5,7 +5,7 @@ import * as roleGate from '../../rails/hooks/lib/rolhek.mjs';
 import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
 
 // Spec rolhek-herstel/AC-1 and AC-2 (lesson #947): the reviewer's search stays inside its own repository, without
-// a separate OR, AND or NOT and without repo:, org: or user:. One shared check `zoekScopeFout`; `ZOEKVORMEN` lists
+// a separate OR, AND or NOT and without repo:, org: or user:. One shared check `searchScopeError`; `SEARCH_FORMS` lists
 // the forms the attack table runs on. The exports do not exist yet when these tests are written: they are read
 // dynamically, so the test fails on an assertion and not on an import.
 const config = loadConfig(readFileSync('.claude/gates.json', 'utf8'));
@@ -88,7 +88,7 @@ describe('rolhek-herstel/AC-1: search query of the reviewer', () => {
 
 // ---------- AC-2: one table of attacks against every form from ZOEKVORMEN ----------
 
-/** How a search form is built as a command: `delen` are the search words; gh api joins them with `+`. */
+/** How a search form is built as a command: `parts` are the search words; gh api joins them with `+`. */
 interface FormBuild {
   readonly recognize: (form: string) => boolean;
   readonly make: (parts: readonly string[]) => string;
@@ -104,7 +104,7 @@ const BUILD: readonly FormBuild[] = [
   },
 ];
 
-/** `ZOEKVORMEN` is a list of texts: `gh issue list` and `search/issues`; another member has no row. */
+/** `SEARCH_FORMS` is a list of texts: `gh issue list` and `search/issues`; another member has no row. */
 const formName = (form: string): string => form;
 
 function searchForms(): readonly string[] {

@@ -4,7 +4,7 @@
 // loaded or run. Followed are named imports (also as alias), re-exports (also `export *`), namespace imports
 // (`ns.defineFileStorage(…)`), destructuring from a namespace and const aliases. A suite counts only the adapter that
 // its setup calls or returns as `storage`, not a name that only appears as an argument.
-// Scanned: src/ and deploy/ (R-ARCH-05). test/rails/check-storage-adapters.test.ts calls adapterFouten with fixtures.
+// Scanned: src/ and deploy/ (R-ARCH-05). test/rails/check-storage-adapters.test.ts calls adapterErrors with fixtures.
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -201,7 +201,7 @@ function member(/** @type {Ctx} */ ctx, /** @type {Ref} */ ns, /** @type {string
 const isAccess = (/** @type {ts.Node} */ n) => ts.isPropertyAccessExpression(n) || ts.isElementAccessExpression(n);
 const PASS_ON = new Set(['call', 'apply', 'bind']);
 
-/** The name of a property access: `x.naam` or `x['naam']`, or null. */
+/** The name of a property access: `x.name` or `x['naam']`, or null. */
 function property(/** @type {ts.Expression} */ e) {
   if (ts.isPropertyAccessExpression(e)) return e.name.text;
   if (ts.isElementAccessExpression(e) && ts.isStringLiteralLike(e.argumentExpression)) return e.argumentExpression.text;
@@ -221,7 +221,7 @@ function core(/** @type {ts.Expression} */ expr) {
 }
 
 /**
- * The declaration behind an expression: `naam`, `ns.naam` or `ns['naam']`, after removing parentheses and `.call`.
+ * The declaration behind an expression: `name`, `ns.name` or `ns['naam']`, after removing parentheses and `.call`.
  * @param {Ctx} ctx @param {{ file: string, depth?: number }} spot @param {ts.Expression} expr @returns {Ref | null}
  */
 function reference(ctx, spot, expr) {

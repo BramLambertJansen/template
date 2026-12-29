@@ -27,9 +27,9 @@ import { answerCheck, unfenced } from './signal-answers.mjs';
  * function the reviewer stop skips the Signals check (spec signal-answers/AC-6). `record`: appends one metrics line (AC-7).
  * `testpaden`: the test paths from the anchor (spec rolhek-weigerroute); `undefined` if the anchor is unreadable: then the
  * tester stop blocks on every red tsc or eslint (closed). `root`: the worktree root, to make absolute tsc paths relative.
- * `netwerkvormen`: `sandbox.excludedCommands` from the anchor and from the settings in `CLAUDE_PROJECT_DIR` (`lokaal`,
+ * `networkForms`: `sandbox.excludedCommands` from the anchor and from the settings in `CLAUDE_PROJECT_DIR` (`local`,
  * `undefined` without that directory); session-start reports the patterns missing locally (spec rolhek-leerpunten/AC-7).
- * `onthoud`: true if the key is new (and records it), false if it was already there; without `onthoud` everything counts
+ * `remember`: true if the key is new (and records it), false if it was already there; without `remember` everything counts
  * as new.
  * `env`: the environment of the hook process (the caller passes `process.env`); without `env` no Cloud line (spec
  * cloud-netwerkvorm).
@@ -45,7 +45,7 @@ const MIGRATION_HINT =
   'src/core/api/db/schema.ts follow ' +
   '(check:snapshot in gate:slow checks that). Without docker (cloud): push, wait for the red check:snapshot and run ' +
   '`pnpm pr:snapshot <nr>` (or `pnpm db:generate --van-pr <nr>`, which asks) (docs/operations/agent-doorloop.md, "Migratie in de cloud"). New table: RLS enabled and forced, grants and a pgTAP test per policy (AGENTS.md).';
-// The same line as driftWaarschuwing in scripts/kit/check-docs-drift.mjs; the hooks run from main and load only rails/hooks.
+// The same line as driftWarning in scripts/kit/check-docs-drift.mjs; the hooks run from main and load only rails/hooks.
 const DRIFT_GENERATED = new Set([
   'src/web/routeTree.gen.ts',
   'src/api/db/schema.ts',
@@ -204,7 +204,7 @@ function feedback(payload, deps, remind) {
 }
 
 /**
- * A reminder once per session: without a session id or `onthoud` always. Only asked once there is something to remind of.
+ * A reminder once per session: without a session id or `remember` always. Only asked once there is something to remind of.
  * @param {unknown} payload
  * @param {Deps} deps
  * @param {string} kind
@@ -288,7 +288,7 @@ function ownPath(rel, testpaden) {
 }
 
 /**
- * tsc once and eslint separately on the own and the other changed lintable files: `eigen` are the blocking lines, `buiten`
+ * tsc once and eslint separately on the own and the other changed lintable files: `own` are the blocking lines, `outside`
  * the files with errors outside the role.
  * @param {readonly string[]} changed
  * @param {Deps} deps
@@ -739,7 +739,7 @@ function ghList(deps, { endpoint, jq }, deadline) {
 }
 
 /**
- * The check runs and commit statuses of a commit in the form `checksTekst` reads; null when one call fails.
+ * The check runs and commit statuses of a commit in the form `checksText` reads; null when one call fails.
  * @param {Deps} deps @param {string} sha @param {number} deadline
  */
 function prChecks(deps, sha, deadline) {

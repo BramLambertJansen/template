@@ -90,7 +90,7 @@ const LINE =
   'choose the phase from the work itself; several phases: go through them all; doubt: the owner (docs/dod.md:3)';
 const UNKNOWN = 'unknown → read docs/dod.md';
 
-// CHANGED (roadmap-removed, ADR 0134): the section `fase` no longer lists open roadmap items; `faseOverzicht` takes only
+// CHANGED (roadmap-removed, ADR 0134): the section `fase` no longer lists open roadmap items; `phaseOverview` takes only
 // the text of the DoD. Was: the items under Nu and Volgende, and "unknown → read docs/roadmap.md" without a roadmap.
 describe('fase', () => {
   test('roadmap-removed/AC-1 exactly the rule line and the headings of the DoD', () => {

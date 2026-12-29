@@ -7,7 +7,7 @@ import { unsafeCast } from '../../src/core/shared/unsafe-cast.ts';
 
 // template-release/AC-10 (docs/template/specs/template-release.md): `check:docs-drift` warns in the template, not in an
 // app, when a PR changes a path outside docs/ and test/ (not a test file, not generated) without a file under
-// docs/template-changelog.d/. Never a block. The option is `driftWaarschuwing(paden, { template })`, by default app
+// docs/template-changelog.d/. Never a block. The option is `driftWarning(paden, { template })`, by default app
 // behavior. The module is loaded typed: the second parameter does not exist yet, so a call with it is not a type error
 // but a failed assertion.
 interface DriftModule {
@@ -73,7 +73,7 @@ describe('template-release/AC-10: driftWarning with { template: true }', () => {
   });
 });
 
-// --- driftVanRepo and the CLI on fixture repos -----------------------------------------------------------------------
+// --- driftOfRepo and the CLI on fixture repos -----------------------------------------------------------------------
 
 const dirs: string[] = [];
 afterEach(() => {

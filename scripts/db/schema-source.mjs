@@ -22,14 +22,14 @@
 
 /**
  * @typedef {object} ForeignKey
- * @property {string} from  `schema.tabel.kolom`
- * @property {string} to    `schema.tabel.kolom`
+ * @property {string} from  `schema.table.column`
+ * @property {string} to    `schema.table.column`
  */
 
 /**
  * @typedef {object} Catalog
  * @property {Column[]} columns
- * @property {Record<string, string[]>} primaryKeys  `schema.tabel` → columns
+ * @property {Record<string, string[]>} primaryKeys  `schema.table` → columns
  * @property {ForeignKey[]} foreignKeys
  */
 

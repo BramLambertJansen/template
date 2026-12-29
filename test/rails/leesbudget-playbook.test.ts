@@ -28,7 +28,7 @@ function write(dir: string, files: Record<string, string>) {
   }
 }
 
-/** A repo with `basis` committed as origin/main and `nu` after that in the worktree (added, not committed). */
+/** A repo with `base` committed as origin/main and `now` after that in the worktree (added, not committed). */
 function repo(base: Record<string, string>, now: Record<string, string> = {}): string {
   const dir = mkdtempSync(path.join(tmpdir(), 'leesbudget-playbook-'));
   dirs.push(dir);

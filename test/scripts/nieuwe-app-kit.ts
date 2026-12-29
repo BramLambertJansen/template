@@ -11,23 +11,23 @@
 //   Step ids: preflight `os pad systemd tools inotify gh-login template plan slug poorten`; poorten `env-bestaand`
 //        (and free to choose for the rest); db-bewijs
 //        `migraties schemas geen-superuser api-zonder-rol rol-zonder-gebruiker rolwissel-lokaal`.
-//   Exports (for the unit tests and for scripts/dev.mjs, which imports `isVrij`; importing has no side effect):
-//     export const STANDAARD_POORTEN: { pg: 54322; mailUi: 54324; smtp: 54325; api: 8787; web: 5173 }
-//     export const ENV_SLEUTELS: readonly string[]   // the eleven keys of "How it works" 6, in `.env.example` order
+//   Exports (for the unit tests and for scripts/dev.mjs, which imports `isFree`; importing has no side effect):
+//     export const DEFAULT_PORTS: { pg: 54322; mailUi: 54324; smtp: 54325; api: 8787; web: 5173 }
+//     export const ENV_KEYS: readonly string[]   // the eleven keys of "How it works" 6, in `.env.example` order
 //     export type Bind = (poort: number, host: string) => Promise<boolean>
 //         // true: listen succeeded (and was released again)
-//     export function isVrij(poort: number, opties?: { bind?: Bind; ipv6?: boolean }): Promise<boolean>
+//     export function isFree(poort: number, opties?: { bind?: Bind; ipv6?: boolean }): Promise<boolean>
 //         // bind succeeds on '127.0.0.1' and '0.0.0.0', and with ipv6 (default: the machine has ::1) also on '::1'
 //         // and '::'
-//     export function kiesPoortenset(opties?: { bind?: Bind; ipv6?: boolean }):
+//     export function choosePortSet(opties?: { bind?: Bind; ipv6?: boolean }):
 //         Promise<{ pg; mailUi; smtp; api; web; origin } | null>
 //         // first k in 0..9 with all five base + 10k free; else null
-//     export function maakEnvLocal(voorbeeld: string, poorten: { pg; mailUi; smtp; api; web; origin }): string
+//     export function makeEnvLocal(voorbeeld: string, poorten: { pg; mailUi; smtp; api; web; origin }): string
 //   Supported test variables (only for tests, like DOCTOR_OS_RELEASE in scripts/doctor.sh): NIEUWE_APP_OS_RELEASE
 //   (path of an os-release file), NIEUWE_APP_PID1_COMM (path of a file with the name of PID 1),
 //   NIEUWE_APP_INOTIFY_WATCHES (path of a file with fs.inotify.max_user_watches), NIEUWE_APP_WERKMAP (the worktree for
-//   the step `pad`, default process.cwd()), NIEUWE_APP_BEZETTE_POORTEN (comma list; when set, even empty, it replaces
-//   the real bind of `poorten`, #856). WSL is: WSL_DISTRO_NAME is set.
+//   the step `filePath`, default process.cwd()), NIEUWE_APP_BEZETTE_POORTEN (comma list; when set, even empty, it replaces
+//   the real bind of `ports`, #856). WSL is: WSL_DISTRO_NAME is set.
 //   `gh` is used only as a command (`gh auth status`, `gh api <pad> [--jq <pad>]`, `gh repo view`), `psql` with a
 //   `postgres://` URL or -h/-p/-U, and psql output can contain command tags (BEGIN, SET, ROLLBACK) like the real psql.
 //

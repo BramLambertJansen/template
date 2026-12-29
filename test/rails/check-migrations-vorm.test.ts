@@ -7,7 +7,7 @@ import { secdefLines, viewLines } from '../../scripts/kit/check-secdef.mjs';
 import { plan } from '../../scripts/kit/new-resource.mjs';
 
 // Migration gates, part B (spec migratiepoorten, AC-4, AC-5, AC-11, AC-12, AC-13): the shape of a migration. The test
-// surface is fixed in the spec: check-migrations exports `migratieVormRegels(bestanden)` with
+// surface is fixed in the spec: check-migrations exports `migrationFormLines(files)` with
 // `bestanden: { naam, sql }[]`. The export does not exist yet; the tests read it through the namespace, so that
 // typecheck and lint pass.
 const FIXTURES = 'test/rails/fixtures/migrations-vorm';
@@ -28,7 +28,7 @@ function formStrict(files: File[]): string[] {
 }
 
 // As long as the export is missing this gives an empty list, so that the failing cases fail on an assertion (not on an
-// import). AC-11 and AC-13 use `vormStreng`: they guard green and must fail when the export is missing.
+// import). AC-11 and AC-13 use `formStrict`: they guard green and must fail when the export is missing.
 function form(files: File[]): string[] {
   return typeof Reflect.get(checkMigrations, 'migrationFormLines') === 'function' ? formStrict(files) : [];
 }

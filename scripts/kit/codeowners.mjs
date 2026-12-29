@@ -3,8 +3,8 @@
 // `combined`). GitHub lets the last matching pattern win, the path table the strictest row; so first
 // `* @<eigenaar>`, then every glob with decision `agent` without an owner, then every glob with another decision with the
 // owner. That way a path has no owner exactly when the path table gives the decision `agent`. The decision per row comes
-// from `rijNiveau` (rails/hooks/lib/padtabel.mjs): a row with only `schrijven` counts as `eigenaar`, an unreadable one as
-// the strictest. check-docs requires the file to equal `codeownersTekst` for the first handle of `goedkeurders`.
+// from `rowLevel` (rails/hooks/lib/padtabel.mjs): a row with only `schrijven` counts as `eigenaar`, an unreadable one as
+// the strictest. check-docs requires the file to equal `codeownersText` for the first handle of `goedkeurders`.
 // Usage: node scripts/kit/codeowners.mjs [--schrijf]   (without option: the text on stdout; --schrijf: to .github/CODEOWNERS)
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
@@ -46,7 +46,7 @@ function deviatingForm(glob) {
 /**
  * A glob from the path table as a CODEOWNERS pattern: `**\/…` stays as it is (any depth), `X/**` becomes the directory
  * `/X/`, everything else gets a leading `/` (only from the root, like the path table).
- * Throws on a form that GitHub reads differently (`afwijkendeVorm`), with the file where the glob is.
+ * Throws on a form that GitHub reads differently (`deviatingForm`), with the file where the glob is.
  * @param {string} glob
  * @param {string} file
  */
@@ -74,7 +74,7 @@ export function firstApprover(gates) {
 }
 
 /**
- * The text of `.github/CODEOWNERS` for a path table. Throws in the old form (without `paden`) and like `padenVan`.
+ * The text of `.github/CODEOWNERS` for a path table. Throws in the old form (without `paden`) and like `pathsOf`.
  * @param {unknown} gates the parsed gates.json, possibly merged with the app file (`combined`)
  * @param {string} owner the handle, without `@`
  * @param {readonly string[]} [appGlobs] globs from the app file: an error in them names `.claude/gates.app.json`

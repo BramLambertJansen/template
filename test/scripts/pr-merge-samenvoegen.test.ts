@@ -5,15 +5,15 @@ import { combined } from '../../rails/hooks/lib/padtabel.mjs';
 import * as prMerge from '../../scripts/kit/pr-merge.mjs';
 
 // spec agent-samenvoegen (docs/template/specs/agent-samenvoegen.md, ADR 0093), tests before the build: the merge
-// script decides on the path table again. AC-1 and AC-2 test the pure function `beschermdPad(pad, tabel, repo)`
-// (`tabel` = the combined raw gates content, `repo` = `owner/naam`; gives `true` or `false`); AC-3 and AC-4 test
-// `beoordeelMerge` with a fake API per endpoint, like test/scripts/pr-merge.test.ts. AC-5 is in
+// script decides on the path table again. AC-1 and AC-2 test the pure function `protectedPath(pad, tabel, repo)`
+// (`table` = the combined raw gates content, `repo` = `owner/naam`; gives `true` or `false`); AC-3 and AC-4 test
+// `judgeMerge` with a fake API per endpoint, like test/scripts/pr-merge.test.ts. AC-5 is in
 // test/scripts/github-ruleset-templateregime.test.ts. AC-7 is withdrawn (process evidence, ADR 0100).
 //
 // Conventions the build follows (they follow from the spec, but the spec names no exact form):
 // - a 404 from GitHub is, in the fake API, an Error with "HTTP 404" in the message (that is how `gh api` reports it);
 //   any other error on `gates.app.json` means it cannot be read, so a reason;
-// - `beschermdPad` throws on a path table that cannot be read (old form without `paden`); `beoordeelMerge` catches
+// - `protectedPath` throws on a path table that cannot be read (old form without `paden`); `judgeMerge` catches
 //   that.
 const ROOT = path.join(import.meta.dirname, '../..');
 const REPO = 'BramLambertJansen/template';
@@ -131,7 +131,7 @@ describe('agent-samenvoegen/AC-2 padtoets, app', () => {
   });
 });
 
-// The fake API per endpoint, like test/scripts/pr-merge.test.ts. A value that is an Error is thrown; `Paginas`
+// The fake API per endpoint, like test/scripts/pr-merge.test.ts. A value that is an Error is thrown; `Pages`
 // delivers a list per page of 100.
 class Pages {
   readonly items: unknown[];

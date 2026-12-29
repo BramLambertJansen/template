@@ -1,5 +1,5 @@
 // Spec github-route AC-26 to AC-28 (ADR 0120, #1785): the second form of the cloud fallback of `pr:create`, a `gh api` call
-// for a session without the MCP tool. Black box: `decide` with the real `rolhekContext` on real git repositories.
+// for a session without the MCP tool. Black box: `decide` with the real `roleGateContext` on real git repositories.
 import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import { z } from 'zod';

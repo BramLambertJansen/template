@@ -8,7 +8,7 @@
 // whole sentence; only a flag emoji of a region (England, Scotland, Wales) may hold them. Not covered, because they have
 // honest uses in text and test data: BOM (U+FEFF), zero width joiner and non-joiner (U+200D, U+200C), soft hyphen
 // (U+00AD), the marks of Mongolian and Hebrew text (U+180B to U+180F, U+034F) and the selectors for text and emoji display (U+FE0E, U+FE0F). Write a covered code
-// point as an escape (`\u200B`) in code, or name it in prose. Channel `strikt` of `pnpm ratchet`: never in the baseline
+// point as an escape (`\u200B`) in code, or name it in prose. Channel `strict` of `pnpm ratchet`: never in the baseline
 // and no exception list.
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';

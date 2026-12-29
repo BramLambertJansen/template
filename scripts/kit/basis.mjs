@@ -3,7 +3,7 @@
 // "On main" is: HEAD is already in the base and worktree and index do not differ from HEAD for tracked files; with
 // tracked changes (a fresh branch on which nothing is committed yet) HEAD is the base; a git error in that check is
 // red, not dirty (AC-10). Without a readable base the
-// function returns a `fout` with the hint `git fetch origin main`: every gate is then red, the same locally and in CI. A
+// function returns an `error` with the hint `git fetch origin main`: every gate is then red, the same locally and in CI. A
 // first commit without a parent (a new app) has nothing to compare and is green; a shallow clone without a readable
 // parent is not. Used by ac-toets, leesbudget (shrink, AC coverage, check-docs), onderdrukkingen
 // and check-migrations; none of those files calls `git merge-base` itself (gate-basis/AC-7).
@@ -25,8 +25,8 @@ function git(root, args) {
 }
 
 /**
- * A git read whose failure the caller must report (lesson #1171): `fout` names the call and what git said, otherwise
- * `uit` is the untrimmed output.
+ * A git read whose failure the caller must report (lesson #1171): `error` names the call and what git said, otherwise
+ * `out` is the untrimmed output.
  * @param {string} root @param {readonly string[]} args
  * @returns {{ out: string, error: null } | { out: null, error: string }}
  */
@@ -38,7 +38,7 @@ export function readGit(root, args) {
 }
 
 /**
- * A file at `ref`: `tekst` null when it is not in that tree; `fout` set when git could not tell or could not read it.
+ * A file at `ref`: `text` null when it is not in that tree; `error` set when git could not tell or could not read it.
  * @param {string} root @param {string} ref @param {string} file
  * @returns {{ text: string | null, error: string | null }}
  */

@@ -16,10 +16,10 @@ import { type NegativeCase, expectNegativeTable } from '../support/negative-tabl
 //
 // The tester assumes these shapes (the developer builds them; see the report):
 //   - the source of the pure functions gets a field `accounts` (the list from gates.json, unvalidated: `unknown`):
-//       sluitOordeel(nummer, { prs, comments, accounts })
-//       beoordeelSluiting(nummer, { prs, comments, reden, accounts }, haalDoel)
-//       beoordeelOpgelost(nummer, { reden, comments, standaardBranch, accounts }, haalPr)
-//   - `duplicaatDoelen(nummer, comments, accounts)` gets the list as its third parameter.
+//       closingVerdict(nummer, { prs, comments, accounts })
+//       judgeClosing(nummer, { prs, comments, reden, accounts }, fetchTarget)
+//       judgeResolved(nummer, { reden, comments, defaultBranch, accounts }, fetchPr)
+//   - `duplicateTargets(nummer, comments, accounts)` gets the list as its third parameter.
 //   - every comment is `{ body, association, id }`: `id` is the author's `user.id` (a number), `association` is still
 //     passed along but no longer decides. An extra field `login` on the comment (from `user.login`) has no effect.
 //   - a list counts only if it is a non-empty array of which EVERY element is an object with a positive integer as

@@ -6,7 +6,7 @@ import { describe, expect, test } from 'vitest';
 import { docsViolations } from '../../scripts/kit/check-docs.mjs';
 
 // templateregime/AC-10 (docs/specs/templateregime.md): the write access of the architect covers `docs/template/adr/**`
-// and `docs/template/specs/**`, also in SCHRIJFRECHT_VRIJ (scripts/kit/check-docs.mjs); check-docs is green on the
+// and `docs/template/specs/**`, also in WRITE_RIGHT_FREE (scripts/kit/check-docs.mjs); check-docs is green on the
 // coherence with the path table. The fixtures are in the old shape (`gates`), like check-docs-schrijfrecht.test.ts;
 // that yields a report of its own `docs:paden:oude-vorm`, which is left out of account here (only keys with
 // `schrijfrecht` count).
@@ -70,7 +70,7 @@ describe('templateregime/AC-10 schrijfrecht of the architect on the template doc
     const root = repo({ architect: [...BASE, ...TEMPLATE_DOCUMENTS], docs: ['docs/template/adr/**'] });
     const messages = await writeRightMessages(root);
 
-    // Only the role docs is reported; the architect is not (still is now: SCHRIJFRECHT_VRIJ does not know the template
+    // Only the role docs is reported; the architect is not (still is now: WRITE_RIGHT_FREE does not know the template
     // documents).
     expect(messages.some((m) => m.message.includes('docs') && m.message.includes('docs/template/adr/**'))).toBe(true);
     expect(messages.some((m) => m.message.includes('architect'))).toBe(false);

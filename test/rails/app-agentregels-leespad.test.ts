@@ -27,7 +27,7 @@ function write(dir: string, files: Record<string, string>) {
   }
 }
 
-/** A repo with `basis` committed as origin/main and `nu` then in the worktree (added, not committed). */
+/** A repo with `base` committed as origin/main and `now` then in the worktree (added, not committed). */
 function repo(base: Record<string, string>, now: Record<string, string> = {}): string {
   const dir = mkdtempSync(path.join(tmpdir(), 'app-agentregels-leespad-'));
   dirs.push(dir);

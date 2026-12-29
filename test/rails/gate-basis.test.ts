@@ -95,7 +95,7 @@ function commit(dir: string, name: string, content = `${name}\n`): string {
 
 const putOrigin = (dir: string, ref = 'HEAD') => git(dir, 'update-ref', 'refs/remotes/origin/main', ref);
 
-/** HEAD is on `origin/main` with `aantal` commits and a clean worktree; returns the shas, oldest first. */
+/** HEAD is on `origin/main` with `count` commits and a clean worktree; returns the shas, oldest first. */
 function opMain(count: number): { dir: string; shas: string[] } {
   const dir = newRepo();
   const shas = Array.from({ length: count }, (_x, i) => commit(dir, `f${String(i + 1)}.txt`));
@@ -371,7 +371,7 @@ describe(
       [ADR]: '# 0100 — Process\n\nStatus: geaccepteerd\n',
     };
 
-    /** HEAD on origin/main with a clean worktree; `eerste` is the commit before it, `laatste` the last commit. */
+    /** HEAD on origin/main with a clean worktree; `first` is the commit before it, `last` the last commit. */
     function onMainWith(first: Record<string, string>, last: Record<string, string>): string {
       const dir = newRepo();
       write(dir, { ...BASE_FILES, ...first });

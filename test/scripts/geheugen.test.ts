@@ -4,7 +4,7 @@ import { expectNegativeTable } from '../support/negative-table';
 
 const GIB = 1024 ** 3;
 // An empty override counts as no override, regardless of GATE_WEINIG_GEHEUGEN in the environment of the test run.
-// Low load and fixed cpus: without these fields weinigGeheugen measures the real CPU load of the machine.
+// Low load and fixed cpus: without these fields littleMemory measures the real CPU load of the machine.
 const clean = { override: '', total: 32 * GIB, available: 16 * GIB, platform: 'linux', last: 0, cpus: 4 };
 
 test('roomy host: no limit', () => {
@@ -109,7 +109,7 @@ test.each([
   expect(littleMemory(measurement)).toBe(expected);
 });
 
-// Tight memory regardless of override and load (geheugenKrap).
+// Tight memory regardless of override and load (memoryTight).
 const tight = { total: 32 * GIB, available: GIB, platform: 'linux' };
 
 test('memoryTight: little available memory is tight, also with override and high load in the measurement', () => {
@@ -153,7 +153,7 @@ test('highLoad: just below cpus is not high', () => {
   });
 });
 
-// krapEnBelast: only tight memory and high load; override 0 wins, override 1 alone does not make it true.
+// tightAndLoaded: only tight memory and high load; override 0 wins, override 1 alone does not make it true.
 const tightLoaded = { ...clean, available: GIB, last: 8, cpus: 8 };
 
 test('tightAndLoaded: tight memory and high load is true', () => {

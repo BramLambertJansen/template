@@ -8,7 +8,7 @@ import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
 import { fresh } from '../rails/padtabel-kit';
 import { GIT_ENV } from '../support/git-env.ts';
 
-// Spec cloud-netwerkvorm/AC-7: `rolhekContext` reads `sandbox.excludedCommands` from the trusted base, like
+// Spec cloud-netwerkvorm/AC-7: `roleGateContext` reads `sandbox.excludedCommands` from the trusted base, like
 // `gates.json`. Chosen field name in the ctx: `networkForms: string[]` (the patterns, e.g. `git push origin HEAD`,
 // `git commit *`); `decide` reads it from `ctx.networkForms` (rolhek-netwerkvorm.test.ts). A test sets the anchor like
 // app-padtabel-anker.test.ts: `vi.stubEnv('RAILS_ANKER', <sha>)` on a real temporary repo; outside a hook there is no
@@ -83,7 +83,7 @@ describe('cloud-netwerkvorm/AC-7 roleGateContext reads sandbox.excludedCommands 
     expect(networkForms(dir)).toStrictEqual(LIST);
   });
 
-  // cloud-netwerkvorm OV-8 (R-TEST-02): was "gooit rolhekContext"; a missing settings file in the anchor now gives
+  // cloud-netwerkvorm OV-8 (R-TEST-02): was "gooit roleGateContext"; a missing settings file in the anchor now gives
   // an empty list.
   test('cloud-netwerkvorm/AC-7 in a hook without .claude/settings.json in the anchor roleGateContext gives an empty list, without an error', () => {
     const { dir, sha } = repoWith({ '.claude/gates.json': GATES_TEXT, 'README.md': 'x\n' });
@@ -122,7 +122,7 @@ describe('cloud-netwerkvorm/AC-7 roleGateContext reads sandbox.excludedCommands 
   });
 });
 
-// Spec rolhek-leerpunten/AC-6: `ctx.lokaleNetwerkvormen` comes from `CLAUDE_PROJECT_DIR` (the project directory of the
+// Spec rolhek-leerpunten/AC-6: `ctx.localNetworkForms` comes from `CLAUDE_PROJECT_DIR` (the project directory of the
 // session), apart from the anchor and the worktree; on a network-form refusal `decide` names the missing patterns of
 // the group hit.
 const LOCAL = '.claude/settings.local.json';
@@ -141,7 +141,7 @@ function projectWith(files: Record<string, string>): string {
   return dir;
 }
 
-/** `lokaleNetwerkvormen` from the ctx; `unknown` because the type only knows the field after the build. */
+/** `localNetworkForms` from the ctx; `unknown` because the type only knows the field after the build. */
 function local(dir: string): unknown {
   const ctx: object = roleGateContext(dir, dir);
   return Object.entries(ctx).find(([name]) => name === 'localNetworkForms')?.[1];

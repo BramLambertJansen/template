@@ -140,7 +140,7 @@ describe('kooi/AC-1: the command runs in the worktree', () => {
   });
 });
 
-// pnpm-sandbox/AC-1: `streng` makes /tmp, /run, /var/run, the home directory and XDG_RUNTIME_DIR empty and read-only;
+// pnpm-sandbox/AC-1: `strict` makes /tmp, /run, /var/run, the home directory and XDG_RUNTIME_DIR empty and read-only;
 // only the worktree and the volatile /dev stay writable, and TMPDIR is <werkmap>/tmp. `bwrapArgs` reads
 // XDG_RUNTIME_DIR from the environment of the process itself.
 describe('pnpm-sandbox/AC-1: inKooi with streng', () => {

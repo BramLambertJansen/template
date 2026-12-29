@@ -91,7 +91,7 @@ describe('ongetrackt-melding', () => {
     expect(line).toContain('git add');
     for (const filePath of COUNTED) expect(line).toContain(filePath);
     for (const filePath of DOES_NOT_COUNT) expect(r.stderr + r.stdout).not.toContain(filePath);
-    // stdout stays the facts output itself (meting-stuurt/AC-4 measures it as feitenBytes).
+    // stdout stays the facts output itself (meting-stuurt/AC-4 measures it as factsBytes).
     expect(r.stdout).not.toContain('untracked');
   });
 

@@ -9,13 +9,13 @@ import { afterEach, expect, test } from 'vitest';
 // they go into the second build of `check:snapshot`. Fixture repos, no mocks; the shape follows
 // test/rails/check-migrations-volgorde.test.ts.
 //
-// Design choice (the developer follows it): the script exports `volgordeHernoemingen(root, base, templateRef)` with the
-// same parameters as `migratieFouten` and returns a list `{ van, naar }`: file names without a directory
+// Design choice (the developer follows it): the script exports `orderRenames(root, base, templateRef)` with the
+// same parameters as `migrationErrors` and returns a list `{ van, naar }`: file names without a directory
 // (`<14 cijfers>_<naam>.sql`), not the paths. The CLI entry (`import.meta.main`) prints `<van> <naar>` per element, and
 // nothing when the list is empty.
 //
 // Import form: the script does not exist yet. A static import makes the whole file and `tsc` fail on the import; so
-// `hernoemingen()` loads the module only in the test, with a non-literal path,
+// `renames()` loads the module only in the test, with a non-literal path,
 // and validates the result with type guards instead of casts. If the module or the export is missing, every test fails
 // on an assertion.
 const REPO = path.resolve(import.meta.dirname, '../..');
@@ -129,7 +129,7 @@ function add(root: string, names: readonly string[]): void {
   }
 }
 
-// The template ref (a second ref in the same repo) holds main plus the given files; then back on `terug`.
+// The template ref (a second ref in the same repo) holds main plus the given files; then back on `back`.
 function putTemplate(root: string, files: Readonly<Record<string, string>>, back = 'work'): void {
   git(root, 'switch', '-q', '-c', 'template', 'main');
   for (const [name, sql] of Object.entries(files)) write(root, name, sql);
@@ -150,7 +150,7 @@ function mergeSideBranch(root: string, names: readonly string[]): void {
   git(root, 'merge', '-q', '--no-ff', '-m', 'merge side-branch', 'side-branch');
 }
 
-// The rename of `naam`: exactly one, with a valid new name that differs only in the version and is later than all
+// The rename of `name`: exactly one, with a valid new name that differs only in the version and is later than all
 // migrations in the worktree (existing and added).
 function renameOf(list: readonly Rename[], name: string, highest: number): Rename {
   const found = list.filter(({ from }) => from === name);

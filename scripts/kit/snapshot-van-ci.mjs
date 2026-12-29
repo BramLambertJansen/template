@@ -154,7 +154,7 @@ export function fetchSnapshot(api, { repository, number, head }) {
 }
 
 /**
- * Every segment of `pad` below `root` must be a real directory (the last one a regular file); a symlink or another type is
+ * Every segment of `filePath` below `root` must be a real directory (the last one a regular file); a symlink or another type is
  * refused, a missing segment is fine. Runs outside the sandbox without a prompt, so a symlink must not redirect the write.
  * @param {string} root @param {string} filePath
  */

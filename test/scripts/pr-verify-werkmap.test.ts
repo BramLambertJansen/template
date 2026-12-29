@@ -7,7 +7,7 @@ import { unknownWorktreeFiles, werkmapNegeer } from '../../scripts/kit/pr-verify
 import { gitFixtureEnv } from '../support/git-env.ts';
 
 // ADR 0045 point 23: pr:verify refuses a dirty worktree, except untracked files under `werkmapNegeer`
-// (from origin/main). Pure function: onbekendeWerkmapBestanden(statusPorcelain, negeer) → the paths that block.
+// (from origin/main). Pure function: unknownWorktreeFiles(statusPorcelain, negeer) → the paths that block.
 const IGNORE = ['.claude/launch.json', '.claude/loop.md', '.claude/output-styles/', '.claude/routines/'];
 const REPO = path.resolve(import.meta.dirname, '../..');
 

@@ -10,7 +10,7 @@ import { baseOf, readGit } from './leesbudget.mjs';
 
 /** @typedef {import('../../rails/hooks/lib/ac-dekking.mjs').Boom} Boom */
 /** @typedef {import('../../rails/hooks/lib/ac-dekking.mjs').Coverage} Coverage */
-/** A tree at a commit; `onleesbaar` when git could not read the tree or a requested object (AC-29). @typedef {Boom & { unreadable: boolean }} BaseTree */
+/** A tree at a commit; `unreadable` when git could not read the tree or a requested object (AC-29). @typedef {Boom & { unreadable: boolean }} BaseTree */
 
 // The ADR directories next to the spec directories, for the withdrawn form (AC-5).
 const ADR_FILE = /^docs\/(?:template\/)?adr\/[^/]+\.md$/;
@@ -49,8 +49,8 @@ const counts = (filePath) => TEST_FILE.test(filePath) || SPEC_FILE.test(filePath
 const MAX_NAMED = 10;
 
 /**
- * Untracked, not ignored files that would count for the coverage (lesson #966). `boomWerkmap` reads only
- * `git ls-files`; without this notice the ratchet or `feiten specs` reports a false green or `deels` until after
+ * Untracked, not ignored files that would count for the coverage (lesson #966). `worktreeTree` reads only
+ * `git ls-files`; without this notice the ratchet or `feiten specs` reports a false green or `partly` until after
  * `git add`.
  * One line or null; the outcome of the checks does not change.
  * @param {string} root @returns {string | null}
@@ -90,7 +90,7 @@ function readBatch(out, names) {
 /**
  * The tree at `sha`: `git ls-tree -r`, and the test files, specs and ADRs with their content in one
  * `git cat-file --batch`.
- * Does not throw: when `ls-tree` or `cat-file` fails, or a requested object is missing, `onleesbaar` is true (AC-29).
+ * Does not throw: when `ls-tree` or `cat-file` fails, or a requested object is missing, `unreadable` is true (AC-29).
  * @param {string} root @param {string} sha @returns {BaseTree}
  */
 export function treeAtBase(root, sha) {
@@ -119,7 +119,7 @@ export function renames(root, base) {
   return readRenamed(root, base).renamed;
 }
 
-/** `hernoemingen` plus the reason when git could not tell (lesson #1171). @param {string} root @param {string} base */
+/** `renames` plus the reason when git could not tell (lesson #1171). @param {string} root @param {string} base */
 function readRenamed(root, base) {
   const diff = readGit(root, ['diff', '-M', '--name-status', '-z', base]);
   const fields = (diff.out ?? '').split('\0');
@@ -137,8 +137,8 @@ function readRenamed(root, base) {
 
 /**
  * The coverage at the merge-base `sha` with origin/main and in the worktree, with the trees and the renames (spec: new
- * path to old path). Without a merge-base `sha` and `basis` are null and `hernoemd` is empty (AC-26); with an unreadable
- * tree at the merge-base `bomen.basis.onleesbaar` is true (AC-29); `hernoemFout` says why the renames are unknown.
+ * path to old path). Without a merge-base `sha` and `base` are null and `renamed` is empty (AC-26); with an unreadable
+ * tree at the merge-base `trees.base.unreadable` is true (AC-29); `renameError` says why the renames are unknown.
  * @param {string} root
  * @returns {{ sha: string | null, base: Map<string, Coverage> | null, now: Map<string, Coverage>, renamed: Record<string, string>, renameError: string | null, trees: { base: BaseTree | null, now: Boom } }}
  */

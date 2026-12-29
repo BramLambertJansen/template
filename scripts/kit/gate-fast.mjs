@@ -146,7 +146,7 @@ const MAX_FAILING_TESTS = 20;
 
 /**
  * The failing tests from the vitest output of test:unit (lesson #957): every `FAIL` line without `FAIL`, project marker
- * and leading whitespace, deduplicated, in order, at most MAX_FALENDE_TESTS and then `… en <n> meer`.
+ * and leading whitespace, deduplicated, in order, at most MAX_FAILING_TESTS and then `… en <n> meer`.
  * @param {string} output
  * @returns {string[]}
  */
@@ -193,7 +193,7 @@ export function partFromArgs(argv, script = 'gate-fast.mjs') {
 }
 
 /**
- * `deelUitArgs` for the CLI: both names of `--deel` stop with exit code 1 and the message (AC-35).
+ * `partFromArgs` for the CLI: both names of `--deel` stop with exit code 1 and the message (AC-35).
  * @param {readonly string[]} argv
  */
 function partChoice(argv) {

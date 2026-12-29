@@ -49,7 +49,7 @@ const MISE = [
 const PAYLOAD = 'payload';
 const PAYLOAD_SHA = createHash('sha256').update(PAYLOAD).digest('hex');
 
-// Options: metMise (mise already present) and metSandbox (bwrap and socat already present); without sandbox they need
+// Options: withMise (mise already present) and withSandbox (bwrap and socat already present); without sandbox they need
 // not exist on PATH.
 function arrangement({ withMise, withSandbox = true }: { withMise: boolean; withSandbox?: boolean }): Arrangement {
   const root = mkdtempSync(path.join(tmpdir(), 'cloud-setup-'));

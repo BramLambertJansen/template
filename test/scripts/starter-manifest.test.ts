@@ -17,7 +17,7 @@ const FACTORY = [/^rails\//, /^scripts\/kit\//, /^\.claude\//, /^\.kit\//, /^tes
 const S4 = ['scripts/kit/check-policies.mjs', 'scripts/kit/check-secdef.mjs', 'scripts/kit/kooi.mjs'];
 
 type Exception = { file: string; import: string; reason: string };
-// `alle` is every file of the manifest: `files`, `rootFiles` and the expanded `trees` (absent in the check's own fixtures).
+// `all` is every file of the manifest: `files`, `rootFiles` and the expanded `trees` (absent in the check's own fixtures).
 type Manifest = { files: string[]; exceptions: Exception[]; all?: string[] };
 type Reader = (file: string) => string | null;
 

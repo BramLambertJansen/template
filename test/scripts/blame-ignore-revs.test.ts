@@ -10,7 +10,7 @@
 //       missing "# #<PR> <kind>" comment             the line directly above is not `# #<digits> <word>` (a blank line
 //                                                    or another comment in between counts as missing)
 //       SHA not reachable from the comparison base   `git merge-base --is-ancestor <sha> <basis>` fails, with the basis
-//                                                    from `vergelijkingsbasis(root)` (scripts/kit/basis.mjs)
+//                                                    from `comparisonBase(root)` (scripts/kit/basis.mjs)
 //     A short SHA is reported as `short SHA` only (no reachability or duplicate message for the same line).
 //     Without a comparison base (no origin/main, shallow): at least one violation, each message starting
 //     `.git-blame-ignore-revs:`, never a skip and never an exception, when the file holds a SHA.

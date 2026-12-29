@@ -1,4 +1,4 @@
-// The definition of a free port for scripts/dev.mjs: the default ports of the stack, `isVrij` and the test bind.
+// The definition of a free port for scripts/dev.mjs: the default ports of the stack, `isFree` and the test bind.
 // scripts/kit/nieuwe-app.mjs keeps its own copy, because it runs on its own in ~/setup before the clone and imports only
 // `node:` modules (nieuwe-app-script/AC-1); test/scripts/poorten-module.test.ts keeps both copies equal.
 // Only `node:` modules.

@@ -168,7 +168,7 @@ describe('toolchainProblem the repair per problem (AC-12)', () => {
     expect(withWorktree({ node: 'v26.11.1', miseToml: MISE, nodeModules: true }, true)).toBeNull();
   });
 
-  // Review: the pnpm version also belongs among the messages; toolchainProbleemIn reports it together with a missing
+  // Review: the pnpm version also belongs among the messages; toolchainProblemIn reports it together with a missing
   // node_modules, each with its own fix (pnpm → bootstrap, node_modules → worktree script in a worktree).
   test('worktree with a pnpm mismatch and without node_modules: both, each with its own repair', () => {
     const root = mkdtempSync(path.join(tmpdir(), 'toolchain-wt-'));

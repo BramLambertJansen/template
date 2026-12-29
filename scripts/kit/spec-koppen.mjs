@@ -1,5 +1,5 @@
 // spec-koppen (docs/template/specs/spec-koppen.md, owner decision B2): a new or changed spec has every heading of its
-// template, with content; a heading that does not apply stays with "n/a — reason". Runs in `docsKrimp` of check-docs
+// template, with content; a heading that does not apply stays with "n/a — reason". Runs in `docsShrink` of check-docs
 // (strict, never in .kit/baseline.json).
 
 import { ownerStatus, specNames } from '../../rails/hooks/lib/ac-dekking.mjs';
@@ -110,9 +110,9 @@ function changed({ file, text, old, oldFile }) {
 }
 
 /**
- * Violations of one spec in the worktree against its text on the merge-base (`oud`, null when it did not exist there):
+ * Violations of one spec in the worktree against its text on the merge-base (`old`, null when it did not exist there):
  * a missing heading (`docs:<spec>:kop-ontbreekt:<kop>`) or an empty heading (`docs:<spec>:kop-leeg:<kop>`), only when the
- * spec is new or changed (spec-koppen/AC-1 to AC-3). `oudFile` is the path on the merge-base on a rename (default `file`).
+ * spec is new or changed (spec-koppen/AC-1 to AC-3). `oldFile` is the path on the merge-base on a rename (default `file`).
  * @param {{ file: string, text: string, old: string | null, oldFile?: string }} spec
  * @returns {Violation[]}
  */

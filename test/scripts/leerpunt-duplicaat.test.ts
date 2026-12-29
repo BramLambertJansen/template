@@ -6,14 +6,14 @@ import { exported } from '../rails/template-repo-kit';
 // Spec leerlus-bewijs AC-13, ADR 0101 point 2: closing as a duplicate counts as evidence. The tester assumes this
 // extension of the existing API (the developer builds it; see the report):
 //
-//   leesGebeurtenis(...).reden            — `issue.state_reason` from the payload (also with `issue_comment`), else ''.
-//   beoordeelSluiting(nummer, bron, haalDoel): Promise<'bewijs' | 'achterhaald' | 'duplicaat' | 'zonder-bewijs'>
-//     bron   = { prs, comments, reden } (prs and comments as with `sluitOordeel` from leerpunt.mjs,
+//   readEvent(...).reden            — `issue.state_reason` from the payload (also with `issue_comment`), else ''.
+//   judgeClosing(nummer, bron, fetchTarget): Promise<'bewijs' | 'achterhaald' | 'duplicaat' | 'zonder-bewijs'>
+//     bron   = { prs, comments, reden } (prs and comments as with `closingVerdict` from leerpunt.mjs,
 //              reden = state_reason)
-//     haalDoel(doelnummer) = Promise of the REST body of `repos/<repo>/issues/<doelnummer>` (`labels: [{ name }]`,
+//     fetchTarget(doelnummer) = Promise of the REST body of `repos/<repo>/issues/<doelnummer>` (`labels: [{ name }]`,
 //              optional `pull_request`), or `null` on a 404 error. No network in the test; the workflow passes the
 //              real fetch here.
-//     Evidence and achterhaald take precedence (like `sluitOordeel`); `stappen({ oordeel: 'duplicaat' })` removes
+//     Evidence and achterhaald take precedence (like `closingVerdict`); `steps({ oordeel: 'duplicaat' })` removes
 //     the label.
 const judgeClosing = (...args: unknown[]) => Promise.resolve(exported(check, 'judgeClosing')(...args));
 

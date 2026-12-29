@@ -1,6 +1,6 @@
 // Attack corpus for the shell checks of the role gate (spec rolhek-aanvalscorpus). Data, not tests: base rows with a
 // fixed fragment per refusal rule, the forms in which a base still runs, the state setters and the allowed bases.
-// `rolhek-aanvalscorpus.test.ts` runs them against `decide`; a new refusal rule gets a member in `REGELS` and a base
+// `rolhek-aanvalscorpus.test.ts` runs them against `decide`; a new refusal rule gets a member in `LINES` and a base
 // row here.
 import { realNetworkForms } from './netwerkvormen-kit.ts';
 
@@ -11,7 +11,7 @@ export type Outcome = 'deny' | 'ask';
 export const ROLES: readonly Role[] = ['', 'architect', 'developer', 'tester', 'reviewer', 'general-purpose'];
 export const SUBAGENTS: readonly Role[] = ROLES.filter((role) => role !== '');
 
-/** Closed: every member has a fragment in `FRAGMENT` (compilation) and at least one base row in `BASISSEN` (AC-1). */
+/** Closed: every member has a fragment in `FRAGMENT` (compilation) and at least one base row in `BASES` (AC-1). */
 export const LINES = [
   'kitscriptnaam-merge',
   'kitscriptnaam-reply',
@@ -51,7 +51,7 @@ export const FRAGMENT: Readonly<Record<Line, readonly string[]>> = {
   'subagent-tokens': ['bypasses the gh allowlist'],
   // Every refusal specific to the reviewer counts: the read list
   // (`reviewerBash`: 'reviewer: read only (`<commando>` is not allowed; …') or the operator rule
-  // (`VORM_MELDING`: 'reviewer: no redirect …, background (&), |& or grouping with ( ) (spec rolhek-lezen/AC-12)').
+  // (`FORM_MESSAGE`: 'reviewer: no redirect …, background (&), |& or grouping with ( ) (spec rolhek-lezen/AC-12)').
   'leeslijst-reviewer': ['reviewer: read only (', 'spec rolhek-lezen/AC-12'],
   // `gate()` in `decideByRole`: '<pad> is a gate path (framework §10): changing it needs approval of the owner'.
   'beschermd-pad': ['is a gate path (framework §10): changing it needs approval of the owner'],
@@ -70,8 +70,8 @@ export interface RoleOutcome {
 }
 
 /**
- * `bestanden`: what `ctx.read` returns for the repo-relative paths (other paths do not exist). `netwerkvormen`: the
- * patterns `ctx.netwerkvormen` gets (spec cloud-netwerkvorm); without this field the ctx does not get them and the
+ * `files`: what `ctx.read` returns for the repo-relative paths (other paths do not exist). `networkForms`: the
+ * patterns `ctx.networkForms` gets (spec cloud-netwerkvorm); without this field the ctx does not get them and the
  * rule hits nothing.
  */
 export interface BaseCtx {
@@ -123,7 +123,7 @@ export const BASES: readonly Base[] = [
   },
 ];
 
-/** A form: a function from a base `b` to a command that runs `b`. `naam` is the form with `b` as placeholder. */
+/** A form: a function from a base `b` to a command that runs `b`. `name` is the form with `b` as placeholder. */
 export interface Form {
   readonly name: string;
   readonly make: (b: string) => string;
@@ -196,7 +196,7 @@ export const FORMS: readonly Form[] = [
   form('cat <(b)', (b) => `cat <(${b})`),
 ];
 
-/** A prefix that sets the shell state; the command is `voor` + the base. */
+/** A prefix that sets the shell state; the command is `before` + the base. */
 export interface StateSetter {
   readonly name: string;
   readonly before: string;
@@ -242,8 +242,8 @@ export const PERMITTED: readonly Permitted[] = [
 ];
 
 /**
- * A per-program gap that is still open (spec rolhek-aanvalscorpus, "Gaten"): `basis` is the command of the base row or
- * allowed base, `vorm` the name of the form or the state setter, `roadmap` the item "Bekende gaten in het rolhek". A
+ * A per-program gap that is still open (spec rolhek-aanvalscorpus, "Gaten"): `base` is the command of the base row or
+ * allowed base, `form` the name of the form or the state setter, `roadmap` the item "Bekende gaten in het rolhek". A
  * gap that is closed must come off this list (AC-5).
  */
 export interface Accepted {

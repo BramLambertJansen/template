@@ -1,4 +1,4 @@
-// Spec starter-release (ADR 0130), "Role gate": black box, `decide` with the real `rolhekContext` on real git
+// Spec starter-release (ADR 0130), "Role gate": black box, `decide` with the real `roleGateContext` on real git
 // repositories.
 import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, test, vi } from 'vitest';

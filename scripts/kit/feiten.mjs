@@ -194,7 +194,7 @@ if (json) {
   );
 }
 // Lesson #966: the coverage of `specs` reads only tracked files; report what does not count because of that. On stderr:
-// stdout stays the facts output itself (JSON with --json; `feitenBytes` in meting-stuurt/AC-4 measures it).
+// stdout stays the facts output itself (JSON with --json; `factsBytes` in meting-stuurt/AC-4 measures it).
 if (names.includes('specs')) {
   const { untrackedMessage } = await import('./ac-dekking.mjs');
   const message = untrackedMessage('.');

@@ -197,7 +197,7 @@ describe('lesson #1079/#1047: db-generate.sh', () => {
 });
 
 // Spec account-module, PR 1: the cloud route carries three generated files. What `pnpm db:generate --van-pr` does after
-// the argument (haalSnapshot, then schrijfSnapshot), with a fake GitHub Api and a temporary working tree.
+// the argument (fetchSnapshot, then writeSnapshot), with a fake GitHub Api and a temporary working tree.
 const PATHS = ['db/schema.snapshot.sql', 'src/api/db/schema.ts', 'src/core/api/db/schema.ts'];
 const HEAD = 'a'.repeat(40);
 

@@ -6,7 +6,7 @@ import { expect, test } from 'vitest';
 import { docsViolations } from '../../scripts/kit/check-docs.mjs';
 
 // Lesson #738, ADR 0104: a spec with at least one built AC (a test file names the full id) names no repo path that does
-// not exist, unless `(vervallen)`, `(nieuw)` or `(voorbeeld)` follows it directly or it is in the list item of an own
+// not exist, unless `(vervallen)`, `(nieuw)` or `(example)` follows it directly or it is in the list item of an own
 // AC that is not built (key `docs:<spec>:dood-pad:<pad>`, per path, so that the ratchet keeps existing hits in the
 // baseline and turns a new one red). Each fixture therefore has `demo/AC-9` as a built AC (with a test that names it),
 // unless the case asks for something else.

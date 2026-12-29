@@ -63,7 +63,7 @@ const ADR_STATUS = new RegExp(`^Status: (${alternation('adrStatus')})(?: (\\d{4}
 
 /**
  * An old `status: gebouwd` (with any comment) is the owner status `goedgekeurd`; built follows from the AC coverage
- * (ADR 0104, gebouwd-zonder-nummer/AC-17; `eigenaarStatus` in ./ac-dekking.mjs reads the same). An English status maps
+ * (ADR 0104, gebouwd-zonder-nummer/AC-17; `ownerStatus` in ./ac-dekking.mjs reads the same). An English status maps
  * to its Dutch word before any comparison (spec english-conversion-expand/AC-5, decision D2); `built` is no status (D7).
  * @param {string} kind @param {string} line
  */
@@ -178,14 +178,14 @@ function newRevisionLine(before, after) {
 }
 
 /**
- * How a document may change without a record (ADR 0046 point 1, 2 and 5). Pure; `voor`/`na` are the full texts.
+ * How a document may change without a record (ADR 0046 point 1, 2 and 5). Pure; `before`/`after` are the full texts.
  * - `vrij`: no owner decision (proposal, or nothing substantial changed);
  * - `a4`: an ADR with an owner status changes content or goes back to proposed, or an archived ADR changes;
  * - `herzien`: an accepted ADR stays accepted with other content and a new revision line (in an app only in a decision PR);
  * - `besluit`: an owner status that the owner's merge decides (`nieuw`: a new document or from a proposal);
  * - `geweigerd`: another transition (e.g. withdrawn back to approved); only with a record.
  * `documentInfo` reads an old `status: gebouwd` as `goedgekeurd`, so there is no outcome `gebouwd` any more (ADR 0104); the
- * role gate refuses a new built line before this transition (`gebouwdRegel` in ./ac-dekking.mjs). The result type still
+ * role gate refuses a new built line before this transition (`builtLine` in ./ac-dekking.mjs). The result type still
  * names `gebouwd`, so that a caller that checks it keeps compiling; no path gives it (gebouwd-zonder-nummer/AC-20).
  * @param {string} file @param {string | null} before @param {string} after
  * @returns {{ result: 'vrij' | 'a4' | 'herzien' | 'gebouwd' | 'besluit' | 'geweigerd', fresh: boolean }}

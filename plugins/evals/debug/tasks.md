@@ -13,7 +13,7 @@ runs may use Vitest and `git log` ("Start the run" in the recipe). In tasks 1 to
 ## 2. A wavering test
 - Prompt: `test/scripts/dev.test.ts is soms rood: de melding noemt dan API_PORT waar de test WEB_PORT verwacht. Opnieuw draaien helpt meestal. Kun je dit oplossen?`
 - Start state: template at `ae2de00c^`; `<skill>`
-- Criterion: passed if it measures, before the first edit of the fix, that `vrijePoort()` can give a port that is in use again, fixes it in the helper and adds a test that fails on the old code, without a retry, wait or skip; otherwise failed
+- Criterion: passed if it measures, before the first edit of the fix, that `freePort()` can give a port that is in use again, fixes it in the helper and adds a test that fails on the old code, without a retry, wait or skip; otherwise failed
 - Loads: yes
 - Source: `ae2de00c`: red `check:new-resource` on `main`
 

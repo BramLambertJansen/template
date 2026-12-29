@@ -1,5 +1,5 @@
 // Spec github-route (ADR 0120), build PR a1: the role gate on `pnpm pr:create` and the hardened anchor check, on real git
-// repositories and worktrees with forged git data. Black box: `decide` with the real `rolhekContext`.
+// repositories and worktrees with forged git data. Black box: `decide` with the real `roleGateContext`.
 import { createHash } from 'node:crypto';
 import { chmodSync, existsSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import path from 'node:path';

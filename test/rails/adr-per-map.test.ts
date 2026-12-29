@@ -301,7 +301,7 @@ describe('templateregime/AC-9 links', () => {
 describe('templateregime/AC-9 AC to test for built template specs', () => {
   const SPEC = 'docs/template/specs/kaart.md';
 
-  // ADR 0104: rule 6 is a ratchet against the merge base (`docsKrimp`): an AC that was built on main and no longer has
+  // ADR 0104: rule 6 is a ratchet against the merge base (`docsShrink`): an AC that was built on main and no longer has
   // a test is red. Base: origin/main with the spec and a covering test; the worktree changes the test.
   const BASE_TEST = 'test/rails/kaart.test.ts';
 

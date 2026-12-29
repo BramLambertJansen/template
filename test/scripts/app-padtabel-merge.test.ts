@@ -30,7 +30,7 @@ function asApp(text: string): string {
     .replace(/"goedkeurders"\s*:\s*\[[^\]]*\]/, `"goedkeurders": ["${APP_OWNER}"]`);
 }
 
-/** CODEOWNERS for a gates text, with the rows from an app text added (independent of `samengevoegd`). */
+/** CODEOWNERS for a gates text, with the rows from an app text added (independent of `combined`). */
 function codeowners(gates: string, app: string | null, owner: string): string {
   const raw = json(gates);
   const rows = app === null ? {} : object(json(app)['paden']);

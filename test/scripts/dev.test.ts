@@ -37,7 +37,7 @@ function fixture(envLocal: string | null): { root: string; log: string } {
 }
 
 /**
- * `bezet`: sets NIEUWE_APP_BEZETTE_POORTEN, so that dev.mjs sees only those ports as occupied and not what runs on the
+ * `occupied`: sets NIEUWE_APP_BEZETTE_POORTEN, so that dev.mjs sees only those ports as occupied and not what runs on the
  * host (another stack, the database of check:new-resource in CI, or a parallel test that briefly holds a default port).
  */
 function run(root: string, log: string, occupied?: number[]) {

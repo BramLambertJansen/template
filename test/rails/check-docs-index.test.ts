@@ -28,7 +28,7 @@ function write(dir: string, files: Record<string, string>): void {
   }
 }
 
-/** A repo with `bestanden` tracked; the default `core.quotePath` is explicitly on. */
+/** A repo with `files` tracked; the default `core.quotePath` is explicitly on. */
 function repo(files: Record<string, string>): string {
   const dir = mkdtempSync(path.join(tmpdir(), 'check-docs-index-'));
   dirs.push(dir);

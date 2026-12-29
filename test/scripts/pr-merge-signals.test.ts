@@ -305,7 +305,7 @@ describe('signal-answers/AC-9: signalReasons, (b) circumvention answers', () => 
   });
 });
 
-// AC-10: signalReasonsFrom with a fake API per endpoint; pages of 100 as `alle` in pr-merge.mjs asks them.
+// AC-10: signalReasonsFrom with a fake API per endpoint; pages of 100 as `all` in pr-merge.mjs asks them.
 type World = Record<string, unknown>;
 const READ_ERROR = 'the Signals answers or the reviews of the PR cannot be read: the owner lands it';
 

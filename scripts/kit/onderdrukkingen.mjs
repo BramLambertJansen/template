@@ -88,7 +88,7 @@ export const entered = (line, config) => inConfig(line, config.now) && !inConfig
 /**
  * @typedef {{ baseRef: string | null | undefined, now: string | null, renamed?: ReadonlyMap<string, string>,
  *   config?: { baseRef: string, now: string } }} Input
- * `basis` undefined: no merge-base; null: the file was missing there. `hernoemd`: new path → old path according to git.
+ * `baseRef` undefined: no merge-base; null: the file was missing there. `renamed`: new path → old path according to git.
  */
 
 /**
@@ -98,7 +98,7 @@ export const entered = (line, config) => inConfig(line, config.now) && !inConfig
 export function suppressionViolations({ baseRef, now, renamed = new Map(), config = { baseRef: '', now: '' } }) {
   const current = readSuppressions(now);
   const form = current.errors.map((text) => error(`vorm:${text}`, `${FILE}: ${text}`));
-  // Without a base or with an invalid one it does not compare (AC-3); in CI `onderdrukkingenUitGit` makes that red.
+  // Without a base or with an invalid one it does not compare (AC-3); in CI `suppressionsFromGit` makes that red.
   if (baseRef === undefined || baseInvalid(baseRef)) return form;
   const previous = readSuppressions(baseRef).suppressions;
   /** @param {string} file @param {string} line */

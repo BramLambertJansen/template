@@ -181,7 +181,7 @@ export function endpointsFor(repo: string, a: Answers, extra: Endpoints = {}): E
 export type GhOutput = { ok: boolean; stdout: string; stderr: string };
 export type GhFunction = (args: string[]) => GhOutput;
 
-/** An injected `gh` (the shape of `voer()`): answers per endpoint and logs every call in `log`. */
+/** An injected `gh` (the shape of `run()`): answers per endpoint and logs every call in `log`. */
 export function ghFunction(endpoints: Endpoints, log: string[][] = []): GhFunction {
   return (args) => {
     log.push(args);
@@ -193,7 +193,7 @@ export function ghFunction(endpoints: Endpoints, log: string[][] = []): GhFuncti
 }
 
 // The stub on PATH. Logs every call as a JSON line with the arguments in $STUB_DIR/gh.log (same shape as the stub of
-// nieuwe-app-kit.ts, so `ghLog` and `schrijvendeGhAanroepen` of that kit work on it). `gh api <endpoint>` reads
+// nieuwe-app-kit.ts, so `ghLog` and `writingGhCalls` of that kit work on it). `gh api <endpoint>` reads
 // $STUB_DIR/endpoints.json (key: the endpoint, without leading slash or query); without `--jq` the output is the full
 // answer. `--jq`/`-q` knows only a dot path (`.parents`, `.sha`) and `| length` (`.parents | length`); nothing more.
 // A writing call (`-X PUT|POST|PATCH|DELETE` or `--input`) and `gh repo edit` give `{}` and exit code 0, unless the

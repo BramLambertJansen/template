@@ -2,8 +2,8 @@
 // so does a fixed one that is still in the baseline, until `pnpm ratchet:update` removes it. So debt only goes down.
 // Letting the baseline grow is a gate change (.kit/ is protected). ESLint has its own ratchet:
 // eslint-suppressions.json with `pnpm lint:prune`, in which no pair (file, lint rule) may rise (strict,
-// spec onderdrukkingen-ratchet). Two channels next to the baseline (ADR 0065): `meldingen` ("let op",
-// stdout and the summary of the CI job, never another exit code) and `strikt` (always red, never goes into the baseline, not even with --update).
+// spec onderdrukkingen-ratchet). Two channels next to the baseline (ADR 0065): `messages` ("let op",
+// stdout and the summary of the CI job, never another exit code) and `strict` (always red, never goes into the baseline, not even with --update).
 // Strict are among others the shrink check, the suppressions ratchet and `ac-toets` (a new or changed AC names
 // its test file after `Toets:`). The green line also names the strict modules. Without a comparison base
 // (no origin/main) every strict check that compares with main is red, locally and in CI (scripts/kit/basis.mjs, spec gate-basis).

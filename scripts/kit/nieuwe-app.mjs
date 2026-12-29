@@ -72,7 +72,7 @@ const URL_PORT = /^([a-z][a-z0-9+.-]*:\/\/(?:[^@/]*@)?[^:/?#]*:)(\d+)/i;
 
 // --- helpers ---------------------------------------------------------------------------------------------------------
 
-// Own copy of the shared `veld` (./veld.mjs): this script runs alone in ~/setup before the clone, so it imports only
+// Own copy of the shared `field` (./veld.mjs): this script runs alone in ~/setup before the clone, so it imports only
 // `node:` modules (nieuwe-app-script/AC-1).
 /** @param {unknown} value @param {string} name @returns {unknown} */
 function fieldOf(value, name) {
@@ -303,7 +303,7 @@ export function testBind() {
 }
 
 /**
- * The copy of `.env.example` for a port set: only the lines of ENV_SLEUTELS change; URLs keep protocol,
+ * The copy of `.env.example` for a port set: only the lines of ENV_KEYS change; URLs keep protocol,
  * host, user, password and path.
  * @param {string} example @param {PortSet} ports
  */
@@ -361,7 +361,7 @@ function urlPort(url) {
 
 /**
  * The ports from an existing `.env.local`. A missing API_PORT or WEB_PORT gets the default value; a missing
- * or unreadable PG_PORT, MAIL_UI_PORT or SMTP_PORT goes into `ontbreekt` (no fallback: the sandbox can mask the file).
+ * or unreadable PG_PORT, MAIL_UI_PORT or SMTP_PORT goes into `missing` (no fallback: the sandbox can mask the file).
  * @param {string | null} text
  * @returns {{ missing: string[] } | { missing: [], set: PortSet, incorrect: string[] }}
  */

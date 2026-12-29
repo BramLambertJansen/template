@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import { inside, run, readRange } from '../../scripts/kit/check-toolchain.mjs';
 
-// Spec toolchain-bewaking: the assessment is pure over the pins, fixed registry fixtures and `nu`; the source and the
+// Spec toolchain-bewaking: the assessment is pure over the pins, fixed registry fixtures and `now`; the source and the
 // issue layer get a fake fetch that records the calls. No network.
 const NOW = Date.parse('2026-11-25T06:41:00Z');
 const NODE_URL = 'https://nodejs.org/dist/index.json';

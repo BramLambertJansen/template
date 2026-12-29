@@ -4,7 +4,7 @@ import { judgeMerge } from '../../scripts/kit/pr-merge.mjs';
 import { fresh, newPaths } from '../rails/padtabel-kit';
 
 // agent-samenvoegen/AC-12: a changed status line of a spec is always an owner decision. Unit tests on
-// `specStatusGeraakt(item)` (scripts/kit/merge-door.mjs) and via `beoordeelMerge` with a fake API per endpoint (like
+// `specStatusTouched(item)` (scripts/kit/merge-door.mjs) and via `judgeMerge` with a fake API per endpoint (like
 // test/scripts/pr-merge-padtabel.test.ts).
 const REPO = 'BramLambertJansen/template';
 const HEAD = 'a'.repeat(40);

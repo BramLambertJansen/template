@@ -12,10 +12,10 @@ export { fieldOf } from './veld.mjs';
 /** @typedef {{ label: string, mandatory: boolean, options: string[] }} Field */
 
 export const LADDER = ['Type', 'Check', 'Gouden pad of generator', 'Skill', 'Padregel', 'AGENTS.md'];
-/** The place next to the ladder for dropping, simplifying or speeding up (ADR 0081 point 1); the choice list is `PLEKKEN`. */
+/** The place next to the ladder for dropping, simplifying or speeding up (ADR 0081 point 1); the choice list is `SPOTS`. */
 export const DROP_SPOT = 'Schrappen of vereenvoudigen';
 export const SPOTS = [DROP_SPOT, ...LADDER];
-/** The three mandatory parts of `Onderbouwing` for `PLEK_SCHRAPPEN` (ADR 0081 point 2). */
+/** The three mandatory parts of `Onderbouwing` for `DROP_SPOT` (ADR 0081 point 2). */
 export const RATIONALE = ['Meting', 'Overname', 'Terugval'];
 const HEADING_SPOT = 'Voorstel voor de plek';
 const HEADING_RATIONALE = 'Onderbouwing';
@@ -87,7 +87,7 @@ const CHOICE_WORDS = new Map([
 
 /**
  * The `### ` headings of an issue body with English headings, kind options and place values in their Dutch form (D2);
- * `bron` keeps the heading as written.
+ * `source` keeps the heading as written.
  * @param {string} body @returns {{ heading: string, value: string, source: string }[]}
  */
 function canonicalHeadings(body) {
@@ -185,7 +185,7 @@ export function commentIncomplete(errors, fields = []) {
  * @param {string[]} errors @param {Field[]} fields @returns {string[]}
  */
 function choiceHints(errors, fields) {
-  // The error line in either language: English from toetsBody, Dutch from before phase 6 (spec
+  // The error line in either language: English from checkBody, Dutch from before phase 6 (spec
   // english-conversion-strings, D8 K1: no phase 6 part removes a Dutch form from a reader).
   const unknown = (/** @type {string} */ f, /** @type {string} */ label) =>
     f === `unknown value for ${label}` || f.startsWith(`onbekende waarde bij ${label}: `);
@@ -256,7 +256,7 @@ export function ownerIds(accounts) {
 
 /**
  * Does this comment count as one from an owner account (AC-22)? Only `id` (`user.id`) decides; `association` does not.
- * @param {Set<number> | null} ids from `eigenaarIds` @param {Comment} comment
+ * @param {Set<number> | null} ids from `ownerIds` @param {Comment} comment
  */
 export function fromOwner(ids, comment) {
   return ids !== null && typeof comment.id === 'number' && ids.has(comment.id);

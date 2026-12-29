@@ -43,8 +43,8 @@ const KIT_IDS = 'scripts/db/kit-ids.json';
 const APP_IDS = 'db/ids.json';
 
 /** @typedef {{ status: string, filePath: string }} Change */
-/** @typedef {{ errors: string[], templateMissing: boolean }} Verdict `templateOntbreekt`: the template ref was needed and cannot be read. */
-/** @typedef {{ existing: string, opMain: boolean, templateRef: string }} Comparison `bestaand`: the commit with the existing migrations. */
+/** @typedef {{ errors: string[], templateMissing: boolean }} Verdict `templateMissing`: the template ref was needed and cannot be read. */
+/** @typedef {{ existing: string, opMain: boolean, templateRef: string }} Comparison `existing`: the commit with the existing migrations. */
 
 /**
  * @param {readonly Change[]} changes from `git diff --name-status --no-renames <afsplitsing>` on db/migrations
@@ -117,7 +117,7 @@ const QUOTES = /'(?:[^']|'')*'|"(?:[^"]|"")*"/g;
 /**
  * Can the scanners read this raw statement the way Postgres does? Refused (fail-closed): a backslash anywhere (an
  * escape string such as `E'\''` ends a quote elsewhere); a quoted name other than a simple one such as `"app"`
- * (`"t'"` desynchronises the string scanner of `vlak`, which could blank `on conflict`); and outside strings and names
+ * (`"t'"` desynchronises the string scanner of `surface`, which could blank `on conflict`); and outside strings and names
  * a `$` (`t$a$` opens a dollar quote and merges the next statement), a `;` or body marker (a statement merged that
  * way) or an unmatched `'` or `"`. Inside a string a `;`, `$` or `"` is fine.
  * @param {string} raw
@@ -132,9 +132,9 @@ function scannerSafe(raw) {
 /**
  * Is a flattened statement the only insert form allowed in the R-DB-17 window:
  * `insert into app.retention [(…)] values (…)`, without `on conflict` and without `select` anywhere? Strings are
- * already blanked by `vlak`; the same words in a dollar-quoted body are refused (fail-closed). The statement
- * scanner (check-secdef.mjs TOKEN) and `vlak` copy only part of Postgres's lexer, so every raw statement with a
- * character that can desynchronise them is refused (fail-closed): see `scannerVeilig`.
+ * already blanked by `surface`; the same words in a dollar-quoted body are refused (fail-closed). The statement
+ * scanner (check-secdef.mjs TOKEN) and `surface` copy only part of Postgres's lexer, so every raw statement with a
+ * character that can desynchronise them is refused (fail-closed): see `scannerSafe`.
  * @param {{ surface: string, raw: string } | undefined} statement
  */
 function retentionInsert(statement) {
@@ -146,7 +146,7 @@ function retentionInsert(statement) {
 
 /**
  * Is `no force` at index `i` the exception of R-DB-17: on app.retention, followed by only plain
- * `insert into app.retention [(…)] values (…)` statements (no `on conflict`, no `select`, nothing `scannerVeilig` refuses) and then
+ * `insert into app.retention [(…)] values (…)` statements (no `on conflict`, no `select`, nothing `scannerSafe` refuses) and then
  * `force` on app.retention?
  * @param {readonly { surface: string, raw: string }[]} up
  * @param {number} i
@@ -438,7 +438,7 @@ function commitHasCard(root, commit) {
  * the birth card, or nowhere. The template itself has `onderhoud.repository` (or `maintenance.repository`) in
  * `.claude/gates.json` (an app from the starter has no such line). An unreadable or invalid file, or one with both names
  * of the maintenance key, counts as the template. Both names of another key do not (see scripts/kit/gates-lezen.mjs). With a
- * birth card in `bestaand` the file is no source either: an app from the starter added it.
+ * birth card in `existing` the file is no source either: an app from the starter added it.
  * @param {string} root
  * @param {string} existing
  * @returns {'none' | 'templateRef' | 'card'}
@@ -517,11 +517,11 @@ function inTemplate(root, templateRef, filePath) {
 
 /**
  * The selection of the order rule, without the exception for a template migration: the added migrations that are not
- * later than the newest version in `bestaand`. Also used by migratie-volgorde.mjs (the second build of check:snapshot).
+ * later than the newest version in `existing`. Also used by migratie-volgorde.mjs (the second build of check:snapshot).
  * @param {string} root
  * @param {string} existing the commit with the existing migrations
- * @returns {{ newest: string | undefined, older: string[], added: string[] }} paths; `toegevoegd` is every added
- *   migration, `ouder` the part that is not later than `nieuwste`; both empty when `bestaand` has no migrations
+ * @returns {{ newest: string | undefined, older: string[], added: string[] }} paths; `added` is every added
+ *   migration, `older` the part that is not later than `newest`; both empty when `existing` has no migrations
  */
 export function addedOlder(root, existing) {
   const newest = newestVersion(root, existing);
@@ -562,7 +562,7 @@ function cardOrderLines(root, older, { newest, opMain, remedy }) {
 }
 
 /**
- * The order rule: every added migration is strictly later than the newest version in `bestaand`.
+ * The order rule: every added migration is strictly later than the newest version in `existing`.
  * @param {string} root
  * @param {Comparison} comparison
  * @returns {Verdict}
@@ -739,7 +739,7 @@ function closingLine(filePath, opMain) {
  * @param {string} root
  * @param {string} base
  * @returns {{ split: string, existing: string | undefined, opMain: boolean } | undefined} undefined: no base
- *   (`base` unreadable, no merge-base or a shallow clone). `bestaand`: the commit with the existing migrations and the
+ *   (`base` unreadable, no merge-base or a shallow clone). `existing`: the commit with the existing migrations and the
  *   point against which changed and deleted are checked; undefined on main for a first commit without a parent.
  */
 export function comparisonPoint(root, base) {
@@ -846,7 +846,7 @@ function cliVerdict(templateRef) {
 }
 
 /**
- * The verdicts again with the template fetched from `url`; `fouten` with one line more when it cannot be fetched.
+ * The verdicts again with the template fetched from `url`; `errors` with one line more when it cannot be fetched.
  * @param {string} url
  * @param {readonly string[]} errors those without the template
  * @returns {string[]}

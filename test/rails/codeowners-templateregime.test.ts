@@ -13,8 +13,8 @@ import { firstApprover } from '../../scripts/kit/codeowners.mjs';
 // every glob with another decision with the owner; GitHub lets the last matching pattern win.
 //
 // Assumed entry point (scripts/kit/codeowners.mjs does not exist yet; loaded dynamically, so this file itself loads):
-//   codeownersTekst(gatesJson: object, eigenaar: string): string   gatesJson = the PARSED gates.json, eigenaar = handle without `@`
-//   eigenaarVan(codeownersTekst: string, pad: string): string | null   the owner (with or without `@`) or null
+//   codeownersText(gatesJson: object, eigenaar: string): string   gatesJson = the PARSED gates.json, eigenaar = handle without `@`
+//   ownerOf(codeownersText: string, pad: string): string | null   the owner (with or without `@`) or null
 const ROOT = path.join(import.meta.dirname, '../..');
 const MODULE = path.join(ROOT, 'scripts/kit/codeowners.mjs');
 
@@ -374,7 +374,7 @@ describe('templateregime/AC-3 check-docs reports a missing CODEOWNERS', () => {
 });
 
 // New (templateregime/AC-3, ADR 0089 point 3): GitHub reads some globs differently from the path table (`**` in the
-// middle of a segment, `[`/`]`, a space, a leading `#`); codeownersTekst refuses those with an error that names the
+// middle of a segment, `[`/`]`, a space, a leading `#`); codeownersText refuses those with an error that names the
 // glob, instead of writing a CODEOWNERS that GitHub interprets differently.
 describe('templateregime/AC-3 codeownersText refuses a glob that GitHub reads differently', () => {
   const row = { besluit: 'eigenaar' };

@@ -871,7 +871,7 @@ const IN_SUITE = /^test\/security(\/|$)/;
 /** Names the suite outside the app part. */
 const OUTSIDE_APP = /test\/security(?!\/app(\/|\W|$))(?![\w-])/;
 
-/** The path an argument names in the repo; nothing when it starts at the temporary repo (`root`, `uit.root`). */
+/** The path an argument names in the repo; nothing when it starts at the temporary repo (`root`, `out.root`). */
 function repoPath(source: ts.SourceFile, node: ts.Expression): string[] {
   if (ts.isStringLiteralLike(node) || ts.isIdentifier(node)) return stringsBehind(source, node);
   if (!ts.isCallExpression(node) || !['join', 'resolve'].includes(calledName(node))) return [];

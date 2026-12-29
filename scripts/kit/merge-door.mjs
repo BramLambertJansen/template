@@ -26,7 +26,7 @@ function readApp(file) {
 
 /**
  * The path table of the worktree in `root` (default the current directory): `.claude/gates.json` merged with the app file (spec
- * app-padtabel). `uitApp` are the globs only the app file has. Throws when one of the two
+ * app-padtabel). `fromApp` are the globs only the app file has. Throws when one of the two
  * cannot be read; an error about the app file starts with its name.
  * @param {string} [root] @returns {{ fromApp: string[], table: unknown }}
  */
@@ -55,7 +55,7 @@ function migrations(table) {
 /**
  * Is a path an owner path, so the owner merges (ADR 0093 point 4, spec agent-samenvoegen AC-1 and AC-2)? In the
  * template (`onderhoud.repository` is this repository): every path whose decision is not `agent`. In an app: decision
- * `besluit-pr`, write `voorReview` or higher, a migration, or a zone of `check-core`. `tabel` is the raw gates content,
+ * `besluit-pr`, write `voorReview` or higher, a migration, or a zone of `check-core`. `table` is the raw gates content,
  * already merged with the app file; throws on a path table that cannot be read (old shape, `paden` not an object).
  * English keys and values count as the Dutch ones (spec english-conversion-expand, part F).
  * @param {string} file @param {unknown} raw @param {string} repo @returns {boolean}
@@ -102,7 +102,7 @@ export function specStatusTouched(item) {
 }
 
 /**
- * Who merges a PR that touches this path (AC-13): `eigenaar (modus)` outside mode `niet-kritiek`, `eigenaar` on an owner
+ * Who merges a PR that touches this path (AC-13): `eigenaar (mode)` outside mode `niet-kritiek`, `eigenaar` on an owner
  * path, otherwise `hoofdsessie`, for a spec path with ` (statusregel van een spec: eigenaar)`. The repository: the one
  * from `onderhoud` in the template, otherwise none (app). @param {string} path @param {unknown} raw @returns {string}
  */

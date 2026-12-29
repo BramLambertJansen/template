@@ -91,7 +91,7 @@ interface TestCase {
   code: string;
   /** The endpoints with one deviation. */
   build: () => Endpoints;
-  /** Exactly the details (any order); omit when the spec does not pin the name, with `bevat` as the lower bound. */
+  /** Exactly the details (any order); omit when the spec does not pin the name, with `contains` as the lower bound. */
   details?: string[];
   /** The details are exactly one name that contains this text (the spec says "endpoint (path) or the field name"). */
   contains?: string;

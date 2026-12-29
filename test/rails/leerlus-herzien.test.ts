@@ -48,7 +48,7 @@ describe('leerlus-herzien/AC-6 signal and form', () => {
   });
 
   test('leerlus-herzien/AC-6: the line form evidence metrics: is in step 8 and in the PR template', () => {
-    // CHANGED (leerlus-herzien/AC-6): the line form is English (part Z); was `trede ${PLEK}; bewijs meting: <voor> → <na> (<bron>)`.
+    // CHANGED (leerlus-herzien/AC-6): the line form is English (part Z); was `trede ${SPOT}; bewijs meting: <voor> → <na> (<bron>)`.
     // CHANGED (retro/AC-14): step 8 points to the PR template for `## Lesson`.
     const lineForm = `step ${SPOT}; evidence metrics: <before> → <after> (<source>)`;
     expect(step.replace(/\s+/g, ' ')).toContain('and `## Lesson` as in the PR template');

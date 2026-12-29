@@ -52,7 +52,7 @@ describe.each([...SOURCES, 'docs/operations/ander.md'])('vereiste-checks/AC-4: %
     expect(await keys(file, 'Run `pnpm bestaat`, `pnpm install` and `pnpm exec vitest`.\n')).toStrictEqual([]);
   });
 
-  // Rule 9 (regelboekPadViolations) already gives a :pad: violation in docs/framework.md for a dead path without
+  // Rule 9 (rulebookPathViolations) already gives a :pad: violation in docs/framework.md for a dead path without
   // "(nog niet gebouwd)"; the fixture has that marker, so that only the new script rule is tested.
   test('vereiste-checks/AC-4 a path that does not exist between backticks gives no :pad: violation here', async () => {
     expect(

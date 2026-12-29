@@ -109,13 +109,13 @@ function hashObject(dir: string, text: string): string {
   return git(dir, 'hash-object', '-w', file);
 }
 
-// ---------- A1: vertrouwdeTekst ----------
+// ---------- A1: trustedText ----------
 
 type Reader = (root: string, sha: string, path: string) => string | null;
 const isReader = (value: unknown): value is Reader => typeof value === 'function';
 const MISSING = '<rails/hooks/lib/objecten.mjs is missing or does not export trustedText>';
 
-/** Loads vertrouwdeTekst dynamically, so a missing module shows as a failing assertion and not as an import error. */
+/** Loads trustedText dynamically, so a missing module shows as a failing assertion and not as an import error. */
 async function trustedText(root: string, sha: string, path: string): Promise<string | null> {
   const loaded: unknown = await import(OBJECTS).catch(() => null);
   const found =

@@ -92,7 +92,7 @@ function decisions(mandated: string[], branch: string): string {
 }
 
 export interface Options {
-  /** Specs that are `goedgekeurd` on main; the rest of this list has a mandate when `mandaat` names them. */
+  /** Specs that are `goedgekeurd` on main; the rest of this list has a mandate when `mandate` names them. */
   specs: string[];
   mandate: string[];
   roadmap: string[];
@@ -127,8 +127,8 @@ export function makeRepo(options: Options): Fixture {
   return { root, base };
 }
 
-// CHANGED (spec gebouwd-zonder-nummer, ADR 0095): the helpers for `pnpm docs:status` (`bouw`, `ghStub`,
+// CHANGED (spec gebouwd-zonder-nummer, ADR 0095): the helpers for `pnpm docs:status` (`build`, `ghStub`,
 // `draaiDocsStatus`, `maakSymlink`, `builtLine`, `statusOnly`) are gone with the script and the tests that used them.
 
 // REMOVED (roadmap-removed, ADR 0134): the loader of the roadmap gate (`CHECK_ROADMAP`, `roadmapSleutels`) and, with
-// their last callers, `exportVan`, `roep` and `testpaden` are gone.
+// their last callers, `exportOf`, `call` and `testpaden` are gone.

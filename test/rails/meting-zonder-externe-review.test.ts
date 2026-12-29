@@ -31,7 +31,7 @@ function temporary(prefix: string): string {
   return dir;
 }
 
-/** Fake gh that on every call writes `uitvoer` (a JavaScript expression over `a`, the arguments, and `d`, the data) and logs the call. */
+/** Fake gh that on every call writes `output` (a JavaScript expression over `a`, the arguments, and `d`, the data) and logs the call. */
 function fakeGh(output: string, data: unknown = null): { gh: string; log: string } {
   const dir = temporary('metrics-without-gh-');
   const log = path.join(dir, 'log');

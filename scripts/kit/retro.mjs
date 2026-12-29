@@ -1,7 +1,7 @@
 // `node scripts/kit/retro.mjs [--branch <name>] [--transcripts <dir>] [--help]` (spec retro): the `## Retro` block of a PR
 // from script output: tokens per role and model of the whole branch sessions, CI rounds, the Signals answers of the
 // reviewer stops (spec signal-answers/AC-8) and the friction of the branch, then the form of the short retro.
-// Reads the metrics files (rails/hooks/lib/meting.mjs `opslagmap`) and the Claude Code transcripts; writes nothing. The one
+// Reads the metrics files (rails/hooks/lib/meting.mjs `storageDir`) and the Claude Code transcripts; writes nothing. The one
 // external call is the `gh api` read of the CI runs in scripts/kit/meting.mjs (`ghRuns`). Tested in test/scripts/retro.test.ts.
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
@@ -18,7 +18,7 @@ import { costHeading, costTable, costText } from './token-cost.mjs';
 /** @typedef {(branch: string) => CiRun[] | null} Runs */
 
 /**
- * The CI rounds over all windows, one per head SHA (`ciRondes`, the count of `pnpm meting`). Null (unknown) without a
+ * The CI rounds over all windows, one per head SHA (`ciRounds`, the count of `pnpm meting`). Null (unknown) without a
  * branch session, with a session without any time, or when the runs are unknown.
  * @param {Map<string, Window>} sessions @param {readonly CiRun[] | null} runs @returns {number | null}
  */

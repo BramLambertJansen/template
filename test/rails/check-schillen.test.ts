@@ -4,8 +4,8 @@ import path from 'node:path';
 import { describe, expect, test } from 'vitest';
 import { recipeErrors, shellsErrors } from '../../scripts/kit/check-schillen.mjs';
 
-// Spec schillen, AC-11, AC-13 and AC-14: the check that links every shell to the contract test (schillenFouten) and the
-// test of the recipe "Een tweede schil" in docs/gouden-pad.md (receptFouten). The fixture repos are in a temporary
+// Spec schillen, AC-11, AC-13 and AC-14: the check that links every shell to the contract test (shellsErrors) and the
+// test of the recipe "Een tweede schil" in docs/gouden-pad.md (recipeErrors). The fixture repos are in a temporary
 // directory under TMPDIR (test/setup/tmp-root.ts cleans up), as .tsx text, so that no fixtures end up in typecheck,
 // lint or depcruise.
 
@@ -22,7 +22,7 @@ function put(root: string, rel: string, text: string): void {
   writeFileSync(file, text);
 }
 
-// --- Fixtures for schillenFouten -------------------------------------------------------------------------------------
+// --- Fixtures for shellsErrors -------------------------------------------------------------------------------------
 const frameImport = "import { ShellFrame } from '#core/web/ui/shell-frame.tsx';\n";
 const shellSource = (name: string) =>
   `${frameImport}export function ${name}({ children }) {\n  return <ShellFrame header={null} nav={null}>{children}</ShellFrame>;\n}\n`;
@@ -217,7 +217,7 @@ describe('schillen/AC-14: ShellFrame outside the shell directories', () => {
   });
 });
 
-// --- Fixtures for receptFouten ---------------------------------------------------------------------------------------
+// --- Fixtures for recipeErrors ---------------------------------------------------------------------------------------
 const GOLDEN_PATH = 'docs/gouden-pad.md';
 const SKILL = '.claude/skills/new-screen/SKILL.md';
 const REQUIRED = [

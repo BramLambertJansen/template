@@ -6,8 +6,8 @@ import { beforeAll, describe, expect, test } from 'vitest';
 import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
 import { globClassRegex, globTextRegex } from '../../rails/hooks/lib/shell.mjs';
 
-// Differential: `globKlasseRegex` and the real path `globTekstRegex` against real bash (lessons #618/#622,
-// rolhek-vooraf/AC-3, rolhek-vooraf/AC-2 (c)); the differential test checks `globTekstRegex`, via `codeRegex`.
+// Differential: `globClassRegex` and the real path `globTextRegex` against real bash (lessons #618/#622,
+// rolhek-vooraf/AC-3, rolhek-vooraf/AC-2 (c)); the differential test checks `globTextRegex`, via `codeRegex`.
 // Requirement: every bash match is also a match of the code. The code may be stricter (more matches), never narrower: a
 // glob that bash matches on `.git` and the code does not is a bypass. The code works under flag `i` on purpose.
 
@@ -190,7 +190,7 @@ function patterns(): { group: number; pattern: string }[] {
       list.push({ group, pattern: `${trunk}[![:${name}:]]` });
     }
   });
-  // 3 atoms only for the stem that matters (`.git`) and against the deciding names (group DRIE_ATOMEN).
+  // 3 atoms only for the stem that matters (`.git`) and against the deciding names (group THREE_ATOMS).
   for (const body of lengthUntil(3).filter((text) => text.length > 0)) {
     for (const before of ['', '!']) list.push({ group: THREE_ATOMS, pattern: `.gi[${before}${body}]` });
   }
@@ -283,9 +283,9 @@ function bashHits(pats: { group: number; pattern: string }[], nms: { group: numb
 }
 
 /**
- * The whole glob word as a regex via `globTekstRegex`, with the same options as `stukRegex` (zelfladend.mjs: `teken` for `*`,
- * `?` and literal; `elk` `[^/]`; `alles` `[\s\S]*`; `ruim: false`), but without the `(?!\.)` prefix. So the test checks the
- * real path and not `globKlasseRegex` alone.
+ * The whole glob word as a regex via `globTextRegex`, with the same options as `pieceRegex` (zelfladend.mjs: `char` for `*`,
+ * `?` and literal; `each` `[^/]`; `all` `[\s\S]*`; `ruim: false`), but without the `(?!\.)` prefix. So the test checks the
+ * real path and not `globClassRegex` alone.
  */
 function codeRegex(pattern: string): RegExp {
   const char = (char: string): string => {
@@ -372,7 +372,7 @@ describe.skipIf(!bashPresent)(
       expect(codeRegex(pattern).test(name)).toBe(true);
     });
 
-    // `globKlasseRegex` itself: the class covers at least the bash 5.3 reading (`[[=a=]]` plus the rest as literal).
+    // `globClassRegex` itself: the class covers at least the bash 5.3 reading (`[[=a=]]` plus the rest as literal).
     test('globClassRegex gives for `.gi[[=a=]]]` and `.gi[![=a=]]x]` a class that covers at least the bash 5.3 reading', () => {
       const one = globClassRegex('.gi[[=a=]]]', 3);
       const two = globClassRegex('.gi[![=a=]]x]', 3);
@@ -423,7 +423,7 @@ describe.skipIf(!bashPresent)(
   },
 );
 
-// Raw words for the test above; the bash side is in `bashRuwTreffers`.
+// Raw words for the test above; the bash side is in `bashRawHits`.
 const RAW_ATOMS = [
   't',
   'a',
@@ -460,7 +460,7 @@ function rawClasses(): string[] {
   return [...classes];
 }
 
-/** Indexes of the words on which bash matches `naam` (the word stands raw in a `[[ ]]`, as in a command). */
+/** Indexes of the words on which bash matches `name` (the word stands raw in a `[[ ]]`, as in a command). */
 function bashRawHits(name: string, words: string[]): Set<number> {
   const map = mkdtempSync(path.join(tmpdir(), 'glob-klasse-ruw-'));
   try {

@@ -27,7 +27,7 @@ function map(files: Record<string, (Line | string)[]>): string {
   return dir;
 }
 
-// Fake gh (node script): `uit` is the stdout, `exit` the exit code, `slaap` makes it hang (timeout).
+// Fake gh (node script): `out` is the stdout, `exit` the exit code, `sleep` makes it hang (timeout).
 function gh(behavior: { out?: string; exit?: number; sleep?: boolean }): string {
   const file = path.join(mkdtempSync(path.join(tmpdir(), 'metrics-gh-')), 'gh');
   const body =

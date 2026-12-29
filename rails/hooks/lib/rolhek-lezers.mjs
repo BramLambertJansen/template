@@ -1,6 +1,6 @@
 // Read forms of the role gate (spec rolhek-lezen AC-11, AC-13 and AC-14; ADR 0099): one form check for the reviewer's
-// read list and for `leestAlleen` (AC-17, AC-18), so that a form the reviewer may use counts as reading for every role.
-// Pure; the caller checks paths (the reviewer with `ctx.gevolgd`, AC-11), because for starting the path does not matter
+// read list and for `readsOnly` (AC-17, AC-18), so that a form the reviewer may use counts as reading for every role.
+// Pure; the caller checks paths (the reviewer with `ctx.followed`, AC-11), because for starting the path does not matter
 // (AC-17).
 
 /** @typedef {{ word: string, pattern: string, raw: string, expands: boolean }} Word a word with its forms from `Command` */

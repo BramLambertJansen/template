@@ -10,20 +10,20 @@ import { afterAll, describe, expect, test } from 'vitest';
 // Contract this test pins (a proposal to the developer, within what the spec names):
 //   parseArgs(argv: string[])  argv without node and script, like process.argv.slice(2); does not check that the source
 //     exists → { ok: true, opties: { bron, naam, js, uit } } | { ok: false, code: 2, melding }
-//   naarOklch(css: string) → 'oklch(L C H)' | 'oklch(L C H / a)' | null (fully transparent)
-//   vatStijlenSamen(elementen) → { kleuren: { tekst, vlak, rand }, lettertypen: { families, maten, gewichten, regelhoogtes },
+//   toOklch(css: string) → 'oklch(L C H)' | 'oklch(L C H / a)' | null (fully transparent)
+//   summarizeStyles(elementen) → { kleuren: { tekst, vlak, rand }, lettertypen: { families, maten, gewichten, regelhoogtes },
 //     afstanden, radii }, every list [{ waarde: string, aantal: number }]; an element is an object with the computed
 //     styles in camelCase (see ELEMENTEN)
-//   uitvoerToegestaan(pad: string, isGenegeerd: (pad) => boolean) → { ok: true } | { ok: false, code: 2, melding }
-//   voerUit(argv: string[], { launcher: { launch(opties) }, isGenegeerd, meld: (regel) => void }) → Promise<number>
+//   outputPermitted(pad: string, isIgnored: (pad) => boolean) → { ok: true } | { ok: false, code: 2, melding }
+//   execute(argv: string[], { launcher: { launch(opties) }, isIgnored, meld: (regel) => void }) → Promise<number>
 //     (exit code); for a local file launch gets { args } with --host-resolver-rules=MAP * ~NOTFOUND
-//   verzoekToegestaan(bron: string, url: string) → boolean; bron is an absolute path to the .html file (or an
+//   requestPermitted(bron: string, url: string) → boolean; bron is an absolute path to the .html file (or an
 //     https URL); a symlink inside the directory that points outside counts as outside (realpath of both sides)
-//   volgRedirects(bron: string, url: string, haal: (url) => Promise<{ status, headers }>) →
+//   followRedirects(bron: string, url: string, haal: (url) => Promise<{ status, headers }>) →
 //     Promise<{ toegestaan: boolean, antwoord?: <last result of haal>, geblokkeerd: string[] }>; follows 3xx with
-//     headers.location (relative to the current step), never calls haal for a target that verzoekToegestaan refuses,
+//     headers.location (relative to the current step), never calls haal for a target that requestPermitted refuses,
 //     and stops after at most 20 calls of haal (then toegestaan: false)
-//   naarOklch: also oklab() and oklch() with alpha; an unknown modern format (color(), lab()) stays the raw value
+//   toOklch: also oklab() and oklch() with alpha; an unknown modern format (color(), lab()) stays the raw value
 const MODULE = ['../../scripts/kit', 'ontwerp-meten.mjs'].join('/');
 
 const USAGE = 'Usage: node scripts/kit/ontwerp-meten.mjs <bron.html|https-url> --naam <bron> [--js] [--uit <map>]';
@@ -142,7 +142,7 @@ describe('ontwerp-overnemen/AC-7: toOklch', () => {
       expect(part).toMatch(/^\d+(?:\.\d{1,3})?$/);
   });
 
-  // Fixed external reference, computed independently of referentieOklch above via the route of CSS Color 4: sRGB →
+  // Fixed external reference, computed independently of referenceOklch above via the route of CSS Color 4: sRGB →
   // XYZ (D65) → LMS (M1) → cube root → OKLab (M2) → OKLCH: L 0.48820, C 0.21717, H 264.376°. The two routes differ by
   // less than 1e-4; 0,002 leaves only the rounding to three decimals, also for the hue in degrees.
   test('ontwerp-overnemen/AC-7: rgb(29, 78, 216) lies within 0,002 of the fixed reference oklch(0.4882 0.2172 264.376)', async () => {
@@ -373,7 +373,7 @@ describe('ontwerp-overnemen/AC-9: output directory and no Chromium', () => {
   });
 });
 
-// Network boundaries of laadBron as pure functions (review of PR #356): symlinks and redirect chains.
+// Network boundaries of loadSource as pure functions (review of PR #356): symlinks and redirect chains.
 describe('ontwerp-overnemen/AC-10: requestPermitted and symlinks', () => {
   const base = path.join(temporary, 'symlinks');
   const map = path.join(base, 'source');
@@ -485,14 +485,14 @@ describe('ontwerp-overnemen/AC-10: followRedirects', () => {
   });
 });
 
-// Light fix (framework §8): haalOp delivered the final answer of a redirect chain under the original URL, so relative
+// Light fix (framework §8): fetchPage delivered the final answer of a redirect chain under the original URL, so relative
 // URLs after `/docs` → 301 `/docs/` resolved against the wrong path. A fulfilled 302 does not pass the Playwright route
-// again, so laadBron first resolves the chain of an https source itself and navigates straight to the final URL.
+// again, so loadSource first resolves the chain of an https source itself and navigates straight to the final URL.
 // Contract:
-//   with toegestaan: true, volgRedirects also gives `url` (the URL that gave the final answer); at the limit the target
+//   with toegestaan: true, followRedirects also gives `url` (the URL that gave the final answer); at the limit the target
 //     that is no longer fetched is in `geblokkeerd`.
 //   startUrl(bron: string, haal: (url) => Promise<{ status, headers }>) → Promise<string>; follows the chain with
-//     volgRedirects from bron and gives the final URL (without a redirect, bron itself); rejects with an Error
+//     followRedirects from bron and gives the final URL (without a redirect, bron itself); rejects with an Error
 //     'Bron verwijst buiten de origin: <url>' when the chain leaves the origin or hits the limit, without fetching
 //     that url.
 //   chromiumArgs(bron) also contains --force-webrtc-ip-handling-policy=disable_non_proxied_udp.

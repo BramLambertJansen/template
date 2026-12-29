@@ -13,7 +13,7 @@ const skill = PARTS.map(part).join('\n');
 const SPEC = readFileSync('docs/template/specs/leerlus.md', 'utf8');
 // GEWIJZIGD (english-conversion-rulebook/AC-18): the skill and the quote in spec leerlus are English. SESSIEREGEL and
 // MELDING take the English sentences (were 'Werkstraat schoon; begin een nieuwe sessie voor nieuw werk.' and 'meld
-// alleen het issuenummer (#<nr>), niet de tekst'); the Dutch absence check TOON keeps its place with TOON_EN beside it.
+// alleen het issuenummer (#<nr>), niet de tekst'); the Dutch absence check TOON keeps its place with SHOW_EN beside it.
 const SESSION_LINE = 'Workflow clean; start a new session for new work.';
 const MESSAGE = 'report only the issue number (#<nr>), not the text';
 const SHOW = /toon de (?:hele )?(?:leerpunt)?tekst/i;

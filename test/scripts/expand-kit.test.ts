@@ -708,7 +708,7 @@ interface ShellFixture {
 }
 const SHELL = unsafeCast<ShellFixture>(json('schillen.json'), 'fixture schillen.json has the shape of ShellFixture');
 
-/** A root with the recipe files; `heading` is the whole heading block (it may hold `{{lines}}`), `weg` a reference left out. */
+/** A root with the recipe files; `heading` is the whole heading block (it may hold `{{lines}}`), `gone` a reference left out. */
 function shellRoot({ heading, gone, extra }: { heading: string; gone?: string; extra?: string }): string {
   const root = mkdtempSync(path.join(tmpdir(), 'expand-kit-shell-'));
   dirs.push(root);
@@ -870,7 +870,7 @@ describe('environment names: the four pairs are in the rename map and the shared
   );
 });
 
-// scripts/kit/geheugen.mjs: `weinigGeheugen` and `krapEnBelast` read process.env when no override is injected.
+// scripts/kit/geheugen.mjs: `littleMemory` and `tightAndLoaded` read process.env when no override is injected.
 const GIB = 1024 ** 3;
 const AMPLE = { total: 64 * GIB, available: 64 * GIB, platform: 'linux', last: 0, cpus: 8 };
 const TIGHT = { ...AMPLE, available: 1 * GIB };
@@ -970,7 +970,7 @@ describe('geheugen: the configs stop on both names set', () => {
   );
 });
 
-// rails/hooks/lib/meting.mjs: `opslagmap`.
+// rails/hooks/lib/meting.mjs: `storageDir`.
 describe('opslagmap: METRICS_DIR beside METING_DIR', () => {
   const dutch = pairOf('METING_DIR').dutch;
   const english = pairOf('METING_DIR').english;
@@ -999,7 +999,7 @@ describe('opslagmap: METRICS_DIR beside METING_DIR', () => {
   );
 });
 
-// scripts/kit/bewaking.mjs: `bewakingMeldingIn`.
+// scripts/kit/bewaking.mjs: `monitorMessageIn`.
 describe('monitorMessageIn: the clash of METING_DIR and METRICS_DIR', () => {
   const dutch = pairOf('METING_DIR').dutch;
   const english = pairOf('METING_DIR').english;

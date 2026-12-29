@@ -24,7 +24,7 @@ const SKILL_PATH = /^\.claude\/skills\/([a-z0-9][a-z0-9-]*)\/SKILL\.md$/;
 /** @param {unknown} value */
 const text = (value) => (typeof value === 'string' ? value : '');
 
-/** A list over pages; `sleutel` when the items are under a field. @param {Api} api @param {string} endpoint @param {string} [key] */
+/** A list over pages; `key` when the items are under a field. @param {Api} api @param {string} endpoint @param {string} [key] */
 export function all(api, endpoint, key) {
   /** @type {unknown[]} */
   const items = [];

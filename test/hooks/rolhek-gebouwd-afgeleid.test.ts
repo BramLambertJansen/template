@@ -10,7 +10,7 @@ import { canRecordStatus } from '../../rails/hooks/lib/task-authority.mjs';
 // "status from main"), with the role gate text from the spec (Reuse and UX). Allowed for main session and architect:
 // `status: gebouwd` to `status: goedgekeurd` with otherwise equal content, and a change elsewhere in a spec with an
 // unchanged old built line. The developer gets built to approved refused by `recordedStatus` with the shortened text,
-// because `canRecordStatus` gives `false` for it. `beslisOvergang` never gives the outcome `gebouwd` any more.
+// because `canRecordStatus` gives `false` for it. `decideTransition` never gives the outcome `gebouwd` any more.
 const ROOT = '/repo';
 const config = loadConfig(readFileSync('.claude/gates.json', 'utf8'));
 

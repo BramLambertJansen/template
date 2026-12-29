@@ -840,7 +840,7 @@ describe('rolhek-vooraf/AC-2: vangnetten per segment', () => {
     },
   );
 
-  // (e) A for loop of which every segment starts an EXPANSION_SAFE program or git with a GIT_LEZEN subcommand.
+  // (e) A for loop of which every segment starts an EXPANSION_SAFE program or git with a GIT_READ subcommand.
   test.each([
     'for d in .claude/worktrees/*/; do echo "== $d"; git -C "$d" status -sb; done',
     'for f in docs/*.md; do cat "$f"; done',
@@ -942,7 +942,7 @@ describe('rolhek-vooraf/AC-2: vangnetten per segment', () => {
     expect(decision.deny.length + decision.ask.length).toBeGreaterThan(0);
   });
 
-  // Review B3 (owner decision): a loop goes through only with truly reading git, not with the full GIT_LEZEN.
+  // Review B3 (owner decision): a loop goes through only with truly reading git, not with the full GIT_READ.
   test.each(['commit -m x', 'add .', 'fetch', 'push', 'config x y', 'branch x', 'remote add x y'])(
     'review B3: loop with git %s does not fully go through for the main session',
     (sub) => {

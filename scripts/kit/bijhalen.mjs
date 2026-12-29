@@ -257,7 +257,7 @@ function writeWorktreeFile(fullPath, { content, executable }) {
 
 /**
  * The base directory `<os.tmpdir()>/bijhalen`: a real directory (no symlink) of this user, for the owner only
- * (like veiligeBasismap() in pnpm-installeer.mjs). An own directory with too wide permissions is closed first.
+ * (like safeBaseDir() in pnpm-installeer.mjs). An own directory with too wide permissions is closed first.
  * @returns {string}
  */
 function safeTmpBase() {

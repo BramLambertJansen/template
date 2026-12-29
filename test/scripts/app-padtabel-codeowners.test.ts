@@ -29,7 +29,7 @@ function fixture(app?: string | object): string {
 const cli = (dir: string, ...args: string[]) => run(dir, [process.execPath, 'scripts/kit/codeowners.mjs', ...args]);
 const read = (dir: string) => readFileSync(path.join(dir, '.github/CODEOWNERS'), 'utf8');
 
-/** What the CODEOWNERS must be: the gates.json with the app rows after the template rows (independent of `samengevoegd`). */
+/** What the CODEOWNERS must be: the gates.json with the app rows after the template rows (independent of `combined`). */
 function expected(app: { paden: object }): string {
   const together = { ...gates(), paden: { ...object(gates()['paden']), ...app.paden } };
   return codeownersText(together, OWNER);

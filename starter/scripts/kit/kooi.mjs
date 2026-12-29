@@ -75,7 +75,7 @@ function toolchainDirs(home) {
 
 /**
  * The arguments of bubblewrap, in the order of AC-1: first everything read-only, then the empty directories, then the
- * toolchain, last the worktree. With `streng` (spec pnpm-sandbox-installatie) the empty directories then become read-only
+ * toolchain, last the worktree. With `strict` (spec pnpm-sandbox-installatie) the empty directories then become read-only
  * too (`--remount-ro`, last: the binds of toolchain and worktree still need the tmpfs writable for their mount point).
  * Bubblewrap makes only that one mount point read-only, not the binds under it, so the worktree stays writable; outside
  * it only the volatile /dev.
@@ -110,7 +110,7 @@ function cageEnv(worktree, env, strict = false) {
 
 /** @param {string} worktree @param {string} command @param {{ env: Record<string, string>, timeout: number, strict: boolean }} options */
 function run(worktree, command, { env, timeout, strict }) {
-  // With `streng` /tmp is read-only: TMPDIR becomes a directory in the worktree, which must exist before the start.
+  // With `strict` /tmp is read-only: TMPDIR becomes a directory in the worktree, which must exist before the start.
   if (strict) mkdirSync(path.join(worktree, 'tmp'), { recursive: true });
   return spawnSync('bwrap', [...bwrapArgs(worktree, { strict }), '--', 'bash', '-c', command], {
     encoding: 'utf8',
@@ -148,7 +148,7 @@ export function verdictTrial(r, writtenInside) {
 }
 
 /**
- * The message of `oordeelProef`: `goed` or the error message.
+ * The message of `verdictTrial`: `goed` or the error message.
  * @param {{ error?: Error, stdout: string, stderr: string }} r
  * @param {boolean} writtenInside
  * @returns {'goed' | string}
@@ -159,8 +159,8 @@ export function judgeTrial(r, writtenInside) {
 
 /**
  * Trial (AC-3): writing inside the worktree succeeds, writing in a system directory fails on a read-only file system.
- * `bouw` and `pad` exist for the test that runs the trial against a broken cage (R-PRIN-04).
- * Returns the kind and the message (tests-naar-vermogen AC-1); `proef` returns only the message.
+ * `build` and `searchPath` exist for the test that runs the trial against a broken cage (R-PRIN-04).
+ * Returns the kind and the message (tests-naar-vermogen AC-1); `trial` returns only the message.
  * @param {(worktree: string) => string[]} [build]
  * @param {string} [searchPath]
  * @returns {{ kind: 'goed' | 'start-niet' | 'schermt-niet-af', message: string }}
@@ -183,7 +183,7 @@ export function trialVerdict(build = bwrapArgs, searchPath = TRIAL_PATH) {
 }
 
 /**
- * The message of `proefOordeel`: `goed` or the error message.
+ * The message of `trialVerdict`: `goed` or the error message.
  * @param {(worktree: string) => string[]} [build]
  * @param {string} [searchPath]
  * @returns {'goed' | string}
@@ -199,10 +199,10 @@ export function requireCage() {
 }
 
 /**
- * Runs `commando` with `bash -c` in the cage (AC-1). Throws on an invalid worktree, a cage that does not shield and on
+ * Runs `command` with `bash -c` in the cage (AC-1). Throws on an invalid worktree, a cage that does not shield and on
  * the timeout (bubblewrap and all child processes are stopped then); otherwise the result, also with a status that is not 0.
  * @param {string} command
- * With `streng` /tmp, /run, /var/run, the home directory and XDG_RUNTIME_DIR are empty and read-only; only the worktree
+ * With `strict` /tmp, /run, /var/run, the home directory and XDG_RUNTIME_DIR are empty and read-only; only the worktree
  * and the volatile /dev stay writable, with TMPDIR on `<werkmap>/tmp` (spec pnpm-sandbox-installatie, AC-1).
  * @param {{ worktree: string, env?: Record<string, string>, timeout?: number, strict?: boolean }} options
  * @returns {{ status: number | null, stdout: string, stderr: string }}

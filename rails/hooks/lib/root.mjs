@@ -14,7 +14,7 @@ export function payloadCwd(payload) {
 /**
  * The root of the worktree the session works in, not CLAUDE_PROJECT_DIR: in a worktree under .claude/worktrees/ every path
  * would otherwise fall under the gate `.claude/**`, and lint and gate:fast would run on the main directory instead of on the
- * changed code. In a hook the configuration (gates.json) does not come from this root but from the anchor (`rolhekContext`,
+ * changed code. In a hook the configuration (gates.json) does not come from this root but from the anchor (`roleGateContext`,
  * ADR 0045). Only outside git does it fall back to CLAUDE_PROJECT_DIR and then to `fallback`; without both it rethrows the
  * git error (the role gate then fails closed).
  * @param {string} cwd

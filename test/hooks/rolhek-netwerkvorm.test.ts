@@ -23,7 +23,7 @@ function realNetworkForms(): string[] {
 //
 // Chosen field name in the ctx of `decide` (the spec proposes a list of patterns):
 // `ctx.netwerkvormen: readonly string[]`, the patterns as they are in `excludedCommands` (`git push origin HEAD`,
-// `git commit *`). `rolhekContext` fills it from the trusted base (see rolhek-netwerkvorm-context.test.ts); these
+// `git commit *`). `roleGateContext` fills it from the trusted base (see rolhek-netwerkvorm-context.test.ts); these
 // tests pass it directly, the way rolhek-pr-merge.test.ts builds its ctx. AC-1 to AC-5, AC-8, AC-9, AC-12 and AC-13
 // use the real list from `.claude/settings.json`, AC-6 a list with an extra pattern. Without the field (a ctx of
 // another test) the rule hits nothing.
@@ -87,7 +87,7 @@ const MAIN_REASON = 'gh api: deleting or moving main is forbidden, for every rol
 const withoutNetworkForm = (result: Result): string | null =>
   `${result.deny}\n${result.ask}`.includes('Network form:') ? `wrongly refused: ${result.deny}` : null;
 
-/** A deny with exactly the refusal text for `vorm`. */
+/** A deny with exactly the refusal text for `form`. */
 const withReason =
   (command: string, form: string, options?: Options) =>
   (role: Role): string | null => {

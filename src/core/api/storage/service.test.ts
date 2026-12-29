@@ -42,7 +42,7 @@ function adapter() {
   return { spies, service: createFileService(storage) };
 }
 
-// Every operation, called with a key; a synchronous throw also counts as a rejection (see `afgewezen`).
+// Every operation, called with a key; a synchronous throw also counts as a rejection (see `rejected`).
 type Service = ReturnType<typeof adapter>['service'];
 const OPERATIONS = [
   [

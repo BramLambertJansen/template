@@ -387,7 +387,7 @@ function versionLines(side, fileName, { onMain, taken }) {
 /**
  * The lines per migration that has any, without the closing line for an app (that one belongs to `reservedVerdict`).
  * @param {Side} side
- * @param {readonly { fileName: string, sql: string }[]} migrations the added migrations, `naam` without folder
+ * @param {readonly { fileName: string, sql: string }[]} migrations the added migrations, `fileName` without folder
  * @param {Context} context
  * @returns {{ fileName: string, lines: string[] }[]}
  */

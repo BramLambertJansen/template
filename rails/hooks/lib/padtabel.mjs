@@ -1,9 +1,9 @@
 // Path table (ADR 0079, spec padtabel): how strongly a path is protected is in one place, `paden` in .claude/gates.json,
 // per glob `schrijven` (gate, voorReview, altijdVragen; missing = vrij) and `besluit` (agent, eigenaar, besluit-pr;
 // missing = eigenaar). Per column the strictest value over all matching globs wins. The role gate and check-docs read the
-// derived lists from `afgeleid()`. Pure: the caller supplies the parsed gates.json, possibly extended with the app file via
+// derived lists from `derived()`. Pure: the caller supplies the parsed gates.json, possibly extended with the app file via
 // `combined()` (spec app-padtabel).
-// The old form (lists without `paden`) is passed on as it is, with `OUDE_KRITIEK`; both forms at once throws.
+// The old form (lists without `paden`) is passed on as it is, with `OLD_CRITICAL`; both forms at once throws.
 
 /**
  * @typedef {'vrij' | 'gate' | 'voorReview' | 'altijdVragen'} Write
@@ -155,7 +155,7 @@ export const bothNames = (dutch, english) => `key "${dutch}" and "${english}" bo
 const valueFor = (paren, value) => paren.find(([, english]) => english === value)?.[0] ?? value;
 
 /**
- * `object` with every English key from `paren` under its Dutch name, in the same place. If both names are there, `dubbel`
+ * `object` with every English key from `paren` under its Dutch name, in the same place. If both names are there, `double`
  * gets the message and the Dutch value stays. No object: unchanged.
  * @param {unknown} object @param {Paren} paren @param {(message: string) => void} double @returns {unknown}
  */
@@ -182,7 +182,7 @@ const throwIt = (where) => (message) => {
 
 /**
  * A row of the path table in the Dutch form: columns `schrijven`/`besluit` and their values. Both names of a column go to
- * `dubbel`.
+ * `double`.
  * @param {unknown} row @param {(message: string) => void} double @returns {unknown}
  */
 function dutchRow(row, double) {
@@ -206,7 +206,7 @@ function dutchPaths(paden, file) {
 }
 
 /**
- * The parsed `.claude/gates.json` (or with `bestand` the app file) in the Dutch form (D2): the keys, the rows of `paden`,
+ * The parsed `.claude/gates.json` (or with `file` the app file) in the Dutch form (D2): the keys, the rows of `paden`,
  * the value of `merge` and the role `main-session` in `schrijfrecht`. Throws on both names of one key, also in a row (D8).
  * Idempotent; no object: unchanged.
  * @param {unknown} raw @param {string} [file] @returns {unknown}
@@ -236,7 +236,7 @@ export function rowErrors(row) {
   return [...double, ...rowErrorsDutch(dutch)];
 }
 
-/** `rijFouten` on a row in the Dutch form. @param {unknown} row @returns {string[]} */
+/** `rowErrors` on a row in the Dutch form. @param {unknown} row @returns {string[]} */
 function rowErrorsDutch(row) {
   if (!isObject(row)) return [`unknown value ${display(row)}`];
   const errors = Object.entries(row).flatMap(([key, value]) => {
@@ -342,7 +342,7 @@ function appRow(row) {
 /**
  * The path table of the template extended with the app file `.claude/gates.app.json` (spec app-padtabel): `app` is the
  * parsed app content or null. Template rows stay in their place, then the app globs the template does not have; the same
- * glob gets the strictest value per column (unreadable on either side: `STRENGST`). Only `paden` of the app file counts.
+ * glob gets the strictest value per column (unreadable on either side: `STRICTEST`). Only `paden` of the app file counts.
  * Throws on an invalid app file and on the old form with an app file.
  * @param {unknown} raw @param {unknown} app @returns {unknown}
  */
@@ -371,7 +371,7 @@ export function combined(raw, app) {
 }
 
 /**
- * The globs from the app file, for the origin `<glob> (app)` in `feiten.mjs pad`; with `ruw` without the globs the template
+ * The globs from the app file, for the origin `<glob> (app)` in `feiten.mjs pad`; with `raw` without the globs the template
  * already has (in a green repo there are none).
  * @param {unknown} app @param {unknown} [raw] @returns {string[]}
  */
@@ -381,7 +381,7 @@ export function appGlobs(app, raw = null) {
 }
 
 /**
- * The old form: the lists as they are (`voorReview` and `altijdVragen` may be missing), `kritiek` = `OUDE_KRITIEK` plus
+ * The old form: the lists as they are (`voorReview` and `altijdVragen` may be missing), `kritiek` = `OLD_CRITICAL` plus
  * `altijdVragen ?? voorReview ?? gates`. Throws if `gates` is no list (as the readers do now).
  * @param {unknown} raw @returns {Derived}
  */
@@ -404,7 +404,7 @@ function oldForm(raw) {
 /**
  * The derived lists (spec padtabel, How it works 2–4). New form: `gates` = schrijven ≥ gate except a key that is a file in
  * `jsonGates`, `voorReview` = schrijven ≥ voorReview, `altijdVragen` = schrijven altijdVragen, `kritiek` = besluit-pr ∪
- * schrijven altijdVragen; an empty list is empty (no fallback). Old form: see `oudeVorm`.
+ * schrijven altijdVragen; an empty list is empty (no fallback). Old form: see `oldForm`.
  * @param {unknown} raw @returns {Derived}
  */
 export function derived(raw) {
@@ -433,14 +433,14 @@ export function maintenanceOf(found) {
 
 /**
  * Spec template-repo: the identity of the template, also in an app (`onderhoud` is only the mark "this is the template").
- * Same form as `onderhoudVan`. @param {unknown} found
+ * Same form as `maintenanceOf`. @param {unknown} found
  */
 export function templateOf(found) {
   return repositoryKey(found, 'template');
 }
 
 /**
- * `templateVan` on the text of a `.claude/gates.json`: the one parser for check-core and app:init. Throws on invalid JSON
+ * `templateOf` on the text of a `.claude/gates.json`: the one parser for check-core and app:init. Throws on invalid JSON
  * or a wrong form; missing gives `undefined`. @param {string} text
  */
 export function templateFromGates(text) {

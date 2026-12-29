@@ -77,7 +77,7 @@ function commentEnd(lines, from) {
  * The lines of the text outside fenced code and closed HTML comments, trailing whitespace dropped: a `## ` line in an
  * example is no heading (the `heading` form of decision D15). A fence opens with three or more backticks or tildes and
  * closes with at least as many of the same character. A `<!--` that nothing closes hides nothing, as in spec-koppen
- * (`zonderCommentaar`): the lines after it still count. @param {string} text @returns {string[]}
+ * (`withoutComment`): the lines after it still count. @param {string} text @returns {string[]}
  */
 function headingLines(text) {
   const all = text.split('\n').map((line) => line.trimEnd());
@@ -117,7 +117,7 @@ export function bothNames(file, text) {
       ? [{ key: `docs:${file}:sjabloon-dubbel`, message: `${file}: key "${keyNl}" and "${keyEn}" both present` }]
       : [];
   const lines = headingLines(text);
-  // A heading counts with anything after it that does not continue the word, as check-docs `sectie` reads it
+  // A heading counts with anything after it that does not continue the word, as check-docs `section` reads it
   // (`## Open questions <!-- x -->`, `## Doel (concept)`), so a suffix cannot hide the second name.
   /** @param {string} name */
   const heading = (name) => {

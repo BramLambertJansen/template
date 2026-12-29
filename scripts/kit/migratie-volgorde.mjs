@@ -27,7 +27,7 @@ function version(name) {
 }
 
 /**
- * A third argument (the template ref, as with `migratieFouten`) may be passed and is ignored.
+ * A third argument (the template ref, as with `migrationErrors`) may be passed and is ignored.
  * @param {string} [root]
  * @param {string} [base]
  * @returns {Rename[]} every added migration, in version order; empty when none of them is older than an existing one

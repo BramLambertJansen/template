@@ -11,7 +11,7 @@ import { wordTable } from './woordtabel.mjs';
 
 // Codes in the output of pnpm that point to a network problem (spec pnpm-sandbox-installatie, "Reuse and UX").
 const NETWORK_ERROR = /ERR_PNPM_FETCH_|ECONNREFUSED|ETIMEDOUT|ENOTFOUND|EAI_AGAIN/;
-// This many characters of the end of stdout and stderr `installeer` keeps to classify the error.
+// This many characters of the end of stdout and stderr `install` keeps to classify the error.
 const TAIL = 64 * 1024;
 const USAGE = 'usage: node scripts/kit/pnpm-installeer.mjs --modus werkmap|setup [--cloud]';
 
@@ -22,14 +22,14 @@ const USAGE = 'usage: node scripts/kit/pnpm-installeer.mjs --modus werkmap|setup
  */
 
 /**
- * Pure core: the pnpm command with all writable directories under `basis` (pnpm-sandbox/AC-4).
- * - `werkmap`: store (`--store-dir`) and cache (`--cache-dir`) as flags, data, cache, state and runtime via XDG under `basis`.
+ * Pure core: the pnpm command with all writable directories under `base` (pnpm-sandbox/AC-4).
+ * - `werkmap`: store (`--store-dir`) and cache (`--cache-dir`) as flags, data, cache, state and runtime via XDG under `base`.
  *   Measured with pnpm 11.28.2 and 11.28.5: `pnpm install` accepts `--cache-dir` (not in `pnpm help install`) and
  *   `--state-dir` gives `Unknown option`. A CLI flag wins over a global pnpm config and an XDG variable does not;
  *   state has no flag and runs via XDG_STATE_HOME.
- * - `setup`: the normal store, cache and state (spec OV-1); only the store lock under `basis`.
+ * - `setup`: the normal store, cache and state (spec OV-1); only the store lock under `base`.
  * - In both: on `install` pnpm 12 takes a store lock in `$XDG_RUNTIME_DIR/pnpm-store-operation-locks-<uid>`, and
- *   without that variable hard-coded in `/tmp` (ADR 0110, pnpm#16390). `installeer` creates the directory beforehand (measured with 12.21.0).
+ *   without that variable hard-coded in `/tmp` (ADR 0110, pnpm#16390). `install` creates the directory beforehand (measured with 12.21.0).
  * - `cloud`: `--config.confirm-modules-purge=false` as the last argument, so that pnpm without a TTY replaces an existing
  *   node_modules instead of aborting (spec cloud-werkmap-herstel AC-3).
  * @param {string} base
@@ -69,7 +69,7 @@ function lstatOfNull(path) {
   }
 }
 
-/** Error when creating the base directory: `map` and `reden` go literally into the notice. */
+/** Error when creating the base directory: `map` and `reason` go literally into the notice. */
 class BaseDirError extends Error {
   /** @param {string} map @param {string} reason */
   constructor(map, reason) {
@@ -105,7 +105,7 @@ export function safeBaseDir() {
 }
 
 /**
- * The base directory per mode, with the cleanup action: `werkmap` reuses `veiligeBasismap()`, `setup` gets a new
+ * The base directory per mode, with the cleanup action: `werkmap` reuses `safeBaseDir()`, `setup` gets a new
  * `mkdtemp` under os.tmpdir() that goes away afterwards (only the lock is in it).
  * @param {InstallMode} mode
  * @returns {{ base: string, cleanUp: () => void }}
@@ -122,7 +122,7 @@ function baseDir(mode) {
 }
 
 /**
- * The caller's environment without the variables that `uit` names.
+ * The caller's environment without the variables that `out` names.
  * @param {RegExp} out
  * @returns {Record<string, string>}
  */
@@ -306,7 +306,7 @@ export async function install({ mode, cloud = false }) {
 }
 
 /**
- * The installation in an existing base directory; the exit code as for `installeer`.
+ * The installation in an existing base directory; the exit code as for `install`.
  * @param {string} base
  * @param {InstallOptions} options
  * @param {SignalCatcher} catcher

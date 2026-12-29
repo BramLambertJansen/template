@@ -6,9 +6,9 @@ import { pathToFileURL } from 'node:url';
 // Spec ontwerp-overnemen/AC-10: the measuring script in the runner of `pnpm ui:check` (Chromium is not in the agent
 // sandbox). The fixture has a known card colour, family and radius, a script that changes the background and an
 // external image. Contract this test pins (proposal to the developer, within what the spec names):
-//   laadBron(page, bron, { js })  bron is an absolute path to an .html file; blocks everything except file: requests
+//   loadSource(page, bron, { js })  bron is an absolute path to an .html file; blocks everything except file: requests
 //     within the folder of the file → Promise<{ geblokkeerd: string[] }>
-//   meetPagina(page) → Promise<{ screenshots: { '375': Buffer, '1280': Buffer }, stijlen }>, stijlen as in stijlen.json
+//   measurePage(page) → Promise<{ screenshots: { '375': Buffer, '1280': Buffer }, stijlen }>, stijlen as in stijlen.json
 //     minus bron and geblokkeerd: { breedtes, kleuren: { tekst, vlak, rand }, lettertypen, afstanden, radii }
 // JavaScript is a context option: the test creates the context itself with javaScriptEnabled and also passes { js }.
 const MODULE = ['../scripts/kit', 'ontwerp-meten.mjs'].join('/');

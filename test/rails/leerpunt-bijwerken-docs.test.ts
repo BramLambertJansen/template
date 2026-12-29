@@ -28,7 +28,7 @@ const first = (text: string): number => step.indexOf(text);
 // CHANGED (spec retro, AC-14, ticket 69, R-TEST-02): the forms, what they post and the label rule left step 8 for the
 // recipe card and R-WORK-13; those assertions read them there.
 const card = readFileSync('docs/operations/recepten.md', 'utf8');
-/** The row of the recipe card whose task starts with `taak`. */
+/** The row of the recipe card whose task starts with `task`. */
 const row = (task: string): string => card.split('\n').find((line) => line.startsWith(`| ${task}`)) ?? '';
 const rWork13 = (): string => framework.split('\n').find((line) => line.startsWith('- **R-WORK-13**')) ?? '';
 

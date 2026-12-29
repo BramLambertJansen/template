@@ -22,10 +22,10 @@ import { GIT_ENV } from '../support/git-env.ts';
 // claude-sandbox-werkstraat/AC-10 (ADR 0085): `node scripts/kit/worktree-install.mjs` installs in a linked worktree
 // without (complete) node_modules, with store, cache and state under os.tmpdir(), and refuses in all other cases.
 // Contract of the module (pure core, no real pnpm in the unit tests):
-//   worktreeInstallBesluit({ worktree: boolean, nodeModules: 'afwezig' | 'map' | 'symlink', gewijzigd: string[] })
+//   worktreeInstallDecision({ worktree: boolean, nodeModules: 'afwezig' | 'map' | 'symlink', gewijzigd: string[] })
 //     -> { actie: 'installeren' } | { actie: 'weigeren', melding: string }
 //     'map' does install (owner decision: an idempotent frozen install completes a half installation).
-//   worktreeInstallCommando(tmp: string) -> { command: 'pnpm', args: string[], env: Record<string, string> }
+//   worktreeInstallCommand(tmp: string) -> { command: 'pnpm', args: string[], env: Record<string, string> }
 //     args = ['install', '--frozen-lockfile', '--package-import-method=copy', '--store-dir=<p>', '--cache-dir=<q>'],
 //     <p> and <q> under tmp (and different), and no other option at all. This is our own choice (the only options the
 //     script passes); their validity was measured with real pnpm 11.28.x (see worktree-install-real-pnpm.test.ts): pnpm
@@ -33,7 +33,7 @@ import { GIT_ENV } from '../support/git-env.ts';
 //     CLI flag, because a CLI flag takes precedence over a global pnpm config of the user and XDG_CACHE_HOME does not.
 //     The state has no flag and goes via XDG_STATE_HOME: env sets XDG_DATA_HOME, XDG_CACHE_HOME and XDG_STATE_HOME
 //     under tmp.
-//   worktreeInstallFeiten(root: string) -> { worktree, nodeModules, gewijzigd } from the real file system and git;
+//   worktreeInstallFacts(root: string) -> { worktree, nodeModules, gewijzigd } from the real file system and git;
 //     gewijzigd = managed files that differ from HEAD in the worktree (modified, deleted or untracked).
 // The module is loaded dynamically, so that the typecheck passes before the implementation too and the tests fail on an
 // assertion.
@@ -100,7 +100,7 @@ const CONTENT: Record<string, string> = {
 };
 const MANAGED = Object.keys(CONTENT);
 const ONLY_UNTRACKED = ['.npmrc', '.pnpmfile.cjs', '.pnpmfile.mjs'];
-// Own choice: the only options worktreeInstallCommando may pass (the state goes via XDG_STATE_HOME). Their validity
+// Own choice: the only options worktreeInstallCommand may pass (the state goes via XDG_STATE_HOME). Their validity
 // was measured with real pnpm 11.28.x; only `--state-dir` is refused by pnpm.
 const PNPM_INSTALL_OPTIONS = ['frozen-lockfile', 'package-import-method', 'store-dir', 'cache-dir'];
 // XDG_RUNTIME_DIR: pnpm 12 takes its store lock there, otherwise hard in /tmp (pnpm#16390, measured with 12.21.0).
@@ -130,7 +130,7 @@ function copyKit(root: string): void {
     if (name.endsWith('.mjs')) copyFileSync(path.join(REPO, 'scripts/kit', name), path.join(kit, name));
 }
 
-// Main checkout with the managed files committed (except `zonderInHead`), plus a linked worktree next to it.
+// Main checkout with the managed files committed (except `withoutInHead`), plus a linked worktree next to it.
 function fixture(withoutInHead: string[] = []): { main: string; wt: string } {
   const main = tmp('wti-main-');
   gitOutput(main, 'init', '-q', '-b', 'main');
@@ -146,7 +146,7 @@ function fixture(withoutInHead: string[] = []): { main: string; wt: string } {
 }
 
 // Fake pnpm at the front of PATH: records arguments and the complete environment, installs nothing, ends with `exit`.
-// Like the real pnpm it refuses an unknown option (allowlist PNPM_INSTALL_OPTIES): `Unknown option` on stderr, exit 1
+// Like the real pnpm it refuses an unknown option (allowlist PNPM_INSTALL_OPTIONS): `Unknown option` on stderr, exit 1
 // (measured with pnpm 11.28.5).
 function fakePnpm(exit = 0): { bin: string; log: string } {
   const bin = tmp('wti-bin-');
@@ -310,7 +310,7 @@ describe('worktreeInstallCommand', () => {
   });
 
   // Allowlist: our own choice of options, validity measured with pnpm 11.28.x; a new flag stands out here and must
-  // first be measured against real pnpm and added to PNPM_INSTALL_OPTIES.
+  // first be measured against real pnpm and added to PNPM_INSTALL_OPTIONS.
   test('own choice: only --frozen-lockfile, --package-import-method, --store-dir and --cache-dir (measured valid with pnpm 11.28.x); no --state-dir', () => {
     const base = path.join(tmpdir(), 'pnpm-wt');
     const { args, env } = worktreeInstallCommand(base);

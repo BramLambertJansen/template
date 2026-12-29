@@ -6,7 +6,7 @@ import { afterEach, describe, expect, test } from 'vitest';
 import { expectAbsent } from '../support/absence.ts';
 
 // Lesson at #630/#631: the fake pnpm in worktree-install.test.ts accepted `--state-dir`, real pnpm refuses
-// it with `Unknown option`. These tests run the same args of `worktreeInstallCommando` against the REAL pnpm, without
+// it with `Unknown option`. These tests run the same args of `worktreeInstallCommand` against the REAL pnpm, without
 // network (unreachable registry, only a local `file:` dependency). If pnpm does not start, the test fails; nothing is
 // skipped.
 // Limits: the test checks the option contract with the pnpm found here (`npm_execpath` or `pnpm` in PATH), not
@@ -104,7 +104,7 @@ function tmp(prefix: string): string {
   return dir;
 }
 
-// Small fixture with a lockfile; the own temporary directory `eigen` holds store, cache and XDG directories, `home` is
+// Small fixture with a lockfile; the own temporary directory `own` holds store, cache and XDG directories, `home` is
 // an empty fake home.
 function fixture() {
   const base = tmp('wti-real-pnpm-');

@@ -6,7 +6,7 @@ import { unsafeCast } from '../../src/core/shared/unsafe-cast.ts';
 import { expandAliases } from './workflow-text.ts';
 
 // Registry of the required checks (docs/template/specs/vereiste-checks.md): what runs locally and what only in CI.
-// The module is loaded typed: if `vereisteChecks` does not exist yet, an assertion fails, not an import or typecheck.
+// The module is loaded typed: if `requiredChecks` does not exist yet, an assertion fails, not an import or typecheck.
 interface RequiredCheck {
   check: string;
   local: string | null;

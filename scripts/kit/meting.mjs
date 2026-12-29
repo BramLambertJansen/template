@@ -198,7 +198,7 @@ function refusals(lines) {
 
 /**
  * A finished subagent run (Post or PostFailure of Agent/Task) counts for its role: runs, the sum of the present `tc`,
- * and a run without `tc` as zonderTelling (not zero). @param {Map<string, Runs>} counter @param {Line} r
+ * and a run without `tc` as withoutCount (not zero). @param {Map<string, Runs>} counter @param {Line} r
  */
 function telRun(counter, r) {
   if ((r.e !== 'PostToolUse' && r.e !== 'PostToolUseFailure') || !subagent(r) || !/^agent( |$)/.test(r.k)) return;
@@ -437,7 +437,7 @@ function roleParts(counter) {
   return sorted(counter, (n) => n).map(([role, n]) => `${role} ${String(n)}`);
 }
 
-/** `<rol> <runs> runs, <toolcalls> toolcalls`, with `(<n> without a count)` when `metZonder`. @param {Map<string, Runs>} counter @param {boolean} withWithout */
+/** `<rol> <runs> runs, <toolcalls> toolcalls`, with `(<n> without a count)` when `withWithout`. @param {Map<string, Runs>} counter @param {boolean} withWithout */
 function runParts(counter, withWithout) {
   return sorted(counter, (w) => w.runs).map(([role, w]) => {
     const without = withWithout && w.withoutCount > 0 ? ` (${String(w.withoutCount)} without a count)` : '';

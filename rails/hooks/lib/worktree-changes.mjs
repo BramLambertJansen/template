@@ -13,7 +13,7 @@ function fallsUnderIgnore(path, ignore) {
 }
 
 /**
- * The paths from `git status --porcelain` that block pr:verify: everything except untracked files under `negeer`
+ * The paths from `git status --porcelain` that block pr:verify: everything except untracked files under `ignore`
  * (ADR 0045 point 23). A tracked change, rename or path with `..` always blocks.
  * @param {string} statusPorcelain @param {readonly string[]} ignore
  * @returns {string[]}
@@ -43,7 +43,7 @@ export function werkmapNegeer(root, base) {
 }
 
 /**
- * An untracked status line for a sandbox placeholder (ADR 0084 point 2, ADR 0091 point 2): a path on `SANDBOX_LEEG`
+ * An untracked status line for a sandbox placeholder (ADR 0084 point 2, ADR 0091 point 2): a path on `SANDBOX_EMPTY`
  * that is an empty regular file without an execute bit or a character device 1,3. An error is no placeholder (closed).
  * @param {string} root @param {string} line
  */

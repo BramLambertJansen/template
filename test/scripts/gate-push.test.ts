@@ -158,7 +158,7 @@ function repository(extra: Readonly<Record<string, string>> = {}): { dir: string
   return { dir, base: commit(dir) };
 }
 
-/** The plan of planVoor, which must be there. */
+/** The plan of planFor, which must be there. */
 function planOf(dir: string, base: string) {
   expect(() => planFor(dir, base)).not.toThrow();
   const choice = planFor(dir, base);
@@ -166,7 +166,7 @@ function planOf(dir: string, base: string) {
   return choice;
 }
 
-/** The plan of planVoor, which must be a scoped one. */
+/** The plan of planFor, which must be a scoped one. */
 function scoped(dir: string, base: string) {
   const choice = planOf(dir, base);
   if (choice.complete) throw new Error(`whole gate:fast: ${choice.reason}`);

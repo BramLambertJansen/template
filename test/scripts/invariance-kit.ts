@@ -1,6 +1,6 @@
 // Shared helpers for the deel C tests of docs/template/specs/english-conversion-tools.md (the invariance CLI); no test itself.
 // The modules are loaded dynamically, so a missing module or export is a failed assertion with a clear message, not an
-// import error (pattern `laad()` of test/rails/repo-kit.ts).
+// import error (pattern `load()` of test/rails/repo-kit.ts).
 //
 // API pinned by the deel C tests
 // ------------------------------

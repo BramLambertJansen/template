@@ -75,7 +75,7 @@ describe('padtabel/AC-7 CODEOWNERS and the Edit ask mirror the derived lists', (
     expect(keys).toContain('docs:spiegel:voorreview:.claude/**');
   });
 
-  // CHANGED (templateregime, ADR 0089 point 3): the real CODEOWNERS equals `codeownersTekst` (the decision column of
+  // CHANGED (templateregime, ADR 0089 point 3): the real CODEOWNERS equals `codeownersText` (the decision column of
   // the path table), not gates plus jsonGates; the half about the Edit ask stays the same.
   test('the real CODEOWNERS is the derivation from the path table and the Edit ask exactly the derived altijdVragen (padtabel/AC-7)', () => {
     const raw = object(JSON.parse(readFileSync(path.join(REPO, '.claude/gates.json'), 'utf8')));

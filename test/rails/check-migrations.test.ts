@@ -21,7 +21,7 @@ function migration(root: string, name: string, sql: string): void {
   writeFileSync(path.join(root, 'db/migrations', name), sql);
 }
 
-// A repo with one migration on main, and a branch `werk` that branches off from it.
+// A repo with one migration on main, and a branch `work` that branches off from it.
 function repo(): string {
   const root = mkdtempSync(path.join(tmpdir(), 'check-migrations-'));
   mkdirSync(path.join(root, 'db/migrations'), { recursive: true });

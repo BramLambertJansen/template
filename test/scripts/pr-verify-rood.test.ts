@@ -3,7 +3,7 @@ import { pathToFileURL } from 'node:url';
 import { expect, test } from 'vitest';
 import { unsafeCast } from '../../src/core/shared/unsafe-cast.ts';
 
-// Spec ci-bewijs AC-7: `roodMelding` is new; load it as `unknown` so the test fails on an assertion, not on loading.
+// Spec ci-bewijs AC-7: `redMessage` is new; load it as `unknown` so the test fails on an assertion, not on loading.
 // Importing starts no main(): that is behind `import.meta.main`.
 const root = path.resolve(import.meta.dirname, '../..');
 

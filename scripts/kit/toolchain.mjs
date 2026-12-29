@@ -34,9 +34,9 @@ const WORKTREE_INSTALL = '`node scripts/kit/worktree-install.mjs`';
 /**
  * Per problem the repair (spec claude-sandbox-werkstraat AC-12): one line, segments separated by '; ', each segment
  * "problem → repair". In the main checkout every repair is the bootstrap. In a linked worktree a missing
- * node_modules is something the agent repairs itself; Node and pnpm stay with the owner. A problem with its own `herstel`
+ * node_modules is something the agent repairs itself; Node and pnpm stay with the owner. A problem with its own `repair`
  * (a slow pnpm, where the bootstrap does not help) names that repair.
- * With `cloud` and a deviating Node or pnpm version (`versie`): all reasons and one repair route, the cloud cause.
+ * With `cloud` and a deviating Node or pnpm version (`version`): all reasons and one repair route, the cloud cause.
  * @param {Problem[]} problems
  * @param {{ worktree: boolean, cloud: boolean }} spot
  */

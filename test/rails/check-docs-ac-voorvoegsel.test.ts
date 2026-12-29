@@ -8,7 +8,7 @@ import { docsShrink } from '../../scripts/kit/check-docs.mjs';
 // check-docs rule 6 (AC coverage, ADR 0104), addition to test/rails/check-docs-ac.test.ts: `<namespace>/AC-n` covers
 // only as a whole word. If a `/` or `.` comes before the name (`andere/mijn/AC-1`, `x.mijn/AC-1`), it is another word
 // and does not cover. Spec name `mijn-spec`, namespace `mijn`.
-// Rule 6 is a ratchet against the merge base (ADR 0104): the loss of a built AC is in `docsKrimp`.
+// Rule 6 is a ratchet against the merge base (ADR 0104): the loss of a built AC is in `docsShrink`.
 const dirs: string[] = [];
 beforeEach(() => {
   vi.stubEnv('GITHUB_ACTIONS', 'false');
@@ -52,7 +52,7 @@ async function acKeys(testText: string): Promise<string[]> {
     }
   };
   // Base (origin/main): the spec is approved and `mijn/AC-1` is built; the worktree replaces that test with
-  // `testtekst`.
+  // `testText`.
   write({
     'package.json': JSON.stringify({ scripts: {} }),
     [SPEC]: SPEC_TEXT,

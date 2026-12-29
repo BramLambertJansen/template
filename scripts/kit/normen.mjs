@@ -53,7 +53,7 @@ export function visibleLines(text) {
   return { lines, hidden: state.hidden };
 }
 
-/** Whether `hek` closes the block that began with `open`. @param {string} open @param {string} fence */
+/** Whether `fence` closes the block that began with `open`. @param {string} open @param {string} fence */
 const close = (open, fence) => fence[0] === open[0] && fence.length >= open.length;
 
 /**
@@ -235,7 +235,7 @@ function shrinkOfList(list, base) {
 }
 
 /**
- * Lines of `na` that are not in `voor` (as a multiset): what this PR adds.
+ * Lines of `after` that are not in `before` (as a multiset): what this PR adds.
  * @param {readonly Line[]} before @param {readonly Line[]} after
  */
 export function newLines(before, after) {
@@ -276,7 +276,7 @@ export function byteViolations({ old, fresh }, { list, base }) {
 }
 
 /**
- * All violations of AC-1 up to and including AC-4, pure. `boek` and `lijst` are the texts (null: the file is missing).
+ * All violations of AC-1 up to and including AC-4, pure. `book` and `list` are the texts (null: the file is missing).
  * @param {{ book: { old: string | null, fresh: string | null }, list: { old: string | null, fresh: string | null }, bytes: { old: Record<string, number>, fresh: Record<string, number> } }} input
  * @returns {Violation[]}
  */

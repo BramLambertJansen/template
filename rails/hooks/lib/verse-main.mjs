@@ -327,7 +327,7 @@ function fetchesMain(subcommand, rest) {
 }
 
 /**
- * `los`: a launcher runs git in another directory (`env -C ../x git fetch`) or can return before git is done (`setsid`).
+ * `looseLines`: a launcher runs git in another directory (`env -C ../x git fetch`) or can return before git is done (`setsid`).
  * @param {Segment} segment
  * @returns {{ subcommand: string, rest: string[], looseLines: boolean } | null}
  */

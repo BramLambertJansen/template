@@ -101,8 +101,8 @@ const KOOI = 'the cage trial (node scripts/kit/kooi.mjs --proef with bubblewrap)
 const WHOLE_CHECK = 'the whole check (a CI job without a local command)';
 
 /**
- * The required checks (spec vereiste-checks, decision B5: `pnpm build` stays only in CI). An agent runs `lokaal` itself;
- * what is in `alleenCi` and every check without `lokaal` it proves with `pnpm pr:verify <nr>` on the head SHA (R-CI-08).
+ * The required checks (spec vereiste-checks, decision B5: `pnpm build` stays only in CI). An agent runs `local` itself;
+ * what is in `onlyCi` and every check without `local` it proves with `pnpm pr:verify <nr>` on the head SHA (R-CI-08).
  * @type {readonly RequiredCheck[]}
  */
 export const requiredChecks = [

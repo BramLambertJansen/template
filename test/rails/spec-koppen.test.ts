@@ -13,9 +13,9 @@ import {
   specHeadingsViolations,
 } from '../../scripts/kit/check-docs.mjs';
 
-// Spec spec-koppen (docs/template/specs/spec-koppen.md), tests before the build. Entry: `docsKrimp(dir)` (strict
+// Spec spec-koppen (docs/template/specs/spec-koppen.md), tests before the build. Entry: `docsShrink(dir)` (strict
 // channel) in a temporary git repo with `refs/remotes/origin/main` as base and the worktree (tracked) as head, plus
-// the pure `specKoppenViolations({ file, text, oud })`. Keys: `docs:<bestand>:kop-ontbreekt:<kop>` and
+// the pure `specHeadingsViolations({ file, text, oud })`. Keys: `docs:<bestand>:kop-ontbreekt:<kop>` and
 // `...:kop-leeg:<kop>` (<bestand> is the path of the spec, as with `docs:<bestand>:status-gebouwd`).
 const root = path.resolve(import.meta.dirname, '../..');
 const dirs: string[] = [];
@@ -76,7 +76,7 @@ type Options = {
   content?: Record<string, string>;
 };
 
-/** A spec with the given headings, each with content (unless `inhoud` says otherwise). */
+/** A spec with the given headings, each with content (unless `content` says otherwise). */
 function text({
   headings = COMPLETE,
   mini = false,
@@ -89,7 +89,7 @@ function text({
   return `---\nstatus: ${status}\nnamespace: x\n${mini ? 'sjabloon: mini\n' : ''}---\n\n# X\n\n${headings.map(heading).join('\n')}`;
 }
 
-/** A repo with `basis` committed as origin/main and then `head` in the worktree (tracked, not committed). */
+/** A repo with `base` committed as origin/main and then `head` in the worktree (tracked, not committed). */
 function repo(base: Record<string, string>, head: Record<string, string> = {}): string {
   const dir = mkdtempSync(path.join(tmpdir(), 'spec-koppen-'));
   dirs.push(dir);
@@ -452,7 +452,7 @@ describe('spec-koppen: AC-5 the templates', () => {
     headingsList.map((heading) => WORDS.specHeading?.pairs.find(([dutch]) => dutch === heading)?.[1] ?? heading);
 
   // CHANGED (spec-koppen/AC-5, english-conversion-strings/AC-31): the templates carry the English headings since part Y;
-  // the set is compared with the English names of KOPPEN_VOL and KOPPEN_MINI (the lists stay Dutch in the code).
+  // the set is compared with the English names of HEADINGS_FULL and HEADINGS_MINI (the lists stay Dutch in the code).
   // AC text holds: the reader reads the heading pair of the shared word table, so the headings are still those lists.
   test('spec-koppen/AC-5: HEADINGS_FULL as a set equals the headings of _template.md and spec.md.tmpl', () => {
     for (const filePath of FULL)

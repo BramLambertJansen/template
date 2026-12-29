@@ -67,9 +67,9 @@ function workingText(root, file) {
  * The trusted base: inside a hook the anchor of the stub loader (ADR 0045), read with checks; outside it `base` or
  * origin/main. An anchor that is set but invalid gives null (never a fallback to origin/main, which an agent can bend).
  * `readOptional` (spec app-padtabel) tells absent (`{ afwezig: true }`) from unreadable (throws): in a hook checked with
- * `vertrouwdeTekstOptioneel`, outside it by reading the trees on the path (`gitOptioneel`). Optional in the type: a base
+ * `trustedTextOptional`, outside it by reading the trees on the path (`gitOptional`). Optional in the type: a base
  * object of an older caller or a test stub does not have it (the reader then decides itself, see rolhek-context.mjs
- * `configuratie`).
+ * `configuration`).
  * @param {string} root @param {string | undefined} base
  * @returns {{ sha: string, read: (file: string) => string | null, readOptional?: (file: string) => string | { absent: true } } | null}
  */
@@ -95,7 +95,7 @@ function gitStrict(root, args) {
 }
 
 /**
- * The row `naam` in the tree `boom` (`git ls-tree -z`); null if the tree is readable and the name is not in it. An
+ * The row `name` in the tree `boom` (`git ls-tree -z`); null if the tree is readable and the name is not in it. An
  * unreadable tree throws.
  * @param {string} root @param {string} boom @param {string} name @returns {{ mode: string, type: string, oid: string } | null}
  */

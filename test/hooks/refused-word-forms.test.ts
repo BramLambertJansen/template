@@ -1,6 +1,6 @@
 // Lessons #1697 and #1698: a word the role gate refuses must not slip through in another written form. The tables are
 // written by hand; every form also runs with a harmless word, so the form itself is proven allowed. Black box: `decide`
-// with the real `rolhekContext`. The repository is never written after the setup.
+// with the real `roleGateContext`. The repository is never written after the setup.
 import { afterAll, beforeAll, describe, expect, test, vi } from 'vitest';
 import { roleGateContext } from '../../rails/hooks/lib/rolhek-context.mjs';
 import { decide } from '../../rails/hooks/lib/rolhek.mjs';

@@ -35,7 +35,7 @@ function commitFile(root: string, rel: string, content: string) {
   git(root, 'commit', '-q', '-m', rel);
 }
 
-/** Repo with gates.json (commit `voor`), then main's migration (commit `main`); optionally also main on origin/main. */
+/** Repo with gates.json (commit `before`), then main's migration (commit `main`); optionally also main on origin/main. */
 function repo(origin: boolean) {
   const root = realpathSync(mkdtempSync(path.join(tmpdir(), 'rolhek-mig-basis-')));
   dirs.push(root);

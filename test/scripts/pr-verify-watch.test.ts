@@ -126,7 +126,7 @@ function checks(states: Readonly<Record<string, 'queued' | 'in_progress' | 'succ
   });
 }
 
-/** Runs `volgChecks` over the given rounds (the last one repeats); every wait takes `step` ms. */
+/** Runs `followChecks` over the given rounds (the last one repeats); every wait takes `step` ms. */
 function follow(all: readonly CheckRun[][], { watch = true, step = 10000, failingGuard = 0 } = {}) {
   const printed: string[] = [];
   let round = 0;

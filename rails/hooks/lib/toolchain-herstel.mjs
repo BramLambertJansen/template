@@ -2,7 +2,7 @@
 // whose environment cache predates a pin bump, it runs `scripts/cloud-setup.sh`, but only if the input of the installation
 // equals the anchor (main). Locally and on resume, clear, compact and fork it does nothing (ADR 0085).
 // Only `node:` modules: on a cold VM it runs on Node 22 (spec, Design point 8; AC-4).
-// The detection follows `toolchainProbleemIn` in scripts/kit/toolchain.mjs; the loader unpacks only rails/hooks/, so the
+// The detection follows `toolchainProblemIn` in scripts/kit/toolchain.mjs; the loader unpacks only rails/hooks/, so the
 // rules exist twice and AC-3 keeps them equal.
 import { spawn, spawnSync } from 'node:child_process';
 import { closeSync, existsSync, lstatSync, mkdirSync, mkdtempSync, openSync, readFileSync, rmSync } from 'node:fs';
@@ -76,7 +76,7 @@ export const INPUT = [
  */
 
 /**
- * Same major and at least the pin; equal to `passend` in scripts/kit/toolchain.mjs.
+ * Same major and at least the pin; equal to `fitting` in scripts/kit/toolchain.mjs.
  * @param {string} node @param {string} expected
  */
 function fitting(node, expected) {
@@ -142,7 +142,7 @@ function pnpmPart(pin, deps, home) {
 }
 
 /**
- * Node, pnpm and node_modules against the pins, with the same rules as `toolchainProbleemIn` (AC-3).
+ * Node, pnpm and node_modules against the pins, with the same rules as `toolchainProblemIn` (AC-3).
  * @param {RepairDeps} deps @param {string} home
  * @returns {Detection}
  */
@@ -183,7 +183,7 @@ function git(deps, args, extra = {}) {
 const nulSeparated = (output) => output.split('\0').filter((part) => part !== '');
 
 /**
- * Mode and blob oid per `INVOER` path in the tree of the anchor. `git ls-tree` knows no `:(glob)`, so via a temporary
+ * Mode and blob oid per `INPUT` path in the tree of the anchor. `git ls-tree` knows no `:(glob)`, so via a temporary
  * index outside the worktree: `read-tree` writes only that index, `ls-files -s` reads it; the working tree takes no part.
  * @param {RepairDeps} deps @param {string} anchor
  * @returns {Map<string, string>} path → `<mode> <oid>`
@@ -224,7 +224,7 @@ function modeOf(root, filePath) {
 }
 
 /**
- * Mode and blob oid per `INVOER` path in the worktree: tracked, untracked and ignored (`ls-files --cached --others` without
+ * Mode and blob oid per `INPUT` path in the worktree: tracked, untracked and ignored (`ls-files --cached --others` without
  * `--exclude-standard`), hashed without filters (`hash-object --no-filters`), so without trusting the index or a filter
  * from the configuration of the worktree. A path that is not a regular file gets `anders`.
  * @param {RepairDeps} deps @param {Iterable<string>} alsoVisible the paths of the anchor (also if they are missing in the worktree)
@@ -249,7 +249,7 @@ function actual(deps, alsoVisible) {
 }
 
 /**
- * The `INVOER` paths in which the worktree differs from the anchor, on content and mode (spec, Design point 5; AC-6). Only
+ * The `INPUT` paths in which the worktree differs from the anchor, on content and mode (spec, Design point 5; AC-6). Only
  * regular files (`100644`, `100755`) count as equal.
  * @param {RepairDeps} deps @param {string} anchor
  */
@@ -263,7 +263,7 @@ function deviating(deps, anchor) {
 }
 
 /**
- * Every fixed prefix of the `INVOER` patterns, derived from `INVOER` itself: the path components before the first glob
+ * Every fixed prefix of the `INPUT` patterns, derived from `INPUT` itself: the path components before the first glob
  * character. The value is true if the prefix is the whole, glob-free pattern (a file name), otherwise it ought to be a
  * directory.
  * @returns {Map<string, boolean>}
@@ -284,7 +284,7 @@ function fixedPrefixes() {
 }
 
 /**
- * Is `pad` something other than a real directory (a symlink, or another type; a regular file only if `magBestand`)?
+ * Is `filePath` something other than a real directory (a symlink, or another type; a regular file only if `mayFile`)?
  * A missing path is no deviation here: what the anchor has under it is then missing in the content comparison.
  * @param {string} root @param {string} filePath @param {boolean} mayFile
  */
@@ -300,7 +300,7 @@ function noMap(root, filePath, mayFile) {
 }
 
 /**
- * The fixed prefixes of `INVOER` and the leading components of every found or expected path that are no real directory: a
+ * The fixed prefixes of `INPUT` and the leading components of every found or expected path that are no real directory: a
  * symlink in the place of `.config`, `mise` or `scripts` would otherwise get past git and the content comparison (spec,
  * Design point 5).
  * @param {string} root @param {Iterable<string>} paden

@@ -60,7 +60,7 @@ export function toCheck(g) {
 
 /**
  * The label steps for the checks (pure): per kind the label on or off, with the comment when the label goes on.
- * `velden` (the template) gives the comment a hint per choice field with an unknown value (lesson #759).
+ * `fields` (the template) gives the comment a hint per choice field with an unknown value (lesson #759).
  * @param {{ errors: string[] | null, verdict: string | null, reopened: boolean, fields?: import('./leerpunt.mjs').Field[] }} result
  * @returns {Step[]}
  */
@@ -116,8 +116,8 @@ export function duplicateTargets(number, comments, accounts) {
 }
 
 /**
- * The close verdict with duplicate (AC-13): evidence and outdated go first (`sluitOordeel`, AC-6); after that a close
- * with reason `duplicate` and a valid duplicate comment to another lesson counts. `haalDoel` gives the REST body of the
+ * The close verdict with duplicate (AC-13): evidence and outdated go first (`closingVerdict`, AC-6); after that a close
+ * with reason `duplicate` and a valid duplicate comment to another lesson counts. `fetchTarget` gives the REST body of the
  * target, or `null` on a 404 or 410.
  * @param {number} number
  * @param {{ prs: { merged: boolean, body: string }[], comments: import('./leerpunt.mjs').Comment[], reason: string, accounts?: unknown }} source
@@ -173,9 +173,9 @@ export function readResolved(body) {
 
 /**
  * Evidence via a close as resolved (AC-20): reason `completed` and at least one `opgelost:` comment from an owner
- * account in `accounts` (AC-22) whose every PR is merged into the default branch. `haalPr` gives the REST body of the PR,
+ * account in `accounts` (AC-22) whose every PR is merged into the default branch. `fetchPr` gives the REST body of the PR,
  * or `null` on 404 or 410.
- * The issue number is in the signature for the same shape as `beoordeelSluiting`; the resolved branch does not use it.
+ * The issue number is in the signature for the same shape as `judgeClosing`; the resolved branch does not use it.
  * @param {number} _number
  * @param {{ reason: string, comments: import('./leerpunt.mjs').Comment[], defaultBranch: string, accounts?: unknown }} source
  * @param {(pr: number) => Promise<unknown>} fetchPr
@@ -223,7 +223,7 @@ function env(name) {
 
 /**
  * Does this response count as "does not exist" instead of as an error? For DELETE a 404 (label already gone); with
- * `magOntbreken` a 404 or a 410, which GitHub gives for a deleted issue (a target that does not exist, AC-13). Every other
+ * `mayBeMissing` a 404 or a 410, which GitHub gives for a deleted issue (a target that does not exist, AC-13). Every other
  * error throws.
  * @param {number} status @param {{ method?: string, mayBeMissing?: boolean }} options
  */
@@ -233,7 +233,7 @@ export function countsAsMissing(status, options) {
 }
 
 /**
- * REST or GraphQL to GitHub; `null` on 204 and on a missing target (`teltAlsOntbrekend`).
+ * REST or GraphQL to GitHub; `null` on 204 and on a missing target (`countsAsMissing`).
  * @param {string} path @param {{ method?: string, body?: unknown, mayBeMissing?: boolean }} [options] @returns {Promise<unknown>}
  */
 async function api(path, options = {}) {
@@ -286,18 +286,18 @@ async function closingSource(repo, number) {
   return { prs, comments };
 }
 
-/** The target lookup for `beoordeelSluiting`: REST `repos/<repo>/issues/<nr>`, `null` on 404 or 410. @param {string} repo */
+/** The target lookup for `judgeClosing`: REST `repos/<repo>/issues/<nr>`, `null` on 404 or 410. @param {string} repo */
 function fetchIssue(repo) {
   return (/** @type {number} */ target) => api(`repos/${repo}/issues/${String(target)}`, { mayBeMissing: true });
 }
 
-/** The PR lookup for `beoordeelOpgelost`: REST `repos/<repo>/pulls/<nr>`, `null` on 404 or 410. @param {string} repo */
+/** The PR lookup for `judgeResolved`: REST `repos/<repo>/pulls/<nr>`, `null` on 404 or 410. @param {string} repo */
 function fetchPr(repo) {
   return (/** @type {number} */ pr) => api(`repos/${repo}/pulls/${String(pr)}`, { mayBeMissing: true });
 }
 
 /**
- * The verdict on a close: first `beoordeelSluiting` (evidence, outdated, duplicate), then the resolved branch (AC-20).
+ * The verdict on a close: first `judgeClosing` (evidence, outdated, duplicate), then the resolved branch (AC-20).
  * @param {string} repo @param {Event} g @param {unknown} accounts `leerpunt.accounts` from .claude/gates.json (AC-22)
  */
 async function closingVerdictFor(repo, g, accounts) {

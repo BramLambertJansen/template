@@ -5,7 +5,7 @@ import path from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
 import { ports, statusLine } from '../../rails/hooks/lib/statusregel.mjs';
 
-/** The first executable `naam` on PATH, without a shell (ADR 0072). */
+/** The first executable `name` on PATH, without a shell (ADR 0072). */
 function onPath(name: string): string {
   for (const map of (process.env['PATH'] ?? '').split(path.delimiter)) {
     const candidate = path.join(map, name);

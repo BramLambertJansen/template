@@ -6,7 +6,7 @@ import path from 'node:path';
 // Shared fixtures for the tests of the trial copy (not a test itself); the source repo that assembles is in
 // trial-fixture.ts. A working directory has `bron` (the source repo) and `tmp` (an own TMPDIR for the child processes,
 // so "the temporary directory no longer exists" can be tested without touching other runs).
-// CHANGED (old-app-route-removed, ADR 0133): the source with the app:init input (maakBron, schrijfDriver, the template
+// CHANGED (old-app-route-removed, ADR 0133): the source with the app:init input (makeSource, writeDriver, the template
 // gates) went with the tests that used it.
 export const ROOT = path.join(import.meta.dirname, '../..');
 export const CHECK = path.join(ROOT, 'scripts/kit/draai-proef.mjs');
@@ -40,7 +40,7 @@ export interface Result {
   all: string;
 }
 
-/** Runs node synchronously with an own TMPDIR; combines stdout and stderr in `alles`. */
+/** Runs node synchronously with an own TMPDIR; combines stdout and stderr in `all`. */
 export function runNode(args: string[], cwd: string, env: Record<string, string>): Result {
   const result = spawnSync(process.execPath, args, {
     cwd,

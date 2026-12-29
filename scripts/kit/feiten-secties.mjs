@@ -167,7 +167,7 @@ function statusColumn({ stand, owner, built, living }, raw) {
 
 /**
  * The specs of one directory with their derived state (ADR 0104): `{ spec, status, stand, gebouwd, levend }`, `gebouwd`
- * and `levend` as counts. The tree comes from `lezer.boom` (lazy); a reader without a tree gives every spec an empty
+ * and `living` as counts. The tree comes from `reader.boom` (lazy); a reader without a tree gives every spec an empty
  * `gebouwd`.
  * @param {Reader} reader @param {string} [map]
  */
@@ -199,7 +199,7 @@ function oneTree(reader) {
 }
 
 /**
- * The ADR section: per directory a list and a count line, and one line `volgende` with the free number per directory.
+ * The ADR section: per directory a list and a count line, and one line `next` with the free number per directory.
  * @param {Reader} reader @param {{ all: boolean, reserved: Reserved, next?: string | undefined }} options
  */
 function adrSection(reader, { all, reserved, next }) {
@@ -216,8 +216,8 @@ function adrSection(reader, { all, reserved, next }) {
 
 /**
  * `specs`, `adr` and `fase` over a reader; `specs` and `adr` show a list per directory, app first
- * (templateregime/AC-11). `volgende` (the free ADR number per directory) comes from the caller: from the Git history of
- * the worktree, the tips of `refs/remotes/origin/*` and the other worktrees (`gereserveerdeAdrNummers`), also when the
+ * (templateregime/AC-11). `next` (the free ADR number per directory) comes from the caller: from the Git history of
+ * the worktree, the tips of `refs/remotes/origin/*` and the other worktrees (`reservedAdrNumbers`), also when the
  * reader is the base.
  * @param {Reader} reader @param {{ all: boolean, reserved?: Reserved, next?: string }} options
  * @returns {Record<(typeof READER_SECTIONS)[number], () => unknown>}

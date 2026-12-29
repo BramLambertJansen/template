@@ -6,7 +6,7 @@ import { hardReasons, landReasons, reviewReasons } from '../../scripts/kit/pr-me
 import { branchOf, packageNames, branchSlug } from '../../scripts/kit/reviewpakket.mjs';
 import { fresh } from '../rails/padtabel-kit';
 
-// Spec agent-samenvoegen AC-14 (hard refusals), AC-15 (head check, lesson #1517) and AC-16 (landRedenen), with the edge
+// Spec agent-samenvoegen AC-14 (hard refusals), AC-15 (head check, lesson #1517) and AC-16 (landReasons), with the edge
 // rows for them. Fake API like test/scripts/pr-merge-owner-path.test.ts.
 const REPO = 'BramLambertJansen/template';
 const HEAD = 'a'.repeat(40);
@@ -299,7 +299,7 @@ describe('agent-samenvoegen/AC-15: branchSlug and branchOf', () => {
   });
 });
 
-// AC-16: landRedenen with a fake API per endpoint.
+// AC-16: landReasons with a fake API per endpoint.
 type World = Record<string, unknown>;
 
 const check = (name: string, sha: string, conclusion = 'success') => ({

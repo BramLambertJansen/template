@@ -4,8 +4,8 @@ import path from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
 import { retro, retroText } from '../../scripts/kit/retro.mjs';
 
-// Spec signal-answers AC-8: signalCounts(metingDir, branch) sums the valid `Signals` metrics lines of a branch, retro()
-// returns it as `signals` and retroTekst prints the Signals line between the CI rounds line and the friction block. The
+// Spec signal-answers AC-8: signalCounts(measurementDir, branch) sums the valid `Signals` metrics lines of a branch, retro()
+// returns it as `signals` and retroText prints the Signals line between the CI rounds line and the friction block. The
 // existing retro.test.ts keeps the whole-block fixtures; this file holds the new sums. `signalCounts` is loaded
 // dynamically (it does not exist yet), so that a missing export fails an assertion, not the import.
 const MODULE = path.join(import.meta.dirname, '../../scripts/kit/retro.mjs');

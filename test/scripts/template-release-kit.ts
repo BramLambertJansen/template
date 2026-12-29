@@ -19,7 +19,7 @@ export const VERSION_FILE = 'src/core/shared/template-version.ts';
 export const CHANGELOG = 'docs/template-changelog.md';
 export const FRAGMENTS = 'docs/template-changelog.d';
 
-/** The message with which `onderhoudVan` (rails/hooks/lib/padtabel.mjs) refuses an invalid shape of `onderhoud`. */
+/** The message with which `maintenanceOf` (rails/hooks/lib/padtabel.mjs) refuses an invalid shape of `onderhoud`. */
 export function maintenanceMessage(value: unknown): string {
   try {
     maintenanceOf(value);

@@ -70,7 +70,7 @@ export function limit(labels) {
   return { kind: 'non-major', days: 14 };
 }
 
-/** Whole days since `aangemaakt`, UTC. @param {string} created @param {number} now */
+/** Whole days since `created`, UTC. @param {string} created @param {number} now */
 export function age(created, now) {
   return Math.floor((now - Date.parse(created)) / DAY);
 }
@@ -149,7 +149,7 @@ export function report({ findings, count }) {
 }
 
 /**
- * All elements of a list endpoint, in pages of 100, at most 10 pages (AC-7). With `lijstVeld` the list is in that field
+ * All elements of a list endpoint, in pages of 100, at most 10 pages (AC-7). With `listField` the list is in that field
  * of the response (`check_runs`, AC-9).
  * @param {string} path @param {{ token: string, fetch: typeof globalThis.fetch }} source @param {string} [listField]
  * @returns {Promise<unknown[]>}

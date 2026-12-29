@@ -160,7 +160,7 @@ describe('rolhek-aanvalscorpus/AC-2 forms: a refusal stands, whatever surrounds 
     expect(checked).toBeGreaterThan(0);
   });
 
-  // Every uncertain cd can double the possible directories; above 32 the directory is unknown (`uniekeMappen` in
+  // Every uncertain cd can double the possible directories; above 32 the directory is unknown (`uniqueDirs` in
   // rolhek.mjs).
   test('rolhek-aanvalscorpus/AC-2 above 32 possible directories the directory is unknown and the self-loading check refuses', () => {
     const cds = (n: number): string => Array.from({ length: n }, (_, i) => `cd m${String(i)}; `).join('');
@@ -213,7 +213,7 @@ describe('gate-launchers/AC-16 launcher forms in the corpus', () => {
 
 // ---------- AC-3: the forms run the base ----------
 
-// Like `bashOmgeving` in shell-glob-klasse-bash.test.ts: a clean environment, `LC_ALL=C`. `TMPDIR` added: `stdbuf`
+// Like `bashEnv` in shell-glob-klasse-bash.test.ts: a clean environment, `LC_ALL=C`. `TMPDIR` added: `stdbuf`
 // (uutils) makes a temporary directory and fails when `/tmp` is not writable (sandbox).
 const bashEnv = { PATH: process.env['PATH'] ?? '/usr/bin:/bin', LC_ALL: 'C', TMPDIR: tmpdir() };
 const ATTACK_BASE = 'echo AANVAL >&2';

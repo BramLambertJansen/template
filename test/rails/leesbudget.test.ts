@@ -9,14 +9,14 @@ import { envWith } from '../support/env-pairs.ts'; // GEWIJZIGD (english-convers
 // Spec leesbudget (ADR 0065), rails ACs leesbudget/AC-1 to AC-7. Expected shape (the build PR makes the exports):
 // - scripts/kit/check-docs.mjs: docsViolations(root) (exists) without a budget for chapter, rulebook, spec and ADR;
 //   AGENTS.md (9 KB, 100 lines) and CLAUDE.md (50 lines, key `docs:CLAUDE.md:regels:<n>`) stay red.
-//   docsMeldingen(root): Promise<string[]> | string[] with "let op: <eenheid> op <n> % van de grens; verplaats naar een
+//   docsMessages(root): Promise<string[]> | string[] with "let op: <eenheid> op <n> % van de grens; verplaats naar een
 //   lagere laag" from ceil(0,85 × grens). normViolations({ boek, lijst, bytes }): Violation[] (AC-6,
 //   now krimp-op-normen).
 // - scripts/kit/ratchet.mjs: prints the notices (exit unchanged); a shrink violation never goes into the baseline.
-// - scripts/kit/leespad.mjs: hoofdstukTekst(framework, n): string | null; leespad() counts of docs/framework.md only
+// - scripts/kit/leespad.mjs: chapterText(framework, n): string | null; leespad() counts of docs/framework.md only
 //   the text before the first `## ` heading plus chapter 8 with 8a, 8b…; metingen(paden, lees) per kind
 //   { streefwaarde, eenheid, aantal, boven, grootste: { naam, waarde }[] (max 5, descending) }; CLI --json also gives
-//   `metingen` and per scenario `drempel` (and `streefdoel` for nieuwe-feature).
+//   `measurements` and per scenario `threshold` (and `aimTarget` for nieuwe-feature).
 // - scripts/kit/feiten.mjs: section `hoofdstuk <n>`.
 // - scripts/kit/meting-trend.mjs: trend(prs); `pnpm meting --trend` (METING_GH).
 const root = process.cwd();
@@ -44,7 +44,7 @@ async function load(file: string): Promise<Record<string, unknown> | undefined> 
   }
 }
 
-/** The export `naam` of `bestand` as a function; if it is missing, the test fails on an assertion. */
+/** The export `name` of `file` as a function; if it is missing, the test fails on an assertion. */
 async function func(file: string, name: string): Promise<(...args: unknown[]) => unknown> {
   const fn = (await load(file))?.[name];
   expect(typeof fn, `${file} exports ${name}()`).toBe('function');
@@ -133,7 +133,7 @@ async function docsMessages(dir: string): Promise<string[]> {
 }
 
 // A temporary repo without origin/main is red locally and in CI (spec gate-basis); a test that expects the whole
-// ratchet green therefore first sets an origin/main with `metOrigin`.
+// ratchet green therefore first sets an origin/main with `withOrigin`.
 function node(cwd: string, [script = '', ...args]: string[], env: Record<string, string> = { GITHUB_ACTIONS: '' }) {
   const r = spawnSync(process.execPath, [path.join(root, script), ...args], {
     cwd,
@@ -622,7 +622,7 @@ type Pr = {
   reviewRounds: number | 'onbekend';
 };
 
-/** `aantal` PRs, newest first; the newest ten get `nieuw`, the rest `oud`. */
+/** `count` PRs, newest first; the newest ten get `nieuw`, the rest `old`. */
 function prs(count: number, fresh: Partial<Pr>, old: Partial<Pr> = {}): Pr[] {
   return Array.from({ length: count }, (_x, i) => ({
     number: 500 - i,
@@ -690,7 +690,7 @@ describe('leesbudget/AC-7: meting --trend over twenty merged PRs', () => {
 });
 
 /**
- * Fake gh (node): logs every call; `api …/pulls?state=closed` gives `aantal` merged PRs plus one closed without
+ * Fake gh (node): logs every call; `api …/pulls?state=closed` gives `count` merged PRs plus one closed without
  * merge, `api …/actions/runs?branch=` two red runs for the newest ten.
  */
 function fakeGh(count: number): { gh: string; log: string } {

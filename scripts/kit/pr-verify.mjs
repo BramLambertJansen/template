@@ -187,7 +187,7 @@ const WATCH_DEPS = {
 };
 
 /**
- * Reads the checks until they pass or fail; `bewaak` runs before and after every round. On red it throws `roodMelding(nummer)`.
+ * Reads the checks until they pass or fail; `guard` runs before and after every round. On red it throws `redMessage(number)`.
  * @param {{ repository: string, number: number, required: { names: string[], sha: string }, heading: string, watch: boolean, guard: () => void }} ronde
  * @param {WatchDeps} [deps]
  */

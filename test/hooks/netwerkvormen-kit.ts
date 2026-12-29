@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 
 // Helper for the tests of spec cloud-netwerkvorm: the real list `sandbox.excludedCommands` from
-// `.claude/settings.json`, as the role gate gets it as `ctx.netwerkvormen` (list of patterns, e.g.
+// `.claude/settings.json`, as the role gate gets it as `ctx.networkForms` (list of patterns, e.g.
 // `git push origin HEAD`, `git commit *`) from the trusted base.
 // Data, not tests; reads the file, so that a second list in a test can never deviate from the source.
 

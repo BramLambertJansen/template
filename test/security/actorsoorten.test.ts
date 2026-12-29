@@ -361,7 +361,7 @@ describe('suitecontract/AC-14: expectedOutcome with the frozen template source e
 });
 
 // ---------------------------------------------------------------------------------------------------------------------
-// AC-15: beheerrollenMet, ac4Gevallen and ac5Gevallen
+// AC-15: adminRolesWith, ac4Gevallen and ac5Gevallen
 // ---------------------------------------------------------------------------------------------------------------------
 describe('suitecontract/AC-15: adminRolesWith', () => {
   test('suitecontract/AC-15: plan:read has no admin role, app.use has admin and eigenaar', () => {

@@ -85,7 +85,7 @@ interface Env {
 }
 
 /**
- * main (= origin/main) with runner.sh, host files and `basis`; then the branch feat/x. `voorPush` changes the repo
+ * main (= origin/main) with runner.sh, host files and `base`; then the branch feat/x. `beforePush` changes the repo
  * before the commit.
  */
 function makeRepo(beforePush: (repo: string) => void = () => undefined): Env {

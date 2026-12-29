@@ -1,7 +1,7 @@
 // Read-only check of the ruleset `main` and the repo settings on GitHub (spec
 // docs/template/specs/old-app-route-removed.md, PR 2): `node scripts/kit/ruleset-controle.mjs`, the start of
 // scripts/check-github.mjs from ST-01. Exit 0 equal, 1 a finding or refusal, 2 wrong usage.
-// `controleerRuleset` checks against the payload of scripts/github-ruleset.sh (ADR 0093 point 2), `controleerInstellingen`
+// `checkRuleset` checks against the payload of scripts/github-ruleset.sh (ADR 0093 point 2), `checkSettings`
 // against docs/app-naslag.md, "Ruleset and repo settings". Both return a list `{ code, details }` (empty = equal);
 // `details` are names (field, rule type, check name or endpoint), never a value from a response. The texts per finding
 // belong to the command line below.
@@ -183,7 +183,7 @@ function lines(detail) {
 }
 
 /**
- * The parameters of a rule; a missing `parameters` goes into `toets.ontbreekt`.
+ * The parameters of a rule; a missing `parameters` goes into `toets.missing`.
  * @param {Obj} line @param {string} type @param {CheckResult} check @returns {Obj | undefined}
  */
 function parametersOf(line, type, check) {

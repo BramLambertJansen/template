@@ -4,7 +4,7 @@ import { decideTransition, documentInfo, documentKind, isArchive } from '../../r
 import { specs } from '../../scripts/kit/feiten-secties.mjs';
 import { measurements } from '../../scripts/kit/leespad.mjs';
 
-// docs/specs/specarchief-en-bouwvorm.md (ADR 0080), the pure parts: the spec archive in `documentKind`/`isArchief`
+// docs/specs/specarchief-en-bouwvorm.md (ADR 0080), the pure parts: the spec archive in `documentKind`/`isArchive`
 // (AC-1), facts and reading-path without archive (AC-6), the digest without marker and the transitions of a built spec
 // (AC-7, AC-12), and one form `gebouwd # #<PR>` (AC-13).
 const SHA = 'a'.repeat(40);
@@ -94,7 +94,7 @@ describe('specarchief-en-bouwvorm/AC-7: a living spec and the marker (nog niet g
     expect(result.result).toBe('besluit');
   });
 
-  // CHANGED (gebouwd-zonder-nummer/AC-20, ADR 0104): `beslisOvergang` no longer knows an outcome `gebouwd`; marker
+  // CHANGED (gebouwd-zonder-nummer/AC-20, ADR 0104): `decideTransition` no longer knows an outcome `gebouwd`; marker
   // removed with another PR number in the status line (comment) and equal content is a free change.
   test('specarchief-en-bouwvorm/AC-7 marker removed with gebouwd # #<this PR>: vrij (no build evidence any more)', () => {
     const result = decideTransition(SPEC, spec('gebouwd # #120', [NEW_MARKED]), spec('gebouwd # #130', [NEW_BARE]));

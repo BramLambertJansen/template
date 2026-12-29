@@ -344,7 +344,7 @@ describe('gate-launchers/AC-33 against real bash (cage)', () => {
   }, 90_000);
 });
 
-// ---------- AC-35: parseCommands and tokensBeide ----------
+// ---------- AC-35: parseCommands and tokensBoth ----------
 
 describe('gate-launchers/AC-35 parseCommands and tokensBoth add the exact reading', () => {
   const script = "echo $'\\''\nls a\necho $'\\''";

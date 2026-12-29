@@ -134,7 +134,7 @@ function specNames() {
   return specs;
 }
 
-/** `spec <ns>` and `part <x>` items of a text, as sorted keys. A one-word namespace counts with `deel`/`part` after it or as a spec name. @param {string} text */
+/** `spec <ns>` and `part <x>` items of a text, as sorted keys. A one-word namespace counts with `part`/`part` after it or as a spec name. @param {string} text */
 export function specReferences(text) {
   const named = [...text.matchAll(SPEC)].filter(
     (match) => (match[1] ?? '').includes('-') || match[2] !== undefined || specNames().has(match[1] ?? ''),

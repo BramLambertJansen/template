@@ -23,7 +23,7 @@ import { derived, globMatch, dutchGates, maintenanceOf, combined, templateOf } f
  *   migraties: string[], schrijfrecht: Record<string, string[]>, mcpLezen: string[], voorReview?: string[] | undefined,
  *   altijdVragen?: string[] | undefined, kritiek?: string[] | undefined, selfLoading?: string[] | undefined, onderhoud?: { repository: string } | undefined,
  *   template?: { repository: string } | undefined }} Config
- * The lists come from `afgeleid` (rails/hooks/lib/padtabel.mjs, ADR 0079); only in the old form can they be missing:
+ * The lists come from `derived` (rails/hooks/lib/padtabel.mjs, ADR 0079); only in the old form can they be missing:
  * `voorReview` missing → every gate counts as voorReview (fails closed). `altijdVragen` missing → in maintenance every
  * voorReview path stays a gate (fails closed). `onderhoud`: the repository in which maintenance mode applies (ADR 0045
  * point 8). `template`: the repository of the template, also in an app (spec template-repo); when it is missing, no
@@ -38,20 +38,20 @@ import { derived, globMatch, dutchGates, maintenanceOf, combined, templateOf } f
  *   unknownRole?: boolean, onderhoud?: boolean, files?: (rel: string) => string[],
  *   followed?: (paths: readonly string[]) => Set<string>, worktrees?: () => string[], networkForms?: readonly string[],
  *   localNetworkForms?: readonly string[] | undefined }} Ctx
- * `netwerkvormen`: the patterns from `sandbox.excludedCommands` (`git push origin HEAD`, `git commit *`) from the trusted
+ * `networkForms`: the patterns from `sandbox.excludedCommands` (`git push origin HEAD`, `git commit *`) from the trusted
  * base (spec cloud-netwerkvorm); when it is missing, the network form rule hits nothing.
- * `lokaleNetwerkvormen`: the same list from the settings in `CLAUDE_PROJECT_DIR` (spec rolhek-leerpunten/AC-6); only for
+ * `localNetworkForms`: the same list from the settings in `CLAUDE_PROJECT_DIR` (spec rolhek-leerpunten/AC-6); only for
  * the message text on a refusal, never for the verdict. When it is missing, no text.
  * `files`: files (tracked and not ignored) under a directory, repo-relative; `''` is the whole repo.
- * `gevolgd`: the passed paths (as typed, against `cwd`) that git tracks as a regular file, also after `realpath` (spec
- * rolhek-lezen/AC-11); when it is missing or throws, no path counts. `werkmappen`: the roots from `git worktree list
+ * `followed`: the passed paths (as typed, against `cwd`) that git tracks as a regular file, also after `realpath` (spec
+ * rolhek-lezen/AC-11); when it is missing or throws, no path counts. `worktrees`: the roots from `git worktree list
  * --porcelain` (AC-15); when it is missing or throws, only `root` counts. The role gate calls each at most once per
  * decision.
  * `onderhoud`: maintenance mode is active (trusted configuration and origin is that repository, ADR 0045 point 8–9).
- * `onbekendeRol`: a subagent without a known role; counts as reviewer (read only).
+ * `unknownRole`: a subagent without a known role; counts as reviewer (read only).
  * `committed`: is in the tip of the anchor or of origin/main, apart from HEAD (lesson #927); 'zonder-origin' = both
  * unreadable and the file is on disk or in HEAD (fails closed).
- * `bestaand`: is in the tip of the anchor or of origin/main, apart from HEAD (lesson #887): only then is a test file an
+ * `existing`: is in the tip of the anchor or of origin/main, apart from HEAD (lesson #887): only then is a test file an
  * existing test; 'zonder-origin' = both unreadable. When it is missing, every test file on disk counts as existing.
  * @typedef {{ deny: string[], ask: string[], context: string[], allow?: boolean, updatedInput?: Record<string, unknown> }} Decision
  * @typedef {{ kind: 'write' | 'delete', after: string | null }} Change
@@ -207,7 +207,7 @@ const LESSON_FALLBACK = 'Put the lesson text in the PR body under "## Lesson (to
  * @typedef {{ ctx: Ctx, args: string[] }} Question the words after the script word of an exact form
  * @typedef {{ name: string, word: string, exact: RegExp, script: RegExp, file: RegExp, targets: string[], subagent: string,
  *   form: string, base: string, card: string, trusted: 'merge' | 'kit',
- *   wayOut: (question: Question) => string | null }} KitScript `kaart`: the end of every refusal; `uitweg`: the step of the
+ *   wayOut: (question: Question) => string | null }} KitScript `card`: the end of every refusal; `wayOut`: the step of the
  *   branch fallback (spec github-route), null when it cannot be given.
  * @type {KitScript[]}
  */
@@ -242,8 +242,8 @@ const KIT_SCRIPTS = [
 
 /**
  * @param {{ name: string, source: string, subagent: string, form: string, trusted?: 'merge' | 'kit', args?: string,
- *   card?: string, wayOut?: KitScript['wayOut'], word?: string, baseName?: string, document?: boolean }} script `woord`
- *   and `basisnaam`: the script word and the file name without `.mjs`, `pr:<naam>` and `pr-<naam>` when left out;
+ *   card?: string, wayOut?: KitScript['wayOut'], word?: string, baseName?: string, document?: boolean }} script `word`
+ *   and `baseName`: the script word and the file name without `.mjs`, `pr:<naam>` and `pr-<naam>` when left out;
  *   `document`: `<basisnaam>.md` names a document, not the script.
  * @returns {KitScript}
  */
@@ -352,7 +352,7 @@ function outputRedirect({ words, redirects }) {
 }
 
 /**
- * The segment starts nothing (AC-17): no output redirect, and a reader from `leestAlleen` or `git add|commit|rm|mv|restore|
+ * The segment starts nothing (AC-17): no output redirect, and a reader from `readsOnly` or `git add|commit|rm|mv|restore|
  * switch|branch|tag` without `-c`, path wrapper or variable before the command.
  * @param {Command} segment
  */
@@ -367,7 +367,7 @@ function startNothing(segment) {
 }
 
 // AC-17: with a substitution or a heredoc (`<<`) every mention of the name counts (the rule from before AC-17). `eval`,
-// `source` and every other program outside `startNiets` fall under the rule for the whole command.
+// `source` and every other program outside `startNothing` fall under the rule for the whole command.
 const KIT_UNCERTAIN = /\$\(|`|<\(|>\(|<</;
 
 // A group or compound: the operator after `)`, `}` or `done` (`|`, `&`, a redirect) does not hang on a segment, so then
@@ -381,7 +381,7 @@ function hasGroup(command, segments) {
 }
 
 /**
- * A glob word (`pr-mer*.mjs`, `scripts/kit/pr-*`) that can hit one of the `doelen` (the script or its script word).
+ * A glob word (`pr-mer*.mjs`, `scripts/kit/pr-*`) that can hit one of the `targets` (the script or its script word).
  * @param {string} word @param {readonly string[]} targets
  */
 function globTouches(word, targets) {
@@ -398,10 +398,10 @@ function globTouches(word, targets) {
 /**
  * Does the command start the script in another way than the exact form (spec rolhek-lezen/AC-17)? AC-17 checks the
  * whole command: a mention of the name (script word, file name or a glob that hits one, also in a redirect target)
- * does not count only when every segment is `startNiets`, there is no group or compound, there is no substitution or
+ * does not count only when every segment is `startNothing`, there is no group or compound, there is no substitution or
  * heredoc in it and no segment with the name has an expanded word. So no other segment can set shell state (`exec >f`,
  * `hash -p`, `PATH=…`, `alias`) that changes a reader. A segment without a program, with only assignments, is no
- * `startNiets`.
+ * `startNothing`.
  * @param {string} command @param {{ script: RegExp, file: RegExp, targets: string[] }} script
  */
 function startKitScript(command, script) {
@@ -710,7 +710,7 @@ function decideFile({ rel, change, role }, ctx, decision) {
     return;
   }
   // Lesson #887: existing is what is on the tip of origin/main or the anchor; a new test file on the branch is not.
-  // 'zonder-origin' (both unreadable) and a ctx without `bestaand` count as existing: fails closed.
+  // 'zonder-origin' (both unreadable) and a ctx without `existing` count as existing: fails closed.
   if (matches(config.testpaden) && ctx.read(rel) !== null && (ctx.existing?.(rel) ?? true) !== false) {
     existingTest({ rel, change, role }, ctx, decision);
   }
@@ -754,7 +754,7 @@ function adrWithOwnerStatusGone(rel, base, change) {
 
 /**
  * For a role that writes no owner status: only what main already has, and `goedgekeurd` never itself (ADR 0046 point 6,
- * ADR 0063). A spec transition that `beslisOvergang` refuses is allowed for no role; the message names the transition
+ * ADR 0063). A spec transition that `decideTransition` refuses is allowed for no role; the message names the transition
  * (spec rolhek-lezen/AC-19).
  * @param {{ rel: string, change: Change, role: string, transition: { result: string } | null, base: string | null }} target
  * @param {Ctx} ctx @param {Decision} decision
@@ -1013,7 +1013,7 @@ const FILLED_TEXT = 'text for a shell: running text with expansion is forbidden,
   'Route: write the text to a file and run that file';
 
 /**
- * A command in the queue of `decideCommand`: the command, a substitution in it or a text it hands to a shell. `mappen`:
+ * A command in the queue of `decideCommand`: the command, a substitution in it or a text it hands to a shell. `dirs`:
  * the directories it starts in; `stdin`: the here-texts around it; `handed`: it is, or stands in, a text for a shell.
  * @typedef {{ command: string, uncertain: boolean, exact: boolean, cwd: string, dirs: readonly (string | null)[],
  *   stdin: readonly HereText[], tmpdirFree: boolean, handed: boolean }} Queued
@@ -1130,11 +1130,11 @@ function afterText(texts, stand) {
 }
 
 /**
- * @param {Omit<Queued, 'cwd' | 'handed'> & { role: string, facts: ReadFacts }} call `tmpdirVrij`: of the outer
- *   command (`tmpdirLetterlijk`), so that a substitution does not miss an assignment outside it. `onzeker`: a
+ * @param {Omit<Queued, 'cwd' | 'handed'> & { role: string, facts: ReadFacts }} call `tmpdirFree`: of the outer
+ *   command (`tmpdirLiteral`), so that a substitution does not miss an assignment outside it. `uncertain`: a
  *   substitution; its boundaries are not read for sure, so no neutralization of quoted characters (`parseCommands`,
  *   R2-B1). `exact` false: a substitution whose end the exact reader puts elsewhere; that reader has judged the text around
- *   it, so it does not refuse this piece, except for its nesting. `feiten`: of the outer command (`leesFeiten`), so that `ctx.gevolgd` and `ctx.werkmappen` run at most once.
+ *   it, so it does not refuse this piece, except for its nesting. `feiten`: of the outer command (`readFacts`), so that `ctx.followed` and `ctx.worktrees` run at most once.
  * @param {Ctx} ctx
  * @param {Decision} decision
  * @returns {Handed[]} the texts that the command hands to a shell
@@ -1154,7 +1154,7 @@ function decideBash({ command, role, facts, tmpdirFree, uncertain, exact, dirs: 
     judgeCommand(segment, { role, ctx, dirs: dirs.now }, decision);
     const handed = handOver(parsed, { cwd: ctx.cwd, dirs: dirs.now, stdin });
     texts.push(...handed);
-    // Before `naCd`: a launched command starts where its segment starts and moves no directory.
+    // Before `afterCd`: a launched command starts where its segment starts and moves no directory.
     judgeLaunched({ parsed, variable }, { role, ctx, dirs: dirs.now }, decision);
     afterCd({ parsed, argv }, dirs, ctx.root);
     afterText(handed, dirs);
@@ -1235,7 +1235,7 @@ const GLOB_ROUTE = "Route: put a pattern that is text between single quotes ('di
  * The up-front safety nets, per segment (spec rolhek-vooraf AC-2): a command word that is not literal, a word that can
  * point to gh, a variable word next to a gh subcommand or with a program outside `EXPANSION_SAFE`, `env -S` and an
  * unknown launcher option.
- * `variabel`: the expanded words that count for these safety nets (`vangnetSegmenten`).
+ * `variable`: the expanded words that count for these safety nets (`safetyNetSegments`).
  * @param {{ parsed: Command, argv: readonly string[], variable: readonly string[],
  *   unknown: import('./shell.mjs').Split['unknown'] }} segment
  * @param {string} role
@@ -1276,10 +1276,10 @@ function safetyNets({ parsed, argv, variable, unknown }, role, decision) {
 
 /**
  * The segments of a command, with per segment the expanded words that count for the safety nets (spec rolhek-vooraf
- * AC-2). Not counted: a word that starts with `$TMPDIR/` when `tmpdirVrij` (d), and in the body of a safe `for` loop (e)
+ * AC-2). Not counted: a word that starts with `$TMPDIR/` when `tmpdirFree` (d), and in the body of a safe `for` loop (e)
  * a word that only names the loop variable; there `do` at the front drops out too, so that every check sees the real
  * program. `parsed.expanded` stays complete for the other rules.
- * @param {string} command @param {{ tmpdirFree: boolean, uncertain: boolean }} options `onzeker`: see `decideBash`
+ * @param {string} command @param {{ tmpdirFree: boolean, uncertain: boolean }} options `uncertain`: see `decideBash`
  * @returns {{ parsed: Command, variable: string[] }[]}
  */
 function safetyNetSegments(command, { tmpdirFree, uncertain }) {
@@ -1300,16 +1300,16 @@ function safetyNetSegments(command, { tmpdirFree, uncertain }) {
 
 /**
  * `for NAAM in …; do …; done` of which every segment in the body starts a program from `EXPANSION_SAFE` or git with a
- * subcommand from `GIT_LUS_LEZEN` (spec rolhek-vooraf AC-2 (e)). Strict allowlist (review round 6), otherwise the normal
+ * subcommand from `GIT_LOOP_READ` (spec rolhek-vooraf AC-2 (e)). Strict allowlist (review round 6), otherwise the normal
  * safety net applies:
  * - the loop name is `[a-z_][a-z0-9_]*` (no `PATH`, `D` …);
- * - every head value is, on the raw text, a simple path `LUS_WAARDE`: no whitespace, quote, `$`, `?`, `[` or `{`, and
+ * - every head value is, on the raw text, a simple path `LOOP_VALUE`: no whitespace, quote, `$`, `?`, `[` or `{`, and
  *   `*` not at the front, so no word splitting and no value that starts with `-` (`--output=…` for git, `-rf` for rm);
  * - every body word with the loop variable has it only between double quotes, and no word with the loop variable
- *   starts (after removing the quotes) with `-` (`lusWoordVeilig`), so that `--$d`, `"-$d"`, `""-"$d"` and an unquoted
+ *   starts (after removing the quotes) with `-` (`loopWordSafe`), so that `--$d`, `"-$d"`, `""-"$d"` and an unquoted
  *   `$d` stay closed;
- * - no body segment sets a variable (assignment, `zetVariabele`: `printf -v`, `read`, `declare` …).
- * `koppen`: the index of the `for` segment; `romp`: index → loop variable.
+ * - no body segment sets a variable (assignment, `setVariable`: `printf -v`, `read`, `declare` …).
+ * `headings`: the index of the `for` segment; `romp`: index → loop variable.
  * @param {readonly Command[]} segments
  */
 function safeLoops(segments) {
@@ -1341,7 +1341,7 @@ function withoutFirst(segment) {
 
 /**
  * A body word with the loop variable: the value without quotes (`word`) does not start with `-` (review round 7:
- * `""-"$d"` has no leading `-` raw), and in the raw text (`raw`) every `$naam`/`${naam}` is between double quotes. A `\`
+ * `""-"$d"` has no leading `-` raw), and in the raw text (`raw`) every `$naam`/`${name}` is between double quotes. A `\`
  * or single quote counts closed. The value check makes a separate check on "right after a `-`" unnecessary: a `-` in the
  * middle of a word does not make it an option.
  * @param {{ word: string, raw: string }} word @param {string} name
@@ -1359,8 +1359,8 @@ function loopWordSafe({ word, raw }, name) {
 
 /**
  * A segment in a loop body: empty, a program from `EXPANSION_SAFE` without path, assignment or wrapper, or git with a
- * subcommand from `GIT_LUS_LEZEN`, without `-c` and with as global option only `-C <map>` or an option without value
- * from `GIT_LUS`; every word with the loop variable per `lusWoordVeilig`, no redirect with `$`, and it sets no variable.
+ * subcommand from `GIT_LOOP_READ`, without `-c` and with as global option only `-C <map>` or an option without value
+ * from `GIT_LOOP`; every word with the loop variable per `loopWordSafe`, no redirect with `$`, and it sets no variable.
  * @param {Command} segment @param {string} name
  */
 function safeLoopSegment({ words, raws = words, redirects }, name) {
@@ -1379,7 +1379,7 @@ function safeLoopSegment({ words, raws = words, redirects }, name) {
 }
 
 const GIT_LOOP = new Set(['--no-pager', '-P', '--no-optional-locks']);
-// The really reading part of `GIT_LEZEN` (zelfladend.mjs) for a loop body (owner decision 6 November 2026): not
+// The really reading part of `GIT_READ` (zelfladend.mjs) for a loop body (owner decision 6 November 2026): not
 // `commit`, `add`, `fetch`, `push`, `branch`, `remote`, `config`, `reflog` (expire/delete), `format-patch` (writes
 // files) or `ls-remote` (network); in a loop they give the normal ask or deny.
 const GIT_LOOP_READ = new Set(['status', 'log', 'show', 'diff', 'diff-tree', 'diff-index', 'diff-files', 'grep', 'blame',
@@ -1387,7 +1387,7 @@ const GIT_LOOP_READ = new Set(['status', 'log', 'show', 'diff', 'diff-tree', 'di
   'name-rev', 'show-ref', 'check-ignore', 'check-attr', 'count-objects', 'whatchanged', 'range-diff']);
 
 /**
- * A word that expands nothing more after leaving out `$NAAM` and `${NAAM}` (`"== $d"`, `"$d"`).
+ * A word that expands nothing more after leaving out `$NAAM` and `${NAME}` (`"== $d"`, `"$d"`).
  * @param {string} word @param {string} name
  */
 function onlyLoopVariable(word, name) {
@@ -1413,9 +1413,9 @@ function nextMap({ argv, expanded }, cwd, root) {
 }
 
 /**
- * The possible working directories per segment (spec rolhek-aanvalscorpus, apparent cd). `nu`: the directories for
- * the next segment; `alle`: every directory the command can have had so far (null: unknown). `voor`: the separator
- * before the segment; `haakjes`: the command has a subshell, function or case pattern (`(`, `)`).
+ * The possible working directories per segment (spec rolhek-aanvalscorpus, apparent cd). `now`: the directories for
+ * the next segment; `all`: every directory the command can have had so far (null: unknown). `before`: the separator
+ * before the segment; `parens`: the command has a subshell, function or case pattern (`(`, `)`).
  * @typedef {{ now: (string | null)[], all: (string | null)[], before: string, parens: boolean }} MapStand
  */
 
@@ -1599,9 +1599,9 @@ function onlyHeadWithMerge(text) {
 /**
  * For every role: merging or approving in text that points to gh, …/pulls/, the GitHub API or GraphQL, and `pr review`
  * next to gh. For a subagent: text that names gh, the GitHub API or git credential may only be one direct gh command
- * without shell tricks, or a command that surely only reads that text (`zekerGelezen`, spec rolhek-lezen/AC-18).
+ * without shell tricks, or a command that surely only reads that text (`certainRead`, spec rolhek-lezen/AC-18).
  * @param {string} command
- * @param {{ role: string, uncertain: boolean, spot: Spot }} options `onzeker`: see `decideBash`
+ * @param {{ role: string, uncertain: boolean, spot: Spot }} options `uncertain`: see `decideBash`
  * @returns {string[]}
  */
 function rawForbidden(command, { role, uncertain, spot }) {
@@ -1624,14 +1624,14 @@ function rawForbidden(command, { role, uncertain, spot }) {
 }
 
 /**
- * @typedef {{ worktrees: () => string[], followed: () => Set<string> }} ReadFacts the memo of `ctx.werkmappen` and `ctx.gevolgd`
+ * @typedef {{ worktrees: () => string[], followed: () => Set<string> }} ReadFacts the memo of `ctx.worktrees` and `ctx.followed`
  * @typedef {{ cwd: string, root: string, facts: ReadFacts }} Spot
  */
 
 /**
  * Lazy and at most once per decision: the roots of the worktrees (AC-15, with `ctx.root` added) and the tracked paths of
- * all file readers in the command, in one call of `ctx.gevolgd` (AC-11). Fails closed: no list is only `ctx.root`, no
- * `ctx.gevolgd` or an error is no tracked path.
+ * all file readers in the command, in one call of `ctx.followed` (AC-11). Fails closed: no list is only `ctx.root`, no
+ * `ctx.followed` or an error is no tracked path.
  * @param {string} command @param {Ctx} ctx @returns {ReadFacts}
  */
 function readFacts(command, ctx) {
@@ -1674,7 +1674,7 @@ function followedOf(command, ctx) {
 }
 
 /**
- * `-C <pad>` where `<pad>` is literal and, resolved against `cwd`, exactly a root from `ctx.werkmappen()` (AC-15).
+ * `-C <pad>` where `<pad>` is literal and, resolved against `cwd`, exactly a root from `ctx.worktrees()` (AC-15).
  * @param {Word | undefined} filePath @param {{ cwd: string | null, facts: ReadFacts }} spot
  */
 function worktreeRoot(filePath, { cwd, facts }) {
@@ -1683,8 +1683,8 @@ function worktreeRoot(filePath, { cwd, facts }) {
 }
 
 /**
- * Does the command surely only read the text with gh, the GitHub API or git credential (AC-18)? No `ONZEKERE_TEKST`,
- * and every segment a reader from `leestAlleen` without redirect, with after the program name (for git: after the
+ * Does the command surely only read the text with gh, the GitHub API or git credential (AC-18)? No `UNCERTAIN_TEXT`,
+ * and every segment a reader from `readsOnly` without redirect, with after the program name (for git: after the
  * subcommand) only `--`, an option without `=` or attached value, or a word per `insideRepo`; the value of `-e` with
  * `git grep` is free. For git no global option except one `-C <root>`; `--no-index` does not count as reader.
  * @param {string} command @param {Spot} spot
@@ -1838,7 +1838,7 @@ const REVIEWER_COMMANDS = [
 /**
  * Read commands of the reviewer with a fixed option list (spec rolhek-lezen/AC-1). `values`: options that always take
  * the next word as value (pflag), also when it starts with `-`; `positional`: how many single words; `paths`: paths
- * after `--`. `--search` (AC-16) has a value rule of its own (`zoekwaarde`).
+ * after `--`. `--search` (AC-16) has a value rule of its own (`searchValue`).
  * @type {Record<string, { flags: string[], values: string[], positional: number, paths?: boolean, count?: boolean, literal?: boolean }>}
  */
 const REVIEWER_READS = {
@@ -1866,7 +1866,7 @@ const SAFE_VALUE = /^[A-Za-z0-9_./,:-]+$/;
  * The value of `--search` with `gh issue list` (AC-16): one word that may contain spaces, quotes and
  * `:`, without a control character (U+0000 to U+001F, U+007F) and without expansion; gh gets the word directly, without
  * a second shell. No qualifier `repo:`, `org:` or `user:` (another repository) and no single `OR`, `AND` or `NOT`, case
- * insensitive; the words come from a split on whitespace and brackets (`zoekScopeFout`, spec rolhek-herstel/AC-1).
+ * insensitive; the words come from a split on whitespace and brackets (`searchScopeError`, spec rolhek-herstel/AC-1).
  * @param {string} value @param {readonly string[]} expanded `Command.expanded`
  */
 function searchValue(value, expanded) {
@@ -1888,7 +1888,7 @@ export function searchScopeError(words) {
 }
 
 /**
- * The value of an option from `values`: `--search` per `zoekwaarde`, every other per `SAFE_VALUE`, `--jq` also `JQ_PATHS`.
+ * The value of an option from `values`: `--search` per `searchValue`, every other per `SAFE_VALUE`, `--jq` also `JQ_PATHS`.
  * @param {string} option @param {string | undefined} value @param {readonly string[]} expanded
  */
 function valuePermitted(option, value = '', expanded) {
@@ -1944,7 +1944,7 @@ function reviewerRefusal(argv, { parsed, cwd, root, facts, template }) {
  * The read list of the reviewer for a command without `git -C` (AC-1 to AC-16).
  * @param {readonly string[]} core
  * @param {{ parsed: Command, worktreeInRepo: boolean, facts: ReadFacts, template: string | undefined }} segment
- *   `werkmapInRepo`: for `git grep` (AC-9)
+ *   `worktreeInRepo`: for `git grep` (AC-9)
  */
 function readListRefusal(core, { parsed, worktreeInRepo, facts, template }) {
   if (core[0] === 'gh' && core[1] === 'api') return apiReadRefusal(asWords(core.slice(2), parsed), template);
@@ -2009,7 +2009,7 @@ const FACTS_MESSAGE =
 
 /**
  * `node <root>/scripts/kit/feiten.mjs …` counts as the relative form when the path is literal (no expansion, `$`,
- * backtick, `~` or glob) and exactly equal to `<root>/scripts/kit/feiten.mjs` for a root from `ctx.werkmappen()`, without
+ * backtick, `~` or glob) and exactly equal to `<root>/scripts/kit/feiten.mjs` for a root from `ctx.worktrees()`, without
  * normalization (spec rolhek-weigerroute/AC-2). Another path that ends in `scripts/kit/feiten.mjs`: null (its own refusal).
  * @param {readonly string[]} core @param {{ parsed: Command, facts: ReadFacts }} source
  * @returns {readonly string[] | null}
@@ -2028,8 +2028,8 @@ function factsCore(core, { parsed, facts }) {
 const API_N = '[0-9]{1,12}';
 const API_SHA = '[0-9a-f]{7,40}';
 const API_QUERY = '[A-Za-z0-9_.,:=&+-]+';
-// The rest of a search query: without `&` and `=` (no second `q` or `advanced_search`); `zoekScopeFout` checks the words.
-// Brackets are allowed (rolhek-herstel/AC-1): `zoekScopeFout` splits on them too, so that `x+OR(is:private)` stays a single OR.
+// The rest of a search query: without `&` and `=` (no second `q` or `advanced_search`); `searchScopeError` checks the words.
+// Brackets are allowed (rolhek-herstel/AC-1): `searchScopeError` splits on them too, so that `x+OR(is:private)` stays a single OR.
 const API_SEARCH_REST = '[A-Za-z0-9_.,:+()-]+';
 const API_SEARCH_LINE = new RegExp(`^${API_SEARCH_REST}$`);
 const API_PATHS = [
@@ -2207,7 +2207,7 @@ const LESSON_NUMBER = new RegExp(`^${API_N}$`);
 
 /**
  * The filter of `--jq` (AC-21): no control character, no expansion, no unquoted glob or brace character and no name
- * from `JQ_VERBODEN`; otherwise full jq.
+ * from `JQ_FORBIDDEN`; otherwise full jq.
  * @param {Word} word
  */
 function jqFilterPermitted({ word, pattern, expands }) {
@@ -2249,8 +2249,8 @@ function readerRefusal(core, source) {
 }
 
 /**
- * `wc`, `head`, `tail`, `sed` and `ls` of the reviewer (AC-11): the form from `lezerPaden`, every path per `insideRepo`,
- * and for `wc`, `head`, `tail` and `sed` a file that git tracks (`ctx.gevolgd`, in one call for the whole command).
+ * `wc`, `head`, `tail`, `sed` and `ls` of the reviewer (AC-11): the form from `readerPaths`, every path per `insideRepo`,
+ * and for `wc`, `head`, `tail` and `sed` a file that git tracks (`ctx.followed`, in one call for the whole command).
  * @param {readonly string[]} core @param {{ parsed: Command, facts: ReadFacts }} source
  */
 function fileRefusal(core, { parsed, facts }) {
@@ -2263,7 +2263,7 @@ function fileRefusal(core, { parsed, facts }) {
 
 /**
  * The words of `argv` with their form from `Command.patterns` and `Command.raws` and whether bash expands them. `argv`
- * is the tail of `words`; `patterns` and `raws` run in step at the end (`vangnetSegmenten` can leave out `do` at the front).
+ * is the tail of `words`; `patterns` and `raws` run in step at the end (`safetyNetSegments` can leave out `do` at the front).
  * @param {readonly string[]} argv @param {Command} parsed
  * @returns {Word[]}
  */
@@ -2309,7 +2309,7 @@ function grepValueRefusal(option, value) {
 }
 
 /**
- * A flag from `GREP_FLAGS`, the pattern (when `stand.patroonVolgt`) or a ref or path per `insideRepo` without `:` at the front.
+ * A flag from `GREP_FLAGS`, the pattern (when `stand.patternFollows`) or a ref or path per `insideRepo` without `:` at the front.
  * @param {Word} word @param {{ patternFollows: boolean }} stand
  */
 function grepWordRefusal(word, stand) {
@@ -2391,8 +2391,8 @@ function worktreeInRepo(cwd, root) {
  * @param {{ assignments: readonly string[], argv: readonly string[], pathWrappers: readonly string[],
  *   closed: readonly string[], parsed: Command }} command
  * @param {{ cwd: string | null, root: string, facts: ReadFacts, template: string | undefined }} spot the working
- *   directory of the segment (null: unknown), the root of the repo, the lazy facts from `ctx.gevolgd` and
- *   `ctx.werkmappen` and `template.repository`
+ *   directory of the segment (null: unknown), the root of the repo, the lazy facts from `ctx.followed` and
+ *   `ctx.worktrees` and `template.repository`
  * @param {Decision} decision
  */
 function reviewerBash({ assignments, argv, pathWrappers, closed, parsed }, { cwd, root, facts, template }, decision) {
@@ -2528,7 +2528,7 @@ const SHELL_EXPANSION = /\{.*(?:,|\.\.)|\[[^\]]*\[[:=.]/s;
  * on a list of wrappers (`setsid /usr/bin/g[h] …`). `cat g*.txt` and `ls src/*.ts` do not match. `word` is the form from
  * `Command.patterns`: a quoted glob character does not count (spec rolhek-vooraf AC-2 (b)). A class as bash reads it:
  * `g[]h]` and `g[[:alpha:]]` match gh; without a closing `]` the `[` is literal (`g[!]`, `[^]h`; spec rolhek-vooraf
- * AC-2 (c), #622). `ruim` (`Command.ruim`): the command had a `\`, `'` or `"`; a class can then match any character
+ * AC-2 (c), #622). `clean` (`Command.clean`): the command had a `\`, `'` or `"`; a class can then match any character
  * (`/usr/bin/[\!g]h`; review B3, owner decision 7 November 2026). A quoted `[` is already `QUOTED` in `patterns` and so
  * never opens a class.
  * @param {string} word @param {boolean} [clean]
@@ -2541,7 +2541,7 @@ function globForGh(word, clean = false) {
     const matcher = new RegExp(`^${pattern}$`, 'i');
     return matcher.test('gh') || matcher.test('gh.exe');
   } catch {
-    // After `globTekstRegex` every pattern should be valid; if it still fails, closed.
+    // After `globTextRegex` every pattern should be valid; if it still fails, closed.
     return true;
   }
 }
@@ -3744,9 +3744,9 @@ const NETWORK_UNCERTAIN = /\$\(|`|<\(|>\(|<</;
 const PUSH_REMOVES = /^(?:--delete|-[a-zA-Z]*d[a-zA-Z]*|\+?:.+)$/;
 
 /**
- * @typedef {{ text: string, words: string[], open: boolean, prefix: string[] }} NetworkPattern `tekst`: the pattern
- *   as in the settings; `woorden`: the pattern without a closing ` *`; `open`: that ` *` was there (zero or more further
- *   words); `voorvoegsel`: the words before ` *`, otherwise the first two words.
+ * @typedef {{ text: string, words: string[], open: boolean, prefix: string[] }} NetworkPattern `text`: the pattern
+ *   as in the settings; `words`: the pattern without a closing ` *`; `open`: that ` *` was there (zero or more further
+ *   words); `prefix`: the words before ` *`, otherwise the first two words.
  * @typedef {{ program: string, sub: string, rest: readonly string[] }} NetworkCore
  */
 
@@ -3759,7 +3759,7 @@ function readPattern(pattern) {
 }
 
 /**
- * Spec cloud-netwerkvorm (Ontwerp punt 2): a command that hits the prefix of a pattern from `ctx.netwerkvormen` (program
+ * Spec cloud-netwerkvorm (Ontwerp punt 2): a command that hits the prefix of a pattern from `ctx.networkForms` (program
  * and subcommand in a segment, also in a group, compound or substitution) must match a pattern with that prefix as a
  * whole; otherwise a deny for every role, with the form in the reason. `texts`: every command that `decideCommand`
  * judged, so also those in a substitution and in a text for a shell.

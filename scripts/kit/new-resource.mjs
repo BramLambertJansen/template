@@ -215,7 +215,7 @@ export function migrationVersion(root, now) {
 }
 
 /**
- * Insert `invoeging` before the last `anker` before `tot` (or in the whole file). With `vanaf` before the first `anker` after
+ * Insert `insertion` before the last `anchor` before `until` (or in the whole file). With `from` before the first `anchor` after
  * that declaration: so an insertion lands in that one list, also when another list follows later in the file (spec
  * resource-generator, AC-2 and AC-3).
  * @param {{ text: string, filePath: string }} file
@@ -277,7 +277,7 @@ function objectOf(file, constName) {
 }
 
 /**
- * Add `regels` as the last rows between the braces of the constant `naam`, and nowhere else.
+ * Add `lines` as the last rows between the braces of the constant `constName`, and nowhere else.
  * @param {{ text: string, filePath: string }} file
  * @param {string} constName
  * @param {string} lines
@@ -545,7 +545,7 @@ function oracleContent(root, n, roles) {
 }
 
 /**
- * Smallest replacement of whole lines that turns `oud` into `nieuw` and occurs exactly once in `oud` (for Edit).
+ * Smallest replacement of whole lines that turns `old` into `nieuw` and occurs exactly once in `old` (for Edit).
  * @param {string} filePath
  * @param {string} old
  * @param {string} fresh

@@ -1,7 +1,7 @@
 // The closed list of refusal rule ids of the role gate (spec refusal-rule-id, framework-refactor D28). One id per rule
 // group: a direct refusal site, or a producer function that returns a list of reasons, is one group; sites that refuse for
 // the same reason share an id. This is the only place an id is defined. The id sits beside a decision in a side table, so
-// `Decision` and `ZelfBesluit` keep exactly their fields; a deny list changes only through `refuse`, `mergeRefusals` and
+// `Decision` and `SelfDecision` keep exactly their fields; a deny list changes only through `refuse`, `mergeRefusals` and
 // `amendLast`. Tested in test/hooks/refusal-rule-id.test.ts.
 
 export const RULES = Object.freeze({

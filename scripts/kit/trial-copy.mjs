@@ -61,7 +61,7 @@ function git(dir, args, env = {}) {
 
 /** The first line of stderr that says what is wrong, otherwise the first line there is. @param {unknown} error */
 function errorLine(error) {
-  // `message` is not an enumerable key, so `veld` does not see it.
+  // `message` is not an enumerable key, so `field` does not see it.
   const message = error instanceof Error ? error.message : '';
   const lines = String(fieldOf(error, 'stderr') || message)
     .trim()

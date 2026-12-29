@@ -23,7 +23,7 @@ function temporary() {
   return dir;
 }
 
-/** A metrics file with modification time `ouderdom` ms before NU. */
+/** A metrics file with modification time `age` ms before NU. */
 function measurement(map: string, name: string, age: number) {
   mkdirSync(map, { recursive: true });
   const filePath = path.join(map, name);
@@ -183,7 +183,7 @@ describe('monitorMessageIn (bewaking-zichtbaar/AC-2, bewaking-zichtbaar/AC-3)', 
     ).not.toContain('project hooks');
   });
 
-  // The file of events without a session is `onbekend.jsonl`: test runs and calls by hand (lesson #1649).
+  // The file of events without a session is `unknown.jsonl`: test runs and calls by hand (lesson #1649).
   test('without a session id a recent file of events without a session does not hide the message about hooks, and a session file beside it does', () => {
     const map = temporary();
     measurement(map, 'onbekend.jsonl', 0);

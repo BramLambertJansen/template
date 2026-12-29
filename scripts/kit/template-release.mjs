@@ -4,7 +4,7 @@
 // does not commit, push or tag: the main session makes the release PR, the owner tags the squash commit as `template-vx.y.z`.
 // Usage: `pnpm template:release <x.y.z> [--datum JJJJ-MM-DD]`. On an error: exit 1 and no file changed.
 //
-// This file is also the one parser of release headings (`releasesUit`) and of fragments (`fragmentFout`, `leesFragment`)
+// This file is also the one parser of release headings (`releasesFrom`) and of fragments (`fragmentError`, `readFragment`)
 // for check-docs and check:docs-drift. Importing does nothing; the CLI runs only when the script itself
 // is called.
 import { existsSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -66,7 +66,7 @@ const ENGLISH_KINDS = [...KINDS.keys()].map(
 );
 
 /** @typedef {{ version: string, date: string, notes: string[] }} Release */
-/** @typedef {{ kind: string, items: string[], notes: string[] }} Fragment `items` and `notities`: the lines of each list item. */
+/** @typedef {{ kind: string, items: string[], notes: string[] }} Fragment `items` and `notes`: the lines of each list item. */
 /** @typedef {{ name: string, fragment: Fragment }} NamedFragment */
 
 /**
@@ -121,7 +121,7 @@ export function releasesFrom(changelog) {
 
 /**
  * The text per released section: every `## [x.y.z]` heading with its content up to the next `## ` heading, without blank
- * lines at the end; `## [Unreleased]` does not count. Does not throw, unlike `releasesUit`: check-docs rule 19 compares the
+ * lines at the end; `## [Unreleased]` does not count. Does not throw, unlike `releasesFrom`: check-docs rule 19 compares the
  * worktree with the merge-base with it (lesson #837).
  * @param {string} changelog the text of docs/template-changelog.md
  * @returns {Map<string, string>} version → section
@@ -159,7 +159,7 @@ export function compareVersions(a, b) {
 /**
  * The template itself has `onderhoud.repository` (or `maintenance.repository`) in `.claude/gates.json`; an app does not. Throws when
  * the file cannot be read or is no JSON, when a key is in it under both names (D8), or when `onderhoud` has an invalid
- * shape (the notice of `onderhoudVan`).
+ * shape (the notice of `maintenanceOf`).
  * @param {string} root
  * @returns {boolean}
  */
@@ -290,7 +290,7 @@ export function fragmentError(name, text) {
 }
 
 /**
- * A valid fragment parsed; check first with `fragmentFout`.
+ * A valid fragment parsed; check first with `fragmentError`.
  * @param {string} text
  * @returns {Fragment}
  */

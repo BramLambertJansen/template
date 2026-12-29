@@ -43,7 +43,7 @@ export function lessons(root, script = SCRIPT) {
   return { root, repo, accounts: ids, form: authority?.trusted(FORM) ?? null };
 }
 
-/** The English heading of a form label (`toetsBody` answers in Dutch). @param {string} label */
+/** The English heading of a form label (`checkBody` answers in Dutch). @param {string} label */
 function englishHeading(label) {
   return conceptOf('issueFormHeading').pairs.find(([dutch]) => dutch === label)?.[1] ?? label;
 }
@@ -54,7 +54,7 @@ const englishPart = (part) =>
     .pairs.find(([dutch]) => dutch === `${part}:`)?.[1]
     .slice(0, -1) ?? part;
 
-/** One problem of `toetsBody` as a word and the English heading, never the value (which may be any text). @param {string} problem */
+/** One problem of `checkBody` as a word and the English heading, never the value (which may be any text). @param {string} problem */
 function named(problem) {
   const unknown = /^unknown value for (.+)$/.exec(problem)?.[1];
   if (unknown !== undefined) return `unknown value: ${englishHeading(unknown)}`;

@@ -123,7 +123,7 @@ describe('english-conversion-tools/AC-6: span lexer and unit extractor', () => {
     },
   );
 
-  // CommonMark fences as in scripts/kit/markdown.mjs (HEK, sluitHek, zichtbareRegels).
+  // CommonMark fences as in scripts/kit/markdown.mjs (HEK, closingFence, visibleLines).
   const proseHits = async (source: string) => {
     const mod = await loadCheckLanguage();
     return mod.extractUnits('docs/example.md', source).filter((unit) => unit.text.includes(samples.proseLine));

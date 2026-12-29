@@ -73,7 +73,7 @@ export function limitMessages(read) {
 
 /**
  * `AGENTS.md` may not be larger in bytes than on the base: what is added goes out of it net (R-DOC-06). Without a base
- * `zonderBasis` reports. @param {string} root @returns {Violation[]}
+ * `withoutBase` reports. @param {string} root @returns {Violation[]}
  */
 export function growthViolations(root) {
   const base = baseOf(root);
@@ -183,6 +183,6 @@ function withoutComparison(root) {
 export function normMessagesFromGit(root) {
   const base = baseOf(root);
   if (base === null) return [];
-  // An unreadable rulebook is reported by `normenUitGit`; here it only means no notice.
+  // An unreadable rulebook is reported by `normsFromGit`; here it only means no notice.
   return normMessages({ old: fileAtBase(root, base, RULEBOOK).text, fresh: now(root, RULEBOOK) });
 }

@@ -49,7 +49,7 @@ interface Setup {
   work: unknown;
 }
 
-// An app repo: main (= refs/remotes/origin/main) with two migrations, then the branch `werk` with its own gates.json
+// An app repo: main (= refs/remotes/origin/main) with two migrations, then the branch `work` with its own gates.json
 // and an older migration (TUSSEN) that is also in the template unchanged. No refs/remotes/template/main: it must be
 // fetched.
 function appRepo({ main, work }: Setup): { root: string; template: string } {

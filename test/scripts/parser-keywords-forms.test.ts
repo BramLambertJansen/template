@@ -234,8 +234,8 @@ describe('english-conversion-tools/AC-18: recall of the independent audit', () =
     // CHANGED (english-conversion-tools/AC-18): the functional-ui.mjs row left the audit with the dead isFunctionalUiSpec
     // (english-conversion-expand D11), one file and two keywords fewer. AC text holds.
     // CHANGED (english-conversion-tools/AC-18): the R-id rename (docs/english-conversion.md) writes R-WORK-09 and
-    // R-LAYER-08 in the always-hard list of scripts/kit/schaduw.mjs, so its keywords `werk` and `laag` left the audit;
-    // `rol` stays with the prefix R-ROL-. Two keywords fewer. AC text holds.
+    // R-LAYER-08 in the always-hard list of scripts/kit/schaduw.mjs, so its keywords `work` and `laag` left the audit;
+    // `role` stays with the prefix R-ROL-. Two keywords fewer. AC text holds.
     // CHANGED (spec schaduwmodus-weg): shadow mode is removed, so the rows of scripts/kit/schaduw.mjs and
     // scripts/kit/meting-schaduw.mjs (13 keywords) and the keyword `schaduw` of rails/hooks/lib/meting.mjs,
     // rails/hooks/lib/rolhek.mjs and scripts/kit/meting.mjs left the audit. Two files and 16 keywords fewer. AC text holds.
@@ -248,10 +248,10 @@ describe('english-conversion-tools/AC-18: recall of the independent audit', () =
     // scripts/kit/draai-proef.mjs (`onderhoud`) left the audit. One file and 1 keyword fewer. AC text holds.
     // CHANGED (roadmap-removed, ADR 0134): the roadmap gate is removed, so the rows of scripts/kit/check-roadmap.mjs (11
     // keywords) and scripts/kit/roadmap-herijking.mjs (6 keywords) left the audit, and with the reader of the roadmap
-    // items the keywords `doorlopend`, `fase`, `nu`, `stuk`, `uit` and `volgende` of scripts/kit/feiten-tekst.mjs. Two
+    // items the keywords `doorlopend`, `fase`, `now`, `piece`, `out` and `next` of scripts/kit/feiten-tekst.mjs. Two
     // files and 23 keywords fewer. AC text holds.
     // CHANGED (old-app-route-removed, ADR 0133): koppel and repo-instellingen are removed, so the keywords
-    // `beschrijving`, `controleer`, `instellingen` and `koppel` of scripts/kit/nieuwe-app.mjs left the audit. Four
+    // `beschrijving`, `check`, `settings` and `koppel` of scripts/kit/nieuwe-app.mjs left the audit. Four
     // keywords fewer. AC text holds.
     // CHANGED (old-app-route-removed, ADR 0133): template:status and app:init are removed, so the rows of
     // scripts/kit/template-status.mjs (4 keywords) and scripts/kit/app-init.mjs (5 keywords) left the audit. Two files and

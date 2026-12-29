@@ -4,7 +4,7 @@ import { z } from 'zod';
 import { CHECK, runNode, git, ROOT, type Result, type Worktree } from './proef-fixture';
 
 // Fixtures for the trial of check:new-resource in the assembled starter (not a test itself), next to proef-fixture.ts.
-// `maakBron` here makes a small git repo with `.kit/starter.json` and `starter/`, so that it assembles.
+// `makeSource` here makes a small git repo with `.kit/starter.json` and `starter/`, so that it assembles.
 export interface SourceOptions {
   /** The scripts of `starter/package.json`, so those of the assembled copy. */
   scripts?: Record<string, string>;

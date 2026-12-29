@@ -9,7 +9,7 @@ import { errorExcerpt } from '../../scripts/kit/pr-log.mjs';
 import * as prMerge from '../../scripts/kit/pr-merge.mjs';
 
 // Follow-up of PR #1221: github-evidence.mjs is the one home of the job-log normalisation (`logLines`) and of
-// `ZONDER_BIN` (PATH without node_modules/.bin), and its own `gh` reads (`github()`, `jobLog()`) use that PATH.
+// `WITHOUT_BIN` (PATH without node_modules/.bin), and its own `gh` reads (`github()`, `jobLog()`) use that PATH.
 const EVIDENCE = path.resolve(import.meta.dirname, '../../scripts/kit/github-evidence.mjs');
 const REPOSITORY = 'example/template';
 const ROOTS: string[] = [];

@@ -30,7 +30,7 @@ async function messages(files: Record<string, string>): Promise<Message[]> {
   return (await docsViolations(repo(files))).map(({ key, message }) => ({ key, message }));
 }
 
-/** The reports that `files` has on top of those of `basis`. */
+/** The reports that `files` has on top of those of `base`. */
 async function added(base: Record<string, string>, files: Record<string, string>): Promise<Message[]> {
   const before = new Set((await messages(base)).map(({ key }) => key));
   return (await messages({ ...base, ...files })).filter(({ key }) => !before.has(key));
@@ -170,7 +170,7 @@ describe('compacte-kennisbasis-rails/AC-5: a spec under docs/template/specs/ fal
     ].join('\n');
   const SPEC = 'docs/template/specs/mijn-spec.md';
 
-  // ADR 0104: rule 6 is a ratchet against the merge base (`docsKrimp`); an approved spec whose test disappears is red.
+  // ADR 0104: rule 6 is a ratchet against the merge base (`docsShrink`); an approved spec whose test disappears is red.
   test('compacte-kennisbasis-rails/AC-5 a built spec that loses its test for AC-1: docs:ac:mijn-spec:AC-1', async () => {
     const test = 'test/rails/mijn.test.ts';
     const root = repo({ [SPEC]: spec('goedgekeurd'), [test]: "test('mijn/AC-1: something', () => {});\n" });

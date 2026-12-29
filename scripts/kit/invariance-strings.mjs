@@ -3,7 +3,7 @@
 // the values of a `.json` file, the quoted literals of a `.sql` file and the quoted values, `echo`/`printf` arguments and
 // here-document bodies of a `#` file (scripts/kit/invariance-literals.mjs); everything else stays. Per changed literal:
 //   string references       the B1 buckets (AC ids, R-ids, ADR numbers, paths, URLs, code spans, numbers) and the
-//                           `spec <namespace>` and `deel`/`part <x>` references (`deel X` read as `part X`)
+//                           `spec <namespace>` and `part`/`part <x>` references (`deel X` read as `part X`)
 //   placeholder changed     `${…}`, `%s %d %o %j`, `{name}` and `$1`, equal in order
 //   symbol or prefix changed  `✓ ✗ → ⚠` as a multiset, and a leading `rolhek:` or `<package.json script>:` byte-equal
 import { existsSync, readFileSync } from 'node:fs';

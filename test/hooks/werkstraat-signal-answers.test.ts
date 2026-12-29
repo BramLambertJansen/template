@@ -217,7 +217,7 @@ describe('signal-answers/AC-6: no package of the head', () => {
 });
 
 describe('signal-answers/AC-7: one metrics line per reviewer stop', () => {
-  // `a` is the agent type of every metrics line (basisVelden); the answered count is `ans`.
+  // `a` is the agent type of every metrics line (baseFields); the answered count is `ans`.
   const NUMBERS = ['a', 'ans', 'b', 'e', 'n', 'o', 'p', 's', 't'];
 
   test('signal-answers/AC-7: a blocked stop is recorded once with the counts, numbers only', () => {

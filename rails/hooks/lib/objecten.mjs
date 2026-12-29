@@ -20,7 +20,7 @@ function checked(root, kind, oid) {
   return data;
 }
 
-/** The entry `naam` in a checked tree. @param {string} root @param {string} oid @param {string} name */
+/** The entry `name` in a checked tree. @param {string} root @param {string} oid @param {string} name */
 function entry(root, oid, name) {
   const data = checked(root, 'tree', oid);
   const width = oid.length / 2;
@@ -36,7 +36,7 @@ function entry(root, oid, name) {
 }
 
 /**
- * The content of `pad` in commit `sha`, only if commit, trees and blob match their oid; otherwise, or if the path is not a
+ * The content of `path` in commit `sha`, only if commit, trees and blob match their oid; otherwise, or if the path is not a
  * regular file, null.
  * @param {string} root @param {string} sha @param {string} path
  */
@@ -59,7 +59,7 @@ export function trustedText(root, sha, path) {
 }
 
 /**
- * Like `vertrouwdeTekst`, but with absence (spec app-padtabel): `{ afwezig: true }` only if a verified tree on the path
+ * Like `trustedText`, but with absence (spec app-padtabel): `{ afwezig: true }` only if a verified tree on the path
  * does not hold the name, the text for a verified regular blob; throws on a hash error, another mode (symlink, submodule,
  * tree) or an unreadable commit or tree. That way a forged object cannot fake absence.
  * @param {string} root @param {string} sha @param {string} path @returns {string | { absent: true }}

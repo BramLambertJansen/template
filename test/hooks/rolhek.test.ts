@@ -32,11 +32,11 @@ function ctx(branch = 'feat/x') {
 type Verdict = 'allow' | 'ask' | 'deny' | 'context';
 
 // cloud-netwerkvorm (OV-5, R-TEST-02): a push form outside `git push origin HEAD` is refused, as `excludedCommands`
-// applies locally too. So the tests below that check a push form get the real patterns in their ctx (`ctx.netwerkvormen`).
+// applies locally too. So the tests below that check a push form get the real patterns in their ctx (`ctx.networkForms`).
 const NETWORK_FORMS = realNetworkForms();
 
 function verdictWithNetworkForms(payload: unknown, branch?: string): Verdict {
-  // A variable, not a literal: the field `netwerkvormen` enters the type `Ctx` only with the build.
+  // A variable, not a literal: the field `networkForms` enters the type `Ctx` only with the build.
   const withPatterns = { ...ctx(branch), networkForms: [...NETWORK_FORMS] };
   const decision = decide(payload, withPatterns);
   if (decision.deny.length > 0) return 'deny';

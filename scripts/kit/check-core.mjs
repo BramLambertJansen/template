@@ -14,7 +14,7 @@ import { appendFileSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { dutchGates, templateFromGates } from '../../rails/hooks/lib/padtabel.mjs';
 
-/** @typedef {{ path: string, name: string }} Zone `naam` is in the message about an older version. */
+/** @typedef {{ path: string, name: string }} Zone `name` is in the message about an older version. */
 /** @type {readonly Zone[]} */
 const ZONES = [
   { path: 'src/core', name: 'core' },

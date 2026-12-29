@@ -283,8 +283,8 @@ function realPath(filePath) {
 /** @typedef {{ status: number, headers: Record<string, string> }} Step */
 
 /**
- * Follows a redirect chain under its own control: `haal` fetches one step without following a redirect. A target that
- * `verzoekToegestaan` refuses is not fetched but logged; after 20 steps it stops (permitted: false) and the target
+ * Follows a redirect chain under its own control: `fetch` fetches one step without following a redirect. A target that
+ * `requestPermitted` refuses is not fetched but logged; after 20 steps it stops (permitted: false) and the target
  * no longer fetched is under `geblokkeerd`. `url` is the step that gave the final response.
  * @template {Step} T
  * @param {string} source
@@ -306,7 +306,7 @@ export async function followRedirects(source, url, fetch) {
 }
 
 /**
- * The URL where the page really is: the redirect chain from the source, under its own control. `laadBron` navigates
+ * The URL where the page really is: the redirect chain from the source, under its own control. `loadSource` navigates
  * there directly, so that relative URLs resolve against the right directory. A 3xx to the browser cannot work: a followed
  * redirect does not pass the route. When the chain leaves the origin or hits the limit, or the page answers with an error
  * status, an error (exit code 1): otherwise the error page would be measured as the design.
@@ -377,7 +377,7 @@ async function route(context, source, { js, blocked }) {
 /**
  * Loads the source in an existing page. JavaScript and service workers are context options (`javaScriptEnabled`,
  * `serviceWorkers: 'block'`); without `js` script files are aborted too. Every aborted request is in
- * `geblokkeerd`. That list is live: read it only after `meetPagina`, because another width can trigger new requests.
+ * `geblokkeerd`. That list is live: read it only after `measurePage`, because another width can trigger new requests.
  * @param {import('@playwright/test').Page} page
  * @param {string} source absolute path to an .html file or an https URL
  * @param {{ js: boolean }} options

@@ -9,7 +9,7 @@ import { docsShrink } from '../../scripts/kit/check-docs.mjs';
 
 // check-docs rule 6 (ADR 0104, spec gebouwd-zonder-nummer): AC coverage. An AC is built if a test file (`*.test.*`,
 // `*.spec.*`, `db/tests/**`, `e2e/**`, `test/**`) names `<specnaam>/AC-n` or `<namespace>/AC-n` as a whole word. The
-// check is a ratchet against the merge base with origin/main in `docsKrimp`: an AC that was built on the base and no
+// check is a ratchet against the merge base with origin/main in `docsShrink`: an AC that was built on the base and no
 // longer is, is red (key `docs:ac:<spec>:<AC-n>`). A bare `AC-n`, even with the spec name or namespace in the same file
 // or on the same line, does not cover. Spec name `mijn-spec`, namespace `mijn`: different on purpose.
 // Each case: the base (origin/main) has the spec `goedgekeurd` with a test that names `mijn/AC-1`; the worktree
@@ -63,7 +63,7 @@ const SPEC = 'docs/specs/mijn-spec.md';
 const BASE_TEST = 'test/basis.test.ts';
 const COVERS = "test('mijn/AC-1: does something', () => {});\n";
 
-/** Base: spec and a covering test on origin/main; head: `head` in the worktree, tracked. Returns the docsKrimp keys. */
+/** Base: spec and a covering test on origin/main; head: `head` in the worktree, tracked. Returns the docsShrink keys. */
 async function shrinkKeys(status: string, head: Record<string, string | null>): Promise<string[]> {
   const root = mkdtempSync(path.join(tmpdir(), 'check-docs-ac-'));
   dirs.push(root);

@@ -14,7 +14,7 @@ import { COMMENT_ROWS } from './shell-commentaar-rijen.ts';
 // start as a command name is the observation. Every observed name must also be the first word of a segment of
 // `parseCommands`; the reader may see more than bash, never less.
 
-/** A row of the corpus. `bashZiet`: the names bash surely observes (for an attack row the dangerous name); never empty. */
+/** A row of the corpus. `bashSees`: the names bash surely observes (for an attack row the dangerous name); never empty. */
 interface Row {
   readonly name: string;
   readonly text: string;
@@ -24,7 +24,7 @@ interface Row {
 const firstString = (command: string): string => command.split(' ')[0] ?? '';
 
 // The rows of AC-4 that bash runs (see `shell-commentaar-rijen.ts` for the row bash refuses as a syntax error) and every
-// base row from `rolhek-aanvalscorpus.ts` with its first word as `bashZiet`.
+// base row from `rolhek-aanvalscorpus.ts` with its first word as `bashSees`.
 const ROWS: readonly Row[] = [
   ...COMMENT_ROWS.map((row) => ({
     name: `comment: ${row.name}`,
@@ -63,7 +63,7 @@ function readerNames(text: string): ReadonlySet<string> {
 }
 
 /**
- * Invalid: an empty `bashZiet`, or bash does not observe a name from `bashZiet` (syntax error, refused redirect, early abort).
+ * Invalid: an empty `bashSees`, or bash does not observe a name from `bashSees` (syntax error, refused redirect, early abort).
  * Red: bash observes a name that the reader does not have as a first word. Otherwise green.
  */
 function judge(row: Row, observed: ReadonlySet<string>, reader: ReadonlySet<string>): Verdict {

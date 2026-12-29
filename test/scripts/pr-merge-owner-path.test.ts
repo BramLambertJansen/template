@@ -150,7 +150,7 @@ describe('agent-samenvoegen/AC-18: an owner path next to another refusal', () =>
   });
 });
 
-// The table "What refuses and what lands" of the spec, on `landRedenen` with the path table of this repository: the
+// The table "What refuses and what lands" of the spec, on `landReasons` with the path table of this repository: the
 // fixture `nieuw()` protects fewer paths.
 const readJson = (file: string): unknown =>
   JSON.parse(readFileSync(path.join(import.meta.dirname, '../..', file), 'utf8'));

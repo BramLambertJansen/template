@@ -51,7 +51,7 @@ export function recipeRows(text) {
 }
 
 /**
- * The facts section: per row the cell of the current runtime, with `alle` both columns.
+ * The facts section: per row the cell of the current runtime, with `all` both columns.
  * @param {string | null} text @param {{ cloud: boolean, all: boolean }} options @returns {Section}
  */
 export function recipesSection(text, { cloud, all }) {

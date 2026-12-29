@@ -96,7 +96,7 @@ describe.each(EXISTING)('existing test file $naam: developer stays locked', ({ c
   });
 });
 
-// Spec rolhek-leerpunten/AC-10 (#960): with `bestaand` 'zonder-origin' the refusal points to `git fetch origin`.
+// Spec rolhek-leerpunten/AC-10 (#960): with `existing` 'zonder-origin' the refusal points to `git fetch origin`.
 describe('rolhek-leerpunten/AC-10 the refusal without origin names git fetch origin', () => {
   const FETCH_TEXT =
     '; (origin/main and the anchor unreadable, so every test file counts as existing: run git fetch origin) (spec rolhek-leerpunten/AC-10)';
@@ -136,7 +136,7 @@ describe('rolhek-leerpunten/AC-10 the refusal without origin names git fetch ori
 });
 
 describe('ctx without bestaand, and fixtures', () => {
-  test('a ctx without `bestaand` keeps every test file on disk locked (fails closed)', () => {
+  test('a ctx without `existing` keeps every test file on disk locked (fails closed)', () => {
     const d = decide(edit('developer'), {
       root: ROOT,
       cwd: ROOT,

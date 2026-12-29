@@ -23,7 +23,7 @@ import { GIT_ENV } from '../support/git-env.ts';
 
 // bijhalen (docs/template/specs/bijhalen.md): `main` puts a merge with origin/main in the index and MERGE_HEAD, `volg <ref>`
 // moves the branch with a fast-forward to a successor and `terug` aborts that merge, without writing protected paths.
-// AC-1 to AC-3 test the pure functions with an injected `schrijfbaar` and `io`; AC-4 to AC-12 run the script as a
+// AC-1 to AC-3 test the pure functions with an injected `writable` and `io`; AC-4 to AC-12 run the script as a
 // subprocess in a real git fixture (local ref refs/remotes/origin/main, without signing or hooks). In the fixture the
 // protected paths are writable, so the tests check that the script does not touch them. The module is loaded
 // dynamically, so a missing export is a failing assertion and not an import error.
@@ -166,7 +166,7 @@ describe('bijhalen: applyToWorktree', () => {
     executable,
   });
 
-  // In-memory io; `faalOp` is the path for which schrijf throws an error (without changing anything).
+  // In-memory io; `failAt` is the path for which schrijf throws an error (without changing anything).
   function memory(start: Record<string, State>, failAt: string | null) {
     const shop = new Map(Object.entries(start));
     const io = {

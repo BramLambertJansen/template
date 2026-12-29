@@ -13,7 +13,7 @@ import { measurements } from '../../scripts/kit/leespad.mjs';
 // value made too loose by hand are red. Two kinds of tests: `docsViolations` on a fixture (what is added) and the real
 // `scripts/kit/ratchet.mjs` on a fixture with its own baseline (so the baseline format is not pinned).
 // ADR 0065 (spec leesbudget): only AGENTS.md and CLAUDE.md keep a hard limit. The cases for framework, spec and ADR
-// have become report cases: no violation and no baseline entry, but a measurement in `pnpm leespad` (`metingen`).
+// have become report cases: no violation and no baseline entry, but a measurement in `pnpm leespad` (`measurements`).
 // The strictness of the ratchet in two directions still applies to AGENTS.md.
 const RATCHET = path.resolve('scripts/kit/ratchet.mjs');
 const directories: string[] = [];
@@ -43,7 +43,7 @@ function repo(files: Record<string, string>): string {
   return root;
 }
 
-/** A text of exactly `bytes` bytes (ASCII) in `regels` lines, each ended by a line break. */
+/** A text of exactly `bytes` bytes (ASCII) in `lines` lines, each ended by a line break. */
 function text(bytes: number, lines = 1): string {
   const per = Math.floor(bytes / lines);
   const rest = bytes - per * lines;
@@ -154,7 +154,7 @@ describe('compacte-kennisbasis-rails/AC-9: the ratchet is strict in two directio
   const OVER = text(40 * KB + 500);
   const AGENTS_OVER = text(9 * KB + 500, 50);
 
-  /** A repo with `file` at `inhoud`, and a baseline that knows exactly what is then violated. */
+  /** A repo with `file` at `content`, and a baseline that knows exactly what is then violated. */
   function withBaseline(file = 'docs/framework.md', content = OVER): string {
     const root = repo({ [file]: content });
     const update = ratchet(root, '--update');

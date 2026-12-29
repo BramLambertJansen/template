@@ -53,7 +53,7 @@ describe('unknown subagent: strictest role', () => {
 });
 
 // rolhek-lezen/AC-20: the loosening of AC-11 to AC-16 applies to the reviewer and so to every unknown subagent;
-// AC-18: also the safety net on gh text in a read command. Without `ctx.gevolgd`/`ctx.werkmappen` only forms
+// AC-18: also the safety net on gh text in a read command. Without `ctx.followed`/`ctx.worktrees` only forms
 // without a file path here.
 function bash(command: string, agent: string) {
   return { tool_name: 'Bash', tool_input: { command }, agent_type: agent };

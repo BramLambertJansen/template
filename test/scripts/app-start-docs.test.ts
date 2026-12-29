@@ -7,7 +7,7 @@ const document = readFileSync(new URL('../../docs/nieuwe-app.md', import.meta.ur
 const portsSection = document.split('### 7.1 Ports and `.env.local`')[1]?.split('### 7.2')[0] ?? '';
 
 // Since spec nieuwe-app-script (AC-15) the setup script does the port check and no longer a grep in the playbook: the
-// playbook refers to `poorten`, and the script guards database, mail (two ports), API and web.
+// playbook refers to `ports`, and the script guards database, mail (two ports), API and web.
 test('the port preflight checks database, mail, API and web before a second app starts', () => {
   // CHANGED (plan §9 candidate 14): the playbook follows the starter; the app does not hold the script.
   expect(portsSection).toContain('~/setup/nieuwe-app.mjs poorten');

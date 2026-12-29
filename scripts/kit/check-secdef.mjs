@@ -3,7 +3,7 @@
 // `create procedure` with `security definer`:
 //  1. has in the header `set search_path = ''` (or `to ''`), nothing else;
 //  2. has a schema name itself, and names in the body tables (after from, join, insert into, update, merge into,
-//     truncate, lock) and functions (`naam(`) only with a schema (`public.x`, `pg_catalog.y`). SQL syntax such as
+//     truncate, lock) and functions (`name(`) only with a schema (`public.x`, `pg_catalog.y`). SQL syntax such as
 //     `exists (`, `coalesce(` and type modifiers such as `numeric(` do not count; names from an own `with` neither;
 //  3. is owned by `app_definer` at the end of the migration in which it is created or changed
 //     (`alter function … owner to app_definer`). `create or replace` keeps the owner of the previous version, like
@@ -362,7 +362,7 @@ function processDrop(text, functions) {
 }
 
 /**
- * Processes one statement: definitions, owners and drops in `functies`; returns errors in the definition.
+ * Processes one statement: definitions, owners and drops in `functions`; returns errors in the definition.
  * @param {Statement} statement
  * @param {Map<string, SqlFunction>} functions
  * @returns {{ name: string | null, errors: string[] }}

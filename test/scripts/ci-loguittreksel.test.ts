@@ -13,7 +13,7 @@ import {
 // Spec ci-log (ADR 0102): the pure parts of `pnpm pr:log <nummer>`, without network.
 
 const stamp = (n: number): string => `2026-11-21T10:48:${String(n % 60).padStart(2, '0')}.0000000Z `;
-/** A log of `aantal` lines `regel <i>`, with timestamps; at the indexes from `fouten` a `##[error]` line. */
+/** A log of `count` lines `regel <i>`, with timestamps; at the indexes from `errors` a `##[error]` line. */
 function log(count: number, errors: readonly number[]): string {
   const lines = Array.from({ length: count }, (_, i) =>
     errors.includes(i) ? `${stamp(i)}##[error]error ${String(i)}` : `${stamp(i)}line ${String(i)}`,

@@ -1,6 +1,6 @@
 // Quality trend over the last twenty merged PRs (ADR 0065 point 4, leesbudget/AC-7): `pnpm meting --trend`.
 // Per measure the average over the newest ten against the ten before; only a real step is "let op: <maat> steeg"
-// (`echteStap`, ADR 0070 point 2, meting-stuurt/AC-2). Measures:
+// (`realStep`, ADR 0070 point 2, meting-stuurt/AC-2). Measures:
 // CI red (the runs of the head branch from the opening of the PR to its merge, via `gh api`, conclusion failure) and
 // review rounds (local metrics data; without data "onbekend", never 0). A gh error gives "onbekend" for that PR. The PR list comes via REST
 // (`gh api .../pulls?state=closed`), so it also works in cloud sessions.

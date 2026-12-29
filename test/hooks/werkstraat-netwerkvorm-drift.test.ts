@@ -12,7 +12,7 @@ interface NetworkDeps {
   readonly local: readonly string[] | undefined;
 }
 
-/** Fake deps as in test/hooks/werkstraat.test.ts; `netwerkvormen` is new and left out when it is `undefined`. */
+/** Fake deps as in test/hooks/werkstraat.test.ts; `networkForms` is new and left out when it is `undefined`. */
 function output(networkForms?: NetworkDeps): string {
   const base = {
     run: () => ({ code: 0, output: 'feat/x' }),

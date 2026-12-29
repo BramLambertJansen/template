@@ -7,7 +7,7 @@ import { coreErrors } from '../../scripts/kit/check-core.mjs';
 
 // templateregime/AC-8 (docs/specs/templateregime.md, ADR 0089): check-core guards `src/core` and `docs/template` each
 // as a zone. An app PR that changes `docs/template/` outside a trusted template merge fails with the zone in the
-// message. The entry point stays `coreFouten(root, refs)`. The cases for `src/core` are in check-core.test.ts; here the
+// message. The entry point stays `coreErrors(root, refs)`. The cases for `src/core` are in check-core.test.ts; here the
 // same cases for `docs/template` and the combination of both zones. Set up like check-core.test.ts: `tmpl` plays
 // template/main, `main` the main of the app, `werk` the PR.
 const REFS = { base: 'main', head: 'werk', template: 'tmpl' };

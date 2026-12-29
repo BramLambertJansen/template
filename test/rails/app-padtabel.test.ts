@@ -15,7 +15,7 @@ const RAW = fresh();
 const real = (): Record<string, unknown> =>
   object(JSON.parse(readFileSync(path.join(REPO, '.claude/gates.json'), 'utf8')));
 
-/** A complete row in the result of `samengevoegd`. */
+/** A complete row in the result of `combined`. */
 const row = (together: Record<string, unknown>, glob: string): unknown => pathsOf(together)[glob];
 
 describe('app-padtabel/AC-1 merging without and with an app row', () => {

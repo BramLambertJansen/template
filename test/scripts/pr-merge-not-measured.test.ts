@@ -118,7 +118,7 @@ describe('signal-answers/AC-16: signalReasons and docsOnly', () => {
   );
 });
 
-// AC-17: a fake API per endpoint; pages of 100 as `alle` in pr-merge.mjs asks them.
+// AC-17: a fake API per endpoint; pages of 100 as `all` in pr-merge.mjs asks them.
 type World = Record<string, unknown>;
 type File = Record<string, unknown>;
 const file = (filename: string, extra: File = {}): File => ({ filename, status: 'modified', ...extra });

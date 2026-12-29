@@ -43,7 +43,7 @@ Two layers: an earlier, compound command that also read `.env` was already refus
   `./.env.example` it was hidden and `git status` showed it as changed. macOS was not tried. To repeat in a new session after landing.
 - **Stand-in files** (measured 6 November 2026, Claude Code 2.1.318): in the sandbox the measured shielded paths were
   a read-only binding of `/dev/null` (character device 1,3 owned by `nobody`, `rdev` 259); outside the sandbox none of the then
-  seventeen paths of `SANDBOX_LEEG` existed. AC-11 also covers the form of an empty file, which was not seen in the measurement of AC-11 (f).
+  seventeen paths of `SANDBOX_EMPTY` existed. AC-11 also covers the form of an empty file, which was not seen in the measurement of AC-11 (f).
   `.env` and `.env.local` were added later (AC-12, lesson #642) and were not measured outside the sandbox
   in that measurement. `pnpm pr:verify` does not count them as a change of the worktree (ADR 0084, ADR 0091).
 - **No nested cage** (measured 2026-11-11, main session): inside the sandbox the cage (`scripts/kit/kooi.mjs`, ADR 0072)

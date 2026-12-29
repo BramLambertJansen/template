@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import { judge, runCheck, readIssue, readPr, report } from '../../scripts/kit/dependency-achterstand.mjs';
 
-// Spec dependency-achterstand: the assessment is pure over PRs, issues and `nu`; the API layer gets a fake fetch.
+// Spec dependency-achterstand: the assessment is pure over PRs, issues and `now`; the API layer gets a fake fetch.
 const REPO = 'owner/template';
 const NOW = Date.parse('2026-11-24T06:23:00Z');
 const DAY = 86_400_000;

@@ -4,7 +4,7 @@
 // A shared agent keeps the call in its last section: then the line "- Facts:" counts for the step (shared-agents/AC-12).
 // `hoofdstuk <n>` and a bare call do not count (leespad.mjs counts the rulebook itself). The sections of all calls
 // together count once; one `--alle` applies to the whole. `specs`, `adr` and `fase` come from the reader (worktree or
-// base), the sections from code and the line `volgende` of `adr` always from the worktree, so they drop out of the
+// base), the sections from code and the line `next` of `adr` always from the worktree, so they drop out of the
 // difference with the base.
 // Tested in test/rails/meting-stuurt-leespad.test.ts.
 import { Buffer } from 'node:buffer';

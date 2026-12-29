@@ -24,7 +24,7 @@ import { realNetworkForms } from './netwerkvormen-kit.ts';
 //   amendLast(decision, text)                      appends `; <text>` to the last deny reason, the id stays
 //   ruleIdsOf(decision)                            one id per `decision.deny` entry, in order (side table)
 // `mergeRefusals` is tested for the deny list only; ask and context are moved by the same call in the tree walk but
-// carry no id. The text appended by `amendLast` is `'; ' + text` (as `OVERNAME_ROUTE` at rolhek.mjs:163 does today).
+// carry no id. The text appended by `amendLast` is `'; ' + text` (as `TAKEOVER_ROUTE` at rolhek.mjs:163 does today).
 
 const root = process.cwd();
 const config = loadConfig(readFileSync(path.resolve(import.meta.dirname, '../../.claude/gates.json'), 'utf8'));
@@ -657,7 +657,7 @@ describe('refusal-rule-id/AC-4 the role gate records one Refusal line per deny r
   });
 
   test('refusal-rule-id/AC-4 without a storage directory nothing is written', () => {
-    // Outside a git repo and without METING_DIR there is no storage directory (`opslagmap` gives null).
+    // Outside a git repo and without METING_DIR there is no storage directory (`storageDir` gives null).
     const cwd = tmp('refusal-norepo-');
     const result = runGate({ ...bashPayload('git push origin main'), cwd }, undefined);
     expect(result.stderr).not.toBe('');
@@ -667,7 +667,7 @@ describe('refusal-rule-id/AC-4 the role gate records one Refusal line per deny r
 });
 
 function wrongRepo(): string {
-  // A temporary git repo without `.claude/gates.json`: `rolhekContext` throws (the role gate fails closed).
+  // A temporary git repo without `.claude/gates.json`: `roleGateContext` throws (the role gate fails closed).
   const dir = tmp('refusal-nogates-');
   for (const args of [
     ['init', '-q'],

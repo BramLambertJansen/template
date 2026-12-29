@@ -97,7 +97,7 @@ class Lexer {
     else this.char(c);
   }
 
-  /** Skips up to and including `einde` (comment). @param {string} end @param {number} start */
+  /** Skips up to and including `end` (comment). @param {string} end @param {number} start */
   until(end, start) {
     const foundAt = this.source.indexOf(end, this.i + start);
     this.i = foundAt === -1 ? this.source.length : foundAt + end.length;
@@ -289,7 +289,7 @@ function skips(root, switches) {
   const out = switches
     .slice(0, call === -1 ? 0 : call)
     .some((s) => s.kind === 'eigenschap' && SKIP_SUITE.has(s.name));
-  // A `.skip`/`.todo`/`.fixme` in the same chain is already counted by eigenschapSkip: one skip per chain (`test.fails.skip(`).
+  // A `.skip`/`.todo`/`.fixme` in the same chain is already counted by propertySkip: one skip per chain (`test.fails.skip(`).
   const alreadyCounted = switches.some((s) => s.kind === 'eigenschap' && SKIP_EVERYWHERE.has(s.name));
   return out && !alreadyCounted ? 1 : 0;
 }
@@ -309,7 +309,7 @@ function propertySkip(tokens, index, paren) {
 }
 
 /**
- * `voorwaardelijk`: cases registered conditionally plus places with `test` as a value (spec voorwaardelijke-tests,
+ * `conditional`: cases registered conditionally plus places with `test` as a value (spec voorwaardelijke-tests,
  * `testvoorwaarde.mjs`). Every `${…}` and JSX list counts separately, without context from outside.
  * @param {string} source @param {string} path repo path; `.jsx`/`.tsx` switches JSX on
  * @returns {{ cases: number, skips: number, conditional: number }}

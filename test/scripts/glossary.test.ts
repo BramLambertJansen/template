@@ -21,7 +21,7 @@
 //     avoid term in an added line     `<file>:<line>: "<term>" is not the frozen translation of "<dutch>"; use "<english>"`
 //                                     <dutch> and <english> are the trimmed cells of the row, as written (backticks kept).
 //                                     Lines are the lines added by `git diff -M <basis>` (working tree against the
-//                                     comparison base of `vergelijkingsbasis`, new line numbers), in any file except
+//                                     comparison base of `comparisonBase`, new line numbers), in any file except
 //                                     docs/glossary.md; a renamed file keeps its unchanged lines. Inline code spans
 //                                     (CODESPAN of scripts/kit/markdown.mjs) are removed from the line first; a term
 //                                     matches as a whole word. One violation per term per line.

@@ -8,8 +8,8 @@ import { visibleLines } from './normen.mjs';
 
 /**
  * The text with every fenced code line (fence lines included) blanked, so line numbers stay. Fences follow CommonMark
- * through `HEK` and `sluitHek`: at most 3 spaces of indent, closed only by the same character at least as long. A fence
- * line indented 4 or more spaces is indented code and is blanked too, so `zichtbareRegels` never takes it for a fence.
+ * through `FENCE` and `closingFence`: at most 3 spaces of indent, closed only by the same character at least as long. A fence
+ * line indented 4 or more spaces is indented code and is blanked too, so `visibleLines` never takes it for a fence.
  * @param {string} text
  */
 function withoutFences(text) {
@@ -22,7 +22,7 @@ function withoutFences(text) {
         if (closingFence(line, open)) open = '';
         return '';
       }
-      // Inside an HTML comment a fence line is no fence; zichtbareRegels hides the comment itself.
+      // Inside an HTML comment a fence line is no fence; visibleLines hides the comment itself.
       if (comment || line.includes('<!--')) {
         const close = line.lastIndexOf('-->');
         comment = line.lastIndexOf('<!--') > close || (comment && close === -1);

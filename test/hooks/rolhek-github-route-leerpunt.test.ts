@@ -1,5 +1,5 @@
 // Spec issue-leerpunt AC-1 and AC-10 (ADR 0120), build PR c: the role gate on `pnpm issue:leerpunt`, on real git
-// repositories and worktrees. Black box: `decide` with the real `rolhekContext`; a stub context where only the form counts.
+// repositories and worktrees. Black box: `decide` with the real `roleGateContext`; a stub context where only the form counts.
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { afterEach, describe, expect, test, vi } from 'vitest';

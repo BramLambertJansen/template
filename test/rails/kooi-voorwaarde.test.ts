@@ -74,7 +74,7 @@ function isFunction(node: ts.Node): node is SqlFunction {
   return ts.isArrowFunction(node) || ts.isFunctionExpression(node) || ts.isFunctionDeclaration(node);
 }
 
-/** The call of which this function is the callback, if that call starts with `naam` (`test`, `it`, `describe`). */
+/** The call of which this function is the callback, if that call starts with `name` (`test`, `it`, `describe`). */
 function callbackOf(fn: SqlFunction, names: readonly string[]): ts.CallExpression | undefined {
   const parent = fn.parent;
   if (!ts.isCallExpression(parent) || !parent.arguments.some((argument) => argument === fn)) return undefined;
@@ -108,7 +108,7 @@ function describeCovered(testCall: ts.CallExpression): boolean {
 
 // Per place: the condition is before the place in an enclosing function (the test, or a helper function: form c), in
 // the call chain of the test (`test.skipIf(…)`: form b) or in a beforeEach of an enclosing describe. A place in a named
-// helper function is covered if every reference to that name elsewhere in the file is covered (also `.map(draai)`).
+// helper function is covered if every reference to that name elsewhere in the file is covered (also `.map(run)`).
 // Limits: names are compared per file, not per scope; depth of helper functions at most three; every enclosing
 // describe counts (the spec names the smallest); a skip in a nested closure before the place counts; a beforeEach at
 // the top level or `describe.skipIf(…)` does not count (false red, the safe side).

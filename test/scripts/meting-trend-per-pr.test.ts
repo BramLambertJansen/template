@@ -29,7 +29,7 @@ function twentyPrs(): MergedPr[] {
 }
 
 /**
- * A fake gh for `prsUitGh`: answers the PR list with `pulls`, and a runs call with the red runs of that branch (`runs`
+ * A fake gh for `prsFromGh`: answers the PR list with `pulls`, and a runs call with the red runs of that branch (`runs`
  * maps a branch to their creation times), filtered on `created=<from>..<to>` when the call has it, as GitHub does.
  */
 function trendFromGh(pulls: MergedPr[], runs: Record<string, string[]>) {

@@ -727,7 +727,7 @@ describe('gate-launchers/AC-32 `decide` answers within a second on very deep nes
 // ---------- AC-31: ordinary commands ----------
 
 /**
- * `verdicts`: one per role, in the order of `ROLLEN`. `ids`: the refusal ids of the main session, of each other writing
+ * `verdicts`: one per role, in the order of `ROLES`. `ids`: the refusal ids of the main session, of each other writing
  * role and of each reader (`READERS`), each id once and sorted: how often and in what order a rule speaks is no part of
  * the verdict. Both as measured on `main`. CHANGED (shared-agents/AC-13): the role docs is gone, so each row has one
  * verdict fewer.

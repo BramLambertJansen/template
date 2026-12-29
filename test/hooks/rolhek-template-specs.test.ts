@@ -23,7 +23,7 @@ const DIRS = [
   { name: 'template', spec: 'docs/template/specs', adr: 'docs/template/adr' },
 ] as const;
 
-// Changes as [van, naar, basis]: `basis` is the text on main and in the worktree.
+// Changes as [van, naar, basis]: `base` is the text on main and in the worktree.
 const SPEC_CONTENT: [string, string, string] = ['Existing kit.', 'Other kit.', spec('proposed')];
 const SPEC_APPROVE: [string, string, string] = ['status: proposed', 'status: approved', spec('proposed')];
 const ADR_REWRITE: [string, string, string] = ['The decision.', 'Another decision.', adr('accepted')];
@@ -33,7 +33,7 @@ const name = (role: string | undefined): string => role ?? 'main session';
 const as = (role: string | undefined) => (role === undefined ? {} : { agent_type: role });
 const perRole = ROLES.map((role) => [name(role), role] as const);
 
-/** A context in which `bestanden` are on main (the trusted base) and in the worktree. */
+/** A context in which `files` are on main (the trusted base) and in the worktree. */
 function ctx(files: Record<string, string>): Ctx {
   return {
     root: ROOT,
@@ -197,7 +197,7 @@ const agentOf = (role: string): string | undefined => (role === 'main session' ?
 const transitionMessage = (old: string, fresh: string): string =>
   `<path>: the transition from ${old} to ${fresh} with this content is allowed for no role (ADR 0046 point 6, ${ruleId('R-WORK-08')})`;
 
-/** A Write that replaces an existing file (`basis` on main and in the worktree) with `inhoud`. */
+/** A Write that replaces an existing file (`base` on main and in the worktree) with `content`. */
 const rewrite = (path: string, [content, base]: [string, string], role: string | undefined) =>
   verdictOf(
     { tool_name: 'Write', tool_input: { file_path: `${ROOT}/${path}`, content }, ...as(role) },

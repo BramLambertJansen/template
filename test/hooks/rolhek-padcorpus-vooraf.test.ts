@@ -6,8 +6,8 @@ import { PATH_CORPUS, type Row, type Outcome } from './rolhek-padcorpus.ts';
 
 // Spec rolhek-vooraf AC-1 (ADR 0071): every path decision of the role gate on a Bash command is in one corpus
 // (`rolhek-padcorpus.ts`). Beforehand: the check (`decide`, PreToolUse) still gives the recorded outcome. The check
-// afterwards (from the withdrawn shrink plan) was withdrawn with the effect check (ADR 0091); the fields `achteraf`,
-// `reden` and `alsVeranderd` of the corpus do not count here.
+// afterwards (from the withdrawn shrink plan) was withdrawn with the effect check (ADR 0091); the fields `afterwards`,
+// `reason` and `asChanged` of the corpus do not count here.
 const config = loadConfig(readFileSync(path.resolve(import.meta.dirname, '../../.claude/gates.json'), 'utf8'));
 const ROOT = '/repo';
 

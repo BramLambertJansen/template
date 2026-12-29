@@ -3,8 +3,8 @@ import { describe, expect, test } from 'vitest';
 import { MESSAGE_NO_BWRAP, MESSAGE_TRIAL } from '../../scripts/kit/kooi.mjs';
 
 // tests-naar-vermogen/AC-1: the trial of the cage gives, besides the message, a structured kind
-// (`goed`, `start-niet`, `schermt-niet-af`). `oordeelProef(r, binnenGeschreven)` is the new export with the same
-// input as `beoordeelProef`; it returns `{ soort, melding }`.
+// (`goed`, `start-niet`, `schermt-niet-af`). `verdictTrial(r, writtenInside)` is the new export with the same
+// input as `judgeTrial`; it returns `{ soort, melding }`.
 type Input = { error?: Error; stdout: string; stderr: string };
 type Verdict = { kind: string; message: string };
 type VerdictFn = (r: Input, writtenInside: boolean) => Verdict;

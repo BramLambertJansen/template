@@ -345,7 +345,7 @@ async function loadSide(sources: Sources, settings: string): Promise<{ corpora: 
  * The corpora (`BASES`, `PERMITTED`, `COMMENT_ROWS`, `PATH_CORPUS`, `HARD_CORE`, `ORDINARY`) on the base commit
  * and in the worktree `root`, both loaded the same way (AC-17): the non-test `.ts` files of `test/hooks/` in a temporary directory with the
  * `.claude/settings.json` of the worktree. The base files come from `git` (`ls-tree -r --name-only` on `test/hooks`,
- * then `show`). `causes` not empty is red. Without a base commit (`basis` and `fout` both `null`) `base` is empty.
+ * then `show`). `causes` not empty is red. Without a base commit (`baseRef` and `error` both `null`) `base` is empty.
  */
 export async function loadCorpora(
   root: string,

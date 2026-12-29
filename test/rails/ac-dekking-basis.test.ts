@@ -9,8 +9,8 @@ import { docsShrink, docsMessages, docsViolations } from '../../scripts/kit/chec
 // origin/main. AC-18 (an AC loses its test), AC-19 (new `status: gebouwd`), AC-21 (new marker), AC-26 (no merge
 // base), AC-29 (unreadable base) and AC-33 to AC-35 (built while still proposed). Each case is a temporary git repo
 // with `origin/main` on the base commit and then the worktree as head
-// (tracked, not committed). The violations are in the strict channel: `docsKrimp` (the ratchet run
-// `check-docs (krimp)`), and never in `docsViolations`, because only that one goes into `.kit/baseline.json` via
+// (tracked, not committed). The violations are in the strict channel: `docsShrink` (the ratchet run
+// `check-docs (shrink)`), and never in `docsViolations`, because only that one goes into `.kit/baseline.json` via
 // `pnpm ratchet:update`. The tests therefore run no ratchet process: they test both functions against the same repo.
 const dirs: string[] = [];
 beforeEach(() => {
@@ -82,7 +82,7 @@ interface Repo {
 
 const keysOf = (list: readonly { key: string }[]) => list.map((violation) => violation.key);
 
-/** A repo with `basis` as origin/main (except with `zonderBasis`) and then `head` in the worktree, tracked. */
+/** A repo with `base` as origin/main (except with `withoutBase`) and then `head` in the worktree, tracked. */
 async function repo(stand: Stand): Promise<Repo> {
   const dir = mkdtempSync(path.join(tmpdir(), 'ac-dekking-basis-'));
   dirs.push(dir);
@@ -113,7 +113,7 @@ async function red(r: Repo, key: string, message?: string) {
   expect(keysOf(await docsViolations(r.dir)), 'never in the baseline').not.toContain(key);
 }
 
-/** No key that matches `deel` in the strict channel. */
+/** No key that matches `part` in the strict channel. */
 async function green(r: Repo, part: (key: string) => boolean) {
   expect((await shrinkKeys(r)).filter(part)).toStrictEqual([]);
 }
@@ -581,7 +581,7 @@ describe('AC-29: a merge-base with an unreadable tree is red, no silent green wi
     expect(await shrinkKeys(r)).not.toContain(UNREADABLE_KEY);
   });
 
-  // Assumed contract: boomOpBasis does not throw, but sets `onleesbaar: true` on the returned tree (otherwise false).
+  // Assumed contract: treeAtBase does not throw, but sets `onleesbaar: true` on the returned tree (otherwise false).
   test('gebouwd-zonder-nummer/AC-29: treeAtBase reports an unreadable tree with onleesbaar: true, a readable one with false', async () => {
     const { treeAtBase } = await import('../../scripts/kit/ac-dekking.mjs');
     const readable = await repo({ base: BASE });

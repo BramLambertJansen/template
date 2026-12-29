@@ -11,7 +11,7 @@ const config = loadConfig(readFileSync('.claude/gates.json', 'utf8'));
 const networkForms = realNetworkForms();
 
 function exitCode(command: string, agent?: string): 0 | 2 {
-  // A variable, not a literal: the field `netwerkvormen` only enters the type `Ctx` with the build.
+  // A variable, not a literal: the field `networkForms` only enters the type `Ctx` with the build.
   const ctx = {
     root: ROOT,
     cwd: ROOT,

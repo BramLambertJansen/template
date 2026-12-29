@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { docsShrink, docsViolations } from '../../scripts/kit/check-docs.mjs';
 
 // Lesson #940, check-docs rule 20 through the real merge base: a temporary git repo with `origin/main` on the base
-// commit and then the worktree as head. The violation is in the strict channel (`docsKrimp`), never in `docsViolations`
+// commit and then the worktree as head. The violation is in the strict channel (`docsShrink`), never in `docsViolations`
 // (the baseline). The cases of the pure core are in test/rails/ac-tekst.test.ts.
 const dirs: string[] = [];
 beforeEach(() => {

@@ -2,7 +2,7 @@ import { describe, expect, test } from 'vitest';
 import { decideTransition, documentKind } from '../../rails/hooks/lib/document-state.mjs';
 
 // compacte-kennisbasis-rails PR 2 (docs/specs/compacte-kennisbasis-rails.md, ADR 0063 point 1 and 4, ADR 0053 point 2):
-// `documentKind` knows the archive and the template specs; `beslisOvergang` then gives `a4` on an archived ADR.
+// `documentKind` knows the archive and the template specs; `decideTransition` then gives `a4` on an archived ADR.
 const ARCHIVE = 'docs/adr/archief/0096-oud.md';
 
 const adr = (status: string, decision = 'Something.'): string =>

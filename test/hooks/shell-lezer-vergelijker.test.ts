@@ -38,7 +38,7 @@ function compareWords(old: Map<string, string[][]>, fresh: Map<string, string[][
 const SEPARATOR = '␟';
 const config = loadConfig(readFileSync(path.resolve(import.meta.dirname, '../../.claude/gates.json'), 'utf8'));
 
-// The fixed ctx from the spec's measurement table (the one of rolhek-pr-merge.test.ts), plus `netwerkvormen`.
+// The fixed ctx from the spec's measurement table (the one of rolhek-pr-merge.test.ts), plus `networkForms`.
 const ctx = {
   root: '/repo',
   cwd: '/repo',

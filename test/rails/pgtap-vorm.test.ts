@@ -4,12 +4,12 @@ import path from 'node:path';
 import { afterEach, expect, test, vi } from 'vitest';
 import { checks, strict } from '../../scripts/kit/ratchet.mjs';
 
-// proza-checks, pgTAP-vorm (R-TEST-05, docs/template/specs/proza-checks.md): the check `pgTapVormViolations(root)` in
+// proza-checks, pgTAP-vorm (R-TEST-05, docs/template/specs/proza-checks.md): the check `pgTapFormViolations(root)` in
 // scripts/kit/check-policies.mjs reads `<root>/db/tests/*.sql` and gives `{ key, message }` per file with a violation,
 // key `db/tests/<bestand>: <reden>`, reason `search_path`, `plan ontbreekt`, `plan na set local role` or `no_plan`.
 // Every fixture in fixtures/pgtap-vorm gets exactly the named reason (a new fixture without an expectation stands out).
 //
-// Import shape: the export does not exist yet. `pgTapVormViolations()` loads the module only in the test and validates
+// Import shape: the export does not exist yet. `pgTapFormViolations()` loads the module only in the test and validates
 // the result with type guards instead of casts; if the export is missing, every test fails on an assertion. The check
 // may be synchronous or asynchronous (like conflictMarkerViolations, which the ratchet wraps in Promise.resolve).
 const REPO = path.resolve(import.meta.dirname, '../..');
@@ -78,7 +78,7 @@ const EXPECTED: Record<string, string | null> = {
   'goed-dollar-tag-rol-in-blok.sql': null,
   'goed-dollar-tag-met-losse-dollars.sql': null,
   'goed-escape-string-met-commentaar-dollars.sql': null,
-  // The scanner itself (stapCode, stapQuote, stapDollar, stapBlok): every fixture has a `set local role` inside the
+  // The scanner itself (stepCode, stepQuote, stepDollar, stepBlock): every fixture has a `set local role` inside the
   // construct before the plan, which must not count; the rest is valid shape.
   'goed-blok-genest-meerregelig.sql': null,
   'goed-tekst-meerregelig-met-rol.sql': null,

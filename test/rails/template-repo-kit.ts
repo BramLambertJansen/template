@@ -42,7 +42,7 @@ export function realTemplateRepository(): string {
 
 /**
  * The real gates.json with `template` and/or `onderhoud` replaced; `undefined` removes the key. A key that is not in
- * `wijziging` stays as it is in the real gates.json.
+ * `change` stays as it is in the real gates.json.
  */
 export function gatesWith(change: { template?: unknown; onderhoud?: unknown }): string {
   const raw = object(JSON.parse(realGates()));

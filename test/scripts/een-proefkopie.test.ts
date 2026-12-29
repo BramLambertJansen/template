@@ -18,7 +18,7 @@ import { keptPath, CHECK, runNode, git, MODULE, newWorktree, remaining, ROOT, ty
 import { LOG_PROBE, makeSource, writeDriver, steps, type SourceOptions } from './trial-fixture';
 
 // check:new-resource as one trial copy (docs/template/specs/een-proefkopie.md, ADR 0073; the trial is the assembled
-// starter since docs/template/specs/old-app-route-removed.md). The real generator takes minutes; here `genereer` is a
+// starter since docs/template/specs/old-app-route-removed.md). The real generator takes minutes; here `generate` is a
 // step from the fixture that records itself and, per mode, writes a red file or fails.
 // Contract of scripts/kit/draai-proef.mjs for these tests:
 //   draaiProef(bron, scripts, { bewaar?, genereer }): Promise<number>

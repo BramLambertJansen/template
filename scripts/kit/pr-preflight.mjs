@@ -70,7 +70,7 @@ function changed(range) {
 
 /**
  * A spec file with its patch from the first hunk on, as GitHub gives it; without a hunk (binary, pure rename) there is no
- * `patch`, and `specStatusGeraakt` decides on `changes`. Other files need no patch.
+ * `patch`, and `specStatusTouched` decides on `changes`. Other files need no patch.
  * @param {string} range @param {Item} item @returns {Item}
  */
 function withPatch(range, item) {

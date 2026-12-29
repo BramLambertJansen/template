@@ -31,7 +31,7 @@ import { dutchRid, ridPrefixEntries } from './rename-map.mjs';
 // fields (gebouwd-zonder-nummer/AC-31, AC-32).
 const MARKER = new RegExp(`\\s*(?:${MARKERS.map(([nl]) => escape(nl)).join('|')})`, 'g');
 // The English markers are common words (decision D9): they read as a marker only directly after the closing backtick
-// of a literal, with spaces or one line break between, as `TOETS_MET_MERKTEKEN` reads them. Every literal is consumed
+// of a literal, with spaces or one line break between, as `CHECK_WITH_MARKER` reads them. Every literal is consumed
 // whole, so backticks pair from the left and `(new)` inside a literal such as `` `(new)` `` or in prose stays as it is.
 const ENGLISH_MARKER = new RegExp(
   `(\`[^\`\\n]*\`)(?:([ \\t]*(?:\\n[ \\t]*)?)(${MARKERS.map(([, en]) => escape(en)).join('|')}))?`,
@@ -81,7 +81,7 @@ export function dutchWords(text) {
 }
 
 /**
- * Whitespace becomes one space and the markers drop out (ac-toets/AC-2), after `nederlandseWoorden`, so an English copy
+ * Whitespace becomes one space and the markers drop out (ac-toets/AC-2), after `dutchWords`, so an English copy
  * does not count as changed (AC-12).
  * @param {string} text
  */
@@ -135,11 +135,11 @@ export function specViolations({ file, now, previous }, lapsed) {
 }
 
 /**
- * AC-7 and AC-8: an own AC that any test file names in the worktree (`gebouwdNu`) and that is new or changed against the
- * merge-base, was not named there or is newly built (both: not in `gebouwdToen`), has per `Toets:` path (except
- * `(vervallen)` or `(voorbeeld)`) no `(nieuw)`, and an existing file (`lees` does not return null) that names the id as a
- * whole word. Both sets come from `genoemd` of the AC coverage, not `gebouwd`: the AC need not count as built
- * (gebouwd-zonder-nummer/AC-31); `gebouwdToen` leaves out the ACs that this PR newly brings into `gebouwd`.
+ * AC-7 and AC-8: an own AC that any test file names in the worktree (`builtNow`) and that is new or changed against the
+ * merge-base, was not named there or is newly built (both: not in `builtThen`), has per `Toets:` path (except
+ * `(vervallen)` or `(voorbeeld)`) no `(nieuw)`, and an existing file (`read` does not return null) that names the id as a
+ * whole word. Both sets come from `named` of the AC coverage, not `gebouwd`: the AC need not count as built
+ * (gebouwd-zonder-nummer/AC-31); `builtThen` leaves out the ACs that this PR newly brings into `gebouwd`.
  * @param {{ file: string, now: string, previous: { file: string, text: string } | null }} spec
  * @param {{ builtNow: ReadonlySet<string>, builtThen: ReadonlySet<string>, read: (path: string) => string | null }} coverage
  * @returns {Violation[]}

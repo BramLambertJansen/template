@@ -87,7 +87,7 @@ const ADR_CONTENT = (status: string): string => `# 0095 — Demo\n\nStatus: ${st
 const LAPSED_AC = '- **demo/AC-2** — Vervallen door ADR 0095 (reden). Was: Gegeven meer, dan meer.';
 
 /**
- * `levend` of the spec in `spec`; the AC coverage comes from `dekkingVanSpec` (ADR 0104), no longer from a finding of
+ * `living` of the spec in `spec`; the AC coverage comes from `coverageOfSpec` (ADR 0104), no longer from a finding of
  * check:docs.
  */
 function living(spec: string, lines: string[], adrs: Record<string, string>): string[] {
@@ -207,7 +207,7 @@ describe('gebouwd-zonder-nummer/AC-8: a follow-up build with an unchanged status
   );
 });
 
-// --- AC-9: beslisOvergang ---------------------------------------------------------------------------------------------------------
+// --- AC-9: decideTransition ---------------------------------------------------------------------------------------------------------
 
 describe('gebouwd-zonder-nummer/AC-9: decideTransition for a spec that stays gebouwd', () => {
   const NEW = '- **demo/AC-3** — Given new, then new.';

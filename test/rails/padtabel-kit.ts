@@ -101,7 +101,7 @@ export function fresh(paden: Record<string, unknown> = newPaths()): Record<strin
   };
 }
 
-/** The derived gates and altijdVragen of `nieuwePaden()`, with the jsonGates key `package.json` not as a gate. */
+/** The derived gates and altijdVragen of `newPaths()`, with the jsonGates key `package.json` not as a gate. */
 export const NEW_GATES = [
   'src/core/**',
   'docs/adr/**',
@@ -114,8 +114,8 @@ export const NEW_ALWAYS_ASK = [...FLOOR];
 
 type RepoOptions = { gatesText: string; codeowners?: string[]; ask?: string[] };
 
-// CHANGED (templateregime, ADR 0089 point 3): CODEOWNERS equals `codeownersTekst(gates, eigenaar)` and no longer the
-// gates plus jsonGates; without `codeowners` the kit makes that text from `gatesTekst`. A gates.json that gives no
+// CHANGED (templateregime, ADR 0089 point 3): CODEOWNERS equals `codeownersText(gates, eigenaar)` and no longer the
+// gates plus jsonGates; without `codeowners` the kit makes that text from `gatesText`. A gates.json that gives no
 // derivation (the old shape, an unreadable `paden`) keeps the old list: check-docs then skips the CODEOWNERS check.
 function codeownersOf(gatesText: string): string {
   try {
@@ -147,7 +147,7 @@ export function repo({ gatesText, codeowners, ask }: RepoOptions): string {
   return root;
 }
 
-/** A path that a glob covers, like `voorbeeldPad` in scripts/kit/check-docs.mjs. */
+/** A path that a glob covers, like `examplePath` in scripts/kit/check-docs.mjs. */
 export function examplePath(glob: string): string {
   return glob.replaceAll('**', 'x/y').replaceAll('*', 'x');
 }

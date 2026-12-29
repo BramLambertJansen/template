@@ -20,7 +20,7 @@ import {
 } from './template-repo-kit';
 
 // Spec template-repo (docs/template/specs/template-repo.md): which repository the template is, is in one place in
-// `.claude/gates.json` (`template.repository`). Here AC-1 (templateVan and loadConfig), AC-2 (check-docs), AC-6 (the
+// `.claude/gates.json` (`template.repository`). Here AC-1 (templateOf and loadConfig), AC-2 (check-docs), AC-6 (the
 // withdrawn functionalUiReason) and AC-10 (no literal template repo any more in rails/ and scripts/). The rest is in
 // test/hooks/template-repo-rolhek.test.ts (AC-3 to AC-5), test/scripts/template-repo-check-core.test.ts (AC-7),
 // test/rails/template-repo-check-migrations.test.ts (AC-8).

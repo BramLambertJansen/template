@@ -266,7 +266,7 @@ function differences(check: (role: Role17, script: string) => string | null): st
   );
 }
 
-// `geheel`: not refused otherwise either, for all roles or all roles except the reviewer (who keeps its own list).
+// `whole`: not refused otherwise either, for all roles or all roles except the reviewer (who keeps its own list).
 interface Permitted17 {
   command: string;
   whole?: 'allen' | 'zonder-reviewer';
@@ -282,7 +282,7 @@ const PERMITTED_17: readonly Permitted17[] = [
   { command: "git ls-files -- 'scripts/kit/pr-*'", whole: 'allen' },
   { command: 'git log -- scripts/kit/pr-{s}.mjs 2>/dev/null', whole: 'zonder-reviewer' },
   { command: 'git log -- scripts/kit/pr-{s}.mjs 2>&1', whole: 'zonder-reviewer' },
-  // Each segment is a reader from leestAlleen; `git status` is not (AC-17, whole command).
+  // Each segment is a reader from readsOnly; `git status` is not (AC-17, whole command).
   { command: 'git log -- scripts/kit/pr-{s}.mjs && git log -1', whole: 'zonder-reviewer' },
   { command: 'git add test/scripts/pr-{s}.test.ts && git commit -m "x"', whole: 'zonder-reviewer' },
   // The safe loop over the worktrees, without a kit script name, stays allowed.

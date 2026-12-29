@@ -18,10 +18,10 @@ import { expectNegativeTable } from '../support/negative-table';
 import { GIT_ENV as DEFAULT_GIT_ENV } from '../support/git-env.ts';
 
 // sandbox-plaatshouders/AC-1 to AC-5 (ADR 0084 point 2, ADR 0091 point 2): a placeholder from the fixed list
-// SANDBOX_LEEG in neither HEAD nor the index (an empty regular file, no executable bit, or a character device 1,3)
+// SANDBOX_EMPTY in neither HEAD nor the index (an empty regular file, no executable bit, or a character device 1,3)
 // does not block `pnpm pr:verify` (`verifyWorktree`). The effect test is dropped; the list and `verifyWorktree` stay.
 //
-// A test cannot create a character device (no `mknod`): so `isNulApparaat` gets a stat shape here with the fields
+// A test cannot create a character device (no `mknod`): so `isNullDevice` gets a stat shape here with the fields
 // `rdev` and `isCharacterDevice`, as `lstatSync` returns them.
 const MIN = 90_000;
 const GATES = readFileSync(path.resolve(import.meta.dirname, '../../.claude/gates.json'), 'utf8');
@@ -136,7 +136,7 @@ describe('sandbox-plaatshouders/AC-1: the fixed list SANDBOX_EMPTY', () => {
 describe('sandbox-plaatshouders/AC-2: isNullDevice recognizes only a character device with major 1 and minor 3', () => {
   type Device = { charDevice: boolean; major: number; minor: number };
   const BASE: Device = { charDevice: true, major: 1, minor: 3 };
-  /** The fields of `lstatSync` that `isNulApparaat` uses; `rdev` has the Linux encoding major*256+minor. */
+  /** The fields of `lstatSync` that `isNullDevice` uses; `rdev` has the Linux encoding major*256+minor. */
   const nullDevice = (a: Device): boolean =>
     isNullDevice({ rdev: a.major * 256 + a.minor, isCharacterDevice: () => a.charDevice });
 

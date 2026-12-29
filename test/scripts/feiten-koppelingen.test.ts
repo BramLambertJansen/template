@@ -13,7 +13,7 @@ import {
 } from '../../src/core/api/integrations/index.ts';
 
 // Spec koppeling-agentlaag, section `koppelingen` of scripts/kit/feiten.mjs: AC-1 (CLI on the empty template registry),
-// AC-2 (koppelingenOverzicht with a fixture registry), AC-5 (no env, database or compiler) and AC-6 (order and choice
+// AC-2 (integrationsOverview with a fixture registry), AC-5 (no env, database or compiler) and AC-6 (order and choice
 // list).
 // The expected property lines come from the real catalogue in core, not from a copy.
 

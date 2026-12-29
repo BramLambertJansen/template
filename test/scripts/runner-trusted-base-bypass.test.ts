@@ -70,7 +70,7 @@ function changeCompose(environment: Env): string {
   return git(environment.repo, 'rev-parse', 'HEAD');
 }
 
-/** A second bare repo whose main = `sha` (a commit from `omgeving.repo`). */
+/** A second bare repo whose main = `sha` (a commit from `environment.repo`). */
 function fakeRemote(environment: Env, sha: string): string {
   const fake = tmp('runner-bp-nep-');
   git(fake, 'init', '-q', '--bare', '-b', 'main');
@@ -92,7 +92,7 @@ function run(
       PATH: options.path ?? `${environment.stubs}:/usr/bin:/bin`,
       STUB_DIR: environment.stubs,
       TMPDIR: tmpdir(),
-      // zonderGlobaal: git then reads HOME/XDG_CONFIG_HOME itself, as on a real start.
+      // withoutGlobal: git then reads HOME/XDG_CONFIG_HOME itself, as on a real start.
       ...(options.withoutGlobal === true ? gitEnvWithoutGlobal : GIT_ENV),
       ...env,
     },

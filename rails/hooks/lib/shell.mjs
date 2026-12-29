@@ -14,18 +14,18 @@ import { DEEP, hereBody, OPERATORS, PLAIN_DELIMITER, QUOTED, readExactly, SEPARA
  * `here`: the here-strings and the bodies of the here-documents of the segment; `group`: those behind the groups around it.
  * `redirects`: output targets (`>`, `>>`, `>|`, `&>`, `&>>`, `>&<bestand>`, `<>`, also with an fd number).
  * `inputs`: input targets (`<`, `<<<`, `<&`, and the delimiter of a heredoc after `<<`); spec rolhek-lezen/AC-12.
- * `kopieen`: copies of a descriptor (`2>&1`, `>&-`); they write no file.
- * `scheiding`: the operator after the segment (`;`, `&&`, `||`, `|`, `|&`, `&`, `(`, `)`, newline), empty at the end.
+ * `copies`: copies of a descriptor (`2>&1`, `>&-`); they write no file.
+ * `separator`: the operator after the segment (`;`, `&&`, `||`, `|`, `|&`, `&`, `(`, `)`, newline), empty at the end.
  * `raws`: per word of `words` (same index) the raw text as in the command, with quotes and escapes.
  * `expanded`: words in which the shell still expands (`$` or a backtick outside single quotes, also `$'…'`); so their
  * value here is not what the program gets.
  * `patterns`: per word of `words` (same index) the form in which glob, brace and tilde characters between quotes or
  * after a backslash are `QUOTED`; bash does not expand them there (spec rolhek-vooraf AC-2 (b)).
- * `ruim`: the command (or the substitution around it) contains a `\`, `'` or `"`; a glob class in a word or redirect
- * then reads broadly (`globTekstRegex`; review B3, #622, spec rolhek-vooraf AC-3, owner decision 7 November 2026).
+ * `clean`: the command (or the substitution around it) contains a `\`, `'` or `"`; a glob class in a word or redirect
+ * then reads broadly (`globTextRegex`; review B3, #622, spec rolhek-vooraf AC-3, owner decision 7 November 2026).
  */
 /**
- * A heredoc body: `start` to `end` (the closing line is outside it). `letterlijk`: bash runs nothing in it, because the
+ * A heredoc body: `start` to `end` (the closing line is outside it). `literal`: bash runs nothing in it, because the
  * delimiter is quoted, the body is closed and no `((` or `[[` stands before the operator (ADR 0086). `unsure`: why bash
  * can end the body elsewhere (`hiddenLines`).
  * @typedef {{ start: number, end: number, literal: boolean, unsure?: string | undefined }} HeredocBody
@@ -56,11 +56,11 @@ export { DEEP, QUOTED, readExactly };
 // reader does not fully know makes the whole command uncertain: `#` (comment), `${`, `$'` (ANSI-C), `$(`, `((`
 // (arithmetic, review R4-1), backtick, `\` and a newline (heredoc, several lines). A wrong quote boundary would read
 // real unquoted text as quoted (reviews B1, R2-B1); then `patterns` neutralizes nothing, also not in a substitution
-// inside it (`onzeker` of the caller). A quote without a closing character need not be included: bash does not run
+// inside it (`uncertain` of the caller). A quote without a closing character need not be included: bash does not run
 // such a command.
 export const UNCERTAIN_TEXT = /[#`\\\n]|\$[{'(]|\(\(/;
 // Review B3 (#622, owner decision 7 November 2026): the tokenizer removes escapes and quotes before the glob conversion;
-// with one of these characters in the command the class boundary in a word value is no longer certain (`Command.ruim`).
+// with one of these characters in the command the class boundary in a word value is no longer certain (`Command.clean`).
 const CLASS_UNCERTAIN = /[\\'"]/;
 // A command substitution `$(`, not an arithmetic `$((`.
 const SUBSTITUTION = /\$\((?!\()/;
@@ -69,7 +69,7 @@ const DIFFERENCE = /[#`]|\$[{[]|\(\(/;
 
 /**
  * @param {string} script
- * @param {boolean} [uncertain] true: `patterns` equal to `words`, also when `script` itself has no `ONZEKERE_TEKST`
+ * @param {boolean} [uncertain] true: `patterns` equal to `words`, also when `script` itself has no `UNCERTAIN_TEXT`
  * @returns {Command[]}
  */
 export function parseCommands(script, uncertain = false) {
@@ -141,7 +141,7 @@ function uniqueReadings(readings) {
 /**
  * One reading of `script` (see `parseCommands`).
  * @param {string} script
- * @param {{ uncertain: boolean, old: boolean, tokens?: Token[] }} options `oud`: the reader from before spec rolhek-herstel
+ * @param {{ uncertain: boolean, old: boolean, tokens?: Token[] }} options `old`: the reader from before spec rolhek-herstel
  *   (see `tokenize`); `tokens`: of another reader
  * @returns {Command[]}
  */
@@ -242,7 +242,7 @@ const TMPDIR_FIRST = /(?<=^|[ \t\n;&|()<>])(?:"?\$TMPDIR"?\/|(?:\$TMPDIR|\$\{TMP
  * Whether `$TMPDIR` (bare or with `/…`) counts literally in this command: only when the command names `TMPDIR` nowhere
  * else (no `TMPDIR=…`, `export TMPDIR`, `${TMPDIR:-…}`, `$TMPDIRX`). Pass the whole command, also for a substitution.
  * Fail closed on a name that is `TMPDIR` only after removing quotes or escapes (`declare T\MPDIR=x`), and on every
- * builtin that takes a variable name (`NAAM_BUILTINS`, `printf -v`): it can set TMPDIR without naming it literally
+ * builtin that takes a variable name (`NAME_BUILTINS`, `printf -v`): it can set TMPDIR without naming it literally
  * (review B2).
  * @param {string} script
  */
@@ -259,7 +259,7 @@ export function tmpdirLiteral(script) {
 const NAME_BUILTINS = new Set(['declare', 'typeset', 'local', 'export', 'readonly', 'read', 'unset', 'mapfile', 'readarray',
   'getopts', 'eval', 'builtin', 'source', '.']);
 
-/** Whether this command can set or unset a variable (`NAAM_BUILTINS`, `printf -v`). @param {readonly string[]} argv */
+/** Whether this command can set or unset a variable (`NAME_BUILTINS`, `printf -v`). @param {readonly string[]} argv */
 export function setVariable(argv) {
   const [word = '', ...args] = argv;
   return NAME_BUILTINS.has(word) || (word === 'printf' && args.some((arg) => arg.startsWith('-v')));
@@ -285,7 +285,7 @@ const POSIX_CLASS = {
 const POSIX_UPPER_CASE = { upper: 'A-Z', lower: 'a-z' };
 
 /**
- * `vast`: content of a regular class, already escaped; `hoofd`: upper and lower (case-sensitive); `elk`: the class
+ * `fixed`: content of a regular class, already escaped; `main`: upper and lower (case-sensitive); `elk`: the class
  * matches any character; `escape`: the class contains a `\x`.
  * @typedef {{ fixed: string, main: string, each: boolean, escape: boolean }} ClassParts
  */
@@ -293,12 +293,12 @@ const POSIX_UPPER_CASE = { upper: 'A-Z', lower: 'a-z' };
 /**
  * One atom of the class content. `teken`: a literal character (plain, from `\x` or from `[.x.]`); only this atom can
  * bound a range. `gelijk`: the character from `[=x=]`; `posix`: the name from `[:naam:]`; `elk`: a multi-letter
- * `[.naam.]` or `[=naam=]`. `escape`: the atom came from `\x`.
+ * `[.name.]` or `[=naam=]`. `escape`: the atom came from `\x`.
  * @typedef {{ kind: 'teken' | 'gelijk' | 'posix' | 'elk', value: string, escape: boolean }} ClassAtom
  */
 
 /**
- * The atom for a closed part `[:naam:]`, `[=x=]` or `[.x.]` (`soort` is `:`, `=` or `.`). A multi-letter name with `=`
+ * The atom for a closed part `[:naam:]`, `[=x=]` or `[.x.]` (`kind` is `:`, `=` or `.`). A multi-letter name with `=`
  * or `.` becomes `elk`: bash knows names such as `[.hyphen.]`, and more hits is a stricter safety net (spec
  * rolhek-vooraf AC-3, #622).
  * @param {string} kind @param {string} name
@@ -311,7 +311,7 @@ function partAtom(kind, name) {
 }
 
 /**
- * Reads one atom from `positie`, as bash does in a class: `\x` is the character x (so a `\]` does not close the class).
+ * Reads one atom from `position`, as bash does in a class: `\x` is the character x (so a `\]` does not close the class).
  * A part `[:naam:]`, `[=x=]` or `[.x.]` only counts when it is closed, otherwise the `[` is a plain character; a `]`
  * inside such a part does not close the class.
  * @param {string} text @param {number} position
@@ -327,7 +327,7 @@ function classAtom(text, position) {
 }
 
 /**
- * A single atom as content of the class; an atom from `\x` sets `escape` (see `klasseUit`). With an unknown POSIX name
+ * A single atom as content of the class; an atom from `\x` sets `escape` (see `classFrom`). With an unknown POSIX name
  * the whole class, also negated, matches any character (spec rolhek-vooraf AC-3, #618).
  * @param {ClassAtom} atom @param {ClassParts} parts
  */
@@ -341,7 +341,7 @@ function addAtom(atom, parts) {
 }
 
 /**
- * Reads one atom or one range from `positie` and adds it; returns the position after it. A range only comes into being
+ * Reads one atom or one range from `position` and adds it; returns the position after it. A range only comes into being
  * at atom level: an atom `teken` (also `[.x.]` or `\x`), then a real `-` that does not stand right before `]`, then an
  * atom `teken` (or `elk`) as end. So a `[.-.]` is never the range `-`. Next to `[=x=]` or `[:naam:]` a `-` is literal
  * (`[a-[:digit:]]` is {a, -, 0-9}): bash reads the `[` there as end character and closes the class earlier, but that
@@ -370,7 +370,7 @@ function classPiece(text, position, parts) {
 
 /**
  * The regular expression for the parts of a class. An empty class matches nothing; an empty negation any character,
- * like `[!z-a]` in bash (a reversed range matches nothing). A negation and `hoofd` stand in `(?-i:…)`: bash counts case
+ * like `[!z-a]` in bash (a reversed range matches nothing). A negation and `main` stand in `(?-i:…)`: bash counts case
  * there (`[!L]` matches `l`, `[[:upper:]]` does not), and flag `i` may not change that. A positive plain class stays
  * under `i`: it then matches more, a stricter safety net. With a `\x` a positive class also takes in `\` itself: whether
  * the tokenizer leaves a raw `\` is not certain, and this way the class matches x and `\` (stricter is allowed, narrower
@@ -389,7 +389,7 @@ function classFrom(parts, negation) {
 }
 
 /**
- * `klasseUit`, checked: when the result is unexpectedly no valid regular expression, the class matches any character.
+ * `classFrom`, checked: when the result is unexpectedly no valid regular expression, the class matches any character.
  * Failing closed here means more hits, so that a strange class becomes no internal error or bypass (#622).
  * @param {ClassParts} parts @param {boolean} negation
  */
@@ -406,11 +406,11 @@ function validClass(parts, negation) {
 /**
  * A bash glob class from the `[` at `index` as a regular expression (without flag `u`, fit for flag `i`), or null when
  * there is no closing `]`: then the `[` is literal (`g[!]`, `[^]h`). After `[` a `!` or `^` (negation) may stand; a `]`
- * right after it belongs to the class. The content is read as atoms (`klasseStuk`): literal characters, `\x`,
+ * right after it belongs to the class. The content is read as atoms (`classPiece`): literal characters, `\x`,
  * `[:naam:]`, `[=x=]` and `[.x.]` (spec rolhek-vooraf AC-3 and AC-2 (c), lessons #618 and #622). Used by
- * `globTekstRegex`, and through that function by `globForGh` (rolhek.mjs) and `stukRegex` (zelfladend.mjs).
+ * `globTextRegex`, and through that function by `globForGh` (rolhek.mjs) and `pieceRegex` (zelfladend.mjs).
  * @param {string} text @param {number} index
- * @returns {{ regex: string, end: number } | null} `eind`: the index of the closing `]`
+ * @returns {{ regex: string, end: number } | null} `end`: the index of the closing `]`
  */
 export function globClassRegex(text, index) {
   const negation = /[!^]/.test(text[index + 1] ?? '');
@@ -430,24 +430,24 @@ export function globClassRegex(text, index) {
 
 /**
  * @typedef {{ char: (char: string) => string, each: string, wildcard: string, clean: boolean }} GlobOptions
- * `teken`: a character outside a class as regex (`*`, `?`, literal); `elk`: one arbitrary character; `alles`: the whole
- * text when it has too many readings; `ruim`: see `globTekstRegex`.
+ * `teken`: a character outside a class as regex (`*`, `?`, literal); `elk`: one arbitrary character; `wildcard`: the whole
+ * text when it has too many readings; `clean`: see `globTextRegex`.
  * @typedef {GlobOptions & { memo: Map<number, string>, glob: boolean }} GlobStand
  */
 
-// Upper bound for the number of extra readings of a text: per `[` that is read broadly (`ruimeKlasse`) the number of
+// Upper bound for the number of extra readings of a text: per `[` that is read broadly (`broadClass`) the number of
 // later `]`; above it the whole text matches everything (closed). Every continuation is in the memo once per start
 // index, so the regex grows at most by this number times the text length and so stays bounded in practice (review N1).
 const CLEAN_MAX = 16;
 
 /**
- * A glob text (a word value without quotes and escapes) as a regular expression, with classes per `globKlasseRegex`.
- * `ruim` (review B3, #622, spec rolhek-vooraf AC-3 and AC-2 (c), owner decision 7 November 2026): the command had a
+ * A glob text (a word value without quotes and escapes) as a regular expression, with classes per `globClassRegex`.
+ * `clean` (review B3, #622, spec rolhek-vooraf AC-3 and AC-2 (c), owner decision 7 November 2026): the command had a
  * `\`, `'` or `"`, which the tokenizer already removed; which `[` opens a class and which `]` closes it can then no
  * longer be seen (`.g[\!i]t`, `.gi[a\]t]`, `.gi[t']']`). Then every `[` with a `]` after it counts in three ways
- * (`ruimeKlasse`): literally, as a bash class and as one arbitrary character up to every later `]`. So the regex is
+ * (`broadClass`): literally, as a bash class and as one arbitrary character up to every later `]`. So the regex is
  * never narrower than bash; without `[` nothing changes. When the text contains `[=`, `[:` or `[.` anywhere, it also
- * reads that way without `ruim`, per whole text: bash 5.2 and 5.3 read a class with a named part differently, a
+ * reads that way without `clean`, per whole text: bash 5.2 and 5.3 read a class with a named part differently, a
  * malformed part can swallow the closing `]` (`.gi[t[=][x=]`), and the reader does not rebuild a bash version (owner
  * decision 7 November 2026, #622).
  * `glob`: the text contains a `*`, `?` or class.
@@ -464,7 +464,7 @@ export function globTextRegex(text, options) {
 }
 
 /**
- * The number of extra readings for `RUIM_MAX`: with `ruim` per `[` the number of later `]`, otherwise zero. A `[`
+ * The number of extra readings for `CLEAN_MAX`: with `clean` per `[` the number of later `]`, otherwise zero. A `[`
  * inside a class counts too; at most that counts too many (closed).
  * @param {string} text @param {boolean} clean
  */
@@ -501,7 +501,7 @@ function regexStarting(text, start, stand) {
 }
 
 /**
- * The readings of a `[` that is read broadly (`globTekstRegex`): literally, as a bash class and as one arbitrary
+ * The readings of a `[` that is read broadly (`globTextRegex`): literally, as a bash class and as one arbitrary
  * character up to every `]` after it.
  * @param {string} text @param {number} index @param {GlobStand} stand
  */
@@ -517,7 +517,7 @@ function broadClass(text, index, stand) {
 
 /**
  * A word (value from `Command.words`) that is `$TMPDIR` or `${TMPDIR}`, or starts with `$TMPDIR/` and expands nothing
- * after that. Counts only together with `tmpdirLetterlijk`.
+ * after that. Counts only together with `tmpdirLiteral`.
  * @param {string} word
  */
 export function tmpdirWord(word) {
@@ -667,7 +667,7 @@ function skipHeredocBodies(script, from, { heredocs, bodies }) {
 
 /**
  * Reads one word; removes quotes and escapes. `$(…)` stays literal in the word. `pattern`: the value with quoted glob,
- * brace and tilde characters as `QUOTED`; `parseCommands` uses that form only without `ONZEKERE_TEKST`.
+ * brace and tilde characters as `QUOTED`; `parseCommands` uses that form only without `UNCERTAIN_TEXT`.
  * @param {string} script
  * @param {number} start
  * @param {boolean} old see `tokenize`
@@ -695,7 +695,7 @@ function readWord(script, start, old) {
 /**
  * @param {string} script
  * @param {number} index
- * @param {{ char: string, old: boolean }} char the character at `index`; `oud`: see `tokenize`
+ * @param {{ char: string, old: boolean }} char the character at `index`; `old`: see `tokenize`
  * @returns {{ text: string, end: number }}
  */
 function wordPart(script, index, { char, old }) {

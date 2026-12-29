@@ -711,7 +711,7 @@ describe('rails in eslint.config.js', () => {
   });
 });
 
-// Spec account-module, PR 1: the rails on the folders of the account module. `elementen` and `query-hooks` cover
+// Spec account-module, PR 1: the rails on the folders of the account module. `elements` and `query-hooks` cover
 // src/core already; `lijstquery` and `hono` have to reach it.
 const accountFixtures: Fixture[] = [
   {

@@ -159,7 +159,7 @@ export function roleGateContext(root, cwd) {
     cwd,
     config,
     networkForms: networkForms(root, base, authority),
-    // Spec rolhek-leerpunten/AC-6: only for the message text; the verdict comes from the anchor (`netwerkvormen`).
+    // Spec rolhek-leerpunten/AC-6: only for the message text; the verdict comes from the anchor (`networkForms`).
     localNetworkForms: localNetworkForms(process.env['CLAUDE_PROJECT_DIR']),
     onderhoud: maintenanceActive(config, isTrusted, root),
     read: (/** @type {string} */ rel) => {

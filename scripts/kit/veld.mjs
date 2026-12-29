@@ -1,5 +1,5 @@
 /**
- * The own enumerable entry `sleutel` of an object, or undefined for a non-object, null or an inherited key.
+ * The own enumerable entry `key` of an object, or undefined for a non-object, null or an inherited key.
  * Shared by the scripts in scripts/kit; rails/hooks keep their own copies (the hooks loader unpacks only rails/hooks/).
  * @param {unknown} value @param {string} key @returns {unknown}
  */

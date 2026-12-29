@@ -126,7 +126,7 @@ export function mainReasons(raw, required) {
 const CANNOT_READ = 'the files of the PR or the path table on main cannot be read: the owner lands it';
 const MAX_NAMED = 5;
 
-// `beschermdPad` (the owner path, framework R-REPO-03) is in merge-door.mjs, shared with `feiten.mjs pad` (AC-13).
+// `protectedPath` (the owner path, framework R-REPO-03) is in merge-door.mjs, shared with `feiten.mjs pad` (AC-13).
 export { protectedPath };
 
 /** At most five paths, with `, en <n> meer`. @param {string[]} paths */
@@ -190,7 +190,7 @@ const CORE_DIRS = ['.claude/', '.github/', 'rails/hooks/'];
 
 /**
  * A test file (AC-14 b): `.test.` or `.spec.` in the last segment, or SQL (`.sql`, `.psql`) under db/tests/. A file of
- * `VLOER_EIGEN` is no test file: the floor reason names it. @param {string} file
+ * `FLOOR_OWN` is no test file: the floor reason names it. @param {string} file
  */
 function isTestFile(file) {
   if (FLOOR_OWN.includes(file)) return false;
@@ -392,8 +392,8 @@ function hardReasonsOf(api, { repo, number, excused }) {
 }
 
 /**
- * What `main()` runs (spec agent-samenvoegen AC-16): `beoordeelMerge`, then the hard refusals, the own-skills reason
- * (ADR 0129) and the head check. Also added when `beoordeelMerge` stops early.
+ * What `main()` runs (spec agent-samenvoegen AC-16): `judgeMerge`, then the hard refusals, the own-skills reason
+ * (ADR 0129) and the head check. Also added when `judgeMerge` stops early.
  * @param {Api} api
  * @param {{ repo: string, number: number, head: string, branch: string, packages: string[] }} target
  * @returns {{ reasons: string[], notes?: string[] }}
@@ -419,8 +419,8 @@ export function landReasons(api, { repo, number, head, branch, packages }) {
 }
 
 /**
- * The whole verdict of `main()` (spec signal-answers/AC-17): the reasons of `landRedenen`, then those of the Signals
- * answers; the "not measured" relief only when `landRedenen` gave no notice. `packageText` `undefined` means the package
+ * The whole verdict of `main()` (spec signal-answers/AC-17): the reasons of `landReasons`, then those of the Signals
+ * answers; the "not measured" relief only when `landReasons` gave no notice. `packageText` `undefined` means the package
  * cannot be read. With a reason there are no notices.
  * @param {Api} api
  * @param {{ repo: string, number: number, head: string, branch: string, packages: string[], packageText: string | null | undefined }} target
@@ -629,7 +629,7 @@ export function mergeVerdict(api, target) {
 /**
  * The conditions of ADR 0069 point 3 and ADR 0093 point 3: mode, PR, path check, checks on the head, green main; no reasons
  * means merging. An unreadable or missing mode on main counts as `eigenaar`: never a crash, never a merge.
- * `excused`: see `padRedenen`.
+ * `excused`: see `pathReasons`.
  * @param {Api} api @param {{ repo: string, number: number, head: string, excused?: ReadonlySet<string> }} target
  * @returns {{ reasons: string[] }}
  */
@@ -647,7 +647,7 @@ export function judgeMerge(api, { repo, number, head, excused = new Set() }) {
     ...pathReasons(api, { repo, number, mainSha, gates, excused }),
     ...checkReasons(all(api, `repos/${repo}/commits/${head}/check-runs`, 'check_runs'), { names: required, sha: head }),
     // filter=all: also earlier attempts of a restarted check, so that a red first attempt stays visible (without a filter
-    // GitHub gives only the last attempt per name; mainRedenen picks the last itself and looks at earlier red ones).
+    // GitHub gives only the last attempt per name; mainReasons picks the last itself and looks at earlier red ones).
     ...mainReasons(all(api, `repos/${repo}/commits/${mainSha}/check-runs?filter=all`, 'check_runs'), {
       names: required,
       sha: mainSha,
@@ -656,7 +656,7 @@ export function judgeMerge(api, { repo, number, head, excused = new Set() }) {
   return { reasons };
 }
 
-/** The conditions of `beoordeelMerge`; an empty list means merging. @param {Api} api @param {{ repo: string, number: number, head: string }} target */
+/** The conditions of `judgeMerge`; an empty list means merging. @param {Api} api @param {{ repo: string, number: number, head: string }} target */
 export function conditions(api, target) {
   return judgeMerge(api, target).reasons;
 }

@@ -15,7 +15,7 @@ async function exportOf(load: () => Promise<object>, module: string, name: strin
   return found;
 }
 
-/** `samengevoegd(ruw, app)` from rails/hooks/lib/padtabel.mjs; throws what the function throws. */
+/** `combined(ruw, app)` from rails/hooks/lib/padtabel.mjs; throws what the function throws. */
 export async function loadCombined(): Promise<(raw: unknown, app: unknown) => Record<string, unknown>> {
   const fn = await exportOf(
     () => import('../../rails/hooks/lib/padtabel.mjs'),
@@ -35,7 +35,7 @@ export async function loadAppGlobs(): Promise<(app: unknown) => string[]> {
   return (app) => textList(fn(app));
 }
 
-/** `loadConfig(tekst, appTekst)` from rails/hooks/lib/rolhek.mjs: the existing function with the new second parameter. */
+/** `loadConfig(tekst, appText)` from rails/hooks/lib/rolhek.mjs: the existing function with the new second parameter. */
 export async function loadLoadConfig(): Promise<
   (text: string, appText?: string | null) => ReturnType<typeof loadConfig>
 > {
@@ -53,7 +53,7 @@ export async function loadLoadConfig(): Promise<
 
 export type Optional = string | { absent: true };
 
-/** `vertrouwdeTekstOptioneel(root, sha, pad)` from rails/hooks/lib/objecten.mjs; throws what the function throws. */
+/** `trustedTextOptional(root, sha, pad)` from rails/hooks/lib/objecten.mjs; throws what the function throws. */
 export async function loadTrustedTextOptional(): Promise<(root: string, sha: string, path: string) => Optional> {
   const fn = await exportOf(
     () => import('../../rails/hooks/lib/objecten.mjs'),

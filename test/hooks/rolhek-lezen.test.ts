@@ -660,7 +660,7 @@ describe('rolhek-lezen/AC-10: the refusal points to a route that works', () => {
 // docs/template/specs/rolhek-lezen.md AC-11 to AC-20 (ADR 0099): the read list of the reviewer (and so of every unknown
 // subagent) gets wider, writing stays closed. `ctx.followed(paden)` (AC-11) and `ctx.worktrees()` (AC-15) come from the
 // hook entry; here they are stubs that count their calls. Assumption about the shape (the spec does not name it):
-// `gevolgd` gives a Set with the passed paths that count as a tracked regular file; `werkmappen` gives the roots as a
+// `followed` gives a Set with the passed paths that count as a tracked regular file; `worktrees` gives the roots as a
 // list.
 const FOLLOWED = ['docs/framework.md', 'docs/a.md', 'docs/b.md', 'docs/gh', 'scripts/kit/pr-merge.mjs'];
 const WORKTREES = (): string[] => ['/repo', '/wt/ander'];
@@ -838,7 +838,7 @@ describe('rolhek-lezen/AC-11: wc, head, tail, sed and ls for the reviewer', () =
   });
 });
 
-// The entry: `rolhekContext` builds the ctx of `rails/hooks/rolhek.mjs`. `gevolgd` reads the index with one
+// The entry: `roleGateContext` builds the ctx of `rails/hooks/rolhek.mjs`. `followed` reads the index with one
 // `git --literal-pathspecs ls-files -s -- <paden>`, after the realpath of each path.
 describe('rolhek-lezen/AC-11: the hook entry reports only tracked regular files (ctx.followed)', () => {
   const dirs: string[] = [];
@@ -1180,7 +1180,7 @@ describe('rolhek-lezen/AC-15: git -C <worktree> only to a root from git worktree
   });
 });
 
-// The entry against real git: `rolhekContext(...).werkmappen()` reads `git worktree list --porcelain`.
+// The entry against real git: `roleGateContext(...).worktrees()` reads `git worktree list --porcelain`.
 describe('rolhek-lezen/AC-15: the hook entry reports the worktrees of the repository (ctx.worktrees)', () => {
   const dirs: string[] = [];
   afterEach(() => {

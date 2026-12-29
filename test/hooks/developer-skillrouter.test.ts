@@ -20,7 +20,7 @@ const EXCEPTIONS = [
 // GEWIJZIGD (english-conversion-rulebook/AC-14): the developer instruction is English, so is the router heading.
 const HEADING = '## Which skill you load';
 
-/** The skill names in the second column of the router table under `KOP`. */
+/** The skill names in the second column of the router table under `HEADING`. */
 function routerSkills(text: string): string[] {
   const start = text.indexOf(HEADING);
   if (start === -1) return [];
