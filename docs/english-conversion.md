@@ -413,6 +413,9 @@ Parts C to G landed as one PR (#NNNN). What `check:language --count` still count
 
 ### Phase 8 — names
 
+Spec: `docs/template/specs/english-conversion-names.md` (two PRs, ultra: first the doors and the proof, then the rename; the
+spec also lists what phase 9 then holds).
+
 - [x] The build skills: `/migration`, `/new-route`, `/new-screen`, `/new-component`, `/new-integration`, `/adopt-design`
       (ticket 84, spec build-skills).
 - [ ] File names, the skill `/deliver` (done in ticket 78), hooks, scripts, jobs (C2, C3).
