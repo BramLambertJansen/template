@@ -109,7 +109,7 @@ the owner adds it to that list. `copyright` may be an empty list for `Apache-2.0
 
 ## Acceptance criteria
 
-Size: in a temporary repository through the command. Credit: on made-up files, and once on the real repository, where `intake` has two sources, so an empty set is red.
+Size: in a temporary repository through the command. Credit: on made-up files, and once on the real repository, where `intake` has three sources, so an empty set is red.
 
 - **skill-size-credit/AC-1** — Given the template on a pull request, when a skill has more words than on the base, a skill is new, or the descriptions together have more words, then
   the check exits 1 with the rows above, also when the skill is in the manifest and the factory does not grow; with a `Factory-growth:` line it exits 0 with the same rows. A
