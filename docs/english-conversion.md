@@ -418,6 +418,8 @@ spec also lists what phase 9 then holds).
 
 - [x] The build skills: `/migration`, `/new-route`, `/new-screen`, `/new-component`, `/new-integration`, `/adopt-design`
       (ticket 84, spec build-skills).
+- [x] Both names work, and the proof for a rename: `check:invariance` kind `paths`, `rename-paths.mjs`, the map and the
+      Dutch file names in `check:language` (spec, PR 1).
 - [ ] File names, the skill `/deliver` (done in ticket 78), hooks, scripts, jobs (C2, C3).
 - [ ] The old code names in the text of `docs/template/specs/` (443 names in 110 files), together with the old file names
       there: the same lines, so one pass (spec english-conversion-identifiers, D8).
