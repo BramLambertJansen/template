@@ -19,7 +19,8 @@ writing; if a target already exists, nothing is written.
    `src/web/features/<name>/<name>-page.tsx`, `src/web/routes/_app/<name>.tsx`), and registers the permissions `<name>:read` and
    `<name>:write`. It prints, and does not write, the changes to existing tests (`src/shared/permissions.test.ts`,
    `src/web/routes.test.tsx`) and to the security declaration (`test/security/app/resources.ts`, `test/security/app/oracle.ts`).
-   Apply those with a reason in the PR.
+   Apply those with a reason in the PR. It also names what is left to change by hand, such as the menu in
+   `e2e/start-screens.spec.ts`.
 3. **A new resource is ultra** (new table, permission and routes): the tester writes the tests first (pgTAP
    per policy, integration, e2e), then the developer builds the handlers. The security samples the generator prints for
    `test/security/app/resources.ts` are `INVULLEN` placeholders: the tester fills them in, and `pnpm test:db` stays red until

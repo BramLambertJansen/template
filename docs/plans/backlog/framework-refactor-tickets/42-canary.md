@@ -26,7 +26,7 @@ here has no place yet. Each point becomes a repair or a lesson, or lapses by a d
 
 Decided by the owner on 29 December 2026: "Lapsed" below means that nobody repairs it, because it comes from the environment, is meant to be so, or a
 repair brings too little. The open boxes come in three PRs: the message without Docker, the texts of the starter with the file name in `lesson-marker.mjs`, and the
-`*secret*` rule, which stays broad and reopens only `node_modules` (changed by the owner the same day). Not decided yet: the two points on `pnpm new:resource`, which touch the files of ticket 25.
+`*secret*` rule, which stays broad and reopens only `node_modules` (changed by the owner the same day). The label, the browser test and the comments of `pnpm new:resource` are repaired in one small PR, which the owner judges at the merge.
 
 In the sandbox or the cloud:
 
@@ -53,9 +53,9 @@ Texts and steps that contradict each other or lack something:
 
 Generator, tests and code:
 
-- [ ] `pnpm new:resource` prints a label that is not in the language of the app, does not name `e2e/start-screens.spec.ts`, which has to change too, and says
-      `--rollen` where the docs say `--roles`
-- [ ] The comments of `scripts/kit/new-resource.mjs` and the header of the files migration name what only the template has. A committed migration never changes
+- [x] `pnpm new:resource` prints a label that is not in the language of the app, and does not name `e2e/start-screens.spec.ts`, which has to change too
+- [ ] `pnpm new:resource` says `--rollen` where the docs say `--roles`. Changes with the file and command names of ticket 25
+- [x] The comments of `scripts/kit/new-resource.mjs` and the header of the files migration name what only the template has. A committed migration never changes, so only the comments are repaired
 - [x] No helper in `e2e/` for a write that needs an `origin`. Lapsed
 - [x] `vitest --silent` still prints the whole DOM when a screen test fails. Lapsed
 - [x] No `user-event`, so Enter during a save was not tested. Lapsed
