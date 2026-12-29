@@ -22,8 +22,9 @@ import {
 } from './end-open-access-harness.ts';
 
 // Spec eigen-account, "Ending what was open" (AC-16 to AC-22 and AC-29): a change of the second factor, the password
-// or the email address ends other sessions, waiting logins and reset links. Real database, Better Auth and Mailpit
-// (`pnpm test:db`). Each browser has its own IP for the rate limit of Better Auth (3 per 10 s per IP and path).
+// or the email address ends other sessions, waiting logins and reset links. AC-57: a reset token that the database
+// cannot read. Real database, Better Auth and Mailpit (`pnpm test:db`). Each browser has its own IP for the rate
+// limit of Better Auth (3 per 10 s per IP and path).
 const t = createAccountTestApp();
 const s = openAccessSteps(t);
 afterAll(async () => {
@@ -311,6 +312,48 @@ describe('the reset token counts only in the body', () => {
     expect((await s.userRow(run.userId)).session_version).toBe(run.version + 1);
     await expect(t.signIn(run.email, NEW_PASSWORD)).resolves.toBeInstanceOf(Browser);
     expect(await s.linkExists(otherLink)).toBe(true);
+  });
+
+  test('a reset token in the body that is no text: 400 INVALID_TOKEN and nothing changes', async () => {
+    const run = await openReset();
+
+    const response = await new Browser(t.app).post(`/api/auth/reset-password?token=${run.link}`, {
+      token: 5,
+      newPassword: NEW_PASSWORD,
+    });
+
+    expect(await outcome(response)).toStrictEqual([400, 'INVALID_TOKEN']);
+    expect(await s.linkExists(run.link)).toBe(true);
+    expect(await t.sessionsOf(run.userId)).toStrictEqual(run.sessions);
+    expect((await s.userRow(run.userId)).session_version).toBe(run.version);
+    await expect(t.signIn(run.email, PASSWORD)).resolves.toBeInstanceOf(Browser);
+  });
+
+  // PostgreSQL cannot read a text with a NUL character: such a token is as invalid as any other wrong one.
+  describe.each([
+    ['without a query', false],
+    ['with the good token in the query', true],
+  ])('a NUL character in the body, %s', (_, withQuery) => {
+    test.each([
+      ['at the start of the token', (link: string) => `\u0000${link}`],
+      ['in the middle of the token', (link: string) => `${link.slice(0, 16)}\u0000${link.slice(16)}`],
+      ['at the end of the token', (link: string) => `${link}\u0000`],
+      ['as the whole token', () => '\u0000'],
+    ])('eigen-account/AC-57: a NUL character %s: 400 INVALID_TOKEN, the link still works', async (_, tokenOf) => {
+      const run = await openReset();
+      const path = withQuery ? `/api/auth/reset-password?token=${run.link}` : '/api/auth/reset-password';
+
+      const response = await new Browser(t.app).post(path, { token: tokenOf(run.link), newPassword: NEW_PASSWORD });
+
+      // The status on its own first: a 500 has no body, and reading that would hide which answer came.
+      expect(response.status).toBe(400);
+      expect(await outcome(response)).toStrictEqual([400, 'INVALID_TOKEN']);
+      expect(await s.linkExists(run.link)).toBe(true);
+      expect(await t.sessionsOf(run.userId)).toStrictEqual(run.sessions);
+      expect((await s.userRow(run.userId)).session_version).toBe(run.version);
+      await expect(t.signIn(run.email, PASSWORD)).resolves.toBeInstanceOf(Browser);
+      expect((await s.useLink(run.link)).status).toBe(200);
+    });
   });
 });
 
