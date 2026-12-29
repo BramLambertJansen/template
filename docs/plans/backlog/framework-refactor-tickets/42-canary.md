@@ -44,7 +44,8 @@ Texts and steps that contradict each other or lack something:
 - [ ] The text of the tester names `beginTestDb` and `asUser`, the example tests use real accounts
 - [ ] The spec had no signatures for the query hooks, so tester and developer had to agree on them afterwards
 - [ ] The commit trailer names the model of the main session, also for work of another model
-- [ ] The reviewer and the readers used up their calls and left parts unread; the architect took 81 calls where its text says at most 15
+- [x] The reviewer and the readers used up their calls and left parts unread: more room for both (#1939)
+- [ ] The architect took 81 calls where its text says at most 15
 
 Generator, tests and code:
 
