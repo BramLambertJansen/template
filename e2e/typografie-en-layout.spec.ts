@@ -3,6 +3,7 @@ import { clientIpHeaders, createAccount } from './support/accounts.ts';
 import { scanAxe } from './support/axe.ts';
 import { openDesignSystem } from './support/design-system.ts';
 import { signIn } from './support/eigen-account.ts';
+import { coreTexts } from './support/language.ts';
 
 // Spec typografie-en-layout/AC-11: the examples of Text, Heading, Stack and Inline on /design-system are axe-clean in
 // light and dark. This suite runs in `pnpm ui:check`.
@@ -22,7 +23,7 @@ test('typografie-en-layout/AC-11: typografie- en layoutvoorbeelden zijn axe-scho
   await openCatalog(page);
   await scanAxe(page);
 
-  await page.getByRole('button', { name: 'Donker thema' }).click();
+  await page.getByRole('button', { name: coreTexts.darkTheme }).click();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
   await scanAxe(page);
 });

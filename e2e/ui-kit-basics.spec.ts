@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { copy } from '../src/web/copy/ui.ts';
+import { coreTexts } from './support/language.ts';
 import { clientIpHeaders, createAccount } from './support/accounts.ts';
 import { collectCspViolations, scanAxe } from './support/axe.ts';
 import { signIn } from './support/eigen-account.ts';
@@ -71,7 +72,7 @@ for (const width of [375, 1280]) {
       await expect(disabled.getByRole('checkbox')).toBeChecked();
       await expect(disabled.getByRole('textbox')).toBeDisabled();
       await expect(disabled.getByRole('radio', { name: 'Administrator' })).toBeDisabled();
-      await page.getByRole('button', { name: 'Donker thema' }).click();
+      await page.getByRole('button', { name: coreTexts.darkTheme }).click();
       await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
       await scanAxe(page);
       expect(
@@ -96,7 +97,7 @@ for (const width of [375, 1280]) {
       const buttons = page.getByRole('region', { name: 'Button: busy' });
       const action = buttons.getByRole('button', { name: 'Send' });
       await action.click();
-      const busy = buttons.getByRole('button', { name: 'Bezig…' }).first();
+      const busy = buttons.getByRole('button', { name: coreTexts.busy }).first();
       await expect(busy).toBeFocused();
       await expect(busy).toHaveAttribute('aria-disabled', 'true');
       await page.keyboard.press('Enter');
@@ -112,7 +113,9 @@ for (const width of [375, 1280]) {
       await trigger.click();
       await page.getByRole('menuitem', { name: 'Send' }).click();
       await trigger.click();
-      const menuBusy = page.getByRole('menuitem', { name: 'Bezig…' }).first();
+      const menuBusy = page.getByRole('menuitem', { name: coreTexts.busy }).first();
+      // The example also has an item of its own that is always busy; so prove that the chosen item itself is.
+      await expect(page.getByRole('menuitem', { name: 'Send' })).toHaveCount(0);
       await menuBusy.focus();
       await page.keyboard.press('Enter');
       await page.keyboard.press('Space');
@@ -127,7 +130,7 @@ for (const width of [375, 1280]) {
       await trigger.click();
       await expect(page.getByRole('menuitem', { name: 'Send' })).not.toHaveAttribute('aria-disabled', 'true');
       await page.keyboard.press('Escape');
-      await page.getByRole('button', { name: 'Donker thema' }).click();
+      await page.getByRole('button', { name: coreTexts.darkTheme }).click();
       await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
       await scanAxe(page);
       expect(csp).toStrictEqual([]);

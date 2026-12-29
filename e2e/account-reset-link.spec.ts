@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { clientIpHeaders, createAccount, invitationLink, type TestAccount } from './support/accounts.ts';
 import { collectCspViolations, scanAxe } from './support/axe.ts';
 import { expectPath, signIn } from './support/eigen-account.ts';
-import { uiTexts } from '../src/core/web/copy/ui.ts';
+import { coreTexts } from './support/language.ts';
 import { accountPaths } from '../src/shared/account.ts';
 import { copy } from '../src/web/copy/ui.ts';
 
@@ -61,7 +61,7 @@ test('accounts/AC-16 en outbox/AC-44: resetlink sturen, melding "staat klaar", n
 
   const dialog = resetDialog(page);
   await expect(dialog).toContainText(resetLinkDialog.description('Rita Reset'));
-  await expect(dialog.getByRole('button', { name: uiTexts.cancel, exact: true })).toBeFocused();
+  await expect(dialog.getByRole('button', { name: coreTexts.cancel, exact: true })).toBeFocused();
   await expect(dialog.getByRole('button', { name: resetLinkDialog.confirm, exact: true })).toBeVisible();
   await axeAtBothWidths(page);
   await dialog.getByRole('button', { name: resetLinkDialog.confirm, exact: true }).click();
@@ -111,7 +111,7 @@ test('accounts/AC-16: annuleren in de dialoog stuurt niets; de focus keert terug
   const menuButton = actionsOf(row, 'Anke Annuleer');
   await menuButton.click();
   await menuItem(page, copy.accounts.resetLink).click();
-  await resetDialog(page).getByRole('button', { name: uiTexts.cancel, exact: true }).click();
+  await resetDialog(page).getByRole('button', { name: coreTexts.cancel, exact: true }).click();
 
   await expect(page.getByRole('alertdialog')).toHaveCount(0);
   await expect(page.getByRole('status')).toHaveCount(0);

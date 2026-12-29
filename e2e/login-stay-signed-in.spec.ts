@@ -3,6 +3,7 @@ import { SESSION_IDLE_WARNING_SECONDS as WARNING } from '../src/core/shared/limi
 import { accountPaths } from '../src/shared/account.ts';
 import { IDLE_SIGN_OUT_SECONDS as IDLE } from '../src/shared/limits.ts';
 import { copy } from '../src/web/copy/ui.ts';
+import { profileMenu } from './support/language.ts';
 import { clientIpHeaders, createAccount, freshTotpFor, PASSWORD, type TestAccount } from './support/accounts.ts';
 import { axeAtBothWidths, expectPath } from './support/eigen-account.ts';
 
@@ -83,13 +84,13 @@ test('stay-signed-in/AC-68: signing out in one tab brings the other to the sign-
   await passIdleTime(context);
   await expect(nameOn(second)).toBeVisible();
 
-  await page.getByRole('button', { name: 'Profielmenu' }).click();
+  await page.getByRole('button', { name: profileMenu }).click();
   // Signing out is the last item of the profile menu; its words are the app's, so a kit spec does not write them out.
   await page.getByRole('menuitem').last().click();
 
   await expectPath(page, accountPaths.login);
   await expect(submitOn(second)).toBeVisible();
-  await expect(second.getByRole('button', { name: 'Profielmenu' })).toHaveCount(0);
+  await expect(second.getByRole('button', { name: profileMenu })).toHaveCount(0);
 });
 
 test('stay-signed-in/AC-69: an admin who ticks the box gets the warning at its normal time', async ({

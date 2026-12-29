@@ -1,6 +1,8 @@
 import pg from 'pg';
 import { expect, type Browser, type Page } from '@playwright/test';
+import { mailTextSets } from '../../src/core/api/mail/texts.ts';
 import { accountPaths } from '../../src/shared/account.ts';
+import { APP_LANGUAGE } from '../../src/shared/app.ts';
 import { copy } from '../../src/web/copy/ui.ts';
 import { clientIpHeaders, PASSWORD, freshTotpFor, type TestAccount } from './accounts.ts';
 import { scanAxe } from './axe.ts';
@@ -101,11 +103,13 @@ export async function confirmLink(email: string, subject: string): Promise<strin
   return new URL(link).pathname + new URL(link).search;
 }
 
+// The subjects the server of the browser tests sends: the mail set of APP_LANGUAGE (src/api/domain/mail-language.ts).
+const mails = mailTextSets[APP_LANGUAGE];
 export const MAIL = {
-  old: 'Bevestig de wijziging van je e-mailadres',
-  next: 'Bevestig je nieuwe e-mailadres',
-  taken: 'Je e-mailadres is niet gewijzigd',
-  changed: 'Je e-mailadres is gewijzigd',
+  old: mails.confirmOld.subject,
+  next: mails.verifyNew.subject,
+  taken: mails.addressTaken.subject,
+  changed: mails.emailChanged.subject,
 } as const;
 
 // Ages all sessions of an account (the fresh-session limit is 10 minutes); directly in better_auth as auth_service.

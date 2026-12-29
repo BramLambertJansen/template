@@ -3,6 +3,7 @@ import { accountPaths } from '../src/shared/account.ts';
 import { clientIpHeaders, createAccount } from './support/accounts.ts';
 import { collectCspViolations, scanAxe } from './support/axe.ts';
 import { expectPath, signIn } from './support/eigen-account.ts';
+import { coreTexts } from './support/language.ts';
 
 // Opens a tab of /design-system (spec designsystem-toolbox); a section outside the open tab is hidden.
 async function openVak(page: Page, label: string): Promise<void> {
@@ -27,7 +28,7 @@ for (const width of [375, 1280]) {
     await expect(date).toHaveAttribute('type', 'date');
     await password.fill('voorbeeld');
     await date.fill('2026-10-20');
-    const toggle = inputs.getByRole('button', { name: 'Wachtwoord tonen', exact: true }).first();
+    const toggle = inputs.getByRole('button', { name: coreTexts.visibilityToggle, exact: true }).first();
     await toggle.press('Space');
     await expect(password).toHaveAttribute('type', 'text');
     await expect(toggle).toBeFocused();
@@ -45,14 +46,14 @@ for (const width of [375, 1280]) {
     await context.grantPermissions(['clipboard-read', 'clipboard-write']);
     const copyButton = copy.getByRole('button', { name: 'Copy email address' });
     await copyButton.press('Enter');
-    await expect(copy.getByRole('status').first()).toHaveText('Gekopieerd.');
+    await expect(copy.getByRole('status').first()).toHaveText(coreTexts.copied);
     expect(await page.evaluate<string>('navigator.clipboard.readText()')).toBe('anna@example.test');
     await expect(copyButton).toBeFocused();
     await openVak(page, 'Navigation and layout');
     const breadcrumbs = page.getByRole('navigation', { name: 'Example breadcrumbs' });
     await expect(breadcrumbs.locator('[aria-current="page"]')).toHaveText('Account details with a long description');
     await scanAxe(page);
-    await page.getByRole('button', { name: 'Donker thema' }).click();
+    await page.getByRole('button', { name: coreTexts.darkTheme }).click();
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
     await scanAxe(page);
     expect(await page.evaluate<number>('document.documentElement.scrollWidth - window.innerWidth')).toBeLessThanOrEqual(

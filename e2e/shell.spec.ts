@@ -1,7 +1,9 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { accountPaths } from '../src/shared/account.ts';
-import { clientIpHeaders, createAccount, PASSWORD, freshTotpFor } from './support/accounts.ts';
+import { copy } from '../src/web/copy/ui.ts';
+import { clientIpHeaders, createAccount, PASSWORD, freshTotpFor, type TestAccount } from './support/accounts.ts';
 import { scanAxe } from './support/axe.ts';
+import { coreTexts, escapeRegExp } from './support/language.ts';
 
 // Accessible shell against the real stack: page title per screen (WCAG 2.4.2), skip link as the first
 // Tab stop (2.4.1) and the focus to the h1 after a route change (2.4.3).
@@ -10,24 +12,31 @@ test.beforeEach(async ({ context }) => {
   await context.setExtraHTTPHeaders(clientIpHeaders());
 });
 
+// The start of the document title of the screen with this heading.
+const titleOf = (heading: string): RegExp => new RegExp(`^${escapeRegExp(heading)} · `);
+
+async function signInAsAdmin(page: Page, admin: TestAccount): Promise<void> {
+  await page.getByLabel(copy.login.email).fill(admin.email);
+  await page.getByLabel(copy.login.passwordLabel).fill(PASSWORD);
+  await page.getByRole('button', { name: copy.login.submit }).click();
+  await page.getByLabel(copy.totp.code, { exact: true }).fill(freshTotpFor(admin.totpSecret ?? ''));
+  await page.getByRole('button', { name: copy.totp.submit }).click();
+}
+
 test('titel per scherm, skip-link en focus na navigeren', async ({ page }) => {
   await page.goto(accountPaths.login);
-  await expect(page).toHaveTitle(/^Inloggen · /);
+  await expect(page).toHaveTitle(titleOf(copy.login.title));
 
   const admin = await createAccount('admin', { totp: true });
-  await page.getByLabel('E-mailadres').fill(admin.email);
-  await page.getByLabel('Wachtwoord').fill(PASSWORD);
-  await page.getByRole('button', { name: 'Inloggen' }).click();
-  await page.getByLabel('Code', { exact: true }).fill(freshTotpFor(admin.totpSecret ?? ''));
-  await page.getByRole('button', { name: 'Bevestigen' }).click();
-  await expect(page.getByRole('heading', { level: 1, name: 'Dashboard' })).toBeVisible();
-  await expect(page).toHaveTitle(/^Dashboard · /);
+  await signInAsAdmin(page, admin);
+  await expect(page.getByRole('heading', { level: 1, name: copy.dashboard.title })).toBeVisible();
+  await expect(page).toHaveTitle(titleOf(copy.dashboard.title));
 
   // Freshly loaded page: the first Tab lands on the skip link, Enter puts the focus in the content.
   await page.reload();
-  await expect(page.getByRole('heading', { level: 1, name: 'Dashboard' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: copy.dashboard.title })).toBeVisible();
   await page.keyboard.press('Tab');
-  const skip = page.getByRole('link', { name: 'Naar de inhoud' });
+  const skip = page.getByRole('link', { name: coreTexts.skipToContent });
   await expect(skip).toBeFocused();
   await expect(skip).toBeVisible();
   await page.keyboard.press('Enter');
@@ -37,19 +46,22 @@ test('titel per scherm, skip-link en focus na navigeren', async ({ page }) => {
 
   // The links to Accounts and Design system are on the dashboard; back via the main menu.
   const main = page.getByRole('main');
-  await main.getByRole('link', { name: 'Accounts' }).click();
-  await expect(page.getByRole('heading', { level: 1, name: 'Accounts' })).toBeFocused();
-  await expect(page).toHaveTitle(/^Accounts · /);
+  await main.getByRole('link', { name: copy.dashboard.accounts }).click();
+  await expect(page.getByRole('heading', { level: 1, name: copy.accounts.title })).toBeFocused();
+  await expect(page).toHaveTitle(titleOf(copy.accounts.title));
 
-  await page.getByRole('navigation', { name: 'Hoofdmenu' }).getByRole('link', { name: 'Dashboard' }).click();
-  await expect(page.getByRole('heading', { level: 1, name: 'Dashboard' })).toBeFocused();
+  await page
+    .getByRole('navigation', { name: coreTexts.mainMenu })
+    .getByRole('link', { name: copy.nav.dashboard })
+    .click();
+  await expect(page.getByRole('heading', { level: 1, name: copy.dashboard.title })).toBeFocused();
 
   // A lazy route (/design-system, own chunk): there too the focus goes to the h1 as soon as the screen is there.
-  await main.getByRole('link', { name: 'Design system' }).click();
-  const designSystemHeading = page.getByRole('heading', { level: 1, name: 'Design system' });
+  await main.getByRole('link', { name: copy.dashboard.designSystem }).click();
+  const designSystemHeading = page.getByRole('heading', { level: 1, name: copy.designSystem.title });
   await expect(designSystemHeading).toBeVisible();
   await expect(designSystemHeading).toBeFocused();
-  await expect(page).toHaveTitle(/^Design system · /);
+  await expect(page).toHaveTitle(titleOf(copy.designSystem.title));
 });
 
 // Spec release-versie, addendum: version (and build if the server gives one) in the shell footer, equal to
@@ -57,12 +69,8 @@ test('titel per scherm, skip-link en focus na navigeren', async ({ page }) => {
 test('release-versie/AC-13: de voet toont de versie uit /api/health en axe vindt niets', async ({ page }) => {
   const admin = await createAccount('admin', { totp: true });
   await page.goto(accountPaths.login);
-  await page.getByLabel('E-mailadres').fill(admin.email);
-  await page.getByLabel('Wachtwoord').fill(PASSWORD);
-  await page.getByRole('button', { name: 'Inloggen' }).click();
-  await page.getByLabel('Code', { exact: true }).fill(freshTotpFor(admin.totpSecret ?? ''));
-  await page.getByRole('button', { name: 'Bevestigen' }).click();
-  await expect(page.getByRole('heading', { level: 1, name: 'Dashboard' })).toBeVisible();
+  await signInAsAdmin(page, admin);
+  await expect(page.getByRole('heading', { level: 1, name: copy.dashboard.title })).toBeVisible();
 
   const health = await page.request.get('/api/health');
   expect(health.ok()).toBe(true);
@@ -70,7 +78,7 @@ test('release-versie/AC-13: de voet toont de versie uit /api/health en axe vindt
   expect(body).toMatchObject({ ok: true, version: expect.any(String) });
   const version = String(Reflect.get(Object(body), 'version'));
   const build: unknown = Reflect.get(Object(body), 'build');
-  const expected = typeof build === 'string' ? `Versie ${version} · build ${build.slice(0, 7)}` : `Versie ${version}`;
+  const expected = coreTexts.buildInfo(version, typeof build === 'string' ? build.slice(0, 7) : undefined);
 
   await expect(page.getByRole('contentinfo')).toHaveText(expected);
   await scanAxe(page);
