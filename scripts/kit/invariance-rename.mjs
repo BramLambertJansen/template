@@ -283,16 +283,18 @@ function tally(analyses) {
 
 /**
  * The lines of `--names`: each pair once with its number of files, marked where a property breaks the rule of one file
- * across the files of the run, or takes a name that a file already used.
- * @param {readonly Analysis[]} analyses
+ * across the files of the run, takes a name that a file already used, or is a key that no type knows (`unknown`, the
+ * pairs as `old\0new`).
+ * @param {readonly Analysis[]} analyses @param {Set<string>} [unknown]
  */
-export function nameList(analyses) {
+export function nameList(analyses, unknown = new Set()) {
   const { pairs, to, from } = tally(analyses);
   return pairs.map((pair) => {
     const marks = [
       (to.get(pair.old)?.size ?? 0) > 1 ? `property "${pair.old}" gets more than one new name` : '',
       (from.get(pair.new)?.size ?? 0) > 1 ? `more than one property becomes "${pair.new}"` : '',
       pair.used ? `a file already used the property "${pair.new}"` : '',
+      unknown.has(`${pair.old}\u0000${pair.new}`) ? 'a changed key has no type that knows it' : '',
     ].filter(Boolean);
     const mark = marks.length > 0 && pair.property ? `, mark: ${marks.join('; ')}` : '';
     return `"${pair.old}" -> "${pair.new}" ${String(pair.files.size)} file(s)${mark}`;

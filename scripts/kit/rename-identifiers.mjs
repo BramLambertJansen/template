@@ -124,7 +124,8 @@ if (import.meta.main)
   try {
     process.exitCode = await main(process.argv.slice(2));
   } catch (error) {
-    // A list, tsconfig or Prettier config that cannot be read: nothing is written.
+    // A list, tsconfig or Prettier config that cannot be read stops before the first write; a write that fails can leave
+    // earlier files changed.
     console.error(`rename-identifiers: ${error instanceof Error ? error.message : String(error)}`);
     process.exitCode = 1;
   }

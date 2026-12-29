@@ -701,17 +701,19 @@ describe('english-conversion-identifiers/AC-41: a moved or unreadable code file 
 
   // Without its object git can list the file but not read it.
   test.each([
-    { side: 'the new side', lost: ['HEAD:src/a.ts'] },
-    { side: 'both sides', lost: ['HEAD:src/a.ts', 'HEAD^:src/a.ts'] },
-  ])('english-conversion-identifiers/AC-41: git cannot read $side of a file', ({ lost }) => {
+    { side: 'the new side', kind: RENAMING, lost: ['HEAD:src/a.ts'] },
+    { side: 'both sides', kind: RENAMING, lost: ['HEAD:src/a.ts', 'HEAD^:src/a.ts'] },
+    // A kind without a proof across files: nothing but the read of the file itself can notice.
+    { side: 'the old side under comments', kind: 'Invariance: comments', lost: ['HEAD^:src/a.ts'] },
+  ])('english-conversion-identifiers/AC-41: git cannot read $side of a file', ({ kind, lost }) => {
     const dir = makeRepo({ 'src/a.ts': declared('aantal') }, []);
-    commit(dir, { write: { 'src/a.ts': declared('count') } }, RENAMING);
+    commit(dir, { write: { 'src/a.ts': declared('count') } }, kind);
     const range = rangeFromBase(dir);
     const ids = lost.map((spec) => rev(dir, spec));
     expect(ids.length).toBeGreaterThan(0);
     for (const id of ids) rmSync(path.join(dir, '.git/objects', id.slice(0, 2), id.slice(2)));
     const run = runCli(dir, range);
-    expect(run.output).toContain('src/a.ts');
+    expect(run.output).toContain('cannot read src/a.ts at');
     expect(run.status, run.output).not.toBe(0);
   });
 });

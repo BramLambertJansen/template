@@ -44,6 +44,19 @@ const pattern = (name: string): string =>
 const importer = (first: string, second: string): string =>
   lines(`import { ${first}, ${second} } from '../shared/range.ts';`, `export const width = ${first} - ${second};`);
 const untyped = (name: string): string => lines("const data = JSON.parse('{}');", `export const value = data.${name};`);
+const attribute = (name: string): string =>
+  lines(
+    'function K(_: { naam?: number; name?: number }): null {',
+    '  return null;',
+    '}',
+    `export const k = <K ${name}={1} />;`,
+  );
+const union = (name: string): string =>
+  lines(
+    "type Shape = { kind: 'a'; aantal?: number; count?: number } | { kind: 'b'; other: number };",
+    `export const shape: Shape = { kind: 'a', ${name}: 1 };`,
+  );
+const passed = (name: string): string => lines(`export { ${name} } from '../shared/roles.ts';`);
 
 describe('english-conversion-identifiers/AC-40: a changed name still means the same declaration', () => {
   let run: CliResult = { status: null, output: '' };
@@ -59,6 +72,9 @@ describe('english-conversion-identifiers/AC-40: a changed name still means the s
       'src/api/pattern.ts': pattern('aantal'),
       'src/api/importer.ts': importer('van', 'tot'),
       'src/api/untyped.ts': untyped('aantal'),
+      'src/web/attribute.tsx': attribute('naam'),
+      'src/api/union.ts': union('aantal'),
+      'src/api/passed.ts': passed('hasRole'),
     });
     const write = {
       [RANGE]: range('from', 'until'),
@@ -69,6 +85,9 @@ describe('english-conversion-identifiers/AC-40: a changed name still means the s
       // The exporter pairs `van` with `from`; the importer pairs it with `until`.
       'src/api/importer.ts': importer('until', 'from'),
       'src/api/untyped.ts': untyped('count'),
+      'src/web/attribute.tsx': attribute('name'),
+      'src/api/union.ts': union('count'),
+      'src/api/passed.ts': passed('isMember'),
     };
     commit(dir, { write }, TRAILER);
     run = runCli(dir, rangeFromBase(dir), '--require-trailer');
@@ -84,6 +103,15 @@ describe('english-conversion-identifiers/AC-40: a changed name still means the s
     { what: 'a property access', file: 'src/api/access.ts', next: 'name', old: 'naam', at: TYPES },
     { what: 'an object key', file: 'src/api/key.ts', next: 'count', old: 'aantal', at: TYPES },
     { what: 'a destructuring key', file: 'src/api/pattern.ts', next: 'count', old: 'aantal', at: TYPES },
+    { what: 'a JSX attribute', file: 'src/web/attribute.tsx', next: 'name', old: 'naam', at: 'src/web/attribute.tsx' },
+    {
+      what: 'a key that fills a union',
+      file: 'src/api/union.ts',
+      next: 'count',
+      old: 'aantal',
+      at: 'src/api/union.ts',
+    },
+    { what: 'a re-export', file: 'src/api/passed.ts', next: 'isMember', old: 'hasRole', at: ROLES },
   ])(
     'english-conversion-identifiers/AC-40: $what that goes to another name of the same type is red',
     ({ file, next, old, at }) => {
@@ -163,6 +191,86 @@ describe('english-conversion-identifiers/AC-37: no export takes a name that the 
   });
 });
 
+describe('english-conversion-identifiers/AC-35: a changed key that no type knows is marked', () => {
+  const RECORD = 'src/api/record.ts';
+  const PARAMETER = 'src/api/parameter.ts';
+  const INFERRED = 'src/api/inferred.ts';
+  const record = (name: string): string => lines(`export const counts: Record<string, number> = { ${name}: 1 };`);
+  const parameter = (name: string): string =>
+    lines('declare function send(body: any): void;', `send({ ${name}: 1 });`, 'export {};');
+  const inferred = (name: string): string => lines(`const row = { ${name}: 1 };`, `export const read = row.${name};`);
+  let plain: CliResult = { status: null, output: '' };
+  let named: CliResult = { status: null, output: '' };
+
+  beforeAll(() => {
+    const dir = makeProject({
+      [RECORD]: record('aantal'),
+      [PARAMETER]: parameter('totaal'),
+      [INFERRED]: inferred('maximaal'),
+      // Every referenced project needs a file of its own; the web project holds src/shared.
+      'src/shared/unit.ts': lines('export const unit = 1;'),
+    });
+    const write = { [RECORD]: record('count'), [PARAMETER]: parameter('total'), [INFERRED]: inferred('maximum') };
+    commit(dir, { write }, TRAILER);
+    plain = runCli(dir, rangeFromBase(dir), '--require-trailer');
+    named = runCli(dir, rangeFromBase(dir), '--require-trailer', '--names');
+  }, SETUP_TIMEOUT);
+
+  const pair = (old: string, next: string): string =>
+    outputLines(named).find((line) => line.includes(`"${old}" -> "${next}"`)) ?? '';
+
+  test.each([
+    { what: 'a `Record`', old: 'aantal', next: 'count' },
+    { what: 'an `any` parameter', old: 'totaal', next: 'total' },
+  ])('english-conversion-identifiers/AC-35: a changed key that fills $what is marked', ({ old, next }) => {
+    expect(pair(old, next), named.output).toContain('mark');
+  });
+
+  test('english-conversion-identifiers/AC-35: a key of a literal with an inferred type has no mark', () => {
+    expect(pair('maximaal', 'maximum'), named.output).toContain('file(s)');
+    expect(pair('maximaal', 'maximum'), named.output).not.toContain('mark');
+  });
+
+  test('english-conversion-identifiers/AC-35: the mark for an unknown key leaves the exit code', () => {
+    expect([plain.status, named.status], named.output).toEqual([0, 0]);
+  });
+});
+
+// The node project of this tsconfig matches no file, so nothing it should prove or rename is loaded.
+const EMPTY_PROJECT = JSON.stringify({
+  compilerOptions: { module: 'ESNext', moduleResolution: 'bundler', allowImportingTsExtensions: true, noEmit: true },
+  include: ['zzz-none'],
+});
+
+describe('english-conversion-identifiers/AC-42: a referenced tsconfig that matches no file', () => {
+  const FILE = 'src/shared/total.ts';
+  const total = (name: string): string => lines(`export const ${name} = 1;`);
+
+  test(
+    'english-conversion-identifiers/AC-42: the tool refuses it and writes nothing',
+    () => {
+      const dir = makeProject({ [FILE]: total('aantal'), 'tsconfig.node.json': `${EMPTY_PROJECT}\n` });
+      const run = runTool(dir, [{ in: FILE, old: 'aantal', new: 'count' }]);
+      expect(run.output).toContain('tsconfig.node.json');
+      expect([1, 2], run.output).toContain(run.status);
+      expect(read(dir, FILE)).toBe(total('aantal'));
+    },
+    SETUP_TIMEOUT,
+  );
+
+  test(
+    'english-conversion-identifiers/AC-41: check:invariance says so and is not green',
+    () => {
+      const dir = makeProject({ [FILE]: total('aantal'), 'tsconfig.node.json': `${EMPTY_PROJECT}\n` });
+      commit(dir, { write: { [FILE]: total('count') } }, TRAILER);
+      const run = runCli(dir, rangeFromBase(dir), '--require-trailer');
+      expect(run.output).toContain('tsconfig.node.json');
+      expect(run.status, run.output).not.toBe(0);
+    },
+    SETUP_TIMEOUT,
+  );
+});
+
 describe('english-conversion-identifiers/AC-40: what the tool writes stays green', () => {
   const ROWS = 'src/shared/rows.ts';
   const BARREL = 'src/shared/barrel.ts';
@@ -191,6 +299,20 @@ describe('english-conversion-identifiers/AC-40: what the tool writes stays green
     );
   const outside = (count: string): string =>
     lines(`import { ${count} } from '../../src/shared/rows.ts';`, `export const n = ${count}();`);
+  // A declaring file with a shorthand before the declarations: written by hand, its names move one place up.
+  const BASE = 'src/shared/base.ts';
+  const SHAPE = 'src/shared/shape.ts';
+  const READER = 'src/api/reader.ts';
+  const shape = (entry: string, key: string): string =>
+    lines(
+      "import { naam } from './base.ts';",
+      `export const sample = (): Shape => ({ ${entry} });`,
+      'export interface Shape {',
+      `  ${key}: string;`,
+      '}',
+    );
+  const reader = (key: string): string =>
+    lines("import type { Shape } from '../shared/shape.ts';", `export const read = (s: Shape): string => s.${key};`);
   let run: CliResult = { status: null, output: '' };
   let dir = '';
   let tool: CliResult = { status: null, output: '' };
@@ -203,6 +325,9 @@ describe('english-conversion-identifiers/AC-40: what the tool writes stays green
       [LIMIT]: limit('maximaal'),
       [PAGE]: page('telRows', 'aantal', 'maximaal'),
       [OUTSIDE]: outside('telRows'),
+      [BASE]: lines("export const naam = 'a';"),
+      [SHAPE]: shape('naam', 'naam'),
+      [READER]: reader('naam'),
     });
     tool = runTool(dir, [
       { in: ROWS, old: 'telRows', new: 'countRows' },
@@ -210,7 +335,12 @@ describe('english-conversion-identifiers/AC-40: what the tool writes stays green
       { in: LIMIT, old: 'maximaal', new: 'maximum' },
     ]);
     // A file outside typecheck changes with Edit.
-    commit(dir, { write: { [OUTSIDE]: outside('countRows') } }, TRAILER);
+    const write = {
+      [OUTSIDE]: outside('countRows'),
+      [SHAPE]: shape('name: naam', 'name'),
+      [READER]: reader('name'),
+    };
+    commit(dir, { write }, TRAILER);
     checked = typecheck(dir);
     run = runCli(dir, rangeFromBase(dir), '--require-trailer', '--names');
   }, SETUP_TIMEOUT);
@@ -221,6 +351,13 @@ describe('english-conversion-identifiers/AC-40: what the tool writes stays green
     expect(read(dir, LIMIT)).toBe(limit('maximum'));
     expect(checked.status, checked.output).toBe(0);
     expect(run.status, run.output).toBe(0);
+  });
+
+  test('english-conversion-identifiers/AC-40: a declaring file with a shorthand before the declaration is green', () => {
+    expect(
+      outputLines(run).filter((line) => line.includes(' A5: ')),
+      run.output,
+    ).toEqual([]);
   });
 
   test('english-conversion-identifiers/AC-40: --names prints the changed file outside typecheck, and no other', () => {

@@ -48,18 +48,18 @@ function projectOf(config, root) {
   };
 }
 
-/** A tsconfig without files of its own (`files: []` with references) is no error. */
-const NO_INPUTS = new Set([18002, 18003]);
-
-/** @param {string} file @returns {ts.ParsedCommandLine} */
+/**
+ * Any error stops, also a config without files: a wrong `include` would leave code out of the rename and the proof. The
+ * solution form (`files: []` with `references`) is no error to TypeScript.
+ * @param {string} file @returns {ts.ParsedCommandLine}
+ */
 function configOf(file) {
   const read = ts.readConfigFile(file, ts.sys.readFile);
   const parsed =
     read.error === undefined
       ? ts.parseJsonConfigFileContent(read.config, ts.sys, path.dirname(file), undefined, file)
       : undefined;
-  const [problem] =
-    read.error === undefined ? (parsed?.errors ?? []).filter((e) => !NO_INPUTS.has(e.code)) : [read.error];
+  const [problem] = read.error === undefined ? (parsed?.errors ?? []) : [read.error];
   if (problem === undefined && parsed !== undefined) return parsed;
   const message = ts.flattenDiagnosticMessageText(problem?.messageText, ' ');
   throw new Error(`cannot read the tsconfig ${path.basename(file)}: ${message}`);

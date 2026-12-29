@@ -384,6 +384,14 @@ describe('english-conversion-identifiers/AC-42: a list that the tool must refuse
   );
 
   test(
+    'english-conversion-identifiers/AC-42: two entries with the same `in` and `old` and two new names',
+    () => {
+      expectRefused(base, [RENAME, { ...RENAME, new: 'sumRows' }], /countRows.*sumRows|sumRows.*countRows/);
+    },
+    SETUP_TIMEOUT,
+  );
+
+  test(
     'english-conversion-identifiers/AC-42: a tsconfig with errors',
     () => {
       const broken = JSON.stringify({

@@ -32,7 +32,7 @@ const TEST = /\.(?:test|spec)\.(?:ts|tsx|mts|cts|js|jsx|mjs|cjs)$/;
 /** @typedef {import('./rename-map.mjs').Entry} Entry */
 /** @typedef {{ status: string, from: string, to: string }} Change */
 /** @typedef {import('./invariance-rename.mjs').Analysis} Analysis */
-/** @typedef {{ lines: string[], notes: string[], usage: boolean, renamed: Analysis[], outside: string[] }} Report `outside`: renamed files the typecheck does not read */
+/** @typedef {{ lines: string[], notes: string[], usage: boolean, renamed: Analysis[], outside: string[], unknown: string[] }} Report `outside`: renamed files the typecheck does not read; `unknown`: pairs of changed keys that no type knows */
 /** @typedef {{ sha: string, kind: string | null, merge: boolean }} Commit */
 /** @typedef {{ from: string, to: string, short: string, kind: string | null, entries: readonly Entry[], scripts: readonly string[] }} Run */
 
@@ -230,6 +230,7 @@ async function runReport(shas, { kind, entries, scripts }, report) {
   }
   report.renamed.push(...renamed);
   report.outside.push(...(across?.outside ?? []));
+  report.unknown.push(...(across?.unknown ?? []));
 }
 
 /**
@@ -360,7 +361,7 @@ export async function checkRange(range, { requireTrailer, oneKind, entries, scri
   // First-parent only: the commits a merge brings in from the base are not this branch's work (AC-31).
   const list = git(['rev-list', '--first-parent', '--reverse', range]);
   /** @type {Report} */
-  const report = { lines: [], notes: [], usage: false, renamed: [], outside: [] };
+  const report = { lines: [], notes: [], usage: false, renamed: [], outside: [], unknown: [] };
   if (!list.ok) return { ...report, lines: [`check:invariance: cannot read range ${range}`], usage: true };
   /** @type {string[]} */
   const kinds = [];
@@ -404,14 +405,14 @@ const OPTIONS = Object.freeze(['--require-trailer', '--one-kind', '--names']);
 /** Checks the range, prints the report and sets the exit code. @param {string} range @param {readonly string[]} args */
 async function printRange(range, args) {
   const map = readRenameMap(process.cwd());
-  const { lines, notes, usage, renamed, outside } = await checkRange(range, {
+  const { lines, notes, usage, renamed, outside, unknown } = await checkRange(range, {
     requireTrailer: args.includes('--require-trailer'),
     oneKind: args.includes('--one-kind'),
     entries: 'error' in map ? [] : map.entries,
     scripts: scriptNames(git(['rev-parse', '--show-toplevel']).out.trim() || process.cwd()),
   });
   if (args.includes('--names')) {
-    for (const line of nameList(renamed)) console.info(line);
+    for (const line of nameList(renamed, new Set(unknown))) console.info(line);
     for (const file of outside) console.info(`outside the typecheck: ${file}`);
   }
   for (const note of notes) console.info(note);

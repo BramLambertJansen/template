@@ -93,6 +93,18 @@ function symbolsOf(node, checker) {
   return filled.length > 0 || own === undefined ? filled : [own];
 }
 
+/**
+ * Whether a key stands in an object whose type does not know it (`any`, `unknown`, a `Record`, a type parameter): it
+ * then counts as its own declaration, so nothing proves it across files. A literal with an inferred type has no such type.
+ * @param {Name} node @param {ts.TypeChecker} checker
+ */
+function isUnknownKey(node, checker) {
+  const literal = node.parent.parent;
+  if (!ts.isObjectLiteralExpression(literal)) return false;
+  const type = checker.getContextualType(literal);
+  return type !== undefined && propertiesOf(type, node.text).length === 0;
+}
+
 /** The declarations a name leads to, through every alias. @param {Tree} tree @param {Name} node @param {Project} project */
 function declarationsOf(tree, node, { checker }) {
   const found = symbolsOf(node, checker).flatMap((symbol) => {
@@ -130,27 +142,53 @@ const holders = (tree, file) =>
   });
 
 /**
- * The differences of one file that the typecheck reads, in every project that holds it.
- * @param {{ old: Tree, next: Tree }} trees @param {Analysis} analysis @param {Map<string, Analysis>} mapped
- * @returns {string[]}
+ * One changed name in one project: the old and the new node.
+ * @param {{ before: ReturnType<typeof holders>[number], after: ReturnType<typeof holders>[number] }} held
+ * @param {{ old: Tree, next: Tree }} trees @param {{ analysis: Analysis, name: Analysis['shared'][number] }} change
  */
-function fileDifferences({ old, next }, analysis, mapped) {
-  const found = holders(old, analysis.file).flatMap((before) => {
-    const after = holders(next, analysis.file).find((item) => item.project.name === before.project.name);
-    if (after === undefined) return [`rename: ${analysis.file} is not read by the typecheck after the rename`];
-    const [oldNames, newNames] = [names(old, before.source), names(next, after.source)];
-    return analysis.shared.flatMap((name) => {
-      const was = oldNames[name.list][name.index];
-      const is = newNames[name.list][analysis.positions[name.list][name.index]?.[name.side] ?? -1];
-      if (was === undefined || is === undefined) return [];
+function nodesOf({ before, after }, { old, next }, { analysis, name }) {
+  const was = names(old, before.source)[name.list][name.index];
+  const position = analysis.positions[name.list][name.index]?.[name.side] ?? -1;
+  const is = names(next, after.source)[name.list][position];
+  if (was === undefined || is === undefined)
+    throw new Error(`cannot follow "${name.old}" -> "${name.new}" in the copy of ${analysis.file}`);
+  return { was, is };
+}
+
+/**
+ * The differences of one file that the typecheck reads, in every project that holds it, and the pairs of keys that no
+ * type knows.
+ * @param {{ old: Tree, next: Tree }} trees @param {Analysis} analysis @param {Map<string, Analysis>} mapped
+ */
+function fileDifferences(trees, analysis, mapped) {
+  const [first, second] = [holders(trees.old, analysis.file), holders(trees.next, analysis.file)];
+  const unread = (/** @type {string} */ when) =>
+    `rename: ${analysis.file} is not read by the typecheck ${when} the rename`;
+  const found = new Set(
+    second.some((after) => !first.some((before) => before.project.name === after.project.name))
+      ? [unread('before')]
+      : [],
+  );
+  /** @type {Set<string>} */
+  const unknown = new Set();
+  for (const before of first) {
+    const after = second.find((item) => item.project.name === before.project.name);
+    if (after === undefined) {
+      found.add(unread('after'));
+      continue;
+    }
+    for (const name of analysis.shared) {
+      const { was, is } = nodesOf({ before, after }, trees, { analysis, name });
       const sides = {
-        old: declarationsOf(old, was, before.project),
-        next: declarationsOf(next, is, after.project),
+        old: declarationsOf(trees.old, was, before.project),
+        next: declarationsOf(trees.next, is, after.project),
       };
-      return meaningDifference(sides, mapped, name) ?? [];
-    });
-  });
-  return [...new Set(found)];
+      const difference = meaningDifference(sides, mapped, name);
+      if (difference !== null) found.add(difference);
+      if (isUnknownKey(is, after.project.checker)) unknown.add(`${name.old}\u0000${name.new}`);
+    }
+  }
+  return { differences: [...found], unknown };
 }
 
 /** @param {string} root @param {readonly string[]} args @param {string} index */
@@ -187,7 +225,7 @@ function withTree({ root, sha }, use) {
 }
 
 /**
- * The differences per file of a run, and the changed files that no project reads.
+ * The differences per file of a run, the pairs of keys that no type knows, and the changed files that no project reads.
  * @param {{ root: string, from: string, to: string }} run @param {readonly Analysis[]} analyses
  */
 export function proveAcross({ root, from, to }, analyses) {
@@ -200,12 +238,18 @@ export function proveAcross({ root, from, to }, analyses) {
       const differences = new Map();
       /** @type {string[]} */
       const outside = [];
+      /** @type {string[]} */
+      const unknown = [];
       for (const analysis of analyses) {
         if (holders(old, analysis.file).length === 0 && holders(next, analysis.file).length === 0)
           outside.push(analysis.file);
-        else if (analysis.aligned) differences.set(analysis.file, fileDifferences({ old, next }, analysis, mapped));
+        else if (analysis.aligned) {
+          const found = fileDifferences({ old, next }, analysis, mapped);
+          differences.set(analysis.file, found.differences);
+          unknown.push(...found.unknown);
+        }
       }
-      return { differences, outside };
+      return { differences, outside, unknown };
     }),
   );
 }

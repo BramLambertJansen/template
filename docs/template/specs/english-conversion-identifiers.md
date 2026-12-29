@@ -145,7 +145,8 @@ Rules of part A:
    - In a comment a whole word may change only as a pair that the code of the same run renames (types in JSDoc are code
      for the typecheck of `.mjs`).
    - `--names` prints each pair once with its number of files. It marks a property that breaks the rule above across the
-     files of the run, and a new property name that a file already used; the PR explains each mark.
+     files of the run, a new property name that a file already used, and a changed key in an object whose type does not
+     know it (`toEqual({ … })`, a `Record`, `any`): there no proof across files exists. The PR explains each mark.
 2. **The tool**: `node scripts/kit/rename-identifiers.mjs <list.json> [--dry-run]`. The list holds
    `{ "in": "<file or directory/>", "old": "…", "new": "…" }`. The longest `in` wins; `old` equal to `new` means it stays.
    An entry `{ "value": "eigenaar", "new": "owner" }` is a string value (D6): only listed under rule 3, never written.
@@ -253,7 +254,7 @@ Part A
   `check:language` runs, then the comment is red. Test: `test/scripts/check-language.test.ts`
 - **english-conversion-identifiers/AC-35** — Given a range with `rename` commits, when `check:invariance` runs with
   `--names`, then it prints each pair once with its number of files, with a mark when a property has two new names in two
-  files, two old properties get one new name in two files or a file already used the new name, and the exit code does not change. Test: `test/scripts/invariance-cli.test.ts`
+  files, two old properties get one new name in two files, a file already used the new name or a changed key has no type that knows it, and the exit code does not change. Test: `test/scripts/invariance-cli.test.ts`
 - **english-conversion-identifiers/AC-39** — Given a base and a head, when `pnpm check:language --count` runs, then it
   counts Dutch names per directory apart from Dutch texts, prints both totals and exits 1 when either rose in a directory.
   Test: `test/scripts/check-language.test.ts`
