@@ -1,7 +1,6 @@
 import { createHmac } from 'node:crypto';
 import { z } from 'zod';
 import { buildApp } from '../../src/api/app.ts';
-import { appMailLanguage } from '../../src/api/domain/mail-language.ts';
 import { createServices } from '../../src/api/services.ts';
 import { createLoginPolicy } from '../../src/core/api/account/login-policy.ts';
 import { roles } from '../../src/shared/roles.ts';
@@ -11,9 +10,12 @@ import { testPasswordHashing } from '../../src/core/api/auth/testing.ts';
 import { createPool, createWithUser } from '../../src/core/api/db/testing.ts';
 import type { FilesConfig } from '../../src/core/api/http/create-app.ts';
 import { createSmtpMailer } from '../../src/core/api/mail/smtp.ts';
+import { invitationMailTextSets } from '../../src/core/shared/account/mail-texts.ts';
+import { mailTextSets } from '../../src/core/api/mail/texts.ts';
+import { UI_LOCALES } from '../../src/core/shared/language.ts';
 import { RATE_LIMIT_MAX } from '../../src/core/shared/limits.ts';
 import { accountMailTexts, accountPaths } from '../../src/shared/account.ts';
-import { APP_NAME } from '../../src/shared/app.ts';
+import { APP_LANGUAGE, APP_NAME } from '../../src/shared/app.ts';
 
 // Test setup for the auth integration tests (runner, ADR 0044): real database as auth_service, real SMTP to Mailpit.
 export function required(name: string): string {
@@ -27,7 +29,11 @@ export const APP_ORIGIN = required('APP_ORIGIN');
 export const invitationMail = createInvitationMail({
   appName: APP_NAME,
   texts: accountMailTexts,
-  language: appMailLanguage,
+  language: {
+    texts: mailTextSets[APP_LANGUAGE],
+    invitationTexts: invitationMailTextSets[APP_LANGUAGE],
+    locale: UI_LOCALES[APP_LANGUAGE],
+  },
 });
 
 export interface TestAppOptions {
