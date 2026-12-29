@@ -12,7 +12,7 @@ Route: **ultra** (role gate, hook loading, `.claude/**`, `.github/**`, the updat
 Every Dutch name of a file, directory, script, command, flag, hook, job, label, environment variable, key and field
 becomes English, with everything earlier phases moved to phase 8 (`docs/english-conversion.md`). After this phase a Dutch
 word is only left where phase 9 needs it or where D3 says so. At no moment is a protected path unprotected or a hook not
-loaded.
+loaded, in a session that started after PR 1 (D5).
 
 Facts, counted on the branch of the phase 7 names (`56d6aad06`); PR 1 counts again at its start:
 
@@ -56,7 +56,8 @@ Decisions, confirmed by the owner with the merge:
   (ADR 0135) a file name cannot be read back from a diff once references change in the same commit.
 - D5 **The role gate has no fallback to its old name.** With an anchor from before PR 1 it refuses every call on a branch
   that has PR 2, until another hook has fetched a new anchor or the session starts again. The old gate would not know the
-  new protected paths.
+  new protected paths. One case stays: a session that started before PR 1 in another checkout, was never started again and
+  works in a worktree on PR 2. It runs the old stubs, so the old gate judges the new paths. Order steps 2 and 3 prevent it.
 
 ## Roles and who sees what
 
@@ -317,7 +318,8 @@ The closed list; each is a reader outside the commit (D2).
   permitted replacement, in the place of its kind; with exactly those made in the old text, and Prettier where the
   repository formats the file, it equals the new text. A name may stay. The places:
   - a `file` entry: the whole path, a tail of it that starts after a `/`, and a relative import or link, which must
-    resolve to the old file before and to the new file after. A bare file name counts only when one entry has that name.
+    resolve to the old file before and to the new file after. A bare file name counts only when every entry with that
+    name gives the same new name.
     In an ADR or plan only the target of a link;
   - a `pnpm-script` entry: after `pnpm` or `pnpm run`, as a key of `scripts` in a `package.json`, and a name with a `:`
     also as a whole string or code span;
@@ -325,7 +327,8 @@ The closed list; each is a reader outside the commit (D2).
   - an `identifier` entry: a code span of a `.md` file under its `scope`.
 
   In a file whose old text holds both names of an entry (`identifier` excepted), that entry replaces nothing: the doubles of
-  rule 5 change only in a `none` commit. Workflow, job, hook and label names, keys and values are always `none`.
+  rule 5 change only in a `none` commit. Workflow, job, hook, label and required-check names, keys and values
+  are always `none`. `.kit/floor.json` changes only in `paths` commits.
 - **The entries come from the merge-base with `origin/main`**, so an entry added in the same branch excuses nothing. PR 1
   has no `paths` commit; PR 2 starts from a `main` that has PR 1, and changes in the map only `state`.
 - **Old code names in specs** are `identifier` entries with scope `docs/template/specs/`, or one file when an old name
@@ -353,25 +356,28 @@ The closed list; each is a reader outside the commit (D2).
 ### Order and owner actions
 
 1. **PR 1, commits:** tests of the tester; proof and tool; the map (all `file`, `pnpm-script`, `token` and `identifier`
-   entries, state `planned`); the names inside `.claude/hooks/` (`rename`; not in PR 2, which has kind `paths`); the
-   doubles of rule 5, points 1, 3 to 8, and the event argument in the hook. The five new hook entries are written here
+   entries, state `planned`); the names inside the loader (`rename`; not in PR 2, which has kind `paths`), in one write of
+   the whole file and without its export `draai`, because a running session loads it through the stubs; the doubles of rule 5, points 1, 3 to 8, and the event argument in the hook. The five new hook entries are written here
    (`none`): `role-gate.mjs` has the code, `rolhek.mjs` becomes the door.
-2. **Owner:** lands PR 1. Open sessions start again.
+2. **Owner:** lands PR 1, brings the main checkout to `main` and starts every open session again. The branch of PR 2 is
+   made after that, by a session that started after it.
 3. **PR 2, commits:** the `paths` commits per area (move and references together, so each commit is green); in
-   `.claude/hooks/` first `loader.mjs` beside `laden.mjs`, then the stubs, then `.claude/settings.json` (`none`); skills,
+   `.claude/hooks/` first `loader.mjs`, with the English export, beside `laden.mjs`, then the stubs, then
+   `.claude/settings.json` (`none`); point 9 of rule 5 before the `paths` commit that touches the app guard; skills,
    agents and rules; keys, values, fields and buckets per row of rule 4; workflows and labels (all `none`); generated
    files with their own command (`codeowners.mjs --write`, `starter-overlays.mjs --write`, the lint suppressions, the
    parser list); docs and the changelog fragment.
 4. **Owner, in the checkout of PR 2, when all stubs load `loader.mjs`:** `git rm .claude/hooks/laden.mjs`, then commit
-   and push. An agent cannot delete there. With the owner's yes (OV-5) also `git rm .claude/hooks/effect.mjs`, a stub
-   without a hook that no setting names; its branch in the loader goes too. Without that yes the stub loads `loader.mjs`
-   and stays.
+   and push. An agent cannot delete there; it gives the full commands, with a message that ends in `Invariance: none`. The
+   same commit takes `.claude/hooks/effect.mjs` out, a stub without a hook that no setting names (OV-5); its branch in the
+   loader goes too.
 5. **Owner, just before landing PR 2:** in the template repository on GitHub, Issues, Labels, rename `leerpunt` to
    `lesson`, `leerpunt-onvolledig` to `lesson-incomplete`, `leerpunt-zonder-bewijs` to `lesson-without-evidence`. No app has
    these labels. Renaming keeps them on every issue; `main` reads both since PR 1. Not earlier: the lesson script on `main`
    would make the old label again.
 6. **Owner:** lands PR 2 while few other PRs are open. An open branch merges `main`; on a conflict in a moved file the
-   branch applies its own change to the new file.
+   branch applies its own change to the new file. The main checkout goes to `main` again, or its settings lack the new
+   `pnpm` names.
 7. The cloud environment keeps its pasted setup script; it names no renamed file. Pasting the new text is optional.
 
 The ruleset, required checks and secrets of this repository do not change.
@@ -398,10 +404,10 @@ can use:
 PR 1:
 
 - **english-conversion-names/AC-1** — Given a `paths` commit that moves mapped files and makes only permitted replacements of rule 6, each kind in each of its places, when `check:invariance` runs, then it is green, also when an old name stays. Test: `test/scripts/invariance-paths.test.ts` (new)
-- **english-conversion-names/AC-2** — Given a `paths` commit with any difference that is not such a replacement, then it is red and names the file. Examples: a word of prose; a move without an entry; an import that resolves to another file; a bare file name that two entries share; an old code name outside a code span or scope; a removed test; a key, label or parser word that equals a script name; `['leerpunt', 'lesson']` that becomes `['lesson', 'lesson']`; another order of imports; `-x` that becomes `--x`; other spaces inside a string; ADR text outside a link. Test: `test/scripts/invariance-paths.test.ts` (new)
+- **english-conversion-names/AC-2** — Given a `paths` commit with any difference that is not such a replacement, then it is red and names the file. Examples: a word of prose; a move without an entry; an import that resolves to another file; a bare file name whose entries give different new names; an old code name outside a code span or scope; a removed test; a key, label or parser word that equals a script name; `['leerpunt', 'lesson']` that becomes `['lesson', 'lesson']`; another order of imports; `-x` that becomes `--x`; other spaces inside a string; ADR text outside a link. Test: `test/scripts/invariance-paths.test.ts` (new)
 - **english-conversion-names/AC-3** — Given a list of entries, when `rename-paths.mjs` runs, then files and references change so that AC-1 holds; edits for protected paths are printed and not written; a file with both names of an entry keeps both and is listed; and with one red file nothing is written. Test: `test/scripts/rename-paths.test.ts` (new)
 - **english-conversion-names/AC-4** — Given a `paths` commit that moves a file by an entry that the same branch added, then it is red. Test: `test/scripts/invariance-paths.test.ts` (new)
-- **english-conversion-names/AC-5** — Given every row of `FORMS`, `PERMITTED` and `PATH_CORPUS` in `test/hooks/`, plus a row for each command of rule 5, point 6 (alone, and with a second command behind it) and for the stop hook started by hand, that names an old command, script file, hook file or path, when the same row uses the new name, then the role gate gives the same verdict for every role, with the real `.claude/settings.json` and `.claude/gates.json`. Test: `test/hooks/role-gate-both-names.test.ts` (new)
+- **english-conversion-names/AC-5** — Given every row of `BASES` in every form of `FORMS`, and every row of `STATE_SETTERS`, `PERMITTED` and `PATH_CORPUS` in `test/hooks/`, plus a row for each command of rule 5, point 6 (alone, and with a second command behind it) and for the stop hook started by hand, that names an old command, script file, hook file or path, when the same row uses the new name, then the role gate gives the same verdict for every role, with the real `.claude/settings.json` and `.claude/gates.json`. Test: `test/hooks/role-gate-both-names.test.ts` (new)
 - **english-conversion-names/AC-6** — For every `file` entry of the map, the new path has the same write level, decision and owner in `.claude/gates.json` as the old path, and the same class in the starter manifest. Test: `test/rails/renamed-path-levels.test.ts` (new)
 - **english-conversion-names/AC-7** — Given an anchor with PR 1, when a stub asks for the old or the new name of a hook, also with `toolchain-herstel` or `toolchain-repair`, then the same hook runs with the same exit code and output. Test: `test/hooks/hook-doors.test.ts` (new)
 - **english-conversion-names/AC-8** — Given only `RAILS_ANKER` or only `RAILS_ANCHOR`, then a hook uses it; given both with a different value, then the role gate exits 2 and the toolchain hook repairs nothing, also with a readable `origin/main`; and neither name reaches the checks that a hook starts. Test: `test/hooks/anchor-names.test.ts` (new)
@@ -413,7 +419,7 @@ PR 1:
 
 PR 2 (each criterion on the loader is tested through the old and the new stub name):
 
-- **english-conversion-names/AC-14** — Given an anchor without the new hook names, then the role gate is refused with the existing line on a new session, without a network call or an old entry. Test: `test/hooks/loader-names.test.ts` (new)
+- **english-conversion-names/AC-14** — Given an anchor without the new hook names, then the role gate is refused with the existing line on a new session, without a network call or an old entry; and the status line stays silent, also without a network call. Test: `test/hooks/loader-names.test.ts` (new)
 - **english-conversion-names/AC-15** — Given that same anchor and a remote whose `main` has PR 1, then a workflow hook first fetches the new anchor and then runs; without a network it is refused. Test: `test/hooks/loader-names.test.ts` (new)
 - **english-conversion-names/AC-22** — Given that the script of the role gate, or of the workflow on `post-edit`, `stop` or `subagent-stop`, ends with another code than 0 or 2, then the loader exits 2. Test: `test/hooks/loader-names.test.ts` (new)
 - **english-conversion-names/AC-23** — Given a planted `.git/commondir`, then the role gate and the workflow gates are refused, the notification, session start and toolchain repair report it, and metrics and status line stay silent. Test: `test/hooks/loader-names.test.ts` (new)
@@ -432,7 +438,7 @@ PR 2 (each criterion on the loader is tested through the old and the new stub na
 
 | Situation | Behaviour | Error code |
 |---|---|---|
-| A session that started before PR 1 opens a branch with PR 2 | The role gate refuses until another hook fetched the anchor or the session starts again (D5, AC-14) | n/a |
+| A session that started before PR 1 opens a branch with PR 2 | The role gate refuses until another hook fetched the anchor or the session starts again (AC-14); D5 names the one case without a refusal | n/a |
 | An app skips the ruleset step | The PR of the update waits for `check:catalogus`; its text names the step (AC-27) | n/a |
 | A session on an old branch after PR 2 is on `main` | Old stub, new anchor: the door (AC-7) | n/a |
 | PR 2's own branch | The anchor is PR 1 and knows both names; `pnpm issue:lesson` is not trusted until PR 2 is on `main`, so lessons wait | n/a |
@@ -499,6 +505,8 @@ Also out: the database track, the names of D3, and any change of behaviour.
 - After landing: one lesson is written with `pnpm issue:lesson` and gets the label `lesson`.
 
 ## Open questions
+
+The owner said yes to OV-1 and OV-5 on 2026-12-29; the others follow the recommendation, and landing confirms them.
 
 - **OV-1** — May the agents edit the protected files listed under "Also affects", only for names, hook commands and the
   doubles of rule 5? Recommendation: yes, one approval for the whole list; the owner still reads and lands both PRs.
