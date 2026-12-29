@@ -27,6 +27,19 @@ test('on opening the focus is on the first field', () => {
   expect(document.activeElement).toBe(screen.getByRole('textbox', { name: 'Name' }));
 });
 
+test('pressing the close button keeps the focus in the field, only for the main mouse button', () => {
+  render(
+    <Dialog open onOpenChange={() => undefined} title="Invite" closeLabel="Close invite">
+      <Input aria-label="Name" />
+    </Dialog>,
+  );
+  const close = screen.getByRole('button', { name: 'Close invite' });
+
+  // fireEvent answers false when the default action, here the focus change, was prevented.
+  expect(fireEvent.pointerDown(close, { button: 0 })).toBe(false);
+  expect(fireEvent.pointerDown(close, { button: 2 })).toBe(true);
+});
+
 // Sheet (navigation on narrow screens): a click on the dimmed strip (target: the <dialog> itself) closes it, a click
 // inside does not.
 test('sheet: a click beside the panel closes, a click inside does not', () => {

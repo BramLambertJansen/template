@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useEffect, useId, useRef, useState, type ChangeEvent, type PointerEvent, type ReactNode } from 'react';
+import { useEffect, useId, useRef, useState, type ChangeEvent, type ReactNode } from 'react';
 import {
   useController,
   useForm,
@@ -16,6 +16,7 @@ import { ErrorReference } from './error-reference.tsx';
 import { useErrorText } from './error-texts.tsx';
 import { Field } from './field.tsx';
 import { FormErrorSummary, type FormErrorSummaryOptions } from './form-error-summary.tsx';
+import { keepFocus } from './keep-focus.ts';
 import { useUiTexts } from './ui-language.tsx';
 
 // Forms (framework §5): zodResolver on the shared schema, validate on blur and then while typing
@@ -32,12 +33,6 @@ function codeOf(error: unknown): string | undefined {
   return typeof error === 'object' && error !== null && 'code' in error && typeof error.code === 'string'
     ? error.code
     : undefined;
-}
-
-// Blur validation can insert error text between pointerdown and click and move the button off the pointer, so the click
-// misses. Keep the field focused until the click.
-function keepFocus(event: PointerEvent): void {
-  if (event.button === 0) event.preventDefault();
 }
 
 interface FormProps<Input extends FieldValues, Output> {

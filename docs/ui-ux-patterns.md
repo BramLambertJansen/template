@@ -12,7 +12,8 @@ and with working examples on `/design-system`. No new API route, permission, mig
   The summary focus follows the deferred field focus of RHF; an unmount or a changed error selection cancels the timer.
   With pointer operation of the submit button the field keeps its focus until the click: blur validation may not move
   the button between pressing and releasing. Pointerdown alone submits nothing; keyboard operation stays native.
-  The `secondaryAction`, such as Cancel, does the same in every form, also without a summary.
+  The `secondaryAction`, such as Cancel, does the same in every form, also without a summary, and so does the close button
+  of `Dialog`.
 - `FormChanges` shows, on changed input, a status and a discard action that resets RHF to the saved defaultValues.
   After discarding, focus goes to the registered field `focusOnDiscard`; while submitting, discarding is disabled.
   The parent calls `form.reset(savedValues)` after actual save success;
