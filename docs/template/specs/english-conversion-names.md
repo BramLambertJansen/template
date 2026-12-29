@@ -16,7 +16,7 @@ loaded, in a session that started after PR 1 (D5).
 
 Facts, counted on the branch of the phase 7 names (`56d6aad06`); PR 1 counts again at its start:
 
-- 741 files get a new name: 169 of the table in rule 1, 384 tests, 188 fixtures. No new name exists already. 1,276 files
+- 741 files get a new name: 169 of the table in rule 1 and 572 under `test/` (188 of them fixtures). No new name exists already. 1,276 files
   name one of them.
 - `check:language` still counts 215 Dutch names in code: keys, output fields, names in `.claude/hooks/`, placeholders.
 - 110 specs hold 443 old code names from phase 7.
@@ -57,7 +57,7 @@ Decisions, confirmed by the owner with the merge:
 - D5 **The role gate has no fallback to its old name.** With an anchor from before PR 1 it refuses every call on a branch
   that has PR 2, until another hook has fetched a new anchor or the session starts again. The old gate would not know the
   new protected paths. One case stays: a session that started before PR 1 in another checkout, was never started again and
-  works in a worktree on PR 2. It runs the old stubs, so the old gate judges the new paths. Order steps 2 and 3 prevent it.
+  works in a worktree on PR 2. It runs the old stubs, so the old gate judges the new paths. Order step 2 prevents it.
 
 ## Roles and who sees what
 
@@ -310,7 +310,7 @@ The closed list; each is a reader outside the commit (D2).
 9. The app guard (`starter/hooks/guard.mjs`) still treats `issue:leerpunt` as the lesson command: a session that runs
    during the update has the old settings.
 10. Flags, subcommands and keys that are `both` in the map, and the hook event argument `toolchain-herstel`: the loader and
-    the hook accept it beside `toolchain-repair`.
+    the hook accept it beside `toolchain-repair` (the hook from PR 1, the loader from PR 2, which first sends the new one).
 
 ### Rule 6 — the proof (PR 1)
 
@@ -328,7 +328,7 @@ The closed list; each is a reader outside the commit (D2).
 
   In a file whose old text holds both names of an entry (`identifier` excepted), that entry replaces nothing: the doubles of
   rule 5 change only in a `none` commit. Workflow, job, hook, label and required-check names, keys and values
-  are always `none`. `.kit/floor.json` changes only in `paths` commits.
+  are always `none`. In PR 2 `.kit/floor.json` changes only in `paths` commits.
 - **The entries come from the merge-base with `origin/main`**, so an entry added in the same branch excuses nothing. PR 1
   has no `paths` commit; PR 2 starts from a `main` that has PR 1, and changes in the map only `state`.
 - **Old code names in specs** are `identifier` entries with scope `docs/template/specs/`, or one file when an old name
@@ -338,7 +338,7 @@ The closed list; each is a reader outside the commit (D2).
   `rename-identifiers.mjs` it computes everything first, writes nothing when the proof is red, and prints edits under
   `.claude/`, `starter/.claude/`, `test/setup/` and in `.env.example` for Edit. It shares no matching code with the check.
   It lists the files with both names, and leaves this spec, the glossary and the files of D3 alone, except for links.
-- `check:language` judges the parts of a path as names.
+- `check:language` judges the parts of a path as names. `door` and `norm` are English words there.
 
 **Checks that compare with `main`** stay as they are. What the dry run gave:
 
@@ -407,7 +407,7 @@ PR 1:
 - **english-conversion-names/AC-2** — Given a `paths` commit with any difference that is not such a replacement, then it is red and names the file. Examples: a word of prose; a move without an entry; an import that resolves to another file; a bare file name whose entries give different new names; an old code name outside a code span or scope; a removed test; a key, label or parser word that equals a script name; `['leerpunt', 'lesson']` that becomes `['lesson', 'lesson']`; another order of imports; `-x` that becomes `--x`; other spaces inside a string; ADR text outside a link. Test: `test/scripts/invariance-paths.test.ts` (new)
 - **english-conversion-names/AC-3** — Given a list of entries, when `rename-paths.mjs` runs, then files and references change so that AC-1 holds; edits for protected paths are printed and not written; a file with both names of an entry keeps both and is listed; and with one red file nothing is written. Test: `test/scripts/rename-paths.test.ts` (new)
 - **english-conversion-names/AC-4** — Given a `paths` commit that moves a file by an entry that the same branch added, then it is red. Test: `test/scripts/invariance-paths.test.ts` (new)
-- **english-conversion-names/AC-5** — Given every row of `BASES` in every form of `FORMS`, and every row of `STATE_SETTERS`, `PERMITTED` and `PATH_CORPUS` in `test/hooks/`, plus a row for each command of rule 5, point 6 (alone, and with a second command behind it) and for the stop hook started by hand, that names an old command, script file, hook file or path, when the same row uses the new name, then the role gate gives the same verdict for every role, with the real `.claude/settings.json` and `.claude/gates.json`. Test: `test/hooks/role-gate-both-names.test.ts` (new)
+- **english-conversion-names/AC-5** — Given a frozen list with, for each old name that the role gate itself holds (`issue:leerpunt` and `issue-leerpunt.mjs`; `werkstraat.mjs` in each of its places; `feiten.mjs`, relative and absolute; `pnpm leespad`; `pnpm meting`), at least one allowed row where a form is allowed and one refused row, and the rows of `PATH_CORPUS` with an old name, each alone, in every form of `FORMS` and behind every `STATE_SETTERS` (the commands of rule 5, point 6, also with a second command behind them), when the same row uses the new name, then the role gate gives the same verdict for every role, with the real `.claude/settings.json` and `.claude/gates.json`; a name of the list without a row fails. Test: `test/hooks/role-gate-both-names.test.ts` (new)
 - **english-conversion-names/AC-6** — For every `file` entry of the map, the new path has the same write level, decision and owner in `.claude/gates.json` as the old path, and the same class in the starter manifest. Test: `test/rails/renamed-path-levels.test.ts` (new)
 - **english-conversion-names/AC-7** — Given an anchor with PR 1, when a stub asks for the old or the new name of a hook, also with `toolchain-herstel` or `toolchain-repair`, then the same hook runs with the same exit code and output. Test: `test/hooks/hook-doors.test.ts` (new)
 - **english-conversion-names/AC-8** — Given only `RAILS_ANKER` or only `RAILS_ANCHOR`, then a hook uses it; given both with a different value, then the role gate exits 2 and the toolchain hook repairs nothing, also with a readable `origin/main`; and neither name reaches the checks that a hook starts. Test: `test/hooks/anchor-names.test.ts` (new)
@@ -419,7 +419,7 @@ PR 1:
 
 PR 2 (each criterion on the loader is tested through the old and the new stub name):
 
-- **english-conversion-names/AC-14** — Given an anchor without the new hook names, then the role gate is refused with the existing line on a new session, without a network call or an old entry; and the status line stays silent, also without a network call. Test: `test/hooks/loader-names.test.ts` (new)
+- **english-conversion-names/AC-14** — Given an anchor without the new hook names, then the role gate is refused with the existing line on a new session, without a network call or an old entry; and the status line prints nothing on stdout and exits 0, also without a network call. Test: `test/hooks/loader-names.test.ts` (new)
 - **english-conversion-names/AC-15** — Given that same anchor and a remote whose `main` has PR 1, then a workflow hook first fetches the new anchor and then runs; without a network it is refused. Test: `test/hooks/loader-names.test.ts` (new)
 - **english-conversion-names/AC-22** — Given that the script of the role gate, or of the workflow on `post-edit`, `stop` or `subagent-stop`, ends with another code than 0 or 2, then the loader exits 2. Test: `test/hooks/loader-names.test.ts` (new)
 - **english-conversion-names/AC-23** — Given a planted `.git/commondir`, then the role gate and the workflow gates are refused, the notification, session start and toolchain repair report it, and metrics and status line stay silent. Test: `test/hooks/loader-names.test.ts` (new)

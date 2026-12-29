@@ -249,6 +249,33 @@
         "      - run: pnpm lint",
         "      - run: pnpm build"
       ]
+    },
+    "pathsReplaced": {
+      "path": "scripts/oud.yml",
+      "old": [
+        "# Used by scripts/oud.yml.",
+        "name: toets",
+        "on: push",
+        "jobs:",
+        "  toets:",
+        "    runs-on: ubuntu-latest",
+        "    steps:",
+        "      - run: pnpm test",
+        "      - run: pnpm lint",
+        "      - run: pnpm typecheck"
+      ],
+      "new": [
+        "# Used by scripts/new.yml.",
+        "name: toets",
+        "on: push",
+        "jobs:",
+        "  toets:",
+        "    runs-on: ubuntu-latest",
+        "    steps:",
+        "      - run: pnpm test",
+        "      - run: pnpm lint",
+        "      - run: pnpm typecheck"
+      ]
     }
   }
 }
