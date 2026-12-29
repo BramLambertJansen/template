@@ -51,9 +51,10 @@ const approved = '---\nstatus: goedgekeurd\nnamespace: kit-probe-invoices\n---\n
 // The menu test names the link literally or from the texts of the app.
 const DASHBOARD = /'Dashboard'|copy\.nav\.dashboard/;
 
-// The lines of the menu test that name the new menu item.
+// The menu lists of the menu test that hold the new item, by its name or its text; a long list breaks over lines.
 function menuLines(text: string | undefined): string[] {
-  return (text ?? '').split('\n').filter((line) => line.includes("'kit-probe-invoices'"));
+  const lists = (text ?? '').match(/\.toStrictEqual\(\[[^\]]*\]\)/g) ?? [];
+  return lists.filter((list) => /'kit-probe-invoices'|copy\.kitProbeInvoices\.title/.test(list));
 }
 
 function refuses(action: () => unknown, message: RegExp): void {

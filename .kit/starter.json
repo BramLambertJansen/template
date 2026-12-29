@@ -93,6 +93,7 @@
     "test/rails/new-resource-language.test.ts",
     "test/rails/new-resource-lijst.test.ts",
     "test/rails/new-resource-lijstvorm.test.ts",
+    "test/rails/new-resource-menu.test.ts",
     "test/rails/new-resource-oracle.test.ts",
     "test/rails/new-resource-parts.test.ts",
     "test/rails/new-resource-security.test.ts",

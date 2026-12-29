@@ -1,15 +1,15 @@
-// pnpm new:resource <naam> (ADR 0047; OV-n below is 0016 OV-n): a resource along the golden path, in two phases (OV-2).
+// pnpm new:resource <naam>: a resource along the golden path, in two phases.
 //  - Without docs/specs/<naam>.md: only the spec skeleton (status voorstel). With status voorstel: refuse.
-//  - With an approved spec (with --rollen): workflow step 2 (framework §8, OV-1b): contract, handlers that return 501,
-//    migration with the table pattern (ADR 0047), branded ID, queries, screen, route, menu item
-//    and texts. No tests: the tester writes those.
+//  - With an approved spec (with --rollen): the skeleton of the build: contract, handlers that return 501, migration with
+//    the table pattern, branded ID, queries, screen, route, menu item and texts. No tests: the tester writes those.
 // It does not write existing tests (permissions.test.ts, the menu test): it prints the exact change and the main session
-// applies it with Edit and names it with a reason in the PR (OV-4). It does write permissions.ts and app.ts: they are
-// no gate any more (ADR 0046 point 32); the reviewer checks a new permission or route (R-WORK-09, ADR 0089 point 8). When a target already exists, it writes nothing (OV-5).
-// Neither does it write test/security/app/resources.ts (spec security-suite, PR 4): it prints the declaration (APP_ROUTES
-// and APP_RESOURCES, samples as INVULLEN) and the tester takes it over and fills in the samples. The same holds for the
-// lines of APP_ORACLE in test/security/app/oracle.ts (spec suite-volgt-contract): printed, not written.
-// Templates in scripts/kit/templates/; check:new-resource proves that the output passes the fast checks of the starter (OV-7, ADR 0133).
+// applies it with Edit and names it with a reason in the PR. Tests it cannot change safely it names, to change by hand.
+// It does write permissions.ts and app.ts: they are no gate; the reviewer checks a new permission or route. When a target
+// already exists, it writes nothing.
+// Neither does it write test/security/app/resources.ts: it prints the declaration (APP_ROUTES and APP_RESOURCES, samples
+// as INVULLEN) and the tester takes it over and fills in the samples. The same holds for the lines of APP_ORACLE in
+// test/security/app/oracle.ts: printed, not written.
+// Templates in scripts/kit/templates/; check:new-resource proves that the output passes the fast checks of the starter.
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
@@ -22,7 +22,7 @@ import { unsafeCast } from '../../src/core/shared/unsafe-cast.ts';
 
 const TEMPLATES = path.join(import.meta.dirname, 'templates');
 // Fixed copies of what this generator reads from the shared word table (rails/hooks/lib/bilingual.mjs): the generator
-// imports no factory code (split inventory S4). test/scripts/new-resource-table.test.ts keeps both equal to the table.
+// imports no factory code. test/scripts/new-resource-table.test.ts keeps both equal to the table.
 /** @type {readonly (readonly [dutch: string, english: string])[]} */
 export const SPEC_STATUS_PAIRS = [
   ['voorstel', 'proposed'],
@@ -31,7 +31,7 @@ export const SPEC_STATUS_PAIRS = [
 ];
 /** @type {readonly [dutch: string, english: string]} */
 export const ROLES_FLAG = ['--rollen', '--roles'];
-// Plural, kebab-case, English, without inflection (OV-5); the table name with suffixes stays under 63 characters.
+// Plural, kebab-case, English, without inflection; the table name with suffixes stays under 63 characters.
 const NAME = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/;
 const MAX_NAME = 40;
 // Paths under /api that core already uses.
@@ -44,7 +44,7 @@ export class NewResourceError extends Error {}
  * @typedef {{ name: string, Name: string, nameCamel: string, table: string, NAME: string }} Names
  * @typedef {{ filePath: string, content: string, fresh: boolean }} File
  * @typedef {{ filePath: string, search: string, replace: string }} GateChange
- * @typedef {{ phase: 'skelet' | 'bouw', files: File[], gates: GateChange[], declaration: GateChange[] }} Plan
+ * @typedef {{ phase: 'skelet' | 'bouw', files: File[], gates: GateChange[], declaration: GateChange[], byHand: string[] }} Plan
  * @typedef {{ roles?: readonly string[] | undefined, now?: Date }} Options
  */
 
@@ -66,7 +66,7 @@ export function checkName(name) {
 }
 
 /**
- * Phase from the spec (OV-2). The status is only read locally; that the owner set it is proven only by check-spec-approval.
+ * Phase from the spec. The status is only read locally; that the owner set it is proven only by check-spec-approval.
  * @param {string | null} spec
  * @param {string} name
  * @returns {'skelet' | 'bouw'}
@@ -74,7 +74,7 @@ export function checkName(name) {
 export function phase(spec, name) {
   if (spec === null) return 'skelet';
   const status = /^status:\s*(\S+)/m.exec(spec)?.[1];
-  // An English status reads as its Dutch word (spec english-conversion-expand/AC-8); an unknown one keeps its raw word.
+  // An English status reads as its Dutch word; an unknown one keeps its raw word.
   const word = SPEC_STATUS_PAIRS.find(([dutch, english]) => status === dutch || status === english)?.[0];
   if (word === 'goedgekeurd') return 'bouw';
   if (word === 'voorstel')
@@ -158,7 +158,7 @@ function kitTexts(root, n) {
 }
 
 /**
- * A text group of the app with this name, in ui.ts or in a language file next to it (spec ui-language).
+ * A text group of the app with this name, in ui.ts or in a language file next to it.
  * @param {string} root
  * @param {Names} n
  * @returns {string[]}
@@ -210,14 +210,13 @@ export function migrationVersion(root, now) {
     .at(-1);
   if (last === undefined || last < fresh) return fresh;
   const next = BigInt(last) + 1n;
-  // A version that ends in 60 to 99 is the kit's (spec kit-names): take the next round hundred.
+  // A version that ends in 60 to 99 is the kit's: take the next round hundred.
   return String(next % 100n >= 60n ? (next / 100n + 1n) * 100n : next);
 }
 
 /**
  * Insert `insertion` before the last `anchor` before `until` (or in the whole file). With `from` before the first `anchor` after
- * that declaration: so an insertion lands in that one list, also when another list follows later in the file (spec
- * resource-generator, AC-2 and AC-3).
+ * that declaration: so an insertion lands in that one list, also when another list follows later in the file.
  * @param {{ text: string, filePath: string }} file
  * @param {{ anchor: string, until?: string, from?: string }} spot
  * @param {string} insertion
@@ -351,8 +350,8 @@ function limits(root, n) {
 }
 
 /**
- * The language of the texts: APP_LANGUAGE in src/shared/app.ts (spec ui-language). Dutch without that constant, as in an
- * app from before it.
+ * The language of the texts: APP_LANGUAGE in src/shared/app.ts. Dutch without that constant, as in an app from before
+ * it.
  * @param {string} root
  * @returns {import('../../src/core/shared/language.ts').UiLanguage}
  */
@@ -385,7 +384,7 @@ function copyUi(root, n) {
 }
 
 /**
- * The privacy register (spec privacy, privacy/AC-2): a line for the new table, equal to its row in app.retention from
+ * The privacy register: a line for the new table, equal to its row in app.retention from
  * migratie.sql.tmpl, before the placeholder `<app-tabel>`. Without a register (a test copy with only the source files) nothing.
  * @param {string} root @param {Names} n
  * @returns {Record<string, { content: string, fresh: boolean }>}
@@ -416,7 +415,7 @@ function nav(root, n) {
 }
 
 /**
- * permissions.ts and app.ts, which the script writes itself (ADR 0046 point 32).
+ * permissions.ts and app.ts, which the script writes itself.
  * @param {string} root
  * @param {Names} n
  * @param {readonly string[]} roles
@@ -432,17 +431,19 @@ function permissionAndApp(root, n, roles) {
 }
 
 /**
+ * The changes to print for existing tests, and the notices for what has to be changed by hand.
  * @param {string} root
  * @param {Names} n
  * @param {readonly string[]} roles
- * @returns {Record<string, string>} path → new content
+ * @returns {{ content: Record<string, string>, byHand: string[] }} content: path → new content
  */
-function gateContent(root, n, roles) {
+function testChanges(root, n, roles) {
   const testLines = `\n  '${n.name}:read': [${roles.map((role) => `'${role}'`).join(', ')}],\n  '${n.name}:write': [${roles.map((role) => `'${role}'`).join(', ')}],`;
   const test = 'src/shared/permissions.test.ts';
+  const menu = menuTest(root, n, roles);
   return {
-    [test]: insertConstant(file(read(root, test), test), 'own', testLines),
-    ...menuTest(root, n, roles),
+    content: { [test]: insertConstant(file(read(root, test), test), 'own', testLines), ...menu.content },
+    byHand: [...menu.byHand, ...startScreens(root, n, roles)],
   };
 }
 
@@ -458,23 +459,81 @@ function app(root, n) {
   return extendList(file(withImport, filePath), /export const routes = \[([^\]]*)\] as const;/, routes.join(', '));
 }
 
+const MENU_TEST = 'src/web/routes.test.tsx';
+const START_SCREENS = 'e2e/start-screens.spec.ts';
+// A menu list of the menu test: `.toStrictEqual([…])` that starts with Home, on one line or several.
+const MENU_LIST = /(?<=\.toStrictEqual\(\[\s*)(?:'Home'|copy\.nav\.home)[^\]]*(?=\]\))/g;
+
 /**
- * The menu test (spec accountbeheer, AC-2/AC-3) names the links per role, literally or from `copy.nav`; the new menu item is added for every
- * role from --rollen. The role of an expectation is that of the last `show(…, <rol>)` before it.
+ * The entries of a list with `entry` behind them: the comma goes right behind the last entry, so a comment after it
+ * cannot swallow the new one, and a trailing comma leaves no empty place.
+ * @param {string} list  the content between the brackets
+ * @param {string} entry
+ */
+function appendEntry(list, entry) {
+  const scanner = ts.createScanner(ts.ScriptTarget.Latest, true, ts.LanguageVariant.Standard, list);
+  let end = 0;
+  let comma = -1;
+  for (let token = scanner.scan(); token !== ts.SyntaxKind.EndOfFileToken; token = scanner.scan()) {
+    if (token === ts.SyntaxKind.CommaToken) comma = scanner.getTokenStart();
+    else end = scanner.getTokenEnd();
+  }
+  const tail = comma < end ? list.slice(end) : list.slice(end, comma) + list.slice(comma + 1);
+  return `${list.slice(0, end)},${tail.trimEnd()}\n${entry}`;
+}
+
+/**
+ * The menu test names the links per role, literally or from `copy.nav`; the new menu item is added for every role from
+ * --rollen, by its text when the list reads `copy.nav`. The role of an expectation is that of the last `show(…, <rol>)`
+ * before it.
  * @param {string} root
  * @param {Names} n
  * @param {readonly string[]} roles
- * @returns {Record<string, string>}
+ * @returns {{ content: Record<string, string>, byHand: string[] }}
  */
 function menuTest(root, n, roles) {
-  const filePath = 'src/web/routes.test.tsx';
-  const text = readAs(root, filePath);
-  if (text === null) return {};
-  const fresh = text.replace(/\.toStrictEqual\(\[((?:'Home'|copy\.nav\.home)[^\]]*)\]\)/g, (whole, list, index) => {
+  const text = readAs(root, MENU_TEST);
+  if (text === null) return { content: {}, byHand: [] };
+  const title = `copy.${n.nameCamel}.title`;
+  /** @type {Set<string>} */
+  const found = new Set();
+  let literal = false;
+  const fresh = text.replace(MENU_LIST, (list, index) => {
     const role = [...text.slice(0, Number(index)).matchAll(/show\('[^']*', (\w+)\)/g)].at(-1)?.[1];
-    return role !== undefined && roles.includes(role) ? `.toStrictEqual([${String(list)}, '${n.name}'])` : whole;
+    if (role === undefined || !roles.includes(role)) return list;
+    found.add(role);
+    const reads = list.includes('copy.nav.');
+    literal ||= !reads;
+    return appendEntry(list, reads ? title : `'${n.name}'`);
   });
-  return fresh === text ? {} : { [filePath]: fresh };
+  const missing = roles.filter((role) => !found.has(role));
+  const byHand = [
+    ...(literal
+      ? [
+          `${MENU_TEST}: a menu list writes its names literally and gets '${n.name}'; the new name has to follow the title (${title}) by hand.`,
+        ]
+      : []),
+    ...(missing.length > 0
+      ? [
+          `${MENU_TEST}: no menu list recognised for ${missing.join(', ')}; where it expects that menu, add the new item (${title}) by hand.`,
+        ]
+      : []),
+  ];
+  return { content: fresh === text ? {} : { [MENU_TEST]: fresh }, byHand };
+}
+
+/**
+ * The browser test of the start screens names the menu too. An app rewrites that file, so it is named, not changed.
+ * @param {string} root
+ * @param {Names} n
+ * @param {readonly string[]} roles
+ * @returns {string[]}
+ */
+function startScreens(root, n, roles) {
+  if (!existsSync(path.join(root, START_SCREENS))) return [];
+  return [
+    `${START_SCREENS}: where it expects the menu, add copy.${n.nameCamel}.title as the last link by hand, for these roles: ${roles.join(', ')}.`,
+  ];
 }
 
 const RESOURCES = 'test/security/app/resources.ts';
@@ -487,7 +546,7 @@ const ACTIONS = [
 ];
 
 /**
- * The declaration for the security suite (spec security-suite, "Wat niet generiek kan"): one line per route in
+ * The declaration for the security suite, for what it cannot derive by itself: one line per route in
  * APP_ROUTES and one line in APP_RESOURCES. Every structure is a separate content against the original, so that every
  * change fits the current file on its own. Empty when the file is not there.
  * @param {string} root
@@ -529,8 +588,8 @@ function declarationContent(root, n, roles) {
 const ORACLE = 'test/security/app/oracle.ts';
 
 /**
- * The lines for APP_ORACLE (spec suite-volgt-contract, design 2): without `<naam>:read` and `<naam>:write` in the oracle
- * security/AC-4 is red as soon as permissions.ts has them. Separate from resources.ts; empty when oracle.ts is not there.
+ * The lines for APP_ORACLE: without `<naam>:read` and `<naam>:write` in the oracle the security suite is red as soon as
+ * permissions.ts has them. Separate from resources.ts; empty when oracle.ts is not there.
  * @param {string} root
  * @param {Names} n
  * @param {readonly string[]} roles
@@ -587,7 +646,7 @@ async function formatted(root, filePath, content) {
 }
 
 /**
- * Which files phase 2 creates, changes and prints as a gate change (OV-3b: docs/gouden-pad.md names them all).
+ * Which files phase 2 creates, changes and prints as a gate change (docs/gouden-pad.md names them all).
  * @param {Names} n
  * @param {string} version  timestamp of the migration
  */
@@ -668,6 +727,7 @@ export async function plan(root, name, options = {}) {
       files: [{ filePath: `docs/specs/${name}.md`, content: fill('spec.md.tmpl', n), fresh: true }],
       gates: [],
       declaration: [],
+      byHand: [],
     };
   }
   const roles = parseRoles(options.roles?.join(','));
@@ -683,8 +743,9 @@ export async function plan(root, name, options = {}) {
       fresh,
     })),
   );
+  const { content, byHand } = testChanges(root, n, roles);
   const gates = await Promise.all(
-    Object.entries(gateContent(root, n, roles)).map(async ([filePath, content]) =>
+    Object.entries(content).map(async ([filePath, content]) =>
       hunk(filePath, read(root, filePath), await formatted(root, filePath, content)),
     ),
   );
@@ -695,11 +756,11 @@ export async function plan(root, name, options = {}) {
         hunk(filePath, read(root, filePath), await formatted(root, filePath, content)),
       ),
   );
-  return { phase: current, files, gates, declaration };
+  return { phase: current, files, gates, declaration, byHand };
 }
 
 /**
- * src/web/routeTree.gen.ts again, with the generator of the already installed router plugin, without Vite (OV-6). The same
+ * src/web/routeTree.gen.ts again, with the generator of the already installed router plugin, without Vite. The same
  * options as in vite.config.ts; test/rails/new-resource.test.ts proves that the output equals the committed one.
  * @param {string} root
  * @param {string} [out]
@@ -775,6 +836,7 @@ function report(p, trial) {
     '',
     'Existing tests: make these changes with Edit and name them with a reason in the PR:',
     ...gates,
+    ...(p.byHand.length === 0 ? [] : ['', ...p.byHand]),
     ...declaration,
     '',
     'Then: pnpm db:generate (runner), pnpm typecheck and pnpm lint. The tester writes the tests; the handlers return 501 until then.',
@@ -782,7 +844,7 @@ function report(p, trial) {
 }
 
 /**
- * The arguments with `--roles` in its Dutch form `--rollen`, also as `--roles=<list>` (AC-19, AC-35); both names is a
+ * The arguments with `--roles` in its Dutch form `--rollen`, also as `--roles=<list>`; both names is a
  * usage error. Words after a bare `--` are left as they are.
  * @param {readonly string[]} argv
  * @returns {string[]}
