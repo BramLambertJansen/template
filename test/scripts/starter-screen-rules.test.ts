@@ -110,6 +110,11 @@ describe('the screen rules in the assembled starter', () => {
     expectAbsent(text, /\(spec /, { recognizes: ['(spec schillen)'], allows: ['(the spec asks for it)'] });
     expectAbsent(text, /framework\s§/, { recognizes: ['framework §8'] });
     expectAbsent(text, /facts\.mjs/, { recognizes: ['node scripts/kit/facts.mjs tokens'] });
+    // The source in brackets at the end of a rule line, in the other forms of the template.
+    expectAbsent(text, /\((?:fw|dod|rules|AGENTS)\b[^()]*\)\s*$/m, {
+      recognizes: ['- x (fw)', '- x (dod)', '- x (rules)', '- x (AGENTS, rules)', '- x (fw, 0124)'],
+      allows: ['(lint rules rails/router)', '(375 and 1280 px, axe)', '(rules) and more'],
+    });
   });
 });
 
@@ -138,6 +143,19 @@ describe('the derivation of the screen rules', () => {
     const added = sourcesWith((text) => text.replace('- **R-UI-07**', '- **R-WEB-99** A new rule (fw)\n- **R-UI-07**'));
     expect(read(added, SOURCE)).toContain('R-WEB-99');
     expect(() => derivedOverlays(added)).toThrow(/R-WEB-99/);
+  });
+
+  test.each([
+    ['R-UI-07', 'with another bullet', (text: string) => text.replace('- **R-UI-07**', '* **R-UI-07**')],
+    [
+      'R-WEB-99',
+      'with a colon after the id',
+      (text: string) => text.replace('- **R-UI-07**', '- **R-WEB-99**: x\n- **R-UI-07**'),
+    ],
+  ])('component-search/AC-19: the line of %s %s stops it and is named', (id, _form, change) => {
+    const changed = sourcesWith(change);
+    expect(read(changed, SOURCE)).not.toBe(read(REPO, SOURCE));
+    expect(() => derivedOverlays(changed)).toThrow(id);
   });
 
   test.each(CUTS.map(([from]) => from))('component-search/AC-19: without the cut %s it stops and names it', (cut) => {

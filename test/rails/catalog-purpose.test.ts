@@ -96,6 +96,8 @@ const FAULTS = [
     (name: string) => `/**\n * @purpose Groups related content\n * in a bordered box.\n */\n${lineless(name)}`,
     wrong,
   ],
+  // TypeScript would end the line at ` @` without a word: what is left would pass.
+  ['a line with an @ word', (name: string) => tagged(name, 'Groups related content @mention in a box.'), wrong],
   ['a line that only repeats the name', (name: string) => tagged(name, `The ${name} component`), wrong],
 ] as const;
 
@@ -171,7 +173,11 @@ describe('check:catalog and a component in a screen', () => {
   test('component-search/AC-24: without a line it ends with exit 0 and is not named', () => {
     const result = check({
       framework: [core('Card', tagged('Card', GOOD))],
-      files: { 'src/web/features/files/files-page.tsx': lineless('DeleteDialog') },
+      files: {
+        'src/web/features/files/files-page.tsx': lineless('DeleteDialog'),
+        // Through main.tsx the check reads the screen too.
+        'src/web/main.tsx': `${importLine(['DeleteDialog'], './features/files/files-page.tsx')}export const screen = <DeleteDialog />;\n`,
+      },
     });
     expect(result.status, result.stderr).toBe(0);
     expect(`${result.stdout}${result.stderr}`).not.toContain('DeleteDialog');

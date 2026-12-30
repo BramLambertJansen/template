@@ -230,6 +230,7 @@ describe('component search: filler words', () => {
       'src/web/ui/all.tsx': [
         component('Alfa', 'Opens choices: menu, button.'),
         component('Bravo', 'Something for a thing, for example.'),
+        component('Charlie', 'a an and any are for from in into is it of on or that the this to when with'),
       ].join('\n'),
     });
   });
@@ -312,7 +313,8 @@ describe('component search: a hit and its parts', () => {
         'src/core/web/ui/table.tsx': table,
         'src/web/features/alfa/alfa-page.tsx': use('AlfaPage'),
         'src/web/features/bravo/bravo-page.tsx': use('BravoPage'),
-        'src/web/ui/charlie.tsx': use('Charlie', './kit.ts'),
+        // By the alphabet this user comes first; screens are named before it.
+        'src/core/web/account/charlie.tsx': use('Charlie', '../../../web/ui/kit.ts'),
       },
       kitExport('SidebarShell, SidebarShell as AppShell', 'sidebar-shell') + kitExport('Table', 'table'),
     );
@@ -327,7 +329,7 @@ describe('component search: a hit and its parts', () => {
       '- SidebarShell, AppShell · Frames every screen with links on the side. · src/core/web/ui/sidebar-shell.tsx:2 · tone=dark|light',
     );
     const [, first = '', second = ''] = /^3 \(([^,]+), ([^,]+), \+1\)$/.exec(users) ?? [];
-    // Features are named first; the third user, in src/web/ui, is the one that is left out.
+    // Features are named first; the third user, in src/core/web, is the one that is left out.
     expect([first, second].sort()).toStrictEqual([
       'src/web/features/alfa/alfa-page.tsx',
       'src/web/features/bravo/bravo-page.tsx',
@@ -352,6 +354,7 @@ describe('component search: used by', () => {
     'src/web/features/report/report-page.tsx',
     'src/web/features/cells/cells-page.tsx',
     'src/web/ui/report-card.tsx',
+    'src/core/web/account/account-panel.tsx',
   ];
   let dir = '';
   beforeAll(() => {
@@ -372,12 +375,26 @@ describe('component search: used by', () => {
       ].join('\n'),
       'src/web/ui/kit.ts': `${kitExport('Table', 'table')}${importOf('#core/web/ui/table.tsx', '{ Table }')}void Table;\n`,
       'src/web/ui/index.ts': `${exportOf('*', './kit.ts')}${importOf('./kit.ts', '{ Table }')}void Table;\n`,
-      'src/web/routes/stock.tsx': `${importOf('../features/stock/stock-page.tsx', '{ StockPage }')}export const Route = { component: StockPage };\n`,
+      // The imports of the test and the generated file put them into the program, so that the filter has to drop them.
+      'src/web/routes/stock.tsx': [
+        importOf('../features/stock/stock-page.tsx', '{ StockPage }'),
+        "import '../features/stock/stock.test.tsx';\n",
+        "import '../routeTree.gen.ts';\n",
+        'export const Route = { component: StockPage };\n',
+      ].join(''),
+      // Only imports and re-exports: no use.
+      'src/web/features/stock/pass-on.ts': [
+        importOf(barrel, '{ Table }'),
+        exportOf('{ Table as Again }', barrel),
+        'export { Table };\n',
+        'export default Table;\n',
+      ].join(''),
       [COUNTED[0] ?? '']: uses('StockPage'),
       [COUNTED[1] ?? '']: uses('DraftPage'),
       [COUNTED[2] ?? '']: uses('ReportPage', '<Grid />', [barrel, '{ Table as Grid }']),
       [COUNTED[3] ?? '']: uses('CellsPage', '<Table.Row />'),
       [COUNTED[4] ?? '']: uses('ReportCard', '<Table />', ['./kit.ts', '{ Table }']),
+      [COUNTED[5] ?? '']: uses('AccountPanel', '<Table />', ['../ui/table.tsx', '{ Table }']),
       'src/web/features/stock/stock.test.tsx': uses('InTest'),
       'src/web/features/stock/stock.test-helper.tsx': uses('InHelper'),
       'src/core/web/ui/testing.tsx': uses('InTesting', '<Table />', ['./table.tsx', '{ Table }']),
@@ -388,14 +405,14 @@ describe('component search: used by', () => {
     });
   });
 
-  test('component-search/AC-6: exactly the screens, the renamed use, the dotted use and the other component count', async () => {
+  test('component-search/AC-6: exactly the screens, the renamed use, the dotted use and the other components count', async () => {
     const answer = await answered(dir, 'grid', '--all');
     const [hit = ''] = groups(answer.stdout).get('framework')?.hits ?? [];
     const [, count, list = ''] = / · used by (\d+) \((.*)\)$/.exec(hit) ?? [];
-    expect(count, hit).toBe('5');
+    expect(count, hit).toBe('6');
     expect(list.split(', ').sort()).toStrictEqual([...COUNTED].sort());
-    // Files in features and routes are named first.
-    expect(list.split(', ').at(-1)).toBe('src/web/ui/report-card.tsx');
+    // Files in features and routes are named first, also before a path earlier in the alphabet.
+    expect(list.split(', ').slice(4).sort()).toStrictEqual([COUNTED[5], COUNTED[4]]);
   });
 
   test('component-search/AC-6: a dotted use also counts for the part itself', async () => {
@@ -415,8 +432,11 @@ describe('component search: used nowhere and the line', () => {
     dir = app({
       'src/web/ui/gauge.tsx': component('Gauge', 'Shows how full a tank is.'),
       'src/web/ui/bare.tsx': component('Bare'),
-      'src/web/features/design-system/design-system-page.tsx':
-        imported + component('Page').replace('<div />', '<Gauge />'),
+      'src/web/features/design-system/design-system-page.tsx': [
+        "import '../x/x.test.tsx';\n",
+        imported,
+        component('Page').replace('<div />', '<Gauge />'),
+      ].join(''),
       'src/web/features/x/x.test.tsx': imported + bare + component('InTest').replace('<div />', '<Gauge />'),
     });
   });
@@ -467,27 +487,38 @@ describe('component search: limits of an answer', () => {
   let dir = '';
   beforeAll(() => {
     const own = many('src/web/ui/', 300, (index) => component(long('Own', index), LINE));
-    dir = app({ ...own, ...screens, ...framed }, framedKit);
+    // Ten framework components with lines and paths as long, so that 8 + 8 + 4 lines do not fit.
+    const kitFile = longPath('src/core/web/ui/', 0);
+    const kit = Array.from({ length: 10 }, (_, index) => long('Frame', index));
+    dir = app(
+      { ...own, ...screens, [kitFile]: kit.map((name) => component(name, LINE)).join('\n') },
+      exportOf(`{ ${kit.join(', ')} }`, `#core/${kitFile.slice('src/core/'.length)}`),
+    );
   });
 
-  test('component-search/AC-8: at most 6144 bytes, 8 own and 4 in a screen, and the rest is counted', async () => {
+  test('component-search/AC-8: at most 6144 bytes, at most 8, 8 and 4, and the rest is counted', async () => {
     const answer = await answered(dir, 'gizmo');
     expect(Buffer.byteLength(answer.stdout)).toBeLessThanOrEqual(MAX_BYTES);
-    for (const [group, limit] of [
-      ['own', 8],
-      ['in a screen', 4],
+    let lineCount = 0;
+    for (const [group, limit, total] of [
+      ['own', 8, 300],
+      ['framework', 8, 10],
+      ['in a screen', 4, 300],
     ] as const) {
       const shown = groups(answer.stdout).get(group);
-      expect(shown?.found, group).toBe(300);
+      lineCount += shown?.hits.length ?? 0;
+      expect(shown?.found, group).toBe(total);
       expect(shown?.hits.length, group).toBeGreaterThan(0);
       expect(shown?.hits.length, group).toBeLessThanOrEqual(limit);
-      expect((shown?.hits.length ?? 0) + (shown?.more ?? 0), group).toBe(300);
+      expect((shown?.hits.length ?? 0) + (shown?.more ?? 0), group).toBe(total);
       // A name and a path are never cut.
       for (const hit of shown?.hits ?? []) {
         expect(nameOf(hit)).toHaveLength(40);
-        expect(hit).toMatch(/ · src\/web\/\S{152}:\d+/);
+        expect(hit).toMatch(/ · (?=src\/)\S{160}:\d+/);
       }
     }
+    // The byte limit binds: fewer lines than the numbers alone allow.
+    expect(lineCount).toBeLessThan(20);
   });
 
   test('component-search/AC-8: --all shows all 600', async () => {
@@ -495,6 +526,48 @@ describe('component search: limits of an answer', () => {
     expect(groups(answer.stdout).get('own')?.hits).toHaveLength(300);
     expect(groups(answer.stdout).get('in a screen')?.hits).toHaveLength(300);
     expect(answer.stdout).not.toContain('more in');
+  });
+});
+
+describe('component search: limits where the bytes do not bind', () => {
+  const TOO_LONG = `Counts the widgets ${'abcdefghi '.repeat(20)}end.`;
+  let dir = '';
+  beforeAll(() => {
+    const nine = (prefix: string, line = '') =>
+      Array.from({ length: 9 }, (_, index) => component(`${prefix}${LETTERS.charAt(index).toUpperCase()}`, line)).join(
+        '\n',
+      );
+    const kit = Array.from({ length: 9 }, (_, index) => `Kit${LETTERS.charAt(index).toUpperCase()}`);
+    dir = app(
+      {
+        'src/web/ui/all.tsx': nine('Widget', 'Shows a small thing.'),
+        'src/core/web/ui/kit-all.tsx': nine('Kit', 'Shows one widget here.'),
+        'src/web/features/a/a-page.tsx': nine('ScreenWidget'),
+        'src/web/ui/counter.tsx': component('Counter', TOO_LONG),
+      },
+      kitExport(kit.join(', '), 'kit-all'),
+    );
+  });
+
+  test('component-search/AC-8: exactly 8 own, 8 framework and 4 in a screen, and the rest is counted', async () => {
+    const answer = await answered(dir, 'widget');
+    expect(Buffer.byteLength(answer.stdout)).toBeLessThan(MAX_BYTES);
+    for (const [group, limit] of [
+      ['own', 8],
+      ['framework', 8],
+      ['in a screen', 4],
+    ] as const) {
+      const shown = groups(answer.stdout).get(group);
+      expect(shown?.hits, group).toHaveLength(limit);
+      expect(shown?.more, group).toBeGreaterThan(0);
+      expect(limit + (shown?.more ?? 0), group).toBe(shown?.found);
+    }
+  });
+
+  test('component-search/AC-8: a purpose over 160 characters is cut at 160', async () => {
+    const [hit = ''] = groups((await answered(dir, 'counter')).stdout).get('own')?.hits ?? [];
+    expect(TOO_LONG.length).toBeGreaterThan(160);
+    expect(hit.split(' · ')[1]).toBe(TOO_LONG.slice(0, 160));
   });
 });
 
@@ -568,6 +641,63 @@ describe('component search: limits of the overview', () => {
   });
 });
 
+/** How many components each list of an overview has; every name has 40 characters. */
+interface Sizes {
+  readonly screen: number;
+  readonly framework: number;
+  readonly own: number;
+  readonly lineless: number;
+  readonly unused: number;
+}
+
+function sized({ screen, framework, own, lineless, unused }: Sizes): string {
+  const list = (prefix: string, count: number) => Array.from({ length: count }, (_, index) => long(prefix, index));
+  const owned = list('Own', own);
+  const frame = list('Frame', framework);
+  const used = owned.slice(unused).join(', ');
+  return app(
+    {
+      'src/core/web/ui/frames.tsx': frame.map((name) => component(name, 'Draws a border around content.')).join('\n'),
+      'src/web/ui/all.tsx': owned
+        .map((name, index) => component(name, index < lineless ? '' : 'Shows a level of one shelf.'))
+        .join('\n'),
+      'src/web/features/a/a-page.tsx': list('Gizmo', screen)
+        .map((name) => component(name))
+        .join('\n'),
+      // The ones that are not unused are used by a route file.
+      'src/web/routes/uses.ts': `${importOf('../ui/all.tsx', `{ ${owned.join(', ')} }`)}export const used = [${used}];\n`,
+    },
+    kitExport(frame.join(', '), 'frames'),
+  );
+}
+
+describe('component search: which list of the overview loses its names first', () => {
+  // Per case one list is cut in part; the lists before it in the order are empty, those after it whole.
+  const CASES: readonly (readonly [string, Sizes])[] = [
+    [HEADINGS.screen, { screen: 100, framework: 3, own: 40, lineless: 10, unused: 10 }],
+    [HEADINGS.framework, { screen: 20, framework: 100, own: 40, lineless: 20, unused: 20 }],
+    [HEADINGS.lineless, { screen: 20, framework: 20, own: 70, lineless: 70, unused: 30 }],
+    [HEADINGS.unused, { screen: 20, framework: 20, own: 100, lineless: 10, unused: 100 }],
+  ];
+
+  test.each(CASES)('component-search/AC-8: %s is cut in part, the lists after it not at all', async (cut, sizes) => {
+    const answer = await answered(sized(sizes));
+    expect(Buffer.byteLength(answer.stdout)).toBeLessThanOrEqual(MAX_BYTES);
+    const lists = overviewLists(answer.stdout);
+    const at = CUT_ORDER.indexOf(cut);
+    for (const [index, title] of CUT_ORDER.entries()) {
+      const { count = 0, shown = 0, left = 0 } = lists.get(title) ?? {};
+      expect(shown + left, title).toBe(count);
+      if (index < at) expect(shown, title).toBe(0);
+      if (index > at) expect(left, title).toBe(0);
+      if (index === at) {
+        expect(shown, title).toBeGreaterThan(0);
+        expect(left, title).toBeGreaterThan(0);
+      }
+    }
+  });
+});
+
 describe('component search: the overview', () => {
   const OVERVIEW = [
     'Own components (3): Gauge, StockBar, Vague',
@@ -628,9 +758,12 @@ describe('component search: what counts as in a screen', () => {
     dir = app({
       'src/web/features/orders/order-page.tsx': page,
       'src/web/features/orders/order-page.test.tsx': component('InTest'),
+      // No root pattern drops a test helper, and the route imports the test: only the filter keeps them out.
+      'src/web/features/orders/orders.test-helper.tsx': component('InHelper'),
       'src/web/features/design-system/design-system-page.tsx': component('InCatalogue'),
       'src/web/features/app-examples/examples.tsx': component('InExamples'),
       'src/web/routes/orders.tsx': [
+        "import '../features/orders/order-page.test.tsx';\n",
         importOf('../features/orders/order-page.tsx', '{ OrderPage }'),
         'function InRoute() {\n  return <OrderPage />;\n}\n',
         'export const Route = { component: InRoute };\n',
@@ -652,6 +785,8 @@ describe('component search: a hit in a screen', () => {
       'src/web/ui/banner.tsx': component('Banner', 'Announces news at the top.'),
       'src/web/features/quartz/quartz-page.tsx': marble,
       'src/web/features/other/other-page.tsx': marble,
+      // Read first, so that the program holds quartz before other: only the order by path turns them.
+      'src/web/features/aaa.ts': "import './quartz/quartz-page.tsx';\n",
     });
   });
 
@@ -663,7 +798,7 @@ describe('component search: a hit in a screen', () => {
 
   test('component-search/AC-22: its name does, with name and place only and the note once', async () => {
     const answer = await answered(dir, 'marble');
-    expect(groups(answer.stdout).get('in a screen')?.hits.sort()).toStrictEqual([
+    expect(groups(answer.stdout).get('in a screen')?.hits).toStrictEqual([
       '- Marble · src/web/features/other/other-page.tsx:2',
       '- Marble · src/web/features/quartz/quartz-page.tsx:2',
     ]);
@@ -696,6 +831,19 @@ describe('component search: a hit in a screen', () => {
 });
 
 describe('component search: what cannot run', () => {
+  test.each([[['stock']], [[]]])(
+    'component-search/AC-12: without src/web/ui/kit.ts the search %j says so, exit 1',
+    async (words) => {
+      const dir = app({ 'src/web/ui/stock.tsx': component('Stock', 'Shows how full a stock is.') });
+      rmSync(path.join(dir, 'src/web/ui/kit.ts'));
+      expect(await search(dir, ...words)).toStrictEqual({
+        status: 1,
+        stdout: '',
+        stderr: '✗ src/web/ui/kit.ts is missing: the components of the framework cannot be found\n',
+      });
+    },
+  );
+
   test.each([[['stock']], [[]]])(
     'component-search/AC-12: without node_modules the search %j says that typescript is missing',
     async (words) => {
