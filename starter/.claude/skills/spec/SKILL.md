@@ -38,6 +38,7 @@ Choices: <question: option taken, why>, or none
 - "Living specs": search `docs/specs/` for the behaviour and for every test file that changes. A criterion that becomes untrue is updated in this PR; new behaviour beside it needs no new criterion.
 - An action that changes data: "Choices" says that it is logged (`ctx.audit`), or that it is not.
 - Reuse existing components and error codes; a new one only with a reason under "Choices". A missing owner decision is no choice: ask it first.
+- On a screen the table of parts (`### Parts`, skill `design`) stands below the brief and does not count for its lines; a new part names the nearest component and its lack there, and the reviewer checks that by a search.
 - Does not fit: split the work, each part with its own brief, or write a spec. Never drop a criterion to fit. A mechanism that other features build on gets a spec, also on full.
 - A line that changes after the review goes under "Choices" with its old and new text, and the reviewer reads it again.
 - Work of the ultra list in it, also when it shows up during the build: stop, go to ultra, write the spec from the brief.

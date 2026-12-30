@@ -38,7 +38,7 @@ Without the Skill tool you read `.claude/skills/<name>/SKILL.md`.
 | new page or route in the frontend | `new-screen` |
 | new component or variant | `new-component` |
 | integration with an external service | `new-integration` |
-| adopting a design, house style or theme | `adopt-design` |
+| a screen from a sketch, design, house style or wish | `design` |
 | a fault, or a red or wavering test you did not expect | `debug` |
 
 ## In this repository

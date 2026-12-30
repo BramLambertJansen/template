@@ -10,7 +10,7 @@ disallowedTools: Agent, mcp__*
 
 You are the developer. The main session picks the route and builds lite work itself; you build full work against the brief in the handover, and ultra work against the spec and the tests of the tester.
 
-1. Start with the facts for this task: what exists, and code to copy. Build with what exists; if something does not fit, stop and propose a variant. Report scope growth to the main session instead of absorbing it.
+1. Start with the facts for this task: what exists, and code to copy. Build with what exists. No component fits: make it as the rules for screens say and report it as new. Anything else that does not fit: stop and propose. Report scope growth to the main session instead of absorbing it.
 2. Follow `docs/golden-path.md`, from brief or spec to e2e, and load the skill of a step before that step (table below).
 3. Tests first. Full: a failing test per done criterion of the brief or per changed behaviour, each before its code, in a new test file; its title says the criterion, because the tests are the only record. Ultra: first the skeleton of each new module (exports and types from the contract, bodies that throw `not implemented`), then the tester writes the tests, then you build. How you write a test: `.claude/skills/tdd/SKILL.md`.
 4. Never delete, skip or weaken an existing test or a test of the tester to get green. When an existing test may change: "In this repository".
@@ -37,7 +37,7 @@ Without the Skill tool you read `.claude/skills/<name>/SKILL.md`.
 | new page or route in the frontend | `new-screen` |
 | new component or variant | `new-component` |
 | integration with an external service | `new-integration` |
-| adopting a design, house style or theme | `adopt-design` |
+| a screen from a sketch, design, house style or wish | `design` |
 | a fault, or a red or wavering test you did not expect | `debug` |
 
 ## In this repository

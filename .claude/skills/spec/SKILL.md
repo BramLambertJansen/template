@@ -48,6 +48,7 @@ Rules, for the writer and the reviewer:
   A criterion that becomes untrue is updated in this PR by the main session; new behavior beside it needs no new criterion (lesson #1210).
 - An action that changes data: "Choices" says that it is logged (`ctx.audit`), or that it is not.
 - Reuse existing components and error codes; a new one only with a reason under "Choices".
+- On a screen the table of parts (`### Parts`, skill `design`) stands below the brief and does not count for its lines; a new part names the nearest component and its lack there, and the reviewer checks that by a search.
 - A missing owner decision is no choice: ask it first (R-WORK-20).
 - Does not fit: split the work, each part with its own brief, or write a spec. Never drop a criterion to fit. A mechanism that other features
   build on gets a spec, also on full; so does a new component in `src/core/web/ui`.
