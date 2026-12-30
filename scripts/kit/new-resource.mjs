@@ -835,7 +835,7 @@ function report(p, trial) {
 /** @param {readonly string[]} argv */
 async function main(argv) {
   const { values, positionals } = parseArgs({
-    args: knownFlags('new-resource.mjs', argv, ['--roles', '--dry-run']),
+    args: knownFlags('new-resource.mjs', argv, ['--roles', '--roles=', '--dry-run']),
     allowPositionals: true,
     options: { roles: { type: 'string' }, 'dry-run': { type: 'boolean', default: false } },
   });
