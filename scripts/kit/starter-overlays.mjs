@@ -572,9 +572,14 @@ export function deriveScreenRulesOverlay(source) {
     ],
     file,
   );
-  const rules = text.split('\n').flatMap((line) => {
+  const lines = text.split('\n');
+  const head = onlyLine(lines, (line) => line.startsWith('Verbatim from '), { what: 'end of the head', file });
+  const how = onlyLine(lines, (line) => line.startsWith('How '), { what: '"How" part', file });
+  const between = lines.slice(head + 1, how).filter((line) => line !== '');
+  const rules = between.flatMap((line) => {
     const [, id, body = ''] = /^- \*\*(R-[A-Z]+-\d+)\*\* (.*)$/.exec(line) ?? [];
-    if (id === undefined || SCREEN_RULES_LEFT.has(id)) return [];
+    if (id === undefined) throw new Error(`${file}: a line that is no rule line in the usual form: ${line}`);
+    if (SCREEN_RULES_LEFT.has(id)) return [];
     if (!SCREEN_RULES_TAKEN.has(id))
       throw new Error(`${file}: ${id} is neither taken into the screen rules of an app nor left out`);
     return [`- ${body.replace(/ \([^()]*\)$/, '')}`];

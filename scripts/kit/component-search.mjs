@@ -22,6 +22,7 @@ const TEST_HELP = /(^|\/)testing\.tsx?$/;
 const FILLER = new Set('a an and any are for from in into is it of on or that the this to when with'.split(' '));
 const NOT_SHARED =
   'Not shared yet. If it fits, propose to move it to src/web/ui (skill new-component); do not copy it.';
+const NO_KIT = '✗ src/web/ui/kit.ts is missing: the components of the framework cannot be found\n';
 const ONLY_SCREEN = 'Nothing shared matches by purpose; try other words, or leave them out for all names';
 
 /** @typedef {import('./catalog-source.ts').UiSource} UiSource */
@@ -45,7 +46,10 @@ const ONLY_SCREEN = 'Nothing shared matches by purpose; try other words, or leav
 /** @param {import('typescript').Declaration} declaration @returns {string | null} the text after `@purpose`, or null */
 function purposeOf(declaration) {
   const tag = ts.getJSDocTags(declaration).find((item) => item.tagName.text === 'purpose');
-  return tag === undefined ? null : (ts.getTextOfJSDocComment(tag.comment) ?? '').trim();
+  if (tag === undefined) return null;
+  // TypeScript ends the text at ` @` without a word; then the line as written is kept, which `purposeFault` refuses.
+  const written = /@purpose\b(.*?)(?:\*\/|$)/m.exec(tag.parent.getText())?.[1] ?? '';
+  return /\s@/.test(written) ? written.trim() : (ts.getTextOfJSDocComment(tag.comment) ?? '').trim();
 }
 
 /**
@@ -56,7 +60,8 @@ function purposeFault(name, purpose, keysOf) {
   if (purpose === null) return 'missing';
   const inName = new Set(keysOf(name));
   const words = new Set(keysOf(purpose.replaceAll('Also:', ' ')).filter((key) => !inName.has(key)));
-  const good = !purpose.includes('\n') && purpose.length <= MAX_PURPOSE_CHARS && words.size >= MIN_PURPOSE_WORDS;
+  const oneLine = !purpose.includes('\n') && !/(^|\s)@/.test(purpose);
+  const good = oneLine && purpose.length <= MAX_PURPOSE_CHARS && words.size >= MIN_PURPOSE_WORDS;
   return good ? null : 'wrong';
 }
 
@@ -478,6 +483,7 @@ function overview(entries, context) {
  */
 export function componentSearch(call, tools) {
   const source = uiSource(tools.root, { all: true });
+  if (kitExports(source) === undefined) return { status: 1, stdout: '', stderr: NO_KIT };
   const entries = [...sharedEntries(source), ...screenEntries(source, tools.test)];
   countUsers(source, entries, tools.test);
   const context = { call, tools };
