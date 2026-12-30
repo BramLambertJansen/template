@@ -2,7 +2,8 @@
 // The code map (docs/template/specs/code-map.md): `node scripts/kit/code-map.mjs [word...] [--all] [--json]` tells where
 // something is in the code, and without a word which areas the app has. Computed from the files at every call, nothing
 // is written. Ships to apps, so it imports only `node:` modules, postgres-tokens.mjs and, for a search, typescript.
-// `facts.mjs where` calls `codeMap`.
+// With `--components` it searches the components on what they do (docs/template/specs/component-search.md), through
+// component-search.mjs. `facts.mjs where` calls `codeMap`.
 import { Buffer } from 'node:buffer';
 import { execFileSync } from 'node:child_process';
 import { closeSync, constants, fstatSync, lstatSync, openSync, readFileSync, realpathSync } from 'node:fs';
@@ -764,6 +765,16 @@ async function typescript() {
 /** @param {number} status @param {string} message @returns {Answer} */
 const failure = (status, message) => ({ status, stdout: '', stderr: `${message}\n` });
 
+const NO_TYPESCRIPT = '✗ typescript is missing: run scripts/bootstrap.sh';
+
+/** The component search; its module is loaded only here, after typescript is known to be there. */
+async function components(/** @type {Call} */ call, /** @type {string} */ root) {
+  if ((await typescript()) === null) return failure(1, NO_TYPESCRIPT);
+  const { componentSearch } = await import('./component-search.mjs');
+  const limits = { maxBytes: MAX_ANSWER_BYTES, maxMessage: MAX_MESSAGE_WORDS };
+  return componentSearch(call, { root, keyOf, partsOf, test: TEST, ...limits });
+}
+
 /**
  * Answers one call without printing or exiting.
  * @param {readonly string[]} args
@@ -773,16 +784,17 @@ const failure = (status, message) => ({ status, stdout: '', stderr: `${message}\
 export async function codeMap(args, { cwd = process.cwd(), command = USAGE, allFlag = '--all' } = {}) {
   const isOption = (/** @type {string} */ arg) => /^--?[A-Za-z]/.test(arg);
   const options = args.filter(isOption);
-  if (options.some((option) => option !== '--all' && option !== '--json'))
-    return failure(2, `Usage: ${command} [word...] [${allFlag}] [--json]`);
+  if (options.some((option) => !['--all', '--json', '--components'].includes(option)))
+    return failure(2, `Usage: ${command} [--components] [word...] [${allFlag}] [--json]`);
   const words = args.filter((arg) => !isOption(arg));
   const call = { words, all: options.includes('--all'), json: options.includes('--json'), command, allFlag };
   const repo = listing(cwd);
   if ('failure' in repo) return failure(1, repo.failure);
+  if (options.includes('--components')) return components(call, repo.root);
   if (words.length === 0) return overview(call, repo.files);
   if (words.flatMap(keysOf).length === 0 && !call.json) return nothing(call);
   const ts = await typescript();
-  if (ts === null) return failure(1, '✗ typescript is missing: run scripts/bootstrap.sh');
+  if (ts === null) return failure(1, NO_TYPESCRIPT);
   const entries = repo.files.map((file) => ({ path: file, text: textOf(repo.root, file) }));
   return search(call, { root: repo.root, entries }, ts);
 }
