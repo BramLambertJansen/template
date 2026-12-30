@@ -292,6 +292,6 @@ describe('koppeling-agentlaag/AC-6: place in the order and in the choice list', 
     // the English word `Usage:` (D11).
     const usage = /^\/\/ Usage: node scripts\/kit\/facts\.mjs \[([^\]]+)\]/m.exec(source)?.[1] ?? '';
 
-    expect(usage.split('|')).toContain('koppelingen');
+    expect(usage.split('|')).toContain('integrations');
   });
 });
