@@ -17,7 +17,7 @@ export function initials(name: string): string {
 const avatarVariants = cva('inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full', {
   variants: {
     size: {
-      sm: 'size-6 text-xs',
+      sm: 'size-6 text-sm',
       md: 'size-9 text-sm',
       lg: 'size-12 text-base',
     },

@@ -12,7 +12,7 @@
 
 const MESSAGE =
   'In the kit (src/core/web/ui, src/web/ui) no arbitrary value, `x-(--y)`, hex or oklch colour, `!`, `dark:` or ' +
-  '`style` with a fixed value ({{wat}}). A size or colour becomes a token with a class via `@theme` or `@utility` ' +
+  '`style` with a fixed value ({{what}}). A size or colour becomes a token with a class via `@theme` or `@utility` ' +
   'in src/core/web/styles/; arbitrary variants such as `data-[state=open]:` are allowed (framework §7, spec app-thema).';
 
 const CLASS_FUNCTIONS = new Set(['cn', 'cva']);
