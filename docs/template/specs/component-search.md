@@ -1,0 +1,235 @@
+---
+status: proposed
+namespace: component-search
+---
+
+# Component search and the screen rules in an app
+
+## Goal
+
+An agent in an app finds the component that already does what it needs, the app's own first and then those of the framework, and has the rules for screens at hand (piece 1 of
+[the design track](../../plans/backlog/design-track.md)). Route: ultra, because the rules and skills that change are agent instructions in every app. The owner merges.
+
+## Roles and who sees what
+
+| Who | How it searches |
+|---|---|
+| Main session, architect, developer, tester; template and app | `node scripts/kit/code-map.mjs --components <word...>` |
+| Reviewer, template and app | Grep on `@purpose` in `src/web/ui` and `src/core/web/ui`: the same lines, without a new right |
+| Template only | `facts.mjs where --components <word...>` gives the same answer, as `where` already passes its words on; the reviewer may not use it there. `facts.mjs components` keeps its answer (every component with its variants, also internal ones); its heading names the search |
+
+The role gate, the guard of the starter and every `allowed-tools` stay as they are.
+
+## Data changes (with grants)
+
+n/a — no database.
+
+## Routes and error codes
+
+n/a — no route. The exit codes are under "Edge cases".
+
+## Integration
+
+n/a — no external service.
+
+## Copy the shape of
+
+- `scripts/kit/code-map.mjs` — options, limits as exported constants, the answer as `{ status, stdout, stderr }`, the byte limit
+- `scripts/kit/catalog.mjs` — a check on the TypeScript program of `uiSource()`, with exported functions and a small CLI
+- `scripts/kit/starter-overlays.mjs` — a derived starter file whose cuts must each match exactly once
+- `test/rails/catalog-app-part.test.ts` — a small app as fixture for the catalogue
+
+## Reuse and UX
+
+### The line of a component
+
+The one source is a JSDoc tag directly above the component, in its own file:
+
+```text
+/** @purpose Asks for a yes before something is deleted or cannot be undone. Also: are you sure, warning, modal. */
+```
+
+- It says what the component is for, not how it looks. `Also:` is optional and holds the other words an agent may use. This is how a search works with another word than the name: the words stand with the component,
+  so there is no word list to keep and no model or dependency.
+- English, one line, at most 160 characters, with at least three words that are not in the name (this refuses `TODO` and `The button component`). No check can see that a line is wrong; the reviewer reads it.
+- Existing `//` comments above a component stay; the tag comes under them, directly above the declaration.
+
+**Framework component:** declared in `src/core/web/ui` or exported by `src/web/ui/kit.ts`. Every one that `kit.ts` exports needs a line, parts such as `CardHeader` too: 84 today, none has one. `pnpm check:catalog`
+refuses a missing or wrong one, in the template and in an app (an app never edits those files, so it cannot turn red there by its own work).
+
+**Own component:** declared in `src/web/ui`, exported from its file, and not a framework component. Without a good line `check:catalog` stays green and names it; the search finds it by name and says that the line is missing. Piece 2 brings the refusal.
+
+Messages of `check:catalog`, verbatim:
+
+```text
+<Name>: no @purpose line above it (<file>)
+<Name>: the @purpose line needs one line of at most 160 characters with three words that are not in the name (<file>)
+note: <n> own components without a good @purpose line: <Name> (<file>), …
+```
+
+The first two are errors for a framework component. For an own component both cases go in the note, on stdout, exit 0.
+
+### The search
+
+`--components` is an option of the code map, the command every app already has for finding things. A second command would be one more to know, and a plain word search in the code map keeps its meaning.
+
+**Modules.** A new `scripts/kit/component-search.mjs` holds the index, the matching and the answer. `code-map.mjs` loads it with a dynamic import, only for `--components` and after its own check that
+`typescript` is there; without the option nothing changes. The module must not import `code-map.mjs`: that file ends in a top-level `await`, so a cycle would never finish. It gets what it needs
+(`keysOf`, the root, the limits) as arguments. It takes its components from `uiSource()` in `scripts/kit/catalog-source.ts`, which already ships. `uiSource()` gets an option to
+also read every file of `src/web` and `src/core/web`, so that a screen without a route counts; `check:catalog` does not use it. `components()`, `catalogueErrors()` and the index of `/design-system` keep their output.
+
+**What is compared.** The words of the question with three texts of a component: its names (declared and imported), its line, and the values of its variants (`destructive`, `sheet`). Both sides go through
+`keysOf`, which makes singular and plural equal. Then, from what is left, one ending goes, the first that fits of `ation` (at least five letters stay), `ing`, `ion`, `ed`, `er` and `e` (at least three stay); of a double
+last consonant other than `ll` and `ss` one goes. So `deleting`, `deleted`, `delete` and `deletion` are the same word, and so are `confirm` and `confirmation`. From the question only, these filler words are dropped:
+`a an and any are for from in into is it of on or that the this to when with`. If nothing is left, nothing is found.
+
+**Which and in what order.** Two groups, always in this order: `own`, `framework`. In a group come the components with the most matching words, and those with one less; the rest is noise. Then: more words that
+match without cutting an ending; more words in the name; more users; name.
+
+**Used by.** The number of files under `src/` that refer to the component outside an import or export statement, followed through the barrel, a rename and `Table.Row` forms with the type checker of the program (`<Table.Row>` counts for `Table.Row` and for `Table`). Not
+counted: the file that declares it, `src/web/ui/index.ts` and `kit.ts`, tests (the test rule of the code map, and `testing.ts(x)`), `*.gen.ts`, the catalogue (`src/web/features/design-system/`,
+`src/web/features/app-examples/`) and `src/web/dev/`. Another component that uses it counts. Files in `src/web/features` and `src/web/routes` are named first.
+
+**The answer.** The shape, with made-up counts:
+
+```text
+own (1 of 12)
+- StockBar · Shows how full a stock is. Also: level, progress. · src/web/ui/stock-bar.tsx:9 · used by 3 (src/web/features/stock/stock-page.tsx, src/web/features/home/home-page.tsx, +1)
+framework (2 of 84)
+- StatTile · Shows one number with its label and trend. Also: figure, kpi. · src/core/web/ui/stat-tile.tsx:31 · used nowhere
+- Notice · … · src/core/web/ui/notice.tsx:14 · tone=error|info|success|warning · used by 6 (…)
+```
+
+- `(n of m)`: matches and all components of the group. An empty group shows `own (0 of 12)` and no lines, so an agent sees that it was searched.
+- The name is the one to import; a second import name follows as `SidebarShell, AppShell`. Without a line the text is `no @purpose line`. Variants only when there are any.
+- Limits: 8 per group, 2 users, a line cut at 160 characters, 6144 bytes in all, counted and cut as in the code map (`… 5 more in framework: --all`). `--all` lifts them. `--json` gives
+  `{ "components": { words, groups } }` with the same limits on numbers.
+
+**Nothing found.** The agent is better at other words than a script, so it gets the names to choose from. Stderr: `No component matches "<words>"; try other English words for what it must do, or pick a name below`. Stdout: the overview. Exit 1.
+
+**Without a word**, the overview, by name, within 6144 bytes; the framework names go first when it does not fit, with `… n more names: --all`:
+
+```text
+Own components (12): Gauge, StockBar, …
+Framework components (84): Accordion, …
+Own, used nowhere (1): Gauge
+Own, no good @purpose line (1): Gauge
+Usage: node scripts/kit/code-map.mjs --components <word...> [--all]
+```
+
+"Used nowhere" is only listed for own components: in an app most of the framework is not used yet. A report, never a refusal.
+
+### The screen rules in an app
+
+The starter gets `.claude/rules/web.md` with `paths: ["src/web/**"]`. Claude Code loads such a file when an agent reads a file under that path, so a session that touches no screen pays nothing, and `AGENTS.md` and `CLAUDE.md` of the
+starter do not grow. Because the loading is work of the runtime, the repo file also names it: every screen skill reads that file first.
+
+**One source.** `starter/.claude/rules/web.md` is an overlay in `scripts/kit/starter-overlays.mjs`, derived from `.claude/rules/web.md`, which `check-docs` holds equal to the rulebook. Of each rule line the derivation drops the R-id and the source in
+brackets at the end; an app has no rulebook. The parts "How" and "Built" stay behind: `docs/golden-path.md` of the starter covers them. A rule line whose id is in neither list below stops the derivation, so a new screen rule cannot be forgotten.
+
+- Taken: R-UI-01 to R-UI-07, R-WEB-01 to R-WEB-05, R-WEB-07, R-CODE-07.
+- Left out: R-EXC-03 (its exceptions are in core; the guard is in R-WEB-01) and R-WEB-08 (the catalogue page is the kit's).
+
+| Rule | In the template | In the app |
+|---|---|---|
+| R-UI-02 | `; the account module imports the base kit directly` | nothing |
+| R-UI-02 | `a base component for every app through a PR in the template` | `` something every app needs: file a lesson (`.claude/skills/deliver/lessons.md`) `` |
+| R-UI-01 | `node scripts/kit/facts.mjs tokens` | `node scripts/tokens.mjs` |
+| R-CODE-07 | `` formatting only through `lib/format.ts` `` | `` formatting only through `useFormat()` `` |
+
+Its head, verbatim after the frontmatter:
+
+```text
+# Rules for screens
+
+Read before planning or editing `src/web`. This file is the kit's: an update replaces it. What this app adds goes in `CLAUDE.app.md`, "Screens and text".
+```
+
+**R-UI-03** gets one text that holds in both repositories, in `docs/framework.md` and `.claude/rules/web.md`:
+
+```text
+Search first on what it must do, in English: `node scripts/kit/code-map.mjs --components <words>`; extend the recipe; if nothing fits: stop and propose a variant
+```
+
+**Update.** The file has class `kit` through `.claude/**`: `kit:update` adds it, replaces it later, and `check:kit` sees an edit. An app that already has a file with that name gets the existing block `taken` and moves its text to `CLAUDE.app.md` first.
+
+### Instructions that change along
+
+| File | Change |
+|---|---|
+| `.claude/repo.md` and `starter/.claude/repo.md`, "Facts" | `` Components: search on what it must do, in English: `node scripts/kit/code-map.mjs --components <words>`; the reviewer uses Grep on `@purpose` in `src/web/ui` and `src/core/web/ui`. `` In the starter also: `` Screen rules: `.claude/rules/web.md`, before planning or editing `src/web`. `` |
+| `.claude/skills/new-screen/SKILL.md`, before the steps | "Look up the components and permissions that exist" becomes "Search a component for each part of the screen, on what it must do, and look up the permissions that exist" |
+| `.claude/skills/new-component/SKILL.md` | step 1: "Look up the components that exist" becomes "Search on what it must do, twice with other words"; end of step 2: `` Directly above it one line: `/** @purpose <what it is for>. Also: <other words>. */`. `` |
+| `.claude/skills/spec/SKILL.md`, step 3 | the search in place of `facts.mjs components` |
+| `.claude/review/ux.md` | `` A new component: read its `@purpose` line and those of its neighbors. Is the line right, and could a neighbor have done it? `` |
+| `eslint.config.js`, message of `classes` | the search in place of `facts.mjs components`; the starter names a script today that no app has |
+| `scripts/kit/templates/spec.md.tmpl` | the same; the cut for it in `starter-overlays.mjs` goes |
+
+The two screen skills, `.claude/review/` and the repo file reach an app through the assembly; there are no second copies to edit. `adopt-design` already points to "Facts" and is replaced in piece 4.
+
+**For the next pieces.** Piece 2 turns the note on own components into a refusal and keeps why a component exists in the style book; what it is for stays here. Piece 4 calls the same command. Neither moves a line.
+
+## Acceptance criteria
+
+"The search" is `code-map.mjs --components` in a small app in a temporary git repo, unless the criterion says otherwise.
+
+- **component-search/AC-1** — Given an own and a framework component whose lines match the words, the framework one better, then the answer has `own` first and `framework` second, each with its component. Test: `test/scripts/component-search.test.ts` (new)
+- **component-search/AC-2** — Given a line with `deleted`, then `delete`, `deleting`, `deletion` and `DELETES` find it, `confirmation` finds `confirm`, and `date` does not find `data`; given `dragged`, then `drag` does; given a component with the variant value `sheet`, then `sheet` finds it. Test: `test/scripts/component-search.test.ts` (new)
+- **component-search/AC-3** — Given the question `a button for the menu`, then only `button` and `menu` count; given only filler words, then nothing is found as in AC-9. Test: `test/scripts/component-search.test.ts` (new)
+- **component-search/AC-4** — Given components of one group that match three, two and one of the words, then the first two are shown in that order and the third is not; with an equal number, the uncut word comes first, then the one in the name, then more users, then the name. Test: `test/scripts/component-search.test.ts` (new)
+- **component-search/AC-5** — Given a hit with a line, two import names, a variant and three users, then its line has import names, purpose, `file:line`, variant and users in the shape above. Test: `test/scripts/component-search.test.ts` (new)
+- **component-search/AC-6** — Given a component used in a routed screen, in a screen without a route, under another name, as `Table.Row` and in another component, and also in its own file, both barrels, a test, `testing.tsx`, an example, a catalogue file and `src/web/dev/`, then `used by` counts exactly the first five files. Test: `test/scripts/component-search.test.ts` (new)
+- **component-search/AC-7** — Given a component that only its test and the catalogue use, then its hit ends in `used nowhere` and the exit code is 0. Test: `test/scripts/component-search.test.ts` (new)
+- **component-search/AC-8** — Given 300 own components that all match, with lines and paths of 160 characters, then the text is at most 6144 bytes with at most 8 per group and shown plus left out equals the total; `--all` shows all 300. The overview keeps the same bound, and own names stay when framework names go. Test: `test/scripts/component-search.test.ts` (new)
+- **component-search/AC-9** — Given words that match nothing, then stderr is the line above, stdout the overview and the exit code 1. Test: `test/scripts/component-search.test.ts` (new)
+- **component-search/AC-10** — Given no word, then the overview names every component in its group and lists an own component that is used nowhere and one without a good line; a framework component that is used nowhere is not listed as such; exit 0. Test: `test/scripts/component-search.test.ts` (new)
+- **component-search/AC-11** — Given an own component without a line, then its name finds it and the hit says `no @purpose line`. Test: `test/scripts/component-search.test.ts` (new)
+- **component-search/AC-12** — Given the scripts without `node_modules`, then the search says `✗ typescript is missing: run scripts/bootstrap.sh`, exit 1, without a stack trace; an unknown option beside `--components` gives the usage line, exit 2. Test: `test/scripts/component-search.test.ts` (new)
+- **component-search/AC-13** — Given a framework component, in `src/core/web/ui` or in `src/web/ui` through `kit.ts`, without a line, then `check:catalog` ends with exit 1 and the first message; with an empty line, one of 161 characters, one over two lines, or one that only repeats the name: the second message. Test: `test/rails/catalog-purpose.test.ts` (new)
+- **component-search/AC-14** — Given an own component with any fault of AC-13, then `check:catalog` ends with exit 0 and the note names it with its file. Test: `test/rails/catalog-purpose.test.ts` (new)
+- **component-search/AC-15** — Given this repo, then `facts.mjs where --components` equals the standalone script, and the framework components of the search are exactly the names that a plain reading of `src/web/ui/kit.ts` gives (value exports in PascalCase, read without `catalog-source.ts`), an alias counted with its component. Test: `test/scripts/component-search-repo.test.ts` (new)
+- **component-search/AC-16** — Given this repo and 25 questions in a fixture, each with the component it must find, written by the tester before the first `@purpose` line exists and at least 12 without a word of the component's name, then each finds its component among the first five of `framework`. A miss is repaired in the line, never in the fixture. Test: `test/scripts/component-search-repo.test.ts` (new)
+- **component-search/AC-17** — Given an assembled starter with one own component added, used in one screen, and one used nowhere, when its own `scripts/kit/code-map.mjs --components` is asked for a purpose that the first shares with a framework component, then both are found, own first, each with its line and where it is used, and a search for the second says `used nowhere` with exit 0. Test: `test/scripts/component-search-starter.test.ts` (new)
+- **component-search/AC-18** — Given the assembled starter, then `.claude/rules/web.md` is there with class `kit` and `paths` `src/web/**`, equals the derivation, has one line per taken rule and at most 4608 bytes, and every file path with a folder, `pnpm` script and `node` script it names exists there. Test: `test/scripts/starter-screen-rules.test.ts` (new)
+- **component-search/AC-19** — Given that file, then it has no R-id, ADR number, `(spec …)`, `framework §` or `facts.mjs`; given a source with a rule line whose id is in neither list, or without one of the cuts, then the derivation throws and names it. Test: `test/scripts/starter-screen-rules.test.ts` (new)
+- **component-search/AC-20** — Given the assembled starter, then no text or message in `.claude/`, `docs/`, `scripts/` or `eslint.config.js` names `facts.mjs components`, and `.claude/repo.md` names the search and the rules file. Test: `test/scripts/starter-screen-rules.test.ts` (new)
+
+## Edge cases
+
+| Situation | Behaviour | Error code |
+|---|---|---|
+| Called from a subfolder | the root of the repo, as the code map | exit 0 |
+| A file in the UI folders with a syntax error | the other files are answered; `check:catalog` and `typecheck` name the error | exit 0 |
+| An app that exports a core component again in `index.ts` | stays `framework`: where it is declared decides | exit 0 |
+| An own component in `src/web/features/` | not in this list; a plain search in the code map finds it by name | exit 0 or 1 |
+| Used only through `import('…')` with a computed name | says `used nowhere`; reason why this is a report and no refusal | exit 0 |
+| Words in another language | nothing found; the message asks for English | exit 1 |
+| The answer to a search that found only weak hits | the agent reads the lines and asks again with other words (`new-component`, step 1) | exit 0 |
+
+**What can go wrong.** A wrong or vague line sends the agent to the wrong component: AC-16 and the reviewer guard it. Agents may still not search: the retros of apps and piece 15 show it. The search builds the TypeScript program of the app (about 3 seconds here, 247 files), slower than the plain code map.
+
+**Undo.** Revert the PR; the next release then removes the rules file and the module from an app. The lines in an app's own components are comments and can stay.
+
+## Also affects
+
+- `.kit/starter.json`: `files` gets `scripts/kit/component-search.mjs` and `test/scripts/component-search.test.ts`; `classes` already covers them. The other new tests stay in the template.
+- Specs: [code-map](code-map.md) ("Module", the usage line, a reference under "Out of scope" for its synonyms) and [klassenrail](klassenrail.md) (the quoted message).
+- Docs: `docs/design-system-catalogue.md` (how to look up a component; the line under "Extending and checking"), step 9 of `docs/golden-path.md` and `starter/docs/golden-path.md` (search first; an own component has its line), the header of `scripts/kit/code-map.mjs`.
+- Existing tests that change, because this spec changes the text: `test/rails/eslint-classes.test.ts` (the message), `test/scripts/code-map.test.ts` where it quotes the usage line. Lines of skills quoted in `test/rails/build-screen-skills.test.ts` are checked first.
+- A fragment in `docs/template-changelog.d/` (`kind: added`) with, under "When updating": give each own component its line; until then `pnpm check:catalog` names it.
+- Checks: `check:catalog` (stricter for the kit), `ratchet`, `lint`, `typecheck`, `check:language`. No migration, policy, permission, route or `test/security/app/resources.ts`. `src/core/web/ui` gets comments only.
+
+## Out of scope
+
+The style book and the refusal of an own component without a line (piece 2). The skill `design` (piece 4). The lines on the `/design-system` page. Rules for API and database in an app. A list of synonyms, translation, or a model. Components that live in a screen folder.
+
+## Test plan
+
+- Order: the developer stubs `component-search.mjs`; the tester writes the tests and first of all the 25 questions of AC-16; then the build. The commit order shows that the questions were there before the lines.
+- `component-search-starter.test.ts` assembles once and links `node_modules` of this repo; no test asserts milliseconds.
+- In the PR: the time and bytes of three searches and the overview, here and in the assembled starter; the bytes of the starter's `AGENTS.md` and `CLAUDE*.md`, unchanged.
+- In the PR, by hand, as no test can show it: a fresh session in an assembled starter that opens a file in `src/web` has the screen rules loaded, for the main session and for the `developer`. If a subagent does not get them, the line in the repo file is the route, and the PR says so.
+
+## Open questions
+
+None. What was chosen here changes nothing in the plan card.
