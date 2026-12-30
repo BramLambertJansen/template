@@ -72,7 +72,7 @@ For a new UI part, the source index, barrel export and a reachable example remai
 Directly above its declaration it has one line that the component search reads:
 `/** @purpose <what it is for>. Also: <other words>. */`, in English, at most 160 characters, with at least three words
 that are not in the name. `check:catalog` refuses a kit component without a good line and names an own one in a note
-(`scripts/kit/component-search.mjs:196`).
+(`scripts/kit/component-search.mjs:197`).
 
 An **own component of an app** goes in `src/web/ui/`, with its export in [index.ts](../src/web/ui/index.ts) and one entry
 in [examples.tsx](../src/web/features/app-examples/examples.tsx): the component names, the `id` of its Section, one
