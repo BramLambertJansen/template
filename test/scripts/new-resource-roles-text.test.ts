@@ -78,5 +78,6 @@ describe('english-conversion-names/AC-17: the texts name --roles', () => {
 
     expect(status).toBe(1);
     expect(out).not.toContain('belongs to phase 2');
+    expect(out).toBe('new:resource: new-resource.mjs: unknown flag --role\n');
   });
 });

@@ -92,6 +92,14 @@ describe('ontwerp-overnemen/AC-6: parseArgs', () => {
     expect(path.relative(process.cwd(), path.resolve(out))).toBe(path.join('.runner-output', 'design', 'my-source'));
   });
 
+  test('english-conversion-contract/AC-7: the joined form of --name and --out reads as the separate form', async () => {
+    const separate = await call('parseArgs', ['example.html', '--name', 'my-source', '--out', 'shots']);
+    const joined = await call('parseArgs', ['example.html', '--name=my-source', '--out=shots']);
+
+    expect(separate).toMatchObject({ ok: true, options: { name: 'my-source', out: 'shots' } });
+    expect(joined).toStrictEqual(separate);
+  });
+
   test('ontwerp-overnemen/AC-6: accepts an https URL with --js', async () => {
     const result = await call('parseArgs', ['https://example.com', '--name', 'ex', '--js']);
 

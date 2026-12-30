@@ -71,7 +71,7 @@ function readArgv(argv) {
  */
 export function parseArgs(argv) {
   try {
-    knownFlags('measure-design.mjs', argv, ['--name', '--out', '--js']);
+    knownFlags('measure-design.mjs', argv, ['--name', '--name=', '--out', '--out=', '--js']);
   } catch (error) {
     return refuse(error instanceof Error ? error.message : String(error));
   }
