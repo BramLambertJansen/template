@@ -280,7 +280,7 @@ describe('the generator refuses a name the kit has (kit-app-parts/AC-45)', () =>
   const script = path.resolve('scripts/kit/new-resource.mjs');
 
   test.each([
-    { name: 'schillen', says: [/schillen/, /text|copy\./i] },
+    { name: 'shells', says: [/shells/, /text|copy\./i] },
     { name: 'design-system', says: [/design-system:read/] },
   ])('kit-app-parts/AC-45: refuses $name, names what the kit has and writes nothing', ({ name, says }) => {
     const root = copyRepo(name, { ownPermissions: '{}', kitGrants: '{}', own: '{}', ownRoles: '{}' });

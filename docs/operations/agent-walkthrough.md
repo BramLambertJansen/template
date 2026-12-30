@@ -172,7 +172,7 @@ or moving your own branch forward, use `node scripts/kit/sync.mjs main` or `foll
 The script writes only the writable files and names the protected ones. Update those with Edit (owner approval) before
 `git commit -F`: otherwise the pre-commit hook fails on `Read-only file system`. No `git add -u`, `-A`, `.` or `commit -a` as long as
 `git diff --quiet -- <paden>` fails or a deleted protected path still exists. Abort before the commit: `sync.mjs
-terug`, not `git merge --abort`. A plain `git merge` that broke off on a protected path leaves main's new files
+back`, not `git merge --abort`. A plain `git merge` that broke off on a protected path leaves main's new files
 untracked; `sync.mjs main` accepts an untracked file that is byte for byte equal to its target in `origin/main`,
 takes it over and names it under `Taken over`. A file that differs stays a refusal (spec bijhalen, AC-8 and AC-15).
 For another switch: start further work in a

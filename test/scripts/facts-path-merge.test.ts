@@ -69,7 +69,7 @@ describe('agent-samenvoegen/AC-13 facts.mjs path: who merges, template', () => {
 
 describe('agent-samenvoegen/AC-13 facts.mjs path: who merges, app', () => {
   test('agent-samenvoegen/AC-13: app, docs/specs/x.md: merge main session with the status line note', () => {
-    endsAt('docs/specs/x.md', { app: true }, ', merge main session (status line of a spec: eigenaar)');
+    endsAt('docs/specs/x.md', { app: true }, ', merge main session (status line of a spec: owner)');
   });
 
   test('agent-samenvoegen/AC-13: app, docs/template/specs/x.md is core zone: merge owner', () => {

@@ -3130,6 +3130,71 @@
       "literal": "onbekend",
       "file": "scripts/kit/metrics-trend.mjs",
       "class": "document"
+    },
+    {
+      "literal": "vervallen",
+      "file": "scripts/kit/norms.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "meting",
+      "file": "rails/hooks/lib/metrics.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "meting",
+      "file": "scripts/kit/metrics.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "## Een tweede schil",
+      "file": "scripts/kit/check-shells.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "bewijs",
+      "file": "scripts/kit/new-app.mjs",
+      "class": "github"
+    },
+    {
+      "literal": "leerpunt",
+      "file": "rails/hooks/lib/role-gate.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "rood",
+      "file": "scripts/kit/dependency-backlog.mjs",
+      "class": "github"
+    },
+    {
+      "literal": "rood",
+      "file": "scripts/kit/metrics.mjs",
+      "class": "github"
+    },
+    {
+      "literal": " en ",
+      "file": "rails/hooks/lib/role-gate.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "zichtbaarheid",
+      "file": "scripts/kit/new-app.mjs",
+      "class": "cli"
+    },
+    {
+      "literal": "let op: ",
+      "file": "scripts/kit/reading-budget.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "let op: ",
+      "file": "scripts/kit/reading-path.mjs",
+      "class": "document"
+    },
+    {
+      "literal": "let op: ",
+      "file": "scripts/kit/metrics-trend.mjs",
+      "class": "document"
     }
   ]
 }

@@ -28,6 +28,6 @@ describe('padtabel/AC-13 facts.mjs path <pad>', () => {
   test('without an argument: the usage line and exit 1 (padtabel/AC-13)', () => {
     const out = facts('pad');
     expect(out.status).toBe(1);
-    expect(out.stderr).toContain('Usage: node scripts/kit/facts.mjs path <pad>');
+    expect(out.stderr).toContain('Usage: node scripts/kit/facts.mjs path <path>');
   });
 });

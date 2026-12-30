@@ -32,7 +32,7 @@ const real = (): Record<string, unknown> => {
 };
 // The real configuration without the two new keys, so each test sets them (the real one gets them with the build).
 const bare = () =>
-  Object.fromEntries(Object.entries(real()).filter(([name]) => name !== 'maintenance' && name !== 'altijdVragen'));
+  Object.fromEntries(Object.entries(real()).filter(([name]) => name !== 'onderhoud' && name !== 'altijdVragen'));
 const withKeys = (extra: Record<string, unknown>) => JSON.stringify({ ...bare(), ...extra });
 
 // ---------- B1: loadConfig ----------

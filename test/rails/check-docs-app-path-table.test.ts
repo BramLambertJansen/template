@@ -104,7 +104,7 @@ describe('app-padtabel/AC-4 a valid app file', () => {
 });
 
 describe('app-padtabel/AC-4 the shape of the file', () => {
-  test.each(['merge', 'autoRunner', 'schrijfrecht', 'maintenance', 'goedkeurders', 'template', 'testpaden', 'unknown'])(
+  test.each(['merge', 'autoRunner', 'schrijfrecht', 'onderhoud', 'goedkeurders', 'template', 'testpaden', 'unknown'])(
     'app-padtabel/AC-4: unknown key %s is red',
     async (key) => {
       const result = await list({ app: { ...VALID, [key]: 'x' } });
