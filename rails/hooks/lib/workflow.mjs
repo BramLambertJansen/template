@@ -3,12 +3,12 @@
 // `deps.run`, so that test/hooks/workflow.test.ts proves every decision without real pnpm or git.
 // Never a database. Network only for the fetch of session-start (hard timeout, never ask for credentials); the rest is
 // lint, typecheck, related unit tests and git. The fast gates stay in pre-push (gate:push, scoped) and CI (the whole gate:fast).
-import { conceptOf, escape } from './bilingual.mjs';
+import { wordOf, wordPattern } from './parsed-words.mjs';
 import { claudeVersionMessage } from './claude-version.mjs';
 import { signalsLine } from './metrics.mjs';
 import { globMatch } from './path-table.mjs';
 import { packageHash, verdictOf } from './review-verdict.mjs';
-import { answerCheck, unfenced } from './signal-answers.mjs';
+import { ANSWER_NONE, answerCheck, unfenced } from './signal-answers.mjs';
 
 /**
  * @typedef {{ code: number, output: string }} RunResult
@@ -17,7 +17,7 @@ import { answerCheck, unfenced } from './signal-answers.mjs';
  *   read: (rel: string) => string | null, remember?: (key: string) => boolean,
  *   env?: Readonly<Record<string, string | undefined>>,
  *   networkForms?: { anchor: readonly string[], local: readonly string[] | undefined } | undefined,
- *   testpaden?: readonly string[] | undefined, root?: string | undefined,
+ *   testPaths?: readonly string[] | undefined, root?: string | undefined,
  *   reviewPackage?: () => { name: string, text: string } | null, record?: (line: Record<string, unknown>) => void,
  *   recordVerdict?: (record: import('./review-verdict.mjs').VerdictRecord) => string | null,
  *   worktreeChanges?: () => string[] | null }} Deps
@@ -25,7 +25,7 @@ import { answerCheck, unfenced } from './signal-answers.mjs';
  * recorded. `worktreeChanges`: the blocking changes of the worktree, null when unreadable.
  * `reviewPackage`: the review package of the head in `.reviewpakket/` (name and text), `null` without one; without the
  * function the reviewer stop skips the Signals check (spec signal-answers/AC-6). `record`: appends one metrics line (AC-7).
- * `testpaden`: the test paths from the anchor (spec rolhek-weigerroute); `undefined` if the anchor is unreadable: then the
+ * `testPaths`: the test paths from the anchor (spec rolhek-weigerroute); `undefined` if the anchor is unreadable: then the
  * tester stop blocks on every red tsc or eslint (closed). `root`: the worktree root, to make absolute tsc paths relative.
  * `networkForms`: `sandbox.excludedCommands` from the anchor and from the settings in `CLAUDE_PROJECT_DIR` (`local`,
  * `undefined` without that directory); session-start reports the patterns missing locally (spec rolhek-leerpunten/AC-7).
@@ -227,8 +227,8 @@ export function docsDrift(files) {
 
 /**
  * SubagentStop per role: developer → targeted Stop feedback, without a full final gate; tester → lint and typecheck green
- * in files under `testpaden` (errors elsewhere a non-blocking notice, spec rolhek-weigerroute), new tests fail only on
- * assertions; reviewer → report with the heading "## Bevindingen", and for a diff in `db/`, `test/security/` or `e2e/`
+ * in files under `testPaths` (errors elsewhere a non-blocking notice, spec rolhek-weigerroute), new tests fail only on
+ * assertions; reviewer → report with the heading "## Findings", and for a diff in `db/`, `test/security/` or `e2e/`
  * runner evidence on the sha of HEAD or a reservation (spec ci-bewijs).
  * @param {unknown} payload
  * @param {Deps} deps
@@ -278,13 +278,13 @@ function answer(reason, message) {
 }
 
 /**
- * Does a path fall under `testpaden`? Without readable test paths (anchor unreadable) everything counts as own: closed, the
+ * Does a path fall under `testPaths`? Without readable test paths (anchor unreadable) everything counts as own: closed, the
  * old behaviour.
  * @param {string} rel
- * @param {readonly string[] | undefined} testpaden
+ * @param {readonly string[] | undefined} testPaths
  */
-function ownPath(rel, testpaden) {
-  return testpaden === undefined || testpaden.some((glob) => globMatch(glob, rel));
+function ownPath(rel, testPaths) {
+  return testPaths === undefined || testPaths.some((glob) => globMatch(glob, rel));
 }
 
 /**
@@ -296,11 +296,11 @@ function ownPath(rel, testpaden) {
  */
 function testerChecks(changed, deps) {
   const code = changed.filter((file) => LINTABLE.test(file));
-  // Read once: in the hook `testpaden` is a getter that reads the anchor.
-  const testpaden = deps.testpaden;
-  const tsc = tscDiagnostics(deps.run('pnpm', ['exec', 'tsc', '-b']), testpaden, deps.root);
-  const ownCode = code.filter((file) => ownPath(file, testpaden));
-  const rest = code.filter((file) => !ownPath(file, testpaden));
+  // Read once: in the hook `testPaths` is a getter that reads the anchor.
+  const testPaths = deps.testPaths;
+  const tsc = tscDiagnostics(deps.run('pnpm', ['exec', 'tsc', '-b']), testPaths, deps.root);
+  const ownCode = code.filter((file) => ownPath(file, testPaths));
+  const rest = code.filter((file) => !ownPath(file, testPaths));
   const ownLint = eslint(ownCode, deps);
   const restLint = eslint(rest, deps);
   const lintOutside = restLint === null ? [] : rest.filter((file) => restLint.includes(file));
@@ -320,14 +320,14 @@ function eslint(files, deps) {
 }
 
 /**
- * The diagnostics of a red tsc: a line with a path under `testpaden` (an absolute one first made relative to the root) is
+ * The diagnostics of a red tsc: a line with a path under `testPaths` (an absolute one first made relative to the root) is
  * own, a line without a recognisable path too, as is a red tsc without a single `error TS` line (closed).
  * @param {RunResult} result
- * @param {readonly string[] | undefined} testpaden
+ * @param {readonly string[] | undefined} testPaths
  * @param {string | undefined} root
  * @returns {{ own: string[], outside: string[] }}
  */
-function tscDiagnostics(result, testpaden, root) {
+function tscDiagnostics(result, testPaths, root) {
   if (result.code === 0) return { own: [], outside: [] };
   const lines = result.output.split('\n').filter((line) => line.includes('error TS'));
   if (lines.length === 0) return { own: [lastLines(result.output)], outside: [] };
@@ -339,7 +339,7 @@ function tscDiagnostics(result, testpaden, root) {
     const path = TSC_PATH.exec(line.trim())?.[1];
     const rel = path === undefined ? undefined : relative(path, root);
     // A path that stays absolute (outside the root, symlink, no root) is not recognisable: closed, so own.
-    if (rel === undefined || rel.startsWith('/') || ownPath(rel, testpaden)) own.push(line);
+    if (rel === undefined || rel.startsWith('/') || ownPath(rel, testPaths)) own.push(line);
     else outside.push(rel);
   }
   return { own, outside };
@@ -404,23 +404,13 @@ function fileFailures(file) {
     });
 }
 
-// Spec ci-bewijs, Reuse and UX point 1 (lesson #683): runner paths, evidence line and reservation. The report may be
-// Dutch or English, each line as a whole in one language (spec english-conversion-expand/AC-24): per language one heading,
-// one evidence line and one reservation from the concept `reviewReport` in bilingual.mjs; the messages name the English form.
-const [HEADING, EVIDENCE, GREEN, RESERVATIONS] = conceptOf('reviewReport').pairs;
-/** @param {0 | 1} language */
-const languageForm = (language) => ({
-  heading: `## ${HEADING?.[language] ?? ''}`,
-  evidence: new RegExp(
-    `^\\s*(?:[-*]\\s+)?${escape(EVIDENCE?.[language] ?? '')} (pnpm (?:test:db|ui:check)) ${escape(GREEN?.[language] ?? '')} ([0-9a-f]{7,40})\\b`,
-    'gm',
-  ),
-  reservation: RESERVATIONS?.[language] ?? '',
-});
-const REPORT = [languageForm(0), languageForm(1)];
-// The heading named in the block message: the English word of the concept (RAPPORT[1]); the reader reads both.
-const REVIEW_HEADING = '## Findings';
-const RESERVATION = REPORT[1]?.reservation ?? '';
+// Spec ci-bewijs, Reuse and UX point 1 (lesson #683): runner paths, evidence line and reservation.
+const REVIEW_HEADING = `## ${wordOf('reviewReport', 'Findings')}`;
+const RESERVATION = wordOf('reviewReport', 'approved subject to runner checks');
+const EVIDENCE = new RegExp(
+  `^\\s*(?:[-*]\\s+)?${wordPattern('reviewReport', 'Runner evidence:')} (pnpm (?:test:db|ui:check)) ${wordPattern('reviewReport', 'green on')} ([0-9a-f]{7,40})\\b`,
+  'gm',
+);
 const FENCE = '```';
 
 /**
@@ -456,12 +446,10 @@ function provenChecks(message, deps) {
   const head = deps.run('git', ['rev-parse', 'HEAD']);
   if (head.code !== 0) return new Set();
   const sha = head.output.trim();
-  return new Set(REPORT.flatMap((form) => [...message.matchAll(form.evidence)]).filter((match) => sha.startsWith(match[2] ?? '-')).map((match) => match[1] ?? ''));
+  return new Set([...message.matchAll(EVIDENCE)].filter((match) => sha.startsWith(match[2] ?? '-')).map((match) => match[1] ?? ''));
 }
 
-// Spec signal-answers/AC-5 and AC-6: the answer word named in the block message is the English word of the fifth
-// `reviewReport` pair (the reader accepts both); the notice is a systemMessage, never a block.
-const ANSWER_NONE = conceptOf('reviewReport').pairs[4]?.[1] ?? '';
+// Spec signal-answers/AC-5 and AC-6: a systemMessage, never a block.
 const NO_PACKAGE_NOTICE =
   'Reviewer: no review package for this head, so the Signals answers were not checked (run node scripts/kit/review-package.mjs --route "<route>: <reason>" before the review).';
 
@@ -499,7 +487,7 @@ function runnerReason(message, deps) {
   const checks = runnerChecks(deps.changed());
   if (checks.length === 0) return null;
   const block = codeBlocks(message);
-  if (REPORT.some((form) => message.includes(form.reservation)) && checks.every((check) => block.includes(check))) return null;
+  if (message.includes(RESERVATION) && checks.every((check) => block.includes(check))) return null;
   const evidence = provenChecks(message, deps);
   if (checks.every((check) => evidence.has(check))) return null;
   return `Reviewer: the diff touches db/, test/security/ or e2e/ and the report has no runner evidence (lesson #683). Put per check a line "Runner evidence: <check> green on <sha of HEAD>" (output or CI evidence from the main session), or write "${RESERVATION}" with the checks in a code block: the terminal block for the owner. Asked: ${checks.join(', ')}.`;
@@ -608,7 +596,7 @@ function verdictReason(given, message, deps) {
  */
 function reportCheck(payload, given, deps) {
   const message = get(payload, 'last_assistant_message');
-  if (typeof message !== 'string' || !REPORT.some((form) => message.includes(form.heading)))
+  if (typeof message !== 'string' || !message.includes(REVIEW_HEADING))
     return { reason: `Reviewer: end with the report under the heading "${REVIEW_HEADING}" (per finding file:line and the path from input to fault, or "No blocking findings").`, notice: null };
   const signals = signalsCheck(payload, message, deps);
   if (signals.reason !== null) return { reason: signals.reason, notice: null };
@@ -628,7 +616,7 @@ function approvalOf(given) {
 }
 
 /**
- * Reviewer: report with the heading "## Bevindingen"; then the answers to the non-zero lines of the Signals block of the
+ * Reviewer: report with the heading "## Findings"; then the answers to the non-zero lines of the Signals block of the
  * review package (spec signal-answers/AC-5 to AC-7); if the diff touches a runner path, also runner evidence per asked
  * check or the reservation with the checks in a code block (spec ci-bewijs/AC-1 to AC-3); last the verdict line. A
  * `blocked` verdict is recorded before every check, an approval only after all of them (spec reviewer-verdict, point 4).
@@ -777,15 +765,14 @@ function prLine(deps, branch) {
 }
 
 /**
- * The doctor in one line if every ✗ is "not reachable" (stack down; the Dutch form "niet bereikbaar" of an older
- * doctor is read too, until phase 9): the ✗ lines and their `→` follow-up become `stack down: <namen> — …`; warnings
+ * The doctor in one line if every ✗ is "not reachable" (stack down): the ✗ lines and their `→` follow-up become `stack down: <namen> — …`; warnings
  * stay. A mix with another error stays unchanged.
  * @param {string} output
  */
 export function doctorShort(output) {
   const lines = output.split('\n');
   const errors = lines.filter((line) => line.startsWith('✗'));
-  const names = errors.map((line) => /^✗ (.+) (?:not reachable|niet bereikbaar)/.exec(line)?.[1]);
+  const names = errors.map((line) => /^✗ (.+) not reachable/.exec(line)?.[1]);
   if (names.some((name) => name === undefined)) return output;
   // ✓ (everything works) is no warning; a → drops out only if it directly follows an omitted ✗.
   const rest = lines.filter((line, i) => !line.startsWith('✓') && !line.startsWith('✗') && !(/^\s*→/.test(line) && lines[i - 1]?.startsWith('✗') === true));
@@ -795,7 +782,7 @@ export function doctorShort(output) {
 
 // Spec cloud-netwerkvorm (Design point 6): the forms that run outside the sandbox in a cloud session.
 const CLOUD_LINE =
-  'Cloud: commit `git commit -F <bestand>`, push `git push origin HEAD`, PR via `pnpm pr:create <title-file> <body-file>`, each as a separate command. All GitHub forms: docs/operations/recipes.md.';
+  'Cloud: commit `git commit -F <file>`, push `git push origin HEAD`, PR via `pnpm pr:create <title-file> <body-file>`, each as a separate command. All GitHub forms: docs/operations/recipes.md.';
 
 /**
  * Spec rolhek-leerpunten/AC-7 (#962): the anchor patterns missing in the local settings, in anchor order; without a local
@@ -828,7 +815,7 @@ export function sessionStart(deps) {
   const claude = claudeVersionMessage(version.code === 0 ? version.output : null).join('\n');
   return {
     stdout: [
-      `Branch: ${branch}${branch === 'main' ? ' (start new work with `git fetch origin main && git switch --no-track -c <naam> origin/main`)' : ''}`,
+      `Branch: ${branch}${branch === 'main' ? ' (start new work with `git fetch origin main && git switch --no-track -c <name> origin/main`)' : ''}`,
       mainLag(deps),
       prLine(deps, branch),
       `Changed files: ${changed.length === 0 ? 'none' : changed.slice(0, 20).join(', ')}`,

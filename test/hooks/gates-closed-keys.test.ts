@@ -114,7 +114,7 @@ describe('english-conversion-contract/AC-1: the closed list of gatesFrom', () =>
   });
 
   test.each(OLD_LISTS)('english-conversion-contract/AC-1: the old list "%s" of 30cc352 is unknown', async (key) => {
-    expect(Object.keys(unsafeCast<Raw>(JSON.parse(FROZEN), 'an object'))).toContain(key);
+    expect(Object.keys(unsafeCast<Raw>(JSON.parse(FROZEN), 'the frozen file is an object'))).toContain(key);
     await expect(gatesFrom({ ...base(), [key]: [] })).rejects.toThrow(unknownKey(key));
   });
 

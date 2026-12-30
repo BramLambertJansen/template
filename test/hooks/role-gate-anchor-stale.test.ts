@@ -170,10 +170,10 @@ describe('anker-verouderd: anchorStale(root, basis) against real git', () => {
     expect(outdated(root, { sha: a })).toBe(false);
   });
 
-  test('review K3: merge without mode niet-kritiek in the anchor: false; with the mode: true', () => {
+  test('review K3: merge without mode non-critical in the anchor: false; with the mode: true', () => {
     const { root, a } = lagging();
     const without = { sha: a, read: () => JSON.stringify({ merge: 'uit' }) };
-    const withIt = { sha: a, read: () => JSON.stringify({ merge: 'niet-kritiek' }) };
+    const withIt = { sha: a, read: () => JSON.stringify({ merge: 'non-critical' }) };
     expect(outdated(root, without, 'merge')).toBe(false);
     expect(outdated(root, withIt, 'merge')).toBe(true);
   });

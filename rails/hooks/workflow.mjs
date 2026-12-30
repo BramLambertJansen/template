@@ -4,7 +4,7 @@
 // An error in the hook: on stop and subagent-stop it blocks with the error, on post-edit it reports it with exit 2 (visible
 // to Claude, the edit stays), on session-start only on stderr; those never block anything. `toolchain-repair` (ADR 0112)
 // puts every error as a line on stdout, so that it lands in the context of the start, and ends with exit 0 (spec
-// cloud-toolchain-zelfherstel/AC-13). `toolchain-herstel` is the same event.
+// cloud-toolchain-zelfherstel/AC-13).
 import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { metricsFile } from './lib/metrics.mjs';
@@ -110,8 +110,8 @@ function makeDeps(root, payload) {
     },
     // Spec rolhek-weigerroute ("Ontwerp" point 4): only the tester stop reads this, so only on use.
     root,
-    get testpaden() {
-      return testpaden(root);
+    get testPaths() {
+      return testPaths(root);
     },
   };
 }
@@ -121,9 +121,9 @@ function makeDeps(root, payload) {
  * every red tsc or eslint (closed, the old behaviour).
  * @param {string} root
  */
-function testpaden(root) {
+function testPaths(root) {
   try {
-    return roleGateContext(root, root).config.testpaden;
+    return roleGateContext(root, root).config.testPaths;
   } catch {
     return undefined;
   }
@@ -187,7 +187,7 @@ function handle(payload) {
     case 'session-start':
       return sessionStart(deps);
     default:
-      throw new Error(`onbekende hook "${event}"`);
+      throw new Error(`unknown hook "${event}"`);
   }
 }
 
@@ -208,13 +208,13 @@ async function toolchainRepairEntry() {
     text = toolchain.stdout ?? '';
   } catch (error) {
     const message = (error instanceof Error ? error.message : String(error)).replace(/\s+/g, ' ').trim();
-    text = `✗ toolchain-herstel failed: ${message} (report this; the session starts as usual)\n`;
+    text = `✗ toolchain-repair failed: ${message} (report this; the session starts as usual)\n`;
   }
   await new Promise((done) => process.stdout.write(text + history, done));
   process.exit(0);
 }
 
-if (event === 'toolchain-repair' || event === 'toolchain-herstel') await toolchainRepairEntry();
+if (event === 'toolchain-repair') await toolchainRepairEntry();
 
 try {
   const result = handle(readPayload());
@@ -222,7 +222,7 @@ try {
   if (result.stderr !== undefined) process.stderr.write(`${result.stderr}\n`);
   process.exit(result.exit ?? 0);
 } catch (error) {
-  const message = `werkstraat-hook ${event}: ${error instanceof Error ? error.message : String(error)}`;
+  const message = `workflow hook ${event}: ${error instanceof Error ? error.message : String(error)}`;
   if (event === 'stop' || event === 'subagent-stop') {
     process.stdout.write(JSON.stringify({ decision: 'block', reason: `${message} (report this; the hook itself fails)` }));
     process.exit(0);

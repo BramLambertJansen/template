@@ -31,7 +31,7 @@ test('reviewer without a report: blocks via decision block', () => {
 test('stop with broken input: blocks with the error of the hook itself', () => {
   const result = run('stop', 'not json');
 
-  expect(result.stdout).toContain('werkstraat-hook stop');
+  expect(result.stdout).toContain('workflow hook stop');
   expect(JSON.parse(result.stdout)).toMatchObject({ decision: 'block' });
 });
 

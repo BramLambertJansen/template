@@ -12,7 +12,7 @@ const FILES: Record<string, string> = {
   'package.json': JSON.stringify({ name: 'x', scripts: { lint: 'eslint .' }, dependencies: { a: '1' } }, null, 2),
   'src/api/routes/a.test.ts': "test('a', () => {});\ntest('b', () => {});\n",
   'db/migrations/20261009000000_baseline.sql': 'create table a();',
-  'docs/specs/x.md': 'status: voorstel\n',
+  'docs/specs/x.md': 'status: proposed\n',
   'src/core/web/ui/button.tsx': 'export {}',
 };
 const DIRS = new Set(['src/core', 'src/core/web', 'scripts']);
@@ -71,12 +71,12 @@ describe('files: main session', () => {
   test.each([
     { name: 'ordinary code', payload: write('src/web/features/a/page.tsx', 'x'), expected: 'allow' },
     {
-      name: 'protected path outside voorReview → passes, with a notice',
+      name: 'protected path outside beforeReview → passes, with a notice',
       payload: write('src/core/web/ui/x.tsx', 'x'),
       expected: 'context',
     },
     {
-      name: 'protected path in voorReview → the owner chooses',
+      name: 'protected path in beforeReview → the owner chooses',
       payload: write('scripts/kit/x.mjs', 'x'),
       expected: 'ask',
     },
@@ -85,7 +85,7 @@ describe('files: main session', () => {
       payload: write('src/api/routes/b.test.ts', "test('x', () => {});"),
       expected: 'allow',
     },
-    { name: 'writing a spec is free', payload: write('docs/specs/y.md', 'status: voorstel\n'), expected: 'allow' },
+    { name: 'writing a spec is free', payload: write('docs/specs/y.md', 'status: proposed\n'), expected: 'allow' },
     { name: 'generated file', payload: write('src/api/db/schema.ts', 'x'), expected: 'deny' },
     { name: 'generated file of core', payload: write('src/core/api/db/schema.ts', 'x'), expected: 'deny' },
     { name: 'committed migration', payload: write('db/migrations/20261009000000_baseline.sql', 'x'), expected: 'deny' },
@@ -93,7 +93,7 @@ describe('files: main session', () => {
     // CHANGED (ADR 0046 point 6): the main session may write an owner status; the owner's merge is the acceptance.
     {
       name: 'approving a spec yourself',
-      payload: edit('docs/specs/x.md', ['voorstel', 'goedgekeurd']),
+      payload: edit('docs/specs/x.md', ['proposed', 'approved']),
       expected: 'allow',
     },
     { name: 'outside the repo', payload: write('../elders.txt', 'x'), expected: 'allow' },
@@ -133,22 +133,22 @@ describe('roles', () => {
     { name: 'tester in code', payload: write('src/api/x.ts', 'x', 'tester'), expected: 'deny' },
     {
       name: 'architect in spec',
-      payload: write('docs/specs/z.md', 'status: voorstel', 'architect'),
+      payload: write('docs/specs/z.md', 'status: proposed', 'architect'),
       expected: 'allow',
     },
     {
       name: 'architect approves a spec (ADR 0046 point 6)',
-      payload: edit('docs/specs/x.md', ['voorstel', 'goedgekeurd'], 'architect'),
+      payload: edit('docs/specs/x.md', ['proposed', 'approved'], 'architect'),
       expected: 'allow',
     },
     {
       name: 'developer does not approve a spec',
-      payload: edit('docs/specs/x.md', ['voorstel', 'goedgekeurd'], 'developer'),
+      payload: edit('docs/specs/x.md', ['proposed', 'approved'], 'developer'),
       expected: 'deny',
     },
     {
       name: 'tester does not approve a spec',
-      payload: edit('docs/specs/x.md', ['voorstel', 'goedgekeurd'], 'tester'),
+      payload: edit('docs/specs/x.md', ['proposed', 'approved'], 'tester'),
       expected: 'deny',
     },
     { name: 'architect in code', payload: write('src/api/x.ts', 'x', 'architect'), expected: 'deny' },
@@ -161,12 +161,12 @@ describe('roles', () => {
     },
     { name: 'reviewer writes nothing', payload: write('docs/x.md', 'x', 'reviewer'), expected: 'deny' },
     {
-      name: 'developer on a protected path outside voorReview',
+      name: 'developer on a protected path outside beforeReview',
       payload: write('src/core/x.ts', 'x', 'developer'),
       expected: 'context',
     },
     {
-      name: 'developer on a protected path in voorReview',
+      name: 'developer on a protected path in beforeReview',
       payload: write('scripts/kit/x.mjs', 'x', 'developer'),
       expected: 'deny',
     },
@@ -192,13 +192,17 @@ describe('roles', () => {
 
 describe('Bash: write targets', () => {
   test.each([
-    { name: 'redirect to a protected path in voorReview', command: 'echo x > scripts/x.ts', expected: 'ask' },
-    { name: 'redirect to a protected path outside voorReview', command: 'echo x > src/core/x.ts', expected: 'context' },
+    { name: 'redirect to a protected path in beforeReview', command: 'echo x > scripts/x.ts', expected: 'ask' },
+    {
+      name: 'redirect to a protected path outside beforeReview',
+      command: 'echo x > src/core/x.ts',
+      expected: 'context',
+    },
     { name: 'redirect with quotes', command: 'echo x > "scripts/x.ts"', expected: 'ask' },
     { name: 'append via tee', command: 'echo x | tee -a scripts/a.sh', expected: 'ask' },
     { name: 'sed -i', command: "sed -i 's/a/b/' AGENTS.md", expected: 'ask' },
-    { name: 'cp to a protected directory in voorReview', command: 'cp x.ts scripts/', expected: 'ask' },
-    { name: 'cp to a protected directory outside voorReview', command: 'cp x.ts src/core/', expected: 'context' },
+    { name: 'cp to a protected directory in beforeReview', command: 'cp x.ts scripts/', expected: 'ask' },
+    { name: 'cp to a protected directory outside beforeReview', command: 'cp x.ts src/core/', expected: 'context' },
     { name: 'git checkout -- path', command: 'git checkout -- eslint.config.js', expected: 'ask' },
     {
       name: 'heredoc to a generated file',
@@ -298,10 +302,10 @@ test('globMatch: * within one directory, ** across directories', () => {
 });
 
 test('loadConfig: a missing key is an error (the hook then fails closed)', () => {
-  expect(() => loadConfig('{"gates": []}')).toThrow('testpaden');
+  expect(() => loadConfig('{"paths": {}}')).toThrow('testPaths');
 });
 
-// WS-06: MCP tools under the role gate. Assumption: the read list is `config.mcpLezen` (from .claude/gates.json via loadConfig).
+// WS-06: MCP tools under the role gate. Assumption: the read list is `config.mcpReadOnly` (from .claude/gates.json via loadConfig).
 describe('MCP tools (WS-06)', () => {
   const READ_ONLY = 'mcp__claude_ai_Vercel__list_projects';
   const mcp = (tool: string, agent?: string) => ({
@@ -311,13 +315,13 @@ describe('MCP tools (WS-06)', () => {
   });
   const withReadList = (payload: unknown): Verdict => {
     const base = ctx();
-    const decision = decide(payload, { ...base, config: Object.assign({}, config, { mcpLezen: [READ_ONLY] }) });
+    const decision = decide(payload, { ...base, config: Object.assign({}, config, { mcpReadOnly: [READ_ONLY] }) });
     if (decision.deny.length > 0) return 'deny';
     return decision.ask.length > 0 ? 'ask' : 'allow';
   };
 
-  test('gates.json: mcpLezen is an empty list by default', () => {
-    expect(Object.entries(config).find(([key]) => key === 'mcpLezen')?.[1]).toStrictEqual([]);
+  test('gates.json: mcpReadOnly is an empty list by default', () => {
+    expect(Object.entries(config).find(([key]) => key === 'mcpReadOnly')?.[1]).toStrictEqual([]);
   });
 
   test.each([
@@ -336,7 +340,7 @@ describe('MCP tools (WS-06)', () => {
       payload: mcp('mcp__plugin_design_figma__get_screenshot'),
       expected: 'ask',
     },
-  ])('not in mcpLezen: $name', ({ payload, expected }) => {
+  ])('not in mcpReadOnly: $name', ({ payload, expected }) => {
     expect(verdict(payload)).toBe(expected);
     expect(withReadList(payload)).toBe(expected);
   });
@@ -345,7 +349,7 @@ describe('MCP tools (WS-06)', () => {
     { name: 'main session', payload: mcp(READ_ONLY) },
     { name: 'developer', payload: mcp(READ_ONLY, 'developer') },
     { name: 'tester', payload: mcp(READ_ONLY, 'tester') },
-  ])('in mcpLezen: $name passes', ({ payload }) => {
+  ])('in mcpReadOnly: $name passes', ({ payload }) => {
     expect(withReadList(payload)).toBe('allow');
   });
 
@@ -462,7 +466,7 @@ describe('WS-04: merge and force-push forbidden for every role', () => {
     },
   );
 
-  // cloud-netwerkvorm (OV-5): were 'regressie hoofdsessie mag'; these push forms do not match `git push origin HEAD`.
+  // cloud-netwerkvorm (OV-5): were 'regressie main-session mag'; these push forms do not match `git push origin HEAD`.
   test.each([
     { name: 'git push origin HEAD:feat', command: 'git push origin HEAD:feat' },
     { name: 'git push -u origin feat', command: 'git push -u origin feat' },

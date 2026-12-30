@@ -6,9 +6,7 @@
 import path from 'node:path';
 import { ASSIGNMENT, DEEP, GIT_OPTIONS_WITH_VALUE, gitSubcommand, globTextRegex, handedTexts, hereRead, heredocsBoth, hiddenLines, LAUNCHER_NAMES, launchedCommands, MAX_LAUNCHED, MAX_TEXTS, UNCERTAIN_TEXT, SHELLS, parseCommands, PNPM_OPTIONS_WITH_VALUE, programName, readExactly, splitCommand, tmpdirLiteral, tmpdirWord, tokenize, tokensBoth, writeTargets, setVariable } from './shell.mjs';
 import { GIT_FORMS, gitReadForm, insideRepo, readerPaths, pathspecInside } from './role-gate-readers.mjs';
-import { builtLine } from './ac-coverage.mjs';
-import { canonical, conceptOf } from './bilingual.mjs';
-import { A4_MESSAGE, archiveSource, decideTransition, documentInfo, documentKind, isArchive, isRewrite } from './document-state.mjs';
+import { A4_MESSAGE, archiveSource, decideTransition, documentInfo, documentKind, isArchive, isRewrite, nextInfo, sameStatusLines, unknownStatus } from './document-state.mjs';
 import { canRecordStatus } from './task-authority.mjs';
 import { automaticRunner, isPinned } from './runner-authority.mjs';
 import { isCoreUiSource, testChangeRisk } from './functional-ui.mjs';
@@ -16,26 +14,24 @@ import { abbreviates, branchActions, branchWords, canName, givenNames, MAIN_NAME
 import { selfLoading } from './self-loading.mjs';
 import { amendLast, mergeRefusals, refuse } from './refusal-rules.mjs';
 import { githubMcpRefusal, CARD, replacedFormReasons, RESOLVE_REPLACED } from './replaced-forms.mjs';
-import { derived, globMatch, dutchGates, maintenanceOf, combined, templateOf } from './path-table.mjs';
+import { derived, globMatch, gatesFrom, maintenanceOf, combined, templateOf } from './path-table.mjs';
 
 /**
- * @typedef {{ gates: string[], testpaden: string[], jsonGates: Record<string, string[]>, gegenereerd: string[],
- *   migraties: string[], schrijfrecht: Record<string, string[]>, mcpLezen: string[], voorReview?: string[] | undefined,
- *   altijdVragen?: string[] | undefined, kritiek?: string[] | undefined, selfLoading?: string[] | undefined, onderhoud?: { repository: string } | undefined,
+ * @typedef {{ gates: string[], testPaths: string[], jsonGates: Record<string, string[]>, generated: string[],
+ *   migrations: string[], writeAccess: Record<string, string[]>, mcpReadOnly: string[], beforeReview: string[],
+ *   alwaysAsk: string[], critical: string[], selfLoading?: string[] | undefined, maintenance?: { repository: string } | undefined,
  *   template?: { repository: string } | undefined }} Config
- * The lists come from `derived` (rails/hooks/lib/path-table.mjs, ADR 0079); only in the old form can they be missing:
- * `voorReview` missing → every gate counts as voorReview (fails closed). `altijdVragen` missing → in maintenance every
- * voorReview path stays a gate (fails closed). `onderhoud`: the repository in which maintenance mode applies (ADR 0045
- * point 8). `template`: the repository of the template, also in an app (spec template-repo); when it is missing, no
+ * The lists come from `derived` (rails/hooks/lib/path-table.mjs, ADR 0079). `maintenance`: the repository in which
+ * maintenance mode applies (ADR 0045 point 8). `template`: the repository of the template, also in an app (spec template-repo); when it is missing, no
  * lesson target.
  * @typedef {{ root: string, cwd: string, config: Config, read: (rel: string) => string | null,
- *   committed: (rel: string) => boolean | 'zonder-origin', existing?: (rel: string) => boolean | 'zonder-origin',
+ *   committed: (rel: string) => boolean | 'without-origin', existing?: (rel: string) => boolean | 'without-origin',
  *   isDir: (rel: string) => boolean, branch: string,
  *   authority?: import('./task-authority.mjs').Authority | null, runnerTrusted?: boolean | (() => boolean),
  *   mergeTrusted?: boolean | (() => boolean), kitTrusted?: boolean | (() => boolean),
  *   anchorStale?: boolean | ((mode: 'merge' | 'kit') => boolean),
  *   kitFallback?: () => string | undefined, cloud?: boolean, ghTarget?: boolean,
- *   unknownRole?: boolean, onderhoud?: boolean, files?: (rel: string) => string[],
+ *   unknownRole?: boolean, maintenance?: boolean, files?: (rel: string) => string[],
  *   followed?: (paths: readonly string[]) => Set<string>, worktrees?: () => string[], networkForms?: readonly string[],
  *   localNetworkForms?: readonly string[] | undefined }} Ctx
  * `networkForms`: the patterns from `sandbox.excludedCommands` (`git push origin HEAD`, `git commit *`) from the trusted
@@ -47,12 +43,12 @@ import { derived, globMatch, dutchGates, maintenanceOf, combined, templateOf } f
  * rolhek-lezen/AC-11); when it is missing or throws, no path counts. `worktrees`: the roots from `git worktree list
  * --porcelain` (AC-15); when it is missing or throws, only `root` counts. The role gate calls each at most once per
  * decision.
- * `onderhoud`: maintenance mode is active (trusted configuration and origin is that repository, ADR 0045 point 8–9).
+ * `maintenance`: maintenance mode is active (trusted configuration and origin is that repository, ADR 0045 point 8–9).
  * `unknownRole`: a subagent without a known role; counts as reviewer (read only).
- * `committed`: is in the tip of the anchor or of origin/main, apart from HEAD (lesson #927); 'zonder-origin' = both
+ * `committed`: is in the tip of the anchor or of origin/main, apart from HEAD (lesson #927); 'without-origin' = both
  * unreadable and the file is on disk or in HEAD (fails closed).
  * `existing`: is in the tip of the anchor or of origin/main, apart from HEAD (lesson #887): only then is a test file an
- * existing test; 'zonder-origin' = both unreadable. When it is missing, every test file on disk counts as existing.
+ * existing test; 'without-origin' = both unreadable. When it is missing, every test file on disk counts as existing.
  * @typedef {{ deny: string[], ask: string[], context: string[], allow?: boolean, updatedInput?: Record<string, unknown> }} Decision
  * @typedef {{ kind: 'write' | 'delete', after: string | null }} Change
  * @typedef {import('./shell.mjs').Command} Command
@@ -64,15 +60,14 @@ export const SUBAGENT_ROLES = new Set(['architect', 'developer', 'tester', 'revi
 /**
  * Reads .claude/gates.json; a missing or wrong key is an error (the hook then fails closed). `appText` is the text of
  * the app file `.claude/gates.app.json` or null (spec app-padtabel); the path table is then merged first. Invalid JSON
- * or an app file without an object `paden` throws. English keys and values count as the Dutch ones; both names of one
- * key throws (spec english-conversion-expand, deel F).
+ * or an app file without an object `paths` throws, and so does a key or value outside the closed list (`gatesFrom`).
  * @param {string} text
  * @param {string | null} [appText]
  * @returns {Config}
  */
 export function loadConfig(text, appText = null) {
   /** @type {unknown} */
-  const raw = combined(dutchGates(JSON.parse(text)), appText === null ? null : JSON.parse(appText));
+  const raw = combined(gatesFrom(JSON.parse(text)), appText === null ? null : JSON.parse(appText));
   const value = (/** @type {string} */ key) =>
     typeof raw === 'object' && raw !== null ? Object.entries(raw).find(([name]) => name === key)?.[1] : undefined;
   const list = (/** @type {string} */ key) => {
@@ -88,26 +83,26 @@ export function loadConfig(text, appText = null) {
       throw new Error(`.claude/gates.json: ${key} is not an object`);
     return Object.fromEntries(Object.entries(found).map(([name, items]) => [name, Array.isArray(items) ? items.map(String) : []]));
   };
-  // Spec padtabel (ADR 0079): gates, voorReview, altijdVragen and kritiek come from the path table (or the old form); both forms throws.
+  // Spec padtabel (ADR 0079): gates, beforeReview, alwaysAsk and critical come from the path table.
   const lists = derived(raw);
   return {
     gates: lists.gates,
-    testpaden: list('testpaden'),
-    gegenereerd: list('gegenereerd'),
-    migraties: list('migraties'),
-    mcpLezen: list('mcpLezen'),
+    testPaths: list('testPaths'),
+    generated: list('generated'),
+    migrations: list('migrations'),
+    mcpReadOnly: list('mcpReadOnly'),
     jsonGates: record('jsonGates'),
-    schrijfrecht: record('schrijfrecht'),
-    voorReview: lists.voorReview,
-    altijdVragen: lists.altijdVragen,
-    kritiek: lists.kritiek,
-    selfLoading: optionalList('zelfladend'),
-    onderhoud: maintenanceOf(value('onderhoud')),
+    writeAccess: record('writeAccess'),
+    beforeReview: lists.beforeReview,
+    alwaysAsk: lists.alwaysAsk,
+    critical: lists.critical,
+    selfLoading: optionalList('selfLoading'),
+    maintenance: maintenanceOf(value('maintenance')),
     template: templateOf(value('template')),
   };
 }
 
-// The parsers of `onderhoud` and `template` live in path-table.mjs (without imports), so that app:init and check-core load
+// The parsers of `maintenance` and `template` live in path-table.mjs (without imports), so that app:init and check-core load
 // them in a copy without the rest of the role gate; they stay exported here (spec template-repo: one parser).
 export { maintenanceOf, templateFromGates, templateOf } from './path-table.mjs';
 
@@ -128,7 +123,7 @@ export function decide(payload, ctx) {
     ? ctx
     : { ...ctx, authority: null, unknownRole: !SUBAGENT_ROLES.has(namedRole) };
   if (tool.startsWith('mcp__')) {
-    // Spec cloud-netwerkvorm (Ontwerp punt 3): an MCP file write tool skips lefthook, also when it is in mcpLezen.
+    // Spec cloud-netwerkvorm (Ontwerp punt 3): an MCP file write tool skips lefthook, also when it is in mcpReadOnly.
     if (MCP_WRITE.test(tool)) gate(decision, { role, id: 'mcp-not-read-only' }, MCP_WRITE_REASON);
     decideMcp({ tool, input, role }, context, decision);
   } else if (tool === 'Bash') {
@@ -194,17 +189,13 @@ const LESSON_ARGS = `(?:create ${PLAIN_WORD} ${PLAIN_WORD}|comment ${ISSUE_NR} $
 const STARTER_ARGS = String.raw`(?:template-v(?:0|[1-9]\d*)(?:\.(?:0|[1-9]\d*)){2}|--trial [0-9a-f]{40})`;
 const STARTER_FALLBACK = 'Run it in a worktree on main: git fetch origin main, then git worktree add --detach <dir> origin/main; ' +
   'set it up as in docs/operations/kit-release.md.';
-/**
- * Spec issue-leerpunt: the one writer of lesson issues, one entry per name of the command and its script file (spec
- * english-conversion-names, rule 5 point 4).
- * @param {string} word @param {string} baseName
- */
-function lessonScript(word, baseName) {
+/** Spec issue-leerpunt: the one writer of lesson issues. */
+function lessonScript() {
   const fallback = 'Put the lesson text in the PR body under "## Lesson (to file)" and file it with the same ' +
-    `pnpm ${word} create <title-file> <body-file> once the PR has landed.`;
-  return kitScript({ name: 'issue', word, baseName, document: true, source: 'ADR 0120', trusted: 'kit',
-    subagent: `Only the main session writes a lesson via pnpm ${word} (ADR 0120)`,
-    form: `The lesson script runs only as exactly \`pnpm ${word} create <title-file> <body-file>\`, ` +
+    'pnpm issue:lesson create <title-file> <body-file> once the PR has landed.';
+  return kitScript({ name: 'issue', word: 'issue:lesson', baseName: 'issue-lesson', document: true, source: 'ADR 0120', trusted: 'kit',
+    subagent: 'Only the main session writes a lesson via pnpm issue:lesson (ADR 0120)',
+    form: 'The lesson script runs only as exactly `pnpm issue:lesson create <title-file> <body-file>`, ' +
       '`… comment <nr> <body-file>`, `… update <nr> <title-file> <body-file>`, `… close-duplicate <nr> <nr>` or ' +
       "`… close-resolved <nr> <reference>` (`'#<nr>'` in quotes, a 40-character SHA or " +
       '`docs/template/adr/<NNNN>-<slug>.md`) (ADR 0120)',
@@ -226,18 +217,17 @@ function lessonScript(word, baseName) {
  * @type {KitScript[]}
  */
 const KIT_SCRIPTS = [
-  kitScript({ name: 'merge', source: 'ADR 0069', subagent: 'Only the main session merges via pnpm pr:merge (ADR 0069)', form: 'The merge script runs only as exactly `pnpm pr:merge <nummer>` (ADR 0069)' }),
+  kitScript({ name: 'merge', source: 'ADR 0069', subagent: 'Only the main session merges via pnpm pr:merge (ADR 0069)', form: 'The merge script runs only as exactly `pnpm pr:merge <number>` (ADR 0069)' }),
   kitScript({ name: 'reply', source: 'ADR 0120', subagent: 'Only the main session answers a bot thread via pnpm pr:reply (ADR 0120)', form: 'The reply script runs only as exactly `pnpm pr:reply <nr> <id> <body-file>` (ADR 0120)',
     args: `[1-9]\\d{0,19} [1-9]\\d{0,19} ${PLAIN_WORD}`, card: `. ${CARD}` }),
   // ADR 0102: read only, so the anchor check without the mode; the file name only as a whole name (`pr-login` does not hit).
-  kitScript({ name: 'log', source: 'ADR 0102', subagent: 'Only the main session reads the CI log via pnpm pr:log (ADR 0102)', form: 'The log script runs only as exactly `pnpm pr:log <nummer>` (ADR 0102)', trusted: 'kit',
+  kitScript({ name: 'log', source: 'ADR 0102', subagent: 'Only the main session reads the CI log via pnpm pr:log (ADR 0102)', form: 'The log script runs only as exactly `pnpm pr:log <number>` (ADR 0102)', trusted: 'kit',
     wayOut: () => 'Read the failed job as on the card: job ids from check-runs, then its log (a long log is in the file the Bash tool names; no redirect), read around ##[error].' }),
   // ADR 0119: not read only (writes the three generated files, symlink-safe), but the same anchor check as `log`. Reads the CI job log and writes only the three generated files after a sha256
   // check; same anchor check as `log`. `pnpm db:generate` itself starts docker and keeps asking.
-  kitScript({ name: 'snapshot', source: 'ADR 0119', subagent: 'Only the main session fetches the generated schema files via pnpm pr:snapshot (ADR 0119)', form: 'The snapshot script runs only as exactly `pnpm pr:snapshot <nummer>` (ADR 0119)', trusted: 'kit',
+  kitScript({ name: 'snapshot', source: 'ADR 0119', subagent: 'Only the main session fetches the generated schema files via pnpm pr:snapshot (ADR 0119)', form: 'The snapshot script runs only as exactly `pnpm pr:snapshot <number>` (ADR 0119)', trusted: 'kit',
     wayOut: () => 'Put the schema change in a PR of its own, without this change (one topic per PR).' }),
-  lessonScript('issue:leerpunt', 'issue-leerpunt'),
-  lessonScript('issue:lesson', 'issue-lesson'),
+  lessonScript(),
   kitScript({ name: 'create', source: 'ADR 0120', subagent: 'Only the main session opens a PR via pnpm pr:create (ADR 0120)', form: 'The PR script runs only as exactly `pnpm pr:create <title-file> <body-file> [<branch>] [--draft]` (ADR 0120)', trusted: 'kit',
     args: `${PLAIN_WORD} ${PLAIN_WORD}(?: (?!main(?: |$))(?!.*\\.\\.)${PLAIN_WORD})?(?: --draft)?`, card: `. ${CARD}`, wayOut: createWayOut }),
   // ADR 0130: the one writer in the starter repository.
@@ -251,7 +241,7 @@ const KIT_SCRIPTS = [
 /**
  * @param {{ name: string, source: string, subagent: string, form: string, trusted?: 'merge' | 'kit', args?: string,
  *   card?: string, wayOut?: KitScript['wayOut'], word?: string, baseName?: string, document?: boolean }} script `word`
- *   and `baseName`: the script word and the file name without `.mjs`, `pr:<naam>` and `pr-<naam>` when left out;
+ *   and `baseName`: the script word and the file name without `.mjs`, `pr:<name>` and `pr-<name>` when left out;
  *   `document`: `<basisnaam>.md` names a document, not the script.
  * @returns {KitScript}
  */
@@ -261,7 +251,7 @@ function kitScript(script) {
   const file = `${baseName}.mjs`;
   // The lesson script shares its name with its spec and changelog fragment: exactly `<name>.md` is a document.
   const notFurther = script.document === true ? '(?!\\.md(?=$|[\\s;&|<>()]))' : '';
-  const mode = trusted === 'merge' ? 'with mode "niet-kritiek" in the anchor and ' : 'with ';
+  const mode = trusted === 'merge' ? 'with mode "non-critical" in the anchor and ' : 'with ';
   return {
     name,
     word,
@@ -310,13 +300,51 @@ const REPLACED_RESOLVE = {
   targets: ['pr-resolve.mjs', 'pr:resolve', 'scripts/kit/pr-resolve.mjs', './scripts/kit/pr-resolve.mjs'],
 };
 
+/**
+ * The names from before the English names (spec english-conversion-contract, D3), frozen: a branch or a session from
+ * before the rename can still have the script and its exclusion from the sandbox, so starting one is refused for every
+ * role. `flags`: the old flags that the gate knew, refused next to a name of the same script. Reading such a file stays
+ * allowed (`startKitScript`).
+ * @type {readonly { name?: string, file?: true, now?: readonly string[], flags?: readonly string[] }[]}
+ */
+export const RETIRED_NAMES = Object.freeze([
+  { name: 'issue:leerpunt' },
+  { name: 'issue-leerpunt.mjs', file: true },
+  { name: 'werkstraat.mjs', file: true },
+  { name: 'feiten.mjs', file: true, now: ['facts.mjs'], flags: ['--alle'] },
+  { name: 'leespad', now: ['reading-path', 'reading-path.mjs'], flags: ['--basis'] },
+  { name: 'meting', now: ['metrics', 'metrics.mjs'], flags: ['--sessie', '--pr-tabel'] },
+  { now: ['runner.sh'], flags: ['--sta-wijzigingen-toe'] },
+]);
+
+/** The names as `startKitScript` takes them: a file name also under its folders, a script word as a word of its own. @param {string} name @param {boolean} file */
+function namePattern(name, file) {
+  const word = new RegExp(`(?:^|[^\\w.${file ? '' : '/'}-])${name.replace('.', '\\.')}(?=$|[^\\w.-])`);
+  const folders = ['scripts/', './scripts/', 'scripts/kit/', './scripts/kit/', 'rails/hooks/', './rails/hooks/', '.claude/hooks/'];
+  return { script: word, file: word, targets: [name, ...(file ? folders.map((folder) => `${folder}${name}`) : [])] };
+}
+const RETIRED = RETIRED_NAMES.map(({ name, file = false, now = [], flags = [] }) => ({
+  names: name === undefined ? [] : [{ name, pattern: namePattern(name, file) }],
+  now: now.map((word) => namePattern(word, /\.(?:mjs|sh)$/.test(word))),
+  flags: flags.map((flag) => ({ flag, pattern: namePattern(flag, false) })),
+}));
+
+/** The old names and flags that the command starts something with. @param {string} command @returns {string[]} */
+function retiredIn(command) {
+  return RETIRED.flatMap(({ names, now, flags }) => [
+    ...names.filter(({ pattern }) => startKitScript(command, pattern)).map(({ name }) => name),
+    ...(flags.length > 0 && now.some((script) => startKitScript(command, script))
+      ? flags.filter((flag) => startKitScript(command, flag.pattern)).map(({ flag }) => flag)
+      : []),
+  ]);
+}
+
 // The stop hook of a subagent is started only by Claude Code (spec reviewer-verdict/AC-11): a command that names both the
 // file and the event, unless every part starts nothing.
 const STOP_HOOK_FILE = {
-  script: /(?:werkstraat|workflow)\.mjs/,
-  file: /(?:werkstraat|workflow)\.mjs/,
-  targets: ['werkstraat.mjs', 'workflow.mjs'].flatMap((file) =>
-    [file, `rails/hooks/${file}`, `./rails/hooks/${file}`, `.claude/hooks/${file}`]),
+  script: /workflow\.mjs/,
+  file: /workflow\.mjs/,
+  targets: ['workflow.mjs', 'rails/hooks/workflow.mjs', './rails/hooks/workflow.mjs', '.claude/hooks/workflow.mjs'],
 };
 const STOP_HOOK_EVENT = { script: /subagent/, file: /subagent/, targets: [] };
 const STOP_HOOK_BY_HAND =
@@ -430,6 +458,8 @@ function startKitScript(command, script) {
  * @param {{ command: string, role: string }} bash @param {Ctx} ctx @param {Decision} decision
  */
 function decidePrMerge({ command, role }, ctx, decision) {
+  for (const name of retiredIn(command))
+    refuse(decision, 'retired-name', `${name} is a name from before the English names; bring main into this branch and use the name in package.json`);
   if (startKitScript(command, REPLACED_RESOLVE)) refuse(decision, 'kit-script', RESOLVE_REPLACED);
   if (startKitScript(command, STOP_HOOK_FILE) && startKitScript(command, STOP_HOOK_EVENT))
     refuse(decision, 'kit-script', STOP_HOOK_BY_HAND);
@@ -448,7 +478,7 @@ function decideKitScript({ command, role }, { ctx, script }, decision) {
   const exact = script.exact.test(text);
   if (!exact && !startKitScript(command, script)) return;
   const route = asFileName(command, script) ? `. ${KIT_ROUTE}` : '';
-  if (role !== 'hoofdsessie') refuse(decision, 'kit-script', `${script.subagent}${route}${script.card}`);
+  if (role !== 'main-session') refuse(decision, 'kit-script', `${script.subagent}${route}${script.card}`);
   else if (!exact) refuse(decision, 'kit-script', `${script.form}${route}${script.card}`);
   else if (decision.deny.length + decision.ask.length > 0) return;
   else if (ctx.cwd === ctx.root && (script.trusted === 'kit' ? kitIsTrusted(ctx) : mergeIsTrusted(ctx))) {
@@ -528,7 +558,7 @@ function kitIsTrusted(ctx) {
  * @param {string} agentType
  */
 export function roleOf(agentType) {
-  if (agentType === '') return 'hoofdsessie';
+  if (agentType === '') return 'main-session';
   return SUBAGENT_ROLES.has(agentType) ? agentType : 'reviewer';
 }
 
@@ -559,11 +589,11 @@ function objectField(value, key) {
  * @param {string} reason
  */
 function gate(decision, { role, id }, reason) {
-  if (role === 'hoofdsessie') decision.ask.push(reason);
+  if (role === 'main-session') decision.ask.push(reason);
   else refuse(decision, id, reason);
 }
 
-/** For the main session only (ADR 0125), so not in mcpLezen, which applies to every role. */
+/** For the main session only (ADR 0125), so not in mcpReadOnly, which applies to every role. */
 const PR_FOLLOW_TOOLS = ['mcp__claude-code-remote__subscribe_pr_activity', 'mcp__claude-code-remote__unsubscribe_pr_activity'];
 const CHECK_IN_SET = 'mcp__claude-code-remote__send_later';
 const CHECK_IN_CANCEL = 'mcp__claude-code-remote__delete_trigger';
@@ -573,18 +603,18 @@ const CHECK_IN_CANCEL_REASON =
 
 /**
  * Settled before the role rules: a GitHub tool without a place on the route is refused (spec github-route AC-16, AC-17),
- * also when it is in mcpLezen, and a tool in mcpLezen passes. The file writing tools keep their own refusal.
+ * also when it is in mcpReadOnly, and a tool in mcpReadOnly passes. The file writing tools keep their own refusal.
  * @param {{ tool: string, input: unknown, role: string }} call @param {Ctx} ctx @param {Decision} decision
  */
 function settledByList(call, ctx, decision) {
   const reason = MCP_WRITE.test(call.tool) ? null : githubMcpRefusal(call, ctx);
-  if (reason === null) return ctx.config.mcpLezen.includes(call.tool);
+  if (reason === null) return ctx.config.mcpReadOnly.includes(call.tool);
   refuse(decision, 'mcp-not-read-only', reason);
   return true;
 }
 
 /**
- * MCP tools (WS-06): only exact names from mcpLezen may pass; otherwise the main session asks the owner and a subagent
+ * MCP tools (WS-06): only exact names from mcpReadOnly may pass; otherwise the main session asks the owner and a subagent
  * (also an unknown one) is refused, because a connector can write outside the repo (framework §10). Exceptions for the
  * main session (ADR 0125): an allow for PR_FOLLOW_TOOLS, for setting a check-in and for cancelling with `own_check_in: true`
  * (the server checks that it is its own); without that field a refusal that names it. The string "true", which a session
@@ -595,7 +625,7 @@ function settledByList(call, ctx, decision) {
  */
 function decideMcp({ tool, input, role }, ctx, decision) {
   if (settledByList({ tool, input, role }, ctx, decision)) return;
-  if (role === 'hoofdsessie') {
+  if (role === 'main-session') {
     const cancels = tool === CHECK_IN_CANCEL;
     const own = typeof input === 'object' && input !== null && 'own_check_in' in input ? input.own_check_in : undefined;
     if (PR_FOLLOW_TOOLS.includes(tool) || tool === CHECK_IN_SET || (cancels && (own === true || own === 'true'))) {
@@ -608,7 +638,7 @@ function decideMcp({ tool, input, role }, ctx, decision) {
       return;
     }
   }
-  gate(decision, { role, id: 'mcp-not-read-only' }, `${tool} is not in mcpLezen (.claude/gates.json): MCP only read-only (AGENTS.md)`);
+  gate(decision, { role, id: 'mcp-not-read-only' }, `${tool} is not in mcpReadOnly (.claude/gates.json): MCP only read-only (AGENTS.md)`);
 }
 
 // ---------- files ----------
@@ -678,13 +708,13 @@ export function relative(ctx, file) {
 function decideFile({ rel, change, role }, ctx, decision) {
   const { config } = ctx;
   const matches = (/** @type {readonly string[]} */ globs) => globs.some((glob) => globMatch(glob, rel));
-  if (matches(config.gegenereerd)) {
+  if (matches(config.generated)) {
     refuse(decision, 'generated-file', `${rel} is generated: run the script that makes it (pnpm db:generate, the router plugin)`);
     return;
   }
-  const committed = matches(config.migraties) ? ctx.committed(rel) : false;
+  const committed = matches(config.migrations) ? ctx.committed(rel) : false;
   if (committed !== false) {
-    const hint = committed === 'zonder-origin' ? ' (origin/main and the anchor unreadable, so every existing migration counts as committed: run git fetch origin)' : '';
+    const hint = committed === 'without-origin' ? ' (origin/main and the anchor unreadable, so every existing migration counts as committed: run git fetch origin)' : '';
     refuse(decision, 'committed-migration', `${rel} is a committed migration: never change it, make a new one (AGENTS.md)${hint}`);
     return;
   }
@@ -693,7 +723,7 @@ function decideFile({ rel, change, role }, ctx, decision) {
   const docPath = documentKind(rel) !== null || inSpecMap(rel);
   const base = !docPath ? null : ctx.authority == null ? ctx.read(rel) : ctx.authority.trusted(rel);
   const transition = change.after === null || documentKind(rel) === null ? null : decideTransition(rel, base, change.after);
-  const decidingRole = ['hoofdsessie', 'architect'].includes(role);
+  const decidingRole = ['main-session', 'architect'].includes(role);
   // A4 (ADR 0046 point 2): only the architect and the main session rewrite an accepted ADR or delete an ADR with an
   // owner status. No check tests the revision rule and (in an app) the decision PR: the owner's approval on the PR is the
   // decision (ADR 0046 point 2, R-CI-05).
@@ -701,39 +731,30 @@ function decideFile({ rel, change, role }, ctx, decision) {
   const a4Permitted = decidingRole && !isArchive(rel) &&
     (isRewrite(rel, base, change.after) || adrWithOwnerStatusGone(rel, base, change));
   const archiveGone = isArchive(rel) && change.kind === 'delete';
-  if (!a4Permitted && (['a4', 'herzien'].includes(transition?.result ?? '') || archiveGone || adrWithOwnerStatusGone(rel, base, change))) {
+  if (!a4Permitted && (['a4', 'revised'].includes(transition?.result ?? '') || archiveGone || adrWithOwnerStatusGone(rel, base, change))) {
     refuse(decision, 'adr-revision', `${rel}: ${A4_MESSAGE}`);
     return;
   }
-  // ADR 0104: built follows from the AC coverage on main; a "gebouwd" line that is not literally in the base is refused
-  // by the role gate for every role, before every decision and before "status uit main" (gebouwd-zonder-nummer/AC-20).
-  if (newBuiltLine(rel, change, base)) {
-    refuse(decision, 'built-status', `${rel}: no one writes status built any more; built follows from the AC coverage on main (ADR 0104)`);
+  // A word outside the list is refused for every role, before every decision (spec english-conversion-contract, AC-3).
+  // `built` is such a word: built follows from the AC coverage on main (ADR 0104).
+  const unknown = change.after === null ? null : unknownStatus(rel, change.after);
+  if (unknown !== null && !sameStatusLines(rel, base, change.after)) {
+    refuse(decision, 'built-status', `${rel}: unknown status "${unknown}"; built follows from the AC coverage on main (ADR 0104)`);
     return;
   }
   // ADR 0046 point 6: the architect and the main session write the owner status in the proposal; the owner's merge decides.
-  const ownerStatus = decidingRole && (a4Permitted || ['besluit', 'vrij'].includes(transition?.result ?? ''));
+  const ownerStatus = decidingRole && (a4Permitted || ['decision', 'free'].includes(transition?.result ?? ''));
   if (!ownerStatus && statusWithoutDecision({ rel, change, role, transition, base }, ctx, decision)) return;
   if (role === 'developer' && developerSpec(rel, change, base)) {
     refuse(decision, 'developer-spec', `${rel}: the developer writes no spec; the architect does that (R-WORK-07, ADR 0068 point 4)`);
     return;
   }
   // Lesson #887: existing is what is on the tip of origin/main or the anchor; a new test file on the branch is not.
-  // 'zonder-origin' (both unreadable) and a ctx without `existing` count as existing: fails closed.
-  if (matches(config.testpaden) && ctx.read(rel) !== null && (ctx.existing?.(rel) ?? true) !== false) {
+  // 'without-origin' (both unreadable) and a ctx without `existing` count as existing: fails closed.
+  if (matches(config.testPaths) && ctx.read(rel) !== null && (ctx.existing?.(rel) ?? true) !== false) {
     existingTest({ rel, change, role }, ctx, decision);
   }
   decideByRole({ rel, change, role }, ctx, decision);
-}
-
-/**
- * A status line that starts with `status: gebouwd` and is not literally so in the base, also in a new file (ADR 0104).
- * @param {string} rel @param {Change} change @param {string | null} base
- */
-function newBuiltLine(rel, change, base) {
-  if (!inSpecMap(rel) || change.after === null) return false;
-  const line = builtLine(change.after);
-  return line !== null && line !== builtLine(base ?? '');
 }
 
 /** The spec directory of the app or of the template (ADR 0089 point 1): both get the same treatment. @param {string} rel */
@@ -743,7 +764,7 @@ function inSpecMap(rel) {
 
 /**
  * ADR 0068 point 4: the developer creates, changes, deletes or renames no spec; only restoring the text of the base is
- * allowed. A status back to `voorstel` stays with the architect and the main session (R-WORK-08).
+ * allowed. A status back to `proposed` stays with the architect and the main session (R-WORK-08).
  * @param {string} rel @param {Change} change @param {string | null} base @returns {boolean} true when it is refused
  */
 function developerSpec(rel, change, base) {
@@ -752,17 +773,17 @@ function developerSpec(rel, change, base) {
 }
 
 /**
- * An ADR that is in the base with an owner status (not `voorgesteld`) is deleted.
+ * An ADR that is in the base with an owner status (not `proposed`) is deleted.
  * @param {string} rel @param {string | null} base @param {Change} change
  */
 function adrWithOwnerStatusGone(rel, base, change) {
   if (change.kind !== 'delete' || documentKind(rel) !== 'adr' || base === null) return false;
-  const status = documentInfo(rel, base)?.status;
-  return status !== undefined && status !== 'voorgesteld';
+  const status = documentInfo(rel, base, { onBase: true })?.status;
+  return status !== undefined && status !== 'proposed';
 }
 
 /**
- * For a role that writes no owner status: only what main already has, and `goedgekeurd` never itself (ADR 0046 point 6,
+ * For a role that writes no owner status: only what main already has, and `approved` never itself (ADR 0046 point 6,
  * ADR 0063). A spec transition that `decideTransition` refuses is allowed for no role; the message names the transition
  * (spec rolhek-lezen/AC-19).
  * @param {{ rel: string, change: Change, role: string, transition: { result: string } | null, base: string | null }} target
@@ -771,18 +792,18 @@ function adrWithOwnerStatusGone(rel, base, change) {
  */
 function statusWithoutDecision({ rel, change, role, transition, base }, ctx, decision) {
   if (recordedStatus({ rel, change, role }, ctx, decision)) return true;
-  const nextDocument = documentInfo(rel, change.after ?? '');
-  const refused = transition?.result === 'geweigerd' ? refusedSpecTransition(rel, base, nextDocument) : null;
+  const nextDocument = nextInfo(rel, base, change.after ?? '');
+  const refused = transition?.result === 'refused' ? refusedSpecTransition(rel, base, nextDocument) : null;
   if (refused !== null) {
     refuse(decision, 'spec-status', refused);
     return true;
   }
-  if (ctx.authority != null && nextDocument !== null && !['voorstel', 'voorgesteld'].includes(nextDocument.status) &&
+  if (ctx.authority != null && nextDocument !== null && nextDocument.status !== 'proposed' &&
     !canRecordStatus({ file: rel, text: change.after ?? '' }, ctx.authority)) {
     refuse(decision, 'spec-status', `${rel}: only the architect and the main session write an owner status or the content of an approved spec (ADR 0046 point 6)`);
     return true;
   }
-  if (!['hoofdsessie', 'architect'].includes(role) && approvesSpec(rel, change, ctx)) {
+  if (!['main-session', 'architect'].includes(role) && approvesSpec(rel, change, ctx)) {
     refuse(decision, 'spec-status', `${rel}: only the architect and the main session write status approved (ADR 0046 point 6)`);
     return true;
   }
@@ -794,7 +815,7 @@ function statusWithoutDecision({ rel, change, role, transition, base }, ctx, dec
  * @param {string} rel @param {string | null} base @param {{ status: string } | null} fresh
  */
 function refusedSpecTransition(rel, base, fresh) {
-  const old = base === null ? null : documentInfo(rel, base);
+  const old = base === null ? null : documentInfo(rel, base, { onBase: true });
   if (!inSpecMap(rel) || old === null || fresh === null) return null;
   return `${rel}: the transition from ${old.status} to ${fresh.status} with this content is allowed for no role (ADR 0046 point 6, R-WORK-08)`;
 }
@@ -808,10 +829,10 @@ function refusedSpecTransition(rel, base, fresh) {
 function recordedStatus({ rel, change, role }, ctx, decision) {
   if (ctx.authority == null || change.kind !== 'write' || change.after === null || documentKind(rel) === null) return false;
   const before = ctx.read(rel);
-  const old = documentInfo(rel, before ?? '');
-  const next = documentInfo(rel, change.after);
+  const old = documentInfo(rel, before ?? '', { onBase: true });
+  const next = nextInfo(rel, before, change.after);
   if (old === null || next === null || before === change.after || old.digest !== next.digest) return false;
-  if (!['hoofdsessie', 'developer', 'architect'].includes(role) || !canRecordStatus({ file: rel, text: change.after }, ctx.authority)) {
+  if (!['main-session', 'developer', 'architect'].includes(role) || !canRecordStatus({ file: rel, text: change.after }, ctx.authority)) {
     refuse(decision, 'spec-status', `${rel}: this status transition has no valid decision from the trusted base`);
   } else decision.context.push(`Status from main: ${rel}: the same status and content as on main`);
   return true;
@@ -828,19 +849,18 @@ function approvesSpec(rel, change, ctx) {
 }
 
 /**
- * The status `documentInfo` reads, so `approved` is `goedgekeurd` and a swap of the two is no approval (spec
- * english-conversion-expand/AC-4). A text it cannot read still counts as approved when a status line carries either word,
- * so a malformed spec fails closed as the old regex did.
+ * A text that `documentInfo` cannot read still counts as approved when a status line carries the word, so a malformed spec
+ * fails closed.
  * @param {string} rel @param {string} text
  */
 function approvedIn(rel, text) {
   const info = documentInfo(rel, text);
-  if (info !== null) return info.status === 'goedgekeurd';
-  return [...text.matchAll(/^status:\s*(\p{L}+)/gmu)].some((match) => canonical('specStatus', match[1] ?? '') === 'goedgekeurd');
+  if (info !== null) return info.status === 'approved';
+  return /^status:\s*approved(?!\p{L})/mu.test(text);
 }
 
 
-// Test files in testpaden; the rest there is a helper file (harness, fixture, setup, e2e/support).
+// Test files in testPaths; the rest there is a helper file (harness, fixture, setup, e2e/support).
 const TEST_FILES = ['**/*.test.*', '**/*.spec.*', 'db/tests/**'];
 // Fixtures prove that a check fails and the setup runs before every test: changing them is a gate (WS-02), also for a
 // file under them that is named like a test file.
@@ -856,7 +876,7 @@ const WITHOUT_ORIGIN_TEST =
 
 /** @param {string} reason @param {string} role */
 function testApproval(reason, role) {
-  return role === 'hoofdsessie' ? reason : `${reason}${TEST_APPROVAL}`;
+  return role === 'main-session' ? reason : `${reason}${TEST_APPROVAL}`;
 }
 
 /**
@@ -867,8 +887,8 @@ function testApproval(reason, role) {
  * @param {Decision} decision
  */
 function existingTest({ rel, change, role }, ctx, decision) {
-  // Spec rolhek-leerpunten/AC-10 (#960): with 'zonder-origin' every test file counts as existing; the text says why.
-  const fetch = ctx.existing?.(rel) === 'zonder-origin' ? WITHOUT_ORIGIN_TEST : '';
+  // Spec rolhek-leerpunten/AC-10 (#960): with 'without-origin' every test file counts as existing; the text says why.
+  const fetch = ctx.existing?.(rel) === 'without-origin' ? WITHOUT_ORIGIN_TEST : '';
   const before = ctx.read(rel) ?? '';
   const risk = change.after === null ? null : testChangeRisk(before, change.after, rel);
   const helper = !TEST_FILES.some((glob) => globMatch(glob, rel));
@@ -897,10 +917,10 @@ function existingTest({ rel, change, role }, ctx, decision) {
  */
 function decideByRole({ rel, change, role }, ctx, decision) {
   const { config } = ctx;
-  const allowed = config.schrijfrecht[role];
-  if (role !== 'hoofdsessie' && role !== 'developer') {
+  const allowed = config.writeAccess[role];
+  if (role !== 'main-session' && role !== 'developer') {
     if (!(allowed ?? []).some((glob) => globMatch(glob, rel)))
-      refuse(decision, 'role-write-right', `role ${role} may not write ${rel} (schrijfrecht in .claude/gates.json)`);
+      refuse(decision, 'role-write-right', `role ${role} may not write ${rel} (writeAccess in .claude/gates.json)`);
     return;
   }
   const keys = config.jsonGates[rel];
@@ -910,16 +930,16 @@ function decideByRole({ rel, change, role }, ctx, decision) {
     return;
   }
   // Tests (adding is free) and specs (the agent writes them; the check guards goedgekeurd) are no gate for writing.
-  const free = config.testpaden.some((glob) => globMatch(glob, rel)) || inSpecMap(rel);
+  const free = config.testPaths.some((glob) => globMatch(glob, rel)) || inSpecMap(rel);
   if (free || !config.gates.some((glob) => globMatch(glob, rel))) return;
-  // ADR 0046 point 28: outside voorReview no prompt, but a message; the owner reviews it in the PR.
-  const voorReview = config.voorReview ?? config.gates;
-  const message = ctx.unknownRole !== true && (!voorReview.some((glob) => globMatch(glob, rel)) || inMaintenance(rel, ctx));
+  // ADR 0046 point 28: outside beforeReview no prompt, but a message; the owner reviews it in the PR.
+  const { beforeReview } = config;
+  const message = ctx.unknownRole !== true && (!beforeReview.some((glob) => globMatch(glob, rel)) || inMaintenance(rel, ctx));
   // Spec template-repo AC-4: exactly equal to `template.repository`; missing counts as unequal.
   const template = config.template?.repository;
   if (message && isCoreUiSource(rel) && template !== undefined && ctx.authority?.repository === template)
     decision.context.push(`${rel}: functional UI (ADR 0056): no prior decision; new behavior starts from a brief in the PR, a new component in the kit from a spec, a limited fix from neither (ADR 0128); the owner reviews it in the PR`);
-  else if (message && ctx.onderhoud === true && voorReview.some((glob) => globMatch(glob, rel)))
+  else if (message && ctx.maintenance === true && beforeReview.some((glob) => globMatch(glob, rel)))
     decision.context.push(`${rel} is a gate path (framework §10, maintenance mode ADR 0045): name it in the PR (owner review)`);
   else if (message)
     decision.context.push(`${rel} is a gate path (framework §10): name it in the PR (owner review, ADR 0046 point 28)`);
@@ -927,12 +947,11 @@ function decideByRole({ rel, change, role }, ctx, decision) {
 }
 
 /**
- * In maintenance (ADR 0045 point 9) a voorReview path is a message, except `altijdVragen`; when that list is missing, no message.
+ * In maintenance (ADR 0045 point 9) a beforeReview path is a message, except `alwaysAsk`.
  * @param {string} rel @param {Ctx} ctx
  */
 function inMaintenance(rel, ctx) {
-  const always = ctx.config.altijdVragen;
-  return ctx.onderhoud === true && always !== undefined && !always.some((glob) => globMatch(glob, rel));
+  return ctx.maintenance === true && !ctx.config.alwaysAsk.some((glob) => globMatch(glob, rel));
 }
 
 /**
@@ -1169,7 +1188,7 @@ function decideBash({ command, role, facts, tmpdirFree, uncertain, exact, dirs: 
     afterText(handed, dirs);
     ghIssue(argv, role, decision);
     if (role === 'reviewer')
-      perMap(dirs.now, (cwd, besluit) => reviewerBash({ assignments, argv, pathWrappers, closed, parsed }, { cwd, root: ctx.root, facts, template: ctx.config.template?.repository }, besluit), decision);
+      perMap(dirs.now, (cwd, decision) => reviewerBash({ assignments, argv, pathWrappers, closed, parsed }, { cwd, root: ctx.root, facts, template: ctx.config.template?.repository }, decision), decision);
     afterSeparator(parsed.separator ?? '', dirs);
     judgeTargets(segment, { role, ctx }, decision);
   }
@@ -1191,7 +1210,7 @@ function judgeCommand({ parsed, variable, split }, { role, ctx, dirs }, decision
   const { assignments, argv, chdir, locks, unknown } = split;
   safetyNets({ parsed, argv, variable, unknown }, role, decision);
   forbidden({ assignments, argv, chdir, expanded: parsed.expanded ?? [] }, { role, ctx }, decision);
-  perMap(dirs, (cwd, besluit) => selfLoading({ argv, redirects: parsed.redirects, locks, chdir, role, clean: parsed.clean === true }, { ...ctx, cwd: cwd ?? ctx.root, cwdUnknown: cwd === null }, besluit), decision);
+  perMap(dirs, (cwd, decision) => selfLoading({ argv, redirects: parsed.redirects, locks, chdir, role, clean: parsed.clean === true }, { ...ctx, cwd: cwd ?? ctx.root, cwdUnknown: cwd === null }, decision), decision);
 }
 
 /**
@@ -1268,7 +1287,7 @@ function safetyNets({ parsed, argv, variable, unknown }, role, decision) {
   // Allowlist: with an expanded argument only a program that itself starts no command or network call is allowed.
   if (expandedArg && !EXPANSION_SAFE.has(programName(argv[0] ?? ''))) {
     const message = `\`${argv[0] ?? ''}\` with an expanded argument ($, backtick): the role gate does not see what runs`;
-    if (role === 'hoofdsessie') decision.ask.push(message);
+    if (role === 'main-session') decision.ask.push(message);
     else refuse(decision, 'expanded-argument', `subagent: ${message}`);
   }
   if (ghGlob !== undefined) refuse(decision, 'gh-glob', `\`${ghGlob}\` can point to gh (glob, brace expansion or POSIX class); forbidden, for every role. ${GLOB_ROUTE}`);
@@ -1308,7 +1327,7 @@ function safetyNetSegments(command, { tmpdirFree, uncertain }) {
 }
 
 /**
- * `for NAAM in …; do …; done` of which every segment in the body starts a program from `EXPANSION_SAFE` or git with a
+ * `for NAME in …; do …; done` of which every segment in the body starts a program from `EXPANSION_SAFE` or git with a
  * subcommand from `GIT_LOOP_READ` (spec rolhek-vooraf AC-2 (e)). Strict allowlist (review round 6), otherwise the normal
  * safety net applies:
  * - the loop name is `[a-z_][a-z0-9_]*` (no `PATH`, `D` …);
@@ -1350,7 +1369,7 @@ function withoutFirst(segment) {
 
 /**
  * A body word with the loop variable: the value without quotes (`word`) does not start with `-` (review round 7:
- * `""-"$d"` has no leading `-` raw), and in the raw text (`raw`) every `$naam`/`${name}` is between double quotes. A `\`
+ * `""-"$d"` has no leading `-` raw), and in the raw text (`raw`) every `$name`/`${name}` is between double quotes. A `\`
  * or single quote counts closed. The value check makes a separate check on "right after a `-`" unnecessary: a `-` in the
  * middle of a word does not make it an option.
  * @param {{ word: string, raw: string }} word @param {string} name
@@ -1368,7 +1387,7 @@ function loopWordSafe({ word, raw }, name) {
 
 /**
  * A segment in a loop body: empty, a program from `EXPANSION_SAFE` without path, assignment or wrapper, or git with a
- * subcommand from `GIT_LOOP_READ`, without `-c` and with as global option only `-C <map>` or an option without value
+ * subcommand from `GIT_LOOP_READ`, without `-c` and with as global option only `-C <directory>` or an option without value
  * from `GIT_LOOP`; every word with the loop variable per `loopWordSafe`, no redirect with `$`, and it sets no variable.
  * @param {Command} segment @param {string} name
  */
@@ -1396,7 +1415,7 @@ const GIT_LOOP_READ = new Set(['status', 'log', 'show', 'diff', 'diff-tree', 'di
   'name-rev', 'show-ref', 'check-ignore', 'check-attr', 'count-objects', 'whatchanged', 'range-diff']);
 
 /**
- * A word that expands nothing more after leaving out `$NAAM` and `${NAME}` (`"== $d"`, `"$d"`).
+ * A word that expands nothing more after leaving out `$NAME` and `${NAME}` (`"== $d"`, `"$d"`).
  * @param {string} word @param {string} name
  */
 function onlyLoopVariable(word, name) {
@@ -1474,17 +1493,17 @@ function afterSeparator(separator, stand) {
 /**
  * One check per possible working directory; a message that falls in more directories comes into the decision once.
  * @param {readonly (string | null)[]} dirs
- * @param {(cwd: string | null, besluit: Decision) => void} check
+ * @param {(cwd: string | null, found: Decision) => void} check
  * @param {Decision} decision
  */
 function perMap(dirs, check, decision) {
   /** @type {Decision} */
-  const besluit = { deny: [], ask: [], context: [] };
-  for (const cwd of dirs) check(cwd, besluit);
-  mergeRefusals(besluit, decision, { againstTarget: false });
+  const found = { deny: [], ask: [], context: [] };
+  for (const cwd of dirs) check(cwd, found);
+  mergeRefusals(found, decision, { againstTarget: false });
 }
 
-// Options of env that take the next word as value (`-u NAAM`, `-C MAP`, `--unset NAAM`, `--chdir MAP`, `--argv0 X`).
+// Options of env that take the next word as value (`-u NAME`, `-C DIR`, `--unset NAME`, `--chdir DIR`, `--argv0 X`).
 const ENV_VALUE_SHORT = /^-[a-zA-Z]*[uCa]$/;
 const ENV_VALUE_LONG = ['--unset', '--chdir', '--argv0'];
 
@@ -1624,7 +1643,7 @@ function rawForbidden(command, { role, uncertain, spot }) {
     found.push('gh pr review is forbidden for every role, also behind a wrapper and without --approve (safety net on the raw text, AGENTS.md)');
   else if (RAW_PR_MERGE.test(text) || MERGE_MUTATION.test(text) || (RAW_PR_REVIEW.test(text) && RAW_APPROVE.test(text)))
     found.push('`pr merge`, `pr review --approve` or a GraphQL merge is forbidden for every role, also without a recognisable gh (safety net on the raw text, WS-04)');
-  if (role === 'hoofdsessie' || !RAW_SUBAGENT.test(text) || (!uncertain && certainRead(command, spot))) return found;
+  if (role === 'main-session' || !RAW_SUBAGENT.test(text) || (!uncertain && certainRead(command, spot))) return found;
   const segments = parseCommands(command, uncertain);
   const brace = segments.some(({ words, patterns = words }) => patterns.some((pattern) => BRACE_TRICK.test(pattern)));
   if (segments.length !== 1 || segments[0]?.words[0] !== 'gh' || SHELL_TRICKS.test(command) || brace)
@@ -1683,7 +1702,7 @@ function followedOf(command, ctx) {
 }
 
 /**
- * `-C <pad>` where `<pad>` is literal and, resolved against `cwd`, exactly a root from `ctx.worktrees()` (AC-15).
+ * `-C <path>` where `<path>` is literal and, resolved against `cwd`, exactly a root from `ctx.worktrees()` (AC-15).
  * @param {Word | undefined} filePath @param {{ cwd: string | null, facts: ReadFacts }} spot
  */
 function worktreeRoot(filePath, { cwd, facts }) {
@@ -1746,7 +1765,7 @@ function bashTarget({ file, kind, role }, ctx, decision) {
   decideFile({ rel: target, change: { kind, after: null }, role }, ctx, decision);
 }
 
-const ARCHIVE_MESSAGE = 'the archive is immutable; via Bash only `git mv docs/adr/<naam> docs/adr/archief/` or `git mv docs/specs/<naam> docs/specs/archief/` with the same name (framework §10, R-CI-06)';
+const ARCHIVE_MESSAGE = 'the archive is immutable; via Bash only `git mv docs/adr/<name> docs/adr/archief/` or `git mv docs/specs/<name> docs/specs/archief/` with the same name (framework §10, R-CI-06)';
 const MOVERS = new Set(['cp', 'mv', 'install', 'ln']);
 
 /**
@@ -1792,8 +1811,8 @@ function treeTarget({ file, kind, role }, ctx, decision) {
   const resolved = treeRoot(scoped, file);
   if (resolved === null) return;
   const { config } = scoped;
-  const globs = [...config.gates, ...config.testpaden, ...config.migraties, ...config.gegenereerd, ...Object.keys(config.jsonGates)];
-  const refuseGlobs = [...config.gegenereerd, ...config.migraties];
+  const globs = [...config.gates, ...config.testPaths, ...config.migrations, ...config.generated, ...Object.keys(config.jsonGates)];
+  const refuseGlobs = [...config.generated, ...config.migrations];
   /** @type {Decision} */
   const found = { deny: [], ask: [], context: [] };
   for (const rel of ctx.files(resolved)) {
@@ -1828,7 +1847,7 @@ function treeRoot(ctx, file) {
 const ALL = Number.POSITIVE_INFINITY;
 const GIT_DIFF_FLAGS = ['--stat', '--shortstat', '--numstat', '--name-only', '--name-status', '--no-color', '-w', '--ignore-all-space'];
 /**
- * Commands of the reviewer with a fixed option list, by pattern of the head (git, pnpm scripts, feiten); same
+ * Commands of the reviewer with a fixed option list, by pattern of the head (git, pnpm scripts, facts.mjs); same
  * form as REVIEWER_READS. Positional words are refs, paths or facts sections; every unknown option
  * (`--outputFile`, `-u`, `--config`, `--web`, `-R`) is refused.
  * @type {{ pattern: RegExp, read: { flags: string[], values: string[], positional: number, paths?: boolean, count?: boolean, literal?: boolean } }[]}
@@ -1840,13 +1859,9 @@ const REVIEWER_COMMANDS = [
   { pattern: /^git log$/, read: { flags: [...GIT_DIFF_FLAGS, '--oneline', '-p', '--patch', '--no-merges', '--merges', '--first-parent', '--reverse', '--graph', '--decorate', '--follow'], values: ['-n', '--max-count', '--since', '--until', '--author', '--grep'], positional: ALL, paths: true, count: true } },
   { pattern: /^git show$/, read: { flags: [...GIT_DIFF_FLAGS, '--oneline', '--no-patch', '-s'], values: [], positional: ALL, paths: true } },
   { pattern: /^git status$/, read: { flags: ['--short', '-s', '--porcelain', '-b', '--branch'], values: [], positional: ALL, paths: true } },
-  // The facts for step 1 of .claude/agents/reviewer.md (gates, specs, fase, hoofdstuk <n>); facts.mjs writes nothing.
-  { pattern: /^node scripts\/kit\/(?:feiten|facts)\.mjs$/, read: { flags: ['--alle', '--json'], values: [], positional: ALL } },
+  // The facts for step 1 of .claude/agents/reviewer.md (gates, specs, phase, chapter <n>); facts.mjs writes nothing.
+  { pattern: /^node scripts\/kit\/facts\.mjs$/, read: { flags: ['--all', '--json'], values: [], positional: ALL } },
 ];
-
-// The reads that have two script names (spec english-conversion-names, rule 5 point 4): one option list for both.
-const READING_PATH_READ = { flags: ['--json'], values: ['--ref', '--basis'], positional: 0 };
-const METRICS_READ = { flags: ['--json', '--pr-tabel', '--trend', '--help'], values: ['--branch', '--sessie'], positional: 0 };
 
 /**
  * Read commands of the reviewer with a fixed option list (spec rolhek-lezen/AC-1). `values`: options that always take
@@ -1857,12 +1872,8 @@ const METRICS_READ = { flags: ['--json', '--pr-tabel', '--trend', '--help'], val
 const REVIEWER_READS = {
   'gh issue view': { flags: ['--comments'], values: ['--json', '--jq'], positional: 1 },
   'gh issue list': { flags: [], values: ['--label', '--state', '--limit', '--json', '--jq', '--search', '--author'], positional: 0 },
-  'pnpm leespad': READING_PATH_READ,
-  'pnpm reading-path': READING_PATH_READ,
-  'pnpm meting': METRICS_READ,
-  'pnpm metrics': METRICS_READ,
-  // Spec english-conversion-tools, deel C: the range CLI reads git only; its range is one positional word.
-  'pnpm check:invariance': { flags: ['--require-trailer', '--one-kind', '--names'], values: [], positional: 1 },
+  'pnpm reading-path': { flags: ['--json'], values: ['--ref', '--base'], positional: 0 },
+  'pnpm metrics': { flags: ['--json', '--pr-table', '--trend', '--help'], values: ['--branch', '--session'], positional: 0 },
 };
 
 /**
@@ -1913,10 +1924,10 @@ function valuePermitted(option, value = '', expanded) {
 // `--jq` only with paths (`.title`, `.a.b,.c`): no jq functions such as `env`, which show tokens from the environment.
 const JQ_PATHS = /^\.[A-Za-z0-9_.]*(?:,\.[A-Za-z0-9_.]*)*$/;
 
-// The generic refusal of the reviewer (spec rolhek-lezen/AC-10): one template with the placeholders `<commando>`,
-// `<tekst>` and `<glob>`. Every term with `<tekst>` or `<glob>` is allowed itself once filled in; the test
+// The generic refusal of the reviewer (spec rolhek-lezen/AC-10): one template with the placeholders `<command>`,
+// `<text>` and `<glob>`. Every term with `<text>` or `<glob>` is allowed itself once filled in; the test
 // rolhek-lezen/AC-10 guards that.
-const REVIEWER_ROUTE = "reviewer: read only (`<commando>` is not allowed; framework §8); search and count: use the Grep tool; without that tool: search with `git grep -n -F -e '<tekst>' -- '<glob>'`, find files with `git ls-files '<glob>'`, count with `git grep -c -F -e '<tekst>'`; name in your report what you could not check";
+const REVIEWER_ROUTE = "reviewer: read only (`<command>` is not allowed; framework §8); search and count: use the Grep tool; without that tool: search with `git grep -n -F -e '<text>' -- '<glob>'`, find files with `git ls-files '<glob>'`, count with `git grep -c -F -e '<text>'`; name in your report what you could not check";
 
 // rolhek-lezen/AC-6: `git grep` of the reviewer, every option as a single word.
 const GREP_FLAGS = ['-n', '-i', '-w', '-v', '-l', '-L', '-c', '--count', '-h', '-F', '-E', '-I'];
@@ -1929,7 +1940,7 @@ const PATH_MESSAGE = 'reviewer: a path or glob stays inside the repo: no `:` (pa
 const READER_MESSAGE = "reviewer: `wc` only with -l -w -c -m (also as a cluster), `head` with -n <N> or -<N>, `tail` with -n <N>, -n +<N> or -<N>, `sed` only as `sed -n '<a>p'` or `sed -n '<a>,<b>p'`, `ls` with a cluster from 1aAlhdrtSRF; <N> from [0-9]{1,7}; options first, then only paths (one -- allowed), no glob or $ (spec rolhek-lezen/AC-11)";
 const FOLLOWED_MESSAGE = 'reviewer: `wc`, `head`, `tail` and `sed` read only files that git tracks, inside the worktree (no .env, link or new file); read a new file with the Read tool (spec rolhek-lezen/AC-11)';
 const GIT_FORM_MESSAGE = 'reviewer: `git worktree list [--porcelain]`, `git branch` and `git tag` only listing (a pattern after --list, quoted with *), `git ls-tree` with read flags, one tree-ish and paths, `git cat-file -s|-t|-e|-p <object>`, `git rev-parse` with read flags and refs inside the repo (spec rolhek-lezen/AC-13 and AC-14)';
-const WORKTREE_MESSAGE = 'reviewer: `git -C <pad>` only exactly once, literally, to the root of a worktree from `git worktree list`, and after it no other global option (spec rolhek-lezen/AC-15)';
+const WORKTREE_MESSAGE = 'reviewer: `git -C <path>` only exactly once, literally, to the root of a worktree from `git worktree list`, and after it no other global option (spec rolhek-lezen/AC-15)';
 const FORM_MESSAGE = 'reviewer: no redirect (also no input or 2>/dev/null), background (&), |& or grouping with ( ) (spec rolhek-lezen/AC-12)';
 
 /** @typedef {import('./role-gate-readers.mjs').Word} Word */
@@ -1945,7 +1956,7 @@ const NO_WORD = { word: '', pattern: '', raw: '', expands: false };
  *   `template`: `template.repository`, for the two lesson reads
  */
 function reviewerRefusal(argv, { parsed, cwd, root, facts, template }) {
-  if (parsed.redirects.length > 0) return REVIEWER_ROUTE.replace('<commando>', () => argv.slice(0, 3).join(' '));
+  if (parsed.redirects.length > 0) return REVIEWER_ROUTE.replace('<command>', () => argv.slice(0, 3).join(' '));
   if (segmentFormError(parsed)) return FORM_MESSAGE;
   const withC = argv[0] === 'git' && argv[1] === '-C';
   if (withC && (!worktreeRoot(asWords(argv, parsed)[2], { cwd, facts }) || (argv[3] ?? '-').startsWith('-'))) return WORKTREE_MESSAGE;
@@ -1968,10 +1979,10 @@ function readListRefusal(core, { parsed, worktreeInRepo, facts, template }) {
   if (head === 'git ls-files') return lsFilesRefusal(asWords(core, parsed).slice(2));
   const reader = readerRefusal(core, { parsed, facts });
   if (reader !== undefined) return reader;
-  const generic = REVIEWER_ROUTE.replace('<commando>', () => core.slice(0, 3).join(' '));
+  const generic = REVIEWER_ROUTE.replace('<command>', () => core.slice(0, 3).join(' '));
   const read = REVIEWER_READS[head] ?? REVIEWER_COMMANDS.find(({ pattern }) => pattern.test(head))?.read;
   if (read === undefined) return generic;
-  const args = core.slice(head.split(' ').length).map((arg) => readFlag(head, arg));
+  const args = core.slice(head.split(' ').length);
   if (readArgsAllowed(args, read, parsed.expanded ?? [])) return null;
   return readListMessage(head, read);
 }
@@ -1989,38 +2000,10 @@ function readListMessage(head, read) {
   return `reviewer: \`${head}\` only with: ${list}${literal}; values only [A-Za-z0-9_./,:-] (spec rolhek-lezen; framework §8)${search}`;
 }
 
-/**
- * Spec english-conversion-expand, deel G (AC-20, D14): the flag concepts of the scripts whose read list the gate holds.
- * Only these heads canonicalise, so another program's own flag (`gh pr list --base`, `git log --since`) stays its own.
- * Subcommands of facts.mjs are free positional words, so they need no mapping here.
- * @type {Readonly<Record<string, readonly string[]>>}
- */
-const READ_DRAFTS = {
-  'node scripts/kit/feiten.mjs': ['factsFlags'],
-  'node scripts/kit/facts.mjs': ['factsFlags'],
-  'pnpm leespad': ['readingPathFlags'],
-  'pnpm reading-path': ['readingPathFlags'],
-  'pnpm meting': ['metricsFlags'],
-  'pnpm metrics': ['metricsFlags'],
-};
+// D14: the runner's host check is refused in both forms, anywhere in the command: the old flag stays in the list (D3).
+const RUNNER_FLAGS = ['--allow-changes', '--sta-wijzigingen-toe'];
 
-/**
- * The Dutch form of an English flag of the script `head` (D2): the read list, its message and so the allowed set stay
- * Dutch, so the English form allows exactly what the Dutch form allows (A6). Any other word is returned unchanged.
- * @param {string} head @param {string} arg
- */
-function readFlag(head, arg) {
-  for (const name of READ_DRAFTS[head] ?? []) {
-    const dutch = canonical(name, arg);
-    if (dutch !== undefined) return dutch;
-  }
-  return arg;
-}
-
-// D14: the runner's host check is refused in both forms, anywhere in the command, as the Dutch flag always was.
-const RUNNER_FLAGS = conceptOf('runnerFlags').pairs.flat();
-
-const FACTS_FILES = ['scripts/kit/feiten.mjs', 'scripts/kit/facts.mjs'];
+const FACTS_FILE = 'scripts/kit/facts.mjs';
 const FACTS_MESSAGE =
   'reviewer: facts.mjs only as node scripts/kit/facts.mjs … from the worktree root, or with the absolute path to a ' +
   'worktree from git worktree list (<root>/scripts/kit/facts.mjs) (spec rolhek-weigerroute/AC-2)';
@@ -2029,18 +2012,16 @@ const FACTS_MESSAGE =
  * `node <root>/scripts/kit/facts.mjs …` counts as the relative form when the path is literal (no expansion, `$`,
  * backtick, `~` or glob) and exactly equal to `<root>/scripts/kit/facts.mjs` for a root from `ctx.worktrees()`, without
  * normalization (spec rolhek-weigerroute/AC-2). Another path that ends in `scripts/kit/facts.mjs`: null (its own refusal).
- * The same for the old name `feiten.mjs` (`FACTS_FILES`).
  * @param {readonly string[]} core @param {{ parsed: Command, facts: ReadFacts }} source
  * @returns {readonly string[] | null}
  */
 function factsCore(core, { parsed, facts }) {
   const filePath = core[1] ?? '';
-  const script = FACTS_FILES.find((file) => filePath.endsWith(file));
-  if (core[0] !== 'node' || script === undefined || filePath === script) return core;
+  if (core[0] !== 'node' || !filePath.endsWith(FACTS_FILE) || filePath === FACTS_FILE) return core;
   const word = asWords(core, parsed)[1];
   if (word === undefined || word.expands || /[$`~*?[{]/.test(word.word)) return null;
-  const known = facts.worktrees().some((root) => word.word === `${root}/${script}`);
-  return known ? ['node', script, ...core.slice(2)] : null;
+  const known = facts.worktrees().some((root) => word.word === `${root}/${FACTS_FILE}`);
+  return known ? ['node', FACTS_FILE, ...core.slice(2)] : null;
 }
 
 // rolhek-lezen/AC-21: the endpoints of `gh api` for the reviewer, with `{owner}` and `{repo}` literal (gh fills in the
@@ -2112,7 +2093,7 @@ const FREE_FLAGS = new Set(['--paginate', '--allow-escape-sequences']);
  */
 function allowFreeRead({ command, role }, ctx, decision) {
   // With GH_REPO or GH_HOST set, `gh` may read elsewhere than the endpoint says.
-  if (role !== 'hoofdsessie' || ctx.ghTarget === true || decision.ask.length + decision.deny.length > 0) return;
+  if (role !== 'main-session' || ctx.ghTarget === true || decision.ask.length + decision.deny.length > 0) return;
   const [gh, api, ...rest] = plainWords(command) ?? [];
   if (gh?.raw !== 'gh' || api?.raw !== 'api') return;
   const endpoint = soleEndpoint(rest);
@@ -2390,7 +2371,7 @@ function pathspecRefusal({ word, pattern, raw }, head) {
   if (!/[*?[]/.test(pattern)) return null;
   if (/['"\\]/.test(raw))
     return `reviewer: the role gate does not reliably read that the glob \`${word}\` is quoted (#, \${, $', $(, ((, backtick, \\ or a newline in the command, R-ROLE-11); leave the glob out or search in a directory (for example \`-- docs\`) (spec rolhek-lezen/AC-8)`;
-  const form = head === 'git grep' ? `git grep -n -F -e '<tekst>' -- '${word}'` : `git ls-files -- '${word}'`;
+  const form = head === 'git grep' ? `git grep -n -F -e '<text>' -- '${word}'` : `git ls-files -- '${word}'`;
   return `reviewer: quote the glob, then git applies it inside the repo and not bash: \`${form}\` (spec rolhek-lezen/AC-8)`;
 }
 
@@ -2485,8 +2466,8 @@ function forbidden({ assignments, argv, chdir, expanded }, { role, ctx }, decisi
   if ([...assignments, ...(program === 'export' ? args : [])].some((word) => /^CI\+?=/.test(word)))
     refuse(decision, 'runner-bypass', 'The agent does not set CI locally; this can bypass the host check of the runner');
   if (program === 'git') refuse(decision, 'git-command', ...gitForbidden(args, { role, branch: ctx.branch }));
-  if (program === 'git' && role === 'hoofdsessie') decision.ask.push(...gitPersistsProgram(args));
-  // For every program (also pnpm test:db or bash scripts/runner.sh), and also `export NAAM` or `declare -x NAAM=…`.
+  if (program === 'git' && role === 'main-session') decision.ask.push(...gitPersistsProgram(args));
+  // For every program (also pnpm test:db or bash scripts/runner.sh), and also `export NAME` or `declare -x NAME=…`.
   const gitEnv = [...assignments, ...(ENV_EXPORTERS.has(program) ? args : [])].find((word) => GIT_ENV.test(word));
   if (gitEnv !== undefined)
     refuse(decision, 'git-env', `${gitEnv.split('=')[0] ?? ''}: git configuration or directory via the environment can move the trusted base (ADR 0046)`);
@@ -2495,18 +2476,18 @@ function forbidden({ assignments, argv, chdir, expanded }, { role, ctx }, decisi
   if (wholeRepoFormat(program, args)) {
     const message = 'pnpm format writes the whole repository, including gate paths; use targeted formatting' +
       ' (also `node scripts/kit/format-check.mjs --write` and `pnpm format:check --write`)';
-    if (role === 'hoofdsessie') decision.ask.push(message);
+    if (role === 'main-session') decision.ask.push(message);
     else refuse(decision, 'format-whole-repo', message);
   }
   refuse(decision, 'indirect-command', ...indirectForbidden(program, args, role));
-  if (role !== 'hoofdsessie' && (['eval', 'source', '.'].includes(program) ||
+  if (role !== 'main-session' && (['eval', 'source', '.'].includes(program) ||
     (SHELLS.has(program) && !args.some((arg) => !arg.startsWith('-')))))
     refuse(decision, 'subagent-eval', `subagent: ${program} runs text that the role gate does not see (eval, source, shell without a script file)`);
-  if (role !== 'hoofdsessie') {
+  if (role !== 'main-session') {
     const command = { program, args, expanded };
     refuse(decision, 'subagent-command', ...subagentGitHub(command), ...subagentTokens(command), ...subagentFormatting(command, chdir === null ? ctx : { ...ctx, cwd: path.resolve(ctx.cwd, chdir) }));
   }
-  if (role !== 'hoofdsessie' && isNewResource(program, args))
+  if (role !== 'main-session' && isNewResource(program, args))
     refuse(decision, 'new-resource', 'pnpm new:resource: only the main session (ADR 0047 point 6); what it writes, the role gate does not see');
 }
 
@@ -2632,7 +2613,7 @@ function indirectForbidden(program, args, role) {
   if ((program === 'eval' || (SHELLS.has(program) && args.some((arg) => /^-[a-zA-Z]*c[a-zA-Z]*$/.test(arg)))) &&
     args.some((arg) => /[$`]/.test(arg)))
     found.push(`${program}: running text with expansion is forbidden, for every role`);
-  if (role !== 'hoofdsessie' && ((xargs !== null && xargs.command !== null) || execs.length > 0))
+  if (role !== 'main-session' && ((xargs !== null && xargs.command !== null) || execs.length > 0))
     found.push(`subagent: ${program} starts another command; call the command directly`);
   return found;
 }
@@ -2867,7 +2848,7 @@ export function gitForbidden(args, { role, branch }) {
   if (shellAlias(args, { subcommand, rest, config }))
     found.push('a git alias with `!` (shell command) or via --config-env is forbidden, for every role: the role gate does not see what runs');
   found.push(...gitWriteOptions(subcommand, rest));
-  if (role === 'hoofdsessie') return found;
+  if (role === 'main-session') return found;
   if (subcommand === 'push' || subcommand === 'merge' || subcommand === 'rebase')
     found.push(`subagent: git ${subcommand} is done by the main session`);
   if (subcommand === 'reset' && rest.includes('--hard')) found.push('subagent: git reset --hard is forbidden');
@@ -2942,7 +2923,7 @@ function leavesRepository(args, { subcommand, rest, config }) {
     config.some((setting) => /^core\.(?:worktree|bare)(?:=|$)/i.test(setting));
 }
 
-// Git subcommands with the diff option `--output=<bestand>`.
+// Git subcommands with the diff option `--output=<file>`.
 const DIFF_OUTPUT = new Set(['diff', 'log', 'show', 'diff-tree', 'diff-index', 'diff-files', 'range-diff', 'whatchanged', 'reflog', 'stash']);
 
 /**
@@ -2975,9 +2956,9 @@ function grepOpensFiles(rest) {
     const arg = rest[index] ?? '';
     if (arg === '--') return false;
     if (abbreviates(arg, '--open-files-in-pager', 4)) return true;
-    const cluster = /^-[^-]/.test(arg) ? grepCluster(arg.slice(1)) : 'geen';
+    const cluster = /^-[^-]/.test(arg) ? grepCluster(arg.slice(1)) : 'none';
     if (cluster === 'open') return true;
-    if (cluster === 'waarde-volgt') index += 1;
+    if (cluster === 'value-follows') index += 1;
   }
   return false;
 }
@@ -2985,15 +2966,15 @@ function grepOpensFiles(rest) {
 /**
  * Reads a cluster of short options of git grep up to the first option that takes a value.
  * @param {string} cluster
- * @returns {'open' | 'waarde-volgt' | 'geen'}
+ * @returns {'open' | 'value-follows' | 'none'}
  */
 function grepCluster(cluster) {
   for (let at = 0; at < cluster.length; at += 1) {
     const flag = cluster[at] ?? '';
     if (flag === 'O') return 'open';
-    if (GREP_VALUE_FLAGS.includes(flag)) return at === cluster.length - 1 ? 'waarde-volgt' : 'geen';
+    if (GREP_VALUE_FLAGS.includes(flag)) return at === cluster.length - 1 ? 'value-follows' : 'none';
   }
-  return 'geen';
+  return 'none';
 }
 
 /**
@@ -3386,11 +3367,11 @@ function ghIssue(argv, role, decision) {
     gate(decision, { role, id: 'gh-issue' }, `gh issue inside ${program} (string, substitution or wrapper): the role gate does not look in there; a lesson is written with pnpm issue:lesson (ADR 0059). ${CARD}`);
     return;
   }
-  const alias = program === 'gh' && role !== 'hoofdsessie' ? ghAliasReason(args) : '';
+  const alias = program === 'gh' && role !== 'main-session' ? ghAliasReason(args) : '';
   if (alias !== '') refuse(decision, 'gh-issue', alias);
   const action = program === 'gh' ? ghIssueAction(args) : '';
   if (action === '' || replacedFormReasons(['issue', action], args).length > 0) return;
-  if (role !== 'hoofdsessie') refuse(decision, 'gh-issue', `subagent: gh issue ${action} is done only by the main session (ADR 0059)`);
+  if (role !== 'main-session') refuse(decision, 'gh-issue', `subagent: gh issue ${action} is done only by the main session (ADR 0059)`);
   else decision.ask.push(`gh issue ${action} outside the lesson forms: the owner confirms it (ADR 0101)`);
 }
 
@@ -3817,7 +3798,7 @@ const NETWORK_PARTLY =
  * in the sandbox. @param {readonly string[]} missing
  */
 function networkDrift(missing) {
-  return `sandbox.excludedCommands of your local .claude/settings.json and settings.local.json lacks: ${missing.join(', ')}, so this form runs in the sandbox too; the owner updates the main checkout to main (docs/ENVIRONMENT.md, "Grens van de sandbox") (spec rolhek-leerpunten/AC-6)`;
+  return `sandbox.excludedCommands of your local .claude/settings.json and settings.local.json lacks: ${missing.join(', ')}, so this form runs in the sandbox too; the owner updates the main checkout to main (docs/ENVIRONMENT.md, "Limits of the sandbox") (spec rolhek-leerpunten/AC-6)`;
 }
 
 /**

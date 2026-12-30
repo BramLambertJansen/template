@@ -21,7 +21,7 @@ interface Options {
   readonly tsc?: { code: number; output: string };
   /** Per eslint call: red when one of these files is in the call. */
   readonly eslintRed?: readonly string[];
-  readonly testpaden?: readonly string[] | undefined;
+  readonly testPaths?: readonly string[] | undefined;
 }
 
 function setup(options: Options) {
@@ -42,7 +42,7 @@ function setup(options: Options) {
     changed: () => [...options.changed],
     read: () => null,
     root: ROOT,
-    testpaden: 'testpaden' in options ? options.testpaden : TEST_PATHS,
+    testPaths: 'testPaths' in options ? options.testPaths : TEST_PATHS,
   };
   return { calls, deps };
 }
@@ -89,7 +89,7 @@ describe('rolhek-weigerroute/AC-5 errors outside the role do not block', () => {
     expect(outcome.systemMessage).toContain('outside your role');
   });
 
-  test('rolhek-weigerroute/AC-5: an absolute tsc path under testpaden does block', () => {
+  test('rolhek-weigerroute/AC-5: an absolute tsc path under testPaths does block', () => {
     const outcome = stopTester({ changed: ['src/a.ts'], tsc: tscError(`${ROOT}/test/b.test.ts`) });
 
     expect(outcome.decision).toBe('block');
@@ -170,16 +170,16 @@ describe('rolhek-weigerroute/AC-6 own errors block', () => {
   });
 });
 
-describe('rolhek-weigerroute/AC-7 testpaden unreadable', () => {
-  test('rolhek-weigerroute/AC-7: without testpaden a tsc error in src/a.ts blocks (old behavior)', () => {
-    const outcome = stopTester({ changed: ['src/a.ts'], tsc: tscError('src/a.ts'), testpaden: undefined });
+describe('rolhek-weigerroute/AC-7 testPaths unreadable', () => {
+  test('rolhek-weigerroute/AC-7: without testPaths a tsc error in src/a.ts blocks (old behavior)', () => {
+    const outcome = stopTester({ changed: ['src/a.ts'], tsc: tscError('src/a.ts'), testPaths: undefined });
 
     expect(outcome.decision).toBe('block');
     expect(outcome.reason).toContain('src/a.ts');
   });
 
-  test('rolhek-weigerroute/AC-7: without testpaden red eslint on a src file also blocks', () => {
-    const outcome = stopTester({ changed: ['src/a.ts'], eslintRed: ['src/a.ts'], testpaden: undefined });
+  test('rolhek-weigerroute/AC-7: without testPaths red eslint on a src file also blocks', () => {
+    const outcome = stopTester({ changed: ['src/a.ts'], eslintRed: ['src/a.ts'], testPaths: undefined });
 
     expect(outcome.decision).toBe('block');
   });

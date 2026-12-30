@@ -3,7 +3,7 @@ import { existsSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import { checkAnchor } from './anchor-check.mjs';
 import { gitText, safeRepositoryPath, trustedBase } from './authority-context.mjs';
-import { dutchGates, maintenanceOf } from './path-table.mjs';
+import { gatesFrom, maintenanceOf } from './path-table.mjs';
 
 export const HOST_FILES = ['scripts', 'package.json', 'pnpm-workspace.yaml', '.npmrc', '.pnpmfile.cjs', 'mise.toml',
   'compose.yaml', 'compose.*.yaml', 'compose.override.yaml', 'db/test.env', 'db/docker',
@@ -62,12 +62,12 @@ export function unchangedFrom(root, anchor, files) {
     tracked.split('\0').filter(Boolean).every((file) => safeRepositoryPath(root, file));
 }
 
-/** The mode `niet-kritiek` (or `non-critical`, part F); both names of one key or invalid JSON: no. @param {string} text */
+/** The mode `non-critical`; an unknown key or invalid JSON: no. @param {string} text */
 function mergeMode(text) {
   try {
     /** @type {unknown} */
-    const value = dutchGates(JSON.parse(text));
-    return typeof value === 'object' && value !== null && 'merge' in value && value.merge === 'niet-kritiek';
+    const value = gatesFrom(JSON.parse(text));
+    return typeof value === 'object' && value !== null && 'merge' in value && value.merge === 'non-critical';
   } catch {
     return false;
   }
@@ -80,8 +80,8 @@ function mergeMode(text) {
  */
 export function isPinned(authority) {
   try {
-    const gates = dutchGates(JSON.parse(authority.trusted('.claude/gates.json') ?? ''));
-    const named = maintenanceOf(typeof gates === 'object' && gates !== null && 'onderhoud' in gates ? gates.onderhoud : undefined);
+    const gates = gatesFrom(JSON.parse(authority.trusted('.claude/gates.json') ?? ''));
+    const named = maintenanceOf(typeof gates === 'object' && gates !== null && 'maintenance' in gates ? gates.maintenance : undefined);
     return named === undefined || named.repository.toLowerCase() === authority.repository.toLowerCase();
   } catch {
     return false;
@@ -129,7 +129,7 @@ function ownBinary(root) {
 
 /**
  * Lesson #888: does the anchor check refuse only because the anchor lags behind? True when: no own gh, git or node in
- * `node_modules/.bin`, for `merge` the mode `niet-kritiek` in the anchor, the anchor check fails against the anchor but
+ * `node_modules/.bin`, for `merge` the mode `non-critical` in the anchor, the anchor check fails against the anchor but
  * passes against origin/main, and origin/main is another commit than the anchor. Only for the notice; it never releases
  * anything.
  * @param {string} root
@@ -145,7 +145,7 @@ export function anchorStale(root, base, mode = 'kit') {
 }
 
 /**
- * `pnpm pr:merge` (ADR 0069 point 4) and `pnpm pr:reply` (ADR 0120) without a prompt: mode `niet-kritiek` in the anchor
+ * `pnpm pr:merge` (ADR 0069 point 4) and `pnpm pr:reply` (ADR 0120) without a prompt: mode `non-critical` in the anchor
  * and the check of `trustedKitScript`. Without a base (null) the answer is no.
  * @param {string} root
  * @param {ReturnType<typeof trustedBase>} [base]

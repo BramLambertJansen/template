@@ -1,7 +1,7 @@
 // The Claude Code status line (framework §8): branch, how far behind main, changed files, the local stack, the share of
 // context in use and the model. Pure; rails/hooks/status-line.mjs gathers the facts without network.
 
-/** Ports as scripts/doctor.sh reads them: from .env.local (`NAAM=<cijfers>`, last one wins), otherwise the default. */
+/** Ports as scripts/doctor.sh reads them: from .env.local (`NAME=<digits>`, last one wins), otherwise the default. */
 const STACK = [
   { name: 'Postgres', key: 'PG_PORT', standard: 54322 },
   { name: 'Mailpit', key: 'MAIL_UI_PORT', standard: 54324 },

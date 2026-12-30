@@ -1,4 +1,4 @@
-// SessionStart hook `werkstraat toolchain-herstel` (ADR 0112, spec cloud-toolchain-zelfherstel): in a new cloud session
+// SessionStart hook `workflow toolchain-repair` (ADR 0112, spec cloud-toolchain-zelfherstel): in a new cloud session
 // whose environment cache predates a pin bump, it runs `scripts/cloud-setup.sh`, but only if the input of the installation
 // equals the anchor (main). Locally and on resume, clear, compact and fork it does nothing (ADR 0085).
 // Only `node:` modules and modules under rails/hooks/: on a cold VM it runs on Node 22 (spec, Design point 8; AC-4).
@@ -9,7 +9,7 @@ import { closeSync, existsSync, lstatSync, mkdirSync, mkdtempSync, openSync, rea
 import { homedir, tmpdir } from 'node:os';
 import path from 'node:path';
 import { clearTimeout, setTimeout } from 'node:timers';
-import { anchor, CONFLICTING_ANCHOR } from './objects.mjs';
+import { anchor } from './objects.mjs';
 
 /** Own deadline, well within the `timeout: 600` of the SessionStart entry in .claude/settings.json (AC-9). */
 export const DEADLINE_MS = 540_000;
@@ -21,7 +21,7 @@ const PNPM_TIMEOUT_MS = 20_000;
 const INSTALLATION = ['.modules.yaml', 'typescript/package.json'];
 const OID = /^[0-9a-f]{40}(?:[0-9a-f]{24})?$/;
 const FIELD = 'change the "Setup script" field of the environment';
-const PROBLEMS = 'see docs/ENVIRONMENT.md, Problemen';
+const PROBLEMS = 'see docs/ENVIRONMENT.md, Problems';
 // No fsmonitor or external diff from the git configuration of the worktree: the hook runs as root (Design point 5).
 const GIT_HARD = ['-c', 'core.fsmonitor=', '-c', 'diff.external='];
 
@@ -32,8 +32,7 @@ const GIT_HARD = ['-c', 'core.fsmonitor=', '-c', 'diff.external='];
 export const INPUT = [
   'scripts/cloud-setup.sh',
   'scripts/kit/**',
-  // pnpm-install.mjs reads the English flag names from the shared word table (spec english-conversion-expand, AC-19).
-  'rails/hooks/lib/bilingual.mjs',
+  'rails/hooks/lib/parsed-words.mjs',
   'mise.toml',
   'mise.*.toml',
   '.mise.toml',
@@ -73,7 +72,7 @@ export const INPUT = [
  *   pnpmTimeoutMs?: number,
  * }} RepairDeps
  * @typedef {{ stdout?: string, exit?: number }} Result
- * @typedef {{ kind: 'klopt' } | { kind: 'stop', line: string } | { kind: 'herstel', parts: string[] }} Detection
+ * @typedef {{ kind: 'correct' } | { kind: 'stop', line: string } | { kind: 'repair', parts: string[] }} Detection
  */
 
 /**
@@ -159,7 +158,7 @@ function detect(deps, home) {
   if (pnpm.part !== null) parts.push(pnpm.part);
   if (!INSTALLATION.every((rel) => existsSync(path.join(deps.root, 'node_modules', rel))))
     parts.push('node_modules → installed');
-  return parts.length === 0 ? { kind: 'klopt' } : { kind: 'herstel', parts };
+  return parts.length === 0 ? { kind: 'correct' } : { kind: 'repair', parts };
 }
 
 /**
@@ -176,7 +175,7 @@ function git(deps, args, extra = {}) {
     stdio: ['pipe', 'pipe', 'pipe'],
   });
   if (result.error !== undefined) throw result.error;
-  if (result.status !== 0) throw new Error(`git ${args[0] ?? ''} gaf exit ${String(result.status)}: ${result.stderr.trim()}`);
+  if (result.status !== 0) throw new Error(`git ${args[0] ?? ''} gave exit ${String(result.status)}: ${result.stderr.trim()}`);
   return result.stdout;
 }
 
@@ -190,12 +189,12 @@ const nulSeparated = (output) => output.split('\0').filter((part) => part !== ''
  * @returns {Map<string, string>} path → `<mode> <oid>`
  */
 function expected(deps, anchor) {
-  const map = mkdtempSync(path.join(tmpdir(), 'toolchain-herstel-'));
+  const map = mkdtempSync(path.join(tmpdir(), 'toolchain-repair-'));
   try {
     const env = { ...deps.env, GIT_INDEX_FILE: path.join(map, 'index') };
     git(deps, ['read-tree', anchor], { env });
     const lines = nulSeparated(git(deps, ['ls-files', '-s', '-z', '--', ...INPUT], { env }));
-    // `<mode> <oid> <stage>\t<pad>`
+    // `<mode> <oid> <stage>\t<path>`
     return new Map(
       lines.map((line) => {
         const [heading = '', filePath = ''] = line.split('\t');
@@ -209,7 +208,7 @@ function expected(deps, anchor) {
 }
 
 /**
- * Mode of a regular file in the worktree (`100755` or `100644`); null if it is missing; `anders` for a symlink, a
+ * Mode of a regular file in the worktree (`100755` or `100644`); null if it is missing; `other` for a symlink, a
  * directory (also a nested git repo, which `ls-files --others` names as a directory) or another type.
  * @param {string} root @param {string} filePath
  */
@@ -220,14 +219,14 @@ function modeOf(root, filePath) {
   } catch {
     return null;
   }
-  if (!info.isFile() || filePath.includes('\n')) return 'anders';
+  if (!info.isFile() || filePath.includes('\n')) return 'other';
   return (info.mode & 0o111) === 0 ? '100644' : '100755';
 }
 
 /**
  * Mode and blob oid per `INPUT` path in the worktree: tracked, untracked and ignored (`ls-files --cached --others` without
  * `--exclude-standard`), hashed without filters (`hash-object --no-filters`), so without trusting the index or a filter
- * from the configuration of the worktree. A path that is not a regular file gets `anders`.
+ * from the configuration of the worktree. A path that is not a regular file gets `other`.
  * @param {RepairDeps} deps @param {Iterable<string>} alsoVisible the paths of the anchor (also if they are missing in the worktree)
  * @returns {Map<string, string>}
  */
@@ -239,7 +238,7 @@ function actual(deps, alsoVisible) {
   const files = [];
   for (const filePath of new Set([...found, ...alsoVisible])) {
     const mode = modeOf(deps.root, filePath.replace(/\/$/, ''));
-    if (mode === 'anders') result.set(filePath, 'anders');
+    if (mode === 'other') result.set(filePath, 'other');
     else if (mode !== null) files.push({ filePath, mode });
   }
   if (files.length === 0) return result;
@@ -258,9 +257,9 @@ function deviating(deps, anchor) {
   const ank = expected(deps, anchor);
   const work = actual(deps, ank.keys());
   const plain = (/** @type {string | undefined} */ value) => /^100(?:644|755) /.test(value ?? '');
-  const paden = new Set([...ank.keys(), ...work.keys()]);
-  const content = [...paden].filter((filePath) => !plain(ank.get(filePath)) || ank.get(filePath) !== work.get(filePath));
-  return [...new Set([...content, ...formDeviations(deps.root, paden)])].sort();
+  const paths = new Set([...ank.keys(), ...work.keys()]);
+  const content = [...paths].filter((filePath) => !plain(ank.get(filePath)) || ank.get(filePath) !== work.get(filePath));
+  return [...new Set([...content, ...formDeviations(deps.root, paths)])].sort();
 }
 
 /**
@@ -304,11 +303,11 @@ function noMap(root, filePath, mayFile) {
  * The fixed prefixes of `INPUT` and the leading components of every found or expected path that are no real directory: a
  * symlink in the place of `.config`, `mise` or `scripts` would otherwise get past git and the content comparison (spec,
  * Design point 5).
- * @param {string} root @param {Iterable<string>} paden
+ * @param {string} root @param {Iterable<string>} paths
  */
-function formDeviations(root, paden) {
+function formDeviations(root, paths) {
   const checks = fixedPrefixes();
-  for (const filePath of paden) {
+  for (const filePath of paths) {
     const parts = filePath.replace(/\/$/, '').split('/');
     for (let i = 1; i < parts.length; i++) {
       const before = parts.slice(0, i).join('/');
@@ -318,10 +317,10 @@ function formDeviations(root, paden) {
   return [...checks].filter(([filePath, mayFile]) => noMap(root, filePath, mayFile)).map(([filePath]) => filePath);
 }
 
-/** At most three paths, then "and <n> more". @param {string[]} paden */
-function nameIt(paden) {
-  const first = paden.slice(0, 3).join(', ');
-  return paden.length > 3 ? `${first} and ${String(paden.length - 3)} more` : first;
+/** At most three paths, then "and <n> more". @param {string[]} paths */
+function nameIt(paths) {
+  const first = paths.slice(0, 3).join(', ');
+  return paths.length > 3 ? `${first} and ${String(paths.length - 3)} more` : first;
 }
 
 /**
@@ -397,7 +396,7 @@ async function repair(deps, parts, home) {
     return `✗ toolchain not repaired (scripts/cloud-setup.sh exit ${result.exit}, ${s} s): environment cache from before a pin bump? Log: ${log} → ${PROBLEMS}`;
   return (
     `✓ toolchain repaired in ${s} s: ${parts.join(', ')} (environment cache from before a pin bump; every new session ` +
-    'repeats this until the "Setup script" field changes, docs/ENVIRONMENT.md, Problemen)'
+    'repeats this until the "Setup script" field changes, docs/ENVIRONMENT.md, Problems)'
   );
 }
 
@@ -415,18 +414,18 @@ export async function toolchainRepair(payload, deps) {
   if (deps.env['CLAUDE_CODE_REMOTE'] !== 'true' || !isStartup(payload)) return { exit: 0 };
   const home = deps.env['HOME'] ?? homedir();
   const detection = detect(deps, home);
-  if (detection.kind === 'klopt') return { exit: 0 };
+  if (detection.kind === 'correct') return { exit: 0 };
   if (detection.kind === 'stop') return { stdout: `${detection.line}\n`, exit: 0 };
   const fixed = anchor(deps.env) ?? '';
   if (!OID.test(fixed))
     return {
-      stdout: `! toolchain not repaired: ${fixed === CONFLICTING_ANCHOR ? fixed : 'no anchor to compare the input with main'}; ${FIELD}\n`,
+      stdout: `! toolchain not repaired: no anchor to compare the input with main; ${FIELD}\n`,
       exit: 0,
     };
-  const paden = deviating(deps, fixed);
-  if (paden.length > 0)
+  const paths = deviating(deps, fixed);
+  if (paths.length > 0)
     return {
-      stdout: `! toolchain not repaired: ${nameIt(paden)} differ from main (${fixed.slice(0, 12)}); ${FIELD}\n`,
+      stdout: `! toolchain not repaired: ${nameIt(paths)} differ from main (${fixed.slice(0, 12)}); ${FIELD}\n`,
       exit: 0,
     };
   return { stdout: `${await repair(deps, detection.parts, home)}\n`, exit: 0 };

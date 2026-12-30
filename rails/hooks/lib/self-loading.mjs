@@ -188,8 +188,8 @@ function gitWorktreeWithoutPaths(argv, ctx) {
   if (programName(argv[0] ?? '') !== 'git' || relative(ctx.cwd, ctx) === null && ctx.cwd !== ctx.root) return null;
   const { subcommand, rest } = gitSubcommand(argv.slice(1));
   if (!GIT_WORKTREE.has(subcommand) || withoutWorktreePaths(subcommand, rest, ctx)) return null;
-  const paden = gitPaths(subcommand, rest);
-  return paden.length > 0 && paden.every((path) => explicitOutside(path, ctx)) ? null : subcommand;
+  const paths = gitPaths(subcommand, rest);
+  return paths.length > 0 && paths.every((path) => explicitOutside(path, ctx)) ? null : subcommand;
 }
 
 /**
@@ -224,7 +224,7 @@ function gitPaths(subcommand, rest) {
 }
 
 /**
- * `git -C <map>` moves where the paths apply; `--work-tree`/`--git-dir` move the worktree itself (then the check fails closed).
+ * `git -C <directory>` moves where the paths apply; `--work-tree`/`--git-dir` move the worktree itself (then the check fails closed).
  * @param {readonly string[]} argv @param {SelfCtx} ctx
  * @returns {{ ctx: SelfCtx, rerouted: boolean }}
  */
@@ -248,11 +248,11 @@ const COPY = new Set(['cp', 'rsync', 'install', 'ln']);
 const RISK_NAME = new Set(['.', '.git', '.claude', 'hooks', 'settings.json', 'lefthook.yml', '.pnpmfile.cjs']);
 // Extractors: the target is the option value or, without it, the current directory.
 const UNWRAP = [
-  { names: ['tar', 'bsdtar'], uitpakken: /^(?:-[a-zA-Z]*x|--extract|--get)/, target: /^(?:-C|--directory|--cd)/ },
-  { names: ['unzip'], uitpakken: /./, target: /^-d$/ },
-  { names: ['cpio'], uitpakken: /^(?:-[a-zA-Z]*i|--extract)/, target: /^(?:-D|--directory)/ },
-  { names: ['pax'], uitpakken: /^-[a-zA-Z]*r/, target: /(?!)/ },
-  { names: ['ar'], uitpakken: /^-[a-zA-Z]*x/, target: /^--output/ },
+  { names: ['tar', 'bsdtar'], extracts: /^(?:-[a-zA-Z]*x|--extract|--get)/, target: /^(?:-C|--directory|--cd)/ },
+  { names: ['unzip'], extracts: /./, target: /^-d$/ },
+  { names: ['cpio'], extracts: /^(?:-[a-zA-Z]*i|--extract)/, target: /^(?:-D|--directory)/ },
+  { names: ['pax'], extracts: /^-[a-zA-Z]*r/, target: /(?!)/ },
+  { names: ['ar'], extracts: /^-[a-zA-Z]*x/, target: /^--output/ },
 ];
 // Deleting or moving: every source that is a directory above self-loading paths can replace them (`mv .claude /tmp/o`).
 const WIPE = new Set(['rm', 'rmdir', 'mv', 'shred', 'unlink']);
@@ -266,7 +266,7 @@ function unwrapTarget(name, { args, loose, value }) {
   const unwrap = UNWRAP.find((kind) => kind.names.includes(name));
   // `tar xf x.tar`, `ar x lib.a`: the first word may be an option cluster without `-`.
   const withoutDash = /^[a-zA-Z]*x[a-zA-Z]*$/.test(args[0] ?? '') && name !== 'unzip';
-  if (unwrap !== undefined) return withoutDash || args.some((arg) => unwrap.uitpakken.test(arg)) ? [value(unwrap.target) ?? '.'] : [];
+  if (unwrap !== undefined) return withoutDash || args.some((arg) => unwrap.extracts.test(arg)) ? [value(unwrap.target) ?? '.'] : [];
   if (/^7z[a-z]?$/.test(name)) return ['x', 'e'].includes(loose[0] ?? '') ? [value(/^-o/) ?? '.'] : [];
   return undefined;
 }
@@ -275,8 +275,8 @@ function unwrapTarget(name, { args, loose, value }) {
 function findPaths(args) {
   if (!args.some((arg) => /^-(?:delete|exec|execdir|ok|okdir)$/.test(arg))) return [];
   const first = args.findIndex((arg) => arg.startsWith('-'));
-  const paden = first < 0 ? args : args.slice(0, first);
-  return paden.length > 0 ? [...paden] : ['.'];
+  const paths = first < 0 ? args : args.slice(0, first);
+  return paths.length > 0 ? [...paths] : ['.'];
 }
 
 /**
@@ -326,7 +326,7 @@ function aboveSelfLoading(target, ctx) {
  * @param {string} message @param {string} role @param {SelfDecision} decision
  */
 function refuseWrite(message, role, decision) {
-  if (role === 'hoofdsessie') decision.ask.push(message);
+  if (role === 'main-session') decision.ask.push(message);
   else refuse(decision, 'self-loading-path', `subagent: ${message}`);
 }
 
@@ -353,7 +353,7 @@ function gitDecision(argv, { ctx, rerouted, role }, decision) {
   }
   const git = gitWorktreeWithoutPaths(argv, ctx);
   if (git === null) return;
-  if (role !== 'hoofdsessie')
+  if (role !== 'main-session')
     refuse(decision, 'self-loading-path', `subagent: git ${git} writes the worktree, self-loading paths too; only with explicit paths outside the self-loading list (spec rolhek-vooraf AC-3)`);
   else if (argv.slice(2).some((word) => !word.startsWith('-') && canTouchSelfLoading(word, ctx)))
     decision.ask.push(`git ${git} with a directory above self-loading paths or a glob may write them back (spec rolhek-vooraf AC-3)`);

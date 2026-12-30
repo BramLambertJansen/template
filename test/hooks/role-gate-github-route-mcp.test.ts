@@ -47,7 +47,7 @@ const ROLES = [
   { role: 'developer', agent: 'developer' },
   { role: 'reviewer', agent: 'reviewer' },
 ];
-const notRead = (tool: string) => `${tool} is not in mcpLezen (.claude/gates.json): MCP only read-only (AGENTS.md)`;
+const notRead = (tool: string) => `${tool} is not in mcpReadOnly (.claude/gates.json): MCP only read-only (AGENTS.md)`;
 
 describe('GitHub MCP tools without a card row', () => {
   const TOOLS = [

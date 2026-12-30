@@ -299,7 +299,7 @@ function entry(w: World, payload: Record<string, unknown> = STARTUP) {
   return { status: r.status, stdout: r.stdout };
 }
 
-describe('werkstraat toolchain-herstel and the history', () => {
+describe('workflow toolchain-repair and the history', () => {
   test.each([{ linked: false }, { linked: true }])(
     'cloud-toolchain-zelfherstel/AC-14 matching toolchain: completes the clone without output (linked worktree: $linked)',
     ({ linked }) => {
@@ -373,7 +373,7 @@ describe('werkstraat toolchain-herstel and the history', () => {
 
     expect(result.status).toBe(0);
     expect(result.stdout.split('\n')).toStrictEqual([
-      expect.stringMatching(/^✗ toolchain-herstel failed: /),
+      expect.stringMatching(/^✗ toolchain-repair failed: /),
       LINE.trimEnd(),
       '',
     ]);

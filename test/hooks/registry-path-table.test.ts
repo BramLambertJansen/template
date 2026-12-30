@@ -28,8 +28,13 @@ describe('padtabel/AC-14 decisions.json with only version and requiredChecks', (
     expect(readRegistry(TEXT)).toEqual({ version: 1, requiredChecks: raw['requiredChecks'], decisions: [] });
   });
 
+  // CHANGED (english-conversion-contract, rule 4): the frozen records carry the Dutch status words of then, which no
+  // reader knows any more; the form with records is read with the words of now.
   test('readRegistry also reads the registry of 30cc352 with its 26 records (padtabel/AC-14)', () => {
-    const registry = readRegistry(OLD_DECISIONS_TEXT);
+    const text = OLD_DECISIONS_TEXT.replaceAll('"geaccepteerd"', '"accepted"')
+      .replaceAll('"goedgekeurd"', '"approved"')
+      .replaceAll('"vervangen door ', '"superseded by ');
+    const registry = readRegistry(text);
     expect(registry.decisions).toHaveLength(26);
     expect(registry.requiredChecks).toEqual(OLD['requiredChecks']);
   });

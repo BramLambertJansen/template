@@ -65,7 +65,7 @@ function decidePayload(payload: unknown, options: Options = {}): Result {
 const verdictOf = (command: string, role: Role, options?: Options): Result =>
   decidePayload({ tool_name: 'Bash', tool_input: { command }, ...withRole(role) }, options);
 
-/** The deviations per role, each `<rol>: <probleem>`; empty when everything is right. */
+/** The deviations per role, each `<role>: <probleem>`; empty when everything is right. */
 function roleErrors(roles: readonly Role[], check: (role: Role) => string | null): string[] {
   return roles.flatMap((role) => {
     const error = check(role);
@@ -73,7 +73,7 @@ function roleErrors(roles: readonly Role[], check: (role: Role) => string | null
   });
 }
 
-// The refusal text from Design point 2, verbatim; `<vorm>` is the pattern or the patterns with this prefix.
+// The refusal text from Design point 2, verbatim; `<form>` is the pattern or the patterns with this prefix.
 const SANDBOX_TEXT =
   'outside this form it runs in the sandbox, without the token proxy and signing service (docs/ENVIRONMENT.md, "Cloud: commit, push, PR and evidence")';
 const reason = (form: string): string =>
@@ -234,8 +234,8 @@ describe('cloud-netwerkvorm/AC-8 MCP file-write tools: ask for the main session,
     expect(errors).toStrictEqual([]);
   });
 
-  test.each(MCP_WRITE)('cloud-netwerkvorm/AC-8 %s: also with the name in mcpLezen', (tool) => {
-    const options = { config: { ...config, mcpLezen: [...MCP_WRITE] } };
+  test.each(MCP_WRITE)('cloud-netwerkvorm/AC-8 %s: also with the name in mcpReadOnly', (tool) => {
+    const options = { config: { ...config, mcpReadOnly: [...MCP_WRITE] } };
     const errors = roleErrors(ROLES, (role) => {
       const result = mcp(tool, role, options);
       const text = role === '' ? result.ask : result.deny;
@@ -253,7 +253,7 @@ describe('cloud-netwerkvorm/AC-9 mcp__github__create_pull_request does not fall 
   const PR = 'mcp__github__create_pull_request';
 
   // github-route/AC-17 (R-TEST-02): outside the branch fallback the tool is refused for every role with the `pr:create`
-  // row, also when mcpLezen lists it. What AC-9 keeps: no lefthook notice comes with it.
+  // row, also when mcpReadOnly lists it. What AC-9 keeps: no lefthook notice comes with it.
   const refusal = (role: Role, options?: Options): string | null => {
     const { deny, ask } = mcp(PR, role, options);
     if (`${deny}${ask}`.includes('lefthook')) return `unjustified lefthook notice: ${deny}${ask}`;
@@ -266,8 +266,8 @@ describe('cloud-netwerkvorm/AC-9 mcp__github__create_pull_request does not fall 
     expect(roleErrors(ROLES, (role) => refusal(role))).toStrictEqual([]);
   });
 
-  test('cloud-netwerkvorm/AC-9 with the name in mcpLezen it is still refused, without a lefthook notice', () => {
-    const options = { config: { ...config, mcpLezen: [PR] } };
+  test('cloud-netwerkvorm/AC-9 with the name in mcpReadOnly it is still refused, without a lefthook notice', () => {
+    const options = { config: { ...config, mcpReadOnly: [PR] } };
     expect(roleErrors(ROLES, (role) => refusal(role, options))).toStrictEqual([]);
   });
 });
@@ -419,8 +419,8 @@ describe('cloud-netwerkvorm/AC-15 the MCP file-write tools under every server na
     'mcp__plugin_engineering_github__push_files',
     'mcp__github-enterprise__create_or_update_file',
     'mcp__gh__delete_file',
-  ])('cloud-netwerkvorm/AC-15 %s: main session ask, subagent deny, with the reason, also in mcpLezen', (tool) => {
-    const options = { config: { ...config, mcpLezen: [tool] } };
+  ])('cloud-netwerkvorm/AC-15 %s: main session ask, subagent deny, with the reason, also in mcpReadOnly', (tool) => {
+    const options = { config: { ...config, mcpReadOnly: [tool] } };
     const errors = roleErrors(ROLES, (role) => {
       const result = mcp(tool, role, options);
       const text = role === '' ? result.ask : result.deny;
@@ -436,7 +436,7 @@ describe('cloud-netwerkvorm/AC-15 the MCP file-write tools under every server na
     'mcp__github__get_file_contents',
     'mcp__x__push_files_old',
   ])('cloud-netwerkvorm/AC-15 no lefthook notice for %s', (tool) => {
-    const result = mcp(tool, '', { config: { ...config, mcpLezen: [tool] } });
+    const result = mcp(tool, '', { config: { ...config, mcpReadOnly: [tool] } });
     expect(`${result.deny}${result.ask}`).not.toContain('lefthook');
   });
 });

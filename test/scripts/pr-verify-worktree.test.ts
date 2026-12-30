@@ -3,10 +3,10 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
-import { unknownWorktreeFiles, werkmapNegeer } from '../../scripts/kit/pr-verify.mjs';
+import { unknownWorktreeFiles, worktreeIgnore } from '../../scripts/kit/pr-verify.mjs';
 import { gitFixtureEnv } from '../support/git-env.ts';
 
-// ADR 0045 point 23: pr:verify refuses a dirty worktree, except untracked files under `werkmapNegeer`
+// ADR 0045 point 23: pr:verify refuses a dirty worktree, except untracked files under `worktreeIgnore`
 // (from origin/main). Pure function: unknownWorktreeFiles(statusPorcelain, negeer) → the paths that block.
 const IGNORE = ['.claude/launch.json', '.claude/loop.md', '.claude/output-styles/', '.claude/routines/'];
 const REPO = path.resolve(import.meta.dirname, '../..');
@@ -96,7 +96,7 @@ describe('unknownWorktreeFiles: a directory prefix matches at the directory boun
   });
 });
 
-describe('werkmapNegeer: the list comes from origin/main, never from the worktree', () => {
+describe('worktreeIgnore: the list comes from origin/main, never from the worktree', () => {
   const ROOTS: string[] = [];
   const GIT_ENV = gitFixtureEnv('Test', 't@example.test');
 
@@ -130,41 +130,41 @@ describe('werkmapNegeer: the list comes from origin/main, never from the worktre
   });
 
   test('gives the list of origin/main', () => {
-    const { root, base } = fixture(JSON.stringify({ werkmapNegeer: ['.claude/launch.json'] }), null);
+    const { root, base } = fixture(JSON.stringify({ worktreeIgnore: ['.claude/launch.json'] }), null);
 
-    expect(werkmapNegeer(root, base)).toStrictEqual(['.claude/launch.json']);
+    expect(worktreeIgnore(root, base)).toStrictEqual(['.claude/launch.json']);
   });
 
   test.each([
     { name: 'uncommitted change', step: 'worktree' },
     { name: 'committed change', step: 'commit' },
   ])('an extended list in the worktree version ($name) is ignored', ({ step }) => {
-    const main = JSON.stringify({ werkmapNegeer: ['.claude/launch.json'] });
-    const local = JSON.stringify({ werkmapNegeer: ['.claude/launch.json', 'src/', '.mcp.json'] });
+    const main = JSON.stringify({ worktreeIgnore: ['.claude/launch.json'] });
+    const local = JSON.stringify({ worktreeIgnore: ['.claude/launch.json', 'src/', '.mcp.json'] });
     const { root, base } = fixture(main, local);
     if (step === 'commit') {
       git(root, ['add', '.']);
       git(root, ['commit', '-q', '-m', 'local']);
     }
 
-    expect(werkmapNegeer(root, base)).toStrictEqual(['.claude/launch.json']);
+    expect(worktreeIgnore(root, base)).toStrictEqual(['.claude/launch.json']);
   });
 
   test('main without the key gives an empty list, even if the worktree has one', () => {
-    const { root, base } = fixture(JSON.stringify({ autoRunner: true }), JSON.stringify({ werkmapNegeer: ['src/'] }));
+    const { root, base } = fixture(JSON.stringify({ autoRunner: true }), JSON.stringify({ worktreeIgnore: ['src/'] }));
 
-    expect(werkmapNegeer(root, base)).toStrictEqual([]);
+    expect(worktreeIgnore(root, base)).toStrictEqual([]);
   });
 
   test.each([
-    { name: 'broken JSON', main: '{"werkmapNegeer":[' },
-    { name: 'not an array', main: '{"werkmapNegeer":".claude/launch.json"}' },
-    { name: 'array with non-text', main: '{"werkmapNegeer":[1,null]}' },
+    { name: 'broken JSON', main: '{"worktreeIgnore":[' },
+    { name: 'not an array', main: '{"worktreeIgnore":".claude/launch.json"}' },
+    { name: 'array with non-text', main: '{"worktreeIgnore":[1,null]}' },
     { name: 'gates.json missing on main', main: null },
   ])('unreadable or invalid ($name): empty list', ({ main }) => {
-    const { root, base } = fixture(main, JSON.stringify({ werkmapNegeer: ['src/'] }));
+    const { root, base } = fixture(main, JSON.stringify({ worktreeIgnore: ['src/'] }));
 
-    expect(werkmapNegeer(root, base)).toStrictEqual([]);
+    expect(worktreeIgnore(root, base)).toStrictEqual([]);
   });
 });
 

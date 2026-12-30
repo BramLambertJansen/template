@@ -2,7 +2,6 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, test } from 'vitest';
 import { decide, loadConfig } from '../../rails/hooks/lib/role-gate.mjs';
-import { ruleId } from '../support/rule-ids.ts';
 
 // Spec rolhek-leerpunten/AC-5 (lesson #736), evidence file: `gh pr create --head <branch met merge>` stays refused for
 // the main session (WS-04, R-ROLE-11), now with a hint. No loosening follows (OV-3): the green rows are regression.
@@ -32,8 +31,7 @@ function verdict(command: string) {
 
 // The refusal of a `--head` with merge is the safety net on the raw text (`rawForbidden`); the hint comes after it.
 const WS04 = 'merging or approving via gh or …/pulls/ is forbidden for every role (safety net on the raw text, WS-04)';
-// CHANGED (english-conversion-expand/AC-30): the id in the hook message is resolved through ruleId
-const POINTER = `the word merge in a branch name counts here (${ruleId('R-ROLE-11')}): choose a branch name without that word (spec rolhek-leerpunten/AC-5)`;
+const POINTER = `the word merge in a branch name counts here (R-ROLE-11): choose a branch name without that word (spec rolhek-leerpunten/AC-5)`;
 
 describe('rolhek-leerpunten/AC-5 new behavior: the refusal of --head with merge gets a hint', () => {
   const HEAD = 'gh pr create --head chore/iets-uit-merge --title "fix: x" --body-file f.md';

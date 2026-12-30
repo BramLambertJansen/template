@@ -12,9 +12,9 @@ const adr = (nr: string, status: string): string =>
 const ARCHIVE = 'docs/adr/archief/0001-x.md';
 const PLAIN = 'docs/adr/0002-y.md';
 const FILES: Record<string, string> = {
-  [ARCHIVE]: adr('0001', 'vervallen'),
-  [PLAIN]: adr('0002', 'geaccepteerd'),
-  'docs/adr/0001-x.md': adr('0001', 'geaccepteerd'),
+  [ARCHIVE]: adr('0001', 'withdrawn'),
+  [PLAIN]: adr('0002', 'accepted'),
+  'docs/adr/0001-x.md': adr('0001', 'accepted'),
 };
 const DIRS = new Set(['docs', 'docs/adr', 'docs/adr/archief']);
 

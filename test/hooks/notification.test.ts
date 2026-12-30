@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import { messageCommand } from '../../rails/hooks/lib/notification.mjs';
-import { envWithout } from '../support/env-pairs.ts'; // GEWIJZIGD (english-conversion-expand/AC-44)
+import { envWithout } from '../support/env.ts';
 
 // Developer convenience 2: a desktop notification when Claude waits for you (Notification hook). Under WSL via
 // powershell.exe, with title and text only in the environment (never on the command line: no injection); on Linux via
@@ -18,8 +18,8 @@ function env(env: Record<string, string | undefined>, has: (program: string) => 
 }
 
 describe('messageCommand', () => {
-  test('KIT_MELDING=uit: no notification, not under WSL either', () => {
-    expect(messageCommand({}, env({ KIT_MELDING: 'uit', WSL_DISTRO_NAME: 'Ubuntu' }, always))).toBeNull();
+  test('KIT_NOTIFY=off: no notification, not under WSL either', () => {
+    expect(messageCommand({}, env({ KIT_NOTIFY: 'off', WSL_DISTRO_NAME: 'Ubuntu' }, always))).toBeNull();
   });
 
   test('WSL: powershell.exe with a fixed script; title and text in the environment', () => {
@@ -93,7 +93,7 @@ describe('messageCommand', () => {
       '--app-name=Claude Code',
       '--',
       'Claude Code',
-      'Claude wacht op je',
+      'Claude is waiting for you',
     ]);
   });
 
@@ -120,7 +120,7 @@ afterEach(() => {
 });
 
 function entry(input: string, env: Record<string, string>) {
-  const base = envWithout(process.env, 'WSL_DISTRO_NAME', 'WSL_INTEROP', 'KIT_MELDING'); // GEWIJZIGD (english-conversion-expand/AC-44, AC text holds)
+  const base = envWithout(process.env, 'WSL_DISTRO_NAME', 'WSL_INTEROP', 'KIT_NOTIFY'); // CHANGED (english-conversion-contract/AC-4, AC text holds)
   const result = spawnSync(process.execPath, [path.join(root, 'rails/hooks/notification.mjs')], {
     cwd: root,
     input,
@@ -133,9 +133,9 @@ function entry(input: string, env: Record<string, string>) {
 
 describe('entry rails/hooks/notification.mjs', () => {
   test.each(['', 'broken{', JSON.stringify({ title: 'x', message: 'y' })])(
-    'KIT_MELDING=uit: exit 0 and nothing on stdout (stdin %j)',
+    'KIT_NOTIFY=off: exit 0 and nothing on stdout (stdin %j)',
     (input) => {
-      expect(entry(input, { KIT_MELDING: 'uit' })).toStrictEqual({ status: 0, stdout: '' });
+      expect(entry(input, { KIT_NOTIFY: 'off' })).toStrictEqual({ status: 0, stdout: '' });
     },
   );
 
@@ -176,7 +176,7 @@ describe('entry rails/hooks/notification.mjs', () => {
 
     expect(entry('{broken', { PATH: `${dir}:${process.env['PATH'] ?? ''}` })).toStrictEqual({ status: 0, stdout: '' });
     await vi.waitFor(() => {
-      expect(existsSync(log) ? readFileSync(log, 'utf8') : '').toContain('Claude wacht op je');
+      expect(existsSync(log) ? readFileSync(log, 'utf8') : '').toContain('Claude is waiting for you');
     });
   });
 });

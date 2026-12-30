@@ -159,7 +159,7 @@ describe('english-conversion-contract/AC-5: the frozen commands', () => {
 
 describe('english-conversion-contract/AC-5: a program under an old name, or with an old flag, is refused', () => {
   test.each(PROGRAMS)('english-conversion-contract/AC-5: refused with the way out: $command', ({ name, command }) => {
-    const message = new RegExp(`role gate: [^\\n]*${escaped(name)}[^\\n]* ${WAY_OUT}`);
+    const message = new RegExp(`^[^\\n]*${escaped(name)}[^\\n]* ${WAY_OUT}`);
     const without = ROLES.filter((role) => !judge(command, role).deny.some((line) => message.test(line)));
     expect(without, `roles without the retired-name refusal of ${name} in: ${command}`).toStrictEqual([]);
   });

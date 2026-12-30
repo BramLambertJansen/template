@@ -15,14 +15,14 @@ const hasLine = (text: string, parts: readonly string[]): boolean =>
   text.split('\n').some((line) => parts.every((part) => line.includes(part)));
 
 describe('lesson #1081: ACs that apply together over the same output', () => {
-  // GEWIJZIGD (english-conversion-rulebook/AC-16): the spec skill is English; the same key words in English.
+  // CHANGED (english-conversion-rulebook/AC-16): the spec skill is English; the same key words in English.
   test('lesson #1081 english-conversion-rulebook/AC-16 the closing check of the skill spec requires that a ban names the exception with its AC id', () => {
     const spec = read('.claude/skills/spec/SKILL.md');
     const lines = spec.split('\n').filter((line) => line.startsWith('   - '));
     expect(hasLine(lines.join('\n'), ['#1081', 'exception', 'id of that AC'])).toBe(true);
   });
 
-  // GEWIJZIGD (english-conversion-rulebook/AC-14): the tester instruction is English; the same key words in English.
+  // CHANGED (english-conversion-rulebook/AC-14): the tester instruction is English; the same key words in English.
   test('lesson #1081 english-conversion-rulebook/AC-14 tester point 2 limits a ban to the object of the AC and lays absence assertions side by side', () => {
     // CHANGED (ticket 80): the rule stands in the skill `tdd`, which point 2 points to; without the lesson number, because the skill also goes to apps.
     expect(point(read('.claude/agents/tester.md'), 2)).toContain('.claude/skills/tdd/SKILL.md');
@@ -31,7 +31,7 @@ describe('lesson #1081: ACs that apply together over the same output', () => {
     ).toBe(true);
   });
 
-  // GEWIJZIGD (english-conversion-rulebook/AC-14): the reviewer instruction is English; the same key words in English.
+  // CHANGED (english-conversion-rulebook/AC-14): the reviewer instruction is English; the same key words in English.
   test('lesson #1081 english-conversion-rulebook/AC-14 reviewer point 3 checks the tests per AC and against each other', () => {
     const three = point(read('.claude/agents/reviewer.md'), 3);
     expect(hasLine(three, ['#1081', 'against each other', 'same data'])).toBe(true);

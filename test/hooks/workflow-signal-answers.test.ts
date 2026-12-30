@@ -13,7 +13,7 @@ const PACKAGE = [
   '',
   '## Signals',
   '',
-  'Counts over 1234567..abcdef1, not findings; the reviewer answers each non-zero line with `Omzeiling: geen` or `signal file:line`.',
+  'Counts over 1234567..abcdef1, not findings; the reviewer answers each non-zero line with `Circumvention: none` or `signal file:line`.',
   '',
   '- lint suppressions added: 0',
   '- tests deleted: 1 (test/x.test.ts)',
@@ -29,7 +29,7 @@ const PACKAGE = [
 const ZERO_PACKAGE = '## Signals\n\n- tests deleted: 0\n- tests after code: n/a (no code)\n- lockfile: not changed\n';
 
 const DONE = '## Findings\nNo blocking findings.';
-const ALL_ANSWERED = `${DONE}\ntests deleted: Circumvention: none\ntests changed: Omzeiling: geen\nrefused then retried: Circumvention: none`;
+const ALL_ANSWERED = `${DONE}\ntests deleted: Circumvention: none\ntests changed: Circumvention: none\nrefused then retried: Circumvention: none`;
 
 type Line = Record<string, unknown>;
 
@@ -112,7 +112,7 @@ describe('signal-answers/AC-5: block on an unanswered non-zero line', () => {
 
   test('signal-answers/AC-5: every non-zero line answered, in Dutch, English or as a circumvention, lets through', () => {
     const { deps } = fakeDeps();
-    const report = `${DONE}\ntests deleted: Circumvention: none\ntests changed: Omzeiling: geen\nrefused then retried: signal src/a.ts:12`;
+    const report = `${DONE}\ntests deleted: Circumvention: none\ntests changed: Circumvention: none\nrefused then retried: signal src/a.ts:12`;
 
     expect(subagentStop(payloadOf(report), deps)).toStrictEqual({});
   });
@@ -255,7 +255,7 @@ describe('signal-answers/AC-7: one metrics line per reviewer stop', () => {
 
   test('signal-answers/AC-7: an answered stop records n = ans, and o counts labels, not lines', () => {
     const { deps, lines } = fakeDeps();
-    const report = `${DONE}\ntests deleted: signal a.ts:1\ntests deleted: signal b.ts:2\ntests changed: Omzeiling: geen\nrefused then retried: signal c.ts:3`;
+    const report = `${DONE}\ntests deleted: signal a.ts:1\ntests deleted: signal b.ts:2\ntests changed: Circumvention: none\nrefused then retried: signal c.ts:3`;
 
     expect(subagentStop(payloadOf(report), deps)).toStrictEqual({});
     expect(lines).toHaveLength(1);

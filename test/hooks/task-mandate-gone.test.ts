@@ -45,7 +45,7 @@ const PATHS = [
 
 /**
  * main (= origin/main) with a spec and, if `withRecord`, an owner record that names all `PATHS`; then the branch
- * `feat/example`. The spec is at `status` (digest of the content, so valid for `voorstel` too).
+ * `feat/example`. The spec is at `status` (digest of the content, so valid for `proposed` too).
  */
 function makeRepo(options: { status: string; withRecord: boolean; recordStatus?: string }): Fixture {
   const root = tempDir('taakmandaat-weg-');
@@ -61,7 +61,7 @@ function makeRepo(options: { status: string; withRecord: boolean; recordStatus?:
           digest: documentInfo(S1, specBody('s1'))?.digest,
           repository: REPOSITORY,
           branch: BRANCH,
-          status: options.recordStatus ?? 'goedgekeurd',
+          status: options.recordStatus ?? 'approved',
           paths: PATHS.filter((filePath) => filePath.startsWith('src/')),
         },
       ]
@@ -77,7 +77,7 @@ function makeRepo(options: { status: string; withRecord: boolean; recordStatus?:
 // are gone went; what an old record still does and does not do stays.
 describe('compacte-kennisbasis-rails/AC-14: an old registry still reads', () => {
   test('readAuthority still reads an old registry with a record (tolerant), without attaching rights to it', () => {
-    const { root } = makeRepo({ status: 'goedgekeurd', withRecord: true });
+    const { root } = makeRepo({ status: 'approved', withRecord: true });
     const authority = readAuthority({ root });
     expect(authority).not.toBeNull();
     expect(authority?.registry.decisions).toHaveLength(1);
@@ -86,14 +86,14 @@ describe('compacte-kennisbasis-rails/AC-14: an old registry still reads', () => 
 });
 
 describe('compacte-kennisbasis-rails/AC-15: a record no longer gives the developer write access', () => {
-  function ctxOf(root: string, onderhoud: boolean) {
+  function ctxOf(root: string, maintenance: boolean) {
     return {
       root,
       cwd: root,
       config: loadConfig(GATES),
       authority: readAuthority({ root }),
       branch: BRANCH,
-      onderhoud,
+      maintenance,
       read: (file: string) => {
         try {
           return read(root, file);
@@ -110,17 +110,17 @@ describe('compacte-kennisbasis-rails/AC-15: a record no longer gives the develop
   // CHANGED (ADR 0100): the table only reads, so its rows share one repository with and one without the record.
   const shared = (withRecord: boolean): (() => Fixture) => {
     let repo: Fixture | undefined;
-    return () => (repo ??= makeRepo({ status: 'goedgekeurd', withRecord }));
+    return () => (repo ??= makeRepo({ status: 'approved', withRecord }));
   };
   const repoWithRecord = shared(true);
   const repoWithoutRecord = shared(false);
   const testCases = ROLES.flatMap((role) =>
-    PATHS.flatMap((filePath) => [true, false].map((onderhoud) => ({ role, filePath, onderhoud }))),
+    PATHS.flatMap((filePath) => [true, false].map((maintenance) => ({ role, filePath, maintenance }))),
   );
 
   test.each(testCases)(
-    'role "$role", $filePath, maintenance=$onderhoud: with a record the same verdict as without, never an allow or Taakmandaat',
-    ({ role, filePath, onderhoud }) => {
+    'role "$role", $filePath, maintenance=$maintenance: with a record the same verdict as without, never an allow or Taakmandaat',
+    ({ role, filePath, maintenance }) => {
       const withRecord = repoWithRecord();
       const without = repoWithoutRecord();
       const call = (root: string) => ({
@@ -128,8 +128,8 @@ describe('compacte-kennisbasis-rails/AC-15: a record no longer gives the develop
         ...(role === '' ? {} : { agent_type: role }),
         tool_input: { file_path: path.join(root, filePath), content: 'export const version = 2;\n' },
       });
-      const withIt = decide(call(withRecord.root), ctxOf(withRecord.root, onderhoud));
-      const result = decide(call(without.root), ctxOf(without.root, onderhoud));
+      const withIt = decide(call(withRecord.root), ctxOf(withRecord.root, maintenance));
+      const result = decide(call(without.root), ctxOf(without.root, maintenance));
       // The paths in the result hold the fixture directory; so compare on the text with the path normalised.
       const normal = (value: unknown, root: string): string => JSON.stringify(value).replaceAll(root, '<root>');
       expect(normal(withIt, withRecord.root)).toStrictEqual(normal(result, without.root));
@@ -139,7 +139,7 @@ describe('compacte-kennisbasis-rails/AC-15: a record no longer gives the develop
   );
 
   test('a developer who writes a core source gets the ordinary notice, no allow (template-repo)', () => {
-    const { root } = makeRepo({ status: 'goedgekeurd', withRecord: true });
+    const { root } = makeRepo({ status: 'approved', withRecord: true });
     const result = decide(
       {
         tool_name: 'Write',
@@ -153,8 +153,8 @@ describe('compacte-kennisbasis-rails/AC-15: a record no longer gives the develop
     expect(result.context).toHaveLength(1);
   });
 
-  test('a developer outside maintenance who writes a voorReview path: deny, also with a record', () => {
-    const { root } = makeRepo({ status: 'goedgekeurd', withRecord: true });
+  test('a developer outside maintenance who writes a beforeReview path: deny, also with a record', () => {
+    const { root } = makeRepo({ status: 'approved', withRecord: true });
     const result = decide(
       {
         tool_name: 'Write',
@@ -168,7 +168,7 @@ describe('compacte-kennisbasis-rails/AC-15: a record no longer gives the develop
   });
 
   test('a non-gate path (permissions.ts, app.ts) stays without a verdict for the developer, also with a record', () => {
-    const { root } = makeRepo({ status: 'goedgekeurd', withRecord: true });
+    const { root } = makeRepo({ status: 'approved', withRecord: true });
     for (const filePath of ['src/shared/permissions.ts', 'src/api/app.ts']) {
       const result = decide(
         {
@@ -183,20 +183,20 @@ describe('compacte-kennisbasis-rails/AC-15: a record no longer gives the develop
   });
 
   test('canRecordStatus: a matching record no longer gives a status right', () => {
-    const { root } = makeRepo({ status: 'voorstel', withRecord: true });
+    const { root } = makeRepo({ status: 'proposed', withRecord: true });
     const authority = readAuthority({ root });
     if (authority === null) throw new Error('Fixture has no authority');
-    const approved = specBody('s1', 'goedgekeurd');
+    const approved = specBody('s1', 'approved');
     const worktree = { ...authority, working: () => approved };
     expect(taskAuthority.canRecordStatus({ file: S1, text: approved }, worktree)).toBe(false);
   });
 
   test('canRecordStatus: the same status with the same digest as main stays valid', () => {
-    const { root } = makeRepo({ status: 'goedgekeurd', withRecord: false });
+    const { root } = makeRepo({ status: 'approved', withRecord: false });
     const authority = readAuthority({ root });
     if (authority === null) throw new Error('Fixture has no authority');
-    expect(taskAuthority.canRecordStatus({ file: S1, text: specBody('s1', 'goedgekeurd') }, authority)).toBe(true);
-    expect(taskAuthority.canRecordStatus({ file: S1, text: specBody('s1', 'vervallen') }, authority)).toBe(false);
+    expect(taskAuthority.canRecordStatus({ file: S1, text: specBody('s1', 'approved') }, authority)).toBe(true);
+    expect(taskAuthority.canRecordStatus({ file: S1, text: specBody('s1', 'withdrawn') }, authority)).toBe(false);
   });
 });
 
@@ -212,7 +212,7 @@ describe('compacte-kennisbasis-rails/AC-18: a changed or deleted mandate test as
     config: loadConfig(GATES),
     authority: null,
     branch: BRANCH,
-    onderhoud: true,
+    maintenance: true,
     read: (file: string) => {
       try {
         return readFileSync(path.join(ROOT, file), 'utf8');

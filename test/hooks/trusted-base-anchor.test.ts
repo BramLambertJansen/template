@@ -14,9 +14,9 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { deflateSync } from 'node:zlib';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
+import { z } from 'zod';
 import { readAuthority } from '../../rails/hooks/lib/authority-context.mjs';
 import { trustedRunner } from '../../rails/hooks/lib/runner-authority.mjs';
-import { OLD_GATES_TEXT } from '../rails/path-table-kit.ts';
 import { GIT_ENV } from '../support/git-env.ts';
 
 // ADR 0045 point 3 (condition for points 8 and 9): the hooks read their trusted base from the anchor (the SHA the stub loader
@@ -452,13 +452,15 @@ describe('A4: trustedRunner(root) with RAILS_ANCHOR', () => {
 
 // ---------- A5: the role gate script ----------
 
-// `voorReview` as a separate list exists only in the old form: the base is the gates.json of 30cc352 (padtabel-kit), which
-// the role gate still accepts (ADR 0079, spec padtabel AC-11).
-const realConfig = (): Record<string, unknown> => {
-  const parsed: unknown = JSON.parse(OLD_GATES_TEXT);
-  return typeof parsed === 'object' && parsed !== null ? { ...parsed } : {};
+const GATES = z.looseObject({ paths: z.record(z.string(), z.unknown()) });
+/** The gates.json of this repository with these of the two rows on `beforeReview`; the other is only a gate path. */
+const BEFORE = (beforeReview: string[]) => {
+  const config = GATES.parse(JSON.parse(readFileSync(path.join(process.cwd(), '.claude/gates.json'), 'utf8')));
+  const paths: Record<string, unknown> = { ...config.paths };
+  for (const glob of ['AGENTS.md', 'scripts/**'])
+    paths[glob] = { write: beforeReview.includes(glob) ? 'beforeReview' : 'gate' };
+  return JSON.stringify({ ...config, paths }, null, 2);
 };
-const BEFORE = (voorReview: string[]) => JSON.stringify({ ...realConfig(), voorReview }, null, 2);
 
 interface Setup {
   /** gates.json on origin/main (the local, redirectable ref) */
@@ -504,7 +506,7 @@ function runRoleGate(dir: string, env: Record<string, string>) {
 const asks = (stdout: string) => stdout.includes('"permissionDecision":"ask"');
 
 describe('A5: role gate script with RAILS_ANCHOR: configuration from the anchor, never from the worktree', () => {
-  test('A5: gates.json of the anchor decides voorReview: scripts/** in the anchor but not in origin/main or worktree: ask', () => {
+  test('A5: gates.json of the anchor decides beforeReview: scripts/** in the anchor but not in origin/main or worktree: ask', () => {
     const { dir, anchor } = scriptRepo({
       origin: BEFORE(['AGENTS.md']),
       anchor: BEFORE(['scripts/**']),

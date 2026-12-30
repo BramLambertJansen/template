@@ -3,7 +3,7 @@
 # env file (default .env.local), unless it is exported; the value never goes into src/ (framework §6).
 # scripts/db/migrate.mjs refuses a database that is not local or test and then starts dbmate itself (spec
 # production-database-guard): only up, migrate and status reach another one, after a person confirms.
-# Usage: scripts/db-migrate.sh [env-bestand] [dbmate-commando, standaard: up]
+# Usage: scripts/db-migrate.sh [env file] [dbmate command, default: up]
 set -euo pipefail
 cd "$(dirname "$0")/.."
 

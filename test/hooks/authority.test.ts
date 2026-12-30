@@ -9,12 +9,12 @@ const TEMPLATE = 'BramLambertJansen/template';
 const BRANCH = 'feat/framework-task';
 const SOURCE = 'src/core/web/ui/example.tsx';
 const SHA = 'a'.repeat(40);
-const PROPOSED = '---\nstatus: voorstel\nnamespace: framework-task\n---\n\n# Task\n\nExact scope.\n';
-const APPROVED = PROPOSED.replace('status: voorstel', 'status: goedgekeurd');
-const BUILT = PROPOSED.replace('status: voorstel', `status: gebouwd # #42; gevalideerd: ${SHA}`);
-const ADR_PROPOSED = '# 0027 — Task\n\nStatus: voorgesteld — 2026-10-13.\n\n## Besluit\n\nExact content.\n';
-const ADR_ACCEPTED = ADR_PROPOSED.replace('Status: voorgesteld', 'Status: geaccepteerd');
-const SPEC_CANONICAL = PROPOSED.replace('status: voorstel\n', '');
+const PROPOSED = '---\nstatus: proposed\nnamespace: framework-task\n---\n\n# Task\n\nExact scope.\n';
+const APPROVED = PROPOSED.replace('status: proposed', 'status: approved');
+const BUILT = PROPOSED.replace('status: proposed', `status: built # #42; validated: ${SHA}`);
+const ADR_PROPOSED = '# 0027 — Task\n\nStatus: proposed — 2026-10-13.\n\n## Besluit\n\nExact content.\n';
+const ADR_ACCEPTED = ADR_PROPOSED.replace('Status: proposed', 'Status: accepted');
+const SPEC_CANONICAL = PROPOSED.replace('status: proposed\n', '');
 const DIGEST = createHash('sha256').update(SPEC_CANONICAL).digest('hex');
 
 interface Decision {
@@ -47,7 +47,7 @@ function decision(overrides: Partial<Decision> = {}): Decision {
     digest: DIGEST,
     repository: TEMPLATE,
     branch: BRANCH,
-    status: 'goedgekeurd',
+    status: 'approved',
     paths: [SOURCE],
     ...overrides,
   };
@@ -73,9 +73,9 @@ describe('documentInfo: separate content and derived status', () => {
   test('the digest removes exactly the status line and normalizes CRLF', () => {
     const proposed = documentInfo(SPEC, PROPOSED);
 
-    expect(proposed).toStrictEqual({ kind: 'spec', status: 'voorstel', canonical: SPEC_CANONICAL, digest: DIGEST });
+    expect(proposed).toStrictEqual({ kind: 'spec', status: 'proposed', canonical: SPEC_CANONICAL, digest: DIGEST });
     expect(documentInfo(SPEC, APPROVED)?.digest).toBe(DIGEST);
-    expect(documentInfo(SPEC, BUILT)?.digest).toBe(DIGEST);
+    expect(documentInfo(SPEC, PROPOSED.replace('status: proposed', 'status: approved # #42'))?.digest).toBe(DIGEST);
     expect(documentInfo(SPEC, PROPOSED.replaceAll('\n', '\r\n'))?.canonical).toBe(SPEC_CANONICAL);
   });
 
@@ -91,18 +91,12 @@ describe('documentInfo: separate content and derived status', () => {
     expect(info?.digest).not.toBe(DIGEST);
   });
 
-  // CHANGED (gebouwd-zonder-nummer/AC-17, ADR 0104): an old `status: gebouwd` reads as `goedgekeurd`.
-  test.each([
-    ['voorstel', 'voorstel'],
-    ['goedgekeurd', 'goedgekeurd'],
-    ['gebouwd', 'goedgekeurd'],
-    ['vervallen', 'vervallen'],
-  ])('spec status %s is valid', (status, parsed) => {
-    expect(documentInfo(SPEC, PROPOSED.replace('status: voorstel', `status: ${status}`))?.status).toBe(parsed);
+  test.each(['proposed', 'approved', 'withdrawn'])('spec status %s is valid', (status) => {
+    expect(documentInfo(SPEC, PROPOSED.replace('status: proposed', `status: ${status}`))?.status).toBe(status);
   });
 
-  test.each(['voorgesteld', 'geaccepteerd', 'vervangen door 0028', 'vervallen'])('ADR status %s is valid', (status) => {
-    expect(documentInfo(ADR, ADR_PROPOSED.replace('Status: voorgesteld', `Status: ${status}`))?.status).toBe(status);
+  test.each(['proposed', 'accepted', 'superseded by 0028', 'withdrawn'])('ADR status %s is valid', (status) => {
+    expect(documentInfo(ADR, ADR_PROPOSED.replace('Status: proposed', `Status: ${status}`))?.status).toBe(status);
   });
 
   test('an ADR status does not change the content digest', () => {
@@ -115,22 +109,22 @@ describe('documentInfo: separate content and derived status', () => {
 
   test.each([
     { name: 'wrong file', file: 'README.md', text: APPROVED },
-    { name: 'spec without frontmatter', file: SPEC, text: 'status: goedgekeurd\n\n# Task\n' },
-    { name: 'unclosed frontmatter', file: SPEC, text: '---\nstatus: goedgekeurd\n# Task\n' },
-    { name: 'status only in body', file: SPEC, text: '---\nnamespace: taak\n---\nstatus: goedgekeurd\n' },
-    { name: 'duplicate spec status', file: SPEC, text: APPROVED.replace('namespace:', 'status: voorstel\nnamespace:') },
-    { name: 'extra spec status in body', file: SPEC, text: `${APPROVED}\nstatus: voorstel\n` },
-    { name: 'ADR status in spec', file: SPEC, text: PROPOSED.replace('status: voorstel', 'status: geaccepteerd') },
+    { name: 'spec without frontmatter', file: SPEC, text: 'status: approved\n\n# Task\n' },
+    { name: 'unclosed frontmatter', file: SPEC, text: '---\nstatus: approved\n# Task\n' },
+    { name: 'status only in body', file: SPEC, text: '---\nnamespace: taak\n---\nstatus: approved\n' },
+    { name: 'duplicate spec status', file: SPEC, text: APPROVED.replace('namespace:', 'status: proposed\nnamespace:') },
+    { name: 'extra spec status in body', file: SPEC, text: `${APPROVED}\nstatus: proposed\n` },
+    { name: 'ADR status in spec', file: SPEC, text: PROPOSED.replace('status: proposed', 'status: geaccepteerd') },
     {
       name: 'unknown spec status',
       file: SPEC,
-      text: PROPOSED.replace('status: voorstel', 'status: goedgekeurd-extra'),
+      text: PROPOSED.replace('status: proposed', 'status: approved-extra'),
     },
     { name: 'invalid frontmatter line', file: SPEC, text: PROPOSED.replace('namespace:', 'namespace') },
-    { name: 'ADR gebouwd', file: ADR, text: ADR_PROPOSED.replace('Status: voorgesteld', 'Status: gebouwd') },
-    { name: 'duplicate ADR status', file: ADR, text: `${ADR_PROPOSED}\nStatus: geaccepteerd\n` },
-    { name: 'ADR status under decision', file: ADR, text: '# 0027 — Task\n\n## Besluit\n\nStatus: geaccepteerd\n' },
-    { name: 'too short replacement number', file: ADR, text: ADR_PROPOSED.replace('voorgesteld', 'vervangen door 28') },
+    { name: 'ADR gebouwd', file: ADR, text: ADR_PROPOSED.replace('Status: proposed', 'Status: gebouwd') },
+    { name: 'duplicate ADR status', file: ADR, text: `${ADR_PROPOSED}\nStatus: accepted\n` },
+    { name: 'ADR status under decision', file: ADR, text: '# 0027 — Task\n\n## Besluit\n\nStatus: accepted\n' },
+    { name: 'too short replacement number', file: ADR, text: ADR_PROPOSED.replace('proposed', 'vervangen door 28') },
   ])('$name gives no document evidence', ({ file, text }) => {
     expect(documentInfo(file, text)).toBeNull();
   });
@@ -190,10 +184,10 @@ describe('readRegistry: strict owner decisions', () => {
     { name: 'repository without owner', value: decision({ repository: 'template' }) },
     { name: 'repository as a URL', value: decision({ repository: 'https://github.com/owner/template' }) },
     { name: 'repository with an extra segment', value: decision({ repository: 'owner/template/extra' }) },
-    { name: 'gebouwd as permission', value: decision({ status: 'gebouwd' }) },
-    { name: 'unknown status', value: decision({ status: 'approved' }) },
-    { name: 'ADR status for spec', value: decision({ status: 'geaccepteerd' }) },
-    { name: 'spec status for ADR', value: decision({ file: ADR, status: 'goedgekeurd' }) },
+    { name: 'gebouwd as permission', value: decision({ status: 'built' }) },
+    { name: 'unknown status', value: decision({ status: 'xyzzy' }) },
+    { name: 'ADR status for spec', value: decision({ status: 'accepted' }) },
+    { name: 'spec status for ADR', value: decision({ file: ADR, status: 'approved' }) },
     { name: 'wrong doc directory', value: decision({ file: 'docs/framework-task.md' }) },
     { name: 'nested spec', value: decision({ file: 'docs/specs/nested/task.md' }) },
     { name: 'non-kebab spec', value: decision({ file: 'docs/specs/FrameworkTask.md' }) },
@@ -227,9 +221,7 @@ describe('canRecordStatus: only bookkeeping proven by content', () => {
   test('a registry decision gives no status right any more, not even for its target status', () => {
     expect(canRecordStatus({ file: SPEC, text: APPROVED }, authority())).toBe(false);
     expect(canRecordStatus({ file: SPEC, text: PROPOSED }, authority())).toBe(false);
-    expect(canRecordStatus({ file: SPEC, text: APPROVED.replace('goedgekeurd', 'vervallen') }, authority())).toBe(
-      false,
-    );
+    expect(canRecordStatus({ file: SPEC, text: APPROVED.replace('approved', 'withdrawn') }, authority())).toBe(false);
   });
 
   // CHANGED (AC-15, review): the base is now TRUE (main has the same status and digest, no record); each row changes
@@ -245,7 +237,7 @@ describe('canRecordStatus: only bookkeeping proven by content', () => {
     { name: 'no trusted spec', change: { trusted: () => null } },
     { name: 'unsafe document location', change: { safe: () => false } },
     { name: 'main has voorstel', change: { trusted: () => PROPOSED } },
-    { name: 'main has another status', change: { trusted: () => APPROVED.replace('goedgekeurd', 'vervallen') } },
+    { name: 'main has another status', change: { trusted: () => APPROVED.replace('approved', 'withdrawn') } },
     {
       name: 'main has other content',
       change: { trusted: () => APPROVED.replace('Exact scope.', 'More scope.') },
@@ -255,7 +247,7 @@ describe('canRecordStatus: only bookkeeping proven by content', () => {
   });
 
   test('a target status or content other than main grants no status right', () => {
-    expect(canRecordStatus({ file: SPEC, text: APPROVED.replace('goedgekeurd', 'vervallen') }, valid())).toBe(false);
+    expect(canRecordStatus({ file: SPEC, text: APPROVED.replace('approved', 'withdrawn') }, valid())).toBe(false);
     expect(canRecordStatus({ file: SPEC, text: APPROVED.replace('Exact scope.', 'More scope.') }, valid())).toBe(false);
   });
 
@@ -268,7 +260,7 @@ describe('canRecordStatus: only bookkeeping proven by content', () => {
   test.each([
     APPROVED.replace('Exact scope.', 'More scope.'),
     APPROVED.replace('namespace: framework-task', 'namespace: vervalst'),
-    `${APPROVED}\nstatus: goedgekeurd\n`,
+    `${APPROVED}\nstatus: approved\n`,
   ])('a body change or duplicate status is refused', (text) => {
     expect(canRecordStatus({ file: SPEC, text }, authority())).toBe(false);
   });
@@ -299,20 +291,20 @@ describe('canRecordStatus: only bookkeeping proven by content', () => {
   // AC-15: a record grants nothing any more; a matching ADR decision does not grant the right to accept either.
   test('ADR acceptance is no longer derived from a matching registry decision', () => {
     const digest = createHash('sha256')
-      .update(ADR_PROPOSED.replace('Status: voorgesteld — 2026-10-13.\n', ''))
+      .update(ADR_PROPOSED.replace('Status: proposed — 2026-10-13.\n', ''))
       .digest('hex');
     const accepted = authority({
       trusted: (file) => (file === ADR ? ADR_PROPOSED : null),
       working: (file) => (file === ADR ? ADR_ACCEPTED : null),
-      registry: registry([decision({ file: ADR, digest, status: 'geaccepteerd', paths: [] })]),
+      registry: registry([decision({ file: ADR, digest, status: 'accepted', paths: [] })]),
     });
 
     expect(canRecordStatus({ file: ADR, text: ADR_ACCEPTED }, accepted)).toBe(false);
     expect(canRecordStatus({ file: ADR, text: ADR_ACCEPTED }, { ...accepted, registry: registry([]) })).toBe(false);
   });
 
-  // CHANGED (gebouwd-zonder-nummer/AC-20, ADR 0104): a new `gebouwd` line is never recorded; when the same literal line
-  // is already in the trusted base, the bookkeeping changes nothing about `gebouwd`.
+  // CHANGED (gebouwd-zonder-nummer/AC-20, ADR 0104): a new `built` line is never recorded; when the same literal line
+  // is already in the trusted base, the bookkeeping changes nothing about `built`.
   test.each([
     [PROPOSED, false],
     [APPROVED, false],

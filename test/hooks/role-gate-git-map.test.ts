@@ -51,7 +51,7 @@ describe('writing in .git is forbidden for every role', () => {
   );
 
   test('with maintenance mode on the deny stays', () => {
-    const decision = decide(write(`${ROOT}/.git/config`), { ...base, onderhoud: true });
+    const decision = decide(write(`${ROOT}/.git/config`), { ...base, maintenance: true });
 
     expect(decision.deny.join('\n')).toMatch(/\.git is forbidden/);
   });
@@ -63,16 +63,16 @@ describe('template versus app: .claude/settings.local.json', () => {
   const local = (agent?: string) => write(`${ROOT}/.claude/settings.local.json`, agent);
 
   test('in an app (mode off) the role gate asks the main session', () => {
-    expect(decide(local(), { ...base, onderhoud: false }).ask).not.toStrictEqual([]);
+    expect(decide(local(), { ...base, maintenance: false }).ask).not.toStrictEqual([]);
   });
 
   test('in an app (mode off) the role gate refuses the developer', () => {
-    expect(decide(local('developer'), { ...base, onderhoud: false }).deny).not.toStrictEqual([]);
+    expect(decide(local('developer'), { ...base, maintenance: false }).deny).not.toStrictEqual([]);
   });
 
   test('in the template (mode on) the role gate gives the main session and the developer only a notice', () => {
     for (const agent of [undefined, 'developer']) {
-      const decision = decide(local(agent), { ...base, onderhoud: true });
+      const decision = decide(local(agent), { ...base, maintenance: true });
 
       expect([decision.ask, decision.deny]).toStrictEqual([[], []]);
     }
@@ -98,14 +98,16 @@ describe('writing in .git via Bash is forbidden for every role', () => {
     'rm -f .git/refs/remotes/origin/main',
   ])('%s gives a deny', (command) => {
     for (const agent of [undefined, 'developer']) {
-      expect(decide(bash(command, agent), { ...base, onderhoud: true }).deny.join('\n')).toMatch(/\.git is forbidden/);
+      expect(decide(bash(command, agent), { ...base, maintenance: true }).deny.join('\n')).toMatch(
+        /\.git is forbidden/,
+      );
     }
   });
 
   test.each(['echo x >> .gitignore', 'cp a.txt .github/x.txt', 'ls .git', 'git status'])(
     '%s gives no .git deny',
     (command) => {
-      expect(decide(bash(command), { ...base, onderhoud: true }).deny.join('\n')).not.toMatch(/\.git is forbidden/);
+      expect(decide(bash(command), { ...base, maintenance: true }).deny.join('\n')).not.toMatch(/\.git is forbidden/);
     },
   );
 });

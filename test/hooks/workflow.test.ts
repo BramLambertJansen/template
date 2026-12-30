@@ -219,7 +219,7 @@ describe('subagent-stop', () => {
     ).toContain('## Findings');
     expect(
       subagentStop(
-        { agent_type: 'reviewer', last_assistant_message: '## Bevindingen\nGeen blokkerende bevindingen.' },
+        { agent_type: 'reviewer', last_assistant_message: '## Findings\nGeen blokkerende bevindingen.' },
         deps,
       ),
     ).toStrictEqual({});
@@ -247,7 +247,7 @@ test('rolhek-vooraf/AC-6: session-start on main: names the start form for a new 
   const text = sessionStart(deps).stdout ?? '';
 
   expect(text).toContain('Branch: main');
-  expect(text).toContain('git fetch origin main && git switch --no-track -c <naam> origin/main');
+  expect(text).toContain('git fetch origin main && git switch --no-track -c <name> origin/main');
   expect(text).not.toContain('EnterWorktree');
 });
 

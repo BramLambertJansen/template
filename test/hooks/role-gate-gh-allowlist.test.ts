@@ -338,7 +338,7 @@ describe('substitutions-and-word-boundary', () => {
   );
 
   // Decision: the exception for commit messages is dropped (a self-repeating message let a real merge drop out of the
-  // text). Accepted false alarm; the fix is `git commit -F <bestand>`.
+  // text). Accepted false alarm; the fix is `git commit -F <file>`.
   test.each([
     'git commit -m "fix(rolhek): block graphql merge mutations"',
     'git commit --message "merge conflict via gh solved"',
@@ -363,7 +363,7 @@ describe('round-5', () => {
     expect(run(command).deny.length).toBeGreaterThan(0);
   });
 
-  // No commit message exception any more: accepted false alarm, the fix is `git commit -F <bestand>`.
+  // No commit message exception any more: accepted false alarm, the fix is `git commit -F <file>`.
   test.each(['git commit -m "fix: graphql merge note"', 'git commit -am "merge gh notes"'])(
     'main session: commit message with merge/gh/graphql is refused: %s',
     (command) => {
@@ -1359,8 +1359,8 @@ describe('rolhek-vooraf/AC-4: a quoted heredoc is no substitution', () => {
 
 // codeql-bewaking/AC-1, AC-2, AC-3: subagentTokens tests a broad "github" substring plus a token form (no host
 // parsing). codeql-bewaking/AC-4 and AC-5 have no behaviour test of their own: AC-4 (gitDir without statSync) is
-// covered by the existing tests in test/hooks/metrics.test.ts ("zonder METING_DIR, gewone repo", "branch uit .git/HEAD",
-// "zonder METING_DIR, worktree met gitdir en commondir"); review and CodeQL check that there is no statSync any more
+// covered by the existing tests in test/hooks/metrics.test.ts ("zonder METRICS_DIR, gewone repo", "branch uit .git/HEAD",
+// "zonder METRICS_DIR, worktree met gitdir en commondir"); review and CodeQL check that there is no statSync any more
 // and the CodeQL result (AC-5).
 describe('codeql-bewaking: broad github match in subagentTokens', () => {
   const MESSAGE =

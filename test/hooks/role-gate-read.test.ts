@@ -84,15 +84,15 @@ describe('rolhek-lezen/AC-1: the read list of the reviewer', () => {
     'pnpm reading-path --json',
     'pnpm reading-path --ref origin/main',
     'pnpm reading-path --json --ref origin/main',
-    // pnpm metrics: flags --json --pr-tabel --trend --help, with value --branch --sessie (--schaduw is gone: spec schaduwmodus-weg)
+    // pnpm metrics: flags --json --pr-table --trend --help, with value --branch --session (--schaduw is gone: spec schaduwmodus-weg)
     'pnpm metrics',
     'pnpm metrics --json',
-    'pnpm metrics --pr-tabel',
+    'pnpm metrics --pr-table',
     'pnpm metrics --trend',
     'pnpm metrics --help',
     'pnpm metrics --branch feat/x',
-    'pnpm metrics --sessie abc-123',
-    'pnpm metrics --json --branch claude/rolhek-lezen --sessie s_01:x',
+    'pnpm metrics --session abc-123',
+    'pnpm metrics --json --branch claude/rolhek-lezen --session s_01:x',
   ])('allowed: %s', (command) => {
     expect(verdict(command, REVIEWER)).toBe('allow');
   });
@@ -109,34 +109,8 @@ describe('rolhek-lezen/AC-1: the read list of the reviewer', () => {
     expect(verdict('pnpm metrics --json', REVIEWER)).toBe('allow');
   });
 
-  test('english-conversion-tools/AC-8: the reviewer may run pnpm check:language as a read form', () => {
+  test('the reviewer may run pnpm check:language as a read form', () => {
     expect(verdict('pnpm check:language', REVIEWER)).toBe('allow');
-  });
-
-  test('english-conversion-tools/AC-14: the reviewer may run pnpm check:invariance with a range and its flags as a read form', () => {
-    for (const command of [
-      'pnpm check:invariance origin/main..HEAD',
-      'pnpm check:invariance origin/main..HEAD --require-trailer',
-      'pnpm check:invariance origin/main..HEAD --one-kind',
-    ])
-      expect(verdict(command, REVIEWER), command).toBe('allow');
-  });
-
-  test('english-conversion-identifiers/AC-43: the reviewer may run pnpm check:invariance with --names', () => {
-    for (const command of [
-      'pnpm check:invariance origin/main..HEAD --names',
-      'pnpm check:invariance origin/main..HEAD --require-trailer --one-kind --names',
-    ])
-      expect(verdict(command, REVIEWER), command).toBe('allow');
-  });
-
-  test('english-conversion-tools/AC-14: the reviewer may not run pnpm check:invariance with a second range, --output or --', () => {
-    for (const command of [
-      'pnpm check:invariance a..b c..d',
-      'pnpm check:invariance origin/main..HEAD --output x',
-      'pnpm check:invariance origin/main..HEAD -- x',
-    ])
-      expect(verdict(command, REVIEWER), command).toBe('deny');
   });
 
   // Every case has a base from the table above that passes without the deviation.
@@ -213,13 +187,13 @@ describe('rolhek-lezen/AC-1: the read list of the reviewer', () => {
     { name: 'git option before ls-files', command: 'git -C /tmp ls-files', base: 'git ls-files' },
     // values with characters with which the shell of pnpm can run something
     { name: 'value with $', command: "pnpm metrics --branch '$(touch x)'", base: 'pnpm metrics --branch x' },
-    { name: 'value with backtick', command: "pnpm metrics --sessie '`id`'", base: 'pnpm metrics --sessie x' },
+    { name: 'value with backtick', command: "pnpm metrics --session '`id`'", base: 'pnpm metrics --session x' },
     { name: 'value with ;', command: "pnpm metrics --branch 'a;touch x'", base: 'pnpm metrics --branch x' },
     { name: 'value with space', command: "pnpm reading-path --ref 'a b'", base: 'pnpm reading-path --ref x' },
     {
       name: 'value with single quote',
-      command: `pnpm metrics --sessie "a'b"`,
-      base: 'pnpm metrics --sessie x',
+      command: `pnpm metrics --session "a'b"`,
+      base: 'pnpm metrics --session x',
     },
     { name: 'value with double quote', command: `pnpm reading-path --ref 'a"b'`, base: 'pnpm reading-path --ref x' },
     { name: 'gh value with space', command: "gh issue list --label 'a b'", base: 'gh issue list --label x' },
@@ -353,7 +327,7 @@ describe('rolhek-lezen/AC-3: refusal message and unchanged read commands', () =>
     { command: 'pnpm reading-path --write', options: ['--json', '--ref'] },
     {
       command: 'pnpm metrics --write',
-      options: ['--json', '--pr-tabel', '--trend', '--help', '--branch', '--sessie'], // CHANGED: no --schaduw (spec schaduwmodus-weg)
+      options: ['--json', '--pr-table', '--trend', '--help', '--branch', '--session'], // CHANGED: no --schaduw (spec schaduwmodus-weg)
     },
   ])('$command: the refusal names the allowed options', ({ command, options }) => {
     const message = run(command, REVIEWER).deny.join('\n');
@@ -389,7 +363,7 @@ describe('rolhek-lezen/AC-4: no variable before a command of the reviewer', () =
     'pnpm metrics --json',
     'node scripts/kit/facts.mjs fase',
   ];
-  const VARIABLES = ['METING_GH=/tmp/x', 'GIT_EXTERNAL_DIFF=/tmp/x', 'NODE_OPTIONS=--require=/tmp/x.js'];
+  const VARIABLES = ['METRICS_GH=/tmp/x', 'GIT_EXTERNAL_DIFF=/tmp/x', 'NODE_OPTIONS=--require=/tmp/x.js'];
   const CASES = BASE.flatMap((base) =>
     VARIABLES.flatMap((variable) => [
       { base, command: `${variable} ${base}` },
@@ -628,37 +602,37 @@ describe('rolhek-lezen/AC-10: the refusal points to a route that works', () => {
   const REFUSED = ['git blame x', 'cat x'];
   const COMMAND = /^reviewer: read only \(`([^`]*)` is not allowed; framework §8\)/;
 
-  // The template is the real refusal text with only the refused command replaced by `<commando>`.
+  // The template is the real refusal text with only the refused command replaced by `<command>`.
   const template = (command: string) => {
     const text = run(command, REVIEWER).deny[0] ?? '';
     const found = COMMAND.exec(text)?.[1];
-    return found === undefined ? text : text.replace(`\`${found}\``, '`<commando>`');
+    return found === undefined ? text : text.replace(`\`${found}\``, '`<command>`');
   };
   const terms = (text: string) =>
     [...text.matchAll(/`([^`]+)`/g)]
       .map((m) => m[1] ?? '')
-      .filter((term) => term.includes('<tekst>') || term.includes('<glob>'));
+      .filter((term) => term.includes('<text>') || term.includes('<glob>'));
 
   test('the refusal text of git blame and cat is one template with placeholders', () => {
     const first = template('git blame x');
     for (const command of REFUSED) expect(template(command)).toBe(first);
-    for (const placeholder of ['<commando>', '<tekst>', '<glob>']) expect(first).toContain(placeholder);
+    for (const placeholder of ['<command>', '<text>', '<glob>']) expect(first).toContain(placeholder);
     expect(first).toContain('use the Grep tool');
   });
 
-  test('every term with <tekst> or <glob>, filled in with 7 dagen and *.md, gives allow for the reviewer', () => {
+  test('every term with <text> or <glob>, filled in with 7 dagen and *.md, gives allow for the reviewer', () => {
     const list = terms(template('git blame x'));
     expect(list.length).toBeGreaterThanOrEqual(3);
     for (const term of list) {
-      expect(term).not.toContain('<commando>');
-      const command = term.replaceAll('<tekst>', '7 dagen').replaceAll('<glob>', '*.md');
+      expect(term).not.toContain('<command>');
+      const command = term.replaceAll('<text>', '7 dagen').replaceAll('<glob>', '*.md');
       expect(verdict(command, REVIEWER), command).toBe('allow');
     }
   });
 });
 
 // docs/template/specs/rolhek-lezen.md AC-11 to AC-20 (ADR 0099): the read list of the reviewer (and so of every unknown
-// subagent) gets wider, writing stays closed. `ctx.followed(paden)` (AC-11) and `ctx.worktrees()` (AC-15) come from the
+// subagent) gets wider, writing stays closed. `ctx.followed(paths)` (AC-11) and `ctx.worktrees()` (AC-15) come from the
 // hook entry; here they are stubs that count their calls. Assumption about the shape (the spec does not name it):
 // `followed` gives a Set with the passed paths that count as a tracked regular file; `worktrees` gives the roots as a
 // list.
@@ -671,9 +645,9 @@ function readContext(worktrees?: () => string[]) {
   const counter = { worktrees: 0 };
   const context = {
     ...ctx,
-    followed: (paden: readonly string[]) => {
-      followedCalls.push([...paden]);
-      return new Set(paden.filter((path) => FOLLOWED.includes(relative(path))));
+    followed: (paths: readonly string[]) => {
+      followedCalls.push([...paths]);
+      return new Set(paths.filter((path) => FOLLOWED.includes(relative(path))));
     },
     ...(worktrees === undefined
       ? {}
@@ -803,7 +777,7 @@ describe('rolhek-lezen/AC-11: wc, head, tail, sed and ls for the reviewer', () =
     // a path that git does not track, or that is a glob or an expanded word
     { command: 'head -n 5 .env', base: 'head -n 5 docs/framework.md' },
     { command: 'wc -l .env.local', base: 'wc -l docs/framework.md' },
-    { command: 'head -n 5 docs/onbekend.md', base: 'head -n 5 docs/framework.md' },
+    { command: 'head -n 5 docs/unknown.md', base: 'head -n 5 docs/framework.md' },
     { command: 'head -n 5 /etc/passwd', base: 'head -n 5 docs/framework.md' },
     { command: 'head -n 5 ~/.ssh/id_rsa', base: 'head -n 5 docs/framework.md' },
     { command: 'head -n 5 ../x', base: 'head -n 5 docs/framework.md' },
@@ -825,11 +799,11 @@ describe('rolhek-lezen/AC-11: wc, head, tail, sed and ls for the reviewer', () =
     const read = readContext();
     expect(verdictRead('wc -l docs/framework.md && head -n 5 docs/a.md', REVIEWER, read)).toBe('allow');
     expect(read.followedCalls).toHaveLength(1);
-    const paden = (read.followedCalls[0] ?? []).map(relative);
-    expect(paden).toContain('docs/framework.md');
-    expect(paden).toContain('docs/a.md');
-    expect(paden).not.toContain('-l');
-    expect(paden).not.toContain('-n');
+    const paths = (read.followedCalls[0] ?? []).map(relative);
+    expect(paths).toContain('docs/framework.md');
+    expect(paths).toContain('docs/a.md');
+    expect(paths).not.toContain('-l');
+    expect(paths).not.toContain('-n');
   });
 
   test('rolhek-lezen/AC-11: without ctx.followed no path counts as tracked (fails closed)', () => {
@@ -839,7 +813,7 @@ describe('rolhek-lezen/AC-11: wc, head, tail, sed and ls for the reviewer', () =
 });
 
 // The entry: `roleGateContext` builds the ctx of `rails/hooks/role-gate.mjs`. `followed` reads the index with one
-// `git --literal-pathspecs ls-files -s -- <paden>`, after the realpath of each path.
+// `git --literal-pathspecs ls-files -s -- <paths>`, after the realpath of each path.
 describe('rolhek-lezen/AC-11: the hook entry reports only tracked regular files (ctx.followed)', () => {
   const dirs: string[] = [];
 
@@ -880,12 +854,12 @@ describe('rolhek-lezen/AC-11: the hook entry reports only tracked regular files 
     return dir;
   }
 
-  const followedOf = (dir: string) => (paden: readonly string[]) => {
+  const followedOf = (dir: string) => (paths: readonly string[]) => {
     const context = roleGateContext(dir, dir);
     const fn: unknown = Reflect.get(context, 'followed');
     expect(typeof fn, 'roleGateContext provides ctx.followed').toBe('function');
     if (typeof fn !== 'function') return null;
-    const result: unknown = Reflect.apply(fn, context, [paden]);
+    const result: unknown = Reflect.apply(fn, context, [paths]);
     return result;
   };
 
@@ -919,9 +893,9 @@ describe('rolhek-lezen/AC-11: the hook entry reports only tracked regular files 
   });
 
   test('rolhek-lezen/AC-11: entry, one call with several paths reports exactly the tracked regular files', () => {
-    const paden = ['docs/framework.md', '-dash.md', '.env', 'ssh-link', 'env-link', 'mapl/f.md', 'docs'];
-    const result = followedOf(followedRepo())(paden);
-    expect(paden.filter((path) => counts(result, path) === 'counts')).toStrictEqual(['docs/framework.md', '-dash.md']);
+    const paths = ['docs/framework.md', '-dash.md', '.env', 'ssh-link', 'env-link', 'mapl/f.md', 'docs'];
+    const result = followedOf(followedRepo())(paths);
+    expect(paths.filter((path) => counts(result, path) === 'counts')).toStrictEqual(['docs/framework.md', '-dash.md']);
   });
 
   test('rolhek-lezen/AC-11: entry, if the git call fails no path counts as tracked', () => {

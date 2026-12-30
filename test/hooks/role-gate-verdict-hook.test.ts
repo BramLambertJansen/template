@@ -37,7 +37,7 @@ const REFUSED = [
   'node .claude/hooks/workflow.mjs subagent-stop',
   `bash -c "${START}"`,
   'S=subagent-stop; node rails/hooks/workflow.mjs $S',
-  'node rails/hooks/werkstr*.mjs subagent-stop',
+  'node rails/hooks/workfl*.mjs subagent-stop',
 ];
 
 describe('reviewer-verdict/AC-11: the role gate refuses starting the stop hook', () => {

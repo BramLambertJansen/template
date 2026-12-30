@@ -12,7 +12,7 @@ import { DEEP, hereBody, OPERATORS, PLAIN_DELIMITER, QUOTED, readExactly, SEPARA
  * @typedef {{ words: string[], redirects: string[], expanded?: string[], patterns?: string[], raws?: string[], clean?: boolean,
  *   inputs?: string[], copies?: string[], separator?: string, here?: HereText[], group?: HereText[] }} Command
  * `here`: the here-strings and the bodies of the here-documents of the segment; `group`: those behind the groups around it.
- * `redirects`: output targets (`>`, `>>`, `>|`, `&>`, `&>>`, `>&<bestand>`, `<>`, also with an fd number).
+ * `redirects`: output targets (`>`, `>>`, `>|`, `&>`, `&>>`, `>&<file>`, `<>`, also with an fd number).
  * `inputs`: input targets (`<`, `<<<`, `<&`, and the delimiter of a heredoc after `<<`); spec rolhek-lezen/AC-12.
  * `copies`: copies of a descriptor (`2>&1`, `>&-`); they write no file.
  * `separator`: the operator after the segment (`;`, `&&`, `||`, `|`, `|&`, `&`, `(`, `)`, newline), empty at the end.
@@ -154,7 +154,7 @@ function parseReading(script, { uncertain, old, tokens = tokenize(script, [], ol
   const empty = () => ({ words: [],redirects: [], expanded: [], patterns: [], raws: [], clean, inputs: [], copies: [], here: [], separator: '' });
   /** @type {Command} */
   let current = empty();
-  /** @type {'redirect' | 'dup' | 'invoer' | null} */
+  /** @type {'redirect' | 'dup' | 'input' | null} */
   let expect = null;
   let operator = '';
   for (const token of tokens) {
@@ -200,11 +200,11 @@ function hasContent({ words, redirects, inputs = [], copies = [] }) {
 /**
  * What the word after a redirect operator is: `<>` and every `>` form write a file; `>&` is a copy of a descriptor or
  * (with a file name) a write target; `<`, `<<`, `<<<` and `<&` read (spec rolhek-lezen/AC-12 and AC-17).
- * @param {string} op @returns {'redirect' | 'dup' | 'invoer'}
+ * @param {string} op @returns {'redirect' | 'dup' | 'input'}
  */
 function redirectKind(op) {
   if (op === '>&') return 'dup';
-  return op.startsWith('<') && op !== '<>' ? 'invoer' : 'redirect';
+  return op.startsWith('<') && op !== '<>' ? 'input' : 'redirect';
 }
 
 /**
@@ -219,12 +219,12 @@ function addHere(current, token, operator) {
 /**
  * Adds one word to the command: as a redirect, copy or input target after an operator, otherwise as a word.
  * @param {Command} current
- * @param {{ token: Token, expect: 'redirect' | 'dup' | 'invoer' | null, neutral: boolean, operator: string }} word
+ * @param {{ token: Token, expect: 'redirect' | 'dup' | 'input' | null, neutral: boolean, operator: string }} word
  */
 function addWord(current, { token, expect, neutral, operator }) {
-  if (expect === 'invoer') addHere(current, token, operator);
-  const kind = expect === 'dup' ? (/^(?:\d+|-)$/.test(token.value) ? 'kopie' : 'redirect') : expect;
-  const targets = { redirect: current.redirects, kopie: current.copies, invoer: current.inputs };
+  if (expect === 'input') addHere(current, token, operator);
+  const kind = expect === 'dup' ? (/^(?:\d+|-)$/.test(token.value) ? 'copy' : 'redirect') : expect;
+  const targets = { redirect: current.redirects, copy: current.copies, input: current.inputs };
   if (kind !== null) targets[kind]?.push(token.value);
   else {
     current.words.push(token.value);
@@ -285,34 +285,34 @@ const POSIX_CLASS = {
 const POSIX_UPPER_CASE = { upper: 'A-Z', lower: 'a-z' };
 
 /**
- * `fixed`: content of a regular class, already escaped; `main`: upper and lower (case-sensitive); `elk`: the class
+ * `fixed`: content of a regular class, already escaped; `main`: upper and lower (case-sensitive); `each`: the class
  * matches any character; `escape`: the class contains a `\x`.
  * @typedef {{ fixed: string, main: string, each: boolean, escape: boolean }} ClassParts
  */
 
 /**
- * One atom of the class content. `teken`: a literal character (plain, from `\x` or from `[.x.]`); only this atom can
- * bound a range. `gelijk`: the character from `[=x=]`; `posix`: the name from `[:naam:]`; `elk`: a multi-letter
- * `[.name.]` or `[=naam=]`. `escape`: the atom came from `\x`.
- * @typedef {{ kind: 'teken' | 'gelijk' | 'posix' | 'elk', value: string, escape: boolean }} ClassAtom
+ * One atom of the class content. `char`: a literal character (plain, from `\x` or from `[.x.]`); only this atom can
+ * bound a range. `equal`: the character from `[=x=]`; `posix`: the name from `[:name:]`; `any`: a multi-letter
+ * `[.name.]` or `[=name=]`. `escape`: the atom came from `\x`.
+ * @typedef {{ kind: 'char' | 'equal' | 'posix' | 'any', value: string, escape: boolean }} ClassAtom
  */
 
 /**
- * The atom for a closed part `[:naam:]`, `[=x=]` or `[.x.]` (`kind` is `:`, `=` or `.`). A multi-letter name with `=`
- * or `.` becomes `elk`: bash knows names such as `[.hyphen.]`, and more hits is a stricter safety net (spec
+ * The atom for a closed part `[:name:]`, `[=x=]` or `[.x.]` (`kind` is `:`, `=` or `.`). A multi-letter name with `=`
+ * or `.` becomes `any`: bash knows names such as `[.hyphen.]`, and more hits is a stricter safety net (spec
  * rolhek-vooraf AC-3, #622).
  * @param {string} kind @param {string} name
  * @returns {ClassAtom}
  */
 function partAtom(kind, name) {
   if (kind === ':') return { kind: 'posix', value: name, escape: false };
-  if (name.length !== 1) return { kind: 'elk', value: '', escape: false };
-  return { kind: kind === '.' ? 'teken' : 'gelijk', value: name, escape: false };
+  if (name.length !== 1) return { kind: 'any', value: '', escape: false };
+  return { kind: kind === '.' ? 'char' : 'equal', value: name, escape: false };
 }
 
 /**
  * Reads one atom from `position`, as bash does in a class: `\x` is the character x (so a `\]` does not close the class).
- * A part `[:naam:]`, `[=x=]` or `[.x.]` only counts when it is closed, otherwise the `[` is a plain character; a `]`
+ * A part `[:name:]`, `[=x=]` or `[.x.]` only counts when it is closed, otherwise the `[` is a plain character; a `]`
  * inside such a part does not close the class.
  * @param {string} text @param {number} position
  * @returns {{ atom: ClassAtom, after: number }}
@@ -320,9 +320,9 @@ function partAtom(kind, name) {
 function classAtom(text, position) {
   const char = text[position] ?? '';
   const next = text[position + 1] ?? '';
-  if (char === '\\' && next !== '') return { atom: { kind: 'teken', value: next, escape: true }, after: position + 2 };
+  if (char === '\\' && next !== '') return { atom: { kind: 'char', value: next, escape: true }, after: position + 2 };
   const close = char === '[' && /[:=.]/.test(next) ? text.indexOf(`${next}]`, position + 2) : -1;
-  if (close === -1) return { atom: { kind: 'teken', value: char, escape: false }, after: position + 1 };
+  if (close === -1) return { atom: { kind: 'char', value: char, escape: false }, after: position + 1 };
   return { atom: partAtom(next, text.slice(position + 2, close)), after: close + 2 };
 }
 
@@ -333,7 +333,7 @@ function classAtom(text, position) {
  */
 function addAtom(atom, parts) {
   parts.escape ||= atom.escape;
-  if (atom.kind === 'elk') parts.each = true;
+  if (atom.kind === 'any') parts.each = true;
   else if (atom.kind !== 'posix') parts.fixed += classChar(atom.value);
   else if (Object.hasOwn(POSIX_UPPER_CASE, atom.value)) parts.main += POSIX_UPPER_CASE[atom.value] ?? '';
   else if (Object.hasOwn(POSIX_CLASS, atom.value)) parts.fixed += POSIX_CLASS[atom.value] ?? '';
@@ -342,8 +342,8 @@ function addAtom(atom, parts) {
 
 /**
  * Reads one atom or one range from `position` and adds it; returns the position after it. A range only comes into being
- * at atom level: an atom `teken` (also `[.x.]` or `\x`), then a real `-` that does not stand right before `]`, then an
- * atom `teken` (or `elk`) as end. So a `[.-.]` is never the range `-`. Next to `[=x=]` or `[:naam:]` a `-` is literal
+ * at atom level: an atom `char` (also `[.x.]` or `\x`), then a real `-` that does not stand right before `]`, then an
+ * atom `char` (or `any`) as end. So a `[.-.]` is never the range `-`. Next to `[=x=]` or `[:name:]` a `-` is literal
  * (`[a-[:digit:]]` is {a, -, 0-9}): bash reads the `[` there as end character and closes the class earlier, but that
  * only matches names with a `]`, and this way the class matches more ordinary names. A reversed range (`z-a`) drops
  * out: in bash it matches nothing, and a regular expression refuses it. So `[z-a]` is no internal error and `g[z-ah]`
@@ -354,16 +354,16 @@ function addAtom(atom, parts) {
 function classPiece(text, position, parts) {
   const begin = classAtom(text, position);
   const dash = begin.after;
-  const range = begin.atom.kind === 'teken' && text[dash] === '-' && (text[dash + 1] ?? ']') !== ']';
+  const range = begin.atom.kind === 'char' && text[dash] === '-' && (text[dash + 1] ?? ']') !== ']';
   const end = range ? classAtom(text, dash + 1) : null;
-  if (end === null || end.atom.kind === 'gelijk' || end.atom.kind === 'posix') {
+  if (end === null || end.atom.kind === 'equal' || end.atom.kind === 'posix') {
     addAtom(begin.atom, parts);
     return begin.after;
   }
   const from = begin.atom;
   const until = end.atom;
   parts.escape ||= from.escape || until.escape;
-  if (until.kind === 'elk') parts.each = true;
+  if (until.kind === 'any') parts.each = true;
   else if (from.value <= until.value) parts.fixed += `${classChar(from.value)}-${classChar(until.value)}`;
   return end.after;
 }
@@ -407,7 +407,7 @@ function validClass(parts, negation) {
  * A bash glob class from the `[` at `index` as a regular expression (without flag `u`, fit for flag `i`), or null when
  * there is no closing `]`: then the `[` is literal (`g[!]`, `[^]h`). After `[` a `!` or `^` (negation) may stand; a `]`
  * right after it belongs to the class. The content is read as atoms (`classPiece`): literal characters, `\x`,
- * `[:naam:]`, `[=x=]` and `[.x.]` (spec rolhek-vooraf AC-3 and AC-2 (c), lessons #618 and #622). Used by
+ * `[:name:]`, `[=x=]` and `[.x.]` (spec rolhek-vooraf AC-3 and AC-2 (c), lessons #618 and #622). Used by
  * `globTextRegex`, and through that function by `globForGh` (role-gate.mjs) and `pieceRegex` (self-loading.mjs).
  * @param {string} text @param {number} index
  * @returns {{ regex: string, end: number } | null} `end`: the index of the closing `]`
@@ -430,7 +430,7 @@ export function globClassRegex(text, index) {
 
 /**
  * @typedef {{ char: (char: string) => string, each: string, wildcard: string, clean: boolean }} GlobOptions
- * `teken`: a character outside a class as regex (`*`, `?`, literal); `elk`: one arbitrary character; `wildcard`: the whole
+ * `char`: a character outside a class as regex (`*`, `?`, literal); `each`: one arbitrary character; `wildcard`: the whole
  * text when it has too many readings; `clean`: see `globTextRegex`.
  * @typedef {GlobOptions & { memo: Map<number, string>, glob: boolean }} GlobStand
  */
@@ -786,7 +786,7 @@ export function programName(word) {
 
 /**
  * Reserved words after which a command follows in the same segment (spec rolhek-aanvalscorpus, AC-2): `{ b; }`,
- * `if b`, `then b`, `do b`, `while b`, `! b`. `function NAAM` is separate (`splitCommand`); with `f() { b; }`
+ * `if b`, `then b`, `do b`, `while b`, `! b`. `function NAME` is separate (`splitCommand`); with `f() { b; }`
  * `parseCommands` already splits on the brackets, so that `{ b` is a segment of its own. A function body counts as if
  * it runs (R-ROLE-11).
  */
@@ -960,7 +960,7 @@ function namesVariable(launcher, word) {
 }
 
 /**
- * The words of the actual command: without preceding keywords (`{`, `if`, `do`, `!`, `function NAAM`), variables
+ * The words of the actual command: without preceding keywords (`{`, `if`, `do`, `!`, `function NAME`), variables
  * (`A=1 cmd`) and launchers with their options (`env -i`, `timeout 5`). A keyword also drops out after an assignment or launcher, where bash does not
  * read it as a keyword: then the role gate at most refuses more (R-ROLE-11).
  * `pathWrappers`: removed launchers with a path (`/usr/bin/env`, `./env`); that can be any program.
@@ -979,7 +979,7 @@ export function splitCommand(words, from = null) {
   let launcher = '';
   while (index < words.length && found.unknown === null) {
     const word = words[index] ?? '';
-    // `function NAAM`: the name drops out too; the body (`{ b`) follows in the same segment.
+    // `function NAME`: the name drops out too; the body (`{ b`) follows in the same segment.
     if (launcher !== '' && word.startsWith('-')) found.unknown = { launcher, option: word };
     else if (KEYWORDS.has(word)) index += 1;
     else if (word === 'function') index += 2;
@@ -1013,7 +1013,7 @@ export function writeTargets(command, from = null) {
   const [word = '', ...args] = argv;
   const targets = fileTargets(programName(word), args);
   // The command's own targets count from the directory the launcher sets; the shell opens redirects before it.
-  const fromDir = (/** @type {string[]} */ paden) => paden.map((path) => joinDir(chdir, path));
+  const fromDir = (/** @type {string[]} */ paths) => paths.map((path) => joinDir(chdir, path));
   return {
     writes: [...command.redirects, ...locks, ...fromDir(targets.writes)],
     deletes: fromDir(targets.deletes),
@@ -1276,8 +1276,8 @@ function longOption(arg, option, min) {
 function withoutSource(rest) {
   const dashdash = rest.indexOf('--');
   const options = dashdash === -1 ? rest : rest.slice(0, dashdash);
-  const paden = dashdash === -1 ? [] : rest.slice(dashdash + 1);
-  return [...options.filter((arg, index) => !arg.startsWith('-') && options[index - 1] !== '-s' && options[index - 1] !== '--source'), ...paden];
+  const paths = dashdash === -1 ? [] : rest.slice(dashdash + 1);
+  return [...options.filter((arg, index) => !arg.startsWith('-') && options[index - 1] !== '-s' && options[index - 1] !== '--source'), ...paths];
 }
 
 export const GIT_OPTIONS_WITH_VALUE = new Set(['-C', '-c', '--config-env', '--git-dir', '--work-tree', '--namespace', '--exec-path', '--attr-source', '--shallow-file', '--super-prefix']);
@@ -1307,7 +1307,7 @@ const RANK = { deny: 3, ask: 2, context: 1, allow: 0 };
 
 /**
  * Differential guard of the role gate (spec rolhek-leerpunten/AC-1, AC-3): every key where the new verdict is less
- * strict than the old (deny > ask > context > allow), or missing. A key that is only in `nieuw` does not count.
+ * strict than the old (deny > ask > context > allow), or missing. A key that is only in `new` does not count.
  * @param {ReadonlyMap<string, Result>} old
  * @param {ReadonlyMap<string, Result>} fresh
  * @returns {{ key: string, old: Result, fresh: Result | undefined }[]}
@@ -1344,7 +1344,7 @@ function maximaPerWord(readings) {
 
 /**
  * Differential guard of the reader (spec rolhek-leerpunten/AC-2, AC-3): per key every first word that the new readings
- * see less often than the old, as maximum over the readings. When the key is missing in `nieuw`, every word is a
+ * see less often than the old, as maximum over the readings. When the key is missing in `new`, every word is a
  * finding with `nieuw: undefined`.
  * @param {ReadonlyMap<string, readonly (readonly string[])[]>} old
  * @param {ReadonlyMap<string, readonly (readonly string[])[]>} fresh

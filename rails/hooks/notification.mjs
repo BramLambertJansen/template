@@ -29,9 +29,7 @@ function readPayload() {
 }
 
 try {
-  const { messageError, messageCommand } = await import('./lib/notification.mjs');
-  const error = messageError(process.env);
-  if (error !== null) process.stderr.write(`${error}\n`);
+  const { messageCommand } = await import('./lib/notification.mjs');
   const command = messageCommand(readPayload(), { env: process.env, has: onPath });
   if (command !== null) {
     const kind = spawn(command.command, command.args, {

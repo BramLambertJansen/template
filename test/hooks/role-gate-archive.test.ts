@@ -15,9 +15,9 @@ const adr = (nr: string, status: string, decision = 'Something.'): string =>
 const LAPSED = 'docs/adr/archief/0096-vervallen.md';
 const REPLACED = 'docs/adr/archief/0095-vervangen.md';
 const FILES: Record<string, string> = {
-  [LAPSED]: adr('0096', 'vervallen'),
-  [REPLACED]: adr('0095', 'vervangen door 0098'),
-  'docs/adr/0098-actief.md': adr('0098', 'geaccepteerd'),
+  [LAPSED]: adr('0096', 'withdrawn'),
+  [REPLACED]: adr('0095', 'superseded by 0098'),
+  'docs/adr/0098-actief.md': adr('0098', 'accepted'),
 };
 
 function run(payload: unknown) {
@@ -65,8 +65,8 @@ const ROLES = [
 
 describe.each(ROLES)('compacte-kennisbasis-rails/AC-2: %s changes an archived ADR', (role, agent) => {
   test.each([
-    ['vervallen', LAPSED, 'Status: vervallen'],
-    ['vervangen door NNNN', REPLACED, 'Status: vervangen door 0098'],
+    ['withdrawn', LAPSED, 'Status: withdrawn'],
+    ['superseded by NNNN', REPLACED, 'Status: superseded by 0098'],
   ])('compacte-kennisbasis-rails/AC-2 Write with other content (%s): refused with A4_MESSAGE', (_name, path, line) => {
     const number = path.slice('docs/adr/archief/'.length, 'docs/adr/archief/'.length + 4);
     const text = `# ${number} — Old\n\n${line}\n\n## Besluit\n\nSomething else.\n`;
@@ -83,7 +83,7 @@ describe.each(ROLES)('compacte-kennisbasis-rails/AC-2: %s changes an archived AD
   });
 
   test('compacte-kennisbasis-rails/AC-2 Edit of the status back to voorgesteld: refused with A4_MESSAGE', () => {
-    const message = run(edit(LAPSED, ['vervallen', 'voorgesteld'], agent)).deny.join('\n');
+    const message = run(edit(LAPSED, ['withdrawn', 'proposed'], agent)).deny.join('\n');
     if (!['tester', 'reviewer'].includes(role)) expect(message).toContain(A4_MESSAGE);
     else expect(message).not.toBe('');
   });

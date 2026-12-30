@@ -10,7 +10,7 @@ import { unchangedHead } from '../../scripts/kit/status-git.mjs';
 
 const SPEC = 'docs/specs/example.md';
 const SOURCE = 'src/core/web/ui/example.tsx';
-const BODY = '---\nstatus: voorstel\nnamespace: example\n---\n\n# Example\n\n## Hergebruik en UX\n\nExisting kit.\n';
+const BODY = '---\nstatus: proposed\nnamespace: example\n---\n\n# Example\n\n## Reuse and UX\n\nExisting kit.\n';
 const HOOK = path.resolve('rails/hooks/role-gate.mjs');
 const CONFIG = readFileSync('.claude/gates.json', 'utf8');
 const directories: string[] = [];
@@ -52,7 +52,7 @@ function fixture(): { root: string; base: string } {
           digest: documentInfo(SPEC, BODY)?.digest,
           repository: 'BramLambertJansen/template',
           branch: 'feat/example',
-          status: 'goedgekeurd',
+          status: 'approved',
           paths: [SOURCE],
         },
       ],
@@ -90,8 +90,8 @@ describe('task mandate against real git objects', () => {
 
   test('the real role gate uses the gates from main when a core protection is removed locally', () => {
     const { root } = fixture();
-    // A path from altijdVragen: in the template repo maintenance mode is on (ADR 0045), in which scripts/** is only a
-    // notice. The path table (ADR 0079): remove the row `.github/**` from `paden`; the line itself has the form
+    // A path from alwaysAsk: in the template repo maintenance mode is on (ADR 0045), in which scripts/** is only a
+    // notice. The path table (ADR 0079): remove the row `.github/**` from `paths`; the line itself has the form
     // `".github/**": { … },`.
     const withoutRow = CONFIG.replace(/^\s*"\.github\/\*\*":\s*\{[^}]*\},\n/m, '');
     expect(withoutRow).not.toContain('".github/**"');
@@ -158,7 +158,7 @@ describe('task mandate against real git objects', () => {
       agent_type: 'developer',
       tool_input: { ...call.tool_input, file_path: `${link}/../example.tsx` },
     };
-    // ADR 0046 point 28: src/core is no longer a voorReview path, so no deny; the mandate does not apply to the alias.
+    // ADR 0046 point 28: src/core is no longer a beforeReview path, so no deny; the mandate does not apply to the alias.
     expect(decide(alias, ctx).context).not.toContainEqual(expect.stringContaining('Taakmandaat:'));
     expect(decide(alias, ctx).allow).toBeUndefined();
   });

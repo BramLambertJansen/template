@@ -5,7 +5,7 @@
 
 /** @typedef {{ word: string, pattern: string, raw: string, expands: boolean }} Word a word with its forms from `Command` */
 
-// A positional word may also be a ref with `~` or `^` (`HEAD~1`, `HEAD^:pad`).
+// A positional word may also be a ref with `~` or `^` (`HEAD~1`, `HEAD^:path`).
 const SAFE_REF = /^[A-Za-z0-9_./,:~^-]+$/;
 
 /**
@@ -160,7 +160,7 @@ function lsTreeForm(args) {
   const before = dash === -1 ? args : args.slice(0, dash);
   const after = dash === -1 ? [] : args.slice(dash + 1);
   if (before.some(({ word }) => word.startsWith('-') && !LS_TREE.has(word))) return false;
-  const [treeIsh, ...paden] = before.filter(({ word }) => !word.startsWith('-'));
+  const [treeIsh, ...paths] = before.filter(({ word }) => !word.startsWith('-'));
   if (treeIsh === undefined || !insideRepo(treeIsh.word)) return false;
-  return [...paden, ...after].every(pathspecQuoted);
+  return [...paths, ...after].every(pathspecQuoted);
 }

@@ -58,7 +58,7 @@ describe('signal-search and retro at the role gate', () => {
     [searchFor('R-SEC-09'), RETRO].flatMap((command) => [
       `${command} | head -3`,
       `${command} && echo x`,
-      `METING_GH=x ${command}`,
+      `METRICS_GH=x ${command}`,
     ]),
   )('retro/AC-13: %s is refused as a network form', (command) => {
     expect(gate(command).deny).toContain('Network form');
