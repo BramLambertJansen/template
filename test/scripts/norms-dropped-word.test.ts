@@ -1,6 +1,7 @@
 // english-conversion-contract/AC-17: in `docs/normen-vervallen.md` a new row says `dropped:`; the Dutch word is read
 // only in a row that the merge-base already has.
 import { afterEach, describe, expect, test } from 'vitest';
+import { docsShrink } from '../../scripts/kit/check-docs.mjs';
 import { normsFromGit } from '../../scripts/kit/reading-budget.mjs';
 import { cleanup, makeRepo } from './check-language-kit.ts';
 
@@ -30,7 +31,7 @@ describe('english-conversion-contract/AC-17: the word for a dropped norm', () =>
     expect(found[0]).toContain('dropped:');
   });
 
-  test('english-conversion-contract/AC-17: a second copy of an old row with geschrapt: under a new id is red', () => {
+  test('english-conversion-contract/AC-17: a new row with geschrapt: is also red beside a new row with dropped:', () => {
     expect(messages(repo([DUTCH, NEW_DUTCH, ENGLISH])).join('\n'), 'R-AAA-2 passes').toContain('R-AAA-2');
   });
 
@@ -38,7 +39,8 @@ describe('english-conversion-contract/AC-17: the word for a dropped norm', () =>
     expect(messages(repo([DUTCH, ENGLISH]))).toStrictEqual([]);
   });
 
-  test('english-conversion-contract/AC-17: without a merge-base the check is red', () => {
-    expect(messages(repo([DUTCH, ENGLISH], false)), 'green without a merge-base').not.toStrictEqual([]);
+  test('english-conversion-contract/AC-17: without a merge-base the check is red, also on a new dropped: row alone', async () => {
+    const keys = (await docsShrink(repo([ENGLISH], false))).map(({ key }) => key);
+    expect(keys, 'green without a merge-base').toContain('docs:norms:no-base');
   });
 });

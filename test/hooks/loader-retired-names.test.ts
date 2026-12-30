@@ -34,6 +34,9 @@ const SILENT: readonly Ask[] = [
   { hook: 'statusregel', closed: false, args: [] },
 ];
 
+// The same loader and anchor with a name that main has: a broken setup would give the line of a missing hook too.
+const CONTROL: Ask = { hook: 'role-gate', closed: true, args: [] };
+
 const dirs: string[] = [];
 let checkout = '';
 
@@ -69,7 +72,7 @@ beforeAll(() => {
   git(checkout, 'remote', 'add', 'origin', bare);
   git(checkout, 'push', '-q', 'origin', 'main');
   write('.claude/hooks/laden.mjs', loader);
-  for (const { hook, closed } of [...BLOCKED, ...SILENT])
+  for (const { hook, closed } of [...BLOCKED, ...SILENT, CONTROL])
     write(`.claude/hooks/${hook}.mjs`, `import { draai } from './laden.mjs';\ndraai('${hook}', ${String(closed)});\n`);
   write('.claude/hooks/.cache/main', git(checkout, 'rev-parse', 'HEAD').trim());
 });
@@ -100,6 +103,10 @@ describe('english-conversion-contract/AC-6: an old stub finds no hook on main', 
     expect(mainHooks()).toEqual(
       expect.arrayContaining(['metrics.mjs', 'notification.mjs', 'role-gate.mjs', 'status-line.mjs', 'workflow.mjs']),
     );
+  });
+
+  test('english-conversion-contract/AC-6: the same loader runs a hook that main has', () => {
+    expect(run(CONTROL)).toStrictEqual({ status: 0, stdout: 'ran role-gate.mjs', stderr: '' });
   });
 
   test.each(BLOCKED)('english-conversion-contract/AC-6: old name $hook $args exits 2 with the line', (ask) => {

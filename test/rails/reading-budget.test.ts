@@ -419,7 +419,7 @@ describe('leesbudget/AC-5: growth test', { timeout: 60_000 }, () => {
 
   test('leesbudget/AC-5 check-docs: no budget or anchor violation', async () => {
     const keys = (await docsViolations(repo(GROWTH))).map(({ key }) => key);
-    expect(keys.filter((k) => /:(budget|regels|paragraaf):/.test(k))).toStrictEqual([]);
+    expect(keys.filter((k) => /:(budget|lines|anchor):/.test(k))).toStrictEqual([]);
   });
 
   // CHANGED (meting-stuurt/AC-1): "note" comes from the difference with the base, so the growth now stands against a
@@ -613,7 +613,7 @@ describe(
       expect(r.status).toBe(1);
       expect(r.out).toContain('docs:norms:no-base');
       expect(r.out).toContain('no base: ');
-      expect(r.out).not.toContain('note: geen merge-base');
+      expect(r.out).not.toContain('note: no');
     });
   },
 );

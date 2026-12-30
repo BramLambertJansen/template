@@ -419,7 +419,7 @@ describe('template-release/AC-3: refusing with exit 1 and not a single file chan
       name: 'run in an app (no maintenance)',
       version: '0.3.0',
       setup: { gates: GATES_APP },
-      message: /template|maintenance/i,
+      message: 'only in the template: .claude/gates.json has no maintenance (this is an app)',
     },
     {
       name: 'a maintenance with an invalid shape',

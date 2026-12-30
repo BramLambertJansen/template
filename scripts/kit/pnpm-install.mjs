@@ -341,7 +341,7 @@ async function installIn(base, { mode, cloud = false }, catcher) {
  * @returns {InstallOptions | null}
  */
 export function readArgs(argv) {
-  const [flag, mode, ...rest] = knownFlags('pnpm-install.mjs', argv, ['--mode', '--cloud']);
+  const [flag, mode, ...rest] = knownFlags('pnpm-install.mjs', argv, ['--mode', '--mode=', '--cloud']);
   const [named = '', value = mode] = (flag ?? '').split('=');
   if (named === '--mode' && value !== undefined && value !== 'worktree' && value !== 'setup')
     throw new Error(`pnpm-install.mjs: unknown mode ${value}\n${USAGE}`);

@@ -56,7 +56,7 @@ describe('gate-basis/AC-8: a non-ASCII path in the index', { timeout: 60_000 }, 
     expect(git(dir, 'ls-files')).toContain('"docs/caf\\303\\251.md"');
     const violations = keys(await docsViolations(dir));
     expect(violations.filter((key) => key.includes(':link:') || key.includes(':path:'))).toStrictEqual([]);
-    expect(violations.filter((key) => key.includes('index-zonder-bestand'))).toStrictEqual([]);
+    expect(violations.filter((key) => key.includes('index-without-file'))).toStrictEqual([]);
     expect(violations.filter((key) => key.includes('café') || key.includes('\\303'))).toStrictEqual([]);
   });
 
@@ -125,6 +125,6 @@ describe('gate-basis/AC-9: a tracked .md file that was deleted with rm', { timeo
   test('gate-basis/AC-9: after git rm (the index follows the disk) there is no violation (control of the red case)', async () => {
     const dir = withRemovedNotes();
     git(dir, 'rm', '-q', '--cached', GONE);
-    expect(keys(await docsShrink(dir)).filter((key) => key.includes('index-zonder-bestand'))).toStrictEqual([]);
+    expect(keys(await docsShrink(dir)).filter((key) => key.includes('index-without-file'))).toStrictEqual([]);
   });
 });

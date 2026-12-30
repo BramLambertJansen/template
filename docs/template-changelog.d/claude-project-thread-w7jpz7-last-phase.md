@@ -19,4 +19,5 @@ kind: changed
   `accepted` or `withdrawn`.
 - Start your Claude Code sessions again after the update: a running session still has the old hooks.
 - Update before you file a lesson: the template no longer finds a lesson that an app on an older release writes.
-- You may delete `onbekend.jsonl` in `.git/agent-meting/`: the file is `unknown.jsonl` now, and the old one would count as a session.
+- Delete the measurements in `.git/agent-meting/` from before the update. They hold Dutch words that `pnpm metrics` no longer
+  knows, so an old session without a branch would show 0 red CI rounds instead of `unknown`.

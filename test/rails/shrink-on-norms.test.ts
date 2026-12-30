@@ -231,7 +231,7 @@ describe('krimp-op-normen/AC-5: without a base red, locally and in CI', { timeou
       const local = await docsShrink(dir);
       expect(local.map(({ key }) => key)).toStrictEqual(['docs:norms:no-base']);
       expect(local[0]?.message).toContain('no base: ');
-      expect((await docsMessages(dir)).join('\n')).not.toContain('geen merge-base');
+      expect((await docsMessages(dir)).join('\n')).not.toContain('no merge-base');
       expect((await docsMessages(dir)).join('\n')).not.toContain('no base:');
     } finally {
       process.env['GITHUB_ACTIONS'] = previous;

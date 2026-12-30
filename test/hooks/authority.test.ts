@@ -114,17 +114,17 @@ describe('documentInfo: separate content and derived status', () => {
     { name: 'status only in body', file: SPEC, text: '---\nnamespace: taak\n---\nstatus: approved\n' },
     { name: 'duplicate spec status', file: SPEC, text: APPROVED.replace('namespace:', 'status: proposed\nnamespace:') },
     { name: 'extra spec status in body', file: SPEC, text: `${APPROVED}\nstatus: proposed\n` },
-    { name: 'ADR status in spec', file: SPEC, text: PROPOSED.replace('status: proposed', 'status: geaccepteerd') },
+    { name: 'ADR status in spec', file: SPEC, text: PROPOSED.replace('status: proposed', 'status: accepted') },
     {
       name: 'unknown spec status',
       file: SPEC,
       text: PROPOSED.replace('status: proposed', 'status: approved-extra'),
     },
     { name: 'invalid frontmatter line', file: SPEC, text: PROPOSED.replace('namespace:', 'namespace') },
-    { name: 'ADR gebouwd', file: ADR, text: ADR_PROPOSED.replace('Status: proposed', 'Status: gebouwd') },
+    { name: 'ADR built', file: ADR, text: ADR_PROPOSED.replace('Status: proposed', 'Status: built') },
     { name: 'duplicate ADR status', file: ADR, text: `${ADR_PROPOSED}\nStatus: accepted\n` },
     { name: 'ADR status under decision', file: ADR, text: '# 0027 — Task\n\n## Besluit\n\nStatus: accepted\n' },
-    { name: 'too short replacement number', file: ADR, text: ADR_PROPOSED.replace('proposed', 'vervangen door 28') },
+    { name: 'too short replacement number', file: ADR, text: ADR_PROPOSED.replace('proposed', 'superseded by 28') },
   ])('$name gives no document evidence', ({ file, text }) => {
     expect(documentInfo(file, text)).toBeNull();
   });

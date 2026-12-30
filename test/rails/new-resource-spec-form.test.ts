@@ -94,7 +94,6 @@ describe('status (c)', () => {
   test('proposed: not approved or built', async () => {
     const spec = await generated();
     expect(spec).toMatch(/^status: proposed\b/m);
-    expect(spec).not.toMatch(/^status: (goedgekeurd|gebouwd)\b/m);
     expectAbsent(spec, /^status: (approved|built)\b/m, { recognizes: ['status: approved', 'status: built # x'] });
   });
 

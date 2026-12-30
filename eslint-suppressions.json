@@ -235,11 +235,6 @@
       "count": 1
     }
   },
-  "test/rails/new-resource-spec-form.test.ts": {
-    "rails/absence": {
-      "count": 1
-    }
-  },
   "test/rails/reading-budget-instructions.test.ts": {
     "rails/absence": {
       "count": 1

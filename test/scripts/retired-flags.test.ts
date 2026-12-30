@@ -9,6 +9,7 @@ import {
   lstatSync,
   mkdirSync,
   mkdtempSync,
+  readdirSync,
   readFileSync,
   realpathSync,
   rmSync,
@@ -124,7 +125,11 @@ beforeAll(() => {
 afterEach(() => {
   writeFileSync(path.join(box, 'started.log'), '');
   git('reset', '-q', '--hard');
-  git('clean', '-q', '-fd');
+  git('clean', '-q', '-fdx', '-e', 'node_modules');
+  for (const dir of ['home', 'tmp']) {
+    rmSync(path.join(box, dir), { recursive: true, force: true });
+    mkdirSync(path.join(box, dir));
+  }
 });
 
 afterAll(() => {
@@ -150,6 +155,14 @@ function run({ script, argv }: Call): { status: number | null; output: string } 
 
 // The log starts empty before each case (`afterEach`, `writeStubs`), so it is read without a check first.
 const started = (): string => readFileSync(path.join(box, 'started.log'), 'utf8');
+
+/** What the script wrote: in the tree, also on an ignored path, and in its home and temporary directory. */
+const written = (): string[] => [
+  ...git('status', '--porcelain', '--ignored')
+    .split('\n')
+    .filter((line) => line !== '' && !line.endsWith(' node_modules')),
+  ...['home', 'tmp'].flatMap((dir) => readdirSync(path.join(box, dir)).map((name) => `${dir}/${name}`)),
+];
 
 function expected({ script, old, kind }: Call): RegExp {
   if (kind === 'value') return new RegExp(`(?<![\\w-])${old}(?![\\w-])`);
@@ -178,6 +191,6 @@ describe('english-conversion-contract/AC-7: an old flag or subcommand is an erro
       `exit ${String(ran.status)}`,
     ).toBe(true);
     expect(started(), `${call.script} started or fetched something for ${call.old}`).toBe('');
-    expect(git('status', '--porcelain'), `${call.script} wrote for ${call.old}`).toBe('');
+    expect(written(), `${call.script} wrote for ${call.old}`).toStrictEqual([]);
   });
 });

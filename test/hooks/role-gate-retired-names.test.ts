@@ -128,6 +128,7 @@ const OTHER: readonly (readonly [string, string])[] = [
   ['dddddd', 'node rails/hooks/werk?traat.mjs subagent-stop'],
 ];
 
+const READS = /^(?:cat|head|grep|ls|git (?:log|show|diff|grep)) /;
 const STRENGTH: Readonly<Record<string, number>> = { '-': 0, a: 1, d: 2 };
 const WAY_OUT = 'is a name from before the English names; bring main into this branch and use the name in package.json';
 
@@ -165,13 +166,14 @@ describe('english-conversion-contract/AC-5: a program under an old name, or with
   });
 });
 
-describe('english-conversion-contract/AC-5: no other row gets a milder verdict', () => {
+describe('english-conversion-contract/AC-5: no other row gets a milder verdict, and reading stays as it was', () => {
   test.each(OTHER)('english-conversion-contract/AC-5: before %s: %s', (before, command) => {
     const milder = ROLES.flatMap((role, index) => {
       const decision = judge(command, role);
       const now = decision.deny.length > 0 ? 'd' : decision.ask.length > 0 ? 'a' : '-';
       const old = before.charAt(index);
-      return (STRENGTH[now] ?? 0) >= (STRENGTH[old] ?? 2)
+      // D3: reading a file with an old name stays as it was, so there a stricter verdict is a difference too.
+      return (READS.test(command) ? now === old : (STRENGTH[now] ?? 0) >= (STRENGTH[old] ?? 2))
         ? []
         : [`${role || 'main session'}: ${command}: ${now}, before ${old}`];
     });

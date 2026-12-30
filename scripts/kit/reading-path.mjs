@@ -406,7 +406,7 @@ async function meet(cwd, ref, code) {
 async function main(raw) {
   const cwd = process.cwd();
   try {
-    const argv = knownFlags('reading-path.mjs', raw, ['--ref', '--base', '--json']);
+    const argv = knownFlags('reading-path.mjs', raw, ['--ref', '--ref=', '--base', '--base=', '--json']);
     const ref = option(argv, '--ref');
     const { worktreeCode } = await import('./reading-path-facts.mjs');
     const code = worktreeCode();

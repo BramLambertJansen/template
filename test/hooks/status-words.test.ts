@@ -116,7 +116,9 @@ describe('english-conversion-contract/AC-3: a status word outside the list is re
   test('english-conversion-contract/AC-3: a new built status line is refused', () => {
     for (const role of ROLES)
       for (const { way, deny } of written(SPEC, 'built', role))
-        expect(deny.join('\n'), `${role || 'main session'}, ${way}: the word "built"`).toContain('built');
+        expect(deny.join('\n'), `${role || 'main session'}, ${way}: the word "built"`).toContain(
+          'unknown status "built"',
+        );
   });
 });
 

@@ -3,7 +3,7 @@
 
 /**
  * The arguments, once every flag before a bare `--` is in `known`; otherwise an Error that names the first unknown one.
- * `--flag=value` counts as `--flag`.
+ * `--flag=value` is only for a script that reads that form and lists `--flag=`; elsewhere it would pass and be ignored.
  * @param {string} script the file name in the message, e.g. `metrics.mjs`
  * @param {readonly string[]} argv @param {readonly string[]} known
  * @returns {string[]}
@@ -12,8 +12,10 @@ export function knownFlags(script, argv, known) {
   const end = argv.indexOf('--');
   const head = end === -1 ? argv : argv.slice(0, end);
   for (const arg of head) {
+    if (!arg.startsWith('--')) continue;
     const [flag = ''] = arg.split('=');
-    if (flag.startsWith('--') && !known.includes(flag)) throw new Error(`${script}: unknown flag ${flag}`);
+    if (!known.includes(flag)) throw new Error(`${script}: unknown flag ${flag}`);
+    if (arg !== flag && !known.includes(`${flag}=`)) throw new Error(`${script}: ${flag} does not take "="`);
   }
   return [...argv];
 }

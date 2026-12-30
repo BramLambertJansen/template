@@ -69,7 +69,7 @@ describe('app-padtabel/AC-4 a valid app file', () => {
     const result = await list({ app: VALID, ask: NEW_ALWAYS_ASK });
 
     expect(appMessages(result)).toEqual([]);
-    expect(result.filter((v) => /^docs:(?:gates-app|spiegel|paths|writeAccess):/.test(v.key))).toEqual([]);
+    expect(result.filter((v) => /^docs:(?:gates-app|mirror|paths|writeAccess):/.test(v.key))).toEqual([]);
   });
 
   test('app-padtabel/AC-4: a $comment beside paths is allowed', async () => {
@@ -88,7 +88,7 @@ describe('app-padtabel/AC-4 a valid app file', () => {
   test('app-padtabel/AC-4: without an app file there are no reports about the app file and CODEOWNERS is green', async () => {
     const result = await list({});
 
-    expect(result.filter((v) => /^docs:(?:gates-app|spiegel|paths|writeAccess):/.test(v.key))).toEqual([]);
+    expect(result.filter((v) => /^docs:(?:gates-app|mirror|paths|writeAccess):/.test(v.key))).toEqual([]);
   });
 
   test('app-padtabel/AC-4: an app file that is not tracked does not count (not even when it is invalid)', async () => {
