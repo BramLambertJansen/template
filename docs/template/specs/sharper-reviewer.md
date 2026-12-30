@@ -102,7 +102,7 @@ The rule for doubt gets no lighter: a question that would block if true still bl
 If the diff touches `src/web/{features,routes,ui,styles}/`, `src/core/web/ui/` or `docs/ontwerp/`: walk `.claude/review/ux.md`. Spacings: `docs/ui-kit-basics.md`; design: `docs/ontwerp/<bron>.md`.
 ```
 
-The starter's UX paragraph becomes ``UX (diff touches `src/web/`): walk `.claude/review/ux.md`.``; `ux.md` holds all it asked. Since ticket 84 (spec build-skills) it also names `docs/ontwerp/`, because an app has `adopt-design`. With these texts `reviewer.md` stays under 3,900 bytes.
+The starter's UX paragraph becomes ``UX (diff touches `src/web/`): walk `.claude/review/ux.md`.``; `ux.md` holds all it asked. Since ticket 84 (spec build-skills) it also names `docs/ontwerp/`, because an app has `design`. With these texts `reviewer.md` stays under 3,900 bytes.
 
 ### Handling a finding (binding, word for word in both developer files)
 
@@ -179,7 +179,7 @@ agents, with a pinned commit and the notice.
 - **Starter:** `starter/AGENTS.md`, "Ultra": "two extra readers before the reviewer (`.claude/review/README.md`)"; `starter/CLAUDE.md`, "Agents" (AC-13). `.kit/starter.json`: the entry.
 - **Docs:** `docs/how-it-works.md`, row "Review", ultra, and the term "extra reader"; `docs/operations/agent-walkthrough.md`, before the paragraph on the review package: the readers go first; `docs/ui-kit-basics.md:212`: the checklist is
   `.claude/review/ux.md`. A changelog fragment.
-- **No change:** `docs/dod.md`, `docs/operations/review-checklists.md`, `.claude/skills/spec/SKILL.md`, the skills `adopt-design` and `new-screen` and `e2e/support/ux.ts` (withdrawn) name the UX mode or the reviewer file, and both stay.
+- **No change:** `docs/dod.md`, `docs/operations/review-checklists.md`, `.claude/skills/spec/SKILL.md`, the skills `design` and `new-screen` and `e2e/support/ux.ts` (withdrawn) name the UX mode or the reviewer file, and both stay.
 - **Shipping:** `.claude/skills/deliver/pull-request.md`, "Review again": the readers, the questions and the line per finding, so the box of ticket 78 is done here.
 - **Plan:** ticket 77: tick the boxes; ticket 86: one reviewer source for both trees starts from the part that is already equal.
   Ticket 84 gives the app the skill that adopts a design: then the starter's UX paragraph names the design document too (a line there). The README of the tickets gets OV-1 under "Planned, no ticket yet".

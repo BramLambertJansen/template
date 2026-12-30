@@ -136,7 +136,7 @@ That the role gate asks the main session and refuses a subagent for every tool o
 
 ## Out of scope
 
-Making or changing artifacts, Claude Docs, reading without a question per call, reading by a subagent, the skill `adopt-design`, the settings of the starter.
+Making or changing artifacts, Claude Docs, reading without a question per call, reading by a subagent, the skill `design`, the settings of the starter.
 
 ## Test plan
 

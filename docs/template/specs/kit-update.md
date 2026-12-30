@@ -225,6 +225,8 @@ A generated file of the new release without a row here ends the run as "could no
 
 **Adopted additions.** For each entry of `.kit/adopted-extensions.json` that the new release has and the old one has not, when the app has `docs/app-skills/<name>.md`, a note names it. Whether the text is the same is for piece 4.
 
+**Extensions without a reader** (spec [design-skill](design-skill.md)). For each skill (`.claude/skills/<name>/SKILL.md`) and agent (`.claude/agents/<name>.md`) that the old release has and the new one has not, when the app has `docs/app-skills/<name>.md`, a note says that nothing reads the file any more. A name that is a skill in one release and an agent in the other still has a reader. Nothing is blocked or written.
+
 ### The messages
 
 A refusal of the launcher goes to stderr as `✗ kit:update: <text> Nothing was written.` with exit code 1.
@@ -281,6 +283,7 @@ The notes:
 | An entry that is now the kit's | `<file>: your own <entry> goes: the kit has it now.` When the lines differ, with after it ` You had <own lines>, the kit has <lines of the kit>.`, joined with `, ` |
 | A comment that does not come along | `<file>: your comment does not come along: <line>` |
 | An adopted addition | `docs/app-skills/<name>.md: the kit took over an addition to <name>. Look whether yours can go.` |
+| An extension without a reader | `docs/app-skills/<name>.md: the kit no longer has <name>, so nothing reads this file any more. "When updating" says what took its place; move what still counts to it.` |
 
 What is printed, sections without lines left out, with one newline at the end:
 

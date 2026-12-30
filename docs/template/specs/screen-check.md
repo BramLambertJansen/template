@@ -189,7 +189,7 @@ One rule changes, R-WEB-07, in `docs/framework.md` §5 and, word for word, in `.
 | File | Change |
 |---|---|
 | `.claude/skills/new-screen/SKILL.md`, step 5 | **E2E**: an entry in `e2e/screens.ts`; a test in `e2e/` per acceptance criterion; `checkScreen(name, shows)` for an empty state, an error or an open dialog where it matters. The sentence on `uxScreenshot` goes |
-| `.claude/skills/adopt-design/SKILL.md`, step 8 | the `reviewer` looks at the overview picture of each changed screen, instead of the screenshots of `uxScreenshot`, next to the mapping document |
+| `.claude/skills/design/adopt.md`, step 7 | the `reviewer` looks at the overview picture of each changed screen, instead of the screenshots of `uxScreenshot`, next to the mapping document |
 | `starter/.claude/rules/web.md`, line 22 | R-WEB-07 as the derivation gives it: the text above without its number and without the brackets at the end |
 | `.claude/skills/deliver/SKILL.md`, step 7 | New or changed screen: first show the owner its overview picture (`docs/golden-path.md`). The sentence under the list becomes shorter, because the skill was at its limit of 800 words |
 | `.claude/review/ux.md`, line 3 | Read the overview picture of each screen (375 and 1280 px, light and dark), and after it the existing sentence for when there is none. Does its entry in `e2e/screens.ts` show real data? Is a state without a check that matters? |

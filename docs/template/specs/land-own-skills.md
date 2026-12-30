@@ -3,7 +3,7 @@ status: approved
 namespace: land-own-skills
 ---
 
-# The main session lands text changes of nine ordinary skills
+# The main session lands text changes of eight ordinary skills
 
 Ticket 88 (`docs/plans/backlog/framework-refactor-tickets/88-land-own-skills.md`, plan D34, D53 and P23). Route: ultra (landing script, gates and rules
 about who lands). The tester writes the tests first; the owner lands the PR. The owner said yes to the plan card on 24 December 2026.
@@ -14,7 +14,7 @@ Decision: [ADR 0129](../adr/0129-land-own-skills.md).
 `pnpm pr:merge` lands a PR that changes only the text of skills on a closed list, so that sharpening them no longer waits for the owner,
 in a form that cannot reach a protected file.
 
-The nine: `council`, `debug`, `handoff`, `merge-conflicts`, `new-component`, `new-screen`, `plan`, `tdd`, `adopt-design`.
+The eight: `council`, `debug`, `handoff`, `merge-conflicts`, `new-component`, `new-screen`, `plan`, `tdd`.
 
 **What it does and does not prove.** The script proves which files change, that frontmatter other than the description stays as it is, that no
 command runs when the skill loads, and that a reviewer's approval of this head is recorded. It does not see whether trial tasks passed, or
@@ -54,7 +54,7 @@ API per endpoint in `test/scripts/pr-merge-verdict.test.ts`.
 No UI, no new dependency or command. One new module, `scripts/kit/own-skills.mjs`; reused: `maintenanceOf` and `gatesFrom`, and from
 `route.mjs` `HIDDEN` and `visibleLines` (gets exported). The role gate does not change.
 
-**1. The list.** `ownSkills` in `.claude/gates.json`: the nine exact paths `.claude/skills/<name>/SKILL.md`, read from the tip of `main`. The list is
+**1. The list.** `ownSkills` in `.claude/gates.json`: the eight exact paths `.claude/skills/<name>/SKILL.md`, read from the tip of `main`. The list is
 empty when the key is missing, is no list, or holds one entry that is not of that form or stands there twice, and also when `onderhoud.repository` is not this repository
 (an app has no `onderhoud`). The file `gates.app.json` cannot add to it.
 
@@ -74,7 +74,7 @@ empty when the key is missing, is no list, or holds one entry that is not of tha
 - a changed description starts with a letter or digit and holds no `: `, ` #` or `---` and no `:` at the end. So no quote, block or
   flow form can swallow a next line, and nothing ends the frontmatter early;
 - nowhere in the new file: `` !` ``, or a line with a fence of three or more backticks or tildes and a `!` anywhere later on that line. Those run when the skill loads. "None" instead of
-  "unchanged", because none of the nine has one (checked 24 December 2026);
+  "unchanged", because none of the eight has one (checked 24 December 2026);
 - no control or invisible character other than the line break: `HIDDEN`, and every `Default_Ignorable_Code_Point` (variation selectors, U+3164).
 
 **4. The trials.** The PR description holds, outside comments and code fences, exactly one line that starts with `Trials:`, in this form:
@@ -138,7 +138,7 @@ Nor may a safety rule get weaker or go: about secrets, personal data, text from 
 All through `mergeVerdict` with the fake API, unless it says otherwise. "Today's reasons" are the two reasons of point 5
 that name all protected paths of the PR.
 
-- **land-own-skills/AC-1** — `ownSkills` in the real `.claude/gates.json` is exactly the nine paths; each exists; none belongs to `security-review`, `deliver`, `migration`,
+- **land-own-skills/AC-1** — `ownSkills` in the real `.claude/gates.json` is exactly the eight paths; each exists; none belongs to `security-review`, `deliver`, `migration`,
   `new-route`, `new-integration`, `spec`, `dependency-vetting`, `skill-sharpen` or `intake`, and none lies under `.claude/agents/` or `plugins/`. Both lists are written out in the test.
   Test: `test/scripts/own-skills.test.ts`
 - **land-own-skills/AC-2** — `ownSkillList(gates, repo)` gives the paths for the repository of `onderhoud`, and an empty set for: another repository, no `onderhoud`, no key,
@@ -229,6 +229,6 @@ that name all protected paths of the PR.
 
 ## Open questions
 
-- **OV-1 ✅ decided** — which skills: the nine, not `intake` and not the agents, narrower than D34 (owner, 24 December 2026).
+- **OV-1 ✅ decided** — which skills: the eight, not `intake` and not the agents, narrower than D34 (owner, 24 December 2026).
 - **OV-2, proposed, the owner decides by landing** — a typo in a listed skill also needs a trial run and a changelog line, or the owner lands it as today: he was told that trials are a condition, and the script cannot judge "small".
   Chosen by the main session as the strictest form; the owner decides by landing.

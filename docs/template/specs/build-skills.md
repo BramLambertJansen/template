@@ -376,7 +376,7 @@ Per skill in `plugins/evals/<name>/tasks.md`, following the recipe. A skill that
 
 **PR 4**
 
-- **build-skills/AC-13** — AC-1, AC-2 and AC-6 hold for `ontwerp-overnemen` and `adopt-design`; for `security-review` AC-2 holds without the two `developer.md` files, and AC-6.
+- **build-skills/AC-13** — AC-1, AC-2 and AC-6 hold for `ontwerp-overnemen` and `design`; for `security-review` AC-2 holds without the two `developer.md` files, and AC-6.
   Test: `test/rails/build-design-skill.test.ts`
 - **build-skills/AC-14** — In an assembled starter without `rails/hooks/`, `node scripts/kit/measure-design.mjs x.html --naam ../x` exits 2 with the message on `--naam`; so the overlay loads and reads its flags.
   `docs/design/_template.md` is in `copy` with class `kit`. Test: `test/rails/build-design-skill.test.ts`
@@ -408,7 +408,7 @@ Per skill in `plugins/evals/<name>/tasks.md`, following the recipe. A skill that
 - koppeling-agentlaag (PR 3): AC-7 "The skill `new-integration` is a shared skill (spec shared-skills) of at most 120 lines, points to "Facts" in the repo file, and that heading of the template names `koppelingen`".
   AC-9 "The skill sends the reader to "Integration with an external service" in `docs/golden-path.md`, which has the six links (AC-12), and names `pnpm integration:switch`". AC-13 and the other
   places: the new name. The section on the skill loses `allowed-tools` and the facts line. Lines 71 and 133 name `nieuw-route` and change in PR 1.
-- ontwerp-overnemen (PR 4): AC-1 with `.claude/skills/adopt-design/SKILL.md` and `name: adopt-design`; the message in "Texts" with `(skill adopt-design)`; the other places: the new name.
+- ontwerp-overnemen (PR 4): AC-1 with `.claude/skills/adopt-design/SKILL.md` (withdrawn) and `name: adopt-design`; the message in "Texts" with `(skill adopt-design)`; the other places: the new name.
   Its file, namespace and ids stay. Where it names `nieuw-scherm` or `nieuw-component`, the name changes in PR 2.
 - agents-leveren (PR 3): the two lines on `architect.md` point 6 and koppeling-agentlaag/AC-13 get `new-integration`; above the quoted table of `developer.md`, in PR 1: "Spec build-skills gives these skills English names."
 - skill-size-credit (PR 3): the sentence on `starter/.claude/skills/new-integration/SKILL.md` goes to the past tense; the file is withdrawn.

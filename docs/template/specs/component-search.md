@@ -119,7 +119,7 @@ framework (2 of 84)
 - Notice · … · src/core/web/ui/notice.tsx:14 · tone=error|info|success|warning · used by 6 (…)
 in a screen (1 of 5)
 - StockLevel · src/web/features/orders/order-page.tsx:48
-Not shared yet. If it fits, propose to move it to src/web/ui (skill new-component); do not copy it.
+Not shared yet. If it fits, move it to src/web/ui (skill new-component); do not copy it.
 ```
 
 - `(n of m)`: matches and all components of the group. An empty group shows `own (0 of 12)` and no lines, so an agent sees that it was searched.
@@ -145,7 +145,7 @@ Usage: node scripts/kit/code-map.mjs --components <word...> [--all]
 
 "Used nowhere" is only listed for own components: in an app most of the framework is not used yet. A report, never a refusal. A name that is in two screens counts twice and is written once.
 
-**With R-UI-03.** Moving a component out of a screen is proposed like a variant, so "stop and propose" holds; a brief or spec that already names the move is that yes. It moves with its line, export and example, the first screen uses it too, and what the framework has in it is derived, not forked.
+**With R-UI-03.** Moving a component out of a screen counts as a new component: it is made in the same PR, called new there with the screen it came from, and the owner decides in the PR. It moves with its line, export, example and row, the first screen uses it too, and what the framework has in it is derived, not forked.
 
 ### The screen rules in an app
 
@@ -164,6 +164,7 @@ brackets at the end; an app has no rulebook. The parts "How" and "Built" stay be
 | R-UI-02 | `a base component for every app through a PR in the template` | `` something every app needs: file a lesson (`.claude/skills/deliver/lessons.md`) `` |
 | R-UI-01 | `node scripts/kit/facts.mjs tokens` | `node scripts/tokens.mjs` |
 | R-CODE-07 | `` formatting only through `lib/format.ts` `` | `` formatting only through `useFormat()` `` |
+| R-UI-03 | `` (for every app: R-UI-02)` `` | nothing |
 
 Its head, verbatim after the frontmatter:
 
@@ -176,7 +177,7 @@ Read before planning or editing `src/web`. This file is the kit's: an update rep
 **R-UI-03** gets one text that holds in both repositories, in `docs/framework.md` and `.claude/rules/web.md`:
 
 ```text
-Search first on what it must do, in English: `node scripts/kit/code-map.mjs --components <words>`; extend the recipe; if nothing fits: stop and propose a variant
+Search first on what it must do, in English: `node scripts/kit/code-map.mjs --components <words>`; extend the recipe; if nothing fits: make it once in `src/web/ui`, from tokens and existing parts, usable for a second screen (skill `new-component`), and call it new with its reason in the PR, where the owner decides (for every app: R-UI-02); only a layout for the whole app is proposed first
 ```
 
 **Update.** The file has class `kit` through `.claude/**`: `kit:update` adds it, replaces it later, and `check:kit` sees an edit. An app that already has a file with that name gets the existing block `taken` and moves its text to `CLAUDE.app.md` first.
@@ -186,15 +187,15 @@ Search first on what it must do, in English: `node scripts/kit/code-map.mjs --co
 | File | Change |
 |---|---|
 | `.claude/repo.md` and `starter/.claude/repo.md`, "Facts" | `` Components: search on what it must do, in English: `node scripts/kit/code-map.mjs --components <words>`. `` In the starter also: `` Screen rules: `.claude/rules/web.md`, before planning or editing `src/web`. `` To stay under its limit of 2048 bytes it drops what `AGENTS.md` or its own form already says: where specs are, the plain code map, "in doubt the higher", and the barrel, which the search replaces. |
-| `.claude/skills/new-screen/SKILL.md`, before the steps | "Look up the components and permissions that exist" becomes "Search a component for each part of the screen, on what it must do, and look up the permissions that exist" |
-| `.claude/skills/new-component/SKILL.md` | step 1: "Look up the components that exist" becomes "Search on what it must do, twice with other words"; end of step 1: `` A hit under `in a screen` that fits: propose to move that one, and let its screen use it from `src/web/ui`; never copy it. ``; end of step 2: `` Directly above it one line: `/** @purpose <what it is for>. Also: <other words>. */`. `` |
+| `.claude/skills/new-screen/SKILL.md`, before the steps | "Look up the components and permissions that exist" becomes: the parts and their sources stand in the table of the skill `design`, which searches each on what it must do ([design-skill](design-skill.md)); the permissions that exist are looked up |
+| `.claude/skills/new-component/SKILL.md` | step 1: "Look up the components that exist" becomes "Search on what it must do, twice with other words"; end of step 1: `` A hit under `in a screen` that fits: move that one, and let its screen use it from `src/web/ui`; never copy it. ``; end of step 2: `` Directly above it one line: `/** @purpose <what it is for>. Also: <other words>. */`. `` |
 | `.claude/skills/spec/SKILL.md`, step 3 | the search in place of `facts.mjs components` |
 | `starter/.claude/skills/spec/SKILL.md`, step 3 (a second copy) | "name existing components" becomes `` name existing components, searched as "Facts" in `.claude/repo.md` says `` |
 | `.claude/review/ux.md` | `` A new component: read its `@purpose` line and those of its neighbors (Grep in `src/web/ui` and `src/core/web/ui`). Is the line right, and could a neighbor have done it? Does another screen in `src/web/features` have the same (Grep)? `` |
 | `eslint.config.js`, message of `classes` | the search in place of `facts.mjs components`; the starter names a script today that no app has |
 | `scripts/kit/templates/spec.md.tmpl` | the same; the cut for it in `starter-overlays.mjs` goes |
 
-The two screen skills, `.claude/review/` and the repo file reach an app through the assembly; of these only the repo file and the skill `spec` have a second copy. `adopt-design` already points to "Facts" and is replaced in piece 4.
+The two screen skills, `.claude/review/` and the repo file reach an app through the assembly; of these only the repo file and the skill `spec` have a second copy. `design`, which took the place of the old design skill in piece 4, points to "Facts" ([design-skill](design-skill.md)).
 
 **What stays.** `AGENTS.md`, the template agents architect, developer and tester, and the line at the start of a session (`rails/hooks/lib/workflow.mjs`) keep `components` as a section of the facts. That is enough: its first line names the search, and the skills they follow for a screen or a spec send to the search itself. The agents of the starter do not name it.
 

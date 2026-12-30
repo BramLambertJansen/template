@@ -1,6 +1,8 @@
-# 0129 — The main session lands text changes of nine ordinary skills
+# 0129 — The main session lands text changes of eight ordinary skills
 
 Status: accepted
+
+Revised: 2026-12-30: point 1: the list has eight skills; adopt-design became design, which the owner lands
 
 Threshold: A3 (a protected path loses the owner's landing for one kind of change) and A4 (changes [0069](0069-agent-merge-niet-kritiek.md) point 1,
 [0078](0078-leerlus-met-bewijs.md) (the owner merges on a `baseline:` line), [0093](0093-agent-onder-eigenaaraccount.md) point 4, [0107](0107-gedragsbaseline-voor-tekstwijzigingen.md) point 7, [0126](0126-three-work-routes.md) point 3 and [0128](0128-brief-for-full-work.md) points 1 and 6).
@@ -14,7 +16,7 @@ land those, once a safe form existed.
 
 ## Decision
 
-1. **A closed list of nine:** `council`, `debug`, `handoff`, `merge-conflicts`, `new-component`, `new-screen`, `plan`, `tdd` and `adopt-design`. It stands in
+1. **A closed list of eight:** `council`, `debug`, `handoff`, `merge-conflicts`, `new-component`, `new-screen`, `plan` and `tdd`. It stands in
    `.claude/gates.json`, which only the owner lands, and is read from `main`. This is narrower than D34: `intake` and the agents `architect`, `developer` and `docs` stay with the owner.
 2. **Text only, all or nothing.** The PR holds only those `SKILL.md` files and one new changelog fragment. In the frontmatter only the description may change, and no command may run when
    the skill loads. Anything else, or anything unreadable, and the PR is the owner's as before.
@@ -31,7 +33,7 @@ land those, once a safe form existed.
 - **Everything outside the floor, as D34 said:** `intake` decides on the route and the agent files hold roles; a weaker text there weakens the guard.
 - **A row in the path table:** a path cannot say "only the text", and it would also free the frontmatter and the other files.
 - **Let the script read the trial results:** the main session writes them itself, so it would prove no more than the line.
-- **Leave it with the owner:** safest, but the nine decide on no landing, right or review, and a waiting change is a lesson that is not used yet.
+- **Leave it with the owner:** safest, but the eight decide on no landing, right or review, and a waiting change is a lesson that is not used yet.
 
 ## Consequences
 
