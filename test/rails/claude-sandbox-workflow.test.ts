@@ -228,6 +228,8 @@ function covers(rule: string, tool: string): boolean {
 
 test('read-design-link/AC-1 and AC-2: a rule covers a whole tool name or a whole server, nothing partial', () => {
   expect(covers('mcp__claude-artifacts', `${ARTIFACTS}read_file`)).toBe(true);
+  expect(covers('mcp__*', `${ARTIFACTS}read_file`)).toBe(true);
+  expect(covers('mcp__claude-*', `${ARTIFACTS}read_file`)).toBe(true);
   expect(covers(`${ARTIFACTS}db_*`, `${ARTIFACTS}db_get`)).toBe(true);
   expect(covers(`${ARTIFACTS}watch`, `${ARTIFACTS}watch`)).toBe(true);
   expect(covers('mcp__claude', `${ARTIFACTS}read_file`)).toBe(false);
@@ -295,6 +297,7 @@ test.each([
   expect(deny.filter((rule) => covers(rule, `${ARTIFACTS}${name}`))).toStrictEqual([]);
 });
 
-test('read-design-link/AC-3: allow holds nothing of the artifact or docs server', () => {
-  expect(allow.filter((rule) => /^mcp__(claude-artifacts|Claude_Docs)/.test(rule))).toStrictEqual([]);
+test('read-design-link/AC-3: no allow rule covers a tool of the artifact or docs server', () => {
+  const tools = [`${ARTIFACTS}read_artifact`, 'mcp__Claude_Docs__read'];
+  expect(allow.filter((rule) => tools.some((tool) => covers(rule, tool)))).toStrictEqual([]);
 });

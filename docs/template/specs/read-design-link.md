@@ -105,7 +105,7 @@ text, or the rule is the bare name of the server.
 - **read-design-link/AC-2** — Given the same list, then no rule covers any of the 17 other tools of that server: `describe_capabilities`, `describe_type`, `emulator_type_files`, `get_artifact`, `guide`,
   `list_artifacts`, `list_assets`, `list_files`, `list_folders`, `list_types`, `read_all_comments`, `read_artifact`, `read_asset`, `read_comments`, `read_declaration`, `read_file`,
   `read_shared_artifact`. Red before the change. Test: `test/rails/claude-sandbox-workflow.test.ts`
-- **read-design-link/AC-3** — Given `.claude/settings.json`, then `permissions.allow` holds no entry that starts with `mcp__claude-artifacts` or `mcp__Claude_Docs`. Regression pin, green before the change.
+- **read-design-link/AC-3** — Given `.claude/settings.json`, then `permissions.allow` holds no rule that covers a tool of `mcp__claude-artifacts__` or `mcp__Claude_Docs__`. Regression pin, green before the change.
   Test: `test/rails/claude-sandbox-workflow.test.ts`
 
 That the role gate asks the main session and refuses a subagent for every tool outside `mcpReadOnly` is already tested, under any server name: `test/hooks/role-gate.test.ts`, "MCP tools (WS-06)". That file also pins `mcpReadOnly` as empty, and the recorded list pins the bare
