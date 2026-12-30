@@ -58,7 +58,7 @@ A deny rule wins over an allow rule, so "refuse the server, allow a few tools" c
 "mcp__claude-artifacts__unwatch",
 ```
 
-Two groups are refused although they change nothing in the artifact. `db_*` reads and writes the data that people entered in a page, with their names; a design needs none of it. `watch` lets later comments
+Two groups are refused as a whole, although part of them only reads. `db_*` reads and writes the data that people entered in a page, with their names; a design needs none of it. `watch` lets later comments
 of others wake the session after one yes; `unwatch` is only its other half. The other 17 tools only return content or a description (their own descriptions, read on 30 December 2026).
 
 `mcp__Claude_Docs` stays refused as a whole. A deny rule takes `*` in the tool name ([documentation](https://code.claude.com/docs/en/permissions), read on 30 December 2026). A pattern instead of
@@ -101,7 +101,7 @@ text, or the rule is the bare name of the server.
   `create_from_type`, `db_get`, `db_list`, `db_profiles`, `db_query`, `db_rules_get`, `db_str_replace`, `db_usage`, `db_whoami`, `db_write`, `db_write_files`, `declare_capabilities`, `delete_artifact`,
   `delete_asset`, `edit_version`, `move_to_folder`, `pin_artifact`, `publish_files`, `publish_version`, `reply_comment`, `reply_shared_comment`, `resolve_comment`, `unpin_artifact`, `unwatch`,
   `upload_asset`, `watch`; and also the made-up later names `delete_comment` and `publish_page`.
-  Green before the change too: it guards that opening the server opens no writing. Test: `test/rails/claude-sandbox-workflow.test.ts` (new)
+  Green before the change too: it guards that opening the server opens no writing, no data and no comment-following. Test: `test/rails/claude-sandbox-workflow.test.ts` (new)
 - **read-design-link/AC-2** — Given the same list, then no rule covers any of the 17 other tools of that server: `describe_capabilities`, `describe_type`, `emulator_type_files`, `get_artifact`, `guide`,
   `list_artifacts`, `list_assets`, `list_files`, `list_folders`, `list_types`, `read_all_comments`, `read_artifact`, `read_asset`, `read_comments`, `read_declaration`, `read_file`,
   `read_shared_artifact`. Red before the change. Test: `test/rails/claude-sandbox-workflow.test.ts` (new)
@@ -125,7 +125,7 @@ That the role gate asks the main session and refuses a subagent for every tool o
 
 - `test/rails/fixtures/claude-sandbox-workflow/boundaries.json`: `deny` gets the same 15 lines in the same place, because "deny and ask stay unchanged next to the targeted new allows" compares exactly and in
   order. Reason (R-TEST-02): this spec; the comparison itself stays, and the test gets a `CHANGED` comment that names it.
-- `docs/operations/token-baseline.md`, "Fixed load": the number after the change, from the Test plan.
+- `docs/operations/token-baseline.md`, "Fixed load": not in this PR. The number can only be measured after landing (Test plan); it follows in a later PR when it changes the text there.
 - `docs/template/specs/external-plugins.md`, "Rule on MCP": behind "Verbatim" comes "(later widened by read-design-link)".
 - Changelog fragment `docs/template-changelog.d/claude-project-thread-fp5azb.md`, `kind: changed`, without "When updating".
 - The starter: nothing. `starter/.claude/settings.json` has no rule on an MCP server, so an app can already read a design; its own guard judges each MCP call by name.
@@ -142,10 +142,10 @@ Making or changing artifacts, Claude Docs, reading without a question per call, 
 
 - `pnpm exec vitest run test/rails/claude-sandbox-workflow.test.ts test/docs/external-plugins.test.ts`, and `pnpm ratchet` (`AGENTS.md` did not grow).
 - PR step, because the tests prove only the text of the settings and not what Claude Code does with `*`: a trial with a made-up local MCP server named `claude-artifacts` that offers all 46 names, under the
-  `permissions.deny` of the branch. The 29 are neither in the tool list nor found by the tool search nor callable; `read_artifact` is found and called, as the control that the trial can see a tool. If a refused
+  `permissions.deny` of the branch. The 29 are neither in the tool list nor found by the tool search nor callable; `read_artifact` is found and called, as the control that the trial can see a tool. It runs without the hooks of the project, so that a refusal can only come from the deny list; the PR names the version of Claude Code. If a refused
   tool is still there, the patterns do not work: stop, and write the full names.
-- PR step, after landing: in a new session on the template the owner reads a design through its link once.
-- PR step: `/context` at the start of that session, next to the 79.4K of 22 December 2026 with an aim of at most 80K. The names and instructions of this server come back, so it can go over; report the number to the owner.
+- After landing: in a new session on the template the owner reads a design through its link once, and none of the 29 is in the list or found by the tool search.
+- After landing: `/context` at the start of that session, next to the 79.4K of 22 December 2026 with an aim of at most 80K. The names and instructions of this server come back, so it can go over; report the number to the owner.
 
 ## Open questions
 
