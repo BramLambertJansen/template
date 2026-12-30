@@ -185,6 +185,68 @@ test('screen-check/AC-2: a wide table in its own scroll frame passes', async ({ 
   expect(await faultsOf(page, testInfo, content)).toStrictEqual([]);
 });
 
+const wideButton = '<button id="wide" style="display:block;width:600px">Wide button</button>';
+
+test('screen-check/AC-2: a wide button in a main or a box that was only asked to scroll down is named', async ({
+  page,
+}, testInfo) => {
+  const content = html(
+    `<div style="overflow-y:auto;max-height:400px">${wideButton.replace('"wide"', '"in-box"')}</div>${wideButton.replace('"wide"', '"in-main"')}`,
+    'main { overflow-y: auto; height: 600px }',
+  );
+
+  const lines = ofKind(await faultsOf(page, testInfo, content), 'sideways scrolling');
+
+  expect(widthsOf(naming(lines, 'in-box'))).toStrictEqual(['320', '375']);
+  expect(widthsOf(naming(lines, 'in-main'))).toStrictEqual(['320', '375']);
+});
+
+test('screen-check/AC-2: a main that scrolls both ways excuses nothing', async ({ page }, testInfo) => {
+  const content = html(wideButton, 'main { overflow: auto; height: 600px }');
+
+  const lines = ofKind(await faultsOf(page, testInfo, content), 'sideways scrolling');
+
+  expect(naming(lines, 'wide')).toHaveLength(1);
+});
+
+test('screen-check/AC-2: a wide button in a modal dialog is named, and the dialog that scrolls sideways', async ({
+  page,
+}, testInfo) => {
+  await page.setContent(
+    html(
+      `<dialog id="box" aria-label="Box">${wideButton}</dialog><script>document.getElementById('box').showModal()</script>`,
+    ),
+  );
+
+  const lines = ofKind(await faults(page.getByRole('dialog'), testInfo), 'sideways scrolling');
+
+  expect(widthsOf(naming(lines, 'wide'))).toContain('320');
+  expect(lines.filter((line) => line.startsWith('- sideways scrolling: the dialog sticks out '))).toHaveLength(1);
+});
+
+test('screen-check/AC-2: a scroll frame that itself sticks out of the screen excuses nothing', async ({
+  page,
+}, testInfo) => {
+  const content = html(
+    '<div style="overflow-x:auto;width:600px" tabindex="0" role="region" aria-label="Frame"><button id="far" style="display:block;margin-left:290px;width:100px">Far</button></div>',
+  );
+
+  const lines = ofKind(await faultsOf(page, testInfo, content), 'sideways scrolling');
+
+  expect(widthsOf(naming(lines, 'far'))).toStrictEqual(['320', '375']);
+});
+
+test('screen-check/AC-2: a block without control or text is named as the widest on the page line', async ({
+  page,
+}, testInfo) => {
+  const content = html('<div><div id="banner" style="width:500px;height:20px;background:#ccc"></div></div>');
+
+  const lines = ofKind(await faultsOf(page, testInfo, content), 'sideways scrolling');
+
+  expect(lines).toHaveLength(1);
+  expect(lines[0]).toContain('- sideways scrolling: the page sticks out 180 px, widest: div#banner (');
+});
+
 test('screen-check/AC-3: a button past the side inside overflow hidden or clip is named', async ({
   page,
 }, testInfo) => {
@@ -537,6 +599,47 @@ test('screen-check/AC-13: fixed bars with room but no scroll-padding hide the fo
   expect(middle).toContain('top-bar');
   expect(middle).toContain('bottom-bar');
   expect(naming(lines, 'off'), 'a disabled control gets no focus').toStrictEqual([]);
+  expect(places(lines).sort(), 'every width, with normal and large text').toStrictEqual(
+    WIDTHS.flatMap((width) => [`${String(width)} px`, `${String(width)} px, text 200 %`]).sort(),
+  );
+  expect(all.join('\n'), 'one element is not counted twice').not.toContain('elements)');
+});
+
+test('screen-check/AC-13: a control with a tab stop that does not take the focus is named', async ({
+  page,
+}, testInfo) => {
+  const content = html(
+    '<button id="lost" onfocus="this.blur()">Lost</button> <button tabindex="-1">No tab stop</button> <button onfocus="document.getElementById(\'next\').focus()">Passes on</button> <button id="next">Next</button>',
+  );
+
+  const lines = await faultsOf(page, testInfo, content);
+
+  expect(lines).toHaveLength(1);
+  expect(lines[0]).toContain('- focus not taken: button#lost "Lost" does not take the focus (');
+});
+
+test('screen-check/AC-12: a cell stops clear of a sticky last column', async ({ page }, testInfo) => {
+  const cell = (tag: string, text: string) => `<${tag}>${text}</${tag}>`;
+  const row = (tag: string) =>
+    `<tr>${['A', 'B', 'C', 'D', 'E', 'F'].map((text) => cell(tag, `${text}${text}`)).join('')}</tr>`;
+  const content = html(
+    `<div style="overflow-x:auto" tabindex="0" role="region" aria-label="Table"><table>${row('th')}${row('td')}</table></div>`,
+    'table { width:900px; table-layout:fixed; border-collapse:collapse } th,td { width:150px; padding:0; text-align:right } th:last-child,td:last-child { position:sticky; right:0; width:100px; background:#eee; color:#000 }',
+  );
+
+  expect(await faultsOf(page, testInfo, content)).toStrictEqual([]);
+});
+
+test('screen-check/AC-12: a text taller than the frame that scrolls the page is judged in view', async ({
+  page,
+}, testInfo) => {
+  // Centred in the frame of 700 px, the first line of this block of 1000 px lands under the bar at the top.
+  const content = html(
+    `<div id="top-bar" style="position:fixed;top:0;left:0;right:0;height:100px;background:#ddd;color:#000">Menu</div><div style="position:absolute;top:200px;bottom:0;left:0;right:0;overflow:auto" tabindex="0" role="region" aria-label="Page"><div style="height:800px"></div><p style="height:1000px">A tall block</p><div style="height:800px"></div></div>`,
+    'body { padding-top:100px }',
+  );
+
+  expect(await faultsOf(page, testInfo, content)).toStrictEqual([]);
 });
 
 test('screen-check/AC-13: with scroll-padding the same page passes', async ({ page }, testInfo) => {
@@ -604,6 +707,8 @@ test('screen-check/AC-16: the dev role switcher hides nothing and is not in the 
   const file = picture(testInfo.outputPath('sample'), '375-light.png');
   const colors = await readPicture<string[]>(context, file, 'return [at(300, 100), at(50, canvas.height - 20)];');
   expect(colors).toStrictEqual(['255,255,255', '255,255,255']);
+  await expect(page.locator('#dev-rolwisselaar'), 'the switcher is back').toBeVisible();
+  expect(await page.evaluate<boolean>("document.documentElement.hasAttribute('data-theme')")).toBe(false);
 });
 
 test('screen-check/AC-16: the same element with another id is refused', async ({ page }, testInfo) => {
@@ -633,6 +738,35 @@ test('screen-check/AC-17: one error holds all faults, one line per fault, with t
   expect(past[0]).toContain(' sticks out 20 px (');
   expect(widthsOf(past)).toStrictEqual(['320', '375']);
   expect([...pictures(testInfo.outputPath('sample')).keys()].sort()).toStrictEqual(PICTURES);
+});
+
+test('screen-check/AC-17: the same description on more elements says how many', async ({ page }, testInfo) => {
+  const content = html('<button style="min-width:0;width:30px">Delete</button> '.repeat(5));
+
+  const lines = ofKind(await faultsOf(page, testInfo, content), 'target under 44 px');
+
+  expect(lines).toHaveLength(1);
+  expect(lines[0]).toContain(' is 30 x 44 (5 elements) (');
+});
+
+test('screen-check/AC-17: an unexpected error late in the check keeps the faults found until then', async ({
+  page,
+}, testInfo) => {
+  // The first focus takes the measuring code away: the next focus step and the cleanup both fail.
+  await page.setContent(
+    html(
+      '<button id="small" style="min-width:0;width:30px">S</button> <button onfocus="delete window.__screenCheck">B</button>',
+    ),
+  );
+
+  const message = await inspectScreen({ name: 'late', shows: page.locator('h1'), folder: testInfo.outputPath() }).then(
+    () => 'passed',
+    (error: unknown) => (error instanceof Error ? error.message : String(error)),
+  );
+
+  expect(message).toContain('screen-check: late stopped: ');
+  expect(message, 'the first error, not the one of the cleanup').toContain("(reading 'focus')");
+  expect(message).toContain('- target under 44 px: button#small');
 });
 
 test('screen-check/AC-18: what the screen must show is gone at one width', async ({ page }, testInfo) => {
@@ -824,8 +958,42 @@ for (const [key, address] of [
 
     expect(message).toContain(key);
     expect(message.replaceAll(key, '')).toContain(address);
+    expect(message).toContain(', which is not its address');
   });
 }
+
+const failure = (run: Promise<unknown>): Promise<string> =>
+  run.then(
+    () => 'passed',
+    (error: unknown) => (error instanceof Error ? error.message : String(error)),
+  );
+
+test('screen-check/AC-21: no message holds the query, which can carry a token', async ({ page, browser }) => {
+  await serve(page);
+  const second = await page.context().newPage();
+  await serve(second);
+  const to = `${ORIGIN}/x?token=secret`;
+  const entry =
+    (shown: (own: Page) => Locator): Screens[string] =>
+    async ({ page: own }) => {
+      await own.goto(to);
+      await second.goto(to);
+      return shown(own);
+    };
+  const open = (address: string, shown: (own: Page) => Locator) =>
+    failure(openScreen({ screens: { [address]: entry(shown) }, address, page, browser }));
+
+  const messages = [
+    await open('/x', (own) => own.locator('#not-there')),
+    await open('/y', (own) => own.locator('h1')),
+    await open('/x', () => second.locator('h1')),
+  ];
+
+  expect(messages[0]).toContain('shows nothing at /x');
+  expect(messages[1]).toContain('arrived at /x');
+  expect(messages[2]).toContain('of another page than /x');
+  expect(messages.join('\n')).not.toContain('secret');
+});
 
 const SILENCERS: Readonly<Record<string, string>> = {
   'skip()': 'test.skip();',
@@ -854,6 +1022,8 @@ function sampleSpec(): string {
     },
   };
   await openScreen({ screens, address: '/x', page, browser });
+  // As checkScreen can fail: an expected failure must not survive openScreen.
+  ${body.includes('test.fail') ? "throw new Error('a fault of the screen');" : ''}
 });`,
   );
   return [
@@ -863,9 +1033,14 @@ function sampleSpec(): string {
   ].join('\n');
 }
 
+const result = z.object({ error: z.object({ message: z.string() }).optional() });
 const report = z.object({
   suites: z.array(
-    z.object({ specs: z.array(z.object({ title: z.string(), tests: z.array(z.object({ status: z.string() })) })) }),
+    z.object({
+      specs: z.array(
+        z.object({ title: z.string(), tests: z.array(z.object({ status: z.string(), results: z.array(result) })) }),
+      ),
+    }),
   ),
 });
 
@@ -890,9 +1065,12 @@ test('screen-check/AC-22: an entry that skips or expects a failure makes the tes
       { cwd: dir, encoding: 'utf8', maxBuffer: 16 * 1024 * 1024 },
     );
 
-    const outcomes = report
-      .parse(JSON.parse(run.stdout))
-      .suites.flatMap((suite) => suite.specs.map((spec) => [spec.title, spec.tests[0]?.status]));
+    const specs = report.parse(JSON.parse(run.stdout)).suites.flatMap((suite) => suite.specs);
+    for (const spec of specs.filter(({ title }) => title !== 'control'))
+      expect(spec.tests[0]?.results[0]?.error?.message, spec.title).toContain(
+        'may not skip the test or expect it to fail',
+      );
+    const outcomes = specs.map((spec) => [spec.title, spec.tests[0]?.status]);
     expect(Object.fromEntries(outcomes), run.stdout).toStrictEqual({
       control: 'expected',
       ...Object.fromEntries(Object.keys(SILENCERS).map((title) => [title, 'unexpected'])),
@@ -923,5 +1101,5 @@ test('screen-check/AC-23: an entry that returns a locator of another page is ref
     );
 
   expect(await open(page)).toBe('passed');
-  expect(await open(second)).not.toBe('passed');
+  expect(await open(second)).toContain('returns a locator of another page than /x');
 });

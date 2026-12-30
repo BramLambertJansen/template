@@ -165,6 +165,10 @@ describe('what counts as an entry', () => {
     "import { type Page, expect } from '@playwright/test';",
     "const { test } = await import('@playwright/test');",
     'const later = () => import("@playwright/test");',
+    "const { test } = require('@playwright/test');",
+    "import playwright = require('@playwright/test');",
+    "export { test } from '@playwright/test';",
+    "export * from '@playwright/test';",
   ])('screen-check/AC-26: %s gets its own message', (line) => {
     expect(errorsOf(small, tableOf(KEYS, [line]))).toStrictEqual([onlyTypes(2)]);
   });
@@ -205,6 +209,22 @@ describe('screen-check/AC-27: when nothing can be judged, only that is said', ()
 
     expect(errorsOf({ ...small, tree }, wrong())).toStrictEqual([NO_ADDRESSES]);
   });
+
+  test('screen-check/AC-27: one address that cannot be read is named, not left out', () => {
+    const tree = small.tree.replace(/(interface FileRoutesByTo \{[^}]*'\/things': )typeof \w+/, '$1SomethingElse');
+    expect(tree).not.toBe(small.tree);
+
+    expect(errorsOf({ ...small, tree }, wrong())).toStrictEqual([
+      "src/web/routeTree.gen.ts: the address '/things' in FileRoutesByTo cannot be read",
+    ]);
+  });
+});
+
+test('screen-check/AC-28: a layout without an address and without an index needs no entry at /', async () => {
+  const app = await appOf({ _shell: screen('/_shell'), '_shell.inside': screen('/_shell/inside') });
+  expect(app.tree, 'the router gives / to the layout').toMatch(/interface FileRoutesByTo \{[^}]*'\/':/);
+
+  expect(errorsOf(app, tableOf([]))).toStrictEqual([noEntry('/inside')]);
 });
 
 describe('screen-check/AC-28: which addresses need an entry', () => {
@@ -307,9 +327,10 @@ test('screen-check/AC-30: in this repository exactly nine addresses need an entr
 });
 
 describe('screen-check/AC-31: check:catalog on a small app', () => {
-  /** A small app without components of its own and with one screen at `/`. */
+  /** A small app without components of its own, with one screen at `/` and an address that only redirects. */
   async function smallApp(keys: readonly string[]): Promise<App> {
-    const app = await appOf({ index: screen('/') });
+    const redirects = "{ beforeLoad: () => { throw redirect({ to: '/' }); } }";
+    const app = await appOf({ index: screen('/'), old: route('/old', redirects) });
     write(app.root, 'src/web/ui/index.ts', 'export {};\n');
     write(
       app.root,

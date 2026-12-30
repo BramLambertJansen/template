@@ -66,28 +66,57 @@ export const MEASURE = String.raw`(() => {
   const truncates = (css) => css.textOverflow === 'ellipsis' || css.webkitLineClamp !== 'none';
   const screenWidth = () => document.documentElement.clientWidth;
   const past = (box) => (box.left < screenWidth() && box.right > 0 ? Math.max(box.right - screenWidth(), -box.left) : 0);
-  // Its own scroll frame, an ellipsis or a line clamp, as long as that box itself lies on the screen.
+  // \`overflow-y: auto\` alone computes overflow-x to auto as well. Only where x still scrolls without y was the box
+  // asked to scroll sideways.
+  const asksSideways = (el) => {
+    if (!/auto|scroll/.test(style(el).overflowX)) return false;
+    const { scrollLeft, scrollTop } = el;
+    const value = el.style.getPropertyValue('overflow-y');
+    const priority = el.style.getPropertyPriority('overflow-y');
+    el.style.setProperty('overflow-y', 'visible', 'important');
+    const asked = /auto|scroll/.test(style(el).overflowX);
+    el.style.setProperty('overflow-y', value, priority);
+    el.scrollTo({ left: scrollLeft, top: scrollTop, behavior: 'instant' });
+    return asked;
+  };
+  // Its own sideways scroll frame, an ellipsis or a line clamp, as long as that box itself lies on the screen. The frame
+  // of the whole screen, a main or a modal dialog, is never one.
   const excused = (el) => {
     for (let up = el; up && up !== document.body && up !== document.documentElement; up = up.parentElement) {
       if (rect(up).left < -2 || rect(up).right > screenWidth() + 2) continue;
-      if (/auto|scroll/.test(style(up).overflowX) || truncates(style(up))) return true;
+      if (truncates(style(up))) return true;
+      if (!up.matches('main, dialog:modal, [aria-modal="true"]') && asksSideways(up)) return true;
     }
     return false;
   };
-  const sticksOut = (what, out) => ({
+  const sticksOut = (el, what, out) => ({
+    el,
     key: 'sideways ' + what,
     text: 'sideways scrolling: ' + what + ' sticks out ' + Math.round(out) + ' px',
     weight: out,
   });
+  // The page, or the modal dialog over it, as a whole: an image or empty block is neither control nor text, so the
+  // line names what reaches furthest, the deepest of equals, unless that already has a line of its own.
+  const whole = (dialog, listed) => {
+    const box = dialog || document.documentElement;
+    const out = box.scrollWidth - (dialog ? dialog.clientWidth : screenWidth());
+    if (out <= 0 || (dialog && /hidden|clip/.test(style(dialog).overflowX))) return [];
+    let widest = null;
+    let reach = screenWidth();
+    for (const el of (dialog || document.body).querySelectorAll('*')) {
+      if (rect(el).right >= reach && !excused(el)) [widest, reach] = [el, rect(el).right];
+    }
+    const line = sticksOut(box, dialog ? 'the dialog' : 'the page', out);
+    const named = widest && !listed.some((el) => el.contains(widest));
+    return [named ? { ...line, text: line.text + ', widest: ' + describe(widest) } : line];
+  };
   // One measure per element: a control that sticks out is measured by its own box, not by its text as well.
-  const sideways = (items, isModal) => {
-    const page = document.documentElement.scrollWidth - screenWidth();
-    const whole = page > 0 && !isModal ? [sticksOut('the page', page)] : [];
+  const sideways = (items, dialog) => {
     const out = new Map();
     for (const { el, box } of items) {
-      if (!out.has(el) && past(box) > 2 && !excused(el)) out.set(el, sticksOut(describe(el), past(box)));
+      if (!out.has(el) && past(box) > 2 && !excused(el)) out.set(el, sticksOut(el, describe(el), past(box)));
     }
-    return whole.concat([...out.values()]);
+    return whole(dialog, [...out.keys()]).concat([...out.values()]);
   };
 
   const inSentence = (el) => el.matches('a[href], [role="link"]') && style(el).display === 'inline' &&
@@ -96,7 +125,8 @@ export const MEASURE = String.raw`(() => {
     if ((box.width >= 43.5 && box.height >= 43.5) || inSentence(el)) return [];
     const what = describe(show);
     const size = Math.round(box.width) + ' x ' + Math.round(box.height);
-    return [{ key: 'target ' + what, text: 'target under 44 px: ' + what + ' is ' + size, weight: -box.width * box.height }];
+    const text = 'target under 44 px: ' + what + ' is ' + size;
+    return [{ el: show, key: 'target ' + what, text, weight: -box.width * box.height }];
   });
 
   // The box that hides part of this text, if one does: more than 2 px sideways or a quarter of the font in height.
@@ -126,7 +156,7 @@ export const MEASURE = String.raw`(() => {
     const box = hider(el, union(lines()), parseFloat(style(el).fontSize));
     if (!box) return [];
     const text = 'text cut off: ' + describe(box);
-    return [{ key: text, text, weight: 0 }];
+    return [{ el: box, key: text, text, weight: 0 }];
   });
 
   const sized = (root) => [...new Set([...texts(root).map((text) => text.el), ...root.querySelectorAll(FIELDS)])]
@@ -139,7 +169,7 @@ export const MEASURE = String.raw`(() => {
     const size = fontSize(el);
     if (normal === undefined || size >= normal * 1.5 - 0.01) return [];
     const text = 'text does not grow: ' + what + ' stays ' + Math.round(size) + ' px';
-    return [{ key: 'grow ' + what, text, weight: -size }];
+    return [{ el, key: 'grow ' + what, text, weight: -size }];
   });
 
   const keepingScroll = (el, look) => {
@@ -160,22 +190,35 @@ export const MEASURE = String.raw`(() => {
     }
     return null;
   };
-  const under = (kind, verb, what, over) => {
-    const text = kind + ': ' + what + ' ' + verb + ' under ' + describe(over);
-    return { key: text, text, weight: 0 };
+  const under = (kind, verb, el, over) => {
+    const text = kind + ': ' + describe(el) + ' ' + verb + ' under ' + describe(over);
+    return { el, key: text, text, weight: 0 };
   };
-  const centre = (el) => el.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'instant' });
+  // Sideways to the middle too, or a cell stays under a sticky column that the user can scroll it free of.
+  const centre = (el) => el.scrollIntoView({ block: 'center', inline: 'center', behavior: 'instant' });
   const hiddenControls = (found) => found.flatMap((item) => keepingScroll(item.show, () => {
     centre(item.show);
     const over = cover(item, rect(item.show));
-    return over ? [under('hidden', 'lies', describe(item.show), over)] : [];
+    return over ? [under('hidden', 'lies', item.show, over)] : [];
   }));
+  // The first line itself to the middle, also of a tall text or a wide cell: in every frame around it that scrolls,
+  // then in the window.
+  const lineToMiddle = (el, lines) => {
+    const by = () => {
+      const first = lines()[0];
+      const left = first.left + first.width / 2 - screenWidth() / 2;
+      return { left, top: first.top + first.height / 2 - window.innerHeight / 2, behavior: 'instant' };
+    };
+    for (let up = el; up && up !== document.documentElement; up = up.parentElement) {
+      if (/auto|scroll/.test(style(up).overflow)) up.scrollBy(by());
+    }
+    window.scrollBy(by());
+  };
   const hiddenTexts = (found) => found.flatMap(({ el, lines }) => keepingScroll(el, () => {
     centre(el);
-    const first = lines()[0];
-    window.scrollBy({ top: first.top + first.height / 2 - window.innerHeight / 2, behavior: 'instant' });
+    lineToMiddle(el, lines);
     const over = cover({ el, hosts: [el] }, lines()[0]);
-    return over ? [under('hidden', 'lies', describe(el), over)] : [];
+    return over ? [under('hidden', 'lies', el, over)] : [];
   }));
 
   // The control at the top or bottom edge, then the focus: the browser scrolls it free only as far as the page asks.
@@ -185,10 +228,31 @@ export const MEASURE = String.raw`(() => {
     const box = rect(item.show);
     window.scrollBy({ top: edge === 'top' ? box.top : box.bottom - window.innerHeight, behavior: 'instant' });
     item.el.focus();
-    if (document.activeElement !== item.el) return [];
+    if (document.activeElement !== item.el) return notTaken(item);
     const over = cover(item, rect(item.show));
-    return over ? [under('focus hidden', 'stays', describe(item.show), over)] : [];
+    return over ? [under('focus hidden', 'stays', item.show, over)] : [];
   });
+  // Only a fault where the control has a tab stop and nothing else took the focus over: that one is judged itself.
+  const notTaken = ({ el, show }) => {
+    const passedOn = document.activeElement && document.activeElement !== document.body;
+    const stop = el.isConnected && el.tabIndex >= 0 && el.checkVisibility({ visibilityProperty: true });
+    if (passedOn || !stop) return [];
+    const what = describe(show);
+    const text = 'focus not taken: ' + what + ' does not take the focus';
+    return [{ el: show, key: 'focus not taken ' + what, text, weight: 0 }];
+  };
+
+  // One entry per fault with the heaviest weight, and how many elements it stands for.
+  const tally = (faults) => {
+    const found = new Map();
+    for (const { el, ...fault } of faults) {
+      const known = found.get(fault.key) || { ...fault, elements: new Set() };
+      if (fault.weight > known.weight) Object.assign(known, fault);
+      known.elements.add(el);
+      found.set(fault.key, known);
+    }
+    return [...found.values()].map(({ elements, ...fault }) => ({ ...fault, count: elements.size }));
+  };
 
   window.__screenCheck = {
     hideSwitcher: () => { document.adoptedStyleSheets = [...document.adoptedStyleSheets, switcher]; },
@@ -208,15 +272,14 @@ export const MEASURE = String.raw`(() => {
       const boxes = found.map(({ show }) => ({ el: show, box: rect(show) }))
         .concat(words.map(({ el, lines }) => ({ el, box: union(lines()) })));
       // Everything that only reads comes before the looks that scroll.
-      const read = [...sideways(boxes, Boolean(dialog)), ...targets(found), ...cutOff(words),
-        ...(large ? tooSmall(root) : [])];
-      return [...read, ...hiddenControls(found), ...hiddenTexts(words)];
+      const read = [...sideways(boxes, dialog), ...targets(found), ...cutOff(words), ...(large ? tooSmall(root) : [])];
+      return tally([...read, ...hiddenControls(found), ...hiddenTexts(words)]);
     },
     focus: () => {
       const found = controls(modal() || document.body).filter(({ el }) => !el.matches(':disabled'));
       const faults = found.flatMap((item) => [...focusAt(item, 'top'), ...focusAt(item, 'bottom')]);
       document.activeElement?.blur();
-      return faults;
+      return tally(faults);
     },
   };
 })()`;

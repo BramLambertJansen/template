@@ -19,13 +19,15 @@ interface Fault {
   readonly text: string;
   /** Of the same fault in more combinations the heaviest one is shown. */
   readonly weight: number;
+  /** How many elements it stands for, when the page counted them. */
+  readonly count?: number;
 }
 
 interface Run {
   readonly page: Page;
   readonly shows: Locator;
   readonly text: CDPSession;
-  readonly faults: Map<string, { fault: Fault; readonly where: Set<string> }>;
+  readonly faults: Map<string, { fault: Fault; count: number; readonly where: Set<string> }>;
 }
 
 interface Look {
@@ -39,12 +41,21 @@ const placeOf = ({ width, theme, large }: Look): string =>
 
 function record(run: Run, look: Look, found: readonly Fault[]): void {
   for (const fault of found) {
-    const known = run.faults.get(fault.key) ?? { fault, where: new Set<string>() };
+    const known = run.faults.get(fault.key) ?? { fault, count: 1, where: new Set<string>() };
     if (fault.weight > known.fault.weight) known.fault = fault;
+    known.count = Math.max(known.count, fault.count ?? 1);
     known.where.add(placeOf(look));
     run.faults.set(fault.key, known);
   }
 }
+
+const linesOf = (run: Run): string =>
+  [...run.faults.values()]
+    .map(({ fault, count, where }) => {
+      const many = count > 1 ? ` (${String(count)} elements)` : '';
+      return `- ${fault.text}${many} (${[...where].join('; ')})`;
+    })
+    .join('\n');
 
 // Two frames, so that what listens to the size has drawn again.
 const settle = (page: Page): Promise<unknown> =>
@@ -112,18 +123,11 @@ async function measureFocus(run: Run): Promise<void> {
   }
 }
 
-/** Runs the four steps, then puts width, theme and text size back. */
-async function lookAt(run: Run, name: string, folder: string): Promise<void> {
+/** Remembers width, theme and text size, and returns how to put them back. */
+async function wayBack(run: Run): Promise<() => Promise<void>> {
   const viewport = run.page.viewportSize();
   const theme = await run.page.evaluate<string | null>("document.documentElement.getAttribute('data-theme')");
-  await run.page.evaluate(MEASURE);
-  await run.page.evaluate('window.__screenCheck.hideSwitcher()');
-  try {
-    await takePictures(run, name, folder);
-    await scanAll(run);
-    await measureLayout(run);
-    await measureFocus(run);
-  } finally {
+  return async () => {
     await run.text.send('Page.setFontSizes', { fontSizes: NORMAL_TEXT });
     if (viewport !== null) await run.page.setViewportSize(viewport);
     await run.page.evaluate(
@@ -132,7 +136,26 @@ async function lookAt(run: Run, name: string, folder: string): Promise<void> {
         : `document.documentElement.setAttribute('data-theme', ${JSON.stringify(theme)})`,
     );
     await run.page.evaluate('window.__screenCheck.showSwitcher()');
+    await run.text.detach();
+  };
+}
+
+/** Runs the four steps, then puts the page back. */
+async function lookAt(run: Run, name: string, folder: string): Promise<void> {
+  const restore = await wayBack(run);
+  await run.page.evaluate(MEASURE);
+  await run.page.evaluate('window.__screenCheck.hideSwitcher()');
+  try {
+    await takePictures(run, name, folder);
+    await scanAll(run);
+    await measureLayout(run);
+    await measureFocus(run);
+  } catch (error) {
+    // The first error counts: what broke the check often breaks the way back too.
+    await restore().catch(() => undefined);
+    throw error;
   }
+  await restore();
 }
 
 /** Under `checkScreen`: the same check with a folder of its own for the pictures. */
@@ -149,12 +172,14 @@ export async function inspectScreen(input: {
   const run: Run = { page, shows, text: await page.context().newCDPSession(page), faults: new Map() };
   try {
     await lookAt(run, name, folder);
-  } finally {
-    await run.text.detach();
+  } catch (error) {
+    if (run.faults.size === 0) throw error;
+    const why = error instanceof Error ? error.message : String(error);
+    const found = `faults found until then:\n${linesOf(run)}`;
+    throw new Error(`screen-check: ${name} stopped: ${why}\n${found}`, { cause: error });
   }
   if (run.faults.size === 0) return;
-  const lines = [...run.faults.values()].map(({ fault, where }) => `- ${fault.text} (${[...where].join('; ')})`);
-  throw new Error(`screen-check: ${name} has ${String(lines.length)} faults\n${lines.join('\n')}`);
+  throw new Error(`screen-check: ${name} has ${String(run.faults.size)} faults\n${linesOf(run)}`);
 }
 
 export async function checkScreen(name: string, shows: Locator): Promise<void> {

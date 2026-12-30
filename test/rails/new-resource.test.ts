@@ -1,4 +1,4 @@
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { describe, expect, test } from 'vitest';
@@ -355,6 +355,28 @@ test.each([
     expect(entry).toContain('return page.');
   },
 );
+
+test('screen-check/AC-32: an app without the table of screens gets no change and no note for it', async () => {
+  const root = copy(approved);
+  rmSync(path.join(root, 'e2e/screens.ts'));
+
+  const p = await plan(root, 'kit-probe-invoices', { roles: ['user'] });
+
+  expect(p.gates.map(({ filePath }) => filePath)).not.toContain('e2e/screens.ts');
+  expect(p.byHand.join('\n')).not.toContain('screens.ts');
+});
+
+test('screen-check/AC-32: a table without signInAs gets a note to import it', async () => {
+  const root = copy(approved);
+  const table = path.join(root, 'e2e/screens.ts');
+  writeFileSync(table, readFileSync(table, 'utf8').replaceAll('signInAs', 'openAs'));
+
+  const p = await plan(root, 'kit-probe-invoices', { roles: ['user'] });
+
+  expect(p.byHand).toContain(
+    'e2e/screens.ts: the new entry uses signInAs; add it to the imports, from e2e/support/own-account.ts.',
+  );
+});
 
 test('docs/golden-path.md names every file of the file plan (OV-3b)', () => {
   const filePath = readFileSync('docs/golden-path.md', 'utf8');

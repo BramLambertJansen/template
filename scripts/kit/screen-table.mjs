@@ -84,18 +84,31 @@ function entriesOf(source, screens) {
   return { entries, errors };
 }
 
-/** Address → the name of its route, from `FileRoutesByTo`. @param {ts.SourceFile} tree */
+/**
+ * Address → the name of its route, from `FileRoutesByTo`; and a message for each member in another form, so that no
+ * screen loses the check without a word.
+ * @param {ts.SourceFile} tree
+ */
 function addressesOf(tree) {
   const members = tree.statements
     .filter(ts.isInterfaceDeclaration)
     .filter(({ name }) => name.text === 'FileRoutesByTo')
     .flatMap((declaration) => [...declaration.members]);
-  return members.flatMap((member) => {
-    if (!ts.isPropertySignature(member) || !ts.isStringLiteralLike(member.name)) return [];
-    const type = member.type;
-    if (type === undefined || !ts.isTypeQueryNode(type)) return [];
-    return [{ address: member.name.text, route: type.exprName.getText(tree).replace(/WithChildren$/, '') }];
-  });
+  /** @type {{ address: string, route: string }[]} */
+  const addresses = [];
+  /** @type {string[]} */
+  const unread = [];
+  for (const member of members) {
+    const type = ts.isPropertySignature(member) ? member.type : undefined;
+    const name = member.name;
+    if (name !== undefined && ts.isStringLiteralLike(name) && type !== undefined && ts.isTypeQueryNode(type))
+      addresses.push({ address: name.text, route: type.exprName.getText(tree).replace(/WithChildren$/, '') });
+    else {
+      const what = name?.getText(tree) ?? member.getText(tree);
+      unread.push(`src/web/routeTree.gen.ts: the address ${what} in FileRoutesByTo cannot be read`);
+    }
+  }
+  return { addresses, unread };
 }
 
 /**
@@ -177,7 +190,8 @@ export function screenTableErrors({ routeTree, routeFile, table, runner }) {
   if (screens === undefined) return [NO_TABLE];
   if (!runner) return [NO_RUNNER];
   const tree = parse('routeTree.gen.ts', routeTree);
-  const addresses = addressesOf(tree);
+  const { addresses, unread } = addressesOf(tree);
+  if (unread.length > 0) return unread;
   if (addresses.length === 0) return [NO_ADDRESSES];
   const { entries, errors } = entriesOf(source, screens);
   const keys = new Set(entries.map(({ key }) => key));

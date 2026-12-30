@@ -25,9 +25,12 @@ function fits(key: string, address: string): boolean {
   return new RegExp(`^(?:${pattern})/?$`).test(address);
 }
 
+/** Never the query in a message: it can carry a token, and the log of CI is read by others. */
+const pathOf = (page: Page): string => new URL(page.url()).pathname;
+
 async function judge(screens: Screens, key: string, shows: Locator): Promise<void> {
-  await expect(shows, `open-screen: ${key} shows nothing at ${shows.page().url()}`).toBeVisible();
-  const address = decodeURI(new URL(shows.page().url()).pathname);
+  await expect(shows, `open-screen: ${key} shows nothing at ${pathOf(shows.page())}`).toBeVisible();
+  const address = decodeURI(pathOf(shows.page()));
   const another = address !== key && !address.includes('$') && address in screens;
   if (!fits(key, address) || another)
     throw new Error(`open-screen: the entry ${key} arrived at ${address}, which is not its address`);
@@ -61,7 +64,7 @@ export async function openScreen(input: {
   if (entry === undefined) throw new Error(`open-screen: there is no entry for ${key}`);
   const shows = await unsilenced(key, () => entry({ page, browser }));
   if (shows.page() !== page)
-    throw new Error(`open-screen: the entry ${key} returns a locator of another page than ${page.url()}`);
+    throw new Error(`open-screen: the entry ${key} returns a locator of another page than ${pathOf(page)}`);
   await judge(screens, key, shows);
   return shows;
 }

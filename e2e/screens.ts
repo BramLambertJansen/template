@@ -92,11 +92,12 @@ export const screens = {
   // Three accounts with their own status, found by a name that only they have.
   '/admin/accounts': async ({ page }) => {
     await signInAs(page, 'admin');
-    const mark = randomUUID().slice(0, 8);
+    // The router reads a search value as JSON: without the letter, a mark such as 1234e567 is searched as a number.
+    const mark = `m${randomUUID().slice(0, 8)}`;
     // No status word in a name: the row returned below proves the status.
     await createAccount('user', { name: `Ada Aalders ${mark}` });
     const blocked = await createAccount('user', { name: `Bea Bakker ${mark}` });
-    await invite(page, `Ina de Wit ${mark}`, `guest-${mark}@e2e.test`);
+    await invite(page, `Ina White ${mark}`, `guest-${mark}@e2e.test`);
     const found = await page.request.get(`/api/accounts?q=${encodeURIComponent(blocked.email)}`);
     const { items } = z.object({ items: z.tuple([z.object({ id: z.string() })]) }).parse(await found.json());
     await post(page, `/api/accounts/${items[0].id}/block`);
