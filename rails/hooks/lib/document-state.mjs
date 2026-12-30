@@ -209,7 +209,7 @@ function newRevisionLine(before, after) {
  * - `decision`: an owner status that the owner's merge decides (`new`: a new document or from a proposal);
  * - `refused`: another transition (e.g. withdrawn back to approved); only with a record.
  * @param {string} file @param {string | null} before @param {string} after
- * @returns {{ result: 'free' | 'a4' | 'revised' | 'built' | 'decision' | 'refused', fresh: boolean }}
+ * @returns {{ result: 'free' | 'a4' | 'revised' | 'decision' | 'refused', fresh: boolean }}
  */
 export function decideTransition(file, before, after) {
   const old = before === null ? null : documentInfo(file, before, { onBase: true });

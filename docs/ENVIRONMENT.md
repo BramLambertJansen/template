@@ -225,7 +225,7 @@ pnpm store is needed. Besides the seven runner exceptions, `git commit *`, `git 
 OV-4; both start `gh` and only read; what runs is the code in the current directory, accepted residual risk; the role gate guards their form only once the patterns are on `main`), and `pnpm pr:log *`, `pnpm pr:snapshot *` and `pnpm pr:create *` under the anchor test (ADR 0061, 0102, 0119 and 0120; see
 [Cloud: commit, push, PR and evidence](#cloud-commit-push-pr-and-evidence)). Lefthook and `pr:verify` therefore run code from the
 worktree without a sandbox and without asking beforehand; only the role gate beforehand stands in between, CI and the owner merge stay the
-boundary (accepted residual risk). That also applies to `pnpm metrics`, which only reads and starts `gh`; `METING_GH` (or `METRICS_GH`) chooses which
+boundary (accepted residual risk). That also applies to `pnpm metrics`, which only reads and starts `gh`; `METRICS_GH` chooses which
 program (`scripts/kit/metrics.mjs:328`).
 
 Regressions are in `test/scripts/mise-pnpm-selection.test.ts`, `test/scripts/toolchain-pnpm-runtime.test.ts`,

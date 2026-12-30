@@ -228,9 +228,10 @@ describe('AC-20: decideTransition and canRecordStatus no longer know gebouwd', (
   ];
 
   test('gebouwd-zonder-nummer/AC-20: decideTransition gives the outcome gebouwd for no transition any more', () => {
+    const gone: string = 'built';
     const built = TRANSITIONS.flatMap(([name, before, after]) =>
       [SPEC_APPROVED, APP_APPROVED]
-        .filter((file) => decideTransition(file, before, after).result === 'built')
+        .filter((file) => decideTransition(file, before, after).result === gone)
         .map((file) => `${name} (${file})`),
     );
     expect(built).toStrictEqual([]);

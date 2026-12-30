@@ -317,7 +317,7 @@ function readFragments(root) {
 }
 
 /**
- * The version rule of OV-1: higher than the current version, and no patch for a release with a "Bij een update" note.
+ * The version rule of OV-1: higher than the current version, and no patch for a release with a "When updating" note.
  * @param {string} version
  * @param {string} current
  * @param {readonly NamedFragment[]} fragments

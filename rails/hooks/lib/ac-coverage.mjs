@@ -1,6 +1,6 @@
 // The AC coverage of specs (ADR 0104, spec gebouwd-zonder-nummer): whether a spec is built follows from the tree. An AC is
 // built when a test file from its own `Test:` field (without a valid path there: any test file, AC-31, AC-32) names
-// `<namespace>/AC-n` or `<specnaam>/AC-n` as a whole word; a `goedgekeurde` spec is built when every live own AC is,
+// `<namespace>/AC-n` or `<specnaam>/AC-n` as a whole word; an `approved` spec is built when every live own AC is,
 // otherwise partly (OV-9: without a live AC `not`). Pure: no fs, no git and nothing from scripts/kit, so that the role
 // gate loads this without a git layer (the git layer is in scripts/kit/ac-coverage.mjs).
 import path from 'node:path';

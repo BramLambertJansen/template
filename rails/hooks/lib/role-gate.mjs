@@ -929,7 +929,7 @@ function decideByRole({ rel, change, role }, ctx, decision) {
       gate(decision, { role, id: 'gate-path' }, `${rel}: ${keys.join(', ')} is a gate; changing it needs approval of the owner`);
     return;
   }
-  // Tests (adding is free) and specs (the agent writes them; the check guards goedgekeurd) are no gate for writing.
+  // Tests (adding is free) and specs (the agent writes them; the check guards `approved`) are no gate for writing.
   const free = config.testPaths.some((glob) => globMatch(glob, rel)) || inSpecMap(rel);
   if (free || !config.gates.some((glob) => globMatch(glob, rel))) return;
   // ADR 0046 point 28: outside beforeReview no prompt, but a message; the owner reviews it in the PR.

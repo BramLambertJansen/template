@@ -9,7 +9,7 @@ The memory limit is in `scripts/kit/memory.mjs`: low memory is less than 6 GiB a
 libuv counts only free pages, a host with at most 8 GiB RAM. A CPU load (loadavg over 1 minute) of at least
 the number of cores also counts as limited, and with tight memory and such a load Vitest runs with one worker (lesson #1000). The
 measurement happens once at the start and lags behind: load that arises only afterwards does not change the plan, so a
-timeout under load stays possible. `GATE_WEINIG_GEHEUGEN=1` or `0` (or `GATE_LOW_MEMORY`; both set is an error) decides for the host, except that the one-worker rule is only turned off by `0`: `1` alone does not make it true. `pnpm gate:fast` reports it below the limit: lint and tests then wait for each other,
+timeout under load stays possible. `GATE_LOW_MEMORY=1` or `0` decides for the host, except that the one-worker rule is only turned off by `0`: `1` alone does not make it true. `pnpm gate:fast` reports it below the limit: lint and tests then wait for each other,
 while the other fast gates keep their existing lane, and Vitest runs with at most two workers instead of four
 (`vitestWorkers`, lesson #866). All checks run exactly once, also after red.
 Trigger: on the shared 8-GiB host an ESLint process of 1.8 GiB ran next to the tests; the swap was full and the gate

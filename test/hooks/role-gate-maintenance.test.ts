@@ -57,13 +57,8 @@ describe('B1: loadConfig reads maintenance and alwaysAsk', () => {
     expect(() => loadConfig(withKeys({ maintenance }))).toThrow(/maintenance/);
   });
 
-  test.each([
-    { name: 'a string', alwaysAsk: '.github/**' },
-    { name: 'a list with a number', alwaysAsk: ['.github/**', 1] },
-    { name: 'an object', alwaysAsk: { path: '.github/**' } },
-    { name: 'null', alwaysAsk: null },
-  ])('B1: alwaysAsk as $name: loadConfig throws', ({ alwaysAsk }) => {
-    expect(() => loadConfig(withKeys({ alwaysAsk }))).toThrow(/alwaysAsk/);
+  test('B1: alwaysAsk is no key of its own any more, also not as a valid list: loadConfig throws', () => {
+    expect(() => loadConfig(withKeys({ alwaysAsk: ['.github/**'] }))).toThrow('unknown key "alwaysAsk"');
   });
 });
 

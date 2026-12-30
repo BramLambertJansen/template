@@ -11,10 +11,15 @@ kind: changed
 ### When updating
 
 - `pnpm new:resource <name> --roles <roles>` takes the roles; `--rollen` is refused.
-- Set `GATE_LOW_MEMORY` instead of `GATE_WEINIG_GEHEUGEN` in your shell profile. The old name is ignored.
+- Rename what you set in your shell profile; an old name is ignored without a message: `GATE_WEINIG_GEHEUGEN` is
+  `GATE_LOW_MEMORY`, `KIT_MELDING=uit` is `KIT_NOTIFY=off`, and `METING_DIR`, `METING_GH` and `METING_GH_TIMEOUT_MS` start
+  with `METRICS_`.
+- `pnpm meting` is `pnpm metrics` and `pnpm leespad` is `pnpm reading-path`, if an own script still starts them.
 - Does your app have `.claude/gates.app.json`? Change it in the same update, or its checks stop: `paden` is `paths`,
-  `schrijven` is `write`, `besluit` is `decision`; the values `vrij`, `voorReview`, `altijdVragen`, `eigenaar` and
-  `besluit-pr` are `free`, `beforeReview`, `alwaysAsk`, `owner` and `decision-pr`.
+  `schrijven` is `write`, `besluit` is `decision`; the values `voorReview`, `altijdVragen`, `eigenaar` and `besluit-pr`
+  are `beforeReview`, `alwaysAsk`, `owner` and `decision-pr`. A row for a free path has no `write`.
+- In your own specs a Dutch heading, `Toets:` and `(nieuw)` count as missing: write the English ones of
+  `scripts/kit/templates/spec.md.tmpl`, `Test:` and `(new)`.
 - Change `status: built` to `status: approved` in your own specs, and an old Dutch status word to `proposed`, `approved`,
   `accepted` or `withdrawn`.
 - Start your Claude Code sessions again after the update: a running session still has the old hooks.

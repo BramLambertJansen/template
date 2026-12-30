@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, test } from 'vitest';
 import { docsViolations } from '../../scripts/kit/check-docs.mjs';
@@ -70,6 +70,13 @@ describe('app-padtabel/AC-4 a valid app file', () => {
 
     expect(appMessages(result)).toEqual([]);
     expect(result.filter((v) => /^docs:(?:gates-app|mirror|paths|writeAccess):/.test(v.key))).toEqual([]);
+  });
+
+  test('app-padtabel/AC-4: the example in docs/app-reference.md is a valid app file', async () => {
+    const guide = readFileSync(path.join(import.meta.dirname, '../../docs/app-reference.md'), 'utf8');
+    const example = /## A protected path of your own[^]*?```json\n([^]*?)```/.exec(guide)?.[1] ?? 'no example found';
+
+    expect(appMessages(await list({ app: example, ask: NEW_ALWAYS_ASK }))).toEqual([]);
   });
 
   test('app-padtabel/AC-4: a $comment beside paths is allowed', async () => {
