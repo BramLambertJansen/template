@@ -1,5 +1,5 @@
 ---
-status: proposed
+status: approved
 namespace: component-search
 ---
 
@@ -59,7 +59,8 @@ an app (an app never edits those files, so it cannot turn red there by its own w
 
 **Own component:** declared in `src/web/ui`, exported from its file, and not exported by `kit.ts`. A component of core is never `own`, also not when `index.ts` exports it again. Without a good line `check:catalog` stays green and names it; the search finds it by name and says that the line is missing. Piece 2 brings the refusal.
 
-A part with a dot, such as `Table.Row`, uses the line of its parent, in the check and in the search.
+A part with a dot, such as `Table.Row`, uses the line of its parent, in the check and in the search. The search shows a part as a hit of its own only when a word of the question is in the part's own name (`Row`); otherwise only the
+parent, so that the parts of one component never fill the answer.
 
 Messages of `check:catalog`, verbatim:
 
@@ -206,7 +207,7 @@ The two screen skills, `.claude/review/` and the repo file reach an app through 
 - **component-search/AC-2** — Given a line with one word of a family, then every other word of it finds it, also in capitals: `delete`, `deletes`, `deleted`, `deleting`, `deletion`; `close`, `closes`, `closed`, `closing`; `choose`, `choosing`; `filter`, `filters`, `filtered`, `filtering`; `collapse`, `collapsed`; `confirm`, `confirmation`; `navigate`, `navigation`; `copy`, `copied`; `drag`, `dragged`; `cancel`, `cancelled`. These do not find each other: `date` and `data`, `form` and `format`, `mode` and `model`, `close` and `closet`, `file` and `fill`. `header` does find `heading`, after a component with `header` itself; given a component with the variant value `sheet`, then `sheet` finds it. Test: `test/scripts/component-search.test.ts` (new)
 - **component-search/AC-3** — Given the question `a button for the menu`, then only `button` and `menu` count; given only filler words, then nothing is found as in AC-9. Test: `test/scripts/component-search.test.ts` (new)
 - **component-search/AC-4** — Given components of one group that match three, two and one of the words, then the first two are shown in that order and the third is not; with an equal number, the word that matches after step 1 alone comes first, then the one in the name, then more users, then the name. Test: `test/scripts/component-search.test.ts` (new)
-- **component-search/AC-5** — Given a hit with a line, two import names, a variant and three users, then its line has import names, purpose, `file:line`, variant and users in the shape above. Test: `test/scripts/component-search.test.ts` (new)
+- **component-search/AC-5** — Given a hit with a line, two import names, a variant and three users, then its line has import names, purpose, `file:line`, variant and users in the shape above. Given a component with seven parts whose shared line matches, then only the parent is a hit; with `row` in the question `Table.Row` is one too. Test: `test/scripts/component-search.test.ts` (new)
 - **component-search/AC-6** — Given a component used in a routed screen, in a screen without a route, under another name, as `Table.Row` and in another component, and also in its own file, both barrels, a test, `testing.tsx`, an example, a catalogue file and `src/web/dev/`, then `used by` counts exactly the first five files. Test: `test/scripts/component-search.test.ts` (new)
 - **component-search/AC-7** — Given a component that only its test and the catalogue use, then its hit ends in `used nowhere` and the exit code is 0. Test: `test/scripts/component-search.test.ts` (new)
 - **component-search/AC-8** — Given 300 own components and 300 in screens that all match, with lines and paths of 160 characters and names of 40, then the text is at most 6144 bytes with at most 8 and 4 of them, and shown plus left out equals the total per group; `--all` shows all 600. Given that those 300 own components are also used nowhere and without a line, then the overview has the same bound, all five headings with their full count, a count of what is left out in each cut list, and a list is cut only when the lists before it in the order above are empty; `--all` cuts nothing. Test: `test/scripts/component-search.test.ts` (new)
