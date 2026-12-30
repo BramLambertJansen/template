@@ -13,11 +13,12 @@ A request to build, change or sharpen something. Not: a question, research, revi
 
 ## Route first
 
-Pick a provisional route ("Routes"); it only sets how much you ask. lite: no question unless something that matters is missing.
+Pick a provisional route ("Routes"); it only sets how much you ask. lite: ask only when something that matters is missing.
 
 ## Facts and questions
 
-- Look up what repo, ticket or docs can answer ("Facts" in the repo file); never ask it.
+- Never ask what repo, ticket or docs can answer ("Facts").
+- A new screen or part, also a bare wish: load the skill `design` now; show its read-back and parts with the card or list.
 - More than one PR, or the goal stays unclear: first offer only the skill `council` in one line with its price, and wait; its questions join the first round. Never unattended.
 - Ask only decisions that change what is built, in plain words, through the question prompt, each with a recommendation and the smallest option (nothing, reuse, later).
 - Full and ultra: ask in rounds until no choice is left: read [rounds.md](rounds.md) first.
@@ -25,7 +26,7 @@ Pick a provisional route ("Routes"); it only sets how much you ask. lite: no que
 
 ### Challenge questions
 
-Only ultra. Answer from the facts; ask only decisions:
+Only ultra; ask only what the facts leave open:
 
 - What can go wrong?
 - Who could abuse it?
@@ -45,8 +46,8 @@ Done criteria: <what someone can check>
 Assumptions: <what you filled in>
 ```
 
-- An assumption the user could disagree with is a question first; if you may not ask, it goes in `Watch` (lite: `What`).
-- Asked for only the instruction: return this block and stop, no card.
+- An assumption the user could disagree with is a question first; if you may not ask: in `Watch` (lite: `What`).
+- Only the instruction asked: return this block and stop, no card.
 
 ## Plan card
 
@@ -78,20 +79,20 @@ Per line one sentence of at most 20 words, your own, without jargon, file names 
 
 ## After the yes
 
-- Now the brief or spec (skill `spec`) and the build. Return only when the plan changes or on a stop rule ("Stop rules" in the repo file).
+- Now the brief or spec (skill `spec`) and the build. Return only when the plan changes or on a stop rule ("Stop rules").
 - "Yes, but without X" is a yes: repeat that line. A question back is no yes: answer, ask again.
 - The route goes up to full or ultra: stop building, new card, new yes, also for a ready ticket.
-- A yes never gives the right to land ("Landing" in the repo file).
+- A yes never gives the right to land ("Landing").
 
 ## Unattended run
 
 An assignment that says it runs without the owner, or to ask nothing, and holds goal, scope and done criteria is itself the yes.
 
-- The three need no headings. One missing: ask first, and wait. In doubt if unattended: wait.
+- They need no headings. One missing: ask first, and wait. In doubt if unattended: wait.
 - The assignment the session starts with counts, also one a lead session passes on from the owner.
 - Where it is silent, do what it says to do then and record the assumption. No reason why: the card says so. A route below the minimum, no way down: take the minimum and say so.
-- Before the first edit the card goes in the PR body file, in English, under `### Plan card`, in a `text` block; "Pull request" in the repo file says where. The closing report repeats it, in the user's language.
-- The route goes up: a new card below the first, raise the route in the PR and follow it. First its steps before the build, also when code exists: full the brief and its review; ultra the spec, its review and the tests of the `tester`.
+- Before the first edit the card goes in the PR body file ("Pull request" in the repo file), in English, under `### Plan card`, in a `text` block. The closing report repeats it, in the user's language.
+- The route goes up: a new card below the first, raise the route in the PR and follow it. First its steps before the build, also when code exists: brief or spec, its review, on ultra the tests of the `tester`.
 - Work outside the assignment stops the run. Stop rules and landing rights stay.
 
 ## Sources

@@ -230,6 +230,14 @@ describe('design-skill/AC-4: who names whom', () => {
   });
 });
 
+test('design-skill/AC-13: the intake loads design for a new screen, before its questions', () => {
+  const facts = read('.claude/skills/intake/SKILL.md').split('\n## ')[3] ?? '';
+  expect(facts).toMatch(/^Facts and questions\n/);
+  expect(facts.split('\n')).toContain(
+    '- A new screen or part, also a bare wish: load the skill `design` now; show its read-back and parts with the card or list.',
+  );
+});
+
 describe('design-skill/AC-6: no text for agents says to propose a variant or component', () => {
   const EXCLUDED = /^docs\/(?:template\/|plans\/|template-changelog|glossary\.md)/;
   const PLACES = ['.claude', 'starter', 'scripts', 'docs', 'eslint.config.js'];

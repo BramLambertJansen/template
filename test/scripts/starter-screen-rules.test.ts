@@ -212,7 +212,7 @@ describe('the instructions that change along', () => {
     // component out of a screen is no longer proposed first.
     [
       '.claude/skills/design/SKILL.md',
-      'Search a component for each part of the screen, on what it must do ("Facts" in the repo file), and take the first row that fits:',
+      'Search a component for each part, one by one, on what it must do ("Facts" in the repo file), and take the first row that fits:',
     ],
     ['.claude/skills/new-component/SKILL.md', 'Search on what it must do, twice with other words'],
     [
