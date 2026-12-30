@@ -22,11 +22,12 @@ function sections(text: string): Map<string, string> {
 
 const section = (text: string, heading: string) => sections(text).get(heading) ?? '';
 
-/** The bullet of step 1 that starts with this bold name; '' when it is absent. */
+/** The bullet of step 1 that starts with this bold name, with the lines that belong to it; '' when it is absent. */
 const reproduce = (name: string) =>
   section(SKILL, '1. Reproduce')
-    .split('\n')
-    .find((line) => line.startsWith(`- **${name}.**`)) ?? '';
+    .split(/^(?=- )/m)
+    .find((bullet) => bullet.startsWith(`- **${name}.**`))
+    ?.trimEnd() ?? '';
 
 describe('debug skill', () => {
   test('debug has the steps reproduce, narrow down, name the cause, test then fix, in that order', () => {
@@ -84,5 +85,75 @@ describe('debug skill', () => {
 
     expect(starter).toContain('read only the lines around `##[error]`');
     expect(starter).not.toContain('pr:log');
+  });
+});
+
+/** The `text` blocks of `### 2. \`debug\`` in the spec skill-additions, without their last line break. */
+const binding = () =>
+  [
+    ...(read('docs/template/specs/skill-additions.md')
+      .split(/^### /m)
+      .find((part) => part.startsWith('2. `debug`'))
+      ?.matchAll(/^```text\n([\s\S]*?)\n```$/gm) ?? []),
+  ].map((match) => match[1] ?? '');
+
+/** The binding block of the spec that starts with `start`; '' when it is absent. */
+const bound = (start: string) => binding().find((block) => block.startsWith(start)) ?? '';
+
+const paragraphs = () => SKILL.split(/\n{2,}/).map((part) => part.trim());
+
+// Held here as well as in the spec: a change of the spec alone, or of both, cannot widen the exception unseen.
+const NO_FIX =
+  'No fix before the cause is proven: first the output that proves it, then the first edit of the fix. Every changed line follows from that cause.';
+const EXCEPTION =
+  'One exception to that order: users of a running app are hurt by it now. Then first limit the harm and save the log of the host before it is gone, as `docs/operations/incidents.md` says. Propose both in a message before you look for the cause, and change no code for it; the person who operates the app does them and keeps that log, so no personal data comes into this session or the PR. Limiting the harm is no fix: the steps below follow after it, and your closing report says whether both were done, or that you do not know.';
+
+describe('debug skill: incident, slowness and credit', () => {
+  test('skill-additions/AC-1: debug has the paragraph on users who are hurt now, literally, directly after the one that starts with "No fix before the cause is proven" and before step 1', () => {
+    const all = paragraphs();
+    const rule = all.findIndex((part) => part.startsWith('No fix before the cause is proven'));
+
+    expect(bound('One exception')).toBe(EXCEPTION);
+    expect(all[rule]).toBe(NO_FIX);
+    expect(all.slice(rule + 1, rule + 3)).toStrictEqual([EXCEPTION, '## 1. Reproduce']);
+  });
+
+  test('skill-additions/AC-2: step 1 of debug has the bullet "Slow.", literally', () => {
+    const bullet = reproduce('Slow');
+    const names = section(SKILL, '1. Reproduce')
+      .split('\n')
+      .flatMap((line) => /^- \*\*([^*]+)\.\*\*/.exec(line)?.[1] ?? []);
+
+    expect(bullet).toBe(bound('- **Slow.**'));
+    expect(bullet).toContain('Measure before you change anything');
+    expect(bullet).toContain('several times, and write the numbers down');
+    expect(bullet).toContain('After the fix, measure the same way; no clear gain means that the fix failed');
+    expect(bullet).toContain('counts something fixed, such as the number of queries, not seconds');
+    expect(names[names.indexOf('Wrong result') + 1]).toBe('Slow');
+  });
+
+  test('skill-additions/AC-3: the description of debug names "something slow" and still names a red CI job, a failing or wavering test, an error and a wrong result', () => {
+    const description = /^description: (.*)$/m.exec(SKILL)?.[1] ?? '';
+    const sentence =
+      'Use for a red CI job, a failing or wavering test, an error, a wrong result or something slow, also when the fix looks obvious.';
+
+    for (const trigger of ['red CI job', 'failing or wavering test', 'an error', 'wrong result', 'something slow']) {
+      expect(description).toContain(trigger);
+    }
+    expect(description).toContain(sentence);
+    expect(bound('Use for')).toBe(sentence);
+    expect(description).toContain('Not for something that works as meant and has to change.');
+  });
+
+  test('skill-additions/AC-4: "Sources" of debug names backend-design, and plugins/sources.json gives debug the use pattern and exactly the path skills/debugging-discipline', () => {
+    const sources = section(SKILL, 'Sources');
+    const manifest: unknown = JSON.parse(read('plugins/sources.json'));
+    const debug: unknown = { use: 'pattern', paths: ['skills/debugging-discipline'] };
+    const skills: unknown = expect.objectContaining({ debug });
+    const entry: unknown = expect.objectContaining({ id: 'backend-design', skills });
+    const sourceList: unknown = expect.arrayContaining([entry]);
+
+    expect(sources).toContain('`supermatt`, `mattpocock-skills`, `backend-design`.');
+    expect(manifest).toMatchObject({ sources: sourceList });
   });
 });

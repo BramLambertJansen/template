@@ -529,7 +529,7 @@ Also: `docs/framework.md` R-ROLE-01, the plan row and a changelog fragment. The 
 
 ## Out of scope
 
-- In the template's skill `spec` (29 December 2026) its steps 7 and 8, which are right, and the line on hooks, which came from work in an app. It does get the line on logging (build-skills/AC-19).
+- In the template's skill `spec` (29 December 2026) its steps 7 and 8, which are right. It does get the line on logging (build-skills/AC-19). The line on hooks was left out here too, because it came from work in an app; the owner chose later that day to take it over (skill-additions/AC-6).
 
 - Other rights, models, effort or tools; folding a role (ticket 28).
 - `reviewer`: it stays two files.

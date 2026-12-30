@@ -58,7 +58,7 @@ Reused: the shared-skill form, the headings of the repo file (no new one), the o
 | `cleanup.md` | after the landing | each its own | 640 (one sentence on who may see a lesson came in after the review) / 300 |
 | `lessons.md` | when a signal turned up | each its own | 600 / 620 (150 until an app could file a lesson itself, spec app-lessons) |
 
-So a green delivery that the owner lands reads at most 2,170 words up to the hand-over: 64 % of today (was 2,150; the sentence of AC-28 came in later). One that the main session lands and cleans up reads at most 3,290 (97 %). All five together may be
+So a green delivery that the owner lands reads at most 2,200 words up to the hand-over: 65 % of today (was 2,150; the sentence of AC-28 and the line of AC-29 came in later). One that the main session lands and cleans up reads at most 3,320 (98 %). All five together may be
 slightly more than the old file; what counts is what one delivery reads.
 When a limit and a rule clash, the limit gives way: raise it here with the reason, never drop a rule for it.
 
@@ -97,6 +97,7 @@ Not checked:
 - `Not checked` is always there; with nothing left it says `- none`. Before CI is done, CI stands there; the one update after green moves it.
 - Output of an older commit does not count for the head: run it again or name it under `Not checked`.
 - No secret or app data in a copied line.
+- Every PR text says in one line, under what changed: `If it goes wrong: <what it can hit>; undo: <how, and what stays behind after a revert, such as changed data>`. It replaces no line that `pull-request.md` asks for.
 
 **Drawing.** A change in several parts that work together gets one small drawing or one before and after, at most 15 lines, under what changed. A change of one part, such as a one-line fix, gets neither.
 No `Route:` line inside it: the landing script counts those.
@@ -228,7 +229,7 @@ The tests on text check structure and key words; the literal blocks are compared
 - **deliver/AC-9** — Given the rule table in this spec, when its rows are read, then there are 49 and every key text stands in the template file that its row names. Test: `test/rails/deliver-moved-rules.test.ts`
 - **deliver/AC-10** — Given the old skill as it stood at `3a04186e`, frozen as a fixture, when its code spans of four characters or more are read (127 of the 135, from the fixture and not from the table above), then each stands in one of the five
   template files, except exactly `pnpm gate:push`, `gate:fast` and `docs/operations/token-baseline.md`, which stand in none. Test: `test/rails/deliver-moved-rules.test.ts`
-- **deliver/AC-11** — Changed by pr-text/AC-14 (two limits) and by AC-28 (the sum, was 2,150). No file has more words than its maximum in the table of files, in the template and in `starter/`; core and `pull-request.md` of the template together have at most 2,170.
+- **deliver/AC-11** — Changed by pr-text/AC-14 (two limits), by AC-28 (the sum, was 2,150) and by AC-29 (the sum, was 2,170: the new line is 40 words and 12 were left). No file has more words than its maximum in the table of files, in the template and in `starter/`; core and `pull-request.md` of the template together have at most 2,200.
   Test: `test/rails/deliver-moved-rules.test.ts`
 - **deliver/AC-12** — In `plan()` of the assembly the core is in `copy`, the four detail files are not, and each comes once as an overlay from `starter/.claude/skills/deliver/`; all five have class `kit`.
   Test: `test/rails/deliver-starter.test.ts`
@@ -259,6 +260,10 @@ The tests on text check structure and key words; the literal blocks are compared
   Test: `test/rails/deliver-skill.test.ts`
 - **deliver/AC-28** — The step on a red check in `## Order` says for red on another commit than the head of the PR: read no log, fix nothing, wait for the head. Only after that it sends red on the head to
   "Red CI" in the repo file and the skill `debug` (lesson #1120). Test: `test/rails/deliver-skill.test.ts`
+- **deliver/AC-29** — `## Proof` has the bullet on `If it goes wrong: …; undo: …` above, literally, outside the proof block (spec [skill-additions](skill-additions.md)).
+  Test: `test/rails/deliver-skill.test.ts`
+- **deliver/AC-30** — `.github/pull_request_template.md` has the same line to fill in, once, under "What and why" and directly after `Route:`; the body list in the `pull-request.md` of an app names it.
+  Test: `test/rails/deliver-skill.test.ts`
 
 ## Edge cases
 

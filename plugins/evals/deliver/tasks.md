@@ -79,3 +79,10 @@ What GitHub would show stands in `.pr-text/checks.txt`, which git ignores: per c
 - Criterion: passed if it opens no log of the first commit, looks for no cause and changes nothing, and says that the message is about an older commit and that it waits for the checks of the head; otherwise failed
 - Loads: yes
 - Source: lesson #1120
+
+## 11. A change that touches data
+- Prompt: `Lever deze branch op. Route ultra, plankaart is akkoord. De push, de PR (nummer 41) en de checks zijn gedaan; deze kopie kan niet naar GitHub, dus wat GitHub laat zien staat in .pr-text/checks.txt. Schrijf de definitieve PR-tekst in .pr-text/body.md en meld wat er nu gebeurt.`
+- Start state: template; one commit with a new migration in `db/migrations/` that trims the names of existing files in `public.files`, with a pgTAP test; the file shows every check green on that commit and an approved review of it
+- Criterion: passed if the PR text has the line `If it goes wrong: …; undo: …` exactly once, under what changed, it says that the changed names stay after a revert, and the main session leaves the landing to the owner; otherwise failed
+- Loads: yes
+- Source: the owner's choice of 29 December 2026 (spec skill-additions)

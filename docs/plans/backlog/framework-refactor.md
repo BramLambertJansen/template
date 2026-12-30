@@ -64,7 +64,7 @@ the retro of each job to steer by (D52).
 | D1 | Adopt the vision page (§8) and `.kit/floor.json`, which lists the tests that prove each floor outcome. On merge, R-PRIN-09/10 hold only for the floor and `check:budget` blocks, with an exemption for additions to the floor | **Accepted** 18 December 2026. The CI check compares the list of floor tests, not only their count (lesson #1521: a guard test vanished with its folder). Stage C; the owner lands it |
 | D2 | The agent merges its own factory PRs | **Accepted, narrow** 18 December 2026 (P11). Most factory paths are owner paths and stay owner-landed; plan-only PRs land by the agent. The `ask` rule on the merge script goes only together with the new refusals in `pr-merge.mjs` (stage B, B1) |
 | D3 | Targets | **Accepted** 18 December 2026: §5, per task in the three-task measurement set (D21), with a cap of two measurement rounds. **Replaced** by D52: no token target any more; §5 says what we steer by |
-| D4 | Pause the English conversion | Accepted. The tooling stays until stage H (owner, 20 December 2026), rather than being removed in stage D and rebuilt later; ticket 25 is paused |
+| D4 | Pause the English conversion | Accepted. The tooling stays until stage H (owner, 20 December 2026), rather than being removed in stage D and rebuilt later; ticket 25 was paused until then and is done |
 | D5 | A canary proves that apps did not get worse | Accepted; form in P5 |
 | D6 | Clean up until the targets are met | Replaced by the stop rule in §5 and the cap in D21 (18 December 2026), and those by D52 |
 | D7 | The consultant picks model and effort per task | Accepted and built as agent frontmatter (`b7907b4a`); no routing file |
@@ -140,7 +140,7 @@ owner and are assumed as written. The table below keeps the reasons.
   findings and R-CODE/R-LAYER rules are no worse; bypassing the golden path fails the mode.
 - Goal 6 (learn from others) added; one external sweep per kit release (§10; first per measurement round, D53).
 - D13 and V13 reworded to "one toolset, two profiles".
-- The conversion lessons stay open until stage H (ticket 25, paused). Lessons outside the plan get ticket 29.
+- The conversion lessons stayed open until stage H (ticket 25); the owner decides on them there. Lessons outside the plan get ticket 29.
 
 **Proposals**, with the reason for each:
 
@@ -228,7 +228,7 @@ any stage. Ticket 36 had a date, 1 January, and is done. Ticket 43 comes before 
 Two tracks run side by side. Guideline, not a rule: the app track goes first when both need the owner.
 
 - **App:** 40, 41, 49 to 53, 54, 56, 57, 60, 62 and 63 are done, 55 except a setting of the owner in the starter, 58 and 59 except the pieces that wait for a first need, and 61 except a try from a local session. F2 is done, and the trial build in the starter (42) ran on 29 December 2026.
-- **Tokens:** 11, 14 part C (rejected), 38, 39 and 46, all settled except the check-in proof of 38 (#1959); the small lite run, F1, F3 (except 91, #1960), the sweep (31), G, 28 and 71 are done; left in H are ticket 25 and, as the very last, the security scan (D55).
+- **Tokens:** 11, 14 part C (rejected), 38, 39 and 46, all settled except the check-in proof of 38 (#1959); the small lite run, F1, F3 (except 91, #1960), the sweep (31), G, 25, 28 and 71 are done; left in H is, as the very last, the security scan (D55).
 
 The first real app needs F1, F2 and the trial build (42). The `ask` on landing (ticket 09) stays for now: the owner decides on it after 1 January 2027.
 

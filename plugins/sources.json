@@ -95,6 +95,7 @@
       "licence": "MIT",
       "copyright": ["Copyright (c) sheitabrk and contributors"],
       "skills": {
+        "debug": { "use": "pattern", "paths": ["skills/debugging-discipline"] },
         "migration": { "use": "pattern", "paths": ["skills/idempotency-and-side-effects"] },
         "new-screen": { "use": "pattern", "paths": ["skills/idempotency-and-side-effects", "skills/query-discipline"] },
         "new-integration": { "use": "pattern", "paths": ["skills/idempotency-and-side-effects"] },
