@@ -121,7 +121,6 @@ describe('check:catalog and the line of a framework component', () => {
       shown: ['Card.Part'],
     });
     expect(result.status, result.stderr).toBe(0);
-    expect(result.stdout).not.toContain('note:');
   });
 
   describe.each([

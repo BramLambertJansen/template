@@ -134,6 +134,14 @@ describe('the cells of a row', () => {
   test('style-book/AC-5: an escaped bar inside a cell splits nothing', () => {
     expect(judge([BAR], book(row('StockBar', 'Shelf \\| levels matter')))).toStrictEqual([]);
   });
+
+  test.each([
+    ['with spaces before it', (name: string) => `  ${row(name)}`],
+    ['without its first bar', (name: string) => row(name).slice(2)],
+    ['without its last bar', (name: string) => row(name).slice(0, -2)],
+  ])('style-book/AC-25: a row %s is read like any other', (_what, written) => {
+    expect(judge([BAR], book(written('StockBar'), written('Ghost')))).toStrictEqual([unknownRow(8, 'Ghost')]);
+  });
 });
 
 /** A row that would get messages of its own if it were judged. */
@@ -156,6 +164,8 @@ const WRONG_FORMS = [
     section('## Own components', '| Component | Why nothing existing was enough | Why it exists |', DASHES, ...rows),
   ],
   ['without the line of dashes', section('## Own components', HEADER, ...rows)],
+  ['with other text in the line of dashes', section('## Own components', HEADER, '|---|-x-|---|', ...rows)],
+  ['with a comment that never closes', `${section('## Own components', HEADER, DASHES, ...rows)}<!-- later\n`],
 ] as const;
 
 describe('the form of the style book', () => {
@@ -166,6 +176,11 @@ describe('the form of the style book', () => {
 
   test('style-book/AC-6: a right form without rows and without own components gives no message', () => {
     expect(judge([], book())).toStrictEqual([]);
+  });
+
+  test('style-book/AC-6: a line of dashes that aligns, and a space behind the heading, are a right form', () => {
+    const text = section('## Own components ', HEADER, '|:---|:---:|---:|', row('StockBar'));
+    expect(judge([BAR], text)).toStrictEqual([]);
   });
 
   test('style-book/AC-7: no style book and no own component gives no message', () => {
@@ -201,6 +216,13 @@ describe('what counts as a row', () => {
     ['after it, under a level 1 heading', [book(), '# Later', '', ...barTable, '']],
   ])('style-book/AC-8: a table with the same columns under another heading %s does not count', (_what, lines) => {
     expect(judge([BAR], lines.join('\n'))).toStrictEqual([NO_BAR]);
+  });
+
+  test.each([
+    ['a level 3 heading', '### Later'],
+    ['a line that starts with a hash', '#later'],
+  ])('style-book/AC-8: %s does not end the part', (_what, line) => {
+    expect(judge([BAR], book(line, '', row('StockBar')))).toStrictEqual([]);
   });
 
   const aligned = (name: string) =>

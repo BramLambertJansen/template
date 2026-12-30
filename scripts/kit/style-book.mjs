@@ -13,27 +13,27 @@ const MISSING = `${STYLE_BOOK} is missing, and src/web/ui has own components: ma
 /** @typedef {{ line: number, cells: string[] }} Row */
 /** @typedef {{ name: string, reasons: string[], line: number }} Named */
 
-/** @param {string} line a line of a table @returns {string[]} its cells; `\|` is a bar inside one */
+/** @param {string} line a line of a table @returns {string[]} its cells; `\|` is a bar inside one, the outer bars are optional */
 function cellsOf(line) {
-  const cells = line
-    .split(/(?<!\\)\|/)
-    .slice(1)
-    .map((cell) => cell.trim());
+  const cells = line.split(/(?<!\\)\|/).map((cell) => cell.trim());
+  if (line.trimStart().startsWith('|')) cells.shift();
   if (cells.at(-1) === '') cells.pop();
   return cells;
 }
 
-/** The lines of the table under the heading; undefined without exactly one heading. @param {string} text @returns {Row[] | undefined} */
+/** The lines with a bar under the heading; undefined without exactly one heading, or with a comment that never closes. @param {string} text @returns {Row[] | undefined} */
 function tableOf(text) {
   // A comment keeps its line breaks, so that the line numbers stay right.
-  const lines = text.replace(/<!--[\s\S]*?(-->|$)/g, (comment) => comment.replace(/[^\n]/g, '')).split(/\r?\n/);
+  const shown = text.replace(/<!--[\s\S]*?-->/g, (comment) => comment.replace(/[^\n]/g, ''));
+  if (shown.includes('<!--')) return undefined;
+  const lines = shown.split(/\r?\n/);
   const [start, second] = lines.flatMap((line, index) => (line.trimEnd() === HEADING ? [index] : []));
   if (start === undefined || second !== undefined) return undefined;
   const after = lines.slice(start + 1);
   const end = after.findIndex((line) => /^#{1,2}\s/.test(line));
   return after
     .slice(0, end === -1 ? after.length : end)
-    .flatMap((line, index) => (line.startsWith('|') ? [{ line: start + index + 2, cells: cellsOf(line) }] : []));
+    .flatMap((line, index) => (line.includes('|') ? [{ line: start + index + 2, cells: cellsOf(line) }] : []));
 }
 
 /** The rows below the heading row and the line of dashes; undefined when the form is wrong. @param {string} text */
