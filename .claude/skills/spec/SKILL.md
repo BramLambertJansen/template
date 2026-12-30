@@ -82,7 +82,7 @@ Steps:
    a built AC with `(new)`, a missing file, a missing ID or lost coverage (ac-toets/AC-7, ADR 0104).
    Put CI-only or PR-step evidence in the Test plan (mini spec: PR description). State no build status in prose ("all parts are built"): it follows from the AC coverage (lesson #1570).
 3. "Copy the shape of": per line an existing path from `docs/golden-path.md` (account management) and what you take over.
-   "Reuse and UX": name the existing components (`node scripts/kit/code-map.mjs --components <words>`); a new component only with a reason.
+   "Reuse and UX": name the existing components (`node scripts/kit/code-map.mjs --components <words>`); a new component only with a reason. On a screen the table of parts (skill `design`) stands here.
 4. "Routes and error codes": reuse existing codes from the facts; a new code gets a text. For every
    path parameter record the shape, contract schema and validation before an external call. Check the error order and pre-steps
    against "Path parameters and error order" in `docs/golden-path.md`, including combined error cases.

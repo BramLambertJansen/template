@@ -229,6 +229,6 @@ that name all protected paths of the PR.
 
 ## Open questions
 
-- **OV-1 ✅ decided** — which skills: the eight, not `intake` and not the agents, narrower than D34 (owner, 24 December 2026).
+- **OV-1 ✅ decided** — which skills: the nine (eight since [design-skill](design-skill.md)), not `intake` and not the agents, narrower than D34 (owner, 24 December 2026).
 - **OV-2, proposed, the owner decides by landing** — a typo in a listed skill also needs a trial run and a changelog line, or the owner lands it as today: he was told that trials are a condition, and the script cannot judge "small".
   Chosen by the main session as the strictest form; the owner decides by landing.

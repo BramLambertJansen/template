@@ -5,12 +5,12 @@ measurement output do not go into the repo; name only the origin, the date and t
 
 ## Source
 
-- Kind: HTML file / URL / image / none (existing style)
-- Origin: <from whom, from where; who holds the rights>
+- Kind: HTML file / URL / image
+- Origin: <from whom, from where; who holds the rights; no private link or link with a key>
 - Date: <YYYY-MM-DD>
 - Measured: yes (`node scripts/kit/measure-design.mjs`) / no (read statically or estimated from an image)
 - Output: `.runner-output/design/<source>/` (375.png, 1280.png, styles.json; not committed)
-- Mode: no input / existing style plus reference / styling refactor (only when the task literally asks for it)
+- Mode: existing style plus reference / styling refactor (only when the task literally asks for it)
 
 ## Tokens
 

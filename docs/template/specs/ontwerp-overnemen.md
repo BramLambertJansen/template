@@ -15,7 +15,7 @@ Background: step 5 of the approved UI plan (step 3: `docs/template/specs/semanti
 decided beforehand:
 
 1. A new skill, now `design` with the sheet `adopt.md` (spec [design-skill](design-skill.md)). A reference yields theme tokens, a mapping document (reference → token or
-   component, plus what is deliberately left out) and variant proposals where nothing fits. Features never style on their
+   component, plus what is deliberately left out) and variant proposals where nothing fits (since design-skill: a new component, called new in the PR). Features never style on their
    own. For HTML and a URL: Playwright screenshots at 375 and 1280 px plus computed styles (colour, font, spacing,
    radius). For an image: visual analysis.
 2. Without input the existing style stays: the app's `theme.css`, otherwise the template's default. An existing style is

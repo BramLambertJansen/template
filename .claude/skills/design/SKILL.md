@@ -1,6 +1,6 @@
 ---
 name: design
-description: Turn a sketch, a design (HTML file, URL or image), a house style or a bare wish into a plan for a screen, and say per part whether it is reused, adapted or new. Use before the brief or spec of every new screen or new part of a screen, and to adopt a design, house style or theme.
+description: Turn a sketch, a design (HTML file, URL or image), a house style or a bare wish into a plan for a screen, and say per part whether it is reused, adapted or new. Use in `intake`, before the brief or spec of every new screen or new part of a screen, and to adopt a design, house style or theme.
 ---
 
 # Design
@@ -35,7 +35,7 @@ Before you choose any part:
 - **Purpose:** who does what here, how often, and the one action that matters most.
 - **Parts**, in order of importance, each with its content. Importance comes from the task, not from the size of the box.
 - **Missing:** each of these that the source does not show: phone, empty, loading, error, busy, long names and large amounts, more rows than fit, what a click opens, who may see it.
-- **Unclear or contradicting:** numbers that do not add up, a label with two meanings, a note without an answer. Each with the choice you propose; never settle one in silence.
+- **Unclear or contradicting:** numbers that do not add up, a label with two meanings, a note without an answer or on who may see or do what. Each with the choice you propose; never settle one in silence.
 
 Accessible and working on a phone is never a question.
 
@@ -53,7 +53,7 @@ Search a component for each part of the screen, on what it must do ("Facts" in t
 | Adapted | an own component nearly does it | give it one option; what it does now stays the default |
 | New | nothing does it, also after a search with other words | it is made once in the build, in `src/web/ui`, from tokens and existing parts, so that a second screen can use it |
 
-- A component of the framework that nearly does it: derive a version with a name of its own, without asking; it counts as new. "Core" in the repo file says who may change the original; what the kit lacks you only report.
+- A component of the framework that nearly does it: derive a version with a name of its own, without asking; it counts as new. "Core" in the repo file is about the original only; report what the kit lacks.
 - New needs the nearest component by name and what it cannot do. That is no reason to stop: it is made in the build and called new, and the owner decides in the PR. Only a layout for the whole app (a shell) you propose first, and you wait for the yes.
 - No new part or loose style in the screen file, and no bare spot because a part is missing.
 - Where the source leaves you free ("something nice here"): propose the one thing that helps the main task most.
@@ -71,13 +71,13 @@ Search a component for each part of the screen, on what it must do ("Facts" in t
 
 ## 6. Look at it
 
-Do the main task with the keyboard alone. Open the overview picture of each new or changed screen ("Pictures of a screen" in `docs/golden-path.md`), with long names and large amounts in the data, beside that of an existing screen. Is the own idea of the style book only where it belongs? Repair the largest flaw and look again, three rounds at most. A picture you did not open is no check.
+Open the overview picture of each new or changed screen ("Pictures of a screen" in `docs/golden-path.md`), with long names and large amounts in the data, beside that of an existing screen. Is the own idea of the style book only where it belongs? Repair the largest flaw and look again, three rounds at most. A picture you did not open is no check.
 
 ## 7. Report
 
-Short and plain, under `## Evidence` in the PR text; a subagent hands it to the main session:
+Short and plain, under `## Evidence` in the PR body file, which the `reviewer` gets; a subagent hands it to the main session:
 
 1. The read-back, with the choices made, any order the source held and each difference from the source.
-2. The table of parts: part, source (reused, adapted, new), component, file. Fill it from the imports of the finished screen, not from memory: the `reviewer` compares the two and judges the pictures. You do not judge your own work.
+2. The table of parts: part, source (reused, adapted, new), component, file. Fill it from the imports of the finished screen, not from memory: the `reviewer` compares the two and judges the pictures.
 3. What the owner still decides: every new part by name.
 4. What you did not check, such as pictures that were not there.

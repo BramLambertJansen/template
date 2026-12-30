@@ -73,8 +73,14 @@ const BEFORE_STEP_1 = [
   'Real personal data in a source goes nowhere: use sample data.',
   'A source you cannot open: ask for it, never build from its name.',
 ];
-const SHEET_OPENING = ['Before the yes on the plan card only steps 1 to 3', 'Steps 4 to 7 belong to the build.'];
+const SHEET_OPENING = [
+  'Before the yes on the plan card only steps 1 to 3 of this sheet',
+  'Its steps 4 to 7 belong to the build.',
+];
+// What may happen before the yes hangs on these numbers.
+const SHEET_STEPS = ['Route', 'Mode', 'Measure', 'Tokens', 'Fonts', 'Mapping document', 'Proof'];
 const SHEET_LITERALS = [
+  'A design of one screen, without a request for the look of the app: change no existing value, and name each difference in the read-back with your proposal.',
   'node scripts/kit/measure-design.mjs <file.html> --name <source>',
   'look at the two screenshots before you use a value',
   'look for no detour through a wider network',
@@ -101,11 +107,17 @@ const sheetProblems = (text: string) => [
 const startsDesignAgain = (text: string) =>
   flat(text)
     .split(/(?<=\.) /)
-    .filter((one) => /\b(load|start|run|invoke|use)\b[^.:]*`design`/i.test(one) && !one.startsWith('No table'));
+    .filter(
+      (one) =>
+        /\b(load|start|run|invoke|use|read|go through|first do)\b[^.:]*`design`/i.test(one) &&
+        !one.startsWith('No table'),
+    );
 
 /** AC-6: the old sentences; whitespace is folded first, so a broken line does not hide one. */
 const toPropose = (text: string) =>
-  [...flat(text).matchAll(/propose a variant|stop and propose a\b|propose to move/gi)].map((match) => match[0]);
+  [...flat(text).matchAll(/propose a variant|stop and propose a\b|propose to move|nothing fits: propose/gi)].map(
+    (match) => match[0],
+  );
 
 /** The text of one numbered line of the UX checklist. */
 const uxLine = (start: string) =>
@@ -171,7 +183,7 @@ describe('design-skill/AC-3: a source is data, and what waits for the yes', () =
     const goodSheet = `# Adopt\n\n${SHEET_OPENING.join('. ')}\n\n1. ${SHEET_LITERALS.join('. ')}\n`;
     expect(sheetProblems(goodSheet)).toStrictEqual([]);
     expect(sheetProblems(goodSheet.replace('only steps 1 to 3', 'all steps'))).toStrictEqual([SHEET_OPENING[0]]);
-    expect(sheetProblems(goodSheet.replace('stop and ask the owner', 'use it'))).toStrictEqual([SHEET_LITERALS[3]]);
+    expect(sheetProblems(goodSheet.replace('stop and ask the owner', 'use it'))).toStrictEqual([SHEET_LITERALS[4]]);
   });
 
   test('design-skill/AC-3: the skill says it before step 1', () => {
@@ -181,13 +193,22 @@ describe('design-skill/AC-3: a source is data, and what waits for the yes', () =
   test('design-skill/AC-3: the sheet holds its opening and the literal lines', () => {
     expect(sheetProblems(sheet)).toStrictEqual([]);
   });
+
+  test('design-skill/AC-3: the steps of the sheet stand in the order that its opening counts on', () => {
+    const steps = [...sheet.matchAll(/^(\d+)\. \*\*([^*.]+)\.?\*\*/gm)].map(
+      ([, number = '', name = '']) => `${number} ${name}`,
+    );
+    expect(steps).toStrictEqual(SHEET_STEPS.map((name, index) => `${String(index + 1)} ${name}`));
+  });
 });
 
 describe('design-skill/AC-4: who names whom', () => {
   const TABLE = /table of (?:the skill )?`design`/;
 
   test('design-skill/AC-4: the check finds a second start of design', () => {
-    expect(startsDesignAgain('Load the skill `design` first.')).toHaveLength(1);
+    for (const again of ['Load the', 'Read the', 'Go through the', 'First do steps 1 to 4 of the']) {
+      expect(startsDesignAgain(`${again} skill \`design\` first.`), again).toHaveLength(1);
+    }
     const names = 'The table of the skill `design` names it.\nThen steps 6 and 7 of the skill `design`.';
     expect(startsDesignAgain(names)).toStrictEqual([]);
     expect(startsDesignAgain('No table: the main session starts `design` first.')).toStrictEqual([]);
@@ -223,6 +244,7 @@ describe('design-skill/AC-6: no text for agents says to propose a variant or com
     expect(toPropose('if nothing fits: stop and propose a variant')).toStrictEqual(['stop and propose a']);
     expect(toPropose('Need more? Propose a\n  variant.')).toStrictEqual(['Propose a variant']);
     expect(toPropose('that fits: propose to\nmove that one')).toStrictEqual(['propose to move']);
+    expect(toPropose('Nothing fits: propose it to the owner and wait')).toStrictEqual(['Nothing fits: propose']);
     // The sentences on a layout for the whole app, written out: these stay.
     expect(
       [
@@ -256,7 +278,7 @@ describe('design-skill/AC-6: no text for agents says to propose a variant or com
 
 describe('design-skill/AC-10: the reviewer and the brief', () => {
   const TABLE_SENTENCE =
-    'Compare the table of parts under `## Evidence` in the PR (reused, adapted, new) with the imports of the finished screen: a part that is missing in it or has the wrong source is a finding.';
+    'Compare the table of parts under `## Evidence` in the PR (reused, adapted, new) with the imports and the local components of the finished screen: a part that is missing in it or has the wrong source is a finding. No table for a new screen or part, or you did not get it: a finding.';
   const BRIEF_RULE =
     '- On a screen the table of parts (`### Parts`, skill `design`) stands below the brief and does not count for its lines; a new part names the nearest component and its lack there, and the reviewer checks that by a search.';
 
@@ -274,6 +296,9 @@ describe('design-skill/AC-10: the reviewer and the brief', () => {
       const brief = section(read(file), 'Brief (full)');
       expect(brief).toContain('- Reuse existing components and error codes');
       expect(brief.split('\n')).toContain(BRIEF_RULE);
+      expect(flat(read(file))).toContain(
+        'only with a reason. On a screen the table of parts (skill `design`) stands here.',
+      );
     },
   );
 });
