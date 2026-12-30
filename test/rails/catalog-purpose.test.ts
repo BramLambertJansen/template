@@ -65,6 +65,12 @@ function check({ framework = [], own = [], shown = [], files = {} }: Tree) {
     ].join(''),
     ...files,
   };
+  // A row for every own component, so that only the lines decide (spec style-book).
+  all['docs/design/style-book.md'] = [
+    '# Style book\n\n## Own components\n\n',
+    '| Component | Why it exists | Why nothing existing was enough |\n|---|---|---|\n',
+    ...own.map(({ name }) => `| ${name} | Staff read levels standing up. | No shared one shows levels. |\n`),
+  ].join('');
   // Several components may share a file.
   for (const part of [...framework, ...own]) all[part.file] = `${all[part.file] ?? ''}${part.source}`;
   for (const [file, text] of Object.entries(all)) {
@@ -131,9 +137,6 @@ describe('check:catalog and the line of a framework component', () => {
   });
 });
 
-const note = (count: number, list: string) =>
-  `note: ${String(count)} own components without a good @purpose line: ${list}`;
-const noteLine = (stdout: string) => stdout.split('\n').find((line) => line.startsWith('note: ')) ?? '';
 /** `count` own components without a line, all in one file. */
 const bare = (count: number): Part[] =>
   Array.from({ length: count }, (_, index) => {
@@ -142,30 +145,20 @@ const bare = (count: number): Part[] =>
   });
 
 describe('check:catalog and the line of an own component', () => {
-  test.each(FAULTS)('component-search/AC-14: %s stays green and is named with its file', (_what, source) => {
-    const result = check({
-      framework: [core('Card', tagged('Card', GOOD))],
-      own: [web('Gauge', source('Gauge'))],
-    });
-    expect(result.status, result.stderr).toBe(0);
-    expect(noteLine(result.stdout)).toBe(note(1, 'Gauge (src/web/ui/gauge.tsx)'));
+  test.each(FAULTS)('component-search/AC-14: %s is an error with exit 1', (_what, source, message) => {
+    const gauge = web('Gauge', source('Gauge'));
+    const result = check({ framework: [core('Card', tagged('Card', GOOD))], own: [gauge] });
+    expect(result.stderr).toBe(`✗ check:catalog\n  - ${message(gauge)}\n`);
+    expect(result.status).toBe(1);
   });
 
-  test('component-search/AC-14: ten are all named', () => {
-    const result = check({ own: bare(10) });
-    expect(result.status, result.stderr).toBe(0);
-    expect(noteLine(result.stdout)).toContain(note(10, ''));
-    expect(noteLine(result.stdout).match(/Own[A-Z] \(src\/web\/ui\/own\.tsx\)/g)).toHaveLength(10);
-    expect(result.stdout).not.toContain('more');
-  });
-
-  test('component-search/AC-14: of twelve it names ten and ends in the count of the rest', () => {
-    const result = check({ own: bare(12) });
-    expect(result.status, result.stderr).toBe(0);
-    const [, list = ''] =
-      /^note: 12 own components without a good @purpose line: (.*), … 2 more$/.exec(noteLine(result.stdout)) ?? [];
-    expect(list.split(', '), result.stdout).toHaveLength(10);
-    expect(list.split(', ').every((entry) => /^Own[A-Z] \(src\/web\/ui\/own\.tsx\)$/.test(entry))).toBe(true);
+  test('component-search/AC-14: twelve are all named', () => {
+    const own = bare(12);
+    const result = check({ own });
+    expect(result.stderr.split('\n').sort()).toStrictEqual(
+      ['✗ check:catalog', ...own.map((part) => `  - ${missing(part)}`), ''].sort(),
+    );
+    expect(result.status).toBe(1);
   });
 });
 
