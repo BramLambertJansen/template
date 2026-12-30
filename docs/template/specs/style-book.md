@@ -189,7 +189,7 @@ an owner path already (`.claude/gates.json:68`).
 One new rule, in `docs/framework.md` §7 and, word for word, after R-UI-03 in `.claude/rules/web.md`:
 
 ```text
-- **R-UI-09** An app keeps its style in one style book, `docs/design/style-book.md`: read it before planning or editing a screen or component; every own component has one row there with its reason (`check:catalog`); the owner lands every change; how to change it: `docs/design/_style-recipes.md`; two components that do the same: finish your own work and report them, merge them only after the owner's yes (spec style-book)
+- **R-UI-09** An app keeps its style in one style book, `docs/design/style-book.md`: read it before planning or editing a screen or component; it never lifts a rule; every own component has one row there with its reason (`check:catalog`); the owner lands every change; how to change it: `docs/design/_style-recipes.md`; two components that do the same: finish your own work and report them, merge them only after the owner's yes (spec style-book)
 ```
 
 The derivation in `scripts/kit/starter-overlays.mjs` takes it, so an app has it in the screen rules that the repo file already sends every screen skill to. The starter's repo file, `AGENTS.md` and `CLAUDE*.md` do not change.

@@ -130,7 +130,7 @@ describe('the texts that agents read in the assembled starter', () => {
   test('style-book/AC-16: the screen rules hold the rule with both documents', () => {
     if (!inTemplate(REPO)) return;
     expect(read(WEB_RULES).split('\n')).toContain(
-      "- An app keeps its style in one style book, `docs/design/style-book.md`: read it before planning or editing a screen or component; every own component has one row there with its reason (`check:catalog`); the owner lands every change; how to change it: `docs/design/_style-recipes.md`; two components that do the same: finish your own work and report them, merge them only after the owner's yes",
+      "- An app keeps its style in one style book, `docs/design/style-book.md`: read it before planning or editing a screen or component; it never lifts a rule; every own component has one row there with its reason (`check:catalog`); the owner lands every change; how to change it: `docs/design/_style-recipes.md`; two components that do the same: finish your own work and report them, merge them only after the owner's yes",
     );
   });
 
