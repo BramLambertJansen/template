@@ -159,6 +159,47 @@ describe('owner paths for agent instructions', () => {
   });
 });
 
+// Spec style-book, AC-17 and AC-18: the style book of an app is the owner's to land.
+const STYLE_BOOK = 'docs/design/style-book.md';
+const owned = (file: string) => `touches an owner path (${file}): the owner lands it`;
+
+describe('owner path for the style book', () => {
+  const reasonsFor = (file: string | object) => judge({ files: [file], codeowners: '# none\n' }).reasons;
+
+  test.each([
+    ['changes it', { filename: STYLE_BOOK, status: 'modified' }, STYLE_BOOK],
+    ['removes it', { filename: STYLE_BOOK, status: 'removed' }, STYLE_BOOK],
+    [
+      'renames it away',
+      { filename: 'docs/design/old-book.md', previous_filename: STYLE_BOOK, status: 'renamed' },
+      STYLE_BOOK,
+    ],
+    [
+      'writes it in other capitals',
+      { filename: 'docs/Design/Style-Book.md', status: 'added' },
+      'docs/Design/Style-Book.md',
+    ],
+  ])('style-book/AC-17: a PR that %s is refused without a pattern in CODEOWNERS', (_what, item, named) => {
+    expect(reasonsFor(item)).toEqual([owned(named)]);
+  });
+
+  test('style-book/AC-17: another file in docs/design/ gives no reason', () => {
+    expect(reasonsFor('docs/design/stock.md')).toEqual([]);
+  });
+
+  test('style-book/AC-18: the shipped CODEOWNERS matches the style book, not the whole folder', () => {
+    const matches = (file: string) => ownedPatterns(CODEOWNERS).some((pattern) => pattern.test(file));
+    expect(matches(STYLE_BOOK)).toBe(true);
+    expect(matches('docs/design/stock.md')).toBe(false);
+  });
+
+  test('style-book/AC-18: "Owner lands" of the landing boundary names it', () => {
+    const ownerLands =
+      /^- \*\*Owner lands:\*\*[\s\S]*?(?=^- )/m.exec(starterText('docs/landing-boundary.md'))?.[0] ?? '';
+    expect(ownerLands.replace(/\s+/g, ' ')).toContain('the style book (`docs/design/style-book.md`)');
+  });
+});
+
 // Spec check-kit-shared, AC-50: an exception for a vulnerability is the owner's to land.
 describe('owner path for the exceptions of osv-scanner', () => {
   test('check-kit-shared/AC-50: a PR that touches osv-scanner.toml is refused, also when CODEOWNERS on main does not name it', () => {
