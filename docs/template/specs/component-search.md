@@ -7,7 +7,7 @@ namespace: component-search
 
 ## Goal
 
-An agent in an app finds the component that already does what it needs, the app's own first and then those of the framework, and has the rules for screens at hand (piece 1 of
+An agent in an app finds the component that already does what it needs, the app's own first, then those of the framework, then what still lives in one screen, and has the rules for screens at hand (piece 1 of
 [the design track](../../plans/backlog/design-track.md)). Route: ultra, because the rules and skills that change are agent instructions in every app. The owner merges.
 
 ## Roles and who sees what
@@ -78,13 +78,18 @@ The first two are errors for a framework component. For an own component both ca
 (`keysOf`, the root, the limits) as arguments. It takes its components from `uiSource()` in `scripts/kit/catalog-source.ts`, which already ships. `uiSource()` gets an option to
 also read every file of `src/web` and `src/core/web`, so that a screen without a route counts; `check:catalog` does not use it. `components()`, `catalogueErrors()` and the index of `/design-system` keep their output.
 
-**What is compared.** The words of the question with three texts of a component: its names (declared and imported), its line, and the values of its variants (`destructive`, `sheet`). Both sides go through
+**Component in a screen.** The owner chose on 30 December 2026 that the search also shows these, apart and by name: duplicate work often starts with something that stayed inside one screen, and an agent that sees it can move it instead of copying it.
+It is a component by the same rules as the other two, declared at the top level of a file in `src/web/features`, exported or not. Not counted: tests, the catalogue (`src/web/features/design-system/`,
+`src/web/features/app-examples/`) and a page, which is a component that a file in `src/web/routes` refers to. Route files themselves are not read for it: they stay thin. In this repo five count today, such as `DeleteDialog` in `files-page.tsx`.
+It needs no `@purpose` line, and `check:catalog` never names it.
+
+**What is compared.** The words of the question with three texts of a component: its names (declared and imported), its line, and the values of its variants (`destructive`, `sheet`). Of a component in a screen only its name. Both sides go through
 `keysOf`, which makes singular and plural equal. Then, from what is left, one ending goes, the first that fits of `ation` (at least five letters stay), `ing`, `ion`, `ed`, `er` and `e` (at least three stay); of a double
 last consonant other than `ll` and `ss` one goes. So `deleting`, `deleted`, `delete` and `deletion` are the same word, and so are `confirm` and `confirmation`. From the question only, these filler words are dropped:
 `a an and any are for from in into is it of on or that the this to when with`. If nothing is left, nothing is found.
 
-**Which and in what order.** Two groups, always in this order: `own`, `framework`. In a group come the components with the most matching words, and those with one less; the rest is noise. Then: more words that
-match without cutting an ending; more words in the name; more users; name.
+**Which and in what order.** Three groups, always in this order: `own`, `framework`, `in a screen`. In a group come the components with the most matching words, and those with one less; the rest is noise. Then: more words that
+match without cutting an ending; more words in the name; more users; name; path.
 
 **Used by.** The number of files under `src/` that refer to the component outside an import or export statement, followed through the barrel, a rename and `Table.Row` forms with the type checker of the program (`<Table.Row>` counts for `Table.Row` and for `Table`). Not
 counted: the file that declares it, `src/web/ui/index.ts` and `kit.ts`, tests (the test rule of the code map, and `testing.ts(x)`), `*.gen.ts`, the catalogue (`src/web/features/design-system/`,
@@ -98,26 +103,35 @@ own (1 of 12)
 framework (2 of 84)
 - StatTile · Shows one number with its label and trend. Also: figure, kpi. · src/core/web/ui/stat-tile.tsx:31 · used nowhere
 - Notice · … · src/core/web/ui/notice.tsx:14 · tone=error|info|success|warning · used by 6 (…)
+in a screen (1 of 5)
+- StockLevel · src/web/features/orders/order-page.tsx:48
+Not shared yet. If it fits, propose to move it to src/web/ui (skill new-component); do not copy it.
 ```
 
 - `(n of m)`: matches and all components of the group. An empty group shows `own (0 of 12)` and no lines, so an agent sees that it was searched.
+- A hit in a screen has only its name and place, because its use outside its own file says nothing. The line `Not shared yet. …` stands once below that group, only when it has hits.
 - The name is the one to import; a second import name follows as `SidebarShell, AppShell`. Without a line the text is `no @purpose line`. Variants only when there are any.
-- Limits: 8 per group, 2 users, a line cut at 160 characters, 6144 bytes in all, counted and cut as in the code map (`… 5 more in framework: --all`). `--all` lifts them. `--json` gives
+- Limits: 8 for `own` and for `framework`, 4 for `in a screen`, 2 users, a line cut at 160 characters, 6144 bytes in all, counted and cut as in the code map (`… 5 more in framework: --all`). `--all` lifts them. `--json` gives
   `{ "components": { words, groups } }` with the same limits on numbers.
 
-**Nothing found.** The agent is better at other words than a script, so it gets the names to choose from. Stderr: `No component matches "<words>"; try other English words for what it must do, or pick a name below`. Stdout: the overview. Exit 1.
+**Only the third group matches.** That is an answer, exit 0, but a name says little. Its last line is then: `Nothing shared matches by purpose; try other words, or leave them out for all names`.
 
-**Without a word**, the overview, by name, within 6144 bytes; the framework names go first when it does not fit, with `… n more names: --all`:
+**Nothing found in any group.** The agent is better at other words than a script, so it gets the names to choose from. Stderr: `No component matches "<words>"; try other English words for what it must do, or pick a name below`. Stdout: the overview. Exit 1.
+
+**Without a word**, the overview, by name, within 6144 bytes; when it does not fit, first the names in screens go, then those of the framework, with `… n more names: --all`:
 
 ```text
 Own components (12): Gauge, StockBar, …
 Framework components (84): Accordion, …
+In a screen (5): DeleteDialog, FileField, …
 Own, used nowhere (1): Gauge
 Own, no good @purpose line (1): Gauge
 Usage: node scripts/kit/code-map.mjs --components <word...> [--all]
 ```
 
-"Used nowhere" is only listed for own components: in an app most of the framework is not used yet. A report, never a refusal.
+"Used nowhere" is only listed for own components: in an app most of the framework is not used yet. A report, never a refusal. A name that is in two screens counts twice and is written once.
+
+**With R-UI-03.** Moving a component out of a screen is proposed like a variant, so "stop and propose" holds; a brief or spec that already names the move is that yes. It moves with its line, export and example, the first screen uses it too, and what the framework has in it is derived, not forked.
 
 ### The screen rules in an app
 
@@ -159,9 +173,9 @@ Search first on what it must do, in English: `node scripts/kit/code-map.mjs --co
 |---|---|
 | `.claude/repo.md` and `starter/.claude/repo.md`, "Facts" | `` Components: search on what it must do, in English: `node scripts/kit/code-map.mjs --components <words>`; the reviewer uses Grep on `@purpose` in `src/web/ui` and `src/core/web/ui`. `` In the starter also: `` Screen rules: `.claude/rules/web.md`, before planning or editing `src/web`. `` |
 | `.claude/skills/new-screen/SKILL.md`, before the steps | "Look up the components and permissions that exist" becomes "Search a component for each part of the screen, on what it must do, and look up the permissions that exist" |
-| `.claude/skills/new-component/SKILL.md` | step 1: "Look up the components that exist" becomes "Search on what it must do, twice with other words"; end of step 2: `` Directly above it one line: `/** @purpose <what it is for>. Also: <other words>. */`. `` |
+| `.claude/skills/new-component/SKILL.md` | step 1: "Look up the components that exist" becomes "Search on what it must do, twice with other words"; end of step 1: `` A hit under `in a screen` that fits: propose to move that one, and let its screen use it from `src/web/ui`; never copy it. ``; end of step 2: `` Directly above it one line: `/** @purpose <what it is for>. Also: <other words>. */`. `` |
 | `.claude/skills/spec/SKILL.md`, step 3 | the search in place of `facts.mjs components` |
-| `.claude/review/ux.md` | `` A new component: read its `@purpose` line and those of its neighbors. Is the line right, and could a neighbor have done it? `` |
+| `.claude/review/ux.md` | `` A new component: read its `@purpose` line and those of its neighbors. Is the line right, and could a neighbor have done it? Does another screen in `src/web/features` have the same (Grep)? `` |
 | `eslint.config.js`, message of `classes` | the search in place of `facts.mjs components`; the starter names a script today that no app has |
 | `scripts/kit/templates/spec.md.tmpl` | the same; the cut for it in `starter-overlays.mjs` goes |
 
@@ -173,26 +187,30 @@ The two screen skills, `.claude/review/` and the repo file reach an app through 
 
 "The search" is `code-map.mjs --components` in a small app in a temporary git repo, unless the criterion says otherwise.
 
-- **component-search/AC-1** — Given an own and a framework component whose lines match the words, the framework one better, then the answer has `own` first and `framework` second, each with its component. Test: `test/scripts/component-search.test.ts` (new)
+- **component-search/AC-1** — Given an own and a framework component whose lines match the words, the framework one better, and one in a screen whose name matches, then the answer has `own`, `framework` and `in a screen` in that order, each with its component. Test: `test/scripts/component-search.test.ts` (new)
 - **component-search/AC-2** — Given a line with `deleted`, then `delete`, `deleting`, `deletion` and `DELETES` find it, `confirmation` finds `confirm`, and `date` does not find `data`; given `dragged`, then `drag` does; given a component with the variant value `sheet`, then `sheet` finds it. Test: `test/scripts/component-search.test.ts` (new)
 - **component-search/AC-3** — Given the question `a button for the menu`, then only `button` and `menu` count; given only filler words, then nothing is found as in AC-9. Test: `test/scripts/component-search.test.ts` (new)
 - **component-search/AC-4** — Given components of one group that match three, two and one of the words, then the first two are shown in that order and the third is not; with an equal number, the uncut word comes first, then the one in the name, then more users, then the name. Test: `test/scripts/component-search.test.ts` (new)
 - **component-search/AC-5** — Given a hit with a line, two import names, a variant and three users, then its line has import names, purpose, `file:line`, variant and users in the shape above. Test: `test/scripts/component-search.test.ts` (new)
 - **component-search/AC-6** — Given a component used in a routed screen, in a screen without a route, under another name, as `Table.Row` and in another component, and also in its own file, both barrels, a test, `testing.tsx`, an example, a catalogue file and `src/web/dev/`, then `used by` counts exactly the first five files. Test: `test/scripts/component-search.test.ts` (new)
 - **component-search/AC-7** — Given a component that only its test and the catalogue use, then its hit ends in `used nowhere` and the exit code is 0. Test: `test/scripts/component-search.test.ts` (new)
-- **component-search/AC-8** — Given 300 own components that all match, with lines and paths of 160 characters, then the text is at most 6144 bytes with at most 8 per group and shown plus left out equals the total; `--all` shows all 300. The overview keeps the same bound, and own names stay when framework names go. Test: `test/scripts/component-search.test.ts` (new)
-- **component-search/AC-9** — Given words that match nothing, then stderr is the line above, stdout the overview and the exit code 1. Test: `test/scripts/component-search.test.ts` (new)
-- **component-search/AC-10** — Given no word, then the overview names every component in its group and lists an own component that is used nowhere and one without a good line; a framework component that is used nowhere is not listed as such; exit 0. Test: `test/scripts/component-search.test.ts` (new)
+- **component-search/AC-8** — Given 300 own components and 300 in screens that all match, with lines and paths of 160 characters, then the text is at most 6144 bytes with at most 8 and 4 of them, and shown plus left out equals the total per group; `--all` shows all 600. The overview keeps the same bound: names in screens go before those of the framework, and those before own ones. Test: `test/scripts/component-search.test.ts` (new)
+- **component-search/AC-9** — Given words that match nothing in any of the three groups, then stderr is the line above, stdout the overview and the exit code 1. Test: `test/scripts/component-search.test.ts` (new)
+- **component-search/AC-10** — Given no word, then the overview names every component in its group and lists an own component that is used nowhere and one without a good line; a framework component that is used nowhere is not listed as such, and one in a screen is in no list but its own; exit 0. Test: `test/scripts/component-search.test.ts` (new)
 - **component-search/AC-11** — Given an own component without a line, then its name finds it and the hit says `no @purpose line`. Test: `test/scripts/component-search.test.ts` (new)
 - **component-search/AC-12** — Given the scripts without `node_modules`, then the search says `✗ typescript is missing: run scripts/bootstrap.sh`, exit 1, without a stack trace; an unknown option beside `--components` gives the usage line, exit 2. Test: `test/scripts/component-search.test.ts` (new)
 - **component-search/AC-13** — Given a framework component, in `src/core/web/ui` or in `src/web/ui` through `kit.ts`, without a line, then `check:catalog` ends with exit 1 and the first message; with an empty line, one of 161 characters, one over two lines, or one that only repeats the name: the second message. Test: `test/rails/catalog-purpose.test.ts` (new)
 - **component-search/AC-14** — Given an own component with any fault of AC-13, then `check:catalog` ends with exit 0 and the note names it with its file. Test: `test/rails/catalog-purpose.test.ts` (new)
 - **component-search/AC-15** — Given this repo, then `facts.mjs where --components` equals the standalone script, and the framework components of the search are exactly the names that a plain reading of `src/web/ui/kit.ts` gives (value exports in PascalCase, read without `catalog-source.ts`), an alias counted with its component. Test: `test/scripts/component-search-repo.test.ts` (new)
 - **component-search/AC-16** — Given this repo and 25 questions in a fixture, each with the component it must find, written by the tester before the first `@purpose` line exists and at least 12 without a word of the component's name, then each finds its component among the first five of `framework`. A miss is repaired in the line, never in the fixture. Test: `test/scripts/component-search-repo.test.ts` (new)
-- **component-search/AC-17** — Given an assembled starter with one own component added, used in one screen, and one used nowhere, when its own `scripts/kit/code-map.mjs --components` is asked for a purpose that the first shares with a framework component, then both are found, own first, each with its line and where it is used, and a search for the second says `used nowhere` with exit 0. Test: `test/scripts/component-search-starter.test.ts` (new)
+- **component-search/AC-17** — Given an assembled starter with one own component added, used in one screen, one used nowhere and one that lives in a screen, when its own `scripts/kit/code-map.mjs --components` is asked for a purpose that the first shares with a framework component, then both are found, own first, each with its line and where it is used, a search for the second says `used nowhere` with exit 0, and the name of the third finds it under `in a screen`. Test: `test/scripts/component-search-starter.test.ts` (new)
 - **component-search/AC-18** — Given the assembled starter, then `.claude/rules/web.md` is there with class `kit` and `paths` `src/web/**`, equals the derivation, has one line per taken rule and at most 4608 bytes, and every file path with a folder, `pnpm` script and `node` script it names exists there. Test: `test/scripts/starter-screen-rules.test.ts` (new)
 - **component-search/AC-19** — Given that file, then it has no R-id, ADR number, `(spec …)`, `framework §` or `facts.mjs`; given a source with a rule line whose id is in neither list, or without one of the cuts, then the derivation throws and names it. Test: `test/scripts/starter-screen-rules.test.ts` (new)
 - **component-search/AC-20** — Given the assembled starter, then no text or message in `.claude/`, `docs/`, `scripts/` or `eslint.config.js` names `facts.mjs components`, and `.claude/repo.md` names the search and the rules file. Test: `test/scripts/starter-screen-rules.test.ts` (new)
+- **component-search/AC-21** — Given in `src/web/features` an exported component, one that is not exported, a page that a route file refers to, a hook, a constant that is no component, a component inside another function, one in a test, one in the catalogue and one in the examples, and a component in a route file, then `in a screen` has exactly the first two. Test: `test/scripts/component-search.test.ts` (new)
+- **component-search/AC-22** — Given a component in a screen with a matching `@purpose` line, variant value and file name but another component name, then those words do not find it; its name does, and the hit is only name and `file:line`, with the line `Not shared yet. …` once below the group. Without a hit in the group that line is absent. Test: `test/scripts/component-search.test.ts` (new)
+- **component-search/AC-23** — Given words that match only a component in a screen, then `own` and `framework` show 0, the hit and the line `Nothing shared matches by purpose; …` follow, stderr is empty and the exit code is 0; with a hit in `own` or `framework` that last line is absent. Test: `test/scripts/component-search.test.ts` (new)
+- **component-search/AC-24** — Given a component in a screen without a line, then `check:catalog` ends with exit 0 and does not name it. Test: `test/rails/catalog-purpose.test.ts` (new)
 
 ## Edge cases
 
@@ -201,7 +219,9 @@ The two screen skills, `.claude/review/` and the repo file reach an app through 
 | Called from a subfolder | the root of the repo, as the code map | exit 0 |
 | A file in the UI folders with a syntax error | the other files are answered; `check:catalog` and `typecheck` name the error | exit 0 |
 | An app that exports a core component again in `index.ts` | stays `framework`: where it is declared decides | exit 0 |
-| An own component in `src/web/features/` | not in this list; a plain search in the code map finds it by name | exit 0 or 1 |
+| Two screens each have a component with the same name | two hits, each with its place | exit 0 |
+| A page without a route yet | counts as in a screen until a route refers to it | exit 0 |
+| A component in a screen with a name that says nothing (`Row`) | not found by what it does; the price of name only | exit 0 or 1 |
 | Used only through `import('…')` with a computed name | says `used nowhere`; reason why this is a report and no refusal | exit 0 |
 | Words in another language | nothing found; the message asks for English | exit 1 |
 | The answer to a search that found only weak hits | the agent reads the lines and asks again with other words (`new-component`, step 1) | exit 0 |
@@ -221,7 +241,7 @@ The two screen skills, `.claude/review/` and the repo file reach an app through 
 
 ## Out of scope
 
-The style book and the refusal of an own component without a line (piece 2). The skill `design` (piece 4). The lines on the `/design-system` page. Rules for API and database in an app. A list of synonyms, translation, or a model. Components that live in a screen folder.
+The style book and the refusal of an own component without a line (piece 2). The skill `design` (piece 4). The lines on the `/design-system` page. Rules for API and database in an app. A list of synonyms, translation, or a model. Lines, use counts or a refusal for components in a screen, and components declared in route files.
 
 ## Test plan
 
@@ -232,4 +252,4 @@ The style book and the refusal of an own component without a line (piece 2). The
 
 ## Open questions
 
-None. What was chosen here changes nothing in the plan card.
+- **OV-1 ✅ decided** — Does the search also show components that still live in one screen? Yes, apart from the normal hits and by name (owner, 30 December 2026).

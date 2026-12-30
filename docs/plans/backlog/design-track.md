@@ -38,7 +38,8 @@ Assumptions: no app has to keep today's look, because there is no real app yet (
 
 ```text
 1. Find the component that already exists
-Gives: an agent in an app searches components by what they do, its own first, then those of the framework; the screen rules come along.
+Gives: an agent in an app searches components by what they do, its own first, then those of the framework, and sees by name what still lives inside one
+screen; the screen rules come along.
 Blocked by: the closing security scan of the framework refactor
 Done when:
 - in an assembled starter a search on purpose finds own and framework components, own first
@@ -103,7 +104,7 @@ Blocked by: piece 6
 Done when:
 - contrast and the other checks are green, with the changes under "Where the design and the template clash"
 - the typeface is served by the app itself, with its licence; the spec semantische-tokens, which says the template ships no font file, changes along
-- the owner approves the catalogue
+- the catalogue shows with each component what it is for (the line of piece 1), and the owner approves the catalogue
 Route: full
 Lands: the owner
 
