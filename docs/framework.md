@@ -105,7 +105,7 @@ Enforced by: TypeScript, lint (`no-restricted-syntax`, rail `classes`), `pnpm ui
 - **R-WEB-04** Forms through `<Form>`/`<FormField>` with a shared zod schema, validate on leaving a field and then while typing, the submit button off while submitting, server errors through `setError`; loading, empty, error through `<AsyncView>` (fw)
 - **R-WEB-05** All visible text in the language sets, following the word list of its language, also zod messages; the texts of an app are in `src/web/copy`; `src/web/copy/errors.ts` is `Record<ErrorCode, string>` (app codes added); the base error texts and the texts of kit screens are in `src/core/web/copy`; an app overrides them through `overrideTexts` in `src/web/copy`; a per-format difference through one shared hook (fw, 0124)
 - **R-WEB-06** `can()` in the UI is the same function as in the API; the session role is only a UI hint (fw)
-- **R-WEB-07** Screen work is done after `pnpm ui:check` (375 and 1280 px, axe); a feature follows `docs/golden-path.md` (dod)
+- **R-WEB-07** Screen work is done after `pnpm ui:check`: every screen has an entry in `e2e/screens.ts` that opens it with data, and `checkScreen` looks at it at 320, 375, 768 and 1280 px, in light and dark and with text at 200 % (`check:catalog`); a feature follows `docs/golden-path.md` (dod, spec screen-check)
 - **R-WEB-08** `/design-system` behind `guard('design-system:read')`, lazy, only sample data (real data needs an ADR); `/design`, dev role switcher only in dev (0048)
 
 ## 6. Data access and security

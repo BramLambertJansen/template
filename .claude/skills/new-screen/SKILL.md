@@ -17,7 +17,7 @@ Read the style book, `docs/design/style-book.md`: the screen follows its charact
 2. **Screen** in `src/web/features/<resource>/` with components from `src/web/ui/index.ts`; in that folder only layout classes. Loading, empty and error through `<AsyncView>`, forms through `<Form>`.
 3. **Text.** All visible text in `src/web/copy/ui.ts`, in the language of the app, by its word list: `src/web/copy/word-list-en.test.ts` (English) or `src/web/copy/word-list.test.ts` (Dutch).
 4. **Route** in `src/web/routes/` under the layout route where the screen belongs (existing: `_app`), with `beforeLoad: guard('<permission>')`; the router gives it the ErrorBoundary, do not switch that off. A menu item per role in the navigation list of that shell in `src/web/lib/nav.ts`. Another shell: the part on a second shell in `docs/golden-path.md` ("A second shell").
-5. **E2E** in `e2e/` per acceptance criterion, with `scanAxe` at 375 and 1280 px and without horizontal scrolling (shape: `e2e/files.spec.ts`). For the reviewer: `uxScreenshot(page, testInfo, name)` from `e2e/support/ux.ts`, at both widths.
+5. **E2E.** An entry in `e2e/screens.ts` that opens the screen with data in it; the kit checks it at every width, in light and dark and with text at 200 %. A test in `e2e/` per acceptance criterion (shape: `e2e/files.spec.ts`), with `checkScreen(name, shows)` for an empty state, an error or an open dialog where it matters.
 6. **Proof while building.** `pnpm exec vitest run <path>`, `pnpm typecheck`, `pnpm check:catalog` and `pnpm ui:check`.
 
 ## Sources

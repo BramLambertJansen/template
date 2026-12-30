@@ -101,6 +101,15 @@ jobs:
           include-hidden-files: true
           retention-days: 7
           if-no-files-found: ignore
+      # The pictures that checkScreen makes; no picture is a fault.
+      - if: matrix.check == 'ui:check' && success()
+        uses: actions/upload-artifact@0000000000000000000000000000000000000000 # template
+        with:
+          name: screens-${{ strategy.job-index }}
+          path: .runner-output/test-results/screens/
+          include-hidden-files: true
+          retention-days: 7
+          if-no-files-found: error
 
   # The production image builds and starts (scripts/check-image.sh): not as root, liveness, readiness, SPA with CSP and a clean
   # stop; then the browser smoke of the built SPA from the image. node_modules only for @playwright/test.
