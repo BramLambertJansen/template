@@ -126,4 +126,26 @@ describe('skill-sharpen skill', () => {
     expect(section('7. ')).toContain('A change whose effect does not show is undone');
     expect(section('2. ')).toMatch(/`Effect:` line.*Still there: propose to undo/);
   });
+
+  test('skill-additions/AC-5: step 5 of skill-sharpen has the paragraph on shortening, literally', () => {
+    const spec = read('docs/template/specs/skill-additions.md')
+      .split(/^### /m)
+      .find((part) => part.startsWith('3. `skill-sharpen`'));
+    const bound = /^```text\n([\s\S]*?)\n```$/m.exec(spec ?? '')?.[1] ?? '';
+    const last = section('5. ')
+      .trim()
+      .split(/\n{2,}/)
+      .at(-1);
+
+    // Held here as well: a change of the spec alone cannot let a rule go in silence.
+    expect(bound).toContain('list every rule in it');
+    expect(bound).toContain('Give the reviewer that list with the diff.');
+    expect(bound).toContain('the PR says per rule where it stands now, or that it is gone and why.');
+    expect(last).toBe(bound);
+    expect(last).toMatch(/^Before you shorten a text, list every rule in it\./);
+    // The safety sentence closes the paragraph: nothing after it can take it back.
+    expect(last).toMatch(
+      /A rule that guards the work itself \(step 3\) or a safety rule goes only by a decision of the owner, which the PR names\.$/,
+    );
+  });
 });

@@ -103,6 +103,7 @@ Steps:
      each AC's text or search pattern on the repo. Cite actual hits (`file:line`) in the AC as recognized or allowed examples (lesson #1005);
    - "Also affects" names the checks the spec touches: `check:migrations`, `check:secdef`, `test:db`/policies, `test/security/app/resources.ts`, a permission test per forbidden role;
    - after spec review, the developer stubs new modules with final signatures before tests so assertions can fail (`.claude/agents/tester.md` point 4, lesson #677);
+   - a new or changed hook in `queries.ts` (query or mutation): the spec gives its name, input and result under "Reuse and UX", as the tester and the developer both build on it;
    - if the spec widens a refusal of the role gate: check it against R-ROLE-10 (do not strip further, except read forms) and the accepted false positives in R-ROLE-11, and name a clash in the question to the owner; every fallback in such a widening names a mechanism that really changes the behaviour, not a flag that is already on (lesson #956);
    - for an integration (skill `new-integration`): every trait built according to `node scripts/kit/facts.mjs integrations`, every call with the six fields from "Integration", only the app ADR names the partner;
    - no `⚠ open` with `approved`: resolve the question with the owner first, or give it a `Recommendation:`.

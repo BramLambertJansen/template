@@ -5,6 +5,7 @@ There is no PR template and no script for CI: everything goes through `gh api`, 
 1. **Push** with `git push origin HEAD`. Being behind `main` is no reason to bring it in; a conflict, or a red check that names `main`, is.
 2. **The body file**, in the temporary folder (`$TMPDIR`; in a command the guard wants the path written out):
    - what changed and why, in plain words first; a plan card that already stands there stays;
+   - under what changed, the line `If it goes wrong: …; undo: …` of "Proof" in the core;
    - the route that was followed, with its reason, and the spec when there is one;
    - every changed existing test, with the reason;
    - `## Evidence` with the proof block;

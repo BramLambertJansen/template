@@ -3,7 +3,7 @@ import path from 'node:path';
 import { describe, expect, test } from 'vitest';
 import { expectAbsent } from '../support/absence';
 
-// Spec deliver/AC-1 to AC-8, AC-18, AC-27 and AC-28: the core of the skill `deliver` and the evidence part of the PR template.
+// Spec deliver/AC-1 to AC-8, AC-18 and AC-27 to AC-30: the core of the skill `deliver` and the evidence part of the PR template.
 // Literal blocks are compared literally; the rest by structure and key words, over text with the line wrapping taken out.
 const ROOT = path.join(import.meta.dirname, '../..');
 const DIR = '.claude/skills/deliver';
@@ -178,6 +178,43 @@ describe('deliver: the core', () => {
     expect(text).toMatch(/\bclaim without\b[^.]*\boutput\b[^.]*`Not checked`/i);
     expect(text).toMatch(/`Not checked`[^.]*\balways\b|\balways\b[^.]*`Not checked`/i);
     expect(text).toMatch(/\bolder commit\b[^.]*\bdoes not count\b|\bdoes not count\b[^.]*\bolder commit\b/i);
+  });
+
+  test('deliver/AC-29: "Proof" has the bullet on "If it goes wrong: …; undo: …", literally, outside the proof block', () => {
+    const spec = read('docs/template/specs/skill-additions.md')
+      .split(/^### /m)
+      .find((part) => part.startsWith('1. `deliver`'));
+    const bound = /^```text\n([\s\S]*?)\n```$/m.exec(spec ?? '')?.[1] ?? '';
+    // The end of the whole section: a sentence after the bullet could take it back.
+    const last = section(read(CORE), '## Proof')
+      .trim()
+      .split(/^(?=- )/m)
+      .at(-1);
+
+    // Held here as well: a change of the spec alone cannot drop a part of the line.
+    for (const words of [
+      'Every PR text says in one line, under what changed:',
+      '`If it goes wrong: <what it can hit>; undo: <how, and what stays behind after a revert, such as changed data>`',
+      'It replaces no line that `pull-request.md` asks for.',
+    ]) {
+      expect(bound).toContain(words);
+    }
+    expect(last).toBe(bound);
+  });
+
+  test('deliver/AC-30: the PR template has the line "If it goes wrong: …; undo: …" once, under "What and why" and directly after the route, and the body list of an app names it', () => {
+    const template = read('.github/pull_request_template.md');
+    const lines = section(template, '## What and why').split('\n');
+    const route = lines.findIndex((line) => line.startsWith('Route: <'));
+
+    expect(route).toBeGreaterThanOrEqual(0);
+    expect(lines[route + 1]).toBe(
+      'If it goes wrong: <what it can hit>; undo: <how, and what stays behind after a revert, such as changed data>',
+    );
+    expect(template.match(/^If it goes wrong:/gm)).toHaveLength(1);
+    expect(read(`starter/${DIR}/pull-request.md`)).toContain(
+      '   - under what changed, the line `If it goes wrong: …; undo: …` of "Proof" in the core;\n',
+    );
   });
 
   test('deliver/AC-7: "Drawing" asks one drawing for a change in several parts and none for a one-line fix', () => {

@@ -66,6 +66,7 @@ Not checked:
 - `Not checked` is always there; with nothing left it says `- none`. Before CI is done, CI stands there; the one update after green moves it.
 - Output of an older commit does not count for the head: run it again, or name it under `Not checked`.
 - No secret or app data in a copied line.
+- Every PR text says in one line, under what changed: `If it goes wrong: <what it can hit>; undo: <how, and what stays behind after a revert, such as changed data>`. It replaces no line that `pull-request.md` asks for.
 
 ## Drawing
 

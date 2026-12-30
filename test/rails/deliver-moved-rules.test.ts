@@ -111,7 +111,9 @@ describe('deliver: the rules of the old skill', () => {
   // its limit goes to 1,420 and the sum with the core from 2,100 to 2,150 (spec deliver, table of files).
   // CHANGED (deliver/AC-28, #1120): the sentence on red on another commit is 22 words and 3 were left of 2,150; the
   // sum of the core and pull-request.md goes to 2,170 (spec deliver, table of files: the limit gives way to a rule).
-  test('deliver/AC-11: no file is longer than its limit, and a delivery up to the hand-over reads at most 2,170', () => {
+  // CHANGED (deliver/AC-29, R-TEST-02): the line on what can go wrong is 40 words and 12 were left of 2,170; the sum goes
+  // to 2,200 for the same reason.
+  test('deliver/AC-11: no file is longer than its limit, and a delivery up to the hand-over reads at most 2,200', () => {
     const limits: [string, number][] = [
       [`${DIR}/SKILL.md`, 800],
       [`${DIR}/pull-request.md`, 1420],
@@ -128,6 +130,6 @@ describe('deliver: the rules of the old skill', () => {
     expect(
       limits.filter(([file, max]) => words(file) > max).map(([file]) => `${file}: ${String(words(file))}`),
     ).toStrictEqual([]);
-    expect(words(`${DIR}/SKILL.md`) + words(`${DIR}/pull-request.md`)).toBeLessThanOrEqual(2170);
+    expect(words(`${DIR}/SKILL.md`) + words(`${DIR}/pull-request.md`)).toBeLessThanOrEqual(2200);
   });
 });
