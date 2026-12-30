@@ -10,18 +10,6 @@ import ts from 'typescript';
 import { z } from 'zod';
 import type { ComparisonBase } from '../../scripts/kit/base.mjs';
 
-/**
- * The field and the texts that this change turns into English in the rows of a corpus. Only the base reads through this
- * list, so a renamed row is no dropped one and a dropped one stays red. It goes in the first change after it is on main.
- */
-const FORMER_ROW_TEXTS = [
-  ['"onderhoud":', '"maintenance":'],
-  ['— Titel\\n', '— Title\\n'],
-  ['Status: vervallen\\n', 'Status: withdrawn\\n'],
-  ['Status: geaccepteerd\\n', 'Status: accepted\\n'],
-  ['## Besluit\\n\\nIets.', '## Decision\\n\\nText.'],
-] as const;
-
 /** Ends every finding: how the owner approves a drop. */
 export const HINT: string =
   'one line per dropped row in test/hooks/dropped-rows.json, landed by the owner (spec rolhek-leerpunten/AC-13)';
@@ -119,14 +107,6 @@ const sortKeys = (_key: string, value: unknown): unknown =>
     ? Object.fromEntries(Object.entries(value).sort(([a], [b]) => a.localeCompare(b)))
     : value;
 
-/** The identity of a base row with the names of this change, its fields sorted again. */
-const withNewTexts = (identity: string): string => {
-  const renamed: unknown = JSON.parse(
-    FORMER_ROW_TEXTS.reduce((text, [old, next]) => text.replaceAll(old, next), identity),
-  );
-  return JSON.stringify(renamed, sortKeys);
-};
-
 /** The hard core lists give per row the reason for a difference between the guards: there it is part of the row. */
 const WITH_REASON = new Set(['HARD_CORE', 'ORDINARY']);
 const ignored = (corpus: string, field: string): boolean =>
@@ -145,8 +125,7 @@ function droppedPerText(corpus: string, base: readonly unknown[], now: readonly 
   const left = now.map((row) => readRow(corpus, row).identity);
   const dropped = new Map<string, number>();
   for (const { text, identity } of base.map((row) => readRow(corpus, row))) {
-    const same = left.indexOf(identity);
-    const found = same === -1 ? left.indexOf(withNewTexts(identity)) : same;
+    const found = left.indexOf(identity);
     if (found === -1) dropped.set(text, (dropped.get(text) ?? 0) + 1);
     else left.splice(found, 1);
   }

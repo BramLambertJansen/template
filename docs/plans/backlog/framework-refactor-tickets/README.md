@@ -8,7 +8,7 @@ Work the frontier: any ticket whose blockers are all done. "Owner lands" marks a
 The status column gives the frontier; in a finished ticket a box may still be unticked.
 
 Tickets 33 to 48 come from the review and the council of 22 December 2026 and are files here at the owner's request; other new
-work is filed as an issue (D37). Order now (D52): F1, F3 (except 91) and G are done; left in H are ticket 25 and, as the very last, the security scan (D55). What waits for a later moment stands in
+work is filed as an issue (D37). Order now (D52): F1, F3 (except 91) and G are done; 25 is done too; left in H is, as the very last, the security scan (D55). What waits for a later moment stands in
 #1958, #1959 and #1960. F2 is done and the trial build (42) has run. 28 and 71 are done. No ticket waits for a measurement round: there are none any more. 36 is done. The tickets of F1 are files here, like those of F2 (49 to 63, design: `../app-updates.md`), so the work list
 stays in one place; 71 is a file for the same reason. F3 is 74 to 91 (design and order: `../skills-plugin.md` §8); 74 to 90 are done; 91 waits for a second project.
 
@@ -38,7 +38,7 @@ stays in one place; 71 is a file for the same reason. F3 is 74 to 91 (design and
 | 22 | `Signals` block | 03 | 5 | done |
 | 23 | Reviewer answers every signal | 22 | 5 | done |
 | 24 | Floor PR, rest of stage C | 08 | 5 | done |
-| 25 | Remove the English-conversion tooling | 23, 24, stage H | 8 (H) | in progress |
+| 25 | Remove the English-conversion tooling | 23, 24, stage H | 8 (H) | done |
 | 26 | Remove shadow mode | 23, 24 | 6 | done |
 | 27 | Remove the lesson-evidence bot | 23, 24 | 6 | done |
 | 28 | Efficiency from real work | none | 8 (H), near the end | done |

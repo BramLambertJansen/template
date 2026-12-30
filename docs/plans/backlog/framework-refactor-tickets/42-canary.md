@@ -54,7 +54,7 @@ Texts and steps that contradict each other or lack something:
 Generator, tests and code:
 
 - [x] `pnpm new:resource` prints a label that is not in the language of the app, and does not name `e2e/start-screens.spec.ts`, which has to change too
-- [ ] `pnpm new:resource` says `--rollen` where the docs say `--roles`. Changes with the file and command names of ticket 25
+- [x] `pnpm new:resource` says `--rollen` where the docs say `--roles`. Changed with the file and command names of ticket 25
 - [x] The comments of `scripts/kit/new-resource.mjs` and the header of the files migration name what only the template has. A committed migration never changes, so only the comments are repaired
 - [x] No helper in `e2e/` for a write that needs an `origin`. Lapsed
 - [x] `vitest --silent` still prints the whole DOM when a screen test fails. Lapsed

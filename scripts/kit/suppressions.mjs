@@ -68,7 +68,7 @@ export function sumPerRule(suppressions) {
 const baseInvalid = (baseRef) => typeof baseRef === 'string' && readSuppressions(baseRef).errors.length > 0;
 
 /** @param {string} detail @param {string} message @returns {Violation} */
-const error = (detail, message) => ({ key: `onderdrukkingen:${detail}`, message: `${message} (${SPEC})` });
+const error = (detail, message) => ({ key: `suppressions:${detail}`, message: `${message} (${SPEC})` });
 
 // Known limit (delta review of #457): the name counts anywhere in the text, also in a comment or a notice. A name that
 // only turns up new that way turns the suppressions of that rule into a notice; the limit there is the owner review of
