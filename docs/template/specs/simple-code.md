@@ -113,7 +113,7 @@ Text is tested on key words per statement. A safety statement (checks stay, an e
 
 ## Also affects
 
-- `test/rails/app-extensions.test.ts`, AC-4: the files an app loads go over 10,900 bytes; the limit becomes 11,300 (number and title), because the rule must reach every agent of an app. R-TEST-02 keeps byte limits, so the owner decides (Open questions). The main session changes `app-extensions/AC-4` in its spec the same way.
+- `test/rails/app-extensions.test.ts`, AC-4: the files an app loads go over 10,900 bytes; the limit becomes 11,300 (number and title), because the rule must reach every agent of an app. R-TEST-02 keeps byte limits, so the owner decided it (Open questions). The main session changes `app-extensions/AC-4` in its spec the same way.
 - No other test or fixture changes (searched per phrase). `test/hooks/agent-texts-ac-together.test.ts` and `test/rails/intake-docs.test.ts` read changed lines; their key words stay.
 - R-CODE-02: its source `(AGENTS, 0068)` becomes `(0068)`, and the comments at `eslint.config.js:697` and `test/rails/eslint-size.test.ts:5` name R-CODE-02 instead of `AGENTS.md`; the starter's overlay of the first is derived again.
 - The skill `deliver` keeps its rule on files that were never committed: R-CODE-14 is about files you are sure you made, before the work is handed over. `shared-agents` and `kit-lesson-marker` name 10,900 bytes as the state of their day and stay.
@@ -131,4 +131,4 @@ Cleaning up existing code, a new automatic check, the skills.
 
 ## Open questions
 
-- May the limit of app-extensions/AC-4 go from 10,900 to 11,300 bytes? Recommendation: yes; the other way is to cut about 400 bytes of other rules. Asked on 30 December 2026.
+None. The owner decided on 30 December 2026 that the limit of app-extensions/AC-4 goes from 10,900 to 11,300 bytes.
