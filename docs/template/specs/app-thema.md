@@ -197,17 +197,18 @@ things no component uses yet (heavy card, chart colors, figure size) and for the
   anew by a template-only unit test and compared with `toMatchFileSnapshot`. Every line names its file, so a diff line says
   where the change is. Two parts:
   - per file of `src/core/web/ui` (tests left out; files sorted), a line for the file and one per string that holds a class,
-    in source order (so swapped variants show), its classes sorted. `hover:`, `disabled:`, `placeholder:`, `data-[…]`,
+    both in source order (so swapped variants and the order that `cn` decides on show). `hover:`, `disabled:`, `placeholder:`, `data-[…]`,
     `dark:`, `md:` and closed parts are all in it. `src/core/web/account` is left out: it holds layout classes only
     (R-UI-04), no component look;
   - `primitives.css`, `semantic.css`, `components.css` and `index.css` of `src/core/web/styles` whole (every token default,
     `@theme`, `@utility` and base rules): without comments, white space collapsed, in source order.
 - **What counts as a class** is Tailwind's own answer, not a guess about `className`: every word of every string literal,
   template part and JSX attribute string (TypeScript syntax tree) for which Tailwind with `index.css` generates CSS, plus
-  the markers `group` and `peer`. So classes in constants, variant maps and lookups are seen. A harmless word such as
+  the markers `group` and `peer`. A string that is a variant value of the source index (`components()` in
+  `scripts/kit/catalog.mjs`, field `variants`) counts too, so another default (`defaultVariants`) or another fixed choice
+  (`variant="ghost"`) shows, although no class changes. So classes in constants, variant maps and lookups are seen. A harmless word such as
   `table` in another string is recorded too.
-- **Reused**: the in-test Tailwind compile of `test/ui/semantic-tokens-3b.test.ts:19-29` (`compile`, or `candidatesToCss` of
-  `__unstable__loadDesignSystem` from the same package), comment stripping as `rules()` in `test/ui/token-resolve.ts:27-33`,
+- **Reused**: the in-test Tailwind compile of `test/ui/semantic-tokens-3b.test.ts:19-29` (the public `compile`), comment stripping as `rules()` in `test/ui/token-resolve.ts:27-33`,
   and the string walk of `rails/eslint/classes-kit.mjs:105-119` as the shape to follow (that rule reads only `className`,
   `cn` and `cva`, so it is not the extraction).
 - **Record anew** (an intended change): `pnpm exec vitest run test/ui/default-look-template.test.ts -u`. CI passes no `-u`
@@ -215,8 +216,7 @@ things no component uses yet (heavy card, chart colors, figure size) and for the
   is written and passes; the deletion and new content then show in the git diff. The failure message: "The default look
   changes. Name the component and the value in a changelog fragment (docs/template-changelog.d/), then record anew:
   pnpm exec vitest run test/ui/default-look-template.test.ts -u".
-- **What the record does not see**: a changed DOM structure or condition that picks a class, the order of two conflicting
-  classes within one string, the merge logic of `cn`, Tailwind itself, the browser, layout classes of the account screens.
+- **What the record does not see**: a changed DOM structure or condition that picks a class, the merge logic of `cn`, Tailwind itself, the browser, layout classes of the account screens.
   The measured baseline (AC-1, AC-2, AC-18) and the screen check stay for that. A refactor of classes without a visible
   change also asks for a new record.
 - **Floors stay**: none of the new values touches height or focus ring (`--control-h`, `--focus-ring-*`), and the contrast
@@ -304,16 +304,16 @@ things no component uses yet (heavy card, chart colors, figure size) and for the
 
 - **app-thema/AC-20** — Given the files of `src/core/web/ui` and the four core style files, then what is derived from them
   equals the record, and the failure message is the one quoted in part D. Test: `test/ui/default-look-template.test.ts` (new)
-- **app-thema/AC-21** — Given sample sources with a changed `hover:` class, a changed `placeholder:` class or a new
-  component file (also one without classes), then the derived text differs in a line that names the file.
+- **app-thema/AC-21** — Given sample sources with a changed `hover:` class, a changed `placeholder:` class, another
+  `defaultVariants` value, another `variant="…"` or a new component file (also one without classes), then the derived text differs in a line that names the file.
   Test: `test/ui/default-look-template.test.ts` (new)
 - **app-thema/AC-22** — Given sample styles with a changed token default or a changed `@utility` rule, then the derived text
   differs in a line that names the style file and the token or utility. Test: `test/ui/default-look-template.test.ts` (new)
-- **app-thema/AC-23** — Given only reordered words in a class string, a changed comment (source or CSS) or changed white
+- **app-thema/AC-23** — Given only a changed comment (source or CSS) or changed white
   space, then the derived text is the same. Test: `test/ui/default-look-template.test.ts` (new)
 - **app-thema/AC-24** — Given a sample with a class in a constant, a variant map, an object lookup, a template literal, a
-  condition and a JSX attribute, and a list made by reading the core files (one class for each of these forms that occurs
-  there, not taken from the extraction), then every one is in the derived text. Test: `test/ui/default-look-template.test.ts` (new)
+  condition and a JSX attribute, then every one is in the derived text; and given the core files split into words without a
+  syntax tree (as `classWords()` in `test/ui/component-tokens.test.ts`), then every word with a `-` or `:` that Tailwind knows is in the record. Test: `test/ui/default-look-template.test.ts` (new)
 - **app-thema/AC-25** — Given `.kit/starter.json`, then the assembled starter holds neither the test, its helper nor the
   record. Test: `test/ui/default-look-template.test.ts` (new)
 - **app-thema/AC-26** — Given `--button-background-image` set to a gradient, then only the `primary` `Button` shows it, at
