@@ -215,7 +215,6 @@ gh run download <run-id> -n screens-<n> -D .runner-output/screens
 A session cannot always download it: a cloud session has only `gh api`, and on the default network GitHub's storage is
 refused (`*.blob.core.windows.net`). Give the owner the page of the run instead
 (`https://github.com/<owner>/<repo>/actions/runs/<run-id>`, the artifact is at its foot) and say so; work around nothing.
-The owner may allow that storage in the environment.
 
 A checked screen shows only made-up data, and never a state that shows a code, key or link: in a public repository others
 can read the pictures and the messages of the check.

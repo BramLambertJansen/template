@@ -1,5 +1,5 @@
 // What e2e/support/screen-check.ts measures inside the page (spec screen-check). As text, because e2e has no DOM types.
-// It only reads and scrolls; every scroll position it changes for a look goes back.
+// It reads and scrolls, and sets overflow-y of a frame for one look; both go back to what they were.
 
 /** Installs `window.__screenCheck` in the page. */
 export const MEASURE = String.raw`(() => {
@@ -102,7 +102,7 @@ export const MEASURE = String.raw`(() => {
     const out = box.scrollWidth - (dialog ? dialog.clientWidth : screenWidth());
     if (out <= 0 || (dialog && /hidden|clip/.test(style(dialog).overflowX))) return [];
     let widest = null;
-    let reach = screenWidth();
+    let reach = (dialog ? rect(dialog).left + dialog.clientLeft + dialog.clientWidth : screenWidth()) + 0.5;
     for (const el of (dialog || document.body).querySelectorAll('*')) {
       if (rect(el).right >= reach && !excused(el)) [widest, reach] = [el, rect(el).right];
     }
@@ -236,7 +236,8 @@ export const MEASURE = String.raw`(() => {
   const notTaken = ({ el, show }) => {
     const passedOn = document.activeElement && document.activeElement !== document.body;
     const stop = el.isConnected && el.tabIndex >= 0 && el.checkVisibility({ visibilityProperty: true });
-    if (passedOn || !stop) return [];
+    // Leaving another field may have disabled it since the list was made.
+    if (passedOn || !stop || el.matches(':disabled')) return [];
     const what = describe(show);
     const text = 'focus not taken: ' + what + ' does not take the focus';
     return [{ el: show, key: 'focus not taken ' + what, text, weight: 0 }];

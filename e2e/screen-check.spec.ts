@@ -247,6 +247,32 @@ test('screen-check/AC-2: a block without control or text is named as the widest 
   expect(lines[0]).toContain('- sideways scrolling: the page sticks out 180 px, widest: div#banner (');
 });
 
+test('screen-check/AC-2: the widest in a dialog in the middle of the screen is named', async ({ page }, testInfo) => {
+  await page.setContent(
+    html(
+      '<dialog id="box" aria-label="Box" style="width:200px;padding:0;border:0"><div id="banner"></div>Text</dialog><script>document.getElementById(\'box\').showModal()</script>',
+      '#banner { height: 20px } @media (min-width: 1000px) { #banner { width: 300px } }',
+    ),
+  );
+
+  const lines = ofKind(await faults(page.getByRole('dialog'), testInfo), 'sideways scrolling');
+
+  expect(lines).toHaveLength(1);
+  expect(lines[0]).toContain('the dialog sticks out 100 px, widest: div#banner (1280 px');
+});
+
+test('screen-check/AC-2: a block that only fills the screen is not named as the widest', async ({ page }, testInfo) => {
+  const content = html(
+    '<div id="full"></div>',
+    'body, main { margin: 0; padding: 0 } #full { position: relative; height: 20px } #full::after { content: ""; position: absolute; left: 0; width: 1500px; height: 20px }',
+  );
+
+  const lines = ofKind(await faultsOf(page, testInfo, content), 'sideways scrolling');
+
+  expect(lines).toHaveLength(1);
+  expect(lines[0]).toContain('- sideways scrolling: the page sticks out 1180 px (');
+});
+
 test('screen-check/AC-3: a button past the side inside overflow hidden or clip is named', async ({
   page,
 }, testInfo) => {
@@ -616,6 +642,14 @@ test('screen-check/AC-13: a control with a tab stop that does not take the focus
 
   expect(lines).toHaveLength(1);
   expect(lines[0]).toContain('- focus not taken: button#lost "Lost" does not take the focus (');
+});
+
+test('screen-check/AC-13: a button that is disabled when another field is left passes', async ({ page }, testInfo) => {
+  const content = html(
+    '<input id="name" aria-label="Name" style="width:150px;height:44px" onblur="document.getElementById(\'save\').disabled = true"> <button id="save">Save</button>',
+  );
+
+  expect(await faultsOf(page, testInfo, content)).toStrictEqual([]);
 });
 
 test('screen-check/AC-12: a cell stops clear of a sticky last column', async ({ page }, testInfo) => {

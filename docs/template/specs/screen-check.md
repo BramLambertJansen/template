@@ -157,7 +157,7 @@ The overview is one picture: phone light, phone dark, computer light, computer d
 
 **From CI.** One step in the job of `ui:check`, here and in the starter, only when it is green (a red job uploads all of `.runner-output/` already): upload `.runner-output/test-results/screens/` as `screens-<n>`, 7 days, with `if-no-files-found: error` and `include-hidden-files: true`, because the folder starts with a dot. Here that holds for the second half only, the other half gets `ignore`; when the screens ever move to the first half, the second turns red and says so. The pictures show test data only; no entry uses real data, and none opens a state that shows a code, key or link, because others can read the pictures and the messages of a public repository.
 
-The main session downloads that artifact (`gh run download`, `docs/operations/recipes.md`) and shows the overviews to the owner. A cloud session cannot: it has only `gh api`, and the default network refuses the storage of GitHub (tried on 30 December 2026: 403 on `*.blob.core.windows.net`). It then gives the owner the page of the run, with the artifact at its foot, and says so, and works around nothing; the owner may allow that storage in the environment (`docs/ENVIRONMENT.md` says which).
+The main session downloads that artifact (`gh run download`, `docs/operations/recipes.md`) and shows the overviews to the owner. A cloud session cannot: it has only `gh api`, and the default network refuses the storage of GitHub (tried on 30 December 2026: 403 on `*.blob.core.windows.net`). It then gives the owner the page of the run, with the artifact at its foot, and says so, and works around nothing.
 
 ### What it replaces and what stays
 
@@ -199,7 +199,7 @@ One rule changes, R-WEB-07, in `docs/framework.md` §5 and, word for word, in `.
 | `docs/ui-kit-basics.md`, "Theme and tokens" | the overview instead of `uxScreenshot` |
 | `docs/operations/recipes.md` | a row "Pictures of the screens of a PR" with the commands; the sentence that only the owner downloads a `runner-output` artifact stays |
 | `docs/template/specs/build-skills.md`, line 224 | "(withdrawn)" directly after `e2e/support/ux.ts` (withdrawn), which `check-docs` asks for a path that is gone |
-| `docs/ENVIRONMENT.md` | the storage of GitHub that a cloud session needs for the pictures, as something the owner may allow |
+| `docs/ENVIRONMENT.md` | why a cloud session does not fetch the pictures, and what the owner gets instead |
 | `scripts/kit/templates/spec.md.tmpl` and the starter's | `checkScreen` in the line on E2E |
 
 `docs/template/specs/agents-leveren.md`, line 115, tells what was done then and names no path; it stays. `.claude/**` and `.github/**` are changed by the main session.
@@ -232,7 +232,7 @@ AC-1 to AC-23 run on small HTML pages, without the stack: each fault is planted,
 - **screen-check/AC-18** — Given a `shows` that disappears at one width, then the error says `gone` with that width. Given one that is gone in every combination, in a test with a limit of 5 seconds, then the whole list of faults still comes out. Test: `e2e/screen-check.spec.ts`
 - **screen-check/AC-19** — Given a page of 3000 px long, then the overview holds four labelled frames in the order above, none longer than 2400 px, and the four separate pictures hold the whole page. Test: `e2e/screen-check.spec.ts`
 - **screen-check/AC-20** — Given a name with `/`, `..`, a space or nothing, then the call refuses it before it writes. Test: `e2e/screen-check.spec.ts`
-- **screen-check/AC-21** — Given the keys `/customers/$id`, `/customers/new`, `/report/{$id}.pdf`, `/{-$lang}/about` and `/files/$`, then `/customers/7`, `/report/7.pdf`, `/about`, `/nl/about` and `/files/a/b` pass for theirs; `/customers`, `/customers/7/edit`, `/customers/new` for the first, `/report/7` and `/a/b/about` are refused with key and address. Test: `e2e/screen-check.spec.ts`
+- **screen-check/AC-21** — Given the keys `/customers/$id`, `/customers/new`, `/report/{$id}.pdf`, `/{-$lang}/about` and `/files/$`, then `/customers/7`, `/report/7.pdf`, `/about`, `/nl/about` and `/files/a/b` pass for theirs; `/customers`, `/customers/7/edit`, `/customers/new` for the first, `/report/7` and `/a/b/about` are refused with key and address. No message holds what stands behind the `?` of an address. Test: `e2e/screen-check.spec.ts`
 - **screen-check/AC-22** — Given an entry that calls `test.skip()`, `test.skip(true)`, `test.fixme()` or `test.fail()`, also when it catches that or throws after it, then `openScreen` fails and the test ends red, not skipped or as expected. The test starts Playwright as a child process on a small file and reads the outcome. Test: `e2e/screen-check.spec.ts`
 - **screen-check/AC-23** — Given an entry that returns a `Locator` of another page, then `openScreen` refuses it. Test: `e2e/screen-check.spec.ts`
 - **screen-check/AC-24** — Given the stack, then each of the entries in `e2e/screens.ts` passes `checkScreen`, one test per address. Test: `e2e/screens.spec.ts`
