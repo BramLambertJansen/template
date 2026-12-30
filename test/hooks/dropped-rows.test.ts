@@ -348,8 +348,18 @@ const worktree = (files: Files): string => tree({ '.claude/settings.json': '{}',
 
 describe('rolhek-leerpunten/AC-14 a row whose field and texts became English in this change', () => {
   const adr = (title: string, status: string, body: string) => `# 0001 — ${title}\n\nStatus: ${status}\n\n## ${body}\n`;
-  const before = { command: 'rm x', onderhoud: true, files: { a: adr('Titel', 'vervallen', 'Besluit\n\nIets.') } };
-  const now = { command: 'rm x', maintenance: true, files: { a: adr('Title', 'withdrawn', 'Decision\n\nText.') } };
+  const before = {
+    command: 'rm x',
+    onderhoud: true,
+    networkForms: ['x'],
+    files: { a: adr('Titel', 'vervallen', 'Besluit\n\nIets.') },
+  };
+  const now = {
+    command: 'rm x',
+    maintenance: true,
+    networkForms: ['x'],
+    files: { a: adr('Title', 'withdrawn', 'Decision\n\nText.') },
+  };
 
   test('rolhek-leerpunten/AC-14: is the same row', () => {
     expect(vanishedRows({ PATH_CORPUS: [before] }, { PATH_CORPUS: [now] }, [])).toStrictEqual([]);

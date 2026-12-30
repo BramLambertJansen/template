@@ -22,10 +22,6 @@ const FORMER_ROW_TEXTS = [
   ['## Besluit\\n\\nIets.', '## Decision\\n\\nText.'],
 ] as const;
 
-/** The text of a base row with the names of this change. */
-const withNewTexts = (identity: string): string =>
-  FORMER_ROW_TEXTS.reduce((text, [old, next]) => text.replaceAll(old, next), identity);
-
 /** Ends every finding: how the owner approves a drop. */
 export const HINT: string =
   'one line per dropped row in test/hooks/dropped-rows.json, landed by the owner (spec rolhek-leerpunten/AC-13)';
@@ -122,6 +118,14 @@ const sortKeys = (_key: string, value: unknown): unknown =>
   typeof value === 'object' && value !== null && !Array.isArray(value)
     ? Object.fromEntries(Object.entries(value).sort(([a], [b]) => a.localeCompare(b)))
     : value;
+
+/** The identity of a base row with the names of this change, its fields sorted again. */
+const withNewTexts = (identity: string): string => {
+  const renamed: unknown = JSON.parse(
+    FORMER_ROW_TEXTS.reduce((text, [old, next]) => text.replaceAll(old, next), identity),
+  );
+  return JSON.stringify(renamed, sortKeys);
+};
 
 /** The hard core lists give per row the reason for a difference between the guards: there it is part of the row. */
 const WITH_REASON = new Set(['HARD_CORE', 'ORDINARY']);
