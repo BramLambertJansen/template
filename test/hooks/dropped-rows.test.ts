@@ -351,13 +351,21 @@ describe('rolhek-leerpunten/AC-14 a row whose field or text changed', () => {
   const files = { a: adr('Title', 'withdrawn', 'Decision\n\nText.') };
   const row = { command: 'rm x', maintenance: true, networkForms: ['x'], files };
 
-  // CHANGED: the list that read a row with the former Dutch names as the same row is gone; it was for one change only.
+  const withText = (title: string, status: string, body: string) => ({
+    ...row,
+    files: { a: adr(title, status, body) },
+  });
+
+  // CHANGED: the list that read a row with the former Dutch names as the same row is gone; it was for one change only
+  // (english-conversion-contract, rule 4). Each former text stands alone, so one pair left behind is noticed too.
   test.each([
     {
       name: 'with the former field name',
       now: { command: 'rm x', onderhoud: true, networkForms: ['x'], files },
     },
-    { name: 'with the former texts', now: { ...row, files: { a: adr('Titel', 'vervallen', 'Besluit\n\nIets.') } } },
+    { name: 'with the former title', now: withText('Titel', 'withdrawn', 'Decision\n\nText.') },
+    { name: 'with the former word for withdrawn', now: withText('Title', 'vervallen', 'Decision\n\nText.') },
+    { name: 'with the former heading and body', now: withText('Title', 'withdrawn', 'Besluit\n\nIets.') },
     { name: 'without the maintenance mode', now: { ...row, maintenance: undefined } },
     { name: 'with another status', now: { ...row, files: { a: adr('Title', 'accepted', 'Decision\n\nText.') } } },
   ])('rolhek-leerpunten/AC-14: $name it is a dropped row', ({ now }) => {
@@ -365,6 +373,14 @@ describe('rolhek-leerpunten/AC-14 a row whose field or text changed', () => {
       gone('rm x', 'PATH_CORPUS'),
     ]);
     expect(vanishedRows({ PATH_CORPUS: [row] }, { PATH_CORPUS: [now] }, [])).toStrictEqual([
+      gone('rm x', 'PATH_CORPUS'),
+    ]);
+  });
+
+  test('rolhek-leerpunten/AC-14: with the former word for accepted it is a dropped row', () => {
+    const before = withText('Title', 'geaccepteerd', 'Decision\n\nText.');
+    const now = withText('Title', 'accepted', 'Decision\n\nText.');
+    expect(vanishedRows({ PATH_CORPUS: [before] }, { PATH_CORPUS: [now] }, [])).toStrictEqual([
       gone('rm x', 'PATH_CORPUS'),
     ]);
   });
