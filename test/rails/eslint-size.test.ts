@@ -2,7 +2,7 @@ import { ESLint } from 'eslint';
 import tseslint from 'typescript-eslint';
 import { expect, test } from 'vitest';
 
-// Small functions (AGENTS.md, eslint.config.js): the limit fails just above it and is silent at it; in tests the length
+// Small functions (R-CODE-02, eslint.config.js): the limit fails just above it and is silent at it; in tests the length
 // does not apply.
 const eslint = new ESLint({ cwd: process.cwd(), overrideConfig: [tseslint.configs.disableTypeChecked] });
 const SIZE_RULES = new Set(['max-lines-per-function', 'max-params', 'max-depth']);

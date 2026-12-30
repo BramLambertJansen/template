@@ -91,11 +91,11 @@ kind: changed
 
 Text is tested on key words per statement. A safety statement (checks stay, an error is never hidden, only your own files) is tested on what it says: the same check is red on a sample with that statement turned around (R-TEST-02).
 
-- **simple-code/AC-1** — The rulebook defines R-CODE-14 once, in §4, and it names each of the five parts, the exceptions for a helper, what always stays (security, rights, money, fails closed, an error is never hidden), that only your own files go, that existing code is no target, and that behavior nobody asked for is a spec deviation. Test: `test/rails/simple-code.test.ts` (new)
-- **simple-code/AC-2** — One line under "Types and code" of `AGENTS.md` cites R-CODE-14 and names the five parts, that only files you made go, and that checks for security, rights and money stay. Test: `test/rails/simple-code.test.ts` (new)
-- **simple-code/AC-3** — One line of `starter/AGENTS.md` names the five parts, the exceptions for a helper, what always stays and that nothing but your own files goes, without an R-id; "build nothing the task" is gone. Test: `test/rails/simple-code.test.ts` (new)
-- **simple-code/AC-4** — Step 3 of the template's reviewer and step 2 of the starter's each name needless code as minor and still name deviation from the spec; the starter's says that behaviour nobody asked for is a deviation. Test: `test/rails/simple-code.test.ts` (new)
-- **simple-code/AC-5** — For `src/api/server.ts` and `src/web/main.tsx`, `calculateConfigForFile` of ESLint gives the three lint rules of R-CODE-14 as errors. Test: `test/rails/simple-code.test.ts` (new)
+- **simple-code/AC-1** — The rulebook defines R-CODE-14 once, in §4, and it names each of the five parts, the exceptions for a helper, what always stays (security, rights, money, fails closed, an error is never hidden), that only your own files go, that existing code is no target, and that behavior nobody asked for is a spec deviation. Test: `test/rails/simple-code.test.ts`
+- **simple-code/AC-2** — One line under "Types and code" of `AGENTS.md` cites R-CODE-14 and names the five parts, that only files you made go, and that checks for security, rights and money stay. Test: `test/rails/simple-code.test.ts`
+- **simple-code/AC-3** — One line of `starter/AGENTS.md` names the five parts, the exceptions for a helper, what always stays and that nothing but your own files goes, without an R-id; "build nothing the task" is gone. Test: `test/rails/simple-code.test.ts`
+- **simple-code/AC-4** — Step 3 of the template's reviewer and step 2 of the starter's each name needless code as minor and still name deviation from the spec; the starter's says that behaviour nobody asked for is a deviation. Test: `test/rails/simple-code.test.ts`
+- **simple-code/AC-5** — For `src/api/server.ts` and `src/web/main.tsx`, `calculateConfigForFile` of ESLint gives the three lint rules of R-CODE-14 as errors. Test: `test/rails/simple-code.test.ts`
 
 ## Edge cases
 
