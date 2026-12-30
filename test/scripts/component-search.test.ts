@@ -786,7 +786,7 @@ describe('component search: a hit in a screen', () => {
       'src/web/features/quartz/quartz-page.tsx': marble,
       'src/web/features/other/other-page.tsx': marble,
       // Read first, so that the program holds quartz before other: only the order by path turns them.
-      'src/web/features/aaa.ts': "import './quartz/quartz-page.tsx';\n",
+      'src/web/features/aaa.ts': importOf('./quartz/quartz-page.tsx', '{ Marble }'),
     });
   });
 
