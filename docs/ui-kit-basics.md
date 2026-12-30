@@ -208,7 +208,7 @@ Plan a screen, or adopt a design or house style (HTML file, URL, image or nothin
 (for a design: the sheet `.claude/skills/design/adopt.md`, spec [ontwerp-overnemen](template/specs/ontwerp-overnemen.md)). Without
 a reference the existing style stays the base; with a reference,
 `node scripts/kit/measure-design.mjs <source> --name <name>` measures screenshots at 375 and 1280 px and the computed
-styles (`oklch`, `rem`) into `.runner-output/ontwerp/<name>/` (ignored by git; exit code 3 without Chromium).
+styles (`oklch`, `rem`) into `.runner-output/design/<name>/` (ignored by git; exit code 3 without Chromium).
 The translation into tokens and components is in `docs/design/<source>.md`, following
 [the template](design/_template.md). Then the reviewer in UX mode (`.claude/agents/reviewer.md`) checks the overview
 picture of each changed screen (`checkScreen`, `e2e/support/screen-check.ts`; "Pictures of a screen" in
