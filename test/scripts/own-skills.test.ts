@@ -5,11 +5,12 @@ import { FLOOR_OWN } from '../../scripts/kit/floor.mjs';
 import { ownSkillList, skillFault } from '../../scripts/kit/own-skills.mjs';
 import { hardReasons } from '../../scripts/kit/pr-merge.mjs';
 
-// Spec land-own-skills AC-1, AC-2 and AC-16, and the content rules of point 3 over the nine real skills.
+// Spec land-own-skills AC-1, AC-2 and AC-16, and the content rules of point 3 over the eight real skills.
+// CHANGED (spec design-skill, OV-1): eight in place of nine; `design` stays with the owner.
 const ROOT = path.join(import.meta.dirname, '../..');
 const REPO = 'BramLambertJansen/template';
 
-const NINE = [
+const EIGHT = [
   '.claude/skills/council/SKILL.md',
   '.claude/skills/debug/SKILL.md',
   '.claude/skills/handoff/SKILL.md',
@@ -18,9 +19,9 @@ const NINE = [
   '.claude/skills/new-screen/SKILL.md',
   '.claude/skills/plan/SKILL.md',
   '.claude/skills/tdd/SKILL.md',
-  '.claude/skills/adopt-design/SKILL.md',
 ];
 const NEVER = [
+  'design',
   'security-review',
   'deliver',
   'migration',
@@ -38,11 +39,11 @@ const field = (value: unknown, key: string): unknown =>
   typeof value === 'object' && value !== null ? Reflect.get(value, key) : undefined;
 
 describe('land-own-skills/AC-1: the list in .claude/gates.json', () => {
-  test('land-own-skills/AC-1: ownSkills is exactly the nine existing skills and none that must stay with the owner', () => {
+  test('land-own-skills/AC-1: ownSkills is exactly the eight existing skills and none that must stay with the owner', () => {
     const listed: unknown = field(json('.claude/gates.json'), 'ownSkills');
     const paths = Array.isArray(listed) ? listed.map(String) : [];
 
-    expect(paths.toSorted()).toStrictEqual(NINE.toSorted());
+    expect(paths.toSorted()).toStrictEqual(EIGHT.toSorted());
     expect(paths.filter((file) => !existsSync(path.join(ROOT, file)))).toStrictEqual([]);
     expect(paths.filter((file) => NEVER.some((name) => file === `.claude/skills/${name}/SKILL.md`))).toStrictEqual([]);
     expect(paths.filter((file) => file.startsWith('.claude/agents/') || file.startsWith('plugins/'))).toStrictEqual([]);
@@ -84,8 +85,8 @@ describe('land-own-skills/AC-2: ownSkillList', () => {
 
 const bytes = (text: string) => new TextEncoder().encode(text);
 
-describe('land-own-skills: the nine real skills pass the content rules as they are', () => {
-  test.each(NINE)('land-own-skills: %s holds nothing the content rules refuse', (file) => {
+describe('land-own-skills: the eight real skills pass the content rules as they are', () => {
+  test.each(EIGHT)('land-own-skills: %s holds nothing the content rules refuse', (file) => {
     const text = read(file);
     const description = text.split('\n').find((line) => line.startsWith('description: ')) ?? '';
     const value = description.slice('description: '.length);

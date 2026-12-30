@@ -23,7 +23,8 @@ const HEAD = [
   '',
   'Read before planning or editing `src/web`. This file is the kit\'s: an update replaces it. What this app adds goes in `CLAUDE.app.md`, "Screens and text".',
 ].join('\n');
-const UI_03 = `Search first on what it must do, in English: \`${SEARCH}\`; extend the recipe; if nothing fits: stop and propose a variant`;
+// CHANGED (spec design-skill, AC-5): R-UI-03 in the new words.
+const UI_03 = `Search first on what it must do, in English: \`${SEARCH}\`; extend the recipe; if nothing fits: make it once in \`src/web/ui\`, from tokens and existing parts, usable for a second screen (skill \`new-component\`), and call it new with its reason in the PR, where the owner decides; only a layout for the whole app is proposed first`;
 // The table of the spec: what the template says and what the app says instead.
 const CUTS = [
   ['; the account module imports the base kit directly', ''],
@@ -33,6 +34,8 @@ const CUTS = [
   ],
   ['node scripts/kit/facts.mjs tokens', 'node scripts/tokens.mjs'],
   ['formatting only through `lib/format.ts`', 'formatting only through `useFormat()`'],
+  // CHANGED (spec design-skill): an app has no rule ids.
+  [' (for every app: R-UI-02)', ''],
 ] as const;
 
 const read = (root: string, file: string) => readFileSync(path.join(root, file), 'utf8');
@@ -82,6 +85,13 @@ describe('the screen rules in the assembled starter', () => {
     const text = read(app, SOURCE);
     const bullets = text.split('\n').filter((line) => line.startsWith('- '));
     expect(bullets.sort()).toStrictEqual(TAKEN.map(appLine).sort());
+    expect(Buffer.byteLength(text)).toBeLessThanOrEqual(4608);
+  });
+
+  test('design-skill/AC-5: the screen rules hold R-UI-03 in the new words, within 4608 bytes', () => {
+    if (!inTemplate(REPO)) return;
+    const text = read(app, SOURCE);
+    expect(text.split('\n')).toContain(`- ${UI_03}`);
     expect(Buffer.byteLength(text)).toBeLessThanOrEqual(4608);
   });
 
@@ -198,14 +208,16 @@ describe('the instructions that change along', () => {
   });
 
   test.each([
+    // CHANGED (spec design-skill): the sentence on searching moved from `new-screen` to `design`, and moving a
+    // component out of a screen is no longer proposed first.
     [
-      '.claude/skills/new-screen/SKILL.md',
-      'Search a component for each part of the screen, on what it must do, and look up the permissions that exist',
+      '.claude/skills/design/SKILL.md',
+      'Search a component for each part of the screen, on what it must do ("Facts" in the repo file), and take the first row that fits:',
     ],
     ['.claude/skills/new-component/SKILL.md', 'Search on what it must do, twice with other words'],
     [
       '.claude/skills/new-component/SKILL.md',
-      'A hit under `in a screen` that fits: propose to move that one, and let its screen use it from `src/web/ui`; never copy it.',
+      'A hit under `in a screen` that fits: move that one, and let its screen use it from `src/web/ui`; never copy it.',
     ],
     [
       '.claude/skills/new-component/SKILL.md',

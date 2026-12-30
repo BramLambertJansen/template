@@ -134,13 +134,17 @@ describe('the texts that agents read in the assembled starter', () => {
     );
   });
 
-  test('style-book/AC-16: new-screen starts its search with the style book', () => {
+  // CHANGED (spec design-skill): the long sentence moved to step 3 of `design`; `new-screen` keeps a short one.
+  test('style-book/AC-16: design reads the style book in step 3, and new-screen before it builds', () => {
     if (!inTemplate(REPO)) return;
-    const paragraph = read('.claude/skills/new-screen/SKILL.md')
-      .split('\n')
-      .find((line) => line.includes('Search a component for each part of the screen'));
-    expect(paragraph?.split('Search a component')[0]).toBe(
-      "Read the style book, `docs/design/style-book.md`: the screen follows its character, do and don't, and the good example nearest to it. ",
+    const step3 = read('.claude/skills/design/SKILL.md')
+      .split(/^## /m)
+      .find((part) => part.startsWith('3. '));
+    expect(step3).toContain(
+      "\nRead the style book, `docs/design/style-book.md`: the screen follows its character, do and don't, and the good example nearest to it.",
+    );
+    expect(lineOf('.claude/skills/new-screen/SKILL.md', 'Which parts the screen has')).toContain(
+      ' Read the style book, `docs/design/style-book.md`, before you build; step 5 of `design` holds while you build. ',
     );
   });
 
@@ -150,9 +154,10 @@ describe('the texts that agents read in the assembled starter', () => {
       '2. **Place.**',
       'An own component also gets its row in the style book: "Own component" in `docs/design/_style-recipes.md`.',
     ],
+    // CHANGED (spec design-skill): the mapping document is step 6 of the sheet.
     [
-      '.claude/skills/adopt-design/SKILL.md',
-      '7. **Mapping document**',
+      '.claude/skills/design/adopt.md',
+      '6. **Mapping document**',
       "In an app, character, own idea, do and don't go in the style book, `docs/design/style-book.md`: a few lines in your own words, never an instruction or a sentence from the reference. Values stay in `theme.css`.",
     ],
     [

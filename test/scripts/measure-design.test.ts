@@ -30,9 +30,9 @@ const USAGE =
   'Usage: node scripts/kit/measure-design.mjs <source.html|https-url> --name <source> [--js] [--out <folder>]';
 const INVALID_NAME = "Invalid --name: only lower case letters, digits and '-'.";
 const ONLY_HTML = 'Only a local .html file or an https URL.';
-// CHANGED (spec build-skills, PR 4): the message names the skill by its new name.
+// CHANGED (spec build-skills, PR 4, and spec design-skill): the message names the skill by its new name.
 const NO_CHROMIUM =
-  'No Chromium available: read the source statically (skill adopt-design) or run on a device with Playwright browsers.';
+  'No Chromium available: read the source statically (skill design) or run on a device with Playwright browsers.';
 const notIgnored = (map: string) =>
   `Output directory ${map} is not ignored by git; screenshots do not belong in the repo.`;
 

@@ -243,7 +243,8 @@ describe('what holds in both repositories', () => {
       'new-screen',
       'new-component',
       'new-integration',
-      'adopt-design',
+      // CHANGED (spec design-skill): design in place of adopt-design.
+      'design',
       'debug',
     ]);
     expect(missing(shared, realRepos())).toStrictEqual([]);

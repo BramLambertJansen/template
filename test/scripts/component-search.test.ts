@@ -12,8 +12,8 @@ const SCRIPTS = path.join(import.meta.dirname, '../../scripts/kit');
 const SCRIPT = path.join(SCRIPTS, 'code-map.mjs');
 const ENV = { ...process.env, ...GIT_ENV };
 const MAX_BYTES = 6144;
-const NOT_SHARED =
-  'Not shared yet. If it fits, propose to move it to src/web/ui (skill new-component); do not copy it.';
+// CHANGED (spec design-skill): moving a component out of a screen is no longer proposed first.
+const NOT_SHARED = 'Not shared yet. If it fits, move it to src/web/ui (skill new-component); do not copy it.';
 const ONLY_SCREEN = 'Nothing shared matches by purpose; try other words, or leave them out for all names';
 const GROUP = /^(own|framework|in a screen) \((\d+) of (\d+)\)$/;
 

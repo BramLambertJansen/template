@@ -583,6 +583,64 @@ describe('an addition that the kit took over again', () => {
   });
 });
 
+const skillFile = (name: string) => `.claude/skills/${name}/SKILL.md`;
+const agentFile = (name: string) => `.claude/agents/${name}.md`;
+const extension = (name: string) => `docs/app-skills/${name}.md`;
+const gone = (name: string) =>
+  kp.note(
+    extension(name),
+    `the kit no longer has ${name}, so nothing reads this file any more. "When updating" says what took its place; move what still counts to it.`,
+  );
+
+/** A release with these kit files before and after, and an app with an extension per name. */
+function renamed(before: readonly string[], after: readonly string[], names: readonly string[]): kp.Scene {
+  const files = (paths: readonly string[]) => with_(Object.fromEntries(paths.map((file) => [file, kit('text\n')])));
+  return kp.scene({
+    old: files(before),
+    next: files(after),
+    app: {
+      ...Object.fromEntries(before.map((file) => [file, 'text\n'])),
+      ...Object.fromEntries(names.map((name) => [extension(name), 'mine\n'])),
+    },
+  });
+}
+
+describe('an extension of a skill or agent that the kit no longer has', () => {
+  test('design-skill/AC-11: one note per file for a skill and an agent that are gone, and nothing else for it', () => {
+    const before = [skillFile('old-skill'), agentFile('old-agent')];
+    const at = renamed(before, [skillFile('new-skill')], ['old-skill', 'old-agent']);
+
+    is(at, {
+      deletes: before,
+      writes: [[skillFile('new-skill'), 'added']],
+      notes: [gone('old-agent'), gone('old-skill')],
+    });
+  });
+
+  // Beside each case the skill `dropped`, gone and with an extension: the same plan does give that note.
+  test.each(
+    kp.titled([
+      ['the app has no extension', [skillFile('quiet')], [], []],
+      ['the skill is still in the new release', [skillFile('quiet')], [skillFile('quiet')], ['quiet']],
+      ['the skill became an agent of that name', [skillFile('quiet')], [agentFile('quiet')], ['quiet']],
+      ['the agent became a skill of that name', [agentFile('quiet')], [skillFile('quiet')], ['quiet']],
+      ['neither release has the name', [], [], ['quiet']],
+      [
+        'only a sheet of a skill is gone',
+        [skillFile('quiet'), '.claude/skills/quiet/sheet.md'],
+        [skillFile('quiet')],
+        ['quiet'],
+      ],
+    ]),
+  )('design-skill/AC-12: no note when %s', (_name, [, before, after, names]) => {
+    const old = [skillFile('dropped'), ...before];
+    const at = renamed(old, after, ['dropped', ...names]);
+
+    expect(kp.grouped(at.plan.notes)).toStrictEqual([gone('dropped')]);
+    expect(at.plan.blocks).toStrictEqual([]);
+  });
+});
+
 describe('what has to be made again', () => {
   test.each(['docs/kit-note.md', 'scripts/database.mjs', 'scripts/db-introspect.md', 'db/tests/kit.sql'])(
     'kit-update/AC-28: with only %s changed, the lockfile and the route tree are named',

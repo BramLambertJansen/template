@@ -30,7 +30,8 @@ describe('rails/classes', () => {
       'In features/ and routes/ only layout classes as a plain string (flex, grid, gap, padding, width); colour, ' +
         'typography, border, shadow, arbitrary values, `!`, `dark:` and `style` come from components. Use `Text`, ' +
         "`Heading`, `Stack` or `Inline` from '#web/ui/…' (list: `node scripts/kit/code-map.mjs --components <words>`). If " +
-        'none fits, propose a variant (framework §7).',
+        // CHANGED (spec design-skill): no longer "propose a variant".
+        'none fits, make one with the skill `new-component` (framework §7).',
     ]);
   });
 
