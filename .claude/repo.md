@@ -6,7 +6,7 @@ What holds in this repository for the skills that template and starter share. A 
 
 Run `node scripts/kit/facts.mjs specs`: the open specs. The same command with `migrations`, `routes`, `permissions`, `error-codes`, `components`, `tokens` or `integrations` prints what exists.
 
-Components: search on what it must do, in English: `node scripts/kit/code-map.mjs --components <words>`; the reviewer uses Grep on `@purpose` in `src/web/ui` and `src/core/web/ui`.
+Components: search on what it must do, in English: `node scripts/kit/code-map.mjs --components <words>`.
 
 ## Core
 

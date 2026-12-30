@@ -1,22 +1,22 @@
 # Repo file
 
-What holds for the kit skills, which point here by heading.
+What holds for the kit skills.
 
 For each skill you follow, also read `docs/app-skills/<skill>.md`: what this app adds. Not there: go on without a word. Limits: "App rules" in `CLAUDE.kit.md`.
 
 ## Facts
 
-Specs: `docs/specs/`; `node scripts/kit/code-map.mjs <word>` finds code. Existing: `db/schema.snapshot.sql`, `src/shared/permissions.ts`, `src/shared/errors.ts`, `src/shared/contracts/index.ts` (routes), `src/web/ui/index.ts`, `src/api/integrations/index.ts`; tokens: `node scripts/tokens.mjs`.
+Existing: `db/schema.snapshot.sql`, `src/shared/permissions.ts`, `src/shared/errors.ts`, `src/shared/contracts/index.ts` (routes), `src/api/integrations/index.ts`; tokens: `node scripts/tokens.mjs`.
 
-Components: search on what it must do, in English: `node scripts/kit/code-map.mjs --components <words>`; the reviewer uses Grep on `@purpose` in `src/web/ui` and `src/core/web/ui`. Screen rules: `.claude/rules/web.md`, before planning or editing `src/web`.
+Components: search on what it must do, in English: `node scripts/kit/code-map.mjs --components <words>`. Screen rules: `.claude/rules/web.md`, before planning or editing `src/web`.
 
 ## Core
 
-`src/core` is closed: an app registers and never edits it. Something missing or wrong there: stop, tell the owner and file a lesson (`.claude/skills/deliver/lessons.md`); it changes in the kit.
+`src/core` is closed: an app registers and never edits it. Missing or wrong there: stop, tell the owner and file a lesson (`.claude/skills/deliver/lessons.md`); it changes in the kit.
 
 ## Routes
 
-"Routes" in `AGENTS.md`: its list is the minimum, in doubt the higher. The way down: the small text change under "Ultra" there.
+"Routes" in `AGENTS.md`: its list is the minimum. The way down: the small text change under "Ultra" there.
 
 ## Stop rules
 
@@ -32,7 +32,7 @@ No PR template: the plan card is a section of the PR body file; the PR states th
 
 ## Issues
 
-For issues of this app; a lesson for the kit goes only through `pnpm issue:lesson`.
+A lesson for the kit goes only through `pnpm issue:lesson`.
 
 `gh api -X POST "repos/{owner}/{repo}/issues" -F title=@<title-file> -F body=@<body-file> --jq .html_url`, one issue per call, title (one line) and body in temp files. No label. Search first: `gh api "search/issues?q=repo:{owner}/{repo}+is:issue+is:open+<word>" --jq '.items[] | {number, title, user: .user.login}'`.
 

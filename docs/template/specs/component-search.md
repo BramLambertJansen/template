@@ -186,12 +186,12 @@ Search first on what it must do, in English: `node scripts/kit/code-map.mjs --co
 
 | File | Change |
 |---|---|
-| `.claude/repo.md` and `starter/.claude/repo.md`, "Facts" | `` Components: search on what it must do, in English: `node scripts/kit/code-map.mjs --components <words>`; the reviewer uses Grep on `@purpose` in `src/web/ui` and `src/core/web/ui`. `` In the starter also: `` Screen rules: `.claude/rules/web.md`, before planning or editing `src/web`. `` |
+| `.claude/repo.md` and `starter/.claude/repo.md`, "Facts" | `` Components: search on what it must do, in English: `node scripts/kit/code-map.mjs --components <words>`. `` In the starter also: `` Screen rules: `.claude/rules/web.md`, before planning or editing `src/web`. `` To stay under its limit of 2048 bytes it drops what `AGENTS.md` or its own form already says: where specs are, the plain code map, "in doubt the higher", and the barrel, which the search replaces. |
 | `.claude/skills/new-screen/SKILL.md`, before the steps | "Look up the components and permissions that exist" becomes "Search a component for each part of the screen, on what it must do, and look up the permissions that exist" |
 | `.claude/skills/new-component/SKILL.md` | step 1: "Look up the components that exist" becomes "Search on what it must do, twice with other words"; end of step 1: `` A hit under `in a screen` that fits: propose to move that one, and let its screen use it from `src/web/ui`; never copy it. ``; end of step 2: `` Directly above it one line: `/** @purpose <what it is for>. Also: <other words>. */`. `` |
 | `.claude/skills/spec/SKILL.md`, step 3 | the search in place of `facts.mjs components` |
 | `starter/.claude/skills/spec/SKILL.md`, step 3 (a second copy) | "name existing components" becomes `` name existing components, searched as "Facts" in `.claude/repo.md` says `` |
-| `.claude/review/ux.md` | `` A new component: read its `@purpose` line and those of its neighbors. Is the line right, and could a neighbor have done it? Does another screen in `src/web/features` have the same (Grep)? `` |
+| `.claude/review/ux.md` | `` A new component: read its `@purpose` line and those of its neighbors (Grep in `src/web/ui` and `src/core/web/ui`). Is the line right, and could a neighbor have done it? Does another screen in `src/web/features` have the same (Grep)? `` |
 | `eslint.config.js`, message of `classes` | the search in place of `facts.mjs components`; the starter names a script today that no app has |
 | `scripts/kit/templates/spec.md.tmpl` | the same; the cut for it in `starter-overlays.mjs` goes |
 
