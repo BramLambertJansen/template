@@ -25,7 +25,7 @@ Build in parts, each its own PR:
 | **A — component tokens** | tokens per recipe in `src/core/web/styles/components.css`, recipes converted to them, limit of six per component, contrast test through the tokens, findable in the facts and on `/design-system`, baseline measurement | AC-1 to AC-7, AC-5b, AC-18, AC-19 |
 | **B — rail on the kit** | profile `kit` of the lint rule `klassen` in `eslint.config.js` for `src/core/web/ui` and `src/web/ui` | AC-8 to AC-10 |
 | **C — themes** | theme registry, `[data-app-theme]`, `ThemeScope`, contrast per theme, theme picker on `/design-system` | AC-11 to AC-17 |
-| **D — adjustable look** (piece 6, ultra) | more values, limit ten for some components, baseline over every component on `/design-system`, override example | AC-20 to AC-32 |
+| **D — adjustable look** (piece 6, ultra) | more values, limit ten for some components, source record of the default look, override example | AC-20 to AC-31 |
 
 ## Goal
 
@@ -172,18 +172,20 @@ things no component uses yet (heavy card, chart colors, figure size) and for the
   as today, also inside `ThemeScope`. That covers `Heading`, `PageTitle`, the titles of `Section` (there is no
   `SectionHeading` component), `CardTitle` and `Dialog`, and an app's own headings. It is a semantic typeface token next to
   `--font-family-sans`, not a component token, hence its name. The app serves its font files (spec semantische-tokens).
-- **Piece 7 changes the recipe, no value**: `Button` text size, icon size and gap, press shrink, disabled look, outline as
+- **Piece 7 changes the recipe, no value**: `Button` shadow on `primary` only (now on every variant), text size, icon size and gap, press shrink, disabled look, outline as
   inner shadow, focus outline; field label weight and border color on hover; card title size; dialog padding, title size and
   backdrop; header weight, row height, hover and the outer frame of `Table`; padding and soft tints of `StatusBadge` and
   `Notice`; padding and surface of `Toast`; selected tab as a filled pill; heading letter spacing; the popup of
   `DropdownMenu` and `Combobox`; other bordered boxes (`StatTile`, framed `Section`, `List`, `EmptyState`,
   `EditableSection`, `Accordion`, `Gallery`) follow the card or control values that exist.
 - **Override example** (item of the plan: an app starts with a working one). The two sample themes already override
-  component values inside a theme; missing is the whole app. `src/web/styles/theme.css` gets this block, as a comment so
-  that it pins no default an update may change; recipe "Adjust" in `docs/design/_style-recipes.md` points to it:
+  component values inside a theme; missing is the whole app. `src/web/styles/theme.css` gets these two comments above the
+  sample themes, so that no default is pinned that an update may change; recipe "Adjust" in `docs/design/_style-recipes.md`
+  points to them. The sentence has its own comment, so removing the marks of the second leaves a valid rule:
 
   ```css
-  /* Example: one value of one component, for the whole app. Remove these comment marks to try it.
+  /* Example: one value of one component, for the whole app. Remove the comment marks around the rule below to try it. */
+  /*
   :root,
   [data-app-theme] {
     --button-radius: 0.25rem;
@@ -191,17 +193,32 @@ things no component uses yet (heavy card, chart colors, figure size) and for the
   */
   ```
 
-- **Record of the default look**: `e2e/fixtures/default-look.json` (new), recorded from the base commit of the build and left
-  unchanged by it. It is keyed by every name in the component index of `/design-system` (source scan, ADR 0048) with its
-  variant values; per name the computed paint styles of every element of its example, in DOM order, without class names or
-  text, consecutive equal lines once. It extends the measuring helpers of AC-1; AC-1, AC-2 and AC-18 and their file stay.
-  Paint styles are those of `e2e/support/app-theme.ts` plus border colors and widths, background image, font size, line
-  height, letter spacing, opacity, outline, text decoration, gap, `min-height` and `max-width`; no width or height.
-- **Record anew** (an intended change): delete `default-look.json` and run `pnpm ui:check`; the test writes the complete new
-  file to its test output folder, which the runner hands back under `.runner-output/` (`playwright.config.ts:35`,
-  `compose.yaml:24`), and fails. Copy it over the fixture and commit it; its diff shows the owner which component, state and
-  property changed. A missing file never passes. CI runs it in `ui:check` (`.github/workflows/ci.yml:136-137`). No
-  screenshot is stored or compared.
+- **Record of the default look**, from the source, without a browser: `test/ui/fixtures/default-look.txt` (new), derived
+  anew by a template-only unit test and compared with `toMatchFileSnapshot`. Every line names its file, so a diff line says
+  where the change is. Two parts:
+  - per file of `src/core/web/ui` (tests left out; files sorted), a line for the file and one per string that holds a class,
+    in source order (so swapped variants show), its classes sorted. `hover:`, `disabled:`, `placeholder:`, `data-[…]`,
+    `dark:`, `md:` and closed parts are all in it. `src/core/web/account` is left out: it holds layout classes only
+    (R-UI-04), no component look;
+  - `primitives.css`, `semantic.css`, `components.css` and `index.css` of `src/core/web/styles` whole (every token default,
+    `@theme`, `@utility` and base rules): without comments, white space collapsed, in source order.
+- **What counts as a class** is Tailwind's own answer, not a guess about `className`: every word of every string literal,
+  template part and JSX attribute string (TypeScript syntax tree) for which Tailwind with `index.css` generates CSS, plus
+  the markers `group` and `peer`. So classes in constants, variant maps and lookups are seen. A harmless word such as
+  `table` in another string is recorded too.
+- **Reused**: the in-test Tailwind compile of `test/ui/semantic-tokens-3b.test.ts:19-29` (`compile`, or `candidatesToCss` of
+  `__unstable__loadDesignSystem` from the same package), comment stripping as `rules()` in `test/ui/token-resolve.ts:27-33`,
+  and the string walk of `rails/eslint/classes-kit.mjs:105-119` as the shape to follow (that rule reads only `className`,
+  `cn` and `cva`, so it is not the extraction).
+- **Record anew** (an intended change): `pnpm exec vitest run test/ui/default-look-template.test.ts -u`. CI passes no `-u`
+  and with `CI` set vitest 5.1.2 writes nothing: a difference or a missing file fails. Locally without `-u` a missing file
+  is written and passes; the deletion and new content then show in the git diff. The failure message: "The default look
+  changes. Name the component and the value in a changelog fragment (docs/template-changelog.d/), then record anew:
+  pnpm exec vitest run test/ui/default-look-template.test.ts -u".
+- **What the record does not see**: a changed DOM structure or condition that picks a class, the order of two conflicting
+  classes within one string, the merge logic of `cn`, Tailwind itself, the browser, layout classes of the account screens.
+  The measured baseline (AC-1, AC-2, AC-18) and the screen check stay for that. A refactor of classes without a visible
+  change also asks for a new record.
 - **Floors stay**: none of the new values touches height or focus ring (`--control-h`, `--focus-ring-*`), and the contrast
   test covers the image.
 - **Update and undo**: `theme.css` and `themes.ts` are the app's (`.kit/starter.json:540`), so an update never changes them; new defaults arrive in
@@ -211,7 +228,7 @@ things no component uses yet (heavy card, chart colors, figure size) and for the
 
 ## Copy the shape of
 
-- `e2e/support/app-theme.ts` — measuring computed styles per element, waiting for transitions, style variants.
+- `test/ui/semantic-tokens-3b.test.ts` — Tailwind compile inside a unit test.
 - `src/core/web/styles/components.css` — layer 3 with `--control-h`: token with a lower bound through `max()`.
 - `src/core/web/styles/semantic.css` — `:root` and `[data-theme='dark']` as blocks that the contrast test reads.
 - `src/web/styles/theme.css` — the app layer that overrides default values.
@@ -235,7 +252,8 @@ things no component uses yet (heavy card, chart colors, figure size) and for the
   six for another component, or a token whose prefix is not in the list of component names, then the test fails and names the
   component; the base groups `focus-ring`, `layer` and `qr` do not count. Test: `test/ui/component-tokens.test.ts`
 - **app-thema/AC-4** — Given a recipe in the first set, then for the properties from its token list it no longer uses a
-  semantic token or fixed class, only the component token (source test on the recipe text). Test: `test/ui/component-tokens.test.ts`
+  semantic token or fixed class, only the component token (source test on the recipe text); `dialog.tsx` and `toast.tsx`
+  also hold no bare `border`. Test: `test/ui/component-tokens.test.ts`
 - **app-thema/AC-5** — Given a `theme.css` that sets a component color pair below the contrast limit, then the
   contrast test fails and names the pair; given `--focus-ring-width` directly below 2 px, then the same test fails. Test: `test/ui/contrast-component-tokens.test.ts`
 - **app-thema/AC-5b** — Given a style variant with `--density-control: 2rem` or `--density-focus-ring: 1px`, then the computed
@@ -282,22 +300,22 @@ things no component uses yet (heavy card, chart colors, figure size) and for the
 - **app-thema/AC-17** — Given a registry without themes (`defineThemes({})`), then the catalog renders no picker and
   `applyStoredTheme` sets no `data-app-theme`. Test: `src/core/web/lib/theme-app.test.ts`
 
-**Part D** (unit and e2e; "the record" is `e2e/fixtures/default-look.json` (new))
+**Part D** (unit and e2e; "the record" is `test/ui/fixtures/default-look.txt` (new))
 
-- **app-thema/AC-20** — Given no app theme, then at 375 and 1280 px, light and dark, the paint styles of every element in
-  every component's example on `/design-system` equal the record. Test: `e2e/default-look-template.spec.ts` (new)
-- **app-thema/AC-21** — Given every element in those examples that a user can operate, forced into hover, into keyboard
-  focus and, for a native control, into disabled, then its paint styles equal the record, light and dark.
-  Test: `e2e/default-look-template.spec.ts` (new)
-- **app-thema/AC-22** — Given the opened dialog, confirm dialog, dropdown menu, combobox list, success toast and error toast,
-  then their paint styles, also of the dialog backdrop, equal the record. Test: `e2e/default-look-template.spec.ts` (new)
-- **app-thema/AC-23** — Given the sample theme `strak` or `zacht` chosen in the picker of `/design-system` (a `ThemeScope`),
-  then at 1280 px, light and dark, the examples equal the record of that theme. Test: `e2e/default-look-template.spec.ts` (new)
-- **app-thema/AC-24** — Given a style fixture that changes one paint property of one component in its hover state only, then
-  the comparison fails and names the component, the state and the property. Test: `e2e/default-look-template.spec.ts` (new)
-- **app-thema/AC-25** — Given a component or variant value in the component index without an entry in the record, or an
-  entry that the index does not have, then the test fails and names it; there is no exception list.
+- **app-thema/AC-20** — Given the files of `src/core/web/ui` and the four core style files, then what is derived from them
+  equals the record, and the failure message is the one quoted in part D. Test: `test/ui/default-look-template.test.ts` (new)
+- **app-thema/AC-21** — Given sample sources with a changed `hover:` class, a changed `placeholder:` class or a new
+  component file (also one without classes), then the derived text differs in a line that names the file.
   Test: `test/ui/default-look-template.test.ts` (new)
+- **app-thema/AC-22** — Given sample styles with a changed token default or a changed `@utility` rule, then the derived text
+  differs in a line that names the style file and the token or utility. Test: `test/ui/default-look-template.test.ts` (new)
+- **app-thema/AC-23** — Given only reordered words in a class string, a changed comment (source or CSS) or changed white
+  space, then the derived text is the same. Test: `test/ui/default-look-template.test.ts` (new)
+- **app-thema/AC-24** — Given a sample with a class in a constant, a variant map, an object lookup, a template literal, a
+  condition and a JSX attribute, and a list made by reading the core files (one class for each of these forms that occurs
+  there, not taken from the extraction), then every one is in the derived text. Test: `test/ui/default-look-template.test.ts` (new)
+- **app-thema/AC-25** — Given `.kit/starter.json`, then the assembled starter holds neither the test, its helper nor the
+  record. Test: `test/ui/default-look-template.test.ts` (new)
 - **app-thema/AC-26** — Given `--button-background-image` set to a gradient, then only the `primary` `Button` shows it, at
   rest; on hover it shows none and the hover color of today. Test: `e2e/app-theme.spec.ts`
 - **app-thema/AC-27** — Given `--button-background-image` with a color stop below 4.5:1 against `--primary-foreground`, or a
@@ -309,11 +327,8 @@ things no component uses yet (heavy card, chart colors, figure size) and for the
   Test: `e2e/app-theme.spec.ts`
 - **app-thema/AC-30** — Given `--font-family-heading` set on `:root` or in the theme of a `ThemeScope`, then `h1` to `h4`
   there use it and body text, buttons outside headings and fields do not. Test: `e2e/app-theme-template.spec.ts`
-- **app-thema/AC-31** — Given the example block of `theme.css` with its comment marks removed, then `Button` gets its radius
-  and `Input` keeps its own. Test: `e2e/app-theme-template.spec.ts`
-- **app-thema/AC-32** — Given a list of the drawn components of `src/core/web/ui`, made by reading the files and frozen as a
-  fixture (not taken from the source scan), then each name has its own entry in the record.
-  Test: `test/ui/default-look-template.test.ts` (new)
+- **app-thema/AC-31** — Given only the two comment marks around the example rule in `theme.css` removed, then `Button` gets
+  its radius and `Input` keeps its own. Test: `e2e/app-theme-template.spec.ts`
 
 ## Edge cases
 
@@ -326,13 +341,10 @@ things no component uses yet (heavy card, chart colors, figure size) and for the
 | A font per theme | allowed: `--font-family-sans` is a semantic token; the file is in the app (spec semantische-tokens) |
 | An app sets `--focus-ring-width` or `--density-control` now | keeps working; below the lower bound the `max()` or the contrast test stops it (AC-5, AC-5b) |
 | An app had component overrides only on `:root` | they work for the whole document; inside a `ThemeScope` they only apply once they are on `:root, [data-app-theme]` (golden path and changelog mention this) |
-
 | Dialog or toast border set to 0 in a theme without shadow | the edge is weak or gone; the app's choice, the focus ring and text contrast stay |
 | `--button-background-image` on a disabled or busy button | dimmed with the button, as now |
-| A new overlay component | red by its name (AC-25); that its open state is measured too is checked by the reviewer |
-| A state no example renders and nothing forces (such as `aria-invalid` without such an example) | not measured; a green check says nothing about it |
-| The record turns red on an unchanged commit | an example is not settled; repair the measurement, never record around it |
-| An app (starter) | gets no record and neither test: its look is its own |
+| A class assembled from pieces (`'text-' + size`) | Tailwind generates no style for it either; a change in how it is assembled is not seen |
+| An app (starter) | gets no record and no test for it: its look is its own |
 
 ## Also affects
 
@@ -344,8 +356,8 @@ things no component uses yet (heavy card, chart colors, figure size) and for the
   added the values. AC-1, AC-2, AC-18 and AC-19 and their fixtures stay unchanged.
 - Part D, code and docs: `components.css`, `semantic.css`, `index.css`, `cn.ts` (class groups of the new utilities),
   `button-recipe.ts`, `dialog.tsx`, `toast.tsx`, `src/web/styles/theme.css`, the token list on `/design-system`,
-  `docs/design/_style-recipes.md`, the changelog (new values named), and `.kit/starter.json` (leave out the two new tests and
-  the record).
+  `docs/design/_style-recipes.md`, the changelog (new values named), and `.kit/starter.json` (tree `test/ui` leaves out the
+  new test, its helper and the record).
 - `docs/framework.md`: R-UI-01 (component layer is also an app layer, limit of six), R-UI-04 and R-UI-05 (rail also applies to the kit).
 - `test/ui/contrast.test.ts`, `test/ui/semantic-tokens-3b.test.ts` and `test/ui/semantic-tokens.test.ts`: changing them is allowed
   because this spec extends the tested behavior; the tester does it and the PR names it (R-TEST-02).
@@ -367,7 +379,8 @@ things no component uses yet (heavy card, chart colors, figure size) and for the
 - A theme picker for end users and a theme per user on the server.
 - A theme that automatically follows the system theme (`matchMedia` is excluded, R-WEB-01).
 - Component tokens for every component: only the first set; the rest when there is a trigger.
-- Part D: the new default look (piece 7), values for components that do not exist yet, a permanent screenshot comparison.
+- Part D: the new default look (piece 7), values for components that do not exist yet, a permanent screenshot comparison
+  or a record of measured styles.
 - Shells and layouts (spec schillen).
 
 ## Test plan
@@ -376,9 +389,10 @@ things no component uses yet (heavy card, chart colors, figure size) and for the
   components, contrast test, e2e against the baseline measurement.
 - Part B: table tests for the rail with failing fixtures per forbidden form (R-PRIN-04), then the kit itself.
 - Part C: unit tests for the registry and the storage, contrast test per theme, e2e with the two shipped themes.
-- Part D: first the record from the base commit (two runs give the same file), then the tests, then the values. Images of
-  `/design-system` before and after are one-time evidence in the PR, with the run time of `pnpm ui:check` before and after
-  (one evaluation per tab and forced states per distinct element keep it low).
+- Part D: first the record from the base commit, then the values; the diff of the record then shows only the new classes,
+  tokens and rules. One-time evidence in the PR, made by the main session: pictures of `/design-system` (light and dark,
+  375 and 1280 px, without a theme and with both sample themes) and of the screens in `e2e/screens.ts`, before and after
+  the build, byte-identical.
 - `pnpm gate:fast`, `pnpm ui:check`, `pnpm check:catalog` and `pnpm ratchet` green; result in the PR.
 
 ## Open questions
@@ -388,6 +402,7 @@ A question without a recommendation (the owner chooses) blocks `goedgekeurd`; a 
 - **OV-1** — Which components and properties are in the first set. Recommendation: the nine from "Reuse and UX"; they are the
   components a brand style touches first, and each stays below six.
 - **OV-2 ✅ decided** — The limit of six component tokens per component is a test, not a convention (owner, 2026-11-15).
+  For `button`, `dialog`, `card` and `shell` the number is replaced by OV-8; it stays a test.
 - **OV-3 ✅ decided** — Multiple themes per app: the mechanism plus two example themes (owner, 2026-11-15 and
   2026-11-24).
 - **OV-7 ✅ decided** — Derived tokens are computed within a partial theme through the selector `:root, [data-app-theme]`; border width
