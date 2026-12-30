@@ -147,6 +147,11 @@ describe('the real assembly', () => {
   });
 });
 
+// The kit has this list only while a security fix of its own is younger than the release age.
+const YOUNG = 'minimumReleaseAgeExclude:\n';
+const withYoung = (text: string) =>
+  (text.includes(YOUNG) ? text : `${text}${YOUNG}`).replace(YOUNG, `${YOUNG}  - own-young@1.0.0\n`);
+
 /** The shared files of an app that did normal work in each of them. */
 function normalWork(): Record<string, string> {
   const value = appPackage();
@@ -171,7 +176,7 @@ function normalWork(): Record<string, string> {
   );
   return {
     'package.json': fx.plain(packages),
-    'pnpm-workspace.yaml': `${workspace}minimumReleaseAgeExclude:\n  - own-young@1.0.0\n`,
+    'pnpm-workspace.yaml': withYoung(workspace),
     'osv-scanner.toml': `${read('osv-scanner.toml')}\n# ours\n${advisory}\n`,
     '.github/ruleset.json': ruleset,
   };
