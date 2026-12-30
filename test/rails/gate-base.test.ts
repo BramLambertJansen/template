@@ -304,7 +304,7 @@ describe('gate-basis/AC-5: without origin/main pnpm ratchet is red, locally and 
   const CHANNELS: readonly (readonly [string, string, string])[] = [
     ['check-docs (shrink)', 'docs:norms:no-base', SHRINK_WHAT],
     ['ac-check', 'docs:ac-check:no-base', 'ac-check'],
-    ['eslint-suppressions', 'onderdrukkingen:no-base', 'the ratchet on eslint-suppressions.json'],
+    ['eslint-suppressions', 'suppressions:no-base', 'the ratchet on eslint-suppressions.json'],
     // The schaduw-register channel is gone with shadow mode (spec schaduwmodus-weg).
   ];
 

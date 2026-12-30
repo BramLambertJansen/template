@@ -346,32 +346,32 @@ function fakeGit(files: Files, broken?: 'ls-tree' | 'show'): Git {
 
 const worktree = (files: Files): string => tree({ '.claude/settings.json': '{}', ...files });
 
-describe('rolhek-leerpunten/AC-14 a row whose field and texts became English in this change', () => {
+describe('rolhek-leerpunten/AC-14 a row whose field or text changed', () => {
   const adr = (title: string, status: string, body: string) => `# 0001 — ${title}\n\nStatus: ${status}\n\n## ${body}\n`;
-  const before = {
-    command: 'rm x',
-    onderhoud: true,
-    networkForms: ['x'],
-    files: { a: adr('Titel', 'vervallen', 'Besluit\n\nIets.') },
-  };
-  const now = {
-    command: 'rm x',
-    maintenance: true,
-    networkForms: ['x'],
-    files: { a: adr('Title', 'withdrawn', 'Decision\n\nText.') },
-  };
+  const files = { a: adr('Title', 'withdrawn', 'Decision\n\nText.') };
+  const row = { command: 'rm x', maintenance: true, networkForms: ['x'], files };
 
-  test('rolhek-leerpunten/AC-14: is the same row', () => {
-    expect(vanishedRows({ PATH_CORPUS: [before] }, { PATH_CORPUS: [now] }, [])).toStrictEqual([]);
-  });
-
+  // CHANGED: the list that read a row with the former Dutch names as the same row is gone; it was for one change only.
   test.each([
-    { name: 'without the maintenance mode', row: { ...now, maintenance: undefined } },
-    { name: 'with another status', row: { ...now, files: { a: adr('Title', 'accepted', 'Decision\n\nText.') } } },
-  ])('rolhek-leerpunten/AC-14: $name it is a dropped row', ({ row }) => {
-    expect(vanishedRows({ PATH_CORPUS: [before] }, { PATH_CORPUS: [row] }, [])).toStrictEqual([
+    {
+      name: 'with the former field name',
+      now: { command: 'rm x', onderhoud: true, networkForms: ['x'], files },
+    },
+    { name: 'with the former texts', now: { ...row, files: { a: adr('Titel', 'vervallen', 'Besluit\n\nIets.') } } },
+    { name: 'without the maintenance mode', now: { ...row, maintenance: undefined } },
+    { name: 'with another status', now: { ...row, files: { a: adr('Title', 'accepted', 'Decision\n\nText.') } } },
+  ])('rolhek-leerpunten/AC-14: $name it is a dropped row', ({ now }) => {
+    expect(vanishedRows({ PATH_CORPUS: [now] }, { PATH_CORPUS: [row] }, [])).toStrictEqual([
       gone('rm x', 'PATH_CORPUS'),
     ]);
+    expect(vanishedRows({ PATH_CORPUS: [row] }, { PATH_CORPUS: [now] }, [])).toStrictEqual([
+      gone('rm x', 'PATH_CORPUS'),
+    ]);
+  });
+
+  test('rolhek-leerpunten/AC-14: with its fields in another order it is the same row', () => {
+    const now = { files, networkForms: ['x'], maintenance: true, command: 'rm x' };
+    expect(vanishedRows({ PATH_CORPUS: [row] }, { PATH_CORPUS: [now] }, [])).toStrictEqual([]);
   });
 });
 

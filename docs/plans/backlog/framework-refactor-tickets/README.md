@@ -38,7 +38,7 @@ stays in one place; 71 is a file for the same reason. F3 is 74 to 91 (design and
 | 22 | `Signals` block | 03 | 5 | done |
 | 23 | Reviewer answers every signal | 22 | 5 | done |
 | 24 | Floor PR, rest of stage C | 08 | 5 | done |
-| 25 | Remove the English-conversion tooling | 23, 24, stage H | 8 (H) | in progress |
+| 25 | Remove the English-conversion tooling | 23, 24, stage H | 8 (H) | done |
 | 26 | Remove shadow mode | 23, 24 | 6 | done |
 | 27 | Remove the lesson-evidence bot | 23, 24 | 6 | done |
 | 28 | Efficiency from real work | none | 8 (H), near the end | done |
