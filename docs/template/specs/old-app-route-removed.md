@@ -161,15 +161,15 @@ A withdrawn criterion gets `Withdrawn by ADR 0133 (<reason>). Was: …` in the P
 
 **The keyword audit.** `parser-keywords-forms.test.ts` wants every word of `fixtures/english-conversion/parser-keywords-recall.json` in its file, and pins the number of files and words. So the row of a script, or the words that leave it, go in the same PR, with both numbers and, where needed, its list `ALSO_ENGLISH`: `draai-proef` (PR 1), the words of the two subcommands in `nieuwe-app` (PR 3), `template-status` (PR 4), `app-init` (PR 5).
 
-A criterion of `english-conversion-expand` stays: only its cases for a removed script go. Before a file goes, compare its titles with `.kit/floor.json`; today none of the deleted files is in it.
+Before a file goes, compare its titles with `.kit/floor.json`; today none of the deleted files is in it.
 
 ### Proof per PR
 
 - `pnpm check:new-resource` green in CI in all three parts (PR 1). In the PR body of PR 1: one temporary commit with a unit test that passes only in the template turns the check red.
 - `git grep` for the names that the PR removes, with every hit outside the list below fixed in that PR, comments in tests included. These hits stay:
-  - history: `docs/template/**`, `docs/plans/**`, `docs/roadmap*.md`, `docs/template-changelog.md`, `docs/english-conversion.md`;
-  - data: files under `fixtures/` (except the audit above), `.kit/rename-map.json`, and names used only as a sample in `test/hooks/hard-core-rows.ts` and `test/rails/check-docs-drift-fragment.test.ts`;
-  - `docs/glossary.md` and `.kit/parser-dutch-words.json`, which follow the word table in `bilingual.mjs`;
+  - history: `docs/template/**`, `docs/plans/**`, `docs/roadmap*.md`, `docs/template-changelog.md`;
+  - data: files under `fixtures/` (except the audit above), and names used only as a sample in `test/hooks/hard-core-rows.ts` and `test/rails/check-docs-drift-fragment.test.ts`;
+  - `docs/glossary.md`;
   - `rails/hooks/lib/` (`bilingual.mjs`, and comments in `path-table.mjs` and `rolhek.mjs`) and `test/hooks/**`: see OV-2;
   - "template merge" in `check-core`, `check:migrations` and their tests: see OV-1.
 - A living spec that names a deleted file as a path: `pnpm ratchet` shows it; correct the text in that PR.

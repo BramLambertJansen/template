@@ -19,16 +19,14 @@ suffix `-2`, `-3` (`docs-spec-template-release-2.md`).
 
 If a fragment with that name is already on `main` (a reused branch name, as in a cloud session), it has not been
 released yet: leave it and take the next free suffix. `pnpm ratchet` refuses a changed fragment
-that is already on the merge base (`docs:fragment-behoud:<bestand>`, lesson #877). If such a fragment must deliberately
+that is already on the merge base (`docs:fragment-retention:<file>`, lesson #877). If such a fragment must deliberately
 differ, delete it and add a new fragment.
 
 A released section `## [x.y.z]` in `docs/template-changelog.md` does not change either: `template:release` only takes
 fragments, so a line there falls outside every release. `pnpm ratchet` refuses a changed or removed released
-section compared with the merge base (`docs:changelog-behoud:<versie>`, lesson #837); put the change here as a fragment.
+section compared with the merge base (`docs:changelog-retention:<version>`, lesson #837); put the change here as a fragment.
 
-The one exception is a translation out of Dutch: the heading line stays byte-equal, the B1 buckets and B2 structure stay
-equal, and every changed text unit goes from Dutch to English (spec english-conversion-docs D1,
-`scripts/kit/check-docs.mjs` rule 19).
+A translation is a change too.
 
 ## Shape
 
@@ -57,6 +55,6 @@ kind: added
   first, and the PR says so; the file has all of it. Nothing sorts them: if something has to happen
   before the update (in its own PR on `main` of the app), the note says so itself.
 
-`check-docs` checks the shape (`docs:changelog-fragment:<bestand>`, via `pnpm ratchet`). In the template
+`check-docs` checks the shape (`docs:changelog-fragment:<file>`, via `pnpm ratchet`). In the template
 `pnpm check:docs-drift` warns when a PR changes something outside `docs/` and `test/` without a fragment; that does not
 block, the reviewer judges whether an app notices the change.

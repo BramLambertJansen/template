@@ -61,7 +61,7 @@ for spec `guard-shrink` they gain `guard files touched` after that.
 
 - **signals/AC-1** — The package has the headings `## Spec`, `## Route` (spec `minimum-route`), `## Signals`, `## Log`, `## Stat`, `## Diff` in that order
   (this changes agents-leveren/AC-15). Under `## Signals` is first the line
-  ``Counts over <from7>..<head7>, not findings; the reviewer answers each non-zero line with `Omzeiling: geen` or `signal file:line`. "guard files touched" and "refused then retried" cover the whole branch.``
+  ``Counts over <from7>..<head7>, not findings; the reviewer answers each non-zero line with `Circumvention: none` or `signal file:line`. "guard files touched" and "refused then retried" cover the whole branch.``
   (changed by signal-answers/AC-1 and spec `guard-shrink`),
   then an empty line, then exactly these twelve lines in this order, each always present, also with count 0:
   `- lint suppressions added: <n>`, `- .kit baselines changed: <n>`, `- skip/only/todo added: <n>`,

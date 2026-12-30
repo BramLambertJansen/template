@@ -12,6 +12,9 @@ Translate the rulebook (`docs/framework.md`, `AGENTS.md`, `CLAUDE.md`, `docs/dod
 the same rules in English (ADR 0116, plan `docs/english-conversion.md`, "Phase 3 — rulebook"). Phase 2 made every parser
 of these files bilingual (P1); phase 3 adds the one missing tool (B3: references keep resolving) and then translates.
 
+Since phase 9 ([english-conversion-contract](english-conversion-contract.md)) this spec is a record of work that is done: the plan
+`docs/english-conversion.md`, the spec `english-conversion-expand`, the invariance check and the rename map it names are gone.
+
 Owner decisions (2026-12-05):
 
 - D1: phase 3 starts now and runs as parallel as possible. Every phase 3 PR merges only after phase 2 is closed: deel L
@@ -144,7 +147,7 @@ Route and classification (R-WORK-02; the main session names it in each PR, the r
   `scripts/kit/doc-refs.mjs`.
 - Deel B to G: a developer translates `docs/framework.md`, `.claude/rules/*.md`, `AGENTS.md`, `CLAUDE.md` and
   `docs/dod.md` in place. `.claude/agents/**` and `.claude/skills/**` are outside the Bash sandbox
-  (`docs/ENVIRONMENT.md`, "Grens van de sandbox"; plan, "Rules for every conversion PR"): the developer drafts in a
+  (`docs/ENVIRONMENT.md`, "Limits of the sandbox"): the developer drafts in a
   scratch file and the main session applies it with Edit, with owner approval per change. The main session edits the
   existing tests of D14 (R-TEST-02); a tester per part writes the verbatim files of D15 and any new test, and checks
   that each changed assertion of the main session fails on a breaking English sample; the back-translator of D9 is a

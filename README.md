@@ -58,7 +58,7 @@ If something does not start, run `scripts/doctor.sh`: it gives a repair step per
 
 ## Cloud
 
-You can also give tasks from a phone or browser, through a cloud session of Claude Code. Set up one environment for all repos from the template once, with the content of `scripts/cloud-environment.sh` as its setup script. The steps are in [docs/ENVIRONMENT.md](docs/ENVIRONMENT.md#opzetten).
+You can also give tasks from a phone or browser, through a cloud session of Claude Code. Set up one environment for all repos from the template once, with the content of `scripts/cloud-environment.sh` as its setup script. The steps are in [docs/ENVIRONMENT.md](docs/ENVIRONMENT.md#setup).
 
 ## Checks
 

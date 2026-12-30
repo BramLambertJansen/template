@@ -2,6 +2,8 @@
 
 Status: accepted
 
+Revised: 2026-12-30: by [0116](0116-english-as-repository-language.md), phase 9: point 2 and the risk of a swap: every new Dutch text or name is red, also an edit within a Dutch text; a departed text pays only for its own move. `--all` lists what is left in the tree. Point 4 lapses with `check:invariance` (owner, spec `english-conversion-contract`, rule 3)
+
 Thresholds: A3 (a standing check on all docs and most code goes, a new one comes) and A4 (changes [0116](0116-english-as-repository-language.md): criteria A and D, phases 6 and 7, and the accepted risk).
 Decision of the owner, 27 December 2026: four old pieces go before the translation continues, "one check that stops new Dutch comes in their place", and what still protects something moves first (ticket 25). Elaboration: [spec](../specs/english-part-tests-retired.md).
 

@@ -26,7 +26,7 @@ and error codes for a route or permission, Integration for an external service, 
 
 For routes: describe per path parameter the shape, the contract schema, the error code and validation before an external
 call. Fix the error order and any preceding steps, with combined error cases as acceptance criteria;
-see "Padparameters en foutvolgorde" in `docs/golden-path.md`. Without routes: "n/a — reason".
+see "Path parameters and error order" in `docs/golden-path.md`. Without routes: "n/a — reason".
 A new error code goes in a table `| Code | Place | HTTP |`; an app code always gets 409 from `statusFor`
 (`src/core/api/errors.ts`), and `pnpm ratchet` checks the HTTP column against it.
 

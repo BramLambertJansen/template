@@ -195,10 +195,10 @@ Exit code 0: every step ok or skipped; 1: an error; 2: wrong usage. The script s
   cd ~/setup && ~/.local/bin/mise exec "node@$versie" -- node ~/setup/new-app.mjs preflight --slug <slug> --visibility public
   ```
 
-  That is `mise exec node@<versie> --`, never `mise exec node --` without a version. In the app folder, after `mise trust`, its own `mise.toml` gives the version:
+  That is `mise exec node@<version> --`, never `mise exec node --` without a version. In the app folder, after `mise trust`, its own `mise.toml` gives the version:
   `cd ~/code/<slug> && ~/.local/bin/mise exec node -- node ~/setup/new-app.mjs <subcommand>`.
 - **Windows mode.** The same line through WSL, never from the Windows working directory (then the step `path` fails):
-  `wsl.exe -d <distro> -- bash -lc "cd ~/setup && ~/.local/bin/mise exec node@<versie> -- node ~/setup/new-app.mjs preflight"`.
+  `wsl.exe -d <distro> -- bash -lc "cd ~/setup && ~/.local/bin/mise exec node@<version> -- node ~/setup/new-app.mjs preflight"`.
   Read a result file with `wsl.exe -d <distro> -- bash -lc "cat <path>"`, not through `\\wsl$`.
 - **Result file.** Every subcommand writes `.template/new-app-<subcommand>.json` at the git root (outside a
   repo: `~/setup/.template/`), with `result` (`ok` or `error`), per step `id`, `status`, `message` and `repair`, and `data`.

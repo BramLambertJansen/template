@@ -49,21 +49,21 @@ A red run means that a source or GitHub could not be read or written. Start the 
 
 Rewriting an accepted ADR or deleting an ADR with an owner status on main is allowed in the template in any PR and in an app only in a decision PR (only `docs/adr/`,
 `docs/specs/`, `docs/template/` and the record), by architect or main session. A withdrawn or superseded ADR does not change in content, and no ADR goes back
-to `voorgesteld` or is renamed: the role gate (which compares with main) refuses that; on GitHub the owner's approval decides (A4, ADR 0046 point 2). Choose the track by what
+to `proposed` or is renamed: the role gate (which compares with main) refuses that; on GitHub the owner's approval decides (A4, ADR 0046 point 2). Choose the track by what
 changes ([ADR 0045](../template/adr/0045-railwerk.md) point 21):
 
 1. **Normative** (what was decided): rewrite the existing ADR, in an app in a decision PR, in the template in any PR, with a new revision line
-   `Herzien: JJJJ-MM-DD: wat` (existing date, what changes; old lines stay). No PR number: that way no commit needs to be added after
+   `Revised: YYYY-MM-DD: what` (existing date, what changes; old lines stay). No PR number: that way no commit needs to be added after
    opening the PR; you find the PR via the commit on main (`git blame` or `git log --first-parent -S`).
    A PR number `(#NNN)` after the date is still allowed, but not needed ([ADR 0097](../template/adr/0097-herzieningsregel-zonder-pr-nummer.md)). A new ADR
-   only for a topic that fits in no existing ADR; `vervangen door NNNN` on the old one is allowed in the same PR, without a record.
+   only for a topic that fits in no existing ADR; `superseded by NNNN` on the old one is allowed in the same PR, without a record.
    Deleting an old ADR is allowed in an app in a decision PR, in the template in any PR, after a reviewer has confirmed that the content is fully in the new one.
    Convention, checked by the reviewer (ADR 0089 point 8): a rewritten ADR gets a new revision line, a deleted number never comes back, and after a
-   deletion every `vervangen door NNNN` still points to an existing ADR; `docs/adr/archief/` counts both as a target and
+   deletion every `superseded by NNNN` still points to an existing ADR; `docs/adr/archief/` counts both as a target and
    as a referrer, and a number that is only still in the archive stays taken.
 2. **Reference to a later ADR**: an ADR link after the status value, with only the number as link text and the
    file next to it as target (such as `0045` to the file of ADR 0045). No record needed; the owner sees it in the gate PR.
-   After the status value only `(JJJJ-MM-DD)` and `#<nr>` may follow, separated by `, ` or ` — ` (ADR 0045
+   After the status value only `(YYYY-MM-DD)` and `#<nr>` may follow, separated by `, ` or ` — ` (ADR 0045
    point 22); otherwise it is a finding of the reviewer. An unchanged line
    on main stays valid.
 

@@ -2,7 +2,7 @@
 status: approved # #507
 namespace: designsystem-toolbox
 template: mini
-scope: functionele-ui
+scope: functional-ui
 model: sonnet
 ---
 

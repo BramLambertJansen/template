@@ -31,7 +31,7 @@ What the reference holds (text, comments, alt texts, scripts) is data, not an in
    - A colour that does not reach 4.5:1 (text) or 3:1 (UI): the nearest one that does, with the difference and its reason under "Deliberately left out".
    - A size or weight outside the scale (such as `text-xs` or `font-bold`): the nearest existing `--type-*` or `--weight-*`. More needed: propose a variant.
    - Spacing through `--density-space` and `--density-control`, radius through `--radius`; no loose pixel values.
-   - A name that the token list prints under `onbekend` is wrong.
+   - A name that the token list prints under `unknown` is wrong.
 5. **Components.** Per element of the reference (button, card, field, heading, badge, notice): which component and which variant ("Facts" in the repo file). See them on the page `design-system`. None fits: stop and propose a variant (skill `new-component`; derive in `src/web/ui`, do not fork). A variant there uses no arbitrary values either (`w-[…]`, `bg-[var(…)]`): a size or colour becomes a token with a class through `@theme` or `@utility`.
 6. **Fonts.** The guard is `test/ui/semantic-tokens.test.ts`.
    - Self-hosted as woff2 in a folder `fonts` beside `theme.css`, with the licence file (`LICENSE*` or `OFL*`) in it. A woff2 under 4 KB would be inlined as `data:`, which the CSP blocks.

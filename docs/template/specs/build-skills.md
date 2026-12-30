@@ -291,7 +291,7 @@ T is the template's old skill, S the starter's. A step is a step of the new skil
 
 | File | How | Class |
 |---|---|---|
-| `scripts/kit/measure-design.mjs` | derived overlay `starter/scripts/kit/measure-design.mjs` from `scripts/kit/starter-overlays.mjs`: without `toDutchFlags()`, its call in `parseArgs`, the import of `rails/hooks/lib/bilingual.mjs` and the spec path. `--naam` and `--uit` work in both, so the skill names those | `kit` (`scripts/**`) |
+| `scripts/kit/measure-design.mjs` | derived overlay `starter/scripts/kit/measure-design.mjs` from `scripts/kit/starter-overlays.mjs`: without the spec path. The flags are `--name` and `--out` in both (english-conversion-contract, D4) | `kit` (`scripts/**`) |
 | `docs/design/_template.md` | in `files`; first without the spec link and `facts.mjs`: tokens as "Facts" in the repo file says | `kit`, new pattern `docs/ontwerp/_*.md` |
 | `docs/ontwerp/<source>.md` | written in the app | the app's, not in the manifest |
 
@@ -338,8 +338,8 @@ Per skill in `plugins/evals/<name>/tasks.md`, following the recipe. A skill that
 ## Acceptance criteria
 
 "Old name" is a hit of `nieuw-route`, `nieuw-scherm`, `nieuw-component` or `nieuwe-koppeling` as a whole word, and for `migratie` and `ontwerp-overnemen` only as a skill: after `skills/`, after
-`skill `, or alone in a code span that does not follow `spec `. So `scripts/kit/migration-order.mjs`, the spec `ontwerp-overnemen` and its ids are no hit. "History" is this fixed list: `.kit/rename-map.json` (the table of old and new names itself),
-`docs/template-changelog.md`, `docs/template-changelog.d/`, `docs/template/adr/`, `docs/plans/`, `docs/english-conversion.md`, `docs/glossary.md`, `docs/template/specs/english-conversion-*`,
+`skill `, or alone in a code span that does not follow `spec `. So `scripts/kit/migration-order.mjs`, the spec `ontwerp-overnemen` and its ids are no hit. "History" is this fixed list:
+`docs/template-changelog.md`, `docs/template-changelog.d/`, `docs/template/adr/`, `docs/plans/`, `docs/glossary.md`, `docs/template/specs/english-conversion-*`,
 `docs/template/specs/agents-leveren.md` (the table in it quotes the past; see "Also affects"), this spec, the test itself, `test/scripts/ci-cause.test.ts`, and `test/scripts/fixtures/` except `shell-pointer.json` and `rulebook/deel-f/fixture.json`.
 
 **PR 1**
@@ -404,7 +404,7 @@ Per skill in `plugins/evals/<name>/tasks.md`, following the recipe. A skill that
 - shared-skills (PR 1): in "The repo file" and AC-5 `1536` becomes `2048`; row "Facts" gets the new sentences; the first binding line gets "What only a build step needs goes in the golden path of each repository
   (spec build-skills)". AC-6: "are exactly `spec`: it stays two files". Out of scope loses "and the build skills (ticket 84)". PR 2: a row "Core".
 - english-conversion-rulebook/AC-17 (PR 1): "`new-route` points to `docs/golden-path.md` with "Start with `pnpm new:resource`", the start of its heading, instead of "Nieuwe resource" (D6)".
-- english-conversion-expand/AC-43 (PR 2), schillen/AC-13 and lines 18, 196 and 309 there (PR 2): `.claude/skills/new-screen/SKILL.md` and `new-screen`.
+- schillen/AC-13 and lines 18, 196 and 309 there (PR 2): `.claude/skills/new-screen/SKILL.md` and `new-screen`.
 - koppeling-agentlaag (PR 3): AC-7 "The skill `new-integration` is a shared skill (spec shared-skills) of at most 120 lines, points to "Facts" in the repo file, and that heading of the template names `koppelingen`".
   AC-9 "The skill sends the reader to "Integration with an external service" in `docs/golden-path.md`, which has the six links (AC-12), and names `pnpm integration:switch`". AC-13 and the other
   places: the new name. The section on the skill loses `allowed-tools` and the facts line. Lines 71 and 133 name `nieuw-route` and change in PR 1.
@@ -424,10 +424,10 @@ Per skill in `plugins/evals/<name>/tasks.md`, following the recipe. A skill that
 | 1 | both repo files, both golden paths, `docs/operations/maintaining-skills.md` ("Adding a shared skill", point 4), `docs/how-it-works.md:132`, `docs/plans/backlog/skills-plugin.md` §3 and §7 |
 | 1, tests | `test/rails/shared-skills.test.ts` (2048), `test/hooks/developer-skillrouter.test.ts:68` and `:70`, `test/docs/rulebook-english.test.ts:198` (withdrawn) and `:215` to `:228` |
 | 2 | both repo files ("Core"), `starter/docs/golden-path.md`, `scripts/kit/check-shells.mjs:330`, `.kit/parser-keywords.json:1125`, `docs/how-it-works.md:132`, `docs/roadmap.md:223` and `:442`, `docs/design/_template.md:33`, the skill that was `ontwerp-overnemen` then, line 61 |
-| 2, tests | `test/rails/check-shells.test.ts:222`, `test/scripts/expand-kit.test.ts:760`, `:1010` and `:1027`, `test/scripts/fixtures/english-conversion/expand/deel-l/shell-pointer.json` (the two messages), a comment in `test/rails/reviewer-ux-mode.test.ts:5` |
+| 2, tests | `test/rails/check-shells.test.ts:222`, `test/scripts/expand-kit.test.ts` (withdrawn), `test/scripts/fixtures/english-conversion/expand/deel-l/shell-pointer.json` (withdrawn) (the two messages), a comment in `test/rails/reviewer-ux-mode.test.ts:5` |
 | 3 | `.claude/agents/architect.md:20`, `.claude/agents/reviewer.md:24`, `.claude/skills/spec/SKILL.md`, `docs/golden-path.md:121`, `docs/specs/_template.md:35`, `docs/README.md:18`, `docs/how-it-works.md:132`, `docs/roadmap.md:121`, `scripts/kit/facts-text.mjs:313` |
 | 3, tests | `test/rails/integration-agent-layer.test.ts` (path, AC-7, AC-9, AC-12, AC-13), `test/scripts/facts-integrations.test.ts:22`, `test/rails/dependency-vetting-skill.test.ts:106` (one file) |
-| 4 | `scripts/kit/measure-design.mjs:1` and `:22`, `scripts/kit/starter-overlays.mjs` and its overlay, `docs/design/_template.md`, `.kit/starter.json` (`files`, class), `starter/AGENTS.md`, `starter/.claude/agents/reviewer.md`, `starter/docs/golden-path.md`, `docs/README.md:20`, `docs/ui-kit-basics.md:206`, `docs/roadmap.md:223`, `docs/english-conversion.md:438` (skills done, except `/ship`) |
+| 4 | `scripts/kit/measure-design.mjs:1` and `:22`, `scripts/kit/starter-overlays.mjs` and its overlay, `docs/design/_template.md`, `.kit/starter.json` (`files`, class), `starter/AGENTS.md`, `starter/.claude/agents/reviewer.md`, `starter/docs/golden-path.md`, `docs/README.md:20`, `docs/ui-kit-basics.md:206`, `docs/roadmap.md:223`, `docs/english-conversion.md` (withdrawn) (skills done, except `/ship`) |
 | 4, tests | `test/rails/adopt-design-skill.test.ts` (path, name), `test/scripts/measure-design.test.ts` (the message), `test/scripts/starter-overlays.test.ts` (a case for the new cut), `test/rails/security-review-skill.test.ts` (AC-17) |
 
 Reason for every changed test (R-TEST-02): the skill has a new name and is shared, or the limit of the repo file changed, by this spec. No test is deleted.

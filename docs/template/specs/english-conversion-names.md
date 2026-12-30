@@ -10,7 +10,7 @@ Route: **ultra** (role gate, hook loading, `.claude/**`, `.github/**`, the updat
 ## Goal
 
 Every Dutch name of a file, directory, script, command, flag, hook, job, label, environment variable, key and field
-becomes English, with everything earlier phases moved to phase 8 (`docs/english-conversion.md`). After this phase a Dutch
+becomes English, with everything earlier phases moved to phase 8 (ADR 0116). After this phase a Dutch
 word is only left where phase 9 needs it or where D3 says so. At no moment is a protected path unprotected or a hook not
 loaded, in a session that started after PR 1 (D5).
 
@@ -78,9 +78,9 @@ n/a — no new external service. GitHub labels: see "Order and owner actions".
 
 ## Copy the shape of
 
-- `scripts/kit/rename-identifiers.mjs` — the tool: compute all, judge, then write or print.
-- `scripts/kit/invariance.mjs` — `fileLines` and `pureMappedRename`, which rule 6 extends.
-- `rails/hooks/lib/bilingual.mjs` — how a reader accepts two names.
+- `scripts/kit/rename-identifiers.mjs` (withdrawn) — the tool: compute all, judge, then write or print.
+- `scripts/kit/invariance.mjs` (withdrawn) — `fileLines` and `pureMappedRename`, which rule 6 extends.
+- `rails/hooks/lib/bilingual.mjs` (withdrawn) — how a reader accepts two names.
 - `test/hooks/trusted-base-anchor.test.ts` — a stub and loader against a temporary repository with an anchor.
 
 ## Reuse and UX
@@ -376,7 +376,7 @@ The closed list; each is a reader outside the commit (D2).
 4. `.claude/hooks/laden.mjs` and `.claude/hooks/effect.mjs`, a stub without a hook that no setting names (OV-5), stay in
    PR 2: an agent cannot delete there, and the owner deletes the five old stubs in phase 9 anyway, so it is one step then
    (changed after the code review of PR 2). The new loader has no branch for `effect`. That deletion also needs an old
-   loader as a fixture in `test/hooks/hook-doors.test.ts` or its end, and a new keyword list.
+   loader as a fixture in `test/hooks/hook-doors.test.ts` (withdrawn) or its end, and a new keyword list.
 5. **Owner, just before landing PR 2:** in the template repository on GitHub, Issues, Labels, rename `leerpunt` to
    `lesson`, `leerpunt-onvolledig` to `lesson-incomplete`, `leerpunt-zonder-bewijs` to `lesson-without-evidence`. No app has
    these labels. Renaming keeps them on every issue; `main` reads both since PR 1. Not earlier: the lesson script on `main`
@@ -400,8 +400,8 @@ can use:
 3. change `rateLimit` in its contracts and the keys of `RATE_LIMITS`: typecheck fails until then;
 4. change imports of renamed test helpers (`test/security`, `test/setup`): typecheck fails until then;
 5. move its files from `docs/ontwerp/` to `docs/design/`, and replace old names in its own docs, scripts and CI;
-6. use the new `pnpm` scripts; the update takes the old ones out. Nothing is needed for `.claude/gates.app.json`: both key
-   names are read until phase 9;
+6. use the new `pnpm` scripts; the update takes the old ones out. Write the keys and values of `.claude/gates.app.json`, if
+   the app has one, in English in the same update: only those are read (english-conversion-contract, "What an app does");
 7. the owner of the app follows the ruleset steps that the update prints for a renamed check: the old check out before
    landing the update, the new ruleset after it. Without the first step the PR of the update keeps waiting.
 
@@ -409,37 +409,37 @@ can use:
 
 PR 1:
 
-- **english-conversion-names/AC-1** — Given a `paths` commit that moves mapped files and makes only permitted replacements of rule 6, each kind in each of its places, when `check:invariance` runs, then it is green, also when an old name stays. Test: `test/scripts/invariance-paths.test.ts`
-- **english-conversion-names/AC-2** — Given a `paths` commit with any difference that is not such a replacement, then it is red and names the file. Examples: a word of prose; a move without an entry; an import that resolves to another file; a bare file name whose entries give different new names; an old code name outside a code span or scope; a removed test; a key, label or parser word that equals a script name; `['leerpunt', 'lesson']` that becomes `['lesson', 'lesson']`; another order of imports; `-x` that becomes `--x`; other spaces inside a string; ADR text outside a link. Test: `test/scripts/invariance-paths.test.ts`
-- **english-conversion-names/AC-3** — Given a list of entries, when `rename-paths.mjs` runs, then files and references change so that AC-1 holds; edits for protected paths are printed and not written; a file with both names of an entry keeps both and is listed; and with one red file nothing is written. Test: `test/scripts/rename-paths.test.ts`
-- **english-conversion-names/AC-4** — Given a `paths` commit that moves a file by an entry that the same branch added, then it is red. Test: `test/scripts/invariance-paths.test.ts`
-- **english-conversion-names/AC-5** — Given a frozen list with, for each old name that the role gate itself holds (`issue:leerpunt` and `issue-leerpunt.mjs`; `werkstraat.mjs` in each of its places; `feiten.mjs`, relative and absolute; `pnpm leespad`; `pnpm meting`), at least one allowed row where a form is allowed and one refused row, and the rows of `PATH_CORPUS` with an old name, each alone, in every form of `FORMS` and behind every `STATE_SETTERS` (the commands of rule 5, point 6, also with a second command behind them), when the same row uses the new name, then the role gate gives the same verdict for every role, with the real `.claude/settings.json` and `.claude/gates.json`; a name of the list without a row fails. Test: `test/hooks/role-gate-both-names.test.ts`
-- **english-conversion-names/AC-6** — For every `file` entry of the map, the new path has the same write level, decision and owner in `.claude/gates.json` as the old path. Test: `test/rails/renamed-path-levels.test.ts`
-- **english-conversion-names/AC-7** — Given an anchor with PR 1, when a stub asks for the old or the new name of a hook, also with `toolchain-herstel` or `toolchain-repair`, then the same hook runs with the same exit code and output. Test: `test/hooks/hook-doors.test.ts`
-- **english-conversion-names/AC-8** — Given only `RAILS_ANKER` or only `RAILS_ANCHOR`, then a hook uses it; given both with a different value, then the role gate exits 2 and the toolchain hook repairs nothing, also with a readable `origin/main`; and neither name reaches the checks that a hook starts. Test: `test/hooks/anchor-names.test.ts`
-- **english-conversion-names/AC-9** — Given an issue with the label `leerpunt` or `lesson`, then the lesson workflow, the check and the search for signals and duplicates treat it the same; an old companion label or marker is replaced, never doubled. Test: `test/scripts/lesson-labels.test.ts`
-- **english-conversion-names/AC-10** — Given a session log with the prefix `rolhek:` or `role gate:`, then the refusal is counted the same. Test: `test/scripts/refusal-prefix.test.ts`
+- **english-conversion-names/AC-1** — Withdrawn by ADR 0116 (the renames are done and the proof is gone; english-conversion-contract, rule 4). Was: Given a `paths` commit that moves mapped files and makes only permitted replacements of rule 6, each kind in each of its places, when `check:invariance` runs, then it is green, also when an old name stays.
+- **english-conversion-names/AC-2** — Withdrawn by ADR 0116 (as AC-1). Was: Given a `paths` commit with any difference that is not such a replacement, then it is red and names the file. Examples: a word of prose; a move without an entry; an import that resolves to another file; a bare file name whose entries give different new names; an old code name outside a code span or scope; a removed test; a key, label or parser word that equals a script name; `['leerpunt', 'lesson']` that becomes `['lesson', 'lesson']`; another order of imports; `-x` that becomes `--x`; other spaces inside a string; ADR text outside a link.
+- **english-conversion-names/AC-3** — Withdrawn by ADR 0116 (as AC-1). Was: Given a list of entries, when `rename-paths.mjs` runs, then files and references change so that AC-1 holds; edits for protected paths are printed and not written; a file with both names of an entry keeps both and is listed; and with one red file nothing is written.
+- **english-conversion-names/AC-4** — Withdrawn by ADR 0116 (as AC-1). Was: Given a `paths` commit that moves a file by an entry that the same branch added, then it is red.
+- **english-conversion-names/AC-5** — Withdrawn by ADR 0116 (the role gate refuses an old name: english-conversion-contract/AC-5). Was: Given a frozen list with, for each old name that the role gate itself holds (`issue:leerpunt` and `issue-leerpunt.mjs`; `werkstraat.mjs` in each of its places; `feiten.mjs`, relative and absolute; `pnpm leespad`; `pnpm meting`), at least one allowed row where a form is allowed and one refused row, and the rows of `PATH_CORPUS` with an old name, each alone, in every form of `FORMS` and behind every `STATE_SETTERS` (the commands of rule 5, point 6, also with a second command behind them), when the same row uses the new name, then the role gate gives the same verdict for every role, with the real `.claude/settings.json` and `.claude/gates.json`; a name of the list without a row fails.
+- **english-conversion-names/AC-6** — Withdrawn by ADR 0116 (the rename map is gone; the globs of the path table are tested apart). Was: For every `file` entry of the map, the new path has the same write level, decision and owner in `.claude/gates.json` as the old path.
+- **english-conversion-names/AC-7** — Withdrawn by ADR 0116 (a stub that asks for an old name is refused or silent: english-conversion-contract/AC-6). Was: Given an anchor with PR 1, when a stub asks for the old or the new name of a hook, also with `toolchain-herstel` or `toolchain-repair`, then the same hook runs with the same exit code and output.
+- **english-conversion-names/AC-8** — Withdrawn by ADR 0116 (`RAILS_ANKER` is gone; english-conversion-contract, rule 1). Was: Given only `RAILS_ANKER` or only `RAILS_ANCHOR`, then a hook uses it; given both with a different value, then the role gate exits 2 and the toolchain hook repairs nothing, also with a readable `origin/main`; and neither name reaches the checks that a hook starts.
+- **english-conversion-names/AC-9** — Withdrawn by ADR 0116 (the label `leerpunt` is no longer read: english-conversion-contract/AC-8). Was: Given an issue with the label `leerpunt` or `lesson`, then the lesson workflow, the check and the search for signals and duplicates treat it the same; an old companion label or marker is replaced, never doubled.
+- **english-conversion-names/AC-10** — Withdrawn by ADR 0116 (the old prefix is no longer read; english-conversion-contract, rule 1). Was: Given a session log with the prefix `rolhek:` or `role gate:`, then the refusal is counted the same.
 - **english-conversion-names/AC-11** — Given a PR that adds a file or directory with a Dutch word in its name, then `check:language` is red; the kept names of D3 and `input-nul` are not. Test: `test/scripts/check-language-paths.test.ts`
-- **english-conversion-names/AC-12** — Every pair of rule 1, frozen as a fixture copied from this spec, is in the map, and every file whose name `check:language` finds Dutch is in the map or in D3. Test: `test/rails/rename-map-files.test.ts`
-- **english-conversion-names/AC-13** — Every `pnpm` name in `excludedCommands` has its script in `package.json`, and `metrics` and `issue:lesson` run the same file as `meting` and `issue:leerpunt`. Test: `test/rails/excluded-commands-names.test.ts`
+- **english-conversion-names/AC-12** — Withdrawn by ADR 0116 (the rename map is gone; a Dutch file name is red: english-conversion-contract/AC-10). Was: Every pair of rule 1, frozen as a fixture copied from this spec, is in the map, and every file whose name `check:language` finds Dutch is in the map or in D3.
+- **english-conversion-names/AC-13** — Changed by ADR 0116: the second half, that `metrics` and `issue:lesson` run the same file as `meting` and `issue:leerpunt`, went with the old names. Every `pnpm` name in `excludedCommands` has its script in `package.json`. Test: `test/rails/excluded-commands-names.test.ts`
 
-PR 2 (each criterion on the loader is tested through the old and the new stub name):
+PR 2 (each criterion on the loader was tested through the old and the new stub name; since ADR 0116 phase 9 only through the new one):
 
 - **english-conversion-names/AC-14** — Given an anchor without the new hook names, then the role gate is refused with the existing line on a new session, without a network call or an old entry; and the status line prints nothing on stdout and exits 0, also without a network call. Test: `test/hooks/loader-names.test.ts`
 - **english-conversion-names/AC-15** — Given that same anchor and a remote whose `main` has PR 1, then a workflow hook first fetches the new anchor and then runs; without a network it is refused. Test: `test/hooks/loader-names.test.ts`
 - **english-conversion-names/AC-22** — Given that the script of the role gate, or of the workflow on `post-edit`, `stop` or `subagent-stop`, ends with another code than 0 or 2, then the loader exits 2. Test: `test/hooks/loader-names.test.ts`
 - **english-conversion-names/AC-23** — Given a planted `.git/commondir`, then the role gate and the workflow gates are refused, the notification, session start and toolchain repair report it, and metrics and status line stay silent. Test: `test/hooks/loader-names.test.ts`
-- **english-conversion-names/AC-24** — Given `toolchain-repair` or `toolchain-herstel` and an anchor that has the hook, then the loader fetches a new anchor in the cloud only, and turns every failure into one line with exit 0. Test: `test/hooks/loader-names.test.ts`
+- **english-conversion-names/AC-24** — Changed by ADR 0116: the name `toolchain-herstel` is gone (english-conversion-contract/AC-6). Given `toolchain-repair` and an anchor that has the hook, then the loader fetches a new anchor in the cloud only, and turns every failure into one line with exit 0. Test: `test/hooks/loader-names.test.ts`
 - **english-conversion-names/AC-25** — Given `session-start`, then the loader fetches the anchor and cleans old versions from its cache. Test: `test/hooks/loader-names.test.ts`
-- **english-conversion-names/AC-26** — Every hook command in `.claude/settings.json` names an existing stub, and an old stub name starts the same hook as the new one. Test: `test/hooks/loader-names.test.ts`
-- **english-conversion-names/AC-16** — No tracked file has the old path of a `file` entry (whole, or as an import or link that resolves to it), `pnpm` with an old script name, or an old environment name, except the files of D3, the doubles of rule 5, `docs/glossary.md`, the map, `.kit/parser-keywords.json`, `rails/hooks/lib/bilingual.mjs` and the specs of the conversion. Test: `test/rails/no-old-names.test.ts`
-- **english-conversion-names/AC-17** — `new-resource.mjs` names `--roles` and no Dutch flag in its usage and messages, and still accepts `--rollen`. Test: `test/scripts/new-resource-roles-text.test.ts`
+- **english-conversion-names/AC-26** — Changed by ADR 0116: the second half, that an old stub name starts the same hook as the new one, went with the old names (english-conversion-contract/AC-6). Every hook command in `.claude/settings.json` names an existing stub. Test: `test/hooks/loader-names.test.ts`
+- **english-conversion-names/AC-16** — Withdrawn by ADR 0116 (the rename map is gone; a Dutch name is red: english-conversion-contract/AC-10). Was: No tracked file has the old path of a `file` entry (whole, or as an import or link that resolves to it), `pnpm` with an old script name, or an old environment name, except the files of D3, the doubles of rule 5, `docs/glossary.md`, the map, `.kit/parser-keywords.json`, `rails/hooks/lib/bilingual.mjs` and the specs of the conversion.
+- **english-conversion-names/AC-17** — Changed by ADR 0116: `--rollen` is refused as an unknown flag (english-conversion-contract/AC-7). `new-resource.mjs` names `--roles` and no Dutch flag in its usage and messages. Test: `test/scripts/new-resource-roles-text.test.ts`
 - **english-conversion-names/AC-18** — The outputs of rule 4 (`tokens.mjs`, `styles.json`, `new-app`, `check-toolchain`) have only the new fields and values. Test: `test/scripts/output-field-names.test.ts`
 - **english-conversion-names/AC-19** — Each bucket `read`, `write` and `expensive` has the limit and window that its Dutch name had. Test: `src/core/shared/rate-limit-names.test.ts`
 - **english-conversion-names/AC-20** — Given an app on the release before, when it updates, then no old `kit` file and no old script of `package.json` stays beside its new one, and the notice names each of the eight old `seed` files that stay. Test: `test/scripts/kit-update-renames.test.ts`
 - **english-conversion-names/AC-21** — The app guard gives `pnpm issue:lesson` the verdict that `pnpm issue:leerpunt` had in every form it knows; and the old name, or a `package.json` that has a script of either name beside `issue:lesson`, never passes without a question. Test: `test/starter/guard-lesson-names.test.ts`
 - **english-conversion-names/AC-27** — Every required check of `starter/github/ruleset.json` is a job of the starter that runs an existing script or workflow; and given an app that requires `check:catalogus`, when it updates, then the text of the update PR names the old check to take out before landing and the new ruleset to write after. Test: `test/starter/required-check-names.test.ts`
-- **english-conversion-names/AC-28** — For every `file` entry that ships in an app, the class of the new path in the starter manifest is the class the old path had before PR 2, frozen as a fixture. Test: `test/rails/renamed-path-classes.test.ts`
+- **english-conversion-names/AC-28** — Withdrawn by ADR 0116 (the rename map is gone; the class of a path follows from the globs of the manifest, tested apart). Was: For every `file` entry that ships in an app, the class of the new path in the starter manifest is the class the old path had before PR 2, frozen as a fixture.
 
 ## Edge cases
 
@@ -447,9 +447,9 @@ PR 2 (each criterion on the loader is tested through the old and the new stub na
 |---|---|---|
 | A session that started before PR 1 opens a branch with PR 2 | The role gate refuses until another hook fetched the anchor or the session starts again (AC-14); D5 names the one case without a refusal | n/a |
 | An app skips the ruleset step | The PR of the update waits for `check:catalogus`; its text names the step (AC-27) | n/a |
-| A session on an old branch after PR 2 is on `main` | Old stub, new anchor: the door (AC-7) | n/a |
+| A session on an old branch after PR 2 is on `main` | Old stub, new anchor: the door (AC-7) until phase 9; then refused (english-conversion-contract/AC-6) | n/a |
 | PR 2's own branch | The anchor is PR 1 and knows both names; `pnpm issue:lesson` is not trusted until PR 2 is on `main`, so lessons wait | n/a |
-| An app on an older release writes a lesson | GitHub makes or uses `leerpunt`; it is read like `lesson` (AC-9). That app does not find lessons under `lesson` in its own search, so a duplicate is possible until it updates | n/a |
+| An app on an older release writes a lesson | GitHub makes or uses `leerpunt`; since phase 9 it is no lesson for the template (english-conversion-contract/AC-8) until the app updates | n/a |
 | An app changed a renamed `kit` file | The update is blocked for that file, as for any changed `kit` file | n/a |
 | An app renames a seed file before the update | The new path is taken and the update stops: delete after the update, never rename before | n/a |
 | Git pairs a small moved file wrongly | The check follows the map, not the similarity of git | n/a |
@@ -458,12 +458,10 @@ PR 2 (each criterion on the loader is tested through the old and the new stub na
 
 ## Also affects
 
-- `docs/english-conversion.md`: phase 8 and 9, and two lines that this spec replaces: names, content and file names never in
+- Two rules of ADR 0116's plan that this spec replaced: names, content and file names never in
   one commit with 90 % similarity (now: a move with its references, proven by kind `paths`), and the hook paths in one
   atomic PR without open branches (now: doubles, two PRs). In `docs/framework.md`, `AGENTS.md`, `CLAUDE.md` and
   `docs/operations/**` only names change.
-- `english-conversion-tools/AC-29` and its table of kinds, and `english-conversion-expand/AC-25`: rewritten in PR 1, with
-  their tests in `test/scripts/invariance-cli.test.ts` and `test/hooks/expand-reports.test.ts` (reason: this spec).
 - Existing tests that hold an old name change with the name; no test is removed. `.kit/floor.json`, `.kit/starter.json`,
   `eslint-suppressions.json`, `.github/CODEOWNERS` and `.kit/parser-keywords.json` follow.
 - Links on raw.githubusercontent in `START-NIEUWE-APP.md` and `docs/nieuwe-app.md`: they change with the files and work
@@ -486,7 +484,7 @@ PR 2 (each criterion on the loader is tested through the old and the new stub na
 
 ## Out of scope
 
-Phase 9, one PR after apps have had this release:
+Phase 9, one PR (spec english-conversion-contract; it does not wait for apps):
 
 - Dutch out of the parsers and the word table, with red fixtures for Dutch input; the canonical name of keys, flags and
   metric values becomes English;

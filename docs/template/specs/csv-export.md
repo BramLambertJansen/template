@@ -2,7 +2,7 @@
 status: approved
 namespace: csv-export
 template: mini
-scope: functionele-ui
+scope: functional-ui
 ---
 
 # CSV export of a list

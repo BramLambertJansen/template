@@ -12,10 +12,11 @@ Revised: 2026-12-24: decision 6: the skill `opleveren` becomes `/deliver` instea
 Revised: 2026-12-27: by [0132](0132-one-check-on-new-dutch.md): criteria A and D and phases 6 and 7: `check:language` judges what a PR adds per file, as a fast gate, instead of a count per directory; the part tests go and the parts still to do get none
 Revised: 2026-12-28: by [0134](0134-issues-instead-of-the-roadmap.md): point 7: `docs/roadmap-archief.md` is gone and leaves the closed list of exceptions
 Revised: 2026-12-29: by [0135](0135-renames-proven-from-the-diff.md): criteria A, C and D: identifier renames are proven from the diff instead of the rename map, without aliases for apps; `check:language` also judges names
+Revised: 2026-12-30: phase 9 is done (spec `english-conversion-contract`): every parser reads only the English word and `check:language` is strict per change. The plan, the tools of the conversion and the rename map are gone, so the map is no permanent bridge: git holds it, and `docs/normen-vervallen.md` keeps the old R-ids. Criterion E lapses (owner, D11 of that spec)
 
 Thresholds: risk class A3 (R-CODE-10 changes; until phase 9 the language rule is not strict to 0 and the parsers accept two languages) and risk class A4 (accepted ADRs are revised and translated in phase 4). Trigger: owner decision
 (2026-12-02), worked out with the main session; the merge by the owner is the decision. Plan and checklist:
-[`docs/english-conversion.md`](../../english-conversion.md); glossary: [`docs/glossary.md`](../../glossary.md).
+`docs/english-conversion.md` (gone since phase 9); glossary: [`docs/glossary.md`](../../glossary.md).
 
 ## Context
 

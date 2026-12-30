@@ -2,7 +2,7 @@
 status: approved # #296
 namespace: datumkiezer-fallback
 template: mini
-scope: functionele-ui
+scope: functional-ui
 ---
 
 # Native fallback of the date picker

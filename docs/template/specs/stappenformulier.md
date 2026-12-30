@@ -2,7 +2,7 @@
 status: approved
 namespace: stappenformulier
 template: mini
-scope: functionele-ui
+scope: functional-ui
 ---
 
 # Step form (Wizard)

@@ -6,6 +6,7 @@ Revised: 2026-11-12 (#692): by ADR 0089 point 3, in the template partly: point 4
 Revised: 2026-11-12 (#696): by ADR 0089 points 3 and 5, the previous line lapses: point 3, `CODEOWNERS` is derived from every path with a decision other than `agent`, not from `schrijven`; point 4, "every ADR is `besluit-pr`" becomes: every ADR has the owner as code owner; `docs/template/**` gets decision `eigenaar`
 Revised: 2026-11-16 (#748): points 1 and 3, in an app the optional `.claude/gates.app.json` supplements the table (only add or tighten, no `altijdVragen` and no `agent`, no glob from `gates.json`); the readers merge with strictest wins; the floor counts eight paths, with `.claude/gates.app.json`
 Revised: 2026-12-07: translated to English (ADR 0116, phase 4); no change in decision
+Revised: 2026-12-30: by [0116](0116-english-as-repository-language.md), phase 9: the keys and values are English (`paths`, `write`, `decision`) and a closed list; point 6, the old shape with lists instead of the table is an error in every reader, also in hooks and scripts (owner, spec `english-conversion-contract`, D10)
 
 Changes [0045](0045-railwerk.md) points 1, 7 and 9 (the lists become columns, the fallback for a missing list
 lapses), [0046](0046-werkstraat-en-beslisroute.md) points 27 and 28 (`voorReview` and the source of CODEOWNERS come from the

@@ -45,21 +45,23 @@ No new dependency and no workflow change: CI already gives every gate `PR_BODY` 
 
 ### How the check works (binding)
 
-1. **Command.** `pnpm check:language` is the check. `--count` gives the old table per directory, `--units <file>` stays.
+Since phase 9 [english-conversion-contract](english-conversion-contract.md), rule 3, makes the check strict per change (ADR 0132, `Revised:`):
+points 1, 3, 4 and 5 say what holds now.
+
+1. **Command.** `pnpm check:language` is the check. `--all` lists every Dutch text, name and path in the tree and exits 1 when there is
+   one, `--units <file>` stays.
 2. **Files.** The paths of `git diff -M <merge-base>...HEAD`; a rename pairs the old with the new name. An excepted file takes no part
    on either side. The check reads commits, not the working tree.
 3. **Per file**, compare the counted Dutch texts of both sides, each as often as it occurs. *New* is at HEAD and not at the base; *left*
    is at the base and not at HEAD.
-4. **Moves first.** A new text that left another changed file, also a deleted one, is a move and uses up that departed text.
-   When the text left several files, the move takes it from the file with the most departed texts over new ones; at a tie from the first path. The difference is
-   counted again after each move.
-5. **Finding.** A file is a finding when it still has more new texts than departed texts that no move used up. An edit within one
-   Dutch text is one left and one new, so it stays allowed (R-CODE-10).
+4. **Moves first.** A new text that left another changed file, also a deleted one, is a move and uses up that departed text, once.
+   When the text left several files, the move takes it from the file with the most departed texts over new ones, at a tie from the first path; that shows only in the counts.
+5. **Finding.** Every other new text is a finding. An edit within one Dutch text is a new text too, so it is translated (R-CODE-10).
 6. **Outcome.** A finding is red on a pull request without a valid line, and a notice elsewhere or with the line. No base, a failed
    git call and an unreadable blob are red everywhere. An app has nothing to check.
-7. **Names** are judged too, apart from texts ([english-conversion-identifiers](english-conversion-identifiers.md),
-   rule 4, `scripts/kit/check-language-names.mjs:dutchNames`): `check:language: <file>: <n> new Dutch name(s), <m> gone`,
-   and `--count` counts them apart.
+7. **Names** are judged too, apart from texts (english-conversion-contract/AC-22,
+   `scripts/kit/check-language-names.mjs:dutchNames`): `check:language: <file>: <n> new Dutch name(s), <m> gone`,
+   and `--all` lists them apart.
 
 Output, verbatim, per finding, then once the ask (`<text>` on one line, control characters escaped, at most 160 characters):
 
@@ -99,9 +101,9 @@ A row under "moves" also loses its one-off part. Dropped with `english-strings-y
 The check, on a real temporary repository:
 
 - **english-part-tests-retired/AC-1** — Given a pull request without the line that adds a Dutch text to a file (a doc, a comment and a printed string, one case each), when the check runs, then it exits 1 and prints file, line, text and both counts as under "Output"; a control character is escaped and a text of more than 160 characters is cut (one case each). Test: `test/scripts/check-language.test.ts`
-- **english-part-tests-retired/AC-2** — Given an existing Dutch text that is edited and stays Dutch, then the file is no finding. Test: `test/scripts/check-language.test.ts`
+- **english-part-tests-retired/AC-2** — Given an existing Dutch text that is edited and stays Dutch, then the file is a finding (english-conversion-contract/AC-9; was: no finding). Test: `test/scripts/check-language.test.ts`
 - **english-part-tests-retired/AC-3** — Given a Dutch text that moves to another changed file, also out of a deleted file, then neither file is a finding. Test: `test/scripts/check-language.test.ts`
-- **english-part-tests-retired/AC-4** — Given a Dutch text that moves away while its old file gets another Dutch text, then the old file is a finding: a departed text pays once. Given the same text left two files and appears in a third, then the move takes it from the file named by rule 4, so a file that also got a new text is no finding when the other can pay. Test: `test/scripts/check-language.test.ts`
+- **english-part-tests-retired/AC-4** — Given a Dutch text that moves away while its old file gets another Dutch text, then the old file is a finding: a departed text pays once, and only for its own move. Given the same text left two files and appears in a third, then the third is no finding, and a file that also got a new text is one. Test: `test/scripts/check-language.test.ts`
 - **english-part-tests-retired/AC-5** — Given a renamed Dutch file, then it is no finding; with one Dutch text added, only that text is printed. Test: `test/scripts/check-language.test.ts`
 - **english-part-tests-retired/AC-6** — Given a finding and a PR body with `Dutch-kept: <reason>` filled in, then the check exits 0 and still prints the texts. Test: `test/scripts/check-language.test.ts`
 - **english-part-tests-retired/AC-7** — Given a line without a reason, with the literal `<reason>`, or inside an HTML comment (one case each), then the check exits 1. Test: `test/scripts/check-language.test.ts`
@@ -113,7 +115,7 @@ The check, on a real temporary repository:
 - **english-part-tests-retired/AC-13** — Given many changed files, then the check reads only their blobs, in one git process. Test: `test/scripts/check-language.test.ts`
 - **english-part-tests-retired/AC-14** — Given a new Dutch text in an excepted file, a Dutch string in a test file or a Dutch string of two words, then there is no finding. Test: `test/scripts/check-language.test.ts`
 - **english-part-tests-retired/AC-15** — Given the registry of gates, then `check:language` is a fast gate directly after `check:budget`. Test: `test/rails/gates.test.ts`
-- **english-part-tests-retired/AC-16** — Given `pnpm check:language --count`, then it prints the counts per directory and exits 1 when one rose, 2 without a base. Test: `test/scripts/check-language.test.ts`
+- **english-part-tests-retired/AC-16** — Withdrawn by ADR 0116 — `--all` replaces `--count` (english-conversion-contract/AC-10). Was: Given `pnpm check:language --count`, then it prints the counts per directory and exits 1 when one rose, 2 without a base.
 - **english-part-tests-retired/AC-24** — Given a Dutch text that leaves an excepted file and appears in another file, then that file is a finding: an excepted file pays for nothing. Test: `test/scripts/check-language.test.ts`
 
 - **english-part-tests-retired/AC-25** — Given a Dutch test name in a template with a `${…}` part, or behind any modifier of `describe`, `it` or `test`, such as `test.skipIf(…)(…)`, `test.for(…)(…)` and `describe.concurrent(…)` (one case each), then it is a test name and a finding. Test: `test/scripts/check-language.test.ts`
@@ -121,7 +123,7 @@ The check, on a real temporary repository:
 The moved protection:
 
 - **english-part-tests-retired/AC-17** — Given the real `doctor.sh --quick` with the stack down, when `doctorKort` reads its output, then one line says so and names Postgres, Mailpit, the API and the web app. Test: `test/scripts/doctor.test.ts`
-- **english-part-tests-retired/AC-18** — Given the same output in the Dutch form of an older app (`niet bereikbaar`), then it folds the same way. Test: `test/scripts/doctor.test.ts`
+- **english-part-tests-retired/AC-18** — Withdrawn by ADR 0116 — the doctor and its reader go to an app in one update, and a parser knows only the English word (english-conversion-contract/AC-4). Was: Given the same output in the Dutch form of an older app (`niet bereikbaar`), then it folds the same way.
 - **english-part-tests-retired/AC-19** — Given the table of cited sections in the test (citing file, doc, start of the heading), then every citing file holds that text and the file name of the doc, and the doc has a heading that starts with it; a renamed heading in a copy of a doc is named as missing. Test: `test/docs/cited-sections.test.ts`
 - **english-part-tests-retired/AC-20** — Given the spec skeleton that `pnpm new:resource` writes, then `ac-toets` and `spec-koppen` report nothing on it. Test: `test/rails/new-resource-spec-form.test.ts`
 - **english-part-tests-retired/AC-21** — Withdrawn by ADR 0133 (`app:init` is gone; the starter has its own README). Was: Given the README of this repository, when `pnpm app:init` plans, then the new README has no setup section of the template. Test: `test/scripts/app-init-template.test.ts` (withdrawn)
@@ -138,7 +140,7 @@ AC-19 covers at least the headings that these files cite: of `docs/ENVIRONMENT.m
 | Situation | Behaviour | Error code |
 |---|---|---|
 | The line is added after CI ran | CI needs a new push to read it, as for `Factory-growth:` | n/a |
-| A file swaps one Dutch text for an unrelated one | no finding: the number does not grow (accepted, ADR 0132) | n/a |
+| A file swaps one Dutch text for an unrelated one | a finding (english-conversion-contract/AC-9) | n/a |
 | A binary, or a file kind that `extractUnits` does not know | has no texts, no finding | n/a |
 | A Dutch test name put together with `+`, or a title in a `test.each` table | counts as a string in a test file, so no finding (accepted, ADR 0132) | n/a |
 | The detector takes an English text for Dutch | reword it, or name it on the line | n/a |
@@ -152,17 +154,17 @@ AC-19 covers at least the headings that these files cite: of `docs/ENVIRONMENT.m
   on `PR_BODY` in `.github/workflows/ci.yml` (left as it is, so no workflow change).
 - **By path:** `scripts/kit/push-by-path.mjs` loses rules 2 and 3 and returns a plain list, as nothing is left to be unreadable;
   `scripts/kit/gate-push.mjs`, `scripts/kit/touched-tests.mjs` and the tests of all three follow; so does the spec `push-gate-by-path`.
-- **Readers of the removed files:** `test/docs/workflow-push-docs.test.ts` (the heading becomes a literal), `test/rails/jsdoc-kept.test.ts`
+- **Readers of the removed files:** `test/docs/workflow-push-docs.test.ts` (the heading becomes a literal), `test/rails/jsdoc-kept.test.ts` (withdrawn)
   (keeps only its check on the text of D9), `test/rails/build-skills.test.ts` and `test/support/build-skill-checks.ts` (paths),
   the comment in `test/scripts/template-changelog-unreleased.test.ts:42`. The names in `test/scripts/ci-cause.test.ts` are recorded log text and stay.
 - **Starter:** no change: like `check:budget` the gate is of the template only, and AC-12 is the safeguard for an app made from the template.
 - **Docs:** `scripts/cloud-setup.sh:33` (names `english-docs` in a comment), `docs/ENVIRONMENT.md` (names `english-docs-specs`), `docs/operations/agent-walkthrough.md` (a paragraph after `check:floor`),
-  `docs/english-conversion.md` (removed paths in ticked lines, criterion D, the proof of parts B, C, F, U and phase 7), ticket 25,
+  `docs/english-conversion.md` (withdrawn) (removed paths in ticked lines, criterion D, the proof of parts B, C, F, U and phase 7), ticket 25,
   a fragment in `docs/template-changelog.d/`.
 - **Specs:** the withdrawals of ADR 0132, by the main session, in the form `Withdrawn by ADR 0132 (reason). Was: …`; an AC that keeps
   a test is rewritten with that path directly after `Test:`. In 26 other specs a removed path gets `(withdrawn)`; `pnpm ratchet` names
   each one. `push-gate-by-path/AC-4` keeps the lists for format and lint and the rename, AC-8 names
-  rules 1 and 4, `english-conversion-tools/AC-39` names both forms of the command. Four lists under "Copy the shape of" in the `english-conversion-*` specs lose a removed path.
+  rules 1 and 4. Four lists under "Copy the shape of" in the `english-conversion-*` specs lose a removed path.
 - **Checks:** `pnpm ratchet`, `pnpm typecheck`, `pnpm lint`. No migration, policy, permission or `test/security/app/resources.ts`.
 
 ## Out of scope
@@ -183,7 +185,7 @@ AC-19 covers at least the headings that these files cite: of `docs/ENVIRONMENT.m
 
 None. Choices made within the decision of the owner, open to change in the review:
 
-- A departed text pays once. A looser rule gave the same 20 of 253 and lets a move hide a new text.
+- A departed text pays once, for its own move only. A looser rule gave the same 20 of 253 and lets a move hide a new text.
 - The check's own message asks for the line; the PR template and `pnpm pr:preflight` stay as they are.
 - AC-23 pins exact numbers: with a minimum, each added row would leave room to drop or soften another one unseen.
 - Test names in templates count too (AC-25): most of the Dutch that is left is test names.

@@ -158,7 +158,7 @@ string `"false"`, which a session with the old schema probably sends for another
      the whole command stays refused.
    - **B-3** (AC-17): a corpus test reads the code blocks in `docs/**` and `.claude/skills/**` with the candidate rules of
      spec agent-recepten (Design point 2) and tests them against `decide` for the main session. A block for the terminal of the
-     owner is directly under the line `<!-- terminal: eigenaar -->` and does not count (OV-11). Explanation in
+     owner is directly under the line `<!-- terminal: owner -->` and does not count (OV-11). Explanation in
      `docs/operations/recipes.md` (at the top). The existing check `docs:recept-rolhek` stays the same and does not know the marker:
      so in a `SKILL.md` it does not help. An app tests with `.claude/gates.app.json` if that file exists.
 
@@ -281,7 +281,7 @@ No UI. Visible text is literally in Design point 2, 3 and 6.
   role the reason `push to main is forbidden; open a PR` and no `Network form:`; `git push origin claude/foo` keeps the
   network shape message. Test: `test/hooks/role-gate-network-form.test.ts`
 - **cloud-netwerkvorm/AC-17** — No command line in a code block in `docs/**` or `.claude/skills/**` gets a refusal from
-  the role gate, except in a block directly under `<!-- terminal: eigenaar -->`. The test catches `git push -u origin HEAD`, a
+  the role gate, except in a block directly under `<!-- terminal: owner -->`. The test catches `git push -u origin HEAD`, a
   line with a `#` comment and `pnpm test:db | tail`, and skips only the marked block. Test:
   `test/rails/docs-code-block-role-gate.test.ts`
 - **cloud-netwerkvorm/AC-18** — `mcp__claude-code-remote__subscribe_pr_activity` and
@@ -433,7 +433,7 @@ No UI. Visible text is literally in Design point 2, 3 and 6.
 - **OV-10 ✅ decided** (follow-up, N-3) — Which server names fall under point 3? Owner, 26 November 2026: every server; a false
   positive costs only a question that `decideMcp` asks outside `mcpLezen` anyway.
 - **OV-11 ✅ decided** (follow-up, B-3) — How is a block for the owner exempted? Owner, 26 November 2026: no
-  preference; the main session chose the marker `<!-- terminal: eigenaar -->` above the block, because it also works in an app
+  preference; the main session chose the marker `<!-- terminal: owner -->` above the block, because it also works in an app
   without changing the template test.
 - **OV-12 ✅ decided** (follow-up, measurement (e)) — The classifier refused the DELETE (F13). Owner, 26 November 2026: allow it and
   measure again. Result: HTTP 403 from the proxy (F14).

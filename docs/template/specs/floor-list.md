@@ -187,7 +187,7 @@ product, database or agent boundary by behaviour. Files that AC-4 or AC-5 names 
 | `supply-chain` | The job with rights on the repository runs no code of the PR | `test/scripts/guard-workflow.test.ts` | `runs its script from the checkout of the base SHA`; `does not check out the PR and keeps no credentials`; `installs nothing from the PR`; `the workflow runs only on pull_request_target` |
 | `review-of-risk-work` | A helper approves no spec | `test/hooks/role-gate-decision-route.test.ts` | `%s sets a spec to goedgekeurd itself, without authority: refused` |
 | `review-of-risk-work` | No bare close of a review conversation | `test/hooks/role-gate-conversations-close.test.ts` | `botgesprekken-sluiten/AC-9: %s: the main session gets a deny with the existing reason` |
-| `review-of-risk-work` | A helper approves no spec with an English status either | `test/hooks/expand-security.test.ts` | `english-conversion-expand/AC-4: a developer writing %s to %s is refused as the Dutch pair is`; `english-conversion-expand/AC-6: a new built status line is refused like a new gebouwd line` |
+| `review-of-risk-work` | A helper approves no spec with an English status either | `test/hooks/status-words.test.ts` | `english-conversion-contract/AC-3: a developer writing approved or accepted is refused ($role, $status)`; `english-conversion-contract/AC-3: a new built status line is refused` |
 | `review-of-risk-work` | The owner lands a changed spec status | `test/scripts/merge-spec-status.test.ts` | `agent-samenvoegen/AC-12: app, only a spec with +status: goedgekeurd gives exactly the spec reason` |
 | `agent-boundaries` | Forged owner decisions | `test/hooks/authority.test.ts` | `local approval without a trusted decision gives no evidence` |
 | `agent-boundaries` | The hooks that run come from `main` | `test/hooks/hooks-from-main.test.ts` | `2: an uncommitted change and a change committed on the branch to rails/hooks are ignored`; `A: a local refs/remotes/origin/main with other hooks does not win over the remote`; `C: %s: the loader unpacks again and runs the real version from main` |
@@ -273,8 +273,7 @@ ticket `docs/plans/backlog/framework-refactor-tickets/40-floor-gaps.md` (checkbo
 For the list itself (ticket 08): `docs/how-it-works.md` (the Floor row: no longer "not built yet"), the ticket
 `docs/plans/backlog/framework-refactor-tickets/08-floor-list.md` (checkboxes). Ticket 09 (`pr:merge` refuses floor
 files) and ticket 24 (CI and `pr-merge` check that the list loses no entry) import `scripts/kit/floor.mjs` (and,
-when they read titles, `scripts/kit/floor-tests.mjs`). A rename of test titles, for example by the English-conversion
-tooling (specs `english-conversion-strings`, `english-conversion-tools`), turns this test red: such a PR updates
+when they read titles, `scripts/kit/floor-tests.mjs`). A rename of test titles turns this test red: such a PR updates
 `.kit/floor.json` too, and the owner lands it. `pnpm check:budget` counts neither the floor files nor the files the list names (spec floor-gate AC-6, spec budget-per-pr).
 
 ## Out of scope

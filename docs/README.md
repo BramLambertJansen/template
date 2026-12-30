@@ -35,7 +35,7 @@ This template is meant for building web apps with coding agents. The documentati
 | Try a new skill, or prove that a changed text solves a lesson | [Trying a skill, and proving a text fix](operations/behavior-baseline.md) |
 | Measure tokens per role or run the baseline task | [Token baseline](operations/token-baseline.md) |
 | Know what is still missing | [Open work](https://github.com/BramLambertJansen/template/issues) |
-| Follow the conversion of the repository to English, or look up a Dutch term | [English conversion](english-conversion.md), [glossary](glossary.md) |
+| Look up a Dutch term from before the English conversion | [glossary](glossary.md) |
 | Know what a template update changes | [Template changes](template-changelog.md) |
 | Know which template version a server runs | `GET /api/health` returns `version` and, with `BUILD_SHA` in the image, `build` (`src/core/shared/template-version.ts`) |
 | Create or recover an administrator, or recover a user who lost phone and codes | [Administrator runbook](operations/first-admin.md) |

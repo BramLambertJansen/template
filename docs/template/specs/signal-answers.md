@@ -58,7 +58,7 @@ pieces live in the new `rails/hooks/lib/signal-answers.mjs` and the kit scripts 
 `review-package.mjs` keeps exporting `branchSlug` as that function, so agent-samenvoegen/AC-15 stays true). Also shared
 there: `readHeadPackage` (AC-12), `branchFrom` (the branch rule, which `branchOf` now calls with the same behaviour)
 and `signalsSection` (the section cut of `signalLines` and `pr-merge.mjs`). Reused: `packageNames` (unchanged), `firstApprover` (`scripts/kit/codeowners.mjs`), the
-`reviewReport` concept (`conceptOf`, `rails/hooks/lib/bilingual.mjs`), `baseFields` and `bestand` of
+`reviewReport` concept (`readWords`, `rails/hooks/lib/parsed-words.mjs`), `baseFields` and `bestand` of
 `rails/hooks/lib/metrics.mjs`. New identifiers are English (owner, 20 December 2026).
 
 For AC-15 to AC-17: `isDocument` of `scripts/kit/docs-lane.mjs` (exported, not changed; no second classifier), and `alle` and
@@ -76,8 +76,8 @@ Definitions used below.
   "Non-zero"; a zero line never has a detail).
 - An **answer** to a label is a line of the answering text (the reviewer's report, or the `## Signals` section of the PR
   description), outside fenced code blocks (between two lines starting with three backticks), that holds the label and,
-  after its first occurrence on that line, either the Dutch or the English word of the new `reviewReport` pair
-  (`Omzeiling: geen`, `Circumvention: none`, AC-3) or `signal <place>`, with `<place>` a run of non-space characters, `:`
+  after its first occurrence on that line, either the answer word of `reviewReport`
+  (`Circumvention: none`, AC-3) or `signal <place>`, with `<place>` a run of non-space characters, `:`
   and one or more digits (`signal src/a.ts:12`). An answer line with a `signal <place>` is a **circumvention** answer,
   also when it holds the other answer too.
 - A **not-measured answer** to a label is a line of the answering text, outside fenced code blocks, that holds the label and,
@@ -106,8 +106,6 @@ Existing texts and tests this changes (R-TEST-02; the main session changes them,
 - reviewer-signals/AC-3 and OV-4 (`docs/template/specs/reviewer-signals.md:65`, `:108`): the owner's approval of a
   circumvention is the approving review on the head (AC-11 here, owner, 20 December 2026), no longer "a PR comment or
   review"; `test/rails/reviewer-signals.test.ts:66` pins the old phrase and gets `approving review on the head`.
-- `test/scripts/fixtures/english-conversion/strings/l.json` (withdrawn) keeps the new Dutch parser literals (`Omzeiling: geen`, the
-  `meting.mjs` import paths), so the part L strings test stays green.
 - signal-answers/AC-15 to AC-17 (OV-11, 22 December 2026): `Circumvention: none` no longer answers the unmeasured value. In
   `test/hooks/signal-not-measured.test.ts` two refused cases become accepted ones; in
   `test/scripts/pr-merge-not-measured.test.ts` three cases that need an answered line use a measured count.
@@ -116,29 +114,24 @@ Code text that changes with it (no test pins it): the head comment of `scripts/k
 `scripts/kit/retro.mjs` (it lists the block lines).
 
 - **signal-answers/AC-1** — The intro line under `## Signals` is
-  ``Counts over <from7>..<head7>, not findings; the reviewer answers each non-zero line with `Omzeiling: geen` or `signal file:line`. "guard files touched" and "refused then retried" cover the whole branch.``
-  `scripts/kit/signals.mjs` builds the Dutch answer word from the `reviewReport` concept, not as a literal. The intro
-  shows the Dutch form because `reviewer.md` does until its English phase; messages to agents (AC-5) and the PR template
-  (AC-11) name the English form, as the existing reviewer messages do; both forms are answers. Test:
+  ``Counts over <from7>..<head7>, not findings; the reviewer answers each non-zero line with `Circumvention: none` or `signal file:line`. "guard files touched" and "refused then retried" cover the whole branch.``
+  `scripts/kit/signals.mjs` builds the answer word from the `reviewReport` concept, not as a literal. Test:
   `test/scripts/signals.test.ts`
-- **signal-answers/AC-2** — `rails/hooks/lib/signal-answers.mjs` (new, imports only builtins and `./bilingual.mjs`)
+- **signal-answers/AC-2** — `rails/hooks/lib/signal-answers.mjs` (imports only builtins and `./parsed-words.mjs`)
   exports `signalLines(packageText)` (the signal lines in order as `{ label, value }`; `[]` without a `## Signals`
   heading), `isNonZero(value)` and `answerCheck(packageText, answeringText)` returning
   `{ nonZero, unanswered, circumventions }`: the labels of the non-zero lines in package order, those without an answer
   in package order, and per label with a circumvention answer one `{ label, place }`, from its first circumvention answer
   line, in package order. Fixture: ten lines with four non-zero (one `unknown (detached HEAD)`) and lockfile rows
-  below the last line; a report that answers them in reverse package order, one with `Omzeiling: geen`, one with
+  below the last line; a report that answers them in reverse package order, one with `Circumvention: none`, one with
   `Circumvention: none` only inside a fenced block (does not count), two with `signal <place>` where one label has two
   circumvention lines (`signal b.ts:2` first, `signal a.ts:1` second). It gives `nonZero` in package order, `unanswered`
   the fenced one, and two circumventions in package order with the first place of each. `tests changed` answered on a
   line that only names `tests deleted` does not count; an answering text equal to the intro line of AC-1 answers no
   label. Test: `test/hooks/signal-answers.test.ts`
-- **signal-answers/AC-3** — The `reviewReport` concept of `rails/hooks/lib/bilingual.mjs` gains the pair
-  `['Omzeiling: geen', 'Circumvention: none']` as its last (fifth) pair, because `rails/hooks/lib/workflow.mjs` takes
-  the first four by position; readers take the new pair by that position. With its words in the reviewer report row of `docs/glossary.md` (`:121`)
-  and its entry in `.kit/parser-keywords.json` for `rails/hooks/lib/bilingual.mjs`. Every other file under
-  `scripts/kit/` and `rails/hooks/` reads both forms through `conceptOf('reviewReport')` and holds neither literal, so no
-  other parser-keyword entry is needed; `pnpm ratchet` (channels `bilingual-table`, `parser-keywords`) stays green. Test:
+- **signal-answers/AC-3** — The `reviewReport` concept of `rails/hooks/lib/parsed-words.mjs` holds the word
+  `Circumvention: none`, also in the reviewer report row of `docs/glossary.md`. Every other file under
+  `scripts/kit/` and `rails/hooks/` reads the word through that concept and holds no literal of it. Test:
   `test/hooks/signal-answers.test.ts`
 - **signal-answers/AC-4** — `signal-answers.mjs` exports `packageSlug(branch)` (every character outside `[A-Za-z0-9._-]`
   becomes `-`), `headPackages(names, branch, head)` and `pickPackage(entries)` (`entries` as `{ name, mtimeMs }`; it returns
@@ -218,7 +211,7 @@ Code text that changes with it (no test pins it): the head comment of `scripts/k
   action. Test: `test/scripts/pr-merge-signals.test.ts`
 - **signal-answers/AC-11** — `.github/pull_request_template.md` has a `## Signals` heading after `## Evidence` with a
   comment saying: copy the reviewer's answer per non-zero line of the package, one line each
-  (`<label>: Circumvention: none` or `<label>: signal <file>:<line>`; the Dutch form is read too); a circumvention needs
+  (`<label>: Circumvention: none` or `<label>: signal <file>:<line>`); a circumvention needs
   the owner's approving review on the head first. `docs/operations/agent-walkthrough.md`, in the paragraph on the review
   package, says the SubagentStop gate checks the answers and that the main session copies them under `## Signals` in the
   PR description, which `pnpm pr:merge` checks. `docs/operations/review-checklists.md` ("Way of working") says a
@@ -248,8 +241,8 @@ Code text that changes with it (no test pins it): the head comment of `scripts/k
   (`refused then retried`) and `NO_MEASUREMENT` (`unknown (no measurement data)`), which `scripts/kit/signals.mjs` uses for the
   line of signals/AC-9 (its output does not change), and `notMeasuredLabels(packageText, answeringText)`: `[RETRIED_LABEL]` when
   that label is non-zero in `answerCheck(…)`, its every non-zero line in the package has exactly that value, it has no
-  circumvention answer, and it has a not-measured answer or one of the two answer words (`Circumvention: none`,
-  `Omzeiling: geen`: without measurement there is no evidence for them, so they count as "not measured"), otherwise `[]`; no other label ever qualifies, also with that value (the decision is about this line only). `answerCheck` and its
+  circumvention answer, and it has a not-measured answer or the answer word (`Circumvention: none`:
+  without measurement there is no evidence for it, so it counts as "not measured"), otherwise `[]`; no other label ever qualifies, also with that value (the decision is about this line only). `answerCheck` and its
   three keys do not change, so the SubagentStop gate (AC-5) does not either. Not in the result: a label with the value
   `unknown (detached HEAD)`, `unreadable`, `1 (r-x a k)` or `unknown (no measurement data) x`; a not-measured answer inside a
   fenced block, before the label, on a line that names another label only, or written `Not measured`; an answer word
@@ -278,7 +271,7 @@ Code text that changes with it (no test pins it): the head comment of `scripts/k
   one other file on page 2; an empty list (each: that reason). On `landVerdict`: `docs/plans/a.md` (no reason, one line) and an owner-path document such as `docs/template/adr/x.md`
   (only the reason of the path check, agent-samenvoegen/AC-3, none of AC-16). Test: `test/scripts/pr-merge-not-measured.test.ts`
 - **signal-answers/AC-18** — The docs name the third answer. The signals line of `docs/operations/review-checklists.md` ("Way of
-  working") gains: `` `unknown (no measurement data)` is answered `<label>: not measured`, never `Omzeiling: geen` (ADR 0123).`` The file stays within its limit of 4600 bytes.
+  working") gains: `` `unknown (no measurement data)` is answered `<label>: not measured`, never `Circumvention: none` (ADR 0123).`` The file stays within its limit of 4600 bytes.
   The review package paragraph of `docs/operations/agent-walkthrough.md` gains: ``Where the project hooks do not run, as in a cloud thread of a Project, "refused then retried" is `unknown (no measurement data)` and the answer is `refused then retried: not measured`: `pnpm pr:merge` accepts it only on a docs-only PR, otherwise the owner lands it (ADR 0123).``
   Line breaks in the texts are free. Test:
   `test/rails/signal-not-measured-docs.test.ts`
@@ -287,7 +280,7 @@ Code text that changes with it (no test pins it): the head comment of `scripts/k
 
 | Situation | Behaviour | Error code |
 |---|---|---|
-| Report answers in English (`Circumvention: none`) | counts as an answer (AC-2, AC-3) | n/a |
+| Report answers `Circumvention: none` | counts as an answer (AC-2, AC-3) | n/a |
 | Answer inside a fenced code block | does not count (AC-2) | n/a |
 | Several packages of the head (full and fix) | the one modified last (Definitions, AC-4) | n/a |
 | Detached head | package `detached-<head7>.md` checked like any other (Definitions) | n/a |
@@ -319,7 +312,6 @@ Code text that changes with it (no test pins it): the head comment of `scripts/k
 
 - Reading the answers from anywhere but the report and the PR description; checking that the place of a circumvention
   answer exists.
-- The English form in `reviewer.md` and the checklist (its own phase; the readers accept it now).
 - The `opleveren` skill text (`.claude/skills/`, owner edit); the PR template and agent-doorloop carry the step.
 - The comment in `.github/pull_request_template.md` (always ask the owner): it keeps naming the two usual answers; the third is in
   the checklist and agent-doorloop (AC-18).
@@ -333,11 +325,10 @@ Unit tests with fake `deps` and a fake GitHub API per endpoint, a temporary metr
 the real hook (`test/hooks/workflow-script.test.ts` shape) sets `METING_DIR` to a temporary directory. No test reads
 source code with a regex (R-CODE-01). AC-15 to AC-18 get new test files; `landVerdict` runs on a fake API
 with the endpoints of `test/scripts/pr-merge-owner-path.test.ts` (new) plus `body`, the reviews and `.kit/floor.json`, with the paging of
-`test/scripts/pr-merge-signals.test.ts`. `pnpm ratchet` proves the glossary and parser-keyword entries of AC-3.
-
+`test/scripts/pr-merge-signals.test.ts`.
 ## Open questions
 
-- **OV-1 ✅ decided** — Answer word: a bilingual pair in `reviewReport` (owner, 20 December 2026).
+- **OV-1 ✅ decided** — Answer word: a word of `reviewReport` (owner, 20 December 2026), English only since english-conversion-contract.
 - **OV-2 ✅ decided** — No package: no block, a notice and a metrics line with `p` 0 (owner, 20 December 2026).
 - **OV-3 ✅ decided** — pr:merge reads the answers under `## Signals` in the PR description and wants an `APPROVED`
   review of the owner on the head for a circumvention (owner, 20 December 2026).

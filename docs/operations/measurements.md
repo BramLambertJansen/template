@@ -58,14 +58,14 @@ in it: ask for `node scripts/kit/facts.mjs gates specs phase` and `scripts/docto
 messages from the owner.
 `UserPromptSubmit` counts for `eigenaarberichten`, where the first message of the session is the task and does not count.
 `promptsPerMode` only distributes those permission requests over their supplied `permission_mode`; if that is missing, the
-mode is `onbekend`. Zero prompts and an empty mode distribution prove no permission mode, nor that there were no
+mode is `unknown`. Zero prompts and an empty mode distribution prove no permission mode, nor that there were no
 owner messages. A classifier decision in auto mode is no evidence of a click by the owner.
 
-Key figures per PR: `pnpm metrics --pr-table --branch <naam>` gives a markdown table for the PR description (lead time,
+Key figures per PR: `pnpm metrics --pr-table --branch <name>` gives a markdown table for the PR description (lead time,
 review rounds, CI red, refusals as an upper bound, refusals and subagents per role); `pnpm reading-path [--ref <ref>]
 [--base <ref>]` counts the bytes of the mandatory reading path per scenario (meting-kerncijfers/AC-1 to AC-4), of
 `docs/framework.md` only the text before the first heading plus §8 with 8a, 8b (`node scripts/kit/facts.mjs chapter 8`), with
-target and warning threshold per scenario, the "let op" notices from 85 % of the limit of `AGENTS.md` and `CLAUDE.md`,
+target and warning threshold per scenario, the "note" notices from 85 % of the limit of `AGENTS.md` and `CLAUDE.md`,
 and the measurements of chapters, rulebook, specs, ADRs, rules, skills and operations docs against their target value (ADR 0065;
 never red). `pnpm metrics --trend` compares CI red and review rounds over the last ten merged PRs with
 the ten before them (`scripts/kit/metrics-trend.mjs`; leesbudget/AC-7). A red run counts for the PR in whose period, from
@@ -82,22 +82,22 @@ estimated share of the main session's cache reads (spec `context-mix`). It reads
 in `~/.claude/projects/<repo root>` (no hook, no network); the role of a subagent comes from its `meta.json`.
 The default directory follows the worktree root; for sessions started elsewhere pass the directory.
 
-When a measurement says "let op" (ADR 0070, spec `meting-stuurt`):
+When a measurement says "note" (ADR 0070, spec `meting-stuurt`):
 
 - **Against the base.** `pnpm reading-path` also measures the base, by default `git merge-base origin/main HEAD`
   (`scripts/kit/reading-path.mjs:baseOf`), with the current code on the files of the base (from git). A scenario gets
-  "let op" at 1 KB growth or more, a unit (spec, ADR, chapter, rule, skill) when it newly comes above its target value
+  "note" at 1 KB growth or more, a unit (spec, ADR, chapter, rule, skill) when it newly comes above its target value
   or grows 1 KB (5 lines) above it (`unitMessages`). Otherwise it says "equal to the base" or "was M".
-- **Real step in the trend.** "let op: <maat> rose" only at 0.5 or more and 25 % higher (`metrics-trend.mjs:realStep`).
+- **Real step in the trend.** "note: <measure> rose" only at 0.5 or more and 25 % higher (`metrics-trend.mjs:realStep`).
 - **Derived facts calls.** Per scenario, the output of the `facts.mjs` calls that the scenario files
-  prescribe counts: injections and the step "Start with the facts" (`scripts/kit/reading-path-facts.mjs`); for `nieuwe-feature` also the
+  prescribe counts: injections and the step "Start with the facts" (`scripts/kit/reading-path-facts.mjs`); for `new-feature` also the
   path rules `api.md`, `web.md` and `database.md` (`PADREGELS`). A new call in an agent file therefore counts by itself.
 - **Ceilings in `facts.mjs`.** `specs` shows open specs, `adr` the proposed and the ten newest accepted, each with a
   count line (`scripts/kit/facts-text.mjs`); `--all` shows everything.
-- **On the PR.** `ratchet` and `leespad` write to the summary of the CI job (`scripts/kit/summary.mjs`); the
-  skill `deliver` puts the "let op" lines in the PR description.
+- **On the PR.** `ratchet` and `reading-path` write to the summary of the CI job (`scripts/kit/summary.mjs`); the
+  skill `deliver` puts the "note" lines in the PR description.
 
-`weigeringen` is an upper bound: a received `PermissionDenied` counts, as does a `PreToolUse` with an ID for which no
+`refusals` is an upper bound: a received `PermissionDenied` counts, as does a `PreToolUse` with an ID for which no
 `PostToolUse` or `PostToolUseFailure` with the same ID has been registered yet. Both for the same ID count together
 once. A running, aborted or not fully registered call can therefore count as a refusal. During a
 measuring task, for example, the still running `pnpm metrics` can count; after the registered completion the counter drops.
@@ -107,7 +107,7 @@ So compare the same session and branch at the same completed measuring moment an
 comparisons during and after a call are not equal observations.
 
 Per role (spec `agents-leveren`, PR-1): `refusalsPerRole` distributes the same refusals over the role (`a`) of the
-refused event; an old metrics record without `a` counts as `onbekend`. `subagentsPerRole` counts per subagent type the completed
+refused event; an old metrics record without `a` counts as `unknown`. `subagentsPerRole` counts per subagent type the completed
 runs (`PostToolUse` or `PostToolUseFailure` of `Agent` or `Task`) and their tool calls: the sum of `tc`, which the metrics hook
 takes only from `totalToolUseCount` of the `tool_response` (`rails/hooks/lib/metrics.mjs:112`). A run without `tc` (in
 the background, an error) counts as `withoutCount`, not as zero (`scripts/kit/metrics.mjs:198`). Both appear in the

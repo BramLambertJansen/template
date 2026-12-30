@@ -1,7 +1,7 @@
 # The lesson step in the template
 
 Lesson (ADR 0059): Walk through the signal moments of this session while CI runs, before landing, also for a PR that never lands: closing question
-(the one in cleanup.md, answered here first), third CI round, owner correction (`pnpm metrics`), blocking review finding (`Leerpunt: ja`), second failed correction
+(the one in cleanup.md, answered here first), third CI round, owner correction (`pnpm metrics`), blocking review finding (`Lesson: yes`), second failed correction
 attempt; and (ADR 0081, place `Remove or simplify`) a step, check, hook or instruction that cost much without catching anything, or code that could be
 much shorter or faster with equal behaviour. Keep each as a `- signal:` line in the body file `.pr-text/<name>.md`; it goes along in the one update after green.
 - **May it be public?** A weakness that opens a running app or its data, also in template code that apps run and also when it is "at once" below: tell the
@@ -13,9 +13,9 @@ much shorter or faster with equal behaviour. Keep each as a `- signal:` line in 
   rules: "Search lessons" in `docs/operations/recipes.md`, which has every form below. No match: "no open lesson touched".
 - **Which outcome?** New: `pnpm issue:lesson create <title-file> <body-file>`, title `Lesson: <kind>: <one sentence>`, body in the form of
   `.github/ISSUE_TEMPLATE/lesson.yml` with the signal line under `### Source`; report only the issue number (#<nr>), not the text. Lesson solved in this PR: `Closes #<nr>`
-  and `## Lesson` as in the PR template (in an app `deels`); without evidence only a comment, no closing. `deels`: a comment `deels: <done>; open: <left>` with the PR, if needed
-  the body shortened to what remains. `zelfde les opnieuw`: a comment with the new reproduction, no new issue. `opgelost op main` (fixed there without
-  `Closes`): `close-resolved`; without a valid reference `deels`. A duplicate: `close-duplicate`. A solved lesson that came back: a new one, and a fix in another form than one more rule of the same kind.
+  and `## Lesson` as in the PR template (in an app `partly`); without evidence only a comment, no closing. `partly`: a comment `partly: <done>; open: <left>` with the PR, if needed
+  the body shortened to what remains. `same lesson again`: a comment with the new reproduction, no new issue. `resolved on main` (fixed there without
+  `Closes`): `close-resolved`; without a valid reference `partly`. A duplicate: `close-duplicate`. A solved lesson that came back: a new one, and a fix in another form than one more rule of the same kind.
   Not planned, outdated, reopening and other labels are for the owner. Close with the outcome per lesson, or "no lesson".
 - `no test:` or `no baseline:` in `## Lesson`: say in the PR and in the shipping message that the lesson is "not proven yet".
 - `issue:lesson` refused because the branch changes `scripts/`, `rails/` or a host file: put the text in the PR body under `## Lesson (to file)`. After

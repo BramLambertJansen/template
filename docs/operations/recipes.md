@@ -8,14 +8,14 @@ Run each command alone. No trailing pipe, redirect or `&&`, except the required 
 `pnpm ratchet` checks the card and every `SKILL.md` code block against the role gate and `permissions.deny`
 (`docs:recept-rolhek`, [agent-recepten](../template/specs/agent-recepten.md)).
 `test/rails/docs-code-block-role-gate.test.ts` checks blocks in `docs/**` and `.claude/skills/**` (cloud-netwerkvorm/AC-17).
-Place `<!-- terminal: eigenaar -->` immediately above owner-only terminal blocks in docs. This exception never
+Place `<!-- terminal: owner -->` immediately above owner-only terminal blocks in docs. This exception never
 applies to agent commands or skills.
 
 | Task | Local | Cloud |
 |---|---|---|
 | Facts about the repo | `node scripts/kit/facts.mjs <sectie>` | same |
-| New branch | Check protected paths first ([Starting new work](agent-walkthrough.md#starting-new-work)). Then `git fetch origin main && git switch --no-track -c <naam> origin/main`. Verify HEAD and status. | Verify the cloud base first (same section). Keep the platform branch unless the owner approves a new one. With approval, follow the local steps. |
-| Commit | Check staging first (see #1104 below). Run `git commit -F <bestand>` alone. | same |
+| New branch | Check protected paths first ([Starting new work](agent-walkthrough.md#starting-new-work)). Then `git fetch origin main && git switch --no-track -c <name> origin/main`. Verify HEAD and status. | Verify the cloud base first (same section). Keep the platform branch unless the owner approves a new one. With approval, follow the local steps. |
+| Commit | Check staging first (see #1104 below). Run `git commit -F <file>` alone. | same |
 | Push | `git push origin HEAD` | same |
 | Open a PR | Main session only, after the push: `pnpm pr:create <title-file> <body-file>`, or `pnpm pr:create <title-file> <body-file> <branch>` for a branch that is not checked out; `--draft` as the last word opens a draft, only when the task asks for one; prints `PR #<n> <url>`. Write the two files in `.pr-text/` in the worktree root (ignored); elsewhere they block `pr:verify` | same |
 | Open a PR when the branch changes `scripts/`, `rails/` or a host file (`pnpm pr:create` is then refused; main session only) | The owner runs the command of the refusal, see [below](#open-a-pr-when-prcreate-is-refused); prints the PR URL | MCP `mcp__github__create_pull_request` (head the working branch, base `main`); the owner confirms the prompt. Only when that tool is not in this session, also not after a tool search: `gh api -X POST "repos/{owner}/{repo}/pulls" -f head=<branch> -f base=main -F title=@<title-file> -F body=@<body-file> --jq .html_url` (for a draft add `-F draft=true`); push first, it does not check that; write the title file without a closing newline, GitHub keeps it; prints the PR URL. A prompt for it depends on the permission mode; a declined prompt is a stop |
@@ -24,7 +24,7 @@ applies to agent commands or skills.
 | Red jobs of a run | `gh api --paginate "repos/{owner}/{repo}/actions/runs/<run-id>/jobs" --jq '.jobs[] \| select(.conclusion == "failure") \| {id, name}'` | same |
 | Summary of the red jobs (main session only) | `pnpm pr:log <nr>`; prints the cause per red job | same |
 | Log of a job | Main session, developer and reviewer: `gh api "repos/{owner}/{repo}/actions/jobs/<job-id>/logs"` prints the job log; a long log is saved by the Bash tool itself, which names the file; read that around `##[error]`; no redirect (refused) and no output option (gh api has none); only when `gh` refuses its terminal escape sequences, add `--allow-escape-sequences` | same, always without that flag (`gh` 2.89 does not know it) |
-| Generated schema files after a migration ([agent-doorloop](agent-walkthrough.md#migration-in-the-cloud)) | `pnpm db:generate` | `pnpm pr:snapshot <nr>` (after a red `gate:slow (check:snapshot)`) |
+| Generated schema files after a migration ([agent-walkthrough](agent-walkthrough.md#migration-in-the-cloud)) | `pnpm db:generate` | `pnpm pr:snapshot <nr>` (after a red `gate:slow (check:snapshot)`) |
 | State and head of a PR, also whether it landed (every role); prints one object, `merged_at` is null while it has not | `gh api "repos/{owner}/{repo}/pulls/<nr>" --jq '{state, merged_at, merge_commit_sha, closed_at, draft, ref: .head.ref, sha: .head.sha}'` | same |
 | Events of a PR (every role); prints one object per event | `gh api --paginate "repos/{owner}/{repo}/issues/<nr>/events" --jq '.[] \| {event, commit_id}'` | same |
 | The diff of the branch (every role); prints the diff | `git diff origin/main...HEAD` | same |
@@ -46,16 +46,16 @@ applies to agent commands or skills.
 | Create a lesson (main session only); the lesson rows below are the same from a worktree and in an app, where they reach `template.repository` | `pnpm issue:lesson create <title-file> <body-file>`; prints `lesson #<n> <url>`. Write the files in `.pr-text/` in the worktree root; the label `lesson` is set. Title `Lesson: <kind>: <one sentence>`, body as in `.github/ISSUE_TEMPLATE/lesson.yml`; refuses a title or body that does not follow the lesson form and names what is missing | same |
 | Comment on a lesson (main session only) | `pnpm issue:lesson comment <nr> <body-file>`; prints `comment on #<n> <url>` | same |
 | Update the title and body of a lesson (main session only) | `pnpm issue:lesson update <nr> <title-file> <body-file>`; prints `lesson #<n> updated`; refuses a title or body that does not follow the lesson form and names what is missing | same |
-| Close a lesson as a duplicate (main session only) | `pnpm issue:lesson close-duplicate <nr> <nr>` (the second number is the lesson that stays); posts `duplicaat van #<nr>`; prints `lesson #<n> closed as duplicate of #<m>` | same |
-| Close a lesson as resolved (main session only) | `pnpm issue:lesson close-resolved <nr> '#<nr>'`, the second argument a merged PR (in quotes: a bare `#` starts a shell comment); instead also a 40-character SHA on `main` or `docs/template/adr/<NNNN>-<slug>.md` of an accepted ADR; posts `opgelost: <reference>` (an ADR path as ADR and its number); prints `lesson #<n> closed as completed: <reference>` | same |
-| Search lessons (every role); a word such as `merge` or a script name: see [Search for a reserved word](#search-for-a-reserved-word) | `gh api "search/issues?q=repo:<template.repository>+is:issue+is:open+label:lesson,leerpunt+<term>" --jq '[.items[] \| {number, title, user: .user.login}]'`; prints one array of `{number, title, user}` | same |
+| Close a lesson as a duplicate (main session only) | `pnpm issue:lesson close-duplicate <nr> <nr>` (the second number is the lesson that stays); posts `duplicate of #<nr>`; prints `lesson #<n> closed as duplicate of #<m>` | same |
+| Close a lesson as resolved (main session only) | `pnpm issue:lesson close-resolved <nr> '#<nr>'`, the second argument a merged PR (in quotes: a bare `#` starts a shell comment); instead also a 40-character SHA on `main` or `docs/template/adr/<NNNN>-<slug>.md` of an accepted ADR; posts `resolved: <reference>` (an ADR path as ADR and its number); prints `lesson #<n> closed as completed: <reference>` | same |
+| Search lessons (every role); a word such as `merge` or a script name: see [Search for a reserved word](#search-for-a-reserved-word) | `gh api "search/issues?q=repo:<template.repository>+is:issue+is:open+label:lesson+<term>" --jq '[.items[] \| {number, title, user: .user.login}]'`; prints one array of `{number, title, user}` | same |
 | View a lesson (every role) | `gh api "repos/<template.repository>/issues/<n>" --jq '{state, title, user: .user.login, labels: [.labels[].name], pr: (.pull_request != null)}'`; prints one object; its text: `gh api "repos/<template.repository>/issues/<n>" --jq '{user: .user.login, title, body}'` | same |
 | Search a signal name in merged PRs and open lessons (main session, developer) | `node scripts/kit/signal-search.mjs <name>`; prints a line per hit, then the count line; exit 1 or 2: not a full search | same |
 | File a lesson when `issue:lesson` is refused (the branch changes `scripts/`, `rails/` or a host file; main session only) | Put the text in the PR body under `## Lesson (to file)`; once the PR has landed, `pnpm issue:lesson create <title-file> <body-file>`; prints `lesson #<n> <url>` | same |
 | Does the remote branch still exist | `git ls-remote --heads origin <branch>` | same |
 | Delete the remote branch | `gh api -X DELETE "repos/{owner}/{repo}/git/refs/heads/<branch>"` | n/a (the GitHub proxy refuses the DELETE with 403; `delete_branch_on_merge` cleans it up at the merge, report a branch left behind to the owner) |
-| Bring `main` into the PR branch | `git fetch origin main`, then `git merge --no-commit origin/main` and then `git commit -F <bestand>` | same |
-| Bring in `main` when `main` changes a path the sandbox cannot write (`.claude/skills`, `.claude/agents`, `.claude/hooks`, settings) | `git fetch origin main`, then `node scripts/kit/sync.mjs main`, update the named paths with Edit, then `git diff --quiet -- <paden>` and then `git commit -F <bestand>`; until then no `git add -u`, `-A`, `.` or `commit -a`; untracked leftovers of a failed plain merge that equal their target in origin/main byte for byte are taken over and named, a differing one is refused | same |
+| Bring `main` into the PR branch | `git fetch origin main`, then `git merge --no-commit origin/main` and then `git commit -F <file>` | same |
+| Bring in `main` when `main` changes a path the sandbox cannot write (`.claude/skills`, `.claude/agents`, `.claude/hooks`, settings) | `git fetch origin main`, then `node scripts/kit/sync.mjs main`, update the named paths with Edit, then `git diff --quiet -- <paths>` and then `git commit -F <file>`; until then no `git add -u`, `-A`, `.` or `commit -a`; untracked leftovers of a failed plain merge that equal their target in origin/main byte for byte are taken over and named, a differing one is refused | same |
 | Move the branch forward when the step changes such a sandbox path | `git fetch origin <branch>`, then `node scripts/kit/sync.mjs follow origin/<branch>` and update the named paths with Edit | same |
 | Abort a brought-in merge | `node scripts/kit/sync.mjs back` | same |
 | New work after a merge on the same branch | n/a (locally new work starts on a new branch, see `docs/operations/agent-walkthrough.md`) | `git fetch origin main`, then `git merge --ff-only origin/main`; if that refuses (squash merge), then follow the row for bringing `main` into the PR branch; if the step touches a sandbox path, then `node scripts/kit/sync.mjs follow origin/main` |
@@ -74,7 +74,7 @@ Locally, when the branch changes `scripts/`, `rails/` or a host file. The refusa
 owner runs it in the worktree. It skips the file rules and prints the PR URL.
 For a draft the refusal ends the command with `--draft`.
 
-<!-- terminal: eigenaar -->
+<!-- terminal: owner -->
 ```sh
 gh pr create --repo <owner>/<repo> --head <branch> --base main --title "$(cat '<title-file>')" --body-file '<body-file>'
 ```
@@ -132,7 +132,7 @@ gh api "search/issues?q=repo:{owner}/{repo}+<zoekwoord>+is:issue" --jq '.items[]
 ```
 
 ```sh
-gh api "search/issues?q=repo:<template.repository>+<term>+is:issue+is:open+label:lesson,leerpunt" --jq '[.items[] | {number, title, user: .user.login}]'
+gh api "search/issues?q=repo:<template.repository>+<term>+is:issue+is:open+label:lesson" --jq '[.items[] | {number, title, user: .user.login}]'
 ```
 
 Always quote a URL with `&`. The merge state of a PR is readable with `--jq .mergeable_state` on "State and head of a PR".
@@ -165,7 +165,7 @@ For the skill `merge-conflicts`. `git fetch origin main`, `git merge --no-commit
 
 - Before the merge: does `main` change a path the sandbox cannot write (`.claude/`, last point of the next section) and is there
   a conflict too, then do not start and report it to the owner.
-- A branch whose commits carry an `Invariance:` trailer takes whole files: the point on the same lines in the next section.
+- No branch takes whole files: solve each conflict by hand. The exception for commits with an `Invariance:` trailer ended with the English conversion.
 - Lockfile: `pnpm install`. `src/web/routeTree.gen.ts`: `pnpm exec vite build` (`pnpm build` checks the types first and stops on the markers).
 - Schema files: `pnpm db:generate`. No database here and one of them is in conflict: stop and report it to the owner. None in
   conflict: after the push `pnpm pr:snapshot <nr>`.
@@ -191,34 +191,21 @@ For the skill `merge-conflicts`. `git fetch origin main`, `git merge --no-commit
 - Search saved job logs for `##[error]` with Read.
 - For each failed `pnpm ui:check` test, Playwright saves a screenshot and `trace.zip` in the runner's
   `.runner-output/test-results/` (`playwright.config.ts`). Only the owner downloads the CI artifact `runner-output-<n>`
-  and opens the trace with `pnpm exec playwright show-trace <pad>/trace.zip`.
+  and opens the trace with `pnpm exec playwright show-trace <path>/trace.zip`.
 - Use `gh api` outside the sandbox (`sandbox.excludedCommands`). Lessons run through REST too: Cloud GraphQL blocks `gh issue …`.
 - Subagents only read GitHub, via GET. Reviewers follow `rails/hooks/lib/role-gate.mjs`: in the cloud
   quote endpoints and use only `--paginate` and `--jq <filter>` (rolhek-lezen/AC-21). They read `check-runs` of a commit,
   not `pulls/<nr>/reviews`.
-- Only the final Git trailer block after a blank line counts for `Invariance:`.
 - Cloud signing (#1250, main session) can fail inside the sandbox. Use `git merge --no-commit origin/main`.
   With `MERGE_HEAD`, finish outside the sandbox even after signing fails. Start with `Merge ` or use conventional
   commits. No commit for fast-forwards or up-to-date branches.
 - For one ordinary commit on a clean tree use `git cherry-pick --no-commit <sha>` or `git revert --no-commit <sha>`.
   Stop on conflicts. After signing failure check `git status` and staged changes (#1104) before committing, never
-  replay them. Run `git commit -F <bestand>` alone. Change directory separately instead of signing with `git -C`.
-- If both branches changed the same lines, use the skill `merge-conflicts` and solve them by hand. Only on a branch whose commits
-  carry an `Invariance:` trailer (English conversion), fetch once with `git fetch origin main`. Take the conflicting files with
-  `git checkout origin/main -- <paden>` and `git commit -F <bestand>` (trailer `Invariance: none`). Without fetching
-  again, run `git merge --no-commit origin/main` (or `node scripts/kit/sync.mjs main`) and `git commit -F <bestand>`.
-  Restore your edits with Edit and `git commit -F <bestand>` (again `Invariance: none`).
-  On such a branch both merge routes require a clean merge. The tree must match `git merge-tree --write-tree` for the parents.
-  Manual resolution, even taking one side, triggers `merge commit changes files beyond its parents`
-  (english-conversion-tools AC-31, english-conversion-strings rule 5, `scripts/kit/invariance.mjs`).
-  After restoring the lines, run `pnpm check:invariance origin/main..HEAD`. For files taken whole in the commit
-  immediately before the merge, inspect each `review merge recovery` note against the old commit and hunk it names
-  (lesson #1406). Restore missing edits and rerun. The check compares added and removed text lines per file, including
-  repeated lines. A rewrite can trigger a note and an identical line elsewhere can mask a loss, so review the diff
-  even on exit 0.
+  replay them. Run `git commit -F <file>` alone. Change directory separately instead of signing with `git -C`.
+- If both branches changed the same lines, use the skill `merge-conflicts` and solve them by hand.
   `git checkout --theirs` is no substitute: it does nothing for a file that git merged without a conflict.
 - The sandbox cannot write `.claude/skills`, `.claude/agents`, `.claude/hooks`, `.claude/settings.json` and `.claude/settings.local.json`
-  (`docs/ENVIRONMENT.md`, "Grens van de sandbox"; `.claude/agents` in the cloud, lessons #789 and #895). If `main` changes something there,
+  (`docs/ENVIRONMENT.md`, "Limits of the sandbox"; `.claude/agents` in the cloud, lessons #789 and #895). If `main` changes something there,
   the merge breaks off halfway. Check that before the merge with
   `git diff --name-only HEAD...origin/main -- .claude/skills .claude/agents .claude/hooks .claude/settings.json .claude/settings.local.json`; if anything shows, do not merge but report it to the owner, and after an
-  aborted merge follow "Branch switches in a sandbox" in [agent-doorloop](agent-walkthrough.md).
+  aborted merge follow "Branch switches in a sandbox" in [agent-walkthrough](agent-walkthrough.md).

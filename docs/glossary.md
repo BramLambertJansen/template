@@ -10,12 +10,12 @@ until the template switches (issue #1349).
 
 A table may add a third column `Avoid` with rejected translations, comma-separated. The strict channel `glossary` in
 `pnpm ratchet` (`scripts/kit/glossary.mjs`) is red when the same Dutch entry (the whole first cell, ignoring case
-and backticks) has two translations, when a `token` entry of `.kit/rename-map.json` has no row here, and when a line
+and backticks) has two translations, and when a line
 added against `main` uses an avoid term outside a code span.
 
 ## Frozen terms
 
-Decided by the owner (2026-12-02; the rulebook terms from `regelboek` on: 2026-12-05, spec `docs/template/specs/english-conversion-rulebook.md`, D2; the docs terms from marker `(vervallen)` after a path on: confirmed with the merge of spec `docs/template/specs/english-conversion-docs.md`, D9; `trede` in prose: 2026-12-07; `werkmap` as current directory and `uitvoerder`: 2026-12-08; the lesson form, the PR section `## Leerpunt` with its scenario run lines and the template headings: confirmed with the merge of part Z of spec `docs/template/specs/english-conversion-strings.md`).
+Decided by the owner (2026-12-02; the rulebook terms from `regelboek` on: 2026-12-05, spec `docs/template/specs/english-conversion-rulebook.md`, D2; the docs terms from marker `(vervallen)` after a path on: confirmed with the merge of spec `docs/template/specs/english-conversion-docs.md`, D9; `trede` in prose: 2026-12-07; `werkmap` as current directory and `uitvoerder`: 2026-12-08; the lesson form, the PR section `## Leerpunt` with its scenario run lines and the template headings: confirmed with the merge of the last part of phase 6).
 
 | Dutch | English |
 |---|---|
@@ -123,8 +123,8 @@ older issues, PRs, ADRs and specs use those words. Read them as:
 
 ## Proposed terms
 
-Proposed in the phase 0 PR and in the PR of each part of `docs/template/specs/english-conversion-expand.md`; the owner
-confirms them with the merge. A term that is still open when its phase starts goes to the owner first.
+Proposed in the phase 0 PR and in the PR of each part of phase 2; the merge confirmed them. The conversion is done
+(spec `docs/template/specs/english-conversion-contract.md`): the code reads only the English column.
 
 | Dutch | English |
 |---|---|

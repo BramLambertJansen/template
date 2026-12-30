@@ -654,7 +654,7 @@ PR 4b, kit tests:
 
 | Spec and line | Becomes |
 |---|---|
-| `english-conversion-identifiers.md:46` | "registers resources in `test/security/app/resources.ts`" |
+| `english-conversion-identifiers` (deleted since) | "registers resources in `test/security/app/resources.ts`" |
 | `guard-shrink.md:237` | "such as a new resource in `test/security/app/resources.ts`"; the decision itself stays |
 | `bestandsopslag.md:24`, `:461` | `test/security/app/resources.ts` |
 | `bestandsopslag.md:410` | "`test/security/app/resources.ts` with `APP_ROUTES` `POST /files` → …"; the samples in `APP_SAMPLES` |
@@ -670,7 +670,7 @@ PR 4b, kit tests:
 | `src/shared/permissions.test.ts` | 1 | the literal table becomes kit part, own part and own roles; every outcome stays |
 | `src/core/shared/can-roles.test.ts` | 1 | the exact list of names gets `design-system:read` (`admin`) |
 | `test/rails/new-resource-oracle.test.ts` | 1, 3 | its parser reads `ownPermissions` instead of the argument (PR 1) and the oracle from the app part (PR 3) |
-| `test/scripts/fixtures/english-conversion/expand/deel-j/golden.json` | 1, 3 | the frozen hash of a generated resource, because the generator writes into the new form of `src/shared/permissions.ts`; no other generated file differs. PR 3: the hash of the plan, because its declaration names the two files of the security app part |
+| `test/scripts/fixtures/english-conversion/expand/deel-j/golden.json` (withdrawn) | 1, 3 | the frozen hash of a generated resource, because the generator writes into the new form of `src/shared/permissions.ts`; no other generated file differs. PR 3: the hash of the plan, because its declaration names the two files of the security app part |
 | `src/web/features/design-system/toolbox.test.tsx` | 1 | reads the page title in force instead of a literal |
 | `test/rails/new-resource-security.test.ts` | 3 | the printed changes name the files of the app part, in `APP_ROUTES` and `APP_RESOURCES`; `security_probes` and the probe lists are no longer in the changed file, so the assertions on them go |
 | `test/rails/new-resource-oracle.test.ts`, `new-resource-security.test.ts` | 3 | they write their own app part, so they no longer lean on the rows of the repo (AC-80); AC-35 proves the changes on the real files |

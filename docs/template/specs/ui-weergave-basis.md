@@ -2,7 +2,7 @@
 status: approved
 namespace: ui-weergave-basis
 template: mini
-scope: functionele-ui
+scope: functional-ui
 ---
 
 # Avatar, Image and StatTile

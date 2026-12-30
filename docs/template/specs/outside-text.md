@@ -105,8 +105,7 @@ For Soort choose exactly one of: <the options of the form, each in backticks, se
 
 Two readers of that line change with it:
 
-- `choiceHints` in the same file compares the whole line with `unknown value for <label>`; the Dutch form
-  `onbekende waarde bij <label>: ` keeps its prefix match (english-conversion-strings D8 K1).
+- `choiceHints` in the same file compares the whole line with `unknown value for <label>`.
 - `named` in `scripts/kit/issue-lesson.mjs:60` reads the label up to the end of the line; what it prints
   (`unknown value: <English heading>`, issue-leerpunt/AC-11) stays the same.
 

@@ -471,7 +471,7 @@ A reset token that the database cannot read:
   `queries.ts` and `email-confirm-page.tsx` in `src/core/web/account/own-account/`. Ultra: a path of `src/core/api/auth`. The rename changes no check, claim,
   mail, permission, rate limit or error code. No migration and no data step: the step comes from `requestType` in the token of Better Auth, and
   the key of a used link (`emailLinkKey`) holds no step.
-  - `docs/english-conversion.md`, "API contracts": `stap`, the path and the dev login field move from the open box to a ticked one (these criteria and
+  - `docs/english-conversion.md` (withdrawn), "API contracts": `stap`, the path and the dev login field move from the open box to a ticked one (these criteria and
     accountbeheer AC-61 to AC-63); the export names stay open.
   - Existing tests that change, names only and no assertion weaker (R-TEST-02). Path and answer: `me-sessions.test.ts` and `contracts.test.ts` in
     `src/core/shared/account/`, `email-confirm-page.test.tsx`, `src/web/account-part2.test.tsx`, `test/api/account-mail-failure.int.test.ts`,

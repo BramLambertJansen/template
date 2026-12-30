@@ -62,7 +62,7 @@ and as required checks exactly `requiredChecks` from `.claude/decisions.json` (`
 `test/scripts/github-ruleset.test.ts` keeps the ruleset equal to the CI workflows and this list equal to the ruleset payload.
 Running it again updates the existing ruleset. The script writes to GitHub with the login of the owner:
 
-<!-- terminal: eigenaar -->
+<!-- terminal: owner -->
 
 ```bash
 scripts/github-ruleset.sh BramLambertJansen/template
@@ -138,7 +138,7 @@ file belongs to the template, and a row of your own in it causes a conflict at e
   `check-docs` reports every deviation as `docs:gates-app:<…>` (`scripts/kit/check-docs.mjs`, `appViolations`).
 - The file itself is altijdVragen and besluit-pr (the floor): the main session writes it after the owner's approval, in a
   PR of its own. The role gate only reads it once it is on `main` (`rails/hooks/lib/role-gate-context.mjs`, `configuratie`).
-- Then regenerate `.github/CODEOWNERS` and commit it along (a readable list, not a boundary; `check-docs` requires it to match); `node scripts/kit/facts.mjs path <pad>` shows the level,
+- Then regenerate `.github/CODEOWNERS` and commit it along (a readable list, not a boundary; `check-docs` requires it to match); `node scripts/kit/facts.mjs path <path>` shows the level,
   with an app source as `<glob> (app)`.
 
 ```bash

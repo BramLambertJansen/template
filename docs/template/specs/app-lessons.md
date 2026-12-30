@@ -135,7 +135,7 @@ The headings, kinds and places are fixed text in `lesson-lint.mjs`, in English, 
 - a kind and a place that are exactly one from the list;
 - under `### Source` exactly one line `- signal: <name>; <place>; <evidence>`, with the name in the form of `signal-search.mjs`: 2 to 80 letters, digits, single spaces and `. _ / @ # + -`. A `:` is written as `+`: `check+kit` for `check:kit`. A name in another form gives a problem of its own, which says so.
 
-`comment` wants a text that is not empty and does not start with a word by which the kit reads a closing (`ownerComment` in `rails/hooks/lib/bilingual.mjs`, both languages).
+`comment` wants a text that is not empty and does not start with a word by which the kit reads a closing (`ownerComment` in `rails/hooks/lib/parsed-words.mjs`).
 
 **Rounds and tokens** (D30): the script that measures them does not ship, so `### Cost` says "not measured" or only what was counted by hand.
 

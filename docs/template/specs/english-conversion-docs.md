@@ -17,6 +17,9 @@ Order: no part of phase 4 is built before the R-id rename PR (plan, "R-id rename
 the R-ids in nearly every document of this phase; a part built before it would conflict with it on almost every
 file, and after it `old-rids` refuses an old id in every line a translation adds.
 
+Since phase 9 ([english-conversion-contract](english-conversion-contract.md)) this spec is a record of work that is done: the plan
+`docs/english-conversion.md`, the spec `english-conversion-expand`, the invariance check and the rename map it names are gone.
+
 Owner decisions (2026-12-06):
 
 - D1 changelog: before deel A, `changelog-behoud` (`scripts/kit/check-docs.mjs:401-426`) compared every released
@@ -263,8 +266,6 @@ n/a — no external service.
 ## Copy the shape of
 
 - `scripts/kit/check-docs.mjs` — `changelogBehoud` (:401-426), the check deel A changes; its key and message shape stay.
-- `scripts/kit/invariance-markdown.mjs` — `bucketCompare` (:72) and `structureCompare` (:131), re-exported by
-  `scripts/kit/invariance-checks.mjs:16`, the B1 and B2 comparisons deel A reuses per released section.
 - `test/rails/changelog-retention.test.ts` — temporary repositories with a merge-base, the cases deel A extends.
 - `docs/template/specs/english-conversion-rulebook.md` — parts, invariance commits, reference fixes and test changes per
   part.
@@ -281,7 +282,7 @@ n/a — no external service.
   - any other change: `docs/template-changelog.md: the released section [<version>] changed beyond a translation (<reason>); restore it and put the change in a fragment in docs/template-changelog.d/`, with `<reason>` the first line of `bucketCompare`, else of `structureCompare`, else `structure: text units: <old> -> <new>`, else `not a translation from Dutch: "<the first 60 characters of the first offending unit>"`
 - Focus order and keyboard: n/a — no UI.
 
-Check rule (deel A): for each released section `v` of the merge-base (`releaseTeksten`), the head has a section `v`;
+Check rule (deel A), withdrawn by english-conversion-contract/AC-14: a released section does not change at all any more, also not by a translation. Was: for each released section `v` of the merge-base (`releaseTeksten`), the head has a section `v`;
 its first line is byte-equal to the base's first line; and either the two sections are equal after trimming trailing
 whitespace (today's rule), or all three hold:
 
@@ -306,21 +307,20 @@ A new section is still allowed; without a merge-base or without the file on the 
 
 Deel A — `changelog-behoud` reads a translation
 
-- **english-conversion-docs/AC-1** — Given a base whose released section `[0.1.0]` holds Dutch prose with a code span, a
+- **english-conversion-docs/AC-1** — Withdrawn by ADR 0116 (the translation is done; a released section stays as it is, english-conversion-contract/AC-14). Was: Given a base whose released section `[0.1.0]` holds Dutch prose with a code span, a
   path, a version number and three list items, when the head translates only the prose and keeps the version heading,
   the code span, the path, the number and the three items, then `changelog-behoud` reports nothing; the same section
   with one changed code span, one changed number, one list item more, or a changed date in its heading is reported
   under `docs:changelog-behoud:0.1.0`, with the heading message for the date and the "changed beyond a translation"
-  message naming the first difference for the others; a vanished section gets the "is gone" message. Test:
-  `test/rails/changelog-retention.test.ts`
-- **english-conversion-docs/AC-2** — Given a released section, when the head rewrites one Dutch unit into another Dutch
+  message naming the first difference for the others; a vanished section gets the "is gone" message.
+- **english-conversion-docs/AC-2** — Withdrawn by ADR 0116 (as AC-1). Was: Given a released section, when the head rewrites one Dutch unit into another Dutch
   unit, or adds an English sentence to a unit that is already English, or rewrites an English unit, with B1 and B2
   equal, then the section is reported with `not a translation from Dutch: "<unit>"`; the existing cases of the file
   (among them "committed change in a line of section 0.1.0", a Dutch-to-Dutch edit) keep their verdict. Given a
   released section that cites an R-id in a code span next to Dutch prose, with the old form of a prefix on the base and
   its new form on the head, when the head also translates the prose and that prefix is `both` in the rename map of the
   fixture, then nothing is reported; with the prefix still `planned` the section is reported (the sample ids live in
-  the fixture, not in this spec). Test: `test/rails/changelog-retention.test.ts`
+  the fixture, not in this spec).
 
 Deel B — folder-wide assertions in English
 

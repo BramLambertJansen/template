@@ -247,7 +247,7 @@ It already holds the port and `doctor.sh` steps. In `## Reference: daily work`:
 New section `## Local accounts` directly after `## Reference: daily work`: `README.md:57-70` moved byte for byte, with the link to
 the runbook as `operations/first-admin.md`. This spec does not repeat the authenticator URI.
 
-The other removed details already have a place: the cloud steps in `docs/ENVIRONMENT.md` ("Opzetten"); the template checkbox, the
+The other removed details already have a place: the cloud steps in `docs/ENVIRONMENT.md` ("Setup"); the template checkbox, the
 history merge and updates in `docs/new-app.md` (4.2, 5.1, "Taking in a template update"); the two ADR folders in
 `docs/README.md` ("Agreements and background").
 
@@ -300,7 +300,7 @@ new app gets.
   `SEED_DEMO_WACHTWOORD` and a URI whose `secret`, decoded from base32, equals `SEED_ADMIN_TOTP_KEY` (both from
   `src/core/api/dev/seed-accounts.ts`; the addresses are those of `src/api/dev/seed-accounts.ts`). Test: `test/docs/github-front.test.ts`
 - **github-front/AC-13** — Given the README links with an anchor into `docs/app-reference.md` and `docs/ENVIRONMENT.md`, then the
-  headings `## Reference: daily work`, `## Local accounts` and `## Opzetten` exist there. Test: `test/docs/github-front.test.ts`
+  headings `## Reference: daily work`, `## Local accounts` and `## Setup` exist there. Test: `test/docs/github-front.test.ts`
 
 ## Edge cases
 
@@ -317,7 +317,7 @@ new app gets.
 - **Lesson form**: `lesson.yml` stays byte-equal. Its workflow runs only on the label `leerpunt` (`.github/workflows/lesson.yml`,
   the `if` of the job), which the new forms do not set. `scripts/kit/lesson-check.mjs:339` and `scripts/kit/issue-lesson.mjs:14`
   read `lesson.yml` by name; nothing reads every file in the folder.
-- **Language checks**: `scripts/kit/invariance-literals.mjs:75` matches the whole folder, but only to compare a translation commit.
+- **Language checks**: `scripts/kit/literal-spans.mjs` matches the whole folder, but only to find the texts for `check:language`.
   `test/docs/rulebook-english.test.ts` (withdrawn) holds `README.md`, `docs/README.md` and `docs/app-reference.md` to their list of Dutch units, not
   to their text; the list of the README is empty. All new texts are English.
 - **Starter**: `.kit/starter.json` lists none of the new files, so the starter does not get them and needs no class for them.

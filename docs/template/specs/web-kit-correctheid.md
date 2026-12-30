@@ -2,7 +2,7 @@
 status: approved
 namespace: web-kit-correctheid
 template: mini
-scope: functionele-ui
+scope: functional-ui
 ---
 
 # Correctness of the web kit: one main, errors in ConfirmDialog, kept lists

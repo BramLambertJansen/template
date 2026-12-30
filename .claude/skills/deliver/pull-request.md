@@ -17,13 +17,13 @@ None of the steps, checks and stops below is dropped, and all final checks stay.
 
 1. **Push** with `git push origin HEAD` (no `-u`: the role gate refuses that form). Being behind `main`, also when the pre-push warns about it,
    is no reason to bring it in. A conflict, a red check or a refusal that names `main`, or a migration on `main` before `pr:snapshot` is:
-   `git merge --no-commit origin/main`, then `git commit -F <bestand>` (the bare merge cannot sign in the cloud). If
+   `git merge --no-commit origin/main`, then `git commit -F <file>` (the bare merge cannot sign in the cloud). If
    `git diff --name-only HEAD...origin/main -- .claude/skills .claude/agents .claude/hooks .claude/settings.json .claude/settings.local.json` shows anything, then
-   `node scripts/kit/sync.mjs main`, update the named paths that the sandbox cannot write with Edit (owner approval), `git diff --quiet -- <paden>`
-   and only then `git commit -F <bestand>`; no `add -u`/`-A`/`.`/`commit -a` before that (`docs/operations/recipes.md`).
+   `node scripts/kit/sync.mjs main`, update the named paths that the sandbox cannot write with Edit (owner approval), `git diff --quiet -- <paths>`
+   and only then `git commit -F <file>`; no `add -u`/`-A`/`.`/`commit -a` before that (`docs/operations/recipes.md`).
 2. **Lessons, before opening the PR.** Search the open lessons the work touches ("Search lessons" on `docs/operations/recipes.md`). If the PR resolves a lesson, the description
    gets `Closes #<nr>` and the section `## Lesson` with evidence. Only in the template itself: in an app `#<nr>` points to an issue of the app, so never a
-   closing keyword there; the outcome is `deels` or a comment. A work issue gets only `Closes #<nr>`, with its evidence (step 10).
+   closing keyword there; the outcome is `partly` or a comment. A work issue gets only `Closes #<nr>`, with its evidence (step 10).
 3. **Preflight.** `pnpm pr:preflight <route> <body-file>` says who lands by path and refuses missing text (`pnpm check:brief <body-file>` included). Full with added or changed behavior is the owner's, also when it names the main session.
    On exit 1 fix the named cause. Never split one change to land part of it without the owner.
 4. **The description.**
@@ -38,13 +38,13 @@ None of the steps, checks and stops below is dropped, and all final checks stay.
      existing test. Up to here: under about 250 words, a plan card not counted.
    - Anything the PR template or a skill does not place higher goes in the fold, before its closing `</details>`: also the preflight output, the
      key-figures table, the retro and the two items below.
-   - Every "let op" line of `pnpm metrics --trend` and `pnpm reading-path`, also named in the message to the owner, who decides. "onbekend" is unknown.
-   - Small findings of the review in one list, `## Kleine bevindingen`; they do not go into the loop.
+   - Every "note" line of `pnpm metrics --trend` and `pnpm reading-path`, also named in the message to the owner, who decides.
+   - Small findings of the review in one list, `## Minor findings`; they do not go into the loop.
 5. **Open it.** When `pr:create` is refused because the branch changes `scripts/`, `rails/` or a host file, follow the step the refusal names: in the cloud
    the MCP tool, locally one terminal command for the owner. A GitHub form that is not on the card: add it as a row in this PR when it fits the topic,
    otherwise write a signal line `missing recipe`.
 6. **Lesson step, before the first wait.** Read `lessons.md` when one of these occurred: a third CI round, an owner correction, a blocking review finding with
-   `Leerpunt: ja`, a second failed attempt, a missing recipe, a step that cost much and caught nothing, code that could be much shorter or faster, a gap in a protection,
+   `Lesson: yes`, a second failed attempt, a missing recipe, a step that cost much and caught nothing, code that could be much shorter or faster, a gap in a protection,
    a risk of data loss, an app that needs a workaround or an extension point, `--take-kit`, a skill proposal, or an answer other than "nothing" to the closing question of `cleanup.md`. Keep each that may be public as a `- signal:` line in the body file, not yet in the
    PR; a signal from a later round joins it.
 7. **Wait** with one `pnpm pr:verify <nr> --watch` in the foreground, with the longest time limit the tool allows; if that runs out, run it again. Its green
@@ -62,7 +62,7 @@ None of the steps, checks and stops below is dropped, and all final checks stay.
    resolved or not (exceptions: `docs/operations/review-checklists.md`, "Way of working"). Something still unresolved: a fresh developer, one effort level
    higher, gets only the open findings, the spec with its ACs or the brief, and the branch; their fix gets such a review again. Still open then: stop and put
    one bundled decision to the owner.
-10. **Built.** `gebouwd` follows from the AC coverage; nobody writes a status line. If the PR completes a work issue, the description says
+10. **Built.** `built` follows from the AC coverage; nobody writes a status line. If the PR completes a work issue, the description says
     `Closes #<nr>` and gives the evidence. There is no separate status PR.
 11. **After green.** Put the table of `pnpm metrics --pr-table --branch <branch>` in the description. Fill `## Retro` with the output of
     `node scripts/kit/retro.mjs --branch <branch>`, not from memory, at the end of the session: the metrics are local. Replace its signal placeholder by the

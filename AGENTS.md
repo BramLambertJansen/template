@@ -30,7 +30,7 @@ If a rule conflicts with the task: stop and ask, circumvent or weaken nothing (R
 - Never `SET ROLE` or `set_config(…, false)`; `set_config`/`current_setting` only in `src/core/api/db` (R-CODE-08). No provider functions like `auth.uid()` (R-PROV-02).
 
 **Types and code**
-- No `x as T`, `any`, `@ts-ignore` or `eslint-disable`; the way out is `unsafeCast(value, reden)` (R-CODE-04).
+- No `x as T`, `any`, `@ts-ignore` or `eslint-disable`; the way out is `unsafeCast(value, reason)` (R-CODE-04).
 - Amounts in whole cents (`Cents`), time `timestamptz`/ISO string, limits only from `limits.ts` (R-CODE-07).
 - Functions ≤ 60 lines (`.ts`) or 120 (`.tsx`), max 3 parameters, depth 3 (R-CODE-02).
 
@@ -40,7 +40,7 @@ If a rule conflicts with the task: stop and ask, circumvent or weaken nothing (R
 
 **Repo and boundaries**
 - Do not edit generated files or `.env*`; `.env.example` is protected (R-REPO-03, R-SEC-05).
-- Two axes per path, `node scripts/kit/facts.mjs path <pad>` (R-REPO-03): **gate path** (`write` ≥ `gate`): the role gate enforces R-WORK-10; **owner path**: the owner merges. Functional UI on existing components in the template: brief, code, tests, user docs in one PR without a prior decision; not for auth, other core, dependencies, agent instructions, safeguards (R-WORK-18, R-EXC-04, R-WORK-03). In an app core is closed (R-ARCH-07).
+- Two axes per path, `node scripts/kit/facts.mjs path <path>` (R-REPO-03): **gate path** (`write` ≥ `gate`): the role gate enforces R-WORK-10; **owner path**: the owner merges. Functional UI on existing components in the template: brief, code, tests, user docs in one PR without a prior decision; not for auth, other core, dependencies, agent instructions, safeguards (R-WORK-18, R-EXC-04, R-WORK-03). In an app core is closed (R-ARCH-07).
 - Spec status: the architect or main session proposes, the owner merge decides (R-WORK-08). Only the owner merges, except a PR without an owner path or changed status line of a spec, not ultra or full with changed behavior, or full, only `ownSkills` (ADR 0129): the main session merges it, only via `pnpm pr:merge`, reports PR and SHA and follows the CI on `main` (R-REPO-01). No new dependency without approval (R-SEC-06).
 - Never push to `main` or use `--no-verify`; one topic per PR, conventional commits (R-REPO-05). No self-review, PR label or check status (R-WORK-17, R-ROLE-08, R-ROLE-12).
 - A command that can delete or overwrite outside its worktree and that you did not literally write yourself (corpus row, fragment, generated), or a destructive experiment: only in the cage (`node scripts/kit/cage.mjs`, `inKooi`); a worktree is no boundary, also outside the repo and in the cloud (R-TOOL-03).
@@ -52,10 +52,10 @@ If a rule conflicts with the task: stop and ask, circumvent or weaken nothing (R
 - Load the skill `intake` before the first edit of every request to build or change something, also a small fix or an unattended run; main session only (a subagent skips it). It ends with a plan card; full and ultra wait for a yes; a complete unattended assignment is that yes, on full also the user's request for a ready ticket or issue, nothing left to choose, as that skill checks it (R-WORK-02).
 - Commands for the user: explanation (terminal, worktree, outcome) in text; commands bare in one block, one per line, values filled in, no numbers or prompt characters; split only for interaction, verification or another terminal (R-WORK-21).
 - Decision missing: ask right away, no assumption (R-WORK-20), via the question prompt (concrete, bundled, no explanation); without a question tool: say so and ask separately; no confirmation for permitted work, except the yes on the plan card (R-WORK-21).
-- Behavior, API, configuration or conventions changed: the doc goes in the same PR, briefly with `bestand:regel` (R-WORK-15).
+- Behavior, API, configuration or conventions changed: the doc goes in the same PR, briefly with `file:line` (R-WORK-15).
 - New feature/page/interaction, migration or route: full a brief (main session, skill `spec`), ultra (every permission) a spec (architect), after its review build in the same PR; a separate tester only on ultra; a path of R-WORK-05: the owner approves the PR, in an app first a decision PR (R-WORK-04, R-WORK-05, R-WORK-07).
 - Route: lite (limited fix, main session builds), full, or ultra (risk work, safeguards); in doubt the higher (R-WORK-03, R-WORK-04). Follow `docs/dod.md` aware of the phase; deliver only with existing checks passing (or owner approval), report what is missing (R-WORK-22).
-- Reply in the user's language. Everything written to git or GitHub, or printed by code, is English (R-CODE-10; UI text: `APP_LANGUAGE`; parsed keywords: own phase). New point of work, rail or ADR only with a trigger, else ask the owner (R-PRIN-08). A rule demonstrably makes work worse or slower: report rule, cost, proposal; follow it until the owner decides (R-PRIN-12).
+- Reply in the user's language. Everything written to git or GitHub, or printed by code, is English (R-CODE-10; UI text: `APP_LANGUAGE`). New point of work, rail or ADR only with a trigger, else ask the owner (R-PRIN-08). A rule demonstrably makes work worse or slower: report rule, cost, proposal; follow it until the owner decides (R-PRIN-12).
 - Start with task-relevant facts (`node scripts/kit/facts.mjs gates specs phase`; `components` only for UI; `recipes` for git, gh and CI; `where <word>` for where something is in the code); the rulebook per affected chapter: `facts.mjs chapter <n>` (R-WORK-01, R-DOC-05).
 - Hooks in `.claude/` work only in Claude Code; elsewhere CI, the GitHub ruleset and the owner merge are the boundary. Claim no setting you cannot read (R-WORK-23).
 

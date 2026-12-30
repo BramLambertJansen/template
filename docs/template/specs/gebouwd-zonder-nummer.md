@@ -24,7 +24,7 @@ holes in it (lessons #1247 and #1138).
 - **Reviewer:** reads the state per spec from `feiten specs` or the AC table; checks as now whether a test that names an AC id
   also tests the behaviour (accepted risk, ADR 0104 Consequences), and holds every new AC in the form `Vervallen door ADR <nummer>`
   against that ADR.
-- **Owner:** the merge is the decision, as now. An app converts its old `gebouwd` lines whenever it wants.
+- **Owner:** the merge is the decision, as now. An app converts its old `gebouwd` lines in the update (ADR 0116).
 - **CI:** `check:docs` (via `pnpm ratchet`) in `gate:fast` checks the PR that changes the state.
 
 ## Data changes (with grants)
@@ -223,14 +223,13 @@ Texts, verbatim (`<id>` is `namespace` or otherwise the file name without `.md`)
   test file (`TEST_FILE`) that counts for it (AC-31, AC-32) names `<namespace>/AC-n` or `<specnaam>/AC-n` as a whole word; a bare `AC-n`, an
   `andere/<namespace>/AC-n` or an id in a non-test file does not count. A cross-reference `andere-spec/AC-n` in the spec is
   not an own AC. Test: `test/rails/ac-coverage.test.ts`
-- **gebouwd-zonder-nummer/AC-17** — Given a spec with status line `status: gebouwd`, `status: gebouwd # #12` or
+- **gebouwd-zonder-nummer/AC-17** — Withdrawn by ADR 0116 — no document has a status line `built` any more, so it is a word outside the list
+  (english-conversion-contract, D10). Was: Given a spec with status line `status: gebouwd`, `status: gebouwd # #12` or
   `status: gebouwd # another comment`, when `ownerStatus`, `documentInfo`, `check:docs`, `check:roadmap` and
   `feiten specs` read it, then its owner status is `goedgekeurd` and its state the derived one (AC-16), also in
   `docs/specs/`; if that line is unchanged on the merge-base, no check gives a new violation. The marker
   `(nog niet gebouwd)` on an AC that was already on the merge-base does not change the derivation: with a test built, without not.
-  Test: `test/rails/ac-coverage.test.ts`
-- **gebouwd-zonder-nummer/AC-18** — Given a merge-base on which a spec has the owner status `goedgekeurd` (also via an
-  old `gebouwd` line) and AC-n is built, when `pnpm ratchet` runs and in the worktree no test file that counts for it (AC-31, AC-32) names
+- **gebouwd-zonder-nummer/AC-18** — Given a merge-base on which a spec has the owner status `goedgekeurd` and AC-n is built, when `pnpm ratchet` runs and in the worktree no test file that counts for it (AC-31, AC-32) names
   that id any more (test gone, id gone from the test, also when another test file still holds the id in a sample string, the
   test moved to a file that `Test:` does not name, or the AC line gone from a spec that keeps existing and is not `vervallen`), then the result is red
   with the key `docs:ac:<spec>:<AC-n>` (`<spec>` the file name without `.md` in the worktree) and the text from Reuse and
@@ -240,25 +239,22 @@ Texts, verbatim (`<id>` is `namespace` or otherwise the file name without `.md`)
   renamed, still names the id, and `Test:` names the new path or the AC has no `Test:` field; the spec is renamed and its tests still name the id; the spec is deleted in the worktree; the
   spec is at `vervallen` in the worktree (OV-8); the AC was not built on the merge-base; the spec was
   `voorstel` or `vervallen` on the merge-base. Test: `test/rails/ac-coverage-base.test.ts`
-- **gebouwd-zonder-nummer/AC-19** — Given a spec whose status line in the worktree starts with `status: gebouwd` and
-  was not literally like that on the merge-base (new spec, `goedgekeurd` to `gebouwd`, `gebouwd` to `gebouwd # #5`, a
-  new `; gevalideerd: <sha>`), when `pnpm ratchet` runs, then the result is red with the key
-  `docs:<specpad>:status-gebouwd` and the text from Reuse and UX. Green: the same line unchanged (old
-  `gebouwd # #<n>`); `gebouwd` to `goedgekeurd`. Test: `test/rails/ac-coverage-base.test.ts`
+- **gebouwd-zonder-nummer/AC-19** — Given a spec whose status line in the worktree starts with `status: built` and
+  was not literally like that on the merge-base (new spec, `approved` to `built`, with or without a comment), when `pnpm ratchet` runs, then the result is red with the key
+  `docs:<specpad>:status-built` and the text from Reuse and UX. Test: `test/rails/ac-coverage-base.test.ts`
 - **gebouwd-zonder-nummer/AC-20** — Given a spec in the trusted base, when main session, architect or developer writes via
-  Edit or Write a status line that starts with `status: gebouwd` and is not literally like that in the trusted base,
-  also for a new file, then the role gate refuses with the role gate text from Reuse and UX, also if the trusted
+  Edit or Write a status line that starts with `status: built`, also for a new file, then the role gate refuses with the
+  role gate text from Reuse and UX, also if the trusted
   base has a decision for that spec or only the status line differs (the route "status from main"). Allowed for main session and architect:
-  `status: gebouwd` (with any comment) to `status: goedgekeurd` with otherwise equal content, and a change elsewhere in
-  a spec with an unchanged old `gebouwd` line according to the rules for `goedgekeurd`. The developer gets
-  `status: gebouwd` to `status: goedgekeurd` refused by `recordedStatus` with the shortened text
+  a `status: built` on the base (with any comment) to `status: approved` with otherwise equal content. The developer gets
+  that change refused by `recordedStatus` with the shortened text
   `<pad>: this status transition has no valid decision from the trusted base`, because `canRecordStatus` gives `false`
-  for it. `decideTransition` never again gives the outcome `gebouwd`.
+  for it. `decideTransition` never again gives the outcome `built`.
   Test: `test/hooks/role-gate-built-derived.test.ts`
-- **gebouwd-zonder-nummer/AC-21** — Given an AC line `- **<ns>/AC-n** (nog niet gebouwd)` that was not like that on the merge-base
+- **gebouwd-zonder-nummer/AC-21** — Given an AC line `- **<ns>/AC-n** (not yet built)` that was not like that on the merge-base
   (new AC with a marker, or a marker put on an existing AC), when `pnpm ratchet` runs, then the result is
   red with the key `docs:<specpad>:merkteken:<AC-n>` and the text from Reuse and UX. Green: the marker was already on
-  the merge-base (an app); the marker removed; `(nog niet gebouwd)` after a target path in `docs/framework.md`
+  the merge-base (an app); the marker removed; `(not yet built)` after a target path in `docs/framework.md`
   (rule 9 stays). Test: `test/rails/ac-coverage-base.test.ts`
 - **gebouwd-zonder-nummer/AC-22** — Given a `goedgekeurde` spec with at least one live AC in `named` (any test file names it, AC-31), when
   `check:docs` runs, then the dead-path check reports a non-existent repo path outside the list item of an AC that is not in
@@ -268,7 +264,7 @@ Texts, verbatim (`<id>` is `namespace` or otherwise the file name without `.md`)
   Test: `test/rails/ac-coverage.test.ts`
 - **gebouwd-zonder-nummer/AC-23** — Given a spec with a non-existent path in "Kopieer de vorm van", when `check:docs`
   runs, then `:vorm` reports it for `voorstel` and for `goedgekeurd` as long as not every live AC is in `named` (or there is
-  none), and not when every live AC is in `named` (also with an old `gebouwd` line, and also when a file outside the `Test:`
+  none), and not when every live AC is in `named` (also when a file outside the `Test:`
   fields names it) or for `vervallen`.
   Test: `test/rails/ac-coverage.test.ts`
 - **gebouwd-zonder-nummer/AC-24** — Withdrawn by ADR 0134 (the roadmap and its gate are gone; the PR closes the issue). Was: given a spec that has state `niet` or `deels` on the merge-base (or does not exist
@@ -278,8 +274,7 @@ Texts, verbatim (`<id>` is `namespace` or otherwise the file name without `.md`)
   names no roadmap id; only the status line goes from `gebouwd` to `goedgekeurd`; the spec is only renamed and was
   already `gebouwd` under its old name on the merge-base (looked up via `hernoemd`). No input gives the key
   `spec:bewijs` any more.
-- **gebouwd-zonder-nummer/AC-25** — Given specs with state `gebouwd`, `deels` and `niet` and one with an old
-  `gebouwd` line, when `node scripts/kit/facts.mjs specs` runs, then the status column shows `gebouwd`, `deels <n>/<m>`
+- **gebouwd-zonder-nummer/AC-25** — Given specs with state `gebouwd`, `deels` and `niet`, when `node scripts/kit/facts.mjs specs` runs, then the status column shows `gebouwd`, `deels <n>/<m>`
   or the owner status according to AC-16, the default list shows no spec with state `gebouwd` and the count line counts per state;
   with `--json` every spec has `{ spec, status, stand, built, living }`. The test calls the pure function `specs(reader, map)`
   with an in-memory reader (with `boom`), not the CLI. Test: `test/rails/ac-coverage.test.ts`
@@ -293,10 +288,9 @@ Texts, verbatim (`<id>` is `namespace` or otherwise the file name without `.md`)
   header comment of `scripts/kit/check-docs.mjs` names no rule 18 and no `vergeten-gebouwd`, no file in
   `docs/template/specs/` has a status line that starts with `status: gebouwd`, and no AC line there has the marker
   (`acIds(…).marked` is empty). Test: `test/rails/built-without-number.test.ts`
-- **gebouwd-zonder-nummer/AC-28** — Given the repo after the build, when a test searches for the text `status: gebouwd` in
-  `AGENTS.md`, `docs/dod.md`, `docs/operations/agent-walkthrough.md`, `.claude/agents/`, `.claude/skills/`,
-  `docs/specs/_template.md`, `docs/specs/_mini.md` and `scripts/kit/templates/spec.md.tmpl`, then it finds nothing; in
-  `docs/framework.md` it appears only in R-WORK-08, as the old form that counts as `goedgekeurd`.
+- **gebouwd-zonder-nummer/AC-28** — Given the repo after the build, when a test searches for the text `status: built` in
+  `AGENTS.md`, `docs/framework.md`, `docs/dod.md`, `docs/operations/agent-walkthrough.md`, `.claude/agents/`, `.claude/skills/`,
+  `docs/specs/_template.md`, `docs/specs/_mini.md` and `scripts/kit/templates/spec.md.tmpl`, then it finds nothing.
   Test: `test/rails/built-without-number.test.ts`
 - **gebouwd-zonder-nummer/AC-29** — Given a worktree with a merge-base with `origin/main` whose tree is not
   readable (`git ls-tree` or `git cat-file --batch` ends with an error, or `cat-file` reports an object as missing), when `pnpm ratchet`
@@ -358,9 +352,7 @@ Texts, verbatim (`<id>` is `namespace` or otherwise the file name without `.md`)
 | AC line disappears from a live spec without the withdrawn form | red if the AC was built on the merge-base (AC-18) | n/a |
 | Spec renamed | AC-18 and AC-24 compare with the old name on the merge-base (`hernoemd`); the key carries the new name | n/a |
 | `goedgekeurd` without a live AC | state `niet`, `0/0` (decision OV-9, departure from the letter of ADR 0104 point 1) | n/a |
-| App with `gebouwd # #<n>` and an AC with `(nog niet gebouwd)` | reads as `goedgekeurd`; the AC without a test makes the spec `deels`; nothing red after the template update (AC-17, AC-21) | n/a |
-| App converts its `gebouwd` lines | `gebouwd` to `goedgekeurd` is green in every check (AC-19, AC-24) and allowed in the role gate (AC-20) | n/a |
-| Old form `gebouwd # #<n>; gevalideerd: <sha>` | `check-docs` refuses it as now (`docs:<specpad>:gevalideerd`) | n/a |
+| App with an old `built` line, with or without a comment | `check-docs` is red (`unknown status`); the line becomes `approved` in the update, which the role gate allows (AC-20) | n/a |
 | Partly built spec names a path still to come, outside an AC item | dead-path message; put `(nieuw)` after it (accepted risk, ADR 0104) | n/a |
 | Spec at `voorstel` whose tests were already on the merge-base | state `niet`, no violation (AC-34); making it `goedgekeurd` is an owner status, after that the state follows (AC-16) | n/a |
 | Spec at `voorstel` built over several PRs | red in the first PR that builds an AC (AC-33); after `goedgekeurd` the next ones are green | n/a |
@@ -391,8 +383,7 @@ Texts, verbatim (`<id>` is `namespace` or otherwise the file name without `.md`)
 - Changelog fragment with a part "When updating": nothing turns red; a spec that `feiten specs` now shows as `deels` needs the test
   file that names the id directly after its own `Test:` label.
 - The `english-conversion-*` specs stay `proposed` here. The first PR that builds a further AC of one of them sets that spec to
-  `approved` (AC-33) and repairs the dead paths that rule 14 then reports; that holds for `english-conversion-identifiers` with its
-  first AC.
+  `approved` (AC-33) and repairs the dead paths that rule 14 then reports.
 
 **Conversion (one mechanical commit, ADR 0104 point 5)**
 
@@ -403,7 +394,7 @@ Texts, verbatim (`<id>` is `namespace` or otherwise the file name without `.md`)
   tests of AC-16 to AC-28 exist.
 - The conversion script is in `$TMPDIR` and is not committed; the commit message names the command. No other
   change in that commit.
-- `docs/specs/` (an app) is not converted; the template update turns nothing red there (AC-17).
+- `docs/specs/` (an app) is not converted; that update turned nothing red there (AC-17, withdrawn since).
 - Baseline: there are now no keys `docs:ac:…` in `.kit/baseline.json`, so there is nothing to move; the new
   comparisons (AC-18, AC-19, AC-21) are in the strict channel. The keys `docs:<spec>:dood-pad:<pad>` stay: every
   currently built spec has full coverage and stays checked. If rule 14 or 7 gives a new message on one of the five currently approved specs
@@ -499,7 +490,7 @@ Texts, verbatim (`<id>` is `namespace` or otherwise the file name without `.md`)
 - Every red fixture from ADR 0104 Consequences has a case: AC loses its test (AC-18), new `status: gebouwd`
   (AC-19), new marker (AC-21), dead path outside an
   AC item of a partly built spec (AC-22); green ones: withdrawn AC without a test (AC-5, AC-18), dead path in a non-built
-  AC item (AC-22), old `gebouwd # #<n>` (AC-17, AC-19).
+  AC item (AC-22).
 - Gates: `pnpm ratchet`, `pnpm check:roadmap`, `pnpm test` and `pnpm gate:fast` green; "Done when" of ADR 0104 via AC-25
   and AC-27.
 
