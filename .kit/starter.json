@@ -149,7 +149,7 @@
   ],
   "trees": [
     {
-      "path": ".claude/skills/adopt-design",
+      "path": ".claude/skills/design",
       "exclude": []
     },
     {

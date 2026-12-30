@@ -563,6 +563,7 @@ export function deriveScreenRulesOverlay(source) {
     source,
     [
       ['; the account module imports the base kit directly', ''],
+      [' (for every app: R-UI-02)', ''],
       [
         'a base component for every app through a PR in the template',
         'something every app needs: file a lesson (`.claude/skills/deliver/lessons.md`)',

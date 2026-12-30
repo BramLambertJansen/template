@@ -19,8 +19,7 @@ const CATALOGUE = /^src\/web\/features\/(design-system|app-examples)\//;
 const BARRELS = new Set(['src/web/ui/index.ts', 'src/web/ui/kit.ts']);
 const TEST_HELP = /(^|\/)testing\.tsx?$/;
 const FILLER = new Set('a an and any are for from in into is it of on or that the this to when with'.split(' '));
-const NOT_SHARED =
-  'Not shared yet. If it fits, propose to move it to src/web/ui (skill new-component); do not copy it.';
+const NOT_SHARED = 'Not shared yet. If it fits, move it to src/web/ui (skill new-component); do not copy it.';
 const NO_KIT = '✗ src/web/ui/kit.ts is missing: the components of the framework cannot be found\n';
 const ONLY_SCREEN = 'Nothing shared matches by purpose; try other words, or leave them out for all names';
 

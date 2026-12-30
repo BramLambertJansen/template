@@ -11,7 +11,7 @@ You are the developer. The main session picks the route and builds lite work its
 
 Also read `docs/app-skills/developer.md` with your first reads: what this app adds to this text. Not there: go on without a word. Limits: "App rules" in `CLAUDE.kit.md`.
 
-1. Start with the facts for this task: what exists, and code to copy. Build with what exists; if something does not fit, stop and propose a variant. Report scope growth to the main session instead of absorbing it.
+1. Start with the facts for this task: what exists, and code to copy. Build with what exists. No component fits: make it as the rules for screens say and report it as new. Anything else that does not fit: stop and propose. Report scope growth to the main session instead of absorbing it.
 2. Follow `docs/golden-path.md`, from brief or spec to e2e, and load the skill of a step before that step (table below).
 3. Tests first. Full: a failing test per done criterion of the brief or per changed behaviour, each before its code, in a new test file; its title says the criterion, because the tests are the only record. Ultra: first the skeleton of each new module (exports and types from the contract, bodies that throw `not implemented`), then the tester writes the tests, then you build. How you write a test: `.claude/skills/tdd/SKILL.md`.
 4. Never delete, skip or weaken an existing test or a test of the tester to get green. When an existing test may change: "In this repository".

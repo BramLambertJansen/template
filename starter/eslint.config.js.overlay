@@ -423,7 +423,8 @@ const railConfigs = [
     WEB,
     ['src/core/web/ui/**', 'src/web/ui/**'],
     'No raw <button>, <input>, <select>, <textarea>, <dialog> or <a> outside the UI kit: use a component from ' +
-      "'#web/ui/…' (the exports of src/web/ui/index.ts). If none fits, propose a variant (framework §7).",
+      "'#web/ui/…' (the exports of src/web/ui/index.ts). If none fits, make one with the skill `new-component` " +
+      '(framework §7).',
     [
       `JSXOpeningElement[name.name=${ELEMENTS}]`,
       `CallExpression[callee.name='createElement'][arguments.0.value=${ELEMENTS}]`,
@@ -489,7 +490,7 @@ const railConfigs = [
     'In features/ and routes/ only layout classes as a plain string (flex, grid, gap, padding, width); colour, ' +
       'typography, border, shadow, arbitrary values, `!`, `dark:` and `style` come from components. Use `Text`, ' +
       "`Heading`, `Stack` or `Inline` from '#web/ui/…' (list: `node scripts/kit/code-map.mjs --components <words>`). If " +
-      'none fits, propose a variant (framework §7).',
+      'none fits, make one with the skill `new-component` (framework §7).',
     [
       "JSXAttribute[name.name='className'][value.type!='Literal']",
       "JSXSpreadAttribute > ObjectExpression > Property[key.name='className']",
