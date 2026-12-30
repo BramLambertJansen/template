@@ -173,7 +173,7 @@ A trial of these checks on all nine, with sample answers instead of the stack, f
 
 | Where | Fault | Repair |
 |---|---|---|
-| `/account`, 320 and 375 px at 200 % | "End all other sessions" (119 and 64 px) and at 320 "Download data" stick out: the text of a button never wraps (`whitespace-nowrap`, `src/core/web/ui/button-recipe.ts:7`) | a button may wrap when it does not fit |
+| `/account`, 320 and 375 px at 200 % | "End all other sessions" (119 and 64 px) and at 320 "Download data" stick out: the text of a button never wraps (`whitespace-nowrap`, `src/core/web/ui/button-recipe.ts:7`) | a button may wrap when it does not fit. With 4 px of padding above and below, so two lines do not touch its edge; one line stays 44 px high. The measured buttons and tabs in `e2e/fixtures/app-theme-baseline.json` (app-thema/AC-1, AC-2, AC-18) get that padding and nothing else |
 | `/design-system`, 320 and 375 px at 200 % | 145 and 90 px too wide; cause not yet found | at the cause, in the page or in one component |
 
 Nothing else: no small target, no contrast fault, no cut-off text. Both look small. The builder compares the pictures before and after at normal text: a visible difference, or a repair in more than two components, goes to the owner first. The same holds for what the real data still brings up. No check is loosened to get green.

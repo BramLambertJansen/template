@@ -3,7 +3,7 @@ import { RouterProvider } from '@tanstack/react-router';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { createElement } from 'react';
-import { renderToString } from 'react-dom/server';
+import { renderToStaticMarkup } from 'react-dom/server';
 import ts from 'typescript';
 import { describe, expect, test } from 'vitest';
 
@@ -23,7 +23,7 @@ async function rendered(address: string): Promise<string> {
     history: createMemoryHistory({ initialEntries: [address] }),
   });
   await router.load();
-  return renderToString(createElement(RouterProvider<typeof router>, { router })).replaceAll(/<!--.*?-->/g, '');
+  return renderToStaticMarkup(createElement(RouterProvider<typeof router>, { router }));
 }
 
 describe('screen-check/AC-29: a route without component', () => {
