@@ -106,7 +106,7 @@ const paragraphs = () => SKILL.split(/\n{2,}/).map((part) => part.trim());
 const NO_FIX =
   'No fix before the cause is proven: first the output that proves it, then the first edit of the fix. Every changed line follows from that cause.';
 const EXCEPTION =
-  'One exception to that order: users of a running app are hurt by it now. Then first limit the harm and save the log of the host before it is gone, as `docs/operations/incidents.md` says. You propose both and change no code for it; the person who operates the app does them and keeps that log, so no personal data comes into this session or the PR. Limiting the harm is no fix: the steps below follow after it, and your closing report says whether both were done, or that you do not know.';
+  'One exception to that order: users of a running app are hurt by it now. Then first limit the harm and save the log of the host before it is gone, as `docs/operations/incidents.md` says. Propose both in a message before you look for the cause, and change no code for it; the person who operates the app does them and keeps that log, so no personal data comes into this session or the PR. Limiting the harm is no fix: the steps below follow after it, and your closing report says whether both were done, or that you do not know.';
 
 describe('debug skill: incident, slowness and credit', () => {
   test('skill-additions/AC-1: debug has the paragraph on users who are hurt now, literally, directly after the one that starts with "No fix before the cause is proven" and before step 1', () => {

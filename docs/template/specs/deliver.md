@@ -260,7 +260,7 @@ The tests on text check structure and key words; the literal blocks are compared
   "Red CI" in the repo file and the skill `debug` (lesson #1120). Test: `test/rails/deliver-skill.test.ts`
 - **deliver/AC-29** — `## Proof` has the bullet on `If it goes wrong: …; undo: …` above, literally, outside the proof block (spec [skill-additions](skill-additions.md)).
   Test: `test/rails/deliver-skill.test.ts`
-- **deliver/AC-30** — `.github/pull_request_template.md` has the same line to fill in, once, under "What and why" and directly after `Route:`.
+- **deliver/AC-30** — `.github/pull_request_template.md` has the same line to fill in, once, under "What and why" and directly after `Route:`; the body list in the `pull-request.md` of an app names it.
   Test: `test/rails/deliver-skill.test.ts`
 
 ## Edge cases

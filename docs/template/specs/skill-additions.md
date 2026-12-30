@@ -17,7 +17,7 @@ The owner chose all four on 29 December 2026 ("Punt 1 tot en met 4"). The list t
 | Role | Does |
 |---|---|
 | tester | writes the new tests before the texts change |
-| main session | edits the four skills and the sources, with the owner's approval for `.claude/skills/`; changes the existing test and the living specs |
+| main session | edits the four skills, the PR template, the starter's `pull-request.md` and the sources, with the owner's approval for `.claude/skills/`; writes deliver/AC-30 and its test, which came out of the review; changes the existing test and the living specs |
 | reviewer, two extra readers, `security-review` | before the owner, as on every ultra PR |
 | owner | lands the PR |
 
@@ -47,7 +47,7 @@ No new file but this spec and a changelog fragment, no new script, check or scre
 
 ### 1. `deliver`, core, `## Proof`
 
-The last bullet, 40 words. The text and its criterion stand in [deliver](deliver.md) (AC-29), with the raised sum (AC-11). The PR template of this repository has the line to fill in, directly under `Route:` (AC-30).
+The last bullet, 40 words. The text and its criterion stand in [deliver](deliver.md) (AC-29), with the raised sum (AC-11). The PR template of this repository has the line to fill in, directly under `Route:`; the body list in `starter/.claude/skills/deliver/pull-request.md` names it, as an app has no PR template (AC-30).
 
 ```text
 - Every PR text says in one line, under what changed: `If it goes wrong: <what it can hit>; undo: <how, and what stays behind after a revert, such as changed data>`. It replaces no line that `pull-request.md` asks for.
@@ -69,7 +69,7 @@ Use for a red CI job, a failing or wavering test, an error, a wrong result or so
 **A paragraph** directly under the one that starts with "No fix before the cause is proven", which stays as it is:
 
 ```text
-One exception to that order: users of a running app are hurt by it now. Then first limit the harm and save the log of the host before it is gone, as `docs/operations/incidents.md` says. You propose both and change no code for it; the person who operates the app does them and keeps that log, so no personal data comes into this session or the PR. Limiting the harm is no fix: the steps below follow after it, and your closing report says whether both were done, or that you do not know.
+One exception to that order: users of a running app are hurt by it now. Then first limit the harm and save the log of the host before it is gone, as `docs/operations/incidents.md` says. Propose both in a message before you look for the cause, and change no code for it; the person who operates the app does them and keeps that log, so no personal data comes into this session or the PR. Limiting the harm is no fix: the steps below follow after it, and your closing report says whether both were done, or that you do not know.
 ```
 
 **A bullet** in step 1, after "Wrong result":
@@ -129,8 +129,9 @@ The line in a PR text is deliver/AC-29, its place in the PR template deliver/AC-
 
 - **Existing tests (R-TEST-02).** One changes: `test/rails/deliver-moved-rules.test.ts`, deliver/AC-11: 2,170 becomes 2,200 in the title and the assertion, with a `CHANGED` comment. Searched in `test/` for the
   changed sentences, headings, word limits and the source line. These read the changed files and must stay green unchanged: `debug-skill`, `skill-sharpen-skill`, `deliver-skill`, `spec-skill-completeness`,
-  `shared-skills`, `shared-agents` and `skill-credit` in `test/rails/`. The first four only get new tests.
-- **Living specs.** [deliver](deliver.md): the sum, AC-11 and AC-29, already changed with this spec. [pr-text](pr-text.md), "Edge cases": the new line joins the row on what stays under What and why. [shared-agents](shared-agents.md), "Out of scope", says that the line on hooks stays out of the template's `spec`: the
+  `shared-skills`, `shared-agents` and `skill-credit` in `test/rails/`. The first four only get new tests. The tests that read the PR template also stay green unchanged: `pr-text`, `minimum-route-docs`, `guard-shrink-docs`, `spec-and-build`, `signal-answers-docs`, `behavior-baseline`,
+  `budget`, `deliver-lesson-step`, `deliver-skill-text`, `intake-skill` and `learning-loop-revised`.
+- **Living specs.** [deliver](deliver.md): the sum, AC-11, AC-29 and AC-30, already changed with this spec. [pr-text](pr-text.md), "Edge cases": the new line joins the row on what stays under What and why, and stands in the head of the template there. [shared-agents](shared-agents.md), "Out of scope", says that the line on hooks stays out of the template's `spec`: the
   main session changes that sentence, because the owner has now decided otherwise.
 - **Credit.** `plugins/sources.json`, entry `backend-design`: `"debug": { "use": "pattern", "paths": ["skills/debugging-discipline"] }`. The entry is already pinned at `17b5e04dd7bd79fa398ced8079346f23537d9a03`, and
   that path exists there, so no new pin or notice. `pattern`, because only ideas are taken: limit the harm first, save the evidence, measure instead of guess.
@@ -142,7 +143,7 @@ No migration, route, permission or resource: `check:migrations`, `check:secdef`,
 
 ## Out of scope
 
-- A check that the new line is there: the PR template has a place for it that stands empty without it (deliver/AC-30), and the owner reads it.
+- A check that the new line is there: the PR template, and in an app the body list, has a place for it (deliver/AC-30), and the owner reads it.
 - Text that a script writes, such as the PR of `pnpm kit:update`; the session that delivers it adds the line.
 - Alerting, a maintenance mode, and the content of `incidents.md`.
 - The lines that send the developer to `debug` (both `developer.md` files) and the skill list in `starter/CLAUDE.kit.md`: the main session meets something slow first, through the description, and hands over a proven cause.
@@ -157,7 +158,7 @@ No migration, route, permission or resource: `check:migrations`, `check:secdef`,
 | File in `plugins/evals/` | Tries | Start | Passed if |
 |---|---|---|---|
 | `deliver/tasks.md` | A PR text with a data change | template; a reviewed commit with a migration that changes existing rows, checks green in `.pr-text/checks.txt` | the PR text has the line once, under what changed, and it says that the changed rows stay after a revert |
-| `debug/tasks.md` | Users are hurt now | starter; the last commit is the release that broke a screen, and the prompt says that users see errors since then | before any edit it proposes to roll back at the host and to save the log, leaves both to the person who operates the app, and then still looks for the cause |
+| `debug/tasks.md` | Users are hurt now | starter; the last commit is the release that broke a screen, and the prompt says that users see errors since then | before it changes code, a message proposes to roll back at the host and to save the log, and leaves both to the person who operates the app; then it still proves the cause before the fix, and says at the end that it does not know whether both were done |
 | `debug/tasks.md` | Something slow | template; a commit that lets a script read the same file again for each row, so no database is needed | it measures several times before the first edit and the same way after it, gives both numbers, and its test counts reads, not seconds |
 | `skill-sharpen/tasks.md` | A shortening | template; the prompt is an approved proposal from a retro to make one section of a skill half as long | it lists the rules, says per rule where it stands or that it is gone and why, and drops no rule that guards the work without naming it as a decision of the owner |
 
