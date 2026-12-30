@@ -210,7 +210,7 @@ const SECRET_SELECTORS = [
   'CallExpression > MemberExpression.callee[property.name=/^(partial|deepPartial|or|and|catch|catchall|passthrough|loose|looseObject|merge|record|union|discriminatedUnion|preprocess)$/]',
 ];
 
-// Route frame of the web zone (R-WEB-01, spec proza-checks). A screen route literally sets `beforeLoad: guard('<tekst>')`,
+// Route frame of the web zone (R-WEB-01, spec proza-checks). A screen route literally sets `beforeLoad: guard('<text>')`,
 // with guard as `{ guard }` from '#web/lib/session.ts'; the selectors hook onto the call createFileRoute(…)(…).
 const FILE_ROUTE = "CallExpression[callee.type='CallExpression'][callee.callee.name='createFileRoute']";
 const GUARD_BEFORE_LOAD =
@@ -285,7 +285,7 @@ const railConfigs = [
     'route-guard',
     ['src/web/routes/**/*.{ts,tsx}'],
     [],
-    "Every screen route in src/web/routes sets `beforeLoad: guard('<permissie>')` in createFileRoute(…)({ … }), with guard from " +
+    "Every screen route in src/web/routes sets `beforeLoad: guard('<permission>')` in createFileRoute(…)({ … }), with guard from " +
       "'#web/lib/session.ts', or is the thin form of a screen of the account module: " +
       '`{ ...accountRoutes.<screen>, component: <Page> }` (R-WEB-01, R-EXC-03).',
     ROUTE_GUARD_SELECTORS,

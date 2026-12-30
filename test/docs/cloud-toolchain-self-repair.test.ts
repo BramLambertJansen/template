@@ -15,17 +15,17 @@ function section(text: string, heading: string): string {
   return part.split(/^## /m)[0] ?? '';
 }
 
-/** The heading (###) or list item (- **...**) in Problemen that covers `✗ toolchain ontbreekt` in the cloud, with its text. */
+/** The heading (###) or list item (- **...**) in Problems that covers `✗ toolchain ontbreekt` in the cloud, with its text. */
 function cloudProblem(problems: string): string {
   const headings = problems.split(/^(?=### )/m).filter((part) => part.startsWith('### '));
   const heading = headings.find((part) => /^### .*✗ toolchain missing/.test(part) && /cloud/i.test(part.split('\n')[0] ?? ''));
-  if (heading === undefined) throw new Error('Problemen has no heading (###) for `✗ toolchain missing` in the cloud');
+  if (heading === undefined) throw new Error('Problems has no heading (###) for `✗ toolchain missing` in the cloud');
   return heading;
 }
 
 describe('cloud-toolchain-zelfherstel/AC-12 docs', () => {
-  test('cloud-toolchain-zelfherstel/AC-12 Opzetten: the cache does not expire on a pin-bump, the startup hook repairs when the input equals main', () => {
-    const setUp = section(environment, 'Opzetten');
+  test('cloud-toolchain-zelfherstel/AC-12 Setup: the cache does not expire on a pin-bump, the startup hook repairs when the input equals main', () => {
+    const setUp = section(environment, 'Setup');
 
     expect(setUp).toMatch(/pin-bump/);
     // CHANGED (english-conversion-docs/AC-23): ENVIRONMENT.md is English; the Dutch phrases became English key words
@@ -36,8 +36,8 @@ describe('cloud-toolchain-zelfherstel/AC-12 docs', () => {
     expect(setUp).toMatch(/equal to `?main`?/);
   });
 
-  test('cloud-toolchain-zelfherstel/AC-12 Problemen: a heading for ✗ toolchain missing in the cloud with cause, hook lines and repair', () => {
-    const text = cloudProblem(section(environment, 'Problemen'));
+  test('cloud-toolchain-zelfherstel/AC-12 Problems: a heading for ✗ toolchain missing in the cloud with cause, hook lines and repair', () => {
+    const text = cloudProblem(section(environment, 'Problems'));
 
     // CHANGED (english-conversion-docs/AC-23): ENVIRONMENT.md is English; the cause reads as English key words
     expect(text).toMatch(/environment cache from before a pin-bump/);

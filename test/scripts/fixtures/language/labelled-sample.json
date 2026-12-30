@@ -1,0 +1,1405 @@
+{
+  "commit": "b518d10",
+  "units": [
+    {
+      "id": "sample-001",
+      "source": "docs/template/specs/english-conversion-tools.md:270",
+      "kind": "prose",
+      "text": "entry of the map, exits 1 with `<sha> <file> paths: not a pure mapped rename`; an `Invariance: paths` commit that is a",
+      "dutch": false
+    },
+    {
+      "id": "sample-002",
+      "source": "docs/template/specs/english-conversion-tools.md:296",
+      "kind": "prose",
+      "text": "frozen term; the same word in an unchanged line, in `docs/glossary.md` or in a code span is not reported. Toets:",
+      "dutch": false
+    },
+    {
+      "id": "sample-003",
+      "source": "docs/english-conversion.md:87",
+      "kind": "prose",
+      "text": "Dutch UI language set, and what must never change: committed migrations and merged changelog fragments. D3 the detector has its own test corpus. D4 a reading round per directory.",
+      "dutch": false
+    },
+    {
+      "id": "sample-004",
+      "source": "docs/template/specs/english-conversion-tools.md:241",
+      "kind": "prose",
+      "text": "literal, JSX text, a regex containing `//`, or removes a directive comment (`@ts-expect-error`, `eslint-disable`,",
+      "dutch": false
+    },
+    {
+      "id": "sample-005",
+      "source": "docs/template/specs/cloud-netwerkvorm.md:14",
+      "kind": "prose",
+      "text": "Aanleiding en gemeten feiten",
+      "dutch": true
+    },
+    {
+      "id": "sample-006",
+      "source": "src/core/web/ui/confirm-dialog.test.tsx:52",
+      "kind": "string",
+      "text": "destructief is standaard rood; destructive={false} is primair",
+      "dutch": true
+    },
+    {
+      "id": "sample-007",
+      "source": "docs/template/specs/english-conversion-tools.md:53",
+      "kind": "prose",
+      "text": "matches them (AC-18, AC-28). It does not change how the detector reads the file. Deel F may merge before the shadow",
+      "dutch": false
+    },
+    {
+      "id": "sample-008",
+      "source": "docs/template/adr/0044-tests-buiten-de-sandbox.md:39",
+      "kind": "prose",
+      "text": "**Gewijzigde hostcode in de wegwerp-CI** (was 0027 punt 6). De hoofdsessie wacht met `pnpm pr:verify`, leest de werkelijke",
+      "dutch": true
+    },
+    {
+      "id": "sample-009",
+      "source": "docs/template/specs/agents-leveren.md:363",
+      "kind": "prose",
+      "text": "R-REPO-05 eist één onderwerp per PR, en de roadmap zegt \"elk punt een eigen PR\".",
+      "dutch": true
+    },
+    {
+      "id": "sample-010",
+      "source": "docs/template/specs/english-conversion-tools.md:18",
+      "kind": "prose",
+      "text": "The spec is split into six parts. Each part is one PR, owner-merged. The deel A PR carries this spec: the spec lands in",
+      "dutch": false
+    },
+    {
+      "id": "sample-011",
+      "source": "src/core/api/env-credentials.test.ts:22",
+      "kind": "comment",
+      "text": "Geeft de gegooide fout terug; faalt de test als readEnv niet gooit.",
+      "dutch": true
+    },
+    {
+      "id": "sample-012",
+      "source": "docs/template/specs/proza-checks.md:56",
+      "kind": "prose",
+      "text": "`function guard() {}`), `import { guard } from '#web/lib/other.ts'`, `import { guard } from '../../lib/session.ts'` of",
+      "dutch": false
+    },
+    {
+      "id": "sample-013",
+      "source": "src/core/web/ui/text-link.test.tsx:98",
+      "kind": "comment",
+      "text": "Negatieve tabel in de vorm van expectNegativeTable (leerpunt #401): eerst bewijzen dat de basis waar is, dan per rij",
+      "dutch": true
+    },
+    {
+      "id": "sample-014",
+      "source": "docs/template/specs/leerlus-bewijs.md:242",
+      "kind": "prose",
+      "text": "ontbrekende, lege of ongeldige lijst, plus rijen voor de vormregel van `check-docs` (geldige lijst groen; geen lijst,",
+      "dutch": true
+    },
+    {
+      "id": "sample-015",
+      "source": "docs/template/specs/zonder-prompt.md:39",
+      "kind": "prose",
+      "text": "**Claim:** elke treffer van \"zonder prompt\" als hele woorden (hoofdletterongevoelig, niet \"zonder prompttekens\"), buiten",
+      "dutch": true
+    },
+    {
+      "id": "sample-016",
+      "source": "docs/template/specs/english-conversion-tools.md:121",
+      "kind": "prose",
+      "text": "for `identifier`, the same `scope`; the same `old` in two kinds or two scopes is two names. Phase 1 fills only the `rid-prefix` entries WERK→WORK, PRINC→PRIN, LAAG→LAYER, ROL→ROLE, UIT→EXC,",
+      "dutch": false
+    },
+    {
+      "id": "sample-017",
+      "source": "docs/template/specs/english-conversion-tools.md:22",
+      "kind": "prose",
+      "text": "Toets of its own ACs when it adds the test file (`scripts/kit/ac-toets.mjs`). Every AC has exactly one Toets path, in",
+      "dutch": false
+    },
+    {
+      "id": "sample-018",
+      "source": "docs/template/specs/rate-limit.md:149",
+      "kind": "prose",
+      "text": "**OV-5** — Ook per IP tellen voor ingelogde routes? Aanbeveling: nee; met een actor is de gebruiker de betere sleutel, en achter een NAT delen veel",
+      "dutch": true
+    },
+    {
+      "id": "sample-019",
+      "source": "docs/english-conversion.md:43",
+      "kind": "prose",
+      "text": "runnerchecks` (`rails/hooks/lib/werkstraat.mjs`, mirror in `.claude/hooks/`), and the other report headings that",
+      "dutch": false
+    },
+    {
+      "id": "sample-020",
+      "source": "docs/template/specs/cloud-toolchain-zelfherstel.md:229",
+      "kind": "prose",
+      "text": "en een niet-intacte doelmap staat daarna onder een naam die op `OPRUIMBAAR` past (`<tree-oid>.tmp-<pid>-<tijd>`), naast",
+      "dutch": true
+    },
+    {
+      "id": "sample-021",
+      "source": "docs/template/specs/achtergrondtaken.md:417",
+      "kind": "prose",
+      "text": "**Deel A:** `db/tests/invarianten.sql` (nieuwe invariant; audit-allowlists voor policies `:139`/`:142`, grants `:151`–`:152` met",
+      "dutch": true
+    },
+    {
+      "id": "sample-022",
+      "source": "docs/template/adr/0056-functionele-ui-in-een-pr.md:11",
+      "kind": "prose",
+      "text": "Wijzigt [0046](0046-werkstraat-en-beslisroute.md) punt 8–9 en 12–15 voor functionele UI-wijzigingen in de template.",
+      "dutch": true
+    },
+    {
+      "id": "sample-023",
+      "source": "docs/english-conversion.md:37",
+      "kind": "prose",
+      "text": "`Criterium:` and the run lines; the place values, `Onderbouwing` and the owner comment `achterhaald:`",
+      "dutch": false
+    },
+    {
+      "id": "sample-024",
+      "source": "docs/template/specs/english-conversion-tools.md:232",
+      "kind": "prose",
+      "text": "`scripts/kit/schaduw.mjs`) and a head that adds Dutch lines, when the shadow runner `check-language` runs, then it",
+      "dutch": false
+    },
+    {
+      "id": "sample-025",
+      "source": "docs/template/specs/koppeling-agentlaag.md:46",
+      "kind": "prose",
+      "text": "bevroren `hosts`): een latere wijziging van het invoerobject of van `defs` verandert register, `defs` en `client` niet.",
+      "dutch": true
+    },
+    {
+      "id": "sample-026",
+      "source": "docs/template/specs/koppelingsregister.md:72",
+      "kind": "prose",
+      "text": "anders `OutboundUsageError`), en geeft een `SwitchReading` (naam, stand, `performance.now()`). Een lezing is",
+      "dutch": true
+    },
+    {
+      "id": "sample-027",
+      "source": "docs/template/specs/english-conversion-tools.md:222",
+      "kind": "prose",
+      "text": "entry, with no entry read from configuration. Toets: `test/scripts/check-language.test.ts` (nieuw)",
+      "dutch": false
+    },
+    {
+      "id": "sample-028",
+      "source": "docs/template/adr/0116-english-as-repository-language.md:44",
+      "kind": "prose",
+      "text": "and tested; existing Dutch texts move to the Dutch language set. No language switcher for end users, no i18n library",
+      "dutch": false
+    },
+    {
+      "id": "sample-029",
+      "source": "scripts/kit/meting-schaduw.mjs:4",
+      "kind": "comment",
+      "text": "deze regels over. Getest in test/rails/meting-schaduw.test.ts.",
+      "dutch": true
+    },
+    {
+      "id": "sample-030",
+      "source": "docs/template/specs/agent-recepten.md:109",
+      "kind": "prose",
+      "text": "codeblok tussen hekken, getrimd, met `\\|` vervangen door `|`, die begint",
+      "dutch": true
+    },
+    {
+      "id": "sample-031",
+      "source": "docs/template/specs/rolhek-leerpunten-bundel.md:222",
+      "kind": "prose",
+      "text": "**sample/AC-8**",
+      "dutch": false
+    },
+    {
+      "id": "sample-032",
+      "source": "docs/template/specs/english-conversion-tools.md:46",
+      "kind": "prose",
+      "text": "AC-24, AC-25). Hard form after the shadow (owner, 2026-12-03): a merge-base comparison per directory like",
+      "dutch": false
+    },
+    {
+      "id": "sample-033",
+      "source": "docs/operations/agent-doorloop.md:260",
+      "kind": "prose",
+      "text": "De gerichte feedback kijkt naar nog gewijzigde bestanden; voer vóór review ook toepasselijke controles op de",
+      "dutch": true
+    },
+    {
+      "id": "sample-034",
+      "source": "docs/english-conversion.md:12",
+      "kind": "prose",
+      "text": "Content, identifiers and file names never in the same commit (P2). Renames with `git mv` at ≥ 90 % similarity.",
+      "dutch": false
+    },
+    {
+      "id": "sample-035",
+      "source": "scripts/kit/check-secdef.mjs:62",
+      "kind": "string",
+      "text": "all and any array as atomic between by case cast check coalesce conflict cube default distinct do else elsif except ",
+      "dutch": false
+    },
+    {
+      "id": "sample-036",
+      "source": "docs/template/specs/english-conversion-tools.md:10",
+      "kind": "prose",
+      "text": "Build the checks that phase 2 to 9 of the English conversion (ADR 0116, plan `docs/english-conversion.md`) lean on, so",
+      "dutch": false
+    },
+    {
+      "id": "sample-037",
+      "source": "src/web/features/design-system/example-targets.ts:120",
+      "kind": "string",
+      "text": "Knopvarianten; busy staat eronder.",
+      "dutch": true
+    },
+    {
+      "id": "sample-038",
+      "source": "docs/template/specs/ci-bewijs.md:97",
+      "kind": "prose",
+      "text": "`Runnerbewijs: pnpm test:db groen op abcdef1` bevat, dan `{}`. Met een andere sha, een sha van 6 tekens, of een",
+      "dutch": true
+    },
+    {
+      "id": "sample-039",
+      "source": "docs/template/specs/english-conversion-tools.md:349",
+      "kind": "prose",
+      "text": "`.kit/schaduw.json`: one row (deel B). While in shadow the rulebook does not name the check (R-PRINC-10).",
+      "dutch": false
+    },
+    {
+      "id": "sample-040",
+      "source": "src/web/features/files/queries.ts:22",
+      "kind": "comment",
+      "text": "Eén mutatie, één bezig-staat: starten, het bestand naar de signed URL, afronden. Ook na een fout de werkelijke lijst (een",
+      "dutch": true
+    },
+    {
+      "id": "sample-041",
+      "source": "docs/template/specs/rolhek-leerpunten-bundel.md:241",
+      "kind": "prose",
+      "text": "**sample/AC-10**",
+      "dutch": false
+    },
+    {
+      "id": "sample-042",
+      "source": "docs/template/specs/english-conversion-tools.md:369",
+      "kind": "prose",
+      "text": "files fail closed under a kind with a content check.",
+      "dutch": false
+    },
+    {
+      "id": "sample-043",
+      "source": "docs/template/specs/pnpm-sandbox-installatie.md:46",
+      "kind": "prose",
+      "text": "de toolchain-binds, dan de bind van de werkmap, en als laatste alle `--remount-ro <map>` (geneste mappen zoals `/run` en",
+      "dutch": true
+    },
+    {
+      "id": "sample-044",
+      "source": "src/core/api/mail/layout.ts:67",
+      "kind": "string",
+      "text": "<a href=\"${href}\" style=\"color:#1f2933;word-break:break-all;\">${href}</a></p>",
+      "dutch": false
+    },
+    {
+      "id": "sample-045",
+      "source": "docs/template/specs/cloud-netwerkvorm.md:296",
+      "kind": "prose",
+      "text": "de startmelding en de docs noemen `-F` als de vorm.",
+      "dutch": true
+    },
+    {
+      "id": "sample-046",
+      "source": "src/core/api/outbound/config.test.ts:18",
+      "kind": "string",
+      "text": "sample/AC-8: opstartfouten geven een OutboundConfigError",
+      "dutch": true
+    },
+    {
+      "id": "sample-047",
+      "source": "docs/english-conversion.md:33",
+      "kind": "prose",
+      "text": "README lines `# App-template`, `Fundering…` and `## Nieuwe app starten` (`scripts/kit/app-init.mjs`); the heading",
+      "dutch": false
+    },
+    {
+      "id": "sample-048",
+      "source": "docs/template/specs/dependency-achterstand.md:82",
+      "kind": "prose",
+      "text": "elementen (meer dan 10 pagina's, zoals `alleComments` in `scripts/kit/leerpunt-check.mjs`), wanneer de check",
+      "dutch": true
+    },
+    {
+      "id": "sample-049",
+      "source": "docs/template/specs/back-up-en-herstel.md:294",
+      "kind": "prose",
+      "text": "Een knop in de app die iets start, wijzigt of terugzet.",
+      "dutch": true
+    },
+    {
+      "id": "sample-050",
+      "source": "docs/template/specs/beheeroverzichten.md:209",
+      "kind": "prose",
+      "text": "**Lijstinvoer** via `defineListSearch` (spec [lijstpagina](lijstpagina.md)), sorteringen `nieuwste` (standaard) en `oudste`, sleutel",
+      "dutch": true
+    },
+    {
+      "id": "sample-051",
+      "source": "docs/english-conversion.md:28",
+      "kind": "prose",
+      "text": "`(vervallen)` after a path (`scripts/kit/check-docs.mjs`, `scripts/kit/ac-toets.mjs`); the AC withdrawal form",
+      "dutch": false
+    },
+    {
+      "id": "sample-052",
+      "source": "docs/template/specs/vervallen-documenten-weg.md:245",
+      "kind": "prose",
+      "text": "en `test/rails/archief-spec-links.test.ts:37` filtern al (Werking). Aanbeveling: de bouw draait `pnpm test:unit`, filtert",
+      "dutch": true
+    },
+    {
+      "id": "sample-053",
+      "source": "src/core/shared/can-roles.test.ts:139",
+      "kind": "string",
+      "text": "sample/AC-2: een app kan app.use niet herdefiniëren, ook niet met een register",
+      "dutch": true
+    },
+    {
+      "id": "sample-054",
+      "source": "docs/template/specs/meting-kerncijfers.md:12",
+      "kind": "prose",
+      "text": "De nulmeting van het leespad gebeurt met `pnpm leespad --ref <sha>` (vóór #385: nieuwe feature 124232 B, lichte fix 14163 B, review 100352 B); het doel (nieuwe feature ≤ 25 KB) is geen acceptatiecriterium van deze spec.",
+      "dutch": true
+    },
+    {
+      "id": "sample-055",
+      "source": "docs/template/adr/0116-english-as-repository-language.md:17",
+      "kind": "prose",
+      "text": "tracked files, of which about 48k lines in about 1,830 files carry Dutch marker words and about 360 file names are Dutch",
+      "dutch": false
+    },
+    {
+      "id": "sample-056",
+      "source": "scripts/kit/geheugen.mjs:58",
+      "kind": "comment",
+      "text": "Het aantal Vitest-workers: hooguit vier, bij een beperkte planning hooguit twee, bij krap geheugen én hoge last één,",
+      "dutch": true
+    },
+    {
+      "id": "sample-057",
+      "source": "docs/template/adr/0116-english-as-repository-language.md:99",
+      "kind": "prose",
+      "text": "machine; P4 one frozen glossary; P6 no history rewrite (P5 was dropped; the numbers stay). The ids A, G, B, C, D below are",
+      "dutch": false
+    },
+    {
+      "id": "sample-058",
+      "source": "scripts/kit/check-toolchain.mjs:460",
+      "kind": "string",
+      "text": "GitHub-API: ${pad}: meer dan ${String(MAX_PAGINAS)} pagina's",
+      "dutch": true
+    },
+    {
+      "id": "sample-059",
+      "source": ".github/workflows/ci.yml:140",
+      "kind": "comment",
+      "text": "zodat een rood, overgeslagen of geannuleerd deel hier rood wordt in plaats van gate:slow over te slaan.",
+      "dutch": true
+    },
+    {
+      "id": "sample-060",
+      "source": "docs/template/adr/0116-english-as-repository-language.md:49",
+      "kind": "prose",
+      "text": "FASE→PHASE. A permanent alias table maps old to new. During the transition `feiten.mjs`, `check-docs` and role gate",
+      "dutch": false
+    },
+    {
+      "id": "sample-061",
+      "source": "docs/template/adr/0041-auth-in-de-api.md:28",
+      "kind": "prose",
+      "text": "`__Host-`-prefix, `httpOnly`, `Secure`, `SameSite=Lax`, same-origin; geen token in `localStorage`. Absoluut 7 dagen, idle",
+      "dutch": true
+    },
+    {
+      "id": "sample-062",
+      "source": "src/web/features/design-system/toolbox.test.tsx:220",
+      "kind": "string",
+      "text": "Eén keuze uit een lange lijst, met zoeken.",
+      "dutch": true
+    },
+    {
+      "id": "sample-063",
+      "source": "docs/english-conversion.md:74",
+      "kind": "prose",
+      "text": "**A behaviour.** A1 all gates green. A2 test inventory per file equal: counts of `it`, `test`, `describe` and `expect`,",
+      "dutch": false
+    },
+    {
+      "id": "sample-064",
+      "source": "docs/template/specs/achtergrondtaken.md:141",
+      "kind": "prose",
+      "text": "lock gekregen → `work(tx)` met Drizzle-`tx`, commit, `{ ran: true, value }`.",
+      "dutch": true
+    },
+    {
+      "id": "sample-065",
+      "source": "scripts/kit/nieuwe-app.mjs:918",
+      "kind": "string",
+      "text": "controleer gh auth status en draai opnieuw; blijft het, vraag de eigenaar",
+      "dutch": true
+    },
+    {
+      "id": "sample-066",
+      "source": "docs/template/adr/0087-reviewer-zoekt-met-git-grep.md:31",
+      "kind": "prose",
+      "text": "**Pipes, `grep`, `rg`, `wc` en `git blame` blijven buiten de lijst.** `git grep -c` en `-l` dekken tellen en een",
+      "dutch": true
+    },
+    {
+      "id": "sample-067",
+      "source": "src/core/api/auth/runtime-warning-log.test.ts:183",
+      "kind": "string",
+      "text": "sample/AC-4: confirmation does not await the warning writer and handles its rejection",
+      "dutch": false
+    },
+    {
+      "id": "sample-068",
+      "source": "docs/english-conversion.md:111",
+      "kind": "prose",
+      "text": "[ ] Every parser from risk map item 1 reads Dutch and English, with red fixtures in both (G1) and a double run (G2).",
+      "dutch": false
+    },
+    {
+      "id": "sample-069",
+      "source": "docs/template/adr/0093-agent-onder-eigenaaraccount.md:82",
+      "kind": "prose",
+      "text": "een PR met groene verplichte checks. Dat is een grens tegen een vergissing, niet tegen omzeilen.",
+      "dutch": true
+    },
+    {
+      "id": "sample-070",
+      "source": "src/web/features/design-system/display-basics-examples.tsx:8",
+      "kind": "string",
+      "text": "Profielfoto of initialen, in drie maten.",
+      "dutch": true
+    },
+    {
+      "id": "sample-071",
+      "source": "docs/roadmap.md:25",
+      "kind": "prose",
+      "text": "until phase 9, apart from emergency fixes; ST-09 and ST-14 are parked until then.",
+      "dutch": false
+    },
+    {
+      "id": "sample-072",
+      "source": "docs/template/adr/0116-english-as-repository-language.md:34",
+      "kind": "prose",
+      "text": "hooks, scripts, file names, CI, GitHub text (PRs, issues, lessons, review comments) and everything code prints. The",
+      "dutch": false
+    },
+    {
+      "id": "sample-073",
+      "source": "docs/template/specs/english-conversion-tools.md:149",
+      "kind": "prose",
+      "text": "`scripts/kit/ac-toets.mjs` — a strict channel limited to added lines against the merge-base; the shape of deel E.",
+      "dutch": false
+    },
+    {
+      "id": "sample-074",
+      "source": "src/core/web/ui/form-error-summary.tsx:47",
+      "kind": "string",
+      "text": "rounded-md border border-destructive p-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+      "dutch": false
+    },
+    {
+      "id": "sample-075",
+      "source": "docs/glossary.md:46",
+      "kind": "prose",
+      "text": "Proposed in the phase 0 PR; the owner confirms them with the merge. A term that is still open when its phase starts goes",
+      "dutch": false
+    },
+    {
+      "id": "sample-076",
+      "source": "src/core/api/auth/runtime-warning-log.test.ts:124",
+      "kind": "string",
+      "text": "sample/AC-3: a throwing writer cannot escape the idle connection listener",
+      "dutch": false
+    },
+    {
+      "id": "sample-077",
+      "source": "docs/template/specs/klassenrail.md:43",
+      "kind": "prose",
+      "text": "**Uitgezonderd** (`ignores`): `**/*.test.{ts,tsx}`. `src/web/ui/**` en `src/core/web/ui/**` vallen buiten het",
+      "dutch": true
+    },
+    {
+      "id": "sample-078",
+      "source": "docs/english-conversion.md:51",
+      "kind": "prose",
+      "text": "`onFailure: block`: rename it in one atomic PR with no other open branches), skill and agent names; the labels",
+      "dutch": false
+    },
+    {
+      "id": "sample-079",
+      "source": "docs/roadmap.md:219",
+      "kind": "prose",
+      "text": "`pnpm check:schillen`). **Open:** stijlladder (treden, register en `check:stijl`).",
+      "dutch": true
+    },
+    {
+      "id": "sample-080",
+      "source": "docs/template/specs/mail-outbox.md:504",
+      "kind": "prose",
+      "text": "de aanbeveling of, waar een vraag alleen een voorstel noemt (OV-3, OV-7, OV-9), met dat voorstel. Voor OV-7 is dat `failed_at` met een",
+      "dutch": true
+    },
+    {
+      "id": "sample-081",
+      "source": "docs/template/specs/english-conversion-tools.md:153",
+      "kind": "prose",
+      "text": "`test/scripts/ratchet-modules-los.test.ts` — the run-on-its-own contract of every new ratchet module.",
+      "dutch": false
+    },
+    {
+      "id": "sample-082",
+      "source": "docs/template/specs/pnpm-sandbox-installatie.md:58",
+      "kind": "prose",
+      "text": "`cloud: true` voegt als laatste argument `--config.confirm-modules-purge=false` toe.",
+      "dutch": true
+    },
+    {
+      "id": "sample-083",
+      "source": "docs/template/specs/english-conversion-tools.md:299",
+      "kind": "prose",
+      "text": "`scripts/kit/schaduw.mjs`) with a rejected glossary term in an added line, or without `docs/glossary.md`, when the",
+      "dutch": false
+    },
+    {
+      "id": "sample-084",
+      "source": "docs/operations/testuitvoering.md:50",
+      "kind": "prose",
+      "text": "`⚠ ` beginnen ook onder een groene gate (`scripts/kit/gate-fast.mjs:77`). Is `test:unit` rood, dan eindigt de uitvoer",
+      "dutch": true
+    },
+    {
+      "id": "sample-085",
+      "source": "docs/template/adr/0116-english-as-repository-language.md:100",
+      "kind": "prose",
+      "text": "not the risk classes of R-WERK-06.",
+      "dutch": false
+    },
+    {
+      "id": "sample-086",
+      "source": "docs/template/specs/agents-leveren.md:190",
+      "kind": "prose",
+      "text": "**sample/AC-9** — Gegeven `.claude/agents/developer.md`, wanneer de toets hem leest, dan staat onder",
+      "dutch": true
+    },
+    {
+      "id": "sample-087",
+      "source": "docs/template/specs/schillen.md:104",
+      "kind": "prose",
+      "text": "zijn zo ook bereikbaar via `AppLayout` (R-UI-07). `TopbarShell` en `SidebarShell` worden letterlijk in",
+      "dutch": true
+    },
+    {
+      "id": "sample-088",
+      "source": "docs/ui-input-utilities.md:52",
+      "kind": "prose",
+      "text": "De zichtbaarheid blijft alleen in het geheugen van het inlogformulier; na opnieuw laden begint het formulier weer afgeschermd. Dit wijzigt geen authenticatie-, validatie- of MFA-regels",
+      "dutch": true
+    },
+    {
+      "id": "sample-089",
+      "source": "docs/template/adr/0083-bewaking-met-minder-wrijving.md:33",
+      "kind": "prose",
+      "text": "`config`, `hooks` en de plek van `commondir`, staat in de schrijflijst van de sandbox. De worktree-route ruilt dus een",
+      "dutch": true
+    },
+    {
+      "id": "sample-090",
+      "source": "docs/template/specs/voorwaardelijke-tests.md:112",
+      "kind": "prose",
+      "text": "Write-payload door `decide` in het rolhek met een bestaand testbestand (`if` eromheen → gate). Elke negatieve test faalt op",
+      "dutch": true
+    },
+    {
+      "id": "sample-091",
+      "source": "docs/operations/agent-doorloop.md:164",
+      "kind": "prose",
+      "text": "eigenaarmerge zijn de grens. Open aandachtspunt buiten de cloud (niet gemeten): hoort een bestaande `node_modules` bij een",
+      "dutch": true
+    },
+    {
+      "id": "sample-092",
+      "source": "docs/template/specs/ontwerp-overnemen.md:11",
+      "kind": "prose",
+      "text": "`src/web/styles/theme.css`, een mappingdocument `docs/ontwerp/<bron>.md` en voorstellen voor componentvarianten, en de",
+      "dutch": true
+    },
+    {
+      "id": "sample-093",
+      "source": "src/core/api/outbound/index.test.ts:153",
+      "kind": "string",
+      "text": "sample/AC-9: redirects worden nooit gevolgd",
+      "dutch": true
+    },
+    {
+      "id": "sample-094",
+      "source": "docs/template/adr/0116-english-as-repository-language.md:35",
+      "kind": "prose",
+      "text": "agent replies in the language the user writes in; there is no setting. The conversion runs to the end before other",
+      "dutch": false
+    },
+    {
+      "id": "sample-095",
+      "source": "docs/template/specs/achtergrondtaken.md:70",
+      "kind": "prose",
+      "text": "Policy `retention_definer_select` — `for select to app_definer using (true)`.",
+      "dutch": false
+    },
+    {
+      "id": "sample-096",
+      "source": "docs/template/specs/achtergrondtaken.md:473",
+      "kind": "prose",
+      "text": "**Specwijziging 2026-10-19 na review op #209:** de readiness met de jobs-verbinding (deel C, OV-C4, sample/AC-44 en AC-45, de afwijking",
+      "dutch": true
+    },
+    {
+      "id": "sample-097",
+      "source": "docs/roadmap.md:24",
+      "kind": "prose",
+      "text": "evidence per phase: [the conversion plan](english-conversion.md); terms: [the glossary](glossary.md). Other work is frozen",
+      "dutch": false
+    },
+    {
+      "id": "sample-098",
+      "source": "docs/template/specs/english-conversion-tools.md:188",
+      "kind": "prose",
+      "text": "whose prefix is not in the map (for example `R-CODE-10`). Toets: `test/scripts/rename-map.test.ts`",
+      "dutch": false
+    },
+    {
+      "id": "sample-099",
+      "source": "docs/template/specs/netwerk-en-geheim-rails.md:53",
+      "kind": "prose",
+      "text": "`import { spawn } from 'node:child_process'`, `import { Worker } from 'node:worker_threads'`, `import vm from 'vm'`,",
+      "dutch": false
+    },
+    {
+      "id": "sample-100",
+      "source": "scripts/kit/check-secdef.mjs:453",
+      "kind": "comment",
+      "text": "@param {RegExpExecArray} create",
+      "dutch": false
+    },
+    {
+      "id": "sample-101",
+      "source": "docs/template/adr/0116-english-as-repository-language.md:103",
+      "kind": "prose",
+      "text": "skip or todo); changed assertions equally specific; comment-only commits have a byte-equal token stream without",
+      "dutch": false
+    },
+    {
+      "id": "sample-102",
+      "source": "docs/template/specs/accountstatus-en-laatste-login.md:89",
+      "kind": "prose",
+      "text": "Uitloggen, deactiveren en blokkeren wissen het laatst geregistreerde tijdstip niet.",
+      "dutch": true
+    },
+    {
+      "id": "sample-103",
+      "source": "scripts/kit/rename-map.mjs:80",
+      "kind": "comment",
+      "text": "One entry of the map, or the reason it is malformed.",
+      "dutch": false
+    },
+    {
+      "id": "sample-104",
+      "source": "src/web/features/accounts/account-reset-link.test.tsx:101",
+      "kind": "string",
+      "text": "sample/AC-16: items in de volgorde Resetlink sturen, Blokkeren, Deactiveren",
+      "dutch": true
+    },
+    {
+      "id": "sample-105",
+      "source": "src/web/features/design-system/component-index.tsx:21",
+      "kind": "comment",
+      "text": "Zoekt op wat de lijst toont, naam en varianten; bronpad en importnaam staan niet op de pagina (sample/AC-9).",
+      "dutch": true
+    },
+    {
+      "id": "sample-106",
+      "source": "docs/glossary.md:3",
+      "kind": "prose",
+      "text": "Dutch → English terms for the conversion of [ADR 0116](template/adr/0116-english-as-repository-language.md). The list is",
+      "dutch": false
+    },
+    {
+      "id": "sample-107",
+      "source": "docs/template/adr/0116-english-as-repository-language.md:65",
+      "kind": "prose",
+      "text": "an earlier count said 8) change in a new migration (expand, then contract), with pgTAP, an ADR for risk class A2 and a regenerated snapshot. Committed migrations never change.",
+      "dutch": false
+    },
+    {
+      "id": "sample-108",
+      "source": "docs/template/adr/0056-functionele-ui-in-een-pr.md:58",
+      "kind": "prose",
+      "text": "Toastverbeteringen en vergelijkbare wijzigingen aan bestaande UI kunnen in één PR, met een mini-spec en zonder apart",
+      "dutch": true
+    },
+    {
+      "id": "sample-109",
+      "source": "docs/template/specs/english-conversion-tools.md:59",
+      "kind": "prose",
+      "text": "which is the guarding itself, and its modules sit on gate paths. A separate tester writes the red tests before anyone",
+      "dutch": false
+    },
+    {
+      "id": "sample-110",
+      "source": "docs/operations/achtergrondtaken.md:9",
+      "kind": "prose",
+      "text": "hebben een nummer vanaf 100 en heten bij voorkeur `app.<naam>`; hoe je er een toevoegt staat in het gouden pad,",
+      "dutch": true
+    },
+    {
+      "id": "sample-111",
+      "source": "docs/english-conversion.md:167",
+      "kind": "prose",
+      "text": "`roles_keep_one_beheer` and every Dutch `raise exception` message and detail in the live functions (18 distinct messages in 22 statements and 1 distinct detail in 5 in",
+      "dutch": false
+    },
+    {
+      "id": "sample-112",
+      "source": "docs/template/adr/0116-english-as-repository-language.md:62",
+      "kind": "prose",
+      "text": "`docs/template-changelog.md` is translated, with no exception from the strict check. No release during the conversion.",
+      "dutch": false
+    },
+    {
+      "id": "sample-113",
+      "source": "docs/template/specs/cloud-toolchain-zelfherstel.md:213",
+      "kind": "prose",
+      "text": "`scripts/cloud-setup.sh` die exit 0 geeft, wanneer de hook draait, dan start hij `bash scripts/cloud-setup.sh` met `cwd`",
+      "dutch": true
+    },
+    {
+      "id": "sample-114",
+      "source": "docs/template/adr/0084-sandbox-afscherming-geen-effect.md:8",
+      "kind": "prose",
+      "text": "Herzien: 2026-11-20: Alternatieven, `pr:verify` staat nu wel in `sandbox.excludedCommands`, besloten in",
+      "dutch": true
+    },
+    {
+      "id": "sample-115",
+      "source": "src/core/web/ui/app-shell-print.test.tsx:63",
+      "kind": "string",
+      "text": "a, button, input, [tabindex]:not([tabindex=\"-1\"])",
+      "dutch": false
+    },
+    {
+      "id": "sample-116",
+      "source": "src/web/features/account/account-deel2.test.tsx:332",
+      "kind": "string",
+      "text": "sample/AC-7: \"Naar Mijn account\" is een TextLink: onderstreept, href /account",
+      "dutch": true
+    },
+    {
+      "id": "sample-117",
+      "source": "src/core/web/ui/list-toolbar.test.tsx:91",
+      "kind": "string",
+      "text": "zonder hulptekst of filters rendert alleen wat er is",
+      "dutch": true
+    },
+    {
+      "id": "sample-118",
+      "source": "docs/template/specs/english-conversion-tools.md:193",
+      "kind": "prose",
+      "text": "Deel B — `check:language` (D1, D3) and the parser keyword list",
+      "dutch": false
+    },
+    {
+      "id": "sample-119",
+      "source": "docs/template/adr/0105-begrensde-fixlus.md:37",
+      "kind": "prose",
+      "text": "één vraag (R-WERK-21) per open bevinding voor: de bevinding, beide pogingen in één regel, de opties (eigenaar wijst de fix,",
+      "dutch": true
+    },
+    {
+      "id": "sample-120",
+      "source": "docs/template/specs/mail-outbox.md:490",
+      "kind": "prose",
+      "text": "callback lekt dan geen SMTP-tekst (buiten een context alleen `MailSendError` zonder `cause`).",
+      "dutch": true
+    },
+    {
+      "id": "sample-121",
+      "source": "docs/template/specs/achtergrondtaken.md:124",
+      "kind": "prose",
+      "text": "De workflows in `.github/` zetten geen database-URL's (de runner leest `db/test.env`); daar wijzigt niets.",
+      "dutch": true
+    },
+    {
+      "id": "sample-122",
+      "source": "docs/template/specs/english-conversion-tools.md:214",
+      "kind": "prose",
+      "text": "classifies every unit, then precision is at least 0.98 and recall at least 0.95, and the test prints both values.",
+      "dutch": false
+    },
+    {
+      "id": "sample-123",
+      "source": "docs/template/specs/english-conversion-tools.md:198",
+      "kind": "prose",
+      "text": "**sample/AC-4** — Given a concept in both language variants from the pair fixture",
+      "dutch": false
+    },
+    {
+      "id": "sample-124",
+      "source": "docs/template/specs/english-conversion-tools.md:129",
+      "kind": "prose",
+      "text": "`.kit/parser-keywords.json` (deel B creates it, deel F checks it): the committed list of Dutch literals that a parser",
+      "dutch": false
+    },
+    {
+      "id": "sample-125",
+      "source": "scripts/kit/commit-msg.mjs:25",
+      "kind": "string",
+      "text": "gebruik: node scripts/kit/commit-msg.mjs <bestand>",
+      "dutch": true
+    },
+    {
+      "id": "sample-126",
+      "source": "docs/template/adr/0116-english-as-repository-language.md:123",
+      "kind": "prose",
+      "text": "**Translate in one big PR:** cannot be reviewed, and breaks the parsers that read Dutch keywords.",
+      "dutch": false
+    },
+    {
+      "id": "sample-127",
+      "source": "scripts/github-ruleset.sh:36",
+      "kind": "string",
+      "text": "Let op: --zonder-codeql wijzigt alleen de ruleset, niet codeql.yml of de verplichte checks van pr:verify.",
+      "dutch": true
+    },
+    {
+      "id": "sample-128",
+      "source": "docs/template/specs/mail-outbox.md:108",
+      "kind": "prose",
+      "text": "`sent_at`/`failed_at` null, `attempts < p_max_attempts`, `send_after <= now()`, `locked_until` null of verstreken; `order by send_after, id`,",
+      "dutch": true
+    },
+    {
+      "id": "sample-129",
+      "source": "docs/template/adr/0116-english-as-repository-language.md:24",
+      "kind": "prose",
+      "text": "The UI becomes English by default with a language per app; #407 kept the UI Dutch.",
+      "dutch": false
+    },
+    {
+      "id": "sample-130",
+      "source": "docs/template/specs/release-versie.md:3",
+      "kind": "prose",
+      "text": "namespace: release-versie",
+      "dutch": false
+    },
+    {
+      "id": "sample-131",
+      "source": "docs/template/specs/mail-outbox.md:122",
+      "kind": "prose",
+      "text": "geldige claim `last_error = p_error`; `attempts >= p_max_attempts` of `p_error in ('ALREADY_ACTIVE', 'NOT_FOUND')` → `failed_at = now()`,",
+      "dutch": true
+    },
+    {
+      "id": "sample-132",
+      "source": "docs/template/specs/english-conversion-tools.md:254",
+      "kind": "prose",
+      "text": "changed heading level, a dropped table row or a ticked checkbox is red. Toets: `test/scripts/invariance-docs.test.ts`",
+      "dutch": false
+    },
+    {
+      "id": "sample-133",
+      "source": "docs/ui-weergave-basis.md:16",
+      "kind": "prose",
+      "text": "Zonder `decorative` is een lege naam een programmeerfout en faalt hij met een assertion (`src/core/web/ui/avatar.tsx:39`).",
+      "dutch": true
+    },
+    {
+      "id": "sample-134",
+      "source": "docs/template/specs/english-conversion-tools.md:44",
+      "kind": "prose",
+      "text": "`.kit/parser-keywords.json`, created from the current hand list in risk map item 1 of `docs/english-conversion.md`;",
+      "dutch": false
+    },
+    {
+      "id": "sample-135",
+      "source": "docs/template/specs/english-conversion-tools.md:221",
+      "kind": "prose",
+      "text": "inline in a `test/scripts/*.test.ts` is counted; and the list equals the frozen array named in \"Randgevallen\", entry by",
+      "dutch": false
+    },
+    {
+      "id": "sample-136",
+      "source": "docs/template/specs/gedragsbaseline.md:75",
+      "kind": "prose",
+      "text": "`#<nr>: scenario heeft niet precies één runregel voor zonder 1-3 en met 1-3`",
+      "dutch": true
+    },
+    {
+      "id": "sample-137",
+      "source": "docs/glossary.md:4",
+      "kind": "prose",
+      "text": "permanent: it is the bridge to the Dutch history (issues, PRs, commits, `docs/reviews/`, `docs/roadmap-archief.md`). It",
+      "dutch": false
+    },
+    {
+      "id": "sample-138",
+      "source": "docs/english-conversion.md:166",
+      "kind": "prose",
+      "text": "[ ] ADR for risk class A2, then a new migration (expand, then contract) for `app.roles.beheer`, `p_beheer`, `has_counted_beheer`,",
+      "dutch": false
+    },
+    {
+      "id": "sample-139",
+      "source": "docs/english-conversion.md:103",
+      "kind": "prose",
+      "text": "[ ] `check:language` in shadow mode (ADR 0106) with its own corpus (D3) and a baseline per directory (D1).",
+      "dutch": false
+    },
+    {
+      "id": "sample-140",
+      "source": "src/core/api/auth/one-time-use.test.ts:37",
+      "kind": "string",
+      "text": "een andere spelling van de handtekening (laatste teken, ongebruikte bits) geeft dezelfde sleutel",
+      "dutch": true
+    },
+    {
+      "id": "sample-141",
+      "source": "docs/template/specs/leerlus.md:192",
+      "kind": "prose",
+      "text": "`check:roadmap` accepteert `#nnn` al. Aanbeveling: `#nnn`; een check voor de URL-vorm vervalt dan als stap 2.",
+      "dutch": true
+    },
+    {
+      "id": "sample-142",
+      "source": "scripts/kit/snapshot-van-ci.mjs:117",
+      "kind": "string",
+      "text": "${JOB} is groen op ${sha}: de gegenereerde bestanden kloppen al, er is niets te halen",
+      "dutch": true
+    },
+    {
+      "id": "sample-143",
+      "source": "docs/template/specs/english-conversion-tools.md:379",
+      "kind": "prose",
+      "text": "`pnpm ratchet` takes with and without the shadow runner. The shadow starts with the detector reading",
+      "dutch": false
+    },
+    {
+      "id": "sample-144",
+      "source": "src/api/routes/files.ts:103",
+      "kind": "comment",
+      "text": "Expliciet getypt, zodat defineRoute het resultaat van prepare afleidt vóór de handler: de sleutel volgt uit het gevalideerde uuid.",
+      "dutch": true
+    },
+    {
+      "id": "sample-145",
+      "source": "docs/template/adr/0100-procesbewijs-geen-acceptatiecriterium.md:35",
+      "kind": "prose",
+      "text": "**Het id overal weghalen:** strijdig met R-WERK-07; de geschiedenis van de spec gaat verloren.",
+      "dutch": true
+    },
+    {
+      "id": "sample-146",
+      "source": "docs/template/specs/typografie-en-layout.md:115",
+      "kind": "prose",
+      "text": "nieuwe contrastrij, omdat `Text` geen nieuw kleurpaar introduceert.",
+      "dutch": true
+    },
+    {
+      "id": "sample-147",
+      "source": "docs/template/specs/leerlus-bewijs.md:200",
+      "kind": "prose",
+      "text": "`leerpunt`, anders stop), dan `gh issue comment --repo <repo> <nr> --body-file <pad>` met een tekst die begint met",
+      "dutch": true
+    },
+    {
+      "id": "sample-148",
+      "source": "docs/template/specs/bestandsopslag.md:503",
+      "kind": "prose",
+      "text": "gegooid. Een URL maken is synchroon lokaal ondertekenen (ADR 0060 punt 7).",
+      "dutch": true
+    },
+    {
+      "id": "sample-149",
+      "source": "docs/template/specs/rolhek-vangnet-herstel.md:86",
+      "kind": "prose",
+      "text": "in bash een syntaxfout en voert niets uit; gemeten met bash 5.2). Ook geeft `decide` voor de hoofdsessie een vraag en voor een",
+      "dutch": true
+    },
+    {
+      "id": "sample-150",
+      "source": "docs/template/specs/ui-kit-basics.md:38",
+      "kind": "prose",
+      "text": "N.v.t. — bestaande componentcatalogus uitbreiden; geen API-route, permissie of foutcode toevoegen.",
+      "dutch": true
+    },
+    {
+      "id": "sample-151",
+      "source": "docs/template/specs/ci-log.md:115",
+      "kind": "prose",
+      "text": "**sample/AC-4** — Gegeven een log met 30 fouten ver uit elkaar, wanneer `foutUittreksel` draait, dan precies 120 regels en",
+      "dutch": true
+    },
+    {
+      "id": "sample-152",
+      "source": "docs/template/specs/csv-export.md:174",
+      "kind": "prose",
+      "text": "**OV-1 ✅ besloten (aanbeveling gevolgd; de eigenaar kan bij de merge anders beslissen)** — Standaardteksten van de knop en meldingen: \"CSV exporteren\", \"CSV-bestand aangemaakt.\" en",
+      "dutch": true
+    },
+    {
+      "id": "sample-153",
+      "source": "scripts/kit/rename-map.mjs:97",
+      "kind": "comment",
+      "text": "in two kinds (a subcommand and a token, say) or in two scopes is two different names.",
+      "dutch": false
+    },
+    {
+      "id": "sample-154",
+      "source": "src/core/api/jobs/runner-log-failure.test.ts:62",
+      "kind": "string",
+      "text": "sample/AC-2: a throwing writer does not reject runJobsOnce",
+      "dutch": false
+    },
+    {
+      "id": "sample-155",
+      "source": "docs/template/specs/english-conversion-tools.md:195",
+      "kind": "prose",
+      "text": "**sample/AC-3** — Given the corpus `test/scripts/fixtures/english-conversion/language/`, when the",
+      "dutch": false
+    },
+    {
+      "id": "sample-156",
+      "source": "docs/template/specs/english-conversion-tools.md:16",
+      "kind": "prose",
+      "text": "to say so in the same PR as this spec (the deel A PR); the main session writes that revision.",
+      "dutch": false
+    },
+    {
+      "id": "sample-157",
+      "source": "docs/english-conversion.md:39",
+      "kind": "prose",
+      "text": "headings and options of `.github/ISSUE_TEMPLATE/leerpunt.yml` (`scripts/kit/leerpunt.mjs`,",
+      "dutch": false
+    },
+    {
+      "id": "sample-158",
+      "source": "src/api/routes/accounts.ts:99",
+      "kind": "string",
+      "text": "${appAccounts.blockedAt} is not null",
+      "dutch": false
+    },
+    {
+      "id": "sample-159",
+      "source": "scripts/check-snapshot.sh:13",
+      "kind": "string",
+      "text": "^\\\\(un)?restrict |^-- Dumped (from database|by pg_dump) version ",
+      "dutch": false
+    },
+    {
+      "id": "sample-160",
+      "source": "docs/template/adr/0085-worktree-installatie-in-de-sandbox.md:57",
+      "kind": "prose",
+      "text": "schrijfgrens); ze blijven ongewijzigd en CI is het bewijs.",
+      "dutch": true
+    },
+    {
+      "id": "sample-161",
+      "source": "docs/template/adr/0087-reviewer-zoekt-met-git-grep.md:28",
+      "kind": "prose",
+      "text": "`--`, met één padregel voor beide posities: binnen de repo, geen pathspec-magie (`:` vooraan).",
+      "dutch": true
+    },
+    {
+      "id": "sample-162",
+      "source": "docs/template/specs/english-conversion-tools.md:19",
+      "kind": "prose",
+      "text": "an earlier commit of that PR than the deel A build (R-WERK-07: spec and build in one PR). The main session sets the",
+      "dutch": false
+    },
+    {
+      "id": "sample-163",
+      "source": "docs/template/specs/english-conversion-tools.md:387",
+      "kind": "prose",
+      "text": "n.v.t. — the owner decided OV-1 to OV-11 on 2026-12-03; each decision is recorded where it applies (Doel, Datawijzigingen,",
+      "dutch": false
+    },
+    {
+      "id": "sample-164",
+      "source": "docs/english-conversion.md:49",
+      "kind": "prose",
+      "text": "**External names:** `requiredChecks` and the ruleset (`scripts/github-ruleset.sh`), `pnpm` scripts (`meting`,",
+      "dutch": false
+    },
+    {
+      "id": "sample-165",
+      "source": "scripts/kit/leerpunt-check.mjs:104",
+      "kind": "comment",
+      "text": "@param {unknown} accounts `leerpunt.accounts` uit .claude/gates.json, ongevalideerd",
+      "dutch": true
+    },
+    {
+      "id": "sample-166",
+      "source": "docs/template/specs/agents-leveren.md:340",
+      "kind": "prose",
+      "text": "< 120k tokens per review, zodra de SubagentStop-route uit OV-2 bestaat). Dit is een meting in een PR-beschrijving of leerpunt, geen AC.",
+      "dutch": true
+    },
+    {
+      "id": "sample-167",
+      "source": "scripts/runner.sh:78",
+      "kind": "string",
+      "text": " =~ ^[A-Za-z0-9_.-]+(/[A-Za-z0-9_.-]+)*$ ]] || unsafe_host_path ",
+      "dutch": false
+    },
+    {
+      "id": "sample-168",
+      "source": "docs/template/specs/cloud-zelfinstallatie.md:294",
+      "kind": "prose",
+      "text": "aanleiding is het incident van 19 november. De eigenaar kiest de plek.",
+      "dutch": true
+    },
+    {
+      "id": "sample-169",
+      "source": "docs/operations/agent-doorloop.md:692",
+      "kind": "prose",
+      "text": "bestand ernaast als doel (zoals `0045` naar het bestand van ADR 0045). Geen record nodig; de eigenaar ziet het in de gate-PR.",
+      "dutch": true
+    },
+    {
+      "id": "sample-170",
+      "source": "docs/template/specs/lijstpagina.md:127",
+      "kind": "prose",
+      "text": "Ook niet gedekt: een template literal als tweede argument van `.replace` met een `\\` in een derde of latere vaste deel, en een import met een",
+      "dutch": true
+    },
+    {
+      "id": "sample-171",
+      "source": "docs/ENVIRONMENT.md:184",
+      "kind": "prose",
+      "text": "werkt), dan draait ook de geëiste vorm in de sandbox. Session-start meldt die drift (\"wijkt af van main in",
+      "dutch": true
+    },
+    {
+      "id": "sample-172",
+      "source": "scripts/kit/mapindeling.mjs:28",
+      "kind": "comment",
+      "text": "haakjes achter een naam valt weg. Geen definitie gevonden: null.",
+      "dutch": true
+    },
+    {
+      "id": "sample-173",
+      "source": "scripts/kit/leerpunt-bewijs.mjs:65",
+      "kind": "string",
+      "text": "git ${args.join(' ')}: ${r.stderr}",
+      "dutch": false
+    },
+    {
+      "id": "sample-174",
+      "source": "docs/template/specs/spec-koppen.md:47",
+      "kind": "prose",
+      "text": "foutcodes, Kopieer de vorm van, Acceptatiecriteria, Hergebruik en UX, Datawijzigingen (met grants) en Open vragen. Een kop",
+      "dutch": true
+    },
+    {
+      "id": "sample-175",
+      "source": "docs/template/adr/0062-spec-en-bouw-in-een-pr.md:70",
+      "kind": "prose",
+      "text": "Gewoon volledig werk is één PR met één CI-lus. Leerpunt #314 vervalt voor nieuw werk. Meting (P6): het aantal PR's per spec tot de eindstatus op main,",
+      "dutch": true
+    },
+    {
+      "id": "sample-176",
+      "source": "docs/template/specs/back-up-en-herstel.md:234",
+      "kind": "prose",
+      "text": "**sample/AC-11** — Gegeven `.github/workflows/backup-prune.yml` en elke andere workflow die een `BACKUP_`-geheim leest, dan",
+      "dutch": true
+    },
+    {
+      "id": "sample-177",
+      "source": "docs/template/specs/gedragsbaseline.md:127",
+      "kind": "prose",
+      "text": "`docs/framework.md` R-WERK-13 (voorReview).",
+      "dutch": false
+    },
+    {
+      "id": "sample-178",
+      "source": "scripts/kit/dependency-achterstand.mjs:174",
+      "kind": "comment",
+      "text": "@returns {Promise<unknown[]>}",
+      "dutch": false
+    },
+    {
+      "id": "sample-179",
+      "source": "src/core/web/ui/list.tsx:22",
+      "kind": "string",
+      "text": "flex min-w-0 flex-wrap items-center gap-3 p-4",
+      "dutch": false
+    },
+    {
+      "id": "sample-180",
+      "source": "docs/template/adr/0116-english-as-repository-language.md:102",
+      "kind": "prose",
+      "text": "**A behaviour:** all gates green; test inventory per file equal (`it`/`test`/`describe` and `expect` counts, no new",
+      "dutch": false
+    },
+    {
+      "id": "sample-181",
+      "source": "docs/template/specs/stappenformulier.md:118",
+      "kind": "prose",
+      "text": "een h3 rendert. `Wizard` rendert geen `UnsavedChangesGuard`;",
+      "dutch": true
+    },
+    {
+      "id": "sample-182",
+      "source": "docs/template/specs/suite-volgt-contract.md:235",
+      "kind": "prose",
+      "text": "controleert, dan stuurt ze `limit: 1` en is het een probleem als B met meer dan één rij geen tweede pagina krijgt. Gegeven een",
+      "dutch": true
+    },
+    {
+      "id": "sample-183",
+      "source": "docs/operations/agent-doorloop.md:231",
+      "kind": "prose",
+      "text": "Een link naar een ADR of spec wijst naar het letterlijke pad; een archief waarnaar een link kan terugvallen bestaat niet meer.",
+      "dutch": true
+    },
+    {
+      "id": "sample-184",
+      "source": "docs/template/specs/cloud-zelfinstallatie.md:226",
+      "kind": "prose",
+      "text": "het start-`PATH` (`test/scripts/cloud-setup.test.ts:102`), dus de nieuwe tests krijgen een eigen opstelling.",
+      "dutch": true
+    },
+    {
+      "id": "sample-185",
+      "source": "docs/ENVIRONMENT.md:293",
+      "kind": "prose",
+      "text": "install met `--package-import-method=copy` en store, cache, state en `XDG_RUNTIME_DIR` onder `os.tmpdir()`, binnen de",
+      "dutch": true
+    },
+    {
+      "id": "sample-186",
+      "source": "docs/template/adr/0116-english-as-repository-language.md:52",
+      "kind": "prose",
+      "text": "phase; proof: per id, the number of occurrences before equals after. `docs/normen-vervallen.md` gets one line",
+      "dutch": false
+    },
+    {
+      "id": "sample-187",
+      "source": "docs/template/specs/english-conversion-tools.md:283",
+      "kind": "prose",
+      "text": "`blame-ignore-revs` strict channel runs, then each is red, and the committed file is green. Toets:",
+      "dutch": false
+    },
+    {
+      "id": "sample-188",
+      "source": "docs/template/specs/bestandsopslag.md:177",
+      "kind": "prose",
+      "text": "`MAX_FILE_URL_TTL_SECONDS = 900`, `MAX_FILENAME_LENGTH = 255`. De CHECK's op `public.files` gebruiken dezelfde waarden; een test bewijst dat",
+      "dutch": true
+    },
+    {
+      "id": "sample-189",
+      "source": "docs/framework.md:33",
+      "kind": "prose",
+      "text": "**R-LAAG-07** `better-auth/react` alleen in `src/core/web/lib/auth.ts`; `hono` alleen in `src/core` (0040)",
+      "dutch": true
+    },
+    {
+      "id": "sample-190",
+      "source": "docs/template/specs/koppeling-agentlaag.md:93",
+      "kind": "prose",
+      "text": "env-bestand van de app (nieuw, gate-pad, eigenaarakkoord; zie spec geheimen-in-env); `integrations.client` in de",
+      "dutch": true
+    },
+    {
+      "id": "sample-191",
+      "source": "docs/template/adr/0099-rolhek-leeslijst-ruimer.md:29",
+      "kind": "prose",
+      "text": "gaat om bestandslezers (`wc`, `head`, `tail`, `sed -n '<a>,<b>p'`, `ls`) die alleen bestanden lezen die git volgt en",
+      "dutch": true
+    },
+    {
+      "id": "sample-192",
+      "source": "docs/ui-kit-basics.md:20",
+      "kind": "prose",
+      "text": "Additieve acceptatietests: `src/core/web/ui/form-controls.test.tsx`. Bestaande tests blijven ongewijzigd.",
+      "dutch": true
+    },
+    {
+      "id": "sample-193",
+      "source": "docs/template/specs/semantische-tokens.md:212",
+      "kind": "prose",
+      "text": "`src/web/features/design-system/ui-basics-examples.tsx` — voorbeeld per toon in de sectie `example-badges`.",
+      "dutch": true
+    },
+    {
+      "id": "sample-194",
+      "source": "docs/template/specs/gebouwd-zonder-nummer.md:61",
+      "kind": "prose",
+      "text": "`test/rails/ac-dekking.test.ts` (nieuw) bewaakt het). Nieuw:",
+      "dutch": true
+    },
+    {
+      "id": "sample-195",
+      "source": "src/core/web/ui/app-shell.tsx:2",
+      "kind": "comment",
+      "text": "hoeven te wijzigen (spec schillen, OV-3). Nieuwe code kiest SidebarShell of TopbarShell.",
+      "dutch": true
+    },
+    {
+      "id": "sample-196",
+      "source": "docs/template/specs/netwerk-en-geheim-rails.md:149",
+      "kind": "prose",
+      "text": "te volgen. Eigenschappen en sleutels met die naam blijven vrij.",
+      "dutch": true
+    },
+    {
+      "id": "sample-197",
+      "source": "docs/template/specs/english-conversion-tools.md:238",
+      "kind": "prose",
+      "text": "`test.todo` is added, a `describe` is flattened or an `expect` is removed, when A2 runs, then each is red, and `expect`",
+      "dutch": false
+    },
+    {
+      "id": "sample-198",
+      "source": "docs/template/specs/mail-outbox.md:67",
+      "kind": "prose",
+      "text": "CHECK `(sent_at is null and failed_at is null) or recipient is null` (adres weg na verzenden of definitief mislukken).",
+      "dutch": true
+    },
+    {
+      "id": "sample-199",
+      "source": "docs/operations/testuitvoering.md:59",
+      "kind": "prose",
+      "text": "`ctx.skip(vermogen('kooi').ontbreekt, vermogen('kooi').melding)` in de test of een `beforeEach`",
+      "dutch": true
+    },
+    {
+      "id": "sample-200",
+      "source": "docs/template/specs/een-proefkopie.md:40",
+      "kind": "prose",
+      "text": "`scripts/kit/check-app-init.mjs`: `draaiProef(bron, scripts, opties)` met `isTemplate()`, `initialiseer()` en opruimen in `finally`.",
+      "dutch": true
+    }
+  ]
+}

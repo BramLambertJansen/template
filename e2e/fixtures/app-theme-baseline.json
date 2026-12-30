@@ -1,7 +1,7 @@
 {
   "375": {
     "standard": {
-      "licht": {
+      "light": {
         "button-primary": {
           "border-radius": "6px",
           "box-shadow": "none",
@@ -410,7 +410,7 @@
           "max-width": "384px"
         }
       },
-      "donker": {
+      "dark": {
         "button-primary": {
           "border-radius": "6px",
           "box-shadow": "none",
@@ -821,7 +821,7 @@
       }
     },
     "semantic": {
-      "licht": {
+      "light": {
         "button-primary": {
           "border-radius": "10px",
           "box-shadow": "none",
@@ -1230,7 +1230,7 @@
           "max-width": "384px"
         }
       },
-      "donker": {
+      "dark": {
         "button-primary": {
           "border-radius": "10px",
           "box-shadow": "none",
@@ -1643,7 +1643,7 @@
   },
   "1280": {
     "standard": {
-      "licht": {
+      "light": {
         "button-primary": {
           "border-radius": "6px",
           "box-shadow": "none",
@@ -2052,7 +2052,7 @@
           "max-width": "384px"
         }
       },
-      "donker": {
+      "dark": {
         "button-primary": {
           "border-radius": "6px",
           "box-shadow": "none",
@@ -2463,7 +2463,7 @@
       }
     },
     "semantic": {
-      "licht": {
+      "light": {
         "button-primary": {
           "border-radius": "10px",
           "box-shadow": "none",
@@ -2872,7 +2872,7 @@
           "max-width": "384px"
         }
       },
-      "donker": {
+      "dark": {
         "button-primary": {
           "border-radius": "10px",
           "box-shadow": "none",

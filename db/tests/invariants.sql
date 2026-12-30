@@ -453,7 +453,7 @@ select is(
        and case when a.recht in ('SELECT', 'INSERT', 'UPDATE', 'REFERENCES')
              then pg_catalog.has_column_privilege(a.rol, c.oid, att.attnum, a.recht) else false end
    ) and not exists (
-     -- A table-level privilege (DELETE on user and verification, spec privacy deel C) appears as better_auth.<tabel>.
+     -- A table-level privilege (DELETE on user and verification, spec privacy deel C) appears as better_auth.<table>.
      select 1 from pg_catalog.pg_class c join pg_catalog.pg_namespace n on n.oid = c.relnamespace
      where n.nspname = 'better_auth' and a.object = 'better_auth.' || c.relname
        and pg_catalog.has_table_privilege(a.rol, c.oid, a.recht)

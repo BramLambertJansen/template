@@ -19,7 +19,7 @@ test.each([
   { naam: 'owner probe', open: openOwnerProbe, pad: '/probes' },
   { naam: 'generator probe', open: openGeneratorProbe, pad: '/probes-gen' },
 ])(
-  'security/AC-16: the $naam searches the list of A separately for % and _',
+  'security/AC-16: the $name searches the list of A separately for % and _',
   async ({ open, pad: path }) => {
     const probe = await open();
     try {

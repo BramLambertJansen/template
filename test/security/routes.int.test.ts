@@ -83,7 +83,7 @@ describe('security/AC-2: no session', { timeout: LANG }, () => {
   test.each(perRoute)(
     'security/AC-2: %s without a cookie gives 401 UNAUTHENTICATED { code, requestId }',
     async (label, route) => {
-      const answer = await t.sendAs('geenSessie', route, { sample: sampleForRoute(route) });
+      const answer = await t.sendAs('noSession', route, { sample: sampleForRoute(route) });
 
       expectError({ ac: 'AC-2', label, answer }, { status: 401, code: 'UNAUTHENTICATED' });
     },

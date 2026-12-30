@@ -149,8 +149,8 @@ const adminMfa = once(async () => {
   return admin;
 });
 const adminWithoutMfa = once(() => t.account('admin'));
-const withoutRole = once(() => t.actor('zonderRol', 'read'));
-const noSession = once(() => t.actor('geenSessie', 'read'));
+const withoutRole = once(() => t.actor('withoutRole', 'read'));
+const noSession = once(() => t.actor('noSession', 'read'));
 
 // ---------------------------------------------------------------------------------------------------------------------
 describe('files/AC-7: the whole flow against the real stack', { timeout: LANG }, () => {

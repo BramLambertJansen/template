@@ -1,0 +1,18 @@
+De eigenaar keurt de wijziging goed voordat de hoofdsessie de pull request samenvoegt.
+Elke tabel heeft rijbeveiliging aan en de beleidsregels staan in dezelfde migratie.
+Een nieuwe functie krijgt eerst een specificatie die door de reviewer wordt gelezen.
+Zonder geldige sessie geeft de server een foutmelding terug en blijft de database ongemoeid.
+De tester schrijft alleen in de testmappen; de rest wordt door het rolhek tegengehouden.
+Wanneer een controle faalt, moet de oorzaak worden opgelost in plaats van de regel te verzwakken.
+Dit document legt uit hoe je een nieuwe werkmap opzet en welke commando's daarvoor nodig zijn.
+Het wachtwoord wordt nooit in het logboek geschreven, ook niet in een afgekorte vorm.
+Na twee mislukte pogingen stop je en vraag je de eigenaar om een besluit.
+De lijst met uitzonderingen is gesloten en wordt niet uit een configuratiebestand gelezen.
+Gebruikers kunnen hun eigen gegevens inzien, maar niet die van een ander.
+Bij een ondiepe kloon ontbreekt de gemeenschappelijke voorouder en meldt de controle een treffer.
+Het aantal regels per functie mag niet boven de grens uitkomen die in het regelboek staat.
+- Elke bijdrage wordt beoordeeld door iemand anders dan de schrijver.
+1. Haal eerst de laatste wijzigingen op en start daarna de lokale omgeving.
+> Let op: deze stap verwijdert alle tijdelijke bestanden in de map.
+**Belangrijk:** laat de database nooit rechtstreeks door de browser benaderen.
+## Wat gebeurt er als de verbinding wegvalt?

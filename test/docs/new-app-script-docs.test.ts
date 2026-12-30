@@ -83,7 +83,7 @@ describe('nieuwe-app-script/AC-15: the playbook names the subcommands instead of
 
   test('nieuwe-app-script/AC-15 guidance, handovers, progress file, error table and the template update stay', () => {
     for (const heading of [
-      // CHANGED (english-conversion-docs/AC-24, AC-tekst klopt): the first two were Dutch.
+      // CHANGED (english-conversion-docs/AC-24, AC text holds): the first two were Dutch.
       // CHANGED (english-conversion-contract, rule 3): the other three are English now too.
       '## Guidance: also for non-technical users',
       '## Progress file — read this first, every time',
@@ -109,7 +109,7 @@ describe('nieuwe-app-script/AC-15: the playbook names the subcommands instead of
       for (const text of [target, playbook]) expect(section(text, gone), `${gone} is gone`).toBe('');
     // CHANGED (plan §9 candidate 14): the playbook follows the starter and has no pointer headings left.
     for (const [heading, nlHeading] of paren) {
-      expect(section(target, heading).length, `${heading} is in docs/app-reference.md with content`).toBeGreaterThan(300); // CHANGED (english-conversion-docs/AC-22, AC text holds): AC-tekst klopt
+      expect(section(target, heading).length, `${heading} is in docs/app-reference.md with content`).toBeGreaterThan(300); // CHANGED (english-conversion-docs/AC-22, AC text holds): AC text holds
       expect(section(target, nlHeading), `${nlHeading} is no longer a heading in docs/app-reference.md`).toBe(''); // CHANGED (english-conversion-docs/AC-22, AC text holds)
       expect(section(playbook, heading), `${heading} is no longer a heading in the playbook`).toBe('');
       expect(section(playbook, nlHeading), `${nlHeading} is no longer a heading in the playbook`).toBe('');

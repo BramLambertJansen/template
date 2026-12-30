@@ -1,0 +1,14 @@
+The detector reads the parsed keywords from the committed file.
+De detector leest de gelezen trefwoorden uit het vastgelegde bestand.
+
+Each line is classified on its own.
+Elke regel wordt afzonderlijk beoordeeld en geteld.
+const unit = classify(line);
+Wanneer de regel Engels is, telt hij niet mee.
+- A list item in English that mentions the owner.
+- Een lijstitem in het Nederlands dat de eigenaar noemt.
+Results are returned in ascending order.
+De resultaten staan op volgorde van regelnummer.
+https://example.com/some/path?query=1
+src/web/lib/api.ts
+Dit is de laatste regel, en die is ook Nederlands.

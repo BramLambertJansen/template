@@ -1,0 +1,11 @@
+{
+  "$comment": "english-conversion-comments AC-5 and AC-29: one Dutch comment and its English translation per comment syntax, each a whole line.",
+  "dutchHash": "# Deze stap controleert of de gebruiker de rechten heeft om de actie uit te voeren",
+  "englishHash": "# This step checks whether the user has the rights to run the action",
+  "dutchSql": "-- Deze test controleert of de gebruiker alleen zijn eigen rijen kan lezen",
+  "englishSql": "-- This test checks whether the user can read only their own rows",
+  "dutchCss": "/* Deze kleuren gelden voor de hele app en worden door de knoppen gebruikt */",
+  "englishCss": "/* These colors hold for the whole app and are used by the buttons */",
+  "dutchHtml": "<!-- Deze pagina laadt de app zodra de gebruiker is ingelogd -->",
+  "englishHtml": "<!-- This page loads the app once the user has signed in -->"
+}

@@ -1,23 +1,19 @@
-// `pnpm check:language` (spec english-part-tests-retired, ADR 0132): names each changed file that gained Dutch texts or
+// `pnpm check:language` (specs english-part-tests-retired and english-conversion-contract, ADR 0132): names each changed file that gained Dutch texts or
 // names against the merge-base (check-language.mjs). On a pull request that is an error (exit 1) unless a line of the PR body
 // starts with `Dutch-kept:` and gives the reason; elsewhere it is a notice. No base, a failed git call and an unreadable
 // blob are errors everywhere; an app has nothing to check.
-// `pnpm check:language --count` (spec english-conversion-tools, AC-39) counts the Dutch text units of every tracked file
-// per directory at the merge-base and at HEAD and names each directory whose count rose, and the Dutch names apart from
-// those (spec english-conversion-identifiers, AC-39). Exit 1 when one rose, 0 otherwise; without a merge-base it names
-// the base it needs and exits 2.
-// `pnpm check:language --units <file>` (spec english-conversion-strings, Check rule 6) prints the units of one file of
+// `pnpm check:language --all` lists every Dutch text, name and path in the files tracked at HEAD, outside the exceptions of
+// check-language.mjs. Exit 1 when there is one, when a file cannot be read or without a merge-base, 0 otherwise.
+// `pnpm check:language --units <file>` prints the units of one file of
 // the working tree, one line per unit `<line> <kind> <dutch|-> <text>` with a line break shown as `\n`, and on standard
 // error one line `<line> identifier <dutch|-> <name>` per name the file chooses; it exits 0, only reads and needs no
 // merge-base. A missing file exits 2.
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
-import { comparisonBase } from './base.mjs';
 import { declaresLine } from './budget.mjs';
 import { chosenNames, isDutchName } from './check-language-names.mjs';
-import { checkLanguage, countsPerDirectory, extractUnits } from './check-language.mjs';
-import { isDutch, readParserKeywords } from './language-detector.mjs';
-import { hasRecallWord } from './parser-keywords.mjs';
+import { checkLanguage, dutchInTree, extractUnits } from './check-language.mjs';
+import { hasRecallWord, isDutch } from './language-detector.mjs';
 import { toSummary } from './summary.mjs';
 
 const root = process.cwd();
@@ -87,11 +83,10 @@ function printUnits(file) {
     process.exitCode = 2;
     return;
   }
-  const keywords = readParserKeywords(root);
   const name = path.relative(root, full).split(path.sep).join('/');
   const source = readFileSync(full, 'utf8');
   for (const unit of extractUnits(name, source)) {
-    const dutch = isDutch(unit.text, keywords);
+    const dutch = isDutch(unit.text);
     const text = unit.text.replaceAll('\n', '\\n');
     const location = `${String(unit.line)} ${unit.kind}`;
     console.info(`${location} ${dutch ? 'dutch' : '-'} ${text}`);
@@ -102,49 +97,30 @@ function printUnits(file) {
     console.warn(`${String(line)} identifier ${isDutchName(text) ? 'dutch' : '-'} ${text}`);
 }
 
-/** Counts every tracked file at the base and at HEAD. */
-function countAll() {
-  const { baseRef } = comparisonBase(root);
-  if (baseRef === null) {
-    console.error('check:language: no base, run against origin/main');
-    process.exitCode = 2;
-    return;
-  }
-  let before;
-  let after;
+/** Lists every Dutch text, name and path of the tree. */
+function listAll() {
   try {
-    before = countsPerDirectory(root, { ref: baseRef, base: baseRef });
-    after = countsPerDirectory(root, { ref: 'HEAD', base: baseRef });
+    const { texts, names, paths, files } = dutchInTree(root);
+    const lines = [
+      ...texts.map((found) => ({ ...found, what: 'text' })),
+      ...names.map((found) => ({ ...found, what: 'name' })),
+      ...paths.map((found) => ({ ...found, what: 'path name' })),
+    ].map(({ file, line, text, what }) => `${oneLine(file)}:${String(line)}: ${what}: ${oneLine(text)}`);
+    if (lines.length === 0) console.info(`✓ ${PREFIX}no Dutch in ${String(files)} file(s)`);
+    else {
+      const totals = `${String(texts.length)} text(s), ${String(names.length)} name(s), ${String(paths.length)} path name(s)`;
+      console.info([...lines, `${PREFIX}Dutch in the tree: ${totals}`].join('\n'));
+      process.exitCode = 1;
+    }
   } catch (error) {
     console.error(`${PREFIX}${error instanceof Error ? error.message : String(error)}`);
     process.exitCode = 1;
-    return;
   }
-  const units = compareCounts(before.texts, after.texts, 'Dutch units');
-  const names = compareCounts(before.names, after.names, 'Dutch names');
-  const rose = units.rose || names.rose;
-  if (rose) process.exitCode = 1;
-  const verdict = rose ? 'check:language: a directory rose' : '✓ check:language: no directory rose';
-  console.info(`${verdict} (${units.totals})`);
-  console.info(`${rose ? '' : '✓ '}check:language: ${names.totals}`);
-}
-
-/**
- * Prints each directory whose count rose; gives the totals of both sides.
- * @param {Record<string, number>} before @param {Record<string, number>} after @param {string} what
- */
-function compareCounts(before, after, what) {
-  const rose = Object.keys(after)
-    .filter((dir) => (after[dir] ?? 0) > (before[dir] ?? 0))
-    .sort();
-  for (const dir of rose) console.error(`${dir}: ${String(before[dir] ?? 0)} -> ${String(after[dir] ?? 0)} (${what})`);
-  const total = (/** @type {Record<string, number>} */ counts) => Object.values(counts).reduce((sum, n) => sum + n, 0);
-  return {
-    rose: rose.length > 0,
-    totals: `${String(total(before))} ${what} at the base, ${String(total(after))} at HEAD`,
-  };
 }
 
 if (args[0] === '--units') printUnits(args[1]);
-else if (args[0] === '--count') countAll();
-else await check(process.env);
+else if (args[0] === '--all') listAll();
+else if (args[0] !== undefined) {
+  console.error(`check:language: unknown flag ${args[0]}`);
+  process.exitCode = 2;
+} else await check(process.env);

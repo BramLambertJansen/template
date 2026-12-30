@@ -30,7 +30,7 @@ function caught(run: () => unknown): Error {
   throw new Error('readEnv did not throw');
 }
 
-// The message lines in the format of readEnv: '- <pad>: <regel>'.
+// The message lines in the format of readEnv: '- <path>: <line>'.
 function issueLines(error: Error): string[] {
   return error.message.split('\n').filter((line) => line.startsWith('- '));
 }

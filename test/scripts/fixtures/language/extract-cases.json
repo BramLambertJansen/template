@@ -1,0 +1,51 @@
+[
+  {
+    "kind": "prose",
+    "file": "docs/example.md",
+    "source": "# Title\n\nAn English intro line.\n\nDe eigenaar keurt elke wijziging goed voordat de samenvoeging plaatsvindt.\n",
+    "needle": "eigenaar keurt elke wijziging",
+    "line": 5
+  },
+  {
+    "kind": "comment",
+    "file": "src/web/example.ts",
+    "source": "const a = 1;\n/*\n * Deze functie controleert of de gebruiker de rechten heeft\n * om de actie uit te voeren.\n */\nexport const b = a;\n",
+    "needle": "controleert of de gebruiker",
+    "line": 2
+  },
+  {
+    "kind": "comment",
+    "file": "src/web/example.ts",
+    "source": "export const a = 1;\n// Dit bestand wordt alleen door de ratchet aangeroepen\nexport const b = a;\n",
+    "needle": "alleen door de ratchet",
+    "line": 2
+  },
+  {
+    "kind": "string",
+    "file": "src/web/example.ts",
+    "source": "export const message = 'Het bestand kon niet worden gelezen door de controle';\n",
+    "needle": "kon niet worden gelezen",
+    "line": 1
+  },
+  {
+    "kind": "testName",
+    "file": "src/web/example.test.ts",
+    "source": "describe('de uitvoerder meldt elke wijziging van de map', () => {\n  it('geeft geen treffer als er niets verandert', () => {});\n});\n",
+    "needle": "meldt elke wijziging",
+    "line": 1
+  },
+  {
+    "kind": "testName",
+    "file": "src/web/example.test.ts",
+    "source": "describe('de uitvoerder meldt elke wijziging van de map', () => {\n  it('geeft geen treffer als er niets verandert', () => {});\n});\n",
+    "needle": "geeft geen treffer",
+    "line": 2
+  },
+  {
+    "kind": "path",
+    "file": "scripts/kit/eigenaar-goedkeuring-controle.mjs",
+    "source": "export {};\n",
+    "needle": "eigenaar goedkeuring controle",
+    "line": 0
+  }
+]

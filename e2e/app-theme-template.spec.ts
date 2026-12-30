@@ -149,11 +149,11 @@ async function measureMode(run: Run): Promise<Record<string, Styles>> {
 async function measure(page: Page, variant: Variant): Promise<Measurement> {
   await serveVariants(page);
   await signIn(page, await createAccount('admin', { totp: true }));
-  const licht = await measureMode({ page, variant, mode: 'licht' });
+  const light = await measureMode({ page, variant, mode: 'light' });
   await page.getByRole('button', { name: coreTexts.darkTheme }).click();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
-  const donker = await measureMode({ page, variant, mode: 'donker' });
-  return { licht, donker };
+  const dark = await measureMode({ page, variant, mode: 'dark' });
+  return { light, dark };
 }
 
 function expectBaseline(width: number, variant: Variant, measurement: Measurement) {

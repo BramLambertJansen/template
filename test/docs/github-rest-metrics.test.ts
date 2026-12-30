@@ -7,7 +7,7 @@ import { describe, expect, test } from 'vitest';
 // local run, whose deviations ADR 0120 answered; that column stays as it was measured.
 const DOC = 'docs/operations/github-rest-metrics.md';
 
-/** The section under `## <kop>` up to the next level-2 heading. */
+/** The section under `## <heading>` up to the next level-2 heading. */
 function section(text: string, heading: string): string {
   const start = text.indexOf(`\n## ${heading}\n`);
   if (start === -1) throw new Error(`heading "## ${heading}" is missing`);

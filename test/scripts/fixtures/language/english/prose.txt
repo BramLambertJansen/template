@@ -1,0 +1,19 @@
+The owner approves the change before the main session merges the pull request.
+Every table has row-level security enabled and the policies live in the same migration.
+A new feature first gets a spec that the reviewer reads.
+Without a valid session the server returns an error and the database stays untouched.
+The tester writes only in the test directories; the role gate stops everything else.
+When a check fails, fix the cause instead of weakening the rule.
+This document explains how to set up a new worktree and which commands it needs.
+The password is never written to the log, not even in an abbreviated form.
+After two failed attempts you stop and ask the owner for a decision.
+The list of exceptions is closed and is not read from a configuration file.
+Users can see their own data, but not that of anyone else.
+In a shallow clone the common ancestor is missing and the check reports a hit.
+The number of lines per function may not exceed the limit in the rulebook.
+- Every contribution is reviewed by someone other than the author.
+1. Fetch the latest changes first, then start the local environment.
+> Note: this step deletes all temporary files in the directory.
+**Important:** never let the browser reach the database directly.
+## What happens when the connection drops?
+It was a long day and the kind man gave a bit of bread to the door keeper.

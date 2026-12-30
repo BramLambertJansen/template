@@ -12,7 +12,7 @@ import { guardWithUser } from '../../src/core/api/outbound/index.ts';
 import { startFakePartner, type FakePartner } from '../../src/core/api/outbound/testing.ts';
 import { required } from '../auth/harness.ts';
 
-// Spec koppelingsregister, the script `pnpm integration:switch --name <naam> --on|--off` (OV-7, OV-8): AC-4 (on, then
+// Spec koppelingsregister, the script `pnpm integration:switch --name <name> --on|--off` (OV-7, OV-8): AC-4 (on, then
 // off via the script; a new reading plus call makes no call) and AC-10 (an unknown name stops with a message, without a
 // database change). The script really writes (its own connection as app_migrator, committed); so each run gets its own
 // names, and a row for a name outside the registry is ignored (spec, Edge cases).

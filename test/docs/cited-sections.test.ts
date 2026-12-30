@@ -14,10 +14,10 @@ const GOLDEN = 'docs/golden-path.md';
 /** The citing file, the doc and the start of the heading. */
 type Row = readonly [citing: string, doc: string, heading: string];
 const ROWS: readonly Row[] = [
-  ['scripts/cloud-environment.sh', ENVIRONMENT, 'Opzetten'],
-  ['scripts/cloud-setup.sh', ENVIRONMENT, 'Terugval'],
-  ['scripts/cloud-setup.sh', ENVIRONMENT, 'Problemen'],
-  ['rails/hooks/lib/role-gate.mjs', ENVIRONMENT, 'Grens van de sandbox'],
+  ['scripts/cloud-environment.sh', ENVIRONMENT, 'Setup'],
+  ['scripts/cloud-setup.sh', ENVIRONMENT, 'Fallback'],
+  ['scripts/cloud-setup.sh', ENVIRONMENT, 'Problems'],
+  ['rails/hooks/lib/role-gate.mjs', ENVIRONMENT, 'Limits of the sandbox'],
   ['rails/hooks/lib/role-gate.mjs', ENVIRONMENT, 'Cloud: commit, push, PR and evidence'],
   ['scripts/kit/metrics.mjs', RUNBOOK, 'Reading measurements'],
   ['scripts/db-generate.sh', RUNBOOK, 'Migration in the cloud'],
@@ -28,7 +28,7 @@ const ROWS: readonly Row[] = [
   ['scripts/doctor.sh', NEW_APP, 'Error → cause'],
   ['scripts/check-snapshot.sh', NEW_APP, 'Taking in a template update'],
   ['.claude/skills/new-route/SKILL.md', GOLDEN, 'Start with `pnpm new:resource'],
-  ['.claude/skills/spec/SKILL.md', GOLDEN, 'Padparameters en foutvolgorde'],
+  ['.claude/skills/spec/SKILL.md', GOLDEN, 'Path parameters and error order'],
 ];
 
 type Read = (file: string) => string;

@@ -1,0 +1,10 @@
+## Status report
+De status van de controle is groen en er zijn geen treffers.
+The check is green and there are no hits.
+Use `schaduw` to find the shadow runner.
+Gebruik `check-language` om de tellingen te zien.
+See docs/reviews/2026-10-12-werkstraat.md for details.
+Zie de uitleg in het regelboek voor meer details.
+R-WERK-07 and R-LAAG-03 apply here.
+Op dit punt blijft de oude regel gelden totdat de eigenaar anders beslist.
+Toets: test/scripts/language-detector.test.ts

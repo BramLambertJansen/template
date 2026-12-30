@@ -1,0 +1,18 @@
+No access: you do not have the rights for this
+The file could not be read
+Something went wrong, please try again later
+Are you sure you want to delete this?
+The user was not found
+Password is too short; use at least twelve characters
+Saving failed because the connection was lost
+no base: the clone is shallow and the previous commit is missing
+This script only runs through the ratchet
+All fields are required
+Delete the account and all associated data
+You have been signed out successfully
+The session has expired, please sign in again
+Choose another name, this one already exists
+Check failed: the output differs from the expected outcome
+No results were found for this search
+New violation found in the directory
+The number of attempts was exceeded, please wait

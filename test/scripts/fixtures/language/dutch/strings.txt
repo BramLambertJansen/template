@@ -1,0 +1,18 @@
+Geen toegang: u heeft hiervoor geen rechten
+Het bestand kon niet worden gelezen
+Er is iets misgegaan, probeer het later opnieuw
+Weet je zeker dat je dit wilt verwijderen?
+De gebruiker is niet gevonden
+Wachtwoord is te kort; gebruik minimaal twaalf tekens
+Opslaan is niet gelukt omdat de verbinding is verbroken
+geen basis: de kloon is ondiep en de vorige commit ontbreekt
+Dit script draait alleen via de ratchet
+Alle velden zijn verplicht
+Verwijder het account en alle bijbehorende gegevens
+Je bent succesvol uitgelogd
+De sessie is verlopen, log opnieuw in
+Kies een andere naam, deze bestaat al
+Controle mislukt: de uitvoer wijkt af van de verwachte uitkomst
+Er zijn geen resultaten gevonden voor deze zoekopdracht
+Nieuwe overtreding gevonden in de map
+Het aantal pogingen is overschreden, wacht even

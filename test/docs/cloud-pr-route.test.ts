@@ -1,7 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 import { type AbsenceExamples, expectAbsent } from '../support/absence.ts';
-import { ruleId } from '../support/rule-ids.ts';
 
 // Spec cloud-pr-route, AC-3 and AC-4: the docs say what was measured in the cloud (F1, F5) and which route a cloud session
 // takes for commit, push, PR and evidence.
@@ -27,8 +26,8 @@ function line(id: string): string {
 const MCP_PR = 'mcp__github__create_pull_request';
 
 describe('docs of the cloud route for commit, push, PR and evidence (spec cloud-pr-route)', () => {
-  test('cloud-pr-route/AC-3: "Problemen" names the 401 inside the sandbox and the 403 on GraphQL literally', () => {
-    const problems = section(environment, 'Problemen');
+  test('cloud-pr-route/AC-3: "Problems" names the 401 inside the sandbox and the 403 on GraphQL literally', () => {
+    const problems = section(environment, 'Problems');
 
     expect(problems).toContain('HTTP 401: Bad credentials');
     expect(problems).toContain(
@@ -71,8 +70,7 @@ describe('docs of the cloud route for commit, push, PR and evidence (spec cloud-
 
   test('cloud-pr-route/AC-4: R-SEC-09 and R-ROLE-12 name opening a PR in the cloud next to the lesson issue', () => {
     for (const id of ['R-SEC-09', 'R-ROLE-12']) {
-      // CHANGED (english-conversion-expand/AC-30): the rulebook id is resolved through ruleId
-      const text = line(ruleId(id));
+      const text = line(id);
       // CHANGED (english-conversion-rulebook/AC-21): the framework line is English; the sentence "PR aanmaken in de
       // cloud" next to "leerpunt" became the key words lesson, cloud and PR (D14)
       expect(text).toMatch(/\blesson\b/);

@@ -203,7 +203,7 @@ describe('the joined parts', () => {
       })(),
     );
 
-    expect(fixtures.expectedOutcome('auditorZonderMfa', 'design-system:read', source)).toStrictEqual({
+    expect(fixtures.expectedOutcome('auditorWithoutMfa', 'design-system:read', source)).toStrictEqual({
       permitted: false,
       status: 403,
       code: 'MFA_REQUIRED',
