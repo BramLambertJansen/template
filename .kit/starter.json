@@ -46,6 +46,7 @@
     "scripts/kit/code-map.mjs",
     "scripts/kit/component-search.mjs",
     "scripts/kit/style-book.mjs",
+    "scripts/kit/screen-table.mjs",
     "scripts/kit/commit-msg.mjs",
     "scripts/kit/flags.mjs",
     "scripts/kit/read-gates.mjs",
@@ -243,7 +244,8 @@
         "e2e/app-theme-template.spec.ts",
         "e2e/fixtures/app-theme-baseline.json",
         "e2e/fixtures/app-theme/semantic.css",
-        "e2e/fixtures/app-theme/button-radius.css"
+        "e2e/fixtures/app-theme/button-radius.css",
+        "e2e/screen-check.spec.ts"
       ]
     },
     {
@@ -428,10 +430,10 @@
       "e2e/login-stay-signed-in.spec.ts",
       "e2e/mail-outbox.spec.ts",
       "e2e/me-export.spec.ts",
-      "e2e/design-ux.spec.ts",
       "e2e/prod-spa.smoke.spec.ts",
       "e2e/rate-limit.spec.ts",
       "e2e/relative-time.spec.ts",
+      "e2e/screens.spec.ts",
       "e2e/shells.spec.ts",
       "e2e/semantic-tokens*.spec.ts",
       "e2e/step-form*.spec.ts",
@@ -479,6 +481,7 @@
       "test/ui/language-differences.ts",
       "test/ui/language-sets.test.ts",
       "test/ui/oklch-contrast.ts",
+      "test/ui/route-without-component.test.ts",
       "test/ui/same-origin.test.ts",
       "test/ui/semantic-tokens*.test.ts",
       "test/ui/themes.test.ts",
@@ -505,6 +508,7 @@
       "docs/operations/incidents.md",
       "docs/operations/privacyregister.md",
       "e2e/files.spec.ts",
+      "e2e/screens.ts",
       "e2e/login-user-switch.spec.ts",
       "e2e/start-screens.spec.ts",
       "src/api/*.ts",

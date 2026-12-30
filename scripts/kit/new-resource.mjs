@@ -4,6 +4,7 @@
 //    the table pattern, branded ID, queries, screen, route, menu item and texts. No tests: the tester writes those.
 // It does not write existing tests (permissions.test.ts, the menu test): it prints the exact change and the main session
 // applies it with Edit and names it with a reason in the PR. Tests it cannot change safely it names, to change by hand.
+// The entry of the new screen in e2e/screens.ts (spec screen-check) is printed the same way.
 // It does write permissions.ts and app.ts: they are no gate; the reviewer checks a new permission or route. When a target
 // already exists, it writes nothing.
 // Neither does it write test/security/app/resources.ts: it prints the declaration (APP_ROUTES and APP_RESOURCES, samples
@@ -525,6 +526,35 @@ function startScreens(root, n, roles) {
   ];
 }
 
+const SCREENS = 'e2e/screens.ts';
+
+/**
+ * The entry of the new screen in the table of screens (spec screen-check): sign in, make one row through the new API, open
+ * the list and return the first row. Without a table in the app there is nothing to change.
+ * @param {string} root
+ * @param {Names} n
+ * @param {string} role  the first role of --roles
+ * @returns {{ content: Record<string, string>, byHand: string[] }}
+ */
+function screenEntry(root, n, role) {
+  const text = readAs(root, SCREENS);
+  if (text === null) return { content: {}, byHand: [] };
+  const entry = `
+  '/${n.name}': async ({ page }) => {
+    await signInAs(page, '${role}');
+    // One row for the list: give here the fields that the spec adds to the create input.
+    const headers = { origin: new URL(page.url()).origin };
+    const made = await page.request.post('/api/${n.name}', { data: {}, headers });
+    if (!made.ok()) throw new Error(\`/api/${n.name} answered \${String(made.status())}\`);
+    await page.goto('/${n.name}');
+    return page.getByRole('row').nth(1);
+  },`;
+  const byHand = /\bsignInAs\b/.test(text)
+    ? []
+    : [`${SCREENS}: the new entry uses signInAs; add it to the imports, from e2e/support/own-account.ts.`];
+  return { content: { [SCREENS]: insertConstant(file(text, SCREENS), 'screens', entry) }, byHand };
+}
+
 const RESOURCES = 'test/security/app/resources.ts';
 // The routes from scripts/kit/templates/contract.ts.tmpl, with the action the suite expects with them.
 const ACTIONS = [
@@ -660,7 +690,7 @@ export function filePlan(n, version) {
       'src/api/app.ts',
       'docs/operations/privacyregister.md',
     ],
-    gates: ['src/shared/permissions.test.ts', 'src/web/routes.test.tsx'],
+    gates: ['src/shared/permissions.test.ts', 'src/web/routes.test.tsx', SCREENS],
     declaration: [RESOURCES, ORACLE],
   };
 }
@@ -732,9 +762,11 @@ export async function plan(root, name, options = {}) {
       fresh,
     })),
   );
-  const { content, byHand } = testChanges(root, n, roles);
+  const tests = testChanges(root, n, roles);
+  const screen = screenEntry(root, n, String(options.roles?.[0]).trim());
+  const byHand = [...tests.byHand, ...screen.byHand];
   const gates = await Promise.all(
-    Object.entries(content).map(async ([filePath, content]) =>
+    Object.entries({ ...tests.content, ...screen.content }).map(async ([filePath, content]) =>
       hunk(filePath, read(root, filePath), await formatted(root, filePath, content)),
     ),
   );
@@ -823,7 +855,7 @@ function report(p, trial) {
       ? ['  changed src/web/routeTree.gen.ts']
       : []),
     '',
-    'Existing tests: make these changes with Edit and name them with a reason in the PR:',
+    'Existing tests and the table of screens: make these changes with Edit and name a changed test with a reason in the PR:',
     ...gates,
     ...(p.byHand.length === 0 ? [] : ['', 'Change by hand, also with a reason in the PR:', ...p.byHand]),
     ...declaration,
