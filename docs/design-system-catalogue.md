@@ -80,7 +80,7 @@ sentence and the content ([app-example.ts](../src/web/features/design-system/app
 `Own components`, which exists only with at least one entry. The code of the examples can be downloaded without signing
 in and every example is mounted on each visit, so only invented data, and no requests or effects. No kit file changes. A test names a wrong entry, and
 `check:catalog` refuses an own export with the name of a kit export, and an own component without a row with its reasons
-in the [style book](design/style-book.md) (`scripts/kit/style-book.mjs:86`; how: [recipes](design/_style-recipes.md)). Own examples count in `bundleBudgetKb.catalogus`
+in the [style book](design/style-book.md) (`scripts/kit/style-book.mjs:89`; how: [recipes](design/_style-recipes.md)). Own examples count in `bundleBudgetKb.catalogus`
 ([bundle-budget.ts](../src/web/bundle-budget.ts)).
 
 For a **kit component**, export it in [kit.ts](../src/web/ui/kit.ts); `index.ts` passes it on, and kit screens import
