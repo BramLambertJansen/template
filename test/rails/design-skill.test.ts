@@ -238,6 +238,13 @@ test('design-skill/AC-13: the intake loads design for a new screen, before its q
   );
 });
 
+test('design-skill/AC-13: the list of plan keeps what design found', () => {
+  const list = /^## The list\n([\s\S]*?)^## /m.exec(read('.claude/skills/plan/SKILL.md'))?.[1] ?? '';
+  expect(list.split('\n')).toContain(
+    'A piece with a new screen or part: below the list, and in that piece when you file it, the source, read-back and table of parts from the skill `design`, whole.',
+  );
+});
+
 describe('design-skill/AC-6: no text for agents says to propose a variant or component', () => {
   const EXCLUDED = /^docs\/(?:template\/|plans\/|template-changelog|glossary\.md)/;
   const PLACES = ['.claude', 'starter', 'scripts', 'docs', 'eslint.config.js'];
