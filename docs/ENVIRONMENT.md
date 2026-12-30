@@ -397,15 +397,17 @@ established. Whether `gh api` gives a prompt locally is not measured.
 - **`✗ pnpm install failed (exit <n>): probably no network`**: the output of pnpm names `ERR_PNPM_FETCH_`,
   `ECONNREFUSED`, `ETIMEDOUT`, `ENOTFOUND` or `EAI_AGAIN` (`scripts/kit/pnpm-install.mjs:12`). In the cloud a
   line about Trusted and the proxy follows; check it as above. Locally: check the connection and run again.
+  In the strict cage (`test/scripts/pnpm-install.test.ts`) it means that the environment was set up before the folder
+  `mise-terugval` became `mise-fallback`: change the field "Setup script" and start a new session.
 - **`✗ pnpm install failed (exit <n>): see the pnpm error above`**: no network error; read the `ERR_PNPM_…` line above it.
   `ERR_PNPM_STORE_DIR_OPEN_OPERATION_LOCK` means that pnpm wants to lock outside the worktree (ADR 0110); the cage test
   in `test/scripts/pnpm-install.test.ts` is meant to catch that already in `gate:fast`. Report it as a lesson. In a
   terminal pnpm inherits stdout and stderr (progress bar and color); the module then does not see the output and always reports this line
   (`scripts/kit/pnpm-install.mjs:180`).
-- **`✗ pnpm install stopped by <SIGNAAL>`**: the installation got SIGINT, SIGTERM or SIGHUP (for example Ctrl+C); the
+- **`✗ pnpm install stopped by <SIGNAL>`**: the installation got SIGINT, SIGTERM or SIGHUP (for example Ctrl+C); the
   module passed it on to pnpm, waited until pnpm stopped, cleaned up the setup base directory and stops with exit 128 plus the
   signal number (130 for SIGINT, 143 for SIGTERM; `scripts/kit/pnpm-install.mjs:331`). Run the installation again.
-- **`✗ pnpm-installeer: <directory> cannot be created (<reason>); check TMPDIR`**: the base directory under `os.tmpdir()` cannot be
+- **`✗ pnpm-install: <directory> cannot be created (<reason>); check TMPDIR`**: the base directory under `os.tmpdir()` cannot be
   created, or it exists but is not an own directory with mode 0700; pnpm has not started. Set `TMPDIR` to a writable directory.
 - **Proxy in the Bash tool**: the setup script runs in a different process than the sandboxed Bash tool of the session. That the
   script succeeds does not prove that the Bash tool reaches the network; check both (see Check first).

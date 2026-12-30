@@ -140,7 +140,7 @@ Proposed in the phase 0 PR and in the PR of each part of phase 2; the merge conf
 | facts line `Begin met de feiten` / `Begin met taakrelevante feiten` | `Start with the facts` / `Start with task-relevant facts` |
 | status line suffix `gevalideerd: <sha>` | `validated: <sha>` |
 | CI job and script `leerpunt-check` | `lesson-check` |
-| check keys `docs:ac-toets:…`, `docs:normen:geen-basis` | `docs:ac-check:…`, `docs:norms:no-base` |
+| check keys `docs:ac-toets:…`, `docs:normen:geen-basis`, `onderdrukkingen:geen-basis` | `docs:ac-check:…`, `docs:norms:no-base`, `onderdrukkingen:no-base` |
 | labels `leerpunt-onvolledig`, `leerpunt-zonder-bewijs` | `lesson-incomplete`, `lesson-without-evidence` |
 | issue title `Toolchain: achterstand of volgende major` | `Toolchain: backlog or next major` |
 | `.claude/gates.json` keys `paden`, `onderhoud`, `schrijven`, `besluit`, `altijdVragen`, `voorReview`, `goedkeurders`, `werkmapNegeer`, `leerpunt` | `paths`, `maintenance`, `write`, `decision`, `alwaysAsk`, `beforeReview`, `approvers`, `worktreeIgnore`, `lesson` |

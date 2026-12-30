@@ -24,8 +24,9 @@ kind: changed
 - Change `status: built` to `status: approved` in your own specs, and an old Dutch status word to `proposed`, `approved`,
   `accepted` or `withdrawn`.
 - Start your Claude Code sessions again after the update: a running session still has the old hooks.
-- Do your sessions run in the cloud? Set the environment up again once, or its tools stay in the folder `mise-terugval`, which
-  the cage no longer opens: `pnpm install` in the cage then fails, and with it the check before a push.
+- Do your sessions run in the cloud? Once the update is on `main`, change the text in the field "Setup script" of the
+  environment (a comment line is enough) and start a new session. Until then its tools are in the folder `mise-terugval`,
+  which the cage no longer opens, so a command in the cage that needs them fails.
 - Update before you file a lesson: the template no longer finds a lesson that an app on an older release writes.
 - Delete the measurements in `.git/agent-meting/` from before the update. They hold Dutch words that `pnpm metrics` no longer
   knows, so an old session without a branch would show 0 red CI rounds instead of `unknown`.
