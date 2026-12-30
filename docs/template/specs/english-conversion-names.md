@@ -373,7 +373,7 @@ The closed list; each is a reader outside the commit (D2).
    agents and rules; keys, values, fields and buckets per row of rule 4; workflows and labels (all `none`); generated
    files with their own command (`codeowners.mjs --write`, `starter-overlays.mjs --write`, the lint suppressions, the
    parser list); docs and the changelog fragment.
-4. `.claude/hooks/laden.mjs` and `.claude/hooks/effect.mjs`, a stub without a hook that no setting names (OV-5), stay in
+4. `.claude/hooks/laden.mjs` (withdrawn) and `.claude/hooks/effect.mjs` (withdrawn), a stub without a hook that no setting names (OV-5), stay in
    PR 2: an agent cannot delete there, and the owner deletes the five old stubs in phase 9 anyway, so it is one step then
    (changed after the code review of PR 2). The new loader has no branch for `effect`. That deletion also needs an old
    loader as a fixture in `test/hooks/hook-doors.test.ts` (withdrawn) or its end, and a new keyword list.
@@ -522,5 +522,5 @@ The owner said yes to OV-1 and OV-5 on 2026-12-29; the others follow the recomme
   product choice, not part of this conversion.
 - **OV-4** — Rename the 573 test and fixture files as well? Recommendation: yes. The tool does it and the proof covers it;
   leaving them out keeps `check:language` from ever being strict.
-- **OV-5** — Remove the stub `.claude/hooks/effect.mjs`, which starts nothing and which no setting names? Recommendation:
+- **OV-5** — Remove the stub `.claude/hooks/effect.mjs` (withdrawn), which starts nothing and which no setting names? Recommendation:
   yes. Without that yes it stays and gets the new loader name.

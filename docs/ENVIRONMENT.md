@@ -397,7 +397,7 @@ established. Whether `gh api` gives a prompt locally is not measured.
 - **`✗ pnpm install failed (exit <n>): probably no network`**: the output of pnpm names `ERR_PNPM_FETCH_`,
   `ECONNREFUSED`, `ETIMEDOUT`, `ENOTFOUND` or `EAI_AGAIN` (`scripts/kit/pnpm-install.mjs:12`). In the cloud a
   line about Trusted and the proxy follows; check it as above. Locally: check the connection and run again.
-  In the strict cage (`test/scripts/pnpm-install.test.ts`) it means that the environment was set up before the folder
+  In the strict cage (`test/scripts/pnpm-install.test.ts`) it usually means that the environment was set up before the folder
   `mise-terugval` became `mise-fallback`: change the field "Setup script" and start a new session.
 - **`✗ pnpm install failed (exit <n>): see the pnpm error above`**: no network error; read the `ERR_PNPM_…` line above it.
   `ERR_PNPM_STORE_DIR_OPEN_OPERATION_LOCK` means that pnpm wants to lock outside the worktree (ADR 0110); the cage test
