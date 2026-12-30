@@ -37,7 +37,7 @@ The reviewer first determines the phase from the work itself (R-PHASE-01): evide
 ## Features (phase 1 section 3 "gebruikersbeheer" and every feature in phase 2)
 
 - [ ] Every acceptance criterion from the applicable approved spec, on full every done criterion of the brief, or for lite work the expected outcome from the task or PR, is covered by a substantive test; report missing criteria separately.
-- [ ] For screen work: run `pnpm ui:check` (375 and 1280 px + axe) and record the result; claim no UI check as passed that did not run.
+- [ ] For screen work: run `pnpm ui:check` (each screen at 320, 375, 768 and 1280 px, in light and dark and with text at 200 %, with axe) and record the result; claim no UI check as passed that did not run.
 - [ ] The feature follows the golden path (`docs/golden-path.md`); a resource with an owner per row starts with `pnpm new:resource <name>` (ultra: first the spec skeleton, after `approved` the code). If the generator does not fit (for example a view or security definer functions), report that in the PR.
 
 ## Phase 3 — Release

@@ -221,7 +221,7 @@ T is the template's old skill, S the starter's. A step is a step of the new skil
 | T, S: route under the right layout route, guard, menu item; S: ErrorBoundary | step 4: the router gives every route one (`src/web/lib/router.ts`) |
 | T: another shell: "A second shell" | step 4: `docs/golden-path.md`, the part on a second shell ("A second shell") |
 | T, S: e2e per criterion, axe at 375 and 1280 px, no horizontal scrolling | step 5 |
-| T: `uxScreenshot` for the reviewer | step 5; `e2e/support/ux.ts` ships already |
+| T: `uxScreenshot` for the reviewer | step 5; `e2e/support/ux.ts` (withdrawn) ships already |
 | T, S: proof | step 6 |
 
 **`new-component`** (PR 2; only T)

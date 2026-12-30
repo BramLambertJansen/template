@@ -183,7 +183,7 @@ design stands, and the checklist, the sentence on screenshots and the severity s
      listed under "Deliberately left out".
 - **Severity**: blocking if a rule or the spec is broken (44 px, focus, missing state, contrast) or if something deviates
   from the mapping without a reason; otherwise important or minor. Report under `## Bevindingen`, as now.
-- **Taking screenshots** (tester): a new helper `e2e/support/ux.ts` with `uxScreenshot(page, testInfo, naam)`. It writes
+- **Taking screenshots** (tester): a new helper `e2e/support/ux.ts` (withdrawn) with `uxScreenshot(page, testInfo, naam)`. It writes
   `ux-<naam>-<breedte>.png` per width to `testInfo.outputPath(…)` (locally in `.runner-output/test-results/`). Step 5 of
   the skill `new-screen` names the helper next to `scanAxe`. `e2e/support/axe.ts` stays unchanged.
 
@@ -279,10 +279,8 @@ Every AC id is in the test name. "Text test" means: the test reads the file and 
   `Read, Grep, Glob, Bash` and `## Bevindingen` is in it. That the reviewer in UX mode writes nothing and runs no script
   outside his read list is enforced by that tools list and the role gate (`REVIEWER_COMMANDS` in
   `rails/hooks/lib/role-gate.mjs`). Test: `test/rails/reviewer-ux-mode.test.ts`
-- **ontwerp-overnemen/AC-13** — e2e (`e2e/design-ux.spec.ts`): `uxScreenshot(page, testInfo, 'design-system')` on
-  `/design-system` writes `ux-design-system-375.png` and `ux-design-system-1280.png` (not empty) in
-  `testInfo.outputPath()`, and afterwards the viewport is as it was. `e2e/support/axe.ts` is not in the diff.
-  Test: `e2e/design-ux.spec.ts`
+- **ontwerp-overnemen/AC-13** — `checkScreen` writes pictures of 375 and 1280 px wide and puts the page back.
+  Test: `e2e/screen-check.spec.ts`
 
 ## Edge cases
 
@@ -327,7 +325,7 @@ Every AC id is in the test name. "Text test" means: the test reads the file and 
 - **Tester, before each build PR, test paths only:**
   - 5a: `test/rails/adopt-design-skill.test.ts` (AC-1 and AC-5), `test/scripts/measure-design.test.ts` (AC-6 to
     AC-9), `e2e/measure-design.spec.ts` with `e2e/fixtures/design-example.html` (AC-10);
-  - 5b: `test/rails/reviewer-ux-mode.test.ts` (AC-11, AC-12), `e2e/support/ux.ts` and `e2e/design-ux.spec.ts`
+  - 5b: `test/rails/reviewer-ux-mode.test.ts` (AC-11, AC-12), `e2e/support/ux.ts` (withdrawn) and `e2e/design-ux.spec.ts` (withdrawn)
     (AC-13).
 - Tests compile and fail on their assertions before the build. `pnpm ui:check` in the runner proves AC-10 and AC-13.
 - Reviewer per PR on `git diff origin/main...HEAD`; in 5b also a dry UX review of an existing screen as a trial. The

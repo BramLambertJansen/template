@@ -32,7 +32,7 @@ n/a — no external service.
 
 ## Copy the shape of
 
-- `e2e/support/ux.ts` — `uxScreenshot()`: put the page back afterwards; the new helper replaces it
+- `e2e/support/ux.ts` (withdrawn) — `uxScreenshot()`: put the page back afterwards; the new helper replaces it
 - `e2e/start-screens.spec.ts` — `overflowReport`: name the element that sticks out
 - `scripts/kit/style-book.mjs` — `styleBookErrors()`: pure errors that `scripts/kit/catalog.mjs` adds to its own
 - `scripts/kit/new-resource.mjs` — `testChanges()`: a change that the generator prints and `check:new-resource` applies
@@ -157,7 +157,7 @@ The main session downloads that artifact with `gh api` and shows the overviews t
 
 ### What it replaces and what stays
 
-- **Goes:** `e2e/support/ux.ts` (`uxScreenshot`) and its test `e2e/design-ux.spec.ts`.
+- **Goes:** `e2e/support/ux.ts` (withdrawn) with `uxScreenshot`, and its test `e2e/design-ux.spec.ts` (withdrawn).
 - **Stays:** `scanAxe`, and `axeAtBothWidths` with its copies in the old tests. Those look at other states and are not rewritten here. A new test uses `checkScreen`, and no new copy is made.
 - **Stays:** `e2e/fixtures/shells/text-200.css` and the tests of shells and design system; they look at more tabs and shells than the first.
 
@@ -194,7 +194,7 @@ One rule changes, R-WEB-07, in `docs/framework.md` §5 and, word for word, in `.
 | `docs/dod.md`, line on `ui:check` | the widths, light and dark, 200 % |
 | `docs/ui-kit-basics.md`, "Theme and tokens" | the overview instead of `uxScreenshot` |
 | `docs/operations/recipes.md` | a row "Pictures of the screens of a PR" with the commands; the sentence that only the owner downloads a `runner-output` artifact stays |
-| `docs/template/specs/build-skills.md`, line 224 | "(withdrawn)" directly after `e2e/support/ux.ts`, which `check-docs` asks for a path that is gone |
+| `docs/template/specs/build-skills.md`, line 224 | "(withdrawn)" directly after `e2e/support/ux.ts` (withdrawn), which `check-docs` asks for a path that is gone |
 | `docs/ENVIRONMENT.md` | the storage of GitHub that a cloud session needs for the pictures, as something the owner may allow |
 | `scripts/kit/templates/spec.md.tmpl` and the starter's | `checkScreen` in the line on E2E |
 
@@ -231,7 +231,7 @@ AC-1 to AC-23 run on small HTML pages, without the stack: each fault is planted,
 - **screen-check/AC-21** — Given the keys `/customers/$id`, `/customers/new`, `/report/{$id}.pdf`, `/{-$lang}/about` and `/files/$`, then `/customers/7`, `/report/7.pdf`, `/about`, `/nl/about` and `/files/a/b` pass for theirs; `/customers`, `/customers/7/edit`, `/customers/new` for the first, `/report/7` and `/a/b/about` are refused with key and address. Test: `e2e/screen-check.spec.ts`
 - **screen-check/AC-22** — Given an entry that calls `test.skip()`, `test.skip(true)`, `test.fixme()` or `test.fail()`, also when it catches that or throws after it, then `openScreen` fails and the test ends red, not skipped or as expected. The test starts Playwright as a child process on a small file and reads the outcome. Test: `e2e/screen-check.spec.ts`
 - **screen-check/AC-23** — Given an entry that returns a `Locator` of another page, then `openScreen` refuses it. Test: `e2e/screen-check.spec.ts`
-- **screen-check/AC-24** — Given the stack, then each of the entries in `e2e/screens.ts` passes `checkScreen`, one test per address. Test: `e2e/screens.spec.ts` (new)
+- **screen-check/AC-24** — Given the stack, then each of the entries in `e2e/screens.ts` passes `checkScreen`, one test per address. Test: `e2e/screens.spec.ts`
 - **screen-check/AC-25** — Given a route tree with an address without an entry, then the message names it; given an entry for an address that does not exist, the message names key and line. Test: `test/rails/screen-table.test.ts`
 - **screen-check/AC-26** — Given an address that stands only in a comment, in a string, in another object, or in an object inside an entry, then it counts as missing; a spread, a computed key and every form of import of `@playwright/test` that is not for types only each get their own message. Test: `test/rails/screen-table.test.ts`
 - **screen-check/AC-27** — Given no table, no exported `screens`, no `e2e/screens.spec.ts`, or a route tree without readable addresses, then the only message is the one for that. Test: `test/rails/screen-table.test.ts`
@@ -257,12 +257,12 @@ AC-1 to AC-23 run on small HTML pages, without the stack: each fault is planted,
 ## Also affects
 
 - **Existing tests that change,** each with its reason in the PR:
-  - `e2e/design-ux.spec.ts` goes with `uxScreenshot`; AC-1 and AC-19 hold the pictures. Its criterion ontwerp-overnemen/AC-13 gets the new text "`checkScreen` writes pictures of 375 and 1280 px wide and puts the page back" with `Test: e2e/screen-check.spec.ts`, and the test of AC-1 names it too; withdrawing it would need an ADR. The other places in that spec that name the two files get "(withdrawn)" after the path. The owner lands this removal.
+  - `e2e/design-ux.spec.ts` (withdrawn) goes with `uxScreenshot`; AC-1 and AC-19 hold the pictures. Its criterion ontwerp-overnemen/AC-13 gets the new text "`checkScreen` writes pictures of 375 and 1280 px wide and puts the page back" with `Test: e2e/screen-check.spec.ts`, and the test of AC-1 names it too; withdrawing it would need an ADR. The other places in that spec that name the two files get "(withdrawn)" after the path. The owner lands this removal.
   - `test/rails/fixtures/renamed-path-classes.json`: the row `["e2e/ontwerp-ux.spec.ts", "e2e/design-ux.spec.ts", "kit"]` goes. `test/scripts/kit-update-renames.test.ts` asks that an update writes each new name in this list, and the starter no longer has this one. The test itself does not change; an update still removes the old file, as every kit file that the release lacks.
   - `test/rails/new-resource.test.ts` and `new-resource-security.test.ts`: three exact lists of the printed changes get `e2e/screens.ts`. Without that file in the app there is no change to print.
   - `e2e/support/accounts.ts`: the type of the role only; no test changes.
   - Unchanged when 375 and 1280 stay in the opening line of `ux.md`: `test/rails/reviewer-ux-mode.test.ts` and `test/rails/sharper-reviewer.test.ts` (line 149). To run: `test/rails/adopt-design-skill.test.ts`, `test/scripts/starter-screen-rules.test.ts`, `test/scripts/component-search-starter.test.ts`, `test/scripts/style-book-starter.test.ts`, `test/rails/catalog-purpose.test.ts`, `test/rails/ci-in-parts.test.ts`, `test/rails/workflow-shared-steps.test.ts`, `test/scripts/starter-versions.test.ts`.
-- **`.kit/starter.json`:** `e2e/screen-check.spec.ts` under `exclude`; `e2e/screens.spec.ts` under `kit`, `e2e/screens.ts` under `seed`, `e2e/design-ux.spec.ts` out; `test/ui/route-without-component.test.ts` and the new script of `scripts/kit/` in the lists and under `kit`.
+- **`.kit/starter.json`:** `e2e/screen-check.spec.ts` under `exclude`; `e2e/screens.spec.ts` under `kit`, `e2e/screens.ts` under `seed`, `e2e/design-ux.spec.ts` (withdrawn) out; `test/ui/route-without-component.test.ts` and the new script of `scripts/kit/` in the lists and under `kit`.
 - **`scripts/kit/gates.mjs`:** the description of `check:catalog` names the table.
 - **Lint:** the rules on axe stay; `e2e/support/axe.ts` remains the only file that imports it.
 - **Checks:** `check:catalog` (stricter), `ui:check` (longer), `check:new-resource`, `check:budget` (the PR names the growth; the starter's screen rules grow from 4034 by about 200 bytes and stay under 4608), `check:language`. No migration, policy, permission, `security definer` or `test/security/app/resources.ts`.

@@ -20,7 +20,8 @@ writing; if a target already exists, nothing is written.
    `<name>:write`. It prints, and does not write, the changes to existing tests (`src/shared/permissions.test.ts`,
    `src/web/routes.test.tsx`) and to the security declaration (`test/security/app/resources.ts`, `test/security/app/oracle.ts`).
    Apply those with a reason in the PR. It also names what is left to change by hand, such as the menu in
-   `e2e/start-screens.spec.ts`.
+   `e2e/start-screens.spec.ts`. It prints the same way the entry of the new screen for `e2e/screens.ts`; fill in there the
+   fields that the spec adds.
 3. **A new resource is ultra** (new table, permission and routes): the tester writes the tests first (pgTAP
    per policy, integration, e2e), then the developer builds the handlers. The security samples the generator prints for
    `test/security/app/resources.ts` are `INVULLEN` placeholders: the tester fills them in, and `pnpm test:db` stays red until
@@ -74,7 +75,11 @@ writing; if a target already exists, nothing is written.
    `Own components`) and its row in `docs/design/style-book.md`; `src/web/ui/kit.ts` is the kit's. A design to adopt: skill `adopt-design`.
 10. **Route** with guard: `src/web/routes/_app/<name>.tsx`; menu item per role in `src/web/lib/nav.ts`;
     `src/web/lib/nav-guard.test.tsx` requires per role that a visible item leads to a route the guard lets through.
-11. **E2E** per AC with axe at 375 and 1280 px: `e2e/<name>.spec.ts` (shape: `e2e/files.spec.ts`).
+11. **E2E**: the screen gets an entry in `e2e/screens.ts` that opens it with data and returns what proves that (sign in with
+    `signInAs` of `e2e/support/own-account.ts`; import nothing but types from `@playwright/test` there). `e2e/screens.spec.ts`
+    runs `checkScreen` on each entry and `pnpm check:catalog` refuses a screen without one. A test per AC in
+    `e2e/<name>.spec.ts` (shape: `e2e/files.spec.ts`), with `checkScreen(name, shows)` of `e2e/support/screen-check.ts` for
+    an empty state, an error or an open dialog where it matters: 320, 375, 768 and 1280 px, light and dark, text at 200 %.
 
 Evidence per PR: `pnpm lint`, `pnpm typecheck`, `pnpm test:unit`, `pnpm test:db` and `pnpm ui:check`, or the CI result on
 the right SHA. On ultra also the outcome of the skill `security-review`.
@@ -191,7 +196,26 @@ A part of the app with its own layout gets its own layout route and shell. Choos
 (`shellContract(MyShell, { props })` from `#core/web/ui/testing.tsx`). The layout route is `src/web/routes/_<name>.tsx`
 with `beforeLoad: guard(…)` and the layout component (shape: `src/web/routes/_app.tsx`); screens are child routes in
 `src/web/routes/_<name>/`. Give the shell its own navigation list in `src/web/lib/nav.ts`, filtered with `visibleNavItems`,
-and an e2e spec with `scanAxe` at 375 and 1280 px (shape: `e2e/shell.spec.ts`).
+each screen of it with its entry in `e2e/screens.ts`, and an e2e spec of the layout with `checkScreen` (shape for the
+rest: `e2e/shell.spec.ts`).
+
+## Pictures of a screen
+
+`checkScreen` writes per screen `375-light.png`, `375-dark.png`, `1280-light.png`, `1280-dark.png` and `overview.png`
+(phone and computer, light and dark side by side) into `screens/<name>/` in the output folder of Playwright: after a local
+run `test-results/screens/`, in the runner `.runner-output/test-results/screens/`. In the table the name is the address
+without its first `/`, with `_` for other signs, and `index` for `/`. CI uploads them from a green run of `ui:check` as the
+artifact `screens-<n>`, kept 7 days (a red run has them in `runner-output-<n>`):
+
+```bash
+gh api "repos/{owner}/{repo}/actions/runs/<run-id>/artifacts" --jq '.artifacts[] | {id, name}'
+gh run download <run-id> -n screens-<n> -D .runner-output/screens
+```
+
+A session cannot always download it: a cloud session on the default network refuses GitHub's storage
+(`*.blob.core.windows.net`). Give the owner the link of the artifact instead
+(`https://github.com/<owner>/<repo>/actions/runs/<run-id>/artifacts/<artifact-id>`) and say so; work around nothing. The
+owner may allow that storage in the environment.
 
 ## Merge conflicts
 
