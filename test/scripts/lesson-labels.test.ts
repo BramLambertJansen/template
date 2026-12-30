@@ -440,3 +440,60 @@ describe('english-conversion-names/AC-9: the lesson command of an app', () => {
     expect(ran.calls.filter((call) => call.method === 'POST')).toStrictEqual([]);
   });
 });
+
+// english-conversion-contract/AC-8: from this PR on, an issue with only the label `leerpunt` is no lesson.
+describe('english-conversion-contract/AC-8: the label leerpunt alone is no lesson', () => {
+  const closedWith = (label: string) => ({
+    name: 'issues',
+    action: 'closed',
+    number: 5,
+    open: false,
+    body: '',
+    labels: [label],
+    reason: 'completed',
+  });
+
+  test('english-conversion-contract/AC-8: the check asks nothing of an issue labelled leerpunt', () => {
+    expect(toCheck(closedWith('leerpunt')), 'label leerpunt').toStrictEqual({
+      template: false,
+      close: false,
+      reopened: false,
+    });
+    expect(isLessonTarget({ labels: [{ name: 'leerpunt' }] }), 'label leerpunt as duplicate target').toBe(false);
+  });
+
+  test('english-conversion-contract/AC-8: with lesson nothing changes (floor)', () => {
+    expect(toCheck(closedWith('lesson')).close).toBe(true);
+    expect(isLessonTarget({ labels: [{ name: 'lesson' }] })).toBe(true);
+    expect(jobRunsFor('lesson')).toBe(true);
+    const after = check({ labels: ['lesson'], body: 'no headings' });
+    expect(after.labels).toContain('lesson-incomplete');
+  });
+
+  test('english-conversion-contract/AC-8: the lesson workflow does not run for leerpunt', () => {
+    expect(jobRunsFor('leerpunt'), 'label leerpunt').toBe(false);
+  });
+
+  test('english-conversion-contract/AC-8: the check process calls nothing for an issue labelled leerpunt', () => {
+    const after = check({ labels: ['leerpunt'], body: 'no headings' });
+    expect([after.calls, after.labels], 'label leerpunt').toStrictEqual([[], ['leerpunt']]);
+  });
+
+  test('english-conversion-contract/AC-8: signal-search asks for the label lesson only, not leerpunt', () => {
+    const fixture = scriptFixture();
+    fixture.routes[searchRoute(`repo:${REPOSITORY} is:pr is:merged in:body "signal: ${NAME}"`)] = found([]);
+    fixture.routes[searchRoute(`repo:${TEMPLATE} is:issue is:open label:lesson in:body "signal: ${NAME}"`)] = found([
+      signalItem(7),
+    ]);
+
+    const result = spawnSync(process.execPath, [path.join(ROOT, 'scripts/kit/signal-search.mjs'), NAME], {
+      cwd: fixture.root,
+      env: scriptEnv(fixture),
+      encoding: 'utf8',
+      timeout: 80_000,
+    });
+
+    expect(result.status, `signal-search still asks for leerpunt: ${result.stderr}`).toBe(0);
+    expect(result.stdout).toContain(`lesson #7 https://github.com/${TEMPLATE}/issues/7`);
+  });
+});

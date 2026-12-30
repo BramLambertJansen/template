@@ -245,3 +245,25 @@ describe('english-conversion-comments/AC-6: a translated change-marker line is t
     expect(keys).toEqual([key(1)]);
   });
 });
+
+describe('english-conversion-contract/AC-15: a translated CHANGED reason is a changed comment', () => {
+  test.each([
+    ['//', '// Note: '],
+    ['--', '-- Note: '],
+  ])('english-conversion-contract/AC-15: a %s marker whose Dutch reason becomes English is judged', (mark) => {
+    // Literals of its own: the translation cases above and their fixture go with this spec.
+    const tree = (reason: string) =>
+      boom({
+        [SPEC]: spec('Only create.'),
+        [TEST]: testText(`${mark} CHANGED (xn/AC-1): ${reason}`),
+      });
+    const found = acTextViolations({
+      base: tree('de toets volgt nu de nieuwe regel.'),
+      now: tree('the test now follows the new rule.'),
+      renamed: {},
+    }).map((violation) => violation.key);
+    expect(found, `translated reason of ${mark} CHANGED (xn/AC-1) passes`).toEqual([
+      expect.stringMatching(/^docs:ac-te(?:kst|xt):x:AC-1$/),
+    ]);
+  });
+});

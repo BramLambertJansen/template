@@ -398,3 +398,31 @@ describe('english-conversion-docs/AC-2: text units are paired by position', () =
     expect(await notice(file(EN_SECTION), head)).toStrictEqual([notDutch(EN_A)]);
   });
 });
+
+// Literals of its own: the translation cases above go with this spec.
+const DUTCH_PROSE = 'De gate controleert nu elke wijziging in de map sinds versie 2.';
+const DUTCH_ITEM = '- Een regel voor alle nieuwe bestanden in het project.';
+const DUTCH_RELEASE = `## [0.1.0] - 2026-11-15\n\n### Toegevoegd\n\n${DUTCH_PROSE}\n\n${DUTCH_ITEM}\n\n`;
+const released = (section: string) => changelog(INTRODUCTION, UNRELEASED, section, S001);
+
+describe('english-conversion-contract/AC-14: a released section does not change at all', () => {
+  test.each([
+    [
+      'a faithful translation of the Dutch prose',
+      DUTCH_RELEASE.replace(DUTCH_PROSE, 'The gate now checks every change in the folder since version 2.'),
+    ],
+    ['one translated list item', DUTCH_RELEASE.replace(DUTCH_ITEM, '- A rule for all the new files in the project.')],
+    ['a translated sub-heading', DUTCH_RELEASE.replace('### Toegevoegd', '### Added')],
+  ])('english-conversion-contract/AC-14: %s in [0.1.0] is red', async (_case, section) => {
+    const root = repo({ [FILE]: released(DUTCH_RELEASE) });
+    write(root, FILE, released(section));
+    commit(root);
+
+    const messages = (await docsShrink(root)).map(({ message: text }) => text);
+
+    expect(
+      messages.filter((text) => text.includes('the released section [0.1.0]')),
+      'translated released section [0.1.0] passes',
+    ).toHaveLength(1);
+  });
+});

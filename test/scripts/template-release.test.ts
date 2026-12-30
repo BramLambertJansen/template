@@ -484,3 +484,31 @@ describe('schaduwmodus-weg/AC-5: template:release does not read .kit/schaduw.jso
     expect(read(root, VERSION_FILE)).toBe(versionText('0.3.0'));
   });
 });
+
+const item = '\n- Something.\n';
+const DUTCH_FRAGMENTS: readonly (readonly [word: string, text: string])[] = [
+  ['soort:', `---\nsoort: fixed\n---\n${item}`],
+  ['opgelost', `---\nkind: opgelost\n---\n${item}`],
+  ['toegevoegd', `---\nkind: toegevoegd\n---\n${item}`],
+  ['### Bij een update', `---\nkind: fixed\n---\n${item}\n### Bij een update\n${item}`],
+];
+
+describe('english-conversion-contract/AC-18: a Dutch fragment is refused', () => {
+  test.each(DUTCH_FRAGMENTS)('english-conversion-contract/AC-18: %s is an error for check-docs', (word, text) => {
+    expect(fragmentError('demo.md', text), `Dutch word ${word} passes`).not.toBeNull();
+  });
+
+  test.each(DUTCH_FRAGMENTS)(
+    'english-conversion-contract/AC-18: with %s template:release writes nothing',
+    (word, text) => {
+      const root = template({ fragments: { 'demo.md': text } });
+      const before = dirContent(root);
+
+      const out = run(RELEASE_SCRIPT, ['0.3.0', '--date', '2026-12-01'], { cwd: root });
+
+      expect(out.status, `Dutch word ${word} is released: ${out.out}`).toBe(1);
+      expect(out.out).toContain('demo.md');
+      expect(dirContent(root)).toStrictEqual(before);
+    },
+  );
+});

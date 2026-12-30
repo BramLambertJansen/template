@@ -310,12 +310,12 @@ function accessAt(script: Script, node: ts.Node): Access | undefined {
   return { key, subjects: declaredValues(freshWalk(script), node), judge: strictest };
 }
 
-/** Every read of a renamed key, with the source of the first value that has a known one. */
-function readsIn(file: string, text: string): Read[] {
+/** Every read of a key of `keys`, with the source of the first value that has a known one. */
+function readsIn(file: string, text: string, keys: ReadonlySet<string> = RENAMED): Read[] {
   const script = parsed(file, text);
   return script.nodes.flatMap((node) => {
     const access = accessAt(script, node);
-    if (access === undefined || !RENAMED.has(access.key) || access.subjects.length === 0) return [];
+    if (access === undefined || !keys.has(access.key) || access.subjects.length === 0) return [];
     const source = access.judge
       ? access.judge(freshWalk(script), access.subjects)
       : access.subjects.map((subject) => sourceOf(freshWalk(script), subject)).find((found) => found !== undefined);
@@ -591,5 +591,79 @@ describe('a renamed key of gates.json is read through the translation (#1379)', 
     );
     const known = Object.entries(KNOWN_READERS).flatMap(([file, keys]) => keys.map((key) => `${file}: ${key}`));
     expect(known.filter((reader) => !translated.has(reader))).toEqual([]);
+  });
+});
+
+// english-conversion-contract/AC-1: `gatesFrom` (path-table.mjs) checks the closed list of keys, so a script that reads
+// gates.json without it accepts an old or unknown key. The scan above, with `gatesFrom` and `loadConfig` as the only
+// translators: `dutchGates` is renamed away in the text and `gatesFrom` is read as `loadConfig` for the scan, so this
+// part does not depend on which name `TRANSLATORS` lists for the loader.
+const CLOSED_KEYS = new Set([
+  '$comment',
+  'paths',
+  'maintenance',
+  'approvers',
+  'worktreeIgnore',
+  'lesson',
+  'testPaths',
+  'generated',
+  'migrations',
+  'mcpReadOnly',
+  'writeAccess',
+  'selfLoading',
+  'merge',
+  'jsonGates',
+  'template',
+  'ownSkills',
+  'autoRunner',
+  ...RENAMED,
+]);
+/** The frozen list of readers without the loader (spec, "One loader"); path-table.mjs holds the loader itself. */
+const WITHOUT_LOADER = new Set([
+  'rails/hooks/lib/path-table.mjs',
+  'rails/hooks/lib/runner-authority.mjs',
+  'scripts/kit/new-app.mjs',
+  'scripts/kit/kit-card.mjs',
+  'scripts/kit/check-docs-drift.mjs',
+  'scripts/kit/read-gates.mjs',
+]);
+const LOADER_READERS = [
+  'rails/hooks/lib/role-gate.mjs',
+  'scripts/kit/codeowners.mjs',
+  'scripts/kit/lesson-check.mjs',
+  'scripts/kit/merge-door.mjs',
+  'scripts/kit/own-skills.mjs',
+];
+const throughLoader = (file: string, text: string): Read[] =>
+  readsIn(file, text.replaceAll('dutchGates', 'oldReader').replaceAll('gatesFrom', 'loadConfig'), CLOSED_KEYS);
+
+describe('english-conversion-contract/AC-1: gates.json is read through gatesFrom', () => {
+  const scan = (): Read[] =>
+    namingScripts()
+      .filter((file) => !WITHOUT_LOADER.has(file))
+      .flatMap((file) => throughLoader(file, readFileSync(path.join(ROOT, file), 'utf8')));
+
+  test('english-conversion-contract/AC-1: a read through the old dutchGates or none is reported, one through gatesFrom not', () => {
+    const sources = (value: string) =>
+      throughLoader('sample.mjs', `const gates = ${value};\ngates.ownSkills;`).map((read) => read.source);
+    expect(sources('JSON.parse(text)')).toStrictEqual(['raw']);
+    expect(sources('dutchGates(JSON.parse(text))')).not.toContain('translated');
+    expect(sources('gatesFrom(JSON.parse(text))')).toStrictEqual(['translated']);
+  });
+
+  test('english-conversion-contract/AC-1: no script outside the frozen list reads a key of gates.json without gatesFrom', () => {
+    const raw = scan()
+      .filter((read) => read.source === 'raw')
+      .map(({ file, line, key }) => `${file}:${String(line)} reads "${key}" of gates.json without gatesFrom`);
+    expect(raw).toStrictEqual([]);
+  });
+
+  test('english-conversion-contract/AC-1: the known readers read through gatesFrom', () => {
+    const loaded = new Set(
+      scan()
+        .filter((read) => read.source === 'translated')
+        .map((read) => read.file),
+    );
+    expect(LOADER_READERS.filter((file) => !loaded.has(file))).toStrictEqual([]);
   });
 });

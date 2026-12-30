@@ -1,5 +1,8 @@
 import { existsSync, readFileSync } from 'node:fs';
+import path from 'node:path';
 import { describe, expect, test } from 'vitest';
+import { readTemplate } from '../../scripts/kit/lesson.mjs';
+import { unsafeCast } from '../../src/core/shared/unsafe-cast.ts';
 import { expectAbsent } from '../support/absence.ts';
 
 // Spec leerlus (docs/template/specs/leerlus.md), ADR 0059: the issue form `leerpunt`, the CLI headings in the skill
@@ -315,4 +318,47 @@ describe('leerlus-bewijs/AC-9 and AC-10 presorting, metrics and status', () => {
     // CHANGED (english-conversion-docs/AC-17): English key words; was the Dutch form of the same words.
     expect(protocol).toMatch(/lessons picked up \(closed with closing evidence or as outdated/);
   });
+});
+
+// english-conversion-contract/AC-13: the lesson reader knows exactly the words of the form, so a Dutch word is unknown.
+interface Words {
+  canonical: (concept: string, word: string) => string | undefined;
+}
+const words = async (): Promise<Words> => {
+  const file = path.join(import.meta.dirname, '../../rails/hooks/lib/parsed-words.mjs');
+  return unsafeCast<Words>(await import(file), 'module of the build');
+};
+const DUTCH_FORM_WORDS: readonly (readonly [concept: string, word: string])[] = [
+  ['issueFormHeading', 'Bron'],
+  ['issueFormHeading', 'Soort'],
+  ['lessonKind', 'Wrijving in de werkstraat'],
+  ['lessonPlace', 'Padregel'],
+  ['lessonPlace', 'Schrappen of vereenvoudigen'],
+];
+
+describe('english-conversion-contract/AC-13: the words of the lesson form and of its reader', () => {
+  test('english-conversion-contract/AC-13: the reader returns the labels and options of the form unchanged', () => {
+    expect(readTemplate(formText).map(({ label, options }) => ({ label, options }))).toStrictEqual(
+      form.fields.map(({ label, options }) => ({ label, options })),
+    );
+  });
+
+  test('english-conversion-contract/AC-13: every label and option of the form is a word of the reader', async () => {
+    const { canonical } = await words();
+    const used = [
+      ...form.fields.map((field) => ['issueFormHeading', field.label] as const),
+      ...(byId('soort')?.options ?? []).map((option) => ['lessonKind', option] as const),
+      ...(byId('ladder')?.options ?? []).map((option) => ['lessonPlace', option] as const),
+    ];
+    expect(used).toHaveLength(24);
+    expect(used.filter(([concept, word]) => canonical(concept, word) !== word)).toStrictEqual([]);
+  });
+
+  test.each(DUTCH_FORM_WORDS)(
+    'english-conversion-contract/AC-13: the Dutch %s word %s is unknown to the reader',
+    async (concept, word) => {
+      const { canonical } = await words();
+      expect(canonical(concept, word), `Dutch word ${word}`).toBeUndefined();
+    },
+  );
 });

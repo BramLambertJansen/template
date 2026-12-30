@@ -1358,3 +1358,207 @@ describe('english-conversion-identifiers/AC-39: --count counts Dutch names apart
     expect(run.status, run.output).toBe(1);
   });
 });
+
+// --- english-conversion-contract: the strict check ------------------------------------------------------------------
+
+const OLD_TEXT = 'Deze functie controleert of de gebruiker de rechten heeft om de actie uit te voeren';
+const NEW_TEXT = 'Deze functie controleert of de beheerder de rechten heeft om het bestand te verwijderen';
+const comment = (text: string): string => `// ${text}\nexport const sample = 1;\n`;
+const FILE_A = 'src/web/a.ts';
+
+function contractCli(dir: string, args: readonly string[] = []): { status: number | null; output: string } {
+  const result = spawnSync(process.execPath, [path.join(ROOT, 'scripts/kit/check-language-cli.mjs'), ...args], {
+    cwd: dir,
+    encoding: 'utf8',
+    timeout: 60_000,
+    env: { ...process.env, ...GIT_ENV, GITHUB_EVENT_NAME: 'pull_request', PR_BODY: '', GITHUB_STEP_SUMMARY: '' },
+  });
+  return { status: result.status, output: `${result.stdout}${result.stderr}` };
+}
+
+const edited = (before: string, after: string): string =>
+  makeRepo({ base: { [FILE_A]: before }, head: { write: { [FILE_A]: after } } });
+
+describe('english-conversion-contract/AC-9: every changed Dutch text or name is red', () => {
+  test.each([
+    {
+      what: 'a Dutch text edited into another',
+      before: comment(OLD_TEXT),
+      after: comment(NEW_TEXT),
+      printed: NEW_TEXT,
+    },
+    {
+      what: 'one Dutch text swapped for another',
+      before: `${comment(OLD_TEXT)}export const other = 2;\n`,
+      after: `export const other = 2;\n// Het overzicht toont de naam van de eigenaar en de datum van de wijziging\n`,
+      printed: 'Het overzicht toont de naam van de eigenaar',
+    },
+    {
+      what: 'one Dutch name swapped for another',
+      before: 'export const gebruikerNaam = 1;\n',
+      after: 'export const bestandGrootte = 1;\n',
+      printed: 'bestandGrootte',
+    },
+    {
+      what: 'a second copy of a Dutch text',
+      before: comment(OLD_TEXT),
+      after: `${comment(OLD_TEXT)}// ${OLD_TEXT}\n`,
+      printed: OLD_TEXT,
+    },
+  ])('english-conversion-contract/AC-9: $what is red and printed', ({ before, after, printed }) => {
+    const run = contractCli(edited(before, after));
+    expect(run.output, `not reported: ${printed}`).toContain(printed);
+    expect(run.status, run.output).toBe(1);
+  });
+
+  test('english-conversion-contract/AC-9: an unchanged Dutch text in a changed file is no finding (floor)', () => {
+    const run = contractCli(edited(comment(OLD_TEXT), `${comment(OLD_TEXT)}export const next = 3;\n`));
+    expect(run.status, run.output).toBe(0);
+  });
+
+  test('english-conversion-contract/AC-9: a Dutch text moved to another file is no finding (floor)', () => {
+    const repo = makeRepo({
+      base: { [FILE_A]: comment(OLD_TEXT), 'src/web/b.ts': 'export const b = 1;\n' },
+      head: { write: { [FILE_A]: 'export const sample = 1;\n', 'src/web/b.ts': comment(OLD_TEXT) } },
+    });
+    const run = contractCli(repo);
+    expect(run.status, run.output).toBe(0);
+  });
+});
+
+describe('english-conversion-contract/AC-10: check:language --all', () => {
+  const tree = (files: Record<string, string>): string => makeRepo({ base: files });
+
+  test.each([
+    { what: 'text', file: 'src/web/a.ts', content: comment(OLD_TEXT), printed: OLD_TEXT },
+    { what: 'name', file: 'src/web/a.ts', content: 'export const gebruikerNaam = 1;\n', printed: 'gebruikerNaam' },
+    {
+      what: 'path',
+      file: 'src/web/gebruiker-bestanden.ts',
+      content: 'export const a = 1;\n',
+      printed: 'gebruiker-bestanden',
+    },
+  ])('english-conversion-contract/AC-10: lists one Dutch $what and exits 1', ({ file, content, printed }) => {
+    const run = contractCli(tree({ [file]: content }), ['--all']);
+    expect(run.output, `not listed: ${printed}`).toContain(printed);
+    expect(run.output).toContain(file);
+    expect(run.status, run.output).toBe(1);
+  });
+
+  test('english-conversion-contract/AC-10: without Dutch it exits 0 (floor)', () => {
+    const run = contractCli(tree({ 'src/web/a.ts': 'export const answer = 1;\n' }), ['--all']);
+    expect(run.status, run.output).toBe(0);
+  });
+
+  test('english-conversion-contract/AC-10: an unreadable file exits 1 and is named', () => {
+    const repo = tree({ 'src/web/c.ts': 'export const third = 3;\n' });
+    const id = gitOut(repo, 'rev-parse', 'HEAD:src/web/c.ts');
+    rmSync(path.join(repo, '.git/objects', id.slice(0, 2), id.slice(2)));
+    rmSync(path.join(repo, 'src/web/c.ts'));
+    const run = contractCli(repo, ['--all']);
+    expect(run.output, 'unreadable src/web/c.ts not named').toContain('src/web/c.ts');
+    expect(run.status, run.output).toBe(1);
+  });
+});
+
+const NORMS = 'docs/normen-vervallen.md';
+const OLD_ROW = '- R-AAA-1 → geschrapt: deze regel is niet meer nodig voor de gebruiker';
+const NEW_ROW = '- R-AAA-2 → geschrapt: de eigenaar heeft deze norm uit het boek gehaald';
+const norms = (intro: string, ...rows: string[]): string =>
+  `# Dropped norms\n\n${intro}\n\n## docs/framework.md\n\n${rows.join('\n')}\n`;
+const INTRO = 'Every id that leaves the rulebook is listed here.';
+const rowsRepo = (after: string): string =>
+  makeRepo({ base: { [NORMS]: norms(INTRO, OLD_ROW) }, head: { write: { [NORMS]: after } } });
+
+describe('english-conversion-contract/AC-11: the rows of docs/normen-vervallen.md', () => {
+  test('english-conversion-contract/AC-11: a row on the merge-base is no finding, in the change and with --all', () => {
+    const repo = rowsRepo(norms(INTRO, OLD_ROW, '- R-AAA-3 → R-BBB-1'));
+    expect(contractCli(repo).status, 'row on the base').toBe(0);
+    const all = contractCli(repo, ['--all']);
+    expect(all.status, all.output).toBe(0);
+  });
+
+  test.each([
+    ['a new Dutch row', norms(INTRO, OLD_ROW, NEW_ROW), 'de eigenaar heeft deze norm'],
+    ['Dutch prose above the rows', norms(`${INTRO}\n\n${NEW_TEXT}.`, OLD_ROW), 'de beheerder de rechten'],
+  ])('english-conversion-contract/AC-11: %s is a finding', (_case, after, printed) => {
+    const repo = rowsRepo(after);
+    for (const args of [[], ['--all']]) {
+      const run = contractCli(repo, args);
+      expect(run.output, `not reported ${args.join('')}: ${printed}`).toContain(printed);
+      expect(run.status, run.output).toBe(1);
+    }
+  });
+});
+
+const NL_FILES = [
+  'src/core/api/mail/texts.nl.ts',
+  'src/core/shared/account/mail-texts.nl.ts',
+  'src/core/shared/account/validation-texts.nl.ts',
+  'src/core/web/copy/account.nl.ts',
+  'src/core/web/copy/errors.nl.ts',
+  'src/core/web/copy/ui.nl.ts',
+  'src/web/copy/errors.nl.ts',
+  'src/web/copy/ui.nl.ts',
+  'src/web/dev/texts.nl.ts',
+  'scripts/kit/templates/copy.nl.ts.tmpl',
+  'db/schema.snapshot.sql',
+  'test/rails/fixtures/kit-names/schema-61bd5668f.sql',
+];
+// The closed list of the spec; `docs/normen-vervallen.md` is excepted per row (AC-11).
+const CLOSED: readonly { path: string; presentOnBase: boolean }[] = [
+  ...[
+    'docs/reviews/',
+    'docs/glossary.md',
+    '.kit/language-words.json',
+    'test/scripts/fixtures/language/',
+    'test/scripts/fixtures/ci-cause/',
+    'test/rails/fixtures/path-table/',
+    ...NL_FILES,
+  ].map((entry) => ({ path: entry, presentOnBase: false })),
+  { path: 'db/migrations/', presentOnBase: true },
+  { path: 'docs/template-changelog.d/', presentOnBase: true },
+];
+
+/** A Dutch file inside an entry, one just outside it and, for `presentOnBase`, one added inside. */
+function around(entry: { path: string; presentOnBase: boolean }) {
+  const isDir = entry.path.endsWith('/');
+  const inside = isDir ? `${entry.path}sample.md` : entry.path;
+  const dot = entry.path.lastIndexOf('.');
+  const outside = isDir
+    ? `${entry.path.slice(0, -1)}-other/sample.md`
+    : `${entry.path.slice(0, dot)}-copy${entry.path.slice(dot)}`;
+  const added = entry.presentOnBase ? [`${entry.path}new-sample.md`] : [];
+  return { inside, outside, added };
+}
+
+const sampleFor = (file: string): string => {
+  if (file.endsWith('.sql')) return samples.sql;
+  if (file.endsWith('.json')) return samples.json;
+  return file.endsWith('.md') ? samples.md : samples.ts;
+};
+const filled = (files: readonly string[]): Record<string, string> =>
+  Object.fromEntries(files.map((file) => [file, sampleFor(file)]));
+
+describe('english-conversion-contract/AC-12: the closed exception list', () => {
+  test('english-conversion-contract/AC-12: the exception list equals the frozen list', async () => {
+    const { EXCEPTIONS } = await loadCheckLanguage();
+    const listed = EXCEPTIONS.filter((entry) => entry.path !== NORMS)
+      .map((entry) => `${entry.path} ${String(entry.presentOnBase)}`)
+      .toSorted();
+    expect(listed).toStrictEqual(CLOSED.map((e) => `${e.path} ${String(e.presentOnBase)}`).toSorted());
+  });
+
+  test.each(CLOSED)('english-conversion-contract/AC-12: only the Dutch file outside $path counts', async (entry) => {
+    const { inside, outside, added } = around(entry);
+    const onBase = entry.presentOnBase ? [inside] : [];
+    const written = [outside, ...added, ...(entry.presentOnBase ? [] : [inside])];
+    const repo = makeRepo({ base: filled(onBase), head: { write: filled(written) } });
+
+    const findings = await found(repo);
+
+    expect(findings.map((line) => line.split(':')[0]).toSorted(), entry.path).toStrictEqual(
+      [outside, ...added].toSorted(),
+    );
+  });
+});
