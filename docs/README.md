@@ -8,7 +8,7 @@ This template is meant for building web apps with coding agents. The documentati
 |---|---|
 | Understand what the template contains | [README](../README.md) |
 | Know the parts, the routes and the terms we use | [How it works](how-it-works.md) |
-| Follow the framework refactor | [Refactor plan](plans/backlog/framework-refactor.md), the only living plan |
+| Look up the framework refactor | [Refactor plan](plans/backlog/framework-refactor.md), closed on 30 December 2026 |
 | Start the local environment | [Running locally](../README.md#running-locally) |
 | Set up or repair a cloud environment for Claude Code | [Cloud environment](ENVIRONMENT.md) |
 | Report a bug or an idea, or read the AI policy | [Contributing](../CONTRIBUTING.md) |

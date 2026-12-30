@@ -24,4 +24,4 @@ falls behind. Its idea of showing what uses a file is taken over.
 - [x] On the twelve searches of `../graphify-run.md` it finds more of the expected files than graphify, in a shorter answer
 - [x] It goes along to apps: on the list in `.kit/starter.json`, without factory code, named in the starter's instructions, so `kit:update` (59) keeps it current there
 - [x] The instructions of the template and the starter name it in one line; the fixed load grows by no more than that line
-- [ ] Counted in a few real PRs, from their retros (28): how many searches an agent does before its first edit
+- [ ] Counted in a few real PRs, from their retros (28): how many searches an agent does before its first edit (now in #1959)

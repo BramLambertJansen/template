@@ -17,7 +17,7 @@ that stay). #1347 and #1171 moved to ticket 43, because stage G needs them first
 - [x] Dead `docs/reviews/` references removed; frozen history left alone. The exception in `check:language` stays: it is on
       the closed list of the spec
 - [x] Floor test list before and after in the PR (the `Floor-drop:` lines of #1967)
-- [ ] The owner triages the conversion lessons in stage H: closed as not planned with one line each, or kept open when
+- [x] The owner triaged the conversion lessons in stage H (#1383, #1230 and #1349 stay open): closed as not planned with one line each, or kept open when
       the tooling is reused. They are the sub-issues of #1383: #1180, #1230, #1249, #1318, #1320, #1321, #1349,
       #1379 and #1387. On 26 December 2026 #1372, #1393, #1404 (now in #1180), #1246, #1392 (#1318), #1206, #1213, #1402
       (#1230), #1179, #1222, #1295 (#1249), #1226, #1419 and #1423 (#1320) were merged into these, and #1382 and #1384
