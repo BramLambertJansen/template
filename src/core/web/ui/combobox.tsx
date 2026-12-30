@@ -166,6 +166,7 @@ function ComboboxPopup({
   );
 }
 
+/** @purpose Lets the user pick one value out of many, narrowing a long list by typing. Also: autocomplete, typeahead, searchable select. */
 export function Combobox(props: ComboboxProps) {
   assert(
     props.options.every((option) => option.value !== '') &&

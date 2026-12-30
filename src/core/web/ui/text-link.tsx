@@ -12,6 +12,7 @@ export const textLinkClasses =
 
 // A standalone link to a page within the app (spec text-link). With href: core does not know the typed routes of the
 // app. For navigation: NavLink; for a primary action: Button asChild.
+/** @purpose Underlined link within running text to another page of the app. Also: anchor, hyperlink, navigate. */
 export function TextLink({ href, className, onClick, ...props }: ComponentProps<'a'> & { readonly href: string }) {
   const router = useRouter();
   const follow = (event: MouseEvent<HTMLAnchorElement>) => {

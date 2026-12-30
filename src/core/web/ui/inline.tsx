@@ -15,6 +15,7 @@ const inlineVariants = cva('flex flex-row flex-wrap', {
 
 export type InlineProps = ComponentProps<'div'> & VariantProps<typeof inlineVariants>;
 
+/** @purpose Puts children next to each other and wraps them. Also: row, horizontal layout, button group, toolbar. */
 export function Inline({ gap, align, justify, className, ...props }: InlineProps) {
   return <div className={cn(inlineVariants({ gap, align, justify }), className)} {...props} />;
 }

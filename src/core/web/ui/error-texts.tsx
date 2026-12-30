@@ -4,6 +4,7 @@ import { coreErrorTexts } from '../copy/errors.ts';
 // The app passes its texts per error code (src/web/copy/errors.ts) once in main.tsx; core components read them here.
 const ErrorTexts = createContext<Readonly<Record<string, string>>>(coreErrorTexts);
 
+/** @purpose Gives every screen the message text that belongs to an error code. Also: translation, error messages, copy. */
 export function ErrorTextsProvider({
   texts,
   children,

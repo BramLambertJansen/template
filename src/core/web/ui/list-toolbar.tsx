@@ -85,6 +85,7 @@ function useDebouncedQuery(query: string, onQueryChange: (q: string) => void) {
 
 // Layout block for list pages (spec lijstpagina): search field, filters, sorting and "Filters wissen"; stacked at 375
 // px.
+/** @purpose Bar above a list to search, filter, order and reset it. Also: search box, sorting, clear filters. */
 export function ListToolbar(props: ListToolbarProps): ReactElement {
   const { value, change, reset } = useDebouncedQuery(props.query, props.onQueryChange);
   const base = useId();

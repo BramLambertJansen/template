@@ -10,6 +10,7 @@ export interface UnsavedChangesGuardProps {
   readonly discardLabel: string;
 }
 
+/** @purpose Stops navigation away while edits are not saved, and asks first. Also: leave page warning, lose changes, form. */
 export function UnsavedChangesGuard({
   when,
   busy = false,

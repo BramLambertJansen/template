@@ -23,6 +23,7 @@ function jsonFilename(filename: string): string {
   return name.toLowerCase().endsWith('.json') ? name : `${name}.json`;
 }
 
+/** @purpose Fetches data and saves it as a JSON file on the device. Also: export, backup, download my data. */
 export function DownloadJsonButton({ load, filename, label, busyLabel, doneLabel }: DownloadJsonButtonProps) {
   const name = jsonFilename(filename);
   const errorText = useErrorText();

@@ -63,6 +63,7 @@ function TopbarNav({ items }: { readonly items: readonly NavItem<string>[] }) {
 // the items on the left, topbarActions and the profile menu on the right. Narrower (also below md and at 200 % text)
 // the bar shows the menu button with the same sheet as the SidebarShell. Guarantees from ShellFrame; toasts from
 // ToastProvider. Without nav items no nav, menu button or sheet.
+/** @purpose App layout with the navigation in a horizontal bar above the content. Also: page layout, shell, header menu. */
 export function TopbarShell({ nav, userName, menuItems, topbarActions, routeKey, buildInfo, children }: ShellProps) {
   const [menuOpen, setMenuOpen] = useState(false);
   const hasNav = nav.length > 0;

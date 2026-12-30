@@ -68,6 +68,7 @@ export interface TokenSwatchProps {
 }
 
 // A colour swatch (decorative, aria-hidden) with the token name as visible text; for the catalogue only.
+/** @purpose Shows one colour token of the theme as a sample with its name. Also: palette, design system catalogue. */
 export function TokenSwatch({ color }: TokenSwatchProps) {
   return (
     <div className="flex min-w-0 items-center gap-3">

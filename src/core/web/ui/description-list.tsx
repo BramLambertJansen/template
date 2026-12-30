@@ -9,6 +9,7 @@ export interface DescriptionItem {
 export interface DescriptionListProps {
   readonly items: readonly DescriptionItem[];
 }
+/** @purpose Shows the properties of one record as label and value pairs. Also: details, key value, summary, facts. */
 export function DescriptionList({ items }: DescriptionListProps) {
   assert(new Set(items.map((item) => item.id)).size === items.length, 'DescriptionList item ids must be unique');
   return (

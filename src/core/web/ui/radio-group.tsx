@@ -21,6 +21,7 @@ export interface RadioGroupProps {
 }
 
 // Native radios provide exclusive selection and arrow keys. The ref points to the first usable group anchor.
+/** @purpose Set of options that are all on screen, where only one can be picked. Also: radio buttons, single choice. */
 export function RadioGroup(props: RadioGroupProps) {
   const { id, name, label, value, options, onValueChange, onBlur, ref, disabled, description, error } = props;
   const generatedId = useId();

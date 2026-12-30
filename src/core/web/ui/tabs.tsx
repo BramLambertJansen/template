@@ -72,6 +72,7 @@ function useTabs(props: TabsProps) {
   return { root, trigger, panel, visible, focusId, activate, navigate, tracked, setRoving };
 }
 
+/** @purpose Switches between views of the same page, one visible at a time. Also: tab bar, segmented control, sections. */
 export function Tabs(props: TabsProps) {
   const ids = props.items.map((item) => item.id);
   assert(ids.every((id) => id !== '') && new Set(ids).size === ids.length, 'Tabs need unique non-empty ids');

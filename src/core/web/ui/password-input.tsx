@@ -9,6 +9,7 @@ export type PasswordInputProps = Omit<ComponentProps<'input'>, 'type'> & {
   readonly visibilityLabel?: string;
 };
 
+/** @purpose Field for a password or secret that can be shown or hidden. Also: reveal, show password, eye, credential. */
 export function PasswordInput({ id, disabled, className, visibilityLabel, ...props }: PasswordInputProps) {
   const uiTexts = useUiTexts();
   const toggle = visibilityLabel ?? uiTexts.visibilityToggle;

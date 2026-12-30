@@ -10,6 +10,7 @@ const stackVariants = cva('flex flex-col', { variants: { gap: gapVariants }, def
 export type StackProps = HTMLAttributes<HTMLElement> &
   VariantProps<typeof stackVariants> & { readonly as?: 'div' | 'section' | 'ul' | 'ol' };
 
+/** @purpose Puts children under each other with even space between. Also: column, vertical layout, spacing, gap. */
 export function Stack({ as = 'div', gap, className, ...props }: StackProps) {
   return createElement(as, { ...props, className: cn(stackVariants({ gap }), className) });
 }

@@ -150,6 +150,7 @@ function useModal(open: boolean) {
   return { ref, closing };
 }
 
+/** @purpose Window on top of the page for a task or details, centred or from the side. Also: modal, popup, overlay, drawer, sheet. */
 export function Dialog({
   open,
   onOpenChange,

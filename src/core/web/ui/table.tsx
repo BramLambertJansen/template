@@ -6,6 +6,7 @@ import { cn } from './cn.ts';
 // Scrollable with the keyboard (WCAG 2.1.1, axe scrollable-region-focusable): the wrapper is focusable and has a name.
 // regionRef: whoever wants to move the focus to the table puts it on this wrapper; only it carries the name and focus
 // ring (spec accountbeheer-uitbreiding, focus after revoking).
+/** @purpose Plain grid of rows and columns that scrolls sideways on narrow screens. Also: tabular data, spreadsheet view. */
 export function Table({
   className,
   label,
@@ -25,18 +26,22 @@ export function Table({
   );
 }
 
+/** @purpose Group of the column heading rows at the top of a table. Also: thead. */
 export function TableHeader({ className, ...props }: ComponentProps<'thead'>) {
   return <thead className={cn('bg-table-header [&_tr]:border-table-row', className)} {...props} />;
 }
 
+/** @purpose Group of the data rows of a table. Also: tbody. */
 export function TableBody({ className, ...props }: ComponentProps<'tbody'>) {
   return <tbody className={cn('[&_tr:last-child]:border-0', className)} {...props} />;
 }
 
+/** @purpose One horizontal line of cells in a table. Also: tr, record. */
 export function TableRow({ className, ...props }: ComponentProps<'tr'>) {
   return <tr className={cn('border-table-row', className)} {...props} />;
 }
 
+/** @purpose Heading cell that names one column of a table. Also: th, column title. */
 export function TableHead({ className, ...props }: ComponentProps<'th'>) {
   return (
     <th
@@ -47,6 +52,7 @@ export function TableHead({ className, ...props }: ComponentProps<'th'>) {
   );
 }
 
+/** @purpose One value in a row and column of a table. Also: td, field. */
 export function TableCell({ className, ...props }: ComponentProps<'td'>) {
   return <td className={cn('px-3 py-table-cell-y align-middle whitespace-nowrap', className)} {...props} />;
 }

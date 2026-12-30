@@ -11,6 +11,7 @@ interface PageHeaderProps {
   readonly preview?: boolean;
 }
 
+/** @purpose Top of a screen with its title and the main buttons. Also: heading, page actions, toolbar, new button. */
 export function PageHeader({ title, actions, documentTitle = true, preview = false }: PageHeaderProps) {
   return (
     <div className="flex flex-wrap items-center justify-between gap-4">

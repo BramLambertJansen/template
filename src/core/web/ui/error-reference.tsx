@@ -9,6 +9,7 @@ export interface ErrorReferenceProps {
 // Spec foutreferentie: "Referentie: <id>" with a copy button on a server error with a valid requestId, otherwise
 // nothing (no empty line). Never shows code, status, message or anything else of the error; the id is selectable text
 // if copying fails.
+/** @purpose Shows the support code of a server error, to copy and report. Also: request id, trace, reference number, help desk. */
 export function ErrorReference({ error }: ErrorReferenceProps) {
   const uiTexts = useUiTexts();
   const id = supportReference(error);

@@ -10,6 +10,7 @@ export interface SelectOption {
 
 // Native <select>: keyboard, screen reader and mobile work as the user expects; the same border and focus ring as
 // Input.
+/** @purpose Native dropdown to pick one option from a short list. Also: choice, picker, dropdown field. */
 export function Select({
   options,
   className,

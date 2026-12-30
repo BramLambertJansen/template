@@ -12,6 +12,7 @@ export interface BulkActionsProps {
   readonly children: ReactNode;
 }
 
+/** @purpose Holds the buttons that act on all selected items at once. Also: batch, multi select, selection bar, chosen rows, mass delete. */
 export function BulkActions({
   selectedCount,
   summary,

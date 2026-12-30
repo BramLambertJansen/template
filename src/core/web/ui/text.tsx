@@ -15,6 +15,7 @@ const textVariants = cva('', {
 export type TextProps = HTMLAttributes<HTMLElement> &
   VariantProps<typeof textVariants> & { readonly as?: 'p' | 'span' | 'div' };
 
+/** @purpose Paragraph or inline text in the sizes and tones of the theme. Also: typography, body copy, muted, caption. */
 export function Text({ as = 'p', size, tone, weight, className, ...props }: TextProps) {
   return createElement(as, { ...props, className: cn(textVariants({ size, tone, weight }), className) });
 }

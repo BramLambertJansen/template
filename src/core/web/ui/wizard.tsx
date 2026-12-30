@@ -125,6 +125,7 @@ function useSubmitOnce(onSubmit: () => Promise<unknown>) {
   };
 }
 
+/** @purpose Guides through a long form in several steps, one at a time. Also: stepper, multi step, onboarding, next, previous. */
 export function Wizard({ label, steps, onSubmit, submitLabel, headingLevel = 2 }: WizardProps) {
   const uiTexts = useUiTexts();
   const ids = steps.map((step) => step.id);

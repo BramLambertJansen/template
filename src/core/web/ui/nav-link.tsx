@@ -27,6 +27,7 @@ export function useIsActiveHref(): (href: string) => boolean {
 
 // Link within the app via the router (no full reload). With href: core does not know the typed routes of the app.
 // aria-current="page" on the active link (also for a subpage of it; with a query in href: see isActiveHref).
+/** @purpose Links to a page in a menu and marks the current one. Also: navigation item, active link, menu entry. */
 export function NavLink({ href, className, onClick, ...props }: ComponentProps<'a'> & { readonly href: string }) {
   const router = useRouter();
   const active = useIsActiveHref()(href);

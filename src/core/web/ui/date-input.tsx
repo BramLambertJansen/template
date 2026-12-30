@@ -25,6 +25,7 @@ function openPicker(input: HTMLInputElement | null) {
 }
 
 // A calendar date stays YYYY-MM-DD (or empty); no Date, time zone or custom calendar.
+/** @purpose Field for a calendar day with a picker, without a time. Also: date picker, calendar, deadline, birthday. */
 export function DateInput({ id, ref, className, disabled, readOnly, pickerLabel, ...props }: DateInputProps) {
   const uiTexts = useUiTexts();
   const picker = pickerLabel ?? uiTexts.openCalendar;

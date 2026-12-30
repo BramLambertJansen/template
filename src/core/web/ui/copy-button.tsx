@@ -10,6 +10,7 @@ export interface CopyButtonProps {
   readonly disabled?: boolean;
 }
 
+/** @purpose Copies a text to the clipboard on click and confirms it. Also: copy link, copy code, paste, share. */
 export function CopyButton({ value, label, copiedLabel, errorLabel, disabled = false }: CopyButtonProps) {
   const uiTexts = useUiTexts();
   const pending = useRef(false);

@@ -17,6 +17,7 @@ export interface UiLanguageProviderProps extends Language {
   readonly children: ReactNode;
 }
 
+/** @purpose Sets the language and fixed texts that the whole app uses. Also: locale, translation, i18n, dutch, english. */
 export function UiLanguageProvider({ locale, texts, children }: UiLanguageProviderProps) {
   // Before paint, so a screen reader never gets the text under the other language.
   useLayoutEffect(() => {

@@ -21,6 +21,7 @@ interface DropdownMenuProps {
   readonly align?: 'start' | 'end';
 }
 
+/** @purpose Opens a list of actions from a button, for example on a row. Also: choices, overflow, context menu, more options, kebab. */
 export function DropdownMenu({ trigger, items, align = 'end' }: DropdownMenuProps) {
   return (
     <Menu.Root modal={false}>

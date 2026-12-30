@@ -103,6 +103,7 @@ function ConfirmError({
   );
 }
 
+/** @purpose Asks for a yes before something is deleted or cannot be undone. Also: are you sure, confirmation, warning modal, remove. */
 export function ConfirmDialog({
   open,
   onOpenChange,

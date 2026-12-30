@@ -14,6 +14,7 @@ interface CenteredCardProps {
 // has been shown, so the shell moves the focus to the h1 after sign-in (spec schillen); not as a preview or inside a
 // shell. Inside a shell (e.g. /email-bevestigen) a div without a full-screen background: the frame renders the only
 // main.
+/** @purpose Screen without menu: a narrow box in the middle of the window. Also: login, sign in, auth page, invitation. */
 export function CenteredCard({ title, description, children, preview = false }: CenteredCardProps) {
   useMarkScreenShown(!preview);
   const inside = useInsideFrame();

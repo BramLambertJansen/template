@@ -15,6 +15,7 @@ export interface HeadingProps {
   readonly children: ReactNode;
 }
 
+/** @purpose Title of a part of a page at level one to six, in the matching size. Also: h2, h3, subtitle. */
 export function Heading({ level, id, className, children }: HeadingProps) {
   return createElement(`h${String(level)}`, { id, className: cn(headingVariants({ level }), className) }, children);
 }

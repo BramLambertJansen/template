@@ -9,6 +9,7 @@ interface FieldProps {
 }
 
 // Label above the field, help text and error below it (framework §7). The ids match aria-describedby of FormField.
+/** @purpose Wraps one form control with its label, help text and error message. Also: form row, label, validation. */
 export function Field({ id, label, description, error, children }: FieldProps) {
   return (
     <div className="flex flex-col gap-1.5">

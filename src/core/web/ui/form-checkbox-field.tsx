@@ -11,6 +11,7 @@ interface FormCheckboxFieldProps<Input extends FieldValues, Output> {
   readonly disabled?: boolean;
 }
 
+/** @purpose Tick box inside a validated form, with help text and error. Also: form toggle, boolean field, accept terms. */
 export function FormCheckboxField<Input extends FieldValues, Output>(props: FormCheckboxFieldProps<Input, Output>) {
   const { form, name, label, description, disabled } = props;
   const { field, fieldState } = useController({ control: form.control, name });

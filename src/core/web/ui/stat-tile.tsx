@@ -31,6 +31,7 @@ function filled(text: string): boolean {
 
 // KPI tile (spec ui-weergave-basis). The app formats the value with format; the direction of the trend is in icon and
 // text, never in colour alone.
+/** @purpose Box with one headline number and whether it goes up or down, for a dashboard. Also: kpi, key metric, statistic, counter. */
 export function StatTile({ label, value, description, trend, link }: StatTileProps) {
   assert(filled(label) && filled(value), 'StatTile needs a label and a value');
   assert(trend === undefined || filled(trend.label), 'StatTile trend needs a label');
