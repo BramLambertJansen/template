@@ -77,7 +77,8 @@ writing; if a target already exists, nothing is written.
     `src/web/lib/nav-guard.test.tsx` requires per role that a visible item leads to a route the guard lets through.
 11. **E2E**: the screen gets an entry in `e2e/screens.ts` that opens it with data and returns what proves that (sign in with
     `signInAs` of `e2e/support/own-account.ts`; import nothing but types from `@playwright/test` there). `e2e/screens.spec.ts`
-    runs `checkScreen` on each entry and `pnpm check:catalog` refuses a screen without one. A test per AC in
+    runs `checkScreen` on each entry and `pnpm check:catalog` refuses a screen without one; a route that only redirects
+    sets no `component` and needs no entry. A test per AC in
     `e2e/<name>.spec.ts` (shape: `e2e/files.spec.ts`), with `checkScreen(name, shows)` of `e2e/support/screen-check.ts` for
     an empty state, an error or an open dialog where it matters: 320, 375, 768 and 1280 px, light and dark, text at 200 %.
 
@@ -208,14 +209,16 @@ without its first `/`, with `_` for other signs, and `index` for `/`. CI uploads
 artifact `screens-<n>`, kept 7 days (a red run has them in `runner-output-<n>`):
 
 ```bash
-gh api "repos/{owner}/{repo}/actions/runs/<run-id>/artifacts" --jq '.artifacts[] | {id, name}'
 gh run download <run-id> -n screens-<n> -D .runner-output/screens
 ```
 
-A session cannot always download it: a cloud session on the default network refuses GitHub's storage
-(`*.blob.core.windows.net`). Give the owner the link of the artifact instead
-(`https://github.com/<owner>/<repo>/actions/runs/<run-id>/artifacts/<artifact-id>`) and say so; work around nothing. The
-owner may allow that storage in the environment.
+A session cannot always download it: a cloud session has only `gh api`, and on the default network GitHub's storage is
+refused (`*.blob.core.windows.net`). Give the owner the page of the run instead
+(`https://github.com/<owner>/<repo>/actions/runs/<run-id>`, the artifact is at its foot) and say so; work around nothing.
+The owner may allow that storage in the environment.
+
+A checked screen shows only made-up data, and never a state that shows a code, key or link: in a public repository others
+can read the pictures and the messages of the check.
 
 ## Merge conflicts
 
