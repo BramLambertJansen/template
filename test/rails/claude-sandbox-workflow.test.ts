@@ -297,7 +297,23 @@ test.each([
   expect(deny.filter((rule) => covers(rule, `${ARTIFACTS}${name}`))).toStrictEqual([]);
 });
 
+// AC-3, both directions: a rule that names something of either server, or a broader rule that covers one of its tools.
+function opensArtifactsOrDocs(rule: string): boolean {
+  const named = /^mcp__(claude-artifacts|Claude_Docs)/.test(rule);
+  return named || [`${ARTIFACTS}read_artifact`, 'mcp__Claude_Docs__read'].some((tool) => covers(rule, tool));
+}
+
+test.each([`${ARTIFACTS}read_file`, 'mcp__Claude_Docs__create', `${ARTIFACTS}list_*`, 'mcp__*', 'mcp__claude-*'])(
+  'read-design-link/AC-3: an allow rule like %s would be caught',
+  (rule) => {
+    expect(opensArtifactsOrDocs(rule)).toBe(true);
+  },
+);
+
+test('read-design-link/AC-3: a rule of another server is not caught', () => {
+  expect(opensArtifactsOrDocs('mcp__context7__query-docs')).toBe(false);
+});
+
 test('read-design-link/AC-3: no allow rule covers a tool of the artifact or docs server', () => {
-  const tools = [`${ARTIFACTS}read_artifact`, 'mcp__Claude_Docs__read'];
-  expect(allow.filter((rule) => tools.some((tool) => covers(rule, tool)))).toStrictEqual([]);
+  expect(allow.filter(opensArtifactsOrDocs)).toStrictEqual([]);
 });

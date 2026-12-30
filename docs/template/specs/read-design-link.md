@@ -82,7 +82,7 @@ R-SEC-09, R-ROLE-12 and `AGENTS.md` ask for a pinned version and except only `co
 |---|---|---|
 | R-SEC-09 | ``(not `context7`: that server cannot be pinned; it stays read-only, and the role gate asks per call)`` | ``(not `context7` and `claude-artifacts`: those servers cannot be pinned; they stay read-only, and the role gate asks per call)`` |
 | R-ROLE-12 | ``(`context7` is not on it: the role gate asks`` | ``(`context7` and `claude-artifacts` are not on it: the role gate asks`` |
-| `AGENTS.md` | ``MCP only read-only, version pinned (`context7`: no pin), except`` | ``MCP read-only, pinned (not `context7`, `claude-artifacts`), except`` |
+| `AGENTS.md` | ``MCP only read-only, version pinned (`context7`: no pin), except`` | ``MCP read-only; pinned (not `context7`, `claude-artifacts`), except`` |
 | `AGENTS.md`, same sentence | `or its own check-in` | `or own check-in` |
 
 `AGENTS.md` may not grow (R-DOC-06); the shorter words make room and change no meaning. ADR 0120 gets this line after line 29, the end of its last `Revised:` entry and before the blank line:
