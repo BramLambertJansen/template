@@ -79,7 +79,8 @@ Per line an existing path from `docs/golden-path.md` (the files feature) and wha
 ## Reuse and UX
 
 - Existing components: `PageHeader`, `AsyncView` (with `refresh`, so that a failed load of more rows keeps the list),
-  `DataTable` with `loadMore`, `ListToolbar` and `useListSearch` for search and sort in the search params.
+  `DataTable` with `loadMore`, `ListToolbar` and `useListSearch` for search and sort in the search params
+  (`node scripts/kit/code-map.mjs --components <words>`).
 - States per screen: loading, empty, error, busy, success, stale
 - All visible text verbatim: see "Open questions".
 - Focus order and keyboard:

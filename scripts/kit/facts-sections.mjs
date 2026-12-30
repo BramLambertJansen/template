@@ -339,7 +339,9 @@ export const codeSections = {
     const list = components();
     return {
       json: { catalogue: CATALOG, list },
-      heading: `catalog ${CATALOG}; public = exported from src/web/ui, internal = only inside the kit`,
+      heading:
+        `catalog ${CATALOG}; public = exported from src/web/ui, internal = only inside the kit; ` +
+        'search on purpose: node scripts/kit/code-map.mjs --components <words>',
       content: componentsText(list),
     };
   },

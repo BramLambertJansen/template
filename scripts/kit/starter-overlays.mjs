@@ -13,9 +13,11 @@
 //   starter/hooks/lib/shell-exact.mjs <- rails/hooks/lib/shell-exact.mjs (byte for byte: the guard of an app reads with it)
 //   starter/.claude/agents/{architect,developer,tester}.md <- .claude/agents/ (the shared part, with the frontmatter and the
 //                                        section "In this repository" of the starter file itself; spec shared-agents)
+//   starter/.claude/rules/web.md      <- .claude/rules/web.md (the screen rules of an app, without R-ids, sources and the
+//                                        parts "How" and "Built"; spec component-search)
 // test/scripts/starter-overlays.test.ts asserts the committed overlays equal the derivation.
 // Regenerate: node scripts/kit/starter-overlays.mjs --write
-import { readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { templateUrl } from './read-gates.mjs';
@@ -38,6 +40,7 @@ export const OVERLAYS = /** @type {const} */ ([
   { source: '.claude/agents/architect.md', overlay: 'starter/.claude/agents/architect.md' },
   { source: '.claude/agents/developer.md', overlay: 'starter/.claude/agents/developer.md' },
   { source: '.claude/agents/tester.md', overlay: 'starter/.claude/agents/tester.md' },
+  { source: '.claude/rules/web.md', overlay: 'starter/.claude/rules/web.md' },
 ]);
 
 const ESLINT_HEADER =
@@ -166,7 +169,6 @@ export function deriveSpecSkeletonOverlay(source) {
       ['Search and sort (spec lijstpagina): ', 'Search and sort: '],
       [' (spec lijstpagina, key budget)', ''],
       ['what you take over; `check-docs` checks the\npath.', 'what you take over.'],
-      ['\n  (`node scripts/kit/facts.mjs components`)', ''],
       [
         'A new or changed AC without a valid `Test:` turns `pnpm ratchet` red at once. When that test file names the id,\n' +
           'the AC is built; in the PR that builds or changes it, the `Test:` path must then exist, without `(new)`, and name the id,\n' +
@@ -532,6 +534,54 @@ export function deriveAgentOverlay(source, overlay, name) {
   return `${frontmatter}\n${[first, ownLine(name), ...rest].join('\n\n')}\n\n${section}`;
 }
 
+// The screen rules of an app (spec component-search): each rule of the template is taken or left out by name, so that a
+// new one cannot be forgotten. R-EXC-03: its exceptions are in core. R-WEB-08: the catalogue page is the kit's.
+const SCREEN_RULES_TAKEN = new Set(
+  [
+    'R-UI-01 R-UI-02 R-UI-03 R-UI-04 R-UI-05 R-UI-06 R-UI-07',
+    'R-WEB-01 R-WEB-02 R-WEB-03 R-WEB-04 R-WEB-05 R-WEB-07 R-CODE-07',
+  ]
+    .join(' ')
+    .split(' '),
+);
+const SCREEN_RULES_LEFT = new Set(['R-EXC-03', 'R-WEB-08']);
+const SCREEN_RULES_HEAD = `---
+paths:
+  - "src/web/**"
+---
+
+# Rules for screens
+
+Read before planning or editing \`src/web\`. This file is the kit's: an update replaces it. What this app adds goes in \`CLAUDE.app.md\`, "Screens and text".
+
+`;
+
+/** @param {string} source the template .claude/rules/web.md @returns {string} */
+export function deriveScreenRulesOverlay(source) {
+  const file = '.claude/rules/web.md';
+  const text = applyCuts(
+    source,
+    [
+      ['; the account module imports the base kit directly', ''],
+      [
+        'a base component for every app through a PR in the template',
+        'something every app needs: file a lesson (`.claude/skills/deliver/lessons.md`)',
+      ],
+      ['node scripts/kit/facts.mjs tokens', 'node scripts/tokens.mjs'],
+      ['formatting only through `lib/format.ts`', 'formatting only through `useFormat()`'],
+    ],
+    file,
+  );
+  const rules = text.split('\n').flatMap((line) => {
+    const [, id, body = ''] = /^- \*\*(R-[A-Z]+-\d+)\*\* (.*)$/.exec(line) ?? [];
+    if (id === undefined || SCREEN_RULES_LEFT.has(id)) return [];
+    if (!SCREEN_RULES_TAKEN.has(id))
+      throw new Error(`${file}: ${id} is neither taken into the screen rules of an app nor left out`);
+    return [`- ${body.replace(/ \([^()]*\)$/, '')}`];
+  });
+  return `${SCREEN_RULES_HEAD}${rules.join('\n')}\n`;
+}
+
 const DERIVE = {
   'eslint.config.js': deriveEslintOverlay,
   'scripts/kit/cage.mjs': deriveKooiOverlay,
@@ -548,6 +598,7 @@ const DERIVE = {
   '.claude/agents/architect.md': deriveAgentOverlay,
   '.claude/agents/developer.md': deriveAgentOverlay,
   '.claude/agents/tester.md': deriveAgentOverlay,
+  '.claude/rules/web.md': deriveScreenRulesOverlay,
 };
 
 /** The derived text for each overlay: `{ overlay, text }`; an agent needs its committed starter file too. @param {string} [repo] */
@@ -566,6 +617,7 @@ if (process.argv[1] !== undefined && path.resolve(process.argv[1]) === fileURLTo
     process.exit(2);
   }
   for (const { overlay, text } of derivedOverlays()) {
+    mkdirSync(path.dirname(path.join(REPO, overlay)), { recursive: true });
     writeFileSync(path.join(REPO, overlay), text);
     console.log(`wrote ${overlay}`);
   }
