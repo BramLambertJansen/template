@@ -9,7 +9,7 @@ Read [`.claude/repo.md`](../../repo.md), the repo file, first, together with you
 
 No fix before the cause is proven: first the output that proves it, then the first edit of the fix. Every changed line follows from that cause.
 
-One exception to that order: users of a running app are hurt by it now. Then first limit the harm and keep the evidence, as `docs/operations/incidents.md` says. You propose the step; the person who operates the app takes it, and you change no code for it. Limiting the harm is no fix: the steps below follow after it.
+One exception to that order: users of a running app are hurt by it now. Then first limit the harm and save the log of the host before it is gone, as `docs/operations/incidents.md` says. You propose both; the person who operates the app does them, and you change no code for it. Limiting the harm is no fix: the steps below follow after it.
 
 ## 1. Reproduce
 

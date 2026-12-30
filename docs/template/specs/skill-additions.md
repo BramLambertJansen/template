@@ -69,7 +69,7 @@ Use for a red CI job, a failing or wavering test, an error, a wrong result or so
 **A paragraph** directly under the one that starts with "No fix before the cause is proven", which stays as it is:
 
 ```text
-One exception to that order: users of a running app are hurt by it now. Then first limit the harm and keep the evidence, as `docs/operations/incidents.md` says. You propose the step; the person who operates the app takes it, and you change no code for it. Limiting the harm is no fix: the steps below follow after it.
+One exception to that order: users of a running app are hurt by it now. Then first limit the harm and save the log of the host before it is gone, as `docs/operations/incidents.md` says. You propose both; the person who operates the app does them, and you change no code for it. Limiting the harm is no fix: the steps below follow after it.
 ```
 
 **A bullet** in step 1, after "Wrong result":
