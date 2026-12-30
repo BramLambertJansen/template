@@ -135,7 +135,8 @@ and an equal body, as `docs/template-changelog.d/README.md` prescribes.
   detector (`test/scripts/fixtures/language/`), `db/migrations/` and `docs/template-changelog.d/` as they are on the base,
   the rows of `docs/normen-vervallen.md` that are on the base, `*.nl.ts` and `copy.nl.ts.tmpl` by full path,
   `db/schema.snapshot.sql` with its frozen copy under `test/rails/fixtures/kit-names/` until the database track is done, and
-  the frozen logs and files under `test/scripts/fixtures/ci-cause/` and `test/rails/fixtures/path-table/`.
+  the frozen logs and files under `test/scripts/fixtures/ci-cause/` and `test/rails/fixtures/path-table/`. For names also
+  a generated `*.gen.ts` file, and the five names of `keptNames` in `.kit/language-words.json`, each for its own file.
 - **What is left in the tree** is translated in this PR, or earlier in a PR of its own: 316 texts at `31cd3ad56` (example
   answers in `docs/new-app.md`, `Revised:` lines of ADRs, samples in tests) and the names that PR 2 leaves. A name such as
   `Anna de Vries` in an example becomes an English one.

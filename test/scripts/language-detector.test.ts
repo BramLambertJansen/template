@@ -137,6 +137,18 @@ describe('english-conversion-contract/AC-19: the detector source and its word li
   });
 });
 
+describe('english-conversion-contract/AC-19: the names that stay Dutch', () => {
+  // A new entry lets a Dutch name through in its file, so the list is written out here (spec, rule 3).
+  test('english-conversion-contract/AC-19: keptNames holds exactly five names, each for its own file', () => {
+    const list: unknown = JSON.parse(readFileSync(path.join(ROOT, '.kit/language-words.json'), 'utf8'));
+    expect(Reflect.get(Object(list), 'keptNames')).toStrictEqual({
+      'src/core/web/account/types.ts': ['ingesteld', 'gewijzigd', 'sessie'],
+      'src/core/api/dev/seed-accounts.ts': ['SEED_DEMO_WACHTWOORD'],
+      'src/web/features/layout/shell-example.ts': ['schil'],
+    });
+  });
+});
+
 describe('english-conversion-contract/AC-20: labelled sample', () => {
   test('english-conversion-contract/AC-20: the sample has 200 real units with both labels', () => {
     const sample = unsafeCast<LabelledSample>(languageJson('labelled-sample.json'), 'fixture shape');

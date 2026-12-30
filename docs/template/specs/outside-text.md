@@ -110,7 +110,7 @@ Two readers of that line change with it:
   (`unknown value: <English heading>`, issue-leerpunt/AC-11) stays the same.
 
 This was the only way in for submitted text. The other lines of the comment hold only labels and options of the form on `main`, fixed words
-and the issue number: `missing`, `order`, `empty` (`lesson.mjs:132-137`), `duplicateHeadings` (`:102-108`, the word pairs),
+and the issue number: `missing`, `order`, `empty` (`lesson.mjs:132-137`),
 `rationaleErrors` (`:170`) and `COMMENT_WITHOUT_EVIDENCE` (`:24`).
 
 ## Acceptance criteria

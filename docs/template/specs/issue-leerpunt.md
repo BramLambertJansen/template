@@ -122,7 +122,7 @@ github-route).
   `opened` and `edited`, against `.github/ISSUE_TEMPLATE/lesson.yml` of the trusted base; the optional `Rationale` and `Earlier`
   may be left out. `create` refuses on every problem of `checkBody` (a required heading missing or empty, an unknown kind or place, a wrong order, a missing rationale part with `Remove or simplify`): exactly what
   that workflow would label `lesson-incomplete`. `update` refuses only on a missing required heading. The title is `Lesson: ` with text after it.
-  Cases: a full English body; a full Dutch body on `update`; a body shortened under its headings on `update`; `Check: <explanation>` as place, refused on `create` and accepted on
+  Cases: a full body; a body shortened under its headings on `update`; `Check: <explanation>` as place, refused on `create` and accepted on
   `update`; per required heading one body without it; title and body both wrong (one line names both); all six required headings missing with a wrong title, and a place with a long explanation: the whole line fits in 512 bytes and ends uncut; a changed `lesson.yml` in the worktree changes nothing; `comment` and the closings are not checked.
   Test: `test/scripts/issue-lesson.test.ts`
 
@@ -131,7 +131,7 @@ github-route).
 | Situation | Behaviour | Error code |
 |---|---|---|
 | A file breaks a file rule | `issue:lesson: <file> is not allowed (<rule>)` | exit 1 |
-| Title or body does not follow the form (AC-11) | `issue:lesson: not the lesson form: <problem>; <problem>`; problems are `title must start with "Lesson: "` and those of `checkBody`, each as a word and the English heading, never the value: `missing: Kind`, `empty: Cost`, `unknown value: Proposed place`, `order: Source`, `twice: Kind`, `rationale missing: Metrics` | exit 1 |
+| Title or body does not follow the form (AC-11) | `issue:lesson: not the lesson form: <problem>; <problem>`; problems are `title must start with "Lesson: "` and those of `checkBody`, each as a word and the English heading, never the value: `missing: Kind`, `empty: Cost`, `unknown value: Proposed place`, `order: Source`, `rationale missing: Metrics` | exit 1 |
 | No `lesson.yml` on the trusted base | `issue:lesson: .github/ISSUE_TEMPLATE/lesson.yml is not on main` | exit 1 |
 | Issue 404, moved to another repository, a PR, no label or closed | `issue:lesson: #<n> is not an open lesson` | exit 1 |
 | Duplicate target equal, 404 or not a lesson | `issue:lesson: #<m> is not an open lesson` | exit 1 |

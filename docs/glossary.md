@@ -138,6 +138,8 @@ Proposed in the phase 0 PR and in the PR of each part of phase 2; the merge conf
 | environment `NIEUWE_APP_WERKMAP`, `NIEUWE_APP_BEZETTE_POORTEN`, `NIEUWE_APP_INOTIFY_WATCHES`, `NIEUWE_APP_OS_RELEASE`, `NIEUWE_APP_PID1_COMM` | `NEW_APP_WORKTREE`, `NEW_APP_BUSY_PORTS`, `NEW_APP_INOTIFY_WATCHES`, `NEW_APP_OS_RELEASE`, `NEW_APP_PID1_COMM` |
 | environment in tests `KOOI_GEHEIM`, `KOOI_HOME`, `NEGEER_TERM`, `HOOK_VEROUDER`, `STUB_MIGRATIES`, `STUB_FAALT`, `MISE_FAALT`, `MISE_ONTBREEKT`, `MISE_BLIJFT_ONTBREKEN`, `PNPM_VERSIE` | `CAGE_SECRET`, `CAGE_HOME`, `IGNORE_TERM`, `HOOK_AGE`, `STUB_MIGRATIONS`, `STUB_FAILS`, `MISE_FAILS`, `MISE_MISSING`, `MISE_STAYS_MISSING`, `PNPM_VERSION` |
 | facts line `Begin met de feiten` / `Begin met taakrelevante feiten` | `Start with the facts` / `Start with task-relevant facts` |
+| status line suffix `gevalideerd: <sha>` | `validated: <sha>` |
+| CI job and script `leerpunt-check` | `lesson-check` |
 | labels `leerpunt-onvolledig`, `leerpunt-zonder-bewijs` | `lesson-incomplete`, `lesson-without-evidence` |
 | issue title `Toolchain: achterstand of volgende major` | `Toolchain: backlog or next major` |
 | `.claude/gates.json` keys `paden`, `onderhoud`, `schrijven`, `besluit`, `altijdVragen`, `voorReview`, `goedkeurders`, `werkmapNegeer`, `leerpunt` | `paths`, `maintenance`, `write`, `decision`, `alwaysAsk`, `beforeReview`, `approvers`, `worktreeIgnore`, `lesson` |
