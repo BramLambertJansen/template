@@ -232,7 +232,9 @@ earlier as a PR of its own; (6) the last run of the tools, output in the PR, the
 Then:
 
 5. **Owner, in the checkout of this PR:** `git rm` of the five old stubs in `.claude/hooks/` (`meting.mjs`, `melding.mjs`,
-   `rolhek.mjs`, `statusregel.mjs`, `werkstraat.mjs`); an agent cannot delete there and gives the commands in full.
+   `rolhek.mjs`, `statusregel.mjs`, `werkstraat.mjs`) and of the two that PR 2 of phase 8 left: the old loader `laden.mjs`
+   and the dead stub `effect.mjs`; an agent cannot delete there and gives the commands in full. No test may need these
+   files any more by then (`hook-doors` goes, rule 4).
 6. **Owner:** lands the PR and brings the main checkout to `main`. A session on a branch that lacks PR 2 stops before that
    branch brings in `main` and starts again after it (Edge cases).
 
