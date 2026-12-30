@@ -11,6 +11,7 @@ Verbatim from `docs/framework.md`; on a difference the rulebook wins.
 
 - **R-UI-02** shadcn base kit in `src/core/web/ui`; app components and variants in `src/web/ui`, the only import source for `features/`; kit components through `src/web/ui/kit.ts`, own ones in `src/web/ui/index.ts`; the account module imports the base kit directly; variants in one CVA recipe, derive, do not fork; a base component for every app through a PR in the template; a shell (`SidebarShell`, `TopbarShell`) is built on `ShellFrame` (0040, spec schillen)
 - **R-UI-03** Search first on what it must do, in English: `node scripts/kit/code-map.mjs --components <words>`; extend the recipe; if nothing fits: stop and propose a variant (AGENTS, rules)
+- **R-UI-09** An app keeps its style in one style book, `docs/design/style-book.md`: read it before planning or editing a screen or component; every own component has one row there with its reason (`check:catalog`); the owner lands every change; how to change it: `docs/design/_style-recipes.md`; two components that do the same: finish your own work and report them, merge them only after the owner's yes (spec style-book)
 - **R-UI-01** Tokens in three layers: primitive (never directly), semantic and component (both app layer in `src/web/styles/theme.css`; at most six component tokens per component, on `:root, [data-app-theme]`); list through `node scripts/kit/facts.mjs tokens` (0040, spec app-thema)
 - **R-WEB-01** Every route has an ErrorBoundary and a `beforeLoad` guard with `can()`, its own or, for a screen of the account module, through the spread of `accountRoutes`; UI state (filters, tabs, pagination) in the URL; no global store, `matchMedia`, `userAgent`, `isMobile` (lint rules rails/route-guard, rails/router, rails/web-global) (fw, 0124)
 - **R-EXC-03** A screen route has a `can()` guard; exception: the login and the invitation screen of the account module, wherever the app puts them; spec before route: exception `GET /api/health`, `GET /api/ready` (0049, 0124)
@@ -51,7 +52,7 @@ login screen, the account list, the invitation screen, the own account and the e
 `src/web/features/*` with routes in `src/web/routes` (`_app` = the logged-in layout with guard), Table, Select, PageHeader, Notice and
 QrCode in the kit. Example of a screen through all layers: `docs/golden-path.md`.
 `pnpm check:catalog` discovers UI from both UI folders and demands barrel exports, reachable examples and finite
-string variants; no exceptions. The same source index is in `facts.mjs components` and on `/design-system` (R-UI-07). The word list tests
+string variants, a `@purpose` line per shared component and a row in the style book per own one; no exceptions. The same source index is in `facts.mjs components` and on `/design-system` (R-UI-07). The word list tests
 `src/web/copy/word-list-en.test.ts` and `word-list.test.ts`; `test/ui/visible-text.test.ts` refuses a text written in a screen.
 `scanAxe` without exceptions: two lint rules (axe import and axe exception in `eslint.config.js`) stop them.
 Toast use is in `docs/golden-path.md`; `ToastProvider` renders the notices itself (no own `Toaster`); use the existing `useToast` API.

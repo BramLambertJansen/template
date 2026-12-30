@@ -247,7 +247,7 @@ sentence (not `E-mail`, `Username`), `Password`, `Two-step verification`; senten
 
 ## Also affects
 
-- Rule text, in part D2, when the screens turn English (no R-id changes): R-WEB-05 (`docs/framework.md:105` and `.claude/rules/web.md:22`) becomes "all visible
+- Rule text, in part D2, when the screens turn English (no R-id changes): R-WEB-05 (`docs/framework.md:105` and `.claude/rules/web.md:23`) becomes "all visible
   text in the language sets, following the word list of its language"; R-CODE-10 names the Dutch set files as the fixed
   exception; the word-list bullet of `.claude/rules/web.md:33`; `docs/golden-path.md:33`, `:220`, `:279`, `:291`;
   `docs/new-app.md` (choose `APP_LANGUAGE`).
