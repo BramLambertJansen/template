@@ -256,7 +256,7 @@ layout component is invisible to it and it reports that as an error; give the ro
 
 1. **Choose the shell**: `SidebarShell` or `TopbarShell` (shape: `src/core/web/ui/sidebar-shell.tsx`,
    `src/core/web/ui/topbar-shell.tsx`), or a shell of your own on `ShellFrame` in `src/web/ui/<name>-shell.tsx`. A shell of your own
-   is rung five of the style ladder: get the owner's approval first. Render `ShellFrame` nowhere except in a shell in
+   is an own component with a row in the style book: get the owner's approval first. Render `ShellFrame` nowhere except in a shell in
    `src/core/web/ui/` or `src/web/ui/`.
 2. **For a shell of your own, a contract test**: `shellContract(MijnSchil, { props })` from `#core/web/ui/testing.tsx` in a
    test file next to the shell (shape: `src/core/web/ui/shell-contract.test.tsx`). Without that suite `check:shells` fails.
@@ -315,7 +315,7 @@ layout component is invisible to it and it reports that as an error; give the ro
 8. **Queries** (key factory with the search in the key, hooks, `placeholderData`, mutations that invalidate): `src/web/features/files/queries.ts`.
 9. **Screen** with kit components from `src/web/ui` and texts from `src/web/copy/ui.ts`, in the language of the app and by its word list (`src/web/copy/word-list-en.test.ts` or `word-list.test.ts`). Search first for each part of the screen, on what it must do:
    `node scripts/kit/code-map.mjs --components <words>`. An own component has its `/** @purpose … */` line above it, is
-   exported in `src/web/ui/index.ts`, with its example in `src/web/features/app-examples/examples.tsx`; a new kit component
+   exported in `src/web/ui/index.ts`, with its example in `src/web/features/app-examples/examples.tsx`, and has its row in `docs/design/style-book.md`; a new kit component
    is exported in `src/web/ui/kit.ts`, with its example in `src/web/features/design-system/`. The list and dialog example is the
    files feature: `src/web/features/files/files-page.tsx`, `upload-dialog.tsx` there. A list with search and sorting in the search params (`defineListSearch`, `useListSearch`, `uniqueById`, `ListToolbar`;
    spec [lijstpagina](template/specs/lijstpagina.md)); `new:resource` builds it from the templates, with the sort orders newest and oldest. Every sort order

@@ -7,7 +7,7 @@ namespace: app-thema
 
 First of three specs for the setup "Designsystem → Appstyling" (decisions of the owner, 2026-11-15): the design system sets the
 base style through variables, an app layer adjusts them. The other two: [schillen](schillen.md) (two shells and own layouts) and
-[stijlladder](stijlladder.md) (way of working and enforcement). Follow-up to the specs [semantische-tokens](semantische-tokens.md) and
+[style-book](style-book.md) (own components and style). Follow-up to the specs [semantische-tokens](semantische-tokens.md) and
 [klassenrail](klassenrail.md), both built.
 
 Current state: an app only adjusts semantic tokens in `src/web/styles/theme.css` (R-UI-01). That changes color, radius and
@@ -78,7 +78,7 @@ n/a — no external service.
   `--container-dialog`). For border width and letter case no namespace exists; for those core defines its own classes
   with `@utility` in `src/core/web/styles/` (such as `border-button`, `border-control`, `case-button`) (owner,
   2026-11-24). No new `[…]` or `(…)` value in the kit; existing ones are in the baseline of part B until they are gone.
-- **At most six tokens per component** (test). If the need does not fit in six, it is a variant (the [stijlladder](stijlladder.md)).
+- **At most six tokens per component** (test). If the need does not fit in six, it is a variant (skill `new-component`).
 - **Shared tokens for input**: `Input`, `Select`, `Textarea`, `Combobox`, `DateInput` and `PasswordInput` share one set
   `--control-*` (next to the existing `--control-h`), so that fields stay alike.
 - **First set** (OV-1): `button` (radius, font-weight, padding-x, border-width, shadow, text-transform), `control` (h,
@@ -250,8 +250,8 @@ n/a — no external service.
 
 - A theme picker for end users and a theme per user on the server.
 - A theme that automatically follows the system theme (`matchMedia` is excluded, R-WEB-01).
-- Component tokens for every component: only the first set; the rest when there is a trigger, through the stijlladder.
-- Shells and layouts (spec schillen); who may take which step (spec stijlladder).
+- Component tokens for every component: only the first set; the rest when there is a trigger.
+- Shells and layouts (spec schillen).
 
 ## Test plan
 

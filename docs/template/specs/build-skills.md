@@ -409,7 +409,7 @@ Per skill in `plugins/evals/<name>/tasks.md`, following the recipe. A skill that
   AC-9 "The skill sends the reader to "Integration with an external service" in `docs/golden-path.md`, which has the six links (AC-12), and names `pnpm integration:switch`". AC-13 and the other
   places: the new name. The section on the skill loses `allowed-tools` and the facts line. Lines 71 and 133 name `nieuw-route` and change in PR 1.
 - ontwerp-overnemen (PR 4): AC-1 with `.claude/skills/adopt-design/SKILL.md` and `name: adopt-design`; the message in "Texts" with `(skill adopt-design)`; the other places: the new name.
-  Its file, namespace and ids stay. stijlladder: the same in AC-7 and the text. Where these two name `nieuw-scherm` or `nieuw-component`, the name changes in PR 2.
+  Its file, namespace and ids stay. Where it names `nieuw-scherm` or `nieuw-component`, the name changes in PR 2.
 - agents-leveren (PR 3): the two lines on `architect.md` point 6 and koppeling-agentlaag/AC-13 get `new-integration`; above the quoted table of `developer.md`, in PR 1: "Spec build-skills gives these skills English names."
 - skill-size-credit (PR 3): the sentence on `starter/.claude/skills/new-integration/SKILL.md` goes to the past tense; the file is withdrawn.
 - Only the name: `migratiepoorten`, `migration-safety`, `template-update` (PR 1); `privacy`, `text-link` (PR 2); `geheimen-in-env`, `koppelingsvorm` (PR 3); `app-thema` (PR 4).

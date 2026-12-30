@@ -7,7 +7,7 @@ namespace: schillen
 
 Second of three specs for "Designsystem → Appstyling" (owner decisions, 2026-11-15: the template delivers two shells,
 sidebar and top bar; layouts can be adapted or newly made per app). See also [app-thema](app-thema.md) and
-[stijlladder](stijlladder.md).
+[style-book](style-book.md).
 
 Current state: one shell, `AppShell` in `src/core/web/ui/app-shell.tsx` (sidebar with top bar), which the app fills in
 `src/web/features/layout/app-layout.tsx`. An app that wants a different layout can only change core (forbidden,
@@ -145,8 +145,8 @@ n/a — no external service.
 
 - **Own shell**: an app builds its own layout in `src/web/ui/` on `ShellFrame` (for example a full screen without
   navigation for a fixed-mounted device, or a shell with a tab bar at the bottom). The app fills the slots and chooses the
-  layout with layout classes and shell tokens; the guarantees come from the frame. An own shell is the fifth step of the
-  [stijlladder](stijlladder.md) and therefore needs the owner's approval.
+  layout with layout classes and shell tokens; the guarantees come from the frame. An own shell is an own component
+  with a row in the [style book](style-book.md), and as the whole layout of an app it needs the owner's approval.
 - **Terms for the check**: a *layout route* is a route file in `src/web/routes/` whose route id has exactly one
   segment that starts with `_` (`/_app`, `/_portaal`); child routes such as `/_app/account` and the root route (`__root.tsx`)
   are not layout routes. Nested layouts without a path (`/_app/_stap`) deliberately fall outside the check: they belong inside
@@ -179,7 +179,7 @@ n/a — no external service.
 - **Recipe "A second shell"** (new section in `docs/golden-path.md`): an app that starts from the template can connect
   without research. The section names in order:
   1. the choice: `SidebarShell`, `TopbarShell` or an own shell on `ShellFrame` in `src/web/ui/` (then first the owner's
-     approval, step five of the stijlladder);
+     approval);
   2. for an own shell: a test with `shellContract(MijnSchil, …)`;
   3. the layout route in `src/web/routes/` with an id of one segment that starts with `_` and a `guard()` in `beforeLoad`
      (the guard is guarded by the lint rule `route-guard`, R-WEB-01; that the route renders a registered shell is guarded by
@@ -337,7 +337,7 @@ A question without a recommendation (the owner chooses) blocks `goedgekeurd`; a 
 - **OV-2 ✅ decided** — The template delivers two shells: sidebar and top bar (owner, 2026-11-15).
 - **OV-3** — Keep `AppShell` as a name next to `SidebarShell`. Recommendation: yes, as an export that points through; a
   rename forces every existing app into a change at the template update without gain.
-- **OV-4** — Whether an own shell always needs owner approval. Recommendation: yes (step five of the stijlladder); a shell
+- **OV-4** — Whether an own shell always needs owner approval. Recommendation: yes; a shell
   touches every page below it.
 - **OV-5** — Default of `--shell-content-max`. Recommendation: no maximum, so existing screens stay the same; an app
   sets it in its theme.
