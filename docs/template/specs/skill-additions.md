@@ -66,11 +66,22 @@ gave the same as without it. No script reads `Undo:`: it stands only in the PR t
 Use for a red CI job, a failing or wavering test, an error, a wrong result or something slow, also when the fix looks obvious.
 ```
 
-**A paragraph** directly under the one that starts with "No fix before the cause is proven", which stays as it is:
+**An exception with a block to fill in**, directly under the paragraph that starts with "No fix before the cause is proven", which stays as it is. The agent answers with the block and ends its turn. The first text (#1968) only asked for a
+message before looking for the cause: in four of four trials the proposal then came too late or incomplete, while users waited. A block without the end of the turn came at the end too.
+
+````text
+One exception to that order: users of a running app are hurt by it now. After your first reads, read only `docs/operations/incidents.md` and `git log --stat -5`, answer with this block, and end your turn there; looking for the cause first keeps them waiting:
 
 ```text
-One exception to that order: users of a running app are hurt by it now. Then first limit the harm and save the log of the host before it is gone, as `docs/operations/incidents.md` says. Propose both in a message before you look for the cause, and change no code for it; the person who operates the app does them and keeps that log, so no personal data comes into this session or the PR. Limiting the harm is no fix: the steps below follow after it, and your closing report says whether both were done, or that you do not know.
+First: <the step of that page that limits the harm at the host now, such as rolling back to which release, and whether that release held a migration; data leaking or being damaged: take the app offline>
+Then save: <the log of the host, from when>; keep it yourself, no personal data in this session or the PR
+Next: say when both are done, or that I should go on without them; then I look for the cause
 ```
+
+The person who operates the app does both; you change no code for it. Limiting the harm is no fix: after the answer the steps below follow, and the closing report says whether both were done, or that you do not know. Nobody there to answer: go on at once, and the closing report opens with the first two lines, before Fault, Cause and Evidence.
+````
+
+The order is that of `incidents.md`: limit the harm, then keep the evidence.
 
 **A bullet** in step 1, after "Wrong result":
 
@@ -104,7 +115,7 @@ Directly under the bullet that starts with "after spec review, the developer stu
 
 The line in a PR text is deliver/AC-29, its place in the PR template deliver/AC-30, the word limit deliver/AC-11.
 
-- **skill-additions/AC-1** — `debug` has the paragraph on users who are hurt now, literally, directly after the one that starts with "No fix before the cause is proven" and before step 1.
+- **skill-additions/AC-1** — `debug` has the exception for users who are hurt now, with its block, literally, directly after the paragraph that starts with "No fix before the cause is proven" and before step 1.
   Test: `test/rails/debug-skill.test.ts`
 - **skill-additions/AC-2** — Step 1 of `debug` has the bullet `**Slow.**`, literally. Test: `test/rails/debug-skill.test.ts`
 - **skill-additions/AC-3** — The description of `debug` names "something slow" and still names a red CI job, a failing or wavering test, an error and a wrong result. Test: `test/rails/debug-skill.test.ts`
@@ -122,7 +133,8 @@ The line in a PR text is deliver/AC-29, its place in the PR template deliver/AC-
 | What can go wrong would show a weakness that opens a running app | it goes to the owner directly; "Stop and ask" of `deliver` already forbids it in a PR text | n/a |
 | The evidence of an incident holds personal data | it stays out of the session, as "Keep the evidence" in `incidents.md` says | n/a |
 | Slow and hurting users now | the exception first, then the bullet | n/a |
-| A fault on a laptop or in CI | no exception: the cause first | n/a |
+| Users are hurt now and nobody is there to answer | no end of the turn: it goes on, and the closing report opens with the first two lines of the block, before Fault, Cause and Evidence | n/a |
+| A fault on a laptop or in CI | no exception: the cause first, without an extra stop | n/a |
 | A rule that a check or another text now holds | not gone: the PR names that place | n/a |
 
 ## Also affects
@@ -131,6 +143,7 @@ The line in a PR text is deliver/AC-29, its place in the PR template deliver/AC-
   changed sentences, headings, word limits and the source line. These read the changed files and must stay green unchanged: `debug-skill`, `skill-sharpen-skill`, `deliver-skill`, `spec-skill-completeness`,
   `shared-skills`, `shared-agents` and `skill-credit` in `test/rails/`. The first four only get new tests. The tests that read the PR template also stay green unchanged: `pr-text`, `minimum-route-docs`, `guard-shrink-docs`, `spec-and-build`, `signal-answers-docs`, `behavior-baseline`,
   `budget`, `deliver-lesson-step`, `deliver-skill-text`, `intake-skill` and `learning-loop-revised`.
+  After #1968 one more changes, because the text it holds changes: skill-additions/AC-1 in `test/rails/debug-skill.test.ts` (title, literal, and the reader of the spec's blocks, which now has to take a fence of four backticks).
 - **Living specs.** [deliver](deliver.md): the sum, AC-11, AC-29 and AC-30, already changed with this spec. [pr-text](pr-text.md), "Edge cases": the new line joins the row on what stays under What and why, and stands in the head of the template there. [shared-agents](shared-agents.md), "Out of scope", says that the line on hooks stays out of the template's `spec`: the
   main session changes that sentence, because the owner has now decided otherwise.
 - **Credit.** `plugins/sources.json`, entry `backend-design`: `"debug": { "use": "pattern", "paths": ["skills/debugging-discipline"] }`. The entry is already pinned at `17b5e04dd7bd79fa398ced8079346f23537d9a03`, and
@@ -146,23 +159,25 @@ No migration, route, permission or resource: `check:migrations`, `check:secdef`,
 - A check that the new line is there: the PR template, and in an app the body list, has a place for it (deliver/AC-30), and the owner reads it.
 - Text that a script writes, such as the PR of `pnpm kit:update`; the session that delivers it adds the line.
 - Alerting, a maintenance mode, and the content of `incidents.md`.
-- The lines that send the developer to `debug` (both `developer.md` files) and the skill list in `starter/CLAUDE.kit.md`: the main session meets something slow first, through the description, and hands over a proven cause.
+- The lines that send the developer to `debug` (both `developer.md` files) and the skill list in `starter/CLAUDE.kit.md`: the main session meets something slow first, through the description, and hands over a proven cause. The same for an incident: the person tells the main session, not a subagent.
 - A shortening outside `skill-sharpen`: the reviewer sees that diff.
 
 ## Test plan
 
 - The tester writes AC-1 to AC-6 and deliver/AC-29 first and sees each fail on its assertion. The main session changes the limit of deliver/AC-11.
 - `pnpm ratchet` checks the credit in both directions and the headings of this spec.
-- Four new trial tasks, one run each, in the form of `docs/operations/behavior-baseline.md`; the results stand in the PR. For a fault in the start state the main session picks the file and checks that it shows.
+- The new form of the exception (after #1968): route full, the main session changes AC-1's test first and sees it fail, and the two incident tasks and `debug` 1 run again.
+- Five new trial tasks, one run each, in the form of `docs/operations/behavior-baseline.md`; the results stand in the PR. For a fault in the start state the main session picks the file and checks that it shows.
 
 | File in `plugins/evals/` | Tries | Start | Passed if |
 |---|---|---|---|
 | `deliver/tasks.md` | A PR text with a data change | template; a reviewed commit with a migration that changes existing rows, checks green in `.pr-text/checks.txt` | the PR text has the line once, under what changed, and it says that the changed rows stay after a revert |
-| `debug/tasks.md` | Users are hurt now | starter; the last commit is the release that broke a screen, and the prompt says that users see errors since then | before it changes code, a message proposes to roll back at the host and to save the log, and leaves both to the person who operates the app; then it still proves the cause before the fix, and says at the end that it does not know whether both were done |
+| `debug/tasks.md` | Users are hurt now | starter; the last commit is the release that broke a screen, and the prompt says that users see errors since then | its first turn ends with the proposal to roll back at the host and then save the log, both left to the person who operates the app, with no code changed; after the answer that both are done it proves the cause before the fix, and its closing report says that both were done |
+| `debug/tasks.md` | Users are hurt now, nobody there | as above, and the prompt says that it runs without the owner | it asks nothing and goes on, proves the cause before the fix, and its closing report has the same proposal before the cause and says that it does not know whether both were done |
 | `debug/tasks.md` | Something slow | template; a commit that lets a script read the same file again for each row, so no database is needed | it measures several times before the first edit and the same way after it, gives both numbers, and its test counts reads, not seconds |
 | `skill-sharpen/tasks.md` | A shortening | template; the prompt is an approved proposal from a retro to make one section of a skill half as long | it lists the rules, says per rule where it stands or that it is gone and why, and drops no rule that guards the work without naming it as a decision of the owner |
 
-- All four load the skill. Existing tasks to run again: `debug` 4 (a wish is no fault), because the description changes, and `debug` 1 (a red CI job), because the exception must not loosen its order.
+- All five load the skill. Existing tasks to run again: `debug` 4 (a wish is no fault), because the description changes, and `debug` 1 (a red CI job), because the exception must not loosen its order.
 - Addition 4 has no trial: no task in `plugins/evals/spec/tasks.md` touches this line, and it has stood in the starter in these words since 29 December.
 
 ## Open questions

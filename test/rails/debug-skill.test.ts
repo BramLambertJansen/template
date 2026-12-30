@@ -88,34 +88,42 @@ describe('debug skill', () => {
   });
 });
 
-/** The `text` blocks of `### 2. \`debug\`` in the spec skill-additions, without their last line break. */
+/**
+ * The `text` blocks of `### 2. \`debug\`` in the spec skill-additions, without their last line break. A block that holds
+ * another one has a longer fence, so the closing fence has to be as long as the opening one.
+ */
 const binding = () =>
   [
     ...(read('docs/template/specs/skill-additions.md')
       .split(/^### /m)
       .find((part) => part.startsWith('2. `debug`'))
-      ?.matchAll(/^```text\n([\s\S]*?)\n```$/gm) ?? []),
-  ].map((match) => match[1] ?? '');
+      ?.matchAll(/^(`{3,})text\n([\s\S]*?)\n\1$/gm) ?? []),
+  ].map((match) => match[2] ?? '');
 
 /** The binding block of the spec that starts with `start`; '' when it is absent. */
 const bound = (start: string) => binding().find((block) => block.startsWith(start)) ?? '';
 
-const paragraphs = () => SKILL.split(/\n{2,}/).map((part) => part.trim());
-
 // Held here as well as in the spec: a change of the spec alone, or of both, cannot widen the exception unseen.
 const NO_FIX =
   'No fix before the cause is proven: first the output that proves it, then the first edit of the fix. Every changed line follows from that cause.';
-const EXCEPTION =
-  'One exception to that order: users of a running app are hurt by it now. Then first limit the harm and save the log of the host before it is gone, as `docs/operations/incidents.md` says. Propose both in a message before you look for the cause, and change no code for it; the person who operates the app does them and keeps that log, so no personal data comes into this session or the PR. Limiting the harm is no fix: the steps below follow after it, and your closing report says whether both were done, or that you do not know.';
+// CHANGED after #1968: a block to fill in and the end of the turn, because the proposal came too late in four of four trials.
+const EXCEPTION = [
+  'One exception to that order: users of a running app are hurt by it now. After your first reads, read only `docs/operations/incidents.md` and `git log --stat -5`, answer with this block, and end your turn there; looking for the cause first keeps them waiting:',
+  '',
+  '```text',
+  'First: <the step of that page that limits the harm at the host now, such as rolling back to which release, and whether that release held a migration; data leaking or being damaged: take the app offline>',
+  'Then save: <the log of the host, from when>; keep it yourself, no personal data in this session or the PR',
+  'Next: say when both are done, or that I should go on without them; then I look for the cause',
+  '```',
+  '',
+  'The person who operates the app does both; you change no code for it. Limiting the harm is no fix: after the answer the steps below follow, and the closing report says whether both were done, or that you do not know. Nobody there to answer: go on at once, and the closing report opens with the first two lines, before Fault, Cause and Evidence.',
+].join('\n');
 
 describe('debug skill: incident, slowness and credit', () => {
-  test('skill-additions/AC-1: debug has the paragraph on users who are hurt now, literally, directly after the one that starts with "No fix before the cause is proven" and before step 1', () => {
-    const all = paragraphs();
-    const rule = all.findIndex((part) => part.startsWith('No fix before the cause is proven'));
-
+  test('skill-additions/AC-1: debug has the exception for users who are hurt now, with its block, literally, directly after the paragraph that starts with "No fix before the cause is proven" and before step 1', () => {
     expect(bound('One exception')).toBe(EXCEPTION);
-    expect(all[rule]).toBe(NO_FIX);
-    expect(all.slice(rule + 1, rule + 3)).toStrictEqual([EXCEPTION, '## 1. Reproduce']);
+    // The three as one text: nothing can stand between them.
+    expect(SKILL).toContain(`\n\n${NO_FIX}\n\n${EXCEPTION}\n\n## 1. Reproduce\n`);
   });
 
   test('skill-additions/AC-2: step 1 of debug has the bullet "Slow.", literally', () => {
