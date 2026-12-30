@@ -3,6 +3,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { clientIpHeaders, createAccount } from './support/accounts.ts';
 import {
+  addStyle,
   neutral,
   openSection,
   readStyles,
@@ -330,6 +331,81 @@ for (const width of [375, 1280]) {
       await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
       await expectDefaults(page);
       await scanAxe(page);
+    });
+  });
+}
+
+// Spec app-thema, part D: the heading typeface (AC-30) and the override example in theme.css (AC-31).
+const HEADING_FONT = 'cursive';
+const fontOf = async (locator: Locator) => (await styles(locator))['font-family'] ?? '';
+
+const heading = (page: Page, level: number) =>
+  level === 1
+    ? page.getByRole('heading', { level })
+    : page.getByRole('heading', { level, name: `Level ${String(level)} heading`, exact: true });
+
+// Text, a button and a field outside every heading.
+const notHeadings = (page: Page) => [
+  page.locator('body'),
+  sectionTabs(page).getByRole('tab', { selected: true }),
+  themeSelect(page),
+];
+
+async function fonts(locators: readonly Locator[]): Promise<string[]> {
+  const result: string[] = [];
+  for (const locator of locators) result.push(await fontOf(locator));
+  return result;
+}
+
+// theme.css with only the two comment marks around the example rule taken away.
+const EXAMPLE_RULE = /\/\*\s*(:root,\s*\[data-app-theme\]\s*\{[^{}]*\})\s*\*\//;
+const readThemeCss = () => readFileSync(path.join(import.meta.dirname, '../src/web/styles/theme.css'), 'utf8');
+
+for (const width of [375, 1280]) {
+  test.describe(`app-thema part D at ${String(width)} px`, () => {
+    test.use({ viewport: { width, height: 900 } });
+
+    test('app-thema/AC-30: --font-family-heading on :root applies to h1 to h4 and to nothing else', async ({
+      page,
+    }) => {
+      await openCatalogue(page, 'layout');
+      const before = await fonts(notHeadings(page));
+      expect(before.filter((font) => font === HEADING_FONT)).toStrictEqual([]);
+
+      await addStyle(page, `:root { --font-family-heading: ${HEADING_FONT}; }`);
+      for (const level of [1, 2, 3, 4]) await expect(heading(page, level)).toHaveCSS('font-family', HEADING_FONT);
+      expect(await fonts(notHeadings(page))).toStrictEqual(before);
+      await scanAxe(page);
+    });
+
+    test('app-thema/AC-30: --font-family-heading in the theme of a ThemeScope applies to the headings inside it only', async ({
+      page,
+    }) => {
+      await openCatalogue(page, 'layout');
+      await themeSelect(page).selectOption({ label: themeLabels.zacht });
+      const outside = [heading(page, 1), ...notHeadings(page)];
+      const before = await fonts(outside);
+
+      await addStyle(page, `[data-app-theme='zacht'] { --font-family-heading: ${HEADING_FONT}; }`);
+      for (const level of [2, 3, 4]) await expect(heading(page, level)).toHaveCSS('font-family', HEADING_FONT);
+      expect(await fonts(outside)).toStrictEqual(before);
+    });
+
+    test('app-thema/AC-31: the example in theme.css without its comment marks gives Button its radius, not Input', async ({
+      page,
+    }) => {
+      const css = readThemeCss();
+      expect(css, 'theme.css holds the example rule inside a comment').toMatch(EXAMPLE_RULE);
+
+      await openCatalogue(page, 'formulieren');
+      const input = region(page, 'Form, Field and Input').getByRole('textbox', { name: 'Email address', exact: true });
+      await expect(input).toHaveCSS('border-radius', '6px');
+
+      await addStyle(page, css.replace(EXAMPLE_RULE, '$1'));
+      await expect(input).toHaveCSS('border-radius', '6px');
+      // Another tab of the same page, so the added style stays.
+      await sectionTabs(page).getByRole('tab', { name: 'Actions', exact: true }).click();
+      await expect(primaryButton(page)).toHaveCSS('border-radius', '4px');
     });
   });
 }
