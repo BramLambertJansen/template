@@ -131,7 +131,7 @@ Edge cases are criteria too. All components come from the app barrel `src/web/ui
 - API (props):
   - `Avatar`: `name: string`, `src?: string`, `size?: 'sm' | 'md' | 'lg'`, `decorative?: boolean`, `className?: string`.
     Image `object-cover`, no `loading` attribute (default eager: avatars are often above the fold).
-    Initials text: `sm` `text-xs`, `md` `text-sm`, `lg` `text-base`, `font-semibold`.
+    Initials text: `sm` `text-sm`, `md` `text-sm`, `lg` `text-base`, `font-semibold`.
   - `Image`: `src: string`, `unavailableText: string`, `ratio?: 'square' | 'video' | 'portrait'` (default `video`),
     `className?: string`, `alt: string`, `decorative?: boolean`. Without `decorative` `alt` must not be empty, with
     `decorative` `alt` must be `''`; both only via `assert()` (AC-9), no type union. Always `rounded-lg`.

@@ -101,6 +101,13 @@ describe('rails/classes-kit: forbidden forms (AC-8)', () => {
     expect(message).toContain('@theme');
     expect(message).toContain('framework §7');
   });
+
+  test.each(KIT_PATHS)('app-thema/AC-8: message names the class it refuses (%s)', async (path) => {
+    const [message] = await messages(path, withCarrier('className', 'flex w-[13rem]'));
+
+    expect(message).toContain('with a fixed value (`w-[13rem]`)');
+    expect(message).not.toContain('{{');
+  });
 });
 
 describe('rails/classes-kit: style (AC-8)', () => {
