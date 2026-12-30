@@ -61,10 +61,11 @@ Then width, theme and text size go back to what they were; scroll position, focu
 
 | Fault | What counts | What does not |
 |---|---|---|
-| sideways scrolling | the page is wider than the screen; or a control or text lies partly on the screen and more than 2 px past its side, also when `overflow-x: hidden` or `clip` hides that | what lies inside its own scroll frame, such as a wide table; what an ancestor with `text-overflow: ellipsis` or `line-clamp` cuts off, when that ancestor itself lies on the screen |
+| sideways scrolling | the page is wider than the screen; or a control or text lies partly on the screen and more than 2 px past its side, also when `overflow-x: hidden` or `clip` hides that | what lies inside its own scroll frame, such as a wide table (see below); what an ancestor with `text-overflow: ellipsis` or `line-clamp` cuts off, when that ancestor itself lies on the screen |
 | target under 44 px | a control narrower or lower than 44 px, also a disabled one; 43.5 counts as 44. The label of a field counts along | a link in the middle of a sentence: `display: inline`, with other text beside it in the same element |
 | hidden | scrolled to the middle as far as the page allows, the middle of a control or of the first line of a text lies under something `fixed` or `sticky` | something that the user can scroll free |
 | focus hidden | a control at the top or bottom edge of the screen gets the focus, and its middle stays under something `fixed` or `sticky` | a disabled control |
+| focus not taken | a control with a tab stop does not take the focus, and no other element takes it | a control without a tab stop, also `role="button"` without `tabindex`; one that a new render replaces or that passes the focus on; an invisible field judged by its label |
 | text cut off | the box of a text hides more than 2 px sideways, or more than a quarter of the font size in height | `text-overflow: ellipsis` and `line-clamp`; a long value in an `input`, `textarea` or `select` |
 | text does not grow | text at 200 % is under 1.5 times normal text at half the width | — |
 | axe | every violation of `scanAxe`: contrast, names, structure | — |
@@ -72,8 +73,10 @@ Then width, theme and text size go back to what they were; scroll position, focu
 
 - **A control** is exactly: `a[href]`, `button`, `input` (not hidden), `select`, `textarea`, `summary`, `tabindex="0"` without `role="region"`, and the roles `button`, `link`, `checkbox`, `radio`, `switch`, `tab`, `menuitem`, `menuitemcheckbox`, `menuitemradio`, `option`, `combobox`, `slider`, `spinbutton`, `textbox`, `searchbox`.
 - **Not visible, so never judged:** hidden, transparent or `inert`, or at most 2 px wide or high. That is also text for screen readers only, and the skip link until it has the focus. When such a field has a visible label, as in a home-made switch, the label is judged as the control.
+- **The label of a field counts along,** with the gap between them, so the check does not prove how high the field itself is.
+- **A scroll frame excuses** only when it lies on the screen and was asked to scroll sideways: its `overflow-x` stays `auto` or `scroll` with `overflow-y` set to `visible`. A `main`, a modal dialog and `[aria-modal="true"]` never excuse. A modal dialog is measured as a whole like the page, unless its `overflow-x` is `hidden` or `clip`. A box with `overflow: auto` on both axes that is meant only to scroll down still excuses what is too wide in it; that is missed.
 - **"Lies under"** is what a click at that point hits. So an empty wrapper with `pointer-events: none`, as around the toasts, hides nothing, and a toast in it does. Something opaque that lets clicks through is missed.
-- **Half the width,** because a media query in `rem` gives the same layout there. Text in `rem` is then exactly twice as large, also a heading such as `text-2xl sm:text-4xl`; text in pixels stays the same. Text sized by the screen alone (`vw`) is missed.
+- **Half the width,** because a media query in `rem` gives the same layout there. Text in `rem` is then exactly twice as large, also a heading such as `text-2xl sm:text-4xl`; text in pixels stays the same. Text sized by the screen alone (`vw`) is missed, and so is a text that is not there at half the width.
 - **Text at 200 %** is the text size of the browser itself (`Page.setFontSizes` of Chromium), not `font-size` on `html`. Media queries in `rem` then answer as they do for a real user, and an app that fixes its text in pixels is caught. With `font-size: 200%` on `html`, five screens at 768 px were red in a trial, with faults that no user would see.
 - **Theme** is `data-theme` on `html`, as the switch in the topbar sets it. Extra app themes keep their own tests.
 - **An open modal dialog:** only what is inside it counts for layout and focus.
@@ -82,17 +85,18 @@ Then width, theme and text size go back to what they were; scroll position, focu
 
 ```text
 screen-check: <name> has <n> faults
-- sideways scrolling: <element, or the page> sticks out <n> px (<where>)
+- sideways scrolling: <element, or the page or dialog with its widest element> sticks out <n> px (<where>)
 - target under 44 px: <element> is <w> x <h> (<where>)
 - hidden: <element> lies under <element> (<where>)
 - focus hidden: <element> stays under <element> (<where>)
+- focus not taken: <element> does not take the focus (<where>)
 - text cut off: <element> (<where>)
 - text does not grow: <element> stays <n> px (<where>)
 - axe: <rule>: <selector> (<where>)
 - gone: what the screen must show is not visible (<where>)
 ```
 
-`<where>` is a list such as `320 px, text 200 %; 375 px, dark`. `<element>` is its tag, id and the first 40 characters of its name or text. A wrong name: `screen-check: "<name>" may hold only letters, digits, - and _`.
+`<where>` is a list such as `320 px, text 200 %; 375 px, dark`. `<element>` is its tag, id and the first 40 characters of its name or text; the same line for more than one element gets `(<n> elements)`. An error halfway reads `screen-check: <name> stopped: <the error>`, with the faults found until then below it. A wrong name: `screen-check: "<name>" may hold only letters, digits, - and _`.
 
 `e2e/support/axe.ts` gets `axeViolations(page)`, which returns the list; `scanAxe` calls it and stays the only scan.
 
@@ -128,7 +132,7 @@ export const screens = {
 **Which addresses need an entry.** Every one, except an address whose route file sets no `component`: that shows nothing of its own, so it merely redirects or groups. A route that shows a screen to one role and redirects another does need one.
 
 - "Sets no `component`" is only: one `createFileRoute(…)({ … })` with its options written out, without `component`, without a spread or a computed key, with nothing chained behind it, `Route` used nowhere else in the file, and no `.lazy(` for that route in the route tree. Anything else needs an entry, so the doubt falls on the strict side.
-- A layout route such as `_app` has no address. One with an address of its own (`customers.tsx`) needs an entry, unless it has an index: then the router gives the address to the index, and that file decides.
+- A layout route such as `_app` has no address. One with an address of its own (`customers.tsx`) needs an entry, unless it has an index: then the router gives the address to the index, and that file decides. A layout without an address and without an index gets `/` from the router; that `/` needs no entry.
 - Tried on router 1.171.0: a route without `component` renders only the layout around it, unless the router sets `defaultComponent`. `src/web/lib/router.ts` does not, and AC-29 keeps it so.
 
 A type was tried first (`Record<address, …>`). It cannot be: `e2e` and the route tree are in two TypeScript projects, and the one of `e2e` has no DOM and no JSX.
@@ -143,7 +147,7 @@ e2e/screens.spec.ts is missing; it is the kit's and runs the table
 src/web/routeTree.gen.ts: the addresses in FileRouteTypes cannot be read
 ```
 
-After one of the last three no entry is judged.
+After one of the last three no entry is judged. The last one names the address when only one cannot be read.
 
 ### The pictures
 
@@ -151,9 +155,9 @@ Every call writes to `<output folder of Playwright>/screens/<name>/`: `375-light
 
 The overview is one picture: phone light, phone dark, computer light, computer dark, side by side, with name, width and theme above each. The phones at full size, the computers at half. Longer than 2400 px is cut, and the label says so. What lies further down inside a part that scrolls by itself, such as a long dialog, is not in the picture. Two addresses that differ only in other characters share a folder, and the later one stays. A page in the same browser puts it together, so no package is needed. The pictures are also there when a fault is found.
 
-**From CI.** One step in the job of `ui:check`, here and in the starter, only when it is green (a red job uploads all of `.runner-output/` already): upload `.runner-output/test-results/screens/` as `screens-<n>`, 7 days, with `if-no-files-found: error` and `include-hidden-files: true`, because the folder starts with a dot. Here that holds for the second half only, the other half gets `ignore`; when the screens ever move to the first half, the second turns red and says so. The pictures show test data only; no entry uses real data.
+**From CI.** One step in the job of `ui:check`, here and in the starter, only when it is green (a red job uploads all of `.runner-output/` already): upload `.runner-output/test-results/screens/` as `screens-<n>`, 7 days, with `if-no-files-found: error` and `include-hidden-files: true`, because the folder starts with a dot. Here that holds for the second half only, the other half gets `ignore`; when the screens ever move to the first half, the second turns red and says so. The pictures show test data only; no entry uses real data, and none opens a state that shows a code, key or link, because others can read the pictures and the messages of a public repository.
 
-The main session downloads that artifact (the commands are in `docs/operations/recipes.md`) and shows the overviews to the owner. A cloud session on the default network cannot: it refuses the storage of GitHub (tried on 30 December 2026: 403 on `*.blob.core.windows.net`). It then gives the owner the link of the artifact and says so, and works around nothing; the owner may allow that storage in the environment (`docs/ENVIRONMENT.md` says which).
+The main session downloads that artifact (`gh run download`, `docs/operations/recipes.md`) and shows the overviews to the owner. A cloud session cannot: it has only `gh api`, and the default network refuses the storage of GitHub (tried on 30 December 2026: 403 on `*.blob.core.windows.net`). It then gives the owner the page of the run, with the artifact at its foot, and says so, and works around nothing; the owner may allow that storage in the environment (`docs/ENVIRONMENT.md` says which).
 
 ### What it replaces and what stays
 
@@ -209,7 +213,7 @@ One rule changes, R-WEB-07, in `docs/framework.md` §5 and, word for word, in `.
 AC-1 to AC-23 run on small HTML pages, without the stack: each fault is planted, and beside it stands the nearest page that is right.
 
 - **screen-check/AC-1** — Given a page without faults at 800 x 700 in dark, when `checkScreen` runs, then it passes, the five pictures exist, those of 375 and 1280 are that wide, light and dark differ, and width, height, theme and text size are as before. Test: `e2e/screen-check.spec.ts`
-- **screen-check/AC-2** — Given a page that is too wide only at 320, only at 375, only at 768 or only at 1280 px, then the error names the element, how far it sticks out, and that width alone. A wide table in its own scroll frame passes. Test: `e2e/screen-check.spec.ts`
+- **screen-check/AC-2** — Given a page that is too wide only at 320, only at 375, only at 768 or only at 1280 px, then the error names the element, how far it sticks out, and that width alone. A wide table in its own scroll frame passes. A `main`, a modal dialog, a box that only scrolls down and a frame that itself sticks out excuse nothing, and a block without a control or text is named as the widest on the line of the page. Test: `e2e/screen-check.spec.ts`
 - **screen-check/AC-3** — Given a button that is partly past the side of the screen, inside `overflow-x: clip` or `hidden`, then the error names it, although the page does not scroll. A long text in an inner element of a box with `text-overflow: ellipsis` at the side of the screen passes. Test: `e2e/screen-check.spec.ts`
 - **screen-check/AC-4** — Given a row that is too wide only with large text, then the error says `text 200 %` and no combination with normal text. Test: `e2e/screen-check.spec.ts`
 - **screen-check/AC-5** — Given a page whose layout for 768 px starts at `48rem` and is too narrow for text at 200 %, then it passes, because the browser shows the small layout then. Test: `e2e/screen-check.spec.ts`
@@ -220,11 +224,11 @@ AC-1 to AC-23 run on small HTML pages, without the stack: each fault is planted,
 - **screen-check/AC-10** — Given a control of 43 x 44 or 44 x 43 px, for each kind in the list, and once disabled, then the error names it with its size; 44 x 44 and 43.6 x 44 pass, and so does a small checkbox whose label makes it 44 px. An invisible field with a small visible label is refused. Test: `e2e/screen-check.spec.ts`
 - **screen-check/AC-11** — Given a small link with text beside it in a sentence, then it passes; the same link alone in its paragraph is refused. Test: `e2e/screen-check.spec.ts`
 - **screen-check/AC-12** — Given a `fixed` or `sticky` bar at the bottom or at the top and no room for it, then the error names the last or the first control and text under it. With that room there is no `hidden`, also not for a control that lies under the bar until the user scrolls. Test: `e2e/screen-check.spec.ts`
-- **screen-check/AC-13** — Given a fixed bar with that room but without `scroll-padding`, then the error says `focus hidden` for a control under the bar; with `scroll-padding` it passes. Test: `e2e/screen-check.spec.ts`
+- **screen-check/AC-13** — Given a fixed bar with that room but without `scroll-padding`, then the error says `focus hidden` for a control under the bar; with `scroll-padding` it passes. A control with a tab stop that does not take the focus is named. Test: `e2e/screen-check.spec.ts`
 - **screen-check/AC-14** — Given an empty `fixed` wrapper with `pointer-events: none` over a text, then it passes; with a card in it that takes clicks, the text under the card is refused. Test: `e2e/screen-check.spec.ts`
 - **screen-check/AC-15** — Given an open modal dialog over a page with a small button, then the page behind it gives no layout fault, and the same button inside the dialog does. Test: `e2e/screen-check.spec.ts`
 - **screen-check/AC-16** — Given the dev role switcher over a text, then it passes and is not in the pictures; the same element with another id is refused. Test: `e2e/screen-check.spec.ts`
-- **screen-check/AC-17** — Given a page with three kinds of faults, one of them at two widths, then one error has all three, the last on one line with both widths, and the pictures exist. Test: `e2e/screen-check.spec.ts`
+- **screen-check/AC-17** — Given a page with three kinds of faults, one of them at two widths, then one error has all three, the last on one line with both widths, and the pictures exist. The same line for more elements says how many; an error halfway keeps the faults found until then. Test: `e2e/screen-check.spec.ts`
 - **screen-check/AC-18** — Given a `shows` that disappears at one width, then the error says `gone` with that width. Given one that is gone in every combination, in a test with a limit of 5 seconds, then the whole list of faults still comes out. Test: `e2e/screen-check.spec.ts`
 - **screen-check/AC-19** — Given a page of 3000 px long, then the overview holds four labelled frames in the order above, none longer than 2400 px, and the four separate pictures hold the whole page. Test: `e2e/screen-check.spec.ts`
 - **screen-check/AC-20** — Given a name with `/`, `..`, a space or nothing, then the call refuses it before it writes. Test: `e2e/screen-check.spec.ts`
@@ -272,7 +276,7 @@ AC-1 to AC-23 run on small HTML pages, without the stack: each fault is planted,
 
 ## Out of scope
 
-Real phones and Safari, a screen reader, a comparison with earlier pictures, extra app themes, rewriting the old browser tests, content cut off inside a frame that lies wholly on the screen, a check that a state is missing or that data is real (the reviewer), and the order of the Tab key.
+Real phones and Safari, a screen reader, a comparison with earlier pictures, extra app themes, rewriting the old browser tests, content cut off inside a frame that lies wholly on the screen, a control that cannot be scrolled into the screen from above or below (a `fixed` panel higher than the screen), a bar over the focus in an app that scrolls inside a frame instead of the window, a check that a state is missing or that data is real (the reviewer), and the order of the Tab key.
 
 ## Test plan
 
