@@ -280,7 +280,7 @@ describe('the files of an app', () => {
     expect(appText('CLAUDE.app.md')).toBe(OUTLINE);
   });
 
-  test('app-extensions/AC-4: the loaded files stay within 10,900 bytes and none of the imports imports another', () => {
+  test('app-extensions/AC-4: the loaded files stay within 11,300 bytes and none of the imports imports another', () => {
     if (!inTemplate(ROOT)) return;
 
     expect(imports('See @docs/more.md for more.')).toStrictEqual(['@docs/more.md']);
@@ -289,8 +289,8 @@ describe('the files of an app', () => {
     const texts = LOADED.map((file) => [file, appText(file)] as const);
 
     expect(texts.filter(([, text]) => text === '').map(([file]) => file)).toStrictEqual([]);
-    // A later PR that needs more raises this number with its reason.
-    expect(texts.reduce((sum, [, text]) => sum + Buffer.byteLength(text), 0)).toBeLessThanOrEqual(10_900);
+    // A later PR that needs more raises this number with its reason. 11,300: the rule on needless code (spec simple-code).
+    expect(texts.reduce((sum, [, text]) => sum + Buffer.byteLength(text), 0)).toBeLessThanOrEqual(11_300);
     expect(
       texts
         .filter(([file]) => file !== 'CLAUDE.md')

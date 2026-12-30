@@ -245,7 +245,7 @@ shorter introduction and two shorter sentences to make room. The next text for a
 - **app-extensions/AC-2** — `CLAUDE.kit.md` has the literal "App rules" before `## Agents`, and after it the headings "Agents", "Skills", "Hooks and sandbox", "Merging" and "Stop and ask" that `starter/CLAUDE.md` has today.
   Test: `test/rails/app-extensions.test.ts`
 - **app-extensions/AC-3** — `CLAUDE.app.md` in the app is the literal outline. Test: `test/rails/app-extensions.test.ts`
-- **app-extensions/AC-4** — The five files that an app loads are together at most 10,900 bytes, and none of the four imported files imports another (an `@` with a path, outside code). A made-up file with `@docs/more.md` is found.
+- **app-extensions/AC-4** — The five files that an app loads are together at most 11,300 bytes, and none of the four imported files imports another (an `@` with a path, outside code). A made-up file with `@docs/more.md` is found.
   A later PR that needs more raises the number with its reason. Test: `test/rails/app-extensions.test.ts`
 - **app-extensions/AC-5** — A made-up repository with a skill that has neither the own line nor the link to the repo file, and one with an agent without the line, each stop the assembly with that file in the message and nothing
   written; the line with the name of another skill, the line outside the opening or in a comment, and a first line that links elsewhere or stands in a comment, count as missing. With the line both pass. Test: `test/scripts/starter-extensions.test.ts`

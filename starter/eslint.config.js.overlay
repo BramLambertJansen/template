@@ -675,8 +675,8 @@ export default defineConfig(
       ],
     },
   },
-  // Small functions (AGENTS.md, framework §4): ≤ 60 lines in .ts/.mjs, ≤ 120 in .tsx, max 3 parameters, max depth 3,
-  // cyclomatic complexity ≤ 15 (R-CODE-02, ADR 0068). In tests the length does not apply (a describe block is a list of
+  // Small functions (R-CODE-02, framework §4): ≤ 60 lines in .ts/.mjs, ≤ 120 in .tsx, max 3 parameters, max depth 3,
+  // cyclomatic complexity ≤ 15 (ADR 0068). In tests the length does not apply (a describe block is a list of
   // cases); parameters, depth and complexity do.
   // Existing violations are in eslint-suppressions.json (ratchet).
   {
