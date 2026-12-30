@@ -26,10 +26,13 @@ function expectTurnedRed(samples: [RegExp, string, string][]): void {
   }
 }
 
-const CHECKS_STAY = /(?:^|\. )Checks for security, rights and money (?:always )?stay, also when they look double\b/;
+const RULE_CHECKS_STAY =
+  /\. Checks for security, rights and money always stay, also when they look double \(R-PRIN-09\), and\b/;
+const STARTER_CHECKS_STAY = /\. Checks for security, rights, money and missing input stay, also when they look double;/;
 const AGENTS_CHECKS_STAY = /(?:^|\. )Checks for security, rights, money and missing input stay;/;
 const NEVER_HIDDEN = /; (?:an error that can happen is never hidden|never hide an error that can happen)\./;
-const FAILS_CLOSED = /, and so do the branches for missing input of a check that fails closed\b/;
+const FAILS_CLOSED =
+  /, and so do the branches for missing input of a check that fails closed \(`docs\/dod\.md`\) and an `assert\(\)` on an invariant\b/;
 const RULE_OWN_FILES = /, remove the temporary files and scripts that you surely made yourself\b[^;]*, nothing else;/;
 const RULE_KEPT_FILES = /\bthat no later step or session needs\b[^;]* stay\), nothing else;[^;:]*: name it and ask\./;
 const AGENTS_OWN_FILES = /; remove only unneeded temporary files you surely made\./;
@@ -41,14 +44,14 @@ describe('simple-code: the safety checks see a statement turned around', () => {
   test('simple-code/AC-1 to AC-3: each safety pattern is red on the reversed sample', () => {
     expectTurnedRed([
       [
-        CHECKS_STAY,
-        '. Checks for security, rights and money stay, also when they look double',
-        '. No checks for security, rights and money stay, also when they look double',
+        STARTER_CHECKS_STAY,
+        '. Checks for security, rights, money and missing input stay, also when they look double;',
+        '. Checks for security, rights, money and missing input stay, also when they look double, except in a handler;',
       ],
       [
-        CHECKS_STAY,
-        '. Checks for security, rights and money always stay, also when they look double',
-        '. Checks for security, rights and money always stay, unless they look double',
+        RULE_CHECKS_STAY,
+        '. Checks for security, rights and money always stay, also when they look double (R-PRIN-09), and',
+        '. No checks for security, rights and money always stay, also when they look double (R-PRIN-09), and',
       ],
       [
         AGENTS_CHECKS_STAY,
@@ -59,8 +62,8 @@ describe('simple-code: the safety checks see a statement turned around', () => {
       [NEVER_HIDDEN, '; never hide an error that can happen.', '; hide an error that can happen.'],
       [
         FAILS_CLOSED,
-        ', and so do the branches for missing input of a check that fails closed',
-        ', and so do the branches go, for missing input of a check that fails closed',
+        ', and so do the branches for missing input of a check that fails closed (`docs/dod.md`) and an `assert()` on an invariant',
+        ', and so do the branches go, for missing input of a check that fails closed (`docs/dod.md`) and an `assert()` on an invariant',
       ],
       [
         RULE_OWN_FILES,
@@ -113,7 +116,7 @@ describe('simple-code: the rulebook and the agent files', () => {
         /\bunless\b[^.;]*\breadable\b/i,
         /\bwithin R-CODE-02\b/,
         /\breuse is planned\b/i,
-        CHECKS_STAY,
+        RULE_CHECKS_STAY,
         FAILS_CLOSED,
         NEVER_HIDDEN,
         RULE_OWN_FILES,
@@ -155,10 +158,10 @@ describe('simple-code: the rulebook and the agent files', () => {
         /\bonly what the task or spec asks or needs\b/i,
         /\bno fallback or error handling for what cannot happen\b/i,
         /\bno obvious comment\b/i,
-        /\bno helper or abstraction for one use\b/i,
+        /\bno helper for one use\b/i,
         /\bexcept for readability or planned reuse\b/i,
         STARTER_VALIDATE,
-        CHECKS_STAY,
+        STARTER_CHECKS_STAY,
         NEVER_HIDDEN,
         STARTER_OWN_FILES,
       ]),
