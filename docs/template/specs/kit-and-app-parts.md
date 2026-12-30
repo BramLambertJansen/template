@@ -601,7 +601,7 @@ PR 4b, kit tests:
 - **kit-app-parts/AC-43** — On `/design-system`, at 375 and 1280 px, the skip link is the first Tab stop and moves the focus to `main`, the heading gets the focus after navigation, offline shows the notice and print hides the shell. Test: `e2e/kit-shell.spec.ts`
 - **kit-app-parts/AC-92** — In an assembled starter to which the generator has added `invoices`, `notes`, `notities`, `work-items`, `mixed-notes` and `admin-notes`, the shipped `test/rails/new-resource*.test.ts` are green. Test: `test/scripts/generator-tests-own-names.test.ts`
 - **kit-app-parts/AC-93** — `e2e/kit-shell.spec.ts` (new) has class kit in the assembled starter; `e2e/app-theme-template.spec.ts` (new) and the three fixtures only it uses are not in it, nor is `test/setup/metrics-watch-template.test.ts`. Test: `test/scripts/starter-classes.test.ts`
-- **kit-app-parts/AC-94** — From 4b on the second list of AC-44 also has `src/web/copy/errors.ts`, and nothing else is added to either list. Test: `test/scripts/starter-classes.test.ts`
+- **kit-app-parts/AC-94** — From 4b on the second list of AC-44 also has `src/web/copy/errors.ts`, and since the spec [screen-check](screen-check.md) `e2e/screens.ts`; nothing else is added to either list. Test: `test/scripts/starter-classes.test.ts`
 
 ## Edge cases
 

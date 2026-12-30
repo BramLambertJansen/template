@@ -344,10 +344,10 @@ test.each([
         runner: true,
       });
 
-    expect(judge(after)).toStrictEqual([]);
-    expect(judge(before)).toStrictEqual([
-      '/kit-probe-invoices: no entry in e2e/screens.ts; add one that opens this screen with data in it',
-    ]);
+    // An app can have other screens that still miss their entry (kit-app-parts/AC-92); only this one may differ.
+    const missing = '/kit-probe-invoices: no entry in e2e/screens.ts; add one that opens this screen with data in it';
+    expect(judge(before)).toContain(missing);
+    expect(judge(after)).toStrictEqual(judge(before).filter((line) => line !== missing));
     const entry = after.slice(after.indexOf("'/kit-probe-invoices':"));
     expect(entry).toContain(`signInAs(page, '${first}')`);
     expect(entry).toContain('/api/kit-probe-invoices');

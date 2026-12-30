@@ -275,6 +275,8 @@ describe('kit files import app files only from a fixed list', () => {
 
 // kit-app-parts/AC-48 and AC-44: the second list, the app parts that kit files read.
 const APP_PARTS_THE_KIT_IMPORTS = [
+  // The app's own table of screens: e2e/screens.spec.ts checks each entry (spec screen-check).
+  'e2e/screens.ts',
   // The app's own examples: the catalogue shows them in its last tab.
   'src/web/features/app-examples/examples.tsx',
   // The app's own error texts: the kit specs in e2e/ expect the text in force, not one they write themselves.
@@ -328,11 +330,12 @@ describe('the classes of the security suite', () => {
 });
 
 describe('the web part (spec kit-and-app-parts, PR 4a)', () => {
-  // AC-94 adds the error texts of the app to the second list.
-  test('kit-app-parts/AC-44 and kit-app-parts/AC-94: the first list without the app barrel, and the four app parts', () => {
+  // AC-94 adds the error texts of the app to the second list, the spec screen-check its table of screens.
+  test('kit-app-parts/AC-44 and kit-app-parts/AC-94: the first list without the app barrel, and the five app parts', () => {
     if (!inTemplate(REPO)) return;
 
     const second = [
+      'e2e/screens.ts',
       'src/web/copy/errors.ts',
       'src/web/features/app-examples/examples.tsx',
       'test/security/app/oracle.ts',
