@@ -18,7 +18,7 @@ Pick a provisional route ("Routes"); it only sets how much you ask. lite: ask on
 ## Facts and questions
 
 - Look up, never ask what repo, ticket or docs can answer ("Facts").
-- A new screen or part, also a bare wish: load the skill `design` now; show its read-back and parts with the card or list.
+- A new screen or part, also a wish: load the skill `design` now; show its read-back and parts with card, list or block.
 - More than one PR, or the goal stays unclear: first offer only the skill `council` in one line with its price, and wait; its questions join the first round. Never unattended.
 - Ask only decisions that change what is built, in plain words, through the question prompt, each with a recommendation and the smallest option (nothing, reuse, later).
 - Full and ultra: ask in rounds until no choice is left: read [rounds.md](rounds.md) first.
@@ -26,7 +26,7 @@ Pick a provisional route ("Routes"); it only sets how much you ask. lite: ask on
 
 ### Challenge questions
 
-Only ultra; ask only what the facts leave open:
+Only ultra; answer from the facts, ask the rest:
 
 - What can go wrong?
 - Who could abuse it?

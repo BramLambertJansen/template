@@ -230,12 +230,16 @@ describe('design-skill/AC-4: who names whom', () => {
   });
 });
 
-test('design-skill/AC-13: the intake loads design for a new screen, before its questions', () => {
-  const facts = read('.claude/skills/intake/SKILL.md').split('\n## ')[3] ?? '';
-  expect(facts).toMatch(/^Facts and questions\n/);
-  expect(facts.split('\n')).toContain(
-    '- A new screen or part, also a bare wish: load the skill `design` now; show its read-back and parts with the card or list.',
+test('design-skill/AC-13: the intake loads design for a new screen, before the rule on what to ask', () => {
+  // Up to the next heading of any level: under "Challenge questions" the rule would hold on ultra only.
+  const facts = /^## Facts and questions\n([\s\S]*?)^#/m.exec(read('.claude/skills/intake/SKILL.md'))?.[1] ?? '';
+  const lines = facts.split('\n');
+  const loads = lines.indexOf(
+    '- A new screen or part, also a wish: load the skill `design` now; show its read-back and parts with card, list or block.',
   );
+  const asks = lines.findIndex((line) => line.startsWith('- Ask only decisions'));
+  expect(loads).toBeGreaterThan(-1);
+  expect(asks).toBeGreaterThan(loads);
 });
 
 test('design-skill/AC-13: the list of plan keeps what design found', () => {
