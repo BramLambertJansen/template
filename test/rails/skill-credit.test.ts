@@ -143,7 +143,7 @@ describe('skill-size-credit/AC-4: the section of a skill', () => {
     ).toStrictEqual([]);
   });
 
-  test('skill-size-credit/AC-4: the repository passes and intake names its two sources', () => {
+  test('skill-size-credit/AC-4: the repository passes and intake names its sources', () => {
     const files = execFileSync('git', ['ls-files', '-z'], { cwd: ROOT, encoding: 'utf8' }).split('\0').filter(Boolean);
     const exported: Record<string, unknown> = checkDocs;
     const rule = exported['creditViolations'];
@@ -153,7 +153,8 @@ describe('skill-size-credit/AC-4: the section of a skill', () => {
     expect(Reflect.apply(rule, null, [files, read])).toStrictEqual([]);
     expect(files).toContain(SOURCES);
     expect(files).toContain(NOTICES);
-    expect(read(INTAKE)).toContain(`## Sources\n\n${credit(BOTH)}`);
+    // CHANGED (brief intake-rounds): `agent-skills` is the third source of intake.
+    expect(read(INTAKE)).toContain(`## Sources\n\n${credit(`${BOTH}, \`agent-skills\``)}`);
   });
 });
 

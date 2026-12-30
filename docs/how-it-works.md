@@ -36,7 +36,7 @@ The agent files are in `.claude/agents/`. No agent reviews its own work. A large
 
 ## How one piece of work runs
 
-1. **Intake.** The consultant asks the owner every open decision, each with a recommendation, and looks up facts itself. It ends with a **plan card**:
+1. **Intake.** The consultant asks the owner on in rounds until no decision is open, each question with a recommendation, and looks up facts itself. It ends with a **plan card**:
    a few plain lines on what is built, why it matters and which route it takes (skill `intake`). For a large or unclear idea the consultant first offers a
    **council**, with its price; its questions join those of the intake (skill `council`). Work of more than one PR first becomes a list of pieces, each useful on
    its own; after a yes each piece is filed (in an app as an issue, here in a file) and starts here again (skill `plan`).

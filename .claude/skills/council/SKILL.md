@@ -80,10 +80,10 @@ The separate answers only when the user asks for them.
 
 ## The questions
 
-- They go into the one round of `intake`, in the same message as the note: merged with your own, doubles out, each with a recommendation. There is no round of the council itself.
+- They go into the first round of `intake`, in the same message as the note: merged with your own, doubles out, each with a recommendation. There is no round of the council itself.
 - Only what changes what is built. What the repo answers, you look up; what can wait goes on the plan card or in the list of `plan`.
 - Asked for a view without wanting to build: give the note with its questions and stop, no card.
-- After the answers `intake` goes on: the plan card, or the skill `plan`. Until then write no brief, spec, branch or code.
+- After the answers `intake` goes on: more rounds while a decision is open, then the plan card, or the skill `plan`. Until then write no brief, spec, branch or code.
 - Save the note only when the user asks for it, in a file in English.
 - The PR or list that follows says in one line what the council found that the intake had missed, or "nothing".
 
