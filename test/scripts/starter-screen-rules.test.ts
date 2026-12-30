@@ -148,7 +148,7 @@ describe('the derivation of the screen rules', () => {
 });
 
 describe('the instructions that change along', () => {
-  const FACTS = `Components: search on what it must do, in English: \`${SEARCH}\`; the reviewer uses Grep on \`@purpose\` in \`src/web/ui\` and \`src/core/web/ui\`.`;
+  const FACTS = `Components: search on what it must do, in English: \`${SEARCH}\`.`;
 
   test('component-search/AC-20: no text or message of the assembled starter names facts.mjs components', () => {
     if (!inTemplate(REPO)) return;
@@ -195,7 +195,7 @@ describe('the instructions that change along', () => {
     ],
     [
       '.claude/review/ux.md',
-      'A new component: read its `@purpose` line and those of its neighbors. Is the line right, and could a neighbor have done it? Does another screen in `src/web/features` have the same (Grep)?',
+      'A new component: read its `@purpose` line and those of its neighbors (Grep in `src/web/ui` and `src/core/web/ui`). Is the line right, and could a neighbor have done it? Does another screen in `src/web/features` have the same (Grep)?',
     ],
   ])('component-search/AC-20: %s of the assembled starter holds the new text', (file, text) => {
     if (!inTemplate(REPO)) return;
