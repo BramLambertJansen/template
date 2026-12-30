@@ -4,7 +4,8 @@ import { cva } from 'class-variance-authority';
 // A new variant gets a row in the contrast test (test/ui/contrast.test.ts).
 export const buttonBase =
   'inline-flex min-h-control items-center justify-center gap-2 rounded-button px-button-x text-sm font-button case-button ' +
-  'shadow-button whitespace-nowrap ' +
+  // A long label wraps when it does not fit, also with large text on a phone (spec screen-check).
+  'shadow-button py-1 text-center ' +
   'transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ' +
   'focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50 aria-disabled:opacity-50 [&_svg]:size-4 [&_svg]:shrink-0';
 
