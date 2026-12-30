@@ -1,5 +1,7 @@
 # Repo file
 
+For the kit skills.
+
 For each skill you follow, also read `docs/app-skills/<skill>.md`: what this app adds. Not there: go on without a word. Limits: "App rules" in `CLAUDE.kit.md`.
 
 ## Facts
@@ -14,7 +16,7 @@ Components: search on what it must do, in English: `node scripts/kit/code-map.mj
 
 ## Routes
 
-"Routes" in `AGENTS.md`: its list is the minimum. The way down: the small text change under "Ultra" there.
+"Routes" in `AGENTS.md`: its list is the minimum. The way down: the small text change under "Ultra".
 
 ## Stop rules
 
@@ -26,7 +28,7 @@ Components: search on what it must do, in English: `node scripts/kit/code-map.mj
 
 ## Pull request
 
-No PR template: the plan card is a section of the PR body file; the PR states the route.
+No PR template: the plan card is a section of its body file; the PR states the route.
 
 ## Issues
 
@@ -40,7 +42,7 @@ For issues of this app; a lesson for the kit goes only through `pnpm issue:lesso
 
 ## Red CI
 
-The red job: `gh api --paginate "repos/{owner}/{repo}/commits/<sha>/check-runs" --jq '.check_runs[] | select(.conclusion == "failure") | {id, name}'`, its log: `gh api "repos/{owner}/{repo}/actions/jobs/<job-id>/logs"` to a file in `$TMPDIR`; read only the lines around `##[error]`.
+The red job: `gh api --paginate "repos/{owner}/{repo}/commits/<sha>/check-runs" --jq '.check_runs[] | select(.conclusion == "failure") | {id, name}'`, its log: `gh api "repos/{owner}/{repo}/actions/jobs/<job-id>/logs"` to a file in `$TMPDIR`; read only around `##[error]`.
 
 ## Conflicts
 
