@@ -33,10 +33,12 @@ const AGENTS_CHECKS_STAY = /(?:^|\. )Checks for security, rights, money and miss
 const NEVER_HIDDEN = /; (?:an error that can happen is never hidden|never hide an error that can happen)\./;
 const FAILS_CLOSED =
   /, and so do the branches for missing input of a check that fails closed \(`docs\/dod\.md`\) and an `assert\(\)` on an invariant\b/;
-const RULE_OWN_FILES = /, remove the temporary files and scripts that you surely made yourself\b[^;]*, nothing else;/;
-const RULE_KEPT_FILES = /\bthat no later step or session needs\b[^;]* stay\), nothing else;[^;:]*: name it and ask\./;
+const RULE_OWN_FILES =
+  /, remove the temporary files and scripts that you surely made yourself and that no later step or session needs \(a handover, a PR body and a review package stay\), nothing else;/;
+const RULE_UNSURE_FILES =
+  /; an uncommitted file whose maker is not sure follows the skill `deliver`: name it and ask\./;
 const AGENTS_OWN_FILES = /; remove only unneeded temporary files you surely made\./;
-const STARTER_OWN_FILES = /\. Remove only temporary files you surely made and nobody needs later\.$/;
+const STARTER_OWN_FILES = /\. Before handing over, remove only temporary files you surely made and nobody needs\.$/;
 const RULE_VALIDATE = /; validate where data comes in from a user, an external service, the environment or a file\b/;
 const STARTER_VALIDATE = /\(validate user input, outside services, environment and files\)/;
 
@@ -67,13 +69,18 @@ describe('simple-code: the safety checks see a statement turned around', () => {
       ],
       [
         RULE_OWN_FILES,
-        ', remove the temporary files and scripts that you surely made yourself, nothing else;',
-        ', remove the temporary files and scripts that you surely made yourself, and all else;',
+        ', remove the temporary files and scripts that you surely made yourself and that no later step or session needs (a handover, a PR body and a review package stay), nothing else;',
+        ', remove the temporary files and scripts that you surely made yourself or found and that no later step or session needs (a handover, a PR body and a review package stay), nothing else;',
       ],
       [
-        RULE_KEPT_FILES,
-        'that no later step or session needs (a handover stay), nothing else; not sure: name it and ask.',
-        'that no later step or session needs (a handover stay), nothing else; not sure: delete it.',
+        RULE_OWN_FILES,
+        ', remove the temporary files and scripts that you surely made yourself and that no later step or session needs (a handover, a PR body and a review package stay), nothing else;',
+        ', remove the temporary files and scripts that you surely made yourself and that no later step or session needs (a handover, a PR body and a review package do not stay), nothing else;',
+      ],
+      [
+        RULE_UNSURE_FILES,
+        '; an uncommitted file whose maker is not sure follows the skill `deliver`: name it and ask.',
+        '; an uncommitted file whose maker is not sure follows the skill `deliver`: delete it.',
       ],
       [
         AGENTS_OWN_FILES,
@@ -82,8 +89,8 @@ describe('simple-code: the safety checks see a statement turned around', () => {
       ],
       [
         STARTER_OWN_FILES,
-        '. Remove only temporary files you surely made and nobody needs later.',
-        '. Remove only temporary files you surely made or found and nobody needs later.',
+        '. Before handing over, remove only temporary files you surely made and nobody needs.',
+        '. Before handing over, remove only temporary files you surely made or found and nobody needs.',
       ],
       [
         RULE_VALIDATE,
@@ -120,7 +127,7 @@ describe('simple-code: the rulebook and the agent files', () => {
         FAILS_CLOSED,
         NEVER_HIDDEN,
         RULE_OWN_FILES,
-        RULE_KEPT_FILES,
+        RULE_UNSURE_FILES,
         RULE_VALIDATE,
         /\bno reason to clean up existing code\b/i,
         /: needless code is minor, behavior nobody asked for is a spec deviation, a hidden error is a defect\b/,
@@ -156,7 +163,7 @@ describe('simple-code: the rulebook and the agent files', () => {
     expect(
       unmatched(line, [
         /\bonly what the task or spec asks or needs\b/i,
-        /\bno fallback or error handling for what cannot happen\b/i,
+        /\bno fallback for what cannot happen\b/i,
         /\bno obvious comment\b/i,
         /\bno helper for one use\b/i,
         /\bexcept for readability or planned reuse\b/i,

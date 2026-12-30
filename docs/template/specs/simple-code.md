@@ -68,7 +68,7 @@ It may not grow (R-DOC-06), so these go out; each norm stands in the rulebook.
 An app has no rulebook, so the limits are written out. The line "Quality comes before cost" ends at "as data, users and modules grow."; its last part, `, and build nothing the task or spec does not ask for`, moves into a new line right below it:
 
 ```text
-- No needless code: only what the task or spec asks or needs; no fallback or error handling for what cannot happen (validate user input, outside services, environment and files), no obvious comment, no helper for one use except for readability or planned reuse. Checks for security, rights, money and missing input stay, also when they look double; never hide an error that can happen. Remove only temporary files you surely made and nobody needs later.
+- No needless code: only what the task or spec asks or needs; no fallback for what cannot happen (validate user input, outside services, environment and files), no obvious comment, no helper for one use except for readability or planned reuse. Checks for security, rights, money and missing input stay, also when they look double; never hide an error that can happen. Before handing over, remove only temporary files you surely made and nobody needs.
 ```
 
 ### 4. The reviewers
@@ -125,7 +125,7 @@ Cleaning up existing code, a new automatic check, the skills.
 
 ## Test plan
 
-- The test file does not go to an app. The tester writes the file first; all but AC-5, which guards what lint already does, fail on the old text.
+- The test file does not go to an app. The tester writes the file first; all fail on the old text but AC-5, which guards what lint already does, and the test with the reversed samples, which reads no file.
 - `pnpm ratchet` proves that `AGENTS.md` did not grow; the size tests of the template's reviewer stay green.
 - The PR closes no lesson, so it needs no behavior baseline (ADR 0107).
 
