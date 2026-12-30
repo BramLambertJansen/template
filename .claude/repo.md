@@ -6,6 +6,8 @@ What holds in this repository for the skills that template and starter share. A 
 
 Run `node scripts/kit/facts.mjs specs`: the open specs. The same command with `migrations`, `routes`, `permissions`, `error-codes`, `components`, `tokens` or `integrations` prints what exists.
 
+Components: search on what it must do, in English: `node scripts/kit/code-map.mjs --components <words>`; the reviewer uses Grep on `@purpose` in `src/web/ui` and `src/core/web/ui`.
+
 ## Core
 
 Open here: what every app needs goes in `src/core`, and the owner lands it (R-REPO-03). A change to CSRF gets the tests of R-TEST-05.

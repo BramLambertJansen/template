@@ -41,6 +41,8 @@ n/a — no external service.
 
 ## Reuse and UX
 
+No component is added; what exists gets a line that says what it is for, and one search over those lines.
+
 ### The line of a component
 
 The one source is a JSDoc tag directly above the component, in its own file:

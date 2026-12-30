@@ -48,7 +48,7 @@ The architect writes it. Reuse a fitting spec in `docs/specs/`; an ADR is needed
 
 1. Copy `docs/specs/_template.md` to `docs/specs/<name>.md`, `status: approved` (`proposed` only for a parked proposal). Mark the route: `ultra`, or `full` for a mechanism that others build on.
 2. Every heading stays with content; one that does not apply gets "n/a — reason". Texts verbatim. Acceptance criteria are testable: each ends with `Test:` and the test file that names `<namespace>/AC-n`, with `(new)` until it exists.
-3. "Copy the shape of": per line an existing path from `docs/golden-path.md` and what to take over. "Reuse and UX": name existing components; a new one only with a reason.
+3. "Copy the shape of": per line an existing path from `docs/golden-path.md` and what to take over. "Reuse and UX": name existing components, searched as "Facts" in `.claude/repo.md` says; a new one only with a reason.
 4. "Routes and error codes": reuse existing codes; a new code gets a text. For every path parameter record shape, schema and validation before any external call.
 5. Open decisions go under "Open questions": `⚠ open` without a recommendation blocks `approved`; otherwise add `Recommendation:`. Assume nothing; ask the owner.
 6. Closing check:

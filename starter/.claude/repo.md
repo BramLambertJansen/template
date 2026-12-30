@@ -8,6 +8,8 @@ For each skill you follow, also read `docs/app-skills/<skill>.md`: what this app
 
 Specs: `docs/specs/`; `node scripts/kit/code-map.mjs <word>` finds code. Existing: `db/schema.snapshot.sql`, `src/shared/permissions.ts`, `src/shared/errors.ts`, `src/shared/contracts/index.ts` (routes), `src/web/ui/index.ts`, `src/api/integrations/index.ts`; tokens: `node scripts/tokens.mjs`.
 
+Components: search on what it must do, in English: `node scripts/kit/code-map.mjs --components <words>`; the reviewer uses Grep on `@purpose` in `src/web/ui` and `src/core/web/ui`. Screen rules: `.claude/rules/web.md`, before planning or editing `src/web`.
+
 ## Core
 
 `src/core` is closed: an app registers and never edits it. Something missing or wrong there: stop, tell the owner and file a lesson (`.claude/skills/deliver/lessons.md`); it changes in the kit.
