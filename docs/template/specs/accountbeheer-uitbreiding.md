@@ -1,5 +1,5 @@
 ---
-status: approved # door de agent onder mandaat van de eigenaar (2026-10-11), open vragen volgens de aanbeveling; bevestigd door de eigenaar (2026-11-23)
+status: approved # by the agent under a mandate of the owner (2026-10-11), open questions according to the recommendation; confirmed by the owner (2026-11-23)
 namespace: accounts
 ---
 
@@ -142,17 +142,17 @@ n/a — built before this heading was in the template; the shape follows `docs/g
 
 | Place | Text |
 |---|---|
-| Accounts | status "Geblokkeerd"; menu button per row with accessible name "Acties voor {naam}"; items: active "Resetlink sturen", "Blokkeren", "Deactiveren" (in that order); blocked "Deblokkeren"; invited "Opnieuw uitnodigen", "Uitnodiging intrekken" (own row: no "Blokkeren" and no "Resetlink sturen"; own password through `/account`; the API does allow a reset link for the own account, owner 26 November 2026) |
-| Block (ConfirmDialog) | title "{naam} blokkeren?"; text "{naam} wordt direct overal uitgelogd en kan niet meer inloggen tot je het account deblokkeert."; buttons "Blokkeren", "Annuleren"; success "{naam} is geblokkeerd." |
-| Unblock (directly, no dialog) | success "{naam} is gedeblokkeerd." |
-| Revoke an invitation (ConfirmDialog) | title "Uitnodiging intrekken?"; text "De link aan {email} werkt niet meer en het account verdwijnt uit de lijst."; buttons "Intrekken", "Annuleren"; success "De uitnodiging aan {email} is ingetrokken."; error `ALREADY_ACTIVE` in the dialog "Dit account is inmiddels actief; de uitnodiging is al gebruikt." (own text, `copy.accounts.revokeDialog`; the general text stays for re-inviting) |
-| Reset link (ConfirmDialog, not red) | title "Resetlink sturen?"; text "{naam} krijgt een mail met een link om een nieuw wachtwoord in te stellen. Het huidige wachtwoord blijft werken tot dan."; buttons "Link sturen", "Annuleren"; success "Resetlink voor {email} staat klaar om te versturen." (mail-outbox/OV-16); error `ACCOUNT_DEACTIVATED` in the dialog "Dit account is gedeactiveerd. Activeer het eerst." (own text, the general one stays the login error) |
-| Reset mail | subject "Nieuw wachtwoord instellen voor {appnaam}"; text "Een beheerder heeft een link voor je aangevraagd om een nieuw wachtwoord in te stellen. De link is 1 uur geldig."; button "Wachtwoord instellen" |
-| `/uitnodiging?soort=reset` | title "Nieuw wachtwoord instellen"; fields and button as `/uitnodiging`; after success to `/login?gewijzigd=true`, and `/login` then shows in the existing `Notice` "Je wachtwoord is gewijzigd. Log in om verder te gaan." |
-| Show recovery codes (after enrolling or creating again) | heading "Herstelcodes"; explanation "Bewaar deze codes op een veilige plek. Elke code werkt één keer, als je je authenticator-app niet bij de hand hebt. Je ziet ze maar één keer."; button "Ik heb ze bewaard" |
-| Recovery codes on `/account` | section heading "Herstelcodes"; explanation "Nieuwe codes maken maakt de oude ongeldig."; field "Wachtwoord"; button "Nieuwe herstelcodes maken" |
-| TOTP screen | link "Gebruik een herstelcode"; title "Herstelcode"; explanation "Voer een van je herstelcodes in."; field "Herstelcode"; button "Bevestigen"; back "Gebruik je authenticator-app" |
-| Error texts | `OWN_ACCOUNT` "Dit kan niet bij je eigen account."; `ACCOUNT_INVITED` "Dit account is nog niet actief. Nodig opnieuw uit of trek de uitnodiging in."; `ACCOUNT_BLOCKED` (only in the admin list) "Dit account is geblokkeerd. Deblokkeer het eerst."; `RESET_LINK_INVALID` "Deze link is verlopen of al gebruikt. Vraag een beheerder om een nieuwe."; `INVALID_BACKUP_CODE` "Deze herstelcode klopt niet of is al gebruikt."; `WRONG_PASSWORD` from spec eigen-account |
+| Accounts | status "Blocked"; menu button per row with accessible name "Actions for {name}"; items: active "Send reset link", "Block", "Deactivate" (in that order); blocked "Unblock"; invited "Invite again", "Revoke invitation" (own row: no "Block" and no "Send reset link"; own password through `/account`; the API does allow a reset link for the own account, owner 26 November 2026) |
+| Block (ConfirmDialog) | title "Block {name}?"; text "{name} will be signed out everywhere immediately and cannot sign in until you unblock the account."; buttons "Block", "Cancel"; success "{name} has been blocked." |
+| Unblock (directly, no dialog) | success "{name} has been unblocked." |
+| Revoke an invitation (ConfirmDialog) | title "Revoke invitation?"; text "The link sent to {email} will stop working and the account will disappear from the list."; buttons "Revoke", "Cancel"; success "The invitation for {email} has been revoked."; error `ALREADY_ACTIVE` in the dialog "This account is already active; the invitation has been used." (own text, `copy.accounts.revokeDialog`; the general text stays for re-inviting) |
+| Reset link (ConfirmDialog, not red) | title "Send reset link?"; text "{name} will receive an email with a link to set a new password. The current password will keep working until then."; buttons "Send link", "Cancel"; success "The reset link for {email} is ready to be sent." (mail-outbox/OV-16); error `ACCOUNT_DEACTIVATED` in the dialog "This account is deactivated. Activate it first." (own text, the general one stays the login error) |
+| Reset mail | subject "Set a new password for {appName}"; text "An administrator requested a link for you to set a new password. The link is valid for 1 hour."; button "Set password" |
+| `/uitnodiging?soort=reset` | title "Set a new password"; fields and button as `/uitnodiging`; after success to `/login?gewijzigd=true`, and `/login` then shows in the existing `Notice` "Your password has been changed. Sign in to continue." |
+| Show recovery codes (after enrolling or creating again) | heading "Recovery codes"; explanation "Keep these codes somewhere safe. Each code works once, for when you do not have your authenticator app to hand. You will only see them once."; button "I have saved them" |
+| Recovery codes on `/account` | section heading "Recovery codes"; explanation "Creating new codes makes the old ones invalid."; field "Password"; button "Create new recovery codes" |
+| TOTP screen | link "Use a recovery code"; title "Recovery code"; explanation "Enter one of your recovery codes."; field "Recovery code"; button "Confirm"; back "Use your authenticator app" |
+| Error texts | `OWN_ACCOUNT` "You cannot do this with your own account."; `ACCOUNT_INVITED` "This account is not active yet. Invite again or revoke the invitation."; `ACCOUNT_BLOCKED` (only in the admin list) "This account is blocked. Unblock it first."; `RESET_LINK_INVALID` "This link has expired or has already been used. Ask an administrator for a new one."; `INVALID_BACKUP_CODE` "This recovery code is incorrect or has already been used."; `WRONG_PASSWORD` from spec eigen-account |
 
 - **Focus order and keyboard:** menu "Acties" with the arrow keys, Esc closes (focus back on the button); `ConfirmDialog` starts on "Annuleren", after closing
   back on the menu button of the row (or on the table, the focusable region "Accounts", when the row is gone; if the list is empty after that, on the button

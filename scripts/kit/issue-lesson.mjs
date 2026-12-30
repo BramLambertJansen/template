@@ -3,18 +3,14 @@
 // before it, every closing also the account check. Runs outside the sandbox under the anchor check of the role gate.
 import { Buffer } from 'node:buffer';
 import { readAuthority } from '../../rails/hooks/lib/authority-context.mjs';
-import { conceptOf } from '../../rails/hooks/lib/bilingual.mjs';
-import { dutchGates, templateFromGates } from '../../rails/hooks/lib/path-table.mjs';
+import { gatesFrom, templateFromGates } from '../../rails/hooks/lib/path-table.mjs';
 import { call, git, GitHubError, readInput, Refusal, run } from './github-rest.mjs';
-import { readTemplate, checkBody, isLessonLabel, LESSON_LABELS } from './lesson.mjs';
+import { readTemplate, checkBody, isLessonLabel, LESSON_LABEL } from './lesson.mjs';
 import { fieldOf } from './field.mjs';
 
 const SCRIPT = 'issue:lesson';
-const [LABEL] = LESSON_LABELS;
 const FORM = '.github/ISSUE_TEMPLATE/lesson.yml';
 const TITLE = /^Lesson: .*\S/;
-/** `update` also accepts the Dutch title of an older lesson. */
-const UPDATE_TITLE = /^(?:Lesson|Leerpunt): .*\S/;
 const NUMBER = /^[1-9]\d{0,19}$/;
 const PULL_REFERENCE = /^#([1-9]\d{0,19})$/;
 const COMMIT_REFERENCE = /^[0-9a-f]{40}$/;
@@ -38,42 +34,28 @@ export function lessons(root, script = SCRIPT) {
   if (text === null) throw new Error('no readable trusted base');
   const repo = templateFromGates(text)?.repository;
   if (repo === undefined) throw new Refusal(`${script}: .claude/gates.json on main names no template.repository`);
-  const accounts = fieldOf(fieldOf(dutchGates(JSON.parse(text)), 'leerpunt'), 'accounts');
+  const accounts = fieldOf(fieldOf(gatesFrom(JSON.parse(text)), 'lesson'), 'accounts');
   const ids = Array.isArray(accounts) ? accounts.map((account) => fieldOf(account, 'id')) : [];
   return { root, repo, accounts: ids, form: authority?.trusted(FORM) ?? null };
 }
 
-/** The English heading of a form label (`checkBody` answers in Dutch). @param {string} label */
-function englishHeading(label) {
-  return conceptOf('issueFormHeading').pairs.find(([dutch]) => dutch === label)?.[1] ?? label;
-}
-
-/** A rationale part in English; the word table holds the parts with their colon. @param {string} part */
-const englishPart = (part) =>
-  conceptOf('rationalePart')
-    .pairs.find(([dutch]) => dutch === `${part}:`)?.[1]
-    .slice(0, -1) ?? part;
-
-/** One problem of `checkBody` as a word and the English heading, never the value (which may be any text). @param {string} problem */
+/** One problem of `checkBody` as a word and the heading, never the value (which may be any text). @param {string} problem */
 function named(problem) {
   const unknown = /^unknown value for (.+)$/.exec(problem)?.[1];
-  if (unknown !== undefined) return `unknown value: ${englishHeading(unknown)}`;
-  const twice = /^issue(?: #\d+)?: heading "### ([^"]+)" and "### [^"]+" both present$/.exec(problem)?.[1];
-  if (twice !== undefined) return `twice: ${englishHeading(twice)}`;
-  const [, word = '', label = ''] = /^(missing|empty|order|rationale missing): (.*)$/.exec(problem) ?? [];
-  return `${word}: ${word === 'rationale missing' ? englishPart(label) : englishHeading(label)}`;
+  if (unknown !== undefined) return `unknown value: ${unknown}`;
+  return /^(?:missing|empty|order|rationale missing): .*$/.exec(problem)?.[0] ?? 'unknown problem';
 }
 
 /**
  * The lesson form (issue-leerpunt/AC-11), before any GitHub call. `create` gives the whole verdict of the workflow
- * `leerpunt`; `update` looks only at the title and missing required headings, so an older lesson can still be updated.
+ * `lesson`; `update` looks only at the title and missing required headings, so an older lesson can still be updated.
  * @param {Lessons} to @param {{ title: string, body: string }} text @param {'create' | 'update'} action
  */
 function checkForm({ form }, { title, body }, action) {
   if (form === null) throw new Refusal(`${SCRIPT}: ${FORM} is not on main`);
   const found = checkBody(body, readTemplate(form));
   const problems = action === 'create' ? found : found.filter((problem) => problem.startsWith('missing: '));
-  const titled = (action === 'create' ? TITLE : UPDATE_TITLE).test(title);
+  const titled = TITLE.test(title);
   const all = [...(titled ? [] : ['title must start with "Lesson: "']), ...problems.map(named)];
   if (all.length > 0) throw new Refusal(`${SCRIPT}: not the lesson form: ${all.join('; ')}`);
 }
@@ -173,7 +155,7 @@ function patchIssue({ repo }, n, body) {
 
 /** @param {Lessons} to @param {string[]} args */
 function create(to, [titleFile = '', bodyFile = '']) {
-  const body = { title: input(to, titleFile, 'title'), body: input(to, bodyFile, 'body'), labels: [LABEL] };
+  const body = { title: input(to, titleFile, 'title'), body: input(to, bodyFile, 'body'), labels: [LESSON_LABEL] };
   checkForm(to, body, 'create');
   const jq = '{number, html_url}';
   const created = call({ method: 'POST', template: 'repos/{repo}/issues', params: { repo: to.repo }, body, jq });
@@ -198,24 +180,24 @@ function update(to, [n = '', titleFile = '', bodyFile = '']) {
   return `lesson #${n} updated`;
 }
 
-/** The Dutch keyword stays: `lesson-check` parses it. @param {Lessons} to @param {string[]} args */
+/** `lesson-check` parses the keyword. @param {Lessons} to @param {string[]} args */
 function closeDuplicate(to, [n = '', m = '']) {
   checkLesson(to, n);
   if (m === n) throw new Refusal(`${SCRIPT}: #${m} is not an open lesson`);
   checkLesson(to, m);
   checkAccount(to);
-  postComment(to, n, `duplicaat van #${m}`);
+  postComment(to, n, `duplicate of #${m}`);
   patchIssue(to, n, { state: 'closed', state_reason: 'duplicate' });
   return `lesson #${n} closed as duplicate of #${m}`;
 }
 
-/** The Dutch keyword stays: `lesson-check` parses it, an ADR as `ADR <nnnn>`. @param {Lessons} to @param {string[]} args */
+/** `lesson-check` parses the keyword, and an ADR as `ADR <nnnn>`. @param {Lessons} to @param {string[]} args */
 function closeResolved(to, [n = '', reference = '']) {
   checkLesson(to, n);
   checkAccount(to);
   if (!onMain(to.repo, reference)) throw new Refusal(`${SCRIPT}: ${reference} is not on main`);
   const adr = ADR_REFERENCE.exec(reference)?.[1];
-  postComment(to, n, `opgelost: ${adr === undefined ? reference : `ADR ${adr}`}`);
+  postComment(to, n, `resolved: ${adr === undefined ? reference : `ADR ${adr}`}`);
   patchIssue(to, n, { state: 'closed', state_reason: 'completed' });
   return `lesson #${n} closed as completed: ${reference}`;
 }

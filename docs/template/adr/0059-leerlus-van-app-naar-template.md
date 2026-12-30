@@ -2,15 +2,15 @@
 
 Status: accepted
 
-Revised: 2026-11-04 (#534): gewijzigd door [0078](0078-leerlus-met-bewijs.md) punt 1, 3, 4 en 7 (signaleren in elke sessie, MCP als schrijfweg in de cloud, wie verwerkt, meten; nieuw: sluitbewijs en issue-check)
+Revised: 2026-11-04 (#534): changed by [0078](0078-leerlus-met-bewijs.md) points 1, 3, 4 and 7 (signaling in every session, MCP as write path in the cloud, who processes, measuring; new: closing proof and issue check)
 
-Revised: 2026-11-05 (#543): gewijzigd door [0081](0081-leerlus-schrappen-en-vereenvoudigen.md) punt 1, 2 en 4 (signaal bij inefficiëntie, veld Onderbouwing, plek Schrappen of vereenvoudigen vóór de ladder)
+Revised: 2026-11-05 (#543): changed by [0081](0081-leerlus-schrappen-en-vereenvoudigen.md) points 1, 2 and 4 (signal on inefficiency, field Rationale, place Remove or simplify before the ladder)
 
-Revised: 2026-11-12 (#696): door ADR 0089 punt 6, in punt 2 wordt "ADR (vanaf 0100) in de app" een ADR in `docs/adr/` van de app; de nummerreeks vervalt
-Revised: 2026-11-16 (#744): ingekort tot wat nog geldt; de puntnummers zijn ongewijzigd, de oude tekst staat in git
-Revised: 2026-11-18 (#801): gewijzigd door [0094](0094-templaterelease-als-eenheid-van-een-update.md) punt 1, in punt 5: verspreiden via de merge van de volgende `template-v`-releasetag, niet via `git merge template/main`
-Revised: 2026-11-22: gewijzigd door [0107](0107-gedragsbaseline-voor-tekstwijzigingen.md) punt 1–4, in punt 4: een les die op Skill, Padregel of AGENTS.md landt, bewijst het gedrag met een baseline van drie runs zonder en drie met de wijziging
-Revised: 2026-11-22: gewijzigd door [0105](0105-begrensde-fixlus.md) punt 6, in punt 1: een "mislukte correctiepoging" is een fix na een blokkerende reviewbevinding (de fix na ronde 1 en die van de verse developer), geen reviewronde
+Revised: 2026-11-12 (#696): by ADR 0089 point 6, in point 2 "ADR (from 0100) in the app" becomes an ADR in `docs/adr/` of the app; the number range lapses
+Revised: 2026-11-16 (#744): shortened to what still applies; the point numbers are unchanged, the old text is in git
+Revised: 2026-11-18 (#801): changed by [0094](0094-templaterelease-als-eenheid-van-een-update.md) point 1, in point 5: distribute through the merge of the next `template-v` release tag, not through `git merge template/main`
+Revised: 2026-11-22: changed by [0107](0107-gedragsbaseline-voor-tekstwijzigingen.md) points 1–4, in point 4: a lesson that lands on Skill, Path rule or AGENTS.md proves the behavior with a baseline of three runs without and three with the change
+Revised: 2026-11-22: changed by [0105](0105-begrensde-fixlus.md) point 6, in point 1: a "failed correction attempt" is a fix after a blocking review finding (the fix after round 1 and that of the fresh developer), not a review round
 Revised: 2026-12-07: translated to English (ADR 0116, phase 4); no change in decision
 Revised: 2026-12-23: changed by [0127](0127-stricter-learning-loop.md): a lesson becomes an issue at the second occurrence or when it is serious (points 1 to 3), an app sorts first and sends the template problems itself (points 2 and 3), the lesson step runs before the merge (point 1), a solved lesson that returns takes another form (point 5); in force once tickets 61 and 69 are built
 

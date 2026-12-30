@@ -289,13 +289,10 @@ function plantedPath() {
   }
 }
 
-/** `toolchain-repair`, or the name that a session of before the rename still sends (until phase 9). @param {string | undefined} event */
-const isRepairEvent = (event) => event === 'toolchain-repair' || event === 'toolchain-herstel';
-
 /** Block where the event knows it, report where it only gives context, stay silent for metrics and status line. @param {string} name @param {string | undefined} event */
 function outcomeWhenPlanted(name, event) {
   if (name === 'metrics' || name === 'status-line') return 'silent';
-  if (name === 'notification' || (name === 'workflow' && (event === 'session-start' || isRepairEvent(event)))) return 'reports';
+  if (name === 'notification' || (name === 'workflow' && (event === 'session-start' || event === 'toolchain-repair'))) return 'reports';
   return 'blocks';
 }
 
@@ -344,7 +341,7 @@ function plantedCommondir(name) {
 const GATES = new Set(['post-edit', 'stop', 'subagent-stop']);
 
 /** `workflow toolchain-repair` (ADR 0112): refreshes the anchor and reports a loader error on stdout with exit 0. @param {string} name */
-const isRepair = (name) => name === 'workflow' && isRepairEvent(process.argv[2]);
+const isRepair = (name) => name === 'workflow' && process.argv[2] === 'toolchain-repair';
 
 /**
  * An error of the loader. For `workflow toolchain-repair` one line on stdout and exit 0: SessionStart stops nothing, and
@@ -396,15 +393,6 @@ function load(name, closed, refreshing) {
   return null;
 }
 
-/** The environment of the hook with only the English name of the anchor. @param {string} anchor */
-function hookEnv(anchor) {
-  /** @type {NodeJS.ProcessEnv} */
-  const env = { ...process.env, RAILS_ANCHOR: anchor };
-  // An older name from outside would count as a second, different anchor (names, rule 5 point 3).
-  delete env['RAILS_ANKER'];
-  return env;
-}
-
 /**
  * Runs `rails/hooks/<name>.mjs` of main with the same args, stdin, env and cwd, and passes on output and exit code. The
  * role gate and the workflow gates (`GATES`) know only 0 and 2: every other exit code of the script (also a crash)
@@ -427,7 +415,7 @@ export function run(name, closed) {
     input,
     stdio: ['pipe', repair ? 'pipe' : 'inherit', 'inherit'],
     // The script reads its trusted base (gates, registry, runner) from this anchor, not from the local origin/main.
-    env: hookEnv(anchor),
+    env: { ...process.env, RAILS_ANCHOR: anchor },
   });
   if (repair) return afterRepair(result, name);
   if (result.status === null) return refuse(name, closed, `rails/hooks/${name}.mjs stopped without an exit code`);

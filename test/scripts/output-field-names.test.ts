@@ -2,7 +2,16 @@
 // file of new-app and `check-toolchain --json`) have the new fields and values only. Each output is made by the script
 // itself; the expected shape is closed, so an old field beside its new one is red.
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import {
+  copyFileSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  symlinkSync,
+  writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -105,19 +114,25 @@ interface Measure {
   execute: (argv: string[], deps: object) => Promise<number>;
 }
 
+/** The script beside the modules it imports: a starter copy only gets them when the starter is assembled. */
+function beside(script: string, dir: string): string {
+  if (!script.startsWith('starter/')) return path.join(ROOT, script);
+  for (const file of [script, 'scripts/kit/flags.mjs'])
+    copyFileSync(path.join(ROOT, file), path.join(dir, path.basename(file)));
+  return path.join(dir, path.basename(script));
+}
+
 async function measured(script: string) {
   const dir = tmp();
   const source = path.join(dir, 'design.html');
   writeFileSync(source, '<p>design</p>\n');
   const out = path.join(dir, 'out');
   const module = unsafeCast<Measure>(
-    await import(pathToFileURL(path.join(ROOT, script)).href),
+    await import(pathToFileURL(beside(script, dir)).href),
     'dynamic import; the shape is in Measure',
   );
-  // The starter copy may know the flags under one name only: take the one its usage line gives.
-  const [name, target] = module.USAGE.includes('--name') ? ['--name', '--out'] : ['--naam', '--uit'];
   const lines: string[] = [];
-  const code = await module.execute([source, name, 'probe', target, out], {
+  const code = await module.execute([source, '--name', 'probe', '--out', out], {
     launcher: fakeLauncher(),
     isIgnored: () => true,
     report: (line: string) => lines.push(line),

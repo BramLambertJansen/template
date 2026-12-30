@@ -7,7 +7,7 @@ import { output } from '../../rails/hooks/lib/role-gate-output.mjs';
 
 // Spec cloud-netwerkvorm (AC-18 to AC-27, ADR 0125): the main session follows a PR and handles its own check-in
 // without a prompt. The config is
-// the real `.claude/gates.json`, so also the real `mcpLezen`.
+// the real `.claude/gates.json`, so also the real `mcpReadOnly`.
 const config = loadConfig(readFileSync(path.resolve(import.meta.dirname, '../../.claude/gates.json'), 'utf8'));
 
 const FOLLOW = [
@@ -61,7 +61,7 @@ describe('cloud-netwerkvorm/AC-19 a subagent may not follow a PR', () => {
 
   test.each(testCases)('cloud-netwerkvorm/AC-19 %s gets a deny for %s', (role, tool) => {
     const decision = verdictOf(tool, role);
-    expect(decision.deny.join('\n')).toContain(`${tool} is not in mcpLezen`);
+    expect(decision.deny.join('\n')).toContain(`${tool} is not in mcpReadOnly`);
     expect([decision.allow]).not.toContain(true);
   });
 });
@@ -70,7 +70,7 @@ describe('cloud-netwerkvorm/AC-20 every other name keeps its outcome', () => {
   test.each(OTHER_NAMES)('cloud-netwerkvorm/AC-20 %s: ask for the main session, no allow', (tool) => {
     const decision = verdictOf(tool);
     expect(decision.deny).toStrictEqual([]);
-    expect(decision.ask.join('\n')).toContain(`${tool} is not in mcpLezen`);
+    expect(decision.ask.join('\n')).toContain(`${tool} is not in mcpReadOnly`);
     expect([decision.allow]).not.toContain(true);
   });
 
@@ -78,7 +78,7 @@ describe('cloud-netwerkvorm/AC-20 every other name keeps its outcome', () => {
 
   test.each(testCases)('cloud-netwerkvorm/AC-20 %s gets a deny for %s', (role, tool) => {
     const decision = verdictOf(tool, role);
-    expect(decision.deny.join('\n')).toContain(`${tool} is not in mcpLezen`);
+    expect(decision.deny.join('\n')).toContain(`${tool} is not in mcpReadOnly`);
     expect([decision.allow]).not.toContain(true);
   });
 });
@@ -149,7 +149,7 @@ describe('cloud-netwerkvorm/AC-24 any other value of own_check_in stays a questi
     // The string "true" left these rows for AC-27 (R-TEST-02: F19, F20).
     const decision = verdictOf(DELETE_TRIGGER, undefined, { trigger_id: TRIGGER_ID, own_check_in: value });
     expect(decision.deny).toStrictEqual([]);
-    expect(decision.ask.join('\n')).toContain(`${DELETE_TRIGGER} is not in mcpLezen`);
+    expect(decision.ask.join('\n')).toContain(`${DELETE_TRIGGER} is not in mcpReadOnly`);
     expect(updatedInputOf(decision)).toBeUndefined();
     expect([decision.allow]).not.toContain(true);
   });
@@ -169,7 +169,7 @@ describe('cloud-netwerkvorm/AC-25 a subagent may not set or cancel a check-in', 
 
   test.each(testCases)('cloud-netwerkvorm/AC-25 %s gets a deny for %s', (role, _name, { tool, input }) => {
     const decision = verdictOf(tool, role, input);
-    expect(decision.deny.join('\n')).toContain(`${tool} is not in mcpLezen`);
+    expect(decision.deny.join('\n')).toContain(`${tool} is not in mcpReadOnly`);
     expect(updatedInputOf(decision)).toBeUndefined();
     expect([decision.allow]).not.toContain(true);
   });
@@ -188,7 +188,7 @@ describe('cloud-netwerkvorm/AC-26 other scheduling tools keep their outcome', ()
   test.each(names)('cloud-netwerkvorm/AC-26 %s: ask for the main session, no allow', (tool) => {
     const decision = verdictOf(tool, undefined, input);
     expect(decision.deny).toStrictEqual([]);
-    expect(decision.ask.join('\n')).toContain(`${tool} is not in mcpLezen`);
+    expect(decision.ask.join('\n')).toContain(`${tool} is not in mcpReadOnly`);
     expect([decision.allow]).not.toContain(true);
   });
 
@@ -196,7 +196,7 @@ describe('cloud-netwerkvorm/AC-26 other scheduling tools keep their outcome', ()
 
   test.each(testCases)('cloud-netwerkvorm/AC-26 %s gets a deny for %s', (role, tool) => {
     const decision = verdictOf(tool, role, input);
-    expect(decision.deny.join('\n')).toContain(`${tool} is not in mcpLezen`);
+    expect(decision.deny.join('\n')).toContain(`${tool} is not in mcpReadOnly`);
     expect([decision.allow]).not.toContain(true);
   });
 });

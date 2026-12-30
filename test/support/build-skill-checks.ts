@@ -58,11 +58,8 @@ export function oldNameHits(text: string, { words, asSkill }: OldNames): string[
 
 // The fixed list "History" of spec build-skills; the same list for each of its PRs.
 const HISTORY_FILES = [
-  // The table of old and new names itself.
-  '.kit/rename-map.json',
   // CHANGED (roadmap-removed, ADR 0134): docs/roadmap-archief.md is removed and left the list.
   'docs/template-changelog.md',
-  'docs/english-conversion.md',
   'docs/glossary.md',
   'docs/template/specs/agents-leveren.md',
   'docs/template/specs/build-skills.md',

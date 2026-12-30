@@ -1,5 +1,5 @@
 ---
-status: approved # voorstel | goedgekeurd | gebouwd | vervallen — alleen de eigenaar zet goedgekeurd
+status: approved # proposed | approved | built | withdrawn — only the owner sets approved
 namespace: accounts
 ---
 
@@ -258,20 +258,20 @@ For `account:recover`:
 
 | Place | Text |
 |---|---|
-| Login | title "Inloggen"; fields "E-mailadres", "Wachtwoord"; button "Inloggen"; error "E-mailadres of wachtwoord klopt niet." |
-| TOTP | title "Verificatiecode"; explanation "Voer de 6-cijferige code uit je authenticator-app in."; field "Code"; button "Bevestigen"; error "Deze code klopt niet. Probeer het opnieuw." |
-| Set up TOTP | title "Tweestapsverificatie instellen"; explanation "Scan de QR-code met je authenticator-app en voer daarna de code in."; link "Kan je niet scannen? Toon de sleutel"; field "Code"; button "Activeren" |
-| Invitation | title "Wachtwoord instellen"; fields "Wachtwoord", "Wachtwoord herhalen"; help text "Minstens 12 tekens."; button "Wachtwoord instellen"; error "Deze uitnodiging is verlopen of al gebruikt. Vraag een nieuwe aan."; mismatch "De wachtwoorden zijn niet gelijk." |
-| After setting | on `/login`: "Je wachtwoord is ingesteld. Log in om verder te gaan." |
+| Login | title "Sign in"; fields "Email address", "Password"; button "Sign in"; error "Email address or password is incorrect." |
+| TOTP | title "Verification code"; explanation "Enter the 6-digit code from your authenticator app."; field "Code"; button "Confirm"; error "This code is incorrect. Try again." |
+| Set up TOTP | title "Set up two-step verification"; explanation "Scan the QR code with your authenticator app and then enter the code."; link "Cannot scan it? Show the key"; field "Code"; button "Activate" |
+| Invitation | title "Set password"; fields "Password", "Repeat password"; help text "At least 12 characters."; button "Set password"; error "This invitation has expired or has already been used. Ask an administrator for a new one."; mismatch "The passwords do not match." |
+| After setting | on `/login`: "Your password has been set. Sign in to continue." |
 | Sidebar | "Home", "Dashboard" |
-| Topbar | theme switch (toggle, accessible name "Donker thema"; the choice is kept in the browser; owner decision 2026-10-10); profile button with initials (accessible name "Profielmenu" plus the initials, e.g. "Profielmenu AV": the visible text is in the name, WCAG 2.5.3; owner decision 2026-11-30); menu item "Uitloggen" |
+| Topbar | theme switch (toggle, accessible name "Dark theme"; the choice is kept in the browser; owner decision 2026-10-10); profile button with initials (accessible name "Profile menu" plus the initials, e.g. "Profile menu AV": the visible text is in the name, WCAG 2.5.3; owner decision 2026-11-30); menu item "Sign out" |
 | Home | title "Home" (otherwise empty) |
 | Dashboard | title "Dashboard"; link "Accounts"; link "Design system" to `/design-system`, visible only to whoever has `design-system:read` (admin); no sidebar item (since #51; earlier only locally, owner decision 2026-10-10) |
-| Accounts | title "Accounts"; columns "Naam", "E-mailadres", "Rol", "Status"; roles "Gebruiker", "Beheerder"; status "Actief", "Uitgenodigd"; action "Opnieuw uitnodigen" (since spec accountbeheer-uitbreiding an item in the menu "Acties voor {naam}"); button "Account uitnodigen"; empty "Nog geen accounts."; more "Meer laden" |
-| Invite (dialog) | title "Account uitnodigen"; fields "Naam", "E-mailadres", "Rol"; buttons "Uitnodiging versturen", "Annuleren"; success "Uitnodiging voor {email} staat klaar om te versturen." (since spec mail-outbox part C; earlier "Uitnodiging verstuurd naar {email}."); exists "Er bestaat al een account met dit e-mailadres." |
-| Dev switcher (local only) | on every screen (also `/login` and logged in) a tab on the right (accessible name "Rol wisselen (alleen lokaal)"); a click slides in a panel with heading "Lokaal inloggen als", one button per role ("Gebruiker", "Beheerder"; the current one marked) and "Sluiten"; Esc closes. No longer on the login screen or in the profile menu (owner decision, 2026-10-10) |
-| General | session expired: to `/login` with "Je sessie is verlopen. Log opnieuw in."; no rights: "Je hebt geen toegang tot deze pagina."; mail subject "Uitnodiging voor {appnaam}" |
-| Additional (texts by the agent, owner approval 2026-10-10) | accessible names "QR-code voor je authenticator-app", "Acties" (hidden column heading), "Hoofdmenu", "Menu openen", "Sluiten"; label "Sleutel"; validation "Vul een geldig e-mailadres in.", "Vul je wachtwoord in.", "Vul de 6 cijfers in.", "Vul een naam in."; after re-inviting "Uitnodiging voor {email} staat klaar om te versturen." (since spec mail-outbox part C); `ALREADY_ACTIVE` "Dit account is al actief. Een nieuwe uitnodiging is niet nodig."; `LAST_ADMIN` "Er moet minstens één beheerder overblijven." |
+| Accounts | title "Accounts"; columns "Name", "Email address", "Role", "Status"; roles "User", "Administrator"; status "Active", "Invited"; action "Invite again" (since spec accountbeheer-uitbreiding an item in the menu "Actions for {name}"); button "Invite account"; empty "No accounts yet."; more "Load more" |
+| Invite (dialog) | title "Invite account"; fields "Name", "Email address", "Role"; buttons "Send invitation", "Cancel"; success "The invitation for {email} is ready to be sent." (since spec mail-outbox part C; earlier "Invitation sent to {email}."); exists "There is already an account with this email address." |
+| Dev switcher (local only) | on every screen (also `/login` and logged in) a tab on the right (accessible name "Switch role (local only)"); a click slides in a panel with heading "Sign in locally as", one button per role ("User", "Administrator"; the current one marked) and "Close"; Esc closes. No longer on the login screen or in the profile menu (owner decision, 2026-10-10) |
+| General | session expired: to `/login` with "Your session has expired. Sign in again."; no rights: "You do not have access to this page."; mail subject "Invitation to {appName}" |
+| Additional (texts by the agent, owner approval 2026-10-10) | accessible names "QR code for your authenticator app", "Actions" (hidden column heading), "Main menu", "Open menu", "Close"; label "Key"; validation "Enter a valid email address.", "Enter your password.", "Enter the 6 digits.", "Enter a name."; after re-inviting "The invitation for {email} is ready to be sent." (since spec mail-outbox part C); `ALREADY_ACTIVE` "This account is already active. A new invitation is not needed."; `LAST_ADMIN` "At least one administrator must remain." |
 
 - **Focus order and keyboard:** focus starts on the first field; Enter submits; after an error the focus goes to the message (`role="alert"`).
   Sidebar and profile menu fully by keyboard (Esc closes the menu, focus back on the button); the dialog traps the focus and Esc cancels.

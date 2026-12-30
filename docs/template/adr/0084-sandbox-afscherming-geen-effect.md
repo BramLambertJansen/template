@@ -2,11 +2,11 @@
 
 Status: accepted
 
-Revised: 2026-11-12 (#705): alleen de plaatshouders voor `pr:verify` blijven; de afscherming voor de effecttoets vervalt (ADR 0091 punt 2)
-Revised: 2026-11-16 (#745): ingekort tot wat nog geldt; de puntnummers zijn ongewijzigd, de oude tekst staat in git
-Revised: 2026-11-19: verwijzingen naar verwijderde documenten wijzen naar de opvolger of zijn weg (spec vervallen-documenten-weg)
-Revised: 2026-11-20: Alternatieven, `pr:verify` staat nu wel in `sandbox.excludedCommands`, besloten in
-[0061](0061-claude-sandbox-werkstraat.md) punt 5 voor de cloud; het restrisico staat daar (spec cloud-pr-route)
+Revised: 2026-11-12 (#705): only the placeholders for `pr:verify` stay; the shielding for the effect check lapses (ADR 0091 point 2)
+Revised: 2026-11-16 (#745): shortened to what still applies; the point numbers are unchanged, the old text is in git
+Revised: 2026-11-19: references to removed documents point to the successor or are gone (spec vervallen-documenten-weg)
+Revised: 2026-11-20: Alternatives, `pr:verify` is now in `sandbox.excludedCommands` after all, decided in
+[0061](0061-claude-sandbox-werkstraat.md) point 5 for the cloud; the residual risk is stated there (spec cloud-pr-route)
 Revised: 2026-12-07: translated to English (ADR 0116, phase 4); no change in decision
 
 Changes [0083](0083-bewaking-met-minder-wrijving.md) point 2. Threshold: A3

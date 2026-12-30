@@ -14,21 +14,21 @@ const GOLDEN = 'docs/golden-path.md';
 /** The citing file, the doc and the start of the heading. */
 type Row = readonly [citing: string, doc: string, heading: string];
 const ROWS: readonly Row[] = [
-  ['scripts/cloud-environment.sh', ENVIRONMENT, 'Opzetten'],
-  ['scripts/cloud-setup.sh', ENVIRONMENT, 'Terugval'],
-  ['scripts/cloud-setup.sh', ENVIRONMENT, 'Problemen'],
-  ['rails/hooks/lib/role-gate.mjs', ENVIRONMENT, 'Grens van de sandbox'],
-  ['rails/hooks/lib/role-gate.mjs', ENVIRONMENT, 'Cloud: commit, push, PR en bewijs'],
-  ['scripts/kit/metrics.mjs', RUNBOOK, 'Metingen lezen'],
-  ['scripts/db-generate.sh', RUNBOOK, 'Migratie in de cloud'],
-  ['scripts/kit/new-app.mjs', NEW_APP, 'Harde regels'],
-  ['scripts/kit/new-app.mjs', NEW_APP, 'Standaardwaarden'],
-  ['scripts/kit/new-app.mjs', NEW_APP, 'Fase 3'],
-  ['scripts/kit/new-app.mjs', NEW_APP, 'Fase 8'],
-  ['scripts/doctor.sh', NEW_APP, 'Fout → oorzaak'],
-  ['scripts/check-snapshot.sh', NEW_APP, 'Een template-update binnenhalen'],
+  ['scripts/cloud-environment.sh', ENVIRONMENT, 'Setup'],
+  ['scripts/cloud-setup.sh', ENVIRONMENT, 'Fallback'],
+  ['scripts/cloud-setup.sh', ENVIRONMENT, 'Problems'],
+  ['rails/hooks/lib/role-gate.mjs', ENVIRONMENT, 'Limits of the sandbox'],
+  ['rails/hooks/lib/role-gate.mjs', ENVIRONMENT, 'Cloud: commit, push, PR and evidence'],
+  ['scripts/kit/metrics.mjs', RUNBOOK, 'Reading measurements'],
+  ['scripts/db-generate.sh', RUNBOOK, 'Migration in the cloud'],
+  ['scripts/kit/new-app.mjs', NEW_APP, 'Hard rules'],
+  ['scripts/kit/new-app.mjs', NEW_APP, 'Defaults'],
+  ['scripts/kit/new-app.mjs', NEW_APP, 'Phase 3'],
+  ['scripts/kit/new-app.mjs', NEW_APP, 'Phase 8'],
+  ['scripts/doctor.sh', NEW_APP, 'Error → cause'],
+  ['scripts/check-snapshot.sh', NEW_APP, 'Taking in a template update'],
   ['.claude/skills/new-route/SKILL.md', GOLDEN, 'Start with `pnpm new:resource'],
-  ['.claude/skills/spec/SKILL.md', GOLDEN, 'Padparameters en foutvolgorde'],
+  ['.claude/skills/spec/SKILL.md', GOLDEN, 'Path parameters and error order'],
 ];
 
 type Read = (file: string) => string;

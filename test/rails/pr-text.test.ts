@@ -38,8 +38,8 @@ const IN_ORDER = [
   'Route: <',
   '## Tested',
   '</details>',
-  '"let op"',
-  '## Kleine bevindingen',
+  '"note"',
+  '## Minor findings',
 ];
 const SUMMARY = '<summary>Proof and process</summary>';
 const FOLD = ['<details>', SUMMARY, '</details>'];

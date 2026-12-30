@@ -2,13 +2,13 @@
 
 Status: accepted
 
-Revised: 2026-11-02 (#418): punt 1 en 3 volgen [0065](0065-grenzen-als-meting.md)
-Revised: 2026-11-03 (#469): gewijzigd door [0069](0069-agent-merge-niet-kritiek.md) ("zodra de GitHub App er is");
-[0070](0070-meting-die-stuurt.md) punt 1
-Revised: 2026-11-10 (#668): gewijzigd door [0087](0087-reviewer-zoekt-met-git-grep.md) punt 5 (`git grep` en glob-pathspec voor de reviewer)
-Revised: 2026-11-16 (#744): ingekort tot wat nog geldt; de puntnummers zijn ongewijzigd, de oude tekst staat in git
-Revised: 2026-11-17 (#772): punt 3, de meting telt geen bevindingen van een externe reviewdienst meer (eigenaarbesluit)
-Revised: 2026-11-19: punt 5, gewijzigd door [0099](0099-rolhek-leeslijst-ruimer.md): de leeslijst van de reviewer groeit met een leerpunt en een tabeltest, pipes tussen lezers inbegrepen
+Revised: 2026-11-02 (#418): points 1 and 3 follow [0065](0065-grenzen-als-meting.md)
+Revised: 2026-11-03 (#469): changed by [0069](0069-agent-merge-niet-kritiek.md) ("as soon as the GitHub App is there");
+[0070](0070-meting-die-stuurt.md) point 1
+Revised: 2026-11-10 (#668): changed by [0087](0087-reviewer-zoekt-met-git-grep.md) point 5 (`git grep` and glob pathspec for the reviewer)
+Revised: 2026-11-16 (#744): shortened to what still applies; the point numbers are unchanged, the old text is in git
+Revised: 2026-11-17 (#772): point 3, the metrics no longer count findings of an external review service (owner decision)
+Revised: 2026-11-19: point 5, changed by [0099](0099-rolhek-leeslijst-ruimer.md): the reviewer's read list grows with a lesson and a table test, pipes between readers included
 Revised: 2026-12-07: translated to English (ADR 0116, phase 4); no change in decision
 
 Revises [0063](0063-compacte-kennisbasis-en-lichtere-werkstraat.md) points 3 and 7. Worked out in: specs

@@ -2,7 +2,7 @@
 status: approved
 namespace: text-link
 template: mini
-scope: functionele-ui
+scope: functional-ui
 ---
 
 # TextLink: a text link in the kit

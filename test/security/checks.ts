@@ -168,16 +168,16 @@ async function bTouchesNothing(players: Players, table: string, target: UpdateTa
 }
 
 export type UpdateRight =
-  | { readonly outcome: 'recht' }
-  | { readonly outcome: 'geen-recht' }
-  | { readonly outcome: 'onbekend'; readonly problem: string };
+  | { readonly outcome: 'right' }
+  | { readonly outcome: 'no-right' }
+  | { readonly outcome: 'unknown'; readonly problem: string };
 
-// Reads the catalogue answer to `select has_any_column_privilege(<tabel>, 'UPDATE') as ok` (spec suite-volgt-contract,
-// design 4). Fail-closed: an error, no (or more than one) row, null or anything other than a boolean is `onbekend` with
-// the problem, never `geen-recht`; otherwise a failed catalogue query would silently drop the update trial.
+// Reads the catalogue answer to `select has_any_column_privilege(<table>, 'UPDATE') as ok` (spec suite-volgt-contract,
+// design 4). Fail-closed: an error, no (or more than one) row, null or anything other than a boolean is `unknown` with
+// the problem, never `no-right`; otherwise a failed catalogue query would silently drop the update trial.
 export function updateRightFrom(table: string, attempt: Attempt): UpdateRight {
   const unknown = (reason: string): UpdateRight => ({
-    outcome: 'onbekend',
+    outcome: 'unknown',
     problem: `${table}: update privilege cannot be determined: ${reason}`,
   });
   if (attempt.notice !== undefined || attempt.pg !== undefined) {
@@ -191,7 +191,7 @@ export function updateRightFrom(table: string, attempt: Attempt): UpdateRight {
   if (typeof ok !== 'boolean') {
     return unknown(`the catalogue query gave no boolean (${ok === null ? 'null' : typeof ok})`);
   }
-  return { outcome: ok ? 'recht' : 'geen-recht' };
+  return { outcome: ok ? 'right' : 'no-right' };
 }
 
 export interface TableReport {
@@ -208,8 +208,8 @@ interface UpdatePart extends TableReport {
 async function updatePart(players: Players, table: string, entry: ResourceRow): Promise<UpdatePart> {
   const query = sql`select has_any_column_privilege(${table}::text, 'UPDATE') as ok`;
   const right = updateRightFrom(table, await attemptQuery(players.db, players.B, query));
-  if (right.outcome === 'onbekend') return { problems: [right.problem], messages: [], target: undefined };
-  if (right.outcome === 'recht') {
+  if (right.outcome === 'unknown') return { problems: [right.problem], messages: [], target: undefined };
+  if (right.outcome === 'right') {
     const target = updateTarget(entry);
     const missing = `${table}: sample.update is missing or empty: the app role has UPDATE privilege, choose an updatable column in sample.update or sample.updateRow (test/security/app/resources.ts)`;
     return { problems: target === undefined ? [missing] : [], messages: [], target };

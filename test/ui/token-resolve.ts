@@ -10,7 +10,7 @@ export const TOKEN_FILES = [
   'core/web/styles/semantic.css',
 ] as const;
 
-export type Mode = 'licht' | 'donker';
+export type Mode = 'light' | 'dark';
 export type Tokens = Readonly<Record<string, string>>;
 
 const DARK = "[data-theme='dark']";
@@ -38,7 +38,7 @@ function declarations(body: string): [string, string][] {
 export function declaredTokens(css: string, mode: Mode): Map<string, string> {
   const result = new Map<string, string>();
   for (const rule of rules(css)) {
-    const applies = rule.selectors.includes(':root') || (mode === 'donker' && rule.selectors.includes(DARK));
+    const applies = rule.selectors.includes(':root') || (mode === 'dark' && rule.selectors.includes(DARK));
     if (applies) for (const [name, value] of declarations(rule.body)) result.set(name, value);
   }
   return result;
@@ -92,5 +92,5 @@ export function resolveTokens(css: string, mode: Mode): Record<string, string> {
 // The resolved tokens from the current CSS in src/, light and dark.
 export function currentTokens(): Record<Mode, Record<string, string>> {
   const css = TOKEN_FILES.map(readSource).join('\n');
-  return { licht: resolveTokens(css, 'licht'), donker: resolveTokens(css, 'donker') };
+  return { light: resolveTokens(css, 'light'), dark: resolveTokens(css, 'dark') };
 }

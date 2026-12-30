@@ -3,7 +3,6 @@ import path from 'node:path';
 import { ESLint } from 'eslint';
 import tseslint from 'typescript-eslint';
 import { expect, test } from 'vitest';
-import { ruleId } from '../support/rule-ids.ts';
 
 // proza-checks (docs/template/specs/proza-checks.md), R-WEB-01: three lint rules for the route frame of the web zone.
 // Per fixture the set of rail messages is exactly one of `rails/route-guard`, `rails/router`, `rails/web-global` or
@@ -393,28 +392,27 @@ test.each([...AC1, ...AC2, ...AC3, ...AC4, ...AC5, ...AC6, ...AC7, ...AC8, ...AC
 );
 
 // The messages verbatim from the spec, one fixture per rule.
-// CHANGED (english-conversion-expand/AC-30): the ids in the lint messages are resolved through ruleId
 test.each([
   {
     name: 'AC-1 rails/route-guard reports the literal text',
     file: ROUTE,
     code: route('{ component: X }'),
     rule: 'rails/route-guard',
-    message: `Every screen route in src/web/routes sets \`beforeLoad: guard('<permissie>')\` in createFileRoute(…)({ … }), with guard from '#web/lib/session.ts', or is the thin form of a screen of the account module: \`{ ...accountRoutes.<screen>, component: <Page> }\` (${ruleId('R-WEB-01')}, ${ruleId('R-EXC-03')}).`,
+    message: `Every screen route in src/web/routes sets \`beforeLoad: guard('<permission>')\` in createFileRoute(…)({ … }), with guard from '#web/lib/session.ts', or is the thin form of a screen of the account module: \`{ ...accountRoutes.<screen>, component: <Page> }\` (R-WEB-01, R-EXC-03).`,
   },
   {
     name: 'AC-5 rails/router reports the literal text',
     file: 'src/web/lib/x.ts',
     code: 'export const r = createRouter({ routeTree });\n',
     rule: 'rails/router',
-    message: `Routes only as a file route in src/web/routes (no createRoute, createLazyRoute or createLazyFileRoute); createRouter sets defaultErrorComponent and a route does not switch errorComponent off (${ruleId('R-WEB-01')}).`,
+    message: `Routes only as a file route in src/web/routes (no createRoute, createLazyRoute or createLazyFileRoute); createRouter sets defaultErrorComponent and a route does not switch errorComponent off (R-WEB-01).`,
   },
   {
     name: 'AC-7 rails/web-global reports the literal text',
     file: 'src/web/features/a/x.tsx',
     code: 'export const v = navigator.userAgent;\n',
     rule: 'rails/web-global',
-    message: `No matchMedia, userAgent, isMobile or store library in the web zone: breakpoints in CSS, UI state in the URL, server data via queries.ts (${ruleId('R-WEB-01')}).`,
+    message: `No matchMedia, userAgent, isMobile or store library in the web zone: breakpoints in CSS, UI state in the URL, server data via queries.ts (R-WEB-01).`,
   },
 ])('proza-checks/$name', async ({ file, code, rule, message }) => {
   const found = await messages(file, code);

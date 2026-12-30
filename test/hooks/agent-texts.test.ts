@@ -31,7 +31,7 @@ describe('agents-leveren/AC-7 the tester says what the SubagentStop hook runs', 
     expect(words.filter((word) => /\.(test|spec)\.tsx?$/.test(word))).toStrictEqual(['a.test.ts', 'b.test.tsx']);
   });
 
-  // GEWIJZIGD (english-conversion-rulebook/AC-14): the tester instruction is English; key words instead of the sentence.
+  // CHANGED (english-conversion-rulebook/AC-14): the tester instruction is English; key words instead of the sentence.
   test('agents-leveren/AC-7 english-conversion-rulebook/AC-14 the hook line of tester.md names *.int.test.ts and e2e as not run', () => {
     // CHANGED (shared-agents, R-TEST-02): the hook exists only in the template, so it stands in its section.
     const hook =
@@ -49,7 +49,7 @@ const hasLine = (text: string, parts: readonly string[]): boolean =>
   text.split('\n').some((line) => parts.every((part) => line.includes(part)));
 
 describe('rolhek-leerpunten/AC-11 developer.md: tests and implementation go together in one commit', () => {
-  // GEWIJZIGD (english-conversion-rulebook/AC-14): the developer instruction is English.
+  // CHANGED (english-conversion-rulebook/AC-14, AC text holds): the developer instruction is English.
   test('rolhek-leerpunten/AC-11 english-conversion-rulebook/AC-14 a line names rolhek-leerpunten/AC-11 and one commit', () => {
     expect(hasLine(read('developer'), ['rolhek-leerpunten/AC-11', 'one commit'])).toBe(true);
   });

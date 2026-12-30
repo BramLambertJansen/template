@@ -2,10 +2,10 @@
 
 Status: accepted
 
-Revised: 2026-11-18 (#796): gewijzigd door [0093](0093-agent-onder-eigenaaraccount.md) punt 2 en 6, punt 5 vervalt: de identiteitsregels van het rolhek blijven en er komt geen bypass; in Context en Gevolgen is de review van een code-eigenaar geen grens meer, het mergescript houdt een beschermd pad tegen (vangnet)
-Revised: 2026-11-19: punt 3, gewijzigd door [0099](0099-rolhek-leeslijst-ruimer.md): voor lezen wordt de toets vooraf ruimer (de leeslijst van de reviewer, en de vangnetten op de mergescriptnaam en op `gh` in tekst wijken voor een zeker gelezen lezer); voor schrijven geldt punt 3, behalve dat architect en hoofdsessie de inhoud van een vervallen spec mogen wijzigen (0099 punt 4, OV-2)
-Revised: 2026-11-19: verwijzingen naar verwijderde documenten wijzen naar de opvolger of zijn weg (spec vervallen-documenten-weg); punt 3: de spec is verwijderd in plaats van naar `vervallen` gezet
-Revised: 2026-11-22: gewijzigd door 0106 (deleted, see the line of 2026-12-20) punt 3, 5 en 7: het bezwaar onder Alternatieven tegen alleen loggen geldt niet voor een nieuwe controle met een vooraf genoemde drempel, een tijdgrens en een verplicht besluit; punt 1 blijft voor de effecttoets, die niet terugkomt
+Revised: 2026-11-18 (#796): changed by [0093](0093-agent-onder-eigenaaraccount.md) points 2 and 6, point 5 lapses: the identity rules of the role gate stay and there is no bypass; in Context and Consequences the review of a code owner is no longer a boundary, the merge script holds back a protected path (safety net)
+Revised: 2026-11-19: point 3, changed by [0099](0099-rolhek-leeslijst-ruimer.md): for reading the up-front check becomes wider (the reviewer's read list, and the safety nets on the merge script name and on `gh` in text give way to a reader that is read with certainty); for writing point 3 applies, except that architect and main session may change the content of a withdrawn spec (0099 point 4, OV-2)
+Revised: 2026-11-19: references to removed documents point to the successor or are gone (spec vervallen-documenten-weg); point 3: the spec was deleted instead of set to `vervallen`
+Revised: 2026-11-22: changed by 0106 (deleted, see the line of 2026-12-20) points 3, 5 and 7: the objection under Alternatives to only logging does not apply to a new check with a threshold named up front, a time limit and a mandatory decision; point 1 stays for the effect check, which does not come back
 Revised: 2026-12-07: translated to English (ADR 0116, phase 4); no change in decision
 Revised: 2026-12-20: shadow mode is removed and ADR 0106 deleted ([spec schaduwmodus-weg](../specs/schaduwmodus-weg.md)); the change of 2026-11-22 lapses and the objection to only logging under Alternatives applies again
 

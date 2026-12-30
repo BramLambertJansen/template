@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
 import { retro, retroText } from '../../scripts/kit/retro.mjs';
-import { envWith } from '../support/env-pairs.ts';
+import { envWith } from '../support/env.ts';
 
 // Spec retro (docs/template/specs/retro.md), AC-9, ticket 87: the `Skills loaded:` line of the `## Retro` block.
 const script = path.join(process.cwd(), 'scripts/kit/retro.mjs');
@@ -84,7 +84,7 @@ function command(args: string[], env: Record<string, string>, cwd: string) {
   return spawnSync('node', [script, ...args], {
     cwd,
     encoding: 'utf8',
-    env: envWith(process.env, { METING_DIR: undefined, METING_GH: undefined, ...env }),
+    env: envWith(process.env, { METRICS_DIR: undefined, METRICS_GH: undefined, ...env }),
   });
 }
 
@@ -105,7 +105,7 @@ describe('retro/AC-9 skills loaded', () => {
     const { measurementDir, transcriptDir } = fixture([...sessions, { main: load('handoff') }]);
     const run = command(
       ['--branch', B, '--transcripts', transcriptDir],
-      { METING_DIR: measurementDir, METING_GH: '/does/not/exist/gh' },
+      { METRICS_DIR: measurementDir, METRICS_GH: '/does/not/exist/gh' },
       path.join(repo, 'src'),
     );
     expect(run.status).toBe(0);

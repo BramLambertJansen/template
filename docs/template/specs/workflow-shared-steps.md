@@ -50,8 +50,8 @@ AC-1, AC-2, AC-6 and AC-7 hold in the template (`inTemplate`); an app may write 
 - **workflow-shared-steps/AC-5** — `expandAliases` throws, with the line number, on every other usual form; one case each: `- &x uses: a/b@v1`, `name: &x value`, `run: &x >`, `with: *x`, `[*x]`, `{ a: *x }`, `<<: *x`, and an anchor inside an anchored step. Fails now. Test: `test/rails/workflow-text.test.ts`
 - **workflow-shared-steps/AC-6** — The anchors in `ci.yml` are exactly `node-pnpm`, `cage`, `pnpm-store`, `pnpm-cache`, `expandAliases` accepts the file, and nothing that looks like an anchor, alias or merge key is left in it. Fails now. Test: `test/rails/workflow-shared-steps.test.ts`
 - **workflow-shared-steps/AC-7** — Every other file in `.github/workflows` and `starter/github/workflows` comes back unchanged from `expandAliases` and holds nothing that looks like an anchor, alias or merge key. Guard. Test: `test/rails/workflow-shared-steps.test.ts`
-- **workflow-shared-steps/AC-8** — Given a script under `run: &x |`, then `yamlSpans` in `scripts/kit/invariance-literals.mjs` reads it as shell and gives the same literals as under `run: |`, in both modes. Fails now: the lines are read as YAML values. Test: `test/rails/workflow-shared-steps.test.ts`
-- **workflow-shared-steps/AC-9** — Given a `#` comment in a script under `run: &x |`, then `scripts/kit/invariance-scan.mjs` finds it, as under `run: |`. Fails now. Test: `test/rails/workflow-shared-steps.test.ts`
+- **workflow-shared-steps/AC-8** — Given a script under `run: &x |`, then `yamlSpans` in `scripts/kit/literal-spans.mjs` reads it as shell and gives the same literals as under `run: |`, in both modes. Fails now: the lines are read as YAML values. Test: `test/rails/workflow-shared-steps.test.ts`
+- **workflow-shared-steps/AC-9** — Given a `#` comment in a script under `run: &x |`, then `scripts/kit/comment-ranges.mjs` finds it, as under `run: |`. Fails now. Test: `test/rails/workflow-shared-steps.test.ts`
 
 ## Edge cases
 

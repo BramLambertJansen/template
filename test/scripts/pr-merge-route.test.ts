@@ -70,7 +70,7 @@ function world({ pr, file = 'docs/plans/a.md', comments = [] }: Options): World 
     [`repos/${REPO}/branches/main`]: { commit: { sha: MAIN } },
     [`repos/${REPO}/contents/.claude/gates.json?ref=${MAIN}`]: content({
       ...fresh(),
-      leerpunt: { accounts: [{ id: 282014853, login: 'BramLambertJansen' }] },
+      lesson: { accounts: [{ id: 282014853, login: 'BramLambertJansen' }] },
     }),
     [`repos/${REPO}/contents/.claude/decisions.json?ref=${MAIN}`]: content({ requiredChecks: REQUIRED }),
     [`repos/${REPO}/contents/.claude/gates.app.json?ref=${MAIN}`]: new Error('gh: Not Found (HTTP 404)'),

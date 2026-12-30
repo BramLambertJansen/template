@@ -97,7 +97,7 @@ const packages = (repo: string) => {
 
 const FULL_LINES = [
   'minimum route: full',
-  'full: CLAUDE.md: write voorReview (CLAUDE.md)',
+  'full: CLAUDE.md: write beforeReview (CLAUDE.md)',
   RULE,
   NOT_IN_A_PATH,
   WAY_DOWN,
@@ -142,7 +142,7 @@ describe('minimum-route/AC-11: the section', () => {
 
       expect(routeSection(text)).toContain('minimum route: ultra');
       expect(routeSection(text)).toContain(
-        'ultra: package.json: write altijdVragen (package.json), decision besluit-pr (package.json)',
+        'ultra: package.json: write alwaysAsk (package.json), decision decision-pr (package.json)',
       );
     },
   );
@@ -298,7 +298,7 @@ describe('minimum-route/AC-11: uncommitted lists', () => {
     [
       'an untracked app file',
       (repo) => {
-        write(repo, '.claude/gates.app.json', '{"paden": {}}\n');
+        write(repo, '.claude/gates.app.json', '{"paths": {}}\n');
       },
     ],
   ])('minimum-route/AC-11: %s is named after the lines of the script', (_name, change) => {

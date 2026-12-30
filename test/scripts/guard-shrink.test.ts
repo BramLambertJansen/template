@@ -7,7 +7,7 @@ import { answerCheck } from '../../rails/hooks/lib/signal-answers.mjs';
 import { FLOOR_OUTCOMES } from '../../scripts/kit/floor.mjs';
 import { countsOf } from '../../scripts/kit/guard-shrink.mjs';
 import { PATH_CORPUS } from '../hooks/role-gate-path-corpus.ts';
-import { envWith } from '../support/env-pairs.ts';
+import { envWith } from '../support/env.ts';
 import { GIT_ENV } from '../support/git-env.ts';
 
 // Spec guard-shrink (docs/template/specs/guard-shrink.md): the line `guard files touched` of the review package. A real
@@ -60,7 +60,7 @@ function makeRepo(files: Record<string, string>): string {
 }
 
 function runPackage(repo: string, args: string[]) {
-  const env = envWith({ ...process.env, ...GIT_ENV }, { METING_DIR: tmp('guard-shrink-metrics-') });
+  const env = envWith({ ...process.env, ...GIT_ENV }, { METRICS_DIR: tmp('guard-shrink-metrics-') });
   return spawnSync(process.execPath, [SCRIPT, ...args], { cwd: repo, encoding: 'utf8', env });
 }
 

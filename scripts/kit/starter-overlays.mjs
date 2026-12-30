@@ -1,13 +1,13 @@
 // Derives the starter overlays that are copies of a template file with a small cut, so that they cannot drift:
 //   starter/eslint.config.js.overlay  <- eslint.config.js (without the KIT-ONLY block and the constant only it used)
-//   starter/scripts/kit/cage.mjs      <- scripts/kit/cage.mjs (without the lazy import of the Dutch flag table)
+//   starter/scripts/kit/cage.mjs      <- scripts/kit/cage.mjs (with the message about bubblewrap of an app)
 //   starter/scripts/dev.mjs           <- scripts/dev.mjs (without the messages that point to scripts and docs of the kit)
 //   starter/scripts/cloud-setup.sh    <- scripts/cloud-setup.sh (own header, plain `pnpm install`, no docs or check of the kit)
 //   starter/scripts/kit/templates/spec.md.tmpl <- the spec skeleton of `pnpm new:resource` (without ADR numbers, ratchet, kit specs)
-//   starter/scripts/db-generate.sh    <- scripts/db-generate.sh (without --from-pr/--van-pr, which needs kit tooling)
+//   starter/scripts/db-generate.sh    <- scripts/db-generate.sh (without --from-pr, which needs kit tooling)
 //   starter/scripts/check-snapshot.sh <- scripts/check-snapshot.sh (with the markers and hint of the starter's own
 //                                        `pnpm schema:from-ci`, and with the advice for a kit update)
-//   starter/scripts/kit/measure-design.mjs <- scripts/kit/measure-design.mjs (without the Dutch flag table)
+//   starter/scripts/kit/measure-design.mjs <- scripts/kit/measure-design.mjs (without the reference to a spec of the kit)
 //   starter/.dependency-cruiser.mjs   <- .dependency-cruiser.mjs (all rules, without the spec, ADR and R-id wording)
 //   starter/renovate.json             <- renovate.json (with a manager for the kit release and the rules of an app)
 //   starter/hooks/lib/shell-exact.mjs <- rails/hooks/lib/shell-exact.mjs (byte for byte: the guard of an app reads with it)
@@ -44,11 +44,11 @@ const ESLINT_HEADER =
   '// Starter overlay of eslint.config.js (scripts/kit/starter-assemble.mjs): the template config without its KIT-ONLY block\n' +
   '// (the ac-template rule, which names the AC coverage that stays in the kit). Derived by scripts/kit/starter-overlays.mjs.\n';
 const KOOI_HEADER =
-  '// Starter overlay of scripts/kit/cage.mjs (scripts/kit/starter-assemble.mjs): the template file without the lazy import of\n' +
-  '// rails/hooks/lib/bilingual.mjs (Dutch flag names). Derived by scripts/kit/starter-overlays.mjs.\n';
+  '// Starter overlay of scripts/kit/cage.mjs (scripts/kit/starter-assemble.mjs): the template file with its own way to\n' +
+  '// install bubblewrap. Derived by scripts/kit/starter-overlays.mjs.\n';
 const MEASURE_HEADER =
-  '// Starter overlay of scripts/kit/measure-design.mjs (scripts/kit/starter-assemble.mjs): the template file without the Dutch\n' +
-  '// flag names. Derived by scripts/kit/starter-overlays.mjs.\n';
+  '// Starter overlay of scripts/kit/measure-design.mjs (scripts/kit/starter-assemble.mjs): the template file without the\n' +
+  '// reference to a spec of the kit. Derived by scripts/kit/starter-overlays.mjs.\n';
 
 /** @param {string} text @param {string} part @returns {number} */
 function occurrences(text, part) {
@@ -104,24 +104,6 @@ export function deriveKooiOverlay(source) {
   const file = 'scripts/kit/cage.mjs';
   /** @type {[string, string][]} */
   const cuts = [
-    ["    const { dutchFlags, refuseBothNames } = await import('../../rails/hooks/lib/bilingual.mjs');\n", ''],
-    [
-      '    // kooi refuses a repeated flag (`--trial` stands alone, a second `--strict` is not `--worktree`), so it also refuses\n' +
-        '    // a boolean flag under both names (D23), before the proof can start.\n',
-      '',
-    ],
-    ["    refuseBothNames('cage.mjs', raw, ['sandboxCageFlags']);\n", ''],
-    ["const argv = dutchFlags('cage.mjs', raw, ['sandboxCageFlags']);", 'const argv = raw;'],
-    [
-      ' * CLI: `--trial`, or `[--strict] --worktree <folder> -- <command>`; dutchFlags reads the English names from the shared word\n' +
-        ' * table (sandboxCageFlags, AC-19). The table loads only here, so inKooi stays importable without rails/.\n',
-      ' * CLI: `--trial`, or `[--strict] --worktree <folder> -- <command>` (English flag names only in the starter).\n',
-    ],
-    [
-      '// What dutchFlags returns: the flags of the word table, not names of this file.\n' +
-        "const TRIAL_FLAG = '--proef';\nconst STRICT_FLAG = '--streng';\nconst WORKTREE_FLAG = '--werkmap';\n",
-      "const TRIAL_FLAG = '--trial';\nconst STRICT_FLAG = '--strict';\nconst WORKTREE_FLAG = '--worktree';\n",
-    ],
     [
       'install it (scripts/bootstrap.sh locally, scripts/cloud-setup.sh in the cloud), see docs/ENVIRONMENT.md',
       'install it with the package manager of the machine (Ubuntu: sudo apt-get install bubblewrap)',
@@ -181,7 +163,6 @@ export function deriveSpecSkeletonOverlay(source) {
       [' (table-pattern review, B2)', ''],
       [' (table-pattern review, B3)', ''],
       [' (table-pattern review, A1/A2)', ''],
-      ['"Padparameters en foutvolgorde"', '"Path parameters and error order"'],
       ['Search and sort (spec lijstpagina): ', 'Search and sort: '],
       [' (spec lijstpagina, key budget)', ''],
       ['what you take over; `check-docs` checks the\npath.', 'what you take over.'],
@@ -258,14 +239,14 @@ export function deriveCloudSetupOverlay(source) {
           '# which checks of the kit need. An explicit refspec, because a single-branch clone may not map main in its fetch\n' +
           '# refspec; so origin/main is (re)created with its full history.',
       ],
-      ["'  → see docs/ENVIRONMENT.md, Problemen.\\n'", `'  → ${see}.\\n'`],
+      ["'  → see docs/ENVIRONMENT.md, Problems.\\n'", `'  → ${see}.\\n'`],
       ['add one in scripts/cloud-setup.sh', 'report this as a problem of the kit'],
       [between(source, '# Pre-check from scripts/kit/toolchain.mjs', 'case "$(uname -m)" in'), ''],
-      ['(docs/ENVIRONMENT.md, Terugval)', `(${see})`],
-      ['→ see docs/ENVIRONMENT.md, Terugval.', `→ ${see}.`],
+      ['(docs/ENVIRONMENT.md, Fallback)', `(${see})`],
+      ['→ see docs/ENVIRONMENT.md, Fallback.', `→ ${see}.`],
       ['# Same version as jdx/mise-action in .github/workflows/.\n', ''],
       [between(source, '# One installation path for pnpm', '\n# Final check:'), CLOUD_INSTALL],
-      ['→ see docs/ENVIRONMENT.md, Problemen\\n', `→ ${see}\\n`],
+      ['→ see docs/ENVIRONMENT.md, Problems\\n', `→ ${see}\\n`],
     ],
     'scripts/cloud-setup.sh',
   );
@@ -289,13 +270,13 @@ export function deriveDbGenerateOverlay(source) {
       [' (framework §6)', ''],
       [
         '# Cloud route without docker (lessons #1079 and #1047): the files from the job log of the red check:snapshot of the PR.\n' +
-          '# --from-pr is the English synonym (spec english-conversion-expand, D22; test/scripts/expand-cli.test.ts keeps the pair\n' +
-          '# equal to bilingual.mjs).\n' +
           'case "${1:-}" in\n' +
-          '  --van-pr|--from-pr)\n' +
+          '  --from-pr)\n' +
           '    shift\n' +
           '    exec node scripts/kit/snapshot-from-ci.mjs "$@"\n' +
           '    ;;\n' +
+          '  --allow-changes) ;;\n' +
+          '  --*) echo "db-generate.sh: unknown flag ${1%%=*}" >&2; exit 2 ;;\n' +
           'esac\n',
         '',
       ],
@@ -307,7 +288,7 @@ export function deriveDbGenerateOverlay(source) {
       [
         '(the runner needs it). In a cloud session: commit and push the" \\\n' +
           '    "migration, wait for the red gate:slow (check:snapshot) and then run pnpm pr:snapshot <nr> (or pnpm db:generate --from-pr <nr>)" \\\n' +
-          '    "(docs/operations/agent-walkthrough.md, \\"Migratie in de cloud\\")." >&2',
+          '    "(docs/operations/agent-walkthrough.md, \\"Migration in the cloud\\")." >&2',
         '(the runner needs it). Start docker and run pnpm db:generate again. Without docker: commit and push the ' +
           'migration, open the PR, wait until check:snapshot is red and run pnpm schema:from-ci." >&2',
       ],
@@ -374,7 +355,7 @@ export function deriveCheckSnapshotOverlay(source) {
           'waits for the kit: leave the PR open and report it as a kit lesson. Nobody edits a migration of the kit or gives it a new timestamp"',
       ],
       [
-        'repair="record the intended end result in a new migration (docs/new-app.md, \\"Een template-update binnenhalen\\")"',
+        'repair="record the intended end result in a new migration (docs/new-app.md, \\"Taking in a template update\\")"',
         'repair="give an older migration of your own, not on main yet, a newer timestamp; $kit_case"',
       ],
       [
@@ -396,30 +377,6 @@ export function deriveMeasureOverlay(source) {
     source,
     [
       [' (docs/template/specs/ontwerp-overnemen.md): screenshots', ': screenshots'],
-      ["import { dutchFlags } from '../../rails/hooks/lib/bilingual.mjs';\n", ''],
-      [
-        '/**\n' +
-          ' * `--name` and `--out` read as `--naam` and `--uit`, also in the `=` form (spec english-conversion-expand, AC-19); both\n' +
-          ' * names of one flag is a usage error with the notice of the table (AC-35).\n' +
-          ' * @param {string[]} argv @returns {{ args: string[] } | Refusal}\n' +
-          ' */\n' +
-          'function toDutchFlags(argv) {\n' +
-          '  try {\n' +
-          "    return { args: dutchFlags('measure-design.mjs', argv, ['designMeasureFlags']) };\n" +
-          '  } catch (error) {\n' +
-          '    return refuse(error instanceof Error ? error.message : String(error));\n' +
-          '  }\n' +
-          '}\n' +
-          '\n',
-        '',
-      ],
-      [
-        '  const translated = toDutchFlags(argv);\n' +
-          "  if (!('args' in translated)) return translated;\n" +
-          '  const parsed = readArgv(translated.args);\n',
-        '  const parsed = readArgv(argv);\n',
-      ],
-      ["const NAME_KEY = 'naam';\nconst OUT_KEY = 'uit';\n", "const NAME_KEY = 'name';\nconst OUT_KEY = 'out';\n"],
       [' do not belong in the repo (OV-1).', ' do not belong in the repo.'],
     ],
     'scripts/kit/measure-design.mjs',

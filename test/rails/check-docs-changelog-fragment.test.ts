@@ -8,7 +8,7 @@ import { codeownersText } from '../../scripts/kit/codeowners.mjs';
 import { NEW_ALWAYS_ASK, fresh } from './path-table-kit.ts';
 
 // template-release/AC-1 (docs/template/specs/template-release.md): check-docs accepts a valid changelog fragment in
-// docs/template-changelog.d/ and is red with `docs:changelog-fragment:<bestand>` and the reason for an invalid
+// docs/template-changelog.d/ and is red with `docs:changelog-fragment:<file>` and the reason for an invalid
 // fragment.
 // Temporary git repos, otherwise clean (the fixture has no other violation). `README.md` in the directory is not a
 // fragment. The spec leaves the exact text of a reason open; the test checks the key word and that each reason is its
@@ -40,7 +40,7 @@ function repo(setup: { template: boolean; fragments: Record<string, string> }): 
   };
   write(root, {
     'package.json': JSON.stringify({ scripts: {} }),
-    '.github/CODEOWNERS': codeownersText(gates, 'eigenaar'),
+    '.github/CODEOWNERS': codeownersText(gates, 'owner'),
     '.claude/settings.json': JSON.stringify({
       permissions: { ask: NEW_ALWAYS_ASK.map((glob) => `Edit(${glob})`) },
     }),
@@ -62,12 +62,12 @@ async function fragmentMessages(setup: {
   return all.map(({ key, message }) => ({ key, message }));
 }
 
-const fragment = (kind: string, rest: string): string => `---\nsoort: ${kind}\n---\n\n${rest}`;
-const VALID = fragment('toegevoegd', '- A change, with spec and path.\n');
-const WITH_UPDATE = fragment('gewijzigd', '- A change.\n\n### Bij een update\n\n- Do this in the app.\n');
+const fragment = (kind: string, rest: string): string => `---\nkind: ${kind}\n---\n\n${rest}`;
+const VALID = fragment('added', '- A change, with spec and path.\n');
+const WITH_UPDATE = fragment('changed', '- A change.\n\n### When updating\n\n- Do this in the app.\n');
 
 describe('template-release/AC-1: a valid fragment is green', () => {
-  test.each(['toegevoegd', 'gewijzigd', 'opgelost', 'verwijderd', 'documentatie'])(
+  test.each(['added', 'changed', 'fixed', 'removed', 'documentation'])(
     'template-release/AC-1: kind %s',
     async (kind) => {
       const messages = await fragmentMessages({
@@ -79,7 +79,7 @@ describe('template-release/AC-1: a valid fragment is green', () => {
     },
   );
 
-  test('template-release/AC-1: a fragment with "### Bij een update" and a list item below it, in the template and in an app', async () => {
+  test('template-release/AC-1: a fragment with "### When updating" and a list item below it, in the template and in an app', async () => {
     const fragments = { 'chore-template-release-0-3-0.md': WITH_UPDATE, 'docs-spec-template-release-2.md': VALID };
 
     expect(await fragmentMessages({ template: true, fragments })).toStrictEqual([]);
@@ -99,7 +99,7 @@ describe('template-release/AC-1: a valid fragment is green', () => {
   });
 });
 
-describe('template-release/AC-1: an invalid fragment is red with docs:changelog-fragment:<bestand> and the reason', () => {
+describe('template-release/AC-1: an invalid fragment is red with docs:changelog-fragment:<file> and the reason', () => {
   test.each([
     { name: 'without a kind (no front matter)', file: 'bare.md', text: '- A change.\n', reason: /kind/ },
     {
@@ -111,44 +111,44 @@ describe('template-release/AC-1: an invalid fragment is red with docs:changelog-
     {
       name: 'with an empty kind',
       file: 'empty-kind.md',
-      text: '---\nsoort:\n---\n\n- A change.\n',
+      text: '---\nkind:\n---\n\n- A change.\n',
       reason: /kind/,
     },
     {
       name: 'without a list item',
       file: 'without-list.md',
-      text: fragment('opgelost', 'Only a paragraph.\n'),
+      text: fragment('fixed', 'Only a paragraph.\n'),
       reason: /list item/,
     },
     {
       name: 'without any content',
       file: 'without-content.md',
-      text: '---\nsoort: opgelost\n---\n',
+      text: '---\nkind: fixed\n---\n',
       reason: /list item/,
     },
     {
-      name: 'with a ### heading other than "Bij een update"',
+      name: 'with a ### heading other than "When updating"',
       file: 'other-heading.md',
-      text: fragment('toegevoegd', '- A change.\n\n### Added\n\n- One more.\n'),
+      text: fragment('added', '- A change.\n\n### Added\n\n- One more.\n'),
       reason: /heading/,
     },
     {
       name: 'with a ## heading',
       file: 'large-heading.md',
-      text: fragment('toegevoegd', '## A heading\n\n- A change.\n'),
+      text: fragment('added', '## A heading\n\n- A change.\n'),
       reason: /heading/,
     },
     {
-      name: 'with "### Bij een update" without a list item',
+      name: 'with "### When updating" without a list item',
       file: 'update-empty.md',
-      text: fragment('toegevoegd', '- A change.\n\n### Bij een update\n\nNo list.\n'),
-      reason: /Bij een update/,
+      text: fragment('added', '- A change.\n\n### When updating\n\nNo list.\n'),
+      reason: /When updating/,
     },
     {
-      name: 'with "### Bij een update" as the last line',
+      name: 'with "### When updating" as the last line',
       file: 'update-end.md',
-      text: fragment('toegevoegd', '- A change.\n\n### Bij een update\n'),
-      reason: /Bij een update/,
+      text: fragment('added', '- A change.\n\n### When updating\n'),
+      reason: /When updating/,
     },
     { name: 'with capitals in the file name', file: 'Capital.md', text: VALID, reason: /name/i },
     { name: 'with an underscore in the file name', file: 'with_underscore.md', text: VALID, reason: /name/i },
@@ -169,7 +169,7 @@ describe('template-release/AC-1: an invalid fragment is red with docs:changelog-
       fragments: {
         'good.md': VALID,
         'wrong-one.md': fragment('new', '- A change.\n'),
-        'wrong-two.md': fragment('opgelost', 'No list.\n'),
+        'wrong-two.md': fragment('fixed', 'No list.\n'),
       },
     });
 

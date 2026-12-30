@@ -1,5 +1,5 @@
 ---
-status: proposed # voorstel | goedgekeurd | vervallen — architect of hoofdsessie zet de status in het voorstel, de merge door de eigenaar is het besluit (ADR 0046); gebouwd volgt uit de AC-dekking (ADR 0104)
+status: proposed # proposed | approved | withdrawn — the architect or the main session sets the status in the proposal, the owner's merge is the decision (ADR 0046); built follows from the AC coverage (ADR 0104)
 namespace: wachtwoordherstel
 ---
 
@@ -118,21 +118,21 @@ n/a — no new external service; the mails go via the existing mail path (spec [
 
   | Place | Text |
   |---|---|
-  | Link on `/login` | "Wachtwoord vergeten?" |
-  | Title `/wachtwoord-vergeten` | "Wachtwoord vergeten" |
-  | Explanation | "Vul je e-mailadres in. Je krijgt een link om een nieuw wachtwoord in te stellen." |
-  | Field label / button | "E-mailadres" / "Link versturen" |
-  | Confirmation | "Als dit adres bij een account hoort, staat er binnen enkele minuten een mail in je inbox. De link werkt één uur." |
-  | Link back | "Terug naar inloggen" |
-  | Title `/wachtwoord-herstellen` | "Nieuw wachtwoord instellen" |
-  | Field labels / button | "Nieuw wachtwoord" / "Nieuw wachtwoord herhalen" / "Wachtwoord instellen" |
-  | Confirmation on `/login` | "Je wachtwoord is gewijzigd. Log in met je nieuwe wachtwoord." |
-  | `RESET_LINK_INVALID` | "Deze link is verlopen of al gebruikt. Vraag een nieuwe aan." |
-  | Reset mail, subject | "Nieuw wachtwoord instellen" |
-  | Reset mail, text | "Je hebt gevraagd om een nieuw wachtwoord. Stel het in via de knop hieronder. De link werkt één uur en één keer. Heb je dit niet gevraagd? Dan hoef je niets te doen; je wachtwoord blijft hetzelfde." |
-  | Reset mail, button | "Wachtwoord instellen" |
-  | Confirmation mail, subject | "Je wachtwoord is gewijzigd" |
-  | Confirmation mail, text | "Het wachtwoord van je account is zojuist gewijzigd. Was jij dit niet? Neem dan contact op met de beheerder." |
+  | Link on `/login` | "Forgot your password?" |
+  | Title `/wachtwoord-vergeten` | "Forgot password" |
+  | Explanation | "Enter your email address. You will receive a link to set a new password." |
+  | Field label / button | "Email address" / "Send link" |
+  | Confirmation | "If this address belongs to an account, an email will be in your inbox within a few minutes. The link works for one hour." |
+  | Link back | "Back to sign in" |
+  | Title `/wachtwoord-herstellen` | "Set a new password" |
+  | Field labels / button | "New password" / "Repeat new password" / "Set password" |
+  | Confirmation on `/login` | "Your password has been changed. Sign in with your new password." |
+  | `RESET_LINK_INVALID` | "This link has expired or has already been used. Request a new one." |
+  | Reset mail, subject | "Set a new password" |
+  | Reset mail, text | "You asked for a new password. Set it with the button below. The link works for one hour and only once. Did you not ask for this? Then you do not have to do anything; your password stays the same." |
+  | Reset mail, button | "Set password" |
+  | Confirmation mail, subject | "Your password has been changed" |
+  | Confirmation mail, text | "The password of your account has just been changed. Was this not you? Then contact the administrator." |
 
   "Eén uur" in the texts follows `PASSWORD_RESET_TTL_SECONDS` via `format`; a test keeps text and limit equal.
 - **Focus order and keyboard**: focus on the first field on opening; after submitting on `/wachtwoord-vergeten` the focus goes

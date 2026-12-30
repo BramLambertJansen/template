@@ -16,26 +16,26 @@ Update this usage example when the placement changes; the agent instruction does
 Copy from account management (spec `docs/template/specs/accountbeheer.md`). Order as in the workflow (framework §8): first the brief (full) or the spec (ultra),
 then from database to screen. Each step points to the file that demonstrates it.
 
-## Start with `pnpm new:resource <naam>`
+## Start with `pnpm new:resource <name>`
 
 For a resource with an owner per row (ADR 0047). Name: plural, kebab-case, English (`invoices`). Only the main session
 runs it; `--dry-run` shows the plan without writing, and if a target already exists, it writes nothing.
 
-1. **Without a spec:** `pnpm new:resource <naam>` creates `docs/specs/<naam>.md` (status `proposed`) with the derived routes,
+1. **Without a spec:** `pnpm new:resource <name>` creates `docs/specs/<name>.md` (status `proposed`) with the derived routes,
    permissions and policies; roles, fields, visibility for an admin, deleted accounts and texts are open questions, deliberately at the top, under an `OV-1 ⚠ open` line that blocks `approved` until the owner answers them; the section "Copy the shape of" points to `src/api/routes/files.ts`, also for deleting your own row (and, by analogy, changing it: `.returning()`, 0 rows is `NOT_FOUND`), and for the list to `src/web/features/files/files-page.tsx`.
-2. **Spec `approved`:** `pnpm new:resource <naam> --roles user,admin` creates workflow step 2 (contract, handlers that return
+2. **Spec `approved`:** `pnpm new:resource <name> --roles user,admin` creates workflow step 2 (contract, handlers that return
    501), without tests:
-   - new: `src/shared/contracts/<naam>.ts`, `db/migrations/<tijdstempel>_<naam>.sql` (table pattern from
-     the security review in ADR 0047; a name with `-` becomes `_` in SQL; the migration also registers the table in `app.retention`, framework §6), `src/api/routes/<naam>.ts`,
-     `src/web/features/<naam>/queries.ts`, `src/web/features/<naam>/<naam>-page.tsx`, `src/web/routes/_app/<naam>.tsx`
+   - new: `src/shared/contracts/<name>.ts`, `db/migrations/<timestamp>_<name>.sql` (table pattern from
+     the security review in ADR 0047; a name with `-` becomes `_` in SQL; the migration also registers the table in `app.retention`, framework §6), `src/api/routes/<name>.ts`,
+     `src/web/features/<name>/queries.ts`, `src/web/features/<name>/<name>-page.tsx`, `src/web/routes/_app/<name>.tsx`
      (and `src/web/routeTree.gen.ts` regenerated);
    - changed: `src/shared/contracts/index.ts`, `src/shared/ids.ts` (created if it is missing) and `db/ids.json` (brand `<Naam>Id`), `src/shared/limits.ts`
      (page size), `src/web/copy/ui.ts` (texts in the language of `APP_LANGUAGE` in `src/shared/app.ts`, Dutch without it; it stops
      when that constant is there with anything but a written `'en'` or `'nl'`;
      to be replaced by the ones from the spec), `src/web/lib/nav.ts` (menu item),
-     `src/shared/permissions.ts` (`<naam>:read` and `<naam>:write`) and `src/api/app.ts` (the routes); those two are no longer a
+     `src/shared/permissions.ts` (`<name>:read` and `<name>:write`) and `src/api/app.ts` (the routes); those two are no longer a
      gate path (ADR 0046 point 32), but they are an owner path in the template (the owner merges; in an app the main session,
-     `node scripts/kit/facts.mjs path <pad>`, framework R-REPO-03), and the reviewer checks the new permission and routes (R-WORK-09);
+     `node scripts/kit/facts.mjs path <path>`, framework R-REPO-03), and the reviewer checks the new permission and routes (R-WORK-09);
      `docs/operations/privacyregister.md` (a line for the table, equal to its row in `app.retention`; spec privacy, AC-2);
    - existing tests, as a printed change that the main session applies with Edit: `src/shared/permissions.test.ts` and
      `src/web/routes.test.tsx` (menu per role); the output also names what to change by hand (`e2e/start-screens.spec.ts`). Reasons in the PR;
@@ -45,7 +45,7 @@ runs it; `--dry-run` shows the plan without writing, and if a target already exi
      (`user` if allowed, otherwise the given role); admin actors get real MFA sessions. `update` is only needed
      for an update route or an update grant; if the API field name differs from the column name, `updateRow` gives the column. The
      generator does not write this file (`scripts/kit/new-resource.mjs`, `declarationContent`);
-   - the lines `'<naam>:read'` and `'<naam>:write'` for `APP_ORACLE`, as a printed change
+   - the lines `'<name>:read'` and `'<name>:write'` for `APP_ORACLE`, as a printed change
      (`--- test/security/app/oracle.ts`); without those lines security/AC-4 is red (spec `suite-volgt-contract`).
 3. A new resource is always ultra (framework §8): the separate tester writes the tests first
    (pgTAP per policy, integration, e2e), puts the declaration in
@@ -59,7 +59,7 @@ runs it; `--dry-run` shows the plan without writing, and if a target already exi
 starter (its own job in CI, not in every `gate:fast`; ADR 0073, ADR 0133; `scripts/kit/run-trial.mjs:1`). The generator adds no dependency: the route tree comes from the already installed `@tanstack/router-plugin`
 (ADR 0047 point 8–9).
 
-## Padparameters en foutvolgorde
+## Path parameters and error order
 
 Under "Routes and error codes", record for every path parameter (such as `:id`) the allowed shape, the shared zod schema
 in the contract, the error code and the moment of validation. A body schema alone does not cover a path parameter.
@@ -125,7 +125,7 @@ a call inside the `withUser` of a route or through `guardWithUser`, and in `afte
 An integration follows the skill `new-integration`: first classify it on six properties and check them against
 `node scripts/kit/facts.mjs integrations` (a value without a building block: stop and report), then an app ADR that names the
 partner and a spec with the section "Integration". The template itself names no existing service (ADR 0077 point 8): examples only with
-`<naam>`, `<host>` and `<partner>`. The route follows "Error order" in partnerstap; a switched-off integration and a 429 count as in
+`<name>`, `<host>` and `<partner>`. The route follows "Error order" in partnerstap; a switched-off integration and a 429 count as in
 uitgaande-client. The building blocks:
 
 - Registry and switch: [koppelingsregister](template/specs/koppelingsregister.md); on and off with `pnpm integration:switch`.
@@ -245,7 +245,7 @@ If they drift apart, access is denied rather than granted: a role only in the co
 database gets `FORBIDDEN` on every route, and account management stays behind `app.is_mfa_admin()` (the flag in the database).
 If the permission table gives account management to a role without `beheer`, the database rejects it (`FORBIDDEN`).
 
-## Een tweede schil
+## A second shell
 
 A part of the app with its own layout (for example a portal next to the admin area) gets its own layout route with
 its own shell (spec [schillen](template/specs/schillen.md), part B). Skip link, focus, offline notice and printing come
@@ -255,7 +255,7 @@ statically: a layout route with an inline component (`component: () => …`) or 
 layout component is invisible to it and it reports that as an error; give the route the layout component itself.
 
 1. **Choose the shell**: `SidebarShell` or `TopbarShell` (shape: `src/core/web/ui/sidebar-shell.tsx`,
-   `src/core/web/ui/topbar-shell.tsx`), or a shell of your own on `ShellFrame` in `src/web/ui/<naam>-shell.tsx`. A shell of your own
+   `src/core/web/ui/topbar-shell.tsx`), or a shell of your own on `ShellFrame` in `src/web/ui/<name>-shell.tsx`. A shell of your own
    is rung five of the style ladder: get the owner's approval first. Render `ShellFrame` nowhere except in a shell in
    `src/core/web/ui/` or `src/web/ui/`.
 2. **For a shell of your own, a contract test**: `shellContract(MijnSchil, { props })` from `#core/web/ui/testing.tsx` in a
@@ -263,10 +263,10 @@ layout component is invisible to it and it reports that as an error; give the ro
    A shell of your own passes `buildInfo` from `ShellProps` to `ShellFrame` (the footer with version and build, spec
    release-versie); the suite requires it. The layout component fetches it with `useBuildInfo(showsBuildInfo(path))` from
    `src/web/features/layout/queries.ts` (shape: `src/web/features/layout/app-layout.tsx`).
-3. **The layout route** in `src/web/routes/_<naam>.tsx`: an id of one segment that starts with `_`, `beforeLoad: guard(…)` and
+3. **The layout route** in `src/web/routes/_<name>.tsx`: an id of one segment that starts with `_`, `beforeLoad: guard(…)` and
    the layout component as `component` (shape: `src/web/routes/_app.tsx`). The lint rule `route-guard` guards the guard; that
    the component renders a registered shell is guarded by `check:shells`. Screens of that part are child routes in
-   `src/web/routes/_<naam>/`.
+   `src/web/routes/_<name>/`.
 4. **The permission**: an existing one, or a new one in `src/shared/permissions.ts` with a test per disallowed role
    (`src/shared/permissions.test.ts`, R-TEST-03).
 5. **The layout component** in `src/web/features/layout/` that fills the shell with navigation, user name and profile menu,
@@ -274,7 +274,7 @@ layout component is invisible to it and it reports that as an error; give the ro
    `src/web/features/layout/app-layout.tsx`).
 6. **A navigation list of its own** as an export in `src/web/lib/nav.ts` (next to `navItems`), filtered in the layout component with
    `visibleNavItems`. A link to the other part is only in the list together with the permission of that part.
-7. **E2E** with `scanAxe` at 375 and 1280 px in `e2e/<naam>.spec.ts` (shape: `e2e/shell.spec.ts`). `ui:check` runs the spec
+7. **E2E** with `scanAxe` at 375 and 1280 px in `e2e/<name>.spec.ts` (shape: `e2e/shell.spec.ts`). `ui:check` runs the spec
    too, but does not discover a new layout route by itself.
 
 ## Steps
@@ -292,7 +292,7 @@ layout component is invisible to it and it reports that as an error; give the ro
    domain policy, record both a deletable and a protected row; the delete filter must select both.
 3. **Generate the schema**: `pnpm db:generate` (snapshot, `src/core/api/db/schema.ts` and `src/api/db/schema.ts`); new id column → `db/ids.json`.
    Before pushing, run `pnpm check:migrations` to catch a missing entry for a new table’s UUID `id` without a database.
-   Without a database here: [the three files from the CI log](operations/agent-walkthrough.md#migratie-in-de-cloud).
+   Without a database here: [the three files from the CI log](operations/agent-walkthrough.md#migration-in-the-cloud).
 4. **Permission** and **error code**: `src/shared/permissions.ts`, `src/shared/errors.ts`, text in `src/web/copy/errors.ts` (in the language of the app, `APP_LANGUAGE` in `src/shared/app.ts`).
    The permissions of accounts are in the kit table (`src/core/shared/permissions.ts`).
 5. **Contract** (zod, `.strict()`): in the app `src/shared/contracts/files.ts`, included in `src/shared/contracts/index.ts`; the account

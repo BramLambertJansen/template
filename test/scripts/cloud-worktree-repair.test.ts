@@ -29,10 +29,10 @@ const verifyMod: unknown = await import(VERIFY_MODULE);
 const PURGE_FLAG = '--config.confirm-modules-purge=false';
 const MAIN_CHECKOUT_MESSAGE =
   '✗ worktree-install refused: this is the main checkout; the owner sets it up with scripts/bootstrap.sh (docs/ENVIRONMENT.md)';
-const USAGE = 'Usage: pnpm pr:verify <nummer> [--watch] [--without-worktree]';
+const USAGE = 'Usage: pnpm pr:verify <number> [--watch] [--without-worktree]';
 const CLOUD_MESSAGE = '--without-worktree works only in a cloud session (CLAUDE_CODE_REMOTE=true)';
 
-type Decision = { action: 'installeren' } | { action: 'weigeren'; message: string };
+type Decision = { action: 'install' } | { action: 'refuse'; message: string };
 type Command = { command: string; args: string[]; env: Record<string, string> };
 type Facts = { worktree: boolean; nodeModules: string; changed: string[] };
 type Outcome<T> = { ok: true; value: T } | { ok: false; error: string };
@@ -59,12 +59,12 @@ function exportFn(mod: unknown, name: string): (...args: unknown[]) => unknown {
 
 function decision(facts: Record<string, unknown>): Decision {
   const raw = field(exportFn(installMod, 'worktreeInstallDecision')(facts));
-  if (raw['action'] === 'installeren') return { action: 'installeren' };
-  return { action: 'weigeren', message: typeof raw['message'] === 'string' ? raw['message'] : '' };
+  if (raw['action'] === 'install') return { action: 'install' };
+  return { action: 'refuse', message: typeof raw['message'] === 'string' ? raw['message'] : '' };
 }
 
 function message(b: Decision): string {
-  return b.action === 'weigeren' ? b.message : '';
+  return b.action === 'refuse' ? b.message : '';
 }
 
 function command(base: string, ...cloud: boolean[]): Command {
@@ -151,11 +151,11 @@ function fakePnpm(): { bin: string; log: string } {
   const log = path.join(bin, 'aanroep.json');
   const lines = [
     `#!${process.execPath}`,
-    `const toegestaan = ${JSON.stringify(PERMITTED)};`,
+    `const allowed = ${JSON.stringify(PERMITTED)};`,
     'const args = process.argv.slice(2);',
     `require('node:fs').writeFileSync(${JSON.stringify(log)}, JSON.stringify({ args }));`,
-    "const onbekend = args.filter((a) => a.startsWith('-')).map((a) => a.replace(/^-+/, '').split('=')[0]).find((n) => !toegestaan.includes(n));",
-    "if (onbekend !== undefined) { process.stderr.write('[ERROR] Unknown option: \\'' + onbekend + '\\'\\n'); process.exitCode = 1; }",
+    "const unknown = args.filter((a) => a.startsWith('-')).map((a) => a.replace(/^-+/, '').split('=')[0]).find((n) => !allowed.includes(n));",
+    "if (unknown !== undefined) { process.stderr.write('[ERROR] Unknown option: \\'' + unknown + '\\'\\n'); process.exitCode = 1; }",
     '',
   ];
   writeFileSync(path.join(bin, 'pnpm'), lines.join('\n'));
@@ -193,19 +193,19 @@ function runScript(cwd: string, bin: string, cloud: boolean) {
 }
 
 describe('cloud-werkmap-herstel: worktreeInstallDecision', () => {
-  const main = { worktree: false, nodeModules: 'afwezig', changed: [] };
+  const main = { worktree: false, nodeModules: 'absent', changed: [] };
 
-  test.each(['afwezig', 'map'])(
+  test.each(['absent', 'directory'])(
     'cloud-werkmap-herstel/AC-1: main checkout in the cloud with node_modules %s: install',
     (nodeModules) => {
-      expect(decision({ ...main, nodeModules, cloud: true })).toStrictEqual({ action: 'installeren' });
+      expect(decision({ ...main, nodeModules, cloud: true })).toStrictEqual({ action: 'install' });
     },
   );
 
-  test.each(['afwezig', 'map'])(
+  test.each(['absent', 'directory'])(
     'cloud-werkmap-herstel/AC-1: main checkout with cloud false or without cloud (node_modules %s): existing refusal',
     (nodeModules) => {
-      const expected = { action: 'weigeren', message: MAIN_CHECKOUT_MESSAGE };
+      const expected = { action: 'refuse', message: MAIN_CHECKOUT_MESSAGE };
 
       expect(decision({ ...main, nodeModules, cloud: false })).toStrictEqual(expected);
       expect(decision({ ...main, nodeModules })).toStrictEqual(expected);
@@ -216,7 +216,7 @@ describe('cloud-werkmap-herstel: worktreeInstallDecision', () => {
     const inCloud = decision({ ...main, nodeModules: 'symlink', cloud: true });
     const inWorktree = decision({ worktree: true, nodeModules: 'symlink', changed: [] });
 
-    expect(inCloud.action).toBe('weigeren');
+    expect(inCloud.action).toBe('refuse');
     expect(message(inCloud)).toMatch(/symlink/i);
     expect(message(inCloud)).toBe(message(inWorktree));
     expectAbsent(message(inCloud), /main checkout/i, {
@@ -228,9 +228,9 @@ describe('cloud-werkmap-herstel: worktreeInstallDecision', () => {
   test('cloud-werkmap-herstel/AC-2: main checkout in the cloud with a changed package.json: the same refusal as in a worktree', () => {
     const changed = ['package.json'];
     const inCloud = decision({ ...main, changed, cloud: true });
-    const inWorktree = decision({ worktree: true, nodeModules: 'afwezig', changed });
+    const inWorktree = decision({ worktree: true, nodeModules: 'absent', changed });
 
-    expect(inCloud.action).toBe('weigeren');
+    expect(inCloud.action).toBe('refuse');
     expect(message(inCloud)).toContain('package.json');
     expect(message(inCloud)).toBe(message(inWorktree));
     expectAbsent(message(inCloud), /main checkout/i, {
@@ -403,15 +403,22 @@ describe('cloud-werkmap-herstel: argumentsFor', () => {
     { name: 'number missing, only a flag', args: ['--watch'] },
     { name: 'number after a flag', args: ['--watch', '12'] },
     { name: 'invalid number', args: ['0'] },
-    { name: 'unknown flag', args: ['12', '--unknown'] },
     { name: 'double --watch', args: ['12', '--watch', '--watch'] },
     { name: 'double --without-worktree', args: ['12', '--without-worktree', '--without-worktree'] },
     { name: 'second number', args: ['12', '13'] },
     { name: 'more than three arguments', args: ['12', '--watch', '--without-worktree', '--watch'] },
-    { name: 'unknown flag as the third', args: ['12', '--watch', '--unknown'] },
   ])('cloud-werkmap-herstel/AC-6: the usage message for $name', ({ args }) => {
     expect(argumentsFor(args, true)).toStrictEqual({ ok: false, error: USAGE });
     expect(argumentsFor(args, false)).toStrictEqual({ ok: false, error: USAGE });
+  });
+
+  test.each([
+    { name: 'as the second argument', args: ['12', '--unknown'] },
+    { name: 'as the third', args: ['12', '--watch', '--unknown'] },
+  ])('cloud-werkmap-herstel/AC-6: an unknown flag $name is named', ({ args }) => {
+    const error = 'pr-verify.mjs: unknown flag --unknown';
+    expect(argumentsFor(args, true)).toStrictEqual({ ok: false, error });
+    expect(argumentsFor(args, false)).toStrictEqual({ ok: false, error });
   });
 
   test.each([

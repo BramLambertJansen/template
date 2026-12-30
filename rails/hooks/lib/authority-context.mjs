@@ -66,7 +66,7 @@ function workingText(root, file) {
 /**
  * The trusted base: inside a hook the anchor of the stub loader (ADR 0045), read with checks; outside it `base` or
  * origin/main. An anchor that is set but invalid gives null (never a fallback to origin/main, which an agent can bend).
- * `readOptional` (spec app-padtabel) tells absent (`{ afwezig: true }`) from unreadable (throws): in a hook checked with
+ * `readOptional` (spec app-padtabel) tells absent (`{ absent: true }`) from unreadable (throws): in a hook checked with
  * `trustedTextOptional`, outside it by reading the trees on the path (`gitOptional`). Optional in the type: a base
  * object of an older caller or a test stub does not have it (the reader then decides itself, see role-gate-context.mjs
  * `configuration`).
@@ -95,12 +95,12 @@ function gitStrict(root, args) {
 }
 
 /**
- * The row `name` in the tree `boom` (`git ls-tree -z`); null if the tree is readable and the name is not in it. An
+ * The row `name` in the tree (`git ls-tree -z`); null if the tree is readable and the name is not in it. An
  * unreadable tree throws.
- * @param {string} root @param {string} boom @param {string} name @returns {{ mode: string, type: string, oid: string } | null}
+ * @param {string} root @param {string} tree @param {string} name @returns {{ mode: string, type: string, oid: string } | null}
  */
-function treeRow(root, boom, name) {
-  for (const line of gitStrict(root, ['ls-tree', '-z', '--full-tree', boom]).split('\0')) {
+function treeRow(root, tree, name) {
+  for (const line of gitStrict(root, ['ls-tree', '-z', '--full-tree', tree]).split('\0')) {
     const match = /^(\d{6}) (\w+) ([0-9a-f]+)\t(.*)$/s.exec(line);
     if (match?.[4] === name) return { mode: match[1] ?? '', type: match[2] ?? '', oid: match[3] ?? '' };
   }
@@ -108,20 +108,20 @@ function treeRow(root, boom, name) {
 }
 
 /**
- * A file from commit `sha` outside a hook: `{ afwezig: true }` only if a readable tree on the path does not have the name;
+ * A file from commit `sha` outside a hook: `{ absent: true }` only if a readable tree on the path does not have the name;
  * every tree on the path is read (missing or broken throws), and the path must end in a regular blob (100644/100755) that
  * can be read. A symlink, gitlink, tree or non-tree on the way throws.
  * @param {string} root @param {string} sha @param {string} file @returns {string | { absent: true }}
  */
 function gitOptional(root, sha, file) {
   const parts = file.split('/');
-  let boom = gitStrict(root, ['rev-parse', '--verify', `${sha}^{tree}`]).trim();
+  let tree = gitStrict(root, ['rev-parse', '--verify', `${sha}^{tree}`]).trim();
   for (const [index, name] of parts.entries()) {
-    const row = treeRow(root, boom, name);
+    const row = treeRow(root, tree, name);
     if (row === null) return { absent: true };
     if (index < parts.length - 1) {
       if (row.mode !== '040000') throw new Error(`${file} in ${sha}: ${name} is not a directory (${row.mode})`);
-      boom = row.oid;
+      tree = row.oid;
       continue;
     }
     if (!['100644', '100755'].includes(row.mode)) throw new Error(`${file} in ${sha} is not a regular file (${row.mode})`);

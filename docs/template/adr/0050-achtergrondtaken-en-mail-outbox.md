@@ -2,9 +2,9 @@
 
 Status: accepted
 
-Revised: 2026-11-30: gewijzigd door [0115](0115-beheeroverzichten-in-de-template.md) punt 2 tot 5, punt 4: de admin met
-MFA ziet ook een overzicht van de outbox-rijen (zonder adres, link of token) en van de taakrondes, en kan een vastgelopen
-mail of taak opnieuw starten (0115 punt 5)
+Revised: 2026-11-30: changed by [0115](0115-beheeroverzichten-in-de-template.md) points 2 to 5, point 4: the admin with
+MFA also sees an overview of the outbox rows (without address, link or token) and of the job rounds, and can restart a stuck
+mail or job (0115 point 5)
 Revised: 2026-12-07: translated to English (ADR 0116, phase 4); no change in decision
 
 Supersedes 0020 and 0036. Threshold: A4. Consolidation with the

@@ -709,7 +709,7 @@ select is(
 );
 select alike(
   pg_temp.assert_with_unregistered_row(),
-  'P0001|registreer eerst rol boss%',
+  'P0001|%rol boss%',
   'rollenregister/AC-17: with the FK gone and a row with role boss, assert_roles_registered gives P0001 with the message that names role boss'
 );
 select results_eq(

@@ -80,7 +80,7 @@ function budgetParagraph(text: string): string {
 }
 
 describe('agents-leveren/AC-12 and AC-13 budget and skeleton first', () => {
-  // GEWIJZIGD (english-conversion-rulebook/AC-14): the reviewer instruction is English; the same structure in
+  // CHANGED (english-conversion-rulebook/AC-14, AC text holds): the reviewer instruction is English; the same structure in
   // English key words and the heading `## Report`.
   // CHANGED (review-room): the owner gave the reviewer more room, 25 to 50 tool calls (spec review-room).
   test('agents-leveren/AC-12 english-conversion-rulebook/AC-14 the reviewer reports after at most 50 tool calls, with the skeleton first', () => {
@@ -93,10 +93,10 @@ describe('agents-leveren/AC-12 and AC-13 budget and skeleton first', () => {
     // The closing is in its own section `## Report` (SubagentStop hook); a mention elsewhere does not count.
     const start = reviewer.indexOf('\n## Report\n');
     expect(start).toBeGreaterThan(-1);
-    expect(reviewer.slice(start)).toContain('`## Bevindingen`');
+    expect(reviewer.slice(start)).toContain('`## Findings`');
   });
 
-  // GEWIJZIGD (english-conversion-rulebook/AC-14): the architect instruction is English.
+  // CHANGED (english-conversion-rulebook/AC-14, AC text holds): the architect instruction is English.
   test('agents-leveren/AC-13 english-conversion-rulebook/AC-14 the architect writes after at most 15 tool calls, first as a skeleton', () => {
     const budget = budgetParagraph(read('architect'));
     expect(budget).toMatch(/\b15 tool calls\b/);
@@ -105,7 +105,7 @@ describe('agents-leveren/AC-12 and AC-13 budget and skeleton first', () => {
     expect(budget).toMatch(/\btemplate\b/);
   });
 
-  // GEWIJZIGD (english-conversion-rulebook/AC-14): the sample follows the English wording.
+  // CHANGED (english-conversion-rulebook/AC-14, AC text holds): the sample follows the English wording.
   test('agents-leveren/AC-12 the check is red without a budget paragraph before step 1', () => {
     expect(budgetParagraph('---\nname: x\n---\n\nText.\n\n1. Step.\n\nBudget: 25 tool calls, skeleton.\n')).toBe('');
   });

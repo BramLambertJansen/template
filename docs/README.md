@@ -15,7 +15,7 @@ This template is meant for building web apps with coding agents. The documentati
 | Have a new app created | [Start instruction for coding agents](../START-NEW-APP.md) → [setup playbook](new-app.md); the start instruction describes the order, the playbook the execution |
 | Try out the template with a real app | [ST-09 field trial](operations/st-09-field-trial.md): a generic protocol; the choice of app, the app data and the results stay in the separate app repo |
 | Build a feature | Full: a brief of at most 20 lines, ultra: a spec from the [spec template](specs/_template.md); the skill `spec` holds both. Look for a fitting [app spec](specs/) or [template spec](template/specs/) first. The [workflow](framework.md#8-workflow) gives the order of review, tests and implementation. The golden path gives [example files per layer](golden-path.md#steps). |
-| Build a resource with an owner per row | The [resource generator](golden-path.md#start-with-pnpm-newresource-naam) creates the skeleton when the spec is missing and the base code when the spec is approved. |
+| Build a resource with an owner per row | The [resource generator](golden-path.md#start-with-pnpm-newresource-name) creates the skeleton when the spec is missing and the base code when the spec is approved. |
 | Build an integration with an external service | Skill `new-integration`; [Golden path](golden-path.md#integration-with-an-external-service) |
 | Find and try out UI components | [UI catalog](design-system-catalogue.md) |
 | Adopt a design or house style | Skill `adopt-design`; mapping documents in [ontwerp/](design/_template.md) |
@@ -35,7 +35,7 @@ This template is meant for building web apps with coding agents. The documentati
 | Try a new skill, or prove that a changed text solves a lesson | [Trying a skill, and proving a text fix](operations/behavior-baseline.md) |
 | Measure tokens per role or run the baseline task | [Token baseline](operations/token-baseline.md) |
 | Know what is still missing | [Open work](https://github.com/BramLambertJansen/template/issues) |
-| Follow the conversion of the repository to English, or look up a Dutch term | [English conversion](english-conversion.md), [glossary](glossary.md) |
+| Look up a Dutch term from before the English conversion | [glossary](glossary.md) |
 | Know what a template update changes | [Template changes](template-changelog.md) |
 | Know which template version a server runs | `GET /api/health` returns `version` and, with `BUILD_SHA` in the image, `build` (`src/core/shared/template-version.ts`) |
 | Create or recover an administrator, or recover a user who lost phone and codes | [Administrator runbook](operations/first-admin.md) |

@@ -61,7 +61,7 @@ export function signals(argv) {
   const { repo: template } = lessons(root, SCRIPT);
   const current = repository(root, SCRIPT);
   const pulls = search(`repo:${current} is:pr is:merged in:body "signal: ${name}"`, name);
-  const open = search(`repo:${template} is:issue is:open label:lesson,leerpunt in:body "signal: ${name}"`, name);
+  const open = search(`repo:${template} is:issue is:open label:lesson in:body "signal: ${name}"`, name);
   process.stdout.write(
     hitLines('PR', `https://github.com/${current}/pull`, pulls) +
       hitLines('lesson', `https://github.com/${template}/issues`, open),

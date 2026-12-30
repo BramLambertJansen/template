@@ -4,12 +4,11 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { describe, expect, test } from 'vitest';
 import { docsViolations } from '../../scripts/kit/check-docs.mjs';
+import { rowsFor } from './path-table-kit.ts';
 
 // templateregime/AC-10 (docs/specs/templateregime.md): the write access of the architect covers `docs/template/adr/**`
 // and `docs/template/specs/**`, also in WRITE_RIGHT_FREE (scripts/kit/check-docs.mjs); check-docs is green on the
-// coherence with the path table. The fixtures are in the old shape (`gates`), like check-docs-write-right.test.ts;
-// that yields a report of its own `docs:paden:oude-vorm`, which is left out of account here (only keys with
-// `schrijfrecht` count).
+// coherence with the path table. Only keys with `writeAccess` count here.
 const ROOT = path.join(import.meta.dirname, '../..');
 const TEMPLATE_DOCUMENTS = ['docs/template/adr/**', 'docs/template/specs/**'];
 const BASE = ['docs/adr/**', 'docs/specs/**'];
@@ -23,7 +22,7 @@ function field(value: unknown, key: string): unknown {
 }
 
 // A git repo with `gates` in which the architect paths and the template documents are gates.
-function repo(schrijfrecht: Record<string, string[]>): string {
+function repo(writeAccess: Record<string, string[]>): string {
   const gates = ['docs/framework.md', ...BASE, ...TEMPLATE_DOCUMENTS, 'scripts/**', 'test/**'];
   const root = mkdtempSync(path.join(tmpdir(), 'check-docs-schrijfrecht-template-'));
   const files: Record<string, string> = {
@@ -33,10 +32,10 @@ function repo(schrijfrecht: Record<string, string[]>): string {
       permissions: { ask: gates.filter((glob) => glob !== 'test/**').map((glob) => `Edit(${glob})`) },
     }),
     '.claude/gates.json': JSON.stringify({
-      gates,
+      paths: rowsFor(gates),
       jsonGates: {},
-      testpaden: ['test/**'],
-      schrijfrecht: { reviewer: [], developer: ['**'], ...schrijfrecht },
+      testPaths: ['test/**'],
+      writeAccess: { reviewer: [], developer: ['**'], ...writeAccess },
     }),
   };
   for (const [file, content] of Object.entries(files)) {
@@ -49,10 +48,10 @@ function repo(schrijfrecht: Record<string, string[]>): string {
 }
 
 async function writeRightMessages(root: string) {
-  return (await docsViolations(root)).filter((violation) => violation.key.includes('schrijfrecht'));
+  return (await docsViolations(root)).filter((violation) => violation.key.includes('writeAccess'));
 }
 
-describe('templateregime/AC-10 schrijfrecht of the architect on the template documents', () => {
+describe('templateregime/AC-10 writeAccess of the architect on the template documents', () => {
   test('templateregime/AC-10 .claude/gates.json gives the architect docs/template/adr/** and docs/template/specs/** beside docs/adr/** and docs/specs/**', () => {
     const gates: unknown = JSON.parse(readFileSync(path.join(ROOT, '.claude/gates.json'), 'utf8'));
     const architect = strings(field(field(gates, 'writeAccess'), 'architect'));
@@ -67,17 +66,19 @@ describe('templateregime/AC-10 schrijfrecht of the architect on the template doc
   });
 
   test('templateregime/AC-10 another role stays reported on the template documents', async () => {
-    const root = repo({ architect: [...BASE, ...TEMPLATE_DOCUMENTS], docs: ['docs/template/adr/**'] });
+    const root = repo({ architect: [...BASE, ...TEMPLATE_DOCUMENTS], reviewer: ['docs/template/adr/**'] });
     const messages = await writeRightMessages(root);
 
-    // Only the role docs is reported; the architect is not (still is now: WRITE_RIGHT_FREE does not know the template
+    // Only the reviewer is reported; the architect is not (still is now: WRITE_RIGHT_FREE does not know the template
     // documents).
-    expect(messages.some((m) => m.message.includes('docs') && m.message.includes('docs/template/adr/**'))).toBe(true);
+    expect(messages.some((m) => m.message.includes('reviewer') && m.message.includes('docs/template/adr/**'))).toBe(
+      true,
+    );
     expect(messages.some((m) => m.message.includes('architect'))).toBe(false);
   });
 
   test('templateregime/AC-10 the real gates.json is green on the coherence of the write access with the path table', async () => {
-    const messages = (await docsViolations(ROOT)).filter((violation) => violation.key.includes('schrijfrecht'));
+    const messages = (await docsViolations(ROOT)).filter((violation) => violation.key.includes('writeAccess'));
 
     expect(messages).toStrictEqual([]);
   });

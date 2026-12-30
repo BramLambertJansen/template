@@ -1,5 +1,5 @@
 // ac-toets (spec ac-toets, lesson #793): an acceptance criterion that is new or changed against
-// `git merge-base origin/main HEAD` names a test file after `Toets:`. Strict channel of `pnpm ratchet`: never in
+// `git merge-base origin/main HEAD` names a test file after `Test:`. Strict channel of `pnpm ratchet`: never in
 // .kit/baseline.json. Existing, unchanged ACs need not have the field (owner decision 2026-11-19).
 import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
@@ -16,80 +16,31 @@ import {
   CHECK_WITH_MARKER,
   lapsedAcs,
 } from '../../rails/hooks/lib/ac-coverage.mjs';
-import { alternation, canonical, escape } from '../../rails/hooks/lib/bilingual.mjs';
-import { eitherName } from '../../rails/hooks/lib/document-words.mjs';
+import { canonical, escape } from '../../rails/hooks/lib/parsed-words.mjs';
 import { coverageAgainstBase } from './ac-coverage.mjs';
 import { comparisonBase } from './base.mjs';
 import { readRenames } from './suppressions.mjs';
-import { dutchRid, ridPrefixEntries } from './rename-map.mjs';
 
 /** @typedef {{ key: string, message: string }} Violation */
 /** @typedef {{ id: string, line: number, text: string }} AcItem */
 
-// The parser of an AC item (`AC_NR`, gebouwd-zonder-nummer/AC-30) and its `Toets:` fields, in Dutch and English (spec
-// english-conversion-expand/AC-10, AC-12), comes from rails/hooks/lib/ac-coverage.mjs, because the coverage reads the same
+// The parser of an AC item (`AC_NR`, gebouwd-zonder-nummer/AC-30) and its `Test:` fields comes from rails/hooks/lib/ac-coverage.mjs, because the coverage reads the same
 // fields (gebouwd-zonder-nummer/AC-31, AC-32).
-const MARKER = new RegExp(`\\s*(?:${MARKERS.map(([nl]) => escape(nl)).join('|')})`, 'g');
-// The English markers are common words (decision D9): they read as a marker only directly after the closing backtick
-// of a literal, with spaces or one line break between, as `CHECK_WITH_MARKER` reads them. Every literal is consumed
-// whole, so backticks pair from the left and `(new)` inside a literal such as `` `(new)` `` or in prose stays as it is.
-const ENGLISH_MARKER = new RegExp(
-  `(\`[^\`\\n]*\`)(?:([ \\t]*(?:\\n[ \\t]*)?)(${MARKERS.map(([, en]) => escape(en)).join('|')}))?`,
+// The markers are common words: they read as a marker only directly after the closing backtick of a literal, with spaces or
+// one line break between, as `CHECK_WITH_MARKER` reads them. Every literal is consumed whole, so backticks pair from the
+// left and `(new)` inside a literal such as `` `(new)` `` or in prose stays as it is.
+const LITERAL_WITH_MARKER = new RegExp(
+  `(\`[^\`\\n]*\`)(?:[ \\t]*(?:\\n[ \\t]*)?(?:${MARKERS.map(escape).join('|')}))?`,
   'g',
 );
 const CHECK = new RegExp(`${LABEL}\\s+\`([^\`\\n]*)\``, 'gu');
-// The English forms that stay in the normalised text, written as their Dutch form (decision D2).
-const LABEL_FOR_PATH = new RegExp(`${LABEL}(?=\\s+\`)`, 'gu');
-const ONE_ENGLISH_MARKER = new RegExp(`^${ENGLISH_MARKER.source}$`);
 
-/** A literal with its English marker after it written as the Dutch marker; a bare literal unchanged. @param {string} whole */
-function asDutchMarker(whole) {
-  const [, literal = '', white = '', mark] = ONE_ENGLISH_MARKER.exec(whole) ?? [];
-  return mark === undefined ? whole : `${literal}${white}${canonical('pathMarker', mark) ?? mark}`;
-}
-const STILL_NOT_BUILT = new RegExp(eitherName('pathMarker', '(nog niet gebouwd)'), 'g');
-const WITHDRAWAL = new RegExp(alternation('acWithdrawal'), 'g');
-
-// The `rid-prefix` entries of the rename map of the repository these scripts run from, in every state (D26, AC-42).
-// A missing or malformed map maps nothing; in the template the strict channel `rename-map` reports it.
-const RID_PREFIXES = ridPrefixEntries(path.resolve(import.meta.dirname, '../..'));
-// A whole R-id, as `old-rids` reads it: no word character or hyphen on either side, an optional letter suffix.
-const WHOLE_RID = /(?<![\w-])R-[A-Z]+-\d+[a-z]?(?![\w-])/g;
-
-/**
- * The text with each whole R-id in the Dutch form of its prefix (an English prefix becomes the old one of its entry, the
- * number stays), so a renamed id is no change (D26, AC-42); an id of an unmapped prefix stays as it is. `entries`
- * defaults to the map of this repository.
- * @param {string} text @param {readonly import('./rename-map.mjs').Entry[]} [entries]
- */
-export function dutchRids(text, entries = RID_PREFIXES) {
-  return entries.length === 0 ? text : text.replace(WHOLE_RID, (id) => dutchRid(id, entries));
-}
-
-/**
- * The text with each English word of an AC item in its Dutch form (decision D2), otherwise byte for byte: `Test:` before
- * a path, `(new)`, `(example)` and `(withdrawn)` directly after a path, `(not yet built)` and `Withdrawn by ADR` (AC-12,
- * AC-31), and each R-id in the Dutch form of its prefix (AC-42).
- * @param {string} text
- */
-export function dutchWords(text) {
-  return dutchRids(text)
-    .replace(LABEL_FOR_PATH, (label) => canonical('testField', label) ?? label)
-    .replace(ENGLISH_MARKER, asDutchMarker)
-    .replace(STILL_NOT_BUILT, (mark) => canonical('pathMarker', mark) ?? mark)
-    .replace(WITHDRAWAL, (word) => canonical('acWithdrawal', word) ?? word);
-}
-
-/**
- * Whitespace becomes one space and the markers drop out (ac-toets/AC-2), after `dutchWords`, so an English copy
- * does not count as changed (AC-12).
- * @param {string} text
- */
+/** Whitespace becomes one space and the markers drop out (ac-toets/AC-2). @param {string} text */
 export function normalize(text) {
-  return dutchWords(text).replace(MARKER, '').replace(/\s+/g, ' ').trim();
+  return text.replace(LITERAL_WITH_MARKER, '$1').replace(/\s+/g, ' ').trim();
 }
 
-/** At least one `Toets:` with a test path between backticks, with extension and without placeholder (ac-toets/AC-1). @param {string} text */
+/** At least one `Test:` with a test path between backticks, with extension and without placeholder (ac-toets/AC-1). @param {string} text */
 export function validCheck(text) {
   return [...text.matchAll(CHECK)].some(([, path = '']) => validPath(path));
 }
@@ -116,36 +67,36 @@ function ownNames(file, text) {
 }
 
 /**
- * Violations of one spec: new or changed items without a valid `Toets:`, except withdrawn ACs (ac-toets/AC-4).
+ * Violations of one spec: new or changed items without a valid `Test:`, except withdrawn ACs (ac-toets/AC-4).
  * @param {{ file: string, now: string, previous: { file: string, text: string } | null }} spec
  * @param {ReadonlySet<string>} lapsed
  * @returns {Violation[]}
  */
 export function specViolations({ file, now, previous }, lapsed) {
-  if (ownerStatus(now) === 'vervallen') return [];
+  if (ownerStatus(now) === 'withdrawn') return [];
   const old = new Set(
     previous === null ? [] : acItems(previous.text, ownNames(previous.file, previous.text)).map((item) => item.text),
   );
   return acItems(now, ownNames(file, now))
     .filter((item) => !lapsed.has(item.id) && !old.has(item.text) && !validCheck(item.text))
     .map((item) => ({
-      key: `docs:ac-toets:${file}:${String(item.line)}:${item.id}`,
-      message: `${file}:${String(item.line)}: ${item.id} is new or changed and names no test file; end the item with Test: \`<testbestand>\` (spec ac-toets)`,
+      key: `docs:ac-check:${file}:${String(item.line)}:${item.id}`,
+      message: `${file}:${String(item.line)}: ${item.id} is new or changed and names no test file; end the item with Test: \`<test file>\` (spec ac-toets)`,
     }));
 }
 
 /**
  * AC-7 and AC-8: an own AC that any test file names in the worktree (`builtNow`) and that is new or changed against the
- * merge-base, was not named there or is newly built (both: not in `builtThen`), has per `Toets:` path (except
- * `(vervallen)` or `(voorbeeld)`) no `(nieuw)`, and an existing file (`read` does not return null) that names the id as a
- * whole word. Both sets come from `named` of the AC coverage, not `gebouwd`: the AC need not count as built
- * (gebouwd-zonder-nummer/AC-31); `builtThen` leaves out the ACs that this PR newly brings into `gebouwd`.
+ * merge-base, was not named there or is newly built (both: not in `builtThen`), has per `Test:` path (except
+ * `(withdrawn)` or `(example)`) no `(new)`, and an existing file (`read` does not return null) that names the id as a
+ * whole word. Both sets come from `named` of the AC coverage, not `built`: the AC need not count as built
+ * (gebouwd-zonder-nummer/AC-31); `builtThen` leaves out the ACs that this PR newly brings into `built`.
  * @param {{ file: string, now: string, previous: { file: string, text: string } | null }} spec
  * @param {{ builtNow: ReadonlySet<string>, builtThen: ReadonlySet<string>, read: (path: string) => string | null }} coverage
  * @returns {Violation[]}
  */
 export function checkPathViolations({ file, now, previous }, { builtNow, builtThen, read: readPath }) {
-  if (ownerStatus(now) === 'vervallen') return [];
+  if (ownerStatus(now) === 'withdrawn') return [];
   const { name, namespace, own } = specNames(file, now);
   const old = new Set(
     previous === null ? [] : acItems(previous.text, ownNames(previous.file, previous.text)).map((item) => item.text),
@@ -155,38 +106,38 @@ export function checkPathViolations({ file, now, previous }, { builtNow, builtTh
     .flatMap(({ id, text }) =>
       [...text.matchAll(CHECK_WITH_MARKER)].flatMap(([, path = '', raw]) => {
         const mark = raw === undefined ? undefined : canonical('pathMarker', raw)?.slice(1, -1);
-        if (mark === 'vervallen' || mark === 'voorbeeld' || !validPath(path)) return [];
-        const content = mark === 'nieuw' ? null : readPath(path);
+        if (mark === 'withdrawn' || mark === 'example' || !validPath(path)) return [];
+        const content = mark === 'new' ? null : readPath(path);
         const error =
-          mark === 'nieuw'
-            ? 'nieuw'
+          mark === 'new'
+            ? 'new'
             : content === null
-              ? 'bestaat-niet'
+              ? 'missing'
               : covers(content, { name, namespace }, id)
                 ? null
-                : 'noemt-niet';
+                : 'not-named';
         return error === null ? [] : [checkPathError({ file, id, path }, error)];
       }),
     );
 }
 
 const EXPLANATION = {
-  nieuw: 'is still marked (new); remove the marker now that a test names the AC',
-  'bestaat-niet': 'does not exist (tracked); point to the test file that names the id',
-  'noemt-niet': 'does not name the id; point to the test file that names the id',
+  new: 'is still marked (new); remove the marker now that a test names the AC',
+  missing: 'does not exist (tracked); point to the test file that names the id',
+  'not-named': 'does not name the id; point to the test file that names the id',
 };
 
 /** @param {{ file: string, id: string, path: string }} spot @param {keyof typeof EXPLANATION} error @returns {Violation} */
 function checkPathError({ file, id, path }, error) {
   return {
-    key: `docs:ac-toets:${file}:${id}:${error}:${path}`,
+    key: `docs:ac-check:${file}:${id}:${error}:${path}`,
     message: `${file}: ${id} is named by a test, but the Test: path \`${path}\` ${EXPLANATION[error]} (ac-toets/AC-7)`,
   };
 }
 
 /**
  * AC-7 and AC-8 for every spec in the worktree, also an unchanged one: a test can newly name or build an AC.
- * With an unreadable tree at the merge-base this checks nothing; check-docs already reports it (`docs:ac:basis-onleesbaar`).
+ * With an unreadable tree at the merge-base this checks nothing; check-docs already reports it (`docs:ac:base-unreadable`).
  * @param {string} root @returns {Violation[]}
  */
 function checkPathFromGit(root) {
@@ -233,7 +184,7 @@ function read(root, file) {
  */
 export function acChecksFromGit(root) {
   const { baseRef: base, error } = comparisonBase(root);
-  if (error !== null) return [{ key: 'docs:ac-toets:geen-basis', message: `ac-check: ${error} (ac-toets/AC-5)` }];
+  if (error !== null) return [{ key: 'docs:ac-check:no-base', message: `ac-check: ${error} (ac-toets/AC-5)` }];
   if (base === null) return [];
   const tracked = (git(root, ['ls-files', '-z']) ?? '').split('\0').filter((file) => file !== '');
   const status = git(root, ['diff', '-M', '--name-status', '-z', base]);

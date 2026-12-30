@@ -83,8 +83,8 @@ describe('reviewer-opties/AC-4: the ordinary review stays allowed', () => {
     'git status --short',
     'git status',
     'node scripts/kit/facts.mjs gates specs fase',
-    'node scripts/kit/facts.mjs hoofdstuk 8',
-    'node scripts/kit/facts.mjs adr --alle',
+    'node scripts/kit/facts.mjs chapter 8',
+    'node scripts/kit/facts.mjs adr --all',
   ])('allowed: %s', (command) => {
     expect(verdict(command)).toBe('allow');
   });

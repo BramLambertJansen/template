@@ -1,4 +1,4 @@
-// Markdown recognition that check-docs and zonder-prompt share (CommonMark).
+// Markdown recognition that check-docs and without-prompt share (CommonMark).
 
 /** A code span closes with a run of backticks of the same length (CommonMark), also across lines. */
 export const CODESPAN = /(?<!`)(`+)(?!`)[\s\S]*?(?<!`)\1(?!`)/g;

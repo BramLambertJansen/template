@@ -47,7 +47,7 @@ function verdict(command: string, options: Options = {}) {
 const REASON_BASE =
   'pnpm pr:log only from the repo root, with scripts, rails and host files (package.json, .npmrc, …) equal to the anchor (ADR 0102)';
 const REASON_SUBAGENT = 'Only the main session reads the CI log via pnpm pr:log (ADR 0102)';
-const REASON_FORM = 'The log script runs only as exactly `pnpm pr:log <nummer>` (ADR 0102)';
+const REASON_FORM = 'The log script runs only as exactly `pnpm pr:log <number>` (ADR 0102)';
 
 describe('ci-log/AC-7 role gate on pnpm pr:log', () => {
   test.each(['pnpm pr:log 12', '  pnpm  pr:log 7 '])(
@@ -57,7 +57,7 @@ describe('ci-log/AC-7 role gate on pnpm pr:log', () => {
     },
   );
 
-  test('ci-log/AC-7: kitTrusted true and mergeTrusted false (mode eigenaar): still allow', () => {
+  test('ci-log/AC-7: kitTrusted true and mergeTrusted false (mode owner): still allow', () => {
     expect(verdict('pnpm pr:log 12', { kitTrusted: true, mergeTrusted: false }).result).toBe('allow');
   });
 
@@ -140,10 +140,10 @@ describe('ci-log/AC-8 anchor check in runner-authority.mjs', () => {
     );
   });
 
-  test('ci-log/AC-8: trustedMerge is no with another mode (eigenaar), regardless of the files', () => {
+  test('ci-log/AC-8: trustedMerge is no with another mode (owner), regardless of the files', () => {
     const base = {
       sha: 'a'.repeat(40),
-      read: (file: string) => (file === '.claude/gates.json' ? JSON.stringify({ merge: 'eigenaar' }) : null),
+      read: (file: string) => (file === '.claude/gates.json' ? JSON.stringify({ merge: 'owner' }) : null),
     };
     expect(runner.trustedMerge('/repo', base)).toBe(false);
   });
@@ -187,7 +187,7 @@ describe('ci-log/AC-9 configuration', () => {
 
   test('ci-log/AC-9: .claude/gates.json gives scripts/kit/pr-log.mjs decision decision-pr', () => {
     const gates: unknown = JSON.parse(readFileSync('.claude/gates.json', 'utf8'));
-    expect(pathLevel('scripts/kit/pr-log.mjs', combined(gates, null)).besluit).toBe('besluit-pr');
+    expect(pathLevel('scripts/kit/pr-log.mjs', combined(gates, null)).decision).toBe('decision-pr');
     expect(section(section(gates)['paths'])['scripts/kit/pr-log.mjs']).toStrictEqual({ decision: 'decision-pr' });
   });
 });
@@ -228,17 +228,17 @@ function fixture(mode: string) {
 }
 
 describe('ci-log/AC-8 anchor check on a real git fixture', () => {
-  test('ci-log/AC-8: mode eigenaar and unchanged: trustedKitScript yes, trustedMerge no', () => {
-    const { root, base } = fixture('eigenaar');
+  test('ci-log/AC-8: mode owner and unchanged: trustedKitScript yes, trustedMerge no', () => {
+    const { root, base } = fixture('owner');
     expect(runner.trustedKitScript(root, base)).toBe(true);
     expect(runner.trustedMerge(root, base)).toBe(false);
   });
 
   test('ci-log/AC-8: a changed script or a planted node_modules/.bin/gh: trustedKitScript no', () => {
-    const changed = fixture('eigenaar');
+    const changed = fixture('owner');
     write(changed.root, 'scripts/kit/pr-log.mjs', '// changed\n');
     expect(runner.trustedKitScript(changed.root, changed.base)).toBe(false);
-    const planted = fixture('eigenaar');
+    const planted = fixture('owner');
     write(planted.root, 'node_modules/.bin/gh', '#!/bin/sh\n');
     expect(runner.trustedKitScript(planted.root, planted.base)).toBe(false);
   });

@@ -4,10 +4,9 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { monitorMessage, monitorMessageIn } from '../../scripts/kit/safeguards.mjs';
 import { afterEach, describe, expect, test } from 'vitest';
-import { envWith } from '../support/env-pairs.ts'; // CHANGED (english-conversion-expand/AC-44)
-import { ruleId } from '../support/rule-ids.ts';
+import { envWith } from '../support/env.ts';
 
-// Spec bewaking-zichtbaar (lesson #462). Every test sets CLAUDECODE, CLAUDE_CODE_SESSION_ID and METING_DIR itself, so the
+// Spec bewaking-zichtbaar (lesson #462). Every test sets CLAUDECODE, CLAUDE_CODE_SESSION_ID and METRICS_DIR itself, so the
 // result does not depend on the session that runs the tests.
 const REPO = path.join(import.meta.dirname, '../..');
 const NOW = Date.parse('2026-11-04T12:00:00Z');
@@ -70,9 +69,8 @@ describe('monitorMessage (bewaking-zichtbaar/AC-1)', () => {
     for (const part of [
       // CHANGED (ADR 0091): the message no longer names the test on effect.
       'Role gate and workflow hooks',
-      // CHANGED (english-conversion-expand/AC-30): the ids in the code message are resolved through ruleId
-      ruleId('R-WERK-23'),
-      `cage (${ruleId('R-TOOL-03')})`,
+      'R-WORK-23',
+      `cage (R-TOOL-03)`,
       'docs/ENVIRONMENT.md',
     ])
       expect(line).toContain(part);
@@ -86,16 +84,16 @@ describe('monitorMessage (bewaking-zichtbaar/AC-1)', () => {
 describe('monitorMessageIn (bewaking-zichtbaar/AC-2, bewaking-zichtbaar/AC-3)', () => {
   test('CLAUDECODE not 1: null without reading anything', () => {
     expect(
-      monitorMessageIn('/does/not/exist', { CLAUDECODE: undefined, METING_DIR: '/does/not/exist' }, NOW),
+      monitorMessageIn('/does/not/exist', { CLAUDECODE: undefined, METRICS_DIR: '/does/not/exist' }, NOW),
     ).toBeNull();
-    expect(monitorMessageIn('/does/not/exist', { CLAUDECODE: '0', METING_DIR: '/does/not/exist' }, NOW)).toBeNull();
+    expect(monitorMessageIn('/does/not/exist', { CLAUDECODE: '0', METRICS_DIR: '/does/not/exist' }, NOW)).toBeNull();
   });
 
   // The sandbox result depends on the machine (as root every directory is writable); these tests test only the hooks part.
   test('own metrics file 120 s old: no hooks part', () => {
     const map = temporary();
     measurement(map, 'session-1.jsonl', 120_000);
-    const env = { CLAUDECODE: '1', CLAUDE_CODE_SESSION_ID: 'session-1', METING_DIR: map };
+    const env = { CLAUDECODE: '1', CLAUDE_CODE_SESSION_ID: 'session-1', METRICS_DIR: map };
 
     expect(monitorMessageIn(REPO, env, NOW) ?? '').not.toContain('project hooks');
   });
@@ -105,7 +103,7 @@ describe('monitorMessageIn (bewaking-zichtbaar/AC-2, bewaking-zichtbaar/AC-3)', 
     measurement(map, 'session-1.jsonl', 0);
     const root = path.join(temporary(), 'repo');
     mkdirSync(root);
-    const env = { CLAUDECODE: '1', CLAUDE_CODE_SESSION_ID: 'session-1', METING_DIR: map };
+    const env = { CLAUDECODE: '1', CLAUDE_CODE_SESSION_ID: 'session-1', METRICS_DIR: map };
 
     const line = monitorMessageIn(root, env, NOW) ?? '';
     expect(line).toContain(`the Bash sandbox does not shield (${path.dirname(root)} is writable)`);
@@ -158,7 +156,7 @@ describe('monitorMessageIn (bewaking-zichtbaar/AC-2, bewaking-zichtbaar/AC-3)', 
   ])('$name: message about hooks (fails closed)', ({ make, session }) => {
     const map = temporary();
     make(map);
-    const env = { CLAUDECODE: '1', CLAUDE_CODE_SESSION_ID: session, METING_DIR: map };
+    const env = { CLAUDECODE: '1', CLAUDE_CODE_SESSION_ID: session, METRICS_DIR: map };
 
     expect(monitorMessageIn(REPO, env, NOW)).toContain(
       `project hooks from .claude/settings.json do not run (no recent metrics found in ${map})`,
@@ -170,7 +168,7 @@ describe('monitorMessageIn (bewaking-zichtbaar/AC-2, bewaking-zichtbaar/AC-3)', 
     writeFileSync(map, '');
 
     expect(
-      monitorMessageIn(REPO, { CLAUDECODE: '1', CLAUDE_CODE_SESSION_ID: undefined, METING_DIR: map }, NOW),
+      monitorMessageIn(REPO, { CLAUDECODE: '1', CLAUDE_CODE_SESSION_ID: undefined, METRICS_DIR: map }, NOW),
     ).toContain('project hooks');
   });
 
@@ -179,33 +177,34 @@ describe('monitorMessageIn (bewaking-zichtbaar/AC-2, bewaking-zichtbaar/AC-3)', 
     measurement(map, 'other.jsonl', 10_000);
 
     expect(
-      monitorMessageIn(REPO, { CLAUDECODE: '1', CLAUDE_CODE_SESSION_ID: '', METING_DIR: map }, NOW) ?? '',
+      monitorMessageIn(REPO, { CLAUDECODE: '1', CLAUDE_CODE_SESSION_ID: '', METRICS_DIR: map }, NOW) ?? '',
     ).not.toContain('project hooks');
   });
 
   // The file of events without a session is `unknown.jsonl`: test runs and calls by hand (lesson #1649).
   test('without a session id a recent file of events without a session does not hide the message about hooks, and a session file beside it does', () => {
     const map = temporary();
-    measurement(map, 'onbekend.jsonl', 0);
-    const env = { CLAUDECODE: '1', CLAUDE_CODE_SESSION_ID: undefined, METING_DIR: map };
+    measurement(map, 'unknown.jsonl', 0);
+    const env = { CLAUDECODE: '1', CLAUDE_CODE_SESSION_ID: undefined, METRICS_DIR: map };
 
     expect(monitorMessageIn(REPO, env, NOW) ?? '').toContain('project hooks');
     measurement(map, 'other.jsonl', 0);
     expect(monitorMessageIn(REPO, env, NOW) ?? '').not.toContain('project hooks');
   });
 
-  test('without METING_DIR and outside a repo: no storage directory', () => {
+  test('without METRICS_DIR and outside a repo: no storage directory', () => {
     const line =
-      monitorMessageIn(temporary(), { CLAUDECODE: '1', CLAUDE_CODE_SESSION_ID: 'x', METING_DIR: undefined }, NOW) ?? '';
+      monitorMessageIn(temporary(), { CLAUDECODE: '1', CLAUDE_CODE_SESSION_ID: 'x', METRICS_DIR: undefined }, NOW) ??
+      '';
 
     expect(line).toContain('(no storage directory)');
   });
 
-  test('without METING_DIR in a repo: <git common dir>/agent-meting, like the metrics hook', () => {
+  test('without METRICS_DIR in a repo: <git common dir>/agent-meting, like the metrics hook', () => {
     const root = path.join(temporary(), 'repo');
     mkdirSync(root);
     spawnSync('git', ['init', '-q'], { cwd: root });
-    const env = { CLAUDECODE: '1', CLAUDE_CODE_SESSION_ID: 'session-1', METING_DIR: undefined };
+    const env = { CLAUDECODE: '1', CLAUDE_CODE_SESSION_ID: 'session-1', METRICS_DIR: undefined };
 
     expect(monitorMessageIn(root, env, NOW)).toContain(
       `no recent metrics found in ${path.join(root, '.git', 'agent-meting')})`,
@@ -216,7 +215,7 @@ describe('monitorMessageIn (bewaking-zichtbaar/AC-2, bewaking-zichtbaar/AC-3)', 
 
   test('access on the parent fails: no sandbox part', () => {
     const map = temporary();
-    const env = { CLAUDECODE: '1', CLAUDE_CODE_SESSION_ID: 'session-1', METING_DIR: map };
+    const env = { CLAUDECODE: '1', CLAUDE_CODE_SESSION_ID: 'session-1', METRICS_DIR: map };
 
     const line = monitorMessageIn(path.join(map, 'does-not-exist', 'repo'), env, NOW) ?? '';
     expect(line).toContain('project hooks');
@@ -229,12 +228,12 @@ describe('facts.mjs (bewaking-zichtbaar/AC-4)', () => {
     return spawnSync('node', ['scripts/kit/facts.mjs', ...args], {
       cwd: REPO,
       encoding: 'utf8',
-      env: envWith(process.env, { METING_DIR: undefined, CLAUDE_CODE_SESSION_ID: 'test-bewaking', ...env }), // CHANGED (english-conversion-expand/AC-44)
+      env: envWith(process.env, { METRICS_DIR: undefined, CLAUDE_CODE_SESSION_ID: 'test-bewaking', ...env }),
     });
   }
 
-  test('CLAUDECODE=1 and empty METING_DIR: message on stderr, valid JSON, exit code 0', () => {
-    const out = facts(['adr', '--json'], { CLAUDECODE: '1', METING_DIR: temporary() });
+  test('CLAUDECODE=1 and empty METRICS_DIR: message on stderr, valid JSON, exit code 0', () => {
+    const out = facts(['adr', '--json'], { CLAUDECODE: '1', METRICS_DIR: temporary() });
 
     expect(out.status).toBe(0);
     expect(out.stderr).toMatch(/^⚠ safeguards inactive in this session:/m);
@@ -243,14 +242,14 @@ describe('facts.mjs (bewaking-zichtbaar/AC-4)', () => {
   });
 
   test('message also with hoofdstuk, before the text', () => {
-    const out = facts(['hoofdstuk', '1'], { CLAUDECODE: '1', METING_DIR: temporary() });
+    const out = facts(['chapter', '1'], { CLAUDECODE: '1', METRICS_DIR: temporary() });
 
     expect(out.status).toBe(0);
     expect(out.stderr).toContain('⚠ safeguards inactive in this session:');
   });
 
   test('without CLAUDECODE: no message', () => {
-    const out = facts(['adr', '--json'], { CLAUDECODE: undefined, METING_DIR: temporary() });
+    const out = facts(['adr', '--json'], { CLAUDECODE: undefined, METRICS_DIR: temporary() });
 
     expect(out.status).toBe(0);
     expect(out.stderr).not.toContain('safeguards');
@@ -271,7 +270,7 @@ describe('facts.mjs error branch (bewaking-zichtbaar/AC-4)', () => {
     const root = temporary();
     const kit = path.join(root, 'scripts/kit');
     mkdirSync(kit, { recursive: true });
-    for (const name of ['facts.mjs', 'toolchain.mjs', 'word-table.mjs'])
+    for (const name of ['facts.mjs', 'toolchain.mjs', 'flags.mjs', 'facts-text.mjs'])
       writeFileSync(path.join(kit, name), readFileSync(path.join(REPO, 'scripts/kit', name)));
     writeFileSync(path.join(root, 'mise.toml'), readFileSync(path.join(REPO, 'mise.toml')));
 

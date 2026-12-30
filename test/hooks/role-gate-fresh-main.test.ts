@@ -3,7 +3,7 @@ import { describe, expect, test } from 'vitest';
 import { decide, loadConfig } from '../../rails/hooks/lib/role-gate.mjs';
 
 // New work always starts from a fresh main: a command that creates a local branch is allowed only in the form
-// `git fetch origin [main] && git switch -c <naam> origin/main` (or the checkout, branch and worktree variant). The
+// `git fetch origin [main] && git switch -c <name> origin/main` (or the checkout, branch and worktree variant). The
 // role gate uses no network; the `&&` makes sure a failed fetch creates no branch.
 const ROOT = '/repo';
 const config = loadConfig(readFileSync('.claude/gates.json', 'utf8'));

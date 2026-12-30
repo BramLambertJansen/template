@@ -165,7 +165,7 @@ The link opens GitHub's form for a new release with the tag and the commit fille
 runs the command again, which reads the tag back. The first time this happens **before** the ruleset for tags is switched on, so a wrong tag can still be deleted. Fallback, owner only, in
 `docs/operations/kit-release.md`:
 
-<!-- terminal: eigenaar -->
+<!-- terminal: owner -->
 ```sh
 git clone https://github.com/BramLambertJansen/app-starter.git app-starter-tag
 git -C app-starter-tag tag <tag> <sha>

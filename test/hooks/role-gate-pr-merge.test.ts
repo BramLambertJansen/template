@@ -8,7 +8,7 @@ import { MERGE_FILES, trustedMerge } from '../../rails/hooks/lib/runner-authorit
 import { gitFixtureEnv } from '../support/git-env.ts';
 
 // ADR 0069 point 4, agent-samenvoegen/AC-9: only the main session, only `pnpm pr:merge <nr>`, and without a prompt
-// only with mode `niet-kritiek` in the anchor and unchanged scripts, rails and host files. Other merge routes stay
+// only with mode `non-critical` in the anchor and unchanged scripts, rails and host files. Other merge routes stay
 // closed.
 const config = loadConfig(readFileSync('.claude/gates.json', 'utf8'));
 
@@ -127,7 +127,7 @@ describe('agent-samenvoegen/AC-9 role gate on pnpm pr:merge', () => {
   test('settings.json: deny for gh pr merge, ask and sandbox exception for pnpm pr:merge, not in allow', () => {
     const text = readFileSync('.claude/settings.json', 'utf8');
     const settings = { permissions: lists(text, 'permissions'), sandbox: lists(text, 'sandbox') };
-    // GEWIJZIGD (agent-samenvoegen/AC-9): the deny names the merge endpoint instead of the bare word (agent-recepten/AC-9).
+    // CHANGED (agent-samenvoegen/AC-9, AC text holds): the deny names the merge endpoint instead of the bare word (agent-recepten/AC-9).
     expect(settings.permissions['deny']).toEqual(
       expect.arrayContaining([
         'Bash(gh pr merge*)',
@@ -159,7 +159,7 @@ function write(root: string, file: string, text: string) {
   writeFileSync(path.join(root, file), text);
 }
 
-function fixture(mode = 'niet-kritiek') {
+function fixture(mode = 'non-critical') {
   const root = mkdtempSync(path.join(tmpdir(), 'pr-merge-'));
   ROOTS.push(root);
   git(root, ['init', '-q', '-b', 'main']);
@@ -184,7 +184,7 @@ describe('agent-samenvoegen/AC-9 trustedMerge', () => {
     );
   });
 
-  test('unchanged and mode niet-kritiek: trusted; changing app code is allowed', () => {
+  test('unchanged and mode non-critical: trusted; changing app code is allowed', () => {
     const { root, base } = fixture();
     write(root, 'src/web/x.ts', 'export const a = 1;\n');
     git(root, ['commit', '-qam', 'feat: app']);
@@ -197,8 +197,8 @@ describe('agent-samenvoegen/AC-9 trustedMerge', () => {
     expect(trustedMerge(root, base)).toBe(false);
   });
 
-  test('mode eigenaar or without a base: not trusted', () => {
-    const { root, base } = fixture('eigenaar');
+  test('mode owner or without a base: not trusted', () => {
+    const { root, base } = fixture('owner');
     expect(trustedMerge(root, base)).toBe(false);
     expect(trustedMerge(root, null)).toBe(false);
   });

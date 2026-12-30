@@ -17,7 +17,7 @@ function frontmatter(file: string): Record<string, string> {
   );
 }
 
-// GEWIJZIGD (framework-refactor-review step 1): the builder runs on Sonnet instead of the main session's model, and
+// CHANGED (framework-refactor-review step 1): the builder runs on Sonnet instead of the main session's model, and
 // every role has a fixed effort, so a spawn costs the same whichever model the main session runs on.
 // CHANGED (framework-refactor ticket 14, owner decision 22 December 2026): the developer runs at low effort by default;
 // ultra work gets medium per call (R-WORK-04).
@@ -37,7 +37,7 @@ describe('subagents', () => {
     );
   });
 
-  // GEWIJZIGD (english-conversion-rulebook/AC-14): the agent instructions are English; step 1 starts with the facts.
+  // CHANGED (english-conversion-rulebook/AC-14, AC text holds): the agent instructions are English; step 1 starts with the facts.
   test.each(Object.entries(ROLES))(
     'english-conversion-rulebook/AC-14 %s: name, model %s, maxTurns and "start with the facts"',
     (role, model) => {
@@ -52,9 +52,9 @@ describe('subagents', () => {
     expect(frontmatter(`.claude/agents/${role}.md`)['effort']).toBe(effort);
   });
 
-  test('reviewer: read only (Read, Grep, Glob, Bash) and the report under "## Bevindingen" (SubagentStop hook)', () => {
+  test('reviewer: read only (Read, Grep, Glob, Bash) and the report under "## Findings" (SubagentStop hook)', () => {
     expect(frontmatter('.claude/agents/reviewer.md')['tools']).toBe('Read, Grep, Glob, Bash');
-    expect(readFileSync('.claude/agents/reviewer.md', 'utf8')).toContain('## Bevindingen');
+    expect(readFileSync('.claude/agents/reviewer.md', 'utf8')).toContain('## Findings');
   });
 });
 

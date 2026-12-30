@@ -16,7 +16,7 @@ afterEach(() => {
   for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true });
 });
 
-const gates = (): Record<string, unknown> => ({ ...fresh(), goedkeurders: [OWNER] });
+const gates = (): Record<string, unknown> => ({ ...fresh(), approvers: [OWNER] });
 
 function fixture(app?: string | object): string {
   const dir = newDir('app-padtabel-codeowners-', dirs);
@@ -30,8 +30,8 @@ const cli = (dir: string, ...args: string[]) => run(dir, [process.execPath, 'scr
 const read = (dir: string) => readFileSync(path.join(dir, '.github/CODEOWNERS'), 'utf8');
 
 /** What the CODEOWNERS must be: the gates.json with the app rows after the template rows (independent of `combined`). */
-function expected(app: { paden: object }): string {
-  const together = { ...gates(), paden: { ...object(gates()['paden']), ...app.paden } };
+function expected(app: { paths: object }): string {
+  const together = { ...gates(), paths: { ...object(gates()['paths']), ...app.paths } };
   return codeownersText(together, OWNER);
 }
 
@@ -84,7 +84,7 @@ describe('app-padtabel/AC-11 codeowners.mjs --write with an app file', () => {
   });
 
   test('app-padtabel/AC-11: an app file with a forbidden agent does not loosen the CODEOWNERS', () => {
-    const app = { paden: { 'payments/**': { besluit: 'agent' } } };
+    const app = { paths: { 'payments/**': { decision: 'agent' } } };
     const dir = fixture(app);
 
     cli(dir, '--write');
@@ -101,7 +101,7 @@ describe('app-padtabel/AC-11 codeowners.mjs --write with an app file', () => {
     ).toBe(true);
   });
 
-  test('app-padtabel/AC-11: an app file without paden makes the CLI fail (no silent ignoring)', () => {
+  test('app-padtabel/AC-11: an app file without paths makes the CLI fail (no silent ignoring)', () => {
     const dir = fixture('{}');
 
     expect(cli(dir, '--write').status).not.toBe(0);

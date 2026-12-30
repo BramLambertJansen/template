@@ -121,12 +121,11 @@ describe('starter overlays do not drift from the template', () => {
     expect(overlay).not.toContain('TEST_FUNCTION');
   });
 
-  test('the kooi overlay imports nothing outside node: and takes English flags only', () => {
+  test('the cage overlay loads nothing from rails/, which the starter does not have', () => {
     const overlay = body(readFileSync(path.join(REPO, 'starter/scripts/kit/cage.mjs'), 'utf8'));
 
-    expect(overlay).not.toContain('bilingual');
-    expect(overlay).not.toContain('dutchFlags');
-    expect(overlay).toContain('const argv = raw;');
+    expect(overlay).not.toContain('rails/');
+    expect(overlay).toContain("import { knownFlags } from './flags.mjs';");
   });
 
   test('the shell overlays keep the shebang first and the executable bit', () => {
@@ -160,29 +159,19 @@ describe('starter overlays do not drift from the template', () => {
       expect(() => deriveEslintOverlay(source)).toThrow(/eslint\.config\.js/);
     });
 
-    test.each([
-      [
-        'the lazy import',
-        "const { dutchFlags, refuseBothNames } = await import('../../rails/hooks/lib/bilingual.mjs');",
-      ],
-      ['the refuseBothNames call', "refuseBothNames('cage.mjs', raw, ['sandboxCageFlags']);"],
-      ['the dutchFlags call', "const argv = dutchFlags('cage.mjs', raw, ['sandboxCageFlags']);"],
-      ['the CLI doc comment', 'dutchFlags reads the English names from the shared word'],
-      ['the flag comment', 'so it also refuses'],
-    ])('kooi: without %s', (_name, anchor) => {
-      expect(cage).toContain(anchor);
-      expect(() => deriveKooiOverlay(cage.replace(anchor, 'x'))).toThrow(/scripts\/kit\/cage\.mjs/);
-    });
+    test.each([['the way to install bubblewrap', 'scripts/cloud-setup.sh in the cloud), see docs/ENVIRONMENT.md']])(
+      'kooi: without %s',
+      (_name, anchor) => {
+        expect(cage).toContain(anchor);
+        expect(() => deriveKooiOverlay(cage.replace(anchor, 'x'))).toThrow(/scripts\/kit\/cage\.mjs/);
+      },
+    );
 
     const spec = readFileSync(path.join(REPO, 'scripts/kit/templates/spec.md.tmpl'), 'utf8');
     const dbGenerate = readFileSync(path.join(REPO, 'scripts/db-generate.sh'), 'utf8');
     const checkSnapshot = readFileSync(path.join(REPO, 'scripts/check-snapshot.sh'), 'utf8');
 
     const derivations: [string, { source: string; anchor: string; derive: (text: string) => string }][] = [
-      [
-        'the golden-path heading',
-        { source: spec, anchor: 'Padparameters en foutvolgorde', derive: deriveSpecSkeletonOverlay },
-      ],
       [
         'the ratchet sentence',
         {
@@ -234,7 +223,7 @@ describe('starter overlays do not drift from the template', () => {
   });
 });
 
-// Spec build-skills, "What an app gets for `adopt-design`": the measuring script without the Dutch flag table.
+// Spec build-skills, "What an app gets for `adopt-design`": the measuring script without its spec path.
 describe('the overlay of the measuring script', () => {
   const SOURCE = 'scripts/kit/measure-design.mjs';
   const source = readFileSync(path.join(REPO, SOURCE), 'utf8');
@@ -256,28 +245,25 @@ describe('the overlay of the measuring script', () => {
     return dir;
   }
 
-  test('build-skills: the measuring-script overlay has no Dutch flag table and no spec path', () => {
+  test('build-skills: the measuring-script overlay has nothing from rails/ and no spec path', () => {
     const wanted: string = `starter/${SOURCE}`;
     const derived = derivedOverlays(REPO).find(({ overlay }) => overlay === wanted);
 
     expect(derived, `an overlay starter/${SOURCE} is derived`).toBeDefined();
     const text = derived?.text ?? '';
-    for (const cut of ['toDutchFlags', 'bilingual', 'dutchFlags', 'docs/template/']) {
-      expect(source).toContain(cut);
-      expect(text).not.toContain(cut);
-    }
+    expect(source).toContain('docs/template/');
+    expect(text).not.toContain('docs/template/');
+    expect(text).not.toContain('rails/');
     // What stays: the script still reads its own two flags.
-    expect(text).toContain("options: { [NAME_KEY]: { type: 'string' }, [OUT_KEY]: { type: 'string' }");
+    expect(text).toContain("options: { name: { type: 'string' }, out: { type: 'string' }");
   });
 
-  test.each([
-    ['the import of the flag table', "from '../../rails/hooks/lib/bilingual.mjs';"],
-    ['the function toDutchFlags', 'function toDutchFlags(argv) {'],
-    ['its call in parseArgs', 'const translated = toDutchFlags(argv);'],
-    ['the spec path', 'docs/template/specs/ontwerp-overnemen.md'],
-  ])('build-skills: the derivation fails loudly without %s', (_name, anchor) => {
-    expect(source).toContain(anchor);
-    expect(() => derivedOverlays(repoWith(source))).not.toThrow();
-    expect(() => derivedOverlays(repoWith(source.replace(anchor, 'x')))).toThrow(/scripts\/kit\/measure-design\.mjs/);
-  });
+  test.each([['the spec path', 'docs/template/specs/ontwerp-overnemen.md']])(
+    'build-skills: the derivation fails loudly without %s',
+    (_name, anchor) => {
+      expect(source).toContain(anchor);
+      expect(() => derivedOverlays(repoWith(source))).not.toThrow();
+      expect(() => derivedOverlays(repoWith(source.replace(anchor, 'x')))).toThrow(/scripts\/kit\/measure-design\.mjs/);
+    },
+  );
 });

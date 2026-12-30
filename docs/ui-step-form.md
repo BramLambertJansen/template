@@ -37,7 +37,7 @@ up to the caller; the example shows a success notice with focus and a button "Ne
 takes an optional `send` (by default immediately successful) as a placeholder for the server request; a test passes it
 a deferred promise to see the guard during "Bezig…".
 
-Fictitious example input: "Anna de Vries", "anna@example.test", "Dorpsstraat 1", "1234 AB", "Voorbeeldstad".
+Fictitious example input: "Anna Vaughan", "anna@example.test", "1 High Street", "1234 AB", "Exampletown".
 
 ## Acceptance criteria and tests
 

@@ -78,7 +78,7 @@ If the link does not put the tag on the SHA: in a checkout of the kit on that co
 
 If the link does not put the tag on the SHA, the owner tags with git:
 
-<!-- terminal: eigenaar -->
+<!-- terminal: owner -->
 ```sh
 git clone https://github.com/BramLambertJansen/app-starter.git app-starter-tag
 git -C app-starter-tag tag <tag> <sha>

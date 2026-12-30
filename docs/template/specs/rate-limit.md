@@ -1,5 +1,5 @@
 ---
-status: approved # door de agent onder mandaat van de eigenaar (2026-10-11), open vragen volgens de aanbeveling; bevestigd door de eigenaar (2026-11-23)
+status: approved # by the agent under a mandate of the owner (2026-10-11), open questions according to the recommendation; confirmed by the owner (2026-11-23)
 namespace: rate-limit
 ---
 

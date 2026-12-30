@@ -5,7 +5,7 @@ import path from 'node:path';
 import { describe, expect, test } from 'vitest';
 
 // Spec signal-answers AC-13: the real hook `node rails/hooks/workflow.mjs subagent-stop` on a temporary git repository
-// with a package of its head in `.reviewpakket/` and METING_DIR set to a temporary folder (as workflow-script.test.ts).
+// with a package of its head in `.reviewpakket/` and METRICS_DIR set to a temporary folder (as workflow-script.test.ts).
 const root = process.cwd();
 const BLOCK_REASON = 'answer every non-zero line of ## Signals';
 
@@ -46,7 +46,7 @@ function stop(report: string) {
     cwd: root,
     input: JSON.stringify(payload),
     encoding: 'utf8',
-    env: { ...process.env, CLAUDE_PROJECT_DIR: dir, METING_DIR: metrics },
+    env: { ...process.env, CLAUDE_PROJECT_DIR: dir, METRICS_DIR: metrics },
   });
   const lines = readdirSync(metrics)
     .filter((name) => name.endsWith('.jsonl'))
@@ -61,7 +61,7 @@ const isSignals = (line: unknown): boolean =>
 
 describe('signal-answers/AC-13: the real subagent-stop hook', () => {
   test('signal-answers/AC-13: a report that leaves a non-zero line unanswered is blocked with the AC-5 reason', () => {
-    const result = stop('## Bevindingen\n\nNo blocking findings.\n');
+    const result = stop('## Findings\n\nNo blocking findings.\n');
 
     expect(result.status).toBe(0);
     const decision: unknown = JSON.parse(result.stdout);
@@ -71,14 +71,14 @@ describe('signal-answers/AC-13: the real subagent-stop hook', () => {
   });
 
   test('signal-answers/AC-13: one Signals metrics line with p 1 is written to the session file', () => {
-    const signals = stop('## Bevindingen\n\nNo blocking findings.\n').lines.filter(isSignals);
+    const signals = stop('## Findings\n\nNo blocking findings.\n').lines.filter(isSignals);
 
     expect(signals).toHaveLength(1);
     expect(signals[0]).toMatchObject({ e: 'Signals', n: 1, ans: 0, o: 0, p: 1 });
   });
 
   test('signal-answers/AC-13: a report that answers every line is not blocked on signals', () => {
-    const result = stop('## Bevindingen\n\nNo blocking findings.\n\ntests changed: Circumvention: none\n');
+    const result = stop('## Findings\n\nNo blocking findings.\n\ntests changed: Circumvention: none\n');
 
     expect(result.status).toBe(0);
     expect(result.stdout).not.toContain(BLOCK_REASON);

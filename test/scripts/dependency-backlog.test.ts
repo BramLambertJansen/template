@@ -67,7 +67,9 @@ describe('dependency-achterstand: Renovate errors', () => {
         issue(11, 'Action Required: fake', { login: 'someone' }),
       ],
     );
-    expect(out.findings).toStrictEqual(['Renovate meldt een fout: Action Required: Fix Renovate Configuration (#10)']);
+    expect(out.findings).toStrictEqual([
+      'Renovate reports an error: Action Required: Fix Renovate Configuration (#10)',
+    ]);
     expect(report(out).code).toBe(1);
   });
 
@@ -240,7 +242,7 @@ describe('dependency-achterstand: red CI on an update PR', () => {
       expect(await runCheck({ env: ENV, fetch, now: NOW })).toStrictEqual({
         code: 1,
         text: [
-          '#1 update 1: CI rood (test)',
+          '#1 update 1: CI red (test)',
           'Backlog in dependency updates: 1 finding(s). Merge, repair or close the PR with a reason.',
         ].join('\n'),
       });
@@ -261,7 +263,7 @@ describe('dependency-achterstand: red CI on an update PR', () => {
     expect(out.code).toBe(1);
     expect(out.text.split('\n').slice(0, 2)).toStrictEqual([
       '#1 update 1: 15 days open, limit 14 (non-major)',
-      '#1 update 1: CI rood (gate:fast)',
+      '#1 update 1: CI red (gate:fast)',
     ]);
   });
 
@@ -293,7 +295,7 @@ describe('dependency-achterstand: red CI on an update PR', () => {
       '/check-runs?': checkRuns(run('test', 'failure')),
     });
     const out = await runCheck({ env: ENV, fetch, now: NOW });
-    expect(out.text.split('\n')[0]).toBe('#1 update 1: CI rood (test)');
+    expect(out.text.split('\n')[0]).toBe('#1 update 1: CI red (test)');
     expect(log.filter((r) => r.url.includes('/check-runs?')).map((r) => r.url)).toStrictEqual([
       `https://api.github.com/repos/${REPO}/commits/sha1/check-runs?per_page=100&page=1`,
     ]);
@@ -307,7 +309,7 @@ describe('dependency-achterstand: red CI on an update PR', () => {
       now: NOW,
       checks: { 6: [{ name: 'osv', conclusion: 'failure' }] },
     });
-    expect(out.findings).toStrictEqual(['#6 update 6: 61 days open, limit 60 (major)', '#6 update 6: CI rood (osv)']);
+    expect(out.findings).toStrictEqual(['#6 update 6: 61 days open, limit 60 (major)', '#6 update 6: CI red (osv)']);
   });
 
   test.each([

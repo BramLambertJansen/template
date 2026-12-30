@@ -28,14 +28,14 @@ describe('violations in the fixtures', async () => {
   const byFrom = (from: string) => violations.filter((violation) => violation.from === from);
 
   test.each([
-    ['scripts/kit/deep.mjs', 'typescript', 'npm-pakket'],
-    ['rails/hooks/lib/dynamic.mjs', 'vitest', 'npm-pakket'],
-    ['rails/hooks/lib/required.mjs', 'typescript', 'npm-pakket'],
+    ['scripts/kit/deep.mjs', 'typescript', 'npm-package'],
+    ['rails/hooks/lib/dynamic.mjs', 'vitest', 'npm-package'],
+    ['rails/hooks/lib/required.mjs', 'typescript', 'npm-package'],
     ['rails/hooks/lib/required.mjs', 'module', 'node:module'],
     ['rails/hooks/lib/bare.mjs', 'module', 'node:module'],
-    ['scripts/kit/unknown.mjs', 'bestaat-niet-pakket', 'npm-pakket'],
-    ['rails/hooks/hook.mjs', '../../scripts/kit/unknown.mjs', 'buiten-hookmap'],
-    ['.claude/hooks/stub.mjs', '../../rails/hooks/lib/required.mjs', 'buiten-hookmap'],
+    ['scripts/kit/unknown.mjs', 'package-that-does-not-exist', 'npm-package'],
+    ['rails/hooks/hook.mjs', '../../scripts/kit/unknown.mjs', 'outside-hook-directory'],
+    ['.claude/hooks/stub.mjs', '../../rails/hooks/lib/required.mjs', 'outside-hook-directory'],
   ])('%s → %s (%s)', (from, to, reason) => {
     expect(byFrom(from)).toContainEqual({ from, to, reason });
   });

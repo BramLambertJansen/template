@@ -24,8 +24,8 @@ const FIELD_EXAMPLES: AbsenceExamples = {
 };
 
 describe('docs of the cloud environment (spec cloud-zelfinstallatie)', () => {
-  test('cloud-zelfinstallatie/AC-7: Opzetten names scripts/cloud-environment.sh and one environment for all repos', () => {
-    const setUp = section(environment, 'Opzetten');
+  test('cloud-zelfinstallatie/AC-7: Setup names scripts/cloud-environment.sh and one environment for all repos', () => {
+    const setUp = section(environment, 'Setup');
 
     expect(setUp).toContain('scripts/cloud-environment.sh');
     // CHANGED (english-conversion-docs/AC-23): ENVIRONMENT.md is English; the opening sentence reads in English
@@ -54,8 +54,8 @@ describe('docs of the cloud environment (spec cloud-zelfinstallatie)', () => {
     );
   });
 
-  test('cloud-zelfinstallatie/AC-7: Problemen names exit 127 with the cause: the script starts in the directory above the clone', () => {
-    const problems = section(environment, 'Problemen');
+  test('cloud-zelfinstallatie/AC-7: Problems names exit 127 with the cause: the script starts in the directory above the clone', () => {
+    const problems = section(environment, 'Problems');
 
     expect(problems).toContain('exit 127');
     expect(problems).toContain('No such file or directory');

@@ -28,7 +28,7 @@ const BOOTSTRAP = '`scripts/bootstrap.sh`';
 // new session does not help (the startup hook installs no pin that differs from main); `mise exec --` picks the pin
 // of the branch, like the pre-push in lefthook.yml.
 const CLOUD_CAUSE =
-  '→ in the cloud probably an environment cache from before a pin bump: start a new session (the startup hook repairs it), or the owner changes the field "Setup script"; if this branch itself brings the higher pin (pin bump), a new session does not help: run `mise exec -- <commando>` (the pre-push does that itself), see docs/ENVIRONMENT.md';
+  '→ in the cloud probably an environment cache from before a pin bump: start a new session (the startup hook repairs it), or the owner changes the field "Setup script"; if this branch itself brings the higher pin (pin bump), a new session does not help: run `mise exec -- <command>` (the pre-push does that itself), see docs/ENVIRONMENT.md';
 const WORKTREE_INSTALL = '`node scripts/kit/worktree-install.mjs`';
 
 /**

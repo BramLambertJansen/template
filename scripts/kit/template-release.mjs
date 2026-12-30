@@ -1,6 +1,6 @@
 // template:release (spec template-release, ADR 0094): joins the changelog fragments in docs/template-changelog.d/ into
 // a release section directly under the [Unreleased] block of docs/template-changelog.md, sets TEMPLATE_VERSION to the new
-// version and removes the processed fragments. Only in the template (`onderhoud` in .claude/gates.json). The script
+// version and removes the processed fragments. Only in the template (`maintenance` in .claude/gates.json). The script
 // does not commit, push or tag: the main session makes the release PR, the owner tags the squash commit as `template-vx.y.z`.
 // Usage: `pnpm template:release <x.y.z> [--date YYYY-MM-DD]`. On an error: exit 1 and no file changed.
 //
@@ -9,62 +9,29 @@
 // is called.
 import { existsSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { alternation, canonical, conceptOf, dutchFlags, readWords } from '../../rails/hooks/lib/bilingual.mjs';
-import { dutchGates, maintenanceOf } from '../../rails/hooks/lib/path-table.mjs';
+import { fieldOf } from './field.mjs';
+import { knownFlags } from './flags.mjs';
+import { gatesFrom, maintenanceOf } from '../../rails/hooks/lib/path-table.mjs';
 
 export const CHANGELOG = 'docs/template-changelog.md';
 export const FRAGMENT_MAP = 'docs/template-changelog.d';
 export const VERSION_FILE = 'src/core/shared/template-version.ts';
 export const UPDATE_HEADING = '### When updating';
-// The readers accept the update heading, the front-matter key and the kind in Dutch or English from the shared word table
-// (spec english-conversion-expand, deel J); the release keeps writing the Dutch forms until phase 6 (AC-27).
-const UPDATE_HEADINGS = new Set(readWords('updateHeading').map((word) => `### ${word}`));
-/** Whether the line is the heading `### Bij een update`, in Dutch or English. @param {string} line */
-const isUpdateHeading = (line) => UPDATE_HEADINGS.has(line);
-/** The Dutch and the English form of a pair, Dutch first (D23). @param {string} name @param {string} prefix */
-const bothForms = (name, prefix) =>
-  conceptOf(name)
-    .pairs.flat()
-    .map((word) => `${prefix}${word}`);
-/**
- * The D23 notice when the lines have the update heading in both languages, otherwise null.
- * @param {readonly string[]} lines
- */
-function bothUpdateHeadings(lines) {
-  const forms = bothForms('updateHeading', '### ').filter((heading) => lines.includes(heading));
-  return forms.length > 1 ? `heading "${forms.join('" and "')}" both present` : null;
-}
-/**
- * The D23 notice when the front matter has both the key `soort:` and `kind:`, otherwise null.
- * @param {string} text
- */
-function bothKeys(text) {
-  if (!text.startsWith('---\n')) return null;
-  const end = text.indexOf('\n---', 3);
-  const preparation = (end === -1 ? '' : text.slice(4, end)).split('\n');
-  const forms = bothForms('fragmentKey', '').filter((key) => preparation.some((r) => r.startsWith(key)));
-  return forms.length > 1 ? `key "${forms.join('" and "')}" both present` : null;
-}
 const GATES = '.claude/gates.json';
 const README = 'README.md';
 export const FRAGMENT_NAME = /^[a-z0-9][a-z0-9-]*\.md$/;
 const RELEASE_HEADING = /^## \[(\d+\.\d+\.\d+)\] - (\d{4}-\d{2}-\d{2})$/;
 const SEMVER = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/;
 const VERSION_LINE = /(export const TEMPLATE_VERSION = ')([^']*)(')/;
-const PREPARATION = new RegExp(`^---\\n${alternation('fragmentKey')}[ \\t]*([^\\n]*)\\n---(?:\\n|$)`);
+const PREPARATION = new RegExp(`^---\\nkind:[ \\t]*([^\\n]*)\\n---(?:\\n|$)`);
 /** The kinds of a fragment with their subheading in a release, in the fixed order. */
 const KINDS = new Map([
-  ['toegevoegd', '### Added'],
-  ['gewijzigd', '### Changed'],
-  ['opgelost', '### Fixed'],
-  ['verwijderd', '### Removed'],
-  ['documentatie', '### Documentation'],
+  ['added', '### Added'],
+  ['changed', '### Changed'],
+  ['fixed', '### Fixed'],
+  ['removed', '### Removed'],
+  ['documentation', '### Documentation'],
 ]);
-/** The kinds as a fragment writes them in English, in the fixed order (the readers accept both languages). */
-const ENGLISH_KINDS = [...KINDS.keys()].map(
-  (kind) => conceptOf('fragmentKind').pairs.find(([nl]) => nl === kind)?.[1] ?? kind,
-);
-
 /** @typedef {{ version: string, date: string, notes: string[] }} Release */
 /** @typedef {{ kind: string, items: string[], notes: string[] }} Fragment `items` and `notes`: the lines of each list item. */
 /** @typedef {{ name: string, fragment: Fragment }} NamedFragment */
@@ -85,11 +52,11 @@ function listItems(lines) {
 }
 
 /**
- * The list items under `### Bij een update` in the lines of one release.
+ * The list items under `### When updating` in the lines of one release.
  * @param {readonly string[]} section
  */
 function notesOf(section) {
-  const begin = section.findIndex(isUpdateHeading);
+  const begin = section.indexOf(UPDATE_HEADING);
   if (begin === -1) return [];
   const rest = section.slice(begin + 1);
   const end = rest.findIndex((line) => line.startsWith('#'));
@@ -113,8 +80,6 @@ export function releasesFrom(changelog) {
     if (version === undefined || date === undefined)
       throw new Error(`release heading without the form "## [x.y.z] - YYYY-MM-DD": ${line}`);
     const section = lines.slice(index + 1, releases[number + 1]?.index);
-    const both = bothUpdateHeadings(section);
-    if (both !== null) throw new Error(`release ${version}: ${both}`);
     return { version, date, notes: notesOf(section) };
   });
 }
@@ -157,8 +122,8 @@ export function compareVersions(a, b) {
 }
 
 /**
- * The template itself has `maintenance.repository` (or `maintenance.repository`) in `.claude/gates.json`; an app does not. Throws when
- * the file cannot be read or is no JSON, when a key is in it under both names (D8), or when `onderhoud` has an invalid
+ * The template itself has `maintenance.repository` in `.claude/gates.json`; an app does not. Throws when
+ * the file cannot be read or is no JSON, when a key in it is unknown, or when `maintenance` has an invalid
  * shape (the notice of `maintenanceOf`).
  * @param {string} root
  * @returns {boolean}
@@ -173,16 +138,11 @@ export function isTemplate(root) {
       cause: error,
     });
   }
-  const dutch = dutchGates(raw);
-  const maintenance =
-    typeof dutch === 'object' && dutch !== null
-      ? Object.entries(dutch).find(([name]) => name === 'onderhoud')?.[1]
-      : undefined;
-  return maintenanceOf(maintenance) !== undefined;
+  return maintenanceOf(fieldOf(gatesFrom(raw), 'maintenance')) !== undefined;
 }
 
 /**
- * The template: gates.json with `onderhoud`; without gates.json no template (an app or a bare directory), unreadable or invalid
+ * The template: gates.json with `maintenance`; without gates.json no template (an app or a bare directory), unreadable or invalid
  * throws (`isTemplate`). For channels that report something only in the template.
  * @param {string} root
  */
@@ -216,17 +176,17 @@ function fragmentNames(root) {
 }
 
 /**
- * Splits the lines after the front matter into the part before and the part under `### Bij een update`.
+ * Splits the lines after the front matter into the part before and the part under `### When updating`.
  * @param {string} text
  * @returns {{ kind: string, before: string[], under: string[] | null, updateHeading: string }}
  */
 function splits(text) {
   const preparation = PREPARATION.exec(text);
   const lines = (preparation === null ? text : text.slice(preparation[0].length)).split('\n');
-  const heading = lines.findIndex(isUpdateHeading);
+  const heading = lines.indexOf(UPDATE_HEADING);
   const kind = preparation?.[1]?.trim() ?? '';
   return {
-    kind: canonical('fragmentKind', kind) ?? kind,
+    kind,
     updateHeading: lines[heading] ?? UPDATE_HEADING,
     before: heading === -1 ? lines : lines.slice(0, heading),
     under: heading === -1 ? null : lines.slice(heading + 1),
@@ -271,11 +231,9 @@ function looseLine(lines) {
 export function fragmentError(name, text) {
   if (!FRAGMENT_NAME.test(name))
     return `the name does not match ${FRAGMENT_NAME.source}: the branch name in lower case, every other character a "-"`;
-  const both = bothKeys(text) ?? bothUpdateHeadings(text.split('\n'));
-  if (both !== null) return both;
   const { kind, before, under, updateHeading } = splits(text);
   if (!KINDS.has(kind))
-    return `the front matter has no valid kind (${kind === '' ? 'missing' : `"${kind}"`}); choose from ${ENGLISH_KINDS.join(', ')}`;
+    return `the front matter has no valid kind (${kind === '' ? 'missing' : `"${kind}"`}); choose from ${[...KINDS.keys()].join(', ')}`;
   const heading = [...before, ...(under ?? [])].find((line) => /^#{1,6}(\s|$)/.test(line));
   if (heading !== undefined)
     return `the heading "${heading.trim()}" is not allowed; the only allowed heading is "${UPDATE_HEADING}", once`;
@@ -328,7 +286,7 @@ function args(argv) {
       `the version "${version ?? ''}" is no semver x.y.z; usage: pnpm template:release <x.y.z> [--date YYYY-MM-DD]`,
     );
   if (option === undefined) return { version, date: today() };
-  if (option !== '--datum' || rest.length > 0)
+  if (option !== '--date' || rest.length > 0)
     throw new Error(`unknown argument "${rest[0] ?? option}"; the only option is --date`);
   if (value === undefined || !/^\d{4}-\d{2}-\d{2}$/.test(value) || Number.isNaN(Date.parse(value)))
     throw new Error(`the date "${value ?? ''}" does not have the form YYYY-MM-DD`);
@@ -359,7 +317,7 @@ function readFragments(root) {
 }
 
 /**
- * The version rule of OV-1: higher than the current version, and no patch for a release with a "Bij een update" note.
+ * The version rule of OV-1: higher than the current version, and no patch for a release with a "When updating" note.
  * @param {string} version
  * @param {string} current
  * @param {readonly NamedFragment[]} fragments
@@ -383,8 +341,8 @@ function checkVersion(version, current, fragments) {
  * @returns {string} the line for the output
  */
 export function bringOut(root, argv) {
-  const { version, date } = args(dutchFlags('template-release.mjs', argv, ['templateReleaseFlags']));
-  if (!isTemplate(root)) throw new Error(`only in the template: ${GATES} has no onderhoud (this is an app)`);
+  const { version, date } = args(knownFlags('template-release.mjs', argv, ['--date']));
+  if (!isTemplate(root)) throw new Error(`only in the template: ${GATES} has no maintenance (this is an app)`);
   const versionText = readFileSync(path.join(root, VERSION_FILE), 'utf8');
   const fragments = readFragments(root);
   checkVersion(version, versionFrom(versionText), fragments);

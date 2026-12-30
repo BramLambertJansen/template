@@ -25,10 +25,9 @@ import {
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { canonical } from '../../rails/hooks/lib/bilingual.mjs';
 
 /**
- * @typedef {{ stand: 'main' } | { stand: 'volg', ref: string } | { stand: 'terug' }} CatchUpState
+ * @typedef {{ stand: 'main' } | { stand: 'follow', ref: string } | { stand: 'back' }} CatchUpState
  * @typedef {{ filePath: string, content: Buffer | null, executable: boolean }} WorktreeStep
  * @typedef {{
  *   read: (filePath: string) => { content: Buffer, executable: boolean } | null,
@@ -36,7 +35,7 @@ import { canonical } from '../../rails/hooks/lib/bilingual.mjs';
  *   remove: (filePath: string) => void,
  * }} WorktreeIo
  * @typedef {{ filePath: string, oldMode: string, newMode: string, newSha: string }} Change
- * @typedef {{ sha: string, boom: string, changes: Change[], refs: () => void, repairRefs: () => void }} Plan
+ * @typedef {{ sha: string, tree: string, changes: Change[], refs: () => void, repairRefs: () => void }} Plan
  */
 
 export const USAGE = 'Usage: node scripts/kit/sync.mjs main | follow <ref> | back';
@@ -76,18 +75,18 @@ export function isSandboxProtected(filePath) {
 
 /**
  * Splits paths into writable and protected, keeping the order of the input.
- * @param {readonly string[]} paden
+ * @param {readonly string[]} paths
  * @param {(filePath: string) => boolean} writable
- * @returns {{ schrijven: string[], isProtected: string[] }}
+ * @returns {{ writePaths: string[], isProtected: string[] }}
  */
-export function dividePaths(paden, writable) {
+export function dividePaths(paths, writable) {
   /** @type {string[]} */
-  const schrijven = [];
+  const writePaths = [];
   /** @type {string[]} */
   const isProtected = [];
-  for (const filePath of paden)
-    (isSandboxProtected(filePath) || !writable(filePath) ? isProtected : schrijven).push(filePath);
-  return { schrijven, isProtected };
+  for (const filePath of paths)
+    (isSandboxProtected(filePath) || !writable(filePath) ? isProtected : writePaths).push(filePath);
+  return { writePaths, isProtected };
 }
 
 /**
@@ -97,13 +96,13 @@ export function dividePaths(paden, writable) {
  */
 export function catchUpArgs(args) {
   const [word, ref] = args;
-  // `follow` and `back` read as `volg` and `terug` (spec english-conversion-expand, AC-19 and AC-35).
-  const stand = word === undefined ? undefined : (canonical('syncSubcommands', word) ?? word);
-  if (args.length === 1 && stand === 'main') return { stand: 'main' };
-  if (args.length === 1 && stand === 'terug') return { stand: 'terug' };
-  if (args.length === 2 && stand === 'volg' && ref !== undefined && ref !== '' && !ref.startsWith('-'))
-    return { stand: 'volg', ref };
-  throw new Error(USAGE);
+  if (args.length === 1 && word === 'main') return { stand: 'main' };
+  if (args.length === 1 && word === 'back') return { stand: 'back' };
+  if (args.length === 2 && word === 'follow' && ref !== undefined && ref !== '' && !ref.startsWith('-'))
+    return { stand: 'follow', ref };
+  const known = word === undefined || ['main', 'follow', 'back'].includes(word);
+  const kind = word?.startsWith('-') === true ? 'flag' : 'subcommand';
+  throw new Error(known ? USAGE : `sync.mjs: unknown ${kind} ${word}\n${USAGE}`);
 }
 
 /** @param {WorktreeStep} step @param {WorktreeIo} io */
@@ -170,7 +169,7 @@ const firstLine = (text) =>
 
 /**
  * Runs git without GIT_* variables of the caller (GIT_DIR, GIT_INDEX_FILE …). A non-zero status outside
- * `toegestaan` is an error with a short message, without a stack trace.
+ * `permitted` is an error with a short message, without a stack trace.
  * @param {string} root
  * @param {string[]} args
  * @param {number[]} [permitted]
@@ -385,7 +384,7 @@ function worktreeIo(root) {
   };
 }
 
-/** Reads raw diff output with `-z`: `:<oud> <nieuw> <oudsha> <nieuwsha> <status>\0<pad>\0`. @param {string} out @returns {Change[]} */
+/** Reads raw diff output with `-z`: `:<old> <new> <oudsha> <nieuwsha> <status>\0<path>\0`. @param {string} out @returns {Change[]} */
 function readRaw(out) {
   const parts = out.split('\0');
   /** @type {Change[]} */
@@ -401,8 +400,8 @@ function readRaw(out) {
 const changes = (root, args) =>
   readRaw(git(root, [...args.slice(0, 1), '-r', '-z', '--no-renames', '--no-abbrev', ...args.slice(1)]).stdout);
 
-/** @param {string} heading @param {string[]} paden @returns {Message} */
-const listMessage = (heading, paden) => new Message([heading, ...paden]);
+/** @param {string} heading @param {string[]} paths @returns {Message} */
+const listMessage = (heading, paths) => new Message([heading, ...paths]);
 
 /**
  * Is the untracked file on the path of the change a regular file with exactly the content of the target? Anything else
@@ -450,9 +449,9 @@ function checkPlain(root, plain) {
   return untracked.map((w) => w.filePath);
 }
 
-/** @param {readonly string[]} paden @returns {string[]} */
-const adoptedBlock = (paden) =>
-  paden.length === 0 ? [] : ['Taken over (untracked, byte for byte equal to the target):', ...paden];
+/** @param {readonly string[]} paths @returns {string[]} */
+const adoptedBlock = (paths) =>
+  paths.length === 0 ? [] : ['Taken over (untracked, byte for byte equal to the target):', ...paths];
 
 /** @param {string} filePath @returns {string} */
 const shellPath = (filePath) => (/^[\w./@+-]+$/.test(filePath) ? filePath : `'${filePath.replaceAll("'", "'\\''")}'`);
@@ -472,8 +471,8 @@ function keepProtected(root, sha, isProtected) {
     writeTmpFile(target, { content: gitBlob(root, w.newSha), executable: w.newMode === '100755' });
     return `${w.filePath} ← ${target}`;
   });
-  const paden = isProtected.map((w) => shellPath(w.filePath)).join(' ');
-  const heading = `Protected, update with Edit (owner approval); then git diff --quiet -- ${paden} must succeed and no deleted path may still exist:`;
+  const paths = isProtected.map((w) => shellPath(w.filePath)).join(' ');
+  const heading = `Protected, update with Edit (owner approval); then git diff --quiet -- ${paths} must succeed and no deleted path may still exist:`;
   return [heading, ...lines];
 }
 
@@ -511,7 +510,7 @@ function execute(root, plan) {
     throw repairMessage(`writing fails (${reason(error)})`, notRepaired(before.files, io));
   }
   try {
-    git(root, ['read-tree', plan.boom]);
+    git(root, ['read-tree', plan.tree]);
     plan.refs();
   } catch (error) {
     throw repairMessage(reason(error), repairAll(plan, before, io));
@@ -620,15 +619,15 @@ function checkClean(root) {
  * The combined tree of HEAD and the target via `git merge-tree --write-tree -z --name-only`.
  * @param {string} root @param {string} head @param {string} target @returns {string}
  */
-function mergeBoom(root, head, target) {
+function mergeTree(root, head, target) {
   const args = ['merge-tree', '--write-tree', '-z', '--name-only', head, target];
   const r = spawnSync('git', args, { cwd: root, encoding: 'utf8', env: envWithoutGit(), maxBuffer: MAX_BUFFER });
   const parts = (r.stdout ?? '').split('\0');
   if (r.status === 0) return parts[0] ?? '';
   if (r.status === 1) {
     const end = parts.indexOf('', 1);
-    const paden = [...new Set(parts.slice(1, end < 0 ? undefined : end))];
-    throw listMessage(`✗ sync: conflict in ${String(paden.length)} file(s); nothing has changed:`, paden);
+    const paths = [...new Set(parts.slice(1, end < 0 ? undefined : end))];
+    throw listMessage(`✗ sync: conflict in ${String(paths.length)} file(s); nothing has changed:`, paths);
   }
   const text = (r.error?.message ?? r.stderr ?? '').trim().replace(/\s+/g, ' ');
   throw new Message([`✗ sync: git merge-tree fails: ${text}; nothing has changed`]);
@@ -668,11 +667,11 @@ function standMain(root) {
   if (target === null) throw refused('origin/main is no commit');
   if (target === head || isAncestor(root, target, head)) return ['✓ nothing to sync'];
   if (isAncestor(root, head, target)) throw refused('HEAD is only behind origin/main; use sync.mjs follow origin/main');
-  const boom = mergeBoom(root, head, target);
+  const tree = mergeTree(root, head, target);
   const plan = {
     sha: target,
-    boom,
-    changes: changes(root, ['diff-tree', head, boom]),
+    tree,
+    changes: changes(root, ['diff-tree', head, tree]),
     ...mergeRefs(root, target, branch),
   };
   const block = execute(root, plan);
@@ -691,7 +690,7 @@ function stateFollow(root, ref) {
   if (!isAncestor(root, head, target)) throw refused(`${ref} is no descendant of HEAD; use sync.mjs main`);
   const plan = {
     sha: target,
-    boom: target,
+    tree: target,
     changes: changes(root, ['diff-tree', head, target]),
     refs: () => void git(root, ['update-ref', '-m', `sync: follow ${ref}`, branchRef, target, head]),
     repairRefs: () => undefined,
@@ -725,18 +724,21 @@ function stateBack(root) {
   if (!existsSync(gitPath(root, 'MERGE_HEAD'))) throw refused('no merge in progress; nothing to restore');
   const head = git(root, ['rev-parse', 'HEAD']).stdout.trim();
   // Own work after `main`: the worktree differs from the index, or the index from the tree that `main` put in it.
-  const boom = mergeBoom(root, head, git(root, ['rev-parse', 'MERGE_HEAD']).stdout.trim());
+  const tree = mergeTree(root, head, git(root, ['rev-parse', 'MERGE_HEAD']).stdout.trim());
   const deviating = new Set([
     ...nulPaths(git(root, ['diff', '--name-only', '-z']).stdout),
-    ...nulPaths(git(root, ['diff-index', '--cached', '--name-only', '-z', boom]).stdout),
+    ...nulPaths(git(root, ['diff-index', '--cached', '--name-only', '-z', tree]).stdout),
   ]);
-  const { schrijven } = dividePaths([...deviating], (filePath) => writable(root, filePath));
-  if (schrijven.length > 0)
-    throw listMessage('✗ sync refused: these files changed after sync; commit, restore or keep them first:', schrijven);
+  const { writePaths } = dividePaths([...deviating], (filePath) => writable(root, filePath));
+  if (writePaths.length > 0)
+    throw listMessage(
+      '✗ sync refused: these files changed after sync; commit, restore or keep them first:',
+      writePaths,
+    );
   // -R: from the index to HEAD, so the new side is HEAD.
   const plan = {
     sha: head,
-    boom: head,
+    tree: head,
     changes: changes(root, ['diff-index', '--cached', '-R', head]),
     ...backRefs(root),
   };
@@ -749,9 +751,9 @@ function executeState(root, stand) {
   switch (stand.stand) {
     case 'main':
       return standMain(root);
-    case 'volg':
+    case 'follow':
       return stateFollow(root, stand.ref);
-    case 'terug':
+    case 'back':
       return stateBack(root);
   }
 }
@@ -762,8 +764,8 @@ function runCli() {
   let stand;
   try {
     stand = catchUpArgs(process.argv.slice(2));
-  } catch {
-    console.error(USAGE);
+  } catch (error) {
+    console.error(reason(error));
     return 1;
   }
   try {

@@ -1,5 +1,5 @@
 ---
-status: approved # voorstel | goedgekeurd | vervallen — alleen de eigenaar zet goedgekeurd; gebouwd volgt uit de AC-dekking (ADR 0104)
+status: approved # proposed | approved | withdrawn — only the owner sets approved; built follows from the AC coverage (ADR 0104)
 namespace: jobs
 model: opus
 modelreden: new database role and security definer functions app.purge_expired and app.retention_targets (ADR 0046 point 18), concurrency via advisory locks and the stop order (point 18), and changes in src/core (db, auth, new folder jobs; point 18)

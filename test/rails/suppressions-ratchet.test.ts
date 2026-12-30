@@ -40,18 +40,18 @@ describe('onderdrukkingen-ratchet/AC-1: no pair (file, lint rule) rises', () => 
     [
       'a new file with a suppression',
       { ...BASE, 'c.ts': { complexity: 1 } },
-      ['onderdrukkingen:groei:complexity:c.ts'],
+      ['onderdrukkingen:growth:complexity:c.ts'],
     ],
-    ['more in an existing file', { ...BASE, 'b.ts': { complexity: 2 } }, ['onderdrukkingen:groei:complexity:b.ts']],
+    ['more in an existing file', { ...BASE, 'b.ts': { complexity: 2 } }, ['onderdrukkingen:growth:complexity:b.ts']],
     [
       'cleaning up in a.ts does not cover a new one in c.ts under the same rule',
       { 'a.ts': { complexity: 1, 'rails/x': 1 }, 'b.ts': { complexity: 1 }, 'c.ts': { complexity: 1 } },
-      ['onderdrukkingen:groei:complexity:c.ts'],
+      ['onderdrukkingen:growth:complexity:c.ts'],
     ],
     [
       'a drop of one rule does not cover a rise of the other',
       { 'a.ts': { complexity: 0, 'rails/x': 3 }, 'b.ts': { complexity: 1 } },
-      ['onderdrukkingen:groei:rails/x:a.ts'],
+      ['onderdrukkingen:growth:rails/x:a.ts'],
     ],
   ])('onderdrukkingen-ratchet/AC-1 %s is red', (_, now, expected) => {
     expect(keys(json(BASE), json(now))).toStrictEqual(expected);
@@ -77,8 +77,8 @@ describe('onderdrukkingen-ratchet/AC-1: no pair (file, lint rule) rises', () => 
   test('onderdrukkingen-ratchet/AC-1 a rename according to git carries the count of the old path along', () => {
     const now = json({ 'a2.ts': { complexity: 2, 'rails/x': 1 }, 'b.ts': { complexity: 1 } });
     expect(keys(json(BASE), now)).toStrictEqual([
-      'onderdrukkingen:groei:complexity:a2.ts',
-      'onderdrukkingen:groei:rails/x:a2.ts',
+      'onderdrukkingen:growth:complexity:a2.ts',
+      'onderdrukkingen:growth:rails/x:a2.ts',
     ]);
     expect(keys(json(BASE), now, { renamed: new Map([['a2.ts', 'a.ts']]) })).toStrictEqual([]);
   });
@@ -107,8 +107,8 @@ describe('onderdrukkingen-ratchet/AC-2: a lint rule without a suppression on the
 
   test('onderdrukkingen-ratchet/AC-2 is red when this PR does not introduce the rule (--suppress-rule on a preset rule)', () => {
     expect(keys(json(BASE), now)).toStrictEqual([
-      'onderdrukkingen:groei:rails/new:c.ts',
-      'onderdrukkingen:groei:@typescript-eslint/no-explicit-any:c.ts',
+      'onderdrukkingen:growth:rails/new:c.ts',
+      'onderdrukkingen:growth:@typescript-eslint/no-explicit-any:c.ts',
     ]);
   });
 
@@ -116,13 +116,13 @@ describe('onderdrukkingen-ratchet/AC-2: a lint rule without a suppression on the
     const baseRef = json({ 'a.ts': { 'rails/x': 1 } });
     const empty = json({});
     expect(keys(empty, baseRef, { config: { baseRef: "restrict('x')", now: "restrict('x')" } })).toStrictEqual([
-      'onderdrukkingen:groei:rails/x:a.ts',
+      'onderdrukkingen:growth:rails/x:a.ts',
     ]);
   });
 
   test('onderdrukkingen-ratchet/AC-2 is a notice when the name is new in eslint.config.js', () => {
     expect(keys(json(BASE), now, { config: config('new') })).toStrictEqual([
-      'onderdrukkingen:groei:@typescript-eslint/no-explicit-any:c.ts',
+      'onderdrukkingen:growth:@typescript-eslint/no-explicit-any:c.ts',
     ]);
     const messages = suppressionMessages({ baseRef: json(BASE), now, changed: [], config: config('new') });
     expect(messages.filter((m) => m.includes('introduces lint rule rails/new with 4'))).toHaveLength(1);
@@ -153,30 +153,30 @@ describe('onderdrukkingen-ratchet/AC-2: a lint rule without a suppression on the
   });
 
   test('onderdrukkingen-ratchet/AC-2 if the file is missing on the base, the same holds', () => {
-    expect(keys(null, json({ 'a.ts': { complexity: 1 } }))).toStrictEqual(['onderdrukkingen:groei:complexity:a.ts']);
+    expect(keys(null, json({ 'a.ts': { complexity: 1 } }))).toStrictEqual(['onderdrukkingen:growth:complexity:a.ts']);
   });
 });
 
 describe('onderdrukkingen-ratchet/AC-3: invalid file and missing base', () => {
   test.each([
-    ['broken JSON', '{', 'onderdrukkingen:vorm:no valid JSON'],
-    ['a list', '[]', 'onderdrukkingen:vorm:no object'],
+    ['broken JSON', '{', 'onderdrukkingen:shape:no valid JSON'],
+    ['a list', '[]', 'onderdrukkingen:shape:no object'],
     [
       'count 1.5',
       '{"a.ts":{"complexity":{"count":1.5}}}',
-      'onderdrukkingen:vorm:a.ts → complexity: count is no whole number ≥ 0',
+      'onderdrukkingen:shape:a.ts → complexity: count is no whole number ≥ 0',
     ],
     [
       'count -1',
       '{"a.ts":{"complexity":{"count":-1}}}',
-      'onderdrukkingen:vorm:a.ts → complexity: count is no whole number ≥ 0',
+      'onderdrukkingen:shape:a.ts → complexity: count is no whole number ≥ 0',
     ],
     [
       'count as text',
       '{"a.ts":{"complexity":{"count":"2"}}}',
-      'onderdrukkingen:vorm:a.ts → complexity: count is no whole number ≥ 0',
+      'onderdrukkingen:shape:a.ts → complexity: count is no whole number ≥ 0',
     ],
-    ['file without an object', '{"a.ts":3}', 'onderdrukkingen:vorm:a.ts: no object'],
+    ['file without an object', '{"a.ts":3}', 'onderdrukkingen:shape:a.ts: no object'],
   ])('onderdrukkingen-ratchet/AC-3 %s in the worktree is red, also without a base', (_, now, key) => {
     expect(keys(json(BASE), now)).toStrictEqual([key]);
     expect(keys(undefined, now)).toStrictEqual([key]);
@@ -250,7 +250,7 @@ describe('onderdrukkingen-ratchet: integration with git', () => {
     const root = repo(BASE);
     writeFileSync(path.join(root, 'eslint-suppressions.json'), json({ ...BASE, 'c.ts': { complexity: 1 } }));
     expect(suppressionsFromGit(root, false).map(({ key }) => key)).toStrictEqual([
-      'onderdrukkingen:groei:complexity:c.ts',
+      'onderdrukkingen:growth:complexity:c.ts',
     ]);
     expect(suppressionsFromGit(repo(BASE), false)).toStrictEqual([]);
   });
@@ -273,7 +273,7 @@ describe('onderdrukkingen-ratchet: integration with git', () => {
     run(root, 'commit', '-q', '-m', 'base');
     run(root, 'update-ref', 'refs/remotes/origin/main', 'HEAD');
     writeFileSync(path.join(root, 'eslint-suppressions.json'), json({}));
-    expect(suppressionsFromGit(root, true).map(({ key }) => key)).toStrictEqual(['onderdrukkingen:ongeldige-basis']);
+    expect(suppressionsFromGit(root, true).map(({ key }) => key)).toStrictEqual(['onderdrukkingen:invalid-base']);
     expect(suppressionMessagesFromGit(root)[0]).toContain('on the merge-base is invalid');
   });
 
@@ -283,14 +283,14 @@ describe('onderdrukkingen-ratchet: integration with git', () => {
     expect(suppressionMessagesFromGit(root).some((m) => m.includes('a.ts: 2× complexity'))).toBe(true);
   });
 
-  // CHANGED (gate-basis/AC-5): without origin/main the result is now red locally and in CI (`<wat>: no base: …`; AC text holds);
-  // `inCi` stays only for an invalid eslint-suppressions.json on the base, and there is no "let op" notice any more.
+  // CHANGED (gate-basis/AC-5): without origin/main the result is now red locally and in CI (`<what>: no base: …`; AC text holds);
+  // `inCi` stays only for an invalid eslint-suppressions.json on the base, and there is no "note" notice any more.
   test('onderdrukkingen-ratchet/AC-3 without origin/main: red locally and in CI, no heads-up notice', () => {
     const root = repo(BASE);
     run(root, 'update-ref', '-d', 'refs/remotes/origin/main');
     for (const inCi of [true, false]) {
       const violations = suppressionsFromGit(root, inCi);
-      expect(violations.map(({ key }) => key)).toStrictEqual(['onderdrukkingen:geen-basis']);
+      expect(violations.map(({ key }) => key)).toStrictEqual(['onderdrukkingen:no-base']);
       expect(violations[0]?.message.startsWith('the ratchet on eslint-suppressions.json: no base: ')).toBe(true);
       expect(violations[0]?.message).toContain('git fetch origin main');
     }

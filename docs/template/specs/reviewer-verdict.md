@@ -55,7 +55,7 @@ and landing script share), `signalsCheck` with its optional `deps` in `rails/hoo
 No UI. No new dependency, script or rule id. Two modules, both under `rails/hooks/`, which `pr:merge` never lands and which the
 anchor check of the role gate already covers:
 
-- new `rails/hooks/lib/review-verdict.mjs` (builtins, `./bilingual.mjs` and `./signal-answers.mjs`, whose `unfenced` gets exported);
+- new `rails/hooks/lib/review-verdict.mjs` (builtins, `./parsed-words.mjs` and `./signal-answers.mjs`, whose `unfenced` gets exported);
 - `rails/hooks/lib/worktree-changes.mjs`, moved out of `scripts/kit/pr-verify.mjs`: `worktreeChanges({ root, base })` returns the paths that
   block, or `null` when git gives no status. It keeps every rule of `verifyWorktree`: `node_modules` left out (also a symlink), the empty
   sandbox placeholders (`SANDBOX_EMPTY`) and `werkmapNegeer` from the trusted base. It reads with `gitText`, so stdout only: a warning of git

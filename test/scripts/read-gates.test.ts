@@ -1,18 +1,18 @@
 import { describe, expect, test } from 'vitest';
-import { dutchGates, maintenanceOf, templateFromGates } from '../../rails/hooks/lib/path-table.mjs';
+import { gatesFrom, maintenanceOf, templateFromGates } from '../../rails/hooks/lib/path-table.mjs';
 import { isTemplateGates, templateUrl } from '../../scripts/kit/read-gates.mjs';
 
 // scripts/kit/read-gates.mjs is the import-free copy that check-migrations uses on the starter; it must read gates.json
 // the way the padtabel parsers do.
 function viaPathTable(text: string): boolean {
   try {
-    const raw: unknown = dutchGates(JSON.parse(text));
-    const onderhoud = typeof raw === 'object' && raw !== null && 'onderhoud' in raw ? raw.onderhoud : undefined;
+    const raw: unknown = gatesFrom(JSON.parse(text));
+    const maintenance = typeof raw === 'object' && raw !== null && 'maintenance' in raw ? raw.maintenance : undefined;
     return (
-      typeof onderhoud === 'object' &&
-      onderhoud !== null &&
-      'repository' in onderhoud &&
-      typeof onderhoud.repository === 'string'
+      typeof maintenance === 'object' &&
+      maintenance !== null &&
+      'repository' in maintenance &&
+      typeof maintenance.repository === 'string'
     );
   } catch {
     return true;
@@ -20,31 +20,21 @@ function viaPathTable(text: string): boolean {
 }
 
 const GATES = [
-  '{"onderhoud":{"repository":"a/b"}}',
   '{"maintenance":{"repository":"a/b"}}',
-  '{"onderhoud":{"repository":"a/b"},"maintenance":{"repository":"a/b"}}',
+  '{"maintenance":{"repository":"a/b"},"maintenance":{"repository":"a/b"}}',
   '{"template":{"repository":"a/b"}}',
-  '{"onderhoud":{}}',
-  '{"onderhoud":"x"}',
-  '{"paden":{}}',
+  '{"maintenance":{}}',
+  '{"maintenance":"x"}',
+  '{"paths":{}}',
   '[]',
   'null',
   '{not json',
 ];
 
-describe('gates-lezen', () => {
+describe('read-gates', () => {
   test.each(GATES)('isTemplateGates equals the padtabel reading for %s', (text) => {
-    expect(isTemplateGates(text, ['onderhoud', 'maintenance'])).toBe(viaPathTable(text));
+    expect(isTemplateGates(text)).toBe(viaPathTable(text));
   });
-
-  test.each(['{"paden":{},"paths":{}}', '{"onderhoud":{"repository":"a/b"},"paden":{},"paths":{}}'])(
-    'intended difference: both names of another key are not unreadable for the reader (%s)',
-    (text) => {
-      expect(viaPathTable(text)).toBe(true);
-      const expected = text.includes('onderhoud');
-      expect(isTemplateGates(text, ['onderhoud', 'maintenance'])).toBe(expected);
-    },
-  );
 
   test('maintenanceOf stays the form the reader accepts', () => {
     expect(maintenanceOf({ repository: 'a/b' })).toStrictEqual({ repository: 'a/b' });

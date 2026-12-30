@@ -1,4 +1,4 @@
-// Shared helpers for the deel B tests of docs/template/specs/english-conversion-tools.md (language-detector.test.ts and
+// Shared helpers for the tests of the language check (docs/template/specs/english-conversion-contract.md, AC-9 to AC-12, AC-19 to AC-22) (language-detector.test.ts and
 // check-language.test.ts); not a test itself. The modules are built after these tests, so they are loaded dynamically: a
 // missing module or export is a failed assertion with a clear message, not an import error (pattern of `load()` in
 // test/rails/repo-kit.ts).
@@ -14,17 +14,12 @@
 //     node. `line` is the line of the opener (of the first character of the text for jsxText). `//` inside a string,
 //     regex or template is not a comment.
 //
-// scripts/kit/language-detector.mjs (holds no keyword list of its own; reads the file only through readParserKeywords)
-//   readParserKeywords(root: string): string[]
-//     the `literal` of every entry of <root>/.kit/parser-keywords.json, shape
-//     { version: 1, entries: [{ literal: string, file: string, class: 'document'|'github'|'report'|'config'|'cli' }] }
-//     Reads the file at every call (no cache across calls).
-//   isDutch(text: string, keywords: readonly string[]): boolean
+// scripts/kit/language-detector.mjs
+//   isDutch(text: string): boolean
 //     one text unit. Masked before judging: code spans (backticks), paths, identifiers (camelCase, snake_case, dotted
-//     names), R-ids, URLs, and a parsed keyword at its anchored position (the start of the unit, after an optional list
-//     marker, quote marker or heading marker). Dutch text around a masked item is still Dutch.
-//   isEnglish(text: string, keywords: readonly string[]): boolean   the mirror of isDutch (english-conversion-comments)
-//   dutchLines(text: string, keywords: readonly string[]): number[]
+//     names), R-ids and URLs. Dutch text around a masked item is still Dutch.
+//   isEnglish(text: string): boolean   the mirror of isDutch
+//   dutchLines(text: string): number[]
 //     a multi-line text where every non-empty line is one unit; the 1-based numbers of the Dutch lines, ascending, each
 //     once. Empty lines are skipped but do count for the numbering.
 //
@@ -40,20 +35,16 @@
 //     of describe/it/test (also `.skip`, `.only`, `.each`), which is `testName` and not also `string`. .json and .sql:
 //     every string literal is a `string` unit (SQL: single-quoted). Every file also yields exactly one `path` unit: the
 //     basename without extension with `-`, `_` and `.` replaced by a space, line 0.
-//   perDirectory(root: string, options?: { ref?: string, base?: string | null, readBlob?: ReadBlob }): Record<string, number>
-//     the count of Dutch units (extractUnits filtered by isDutch, keywords from readParserKeywords(root)) per
-//     directory, over every file tracked at `ref` (default 'HEAD', listed with git ls-tree), minus the EXCEPTIONS. A
-//     directory is the first two path segments, `.` for a file at the root. Only directories with at least one Dutch
-//     unit appear. `base` (default: the merge-base from scripts/kit/base.mjs) decides what `presentOnBase` entries
-//     except. ReadBlob = (ref: string, path: string) => string | null (default: git show <ref>:<path>).
+//   dutchInTree(root: string): { texts, names, paths, files }
+//     every Dutch text, name and path of the files tracked at HEAD, minus the EXCEPTIONS. `perDirectory` below groups the
+//     texts per directory: the first two path segments, `.` for a file at the root.
 //   checkLanguage(root: string): Promise<CheckResult>   (docs/template/specs/english-part-tests-retired.md)
-//     the check on new Dutch in the changed files of <merge-base>...HEAD. `findings`, sorted by file: a file with more
-//     new Dutch texts (`fresh`) than departed ones (`gone`), counted after the moves. An app (inTemplate(root) false,
+//     the check on new Dutch in the changed files of <merge-base>...HEAD. `findings`, sorted by file: a file with a
+//     Dutch text (`fresh`) that it did not have at least as often on the merge-base, counted after the moves. An app (inTemplate(root) false,
 //     checked first): `app: true` and no findings. No base, a failed git diff or an unreadable blob: `error`.
 //
 // scripts/kit/check-language-cli.mjs (`pnpm check:language`, run with cwd = the repository root)
-//   without an argument the check; `--count` prints the table per directory (perDirectory at the base and at HEAD);
-//   `--units <file>` lists the texts of one file.
+//   without an argument the check; `--all` lists every Dutch text, name and path of the tree; `--units <file>` lists the texts of one file.
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -64,10 +55,7 @@ import { unsafeCast } from '../../src/core/shared/unsafe-cast.ts';
 import { git } from '../rails/repo-kit.ts';
 
 export const ROOT = path.resolve(import.meta.dirname, '../..');
-export const FIXTURES = path.join(import.meta.dirname, 'fixtures/english-conversion');
-export const LANGUAGE = path.join(FIXTURES, 'language');
-export const KEYWORDS_FILE = '.kit/parser-keywords.json';
-export const HAND_LIST = path.join(FIXTURES, 'parser-keywords-hand-list.json');
+export const LANGUAGE = path.join(import.meta.dirname, 'fixtures/language');
 
 export interface Span {
   kind: 'comment' | 'string' | 'template' | 'regex' | 'jsxText';
@@ -79,29 +67,17 @@ export interface Unit {
   text: string;
   line: number;
 }
-export type ReadBlob = (ref: string, file: string) => string | null;
 export interface ExceptionEntry {
   path: string;
   presentOnBase: boolean;
-}
-export interface KeywordEntry {
-  literal: string;
-  file: string;
-  class: string;
-}
-export interface KeywordFile {
-  version: number;
-  entries: KeywordEntry[];
 }
 export interface LexerModule {
   lexSpans: (text: string, options: { file: string }) => Span[];
 }
 export interface DetectorModule {
-  readParserKeywords: (root: string) => string[];
-  isDutch: (text: string, keywords: readonly string[]) => boolean;
-  dutchLines: (text: string, keywords: readonly string[]) => number[];
-  /** Typed only; `loadDetector` does not assert it (spec english-conversion-comments part A uses it as a precondition). */
-  isEnglish: (text: string, keywords: readonly string[]) => boolean;
+  isDutch: (text: string) => boolean;
+  dutchLines: (text: string) => number[];
+  isEnglish: (text: string) => boolean;
 }
 export interface CheckResult {
   findings: { file: string; fresh: { line: number; text: string }[]; gone: number }[];
@@ -112,16 +88,13 @@ export interface CheckResult {
 export interface CheckLanguageModule {
   EXCEPTIONS: readonly ExceptionEntry[];
   extractUnits: (file: string, text: string) => Unit[];
-  perDirectory: (
-    root: string,
-    options?: { ref?: string; base?: string | null; readBlob?: ReadBlob },
-  ) => Record<string, number>;
+  dutchInTree: (root: string) => { texts: { file: string; line: number; text: string }[] };
   checkLanguage: (root: string) => Promise<CheckResult>;
 }
 
 async function loadModule(file: string, names: readonly string[]): Promise<Record<string, unknown>> {
   const full = path.join(ROOT, file);
-  expect(existsSync(full), `${file} does not exist yet (spec english-conversion-tools part B)`).toBe(true);
+  expect(existsSync(full), `${file} does not exist yet `).toBe(true);
   const mod = unsafeCast<Record<string, unknown>>(await import(pathToFileURL(full).href), 'dynamic import');
   for (const name of names)
     expect(typeof mod[name] === 'function' || Array.isArray(mod[name]), `${file} does not export ${name}`).toBe(true);
@@ -133,15 +106,27 @@ export async function loadLexer(): Promise<LexerModule> {
 }
 export async function loadDetector(): Promise<DetectorModule> {
   return unsafeCast<DetectorModule>(
-    await loadModule('scripts/kit/language-detector.mjs', ['readParserKeywords', 'isDutch', 'dutchLines']),
+    await loadModule('scripts/kit/language-detector.mjs', ['isDutch', 'isEnglish', 'dutchLines']),
     'shape checked above',
   );
 }
 export async function loadCheckLanguage(): Promise<CheckLanguageModule> {
   return unsafeCast<CheckLanguageModule>(
-    await loadModule('scripts/kit/check-language.mjs', ['EXCEPTIONS', 'extractUnits', 'perDirectory', 'checkLanguage']),
+    await loadModule('scripts/kit/check-language.mjs', ['EXCEPTIONS', 'extractUnits', 'dutchInTree', 'checkLanguage']),
     'shape checked above',
   );
+}
+
+/** The number of Dutch texts of the tree at HEAD, per directory. */
+export async function perDirectory(root: string): Promise<Record<string, number>> {
+  const { dutchInTree } = await loadCheckLanguage();
+  const counts: Record<string, number> = {};
+  for (const { file } of dutchInTree(root).texts) {
+    const parts = file.split('/');
+    const directory = parts.length === 1 ? '.' : parts.slice(0, -1).slice(0, 2).join('/');
+    counts[directory] = (counts[directory] ?? 0) + 1;
+  }
+  return counts;
 }
 
 export function readJson(file: string): unknown {
@@ -176,15 +161,8 @@ function put(root: string, file: string, content: string): void {
   writeFileSync(path.join(root, file), content);
 }
 
-/** A directory whose `.kit/parser-keywords.json` has the given entries (the detector reads it from a root). */
-export function keywordRoot(entries: readonly KeywordEntry[]): string {
-  const root = tempDir('keywords-');
-  put(root, KEYWORDS_FILE, `${JSON.stringify({ version: 1, entries }, null, 2)}\n`);
-  return root;
-}
-
 export const GATES_TEMPLATE_MIN = JSON.stringify({ maintenance: { repository: 'acme/template' } });
-export const GATES_APP_MIN = JSON.stringify({ paden: {}, template: { repository: 'acme/template' } });
+export const GATES_APP_MIN = JSON.stringify({ paths: {}, template: { repository: 'acme/template' } });
 
 export interface RepoSpec {
   /** Content of .claude/gates.json; null for none. Default: a template. */
@@ -195,8 +173,6 @@ export interface RepoSpec {
   head?: { write?: Record<string, string>; rename?: [string, string][]; remove?: string[] };
   /** Default true: refs/remotes/origin/main points at the base commit. False: no merge-base exists. */
   origin?: boolean;
-  /** Default true: an empty .kit/parser-keywords.json is part of the base commit. */
-  keywords?: boolean;
 }
 
 /** A git repo with a base commit (origin/main) and a head commit on top of it. */
@@ -204,7 +180,6 @@ export function makeRepo(spec: RepoSpec): string {
   const dir = tempDir('check-language-repo-');
   const gates = spec.gates === undefined ? GATES_TEMPLATE_MIN : spec.gates;
   if (gates !== null) put(dir, '.claude/gates.json', gates);
-  if (spec.keywords !== false) put(dir, KEYWORDS_FILE, `${JSON.stringify({ version: 1, entries: [] })}\n`);
   put(dir, 'src/keep.ts', 'export const keep = 1;\n');
   for (const [file, content] of Object.entries(spec.base)) put(dir, file, content);
   git(dir, undefined, 'init', '-q');

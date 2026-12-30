@@ -199,7 +199,7 @@ select is(
 );
 select is(
   pg_temp.audit_item((select e from export_a), 'core.account.unblock', 'account'),
-  '{"actie": "core.account.unblock", "doeltype": "account", "doelId": "exp-c", "actor": "zelf", "details": {"self": "yes"}}'::jsonb,
+  jsonb_build_object('actie', 'core.account.unblock', 'doeltype', 'account', 'doelId', 'exp-c', 'actor', 'zelf', 'details', '{"self": "yes"}'::jsonb),
   'app.export_me: an action of A on another account has its doelId and actor "zelf" (privacy/AC-5)'
 );
 select is(

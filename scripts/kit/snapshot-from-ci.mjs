@@ -4,7 +4,7 @@
 // `gate:slow (check:snapshot)` of the PR does print them, between markers with sha256 (scripts/check-snapshot.sh). This script reads
 // that job log via `gh api` (REST), cuts out the blocks, checks the sha256 and writes exactly those three files.
 // `pnpm db:generate *` runs outside the sandbox (`sandbox.excludedCommands`), so `gh` reaches the token proxy, as with
-// `pnpm pr:verify` (docs/ENVIRONMENT.md, "Cloud: commit, push, PR en bewijs"). The role gate refuses `gh api … > bestand`: that is why
+// `pnpm pr:verify` (docs/ENVIRONMENT.md, "Cloud: commit, push, PR and evidence"). The role gate refuses `gh api … > bestand`: that is why
 // this script reads the log itself and writes only the three generated paths.
 import { execFileSync } from 'node:child_process';
 import { Buffer } from 'node:buffer';
@@ -34,7 +34,7 @@ const SEE_LOG = 'read the cause in the job log (main session: pnpm pr:log <nr>)'
 /** @typedef {Record<string, string>} Files */
 
 /** The PR number, or an error with the usage line. @param {readonly string[]} args @param {string} [usage] */
-export function parseSnapshotArgs(args, usage = 'pnpm db:generate --from-pr <nummer>') {
+export function parseSnapshotArgs(args, usage = 'pnpm db:generate --from-pr <number>') {
   const [number] = args;
   if (args.length !== 1 || !/^[1-9]\d*$/.test(number ?? '')) throw new Error(`Usage: ${usage}`);
   return Number(number);
@@ -44,7 +44,7 @@ export function parseSnapshotArgs(args, usage = 'pnpm db:generate --from-pr <num
 const sha256 = (text) => createHash('sha256').update(text).digest('hex');
 
 /**
- * The possible contents of a block. With numbered base64 lines (`snapshot-from-ci b64 <pad> <n> <base64>`) only those lines
+ * The possible contents of a block. With numbered base64 lines (`snapshot-from-ci b64 <path> <n> <base64>`) only those lines
  * count, in order of number: foreign lines that the Actions log interleaves (stderr, `##[…]`) cannot corrupt it. Without them
  * (a log from before this format) the plain lines, with and without the final newline.
  * @param {readonly string[]} inside @param {string} filePath @returns {string[]}

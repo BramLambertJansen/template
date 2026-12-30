@@ -2,10 +2,10 @@
 
 Status: accepted
 
-Revised: 2026-11-03 (#469): gewijzigd door [0067](0067-krimp-op-normen.md) punt 6; [0070](0070-meting-die-stuurt.md)
-punt 2 en 4
-Revised: 2026-11-16 (#744): ingekort tot wat nog geldt; de puntnummers zijn ongewijzigd, de oude tekst staat in git
-Revised: 2026-11-17 (#772): punt 4, de trend telt geen bevindingen van een externe reviewdienst meer (eigenaarbesluit)
+Revised: 2026-11-03 (#469): changed by [0067](0067-krimp-op-normen.md) point 6; [0070](0070-meting-die-stuurt.md)
+points 2 and 4
+Revised: 2026-11-16 (#744): shortened to what still applies; the point numbers are unchanged, the old text is in git
+Revised: 2026-11-17 (#772): point 4, the trend no longer counts findings of an external review service (owner decision)
 Revised: 2026-12-07: translated to English (ADR 0116, phase 4); no change in decision
 Revised: 2026-12-28: by [0134](0134-issues-instead-of-the-roadmap.md): point 5: closing a phase asks for no recalibration any more; the notices of `pnpm leespad` and the trend stay
 

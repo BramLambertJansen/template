@@ -4,13 +4,14 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { expect, test } from 'vitest';
 import { docsViolations } from '../../scripts/kit/check-docs.mjs';
+import { rowsFor } from './path-table-kit.ts';
 
 // check-docs (framework §10): per kind of error a fixture that fails, plus a clean repo that is green.
 const SETTINGS = JSON.stringify({
   permissions: { deny: ['Edit(!.env.example)'], ask: ['Edit(AGENTS.md)', 'Edit(src/core/**)'] },
 });
-const OWNERS = '/AGENTS.md @eigenaar\n/src/core/ @eigenaar\n**/*.test.* @eigenaar\n/docs/specs/ @eigenaar\n';
-const SPEC_OK = 'status: goedgekeurd\n\n## Hergebruik en UX\n\n- Button\n';
+const OWNERS = '/AGENTS.md @owner\n/src/core/ @owner\n**/*.test.* @owner\n/docs/specs/ @owner\n';
+const SPEC_OK = 'status: approved\n\n## Reuse and UX\n\n- Button\n';
 
 function repo(files: Record<string, string>): string {
   const root = mkdtempSync(path.join(tmpdir(), 'check-docs-'));
@@ -20,9 +21,9 @@ function repo(files: Record<string, string>): string {
     'src/core/a.ts': '',
     '.github/CODEOWNERS': OWNERS,
     '.claude/settings.json': SETTINGS,
-    'docs/adr/0001-x.md': '# 0001 — X\n\nStatus: geaccepteerd (2026-10-10)\n',
+    'docs/adr/0001-x.md': '# 0001 — X\n\nStatus: accepted (2026-10-10)\n',
     'docs/specs/a.md': SPEC_OK,
-    'docs/specs/_template.md': 'status: voorstel\n',
+    'docs/specs/_template.md': 'status: proposed\n',
     'docs/b.md': '[ADR](adr/0001-x.md) [extern](https://example.test) [kop](#kop)',
     ...files,
   };
@@ -44,9 +45,9 @@ test('a clean repo: no violations', async () => {
 });
 
 test('a path or script between backticks that does not exist', async () => {
-  const root = repo({ 'CLAUDE.md': 'Use `src/api/weg.ts` and `pnpm check:weg`.' });
+  const root = repo({ 'CLAUDE.md': 'Use `src/api/weg.ts` and `pnpm check:gone`.' });
 
-  expect(await keys(root)).toStrictEqual(['docs:CLAUDE.md:pad:src/api/weg.ts', 'docs:CLAUDE.md:script:check:weg']);
+  expect(await keys(root)).toStrictEqual(['docs:CLAUDE.md:path:src/api/weg.ts', 'docs:CLAUDE.md:script:check:gone']);
 });
 
 test('a relative link in docs/ that points nowhere', async () => {
@@ -59,27 +60,25 @@ test('an ADR or spec status outside the word list, and an approved spec without 
   const root = repo({
     'docs/adr/0002-y.md': '# 0002 — Y\n\nStatus: decided\n',
     'docs/specs/b.md': 'status: done\n',
-    'docs/specs/c.md': 'status: goedgekeurd\n\n## Hergebruik en UX\n\n## Volgende\n',
+    'docs/specs/c.md': 'status: approved\n\n## Reuse and UX\n\n## Volgende\n',
   });
 
   expect(await keys(root)).toStrictEqual([
     'docs:docs/adr/0002-y.md:status',
     'docs:docs/specs/b.md:status',
-    'docs:docs/specs/c.md:hergebruik',
+    'docs:docs/specs/c.md:reuse',
   ]);
 });
 
-// ADR 0046 point 28: the mirror is now `ask` (Edit rules) = `voorReview` in .claude/gates.json; CODEOWNERS = gates +
-// jsonGates.
-test('`ask` and `voorReview` drift apart (tests and specs are not in `ask`)', async () => {
+// ADR 0045 point 9: the Edit rules in `ask` are exactly the rows on `alwaysAsk` in .claude/gates.json.
+test('`ask` and `alwaysAsk` drift apart (tests and specs are not in `ask`)', async () => {
   const root = repo({
     '.claude/gates.json': JSON.stringify({
-      gates: ['AGENTS.md', 'src/core/**', 'scripts/**', '**/*.test.*', 'docs/specs/**'],
-      voorReview: ['AGENTS.md', 'scripts/**'],
+      paths: rowsFor(['src/core/**', '**/*.test.*', 'docs/specs/**'], { alwaysAsk: ['AGENTS.md', 'scripts/**'] }),
       jsonGates: {},
       template: { repository: 'BramLambertJansen/template' },
     }),
-    '.github/CODEOWNERS': `${OWNERS}/scripts/ @eigenaar\n`,
+    '.github/CODEOWNERS': `${OWNERS}/scripts/ @owner\n`,
     '.claude/settings.json': JSON.stringify({
       permissions: { ask: ['Edit(AGENTS.md)', 'Edit(src/core/**)'] },
     }),
@@ -87,17 +86,14 @@ test('`ask` and `voorReview` drift apart (tests and specs are not in `ask`)', as
 
   // CHANGED (spec template-repo, AC-2): the fixture gets `template`, because check-docs demands that key (otherwise
   // `docs:gates:template`).
-  // CHANGED (spec padtabel AC-11, OV-1 ii): the fixture is in the old shape; check-docs reports it as well (ADR 0079
-  // point 6).
-  expect(await keys(root)).toStrictEqual([
-    'docs:spiegel:ask:scripts/**',
-    'docs:spiegel:voorreview:src/core/**',
-    'docs:paden:oude-vorm',
+  expect((await keys(root)).filter((key) => /^docs:mirror:(?:ask|before-review):/.test(key))).toStrictEqual([
+    'docs:mirror:ask:scripts/**',
+    'docs:mirror:before-review:src/core/**',
   ]);
 });
 
 test('two ADR files with the same number', async () => {
-  const root = repo({ 'docs/adr/0001-andere.md': '# 0001 — Andere\n\nStatus: voorgesteld\n' });
+  const root = repo({ 'docs/adr/0001-andere.md': '# 0001 — Andere\n\nStatus: proposed\n' });
 
-  expect(await keys(root)).toStrictEqual(['docs:adr:0001:dubbel']);
+  expect(await keys(root)).toStrictEqual(['docs:adr:0001:duplicate']);
 });

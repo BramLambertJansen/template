@@ -47,7 +47,7 @@ function verdict(command: string, options: Options = {}) {
 const REASON_BASE =
   'pnpm pr:snapshot only from the repo root, with scripts, rails and host files (package.json, .npmrc, …) equal to the anchor (ADR 0119)';
 const REASON_SUBAGENT = 'Only the main session fetches the generated schema files via pnpm pr:snapshot (ADR 0119)';
-const REASON_FORM = 'The snapshot script runs only as exactly `pnpm pr:snapshot <nummer>` (ADR 0119)';
+const REASON_FORM = 'The snapshot script runs only as exactly `pnpm pr:snapshot <number>` (ADR 0119)';
 
 describe('role gate on pnpm pr:snapshot', () => {
   test.each(['pnpm pr:snapshot 12', '  pnpm  pr:snapshot 7 '])(
@@ -116,7 +116,7 @@ describe('configuration', () => {
 
   test('.claude/gates.json gives scripts/kit/pr-snapshot.mjs decision decision-pr, like pr-log', () => {
     const gates: unknown = JSON.parse(readFileSync('.claude/gates.json', 'utf8'));
-    expect(pathLevel('scripts/kit/pr-snapshot.mjs', combined(gates, null)).besluit).toBe('besluit-pr');
+    expect(pathLevel('scripts/kit/pr-snapshot.mjs', combined(gates, null)).decision).toBe('decision-pr');
   });
 });
 
@@ -131,7 +131,7 @@ describe('script', () => {
       stderr = String(Reflect.get(Object(error), 'stderr'));
     }
     expect(status).toBe(1);
-    expect(stderr).toContain('Usage: pnpm pr:snapshot <nummer>');
+    expect(stderr).toContain('Usage: pnpm pr:snapshot <number>');
   });
 });
 
@@ -156,7 +156,7 @@ function fixture() {
   const root = mkdtempSync(path.join(tmpdir(), 'pr-snap-'));
   ROOTS.push(root);
   git(root, ['init', '-q', '-b', 'main']);
-  const gates = JSON.stringify({ merge: 'eigenaar' });
+  const gates = JSON.stringify({ merge: 'owner' });
   write(root, '.claude/gates.json', gates);
   write(root, 'package.json', '{"scripts":{"pr:snapshot":"node scripts/kit/pr-snapshot.mjs"}}\n');
   write(root, 'scripts/kit/pr-snapshot.mjs', '// fixture; never run\n');

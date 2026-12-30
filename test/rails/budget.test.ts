@@ -819,7 +819,7 @@ describe('floor-gate/AC-6: check:budget exempts the floor', () => {
 });
 
 test('budget-per-pr/AC-7: preflight prints an unknown model or effort, since CI is red on it', () => {
-  const gatesJson = { '.claude/gates.json': JSON.stringify({ maintenance: { repository: 'x/y' }, paden: {} }) };
+  const gatesJson = { '.claude/gates.json': JSON.stringify({ maintenance: { repository: 'x/y' }, paths: {} }) };
   const root = pr({ [AGENT]: agent('gpt', 'medium') }, gatesJson);
   const r = spawnSync(process.execPath, [path.join(ROOT, 'scripts/kit/pr-preflight.mjs')], {
     cwd: root,

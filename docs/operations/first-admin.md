@@ -7,7 +7,7 @@ password in the code; locally there are the seed accounts (in the template `docs
 
 - A new environment (staging, production) has no admin yet.
 - An admin has lost their password or their TOTP phone and there is no other admin who can help. If only the phone
-  is lost, they first log in with a recovery code (login screen: "Gebruik een herstelcode"; ADR 0113) and then create new codes on
+  is lost, they first log in with a recovery code (login screen: "Use a recovery code"; ADR 0113) and then create new codes on
   `/account`. `--reset-mfa` is the way without usable codes.
 - All admins have become unusable (for example blocked through the database, or without a working password). The app does not let the last counted admin be blocked, demoted or deleted (LAST_ADMIN); `admin:create` does not remove a block, so unblock such an account first through the account list or the database (clear `blocked_at`).
 
@@ -61,7 +61,7 @@ password, the second factor, sessions, waiting logins and open links. Then it ma
 an account that never had a password gets the invitation again, valid for 7 days).
 After that the mailbox alone opens the account, so the check of the person comes first.
 
-1. Try a recovery code first ("Gebruik een herstelcode" on the login screen). Is there one? Then you do not need this.
+1. Try a recovery code first ("Use a recovery code" on the login screen). Is there one? Then you do not need this.
 2. Check the person, outside the app. Someone who asks for this can be an impostor.
    - Reach them through a contact detail you had before the request. Never by answering the request, or with a number from it.
    - Ask whether the mailbox is still only theirs. In doubt: stop.
@@ -112,17 +112,17 @@ command refuses another value before any connection.
 
 ## Verification of `admin:create`
 
-- The command ends without an error (exit code 0). The message `✓ <adres>: role admin` confirms the role assignment;
+- The command ends without an error (exit code 0). The message `✓ <address>: role admin` confirms the role assignment;
   any recovery steps follow after it and must succeed too.
 - For a new account the output reports `new admin account; invitation sent`.
 - With both flags follows `✓ old password disabled; sessions, waiting logins and open password links ended.` (not for
   an account without a password).
 - With `--reset-mfa` follows `✓ 2FA cleared; sessions, waiting logins and open password links ended; at the next login the
   admin sets up TOTP again.`; with `--reset-password` follows `link to set a new password sent`.
-- A `✓` appears only when its step is complete. On `✗ <adres>: stopped halfway; …` (exit code 1, followed by the error
+- A `✓` appears only when its step is complete. On `✗ <address>: stopped halfway; …` (exit code 1, followed by the error
   class and code or the reason) fix the cause and run the same command again.
 - The invitation and the link go out directly, not through the mail outbox: this command also runs when the API (and so the worker)
-  is not running. If the mail cannot go out (SMTP), it ends with exit code 1 and the message `✗ <adres>: … could not be
+  is not running. If the mail cannot go out (SMTP), it ends with exit code 1 and the message `✗ <address>: … could not be
   sent (SMTP)`; the role has then already been assigned. Repair `SMTP_URL` and run the command again with `--reset-password`.
 - After logging in with TOTP, `/admin` opens. Without TOTP the app first asks "Tweestapsverificatie instellen".
 

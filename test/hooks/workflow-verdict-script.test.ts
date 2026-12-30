@@ -63,7 +63,7 @@ function stop({ cwd, line, agent = 'reviewer', event = 'subagent-stop', env = {}
     env: {
       ...process.env,
       CLAUDE_PROJECT_DIR: cwd,
-      METING_DIR: mkdtempSync(path.join(tmpdir(), 'verdict-meting-')),
+      METRICS_DIR: mkdtempSync(path.join(tmpdir(), 'verdict-meting-')),
       ...env,
     },
   });

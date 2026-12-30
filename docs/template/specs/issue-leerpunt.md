@@ -36,7 +36,7 @@ evidence of a closing. A 404 in the last column is a refusal (exit 1); every oth
 | Method | Path template | Schema | 404 |
 |---|---|---|---|
 | GET | `repos/{repo}/issues/{n}` | `{state, repository_url, pull_request, labels}` | not a lesson |
-| POST | `repos/{repo}/issues` (`title`, `body`, `labels: ["leerpunt"]`) | `{number, html_url}` | — |
+| POST | `repos/{repo}/issues` (`title`, `body`, `labels: ["lesson"]`) | `{number, html_url}` | — |
 | POST | `repos/{repo}/issues/{n}/comments` (`body`) | `.html_url` | — |
 | PATCH | `repos/{repo}/issues/{n}` (`title`, `body`; or `state: closed`, `state_reason`) | `{title, state, state_reason}` | — |
 | GET | `user` | `.id` | — |
@@ -55,20 +55,20 @@ github-route).
   spec github-route; the script imports only `node:` modules and files under `scripts/` and `rails/`.
 - Forms (`<file>`, `<nr>` as in spec github-route): `pnpm issue:lesson create <title-file> <body-file>` ·
   `… comment <nr> <body-file>` · `… update <nr> <title-file> <body-file>` · `… close-duplicate <nr> <nr>` (posts
-  `duplicaat van #<nr>`, closes as duplicate) · `… close-resolved <nr> <reference>` (`'#<nr>'`, in quotes because a bare `#` starts a shell comment, a 40-character SHA or
-  `docs/template/adr/<NNNN>-<slug>.md`; posts `opgelost: <reference>`, an ADR path as `ADR <NNNN>`, the only ADR form `leerpunt-check` reads, closes as completed; the Dutch keywords stay,
-  `leerpunt-check` parses them). Before every write: the target check (an open issue with label `leerpunt`, not a PR);
-  before a closing: `GET user` id in `leerpunt.accounts`. Label setting: only `leerpunt` at creation.
+  `duplicate of #<nr>`, closes as duplicate) · `… close-resolved <nr> <reference>` (`'#<nr>'`, in quotes because a bare `#` starts a shell comment, a 40-character SHA or
+  `docs/template/adr/<NNNN>-<slug>.md`; posts `resolved: <reference>`, an ADR path as `ADR <NNNN>`, the only ADR form `lesson-check` reads, closes as completed;
+  `lesson-check` parses the key words). Before every write: the target check (an open issue with label `lesson`, not a PR);
+  before a closing: `GET user` id in `lesson.accounts`. Label setting: only `lesson` at creation.
 - Lesson reads, on `template.repository` also in an app (where `{owner}/{repo}` is the app); the reviewer's read list
   (rolhek-lezen/AC-21) takes these two endpoints with that literal name, and no other path of it:
-  - search: `gh api "search/issues?q=repo:<template.repository>+is:issue+is:open+label:leerpunt+<term>" --jq '[.items[] | {number, title, user: .user.login}]'`
+  - search: `gh api "search/issues?q=repo:<template.repository>+is:issue+is:open+label:lesson+<term>" --jq '[.items[] | {number, title, user: .user.login}]'`
   - view: `gh api "repos/<template.repository>/issues/<n>" --jq '{state, title, user: .user.login, labels: [.labels[].name], pr: (.pull_request != null)}'`
   - both show the author since spec [outside-text](outside-text.md)
 - Replaced forms (row c of the table in spec github-route), each refused for every role with the replacement verbatim:
   `gh issue list`, `ls` or `--search` → the search read; `gh issue view`, `status` → the view read; `gh issue create`,
   `comment`, `edit`, `close` and GitHub MCP issue tools → the matching `pnpm issue:lesson` form.
 - No-root state (spec github-route, branch fallback: a checked file differs; no separate session root is tried since the 2026-12-18 revision of ADR 0120): the
-  refusal reads, verbatim, `issue:leerpunt is refused here: <file> differs from the anchor and no unchanged copy can run.
+  refusal reads, verbatim, `issue:lesson is refused here: <file> differs from the anchor and no unchanged copy can run.
   Put the lesson text in the PR body under "## Lesson (to file)" and file it with the same pnpm issue:lesson create
   <title-file> <body-file> once the PR has landed. All GitHub forms: docs/operations/recipes.md.` No MCP and no owner step;
   the cleanup step of skill `opleveren` files every `## Lesson (to file)` section of a landed PR with that command.
@@ -90,17 +90,17 @@ github-route).
   reviewer, also with `CLAUDE_CODE_REMOTE=true`, then it is refused with its replacement verbatim. Test:
   `test/hooks/role-gate-github-route-lesson-replaced.test.ts`
 - **issue-leerpunt/AC-3** — Given `create`, then it posts one issue to `template.repository` with labels exactly
-  `["leerpunt"]` and prints only `lesson #<n> <url>`. Test: `test/scripts/issue-lesson.test.ts`
+  `["lesson"]` and prints only `lesson #<n> <url>`. Test: `test/scripts/issue-lesson.test.ts`
 - **issue-leerpunt/AC-4** — Given `comment`, `update`, `close-duplicate` or `close-resolved` on a number that gives 404, is a
-  PR, has no label `leerpunt`, is closed or moved to another repository, then no write call happens, the target-check line is printed, exit 1. Test:
+  PR, has no label `lesson`, is closed or moved to another repository, then no write call happens, the target-check line is printed, exit 1. Test:
   `test/scripts/issue-lesson.test.ts`
 - **issue-leerpunt/AC-5** — Given `close-duplicate <n> <m>`, then it refuses (exit 1) when `m` equals `n`, `m` gives 404 or
-  is not an open lesson, or `GET user` gives an id outside `leerpunt.accounts`; otherwise it posts `duplicaat van #<m>`,
+  is not an open lesson, or `GET user` gives an id outside `lesson.accounts`; otherwise it posts `duplicate of #<m>`,
   then closes as duplicate. Test: `test/scripts/issue-lesson.test.ts`
 - **issue-leerpunt/AC-6** — Given `close-resolved <n> <reference>`, then it refuses (exit 1) an unmerged or missing (404) PR,
   a SHA not in `main` or unknown (404), an ADR path not on `main` (404), an ADR whose `Status:` line is not exactly `accepted`
-  (ADR 0109 point 1) or an account outside `leerpunt.accounts`; otherwise
-  it posts `opgelost: <reference>` (an ADR path as `ADR <NNNN>`), then closes as completed. Test: `test/scripts/issue-lesson.test.ts`
+  (ADR 0109 point 1) or an account outside `lesson.accounts`; otherwise
+  it posts `resolved: <reference>` (an ADR path as `ADR <NNNN>`), then closes as completed. Test: `test/scripts/issue-lesson.test.ts`
 - **issue-leerpunt/AC-7** — Given any outcome, then the script writes exactly one line of at most 512 bytes in a shape from
   Reuse and UX, without response body, JSON or stack trace; a 4xx other than the 404 refusals of AC-4 to AC-6, a 5xx or a
   timeout gives the GitHub error line and exit 2; every import is a `node:` module or a relative path under `scripts/` or
@@ -118,11 +118,11 @@ github-route).
   `pnpm issue:lesson create <title-file> <body-file>`. Test: `test/hooks/role-gate-github-route-lesson.test.ts`,
   `test/docs/issue-lesson-deliver-docs.test.ts`
 - **issue-leerpunt/AC-11** (risk) — Given `create` or `update` with a title or body that does not follow the lesson form, then no GitHub call happens and one line
-  names everything that is wrong, exit 1 (Edge cases). The body is read by `readTemplate` and `checkBody` of `scripts/kit/lesson.mjs`, as the workflow `leerpunt` does on
-  `opened` and `edited`, against `.github/ISSUE_TEMPLATE/lesson.yml` of the trusted base; Dutch headings and values count as their English form, and the optional `Rationale` and `Earlier`
+  names everything that is wrong, exit 1 (Edge cases). The body is read by `readTemplate` and `checkBody` of `scripts/kit/lesson.mjs`, as the workflow `lesson` does on
+  `opened` and `edited`, against `.github/ISSUE_TEMPLATE/lesson.yml` of the trusted base; the optional `Rationale` and `Earlier`
   may be left out. `create` refuses on every problem of `checkBody` (a required heading missing or empty, an unknown kind or place, a wrong order, a missing rationale part with `Remove or simplify`): exactly what
-  that workflow would label `leerpunt-onvolledig`. `update` refuses only on a missing required heading. The title is `Lesson: ` with text after it; `update` also accepts `Leerpunt: `.
-  Cases: a full English body; a full Dutch body on `update`; a body shortened under its headings on `update`; `Check: <explanation>` as place, refused on `create` and accepted on
+  that workflow would label `lesson-incomplete`. `update` refuses only on a missing required heading. The title is `Lesson: ` with text after it.
+  Cases: a full body; a body shortened under its headings on `update`; `Check: <explanation>` as place, refused on `create` and accepted on
   `update`; per required heading one body without it; title and body both wrong (one line names both); all six required headings missing with a wrong title, and a place with a long explanation: the whole line fits in 512 bytes and ends uncut; a changed `lesson.yml` in the worktree changes nothing; `comment` and the closings are not checked.
   Test: `test/scripts/issue-lesson.test.ts`
 
@@ -130,17 +130,17 @@ github-route).
 
 | Situation | Behaviour | Error code |
 |---|---|---|
-| A file breaks a file rule | `issue:leerpunt: <file> is not allowed (<rule>)` | exit 1 |
-| Title or body does not follow the form (AC-11) | `issue:leerpunt: not the lesson form: <problem>; <problem>`; problems are `title must start with "Lesson: "` and those of `checkBody`, each as a word and the English heading, never the value: `missing: Kind`, `empty: Cost`, `unknown value: Proposed place`, `order: Source`, `twice: Kind`, `rationale missing: Metrics` | exit 1 |
-| No `lesson.yml` on the trusted base | `issue:leerpunt: .github/ISSUE_TEMPLATE/lesson.yml is not on main` | exit 1 |
-| Issue 404, moved to another repository, a PR, no label or closed | `issue:leerpunt: #<n> is not an open lesson` | exit 1 |
-| Duplicate target equal, 404 or not a lesson | `issue:leerpunt: #<m> is not an open lesson` | exit 1 |
-| Account not in the list | `issue:leerpunt: account <id> is not in leerpunt.accounts; a closing would not count` | exit 1 |
-| Evidence 404, unmerged or not in `main` | `issue:leerpunt: <reference> is not on main` | exit 1 |
-| ADR on `main` whose `Status:` line is not exactly `accepted` | `issue:leerpunt: <reference> is not an accepted ADR` | exit 1 |
-| The answer of a PATCH does not show the change (title, state and reason; the body is not compared) | `issue:leerpunt: failed (Error)` | exit 2 |
+| A file breaks a file rule | `issue:lesson: <file> is not allowed (<rule>)` | exit 1 |
+| Title or body does not follow the form (AC-11) | `issue:lesson: not the lesson form: <problem>; <problem>`; problems are `title must start with "Lesson: "` and those of `checkBody`, each as a word and the English heading, never the value: `missing: Kind`, `empty: Cost`, `unknown value: Proposed place`, `order: Source`, `rationale missing: Metrics` | exit 1 |
+| No `lesson.yml` on the trusted base | `issue:lesson: .github/ISSUE_TEMPLATE/lesson.yml is not on main` | exit 1 |
+| Issue 404, moved to another repository, a PR, no label or closed | `issue:lesson: #<n> is not an open lesson` | exit 1 |
+| Duplicate target equal, 404 or not a lesson | `issue:lesson: #<m> is not an open lesson` | exit 1 |
+| Account not in the list | `issue:lesson: account <id> is not in lesson.accounts; a closing would not count` | exit 1 |
+| Evidence 404, unmerged or not in `main` | `issue:lesson: <reference> is not on main` | exit 1 |
+| ADR on `main` whose `Status:` line is not exactly `accepted` | `issue:lesson: <reference> is not an accepted ADR` | exit 1 |
+| The answer of a PATCH does not show the change (title, state and reason; the body is not compared) | `issue:lesson: failed (Error)` | exit 2 |
 | A checked file differs | the no-root message of Reuse and UX (lesson in the PR body) | refusal |
-| Other GitHub error or timeout | `issue:leerpunt: GitHub <status> on <METHOD> <path template>` | exit 2 |
+| Other GitHub error or timeout | `issue:lesson: GitHub <status> on <METHOD> <path template>` | exit 2 |
 
 There is no retry: a PATCH that fails after the comment was posted leaves the comment, and a second run posts it again, so check
 the lesson before retrying a closing.
@@ -160,7 +160,7 @@ headings (retro/AC-14).
 
 ## Out of scope
 
-- The CI job `leerpunt-check`, which uses GraphQL with the workflow token; setting other labels.
+- The CI job `lesson-check`, which uses GraphQL with the workflow token; setting other labels.
 
 ## Test plan
 
@@ -171,7 +171,7 @@ headings (retro/AC-14).
 
 ## Open questions
 
-- **OV-1 ✅ decided** — Own spec for build PR c (owner, 2026-12-18); no label setting besides `leerpunt` at creation.
+- **OV-1 ✅ decided** — Own spec for build PR c (owner, 2026-12-18); no label setting besides `lesson` at creation.
 - **OV-2 ✅ decided** — In the no-root state the lesson goes into the PR body and is filed after landing; no MCP, no owner
   step (owner, 2026-12-18).
 - **OV-3 ✅ decided** — How strict AC-11 is (main session, 24 December 2026; the owner accepts by landing). Measured on 24 December 2026 on the 33 open lessons (21 with a Dutch title): none lacks a required heading, all titles fit, 8 have an explanation behind the place (`Check: …`)

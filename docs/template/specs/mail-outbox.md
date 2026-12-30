@@ -1,5 +1,5 @@
 ---
-status: approved # voorstel | goedgekeurd | vervallen — architect of hoofdsessie zet het in het voorstel, de merge door de eigenaar is het besluit (ADR 0046); gebouwd volgt uit de AC-dekking (ADR 0104)
+status: approved # proposed | approved | withdrawn — the architect or the main session sets it in the proposal, the owner's merge is the decision (ADR 0046); built follows from the AC coverage (ADR 0104)
 namespace: outbox
 model: opus
 modelreden: new security definer functions and a changed security definer view app.accounts (ADR 0046 point 18), concurrency with lease and for update skip locked (point 18), and the invitation flow in src/core/api/auth (point 18)
@@ -273,11 +273,11 @@ n/a — no new external service; only the existing SMTP connection (`createSmtpM
 
 | State | Text |
 |---|---|
-| invited, no row (`null`) or `sent` | Uitgenodigd |
-| invited, `queued` | Uitgenodigd · mail in de wachtrij |
-| invited, `failed` | Uitgenodigd · mail mislukt |
-| notice (`Notice`) after inviting and re-inviting; replaces "Uitnodiging verstuurd naar {email}." | Uitnodiging voor {email} staat klaar om te versturen. |
-| notice (`Notice`) after "Link sturen" (part D); replaces "Resetlink verstuurd naar {email}." | "Resetlink voor {email} staat klaar om te versturen." (OV-16) |
+| invited, no row (`null`) or `sent` | Invited |
+| invited, `queued` | Invited · email queued |
+| invited, `failed` | Invited · email failed |
+| notice (`Notice`) after inviting and re-inviting; replaces "Invitation sent to {email}." | The invitation for {email} is ready to be sent. |
+| notice (`Notice`) after "Send link" (part D); replaces "Reset link sent to {email}." | "The reset link for {email} is ready to be sent." (OV-16) |
 
 - **Focus order and keyboard:** unchanged; no new interactive element.
 

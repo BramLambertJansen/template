@@ -278,12 +278,12 @@ route in the form of `createMeRoute`, and the old file goes away. The list stays
 
   | Code | Text |
   |---|---|
-  | `ALREADY_ACTIVE` | Dit account is al actief. Een nieuwe uitnodiging is niet nodig. |
-  | `LAST_ADMIN` | Er moet minstens één beheerder overblijven. |
-  | `OWN_ACCOUNT` | Dit kan niet bij je eigen account. |
-  | `ACCOUNT_INVITED` | Dit account is nog niet actief. Nodig opnieuw uit of trek de uitnodiging in. |
-  | `ACCOUNT_BLOCKED` | Dit account is geblokkeerd. Deblokkeer het eerst. |
-  | `ACCOUNT_DEACTIVATED` | E-mailadres of wachtwoord klopt niet. |
+  | `ALREADY_ACTIVE` | This account is already active. A new invitation is not needed. |
+  | `LAST_ADMIN` | At least one administrator must remain. |
+  | `OWN_ACCOUNT` | You cannot do this with your own account. |
+  | `ACCOUNT_INVITED` | This account is not active yet. Invite again or revoke the invitation. |
+  | `ACCOUNT_BLOCKED` | This account is blocked. Unblock it first. |
+  | `ACCOUNT_DEACTIVATED` | Email address or password is incorrect. |
 
 - **Facts script.** `sourceOf` in `scripts/kit/facts-sections.mjs` takes the handler folder from the routes that `createAccountApi({ permissions, contracts: accountContracts })` returns, by identity of the contract, instead of
   from two names. It is exported as `sourceOf(contract, { account, handled })`, with `handled` the set of those contracts, so a test can give it another set. The place of the contract still follows from `account.all`.
@@ -358,9 +358,9 @@ export function InvitationPage(): ReactNode;
 
   | Code | Text |
   |---|---|
-  | `INVITATION_INVALID` | Deze uitnodiging is verlopen of al gebruikt. Vraag een nieuwe aan. |
-  | `RESET_LINK_INVALID` | Deze link is verlopen of al gebruikt. Vraag een beheerder om een nieuwe. |
-  | `AUTH_BUSY` | Het lukt nu even niet. Probeer het over een minuut opnieuw. |
+  | `INVITATION_INVALID` | This invitation has expired or has already been used. Ask an administrator for a new one. |
+  | `RESET_LINK_INVALID` | This link has expired or has already been used. Ask an administrator for a new one. |
+  | `AUTH_BUSY` | This is temporarily unavailable. Try again in a minute. |
 
 ### Own account (PR 5)
 
@@ -459,9 +459,9 @@ export function EmailConfirmPage(): ReactNode;
 
   | Code | Text |
   |---|---|
-  | `WRONG_PASSWORD` | Je huidige wachtwoord klopt niet. |
-  | `SESSION_NOT_FRESH` | Log opnieuw in om dit te wijzigen. |
-  | `EMAIL_LINK_INVALID` | Deze link is verlopen of al gebruikt. Vraag de wijziging opnieuw aan. |
+  | `WRONG_PASSWORD` | Your current password is incorrect. |
+  | `SESSION_NOT_FRESH` | Sign in again to change this. |
+  | `EMAIL_LINK_INVALID` | This link has expired or has already been used. Request the change again. |
 
 - **Login page, until PR 6.** It stays in the app and imports `BackupCodesList` from `#core/web/account/own-account/backup-codes-list.tsx`. That component reads its text through `useAccount()`, which works there because `AccountProvider` stands in `__root.tsx`. The page keeps `copy.backupCodes.title` and `.explanation`,
   which now come in through the spread, and so show an override of the app too. `src/web/lib/auth.ts` (withdrawn) has only the login left as its user.
@@ -539,9 +539,9 @@ readonly roles?: Roles; // config.roles, absent when createApp was given none
 
   | Code | Text |
   |---|---|
-  | `INVALID_CREDENTIALS` | E-mailadres of wachtwoord klopt niet. |
-  | `INVALID_TOTP` | Deze code klopt niet. Probeer het opnieuw. |
-  | `INVALID_BACKUP_CODE` | Deze herstelcode klopt niet of is al gebruikt. |
+  | `INVALID_CREDENTIALS` | Email address or password is incorrect. |
+  | `INVALID_TOTP` | This code is incorrect. Try again. |
+  | `INVALID_BACKUP_CODE` | This recovery code is incorrect or has already been used. |
 
 - **Files that go away:** `src/web/features/login/`, `src/web/lib/auth.ts` (withdrawn), `src/api/login-policy.ts` (withdrawn) and `src/shared/schemas/`. The last user of `src/web/lib/auth.ts` (withdrawn) was the login page.
 - **Bundle.** Nothing new enters the entry: `loginSearch` and the `beforeLoad` were already in it through the route file, and the texts through `src/web/copy/`. The page, its `queries.ts`, the sign-in client and `schemas.ts` stay out (AC-92, AC-35, AC-71). Measured in the throwaway copy against the same copy without the move:
@@ -580,7 +580,7 @@ So 49 tests become `kit` (a, b and the kept part of d). Not in the table, becaus
 // e2e/support/own-account.ts (kit)
 // Waits until the browser is on this path. The screen there can be of the app, so nothing on it is read.
 export async function expectPath(page: Page, path: string): Promise<void>;
-// signIn: ends when the path is no longer accountPaths.login, instead of at the button "Profielmenu"
+// signIn: ends when the path is no longer accountPaths.login, instead of at the button "Profile menu"
 
 // e2e/support/accounts.ts (kit)
 // Sets window_start of the row `duur:<user id>` in app.rate_limits 60 s back, through the pool of setInvitationState;
@@ -734,7 +734,7 @@ PR 3 to PR 7:
 - **account-module/AC-22** — Every error code moved so far (table under "Part PRs") is a core code with status 409, and `defineErrorCodes` refuses it as an own code. Test: `src/core/api/errors.test.ts`
 - **account-module/AC-33** — Each of those codes has today's text in the kit error texts. Test: `src/core/web/copy/errors.test.ts`
 - **account-module/AC-40** — `facts.mjs routes` names `src/core/api/account/` as the handler folder of the eleven routes that the module has in PR 3, and `src/api/routes/` for the six other routes under `/me` and the five of files; from PR 5 the seventeen of the module and the five of files, both lists written out in the test; a contract of `accountContracts.all` that is not in `handled` also gets `src/api/routes/`. Test: `test/scripts/facts-route-source.test.ts`
-- **account-module/AC-41** — No tracked file names `src/api/routes/accounts.ts` (withdrawn) without that marker directly after it (after the closing backtick; a marked mention carries no line number), except as history: `docs/template-changelog.md`, `docs/template-changelog.d/`, `docs/template/adr/`, `docs/plans/`, `docs/english-conversion.md`, `test/scripts/fixtures/` and the test itself. A bare mention, also with a line number, in a source written in the test is found; `src/api/routes/accounts.int.test.ts` (example) and `src/core/api/account/accounts.ts` are not. Test: `test/scripts/account-module-paths.test.ts`
+- **account-module/AC-41** — No tracked file names `src/api/routes/accounts.ts` (withdrawn) without that marker directly after it (after the closing backtick; a marked mention carries no line number), except as history: `docs/template-changelog.md`, `docs/template-changelog.d/`, `docs/template/adr/`, `docs/plans/`, `test/scripts/fixtures/` and the test itself. A bare mention, also with a line number, in a source written in the test is found; `src/api/routes/accounts.int.test.ts` (example) and `src/core/api/account/accounts.ts` are not. Test: `test/scripts/account-module-paths.test.ts`
 - **account-module/AC-42** — An error that AC-21 does not name leaves each function of `invitations` as the same object, and `sessions.revokeAll` passes every error on untranslated. Test: `src/core/api/account/services.test.ts`
 - **account-module/AC-43** — `createAccountApi` gives exactly one route for each contract of `contracts.all`, the same object, and none besides; in PR 3 those are the eleven that the test writes out by method and path, from PR 5 the seventeen. Test: `src/core/api/account/registry.test.ts`
 - **account-module/AC-44** (PR 5) — `SessionNotFoundError` gives `NOT_FOUND`, `CurrentSessionError` gives `VALIDATION` and `EmailLinkInvalidError` gives `EMAIL_LINK_INVALID` from `sessions.revoke` and `profile.confirmEmail` of the module, as an `AppError` with the original as `cause`. Test: `src/core/api/account/services.test.ts`
@@ -996,7 +996,7 @@ PR 3 to PR 7:
 | `src/shared/limits.test.ts` | 2 | `APP_LIMITS.ACCOUNTS_PAGE_SIZE` no longer exists; AC-32 replaces the assertion |
 | `src/api/routes/accounts-list-query.test.ts` (withdrawn) | 2 | reads the route file next to it and pins its import line: moves along, with the import path of core |
 | `test/scripts/starter-classes.test.ts` | 2 | the fixed list of app files that a kit test may import gets `src/shared/account.ts`, `src/web/lib/account.ts` and `src/web/lib/router.ts` (for `account-registration`) and loses the old contract file |
-| `test/scripts/expand-kit.test.ts` | 2 | its golden hash of a generated page follows one comment that names the moved list screen |
+| `test/scripts/expand-kit.test.ts` (withdrawn) | 2 | its golden hash of a generated page follows one comment that names the moved list screen |
 | `test/ui/bundle-budget.test.ts`, `test/ui/bundle.test.ts` | 2b | no assertion changes; both read the lower entry budget, and the second one's chunk helper also keeps file name and imports, for AC-35 |
 | `src/core/web/account/session.test.tsx` | 2b | loads `../lib/auth.ts` up front, so the first load of the client does not run inside the `waitFor` of AC-19; no assertion changes |
 | `src/web/features/design-system/token-components-usage.test.ts` | 2 | needs a file in `src/web/features/accounts/` and does not look at core: reads `src/core/web/account/` too, with that folder and `src/web/features/layout/` as proof that it reads anything |
@@ -1013,7 +1013,7 @@ PR 3 to PR 7:
 | `src/core/api/errors.test.ts` | 3 | uses `LAST_ADMIN` as the example of an app code; it becomes a core code, so an own code is added to keep the default 409 covered |
 | `src/core/api/account/registry.test.ts` | 3 | the first test of AC-30 pins exactly `GET /me` and `GET /accounts`; it keeps only that those two are among the routes, as the counterpart of the two refusals of AC-30, which stay; AC-43 holds the exact list of eleven |
 | `src/core/api/account/accounts-cursor.test.ts` | 3 | its own route kit gets the type argument `AccountServices`, otherwise it no longer fits `DefineAccountRoute`; no assertion |
-| `test/scripts/expand-kit.test.ts` | 3 | the goldens `specTemplate`, `specMini`, `specSkeletonTemplate` and `newResourceSkeleton` in `expand/deel-j/golden.json` follow the new example path; `newResourceBuild` stays |
+| `test/scripts/expand-kit.test.ts` (withdrawn) | 3 | the goldens `specTemplate`, `specMini`, `specSkeletonTemplate` and `newResourceSkeleton` in `expand/deel-j/golden.json` follow the new example path; `newResourceBuild` stays |
 | `src/core/api/server/compose.test.ts` | 4, 6 | `create-server/AC-4` asserts the exact configuration of `createAuth` and the mail and policy of the app. PR 4: the first test gets `paths`, also in its title, and the one on `sendInvitation` expects the kit mail for the app name instead of the outcome of a mock. PR 6: the kit policy |
 | `compose-build`, `compose-files`, `compose-jobs`, `compose-start-failure` next to it; in PR 6 also `compose-session-idle` | 4, 6 | configuration only: PR 6 drops `loginRequiresMfa`; `account` with the default paths instead of `invitationMail` (PR 4, twice in `compose-files`); `compose-start-failure` passes `createApp` without a registry and gets `roles` (PR 6) |
 | callers of `createAuth` or its options: `blocked`, `endpoints`, `purge`, `options-reset` and `runtime-warning-log` in `src/core/api/auth/`; `test/auth/harness.ts`, `auth`, `password-hashing` and `invitee-guard-pool` there; `mail-outbox` and `mail-outbox-reset` in `test/api/`; `e2e/support/accounts.ts` and `rate-limit.ts` there | 4 | the required field `paths`; no assertion |

@@ -6,18 +6,18 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 # Cloud route without docker (lessons #1079 and #1047): the files from the job log of the red check:snapshot of the PR.
-# --from-pr is the English synonym (spec english-conversion-expand, D22; test/scripts/expand-cli.test.ts keeps the pair
-# equal to bilingual.mjs).
 case "${1:-}" in
-  --van-pr|--from-pr)
+  --from-pr)
     shift
     exec node scripts/kit/snapshot-from-ci.mjs "$@"
     ;;
+  --allow-changes) ;;
+  --*) echo "db-generate.sh: unknown flag ${1%%=*}" >&2; exit 2 ;;
 esac
 if ! command -v docker >/dev/null 2>&1 || ! docker info >/dev/null 2>&1; then
   echo "✗ db:generate: docker is not reachable here (the runner needs it). In a cloud session: commit and push the" \
     "migration, wait for the red gate:slow (check:snapshot) and then run pnpm pr:snapshot <nr> (or pnpm db:generate --from-pr <nr>)" \
-    "(docs/operations/agent-walkthrough.md, \"Migratie in de cloud\")." >&2
+    "(docs/operations/agent-walkthrough.md, \"Migration in the cloud\")." >&2
   exit 1
 fi
 

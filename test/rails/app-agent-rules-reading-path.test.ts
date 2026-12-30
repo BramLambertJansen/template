@@ -6,10 +6,10 @@ import { afterEach, describe, expect, test } from 'vitest';
 import { SCENARIOS } from '../../scripts/kit/reading-path.mjs';
 
 // app-agentregels/AC-5 (docs/template/specs/app-agentregels.md): `CLAUDE.md` imports `docs/app.md`, `pnpm reading-path`
-// counts the file in every scenario with `CLAUDE.md` ("nieuwe-feature" and "lichte-fix", not "review") and measures it
+// counts the file in every scenario with `CLAUDE.md` ("new-feature" and "light-fix", not "review") and measures it
 // as kind `app` against 60 lines: a notice, never red.
 const root = path.join(import.meta.dirname, '../..');
-const LET_OP = 'let op: app: docs/app.md 61 regels, nieuw boven de streefwaarde 60 regels';
+const LET_OP = 'note: app: docs/app.md 61 lines, new above the target value 60 lines';
 const dirs: string[] = [];
 afterEach(() => {
   for (const d of dirs.splice(0)) rmSync(d, { recursive: true, force: true });
@@ -64,7 +64,7 @@ function bytes(dir: string): Record<string, unknown> {
   expect(r.status, r.stderr).toBe(0);
   const data: unknown = JSON.parse(r.stdout);
   return Object.fromEntries(
-    ['nieuwe-feature', 'lichte-fix', 'review'].map((name) => [name, field(data, 'scenarios', name, 'bytes')]),
+    ['new-feature', 'light-fix', 'review'].map((name) => [name, field(data, 'scenarios', name, 'bytes')]),
   );
 }
 
@@ -96,11 +96,11 @@ describe('app-agentregels/AC-5 leespad counts docs/app.md along', { timeout: 60_
     const withClaude = Object.entries(SCENARIOS).filter(([, paths]) => paths.includes('CLAUDE.md'));
     const withApp = Object.entries(SCENARIOS).filter(([, paths]) => paths.includes('docs/app.md'));
 
-    expect(withClaude.map(([name]) => name)).toStrictEqual(['nieuwe-feature', 'lichte-fix']);
-    expect(withApp.map(([name]) => name)).toStrictEqual(['nieuwe-feature', 'lichte-fix']);
+    expect(withClaude.map(([name]) => name)).toStrictEqual(['new-feature', 'light-fix']);
+    expect(withApp.map(([name]) => name)).toStrictEqual(['new-feature', 'light-fix']);
   });
 
-  test('app-agentregels/AC-5: the CLI counts the bytes of docs/app.md in nieuwe-feature and lichte-fix and not in review', () => {
+  test('app-agentregels/AC-5: the CLI counts the bytes of docs/app.md in new-feature and light-fix and not in review', () => {
     const base = { 'AGENTS.md': 'a'.repeat(100), 'CLAUDE.md': 'c'.repeat(10), 'docs/dod.md': 'd'.repeat(30) };
     // é counts two bytes: 1 + 2 + 1 = 4 characters, 5 bytes per line.
     const app = 'aé\n\n'.repeat(7);
@@ -108,8 +108,8 @@ describe('app-agentregels/AC-5 leespad counts docs/app.md along', { timeout: 60_
     const without = bytes(repo(base));
     const withIt = bytes(repo({ ...base, 'docs/app.md': app }));
 
-    expect(without).toStrictEqual({ 'nieuwe-feature': 140, 'lichte-fix': 110, review: 30 });
-    expect(withIt).toStrictEqual({ 'nieuwe-feature': 140 + 35, 'lichte-fix': 110 + 35, review: 30 });
+    expect(without).toStrictEqual({ 'new-feature': 140, 'light-fix': 110, review: 30 });
+    expect(withIt).toStrictEqual({ 'new-feature': 140 + 35, 'light-fix': 110 + 35, review: 30 });
   });
 
   test('app-agentregels/AC-5: without docs/app.md it is in ontbreekt of the two scenarios, not of review', () => {
@@ -117,8 +117,8 @@ describe('app-agentregels/AC-5 leespad counts docs/app.md along', { timeout: 60_
     expect(r.status, r.stderr).toBe(0);
     const data: unknown = JSON.parse(r.stdout);
 
-    expect(field(data, 'scenarios', 'nieuwe-feature', 'missing')).toContain('docs/app.md');
-    expect(field(data, 'scenarios', 'lichte-fix', 'missing')).toContain('docs/app.md');
+    expect(field(data, 'scenarios', 'new-feature', 'missing')).toContain('docs/app.md');
+    expect(field(data, 'scenarios', 'light-fix', 'missing')).toContain('docs/app.md');
     expect(field(data, 'scenarios', 'review', 'missing')).not.toContain('docs/app.md');
   });
 });
@@ -139,9 +139,9 @@ describe('app-agentregels/AC-5 the kind app: 60 lines, only a notice', { timeout
     const r = readPath(repo({ 'docs/app.md': lines(3) }, { 'docs/app.md': lines(60) }));
 
     expect(r.status, r.stderr).toBe(0);
-    expect(r.stdout.split('\n').filter((line) => line.startsWith('let op: app'))).toStrictEqual([]);
+    expect(r.stdout.split('\n').filter((line) => line.startsWith('note: app'))).toStrictEqual([]);
     // The metric itself is there: the kind exists, with its target value.
-    expect(r.stdout.split('\n')).toContain('app: 1, target value 60 regels');
+    expect(r.stdout.split('\n')).toContain('app: 1, target value 60 lines');
   });
 
   test('app-agentregels/AC-5: --json gives the kind app with target value 60 lines and the number above it', () => {
@@ -151,12 +151,12 @@ describe('app-agentregels/AC-5 the kind app: 60 lines, only a notice', { timeout
 
     expect(field(data, 'measurements', 'app')).toStrictEqual({
       aimValue: 60,
-      unit: 'regels',
+      unit: 'lines',
       count: 1,
       above: 1,
       largest: [{ name: 'docs/app.md', value: 61 }],
     });
-    expect(field(data, 'letOp')).toStrictEqual([LET_OP]);
+    expect(field(data, 'notices')).toStrictEqual([LET_OP]);
   });
 
   test('app-agentregels/AC-5: only docs/app.md counts as kind app, no other file with that name', () => {

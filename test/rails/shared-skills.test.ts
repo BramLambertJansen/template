@@ -242,8 +242,8 @@ describe('shared skills', () => {
     };
     const skill = '.claude/skills/x/SKILL.md';
 
-    expect(report(skill)).toStrictEqual([`docs:recept-rolhek:${skill}:${command}`]);
-    expect(report(REPO_FILE)).toStrictEqual([`docs:recept-rolhek:${REPO_FILE}:${command}`]);
+    expect(report(skill)).toStrictEqual([`docs:recipe-role-gate:${skill}:${command}`]);
+    expect(report(REPO_FILE)).toStrictEqual([`docs:recipe-role-gate:${REPO_FILE}:${command}`]);
   });
 
   test('shared-skills/AC-8: scripts and skill names in a shared skill hold in both repositories', () => {

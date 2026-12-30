@@ -52,7 +52,7 @@ That way `gate:fast` tests an installation that wants to write outside the workt
   again as `--ro-bind` (a fresh `/proc` is writable for root, even without capabilities: a sysctl such as
   `kernel.core_pattern` only checks the file permissions), `--tmpfs /tmp`, `--tmpfs /run`, `--tmpfs /var/run`, `--tmpfs` over
   the caller's home directory and over the caller's `$XDG_RUNTIME_DIR`, then the toolchain (the install directory of mise, the fallback directory
-  `~/.local/share/mise-terugval` from `scripts/cloud-setup.sh`, the directory of `node` and absolute PATH directories, only inside the
+  `~/.local/share/mise-fallback` from `scripts/cloud-setup.sh`, the directory of `node` and absolute PATH directories, only inside the
   home directory) again as `--ro-bind`, and last the worktree as the only `--bind`; further `--unshare-all` (no network),
   `--cap-drop ALL`, `--die-with-parent`, `--new-session` and `--chdir <werkmap>`. The timeout (default 30 s) stops bubblewrap
   with `SIGKILL`; with the process namespace all child processes stop too. Result: `{ status, stdout, stderr }`. The environment is

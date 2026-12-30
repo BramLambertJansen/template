@@ -2,15 +2,15 @@
 
 Status: accepted
 
-Revised: 2026-11-02 (#416): punt 3 en 7 volgen [0064](0064-leesbudget-per-laag.md)
-Revised: 2026-11-02 (#418): punt 3 volgt [0065](0065-grenzen-als-meting.md)
-Revised: 2026-11-05 (#541): punt 4 volgt [0080](0080-specarchief-en-bouwvorm.md) (het specarchief)
-Revised: 2026-11-12 (#692): door ADR 0089 punt 2 en 3, in de template deels: punt 5, vervalt: "elke andere statusovergang wordt geweigerd" voor herschrijven, verwijderen en hernoemen van documenten met eigenaarstatus; blijft: nooit terug naar `voorgesteld`, alleen architect en hoofdsessie schrijven een eigenaarstatus
-Revised: 2026-11-12 (#696): door ADR 0089 punt 1, 6 en 7, in punt 1 wordt "app-ADR 0100+" een app-ADR in `docs/adr/`; punt 4, `docs/template/` krijgt ook de template-ADR's en -specs, zonder archief (`docs/template/adr/`, `docs/template/specs/`); punt 5 en de vorige regel: zodra de GitHub App bewezen is, verdwijnt `check-document-status` en daarmee de guardtoets op statusovergangen, in template en app (ADR 0089 punt 5)
-Revised: 2026-11-16 (#744): ingekort tot wat nog geldt; de puntnummers zijn ongewijzigd, de oude tekst staat in git
-Revised: 2026-11-18 (#805): gewijzigd door [0095](0095-gebouwd-zonder-pr-nummer.md) punt 3 en 7, punt 5: `docs:status`
-vervalt en de developer schrijft geen `gebouwd` meer
-Revised: 2026-11-18: gewijzigd door [0098](0098-botgesprekken-sluiten.md) punt 4, 5 en 6, punt 6: het rolhek weigert reviews via de API voor elke rol, ook de kale mutatie `resolveReviewThread`, en nu ook een reviewopmerking wijzigen of wissen via REST (`repos/<repo>/pulls/comments/<id>`) en verbergen via `minimizeComment` of `unminimizeComment`, voor de directe `gh`-vorm (een omhulsel bij de hoofdsessie, of een interpreter of eigen script bij elke rol, ziet het niet, R-ROLE-10); de enige uitzonderingen zijn antwoorden in een gesprek door de hoofdsessie en het sluiten van een beantwoord en verouderd botgesprek via `pnpm pr:resolve <nr>` door de hoofdsessie, op een PR zonder beschermd pad; verruimt en verscherpt
+Revised: 2026-11-02 (#416): points 3 and 7 follow [0064](0064-leesbudget-per-laag.md)
+Revised: 2026-11-02 (#418): point 3 follows [0065](0065-grenzen-als-meting.md)
+Revised: 2026-11-05 (#541): point 4 follows [0080](0080-specarchief-en-bouwvorm.md) (the spec archive)
+Revised: 2026-11-12 (#692): by ADR 0089 points 2 and 3, in the template partly: point 5, lapses: "every other status transition is refused" for rewriting, deleting and renaming documents with an owner status; stays: never back to `voorgesteld`, only architect and main session write an owner status
+Revised: 2026-11-12 (#696): by ADR 0089 points 1, 6 and 7, in point 1 "app ADR 0100+" becomes an app ADR in `docs/adr/`; point 4, `docs/template/` also gets the template ADRs and specs, without an archive (`docs/template/adr/`, `docs/template/specs/`); point 5 and the previous line: as soon as the GitHub App is proven, `check-document-status` disappears and with it the guard check on status transitions, in template and app (ADR 0089 point 5)
+Revised: 2026-11-16 (#744): shortened to what still applies; the point numbers are unchanged, the old text is in git
+Revised: 2026-11-18 (#805): changed by [0095](0095-gebouwd-zonder-pr-nummer.md) points 3 and 7, point 5: `docs:status`
+lapses and the developer no longer writes `gebouwd`
+Revised: 2026-11-18: changed by [0098](0098-botgesprekken-sluiten.md) points 4, 5 and 6, point 6: the role gate refuses reviews through the API for every role, also the bare mutation `resolveReviewThread`, and now also changing or deleting a review comment through REST (`repos/<repo>/pulls/comments/<id>`) and hiding through `minimizeComment` or `unminimizeComment`, for the direct `gh` form (a wrapper at the main session, or an interpreter or own script at any role, it does not see, R-ROLE-10); the only exceptions are replying in a conversation by the main session and closing an answered and outdated bot conversation through `pnpm pr:resolve <nr>` by the main session, on a PR without a protected path; widens and tightens
 Revised: 2026-12-06: reference to the translated heading "Always" updated; no change in decision
 Revised: 2026-12-07: translated to English (ADR 0116, phase 4); no change in decision
 

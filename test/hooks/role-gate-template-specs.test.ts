@@ -2,7 +2,6 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 import { A4_MESSAGE, decideTransition } from '../../rails/hooks/lib/document-state.mjs';
 import { decide, loadConfig } from '../../rails/hooks/lib/role-gate.mjs';
-import { ruleId } from '../support/rule-ids.ts';
 
 // docs/template/specs/templateregime.md AC-10 and AC-11 (ADR 0089 point 1): the role gate treats
 // `docs/template/specs/` and `docs/template/adr/` exactly like `docs/specs/` and `docs/adr/`. Per role the same
@@ -60,7 +59,7 @@ interface Decision {
   context: string[];
 }
 
-/** The decision of the role gate, with the path replaced by `<pad>` so both directories become comparable. */
+/** The decision of the role gate, with the path replaced by `<path>` so both directories become comparable. */
 function verdictOf(payload: Payload, files: Record<string, string>, path: string): Decision {
   const out = decide(payload, ctx(files));
   const neutral = (lines: readonly string[]) => lines.map((line) => line.replaceAll(path, '<path>'));
@@ -185,17 +184,16 @@ describe('templateregime/AC-11 role gate: docs/template/adr/ is an ADR directory
 });
 
 // rolhek-lezen/AC-19 (ADR 0099, OV-2): architect and main session change the content of a withdrawn spec (transition
-// `besluit`); a withdrawn ADR stays unchangeable for every role (`a4`); a refused spec transition names the
+// `decision`); a withdrawn ADR stays unchangeable for every role (`a4`); a refused spec transition names the
 // transition, not the roles.
 const SPEC_LAPSED_CONTENT: [string, string, string] = ['Existing kit.', 'Other kit.', spec('withdrawn')];
-const SPEC_BUILT_CONTENT: [string, string, string] = ['Existing kit.', 'Other kit.', spec('gebouwd')];
+const SPEC_BUILT_CONTENT: [string, string, string] = ['Existing kit.', 'Other kit.', spec('built')];
 const ADR_LAPSED_CONTENT: [string, string, string] = ['The decision.', 'Another decision.', adr('withdrawn')];
 const DECIDING_ROLE = ['main session', 'architect'] as const;
 const ONLY_DECIDING_ROLE = 'only the architect and the main session';
 const agentOf = (role: string): string | undefined => (role === 'main session' ? undefined : role);
-// CHANGED (english-conversion-expand/AC-30): the id in the hook message is resolved through ruleId
 const transitionMessage = (old: string, fresh: string): string =>
-  `<path>: the transition from ${old} to ${fresh} with this content is allowed for no role (ADR 0046 point 6, ${ruleId('R-WORK-08')})`;
+  `<path>: the transition from ${old} to ${fresh} with this content is allowed for no role (ADR 0046 point 6, R-WORK-08)`;
 
 /** A Write that replaces an existing file (`base` on main and in the worktree) with `content`. */
 const rewrite = (path: string, [content, base]: [string, string], role: string | undefined) =>
@@ -231,8 +229,8 @@ describe.each(DIRS)('rolhek-lezen/AC-19 directory $name ($spec/): the content of
 
   test('rolhek-lezen/AC-19 decideTransition: the content of a withdrawn spec is a decision, unchanged is free', () => {
     const [from, to, base] = SPEC_LAPSED_CONTENT;
-    expect(decideTransition(path, base, base).result).toBe('vrij');
-    expect(decideTransition(path, base, base.replace(from, to)).result).toBe('besluit');
+    expect(decideTransition(path, base, base).result).toBe('free');
+    expect(decideTransition(path, base, base.replace(from, to)).result).toBe('decision');
   });
 
   test.each(DECIDING_ROLE)('rolhek-lezen/AC-19 %s changes the content of a built spec', (role) => {
@@ -254,7 +252,7 @@ describe.each(DIRS)('rolhek-lezen/AC-19 directory $name ($adr/): a withdrawn ADR
 
   test('rolhek-lezen/AC-19 decideTransition: the content of a withdrawn ADR is a4, a proposed ADR is free', () => {
     const base = ADR_LAPSED_CONTENT[2];
-    expect(decideTransition(path, adr('proposed'), adr('proposed').replace(from, to)).result).toBe('vrij');
+    expect(decideTransition(path, adr('proposed'), adr('proposed').replace(from, to)).result).toBe('free');
     expect(decideTransition(path, base, base.replace(from, to)).result).toBe('a4');
   });
 });
@@ -270,7 +268,7 @@ describe.each(DIRS)(
     test.each(['main session', 'architect', 'developer'])(
       'rolhek-lezen/AC-19 %s: withdrawn back to approved gives the transition message, without only architect and main session',
       (role) => {
-        const message = transitionMessage('vervallen', 'goedgekeurd');
+        const message = transitionMessage('withdrawn', 'approved');
         expect(only(rewrite(path, [backApproved, spec('proposed')], agentOf(role)).deny)).not.toContain(message);
         const deny = rewrite(path, [backApproved, spec('withdrawn')], agentOf(role)).deny;
         expect(deny).toContain(message);
@@ -279,8 +277,8 @@ describe.each(DIRS)(
     );
 
     test('rolhek-lezen/AC-19 decideTransition: withdrawn to approved with other content is refused', () => {
-      expect(decideTransition(path, spec('proposed'), backApproved).result).toBe('besluit');
-      expect(decideTransition(path, spec('withdrawn'), backApproved).result).toBe('geweigerd');
+      expect(decideTransition(path, spec('proposed'), backApproved).result).toBe('decision');
+      expect(decideTransition(path, spec('withdrawn'), backApproved).result).toBe('refused');
     });
   },
 );

@@ -345,13 +345,13 @@ export function TableSection() {
         </TableHeader>
         <TableBody>
           <TableRow>
-            <TableCell>Anna de Vries</TableCell>
+            <TableCell>Anna Vaughan</TableCell>
             <TableCell>anna@example.test</TableCell>
             <TableCell>Administrator</TableCell>
             <TableCell>Active</TableCell>
           </TableRow>
           <TableRow>
-            <TableCell>Bert Jansen</TableCell>
+            <TableCell>Bert Johnson</TableCell>
             <TableCell>bert@example.test</TableCell>
             <TableCell>User</TableCell>
             <TableCell>Invited</TableCell>

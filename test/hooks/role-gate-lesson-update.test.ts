@@ -326,7 +326,7 @@ describe('leerlus-bewijs/AC-17 cloud: the MCP issue tool is refused for every ro
     ['mcp__github__issue_write', { method: 'update', issue_number: 5, state: 'closed', state_reason: 'duplicate' }],
     ['mcp__github__issue_write', { method: 'update', issue_number: 5, state: 'closed', state_reason: 'not_planned' }],
     ['mcp__github__issue_write', { method: 'update', issue_number: 5, state: 'open' }],
-    ['mcp__github__add_issue_comment', { issue_number: 5, body: 'opgelost: #834' }],
+    ['mcp__github__add_issue_comment', { issue_number: 5, body: 'resolved: #834' }],
   ];
 
   test.each(WRITE)('leerlus-bewijs/AC-17: main session, %s → refused', (tool, input) => {
@@ -338,8 +338,8 @@ describe('leerlus-bewijs/AC-17 cloud: the MCP issue tool is refused for every ro
     expect(WRITE.map(([tool, input]) => verdict(mcp(tool, input, agent)))).toStrictEqual(WRITE.map(() => 'deny'));
   });
 
-  test('leerlus-bewijs/AC-17: mcpLezen does not contain the MCP write tools for issues', () => {
-    expect(config.mcpLezen).not.toContain('mcp__github__issue_write');
-    expect(config.mcpLezen).not.toContain('mcp__github__add_issue_comment');
+  test('leerlus-bewijs/AC-17: mcpReadOnly does not contain the MCP write tools for issues', () => {
+    expect(config.mcpReadOnly).not.toContain('mcp__github__issue_write');
+    expect(config.mcpReadOnly).not.toContain('mcp__github__add_issue_comment');
   });
 });

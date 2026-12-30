@@ -29,14 +29,14 @@ describe('facts.mjs without a working toolchain', () => {
   });
 
   test('hoofdstuk prints the chapter', () => {
-    const out = facts('hoofdstuk', '10');
+    const out = facts('chapter', '10');
     expect(out.status).toBe(0);
     expect(out.stdout).toContain('## 10.');
     expect(out.stderr).not.toContain('toolchain missing');
   });
 
   test('pad prints the level', () => {
-    const out = facts('pad', 'notities.md');
+    const out = facts('path', 'notities.md');
     expect(out.status).toBe(0);
     expect(out.stdout).toContain('notities.md: write free (default), decision owner (default)');
   });

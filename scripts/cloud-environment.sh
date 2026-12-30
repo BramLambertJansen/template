@@ -1,7 +1,7 @@
 #!/bin/sh
-# Content for the field "Setup script" of a cloud environment of Claude Code (docs/ENVIRONMENT.md, Opzetten). The field
+# Content for the field "Setup script" of a cloud environment of Claude Code (docs/ENVIRONMENT.md, Setup). The field
 # runs in the directory above the clone, so this script looks for scripts/cloud-setup.sh below the start directory:
-# in the directory itself (started in the root of a repo) and one level deeper (<naam>/scripts/), not in node_modules.
+# in the directory itself (started in the root of a repo) and one level deeper (<name>/scripts/), not in node_modules.
 # Every script found runs, in fixed order (LC_ALL=C). Exit code: that of the first script that fails, otherwise 0;
 # nothing found is exit 1. It holds no repo name: one environment serves every repo that brings this script. POSIX sh:
 # it was not measured whether the field runs its text with bash or with sh.

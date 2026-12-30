@@ -19,13 +19,13 @@ import { makeSource, writeDriver } from './trial-fixture';
 // check:new-resource.
 // Contract for these tests:
 //   script(root: string, naam: string): void | Promise    package.json script without pnpm; `&&` steps via sh -c
-//                                                          with cwd root; `pnpm <naam>` as a step runs internally;
+//                                                          with cwd root; `pnpm <name>` as a step runs internally;
 //                                                          PATH starts with <root>/node_modules/.bin; GIT_* repo
 //                                                          variables removed from the environment of the child;
 //                                                          throws/rejects on a non-zero exit or an unknown script
-//                                                          (message contains `geen script <naam>`)
+//                                                          (message contains `geen script <name>`)
 //   ruimOp(pad: string, prefix: string): boolean          true = removed; false = refused (nothing removed,
-//                                                          console.error `✗ check:new-resource: weigert <pad> te verwijderen: niet de eigen tijdelijke map`)
+//                                                          console.error `✗ check:new-resource: weigert <path> te verwijderen: niet de eigen tijdelijke map`)
 // On import: no process, no directory, no output.
 // CHANGED (old-app-route-removed, ADR 0133): the copy is the assembled starter. The copy is tested through draaiProef
 // (the spec names no new function for it), no longer through `copy()`.
@@ -341,7 +341,7 @@ describe('onSignal', () => {
     // The stack trace of the failing child process stays; the check itself ends with one ✗ line, without its own
     // stack trace. CHANGED (old-app-route-removed): the line names the generator, so another early stop is not green.
     expect(result.stderr.trim().split('\n').at(-1)).toBe(
-      '✗ check:new-resource: node scripts/kit/new-resource.mjs time-entries faalde',
+      '✗ check:new-resource: node scripts/kit/new-resource.mjs time-entries failed',
     );
     expect(result.stderr).not.toContain('check-new-resource.mjs');
     expect(remaining(worktree, 'new-resource-')).toEqual([]);

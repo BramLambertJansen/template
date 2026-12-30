@@ -8,8 +8,8 @@ import { coreTexts } from './support/language.ts';
 // Spec csv-export: the button in the DataTable example on the real stack.
 const BOM = '﻿';
 const HEADER = 'Name;Role';
-const ANNA = 'Anna de Vries;User';
-const BERT = 'Bert Jansen;Administrator';
+const ANNA = 'Anna Vaughan;User';
+const BERT = 'Bert Johnson;Administrator';
 const CLARA = 'Clara with a long example name for responsive data tables;User';
 
 async function openExample(page: Page): Promise<Locator> {

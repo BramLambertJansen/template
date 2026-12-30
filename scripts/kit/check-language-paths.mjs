@@ -1,4 +1,4 @@
-// The path names that `check:language` judges (spec english-conversion-names, rule 6 and D3): each file or directory that
+// The path names that `check:language` judges (spec english-conversion-names, rule 6 and D3), or with `--all` each one in the tree: each file or directory that
 // a branch adds, also by a rename, whose own name holds a Dutch word. A name that the base already has is not new.
 import { isDutchPathPart } from './check-language-names.mjs';
 
@@ -13,14 +13,11 @@ const KEPT_FILES = new Set([
   'src/web/routes/_app/email-bevestigen.tsx',
   'src/web/routes/uitnodiging.tsx',
 ]);
-/** The tools, tests and fixtures of the conversion itself (D3). */
-const CONVERSION = /^(?:rails|scripts|test)\/.*(?:english|expand-)/;
 /** English names that read as Dutch: "input-nul" is about the NUL byte. */
 const ENGLISH_PARTS = /^input-nul(?:\.|$)/;
 
 /** @param {string} file */
-const kept = (file) =>
-  KEPT_FILES.has(file) || CONVERSION.test(file) || KEPT_DIRECTORIES.some((directory) => file.startsWith(directory));
+const kept = (file) => KEPT_FILES.has(file) || KEPT_DIRECTORIES.some((directory) => file.startsWith(directory));
 
 /** Every file and directory of a list of files. @param {readonly string[]} files */
 function namesOf(files) {

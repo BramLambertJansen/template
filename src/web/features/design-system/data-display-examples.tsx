@@ -16,8 +16,8 @@ import {
 } from '#web/ui/kit.ts';
 
 const rows = [
-  { id: 'anna', name: 'Anna de Vries', role: 'user', roleLabel: 'User' },
-  { id: 'bert', name: 'Bert Jansen', role: 'admin', roleLabel: 'Administrator' },
+  { id: 'anna', name: 'Anna Vaughan', role: 'user', roleLabel: 'User' },
+  { id: 'bert', name: 'Bert Johnson', role: 'admin', roleLabel: 'Administrator' },
   {
     id: 'clara',
     name: 'Clara with a long example name for responsive data tables',

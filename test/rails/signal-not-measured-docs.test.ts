@@ -8,7 +8,7 @@ const read = (file: string): string => readFileSync(path.join(root, file), 'utf8
 const oneLine = (text: string): string => text.replace(/\s+/g, ' ').trim();
 
 const CHECKLIST =
-  '`unknown (no measurement data)` is answered `<label>: not measured`, never `Omzeiling: geen` (ADR 0123).';
+  '`unknown (no measurement data)` is answered `<label>: not measured`, never `Circumvention: none` (ADR 0123).';
 const WALKTHROUGH =
   'Where the project hooks do not run, as in a cloud thread of a Project, "refused then retried" is `unknown (no measurement data)` and the answer is `refused then retried: not measured`: `pnpm pr:merge` accepts it only on a docs-only PR, otherwise the owner lands it (ADR 0123).';
 

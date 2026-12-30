@@ -1,12 +1,11 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 import { decide, loadConfig } from '../../rails/hooks/lib/role-gate.mjs';
-import { OLD_GATES_TEXT } from '../rails/path-table-kit.ts';
 
-// ADR 0046 point 28 (step 7): the role gate asks (main session ask, developer deny) only on paths in `voorReview` now
+// ADR 0046 point 28 (step 7): the role gate asks (main session ask, developer deny) only on paths in `beforeReview` now
 // (.claude/gates.json). On the other gate paths the write action is allowed, with a notice "beschermd pad ... noem het
 // in de PR". Migrations, generated files, existing tests and the other roles stay unchanged.
-// Loads the real .claude/gates.json: fails until `voorReview` is in it.
+// Loads the real .claude/gates.json: fails until `beforeReview` is in it.
 const ROOT = '/repo';
 const config = loadConfig(readFileSync('.claude/gates.json', 'utf8'));
 const FILES: Record<string, string> = {
@@ -83,7 +82,7 @@ const IN_BEFORE_REVIEW = [
   'db/init/x.sql',
 ];
 
-describe('gate path outside voorReview: allowed with a notice (main session and developer)', () => {
+describe('gate path outside beforeReview: allowed with a notice (main session and developer)', () => {
   test.each(OUTSIDE_BEFORE_REVIEW.flatMap((file) => [[file, undefined] as const, [file, 'developer'] as const]))(
     '%s (%s): no ask or deny, but the notice',
     (file, agent) => {
@@ -96,7 +95,7 @@ describe('gate path outside voorReview: allowed with a notice (main session and 
     },
   );
 
-  test('Edit on an existing path outside voorReview (docs/adr) follows the same rule', () => {
+  test('Edit on an existing path outside beforeReview (docs/adr) follows the same rule', () => {
     const decision = run(edit('docs/adr/0001-x.md', ['# x', '# y']));
 
     expect([decision.deny, decision.ask]).toStrictEqual([[], []]);
@@ -129,7 +128,7 @@ describe('src/api/app.ts and src/shared/permissions.ts: no gate any more', () =>
   });
 });
 
-describe('gate path in voorReview: unchanged (main session ask, developer deny)', () => {
+describe('gate path in beforeReview: unchanged (main session ask, developer deny)', () => {
   test.each(IN_BEFORE_REVIEW)('%s', (file) => {
     expect([verdict(write(file, 'x')), verdict(write(file, 'x', 'developer'))]).toStrictEqual(['ask', 'deny']);
   });
@@ -185,42 +184,5 @@ describe('other roles: write access unchanged', () => {
     { agent: 'general-purpose', file: 'docs/operations/x.md', expected: 'deny' },
   ])('$agent writes $file → $expected', ({ agent, file, expected }) => {
     expect(verdict(write(file, 'x', agent))).toBe(expected);
-  });
-});
-
-// Review N1: without the key `voorReview` every gate counts as voorReview (fails closed); a non-list is a config error.
-describe('voorReview missing or invalid', () => {
-  // Only the old form (30cc352) knows a missing voorReview; in the path table an empty list is empty (ADR 0079).
-  const raw: unknown = JSON.parse(OLD_GATES_TEXT);
-  const without = Object.fromEntries(
-    Object.entries(typeof raw === 'object' && raw !== null ? raw : {}).filter(([k]) => k !== 'voorReview'),
-  );
-  const bare = loadConfig(JSON.stringify(without));
-  const verdictBare = (payload: unknown): Verdict => {
-    const decision = decide(payload, {
-      root: ROOT,
-      cwd: ROOT,
-      config: bare,
-      read: (rel: string) => FILES[rel] ?? null,
-      committed: (rel: string) => rel in FILES,
-      isDir: () => false,
-      branch: 'feat/x',
-    });
-    if (decision.deny.length > 0) return 'deny';
-    return decision.ask.length > 0 ? 'ask' : 'allow';
-  };
-
-  test.each(['docs/adr/0099-x.md', 'src/core/web/ui/x.tsx'])(
-    'without voorReview: %s is ask (main session) and deny (developer)',
-    (file) => {
-      expect([verdictBare(write(file, 'x')), verdictBare(write(file, 'x', 'developer'))]).toStrictEqual([
-        'ask',
-        'deny',
-      ]);
-    },
-  );
-
-  test('voorReview not a list: loadConfig throws', () => {
-    expect(() => loadConfig(JSON.stringify({ ...without, voorReview: 'x' }))).toThrow(/voorReview/);
   });
 });

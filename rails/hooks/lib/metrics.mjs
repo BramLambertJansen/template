@@ -3,7 +3,6 @@
 // beyond the prefix, file content or secrets. Tested in test/hooks/metrics.test.ts.
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
-import { envValue } from './bilingual.mjs';
 import { payloadCwd } from './root.mjs';
 
 const TOOL_EVENTS = new Set(['PreToolUse', 'PermissionRequest', 'PermissionDenied', 'PostToolUse', 'PostToolUseFailure']);
@@ -93,10 +92,10 @@ function commonDir(dir) {
 
 /** @param {string | undefined} head */
 function branchFromHead(head) {
-  if (head === undefined) return 'onbekend';
+  if (head === undefined) return 'unknown';
   const ref = symbolicRef(head);
   if (ref?.startsWith('heads/')) return ref.slice('heads/'.length);
-  return DETACHED_HEAD.test(head) ? 'detached' : 'onbekend';
+  return DETACHED_HEAD.test(head) ? 'detached' : 'unknown';
 }
 
 /** Branch from `HEAD` in the git dir, without a git process. @param {string | null} root */
@@ -107,7 +106,7 @@ export function branch(root) {
 /** Bash: at most two safe words (the second only after a program from SUBCOMMANDO); `X=..` can be a secret. @param {string} command */
 export function bashKey(command) {
   const [first = '', second = '', ...rest] = command.trim().split(/\s+/);
-  if (/^[A-Za-z_][A-Za-z0-9_]*=/.test(first)) return 'env-toewijzing';
+  if (/^[A-Za-z_][A-Za-z0-9_]*=/.test(first)) return 'env-assignment';
   if (!/^[A-Za-z0-9_][A-Za-z0-9_.-]*$/.test(first)) return '';
   // A trial push is no CI round: fixed label; the arguments are only read, never stored.
   if (first === 'git' && second === 'push' && rest.some((w) => w === '--dry-run' || w === '-n')) return 'git push --dry-run';
@@ -119,11 +118,11 @@ function agentKey(type) {
   return typeof type === 'string' && /^[a-z][a-z0-9-]{0,63}$/.test(type) ? `agent ${type}` : 'agent';
 }
 
-/** Path relative to the repo root (without a repo: to cwd); outside it `buiten-repo`. @param {unknown} filePath @param {string} cwd */
+/** Path relative to the repo root (without a repo: to cwd); outside it `outside-repo`. @param {unknown} filePath @param {string} cwd */
 function pathKey(filePath, cwd) {
   if (typeof filePath !== 'string' || filePath === '') return '';
   const rel = path.relative(repoRoot(cwd) ?? path.resolve(cwd), path.resolve(cwd, filePath));
-  if (rel === '..' || rel.startsWith(`..${path.sep}`) || path.isAbsolute(rel)) return 'buiten-repo';
+  if (rel === '..' || rel.startsWith(`..${path.sep}`) || path.isAbsolute(rel)) return 'outside-repo';
   return rel === '' ? '.' : rel.split(path.sep).join('/');
 }
 
@@ -148,7 +147,7 @@ function toolcalls(response) {
 
 /** @param {unknown} value */
 function sessionId(value) {
-  return typeof value === 'string' && /^[A-Za-z0-9_-]+$/.test(value) ? value : 'onbekend';
+  return typeof value === 'string' && /^[A-Za-z0-9_-]+$/.test(value) ? value : 'unknown';
 }
 
 /** The permission_mode as a fixed mode name (letters only); otherwise undefined and `m` is left out. @param {unknown} value */
@@ -163,7 +162,7 @@ function baseFields(p, e, now) {
     e,
     s: sessionId(p['session_id']),
     b: branchFromHead(findRepo(payloadCwd(p))?.head),
-    a: text(p['agent_type']) ?? 'hoofdsessie',
+    a: text(p['agent_type']) ?? 'main-session',
   };
 }
 
@@ -216,16 +215,13 @@ export function line(payload, now) {
 }
 
 /**
- * The directory with the metrics files: `METING_DIR` (or `METRICS_DIR`, english-conversion-expand/AC-44; both set: null),
- * otherwise `<git common dir>/agent-meting` from `cwd` (outside git tracking, the same directory for a worktree too).
+ * The directory with the metrics files: `METRICS_DIR`, otherwise `<git common dir>/agent-meting` from `cwd` (outside git tracking, the same directory for a worktree too).
  * Outside a repo null: then nothing is written or read.
  * @param {string} cwd
  * @param {Record<string, string | undefined>} env
  */
 export function storageDir(cwd, env) {
-  const parsed = envValue('metricsEnv', 'METING_DIR', env);
-  if ('error' in parsed) return null;
-  const own = parsed.value;
+  const own = env['METRICS_DIR'];
   if (own !== undefined && own !== '') return own;
   const repo = findRepo(cwd);
   return repo === null ? null : path.join(commonDir(repo.dir), 'agent-meting');

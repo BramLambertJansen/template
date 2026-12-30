@@ -50,8 +50,8 @@ n/a — no external service.
   - `rails/web-globaal`: "No matchMedia, userAgent, isMobile or store library in the web zone: breakpoints in CSS,
     UI state in the URL, server data via queries.ts (R-WEB-01)."
   - `pgtap-vorm` (ratchet, strict): "pgTAP form (R-TEST-05): after `begin;` first `set search_path = tap, public;`, and
-    `select plan(<n>);` before the first `set local role`; no no_plan()." Key `db/tests/<bestand>: <reden>`, with
-    reason `search_path`, `plan ontbreekt`, `plan na set local role` or `no_plan`.
+    `select plan(<n>);` before the first `set local role`; no no_plan()." Key `db/tests/<file>: <reason>`, with
+    reason `search_path`, `plan is missing`, `plan after set local role` or `no_plan`.
 
 ## Acceptance criteria
 
@@ -98,8 +98,8 @@ Lint fixtures in `test/rails/eslint-route.test.ts`; per fixture the set of rail 
   named reason: `good.sql` (psql meta lines `\set …`, comment, `begin;`, `set search_path = tap, public;`,
   `select plan(3);`, `set local role app_authenticated;`) none; `without-begin.sql` (without `begin;`, otherwise good) none;
   `search-path-missing.sql`, `search-path-different.sql` (`set search_path = public, tap;`) and `search-path-later.sql`
-  (an `insert` first) `search_path`; `plan-missing.sql` `plan ontbreekt`; `plan-after-role.sql` and `plan-after-definer.sql`
-  (`set local role app_definer;` before the plan) `plan na set local role`; `no-plan.sql` (`select no_plan();`) `no_plan`.
+  (an `insert` first) `search_path`; `plan-missing.sql` `plan is missing`; `plan-after-role.sql` and `plan-after-definer.sql`
+  (`set local role app_definer;` before the plan) `plan after set local role`; `no-plan.sql` (`select no_plan();`) `no_plan`.
   Capitals and extra spaces (`SET search_path=tap,public;`) count as good. Test: `test/rails/pgtap-form.test.ts`
 - **proza-checks/AC-11** — Given a fixture root without a `db/tests` directory, then the check gives no violation and no error. Test: `test/rails/pgtap-form.test.ts`
 - **proza-checks/AC-12** — Given a pgTAP violation in `db/tests/`, then `pnpm ratchet` is red with the message of

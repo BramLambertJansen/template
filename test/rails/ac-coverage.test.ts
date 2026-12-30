@@ -5,30 +5,28 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { afterEach, describe, expect, test } from 'vitest';
 import { unsafeCast } from '../../src/core/shared/unsafe-cast.ts';
-import { acIds, documentInfo } from '../../rails/hooks/lib/document-state.mjs';
+import { acIds } from '../../rails/hooks/lib/document-state.mjs';
 import { docsViolations, wholeWord, SPEC_FILE, TEST_FILE } from '../../scripts/kit/check-docs.mjs';
 import { readerSections, specs } from '../../scripts/kit/facts-sections.mjs';
 import { acItems } from '../../scripts/kit/ac-check.mjs';
 import { acItem, acTextViolations } from '../../scripts/kit/ac-text.mjs';
-import { bucketCompare } from '../../scripts/kit/invariance-markdown.mjs';
 import { isEnglish } from '../../scripts/kit/language-detector.mjs';
 
 // Spec gebouwd-zonder-nummer (ADR 0104), tests before the build: the pure AC coverage of
-// `rails/hooks/lib/ac-coverage.mjs` and what check:docs (rule 6 id recognition, rule 7 `:vorm`, rule 14 dead path) and
-// `feiten specs` read from it. AC-5, AC-6 (rewritten), AC-16, AC-17, AC-22, AC-23, AC-25 and AC-30 to AC-32. The cases
+// `rails/hooks/lib/ac-coverage.mjs` and what check:docs (rule 6 id recognition, rule 7 `:form`, rule 14 dead path) and
+// `facts specs` read from it. AC-5, AC-6 (rewritten), AC-16, AC-17, AC-22, AC-23, AC-25 and AC-30 to AC-32. The cases
 // against the merge base are in test/rails/ac-coverage-base.test.ts.
 //
 // The API the tests pin (rails/hooks/lib/ac-coverage.mjs, pure: no fs, no git):
-//   ownerStatus(text)                  `status: gebouwd…` (any comment) → 'goedgekeurd'; else status; none → undefined
-//   builtLine(text)                    the literal status line if it starts with `status: gebouwd`, else null
-//   coverageOfSpec({ file, text }, boom)  → { eigenaar, stand: 'niet' | 'deels' | 'gebouwd', gebouwd: string[], genoemd: string[], levend: string[] }
-//   acCoverage(boom)                       → Map<specpad, Dekking>; boom = { bestanden, lees }
-// The module takes over TESTBESTAND, SPEC_FILE and wholeWord from scripts/kit/check-docs.mjs (which re-exports
+//   ownerStatus(text)                  the word of the status line; none → undefined
+//   coverageOfSpec({ file, text }, tree)  → { owner, stand: 'not' | 'partly' | 'built', built: string[], named: string[], living: string[] }
+//   acCoverage(tree)                       → Map<spec path, Coverage>; tree = { files, read }
+// The module takes over TEST_FILE, SPEC_FILE and wholeWord from scripts/kit/check-docs.mjs (which re-exports
 // them).
 const ROOT = path.resolve(import.meta.dirname, '../..');
 const MODULE = path.join(ROOT, 'rails/hooks/lib/ac-coverage.mjs');
 
-interface Boom {
+interface Tree {
   files: readonly string[];
   read: (path: string) => string | null;
 }
@@ -41,9 +39,8 @@ interface Coverage {
 }
 interface AcCoverageModule {
   ownerStatus: (text: string) => string | undefined;
-  builtLine: (text: string) => string | null;
-  coverageOfSpec: (spec: { file: string; text: string }, boom: Boom) => Coverage;
-  acCoverage: (boom: Boom) => Map<string, Coverage>;
+  coverageOfSpec: (spec: { file: string; text: string }, tree: Tree) => Coverage;
+  acCoverage: (tree: Tree) => Map<string, Coverage>;
 }
 
 /** Loads rails/hooks/lib/ac-coverage.mjs; a missing module or function is a failed assertion, not an import error. */
@@ -55,12 +52,12 @@ async function load(): Promise<AcCoverageModule> {
     await import(pathToFileURL(MODULE).href),
     'dynamic import; the shape is in AcCoverageModule',
   );
-  for (const name of ['ownerStatus', 'builtLine', 'coverageOfSpec', 'acCoverage'])
+  for (const name of ['ownerStatus', 'coverageOfSpec', 'acCoverage'])
     expect(typeof mod[name], `ac-coverage.mjs does not export ${name}`).toBe('function');
   return unsafeCast<AcCoverageModule>(mod, 'shape checked above');
 }
 
-function boom(files: Record<string, string>): Boom {
+function makeTree(files: Record<string, string>): Tree {
   return { files: Object.keys(files), read: (path) => files[path] ?? null };
 }
 
@@ -78,11 +75,11 @@ function specText(status: string, namespace: string, lines: string[]): string {
     '',
     `# ${namespace}`,
     '',
-    '## Hergebruik en UX',
+    '## Reuse and UX',
     '',
     'No new UI.',
     '',
-    '## Acceptatiecriteria',
+    '## Acceptance criteria',
     '',
     ...lines,
     '',
@@ -108,7 +105,7 @@ describe('rails/hooks/lib/ac-coverage.mjs: pure and shared with check-docs', () 
     expect(forbidden).toStrictEqual([]);
   });
 
-  test('gebouwd-zonder-nummer/AC-16: TESTBESTAND, SPEC_FILE and wholeWord move and check-docs exports them again', async () => {
+  test('gebouwd-zonder-nummer/AC-16: TEST_FILE, SPEC_FILE and wholeWord move and check-docs exports them again', async () => {
     const mod = unsafeCast<Record<string, unknown>>(await load(), 'the module is loaded');
     expect(mod['TEST_FILE']).toBe(TEST_FILE);
     expect(mod['SPEC_FILE']).toBe(SPEC_FILE);
@@ -118,8 +115,8 @@ describe('rails/hooks/lib/ac-coverage.mjs: pure and shared with check-docs', () 
 
 // --- AC-5: the withdrawn form ----------------------------------------------------------------------------------------
 
-describe('AC-5: an AC in the withdrawn form is not in levend', () => {
-  const lines = (number: string, text = `Vervallen door ADR ${number} (reason). Was: Given something.`) => [
+describe('AC-5: an AC in the withdrawn form is not in living', () => {
+  const lines = (number: string, text = `Withdrawn by ADR ${number} (reason). Was: Given something.`) => [
     ac('v', 1),
     `- **v/AC-2** — ${text}`,
   ];
@@ -131,45 +128,45 @@ describe('AC-5: an AC in the withdrawn form is not in levend', () => {
       ['docs/specs/v.md', 'docs/adr/0100-proces.md'],
     ];
     for (const [file, adrPath] of testCases) {
-      const text = specText('goedgekeurd', 'v', lines('0100'));
-      const tree = boom({ [file]: text, [adrPath]: adr('geaccepteerd'), 'test/v.test.ts': testText('v/AC-1') });
+      const text = specText('approved', 'v', lines('0100'));
+      const tree = makeTree({ [file]: text, [adrPath]: adr('accepted'), 'test/v.test.ts': testText('v/AC-1') });
       const coverage = coverageOfSpec({ file, text }, tree);
       expect(coverage.living, file).toStrictEqual(['AC-1']);
       expect(coverage.built, file).toStrictEqual(['AC-1']);
-      expect(coverage.stand, file).toBe('gebouwd');
+      expect(coverage.stand, file).toBe('built');
     }
   });
 
   test.each([
-    ['an unknown number', { [ADR_TEMPLATE]: adr('geaccepteerd') }, '0999'],
-    ['an ADR with status proposed', { [ADR_TEMPLATE]: adr('voorgesteld') }, '0100'],
-    ['an ADR with status withdrawn', { [ADR_TEMPLATE]: adr('vervallen') }, '0100'],
-    ['an ADR with status superseded by NNNN', { [ADR_TEMPLATE]: adr('vervangen door 0101') }, '0100'],
+    ['an unknown number', { [ADR_TEMPLATE]: adr('accepted') }, '0999'],
+    ['an ADR with status proposed', { [ADR_TEMPLATE]: adr('proposed') }, '0100'],
+    ['an ADR with status withdrawn', { [ADR_TEMPLATE]: adr('withdrawn') }, '0100'],
+    ['an ADR with status superseded by NNNN', { [ADR_TEMPLATE]: adr('superseded by 0101') }, '0100'],
     [
       'an ADR in the wrong directory (docs/adr for a template spec)',
-      { 'docs/adr/0100-proces.md': adr('geaccepteerd') },
+      { 'docs/adr/0100-proces.md': adr('accepted') },
       '0100',
     ],
   ])('gebouwd-zonder-nummer/AC-5: %s keeps the AC alive', async (_name, adrs, number) => {
     const { coverageOfSpec } = await load();
     const file = specPath('v');
-    const text = specText('goedgekeurd', 'v', lines(number));
-    const coverage = coverageOfSpec({ file, text }, boom({ [file]: text, ...adrs }));
+    const text = specText('approved', 'v', lines(number));
+    const coverage = coverageOfSpec({ file, text }, makeTree({ [file]: text, ...adrs }));
     expect(coverage.living).toStrictEqual(['AC-1', 'AC-2']);
     expect(coverage.built).toStrictEqual([]);
   });
 
-  test('gebouwd-zonder-nummer/AC-5: "Vervallen door ADR" elsewhere in the text than right after the dash is no withdrawn form', async () => {
+  test('gebouwd-zonder-nummer/AC-5: "Withdrawn by ADR" elsewhere in the text than right after the dash is no withdrawn form', async () => {
     const { coverageOfSpec } = await load();
     const file = specPath('v');
     const elsewhere = [
       ac('v', 1),
-      '- **v/AC-2** — Given something. Vervallen door ADR 0100 (too late).',
-      '- **v/AC-3** — **Vervallen door ADR 0100**',
-      '  - **v/AC-4** — Vervallen door ADR 0100 (indented is no item).',
+      '- **v/AC-2** — Given something. Withdrawn by ADR 0100 (too late).',
+      '- **v/AC-3** — **Withdrawn by ADR 0100**',
+      '  - **v/AC-4** — Withdrawn by ADR 0100 (indented is no item).',
     ];
-    const text = specText('goedgekeurd', 'v', elsewhere);
-    const coverage = coverageOfSpec({ file, text }, boom({ [file]: text, [ADR_TEMPLATE]: adr('geaccepteerd') }));
+    const text = specText('approved', 'v', elsewhere);
+    const coverage = coverageOfSpec({ file, text }, makeTree({ [file]: text, [ADR_TEMPLATE]: adr('accepted') }));
     expect(coverage.living).toStrictEqual(['AC-1', 'AC-2', 'AC-3']);
   });
 });
@@ -179,73 +176,73 @@ describe('AC-5: an AC in the withdrawn form is not in levend', () => {
 describe('AC-16: acCoverage per spec', () => {
   const twoAcs = (ns: string) => [ac(ns, 1), ac(ns, 2)];
   const trees = (): Record<string, string> => ({
-    [specPath('vol')]: specText('goedgekeurd', 'vol', twoAcs('vol')),
-    [specPath('half')]: specText('goedgekeurd', 'half', twoAcs('half')),
-    [specPath('leeg')]: specText('goedgekeurd', 'leeg', twoAcs('leeg')),
-    [specPath('voorstel')]: specText('voorstel', 'voorstel', twoAcs('voorstel')),
-    [specPath('verval')]: specText('vervallen', 'verval', twoAcs('verval')),
+    [specPath('vol')]: specText('approved', 'vol', twoAcs('vol')),
+    [specPath('half')]: specText('approved', 'half', twoAcs('half')),
+    [specPath('leeg')]: specText('approved', 'leeg', twoAcs('leeg')),
+    [specPath('proposed')]: specText('proposed', 'proposed', twoAcs('proposed')),
+    [specPath('verval')]: specText('withdrawn', 'verval', twoAcs('verval')),
     'test/dekking.test.ts': testText(
       'vol/AC-1',
       'vol/AC-2',
       'half/AC-1',
-      'voorstel/AC-1',
-      'voorstel/AC-2',
+      'proposed/AC-1',
+      'proposed/AC-2',
       'verval/AC-1',
       'verval/AC-2',
     ),
   });
 
-  test('gebouwd-zonder-nummer/AC-16: approved with a test for every, some or no live AC: gebouwd n/n, deels n/m, niet 0/m', async () => {
+  test('gebouwd-zonder-nummer/AC-16: approved with a test for every, some or no live AC: built n/n, partly n/m, not 0/m', async () => {
     const { acCoverage } = await load();
-    const card = acCoverage(boom(trees()));
+    const card = acCoverage(makeTree(trees()));
     expect(card.get(specPath('vol'))).toMatchObject({
-      owner: 'goedgekeurd',
-      stand: 'gebouwd',
+      owner: 'approved',
+      stand: 'built',
       built: ['AC-1', 'AC-2'],
       living: ['AC-1', 'AC-2'],
     });
-    expect(card.get(specPath('half'))).toMatchObject({ stand: 'deels', built: ['AC-1'], living: ['AC-1', 'AC-2'] });
-    expect(card.get(specPath('leeg'))).toMatchObject({ stand: 'niet', built: [], living: ['AC-1', 'AC-2'] });
+    expect(card.get(specPath('half'))).toMatchObject({ stand: 'partly', built: ['AC-1'], living: ['AC-1', 'AC-2'] });
+    expect(card.get(specPath('leeg'))).toMatchObject({ stand: 'not', built: [], living: ['AC-1', 'AC-2'] });
   });
 
-  test('gebouwd-zonder-nummer/AC-16: proposed and withdrawn with tests for every AC: stand niet, the same gebouwd and levend as with approved', async () => {
+  test('gebouwd-zonder-nummer/AC-16: proposed and withdrawn with tests for every AC: stand not, the same built and living as with approved', async () => {
     const { acCoverage } = await load();
-    const card = acCoverage(boom(trees()));
-    for (const name of ['voorstel', 'verval'])
+    const card = acCoverage(makeTree(trees()));
+    for (const name of ['proposed', 'verval'])
       expect(card.get(specPath(name)), name).toMatchObject({
-        stand: 'niet',
+        stand: 'not',
         built: ['AC-1', 'AC-2'],
         living: ['AC-1', 'AC-2'],
       });
-    expect(card.get(specPath('voorstel'))?.owner).toBe('voorstel');
-    expect(card.get(specPath('verval'))?.owner).toBe('vervallen');
+    expect(card.get(specPath('proposed'))?.owner).toBe('proposed');
+    expect(card.get(specPath('verval'))?.owner).toBe('withdrawn');
   });
 
-  test('gebouwd-zonder-nummer/AC-16: approved without ACs or with only withdrawn ACs: stand niet, 0/0 (OV-9)', async () => {
+  test('gebouwd-zonder-nummer/AC-16: approved without ACs or with only withdrawn ACs: stand not, 0/0 (OV-9)', async () => {
     const { acCoverage } = await load();
     const lapsed = [
-      '- **alle/AC-1** — Vervallen door ADR 0100 (reason). Was: one.',
-      '- **alle/AC-2** — Vervallen door ADR 0100 (reason). Was: two.',
+      '- **alle/AC-1** — Withdrawn by ADR 0100 (reason). Was: one.',
+      '- **alle/AC-2** — Withdrawn by ADR 0100 (reason). Was: two.',
     ];
     const card = acCoverage(
-      boom({
-        [specPath('geen')]: specText('goedgekeurd', 'geen', []),
-        [specPath('alle')]: specText('goedgekeurd', 'alle', lapsed),
-        [ADR_TEMPLATE]: adr('geaccepteerd'),
+      makeTree({
+        [specPath('geen')]: specText('approved', 'geen', []),
+        [specPath('alle')]: specText('approved', 'alle', lapsed),
+        [ADR_TEMPLATE]: adr('accepted'),
         'test/x.test.ts': testText('geen/AC-1'),
       }),
     );
     for (const name of ['geen', 'alle'])
-      expect(card.get(specPath(name)), name).toMatchObject({ stand: 'niet', built: [], living: [] });
+      expect(card.get(specPath(name)), name).toMatchObject({ stand: 'not', built: [], living: [] });
   });
 
   test('gebouwd-zonder-nummer/AC-16: acCoverage takes only spec files and no _ files or other directories', async () => {
     const { acCoverage } = await load();
     const card = acCoverage(
-      boom({
-        [specPath('echt')]: specText('goedgekeurd', 'echt', [ac('echt', 1)]),
-        'docs/template/specs/_sjabloon.md': specText('goedgekeurd', 'sjabloon', [ac('sjabloon', 1)]),
-        'docs/anders/spec.md': specText('goedgekeurd', 'anders', [ac('anders', 1)]),
+      makeTree({
+        [specPath('echt')]: specText('approved', 'echt', [ac('echt', 1)]),
+        'docs/template/specs/_sjabloon.md': specText('approved', 'sjabloon', [ac('sjabloon', 1)]),
+        'docs/anders/spec.md': specText('approved', 'anders', [ac('anders', 1)]),
       }),
     );
     expect([...card.keys()]).toStrictEqual([specPath('echt')]);
@@ -255,8 +252,8 @@ describe('AC-16: acCoverage per spec', () => {
     const { acCoverage } = await load();
     const lines = [ac('mijn', 1), ac('mijn', 2), ac('mijn', 3), ac('mijn', 4), ac('mijn', 5)];
     const card = acCoverage(
-      boom({
-        'docs/template/specs/mijn-spec.md': specText('goedgekeurd', 'mijn', [
+      makeTree({
+        'docs/template/specs/mijn-spec.md': specText('approved', 'mijn', [
           ...lines,
           '',
           'See also andere-spec/AC-7 for the follow-up.',
@@ -271,7 +268,7 @@ describe('AC-16: acCoverage per spec', () => {
       }),
     );
     expect(card.get('docs/template/specs/mijn-spec.md')).toMatchObject({
-      stand: 'deels',
+      stand: 'partly',
       built: ['AC-1', 'AC-2'],
       living: ['AC-1', 'AC-2', 'AC-3', 'AC-4', 'AC-5'],
     });
@@ -280,99 +277,65 @@ describe('AC-16: acCoverage per spec', () => {
   test('gebouwd-zonder-nummer/AC-16: a cross-reference andere-spec/AC-n is no own AC, and a test for it covers the other spec', async () => {
     const { acCoverage } = await load();
     const card = acCoverage(
-      boom({
-        [specPath('eigen')]: specText('goedgekeurd', 'eigen', [
+      makeTree({
+        [specPath('eigen')]: specText('approved', 'eigen', [
           ac('eigen', 1),
           '- **andere/AC-7** — Cross-reference, no own AC.',
           '',
           'See `andere-spec/AC-7`.',
         ]),
-        [specPath('andere-spec')]: specText('goedgekeurd', 'andere', [ac('andere', 7)]),
+        [specPath('andere-spec')]: specText('approved', 'andere', [ac('andere', 7)]),
         'test/x.test.ts': testText('eigen/AC-1', 'andere-spec/AC-7'),
       }),
     );
-    expect(card.get(specPath('eigen'))).toMatchObject({ stand: 'gebouwd', built: ['AC-1'], living: ['AC-1'] });
-    expect(card.get(specPath('andere-spec'))).toMatchObject({ stand: 'gebouwd', built: ['AC-7'], living: ['AC-7'] });
+    expect(card.get(specPath('eigen'))).toMatchObject({ stand: 'built', built: ['AC-1'], living: ['AC-1'] });
+    expect(card.get(specPath('andere-spec'))).toMatchObject({ stand: 'built', built: ['AC-7'], living: ['AC-7'] });
   });
 
   test('gebouwd-zonder-nummer/AC-16: AC ids are in ascending numeric order, also at AC-10 and higher', async () => {
     const { acCoverage } = await load();
     const card = acCoverage(
-      boom({
-        [specPath('n')]: specText('goedgekeurd', 'n', [ac('n', 10), ac('n', 2), ac('n', 1)]),
+      makeTree({
+        [specPath('n')]: specText('approved', 'n', [ac('n', 10), ac('n', 2), ac('n', 1)]),
         'test/n.test.ts': testText('n/AC-10', 'n/AC-2'),
       }),
     );
     expect(card.get(specPath('n'))).toMatchObject({
-      stand: 'deels',
+      stand: 'partly',
       built: ['AC-2', 'AC-10'],
       living: ['AC-1', 'AC-2', 'AC-10'],
     });
   });
 });
 
-// --- AC-17: gebouwd is an old form of goedgekeurd --------------------------------------------------------------------
+// --- AC-17: the owner status and the marker --------------------------------------------------------------------------
 
-describe('AC-17: an existing status: gebouwd reads as goedgekeurd', () => {
-  const LINES = ['status: gebouwd', 'status: gebouwd # #12', 'status: gebouwd # another comment'];
-
-  test.each(LINES)('gebouwd-zonder-nummer/AC-17: ownerStatus and builtLine read "%s"', async (line) => {
-    const { ownerStatus, builtLine } = await load();
-    const text = `---\n${line}\nnamespace: x\n---\n\n# X\n`;
-    expect(ownerStatus(text)).toBe('goedgekeurd');
-    expect(builtLine(text)).toBe(line);
-  });
-
-  test('gebouwd-zonder-nummer/AC-17: ownerStatus keeps the three owner statuses, builtLine is then null', async () => {
-    const { ownerStatus, builtLine } = await load();
-    for (const status of ['voorstel', 'goedgekeurd', 'vervallen', 'goedgekeurd # #12']) {
+describe('AC-17: the owner status is read as it stands', () => {
+  test('gebouwd-zonder-nummer/AC-17: ownerStatus keeps the three owner statuses', async () => {
+    const { ownerStatus } = await load();
+    for (const status of ['proposed', 'approved', 'withdrawn', 'approved # #12']) {
       const text = `---\nstatus: ${status}\nnamespace: x\n---\n\n# X\n`;
       expect(ownerStatus(text), status).toBe(status.split(' ')[0]);
-      expect(builtLine(text), status).toBeNull();
     }
     expect(ownerStatus('# Without a header\n')).toBeUndefined();
   });
 
-  test.each(['docs/specs/demo.md', 'docs/template/specs/demo.md'])(
-    'gebouwd-zonder-nummer/AC-17: documentInfo gives %s with an old built line the status goedgekeurd',
-    (file) => {
-      for (const line of LINES) {
-        const text = `---\n${line}\nnamespace: demo\n---\n\n# Demo\n`;
-        expect(documentInfo(file, text)?.status, line).toBe('goedgekeurd');
-      }
-    },
-  );
-
   test('gebouwd-zonder-nummer/AC-17: the marker (not yet built) does not change the derivation: with a test built, without not', async () => {
     const { coverageOfSpec } = await load();
     const file = specPath('m');
-    const text = specText('gebouwd # #12', 'm', [
-      ac('m', 1),
-      '- **m/AC-2** (nog niet gebouwd) — Given more, then more.',
-    ]);
+    const text = specText('approved', 'm', [ac('m', 1), '- **m/AC-2** (not yet built) — Given more, then more.']);
     const withIt = coverageOfSpec(
       { file, text },
-      boom({ [file]: text, 'test/m.test.ts': testText('m/AC-1', 'm/AC-2') }),
+      makeTree({ [file]: text, 'test/m.test.ts': testText('m/AC-1', 'm/AC-2') }),
     );
     expect(withIt).toMatchObject({
-      owner: 'goedgekeurd',
-      stand: 'gebouwd',
+      owner: 'approved',
+      stand: 'built',
       built: ['AC-1', 'AC-2'],
       living: ['AC-1', 'AC-2'],
     });
-    const without = coverageOfSpec({ file, text }, boom({ [file]: text, 'test/m.test.ts': testText('m/AC-1') }));
-    expect(without).toMatchObject({ stand: 'deels', built: ['AC-1'], living: ['AC-1', 'AC-2'] });
-  });
-
-  test('gebouwd-zonder-nummer/AC-17: check:docs reads the old line as approved: without tests no dead-path message, with full coverage there is one', async () => {
-    for (const map of ['docs/specs', 'docs/template/specs']) {
-      const file = `${map}/oud.md`;
-      const text = specText('gebouwd # #12', 'oud', [ac('oud', 1), '', 'See `scripts/kit/weg.mjs`.']);
-      const withoutTest = await deadPaths({ [file]: text });
-      expect(withoutTest, `${file} without a test`).toStrictEqual([]);
-      const withTest = await deadPaths({ [file]: text, 'test/oud.test.ts': testText('oud/AC-1') });
-      expect(withTest, `${file} with a test`).toStrictEqual([`docs:${file}:dood-pad:scripts/kit/weg.mjs`]);
-    }
+    const without = coverageOfSpec({ file, text }, makeTree({ [file]: text, 'test/m.test.ts': testText('m/AC-1') }));
+    expect(without).toMatchObject({ stand: 'partly', built: ['AC-1'], living: ['AC-1', 'AC-2'] });
   });
 });
 
@@ -400,20 +363,20 @@ async function keys(files: Record<string, string>, part: string): Promise<string
   const violations = await docsViolations(repo(files));
   return violations.map(({ key }) => key).filter((key) => key.includes(part));
 }
-const deadPaths = (files: Record<string, string>) => keys(files, ':dood-pad:');
+const deadPaths = (files: Record<string, string>) => keys(files, ':dead-path:');
 
 const DEAD = 'scripts/kit/weg.mjs';
 const DEMO = 'docs/template/specs/demo.md';
-const DEAD_KEY = `docs:${DEMO}:dood-pad:${DEAD}`;
+const DEAD_KEY = `docs:${DEMO}:dead-path:${DEAD}`;
 const TEST_DEMO = { 'test/demo.test.ts': testText('demo/AC-1') };
 
 /** An approved spec with AC-1 (tested) and a line of prose outside any AC item. */
-function withProse(proseLines: string[], status = 'goedgekeurd', extra: Record<string, string> = TEST_DEMO) {
+function withProse(proseLines: string[], status = 'approved', extra: Record<string, string> = TEST_DEMO) {
   return { [DEMO]: specText(status, 'demo', [ac('demo', 1), '', ...proseLines]), ...extra };
 }
 
-describe('AC-6 (rewritten): the markers (vervallen), (nieuw) and (voorbeeld) for a spec with a built AC', () => {
-  test.each(['(vervallen)', '(nieuw)', '(voorbeeld)'])(
+describe('AC-6 (rewritten): the markers (withdrawn), (new) and (example) for a spec with a built AC', () => {
+  test.each(['(withdrawn)', '(new)', '(example)'])(
     'gebouwd-zonder-nummer/AC-6: %s right after the path, also after whitespace or one line break: no message',
     async (marking) => {
       // Control: without the marker the check does report (the spec has a built AC).
@@ -425,9 +388,9 @@ describe('AC-6 (rewritten): the markers (vervallen), (nieuw) and (voorbeeld) for
 
   test('gebouwd-zonder-nummer/AC-6: with another word in between, or an empty line in between, there is a message', async () => {
     const forms = [
-      `\`${DEAD}\` is (vervallen).`,
-      `\`${DEAD}\` still (nieuw)`,
-      `\`${DEAD}\`\n\n(vervallen)`,
+      `\`${DEAD}\` is (withdrawn).`,
+      `\`${DEAD}\` still (new)`,
+      `\`${DEAD}\`\n\n(withdrawn)`,
       `\`${DEAD}\` (other)`,
     ];
     for (const form of forms)
@@ -445,13 +408,13 @@ describe('AC-6 (rewritten): the markers (vervallen), (nieuw) and (voorbeeld) for
 
 describe('AC-22: rule 14 checks every spec with at least one built AC, except the list item of an unbuilt AC', () => {
   const twoAcs = (extra: string[]) => ({
-    [DEMO]: specText('goedgekeurd', 'demo', [ac('demo', 1), ...extra]),
+    [DEMO]: specText('approved', 'demo', [ac('demo', 1), ...extra]),
     ...TEST_DEMO,
   });
 
   test('gebouwd-zonder-nummer/AC-22: a dead path outside the list item of an unbuilt AC is reported, also for a partly built spec', async () => {
     const partly = {
-      [DEMO]: specText('goedgekeurd', 'demo', [ac('demo', 1), ac('demo', 2), '', `See \`${DEAD}\`.`]),
+      [DEMO]: specText('approved', 'demo', [ac('demo', 1), ac('demo', 2), '', `See \`${DEAD}\`.`]),
       ...TEST_DEMO,
     };
     expect(await deadPaths(partly)).toStrictEqual([DEAD_KEY]);
@@ -460,7 +423,7 @@ describe('AC-22: rule 14 checks every spec with at least one built AC, except th
 
   test('gebouwd-zonder-nummer/AC-22: a dead path in a built AC item itself is reported', async () => {
     const files = {
-      [DEMO]: specText('goedgekeurd', 'demo', [ac('demo', 1, `Given \`${DEAD}\`, then something.`), ac('demo', 2)]),
+      [DEMO]: specText('approved', 'demo', [ac('demo', 1, `Given \`${DEAD}\`, then something.`), ac('demo', 2)]),
       ...TEST_DEMO,
     };
     expect(await deadPaths(files)).toStrictEqual([DEAD_KEY]);
@@ -485,12 +448,12 @@ describe('AC-22: rule 14 checks every spec with at least one built AC, except th
     expect(await deadPaths(twoAcs(withHeading))).toStrictEqual([DEAD_KEY]);
   });
 
-  test('gebouwd-zonder-nummer/AC-22: a spec with stand niet does not run the dead-path check (without tests, proposed or withdrawn)', async () => {
+  test('gebouwd-zonder-nummer/AC-22: a spec with stand not does not run the dead-path check (without tests, proposed or withdrawn)', async () => {
     // Control: the same text with a built AC does report.
     expect(await deadPaths(withProse([`See \`${DEAD}\`.`]))).toStrictEqual([DEAD_KEY]);
-    expect(await deadPaths(withProse([`See \`${DEAD}\`.`], 'goedgekeurd', {}))).toStrictEqual([]);
-    expect(await deadPaths(withProse([`See \`${DEAD}\`.`], 'voorstel'))).toStrictEqual([]);
-    expect(await deadPaths(withProse([`See \`${DEAD}\`.`], 'vervallen'))).toStrictEqual([]);
+    expect(await deadPaths(withProse([`See \`${DEAD}\`.`], 'approved', {}))).toStrictEqual([]);
+    expect(await deadPaths(withProse([`See \`${DEAD}\`.`], 'proposed'))).toStrictEqual([]);
+    expect(await deadPaths(withProse([`See \`${DEAD}\`.`], 'withdrawn'))).toStrictEqual([]);
   });
 
   // Rule 14 reads `named`, so AC-31 adds and removes no baseline key.
@@ -502,42 +465,36 @@ describe('AC-22: rule 14 checks every spec with at least one built AC, except th
       'See `src/weg.ts`.',
     ];
     const without = {
-      [DEMO]: specText('goedgekeurd', 'demo', lines),
+      [DEMO]: specText('approved', 'demo', lines),
       'test/demo.test.ts': testText('extra/AC-9'),
     };
     const outside = { ...without, 'test/elders.test.ts': testText('demo/AC-1') };
-    const expected = [`docs:${DEMO}:dood-pad:src/weg.ts`, DEAD_KEY];
+    const expected = [`docs:${DEMO}:dead-path:src/weg.ts`, DEAD_KEY];
     expect((await deadPaths(outside)).sort()).toStrictEqual([...expected].sort());
     expect(await deadPaths(without), 'control: no test file names an AC').toStrictEqual([]);
   });
 });
 
-describe('AC-23: rule 7 (:vorm) checks "Kopieer de vorm van" as long as the spec is not fully built', () => {
-  const FORM_KEY = `docs:${DEMO}:vorm`;
+describe('AC-23: rule 7 (:vorm) checks "Copy the shape of" as long as the spec is not fully built', () => {
+  const FORM_KEY = `docs:${DEMO}:form`;
   const withForm = (status: string, lines: string[], tests: Record<string, string> = TEST_DEMO) => ({
     [DEMO]: specText(status, 'demo', lines).replace(
-      '## Hergebruik en UX',
-      `## Kopieer de vorm van\n\n- \`scripts/kit/bestaat.mjs\`\n- \`${DEAD}\` (does not exist yet)\n\n## Hergebruik en UX`,
+      '## Reuse and UX',
+      `## Copy the shape of\n\n- \`scripts/kit/bestaat.mjs\`\n- \`${DEAD}\` (does not exist yet)\n\n## Reuse and UX`,
     ),
     ...tests,
   });
-  const form = (files: Record<string, string>) => keys(files, ':vorm');
+  const form = (files: Record<string, string>) => keys(files, ':form');
 
-  test('gebouwd-zonder-nummer/AC-23: reported for proposed and approved with stand niet or deels, not for stand gebouwd (also an old built line with full coverage) or withdrawn', async () => {
-    // Reported for voorstel and for goedgekeurd with state niet or deels.
-    expect(await form(withForm('voorstel', [ac('demo', 1)]))).toStrictEqual([FORM_KEY]);
-    expect(await form(withForm('goedgekeurd', [ac('demo', 1)], {}))).toStrictEqual([FORM_KEY]);
-    expect(await form(withForm('goedgekeurd', [ac('demo', 1), ac('demo', 2)]))).toStrictEqual([FORM_KEY]);
+  test('gebouwd-zonder-nummer/AC-23: reported for proposed and approved with stand not or partly, not for stand built or withdrawn', async () => {
+    // Reported for proposed and for approved with state not or partly.
+    expect(await form(withForm('proposed', [ac('demo', 1)]))).toStrictEqual([FORM_KEY]);
+    expect(await form(withForm('approved', [ac('demo', 1)], {}))).toStrictEqual([FORM_KEY]);
+    expect(await form(withForm('approved', [ac('demo', 1), ac('demo', 2)]))).toStrictEqual([FORM_KEY]);
     // Control: the same spec without tests does report.
-    expect(await form(withForm('goedgekeurd', [ac('demo', 1)], {}))).toStrictEqual([FORM_KEY]);
-    expect(await form(withForm('goedgekeurd', [ac('demo', 1)]))).toStrictEqual([]);
-    expect(await form(withForm('gebouwd # #12', [ac('demo', 1)]))).toStrictEqual([]);
-    expect(await form(withForm('vervallen', [ac('demo', 1)]))).toStrictEqual([]);
-  });
-
-  test('gebouwd-zonder-nummer/AC-23: an old built line without full coverage counts as approved with stand niet or deels: reported', async () => {
-    expect(await form(withForm('gebouwd # #12', [ac('demo', 1)], {}))).toStrictEqual([FORM_KEY]);
-    expect(await form(withForm('gebouwd', [ac('demo', 1), ac('demo', 2)]))).toStrictEqual([FORM_KEY]);
+    expect(await form(withForm('approved', [ac('demo', 1)], {}))).toStrictEqual([FORM_KEY]);
+    expect(await form(withForm('approved', [ac('demo', 1)]))).toStrictEqual([]);
+    expect(await form(withForm('withdrawn', [ac('demo', 1)]))).toStrictEqual([]);
   });
 
   // Rule 7 reads `named`, so AC-31 adds and removes no baseline key.
@@ -547,30 +504,29 @@ describe('AC-23: rule 7 (:vorm) checks "Kopieer de vorm van" as long as the spec
       'test/demo.test.ts': testText('extra/AC-9'),
       'test/elders.test.ts': testText(...ids),
     });
-    for (const status of ['goedgekeurd', 'gebouwd # #12'])
-      expect(await form(withForm(status, lines, elsewhere('demo/AC-1', 'demo/AC-2'))), status).toStrictEqual([]);
-    expect(await form(withForm('goedgekeurd', lines, elsewhere('demo/AC-1')))).toStrictEqual([FORM_KEY]);
+    expect(await form(withForm('approved', lines, elsewhere('demo/AC-1', 'demo/AC-2')))).toStrictEqual([]);
+    expect(await form(withForm('approved', lines, elsewhere('demo/AC-1')))).toStrictEqual([FORM_KEY]);
   });
 });
 
 // --- AC-25: facts specs ----------------------------------------------------------------------------------------------
 
-describe('AC-25: feiten specs shows the derived state', () => {
+describe('AC-25: facts specs shows the derived state', () => {
   const MAP = 'docs/template/specs';
   const files: Record<string, string> = {
-    [`${MAP}/a.md`]: specText('goedgekeurd', 'a', [ac('a', 1), ac('a', 2)]),
-    [`${MAP}/b.md`]: specText('goedgekeurd', 'b', [ac('b', 1), ac('b', 2)]),
-    [`${MAP}/c.md`]: specText('goedgekeurd', 'c', [ac('c', 1)]),
-    [`${MAP}/d.md`]: specText('gebouwd # #5', 'd', [ac('d', 1)]),
-    [`${MAP}/e.md`]: specText('voorstel', 'e', [ac('e', 1)]),
-    [`${MAP}/f.md`]: specText('vervallen', 'f', [ac('f', 1)]),
+    [`${MAP}/a.md`]: specText('approved', 'a', [ac('a', 1), ac('a', 2)]),
+    [`${MAP}/b.md`]: specText('approved', 'b', [ac('b', 1), ac('b', 2)]),
+    [`${MAP}/c.md`]: specText('approved', 'c', [ac('c', 1)]),
+    [`${MAP}/d.md`]: specText('approved', 'd', [ac('d', 1)]),
+    [`${MAP}/e.md`]: specText('proposed', 'e', [ac('e', 1)]),
+    [`${MAP}/f.md`]: specText('withdrawn', 'f', [ac('f', 1)]),
     'test/stand.test.ts': testText('a/AC-1', 'a/AC-2', 'b/AC-1', 'd/AC-1', 'e/AC-1'),
   };
   const names = ['a.md', 'b.md', 'c.md', 'd.md', 'e.md', 'f.md'];
   const readerWith = (withTree: boolean) => ({
     read: (path: string) => files[path] ?? null,
     list: (map: string) => (map === MAP ? names : []),
-    ...(withTree ? { boom: () => boom(files) } : {}),
+    ...(withTree ? { tree: () => makeTree(files) } : {}),
   });
 
   function row(out: unknown, spec: string): unknown {
@@ -579,59 +535,59 @@ describe('AC-25: feiten specs shows the derived state', () => {
     return list.find((item) => typeof item === 'object' && item !== null && Reflect.get(item, 'spec') === spec);
   }
 
-  test('gebouwd-zonder-nummer/AC-25: specs(lezer, map) gives per spec { spec, status, stand, gebouwd, levend } with counts', () => {
+  test('gebouwd-zonder-nummer/AC-25: specs(lezer, map) gives per spec { spec, status, stand, built, living } with counts', () => {
     const out: unknown = specs(readerWith(true), MAP);
     expect(row(out, 'a.md')).toStrictEqual({
       spec: 'a.md',
-      status: 'gebouwd',
-      stand: 'gebouwd',
+      status: 'built',
+      stand: 'built',
       built: 2,
       living: 2,
     });
     expect(row(out, 'b.md')).toStrictEqual({
       spec: 'b.md',
-      status: 'deels 1/2',
-      stand: 'deels',
+      status: 'partly 1/2',
+      stand: 'partly',
       built: 1,
       living: 2,
     });
     expect(row(out, 'c.md')).toStrictEqual({
       spec: 'c.md',
-      status: 'goedgekeurd',
-      stand: 'niet',
+      status: 'approved',
+      stand: 'not',
       built: 0,
       living: 1,
     });
     expect(row(out, 'd.md')).toStrictEqual({
       spec: 'd.md',
-      status: 'gebouwd',
-      stand: 'gebouwd',
+      status: 'built',
+      stand: 'built',
       built: 1,
       living: 1,
     });
-    expect(row(out, 'e.md')).toStrictEqual({ spec: 'e.md', status: 'voorstel', stand: 'niet', built: 1, living: 1 });
-    expect(row(out, 'f.md')).toStrictEqual({ spec: 'f.md', status: 'vervallen', stand: 'niet', built: 0, living: 1 });
+    expect(row(out, 'e.md')).toStrictEqual({ spec: 'e.md', status: 'proposed', stand: 'not', built: 1, living: 1 });
+    expect(row(out, 'f.md')).toStrictEqual({ spec: 'f.md', status: 'withdrawn', stand: 'not', built: 0, living: 1 });
   });
 
-  test('gebouwd-zonder-nummer/AC-25: a reader without a tree gives every spec an empty gebouwd and stand niet', () => {
+  test('gebouwd-zonder-nummer/AC-25: a reader without a tree gives every spec an empty built and stand not', () => {
     const out: unknown = specs(readerWith(false), MAP);
-    for (const name of names) expect(row(out, name), name).toMatchObject({ stand: 'niet', built: 0 });
-    expect(row(out, 'a.md')).toMatchObject({ status: 'goedgekeurd' });
+    for (const name of names) expect(row(out, name), name).toMatchObject({ stand: 'not', built: 0 });
+    expect(row(out, 'a.md')).toMatchObject({ status: 'approved' });
   });
 
-  test('gebouwd-zonder-nummer/AC-25: the default list shows no spec with stand gebouwd and the count line counts per state; --all shows everything', () => {
+  test('gebouwd-zonder-nummer/AC-25: the default list shows no spec with stand built and the count line counts per state; --all shows everything', () => {
     const standard: unknown = readerSections(readerWith(true), { all: false }).specs();
     expect(standard).toMatchObject({
       'docs/template/specs/': [
-        { spec: 'b.md', status: 'deels 1/2' },
-        { spec: 'c.md', status: 'goedgekeurd' },
-        { spec: 'e.md', status: 'voorstel' },
+        { spec: 'b.md', status: 'partly 1/2' },
+        { spec: 'c.md', status: 'approved' },
+        { spec: 'e.md', status: 'proposed' },
       ],
     });
     const rest: unknown =
       typeof standard === 'object' && standard !== null ? Reflect.get(standard, 'rest docs/template/specs/') : null;
-    expect(rest).toMatch(/2 gebouwd/);
-    expect(rest).toMatch(/1 vervallen/);
+    expect(rest).toMatch(/2 built/);
+    expect(rest).toMatch(/1 withdrawn/);
     const all: unknown = readerSections(readerWith(true), { all: true }).specs();
     const list: unknown = typeof all === 'object' && all !== null ? Reflect.get(all, 'docs/template/specs/') : null;
     expect(Array.isArray(list) ? list.length : -1).toBe(6);
@@ -645,10 +601,10 @@ const acRaw = (namespace: string, id: string, text = 'Given something, then some
 const SUFFIX_ACS = [ac('n', 1), acRaw('n', 'AC-5'), acRaw('n', 'AC-5b'), ac('n', 10)];
 
 describe('AC-30: an AC id with a letter suffix is one id', () => {
-  test('gebouwd-zonder-nummer/AC-30: levend is AC-1, AC-5, AC-5b, AC-10 in natural order', async () => {
+  test('gebouwd-zonder-nummer/AC-30: living is AC-1, AC-5, AC-5b, AC-10 in natural order', async () => {
     const { coverageOfSpec, acCoverage } = await load();
-    const text = specText('goedgekeurd', 'n', SUFFIX_ACS);
-    const tree = boom({ [specPath('n')]: text, 'test/n.test.ts': testText('n/AC-1') });
+    const text = specText('approved', 'n', SUFFIX_ACS);
+    const tree = makeTree({ [specPath('n')]: text, 'test/n.test.ts': testText('n/AC-1') });
     expect(coverageOfSpec({ file: specPath('n'), text }, tree).living).toStrictEqual([
       'AC-1',
       'AC-5',
@@ -658,13 +614,13 @@ describe('AC-30: an AC id with a letter suffix is one id', () => {
     expect(acCoverage(tree).get(specPath('n'))?.living).toStrictEqual(['AC-1', 'AC-5', 'AC-5b', 'AC-10']);
   });
 
-  test('gebouwd-zonder-nummer/AC-30: AC-5b is built exactly when a test file names <naam>/AC-5b', async () => {
+  test('gebouwd-zonder-nummer/AC-30: AC-5b is built exactly when a test file names <name>/AC-5b', async () => {
     const { coverageOfSpec } = await load();
-    const text = specText('goedgekeurd', 'n', SUFFIX_ACS);
+    const text = specText('approved', 'n', SUFFIX_ACS);
     const build = (...ids: string[]) =>
       coverageOfSpec(
         { file: specPath('n'), text },
-        boom({ [specPath('n')]: text, 'test/n.test.ts': testText(...ids) }),
+        makeTree({ [specPath('n')]: text, 'test/n.test.ts': testText(...ids) }),
       );
     expect(build('n/AC-5b').built).toStrictEqual(['AC-5b']);
     expect(build('n/AC-5').built).toStrictEqual(['AC-5']);
@@ -674,8 +630,8 @@ describe('AC-30: an AC id with a letter suffix is one id', () => {
 
   test('gebouwd-zonder-nummer/AC-30: AC-5bc and AC-5B are no AC id', async () => {
     const { coverageOfSpec } = await load();
-    const text = specText('goedgekeurd', 'n', [ac('n', 1), acRaw('n', 'AC-5bc'), acRaw('n', 'AC-5B')]);
-    const tree = boom({ [specPath('n')]: text, 'test/n.test.ts': testText('n/AC-1', 'n/AC-5bc', 'n/AC-5B') });
+    const text = specText('approved', 'n', [ac('n', 1), acRaw('n', 'AC-5bc'), acRaw('n', 'AC-5B')]);
+    const tree = makeTree({ [specPath('n')]: text, 'test/n.test.ts': testText('n/AC-1', 'n/AC-5bc', 'n/AC-5B') });
     const coverage = coverageOfSpec({ file: specPath('n'), text }, tree);
     expect(coverage.living).toStrictEqual(['AC-1']);
     expect(coverage.built).toStrictEqual(['AC-1']);
@@ -684,65 +640,65 @@ describe('AC-30: an AC id with a letter suffix is one id', () => {
   test('gebouwd-zonder-nummer/AC-30: a test like app-thema/AC-5b builds AC-5b of a spec with namespace app-thema', async () => {
     const { coverageOfSpec } = await load();
     const file = specPath('thema-spec');
-    const text = specText('goedgekeurd', 'app-thema', [ac('app-thema', 5), acRaw('app-thema', 'AC-5b')]);
+    const text = specText('approved', 'app-thema', [ac('app-thema', 5), acRaw('app-thema', 'AC-5b')]);
     const e2e =
       "test('app-thema/AC-5b: with --density-control 2rem and --density-focus-ring 1px Button is 44 px high', async () => {});\n";
-    const coverage = coverageOfSpec({ file, text }, boom({ [file]: text, 'e2e/app-theme.spec.ts': e2e }));
+    const coverage = coverageOfSpec({ file, text }, makeTree({ [file]: text, 'e2e/app-theme.spec.ts': e2e }));
     expect(coverage.living).toStrictEqual(['AC-5', 'AC-5b']);
     expect(coverage.built).toStrictEqual(['AC-5b']);
   });
 
-  test('gebouwd-zonder-nummer/AC-30: the withdrawn form of AC-5b removes exactly AC-5b from levend', async () => {
+  test('gebouwd-zonder-nummer/AC-30: the withdrawn form of AC-5b removes exactly AC-5b from living', async () => {
     const { coverageOfSpec } = await load();
-    const text = specText('goedgekeurd', 'v', [
+    const text = specText('approved', 'v', [
       ac('v', 1),
-      acRaw('v', 'AC-5b', 'Vervallen door ADR 0100 (reason). Was: Given something.'),
+      acRaw('v', 'AC-5b', 'Withdrawn by ADR 0100 (reason). Was: Given something.'),
     ]);
-    const tree = boom({
+    const tree = makeTree({
       [specPath('v')]: text,
-      [ADR_TEMPLATE]: adr('geaccepteerd'),
+      [ADR_TEMPLATE]: adr('accepted'),
       'test/v.test.ts': testText('v/AC-1'),
     });
     const coverage = coverageOfSpec({ file: specPath('v'), text }, tree);
     expect(coverage.living).toStrictEqual(['AC-1']);
-    expect(coverage.stand).toBe('gebouwd');
+    expect(coverage.stand).toBe('built');
     // Control: with a proposed (not accepted) ADR the suffixed AC is not withdrawn, so it is alive.
-    const open = boom({
+    const open = makeTree({
       [specPath('v')]: text,
-      [ADR_TEMPLATE]: adr('voorgesteld'),
+      [ADR_TEMPLATE]: adr('proposed'),
       'test/v.test.ts': testText('v/AC-1'),
     });
     expect(coverageOfSpec({ file: specPath('v'), text }, open).living).toStrictEqual(['AC-1', 'AC-5b']);
   });
 
   test('gebouwd-zonder-nummer/AC-30: acIds returns AC-5b as one id, also with the marker', () => {
-    const text = specText('voorstel', 'n', [
+    const text = specText('proposed', 'n', [
       acRaw('n', 'AC-5b'),
-      acRaw('n', 'AC-7b').replace('** —', '** (nog niet gebouwd) —'),
+      acRaw('n', 'AC-7b').replace('** —', '** (not yet built) —'),
     ]);
     const { all, marked } = acIds(text);
     expect([...all]).toStrictEqual(['n/AC-5b', 'n/AC-7b']);
     expect([...marked]).toStrictEqual(['n/AC-7b']);
   });
 
-  test('gebouwd-zonder-nummer/AC-30: ac-toets acItems reads AC-5b as one id', () => {
-    const text = `${acRaw('x', 'AC-5b')} Toets: \`test/x.test.ts\`\n`;
+  test('gebouwd-zonder-nummer/AC-30: ac-check acItems reads AC-5b as one id', () => {
+    const text = `${acRaw('x', 'AC-5b')} Test: \`test/x.test.ts\`\n`;
     expect(acItems(text, new Set(['x'])).map((item) => item.id)).toStrictEqual(['AC-5b']);
   });
 
   test('gebouwd-zonder-nummer/AC-30: the AC items of check-docs (dead path) read AC-5b: an unbuilt item is exempt', async () => {
-    const text = specText('goedgekeurd', 'demo', [ac('demo', 1), acRaw('demo', 'AC-5b', `See \`${DEAD}\`.`)]);
+    const text = specText('approved', 'demo', [ac('demo', 1), acRaw('demo', 'AC-5b', `See \`${DEAD}\`.`)]);
     expect(await deadPaths({ [DEMO]: text, ...TEST_DEMO })).toStrictEqual([]);
   });
 
-  test('gebouwd-zonder-nummer/AC-30: ac-tekst acItem and rule 20 read xn/AC-5b as one id', () => {
+  test('gebouwd-zonder-nummer/AC-30: ac-text acItem and rule 20 read xn/AC-5b as one id', () => {
     const specTxt = [
       '---',
-      'status: goedgekeurd',
+      'status: approved',
       'namespace: xn',
       '---',
       '',
-      '## Acceptatiecriteria',
+      '## Acceptance criteria',
       '',
       acRaw('xn', 'AC-5b', 'Only create.'),
       '',
@@ -750,20 +706,15 @@ describe('AC-30: an AC id with a letter suffix is one id', () => {
     expect(acItem(specTxt, 'xn/AC-5b')).toContain('Only create.');
     const builds = "test('xn/AC-5b: does something', () => {});\n";
     const file = 'docs/template/specs/x.md';
-    const base = boom({ [file]: specTxt, 'test/x.test.ts': builds });
-    const now = boom({ [file]: specTxt, 'test/x.test.ts': `// GEWIJZIGD (xn/AC-5b): also update.\n${builds}` });
+    const base = makeTree({ [file]: specTxt, 'test/x.test.ts': builds });
+    const now = makeTree({ [file]: specTxt, 'test/x.test.ts': `// CHANGED (xn/AC-5b): also update.\n${builds}` });
     expect(acTextViolations({ base, now, renamed: {} }).map((violation) => violation.key)).toStrictEqual([
-      'docs:ac-tekst:x:AC-5b',
+      'docs:ac-text:x:AC-5b',
     ]);
   });
 
-  test('gebouwd-zonder-nummer/AC-30: invariance-markdown counts n/AC-5b as one id in the ids bucket', () => {
-    const difference = bucketCompare('See n/AC-5b.', 'See n/AC-5c.');
-    expect(difference).toStrictEqual(['ids: -n/AC-5b +n/AC-5c']);
-  });
-
   test('gebouwd-zonder-nummer/AC-30: language-detector masks n/AC-5b as an id, the rest stays English', () => {
-    expect(isEnglish('The user opens the list and sees n/AC-5b in the overview.', [])).toBe(true);
+    expect(isEnglish('The user opens the list and sees n/AC-5b in the overview.')).toBe(true);
   });
 });
 
@@ -775,14 +726,14 @@ const SAMPLE = specPath('sample-spec');
 const fieldAc = (n: number, fields: string) => ac('sample', n, `Given something, then something. ${fields}`);
 
 /** The coverage of one spec `sample-spec` (namespace `sample`) with these AC lines and these other files. */
-async function coverageOf(lines: string[], files: Record<string, string>, status = 'goedgekeurd'): Promise<Coverage> {
+async function coverageOf(lines: string[], files: Record<string, string>, status = 'approved'): Promise<Coverage> {
   const { acCoverage } = await load();
-  const coverage = acCoverage(boom({ [SAMPLE]: specText(status, 'sample', lines), ...files })).get(SAMPLE);
+  const coverage = acCoverage(makeTree({ [SAMPLE]: specText(status, 'sample', lines), ...files })).get(SAMPLE);
   expect(coverage, 'the spec is in the coverage').toBeDefined();
   return unsafeCast<Coverage>(coverage, 'defined, checked above');
 }
 
-describe('AC-31: gebouwd follows the Test: field of the AC, genoemd any test file', () => {
+describe('AC-31: built follows the Test: field of the AC, named any test file', () => {
   const TWO = [fieldAc(1, `Test: \`${OWN}\``), fieldAc(3, `Test: \`${OWN}\``)];
 
   // Lesson #1247: the real test of AC-3 is gone, a spec parser test elsewhere holds the id in a sample string.
@@ -791,7 +742,7 @@ describe('AC-31: gebouwd follows the Test: field of the AC, genoemd any test fil
       "test('refuses an item without a path', () => {\n  expect(parse('- **sample/AC-3** — Text without a path.')).toEqual([]);\n});\n";
     const coverage = await coverageOf(TWO, { [OWN]: testText('sample/AC-1'), [ELSEWHERE]: example });
     expect(coverage).toMatchObject({
-      stand: 'deels',
+      stand: 'partly',
       built: ['AC-1'],
       named: ['AC-1', 'AC-3'],
       living: ['AC-1', 'AC-3'],
@@ -812,7 +763,7 @@ describe('AC-31: gebouwd follows the Test: field of the AC, genoemd any test fil
       [OWN]: testText('sample/AC-1', 'sample-spec/AC-3'),
       [ELSEWHERE]: testText('sample/AC-1'),
     });
-    expect(coverage).toMatchObject({ stand: 'gebouwd', built: ['AC-1', 'AC-3'], named: ['AC-1', 'AC-3'] });
+    expect(coverage).toMatchObject({ stand: 'built', built: ['AC-1', 'AC-3'], named: ['AC-1', 'AC-3'] });
   });
 
   test('gebouwd-zonder-nummer/AC-31: an AC that no test file names as a whole word is in neither set', async () => {
@@ -834,12 +785,12 @@ describe('AC-31: gebouwd follows the Test: field of the AC, genoemd any test fil
   test('gebouwd-zonder-nummer/AC-31: a path on disk that is not in the file list of the tree does not count', async () => {
     const { acCoverage } = await load();
     const files: Record<string, string> = {
-      [SAMPLE]: specText('goedgekeurd', 'sample', TWO),
+      [SAMPLE]: specText('approved', 'sample', TWO),
       [OWN]: testText('sample/AC-1', 'sample/AC-3'),
       [ELSEWHERE]: testText('sample/AC-1'),
     };
-    const tree: Boom = { files: [SAMPLE, ELSEWHERE], read: (path) => files[path] ?? null };
-    expect(acCoverage(tree).get(SAMPLE)).toMatchObject({ stand: 'niet', built: [], named: ['AC-1'] });
+    const tree: Tree = { files: [SAMPLE, ELSEWHERE], read: (path) => files[path] ?? null };
+    expect(acCoverage(tree).get(SAMPLE)).toMatchObject({ stand: 'not', built: [], named: ['AC-1'] });
   });
 
   test('gebouwd-zonder-nummer/AC-31: the field may be on a continuation line, also with CRLF; a field outside the item is not of the AC', async () => {
@@ -865,41 +816,41 @@ describe('AC-31: gebouwd follows the Test: field of the AC, genoemd any test fil
     expect(coverage).toMatchObject({ built: [], named: ['AC-5', 'AC-5b'], living: ['AC-5', 'AC-5b'] });
   });
 
-  test('gebouwd-zonder-nummer/AC-31: a withdrawn AC is not in genoemd', async () => {
-    const lines = [fieldAc(1, `Test: \`${OWN}\``), ac('sample', 2, 'Vervallen door ADR 0100 (reason). Was: two.')];
+  test('gebouwd-zonder-nummer/AC-31: a withdrawn AC is not in named', async () => {
+    const lines = [fieldAc(1, `Test: \`${OWN}\``), ac('sample', 2, 'Withdrawn by ADR 0100 (reason). Was: two.')];
     const coverage = await coverageOf(lines, {
-      [ADR_TEMPLATE]: adr('geaccepteerd'),
+      [ADR_TEMPLATE]: adr('accepted'),
       [OWN]: testText('sample/AC-1', 'sample/AC-2'),
     });
     expect(coverage).toMatchObject({ built: ['AC-1'], named: ['AC-1'], living: ['AC-1'] });
   });
 
-  test('gebouwd-zonder-nummer/AC-31: feiten specs counts an AC that only another test file names as not built', () => {
+  test('gebouwd-zonder-nummer/AC-31: facts specs counts an AC that only another test file names as not built', () => {
     const map = 'docs/template/specs';
     const files: Record<string, string> = {
-      [SAMPLE]: specText('goedgekeurd', 'sample', TWO),
+      [SAMPLE]: specText('approved', 'sample', TWO),
       [OWN]: testText('sample/AC-1'),
       [ELSEWHERE]: testText('sample/AC-3'),
     };
     const reader = {
       read: (path: string) => files[path] ?? null,
       list: (asked: string) => (asked === map ? ['sample-spec.md'] : []),
-      boom: () => boom(files),
+      tree: () => makeTree(files),
     };
     expect(specs(reader, map)).toStrictEqual([
-      { spec: 'sample-spec.md', status: 'deels 1/2', stand: 'deels', built: 1, living: 2 },
+      { spec: 'sample-spec.md', status: 'partly 1/2', stand: 'partly', built: 1, living: 2 },
     ]);
   });
 });
 
-describe('AC-16: gebouwd and genoemd do not depend on the owner status', () => {
-  test.each(['voorstel', 'goedgekeurd', 'vervallen'])(
-    'gebouwd-zonder-nummer/AC-16: status %s gives the same gebouwd, genoemd and levend',
+describe('AC-16: built and named do not depend on the owner status', () => {
+  test.each(['proposed', 'approved', 'withdrawn'])(
+    'gebouwd-zonder-nummer/AC-16: status %s gives the same built, named and living',
     async (status) => {
       const lines = [1, 2, 3].map((n) => fieldAc(n, `Test: \`${OWN}\``));
       const files = { [OWN]: testText('sample/AC-1'), [ELSEWHERE]: testText('sample/AC-2') };
       expect(await coverageOf(lines, files, status)).toMatchObject({
-        stand: status === 'goedgekeurd' ? 'deels' : 'niet',
+        stand: status === 'approved' ? 'partly' : 'not',
         built: ['AC-1'],
         named: ['AC-1', 'AC-2'],
         living: ['AC-1', 'AC-2', 'AC-3'],
@@ -925,10 +876,10 @@ describe('AC-32: which Test: field counts', () => {
 
   test.each([
     ['Test:', `Test: \`${OWN}\``],
-    ['Toets:', `Toets: \`${OWN}\``],
+    ['Test:', `Test: \`${OWN}\``],
     ['(new)', `Test: \`${OWN}\` (new)`],
-    ['(nieuw)', `Toets: \`${OWN}\` (nieuw)`],
-    ['(nieuw) on the next line', `Toets: \`${OWN}\`\n  (nieuw)`],
+    ['(new)', `Test: \`${OWN}\` (new)`],
+    ['(new) on the next line', `Test: \`${OWN}\`\n  (new)`],
   ])('gebouwd-zonder-nummer/AC-32: a field counts: %s', async (_name, fields) => {
     expect(await coverageOf([fieldAc(1, fields)], elsewhere)).toMatchObject({ built: [], named: ['AC-1'] });
     expect(await coverageOf([fieldAc(1, fields)], { [OWN]: testText('sample/AC-1') })).toMatchObject({
@@ -938,9 +889,9 @@ describe('AC-32: which Test: field counts', () => {
 
   const MARKED: [string, string][] = [
     ['(withdrawn)', `Test: \`${OWN}\` (withdrawn)`],
-    ['(vervallen)', `Toets: \`${OWN}\` (vervallen)`],
+    ['(withdrawn)', `Test: \`${OWN}\` (withdrawn)`],
     ['(example)', `Test: \`${OWN}\` (example)`],
-    ['(voorbeeld) on the next line', `Toets: \`${OWN}\`\n  (voorbeeld)`],
+    ['(example) on the next line', `Test: \`${OWN}\`\n  (example)`],
   ];
   const WITHOUT_VALID_PATH: [string, string][] = [
     ['a placeholder', 'Test: `test/<name>.test.ts`'],
@@ -959,7 +910,7 @@ describe('AC-32: which Test: field counts', () => {
   ])(
     'gebouwd-zonder-nummer/AC-32: with only marked valid paths no test file builds the AC: %s',
     async (_name, fields) => {
-      const notBuilt = { stand: 'niet', built: [], named: ['AC-1'], living: ['AC-1'] };
+      const notBuilt = { stand: 'not', built: [], named: ['AC-1'], living: ['AC-1'] };
       expect(await coverageOf([fieldAc(1, fields)], elsewhere)).toMatchObject(notBuilt);
       expect(
         await coverageOf([fieldAc(1, fields)], { [OWN]: testText('sample/AC-1') }),

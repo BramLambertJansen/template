@@ -121,7 +121,7 @@ describe('template-repo/AC-8: check-migrations reads the template URL from origi
   });
 
   test('template-repo/AC-8: a PR that removes the key from the worktree does not change the source', () => {
-    const { root, template } = appRepo({ main: withTemplate(REAL), work: { paden: {} } });
+    const { root, template } = appRepo({ main: withTemplate(REAL), work: { paths: {} } });
     const result = runCli(root, { repo: REAL, to: template });
 
     expect(result.stdout).toContain(GREEN);
@@ -138,8 +138,8 @@ describe('template-repo/AC-8: check-migrations reads the template URL from origi
   });
 
   test.each([
-    { name: 'without template', main: { paden: {} } },
-    { name: 'with only onderhoud', main: { maintenance: { repository: REAL } } },
+    { name: 'without template', main: { paths: {} } },
+    { name: 'with only maintenance', main: { maintenance: { repository: REAL } } },
     { name: 'with template as text', main: { template: REAL } },
     { name: 'with template without owner/repo', main: { template: { repository: 'real' } } },
     { name: 'with an extra key in template', main: { template: { repository: REAL, x: 1 } } },
@@ -169,10 +169,10 @@ describe('template-repo/AC-8: check-migrations reads the template URL from origi
   });
 });
 
-describe('template-repo/AC-8: the exception for the template stays on onderhoud', () => {
-  // A worktree with only `template` (no onderhoud) is an app: an older added migration without a local template ref is
+describe('template-repo/AC-8: the exception for the template stays on maintenance', () => {
+  // A worktree with only `template` (no maintenance) is an app: an older added migration without a local template ref is
   // then "the template is needed and missing".
-  test('template-repo/AC-8: an app with template but without onderhoud is no template: templateMissing', () => {
+  test('template-repo/AC-8: an app with template but without maintenance is no template: templateMissing', () => {
     const { root } = appRepo({ main: withTemplate(REAL), work: withTemplate(REAL) });
     const verdict = migrationVerdict(root, 'origin/main', 'refs/remotes/template/main');
 
@@ -180,7 +180,7 @@ describe('template-repo/AC-8: the exception for the template stays on onderhoud'
     expect(verdict.errors.join('\n')).toContain(BETWEEN);
   });
 
-  test('template-repo/AC-8: with onderhoud (the template itself) no template ref is needed, also with a template key', () => {
+  test('template-repo/AC-8: with maintenance (the template itself) no template ref is needed, also with a template key', () => {
     const gates = { maintenance: { repository: REAL }, template: { repository: REAL } };
     const { root } = appRepo({ main: gates, work: gates });
     const verdict = migrationVerdict(root, 'origin/main', 'refs/remotes/template/main');
@@ -188,8 +188,8 @@ describe('template-repo/AC-8: the exception for the template stays on onderhoud'
     expect(verdict.templateMissing).toBe(false);
   });
 
-  test('template-repo/AC-8: the template itself (onderhoud present) fetches nothing and does not read origin/main:gates.json', () => {
-    // Even without a template key on origin/main: onderhoud in the worktree decides the exception, there is nothing to
+  test('template-repo/AC-8: the template itself (maintenance present) fetches nothing and does not read origin/main:gates.json', () => {
+    // Even without a template key on origin/main: maintenance in the worktree decides the exception, there is nothing to
     // fetch.
     const gates = { maintenance: { repository: REAL } };
     const { root } = appRepo({ main: gates, work: gates });

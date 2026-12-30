@@ -5,8 +5,8 @@ import path from 'node:path';
 import { afterEach, expect, test } from 'vitest';
 import { docsViolations } from '../../scripts/kit/check-docs.mjs';
 
-// ADR 0045 point 23: check-docs fails when a path in `werkmapNegeer` (.claude/gates.json) is tracked or does not fall
-// under `.claude/`. Assumption: the violation has a key with "werkmapNegeer" and a message with the path.
+// ADR 0045 point 23: check-docs fails when a path in `worktreeIgnore` (.claude/gates.json) is tracked or does not fall
+// under `.claude/`. Assumption: the violation has a key with "worktreeIgnore" and a message with the path.
 const GATES = ['docs/framework.md', 'scripts/**', 'test/**', '.claude/**'];
 const OWNERS = '/docs/framework.md @e\n/scripts/ @e\n/test/ @e\n/.claude/ @e\n';
 const SETTINGS = JSON.stringify({
@@ -19,7 +19,7 @@ afterEach(() => {
   for (const root of ROOTS.splice(0)) rmSync(root, { recursive: true, force: true });
 });
 
-function repo(werkmapNegeer: unknown, tracked: string[] = []): string {
+function repo(worktreeIgnore: unknown, tracked: string[] = []): string {
   const root = mkdtempSync(path.join(tmpdir(), 'check-docs-werkmapnegeer-'));
   ROOTS.push(root);
   const files: Record<string, string> = {
@@ -29,9 +29,9 @@ function repo(werkmapNegeer: unknown, tracked: string[] = []): string {
     '.claude/gates.json': JSON.stringify({
       jsonGates: {},
       gates: GATES,
-      testpaden: ['test/**'],
-      schrijfrecht: { reviewer: [], developer: ['**'] },
-      werkmapNegeer,
+      testPaths: ['test/**'],
+      writeAccess: { reviewer: [], developer: ['**'] },
+      worktreeIgnore,
     }),
   };
   for (const file of tracked) files[file] = 'x\n';
@@ -44,31 +44,31 @@ function repo(werkmapNegeer: unknown, tracked: string[] = []): string {
   return root;
 }
 
-async function found(werkmapNegeer: unknown, tracked: string[] = []) {
-  return (await docsViolations(repo(werkmapNegeer, tracked))).filter((violation) =>
-    violation.key.includes('werkmapNegeer'),
+async function found(worktreeIgnore: unknown, tracked: string[] = []) {
+  return (await docsViolations(repo(worktreeIgnore, tracked))).filter((violation) =>
+    violation.key.includes('worktreeIgnore'),
   );
 }
 
-test('werkmapNegeer: valid list under .claude/, nothing tracked: no violation', async () => {
+test('worktreeIgnore: valid list under .claude/, nothing tracked: no violation', async () => {
   expect(await found(['.claude/launch.json', '.claude/routines/'])).toStrictEqual([]);
 });
 
-test('werkmapNegeer: a tracked file under an ignored path fails, with the path in the message', async () => {
+test('worktreeIgnore: a tracked file under an ignored path fails, with the path in the message', async () => {
   const violations = await found(['.claude/launch.json'], ['.claude/launch.json']);
 
   expect(violations.length).toBeGreaterThan(0);
   expect(violations.every((violation) => violation.message.includes('.claude/launch.json'))).toBe(true);
 });
 
-test('werkmapNegeer: a tracked file under an ignored directory fails', async () => {
+test('worktreeIgnore: a tracked file under an ignored directory fails', async () => {
   const violations = await found(['.claude/routines/'], ['.claude/routines/dagelijks.md']);
 
   expect(violations.length).toBeGreaterThan(0);
 });
 
 test.each(['src/', 'scripts/x.mjs', '.mcp.json', 'docs/', '../outside', '.claudeX/y', '.claude'])(
-  'werkmapNegeer: path %s does not fall under .claude/ and fails',
+  'worktreeIgnore: path %s does not fall under .claude/ and fails',
   async (path) => {
     const violations = await found([path]);
 
@@ -77,10 +77,10 @@ test.each(['src/', 'scripts/x.mjs', '.mcp.json', 'docs/', '../outside', '.claude
   },
 );
 
-test('werkmapNegeer: a path with ../ that escapes through .claude/ fails', async () => {
+test('worktreeIgnore: a path with ../ that escapes through .claude/ fails', async () => {
   expect((await found(['.claude/../src/'])).length).toBeGreaterThan(0);
 });
 
-test.each([['broken'], [[1]], [{ a: 1 }]])('werkmapNegeer: invalid form %j fails', async (value) => {
+test.each([['broken'], [[1]], [{ a: 1 }]])('worktreeIgnore: invalid form %j fails', async (value) => {
   expect((await found(value)).length).toBeGreaterThan(0);
 });

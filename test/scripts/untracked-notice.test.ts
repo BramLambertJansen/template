@@ -35,7 +35,7 @@ function makeRepo(withUntracked: boolean) {
   return dir;
 }
 
-describe('ongetrackt-melding', () => {
+describe('untracked-notice', () => {
   const original = process.cwd();
   let dir = '';
 

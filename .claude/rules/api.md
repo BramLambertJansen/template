@@ -35,7 +35,7 @@ How (not a norm):
 - Extend through `src/api/app.ts`, `src/api/kit.ts`, `src/shared/permissions.ts`, `src/shared/errors.ts` (new error code), `src/shared/limits.ts`; handlers in `src/api/routes/<resource>.ts` are thin; `input`/`output` are zod schemas from `src/shared`.
 - Route input rejects NUL in decoded query, body and path parameter values and object keys at any depth with `VALIDATION` after rate limiting and before permission checks (`src/core/api/http/create-app.ts:136`).
 - Rate limit by default GET `read`, otherwise `write`; `expensive` in the contract (R-SEC-03).
-- Audit: `defineAuditActions`, key `<onderwerp>.<actie>`, `ctx.audit(actie, doelId, details)`; the row rolls back with the route. Invite/reinvite through `app.audit_account_action` (`src/core/api/account/actions.ts`). Details: R-DB-15.
+- Audit: `defineAuditActions`, key `<topic>.<action>`, `ctx.audit(action, targetId, details)`; the row rolls back with the route. Invite/reinvite through `app.audit_account_action` (`src/core/api/account/actions.ts`). Details: R-DB-15.
 - Race test: exactly one of the two requests succeeds.
 
 ## Built: where everything is
@@ -53,7 +53,7 @@ Two phases (spec bestandsopslag): `defineRoute(contract, handler, { prepare })` 
 with `createFileService` from `src/core/api/storage`; only that one throws `STORAGE_UNAVAILABLE`; the dev route `/api/dev/files/:token` only with `APP_ENV=local`/`test`.
 Background jobs (`startJobs`, `runJobsOnce`, `src/core/api/jobs`; an app registers jobs with `jobs` in the
 `runServer` call, as a list or as a function that gets `{ files }`) and the mail outbox (R-JOB-05): inviting, re-inviting and the reset link of an admin put in the transaction of the route
-only a row with `select app.enqueue_mail('core.invitation' of 'core.password_reset', id)` (`src/core/api/account/actions.ts`); the job `core.mail`
+only a row with `select app.enqueue_mail('core.invitation' or 'core.password_reset', id)` (`src/core/api/account/actions.ts`); the job `core.mail`
 sends with `sendCoreMail` (`src/core/api/auth/core-mail.ts`); the route sends no mail itself (runbook
 `docs/operations/mail-outbox.md`). Privacy (R-PRIV-04): `GET /api/me/export` (`src/core/api/account/own-account.ts`) with
 `app.kit_export_me()` and the exporters from `createApp({ privacy })` (template: exporter `files`). Deletion (R-PRIV-02):

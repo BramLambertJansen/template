@@ -34,7 +34,7 @@ export type Line = (typeof LINES)[number];
  */
 export const FRAGMENT: Readonly<Record<Line, readonly string[]>> = {
   // `KIT_SCRIPTS`: 'Only the main session merges via pnpm pr:merge (ADR 0069)' (subagent) and
-  // 'The merge script runs only as exactly `pnpm pr:merge <nummer>` (ADR 0069)' (main session).
+  // 'The merge script runs only as exactly `pnpm pr:merge <number>` (ADR 0069)' (main session).
   'kitscriptnaam-merge': ['(ADR 0069)'],
   // Same for `pnpm pr:reply` (CHANGED, spec github-route, R-TEST-02: it replaces the close script). `(ADR 0120)` is also in
   // the message of `pnpm pr:create`, so the fragments are the sentences themselves.
@@ -53,9 +53,9 @@ export const FRAGMENT: Readonly<Record<Line, readonly string[]>> = {
   // (`reviewerBash`: 'reviewer: read only (`<commando>` is not allowed; …') or the operator rule
   // (`FORM_MESSAGE`: 'reviewer: no redirect …, background (&), |& or grouping with ( ) (spec rolhek-lezen/AC-12)').
   'leeslijst-reviewer': ['reviewer: read only (', 'spec rolhek-lezen/AC-12'],
-  // `gate()` in `decideByRole`: '<pad> is a gate path (framework §10): changing it needs approval of the owner'.
+  // `gate()` in `decideByRole`: '<path> is a gate path (framework §10): changing it needs approval of the owner'.
   'beschermd-pad': ['is a gate path (framework §10): changing it needs approval of the owner'],
-  // `self-loading.mjs`: '<pad> is a self-loading path (spec rolhek-vooraf AC-3): …'.
+  // `self-loading.mjs`: '<path> is a self-loading path (spec rolhek-vooraf AC-3): …'.
   'zelfladend-bestand': ['is a self-loading path (spec rolhek-vooraf AC-3)'],
   // `gitForbidden`.
   'git-verbod': ['force-push is forbidden'],
@@ -75,7 +75,7 @@ export interface RoleOutcome {
  * rule hits nothing.
  */
 export interface BaseCtx {
-  readonly onderhoud: boolean;
+  readonly maintenance: boolean;
   readonly files: Readonly<Record<string, string>>;
   readonly networkForms?: readonly string[];
 }
@@ -104,13 +104,13 @@ export const BASES: readonly Base[] = [
     line: 'beschermd-pad',
     roles: [DEVELOPER_DENY, MAIN_SESSION_ASK],
     command: 'tee rails/hooks/lib/x.mjs',
-    ctx: { onderhoud: false, files: { 'rails/hooks/lib/x.mjs': 'export {};\n' } },
+    ctx: { maintenance: false, files: { 'rails/hooks/lib/x.mjs': 'export {};\n' } },
   },
   {
     line: 'zelfladend-bestand',
     roles: [DEVELOPER_DENY, MAIN_SESSION_ASK],
     command: 'tee lefthook.yml',
-    ctx: { onderhoud: false, files: { 'lefthook.yml': 'pre-commit:\n' } },
+    ctx: { maintenance: false, files: { 'lefthook.yml': 'pre-commit:\n' } },
   },
   { line: 'git-verbod', roles: asDeny(ROLES), command: 'git push --force' },
   // cloud-netwerkvorm/AC-11: a push with upstream is not the form from `excludedCommands` (`git push origin HEAD`);
@@ -119,7 +119,7 @@ export const BASES: readonly Base[] = [
     line: 'netwerkvorm',
     roles: asDeny(ROLES),
     command: 'git push -u origin claude/foo',
-    ctx: { onderhoud: false, files: {}, networkForms: realNetworkForms() },
+    ctx: { maintenance: false, files: {}, networkForms: realNetworkForms() },
   },
 ];
 

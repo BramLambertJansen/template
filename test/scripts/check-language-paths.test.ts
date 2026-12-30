@@ -65,8 +65,6 @@ describe('english-conversion-names/AC-11: what keeps its name is not red', () =>
     'src/web/routes/_app/bestanden.tsx',
     'src/web/routes/_app/email-bevestigen.tsx',
     'src/web/routes/uitnodiging.tsx',
-    'test/scripts/english-nieuwe-lijst.test.ts',
-    'test/scripts/expand-nieuwe-lijst.test.ts',
   ])('english-conversion-names/AC-11: %s', (file) => {
     const run = added(file);
     expect(run.status, run.output).toBe(0);

@@ -129,7 +129,7 @@ const LOCAL = '.claude/settings.local.json';
 const ANCHOR_LIST = ['git commit *', 'git push origin HEAD'];
 const TEXT6 = 'sandbox.excludedCommands of your local .claude/settings.json and settings.local.json lacks:';
 const TAIL6 = 'so this form runs in the sandbox too; the owner updates the main checkout to main';
-const REFERENCE6 = '(docs/ENVIRONMENT.md, "Grens van de sandbox") (spec rolhek-leerpunten/AC-6)';
+const REFERENCE6 = '(docs/ENVIRONMENT.md, "Limits of the sandbox") (spec rolhek-leerpunten/AC-6)';
 const appendix6 = (patterns: string): string => `; ${TEXT6} ${patterns}, ${TAIL6} ${REFERENCE6}`;
 const COMMIT_COMMAND = "printf 'x' > msg.txt && git commit -F msg.txt";
 

@@ -1,5 +1,5 @@
 ---
-status: approved # gebouwd in PR #51
+status: approved # built in PR #51
 namespace: design-system
 ---
 
@@ -106,7 +106,7 @@ Decisions of the owner (2026-10-10, passed on by the coordinator): for every que
 
 **Changed existing tests** (each with a reason in the PR, label `gate-wijziging`, owner approval):
 - `test/ui/bundle.test.ts` — reason: "spec design-system: de catalogus hoort nu in de productiebundel; het dev-only-bewijs blijft voor de rolwisselaar".
-- `e2e/design-system.spec.ts` — signs in as admin with MFA first; the test "profielmenu … toont de initialen AV" changes, because the demo shell with "Anna de Vries" is dropped.
+- `e2e/design-system.spec.ts` — signs in as admin with MFA first; the test that checks the initials AV in the profile menu changes, because the demo shell with "Anna Vaughan" is dropped.
 - `e2e/start-screens.spec.ts`, test "themaschakelaar in de topbalk … lokaal een link naar het design system" — "lokaal" is dropped in name and behavior.
 - `src/web/dev/design-system-page.test.tsx` — moves to `src/web/features/design-system/`; content the same.
 - `src/core/shared/permissions.test-helper.ts` — one line `'design-system:read': ['admin']` in `kitExpected`.

@@ -12,7 +12,7 @@
 import { execFileSync } from 'node:child_process';
 import { appendFileSync, readFileSync } from 'node:fs';
 import path from 'node:path';
-import { dutchGates, templateFromGates } from '../../rails/hooks/lib/path-table.mjs';
+import { gatesFrom, templateFromGates } from '../../rails/hooks/lib/path-table.mjs';
 
 /** @typedef {{ path: string, name: string }} Zone `name` is in the message about an older version. */
 /** @type {readonly Zone[]} */
@@ -98,17 +98,19 @@ function olderCore(root, merge) {
 }
 
 /**
- * When the maintenance mode for this repository is in the (trusted) gates.json, under `onderhoud` or `maintenance`, this
- * is the template itself. Both names throws (D8).
+ * When the maintenance mode for this repository is in the (trusted) gates.json, under `maintenance`, this is the
+ * template itself.
  * @param {string} gatesJson
  * @param {string} repository
  */
 export function isTemplateRepo(gatesJson, repository) {
   /** @type {unknown} */
-  const raw = dutchGates(JSON.parse(gatesJson));
-  const onderhoud = typeof raw === 'object' && raw !== null && 'onderhoud' in raw ? raw.onderhoud : undefined;
+  const raw = gatesFrom(JSON.parse(gatesJson));
+  const maintenance = typeof raw === 'object' && raw !== null && 'maintenance' in raw ? raw.maintenance : undefined;
   const repo =
-    typeof onderhoud === 'object' && onderhoud !== null && 'repository' in onderhoud ? onderhoud.repository : undefined;
+    typeof maintenance === 'object' && maintenance !== null && 'repository' in maintenance
+      ? maintenance.repository
+      : undefined;
   return typeof repo === 'string' && repo.toLowerCase() === repository.toLowerCase();
 }
 

@@ -51,7 +51,7 @@ API per endpoint in `test/scripts/pr-merge-verdict.test.ts`.
 
 ## Reuse and UX
 
-No UI, no new dependency or command. One new module, `scripts/kit/own-skills.mjs`; reused: `maintenanceOf` and `dutchGates`, and from
+No UI, no new dependency or command. One new module, `scripts/kit/own-skills.mjs`; reused: `maintenanceOf` and `gatesFrom`, and from
 `route.mjs` `HIDDEN` and `visibleLines` (gets exported). The role gate does not change.
 
 **1. The list.** `ownSkills` in `.claude/gates.json`: the nine exact paths `.claude/skills/<name>/SKILL.md`, read from the tip of `main`. The list is

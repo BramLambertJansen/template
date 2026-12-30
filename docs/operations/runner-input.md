@@ -21,7 +21,7 @@ compares only the SQL dump after that build; lesson #812) and with one extra ste
 the runner asks `scripts/kit/migration-order.mjs` (host code under `scripts`, started with an empty environment) for the new
 names: if an added migration is older than an existing one, all added migrations in the copy, never in the
 worktree, get a version after the existing ones, in their version order (that is how production applies them). Each line must be exactly
-two bare file names `<14 cijfers>_<naam>.sql`, the source a regular file in the copy and the target free; if the
+two bare file names `<14 cijfers>_<name>.sql`, the source a regular file in the copy and the target free; if the
 helper script fails, or gives nothing or another line, the runner stops (`rename_arrival_order` in `scripts/runner.sh`).
 
 ## Self-defence of the runner

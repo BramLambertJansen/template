@@ -13,7 +13,7 @@ import { Buffer } from 'node:buffer';
 import { spawn } from 'node:child_process';
 import { performance } from 'node:perf_hooks';
 import { stripVTControlCharacters } from 'node:util';
-import { dutchFlags } from '../../rails/hooks/lib/bilingual.mjs';
+import { knownFlags } from './flags.mjs';
 import { gates } from './gates.mjs';
 import { littleMemory } from './memory.mjs';
 
@@ -160,7 +160,7 @@ function failingTests(output) {
   }
   const list = [...names];
   if (list.length <= MAX_FAILING_TESTS) return list;
-  return [...list.slice(0, MAX_FAILING_TESTS), `… en ${String(list.length - MAX_FAILING_TESTS)} meer`];
+  return [...list.slice(0, MAX_FAILING_TESTS), `… and ${String(list.length - MAX_FAILING_TESTS)} more`];
 }
 
 /** @param {(script: string) => Promise<Result>} run */
@@ -178,27 +178,21 @@ export function limitHeavyJobs(run) {
 }
 
 /**
- * `--deel <naam>` (or `--shard <naam>`, AC-19) from the arguments; null without a part choice. Both names together throw
- * an Error (AC-35); `script` is the file name in that message.
+ * `--shard <name>` from the arguments; null without a part choice.
  * @param {readonly string[]} argv
- * @param {string} [script]
  * @returns {{ name: string, part: Part | null } | null}
  */
-export function partFromArgs(argv, script = 'gate-fast.mjs') {
-  const args = dutchFlags(script, argv, ['gateFastFlags']);
-  const spot = args.indexOf('--deel');
+export function partFromArgs(argv) {
+  const spot = argv.indexOf('--shard');
   if (spot === -1) return null;
-  const name = args[spot + 1] ?? '';
+  const name = argv[spot + 1] ?? '';
   return { name, part: part(name) };
 }
 
-/**
- * `partFromArgs` for the CLI: both names of `--deel` stop with exit code 1 and the message (AC-35).
- * @param {readonly string[]} argv
- */
+/** `partFromArgs` for the CLI: an unknown flag stops with exit code 1. @param {readonly string[]} argv */
 function partChoice(argv) {
   try {
-    return partFromArgs(argv);
+    return partFromArgs(knownFlags('gate-fast.mjs', argv, ['--shard']));
   } catch (error) {
     console.error(error instanceof Error ? error.message : String(error));
     process.exit(1);

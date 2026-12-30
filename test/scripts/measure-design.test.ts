@@ -62,9 +62,13 @@ describe('ontwerp-overnemen/AC-6: parseArgs', () => {
   test.each([
     { testCase: 'no source', argv: ['--name', 'my-source'], message: USAGE },
     { testCase: 'nothing at all', argv: [], message: USAGE },
-    { testCase: 'an unknown flag', argv: ['example.html', '--name', 'my-source', '--snel'], message: USAGE },
+    {
+      testCase: 'an unknown flag',
+      argv: ['example.html', '--name', 'my-source', '--snel'],
+      message: 'measure-design.mjs: unknown flag --snel',
+    },
     { testCase: '--name ../x', argv: ['example.html', '--name', '../x'], message: INVALID_NAME },
-    { testCase: '--name Bron', argv: ['example.html', '--name', 'Bron'], message: INVALID_NAME },
+    { testCase: '--name Source', argv: ['example.html', '--name', 'Source'], message: INVALID_NAME },
     { testCase: 'an http source', argv: ['http://example.com', '--name', 'ex'], message: ONLY_HTML },
     { testCase: 'a file source', argv: ['file:///tmp/voorbeeld.html', '--name', 'ex'], message: ONLY_HTML },
     { testCase: 'an ftp source', argv: ['ftp://example.com/voorbeeld.html', '--name', 'ex'], message: ONLY_HTML },
@@ -86,6 +90,14 @@ describe('ontwerp-overnemen/AC-6: parseArgs', () => {
     expect(field(result, 'options', 'js')).toBe(false);
     const out = String(field(result, 'options', 'out'));
     expect(path.relative(process.cwd(), path.resolve(out))).toBe(path.join('.runner-output', 'design', 'my-source'));
+  });
+
+  test('english-conversion-contract/AC-7: the joined form of --name and --out reads as the separate form', async () => {
+    const separate = await call('parseArgs', ['example.html', '--name', 'my-source', '--out', 'shots']);
+    const joined = await call('parseArgs', ['example.html', '--name=my-source', '--out=shots']);
+
+    expect(separate).toMatchObject({ ok: true, options: { name: 'my-source', out: 'shots' } });
+    expect(joined).toStrictEqual(separate);
   });
 
   test('ontwerp-overnemen/AC-6: accepts an https URL with --js', async () => {
@@ -493,7 +505,7 @@ describe('ontwerp-overnemen/AC-10: followRedirects', () => {
 // URLs after `/docs` → 301 `/docs/` resolved against the wrong path. A fulfilled 302 does not pass the Playwright route
 // again, so loadSource first resolves the chain of an https source itself and navigates straight to the final URL.
 // Contract:
-//   with toegestaan: true, followRedirects also gives `url` (the URL that gave the final answer); at the limit the target
+//   with allowed: true, followRedirects also gives `url` (the URL that gave the final answer); at the limit the target
 //     that is no longer fetched is in `blocked`.
 //   startUrl(source: string, haal: (url) => Promise<{ status, headers }>) → Promise<string>; follows the chain with
 //     followRedirects from source and gives the final URL (without a redirect, source itself); rejects with an Error

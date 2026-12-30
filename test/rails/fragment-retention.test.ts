@@ -8,7 +8,7 @@ import { docsShrink } from '../../scripts/kit/check-docs.mjs';
 // Lesson #877: a PR on a reused branch name overwrote a changelog fragment that was already on main and not yet
 // released. A changed fragment (status M against the merge base with origin/main) is a blocking finding.
 const MAP = 'docs/template-changelog.d';
-const KEY = 'docs:fragment-behoud:';
+const KEY = 'docs:fragment-retention:';
 const fragment = (text: string) => `---\nkind: fix\n---\n\n- ${text}\n\n### When updating\n\n- nothing\n`;
 
 const dirs: string[] = [];
@@ -50,7 +50,7 @@ async function preservation(root: string) {
   return all.filter(({ key }) => key.startsWith(KEY));
 }
 
-describe('docs:fragment-behoud: a changed fragment is a violation', () => {
+describe('docs:fragment-retention: a changed fragment is a violation', () => {
   test('committed change (M) against the merge base: key with the file name', async () => {
     const root = repo({ [`${MAP}/x.md`]: fragment('old') });
     write(root, `${MAP}/x.md`, fragment('overwritten'));
@@ -85,7 +85,7 @@ describe('docs:fragment-behoud: a changed fragment is a violation', () => {
   });
 });
 
-describe('docs:fragment-behoud: no violation', () => {
+describe('docs:fragment-retention: no violation', () => {
   test('a new fragment (A)', async () => {
     const root = repo({ [`${MAP}/x.md`]: fragment('old') });
     write(root, `${MAP}/x-2.md`, fragment('new'));

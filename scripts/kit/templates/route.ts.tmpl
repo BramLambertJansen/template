@@ -1,31 +1,31 @@
 import { AppError } from '#core/api/errors.ts';
 import {
-  __naamCamel__CreateContract,
-  __naamCamel__DeleteContract,
-  __naamCamel__ListContract,
-  __naamCamel__UpdateContract,
-} from '#shared/contracts/__naam__.ts';
+  __nameCamel__CreateContract,
+  __nameCamel__DeleteContract,
+  __nameCamel__ListContract,
+  __nameCamel__UpdateContract,
+} from '#shared/contracts/__name__.ts';
 import { defineRoute } from '../kit.ts';
 
-// Resource __naam__ (spec docs/specs/__naam__.md), made by pnpm new:resource.
+// Resource __name__ (spec docs/specs/__name__.md), made by pnpm new:resource.
 // Workflow step 2: every route returns 501 until the developer builds it; the tester writes the tests first.
-// The table public.__tabel__ appears in src/api/db/schema.ts after pnpm db:generate. The list returns `input.limit` rows (fetch
+// The table public.__table__ appears in src/api/db/schema.ts after pnpm db:generate. The list returns `input.limit` rows (fetch
 // one more to see whether there is a next page), not the constant itself: the contract caps `limit` at
-// __NAAM___PAGE_SIZE (limits.ts) and fills in that value when the client sends nothing.
+// __NAME___PAGE_SIZE (limits.ts) and fills in that value when the client sends nothing.
 // The list (spec lijstpagina): sort on (createdAt, id) and keep the cursor per sort. Decode the cursor with
 // `decodeListCursor` and make `q` fit for ilike with `containsPattern`, both from '#core/api/route/list-query.ts' (an
 // own copy is refused by the rail list-query). The key schema for `createdAt` is `listCursorTimestamp` from
 // '#core/shared/cursor.ts'; `z.iso.datetime()` lets through values that Postgres refuses.
-// Make the cursor with `__naamCamel__Search.encodeCursor(sort, [createdAt, id])`,
+// Make the cursor with `__nameCamel__Search.encodeCursor(sort, [createdAt, id])`,
 // not with the separate `encodeCursor`: that one follows `cursorKeys` from the contract.
 function notImplemented(): never {
   throw new AppError('NOT_IMPLEMENTED');
 }
 
-export const __naamCamel__ListRoute = defineRoute(__naamCamel__ListContract, notImplemented);
-export const __naamCamel__CreateRoute = defineRoute(__naamCamel__CreateContract, notImplemented);
+export const __nameCamel__ListRoute = defineRoute(__nameCamel__ListContract, notImplemented);
+export const __nameCamel__CreateRoute = defineRoute(__nameCamel__CreateContract, notImplemented);
 // Deleting the own row (shape: `src/api/routes/files.ts`), and updating by analogy: one delete or update under RLS
 // with `.returning()`; 0 rows means the row does not exist or belongs to someone else, so `NOT_FOUND`, no select beforehand and
 // no FORBIDDEN.
-export const __naamCamel__UpdateRoute = defineRoute(__naamCamel__UpdateContract, notImplemented);
-export const __naamCamel__DeleteRoute = defineRoute(__naamCamel__DeleteContract, notImplemented);
+export const __nameCamel__UpdateRoute = defineRoute(__nameCamel__UpdateContract, notImplemented);
+export const __nameCamel__DeleteRoute = defineRoute(__nameCamel__DeleteContract, notImplemented);

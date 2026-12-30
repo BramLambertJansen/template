@@ -1,7 +1,6 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 import { expectAbsent } from '../support/absence';
-import { ruleId } from '../support/rule-ids.ts';
 
 // Spec gedragsbaseline AC-7 (ADR 0107): the line forms, the scenario block and the recipe are in the PR template, the
 // lesson step of `deliver`, `docs/operations/behavior-baseline.md` and R-WORK-13. On structure (R-TEST-02), no whole sentences.
@@ -23,7 +22,7 @@ function step8(text: string): string {
 }
 
 const step = step8(skill);
-// CHANGED (gedragsbaseline/AC-7): the PR template and step 8 are English (spec english-conversion-strings, part Z); was the
+// CHANGED (gedragsbaseline/AC-7, AC text holds): the PR template and step 8 are English (ADR 0116); was the
 // same line form with the Dutch words trede, bewijs, zonder, met and Padregel, as at the base eb57d97.
 // CHANGED (ADR 0107, revision 2026-12-23): free counts; was 'without <a>/3, with 3/3'.
 const LINE_BASELINE =
@@ -82,17 +81,17 @@ describe('gedragsbaseline/AC-7 line forms and scenario block in template and ski
       expect(text).not.toBe('');
       expectAbsent(text, NO_TEST_WITH_TEXT, {
         recognizes: [
-          'Bij Skill, Padregel, AGENTS.md of een integratie- of e2e-test (noem die in de reden):\n`bewijs geen test: <reden>`',
-          'Alleen bij Skill, Padregel, AGENTS.md of een integratie- of e2e-test: `bewijs geen test: <reden>`',
+          'Bij Skill, Padregel, AGENTS.md of een integratie- of e2e-test (noem die in de reden):\n`bewijs geen test: <reason>`',
+          'Alleen bij Skill, Padregel, AGENTS.md of een integratie- of e2e-test: `bewijs geen test: <reason>`',
           // CHANGED (english-conversion-rulebook/AC-18): English samples beside the Dutch ones.
-          'For Skill, Padregel, AGENTS.md or an integration or e2e test (name it in the reason):\n`bewijs geen test: <reden>`',
-          'Only for Skill, Padregel, AGENTS.md or an integration or e2e test: `bewijs geen test: <reden>`',
+          'For Skill, Padregel, AGENTS.md or an integration or e2e test (name it in the reason):\n`bewijs geen test: <reason>`',
+          'Only for Skill, Padregel, AGENTS.md or an integration or e2e test: `bewijs geen test: <reason>`',
           // CHANGED (gedragsbaseline/AC-7): the English line form of part Z as a sample too.
           'Only for Skill, Path rule, AGENTS.md or an integration or e2e test: `evidence no test: <reason>`',
         ],
         allows: [
-          'Bij een integratie- of e2e-test (noem die in de reden): `bewijs geen test: <reden>`',
-          'For an integration or e2e test (name it in the reason): `bewijs geen test: <reden>`',
+          'Bij een integratie- of e2e-test (noem die in de reden): `bewijs geen test: <reason>`',
+          'For an integration or e2e test (name it in the reason): `bewijs geen test: <reason>`',
           'Skill, Padregel of AGENTS.md: `bewijs baseline: zonder 1/3, met 3/3 (opus)`; integratie: `bewijs geen test: x`',
           // CHANGED (gedragsbaseline/AC-7): the English allowed forms of part Z as samples too.
           'For an integration or e2e test (name it in the reason): `evidence no test: <reason>`',
@@ -104,7 +103,7 @@ describe('gedragsbaseline/AC-7 line forms and scenario block in template and ski
 
   test('gedragsbaseline/AC-7: the line with evidence <test path> names only Type, Check and Golden path or generator', () => {
     // CHANGED (gedragsbaseline/AC-7): the line form is English (part Z); was 'bewijs <testpad>', /trede (<[^>]+>)/ and
-    // '<Type|Check|Gouden pad of generator>'.
+    // '<Type|Check|Golden path or generator>'.
     const lines = (text: string) => text.split('\n').filter((line) => line.includes('evidence <test path>'));
     const steps = (text: string) => lines(text).flatMap((line) => /step (<[^>]+>)/.exec(line)?.[1] ?? []);
     expect(steps(prTemplate)).toEqual(['<Type|Check|Golden path or generator>']);
@@ -125,8 +124,7 @@ describe('gedragsbaseline/AC-7 recipe and rulebook', () => {
   });
 
   test('gedragsbaseline/AC-7: R-WORK-13 names baseline: and 0107', () => {
-    // CHANGED (english-conversion-expand/AC-30): the rulebook id is resolved through ruleId
-    const line = framework.split('\n').find((r) => r.startsWith(`- **${ruleId('R-WORK-13')}**`)) ?? '';
+    const line = framework.split('\n').find((r) => r.startsWith(`- **R-WORK-13**`)) ?? '';
     expect(line).not.toBe('');
     expect(line).toContain('baseline:');
     expect(line).toContain('0107');

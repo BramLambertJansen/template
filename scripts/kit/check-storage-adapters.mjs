@@ -201,7 +201,7 @@ function member(/** @type {Ctx} */ ctx, /** @type {Ref} */ ns, /** @type {string
 const isAccess = (/** @type {ts.Node} */ n) => ts.isPropertyAccessExpression(n) || ts.isElementAccessExpression(n);
 const PASS_ON = new Set(['call', 'apply', 'bind']);
 
-/** The name of a property access: `x.name` or `x['naam']`, or null. */
+/** The name of a property access: `x.name` or `x['name']`, or null. */
 function property(/** @type {ts.Expression} */ e) {
   if (ts.isPropertyAccessExpression(e)) return e.name.text;
   if (ts.isElementAccessExpression(e) && ts.isStringLiteralLike(e.argumentExpression)) return e.argumentExpression.text;
@@ -221,7 +221,7 @@ function core(/** @type {ts.Expression} */ expr) {
 }
 
 /**
- * The declaration behind an expression: `name`, `ns.name` or `ns['naam']`, after removing parentheses and `.call`.
+ * The declaration behind an expression: `name`, `ns.name` or `ns['name']`, after removing parentheses and `.call`.
  * @param {Ctx} ctx @param {{ file: string, depth?: number }} spot @param {ts.Expression} expr @returns {Ref | null}
  */
 function reference(ctx, spot, expr) {

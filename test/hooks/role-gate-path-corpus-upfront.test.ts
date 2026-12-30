@@ -31,7 +31,7 @@ function beforehandCtx(row: Row) {
             new Set(paths.filter((path) => followed.includes(path.replace(/^\/repo\//, '')))),
         }),
     branch: row.branch ?? 'feat/x',
-    ...(row.onderhoud === true ? { onderhoud: true } : {}),
+    ...(row.maintenance === true ? { maintenance: true } : {}),
   };
 }
 

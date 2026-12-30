@@ -95,7 +95,7 @@ const DATA: readonly Target[] = [
   { name: 'table-header', locate: (page) => table(page).locator('thead') },
   { name: 'table-header-cell', locate: (page) => table(page).getByRole('columnheader', { name: 'Name', exact: true }) },
   { name: 'table-row', locate: (page) => table(page).getByRole('row').nth(1) },
-  { name: 'table-cell', locate: (page) => table(page).getByRole('cell', { name: 'Anna de Vries', exact: true }) },
+  { name: 'table-cell', locate: (page) => table(page).getByRole('cell', { name: 'Anna Vaughan', exact: true }) },
   {
     name: 'card',
     // "Card title" is in CardHeader, which sits directly in Card.
@@ -149,11 +149,11 @@ async function measureMode(run: Run): Promise<Record<string, Styles>> {
 async function measure(page: Page, variant: Variant): Promise<Measurement> {
   await serveVariants(page);
   await signIn(page, await createAccount('admin', { totp: true }));
-  const licht = await measureMode({ page, variant, mode: 'licht' });
+  const light = await measureMode({ page, variant, mode: 'light' });
   await page.getByRole('button', { name: coreTexts.darkTheme }).click();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
-  const donker = await measureMode({ page, variant, mode: 'donker' });
-  return { licht, donker };
+  const dark = await measureMode({ page, variant, mode: 'dark' });
+  return { light, dark };
 }
 
 function expectBaseline(width: number, variant: Variant, measurement: Measurement) {

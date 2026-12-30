@@ -35,7 +35,7 @@ function starterText(file: string): string {
 }
 
 test('the start guide and the playbook make the app from the starter and use no step of the old route', () => {
-  expect(playbook).toContain('gh repo create <owner>/<slug> --<zichtbaarheid> --template BramLambertJansen/app-starter --clone');
+  expect(playbook).toContain('gh repo create <owner>/<slug> --<visibility> --template BramLambertJansen/app-starter --clone');
   expect(start).toContain('Start een nieuwe app vanuit BramLambertJansen/app-starter.');
   const old = /app:init|app-init|doctor\.sh|doctor-(?:full|machine)|bootstrap\.json|github-ruleset\.sh|check-core|gate:fast|merge commit|merge-commit(?!=false)|-s ours|template\/main(?!\/)/g;
   for (const text of [start, playbook]) expect(text.match(old) ?? []).toStrictEqual([]);
@@ -161,7 +161,7 @@ test('both guides say up front how a newer kit release reaches an app from the s
 // CHANGED (old-app-route-removed, ADR 0133): the page of the old route is gone. The two places that
 // scripts/check-snapshot.sh sends the reader to link to the section that took over its rows on a red migration check.
 test('both places that check-snapshot.sh names link to the section on a red check on a migration', () => {
-  for (const heading of ['## Een template-update binnenhalen', '## Fout → oorzaak'])
+  for (const heading of ['## Taking in a template update', '## Error → cause'])
     expect(section(heading), heading).toContain('operations/running-tests.md#a-red-check-on-a-migration)');
   const [, after = ''] = read('docs/operations/running-tests.md').split('\n## A red check on a migration\n');
   const moved = after.split('\n## ')[0] ?? '';

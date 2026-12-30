@@ -43,8 +43,8 @@ describe('signal-answers/AC-11: the PR template', () => {
     expect(body.toLowerCase()).toContain('one line each');
   });
 
-  test('signal-answers/AC-11: the comment says the Dutch form is read too', () => {
-    expect((sectionOf(template, '## Signals') ?? '').toLowerCase()).toContain('dutch form');
+  test('signal-answers/AC-11: the comment names no Dutch form, because none is read', () => {
+    expect((sectionOf(template, '## Signals') ?? '').toLowerCase()).not.toContain('dutch');
   });
 
   test("signal-answers/AC-11: the comment says a circumvention needs the owner's approving review on the head first", () => {

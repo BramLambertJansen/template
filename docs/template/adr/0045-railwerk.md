@@ -2,19 +2,19 @@
 
 Status: accepted
 
-Revised: 2026-10-30 (#385): het label `gate-wijziging` en het taakmandaat vervallen ([0063](0063-compacte-kennisbasis-en-lichtere-werkstraat.md));
-geschrapt in punt 5, 7, 10, 15, 17 en 18.
-Revised: 2026-11-03 (#472): punt 3, het rolhek valt ook dicht bij timeout en crash (`onFailure: "block"`), Gevolgen;
-verscherpt de bewaking; uitwerking in [spec](../specs/rolhek-dicht-bij-storing.md).
-Revised: 2026-11-04 (#535): gewijzigd door [0079](0079-een-padtabel.md) punt 1, 7 en 9, de lijsten in `.claude/gates.json`
-worden de padtabel `paden`, de terugval bij een ontbrekende `voorReview` geldt alleen nog voor de oude vorm, en `ask` volgt
-de afgeleide `altijdVragen`
-Revised: 2026-11-12 (#692): door ADR 0089 punt 1 en 2, in de template deels: punt 10, de onderhoudsmodus versoepelt de statusregels wel (A4, archief, besluit-PR); blijft: de overige regels van punt 10; punt 21 vervalt in de template: een geaccepteerd ADR wordt ter plekke herschreven; blijft in een app
-Revised: 2026-11-12 (#696): door ADR 0089 punt 2, 5 en 8, de vorige regel vervalt: geen licht regime; zodra de GitHub App bewezen is, verdwijnen de diff-guard en `check-document-status`, en daarmee punt 16, 17, 18, 19, 20 en 24 vervallen; punt 21, een correctie aan een ADR is een afspraak die de eigenaar met zijn goedkeuring beslist; punt 22, de strikte statusregel vervalt als guardtoets; punt 10 noemt die twee checks niet meer
-Revised: 2026-11-14 (#714): ingekort tot wat nog geldt na ADR 0089 en 0091; een ingehaald punt is één regel met de plek waar het nu staat, de puntnummers zijn ongewijzigd, de oude tekst staat in git
-Revised: 2026-11-15 (#728): punt 22 verwijst niet meer naar `statusregelOvertreding`, die functie is weg; de afspraak blijft
-Revised: 2026-11-18 (#796): gewijzigd door [0093](0093-agent-onder-eigenaaraccount.md) punt 1, punt 19 vervalt: er is geen GitHub App; de agent werkt onder het account van de eigenaar
-Revised: 2026-11-25 (#996): punt 3, ook de werkstraat in `post-edit`, `stop` en `subagent-stop` maakt van een crash (exit 1, bijvoorbeeld een laadfout) een 2; eerder liet Claude Code die poort dan door (eigenaarbesluit, leerpunt #995)
+Revised: 2026-10-30 (#385): the label `gate-wijziging` and the task mandate are withdrawn ([0063](0063-compacte-kennisbasis-en-lichtere-werkstraat.md));
+removed in points 5, 7, 10, 15, 17 and 18.
+Revised: 2026-11-03 (#472): point 3, the role gate also fails closed on timeout and crash (`onFailure: "block"`), Consequences;
+tightens the safeguards; details in [spec](../specs/rolhek-dicht-bij-storing.md).
+Revised: 2026-11-04 (#535): changed by [0079](0079-een-padtabel.md) points 1, 7 and 9, the lists in `.claude/gates.json`
+become the path table `paden`, the fallback for a missing `voorReview` only still applies to the old form, and `ask` follows
+the derived `altijdVragen`
+Revised: 2026-11-12 (#692): by ADR 0089 points 1 and 2, in the template partly: point 10, maintenance mode does relax the status rules (A4, archive, decision PR); stays: the other rules of point 10; point 21 lapses in the template: an accepted ADR is rewritten in place; stays in an app
+Revised: 2026-11-12 (#696): by ADR 0089 points 2, 5 and 8, the previous line lapses: no light regime; as soon as the GitHub App is proven, the diff guard and `check-document-status` disappear, and with that points 16, 17, 18, 19, 20 and 24 lapse; point 21, a correction to an ADR is a convention that the owner decides with their approval; point 22, the strict status rule lapses as a guard check; point 10 no longer names those two checks
+Revised: 2026-11-14 (#714): shortened to what still applies after ADR 0089 and 0091; an overtaken point is one line with the place where it is now, the point numbers are unchanged, the old text is in git
+Revised: 2026-11-15 (#728): point 22 no longer refers to `statusregelOvertreding`, that function is gone; the convention stays
+Revised: 2026-11-18 (#796): changed by [0093](0093-agent-onder-eigenaaraccount.md) point 1, point 19 lapses: there is no GitHub App; the agent works under the owner's account
+Revised: 2026-11-25 (#996): point 3, the workflow in `post-edit`, `stop` and `subagent-stop` also turns a crash (exit 1, for example a load error) into a 2; before, Claude Code then let that gate through (owner decision, lesson #995)
 Revised: 2026-12-07: translated to English (ADR 0116, phase 4); no change in decision
 Revised: 2026-12-24: point 6, the optional docs role goes (owner decision, ticket 86): no start in 129 pull requests with a count per role
 Revised: 2026-12-27: point 3 refers to spec rolhek-dicht AC-3 for the minimum Claude Code version; no change in decision

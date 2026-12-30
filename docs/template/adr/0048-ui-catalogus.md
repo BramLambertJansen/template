@@ -3,8 +3,8 @@
 Status: accepted
 
 Supersedes 0015 and 0028.
-Revised: 2026-11-03 (#501): punt 8 en Gevolgen, `/design-system` toont geen bronpad en importnaam meer; die staan alleen in
-`feiten.mjs componenten` (eigenaarbesluit B3, spec [designsystem-toolbox](../specs/designsystem-toolbox.md)).
+Revised: 2026-11-03 (#501): point 8 and Consequences, `/design-system` no longer shows a source path and import name; those are only in
+`feiten.mjs componenten` (owner decision B3, spec [designsystem-toolbox](../specs/designsystem-toolbox.md)).
 Revised: 2026-12-07: translated to English (ADR 0116, phase 4); no change in decision
 Threshold: A4. Consolidation without a change in substance (owner decision 2026-10-21, 0038 Consequences).
 

@@ -2,7 +2,7 @@
 status: approved
 namespace: csv-export
 template: mini
-scope: functionele-ui
+scope: functional-ui
 ---
 
 # CSV export of a list
@@ -35,13 +35,13 @@ n/a — the export runs entirely in the browser: no route, permission, error cod
 Notation: `﻿` is the BOM, `\r\n` is CRLF, `\n` LF, `\r` CR, `\t` tab. Sample columns: `Naam` (`row.name`) and
 `Rol` (`row.roleLabel`).
 
-- **csv-export/AC-1** — Given rows Anna de Vries/Gebruiker and Bert Jansen/Beheerder, when `toCsv(rows, columns)`
-  runs, then the output is exactly `﻿Naam;Rol\r\nAnna de Vries;Gebruiker\r\nBert Jansen;Beheerder`: BOM in front,
+- **csv-export/AC-1** — Given rows Anna Vaughan/User and Bert Johnson/Administrator, when `toCsv(rows, columns)`
+  runs, then the output is exactly `﻿Name;Role\r\nAnna Vaughan;User\r\nBert Johnson;Administrator`: BOM in front,
   headers in column order, semicolon as the separator, CRLF between lines and no trailing CRLF. Test: `src/core/web/ui/csv.test.ts`
 - **csv-export/AC-2** — Given a cell with `;`, `"`, `\r` or `\n`, then the cell is between double quotes and
   every `"` is doubled; line breaks inside the cell stay unchanged. Exactly: `a;b` → `"a;b"`, `Zeg "hoi"` →
   `"Zeg ""hoi"""`, `regel1\nregel2` → `"regel1\nregel2"`, `a\r\nb` → `"a\r\nb"`. A cell without those characters gets no
-  quotes (`Anna de Vries` → `Anna de Vries`). Test: `src/core/web/ui/csv.test.ts`
+  quotes (`Anna Vaughan` → `Anna Vaughan`). Test: `src/core/web/ui/csv.test.ts`
 - **csv-export/AC-3** — Given a cell whose first character is `=`, `+`, `-`, `@`, `\t` or `\r`, then that cell gets
   an apostrophe in front, before quoting. Exactly: `=SOM(A1)` → `'=SOM(A1)`, `+31 6` → `'+31 6`, `-5` → `'-5`, `@x` → `'@x`,
   `\tx` → `'\tx`, `\rx` → `"'\rx"`, `=a;b` → `"'=a;b"`. Otherwise only the first character counts, apart from the leading run

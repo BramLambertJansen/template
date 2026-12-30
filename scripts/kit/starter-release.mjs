@@ -5,7 +5,7 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { readAuthority } from '../../rails/hooks/lib/authority-context.mjs';
-import { dutchGates, maintenanceOf } from '../../rails/hooks/lib/path-table.mjs';
+import { gatesFrom, maintenanceOf } from '../../rails/hooks/lib/path-table.mjs';
 import { WITHOUT_BIN } from './github-evidence.mjs';
 import { call, git as ask, GitHubError, Refusal, run } from './github-rest.mjs';
 import { CUT, fenced, list } from './kit-pr-text.mjs';
@@ -23,7 +23,7 @@ const BUFFER = 64 * 1024 * 1024;
 const PR_LIMIT = 60_000;
 const CODE = path.join(import.meta.dirname, '../..');
 // The kit: `template.repository` of the code that runs.
-const gatesOfTheCode = JSON.parse(readFileSync(path.join(CODE, '.claude/gates.json'), 'utf8'));
+const gatesOfTheCode = gatesFrom(JSON.parse(readFileSync(path.join(CODE, '.claude/gates.json'), 'utf8')));
 const KIT = String(fieldOf(fieldOf(gatesOfTheCode, 'template'), 'repository'));
 
 /** The files that make the assembly: `starter-assemble.mjs` and everything it imports, repo-relative. @type {readonly string[]} */
@@ -129,9 +129,9 @@ function parse(args) {
 function kitOrigin() {
   const root = ask(process.cwd(), ['rev-parse', '--show-toplevel']).trim();
   const authority = readAuthority({ root, base: 'refs/remotes/origin/main' });
-  const gates = dutchGates(JSON.parse(authority?.trusted('.claude/gates.json') ?? '{}'));
-  const { onderhoud } = Object(gates);
-  const named = maintenanceOf(onderhoud)?.repository;
+  const gates = gatesFrom(JSON.parse(authority?.trusted('.claude/gates.json') ?? '{}'));
+  const { maintenance } = Object(gates);
+  const named = maintenanceOf(maintenance)?.repository;
   const kit = KIT.toLowerCase();
   if (named?.toLowerCase() !== kit || authority?.repository.toLowerCase() !== kit)
     throw refusal('only in the kit, with its own origin');

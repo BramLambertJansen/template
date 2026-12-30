@@ -2,8 +2,8 @@
 
 Status: accepted
 
-Revised: 2026-11-12 (#696): door ADR 0089 punt 5 en 8, punt 3, `leerpunt-bewijs` blijft de vorm toetsen; "de PR is niet agent-mergebaar" wordt een afspraak (de eigenaar merget), geen check meer
-Revised: 2026-11-16 (#744): ingekort tot wat nog geldt; de puntnummers zijn ongewijzigd, de oude tekst staat in git
+Revised: 2026-11-12 (#696): by ADR 0089 points 5 and 8, point 3, `leerpunt-bewijs` keeps checking the form; "the PR is not agent-mergeable" becomes a convention (the owner merges), no longer a check
+Revised: 2026-11-16 (#744): shortened to what still applies; the point numbers are unchanged, the old text is in git
 Revised: 2026-12-07: translated to English (ADR 0116, phase 4); no change in decision
 Revised: 2026-12-22: by the revision of [0078](0078-leerlus-met-bewijs.md) point 1, in point 3: the job `leerpunt-bewijs` is removed, the form and the place of the issue are a convention
 

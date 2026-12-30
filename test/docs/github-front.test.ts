@@ -195,10 +195,10 @@ test('github-front/AC-13: the anchors that the README links in the reference and
     expect.arrayContaining([
       'docs/app-reference.md#reference-daily-work',
       'docs/app-reference.md#local-accounts',
-      'docs/ENVIRONMENT.md#opzetten',
+      'docs/ENVIRONMENT.md#setup',
     ]),
   );
   expect(read(REFERENCE).split('\n')).toContain('## Reference: daily work');
   expect(read(REFERENCE).split('\n')).toContain('## Local accounts');
-  expect(read('docs/ENVIRONMENT.md').split('\n')).toContain('## Opzetten');
+  expect(read('docs/ENVIRONMENT.md').split('\n')).toContain('## Setup');
 });

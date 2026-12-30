@@ -282,7 +282,7 @@ describe('sharper reviewer: the agent files', () => {
       ]),
     ).toStrictEqual([]);
     expect(lineStarting(read(REVIEWER), '5. ')).toContain('Finding or question');
-    expect(section(read(REVIEWER), 'Report')).toMatch(/without a question that blocks, "Geen blokkerende bevindingen"/);
+    expect(section(read(REVIEWER), 'Report')).toMatch(/without a question that blocks, "No blocking findings"/);
     expect(lineStarting(read(STARTER_REVIEWER), 'Report:')).toMatch(
       /without a question that blocks, "No blocking findings"/,
     );

@@ -125,16 +125,16 @@ for (const width of [375, 1280]) {
     }) => {
       test.setTimeout(120_000);
       await signInAsAdmin(page);
-      for (const mode of ['licht', 'donker'] as const) {
+      for (const mode of ['light', 'dark'] as const) {
         for (const shell of ['sidebar', 'topbalk'] as const) {
           const context = `${shell}, ${mode}, ${String(width)} px`;
           await open(page, `/design-system?schil=${shell}&items=9&vak=schillen`);
-          if (mode === 'donker') await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+          if (mode === 'dark') await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
           await noHorizontalScroll(page, context);
           await barItemsAtLeast44(page, context);
           await scanAxe(page);
         }
-        if (mode === 'licht') {
+        if (mode === 'light') {
           await page.getByRole('button', { name: coreTexts.darkTheme }).click();
           await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
         }

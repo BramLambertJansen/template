@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, test } from 'vitest';
 import { docsViolations } from '../../scripts/kit/check-docs.mjs';
@@ -11,7 +11,7 @@ import { NEW_ALWAYS_ASK, fresh, newPaths, object, repo } from './path-table-kit.
 // write access run on the merged object.
 const APP = '.claude/gates.app.json';
 const MESSAGE = `${APP}: `;
-const PATHS = '.claude/gates.json: paden.';
+const PATHS = '.claude/gates.json: paths.';
 
 interface Setup {
   /** the gates.json of the repo (default `nieuw()`) */
@@ -30,14 +30,14 @@ const textOf = (app: string | object): string => (typeof app === 'string' ? app 
 /** The gates.json with the rows of the app file added, as the CODEOWNERS derivation sees them for a sound app file. */
 function withAppRows(gates: Record<string, unknown>, app: string | object): Record<string, unknown> {
   const parsed: unknown = JSON.parse(textOf(app));
-  const rows = typeof parsed === 'object' && parsed !== null && 'paden' in parsed ? object(parsed.paden) : {};
-  return { ...gates, paden: { ...object(gates['paden']), ...rows } };
+  const rows = typeof parsed === 'object' && parsed !== null && 'paths' in parsed ? object(parsed.paths) : {};
+  return { ...gates, paths: { ...object(gates['paths']), ...rows } };
 }
 
 /** CODEOWNERS for gates plus app rows, or null if not derivable (an invalid file or a glob GitHub reads otherwise). */
 function codeownersFor(gates: Record<string, unknown>, app: string | object): string | null {
   try {
-    return codeownersText(withAppRows(gates, app), 'eigenaar');
+    return codeownersText(withAppRows(gates, app), 'owner');
   } catch {
     return null;
   }
@@ -62,38 +62,45 @@ async function list(setup: Setup): Promise<{ key: string; message: string }[]> {
 const appMessages = (result: { key: string; message: string }[]) => result.filter((v) => v.message.startsWith(MESSAGE));
 const noticeList = (result: { key: string; message: string }[]) => result.map((v) => v.message);
 
-const VALID = { paden: { 'payments/**': { schrijven: 'voorReview', besluit: 'besluit-pr' } } };
+const VALID = { paths: { 'payments/**': { write: 'beforeReview', decision: 'decision-pr' } } };
 
 describe('app-padtabel/AC-4 a valid app file', () => {
   test('app-padtabel/AC-4: green when .claude/settings.json (ask) and CODEOWNERS match', async () => {
     const result = await list({ app: VALID, ask: NEW_ALWAYS_ASK });
 
     expect(appMessages(result)).toEqual([]);
-    expect(result.filter((v) => /^docs:(?:gates-app|spiegel|paden|schrijfrecht):/.test(v.key))).toEqual([]);
+    expect(result.filter((v) => /^docs:(?:gates-app|mirror|paths|writeAccess):/.test(v.key))).toEqual([]);
   });
 
-  test('app-padtabel/AC-4: a $comment beside paden is allowed', async () => {
+  test('app-padtabel/AC-4: the example in docs/app-reference.md is a valid app file', async () => {
+    const guide = readFileSync(path.join(import.meta.dirname, '../../docs/app-reference.md'), 'utf8');
+    const example = /## A protected path of your own[^]*?```json\n([^]*?)```/.exec(guide)?.[1] ?? 'no example found';
+
+    expect(appMessages(await list({ app: example, ask: NEW_ALWAYS_ASK }))).toEqual([]);
+  });
+
+  test('app-padtabel/AC-4: a $comment beside paths is allowed', async () => {
     const result = await list({ app: { $comment: 'our payments module', ...VALID } });
 
     expect(appMessages(result)).toEqual([]);
   });
 
-  test('app-padtabel/AC-4: CODEOWNERS without the app row is red (docs:spiegel:codeowners)', async () => {
+  test('app-padtabel/AC-4: CODEOWNERS without the app row is red (docs:mirror:codeowners)', async () => {
     const result = await list({ app: VALID, codeownersWithApp: false });
 
-    expect(result.map((v) => v.key)).toContain('docs:spiegel:codeowners');
+    expect(result.map((v) => v.key)).toContain('docs:mirror:codeowners');
     expect(noticeList(result).join('\n')).toContain('payments');
   });
 
   test('app-padtabel/AC-4: without an app file there are no reports about the app file and CODEOWNERS is green', async () => {
     const result = await list({});
 
-    expect(result.filter((v) => /^docs:(?:gates-app|spiegel|paden|schrijfrecht):/.test(v.key))).toEqual([]);
+    expect(result.filter((v) => /^docs:(?:gates-app|mirror|paths|writeAccess):/.test(v.key))).toEqual([]);
   });
 
   test('app-padtabel/AC-4: an app file that is not tracked does not count (not even when it is invalid)', async () => {
     const result = await list({
-      app: { paden: { 'src/core/**': { besluit: 'agent' } }, merge: 'x' },
+      app: { paths: { 'src/core/**': { decision: 'agent' } }, merge: 'x' },
       tracked: false,
       codeownersWithApp: false,
     });
@@ -104,109 +111,117 @@ describe('app-padtabel/AC-4 a valid app file', () => {
 });
 
 describe('app-padtabel/AC-4 the shape of the file', () => {
-  test.each(['merge', 'autoRunner', 'schrijfrecht', 'onderhoud', 'goedkeurders', 'template', 'testpaden', 'unknown'])(
-    'app-padtabel/AC-4: unknown key %s is red',
+  test.each(['merge', 'autoRunner', 'writeAccess', 'maintenance', 'approvers', 'template', 'testPaths'])(
+    'app-padtabel/AC-4: key %s of gates.json is red',
     async (key) => {
-      const result = await list({ app: { ...VALID, [key]: 'x' } });
+      const result = await list({ app: { ...VALID, [key]: key === 'merge' ? 'owner' : 'x' } });
 
       expect(noticeList(result)).toContain(`${MESSAGE}unexpected key name ${key}`);
       expect(result.find((v) => v.message === `${MESSAGE}unexpected key name ${key}`)?.key).toMatch(/^docs:gates-app:/);
     },
   );
 
+  test('app-padtabel/AC-4: a key that gates.json does not know either is red', async () => {
+    const result = await list({ app: { ...VALID, unknown: 'x' } });
+
+    expect(result.find((v) => v.message === `${MESSAGE}unknown key "unknown"`)?.key).toMatch(/^docs:gates-app:/);
+  });
+
   test.each([
-    { name: 'a list', app: { paden: [] } },
-    { name: 'a text', app: { paden: 'x' } },
-    { name: 'null', app: { paden: null } },
+    { name: 'a list', app: { paths: [] } },
+    { name: 'a text', app: { paths: 'x' } },
+    { name: 'null', app: { paths: null } },
     { name: 'absent', app: { $comment: 'empty' } },
-  ])('app-padtabel/AC-4: paden is $name: paden is no object', async ({ app }) => {
+  ])('app-padtabel/AC-4: paths is $name: paths is no object', async ({ app }) => {
     const result = await list({ app });
 
-    expect(noticeList(result)).toContain(`${MESSAGE}paden is no object`);
-    expect(result.find((v) => v.message === `${MESSAGE}paden is no object`)?.key).toMatch(/^docs:gates-app:/);
+    expect(noticeList(result)).toContain(`${MESSAGE}paths is no object`);
+    expect(result.find((v) => v.message === `${MESSAGE}paths is no object`)?.key).toMatch(/^docs:gates-app:/);
   });
 });
 
 describe('app-padtabel/AC-4 the row rules (equal to those of .claude/gates.json)', () => {
   test.each([
     { name: 'an unknown column', row: { kolom: 'gate' }, message: 'unknown key kolom' },
-    { name: 'an unknown value for schrijven', row: { schrijven: 'heavy' }, message: 'unknown value heavy' },
-    { name: 'an unknown value for besluit', row: { besluit: 'everyone' }, message: 'unknown value everyone' },
+    { name: 'an unknown value for write', row: { write: 'heavy' }, message: 'unknown value heavy' },
+    { name: 'an unknown value for decision', row: { decision: 'everyone' }, message: 'unknown value everyone' },
     { name: 'a row without a column', row: {}, message: 'row without a column' },
   ])('app-padtabel/AC-4: $name is red', async ({ row, message }) => {
-    const result = await list({ app: { paden: { 'payments/**': row } } });
+    const result = await list({ app: { paths: { 'payments/**': row } } });
 
-    expect(noticeList(result)).toContain(`${MESSAGE}paden.payments/**: ${message}`);
-    expect(result.find((v) => v.message === `${MESSAGE}paden.payments/**: ${message}`)?.key).toMatch(
+    expect(noticeList(result)).toContain(`${MESSAGE}paths.payments/**: ${message}`);
+    expect(result.find((v) => v.message === `${MESSAGE}paths.payments/**: ${message}`)?.key).toMatch(
       /^docs:gates-app:/,
     );
   });
 
   test('app-padtabel/AC-4: a key !x/** is red', async () => {
-    const result = await list({ app: { paden: { '!x/**': { schrijven: 'gate' } } } });
+    const result = await list({ app: { paths: { '!x/**': { write: 'gate' } } } });
 
-    expect(noticeList(result)).toContain(`${MESSAGE}paden.!x/**: a glob does not start with !`);
+    expect(noticeList(result)).toContain(`${MESSAGE}paths.!x/**: a glob does not start with !`);
   });
 
   test('app-padtabel/AC-4: the same key twice in the raw text is red', async () => {
     const text = [
       '{',
-      '  "paden": {',
-      '    "payments/**": { "schrijven": "gate" },',
-      '    "payments/**": { "schrijven": "voorReview" }',
+      '  "paths": {',
+      '    "payments/**": { "write": "gate" },',
+      '    "payments/**": { "write": "beforeReview" }',
       '  }',
       '}',
     ].join('\n');
     const result = await list({ app: text });
 
-    expect(noticeList(result)).toContain(`${MESSAGE}paden.payments/**: duplicate key`);
+    expect(noticeList(result)).toContain(`${MESSAGE}paths.payments/**: duplicate key`);
   });
 });
 
 describe('app-padtabel/AC-4 what an app row may not do', () => {
-  test.each([{ row: { schrijven: 'altijdVragen', besluit: 'besluit-pr' } }, { row: { schrijven: 'altijdVragen' } }])(
-    'app-padtabel/AC-4: altijdVragen ($row) is possible only in the template',
+  test.each([{ row: { write: 'alwaysAsk', decision: 'decision-pr' } }, { row: { write: 'alwaysAsk' } }])(
+    'app-padtabel/AC-4: alwaysAsk ($row) is possible only in the template',
     async ({ row }) => {
-      const result = await list({ app: { paden: { 'payments/**': row } } });
+      const result = await list({ app: { paths: { 'payments/**': row } } });
 
       expect(noticeList(result)).toContain(
-        `${MESSAGE}paden.payments/**: altijdVragen is possible only in the template (floor and ask mirror); use voorReview with besluit-pr`,
+        `${MESSAGE}paths.payments/**: alwaysAsk is possible only in the template (floor and ask mirror); use beforeReview with decision-pr`,
       );
     },
   );
 
-  test('app-padtabel/AC-4: besluit agent is possible only in the template, also without schrijven', async () => {
-    const result = await list({ app: { paden: { 'payments/**': { besluit: 'agent' } } } });
+  test('app-padtabel/AC-4: decision agent is possible only in the template, also without write', async () => {
+    const result = await list({ app: { paths: { 'payments/**': { decision: 'agent' } } } });
 
-    expect(noticeList(result)).toContain(`${MESSAGE}paden.payments/**: besluit agent is possible only in the template`);
+    expect(noticeList(result)).toContain(
+      `${MESSAGE}paths.payments/**: decision agent is possible only in the template`,
+    );
   });
 
-  test.each(['gate', 'voorReview'])(
-    'app-padtabel/AC-4: schrijven %s with besluit agent: only the agent rule, not the coherence rule of the template',
-    async (schrijven) => {
-      const result = await list({ app: { paden: { 'payments/**': { schrijven, besluit: 'agent' } } } });
+  test.each(['gate', 'beforeReview'])(
+    'app-padtabel/AC-4: write %s with decision agent: only the agent rule, not the coherence rule of the template',
+    async (write) => {
+      const result = await list({ app: { paths: { 'payments/**': { write, decision: 'agent' } } } });
       const messageList = noticeList(appMessages(result));
 
-      expect(messageList).toContain(`${MESSAGE}paden.payments/**: besluit agent is possible only in the template`);
-      expect(messageList.filter((m) => m.includes(`schrijven ${schrijven} with besluit agent`))).toEqual([]);
+      expect(messageList).toContain(`${MESSAGE}paths.payments/**: decision agent is possible only in the template`);
+      expect(messageList.filter((m) => m.includes(`write ${write} with decision agent`))).toEqual([]);
     },
   );
 
   test('app-padtabel/AC-4: a glob that is already in .claude/gates.json is red (narrow it with an own glob)', async () => {
-    const result = await list({ app: { paden: { 'src/core/**': { besluit: 'besluit-pr' } } } });
+    const result = await list({ app: { paths: { 'src/core/**': { decision: 'decision-pr' } } } });
 
     expect(noticeList(result)).toContain(
-      `${MESSAGE}paden.src/core/**: is already in .claude/gates.json; narrow it with an own glob`,
+      `${MESSAGE}paths.src/core/**: is already in .claude/gates.json; narrow it with an own glob`,
     );
   });
 
   test('app-padtabel/AC-2: the same glob in template and app is red with is already in .claude/gates.json', async () => {
-    const result = await list({ app: { paden: { '.claude/**': {}, 'docs/adr/**': { schrijven: 'voorReview' } } } });
+    const result = await list({ app: { paths: { '.claude/**': {}, 'docs/adr/**': { write: 'beforeReview' } } } });
 
     expect(noticeList(result)).toEqual(
       expect.arrayContaining([
-        `${MESSAGE}paden..claude/**: is already in .claude/gates.json; narrow it with an own glob`,
-        `${MESSAGE}paden.docs/adr/**: is already in .claude/gates.json; narrow it with an own glob`,
+        `${MESSAGE}paths..claude/**: is already in .claude/gates.json; narrow it with an own glob`,
+        `${MESSAGE}paths.docs/adr/**: is already in .claude/gates.json; narrow it with an own glob`,
       ]),
     );
   });
@@ -229,73 +244,71 @@ describe('app-padtabel/AC-4 what an app row may not do', () => {
 
 describe('app-padtabel/AC-4 the mirrors and the write access on the merged object', () => {
   test('app-padtabel/AC-4: an app row that overlaps the write access of a role is red (padtabel/AC-8)', async () => {
-    const gates = { ...fresh(), schrijfrecht: { ...object(fresh()['schrijfrecht']), architect: ['payments/**'] } };
-    const result = await list({ gates, app: { paden: { 'payments/**': { schrijven: 'gate' } } } });
+    const gates = { ...fresh(), writeAccess: { ...object(fresh()['writeAccess']), architect: ['payments/**'] } };
+    const result = await list({ gates, app: { paths: { 'payments/**': { write: 'gate' } } } });
 
     expect(
       noticeList(result).filter((m) =>
-        m.includes('schrijfrecht of architect (payments/**) overlaps with gate payments/**'),
+        m.includes('writeAccess of architect (payments/**) overlaps with gate payments/**'),
       ),
     ).toHaveLength(1);
   });
 
   test('app-padtabel/AC-4: without an app row that write access of the architect is no overlap', async () => {
-    const gates = { ...fresh(), schrijfrecht: { ...object(fresh()['schrijfrecht']), architect: ['payments/**'] } };
+    const gates = { ...fresh(), writeAccess: { ...object(fresh()['writeAccess']), architect: ['payments/**'] } };
     const result = await list({ gates });
 
-    expect(noticeList(result).filter((m) => m.includes('schrijfrecht of architect'))).toEqual([]);
+    expect(noticeList(result).filter((m) => m.includes('writeAccess of architect'))).toEqual([]);
   });
 
   test('app-padtabel/AC-4: an app glob that CODEOWNERS cannot express reports .claude/gates.app.json and not .claude/gates.json', async () => {
     const glob = 'payments/[ab]/**';
     const result = await list({
-      app: { paden: { [glob]: { schrijven: 'voorReview', besluit: 'besluit-pr' } } },
+      app: { paths: { [glob]: { write: 'beforeReview', decision: 'decision-pr' } } },
       codeownersWithApp: false,
     });
     const listText = noticeList(result);
 
-    expect(listText.some((m) => m.includes(`.claude/gates.app.json: paden.${glob}:`))).toBe(true);
-    expect(listText.filter((m) => m.includes(`.claude/gates.json: paden.${glob}:`))).toEqual([]);
+    expect(listText.some((m) => m.includes(`.claude/gates.app.json: paths.${glob}:`))).toBe(true);
+    expect(listText.filter((m) => m.includes(`.claude/gates.json: paths.${glob}:`))).toEqual([]);
   });
 
   test('app-padtabel/AC-4: a glob that CODEOWNERS cannot express in gates.json keeps reporting .claude/gates.json', async () => {
-    const gates = fresh({ ...newPaths(), 'payments/[ab]/**': { schrijven: 'voorReview' } });
+    const gates = fresh({ ...newPaths(), 'payments/[ab]/**': { write: 'beforeReview' } });
     const result = await list({ gates });
 
-    expect(noticeList(result).some((m) => m.includes('.claude/gates.json: paden.payments/[ab]/**:'))).toBe(true);
+    expect(noticeList(result).some((m) => m.includes('.claude/gates.json: paths.payments/[ab]/**:'))).toBe(true);
     expect(noticeList(result).filter((m) => m.includes('.claude/gates.app.json'))).toEqual([]);
   });
 });
 
 describe('app-padtabel/AC-6 the floor in check-docs', () => {
   const GLOB = '.claude/gates.app.json';
-  const withPaths = (paden: Record<string, unknown>) => JSON.stringify(fresh(paden));
+  const withPaths = (paths: Record<string, unknown>) => JSON.stringify(fresh(paths));
 
   test('app-padtabel/AC-6: without the row .claude/gates.app.json check-docs is red', async () => {
-    const paden = Object.fromEntries(Object.entries(newPaths()).filter(([glob]) => glob !== GLOB));
-    const result = await docsViolations(repo({ gatesText: withPaths(paden) }));
+    const paths = Object.fromEntries(Object.entries(newPaths()).filter(([glob]) => glob !== GLOB));
+    const result = await docsViolations(repo({ gatesText: withPaths(paths) }));
 
-    expect(noticeList(result)).toContain(`${PATHS}${GLOB}: floor: needs altijdVragen and besluit-pr`);
+    expect(noticeList(result)).toContain(`${PATHS}${GLOB}: floor: needs alwaysAsk and decision-pr`);
   });
 
   test.each([
-    ['voorReview', 'besluit-pr'],
-    ['altijdVragen', 'eigenaar'],
-    ['gate', 'besluit-pr'],
-  ])('app-padtabel/AC-6: the row with %s and %s is below the floor: red', async (schrijven, besluit) => {
-    const result = await docsViolations(
-      repo({ gatesText: withPaths({ ...newPaths(), [GLOB]: { schrijven, besluit } }) }),
-    );
+    ['beforeReview', 'decision-pr'],
+    ['alwaysAsk', 'owner'],
+    ['gate', 'decision-pr'],
+  ])('app-padtabel/AC-6: the row with %s and %s is below the floor: red', async (write, decision) => {
+    const result = await docsViolations(repo({ gatesText: withPaths({ ...newPaths(), [GLOB]: { write, decision } }) }));
 
-    expect(noticeList(result)).toContain(`${PATHS}${GLOB}: floor: needs altijdVragen and besluit-pr`);
+    expect(noticeList(result)).toContain(`${PATHS}${GLOB}: floor: needs alwaysAsk and decision-pr`);
   });
 
-  test('app-padtabel/AC-6: the floor counts only an own row: .claude/** with altijdVragen does not cover the app file', async () => {
+  test('app-padtabel/AC-6: the floor counts only an own row: .claude/** with alwaysAsk does not cover the app file', async () => {
     const rest = Object.fromEntries(Object.entries(newPaths()).filter(([glob]) => glob !== GLOB));
-    const paden = { ...rest, '.claude/**': { schrijven: 'altijdVragen', besluit: 'besluit-pr' } };
-    const result = await docsViolations(repo({ gatesText: withPaths(paden) }));
+    const paths = { ...rest, '.claude/**': { write: 'alwaysAsk', decision: 'decision-pr' } };
+    const result = await docsViolations(repo({ gatesText: withPaths(paths) }));
 
-    expect(noticeList(result)).toContain(`${PATHS}${GLOB}: floor: needs altijdVragen and besluit-pr`);
+    expect(noticeList(result)).toContain(`${PATHS}${GLOB}: floor: needs alwaysAsk and decision-pr`);
   });
 
   test('app-padtabel/AC-6: with the row the floor is green', async () => {
@@ -304,11 +317,11 @@ describe('app-padtabel/AC-6 the floor in check-docs', () => {
     expect(noticeList(result).filter((m) => m.includes('floor'))).toEqual([]);
   });
 
-  test('app-padtabel/AC-6: the Edit ask lacks the rule for the app file: mirror report (docs:spiegel:ask:.claude/gates.app.json)', async () => {
+  test('app-padtabel/AC-6: the Edit ask lacks the rule for the app file: mirror report (docs:mirror:ask:.claude/gates.app.json)', async () => {
     const ask = NEW_ALWAYS_ASK.filter((glob) => glob !== GLOB);
     const result = await docsViolations(repo({ gatesText: withPaths(newPaths()), ask }));
 
-    expect(result.map((v) => v.key)).toContain(`docs:spiegel:ask:${GLOB}`);
+    expect(result.map((v) => v.key)).toContain(`docs:mirror:ask:${GLOB}`);
   });
 });
 

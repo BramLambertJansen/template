@@ -5,7 +5,7 @@ import { currentTokens } from './token-resolve.ts';
 
 // Spec app-thema/AC-11: register (src/web/styles/themes.ts) and theme blocks (theme.css) are equal, and a theme block sets
 // only tokens that exist (the three layers in src/core/web/styles). Every error names the theme.
-const KNOWN = new Set(Object.keys(currentTokens().licht));
+const KNOWN = new Set(Object.keys(currentTokens().light));
 const THEME = readSrc('web/styles/theme.css');
 
 function themeProblems(register: Readonly<Record<string, unknown>>, css: string): string[] {

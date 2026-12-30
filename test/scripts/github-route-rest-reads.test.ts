@@ -41,7 +41,7 @@ const RUN = '{ createdAt: "2026-12-20T10:00:00Z", headSha: "s" + n, conclusion: 
 describe('github-route/AC-20 CI runs', () => {
   test('github-route/AC-20: meting reads the runs of a branch through gh api REST, branch percent-encoded', () => {
     const fake = fakeGh(`const n = 1; process.stdout.write(JSON.stringify([${RUN}]));`);
-    const runs = ghRuns({ METING_GH: fake.gh })('feat/a&b');
+    const runs = ghRuns({ METRICS_GH: fake.gh })('feat/a&b');
 
     expect(runs).toEqual([{ t: Date.parse('2026-12-20T10:00:00Z'), conclusion: 'failure', sha: 's1' }]);
     // CHANGED (spec retro, AC-9, R-TEST-02): the runs read also takes `run_attempt`.
@@ -58,7 +58,7 @@ describe('github-route/AC-20 CI runs', () => {
   test('github-route/AC-20: a full first page asks for the second, so the limit stays 200 runs', () => {
     const fake = fakeGh(`process.stdout.write(JSON.stringify(Array.from({ length: 100 }, (_, n) => (${RUN}))));`);
 
-    expect(ghRuns({ METING_GH: fake.gh })('b')).toHaveLength(200);
+    expect(ghRuns({ METRICS_GH: fake.gh })('b')).toHaveLength(200);
     expect(fake.calls().map((args) => args[1]?.split('&page=')[1])).toEqual(['1', '2']);
   });
 
@@ -67,7 +67,7 @@ describe('github-route/AC-20 CI runs', () => {
       `if (args[1].endsWith('page=2')) process.exit(1);\nprocess.stdout.write(JSON.stringify(Array.from({ length: 100 }, (_, n) => (${RUN}))));`,
     );
 
-    expect(ghRuns({ METING_GH: fake.gh })('b')).toBeNull();
+    expect(ghRuns({ METRICS_GH: fake.gh })('b')).toBeNull();
   });
 
   test('github-route/AC-20: the trend counts red runs through gh api REST', () => {

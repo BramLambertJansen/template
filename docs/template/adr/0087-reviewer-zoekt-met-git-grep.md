@@ -2,7 +2,7 @@
 
 Status: accepted
 
-Revised: 2026-11-19: punt 5, gewijzigd door [0099](0099-rolhek-leeslijst-ruimer.md): `wc`, `head`, `tail`, `sed -n` en pipes tussen lezers komen er voor de reviewer bij; `grep`, `rg` en `git blame` blijven buiten de lijst
+Revised: 2026-11-19: point 5, changed by [0099](0099-rolhek-leeslijst-ruimer.md): `wc`, `head`, `tail`, `sed -n` and pipes between readers are added for the reviewer; `grep`, `rg` and `git blame` stay outside the list
 Revised: 2026-12-07: translated to English (ADR 0116, phase 4); no change in decision
 
 Revises [0064](0064-leesbudget-per-laag.md) point 5, only for the reviewer. Threshold: A3 (the role gate becomes wider) and A4.

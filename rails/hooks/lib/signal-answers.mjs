@@ -4,7 +4,7 @@
 // rails/hooks, and the kit scripts (review-package.mjs, pr-merge.mjs) import these pieces from here (R-CODE-01).
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
-import { conceptOf, escape } from './bilingual.mjs';
+import { escape, wordOf } from './parsed-words.mjs';
 
 /** @typedef {{ label: string, value: string }} SignalLine */
 /** @typedef {{ label: string, place: string }} Circumvention */
@@ -23,8 +23,8 @@ export const NO_MEASUREMENT = 'unknown (no measurement data)';
 const NOT_MEASURED_WORDS = 'not measured';
 // `signal <place>`: a run of non-space characters, a colon and digits (`signal src/a.ts:12`).
 const CIRCUMVENTION = /\bsignal (\S+:\d+)/;
-// The fifth `reviewReport` pair, taken by position (spec signal-answers/AC-3): the first four belong to workflow.mjs.
-const ANSWER_WORDS = conceptOf('reviewReport').pairs[4] ?? ['', ''];
+// The answer without a circumvention (spec signal-answers/AC-3).
+export const ANSWER_NONE = wordOf('reviewReport', 'Circumvention: none');
 
 /**
  * The `## Signals` section of a text: the lines after the heading line up to the next `## ` heading, joined with `\n`;
@@ -91,7 +91,7 @@ function answerOf(lines, label) {
     const after = line.slice(at + label.length);
     const found = CIRCUMVENTION.exec(after)?.[1];
     if (found !== undefined && place === null) place = found;
-    if (found !== undefined || ANSWER_WORDS.some((word) => word !== '' && after.includes(word))) answered = true;
+    if (found !== undefined || after.includes(ANSWER_NONE)) answered = true;
   }
   return { answered, place };
 }

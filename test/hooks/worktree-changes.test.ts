@@ -16,12 +16,12 @@ function git(cwd: string, ...args: string[]) {
   return result.stdout.trim();
 }
 
-/** A clean repository whose base commit (also origin/main) has `werkmapNegeer`. */
+/** A clean repository whose base commit (also origin/main) has `worktreeIgnore`. */
 function repository() {
   const dir = temp('worktree-changes-');
   git(dir, 'init', '-b', 'feat/x');
   mkdirSync(path.join(dir, '.claude'));
-  writeFileSync(path.join(dir, '.claude', 'gates.json'), JSON.stringify({ werkmapNegeer: ['.claude/loop-notes/'] }));
+  writeFileSync(path.join(dir, '.claude', 'gates.json'), JSON.stringify({ worktreeIgnore: ['.claude/loop-notes/'] }));
   writeFileSync(path.join(dir, '.gitignore'), '.reviewpakket/\n');
   writeFileSync(path.join(dir, 'a.txt'), 'a\n');
   git(dir, 'add', '.');
@@ -53,7 +53,7 @@ describe('reviewer-verdict/AC-17: worktreeChanges', () => {
   test.each<[string, (dir: string) => void]>([
     ['a clean worktree', () => undefined],
     ['an untracked empty .bashrc', write('.bashrc', '')],
-    ['an untracked path on werkmapNegeer of the base', write('.claude/loop-notes/x.md', 'x')],
+    ['an untracked path on worktreeIgnore of the base', write('.claude/loop-notes/x.md', 'x')],
     [
       'a node_modules symlink',
       (dir) => {
@@ -72,9 +72,9 @@ describe('reviewer-verdict/AC-17: worktreeChanges', () => {
     expect(after(change)).toStrictEqual([file]);
   });
 
-  test('reviewer-verdict/AC-17: werkmapNegeer comes from the base, not from the worktree', () => {
+  test('reviewer-verdict/AC-17: worktreeIgnore comes from the base, not from the worktree', () => {
     const changed = after((dir) => {
-      write('.claude/gates.json', JSON.stringify({ werkmapNegeer: ['b.txt'] }))(dir);
+      write('.claude/gates.json', JSON.stringify({ worktreeIgnore: ['b.txt'] }))(dir);
       write('b.txt', 'b\n')(dir);
     });
 
@@ -117,7 +117,7 @@ describe('reviewer-verdict/AC-17: worktreeChanges', () => {
       cwd: root,
       input: JSON.stringify(payload),
       encoding: 'utf8',
-      env: { ...process.env, CLAUDE_PROJECT_DIR: dir, METING_DIR: temp('verdict-meting-') },
+      env: { ...process.env, CLAUDE_PROJECT_DIR: dir, METRICS_DIR: temp('verdict-meting-') },
     });
 
     const file = path.join(dir, '.git', 'werkstraat', 'verdicts', `${base}-a1.json`);

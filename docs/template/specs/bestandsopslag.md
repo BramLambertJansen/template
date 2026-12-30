@@ -1,5 +1,5 @@
 ---
-status: approved # voorstel | goedgekeurd | vervallen — de merge door de eigenaar is het besluit (ADR 0046); gebouwd volgt uit de AC-dekking (ADR 0104)
+status: approved # proposed | approved | withdrawn — the owner's merge is the decision (ADR 0046); built follows from the AC coverage (ADR 0104)
 namespace: files
 ---
 
@@ -273,25 +273,25 @@ Per line an existing path from `docs/golden-path.md` (account management) and wh
 
   | Place | Text |
   |---|---|
-  | Menu item and page title | "Bestanden" |
-  | Button on the page | "Bestand uploaden" |
-  | Dialog title | "Bestand uploaden" |
-  | Field label | "Bestand" |
-  | Help text | "Toegestaan: {typen}. Maximaal {grootte}." — with the default: "Toegestaan: PDF. Maximaal 10 MB." |
-  | Dialog buttons | "Uploaden" / "Annuleren" |
-  | Column headers | "Naam" / "Grootte" / "Geüpload op" / "Acties" |
-  | Form without a file | "Kies een bestand." |
-  | Next page (button / busy) | "Meer laden" / "Meer bestanden laden…" |
-  | Empty state | "Je hebt nog geen bestanden." |
-  | Row buttons | "Downloaden" / "Verwijderen" |
-  | Confirmation title | "Bestand verwijderen?" |
-  | Confirmation text | ""{naam}" wordt definitief verwijderd. Dit kan niet ongedaan worden gemaakt." |
-  | Toasts | "Bestand geüpload." / "Bestand verwijderd." |
-  | `FILE_TYPE_NOT_ALLOWED` | "Dit bestandstype is niet toegestaan." |
-  | `FILE_TOO_LARGE` | "Dit bestand is te groot." |
-  | `FILE_UPLOAD_INCOMPLETE` | "De upload is niet afgerond. Probeer het opnieuw." |
-  | `FILE_LIMIT_REACHED` | "Je hebt het maximum aantal bestanden bereikt." |
-  | `STORAGE_UNAVAILABLE` | "Bestanden zijn nu niet beschikbaar. Probeer het later opnieuw." |
+  | Menu item and page title | "Files" |
+  | Button on the page | "Upload file" |
+  | Dialog title | "Upload file" |
+  | Field label | "File" |
+  | Help text | "Allowed: {types}. At most {size}." — with the default: "Allowed: PDF. At most 10 MB." |
+  | Dialog buttons | "Upload" / "Cancel" |
+  | Column headers | "Name" / "Size" / "Uploaded on" / "Actions" |
+  | Form without a file | "Choose a file." |
+  | Next page (button / busy) | "Load more" / "Loading more files…" |
+  | Empty state | "You have no files yet." |
+  | Row buttons | "Download" / "Delete" |
+  | Confirmation title | "Delete file?" |
+  | Confirmation text | ""{name}" will be permanently deleted. This cannot be undone." |
+  | Toasts | "File uploaded." / "File deleted." |
+  | `FILE_TYPE_NOT_ALLOWED` | "This file type is not allowed." |
+  | `FILE_TOO_LARGE` | "This file is too large." |
+  | `FILE_UPLOAD_INCOMPLETE` | "The upload did not finish. Try again." |
+  | `FILE_LIMIT_REACHED` | "You have reached the maximum number of files." |
+  | `STORAGE_UNAVAILABLE` | "Files are not available right now. Try again later." |
 
   Other messages (for example `NOT_FOUND`, `VALIDATION`) use the existing texts from `src/core/web/copy/errors.ts`.
 - **Focus order and keyboard**: page title → upload button → table (per row download, delete). The dialog puts focus on the

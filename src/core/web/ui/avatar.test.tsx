@@ -7,8 +7,8 @@ afterEach(cleanup);
 
 test('ui-weergave-basis/AC-1: without src one named img element with hidden initials and no <img>', () => {
   for (const src of [undefined, '']) {
-    const { container, unmount } = render(<Avatar name="Anna de Vries" src={src} />);
-    const avatar = screen.getByRole('img', { name: 'Anna de Vries' });
+    const { container, unmount } = render(<Avatar name="Anna Vaughan" src={src} />);
+    const avatar = screen.getByRole('img', { name: 'Anna Vaughan' });
     expect(screen.getAllByRole('img')).toHaveLength(1);
     expect(avatar.textContent).toBe('AV');
     const text = screen.getByText('AV');
@@ -19,31 +19,31 @@ test('ui-weergave-basis/AC-1: without src one named img element with hidden init
 });
 
 test('ui-weergave-basis/AC-2: image, error to initials, a new src again, the same src no retry', () => {
-  const { container, rerender } = render(<Avatar name="Anna de Vries" src="/a.svg" />);
+  const { container, rerender } = render(<Avatar name="Anna Vaughan" src="/a.svg" />);
   const image = container.querySelector('img');
   expect(image?.getAttribute('src')).toBe('/a.svg');
-  expect(image?.getAttribute('alt')).toBe('Anna de Vries');
+  expect(image?.getAttribute('alt')).toBe('Anna Vaughan');
   expect(screen.queryByText('AV')).toBeNull();
-  fireEvent.error(screen.getByRole('img', { name: 'Anna de Vries' }));
+  fireEvent.error(screen.getByRole('img', { name: 'Anna Vaughan' }));
   expect(container.querySelector('img')).toBeNull();
-  expect(screen.getByRole('img', { name: 'Anna de Vries' }).textContent).toBe('AV');
-  rerender(<Avatar name="Anna de Vries" src="/a.svg" />);
+  expect(screen.getByRole('img', { name: 'Anna Vaughan' }).textContent).toBe('AV');
+  rerender(<Avatar name="Anna Vaughan" src="/a.svg" />);
   expect(container.querySelector('img')).toBeNull();
   expect(screen.getByText('AV')).toBeTruthy();
-  rerender(<Avatar name="Anna de Vries" src="/b.svg" />);
+  rerender(<Avatar name="Anna Vaughan" src="/b.svg" />);
   expect(container.querySelector('img')?.getAttribute('src')).toBe('/b.svg');
   expect(screen.queryByText('AV')).toBeNull();
 });
 
 test('ui-weergave-basis/AC-3: decorative has no accessible name, with and without an image', () => {
-  const { container, rerender } = render(<Avatar name="Anna de Vries" src="/a.svg" decorative />);
+  const { container, rerender } = render(<Avatar name="Anna Vaughan" src="/a.svg" decorative />);
   expect(container.querySelector('img')?.getAttribute('alt')).toBe('');
   fireEvent.error(container.querySelector('img') ?? document.body);
   const afterError = container.firstElementChild;
   expect(afterError?.getAttribute('aria-hidden')).toBe('true');
   expect(afterError?.hasAttribute('role')).toBe(false);
   expect(afterError?.hasAttribute('aria-label')).toBe(false);
-  rerender(<Avatar name="Anna de Vries" decorative />);
+  rerender(<Avatar name="Anna Vaughan" decorative />);
   const root = container.firstElementChild;
   expect(root?.getAttribute('aria-hidden')).toBe('true');
   expect(root?.hasAttribute('role')).toBe(false);
@@ -57,16 +57,16 @@ test('ui-weergave-basis/AC-4: sizes, round, initials and empty names', () => {
     ['lg', 'size-12'],
   ] as const;
   for (const [size, expected] of sizes) {
-    const { unmount } = render(<Avatar name="Anna de Vries" size={size} />);
-    const avatar = screen.getByRole('img', { name: 'Anna de Vries' });
+    const { unmount } = render(<Avatar name="Anna Vaughan" size={size} />);
+    const avatar = screen.getByRole('img', { name: 'Anna Vaughan' });
     expect(avatar.classList.contains(expected)).toBe(true);
     expect(avatar.classList.contains('rounded-full')).toBe(true);
     unmount();
   }
-  const { unmount } = render(<Avatar name="Anna de Vries" />);
-  expect(screen.getByRole('img', { name: 'Anna de Vries' }).classList.contains('size-9')).toBe(true);
+  const { unmount } = render(<Avatar name="Anna Vaughan" />);
+  expect(screen.getByRole('img', { name: 'Anna Vaughan' }).classList.contains('size-9')).toBe(true);
   unmount();
-  const image = render(<Avatar name="Anna de Vries" src="/a.svg" size="lg" />);
+  const image = render(<Avatar name="Anna Vaughan" src="/a.svg" size="lg" />);
   const img = image.container.querySelector('img');
   expect(img?.classList.contains('size-12')).toBe(true);
   expect(img?.classList.contains('rounded-full')).toBe(true);

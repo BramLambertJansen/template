@@ -2,7 +2,7 @@
 status: approved # #297
 namespace: latere-serverveldfouten
 template: mini
-scope: functionele-ui
+scope: functional-ui
 ---
 
 # Focus on server field errors received later

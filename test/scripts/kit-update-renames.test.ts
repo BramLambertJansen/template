@@ -103,7 +103,7 @@ describe('english-conversion-names/AC-20: the update of an app', () => {
 
 /** The newest release without these renames. */
 const BEFORE = '0.9.0';
-const UPDATE_PART = /^### (?:When updating|Bij een update)[ \t]*\n([\s\S]*?)(?=^##|$(?![\s\S]))/gm;
+const UPDATE_PART = /^### (?:When updating|When updating)[ \t]*\n([\s\S]*?)(?=^##|$(?![\s\S]))/gm;
 
 const updateParts = (text: string) => [...text.matchAll(UPDATE_PART)].map((match) => (match[1] ?? '').trim());
 

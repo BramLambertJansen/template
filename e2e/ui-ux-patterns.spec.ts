@@ -27,7 +27,7 @@ for (const width of [375, 1280]) {
     await expect(name).toBeFocused();
     await scanAxe(page);
     await detail.getByRole('button', { name: 'Clear changes' }).click();
-    await expect(name).toHaveValue('Anna de Vries');
+    await expect(name).toHaveValue('Anna Vaughan');
     await name.fill('Bert');
     await detail.getByRole('link', { name: 'Back to accounts' }).click();
     const leave = page.getByRole('alertdialog', { name: 'Leave page?' });
@@ -62,7 +62,7 @@ for (const width of [375, 1280]) {
     await expect(bulk.getByRole('button', { name: 'Clear selection' })).toBeDisabled();
     await bulk.getByRole('button', { name: 'Finish' }).click();
     await expect(bulk.getByRole('alert')).toHaveText('1 processed; 1 failed.');
-    await expect(bulk.getByRole('checkbox', { name: 'Select Bert Jansen' })).toBeChecked();
+    await expect(bulk.getByRole('checkbox', { name: 'Select Bert Johnson' })).toBeChecked();
     await bulk.getByRole('button', { name: 'Process' }).click();
     await bulk.getByRole('button', { name: 'Finish' }).click();
     await expect(bulk.getByText('0 selected')).toBeVisible();

@@ -1,12 +1,13 @@
-// The logic of `pnpm check:language` (spec english-part-tests-retired, ADR 0132): the fast gate that stops new Dutch.
+// The logic of `pnpm check:language` (specs english-part-tests-retired and english-conversion-contract, ADR 0132): the
+// fast gate that stops new Dutch.
 // Per changed file it compares the counted Dutch texts of the merge-base and of HEAD, and apart from those the Dutch
-// names the file chooses (check-language-names.mjs; spec english-conversion-identifiers, rule 4). A text or name that
-// moved from another changed file is not new; a file with more new ones than departed ones is a finding. A text unit is
+// names the file chooses (check-language-names.mjs). A text or name that the file had less often on the merge-base is a
+// finding, unless it moved from another changed file. A text unit is
 // a Markdown paragraph, a comment, a string, a test name or a file name (extractUnits); the language detector judges
 // each (scripts/kit/language-detector.mjs). Not counted: file names, strings in test files and strings of at most two
-// words (english-conversion-tools/AC-39). It reads only the blobs of `git diff -M <base>...HEAD`, so its cost follows
-// the size of the change. Only in the template: an app has nothing to check. `perDirectory` is the count behind
-// `--count`.
+// words (AC-22). It reads only the blobs of `git diff -M <base>...HEAD`, so its cost follows
+// the size of the change. Only in the template: an app has nothing to check. `dutchInTree` is the list
+// behind `--all`.
 import { Buffer } from 'node:buffer';
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';
@@ -14,20 +15,19 @@ import ts from 'typescript';
 import { noBaseText, comparisonBase } from './base.mjs';
 import { dutchNames } from './check-language-names.mjs';
 import { dutchPaths } from './check-language-paths.mjs';
-import { commentFileType, fileComments } from './invariance-files.mjs';
-import { literalSpans } from './invariance-literals.mjs';
-import { commentRanges } from './invariance-scan.mjs';
-import { isDutch, readParserKeywords } from './language-detector.mjs';
+import { commentFileType, commentRanges } from './comment-ranges.mjs';
+import { fileComments } from './file-comments.mjs';
+import { isDutch } from './language-detector.mjs';
 import { lexSpans } from './lexer.mjs';
+import { literalSpans } from './literal-spans.mjs';
 import { markdownUnits } from './markdown-units.mjs';
 import { inTemplate } from './template-release.mjs';
 
 /** @typedef {{ kind: 'prose' | 'comment' | 'string' | 'testName' | 'path', text: string, line: number }} Unit */
-/** @typedef {(ref: string, file: string) => string | null} ReadBlob */
 /** @typedef {{ path: string, presentOnBase: boolean }} Exception */
 
 /**
- * The closed exception list (spec english-conversion-tools, deel B). A path ending in `/` is a directory prefix.
+ * The closed exception list (spec english-conversion-contract, rule 3). A path ending in `/` is a directory prefix.
  * `presentOnBase`: only the files that already exist on the merge-base are excepted.
  * @type {readonly Exception[]}
  */
@@ -35,12 +35,16 @@ export const EXCEPTIONS = Object.freeze(
   [
     { path: 'docs/reviews/', presentOnBase: false },
     { path: 'docs/glossary.md', presentOnBase: false },
-    { path: 'test/scripts/fixtures/english-conversion/', presentOnBase: false },
-    { path: '.kit/rename-map.json', presentOnBase: false },
-    { path: '.kit/parser-keywords.json', presentOnBase: false },
+    // The samples of the detector, and logs and files frozen as they were.
+    { path: 'test/scripts/fixtures/language/', presentOnBase: false },
+    { path: 'test/scripts/fixtures/ci-cause/', presentOnBase: false },
+    { path: 'test/rails/fixtures/path-table/', presentOnBase: false },
     { path: '.kit/language-words.json', presentOnBase: false },
     { path: 'db/migrations/', presentOnBase: true },
     { path: 'docs/template-changelog.d/', presentOnBase: true },
+    // The names and messages in the database (spec english-conversion-database), with the frozen copy of a test.
+    { path: 'db/schema.snapshot.sql', presentOnBase: false },
+    { path: 'test/rails/fixtures/kit-names/schema-61bd5668f.sql', presentOnBase: false },
     // The Dutch set files of the UI languages (spec ui-language, AC-11).
     { path: 'src/core/api/mail/texts.nl.ts', presentOnBase: false },
     { path: 'src/core/shared/account/mail-texts.nl.ts', presentOnBase: false },
@@ -51,8 +55,13 @@ export const EXCEPTIONS = Object.freeze(
     { path: 'src/web/copy/errors.nl.ts', presentOnBase: false },
     { path: 'src/web/copy/ui.nl.ts', presentOnBase: false },
     { path: 'src/web/dev/texts.nl.ts', presentOnBase: false },
+    { path: 'scripts/kit/templates/copy.nl.ts.tmpl', presentOnBase: false },
   ].map((entry) => Object.freeze(entry)),
 );
+
+/** One row per dropped norm: a row of the base stays as it is, a new row and the prose are judged (AC-11). */
+const DROPPED_NORMS = 'docs/normen-vervallen.md';
+const isRow = (/** @type {string} */ line) => line.startsWith('- ');
 
 const CODE = /\.(?:ts|tsx|mts|cts|js|jsx|mjs|cjs)$/;
 const TEST_CALLS = new Set(['describe', 'it', 'test']);
@@ -64,13 +73,6 @@ function git(root, args, input) {
   const out = r.stdout ?? Buffer.alloc(0);
   return { ok: r.status === 0, out, err: r.error?.message ?? (r.stderr ?? '').toString('utf8').trim() };
 }
-
-/** A tracked file that git cannot read is an error, never a count of zero. @param {string} root @returns {ReadBlob} */
-const gitReader = (root) => (ref, file) => {
-  const r = git(root, ['show', `${ref}:${file}`]);
-  if (!r.ok) throw new Error(`${file}: git cannot read it at ${ref}: ${r.err}`);
-  return r.out.toString('utf8');
-};
 
 /** The file name as one unit: the basename without extension, `-`, `_` and `.` as spaces. @param {string} file @returns {Unit} */
 function pathUnit(file) {
@@ -151,8 +153,8 @@ function jsonString(raw) {
 
 /**
  * The `string` units of a `#` file (shell, YAML, TOML): one per group of literal spans of
- * scripts/kit/invariance-literals.mjs (a quoted value, the arguments of one `echo` or `printf`, a here-document body,
- * a YAML value), from its first span to its last; blank ones are left out (spec english-conversion-strings, Check rule 6).
+ * scripts/kit/literal-spans.mjs (a quoted value, the arguments of one `echo` or `printf`, a here-document body,
+ * a YAML value), from its first span to its last; blank ones are left out.
  * @param {string} type
  * @param {string} text
  * @returns {Unit[]}
@@ -179,7 +181,7 @@ const HASH_STRINGS = new Set(['shell', 'yaml', 'toml']);
 /**
  * A SQL text with every comment blanked (newlines kept, so offsets and line numbers stay): the comments at the top level
  * and those inside dollar-quoted bodies, whose text is SQL too. A quote in a comment (`-- a code owner's review`) then no
- * longer opens a literal (spec english-conversion-strings, Check rule 6).
+ * longer opens a literal (spec english-conversion-contract, AC-21).
  * @param {string} text
  */
 function sqlWithoutComments(text) {
@@ -202,11 +204,19 @@ function sqlWithoutComments(text) {
   return result;
 }
 
+/** The dropped norms: each row a unit of its own, the rest per paragraph. @param {string} text @returns {Unit[]} */
+function normUnits(text) {
+  const lines = text.split('\n');
+  const prose = lines.map((line) => (isRow(line) ? '' : line)).join('\n');
+  /** @type {Unit[]} */
+  const rows = lines.flatMap((line, at) => (isRow(line) ? [{ kind: 'prose', text: line, line: at + 1 }] : []));
+  return [...markdownUnits(prose), ...rows];
+}
+
 /**
  * The text units of one file: by type, plus one `path` unit for the file name. A `.sql`, `#`, `.css` or `.html` file
- * yields one `comment` unit per comment block of scripts/kit/invariance-files.mjs (spec english-conversion-comments,
- * Check rules 6 and 7); a `.sql` file also its string literals, a shell, YAML or TOML file its literal values. A
- * `.tmpl` file is read as the type its name carries before `.tmpl` (spec english-conversion-strings, Check rule 6).
+ * yields one `comment` unit per comment block of scripts/kit/file-comments.mjs; a `.sql` file also its string literals, a shell, YAML or TOML file its literal values. A
+ * `.tmpl` file is read as the type its name carries before `.tmpl`.
  * @param {string} file
  * @param {string} text
  * @returns {Unit[]}
@@ -219,7 +229,8 @@ export function extractUnits(file, text) {
     ];
   /** @type {Unit[]} */
   let units = [];
-  if (file.endsWith('.md')) units = markdownUnits(text);
+  if (file === DROPPED_NORMS) units = normUnits(text);
+  else if (file.endsWith('.md')) units = markdownUnits(text);
   else if (CODE.test(file)) units = codeUnits(file, text);
   else if (file.endsWith('.json')) units = literalUnits(text, /"(?:[^"\\\n]|\\.)*"/g, jsonString);
   else if (file.endsWith('.sql'))
@@ -236,9 +247,6 @@ export function extractUnits(file, text) {
 /** Whether `file` has content the extractor reads. @param {string} file */
 const readable = (file) => /\.(?:md|json|sql|tmpl)$/.test(file) || CODE.test(file) || commentFileType(file) !== null;
 
-/** The directory of a file: the first two segments, `.` for a root file. @param {string} file */
-const directoryOf = (file) => (file.includes('/') ? file.split('/').slice(0, -1).slice(0, 2).join('/') : '.');
-
 /** @param {Exception} entry @param {string} file */
 const under = (entry, file) => (entry.path.endsWith('/') ? file.startsWith(entry.path) : file === entry.path);
 
@@ -254,7 +262,7 @@ const TEST_FILE = /\.(?:test|spec)\.(?:ts|tsx|mts|cts|js|jsx|mjs|cjs)$/;
 const MAX_SHORT_WORDS = 2;
 
 /**
- * Whether a unit counts (english-conversion-tools/AC-39, shadow adjustment 2026-12-16): no file name, no string in a
+ * Whether a unit counts (AC-22): no file name, no string in a
  * test file (fixtures and expected output) and no string of at most two words (`open` reads as Dutch). The extractor
  * still reports these units (AC-6); only the count leaves them out.
  * @param {string} file @param {Unit} unit
@@ -267,10 +275,10 @@ function counted(file, unit) {
   return !TEST_FILE.test(name) && unit.text.trim().split(/\s+/).length > MAX_SHORT_WORDS;
 }
 
-/** The counted Dutch texts of a file. @param {string} file @param {string} text @param {readonly string[]} keywords @returns {Text[]} */
-const textsIn = (file, text, keywords) =>
+/** The counted Dutch texts of a file. @param {string} file @param {string} text @returns {Text[]} */
+const textsIn = (file, text) =>
   extractUnits(file, text)
-    .filter((unit) => counted(file, unit) && isDutch(unit.text, keywords))
+    .filter((unit) => counted(file, unit) && isDutch(unit.text))
     .map((unit) => ({ line: unit.line, text: unit.text }));
 
 /** The files of a commit, without submodules. @param {string} root @param {string} ref */
@@ -281,42 +289,51 @@ function trackedFiles(root, ref) {
     .toString('utf8')
     .split('\u0000')
     .filter((line) => line !== '' && !line.startsWith(`${GITLINK} `))
-    .map((line) => line.slice(line.indexOf('\t') + 1));
+    .map((line) => ({ file: line.slice(line.indexOf('\t') + 1), sha: line.split(/[ \t]/)[2] ?? '' }));
+}
+
+/** The rows of the dropped norms that the base has: they never change, so `--all` leaves them out. @param {string} root @param {string} base */
+function rowsOnBase(root, base) {
+  const r = git(root, ['show', `${base}:${DROPPED_NORMS}`]);
+  return new Set(r.ok ? r.out.toString('utf8').split('\n').filter(isRow) : []);
 }
 
 /**
- * Dutch texts and names per directory over every file tracked at `ref`, minus the exceptions.
+ * Every Dutch text, name and path of the files tracked at HEAD, minus the exceptions.
  * @param {string} root
- * @param {{ ref?: string, base?: string | null, readBlob?: ReadBlob }} [options]
- * @returns {{ texts: Record<string, number>, names: Record<string, number> }}
+ * @returns {{ texts: Found[], names: Found[], paths: Found[], files: number }}
  */
-export function countsPerDirectory(root, options = {}) {
-  const ref = options.ref ?? 'HEAD';
-  const base = options.base === undefined ? comparisonBase(root).baseRef : options.base;
-  const readBlob = options.readBlob ?? gitReader(root);
-  const keywords = readParserKeywords(root);
-  const baseFiles = new Set(base === null ? [] : trackedFiles(root, base));
-  /** @type {{ texts: Record<string, number>, names: Record<string, number> }} */
-  const counts = { texts: {}, names: {} };
-  const add = (/** @type {Record<string, number>} */ into, /** @type {string} */ file, /** @type {number} */ n) => {
-    if (n > 0) into[directoryOf(file)] = (into[directoryOf(file)] ?? 0) + n;
-  };
-  for (const file of trackedFiles(root, ref)) {
-    if (excepted(file, (f) => baseFiles.has(f))) continue;
-    const text = readable(file) ? readBlob(ref, file) : null;
-    if (text === null) continue;
-    add(counts.texts, file, textsIn(file, text, keywords).length);
-    add(counts.names, file, dutchNames(file, text).length);
+export function dutchInTree(root) {
+  const { baseRef: base, error } = comparisonBase(root);
+  // A first commit has no parent and no error: nothing is on the base.
+  if (base === null && error !== null) throw new Error(error);
+  const onBase = new Set(base === null ? [] : trackedFiles(root, base).map(({ file }) => file));
+  const rows = base === null ? new Set() : rowsOnBase(root, base);
+  const files = trackedFiles(root, 'HEAD').filter(({ file }) => !excepted(file, (f) => onBase.has(f)));
+  const read = files.filter(({ file }) => readable(file));
+  const blobs = readBlobs(root, read);
+  /** @type {Found[]} */
+  const texts = [];
+  /** @type {Found[]} */
+  const names = [];
+  for (const { file, sha } of read) {
+    const text = blobs.get(sha) ?? '';
+    const found = textsIn(file, text).filter((unit) => file !== DROPPED_NORMS || !rows.has(unit.text));
+    texts.push(...found.map((unit) => ({ file, ...unit })));
+    names.push(...dutchNames(file, text).map((name) => ({ file, ...name })));
   }
-  return counts;
+  const paths = dutchPaths(
+    files.map(({ file }) => file),
+    [],
+  ).flatMap(({ file, fresh }) => fresh.map((part) => ({ file, ...part })));
+  return { texts, names, paths, files: files.length };
 }
 
-/** Dutch texts per directory. @param {string} root @param {Parameters<typeof countsPerDirectory>[1]} [options] */
-export const perDirectory = (root, options) => countsPerDirectory(root, options).texts;
-
 /** @typedef {{ status: string, from: string, to: string, fromMode: string, toMode: string, fromSha: string, toSha: string }} Change */
-/** @typedef {{ file: string, sha: string } | null} Side a side of a change that the check reads */
+/** @typedef {{ file: string, sha: string }} Blob */
+/** @typedef {Blob | null} Side a side of a change that the check reads */
 /** @typedef {{ file: string, old: Side, head: Side }} Pair */
+/** @typedef {{ file: string, line: number, text: string }} Found */
 /** @typedef {{ line: number, text: string }} Text */
 /** @typedef {{ file: string, fresh: Text[], left: Map<string, number>, gone: number }} Delta */
 /** @typedef {{ file: string, fresh: Text[], gone: number }} Finding */
@@ -359,11 +376,9 @@ function pairOf({ status, from, to, fromMode, toMode, fromSha, toSha }) {
   return { file: to, old, head: status === 'D' ? null : side(to, toMode, toSha) };
 }
 
-/** The contents of the blobs of all sides, in one git call. @param {string} root @param {readonly Pair[]} pairs */
-function readBlobs(root, pairs) {
-  const wanted = new Map(
-    pairs.flatMap(({ old, head }) => [old, head]).flatMap((s) => (s === null ? [] : [[s.sha, s.file]])),
-  );
+/** The contents of blobs, in one git call. @param {string} root @param {readonly Blob[]} files */
+function readBlobs(root, files) {
+  const wanted = new Map(files.map(({ sha, file }) => [sha, file]));
   /** @type {Map<string, string>} */
   const blobs = new Map();
   if (wanted.size === 0) return blobs;
@@ -384,7 +399,7 @@ function readBlobs(root, pairs) {
 }
 
 /**
- * The files with more new texts or names than departed ones, read by `find` from both sides.
+ * The files with a new text or name, read by `find` from both sides.
  * @param {readonly Pair[]} pairs @param {Map<string, string>} blobs @param {(file: string, text: string) => Text[]} find
  * @returns {Finding[]}
  */
@@ -392,9 +407,7 @@ function findingsOf(pairs, blobs, find) {
   const read = (/** @type {Side} */ from) => (from === null ? [] : find(from.file, blobs.get(from.sha) ?? ''));
   const deltas = pairs.map(({ file, old, head }) => deltaOf(file, read(old), read(head)));
   settleMoves(deltas);
-  return deltas
-    .filter(({ fresh, gone }) => fresh.length > gone)
-    .map(({ file, fresh, gone }) => ({ file, fresh, gone }));
+  return deltas.filter(({ fresh }) => fresh.length > 0).map(({ file, fresh, gone }) => ({ file, fresh, gone }));
 }
 
 /**
@@ -432,15 +445,24 @@ function settleMoves(deltas) {
   }
 }
 
-/** The findings in texts and, weighed apart, in names. @param {string} root @param {readonly Change[]} changes */
+/** The findings in texts and, apart from those, in names. @param {string} root @param {readonly Change[]} changes */
 function findingsIn(root, changes) {
   const pairs = changes.map(pairOf).toSorted((a, b) => (a.file < b.file ? -1 : a.file > b.file ? 1 : 0));
-  const blobs = readBlobs(root, pairs);
-  const keywords = readParserKeywords(root);
+  const blobs = readBlobs(
+    root,
+    pairs.flatMap(({ old, head }) => [old, head]).filter((from) => from !== null),
+  );
   return {
-    findings: findingsOf(pairs, blobs, (file, text) => textsIn(file, text, keywords)),
+    findings: findingsOf(pairs, blobs, textsIn),
     names: findingsOf(pairs, blobs, dutchNames),
   };
+}
+
+/** The merge-base; throws without one. @param {string} root */
+function baseOf(root) {
+  const { baseRef, error } = comparisonBase(root);
+  if (baseRef === null) throw new Error(error ?? noBaseText());
+  return baseRef;
 }
 
 /** @param {string} root @returns {Result} */
@@ -449,11 +471,16 @@ function newDutch(root) {
   const none = { findings: [], names: [], paths: [], files: 0, app: false, error: null };
   try {
     if (!inTemplate(root)) return { ...none, app: true };
-    const { baseRef, error } = comparisonBase(root);
-    if (baseRef === null) return { ...none, error: error ?? noBaseText() };
+    const baseRef = baseOf(root);
     const changes = changedPaths(root, baseRef);
     const added = changes.filter(({ status }) => ['A', 'C', 'R'].includes(status)).map(({ to }) => to);
-    const paths = added.length === 0 ? [] : dutchPaths(added, trackedFiles(root, baseRef));
+    const paths =
+      added.length === 0
+        ? []
+        : dutchPaths(
+            added,
+            trackedFiles(root, baseRef).map(({ file }) => file),
+          );
     return { ...none, files: changes.length, paths, ...findingsIn(root, changes) };
   } catch (error) {
     return { ...none, error: error instanceof Error ? error.message : String(error) };

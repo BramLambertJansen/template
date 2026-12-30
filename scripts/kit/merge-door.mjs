@@ -8,7 +8,7 @@ import {
   APP_FILE,
   appGlobs,
   globMatch,
-  dutchGates,
+  gatesFrom,
   maintenanceOf,
   pathLevel,
   combined,
@@ -43,32 +43,31 @@ export function readPathTable(root = '.') {
 const CORE_ZONES = ['src/core/', 'docs/template/'];
 const SPEC_DIRS = ['docs/specs/', 'docs/template/specs/'];
 
-/** The globs from `migraties`; missing is empty, another shape throws. @param {unknown} table @returns {string[]} */
+/** The globs from `migrations`; missing is empty, another shape throws. @param {unknown} table @returns {string[]} */
 function migrations(table) {
-  const list = fieldOf(table, 'migraties');
+  const list = fieldOf(table, 'migrations');
   if (list === undefined) return [];
   if (!Array.isArray(list) || !list.every((glob) => typeof glob === 'string'))
-    throw new Error('.claude/gates.json: migraties is not a list');
+    throw new Error('.claude/gates.json: migrations is not a list');
   return list;
 }
 
 /**
  * Is a path an owner path, so the owner merges (ADR 0093 point 4, spec agent-samenvoegen AC-1 and AC-2)? In the
  * template (`maintenance.repository` is this repository): every path whose decision is not `agent`. In an app: decision
- * `besluit-pr`, write `voorReview` or higher, a migration, or a zone of `check-core`. `table` is the raw gates content,
- * already merged with the app file; throws on a path table that cannot be read (old shape, `paden` not an object).
- * English keys and values count as the Dutch ones (spec english-conversion-expand, part F).
+ * `decision-pr`, write `beforeReview` or higher, a migration, or a zone of `check-core`. `table` is the raw gates content,
+ * already merged with the app file; throws on a path table that cannot be read (old shape, `paths` not an object).
  * @param {string} file @param {unknown} raw @param {string} repo @returns {boolean}
  */
 export function protectedPath(file, raw, repo) {
-  const table = dutchGates(raw);
+  const table = gatesFrom(raw);
   const level = pathLevel(file, table);
-  const maintenance = maintenanceOf(fieldOf(table, 'onderhoud'));
-  if (maintenance?.repository.toLowerCase() === repo.toLowerCase()) return level.besluit !== 'agent';
+  const maintenance = maintenanceOf(fieldOf(table, 'maintenance'));
+  if (maintenance?.repository.toLowerCase() === repo.toLowerCase()) return level.decision !== 'agent';
   return (
-    level.besluit === 'besluit-pr' ||
-    level.schrijven === 'voorReview' ||
-    level.schrijven === 'altijdVragen' ||
+    level.decision === 'decision-pr' ||
+    level.write === 'beforeReview' ||
+    level.write === 'alwaysAsk' ||
     migrations(table).some((glob) => globMatch(glob, file)) ||
     CORE_ZONES.some((zone) => file.startsWith(zone))
   );
@@ -102,14 +101,14 @@ export function specStatusTouched(item) {
 }
 
 /**
- * Who merges a PR that touches this path (AC-13): `eigenaar (modus)` outside mode `niet-kritiek`, `eigenaar` on an owner
- * path, otherwise `hoofdsessie`, for a spec path with ` (statusregel van een spec: eigenaar)`. The repository: the one
- * from `onderhoud` in the template, otherwise none (app). @param {string} path @param {unknown} raw @returns {string}
+ * Who merges a PR that touches this path (AC-13): `owner (mode)` outside mode `non-critical`, `owner` on an owner
+ * path, otherwise `main-session`, for a spec path with ` (status line of a spec: owner)`. The repository: the one
+ * from `maintenance` in the template, otherwise none (app). @param {string} path @param {unknown} raw @returns {string}
  */
 export function mergedBy(path, raw) {
-  const table = dutchGates(raw);
-  if (fieldOf(table, 'merge') !== 'niet-kritiek') return 'eigenaar (modus)';
-  const repo = maintenanceOf(fieldOf(table, 'onderhoud'))?.repository ?? '';
-  if (protectedPath(path, table, repo)) return 'eigenaar';
-  return isSpecPath(path) ? 'hoofdsessie (status line of a spec: eigenaar)' : 'hoofdsessie';
+  const table = gatesFrom(raw);
+  if (fieldOf(table, 'merge') !== 'non-critical') return 'owner (mode)';
+  const repo = maintenanceOf(fieldOf(table, 'maintenance'))?.repository ?? '';
+  if (protectedPath(path, table, repo)) return 'owner';
+  return isSpecPath(path) ? 'main-session (status line of a spec: owner)' : 'main-session';
 }

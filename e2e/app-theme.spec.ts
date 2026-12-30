@@ -54,7 +54,7 @@ for (const width of [375, 1280]) {
     }) => {
       await serveVariants(page);
       await signIn(page, await createAccount('admin', { totp: true }));
-      await openSection({ page, variant: 'control-radius', mode: 'licht' }, 'formulieren');
+      await openSection({ page, variant: 'control-radius', mode: 'light' }, 'formulieren');
       const radii = await controlRadii(page);
       expect(Object.keys(radii)).toEqual(
         expect.arrayContaining(['input:email', 'select', 'textarea', 'combobox', 'input:date', 'input:password']),
@@ -67,7 +67,7 @@ for (const width of [375, 1280]) {
     }) => {
       await serveVariants(page);
       await signIn(page, await createAccount('admin', { totp: true }));
-      await openSection({ page, variant: 'density', mode: 'licht' }, 'acties');
+      await openSection({ page, variant: 'density', mode: 'light' }, 'acties');
       const button = region(page, 'Button').getByRole('button', { name: 'primary', exact: true });
       await expect(button).toHaveCSS('height', '44px');
       await expect(button).toHaveCSS('min-height', '44px');

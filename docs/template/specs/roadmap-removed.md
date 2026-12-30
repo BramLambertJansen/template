@@ -71,7 +71,7 @@ No new script, check or dependency. No screen.
 | Known gaps of the role gate (R-ROLE-10) | The description of each gap moves to `docs/operations/gate-limits.md`, new section "Known gaps in the role gate" (AC-3), merged with what that page says already. The planning words (triggers, "choose per gap", "in a separate PR") go: ticket 94 weighs the gaps |
 | The role gate gives a notice when an agent edits the list of gaps (`schrijven: gate` of the roadmap) | Goes: `docs/operations/gate-limits.md` has no write level. The owner still lands it, and AC-3 keeps the list |
 | An unreadable base is red, never "missing" (lesson #1171) | Stays for the other gates: `test/rails/gate-base.test.ts`, `test/rails/git-reads-base.test.ts` |
-| `builtReference` reads the old build evidence | Moves to `test/rails/built-reference.test.ts` |
+| `builtReference` reads the old build evidence | Moves to `test/rails/built-reference.test.ts` (withdrawn); gone since with `builtReference` (ADR 0116) |
 | Four helpers and a pattern of `check-docs.mjs` work as described | Move to `test/rails/check-docs-helpers.test.ts` (AC-4) |
 
 ### Texts (binding)
@@ -125,14 +125,14 @@ dod: <headings, or "unknown → read docs/dod.md">
 | `.claude/rules/web.md`, `.claude/agents/reviewer.md`, skill `deliver` (`landing.md`, `pull-request.md`, `lessons.md`) | #1886; "(unknown: ask the owner)"; without the roadmap tick, and as under "Texts" | 1 |
 | `README.md`, `docs/README.md` | as under "Texts"; "Planned work belongs in an issue" | 1 |
 | `docs/operations/`: `agent-walkthrough.md`, `gate-limits.md`, `measurements.md`, `presorting-lessons.md`, `st-09-field-trial.md`, `sandbox-evidence.md` | reword; in `gate-limits.md` the two mentions of the roadmap point to the new section; the example command in `agent-walkthrough.md` becomes `pnpm check:floor`; at ST09-09 the chain is lesson issue → template PR; ST-09 links to its text at commit d042c0b70 | 1 |
-| `docs/english-conversion.md`, line 4 and the exceptions in D2 | the point is issue #1383; the archive leaves the list | 1 |
+| `docs/english-conversion.md` (withdrawn), line 4 and the exceptions in D2 | the point is issue #1383; the archive leaves the list | 1 |
 | `docs/plans/backlog/`: `framework-refactor.md` §9 candidates 6 and 17; tickets 28, 32, 44, 85 and 94; the row "Update channel, roadmap …" in the README of the tickets | mark done; point to the issue (32 and 44: #1875 and #1876; 85: #1886) or to the moved section (94); ticket 28 gets a line on how long measured data is kept and on tokens per role. The other plan files are history | 1 |
 | `docs/operations/incidents.md` | "(roadmap ST-08)" and "(roadmap ST-10a, …)" go. An app gets this page, so it names no issue number of the template | 1 |
 | `docs/roadmap*.md` in `.claude/gates.json` and CODEOWNERS | delete the two rows | 2 |
 | `docs/roadmap*.md` in the exception lists of `check-language.mjs`, `doc-refs.mjs` and `old-rids.mjs` (two lists) | delete | 2 |
 | Comments such as "(roadmap 3f)" in `src/core/**`, `src/web/index.html`, `src/web/public/robots.txt`, `eslint.config.js` with its overlay in `starter/`, `e2e/shell.spec.ts`, `test/ui/`, `check-secdef.mjs`, `ruleset-check.mjs`, `codeql.yml`, and in tests | drop only the reference | 2 |
-| The roadmap words in `rails/hooks/lib/bilingual.mjs`, `scripts/kit/g2-copy.mjs` and `docs/glossary.md` | keep: `bilingual-form.test.ts` tests a rule of the table on one of them, and the whole table goes with the tools of the conversion | – |
-| ADRs, specs, `docs/template-changelog.md`, `docs/normen-vervallen.md`, the rest of `docs/english-conversion.md`, `.kit/rename-map.json`, the lists that are frozen on purpose (`OLD_CRITICAL` in `path-table.mjs`, `test/rails/fixtures/padtabel/`, `deliver/`, `ci-cause/`) | keep: history | – |
+| The roadmap words in `rails/hooks/lib/bilingual.mjs` (withdrawn), `scripts/kit/g2-copy.mjs` (withdrawn) and `docs/glossary.md` | keep: `bilingual-form.test.ts` tests a rule of the table on one of them, and the whole table goes with the tools of the conversion | – |
+| ADRs, specs, `docs/template-changelog.md`, `docs/normen-vervallen.md`, the rename map of the conversion, the lists that are frozen on purpose (`OLD_CRITICAL` in `path-table.mjs`, `test/rails/fixtures/padtabel/`, `deliver/`, `ci-cause/`) | keep: history | – |
 
 **What an app receives.** Not the roadmap, its check or a rule about it. Only comments, `docs/operations/incidents.md` and old release notes name it (assembled on 28 December 2026). `.claude/rules/**`, the rulebook, the DoD and the three files of `deliver` that change do not ship, so an issue number of the template in them reaches no app. An app has nothing to do.
 
@@ -190,9 +190,9 @@ That something is gone gets no lasting test (ADR 0100); the Test plan shows it o
 
 ## Also affects
 
-- **Specs, by the main session.** `docs/template/specs/roadmap-vinkjes.md` is deleted, as every criterion in it goes (R-CI-06), with its six rows in `.kit/baseline.json`. Withdrawn, in the form `Withdrawn by ADR 0134 (<reason>). Was: …`: compacte-kennisbasis-rails/AC-10, english-conversion-docs/AC-19, english-conversion-expand/AC-14, AC-15 and AC-39,
-  gebouwd-zonder-nummer/AC-24, meting-stuurt/AC-7. Rewritten: gebouwd-zonder-nummer/AC-26, gate-basis/AC-6 and AC-7, meting-stuurt/AC-5 and AC-6, vereiste-checks/AC-3, english-conversion-rulebook/AC-12, leerlus/AC-9, onderdrukkingen-ratchet/AC-4, rolhek-aanvalscorpus/AC-5 (the gap stands on the page of limits). In step 2: writing-repo-files/AC-2, agent-samenvoegen/AC-1 and AC-2, english-conversion-rulebook/AC-5, english-conversion-expand/AC-29, english-conversion-tools/AC-7, deliver/AC-23, and the lists they and `build-skills.md` quote.
-- **Texts in other specs that become untrue:** `github-front.md`, the binding README sentence; `gebouwd-zonder-nummer.md`, the edge case on a template update and the list of red fixtures; `english-conversion-expand.md`, the edge cases on permanent Dutch readers, common words, the double run and both names at once; `leesbudget.md` AC-8 ("a roadmap item" becomes ticket 28); `rolhek-aanvalscorpus.md`, where a new gap goes; `leerlus.md`, "Owner picks up a lesson".
+- **Specs, by the main session.** `docs/template/specs/roadmap-vinkjes.md` is deleted, as every criterion in it goes (R-CI-06), with its six rows in `.kit/baseline.json`. Withdrawn, in the form `Withdrawn by ADR 0134 (<reason>). Was: …`: compacte-kennisbasis-rails/AC-10, english-conversion-docs/AC-19, three criteria of the spec `english-conversion-expand` (deleted since),
+  gebouwd-zonder-nummer/AC-24, meting-stuurt/AC-7. Rewritten: gebouwd-zonder-nummer/AC-26, gate-basis/AC-6 and AC-7, meting-stuurt/AC-5 and AC-6, vereiste-checks/AC-3, english-conversion-rulebook/AC-12, leerlus/AC-9, onderdrukkingen-ratchet/AC-4, rolhek-aanvalscorpus/AC-5 (the gap stands on the page of limits). In step 2: writing-repo-files/AC-2, agent-samenvoegen/AC-1 and AC-2, english-conversion-rulebook/AC-5, deliver/AC-23, and the lists they and `build-skills.md` quote.
+- **Texts in other specs that become untrue:** `github-front.md`, the binding README sentence; `gebouwd-zonder-nummer.md`, the edge case on a template update and the list of red fixtures; `leesbudget.md` AC-8 ("a roadmap item" becomes ticket 28); `rolhek-aanvalscorpus.md`, where a new gap goes; `leerlus.md`, "Owner picks up a lesson".
 - **Removed paths in other specs** get `(withdrawn)`: `english-part-tests-retired.md`, `floor-gate.md`, `gate-basis.md`, `gebouwd-zonder-nummer.md`, `meting-stuurt.md`, `specarchief-en-bouwvorm.md`, `vervallen-documenten-weg.md`. `pnpm ratchet` names each one.
 - **ADRs:** a line `Revised:` in 0046 (point 27), 0065 (point 5), 0070, 0095, 0104 and 0116.
 - **Generated:** CODEOWNERS (`node scripts/kit/codeowners.mjs --schrijf`) and `.kit/parser-keywords.json` (`node scripts/kit/parser-keywords.mjs --write`), after both steps.

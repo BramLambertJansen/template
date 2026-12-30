@@ -19,6 +19,6 @@ test('retro/AC-8 a refusal of the role gate in a test lands in that directory', 
     env: { ...process.env, CLAUDE_PROJECT_DIR: process.cwd() },
   });
   expect(result.status).toBe(2);
-  expect(existsSync(path.join(process.env['METING_DIR'] ?? '', `${session}.jsonl`))).toBe(true);
+  expect(existsSync(path.join(process.env['METRICS_DIR'] ?? '', `${session}.jsonl`))).toBe(true);
   expect(existsSync(path.join(realMetricsDir() ?? '', `${session}.jsonl`))).toBe(false);
 });

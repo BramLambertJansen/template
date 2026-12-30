@@ -11,7 +11,7 @@ spec, is on route ultra, or is full with added or changed behavior (also after a
    second. It refuses ultra, an ultra minimum in the review package (also when the way down was used), a description without exactly one
    `Route: <lite|full|ultra>: <reason>` line outside a comment, and a line lower than the reviewed route.
 2. A fresh reviewer approved exactly the head, again after every push (the script reads the verdict that the reviewer's stop hook recorded, spec reviewer-verdict; it stops mistakes, not a forged record), also after
-   bringing in `main` (step 9 of `pull-request.md`). If the reviewer approved "onder voorbehoud van runnerchecks", then
+   bringing in `main` (step 9 of `pull-request.md`). If the reviewer "approved subject to runner checks", then
    the owner merges, not `pr:merge` (`docs/operations/agent-walkthrough.md`, spec ci-bewijs).
 3. Every bot thread is answered or outdated; an external review is no condition. Answer a processed bot finding in its thread,
    after the push with the fix, with `pnpm pr:reply <nr> <id> <body-file>` (`<id>`: the root id, read as on the card
@@ -20,7 +20,7 @@ spec, is on route ultra, or is full with added or changed behavior (also after a
 4. `pnpm pr:merge <nr>` checks mode, paths, the `Route:` line and mandatory checks via GitHub and names what is missing. It always refuses a
    floor file, a deleted test file, a path under `.claude/` (but that exception), `.github/` or `rails/hooks/` or a lefthook file, and a head
    without a review package of that head (`node scripts/kit/review-package.mjs --route "<route>: <reason>"`): package the last fix first (spec agent-samenvoegen AC-14 to AC-16). It also refuses
-   an open thread (step 3) and names the first root id. Never `gh pr merge`, `gh api …/merge` or another route. If the script reports "CI op main
-   loopt nog", `main` is not red: wait until the run is done and try again.
+   an open thread (step 3) and names the first root id. Never `gh pr merge`, `gh api …/merge` or another route. If the script reports "CI on main
+   is still running", `main` is not red: wait until the run is done and try again.
 5. Report PR and SHA to the owner and follow the CI on `main`; red: revert PR. After a revert, a red `main` or a
    merge on a path of R-WORK-05, no more `pr:merge` (ADR 0069 point 5).

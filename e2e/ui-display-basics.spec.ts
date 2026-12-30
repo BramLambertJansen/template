@@ -65,7 +65,7 @@ for (const width of [375, 1280]) {
     }) => {
       await openCatalogue(page, '/design-system?vak=gegevens', 'StatTile');
       const avatar = page.locator('#example-avatar');
-      await expect(avatar.getByRole('img', { name: 'Bert Jansen', exact: true })).toHaveText('BJ');
+      await expect(avatar.getByRole('img', { name: 'Bert Johnson', exact: true })).toHaveText('BJ');
       const image = page.locator('#example-image');
       await image.scrollIntoViewIfNeeded();
       await expect(image.getByRole('status')).toHaveText('Image not available.');

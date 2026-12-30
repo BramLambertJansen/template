@@ -17,7 +17,7 @@ function list(value: unknown): unknown[] {
   return Array.isArray(value) ? value : [];
 }
 
-/** The section under `## <kop>` up to the next level-2 heading. */
+/** The section under `## <heading>` up to the next level-2 heading. */
 function section(text: string, heading: string): string {
   const start = text.indexOf(`\n## ${heading}\n`);
   if (start === -1) throw new Error(`heading "## ${heading}" is missing`);
@@ -42,7 +42,7 @@ describe('rolhek-dicht/AC-2: timeout', () => {
 describe('rolhek-dicht/AC-5: docs', () => {
   test('rolhek-dicht/AC-5: loader.mjs names onFailure "block" at the timeout and no longer fail-open', () => {
     const load = readFileSync('.claude/hooks/loader.mjs', 'utf8');
-    // CHANGED (english-conversion-comments/AC-17): the JSDoc of loader.mjs is English, "timeout van 10 s" became "timeout of 10 s"
+    // CHANGED (english-conversion-contract/AC-25): the JSDoc of loader.mjs is English, "timeout van 10 s" became "timeout of 10 s"
     const block = load.split('/**').find((piece) => piece.includes('timeout of 10 s'));
 
     expect(block).toBeDefined();

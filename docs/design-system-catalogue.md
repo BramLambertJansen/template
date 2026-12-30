@@ -8,7 +8,7 @@ page; you look them up with `node scripts/kit/facts.mjs components` ([ADR 0048](
 
 Below the index are the examples, spread over tabs. The search parameter `vak` opens the matching tab. On
 `/design-system?vak=schillen`, for example, you compare navigation in a sidebar and in the top bar. To add such a layout
-to your app, follow [Een tweede schil](golden-path.md#een-tweede-schil).
+to your app, follow [A second shell](golden-path.md#a-second-shell).
 The tab names and their URL values are in [sections.ts](../src/web/features/design-system/sections.ts). An unknown value
 opens Basics.
 Every example has a title, one sentence on its use and a framed example area

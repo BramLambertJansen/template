@@ -162,7 +162,7 @@ No UI and no new visible text.
   Test: `test/rails/claude-sandbox-workflow.test.ts`
 - **cloud-pr-route/AC-2** — Regression guard, new assertion: the list contains no generic exclusion (`git *`,
   `git push *`, `gh *`, `pnpm *` or `pnpm run *`). Test: `test/rails/claude-sandbox-workflow.test.ts`
-- **cloud-pr-route/AC-3** — `docs/ENVIRONMENT.md` names under "Problemen" the 401 of `gh` inside the sandbox and the 403 on
+- **cloud-pr-route/AC-3** — `docs/ENVIRONMENT.md` names under "Problems" the 401 of `gh` inside the sandbox and the 403 on
   GraphQL with their literal text, describes the route for commit, push, PR and evidence in the cloud, and no longer contains the
   sentence "Geen nieuwe runneruitzondering". Test: `test/docs/cloud-pr-route.test.ts`
 - **cloud-pr-route/AC-4** — `docs/operations/agent-walkthrough.md` names `mcp__github__create_pull_request` as the cloud
@@ -211,7 +211,7 @@ with the environment from `docs/ENVIRONMENT.md` and with toolchain:
 3. M2: `gh api repos/{owner}/{repo}/pulls` as a separate line, with and without `--jq`; note the result.
 4. M4 and M5: `node --version` and `ls node_modules/.modules.yaml`; note the chosen environment.
 5. M1, locally: `gh api "repos/{owner}/{repo}" --jq .full_name` in a session on the laptop; note whether a prompt comes.
-6. Role gate in the cloud: `node scripts/kit/facts.mjs fase`; note whether `⚠ safeguards inactive` (before part H of spec english-conversion-strings: `⚠ bewaking niet actief`) appears. ADR 0078
+6. Role gate in the cloud: `node scripts/kit/facts.mjs fase`; note whether `⚠ safeguards inactive` appears. ADR 0078
    point 4 says that no role gate runs in the cloud; design point 1 assumes that it does apply there.
 
 The result is in the PR before the merge. If step 1 (commit with lefthook) or step 2 (narrow push) fails, the

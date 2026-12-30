@@ -32,28 +32,28 @@ describe('app-padtabel/AC-1 merging without and with an app row', () => {
     expect(together(OLD.raw, null)).toEqual(OLD.raw);
   });
 
-  test('app-padtabel/AC-1: pathLevel gives voorReview and besluit-pr on payments/x.ts, with payments/** as the source', async () => {
+  test('app-padtabel/AC-1: pathLevel gives beforeReview and decision-pr on payments/x.ts, with payments/** as the source', async () => {
     const together = (await loadCombined())(RAW, APP_PAYMENTS);
 
     expect(pathLevel('payments/x.ts', together)).toEqual({
-      schrijven: 'voorReview',
-      besluit: 'besluit-pr',
-      sources: { schrijven: ['payments/**'], besluit: ['payments/**'] },
+      write: 'beforeReview',
+      decision: 'decision-pr',
+      sources: { write: ['payments/**'], decision: ['payments/**'] },
     });
-    expect(pathLevel('payments/x.ts', RAW).schrijven).toBe('vrij');
+    expect(pathLevel('payments/x.ts', RAW).write).toBe('free');
   });
 
-  test('app-padtabel/AC-1: afgeleid has payments/** in gates, voorReview and kritiek, not in altijdVragen', async () => {
+  test('app-padtabel/AC-1: afgeleid has payments/** in gates, beforeReview and critical, not in alwaysAsk', async () => {
     const together = (await loadCombined())(RAW, APP_PAYMENTS);
     const lists = derived(together);
 
     expect(lists.gates).toContain('payments/**');
-    expect(lists.voorReview).toContain('payments/**');
-    expect(lists.kritiek).toContain('payments/**');
-    expect(lists.altijdVragen).not.toContain('payments/**');
+    expect(lists.beforeReview).toContain('payments/**');
+    expect(lists.critical).toContain('payments/**');
+    expect(lists.alwaysAsk).not.toContain('payments/**');
     // The rest of the derivation does not change.
     const without = derived(RAW);
-    expect(lists.altijdVragen).toEqual(without.altijdVragen);
+    expect(lists.alwaysAsk).toEqual(without.alwaysAsk);
     expect(lists.gates).toEqual([...without.gates, 'payments/**']);
   });
 
@@ -63,7 +63,7 @@ describe('app-padtabel/AC-1 merging without and with an app row', () => {
     const together = (await loadCombined())(RAW, APP_PAYMENTS);
 
     expect(Object.keys(pathsOf(together))).toEqual([...Object.keys(pathsOf(RAW)), 'payments/**']);
-    expect({ ...together, paden: null }).toEqual({ ...RAW, paden: null });
+    expect({ ...together, paths: null }).toEqual({ ...RAW, paths: null });
     expect(RAW).toEqual(rawFor);
     expect(APP_PAYMENTS).toEqual(appFor);
   });
@@ -77,12 +77,12 @@ describe('app-padtabel/AC-1 merging without and with an app row', () => {
   test('app-padtabel/AC-1: other keys in the app file are not read and overwrite nothing', async () => {
     const together = await loadCombined();
     const out = together(RAW, {
-      paden: {},
-      merge: 'eigenaar',
+      paths: {},
+      merge: 'owner',
       autoRunner: false,
-      schrijfrecht: { developer: [] },
+      writeAccess: { developer: [] },
       maintenance: { repository: 'x/y' },
-      goedkeurders: ['someone'],
+      approvers: ['someone'],
       template: 'x',
     });
 
@@ -91,67 +91,67 @@ describe('app-padtabel/AC-1 merging without and with an app row', () => {
 });
 
 describe('app-padtabel/AC-2 the same glob in template and app: per column the strictest', () => {
-  test('app-padtabel/AC-2: template src/core/** gate + app src/core/** besluit-pr gives gate and besluit-pr', async () => {
-    const together = (await loadCombined())(RAW, { paden: { 'src/core/**': { besluit: 'besluit-pr' } } });
+  test('app-padtabel/AC-2: template src/core/** gate + app src/core/** decision-pr gives gate and decision-pr', async () => {
+    const together = (await loadCombined())(RAW, { paths: { 'src/core/**': { decision: 'decision-pr' } } });
 
-    expect(row(together, 'src/core/**')).toEqual({ schrijven: 'gate', besluit: 'besluit-pr' });
-    expect(pathLevel('src/core/x.ts', together)).toMatchObject({ schrijven: 'gate', besluit: 'besluit-pr' });
-    expect(derived(together).kritiek).toContain('src/core/**');
+    expect(row(together, 'src/core/**')).toEqual({ write: 'gate', decision: 'decision-pr' });
+    expect(pathLevel('src/core/x.ts', together)).toMatchObject({ write: 'gate', decision: 'decision-pr' });
+    expect(derived(together).critical).toContain('src/core/**');
     expect(Object.keys(pathsOf(together)).filter((glob) => glob === 'src/core/**')).toHaveLength(1);
   });
 
-  test('app-padtabel/AC-2: app .claude/** {} leaves .claude/** voorReview', async () => {
-    const together = (await loadCombined())(RAW, { paden: { '.claude/**': {} } });
+  test('app-padtabel/AC-2: app .claude/** {} leaves .claude/** beforeReview', async () => {
+    const together = (await loadCombined())(RAW, { paths: { '.claude/**': {} } });
 
-    expect(pathLevel('.claude/x.json', together)).toMatchObject({ schrijven: 'voorReview', besluit: 'eigenaar' });
-    expect(derived(together).voorReview).toContain('.claude/**');
+    expect(pathLevel('.claude/x.json', together)).toMatchObject({ write: 'beforeReview', decision: 'owner' });
+    expect(derived(together).beforeReview).toContain('.claude/**');
   });
 
   test.each([
     {
-      name: 'tightening schrijven',
-      app: { schrijven: 'voorReview' },
-      expected: { schrijven: 'voorReview', besluit: 'besluit-pr' },
+      name: 'tightening write',
+      app: { write: 'beforeReview' },
+      expected: { write: 'beforeReview', decision: 'decision-pr' },
     },
     {
-      name: 'weakening schrijven does not count',
-      app: { schrijven: 'gate' },
-      expected: { schrijven: 'gate', besluit: 'besluit-pr' },
+      name: 'weakening write does not count',
+      app: { write: 'gate' },
+      expected: { write: 'gate', decision: 'decision-pr' },
     },
     {
-      name: 'weakening besluit does not count',
-      app: { besluit: 'eigenaar' },
-      expected: { schrijven: 'gate', besluit: 'besluit-pr' },
+      name: 'weakening decision does not count',
+      app: { decision: 'owner' },
+      expected: { write: 'gate', decision: 'decision-pr' },
     },
-  ])('app-padtabel/AC-2: docs/adr/** (gate, besluit-pr) with app $name', async ({ app, expected }) => {
-    const together = (await loadCombined())(RAW, { paden: { 'docs/adr/**': app } });
+  ])('app-padtabel/AC-2: docs/adr/** (gate, decision-pr) with app $name', async ({ app, expected }) => {
+    const together = (await loadCombined())(RAW, { paths: { 'docs/adr/**': app } });
 
     expect(row(together, 'docs/adr/**')).toEqual(expected);
     expect(pathLevel('docs/adr/0001-x.md', together)).toMatchObject(expected);
   });
 
   test('app-padtabel/AC-2: an app row may never loosen a template row (src/core/** stays at least gate)', async () => {
-    const together = (await loadCombined())(RAW, { paden: { 'src/core/**': { besluit: 'agent' } } });
+    const together = (await loadCombined())(RAW, { paths: { 'src/core/**': { decision: 'agent' } } });
 
-    expect(pathLevel('src/core/x.ts', together).schrijven).toBe('gate');
-    expect(pathLevel('src/core/x.ts', together).besluit).not.toBe('agent');
+    expect(pathLevel('src/core/x.ts', together).write).toBe('gate');
+    expect(pathLevel('src/core/x.ts', together).decision).not.toBe('agent');
   });
 
-  test('app-padtabel/AC-2: an unreadable template row plus a valid app row on the same glob gives altijdVragen and besluit-pr', async () => {
-    const broken = fresh({ ...newPaths(), 'extra/**': { schrijven: 'bestaat-niet' } });
-    const together = (await loadCombined())(broken, { paden: { 'extra/**': { schrijven: 'gate' } } });
+  test('app-padtabel/AC-2: an unreadable template row plus a valid app row on the same glob gives alwaysAsk and decision-pr', async () => {
+    const broken = fresh({ ...newPaths(), 'extra/**': { write: 'bestaat-niet' } });
+    const together = (await loadCombined())(broken, { paths: { 'extra/**': { write: 'gate' } } });
 
-    expect(pathLevel('extra/x.ts', together)).toMatchObject({ schrijven: 'altijdVragen', besluit: 'besluit-pr' });
-    expect(row(together, 'extra/**')).toEqual({ schrijven: 'altijdVragen', besluit: 'besluit-pr' });
+    expect(pathLevel('extra/x.ts', together)).toMatchObject({ write: 'alwaysAsk', decision: 'decision-pr' });
+    expect(row(together, 'extra/**')).toEqual({ write: 'alwaysAsk', decision: 'decision-pr' });
   });
 
-  test('app-padtabel/AC-2: a readable row stays readable, also when the merged schrijven is vrij', async () => {
-    const paden = { ...newPaths(), 'src/api/app.ts': { besluit: 'eigenaar' } };
-    const together = (await loadCombined())(fresh(paden), { paden: { 'src/api/app.ts': { besluit: 'besluit-pr' } } });
+  test('app-padtabel/AC-2: a readable row stays readable, also when the merged write is free', async () => {
+    const paths = { ...newPaths(), 'src/api/app.ts': { decision: 'owner' } };
+    const together = (await loadCombined())(fresh(paths), { paths: { 'src/api/app.ts': { decision: 'decision-pr' } } });
 
     expect(rowErrors(row(together, 'src/api/app.ts')).filter((error) => error !== 'row without a column')).toEqual([]);
-    expect(pathLevel('src/api/app.ts', together)).toMatchObject({ schrijven: 'vrij', besluit: 'besluit-pr' });
-    expect(derived(together).kritiek).toContain('src/api/app.ts');
+    expect(pathLevel('src/api/app.ts', together)).toMatchObject({ write: 'free', decision: 'decision-pr' });
+    expect(derived(together).critical).toContain('src/api/app.ts');
     expect(derived(together).gates).not.toContain('src/api/app.ts');
   });
 
@@ -159,10 +159,10 @@ describe('app-padtabel/AC-2 the same glob in template and app: per column the st
     { name: 'a list', app: [] },
     { name: 'a string', app: 'x' },
     { name: 'a number', app: 42 },
-    { name: 'without paden', app: {} },
-    { name: 'with paden as a list', app: { paden: [] } },
-    { name: 'with paden as a string', app: { paden: 'x' } },
-    { name: 'with paden null', app: { paden: null } },
+    { name: 'without paths', app: {} },
+    { name: 'with paths as a list', app: { paths: [] } },
+    { name: 'with paths as a string', app: { paths: 'x' } },
+    { name: 'with paths null', app: { paths: null } },
   ])('app-padtabel/AC-2: samengevoegd throws when the app file is $name', async ({ app }) => {
     const together = await loadCombined();
 
@@ -177,21 +177,21 @@ describe('app-padtabel/AC-2 the same glob in template and app: per column the st
 });
 
 describe('app-padtabel/AC-3 an app row never loosens anything when read', () => {
-  test('app-padtabel/AC-3: besluit agent on a path without a template row gives besluit eigenaar', async () => {
-    const together = (await loadCombined())(RAW, { paden: { 'payments/**': { besluit: 'agent' } } });
+  test('app-padtabel/AC-3: decision agent on a path without a template row gives decision owner', async () => {
+    const together = (await loadCombined())(RAW, { paths: { 'payments/**': { decision: 'agent' } } });
 
-    expect(pathLevel('payments/x.ts', together)).toMatchObject({ schrijven: 'vrij', besluit: 'eigenaar' });
+    expect(pathLevel('payments/x.ts', together)).toMatchObject({ write: 'free', decision: 'owner' });
   });
 
-  test('app-padtabel/AC-3: CODEOWNERS keeps the owner on a path with an app row with besluit agent', async () => {
-    const together = (await loadCombined())(RAW, { paden: { 'payments/**': { besluit: 'agent' } } });
+  test('app-padtabel/AC-3: CODEOWNERS keeps the owner on a path with an app row with decision agent', async () => {
+    const together = (await loadCombined())(RAW, { paths: { 'payments/**': { decision: 'agent' } } });
 
     expect(ownerOf(codeownersText(together, 'bram'), 'payments/x.ts')).toBe('@bram');
   });
 
-  test('app-padtabel/AC-3: an app row with besluit-pr or eigenaar on a src/** path gives the owner back in CODEOWNERS', async () => {
+  test('app-padtabel/AC-3: an app row with decision-pr or owner on a src/** path gives the owner back in CODEOWNERS', async () => {
     const together = (await loadCombined())(RAW, {
-      paden: { 'src/payments/**': { besluit: 'besluit-pr' }, 'src/billing/**': { besluit: 'eigenaar' } },
+      paths: { 'src/payments/**': { decision: 'decision-pr' }, 'src/billing/**': { decision: 'owner' } },
     });
     const text = codeownersText(together, 'bram');
 
@@ -201,26 +201,26 @@ describe('app-padtabel/AC-3 an app row never loosens anything when read', () => 
   });
 
   test.each([
-    { name: 'an unknown value', row: { schrijven: 'bestaat-niet' } },
+    { name: 'an unknown value', row: { write: 'bestaat-niet' } },
     { name: 'an unknown column', row: { unknown: 'gate' } },
     { name: 'a row that is no object', row: 'x' },
     { name: 'a row that is a list', row: ['gate'] },
   ])(
-    'app-padtabel/AC-3: an unreadable app row ($name) gives altijdVragen and besluit-pr',
+    'app-padtabel/AC-3: an unreadable app row ($name) gives alwaysAsk and decision-pr',
     async ({ row: unreadable }) => {
-      const together = (await loadCombined())(RAW, { paden: { 'payments/**': unreadable } });
+      const together = (await loadCombined())(RAW, { paths: { 'payments/**': unreadable } });
 
-      expect(pathLevel('payments/x.ts', together)).toMatchObject({ schrijven: 'altijdVragen', besluit: 'besluit-pr' });
-      expect(derived(together).altijdVragen).toContain('payments/**');
+      expect(pathLevel('payments/x.ts', together)).toMatchObject({ write: 'alwaysAsk', decision: 'decision-pr' });
+      expect(derived(together).alwaysAsk).toContain('payments/**');
     },
   );
 
-  test('app-padtabel/AC-3: a forbidden altijdVragen in an app row stays altijdVragen (stricter is always possible)', async () => {
+  test('app-padtabel/AC-3: a forbidden alwaysAsk in an app row stays alwaysAsk (stricter is always possible)', async () => {
     const together = (await loadCombined())(RAW, {
-      paden: { 'payments/**': { schrijven: 'altijdVragen', besluit: 'besluit-pr' } },
+      paths: { 'payments/**': { write: 'alwaysAsk', decision: 'decision-pr' } },
     });
 
-    expect(pathLevel('payments/x.ts', together)).toMatchObject({ schrijven: 'altijdVragen', besluit: 'besluit-pr' });
+    expect(pathLevel('payments/x.ts', together)).toMatchObject({ write: 'alwaysAsk', decision: 'decision-pr' });
   });
 });
 
@@ -294,7 +294,7 @@ describe('app-padtabel/AC-6 role gate on .claude/gates.app.json', () => {
   ])('app-padtabel/AC-6: $name: the developer is refused and the main session asks', ({ text }) => {
     const config = loadConfig(text);
 
-    expect(config.altijdVragen).toContain('.claude/gates.app.json');
+    expect(config.alwaysAsk).toContain('.claude/gates.app.json');
     expect(verdictOf(config, '.claude/gates.app.json', 'developer')).toBe('deny');
     expect(verdictOf(config, '.claude/gates.app.json')).toBe('ask');
   });
@@ -307,32 +307,32 @@ describe('app-padtabel/AC-6 role gate on .claude/gates.app.json', () => {
   );
 });
 
-describe('app-padtabel/AC-9 loadConfig(tekst, appText)', () => {
+describe('app-padtabel/AC-9 loadConfig(text, appText)', () => {
   const GATES = JSON.stringify(RAW);
   const APP = JSON.stringify(APP_PAYMENTS);
 
-  test('app-padtabel/AC-9: loadConfig(tekst) with one argument works as now', async () => {
+  test('app-padtabel/AC-9: loadConfig(text) with one argument works as now', async () => {
     const load = await loadLoadConfig();
     const config = load(GATES);
 
     expect(config).toEqual(loadConfig(GATES));
-    expect(config.voorReview).not.toContain('payments/**');
+    expect(config.beforeReview).not.toContain('payments/**');
   });
 
-  test('app-padtabel/AC-9: loadConfig(tekst, appText) merges the app rows into gates, voorReview and kritiek, not into altijdVragen', async () => {
+  test('app-padtabel/AC-9: loadConfig(text, appText) merges the app rows into gates, beforeReview and critical, not into alwaysAsk', async () => {
     const load = await loadLoadConfig();
     const config = load(GATES, APP);
     const without = load(GATES);
 
     expect(config.gates).toContain('payments/**');
-    expect(config.voorReview).toContain('payments/**');
-    expect(config.kritiek).toContain('payments/**');
-    expect(config.altijdVragen).not.toContain('payments/**');
-    expect({ ...config, gates: [], voorReview: [], kritiek: [] }).toEqual({
+    expect(config.beforeReview).toContain('payments/**');
+    expect(config.critical).toContain('payments/**');
+    expect(config.alwaysAsk).not.toContain('payments/**');
+    expect({ ...config, gates: [], beforeReview: [], critical: [] }).toEqual({
       ...without,
       gates: [],
-      voorReview: [],
-      kritiek: [],
+      beforeReview: [],
+      critical: [],
     });
   });
 
@@ -343,14 +343,14 @@ describe('app-padtabel/AC-9 loadConfig(tekst, appText)', () => {
     expect(() => load(GATES, '')).toThrow();
   });
 
-  test('app-padtabel/AC-9: an appText without paden throws (the role gate fails closed)', async () => {
+  test('app-padtabel/AC-9: an appText without paths throws (the role gate fails closed)', async () => {
     const load = await loadLoadConfig();
 
     expect(() => load(GATES, '{}')).toThrow();
     expect(() => load(GATES, '[]')).toThrow();
   });
 
-  test('app-padtabel/AC-9: the role gate refuses the developer on an app path with voorReview and asks the main session', async () => {
+  test('app-padtabel/AC-9: the role gate refuses the developer on an app path with beforeReview and asks the main session', async () => {
     const load = await loadLoadConfig();
     const withIt = load(GATES, APP);
     const without = load(GATES);
@@ -367,7 +367,7 @@ describe('app-padtabel/AC-9 loadConfig(tekst, appText)', () => {
 
   test('app-padtabel/AC-9: an app row cannot loosen: an app row with agent on src/core/** leaves that gate in place', async () => {
     const load = await loadLoadConfig();
-    const config = load(GATES, JSON.stringify({ paden: { 'src/core/**': { besluit: 'agent' } } }));
+    const config = load(GATES, JSON.stringify({ paths: { 'src/core/**': { decision: 'agent' } } }));
 
     expect(verdictOf(config, 'src/core/x.ts', 'developer')).toBe(verdictOf(load(GATES), 'src/core/x.ts', 'developer'));
   });
@@ -400,14 +400,14 @@ describe('app-padtabel/AC-11 CODEOWNERS from the merged object', () => {
 
 describe('app-padtabel appGlobs (origin in facts.mjs path)', () => {
   // `appGlobs(app)` gets only the app file; in a green repo it does not overlap the template (check-docs), so they are
-  // exactly the keys of `paden`.
+  // exactly the keys of `paths`.
   test('app-padtabel/AC-10: appGlobs gives the globs from the app file', async () => {
     const globs = await loadAppGlobs();
 
     expect(globs(APP_PAYMENTS)).toEqual(['payments/**']);
     expect(
-      globs({ paden: { 'payments/**': { besluit: 'eigenaar' }, 'billing/**': { besluit: 'besluit-pr' } } }),
+      globs({ paths: { 'payments/**': { decision: 'owner' }, 'billing/**': { decision: 'decision-pr' } } }),
     ).toEqual(['payments/**', 'billing/**']);
-    expect(globs({ paden: {} })).toEqual([]);
+    expect(globs({ paths: {} })).toEqual([]);
   });
 });

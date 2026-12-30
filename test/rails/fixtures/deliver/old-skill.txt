@@ -31,14 +31,14 @@ Every response re-reads the whole context. These groups go in one response each;
 1. Push the feature branch with `git push origin HEAD` (no `-u`: the role gate refuses that form) and open the PR. Being behind
    `main`, also when the pre-push warns about it, is no reason to bring it in. A conflict, a red check or a refusal that names `main`, or a
    migration on `main` before `pr:snapshot` is. Never to `main`, never force-push; conflicts with the skill `merge-conflicts`, via `git merge --no-commit origin/main`
-   and then `git commit -F <bestand>` (the bare merge cannot sign in the cloud). If
+   and then `git commit -F <file>` (the bare merge cannot sign in the cloud). If
    `git diff --name-only HEAD...origin/main -- .claude/skills .claude/agents .claude/hooks .claude/settings.json .claude/settings.local.json` shows anything, then
-   `node scripts/kit/sync.mjs main`, update the named paths that the sandbox cannot write with Edit (owner approval), `git diff --quiet -- <paden>`
-   and only then `git commit -F <bestand>`; no `add -u`/`-A`/`.`/`commit -a` before that (spec bijhalen, lesson #789; `docs/operations/recipes.md`).
+   `node scripts/kit/sync.mjs main`, update the named paths that the sandbox cannot write with Edit (owner approval), `git diff --quiet -- <paths>`
+   and only then `git commit -F <file>`; no `add -u`/`-A`/`.`/`commit -a` before that (spec bijhalen, lesson #789; `docs/operations/recipes.md`).
    Before opening the PR (ADR 0101 point 6): search the open lessons the work touches (see step 8 of Cleanup); if
    the PR resolves one, the description gets `Closes #<nr>` and the section `## Lesson` with evidence, so that GitHub closes it at the
    merge. Only in the template itself: in an app `#<nr>` points to an issue of the app, so never a closing
-   keyword there; an app PR does not resolve a template lesson, the outcome is `deels` or a comment (step 8).
+   keyword there; an app PR does not resolve a template lesson, the outcome is `partly` or a comment (step 8).
    Before opening the PR: `git fetch origin main`, then `pnpm pr:preflight <route>` (who lands it, no gate) and put its output in the PR
    description. On full also `pnpm check:brief <body-file>`. On exit 1 fix the named cause. Never split one change to land part of it without the owner.
    The description has the line `Route: <lite|full|ultra>: <reason>` under `## What and why`: the route that was followed.
@@ -70,11 +70,11 @@ Every response re-reads the whole context. These groups go in one response each;
    Only the output of `pr:verify` that the main session ran itself counts as evidence, not that of a subagent (ADR 0084 point 5).
 3. On red: `pnpm pr:log <nr>` shows per red job the cause with its `file:line`, or the lines around each error when the causes are not complete (ADR 0102). If that does not work: the rows "Red jobs of a run" and "Log of a job" of the card
    `docs/operations/recipes.md`, locally and in the cloud. Then fix the cause (skill `debug`), commit, push and wait again. No fixed number of rounds.
-4. Every review gets the path of `node scripts/kit/review-package.mjs --route "<route>: <reason>" [--since <reviewer-sha>]` (R-WORK-11), on full also the brief, and the three opening lines when the PR has them. The route is that of the `Route:` line: up when the work turns out heavier, never down. After fixes the reviewer looks only at the difference: `git diff <reviewer-sha>..HEAD` (package with `--since`), per blocking finding resolved or not (exceptions: `docs/operations/review-checklists.md`, "Way of working"). This also holds after bringing in `main` and after a commit with only a roadmap tick (step 1 and 7): first that review, with the same exceptions, then `pr:merge`. Small findings do not go into the loop: one list `## Kleine bevindingen` in the PR description. If something is still unresolved after the fixdiff, a fresh developer, one effort level higher (R-WORK-14), gets only the open findings, the spec with its ACs or the brief, and the branch, not the earlier conversation; their fix again gets a fixdiff review. If something is still open then, stop and put one bundled decision to the owner (ADR 0105).
+4. Every review gets the path of `node scripts/kit/review-package.mjs --route "<route>: <reason>" [--since <reviewer-sha>]` (R-WORK-11), on full also the brief, and the three opening lines when the PR has them. The route is that of the `Route:` line: up when the work turns out heavier, never down. After fixes the reviewer looks only at the difference: `git diff <reviewer-sha>..HEAD` (package with `--since`), per blocking finding resolved or not (exceptions: `docs/operations/review-checklists.md`, "Way of working"). This also holds after bringing in `main` and after a commit with only a roadmap tick (step 1 and 7): first that review, with the same exceptions, then `pr:merge`. Small findings do not go into the loop: one list `## Minor findings` in the PR description. If something is still unresolved after the fixdiff, a fresh developer, one effort level higher (R-WORK-14), gets only the open findings, the spec with its ACs or the brief, and the branch, not the earlier conversation; their fix again gets a fixdiff review. If something is still open then, stop and put one bundled decision to the owner (ADR 0105).
 5. Stop and ask the owner on: (a) a fix that would weaken a rule, check, hook or test; (b) the same error three times in a row (then first carry out the lesson step from Cleanup step 8);
    (c) a cause outside the code (runner, GitHub outage); (d) a gate path that must change (framework R-REPO-03).
 6. The loop lives only within the session: no timer, token or credential work.
-7. If the PR holds the implementation of a spec: `gebouwd` follows from the AC coverage (the tests name the AC ids), nobody
+7. If the PR holds the implementation of a spec: `built` follows from the AC coverage (the tests name the AC ids), nobody
    writes a status line (ADR 0104). If the PR builds the spec completely and the spec names a roadmap item, set the
    roadmap tick with a test path or check name in a normal commit; that can happen before opening the PR and does not wait for
    green. There is no separate status PR (`docs/operations/agent-walkthrough.md`, "Finishing the PR and statuses").
@@ -101,7 +101,7 @@ spec, is on route ultra, or is full with added or changed behavior (also after a
    second. It refuses ultra, an ultra minimum in the review package (also when the way down was used), a description without exactly one
    `Route: <lite|full|ultra>: <reason>` line outside a comment, and a line lower than the reviewed route.
 2. A fresh reviewer approved exactly the head, again after every push (agreement; the script no longer checks this), also after
-   bringing in `main` or a roadmap tick (CI loop step 4). If the reviewer approved "onder voorbehoud van runnerchecks", then
+   bringing in `main` or a roadmap tick (CI loop step 4). If the reviewer "approved subject to runner checks", then
    the owner merges, not `pr:merge` (`docs/operations/agent-walkthrough.md`, spec ci-bewijs).
 3. Every bot thread is answered or outdated; an external review is no condition. Answer a processed bot finding in its thread,
    after the push with the fix, with `pnpm pr:reply <nr> <id> <body-file>` (`<id>`: the root id, read as on the card
@@ -110,8 +110,8 @@ spec, is on route ultra, or is full with added or changed behavior (also after a
 4. `pnpm pr:merge <nr>` checks mode, paths, the `Route:` line and mandatory checks via GitHub and names what is missing. It always refuses a
    floor file, a deleted test file, a path under `.claude/`, `.github/` or `rails/hooks/` or a lefthook file, and a head
    without a review package of that head (`node scripts/kit/review-package.mjs --route "<route>: <reason>"`): package the last fix first (spec agent-samenvoegen AC-14 to AC-16). It also refuses
-   an open thread (step 3) and names the first root id. Never `gh pr merge`, `gh api …/merge` or another route. If the script reports "CI op main
-   loopt nog", `main` is not red: wait until the run is done and try again.
+   an open thread (step 3) and names the first root id. Never `gh pr merge`, `gh api …/merge` or another route. If the script reports "CI on main
+   is still running", `main` is not red: wait until the run is done and try again.
 5. Report PR and SHA to the owner and follow the CI on `main`; red: revert PR. After a revert, a red `main` or a
    merge on a path of R-WORK-05, no more `pr:merge` (ADR 0069 point 5).
 
@@ -144,7 +144,7 @@ temporary). Steps 1, 2, 6, 7 and 8 do apply, and the removal of the review packa
    owner does that outside the sandbox with `git switch main` and `git merge --ff-only origin/main`. No rebase: `main` is squash-merged.
    If the switch fails, stop; read HEAD, branch, worktree and index following that procedure before any repair or
    commit. Never `reset --hard`; report what has not been cleaned up yet.
-4. Remove another worktree of that branch first: `git worktree remove <pad>` without `--force` (otherwise git refuses to delete the branch).
+4. Remove another worktree of that branch first: `git worktree remove <path>` without `--force` (otherwise git refuses to delete the branch).
    The worktree you run in yourself is cleaned up by the runtime or the owner; if step 3 detached the branch there, step 5 simply works.
 5. `git branch -D <headRefName>` (`-d` fails after a squash merge). Only that branch, never `main`. Also remove its review packages with `rm`: each
    `.reviewpakket/<slug>-<sha7>….md` whose first line names exactly this branch (`# Review package <branch> @ …`); an old package holds the next work on the same branch to its route.
@@ -159,7 +159,7 @@ temporary). Steps 1, 2, 6, 7 and 8 do apply, and the removal of the review packa
    Repeat the answer that step 8 gave, also when it is "nothing", to the fixed closing line: "What must change in the spec template, the golden path or a check
    so that the next feature does not pay for this again?"
 8. Lesson (ADR 0059): Walk through the signal moments of this session while CI runs, before landing, also for a PR that never lands: closing question
-   (the one of step 7, answered here first), third CI round, owner correction (`pnpm metrics`), blocking review finding (`Leerpunt: ja`), second failed correction
+   (the one of step 7, answered here first), third CI round, owner correction (`pnpm metrics`), blocking review finding (`Lesson: yes`), second failed correction
    attempt; and (ADR 0081, place `Remove or simplify`) a step, check, hook or instruction that cost much without catching anything, or code that could be
    much shorter or faster with equal behaviour. Keep each as a `- signal:` line in the body file `.pr-text/<name>.md`; it goes along in the one update after green.
    - **May it be public?** A weakness that opens a running app or its data, also in template code that apps run and also when it is "at once" below: tell the
@@ -171,9 +171,9 @@ temporary). Steps 1, 2, 6, 7 and 8 do apply, and the removal of the review packa
      rules: "Search lessons" in `docs/operations/recipes.md`, which has every form below. No match: "no open lesson touched".
    - **Which outcome?** New: `pnpm issue:lesson create <title-file> <body-file>`, title `Lesson: <kind>: <one sentence>`, body in the form of
      `.github/ISSUE_TEMPLATE/lesson.yml` with the signal line under `### Source`; report only the issue number (#<nr>), not the text. Solved in this PR: `Closes #<nr>`
-     and `## Lesson` as in the PR template (in an app `deels`); without evidence only a comment, no closing. `deels`: a comment `deels: <done>; open: <left>` with the PR, if needed
-     the body shortened to what remains. `zelfde les opnieuw`: a comment with the new reproduction, no new issue. `opgelost op main` (fixed there without
-     `Closes`): `close-resolved`; without a valid reference `deels`. A duplicate: `close-duplicate`. A solved lesson that came back: a new one, and a fix in another form than one more rule of the same kind.
+     and `## Lesson` as in the PR template (in an app `partly`); without evidence only a comment, no closing. `partly`: a comment `partly: <done>; open: <left>` with the PR, if needed
+     the body shortened to what remains. `same lesson again`: a comment with the new reproduction, no new issue. `resolved on main` (fixed there without
+     `Closes`): `close-resolved`; without a valid reference `partly`. A duplicate: `close-duplicate`. A solved lesson that came back: a new one, and a fix in another form than one more rule of the same kind.
      Not planned, outdated, reopening and other labels are for the owner. Close with the outcome per lesson, or "no lesson".
    - `no test:` or `no baseline:` in `## Lesson`: say in the PR and in the shipping message that the lesson is "not proven yet".
    - `issue:lesson` refused because the branch changes `scripts/`, `rails/` or a host file: put the text in the PR body under `## Lesson (to file)`. After

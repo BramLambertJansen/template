@@ -453,7 +453,7 @@ test('kit-update/AC-86: the lists and advisories of the real assembly are in the
 });
 
 test.each(['scripts/kit/kit-plan.mjs', 'scripts/kit/kit-plan-shared.mjs'])(
-  'kit-update/AC-83: %s has the level besluit-pr by its own entry, and CODEOWNERS names it',
+  'kit-update/AC-83: %s has the level decision-pr by its own entry, and CODEOWNERS names it',
   (file) => {
     if (!inTemplate(ROOT)) return;
     const gates: unknown = JSON.parse(readFileSync(path.join(ROOT, '.claude/gates.json'), 'utf8'));
@@ -464,8 +464,8 @@ test.each(['scripts/kit/kit-plan.mjs', 'scripts/kit/kit-plan-shared.mjs'])(
       .filter((line) => !line.startsWith('#'))
       .map((line) => line.split(/\s+/)[0]);
 
-    expect(level.besluit).toBe('besluit-pr');
-    expect(level.sources.besluit).toContain(file);
+    expect(level.decision).toBe('decision-pr');
+    expect(level.sources.decision).toContain(file);
     expect(owned).toContain(`/${file}`);
   },
 );

@@ -9,7 +9,7 @@ import { fresh } from '../rails/path-table-kit.ts';
 import { GIT_ENV } from '../support/git-env.ts';
 
 // Spec app-padtabel (Design, "Absent or forged"; AC-7, AC-8): outside a hook `readOptional` of the base object tells
-// real absence (`{ afwezig: true }`, the only outcome that may mean "geen app-rijen") apart from a base object that is
+// real absence (`{ absent: true }`, the only outcome that may mean "no app rows") apart from a base object that is
 // there but cannot be read: a missing or broken blob or tree object, a gitlink or a symlink on the path throws.
 const APP = '.claude/gates.app.json';
 const APP_TEXT = `${JSON.stringify(APP_PAYMENTS)}\n`;
@@ -75,7 +75,7 @@ afterEach(() => {
 });
 
 describe('app-padtabel/AC-7 readOptional of the trusted base outside a hook', () => {
-  test('app-padtabel/AC-7: a file that is not in the tree of the commit gives { afwezig: true }', () => {
+  test('app-padtabel/AC-7: a file that is not in the tree of the commit gives { absent: true }', () => {
     const { dir, sha } = repoWith({ '.claude/gates.json': GATES_TEXT, 'README.md': 'x\n' });
 
     expect(reader(dir, sha)(APP)).toStrictEqual({ absent: true });
@@ -96,7 +96,7 @@ describe('app-padtabel/AC-7 readOptional of the trusted base outside a hook', ()
     expect(reader(dir, sha)(APP)).toBe('');
   });
 
-  test('app-padtabel/AC-7: a deleted blob object of the app file throws and never gives { afwezig: true }', () => {
+  test('app-padtabel/AC-7: a deleted blob object of the app file throws and never gives { absent: true }', () => {
     const { dir, sha } = withApp();
     remove(dir, git(dir, 'rev-parse', `${sha}:${APP}`));
 
@@ -140,7 +140,7 @@ describe('app-padtabel/AC-7 readOptional of the trusted base outside a hook', ()
     expect(() => reader(dir, sha)(APP)).toThrow();
   });
 
-  test('app-padtabel/AC-7: a deleted tree object of .claude throws, and does not give { afwezig: true }', () => {
+  test('app-padtabel/AC-7: a deleted tree object of .claude throws, and does not give { absent: true }', () => {
     const { dir, sha } = withApp();
     remove(dir, git(dir, 'rev-parse', `${sha}:.claude`));
 

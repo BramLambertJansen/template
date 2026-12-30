@@ -9,7 +9,7 @@ template: mini
 Light fixes without a mini spec; a mini spec shortens the document, not the roles — route and roles: framework §8 (ADR 0058).
 
 This is a rail (safeguards), not functional UI: full workflow with an owner merge (ADR 0046/0058), so no
-`scope: functionele-ui`. On 2026-10-28 the owner (Bram) gave the assignment in the project thread for step 2 of the plan to
+`scope: functional-ui`. On 2026-10-28 the owner (Bram) gave the assignment in the project thread for step 2 of the plan to
 strengthen the UI agent ("Begin stap 2"); step 1 (`Text`/`Heading`/`Stack`/`Inline`, `docs/template/specs/typografie-en-layout.md`,
 PR #347) is merged. A stricter rail weakens nothing (no A3), so no ADR. `eslint.config.js` is a
 voorReview gate path; in maintenance mode the change is allowed, and the PR says so.

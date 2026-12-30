@@ -3,22 +3,35 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import ts from 'typescript';
 import { describe, expect, test } from 'vitest';
-import { KEY_PAREN } from '../../rails/hooks/lib/path-table.mjs';
 
-// Lesson #1379, case 3 (it happened in #1631): a script reads a renamed key of `.claude/gates.json` from the raw
-// object, so a file written with the other name is read as if the key were missing. A test over the syntax tree, per
+// Lesson #1379, case 3 (it happened in #1631): a script reads a key of `.claude/gates.json` from the raw object, so a
+// file with an old or unknown key is read as if the key were missing instead of refused by `gatesFrom`. A test over the syntax tree, per
 // tracked script in scripts/ and rails/ that names gates.json. It does not see: a value that another file hands over,
 // code in a file that does not name gates.json, a key held in a constant, a callback parameter, a `for…of` variable, an
 // assignment to a property, a method of an own object or class, and a variable, function or object that holds the
 // translated value in one place and the raw one in another (that counts as translated, on purpose). It goes away with the
 // Dutch names in stage H.
 const ROOT = path.resolve(import.meta.dirname, '../..');
-const RENAMED = new Set<string>(KEY_PAREN.flat());
-const TRANSLATORS = new Set(['dutchGates', 'loadConfig']);
+const KEYS = new Set([
+  'paths',
+  'maintenance',
+  'approvers',
+  'worktreeIgnore',
+  'lesson',
+  'testPaths',
+  'generated',
+  'migrations',
+  'mcpReadOnly',
+  'writeAccess',
+  'selfLoading',
+]);
+/** Ships to an app and imports nothing; test/scripts/read-gates.test.ts keeps it equal to the loader. */
+const IMPORT_FREE = 'scripts/kit/read-gates.mjs';
+const LOADERS = new Set(['gatesFrom', 'loadConfig']);
 const GATES_PATH = /(^|\/)gates\.json$/;
 const JSON_PATH = /\.json$/;
 
-type Source = 'raw' | 'translated' | undefined;
+type Source = 'raw' | 'checked' | undefined;
 type FunctionNode = ts.FunctionDeclaration | ts.FunctionExpression | ts.ArrowFunction;
 
 interface Read {
@@ -153,13 +166,13 @@ function strictest(walk: Walk, nodes: readonly ts.Node[]): Source {
 /** A name: what its callers or its declaration give, unless a later assignment translates it. */
 function nameSource(walk: Walk, symbol: ts.Symbol): Source {
   const assigned = combined(walk, assignedTo(walk.script, symbol));
-  return assigned === 'translated' ? assigned : (strictest(walk, declaredFor(walk, symbol)) ?? assigned);
+  return assigned === 'checked' ? assigned : (strictest(walk, declaredFor(walk, symbol)) ?? assigned);
 }
 
-/** Within one variable or function the translated value wins over the raw one. */
+/** Within one variable or function the checked value wins over the raw one. */
 function combined(walk: Walk, nodes: readonly ts.Node[]): Source {
   const found = nodes.map((node) => sourceOf(walk, node));
-  if (found.includes('translated')) return 'translated';
+  if (found.includes('checked')) return 'checked';
   return found.includes('raw') ? 'raw' : undefined;
 }
 
@@ -214,7 +227,7 @@ const namesOtherJson = (call: ts.CallExpression): boolean =>
   );
 
 function callSource(walk: Walk, call: ts.CallExpression): Source {
-  if (TRANSLATORS.has(callName(call))) return 'translated';
+  if (LOADERS.has(callName(call))) return 'checked';
   // Without an app file `combined` returns its first argument as it is.
   if (callName(call) === 'combined') return combined(walk, call.arguments.slice(0, 1));
   if (call.expression.getText() === 'JSON.parse') return namesOtherJson(call) ? undefined : 'raw';
@@ -310,12 +323,12 @@ function accessAt(script: Script, node: ts.Node): Access | undefined {
   return { key, subjects: declaredValues(freshWalk(script), node), judge: strictest };
 }
 
-/** Every read of a renamed key, with the source of the first value that has a known one. */
-function readsIn(file: string, text: string): Read[] {
+/** Every read of a key of `keys`, with the source of the first value that has a known one. */
+function readsIn(file: string, text: string, keys: ReadonlySet<string> = KEYS): Read[] {
   const script = parsed(file, text);
   return script.nodes.flatMap((node) => {
     const access = accessAt(script, node);
-    if (access === undefined || !RENAMED.has(access.key) || access.subjects.length === 0) return [];
+    if (access === undefined || !keys.has(access.key) || access.subjects.length === 0) return [];
     const source = access.judge
       ? access.judge(freshWalk(script), access.subjects)
       : access.subjects.map((subject) => sourceOf(freshWalk(script), subject)).find((found) => found !== undefined);
@@ -325,7 +338,7 @@ function readsIn(file: string, text: string): Read[] {
 }
 
 const message = ({ file, line, key }: Omit<Read, 'source'>): string =>
-  `${file}:${String(line)} reads "${key}" of gates.json raw: translate it first with dutchGates (another JSON file? name its path inside JSON.parse(…))`;
+  `${file}:${String(line)} reads "${key}" of gates.json raw: read the file with gatesFrom first (another JSON file? name its path inside JSON.parse(…))`;
 
 const rawReads = (text: string, file = 'sample.mjs'): string[] =>
   readsIn(file, text)
@@ -346,11 +359,11 @@ const repositoryReads = (): Read[] =>
   (repository ??= namingScripts().flatMap((file) => readsIn(file, readFileSync(path.join(ROOT, file), 'utf8'))));
 
 // `scripts/kit/pr-merge.mjs` at 5e51b6d2^, before its repair.
-const BEFORE_REPAIR = `/** The ids of \`leerpunt.accounts\` in \`.claude/gates.json\` on the tip of main; throws when they cannot be read. */
+const BEFORE_REPAIR = `/** The ids of \`lesson.accounts\` in \`.claude/gates.json\` on the tip of main; throws when they cannot be read. */
 function answeringAccounts(/** @type {Api} */ api, /** @type {string} */ repo) {
   const mainSha = tekst(pad(api(\`repos/\${repo}/branches/main\`), 'commit', 'sha'));
   if (!SHA.test(mainSha)) throw new Error('tip of main unreadable');
-  const accounts = pad(fileAt(api, { repo, sha: mainSha, bestand: '.claude/gates.json' }), 'leerpunt', 'accounts');
+  const accounts = pad(fileAt(api, { repo, sha: mainSha, bestand: '.claude/gates.json' }), 'lesson', 'accounts');
   if (!Array.isArray(accounts)) throw new Error('no accounts');
   return new Set(accounts.map((account) => veld(account, 'id')).filter((id) => typeof id === 'number'));
 }
@@ -359,199 +372,195 @@ function answeringAccounts(/** @type {Api} */ api, /** @type {string} */ repo) {
 // Line 1 gives the value, line 2 reads it.
 const RAW = 'const gates = JSON.parse(text);\n';
 const FORMS: [form: string, read: string][] = [
-  ['an own helper', "function field(o, k) { return o[k]; } field(gates, 'leerpunt');"],
-  ['an imported helper', "import { field } from './x.mjs'; field(gates, 'leerpunt');"],
-  ['a property', 'gates.leerpunt;'],
-  ['an index', "gates['leerpunt'];"],
-  ['in', "'leerpunt' in gates;"],
-  ['destructuring', 'const { leerpunt } = gates;'],
-  ['destructuring with a new name', 'const { leerpunt: lesson } = gates;'],
-  ['nested destructuring', 'const { a: { leerpunt } } = gates;'],
-  ['destructured parameter', 'function f({ leerpunt }) {} f(gates);'],
-  ['Object.entries find', "Object.entries(gates).find(([name]) => name === 'leerpunt');"],
-  ['Object.entries find with ==', "Object.entries(gates).find(([name]) => name == 'leerpunt');"],
-  ['Object.keys includes', "Object.keys(gates).includes('leerpunt');"],
-  ['Object.keys includes through a name', "const names = Object.keys(gates); names.includes('leerpunt');"],
-  ['Object.hasOwn', "Object.hasOwn(gates, 'leerpunt');"],
-  ['a helper that gets only the key', "const value = (k) => gates[k]; value('leerpunt');"],
-  ['a raw object beside a translated argument', "pick(gates, 'leerpunt', dutchGates(other));"],
-  ['a raw result of an own helper', 'const f = (o) => o.a; f(dutchGates(x)); f(gates).leerpunt;'],
-  ['nested destructured parameter', 'function f({ a: { leerpunt } }) {} f(gates);'],
-  ['a method of the raw value', "gates.get('leerpunt');"],
-  ['a helper that gets the key and a text', "const value = (k, d) => gates[k]; value('leerpunt', 'none');"],
+  ['an own helper', "function field(o, k) { return o[k]; } field(gates, 'lesson');"],
+  ['an imported helper', "import { field } from './x.mjs'; field(gates, 'lesson');"],
+  ['a property', 'gates.lesson;'],
+  ['an index', "gates['lesson'];"],
+  ['in', "'lesson' in gates;"],
+  ['destructuring', 'const { lesson } = gates;'],
+  ['destructuring with a new name', 'const { lesson: own } = gates;'],
+  ['nested destructuring', 'const { a: { lesson } } = gates;'],
+  ['destructured parameter', 'function f({ lesson }) {} f(gates);'],
+  ['Object.entries find', "Object.entries(gates).find(([name]) => name === 'lesson');"],
+  ['Object.entries find with ==', "Object.entries(gates).find(([name]) => name == 'lesson');"],
+  ['Object.keys includes', "Object.keys(gates).includes('lesson');"],
+  ['Object.keys includes through a name', "const names = Object.keys(gates); names.includes('lesson');"],
+  ['Object.hasOwn', "Object.hasOwn(gates, 'lesson');"],
+  ['a helper that gets only the key', "const value = (k) => gates[k]; value('lesson');"],
+  ['a raw object beside a checked argument', "pick(gates, 'lesson', gatesFrom(other));"],
+  ['a raw result of an own helper', 'const f = (o) => o.a; f(gatesFrom(x)); f(gates).lesson;'],
+  ['nested destructured parameter', 'function f({ a: { lesson } }) {} f(gates);'],
+  ['a method of the raw value', "gates.get('lesson');"],
+  ['a helper that gets the key and a text', "const value = (k, d) => gates[k]; value('lesson', 'none');"],
 ];
 
 const SOURCES: [source: string, text: string][] = [
-  ['JSON.parse', 'const gates = JSON.parse(text);\ngates.leerpunt;'],
+  ['JSON.parse', 'const gates = JSON.parse(text);\ngates.lesson;'],
   [
     'JSON.parse with the path in it',
-    "const gates = JSON.parse(readFileSync('.claude/gates.json', 'utf8'));\ngates.leerpunt;",
+    "const gates = JSON.parse(readFileSync('.claude/gates.json', 'utf8'));\ngates.lesson;",
   ],
-  ['a path as text', "const gates = load('.claude/gates.json');\ngates.leerpunt;"],
-  ['a path as constant', "const GATES = '.claude/gates.json'; const gates = load(GATES);\ngates.leerpunt;"],
-  ['a path inside path.join', "const gates = load(path.join(root, '.claude', 'gates.json'));\ngates.leerpunt;"],
-  ['a path beside a translated argument', "const base = dutchGates(x);\nload(base, '.claude/gates.json').leerpunt;"],
+  ['a path as text', "const gates = load('.claude/gates.json');\ngates.lesson;"],
+  ['a path as constant', "const GATES = '.claude/gates.json'; const gates = load(GATES);\ngates.lesson;"],
+  ['a path inside path.join', "const gates = load(path.join(root, '.claude', 'gates.json'));\ngates.lesson;"],
+  ['a path beside a checked argument', "const base = gatesFrom(x);\nload(base, '.claude/gates.json').lesson;"],
   [
-    'a path inside path.join beside a translated argument',
-    "const base = dutchGates(x);\nload(base, path.join(root, '.claude', 'gates.json')).leerpunt;",
+    'a path inside path.join beside a checked argument',
+    "const base = gatesFrom(x);\nload(base, path.join(root, '.claude', 'gates.json')).lesson;",
   ],
-  ['a path at the end of a template', 'const gates = load(`${root}/.claude/gates.json`);\ngates.leerpunt;'],
+  ['a path at the end of a template', 'const gates = load(`${root}/.claude/gates.json`);\ngates.lesson;'],
   [
-    'a path inside path.resolve beside a translated argument',
-    "const base = dutchGates(x);\nload(base, path.resolve('.claude/gates.json')).leerpunt;",
+    'a path inside path.resolve beside a checked argument',
+    "const base = gatesFrom(x);\nload(base, path.resolve('.claude/gates.json')).lesson;",
   ],
   [
     'a path given to an own function without a known return',
-    "const load = (file) => read(file); const gates = load('.claude/gates.json');\ngates.leerpunt;",
+    "const load = (file) => read(file); const gates = load('.claude/gates.json');\ngates.lesson;",
   ],
 ];
 
 const FOLLOWED: [way: string, text: string][] = [
-  ['a constant', 'const gates = JSON.parse(text); const copy = gates;\ncopy.leerpunt;'],
-  ['a later assignment', 'let gates; gates = JSON.parse(text);\ngates.leerpunt;'],
-  ['a parameter', 'function f(gates) {\ngates.leerpunt; } f(JSON.parse(text));'],
-  ['a parameter of an arrow function', 'const f = (gates) =>\ngates.leerpunt; f(JSON.parse(text));'],
-  ['a returned value', 'function load() { return JSON.parse(text); }\nload().leerpunt;'],
-  ['shorthand in an object', 'const gates = JSON.parse(text); const box = { gates };\nbox.gates.leerpunt;'],
-  ['a raw caller after a translated one', 'function f(gates) {\ngates.leerpunt; } f(dutchGates(a)); f(JSON.parse(b));'],
+  ['a constant', 'const gates = JSON.parse(text); const copy = gates;\ncopy.lesson;'],
+  ['a later assignment', 'let gates; gates = JSON.parse(text);\ngates.lesson;'],
+  ['a parameter', 'function f(gates) {\ngates.lesson; } f(JSON.parse(text));'],
+  ['a parameter of an arrow function', 'const f = (gates) =>\ngates.lesson; f(JSON.parse(text));'],
+  ['a returned value', 'function load() { return JSON.parse(text); }\nload().lesson;'],
+  ['shorthand in an object', 'const gates = JSON.parse(text); const box = { gates };\nbox.gates.lesson;'],
+  ['a raw caller after a checked one', 'function f(gates) {\ngates.lesson; } f(gatesFrom(a)); f(JSON.parse(b));'],
   [
-    'a raw caller of a destructured parameter after a translated one',
-    'function f(\n{ leerpunt }) {} f(dutchGates(a)); f(JSON.parse(b));',
+    'a raw caller of a destructured parameter after a checked one',
+    'function f(\n{ lesson }) {} f(gatesFrom(a)); f(JSON.parse(b));',
   ],
-  ['combined without an app file', 'const gates = combined(JSON.parse(text), null);\ngates.leerpunt;'],
-  [
-    'combined with a translated app file',
-    'const gates = combined(JSON.parse(text), dutchGates(app));\ngates.leerpunt;',
-  ],
-  ['a second parameter', 'function f(a, gates) {\ngates.leerpunt; } f(1, JSON.parse(text));'],
-  ['a method of the value', 'const gates = JSON.parse(text);\ngates.valueOf().leerpunt;'],
+  ['combined without an app file', 'const gates = combined(JSON.parse(text), null);\ngates.lesson;'],
+  ['combined with a checked app file', 'const gates = combined(JSON.parse(text), gatesFrom(app));\ngates.lesson;'],
+  ['a second parameter', 'function f(a, gates) {\ngates.lesson; } f(1, JSON.parse(text));'],
+  ['a method of the value', 'const gates = JSON.parse(text);\ngates.valueOf().lesson;'],
   [
     'a helper called twice in one value',
-    'const second = (a, b) => b;\nmerge(second(x, y), second(dutchGates(o), JSON.parse(text))).leerpunt;',
+    'const second = (a, b) => b;\nmerge(second(x, y), second(gatesFrom(o), JSON.parse(text))).lesson;',
   ],
-  ['beside a callback that translates', 'const gates = pick(JSON.parse(text), (x) => dutchGates(x));\ngates.leerpunt;'],
+  ['beside a callback that checks', 'const gates = pick(JSON.parse(text), (x) => gatesFrom(x));\ngates.lesson;'],
   [
-    'a function with a translating callback that returns',
-    'function load(t) { t.map(() => { return dutchGates(t); }); return JSON.parse(t); }\nload(text).leerpunt;',
+    'a function with a checking callback that returns',
+    'function load(t) { t.map(() => { return gatesFrom(t); }); return JSON.parse(t); }\nload(text).lesson;',
   ],
 ];
 
-const TRANSLATED: [way: string, value: string][] = [
-  ['dutchGates', 'const gates = dutchGates(JSON.parse(text));'],
-  ['combined', 'const gates = combined(dutchGates(JSON.parse(text)), JSON.parse(app));'],
+const CHECKED: [way: string, value: string][] = [
+  ['gatesFrom', 'const gates = gatesFrom(JSON.parse(text));'],
+  ['combined', 'const gates = combined(gatesFrom(JSON.parse(text)), JSON.parse(app));'],
   ['loadConfig', "const gates = loadConfig(read('.claude/gates.json'));"],
-  ['an own function', 'const load = () => dutchGates(JSON.parse(text)); const gates = load();'],
+  ['an own function', 'const load = () => gatesFrom(JSON.parse(text)); const gates = load();'],
   [
     'an own function that returns a parameter',
-    'const same = (value) => value; const gates = same(dutchGates(JSON.parse(text)));',
+    'const same = (value) => value; const gates = same(gatesFrom(JSON.parse(text)));',
   ],
-  ['a translator as a member', 'const gates = shared.dutchGates(JSON.parse(text));'],
+  ['a loader as a member', 'const gates = shared.gatesFrom(JSON.parse(text));'],
 ];
 
 // Line 2 reads what line 1 gives.
 const FALLBACKS: [way: string, text: string][] = [
-  ['one variable', 'let gates = JSON.parse(text); gates = dutchGates(gates);\ngates.leerpunt;'],
+  ['one variable', 'let gates = JSON.parse(text); gates = gatesFrom(gates);\ngates.lesson;'],
   [
     'one function',
-    'function load(t) { try { return dutchGates(JSON.parse(t)); } catch { return JSON.parse(t); } }\nload(text).leerpunt;',
+    'function load(t) { try { return gatesFrom(JSON.parse(t)); } catch { return JSON.parse(t); } }\nload(text).lesson;',
   ],
-  ['a parameter', 'function f(gates) { gates = dutchGates(gates);\ngates.leerpunt; } f(JSON.parse(text));'],
-  ['one expression', 'const gates = dutchGates(JSON.parse(text)) ?? JSON.parse(text);\ngates.leerpunt;'],
+  ['a parameter', 'function f(gates) { gates = gatesFrom(gates);\ngates.lesson; } f(JSON.parse(text));'],
+  ['one expression', 'const gates = gatesFrom(JSON.parse(text)) ?? JSON.parse(text);\ngates.lesson;'],
   [
     'one helper that gets only the key',
-    "const value = (k) => { const raw = JSON.parse(text); return dutchGates(raw)[k]; };\nvalue('leerpunt');",
+    "const value = (k) => { const raw = JSON.parse(text); return gatesFrom(raw)[k]; };\nvalue('lesson');",
   ],
 ];
 
 const UNREPORTED: [what: string, text: string][] = [
-  ['a key that was not renamed', 'const gates = JSON.parse(text); gates.template; field(gates, "jsonGates");'],
-  ['a label in a list', "const g = JSON.parse(text); g.labels.includes('leerpunt');"],
-  ['a label searched in a list', "const g = JSON.parse(text); g.labels.some((label) => label === 'leerpunt');"],
-  ['a comparison that is not equality', "Object.keys(JSON.parse(text)).filter((name) => name !== 'leerpunt');"],
+  ['a key outside the list', 'const gates = JSON.parse(text); gates.template; field(gates, "jsonGates");'],
+  ['a label in a list', "const g = JSON.parse(text); g.labels.includes('lesson');"],
+  ['a label searched in a list', "const g = JSON.parse(text); g.labels.some((label) => label === 'lesson');"],
+  ['a comparison that is not equality', "Object.keys(JSON.parse(text)).filter((name) => name !== 'lesson');"],
   ['a raw value handed to an imported helper', 'const gates = JSON.parse(text); check(gates, "accounts");'],
-  ['a value from outside the file', 'export function f(gates) { return gates.leerpunt; }'],
-  ['the app file', "const app = load('.claude/gates.app.json'); app.leerpunt;"],
-  ['an own function that calls itself', 'const walk = (node) => walk(node.next); walk(start).leerpunt;'],
+  ['a value from outside the file', 'export function f(gates) { return gates.lesson; }'],
+  ['the app file', "const app = load('.claude/gates.app.json'); app.lesson;"],
+  ['an own function that calls itself', 'const walk = (node) => walk(node.next); walk(start).lesson;'],
   ['another JSON file', "const x = JSON.parse(readFileSync('plugins/sources.json', 'utf8')); x.paths;"],
   ['another JSON file in a template', 'const x = JSON.parse(read(`${root}/sources.json`)); x.paths;'],
-  ['another file whose name ends the same', "const x = load('docs/my-gates.json'); x.leerpunt;"],
-  ['a function handed over, not called', 'function show(gates) { gates.leerpunt; } use(JSON.parse(text), show);'],
-  ['a comparison is not an assignment', 'let gates; gates === JSON.parse(text); gates.leerpunt;'],
+  ['another file whose name ends the same', "const x = load('docs/my-gates.json'); x.lesson;"],
+  ['a function handed over, not called', 'function show(gates) { gates.lesson; } use(JSON.parse(text), show);'],
+  ['a comparison is not an assignment', 'let gates; gates === JSON.parse(text); gates.lesson;'],
 ];
 
-// Made by hand from the code (a search for dutchGates and the key names), not from the output of the scan. A reader that
+// Made by hand from the code (a search for gatesFrom and the key names), not from the output of the scan. A reader that
 // moves to another file or goes away is a reason to change its line here.
 const KNOWN_READERS: Record<string, string[]> = {
-  'rails/hooks/lib/path-table.mjs': ['paden'],
+  'rails/hooks/lib/path-table.mjs': ['paths'],
   'rails/hooks/lib/role-gate.mjs': [
-    'testpaden',
-    'gegenereerd',
-    'migraties',
-    'mcpLezen',
-    'schrijfrecht',
-    'zelfladend',
-    'onderhoud',
+    'testPaths',
+    'generated',
+    'migrations',
+    'mcpReadOnly',
+    'writeAccess',
+    'selfLoading',
+    'maintenance',
   ],
-  'rails/hooks/lib/role-gate-context.mjs': ['onderhoud'],
-  'rails/hooks/lib/runner-authority.mjs': ['onderhoud'],
-  'rails/hooks/lib/worktree-changes.mjs': ['werkmapNegeer'],
-  'scripts/kit/check-core.mjs': ['onderhoud'],
-  'scripts/kit/check-docs.mjs': ['onderhoud', 'paden', 'leerpunt', 'werkmapNegeer', 'testpaden', 'schrijfrecht'],
+  'rails/hooks/lib/role-gate-context.mjs': ['maintenance'],
+  'rails/hooks/lib/runner-authority.mjs': ['maintenance'],
+  'rails/hooks/lib/worktree-changes.mjs': ['worktreeIgnore'],
+  'scripts/kit/check-core.mjs': ['maintenance'],
+  'scripts/kit/check-docs.mjs': ['maintenance', 'paths', 'lesson', 'worktreeIgnore', 'testPaths', 'writeAccess'],
   // CHANGED (roadmap-removed, ADR 0134): check-roadmap.mjs is removed.
-  'scripts/kit/codeowners.mjs': ['goedkeurders'],
+  'scripts/kit/codeowners.mjs': ['approvers'],
   // CHANGED (old-app-route-removed, ADR 0133): run-trial.mjs no longer reads gates.json.
-  'scripts/kit/issue-lesson.mjs': ['leerpunt'],
-  'scripts/kit/lesson-check.mjs': ['onderhoud', 'leerpunt'],
-  'scripts/kit/merge-door.mjs': ['migraties', 'onderhoud'],
-  'scripts/kit/own-skills.mjs': ['onderhoud'],
-  'scripts/kit/pr-merge.mjs': ['leerpunt'],
-  'scripts/kit/review-package.mjs': ['gegenereerd'],
-  'scripts/kit/route.mjs': ['migraties', 'schrijfrecht', 'testpaden'],
-  'scripts/kit/starter-release.mjs': ['onderhoud'],
-  'scripts/kit/template-release.mjs': ['onderhoud'],
+  'scripts/kit/issue-lesson.mjs': ['lesson'],
+  'scripts/kit/lesson-check.mjs': ['maintenance', 'lesson'],
+  'scripts/kit/merge-door.mjs': ['migrations', 'maintenance'],
+  'scripts/kit/own-skills.mjs': ['maintenance'],
+  'scripts/kit/pr-merge.mjs': ['lesson'],
+  'scripts/kit/review-package.mjs': ['generated'],
+  'scripts/kit/route.mjs': ['migrations', 'writeAccess', 'testPaths'],
+  'scripts/kit/starter-release.mjs': ['maintenance'],
+  'scripts/kit/template-release.mjs': ['maintenance'],
 };
 
-describe('a renamed key of gates.json is read through the translation (#1379)', () => {
-  test('the reader of #1631 before its repair (its text frozen in the test, from 5e51b6d2^) is reported with file, line, key and the name of the helper to use', () => {
+describe('a key of gates.json is read through the loader (#1379)', () => {
+  test('the reader of #1631 before its repair (its text from 5e51b6d2^, with the key of today) is reported with file, line, key and the name of the helper to use', () => {
     expect(rawReads(BEFORE_REPAIR, 'scripts/kit/pr-merge.mjs')).toEqual([
-      'scripts/kit/pr-merge.mjs:5 reads "leerpunt" of gates.json raw: translate it first with dutchGates (another JSON file? name its path inside JSON.parse(…))',
+      'scripts/kit/pr-merge.mjs:5 reads "lesson" of gates.json raw: read the file with gatesFrom first (another JSON file? name its path inside JSON.parse(…))',
     ]);
   });
 
   test('each source counts as raw: `JSON.parse`, and any other call that gets the path of gates.json as a text or as a constant', () => {
     const found = SOURCES.map(([source, text]) => [source, rawReads(text)]);
-    expect(found).toEqual(SOURCES.map(([source]) => [source, [expected(2, 'leerpunt')]]));
+    expect(found).toEqual(SOURCES.map(([source]) => [source, [expected(2, 'lesson')]]));
   });
 
   test('each form of a raw read is reported: call of an own or an imported helper, property, index, `in`, destructuring, `Object.entries(…).find`, `Object.keys(…).includes`, a closure helper that gets only the key (one row per form)', () => {
     const found = FORMS.map(([form, read]) => [form, rawReads(RAW + read)]);
-    expect(found).toEqual(FORMS.map(([form]) => [form, [expected(2, 'leerpunt')]]));
+    expect(found).toEqual(FORMS.map(([form]) => [form, [expected(2, 'lesson')]]));
   });
 
   test('the raw value is followed through a constant, a later assignment and a parameter of a function in the same file', () => {
     const found = FOLLOWED.map(([way, text]) => [way, rawReads(text)]);
-    expect(found).toEqual(FOLLOWED.map(([way]) => [way, [expected(2, 'leerpunt')]]));
+    expect(found).toEqual(FOLLOWED.map(([way]) => [way, [expected(2, 'lesson')]]));
   });
 
-  test('every pair of `KEY_PAREN` is reported under its Dutch and its English name', () => {
-    const names = KEY_PAREN.flat();
-    expect(names).toContain('leerpunt');
+  test('every listed key is reported', () => {
+    const names = [...KEYS];
     const found = names.map((name) => rawReads(`${RAW}gates.${name};`));
     expect(found).toEqual(names.map((name) => [expected(2, name)]));
   });
 
-  test('a raw variable read next to a translated one in the same function is reported', () => {
+  test('a raw variable read next to a checked one in the same function is reported', () => {
     const text = `function f(a, b) {
-  const clean = dutchGates(JSON.parse(a));
+  const clean = gatesFrom(JSON.parse(a));
   const raw = JSON.parse(b);
-  clean.leerpunt;
-  raw.paden;
+  clean.lesson;
+  raw.paths;
 }`;
-    expect(rawReads(text)).toEqual([expected(5, 'paden')]);
+    expect(rawReads(text)).toEqual([expected(5, 'paths')]);
   });
 
-  test('the same reads through `dutchGates`, `combined`, `loadConfig` or an own function that returns one of them are not reported', () => {
-    const rows = TRANSLATED.flatMap(([way, value]) =>
+  test('the same reads through `gatesFrom`, `combined`, `loadConfig` or an own function that returns one of them are not reported', () => {
+    const rows = CHECKED.flatMap(([way, value]) =>
       FORMS.filter(([form]) => !form.startsWith('a raw')).map(([form, read]) => ({
         way,
         form,
@@ -559,37 +568,110 @@ describe('a renamed key of gates.json is read through the translation (#1379)', 
       })),
     );
     expect(rows.length).toBeGreaterThan(60);
-    const reported = rows.filter((row) => readsIn('sample.mjs', row.text).some((read) => read.source !== 'translated'));
+    const reported = rows.filter((row) => readsIn('sample.mjs', row.text).some((read) => read.source !== 'checked'));
     expect(reported.map(({ way, form }) => `${way}: ${form}`)).toEqual([]);
   });
 
-  test('one variable or function that holds the translated value and falls back to the raw one is not reported', () => {
+  test('one variable or function that holds the checked value and falls back to the raw one is not reported', () => {
     const found = FALLBACKS.map(([way, text]) => [way, readsIn('sample.mjs', text)]);
     expect(found).toEqual(
-      FALLBACKS.map(([way]) => [way, [{ file: 'sample.mjs', line: 2, key: 'leerpunt', source: 'translated' }]]),
+      FALLBACKS.map(([way]) => [way, [{ file: 'sample.mjs', line: 2, key: 'lesson', source: 'checked' }]]),
     );
   });
 
-  test('a key that was not renamed, a label named `leerpunt` in a list, and a raw value handed to an imported helper without a renamed key in the call are not reported', () => {
+  test('a key outside the list, a label named `lesson` in a list, and a raw value handed to an imported helper without a listed key in the call are not reported', () => {
     const found = UNREPORTED.map(([what, text]) => [what, rawReads(text)]);
     expect(found).toEqual(UNREPORTED.map(([what]) => [what, []]));
   });
 
-  test('no tracked script in scripts and rails that names gates.json reads a renamed key raw', () => {
+  test('no tracked script in scripts and rails that names gates.json reads a listed key raw', () => {
     expect(
       repositoryReads()
-        .filter((read) => read.source === 'raw')
+        .filter((read) => read.source === 'raw' && read.file !== IMPORT_FREE)
         .map(message),
     ).toEqual([]);
   });
 
-  test('the scan finds each reader of a list frozen by hand, by file and key, as a translated read', () => {
-    const translated = new Set(
+  test('the scan finds each reader of a list frozen by hand, by file and key, as a checked read', () => {
+    const checked = new Set(
       repositoryReads()
-        .filter((read) => read.source === 'translated')
+        .filter((read) => read.source === 'checked')
         .map((read) => `${read.file}: ${read.key}`),
     );
     const known = Object.entries(KNOWN_READERS).flatMap(([file, keys]) => keys.map((key) => `${file}: ${key}`));
-    expect(known.filter((reader) => !translated.has(reader))).toEqual([]);
+    expect(known.filter((reader) => !checked.has(reader))).toEqual([]);
+  });
+});
+
+// english-conversion-contract/AC-1: `gatesFrom` (path-table.mjs) checks the closed list of keys, so a script that reads
+// gates.json without it accepts an old or unknown key. The scan above, with `gatesFrom` and `loadConfig` as the only
+// translators: `dutchGates` is renamed away in the text and `gatesFrom` is read as `loadConfig` for the scan, so this
+// part does not depend on which name `TRANSLATORS` lists for the loader.
+const CLOSED_KEYS = new Set([
+  '$comment',
+  'paths',
+  'maintenance',
+  'approvers',
+  'worktreeIgnore',
+  'lesson',
+  'testPaths',
+  'generated',
+  'migrations',
+  'mcpReadOnly',
+  'writeAccess',
+  'selfLoading',
+  'merge',
+  'jsonGates',
+  'template',
+  'ownSkills',
+  'autoRunner',
+]);
+/** The frozen list of readers without the loader (spec, "One loader"); path-table.mjs holds the loader itself. */
+const WITHOUT_LOADER = new Set([
+  'rails/hooks/lib/path-table.mjs',
+  'rails/hooks/lib/runner-authority.mjs',
+  'scripts/kit/new-app.mjs',
+  'scripts/kit/kit-card.mjs',
+  'scripts/kit/check-docs-drift.mjs',
+  'scripts/kit/read-gates.mjs',
+]);
+const LOADER_READERS = [
+  'rails/hooks/lib/role-gate.mjs',
+  'scripts/kit/codeowners.mjs',
+  'scripts/kit/lesson-check.mjs',
+  'scripts/kit/merge-door.mjs',
+  'scripts/kit/own-skills.mjs',
+];
+const throughLoader = (file: string, text: string): Read[] =>
+  readsIn(file, text.replaceAll('dutchGates', 'oldReader').replaceAll('gatesFrom', 'loadConfig'), CLOSED_KEYS);
+
+describe('english-conversion-contract/AC-1: gates.json is read through gatesFrom', () => {
+  const scan = (): Read[] =>
+    namingScripts()
+      .filter((file) => !WITHOUT_LOADER.has(file))
+      .flatMap((file) => throughLoader(file, readFileSync(path.join(ROOT, file), 'utf8')));
+
+  test('english-conversion-contract/AC-1: a read through the old dutchGates or none is reported, one through gatesFrom not', () => {
+    const sources = (value: string) =>
+      throughLoader('sample.mjs', `const gates = ${value};\ngates.ownSkills;`).map((read) => read.source);
+    expect(sources('JSON.parse(text)')).toStrictEqual(['raw']);
+    expect(sources('dutchGates(JSON.parse(text))')).not.toContain('checked');
+    expect(sources('gatesFrom(JSON.parse(text))')).toStrictEqual(['checked']);
+  });
+
+  test('english-conversion-contract/AC-1: no script outside the frozen list reads a key of gates.json without gatesFrom', () => {
+    const raw = scan()
+      .filter((read) => read.source === 'raw')
+      .map(({ file, line, key }) => `${file}:${String(line)} reads "${key}" of gates.json without gatesFrom`);
+    expect(raw).toStrictEqual([]);
+  });
+
+  test('english-conversion-contract/AC-1: the known readers read through gatesFrom', () => {
+    const loaded = new Set(
+      scan()
+        .filter((read) => read.source === 'checked')
+        .map((read) => read.file),
+    );
+    expect(LOADER_READERS.filter((file) => !loaded.has(file))).toStrictEqual([]);
   });
 });

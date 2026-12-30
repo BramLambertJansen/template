@@ -19,7 +19,7 @@ function baseline(mode: Mode): Record<string, string> {
 
 const current = currentTokens();
 
-describe.each<Mode>(['licht', 'donker'])('baseline tokens (%s)', (mode) => {
+describe.each<Mode>(['light', 'dark'])('baseline tokens (%s)', (mode) => {
   test('app-thema/AC-19: every token from the baseline still exists with the same name and resolved value', () => {
     const expected = baseline(mode);
     const actual = Object.fromEntries(Object.keys(expected).map((name) => [name, current[mode][name] ?? '(missing)']));
@@ -43,25 +43,25 @@ describe.each<Mode>(['licht', 'donker'])('baseline tokens (%s)', (mode) => {
 describe('the resolver itself', () => {
   test('app-thema/AC-19: max(var(--density-focus-ring), 2px) with 2px resolves to 2px, equal to the current value', () => {
     const css = ':root { --density-focus-ring: 2px; --focus-ring-width: max(var(--density-focus-ring), 2px); }';
-    expect(resolveTokens(css, 'licht')['--focus-ring-width']).toBe('2px');
+    expect(resolveTokens(css, 'light')['--focus-ring-width']).toBe('2px');
   });
 
   test('dark overrides light, also through a var() chain and on a shared selector', () => {
     const css = ":root, [data-app-theme] { --a: var(--b); --b: red; } [data-theme='dark'] { --b: blue; }";
-    expect(resolveTokens(css, 'licht')['--a']).toBe('red');
-    expect(resolveTokens(css, 'donker')['--a']).toBe('blue');
+    expect(resolveTokens(css, 'light')['--a']).toBe('red');
+    expect(resolveTokens(css, 'dark')['--a']).toBe('blue');
   });
 
   // A :root override of the app (after semantic.css) also wins in dark, as in the browser.
   test('a later :root rule wins over an earlier dark rule (source order, equal specificity)', () => {
     const css = ":root { --bg: black; } [data-theme='dark'] { --bg: navy; } :root { --bg: white; }";
-    expect(resolveTokens(css, 'licht')['--bg']).toBe('white');
-    expect(resolveTokens(css, 'donker')['--bg']).toBe('white');
+    expect(resolveTokens(css, 'light')['--bg']).toBe('white');
+    expect(resolveTokens(css, 'dark')['--bg']).toBe('white');
   });
 
   test('another function or mixed units stay literal', () => {
     const css = ':root { --x: 1rem; --y: max(var(--x), 44px); --z: calc(var(--x) * 2); }';
-    expect(resolveTokens(css, 'licht')).toMatchObject({ '--y': 'max(1rem, 44px)', '--z': 'calc(1rem * 2)' });
+    expect(resolveTokens(css, 'light')).toMatchObject({ '--y': 'max(1rem, 44px)', '--z': 'calc(1rem * 2)' });
   });
 });
 
@@ -105,7 +105,7 @@ function componentTokenProblems(tokens: readonly string[]): string[] {
   return [...unknown, ...tooMany];
 }
 
-const componentTokens = [...declaredTokens(read('src/core/web/styles/components.css'), 'licht').keys()];
+const componentTokens = [...declaredTokens(read('src/core/web/styles/components.css'), 'light').keys()];
 
 describe('app-thema/AC-3: component tokens in components.css', () => {
   test('app-thema/AC-3: every token belongs to a component from the list, at most six per component', () => {

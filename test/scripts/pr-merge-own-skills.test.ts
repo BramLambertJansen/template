@@ -169,7 +169,7 @@ const check = (name: string, sha: string, conclusion = 'success') => ({
 });
 
 // The mode and `maintenance` are set here: an app has no `maintenance`, so there the real file has none.
-const TEMPLATE_GATES = { ...REAL_GATES, merge: 'niet-kritiek', maintenance: { repository: REPO } };
+const TEMPLATE_GATES = { ...REAL_GATES, merge: 'non-critical', maintenance: { repository: REPO } };
 
 function mainGates({ list = LIST, gates = {} }: Scenario): Record<string, unknown> {
   return { ...TEMPLATE_GATES, ...(list === null ? { ownSkills: undefined } : { ownSkills: list }), ...gates };
@@ -334,7 +334,7 @@ describe('land-own-skills/AC-4: every other condition still refuses', () => {
       { comments: [openThread] },
       'review threads open: 1, first https://github.com/x/pull/7#discussion_r1 (root 1): answer with pnpm pr:reply 7 1 <body-file>',
     ],
-    ['mode eigenaar', { gates: { merge: 'eigenaar' } }, 'the mode on main is not "niet-kritiek": the owner lands it'],
+    ['mode owner', { gates: { merge: 'owner' } }, 'the mode on main is not "non-critical": the owner lands it'],
   ])('land-own-skills/AC-4: %s gives only its own reason', (_name, scenario, reason) => {
     expect(run(scenario)).toStrictEqual({ reasons: [reason], notes: [] });
   });
@@ -751,7 +751,7 @@ describe('land-own-skills/AC-14: without a listed file nothing is read and nothi
     ],
     ['a list that is missing on main', { list: null }, today()],
     ['a list that is malformed on main', { list: [DEBUG, DEBUG] }, today()],
-    ['an app without onderhoud', { gates: { maintenance: undefined } }, today()],
+    ['an app without maintenance', { gates: { maintenance: undefined } }, today()],
     ['a skill that only the PR puts on the list', { changes: intake }, today(`${GATES}, ${INTAKE}`)],
   ])('land-own-skills/AC-14: %s', (_name, scenario, reasons) => {
     // The same observer sees the reads for a PR with a listed file.

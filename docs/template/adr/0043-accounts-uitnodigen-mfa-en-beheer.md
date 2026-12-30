@@ -2,12 +2,12 @@
 
 Status: accepted
 
-Revised: 2026-11-26: gewijzigd door [0113](0113-herstelcodes-voor-totp.md) punt 3, 5 (herstelcodes: twee backup-code-paden open)
+Revised: 2026-11-26: changed by [0113](0113-herstelcodes-voor-totp.md) points 3, 5 (recovery codes: two backup-code paths open)
 
-Revised: 2026-11-15 (#715): door ADR 0092 punt 3, 4 en 5, punt 13, 15 en 16: de dev-login valideert tegen het register, en MFA-eis, blokkeren en de telbare beheerder hangen aan de vlag `beheer` in plaats van de naam `admin`
+Revised: 2026-11-15 (#715): by ADR 0092 points 3, 4 and 5, points 13, 15 and 16: the dev login validates against the registry, and the MFA requirement, blocking and the countable admin hang on the flag `beheer` instead of the name `admin`
 
-Revised: 2026-11-03 (#469): gewijzigd door [0075](0075-eenmalige-codes-en-geen-sessietoken-in-json.md) (drie punten
-onder Gevolgen)
+Revised: 2026-11-03 (#469): changed by [0075](0075-eenmalige-codes-en-geen-sessietoken-in-json.md) (three points
+under Consequences)
 Revised: 2026-12-07: translated to English (ADR 0116, phase 4); no change in decision
 
 Revised: 2026-12-25: names `pnpm account:recover` next to `pnpm admin:create`, for an account that must not become admin (spec

@@ -28,14 +28,9 @@ repo="${1:-}"
 shift
 codeql=true
 for option in "$@"; do
-  # --without-codeql is the English synonym and first becomes the Dutch one (spec english-conversion-expand, D2 and D22);
-  # both names count as a repeated flag, which this script already accepts (D23). test/scripts/expand-cli.test.ts keeps
-  # the pair equal to bilingual.mjs.
-  case "$option" in
-    --zonder-codeql|--without-codeql) option=--without-codeql ;;
-  esac
   case "$option" in
     --without-codeql) codeql=false ;;
+    --*) echo "github-ruleset.sh: unknown flag ${option%%=*}" >&2; usage ;;
     *) usage ;;
   esac
 done

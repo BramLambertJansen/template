@@ -29,7 +29,7 @@ describe('the guides and the update route of an app from the starter', () => {
   });
 
   test.each([
-    { file: PLAYBOOK, heading: '## Een template-update binnenhalen' },
+    { file: PLAYBOOK, heading: '## Taking in a template update' },
     { file: TRIAL, heading: '### 4. Real template update' },
   ])('kit-update-apply/AC-35: "$heading" in $file gives the command for an app from the starter', (one) => {
     if (!inTemplate(ROOT)) return;

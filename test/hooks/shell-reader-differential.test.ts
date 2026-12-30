@@ -10,7 +10,6 @@ import { heredocsBoth, parseCommands } from '../../rails/hooks/lib/shell.mjs';
 import { comparisonBase } from '../../scripts/kit/base.mjs';
 import {
   baseFile,
-  formerPath,
   gitIn,
   HINT,
   literalRows,
@@ -25,7 +24,7 @@ import { COMMENT_ROWS } from './shell-comment-rows.ts';
 
 // Spec rolhek-leerpunten/AC-1 and AC-2 (lesson #955): a new reader sees on every input at least what the reader of
 // `origin/main` saw. The test copies `rails/hooks/lib/*.mjs` from `origin/main` to a temporary directory, loads the old
-// `decide`, `parseCommands` and `heredocsBeide` there and lets the comparers from `shell.mjs` (AC-3) compare old and new.
+// `decide`, `parseCommands` and `heredocsBoth` there and lets the comparers from `shell.mjs` (AC-3) compare old and new.
 // If `origin/main` is unreadable, an `expect` fails with `draai git fetch origin` (OV-7), no throw and no skip.
 // AC-13 to AC-17 (lesson #1347): no corpus row and no row of test/starter/guard.test.ts vanishes against the base, and
 // each reader has the gates.json of its own commit. Only a new line in dropped-rows.json, landed by the owner, lets a
@@ -72,23 +71,9 @@ function fn(module: unknown, name: string): unknown {
   return typeof module === 'object' && module !== null ? Reflect.get(module, name) : undefined;
 }
 
-/** An origin/main from before the English names reads these two under their Dutch names (english-conversion-identifiers). */
-const withFormerNames = (ctx: Context): Context => {
-  const former = { netwerkvormen: ctx.networkForms, gevolgd: ctx.followed };
-  return { ...ctx, ...Object.fromEntries(Object.entries(former).filter(([, value]) => value !== undefined)) };
-};
-type Body = ReturnType<HeredocsBoth>[number][number];
-type FormerBody = Omit<Body, 'end'> & { end?: number; eind?: number };
-type FormerHeredocs = (text: string) => [FormerBody[], FormerBody[]];
-const withEnglishEnd = ([one, two]: ReturnType<FormerHeredocs>): ReturnType<HeredocsBoth> => {
-  const bodies = (list: FormerBody[]) =>
-    list.map(({ end, eind, ...body }) => {
-      const last = end ?? eind;
-      if (last === undefined) throw new Error('a heredoc body of origin/main has no end');
-      return { ...body, end: last };
-    });
-  return [bodies(one), bodies(two)];
-};
+/** An origin/main from before the last English names reads the maintenance mode under this name; goes once it is on main. */
+const withFormerName = (ctx: Context): Context =>
+  ctx.maintenance === undefined ? ctx : Object.assign({ onderhoud: ctx.maintenance }, ctx);
 
 interface OldResult {
   readonly readers: Readers | null;
@@ -96,19 +81,13 @@ interface OldResult {
   readonly cause: string;
 }
 
-/** The module of the role gate, also on an origin/main from before the file names became English. */
-const roleGateIn = (files: readonly string[]): string => {
-  const now = `${LIB}/role-gate.mjs`;
-  return files.includes(now) ? now : formerPath(now);
-};
-
 /** Only a failing `git ls-tree` or `git show` means an unreadable `origin/main`. */
-function copyOld(): { map: string; roleGate: string } | null {
+function copyOld(): string | null {
   try {
     const files = git(['ls-tree', '-r', '--name-only', 'origin/main', '--', LIB])
       .split('\n')
       .filter((file) => file.endsWith('.mjs'));
-    if (!files.includes(roleGateIn(files)) || !files.includes(`${LIB}/shell.mjs`)) return null;
+    if (!files.includes(`${LIB}/role-gate.mjs`) || !files.includes(`${LIB}/shell.mjs`)) return null;
     const map = mkdtempSync(path.join(tmpdir(), 'reader-old-'));
     TMP.push(map);
     for (const file of files) {
@@ -116,24 +95,19 @@ function copyOld(): { map: string; roleGate: string } | null {
       mkdirSync(path.dirname(target), { recursive: true });
       writeFileSync(target, git(['show', `origin/main:${file}`]));
     }
-    return { map, roleGate: path.relative(LIB, roleGateIn(files)) };
+    return map;
   } catch {
     return null;
   }
 }
 
 async function loadOld(): Promise<OldResult> {
-  const old = copyOld();
-  if (old === null) return { readers: null, cause: 'run git fetch origin' };
-  const { map, roleGate: entry } = old;
+  const map = copyOld();
+  if (map === null) return { readers: null, cause: 'run git fetch origin' };
   try {
-    const roleGate: unknown = await import(/* @vite-ignore */ pathToFileURL(path.join(map, entry)).href);
+    const roleGate: unknown = await import(/* @vite-ignore */ pathToFileURL(path.join(map, 'role-gate.mjs')).href);
     const shell: unknown = await import(/* @vite-ignore */ pathToFileURL(path.join(map, 'shell.mjs')).href);
-    const [d, p, h] = [
-      fn(roleGate, 'decide'),
-      fn(shell, 'parseCommands'),
-      fn(shell, 'heredocsBoth') ?? fn(shell, 'heredocsBeide'),
-    ];
+    const [d, p, h] = [fn(roleGate, 'decide'), fn(shell, 'parseCommands'), fn(shell, 'heredocsBoth')];
     const c = fn(roleGate, 'loadConfig');
     if (typeof d !== 'function' || typeof p !== 'function' || typeof h !== 'function' || typeof c !== 'function')
       return {
@@ -144,9 +118,9 @@ async function loadOld(): Promise<OldResult> {
     return {
       readers: {
         config: unsafeCast<LoadConfig>(c, 'same signature on origin/main')(git(['show', `origin/main:${GATES}`])),
-        decide: (payload, ctx) => unsafeCast<Decide>(d, 'same signature on origin/main')(payload, withFormerNames(ctx)),
+        decide: (payload, ctx) => unsafeCast<Decide>(d, 'same signature on origin/main')(payload, withFormerName(ctx)),
         parseCommands: unsafeCast<ParseCommands>(p, 'same signature on origin/main'),
-        heredocsBoth: (text) => withEnglishEnd(unsafeCast<FormerHeredocs>(h, 'same signature on origin/main')(text)),
+        heredocsBoth: unsafeCast<HeredocsBoth>(h, 'same signature on origin/main'),
       },
       cause: '',
     };
@@ -210,7 +184,7 @@ const show = (text: string): string => text.replaceAll('\n', '⏎');
 const rowName = (group: string, index: number, text: string): string =>
   `${group}[${String(index)}] ${show(text).slice(0, 90)}`;
 
-/** The fixed ctx from the spec's measurement table (the one of role-gate-pr-merge.test.ts), plus `netwerkvormen`. */
+/** The fixed ctx from the spec's measurement table (the one of role-gate-pr-merge.test.ts), plus `networkForms`. */
 function fixedCtx(cwd = ROOT, isDir = false): Context {
   return {
     root: ROOT,
@@ -237,7 +211,7 @@ function baseCtx(ctx: NonNullable<(typeof BASES)[number]['ctx']>): Context {
     committed: (rel: string) => Object.hasOwn(files, rel),
     isDir: () => false,
     branch: 'feat/x',
-    ...(ctx.onderhoud ? { onderhoud: true } : {}),
+    ...(ctx.maintenance ? { maintenance: true } : {}),
     ...(ctx.networkForms === undefined ? {} : { networkForms: [...ctx.networkForms] }),
   };
 }
@@ -260,7 +234,7 @@ function beforehandCtx(row: Row): Context {
             new Set(paths.filter((filePath) => followed.includes(filePath.replace(/^\/repo\//, '')))),
         }),
     branch: row.branch ?? 'feat/x',
-    ...(row.onderhoud === true ? { onderhoud: true } : {}),
+    ...(row.maintenance === true ? { maintenance: true } : {}),
   };
 }
 

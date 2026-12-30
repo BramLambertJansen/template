@@ -35,17 +35,17 @@ const TEST = 'test/x.test.ts';
 const spec = (ac1: string) =>
   [
     '---',
-    'status: goedgekeurd',
+    'status: approved',
     'namespace: xn',
     '---',
     '',
     '# X',
     '',
-    '## Hergebruik en UX',
+    '## Reuse and UX',
     '',
     'No new UI.',
     '',
-    '## Acceptatiecriteria',
+    '## Acceptance criteria',
     '',
     `- **xn/AC-1** — ${ac1}`,
     '',
@@ -75,16 +75,16 @@ const keys = (list: readonly { key: string }[]) => list.map((violation) => viola
 
 describe('check-docs rule 20 against the merge-base (lesson #940)', () => {
   test('changed test for a built AC with unchanged AC text: red in docsShrink, not in the baseline', async () => {
-    const dir = repo({ [TEST]: testText('// GEWIJZIGD (xn/AC-1): also update.') });
-    expect(keys(await docsShrink(dir))).toContain('docs:ac-tekst:x:AC-1');
-    expect(keys(await docsViolations(dir))).not.toContain('docs:ac-tekst:x:AC-1');
+    const dir = repo({ [TEST]: testText('// CHANGED (xn/AC-1): also update.') });
+    expect(keys(await docsShrink(dir))).toContain('docs:ac-text:x:AC-1');
+    expect(keys(await docsViolations(dir))).not.toContain('docs:ac-text:x:AC-1');
   });
 
   test('the same change with an updated AC text: green', async () => {
     const dir = repo({
       [SPEC]: spec('Create and update.'),
-      [TEST]: testText('// GEWIJZIGD (xn/AC-1): also update.'),
+      [TEST]: testText('// CHANGED (xn/AC-1): also update.'),
     });
-    expect(keys(await docsShrink(dir)).filter((key) => key.startsWith('docs:ac-tekst:'))).toEqual([]);
+    expect(keys(await docsShrink(dir)).filter((key) => key.startsWith('docs:ac-text:'))).toEqual([]);
   });
 });

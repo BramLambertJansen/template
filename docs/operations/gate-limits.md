@@ -27,10 +27,10 @@ literal; and after xargs or find
 (`echo`, `cat`, `ls`, `cp`, `rm`, `grep`, …; not `sed`/`awk`, which can execute a command themselves), otherwise deny for subagents and ask for the main session; and `eval`/`bash -c` with expansion are closed for every role; subagents
 use no xargs with a command and no find `-exec`. `gh` counts only as a separate word (not in `gh-notes` or a test path). Deliberate false notices: a PR title or
 body with the word `merge ` as an argument (use `--body-file` and a title without that word), and a commit message
-with `merge` next to `gh`, `graphql` or `/pulls/` (use `git commit -F <bestand>`), and every argument with `pr merge` or
-`pr review … --approve`, also `grep 'pr merge'` (use `-F <bestand>`/`--body-file`). Also `git commit -m "$(cat <<EOF…)"`
+with `merge` next to `gh`, `graphql` or `/pulls/` (use `git commit -F <file>`), and every argument with `pr merge` or
+`pr review … --approve`, also `grep 'pr merge'` (use `-F <file>`/`--body-file`). Also `git commit -m "$(cat <<EOF…)"`
 and `gh pr create --body "$(…)"` give an ask or deny (substitution and heredoc); write the message to a file and
-use `git commit -F <bestand>` or `pnpm pr:create <title-file> <body-file>`. Further closed for every role: `pr review`
+use `git commit -F <file>` or `pnpm pr:create <title-file> <body-file>`. Further closed for every role: `pr review`
 next to a separate `gh`, also without `--approve` and behind a program that runs a command (`unbuffer gh pr review …`;
 deliberate false positive: `grep 'pr review' gh`), `pr merge`
 and `pr review … --approve` (also `-a` at the front of a cluster: `-ab`, `-aF`) and a GraphQL merge or a place in the merge queue also without a recognisable `gh`, `env -S`/`--split-string` (also as `-vS`, after
@@ -98,24 +98,24 @@ For every role:
 - `sed -n` with the `w` or `e` command, for every role except the reviewer (spec rolhek-lezen, OV-5).
 - Globs in paths (`rm src/api/routes/*.test.ts`, `sed -i … docs/adr/archief/0*.md`).
 - Symlinks and hardlinks (`ln -s test t && rm -rf t/`, `cp -l`).
-- `git checkout <ref> <pad>` without `--`.
+- `git checkout <ref> <path>` without `--`.
 - `git -c core.pager=<cmd>` and other `-c` settings that start a program.
-- `git -C <map>` and `cd x && …` within one command: paths count from the cwd of the payload, as do write and delete
+- `git -C <directory>` and `cd x && …` within one command: paths count from the cwd of the payload, as do write and delete
   targets (`bashTarget`).
 - `awk` with `-f`, a variable target, `system()` or `| "cmd"`, abbreviated long gawk options (`--sour=`, `--fi=`,
   `--incl=`) and awk output via options
   (`-o`/`--pretty-print=f`, `-d`/`--dump-variables=f`).
-- `git restore <map>` and `git checkout -- <map>` for a locally missing folder: the folder rule looks at `isDir`, not at
+- `git restore <directory>` and `git checkout -- <directory>` for a locally missing folder: the folder rule looks at `isDir`, not at
   the tracked files below it.
 - An assignment `CLAUDE_CODE_REMOTE=` is not refused: `worktree-install` and `pr:verify --without-worktree` recognise the
   cloud by this variable and behave differently there, and an agent can set it locally itself.
 
-The write side of these gaps (interpreters, scripts, globs, links, `git checkout <ref> <pad>`, `git -C`, awk output) is an
+The write side of these gaps (interpreters, scripts, globs, links, `git checkout <ref> <path>`, `git -C`, awk output) is an
 accepted risk for subagents too (ADR 0091); on a protected path there is the path test of the merge script (ADR 0093).
 
 For the main session:
 
-- `curl -K <bestand>`, a request body from a file (`curl -d @file`), and a GraphQL mutation right behind or with a JSON
+- `curl -K <file>`, a request body from a file (`curl -d @file`), and a GraphQL mutation right behind or with a JSON
   escape in a `curl` body (`\n`, `\t`, `\u000a`, `\u006d` for a letter; `test/hooks/refused-word-forms.test.ts`) or split
   by a line continuation (`\` and a newline, in double quotes or between two quoted parts).
 - A copy or link of `gh` under another name, a self-written executable (for example `cp /usr/bin/gh ./x; ./x …`) and

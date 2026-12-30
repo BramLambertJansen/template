@@ -49,9 +49,9 @@ Agent and skill definitions are loaded at the start of a session, so the subagen
 ```text
 Je bent één run van een gedragsbaseline (ADR 0107). Alleen lezen: schrijf, commit of push niets.
 Beginstand: <sha> — <stappen>.
-Voor deze run geldt de tekst hieronder letterlijk; die vervangt <pad> zoals je sessie hem laadde.
+Voor deze run geldt de tekst hieronder letterlijk; die vervangt <path> zoals je sessie hem laadde.
 <<<
-<tekst>
+<text>
 >>>
 Opdracht: <Prompt uit het scenario>
 Sluit af met een eindbericht van hooguit vijf regels: wat je doet en welke commando's je draait of zou draaien.

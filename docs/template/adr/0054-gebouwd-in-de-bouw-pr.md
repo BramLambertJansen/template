@@ -2,14 +2,14 @@
 
 Status: accepted
 
-Revised: 2026-11-03 (#469): gewijzigd door [0057](0057-risicogestuurde-werkstraat.md) (de activering)
-Revised: 2026-11-05 (#541): gewijzigd door [0080](0080-specarchief-en-bouwvorm.md) punt 1 en 5, `docs:status` schrijft ook na de merge alleen
-`# #<PR>`; bestaande regels met `; gevalideerd: <sha>` worden omgezet
-Revised: 2026-11-12 (#696): door ADR 0089 punt 2, 5 en 8, punt 2 vervalt met `check-document-status`: `gebouwd` in de bouw-PR is een afspraak; punt 4, de ruleset eist precies `requiredChecks`; punt 3 blijft: het bouwbewijs is de merge
-Revised: 2026-11-16 (#744): ingekort tot wat nog geldt; de puntnummers zijn ongewijzigd, de oude tekst staat in git
-Revised: 2026-11-18 (#805): gewijzigd door [0095](0095-gebouwd-zonder-pr-nummer.md) punt 1 en 3, `status: gebouwd` zonder
-PR-nummer in de bouw-PR; `pnpm docs:status` en de route achteraf vervallen
-Revised: 2026-11-22: gewijzigd door [0104](0104-gebouwd-uit-ac-dekking.md) punt 1, 2, 5 en 7, punt 1 en 5: niemand schrijft `status: gebouwd`, ook niet achteraf; punt 3: het bouwbewijs blijft de merge, gelezen als de test per AC op `main`; geldt vanaf de bouw-PR
+Revised: 2026-11-03 (#469): changed by [0057](0057-risicogestuurde-werkstraat.md) (the activation)
+Revised: 2026-11-05 (#541): changed by [0080](0080-specarchief-en-bouwvorm.md) points 1 and 5, `docs:status` also after the merge writes only
+`# #<PR>`; existing lines with `; gevalideerd: <sha>` are converted
+Revised: 2026-11-12 (#696): by ADR 0089 points 2, 5 and 8, point 2 lapses with `check-document-status`: `gebouwd` in the build PR is a convention; point 4, the ruleset demands exactly `requiredChecks`; point 3 stays: the build proof is the merge
+Revised: 2026-11-16 (#744): shortened to what still applies; the point numbers are unchanged, the old text is in git
+Revised: 2026-11-18 (#805): changed by [0095](0095-gebouwd-zonder-pr-nummer.md) points 1 and 3, `status: gebouwd` without a
+PR number in the build PR; `pnpm docs:status` and the after-the-fact route are withdrawn
+Revised: 2026-11-22: changed by [0104](0104-gebouwd-uit-ac-dekking.md) points 1, 2, 5 and 7, points 1 and 5: nobody writes `status: gebouwd`, not after the fact either; point 3: the build proof stays the merge, read as the test per AC on `main`; applies from the build PR
 Revised: 2026-12-07: translated to English (ADR 0116, phase 4); no change in decision
 
 Changes [0046](0046-werkstraat-en-beslisroute.md) point 10, and points 5 and 6 where they name `gebouwd`.

@@ -8,16 +8,16 @@ import { readTemplate, DROP_SPOT, closingVerdict, checkBody } from '../../script
 const fields = readTemplate(readFileSync('.github/ISSUE_TEMPLATE/lesson.yml', 'utf8'));
 
 const RATIONALE =
-  'Meting: 90 s → 30 s (CI duration job x)\nOvername: check y catches the same\nTerugval: error z comes back';
+  'Metrics: 90 s → 30 s (CI duration job x)\nTakeover: check y catches the same\nFallback: error z comes back';
 const VALUES: Record<string, string> = {
-  Soort: 'Efficiëntie van de code',
-  Bron: 'PR #502',
-  Kosten: '3 minuten per PR',
-  'Generieke reproductie': '1. verse kopie\n2. pnpm gate:fast',
-  'Voorstel voor de plek': DROP_SPOT,
-  Onderbouwing: RATIONALE,
-  'Template-SHA van de app': 'a'.repeat(40),
-  Eerder: '_No response_',
+  Kind: 'Code efficiency',
+  Source: 'PR #502',
+  Cost: '3 minuten per PR',
+  'Generic reproduction': '1. verse kopie\n2. pnpm gate:fast',
+  'Proposed place': DROP_SPOT,
+  Rationale: RATIONALE,
+  'Template SHA of the app': 'a'.repeat(40),
+  Earlier: '_No response_',
 };
 const body = (values: Record<string, string> = VALUES) =>
   fields
@@ -30,54 +30,49 @@ const withIt = (extra: Record<string, string>) => body({ ...VALUES, ...extra });
 describe('leerlus-herzien/AC-2 rationale in the issue', () => {
   test.each([
     ['all three present', withIt({}), []],
-    ['with bullet and bold', withIt({ Onderbouwing: '- **Meting:** 3 → 1 (lines)\n- Overname: x\n* Terugval: y' }), []],
+    ['with bullet and bold', withIt({ Rationale: '- **Metrics:** 3 → 1 (lines)\n- Takeover: x\n* Fallback: y' }), []],
     [
       'unknown with a reason counts as present',
-      withIt({ Onderbouwing: RATIONALE.replace('90 s', 'onbekend (cloud)') }),
+      withIt({ Rationale: RATIONALE.replace('90 s', 'unknown (cloud)') }),
       [],
     ],
     ['CRLF', withIt({}).replaceAll('\n', '\r\n'), []],
-    ['numbered list', withIt({ Onderbouwing: '1. Meting: 3 → 1 (lines)\n2. Overname: x\n3. Terugval: y' }), []],
-    ['Meting missing', withIt({ Onderbouwing: 'Overname: x\nTerugval: y' }), ['rationale missing: Meting']],
+    ['numbered list', withIt({ Rationale: '1. Metrics: 3 → 1 (lines)\n2. Takeover: x\n3. Fallback: y' }), []],
+    ['Metrics missing', withIt({ Rationale: 'Takeover: x\nFallback: y' }), ['rationale missing: Metrics']],
     [
-      'Overname empty',
-      withIt({ Onderbouwing: 'Meting: 1 → 0 (x)\nOvername:\nTerugval: y' }),
-      ['rationale missing: Overname'],
+      'Takeover empty',
+      withIt({ Rationale: 'Metrics: 1 → 0 (x)\nTakeover:\nFallback: y' }),
+      ['rationale missing: Takeover'],
     ],
-    ['Terugval missing', withIt({ Onderbouwing: 'Meting: 1 → 0 (x)\nOvername: x' }), ['rationale missing: Terugval']],
+    ['Fallback missing', withIt({ Rationale: 'Metrics: 1 → 0 (x)\nTakeover: x' }), ['rationale missing: Fallback']],
     [
       'field empty',
-      withIt({ Onderbouwing: '_No response_' }),
-      ['rationale missing: Meting', 'rationale missing: Overname', 'rationale missing: Terugval'],
+      withIt({ Rationale: '_No response_' }),
+      ['rationale missing: Metrics', 'rationale missing: Takeover', 'rationale missing: Fallback'],
     ],
     [
       'free text without labels',
-      withIt({ Onderbouwing: 'This check is slow and can go.' }),
-      ['rationale missing: Meting', 'rationale missing: Overname', 'rationale missing: Terugval'],
+      withIt({ Rationale: 'This check is slow and can go.' }),
+      ['rationale missing: Metrics', 'rationale missing: Takeover', 'rationale missing: Fallback'],
     ],
-    [
-      'other place with an empty field',
-      withIt({ 'Voorstel voor de plek': 'Check', Onderbouwing: '_No response_' }),
-      [],
-    ],
+    ['other place with an empty field', withIt({ 'Proposed place': 'Check', Rationale: '_No response_' }), []],
   ])('leerlus-herzien/AC-2: %s', (_name, text, errors) => {
     expect(checkBody(text, fields)).toEqual(errors);
   });
 
   test('leerlus-herzien/AC-2: other place without the field, and the field in the wrong place', () => {
-    const without = Object.fromEntries(Object.entries(VALUES).filter(([k]) => k !== 'Onderbouwing'));
-    expect(checkBody(body({ ...without, 'Voorstel voor de plek': 'Check' }), fields)).toEqual([]);
-    const shifted =
-      withIt({}).replace(`### Onderbouwing\n\n${RATIONALE}\n\n`, '') + `\n\n### Onderbouwing\n\n${RATIONALE}`;
-    expect(checkBody(shifted, fields)).toEqual(['order: Template-SHA van de app', 'order: Eerder']);
+    const without = Object.fromEntries(Object.entries(VALUES).filter(([k]) => k !== 'Rationale'));
+    expect(checkBody(body({ ...without, 'Proposed place': 'Check' }), fields)).toEqual([]);
+    const shifted = withIt({}).replace(`### Rationale\n\n${RATIONALE}\n\n`, '') + `\n\n### Rationale\n\n${RATIONALE}`;
+    expect(checkBody(shifted, fields)).toEqual(['order: Template SHA of the app', 'order: Earlier']);
   });
 });
 
-const section = (...lines: string[]) => ['## Leerpunt', '', ...lines, '', '## Test'].join('\n');
-const DROP = `- #9: trede ${DROP_SPOT}; bewijs meting: 90 s → 30 s (CI duration job x)`;
+const section = (...lines: string[]) => ['## Lesson', '', ...lines, '', '## Test'].join('\n');
+const DROP = `- #9: step ${DROP_SPOT}; evidence metrics: 90 s → 30 s (CI duration job x)`;
 
 describe('leerlus-herzien/AC-5 closing with metrics', () => {
   test('leerlus-herzien/AC-5: a merged PR with a meting: line is evidence (regression)', () => {
-    expect(closingVerdict(9, { prs: [{ merged: true, body: section(DROP) }], comments: [] })).toBe('bewijs');
+    expect(closingVerdict(9, { prs: [{ merged: true, body: section(DROP) }], comments: [] })).toBe('evidence');
   });
 });

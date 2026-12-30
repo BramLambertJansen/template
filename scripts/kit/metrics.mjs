@@ -1,18 +1,18 @@
-// Overview of the metrics hook (ADR 0046 point 36): `pnpm metrics [--json] [--session <id>] [--branch <naam>] [--trend] [--help]`.
+// Overview of the metrics hook (ADR 0046 point 36): `pnpm metrics [--json] [--session <id>] [--branch <name>] [--trend] [--help]`.
 // `--trend` (ADR 0065 point 4): the quality trend over twenty merged PRs, see scripts/kit/metrics-trend.mjs.
-// Reads `<opslagmap>/*.jsonl` (rails/hooks/lib/metrics.mjs: METING_DIR/METRICS_DIR or `<git common dir>/agent-meting`) and
+// Reads `<storage dir>/*.jsonl` (rails/hooks/lib/metrics.mjs: METRICS_DIR or `<git common dir>/agent-meting`) and
 // counts per session and per branch: prompts (permission requests; that is also their name in the text output) per path
 // or command prefix and per mode (`m`, missing → unknown), refusals, turns, owner messages after the
-// task (an upper bound), pushes (successful `git push`) and CI rounds via `gh api` REST (METING_GH/METRICS_GH, METING_GH_TIMEOUT_MS/METRICS_GH_TIMEOUT_MS):
+// task (an upper bound), pushes (successful `git push`) and CI rounds via `gh api` REST (METRICS_GH, METRICS_GH_TIMEOUT_MS):
 // at most 200 runs, with `createdAt` from the first `t` of the session on that branch to the last `t` + 60 minutes, one round per
-// head SHA (a run without one counts as its own round); an error, timeout or invalid output gives "onbekend". It skips
+// head SHA (a run without one counts as its own round); an error, timeout or invalid output gives "unknown". It skips
 // broken lines and the file of events without a session id (metrics-files.mjs). Keys are free text: everything in Maps and
 // objects without a prototype.
 // Tested in test/rails/metrics-overview.test.ts.
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
-import { canonical, conceptOf, dutchFlags, envValue } from '../../rails/hooks/lib/bilingual.mjs';
+import { knownFlags } from './flags.mjs';
 import { storageDir } from '../../rails/hooks/lib/metrics.mjs';
 import { runsArgs } from './ci-runs.mjs';
 import { sessionFiles } from './metrics-files.mjs';
@@ -28,7 +28,7 @@ import { prsFromGh, trend, trendText } from './metrics-trend.mjs';
  *   refusalsPerKey: Map<string, number>, refusalsPerRole: Map<string, number>, subagentsPerRole: Map<string, Runs>,
  *   turns: number, ownerMessages: number, pushes: number }} Telling
  */
-/** @typedef {number | 'onbekend'} Ci */
+/** @typedef {number | 'unknown'} Ci */
 /** @typedef {{ from: number, until: number } | null} Window */
 /** @typedef {(branch: string, window: Window) => Ci} CiFor */
 /** @typedef {{ t: number | undefined, sha: string | undefined, conclusion?: unknown, runAttempt?: unknown }} CiRun */
@@ -37,28 +37,28 @@ const HOUR = 60 * 60 * 1000;
 /** A subagent call: only the tool Agent or Task, not a command or path called `agent`. @param {Line} r */
 const subagent = (r) => r.tool === 'Agent' || r.tool === 'Task';
 
-const HELP = `Usage: pnpm metrics [--json] [--session <id>] [--branch <naam>] [--pr-table] [--trend] [--help]
+const HELP = `Usage: pnpm metrics [--json] [--session <id>] [--branch <name>] [--pr-table] [--trend] [--help]
 
   --json           The same counts as JSON.
   --session <id>    Only this session.
-  --branch <naam>  Only this branch within each session.
+  --branch <name>  Only this branch within each session.
   --pr-table       Key figures of one branch (--branch) as a markdown table for the PR description: reading path (see pnpm reading-path),
                    lead time, review rounds, CI red, refusals (upper bound), refusals per role and subagents per role.
-  --trend          Quality trend over the last twenty merged PRs (one gh api …/pulls?state=closed, REST): "let op:
-                   <maat> rose" when CI red or review rounds (local measurement data; without data unknown) are higher
+  --trend          Quality trend over the last twenty merged PRs (one gh api …/pulls?state=closed, REST): "note:
+                   <measure> rose" when CI red or review rounds (local measurement data; without data unknown) are higher
                    on average over the last ten than over the ten before. Fewer than twenty: too little data.
   --help           This explanation, without reading measurement files or calling gh.
 
 Count definitions (only received and stored Claude Code events):
-  prompts (in text: permissievragen, permission requests): PermissionRequest events, no UserPromptSubmit or owner messages.
-  permissievragen per modus: only permission requests, by their permission_mode; missing = unknown.
+  prompts (in text: permission prompts): PermissionRequest events, no UserPromptSubmit or owner messages.
+  permission prompts per mode: only permission requests, by their permission_mode; missing = unknown.
   An empty mode distribution is no evidence of a permission mode, not even at prompts 0.
   In auto mode a classifier decision is no evidence of a click by the owner.
-  eigenaarberichten (owner messages): UserPromptSubmit after the first message of the session (the task).
-  weigeringen (refusals): PermissionDenied or PreToolUse with an ID without PostToolUse/PostToolUseFailure.
+  owner messages: UserPromptSubmit after the first message of the session (the task).
+  refusals: PermissionDenied or PreToolUse with an ID without PostToolUse/PostToolUseFailure.
   PreToolUse and PermissionDenied with the same ID count once together.
   A PreToolUse of a subagent (key 'agent <type>') does not count as a refusal: it runs until it is done.
-  reviewrondes (--pr-table, review rounds): PreToolUse calls of 'agent reviewer', deduplicated on ID. CI red: gh runs with conclusion failure.
+  review rounds (--pr-table): PreToolUse calls of 'agent reviewer', deduplicated on ID. CI red: gh runs with conclusion failure.
   This is an upper bound: running, aborted or incompletely registered calls count too.
   During pnpm metrics the measuring call itself can count; after completion the counter can drop.
   Compare the same session/branch at the same completed measuring moment; keep the time and the snapshot.
@@ -68,15 +68,15 @@ Count definitions (only received and stored Claude Code events):
   they count nowhere in this overview.
   Signals lines (one per reviewer stop, spec signal-answers) are skipped too.
   The hook is fail-open: missing registrations prove no zero; other runtimes do not deliver events by themselves.
-  weigeringen per rol: the same refusals, by the role (a) of the refused event; without a role: onbekend.
-  subagents per rol: PostToolUse and PostToolUseFailure of Agent (or Task), by subagent type; tool calls from totalToolUseCount of the tool_response; if that is missing (a run in the background, an error), then without a count, no zero.
-  beurten (turns): Stop events (an upper bound).
+  refusals per role: the same refusals, by the role (a) of the refused event; without a role: unknown.
+  subagents per role: PostToolUse and PostToolUseFailure of Agent (or Task), by subagent type; tool calls from totalToolUseCount of the tool_response; if that is missing (a run in the background, an error), then without a count, no zero.
+  turns: Stop events (an upper bound).
   pushes: PostToolUse for git push; a trial push does not count.
-  ci-rondes: the CI runs per branch (gh api REST, at most 200), one round per head SHA, from the first event time to the last event time + 60 minutes.
+  CI rounds: the CI runs per branch (gh api REST, at most 200), one round per head SHA, from the first event time to the last event time + 60 minutes.
   A gh error, timeout or missing time window gives unknown, no zero.
 
-Storage: METING_DIR (METRICS_DIR) or <git common dir>/agent-meting/ (shared by worktrees, outside git tracking).
-More explanation: docs/operations/agent-walkthrough.md, "Metingen lezen".
+Storage: METRICS_DIR or <git common dir>/agent-meting/ (shared by worktrees, outside git tracking).
+More explanation: docs/operations/agent-walkthrough.md, "Reading measurements".
 `;
 
 /** @param {unknown} value @param {string} fallback */
@@ -89,9 +89,6 @@ function time(value) {
   const ms = typeof value === 'string' ? Date.parse(value) : Number.NaN;
   return Number.isNaN(ms) ? undefined : ms;
 }
-
-/** The actor of a record, `main-session` read as `hoofdsessie` (D2, AC-25). @param {string} a */
-const actor = (a) => canonical('actorValue', a) ?? a;
 
 /** @param {string} line @param {string} session */
 function parse(line, session) {
@@ -113,11 +110,11 @@ function parse(line, session) {
     return {
       e,
       s: text(r.get('s'), session),
-      b: text(r.get('b'), 'onbekend'),
-      a: actor(text(r.get('a'), 'onbekend')),
+      b: text(r.get('b'), 'unknown'),
+      a: text(r.get('a'), 'unknown'),
       k: text(r.get('k'), ''),
       tool: text(r.get('tool'), ''),
-      m: typeof m === 'string' && /^[a-zA-Z]+$/.test(m) ? m : 'onbekend',
+      m: typeof m === 'string' && /^[a-zA-Z]+$/.test(m) ? m : 'unknown',
       id: typeof id === 'string' ? id : undefined,
       t: time(r.get('t')),
       tc: typeof tc === 'number' && Number.isInteger(tc) && tc >= 0 ? tc : undefined,
@@ -202,7 +199,7 @@ function refusals(lines) {
  */
 function telRun(counter, r) {
   if ((r.e !== 'PostToolUse' && r.e !== 'PostToolUseFailure') || !subagent(r) || !/^agent( |$)/.test(r.k)) return;
-  const role = r.k === 'agent' ? 'onbekend' : r.k.slice('agent '.length);
+  const role = r.k === 'agent' ? 'unknown' : r.k.slice('agent '.length);
   const old = counter.get(role) ?? { runs: 0, toolcalls: 0, withoutCount: 0 };
   counter.set(role, {
     runs: old.runs + 1,
@@ -263,11 +260,11 @@ function sessionCount(all, filterBranch, ciFor) {
   return { ...total, ciRounds: sum([...branches.values()].map((t) => t.ciRounds)), branches };
 }
 
-/** The sum, or "onbekend" as soon as one branch is unknown. @param {readonly Ci[]} values @returns {Ci} */
+/** The sum, or "unknown" as soon as one branch is unknown. @param {readonly Ci[]} values @returns {Ci} */
 function sum(values) {
   let total = 0;
   for (const value of values) {
-    if (value === 'onbekend') return 'onbekend';
+    if (value === 'unknown') return 'unknown';
     total += value;
   }
   return total;
@@ -297,7 +294,7 @@ function runPages({ gh, timeout }, branch) {
  * @returns {CiRun[] | null}
  */
 function runs(options, branch) {
-  if (branch === 'onbekend' || branch === 'detached' || branch.startsWith('-')) return null;
+  if (branch === 'unknown' || branch === 'detached' || branch.startsWith('-')) return null;
   try {
     const list = runPages(options, branch);
     if (list === null) return null;
@@ -316,30 +313,10 @@ function runs(options, branch) {
   }
 }
 
-/**
- * The value under the Dutch or English name (AC-44); `main` has refused a clash already, so an error reads as unset.
- * @param {string} dutch @param {Record<string, string | undefined>} env
- */
-function metricsEnv(dutch, env) {
-  const read = envValue('metricsEnv', dutch, env);
-  return 'error' in read ? undefined : read.value;
-}
-
-/**
- * The D23 errors of the metrics environment names (AC-44), one per pair set under both names.
- * @param {Record<string, string | undefined>} env @returns {string[]}
- */
-export function envErrors(env) {
-  return conceptOf('metricsEnv').pairs.flatMap(([dutch]) => {
-    const read = envValue('metricsEnv', dutch, env);
-    return 'error' in read ? [read.error] : [];
-  });
-}
-
 /** @param {Record<string, string | undefined>} env */
 function ghOptions(env) {
-  const ms = Number(metricsEnv('METING_GH_TIMEOUT_MS', env));
-  const gh = metricsEnv('METING_GH', env);
+  const ms = Number(env['METRICS_GH_TIMEOUT_MS'] || undefined);
+  const gh = env['METRICS_GH'] || undefined;
   return {
     gh: gh === undefined ? 'gh' : gh,
     timeout: Number.isFinite(ms) && ms > 0 ? ms : 10_000,
@@ -371,7 +348,7 @@ export function ghCi(env) {
   const runsOf = ghRuns(env);
   return (branch, period) => {
     const list = runsOf(branch);
-    return list === null || period === null ? 'onbekend' : countCiRounds(list, [period]);
+    return list === null || period === null ? 'unknown' : countCiRounds(list, [period]);
   };
 }
 
@@ -404,7 +381,7 @@ function object(map, convert) {
 }
 
 /** @param {Telling & { ciRounds: Ci }} t */
-function tellingJson(t) {
+function countJson(t) {
   return {
     ...t,
     promptsPerKey: object(t.promptsPerKey),
@@ -417,7 +394,7 @@ function tellingJson(t) {
 
 /** @param {ReturnType<typeof overview>} sessions */
 export function asJson(sessions) {
-  const out = object(sessions, (s) => ({ ...tellingJson(s), branches: object(s.branches, tellingJson) }));
+  const out = object(sessions, (s) => ({ ...countJson(s), branches: object(s.branches, countJson) }));
   return `${JSON.stringify({ sessions: out }, null, 2)}\n`;
 }
 
@@ -432,12 +409,12 @@ function sorted(counter, count) {
   return [...counter].sort(([ka, a], [kb, b]) => count(b) - count(a) || (ka < kb ? -1 : ka > kb ? 1 : 0));
 }
 
-/** `<rol> <n>` per role. @param {Map<string, number>} counter */
+/** `<role> <n>` per role. @param {Map<string, number>} counter */
 function roleParts(counter) {
   return sorted(counter, (n) => n).map(([role, n]) => `${role} ${String(n)}`);
 }
 
-/** `<rol> <runs> runs, <toolcalls> toolcalls`, with `(<n> without a count)` when `withWithout`. @param {Map<string, Runs>} counter @param {boolean} withWithout */
+/** `<role> <runs> runs, <toolcalls> toolcalls`, with `(<n> without a count)` when `withWithout`. @param {Map<string, Runs>} counter @param {boolean} withWithout */
 function runParts(counter, withWithout) {
   return sorted(counter, (w) => w.runs).map(([role, w]) => {
     const without = withWithout && w.withoutCount > 0 ? ` (${String(w.withoutCount)} without a count)` : '';
@@ -448,35 +425,35 @@ function runParts(counter, withWithout) {
 /** The lines per role under the refusals, only when there is something to count. @param {Telling} t @param {string} indent */
 function roleLines(t, indent) {
   const out = [];
-  if (t.refusalsPerRole.size > 0) out.push(`${indent}weigeringen per rol: ${roleParts(t.refusalsPerRole).join(', ')}`);
+  if (t.refusalsPerRole.size > 0) out.push(`${indent}refusals per role: ${roleParts(t.refusalsPerRole).join(', ')}`);
   if (t.subagentsPerRole.size > 0) out.push(`${indent}subagents: ${runParts(t.subagentsPerRole, true).join('; ')}`);
   return out;
 }
 
 /** @param {Telling & { ciRounds: Ci }} t */
 function lineText(t) {
-  const ci = `pushes ${String(t.pushes)} · ci-rondes ${String(t.ciRounds)}`;
-  return `beurten ${String(t.turns)} · eigenaarberichten ${String(t.ownerMessages)} · ${ci}`;
+  const ci = `pushes ${String(t.pushes)} · CI rounds ${String(t.ciRounds)}`;
+  return `turns ${String(t.turns)} · owner messages ${String(t.ownerMessages)} · ${ci}`;
 }
 
 /** @param {string} name @param {Telling & { ciRounds: Ci }} b */
 function branchText(name, b) {
   return [
-    `  branch ${name}: permissievragen ${String(b.prompts)}${perKey(b.promptsPerKey)}`,
-    `    permissievragen per modus${perKey(b.promptsPerMode)}`,
-    `    weigeringen ${String(b.refusals)}${perKey(b.refusalsPerKey)} · ${lineText(b)}`,
+    `  branch ${name}: permission prompts ${String(b.prompts)}${perKey(b.promptsPerKey)}`,
+    `    permission prompts per mode${perKey(b.promptsPerMode)}`,
+    `    refusals ${String(b.refusals)}${perKey(b.refusalsPerKey)} · ${lineText(b)}`,
     ...roleLines(b, '    '),
   ];
 }
 
 /** @param {ReturnType<typeof overview>} sessions @param {string | null} dir */
 export function asText(sessions, dir) {
-  if (sessions.size === 0) return `No measurements in ${dir ?? '(no git repo and no METING_DIR or METRICS_DIR)'}.\n`;
+  if (sessions.size === 0) return `No measurements in ${dir ?? '(no git repo and no METRICS_DIR)'}.\n`;
   const lines = [];
   for (const [session, t] of sessions) {
-    lines.push(`sessie ${session}`, `  permissievragen ${String(t.prompts)}${perKey(t.promptsPerKey)}`);
-    lines.push(`  permissievragen per modus${perKey(t.promptsPerMode)}`);
-    lines.push(`  weigeringen ${String(t.refusals)}${perKey(t.refusalsPerKey)}`, ...roleLines(t, '  '));
+    lines.push(`session ${session}`, `  permission prompts ${String(t.prompts)}${perKey(t.promptsPerKey)}`);
+    lines.push(`  permission prompts per mode${perKey(t.promptsPerMode)}`);
+    lines.push(`  refusals ${String(t.refusals)}${perKey(t.refusalsPerKey)}`, ...roleLines(t, '  '));
     lines.push(`  ${lineText(t)}`);
     for (const [name, b] of t.branches) lines.push(...branchText(name, b));
   }
@@ -499,9 +476,9 @@ function reviewIds(lines) {
 }
 
 /**
- * Review rounds per branch from the local metrics data; a branch without events is "onbekend", never 0.
+ * Review rounds per branch from the local metrics data; a branch without events is "unknown", never 0.
  * @param {string | null} dir
- * @returns {(branch: string) => number | 'onbekend'}
+ * @returns {(branch: string) => number | 'unknown'}
  */
 function reviewRoundsPerBranch(dir) {
   /** @type {Map<string, Line[]>} */
@@ -509,7 +486,7 @@ function reviewRoundsPerBranch(dir) {
   for (const r of [...read(dir).values()].flat()) add(perBranch, r.b, r);
   return (branch) => {
     const lines = perBranch.get(branch);
-    return lines === undefined ? 'onbekend' : reviewIds(lines).size;
+    return lines === undefined ? 'unknown' : reviewIds(lines).size;
   };
 }
 
@@ -545,14 +522,14 @@ export function prTable(dir, branch, env) {
   const times = range(lines.map((r) => r.t));
   const list = runs(ghOptions(env), branch);
   const reviews = reviewIds(lines);
-  const sessions = [...overview(dir, { branch }, () => 'onbekend').values()];
-  /** @type {number | 'onbekend'} */
-  const leadTime = times === null ? 'onbekend' : Math.round((times.max - times.min) / 1000);
+  const sessions = [...overview(dir, { branch }, () => 'unknown').values()];
+  /** @type {number | 'unknown'} */
+  const leadTime = times === null ? 'unknown' : Math.round((times.max - times.min) / 1000);
   return {
     readPath: 'see pnpm reading-path',
     leadTime,
     reviewRounds: reviews.size,
-    ciRed: list === null ? 'onbekend' : list.filter((r) => r.conclusion === 'failure').length,
+    ciRed: list === null ? 'unknown' : list.filter((r) => r.conclusion === 'failure').length,
     refusals: sessions.reduce((n, t) => n + t.refusals, 0),
     ...perRoleTogether(sessions),
   };
@@ -560,17 +537,17 @@ export function prTable(dir, branch, env) {
 
 /** @param {ReturnType<typeof prTable>} t */
 function prTableText(t) {
-  const walkthrough = t.leadTime === 'onbekend' ? 'onbekend' : duration(t.leadTime);
+  const walkthrough = t.leadTime === 'unknown' ? 'unknown' : duration(t.leadTime);
   const rows = [
-    ['Leespad (bytes)', t.readPath],
-    ['Doorlooptijd', walkthrough],
-    ['Reviewrondes', String(t.reviewRounds)],
-    ['CI-rood', String(t.ciRed)],
-    ['Weigeringen (bovengrens)', String(t.refusals)],
-    ['Weigeringen per rol', roleParts(new Map(Object.entries(t.refusalsPerRole))).join(' · ') || '0'],
-    ['Subagents per rol', runParts(new Map(Object.entries(t.subagentsPerRole)), false).join(' · ') || '0'],
+    ['Reading path (bytes)', t.readPath],
+    ['Lead time', walkthrough],
+    ['Review rounds', String(t.reviewRounds)],
+    ['CI red', String(t.ciRed)],
+    ['Refusals (upper bound)', String(t.refusals)],
+    ['Refusals per role', roleParts(new Map(Object.entries(t.refusalsPerRole))).join(' · ') || '0'],
+    ['Subagents per role', runParts(new Map(Object.entries(t.subagentsPerRole)), false).join(' · ') || '0'],
   ];
-  const lines = ['| Kerncijfer | Waarde |', '|---|---|', ...rows.map(([name, value]) => `| ${name} | ${value} |`)];
+  const lines = ['| Key figure | Value |', '|---|---|', ...rows.map(([name, value]) => `| ${name} | ${value} |`)];
   return `${lines.join('\n')}\n`;
 }
 
@@ -583,8 +560,8 @@ function options(args) {
   };
   return {
     json: args.includes('--json'),
-    prTable: args.includes('--pr-tabel'),
-    session: value('--sessie'),
+    prTable: args.includes('--pr-table'),
+    session: value('--session'),
     branch: value('--branch'),
   };
 }
@@ -593,12 +570,6 @@ function options(args) {
 function main(argv) {
   if (argv.includes('--help')) {
     process.stdout.write(HELP);
-    return;
-  }
-  const errors = envErrors(process.env);
-  if (errors.length > 0) {
-    process.stderr.write(errors.map((error) => `${error}\n`).join(''));
-    process.exitCode = 1;
     return;
   }
   const args = options(argv);
@@ -627,10 +598,10 @@ function main(argv) {
   process.stdout.write(args.json ? asJson(data) : asText(data, dir));
 }
 
-/** The arguments with the English flags in their Dutch form (AC-19); both names of one flag is a usage error (AC-35). */
-function dutchArgs() {
+/** The checked arguments; null after an unknown flag. */
+function checkedArgs() {
   try {
-    return dutchFlags('metrics.mjs', process.argv.slice(2), ['metricsFlags']);
+    return knownFlags('metrics.mjs', process.argv.slice(2), FLAGS);
   } catch (error) {
     process.stderr.write(`${error instanceof Error ? error.message : String(error)}\n`);
     process.exitCode = 1;
@@ -638,8 +609,10 @@ function dutchArgs() {
   }
 }
 
+const FLAGS = ['--json', '--trend', '--pr-table', '--session', '--branch', '--help'];
+
 if (import.meta.main) {
-  const argv = dutchArgs();
+  const argv = checkedArgs();
   if (argv !== null) main(argv);
 }
 

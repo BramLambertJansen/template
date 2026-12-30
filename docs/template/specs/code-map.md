@@ -111,7 +111,7 @@ smallest areas go, from both lines together, on a tie the last by name, with `â€
 **`--json`:** `{ "where": { words, step, read, parsed, groups } }`, or `{ "where": { read, parsed, areas } }` without a word. `read` and `parsed`
 are numbers of files. The limits per group and file apply unless `--all`; the byte limit is for text only.
 
-**In `facts.mjs`:** `where` is an English-only first word, without a pair in `rails/hooks/lib/bilingual.mjs`. It comes after the
+**In `facts.mjs`:** `where` is a first word like the section names. It comes after the
 toolchain check, refuses an unknown option like the standalone script (usage line, exit 2), is not in `ORDER` and is no section, so the output without a section stays as it is.
 
 **Instructions, verbatim.** (Of the two starter agents the pointer now stands in their section `## In this repository`, in other words: spec shared-agents.) Each is one clause; the edits stay this small because PR #1669 changes the same files.

@@ -12,6 +12,9 @@ Translate the rulebook (`docs/framework.md`, `AGENTS.md`, `CLAUDE.md`, `docs/dod
 the same rules in English (ADR 0116, plan `docs/english-conversion.md`, "Phase 3 — rulebook"). Phase 2 made every parser
 of these files bilingual (P1); phase 3 adds the one missing tool (B3: references keep resolving) and then translates.
 
+Since phase 9 ([english-conversion-contract](english-conversion-contract.md)) this spec is a record of work that is done: the plan
+`docs/english-conversion.md`, the spec `english-conversion-expand`, the invariance check and the rename map it names are gone.
+
 Owner decisions (2026-12-05):
 
 - D1: phase 3 starts now and runs as parallel as possible. Every phase 3 PR merges only after phase 2 is closed: deel L
@@ -144,7 +147,7 @@ Route and classification (R-WORK-02; the main session names it in each PR, the r
   `scripts/kit/doc-refs.mjs`.
 - Deel B to G: a developer translates `docs/framework.md`, `.claude/rules/*.md`, `AGENTS.md`, `CLAUDE.md` and
   `docs/dod.md` in place. `.claude/agents/**` and `.claude/skills/**` are outside the Bash sandbox
-  (`docs/ENVIRONMENT.md`, "Grens van de sandbox"; plan, "Rules for every conversion PR"): the developer drafts in a
+  (`docs/ENVIRONMENT.md`, "Limits of the sandbox"): the developer drafts in a
   scratch file and the main session applies it with Edit, with owner approval per change. The main session edits the
   existing tests of D14 (R-TEST-02); a tester per part writes the verbatim files of D15 and any new test, and checks
   that each changed assertion of the main session fails on a breaking English sample; the back-translator of D9 is a
@@ -400,7 +403,7 @@ Deel F — skills except `opleveren`
   the `spec` skill's own test (split off in deel E) holds `n/a — reason`, and its absence assertions get English
   equivalents ("omit" except "never omit", "leave … out") with English `recognizes` and `allows` samples beside the
   Dutch ones; the AC-together point of the `spec` skill holds `#1081` and the English key words `exception` and `id of
-  that AC`; and `new-screen` still quotes "Een tweede schil" with `docs/golden-path.md` (proved by `pnpm check:shells`,
+  that AC`; and `new-screen` quotes "A second shell" with `docs/golden-path.md` (proved by `pnpm check:shells`,
   `scripts/kit/check-shells.mjs`, in `gate:fast`; lesson #1181 dropped the duplicate test). Each changed key-word
   assertion is red on the Dutch base, each English absence assertion red on its `recognizes` samples. Test: `test/rails/adopt-design-skill.test.ts`,
   `test/rails/security-review-skill.test.ts`, `test/rails/spec-headings.test.ts`,
@@ -431,7 +434,7 @@ Deel G — skill `opleveren`
 
 | Situation | Behaviour | Error code |
 |---|---|---|
-| Parsed protocol words | In a code span they stay as written in phase 3 (B1): `## Bevindingen`, `Runnerbewijs: … groen op …`, `goedgekeurd onder voorbehoud van runnerchecks` (concept `reviewReport`, `rails/hooks/lib/workflow.mjs:363-373`), `Leerpunt: ja`. In prose a frozen row is used in English: `Decided, not yet built`, `How (not a norm)` (D2; `normHeading`, `scripts/kit/check-docs.mjs:570`). The PR-body forms `## Leerpunt`, `trede`, `bewijs` (`lessonSection`) stayed Dutch in this phase, because their row was still proposed; part Z of spec english-conversion-strings froze the row and switched the PR template and the skill to `## Lesson`, `step`, `evidence`. Claim words ("without a prompt", `scripts/kit/without-prompt.mjs:29-38`) and refusal words (`scripts/kit/recipe-role-gate.mjs:29`) are read in both languages, so a translated sentence keeps its exemption. Covered by AC-10, AC-15, AC-18 | n/a |
+| Parsed protocol words | In a code span they stay as written in phase 3 (B1): `## Bevindingen`, `Runnerbewijs: … groen op …`, `goedgekeurd onder voorbehoud van runnerchecks` (concept `reviewReport`, `rails/hooks/lib/workflow.mjs:363-373`), `Leerpunt: ja`. In prose a frozen row is used in English: `Decided, not yet built`, `How (not a norm)` (D2; `normHeading`, `scripts/kit/check-docs.mjs:570`). The PR-body forms `## Leerpunt`, `trede`, `bewijs` (`lessonSection`) stayed Dutch in this phase, because their row was still proposed; part Z of spec english-conversion-strings froze the row and switched the PR template and the skill to `## Lesson`, `step`, `evidence`. Claim words ("without a prompt", `scripts/kit/without-prompt.mjs:29-38`) and refusal words (`scripts/kit/recipe-role-gate.mjs:29`) are read in English only since phase 9. Covered by AC-10, AC-15, AC-18 | n/a |
 | Quoted names of Dutch docs | Stay verbatim while their target is Dutch: `CLAUDE.md` "Nieuw werk beginnen", "Grens van de sandbox", "Branchwissels in een sandbox"; `opleveren` "Als pr:verify niet start of de werkmap weigert", "Werkwijze", "PR en statussen afronden", "Nieuw werk na een merge op dezelfde branch", "Branchwissels in een sandbox", "Leerpunten zoeken", "Issue bekijken"; `migratie` "Migratie in de cloud"; `nieuw-scherm` "Een tweede schil" (also read by `scripts/kit/check-shells.mjs:386`); `ontwerp-overnemen` "Thema en tokens"; `spec` and `reviewer.md` "Padparameters en foutvolgorde"; `.claude/rules/web.md` "Screenshot-baselines van de catalogus"; `nieuwe-koppeling` "Foutvolgorde". The channel of deel A catches a change (AC-3) | n/a |
 | Spec and design template headings | The headings of `docs/specs/_template.md` are English since phase 6 part Y ("Reuse and UX", "Copy the shape of", "Open questions", "Also affects", "Integration"); the design template has "Deliberately left out" (`docs/design/_template.md`) since phase 6 part Z | n/a |
 | UI strings | `Meer laden` (`docs/framework.md:84`) and the Dutch UI word list `Annuleren`/`Annuleer` (`.claude/rules/web.md:33`) stay: they are the Dutch UI language set, a fixed exception (D2 of the plan) | n/a |

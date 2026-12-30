@@ -10,7 +10,7 @@ import { decide, loadConfig } from '../../rails/hooks/lib/role-gate.mjs';
 const SPEC = 'docs/specs/demo.md';
 const AC1 = '- **demo/AC-1** — Given something, then something.';
 const AC2 = '- **demo/AC-2** — Given more, then more.';
-const AC2_MARKED = '- **demo/AC-2** (nog niet gebouwd) — Given more, then more.';
+const AC2_MARKED = '- **demo/AC-2** (not yet built) — Given more, then more.';
 
 function spec(status: string, acs: string[] = [AC1], prose = 'Existing kit.'): string {
   return [
@@ -21,33 +21,29 @@ function spec(status: string, acs: string[] = [AC1], prose = 'Existing kit.'): s
     '',
     '# Spec demo',
     '',
-    '## Hergebruik en UX',
+    '## Reuse and UX',
     '',
     prose,
     '',
-    '## Acceptatiecriteria',
+    '## Acceptance criteria',
     '',
     ...acs,
     '',
   ].join('\n');
 }
 
-// CHANGED (gebouwd-zonder-nummer/AC-20, AC text holds, ADR 0104): `decideTransition` no longer has a result `gebouwd`; removing the
+// CHANGED (gebouwd-zonder-nummer/AC-20, AC text holds, ADR 0104): `decideTransition` no longer has a result `built`; removing the
 // marker is not build evidence but a free change (the marker does not count in the digest).
 describe('specarchief-en-bouwvorm/AC-7: removing the marker no longer gives new build evidence', () => {
-  test('specarchief-en-bouwvorm/AC-7 marker gone, reference equal: vrij (no build evidence any more)', () => {
-    const result = decideTransition(
-      SPEC,
-      spec('gebouwd # #120', [AC1, AC2_MARKED]),
-      spec('gebouwd # #120', [AC1, AC2]),
-    );
-    expect(result.result).toBe('vrij');
+  test('specarchief-en-bouwvorm/AC-7 marker gone, reference equal: free (no build evidence any more)', () => {
+    const result = decideTransition(SPEC, spec('built # #120', [AC1, AC2_MARKED]), spec('built # #120', [AC1, AC2]));
+    expect(result.result).toBe('free');
   });
 });
 
 describe('specarchief-en-bouwvorm/AC-7: the marker drops out of the digest only for a spec', () => {
   test('specarchief-en-bouwvorm/AC-7 an ADR with and without a marker has another digest', () => {
-    const adr = (line: string) => `# 0001 — Demo\n\nStatus: geaccepteerd\n\n${line}\n`;
+    const adr = (line: string) => `# 0001 — Demo\n\nStatus: accepted\n\n${line}\n`;
     const file = 'docs/adr/0001-demo.md';
     expect(documentInfo(file, adr(AC2_MARKED))?.digest).not.toBe(documentInfo(file, adr(AC2))?.digest);
   });

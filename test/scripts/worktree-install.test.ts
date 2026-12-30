@@ -22,9 +22,9 @@ import { GIT_ENV } from '../support/git-env.ts';
 // claude-sandbox-werkstraat/AC-10 (ADR 0085): `node scripts/kit/worktree-install.mjs` installs in a linked worktree
 // without (complete) node_modules, with store, cache and state under os.tmpdir(), and refuses in all other cases.
 // Contract of the module (pure core, no real pnpm in the unit tests):
-//   worktreeInstallDecision({ worktree: boolean, nodeModules: 'afwezig' | 'map' | 'symlink', gewijzigd: string[] })
-//     -> { actie: 'installeren' } | { actie: 'weigeren', melding: string }
-//     'map' does install (owner decision: an idempotent frozen install completes a half installation).
+//   worktreeInstallDecision({ worktree: boolean, nodeModules: 'absent' | 'directory' | 'symlink', changed: string[] })
+//     -> { action: 'install' } | { action: 'refuse', message: string }
+//     'directory' does install (owner decision: an idempotent frozen install completes a half installation).
 //   worktreeInstallCommand(tmp: string) -> { command: 'pnpm', args: string[], env: Record<string, string> }
 //     args = ['install', '--frozen-lockfile', '--package-import-method=copy', '--store-dir=<p>', '--cache-dir=<q>'],
 //     <p> and <q> under tmp (and different), and no other option at all. This is our own choice (the only options the
@@ -43,7 +43,7 @@ const mod: unknown = await import(MODULE_PATH);
 // pnpm-sandbox: the pure core (pnpm arguments and XDG directories) lives in scripts/kit/pnpm-install.mjs.
 const installMod: unknown = await import('../../scripts/kit/pnpm-install.mjs');
 
-type Decision = { action: 'installeren' } | { action: 'weigeren'; message: string };
+type Decision = { action: 'install' } | { action: 'refuse'; message: string };
 type Command = { command: string; args: string[]; env: Record<string, string> };
 type Facts = { worktree: boolean; nodeModules: string; changed: string[] };
 
@@ -69,8 +69,8 @@ function exportFn(name: string, source: unknown = mod): (...args: unknown[]) => 
 
 function worktreeInstallDecision(facts: { worktree: boolean; nodeModules: string; changed: string[] }): Decision {
   const raw = field(exportFn('worktreeInstallDecision')(facts));
-  if (raw['action'] === 'installeren') return { action: 'installeren' };
-  return { action: 'weigeren', message: typeof raw['message'] === 'string' ? raw['message'] : '' };
+  if (raw['action'] === 'install') return { action: 'install' };
+  return { action: 'refuse', message: typeof raw['message'] === 'string' ? raw['message'] : '' };
 }
 
 function worktreeInstallCommand(base: string): Command {
@@ -245,16 +245,16 @@ function under(base: string, filePath: string | undefined): boolean {
 }
 
 describe('worktreeInstallDecision', () => {
-  const clean = { worktree: true, nodeModules: 'afwezig', changed: [] };
+  const clean = { worktree: true, nodeModules: 'absent', changed: [] };
 
   test('linked worktree, no node_modules, clean managed files: install', () => {
-    expect(worktreeInstallDecision(clean)).toStrictEqual({ action: 'installeren' });
+    expect(worktreeInstallDecision(clean)).toStrictEqual({ action: 'install' });
   });
 
-  // Reversed relative to the first version of this test (which did not let 'map' install): owner decision, the spec
+  // Reversed relative to the first version of this test (which did not let 'directory' install): owner decision, the spec
   // drives this.
   test('existing (empty or half) node_modules directory: does install', () => {
-    expect(worktreeInstallDecision({ ...clean, nodeModules: 'map' })).toStrictEqual({ action: 'installeren' });
+    expect(worktreeInstallDecision({ ...clean, nodeModules: 'directory' })).toStrictEqual({ action: 'install' });
   });
 
   test('refusal on changed files names a next step (commit or owner)', () => {
@@ -266,21 +266,21 @@ describe('worktreeInstallDecision', () => {
   test('main checkout: refuse with a message', () => {
     const decision = worktreeInstallDecision({ ...clean, worktree: false });
 
-    expect(decision.action).toBe('weigeren');
+    expect(decision.action).toBe('refuse');
     expect('message' in decision ? decision.message : '').toMatch(/main checkout/i);
   });
 
   test('node_modules is a symlink: refuse with a message', () => {
     const decision = worktreeInstallDecision({ ...clean, nodeModules: 'symlink' });
 
-    expect(decision.action).toBe('weigeren');
+    expect(decision.action).toBe('refuse');
     expect('message' in decision ? decision.message : '').toMatch(/symlink/i);
   });
 
   test.each(MANAGED)('uncommitted change in %s: refuse and name the file', (file) => {
     const decision = worktreeInstallDecision({ ...clean, changed: [file] });
 
-    expect(decision.action).toBe('weigeren');
+    expect(decision.action).toBe('refuse');
     expect('message' in decision ? decision.message : '').toContain(file);
   });
 });
@@ -355,7 +355,7 @@ describe('worktreeInstallFacts (real git fixture)', () => {
   test('linked worktree without node_modules and clean files', () => {
     const { wt } = fixture();
 
-    expect(worktreeInstallFacts(wt)).toStrictEqual({ worktree: true, nodeModules: 'afwezig', changed: [] });
+    expect(worktreeInstallFacts(wt)).toStrictEqual({ worktree: true, nodeModules: 'absent', changed: [] });
   });
 
   test('main checkout: worktree false', () => {
@@ -375,7 +375,7 @@ describe('worktreeInstallFacts (real git fixture)', () => {
     const { wt } = fixture();
     mkdirSync(path.join(wt, 'node_modules'));
 
-    expect(worktreeInstallFacts(wt).nodeModules).toBe('map');
+    expect(worktreeInstallFacts(wt).nodeModules).toBe('directory');
   });
 
   test.each(MANAGED)('changed %s is in gewijzigd', (file) => {

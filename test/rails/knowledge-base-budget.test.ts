@@ -66,8 +66,8 @@ function measured(file: string, content: string, kind: 'rulebook' | 'specs' | 'a
   return out[kind]?.largest[0]?.value;
 }
 
-const SPEC_HEADING = (name: string): string => `---\nstatus: voorstel\nnamespace: ${name}\n---\n\n`;
-const adrHeading = (nr: string): string => `# ${nr} — Demo\n\nStatus: voorgesteld\n\n`;
+const SPEC_HEADING = (name: string): string => `---\nstatus: proposed\nnamespace: ${name}\n---\n\n`;
+const adrHeading = (nr: string): string => `# ${nr} — Demo\n\nStatus: proposed\n\n`;
 
 describe('compacte-kennisbasis-rails/AC-9: budgets in bytes (1 KB = 1024)', () => {
   test('compacte-kennisbasis-rails/AC-9 AGENTS.md at exactly 9 KB (9216 bytes) and 100 lines: green', async () => {
@@ -97,12 +97,12 @@ describe('compacte-kennisbasis-rails/AC-9: budgets in bytes (1 KB = 1024)', () =
   });
 
   // Owner decision: the keys fit `compare()` and carry the value. Since ADR 0065 no key for the rulebook.
-  test('compacte-kennisbasis-rails/AC-9 key form: docs:AGENTS.md:budget:<bytes> and docs:AGENTS.md:regels:<n>; none for the rulebook', async () => {
+  test('compacte-kennisbasis-rails/AC-9 key form: docs:AGENTS.md:budget:<bytes> and docs:AGENTS.md:lines:<n>; none for the rulebook', async () => {
     const large = await docsViolations(repo({ 'docs/framework.md': text(40 * KB + 7), 'AGENTS.md': text(9 * KB + 7) }));
     expect(large.map(({ key }) => key)).toContain(`docs:AGENTS.md:budget:${String(9 * KB + 7)}`);
     expect(large.map(({ key }) => key).filter((key) => key.includes('framework.md:budget'))).toStrictEqual([]);
     const lines = await docsViolations(repo({ 'AGENTS.md': text(2000, 101) }));
-    expect(lines.map(({ key }) => key)).toContain('docs:AGENTS.md:regels:101');
+    expect(lines.map(({ key }) => key)).toContain('docs:AGENTS.md:lines:101');
   });
 
   test('compacte-kennisbasis-rails/AC-9 docs/framework.md of 40 KB + 1 byte: no violation, but measured (ADR 0065)', async () => {

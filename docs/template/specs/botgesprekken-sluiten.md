@@ -266,7 +266,7 @@ On stdout, after the checks:
 - `docs/operations/sandbox-evidence.md`: the line numbers of `.claude/settings.json` shift.
 - `docs/operations/agent-walkthrough.md`, at merging: the reply route from "Roles and who sees what" and first `pnpm pr:resolve`,
   then `pnpm pr:merge`.
-- `docs/ENVIRONMENT.md`, "Grens van de sandbox": the paragraph about the lagging anchor also applies to `pnpm pr:resolve`,
+- `docs/ENVIRONMENT.md`, "Limits of the sandbox": the paragraph about the lagging anchor also applies to `pnpm pr:resolve`,
   with the reason "(ADR 0098)".
 - `docs/new-app.md`, the paragraph "Who merges": the main session resolves an answered and outdated bot conversation
   with `pnpm pr:resolve` before merging; the owner resolves every other conversation.

@@ -159,7 +159,7 @@ describe('sandbox-plaatshouders/AC-2: isNullDevice recognizes only a character d
 
 describe('sandbox-plaatshouders/AC-3: pr:verify accepts no set of shielded paths from a CLI flag', () => {
   test(
-    'an extra CLI flag is a usage error (argumentsFor knows only <nummer> [--watch])',
+    'an extra CLI flag is a usage error (argumentsFor knows only <number> [--watch])',
     () => {
       const a = world();
       const result = spawnSync(
@@ -168,7 +168,7 @@ describe('sandbox-plaatshouders/AC-3: pr:verify accepts no set of shielded paths
         { cwd: a, encoding: 'utf8', env: procEnv(), timeout: 30_000 },
       );
       expect(result.status).toBe(1);
-      expect(result.stderr).toContain('Usage: pnpm pr:verify');
+      expect(result.stderr).toContain('pr-verify.mjs: unknown flag --shielded');
     },
     MIN,
   );
@@ -184,7 +184,7 @@ describe('sandbox-plaatshouders/AC-4: verifyWorktree does not block on an untrac
     ['.gitmodules (untracked)', '.gitmodules', 0o644],
     ['.claude/commands', '.claude/commands', 0o644],
     [
-      '.claude/output-styles as an empty file (the directory is already in werkmapNegeer)',
+      '.claude/output-styles as an empty file (the directory is already in worktreeIgnore)',
       '.claude/output-styles',
       0o644,
     ],

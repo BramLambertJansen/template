@@ -85,8 +85,8 @@ function cli(cwd: string, args: string[]) {
 test('meting-kerncijfers/AC-3: SCENARIOS holds the three fixed reading paths', async () => {
   const mod = await load();
   const sc = mod?.['SCENARIOS'];
-  expect(field(sc, 'nieuwe-feature')).toEqual(NEW);
-  expect(field(sc, 'lichte-fix')).toEqual(LIGHT);
+  expect(field(sc, 'new-feature')).toEqual(NEW);
+  expect(field(sc, 'light-fix')).toEqual(LIGHT);
   expect(field(sc, 'review')).toEqual(REVIEW);
 });
 
@@ -111,8 +111,8 @@ test('meting-kerncijfers/AC-3: CLI --json from the worktree sums per scenario', 
 
   expect(r.status).toBe(0);
   const data: unknown = JSON.parse(r.stdout);
-  expect(field(data, 'scenarios', 'nieuwe-feature', 'bytes')).toBe(sum(f, NEW));
-  expect(field(data, 'scenarios', 'lichte-fix', 'bytes')).toBe(sum(f, LIGHT));
+  expect(field(data, 'scenarios', 'new-feature', 'bytes')).toBe(sum(f, NEW));
+  expect(field(data, 'scenarios', 'light-fix', 'bytes')).toBe(sum(f, LIGHT));
   expect(field(data, 'scenarios', 'review', 'bytes')).toBe(sum(f, REVIEW));
   expect(field(data, 'scenarios', 'review', 'missing')).toEqual([]);
 });
@@ -121,7 +121,7 @@ test('meting-kerncijfers/AC-3: text output names each scenario with its bytes', 
   const f = fullPath();
   const r = cli(repo(f), []);
   expect(r.status).toBe(0);
-  for (const name of ['nieuwe-feature', 'lichte-fix', 'review']) expect(r.stdout).toContain(name);
+  for (const name of ['new-feature', 'light-fix', 'review']) expect(r.stdout).toContain(name);
   expect(r.stdout).toContain(String(sum(f, REVIEW)));
 });
 
@@ -134,13 +134,13 @@ test('meting-kerncijfers/AC-3: a missing file counts 0 and is in ontbreekt (no c
 
   expect(r.status).toBe(0);
   const data: unknown = JSON.parse(r.stdout);
-  expect(field(data, 'scenarios', 'nieuwe-feature', 'bytes')).toBe(
+  expect(field(data, 'scenarios', 'new-feature', 'bytes')).toBe(
     sum(
       f,
       NEW.filter((p) => p !== 'docs/golden-path.md'),
     ),
   );
-  expect(field(data, 'scenarios', 'nieuwe-feature', 'missing')).toEqual(['docs/golden-path.md']);
+  expect(field(data, 'scenarios', 'new-feature', 'missing')).toEqual(['docs/golden-path.md']);
 });
 
 test('meting-kerncijfers/AC-3: --ref reads through git show, not from the worktree', () => {
@@ -154,7 +154,7 @@ test('meting-kerncijfers/AC-3: --ref reads through git show, not from the worktr
 
   expect(r.status).toBe(0);
   const data: unknown = JSON.parse(r.stdout);
-  expect(field(data, 'scenarios', 'lichte-fix', 'bytes')).toBe(sum(f, LIGHT));
+  expect(field(data, 'scenarios', 'light-fix', 'bytes')).toBe(sum(f, LIGHT));
   expect(field(data, 'scenarios', 'review', 'bytes')).toBe(sum(f, REVIEW));
   expect(field(data, 'scenarios', 'review', 'missing')).toEqual([]);
 });
@@ -195,7 +195,7 @@ test.each([
   expect(() => readFileSync(path.join(dir, 'pwn'))).toThrow();
 });
 
-test('meting-kerncijfers/AC-4: package.json has the script leespad', () => {
+test('meting-kerncijfers/AC-4: package.json has the script reading-path', () => {
   const pkg: unknown = JSON.parse(readFileSync(path.join(root, 'package.json'), 'utf8'));
-  expect(field(pkg, 'scripts', 'leespad')).toBe('node scripts/kit/reading-path.mjs');
+  expect(field(pkg, 'scripts', 'reading-path')).toBe('node scripts/kit/reading-path.mjs');
 });

@@ -2,7 +2,9 @@
 
 Status: accepted
 
-Thresholds: A3 (check A5 accepts renames that no list names, also of properties) and A4 (changes [0116](0116-english-as-repository-language.md): criteria A and C for identifiers). Elaboration: [spec](../specs/english-conversion-identifiers.md).
+Revised: 2026-12-30: by [0116](0116-english-as-repository-language.md), phase 9: the renames are done, so check A5, `check:invariance`, the rename map and their tests are gone. Point 4 stays (owner, spec `english-conversion-contract`, rule 4)
+
+Thresholds: A3 (check A5 accepts renames that no list names, also of properties) and A4 (changes [0116](0116-english-as-repository-language.md): criteria A and C for identifiers). Elaboration: spec `english-conversion-identifiers` (deleted since, R-CI-06).
 
 ## Context
 

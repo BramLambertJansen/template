@@ -103,14 +103,14 @@ const INT = [
   ...rights({
     ac: '4',
     group: 'rights per permission and role',
-    role: 'zonderRol',
+    role: 'withoutRole',
     code: 'FORBIDDEN',
     id: '8c5bccba-aa3f-44ed-852d-6e9549112623',
   }),
   ...rights({
     ac: '5',
     group: 'MFA for admin roles',
-    role: 'adminZonderMfa',
+    role: 'adminWithoutMfa',
     code: 'MFA_REQUIRED',
     id: '2a703d3a-dcd9-4565-86b1-06d93fafef11',
   }),

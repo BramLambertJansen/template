@@ -62,7 +62,7 @@ export function remaining(worktree: Worktree, prefix: string): string[] {
 }
 
 export function keptPath(output: string): string {
-  const match = /kopie bewaard in (.+)$/m.exec(output);
-  if (match?.[1] === undefined) throw new Error(`no "kopie bewaard in" in the output:\n${output}`);
+  const match = /copy kept in (.+)$/m.exec(output);
+  if (match?.[1] === undefined) throw new Error(`no "copy kept in" in the output:\n${output}`);
   return match[1].trim();
 }

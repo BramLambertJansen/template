@@ -9,7 +9,7 @@ const reviewer = readFileSync('.claude/agents/reviewer.md', 'utf8');
 // UX mode to a file that the reviewer reads only for a screen, so these tests read them there. The mode itself must name it.
 const uxChecklist = readFileSync('.claude/review/ux.md', 'utf8');
 
-// From the heading `## <titel>` (at the start of a line) to the next level-2 heading, or the end.
+// From the heading `## <title>` (at the start of a line) to the next level-2 heading, or the end.
 function section(text: string, heading: string): string {
   const lines = text.split('\n');
   const start = lines.indexOf(heading);
@@ -19,7 +19,7 @@ function section(text: string, heading: string): string {
   return rest.slice(0, end === -1 ? rest.length : end).join('\n');
 }
 
-// GEWIJZIGD (english-conversion-rulebook/AC-14): the reviewer instruction is English; the headings are
+// CHANGED (english-conversion-rulebook/AC-14, AC text holds): the reviewer instruction is English; the headings are
 // "## Spec review mode" and "## UX mode", the checklist terms English.
 const modeUx = section(reviewer, '## UX mode');
 const frontmatter = /^---\n([\s\S]*?)\n---\n/.exec(reviewer)?.[1] ?? '';
@@ -52,9 +52,9 @@ describe('reviewer: section UX mode', () => {
     expect(text).toContain(term);
   });
 
-  test('ontwerp-overnemen/AC-12: tools stay Read, Grep, Glob, Bash and the report is under "## Bevindingen"', () => {
+  test('ontwerp-overnemen/AC-12: tools stay Read, Grep, Glob, Bash and the report is under "## Findings"', () => {
     expect(frontmatter).toMatch(/^tools: Read, Grep, Glob, Bash$/m);
-    expect(reviewer).toContain('## Bevindingen');
+    expect(reviewer).toContain('## Findings');
     expect(modeUx.length, 'section UX mode exists').toBeGreaterThan(0);
   });
 });

@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, test } from 'vitest';
-import { WRITING, englishLevel } from '../../rails/hooks/lib/path-table.mjs';
+import { WRITING } from '../../rails/hooks/lib/path-table.mjs';
 import { decide, globMatch, loadConfig } from '../../rails/hooks/lib/role-gate.mjs';
 import { inTemplate } from '../../scripts/kit/template-release.mjs';
 import { run } from '../scripts/app-path-table-fixture.ts';
@@ -41,19 +41,16 @@ function edit(file: string, maintenance: boolean, change: { from: string; to: st
       committed: () => true,
       isDir: () => false,
       branch: 'feat/x',
-      onderhoud: maintenance,
+      maintenance,
     },
   );
   return { asks: ask.length > 0, refused: deny.length > 0 };
 }
 
-/** The write levels under the names that the path table and the item use. */
-const LEVELS = WRITING.map((word) => englishLevel(word));
-
 /** The write level that `facts.mjs path` prints for a path. */
 function level(file: string): string {
   const { stdout, stderr } = run(ROOT, [process.execPath, 'scripts/kit/facts.mjs', 'path', file]);
-  return LEVELS.find((word) => stdout.startsWith(`${file}: write ${word} `)) ?? `no level: ${stdout}${stderr}`;
+  return WRITING.find((word) => stdout.startsWith(`${file}: write ${word} `)) ?? `no level: ${stdout}${stderr}`;
 }
 
 const TOUCH = { from: '\n', to: '\n\n' };
@@ -82,13 +79,13 @@ describe('writing-repo-files: the item in CLAUDE.md', () => {
   ])('writing-repo-files/AC-2: the levels in the item are the ones where Edit asks, on %s', (file) => {
     if (!inTemplate(ROOT)) return;
 
-    const named = (text: string) => LEVELS.filter((word) => text.includes(`\`${word}\``));
+    const named = (text: string) => WRITING.filter((word) => text.includes(`\`${word}\``));
     const inside = named(excluded().split('outside the template')[0] ?? '');
     const anywhere = named(excluded());
     const printed = level(file);
 
     expect(anywhere, 'levels named in the item').not.toHaveLength(0);
-    expect(LEVELS).toContain(printed);
+    expect(WRITING).toContain(printed);
     expect(edit(file, true, TOUCH)).toStrictEqual({ asks: inside.some((word) => word === printed), refused: false });
     expect(edit(file, false, TOUCH)).toStrictEqual({ asks: anywhere.some((word) => word === printed), refused: false });
   });

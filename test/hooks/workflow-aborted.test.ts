@@ -7,7 +7,7 @@ import { lastLines } from '../../rails/hooks/lib/workflow.mjs';
 
 // Follow-up to lesson #720 (see workflow-start-error.test.ts): "could not start" belongs only to a process that did not
 // start (ENOENT, EACCES). A timeout (ETIMEDOUT) or an exceeded maxBuffer (ENOBUFS) means that the process did run:
-// then `run` reports "aborted after <ms> ms: <commando>" or "output too large: <commando>" respectively, with the
+// then `run` reports "aborted after <ms> ms: <command>" or "output too large: <command>" respectively, with the
 // partial output there was. The code stays 1 (red) in all three cases.
 //
 // Contract for the developer: the `run` from makeDeps (rails/hooks/workflow.mjs) moves to

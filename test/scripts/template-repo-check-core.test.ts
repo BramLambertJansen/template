@@ -9,7 +9,7 @@ import { expectAbsent } from '../support/absence';
 
 // Spec template-repo (docs/template/specs/template-repo.md) AC-7: check-core fetches the template from
 // `https://github.com/<template.repository>.git`, from the `gates.json` the script reads itself, and stays off in the
-// template (onderhoud equal to REPO). `templateUrl` is the pure function; the CLI really runs here, in a copy of the
+// template (maintenance equal to REPO). `templateUrl` is the pure function; the CLI really runs here, in a copy of the
 // scripts with its own gates.json and a git config that redirects `https://github.com/…` to a local repo (no network).
 const dirs: string[] = [];
 afterEach(() => {
@@ -28,7 +28,7 @@ describe('template-repo/AC-7: templateUrl(gatesJson)', () => {
     });
   });
 
-  test('template-repo/AC-7: a fork gets its own URL, also next to an onderhoud line', () => {
+  test('template-repo/AC-7: a fork gets its own URL, also next to a maintenance line', () => {
     const gates = JSON.stringify({
       maintenance: { repository: 'acme/sjabloon' },
       template: { repository: 'acme/sjabloon' },
@@ -37,7 +37,7 @@ describe('template-repo/AC-7: templateUrl(gatesJson)', () => {
     expect(templateUrl(gates)).toStrictEqual({ value: 'https://github.com/acme/sjabloon.git' });
   });
 
-  test('template-repo/AC-7: onderhoud alone is no source for the URL', () => {
+  test('template-repo/AC-7: maintenance alone is no source for the URL', () => {
     expect(templateUrl(JSON.stringify({ maintenance: { repository: FORK } })).error).toMatch(/template/);
   });
 
@@ -57,18 +57,18 @@ describe('template-repo/AC-7: templateUrl(gatesJson)', () => {
   });
 });
 
-describe('template-repo/AC-7: isTemplateRepo stays on onderhoud', () => {
+describe('template-repo/AC-7: isTemplateRepo stays on maintenance', () => {
   const isTemplateRepo = (gates: unknown, repository: string) =>
     exported(checkCore, 'isTemplateRepo')(JSON.stringify(gates), repository);
 
-  test('template-repo/AC-7: onderhoud equal to REPO → off, also without a valid template key', () => {
+  test('template-repo/AC-7: maintenance equal to REPO → off, also without a valid template key', () => {
     expect(isTemplateRepo({ maintenance: { repository: 'acme/blueprint' } }, 'acme/blueprint')).toBe(true);
     expect(
       isTemplateRepo({ maintenance: { repository: 'acme/blueprint' }, template: 'broken' }, 'acme/blueprint'),
     ).toBe(true);
   });
 
-  test('template-repo/AC-7: an app with template but without onderhoud is not the template (the check stays on)', () => {
+  test('template-repo/AC-7: an app with template but without maintenance is not the template (the check stays on)', () => {
     expect(isTemplateRepo({ template: { repository: 'acme/blueprint' } }, 'acme/blueprint')).toBe(false);
   });
 });
@@ -161,9 +161,9 @@ describe('template-repo/AC-7: the check-core CLI', () => {
   });
 
   test.each([
-    { name: 'without template', gates: { paden: {} } },
+    { name: 'without template', gates: { paths: {} } },
     {
-      name: 'with only an onderhoud line for another repo',
+      name: 'with only a maintenance line for another repo',
       gates: { maintenance: { repository: 'acme/blueprint' } },
     },
     { name: 'with template as text', gates: { template: FORK } },
@@ -178,7 +178,7 @@ describe('template-repo/AC-7: the check-core CLI', () => {
     expect(result.status).toBe(1);
   });
 
-  test('template-repo/AC-7: in the template (onderhoud equal to REPO) it stays off, also without a template key', () => {
+  test('template-repo/AC-7: in the template (maintenance equal to REPO) it stays off, also without a template key', () => {
     const result = runCheckCore({ gates: { maintenance: { repository: 'acme/blueprint' } } }, 'acme/blueprint');
 
     expect(result.stdout).toMatch(/check-core: off in the template/);
@@ -196,7 +196,7 @@ describe('template-repo/AC-7: the check-core CLI', () => {
     expect(result.status).toBe(0);
   });
 
-  test('template-repo/AC-7: an app with template but without onderhoud is not off (REPO equal to template.repository)', () => {
+  test('template-repo/AC-7: an app with template but without maintenance is not off (REPO equal to template.repository)', () => {
     const result = runCheckCore({ gates: { template: { repository: FORK } }, redirected: [FORK] }, FORK);
 
     expectAbsent(result.stdout, /off in the template/, {

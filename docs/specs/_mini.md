@@ -10,7 +10,7 @@ Limited fixes need no mini spec; a mini spec shortens the document, not the role
 (ADR 0058).
 
 A short spec for ultra work in an app (ADR 0046 point 13). Full work, also functional UI on existing components in the
-template, starts from a brief (ADR 0128); a mini spec with `scope: functionele-ui` from before that stays living. A migration on existing rows, the roles/RLS model or `security definer` needs the
+template, starts from a brief (ADR 0128); a mini spec with `scope: functional-ui` from before that stays living. A migration on existing rows, the roles/RLS model or `security definer` needs the
 full template (`_template.md`). Every heading below stays and has content; if a heading does not apply, write
 "n/a — reason". A new or changed spec with a missing or empty heading turns `pnpm ratchet` red (spec
 spec-koppen). If an answer is missing, the agent asks for it.
@@ -28,7 +28,7 @@ spec-koppen). If an answer is missing, the agent asks for it.
 
 For routes: describe per path parameter the shape, the contract schema, the error code and validation before an external
 call. Fix the error order and any preceding steps, with combined error cases as acceptance criteria;
-see "Padparameters en foutvolgorde" in `docs/golden-path.md`. Without routes: "n/a — reason".
+see "Path parameters and error order" in `docs/golden-path.md`. Without routes: "n/a — reason".
 
 ## Copy the shape of
 

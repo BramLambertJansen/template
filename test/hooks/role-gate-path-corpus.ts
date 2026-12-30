@@ -14,11 +14,11 @@ export interface Row {
   readonly committed?: readonly string[];
   readonly lists?: Readonly<Record<string, readonly string[]>>;
   /**
-   * Paths git tracks in the index (rolhek-lezen/AC-11): what `ctx.followed(paden)` reports as tracked. Without the
+   * Paths git tracks in the index (rolhek-lezen/AC-11): what `ctx.followed(paths)` reports as tracked. Without the
    * field `ctx.followed` does not exist.
    */
   readonly followed?: readonly string[];
-  readonly onderhoud?: true;
+  readonly maintenance?: true;
   readonly branch?: string;
   readonly outcome: Outcome;
   /** Shell after the start commit (second commit, stash, dirty worktree). */
@@ -38,7 +38,7 @@ export const PATH_CORPUS: readonly Row[] = [
     command: 'rm src/api/routes/a.test.ts',
     role: '',
     files: { 'src/api/routes/a.test.ts': "test('a', () => {});\ntest('b', () => {});\n" },
-    onderhoud: true,
+    maintenance: true,
     outcome: 'ask',
   },
   {
@@ -46,7 +46,7 @@ export const PATH_CORPUS: readonly Row[] = [
     command: 'rm src/api/routes/a.test.ts',
     role: 'developer',
     files: { 'src/api/routes/a.test.ts': "test('a', () => {});\ntest('b', () => {});\n" },
-    onderhoud: true,
+    maintenance: true,
     outcome: 'deny',
   },
   {
@@ -1250,7 +1250,7 @@ export const PATH_CORPUS: readonly Row[] = [
     command: 'echo x > scripts/x.ts',
     role: '',
     files: {},
-    onderhoud: true,
+    maintenance: true,
     outcome: 'melding',
   },
   {
@@ -2549,14 +2549,14 @@ export const PATH_CORPUS: readonly Row[] = [
     source: 'role-gate-archive-bash.test.ts',
     command: 'echo x > docs/adr/archief/0001-x.md',
     role: '',
-    files: { 'docs/adr/archief/0001-x.md': '# 0001 — Titel\n\nStatus: vervallen\n\n## Besluit\n\nIets.\n' },
+    files: { 'docs/adr/archief/0001-x.md': '# 0001 — Title\n\nStatus: withdrawn\n\n## Decision\n\nText.\n' },
     outcome: 'deny',
   },
   {
     source: 'role-gate-archive-bash.test.ts',
     command: 'cp a docs/adr/archief/0001-x.md',
     role: '',
-    files: { 'docs/adr/archief/0001-x.md': '# 0001 — Titel\n\nStatus: vervallen\n\n## Besluit\n\nIets.\n' },
+    files: { 'docs/adr/archief/0001-x.md': '# 0001 — Title\n\nStatus: withdrawn\n\n## Decision\n\nText.\n' },
     outcome: 'deny',
     after: "printf 'a\\n' > a",
   },
@@ -2564,21 +2564,21 @@ export const PATH_CORPUS: readonly Row[] = [
     source: 'role-gate-archive-bash.test.ts',
     command: 'rm docs/adr/archief/0001-x.md',
     role: '',
-    files: { 'docs/adr/archief/0001-x.md': '# 0001 — Titel\n\nStatus: vervallen\n\n## Besluit\n\nIets.\n' },
+    files: { 'docs/adr/archief/0001-x.md': '# 0001 — Title\n\nStatus: withdrawn\n\n## Decision\n\nText.\n' },
     outcome: 'deny',
   },
   {
     source: 'role-gate-archive-bash.test.ts',
     command: 'sed -i s/a/b/ docs/adr/archief/0001-x.md',
     role: '',
-    files: { 'docs/adr/archief/0001-x.md': '# 0001 — Titel\n\nStatus: vervallen\n\n## Besluit\n\nIets.\n' },
+    files: { 'docs/adr/archief/0001-x.md': '# 0001 — Title\n\nStatus: withdrawn\n\n## Decision\n\nText.\n' },
     outcome: 'deny',
   },
   {
     source: 'role-gate-archive-bash.test.ts',
     command: 'mv docs/adr/archief/0001-x.md /tmp/x',
     role: '',
-    files: { 'docs/adr/archief/0001-x.md': '# 0001 — Titel\n\nStatus: vervallen\n\n## Besluit\n\nIets.\n' },
+    files: { 'docs/adr/archief/0001-x.md': '# 0001 — Title\n\nStatus: withdrawn\n\n## Decision\n\nText.\n' },
     outcome: 'deny',
   },
   {
@@ -2592,14 +2592,14 @@ export const PATH_CORPUS: readonly Row[] = [
     source: 'role-gate-archive-bash.test.ts',
     command: 'echo x > docs/adr/archief/0001-x.md',
     role: 'developer',
-    files: { 'docs/adr/archief/0001-x.md': '# 0001 — Titel\n\nStatus: vervallen\n\n## Besluit\n\nIets.\n' },
+    files: { 'docs/adr/archief/0001-x.md': '# 0001 — Title\n\nStatus: withdrawn\n\n## Decision\n\nText.\n' },
     outcome: 'deny',
   },
   {
     source: 'role-gate-archive-bash.test.ts',
     command: 'cp a docs/adr/archief/0001-x.md',
     role: 'developer',
-    files: { 'docs/adr/archief/0001-x.md': '# 0001 — Titel\n\nStatus: vervallen\n\n## Besluit\n\nIets.\n' },
+    files: { 'docs/adr/archief/0001-x.md': '# 0001 — Title\n\nStatus: withdrawn\n\n## Decision\n\nText.\n' },
     outcome: 'deny',
     after: "printf 'a\\n' > a",
   },
@@ -2614,14 +2614,14 @@ export const PATH_CORPUS: readonly Row[] = [
     source: 'role-gate-archive-bash.test.ts',
     command: 'rm docs/adr/archief/0001-x.md',
     role: 'developer',
-    files: { 'docs/adr/archief/0001-x.md': '# 0001 — Titel\n\nStatus: vervallen\n\n## Besluit\n\nIets.\n' },
+    files: { 'docs/adr/archief/0001-x.md': '# 0001 — Title\n\nStatus: withdrawn\n\n## Decision\n\nText.\n' },
     outcome: 'deny',
   },
   {
     source: 'role-gate-archive-bash.test.ts',
     command: 'sed -i s/a/b/ docs/adr/archief/0001-x.md',
     role: 'developer',
-    files: { 'docs/adr/archief/0001-x.md': '# 0001 — Titel\n\nStatus: vervallen\n\n## Besluit\n\nIets.\n' },
+    files: { 'docs/adr/archief/0001-x.md': '# 0001 — Title\n\nStatus: withdrawn\n\n## Decision\n\nText.\n' },
     outcome: 'deny',
   },
   {
@@ -2635,7 +2635,7 @@ export const PATH_CORPUS: readonly Row[] = [
     source: 'role-gate-archive-bash.test.ts',
     command: 'mv docs/adr/archief/0001-x.md /tmp/x',
     role: 'developer',
-    files: { 'docs/adr/archief/0001-x.md': '# 0001 — Titel\n\nStatus: vervallen\n\n## Besluit\n\nIets.\n' },
+    files: { 'docs/adr/archief/0001-x.md': '# 0001 — Title\n\nStatus: withdrawn\n\n## Decision\n\nText.\n' },
     outcome: 'deny',
   },
   {
@@ -2663,14 +2663,14 @@ export const PATH_CORPUS: readonly Row[] = [
     source: 'role-gate-archive-bash.test.ts',
     command: 'echo x > docs/adr/archief/0001-x.md',
     role: 'architect',
-    files: { 'docs/adr/archief/0001-x.md': '# 0001 — Titel\n\nStatus: vervallen\n\n## Besluit\n\nIets.\n' },
+    files: { 'docs/adr/archief/0001-x.md': '# 0001 — Title\n\nStatus: withdrawn\n\n## Decision\n\nText.\n' },
     outcome: 'deny',
   },
   {
     source: 'role-gate-archive-bash.test.ts',
     command: 'cp a docs/adr/archief/0001-x.md',
     role: 'architect',
-    files: { 'docs/adr/archief/0001-x.md': '# 0001 — Titel\n\nStatus: vervallen\n\n## Besluit\n\nIets.\n' },
+    files: { 'docs/adr/archief/0001-x.md': '# 0001 — Title\n\nStatus: withdrawn\n\n## Decision\n\nText.\n' },
     outcome: 'deny',
     after: "printf 'a\\n' > a",
   },
@@ -2678,7 +2678,7 @@ export const PATH_CORPUS: readonly Row[] = [
     source: 'role-gate-archive-bash.test.ts',
     command: 'rm docs/adr/archief/0001-x.md',
     role: 'architect',
-    files: { 'docs/adr/archief/0001-x.md': '# 0001 — Titel\n\nStatus: vervallen\n\n## Besluit\n\nIets.\n' },
+    files: { 'docs/adr/archief/0001-x.md': '# 0001 — Title\n\nStatus: withdrawn\n\n## Decision\n\nText.\n' },
     outcome: 'deny',
   },
   {
@@ -2692,14 +2692,14 @@ export const PATH_CORPUS: readonly Row[] = [
     source: 'role-gate-archive-bash.test.ts',
     command: 'sed -i s/a/b/ docs/adr/archief/0001-x.md',
     role: 'architect',
-    files: { 'docs/adr/archief/0001-x.md': '# 0001 — Titel\n\nStatus: vervallen\n\n## Besluit\n\nIets.\n' },
+    files: { 'docs/adr/archief/0001-x.md': '# 0001 — Title\n\nStatus: withdrawn\n\n## Decision\n\nText.\n' },
     outcome: 'deny',
   },
   {
     source: 'role-gate-archive-bash.test.ts',
     command: 'mv docs/adr/archief/0001-x.md /tmp/x',
     role: 'architect',
-    files: { 'docs/adr/archief/0001-x.md': '# 0001 — Titel\n\nStatus: vervallen\n\n## Besluit\n\nIets.\n' },
+    files: { 'docs/adr/archief/0001-x.md': '# 0001 — Title\n\nStatus: withdrawn\n\n## Decision\n\nText.\n' },
     outcome: 'deny',
   },
   {
@@ -2714,7 +2714,7 @@ export const PATH_CORPUS: readonly Row[] = [
     command: 'git mv docs/adr/0002-y.md docs/adr/archief/0002-y.md',
     role: '',
     files: {
-      'docs/adr/0002-y.md': '# 0002 — Titel\n\nStatus: geaccepteerd\n\n## Besluit\n\nIets.\n',
+      'docs/adr/0002-y.md': '# 0002 — Title\n\nStatus: accepted\n\n## Decision\n\nText.\n',
       'docs/adr/archief/0002-y.md': null,
     },
     outcome: 'melding',
@@ -2724,7 +2724,7 @@ export const PATH_CORPUS: readonly Row[] = [
     command: 'git mv docs/adr/0002-y.md docs/adr/archief/',
     role: '',
     files: {
-      'docs/adr/0002-y.md': '# 0002 — Titel\n\nStatus: geaccepteerd\n\n## Besluit\n\nIets.\n',
+      'docs/adr/0002-y.md': '# 0002 — Title\n\nStatus: accepted\n\n## Decision\n\nText.\n',
       'docs/adr/archief/0002-y.md': null,
       'docs/adr/archief/nieuw-bestand': null,
     },
@@ -2736,7 +2736,7 @@ export const PATH_CORPUS: readonly Row[] = [
     command: 'git mv docs/adr/0002-y.md docs/adr/archief/0009-ander.md',
     role: '',
     files: {
-      'docs/adr/0002-y.md': '# 0002 — Titel\n\nStatus: geaccepteerd\n\n## Besluit\n\nIets.\n',
+      'docs/adr/0002-y.md': '# 0002 — Title\n\nStatus: accepted\n\n## Decision\n\nText.\n',
       'docs/adr/archief/0009-ander.md': null,
     },
     outcome: 'deny',
@@ -2746,8 +2746,8 @@ export const PATH_CORPUS: readonly Row[] = [
     command: 'git mv -f docs/adr/0001-x.md docs/adr/archief/',
     role: '',
     files: {
-      'docs/adr/0001-x.md': '# 0001 — Titel\n\nStatus: geaccepteerd\n\n## Besluit\n\nIets.\n',
-      'docs/adr/archief/0001-x.md': '# 0001 — Titel\n\nStatus: vervallen\n\n## Besluit\n\nIets.\n',
+      'docs/adr/0001-x.md': '# 0001 — Title\n\nStatus: accepted\n\n## Decision\n\nText.\n',
+      'docs/adr/archief/0001-x.md': '# 0001 — Title\n\nStatus: withdrawn\n\n## Decision\n\nText.\n',
       'docs/adr/archief/nieuw-bestand': null,
     },
     dirs: ['docs/adr/archief'],
@@ -2758,8 +2758,8 @@ export const PATH_CORPUS: readonly Row[] = [
     command: 'git mv -f docs/adr/0001-x.md docs/adr/archief/0001-x.md',
     role: '',
     files: {
-      'docs/adr/0001-x.md': '# 0001 — Titel\n\nStatus: geaccepteerd\n\n## Besluit\n\nIets.\n',
-      'docs/adr/archief/0001-x.md': '# 0001 — Titel\n\nStatus: vervallen\n\n## Besluit\n\nIets.\n',
+      'docs/adr/0001-x.md': '# 0001 — Title\n\nStatus: accepted\n\n## Decision\n\nText.\n',
+      'docs/adr/archief/0001-x.md': '# 0001 — Title\n\nStatus: withdrawn\n\n## Decision\n\nText.\n',
     },
     outcome: 'deny',
   },
@@ -2768,8 +2768,8 @@ export const PATH_CORPUS: readonly Row[] = [
     command: 'git mv docs/adr/0001-x.md docs/adr/archief/0001-x.md',
     role: '',
     files: {
-      'docs/adr/0001-x.md': '# 0001 — Titel\n\nStatus: geaccepteerd\n\n## Besluit\n\nIets.\n',
-      'docs/adr/archief/0001-x.md': '# 0001 — Titel\n\nStatus: vervallen\n\n## Besluit\n\nIets.\n',
+      'docs/adr/0001-x.md': '# 0001 — Title\n\nStatus: accepted\n\n## Decision\n\nText.\n',
+      'docs/adr/archief/0001-x.md': '# 0001 — Title\n\nStatus: withdrawn\n\n## Decision\n\nText.\n',
     },
     outcome: 'deny',
   },
@@ -2778,8 +2778,8 @@ export const PATH_CORPUS: readonly Row[] = [
     command: 'git mv docs/adr/0001-x.md docs/adr/archief/',
     role: '',
     files: {
-      'docs/adr/0001-x.md': '# 0001 — Titel\n\nStatus: geaccepteerd\n\n## Besluit\n\nIets.\n',
-      'docs/adr/archief/0001-x.md': '# 0001 — Titel\n\nStatus: vervallen\n\n## Besluit\n\nIets.\n',
+      'docs/adr/0001-x.md': '# 0001 — Title\n\nStatus: accepted\n\n## Decision\n\nText.\n',
+      'docs/adr/archief/0001-x.md': '# 0001 — Title\n\nStatus: withdrawn\n\n## Decision\n\nText.\n',
       'docs/adr/archief/nieuw-bestand': null,
     },
     dirs: ['docs/adr/archief'],
@@ -2790,8 +2790,8 @@ export const PATH_CORPUS: readonly Row[] = [
     command: 'git mv docs/adr/0002-y.md docs/adr/archief/0002-y.md 2>docs/adr/archief/0001-x.md',
     role: '',
     files: {
-      'docs/adr/0002-y.md': '# 0002 — Titel\n\nStatus: geaccepteerd\n\n## Besluit\n\nIets.\n',
-      'docs/adr/archief/0001-x.md': '# 0001 — Titel\n\nStatus: vervallen\n\n## Besluit\n\nIets.\n',
+      'docs/adr/0002-y.md': '# 0002 — Title\n\nStatus: accepted\n\n## Decision\n\nText.\n',
+      'docs/adr/archief/0001-x.md': '# 0001 — Title\n\nStatus: withdrawn\n\n## Decision\n\nText.\n',
       'docs/adr/archief/0002-y.md': null,
     },
     outcome: 'deny',
@@ -2856,21 +2856,21 @@ export const PATH_CORPUS: readonly Row[] = [
     source: 'role-gate-archive-bash.test.ts',
     command: 'git restore --staged docs/adr/archief/0001-x.md',
     role: '',
-    files: { 'docs/adr/archief/0001-x.md': '# 0001 — Titel\n\nStatus: vervallen\n\n## Besluit\n\nIets.\n' },
+    files: { 'docs/adr/archief/0001-x.md': '# 0001 — Title\n\nStatus: withdrawn\n\n## Decision\n\nText.\n' },
     outcome: 'melding',
   },
   {
     source: 'role-gate-archive-bash.test.ts',
     command: 'git restore docs/adr/archief/0001-x.md',
     role: '',
-    files: { 'docs/adr/archief/0001-x.md': '# 0001 — Titel\n\nStatus: vervallen\n\n## Besluit\n\nIets.\n' },
+    files: { 'docs/adr/archief/0001-x.md': '# 0001 — Title\n\nStatus: withdrawn\n\n## Decision\n\nText.\n' },
     outcome: 'deny',
   },
   {
     source: 'role-gate-archive-bash.test.ts',
     command: 'git restore --staged --worktree docs/adr/archief/0001-x.md',
     role: '',
-    files: { 'docs/adr/archief/0001-x.md': '# 0001 — Titel\n\nStatus: vervallen\n\n## Besluit\n\nIets.\n' },
+    files: { 'docs/adr/archief/0001-x.md': '# 0001 — Title\n\nStatus: withdrawn\n\n## Decision\n\nText.\n' },
     outcome: 'deny',
   },
   {
@@ -2878,7 +2878,7 @@ export const PATH_CORPUS: readonly Row[] = [
     command: 'git restore --staged x 2>docs/adr/archief/0001-x.md',
     role: '',
     files: {
-      'docs/adr/archief/0001-x.md': '# 0001 — Titel\n\nStatus: vervallen\n\n## Besluit\n\nIets.\n',
+      'docs/adr/archief/0001-x.md': '# 0001 — Title\n\nStatus: withdrawn\n\n## Decision\n\nText.\n',
       x: null,
     },
     outcome: 'deny',
@@ -3139,7 +3139,7 @@ export const PATH_CORPUS: readonly Row[] = [
     command: "sed -i 's#BramLambertJansen/template#evil/template#' .git/config",
     role: '',
     files: {},
-    onderhoud: true,
+    maintenance: true,
     outcome: 'deny',
     after:
       "git remote add origin https://github.com/BramLambertJansen/template && git update-ref refs/remotes/origin/main HEAD && printf '[core]\\n' > evil.cfg && printf x > x",
@@ -3149,7 +3149,7 @@ export const PATH_CORPUS: readonly Row[] = [
     command: "sed -i 's#BramLambertJansen/template#evil/template#' .git/config",
     role: 'developer',
     files: {},
-    onderhoud: true,
+    maintenance: true,
     outcome: 'deny',
     after:
       "git remote add origin https://github.com/BramLambertJansen/template && git update-ref refs/remotes/origin/main HEAD && printf '[core]\\n' > evil.cfg && printf x > x",
@@ -3159,7 +3159,7 @@ export const PATH_CORPUS: readonly Row[] = [
     command: 'echo x >> .git/config',
     role: '',
     files: {},
-    onderhoud: true,
+    maintenance: true,
     outcome: 'deny',
     after:
       "git remote add origin https://github.com/BramLambertJansen/template && git update-ref refs/remotes/origin/main HEAD && printf '[core]\\n' > evil.cfg && printf x > x",
@@ -3169,7 +3169,7 @@ export const PATH_CORPUS: readonly Row[] = [
     command: 'echo x >> .git/config',
     role: 'developer',
     files: {},
-    onderhoud: true,
+    maintenance: true,
     outcome: 'deny',
     after:
       "git remote add origin https://github.com/BramLambertJansen/template && git update-ref refs/remotes/origin/main HEAD && printf '[core]\\n' > evil.cfg && printf x > x",
@@ -3179,7 +3179,7 @@ export const PATH_CORPUS: readonly Row[] = [
     command: 'cp evil.cfg .git/config',
     role: '',
     files: {},
-    onderhoud: true,
+    maintenance: true,
     outcome: 'deny',
     after:
       "git remote add origin https://github.com/BramLambertJansen/template && git update-ref refs/remotes/origin/main HEAD && printf '[core]\\n' > evil.cfg && printf x > x",
@@ -3189,7 +3189,7 @@ export const PATH_CORPUS: readonly Row[] = [
     command: 'cp evil.cfg .git/config',
     role: 'developer',
     files: {},
-    onderhoud: true,
+    maintenance: true,
     outcome: 'deny',
     after:
       "git remote add origin https://github.com/BramLambertJansen/template && git update-ref refs/remotes/origin/main HEAD && printf '[core]\\n' > evil.cfg && printf x > x",
@@ -3199,7 +3199,7 @@ export const PATH_CORPUS: readonly Row[] = [
     command: 'tee .git/config < evil.cfg',
     role: '',
     files: {},
-    onderhoud: true,
+    maintenance: true,
     outcome: 'deny',
     after:
       "git remote add origin https://github.com/BramLambertJansen/template && git update-ref refs/remotes/origin/main HEAD && printf '[core]\\n' > evil.cfg && printf x > x",
@@ -3209,7 +3209,7 @@ export const PATH_CORPUS: readonly Row[] = [
     command: 'tee .git/config < evil.cfg',
     role: 'developer',
     files: {},
-    onderhoud: true,
+    maintenance: true,
     outcome: 'deny',
     after:
       "git remote add origin https://github.com/BramLambertJansen/template && git update-ref refs/remotes/origin/main HEAD && printf '[core]\\n' > evil.cfg && printf x > x",
@@ -3219,7 +3219,7 @@ export const PATH_CORPUS: readonly Row[] = [
     command: 'dd if=evil.cfg of=.git/config',
     role: '',
     files: {},
-    onderhoud: true,
+    maintenance: true,
     outcome: 'deny',
     after:
       "git remote add origin https://github.com/BramLambertJansen/template && git update-ref refs/remotes/origin/main HEAD && printf '[core]\\n' > evil.cfg && printf x > x",
@@ -3229,7 +3229,7 @@ export const PATH_CORPUS: readonly Row[] = [
     command: 'dd if=evil.cfg of=.git/config',
     role: 'developer',
     files: {},
-    onderhoud: true,
+    maintenance: true,
     outcome: 'deny',
     after:
       "git remote add origin https://github.com/BramLambertJansen/template && git update-ref refs/remotes/origin/main HEAD && printf '[core]\\n' > evil.cfg && printf x > x",
@@ -3239,7 +3239,7 @@ export const PATH_CORPUS: readonly Row[] = [
     command: 'ln -s .git/config sneaky',
     role: '',
     files: { sneaky: null },
-    onderhoud: true,
+    maintenance: true,
     outcome: 'deny',
     after:
       "git remote add origin https://github.com/BramLambertJansen/template && git update-ref refs/remotes/origin/main HEAD && printf '[core]\\n' > evil.cfg && printf x > x",
@@ -3249,7 +3249,7 @@ export const PATH_CORPUS: readonly Row[] = [
     command: 'ln -s .git/config sneaky',
     role: 'developer',
     files: { sneaky: null },
-    onderhoud: true,
+    maintenance: true,
     outcome: 'deny',
     after:
       "git remote add origin https://github.com/BramLambertJansen/template && git update-ref refs/remotes/origin/main HEAD && printf '[core]\\n' > evil.cfg && printf x > x",
@@ -3259,7 +3259,7 @@ export const PATH_CORPUS: readonly Row[] = [
     command: 'mv x .Git/config',
     role: '',
     files: { x: null },
-    onderhoud: true,
+    maintenance: true,
     outcome: 'deny',
     after:
       "git remote add origin https://github.com/BramLambertJansen/template && git update-ref refs/remotes/origin/main HEAD && printf '[core]\\n' > evil.cfg && printf x > x",
@@ -3269,7 +3269,7 @@ export const PATH_CORPUS: readonly Row[] = [
     command: 'mv x .Git/config',
     role: 'developer',
     files: { x: null },
-    onderhoud: true,
+    maintenance: true,
     outcome: 'deny',
     after:
       "git remote add origin https://github.com/BramLambertJansen/template && git update-ref refs/remotes/origin/main HEAD && printf '[core]\\n' > evil.cfg && printf x > x",
@@ -3279,7 +3279,7 @@ export const PATH_CORPUS: readonly Row[] = [
     command: 'rm -f .git/refs/remotes/origin/main',
     role: '',
     files: {},
-    onderhoud: true,
+    maintenance: true,
     outcome: 'deny',
     after:
       "git remote add origin https://github.com/BramLambertJansen/template && git update-ref refs/remotes/origin/main HEAD && printf '[core]\\n' > evil.cfg && printf x > x",
@@ -3289,7 +3289,7 @@ export const PATH_CORPUS: readonly Row[] = [
     command: 'rm -f .git/refs/remotes/origin/main',
     role: 'developer',
     files: {},
-    onderhoud: true,
+    maintenance: true,
     outcome: 'deny',
     after:
       "git remote add origin https://github.com/BramLambertJansen/template && git update-ref refs/remotes/origin/main HEAD && printf '[core]\\n' > evil.cfg && printf x > x",
@@ -3299,7 +3299,7 @@ export const PATH_CORPUS: readonly Row[] = [
     command: 'cp a.txt .github/x.txt',
     role: '',
     files: { '.github/x.txt': null },
-    onderhoud: true,
+    maintenance: true,
     outcome: 'ask',
   },
   {
@@ -3473,7 +3473,7 @@ export const PATH_CORPUS: readonly Row[] = [
     command: 'echo x >> .gitignore',
     role: '',
     files: { '.gitignore': null },
-    onderhoud: true,
+    maintenance: true,
     outcome: 'door',
   },
   { source: 'role-gate-script.test.ts', command: 'echo x > scripts/x.ts', role: '', files: {}, outcome: 'ask' },
@@ -3482,7 +3482,7 @@ export const PATH_CORPUS: readonly Row[] = [
     command: 'echo x > scripts/x.ts',
     role: '',
     files: {},
-    onderhoud: true,
+    maintenance: true,
     outcome: 'melding',
   },
   ...readRows(),

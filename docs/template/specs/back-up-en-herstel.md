@@ -1,5 +1,5 @@
 ---
-status: proposed # voorstel | goedgekeurd | vervallen — architect of hoofdsessie zet de status in het voorstel, de merge door de eigenaar is het besluit (ADR 0046); gebouwd volgt uit de AC-dekking (ADR 0104)
+status: proposed # proposed | approved | withdrawn — the architect or the main session sets the status in the proposal, the owner's merge is the decision (ADR 0046); built follows from the AC coverage (ADR 0104)
 namespace: backup
 ---
 
@@ -197,12 +197,12 @@ n/a — the app calls no external service ("Roles and who sees what": the app do
 
 No screen. Texts for people are in the mails and the runbook.
 
-- "Back-up van {app} mislukt": "De back-up van {tijd} is mislukt ({code}). De laatste geslaagde is van {laatste}. Volg
-  docs/operations/back-up-en-herstel.md, sectie 'Back-up mislukt'."
-- "Back-up van {app} veel kleiner dan normaal": "De export van {tijd} is {grootte}, normaal rond {mediaan}. Controleer of er
-  data is verdwenen."
-- "Hersteltest van {app} mislukt": code and the section "Hersteltest mislukt".
-- "Back-ups van {app} niet opgeruimd": "De nieuwste back-up is van {laatste}; er is niets gewist."
+- "Backup of {app} failed": "The backup of {time} failed ({code}). The last successful one is of {last}. Follow
+  docs/operations/back-up-en-herstel.md, section 'Backup failed'."
+- "Backup of {app} much smaller than usual": "The export of {time} is {size}, usually around {median}. Check whether
+  data has disappeared."
+- "Restore test of {app} failed": code and the section "Restore test failed".
+- "Backups of {app} not cleaned up": "The newest backup is of {last}; nothing was deleted."
 
 ## Acceptance criteria
 
@@ -250,9 +250,9 @@ No screen. Texts for people are in the mails and the runbook.
   `db/init/`, installs no pgTAP, afterwards the session and verification rows from the export no longer exist, the
   `session_version` of every user is raised by one and there is one audit entry `core.restore` with the file name as
   `target_id` and empty `details`. Test: `test/backup/herstel.int.test.ts` (new)
-- **backup/AC-16** — Given the runbook and the recovery sheet template, then they have the sections "Map instellen", "Planner
-  instellen", "Back-up mislukt", "Hersteltest mislukt", "Nieuwe server", "Volledig herstel", "Eén rij terughalen" and
-  "Sleutel of geheim kwijt", and the recovery sheet asks for the comparison of `age-keygen -y` with `BACKUP_PUBLIC_KEY`
+- **backup/AC-16** — Given the runbook and the recovery sheet template, then they have the sections "Set up the folder", "Set up the
+  scheduler", "Backup failed", "Restore test failed", "New server", "Full restore", "Bring back one row" and
+  "Lost key or secret", and the recovery sheet asks for the comparison of `age-keygen -y` with `BACKUP_PUBLIC_KEY`
   (structure test). Test: `test/docs/back-up-runbook.test.ts` (new)
 
 **Part B**

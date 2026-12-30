@@ -69,8 +69,8 @@ describe('pnpm-sandbox/AC-4: the pure core pnpmInstallCommand', () => {
   ];
   const purge = '--config.confirm-modules-purge=false';
 
-  test('pnpm-sandbox/AC-4: werkmap gives the arguments and environment of worktree-install', () => {
-    expect(pnpmInstallCommand(base, { mode: 'werkmap' })).toStrictEqual({
+  test('pnpm-sandbox/AC-4: worktree gives the arguments and environment of worktree-install', () => {
+    expect(pnpmInstallCommand(base, { mode: 'worktree' })).toStrictEqual({
       command: 'pnpm',
       args: worktreeArgs,
       env: xdg,
@@ -86,7 +86,7 @@ describe('pnpm-sandbox/AC-4: the pure core pnpmInstallCommand', () => {
   });
 
   test('pnpm-sandbox/AC-4: cloud adds --config.confirm-modules-purge=false as the last argument, in both modes', () => {
-    expect(pnpmInstallCommand(base, { mode: 'werkmap', cloud: true })).toStrictEqual({
+    expect(pnpmInstallCommand(base, { mode: 'worktree', cloud: true })).toStrictEqual({
       command: 'pnpm',
       args: [...worktreeArgs, purge],
       env: xdg,
@@ -154,7 +154,7 @@ describe('pnpm-sandbox/AC-5: only scripts/kit/pnpm-install.mjs starts a pnpm ins
     expect(hits).toStrictEqual(['kit/pnpm-install.mjs']);
   });
 
-  test('pnpm-sandbox/AC-5: worktree-install.mjs imports installeer from the module', () => {
+  test('pnpm-sandbox/AC-5: worktree-install.mjs imports install from the module', () => {
     const source = readFileSync(path.join(REPO, 'scripts/kit/worktree-install.mjs'), 'utf8');
 
     expect(source).toMatch(/import\s*\{[^}]*\binstall\b[^}]*\}\s*from\s*['"]\.\/pnpm-install\.mjs['"]/);
@@ -181,7 +181,7 @@ function pnpmStub(body: string): { bin: string; log: string; marker: string } {
   return { bin, log, marker };
 }
 
-function runCli(mode: 'werkmap' | 'setup', bin: string, extra: { cloud?: boolean; tmpdir?: string } = {}) {
+function runCli(mode: 'worktree' | 'setup', bin: string, extra: { cloud?: boolean; tmpdir?: string } = {}) {
   return spawnSync(process.execPath, [CLI, '--mode', mode, ...(extra.cloud === true ? ['--cloud'] : [])], {
     cwd: tmp('pnpm-project-'),
     encoding: 'utf8',
@@ -194,9 +194,9 @@ function runCli(mode: 'werkmap' | 'setup', bin: string, extra: { cloud?: boolean
   });
 }
 
-const MODI = ['werkmap', 'setup'] as const;
+const MODI = ['worktree', 'setup'] as const;
 const LOCK_ERROR = "echo 'ERR_PNPM_STORE_DIR_OPEN_OPERATION_LOCK' >&2; exit 1";
-const NETWORK_LINE = '✗ pnpm install failed (exit 1): probably no network → docs/ENVIRONMENT.md, Problemen.';
+const NETWORK_LINE = '✗ pnpm install failed (exit 1): probably no network → docs/ENVIRONMENT.md, Problems.';
 const TRUSTED_LINE =
   '  → is the network access of the environment set to Trusted (claude.ai/code)? Is the proxy reachable?';
 
@@ -211,11 +211,11 @@ describe('pnpm-sandbox/AC-6: the message after a failed install', () => {
       expect(r.status, r.stderr).toBe(1);
       expect(r.stderr).toContain('ERR_PNPM_STORE_DIR_OPEN_OPERATION_LOCK');
       expect(r.stderr).toContain(
-        '✗ pnpm install failed (exit 1): see the pnpm error above → docs/ENVIRONMENT.md, Problemen.',
+        '✗ pnpm install failed (exit 1): see the pnpm error above → docs/ENVIRONMENT.md, Problems.',
       );
       expectAbsent(r.stderr, /probably no network/, {
         recognizes: [NETWORK_LINE],
-        allows: ['✗ pnpm install failed (exit 1): see the pnpm error above → docs/ENVIRONMENT.md, Problemen.'],
+        allows: ['✗ pnpm install failed (exit 1): see the pnpm error above → docs/ENVIRONMENT.md, Problems.'],
       });
     },
   );
@@ -225,7 +225,7 @@ describe('pnpm-sandbox/AC-6: the message after a failed install', () => {
     (code) => {
       const { bin } = pnpmStub(`echo '${code}' >&2; exit 1`);
 
-      const r = runCli('werkmap', bin);
+      const r = runCli('worktree', bin);
 
       expect(r.status, r.stderr).toBe(1);
       expect(r.stderr).toContain(NETWORK_LINE);
@@ -248,7 +248,7 @@ describe('pnpm-sandbox/AC-6: the message after a failed install', () => {
   test('pnpm-sandbox/AC-6: the exit code of pnpm comes back in the message and as the exit code of the CLI', () => {
     const { bin } = pnpmStub("echo 'something else' >&2; exit 3");
 
-    const r = runCli('werkmap', bin);
+    const r = runCli('worktree', bin);
 
     expect(r.status, r.stderr).toBe(3);
     expect(r.stderr).toContain('✗ pnpm install failed (exit 3): see the pnpm error above');
@@ -274,7 +274,7 @@ describe('pnpm-sandbox/AC-7: the base directory cannot be created', () => {
       const r = runCli(mode, bin, { tmpdir: '/proc/none' });
 
       expect(r.status, r.stderr).toBe(1);
-      expect(r.stderr).toMatch(/^✗ pnpm-installeer: \/proc\/none\S* cannot be created \(.+\); check TMPDIR$/m);
+      expect(r.stderr).toMatch(/^✗ pnpm-install: \/proc\/none\S* cannot be created \(.+\); check TMPDIR$/m);
       // On every start the stub writes a log file and a marker file beside itself: so only `pnpm` is there.
       expect(readdirSync(path.dirname(marker)), 'pnpm was started').toStrictEqual(['pnpm']);
     },
@@ -327,8 +327,8 @@ function kooiFixture(): { worktree: string; filePath: string } {
   writeFileSync(path.join(worktree, 'pnpm-lock.yaml'), fixtureLock());
   // In CI the repo is under the home directory and invisible in the cage: the module travels along in the working directory.
   copyFileSync(CLI, path.join(worktree, 'pnpm-install.mjs'));
-  // pnpm-install.mjs imports the shared word-table loader; without rails/ next to it the loader gives null.
-  copyFileSync(path.join(REPO, 'scripts/kit/word-table.mjs'), path.join(worktree, 'word-table.mjs'));
+  // pnpm-install.mjs imports the flag check.
+  copyFileSync(path.join(REPO, 'scripts/kit/flags.mjs'), path.join(worktree, 'flags.mjs'));
   return { worktree, filePath: `${bin}:${path.dirname(process.execPath)}:${process.env['PATH'] ?? '/usr/bin:/bin'}` };
 }
 
@@ -353,12 +353,12 @@ describe('pnpm-sandbox/AC-2 and AC-3: installing in the strict cage', () => {
   );
 
   test(
-    'pnpm-sandbox/AC-3: pnpm install with the environment of werkmap but without XDG_RUNTIME_DIR fails in the cage (ADR 0110)',
+    'pnpm-sandbox/AC-3: pnpm install with the environment of worktree but without XDG_RUNTIME_DIR fails in the cage (ADR 0110)',
     (ctx) => {
       ctx.skip(capability('cage').missing, capability('cage').message);
       const { worktree, filePath } = kooiFixture();
       const base = path.join(worktree, 'base');
-      const { args, env } = pnpmInstallCommand(base, { mode: 'werkmap' });
+      const { args, env } = pnpmInstallCommand(base, { mode: 'worktree' });
       const withoutRuntime = Object.fromEntries(Object.entries(env).filter(([name]) => name !== 'XDG_RUNTIME_DIR'));
 
       const r = inKooi(`mkdir -p '${base}' && pnpm ${args.join(' ')}`, {

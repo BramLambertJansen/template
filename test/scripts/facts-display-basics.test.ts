@@ -12,17 +12,15 @@ function componentLine(stdout: string, name: string): string {
   return lines[0] ?? '';
 }
 
-test('ui-weergave-basis/AC-16: feiten componenten shows Avatar, Image and StatTile with variants', () => {
-  const result = spawnSync(process.execPath, ['scripts/kit/facts.mjs', 'componenten'], {
+test('ui-weergave-basis/AC-16: facts components shows Avatar, Image and StatTile with variants', () => {
+  const result = spawnSync(process.execPath, ['scripts/kit/facts.mjs', 'components'], {
     cwd: ROOT,
     encoding: 'utf8',
   });
   expect(result.status, result.stderr).toBe(0);
-  expect(componentLine(result.stdout, 'Avatar')).toBe(
-    '- Avatar · publiek · src/core/web/ui/avatar.tsx · size=lg|md|sm',
-  );
+  expect(componentLine(result.stdout, 'Avatar')).toBe('- Avatar · public · src/core/web/ui/avatar.tsx · size=lg|md|sm');
   expect(componentLine(result.stdout, 'Image')).toBe(
-    '- Image · publiek · src/core/web/ui/image.tsx · ratio=portrait|square|video',
+    '- Image · public · src/core/web/ui/image.tsx · ratio=portrait|square|video',
   );
-  expect(componentLine(result.stdout, 'StatTile')).toBe('- StatTile · publiek · src/core/web/ui/stat-tile.tsx');
+  expect(componentLine(result.stdout, 'StatTile')).toBe('- StatTile · public · src/core/web/ui/stat-tile.tsx');
 });

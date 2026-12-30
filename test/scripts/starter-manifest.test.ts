@@ -201,12 +201,12 @@ describe('starter manifest: the check itself', () => {
   test('it does not follow src/, and a listed factory file or a named exception does not count', () => {
     const manifest: Manifest = {
       files: ['scripts/a.mjs', 'scripts/kit/cage.mjs'],
-      exceptions: [{ file: 'scripts/a.mjs', import: 'rails/hooks/lib/bilingual.mjs', reason: 'example' }],
+      exceptions: [{ file: 'scripts/a.mjs', import: 'rails/hooks/lib/parsed-words.mjs', reason: 'example' }],
     };
     const reader = sources({
       'scripts/a.mjs': [
         "import { a } from './kit/cage.mjs';",
-        "const b = await import('../rails/hooks/lib/bilingual.mjs');",
+        "const b = await import('../rails/hooks/lib/parsed-words.mjs');",
         "import { c } from '../src/x.ts';",
       ].join('\n'),
       'src/x.ts': "import { d } from '../scripts/kit/facts.mjs';",

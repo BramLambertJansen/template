@@ -27,16 +27,16 @@ function repo(files: Record<string, string>): string {
   return root;
 }
 
-/** The link reports ("wijst naar niets") about `file`. */
+/** The link reports ("points to nothing") about `file`. */
 async function linkMessages(files: Record<string, string>, file: string): Promise<string[]> {
   return (await docsViolations(repo(files)))
     .filter(({ message }) => message.includes(file) && message.includes('points to nothing'))
     .map(({ message }) => message);
 }
 
-const OLD = '# 0015 — Demo\n\nStatus: vervallen\n';
+const OLD = '# 0015 — Demo\n\nStatus: withdrawn\n';
 const ARCHIVE_ADR = { 'docs/adr/archief/0015-demo.md': OLD };
-const spec = (link: string): string => `---\nstatus: goedgekeurd\n---\n\n# Demo\n\nSee [x](${link}).\n`;
+const spec = (link: string): string => `---\nstatus: approved\n---\n\n# Demo\n\nSee [x](${link}).\n`;
 
 describe('adr-archief: links from specs to archived ADRs', () => {
   test('adr-archief a spec in docs/specs/ with a link to docs/adr/NNNN-*.md that is in archief/: green', async () => {
@@ -46,7 +46,9 @@ describe('adr-archief: links from specs to archived ADRs', () => {
 
   test('adr-archief the same with an anchor: green', async () => {
     const file = 'docs/specs/demo.md';
-    expect(await linkMessages({ ...ARCHIVE_ADR, [file]: spec('../adr/0015-demo.md#besluit') }, file)).toStrictEqual([]);
+    expect(await linkMessages({ ...ARCHIVE_ADR, [file]: spec('../adr/0015-demo.md#decision') }, file)).toStrictEqual(
+      [],
+    );
   });
 
   test('adr-archief a spec under docs/template/specs/ with a link to an archived ADR: green', async () => {
@@ -86,7 +88,7 @@ describe('adr-archief: links from specs to archived ADRs', () => {
 
   test('adr-archief an ADR in docs/adr/ with a link to an archived ADR: still green', async () => {
     const file = 'docs/adr/0061-actief.md';
-    const text = '# 0061 — Active\n\nStatus: geaccepteerd\n\nSee [0015](0015-demo.md).\n';
+    const text = '# 0061 — Active\n\nStatus: accepted\n\nSee [0015](0015-demo.md).\n';
     expect(await linkMessages({ ...ARCHIVE_ADR, [file]: text }, file)).toStrictEqual([]);
   });
 });

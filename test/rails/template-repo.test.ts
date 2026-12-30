@@ -42,7 +42,7 @@ describe('template-repo/AC-1: templateOf', () => {
   test.each([
     { name: 'owner with a hyphen and repo with a dot', repository: 'Bram-L/app.template' },
     { name: 'owner with an underscore', repository: 'bram_l/template' },
-  ])('template-repo/AC-1: $name is valid (same regular expression as onderhoud)', ({ repository }) => {
+  ])('template-repo/AC-1: $name is valid (same regular expression as maintenance)', ({ repository }) => {
     expect(attemptQuery(() => exported(roleGate, 'templateOf')({ repository }))).toStrictEqual({
       value: { repository },
     });
@@ -74,13 +74,13 @@ describe('template-repo/AC-1: loadConfig sets config.template', () => {
     expect(prop(config, 'template')).toStrictEqual({ repository: 'acme/vork' });
   });
 
-  test('template-repo/AC-1: the template (with onderhoud and template) has both', () => {
+  test('template-repo/AC-1: the template (with maintenance and template) has both', () => {
     const config = loadConfig(
       gatesWith({ template: { repository: 'acme/vork' }, maintenance: { repository: 'acme/vork' } }),
     );
 
     expect(prop(config, 'template')).toStrictEqual({ repository: 'acme/vork' });
-    expect(config.onderhoud).toStrictEqual({ repository: 'acme/vork' });
+    expect(config.maintenance).toStrictEqual({ repository: 'acme/vork' });
   });
 
   test('template-repo/AC-1: without template config.template is undefined', () => {
@@ -111,7 +111,7 @@ function repoWith(gates: Record<string, unknown>): string {
   const root = mkdtempSync(path.join(tmpdir(), 'template-repo-docs-'));
   const base: Record<string, unknown> = {
     gates: ['scripts/**'],
-    voorReview: ['scripts/**'],
+    beforeReview: ['scripts/**'],
     jsonGates: { 'package.json': ['scripts'] },
   };
   const files: Record<string, string> = {
@@ -145,7 +145,7 @@ describe('template-repo/AC-2: check-docs checks template in .claude/gates.json',
     expect(await templateMessages({})).toStrictEqual([TEMPLATE_MISSING]);
   });
 
-  test('template-repo/AC-2: also with only onderhoud (the template without the key) is red (template is missing)', async () => {
+  test('template-repo/AC-2: also with only maintenance (the template without the key) is red (template is missing)', async () => {
     expect(await templateMessages({ maintenance: { repository: 'acme/vork' } })).toContainEqual(TEMPLATE_MISSING);
   });
 
@@ -169,19 +169,19 @@ describe('template-repo/AC-2: check-docs checks template in .claude/gates.json',
       await templateMessages({ template: { repository: 'acme/two' }, maintenance: { repository: 'acme/one' } }),
     ).toStrictEqual([
       {
-        key: 'docs:gates:template-onderhoud',
+        key: 'docs:gates:template-maintenance',
         message: '.claude/gates.json: maintenance.repository (acme/one) differs from template.repository (acme/two)',
       },
     ]);
   });
 
-  test('template-repo/AC-2: onderhoud equal to template is green (the template)', async () => {
+  test('template-repo/AC-2: maintenance equal to template is green (the template)', async () => {
     expect(
       await templateMessages({ template: { repository: 'acme/vork' }, maintenance: { repository: 'acme/vork' } }),
     ).toStrictEqual([]);
   });
 
-  test('template-repo/AC-2: only template, without onderhoud, is green (an app)', async () => {
+  test('template-repo/AC-2: only template, without maintenance, is green (an app)', async () => {
     expect(await templateMessages({ template: { repository: 'acme/vork' } })).toStrictEqual([]);
   });
 
@@ -193,11 +193,11 @@ describe('template-repo/AC-2: check-docs checks template in .claude/gates.json',
     expect(list).toStrictEqual([]);
   });
 
-  test('template-repo/AC-2: in the real gates.json onderhoud, when present, equals template.repository', () => {
+  test('template-repo/AC-2: in the real gates.json maintenance, when present, equals template.repository', () => {
     const raw: unknown = JSON.parse(realGates());
-    const onderhoud = prop(prop(raw, 'maintenance'), 'repository');
+    const maintenance = prop(prop(raw, 'maintenance'), 'repository');
 
-    expect(onderhoud === undefined || onderhoud === templateRepositoryOf(realGates())).toBe(true);
+    expect(maintenance === undefined || maintenance === templateRepositoryOf(realGates())).toBe(true);
     expect(templateRepositoryOf(realGates())).toEqual(expect.any(String));
   });
 });
@@ -213,19 +213,19 @@ describe('template-repo/AC-6: functional-ui.mjs loses the dead functionalUiReaso
       expect(Reflect.get(functionalUi, name)).toBeUndefined();
       expectAbsent(SOURCE, new RegExp(`\\b${name}\\b`), {
         recognizes: [`function ${name}(change) {`, `export function ${name}({ changes }) {`, `${name}(pad)`],
-        // GEWIJZIGD (template-repo/AC-6): isFunctionalUiSpec was removed as dead code (english-conversion-expand D11).
+        // CHANGED (template-repo/AC-6, AC text holds): isFunctionalUiSpec was removed as dead code (ADR 0116).
         allows: ['isCoreUiSource', 'isUiTest', 'testChangeRisk'],
       });
     },
   );
 
   test('template-repo/AC-6: the other exports are unchanged', () => {
-    // GEWIJZIGD (template-repo/AC-6): isFunctionalUiSpec was removed as dead code (english-conversion-expand D11).
+    // CHANGED (template-repo/AC-6, AC text holds): isFunctionalUiSpec was removed as dead code (ADR 0116).
     expect(Object.keys(functionalUi).toSorted()).toStrictEqual(['isCoreUiSource', 'isUiTest', 'testChangeRisk']);
   });
 
   test('template-repo/AC-6: the other exports behave unchanged', () => {
-    // GEWIJZIGD (template-repo/AC-6): the two isFunctionalUiSpec cases went with the dead function (english-conversion-expand D11).
+    // CHANGED (template-repo/AC-6, AC text holds): the two isFunctionalUiSpec cases went with the dead function (ADR 0116).
     expect(functionalUi.isCoreUiSource('src/core/web/ui/toast.tsx')).toBe(true);
     expect(functionalUi.isCoreUiSource('src/core/web/ui/toast.test.tsx')).toBe(false);
     expect(functionalUi.isCoreUiSource('src/web/features/toast.tsx')).toBe(false);
@@ -245,9 +245,9 @@ describe('template-repo/AC-6: functional-ui.mjs loses the dead functionalUiReaso
 // AC-10 --------------------------------------------------------------------------------------------------------------
 
 // `git grep --untracked`: a new file that is not yet added counts too. Exit 1 = no match.
-function gitGrep(args: string[], paden: string[]): string[] {
+function gitGrep(args: string[], paths: string[]): string[] {
   try {
-    const out = execFileSync('git', ['grep', '--untracked', '-n', '-I', ...args, '--', ...paden], {
+    const out = execFileSync('git', ['grep', '--untracked', '-n', '-I', ...args, '--', ...paths], {
       cwd: ROOT,
       encoding: 'utf8',
     });

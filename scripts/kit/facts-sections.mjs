@@ -1,6 +1,6 @@
 // The sections of scripts/kit/facts.mjs, without a CLI. `specs`, `adr` and `phase` are pure functions over a reader
 // (meting-stuurt/AC-5): facts.mjs reads the worktree, `pnpm reading-path` also the base from git. The sections from
-// code (gates, migraties, routes, permissies, foutcodes, koppelingen, componenten, tokens) always read the worktree;
+// code (gates, migrations, routes, permissions, error-codes, integrations, components, tokens) always read the worktree;
 // TypeScript and the catalogue load only at their own section (test/scripts/facts-lazy.test.ts).
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { adrStatus, coverageOfSpec } from '../../rails/hooks/lib/ac-coverage.mjs';
@@ -16,11 +16,11 @@ import {
 } from './facts-text.mjs';
 import { jsonForm, readTokens, tokensText } from '../tokens.mjs';
 
-/** @typedef {import('../../rails/hooks/lib/ac-coverage.mjs').Boom} Boom */
+/** @typedef {import('../../rails/hooks/lib/ac-coverage.mjs').Tree} Tree */
 /** @typedef {import('../../rails/hooks/lib/ac-coverage.mjs').Coverage} Coverage */
 /**
- * `boom` (optional, lazy): the test files, specs and ADRs for the AC coverage; only the section `specs` asks for it.
- * @typedef {{ read: (path: string) => string | null, list: (map: string) => readonly string[], boom?: () => Boom }} Reader
+ * `tree` (optional, lazy): the test files, specs and ADRs for the AC coverage; only the section `specs` asks for it.
+ * @typedef {{ read: (path: string) => string | null, list: (map: string) => readonly string[], tree?: () => Tree }} Reader
  */
 /** @typedef {{ json: unknown, heading?: string, content: unknown }} Result */
 
@@ -28,7 +28,7 @@ const CATALOG = '/design-system';
 const THEME = 'src/web/styles/theme.css';
 
 /** The sections that come from files and so differ per reader. */
-export const READER_SECTIONS = /** @type {const} */ (['specs', 'adr', 'fase']);
+export const READER_SECTIONS = /** @type {const} */ (['specs', 'adr', 'phase']);
 
 /** @param {string} path */
 function readOrNull(path) {
@@ -39,7 +39,7 @@ function readOrNull(path) {
 export const worktree = {
   read: readOrNull,
   list: (map) => (existsSync(map) ? readdirSync(map) : []),
-  boom: () => worktreeTree('.'),
+  tree: () => worktreeTree('.'),
 };
 
 /** ADR or spec files of a directory, sorted. @param {Reader} reader @param {string} dir */
@@ -147,8 +147,7 @@ export async function reservedAdrNumbers() {
 export function adrs(reader, map = 'docs/adr') {
   return markdownFiles(reader, map).map((file) => {
     const text = reader.read(`${map}/${file}`) ?? '';
-    // The canonical Dutch status, also for an English status line (spec english-conversion-expand/AC-8, D2).
-    const status = adrStatus(text) ?? 'onbekend';
+    const status = adrStatus(text) ?? 'unknown';
     return { number: file.slice(0, 4), title: /^# \d{4} — (.+)$/m.exec(text)?.[1] ?? file, status };
   });
 }
@@ -156,29 +155,29 @@ export function adrs(reader, map = 'docs/adr') {
 const EMPTY_TREE = { files: [], read: () => null };
 
 /**
- * The status column (gebouwd-zonder-nummer/AC-25): `gebouwd`, `deels <n>/<m>` or the owner status.
+ * The status column (gebouwd-zonder-nummer/AC-25): `built`, `partly <n>/<m>` or the owner status.
  * @param {Coverage} coverage @param {string} raw the status as it stands in the spec
  */
 function statusColumn({ stand, owner, built, living }, raw) {
-  if (stand === 'gebouwd') return 'gebouwd';
-  if (stand === 'deels') return `deels ${String(built.length)}/${String(living.length)}`;
+  if (stand === 'built') return 'built';
+  if (stand === 'partly') return `partly ${String(built.length)}/${String(living.length)}`;
   return owner ?? raw;
 }
 
 /**
  * The specs of one directory with their derived state (ADR 0104): `{ spec, status, stand, built, living }`, `built`
- * and `living` as counts. The tree comes from `reader.boom` (lazy); a reader without a tree gives every spec an empty
- * `gebouwd`.
+ * and `living` as counts. The tree comes from `reader.tree` (lazy); a reader without a tree gives every spec an empty
+ * `built`.
  * @param {Reader} reader @param {string} [map]
  */
 export function specs(reader, map = 'docs/specs') {
   const names = markdownFiles(reader, map);
-  const boom = names.length === 0 ? EMPTY_TREE : (reader.boom?.() ?? EMPTY_TREE);
+  const tree = names.length === 0 ? EMPTY_TREE : (reader.tree?.() ?? EMPTY_TREE);
   return names.map((file) => {
     const path = `${map}/${file}`;
     const text = reader.read(path) ?? '';
-    const raw = /^status:\s*(\S+)/m.exec(text)?.[1] ?? 'onbekend';
-    const coverage = coverageOfSpec({ file: path, text }, boom);
+    const raw = /^status:\s*(\S+)/m.exec(text)?.[1] ?? 'unknown';
+    const coverage = coverageOfSpec({ file: path, text }, tree);
     return {
       spec: file,
       status: statusColumn(coverage, raw),
@@ -191,11 +190,11 @@ export function specs(reader, map = 'docs/specs') {
 
 /** A reader that asks for its tree once, also across several spec directories. @param {Reader} reader @returns {Reader} */
 function oneTree(reader) {
-  const { boom } = reader;
-  if (boom === undefined) return reader;
-  /** @type {Boom | undefined} */
+  const { tree } = reader;
+  if (tree === undefined) return reader;
+  /** @type {Tree | undefined} */
   let cache;
-  return { ...reader, boom: () => (cache ??= boom()) };
+  return { ...reader, tree: () => (cache ??= tree()) };
 }
 
 /**
@@ -232,7 +231,7 @@ export function readerSections(reader, { all, reserved = {}, next }) {
       );
     },
     adr: () => adrSection(reader, { all, reserved, next }),
-    fase: () => phaseOverview(reader.read('docs/dod.md')),
+    phase: () => phaseOverview(reader.read('docs/dod.md')),
   };
 }
 
@@ -244,7 +243,7 @@ function migrations() {
   const last = versions.at(-1) ?? null;
   return {
     last,
-    next: `tijdstempel > ${last ?? '0'} (dbmate new <name>; in the kit its last two digits become 60 to 99)`,
+    next: `timestamp > ${last ?? '0'} (dbmate new <name>; in the kit its last two digits become 60 to 99)`,
   };
 }
 
@@ -296,7 +295,7 @@ async function errorCodes() {
 }
 
 /**
- * JSON and text are equal, except where a section has its own text form (componenten).
+ * JSON and text are equal, except where a section has its own text form (components).
  * @param {() => unknown} load
  * @returns {() => Promise<Result>}
  */
@@ -313,11 +312,11 @@ export const codeSections = {
   gates: () => {
     const rows = gates.map(({ script, guarded, fast }) => ({
       script: `pnpm ${script}`,
-      kind: fast ? 'snel' : 'traag',
+      kind: fast ? 'fast' : 'slow',
       guarded,
     }));
     const required = requiredChecks.map(({ check, local, onlyCi }) => ({
-      kind: 'vereist',
+      kind: 'required',
       check,
       local,
       onlyCi,
@@ -325,22 +324,22 @@ export const codeSections = {
     }));
     return { json: [...rows, ...required], content: [...rows, ...requiredChecks.map(requiredLine)] };
   },
-  migraties: plain(migrations),
+  migrations: plain(migrations),
   routes: plain(routes),
-  permissies: plain(permissions),
-  foutcodes: plain(errorCodes),
+  permissions: plain(permissions),
+  'error-codes': plain(errorCodes),
   // Registry of the app and the trait catalogue from core (spec koppeling-agentlaag); both free of side effects.
-  koppelingen: async () => {
+  integrations: async () => {
     const { integrations } = await import('../../src/api/integrations/index.ts');
     const { integrationTraitCatalog } = await import('../../src/core/api/integrations/index.ts');
     return integrationsOverview(integrations.defs, integrationTraitCatalog());
   },
-  componenten: async () => {
+  components: async () => {
     const { components } = await import('./catalog.mjs');
     const list = components();
     return {
       json: { catalogue: CATALOG, list },
-      heading: `catalogus ${CATALOG}; publiek = exported from src/web/ui, intern = only inside the kit`,
+      heading: `catalog ${CATALOG}; public = exported from src/web/ui, internal = only inside the kit`,
       content: componentsText(list),
     };
   },
@@ -354,18 +353,4 @@ export const codeSections = {
   },
 };
 
-/** The order of the sections without a section name (everything), as facts.mjs always showed them. */
-export const ORDER = [
-  'gates',
-  'adr',
-  'specs',
-  'migraties',
-  'routes',
-  'permissies',
-  'foutcodes',
-  'koppelingen',
-  'componenten',
-  'tokens',
-  'fase',
-  'recepten',
-];
+export { ORDER } from './facts-text.mjs';

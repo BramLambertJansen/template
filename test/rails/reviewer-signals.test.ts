@@ -12,7 +12,7 @@ const reviewer = readFileSync(REVIEWER, 'utf8');
 const walkthrough = readFileSync(WALKTHROUGH, 'utf8');
 
 const STEP_7 =
-  '7. Answer each non-zero `## Signals` line: `Omzeiling: geen` or `signal file:line`, blocking until the owner approves it in the PR (review-checklists.md).';
+  '7. Answer each non-zero `## Signals` line: `Circumvention: none` or `signal file:line`, blocking until the owner approves it in the PR (review-checklists.md).';
 
 /** The numbered steps (a line starting with a digit and `. `) before `## Spec review mode`. */
 function steps(text: string): string[] {
@@ -56,7 +56,7 @@ describe('reviewer-signals/AC-3 the checklist has one signals line with the lite
   });
 
   test.each([
-    '`Omzeiling: geen`',
+    '`Circumvention: none`',
     '`signal file:line`',
     'spec `signals`',
     'unreadable',
@@ -103,7 +103,7 @@ describe('reviewer-signals/AC-6 agent-doorloop says the reviewer answers every n
       ?.replace(/\s+/g, ' ');
     expect(paragraph).toBeDefined();
     expect(paragraph).toContain('answers every non-zero line');
-    expect(paragraph).toContain('`Omzeiling: geen`');
+    expect(paragraph).toContain('`Circumvention: none`');
     expect(paragraph).toContain('`signal file:line`');
     expect(paragraph).not.toContain('judges every non-zero line');
   });

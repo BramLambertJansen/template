@@ -328,7 +328,7 @@ function recipes() {
     'job-id': '456',
     'check-id': '789',
     branch: 'feat/x',
-    // CHANGED (gh-endpoint-form/AC-13, R-TEST-02): AC-tekst klopt; the card has a row with text files (github-route/AC-15, #1785).
+    // CHANGED (gh-endpoint-form/AC-13, R-TEST-02): AC text holds; the card has a row with text files (github-route/AC-15, #1785).
     'title-file': '.pr-text/title.txt',
     'body-file': '.pr-text/body.md',
     zoekwoord: 'ratchet',

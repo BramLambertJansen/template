@@ -135,7 +135,7 @@ cursor contract (`src/core/shared/cursor.ts`) and `Table`; first on `/admin/acco
     (lines 14–15) is replaced by a reference to `decodeListCursor` and `containsPattern` from `#core/api/route/list-query.ts`. The routes stay
     `notImplemented` (R-ROLE-06, step 2 of the workflow). An import that is not used yet would fail on lint; the rail stops a copy
     as soon as the developer builds the route (OV-7). In `scripts/kit/templates/spec.md.tmpl` the escape sentence ("In `q`, `%`, `_` and `\`
-    are escaped …", English since spec english-conversion-strings, part Y) stays, because `test/rails/new-resource-list.test.ts` (test "escapen van %, _ en \\ bij zoeken") requires that text. That line only
+    are escaped …") stays, because `test/rails/new-resource-list.test.ts` (test "escapen van %, _ en \\ bij zoeken") requires that text. That line only
     gets `containsPattern` added, and the cursor line `decodeListCursor`. No other test reads the text of `route.ts.tmpl` literally.
     `test/rails/new-resource.test.ts` and `test/rails/contract-template-cursor-keys.test.ts` do read other files, but not this sentence.
 
@@ -160,14 +160,14 @@ n/a — built before this heading was in the template; the shape follows `docs/g
 
 | Place | Text |
 |---|---|
-| Search field (accounts) | label "Zoeken"; help text "Zoek op naam of e-mailadres." |
-| Filter Rol | label "Rol"; options "Alle rollen", "Gebruiker", "Beheerder" |
-| Filter Status | label "Status"; options "Alle statussen", "Actief", "Uitgenodigd" (and "Geblokkeerd" after spec accountbeheer-uitbreiding) |
-| Sorting | label "Sorteren"; options "Nieuwste eerst", "Oudste eerst", "Naam A–Z", "Naam Z–A" |
-| Clear | button "Filters wissen" (only visible if `q` or a filter is active; clears `q` and filters, the sorting stays) |
-| Empty with filters | "Geen accounts gevonden. Pas je zoekopdracht of filters aan." |
-| Status line (`aria-live="polite"`) | "{n} accounts getoond." / with more pages "{n} accounts getoond. Er zijn er meer." / while loading "Bezig met laden…" |
-| Generator (template) | label "Zoeken"; sorting "Nieuwste eerst", "Oudste eerst"; empty with filters "Niets gevonden. Pas je zoekopdracht aan." |
+| Search field (accounts) | label "Search"; help text "Search by name or email address." |
+| Filter Role | label "Role"; options "All roles", "User", "Administrator" |
+| Filter Status | label "Status"; options "All statuses", "Active", "Invited" (and "Blocked" after spec accountbeheer-uitbreiding) |
+| Sorting | label "Sort"; options "Newest first", "Oldest first", "Name A–Z", "Name Z–A" |
+| Clear | button "Clear filters" (only visible if `q` or a filter is active; clears `q` and filters, the sorting stays) |
+| Empty with filters | "No accounts found. Change your search or filters." |
+| Status line (`aria-live="polite"`) | "{n} accounts shown." / with more pages "{n} accounts shown. There are more." / while loading "Loading…" |
+| Generator (template) | label "Search"; sorting "Newest first", "Oldest first"; empty with filters "Nothing found. Change your search." |
 
 - **Focus order and keyboard:** search field → filters → sorting → "Filters wissen" → table → "Meer laden". Typing never moves the focus;
   Esc in the search field clears it (native `type="search"`); after "Filters wissen" the focus goes to the search field; after "Meer laden" the focus stays on the button.
@@ -344,13 +344,11 @@ n/a — built before this heading was in the template; the shape follows `docs/g
   (the comparisons with `sort`), the keys of `copy.accounts.sorts` in `src/web/copy/ui.ts` (only the keys; the label text stays, UI text is
   a separate track), the values in `src/web/features/design-system/page-examples.tsx`, the existing tests that name a sort value
   (`src/shared/contracts/accounts*.test.ts`, `src/core/api/account/accounts-cursor.test.ts`, `test/api/accounts-cursor-validation.int.test.ts`,
-  `test/api/accounts-sort.int.test.ts`, `e2e/list-page.spec.ts`, `e2e/list-page-sort.spec.ts`) and `docs/english-conversion.md` go along in one PR.
+  `test/api/accounts-sort.int.test.ts`, `e2e/list-page.spec.ts`, `e2e/list-page-sort.spec.ts`) go along in one PR.
   A changelog fragment with "When updating" names old → new for an app's own callers. Outside this change, and English
-  since later PRs (items under "API contracts" in `docs/english-conversion.md`): the filters and the fields of
+  since later PRs: the filters and the fields of
   `accountItem` and `inviteInput`; `FILE_SORTS` in `src/shared/contracts/files.ts`, the sortings of the generator
   (`scripts/kit/templates/`), of spec beheeroverzichten and of the security suite, and the example values in core tests.
-  Stays: the
-  frozen fixture `test/scripts/fixtures/english-conversion/expand/deel-j/new-resource/src/web/copy/ui.ts.fixture`.
 - **PR split** (R-WORK-05, R-WORK-07, ADR 0080 point 4; no path is `besluit-pr` or `altijdVragen`, so no critical work):
   1. **Decision PR (#669, merged):** only `docs/template/specs/lijstpagina.md`, with AC-17 to AC-23 as `(nog niet gebouwd)`. The status stayed
      `gebouwd # #514`. The marker may not be in a PR with code (spec specarchief-en-bouwvorm, AC-7), so that PR went first. The merge by the

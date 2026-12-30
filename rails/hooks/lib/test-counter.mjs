@@ -5,7 +5,7 @@
 
 import { testAsValue, typeArgs, conditionalTokens } from './test-condition.mjs';
 
-/** @typedef {{ kind: 'naam' | 'teken' | 'literal', text: string }} Token */
+/** @typedef {{ kind: 'name' | 'char' | 'literal', text: string }} Token */
 
 const NAME_START = /[\p{ID_Start}$_]/u;
 const NAME_PART = /[\p{ID_Continue}$‌‍]/u;
@@ -37,8 +37,8 @@ class Lexer {
   expressionStart() {
     const previous = this.previous();
     if (previous === undefined) return true;
-    if (previous.kind === 'naam') return EXPRESSION_WORDS.has(previous.text);
-    if (previous.kind !== 'teken' || !CLOSE_EXPRESSION.has(previous.text)) return previous.kind === 'teken';
+    if (previous.kind === 'name') return EXPRESSION_WORDS.has(previous.text);
+    if (previous.kind !== 'char' || !CLOSE_EXPRESSION.has(previous.text)) return previous.kind === 'char';
     if (previous.text === ')') return this.afterCheck;
     // After `}` (block or object) the line decides: a regex starts a new line, a division rarely does.
     return previous.text === '}' && /\n[ \t]*$/.test(this.source.slice(Math.max(0, this.i - 200), this.i));
@@ -47,9 +47,9 @@ class Lexer {
   /** @param {string} c */
   char(c) {
     const previous = this.previous();
-    if (c === '(') this.parens.push(previous?.kind === 'naam' && CHECK_WORDS.has(previous.text));
+    if (c === '(') this.parens.push(previous?.kind === 'name' && CHECK_WORDS.has(previous.text));
     if (c === ')') this.afterCheck = this.parens.pop() ?? false;
-    this.push('teken', c);
+    this.push('char', c);
     this.i += 1;
   }
 
@@ -89,7 +89,7 @@ class Lexer {
     else if (c === '<' && this.jsx && this.expressionStart() && this.element()) this.push('literal', '<>');
     else if (c === '?' && next === '.' && !/[0-9]/.test(this.source[this.i + 2] ?? '')) {
       // `a?.b` and `a?.()` as `.`: an optional chain stays a chain (`ctx?.skip()`).
-      this.push('teken', '.');
+      this.push('char', '.');
       this.i += 2;
     }
     else if (NAME_START.test(c)) this.name();
@@ -157,7 +157,7 @@ class Lexer {
   name() {
     const start = this.i;
     while (NAME_PART.test(this.source[this.i] ?? '')) this.i += 1;
-    this.push('naam', this.source.slice(start, this.i));
+    this.push('name', this.source.slice(start, this.i));
   }
 
   number() {
@@ -220,7 +220,7 @@ function parensParen(tokens) {
   /** @type {number[]} */
   const open = [];
   tokens.forEach((token, index) => {
-    if (token.kind !== 'teken') return;
+    if (token.kind !== 'char') return;
     if (token.text === '(') open.push(index);
     if (token.text === ')') paren.set(open.pop() ?? -1, index);
   });
@@ -229,9 +229,9 @@ function parensParen(tokens) {
 }
 
 
-/** @typedef {{ kind: 'eigenschap', name: string } | { kind: 'aanroep' }} Switch */
+/** @typedef {{ kind: 'property', name: string } | { kind: 'call' }} Switch */
 
-/** The call chain from a name: `.naam`, `(…)` and a tagged template. @param {Token[]} tokens @param {number} start @param {Map<number, number>} paren */
+/** The call chain from a name: `.name`, `(…)` and a tagged template. @param {Token[]} tokens @param {number} start @param {Map<number, number>} paren */
 function chain(tokens, start, paren) {
   /** @type {Switch[]} */
   const switches = [];
@@ -239,18 +239,18 @@ function chain(tokens, start, paren) {
   for (;;) {
     const token = tokens[j];
     const next = tokens[j + 1];
-    if (token?.text === '.' && token.kind === 'teken' && next?.text === '(' && next.kind === 'teken') {
+    if (token?.text === '.' && token.kind === 'char' && next?.text === '(' && next.kind === 'char') {
       j += 1;
-    } else if (token?.text === '.' && token.kind === 'teken' && next?.kind === 'naam') {
-      switches.push({ kind: 'eigenschap', name: next.text });
+    } else if (token?.text === '.' && token.kind === 'char' && next?.kind === 'name') {
+      switches.push({ kind: 'property', name: next.text });
       j += 2;
-    } else if (token?.kind === 'teken' && token.text === '(') {
-      switches.push({ kind: 'aanroep' });
+    } else if (token?.kind === 'char' && token.text === '(') {
+      switches.push({ kind: 'call' });
       j = (paren.get(j) ?? tokens.length) + 1;
-    } else if (token?.kind === 'teken' && token.text === '<' && typeArgs(tokens, j) !== null) {
+    } else if (token?.kind === 'char' && token.text === '<' && typeArgs(tokens, j) !== null) {
       j = typeArgs(tokens, j) ?? j;
     } else if (token?.kind === 'literal' && token.text === '`') {
-      switches.push({ kind: 'aanroep' });
+      switches.push({ kind: 'call' });
       j += 1;
     } else return switches;
   }
@@ -272,7 +272,7 @@ function testCases(root, switches) {
   let count = 0;
   let factory = false;
   for (const toggle of switches) {
-    if (toggle.kind === 'eigenschap') {
+    if (toggle.kind === 'property') {
       if (!CASE_MODIFIERS.has(toggle.name)) return count;
       factory = FACTORIES.has(toggle.name);
     } else if (factory) factory = false;
@@ -283,14 +283,14 @@ function testCases(root, switches) {
 
 /** 1 if the chain from the root calls a skip (`xit(`, `test.skipIf(c)(`). @param {string} root @param {Switch[]} switches */
 function skips(root, switches) {
-  if (SKIP_FUNCTIONS.has(root) && switches[0]?.kind === 'aanroep') return 1;
+  if (SKIP_FUNCTIONS.has(root) && switches[0]?.kind === 'call') return 1;
   if (!SUITE_NAMES.has(root)) return 0;
-  const call = switches.findLastIndex((toggle) => toggle.kind === 'aanroep');
+  const call = switches.findLastIndex((toggle) => toggle.kind === 'call');
   const out = switches
     .slice(0, call === -1 ? 0 : call)
-    .some((s) => s.kind === 'eigenschap' && SKIP_SUITE.has(s.name));
+    .some((s) => s.kind === 'property' && SKIP_SUITE.has(s.name));
   // A `.skip`/`.todo`/`.fixme` in the same chain is already counted by propertySkip: one skip per chain (`test.fails.skip(`).
-  const alreadyCounted = switches.some((s) => s.kind === 'eigenschap' && SKIP_EVERYWHERE.has(s.name));
+  const alreadyCounted = switches.some((s) => s.kind === 'property' && SKIP_EVERYWHERE.has(s.name));
   return out && !alreadyCounted ? 1 : 0;
 }
 
@@ -301,11 +301,11 @@ function skips(root, switches) {
 function propertySkip(tokens, index, paren) {
   const token = tokens[index];
   const previous = tokens[index - 1];
-  if (token === undefined || !SKIP_EVERYWHERE.has(token.text) || previous?.text !== '.' || previous.kind !== 'teken') return 0;
+  if (token === undefined || !SKIP_EVERYWHERE.has(token.text) || previous?.text !== '.' || previous.kind !== 'char') return 0;
   // Only the first in `test.skip.todo(`: one skip per chain.
   const before = tokens[index - 2];
-  if (before?.kind === 'naam' && SKIP_EVERYWHERE.has(before.text) && tokens[index - 3]?.text === '.') return 0;
-  return chain(tokens, index, paren).some((toggle) => toggle.kind === 'aanroep') ? 1 : 0;
+  if (before?.kind === 'name' && SKIP_EVERYWHERE.has(before.text) && tokens[index - 3]?.text === '.') return 0;
+  return chain(tokens, index, paren).some((toggle) => toggle.kind === 'call') ? 1 : 0;
 }
 
 /**
@@ -333,10 +333,10 @@ function telList(tokens) {
   const conditional = conditionalTokens(tokens, paren);
   const total = { cases: 0, skips: 0, conditional: testAsValue(tokens, paren) };
   tokens.forEach((token, index) => {
-    if (token.kind !== 'naam') return;
+    if (token.kind !== 'name') return;
     const previous = tokens[index - 1];
     total.skips += propertySkip(tokens, index, paren);
-    if (previous?.kind === 'teken' && previous.text === '.') return;
+    if (previous?.kind === 'char' && previous.text === '.') return;
     const switches = chain(tokens, index, paren);
     const count = testCases(token.text, switches);
     total.cases += count;

@@ -2,8 +2,8 @@ import { useRef, useState } from 'react';
 import { BulkActions, Button, DataTable, Notice, Section } from '#web/ui/kit.ts';
 
 const rows = [
-  { id: 'anna', name: 'Anna de Vries' },
-  { id: 'bert', name: 'Bert Jansen' },
+  { id: 'anna', name: 'Anna Vaughan' },
+  { id: 'bert', name: 'Bert Johnson' },
 ];
 const columns = [{ id: 'name', header: 'Name', cell: (row: { name: string }) => row.name }];
 

@@ -432,7 +432,7 @@ async function ports(v, ctx) {
     v.error(
       'choice',
       'no free port set between +0 and +90',
-      'stop an old stack of this slug or ask the owner (docs/new-app.md, Fout → oorzaak)',
+      'stop an old stack of this slug or ask the owner (docs/new-app.md, Error → cause)',
     );
     return;
   }
@@ -454,7 +454,7 @@ async function ports(v, ctx) {
 // --- db-proof (playbook 8) ------------------------------------------------------------------------------------------
 
 const REPAIR_FINDING =
-  'a deviation is a finding about the template: do not repair, note it for the handover (docs/new-app.md, Fase 8)';
+  'a deviation is a finding about the template: do not repair, note it for the handover (docs/new-app.md, Phase 8)';
 const ROLE = 'set local role app_authenticated';
 const COMMAND_TAGS = new Set(['BEGIN', 'SET', 'COMMIT', 'ROLLBACK']);
 
@@ -537,7 +537,7 @@ function databaseUrls(root, pg) {
   if (urlPort(migrator) === undefined || urlPort(api) === undefined) return null;
   if (migrator === undefined || api === undefined) return null;
   const user = /^[a-z]+:\/\/([^:@/]*)/i.exec(api)?.[1] ?? '';
-  return { migrator: withPort(migrator, pg), api: withPort(api, pg), gebruiker: user };
+  return { migrator: withPort(migrator, pg), api: withPort(api, pg), user };
 }
 
 /** @param {Trend} v @param {Context} ctx */
@@ -557,7 +557,7 @@ function dbEvidence(v, ctx) {
   } catch {
     // no directory: zero migrations expected, the comparison reports the difference
   }
-  for (const claim of claims(migrations, urls.gebruiker)) {
+  for (const claim of claims(migrations, urls.user)) {
     const url = claim.who === 'migrator' ? urls.migrator : urls.api;
     const sql = claim.sql.flatMap((line) => ['-c', line]);
     const r = run('psql', [url, '-X', '-q', '-At', '-v', 'ON_ERROR_STOP=1', ...sql], ctx.root);
@@ -619,7 +619,7 @@ function stepMachine(v, ctx) {
     v.error(
       'path',
       `the working directory is on a Windows drive (${worktree})`,
-      'work on ext4: ~/setup or ~/code/<slug> (docs/new-app.md, Harde regels)',
+      'work on ext4: ~/setup or ~/code/<slug> (docs/new-app.md, Hard rules)',
     );
   else v.ok('path', 'the working directory is not on a Windows drive');
 
@@ -630,13 +630,13 @@ function stepMachine(v, ctx) {
     v.error(
       'systemd',
       `systemd is not PID 1 (${pid1 || 'unknown'})`,
-      'turn systemd on in /etc/wsl.conf and restart WSL (docs/new-app.md, Fase 3)',
+      'turn systemd on in /etc/wsl.conf and restart WSL (docs/new-app.md, Phase 3)',
     );
 
-  const mist = ['git', 'gh', 'jq', 'bwrap', 'socat', 'psql'].filter((name) => !onPath(name));
-  if (!executable(path.join(homedir(), '.local/bin/mise'))) mist.push('mise (~/.local/bin/mise)');
-  if (mist.length > 0)
-    v.error('tools', `tools missing: ${mist.join(', ')}`, 'the owner installs them (docs/new-app.md, Fase 3)');
+  const missing = ['git', 'gh', 'jq', 'bwrap', 'socat', 'psql'].filter((name) => !onPath(name));
+  if (!executable(path.join(homedir(), '.local/bin/mise'))) missing.push('mise (~/.local/bin/mise)');
+  if (missing.length > 0)
+    v.error('tools', `tools missing: ${missing.join(', ')}`, 'the owner installs them (docs/new-app.md, Phase 3)');
   else v.ok('tools', 'git, gh, jq, bwrap, socat, psql and mise present');
 
   const file = process.env['NEW_APP_INOTIFY_WATCHES'] ?? '/proc/sys/fs/inotify/max_user_watches';
@@ -646,7 +646,7 @@ function stepMachine(v, ctx) {
     v.error(
       'inotify',
       `inotify max_user_watches ${String(watches)}, expected at least ${String(MIN_INOTIFY)}`,
-      'fs.inotify.max_user_watches=524288 (docs/new-app.md, Fase 3)',
+      'fs.inotify.max_user_watches=524288 (docs/new-app.md, Phase 3)',
     );
 }
 
@@ -724,13 +724,13 @@ function githubRepo(url) {
 
 /** @param {Trend} v @param {Program} gh @param {string | undefined} slug */
 function stepSlug(v, gh, slug) {
-  const overwrite = 'stop and ask the owner; never overwrite a directory or repo (docs/new-app.md, Standaardwaarden)';
+  const overwrite = 'stop and ask the owner; never overwrite a directory or repo (docs/new-app.md, Defaults)';
   if (slug === undefined) return v.store('slug', 'no --slug given');
   if (!SLUG.test(slug) || slug.length > MAX_SLUG)
     return v.error(
       'slug',
       `slug "${slug}" invalid: lower case letters, digits and hyphens, starts with a letter, at most ${String(MAX_SLUG)} characters`,
-      'choose a valid slug (docs/new-app.md, Standaardwaarden)',
+      'choose a valid slug (docs/new-app.md, Defaults)',
     );
   const user = gh('api', 'user', '--jq', '.login');
   const login = user.ok ? user.stdout.trim() : '';
@@ -778,37 +778,6 @@ const SUBCOMMANDS = new Map([
   ['db-proof', { options: { pg: { type: 'string' } }, run: dbEvidence }],
 ]);
 
-// Old Dutch names (spec english-conversion-expand, AC-19, AC-35): they keep working until phase 9. This file works on its
-// own in ~/setup and does not import the table; the pairs are a part of `newAppSubcommands` and `newAppFlags` in
-// rails/hooks/lib/bilingual.mjs (D22).
-/** @type {ReadonlyMap<string, string>} Dutch subcommand → English */
-const DUTCH_SUBCOMMANDS = new Map([
-  ['poorten', 'ports'],
-  ['db-bewijs', 'db-proof'],
-]);
-/** @type {ReadonlyArray<readonly [string, string]>} [Dutch, English]; every flag here takes a value */
-const ENGLISH_FLAGS = [
-  // One pair per line: test/scripts/expand-cli.test.ts reads this literal.
-  ['--zichtbaarheid', '--visibility'],
-];
-
-/**
- * The arguments with every old Dutch flag (also `--flag=value`) as the English one, up to a bare `--`. A flag under both
- * names is a usage error (D23). @param {string[]} args @returns {string[] | string} a text on wrong usage
- */
-function englishFlags(args) {
-  const end = args.indexOf('--');
-  const heading = end === -1 ? args : args.slice(0, end);
-  const flags = heading.map((arg) => arg.split('=')[0] ?? arg);
-  for (const [nl, en] of ENGLISH_FLAGS)
-    if (flags.includes(nl) && flags.includes(en)) return `new-app.mjs: flag "${nl}" and "${en}" both given`;
-  const translated = heading.map((arg, i) => {
-    const en = ENGLISH_FLAGS.find(([nl]) => nl === flags[i])?.[1];
-    return en === undefined ? arg : `${en}${arg.slice(flags[i]?.length ?? 0)}`;
-  });
-  return end === -1 ? translated : [...translated, ...args.slice(end)];
-}
-
 /** @param {string | null} reason @returns {2} */
 function usage(reason) {
   if (reason !== null) process.stderr.write(`✗ new-app: ${reason}\n`);
@@ -816,20 +785,23 @@ function usage(reason) {
   return 2;
 }
 
+/** Whether the argument is a flag that the subcommand does not have. @param {string} arg @param {Subcommand} subcommand */
+const isUnknown = (arg, { options }) => /^--./.test(arg) && arg !== '--dry-run' && !(arg.slice(2) in options);
+
 /**
  * The options of a subcommand; a text on wrong usage.
- * @param {Subcommand} subcommand @param {string[]} rawArgs
+ * @param {Subcommand} subcommand @param {string[]} args
  * @returns {Record<string, unknown> | string}
  */
-function readOptions(subcommand, rawArgs) {
-  const args = englishFlags(rawArgs);
-  if (typeof args === 'string') return args;
+function readOptions(subcommand, args) {
   /** @type {Record<string, unknown>} */
   let values;
   try {
     const options = { ...subcommand.options, 'dry-run': { type: /** @type {const} */ ('boolean') } };
     values = parseArgs({ args, options, strict: true, allowPositionals: false }).values;
   } catch (error) {
+    const flag = args.map((arg) => arg.split('=')[0] ?? '').find((arg) => isUnknown(arg, subcommand));
+    if (flag !== undefined) return `new-app.mjs: unknown flag ${flag}`;
     return error instanceof Error ? error.message : String(error);
   }
   const pg = textOption(values, 'pg');
@@ -843,10 +815,12 @@ function readOptions(subcommand, rawArgs) {
 
 /** @param {string[]} argv @returns {Promise<number>} the exit code */
 async function main(argv) {
-  const [given = '', ...rest] = argv;
-  const name = DUTCH_SUBCOMMANDS.get(given) ?? given;
+  const [name = '', ...rest] = argv;
   const subcommand = SUBCOMMANDS.get(name);
-  if (subcommand === undefined) return usage(null);
+  if (subcommand === undefined) {
+    const kind = name.startsWith('--') ? 'flag' : 'subcommand';
+    return usage(name === '' ? null : `new-app.mjs: unknown ${kind} ${name.split('=')[0] ?? ''}`);
+  }
   const cwd = process.cwd();
   const top = run('git', ['rev-parse', '--show-toplevel'], cwd);
   const gitRoot = top.ok && top.stdout.trim() !== '' ? top.stdout.trim() : null;

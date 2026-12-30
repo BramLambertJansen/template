@@ -46,7 +46,7 @@ Current state, checked in the code when this spec was written:
 **Route: full** (framework §8). The work adds tokens, component variants (a component API), a facts section and a
 catalog part. That falls outside the light boundary.
 
-**No mini spec with `scope: functionele-ui`.** That exception covers only `src/core/web/ui` and `src/core/web/copy`
+**No mini spec with `scope: functional-ui`.** That exception covers only `src/core/web/ui` and `src/core/web/copy`
 (`isCoreUiSource` in `rails/hooks/lib/functional-ui.mjs`) plus app UI in `src/web/{ui,copy,features,routes}`. The
 following paths fall outside it:
 

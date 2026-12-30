@@ -8,12 +8,12 @@ const PR = [{ kind: 'pr', value: '1594' }];
 
 describe('leerlus-bewijs/AC-20 the opgelost comment with the cloud footer', () => {
   test.each([
-    ['LF', `opgelost: #1594${FOOTER}`, PR],
-    ['CRLF', `opgelost: #1594${FOOTER}`.replaceAll('\n', '\r\n'), PR],
-    ['trailing whitespace', `opgelost: #1594${FOOTER} \r\n\n  `, PR],
+    ['LF', `resolved: #1594${FOOTER}`, PR],
+    ['CRLF', `resolved: #1594${FOOTER}`.replaceAll('\n', '\r\n'), PR],
+    ['trailing whitespace', `resolved: #1594${FOOTER} \r\n\n  `, PR],
     [
       'a list of several references',
-      `opgelost: ADR 0100, #1594, abc1234${FOOTER}`,
+      `resolved: ADR 0100, #1594, abc1234${FOOTER}`,
       [{ kind: 'adr', value: '0100' }, ...PR, { kind: 'commit', value: 'abc1234' }],
     ],
     ['the English resolved:', `resolved: #1594${FOOTER}`, PR],
@@ -22,13 +22,13 @@ describe('leerlus-bewijs/AC-20 the opgelost comment with the cloud footer', () =
   });
 
   test.each([
-    ['another link', `opgelost: #1594${FOOTER.replace('claude.ai/code', 'example.com')}`],
-    ['another text', `opgelost: #1594${FOOTER.replace('Generated', 'Written')}`],
-    ['text after the footer', `opgelost: #1594${FOOTER}\nand more`],
-    ['no empty line before the footer', `opgelost: #1594\n---\n${LINE}`],
-    ['the footer twice', `opgelost: #1594${FOOTER}${FOOTER}`],
-    ['a parenthesis after the list', `opgelost: #1594 (fix)${FOOTER}`],
-    ['an empty list', `opgelost:${FOOTER}`],
+    ['another link', `resolved: #1594${FOOTER.replace('claude.ai/code', 'example.com')}`],
+    ['another text', `resolved: #1594${FOOTER.replace('Generated', 'Written')}`],
+    ['text after the footer', `resolved: #1594${FOOTER}\nand more`],
+    ['no empty line before the footer', `resolved: #1594\n---\n${LINE}`],
+    ['the footer twice', `resolved: #1594${FOOTER}${FOOTER}`],
+    ['a parenthesis after the list', `resolved: #1594 (fix)${FOOTER}`],
+    ['an empty list', `resolved:${FOOTER}`],
   ])('leerlus-bewijs/AC-20: invalid with the footer, %s', (_name, body) => {
     expect(readResolved(body)).toBeNull();
   });
@@ -38,9 +38,9 @@ describe('leerlus-bewijs/AC-20 the opgelost comment with the cloud footer', () =
       reason: 'completed',
       defaultBranch: 'main',
       accounts: [{ id: 1, login: 'owner' }],
-      comments: [{ body: `opgelost: #1594${FOOTER}`, association: 'OWNER', id: 1 }],
+      comments: [{ body: `resolved: #1594${FOOTER}`, association: 'OWNER', id: 1 }],
     };
     const fetchPr = () => Promise.resolve({ merged: true, base: { ref: 'main' } });
-    expect(await judgeResolved(9, source, fetchPr)).toBe('opgelost');
+    expect(await judgeResolved(9, source, fetchPr)).toBe('fixed');
   });
 });

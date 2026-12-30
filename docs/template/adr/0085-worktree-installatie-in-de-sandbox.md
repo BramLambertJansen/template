@@ -1,14 +1,14 @@
 # 0085 — The agent installs dependencies in a worktree, inside the sandbox
 
 Status: accepted
-Revised: 2026-11-10 (#672): gewijzigd door [0088](0088-tests-naar-vermogen.md): het gevolg over de unit-tests die in de sandbox
-falen (ze slaan over met een melding; CI blijft het bewijs)
-Revised: 2026-11-24 (leerpunt #944): punt 1, in een cloudsessie (`CLAUDE_CODE_REMOTE=true`) installeert de agent ook in de
-hoofdcheckout, met `--config.confirm-modules-purge=false`; lokaal blijft de hoofdcheckout bij de eigenaar. Het gevolg over
-Stop-hooks op een `node_modules` die de agent kan beschrijven geldt daar dus ook ([spec cloud-werkmap-herstel](../specs/cloud-werkmap-herstel.md))
-Revised: 2026-11-25: alternatief "Installeren vanuit een SessionStart-hook buiten de sandbox", in de cloud alleen bij
-`startup` gekozen door [0112](0112-cloud-toolchain-herstel-bij-startup.md) punt 1–4: de hookcode komt van het anker, eigen
-timeout, en installeren alleen als de installatie-invoer gelijk is aan `main`; lokaal en bij hervatten blijft het afgewezen
+Revised: 2026-11-10 (#672): changed by [0088](0088-tests-naar-vermogen.md): the consequence about the unit tests that fail in the sandbox
+(they skip with a notice; CI stays the proof)
+Revised: 2026-11-24 (lesson #944): point 1, in a cloud session (`CLAUDE_CODE_REMOTE=true`) the agent also installs in the
+main checkout, with `--config.confirm-modules-purge=false`; locally the main checkout stays with the owner. The consequence about
+Stop hooks on a `node_modules` that the agent can write therefore applies there too ([spec cloud-werkmap-herstel](../specs/cloud-werkmap-herstel.md))
+Revised: 2026-11-25: alternative "Install from a SessionStart hook outside the sandbox", chosen in the cloud only at
+`startup` by [0112](0112-cloud-toolchain-herstel-bij-startup.md) points 1–4: the hook code comes from the anchor, own
+timeout, and install only when the installation input equals `main`; locally and on resume it stays rejected
 Revised: 2026-12-07: translated to English (ADR 0116, phase 4); no change in decision
 
 Revises the trade-off in [0061](0061-claude-sandbox-werkstraat.md) (alternative "Setting up the project store, cache and

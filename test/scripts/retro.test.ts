@@ -4,11 +4,11 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
 import { frictionOf, frictionText } from '../../scripts/kit/friction.mjs';
-import { type CiRun, ghCi, ghRuns, envErrors, overview, sessionWindows } from '../../scripts/kit/metrics.mjs';
+import { type CiRun, ghCi, ghRuns, overview, sessionWindows } from '../../scripts/kit/metrics.mjs';
 import { retro, retroText } from '../../scripts/kit/retro.mjs';
 import { PRICES_DATE, PRICES_SOURCE } from '../../scripts/kit/token-prices.mjs';
 import ts from 'typescript';
-import { envWith } from '../support/env-pairs.ts';
+import { envWith } from '../support/env.ts';
 
 // Spec retro (docs/template/specs/retro.md), AC-1 to AC-6: the `## Retro` block from script numbers.
 const root = process.cwd();
@@ -141,8 +141,8 @@ describe('retro/AC-2 CI rounds', () => {
 
   test('retro/AC-2 gives the number of pnpm metrics --branch for one session', () => {
     const env = {
-      METING_GH: fakeGh([at(10, 5), at(10, 6), at(10, 40), at(20, 0)], ['a', 'a', 'b', 'c']),
-      METING_GH_TIMEOUT_MS: undefined,
+      METRICS_GH: fakeGh([at(10, 5), at(10, 6), at(10, 40), at(20, 0)], ['a', 'a', 'b', 'c']),
+      METRICS_GH_TIMEOUT_MS: undefined,
     };
     const dir = metricsDir([event('s1', B, at(10, 0))]);
     const window = sessionWindows(dir, B).get('s1') ?? null;
@@ -176,7 +176,7 @@ describe('retro/AC-2 CI rounds', () => {
 // CHANGED (signal-answers/AC-8): both blocks gain the Signals line after the CI rounds line.
 // CHANGED (retro/AC-9, ticket 69): the form follows the numbers.
 // CHANGED (ticket 87, retro/AC-9): the form gains the `Skills loaded:` line, a second value the script knows.
-// CHANGED (retro/AC-9, owner decision 25 December 2026): the form loses the line about what was read but not used; AC-tekst klopt.
+// CHANGED (retro/AC-9, owner decision 25 December 2026): the form loses the line about what was read but not used; AC text holds.
 const form = (
   green: string,
   skills = '[fill in]',
@@ -240,13 +240,13 @@ ${/* CHANGED (ticket 87, retro/AC-9): s4 has no transcript, so one of the three 
 
 describe('retro/AC-7 events without a session id', () => {
   const noSession: Record<string, unknown>[] = [
-    event('onbekend', B, at(9, 0)),
-    { e: 'Refusal', s: 'onbekend', b: B, a: 'main', k: 'git push', r: 'r-x', t: at(9, 1) },
-    { e: 'Signals', s: 'onbekend', b: B, a: 'reviewer', n: 2, ans: 1, o: 0, p: 1, t: at(9, 2) },
+    event('unknown', B, at(9, 0)),
+    { e: 'Refusal', s: 'unknown', b: B, a: 'main', k: 'git push', r: 'r-x', t: at(9, 1) },
+    { e: 'Signals', s: 'unknown', b: B, a: 'reviewer', n: 2, ans: 1, o: 0, p: 1, t: at(9, 2) },
   ];
   const both = (): string => {
     const dir = metricsDir();
-    writeFileSync(path.join(dir, 'onbekend.jsonl'), `${noSession.map((l) => JSON.stringify(l)).join('\n')}\n`);
+    writeFileSync(path.join(dir, 'unknown.jsonl'), `${noSession.map((l) => JSON.stringify(l)).join('\n')}\n`);
     return dir;
   };
 
@@ -351,7 +351,7 @@ describe('retro/AC-9 green on the first CI run', () => {
     const out = JSON.stringify([{ createdAt: at(10, 5), headSha: 'a', conclusion: 'success', runAttempt: 1 }]);
     writeFileSync(file, `#!/usr/bin/env node\nprocess.stdout.write(${JSON.stringify(out)});\n`);
     chmodSync(file, 0o755);
-    const runs = ghRuns({ METING_GH: file })(B);
+    const runs = ghRuns({ METRICS_GH: file })(B);
     expect(runs).toEqual([{ t: ms(10, 5), conclusion: 'success', sha: 'a', runAttempt: 1 }]);
   });
 });
@@ -385,7 +385,7 @@ describe('retro/AC-10 what was not measured says so', () => {
   });
 
   test('retro/AC-10 the form follows and the command exits 0', () => {
-    const result = run(['--branch', B, '--transcripts', tmp()], { METING_DIR: tmp() });
+    const result = run(['--branch', B, '--transcripts', tmp()], { METRICS_DIR: tmp() });
     expect(result.status).toBe(0);
     expect(result.stdout.endsWith(form('[fill in]'))).toBe(true);
     for (const absent of ['$0.00', '0.00M']) expect(result.stdout).not.toContain(absent);
@@ -404,16 +404,21 @@ function run(args: string[], env: Record<string, string | undefined>, cwd = root
   const result = spawnSync('node', [script, ...args], {
     cwd,
     encoding: 'utf8',
-    env: envWith(process.env, { METING_DIR: undefined, METING_GH: undefined, METING_GH_TIMEOUT_MS: undefined, ...env }),
+    env: envWith(process.env, {
+      METRICS_DIR: undefined,
+      METRICS_GH: undefined,
+      METRICS_GH_TIMEOUT_MS: undefined,
+      ...env,
+    }),
   });
   return { status: result.status, stdout: result.stdout, stderr: result.stderr };
 }
 
 describe('retro/AC-4 the command', () => {
-  test('retro/AC-4 prints the block of AC-3 for METING_DIR, --transcripts and a fake METING_GH', () => {
+  test('retro/AC-4 prints the block of AC-3 for METRICS_DIR, --transcripts and a fake METRICS_GH', () => {
     const result = run(['--branch', B, '--transcripts', transcripts()], {
-      METING_DIR: metricsDir(),
-      METING_GH: fakeGh([at(10, 15), at(10, 16), at(20, 0)], ['a', 'a', 'b']),
+      METRICS_DIR: metricsDir(),
+      METRICS_GH: fakeGh([at(10, 15), at(10, 16), at(20, 0)], ['a', 'a', 'b']),
     });
     expect(result.status).toBe(0);
     const friction = frictionText(frictionOf(metricsDir(), B), B).replace(/\n$/, '');
@@ -422,8 +427,8 @@ describe('retro/AC-4 the command', () => {
 
   test('retro/AC-4 a failing gh gives unknown CI rounds and exit 0', () => {
     const result = run(['--branch', B, '--transcripts', transcripts()], {
-      METING_DIR: metricsDir(),
-      METING_GH: '/does/not/exist/gh',
+      METRICS_DIR: metricsDir(),
+      METRICS_GH: '/does/not/exist/gh',
     });
     expect(result.status).toBe(0);
     expect(result.stdout).toContain('CI rounds: unknown');
@@ -447,23 +452,10 @@ describe('retro/AC-4 the command', () => {
     [['--transcripts', '-x']],
     [['--nope']],
   ])('retro/AC-4 usage error %j exits 1 with one stderr line', (args) => {
-    const result = run(args, { METING_DIR: metricsDir() });
+    const result = run(args, { METRICS_DIR: metricsDir() });
     expect(result.status).toBe(1);
     expect(result.stderr.trim().split('\n')).toHaveLength(1);
     expect(result.stdout).toBe('');
-  });
-
-  test('retro/AC-4 a metrics variable under both names exits 1 with the error of envErrors', () => {
-    const env = { METING_DIR: metricsDir(), METRICS_DIR: metricsDir() };
-    const result = spawnSync('node', [script, '--branch', B], {
-      cwd: root,
-      encoding: 'utf8',
-      env: { ...envWith(process.env, { METING_DIR: undefined }), ...env },
-    });
-    expect(result.status).toBe(1);
-    const errors = envErrors(env);
-    expect(errors.length).toBeGreaterThan(0);
-    expect(result.stderr).toBe(errors.map((f) => `${f}\n`).join(''));
   });
 
   test('retro/AC-4 --help explains the numbers and the scope', () => {
@@ -537,7 +529,7 @@ describe('retro/AC-5 metrics.mjs runs only as the entry point', () => {
     const result = spawnSync('node', ['--input-type=module', '-e', `await import(${JSON.stringify(target)});`], {
       cwd: root,
       encoding: 'utf8',
-      env: envWith(process.env, { METING_DIR: metricsDir(), METING_GH: gh, METING_GH_TIMEOUT_MS: undefined }),
+      env: envWith(process.env, { METRICS_DIR: metricsDir(), METRICS_GH: gh, METRICS_GH_TIMEOUT_MS: undefined }),
     });
     expect(result.status).toBe(0);
     expect(result.stdout).toBe('');

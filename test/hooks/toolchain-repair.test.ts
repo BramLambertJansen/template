@@ -19,7 +19,7 @@ import { afterEach, describe, expect, test, vi } from 'vitest';
 import { toolchainProblemIn } from '../../scripts/kit/toolchain.mjs';
 import { GIT_ENV } from '../support/git-env.ts';
 
-// Spec cloud-toolchain-zelfherstel (ADR 0112): the SessionStart hook `werkstraat toolchain-herstel`.
+// Spec cloud-toolchain-zelfherstel (ADR 0112): the SessionStart hook `workflow toolchain-repair`.
 //
 // Expected signatures (the module does not exist yet; the developer builds them exactly like this):
 //   rails/hooks/lib/toolchain-repair.mjs
@@ -40,7 +40,7 @@ import { GIT_ENV } from '../support/git-env.ts';
 //   - stdout is one line (ending in \n) or absent/empty; exit is always 0.
 //   - log file: `<env.HOME>/.cache/workflow/toolchain-repair.log` (stdout+stderr of the script).
 //   rails/hooks/workflow.mjs: subcommand `toolchain-repair` (runs toolchainRepair with deps.root = project root,
-//   deps.env = process.env); on an unexpected error it writes `✗ toolchain-herstel failed: <melding> (report this; the session starts as usual)`
+//   deps.env = process.env); on an unexpected error it writes `✗ toolchain-repair failed: <message> (report this; the session starts as usual)`
 //   to stdout and ends with exit 0.
 const REPO = path.join(import.meta.dirname, '../..');
 const EMPTY_RESULT = { stdout: undefined, exit: 0 };
@@ -439,11 +439,11 @@ const TABLE: { name: string; filePath: string; source: string }[] = [
   { name: 'scripts/kit/', filePath: 'scripts/kit/pnpm-install.mjs', source: 'cloud-setup.sh runs this' },
 ];
 
-/** Which of `paden` matches a pathspec from `input`? Real git, in a temporary repo with those paths as untracked files. */
-function matched(input: readonly string[], paden: readonly string[]): Set<string> {
+/** Which of `paths` matches a pathspec from `input`? Real git, in a temporary repo with those paths as untracked files. */
+function matched(input: readonly string[], paths: readonly string[]): Set<string> {
   const dir = tmp('th-invoer-');
   git(dir, 'init', '-q');
-  for (const rel of paden) {
+  for (const rel of paths) {
     mkdirSync(path.dirname(path.join(dir, rel)), { recursive: true });
     writeFileSync(path.join(dir, rel), 'x\n');
   }
@@ -941,12 +941,12 @@ describe('cloud-toolchain-zelfherstel/AC-13 unexpected error in the hook', () =>
     });
   }
 
-  test('cloud-toolchain-zelfherstel/AC-13 an invalid payload: one ✗ toolchain-herstel failed line on stdout, exit 0', () => {
+  test('cloud-toolchain-zelfherstel/AC-13 an invalid payload: one ✗ toolchain-repair failed line on stdout, exit 0', () => {
     const r = entry('this is not json{', { CLAUDE_CODE_REMOTE: 'true' });
 
     expect(r.status).toBe(0);
     expect(lines(r.stdout)).toHaveLength(1);
-    expect(r.stdout).toMatch(/^✗ toolchain-herstel failed: /);
+    expect(r.stdout).toMatch(/^✗ toolchain-repair failed: /);
   });
 
   test('cloud-toolchain-zelfherstel/AC-1 K1 outside the cloud an invalid payload also gives no output and exit 0', () => {

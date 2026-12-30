@@ -1,41 +1,29 @@
 // The facts calls of a reading path (meting-stuurt/AC-4): derived from the files of the scenario itself, so a new call
-// counts by itself. Counts: every injection !`node scripts/kit/facts.mjs <secties>` and the first call in backticks in
-// a line that starts with "1. Begin met de feiten" (agent files) or "- Begin met taakrelevante feiten" (AGENTS.md).
+// counts by itself. Counts: every injection !`node scripts/kit/facts.mjs <sections>` and the first call in backticks in
+// a line that starts with "1. Start with the facts" (agent files) or "- Start with task-relevant facts" (AGENTS.md).
 // A shared agent keeps the call in its last section: then the line "- Facts:" counts for the step (shared-agents/AC-12).
-// `hoofdstuk <n>` and a bare call do not count (reading-path.mjs counts the rulebook itself). The sections of all calls
+// `chapter <n>` and a bare call do not count (reading-path.mjs counts the rulebook itself). The sections of all calls
 // together count once; one `--all` applies to the whole. `specs`, `adr` and `phase` come from the reader (worktree or
 // base), the sections from code and the line `next` of `adr` always from the worktree, so they drop out of the
 // difference with the base.
 // Tested in test/rails/metrics-steer-reading-path.test.ts.
 import { Buffer } from 'node:buffer';
-import { canonical, pairAlternation } from '../../rails/hooks/lib/bilingual.mjs';
 
-// Under both names: the base of a comparison can be from before the rename.
-const INJECTION = /!`node scripts\/kit\/(?:facts|feiten)\.mjs([^`]*)`/g;
-const CALL = /`node scripts\/kit\/(?:facts|feiten)\.mjs([^`]*)`/;
-const INJECTION_START = /!`node scripts\/kit\/(?:facts|feiten)/;
-// The facts line in Dutch or English, from the shared word table (spec english-conversion-expand, AC-45).
-const BEGIN = new RegExp(
-  `^(?:\\d+\\. ${pairAlternation('factsStart', 'Begin met de feiten')}|- ${pairAlternation('factsStart', 'Begin met taakrelevante feiten')})`,
-);
+const INJECTION = /!`node scripts\/kit\/facts\.mjs([^`]*)`/g;
+const CALL = /`node scripts\/kit\/facts\.mjs([^`]*)`/;
+const INJECTION_START = /!`node scripts\/kit\/facts/;
+const BEGIN = /^(?:\d+\. Start with the facts|- Start with task-relevant facts)/;
 /** The line of the last section of a shared agent that holds the call of its facts step. */
 const FACTS_LINE = /^- Facts: /;
 
 /** @typedef {{ sections: string[], all: boolean }} Call */
 /** @typedef {import('./facts-sections.mjs').Reader} Reader */
 
-/**
- * A word of a call in its Dutch form (D2, english-conversion-expand/AC-37): an English section, subcommand or flag
- * counts as the Dutch one, so the English copy gives the same result. Every other word stays as it is.
- * @param {string} word
- */
-const dutch = (word) => canonical(word.startsWith('-') ? 'factsFlags' : 'factsSubcommands', word) ?? word;
-
-/** A recognised call; `hoofdstuk <n>` and a bare call count as recognised, without sections. @param {string} args @returns {Call} */
+/** A recognised call; `chapter <n>` and a bare call count as recognised, without sections. @param {string} args @returns {Call} */
 function call(args) {
-  const words = args.trim().split(/\s+/).filter(Boolean).map(dutch);
-  if (words[0] === 'hoofdstuk') return { sections: [], all: false };
-  return { sections: words.filter((word) => !word.startsWith('-')), all: words.includes('--alle') };
+  const words = args.trim().split(/\s+/).filter(Boolean);
+  if (words[0] === 'chapter') return { sections: [], all: false };
+  return { sections: words.filter((word) => !word.startsWith('-')), all: words.includes('--all') };
 }
 
 /**
@@ -103,7 +91,7 @@ export function worktreeCode() {
       once(name, async () => {
         const { codeSections } = await import('./facts-sections.mjs');
         const load = codeSections[name];
-        if (load === undefined) throw new Error(`onbekende sectie ${name}`);
+        if (load === undefined) throw new Error(`unknown section ${name}`);
         const { heading, content } = await load();
         return heading === undefined ? { content } : { heading, content };
       }),
@@ -118,7 +106,7 @@ export function worktreeCode() {
 }
 
 /**
- * Bytes of the facts output of a call, as `node scripts/kit/facts.mjs <secties>` prints it.
+ * Bytes of the facts output of a call, as `node scripts/kit/facts.mjs <sections>` prints it.
  * @param {Call} a @param {Reader} reader @param {ReturnType<typeof worktreeCode>} code
  * @returns {Promise<{ bytes: number } | { bytes: null, reason: string }>}
  */

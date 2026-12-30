@@ -126,7 +126,7 @@ export async function runTrial(source, scripts, options) {
     else keep = false;
   } finally {
     signal.unlink();
-    if (target !== undefined && keep) console.log(`${v.name}: kopie bewaard in ${target}`);
+    if (target !== undefined && keep) console.log(`${v.name}: copy kept in ${target}`);
     else if (target !== undefined) cleanUp(target, PREFIX);
   }
   // Last, so a truncated or kept run still ends on the verdict.

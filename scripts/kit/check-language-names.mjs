@@ -1,16 +1,17 @@
-// The names that `check:language` judges (spec english-conversion-identifiers, part A, rule 4): each name that a code
+// The names that `check:language` judges (spec english-conversion-contract, AC-22): each name that a code
 // file chooses itself. Not a named import, a shorthand or a key of an object, because another file chose those. A name is
-// Dutch when one of its camelCase words stands in .kit/parser-dutch-words.json, or in the list `dutch` or `names` of
-// .kit/language-words.json; `en` and `op` are English in a name (a locale, an operation).
-import { readFileSync } from 'node:fs';
-import path from 'node:path';
+// Dutch when one of its camelCase words stands in the list `dutch`, `names` or `recall` of .kit/language-words.json; `en`, `norm` and `op` are English in a name (a locale, a norm, an
+// operation). A generated file chose no name itself, and a name of `keptNames` in that list stays for its file (a search
+// parameter in the URL).
 import ts from 'typescript';
 import { namesIn, parse } from './identifiers.mjs';
+import { keptNames, wordList } from './language-detector.mjs';
 
 /** @typedef {import('./identifiers.mjs').Name} Name */
 
 const CODE = /\.(?:ts|tsx|mts|cts|js|jsx|mjs|cjs)$/;
-const ENGLISH = ['en', 'op'];
+const GENERATED = /\.gen\.ts$/;
+const ENGLISH = ['en', 'norm', 'op'];
 
 /** Parents whose `name` the file chooses, wherever they stand. */
 const DECLARING = new Set([
@@ -55,17 +56,9 @@ function isChosen(node) {
   return DECLARING.has(parent.kind);
 }
 
-/** @param {string} file @returns {Record<string, unknown>} */
-const readLists = (file) => Object(JSON.parse(readFileSync(path.join(import.meta.dirname, '../..', file), 'utf8')));
-
 /** The Dutch words of a name, from the lists next to this kit; a missing list throws. @returns {Set<string>} */
 function dutchNameWords() {
-  const words = readLists('.kit/language-words.json');
-  const frozen = readLists('.kit/parser-dutch-words.json');
-  const lists = [frozen['words'], words['dutch'], words['names']];
-  if (!lists.every((list) => Array.isArray(list) && list.length > 0))
-    throw new Error('check:language: a list of Dutch words for names is missing or empty');
-  const dutch = new Set(lists.flat().map((word) => String(word).toLowerCase()));
+  const dutch = new Set(['dutch', 'names', 'recall'].flatMap((key) => [...wordList(key)]));
   for (const word of ENGLISH) dutch.delete(word);
   return dutch;
 }
@@ -81,7 +74,7 @@ const wordsOf = (name) =>
     .match(/\p{L}+/gu) ?? [];
 
 /** English words in a file or directory name that stand in the Dutch lists. */
-const ENGLISH_IN_PATHS = new Set(['door', 'norm']);
+const ENGLISH_IN_PATHS = new Set(['door']);
 
 /** @param {string} name @param {boolean} inPath whether it names a file or directory */
 function hasDutchWord(name, inPath) {
@@ -105,7 +98,7 @@ export const isDutchPathPart = (part) => hasDutchWord(part.replace(/(?<=[^.])\.[
  */
 export function chosenNames(file, text) {
   const name = file.endsWith('.tmpl') ? file.slice(0, -'.tmpl'.length) : file;
-  if (!CODE.test(name)) return [];
+  if (!CODE.test(name) || GENERATED.test(name)) return [];
   const source = parse(name, text);
   const { code, docs } = namesIn(source);
   /** @type {Map<string, number>} */
@@ -116,5 +109,8 @@ export function chosenNames(file, text) {
   return [...found].map(([chosen, line]) => ({ line, text: chosen }));
 }
 
-/** The Dutch ones of those names. @param {string} file @param {string} text */
-export const dutchNames = (file, text) => chosenNames(file, text).filter((name) => isDutchName(name.text));
+/** The Dutch ones of those names, without the kept ones. @param {string} file @param {string} text */
+export function dutchNames(file, text) {
+  const kept = keptNames(file);
+  return chosenNames(file, text).filter((name) => isDutchName(name.text) && !kept.includes(name.text));
+}

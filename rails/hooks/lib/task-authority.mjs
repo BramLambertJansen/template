@@ -1,7 +1,6 @@
 // The caller reads the registry from main. A status in the worktree is no permission (ADR 0046). Since ADR 0063 point 5
 // records in `decisions` grant nothing any more; readRegistry still reads them, because older commits of main hold them.
-import { builtLine } from './ac-coverage.mjs';
-import { documentInfo, documentKind, validStatus } from './document-state.mjs';
+import { documentInfo, documentKind, nextInfo, sameStatusLines, unknownStatus, validStatus } from './document-state.mjs';
 
 /** @typedef {{ file: string, digest: string, repository: string, branch: string, status: string, paths: string[] }} OwnerDecision */
 /** @typedef {{ version: number, requiredChecks: string[], decisions: OwnerDecision[] }} Registry */
@@ -50,7 +49,7 @@ function readDecision(value) {
   const status = stringField(raw, 'status');
   const paths = stringList(field(raw, 'paths'));
   const kind = documentKind(file);
-  if (kind === null || !validStatus(kind, status) || status === 'gebouwd') throw new Error('Decision: invalid document or decision');
+  if (kind === null || !validStatus(kind, status)) throw new Error('Decision: invalid document or decision');
   if (!/^[0-9a-f]{64}$/.test(digest) || !/^[\w-]+\/[\w.-]+$/.test(repository)) throw new Error('Decision: invalid digest or repository');
   if (!/^[a-z][a-z0-9-]*\/[a-z0-9]+(?:[/-][a-z0-9]+)*$/.test(branch) || branch.endsWith('/main'))
     throw new Error('Decision: expected an exact feature branch');
@@ -78,17 +77,14 @@ export function readRegistry(text) {
   return { version: 1, requiredChecks, decisions };
 }
 
-/**
- * An old `status: gebouwd` reads as `goedgekeurd`; it can be recorded only literally as in the trusted base, so `gebouwd`
- * to `goedgekeurd` is no "status from main" (ADR 0104, gebouwd-zonder-nummer/AC-20).
- * @param {{ file: string, text: string }} target @param {Authority} authority
- */
+/** The document has the status and the content of the trusted base. @param {{ file: string, text: string }} target @param {Authority} authority */
 export function canRecordStatus(target, authority) {
-  const info = documentInfo(target.file, target.text);
-  if (info === null || !authority.safe(target.file)) return false;
   const base = authority.trusted(target.file) ?? '';
-  if (info.kind === 'spec' && builtLine(target.text) !== builtLine(base)) return false;
-  const trusted = documentInfo(target.file, base);
-  return trusted !== null && !['voorstel', 'voorgesteld'].includes(trusted.status) && trusted.digest === info.digest &&
+  const info = nextInfo(target.file, base, target.text);
+  if (info === null || !authority.safe(target.file)) return false;
+  // Replacing a word outside the list writes a status: only an unchanged line is recorded (AC-3).
+  if (unknownStatus(target.file, base) !== null && !sameStatusLines(target.file, base, target.text)) return false;
+  const trusted = documentInfo(target.file, base, { onBase: true });
+  return trusted !== null && trusted.status !== 'proposed' && trusted.digest === info.digest &&
     trusted.status === info.status;
 }

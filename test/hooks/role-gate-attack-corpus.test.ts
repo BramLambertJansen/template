@@ -24,10 +24,10 @@ import {
 
 // Spec rolhek-aanvalscorpus: one fixed corpus of shell forms runs against the refusal rules of the role gate. A refusal
 // stands, whatever surrounds the refused command. A failing test gives per form (or base) a list of deviations,
-// each `<rol>: niet geweigerd: <commando>` or `<rol>: aanvaard gat is dicht: <commando>`.
+// each `<role>: niet refused: <commando>` or `<role>: aanvaard gat is dicht: <commando>`.
 const config = loadConfig(readFileSync(path.resolve(import.meta.dirname, '../../.claude/gates.json'), 'utf8'));
 const ROOT = '/repo';
-const NO_CTX: BaseCtx = { onderhoud: false, files: {} };
+const NO_CTX: BaseCtx = { maintenance: false, files: {} };
 
 type GateOutcome = 'deny' | 'ask' | 'door';
 interface Decision {
@@ -54,7 +54,7 @@ function verdictOf(command: string, role: Role, ctx: BaseCtx = NO_CTX): Decision
       committed: (rel: string) => Object.hasOwn(files, rel),
       isDir: () => false,
       branch: 'feat/x',
-      ...(ctx.onderhoud ? { onderhoud: true } : {}),
+      ...(ctx.maintenance ? { maintenance: true } : {}),
       // cloud-netwerkvorm/AC-11: only the base row of the rule netwerkvorm passes the patterns.
       ...(ctx.networkForms === undefined ? {} : { networkForms: [...ctx.networkForms] }),
     },
@@ -64,7 +64,7 @@ function verdictOf(command: string, role: Role, ctx: BaseCtx = NO_CTX): Decision
   return { result: d.ask.length > 0 ? 'ask' : 'door', message };
 }
 
-/** A deviation on a base row or a form: the outcome is not one of `toegestaan`, or the message lacks the fragment. */
+/** A deviation on a base row or a form: the outcome is not one of `allowed`, or the message lacks the fragment. */
 function refusalError(
   testCase: { role: Role; command: string; base: Base },
   decision: Decision,

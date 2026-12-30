@@ -4,15 +4,15 @@ Status: accepted
 
 Revised: 2026-12-22: changed by [0124](0124-account-module-in-core.md) points 1 to 5 and 7, points 10 to 14: the account code is a module in core that the app registers; core also holds permissions, error codes, limits, contracts and texts of that module, its screens use their own API client from the core factory, an app may give its own roles a kit permission, and `createApp` returns the role registry next to `fetch`
 
-Revised: 2026-11-18 (#801): gewijzigd door [0094](0094-templaterelease-als-eenheid-van-een-update.md) punt 1 en 2, in punt 1: na de koppeling merget een app een `template-v`-releasetag in plaats van `template/main`; de koppeling zelf (`ours`-merge van `template/main`) blijft
+Revised: 2026-11-18 (#801): changed by [0094](0094-templaterelease-als-eenheid-van-een-update.md) points 1 and 2, in point 1: after the connection an app merges a `template-v` release tag instead of `template/main`; the connection itself (`ours` merge of `template/main`) stays
 
-Revised: 2026-11-16 (#747): punt 16, geen vaste template-URL meer; `check-core` haalt `template/main` op van `template.repository` in `.claude/gates.json`; de herkenning van de template in punt 17 blijft `onderhoud.repository`
+Revised: 2026-11-16 (#747): point 16, no fixed template URL any more; `check-core` fetches `template/main` from `template.repository` in `.claude/gates.json`; the recognition of the template in point 17 stays `onderhoud.repository`
 
-Revised: 2026-11-15 (#722): punt 11 aangevuld: de app-zone bevat configuratie en registraties, geen koppeling tussen core-onderdelen; die doet `runServer` in core (spec create-server)
+Revised: 2026-11-15 (#722): point 11 extended: the app zone holds configuration and registrations, no wiring between core parts; `runServer` in core does that (spec create-server)
 
-Revised: 2026-11-15 (#715): door ADR 0092 punt 1 en 2, punt 10 en 11: rollen zijn een uitbreidingspunt (`src/shared/roles.ts`, `defineRoles`); core noemt geen rolnamen meer
+Revised: 2026-11-15 (#715): by ADR 0092 points 1 and 2, points 10 and 11: roles are an extension point (`src/shared/roles.ts`, `defineRoles`); core names no role names any more
 
-Revised: 2026-11-12 (#696): door ADR 0089 punt 1, 4, 5 en 6, punt 4 vervalt (elke map nummert zelf, geen reeks 0001–0099 en 0100+); punt 8 en 16, `docs/template` is een tweede templatezone naast `src/core`, die `check-core` per zone bewaakt; punt 17, `check-core` blijft en wordt verplicht in de ruleset via `requiredChecks`, `check-document-status` verdwijnt
+Revised: 2026-11-12 (#696): by ADR 0089 points 1, 4, 5 and 6, point 4 lapses (every folder numbers itself, no series 0001–0099 and 0100+); points 8 and 16, `docs/template` is a second template zone next to `src/core`, which `check-core` guards per zone; point 17, `check-core` stays and becomes mandatory in the ruleset through `requiredChecks`, `check-document-status` disappears
 Revised: 2026-12-07: translated to English (ADR 0116, phase 4); no change in decision
 Revised: 2026-12-27: by [0133](0133-apps-only-from-the-starter.md) points 1 and 2: points 1 and 3 lapse, and in point 2 the merge commit for the link and the update; an app starts from the starter and updates with `kit:update`
 

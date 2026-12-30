@@ -1,5 +1,5 @@
 ---
-status: proposed # voorstel | goedgekeurd | vervallen — architect of hoofdsessie zet de status in het voorstel, de merge door de eigenaar is het besluit (ADR 0046); gebouwd volgt uit de AC-dekking (ADR 0104)
+status: proposed # proposed | approved | withdrawn — the architect or the main session sets the status in the proposal, the owner's merge is the decision (ADR 0046); built follows from the AC coverage (ADR 0104)
 namespace: stijlladder
 ---
 
@@ -93,9 +93,9 @@ never to accessibility or to the rails. Core stays closed in an app (R-ARCH-07):
 
   | Moment | Text |
   |---|---|
-  | Offer of a style PR | "Wil je eerst de stijl van de app vastleggen, vóór het eerste scherm? Je kunt een website delen die je mooi vindt en zeggen wat je eraan mooi vindt, een screenshot sturen van de stijl die je zoekt, of een ontwerp aanleveren. Sla je dit over, dan begin ik met de standaardstijl en kun je later altijd bijsturen." |
-  | First screen of a new kind | "Dit is het eerste scherm van de soort '{soort}'. Heb je een voorbeeld van hoe zo'n scherm eruit moet zien, of zal ik de stijl van de rest van de app volgen?" |
-  | Proposal for rung 5 or 6 | "Voor '{onderdeel}' volstaat geen bestaand component. Voorstel: {voorstel}. Lagere treden die ik heb geprobeerd: {treden en waarom niet}. Akkoord?" |
+  | Offer of a style PR | "Do you want to settle the style of the app first, before the first screen? You can share a website you like and say what you like about it, send a screenshot of the style you are looking for, or provide a design. If you skip this, I start with the default style and you can always adjust later." |
+  | First screen of a new kind | "This is the first screen of the kind '{kind}'. Do you have an example of what such a screen should look like, or shall I follow the style of the rest of the app?" |
+  | Proposal for rung 5 or 6 | "No existing component is enough for '{part}'. Proposal: {proposal}. Lower rungs I tried: {rungs and why not}. Agreed?" |
 
 - **Existing parts**: the skill `adopt-design`, `docs/design/_template.md`, `scripts/kit/measure-design.mjs`,
   `scripts/kit/lesson.mjs`, `node scripts/kit/facts.mjs tokens componenten`. New: the register, `stijl.md` and the check.

@@ -4,7 +4,7 @@ import { checkedCommit, expectedCheckAppId, requiredProofChecks } from '../../ra
 import { pullRequest, checkRuns } from './github-evidence.mjs';
 import { setTimeout } from 'node:timers/promises';
 import { unchangedHead } from './status-git.mjs';
-import { dutchFlags } from '../../rails/hooks/lib/bilingual.mjs';
+import { knownFlags } from './flags.mjs';
 import { worktreeChanges } from '../../rails/hooks/lib/worktree-changes.mjs';
 
 /** @param {import('../../rails/hooks/lib/built-evidence.mjs').CheckRun[]} checks @param {{ names: string[], sha: string }} required */
@@ -43,18 +43,9 @@ export function checkProgress(checks, required) {
   };
 }
 
-export { unknownWorktreeFiles, werkmapNegeer } from '../../rails/hooks/lib/worktree-changes.mjs';
+export { unknownWorktreeFiles, worktreeIgnore } from '../../rails/hooks/lib/worktree-changes.mjs';
 
-const FLAGS = ['--watch', '--zonder-werkmap'];
-
-/**
- * The flags with `--without-worktree` as `--zonder-werkmap` (spec english-conversion-expand, AC-19). Both names together
- * become the Dutch flag twice (D23), which the duplicate check of argumentsFor refuses as today.
- * @param {string[]} flags @returns {string[]}
- */
-function flagsDutch(flags) {
-  return dutchFlags('pr-verify.mjs', flags, ['prVerifyFlags']);
-}
+const FLAGS = ['--watch', '--without-worktree'];
 
 /**
  * The number first, then `--watch` and `--without-worktree` each at most once, in any order. `--without-worktree`
@@ -65,15 +56,15 @@ function flagsDutch(flags) {
  */
 export function argumentsFor(args, cloud) {
   const [number, ...raw] = args;
-  const flags = flagsDutch(raw);
+  const flags = knownFlags('pr-verify.mjs', raw, FLAGS);
   if (
     !/^[1-9]\d*$/.test(number ?? '') ||
     args.length > 3 ||
     flags.some((flag) => !FLAGS.includes(flag)) ||
     new Set(flags).size !== flags.length
   )
-    throw new Error('Usage: pnpm pr:verify <nummer> [--watch] [--without-worktree]');
-  const withoutWorktree = flags.includes('--zonder-werkmap');
+    throw new Error('Usage: pnpm pr:verify <number> [--watch] [--without-worktree]');
+  const withoutWorktree = flags.includes('--without-worktree');
   if (withoutWorktree && !cloud)
     throw new Error('--without-worktree works only in a cloud session (CLAUDE_CODE_REMOTE=true)');
   return { number: Number(number), watch: flags.includes('--watch'), withoutWorktree };

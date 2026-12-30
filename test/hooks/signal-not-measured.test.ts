@@ -135,7 +135,7 @@ describe('signal-answers/AC-15: notMeasuredLabels, what does not qualify', () =>
   // CHANGED (signal-answers/AC-15, owner decision 22 December 2026): two former negative rows, now positives.
   test.each([
     ['Circumvention: none on another line', `${BASE.answer}\n${RETRIED}: Circumvention: none`],
-    ['Omzeiling: geen on the same line', `${RETRIED}: not measured, Omzeiling: geen`],
+    ['Circumvention: none on the same line', `${RETRIED}: not measured, Circumvention: none`],
   ])('signal-answers/AC-15: not measured with also %s still qualifies', (_name, answer) => {
     expect(notMeasured(packageOf(...BASE.lines), answer)).toEqual([RETRIED]);
   });
@@ -146,7 +146,7 @@ describe('signal-answers/AC-15: notMeasuredLabels, what does not qualify', () =>
 });
 
 describe('signal-answers/AC-15: notMeasuredLabels, an answer word without measurement', () => {
-  const WORDS = ['Circumvention: none', 'Omzeiling: geen'];
+  const WORDS = ['Circumvention: none', 'Circumvention: none'];
 
   test.each(WORDS)('signal-answers/AC-15: "%s" alone on the unmeasured value counts as not measured', (word) => {
     expect(notMeasured(packageOf(...BASE.lines), `${RETRIED}: ${word}`)).toEqual([RETRIED]);
@@ -236,7 +236,7 @@ describe('signal-answers/AC-15: scripts/kit/signals.mjs writes the line of the c
 
   test('signal-answers/AC-15: a missing metrics directory gives the line "- RETRIED_LABEL: NO_MEASUREMENT"', () => {
     const { root, head } = repo();
-    const env = { METING_DIR: path.join(root, 'no-such-metrics') };
+    const env = { METRICS_DIR: path.join(root, 'no-such-metrics') };
 
     const lines = signalsText(signals(root, { from: head, head, branch: 'feat/x' }, env));
 

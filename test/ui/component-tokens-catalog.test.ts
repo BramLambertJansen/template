@@ -20,12 +20,12 @@ const componentOf = (token: string) =>
 
 const byToken = (a: { token: string }, b: { token: string }) => a.token.localeCompare(b.token);
 
-const DECLARATIONS = [...declaredTokens(read('src/core/web/styles/components.css'), 'licht')]
+const DECLARATIONS = [...declaredTokens(read('src/core/web/styles/components.css'), 'light')]
   .filter(([token]) => !token.startsWith('--layer-'))
   .map(([token, standard]) => ({ token, component: componentOf(token), standard }))
   .toSorted(byToken);
 
-test('app-thema/AC-7: every component token is in the section Componenttokens with component and standaard', () => {
+test('app-thema/AC-7: every component token is in the section Componenttokens with component and default', () => {
   expect(DECLARATIONS.map(({ token }) => token)).toEqual(
     expect.arrayContaining(['--button-radius', '--control-h', '--focus-ring-width']),
   );

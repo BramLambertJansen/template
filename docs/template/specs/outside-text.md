@@ -97,21 +97,20 @@ has no `gates.json`; its owner is the handle that replaces `@OWNER` in `.github/
 value. The hint with the allowed options stays as it is, so the comment still says what to do. The whole comment for a wrong kind:
 
 ```text
-Dit leerpunt volgt het sjabloon niet:
+This lesson does not follow the template:
 
-- unknown value for Soort
-For Soort choose exactly one of: <the options of the form, each in backticks, separated by a comma>; put an explanation under Bron or Onderbouwing, not after the value.
+- unknown value for Kind
+For Kind choose exactly one of: <the options of the form, each in backticks, separated by a comma>; put an explanation under Source or Rationale, not after the value.
 ```
 
 Two readers of that line change with it:
 
-- `choiceHints` in the same file compares the whole line with `unknown value for <label>`; the Dutch form
-  `onbekende waarde bij <label>: ` keeps its prefix match (english-conversion-strings D8 K1).
+- `choiceHints` in the same file compares the whole line with `unknown value for <label>`.
 - `named` in `scripts/kit/issue-lesson.mjs:60` reads the label up to the end of the line; what it prints
   (`unknown value: <English heading>`, issue-leerpunt/AC-11) stays the same.
 
 This was the only way in for submitted text. The other lines of the comment hold only labels and options of the form on `main`, fixed words
-and the issue number: `missing`, `order`, `empty` (`lesson.mjs:132-137`), `duplicateHeadings` (`:102-108`, the word pairs),
+and the issue number: `missing`, `order`, `empty` (`lesson.mjs:132-137`),
 `rationaleErrors` (`:170`) and `COMMENT_WITHOUT_EVIDENCE` (`:24`).
 
 ## Acceptance criteria
@@ -132,12 +131,12 @@ and the issue number: `missing`, `order`, `empty` (`lesson.mjs:132-137`), `dupli
   an unknown subagent, developer, tester and architect; R7 to R9 get neither for the main session, the only role that loads that
   skill. The guard of the starter (`starter/hooks/guard.mjs`) gives R11 no refusal for its main session; its reviewer has
   no `gh`, and that stays. R10 is an endpoint and a filter on two lines of a document, for one trial by hand, so AC-3 and AC-4 cover it. Test: `test/hooks/outside-text-gate.test.ts`
-- **outside-text/AC-7** — `checkBody` gives exactly `unknown value for Soort` for a wrong kind and
-  `unknown value for Voorstel voor de plek` for a wrong place, also when the value has several lines or starts with an allowed option, and the comment is
+- **outside-text/AC-7** — `checkBody` gives exactly `unknown value for Kind` for a wrong kind and
+  `unknown value for Proposed place` for a wrong place, also when the value has several lines or starts with an allowed option, and the comment is
   the text of Reuse and UX with one hint per wrong field. Test: `test/scripts/outside-text-bot.test.ts`
 - **outside-text/AC-8** — No submitted text reaches the comment. Given a body with a marker word in every field value, in an unknown
-  heading, before the first heading and in a rationale part, then the comment that `stappen` gives does not hold the marker. Cases: Dutch headings; English
-  headings; a heading in both languages; place `Remove or simplify` without rationale parts (that field then holds only this value, without the marker); the same place with one rationale part; a marker with `@name`, a link and a line break.
+  heading, before the first heading and in a rationale part, then the comment that `stappen` gives does not hold the marker. Cases: the headings of
+  the form; place `Remove or simplify` without rationale parts (that field then holds only this value, without the marker); the same place with one rationale part; a marker with `@name`, a link and a line break.
   Each case first shows that the comment holds the line of its own branch. Test: `test/scripts/outside-text-bot.test.ts`
 
 ## Edge cases

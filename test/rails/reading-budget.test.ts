@@ -4,21 +4,21 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { afterEach, describe, expect, test } from 'vitest';
-import { envWith } from '../support/env-pairs.ts'; // GEWIJZIGD (english-conversion-expand/AC-44)
+import { envWith } from '../support/env.ts';
 
 // Spec leesbudget (ADR 0065), rails ACs leesbudget/AC-1 to AC-7. Expected shape (the build PR makes the exports):
 // - scripts/kit/check-docs.mjs: docsViolations(root) (exists) without a budget for chapter, rulebook, spec and ADR;
-//   AGENTS.md (9 KB, 100 lines) and CLAUDE.md (50 lines, key `docs:CLAUDE.md:regels:<n>`) stay red.
-//   docsMessages(root): Promise<string[]> | string[] with "let op: <eenheid> op <n> % van de grens; verplaats naar een
-//   lagere laag" from ceil(0,85 × grens). normViolations({ boek, lijst, bytes }): Violation[] (AC-6,
+//   AGENTS.md (9 KB, 100 lines) and CLAUDE.md (50 lines, key `docs:CLAUDE.md:lines:<n>`) stay red.
+//   docsMessages(root): Promise<string[]> | string[] with "note: <file>: … at <n> % of the limit; move to a
+//   lower layer" from ceil(0,85 × limit). normViolations({ boek, lijst, bytes }): Violation[] (AC-6,
 //   now krimp-op-normen).
 // - scripts/kit/ratchet.mjs: prints the notices (exit unchanged); a shrink violation never goes into the baseline.
-// - scripts/kit/reading-path.mjs: chapterText(framework, n): string | null; leespad() counts of docs/framework.md only
-//   the text before the first `## ` heading plus chapter 8 with 8a, 8b…; metingen(paden, lees) per kind
-//   { streefwaarde, eenheid, aantal, boven, grootste: { naam, waarde }[] (max 5, descending) }; CLI --json also gives
-//   `measurements` and per scenario `threshold` (and `aimTarget` for nieuwe-feature).
-// - scripts/kit/facts.mjs: section `hoofdstuk <n>`.
-// - scripts/kit/metrics-trend.mjs: trend(prs); `pnpm metrics --trend` (METING_GH).
+// - scripts/kit/reading-path.mjs: chapterText(framework, n): string | null; readingPath() counts of docs/framework.md only
+//   the text before the first `## ` heading plus chapter 8 with 8a, 8b…; measurements(paths, read) per kind
+//   { aim, unit, count, above, largest: { name, value }[] (max 5, descending) }; CLI --json also gives
+//   `measurements` and per scenario `threshold` (and `aimTarget` for new-feature).
+// - scripts/kit/facts.mjs: section `chapter <n>`.
+// - scripts/kit/metrics-trend.mjs: trend(prs); `pnpm metrics --trend` (METRICS_GH).
 const root = process.cwd();
 const KB = 1024;
 const dirs: string[] = [];
@@ -111,9 +111,9 @@ const FRAMEWORK =
   H('13', 'THIRTEEN') +
   H('80', 'EIGHTY');
 
-const SPEC_HEADING = (name: string): string => `---\nstatus: voorstel\nnamespace: ${name}\n---\n\n`;
-const ADR_HEADING = (nr: string): string => `# ${nr} — Demo\n\nStatus: voorgesteld\n\n`;
-const budgetKeys = (v: { key: string }[]) => v.map(({ key }) => key).filter((k) => /:(budget|regels):/.test(k));
+const SPEC_HEADING = (name: string): string => `---\nstatus: proposed\nnamespace: ${name}\n---\n\n`;
+const ADR_HEADING = (nr: string): string => `# ${nr} — Demo\n\nStatus: proposed\n\n`;
+const budgetKeys = (v: { key: string }[]) => v.map(({ key }) => key).filter((k) => /:(budget|lines):/.test(k));
 
 async function docsViolations(dir: string): Promise<{ key: string; message: string }[]> {
   const fn = await func('scripts/kit/check-docs.mjs', 'docsViolations');
@@ -139,7 +139,12 @@ function node(cwd: string, [script = '', ...args]: string[], env: Record<string,
     cwd,
     encoding: 'utf8',
     timeout: 60_000,
-    env: envWith(process.env, { METING_DIR: undefined, METING_GH: undefined, METING_GH_TIMEOUT_MS: undefined, ...env }), // GEWIJZIGD (english-conversion-expand/AC-44)
+    env: envWith(process.env, {
+      METRICS_DIR: undefined,
+      METRICS_GH: undefined,
+      METRICS_GH_TIMEOUT_MS: undefined,
+      ...env,
+    }),
   });
   return { status: r.status, stdout: r.stdout, stderr: r.stderr, out: `${r.stdout}\n${r.stderr}` };
 }
@@ -160,11 +165,8 @@ describe('leesbudget/AC-1: only AGENTS.md and CLAUDE.md have a hard limit', { ti
       'AGENTS.md of 9 KB + 1 byte',
       { file: 'AGENTS.md', content: text(9 * KB + 1, 100), entryKey: 'docs:AGENTS.md:budget:9217' },
     ],
-    [
-      'AGENTS.md with 101 lines',
-      { file: 'AGENTS.md', content: text(2000, 101), entryKey: 'docs:AGENTS.md:regels:101' },
-    ],
-    ['CLAUDE.md with 51 lines', { file: 'CLAUDE.md', content: text(1000, 51), entryKey: 'docs:CLAUDE.md:regels:51' }],
+    ['AGENTS.md with 101 lines', { file: 'AGENTS.md', content: text(2000, 101), entryKey: 'docs:AGENTS.md:lines:101' }],
+    ['CLAUDE.md with 51 lines', { file: 'CLAUDE.md', content: text(1000, 51), entryKey: 'docs:CLAUDE.md:lines:51' }],
   ])('leesbudget/AC-1 %s: violation with the expected key', async (_name, { file, content, entryKey }) => {
     const v = await docsViolations(repo({ [file]: content }));
     expect(budgetKeys(v)).toStrictEqual([entryKey]);
@@ -183,8 +185,8 @@ describe('leesbudget/AC-1: only AGENTS.md and CLAUDE.md have a hard limit', { ti
       'docs/framework.md': FRAMEWORK,
       'docs/x.md': 'See framework §13, framework §8a and framework §14.\n',
     });
-    const keys = (await docsViolations(dir)).map(({ key }) => key).filter((k) => k.includes(':paragraaf:'));
-    expect(keys).toStrictEqual(['docs:docs/x.md:paragraaf:§14']);
+    const keys = (await docsViolations(dir)).map(({ key }) => key).filter((k) => k.includes(':section:'));
+    expect(keys).toStrictEqual(['docs:docs/x.md:section:§14']);
   });
 
   test('leesbudget/AC-1 rule 8: the anchors §1–§12 and §11a stay valid', async () => {
@@ -192,7 +194,7 @@ describe('leesbudget/AC-1: only AGENTS.md and CLAUDE.md have a hard limit', { ti
       'docs/framework.md': FRAMEWORK,
       'docs/x.md': 'framework §1, framework §12 and framework §11a.\n',
     });
-    expect((await docsViolations(dir)).filter(({ key }) => key.includes(':paragraaf:'))).toStrictEqual([]);
+    expect((await docsViolations(dir)).filter(({ key }) => key.includes(':section:'))).toStrictEqual([]);
   });
 
   test('leesbudget/AC-1 .kit/baseline.json no longer has a budget entry for rulebook, spec or ADR', () => {
@@ -222,7 +224,7 @@ describe('leesbudget/AC-1: only AGENTS.md and CLAUDE.md have a hard limit', { ti
 });
 
 const MESSAGE = (unit: string, percent: number) =>
-  new RegExp(`^let op: .*${unit.replace('.', '\\.')}.* at ${String(percent)} % of the limit; move to a lower layer`);
+  new RegExp(`^note: .*${unit.replace('.', '\\.')}.* at ${String(percent)} % of the limit; move to a lower layer`);
 
 describe('leesbudget/AC-2: notice from 85 % of a hard limit', { timeout: 60_000 }, () => {
   test.each([
@@ -252,13 +254,13 @@ describe('leesbudget/AC-2: notice from 85 % of a hard limit', { timeout: 60_000 
     expect(node(dir, ['scripts/kit/ratchet.mjs', '--update']).status).toBe(0);
     const r = node(dir, ['scripts/kit/ratchet.mjs']);
     expect(r.status).toBe(0);
-    expect(r.out).toMatch(/let op: .*AGENTS\.md.* at 90 % of the limit; move to a lower layer/);
+    expect(r.out).toMatch(/note: .*AGENTS\.md.* at 90 % of the limit; move to a lower layer/);
   });
 
   test('leesbudget/AC-2 pnpm reading-path prints the notice and stays at exit 0', () => {
     const r = node(repo({ 'AGENTS.md': text(8300, 10) }), ['scripts/kit/reading-path.mjs']);
     expect(r.status).toBe(0);
-    expect(r.stdout).toMatch(/let op: .*AGENTS\.md.* at 90 % of the limit; move to a lower layer/);
+    expect(r.stdout).toMatch(/note: .*AGENTS\.md.* at 90 % of the limit; move to a lower layer/);
   });
 });
 
@@ -273,7 +275,7 @@ describe('leesbudget/AC-3: leespad counts §8 and shows measurements', { timeout
     expect(fn(FRAMEWORK, '99')).toBeNull();
   });
 
-  test('leesbudget/AC-3 leespad() counts only the preamble and §8 with 8a and 8b of docs/framework.md', async () => {
+  test('leesbudget/AC-3 readingPath() counts only the preamble and §8 with 8a and 8b of docs/framework.md', async () => {
     const fn = await func('scripts/kit/reading-path.mjs', 'readPath');
     const content: Record<string, string> = { 'docs/framework.md': FRAMEWORK, 'AGENTS.md': FRAMEWORK };
     const out = fn((p: string) => content[p] ?? null, { fw: ['docs/framework.md'], other: ['AGENTS.md'] });
@@ -286,22 +288,22 @@ describe('leesbudget/AC-3: leespad counts §8 and shows measurements', { timeout
     expect(r.status).toBe(0);
     const data: unknown = JSON.parse(r.stdout);
     // CHANGED (ADR 0070 point 4): the build of meting-stuurt recalibrates the values on the honest measurement.
-    expect(field(data, 'scenarios', 'nieuwe-feature', 'aimTarget')).toBe(50 * KB);
-    expect(field(data, 'scenarios', 'nieuwe-feature', 'threshold')).toBe(88 * KB);
-    expect(field(data, 'scenarios', 'lichte-fix', 'threshold')).toBe(22 * KB);
+    expect(field(data, 'scenarios', 'new-feature', 'aimTarget')).toBe(50 * KB);
+    expect(field(data, 'scenarios', 'new-feature', 'threshold')).toBe(88 * KB);
+    expect(field(data, 'scenarios', 'light-fix', 'threshold')).toBe(22 * KB);
     expect(field(data, 'scenarios', 'review', 'threshold')).toBe(34 * KB);
     expect(field(data, 'scenarios', 'review', 'bytes')).toBe(Buffer.byteLength(EXPECTED_8));
   });
 
-  // CHANGED (meting-stuurt/AC-1, ADR 0070 point 1): "let op" comes only from the difference with the base; without a
-  // base the threshold is shown without "let op". The case with a base is in test/rails/metrics-steer-reading-path.test.ts.
-  test('leesbudget/AC-3 CLI text: target and thresholds; above the threshold without a base no "let op"', () => {
+  // CHANGED (meting-stuurt/AC-1, ADR 0070 point 1, AC text holds): "note" comes only from the difference with the base; without a
+  // base the threshold is shown without "note". The case with a base is in test/rails/metrics-steer-reading-path.test.ts.
+  test('leesbudget/AC-3 CLI text: target and thresholds; above the threshold without a base no "note"', () => {
     const r = node(repo({ 'docs/golden-path.md': text(89 * KB) }), ['scripts/kit/reading-path.mjs']);
     expect(r.status).toBe(0);
     // CHANGED (ADR 0070 point 4): recalibrated values.
     for (const kb of ['50 KB', '88 KB', '34 KB', '22 KB']) expect(r.stdout).toContain(kb);
     expect(r.stdout).toContain('base cannot be measured');
-    expect(r.stdout).not.toContain('let op');
+    expect(r.stdout).not.toContain('note');
   });
 });
 
@@ -339,8 +341,8 @@ describe('leesbudget/AC-3: measurements against target values', () => {
     ['rulebook', { aim: 40 * KB, unit: 'bytes', above: 1 }],
     ['specs', { aim: 10 * KB, unit: 'bytes', above: 7 }],
     ['adrs', { aim: 6 * KB, unit: 'bytes', above: 1 }],
-    ['rules', { aim: 60, unit: 'regels', above: 1 }],
-    ['skills', { aim: 200, unit: 'regels', above: 1 }],
+    ['rules', { aim: 60, unit: 'lines', above: 1 }],
+    ['skills', { aim: 200, unit: 'lines', above: 1 }],
   ])('leesbudget/AC-3 measurements().%s: target value, unit and count above it', async (kind, { aim, unit, above }) => {
     const out = await measurements(measurementFixture());
     expect(field(out, kind, 'aimValue')).toBe(aim);
@@ -370,7 +372,7 @@ describe('leesbudget/AC-3: measurements against target values', () => {
     expect(field(out, 'operations', 'count')).toBe(1);
   });
 
-  // CHANGED (meting-stuurt/AC-1): without a base "N erboven" instead of "let op".
+  // CHANGED (meting-stuurt/AC-1, AC text holds): without a base "N above it" instead of "note".
   test('leesbudget/AC-3 CLI: measurements with the count above it, bounded output, exit 0 and never a violation', () => {
     const r = node(repo(measurementFixture()), ['scripts/kit/reading-path.mjs']);
     expect(r.status).toBe(0);
@@ -384,7 +386,7 @@ describe('leesbudget/AC-3: measurements against target values', () => {
 
 describe('leesbudget/AC-4: facts.mjs chapter <n>', { timeout: 60_000 }, () => {
   test('leesbudget/AC-4 hoofdstuk 8: preamble, §8, §8a and §8b, nothing else', () => {
-    const r = node(repo({ 'docs/framework.md': FRAMEWORK }), ['scripts/kit/facts.mjs', 'hoofdstuk', '8']);
+    const r = node(repo({ 'docs/framework.md': FRAMEWORK }), ['scripts/kit/facts.mjs', 'chapter', '8']);
     expect(r.status, r.stderr).toBe(0);
     expect(r.stdout).toContain(BEFORE.trim());
     expect(r.stdout).toContain((H8 + H8A + H8B).trim());
@@ -393,14 +395,14 @@ describe('leesbudget/AC-4: facts.mjs chapter <n>', { timeout: 60_000 }, () => {
   });
 
   test('leesbudget/AC-4 hoofdstuk 13 (above §12) works', () => {
-    const r = node(repo({ 'docs/framework.md': FRAMEWORK }), ['scripts/kit/facts.mjs', 'hoofdstuk', '13']);
+    const r = node(repo({ 'docs/framework.md': FRAMEWORK }), ['scripts/kit/facts.mjs', 'chapter', '13']);
     expect(r.status, r.stderr).toBe(0);
     expect(r.stdout).toContain('THIRTEEN');
     expect(r.stdout).not.toContain('EIGHT_MAIN');
   });
 
   test('leesbudget/AC-4 an unknown chapter: error message and exit 1', () => {
-    const r = node(repo({ 'docs/framework.md': FRAMEWORK }), ['scripts/kit/facts.mjs', 'hoofdstuk', '99']);
+    const r = node(repo({ 'docs/framework.md': FRAMEWORK }), ['scripts/kit/facts.mjs', 'chapter', '99']);
     expect(r.status).toBe(1);
     expect(r.stderr).toContain('99');
   });
@@ -417,12 +419,12 @@ describe('leesbudget/AC-5: growth test', { timeout: 60_000 }, () => {
 
   test('leesbudget/AC-5 check-docs: no budget or anchor violation', async () => {
     const keys = (await docsViolations(repo(GROWTH))).map(({ key }) => key);
-    expect(keys.filter((k) => /:(budget|regels|paragraaf):/.test(k))).toStrictEqual([]);
+    expect(keys.filter((k) => /:(budget|lines|anchor):/.test(k))).toStrictEqual([]);
   });
 
-  // CHANGED (meting-stuurt/AC-1): "let op" comes from the difference with the base, so the growth now stands against a
+  // CHANGED (meting-stuurt/AC-1, AC text holds): "note" comes from the difference with the base, so the growth now stands against a
   // base (an empty commit as origin/main) instead of only in the worktree.
-  test('leesbudget/AC-5 leespad: "let op" for chapter, rulebook, spec and ADR against the base; exit 0', () => {
+  test('leesbudget/AC-5 leespad: "note" for chapter, rulebook, spec and ADR against the base; exit 0', () => {
     const r = node(repo(GROWTH), ['scripts/kit/reading-path.mjs', '--json']);
     expect(r.status).toBe(0);
     const data: unknown = JSON.parse(r.stdout || '{}');
@@ -439,7 +441,7 @@ describe('leesbudget/AC-5: growth test', { timeout: 60_000 }, () => {
     const textFrom = node(dir, ['scripts/kit/reading-path.mjs']);
     expect(textFrom.status).toBe(0);
     for (const kind of ['chapters', 'rulebook', 'specs', 'adrs'])
-      expect(textFrom.stdout).toMatch(new RegExp(`^let op: ${kind}: .+ nieuw boven de streefwaarde`, 'm'));
+      expect(textFrom.stdout).toMatch(new RegExp(`^note: ${kind}: .+ new above the target value`, 'm'));
   });
 
   test.each([
@@ -473,7 +475,7 @@ async function shrink({ old, fresh, list = null }: Shrink): Promise<{ key: strin
 }
 
 const INVENTORY = (filePath: string) =>
-  `${LIST_HEADING}\n## ${filePath}\n\n- rule about X → R-DOC-01\n- rule about Y → geschrapt: duplicate of the lint\n`;
+  `${LIST_HEADING}\n## ${filePath}\n\n- rule about X → R-DOC-01\n- rule about Y → dropped: duplicate of the lint\n`;
 
 describe('leesbudget/AC-6: shrinking a binding document requires a line in docs/normen-vervallen.md', () => {
   test.each(['docs/framework.md', 'AGENTS.md', 'CLAUDE.md', '.claude/rules/web.md', 'docs/dod.md'])(
@@ -534,7 +536,7 @@ describe('leesbudget/AC-6: shrinking a binding document requires a line in docs/
       `${LIST_HEADING}\n## docs/dod.md\n\n- rule X → R-DOC-99\n`,
       'R-DOC-99',
     ],
-    ['with "geschrapt:" without a reason', `${LIST_HEADING}\n## docs/dod.md\n\n- rule X → geschrapt:\n`, 'three words'],
+    ['with "dropped:" without a reason', `${LIST_HEADING}\n## docs/dod.md\n\n- rule X → dropped:\n`, 'three words'],
   ])('leesbudget/AC-6 inventory %s: red', async (_name, list, named) => {
     const k = { old: { 'docs/dod.md': 50_000 }, fresh: { 'docs/dod.md': 30_000 } };
     const v = await shrink({ ...k, list });
@@ -602,27 +604,27 @@ describe(
       expect(node(dir, ['scripts/kit/ratchet.mjs']).status).toBe(1);
     });
 
-    // CHANGED (gate-basis/AC-5): without origin/main the shrink check is red, locally and in CI; no "let op" notice any
+    // CHANGED (gate-basis/AC-5, AC text holds): without origin/main the shrink check is red, locally and in CI; no "note" notice any
     // more.
-    test('leesbudget/AC-6 without origin/main: red with docs:normen:geen-basis, no let-op notice', () => {
+    test('leesbudget/AC-6 without origin/main: red with docs:norms:no-base, no "note" line', () => {
       const dir = repo({ 'docs/framework.md': BOOK(10_000) });
       git(dir, 'commit', '-qm', 'base');
       const r = node(dir, ['scripts/kit/ratchet.mjs'], LOCAL);
       expect(r.status).toBe(1);
-      expect(r.out).toContain('docs:normen:geen-basis');
+      expect(r.out).toContain('docs:norms:no-base');
       expect(r.out).toContain('no base: ');
-      expect(r.out).not.toContain('let op: geen merge-base');
+      expect(r.out).not.toContain('note: no');
     });
   },
 );
 
 type Pr = {
   number: number;
-  ciRed: number | 'onbekend';
-  reviewRounds: number | 'onbekend';
+  ciRed: number | 'unknown';
+  reviewRounds: number | 'unknown';
 };
 
-/** `count` PRs, newest first; the newest ten get `nieuw`, the rest `old`. */
+/** `count` PRs, newest first; the newest ten get `new`, the rest `old`. */
 function prs(count: number, fresh: Partial<Pr>, old: Partial<Pr> = {}): Pr[] {
   return Array.from({ length: count }, (_x, i) => ({
     number: 500 - i,
@@ -643,18 +645,15 @@ describe('leesbudget/AC-7: meting --trend over twenty merged PRs', () => {
   // CHANGED (agent-samenvoegen/AC-11, R-TEST-02): the metrics no longer count findings of an external review service;
   // that row is gone.
   test.each([
-    ['CI-rood', { fresh: { ciRed: 2 }, old: { ciRed: 1 }, entryKey: 'ciRed' }],
-    ['reviewrondes', { fresh: { reviewRounds: 3 }, old: { reviewRounds: 1 }, entryKey: 'reviewRounds' }],
-  ])(
-    'leesbudget/AC-7 %s higher over the last ten: "let op: <measure> rose"',
-    async (size, { fresh, old, entryKey }) => {
-      const { out, messages } = await trend(prs(20, fresh, old));
-      expect(messages.filter((m) => m.startsWith(`let op: ${size} rose`))).toHaveLength(1);
-      expect(messages).toHaveLength(1);
-      expect(field(out, 'sizes', entryKey, 'rose')).toBe(true);
-      expect(field(out, 'tooLittleData')).toBe(false);
-    },
-  );
+    ['CI red', { fresh: { ciRed: 2 }, old: { ciRed: 1 }, entryKey: 'ciRed' }],
+    ['review rounds', { fresh: { reviewRounds: 3 }, old: { reviewRounds: 1 }, entryKey: 'reviewRounds' }],
+  ])('leesbudget/AC-7 %s higher over the last ten: "note: <measure> rose"', async (size, { fresh, old, entryKey }) => {
+    const { out, messages } = await trend(prs(20, fresh, old));
+    expect(messages.filter((m) => m.startsWith(`note: ${size} rose`))).toHaveLength(1);
+    expect(messages).toHaveLength(1);
+    expect(field(out, 'sizes', entryKey, 'rose')).toBe(true);
+    expect(field(out, 'tooLittleData')).toBe(false);
+  });
 
   test('leesbudget/AC-7 equal or lower: no notice', async () => {
     expect((await trend(prs(20, { ciRed: 1, reviewRounds: 1 }, { ciRed: 1, reviewRounds: 2 }))).messages).toStrictEqual(
@@ -681,10 +680,10 @@ describe('leesbudget/AC-7: meting --trend over twenty merged PRs', () => {
     expect((await trend(list)).messages).toStrictEqual([]);
   });
 
-  test('leesbudget/AC-7 reviewrondes without measurement data: "onbekend", never 0, no notice', async () => {
-    const { out, messages } = await trend(prs(20, { reviewRounds: 'onbekend' }, { reviewRounds: 'onbekend' }));
-    expect(field(out, 'sizes', 'reviewRounds', 'last')).toBe('onbekend');
-    expect(field(out, 'sizes', 'reviewRounds', 'previous')).toBe('onbekend');
+  test('leesbudget/AC-7 review rounds without measurement data: "unknown", never 0, no notice', async () => {
+    const { out, messages } = await trend(prs(20, { reviewRounds: 'unknown' }, { reviewRounds: 'unknown' }));
+    expect(field(out, 'sizes', 'reviewRounds', 'last')).toBe('unknown');
+    expect(field(out, 'sizes', 'reviewRounds', 'previous')).toBe('unknown');
     expect(messages).toStrictEqual([]);
   });
 });
@@ -727,16 +726,16 @@ describe('leesbudget/AC-7: pnpm metrics --trend as a process', { timeout: 60_000
     const { gh, log } = fakeGh(count);
     const measurementDir = mkdtempSync(path.join(tmpdir(), 'leesbudget-metrics-'));
     dirs.push(measurementDir);
-    const r = node(root, ['scripts/kit/metrics.mjs', '--trend'], { METING_GH: gh, METING_DIR: measurementDir });
+    const r = node(root, ['scripts/kit/metrics.mjs', '--trend'], { METRICS_GH: gh, METRICS_DIR: measurementDir });
     return { ...r, calls: existsSync(log) ? readFileSync(log, 'utf8').split('\n').filter(Boolean) : [] };
   }
 
-  test('leesbudget/AC-7 CI-rood rose: notice, exit 0, reviewrondes onbekend without measurement data', () => {
+  test('leesbudget/AC-7 CI red rose: notice, exit 0, review rounds unknown without measurement data', () => {
     const r = trendCli(20);
     expect(r.status).toBe(0);
-    expect(r.stdout).toMatch(/^let op: CI-rood rose/m);
-    expect(r.stdout).toMatch(/reviewrondes[^\n]*onbekend/);
-    expect(r.stdout).not.toMatch(/let op: reviewrondes rose/);
+    expect(r.stdout).toMatch(/^note: CI red rose/m);
+    expect(r.stdout).toMatch(/review rounds[^\n]*unknown/);
+    expect(r.stdout).not.toMatch(/note: review rounds rose/);
   });
 
   test('leesbudget/AC-7 never measures more than twenty PRs', () => {
@@ -764,6 +763,6 @@ describe('leesbudget/AC-7: pnpm metrics --trend as a process', { timeout: 60_000
     const r = trendCli(19);
     expect(r.status).toBe(0);
     expect(r.stdout).toContain('too little data');
-    expect(r.stdout).not.toContain('let op');
+    expect(r.stdout).not.toContain('note');
   });
 });

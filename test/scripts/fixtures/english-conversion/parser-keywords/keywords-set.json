@@ -1,7 +1,0 @@
-{
-  "version": 1,
-  "entries": [
-    { "literal": "voorstel", "file": "scripts/kit/parser.mjs", "class": "document" },
-    { "literal": "goedgekeurd", "file": "scripts/kit/parser.mjs", "class": "document" }
-  ]
-}

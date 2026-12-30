@@ -2,21 +2,21 @@
 
 Status: accepted
 
-Revised: 2026-11-23: bij de bouw (eigenaar, 23 november 2026). Punt 2: sluiten alleen als duplicaat; "completed met
-`opgelost door #<pr>`" vervalt, want spec leerlus-bewijs AC-1 maakt de job al rood als `## Leerpunt` een issue noemt dat de
-PR niet sluit, dus een opgelost leerpunt sluit GitHub zelf via `Closes #<nr>`. Punt 3 (bewijs zonder sluitwoord) vervalt
-daarmee. Punt 1 en 5: lokaal geen labels; R-ROLE-08 weigert `gh issue edit` met een label-optie voor elke rol en blijft
-ongewijzigd; labels alleen via de MCP-issuetool in de cloud, na de doelcheck. Punt 6: de zoektocht en de uitkomst
-`opgelost` horen vóór het openen van de PR (CI loop until green stap 1 van `opleveren`), want stap 8 draait na de merge
-Revised: 2026-11-24: gewijzigd door [0109](0109-leerpunt-sluiten-met-verwijzing.md), in punt 2, 4 en 5: de hoofdsessie mag een
-leerpunt ook sluiten als completed, na de doelcheck en een comment `opgelost: <verwijzing>` naar een gemergde PR, een SHA of
-een geaccepteerd ADR op main; lokaal via `gh issue close <nr> --reason completed`, in de cloud via de MCP-issuetool
-Revised: 2026-11-24: het open punt over de cloud-auteur is getoetst (proef #941, als duplicaat van #940): de MCP in de cloud
-is aangemeld als het GitHub-account dat aan Claude gekoppeld is (`get_me`), en de duplicaat-comment kwam van dat account met
-`author_association` COLLABORATOR; de sluiting telde als duplicaatsluiting en `leerpunt-check` zette geen
-`leerpunt-zonder-bewijs`. Besluit van de eigenaar (24 november 2026): niet elke auteur met schrijfrecht telt, alleen de
-accounts van de eigenaar in `leerpunt.accounts` van `.claude/gates.json`, op vast GitHub-id (BramLambertJansen 282014853, privé; Jan-Bramsen 194213038, werk);
-dat geldt voor `achterhaald:`, `duplicaat van #<nr>` en `opgelost:` (spec leerlus-bewijs AC-22)
+Revised: 2026-11-23: at the build (owner, 23 November 2026). Point 2: close only as duplicate; "completed with
+`opgelost door #<pr>`" lapses, because spec leerlus-bewijs AC-1 already makes the job red when `## Leerpunt` names an issue that the
+PR does not close, so GitHub itself closes a solved lesson through `Closes #<nr>`. Point 3 (proof without a closing word) lapses
+with that. Points 1 and 5: no labels locally; R-ROLE-08 refuses `gh issue edit` with a label option for every role and stays
+unchanged; labels only through the MCP issue tool in the cloud, after the target check. Point 6: the search and the outcome
+`opgelost` belong before opening the PR (CI loop until green step 1 of `opleveren`), because step 8 runs after the merge
+Revised: 2026-11-24: changed by [0109](0109-leerpunt-sluiten-met-verwijzing.md), in points 2, 4 and 5: the main session may also
+close a lesson as completed, after the target check and a comment `opgelost: <verwijzing>` to a merged PR, a SHA or
+an accepted ADR on main; locally through `gh issue close <nr> --reason completed`, in the cloud through the MCP issue tool
+Revised: 2026-11-24: the open point about the cloud author has been checked (trial #941, as duplicate of #940): the MCP in the cloud
+is signed in as the GitHub account that is linked to Claude (`get_me`), and the duplicate comment came from that account with
+`author_association` COLLABORATOR; the closing counted as a duplicate closing and `leerpunt-check` set no
+`leerpunt-zonder-bewijs`. Decision of the owner (24 November 2026): not every author with write access counts, only the
+accounts of the owner in `leerpunt.accounts` of `.claude/gates.json`, by fixed GitHub id (BramLambertJansen 282014853, private; Jan-Bramsen 194213038, work);
+that applies to `achterhaald:`, `duplicaat van #<nr>` and `opgelost:` (spec leerlus-bewijs AC-22)
 Revised: 2026-12-06: references to the translated heading "CI loop until green" of `opleveren` and to its English closing
 line "no open lesson touched" updated; no change in decision
 Revised: 2026-12-07: translated to English (ADR 0116, phase 4); no change in decision

@@ -4,14 +4,14 @@ import { decide, loadConfig } from '../../rails/hooks/lib/role-gate.mjs';
 
 // docs/specs/specarchief-en-bouwvorm.md (ADR 0080 point 1), AC-3 beforehand: the role gate refuses every role every
 // write action in docs/specs/archief/ with the message from Reuse and UX; only
-// `git mv docs/specs/<naam> docs/specs/archief/` with the same name passes. Shape of role-gate-archive-bash.test.ts and
+// `git mv docs/specs/<name> docs/specs/archief/` with the same name passes. Shape of role-gate-archive-bash.test.ts and
 // role-gate-archive.test.ts.
 const ROOT = '/repo';
 const config = loadConfig(readFileSync('.claude/gates.json', 'utf8'));
 type Ctx = Parameters<typeof decide>[1];
 
 const MESSAGE =
-  'the archive is immutable; via Bash only `git mv docs/adr/<naam> docs/adr/archief/` or `git mv docs/specs/<naam> docs/specs/archief/` with the same name (framework §10, R-CI-06)';
+  'the archive is immutable; via Bash only `git mv docs/adr/<name> docs/adr/archief/` or `git mv docs/specs/<name> docs/specs/archief/` with the same name (framework §10, R-CI-06)';
 
 const spec = (status: string): string =>
   `---\nstatus: ${status}\nnamespace: demo\n---\n\n# Demo\n\n## Reuse and UX\n\nKit.\n`;

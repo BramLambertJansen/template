@@ -1,5 +1,5 @@
 // check-koppelingsvorm (spec koppelingsvorm, Check; ADR 0077 point 2): every integration lives in
-// src/api/integrations/<naam>/ with exactly port.ts, adapter.ts, schemas.ts, contract.test.ts and fixtures/, and every
+// src/api/integrations/<name>/ with exactly port.ts, adapter.ts, schemas.ts, contract.test.ts and fixtures/, and every
 // directory belongs to a name in the registry. Pure functions like check-policies.mjs; test/rails/integration-form.test.ts
 // calls them with integrations.names, so this script itself loads no .ts. The check never counts names that start with `.`.
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
@@ -9,14 +9,14 @@ const DIR = 'src/api/integrations';
 const NAME = /^[a-z][a-z0-9-]*$/;
 /** @type {Readonly<Record<string, Kind>>} */
 const COMPONENTS = {
-  'port.ts': 'bestand',
-  'adapter.ts': 'bestand',
-  'schemas.ts': 'bestand',
-  'contract.test.ts': 'bestand',
-  fixtures: 'map',
+  'port.ts': 'file',
+  'adapter.ts': 'file',
+  'schemas.ts': 'file',
+  'contract.test.ts': 'file',
+  fixtures: 'directory',
 };
 
-/** @typedef {'map' | 'bestand' | 'symlink'} Kind */
+/** @typedef {'directory' | 'file' | 'symlink'} Kind */
 /**
  * @typedef {object} Item
  * @property {string} name
@@ -28,7 +28,7 @@ const COMPONENTS = {
  */
 
 /** @param {import('node:fs').Dirent} entry @returns {Kind} */
-const kindOf = (entry) => (entry.isSymbolicLink() ? 'symlink' : entry.isDirectory() ? 'map' : 'bestand');
+const kindOf = (entry) => (entry.isSymbolicLink() ? 'symlink' : entry.isDirectory() ? 'directory' : 'file');
 
 /** @param {string} dir */
 const visible = (dir) => readdirSync(dir, { withFileTypes: true }).filter((entry) => !entry.name.startsWith('.'));
@@ -43,7 +43,7 @@ function loop(dir, rel) {
     const filePath = rel === '' ? entry.name : `${rel}/${entry.name}`;
     const kind = kindOf(entry);
     if (kind === 'symlink') outcome.symlinks.push(filePath);
-    else if (kind === 'bestand') outcome.files += 1;
+    else if (kind === 'file') outcome.files += 1;
     else {
       const under = loop(path.join(dir, entry.name), filePath);
       outcome.symlinks.push(...under.symlinks);
@@ -60,11 +60,11 @@ function mapItem(dir, name) {
   const contractPath = path.join(dir, 'contract.test.ts');
   return {
     name,
-    kind: 'map',
+    kind: 'directory',
     components,
     symlinks: loop(dir, '').symlinks,
-    fixtures: kindOfPart('fixtures') === 'map' ? loop(path.join(dir, 'fixtures'), 'fixtures').files : 0,
-    contract: kindOfPart('contract.test.ts') === 'bestand' ? readFileSync(contractPath, 'utf8') : null,
+    fixtures: kindOfPart('fixtures') === 'directory' ? loop(path.join(dir, 'fixtures'), 'fixtures').files : 0,
+    contract: kindOfPart('contract.test.ts') === 'file' ? readFileSync(contractPath, 'utf8') : null,
   };
 }
 
@@ -76,10 +76,10 @@ export function integrationDirs(root = '.') {
   const dir = path.join(root, DIR);
   if (!existsSync(dir)) return [];
   return visible(dir)
-    .filter((entry) => !(entry.name === 'index.ts' && kindOf(entry) === 'bestand'))
+    .filter((entry) => !(entry.name === 'index.ts' && kindOf(entry) === 'file'))
     .map((entry) => {
       const kind = kindOf(entry);
-      if (kind === 'map') return mapItem(path.join(dir, entry.name), entry.name);
+      if (kind === 'directory') return mapItem(path.join(dir, entry.name), entry.name);
       return { name: entry.name, kind, components: [], symlinks: [], fixtures: 0, contract: null };
     });
 }
@@ -101,7 +101,7 @@ function formErrors(item) {
       errors.push(`${map}: ${component.name} does not belong in the fixed shape`);
   }
   const fixtures = item.components.find((o) => o.name === 'fixtures');
-  if (fixtures?.kind === 'map' && item.fixtures === 0) errors.push(`${map}: fixtures without a file`);
+  if (fixtures?.kind === 'directory' && item.fixtures === 0) errors.push(`${map}: fixtures without a file`);
   return [...errors, ...contractErrors(item, map)];
 }
 
@@ -127,7 +127,7 @@ export function integrationFormErrors({ items, names }) {
   for (const item of items) {
     const filePath = `${DIR}/${item.name}`;
     if (item.kind === 'symlink') errors.push(`${filePath}: symlink; use a plain directory`);
-    else if (item.kind === 'bestand')
+    else if (item.kind === 'file')
       errors.push(`${filePath}: loose file; only index.ts and a directory per integration`);
     else {
       if (!NAME.test(item.name)) errors.push(`${filePath}: directory name outside the pattern ${String(NAME)}`);
@@ -135,7 +135,7 @@ export function integrationFormErrors({ items, names }) {
       errors.push(...formErrors(item));
     }
   }
-  const dirs = new Set(items.filter((item) => item.kind === 'map').map((item) => item.name));
+  const dirs = new Set(items.filter((item) => item.kind === 'directory').map((item) => item.name));
   for (const name of names) {
     if (!dirs.has(name))
       errors.push(`${DIR}/${name}: registered but without a directory (fixed shape: spec koppelingsvorm)`);

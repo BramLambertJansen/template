@@ -163,7 +163,7 @@ A write that fails halfway (a full disk) gives `✗ schema:from-ci: <path> could
 
 ### Running it without a question
 
-Without a change the command cannot work for an agent: the sandbox reaches only `registry.npmjs.org`, `github.com` and `api.github.com` (`starter/.claude/settings.json`), in a cloud session `gh` gets a 401 inside it (`docs/ENVIRONMENT.md`, "Cloud: commit, push, PR en bewijs"), and the guard asks for every `pnpm` script it does not know
+Without a change the command cannot work for an agent: the sandbox reaches only `registry.npmjs.org`, `github.com` and `api.github.com` (`starter/.claude/settings.json`), in a cloud session `gh` gets a 401 inside it (`docs/ENVIRONMENT.md`, "Cloud: commit, push, PR and evidence"), and the guard asks for every `pnpm` script it does not know
 (`scriptPlan` in `starter/hooks/guard.mjs`). The decision is ADR 0131 (OV-1):
 
 - `starter/.claude/settings.json`: `pnpm schema:from-ci` in `sandbox.excludedCommands` and `Bash(pnpm schema:from-ci)` in `permissions.allow`, both without `*`.

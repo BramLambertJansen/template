@@ -10,13 +10,13 @@ import path from 'node:path';
 // test/setup/tmp-root.test.ts.
 //
 // Lesson #1622: a test that starts a hook would write into the real metrics directory, and the retro numbers would count
-// it as work of the session. So METING_DIR points into the root directory too, and the teardown fails the run when a test
-// wrote into the real directory anyway (a child process without METING_DIR that runs in this repo).
+// it as work of the session. So METRICS_DIR points into the root directory too, and the teardown fails the run when a test
+// wrote into the real directory anyway (a child process without METRICS_DIR that runs in this repo).
 
 /** Claude Code names a session with a UUID; a metrics file with another name comes from a test or a call by hand. */
 const SESSION_FILE = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}\.jsonl$/;
 
-/** `<git common dir>/agent-meting`, where the hooks write without METING_DIR; null without git or outside a repo. */
+/** `<git common dir>/agent-meting`, where the hooks write without METRICS_DIR; null without git or outside a repo. */
 export function realMetricsDir(): string | null {
   try {
     const args = ['rev-parse', '--path-format=absolute', '--git-common-dir'];
@@ -45,7 +45,7 @@ export function watchMetrics(dir: string | null): () => void {
     const written = [...sizes(dir)].filter(([name, size]) => size > (before.get(name) ?? 0)).map(([name]) => name);
     if (written.length === 0) return;
     throw new Error(
-      `✗ a test wrote into the real metrics directory ${String(dir)}: ${written.sort().join(', ')}; keep METING_DIR in the environment of its child process (test/setup/tmp-root.ts, lesson #1622). A run in another worktree without this setup or a hook called by hand gives this too`,
+      `✗ a test wrote into the real metrics directory ${String(dir)}: ${written.sort().join(', ')}; keep METRICS_DIR in the environment of its child process (test/setup/tmp-root.ts, lesson #1622). A run in another worktree without this setup or a hook called by hand gives this too`,
     );
   };
 }
@@ -56,14 +56,12 @@ function restore(name: string, value: string | undefined): void {
 }
 
 export default function setup(_project?: unknown, metricsDir: string | null = realMetricsDir()): () => void {
-  const names = ['TMPDIR', 'METING_DIR', 'METRICS_DIR'];
+  const names = ['TMPDIR', 'METRICS_DIR'];
   const previous = names.map((name): [string, string | undefined] => [name, process.env[name]]);
   const checkMetrics = watchMetrics(metricsDir);
   const root = mkdtempSync(path.join(tmpdir(), 'vitest-run-'));
   process.env['TMPDIR'] = root;
-  process.env['METING_DIR'] = path.join(root, 'agent-meting');
-  // Both names of the pair set is an error (english-conversion-expand/AC-44).
-  Reflect.deleteProperty(process.env, 'METRICS_DIR');
+  process.env['METRICS_DIR'] = path.join(root, 'agent-meting');
   return () => {
     for (const [name, value] of previous) restore(name, value);
     rmSync(root, { recursive: true, force: true });

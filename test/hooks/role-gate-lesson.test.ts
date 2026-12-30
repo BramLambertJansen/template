@@ -316,7 +316,7 @@ describe('lesson form: empty words and a bare - before the subcommand', () => {
 // `template.repository` as target (leerlus AC-5/AC-6, ADR 0059; template-repo AC-3).
 // CHANGED (old-app-route-removed, ADR 0133): the test builds that file itself (the real one without the key `maintenance`)
 // instead of taking it from app:init, which is gone.
-describe('an app: gates.json without onderhoud', () => {
+describe('an app: gates.json without maintenance', () => {
   const appConfig = loadConfig(gatesWith({ maintenance: undefined }));
   const appCtx = () => ({ ...ctx(), config: appConfig });
   const appVerdict = (payload: unknown): Verdict => {
@@ -326,8 +326,8 @@ describe('an app: gates.json without onderhoud', () => {
   };
   const FORM = lesson(`--repo ${REPO}`);
 
-  test('the gates.json of an app contains no onderhoud, but does contain template.repository', () => {
-    expect(appConfig.onderhoud).toBeUndefined();
+  test('the gates.json of an app contains no maintenance, but does contain template.repository', () => {
+    expect(appConfig.maintenance).toBeUndefined();
     expect(prop(appConfig, 'template')).toStrictEqual({ repository: REPO });
   });
 
@@ -336,7 +336,7 @@ describe('an app: gates.json without onderhoud', () => {
     expectOnlyReplaced(lesson('--repo someone/else'), undefined, appCtx());
   });
 
-  test.each(SUBAGENTS)('leerlus/AC-6: %s → deny, also without onderhoud in gates.json', (agent) => {
+  test.each(SUBAGENTS)('leerlus/AC-6: %s → deny, also without maintenance in gates.json', (agent) => {
     expect(appVerdict(bash(FORM, agent))).toBe('deny');
   });
 });
@@ -375,18 +375,18 @@ describe('the script name in a document name', () => {
   });
 
   test.each([
-    'node scripts/kit/issue-leerpunt',
+    'node scripts/kit/issue-lesson',
     'node scripts/kit/issue-lesson.mjs comment 5 b.txt',
-    'node scripts/kit/issue-leerpunt.js',
-    'node scripts/kit/issue-leerpunt.ts',
-    'node x/issue-leerpunt.md.mjs',
-    'node x/issue-leerpunt.mdx',
-    'node x/issue-leerpunt.md-run',
-    'node x/issue-leerpunt.md/run.mjs',
-    'node x/issue-leerpunt.md*',
-    'node x/issue-leerpunt.md{,.mjs}',
-    'node x/issue-leerpunt.md$EXT',
-    'git add docs/issue-leerpunt.md; node scripts/kit/issue-lesson.mjs',
+    'node scripts/kit/issue-lesson.js',
+    'node scripts/kit/issue-lesson.ts',
+    'node x/issue-lesson.md.mjs',
+    'node x/issue-lesson.mdx',
+    'node x/issue-lesson.md-run',
+    'node x/issue-lesson.md/run.mjs',
+    'node x/issue-lesson.md*',
+    'node x/issue-lesson.md{,.mjs}',
+    'node x/issue-lesson.md$EXT',
+    'git add docs/issue-lesson.md; node scripts/kit/issue-lesson.mjs',
   ])('issue-leerpunt/AC-1: %s could run the script → refused', (command) => {
     expect(decide(bash(command), ctx()).deny).not.toStrictEqual([]);
   });
