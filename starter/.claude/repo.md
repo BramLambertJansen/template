@@ -16,7 +16,7 @@ Components: search on what it must do, in English: `node scripts/kit/code-map.mj
 
 ## Routes
 
-"Routes" in `AGENTS.md`: its list is the minimum. The way down: the small text change under "Ultra".
+"Routes" in `AGENTS.md`: its list is the minimum. The way down: a small text change under "Ultra".
 
 ## Stop rules
 
@@ -24,11 +24,11 @@ Components: search on what it must do, in English: `node scripts/kit/code-map.mj
 
 ## Tests
 
-"Tests" and "Routes" in `AGENTS.md`. Unit: `pnpm exec vitest run <file>`; integration and pgTAP: `pnpm test:db`; browser: `pnpm ui:check`.
+"Tests" and "Routes" in `AGENTS.md`. Unit: `pnpm exec vitest run <file>`; integration, pgTAP: `pnpm test:db`; browser: `pnpm ui:check`.
 
 ## Pull request
 
-No PR template: the plan card is a section of its body file; the PR states the route.
+No PR template: the plan card goes in its body file; the PR states the route.
 
 ## Issues
 
@@ -42,7 +42,7 @@ For issues of this app; a lesson for the kit goes only through `pnpm issue:lesso
 
 ## Red CI
 
-The red job: `gh api --paginate "repos/{owner}/{repo}/commits/<sha>/check-runs" --jq '.check_runs[] | select(.conclusion == "failure") | {id, name}'`, its log: `gh api "repos/{owner}/{repo}/actions/jobs/<job-id>/logs"` to a file in `$TMPDIR`; read only around `##[error]`.
+The red job: `gh api --paginate "repos/{owner}/{repo}/commits/<sha>/check-runs" --jq '.check_runs[] | select(.conclusion == "failure") | {id, name}'`, its log: `gh api "repos/{owner}/{repo}/actions/jobs/<job-id>/logs"` to a file in `$TMPDIR`; read only the lines around `##[error]`.
 
 ## Conflicts
 
