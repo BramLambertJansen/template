@@ -113,7 +113,8 @@ function references({ checker }, file, visit) {
   );
   for (const statement of code) {
     walk(statement, (node) => {
-      if (!ts.isIdentifier(node)) return;
+      // A component is used under a name with a capital, also a renamed one; asking the checker for the rest costs seconds.
+      if (!ts.isIdentifier(node) || !/^[A-Z]/.test(node.text)) return;
       const shorthand = ts.isShorthandPropertyAssignment(node.parent) && node.parent.name === node;
       const local = shorthand
         ? checker.getShorthandAssignmentValueSymbol(node.parent)
