@@ -81,7 +81,9 @@ n/a — no external service.
 3. **No fallback in the new shape.** The derived lists always exist; an empty list is `[]` and means empty, as
    `[]` does now. The fallbacks for a missing list (`voorReview ?? gates`, `altijdVragen ?? voorReview ?? gates`) apply only
    to the old shape. The floor in check-docs (step 6) prevents silently empty safeguards.
-4. **Old shape.** Without `paden`, `derived` passes the old lists on as they are (missing stays missing), with
+4. **Old shape.** *(withdrawn by ADR 0116: the old lists are unknown keys, so every reader throws; spec
+   `english-conversion-contract`, D10. This also withdraws the old shape in points 2, 3 and 6 to 8, and the `voorReview`,
+   `altijdVragen` and other Dutch keys and values, which are English since)* Was: without `paden`, `derived` passes the old lists on as they are (missing stays missing), with
    `kritiek` = the frozen list `OLD_CRITICAL` (the `KRITIEK` of `lane.mjs` at 30cc352) plus `altijdVragen ?? voorReview ?? gates`.
    `paden` next to one of the old lists: the reader throws, the caller fails closed.
 5. **Unreadable row.** A row that is not an object, or has an unknown column or an unknown value, counts on reading as
@@ -121,7 +123,9 @@ n/a — no external service.
   Reuse and UX. Test: `test/rails/check-docs-path-table.test.ts`
 - **padtabel/AC-4** — An unknown column or value: check-docs red and `pathLevel` altijdVragen/besluit-pr for that glob.
   `{}`: check-docs red (`row without a column`) and `pathLevel` vrij/eigenaar for that glob. Test: `test/rails/path-table.test.ts`
-- **padtabel/AC-5** — Since ADR 0093 `judgeMerge` refuses in (b), the old shape: the path table is then unreadable (spec
+- **padtabel/AC-5** — Given the `gates.json` of main in the new shape, `judgeMerge` reads the mode `merge` from it, merges a
+  valid PR and does not merge without the mode `non-critical`. (b), the old shape, is withdrawn by ADR 0116: its keys are
+  unknown, so `judgeMerge` finds no mode and does not merge; since ADR 0093 it already refused there, because the path table is then unreadable (spec
   agent-samenvoegen AC-3). Was: Given as the `gates.json` of main (a) the new shape or (b) the old shape of 30cc352: `leesAgentMerge`
   and `agentMergeFouten` give no "ontbreekt of is onleesbaar", and `judgeMerge` uses `codex`, `maxRegels` and
   `maxBytes` from the block. The path verdict (the diff guard job; `pr:merge` only reads the outcome via `guardRedenen`):
@@ -132,7 +136,7 @@ n/a — no external service.
   `maxBytes`, `guardRedenen`, the diff guard and case (c). What remains: `judgeMerge` reads the mode `merge` from the
   `gates.json` of main in (a) and (b), merges a valid PR and does not merge without the mode `niet-kritiek`
   (`test/scripts/pr-merge-path-table.test.ts`). Test: `test/scripts/pr-merge-path-table.test.ts`
-- **padtabel/AC-6** — Given the old shape of 30cc352, then the readers return exactly the lists of 30cc352. Test: `test/rails/path-table.test.ts`
+- **padtabel/AC-6** — Withdrawn by ADR 0116 — no reader knows the old shape any more; it is an error (english-conversion-contract/AC-1). Was: Given the old shape of 30cc352, then the readers return exactly the lists of 30cc352.
 - **padtabel/AC-7** — CODEOWNERS is exactly the derived gates plus the `jsonGates` files; the Edit `ask` is exactly the
   derived `altijdVragen`; a deviation is red. Test: `test/rails/check-docs-path-table.test.ts`
 - **padtabel/AC-8** — In the new shape, a `schrijfrecht` glob of architect, tester, reviewer or docs that overlaps a row with
@@ -140,10 +144,10 @@ n/a — no external service.
 - **padtabel/AC-9** — The same key twice in `paden` in the raw text, or a key `!x/**`, is red. Test: `test/rails/check-docs-path-table.test.ts`
 - **padtabel/AC-10** — If the row `.claude/gates.json` is missing or has a lower level than altijdVragen/besluit-pr, then
   check-docs is red (floor); the same for every other floor path. Test: `test/rails/check-docs-path-table.test.ts`
-- **padtabel/AC-11** — A `gates.json` without `paden` (old shape) gives the migration message in check-docs; hooks and scripts
-  read it without an error. Test: `test/rails/check-docs-path-table.test.ts`
-- **padtabel/AC-12** — `scripts/kit/lane.mjs` (withdrawn) no longer contains a path list for critical; `OLD_CRITICAL` is only in
-  `path-table.mjs`, equal to the fixture. Test: `test/rails/path-table.test.ts`
+- **padtabel/AC-11** — Withdrawn by ADR 0116 — a `gates.json` without `paths` is an error in every reader (english-conversion-contract/AC-1). Was: A `gates.json` without `paden` (old shape) gives the migration message in check-docs; hooks and scripts
+  read it without an error.
+- **padtabel/AC-12** — Withdrawn by ADR 0116 — `OLD_CRITICAL` served only the old shape and is gone; the frozen list lives in the fixture of AC-2. Was: `scripts/kit/lane.mjs` (withdrawn) no longer contains a path list for critical; `OLD_CRITICAL` is only in
+  `path-table.mjs`, equal to the fixture.
 - **padtabel/AC-13** — `facts.mjs pad docs/adr/0001-x.md` shows `schrijven gate (docs/adr/**)` and
   `besluit besluit-pr (docs/adr/**)`; `facts.mjs pad notities.md` shows `schrijven vrij (standaard), besluit eigenaar (standaard)`;
   without an argument exit 1 with the usage line. Test: `test/scripts/facts-path.test.ts`
@@ -154,7 +158,8 @@ n/a — no external service.
 
 | Situation | Behaviour | Error code |
 |---|---|---|
-| Unreadable row, `{}`, duplicate key, old shape, both shapes | see How it works 4–6 and AC-4, AC-5, AC-9, AC-11 | n/a |
+| Unreadable row, `{}`, duplicate key | see How it works 5–6 and AC-4, AC-9 | n/a |
+| Old shape, both shapes | an unknown key: every reader throws (english-conversion-contract/AC-1) | n/a |
 | Path in `jsonGates` (`package.json`) | no gate for the role gate (keys guarded as now), though it is in voorReview, altijdVragen and kritiek | n/a |
 | Path without a matching glob | vrij and eigenaar: no agent merge | n/a |
 | App adds its own rows | in `.claude/gates.app.json`, not in `gates.json` (spec `app-padtabel`): only add or tighten, the floor also applies in the app | n/a |
@@ -219,4 +224,4 @@ n/a — no external service.
     `gates.json`; the derived shape is the same.
 - **OV-2 ✅ decided** — Strictest wins instead of first match (ADR 0079, Alternatives).
 - **OV-3 ✅ decided (ADR 0079 point 6)** — The old shape is red in check-docs; otherwise an app silently stays on two shapes
-  after a template merge. Hooks and scripts do accept it, for the transition and old commits.
+  after a template merge. Hooks and scripts did accept it, for the transition and old commits, until ADR 0116.

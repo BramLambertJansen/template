@@ -3,7 +3,7 @@
 // name (spec production-database-guard). New address: account + invitation mail; existing account: role
 // admin, optionally clear 2FA and/or a new password link. The order of the recovery steps, and what each one ends:
 // spec accountbeheer, "Emergency recovery with `admin:create`".
-// Usage: pnpm admin:create --email <adres> [--name "<naam>"] [--reset-mfa] [--reset-password]
+// Usage: pnpm admin:create --email <address> [--name "<name>"] [--reset-mfa] [--reset-password]
 import { parseArgs } from 'node:util';
 import pg from 'pg';
 import { inviteUser, MailSendError, sendCoreMail } from '../src/core/api/auth/index.ts';
@@ -21,7 +21,7 @@ const { values } = parseArgs({
 
 const email = values.email?.trim().toLowerCase();
 if (email === undefined || email === '') {
-  console.error('Usage: pnpm admin:create --email <adres> [--name "<naam>"] [--reset-mfa] [--reset-password]');
+  console.error('Usage: pnpm admin:create --email <address> [--name "<name>"] [--reset-mfa] [--reset-password]');
   process.exit(2);
 }
 

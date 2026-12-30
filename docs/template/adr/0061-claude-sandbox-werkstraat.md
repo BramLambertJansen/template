@@ -1,22 +1,22 @@
 # 0061 — Daily work inside the Claude Code sandbox
 
 Status: accepted
-Revised: 2026-11-04 (#555): punt 3, `git merge origin/main` en fast-forward falen in de sandbox als ze een afgeschermd
-zelfladend pad meenemen ([0082](0082-zelfladend-sandbox-en-leeslijst.md))
-Revised: 2026-11-07 (#623): alternatief "Projectstore, cache en state opnieuw inrichten", herzien door
-[0085](0085-worktree-installatie-in-de-sandbox.md): in een worktree installeert de agent `node_modules` frozen, met store,
-cache en state onder de tijdelijke map; punt 4 blijft
-Revised: 2026-11-16 (#745): ingekort tot wat nog geldt; de puntnummers zijn ongewijzigd, de oude tekst staat in git
-Revised: 2026-11-20: punt 5 en Alternatieven, `git commit *`, `git push origin HEAD`, `gh api *` en `pnpm pr:verify *`
-draaien buiten de sandbox, de eerste twee en `pr:verify` zonder prompt, met een aanvaard restrisico (eigenaar; spec
+Revised: 2026-11-04 (#555): point 3, `git merge origin/main` and fast-forward fail in the sandbox when they bring along a shielded
+self-loading path ([0082](0082-zelfladend-sandbox-en-leeslijst.md))
+Revised: 2026-11-07 (#623): alternative "Set up project store, cache and state again", revised by
+[0085](0085-worktree-installatie-in-de-sandbox.md): in a worktree the agent installs `node_modules` frozen, with store,
+cache and state under the temporary directory; point 4 stays
+Revised: 2026-11-16 (#745): shortened to what still applies; the point numbers are unchanged, the old text is in git
+Revised: 2026-11-20: point 5 and Alternatives, `git commit *`, `git push origin HEAD`, `gh api *` and `pnpm pr:verify *`
+run outside the sandbox, the first two and `pr:verify` without a prompt, with an accepted residual risk (owner; spec
 [cloud-pr-route](../specs/cloud-pr-route.md))
-Revised: 2026-11-25: Gevolgen, "normale sessies vragen geen nieuwe toolchaininstallatie" geldt in een nieuwe cloudsessie
-(`startup`) niet als de omgevingscache van vóór een pin-bump is: dan installeert een hook zonder vraag, alleen als de
-installatie-invoer gelijk is aan `main` ([0112](0112-cloud-toolchain-herstel-bij-startup.md) punt 1 en 4)
-Revised: 2026-11-21: gewijzigd door [0102](0102-pr-log-buiten-de-sandbox.md) punt 2, punt 5: ook `pnpm pr:log *` draait buiten
-de sandbox, in `ask`, en het rolhek geeft alleen precies `pnpm pr:log <nr>` onder de ankertoets vrij
-Revised: 2026-11-23 (#899): punt 5, ook `pnpm meting *` draait buiten de sandbox, zodat `pnpm meting --trend` in de cloud
-PR's en CI-runs via `gh` ophaalt; niet in `allow`, dus volgens de permissieregels (eigenaar)
+Revised: 2026-11-25: Consequences, "normal sessions ask for no new toolchain installation" does not hold in a new cloud session
+(`startup`) when the environment cache is from before a pin bump: then a hook installs without asking, only when the
+installation input equals `main` ([0112](0112-cloud-toolchain-herstel-bij-startup.md) points 1 and 4)
+Revised: 2026-11-21: changed by [0102](0102-pr-log-buiten-de-sandbox.md) point 2, point 5: `pnpm pr:log *` also runs outside
+the sandbox, in `ask`, and the role gate releases only exactly `pnpm pr:log <nr>` under the anchor check
+Revised: 2026-11-23 (#899): point 5, `pnpm meting *` also runs outside the sandbox, so that `pnpm meting --trend` in the cloud
+fetches PRs and CI runs through `gh`; not in `allow`, so according to the permission rules (owner)
 Revised: 2026-12-07: translated to English (ADR 0116, phase 4); no change in decision
 Revised: 2026-12-18: changed by [0119](0119-pr-snapshot-outside-the-sandbox.md) point 3, point 5: `pnpm pr:snapshot *` also runs
 outside the sandbox, in `ask`, and the role gate releases only exactly `pnpm pr:snapshot <nr>` under the anchor check

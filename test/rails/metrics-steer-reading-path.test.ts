@@ -57,41 +57,33 @@ function readPath(cwd: string, args: string[] = [], env: Record<string, string> 
 
 const x = (bytes: number) => `${'x'.repeat(bytes - 1)}\n`;
 const lines = (n: number) => 'r\n'.repeat(n);
-const SPEC = (bytes: number) => `---\nstatus: voorstel\n---\n${x(bytes)}`;
+const SPEC = (bytes: number) => `---\nstatus: proposed\n---\n${x(bytes)}`;
 function field(x: unknown, ...names: string[]): unknown {
   for (const n of names) x = typeof x === 'object' && x !== null ? new Map(Object.entries(x)).get(n) : undefined;
   return x;
 }
 const line = (out: string, name: string) => out.split('\n').find((l) => l.startsWith(`${name}: `)) ?? '';
 
-describe('meting-stuurt/AC-1: "let op" only against the base', { timeout: 60_000 }, () => {
-  test('meting-stuurt/AC-1 scenario: 1023 bytes of growth no "let op", 1024 does; equal says "equal to the base"', () => {
+describe('meting-stuurt/AC-1: "note" only against the base', { timeout: 60_000 }, () => {
+  test('meting-stuurt/AC-1 scenario: 1023 bytes of growth no "note", 1024 does; equal says "equal to the base"', () => {
     const base = { 'docs/golden-path.md': x(2000) };
     const equal = readPath(repo(base));
     expect(equal.status).toBe(0);
-    expect(equal.stdout).toMatch(/^basis: [0-9a-f]{40}$/m);
-    expect(line(equal.stdout, 'nieuwe-feature')).toContain('equal to the base');
+    expect(equal.stdout).toMatch(/^base: [0-9a-f]{40}$/m);
+    expect(line(equal.stdout, 'new-feature')).toContain('equal to the base');
     const net = readPath(repo(base, { 'docs/golden-path.md': x(2000 + 1023) }));
-    expect(line(net.stdout, 'nieuwe-feature')).toContain('was 2000');
-    expect(line(net.stdout, 'nieuwe-feature')).not.toContain('let op');
+    expect(line(net.stdout, 'new-feature')).toContain('was 2000');
+    expect(line(net.stdout, 'new-feature')).not.toContain('note');
     const growth = readPath(repo(base, { 'docs/golden-path.md': x(2000 + KB) }));
-    expect(line(growth.stdout, 'nieuwe-feature')).toContain('let op: 1024 bytes grown against the base (was 2000)');
-    expect(line(growth.stdout, 'review')).not.toContain('let op');
+    expect(line(growth.stdout, 'new-feature')).toContain('note: 1024 bytes grown against the base (was 2000)');
+    expect(line(growth.stdout, 'review')).not.toContain('note');
   });
 
-  test('meting-stuurt/AC-1: a base from before the rename has the file under its old name; it is compared, not counted as new', () => {
-    const map = readFileSync('.kit/rename-map.json', 'utf8');
-    const former = /"old": "([^"]+)", "new": "docs\/golden-path\.md"/.exec(map)?.[1] ?? '';
-    expect(former).not.toBe('');
-    const moved = readPath(repo({ [former]: x(2000) }, { 'docs/golden-path.md': x(2000 + KB) }));
-    expect(line(moved.stdout, 'nieuwe-feature')).toContain('let op: 1024 bytes grown against the base (was 2000)');
-  });
-
-  test('meting-stuurt/AC-1 above the threshold and equal: threshold added, without "let op"', () => {
+  test('meting-stuurt/AC-1 above the threshold and equal: threshold added, without "note"', () => {
     const r = readPath(repo({ 'docs/golden-path.md': x(89 * KB) }));
-    expect(line(r.stdout, 'nieuwe-feature')).toContain('threshold 88 KB');
-    expect(line(r.stdout, 'nieuwe-feature')).toContain('above the threshold, equal to the base');
-    expect(r.stdout).not.toContain('let op');
+    expect(line(r.stdout, 'new-feature')).toContain('threshold 88 KB');
+    expect(line(r.stdout, 'new-feature')).toContain('above the threshold, equal to the base');
+    expect(r.stdout).not.toContain('note');
   });
 
   test.each([
@@ -99,13 +91,13 @@ describe('meting-stuurt/AC-1: "let op" only against the base', { timeout: 60_000
       name: 'a spec newly goes above the target value',
       before: SPEC(9 * KB),
       after: SPEC(11 * KB),
-      expected: /let op: specs: docs\/specs\/a\.md 11 KB, nieuw boven/,
+      expected: /note: specs: docs\/specs\/a\.md 11 KB, new above the target value/,
     },
     {
       name: 'a spec above it grows 1 KB',
       before: SPEC(11 * KB),
       after: SPEC(12 * KB),
-      expected: /let op: specs: docs\/specs\/a\.md 12 KB, boven de streefwaarde gegroeid \(was 11 KB\)/,
+      expected: /note: specs: docs\/specs\/a\.md 12 KB, grown above the target value \(was 11 KB\)/,
     },
     { name: 'a spec above it grows less than 1 KB', before: SPEC(11 * KB), after: SPEC(12 * KB - 1), expected: null },
     { name: 'a spec above it stays equal', before: SPEC(11 * KB), after: SPEC(11 * KB), expected: null },
@@ -113,29 +105,29 @@ describe('meting-stuurt/AC-1: "let op" only against the base', { timeout: 60_000
     const r = readPath(repo({ 'docs/specs/a.md': before }, { 'docs/specs/a.md': after }));
     expect(r.status).toBe(0);
     if (expected === null) {
-      expectAbsent(r.stdout, /let op: specs/, {
-        recognizes: ['let op: specs: docs/specs/a.md 12 KB, boven de streefwaarde gegroeid'],
-        allows: ['let op: rules: .claude/rules/a.md 66 regels'],
+      expectAbsent(r.stdout, /note: specs/, {
+        recognizes: ['note: specs: docs/specs/a.md 12 KB, grown above the target value'],
+        allows: ['note: rules: .claude/rules/a.md 66 lines'],
       });
     } else expect(r.stdout).toMatch(expected);
   });
 
   test('meting-stuurt/AC-1 per unit in lines: 5 lines of growth above the target value', () => {
     const four = readPath(repo({ '.claude/rules/a.md': lines(61) }, { '.claude/rules/a.md': lines(65) }));
-    expectAbsent(four.stdout, /let op: rules/, {
-      recognizes: ['let op: rules: .claude/rules/a.md 66 regels, boven de streefwaarde gegroeid'],
-      allows: ['let op: specs: docs/specs/a.md 12 KB'],
+    expectAbsent(four.stdout, /note: rules/, {
+      recognizes: ['note: rules: .claude/rules/a.md 66 lines, grown above the target value'],
+      allows: ['note: specs: docs/specs/a.md 12 KB'],
     });
     const five = readPath(repo({ '.claude/rules/a.md': lines(61) }, { '.claude/rules/a.md': lines(66) }));
     expect(five.stdout).toMatch(
-      /let op: rules: \.claude\/rules\/a\.md 66 regels, boven de streefwaarde gegroeid \(was 61 regels\)/,
+      /note: rules: \.claude\/rules\/a\.md 66 lines, grown above the target value \(was 61 lines\)/,
     );
   });
 
   test('meting-stuurt/AC-1 unitMessages compares by name; a new name above the target value is reported', () => {
     const now = { specs: [{ name: 'b.md', value: 11 * KB }], adrs: [{ name: 'oud.md', value: 3 * KB }] };
     const base = { specs: [{ name: 'a.md', value: 11 * KB }], adrs: [{ name: 'oud.md', value: 9 * KB }] };
-    expect(unitMessages(now, base)).toStrictEqual(['let op: specs: b.md 11 KB, nieuw boven de streefwaarde 10 KB']);
+    expect(unitMessages(now, base)).toStrictEqual(['note: specs: b.md 11 KB, new above the target value 10 KB']);
   });
 
   test('meting-stuurt/AC-1 without origin/main: one line, no comparison, exit 0', () => {
@@ -149,7 +141,7 @@ describe('meting-stuurt/AC-1: "let op" only against the base', { timeout: 60_000
     expect(r.stdout.split('\n')[0]).toBe(
       'base cannot be measured (no origin/main or merge-base); measurement without comparison',
     );
-    expect(r.stdout).not.toContain('let op');
+    expect(r.stdout).not.toContain('note');
   });
 
   test('meting-stuurt/AC-1 --base and --ref together; leespad writes nothing', () => {
@@ -160,8 +152,8 @@ describe('meting-stuurt/AC-1: "let op" only against the base', { timeout: 60_000
     const r = readPath(dir, ['--ref', 'HEAD', '--base', 'HEAD~1', '--json']);
     expect(r.status, r.stderr).toBe(0);
     const data: unknown = JSON.parse(r.stdout);
-    expect(data).toMatchObject({ base: { ref: 'HEAD~1', scenarios: { 'nieuwe-feature': { total: 2000 } } } });
-    expect(data).toMatchObject({ scenarios: { 'nieuwe-feature': { total: 4000 } } });
+    expect(data).toMatchObject({ base: { ref: 'HEAD~1', scenarios: { 'new-feature': { total: 2000 } } } });
+    expect(data).toMatchObject({ scenarios: { 'new-feature': { total: 4000 } } });
     expect(git(dir, 'status', '--porcelain')).toBe(status);
   });
 
@@ -179,8 +171,8 @@ describe('meting-stuurt/AC-1: "let op" only against the base', { timeout: 60_000
     const r = readPath(dir, ['--json']);
     expect(r.status, r.stderr).toBe(0);
     expect(JSON.parse(r.stdout)).toMatchObject({
-      base: { ref: split, scenarios: { 'nieuwe-feature': { total: 2000 } } },
-      scenarios: { 'nieuwe-feature': { total: 2500 } },
+      base: { ref: split, scenarios: { 'new-feature': { total: 2000 } } },
+      scenarios: { 'new-feature': { total: 2500 } },
     });
   });
 
@@ -189,7 +181,7 @@ describe('meting-stuurt/AC-1: "let op" only against the base', { timeout: 60_000
     (...args) => {
       const r = readPath(repo({ 'docs/golden-path.md': x(10) }), args);
       expect(r.status).toBe(1);
-      expect(r.stderr).toMatch(/leespad: (ongeldige|onbekende) ref/);
+      expect(r.stderr).toMatch(/reading-path: (invalid|unknown) ref/);
     },
   );
 });
@@ -211,7 +203,7 @@ describe('meting-stuurt/AC-3: notices in the summary of the CI job', { timeout: 
     expect(r.status).toBe(0);
     const text = readFileSync(file, 'utf8');
     expect(text).toContain('### pnpm reading-path (against the base)');
-    expect(text).toMatch(/nieuwe-feature: .*let op: 2000 bytes grown/);
+    expect(text).toMatch(/new-feature: .*note: 2000 bytes grown/);
   });
 
   test('meting-stuurt/AC-3 ratchet writes its notices to $GITHUB_STEP_SUMMARY, also when it is red', () => {
@@ -229,7 +221,7 @@ describe('meting-stuurt/AC-3: notices in the summary of the CI job', { timeout: 
     expect(r.status).toBe(1);
     const text = readFileSync(file, 'utf8');
     expect(text).toContain('### ratchet: notices');
-    expect(text).toMatch(/check-docs: let op: .*AGENTS\.md/);
+    expect(text).toMatch(/check-docs: note: .*AGENTS\.md/);
   });
 
   test('meting-stuurt/AC-3 without $GITHUB_STEP_SUMMARY leespad writes no summary', () => {
@@ -244,26 +236,26 @@ describe('meting-stuurt/AC-4: facts calls from the scenario files', { timeout: 6
   const read = (filePath: string) => worktree.read(filePath);
 
   test.each([
-    ['nieuwe-feature', ['gates', 'specs', 'fase', 'adr', 'routes', 'permissies', 'foutcodes']],
-    ['lichte-fix', ['gates', 'specs', 'fase', 'routes', 'permissies', 'foutcodes']],
-    ['review', ['gates', 'specs', 'fase']],
+    ['new-feature', ['gates', 'specs', 'phase', 'adr', 'routes', 'permissions', 'error-codes']],
+    ['light-fix', ['gates', 'specs', 'phase', 'routes', 'permissions', 'error-codes']],
+    ['review', ['gates', 'specs', 'phase']],
   ])('meting-stuurt/AC-4 %s: the sections from its files, every call line recognized', (name, sections) => {
     const paths = new Map(Object.entries(SCENARIOS)).get(name) ?? [];
     const out = scenarioFacts(paths, read);
     expect(out).toStrictEqual({ sections, all: false, without: [] });
   });
 
-  test('meting-stuurt/AC-4 nieuwe-feature counts the path rules of an app feature', () => {
+  test('meting-stuurt/AC-4 new-feature counts the path rules of an app feature', () => {
     expect(PATH_RULES).toStrictEqual({
-      'nieuwe-feature': ['.claude/rules/api.md', '.claude/rules/web.md', '.claude/rules/database.md'],
+      'new-feature': ['.claude/rules/api.md', '.claude/rules/web.md', '.claude/rules/database.md'],
     });
   });
 
   test('meting-stuurt/AC-4 injection, "Begin met" lines, hoofdstuk, bare call and --all', () => {
     const text = [
       '!`node scripts/kit/facts.mjs specs routes`',
-      '1. Begin met de feiten: `node scripts/kit/facts.mjs adr --all`, daarna `node scripts/kit/facts.mjs tokens`.',
-      '- Begin met taakrelevante feiten (`node scripts/kit/facts.mjs gates`); regelboek: `facts.mjs chapter 8`.',
+      '1. Start with the facts: `node scripts/kit/facts.mjs adr --all`, daarna `node scripts/kit/facts.mjs tokens`.',
+      '- Start with task-relevant facts (`node scripts/kit/facts.mjs gates`); regelboek: `facts.mjs chapter 8`.',
       'Elsewhere: `node scripts/kit/facts.mjs components` does not count.',
       '!`node scripts/kit/facts.mjs chapter 8`',
     ].join('\n');
@@ -278,7 +270,7 @@ describe('meting-stuurt/AC-4: facts calls from the scenario files', { timeout: 6
   });
 
   test('meting-stuurt/AC-4 fixture: a call outside backticks fails (line without a recognized call)', () => {
-    const out = factsCalls('# Agent\n\n1. Begin met de feiten: node scripts/kit/facts.mjs gates specs.\n');
+    const out = factsCalls('# Agent\n\n1. Start with the facts: node scripts/kit/facts.mjs gates specs.\n');
     expect(out).toStrictEqual({ calls: [], without: [3] });
   });
 
@@ -299,7 +291,7 @@ describe('meting-stuurt/AC-4: facts calls from the scenario files', { timeout: 6
     expect(factsCalls(`${facts}\n`)).toStrictEqual({ calls: [], without: [] });
   });
 
-  test('meting-stuurt/AC-4 if feiten fails, that part is "onbekend" with a reason, never 0 bytes', async () => {
+  test('meting-stuurt/AC-4 if feiten fails, that part is "unknown" with a reason, never 0 bytes', async () => {
     const code = {
       section: () => Promise.reject(new Error('routes cannot be loaded')),
       next: () => Promise.resolve('0071'),
@@ -314,21 +306,21 @@ describe('meting-stuurt/AC-4: facts calls from the scenario files', { timeout: 6
     const data: unknown = JSON.parse(r.stdout);
     expect(data).toMatchObject({
       scenarios: {
-        'nieuwe-feature': { pathRules: { missing: [] } },
-        review: { facts: { sections: ['gates', 'specs', 'fase'] }, pathRules: { bytes: 0 } },
+        'new-feature': { pathRules: { missing: [] } },
+        review: { facts: { sections: ['gates', 'specs', 'phase'] }, pathRules: { bytes: 0 } },
       },
     });
-    const sections = field(data, 'scenarios', 'nieuwe-feature', 'facts', 'sections');
+    const sections = field(data, 'scenarios', 'new-feature', 'facts', 'sections');
     expect(Array.isArray(sections) ? sections : []).toEqual(expect.arrayContaining(['adr', 'routes']));
     expect(r.stdout).not.toContain('"bytes": null');
     const text = readPath(root);
-    expect(line(text.stdout, 'nieuwe-feature')).toMatch(/\(files \d+, facts \d+, path rules \d+;/);
+    expect(line(text.stdout, 'new-feature')).toMatch(/\(files \d+, facts \d+, path rules \d+;/);
     // Two full runs over the repo: 20 s alone, above the 60 s of this block in a full gate:fast run on a slow machine.
   }, 500_000);
 
   test('meting-stuurt/AC-4 factsBytes equals the output of facts.mjs', async () => {
     const { worktreeCode } = await import('../../scripts/kit/reading-path-facts.mjs');
-    const sections = ['gates', 'specs', 'fase', 'adr', 'routes', 'permissies', 'foutcodes'];
+    const sections = ['gates', 'specs', 'phase', 'adr', 'routes', 'permissions', 'error-codes'];
     const out = await factsBytes({ sections, all: false }, worktree, worktreeCode());
     const cli = spawnSync(process.execPath, ['scripts/kit/facts.mjs', ...sections], { cwd: root, encoding: 'utf8' });
     expect(cli.status).toBe(0);
@@ -343,14 +335,14 @@ describe('meting-stuurt/AC-6: the reading path does not grow with the repo', { t
   const EXTRA_ADRS = Array.from({ length: 150 }, (_x, i) => `${String(200 + i).padStart(4, '0')}-extra-besluit.md`);
 
   // ADR 0104: built follows from the AC coverage, so the reader has a tree with a test file that names the AC of every
-  // built extra spec (a reader without a tree gives every spec an empty `gebouwd`, and then the list shows them as
+  // built extra spec (a reader without a tree gives every spec an empty `built`, and then the list shows them as
   // approved).
   const EXTRA_TEST = 'test/extra.test.ts';
   const extraTest = EXTRA_SPECS.slice(0, 100)
     .map((name) => `test('${name.slice(0, -3)}/AC-1: something', () => {});\n`)
     .join('');
-  const boom = () => {
-    const real = worktree.boom?.() ?? { files: [], read: () => null };
+  const tree = () => {
+    const real = worktree.tree?.() ?? { files: [], read: () => null };
     return {
       files: [...real.files, EXTRA_TEST],
       read: (filePath: string) => (filePath === EXTRA_TEST ? extraTest : real.read(filePath)),
@@ -359,15 +351,15 @@ describe('meting-stuurt/AC-6: the reading path does not grow with the repo', { t
 
   /** The worktree plus 200 specs (100 built by coverage, 100 withdrawn) and 150 accepted ADRs. */
   const grown = {
-    boom,
+    tree,
     read: (filePath: string) => {
       const spec = /^docs\/specs\/(extra-(\d+))\.md$/.exec(filePath);
       if (spec !== null)
         return Number(spec[2]) < 100
-          ? `---\nstatus: goedgekeurd\n---\n\n- **${spec[1] ?? ''}/AC-1** — Given something, then this.\n`
-          : '---\nstatus: vervallen\n---\n';
+          ? `---\nstatus: approved\n---\n\n- **${spec[1] ?? ''}/AC-1** — Given something, then this.\n`
+          : '---\nstatus: withdrawn\n---\n';
       const adr = /^docs\/adr\/(\d{4})-extra-besluit\.md$/.exec(filePath);
-      if (adr !== null) return `# ${adr[1] ?? ''} — Extra decision\n\nStatus: geaccepteerd\n`;
+      if (adr !== null) return `# ${adr[1] ?? ''} — Extra decision\n\nStatus: accepted\n`;
       return worktree.read(filePath);
     },
     list: (map: string) => [
@@ -391,7 +383,7 @@ describe('meting-stuurt/AC-6: the reading path does not grow with the repo', { t
   });
 
   test('meting-stuurt/AC-6 the growth is real: with --all the same output does grow', async () => {
-    const call = { sections: ['specs', 'adr', 'fase'], all: true };
+    const call = { sections: ['specs', 'adr', 'phase'], all: true };
     const now = await factsBytes(call, worktree, code);
     const later = await factsBytes(call, grown, code);
     expect((later.bytes ?? 0) - (now.bytes ?? 0)).toBeGreaterThan(10 * KB);

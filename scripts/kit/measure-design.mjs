@@ -12,7 +12,7 @@ import { existsSync, mkdirSync, realpathSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { parseArgs as nodeParseArgs } from 'node:util';
-import { dutchFlags } from '../../rails/hooks/lib/bilingual.mjs';
+import { knownFlags } from './flags.mjs';
 
 export const USAGE =
   'Usage: node scripts/kit/measure-design.mjs <source.html|https-url> --name <source> [--js] [--out <folder>]';
@@ -50,29 +50,12 @@ function normalizeSource(source) {
   return /\.html?$/i.test(source) ? path.resolve(source) : null;
 }
 
-/**
- * `--name` and `--out` read as `--naam` and `--uit`, also in the `=` form (spec english-conversion-expand, AC-19); both
- * names of one flag is a usage error with the notice of the table (AC-35).
- * @param {string[]} argv @returns {{ args: string[] } | Refusal}
- */
-function toDutchFlags(argv) {
-  try {
-    return { args: dutchFlags('measure-design.mjs', argv, ['designMeasureFlags']) };
-  } catch (error) {
-    return refuse(error instanceof Error ? error.message : String(error));
-  }
-}
-
-// The flags as they are typed: keys of `parseArgs`, not names of this file.
-const NAME_KEY = 'naam';
-const OUT_KEY = 'uit';
-
 /** @param {string[]} argv */
 function readArgv(argv) {
   try {
     return nodeParseArgs({
       args: argv,
-      options: { [NAME_KEY]: { type: 'string' }, [OUT_KEY]: { type: 'string' }, js: { type: 'boolean' } },
+      options: { name: { type: 'string' }, out: { type: 'string' }, js: { type: 'boolean' } },
       allowPositionals: true,
       strict: true,
     });
@@ -87,18 +70,21 @@ function readArgv(argv) {
  * @returns {{ ok: true, options: Options } | Refusal}
  */
 export function parseArgs(argv) {
-  const translated = toDutchFlags(argv);
-  if (!('args' in translated)) return translated;
-  const parsed = readArgv(translated.args);
+  try {
+    knownFlags('measure-design.mjs', argv, ['--name', '--name=', '--out', '--out=', '--js']);
+  } catch (error) {
+    return refuse(error instanceof Error ? error.message : String(error));
+  }
+  const parsed = readArgv(argv);
   if (parsed === null) return refuse(USAGE);
   const { values, positionals } = parsed;
   const [rawSource] = positionals;
-  const name = values[NAME_KEY];
+  const name = values.name;
   if (positionals.length !== 1 || rawSource === undefined || name === undefined) return refuse(USAGE);
   if (!NAME.test(name)) return refuse(INVALID_NAME);
   const source = normalizeSource(rawSource);
   if (source === null) return refuse(ONLY_HTML);
-  const out = values[OUT_KEY] ?? path.join('.runner-output', 'design', name);
+  const out = values.out ?? path.join('.runner-output', 'design', name);
   return { ok: true, options: { source, name, js: values.js === true, out } };
 }
 
@@ -468,7 +454,6 @@ async function measureAndWrite(browser, { source, js, out }) {
   const { blocked } = loaded;
   mkdirSync(out, { recursive: true });
   for (const [width, png] of Object.entries(screenshots)) writeFileSync(path.join(out, `${width}.png`), png);
-  // The fields of the file keep their Dutch names until phase 8 of the English conversion (spec D8).
   const json = { source, measured: new Date().toISOString(), ...styles, blocked };
   writeFileSync(path.join(out, 'styles.json'), `${JSON.stringify(json, null, 2)}\n`);
 }

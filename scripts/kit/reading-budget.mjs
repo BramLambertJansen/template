@@ -1,9 +1,9 @@
 // Reading budget (ADR 0065, spec leesbudget): hard limits only on what every session loads in full, a notice from 85 %
 // of them, and the shrink check on binding documents. Used by check-docs (ratchet) and leespad.
 //  - Limit: `AGENTS.md` <= 9 KB and 100 lines, `CLAUDE.md` <= 50 lines. Keys `docs:AGENTS.md:budget:<bytes>` and
-//    `docs:<bestand>:regels:<n>` (with value, so the ratchet sees growth and shrinkage). Equal to the limit is no
+//    `docs:<file>:lines:<n>` (with value, so the ratchet sees growth and shrinkage). Equal to the limit is no
 //    violation.
-//  - Notice from ceil(0,85 × limit): "let op: … op <n> % van de grens; verplaats naar een lagere laag"; never red.
+//  - Notice from ceil(0,85 × limit): "note: … at <n> % of the limit; move to a lower layer"; never red.
 //  - Growth: in the template `AGENTS.md` may not be larger in bytes than on the base (R-DOC-06), strict, never in the
 //    baseline. Key `docs:AGENTS.md:growth:<bytes>`.
 //  - Shrink: the check on norms and bytes of spec krimp-op-normen (`norms.mjs`, ADR 0067); here only the git side.
@@ -22,11 +22,11 @@ export { fileAtBase, readGit };
 
 export const KB = 1024;
 
-/** @type {readonly { file: string, unit: 'bytes' | 'regels', limit: number }[]} */
+/** @type {readonly { file: string, unit: 'bytes' | 'lines', limit: number }[]} */
 export const LIMITS = [
   { file: 'AGENTS.md', unit: 'bytes', limit: 9 * KB },
-  { file: 'AGENTS.md', unit: 'regels', limit: 100 },
-  { file: 'CLAUDE.md', unit: 'regels', limit: 50 },
+  { file: 'AGENTS.md', unit: 'lines', limit: 100 },
+  { file: 'CLAUDE.md', unit: 'lines', limit: 50 },
 ];
 
 /** Number of lines; a closing line break opens no new line. @param {string} text */
@@ -52,8 +52,8 @@ export function limitViolations(read) {
   return measured(read)
     .filter(({ value, limit }) => value > limit)
     .map(({ file, unit, limit, value }) => ({
-      key: `docs:${file}:${unit === 'bytes' ? 'budget' : 'regels'}:${String(value)}`,
-      message: `${file}: ${String(value)} ${unit}, grens ${String(limit)} (ADR 0065)`,
+      key: `docs:${file}:${unit === 'bytes' ? 'budget' : 'lines'}:${String(value)}`,
+      message: `${file}: ${String(value)} ${unit}, limit ${String(limit)} (ADR 0065)`,
     }));
 }
 
@@ -67,7 +67,7 @@ export function limitMessages(read) {
     .filter(({ value, limit }) => value >= Math.ceil(0.85 * limit))
     .map(
       ({ file, unit, limit, value }) =>
-        `let op: ${file}: ${String(value)} of ${String(limit)} ${unit}, at ${String(Math.floor((100 * value) / limit))} % of the limit; move to a lower layer (ADR 0065)`,
+        `note: ${file}: ${String(value)} of ${String(limit)} ${unit}, at ${String(Math.floor((100 * value) / limit))} % of the limit; move to a lower layer (ADR 0065)`,
     );
 }
 
@@ -144,7 +144,7 @@ export function withoutBase(root) {
   const { error } = comparisonBase(root);
   if (error === null) return [];
   const what = 'the shrink check, the fragment and changelog retention, the AC coverage and the AC text against main';
-  return [{ key: 'docs:normen:geen-basis', message: `${what}: ${error} (ADR 0067)` }];
+  return [{ key: 'docs:norms:no-base', message: `${what}: ${error} (ADR 0067)` }];
 }
 
 /**
@@ -161,7 +161,7 @@ export function normsFromGit(root) {
   const error = book.error ?? list.error ?? old.error;
   if (error !== null) {
     const message = `shrink check: the merge-base cannot be read; ${error}`;
-    return [{ key: 'docs:normen:unreadable-base', message }, ...withoutComparison(root)];
+    return [{ key: 'docs:norms:unreadable-base', message }, ...withoutComparison(root)];
   }
   const tracked = (git(root, ['ls-files', '-z']) ?? '').split('\0').filter((f) => binding(f) && now(root, f) !== null);
   const fresh = Object.fromEntries(tracked.map((f) => [f, statSync(path.join(root, f)).size]));

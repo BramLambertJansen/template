@@ -90,7 +90,7 @@ n/a — no UI. Reused: `decide` and `loadConfig` from `rails/hooks/lib/role-gate
 - Existing tests that read `CLAUDE.md`: found with `git grep -n -F -e 'CLAUDE.md' -- test`; none holds one of the two items, so none changes.
 - A fragment `docs/template-changelog.d/claude-project-thread-28d2t1.md`, kind `changed`.
 - Living specs: none. Searched `CLAUDE.md`, `TMPDIR` and `own script` in `docs/template/specs`. R-ROLE-10 already accepts that the role gate does not see an interpreter or an own script; it does not change.
-- The rename of `altijdVragen` and `voorReview` to English (`rails/hooks/lib/bilingual.mjs`) takes this item along; AC-2 then turns red.
+- The levels are `alwaysAsk` and `beforeReview` since the rename to English, in this item too.
 - No checks for database or routes: no migration, policy, permission or `test/security/app/resources.ts`.
 
 ## Out of scope

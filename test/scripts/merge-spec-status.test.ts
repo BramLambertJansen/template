@@ -15,7 +15,7 @@ const FILES = `repos/${REPO}/pulls/7/files`;
 const CANNOT_READ = 'the files of the PR or the path table on main cannot be read: the owner lands it';
 const b64 = (value: unknown) => Buffer.from(JSON.stringify(value)).toString('base64');
 
-const PATCH_STATUS = '@@ -1,4 +1,4 @@\n ---\n-status: voorstel\n+status: goedgekeurd # #796\n namespace: x';
+const PATCH_STATUS = '@@ -1,4 +1,4 @@\n ---\n-status: proposed\n+status: approved # #796\n namespace: x';
 const PATCH_TEXT = '@@ -10,3 +10,3 @@\n context\n-old sentence\n+new sentence';
 
 describe('agent-samenvoegen/AC-12 specStatusTouched (a): the patch', () => {
@@ -25,7 +25,7 @@ describe('agent-samenvoegen/AC-12 specStatusTouched (a): the patch', () => {
         filename: 'docs/specs/x.md',
         status: 'modified',
         changes: 2,
-        patch: '@@ -1 +1 @@\n+status: voorstel',
+        patch: '@@ -1 +1 @@\n+status: proposed',
       }),
     ).toBe(true);
   });
@@ -36,7 +36,7 @@ describe('agent-samenvoegen/AC-12 specStatusTouched (a): the patch', () => {
         filename: 'docs/specs/x.md',
         status: 'modified',
         changes: 1,
-        patch: '@@ -1 +0,0 @@\n-status: gebouwd',
+        patch: '@@ -1 +0,0 @@\n-status: built',
       }),
     ).toBe(true);
   });
@@ -48,7 +48,7 @@ describe('agent-samenvoegen/AC-12 specStatusTouched (a): the patch', () => {
   });
 
   test('agent-samenvoegen/AC-12: changing only the comment # #<PR> on the status line is touched', () => {
-    const patch = '@@ -1,3 +1,3 @@\n-status: goedgekeurd # #700\n+status: goedgekeurd # #796\n namespace: x';
+    const patch = '@@ -1,3 +1,3 @@\n-status: approved # #700\n+status: approved # #796\n namespace: x';
     expect(specStatusTouched({ filename: 'docs/specs/x.md', status: 'modified', changes: 2, patch })).toBe(true);
   });
 
@@ -58,7 +58,7 @@ describe('agent-samenvoegen/AC-12 specStatusTouched (a): the patch', () => {
   });
 
   test('agent-samenvoegen/AC-12: a status line as a context line (space before it) does not count', () => {
-    const patch = '@@ -1,4 +1,4 @@\n status: goedgekeurd\n namespace: x\n-old sentence\n+new sentence';
+    const patch = '@@ -1,4 +1,4 @@\n status: approved\n namespace: x\n-old sentence\n+new sentence';
     expect(specStatusTouched({ filename: 'docs/specs/x.md', status: 'modified', changes: 2, patch })).toBe(false);
   });
 
@@ -70,20 +70,20 @@ describe('agent-samenvoegen/AC-12 specStatusTouched (a): the patch', () => {
 
   test('agent-samenvoegen/AC-12: a status line in a non-.md file in a spec directory does not count', () => {
     expect(
-      specStatusTouched({ filename: 'docs/specs/x.txt', status: 'modified', changes: 1, patch: '+status: voorstel' }),
+      specStatusTouched({ filename: 'docs/specs/x.txt', status: 'modified', changes: 1, patch: '+status: proposed' }),
     ).toBe(false);
   });
 
   test('agent-samenvoegen/AC-12: a status line in a .md outside the spec directories does not count', () => {
     expect(
-      specStatusTouched({ filename: 'docs/adr/0001-x.md', status: 'modified', changes: 1, patch: '+status: voorstel' }),
+      specStatusTouched({ filename: 'docs/adr/0001-x.md', status: 'modified', changes: 1, patch: '+status: proposed' }),
     ).toBe(false);
     expect(
       specStatusTouched({
         filename: 'src/docs/specs/x.md',
         status: 'modified',
         changes: 1,
-        patch: '+status: voorstel',
+        patch: '+status: proposed',
       }),
     ).toBe(false);
   });
@@ -94,14 +94,14 @@ describe('agent-samenvoegen/AC-12 specStatusTouched (a): the patch', () => {
         filename: 'docs/template/specs/x.md',
         status: 'modified',
         changes: 1,
-        patch: '+status: voorstel',
+        patch: '+status: proposed',
       }),
     ).toBe(true);
   });
 
   test('agent-samenvoegen/AC-12: a spec under a subdirectory of docs/specs/ counts as a spec', () => {
     expect(
-      specStatusTouched({ filename: 'docs/specs/sub/x.md', status: 'added', changes: 1, patch: '+status: voorstel' }),
+      specStatusTouched({ filename: 'docs/specs/sub/x.md', status: 'added', changes: 1, patch: '+status: proposed' }),
     ).toBe(true);
   });
 
@@ -111,7 +111,7 @@ describe('agent-samenvoegen/AC-12 specStatusTouched (a): the patch', () => {
       previous_filename: 'docs/specs/oud.md',
       status: 'renamed',
       changes: 2,
-      patch: '-status: voorstel\n+status: goedgekeurd',
+      patch: '-status: proposed\n+status: approved',
     };
     expect(specStatusTouched(item)).toBe(true);
   });
@@ -158,11 +158,11 @@ describe('agent-samenvoegen/AC-12 specStatusTouched (c): across the spec boundar
     ],
     [
       'spec enters docs/specs/ (copied)',
-      { filename: 'docs/specs/x.md', previous_filename: 'docs/vrij.md', status: 'copied', changes: 0 },
+      { filename: 'docs/specs/x.md', previous_filename: 'docs/free.md', status: 'copied', changes: 0 },
     ],
     [
       'spec leaves docs/template/specs/ (copied)',
-      { filename: 'docs/vrij.md', previous_filename: 'docs/template/specs/x.md', status: 'copied', changes: 0 },
+      { filename: 'docs/free.md', previous_filename: 'docs/template/specs/x.md', status: 'copied', changes: 0 },
     ],
     [
       'spec enters docs/template/specs/ (renamed)',
@@ -253,11 +253,11 @@ const reasons = (w: World) => judgeMerge(withCount(w).api, { repo: REPO, number:
 const APP = fresh();
 // Template mode: with `maintenance` of this repository, and `docs/specs/**` as owner path (as the spec names it).
 const TEMPLATE = {
-  ...fresh({ ...newPaths(), 'docs/specs/**': { besluit: 'eigenaar' } }),
+  ...fresh({ ...newPaths(), 'docs/specs/**': { decision: 'owner' } }),
   maintenance: { repository: REPO },
 };
 
-const spec = (filename: string, patch: string | null = '+status: goedgekeurd') => ({
+const spec = (filename: string, patch: string | null = '+status: approved') => ({
   filename,
   status: 'modified',
   changes: 1,
@@ -267,7 +267,7 @@ const spec = (filename: string, patch: string | null = '+status: goedgekeurd') =
 const SPEC_REASON = (paths: string) => `changes the status line of a spec (${paths}): the owner lands it`;
 
 describe('agent-samenvoegen/AC-12 judgeMerge', () => {
-  test('agent-samenvoegen/AC-12: app, only a spec with +status: goedgekeurd gives exactly the spec reason', () => {
+  test('agent-samenvoegen/AC-12: app, only a spec with +status: approved gives exactly the spec reason', () => {
     expect(reasons(world(APP, [spec('docs/specs/x.md')]))).toEqual([SPEC_REASON('docs/specs/x.md')]);
   });
 
@@ -276,12 +276,12 @@ describe('agent-samenvoegen/AC-12 judgeMerge', () => {
   });
 
   test('agent-samenvoegen/AC-12: app, a spec with status as a context line gives no reasons', () => {
-    expect(reasons(world(APP, [spec('docs/specs/x.md', ' status: goedgekeurd\n+new sentence')]))).toEqual([]);
+    expect(reasons(world(APP, [spec('docs/specs/x.md', ' status: approved\n+new sentence')]))).toEqual([]);
   });
 
   test('agent-samenvoegen/AC-12: app, back to voorstel and only the # #<PR> comment also give the spec reason', () => {
-    const back = spec('docs/specs/a.md', '-status: gebouwd\n+status: voorstel');
-    const comment = spec('docs/specs/b.md', '-status: goedgekeurd # #1\n+status: goedgekeurd # #2');
+    const back = spec('docs/specs/a.md', '-status: built\n+status: proposed');
+    const comment = spec('docs/specs/b.md', '-status: approved # #1\n+status: approved # #2');
     expect(reasons(world(APP, [back, comment]))).toEqual([SPEC_REASON('docs/specs/a.md, docs/specs/b.md')]);
   });
 
@@ -290,7 +290,7 @@ describe('agent-samenvoegen/AC-12 judgeMerge', () => {
   });
 
   test('agent-samenvoegen/AC-12: app, a spec that enters the directory (rename, changes 0) gives the spec reason', () => {
-    const item = { filename: 'docs/specs/x.md', previous_filename: 'docs/vrij/x.md', status: 'renamed', changes: 0 };
+    const item = { filename: 'docs/specs/x.md', previous_filename: 'docs/free/x.md', status: 'renamed', changes: 0 };
     expect(reasons(world(APP, [item]))).toEqual([SPEC_REASON('docs/specs/x.md')]);
   });
 
@@ -350,7 +350,7 @@ describe('agent-samenvoegen/AC-12 judgeMerge', () => {
   });
 
   test('agent-samenvoegen/AC-12: a file without filename gives only the reason of AC-3', () => {
-    expect(reasons(world(APP, [{ status: 'modified', changes: 1, patch: '+status: voorstel' }]))).toEqual([
+    expect(reasons(world(APP, [{ status: 'modified', changes: 1, patch: '+status: proposed' }]))).toEqual([
       CANNOT_READ,
     ]);
   });

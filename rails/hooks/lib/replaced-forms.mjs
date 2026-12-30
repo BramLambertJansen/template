@@ -15,7 +15,7 @@ const CREATE = 'Main session only, after the push: `pnpm pr:create <title-file> 
 const REPO = '`gh api "repos/{owner}/{repo}" --jq \'{name, default_branch, private}\'` (not for the reviewer)';
 
 // The lesson forms (spec issue-leerpunt, row c): the reads with `template.repository`, the writes through the kit script.
-const LESSON_SEARCH = '`gh api "search/issues?q=repo:<template.repository>+is:issue+is:open+label:lesson,leerpunt+<term>" ' +
+const LESSON_SEARCH = '`gh api "search/issues?q=repo:<template.repository>+is:issue+is:open+label:lesson+<term>" ' +
   "--jq '[.items[] | {number, title, user: .user.login}]'`";
 const LESSON_VIEW = '`gh api "repos/<template.repository>/issues/<n>" --jq ' +
   "'{state, title, user: .user.login, labels: [.labels[].name], pr: (.pull_request != null)}'`";
@@ -119,7 +119,7 @@ export function githubMcpRefusal({ tool, input, role }, ctx) {
   if (name === null) return null;
   if (/issue/i.test(name)) return `${tool} is replaced (ADR 0120). ${issueToolRow(name, input)}. ${CARD}`;
   if (name !== 'create_pull_request') return `${tool} has no row on the card. ${UNKNOWN_TASK} ${CARD}`;
-  if (role === 'hoofdsessie' && inFallback(input, ctx)) return null;
+  if (role === 'main-session' && inFallback(input, ctx)) return null;
   return `${tool} is replaced (ADR 0120). ${CREATE}. ${CARD}`;
 }
 

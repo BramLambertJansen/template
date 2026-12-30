@@ -116,8 +116,8 @@ describe('leespad reads the documents of a ref in one git call', { timeout: 240_
     const atRef = report(dir, ['--ref', 'HEAD']);
     const onDisk = report(dir);
     for (const side of [atRef, onDisk]) {
-      expect(side.scenarios['lichte-fix']?.bytes).toBe(20);
-      expect(side.scenarios['lichte-fix']?.missing).toStrictEqual(['.claude/agents/developer.md']);
+      expect(side.scenarios['light-fix']?.bytes).toBe(20);
+      expect(side.scenarios['light-fix']?.missing).toStrictEqual(['.claude/agents/developer.md']);
       expect(side.measurements['specs']?.largest).toStrictEqual([
         { name: 'docs/specs/a.md', value: 10 },
         { name: 'docs/specs/c.md', value: 3 },
@@ -130,10 +130,10 @@ describe('leespad reads the documents of a ref in one git call', { timeout: 240_
     const dir = repo({ 'AGENTS.md': 'abc\n' });
     write(dir, { 'CLAUDE.md': 'only in the worktree\n' });
     git(dir, 'add', '-A');
-    const atRef = report(dir, ['--ref', 'HEAD']).scenarios['lichte-fix'];
+    const atRef = report(dir, ['--ref', 'HEAD']).scenarios['light-fix'];
     expect(atRef?.bytes).toBe(4);
     expect(atRef?.missing).toStrictEqual(['CLAUDE.md', 'docs/app.md', '.claude/agents/developer.md']);
-    expect(report(dir).scenarios['lichte-fix']?.bytes).toBe(25);
+    expect(report(dir).scenarios['light-fix']?.bytes).toBe(25);
   });
 
   test('a document whose path has a line break is still read', () => {
@@ -149,7 +149,7 @@ describe('leespad reads the documents of a ref in one git call', { timeout: 240_
     const dir = repo(Object.fromEntries(documents.map((name) => [name, `${name}\n`])));
     write(dir, { 'docs/golden-path.md': `${'x'.repeat(2047)}\n` });
     const succeeds = runReadingPath(dir);
-    expect(succeeds).toContain('let op:');
+    expect(succeeds).toContain('note:');
     const shim = gitShim(true);
     expect(runReadingPath(dir, [], shim.env)).toBe(succeeds);
     const base = git(dir, 'rev-parse', 'HEAD');
@@ -168,6 +168,6 @@ describe('leespad reads the documents of a ref in one git call', { timeout: 240_
       { name: 'docs/operations/z.md', value: 9 },
       { name: 'docs/operations/a.md', value: 6 },
     ]);
-    expect(atRef.scenarios['lichte-fix']?.bytes).toBe(4);
+    expect(atRef.scenarios['light-fix']?.bytes).toBe(4);
   });
 });

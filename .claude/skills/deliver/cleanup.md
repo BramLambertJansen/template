@@ -22,7 +22,7 @@ temporary). Steps 1, 2, 6 and 7 do apply, and the removal of the review packages
    owner does that outside the sandbox with `git switch main` and `git merge --ff-only origin/main`. No rebase: `main` is squash-merged.
    If the switch fails, stop; read HEAD, branch, worktree and index following that procedure before any repair or
    commit. Never `reset --hard`; report what has not been cleaned up yet.
-4. Remove another worktree of that branch first: `git worktree remove <pad>` without `--force` (otherwise git refuses to delete the branch).
+4. Remove another worktree of that branch first: `git worktree remove <path>` without `--force` (otherwise git refuses to delete the branch).
    The worktree you run in yourself is cleaned up by the runtime or the owner; after step 3 there, step 5 works.
 5. `git branch -D <headRefName>` (`-d` fails after a squash merge). Only that branch, never `main`. Also remove its review packages with `rm`: each
    `.reviewpakket/<slug>-<sha7>….md` whose first line names exactly this branch (`# Review package <branch> @ …`); an old package holds the next work on the same branch to its route.

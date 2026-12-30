@@ -19,8 +19,8 @@ function repo(file: string, text: string): string {
   const root = mkdtempSync(path.join(tmpdir(), 'check-docs-scripts-'));
   dirs.push(root);
   const files = {
-    'package.json': JSON.stringify({ scripts: { bestaat: 'node x.mjs' } }),
-    'scripts/kit/bestaat.mjs': '',
+    'package.json': JSON.stringify({ scripts: { exists: 'node x.mjs' } }),
+    'scripts/kit/exists.mjs': '',
     [file]: text,
   };
   for (const [file, content] of Object.entries(files)) {
@@ -38,36 +38,34 @@ async function keys(file: string, text: string): Promise<string[]> {
 }
 
 describe.each([...SOURCES, 'docs/operations/ander.md'])('vereiste-checks/AC-4: %s', (file) => {
-  test('vereiste-checks/AC-4 a pnpm script that does not exist gives docs:<bestand>:script:<naam>', async () => {
-    expect(await keys(file, 'Run `pnpm bestaat-niet` first.\n')).toStrictEqual([`docs:${file}:script:bestaat-niet`]);
+  test('vereiste-checks/AC-4 a pnpm script that does not exist gives docs:<file>:script:<name>', async () => {
+    expect(await keys(file, 'Run `pnpm missing` first.\n')).toStrictEqual([`docs:${file}:script:missing`]);
   });
 
   test('vereiste-checks/AC-4 a script with a colon and a script with arguments are checked by name', async () => {
-    expect(await keys(file, '`pnpm check:bestaat-niet --shard 1`\n')).toStrictEqual([
-      `docs:${file}:script:check:bestaat-niet`,
-    ]);
+    expect(await keys(file, '`pnpm check:missing --shard 1`\n')).toStrictEqual([`docs:${file}:script:check:missing`]);
   });
 
   test('vereiste-checks/AC-4 a script that exists or a pnpm command such as pnpm install gives nothing', async () => {
-    expect(await keys(file, 'Run `pnpm bestaat`, `pnpm install` and `pnpm exec vitest`.\n')).toStrictEqual([]);
+    expect(await keys(file, 'Run `pnpm exists`, `pnpm install` and `pnpm exec vitest`.\n')).toStrictEqual([]);
   });
 
-  // Rule 9 (rulebookPathViolations) already gives a :pad: violation in docs/framework.md for a dead path without
-  // "(nog niet gebouwd)"; the fixture has that marker, so that only the new script rule is tested.
-  test('vereiste-checks/AC-4 a path that does not exist between backticks gives no :pad: violation here', async () => {
+  // Rule 9 (rulebookPathViolations) already gives a :path: violation in docs/framework.md for a dead path without
+  // "(not yet built)"; the fixture has that marker, so that only the new script rule is tested.
+  test('vereiste-checks/AC-4 a path that does not exist between backticks gives no :path: violation here', async () => {
     expect(
-      await keys(file, 'See `scripts/kit/weg.mjs` (nog niet gebouwd) and `docs/weg.md` (nog niet gebouwd).\n'),
+      await keys(file, 'See `scripts/kit/gone.mjs` (not yet built) and `docs/gone.md` (not yet built).\n'),
     ).toStrictEqual([]);
   });
 });
 
-test('vereiste-checks/AC-4 the path rule keeps its scope: AGENTS.md still gives a :pad: violation', async () => {
-  expect(await keys('AGENTS.md', 'See `scripts/kit/weg.mjs`.\n')).toStrictEqual([
-    'docs:AGENTS.md:pad:scripts/kit/weg.mjs',
+test('vereiste-checks/AC-4 the path rule keeps its scope: AGENTS.md still gives a :path: violation', async () => {
+  expect(await keys('AGENTS.md', 'See `scripts/kit/gone.mjs`.\n')).toStrictEqual([
+    'docs:AGENTS.md:path:scripts/kit/gone.mjs',
   ]);
 });
 
 // CHANGED (roadmap-removed, ADR 0134): the sample file outside the sources was docs/roadmap.md.
 test('vereiste-checks/AC-4 a file outside the sources, such as docs/new-app.md, is not checked for scripts', async () => {
-  expect(await keys('docs/new-app.md', '`pnpm bestaat-niet`\n')).toStrictEqual([]);
+  expect(await keys('docs/new-app.md', '`pnpm missing`\n')).toStrictEqual([]);
 });

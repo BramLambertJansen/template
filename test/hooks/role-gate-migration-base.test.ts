@@ -104,8 +104,8 @@ describe('migrationCommitted against real git: tip of the anchor and origin/main
     const ON_DISK = 'db/migrations/20260103000000_z.sql';
     writeFileSync(path.join(root, ON_DISK), 'create table c();\n');
     const committed = migrationCommitted(root, null);
-    expect(committed(MAIN_MIGRATION)).toBe('zonder-origin');
-    expect(committed(ON_DISK)).toBe('zonder-origin');
+    expect(committed(MAIN_MIGRATION)).toBe('without-origin');
+    expect(committed(ON_DISK)).toBe('without-origin');
     expect(committed('db/migrations/20269999000000_bestaat_niet.sql')).toBe(false);
   });
 });

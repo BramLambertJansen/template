@@ -53,26 +53,26 @@ literal `|`, also inside a code span; only a `|` without a `\` before it separat
 if a cell holds more than one, they run in that order.
 
 Rows (every reading `gh api` form was run in a cloud session on 21 November 2026, with `--paginate` where it is a list;
-the writing ones were not), in the card's Dutch form of that date:
+the writing ones were not), in the card's form of that date, translated from Dutch:
 
-| Taak | Lokaal | Cloud |
+| Task | Local | Cloud |
 |---|---|---|
-| Feiten over de repo | `node scripts/kit/facts.mjs <sectie>` | idem |
-| Commit | `git commit -F <bestand>` | idem |
-| Push | `git push origin HEAD` | idem |
-| PR openen | `gh pr create --head <branch> --base main --title <titel> --body-file <bestand>` | MCP `mcp__github__create_pull_request` (head de werkbranch, base `main`) |
-| Op CI wachten | `pnpm pr:verify <nr> --watch` | idem |
-| Runs van een commit | `gh api "repos/{owner}/{repo}/actions/runs?head_sha=<volledige-sha>" --jq '.workflow_runs[] \| {id, name, conclusion}'` | idem |
-| Rode jobs van een run | `gh api --paginate "repos/{owner}/{repo}/actions/runs/<run-id>/jobs" --jq '.jobs[] \| select(.conclusion == "failure") \| {id, name}'` | idem |
-| Log van een job | `gh api "repos/{owner}/{repo}/actions/jobs/<job-id>/logs"` | idem |
-| Status en head van een PR | `gh api "repos/{owner}/{repo}/pulls/<nr>" --jq '{state, closed_at, draft, ref: .head.ref, sha: .head.sha}'` | idem |
-| Is de PR gemerged | `gh api --paginate "repos/{owner}/{repo}/issues/<nr>/events" --jq '.[] \| {event, commit_id}'` | idem |
-| Reviewopmerkingen | `gh api --paginate "repos/{owner}/{repo}/pulls/<nr>/comments" --jq '.[] \| {id, path, line, user: .user.login, body}'` | idem |
-| PR-reacties | `gh api --paginate "repos/{owner}/{repo}/issues/<nr>/comments" --jq '.[] \| {id, user: .user.login, body}'` | idem |
-| Antwoord op een reviewopmerking | `gh api -X POST "repos/{owner}/{repo}/pulls/<nr>/comments/<id>/replies" -F body=@<bestand>` | idem |
-| Beantwoorde botgesprekken sluiten | `pnpm pr:resolve <nr>` | idem |
-| Mergen (geen beschermd pad) | `pnpm pr:merge <nr>` | idem |
-| Open PR's | `gh api --paginate "repos/{owner}/{repo}/pulls?state=open" --jq '.[] \| {number, title, ref: .head.ref}'` | idem |
+| Facts about the repo | `node scripts/kit/facts.mjs <sectie>` | same |
+| Commit | `git commit -F <file>` | same |
+| Push | `git push origin HEAD` | same |
+| Open a PR | `gh pr create --head <branch> --base main --title <title> --body-file <file>` | MCP `mcp__github__create_pull_request` (head the working branch, base `main`) |
+| Wait for CI | `pnpm pr:verify <nr> --watch` | same |
+| Runs of a commit | `gh api "repos/{owner}/{repo}/actions/runs?head_sha=<full-sha>" --jq '.workflow_runs[] \| {id, name, conclusion}'` | same |
+| Red jobs of a run | `gh api --paginate "repos/{owner}/{repo}/actions/runs/<run-id>/jobs" --jq '.jobs[] \| select(.conclusion == "failure") \| {id, name}'` | same |
+| Log of a job | `gh api "repos/{owner}/{repo}/actions/jobs/<job-id>/logs"` | same |
+| State and head of a PR | `gh api "repos/{owner}/{repo}/pulls/<nr>" --jq '{state, closed_at, draft, ref: .head.ref, sha: .head.sha}'` | same |
+| Has the PR been merged | `gh api --paginate "repos/{owner}/{repo}/issues/<nr>/events" --jq '.[] \| {event, commit_id}'` | same |
+| Review comments | `gh api --paginate "repos/{owner}/{repo}/pulls/<nr>/comments" --jq '.[] \| {id, path, line, user: .user.login, body}'` | same |
+| PR reactions | `gh api --paginate "repos/{owner}/{repo}/issues/<nr>/comments" --jq '.[] \| {id, user: .user.login, body}'` | same |
+| Reply to a review comment | `gh api -X POST "repos/{owner}/{repo}/pulls/<nr>/comments/<id>/replies" -F body=@<file>` | same |
+| Close answered bot conversations | `pnpm pr:resolve <nr>` | same |
+| Merge (no protected path) | `pnpm pr:merge <nr>` | same |
+| Open PRs | `gh api --paginate "repos/{owner}/{repo}/pulls?state=open" --jq '.[] \| {number, title, ref: .head.ref}'` | same |
 | Issues zoeken | `gh api "search/issues?q=repo:{owner}/{repo}+is:issue+<zoekwoord>" --jq '.items[] \| {number, title, state}'` | idem |
 | Leerpunt indienen | `gh issue create --repo <template.repository> --label leerpunt --title <titel> --body-file <bestand>` | MCP `mcp__github__issue_write` (aanmaken, label `leerpunt`, naar `template.repository`) |
 | Remote branch verwijderen | `gh api -X DELETE "repos/{owner}/{repo}/git/refs/heads/<branch>"` | idem |
@@ -168,7 +168,7 @@ of `.claude/gates.json`, and the role gate then fails closed itself. This keeps 
 - The final step names `template.repository` instead of `onderhoud.repository` (#807), also in the cloud sentence; the sentence about
   `app:init` and the fixed upstream is dropped.
 - `AGENTS.md` (Working agreements, the rule about task-relevant facts), `docs/operations/agent-walkthrough.md` ("Ordinary commits,
-  pushes and PR creation in Claude Code") and `docs/ENVIRONMENT.md` ("Cloud: commit, push, PR en bewijs") refer to
+  pushes and PR creation in Claude Code") and `docs/ENVIRONMENT.md` ("Cloud: commit, push, PR and evidence") refer to
   `node scripts/kit/facts.mjs recepten`; `docs/ENVIRONMENT.md` puts the endpoint in quotes.
 
 ## Acceptance criteria

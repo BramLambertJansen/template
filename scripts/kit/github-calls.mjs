@@ -10,8 +10,7 @@ import { fieldOf } from './field.mjs';
 const THRESHOLD = 3;
 const SHOWN_COMMAND = 120;
 // The stderr of the role gate (rails/hooks/lib/role-gate-output.mjs), bare or behind the hook error prefix of Claude Code.
-// Session logs hold either prefix (spec english-conversion-names, rule 5 point 8).
-const REFUSAL = /^(?:[^\n]*hook error: (?:\[[^\n]*\]: )?)?(?:rolhek|role gate): /;
+const REFUSAL = /^(?:[^\n]*hook error: (?:\[[^\n]*\]: )?)?role gate: /;
 
 /**
  * @typedef {{ refused: number, repeated: number }} Form

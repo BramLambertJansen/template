@@ -1,5 +1,5 @@
-# Safeguards of the toolchain (spec toolchain-bewaking, R-PROV-04): weekly, after dependency-achterstand, one issue when Node,
-# pnpm or TypeScript lags behind "hoogste binnen de vertrouwde major" or when the next major is ready. Writes only
+# Safeguards of the toolchain (spec toolchain-bewaking, R-PROV-04): weekly, after dependency-backlog, one issue when Node,
+# pnpm or TypeScript lags behind "highest within the trusted major" or when the next major is ready. Writes only
 # that one issue and its comments; no PR check (R-CI-01). An app switches it off by removing this file.
 name: toolchain
 

@@ -55,7 +55,7 @@ describe('skill security-review: checkpoints', () => {
     }
   });
 
-  // GEWIJZIGD (english-conversion-rulebook/AC-16): the skill is English; the same claim in English key words.
+  // CHANGED (english-conversion-rulebook/AC-16): the skill is English; the same claim in English key words.
   test('english-conversion-rulebook/AC-16: one-time is with invitation or reset, not with the email change', () => {
     const once = parts.filter((part) => /one-time/i.test(part));
 
@@ -66,7 +66,7 @@ describe('skill security-review: checkpoints', () => {
     }
   });
 
-  // GEWIJZIGD (english-conversion-rulebook/AC-16): the skill is English; the same claim in English key words.
+  // CHANGED (english-conversion-rulebook/AC-16): the skill is English; the same claim in English key words.
   test('english-conversion-rulebook/AC-16: the email change is named as reusable within the TTL', () => {
     const line = parts.find((part) => /e-?mail change/i.test(part)) ?? '';
 

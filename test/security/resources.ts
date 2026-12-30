@@ -4,7 +4,7 @@ import { APP_RESOURCES, APP_ROUTES, APP_SAMPLES } from './app/resources.ts';
 import { routeLabel, sampleFor, type AppRoute, type RouteSample } from './fixtures.ts';
 import { joinSuite, type SuitePart } from './join.ts';
 
-// What only the spec knows (spec security-suite, "Wat niet generiek kan"): which route belongs to which table and who the
+// What only the spec knows (spec security-suite, "What cannot be generic"): which route belongs to which table and who the
 // owner is. Only data, no assertions; a test path, so a developer cannot put an exception in here (role gate;
 // on GitHub the review of a code owner, R-REPO-02).
 // One entry per route in the registry (`routes` in src/api/app.ts) and one entry per owner table; if one is missing, the

@@ -9,9 +9,7 @@ import { CARD, CLASSES_FILE, entriesOf, gitBytes, objectIn } from './kit-card.mj
 import { formProblems, isName, leakLine, leaks, readsAsClosing, signalName, signalNames } from './lesson-lint.mjs';
 
 const SCRIPT = 'issue:lesson';
-// Both names of the lesson label (spec english-conversion-names, rule 5 point 7): read both, write the first.
-const LABELS = ['lesson', 'leerpunt'];
-const [LABEL] = LABELS;
+const LABEL = 'lesson';
 const TIMEOUT_MS = 30_000;
 const LINE_BYTES = 512;
 const MAX_BYTES = 65_536;
@@ -313,7 +311,7 @@ const field = (answer, key) => entriesOf(answer)?.get(key);
 /** Whether an issue carries the label of a lesson. @param {unknown} issue */
 function labelled(issue) {
   const labels = field(issue, 'labels');
-  return Array.isArray(labels) && labels.some((label) => LABELS.some((name) => field(label, 'name') === name));
+  return Array.isArray(labels) && labels.some((label) => field(label, 'name') === LABEL);
 }
 
 /** The address of an answer, only when it is one of the kit. @param {unknown} answer @param {Call} call @param {string} kit */
@@ -347,10 +345,10 @@ function labelledLessons(of) {
 }
 
 /**
- * Every open lesson of the kit, one list per label: GitHub reads `labels=a,b` as both. An issue with both comes twice.
+ * Every open lesson of the kit.
  * @param {string} kit
  */
-const openLessons = (kit) => LABELS.flatMap((label) => labelledLessons({ kit, label }));
+const openLessons = (kit) => labelledLessons({ kit, label: LABEL });
 
 /** The signal names of a lesson of the kit, lower case. @param {unknown} issue */
 const signalsOf = (issue) => signalNames(String(field(issue, 'body') ?? '')).map((name) => name.toLowerCase());

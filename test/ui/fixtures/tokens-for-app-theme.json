@@ -1,6 +1,6 @@
 {
-  "bron": "baseline measurement of main before app-thema part A (spec app-thema, AC-19); generated with test/ui/token-resolve.ts",
-  "licht": {
+  "source": "baseline measurement of main before app-thema part A (spec app-thema, AC-19); generated with test/ui/token-resolve.ts",
+  "light": {
     "--accent": "oklch(0.967 0.001 286.375)",
     "--accent-foreground": "oklch(0.21 0.006 285.885)",
     "--background": "oklch(1 0 0)",
@@ -87,7 +87,7 @@
     "--weight-normal": "400",
     "--weight-semibold": "600"
   },
-  "donker": {
+  "dark": {
     "--accent": "oklch(0.274 0.006 286.033)",
     "--accent-foreground": "oklch(0.985 0 0)",
     "--background": "oklch(0.141 0.005 285.823)",

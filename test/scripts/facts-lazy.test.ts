@@ -28,7 +28,7 @@ function run(section: string) {
   });
 }
 
-test.each(['gates', 'adr', 'specs', 'migraties', 'routes', 'permissies', 'foutcodes', 'koppelingen', 'fase'])(
+test.each(['gates', 'adr', 'specs', 'migrations', 'routes', 'permissions', 'error-codes', 'integrations', 'phase'])(
   '%s loads no UI catalog or TypeScript compiler',
   (section) => {
     const result = run(section);
@@ -42,12 +42,12 @@ test.each(['gates', 'adr', 'specs', 'migraties', 'routes', 'permissies', 'foutco
 test('an unknown section gives the usage error without loading the catalog', () => {
   const result = run('unknown');
   expect(result.status).toBe(2);
-  expect(result.stderr).toContain('Unknown section');
+  expect(result.stderr).toContain('unknown subcommand');
   expect(result.stderr).not.toContain('CATALOGUE_IMPORT');
 });
 
 test('the import probe detects the catalog when it is needed', () => {
-  const result = run('componenten');
+  const result = run('components');
   expect(result.status).toBe(1);
   expect(result.stderr).toContain('CATALOGUE_IMPORT');
 });

@@ -158,7 +158,7 @@ describe('the reader of paths', () => {
 
   test.each([
     'gone/<name>.md',
-    'gone/__naam__.md',
+    'gone/__name__.md',
     'https://example.test/gone/page.md',
     './gone/page.md',
     'x/gone/page.md',

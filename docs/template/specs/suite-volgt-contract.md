@@ -31,8 +31,8 @@ Starting point for Ontwerp 7 (main `1113a2a5`, read, not run):
 |---|---|---|
 | #719, C-2 | security/AC-4 demands that `roles.names` is exactly `['admin', 'user']`; an app with a third role is red with "een nieuwe rol vraagt een actorsoort" and must adjust the suite by hand. | `test/security/routes.int.test.ts:121-123` |
 | #719, C-2 | `ActorKind` is a fixed list; `expectedOutcome` maps every kind that is not `user` to `admin`, and the MFA requirement hangs on the name `admin`, not on `beheer`. | `test/security/fixtures.ts:43`, `:53-66`, `:78-80` |
-| #719, C-2 | `make` makes an `admin` account of every kind that is not `zonderRol` or `user`; `A`/`B` make a `user` account for every role that is not `admin`, so `resources.ts` with `role: 'planner'` silently tests with `user`. `account()` only takes `'user' \| 'admin'`. | `test/security/fixtures.ts:321-327`, `:391-399`; `test/api/account-harness.ts:66` |
-| #719, C-2 | AC-4 only runs `user` and `zonderRol`; AC-5 only routes whose permission `admin` has. A management role of the app gets no MFA refusal, an ordinary role no FORBIDDEN trial. | `test/security/routes.int.test.ts:127`, `:147-173` |
+| #719, C-2 | `make` makes an `admin` account of every kind that is not `withoutRole` or `user`; `A`/`B` make a `user` account for every role that is not `admin`, so `resources.ts` with `role: 'planner'` silently tests with `user`. `account()` only takes `'user' \| 'admin'`. | `test/security/fixtures.ts:321-327`, `:391-399`; `test/api/account-harness.ts:66` |
+| #719, C-2 | AC-4 only runs `user` and `withoutRole`; AC-5 only routes whose permission `admin` has. A management role of the app gets no MFA refusal, an ordinary role no FORBIDDEN trial. | `test/security/routes.int.test.ts:127`, `:147-173` |
 | #719 | The golden path names "een actorsoort in `test/security/fixtures.ts`" as a step for a new role. | `docs/golden-path.md:133-134` |
 
 No CI job runs generator output through the suite: `check:new-resource` only runs `gate:fast` and does not apply the declaration
@@ -41,11 +41,11 @@ No CI job runs generator output through the suite: `check:new-resource` only run
 ## Roles and who sees what
 
 No change for end users. The suite uses the same fixtures as spec `security-suite` (A, B, `adminMfa`,
-`adminZonderMfa`, `zonderRol`, expired, no session). A list with `pageSize` accepts `limit` for every role that has the
+`adminWithoutMfa`, `withoutRole`, expired, no session). A list with `pageSize` accepts `limit` for every role that has the
 list permission; that gives nobody more rows than the fixed page size.
 
 With Ontwerp 7 the actor kinds come from the registry: per role outside `MFA_ROLES` one kind with the role name (`user`), per management role
-`<rol>Mfa` and `<rol>ZonderMfa` (`adminMfa`, `adminZonderMfa`), plus `zonderRol` and `geenSessie`. In the template those are exactly
+`<rol>Mfa` and `<rol>WithoutMfa` (`adminMfa`, `adminWithoutMfa`), plus `withoutRole` and `noSession`. In the template those are exactly
 the five kinds of today.
 
 ## Data changes (with grants)
@@ -131,8 +131,8 @@ Per owner table the suite establishes, under the same app role as B, whether the
 Shape:
 
 - Reading the catalog answer is a separate, exported function `updateRightFrom(table, attempt)` in `checks.ts`, with
-  as outcome `recht`, `geen-recht` or `onbekend` with the problem `<tabel>: update privilege cannot be determined: <reden>`. An
-  error, an empty row, `null` or an answer that is not a boolean gives `onbekend`. The report takes that problem over
+  as outcome `right`, `no-right` or `unknown` with the problem `<tabel>: update privilege cannot be determined: <reden>`. An
+  error, an empty row, `null` or an answer that is not a boolean gives `unknown`. The report takes that problem over
   verbatim; this way the whole path can be proven with a unit test, without making a catalog query fail.
 - A new, exported `tableOwnerReport(players, resources)` returns `{ problems, messages }`. The existing
   `tableOwnerProblems` stays and returns `(await tableOwnerReport(...)).problems`, so that the existing callers
@@ -140,7 +140,7 @@ Shape:
 
 ### 5. MFA passage in AC-5 (#681)
 
-- `adminZonderMfa` keeps getting `403 MFA_REQUIRED` on every admin route, without side effect (unchanged).
+- `adminWithoutMfa` keeps getting `403 MFA_REQUIRED` on every admin route, without side effect (unchanged).
 - `adminMfa` stays only on admin routes with `GET` (read-only transaction, `src/core/api/http/create-app.ts`). The requirement is
   an allowlist: good is only `200`, or `404` with code `NOT_FOUND`. Every other answer is red with status and code in the
   message, also `400 VALIDATION` and `429 RATE_LIMITED` (they come before the MFA check and so prove nothing), `401`, `403`
@@ -177,17 +177,17 @@ is written by hand in the suite (no derivation from `permissions.ts`, `check()` 
   by default `{ register: roles, oracle: PERMISSION_ORACLE, mfaRoles: MFA_ROLES }`; every function below takes it as an
   optional last argument.
 - **Kinds.** A new, exported, pure function `actorKinds(source)` returns per kind
-  `{ kind, role, mfa }`, in this order: `{ kind: 'geenSessie', role: null, mfa: false }`,
-  `{ kind: 'zonderRol', role: null, mfa: false }`, and per name from `register.names` (in that order): outside `mfaRoles` one kind
+  `{ kind, role, mfa }`, in this order: `{ kind: 'noSession', role: null, mfa: false }`,
+  `{ kind: 'withoutRole', role: null, mfa: false }`, and per name from `register.names` (in that order): outside `mfaRoles` one kind
   `{ kind: <role>, role: <role>, mfa: false }`; in `mfaRoles` first `{ kind: '<role>Mfa', role: <role>, mfa: true }`, then
-  `{ kind: '<role>ZonderMfa', role: <role>, mfa: false }`. A role name matches `^[a-z][a-z0-9_]*$`, so no kind name with a
-  capital letter (`geenSessie`, `zonderRol`, `…Mfa`, `…ZonderMfa`) can collide with a role name. `geenSessie` has no account.
+  `{ kind: '<role>WithoutMfa', role: <role>, mfa: false }`. A role name matches `^[a-z][a-z0-9_]*$`, so no kind name with a
+  capital letter (`noSession`, `withoutRole`, `…Mfa`, `…WithoutMfa`) can collide with a role name. `noSession` has no account.
 - **Type.** `ActorKind` becomes `string` (the registry is broadly typed). A kind that is not in `actorKinds(source)`
   makes `expectedOutcome`, `sendAs` and `actor` throw with
   `unknown actor kind '<soort>' (not in actorKinds of the role registry)`. `new:resource` adds its oracle lines to
   `APP_ORACLE` by name (`scripts/kit/new-resource.mjs`, `oracleContent`).
 - **Verdict.** `expectedOutcome(soort, permissie, source)` follows `can()`:
-  an unknown permission throws (as now); `geenSessie` → `401 UNAUTHENTICATED`; `zonderRol` → `403 FORBIDDEN`; role not in
+  an unknown permission throws (as now); `noSession` → `401 UNAUTHENTICATED`; `withoutRole` → `403 FORBIDDEN`; role not in
   `oracle[permissie]` → `403 FORBIDDEN`; role in `mfaRoles` and the kind has no MFA → `403 MFA_REQUIRED`; otherwise allowed.
   FORBIDDEN goes before MFA_REQUIRED, as in `src/core/shared/can.ts`.
 - **Management roles per permission.** `adminHeeftPermissie` disappears; in its place comes `adminRolesWith(permissie, source)`: the
@@ -195,14 +195,14 @@ is written by hand in the suite (no derivation from `permissions.ts`, `check()` 
 - **Cases.** Two pure, exported functions decide which calls the suite makes, so that they can be tested without a database.
   They are generic over a minimal route (`R extends { contract: { method, path, permission } }`) and return that route,
   so that `routes.int.test.ts` gets the real `AppRoute` back:
-  - `ac4Cases(routes, source)`: every pair (kind, route) with a kind from `actorKinds` except `geenSessie`, for which
+  - `ac4Cases(routes, source)`: every pair (kind, route) with a kind from `actorKinds` except `noSession`, for which
     `expectedOutcome` gives `403 FORBIDDEN`. Allowed pairs and `MFA_REQUIRED` pairs fall outside it.
   - `ac5Cases(routes, source)`: per route and per role from `adminRolesWith(route.contract.permission)` the pair
-    (`<rol>ZonderMfa`, route) with expectation `403 MFA_REQUIRED`, and for a `GET` route also (`<rol>Mfa`, route) for the
+    (`<rol>WithoutMfa`, route) with expectation `403 MFA_REQUIRED`, and for a `GET` route also (`<rol>Mfa`, route) for the
     MFA passage (`mfaPassageProblem`, Ontwerp 5).
   `test/security/routes.int.test.ts` iterates AC-4 and AC-5 over these functions; the test of AC-1 counts for AC-5 the routes with at
   least one management role.
-- **Accounts.** `make(kind)` reads `{ role, mfa }` from `actorKinds`: `zonderRol` as now, otherwise `h.account(rol)` and with
+- **Accounts.** `make(kind)` reads `{ role, mfa }` from `actorKinds`: `withoutRole` as now, otherwise `h.account(rol)` and with
   `mfa` then `h.enableTotp`. `A(rol: string = 'user')`/`B(rol: string = 'user')` choose the kind `<rol>Mfa` if the role is in
   `mfaRoles`, otherwise `<rol>`; a role outside the registry throws with the role name. `realSender`
   (`test/security/checks.ts:404`) and `ResourceRow.role` (`test/security/resources.ts:22`) keep `Role`. `account()` in
@@ -265,8 +265,8 @@ is written by hand in the suite (no derivation from `permissions.ts`, `check()` 
   update trial was skipped, and `update <tabel> set id = id` fails as A and as B with `42501`; select and delete by B touch
   0 rows. `tableOwnerProblems` gives the same problems as the report. Test: `test/security/suite-contract.int.test.ts`
 - **suitecontract/AC-9** — Given a catalog answer about update privilege that is an error, has no row, is `null` or is not a
-  boolean, when `updateRightFrom(table, attempt)` reads it, then the outcome is `onbekend` with the problem
-  `<tabel>: update privilege cannot be determined: <reden>`; `true` gives `recht` and `false` `geen-recht`. Test: `test/security/update-right.test.ts`
+  boolean, when `updateRightFrom(table, attempt)` reads it, then the outcome is `unknown` with the problem
+  `<tabel>: update privilege cannot be determined: <reden>`; `true` gives `right` and `false` `no-right`. Test: `test/security/update-right.test.ts`
 - **suitecontract/AC-10** — Given the probe in generator form (`openGeneratorProbe`: template table with only
   `grant insert (label)`, list from `defineListSearch` with `pageSize`, create and delete, no `PATCH` and no `GET /:id`), when
   `tableOwnerReport`, `spoofDbProblems`, `ownerApiProblems`, `spoofApiProblems` and the classification check run on it,
@@ -280,44 +280,44 @@ is written by hand in the suite (no derivation from `permissions.ts`, `check()` 
   `sampleFor` and gets every sample via `sampleForRoute`. Test: `test/security/sample-for-route.test.ts`
 - **suitecontract/AC-13** — Given the fake registry `defineRoles({ planner: { beheer: false }, eigenaar:
   { beheer: true } })` with `mfaRoles` `['admin', 'eigenaar']`, when `actorKinds` reads that source, then the kinds are
-  exactly, in this order, `geenSessie`,
-  `zonderRol`, `user`, `adminMfa`, `adminZonderMfa`, `planner`, `eigenaarMfa`, `eigenaarZonderMfa`, with `role` and `mfa` as in
+  exactly, in this order, `noSession`,
+  `withoutRole`, `user`, `adminMfa`, `adminWithoutMfa`, `planner`, `eigenaarMfa`, `eigenaarWithoutMfa`, with `role` and `mfa` as in
   Ontwerp 7. Given the frozen template source (a copy in the test of the registry `user`, `admin` with beheer,
   `mfaRoles` `['admin']` and the oracle as the template ships them; not the live `roles` and `MFA_ROLES`, so that an app with
-  an extra role does not have to change this test), then they are exactly `geenSessie`, `zonderRol`, `user`, `adminMfa`,
-  `adminZonderMfa`. With the live source every role from `roles.names` has at least one kind. Test: `test/security/actor-kinds.test.ts`
+  an extra role does not have to change this test), then they are exactly `noSession`, `withoutRole`, `user`, `adminMfa`,
+  `adminWithoutMfa`. With the live source every role from `roles.names` has at least one kind. Test: `test/security/actor-kinds.test.ts`
 - **suitecontract/AC-14** — Given that fake registry and those `mfaRoles` and the fake oracle
   `{ 'app.use': ['user', 'admin', 'planner', 'eigenaar'], 'plan:read': ['planner'], 'eigen:beheer': ['eigenaar'] }`, when
   `expectedOutcome` judges, then `planner` on `plan:read` is allowed, `user` on `plan:read` `403 FORBIDDEN`,
-  `eigenaarZonderMfa` on `eigen:beheer` `403 MFA_REQUIRED`, `eigenaarZonderMfa` on `plan:read` `403 FORBIDDEN` (not
+  `eigenaarWithoutMfa` on `eigen:beheer` `403 MFA_REQUIRED`, `eigenaarWithoutMfa` on `plan:read` `403 FORBIDDEN` (not
   `MFA_REQUIRED`), `eigenaarMfa` on `eigen:beheer` allowed and `planner` on `app.use` allowed; the kind `bossMfa` and a
   permission outside the oracle throw with the message from Ontwerp 7 and the existing message respectively. Given the frozen template source
   (AC-13), then the outcome for every permission and each of the five kinds equals a table that the test contains by
-  hand: `geenSessie` everywhere `401 UNAUTHENTICATED`, `zonderRol` everywhere `403 FORBIDDEN`, `user` allowed on `app.use`,
-  `me:read` and `me:update` and otherwise `403 FORBIDDEN`, `adminMfa` allowed everywhere, `adminZonderMfa` everywhere `403 MFA_REQUIRED`. Test: `test/security/actor-kinds.test.ts`
+  hand: `noSession` everywhere `401 UNAUTHENTICATED`, `withoutRole` everywhere `403 FORBIDDEN`, `user` allowed on `app.use`,
+  `me:read` and `me:update` and otherwise `403 FORBIDDEN`, `adminMfa` allowed everywhere, `adminWithoutMfa` everywhere `403 MFA_REQUIRED`. Test: `test/security/actor-kinds.test.ts`
 - **suitecontract/AC-15** — Given four fake routes (`POST` with `app.use`, `GET` with `plan:read`, `GET` and
   `POST` with `eigen:beheer`) and the fake source of AC-14, when `ac4Cases` and `ac5Cases` run, then, compared as
-  sorted sets of `(soort, routeLabel)`, `ac4Cases` contains exactly these pairs, each with `403 FORBIDDEN`: `zonderRol` on all four; on `plan:read` `user`, `adminMfa`,
-  `adminZonderMfa`, `eigenaarMfa` and `eigenaarZonderMfa`; on both `eigen:beheer` routes `user`, `adminMfa`, `adminZonderMfa`
-  and `planner`. `ac5Cases` contains exactly: `adminZonderMfa` and `eigenaarZonderMfa` on the `app.use` route and
-  `eigenaarZonderMfa` on both `eigen:beheer` routes, each with `403 MFA_REQUIRED`, and `eigenaarMfa` on the `GET` route of
+  sorted sets of `(soort, routeLabel)`, `ac4Cases` contains exactly these pairs, each with `403 FORBIDDEN`: `withoutRole` on all four; on `plan:read` `user`, `adminMfa`,
+  `adminWithoutMfa`, `eigenaarMfa` and `eigenaarWithoutMfa`; on both `eigen:beheer` routes `user`, `adminMfa`, `adminWithoutMfa`
+  and `planner`. `ac5Cases` contains exactly: `adminWithoutMfa` and `eigenaarWithoutMfa` on the `app.use` route and
+  `eigenaarWithoutMfa` on both `eigen:beheer` routes, each with `403 MFA_REQUIRED`, and `eigenaarMfa` on the `GET` route of
   `eigen:beheer` for the MFA passage. `adminRolesWith('plan:read')` is empty, `adminRolesWith('app.use')` is
   `['admin', 'eigenaar']`. Given the frozen template source (AC-13) and the routes from `src/api/app.ts` whose permission is in that frozen oracle,
   then the pairs (also as sorted
   sets) equal what `routes.int.test.ts` runs at `1113a2a5`: AC-4 (`user`, every route whose
-  oracle entry does not name `user`) and (`zonderRol`, every route); AC-5 `adminZonderMfa` on every route whose oracle entry names `admin`
+  oracle entry does not name `user`) and (`withoutRole`, every route); AC-5 `adminWithoutMfa` on every route whose oracle entry names `admin`
   and `adminMfa` on the `GET` routes among them. Test: `test/security/actor-kinds.test.ts`
 - **suitecontract/AC-16** — Given the fake registry of AC-13 and an oracle in which `app.use` lacks `planner`,
   when `appUseDifference` runs, then the outcome is `['planner']`; with `planner` and `eigenaar` in it `[]`. With `eigenaar` as a
   management role in the registry but not in `MFA_ROLES`, `adminDifference` is `['eigenaar']`; with `mfaRoles`
   `['admin', 'eigenaar', 'planner']` `['planner']`; with `['admin', 'eigenaar']` `[]`. With the real source both are `[]`.
-  `test/security/routes.int.test.ts` no longer contains `['admin', 'user']` and `['user', 'zonderRol']`; AC-4 and AC-5 iterate over
+  `test/security/routes.int.test.ts` no longer contains `['admin', 'user']` and `['user', 'withoutRole']`; AC-4 and AC-5 iterate over
   `ac4Cases` and `ac5Cases`. Test: `test/security/actor-kinds.test.ts`
 - **suitecontract/AC-17** — Given the test roles `suitetest_planner` (no beheer) and `suitetest_beheer`
   (beheer), committed via `app.register_role`, and a fake source with the same flags and `mfaRoles` `['admin',
   'suitetest_beheer']`, when `createSecurityFixtures(source)` makes actors, then `actor('suitetest_planner', 'lezen')` has an account with role `suitetest_planner` in `public.user_roles` and
   a session with `session_strength = 'password'`, `A('suitetest_beheer')` and `B('suitetest_beheer')` two different accounts
-  with role `suitetest_beheer` and `session_strength = 'mfa'`, and `actor('suitetest_beheerZonderMfa', 'lezen')` role
+  with role `suitetest_beheer` and `session_strength = 'mfa'`, and `actor('suitetest_beheerWithoutMfa', 'lezen')` role
   `suitetest_beheer` with `password`. `A('boss')` throws with the role name. Afterwards (`cleanupTestRoles` in `finally`) the test roles are no longer in
   `app.roles`. Test: `test/security/actor-kinds.int.test.ts`
 - **suitecontract/AC-18** — Given a list contract with `q` and a `sample.create` without a text value,
@@ -342,7 +342,7 @@ is written by hand in the suite (no derivation from `permissions.ts`, `check()` 
 | `404 NOT_FOUND` from the router instead of the handler | Indistinguishable, but the suite only sends paths from the registry | n/a |
 | Generated admin GET, handler not yet built | `501` is red for AC-5, just as the rest of the suite is red until the resource is built | `NOT_IMPLEMENTED` |
 | `adminMfa` over its rate budget, or an invalid sample | `429` or `400` is red for AC-5: the MFA check was not reached | `RATE_LIMITED`, `VALIDATION` |
-| Second management role of an app (flag `beheer`) | Ontwerp 7: after the line in `APP_MFA_ROLES`, kinds `<rol>Mfa` and `<rol>ZonderMfa`; AC-5 runs for every management role the oracle names at the permission | `MFA_REQUIRED` |
+| Second management role of an app (flag `beheer`) | Ontwerp 7: after the line in `APP_MFA_ROLES`, kinds `<rol>Mfa` and `<rol>WithoutMfa`; AC-5 runs for every management role the oracle names at the permission | `MFA_REQUIRED` |
 | `beheer` in the registry and `MFA_ROLES` diverge | `adminDifference` is red with the role name | n/a |
 | New role in the registry, not in the oracle | `appUseDifference` is red with the role name; on the other permissions AC-4 expects `FORBIDDEN`, so if `permissions.ts` gives the role more than the oracle, AC-4 is red | `FORBIDDEN` |
 | Oracle or `MFA_ROLES` names a role that is not in the registry | Type error (`satisfies … Role[]`), as now for the oracle; for the rows of the app part the join also throws at load, with the role name | n/a |
@@ -392,7 +392,7 @@ Ontwerp 7 (#719, C-2), also risk work (security suite): tester first, developer,
 - Existing tests the main session converts, with the reason in the PR (R-TEST-02):
   - `test/security/routes.int.test.ts`: the test on `['admin', 'user']` (`:121-123`) becomes the `appUseDifference` and
     `adminDifference` test; AC-4 and AC-5
-    iterate over `ac4Cases`/`ac5Cases`; the AC-5 test names name the kind (`%s on %s`) instead of a fixed `adminZonderMfa`
+    iterate over `ac4Cases`/`ac5Cases`; the AC-5 test names name the kind (`%s on %s`) instead of a fixed `adminWithoutMfa`
     and `adminMfa`; AC-1 and AC-7 count with `adminRolesWith`. The expectations for `user` and `admin` stay the same
     (suitecontract/AC-15).
   - `test/rails/new-resource-oracle.test.ts` (suitecontract/AC-4) stays green unchanged; only if the anchor shifts, with

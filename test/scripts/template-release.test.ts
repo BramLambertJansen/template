@@ -8,11 +8,11 @@
 //     the releases under `## [Unreleased]` in the order of the list (newest first); `notes` are the list items under
 //     `### Bij een update` of that release. A note is the text of the item without `- `; an indented continuation line
 //     belongs to the same item (the test normalizes whitespace and checks only the text). Throws with the messages of
-//     `latestRelease` in test/scripts/template-version.test.ts: "de eerste kop is niet …", "geen releasekop …",
-//     "releasekop zonder de vorm …".
-//   CLI: `node scripts/kit/template-release.mjs <x.y.z> [--date JJJJ-MM-DD]`, with the current directory as the root
+//     `latestRelease` in test/scripts/template-version.test.ts: "the first heading is not …", "no release heading …",
+//     "release heading without the form …".
+//   CLI: `node scripts/kit/template-release.mjs <x.y.z> [--date YYYY-MM-DD]`, with the current directory as the root
 //     of the template (as check-docs-drift.mjs uses `root = '.'`). Exit 0 on success; otherwise exit 1, a line
-//     `✗ template:release: <reden>` on stdout or stderr, and not a single file changed. Runs its CLI only when the
+//     `✗ template:release: <reason>` on stdout or stderr, and not a single file changed. Runs its CLI only when the
 //     script itself is called.
 import { readdirSync, rmSync } from 'node:fs';
 import { afterEach, describe, expect, test } from 'vitest';
@@ -416,13 +416,13 @@ describe('template-release/AC-3: refusing with exit 1 and not a single file chan
       message: 'bare.md',
     },
     {
-      name: 'run in an app (no onderhoud)',
+      name: 'run in an app (no maintenance)',
       version: '0.3.0',
       setup: { gates: GATES_APP },
-      message: /template|onderhoud/i,
+      message: 'only in the template: .claude/gates.json has no maintenance (this is an app)',
     },
     {
-      name: 'an onderhoud with an invalid shape',
+      name: 'a maintenance with an invalid shape',
       version: '0.3.0',
       setup: { gates: BROKEN },
       message: maintenanceMessage('broken'),
@@ -483,4 +483,32 @@ describe('schaduwmodus-weg/AC-5: template:release does not read .kit/schaduw.jso
     expect(by.status, by.out).toBe(0);
     expect(read(root, VERSION_FILE)).toBe(versionText('0.3.0'));
   });
+});
+
+const item = '\n- Something.\n';
+const DUTCH_FRAGMENTS: readonly (readonly [word: string, text: string])[] = [
+  ['soort:', `---\nsoort: fixed\n---\n${item}`],
+  ['opgelost', `---\nkind: opgelost\n---\n${item}`],
+  ['toegevoegd', `---\nkind: toegevoegd\n---\n${item}`],
+  ['### Bij een update', `---\nkind: fixed\n---\n${item}\n### Bij een update\n${item}`],
+];
+
+describe('english-conversion-contract/AC-18: a Dutch fragment is refused', () => {
+  test.each(DUTCH_FRAGMENTS)('english-conversion-contract/AC-18: %s is an error for check-docs', (word, text) => {
+    expect(fragmentError('demo.md', text), `Dutch word ${word} passes`).not.toBeNull();
+  });
+
+  test.each(DUTCH_FRAGMENTS)(
+    'english-conversion-contract/AC-18: with %s template:release writes nothing',
+    (word, text) => {
+      const root = template({ fragments: { 'demo.md': text } });
+      const before = dirContent(root);
+
+      const out = run(RELEASE_SCRIPT, ['0.3.0', '--date', '2026-12-01'], { cwd: root });
+
+      expect(out.status, `Dutch word ${word} is released: ${out.out}`).toBe(1);
+      expect(out.out).toContain('demo.md');
+      expect(dirContent(root)).toStrictEqual(before);
+    },
+  );
 });

@@ -1,5 +1,5 @@
-// Starter overlay of scripts/kit/cage.mjs (scripts/kit/starter-assemble.mjs): the template file without the lazy import of
-// rails/hooks/lib/bilingual.mjs (Dutch flag names). Derived by scripts/kit/starter-overlays.mjs.
+// Starter overlay of scripts/kit/cage.mjs (scripts/kit/starter-assemble.mjs): the template file with its own way to
+// install bubblewrap. Derived by scripts/kit/starter-overlays.mjs.
 // Cage for destructive and copied-in commands (ADR 0072, spec kooi): the command runs under bubblewrap with the whole
 // file system read-only and one writable worktree under the temporary directory. The boundary is in the kernel, not in
 // an analysis of the command text. Without a working cage nothing runs (fail closed, AC-3). Without dependencies.
@@ -8,9 +8,10 @@ import { existsSync, mkdirSync, mkdtempSync, realpathSync, rmSync } from 'node:f
 import { homedir, tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { knownFlags } from './flags.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
-const TRIAL_PATH = '/usr/.kooi-proef';
+const TRIAL_PATH = '/usr/.cage-trial';
 const DEFAULT_TIMEOUT = 30_000;
 const PROC_READ_ONLY = ['/proc/sys', '/proc/sysrq-trigger', '/proc/irq', '/proc/bus'];
 export const MESSAGE_NO_BWRAP =
@@ -62,13 +63,7 @@ function toolchainDirs(home) {
   // (docs/ENVIRONMENT.md, "Invisible to mise"); without this bind the links resolve to an empty home directory in the
   // strict cage.
   const share = path.join(home, '.local', 'share');
-  // `mise-terugval` is the name before the rename: a cloud container set up earlier still links there (until phase 9).
-  const candidates = [
-    path.join(share, 'mise'),
-    path.join(share, 'mise-fallback'),
-    path.join(share, 'mise-terugval'),
-    path.dirname(process.execPath),
-  ];
+  const candidates = [path.join(share, 'mise'), path.join(share, 'mise-fallback'), path.dirname(process.execPath)];
   for (const part of (process.env['PATH'] ?? '').split(':')) if (path.isAbsolute(part)) candidates.push(part);
   for (const candidate of candidates) {
     if (!existsSync(candidate)) continue;
@@ -172,16 +167,16 @@ export function judgeTrial(r, writtenInside) {
  * @returns {{ kind: 'good' | 'no-start' | 'no-isolation', message: string }}
  */
 export function trialVerdict(build = bwrapArgs, searchPath = TRIAL_PATH) {
-  const map = real(mkdtempSync(path.join(tmpdir(), 'kooi-proef-')));
+  const map = real(mkdtempSync(path.join(tmpdir(), 'cage-trial-')));
   const existedAlready = existsSync(searchPath);
   try {
-    const r = spawnSync('bwrap', [...build(map), '--', 'bash', '-c', `: > binnen && { : > ${searchPath}; } 2>&1`], {
+    const r = spawnSync('bwrap', [...build(map), '--', 'bash', '-c', `: > inside && { : > ${searchPath}; } 2>&1`], {
       encoding: 'utf8',
       env: cageEnv(map, {}),
       timeout: DEFAULT_TIMEOUT,
       killSignal: 'SIGKILL',
     });
-    return verdictTrial(r, existsSync(path.join(map, 'binnen')));
+    return verdictTrial(r, existsSync(path.join(map, 'inside')));
   } finally {
     if (!existedAlready && existsSync(searchPath)) rmSync(searchPath, { force: true });
     rmSync(map, { recursive: true, force: true });
@@ -226,12 +221,12 @@ const STRICT_FLAG = '--strict';
 const WORKTREE_FLAG = '--worktree';
 
 /**
- * CLI: `--trial`, or `[--strict] --worktree <folder> -- <command>` (English flag names only in the starter).
+ * CLI: `--trial`, or `[--strict] --worktree <folder> -- <command>`.
  * @param {string[]} raw
  */
-async function main(raw) {
+function main(raw) {
   try {
-    const argv = raw;
+    const argv = knownFlags('cage.mjs', raw, [TRIAL_FLAG, STRICT_FLAG, WORKTREE_FLAG]);
     const usage = 'usage: node scripts/kit/cage.mjs --trial | [--strict] --worktree <folder> -- <command>';
     if (argv[0] === TRIAL_FLAG) {
       if (argv.length !== 1) {
@@ -260,5 +255,5 @@ async function main(raw) {
 }
 
 if (process.argv[1] !== undefined && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  process.exitCode = await main(process.argv.slice(2));
+  process.exitCode = main(process.argv.slice(2));
 }

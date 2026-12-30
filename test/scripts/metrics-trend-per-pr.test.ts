@@ -98,7 +98,7 @@ describe('red CI runs per PR in the trend', () => {
 
     const { prs, runCalls } = trendFromGh(pulls, { b19: ['2026-12-20T09:00:00Z'] });
 
-    expect(prs?.find((p) => p.number === 19)?.ciRed).toBe('onbekend');
+    expect(prs?.find((p) => p.number === 19)?.ciRed).toBe('unknown');
     expect(runCalls.map((query) => query.get('branch'))).not.toContain('b19');
     expect(runCalls).toHaveLength(19);
   });

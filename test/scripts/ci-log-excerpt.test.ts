@@ -10,7 +10,7 @@ import {
   report,
 } from '../../scripts/kit/pr-log.mjs';
 
-// Spec ci-log (ADR 0102): the pure parts of `pnpm pr:log <nummer>`, without network.
+// Spec ci-log (ADR 0102): the pure parts of `pnpm pr:log <number>`, without network.
 
 const stamp = (n: number): string => `2026-11-21T10:48:${String(n % 60).padStart(2, '0')}.0000000Z `;
 /** A log of `count` lines `regel <i>`, with timestamps; at the indexes from `errors` a `##[error]` line. */
@@ -27,7 +27,7 @@ const range = (from: number, until: number, errors: readonly number[]): string[]
 
 describe('ci-log/AC-1: arguments', () => {
   test.each([[[]], [['0']], [['12', 'x']], [['abc']], [['-1']]])('ci-log/AC-1: %j gives the usage line', (args) => {
-    expect(() => parseLogArgs(args)).toThrow('Usage: pnpm pr:log <nummer>');
+    expect(() => parseLogArgs(args)).toThrow('Usage: pnpm pr:log <number>');
   });
 
   test('ci-log/AC-1: one positive number', () => {

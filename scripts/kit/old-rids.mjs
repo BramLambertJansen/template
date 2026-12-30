@@ -1,137 +1,61 @@
-// Strict channel `old-rids` (spec english-conversion-expand, deel K, AC-29): once an R-id prefix of .kit/rename-map.json
-// is in state `both` or `new-only`, a line added against the comparison base may no longer cite the old id. Each hit
-// names the new id. Not read: the files that keep old ids on purpose (the alias list, the maps, frozen fixtures,
-// reviews and released history). Only in the template; outside it the channel returns nothing (D24).
-//
-// Strict channel `old-skills` (spec deliver, "The old name is refused", AC-22 to AC-26): once a `skill` row of the map
-// is in state `new-only`, no tracked text file outside the history may name the old skill, on any line.
-import { execFileSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+// Strict channel `old-rids` (spec english-conversion-contract, rule 3): a line added against the comparison base may not
+// cite an R-id with a prefix from before the English names. The old prefixes come from the alias lines of
+// docs/normen-vervallen.md (`old id → new id` with another prefix), the permanent table of ADR 0116, point 4. Each hit
+// names the new id. Only in the template; outside it the channel returns nothing.
+import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { comparisonBase } from './base.mjs';
 import { addedLinesSince } from './glossary.mjs';
-import { activeRidPrefixes, otherRid, readRenameMap } from './rename-map.mjs';
+import { LIST } from './norms.mjs';
 import { inTemplate } from './template-release.mjs';
 
 /** @typedef {{ key: string, message: string }} Violation */
 
-/** Files that keep old ids on purpose (AC-29). */
-const EXCLUDED = Object.freeze([
-  'docs/normen-vervallen.md',
-  '.kit/rename-map.json',
-  '.kit/parser-keywords.json',
-  'docs/template-changelog.md',
-]);
-const EXCLUDED_DIRS = Object.freeze(['test/scripts/fixtures/english-conversion/']);
+/** Files that keep old ids on purpose: the alias list and released history. */
+const EXCLUDED = Object.freeze([LIST, 'docs/template-changelog.md']);
 
-/** A whole R-id: no word character or hyphen on either side, an optional letter suffix (`R-WERK-7a`). */
-const RID = /(?<![\w-])R-[A-Z]+-\d+[a-z]?(?![\w-])/g;
-
-/** @param {string} file */
-const excluded = (file) => EXCLUDED.includes(file) || EXCLUDED_DIRS.some((dir) => file.startsWith(dir));
+/** A whole R-id: no word character or hyphen on either side, an optional letter suffix (`R-WORK-7a`). */
+const RID = /(?<![\w-])R-([A-Z]+)-(\d+[a-z]?)(?![\w-])/g;
+const ALIAS = /^- R-([A-Z]+)-\d+[a-z]? → R-([A-Z]+)-\d+[a-z]?\s*$/gm;
 
 /** @param {string} reason @param {string} message @returns {Violation} */
 const violation = (reason, message) => ({ key: `old-rids:${reason}`, message });
 
+/** Old prefix → new prefix, from the alias lines with two prefixes. @param {string} text @returns {Map<string, string>} */
+export function oldPrefixes(text) {
+  /** @type {Map<string, string>} */
+  const prefixes = new Map();
+  for (const [, old = '', fresh = ''] of text.replaceAll('\r\n', '\n').matchAll(ALIAS))
+    if (old !== fresh) prefixes.set(old, fresh);
+  return prefixes;
+}
+
 /**
- * Every old R-id in a line added against the comparison base, for the prefixes in state `both` or `new-only`. The
- * checks run in the order of AC-29: outside the template, with an unreadable map and with every prefix `planned` it
- * returns nothing; without a base it is red, never a skip.
+ * Every old R-id in a line added against the comparison base. In the template a missing list, or one without alias lines,
+ * and a missing base are red, never a skip.
  * @param {string} root
  * @returns {Violation[]}
  */
 export function oldRidsViolations(root) {
   if (!inTemplate(root)) return [];
-  const old = activeRidPrefixes(root);
-  if (old === undefined || old.length === 0) return [];
+  const file = path.join(root, LIST);
+  const old = oldPrefixes(existsSync(file) ? readFileSync(file, 'utf8') : '');
+  if (old.size === 0) return [violation('no-aliases', `old-rids: ${LIST} is missing or has no alias lines`)];
   const { baseRef, error } = comparisonBase(root);
   if (error !== null) return [violation('no-base', 'old-rids: no merge-base, cannot compare')];
   if (baseRef === null) return [];
   const result = addedLinesSince(root, baseRef);
   if ('error' in result) return [violation('git-diff', `old-rids: git diff failed (${result.error})`)];
-  const isOld = new Set(old.map((entry) => entry.old));
   return result.lines
-    .filter(({ file }) => !excluded(file))
-    .flatMap(({ file, line, text }) =>
-      [...new Set([...text.matchAll(RID)].map(([id]) => id))]
-        .filter((id) => isOld.has(id.split('-')[1] ?? ''))
-        .map((id) =>
-          violation(
-            `${file}:${String(line)}:${id}`,
-            `${file}:${String(line)}: old R-id ${id}, use ${otherRid(id, old) ?? id}`,
-          ),
-        ),
-    );
-}
-
-/** Where the history keeps the old name of a skill (spec deliver); everything else is checked. */
-const SKILL_HISTORY = Object.freeze([
-  'docs/template-changelog.md',
-  'docs/english-conversion.md',
-  'docs/glossary.md',
-  'docs/normen-vervallen.md',
-  '.kit/rename-map.json',
-]);
-const SKILL_HISTORY_DIRS = Object.freeze(['docs/template/', 'docs/plans/', 'docs/template-changelog.d/', 'test/']);
-
-/**
- * The four forms of an old skill name: a path, a code span (also with escaped backticks), after "skill(s)" and alone in
- * quotes. A longer name and the bare word are no hit.
- * @param {string} old
- */
-function skillForms(old) {
-  const name = old.replace(/[.*+?^${}()|[\]\\]/g, String.raw`\$&`);
-  const end = String.raw`(?![\w-])`;
-  return new RegExp(
-    [`skills/${name}${end}`, `\`/?${name}\\\\?\``, `\\b[Ss]kills? ${name}${end}`, `'${name}'`, `"${name}"`].join('|'),
-  );
-}
-
-/** The lines of a tracked file; none for a binary file, a deleted one or a directory. @param {string} file */
-function textLines(file) {
-  try {
-    const content = readFileSync(file);
-    return content.includes(0) ? [] : content.toString('utf8').split('\n');
-  } catch (error) {
-    if (error instanceof Error && 'code' in error && (error.code === 'ENOENT' || error.code === 'EISDIR')) return [];
-    throw error;
-  }
-}
-
-/** @param {string} root */
-const checkedFiles = (root) =>
-  execFileSync('git', ['ls-files', '-z', '--deduplicate'], { cwd: root, encoding: 'utf8' })
-    .split('\0')
-    .filter((file) => file !== '' && !SKILL_HISTORY.includes(file))
-    .filter((file) => !SKILL_HISTORY_DIRS.some((dir) => file.startsWith(dir)));
-
-/**
- * Every line of a tracked file that names a renamed skill by its old name, for the `skill` rows in state `new-only`.
- * Outside the template and with an unreadable map (the channel `rename-map` reports it) it returns nothing.
- * @param {string} root
- * @returns {Violation[]}
- */
-export function oldSkillsViolations(root) {
-  if (!inTemplate(root)) return [];
-  const map = readRenameMap(root);
-  if ('error' in map) return [];
-  const rows = map.entries
-    .filter((entry) => entry.kind === 'skill' && entry.state === 'new-only')
-    .map((entry) => ({ ...entry, forms: skillForms(entry.old) }));
-  if (rows.length === 0) return [];
-  return checkedFiles(root).flatMap((file) =>
-    textLines(path.join(root, file)).flatMap((text, index) =>
-      rows
-        .filter(({ forms }) => forms.test(text))
-        .map((row) => {
-          const at = `${file}:${String(index + 1)}`;
-          return {
-            key: `old-skills:${at}:${row.old}`,
-            message: `${at}: the skill \`${row.old}\` is now \`${row.new}\``,
-          };
+    .filter((line) => !EXCLUDED.includes(line.file))
+    .flatMap(({ file: name, line, text }) =>
+      [...new Map([...text.matchAll(RID)].map((match) => [match[0], match])).values()]
+        .filter(([, prefix = '']) => old.has(prefix))
+        .map(([id, prefix = '', number = '']) => {
+          const at = `${name}:${String(line)}`;
+          return violation(`${at}:${id}`, `${at}: old R-id ${id}, use R-${old.get(prefix) ?? ''}-${number}`);
         }),
-    ),
-  );
+    );
 }
 
 // Run on its own this file would report nothing and exit 0; only the ratchet calls the check (lesson #752).

@@ -17,7 +17,7 @@ const EXCEPTIONS = [
   'skill-sharpen',
   'spec',
 ];
-// GEWIJZIGD (english-conversion-rulebook/AC-14): the developer instruction is English, so is the router heading.
+// CHANGED (english-conversion-rulebook/AC-14, AC text holds): the developer instruction is English, so is the router heading.
 const HEADING = '## Which skill you load';
 
 /** The skill names in the second column of the router table under `HEADING`. */
@@ -74,7 +74,7 @@ describe('agents-leveren/AC-9 the skill router in the developer', () => {
 });
 
 describe('agents-leveren/AC-10 no copy of AGENTS.md in the developer', () => {
-  // GEWIJZIGD (english-conversion-rulebook/AC-14): English absence assertions beside the Dutch ones, and point 5 in
+  // CHANGED (english-conversion-rulebook/AC-14, AC text holds): English absence assertions beside the Dutch ones, and point 5 in
   // English key words.
   test('agents-leveren/AC-10 english-conversion-rulebook/AC-14 the rules from AGENTS.md are no longer there, point 5 is', () => {
     for (const copy of ['Regels uit AGENTS.md', 'geen casts', 'eslint-disable']) expect(developer).not.toContain(copy);

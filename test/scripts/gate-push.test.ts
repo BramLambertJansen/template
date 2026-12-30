@@ -12,7 +12,7 @@ import { GIT_ENV } from '../support/git-env.ts';
 // CHANGED (english-part-tests-retired, ADR 0132, R-TEST-02): the by-path tests are a plain list; the rules that chose
 // the part tests of the translation are gone.
 const NONE: string[] = [];
-const changed = (...paden: string[]) => ({ changed: paden, existing: paden, added: [] });
+const changed = (...paths: string[]) => ({ changed: paths, existing: paths, added: [] });
 
 // gate:push (pre-push, R-CI-04): the slow fast gates scoped to the changed files, the rest as in gate:fast, and the whole
 // gate:fast when a change steers every check.

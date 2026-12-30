@@ -2,7 +2,7 @@
 
 Status: accepted
 
-Revised: 2026-11-12 (#696): door ADR 0089 punt 6, in punt 8 wordt "app-ADR (`0100`+)" een app-ADR in `docs/adr/` van de app; de nummerreeks vervalt
+Revised: 2026-11-12 (#696): by ADR 0089 point 6, in point 8 "app ADR (`0100`+)" becomes an app ADR in `docs/adr/` of the app; the number range lapses
 Revised: 2026-12-07: translated to English (ADR 0116, phase 4); no change in decision
 
 Supplements [0060](0060-bestandsopslag-als-poort.md) point 7 with a second kind of pre-step, the partner step; the pre-step for

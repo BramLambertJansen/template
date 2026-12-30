@@ -12,7 +12,7 @@
 
 const MESSAGE =
   'In the kit (src/core/web/ui, src/web/ui) no arbitrary value, `x-(--y)`, hex or oklch colour, `!`, `dark:` or ' +
-  '`style` with a fixed value ({{wat}}). A size or colour becomes a token with a class via `@theme` or `@utility` ' +
+  '`style` with a fixed value ({{what}}). A size or colour becomes a token with a class via `@theme` or `@utility` ' +
   'in src/core/web/styles/; arbitrary variants such as `data-[state=open]:` are allowed (framework §7, spec app-thema).';
 
 const CLASS_FUNCTIONS = new Set(['cn', 'cva']);
@@ -65,8 +65,8 @@ export function forbiddenClass(className) {
   if (variants.includes('dark')) return 'dark';
   if (base.startsWith('!') || base.endsWith('!')) return 'important';
   if (base.includes('[')) return 'arbitrary';
-  if (/(^|-)\(/.test(base)) return 'css-variabele';
-  if (/#[0-9a-f]{3,8}\b|oklch\(/i.test(base)) return 'kleur';
+  if (/(^|-)\(/.test(base)) return 'css-variable';
+  if (/#[0-9a-f]{3,8}\b|oklch\(/i.test(base)) return 'color';
   return null;
 }
 

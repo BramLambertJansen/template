@@ -2,9 +2,9 @@
 
 Status: accepted
 
-Revised: 2026-11-15 (#715): door ADR 0092 punt 5, punt 6: de laatste beheerder heeft één definitie, `app.has_counted_beheer()`, voor elke beheerrol
+Revised: 2026-11-15 (#715): by ADR 0092 point 5, point 6: the last admin has one definition, `app.has_counted_beheer()`, for every admin role
 
-Revised: 2026-10-30 (#385): in Gevolgen vervalt het taakmandaat; de bronbestanden blijven als scope
+Revised: 2026-10-30 (#385): in Consequences the task mandate is withdrawn; the source files stay as scope
 ([0063](0063-compacte-kennisbasis-en-lichtere-werkstraat.md)).
 Revised: 2026-12-07: translated to English (ADR 0116, phase 4); no change in decision
 

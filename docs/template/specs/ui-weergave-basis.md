@@ -2,7 +2,7 @@
 status: approved
 namespace: ui-weergave-basis
 template: mini
-scope: functionele-ui
+scope: functional-ui
 ---
 
 # Avatar, Image and StatTile
@@ -41,11 +41,11 @@ Edge cases are criteria too. All components come from the app barrel `src/web/ui
 
 **Avatar**
 
-- **ui-weergave-basis/AC-1** — Given `<Avatar name="Anna de Vries" />` without `src`, then there is one element with
-  `role="img"` and accessible name "Anna de Vries", with visible text "AV" that is itself `aria-hidden="true"`; there is
+- **ui-weergave-basis/AC-1** — Given `<Avatar name="Anna Vaughan" />` without `src`, then there is one element with
+  `role="img"` and accessible name "Anna Vaughan", with visible text "AV" that is itself `aria-hidden="true"`; there is
   no `<img>` in the DOM. An empty `src` (`""`) behaves the same as no `src`. Test: `src/core/web/ui/avatar.test.tsx`
-- **ui-weergave-basis/AC-2** — Given `src="/a.svg"` and `name="Anna de Vries"`, then an `<img>` renders with
-  `src="/a.svg"` and `alt="Anna de Vries"`, without initials in the DOM. After an `error` event on the `<img>` the
+- **ui-weergave-basis/AC-2** — Given `src="/a.svg"` and `name="Anna Vaughan"`, then an `<img>` renders with
+  `src="/a.svg"` and `alt="Anna Vaughan"`, without initials in the DOM. After an `error` event on the `<img>` the
   `<img>` disappears and the initials fallback from AC-1 appears; after a rerender with `src="/b.svg"` there is again an `<img>` with
   the new source. After an `error` no new `<img>` renders as long as `src` stays the same (a rerender with the same `src`
   shows the initials; no retry loop). Test: `src/core/web/ui/avatar.test.tsx`
@@ -131,7 +131,7 @@ Edge cases are criteria too. All components come from the app barrel `src/web/ui
 - API (props):
   - `Avatar`: `name: string`, `src?: string`, `size?: 'sm' | 'md' | 'lg'`, `decorative?: boolean`, `className?: string`.
     Image `object-cover`, no `loading` attribute (default eager: avatars are often above the fold).
-    Initials text: `sm` `text-xs`, `md` `text-sm`, `lg` `text-base`, `font-semibold`.
+    Initials text: `sm` `text-sm`, `md` `text-sm`, `lg` `text-base`, `font-semibold`.
   - `Image`: `src: string`, `unavailableText: string`, `ratio?: 'square' | 'video' | 'portrait'` (default `video`),
     `className?: string`, `alt: string`, `decorative?: boolean`. Without `decorative` `alt` must not be empty, with
     `decorative` `alt` must be `''`; both only via `assert()` (AC-9), no type union. Always `rounded-lg`.
@@ -153,10 +153,10 @@ Edge cases are criteria too. All components come from the app barrel `src/web/ui
   no own loading state (no skeleton).
 - All visible text verbatim. The components have no own fixed text; everything comes as a prop. No change in
   `src/core/web/copy/ui.ts`. Texts of the catalog examples (tab Gegevens tonen):
-  - Section "Avatar", description "Profielfoto of initialen, in drie maten." Examples: "Anna de Vries" in `sm`, `md` and
-    `lg` without an image (initials "AV"); "Élodie" (initials "É"); "Anna de Vries" with image `/gallery-architecture.svg`;
-    "Bert Jansen" with the missing image `/gallery-missing.svg` (fallback "BJ"); a decorative Avatar of
-    "Anna de Vries" in an `Inline` next to the text "Anna de Vries".
+  - Section "Avatar", description "Profile photo or initials, in three sizes." Examples: "Anna Vaughan" in `sm`, `md` and
+    `lg` without an image (initials "AV"); "Élodie" (initials "É"); "Anna Vaughan" with image `/gallery-architecture.svg`;
+    "Bert Johnson" with the missing image `/gallery-missing.svg` (fallback "BJ"); a decorative Avatar of
+    "Anna Vaughan" in an `Inline` next to the text "Anna Vaughan".
   - Section "Image", description "Losse afbeelding met vaste beeldverhouding." Three images `/gallery-landscape.svg`
     with alt "Groene bergen met een gele zon" and below them the text "Vierkant", "Breed (16:9)" and "Staand (3:4)";
     an error example `/gallery-missing.svg` with alt "Ontbrekend voorbeeld" and `unavailableText` "Afbeelding niet beschikbaar.";

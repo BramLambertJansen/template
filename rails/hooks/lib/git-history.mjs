@@ -1,5 +1,5 @@
 // Completes the git history of a shallow cloud clone (spec cloud-toolchain-zelfherstel/AC-14, ADR 0112), run by
-// `werkstraat toolchain-herstel` after the toolchain part. The clone is made after the cached setup of the environment, so
+// `workflow toolchain-repair` after the toolchain part. The clone is made after the cached setup of the environment, so
 // the same fetch in scripts/cloud-setup.sh does not reach it. Only `node:` modules (AC-4).
 import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';

@@ -1,3 +1,3 @@
 import { readFileSync } from 'node:fs';
 
-export const hulp = readFileSync;
+export const helper = readFileSync;

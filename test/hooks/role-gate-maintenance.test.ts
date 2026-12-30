@@ -1,14 +1,13 @@
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
 import { decide, loadConfig } from '../../rails/hooks/lib/role-gate.mjs';
-import { OLD_GATES_TEXT } from '../rails/path-table-kit.ts';
 import { GIT_ENV } from '../support/git-env.ts';
 
-// ADR 0045 points 8 to 9 (contract B1 to B3): the mode `onderhoud` (only in the template repo) treats `voorReview`
-// for the main session and the developer like the other gate paths, except the paths in `altijdVragen`. All else
+// ADR 0045 points 8 to 9 (contract B1 to B3): the mode `maintenance` (only in the template repo) treats `beforeReview`
+// for the main session and the developer like the other gate paths, except the paths in `alwaysAsk`. All else
 // stays as it is.
 const ROOT = '/repo';
 const ROLE_GATE_SCRIPT = path.join(process.cwd(), 'rails/hooks/role-gate.mjs');
@@ -23,55 +22,43 @@ const ALWAYS_ASK = [
   'pnpm-lock.yaml',
 ];
 
-// `altijdVragen` as a separate list exists only in the old form: the base is the gates.json of 30cc352
-// (padtabel-kit), which the readers still accept and which gives the same lists as the path table (ADR 0079, spec
-// padtabel AC-6).
+const GATES_TEXT = readFileSync('.claude/gates.json', 'utf8');
 const real = (): Record<string, unknown> => {
-  const parsed: unknown = JSON.parse(OLD_GATES_TEXT);
+  const parsed: unknown = JSON.parse(GATES_TEXT);
   return typeof parsed === 'object' && parsed !== null ? { ...parsed } : {};
 };
-// The real configuration without the two new keys, so each test sets them (the real one gets them with the build).
-const bare = () =>
-  Object.fromEntries(Object.entries(real()).filter(([name]) => name !== 'onderhoud' && name !== 'altijdVragen'));
+// The real configuration without `maintenance`, so each test sets it. `alwaysAsk` comes from the rows in `paths`.
+const bare = () => Object.fromEntries(Object.entries(real()).filter(([name]) => name !== 'maintenance'));
 const withKeys = (extra: Record<string, unknown>) => JSON.stringify({ ...bare(), ...extra });
 
 // ---------- B1: loadConfig ----------
 
-describe('B1: loadConfig reads onderhoud and altijdVragen', () => {
-  test('B1: a valid onderhoud and altijdVragen end up in the configuration', () => {
-    const config = loadConfig(withKeys({ onderhoud: { repository: REPOSITORY }, altijdVragen: ALWAYS_ASK }));
+describe('B1: loadConfig reads maintenance and alwaysAsk', () => {
+  test('B1: a valid maintenance and alwaysAsk end up in the configuration', () => {
+    const config = loadConfig(withKeys({ maintenance: { repository: REPOSITORY } }));
 
-    expect(config).toMatchObject({ onderhoud: { repository: REPOSITORY }, altijdVragen: ALWAYS_ASK });
+    expect(config).toMatchObject({ maintenance: { repository: REPOSITORY } });
+    expect(Reflect.get(config, 'alwaysAsk')).toEqual(expect.arrayContaining(ALWAYS_ASK));
   });
 
-  test('B1: both keys are optional: without them loadConfig gives no error and no onderhoud', () => {
-    const config = loadConfig(JSON.stringify(bare()));
-
-    expect([Reflect.get(config, 'onderhoud'), Reflect.get(config, 'altijdVragen')]).toStrictEqual([
-      undefined,
-      undefined,
-    ]);
+  test('B1: the key is optional: without it loadConfig gives no error and no maintenance', () => {
+    expect(Reflect.get(loadConfig(JSON.stringify(bare())), 'maintenance')).toBeUndefined();
   });
 
   test.each([
-    { name: 'a string', onderhoud: 'BramLambertJansen/template' },
-    { name: 'a list', onderhoud: [REPOSITORY] },
-    { name: 'null', onderhoud: null },
-    { name: 'a number', onderhoud: 1 },
-    { name: 'repository not a string', onderhoud: { repository: 1 } },
-    { name: 'repository missing', onderhoud: {} },
-    { name: 'extra keys', onderhoud: { repository: REPOSITORY, extra: true } },
-  ])('B1: onderhoud as $name: loadConfig throws', ({ onderhoud }) => {
-    expect(() => loadConfig(withKeys({ onderhoud }))).toThrow(/onderhoud/);
+    { name: 'a string', maintenance: 'BramLambertJansen/template' },
+    { name: 'a list', maintenance: [REPOSITORY] },
+    { name: 'null', maintenance: null },
+    { name: 'a number', maintenance: 1 },
+    { name: 'repository not a string', maintenance: { repository: 1 } },
+    { name: 'repository missing', maintenance: {} },
+    { name: 'extra keys', maintenance: { repository: REPOSITORY, extra: true } },
+  ])('B1: maintenance as $name: loadConfig throws', ({ maintenance }) => {
+    expect(() => loadConfig(withKeys({ maintenance }))).toThrow(/maintenance/);
   });
 
-  test.each([
-    { name: 'a string', altijdVragen: '.github/**' },
-    { name: 'a list with a number', altijdVragen: ['.github/**', 1] },
-    { name: 'an object', altijdVragen: { path: '.github/**' } },
-    { name: 'null', altijdVragen: null },
-  ])('B1: altijdVragen as $name: loadConfig throws', ({ altijdVragen }) => {
-    expect(() => loadConfig(withKeys({ altijdVragen }))).toThrow(/altijdVragen/);
+  test('B1: alwaysAsk is no key of its own any more, also not as a valid list: loadConfig throws', () => {
+    expect(() => loadConfig(withKeys({ alwaysAsk: ['.github/**'] }))).toThrow('unknown key "alwaysAsk"');
   });
 });
 
@@ -85,8 +72,7 @@ const FILES: Record<string, string> = {
   'test/rails/fixtures/secdef/good.sql': 'create function f() returns void;\n',
 };
 
-const conWithAlways = loadConfig(withKeys({ onderhoud: { repository: REPOSITORY }, altijdVragen: ALWAYS_ASK }));
-const withoutAlways = loadConfig(withKeys({ onderhoud: { repository: REPOSITORY } }));
+const conWithAlways = loadConfig(withKeys({ maintenance: { repository: REPOSITORY } }));
 
 type Mode = boolean | undefined;
 const base = {
@@ -97,21 +83,21 @@ const base = {
   isDir: () => false,
   branch: 'feat/x',
 };
-// A variable, not a literal: Ctx knows `onderhoud` only after the build, and a literal would give a type error.
-const ctxFor = (config: typeof conWithAlways, onderhoud: Mode) => ({
+// A variable, not a literal: Ctx knows `maintenance` only after the build, and a literal would give a type error.
+const ctxFor = (config: typeof conWithAlways, maintenance: Mode) => ({
   ...base,
   config,
-  ...(onderhoud === undefined ? {} : { onderhoud }),
+  ...(maintenance === undefined ? {} : { maintenance }),
 });
 
-function run(payload: unknown, onderhoud: Mode, config = conWithAlways) {
-  const ctx = ctxFor(config, onderhoud);
+function run(payload: unknown, maintenance: Mode, config = conWithAlways) {
+  const ctx = ctxFor(config, maintenance);
   return decide(payload, ctx);
 }
 
 type Verdict = 'allow' | 'ask' | 'deny' | 'context';
-function verdict(payload: unknown, onderhoud: Mode, config = conWithAlways): Verdict {
-  const decision = run(payload, onderhoud, config);
+function verdict(payload: unknown, maintenance: Mode, config = conWithAlways): Verdict {
+  const decision = run(payload, maintenance, config);
   if (decision.deny.length > 0) return 'deny';
   if (decision.ask.length > 0) return 'ask';
   return decision.context.length > 0 ? 'context' : 'allow';
@@ -147,7 +133,7 @@ const ALWAYS = [
 ];
 const ROLES = [undefined, 'developer'] as const;
 
-describe('B3: onderhoud on, voorReview outside altijdVragen: no ask and no deny, but a notice', () => {
+describe('B3: maintenance on, beforeReview outside alwaysAsk: no ask and no deny, but a notice', () => {
   test.each(IN_BEFORE_REVIEW_NOT_ALWAYS.flatMap((file) => ROLES.map((agent) => [file, agent] as const)))(
     'B3: Write %s (%s)',
     (file, agent) => {
@@ -166,7 +152,7 @@ describe('B3: onderhoud on, voorReview outside altijdVragen: no ask and no deny,
   });
 });
 
-describe('B3: onderhoud on, path in altijdVragen: as now (main session ask, developer deny)', () => {
+describe('B3: maintenance on, path in alwaysAsk: as now (main session ask, developer deny)', () => {
   test.each(ALWAYS)('B3: %s', (file) => {
     expect([verdict(write(file, 'x'), true), verdict(write(file, 'x', 'developer'), true)]).toStrictEqual([
       'ask',
@@ -174,7 +160,7 @@ describe('B3: onderhoud on, path in altijdVragen: as now (main session ask, deve
     ]);
   });
 
-  test('B3: package.json: a change to scripts stays a gate (jsonGates), also in onderhoud', () => {
+  test('B3: package.json: a change to scripts stays a gate (jsonGates), also in maintenance', () => {
     const payload = (agent?: string) => edit('package.json', ['"lint": "eslint ."', '"lint": "true"'], agent);
 
     expect([verdict(payload(), true), verdict(payload('developer'), true)]).toStrictEqual(['ask', 'deny']);
@@ -187,26 +173,9 @@ describe('B3: onderhoud on, path in altijdVragen: as now (main session ask, deve
   });
 });
 
-describe('B3: altijdVragen is missing or the mode is off: every voorReview gate stays as now', () => {
-  test.each(IN_BEFORE_REVIEW_NOT_ALWAYS)(
-    'B3: without altijdVragen %s fails closed (main session ask, developer deny)',
-    (file) => {
-      expect([
-        verdict(write(file, 'x'), true, withoutAlways),
-        verdict(write(file, 'x', 'developer'), true, withoutAlways),
-      ]).toStrictEqual(['ask', 'deny']);
-    },
-  );
-
-  test.each(ALWAYS)('B3: without altijdVragen also %s (main session ask, developer deny)', (file) => {
-    expect([
-      verdict(write(file, 'x'), true, withoutAlways),
-      verdict(write(file, 'x', 'developer'), true, withoutAlways),
-    ]).toStrictEqual(['ask', 'deny']);
-  });
-
+describe('B3: the mode is off: every beforeReview gate stays as now', () => {
   test.each([false, undefined] as const)(
-    'B3: onderhoud %s: voorReview path outside altijdVragen is ask/deny, also with altijdVragen',
+    'B3: maintenance %s: beforeReview path outside alwaysAsk is ask/deny, also with alwaysAsk',
     (mode) => {
       for (const file of [...IN_BEFORE_REVIEW_NOT_ALWAYS, ...ALWAYS])
         expect(
@@ -216,16 +185,16 @@ describe('B3: altijdVragen is missing or the mode is off: every voorReview gate 
     },
   );
 
-  test.each([false, undefined] as const)('B3: onderhoud %s: no notice about onderhoud', (mode) => {
+  test.each([false, undefined] as const)('B3: maintenance %s: no notice about maintenance', (mode) => {
     const decision = run(write('docs/framework.md', 'x'), mode);
 
     expect(decision.context.join('\n')).not.toMatch(/maintenance/i);
   });
 });
 
-describe('B3: unchanged, also in onderhoud', () => {
+describe('B3: unchanged, also in maintenance', () => {
   test.each(['unknown', 'something-else'])(
-    'B3: an unknown subagent (%s) gets deny on a voorReview path outside altijdVragen',
+    'B3: an unknown subagent (%s) gets deny on a beforeReview path outside alwaysAsk',
     (agent) => {
       expect(verdict(write('scripts/kit/x.mjs', 'x', agent), true)).toBe('deny');
     },
@@ -282,7 +251,7 @@ describe('B3: unchanged, also in onderhoud', () => {
   });
 });
 
-// ---------- B2: the role gate script sets onderhoud only with a trusted key and a matching origin ----------
+// ---------- B2: the role gate script sets maintenance only with a trusted key and a matching origin ----------
 
 const dirs: string[] = [];
 
@@ -308,8 +277,8 @@ afterEach(() => {
 });
 
 const GATES = (extra: Record<string, unknown>) => JSON.stringify({ ...bare(), ...extra }, null, 2);
-const WITH_MAINTENANCE = GATES({ onderhoud: { repository: REPOSITORY }, altijdVragen: ALWAYS_ASK });
-const WITHOUT_MAINTENANCE = GATES({ altijdVragen: ALWAYS_ASK });
+const WITH_MAINTENANCE = GATES({ maintenance: { repository: REPOSITORY } });
+const WITHOUT_MAINTENANCE = GATES({});
 
 interface Setup {
   /** gates.json on origin/main (the first commit) */
@@ -356,7 +325,7 @@ function runRoleGate(dir: string, file: string, anchorSha?: string) {
 }
 
 type Outcome = 'maintenance' | 'ask' | 'other';
-/** The script on a voorReview path outside altijdVragen: onderhoud gives a notice, otherwise the main session asks. */
+/** The script on a beforeReview path outside alwaysAsk: maintenance gives a notice, otherwise the main session asks. */
 function outcome(result: ReturnType<typeof runRoleGate>): Outcome {
   if (result.status !== 0) return 'other';
   if (result.stdout.includes('"permissionDecision":"ask"')) return 'ask';
@@ -366,7 +335,7 @@ function outcome(result: ReturnType<typeof runRoleGate>): Outcome {
 const FREE_PATH = 'scripts/kit/x.mjs';
 const HTTPS = `https://github.com/${REPOSITORY}.git`;
 
-describe('B2: the script turns onderhoud on with a trusted key and a matching origin', () => {
+describe('B2: the script turns maintenance on with a trusted key and a matching origin', () => {
   test.each([
     { name: 'https-url', url: HTTPS },
     { name: 'https-url without .git', url: `https://github.com/${REPOSITORY}` },
@@ -375,7 +344,7 @@ describe('B2: the script turns onderhoud on with a trusted key and a matching or
     { name: 'different case', url: `https://github.com/${REPOSITORY.toUpperCase()}.git` },
     { name: 'lower case', url: `https://github.com/${REPOSITORY.toLowerCase()}.git` },
   ])(
-    'B2: on with a matching repository ($name): voorReview path outside altijdVragen gives a notice, no ask',
+    'B2: on with a matching repository ($name): beforeReview path outside alwaysAsk gives a notice, no ask',
     ({ url }) => {
       const { dir } = scriptRepo({ origin: WITH_MAINTENANCE, url });
 
@@ -383,14 +352,14 @@ describe('B2: the script turns onderhoud on with a trusted key and a matching or
     },
   );
 
-  test('B2: on: a path in altijdVragen stays an ask', () => {
+  test('B2: on: a path in alwaysAsk stays an ask', () => {
     const { dir } = scriptRepo({ origin: WITH_MAINTENANCE, url: HTTPS });
 
     expect(outcome(runRoleGate(dir, '.github/workflows/x.yml'))).toBe('ask');
   });
 
   test('B2: on in the config of origin/main and case-insensitive against the key (key with different case)', () => {
-    const origin = GATES({ onderhoud: { repository: REPOSITORY.toLowerCase() }, altijdVragen: ALWAYS_ASK });
+    const origin = GATES({ maintenance: { repository: REPOSITORY.toLowerCase() } });
     const { dir } = scriptRepo({ origin, url: HTTPS });
 
     expect(outcome(runRoleGate(dir, FREE_PATH))).toBe('maintenance');
@@ -454,7 +423,7 @@ describe('B2: with RAILS_ANCHOR the key comes from the anchor, not from origin/m
     expect(outcome(runRoleGate(dir, FREE_PATH, anchor))).toBe('ask');
   });
 
-  test('B2: with an anchor a path in altijdVragen stays an ask', () => {
+  test('B2: with an anchor a path in alwaysAsk stays an ask', () => {
     const { dir, anchor } = scriptRepo({ origin: WITHOUT_MAINTENANCE, url: HTTPS, anchor: WITH_MAINTENANCE });
 
     expect(outcome(runRoleGate(dir, '.claude/hooks/role-gate.mjs', anchor))).toBe('ask');

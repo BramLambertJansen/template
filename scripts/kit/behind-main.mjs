@@ -24,8 +24,8 @@ export function backlog(run) {
     timeout: 10_000,
     env: { GIT_TERMINAL_PROMPT: '0' },
   });
-  const telling = run(['rev-list', '--count', 'HEAD..refs/remotes/origin/main']);
-  return telling.code === 0 ? behindMessage(Number(telling.output.trim())) : null;
+  const counted = run(['rev-list', '--count', 'HEAD..refs/remotes/origin/main']);
+  return counted.code === 0 ? behindMessage(Number(counted.output.trim())) : null;
 }
 
 /** @type {Git} */

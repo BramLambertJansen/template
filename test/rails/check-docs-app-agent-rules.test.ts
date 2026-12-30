@@ -51,7 +51,7 @@ function repo({ template, files, untracked = {} }: Setup): string {
   };
   write(root, {
     'package.json': JSON.stringify({ scripts: {} }),
-    '.github/CODEOWNERS': codeownersText(gates, 'eigenaar'),
+    '.github/CODEOWNERS': codeownersText(gates, 'owner'),
     '.claude/settings.json': JSON.stringify({
       permissions: { ask: NEW_ALWAYS_ASK.map((glob) => `Edit(${glob})`) },
     }),

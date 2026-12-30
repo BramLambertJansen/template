@@ -90,7 +90,7 @@ let parsed: Json | undefined;
 
 /** The payload of `scripts/github-ruleset.sh` (without `--without-codeql`), copied fresh; no second list in tests. */
 export function rulesetPayload(): Json {
-  parsed ??= obj(runRulesetScript(['eigenaar/app']).payload);
+  parsed ??= obj(runRulesetScript(['owner/app']).payload);
   return structuredClone(parsed);
 }
 

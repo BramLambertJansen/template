@@ -64,7 +64,7 @@ Not checked:
 
 ## Signals
 
-<!-- Copy the reviewer's answer per non-zero line of the review package, one line each: `<label>: Circumvention: none` or `<label>: signal <file>:<line>` (the Dutch form is read too). A circumvention needs the owner's approving review on the head first; `pnpm pr:merge` checks both.
+<!-- Copy the reviewer's answer per non-zero line of the review package, one line each: `<label>: Circumvention: none` or `<label>: signal <file>:<line>`. A circumvention needs the owner's approving review on the head first; `pnpm pr:merge` checks both.
 Copy `guard files touched` with all its rows from the last review package. -->
 
 ## Major checklist

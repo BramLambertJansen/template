@@ -74,9 +74,9 @@ function changed(range) {
  * @param {string} range @param {Item} item @returns {Item}
  */
 function withPatch(range, item) {
-  const paden = [item.previous_filename, item.filename].filter((path) => path !== undefined);
-  if (!paden.some(isSpecPath)) return item;
-  const out = gitOf([...DIFF, range, '--', ...paden], NO_DIFF);
+  const paths = [item.previous_filename, item.filename].filter((path) => path !== undefined);
+  if (!paths.some(isSpecPath)) return item;
+  const out = gitOf([...DIFF, range, '--', ...paths], NO_DIFF);
   const hunk = out.indexOf('\n@@');
   return hunk === -1 ? item : { ...item, patch: out.slice(hunk + 1) };
 }
@@ -99,18 +99,18 @@ function distribution(items, table) {
   const floor = floorOnMain();
   const judged = items.map((item) => ({
     item,
-    paden: [item.previous_filename, item.filename]
+    paths: [item.previous_filename, item.filename]
       .filter((path) => path !== undefined)
-      .filter((path) => mergedBy(path, table) === 'eigenaar'),
+      .filter((path) => mergedBy(path, table) === 'owner'),
     status: specStatusTouched(item),
     hard: hardReasons([item], floor).length > 0,
   }));
   const total = String(items.length);
-  const fromOwner = judged.filter(({ paden, status, hard }) => paden.length > 0 || status || hard).length;
+  const fromOwner = judged.filter(({ paths, status, hard }) => paths.length > 0 || status || hard).length;
   if (fromOwner === 0) return [`lands: the main session (${total} changed files, none for the owner)`];
   return [
     `lands: the owner (${String(fromOwner)} of ${total} changed files)`,
-    ...judged.flatMap(({ paden }) => paden.map((path) => `owner path: ${path}`)),
+    ...judged.flatMap(({ paths }) => paths.map((path) => `owner path: ${path}`)),
     ...judged.filter(({ status }) => status).map(({ item }) => `spec status line: ${item.filename}`),
     ...hardReasons(items, floor),
   ];
@@ -138,11 +138,11 @@ function lines(route) {
   );
   const base = gitOf(['merge-base', BASE, 'HEAD'], 'no merge base with origin/main').trim();
   const { table } = readPathTable();
-  if (pathsOf(table) === null) throw new Error('.claude/gates.json: paths is missing');
+  pathsOf(table);
   const range = `${base}..HEAD`;
   const items = changed(range).map((item) => withPatch(range, item));
   if (items.length === 0) return [`${NOTHING} (no committed changes against origin/main)`];
-  if (readMode(table) !== 'niet-kritiek') return ['lands: the owner (mode)'];
+  if (readMode(table) !== 'non-critical') return ['lands: the owner (mode)'];
   return withRoute(distribution(items, table), route);
 }
 

@@ -21,7 +21,7 @@ import { deflateSync } from 'node:zlib';
 import { afterEach, describe, expect, test } from 'vitest';
 import { GIT_ENV } from '../support/git-env.ts';
 
-// ADR 0045 point 3: hooks run from main. A stub in .claude/hooks/ runs rails/hooks/<naam>.mjs as it stands on
+// ADR 0045 point 3: hooks run from main. A stub in .claude/hooks/ runs rails/hooks/<name>.mjs as it stands on
 // the remote main (anchor .claude/hooks/.cache/main, cache .claude/hooks/.cache/<tree-oid>/). Real temporary
 // repos with a local bare remote; the real network never plays a part.
 const STUB_SOURCE = path.join(process.cwd(), '.claude/hooks');
@@ -191,7 +191,7 @@ afterEach(() => {
   for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true });
 });
 
-describe('point 1: the stub runs rails/hooks/<naam>.mjs from main, transparently', () => {
+describe('point 1: the stub runs rails/hooks/<name>.mjs from main, transparently', () => {
   test.each(NAMES)(
     '1: %s passes args, stdin, env and cwd on and leaves stdout, stderr and exit code unchanged',
     (name) => {

@@ -317,14 +317,14 @@
         "file": "test/hooks/role-gate-pr-merge.test.ts",
         "titles": [
           "main session, not trusted (mode or files differ): deny with the reason",
-          "mode eigenaar or without a base: not trusted"
+          "mode owner or without a base: not trusted"
         ]
       },
       {
         "file": "test/rails/check-docs-path-table.test.ts",
         "titles": [
           "row %s is missing: red (padtabel/AC-10)",
-          "the real CODEOWNERS is the derivation from the path table and the Edit ask exactly the derived altijdVragen (padtabel/AC-7)"
+          "the real CODEOWNERS is the derivation from the path table and the Edit ask exactly the derived alwaysAsk (padtabel/AC-7)"
         ]
       },
       {
@@ -355,22 +355,22 @@
       },
       {
         "file": "test/hooks/role-gate-decision-route.test.ts",
-        "titles": ["%s sets a spec to goedgekeurd itself, without authority: refused"]
+        "titles": ["%s sets a spec to approved itself, without authority: refused"]
       },
       {
         "file": "test/hooks/role-gate-conversations-close.test.ts",
         "titles": ["botgesprekken-sluiten/AC-9: %s: the main session gets a deny with the existing reason"]
       },
       {
-        "file": "test/hooks/expand-security.test.ts",
+        "file": "test/hooks/status-words.test.ts",
         "titles": [
-          "english-conversion-expand/AC-4: a developer writing %s to %s is refused as the Dutch pair is",
-          "english-conversion-expand/AC-6: a new built status line is refused like a new gebouwd line"
+          "english-conversion-contract/AC-3: a developer writing approved or accepted is refused ($role, $status)",
+          "english-conversion-contract/AC-3: a new built status line is refused"
         ]
       },
       {
         "file": "test/scripts/merge-spec-status.test.ts",
-        "titles": ["agent-samenvoegen/AC-12: app, only a spec with +status: goedgekeurd gives exactly the spec reason"]
+        "titles": ["agent-samenvoegen/AC-12: app, only a spec with +status: approved gives exactly the spec reason"]
       }
     ],
     "required-checks": [

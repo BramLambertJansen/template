@@ -208,20 +208,20 @@ n/a — built before this heading was in the template; the shape follows `docs/g
 
 | Place | Text |
 |---|---|
-| Profile menu | menu item "Mijn account" (above "Uitloggen") |
-| Page | title "Mijn account" |
-| Name | section heading "Naam"; field "Naam"; button "Naam opslaan"; success "Je naam is opgeslagen." |
-| Password | section heading "Wachtwoord"; fields "Huidig wachtwoord", "Nieuw wachtwoord", "Nieuw wachtwoord herhalen"; help text "Minstens 12 tekens. Je wordt op je andere apparaten uitgelogd."; button "Wachtwoord wijzigen"; success "Je wachtwoord is gewijzigd. Je andere sessies zijn beëindigd."; mismatch "De wachtwoorden zijn niet gelijk." |
-| Sessions | section heading "Sessies"; columns "Apparaat", "Ingelogd op", "Laatst actief"; label "Dit apparaat"; action "Beëindigen"; button "Alle andere sessies beëindigen"; unknown device (`device` is `null`) "Onbekend apparaat", in English "Unknown device"; hidden column heading "Acties" |
-| End session (ConfirmDialog) | title "Sessie beëindigen?"; text "Het apparaat {apparaat} wordt uitgelogd.", with the text for an unknown device when `device` is `null`; buttons "Beëindigen", "Annuleren"; success "De sessie is beëindigd." |
-| Other sessions (ConfirmDialog) | title "Alle andere sessies beëindigen?"; text "Je blijft alleen op dit apparaat ingelogd."; buttons "Beëindigen", "Annuleren"; success "Je andere sessies zijn beëindigd." |
-| Email address | section heading "E-mailadres"; current "Huidig e-mailadres: {email}"; field "Nieuw e-mailadres"; button "E-mailadres wijzigen"; success "We hebben een bevestigingslink gestuurd naar {huidig e-mailadres}. Daarna volgt een link naar het nieuwe adres."; same address (client-side, case-insensitive, no request) "Dit is al je e-mailadres." |
-| Mail old address | subject "Bevestig de wijziging van je e-mailadres"; text "Iemand wil het e-mailadres van je account bij {appnaam} wijzigen in {nieuw e-mailadres}. Was jij dat? Bevestig dan met de knop. Was jij het niet? Wijzig direct je wachtwoord."; button "Wijziging bevestigen" |
-| Mail old address, address taken (OV-9) | subject "Je e-mailadres is niet gewijzigd"; text "Iemand wilde het e-mailadres van je account bij {appnaam} wijzigen in {nieuw e-mailadres}, maar dat adres hoort al bij een ander account. Er is niets gewijzigd. Was jij het niet? Wijzig direct je wachtwoord." |
-| Mail new address | subject "Bevestig je nieuwe e-mailadres"; text "Bevestig dat dit je nieuwe e-mailadres is voor {appnaam}."; button "E-mailadres bevestigen" |
-| Mail old address, after the change (OV-7) | subject "Je e-mailadres is gewijzigd"; text "Het e-mailadres van je account bij {appnaam} is nu {nieuw e-mailadres}. Je andere sessies zijn beëindigd. Was jij het niet? Neem direct contact op met een beheerder." |
-| `/email-bevestigen` | title "E-mailadres bevestigen"; button "Bevestigen"; after step 1 "Gelukt. Open nu de link die we naar je nieuwe e-mailadres hebben gestuurd."; after step 2 "Je e-mailadres is gewijzigd." with link "Naar Mijn account" |
-| Error texts | `WRONG_PASSWORD` "Je huidige wachtwoord klopt niet."; `SESSION_NOT_FRESH` "Log opnieuw in om dit te wijzigen."; `EMAIL_LINK_INVALID` "Deze link is verlopen of al gebruikt. Vraag de wijziging opnieuw aan." |
+| Profile menu | menu item "My account" (above "Sign out") |
+| Page | title "My account" |
+| Name | section heading "Name"; field "Name"; button "Save name"; success "Your name has been saved." |
+| Password | section heading "Password"; fields "Current password", "New password", "Repeat new password"; help text "At least 12 characters. You will be signed out on your other devices."; button "Change password"; success "Your password has been changed. Your other sessions have ended."; mismatch "The passwords do not match." |
+| Sessions | section heading "Sessions"; columns "Device", "Signed in on", "Last active"; label "This device"; action "End"; button "End all other sessions"; unknown device (`device` is `null`) "Unknown device"; hidden column heading "Actions" |
+| End session (ConfirmDialog) | title "End session?"; text "The device {device} will be signed out.", with the text for an unknown device when `device` is `null`; buttons "End", "Cancel"; success "The session has ended." |
+| Other sessions (ConfirmDialog) | title "End all other sessions?"; text "You will stay signed in on this device only."; buttons "End", "Cancel"; success "Your other sessions have ended." |
+| Email address | section heading "Email address"; current "Current email address: {email}"; field "New email address"; button "Change email address"; success "We have sent a confirmation link to {current email address}. Once you have confirmed it, we will send a link to your new address."; same address (client-side, case-insensitive, no request) "This is already your email address." |
+| Mail old address | subject "Confirm the change to your email address"; text "Someone requested to change the email address for your {appName} account to {new email address}. If this was you, use the button to confirm. If it was someone else, change your password immediately."; button "Confirm change" |
+| Mail old address, address taken (OV-9) | subject "Your email address has not changed"; text "Someone requested to change the email address for your {appName} account to {new email address}, but that address already belongs to another account. Nothing changed. If it was someone else, change your password immediately." |
+| Mail new address | subject "Confirm your new email address"; text "Confirm that this is your new email address for {appName}."; button "Confirm email address" |
+| Mail old address, after the change (OV-7) | subject "Your email address has changed"; text "The email address for your {appName} account is now {new email address}. Your other sessions have ended. If you did not make this change, contact an administrator immediately." |
+| `/email-bevestigen` | title "Confirm email address"; button "Confirm"; after step 1 "Done. Now open the link that we have sent to your new email address."; after step 2 "Your email address has been changed." with link "Go to My account" |
+| Error texts | `WRONG_PASSWORD` "Your current password is incorrect."; `SESSION_NOT_FRESH` "Sign in again to change this."; `EMAIL_LINK_INVALID` "This link has expired or has already been used. Request the change again." |
 
 - **Focus order and keyboard:** sections in the order of the table; Enter submits the form of the section that has the focus; after an
   error the focus moves to the message (`role="alert"`); `ConfirmDialog` puts the focus on "Annuleren" and returns it to the button on close.
@@ -471,7 +471,7 @@ A reset token that the database cannot read:
   `queries.ts` and `email-confirm-page.tsx` in `src/core/web/account/own-account/`. Ultra: a path of `src/core/api/auth`. The rename changes no check, claim,
   mail, permission, rate limit or error code. No migration and no data step: the step comes from `requestType` in the token of Better Auth, and
   the key of a used link (`emailLinkKey`) holds no step.
-  - `docs/english-conversion.md`, "API contracts": `stap`, the path and the dev login field move from the open box to a ticked one (these criteria and
+  - `docs/english-conversion.md` (withdrawn), "API contracts": `stap`, the path and the dev login field move from the open box to a ticked one (these criteria and
     accountbeheer AC-61 to AC-63); the export names stay open.
   - Existing tests that change, names only and no assertion weaker (R-TEST-02). Path and answer: `me-sessions.test.ts` and `contracts.test.ts` in
     `src/core/shared/account/`, `email-confirm-page.test.tsx`, `src/web/account-part2.test.tsx`, `test/api/account-mail-failure.int.test.ts`,

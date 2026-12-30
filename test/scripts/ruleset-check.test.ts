@@ -126,19 +126,19 @@ describe('nieuwe-app-script/AC-19: checkRuleset', () => {
   const LEAN: TestCase[] = [
     {
       name: 'ruleset list fails with "Upgrade to GitHub Pro" in stderr',
-      code: 'RULESETS_NIET_BESCHIKBAAR',
+      code: 'RULESETS_NOT_AVAILABLE',
       details: [],
       build: () => withIt(() => undefined, { [LIST_PATH]: fail(UPGRADE) }),
     },
     {
       name: 'ruleset list fails with "Upgrade to GitHub Pro" in stdout',
-      code: 'RULESETS_NIET_BESCHIKBAAR',
+      code: 'RULESETS_NOT_AVAILABLE',
       details: [],
       build: () => withIt(() => undefined, { [LIST_PATH]: { stdout: UPGRADE, stderr: '', exit: 1 } }),
     },
     {
       name: 'no ruleset at all',
-      code: 'GEEN_RULESET',
+      code: 'NO_RULESET',
       details: [],
       build: () =>
         withIt((a) => {
@@ -147,7 +147,7 @@ describe('nieuwe-app-script/AC-19: checkRuleset', () => {
     },
     {
       name: 'only a ruleset with another name',
-      code: 'GEEN_RULESET',
+      code: 'NO_RULESET',
       details: [],
       build: () =>
         withIt((a) => {
@@ -156,7 +156,7 @@ describe('nieuwe-app-script/AC-19: checkRuleset', () => {
     },
     {
       name: 'only an org ruleset main (source_type Organization)',
-      code: 'GEEN_RULESET',
+      code: 'NO_RULESET',
       details: [],
       build: () =>
         withIt((a) => {
@@ -168,7 +168,7 @@ describe('nieuwe-app-script/AC-19: checkRuleset', () => {
   const NOT_ACTIVE: TestCase[] = [
     {
       name: 'enforcement disabled',
-      code: 'RULESET_NIET_ACTIEF',
+      code: 'RULESET_NOT_ACTIVE',
       details: ['enforcement'],
       build: () =>
         withIt((a) => {
@@ -177,7 +177,7 @@ describe('nieuwe-app-script/AC-19: checkRuleset', () => {
     },
     {
       name: 'target tag',
-      code: 'RULESET_NIET_ACTIEF',
+      code: 'RULESET_NOT_ACTIVE',
       details: ['target'],
       build: () =>
         withIt((a) => {
@@ -186,7 +186,7 @@ describe('nieuwe-app-script/AC-19: checkRuleset', () => {
     },
     {
       name: 'conditions.ref_name include differs',
-      code: 'RULESET_NIET_ACTIEF',
+      code: 'RULESET_NOT_ACTIVE',
       contains: 'ref_name',
       build: () =>
         withIt((a) => {
@@ -195,7 +195,7 @@ describe('nieuwe-app-script/AC-19: checkRuleset', () => {
     },
     {
       name: 'conditions.ref_name exclude is not empty',
-      code: 'RULESET_NIET_ACTIEF',
+      code: 'RULESET_NOT_ACTIVE',
       contains: 'ref_name',
       build: () =>
         withIt((a) => {
@@ -237,7 +237,7 @@ describe('nieuwe-app-script/AC-19: checkRuleset', () => {
   const LINES: TestCase[] = [
     ...['deletion', 'non_fast_forward', 'pull_request'].map((type): TestCase => ({
       name: `the rule ${type} is missing`,
-      code: 'REGELS',
+      code: 'RULES',
       details: [type],
       build: () =>
         withIt((a) => {
@@ -246,7 +246,7 @@ describe('nieuwe-app-script/AC-19: checkRuleset', () => {
     })),
     {
       name: 'a rule type besides the four',
-      code: 'REGELS',
+      code: 'RULES',
       details: ['required_linear_history'],
       build: () =>
         withIt((a) => {
@@ -258,13 +258,13 @@ describe('nieuwe-app-script/AC-19: checkRuleset', () => {
       ['dismiss_stale_reviews_on_push', false],
       ['require_code_owner_review', true],
       ['require_last_push_approval', true],
-      // CHANGED (spec github-route/AC-14, ADR 0120, R-TEST-02; AC-tekst klopt): false is the expected value now.
+      // CHANGED (spec github-route/AC-14, ADR 0120, R-TEST-02; AC text holds): false is the expected value now.
       ['required_review_thread_resolution', true],
       ['allowed_merge_methods', ['merge', 'squash', 'rebase']],
       ['allowed_merge_methods', ['merge']],
     ].map(([name = '', value]): TestCase => ({
       name: `pull_request.${String(name)} differs`,
-      code: 'REGELS',
+      code: 'RULES',
       details: [`pull_request.${String(name)}`],
       build: () =>
         withIt((a) => {
@@ -331,31 +331,31 @@ describe('nieuwe-app-script/AC-19: checkRuleset', () => {
   const UNREADABLE: TestCase[] = [
     {
       name: 'the ruleset list fails with another gh error',
-      code: 'RULESET_ONLEESBAAR',
+      code: 'RULESET_UNREADABLE',
       details: [LIST_PATH],
       build: () => withIt(() => undefined, { [LIST_PATH]: fail('gh: Bad credentials (HTTP 401)') }),
     },
     {
       name: 'the ruleset list is not JSON',
-      code: 'RULESET_ONLEESBAAR',
+      code: 'RULESET_UNREADABLE',
       details: [LIST_PATH],
       build: () => withIt(() => undefined, { [LIST_PATH]: text('<html>not json</html>') }),
     },
     {
       name: 'the rules API of the ruleset fails',
-      code: 'RULESET_ONLEESBAAR',
+      code: 'RULESET_UNREADABLE',
       details: [DETAIL_PATH],
       build: () => withIt(() => undefined, { [DETAIL_PATH]: fail('gh: Not Found (HTTP 404)') }),
     },
     {
       name: 'the rules API of the ruleset gives no JSON',
-      code: 'RULESET_ONLEESBAAR',
+      code: 'RULESET_UNREADABLE',
       details: [DETAIL_PATH],
       build: () => withIt(() => undefined, { [DETAIL_PATH]: text('not json') }),
     },
     {
       name: 'a list item without source_type',
-      code: 'RULESET_ONLEESBAAR',
+      code: 'RULESET_UNREADABLE',
       contains: '',
       build: () =>
         withIt((a) => {
@@ -365,7 +365,7 @@ describe('nieuwe-app-script/AC-19: checkRuleset', () => {
     ...['enforcement', 'target', 'conditions', 'bypass_actors', 'current_user_can_bypass', 'rules'].map(
       (field): TestCase => ({
         name: `the top-level field ${field} is missing`,
-        code: 'RULESET_ONLEESBAAR',
+        code: 'RULESET_UNREADABLE',
         contains: field,
         build: () =>
           withIt((a) => {
@@ -381,8 +381,8 @@ describe('nieuwe-app-script/AC-19: checkRuleset', () => {
       'required_review_thread_resolution',
       'allowed_merge_methods',
     ].map((field): TestCase => ({
-      name: `pull_request.${field} is missing in a present rule (no REGELS)`,
-      code: 'RULESET_ONLEESBAAR',
+      name: `pull_request.${field} is missing in a present rule (no RULES)`,
+      code: 'RULESET_UNREADABLE',
       details: [`pull_request.${field}`],
       build: () =>
         withIt((a) => {
@@ -391,7 +391,7 @@ describe('nieuwe-app-script/AC-19: checkRuleset', () => {
     })),
     ...['strict_required_status_checks_policy', 'required_status_checks'].map((field): TestCase => ({
       name: `${field} is missing in the present rule required_status_checks (no CHECKS)`,
-      code: 'RULESET_ONLEESBAAR',
+      code: 'RULESET_UNREADABLE',
       details: [`required_status_checks.${field}`],
       build: () =>
         withIt((a) => {
@@ -400,7 +400,7 @@ describe('nieuwe-app-script/AC-19: checkRuleset', () => {
     })),
     {
       name: 'a check without integration_id (no CHECKS)',
-      code: 'RULESET_ONLEESBAAR',
+      code: 'RULESET_UNREADABLE',
       details: ['required_status_checks.integration_id'],
       build: () =>
         withIt((a) => {
@@ -412,12 +412,12 @@ describe('nieuwe-app-script/AC-19: checkRuleset', () => {
   ];
 
   describe.each([
-    { group: 'RULESETS_NIET_BESCHIKBAAR and GEEN_RULESET', testCases: LEAN },
-    { group: 'RULESET_NIET_ACTIEF', testCases: NOT_ACTIVE },
+    { group: 'RULESETS_NOT_AVAILABLE and NO_RULESET', testCases: LEAN },
+    { group: 'RULESET_NOT_ACTIVE', testCases: NOT_ACTIVE },
     { group: 'BYPASS', testCases: BYPASS },
-    { group: 'REGELS', testCases: LINES },
+    { group: 'RULES', testCases: LINES },
     { group: 'CHECKS', testCases: CHECKS },
-    { group: 'RULESET_ONLEESBAAR and the precedence rule', testCases: UNREADABLE },
+    { group: 'RULESET_UNREADABLE and the precedence rule', testCases: UNREADABLE },
   ])('$group', ({ testCases }) => {
     test.each(testCases)('nieuwe-app-script/AC-19 $name gives exactly $code', async (testCase) => {
       requirementCase(await ruleset(testCase.build()), testCase);
@@ -452,7 +452,7 @@ describe('nieuwe-app-script/AC-19: checkRuleset', () => {
       a.detail['bypass_actors'] = [{ actor_id: 5 }];
     });
     const { findings } = await ruleset(endpoints);
-    expect(findings.map((finding) => finding.code).toSorted()).toStrictEqual(['BYPASS', 'RULESET_NIET_ACTIEF']);
+    expect(findings.map((finding) => finding.code).toSorted()).toStrictEqual(['BYPASS', 'RULESET_NOT_ACTIVE']);
   });
 
   test('nieuwe-app-script/AC-19 another list requiredChecks gives CHECKS with the missing name', async () => {
@@ -506,24 +506,24 @@ describe('nieuwe-app-script/AC-19: checkSettings', () => {
   };
 
   const SETTINGS: TestCase[] = [
-    testCase('allow_merge_commit false', 'MERGE_METHODEN', repoField('allow_merge_commit', false), {
+    testCase('allow_merge_commit false', 'MERGE_METHODS', repoField('allow_merge_commit', false), {
       details: ['allow_merge_commit'],
     }),
-    testCase('allow_squash_merge false', 'MERGE_METHODEN', repoField('allow_squash_merge', false), {
+    testCase('allow_squash_merge false', 'MERGE_METHODS', repoField('allow_squash_merge', false), {
       details: ['allow_squash_merge'],
     }),
-    testCase('allow_rebase_merge true', 'MERGE_METHODEN', repoField('allow_rebase_merge', true), {
+    testCase('allow_rebase_merge true', 'MERGE_METHODS', repoField('allow_rebase_merge', true), {
       details: ['allow_rebase_merge'],
     }),
-    testCase('allow_auto_merge true', 'MERGE_METHODEN', repoField('allow_auto_merge', true), {
+    testCase('allow_auto_merge true', 'MERGE_METHODS', repoField('allow_auto_merge', true), {
       details: ['allow_auto_merge'],
     }),
-    testCase('delete_branch_on_merge false', 'MERGE_METHODEN', repoField('delete_branch_on_merge', false), {
+    testCase('delete_branch_on_merge false', 'MERGE_METHODS', repoField('delete_branch_on_merge', false), {
       details: ['delete_branch_on_merge'],
     }),
     testCase(
       'default_workflow_permissions write',
-      'WORKFLOW_RECHTEN',
+      'WORKFLOW_PERMISSIONS',
       () =>
         withIt((a) => {
           a.workflow['default_workflow_permissions'] = 'write';
@@ -532,7 +532,7 @@ describe('nieuwe-app-script/AC-19: checkSettings', () => {
     ),
     testCase(
       'can_approve_pull_request_reviews true',
-      'WORKFLOW_RECHTEN',
+      'WORKFLOW_PERMISSIONS',
       () =>
         withIt((a) => {
           a.workflow['can_approve_pull_request_reviews'] = true;
@@ -567,8 +567,8 @@ describe('nieuwe-app-script/AC-19: checkSettings', () => {
       { details: ['sha_pinning_required'] },
     ),
     testCase(
-      'sha_pinning_required missing: only SHA_PINNING_ONBEKEND',
-      'SHA_PINNING_ONBEKEND',
+      'sha_pinning_required missing: only SHA_PINNING_UNKNOWN',
+      'SHA_PINNING_UNKNOWN',
       () =>
         withIt((a) => {
           Reflect.deleteProperty(a.actions, 'sha_pinning_required');
@@ -577,7 +577,7 @@ describe('nieuwe-app-script/AC-19: checkSettings', () => {
     ),
     testCase(
       'repos/<repo> fails',
-      'INSTELLINGEN_ONLEESBAAR',
+      'SETTINGS_UNREADABLE',
       () => withIt(() => undefined, { [REPO_PATH]: fail('gh: Not Found (HTTP 404)') }),
       {
         details: [REPO_PATH],
@@ -585,13 +585,13 @@ describe('nieuwe-app-script/AC-19: checkSettings', () => {
     ),
     testCase(
       'the workflow permissions give no JSON',
-      'INSTELLINGEN_ONLEESBAAR',
+      'SETTINGS_UNREADABLE',
       () => withIt(() => undefined, { [WORKFLOW_PATH]: text('not json') }),
       { details: [WORKFLOW_PATH] },
     ),
     testCase(
       'actions/permissions fails',
-      'INSTELLINGEN_ONLEESBAAR',
+      'SETTINGS_UNREADABLE',
       () => withIt(() => undefined, { [ACTIONS_PATH]: fail('gh: boom (HTTP 500)') }),
       {
         details: [ACTIONS_PATH],
@@ -599,8 +599,8 @@ describe('nieuwe-app-script/AC-19: checkSettings', () => {
     ),
     ...['allow_merge_commit', 'allow_rebase_merge', 'delete_branch_on_merge'].map((field) =>
       testCase(
-        `${field} missing: INSTELLINGEN_ONLEESBAAR, no MERGE_METHODEN`,
-        'INSTELLINGEN_ONLEESBAAR',
+        `${field} missing: SETTINGS_UNREADABLE, no MERGE_METHODS`,
+        'SETTINGS_UNREADABLE',
         () =>
           withIt((a) => {
             Reflect.deleteProperty(a.repo, field);
@@ -610,7 +610,7 @@ describe('nieuwe-app-script/AC-19: checkSettings', () => {
     ),
     testCase(
       'default_workflow_permissions missing',
-      'INSTELLINGEN_ONLEESBAAR',
+      'SETTINGS_UNREADABLE',
       () =>
         withIt((a) => {
           Reflect.deleteProperty(a.workflow, 'default_workflow_permissions');
@@ -619,7 +619,7 @@ describe('nieuwe-app-script/AC-19: checkSettings', () => {
     ),
     testCase(
       'allowed_actions missing',
-      'INSTELLINGEN_ONLEESBAAR',
+      'SETTINGS_UNREADABLE',
       () =>
         withIt((a) => {
           Reflect.deleteProperty(a.actions, 'allowed_actions');
@@ -641,8 +641,8 @@ describe('nieuwe-app-script/AC-19: checkSettings', () => {
     const { findings } = await settings(endpoints);
     expect(findings.map((finding) => finding.code).toSorted()).toStrictEqual([
       'ACTIONS',
-      'MERGE_METHODEN',
-      'WORKFLOW_RECHTEN',
+      'MERGE_METHODS',
+      'WORKFLOW_PERMISSIONS',
     ]);
   });
 
@@ -691,10 +691,10 @@ describe('nieuwe-app-script/AC-19: read only, without exception, only node: impo
     const fails = (): ReturnType<GhFunction> => ({ ok: false, stdout: '', stderr: 'network gone' });
     for (const gh of [noJson, fails]) {
       const r = Findings.parse(await mod.checkRuleset(gh, { repo: REPO, requiredChecks: requiredChecks() }));
-      expect(r.map((finding) => finding.code)).toStrictEqual(['RULESET_ONLEESBAAR']);
+      expect(r.map((finding) => finding.code)).toStrictEqual(['RULESET_UNREADABLE']);
       expect(r[0]?.details).toStrictEqual([LIST_PATH]);
       const i = Findings.parse(await mod.checkSettings(gh, { repo: REPO }));
-      expect(i.map((finding) => finding.code)).toStrictEqual(['INSTELLINGEN_ONLEESBAAR']);
+      expect(i.map((finding) => finding.code)).toStrictEqual(['SETTINGS_UNREADABLE']);
       expect(i[0]?.details.toSorted()).toStrictEqual([ACTIONS_PATH, REPO_PATH, WORKFLOW_PATH].toSorted());
     }
   });

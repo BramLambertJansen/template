@@ -1,5 +1,5 @@
 // blame-ignore-revs/shallow (lesson #1558): in a shallow clone an unreachable SHA names the real fix, not only the symptom.
-// The non-shallow message is pinned by english-conversion-tools/AC-15 in test/scripts/blame-ignore-revs.test.ts.
+// The non-shallow message is pinned by english-conversion-contract/AC-23 in test/scripts/blame-ignore-revs.test.ts.
 import { spawnSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';

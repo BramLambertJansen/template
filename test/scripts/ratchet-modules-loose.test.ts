@@ -12,14 +12,9 @@ describe.each([
   'suppressions',
   'ac-check',
   // CHANGED (spec schaduwmodus-weg): 'schaduw' left the list with scripts/kit/schaduw.mjs.
-  'rename-map',
   'blame-ignore-revs',
   'glossary',
-  // CHANGED (english-conversion-tools/AC-18): the spec adds the strict channel module parser-keywords to the list.
-  'parser-keywords',
-  // CHANGED (english-conversion-expand/AC-2): new strict channel bilingual-table
-  'bilingual-table',
-  // CHANGED (english-conversion-expand/AC-29): new strict channel old-rids; the spec (Raakt ook) gives it a line here.
+  // CHANGED (english-conversion-contract/AC-16): new strict channel old-rids; the spec (Also affects) gives it a line here.
   'old-rids',
   // CHANGED (english-conversion-rulebook/AC-7): new strict channel doc-refs; the spec gives it a line here.
   'doc-refs',
@@ -53,25 +48,18 @@ describe('importing by the ratchet', () => {
     ['conflictmarkers', ['markerLines', 'conflictMarkerViolations']],
     ['depcruise', ['dependencyViolations']],
     ['suppressions', ['suppressionViolations', 'suppressionMessages', 'suppressionsFromGit']],
-    // CHANGED (gate-basis/AC-5): `acToetsMeldingen` is withdrawn (no "let op" lines without a base); new: the module
+    // CHANGED (gate-basis/AC-5, AC text holds): `acToetsMeldingen` is withdrawn (no "note" lines without a base); new: the module
     // base.mjs.
     ['ac-check', ['acItems', 'validCheck', 'acChecksFromGit']],
     ['base', ['comparisonBase']],
-    // CHANGED (english-conversion-tools/AC-1, AC-2): the spec adds this module to the list.
-    ['rename-map', ['renameMapViolations', 'aliasLines']],
-    ['check-language', ['checkLanguage', 'extractUnits', 'perDirectory']],
-    // CHANGED (english-conversion-tools/AC-15, AC-26): the spec adds the blame-ignore module to the list.
+    ['check-language', ['checkLanguage', 'extractUnits']],
+    // CHANGED (english-conversion-contract/AC-23): the spec adds the blame-ignore module to the list.
     ['blame-ignore-revs', ['blameIgnoreViolations']],
-    // CHANGED (english-conversion-tools/AC-16, AC-17, AC-27): the spec adds the glossary module to the list.
-    // CHANGED (english-conversion-tools/AC-17): glossary.mjs also exports parseAdded (the diff parser, unit-tested).
+    // CHANGED (english-conversion-contract/AC-24): the spec adds the glossary module to the list.
+    // CHANGED (english-conversion-contract/AC-24): glossary.mjs also exports parseAdded (the diff parser, unit-tested).
     ['glossary', ['glossaryViolations', 'glossaryRows', 'parseAdded']],
-    // CHANGED (english-conversion-tools/AC-18): the spec adds the strict channel module parser-keywords to the list.
-    ['parser-keywords', ['parserKeywordsViolations', 'parserLiterals', 'isDutchLiteral', 'regeneratedEntries']],
-    // CHANGED (english-conversion-expand/AC-2): new strict channel bilingual-table
-    ['bilingual-table', ['bilingualTableViolations']],
-    // CHANGED (english-conversion-expand/AC-29): new strict channel old-rids.
-    // CHANGED (deliver/AC-22): the second export, channel old-skills.
-    ['old-rids', ['oldRidsViolations', 'oldSkillsViolations']],
+    // CHANGED (english-conversion-contract/AC-16): new strict channel old-rids.
+    ['old-rids', ['oldRidsViolations']],
     // CHANGED (english-conversion-rulebook/AC-7): new strict channel doc-refs.
     ['doc-refs', ['docRefsViolations', 'headingAnchors']],
     // CHANGED (lesson #1786): new strict channel hidden-names.

@@ -1,5 +1,5 @@
 // check-policies (R-DB-05 "per policy a pgTAP test by name", framework §6): every RLS policy in the database has in
-// db/tests/*.sql an assert whose description starts with the policy name ('<naam>: …'). The list of policies comes from
+// db/tests/*.sql an assert whose description starts with the policy name ('<name>: …'). The list of policies comes from
 // pg_policies of the migrated test database (test/data-path/policies.int.test.ts, in pnpm test:db).
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
@@ -78,7 +78,7 @@ const ROLE = /^set\s+local\s+role\b/i;
 // the line), `/* … */` (nested), text '…' with '', E'…' with \' and \\, a name "…" with "", and dollar quotes
 // `$tag$ … $tag$` (tag empty or an identifier; closes only with the same tag). Inside text, name, dollar quote or
 // comment everything is text. A `$` or `E` directly after an identifier character belongs to that identifier (`a$$`, `somE'`).
-/** @typedef {'code' | 'tekst' | 'etekst' | 'naam' | 'dollar' | 'blok'} ScanMode */
+/** @typedef {'code' | 'text' | 'etext' | 'name' | 'dollar' | 'block'} ScanMode */
 /** @typedef {{ mode: ScanMode, tag: string, depth: number }} ScanStatus */
 
 const IDENT_CHAR = /[\p{L}\p{N}_$]/u;
@@ -104,14 +104,14 @@ function stepCode(line, i, s) {
   const char = line.charAt(i);
   if (line.startsWith('--', i)) return line.length;
   if (line.startsWith('/*', i)) {
-    s.mode = 'blok';
+    s.mode = 'block';
     s.depth = 1;
     return i + 2;
   }
-  if (char === "'") s.mode = 'tekst';
-  else if (char === '"') s.mode = 'naam';
+  if (char === "'") s.mode = 'text';
+  else if (char === '"') s.mode = 'name';
   else if ((char === 'E' || char === 'e') && line.charAt(i + 1) === "'" && standalone(line, i)) {
-    s.mode = 'etekst';
+    s.mode = 'etext';
     return i + 2;
   } else if (char === '$' && standalone(line, i)) return opensDollar(line, i, s);
   return i + 1;
@@ -141,9 +141,9 @@ function opensDollar(line, i, s) {
  * @returns {number}
  */
 function stepQuote(line, i, s) {
-  const close = s.mode === 'naam' ? '"' : "'";
+  const close = s.mode === 'name' ? '"' : "'";
   const char = line.charAt(i);
-  if (s.mode === 'etekst' && char === '\\') return i + 2;
+  if (s.mode === 'etext' && char === '\\') return i + 2;
   if (char !== close) return i + 1;
   if (line.charAt(i + 1) === close) return i + 2;
   s.mode = 'code';
@@ -182,11 +182,11 @@ function stepBlock(line, i, s) {
 /** @type {Record<ScanMode, (line: string, i: number, s: ScanStatus) => number>} */
 const STEPS = {
   code: stepCode,
-  tekst: stepQuote,
-  etekst: stepQuote,
-  naam: stepQuote,
+  text: stepQuote,
+  etext: stepQuote,
+  name: stepQuote,
   dollar: stepDollar,
-  blok: stepBlock,
+  block: stepBlock,
 };
 
 /**
@@ -244,9 +244,9 @@ function pgTapFormReason(text) {
   if (!SEARCH_PATH.test(lines[0] ?? '')) return 'search_path';
   if (lines.some((line) => NO_PLAN.test(line))) return 'no_plan';
   const plan = lines.findIndex((line) => PLAN.test(line));
-  if (plan === -1) return 'plan ontbreekt';
+  if (plan === -1) return 'plan is missing';
   const role = lines.findIndex((line) => ROLE.test(line));
-  return role !== -1 && role < plan ? 'plan na set local role' : null;
+  return role !== -1 && role < plan ? 'plan after set local role' : null;
 }
 
 /**
@@ -453,9 +453,9 @@ function lexStep(lexer, line, i) {
   if (before === 'code' && line.startsWith('--', i)) return line.length;
   const next = STEPS[before](line, i, lexer.status);
   const after = lexer.status.mode;
-  if (before === 'blok') return next;
+  if (before === 'block') return next;
   if (before === 'code' && after === 'code') lexer.code += line.slice(i, next);
-  else if (before === 'code' && after === 'blok') lexer.code += ' ';
+  else if (before === 'code' && after === 'block') lexer.code += ' ';
   else {
     if (before === 'code') flushCode(lexer);
     lexer.quoted += line.slice(i, next);
@@ -479,7 +479,7 @@ function sqlStatements(text) {
     let i = 0;
     while (i < line.length) i = lexStep(lexer, line, i);
     if (lexer.status.mode === 'code') lexer.code += '\n';
-    else if (lexer.status.mode !== 'blok') lexer.quoted += '\n';
+    else if (lexer.status.mode !== 'block') lexer.quoted += '\n';
   }
   flushCode(lexer);
   if (lexer.status.mode !== 'code') lexer.tokens.push({ kind: 'other', text: lexer.quoted });

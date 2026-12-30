@@ -3,7 +3,7 @@
 import { createHash } from 'node:crypto';
 import { mkdirSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { conceptOf, escape } from './bilingual.mjs';
+import { wordPattern } from './parsed-words.mjs';
 import { unfenced } from './signal-answers.mjs';
 
 /** @typedef {'approved' | 'approved subject to runner checks' | 'blocked'} RecordedWord */
@@ -11,11 +11,9 @@ import { unfenced } from './signal-answers.mjs';
 /** @typedef {{ head: string, agent: string, verdict: RecordedWord, package: string | null }} VerdictRecord */
 /** @typedef {{ verdict: RecordedWord, package: string | null }} StoredVerdict */
 
-// The English word of the fourth `reviewReport` pair; the verdict line has no Dutch form (R-CODE-10).
-const RESERVED = conceptOf('reviewReport').pairs[3]?.[1] ?? '';
 /** @type {readonly RecordedWord[]} */
 const RECORDED = ['approved', 'approved subject to runner checks', 'blocked'];
-const VERDICT_LINE = new RegExp(`^Verdict: (approved|${escape(RESERVED)}|blocked) ([0-9a-f]{7,40})$`);
+const VERDICT_LINE = new RegExp(`^Verdict: (approved|${wordPattern('reviewReport', 'approved subject to runner checks')}|blocked) ([0-9a-f]{7,40})$`);
 const SPEC_ONLY = 'Verdict: spec only';
 const PACKAGE_HASH = /^[0-9a-f]{64}$/;
 const FULL_HEAD = /^[0-9a-f]{40}$/;

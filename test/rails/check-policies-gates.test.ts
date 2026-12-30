@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest';
 import { policiesWithoutTest } from '../../scripts/kit/check-policies.mjs';
 
-// Migration gates, part D (spec migratiepoorten, AC-10): a policy name only counts as a string literal `'<naam>: …'`
+// Migration gates, part D (spec migratiepoorten, AC-10): a policy name only counts as a string literal `'<name>: …'`
 // in a real assert. Not in a comment (line, block, or after code on the same line), not in pass, skip, todo or diag
 // and not in a $$ body or do block. Every negative case sits beside a valid assert of another policy ('zeker'), so
 // that the outcome is only the negative case.

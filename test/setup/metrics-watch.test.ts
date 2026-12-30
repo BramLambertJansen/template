@@ -8,10 +8,9 @@ import setup, { realMetricsDir, watchMetrics } from './tmp-root.ts';
 const SESSION = '0a1b2c3d-0a1b-4c3d-8e9f-0a1b2c3d4e5f.jsonl';
 const tmp = (): string => mkdtempSync(path.join(tmpdir(), 'metrics-watch-'));
 
-test('retro/AC-8 the run has a metrics directory of its own, under one name', () => {
-  expect(process.env['METING_DIR']).toBe(path.join(tmpdir(), 'agent-meting'));
-  expect(process.env['METRICS_DIR']).toBeUndefined();
-  expect(process.env['METING_DIR']).not.toBe(realMetricsDir());
+test('retro/AC-8 the run has a metrics directory of its own', () => {
+  expect(process.env['METRICS_DIR']).toBe(path.join(tmpdir(), 'agent-meting'));
+  expect(process.env['METRICS_DIR']).not.toBe(realMetricsDir());
 });
 
 test('retro/AC-8 the watch names a new and a grown file, and not the file of a real session', () => {
@@ -38,7 +37,7 @@ test('retro/AC-8 a directory that appears during the run counts; without a direc
 });
 
 test('retro/AC-8 the teardown restores the environment, removes its directory and then fails on a leak', () => {
-  const names = ['TMPDIR', 'METING_DIR', 'METRICS_DIR'];
+  const names = ['TMPDIR', 'METRICS_DIR'];
   const before = names.map((name) => process.env[name]);
   const dir = tmp();
   const teardown = setup(undefined, dir);

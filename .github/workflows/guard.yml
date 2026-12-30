@@ -60,7 +60,7 @@ jobs:
           install_args: node
       - name: check-core
         # check-core (ADR 0040): a PR in an app does not change src/core/, except via a template merge. Off in the template
-        # itself (onderhoud.repository in .claude/gates.json of main). The scripts come from the trusted base; the script
+        # itself (maintenance.repository in .claude/gates.json of main). The scripts come from the trusted base; the script
         # fetches template/main itself from the fixed template URL.
         env:
           REPO: ${{ github.repository }}

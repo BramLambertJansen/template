@@ -53,10 +53,10 @@ async function next(scope: Scope, heading: string) {
 }
 
 async function fillAll(scope: Scope) {
-  type(scope, 'Name', 'Anna de Vries');
+  type(scope, 'Name', 'Anna Vaughan');
   type(scope, 'Email address', 'anna@example.test');
   await next(scope, uiTexts.wizardStepHeading(2, 3, 'Address'));
-  type(scope, 'Street and house number', 'Dorpsstraat 1');
+  type(scope, 'Street and house number', '1 High Street');
   type(scope, 'Postcode', '1234 AB');
   type(scope, 'City', 'Exampletown');
   await next(scope, uiTexts.wizardStepHeading(3, 3, 'Review'));
@@ -82,7 +82,7 @@ test('stappenformulier/AC-14 example shows the literal texts of all three steps'
   await scope.findByRole('heading', { name: 'Check your input' });
   expect(scope.getAllByText('Enter a name.').length).toBeGreaterThan(0);
   expect(scope.getAllByText('Enter a valid email address.').length).toBeGreaterThan(0);
-  type(scope, 'Name', 'Anna de Vries');
+  type(scope, 'Name', 'Anna Vaughan');
   type(scope, 'Email address', 'anna@example.test');
   await next(scope, uiTexts.wizardStepHeading(2, 3, 'Address'));
   expect(scope.getByText('For example 1234 AB.')).toBeTruthy();
@@ -91,14 +91,14 @@ test('stappenformulier/AC-14 example shows the literal texts of all three steps'
   await scope.findAllByText('Enter a street and house number.');
   expect(scope.getAllByText('Enter a valid postcode, for example 1234 AB.').length).toBeGreaterThan(0);
   expect(scope.getAllByText('Enter a city.').length).toBeGreaterThan(0);
-  type(scope, 'Street and house number', 'Dorpsstraat 1');
+  type(scope, 'Street and house number', '1 High Street');
   type(scope, 'Postcode', '1234 AB');
   type(scope, 'City', 'Exampletown');
   await next(scope, uiTexts.wizardStepHeading(3, 3, 'Review'));
   for (const term of ['Name', 'Email address', 'Street and house number', 'Postcode', 'City']) {
     expect(scope.getByText(term, { selector: 'dt' })).toBeTruthy();
   }
-  for (const value of ['Anna de Vries', 'anna@example.test', 'Dorpsstraat 1', '1234 AB', 'Exampletown']) {
+  for (const value of ['Anna Vaughan', 'anna@example.test', '1 High Street', '1234 AB', 'Exampletown']) {
     expect(scope.getByText(value, { selector: 'dd' })).toBeTruthy();
   }
   fireEvent.click(scope.getByRole('button', { name: uiTexts.wizardSubmit }));

@@ -9,7 +9,7 @@ function expectHelp(stdout: string) {
   expect(stdout).toMatch(/prompts[^\n]*PermissionRequest/i);
   expect(stdout).toMatch(/(?:not|no)[^\n]*UserPromptSubmit/i);
   expect(stdout).toMatch(/(?:not|no)[^\n]*owner messages/i);
-  expect(stdout).toMatch(/modus[^\n]*(?:only|exclusively)[^\n]*permission/i);
+  expect(stdout).toMatch(/per mode[^\n]*(?:only|exclusively)[^\n]*permission/i);
   expect(stdout).toMatch(/empty[^\n]*(?:no evidence|does not prove)[^\n]*mode/i);
 }
 

@@ -16,7 +16,7 @@ const MIN_RING_PX = 2;
 const REM_PX = 16;
 
 // The colour pairs from components.css: every --<x>-bg with a --<x>-fg.
-const PAIRS = Object.keys(resolveTokens(BASE, 'licht'))
+const PAIRS = Object.keys(resolveTokens(BASE, 'light'))
   .filter((name) => name.endsWith('-bg'))
   .map((bg) => [bg.replace(/-bg$/, '-fg'), bg] as const);
 
@@ -38,7 +38,7 @@ function problems(theme: string, mode: Mode): string[] {
   return ring < MIN_RING_PX ? [...pairs, `${mode}: --focus-ring-width ${String(ring)}px < 2px`] : pairs;
 }
 
-describe.each<Mode>(['licht', 'donker'])('component tokens (%s)', (mode) => {
+describe.each<Mode>(['light', 'dark'])('component tokens (%s)', (mode) => {
   test('app-thema/AC-5: the pairs control and table-header are in the test', () => {
     expect(PAIRS).toEqual(
       expect.arrayContaining([

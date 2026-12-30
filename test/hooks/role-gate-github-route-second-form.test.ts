@@ -141,7 +141,7 @@ describe('a reserved word in the branch name', () => {
       branch: 'claude/merge',
       reason: 'merging or approving via gh or …/pulls/ is forbidden for every role (safety net on the raw text, WS-04)',
     },
-    { branch: 'fix/pr-log', reason: 'The log script runs only as exactly `pnpm pr:log <nummer>` (ADR 0102)' },
+    { branch: 'fix/pr-log', reason: 'The log script runs only as exactly `pnpm pr:log <number>` (ADR 0102)' },
   ])('github-route/AC-28: $branch keeps the refusal that word already has', ({ branch, reason }) => {
     const { dir, root } = changedBranch(branch);
     expect(verdict(verdictOf(dir, secondForm('claude/plain'), { projectDir: root }))).toStrictEqual(free);

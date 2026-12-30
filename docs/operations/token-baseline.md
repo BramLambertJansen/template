@@ -142,8 +142,8 @@ the likely cause and the owner decides what is repaired or goes back.
   (`scripts/kit/metrics-tokens.mjs:543`). Apart from the totals it reports per run the GitHub calls and the git forms
   (`scripts/kit/github-calls.mjs:1`); copy the listed git forms into the run's record. Check the start path before retrying. Late checkouts invalidate the run.
 - **Permission prompts and CI rounds come from the metrics store.** `pnpm metrics --branch <branch>` counts permission
-  prompts (`permissievragen`) from the session's hook events and CI rounds (`ci-rondes`, one per head SHA) from
-  `gh api` (REST) over the session's time window (`onbekend` without `gh`). The store lives in the container, so run it
+  prompts (`permission prompts`) from the session's hook events and CI rounds (`CI rounds`, one per head SHA) from
+  `gh api` (REST) over the session's time window (`unknown` without `gh`). The store lives in the container, so run it
   at the end of the session like `metrics:tokens`. The briefs above name only `metrics:tokens`, so whoever
   starts the run also runs `pnpm metrics --branch <branch>` after it.
 - **The fixed load** (system prompt, tools, MCP and skill listings, always-loaded files) shows as the context of the first
@@ -161,8 +161,8 @@ the likely cause and the owner decides what is repaired or goes back.
 | Tokens per accepted task | The sum over all roles, for a run that ends green; a run that does not end green is reported, not counted |
 | What fills the main context | The "Main context mix" of `pnpm metrics:tokens`: tool-result bytes per source, weighted by how often each is re-read (context-mix spec) |
 | What the hand-over to subagents costs | The "Main hand-over" line of `pnpm metrics:tokens` (`mainHandover` in `--json`): dispatches and reports, an estimated share of the main session's cache reads |
-| Rounds | CI rounds from `pnpm metrics --branch <branch>` (`ci-rondes`, one per head SHA since 2026-12-21); review rounds from `pnpm metrics --pr-table --branch <branch>` |
-| Permission prompts | `pnpm metrics --branch <branch>` (`permissievragen`, from the hook events), run at the end of the session |
+| Rounds | CI rounds from `pnpm metrics --branch <branch>` (`CI rounds`, one per head SHA since 2026-12-21); review rounds from `pnpm metrics --pr-table --branch <branch>` |
+| Permission prompts | `pnpm metrics --branch <branch>` (`permission prompts`, from the hook events), run at the end of the session |
 | Owner questions | Questions the session asks; the brief allows none, so each one is a defect in the brief or the route |
 | First-time-right | Green on the first CI run, yes or no |
 

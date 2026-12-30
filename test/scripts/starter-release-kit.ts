@@ -122,7 +122,7 @@ function writeKitSource(source: string): void {
     if (name !== 'starter.json') cpSync(path.join(REAL, '.kit', name), path.join(source, '.kit', name));
   }
   const gates = readFileSync(path.join(REAL, '.claude/gates.json'), 'utf8')
-    .replace(/^ *"(?:onderhoud|maintenance)": .*\n/m, '')
+    .replace(/^ *"(?:maintenance|maintenance)": .*\n/m, '')
     .replace(/^\{/, `{ "maintenance": { "repository": "${KIT}" },`);
   write(source, '.claude/gates.json', gates);
   write(source, 'README.md', 'the kit\n');

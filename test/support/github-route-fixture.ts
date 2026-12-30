@@ -64,7 +64,7 @@ export function repository() {
   mkdirSync(root);
   git(root, ['init', '-q', '-b', 'main']);
   // An app has no `maintenance` key, so the fixture sets its own.
-  const gates = readFileSync('.claude/gates.json', 'utf8').replace(/^ *"(?:onderhoud|maintenance)": .*\n/m, '');
+  const gates = readFileSync('.claude/gates.json', 'utf8').replace(/^ *"(?:maintenance|maintenance)": .*\n/m, '');
   write(root, '.claude/gates.json', gates.replace(/^\{/, `{ "maintenance": { "repository": "${REPOSITORY}" },`));
   for (const [file, text] of Object.entries(FILES)) write(root, file, text);
   const sha = commit(root, ['.'], 'test: fixture');

@@ -1,6 +1,6 @@
 # Pre-sorting lessons
 
-The prompt of the weekly routine "Leerpunten voorsorteren" (Monday 07:36, Europe/Amsterdam). The routine refers to
+The prompt of the weekly routine "Presort lessons" (Monday 07:36, Europe/Amsterdam). The routine refers to
 this file; what is here applies ([ADR 0078](../template/adr/0078-leerlus-met-bewijs.md) point 8). Change the prompt here, not in the
 routine.
 
@@ -21,13 +21,13 @@ no branches, commits or PRs. The owner decides; you only pre-sort.
 3. Check for each open issue whether it is already resolved on main: search for the issue number in `docs/template/specs/`,
    `docs/template/adr/`, `docs/template-changelog.md` and in merged PRs that name the number.
    `docs/specs/` and `docs/adr/` are for an app and in the template hold only templates (R-WORK-06, R-WORK-07).
-4. Sort each issue into exactly one bin, with one sentence why and the evidence (PR number, `bestand:regel` or spec):
+4. Sort each issue into exactly one bin, with one sentence why and the evidence (PR number, `file:line` or spec):
    - **Template or evidence missing**: label `lesson-incomplete` (the issue does not follow the template; name the errors from
      the comment) or `lesson-without-evidence` (closed without closing evidence; name what is missing: a PR with section
-     `## Lesson` (or `## Leerpunt`) or a comment `outdated: <reason>` (or `achterhaald:`)).
-   - **Can close**: already resolved on main or outdated; name the PR with closing evidence or the reason for `outdated:` (or `achterhaald:`).
+     `## Lesson` or a comment `outdated: <reason>`).
+   - **Can close**: already resolved on main or outdated; name the PR with closing evidence or the reason for `outdated:`.
    - **Remove or simplify**: every issue with that place, only in this bin (never "Small"); sorted by the measured
-     gain from `Metrics:` (or `Meting:`), with per issue whether `Takeover:` (or `Overname:`) really absorbs the covered risk.
+     gain from `Metrics:`, with per issue whether `Takeover:` really absorbs the covered risk.
    - **Small**: lite work (R-WORK-03); an agent can pick it up and merge it itself if the PR touches no
      owner path and no status line of a spec (framework R-REPO-01, ADR 0093) and the checks are green, with a test that fails on the base.
    - **Decision needed**: the owner must choose first; name the choice in one sentence.

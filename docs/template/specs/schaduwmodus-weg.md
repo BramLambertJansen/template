@@ -108,7 +108,7 @@ parts.
   (`nederlandseSchaduwRegel`) lose their shadow parts. `scripts/kit/github-evidence.mjs` keeps `jobLog` and `logLines`
   because `pr-log.mjs` and `snapshot-from-ci.mjs` use them. Its doc comment stops naming `schaduwmodus/AC-22`.
 - Role gate: `rails/hooks/lib/role-gate.mjs` drops `--schaduw` from the `pnpm metrics` read form.
-- Shared word table (`rails/hooks/lib/bilingual.mjs`): the concept `shadowEvent` and the flag pair `--schaduw`/`--shadow`
+- Shared word table (`rails/hooks/lib/bilingual.mjs` (withdrawn)): the concept `shadowEvent` and the flag pair `--schaduw`/`--shadow`
   go. `.kit/parser-keywords.json`, `.kit/parser-dutch-words.json`, `.kit/rename-map.json` and `docs/glossary.md` change
   only as far as their strict checks (parser-keywords, bilingual-table, rename-map, glossary) demand once a literal or
   file is gone. The rest of the English-conversion data is ticket 25.
@@ -128,9 +128,8 @@ parts.
   
   The English-conversion specs are `proposed`, so AC loss is not checked there (`scripts/kit/check-docs.mjs:331`). Where
   a removed file, test or flag forces it, their ACs are rewritten in place with "Changed by spec schaduwmodus-weg", so
-  every AC keeps a test that holds: `english-conversion-expand/AC-7`, `AC-17`, `AC-18`, `AC-25`, `AC-38` and `AC-40`, and
-  part B of `english-conversion-tools` (`check-language` leaves the ratchet). The rest of those specs, such as the
-  `shadowKey` concepts that `english-conversion-expand/AC-18` still pins, is left for ticket 25. Their tests change only
+  every AC keeps a test that holds: six criteria of `english-conversion-expand` and
+  part B of `english-conversion-tools` (`check-language` leaves the ratchet). Both specs are deleted since (ticket 25). Their tests change only
   where the removed code forces it.
 - `docs/template/specs/migratiepoorten.md:17`: "(R-PRIN-13: when in doubt, hard; no shadow)" loses the R-id.
 - Tests that exercise shadow code but are not removed as a whole. Each changes only as far as the removal forces, and
@@ -139,9 +138,9 @@ parts.
     and `test/scripts/template-release.test.ts`.
   - `test/hooks/role-gate-read.test.ts`: schaduwmodus/AC-20 and its allow cases. Its floor title `rolhek-lezen/AC-11`
     stays untouched.
-  - `test/hooks/expand-reports.test.ts` (`schaduwRegel`, `shadowEvent`), `test/hooks/expand-cli-gate.test.ts`,
-    `test/scripts/expand-cli.test.ts`, `test/scripts/expand-rids.test.ts`, `test/rails/gate-base.test.ts`,
-    `test/hooks/refusal-rule-id.test.ts`, `test/rails/expand-config.test.ts` and
+  - `test/hooks/expand-reports.test.ts` (withdrawn) (`schaduwRegel`, `shadowEvent`), `test/hooks/expand-cli-gate.test.ts` (withdrawn),
+    `test/scripts/expand-cli.test.ts` (withdrawn), `test/scripts/expand-rids.test.ts` (withdrawn), `test/rails/gate-base.test.ts`,
+    `test/hooks/refusal-rule-id.test.ts`, `test/rails/expand-config.test.ts` (withdrawn) and
     `test/scripts/github-evidence-helpers.test.ts`.
   - `test/docs/english-docs-specs-m.test.ts` (withdrawn): the `schaduwmodus` row goes.
   - The verbatim fixtures of the rulebook that pin changed text: `docs__framework.md.json`, `docs__normen-vervallen.md.json`,
@@ -152,7 +151,7 @@ parts.
     test turns red, and the PR names each forced change. Everything else in those fixtures is ticket 25.
 - Rulebook and docs: R-PRIN-13 leaves `docs/framework.md` and goes into `docs/normen-vervallen.md` (R-DOC-07). The
   stale sentence "A check in shadow does not count as a check (R-PRIN-10)" leaves R-PRIN-13,
-  `docs/template/specs/english-conversion-tools.md` (part B: `check-language` becomes a manual command, not a ratchet
+  the spec `english-conversion-tools`, deleted since (part B: `check-language` becomes a manual command, not a ratchet
   runner) and the header comment of `scripts/kit/check-language.mjs`. Also `docs/operations/agent-walkthrough.md`
   (lines 118–122 and 637–638), `docs/operations/running-tests.md` (lines 58–59), `docs/glossary.md` rows that name
   removed keys or flags, and the `scripts/kit/base.mjs` comment.
@@ -163,7 +162,7 @@ parts.
 - `docs/roadmap.md`: the ticked item "Build ADR 0106" stays as history. Its `trigger:` and `Evidence:` paths that no
   longer exist are repointed to this spec and `test/rails/schaduwmodus-weg.test.ts` (withdrawn), with a note that shadow mode was
   removed. The Now item of the framework refactor is not ticked by this PR.
-- `docs/english-conversion.md` (lines 60, 110, 134 and 496) and the comments in `scripts/kit/pr-verify.mjs` stop
+- `docs/english-conversion.md` (withdrawn) and the comments in `scripts/kit/pr-verify.mjs` stop
   describing shadow mode as live.
 - A changelog fragment in `docs/template-changelog.d/` for apps: `pnpm metrics --schaduw` and `.kit/schaduw.json` are
   gone.

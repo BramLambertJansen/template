@@ -40,9 +40,9 @@ n/a as app integration. GitHub REST through `gh api`, JSON on `--input -`, 30 se
 
 | Method | Path template | Used by | Read from the answer |
 |---|---|---|---|
-| GET | `repos/{kit}/issues` (`labels=leerpunt`, `state=open`, `per_page=100`, `page`) | create | `[{number, body, pull_request}]`, page after page until one has fewer than 100, at most 10 pages |
+| GET | `repos/{kit}/issues` (`labels=lesson`, `state=open`, `per_page=100`, `page`) | create | `[{number, body, pull_request}]`, page after page until one has fewer than 100, at most 10 pages |
 | GET | `repos/{kit}/issues/{n}` | comment, update | `{state, repository_url, pull_request, labels, body}` |
-| POST | `repos/{kit}/issues` (`title`, `body`, `labels: ["leerpunt"]`) | create | `{number, html_url, labels}`; without `leerpunt` in it the label line comes |
+| POST | `repos/{kit}/issues` (`title`, `body`, `labels: ["lesson"]`) | create | `{number, html_url, labels}`; without `lesson` in it the label line comes |
 | POST | `repos/{kit}/issues/{n}/comments` (`body`) | comment | `{html_url}` |
 | PATCH | `repos/{kit}/issues/{n}` (`title`, `body`, nothing else) | update | `{title}`, which must be the one sent |
 
@@ -135,7 +135,7 @@ The headings, kinds and places are fixed text in `lesson-lint.mjs`, in English, 
 - a kind and a place that are exactly one from the list;
 - under `### Source` exactly one line `- signal: <name>; <place>; <evidence>`, with the name in the form of `signal-search.mjs`: 2 to 80 letters, digits, single spaces and `. _ / @ # + -`. A `:` is written as `+`: `check+kit` for `check:kit`. A name in another form gives a problem of its own, which says so.
 
-`comment` wants a text that is not empty and does not start with a word by which the kit reads a closing (`ownerComment` in `rails/hooks/lib/bilingual.mjs`, both languages).
+`comment` wants a text that is not empty and does not start with a word by which the kit reads a closing (`ownerComment` in `rails/hooks/lib/parsed-words.mjs`).
 
 **Rounds and tokens** (D30): the script that measures them does not ship, so `### Cost` says "not measured" or only what was counted by hand.
 
@@ -143,7 +143,7 @@ The headings, kinds and places are fixed text in `lesson-lint.mjs`, in English, 
 
 - A lesson of the kit is read by its lines `- signal: <name>; …`, wherever they stand in its body: it can come from the kit itself, with other headings, and hold more than one.
 - `create` reads the open lessons first. When one has the same signal name in one of them, without regard to case, nothing is written and the line gives its number, the lowest one. The agent comments there. A read that fails is not "no lesson".
-- `comment`: any open lesson of the kit: open, in that repository, label `leerpunt`, no pull request.
+- `comment`: any open lesson of the kit: open, in that repository, label `lesson`, no pull request.
 - `update`: the same, and its text now has a signal line with the same name as the new body. So a wrong number does not overwrite another lesson; one without a signal line only gets a comment. That the command cannot see who wrote a lesson with the same signal is accepted: `lessons.md` keeps `update` for a lesson of this app.
 
 ### The guard and the settings
@@ -187,7 +187,7 @@ One line of at most 512 bytes, without a text from GitHub or from the files. Eve
 
    ```text
    gh api "search/issues?q=repo:{owner}/{repo}+is:pr+is:closed+in:body+%22signal:+<name>%22" --jq '{total_count, incomplete_results, items: [.items[] | {number, title, user: .user.login}]}'
-   gh api "search/issues?q=repo:<kit>+is:issue+label:leerpunt+<word>" --jq '{total_count, incomplete_results, items: [.items[] | {number, state, title, user: .user.login}]}'
+   gh api "search/issues?q=repo:<kit>+is:issue+label:lesson+<word>" --jq '{total_count, incomplete_results, items: [.items[] | {number, state, title, user: .user.login}]}'
    ```
 
    In an address a space in `<name>` is `+` and a `+` is `%2B`. `is:closed`, because the guard refuses the word for a landed PR next to `gh`. `<kit>` is the field `kit` of the birth card.
@@ -212,18 +212,18 @@ The command (`test/scripts/app-lesson.test.ts`: a real git repository with a car
 
 - **app-lessons/AC-1** (risk) — Given `--opens-app=yes` anywhere among the words, also with a wrong form or a missing file, then the owner line comes, exit 1, no file is read and `gh` is not called. Test: `test/scripts/app-lesson.test.ts`
 - **app-lessons/AC-2** (risk) — Given no `--opens-app`, another value, or one that is not the last word, then the question line comes, exit 1, without a call. Test: `test/scripts/app-lesson.test.ts`
-- **app-lessons/AC-3** (risk) — Given `create`, `comment` and `update` that hold, then the calls are exactly those of the table under Integration for that form, to the `kit` of the card, with `labels` exactly `["leerpunt"]` on `create` and never `state` or `labels` on `update`, and the success line comes, exit 0; given an answer on `create` without the label, then the label line, exit 2. Test: `test/scripts/app-lesson.test.ts`
+- **app-lessons/AC-3** (risk) — Given `create`, `comment` and `update` that hold, then the calls are exactly those of the table under Integration for that form, to the `kit` of the card, with `labels` exactly `["lesson"]` on `create` and never `state` or `labels` on `update`, and the success line comes, exit 0; given an answer on `create` without the label, then the label line, exit 2. Test: `test/scripts/app-lesson.test.ts`
 - **app-lessons/AC-4** (risk) — Given another subcommand (each closing form of the template too), another number of words, or `0`, `01`, `1/2` or 11 digits as number, then the usage line comes, exit 1, without a call. Test: `test/scripts/app-lesson.test.ts`
 - **app-lessons/AC-5** (risk) — Given a card that names another kit in the worktree than on `origin/main`, then the calls go to that of `origin/main`; given no `origin/main`, no card, a card or class file that is no JSON object, or a `kit` that is not `<owner>/<repo>`, then the card line, exit 1, without a call. Test: `test/scripts/app-lesson.test.ts`
 - **app-lessons/AC-6** (risk) — Given per case a file outside `.pr-text/`, in a subfolder, with a name outside the allowed characters, a symbolic link, a `.pr-text` that is a link, a second hard link, a named pipe, more than 65,536 bytes, no UTF-8, an empty title, a title of two lines or of 257 characters, then the file line with its rule, exit 1, without a call; `create`, `comment` and `update` each. Test: `test/scripts/app-lesson.test.ts`
 - **app-lessons/AC-7** (risk) — Given one broken leak rule in the title or the body of `create` and `update`, or the body of `comment`, then the leak line, exit 1, without a call. Test: `test/scripts/app-lesson.test.ts`
-- **app-lessons/AC-8** (risk) — Given `create` while an open lesson, also on the second page, has the same signal name in other case, then the line with the lowest such number, exit 1, no write; so does a lesson with the Dutch headings of the kit or with two signal lines; a pull request, or a lesson that only mentions the name in a sentence, does not count. Test: `test/scripts/app-lesson.test.ts`
+- **app-lessons/AC-8** (risk) — Given `create` while an open lesson, also on the second page, has the same signal name in other case, then the line with the lowest such number, exit 1, no write; so does a lesson with two signal lines; a pull request, or a lesson that only mentions the name in a sentence, does not count. Test: `test/scripts/app-lesson.test.ts`
 - **app-lessons/AC-9** (risk) — Given `create` and a list that fails, is no array, or still has 100 on page 10, then exit 2 and no write. Test: `test/scripts/app-lesson.test.ts`
-- **app-lessons/AC-10** (risk) — Given `comment` or `update` on a number that gives 404, is closed, is a pull request, has no label `leerpunt` or answers from another repository, then the target line, exit 1, no write. Test: `test/scripts/app-lesson.test.ts`
+- **app-lessons/AC-10** (risk) — Given `comment` or `update` on a number that gives 404, is closed, is a pull request, has no label `lesson` or answers from another repository, then the target line, exit 1, no write. Test: `test/scripts/app-lesson.test.ts`
 - **app-lessons/AC-11** (risk) — Given `update` on an open lesson whose text has another signal name, or none, then the other-lesson line, exit 1, no write. Test: `test/scripts/app-lesson.test.ts`
 - **app-lessons/AC-12** (risk) — Given 401, 403, 404 on the list or on a POST, 422, 429, no `gh`, or 401, 403, 500 or an unreadable answer on the read of issue `{n}`, then the refused line with `## Lesson (to file)`; given 500, a timeout or an unreadable answer on a write, or a PATCH that does not show the title, then the may-have-arrived line; each exit 2, one line, no second try and no text of the answer. Test: `test/scripts/app-lesson.test.ts`
 - **app-lessons/AC-14** — Given a `gh` or `git` in `node_modules/.bin` that `pnpm` puts first in `PATH`, or an empty or relative part in `PATH`, then the script starts neither, and with no folder left `PATH` is left out; `gh` always gets `GH_HOST=github.com`. Test: `test/scripts/app-lesson.test.ts`
-- **app-lessons/AC-15** (risk) — Given a comment that starts with one of the words of `ownerComment`, in both languages, in any case and behind spaces, then the closing line, exit 1, without a call; the words in the script equal that list. Test: `test/scripts/app-lesson.test.ts`
+- **app-lessons/AC-15** (risk) — Given a comment that starts with one of the words of `ownerComment`, in any case and behind spaces, then the closing line, exit 1, without a call; the words in the script equal that list. Test: `test/scripts/app-lesson.test.ts`
 
 The linter (`test/scripts/lesson-lint.test.ts`, with a card and class file made from `plan()` of the real assembly where the kit's paths matter):
 
@@ -243,8 +243,8 @@ The guard, the settings and the assembly:
 
 - **app-lessons/AC-26** (risk) — Given the three forms, each with `yes` and with `no`, from the main session with unchanged files, then the guard neither refuses nor asks. Test: `test/starter/guard-lesson.test.ts`
 - **app-lessons/AC-27** (risk) — Given the same from `developer`, `tester`, `reviewer`, `architect` and an unknown agent, then refused. Test: `test/starter/guard-lesson.test.ts`
-- **app-lessons/AC-28** (risk) — Given each way of "every other command that runs the script" above, a form without the answer, a closing form and a file outside `.pr-text/`, then refused with the text of number 34; `git diff -- scripts/kit/app-lesson.mjs`, `grep issue:leerpunt package.json` and `pnpm exec eslint scripts/kit/app-lesson.mjs`, and a commit or PR title that mentions the command, get the verdict they had before. Test: `test/starter/guard-lesson.test.ts`
-- **app-lessons/AC-29** (risk) — Given one of the three files changed or missing against `origin/main`, no `origin/main`, another command behind `issue:lesson` in `package.json`, a script `preissue:leerpunt` or `postissue:leerpunt`, each file of the list for `pnpm` and `mise` changed or new, or each of the five programs in `node_modules/.bin`, then the guard asks; what `MERGE_FILES` has beyond the list of the guard is a list written out in the test; the entry point is run once on a real git repository. Test: `test/starter/guard-lesson.test.ts`
+- **app-lessons/AC-28** (risk) — Given each way of "every other command that runs the script" above, a form without the answer, a closing form and a file outside `.pr-text/`, then refused with the text of number 34; `git diff -- scripts/kit/app-lesson.mjs`, `grep issue:lesson package.json` and `pnpm exec eslint scripts/kit/app-lesson.mjs`, and a commit or PR title that mentions the command, get the verdict they had before. Test: `test/starter/guard-lesson.test.ts`
+- **app-lessons/AC-29** (risk) — Given one of the three files changed or missing against `origin/main`, no `origin/main`, another command behind `issue:lesson` in `package.json`, a script `preissue:lesson` or `postissue:lesson`, each file of the list for `pnpm` and `mise` changed or new, or each of the five programs in `node_modules/.bin`, then the guard asks; what `MERGE_FILES` has beyond the list of the guard is a list written out in the test; the entry point is run once on a real git repository. Test: `test/starter/guard-lesson.test.ts`
 - **app-lessons/AC-36** (risk) — Given a write to an issue or a comment in the kit of the birth card, one case per way (`gh api` with a method, with a field and with `--input`; an address by number; `gh issue create`, `comment`, `edit`, `close`, `reopen` and `transfer` with `-R`, `--repo` and an address; `gh pr comment`, `gh pr close` and `gh pr reopen` with a comment; a comment on a commit; an address with `ssh://`, `git@` or a user; `GH_REPO` on the line and in the session; an MCP call that names the kit in another field, or whose repository cannot be read; no name or `{owner}/{repo}` in a folder with the kit as a remote, after a `cd` to it, from a session that stands in it, and in a folder without a readable remote; the MCP tools that create and update an issue and add a comment), also with the name in other case, then refused with the text of number 34; so is `gh issue transfer` with the kit as its last word; the same calls on the app's own repository by name, and both reads of `lessons.md` and a read of one issue of the kit, get the verdict they had before; without a card too. Test: `test/starter/guard-lesson.test.ts`
 - **app-lessons/AC-30** (risk) — Given `starter/.claude/settings.json`, then the script is named exactly twice, as `Bash(pnpm issue:lesson *)` in `allow` and `pnpm issue:lesson *` in `excludedCommands`. Test: `test/rails/issue-lesson-settings.test.ts`
 - **app-lessons/AC-31** — Given the assembled starter, then both files have class `kit`, import only `node:`, `kit-card.mjs` and, for the command, `lesson-lint.mjs`, and `pnpm issue:lesson` without words prints the question line there. Test: `test/scripts/app-lesson-starter.test.ts`
@@ -260,7 +260,7 @@ The texts:
 
 `<call>` is the method with the path template of the table, with `{kit}` and `{n}` unfilled.
 
-| Situation | Line after `issue:leerpunt: ` | Exit |
+| Situation | Line after `issue:lesson: ` | Exit |
 |---|---|---|
 | The answer is yes | `not sent. A weakness that opens a running app or its data goes only to the owner: tell the owner now, and put it in no issue, PR or comment.` | 1 |
 | No answer, or not as the last word | `answer first, as the last word --opens-app=no or --opens-app=yes: does this open a running app or its data, this app or another one made from the kit? In doubt yes.` | 1 |
@@ -276,7 +276,7 @@ The texts:
 | `update` on a lesson with another signal | `#<n> is about another signal; use comment` | 1 |
 | GitHub refuses, or `gh` is not there | `GitHub <status> on <call>; nothing was sent. Put the lesson in the PR of this app under "## Lesson (to file)".` The status is `no answer` without one | 2 |
 | More than 1,000 open lessons | `too many open lessons to compare; nothing was sent. Put the lesson in the PR of this app under "## Lesson (to file)".` | 2 |
-| The kit gave the lesson no label (GitHub drops it when the account may not write there) | `lesson #<n> has no label, so the kit does not see it: tell the owner to add leerpunt` | 2 |
+| The kit gave the lesson no label (GitHub drops it when the account may not write there) | `lesson #<n> has no label, so the kit does not see it: tell the owner to add lesson` | 2 |
 | Uncertain after a write | `GitHub <status> on <call>; it may have arrived. Look at the open lessons before you send it again.` | 2 |
 | Two sessions send the same signal at the same moment | two lessons; the kit closes one as a duplicate | — |
 | The command in the kit itself | the card line: the kit has no birth card. Its own `pnpm issue:lesson` is another script | 1 |

@@ -5,7 +5,7 @@ import { ROOT, loadModule } from '../scripts/new-app-kit.ts';
 
 // Docs tests of spec nieuwe-app-script (AC-15 and AC-16, build step 1), written before the build: playbook, docs/app-reference.md,
 // .env.example and dev.mjs. No size limit: the size of the playbook is a measurement in `pnpm reading-path` (ADR 0065 point 2,
-// test/rails/reading-budget-playbook.test.ts). "Een template-update binnenhalen" stays unchanged in build step 1 (How it works, item 10).
+// test/rails/reading-budget-playbook.test.ts). "Taking in a template update" stays unchanged in build step 1 (How it works, item 10).
 const mod = await loadModule();
 
 function read(filePath: string): string {
@@ -42,7 +42,7 @@ describe('nieuwe-app-script/AC-15: the playbook names the subcommands instead of
   });
 
   test('nieuwe-app-script/AC-15 phase 8 names db-proof and the result file, no longer the psql table', () => {
-    const text = section(playbook, '## Fase 8 — Migraties en databasebewijs');
+    const text = section(playbook, '## Phase 8 — Migrations and database proof');
     expect(text, 'phase 8 exists').not.toBe('');
     expect(text).toContain('new-app.mjs db-proof');
     expect(text).toContain('.template/new-app-db-proof.json');
@@ -83,13 +83,13 @@ describe('nieuwe-app-script/AC-15: the playbook names the subcommands instead of
 
   test('nieuwe-app-script/AC-15 guidance, handovers, progress file, error table and the template update stay', () => {
     for (const heading of [
-      // CHANGED (english-conversion-docs/AC-24): the first two were '## Begeleiding: ook voor wie niet technisch is' and
-      // '## Voortgangsbestand — lees dit eerst, elke keer'; the other three stay Dutch (fenced template and D14).
+      // CHANGED (english-conversion-docs/AC-24, AC text holds): the first two were Dutch.
+      // CHANGED (english-conversion-contract, rule 3): the other three are English now too.
       '## Guidance: also for non-technical users',
       '## Progress file — read this first, every time',
-      '## Notities voor de overdracht',
-      '## Een template-update binnenhalen',
-      '## Fout → oorzaak',
+      '## Notes for the handover',
+      '## Taking in a template update',
+      '## Error → cause',
     ])
       expect(playbook, heading).toContain(`\n${heading}\n`);
   });
@@ -109,7 +109,7 @@ describe('nieuwe-app-script/AC-15: the playbook names the subcommands instead of
       for (const text of [target, playbook]) expect(section(text, gone), `${gone} is gone`).toBe('');
     // CHANGED (plan §9 candidate 14): the playbook follows the starter and has no pointer headings left.
     for (const [heading, nlHeading] of paren) {
-      expect(section(target, heading).length, `${heading} is in docs/app-reference.md with content`).toBeGreaterThan(300); // CHANGED (english-conversion-docs/AC-22, AC text holds): AC-tekst klopt
+      expect(section(target, heading).length, `${heading} is in docs/app-reference.md with content`).toBeGreaterThan(300); // CHANGED (english-conversion-docs/AC-22, AC text holds): AC text holds
       expect(section(target, nlHeading), `${nlHeading} is no longer a heading in docs/app-reference.md`).toBe(''); // CHANGED (english-conversion-docs/AC-22, AC text holds)
       expect(section(playbook, heading), `${heading} is no longer a heading in the playbook`).toBe('');
       expect(section(playbook, nlHeading), `${nlHeading} is no longer a heading in the playbook`).toBe('');

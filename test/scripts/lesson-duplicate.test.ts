@@ -7,13 +7,13 @@ import { exported } from '../rails/template-repo-kit';
 // extension of the existing API (the developer builds it; see the report):
 //
 //   readEvent(...).reden            — `issue.state_reason` from the payload (also with `issue_comment`), else ''.
-//   judgeClosing(nummer, bron, fetchTarget): Promise<'bewijs' | 'achterhaald' | 'duplicaat' | 'zonder-bewijs'>
+//   judgeClosing(nummer, bron, fetchTarget): Promise<'evidence' | 'outdated' | 'duplicate' | 'without-evidence'>
 //     bron   = { prs, comments, reden } (prs and comments as with `closingVerdict` from lesson.mjs,
 //              reden = state_reason)
 //     fetchTarget(doelnummer) = Promise of the REST body of `repos/<repo>/issues/<doelnummer>` (`labels: [{ name }]`,
 //              optional `pull_request`), or `null` on a 404 error. No network in the test; the workflow passes the
 //              real fetch here.
-//     Evidence and achterhaald take precedence (like `closingVerdict`); `steps({ oordeel: 'duplicaat' })` removes
+//     Evidence and achterhaald take precedence (like `closingVerdict`); `steps({ oordeel: 'duplicate' })` removes
 //     the label.
 const judgeClosing = (...args: unknown[]) => Promise.resolve(exported(check, 'judgeClosing')(...args));
 
@@ -27,7 +27,7 @@ const ACCOUNTS = [
   { id: ID_PRIVATE, login: 'BramLambertJansen' },
   { id: ID_WORK, login: 'Jan-Bramsen' },
 ];
-const OWNER = { body: 'duplicaat van #7', association: 'OWNER', id: ID_PRIVATE };
+const OWNER = { body: 'duplicate of #7', association: 'OWNER', id: ID_PRIVATE };
 
 /** A target lookup without network: number → REST body or null (404); an unknown number is a 404. */
 function targets(table: Record<number, unknown>) {
@@ -78,17 +78,17 @@ describe('leerlus-bewijs/AC-13 a duplicate counts as evidence', () => {
     ['owner, target is a lesson', { comments: [OWNER] }, { 7: LESSON }],
     [
       'work account from the list (MEMBER)',
-      { comments: [{ body: 'duplicaat van #7', association: 'MEMBER', id: ID_WORK }] },
+      { comments: [{ body: 'duplicate of #7', association: 'MEMBER', id: ID_WORK }] },
       { 7: LESSON },
     ],
     [
       'work account from the list (COLLABORATOR)',
-      { comments: [{ body: 'duplicaat van #7', association: 'COLLABORATOR', id: ID_WORK }] },
+      { comments: [{ body: 'duplicate of #7', association: 'COLLABORATOR', id: ID_WORK }] },
       { 7: LESSON },
     ],
     [
       'text after the reference',
-      { comments: [{ body: 'duplicaat van #7: same reproduction', association: 'OWNER', id: ID_PRIVATE }] },
+      { comments: [{ body: 'duplicate of #7: same reproduction', association: 'OWNER', id: ID_PRIVATE }] },
       { 7: LESSON },
     ],
     [
@@ -106,15 +106,15 @@ describe('leerlus-bewijs/AC-13 a duplicate counts as evidence', () => {
       'an invalid comment before, a valid one after',
       {
         comments: [
-          { body: 'duplicaat van #7', association: 'NONE', id: 1 },
-          { body: 'duplicaat van #8', association: 'OWNER', id: ID_PRIVATE },
+          { body: 'duplicate of #7', association: 'NONE', id: 1 },
+          { body: 'duplicate of #8', association: 'OWNER', id: ID_PRIVATE },
           OWNER,
         ],
       },
       { 7: LESSON, 8: { number: 8, labels: [{ name: 'bug' }] } },
     ],
   ])('leerlus-bewijs/AC-13: %s', async (_name, source, table) => {
-    expect(await verdict(source, table)).toBe('duplicaat');
+    expect(await verdict(source, table)).toBe('duplicate');
   });
 
   test('leerlus-bewijs/AC-13: the target is requested with the number from the comment', async () => {
@@ -124,10 +124,10 @@ describe('leerlus-bewijs/AC-13 a duplicate counts as evidence', () => {
   });
 
   test('leerlus-bewijs/AC-13: a merged PR with a line or an achterhaald comment comes before a duplicate', async () => {
-    const pr = { merged: true, body: `## Leerpunt\n\n- #${String(NR)}: trede Check; bewijs test/a.test.ts` };
-    expect(await verdict({ prs: [pr], comments: [] }, {})).toBe('bewijs');
-    const outdated = { body: 'achterhaald: solved by #520', association: 'OWNER', id: ID_PRIVATE };
-    expect(await verdict({ comments: [outdated] }, {})).toBe('achterhaald');
+    const pr = { merged: true, body: `## Lesson\n\n- #${String(NR)}: step Check; evidence test/a.test.ts` };
+    expect(await verdict({ prs: [pr], comments: [] }, {})).toBe('evidence');
+    const outdated = { body: 'outdated: solved by #520', association: 'OWNER', id: ID_PRIVATE };
+    expect(await verdict({ comments: [outdated] }, {})).toBe('outdated');
   });
 });
 
@@ -138,17 +138,17 @@ describe('leerlus-bewijs/AC-13 does not count: label as in AC-6, the job does no
     ['no closing reason', { reason: '', comments: [OWNER] }, { 7: LESSON }],
     [
       'comment from another author (CONTRIBUTOR)',
-      { comments: [{ body: 'duplicaat van #7', association: 'CONTRIBUTOR', id: 2 }] },
+      { comments: [{ body: 'duplicate of #7', association: 'CONTRIBUTOR', id: 2 }] },
       { 7: LESSON },
     ],
     [
       'comment from an author without a tie (NONE)',
-      { comments: [{ body: 'duplicaat van #7', association: 'NONE', id: 1 }] },
+      { comments: [{ body: 'duplicate of #7', association: 'NONE', id: 1 }] },
       { 7: LESSON },
     ],
     [
       'reference to itself',
-      { comments: [{ body: `duplicaat van #${String(NR)}`, association: 'OWNER', id: ID_PRIVATE }] },
+      { comments: [{ body: `duplicate of #${String(NR)}`, association: 'OWNER', id: ID_PRIVATE }] },
       { [NR]: LESSON },
     ],
     [
@@ -164,28 +164,28 @@ describe('leerlus-bewijs/AC-13 does not count: label as in AC-6, the job does no
     ],
     ['target does not exist (404)', { comments: [OWNER] }, {}],
     [
-      'comment does not start with duplicaat van',
-      { comments: [{ body: 'see also: duplicaat van #7', association: 'OWNER', id: ID_PRIVATE }] },
+      'comment does not start with duplicate of',
+      { comments: [{ body: 'see also: duplicate of #7', association: 'OWNER', id: ID_PRIVATE }] },
       { 7: LESSON },
     ],
     [
-      'duplicaat van without #number',
-      { comments: [{ body: 'duplicaat van 7', association: 'OWNER', id: ID_PRIVATE }] },
+      'duplicate of without #number',
+      { comments: [{ body: 'duplicate of 7', association: 'OWNER', id: ID_PRIVATE }] },
       { 7: LESSON },
     ],
     ['no comments', { comments: [] }, { 7: LESSON }],
   ])('leerlus-bewijs/AC-13: %s', async (_name, source, table) => {
-    expect(await verdict(source, table)).toBe('zonder-bewijs');
+    expect(await verdict(source, table)).toBe('without-evidence');
   });
 
   test('leerlus-bewijs/AC-13: target 404 gives no error but zonder-bewijs', async () => {
-    await expect(verdict({ comments: [OWNER] }, {})).resolves.toBe('zonder-bewijs');
+    await expect(verdict({ comments: [OWNER] }, {})).resolves.toBe('without-evidence');
   });
 });
 
 describe('leerlus-bewijs/AC-13 label on or off', () => {
   test('leerlus-bewijs/AC-13: verdict duplicaat removes the label, also on issue_comment after the closing', () => {
-    expect(stepsFor({ errors: null, verdict: 'duplicaat', reopened: false })).toMatchObject([
+    expect(stepsFor({ errors: null, verdict: 'duplicate', reopened: false })).toMatchObject([
       { label: LABEL_WITHOUT_EVIDENCE, on: false, comment: null },
     ]);
     const afterClosing = readEvent(
@@ -204,7 +204,7 @@ describe('leerlus-bewijs/AC-13 label on or off', () => {
   });
 
   test('leerlus-bewijs/AC-13: without evidence the label stays on, as in AC-6', () => {
-    expect(stepsFor({ errors: null, verdict: 'zonder-bewijs', reopened: false })).toMatchObject([
+    expect(stepsFor({ errors: null, verdict: 'without-evidence', reopened: false })).toMatchObject([
       { label: LABEL_WITHOUT_EVIDENCE, on: true },
     ]);
   });

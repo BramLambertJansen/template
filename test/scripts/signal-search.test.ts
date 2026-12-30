@@ -31,8 +31,7 @@ const LINE = `- signal: ${NAME}; docs/x.md:3; PR #5 needed a second round`;
 
 const pullQuery = (name: string) => `repo:${REPOSITORY} is:pr is:merged in:body "signal: ${name}"`;
 // CHANGED (english-conversion-names, rule 5 point 7): the lesson read names both labels.
-const lessonQuery = (name: string) =>
-  `repo:${TEMPLATE} is:issue is:open label:lesson,leerpunt in:body "signal: ${name}"`;
+const lessonQuery = (name: string) => `repo:${TEMPLATE} is:issue is:open label:lesson in:body "signal: ${name}"`;
 
 const item = (number: number, body: string | null) => ({
   number,

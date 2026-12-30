@@ -37,7 +37,7 @@ function commit(dir: string) {
 type Setup = { base?: Record<string, string>; app?: boolean; merge?: string };
 
 /** A repo on branch `werk` with `origin/main` on the base commit. */
-function repo({ base = {}, app = true, merge = 'niet-kritiek' }: Setup = {}): string {
+function repo({ base = {}, app = true, merge = 'non-critical' }: Setup = {}): string {
   const dir = newDir('pr-preflight-route-', dirs);
   git(dir, 'init', '-q', '-b', 'werk');
   write(dir, { '.claude/gates.json': gatesText(app, merge), '.kit/floor.json': FLOOR, ...base });
@@ -115,9 +115,9 @@ describe('minimum-route/AC-3: the lines per argument', () => {
   );
 
   test.each([[[]], [['lite']], [['full']], [['ultra']]])(
-    'minimum-route/AC-3: mode eigenaar gives no route line (%j)',
+    'minimum-route/AC-3: mode owner gives no route line (%j)',
     (args) => {
-      const dir = repo({ merge: 'eigenaar' });
+      const dir = repo({ merge: 'owner' });
       update(dir, FREE);
 
       reports(free(), [], [MAIN_SESSION, UNKNOWN]);

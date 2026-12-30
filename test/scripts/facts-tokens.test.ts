@@ -9,7 +9,7 @@ import { afterAll, describe, expect, test } from 'vitest';
 // (light/dark) and `bestand:regel`, and the same tokens in `--json`. A fixture root is a directory with the CSS files
 // as cwd, just as in feiten-adr-history.test.ts; the section reads only CSS (no tailwindcss, typescript or
 // catalog.mjs).
-// That the import hook works is proven by test/scripts/facts-lazy.test.ts (componenten does load the catalogue).
+// That the import hook works is proven by test/scripts/facts-lazy.test.ts (components does load the catalogue).
 const ROOT = path.join(import.meta.dirname, '../..');
 const SCRIPT = path.join(ROOT, 'scripts/kit/facts.mjs');
 const SEMANTIC = 'src/core/web/styles/semantic.css';
@@ -154,7 +154,7 @@ function textEntry(stdout: string, token: string) {
   return matches[0] ?? { group: undefined, line: '' };
 }
 
-// JSON: the smallest object (under tokens.<groep>) with the token name as value or key.
+// JSON: the smallest object (under tokens.<group>) with the token name as value or key.
 function jsonEntries(value: unknown, token: string): string[] {
   if (Array.isArray(value)) return value.flatMap((item: unknown) => jsonEntries(item, token));
   if (typeof value !== 'object' || value === null) return [];
@@ -237,10 +237,10 @@ describe('semantische-tokens/AC-18', () => {
     expect(textEntry(result.stdout, '--control-h').line).toContain('component control');
   });
 
-  test('semantische-tokens/AC-18: an unknown section names tokens in "Choose from"', () => {
+  test('semantische-tokens/AC-18: an unknown section names tokens in "choose from"', () => {
     const result = facts(ROOT, 'nonexistent');
     expect(result.status).toBe(2);
-    const choices = /Choose from: (.+)$/m.exec(result.stderr)?.[1] ?? '';
+    const choices = /choose from: (.+)$/m.exec(result.stderr)?.[1] ?? '';
     expect(choices.split(/,\s*/)).toContain('tokens');
   });
 });
@@ -283,7 +283,7 @@ describe('semantische-tokens/AC-19', () => {
     expect(entry.entry).toContain(APP_RADIUS);
   });
 
-  test('semantische-tokens/AC-19: --primairy (not in semantic.css) is under onbekend', () => {
+  test('semantische-tokens/AC-19: --primairy (not in semantic.css) is under unknown', () => {
     const result = facts(fixture, 'tokens');
     expect(result.status, result.stderr).toBe(0);
     expect(textEntry(result.stdout, '--primairy').group).toBe('unknown');
@@ -291,7 +291,7 @@ describe('semantische-tokens/AC-19', () => {
   });
 
   // Spec app-thema (part A): an app override of a component token on `:root, [data-app-theme]` is not a typo.
-  test('app-thema/AC-7: a component token from theme.css is under componenten with the app value, not under onbekend', () => {
+  test('app-thema/AC-7: a component token from theme.css is under components with the app value, not under unknown', () => {
     const result = facts(fixture, 'tokens');
     expect(result.status, result.stderr).toBe(0);
     const line = textEntry(result.stdout, '--button-radius');

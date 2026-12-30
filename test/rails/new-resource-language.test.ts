@@ -131,7 +131,7 @@ describe('ui-language: a text group in a language file of the app is taken', () 
     const root = repo(null);
     write(root, `src/web/copy/${file}`, "export const texts = {\n  kitProbeNotes: { title: 'x' },\n} as const;\n");
 
-    expect(collisions(root, names('kit-probe-notes'))).toStrictEqual(['teksten copy.kitProbeNotes']);
+    expect(collisions(root, names('kit-probe-notes'))).toStrictEqual(['texts copy.kitProbeNotes']);
   });
 
   test('a name in no file is free', () => {

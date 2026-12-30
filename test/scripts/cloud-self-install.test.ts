@@ -263,7 +263,7 @@ describe('scripts/cloud-setup.sh: routes to PATH (spec cloud-zelfinstallatie)', 
 
     expect(status).toBe(1);
     expect(output).toContain('✗ node on PATH is v22.0.0, expected 9.9.9');
-    expect(output).toContain('docs/ENVIRONMENT.md, Problemen');
+    expect(output).toContain('docs/ENVIRONMENT.md, Problems');
     expect(calls).toEqual(expect.arrayContaining(AFTER_INSTALLING));
   });
 

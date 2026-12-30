@@ -1,10 +1,10 @@
 # 0047 — Generator `pnpm new:resource`
 
 Status: accepted
-Revised: 2026-11-03 (#477): punt 9 volgt [0073](0073-een-proefkopie-per-pr.md): de check draait in de template na `app:init`
-in dezelfde kopie, één suite voor beide
+Revised: 2026-11-03 (#477): point 9 follows [0073](0073-een-proefkopie-per-pr.md): the check runs in the template after `app:init`
+in the same copy, one suite for both
 
-Revised: 2026-11-03 (#469): gewijzigd door [0073](0073-een-proefkopie-per-pr.md) punt 9
+Revised: 2026-11-03 (#469): changed by [0073](0073-een-proefkopie-per-pr.md) point 9
 Revised: 2026-12-07: translated to English (ADR 0116, phase 4); no change in decision
 Revised: 2026-12-18: the findings of the table pattern review (a file in the removed review folder) moved into Consequences; no change in decision
 Revised: 2026-12-27: by [0133](0133-apps-only-from-the-starter.md) point 4, in point 9: the copy is the assembled starter, and the steps are the fast checks of the starter

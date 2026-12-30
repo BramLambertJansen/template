@@ -9,7 +9,7 @@ import { GIT_ENV } from '../support/git-env.ts';
 // refs/heads/main at the remote): git config via the environment, GIT_DIR, git replace, local config, a look-alike
 // branch name and a missing stat. Temp repo with a bare origin, like runner-trusted-base.test.ts.
 const SCRIPT = readFileSync(path.join(import.meta.dirname, '../../scripts/runner.sh'), 'utf8');
-const OVERRIDE = ['--sta-wijzigingen', 'toe'].join('-');
+const OVERRIDE = '--allow-changes';
 const dirs: string[] = [];
 
 afterEach(() => {
@@ -234,7 +234,7 @@ describe('runner.sh: transport command from the global config does not redirect 
   /** A fake ssh runs git upload-pack on a fake remote whose main = HEAD with a changed compose.yaml, any arguments. */
   function fakeSsh(environment: Env): string {
     const fake = fakeRemote(environment, changeCompose(environment));
-    const ssh = path.join(environment.stubs, 'nep-ssh');
+    const ssh = path.join(environment.stubs, 'fake-ssh');
     writeFileSync(ssh, `#!/bin/sh\nexec git upload-pack '${fake}'\n`);
     chmodSync(ssh, 0o755);
     // No network in the test: if the runner rightly ignores the fake sshCommand, git may never reach a real ssh
@@ -278,8 +278,8 @@ describe('runner.sh: hard link check fails closed', () => {
     const environment = makeRepo();
     writeFileSync(path.join(environment.repo, '.gitignore'), '.runner-output/\n');
     mkdirSync(path.join(environment.repo, 'src'));
-    writeFileSync(path.join(environment.stubs, 'geheim.txt'), 'synthetic');
-    linkSync(path.join(environment.stubs, 'geheim.txt'), path.join(environment.repo, 'src/link.ts'));
+    writeFileSync(path.join(environment.stubs, 'secret.txt'), 'synthetic');
+    linkSync(path.join(environment.stubs, 'secret.txt'), path.join(environment.repo, 'src/link.ts'));
     writeFileSync(path.join(environment.stubs, 'stat'), '#!/usr/bin/env bash\nexit 1\n');
     chmodSync(path.join(environment.stubs, 'stat'), 0o755);
 

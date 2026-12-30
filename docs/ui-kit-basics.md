@@ -98,7 +98,7 @@ Examples: `src/web/features/design-system/typography-examples.tsx`. Evidence per
 
 Spec: [semantische-tokens](template/specs/semantische-tokens.md). An app overrides only semantic tokens, in
 `src/web/styles/theme.css` (imported after the core index, `src/web/styles/app.css:2-3`); the default is in
-`src/core/web/styles/semantic.css`. Every token with class, default, app value and `bestand:regel`:
+`src/core/web/styles/semantic.css`. Every token with class, default, app value and `file:line`:
 `node scripts/tokens.mjs` (also `node scripts/kit/facts.mjs tokens`, the same listing; a name in `theme.css` that is
 not in `semantic.css`: `unknown`, often a typo; an override of a token without a group, such as `--radius`:
 `other`). Visible in the section "Tokens" on
@@ -176,12 +176,12 @@ props such as `xxxClassName` and a `style` from a variable; there review stays t
 
 ### App themes
 
-Spec: [app-thema](template/specs/app-thema.md), part C. An app theme is a block `[data-app-theme='<naam>']` in
+Spec: [app-thema](template/specs/app-thema.md), part C. An app theme is a block `[data-app-theme='<name>']` in
 `src/web/styles/theme.css` (semantic tokens and component tokens), optionally with a dark block
-`[data-app-theme='<naam>'][data-theme='dark'], [data-theme='dark'] [data-app-theme='<naam>']`. Light/dark stays an
+`[data-app-theme='<name>'][data-theme='dark'], [data-theme='dark'] [data-app-theme='<name>']`. Light/dark stays an
 axis of its own: every theme works in both.
 
-- Registry: `src/web/styles/themes.ts` with `defineThemes({ <naam>: { label } })` (name in kebab-case,
+- Registry: `src/web/styles/themes.ts` with `defineThemes({ <name>: { label } })` (name in kebab-case,
   `src/core/web/lib/theme-register.ts`). `src/web/main.tsx` passes it to `applyStoredTheme(themes)`; core does not
   import the registry. Registry and blocks must match and a block sets only existing tokens (`test/ui/themes.test.ts`).
 - Whole document: `setAppTheme(naam | null, themes)` from `src/core/web/lib/theme.ts` sets `data-app-theme` on `<html>`
@@ -207,8 +207,8 @@ Evidence: `src/core/web/lib/theme-app.test.ts`, `test/ui/themes.test.ts`, `test/
 Adopting a design (HTML file, URL, image or nothing): the skill `adopt-design`
 (`.claude/skills/adopt-design/SKILL.md`, spec [ontwerp-overnemen](template/specs/ontwerp-overnemen.md)). Without
 a reference the existing style stays the base; with a reference,
-`node scripts/kit/measure-design.mjs <bron> --name <naam>` measures screenshots at 375 and 1280 px and the computed
-styles (`oklch`, `rem`) into `.runner-output/ontwerp/<naam>/` (ignored by git; exit code 3 without Chromium).
+`node scripts/kit/measure-design.mjs <source> --name <name>` measures screenshots at 375 and 1280 px and the computed
+styles (`oklch`, `rem`) into `.runner-output/ontwerp/<name>/` (ignored by git; exit code 3 without Chromium).
 The translation into tokens and components is in `docs/design/<source>.md`, following
 [the template](design/_template.md). Then the reviewer in UX mode (`.claude/agents/reviewer.md`) checks the screenshots
 from `uxScreenshot(page, testInfo, naam)` (`e2e/support/ux.ts`, 375 and 1280 px, in the output folder of the test)

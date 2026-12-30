@@ -71,12 +71,12 @@ export function optional(value: unknown): Optional {
   return expect.fail(`expected a string or { absent: true }, got ${JSON.stringify(value)}`);
 }
 
-/** The app file from the spec (AC-1): a payment module with voorReview and besluit-pr. */
+/** The app file from the spec (AC-1): a payment module with beforeReview and decision-pr. */
 export const APP_PAYMENTS = {
-  paden: { 'payments/**': { schrijven: 'voorReview', besluit: 'besluit-pr' } },
+  paths: { 'payments/**': { write: 'beforeReview', decision: 'decision-pr' } },
 };
 
-/** A paden object from a merged result. */
+/** A paths object from a merged result. */
 export function pathsOf(raw: Record<string, unknown>): Record<string, unknown> {
-  return object(raw['paden']);
+  return object(raw['paths']);
 }

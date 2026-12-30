@@ -11,7 +11,7 @@ interface BackupCodesListProps {
 }
 
 // The recovery codes, shown once (ADR 0113 point 2): after enrolment (login screen) and after regenerating (/account).
-// The button comes after the list, so the focus only reaches "Ik heb ze bewaard" after the codes (spec
+// The button comes after the list, so the focus only reaches "I have saved them" after the codes (spec
 // accountbeheer-uitbreiding).
 export function BackupCodesList({ codes, onDone }: BackupCodesListProps) {
   const errorText = useErrorText();

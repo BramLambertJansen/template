@@ -1,7 +1,7 @@
 # 0076 — The slow CI jobs in parts, without skipping anything
 
 Status: accepted
-Revised: 2026-11-18 (#818): gewijzigd door [0096](0096-pnpm-store-in-de-ci-cache.md) punt 1 tot en met 3, in punt 1 vervalt "geen cache": de pnpm-store mag uit een cache, uitslagen en builds nooit
+Revised: 2026-11-18 (#818): changed by [0096](0096-pnpm-store-in-de-ci-cache.md) points 1 through 3, in point 1 "no cache" lapses: the pnpm store may come from a cache, results and builds never
 Revised: 2026-12-03: point 4 becomes `ui:check` in three parts and `test:db` in two parts (pgTAP in one part), point 6 and Gevolgen follow; owner's request, measurement and details in the [spec](../specs/ci-in-delen.md), Werking 4
 Revised: 2026-12-03: the revision above is withdrawn (owner decision): point 4 is `ui:check` in two parts and `test:db` in one again, point 6 and Gevolgen follow; measured gain nil, see the [spec](../specs/ci-in-delen.md), withdrawal note
 Revised: 2026-12-07: translated to English (ADR 0116, phase 4); no change in decision

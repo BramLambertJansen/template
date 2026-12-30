@@ -97,7 +97,7 @@ export const entered = (line, config) => inConfig(line, config.now) && !inConfig
  */
 export function suppressionViolations({ baseRef, now, renamed = new Map(), config = { baseRef: '', now: '' } }) {
   const current = readSuppressions(now);
-  const form = current.errors.map((text) => error(`vorm:${text}`, `${FILE}: ${text}`));
+  const form = current.errors.map((text) => error(`shape:${text}`, `${FILE}: ${text}`));
   // Without a base or with an invalid one it does not compare (AC-3); in CI `suppressionsFromGit` makes that red.
   if (baseRef === undefined || baseInvalid(baseRef)) return form;
   const previous = readSuppressions(baseRef).suppressions;
@@ -109,7 +109,7 @@ export function suppressionViolations({ baseRef, now, renamed = new Map(), confi
       .filter(([line, count]) => count > permitted(file, line) && !entered(line, config))
       .map(([line, count]) =>
         error(
-          `groei:${line}:${file}`,
+          `growth:${line}:${file}`,
           `${FILE}: ${file} → ${line} from ${String(permitted(file, line))} to ${String(count)}; fix the new violation instead of suppressing it. Never goes into .kit/baseline.json`,
         ),
       ),
@@ -215,9 +215,9 @@ function fromGit(root) {
 export function suppressionsFromGit(root, inCi) {
   const stand = fromGit(root);
   // Without a base red locally and in CI (spec gate-basis); an invalid file on the base only in CI (AC-3).
-  const noBase = stand.error === null ? [] : [error('geen-basis', `the ratchet on ${FILE}: ${stand.error}`)];
+  const noBase = stand.error === null ? [] : [error('no-base', `the ratchet on ${FILE}: ${stand.error}`)];
   const invalid = baseInvalid(stand.baseRef)
-    ? [error('ongeldige-basis', `${FILE} on the merge-base is invalid; the ratchet checks nothing`)]
+    ? [error('invalid-base', `${FILE} on the merge-base is invalid; the ratchet checks nothing`)]
     : [];
   return [...noBase, ...(inCi ? invalid : []), ...suppressionViolations(stand)];
 }

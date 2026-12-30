@@ -59,7 +59,7 @@ const joined = joinOracle(roles, {
 export const PERMISSION_ORACLE: Readonly<Record<string, readonly string[]>> = joined.oracle;
 export const MFA_ROLES: readonly string[] = joined.mfaRoles;
 
-// A kind from actorKinds(source): 'geenSessie', 'zonderRol', a role name, or '<role>Mfa'/'<role>ZonderMfa' for a role from
+// A kind from actorKinds(source): 'noSession', 'withoutRole', a role name, or '<role>Mfa'/'<role>WithoutMfa' for a role from
 // MFA_ROLES. A string, because the registry is broadly typed (spec suite-volgt-contract, design 7).
 export type ActorKind = string;
 
@@ -78,18 +78,18 @@ export interface KindRow {
   readonly mfa: boolean;
 }
 
-// The actor kinds in fixed order: geenSessie, zonderRol, then per role from register.names one kind, or for a role from
-// mfaRoles '<role>Mfa' and '<role>ZonderMfa'. A role name has no capital letter, so no kind name clashes with a role.
+// The actor kinds in fixed order: noSession, withoutRole, then per role from register.names one kind, or for a role from
+// mfaRoles '<role>Mfa' and '<role>WithoutMfa'. A role name has no capital letter, so no kind name clashes with a role.
 export function actorKinds(source: Source = DEFAULT_SOURCE): KindRow[] {
   const perRole = source.register.names.flatMap((role): KindRow[] =>
     source.mfaRoles.includes(role)
       ? [
           { kind: `${role}Mfa`, role, mfa: true },
-          { kind: `${role}ZonderMfa`, role, mfa: false },
+          { kind: `${role}WithoutMfa`, role, mfa: false },
         ]
       : [{ kind: role, role, mfa: false }],
   );
-  return [{ kind: 'geenSessie', role: null, mfa: false }, { kind: 'zonderRol', role: null, mfa: false }, ...perRole];
+  return [{ kind: 'noSession', role: null, mfa: false }, { kind: 'withoutRole', role: null, mfa: false }, ...perRole];
 }
 
 function kindRow(kind: ActorKind, source: Source): KindRow {
@@ -120,7 +120,7 @@ export type Outcome =
 export function expectedOutcome(kind: ActorKind, permission: string, source: Source = DEFAULT_SOURCE): Outcome {
   const roles = oracleRoles(permission, source);
   const { role, mfa } = kindRow(kind, source);
-  if (kind === 'geenSessie') return { permitted: false, status: 401, code: 'UNAUTHENTICATED' };
+  if (kind === 'noSession') return { permitted: false, status: 401, code: 'UNAUTHENTICATED' };
   if (role === null || !roles.includes(role)) return { permitted: false, status: 403, code: 'FORBIDDEN' };
   if (source.mfaRoles.includes(role) && !mfa) return { permitted: false, status: 403, code: 'MFA_REQUIRED' };
   return { permitted: true };
@@ -141,9 +141,9 @@ export interface TestCase<R> {
   readonly route: R;
 }
 
-// security/AC-4: every pair (soort, route) for which the oracle prescribes 403 FORBIDDEN; geenSessie belongs to AC-2.
+// security/AC-4: every pair (soort, route) for which the oracle prescribes 403 FORBIDDEN; noSession belongs to AC-2.
 export function ac4Cases<R extends MinimalRoute>(routes: readonly R[], source: Source = DEFAULT_SOURCE): TestCase<R>[] {
-  const kinds = actorKinds(source).filter(({ kind }) => kind !== 'geenSessie');
+  const kinds = actorKinds(source).filter(({ kind }) => kind !== 'noSession');
   return routes.flatMap((route) =>
     kinds.flatMap(({ kind }) => {
       const outcome = expectedOutcome(kind, route.contract.permission, source);
@@ -152,12 +152,12 @@ export function ac4Cases<R extends MinimalRoute>(routes: readonly R[], source: S
   );
 }
 
-// security/AC-5: per route and per admin role of the permission '<role>ZonderMfa' (403 MFA_REQUIRED) and, on a GET,
+// security/AC-5: per route and per admin role of the permission '<role>WithoutMfa' (403 MFA_REQUIRED) and, on a GET,
 // '<role>Mfa' for the MFA pass-through (mfaPassageProblem).
 export function ac5Cases<R extends MinimalRoute>(routes: readonly R[], source: Source = DEFAULT_SOURCE): TestCase<R>[] {
   return routes.flatMap((route) =>
     adminRolesWith(route.contract.permission, source).flatMap((role) => [
-      { kind: `${role}ZonderMfa`, route },
+      { kind: `${role}WithoutMfa`, route },
       ...(route.contract.method === 'GET' ? [{ kind: `${role}Mfa`, route }] : []),
     ]),
   );
@@ -428,7 +428,7 @@ export function createSecurityFixtures(
     return { email, userId, browser: await h.signIn(email) };
   }
 
-  // Role and session strength come from actorKinds(source); zonderRol has no role, '<role>Mfa' enrols TOTP.
+  // Role and session strength come from actorKinds(source); withoutRole has no role, '<role>Mfa' enrols TOTP.
   async function make(kind: ActorKind): Promise<Actor> {
     const { role, mfa } = kindRow(kind, source);
     if (role === null) return newActor(kind, await withoutRoleAccount());
@@ -440,7 +440,7 @@ export function createSecurityFixtures(
   // An actor of this kind with room under the rate limit of the category; otherwise a fresh one (spec: count budget).
   async function actor(kind: ActorKind, category: RateLimitCategory): Promise<Actor> {
     kindRow(kind, source);
-    if (kind === 'geenSessie') {
+    if (kind === 'noSession') {
       return { kind, userId: '', email: '', browser: new Browser(h.app), hits: new Map() };
     }
     const list = pools.get(kind) ?? [];
@@ -566,8 +566,8 @@ const PROBE_TABLE = 'security_probes';
 export function templateStatements(table: string): string[] {
   const template = readFileSync(new URL('../../scripts/kit/templates/migration.sql.tmpl', import.meta.url), 'utf8');
   return template
-    .replaceAll('__tabel__', table)
-    .replaceAll('__naam__', table.replaceAll('_', '-'))
+    .replaceAll('__table__', table)
+    .replaceAll('__name__', table.replaceAll('_', '-'))
     .split('\n')
     .filter((entry) => !entry.trimStart().startsWith('--'))
     .join('\n')

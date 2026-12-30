@@ -207,18 +207,18 @@ describe('deliver: checks and names', () => {
     const skill = '.claude/skills/x/SKILL.md';
     const detail = '.claude/skills/x/landing.md';
 
-    expect(report(skill)).toStrictEqual([`docs:recept-rolhek:${skill}:${command}`]);
-    expect(report(detail)).toStrictEqual([`docs:recept-rolhek:${detail}:${command}`]);
+    expect(report(skill)).toStrictEqual([`docs:recipe-role-gate:${skill}:${command}`]);
+    expect(report(detail)).toStrictEqual([`docs:recipe-role-gate:${detail}:${command}`]);
   });
 
   test('deliver/AC-20: no file of the skill is one the agent may land', () => {
     const gates: unknown = JSON.parse(read('.claude/gates.json'));
-    const open = { paden: { '**': { besluit: 'agent' } } };
+    const open = { paths: { '**': { decision: 'agent' } } };
     const files = [...TEMPLATE_FILES, ...APP_FILES];
 
     expect(files).toHaveLength(9);
-    expect(files.filter((file) => pathLevel(file, open).besluit !== 'agent')).toStrictEqual([]);
-    expect(files.filter((file) => pathLevel(file, gates).besluit === 'agent')).toStrictEqual([]);
+    expect(files.filter((file) => pathLevel(file, open).decision !== 'agent')).toStrictEqual([]);
+    expect(files.filter((file) => pathLevel(file, gates).decision === 'agent')).toStrictEqual([]);
   });
 
   test('deliver/AC-21: the skill list of the starter and the repo file name "deliver"', () => {

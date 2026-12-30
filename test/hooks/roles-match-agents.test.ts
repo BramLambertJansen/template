@@ -48,9 +48,9 @@ function subagentRoles(): string[] {
 }
 
 describe('shared-agents/AC-13: agent files, write rows and role names are one list', () => {
-  test('shared-agents/AC-13: schrijfrecht of gates.json holds the names of the agent files', () => {
+  test('shared-agents/AC-13: writeAccess of gates.json holds the names of the agent files', () => {
     expect(agentFiles()).not.toHaveLength(0);
-    expect(Object.keys(config.schrijfrecht).sort()).toStrictEqual(agentFiles());
+    expect(Object.keys(config.writeAccess).sort()).toStrictEqual(agentFiles());
   });
 
   test('shared-agents/AC-13: SUBAGENT_ROLES holds the names of the agent files', () => {
@@ -68,7 +68,7 @@ describe('shared-agents/AC-13: agent files, write rows and role names are one li
   });
 });
 
-// The paths of the old row `schrijfrecht.docs`, written out: the row itself is gone after the build.
+// The paths of the old row `writeAccess.docs`, written out: the row itself is gone after the build.
 const DOCS_PATHS = ['docs/operations/x.md', 'docs/README.md', 'docs/golden-path.md', 'README.md', 'CHANGELOG.md'];
 const UNKNOWN = 'general-purpose';
 

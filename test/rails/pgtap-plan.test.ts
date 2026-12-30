@@ -147,7 +147,7 @@ test.each([
   ['an included file', '\\ir more.sql'],
   ['a psql condition', '\\if :x\n\\endif'],
 ])('%s that may print results gives a notice instead of a violation', async (_name, body) => {
-  const { violations, notices } = await planned(rootWith('onbekend.sql', `select plan(3);\nselect ok(true);\n${body}`));
+  const { violations, notices } = await planned(rootWith('unknown.sql', `select plan(3);\nselect ok(true);\n${body}`));
   expect(violations).toEqual([]);
   expect(notices).toHaveLength(1);
 });

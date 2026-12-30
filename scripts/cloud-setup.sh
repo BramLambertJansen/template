@@ -52,7 +52,7 @@ network() {
   {
     printf '✗ %s failed (exit %s): probably no network.\n' "$step" "$status"
     printf '  → is network access of the environment set to Trusted (claude.ai/code)? Is the proxy reachable (HTTPS_PROXY=%s)?\n' "$proxy"
-    printf '  → see docs/ENVIRONMENT.md, Problemen.\n'
+    printf '  → see docs/ENVIRONMENT.md, Problems.\n'
   } >&2
   exit "$status"
 }
@@ -142,7 +142,7 @@ mise trust
 # cloud session refuses it for repos not attached to the session. Then the fallback below fills in; whatever is still
 # missing after that stops the script.
 if ! mise install; then
-  printf '! mise install incomplete: fallback for the missing tools (docs/ENVIRONMENT.md, Terugval).\n' >&2
+  printf '! mise install incomplete: fallback for the missing tools (docs/ENVIRONMENT.md, Fallback).\n' >&2
 fi
 # No silent installation attempt on every mise exec for a tool that already failed here.
 export MISE_EXEC_AUTO_INSTALL=false
@@ -151,7 +151,7 @@ for tool in node pnpm dbmate betterleaks osv-scanner; do
 done
 absent="$(mise ls --missing 2>/dev/null)"
 if [[ -n "$absent" ]]; then
-  printf '✗ tools from mise.toml are missing, also after the fallback:\n%s\n  → see docs/ENVIRONMENT.md, Terugval.\n' "$absent" >&2
+  printf '✗ tools from mise.toml are missing, also after the fallback:\n%s\n  → see docs/ENVIRONMENT.md, Fallback.\n' "$absent" >&2
   exit 1
 fi
 
@@ -218,7 +218,7 @@ if ((bashrc == 0)); then
 fi
 if ((route1 == 0)); then
   if ((env_file == 0 && bashrc == 0)); then
-    printf '✗ node on PATH is %s, expected %s: ~/.local/bin is not before the system node and CLAUDE_ENV_FILE and ~/.bashrc are not writable → see docs/ENVIRONMENT.md, Problemen\n' \
+    printf '✗ node on PATH is %s, expected %s: ~/.local/bin is not before the system node and CLAUDE_ENV_FILE and ~/.bashrc are not writable → see docs/ENVIRONMENT.md, Problems\n' \
       "$found" "${pin:-unknown}" >&2
     exit 1
   fi

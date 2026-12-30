@@ -6,7 +6,7 @@ import { parseSnapshotArgs, fetchAndWrite } from './snapshot-from-ci.mjs';
 
 if (import.meta.main)
   try {
-    fetchAndWrite(parseSnapshotArgs(process.argv.slice(2), 'pnpm pr:snapshot <nummer>'));
+    fetchAndWrite(parseSnapshotArgs(process.argv.slice(2), 'pnpm pr:snapshot <number>'));
   } catch (error) {
     console.error(`✗ pr:snapshot: ${error instanceof Error ? error.message : String(error)}`);
     process.exitCode = 1;

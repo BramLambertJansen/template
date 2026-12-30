@@ -39,25 +39,27 @@ test('the boundary page of an app says, right after the step that installs Renov
   ]);
 });
 
-test('the guide for a new app has the same as its own owner step, after the install and before the closing "klaar", and no longer says that Renovate reports as soon as it is installed', () => {
+test('the guide for a new app has the same as its own owner step, after the install and before the closing "done", and no longer says that Renovate reports as soon as it is installed', () => {
   const guide = between('docs/new-app.md', '\n### 6.3 ', /\n## Phase 7 /);
   expect(guide).not.toContain('Daarna meldt de bot updates');
+  // CHANGED (english-conversion-contract, rule 3): the guide quotes its owner steps in English; the same holds there.
+  expect(guide).not.toContain('After that the bot reports updates');
   const install = guide.indexOf('https://github.com/apps/renovate');
-  const done = guide.lastIndexOf('Typ *klaar*');
+  const done = guide.lastIndexOf('Type *done*');
   expect(install).toBeGreaterThan(-1);
   expect(done).toBeGreaterThan(install);
   const block = guide.slice(install, done);
   expectInOrder(block, [
     '> 2. ',
     '`https://developer.mend.io/github/<owner>/<slug>`',
-    'Wat de pagina ook toont',
-    '**Silent mode** uit',
-    '**Automated PRs** aan',
+    'Whatever the page shows',
+    '**Silent mode** off',
+    '**Automated PRs** on',
     '**Save**',
-    '**Actions** een run',
-    'de issue "Dependency Dashboard"',
-    'silent mode uit staat, meer niet',
-    'Geen issue: kijk of Issues aan staat in de repository, en stuur mij wat de pagina toont.',
+    'through **Actions**',
+    'the issue "Dependency Dashboard"',
+    'silent mode is off, not more',
+    'No issue: check that Issues is on in the repository, and send me what the page shows.',
   ]);
-  expect(block).toContain("De PR over zo'n release merge je niet: die meldt hem alleen.");
+  expect(block).toContain('Do not merge the PR about such a release: it only reports it.');
 });

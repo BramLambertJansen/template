@@ -1,6 +1,5 @@
-// english-conversion-names, AC-14, AC-15 and AC-22 to AC-26: the loader `.claude/hooks/loader.mjs` with the five new hook
-// names. Every case goes through the new stub and through the old one, which asks the loader for the new hook (rule 5,
-// point 2). The loader and the stubs are those of the worktree; the hooks on main of the temporary repository are small
+// english-conversion-names, AC-14, AC-15 and AC-22 to AC-26: the loader `.claude/hooks/loader.mjs` with the five hook
+// names; every case goes through the stub. The loader and the stubs are those of the worktree; the hooks on main of the temporary repository are small
 // scripts that say which of them ran, so no rule of a real hook is involved.
 import { spawnSync } from 'node:child_process';
 import {
@@ -24,17 +23,8 @@ import { expectAbsent } from '../support/absence.ts';
 import { GIT_ENV } from '../support/git-env.ts';
 
 const ROOT = path.join(import.meta.dirname, '../..');
-const HOOKS = [
-  { old: 'rolhek', next: 'role-gate', closed: true },
-  { old: 'werkstraat', next: 'workflow', closed: true },
-  { old: 'melding', next: 'notification', closed: false },
-  { old: 'meting', next: 'metrics', closed: false },
-  { old: 'statusregel', next: 'status-line', closed: false },
-] as const;
-type Hook = (typeof HOOKS)[number]['next'];
-/** Both stubs of a hook, under the names that a settings file or a running session can use. */
-const stubsOf = (hook: Hook) => [HOOKS.find(({ next }) => next === hook)?.old ?? '', hook];
-const EVERY_STUB = HOOKS.flatMap(({ old, next }) => [old, next]);
+const HOOKS = ['role-gate', 'workflow', 'notification', 'metrics', 'status-line'] as const;
+type Hook = (typeof HOOKS)[number];
 const PLANTED = /^commondir\.planted-\d+$/;
 const dirs: string[] = [];
 
@@ -66,17 +56,14 @@ const end = process.env.STUB_END ?? '0';
 if (end === 'throw') throw new Error('broken while loading');
 if (end === 'signal') process.kill(process.pid, 'SIGKILL');
 if (end !== 'silent') process.stdout.write(JSON.stringify({ hook: '${name}', version: '${version}',
-  args: process.argv.slice(2), input, anchor: process.env.RAILS_ANCHOR ?? null,
-  dutchAnchor: process.env.RAILS_ANKER ?? null }) + '\\n');
+  args: process.argv.slice(2), input, anchor: process.env.RAILS_ANCHOR ?? null }) + '\\n');
 process.exitCode = end === 'silent' ? 1 : Number(end);
 `;
 
-/** main of PR 1: the code under the new names, and behind the old names a door (here it says that it is one). */
-function putHooks(dir: string, names: 'old only' | 'both', version: string): void {
-  for (const { old, next } of HOOKS) {
-    write(dir, `rails/hooks/${old}.mjs`, hookScript(`old entry ${old}`, version));
-    if (names === 'both') write(dir, `rails/hooks/${next}.mjs`, hookScript(next, version));
-  }
+/** A main with the five hooks, or one with only a script under another name. */
+function putHooks(dir: string, names: 'absent' | 'present', version: string): void {
+  write(dir, 'rails/hooks/other.mjs', hookScript('other', version));
+  if (names === 'present') for (const hook of HOOKS) write(dir, `rails/hooks/${hook}.mjs`, hookScript(hook, version));
 }
 
 interface Repo {
@@ -86,7 +73,7 @@ interface Repo {
 }
 
 /** A checkout on a branch with the loader and every stub, its main on a bare remote and recorded as the anchor. */
-function makeRepo(names: 'old only' | 'both' = 'both'): Repo {
+function makeRepo(names: 'absent' | 'present' = 'present'): Repo {
   const root = tmp('loader-repo-');
   git(root, 'init', '-q', '-b', 'main');
   putHooks(root, names, 'v1');
@@ -99,7 +86,7 @@ function makeRepo(names: 'old only' | 'both' = 'both'): Repo {
   git(root, 'push', '-q', 'origin', 'main');
   git(root, 'switch', '-q', '-c', 'feat/x');
   mkdirSync(path.join(root, '.claude/hooks'), { recursive: true });
-  for (const name of ['loader', ...EVERY_STUB])
+  for (const name of ['loader', ...HOOKS])
     copyFileSync(path.join(ROOT, '.claude/hooks', `${name}.mjs`), path.join(root, '.claude/hooks', `${name}.mjs`));
   const repo = { root, bare, cache: path.join(root, '.claude/hooks/.cache') };
   write(root, '.claude/hooks/.cache/main', git(root, 'rev-parse', 'HEAD'));
@@ -110,7 +97,7 @@ function makeRepo(names: 'old only' | 'both' = 'both'): Repo {
 function advance(repo: Repo, version: string): string {
   const other = tmp('loader-other-');
   git(other, 'clone', '-q', repo.bare, '.');
-  putHooks(other, 'both', version);
+  putHooks(other, 'present', version);
   git(other, 'add', '-A');
   git(other, 'commit', '-q', '-m', `hooks ${version}`);
   git(other, 'push', '-q', 'origin', 'HEAD:main');
@@ -148,7 +135,7 @@ function run(repo: Repo, stub: string, call: Call = {}): Ran {
   const then = call.fake === true ? 'exit 0' : `exec ${realGit()} "$@"`;
   writeFileSync(path.join(bin, 'git'), `#!/bin/sh\necho "$@" >> "${log}"\n${then}\n`);
   chmodSync(path.join(bin, 'git'), 0o755);
-  const unset = ['CLAUDE_CODE_REMOTE', 'RAILS_ANKER', 'RAILS_ANCHOR', 'STUB_END'];
+  const unset = ['CLAUDE_CODE_REMOTE', 'RAILS_ANCHOR', 'STUB_END'];
   const inherited = Object.entries({ ...process.env, ...GIT_ENV }).filter(([name]) => !unset.includes(name));
   const result = spawnSync(
     process.execPath,
@@ -175,7 +162,6 @@ const SAID = z.object({
   args: z.array(z.string()),
   input: z.string(),
   anchor: z.string().nullable(),
-  dutchAnchor: z.string().nullable(),
 });
 const said = (ran: Ran) => SAID.parse(JSON.parse(ran.stdout));
 const NETWORK = /\b(?:ls-remote|fetch)\b/;
@@ -186,31 +172,28 @@ const noNetwork = (ran: Ran) => {
   });
 };
 
-/** The refusal line of the loader, with the new hook name in it. */
+/** The refusal line of the loader, with the hook name in it. */
 const noAnchor = (hook: Hook) =>
   `hook ${hook} (ADR 0045): no valid anchor with rails/hooks/${hook}.mjs; a new session with network records it`;
 
-describe('english-conversion-names/AC-14: an anchor without the new hook names', () => {
-  test.each(stubsOf('role-gate'))(
-    'english-conversion-names/AC-14: %s refuses the role gate, without the network and without the old entry',
-    (stub) => {
-      const repo = makeRepo('old only');
-      const before = anchor(repo);
-      advance(repo, 'v2');
+describe('english-conversion-names/AC-14: an anchor without the hook', () => {
+  test.each(['role-gate'])('english-conversion-names/AC-14: %s refuses the role gate, without the network', (stub) => {
+    const repo = makeRepo('absent');
+    const before = anchor(repo);
+    advance(repo, 'v2');
 
-      const ran = run(repo, stub);
+    const ran = run(repo, stub);
 
-      expect([ran.status, ran.stdout]).toStrictEqual([2, '']);
-      expect(ran.stderr).toBe(`${noAnchor('role-gate')}; the hook fails closed\n`);
-      noNetwork(ran);
-      expect(anchor(repo)).toBe(before);
-    },
-  );
+    expect([ran.status, ran.stdout]).toStrictEqual([2, '']);
+    expect(ran.stderr).toBe(`${noAnchor('role-gate')}; the hook fails closed\n`);
+    noNetwork(ran);
+    expect(anchor(repo)).toBe(before);
+  });
 
-  test.each(stubsOf('status-line'))(
+  test.each(['status-line'])(
     'english-conversion-names/AC-14: %s prints nothing on stdout and exits 0, without the network',
     (stub) => {
-      const repo = makeRepo('old only');
+      const repo = makeRepo('absent');
       advance(repo, 'v2');
 
       const ran = run(repo, stub);
@@ -220,29 +203,28 @@ describe('english-conversion-names/AC-14: an anchor without the new hook names',
     },
   );
 
-  test.each([...stubsOf('role-gate'), ...stubsOf('status-line')])(
-    'english-conversion-names/AC-14: with an anchor that has the new names %s runs its hook',
+  test.each(['role-gate', 'status-line'])(
+    'english-conversion-names/AC-14: with an anchor that has the hook %s runs its hook',
     (stub) => {
       const repo = makeRepo();
 
       const ran = run(repo, stub);
 
       expect(ran.status, ran.stderr).toBe(0);
-      expect(said(ran).hook).toBe(HOOKS.find(({ old, next }) => old === stub || next === stub)?.next);
+      expect(said(ran).hook).toBe(stub);
       noNetwork(ran);
     },
   );
 });
 
 const GATE_EVENTS = ['post-edit', 'stop', 'subagent-stop'];
-const workflowRows = (events: readonly string[]) =>
-  stubsOf('workflow').flatMap((stub) => events.map((event) => ({ stub, event })));
+const workflowRows = (events: readonly string[]) => events.map((event) => ({ stub: 'workflow', event }));
 
-describe('english-conversion-names/AC-15: the remote main has the new names and the anchor has not', () => {
+describe('english-conversion-names/AC-15: the remote main has the hook and the anchor has not', () => {
   test.each(workflowRows(GATE_EVENTS))(
     'english-conversion-names/AC-15: $stub $event fetches the new anchor first and then runs',
     ({ stub, event }) => {
-      const repo = makeRepo('old only');
+      const repo = makeRepo('absent');
       const fresh = advance(repo, 'v2');
 
       const ran = run(repo, stub, { args: [event] });
@@ -256,7 +238,7 @@ describe('english-conversion-names/AC-15: the remote main has the new names and 
   test.each(workflowRows(GATE_EVENTS))(
     'english-conversion-names/AC-15: $stub $event without a network is refused',
     ({ stub, event }) => {
-      const repo = makeRepo('old only');
+      const repo = makeRepo('absent');
       offline(repo);
 
       const ran = run(repo, stub, { args: [event] });
@@ -271,7 +253,7 @@ const GATES: readonly { hook: Hook; args: string[] }[] = [
   { hook: 'role-gate', args: [] },
   ...GATE_EVENTS.map((event) => ({ hook: 'workflow' as const, args: [event] })),
 ];
-const gateRows = GATES.flatMap(({ hook, args }) => stubsOf(hook).map((stub) => ({ stub, hook, args })));
+const gateRows = GATES.map(({ hook, args }) => ({ stub: hook, hook, args }));
 
 describe('english-conversion-names/AC-22: a gate that ends with another code than 0 or 2', () => {
   test.each(gateRows.flatMap((row) => ['1', '3', 'throw', 'signal'].map((end) => ({ ...row, end }))))(
@@ -296,9 +278,9 @@ describe('english-conversion-names/AC-22: a gate that ends with another code tha
   );
 
   test.each([
-    ...stubsOf('workflow').map((stub) => ({ stub, args: ['session-start'] })),
-    ...stubsOf('metrics').map((stub) => ({ stub, args: [] })),
-    ...stubsOf('notification').map((stub) => ({ stub, args: [] })),
+    { stub: 'workflow', args: ['session-start'] },
+    { stub: 'metrics', args: [] },
+    { stub: 'notification', args: [] },
   ])('english-conversion-names/AC-22: $stub $args is no gate and passes exit 1 on', ({ stub, args }) => {
     expect(run(makeRepo(), stub, { args, env: { STUB_END: '1' } }).status).toBe(1);
   });
@@ -310,13 +292,12 @@ const ON_PLANTED: readonly { hook: Hook; args: string[]; outcome: Outcome }[] = 
   { hook: 'notification', args: [], outcome: 'reports' },
   { hook: 'workflow', args: ['session-start'], outcome: 'reports' },
   { hook: 'workflow', args: ['toolchain-repair'], outcome: 'reports' },
-  { hook: 'workflow', args: ['toolchain-herstel'], outcome: 'reports' },
   { hook: 'metrics', args: [], outcome: 'is silent' },
   { hook: 'status-line', args: [], outcome: 'is silent' },
 ];
 
 describe('english-conversion-names/AC-23: a planted .git/commondir', () => {
-  test.each(ON_PLANTED.flatMap((row) => stubsOf(row.hook).map((stub) => ({ ...row, stub }))))(
+  test.each(ON_PLANTED.map((row) => ({ ...row, stub: row.hook })))(
     'english-conversion-names/AC-23: $stub $args $outcome, moves the file and makes no git call',
     ({ stub, hook, args, outcome }) => {
       const repo = makeRepo();
@@ -339,7 +320,7 @@ describe('english-conversion-names/AC-23: a planted .git/commondir', () => {
     },
   );
 
-  test.each(ON_PLANTED.flatMap((row) => stubsOf(row.hook).map((stub) => ({ ...row, stub }))))(
+  test.each(ON_PLANTED.map((row) => ({ ...row, stub: row.hook })))(
     'english-conversion-names/AC-23: without the file $stub $args goes on and calls git',
     ({ stub, args }) => {
       const ran = run(makeRepo(), stub, { args, fake: true });
@@ -350,10 +331,10 @@ describe('english-conversion-names/AC-23: a planted .git/commondir', () => {
   );
 });
 
-const TOOLCHAIN = ['toolchain-repair', 'toolchain-herstel'];
+const TOOLCHAIN = ['toolchain-repair'];
 const CLOUD = { CLAUDE_CODE_REMOTE: 'true' };
-/** One line, with the reason; whether it names the new or the old event is not fixed by the spec. */
-const NOT_STARTED = /^! toolchain-(?:repair|herstel) not started \(ADR 0045\): [^\n]+\n$/;
+/** One line, with the reason. */
+const NOT_STARTED = /^! toolchain-repair not started \(ADR 0045\): [^\n]+\n$/;
 
 describe.each(workflowRows(TOOLCHAIN))('english-conversion-names/AC-24: $stub $event', ({ stub, event }) => {
   test('english-conversion-names/AC-24: in the cloud the loader fetches the new anchor and runs its hook', () => {
@@ -412,7 +393,7 @@ function filledCache(repo: Repo): { stale: string[]; young: string } {
 }
 
 describe('english-conversion-names/AC-25: session-start', () => {
-  test.each(stubsOf('workflow'))(
+  test.each(['workflow'])(
     'english-conversion-names/AC-25: %s fetches the anchor and cleans old versions from the cache',
     (stub) => {
       const repo = makeRepo();
@@ -453,8 +434,8 @@ const SETTINGS = z.object({
   statusLine: COMMAND,
 });
 
-describe('english-conversion-names/AC-26: the settings and the two stubs of a hook', () => {
-  test('english-conversion-names/AC-26: every hook command names an existing stub, the one with the new name', () => {
+describe('english-conversion-names/AC-26: the settings and the stub of a hook', () => {
+  test('english-conversion-names/AC-26: every hook command names an existing stub', () => {
     const settings = SETTINGS.parse(JSON.parse(readFileSync(path.join(ROOT, '.claude/settings.json'), 'utf8')));
     const commands = [
       ...Object.values(settings.hooks).flatMap((groups) => groups.flatMap((group) => group.hooks)),
@@ -464,28 +445,24 @@ describe('english-conversion-names/AC-26: the settings and the two stubs of a ho
     const named = commands.map((command) => /\.claude\/hooks\/([\w-]+)\.mjs/.exec(command)?.[1] ?? command);
 
     expect(named.filter((name) => !existsSync(path.join(ROOT, '.claude/hooks', `${name}.mjs`)))).toStrictEqual([]);
-    expect([...new Set(named)].sort()).toStrictEqual(HOOKS.map(({ next }) => next).sort());
+    expect([...new Set(named)].sort()).toStrictEqual([...HOOKS].sort());
   });
 
   test.each(HOOKS)(
-    'english-conversion-names/AC-26: $old starts the same hook as $next, with the anchor under its new name only',
-    ({ old, next }) => {
+    'english-conversion-names/AC-26: %s passes its arguments and input on, with the recorded anchor over a stale one',
+    (hook) => {
       const repo = makeRepo();
-      // A session can still carry the old variable, or a stale one: the loader removes the first and writes the second.
-      const env = { RAILS_ANKER: 'a'.repeat(40), RAILS_ANCHOR: 'b'.repeat(40) };
 
-      const [byOld, byNew] = [old, next].map((stub) => run(repo, stub, { args: ['one', 'two'], env }));
+      const ran = run(repo, hook, { args: ['one', 'two'], env: { RAILS_ANCHOR: 'b'.repeat(40) } });
 
-      expect(byNew?.status, byNew?.stderr).toBe(0);
-      expect(byNew === undefined ? null : said(byNew)).toStrictEqual({
-        hook: next,
+      expect(ran.status, ran.stderr).toBe(0);
+      expect(said(ran)).toStrictEqual({
+        hook,
         version: 'v1',
         args: ['one', 'two'],
         input: 'payload',
         anchor: anchor(repo),
-        dutchAnchor: null,
       });
-      expect([byOld?.status, byOld?.stdout]).toStrictEqual([byNew?.status, byNew?.stdout]);
     },
   );
 });

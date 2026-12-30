@@ -175,18 +175,18 @@ const FROZEN_SOURCE: Source = {
 const gatesText: unknown = JSON.parse(readFileSync(path.join(import.meta.dirname, '../../.claude/gates.json'), 'utf8'));
 const IN_TEMPLATE = typeof gatesText === 'object' && gatesText !== null && 'maintenance' in gatesText;
 
-const NO_SESSION: Kind = { kind: 'geenSessie', role: null, mfa: false };
-const WITHOUT_ROLE: Kind = { kind: 'zonderRol', role: null, mfa: false };
+const NO_SESSION: Kind = { kind: 'noSession', role: null, mfa: false };
+const WITHOUT_ROLE: Kind = { kind: 'withoutRole', role: null, mfa: false };
 
 const FAKE_KINDS: Kind[] = [
   NO_SESSION,
   WITHOUT_ROLE,
   { kind: 'user', role: 'user', mfa: false },
   { kind: 'adminMfa', role: 'admin', mfa: true },
-  { kind: 'adminZonderMfa', role: 'admin', mfa: false },
+  { kind: 'adminWithoutMfa', role: 'admin', mfa: false },
   { kind: 'planner', role: 'planner', mfa: false },
   { kind: 'eigenaarMfa', role: 'eigenaar', mfa: true },
-  { kind: 'eigenaarZonderMfa', role: 'eigenaar', mfa: false },
+  { kind: 'eigenaarWithoutMfa', role: 'eigenaar', mfa: false },
 ];
 
 const REAL_KINDS: Kind[] = [
@@ -194,7 +194,7 @@ const REAL_KINDS: Kind[] = [
   WITHOUT_ROLE,
   { kind: 'user', role: 'user', mfa: false },
   { kind: 'adminMfa', role: 'admin', mfa: true },
-  { kind: 'adminZonderMfa', role: 'admin', mfa: false },
+  { kind: 'adminWithoutMfa', role: 'admin', mfa: false },
 ];
 
 const FORBIDDEN: Outcome = { permitted: false, status: 403, code: 'FORBIDDEN' };
@@ -210,7 +210,7 @@ describe('suitecontract/AC-13: actorKinds reads the kinds from the role registry
     expect(kindsOf(fakeSource())).toStrictEqual(FAKE_KINDS);
   });
 
-  test('suitecontract/AC-13: the frozen template source gives exactly geenSessie, zonderRol, user, adminMfa, adminZonderMfa', () => {
+  test('suitecontract/AC-13: the frozen template source gives exactly noSession, withoutRole, user, adminMfa, adminWithoutMfa', () => {
     expect(kindsOf(FROZEN_SOURCE)).toStrictEqual(REAL_KINDS);
   });
 
@@ -244,19 +244,19 @@ describe('suitecontract/AC-13: actorKinds reads the kinds from the role registry
     expect(kinds.map((kind) => kind.kind)).not.toContain('eigenaarMfa');
   });
 
-  test('suitecontract/AC-13: a role without the admin flag in mfaRoles still gets <role>Mfa and <role>ZonderMfa', () => {
+  test('suitecontract/AC-13: a role without the admin flag in mfaRoles still gets <role>Mfa and <role>WithoutMfa', () => {
     const kinds = kindsOf(fakeSource({ mfaRoles: ['admin', 'planner'] }));
 
     expect(kinds.filter((kind) => kind.role === 'planner')).toStrictEqual([
       { kind: 'plannerMfa', role: 'planner', mfa: true },
-      { kind: 'plannerZonderMfa', role: 'planner', mfa: false },
+      { kind: 'plannerWithoutMfa', role: 'planner', mfa: false },
     ]);
   });
 
-  test('suitecontract/AC-13: without mfaRoles every role has one kind with the role name; geenSessie and zonderRol stay in front', () => {
+  test('suitecontract/AC-13: without mfaRoles every role has one kind with the role name; noSession and withoutRole stay in front', () => {
     expect(kindsOf(fakeSource({ mfaRoles: [] })).map((kind) => kind.kind)).toStrictEqual([
-      'geenSessie',
-      'zonderRol',
+      'noSession',
+      'withoutRole',
       'user',
       'admin',
       'planner',
@@ -281,14 +281,14 @@ describe('suitecontract/AC-14: expectedOutcome follows can() with the source', (
   test.each([
     { kind: 'planner', permission: 'plan:read', expected: PERMITTED },
     { kind: 'user', permission: 'plan:read', expected: FORBIDDEN },
-    { kind: 'eigenaarZonderMfa', permission: 'eigen:beheer', expected: MFA_REQUIRED },
-    { kind: 'eigenaarZonderMfa', permission: 'plan:read', expected: FORBIDDEN },
+    { kind: 'eigenaarWithoutMfa', permission: 'eigen:beheer', expected: MFA_REQUIRED },
+    { kind: 'eigenaarWithoutMfa', permission: 'plan:read', expected: FORBIDDEN },
     { kind: 'eigenaarMfa', permission: 'eigen:beheer', expected: PERMITTED },
     { kind: 'planner', permission: 'app.use', expected: PERMITTED },
-    { kind: 'adminZonderMfa', permission: 'app.use', expected: MFA_REQUIRED },
+    { kind: 'adminWithoutMfa', permission: 'app.use', expected: MFA_REQUIRED },
     { kind: 'planner', permission: 'eigen:beheer', expected: FORBIDDEN },
-    { kind: 'zonderRol', permission: 'plan:read', expected: FORBIDDEN },
-    { kind: 'geenSessie', permission: 'plan:read', expected: UNAUTHENTICATED },
+    { kind: 'withoutRole', permission: 'plan:read', expected: FORBIDDEN },
+    { kind: 'noSession', permission: 'plan:read', expected: UNAUTHENTICATED },
   ])('suitecontract/AC-14: $kind on $permission gives $expected', ({ kind, permission, expected }) => {
     expect(outcome(kind, permission, source)).toStrictEqual(expected);
   });
@@ -328,11 +328,11 @@ describe('suitecontract/AC-14: expectedOutcome with the frozen template source e
   const USER_MAY = ['app.use', 'me:read', 'me:update', 'files:read', 'files:write'];
 
   function handTable(kind: string, permission: string): Outcome {
-    if (kind === 'geenSessie') return UNAUTHENTICATED;
-    if (kind === 'zonderRol') return FORBIDDEN;
+    if (kind === 'noSession') return UNAUTHENTICATED;
+    if (kind === 'withoutRole') return FORBIDDEN;
     if (kind === 'user') return USER_MAY.includes(permission) ? PERMITTED : FORBIDDEN;
     if (kind === 'adminMfa') return PERMITTED;
-    if (kind === 'adminZonderMfa') return MFA_REQUIRED;
+    if (kind === 'adminWithoutMfa') return MFA_REQUIRED;
     throw new Error(`unexpected kind '${kind}'`);
   }
 
@@ -361,7 +361,7 @@ describe('suitecontract/AC-14: expectedOutcome with the frozen template source e
 });
 
 // ---------------------------------------------------------------------------------------------------------------------
-// AC-15: adminRolesWith, ac4Gevallen and ac5Gevallen
+// AC-15: adminRolesWith, ac4Cases and ac5Cases
 // ---------------------------------------------------------------------------------------------------------------------
 describe('suitecontract/AC-15: adminRolesWith', () => {
   test('suitecontract/AC-15: plan:read has no admin role, app.use has admin and eigenaar', () => {
@@ -409,14 +409,14 @@ const keys = (list: readonly Pair[]): string[] =>
     return found === undefined ? kind : key(kind, found);
   });
 
-describe('suitecontract/AC-15: ac4Gevallen and ac5Gevallen with fake routes', () => {
-  test('suitecontract/AC-15: ac4Gevallen holds exactly the pairs that must give FORBIDDEN, as a sorted set', () => {
+describe('suitecontract/AC-15: ac4Cases and ac5Cases with fake routes', () => {
+  test('suitecontract/AC-15: ac4Cases holds exactly the pairs that must give FORBIDDEN, as a sorted set', () => {
     const expected = [
-      ...['zonderRol'].map((kind) => key(kind, fakeRoutes.usage)),
-      ...['zonderRol', 'user', 'adminMfa', 'adminZonderMfa', 'eigenaarMfa', 'eigenaarZonderMfa'].map((kind) =>
+      ...['withoutRole'].map((kind) => key(kind, fakeRoutes.usage)),
+      ...['withoutRole', 'user', 'adminMfa', 'adminWithoutMfa', 'eigenaarMfa', 'eigenaarWithoutMfa'].map((kind) =>
         key(kind, fakeRoutes.plan),
       ),
-      ...['zonderRol', 'user', 'adminMfa', 'adminZonderMfa', 'planner'].flatMap((kind) => [
+      ...['withoutRole', 'user', 'adminMfa', 'adminWithoutMfa', 'planner'].flatMap((kind) => [
         key(kind, fakeRoutes.eigenLezen),
         key(kind, fakeRoutes.eigenSchrijven),
       ]),
@@ -425,7 +425,7 @@ describe('suitecontract/AC-15: ac4Gevallen and ac5Gevallen with fake routes', ()
     expect(keys(testCases('ac4Cases', FAKE_ROUTES, fakeSource())).sort()).toStrictEqual(expected);
   });
 
-  test('suitecontract/AC-15: every pair of ac4Gevallen gives 403 FORBIDDEN according to expectedOutcome, and geenSessie is not in it', () => {
+  test('suitecontract/AC-15: every pair of ac4Cases gives 403 FORBIDDEN according to expectedOutcome, and noSession is not in it', () => {
     const source = fakeSource();
     const list = testCases('ac4Cases', FAKE_ROUTES, source);
 
@@ -434,23 +434,23 @@ describe('suitecontract/AC-15: ac4Gevallen and ac5Gevallen with fake routes', ()
       const fake = FAKE_ROUTES.find((candidate) => candidate === route);
       expect(fake, kind).toBeDefined();
       expect(outcome(kind, fake?.contract.permission ?? '', source), kind).toStrictEqual(FORBIDDEN);
-      expect(kind).not.toBe('geenSessie');
+      expect(kind).not.toBe('noSession');
     }
   });
 
-  test('suitecontract/AC-15: ac5Gevallen holds exactly the MFA_REQUIRED pairs and the MFA pass-through of the GET route, as a sorted set', () => {
+  test('suitecontract/AC-15: ac5Cases holds exactly the MFA_REQUIRED pairs and the MFA pass-through of the GET route, as a sorted set', () => {
     const expected = [
-      key('adminZonderMfa', fakeRoutes.usage),
-      key('eigenaarZonderMfa', fakeRoutes.usage),
-      key('eigenaarZonderMfa', fakeRoutes.eigenLezen),
-      key('eigenaarZonderMfa', fakeRoutes.eigenSchrijven),
+      key('adminWithoutMfa', fakeRoutes.usage),
+      key('eigenaarWithoutMfa', fakeRoutes.usage),
+      key('eigenaarWithoutMfa', fakeRoutes.eigenLezen),
+      key('eigenaarWithoutMfa', fakeRoutes.eigenSchrijven),
       key('eigenaarMfa', fakeRoutes.eigenLezen),
     ].sort();
 
     expect(keys(testCases('ac5Cases', FAKE_ROUTES, fakeSource())).sort()).toStrictEqual(expected);
   });
 
-  test('suitecontract/AC-15: every ZonderMfa pair of ac5Gevallen gives 403 MFA_REQUIRED and every Mfa pair is allowed (and so a GET)', () => {
+  test('suitecontract/AC-15: every WithoutMfa pair of ac5Cases gives 403 MFA_REQUIRED and every Mfa pair is allowed (and so a GET)', () => {
     const source = fakeSource();
     const list = testCases('ac5Cases', FAKE_ROUTES, source);
 
@@ -459,7 +459,7 @@ describe('suitecontract/AC-15: ac4Gevallen and ac5Gevallen with fake routes', ()
       const fake = FAKE_ROUTES.find((candidate) => candidate === route);
       expect(fake, kind).toBeDefined();
       const permission = fake?.contract.permission ?? '';
-      if (kind.endsWith('ZonderMfa')) expect(outcome(kind, permission, source), kind).toStrictEqual(MFA_REQUIRED);
+      if (kind.endsWith('WithoutMfa')) expect(outcome(kind, permission, source), kind).toStrictEqual(MFA_REQUIRED);
       else {
         expect(outcome(kind, permission, source), kind).toStrictEqual(PERMITTED);
         expect(fake?.contract.method, `${kind} only on a GET (no side effect)`).toBe('GET');
@@ -467,7 +467,7 @@ describe('suitecontract/AC-15: ac4Gevallen and ac5Gevallen with fake routes', ()
     }
   });
 
-  test('suitecontract/AC-15: without an admin role in mfaRoles ac5Gevallen has nothing and ac4Gevallen no MFA exception', () => {
+  test('suitecontract/AC-15: without an admin role in mfaRoles ac5Cases has nothing and ac4Cases no MFA exception', () => {
     const source = fakeSource({ mfaRoles: [] });
 
     expect(testCases('ac5Cases', FAKE_ROUTES, source)).toStrictEqual([]);
@@ -481,7 +481,7 @@ describe('suitecontract/AC-15: ac4Gevallen and ac5Gevallen with fake routes', ()
   });
 });
 
-describe('suitecontract/AC-15: ac4Gevallen and ac5Gevallen with the frozen template source and routes from src/api/app.ts (equal to 1113a2a5)', () => {
+describe('suitecontract/AC-15: ac4Cases and ac5Cases with the frozen template source and routes from src/api/app.ts (equal to 1113a2a5)', () => {
   const routeLabel = (route: FakeRoute): string => label(route);
   const oracleRoles = (route: FakeRoute): readonly string[] => {
     const roleList = FROZEN_SOURCE.oracle[route.contract.permission];
@@ -489,16 +489,16 @@ describe('suitecontract/AC-15: ac4Gevallen and ac5Gevallen with the frozen templ
     return roleList;
   };
 
-  // What routes.int.test.ts ran at 1113a2a5: AC-4 for user (oracle does not name user) and zonderRol (every route);
-  // AC-5 for adminZonderMfa (oracle names admin) and adminMfa on its GET routes.
+  // What routes.int.test.ts ran at 1113a2a5: AC-4 for user (oracle does not name user) and withoutRole (every route);
+  // AC-5 for adminWithoutMfa (oracle names admin) and adminMfa on its GET routes.
   function old() {
     const ac4 = realRoutes.flatMap((route) => [
       ...(oracleRoles(route).includes('user') ? [] : [`user ${routeLabel(route)}`]),
-      `zonderRol ${routeLabel(route)}`,
+      `withoutRole ${routeLabel(route)}`,
     ]);
     const adminRoutes = realRoutes.filter((route) => oracleRoles(route).includes('admin'));
     const ac5 = adminRoutes.flatMap((route) => [
-      `adminZonderMfa ${routeLabel(route)}`,
+      `adminWithoutMfa ${routeLabel(route)}`,
       ...(route.contract.method === 'GET' ? [`adminMfa ${routeLabel(route)}`] : []),
     ]);
     return { ac4: ac4.sort(), ac5: ac5.sort() };
@@ -511,21 +511,21 @@ describe('suitecontract/AC-15: ac4Gevallen and ac5Gevallen with the frozen templ
       return found === undefined ? kind : `${kind} ${routeLabel(found)}`;
     });
 
-  test('suitecontract/AC-15: for the frozen source ac4Gevallen equals (user, routes without user in the oracle) and (zonderRol, every route)', () => {
+  test('suitecontract/AC-15: for the frozen source ac4Cases equals (user, routes without user in the oracle) and (withoutRole, every route)', () => {
     expect(realRoutes.length).toBeGreaterThan(0);
     expect(asKeys(testCases('ac4Cases', realRoutes, FROZEN_SOURCE)).sort()).toStrictEqual(old().ac4);
   });
 
-  test('suitecontract/AC-15: the default source (no argument) has zonderRol on every route and never geenSessie', () => {
+  test('suitecontract/AC-15: the default source (no argument) has withoutRole on every route and never noSession', () => {
     const list = testCases('ac4Cases', realRoutes);
-    const withoutRole = list.filter(({ kind }) => kind === 'zonderRol').map(({ route }) => route);
+    const withoutRole = list.filter(({ kind }) => kind === 'withoutRole').map(({ route }) => route);
 
     expect(realRoutes.length).toBeGreaterThan(0);
     expect(realRoutes.filter((route) => !withoutRole.includes(route))).toStrictEqual([]);
-    expect(list.filter(({ kind }) => kind === 'geenSessie')).toStrictEqual([]);
+    expect(list.filter(({ kind }) => kind === 'noSession')).toStrictEqual([]);
   });
 
-  test('suitecontract/AC-15: for the frozen source ac5Gevallen equals adminZonderMfa on every admin route and adminMfa on its GET routes', () => {
+  test('suitecontract/AC-15: for the frozen source ac5Cases equals adminWithoutMfa on every admin route and adminMfa on its GET routes', () => {
     expect(old().ac5.length).toBeGreaterThan(0);
     expect(asKeys(testCases('ac5Cases', realRoutes, FROZEN_SOURCE)).sort()).toStrictEqual(old().ac5);
   });
@@ -612,14 +612,14 @@ describe('suitecontract/AC-16: routes.int.test.ts iterates over the kinds from t
   const isList = (list: readonly string[], ...names: string[]): boolean =>
     list.length === names.length && names.every((name) => list.includes(name));
 
-  test("suitecontract/AC-16: the source no longer holds the lists ['admin', 'user'] and ['user', 'zonderRol']", () => {
+  test("suitecontract/AC-16: the source no longer holds the lists ['admin', 'user'] and ['user', 'withoutRole']", () => {
     const lists = stringLists();
 
     expect(lists.filter((list) => isList(list, 'admin', 'user'))).toStrictEqual([]);
-    expect(lists.filter((list) => isList(list, 'user', 'zonderRol'))).toStrictEqual([]);
+    expect(lists.filter((list) => isList(list, 'user', 'withoutRole'))).toStrictEqual([]);
   });
 
-  test('suitecontract/AC-16: AC-4 and AC-5 iterate over ac4Gevallen and ac5Gevallen, from ./fixtures.ts', () => {
+  test('suitecontract/AC-16: AC-4 and AC-5 iterate over ac4Cases and ac5Cases, from ./fixtures.ts', () => {
     expect(imported()).toEqual(expect.arrayContaining(['ac4Cases', 'ac5Cases']));
     expect(calls('ac4Cases')).toBeGreaterThanOrEqual(1);
     expect(calls('ac5Cases')).toBeGreaterThanOrEqual(1);
@@ -647,6 +647,6 @@ describe('suitecontract/AC-16: routes.int.test.ts iterates over the kinds from t
     const text = source.getFullText();
 
     expect(text).not.toContain("toStrictEqual(['admin', 'user'])");
-    expect(text).not.toContain("(['user', 'zonderRol'] as const)");
+    expect(text).not.toContain("(['user', 'withoutRole'] as const)");
   });
 });

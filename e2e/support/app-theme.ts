@@ -29,7 +29,7 @@ const PROPS = [
 
 // standard = no style variant; the other names are a file in fixtures/app-theme/.
 export type Variant = 'standard' | 'semantic' | 'button-radius' | 'control-radius' | 'density';
-export type Mode = 'licht' | 'donker';
+export type Mode = 'light' | 'dark';
 export type Styles = Record<string, string>;
 
 export const region = (page: Page, name: string) => page.getByRole('region', { name, exact: true });
@@ -88,6 +88,6 @@ export async function openSection({ page, variant, mode }: Run, section: string)
   await openDesignSystem(page, `?vak=${section}`);
   await expect(sectionTabs(page).getByRole('tab', { selected: true })).toBeVisible();
   if (variant !== 'standard') await page.addStyleTag({ url: variantUrl(variant) });
-  if (mode === 'donker') await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  if (mode === 'dark') await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
   await neutral(page);
 }

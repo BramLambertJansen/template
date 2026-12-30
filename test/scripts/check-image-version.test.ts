@@ -50,7 +50,7 @@ for arg in "$@"; do
 done
 if [[ "$1" == run && ( "$app_env" == local || "$app_env" == test ) ]]; then echo '- APP_ENV: local and test are refused when NODE_ENV is production' >&2; exit 1; fi
 # The startup check (spec achtergrondtaken, jobs/AC-17): in the foreground with an unreachable jobs database the image stops.
-if [[ "$1" == run && " $* " != *" -d "* && "$*" == *"JOBS_DATABASE_URL=postgres://app_jobs:"*"@db.invalid"* ]]; then echo 'opstartcontrole: geen verbinding als app_jobs (Error)' >&2; exit 1; fi
+if [[ "$1" == run && " $* " != *" -d "* && "$*" == *"JOBS_DATABASE_URL=postgres://app_jobs:"*"@db.invalid"* ]]; then echo 'startup check: no connection as app_jobs (Error)' >&2; exit 1; fi
 if [[ "$1" == inspect ]]; then
   if [[ "$*" == *State.ExitCode* ]]; then echo 0; else echo PATH=/usr/bin; fi
 fi
@@ -64,7 +64,7 @@ exit 0`,
   */api/ready) printf 503 ;;
   */admin/accounts) printf "content-security-policy: default-src 'self'\\ncache-control: no-cache\\n" ;;
   */assets/*) printf 'cache-control: public, max-age=31536000, immutable\\n' ;;
-  */api/bestaat-niet) printf '{"code":"NOT_FOUND","requestId":"fixture"}' ;;
+  */api/does-not-exist) printf '{"code":"NOT_FOUND","requestId":"fixture"}' ;;
   */) printf '<script src="/assets/fixture.js"></script>' ;;
   *) echo 'unexpected curl call' >&2; exit 97 ;;
 esac`,

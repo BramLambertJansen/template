@@ -37,7 +37,7 @@ function fixture(name: string): string[] {
   return form([{ name, sql: readFileSync(path.join(FIXTURES, name), 'utf8') }]);
 }
 
-// The literal messages (AC-12): `db/migrations/<bestand>:<regel>: <wat is fout>; toegestaan: <vorm> (<R-id>)`.
+// The literal messages (AC-12): `db/migrations/<file>:<line>: <wat is fout>; allowed: <form> (<R-id>)`.
 const DOWN =
   'SQL after -- migrate:down; allowed: only comments and whitespace, because a migration has no down (R-DB-07)';
 const OFF =
@@ -197,7 +197,7 @@ async function generatedMigration(): Promise<File> {
   mkdirSync(path.join(root, 'docs/specs'), { recursive: true });
   writeFileSync(
     path.join(root, 'docs/specs/invoices.md'),
-    '---\nstatus: goedgekeurd\nnamespace: invoices\n---\n\n# invoices\n',
+    '---\nstatus: approved\nnamespace: invoices\n---\n\n# invoices\n',
   );
   const p = await plan(root, 'invoices', { roles: ['user'], now: new Date('2000-01-01T00:00:00Z') });
   const migration = p.files.find(({ filePath }) => /^db\/migrations\/\d{14}_invoices\.sql$/.test(filePath));

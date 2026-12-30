@@ -9,7 +9,7 @@ import { resolveTokens, TOKEN_FILES, type Mode } from './token-resolve.ts';
 // the dark block (which wins, higher specificity). A theme that breaks a pair fails with theme, mode and pair in the message.
 const BASE = TOKEN_FILES.map(readSrc).join('\n');
 const THEME = readSrc('web/styles/theme.css');
-const MODES: readonly Mode[] = ['licht', 'donker'];
+const MODES: readonly Mode[] = ['light', 'dark'];
 type Pair = readonly [string, string];
 
 const block = (selector: string, tokens: ReadonlyMap<string, string>) =>
@@ -17,7 +17,7 @@ const block = (selector: string, tokens: ReadonlyMap<string, string>) =>
 
 function themed(theme: ThemeBlocks, mode: Mode): Record<string, string> {
   const parts = [BASE, THEME, block(':root', theme.light)];
-  if (mode === 'donker') parts.push(block("[data-theme='dark']", theme.dark));
+  if (mode === 'dark') parts.push(block("[data-theme='dark']", theme.dark));
   return resolveTokens(parts.join('\n'), mode);
 }
 
@@ -68,7 +68,7 @@ describe('app-thema/AC-12: contrast per theme', () => {
   // No fixed theme names (an app removes or replaces the samples); the failure cases use their own theme `x`.
   test('app-thema/AC-12: the test computes every theme from the registry and knows the pairs', () => {
     expect([...themeBlocks(THEME).keys()].sort()).toStrictEqual(Object.keys(themes).sort());
-    expect(textPairs(themed({ light: new Map(), dark: new Map() }, 'licht'))).toEqual(
+    expect(textPairs(themed({ light: new Map(), dark: new Map() }, 'light'))).toEqual(
       expect.arrayContaining([
         ['--foreground', '--background'],
         ['--primary-foreground', '--primary'],
@@ -86,13 +86,13 @@ describe('app-thema/AC-12: contrast per theme', () => {
   test('app-thema/AC-12: a theme that breaks one pair fails with theme, mode and pair', () => {
     const broken = "[data-app-theme='x'][data-theme='dark'] { --background: var(--p-zinc-400); }";
     const problems = contrastProblems(broken);
-    expect(problems).toContain('theme x (donker): --foreground on --background < 4,5:1');
-    expect(problems.every((problem) => problem.startsWith('theme x (donker):'))).toBe(true);
+    expect(problems).toContain('theme x (dark): --foreground on --background < 4,5:1');
+    expect(problems.every((problem) => problem.startsWith('theme x (dark):'))).toBe(true);
   });
 
   test('app-thema/AC-12: a component pair that breaks in one mode of a theme fails only there', () => {
     // zinc-300 on the light --control-bg breaks; on the dark one it does reach 4,5:1.
     const broken = "[data-app-theme='x'] { --control-fg: var(--p-zinc-300); }";
-    expect(contrastProblems(broken)).toStrictEqual(['theme x (licht): --control-fg on --control-bg < 4,5:1']);
+    expect(contrastProblems(broken)).toStrictEqual(['theme x (light): --control-fg on --control-bg < 4,5:1']);
   });
 });

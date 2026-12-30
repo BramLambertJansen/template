@@ -546,7 +546,7 @@ describe('suitecontract/AC-8: an owner table without UPDATE privilege', { timeou
     expect(report.problems).toContain(`${TABLE}: the row of A was changed by B`);
   });
 
-  test('suitecontract/AC-8: the assumption of the trial holds: without UPDATE privilege "update <tabel> set id = id" fails as A and as B with 42501', async () => {
+  test('suitecontract/AC-8: the assumption of the trial holds: without UPDATE privilege "update <table> set id = id" fails as A and as B with 42501', async () => {
     const errors = await withProbe([NO_UPDATE_RIGHT], async (ep) => {
       const outcomes: Record<string, string | undefined> = {};
       for (const who of ['A', 'B'] as const) {

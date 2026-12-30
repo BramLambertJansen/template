@@ -2,7 +2,7 @@
 status: approved
 namespace: offline-en-print
 template: mini
-scope: functionele-ui
+scope: functional-ui
 ---
 
 # Offline notice and print styles in the AppShell

@@ -13,7 +13,7 @@ the lint fixtures work in memory and the bundle test writes no bundle to the pro
 
 In CI `gate:fast`, `check:new-resource` and `ui:check` run in shards side by side (ADR 0076, spec `ci-in-delen`).
 `pnpm gate:fast --shard checks` runs everything except `test:unit`; `--shard test-1` and `test-2` each run half of
-`test:unit` via `vitest --shard` (`scripts/kit/gate-fast.mjs`, `deel()`). `pnpm check:new-resource --shard <naam>` splits
+`test:unit` via `vitest --shard` (`scripts/kit/gate-fast.mjs`, `deel()`). `pnpm check:new-resource --shard <name>` splits
 the fast checks of the starter the same way, in its own copy of the assembled starter (`scripts/kit/check-new-resource.mjs`). `UI_SHARD=1/2` or `2/2` gives `ui:check` half of the e2e suite (`playwright.config.ts`,
 `shard`). Without a shard choice everything runs, as locally with `pnpm gate:fast`; the pre-push hook runs `pnpm gate:push`, scoped to the branch's changes plus a few by-path tests (ADR 0118, `scripts/kit/push-by-path.mjs`). `test/rails/ci-in-parts.test.ts` proves that the
 shards together cover exactly the whole, without overlap. You replay a red shard locally with the same `--shard` or `UI_SHARD`.
@@ -89,8 +89,8 @@ the directory grows large within the run or comes back often: the root directory
 exit). If Vitest is stopped hard (SIGKILL), that one `vitest-run-*` directory stays. On native Windows
 `os.tmpdir()` reads `TEMP`/`TMP` instead of `TMPDIR`; this does not work there, but that platform is outside the supported path (WSL2 is inside it).
 
-The same setup points `METING_DIR` into that directory, so a test that starts a hook does not add to the numbers of the
-session. A child process that runs in this repo without `METING_DIR` still writes into `<git common dir>/agent-meting`: the
+The same setup points `METRICS_DIR` into that directory, so a test that starts a hook does not add to the numbers of the
+session. A child process that runs in this repo without `METRICS_DIR` still writes into `<git common dir>/agent-meting`: the
 teardown then fails the run and names the file (spec `retro` AC-8, lesson #1622).
 
 ## Tests by capability: the cage
@@ -101,7 +101,7 @@ the probe once per run (`test/setup/capability.ts:24`); `capability('cage')` giv
 (`test/setup/capability.ts:44`). No variable switches skipping on: the probe measures the environment. A cage that starts but does not
 shield is no reason to skip: that test fails. A project without this setup makes `capability()` throw.
 
-- **Message locally:** exactly one line after the run, `⚠ skipped: <n> tests, because the cage cannot start here (<reden>);
+- **Message locally:** exactly one line after the run, `⚠ skipped: <n> tests, because the cage cannot start here (<reason>);
   they run in CI, where skipping is red (ADR 0088)` (`test/setup/skip-reporter.ts:44`). `gate:fast` shows lines that start with
   `⚠ ` also under a green gate (`scripts/kit/gate-fast.mjs:85`). If `test:unit` is red, the output ends
   with `Failing tests:` and one line per failing test, at most 20 (`scripts/kit/gate-fast.mjs:142`, lesson #957). With a
@@ -110,7 +110,7 @@ shield is no reason to skip: that test fails. A project without this setup makes
   shows the `⚠ ` lines (spec tests-naar-vermogen, AC-8).
 - **Red in CI** (`GITHUB_ACTIONS` or `CI` with a non-empty value other than `false` or `0`, `test/setup/capability.ts:17`):
   if the cage cannot start, the setup fails and no test runs (`test/setup/capability.ts:29`); each skipped or
-  todo test in `unit` and `web` gives `✗ skipped in CI: <bestand> > <naam>; in CI no test is skipped (ADR 0088)` and an
+  todo test in `unit` and `web` gives `✗ skipped in CI: <file> > <name>; in CI no test is skipped (ADR 0088)` and an
   exit code that is not 0 (`test/setup/skip-reporter.ts:36`). The project `int` does not count.
 - **New cage test:** put the condition visibly in the test file itself, with values only from `capability('cage')`:
   `ctx.skip(capability('cage').missing, capability('cage').message)` in the test or a `beforeEach`

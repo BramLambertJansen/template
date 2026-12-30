@@ -14,7 +14,7 @@ const config = loadConfig(readFileSync('.claude/gates.json', 'utf8'));
 const PATH = 'test/scripts/x.test.ts';
 const FILES: Record<string, string> = { [PATH]: "test('a', () => {});\ntest('b', () => {});\n" };
 
-type Committed = boolean | 'zonder-origin';
+type Committed = boolean | 'without-origin';
 
 function verdictOf(payload: unknown, committed: Committed) {
   return decide(payload, {
@@ -80,7 +80,7 @@ describe('new test file (not on origin/main): developer may edit and delete', ()
 
 const EXISTING: { name: string; committed: Committed }[] = [
   { name: 'on origin/main (true)', committed: true },
-  { name: 'without origin (fails closed)', committed: 'zonder-origin' },
+  { name: 'without origin (fails closed)', committed: 'without-origin' },
 ];
 
 describe.each(EXISTING)('existing test file $name: developer stays locked', ({ committed }) => {
@@ -96,7 +96,7 @@ describe.each(EXISTING)('existing test file $name: developer stays locked', ({ c
   });
 });
 
-// Spec rolhek-leerpunten/AC-10 (#960): with `existing` 'zonder-origin' the refusal points to `git fetch origin`.
+// Spec rolhek-leerpunten/AC-10 (#960): with `existing` 'without-origin' the refusal points to `git fetch origin`.
 describe('rolhek-leerpunten/AC-10 the refusal without origin names git fetch origin', () => {
   const FETCH_TEXT =
     '; (origin/main and the anchor unreadable, so every test file counts as existing: run git fetch origin) (spec rolhek-leerpunten/AC-10)';
@@ -119,7 +119,7 @@ describe('rolhek-leerpunten/AC-10 the refusal without origin names git fetch ori
     });
 
   test('rolhek-leerpunten/AC-10 zonder-origin: deny with "is an existing test" and the fetch text after it', () => {
-    const deny = decideNew('zonder-origin').deny.join('\n');
+    const deny = decideNew('without-origin').deny.join('\n');
     expect(deny).toContain('is an existing test');
     expect(deny).toContain(FETCH_TEXT);
   });
@@ -237,7 +237,7 @@ describe('opMain against real git', () => {
     const { root, main } = repo(false);
     expect(opMain(root, main)('test/a.test.ts')).toBe(true);
     expect(opMain(root, main)('test/b.test.ts')).toBe(false);
-    expect(opMain(root, null)('test/b.test.ts')).toBe('zonder-origin');
-    expect(opMain(root, null)('test/nieuw.test.ts')).toBe('zonder-origin');
+    expect(opMain(root, null)('test/b.test.ts')).toBe('without-origin');
+    expect(opMain(root, null)('test/nieuw.test.ts')).toBe('without-origin');
   });
 });

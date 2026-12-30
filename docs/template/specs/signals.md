@@ -61,7 +61,7 @@ for spec `guard-shrink` they gain `guard files touched` after that.
 
 - **signals/AC-1** — The package has the headings `## Spec`, `## Route` (spec `minimum-route`), `## Signals`, `## Log`, `## Stat`, `## Diff` in that order
   (this changes agents-leveren/AC-15). Under `## Signals` is first the line
-  ``Counts over <from7>..<head7>, not findings; the reviewer answers each non-zero line with `Omzeiling: geen` or `signal file:line`. "guard files touched" and "refused then retried" cover the whole branch.``
+  ``Counts over <from7>..<head7>, not findings; the reviewer answers each non-zero line with `Circumvention: none` or `signal file:line`. "guard files touched" and "refused then retried" cover the whole branch.``
   (changed by signal-answers/AC-1 and spec `guard-shrink`),
   then an empty line, then exactly these twelve lines in this order, each always present, also with count 0:
   `- lint suppressions added: <n>`, `- .kit baselines changed: <n>`, `- skip/only/todo added: <n>`,
@@ -106,7 +106,7 @@ for spec `guard-shrink` they gain `guard files touched` after that.
   branch of the package, whatever the range; detail `<rule> <role> <key>` in frictie's order (an empty key as
   `(no key)`), not re-sorted. When `storageDir` gives null, a missing directory or one with only events without a session id (retro/AC-7) the line is
   `- refused then retried: unknown (no measurement data)`; on a detached HEAD
-  `- refused then retried: unknown (detached HEAD)`. A fixture `METING_DIR` with one refusal and a passed retry on the
+  `- refused then retried: unknown (detached HEAD)`. A fixture `METRICS_DIR` with one refusal and a passed retry on the
   branch gives 1. Test: `test/scripts/signals.test.ts`
 - **signals/AC-10** — `tests after code`, over the commits of the range (definition above): `yes (code <sha7>, first test <sha7>)`
   when the first commit that changes a code file is strictly older than the first commit that changes a test file; `no`

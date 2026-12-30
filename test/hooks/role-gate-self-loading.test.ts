@@ -406,7 +406,7 @@ describe('rolhek-vooraf/AC-3: .git via a class or ?', () => {
 });
 
 // Lesson #622 (B2): in bash a collating symbol `[.x.]` may bound a range (`[a-[.z.]]`, `[[.a.]-z]`); `[=x=]` and
-// `[:naam:]` may not. So bash lets `.gi[a-[.z.]]` and `.gi[[.a.]-z]` match `.git`: a back route if the code misses
+// `[:name:]` may not. So bash lets `.gi[a-[.z.]]` and `.gi[[.a.]-z]` match `.git`: a back route if the code misses
 // them.
 describe('rolhek-vooraf/AC-3 (B2): collating symbol as range start or end', () => {
   test.each([
@@ -455,7 +455,7 @@ describe('rolhek-vooraf/AC-3 (B3): an escape in a glob class fails closed', () =
   });
 });
 
-// Owner decision 7 November 2026: a class with a named part (`[=x=]`, `[:naam:]`, `[.x.]`) fails closed. Reason:
+// Owner decision 7 November 2026: a class with a named part (`[=x=]`, `[:name:]`, `[.x.]`) fails closed. Reason:
 // bash 5.2 (Ubuntu 24.04, the CI runner) and 5.3 read such a class differently (`.gi[[=t=]]x]` matches `.git` in 5.2,
 // not in 5.3), and the code imitates neither. It reads such a class literally, as a bash class and as one arbitrary
 // character up to every later `]`, on every bash version: stricter than bash, never narrower. The 5.2 behaviour is the

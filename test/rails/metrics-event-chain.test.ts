@@ -74,7 +74,7 @@ test('owner messages after the first prompt are not permission requests or evide
   expect(log(f)).not.toContain('SECRET_OWNER_TEXT');
 });
 
-test('only PermissionRequest counts modes, with a missing mode as onbekend, also per branch', () => {
+test('only PermissionRequest counts modes, with a missing mode as unknown, also per branch', () => {
   const f = fixture();
   for (const permission_mode of ['auto', 'auto', 'default'])
     send(f, { hook_event_name: 'PermissionRequest', permission_mode, tool_name: 'Read' });
@@ -88,10 +88,10 @@ test('only PermissionRequest counts modes, with a missing mode as onbekend, also
     sessions: {
       sessie: {
         prompts: 5,
-        promptsPerMode: { auto: 2, default: 1, plan: 1, onbekend: 1 },
+        promptsPerMode: { auto: 2, default: 1, plan: 1, unknown: 1 },
         branches: {
           'feat/een': { prompts: 3, promptsPerMode: { auto: 2, default: 1 } },
-          'feat/twee': { prompts: 2, promptsPerMode: { plan: 1, onbekend: 1 } },
+          'feat/twee': { prompts: 2, promptsPerMode: { plan: 1, unknown: 1 } },
         },
       },
     },
@@ -100,7 +100,7 @@ test('only PermissionRequest counts modes, with a missing mode as onbekend, also
     auto: 2,
     default: 1,
     plan: 1,
-    onbekend: 1,
+    unknown: 1,
   });
   expect(field(out, 'sessions', 'sessie', 'branches', 'feat/een', 'promptsPerMode')).toStrictEqual({
     auto: 2,
@@ -108,12 +108,12 @@ test('only PermissionRequest counts modes, with a missing mode as onbekend, also
   });
   expect(field(out, 'sessions', 'sessie', 'branches', 'feat/twee', 'promptsPerMode')).toStrictEqual({
     plan: 1,
-    onbekend: 1,
+    unknown: 1,
   });
   const filtered = cli(f, ['--json', '--session', 'sessie', '--branch', 'feat/twee']);
   expect(filtered.status).toBe(0);
   const value: unknown = JSON.parse(filtered.stdout);
-  expect(value).toMatchObject({ sessions: { sessie: { prompts: 2, promptsPerMode: { plan: 1, onbekend: 1 } } } });
+  expect(value).toMatchObject({ sessions: { sessie: { prompts: 2, promptsPerMode: { plan: 1, unknown: 1 } } } });
 });
 
 test('a registered Read denial counts once for Pre plus Denied and keeps no secret content', () => {

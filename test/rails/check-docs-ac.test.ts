@@ -12,7 +12,7 @@ import { docsShrink } from '../../scripts/kit/check-docs.mjs';
 // check is a ratchet against the merge base with origin/main in `docsShrink`: an AC that was built on the base and no
 // longer is, is red (key `docs:ac:<spec>:<AC-n>`). A bare `AC-n`, even with the spec name or namespace in the same file
 // or on the same line, does not cover. Spec name `mijn-spec`, namespace `mijn`: different on purpose.
-// Each case: the base (origin/main) has the spec `goedgekeurd` with a test that names `mijn/AC-1`; the worktree
+// Each case: the base (origin/main) has the spec `approved` with a test that names `mijn/AC-1`; the worktree
 // replaces that test with the content of the case.
 const dirs: string[] = [];
 beforeEach(() => {
@@ -32,11 +32,11 @@ function spec(status: string, name = 'mijn-spec', namespace = 'mijn'): string {
     '',
     `# ${name}`,
     '',
-    '## Hergebruik en UX',
+    '## Reuse and UX',
     '',
     'No new UI.',
     '',
-    '## Acceptatiecriteria',
+    '## Acceptance criteria',
     '',
     `- **${namespace}/AC-1** — Given something, then this.`,
     '',
@@ -79,7 +79,7 @@ async function shrinkKeys(status: string, head: Record<string, string | null>): 
 }
 
 /** The AC loss against the merge base for an approved spec whose test has been replaced by `head`. */
-const acKeys = (head: Record<string, string | null>) => shrinkKeys('goedgekeurd', head);
+const acKeys = (head: Record<string, string | null>) => shrinkKeys('approved', head);
 
 test('an approved spec whose only test disappears: violation docs:ac:<spec>:<AC-n> (strict channel)', async () => {
   expect(await acKeys({})).toStrictEqual(['docs:ac:mijn-spec:AC-1']);
@@ -125,15 +125,15 @@ test('the AC id and the spec name in different files do not cover', async () => 
   expect(keys).toStrictEqual(['docs:ac:mijn-spec:AC-1']);
 });
 
-// Only a `goedgekeurde` spec has a state; `voorstel` and `vervallen` are not checked, not even on a loss.
-test.each(['voorstel', 'vervallen'])('a spec with status %s is not checked, not even on a loss', async (status) => {
+// Only a `goedgekeurde` spec has a state; `proposed` and `withdrawn` are not checked, not even on a loss.
+test.each(['proposed', 'withdrawn'])('a spec with status %s is not checked, not even on a loss', async (status) => {
   expect(await shrinkKeys(status, {})).toStrictEqual([]);
 });
 
 test('an AC that was not built on the base and still is not, is no loss', async () => {
   const root = mkdtempSync(path.join(tmpdir(), 'check-docs-ac-'));
   dirs.push(root);
-  write(root, { 'package.json': JSON.stringify({ scripts: {} }), [SPEC]: spec('goedgekeurd') });
+  write(root, { 'package.json': JSON.stringify({ scripts: {} }), [SPEC]: spec('approved') });
   git(root, 'init', '-q');
   git(root, 'add', '-A');
   git(root, 'commit', '-qm', 'base');
@@ -159,7 +159,7 @@ test('a file outside the test paths does not cover', async () => {
 test('a cross-reference to an AC of another spec in the spec itself is no AC of its own', () => {
   const root = mkdtempSync(path.join(tmpdir(), 'check-docs-ac-'));
   dirs.push(root);
-  const text = spec('goedgekeurd').replace(
+  const text = spec('approved').replace(
     'Given something, then this.',
     'Given something, then this; see also accounts/AC-42.',
   );
@@ -170,5 +170,5 @@ test('a cross-reference to an AC of another spec in the spec itself is no AC of 
   const coverage = acCoverage(worktreeTree(root)).get(SPEC);
 
   expect(coverage?.living).toStrictEqual(['AC-1']);
-  expect(coverage?.stand).toBe('gebouwd');
+  expect(coverage?.stand).toBe('built');
 });

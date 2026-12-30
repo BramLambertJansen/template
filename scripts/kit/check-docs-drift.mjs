@@ -3,7 +3,7 @@
 // every change touches behaviour, API or conventions; the reviewer judges that. An unreadable base is also only a
 // warning.
 //
-// Only in the template (`onderhoud` in .claude/gates.json, spec template-release AC-10): when a path outside docs/ and
+// Only in the template (`maintenance` in .claude/gates.json, spec template-release AC-10): when a path outside docs/ and
 // test/ that is no test file and not generated changes, without a changelog fragment in docs/template-changelog.d/, a
 // second warning follows. That one never blocks either; a missing or invalid gates.json counts as an app.
 import { execFileSync } from 'node:child_process';

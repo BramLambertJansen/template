@@ -23,7 +23,7 @@ const schema = z
     email: z.email('Enter a valid email address.'),
   })
   .strict();
-const initial = { name: 'Anna de Vries', email: 'anna@example.test' };
+const initial = { name: 'Anna Vaughan', email: 'anna@example.test' };
 const summary = {
   title: 'Check your input',
   fields: [

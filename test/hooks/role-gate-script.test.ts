@@ -3,14 +3,13 @@ import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } f
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { expect, test } from 'vitest';
-import { loadConfig } from '../../rails/hooks/lib/role-gate.mjs';
 
 // The real hook script (rails/hooks/role-gate.mjs) with real stdin payloads: exit code and output as Claude Code reads
 // them.
 // Exit 2 blocks; an internal error is exit 2 too (fails closed, framework §8).
 const root = process.cwd();
 // The test does not depend on the real origin: in the template repo maintenance mode is on (ADR 0045 point 8) and a
-// voorReview path gives no ask. This way the script sees the origin of an app, where the mode is off.
+// beforeReview path gives no ask. This way the script sees the origin of an app, where the mode is off.
 const APP_ORIGIN = {
   GIT_CONFIG_COUNT: '1',
   GIT_CONFIG_KEY_0: 'remote.origin.url',
@@ -42,7 +41,7 @@ test('forbidden: exit 2 with the reason on stderr', () => {
   ]);
 });
 
-test('protected path in voorReview for the main session: permissionDecision ask', () => {
+test('protected path in beforeReview for the main session: permissionDecision ask', () => {
   const result = run(bash('echo x > scripts/x.ts'));
   const output: unknown = JSON.parse(result.stdout);
 
@@ -50,15 +49,15 @@ test('protected path in voorReview for the main session: permissionDecision ask'
   expect(output).toMatchObject({ hookSpecificOutput: { hookEventName: 'PreToolUse', permissionDecision: 'ask' } });
 });
 
-test('protected path in voorReview in the template repo (maintenance mode): only a notice, no ask', () => {
+test('protected path in beforeReview in the template repo (maintenance mode): only a notice, no ask', () => {
   const dir = mkdtempSync(path.join(tmpdir(), 'role-gate-maintenance-'));
   try {
     mkdirSync(path.join(dir, '.claude'));
     writeFileSync(
       path.join(dir, '.claude/gates.json'),
       JSON.stringify({
-        ...loadConfig(readFileSync('.claude/gates.json', 'utf8')),
-        onderhoud: { repository: 'BramLambertJansen/template' },
+        ...Object(JSON.parse(readFileSync('.claude/gates.json', 'utf8'))),
+        maintenance: { repository: 'BramLambertJansen/template' },
       }),
     );
     for (const args of [
@@ -103,7 +102,7 @@ test('ordinary command: passes, without output', () => {
 
 // ADR 0047 (consequences): paths count from the git root of the session (a worktree), not from CLAUDE_PROJECT_DIR. From
 // CLAUDE_PROJECT_DIR, src/core/ of the worktree lay outside the repo (or under .claude/**) and the verdict was wrong.
-test('in another worktree: scripts/ of that worktree is a gate in voorReview (ask)', () => {
+test('in another worktree: scripts/ of that worktree is a gate in beforeReview (ask)', () => {
   const worktree = mkdtempSync(path.join(tmpdir(), 'role-gate-worktree-'));
   spawnSync('git', ['init', '-q'], { cwd: worktree });
   cpSync('.claude/gates.json', path.join(worktree, '.claude/gates.json'));
@@ -186,8 +185,8 @@ test.each([
   expect(result.status).toBe(2);
 });
 
-test('MCP tool in a worktree without the mcpLezen key: never passes silently', () => {
-  const dir = inTempRepo(readFileSync('.claude/gates.json', 'utf8').replace(/"mcpLezen"\s*:\s*\[[^\]]*\]\s*,?/, ''));
+test('MCP tool in a worktree without the mcpReadOnly key: never passes silently', () => {
+  const dir = inTempRepo(readFileSync('.claude/gates.json', 'utf8').replace(/"mcpReadOnly"\s*:\s*\[[^\]]*\]\s*,?/, ''));
   const sub = run(mcpCall('mcp__claude_ai_Supabase__execute_sql', { cwd: dir, agent_type: 'developer' }));
   const main = run(mcpCall('mcp__claude_ai_Supabase__execute_sql', { cwd: dir }));
 

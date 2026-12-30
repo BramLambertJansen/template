@@ -93,12 +93,12 @@ app_env=(
 # Startup check (ADR 0049 point 3, spec achtergrondtaken AC-17): if the image cannot connect as app_jobs, the
 # server does not start and the process stops with an error. In the foreground, bounded so that an image that starts
 # anyway does not hang.
-if startup_out="$(timeout --kill-after=10s 60 docker run --rm --name "${name}-zonder-jobs" "${app_env[@]}" \
+if startup_out="$(timeout --kill-after=10s 60 docker run --rm --name "${name}-without-jobs" "${app_env[@]}" \
   -e JOBS_DATABASE_URL="postgres://app_jobs:${jobspass}@db.invalid:5432/app" "$image" 2>&1)"; then
   fail "the image starts without a working jobs connection (startup check missing)"
 fi
 # Stopped for the right reason: the message of the startup check, without the address of the database (R-SEC-02).
-grep -q 'opstartcontrole: geen verbinding als app_jobs\|startup check: no connection as app_jobs' <<<"$startup_out" \
+grep -q 'startup check: no connection as app_jobs' <<<"$startup_out" \
   || fail "the image stopped without a jobs connection, but not with the message of the startup check"
 ! grep -q 'db.invalid' <<<"$startup_out" || fail "the stop message of the startup check names the address of the database"
 echo "✓ without a jobs connection the image stops at startup"
@@ -176,7 +176,7 @@ asset="$(grep -o '/assets/[^"]*\.js' <<<"$index" | head -n 1 || true)"
 asset_headers="$(curl -fsS -D - -o /dev/null "$base$asset")" || fail "GET $asset fails"
 grep -qi 'immutable' <<<"$asset_headers" || fail "$asset without immutable cache"
 echo "✓ asset $asset with immutable cache"
-body="$(curl -s "$base/api/bestaat-niet")" || fail "GET /api/bestaat-niet fails"
+body="$(curl -s "$base/api/does-not-exist")" || fail "GET /api/does-not-exist fails"
 grep -q '"code":"NOT_FOUND"' <<<"$body" || fail "unknown API route does not give NOT_FOUND: $body"
 echo "✓ API error as { code, requestId }"
 [[ "$(docker inspect -f '{{.Config.Env}}' "$image")" != *AUTH_SECRET* ]] || fail "AUTH_SECRET in the image"

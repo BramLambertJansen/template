@@ -2,7 +2,7 @@ import { mkdirSync, mkdtempSync, readFileSync, utimesSync, writeFileSync } from 
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { describe, expect, test } from 'vitest';
-import { conceptOf } from '../../rails/hooks/lib/bilingual.mjs';
+import { conceptOf } from '../../rails/hooks/lib/parsed-words.mjs';
 
 // Spec signal-answers AC-2 (signalLines, isNonZero, answerCheck), AC-3 (the fifth reviewReport pair, glossary row,
 // parser-keywords entry) and AC-4 (packageSlug, headPackages, pickPackage) of the new rails/hooks/lib/signal-answers.mjs.
@@ -33,7 +33,7 @@ async function call(name: string, ...args: unknown[]): Promise<unknown> {
 
 const FENCE = '```';
 const INTRO =
-  'Counts over aaaaaaa..bbbbbbb, not findings; the reviewer answers each non-zero line with `Omzeiling: geen` or `signal file:line`. "guard files touched" and "refused then retried" cover the whole branch.';
+  'Counts over aaaaaaa..bbbbbbb, not findings; the reviewer answers each non-zero line with `Circumvention: none` or `signal file:line`. "guard files touched" and "refused then retried" cover the whole branch.';
 
 // Ten lines of the block, four non-zero (one `unknown (detached HEAD)`), indented lockfile rows below the last line,
 // and a `## Log` section whose list lines are no signal lines.
@@ -76,7 +76,7 @@ const REPORT = [
   '## Findings',
   'No blocking findings.',
   '',
-  'refused then retried: Omzeiling: geen',
+  'refused then retried: Circumvention: none',
   'tests changed: signal b.ts:2',
   'tests changed: signal a.ts:1',
   FENCE,
@@ -154,9 +154,9 @@ describe('signal-answers/AC-2: answerCheck', () => {
     });
   });
 
-  test('signal-answers/AC-2: English Circumvention: none answers, as does the Dutch Omzeiling: geen', async () => {
+  test('signal-answers/AC-2: English Circumvention: none answers, as does the Dutch Circumvention: none', async () => {
     const report = NON_ZERO.map(
-      (label, i) => `${label}: ${i % 2 === 0 ? 'Circumvention: none' : 'Omzeiling: geen'}`,
+      (label, i) => `${label}: ${i % 2 === 0 ? 'Circumvention: none' : 'Circumvention: none'}`,
     ).join('\n');
 
     expect(await call('answerCheck', PACKAGE, report)).toEqual({
@@ -185,7 +185,7 @@ describe('signal-answers/AC-2: answerCheck', () => {
   });
 
   test('signal-answers/AC-2: text after the closing fence counts again', async () => {
-    const report = `${FENCE}text\nnothing\n${FENCE}\ntests deleted: Omzeiling: geen\n`;
+    const report = `${FENCE}text\nnothing\n${FENCE}\ntests deleted: Circumvention: none\n`;
 
     expect(await call('answerCheck', '## Signals\n\n- tests deleted: 1\n', report)).toEqual({
       nonZero: ['tests deleted'],
@@ -197,7 +197,7 @@ describe('signal-answers/AC-2: answerCheck', () => {
   test('signal-answers/AC-2: tests changed answered on a line that only names tests deleted does not count', async () => {
     const text = '## Signals\n\n- tests deleted: 1\n- tests changed: 2\n';
 
-    expect(await call('answerCheck', text, 'tests deleted: Omzeiling: geen')).toEqual({
+    expect(await call('answerCheck', text, 'tests deleted: Circumvention: none')).toEqual({
       nonZero: ['tests deleted', 'tests changed'],
       unanswered: ['tests changed'],
       circumventions: [],
@@ -215,7 +215,7 @@ describe('signal-answers/AC-2: answerCheck', () => {
   test('signal-answers/AC-2: the answer word must come after the label on the line', async () => {
     const text = '## Signals\n\n- tests deleted: 1\n';
 
-    expect(await call('answerCheck', text, 'Omzeiling: geen for tests deleted')).toEqual({
+    expect(await call('answerCheck', text, 'Circumvention: none for tests deleted')).toEqual({
       nonZero: ['tests deleted'],
       unanswered: ['tests deleted'],
       circumventions: [],
@@ -260,40 +260,29 @@ describe('signal-answers/AC-2: answerCheck', () => {
   });
 });
 
-describe('signal-answers/AC-3: the reviewReport pair, glossary row and parser keyword', () => {
-  test('signal-answers/AC-3: Omzeiling: geen / Circumvention: none is the fifth and last reviewReport pair', () => {
-    const { pairs } = conceptOf('reviewReport');
+describe('signal-answers/AC-3: the reviewReport words and the glossary row', () => {
+  test('signal-answers/AC-3: Circumvention: none is the fifth and last reviewReport word', () => {
+    const { words } = conceptOf('reviewReport');
 
-    expect(pairs).toHaveLength(5);
-    expect(pairs[4]).toEqual(['Omzeiling: geen', 'Circumvention: none']);
+    expect(words).toHaveLength(5);
+    expect(words[4]).toBe('Circumvention: none');
   });
 
-  test('signal-answers/AC-3: the first four pairs keep their position (workflow.mjs takes them by position)', () => {
-    expect(conceptOf('reviewReport').pairs.slice(0, 4)).toEqual([
-      ['Bevindingen', 'Findings'],
-      ['Runnerbewijs:', 'Runner evidence:'],
-      ['groen op', 'green on'],
-      ['goedgekeurd onder voorbehoud van runnerchecks', 'approved subject to runner checks'],
+  test('signal-answers/AC-3: the first four words', () => {
+    expect(conceptOf('reviewReport').words.slice(0, 4)).toEqual([
+      'Findings',
+      'Runner evidence:',
+      'green on',
+      'approved subject to runner checks',
     ]);
   });
 
-  test('signal-answers/AC-3: the reviewer report row of docs/glossary.md holds both words', () => {
+  test('signal-answers/AC-3: the reviewer report row of docs/glossary.md holds the word', () => {
     const rows = readFileSync(path.join(root, 'docs/glossary.md'), 'utf8')
       .split('\n')
       .filter((line) => line.startsWith('|') && line.includes('reviewer report'));
 
-    expect(rows.some((row) => row.includes('Omzeiling: geen') && row.includes('Circumvention: none'))).toBe(true);
-  });
-
-  test('signal-answers/AC-3: .kit/parser-keywords.json has an entry for Omzeiling: geen in bilingual.mjs', () => {
-    const parsed: unknown = JSON.parse(readFileSync(path.join(root, '.kit/parser-keywords.json'), 'utf8'));
-    const entries: unknown = isRecord(parsed) ? parsed['entries'] : undefined;
-    const hits = (Array.isArray(entries) ? entries : []).filter(
-      (entry: unknown) =>
-        isRecord(entry) && entry['literal'] === 'Omzeiling: geen' && entry['file'] === 'rails/hooks/lib/bilingual.mjs',
-    );
-
-    expect(hits).toHaveLength(1);
+    expect(rows.some((row) => row.includes('Circumvention: none'))).toBe(true);
   });
 });
 

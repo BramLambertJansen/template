@@ -66,12 +66,12 @@ const TRUSTED = [
   'starter/github/ruleset.json',
 ];
 
-test('check-kit-shared/AC-46: kit-merged.mjs is besluit-pr by its own entry, owned, and ships as a kit file', () => {
+test('check-kit-shared/AC-46: kit-merged.mjs is decision-pr by its own entry, owned, and ships as a kit file', () => {
   const file = 'scripts/kit/kit-merged.mjs';
   const gates: unknown = JSON.parse(readFileSync('.claude/gates.json', 'utf8'));
   const level = pathLevel(file, gates);
-  expect(level.besluit).toBe('besluit-pr');
-  expect(level.sources.besluit).toContain(file);
+  expect(level.decision).toBe('decision-pr');
+  expect(level.sources.decision).toContain(file);
   const owners = readFileSync('.github/CODEOWNERS', 'utf8').split('\n');
   expect(owners.filter((line) => !line.startsWith('#')).map((line) => line.split(/\s+/)[0])).toContain(`/${file}`);
   // Only the template assembles the starter (starter-release/AC-25).
@@ -81,14 +81,17 @@ test('check-kit-shared/AC-46: kit-merged.mjs is besluit-pr by its own entry, own
   expect(classes.get(file)).toBe('kit');
 });
 
-test.each(TRUSTED)('check-kit/AC-37: %s has the level besluit-pr by its own entry, and CODEOWNERS names it', (file) => {
-  const gates: unknown = JSON.parse(readFileSync('.claude/gates.json', 'utf8'));
-  const level = pathLevel(file, gates);
-  expect(level.besluit).toBe('besluit-pr');
-  expect(level.sources.besluit).toContain(file);
-  const owned = readFileSync('.github/CODEOWNERS', 'utf8')
-    .split('\n')
-    .filter((line) => !line.startsWith('#'))
-    .map((line) => line.split(/\s+/)[0]);
-  expect(owned).toContain(`/${file}`);
-});
+test.each(TRUSTED)(
+  'check-kit/AC-37: %s has the level decision-pr by its own entry, and CODEOWNERS names it',
+  (file) => {
+    const gates: unknown = JSON.parse(readFileSync('.claude/gates.json', 'utf8'));
+    const level = pathLevel(file, gates);
+    expect(level.decision).toBe('decision-pr');
+    expect(level.sources.decision).toContain(file);
+    const owned = readFileSync('.github/CODEOWNERS', 'utf8')
+      .split('\n')
+      .filter((line) => !line.startsWith('#'))
+      .map((line) => line.split(/\s+/)[0]);
+    expect(owned).toContain(`/${file}`);
+  },
+);

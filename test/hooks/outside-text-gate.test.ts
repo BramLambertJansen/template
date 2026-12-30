@@ -32,14 +32,14 @@ function gate(command: string, { agent = '', cloud = false } = {}) {
 
 const R1 = `gh api "search/issues?q=repo:{owner}/{repo}+is:issue+<zoekwoord>" --jq '.items[] | {number, title, state, user: .user.login}'`;
 // CHANGED (english-conversion-names, rule 5 point 7): R2, R6 and R9 search for lessons under both labels.
-const R2 = `gh api "search/issues?q=repo:<template.repository>+is:issue+is:open+label:lesson,leerpunt+<term>" --jq '[.items[] | {number, title, user: .user.login}]'`;
+const R2 = `gh api "search/issues?q=repo:<template.repository>+is:issue+is:open+label:lesson+<term>" --jq '[.items[] | {number, title, user: .user.login}]'`;
 const R3 = `gh api "repos/<template.repository>/issues/<n>" --jq '{state, title, user: .user.login, labels: [.labels[].name], pr: (.pull_request != null)}'`;
 const R4 = `gh api "repos/<template.repository>/issues/<n>" --jq '{user: .user.login, title, body}'`;
 const R5 = `gh api "search/issues?q=repo:{owner}/{repo}+<zoekwoord>+is:issue" --jq '.items[] | {number, title, state, user: .user.login}'`;
-const R6 = `gh api "search/issues?q=repo:<template.repository>+<term>+is:issue+is:open+label:lesson,leerpunt" --jq '[.items[] | {number, title, user: .user.login}]'`;
+const R6 = `gh api "search/issues?q=repo:<template.repository>+<term>+is:issue+is:open+label:lesson" --jq '[.items[] | {number, title, user: .user.login}]'`;
 const R7 = `gh api "search/issues?q=repo:{owner}/{repo}+Sharpened+in:body+is:pr+is:merged&per_page=100" --jq '.items[] | {n: .number, user: .user.login, sharpened: (.body | tostring | split("Sharpened: ") | .[1:][] | .[0:400])}'`;
 const R8 = `gh api "search/issues?q=repo:{owner}/{repo}+Retro+in:body+is:pr+is:merged+closed:>=<date>&per_page=100" --jq '.total_count, (.items[] | {n: .number, user: .user.login, retro: (.body | tostring | split(" Retro") | .[1:] | join(" Retro") | split(" Checklist") | first)})'`;
-const R9 = `gh api "search/issues?q=repo:{owner}/{repo}+<term>+is:issue+is:closed+label:lesson,leerpunt&per_page=50" --jq '[.items[] | {number, title, state_reason, user: .user.login}]'`;
+const R9 = `gh api "search/issues?q=repo:{owner}/{repo}+<term>+is:issue+is:closed+label:lesson&per_page=50" --jq '[.items[] | {number, title, state_reason, user: .user.login}]'`;
 const R11 = `gh api "search/issues?q=repo:{owner}/{repo}+is:issue+is:open+<word>" --jq '.items[] | {number, title, user: .user.login}'`;
 
 const filled = (command: string): string =>

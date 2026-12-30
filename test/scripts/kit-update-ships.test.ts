@@ -90,12 +90,12 @@ describe('the command in the real assembly', () => {
 
 const COMMAND = ['kit-update', 'kit-release', 'kit-plan-show'].map((name) => `scripts/kit/${name}.mjs`);
 
-test.each(COMMAND)('kit-update/AC-73 %s is besluit-pr by its own entry, and CODEOWNERS names it', (file) => {
+test.each(COMMAND)('kit-update/AC-73 %s is decision-pr by its own entry, and CODEOWNERS names it', (file) => {
   if (!inTemplate(ROOT)) return;
   const gates: unknown = JSON.parse(read('.claude/gates.json'));
   const level = pathLevel(file, gates);
-  expect(level.besluit).toBe('besluit-pr');
-  expect(level.sources.besluit).toContain(file);
+  expect(level.decision).toBe('decision-pr');
+  expect(level.sources.decision).toContain(file);
   const owned = read('.github/CODEOWNERS')
     .split('\n')
     .filter((line) => !line.startsWith('#'))
@@ -160,13 +160,13 @@ test.each(APPLY_MODULES)('kit-update-apply/AC-31 %s ships as a file of the kit, 
 });
 
 test.each(APPLY_MODULES)(
-  'kit-update-apply/AC-31 %s is besluit-pr by its own entry, and CODEOWNERS names it',
+  'kit-update-apply/AC-31 %s is decision-pr by its own entry, and CODEOWNERS names it',
   (file) => {
     if (!inTemplate(ROOT)) return;
     const gates: unknown = JSON.parse(read('.claude/gates.json'));
     const level = pathLevel(file, gates);
-    expect(level.besluit).toBe('besluit-pr');
-    expect(level.sources.besluit).toContain(file);
+    expect(level.decision).toBe('decision-pr');
+    expect(level.sources.decision).toContain(file);
     const owned = read('.github/CODEOWNERS')
       .split('\n')
       .filter((line) => !line.startsWith('#'))
@@ -245,7 +245,7 @@ test('kit-update-text/AC-12 kit-pr-text.mjs ships as a file of the kit, with kit
   expect(documents.filter((one) => !files.has(one))).toEqual([]);
 });
 
-test('kit-update-text/AC-12 kit-pr-text.mjs is besluit-pr by its own entry, and CODEOWNERS names it', () => {
+test('kit-update-text/AC-12 kit-pr-text.mjs is decision-pr by its own entry, and CODEOWNERS names it', () => {
   if (!inTemplate(ROOT)) return;
   const gates: unknown = JSON.parse(read('.claude/gates.json'));
   const level = pathLevel(TEXT_MODULE, gates);
@@ -254,8 +254,8 @@ test('kit-update-text/AC-12 kit-pr-text.mjs is besluit-pr by its own entry, and 
     .filter((line) => !line.startsWith('#'))
     .map((line) => line.split(/\s+/)[0]);
 
-  expect(level.besluit).toBe('besluit-pr');
-  expect(level.sources.besluit).toContain(TEXT_MODULE);
+  expect(level.decision).toBe('decision-pr');
+  expect(level.sources.decision).toContain(TEXT_MODULE);
   expect(owned).toContain(`/${TEXT_MODULE}`);
 });
 

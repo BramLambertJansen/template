@@ -53,8 +53,8 @@ function verdict(command: string, options: Options = {}) {
 }
 
 const SUBAGENTS = ['developer', 'tester', 'architect', 'reviewer'];
-const ROLES = ['hoofdsessie', ...SUBAGENTS];
-const asRole = (role: string): Options => (role === 'hoofdsessie' ? {} : { agent: role });
+const ROLES = ['main-session', ...SUBAGENTS];
+const asRole = (role: string): Options => (role === 'main-session' ? {} : { agent: role });
 const refusesWith = (command: string, reason: string, role: string) =>
   verdictOf(command, asRole(role)).deny.join('; ').includes(reason);
 

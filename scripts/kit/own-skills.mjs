@@ -3,7 +3,7 @@
 import { Buffer } from 'node:buffer';
 import { createHash } from 'node:crypto';
 import { TextDecoder } from 'node:util';
-import { dutchGates, maintenanceOf } from '../../rails/hooks/lib/path-table.mjs';
+import { gatesFrom, maintenanceOf } from '../../rails/hooks/lib/path-table.mjs';
 import { HIDDEN, visibleLines } from './route.mjs';
 import { FRAGMENT_MAP, FRAGMENT_NAME } from './template-release.mjs';
 import { fieldOf } from './field.mjs';
@@ -69,8 +69,8 @@ const TRIALS =
  */
 export function ownSkillList(gates, repo) {
   try {
-    const table = dutchGates(gates);
-    const home = maintenanceOf(fieldOf(table, 'onderhoud'))?.repository;
+    const table = gatesFrom(gates);
+    const home = maintenanceOf(fieldOf(table, 'maintenance'))?.repository;
     const listed = fieldOf(table, 'ownSkills');
     if (home?.toLowerCase() !== repo.toLowerCase() || !Array.isArray(listed)) return new Set();
     const paths = listed.filter((entry) => typeof entry === 'string' && SKILL_PATH.test(entry));

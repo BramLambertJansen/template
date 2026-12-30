@@ -7,7 +7,7 @@ import { unsafeCast } from '../../src/core/shared/unsafe-cast.ts';
 
 // template-release/AC-10 (docs/template/specs/template-release.md): `check:docs-drift` warns in the template, not in an
 // app, when a PR changes a path outside docs/ and test/ (not a test file, not generated) without a file under
-// docs/template-changelog.d/. Never a block. The option is `driftWarning(paden, { template })`, by default app
+// docs/template-changelog.d/. Never a block. The option is `driftWarning(paths, { template })`, by default app
 // behavior. The module is loaded typed: the second parameter does not exist yet, so a call with it is not a type error
 // but a failed assertion.
 interface DriftModule {
@@ -125,7 +125,7 @@ function repo(setup: { gates?: string; update: Record<string, string>; withoutBa
 const PACKAGE = { 'package.json': '{ "scripts": {} }\n' };
 const NOTES = { 'src/api/routes/notes.ts': '// changed\n' };
 
-describe('template-release/AC-10: driftOfRepo recognizes the template by onderhoud in .claude/gates.json', () => {
+describe('template-release/AC-10: driftOfRepo recognizes the template by maintenance in .claude/gates.json', () => {
   test('template-release/AC-10: with maintenance.repository a change outside docs/ and test/ gives the fragment warning', () => {
     expect(drift.driftOfRepo(repo({ gates: GATES_TEMPLATE, update: PACKAGE }))).toBe(FRAGMENT);
   });
@@ -136,7 +136,7 @@ describe('template-release/AC-10: driftOfRepo recognizes the template by onderho
     expect(drift.driftOfRepo(root)).toBeNull();
   });
 
-  test('template-release/AC-10: the same change in a repo without onderhoud (an app) is silent', () => {
+  test('template-release/AC-10: the same change in a repo without maintenance (an app) is silent', () => {
     expect(drift.driftOfRepo(repo({ gates: GATES_APP, update: PACKAGE }))).toBeNull();
   });
 

@@ -17,7 +17,7 @@ D28 and the tickets use, was `frictie.mjs`.
 ## Roles and who sees what
 
 n/a — a local kit script for the main session and the owner; no app users. It reads only the metrics files under
-`<git common dir>/agent-meting` (or `METING_DIR`) and writes nothing; no network, no `gh`.
+`<git common dir>/agent-meting` (or `METRICS_DIR`) and writes nothing; no network, no `gh`.
 
 ## Routes and error codes
 
@@ -84,14 +84,14 @@ before or after its `Refusal` lines.
 
   An empty key prints as `(no key)`. A test with many rules, candidates and stop rows proves the 15-line limit and the
   `… <n> more` lines; without refusals the output is the single header line.
-- **frictie/AC-4** — The command reads only the local metrics directory: `storageDir(cwd, env)` (so `METING_DIR` works;
+- **frictie/AC-4** — The command reads only the local metrics directory: `storageDir(cwd, env)` (so `METRICS_DIR` works;
   null gives the zero header and exit 0); `--branch <name>` picks the branch, otherwise the current branch (`branch` of
   `rails/hooks/lib/metrics.mjs`); `--help` prints a short explanation: the numbers are for the `## Retro` heading,
   candidates are only candidates, a stop row is a signal, and these are role-gate refusals, not the upper bound of
   `pnpm metrics`. An unknown option or `--branch` without a value exits 1 with one line on stderr. A static test on the
   source finds no import of `node:child_process`, `node:net`, `node:http`, `node:https` or `node:dns` and no `fetch(`.
   Test: `test/scripts/friction.test.ts`
-- **frictie/AC-5** — `docs/operations/agent-walkthrough.md` ("Metingen lezen") names the command, what it counts, that the
+- **frictie/AC-5** — `docs/operations/agent-walkthrough.md` ("Reading measurements") names the command, what it counts, that the
   output goes into the `## Retro` heading, and how its gate refusals differ from the refusals (upper bound) of
   `pnpm metrics --pr-tabel`. Test: `test/scripts/friction.test.ts`
 

@@ -10,8 +10,8 @@ interface Person {
 }
 
 const rows: readonly Person[] = [
-  { name: 'Anna de Vries', roleLabel: 'User' },
-  { name: 'Bert Jansen', roleLabel: 'Administrator' },
+  { name: 'Anna Vaughan', roleLabel: 'User' },
+  { name: 'Bert Johnson', roleLabel: 'Administrator' },
 ];
 const columns: readonly CsvColumn<Person>[] = [
   { header: 'Name', value: (row) => row.name },

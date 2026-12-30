@@ -1,0 +1,202 @@
+{
+  "specStatus": [
+    ["voorstel", "proposed"],
+    ["goedgekeurd", "approved"],
+    ["vervallen", "withdrawn"]
+  ],
+  "adrStatus": [
+    ["voorgesteld", "proposed"],
+    ["geaccepteerd", "accepted"],
+    ["vervangen door", "superseded by"],
+    ["vervallen", "withdrawn"]
+  ],
+  "specHeading": [
+    ["Doel", "Goal"],
+    ["Rollen en wie wat ziet", "Roles and who sees what"],
+    ["Datawijzigingen (met grants)", "Data changes (with grants)"],
+    ["Routes en foutcodes", "Routes and error codes"],
+    ["Koppeling", "Integration"],
+    ["Kopieer de vorm van", "Copy the shape of"],
+    ["Hergebruik en UX", "Reuse and UX"],
+    ["Acceptatiecriteria", "Acceptance criteria"],
+    ["Randgevallen", "Edge cases"],
+    ["Raakt ook", "Also affects"],
+    ["Buiten scope", "Out of scope"],
+    ["Testplan", "Test plan"],
+    ["Open vragen", "Open questions"]
+  ],
+  "specFrontKey": [["sjabloon", "template"]],
+  "testField": [["Toets:", "Test:"]],
+  "pathMarker": [
+    ["(nieuw)", "(new)"],
+    ["(voorbeeld)", "(example)"],
+    ["(vervallen)", "(withdrawn)"],
+    ["(nog niet gebouwd)", "(not yet built)"]
+  ],
+  "notApplicable": [["n.v.t.", "n/a"]],
+  "revisionLabel": [["Herzien:", "Revised:"]],
+  "acWithdrawal": [["Vervallen door ADR", "Withdrawn by ADR"]],
+  "normHeading": [["Hoe (geen norm)", "How (not a norm)"]],
+  "testChangeMarker": [["GEWIJZIGD", "CHANGED"]],
+  "acTextHolds": [["AC-tekst klopt", "AC text holds"]],
+  "roadmapHeading": [
+    ["Nu", "Now"],
+    ["Volgende", "Next"],
+    ["Geparkeerd", "Parked"],
+    ["Besluiten", "Decisions"]
+  ],
+  "roadmapField": [
+    ["terug als:", "back when:"],
+    ["aanleiding:", "trigger:"]
+  ],
+  "triggerMetric": [["meting", "metrics"]],
+  "roadmapRef": [
+    ["uit fase", "from phase"],
+    ["fase", "phase"],
+    ["stuk", "part"]
+  ],
+  "noPhase": [["doorlopend", "ongoing"]],
+  "datedState": [["stand", "as of"]],
+  "fragmentKind": [
+    ["toegevoegd", "added"],
+    ["gewijzigd", "changed"],
+    ["opgelost", "fixed"],
+    ["verwijderd", "removed"],
+    ["documentatie", "documentation"]
+  ],
+  "fragmentKey": [["soort:", "kind:"]],
+  "updateHeading": [["Bij een update", "When updating"]],
+  "firstOwnPr": [["eerst in een eigen PR", "first in its own PR"]],
+  "dropped": [["geschrapt:", "dropped:"]],
+  "recipeTable": [
+    ["Taak", "Task"],
+    ["Lokaal", "Local"],
+    ["idem", "same"]
+  ],
+  "refusalWord": [
+    ["nooit", "never"],
+    ["weigert", "refuses"],
+    ["weigeren", "refuse"],
+    ["verboden", "forbidden"],
+    ["dicht", "closed"]
+  ],
+  "noPrompt": [
+    ["zonder prompt", "without a prompt"],
+    ["rolhek", "role gate"],
+    ["en", "and"],
+    ["of", "or"]
+  ],
+  "shellHeading": [["Een tweede schil", "A second shell"]],
+  "readmeHeading": [
+    ["Wat de app is", "What the app is"],
+    ["Rollen", "Roles"],
+    ["Provider en host", "Provider and host"],
+    ["Nieuwe app starten", "Starting a new app"],
+    ["Fundering", "Foundation"],
+    ["Eigen commando's en valkuilen", "Own commands and pitfalls"]
+  ],
+  "gatesKey": [
+    ["paden", "paths"],
+    ["onderhoud", "maintenance"],
+    ["goedkeurders", "approvers"],
+    ["werkmapNegeer", "worktreeIgnore"],
+    ["leerpunt", "lesson"],
+    ["testpaden", "testPaths"],
+    ["gegenereerd", "generated"],
+    ["migraties", "migrations"],
+    ["mcpLezen", "mcpReadOnly"],
+    ["schrijfrecht", "writeAccess"],
+    ["zelfladend", "selfLoading"]
+  ],
+  "pathRowKey": [
+    ["schrijven", "write"],
+    ["besluit", "decision"]
+  ],
+  "writeValue": [
+    ["vrij", "free"],
+    ["voorReview", "beforeReview"],
+    ["altijdVragen", "alwaysAsk"]
+  ],
+  "decisionValue": [
+    ["eigenaar", "owner"],
+    ["besluit-pr", "decision-pr"]
+  ],
+  "mergeValue": [
+    ["eigenaar", "owner"],
+    ["niet-kritiek", "non-critical"]
+  ],
+  "actorValue": [["hoofdsessie", "main-session"]],
+  "shadowKey": [
+    ["naam", "name"],
+    ["soort", "kind"],
+    ["eind", "end"],
+    ["drempel", "threshold"],
+    ["aangepast", "adjusted"]
+  ],
+  "shadowThresholdKey": [
+    ["aanpassen", "adjust"],
+    ["verwijderen", "remove"]
+  ],
+  "shadowKind": [["lintregel", "lint-rule"]],
+  "notifyEnv": [["KIT_MELDING", "KIT_NOTIFY"]],
+  "notifyOff": [["uit", "off"]],
+  "memoryEnv": [["GATE_WEINIG_GEHEUGEN", "GATE_LOW_MEMORY"]],
+  "metricsEnv": [
+    ["METING_DIR", "METRICS_DIR"],
+    ["METING_GH", "METRICS_GH"],
+    ["METING_GH_TIMEOUT_MS", "METRICS_GH_TIMEOUT_MS"]
+  ],
+  "factsStart": [
+    ["Begin met de feiten", "Start with the facts"],
+    ["Begin met taakrelevante feiten", "Start with task-relevant facts"]
+  ],
+  "lessonSection": [
+    ["Leerpunt", "Lesson"],
+    ["trede", "step"],
+    ["bewijs", "evidence"]
+  ],
+  "ownerComment": [
+    ["achterhaald:", "outdated:"],
+    ["duplicaat van", "duplicate of"],
+    ["opgelost:", "resolved:"]
+  ],
+  "issueFormHeading": [
+    ["Soort", "Kind"],
+    ["Bron", "Source"],
+    ["Kosten", "Cost"],
+    ["Generieke reproductie", "Generic reproduction"],
+    ["Voorstel voor de plek", "Proposed place"],
+    ["Onderbouwing", "Rationale"],
+    ["Template-SHA van de app", "Template SHA of the app"],
+    ["Eerder", "Earlier"]
+  ],
+  "lessonKind": [
+    ["Doorgeglipte fout", "Missed error"],
+    ["Herhaald handwerk", "Repeated manual work"],
+    ["Onduidelijke instructie", "Unclear instruction"],
+    ["Ontbrekend component", "Missing component"],
+    ["Wrijving in de werkstraat", "Friction in the workflow"],
+    ["Valkuil zonder check", "Pitfall without a check"],
+    ["Efficiëntie van de code", "Code efficiency"],
+    ["Kracht van de coding agent", "Coding agent strength"],
+    ["Tokenefficiëntie", "Token efficiency"]
+  ],
+  "lessonPlace": [
+    ["Schrappen of vereenvoudigen", "Remove or simplify"],
+    ["Gouden pad of generator", "Golden path or generator"],
+    ["Padregel", "Path rule"]
+  ],
+  "rationalePart": [
+    ["Meting:", "Metrics:"],
+    ["Overname:", "Takeover:"],
+    ["Terugval:", "Fallback:"]
+  ],
+  "reviewReport": [
+    ["Bevindingen", "Findings"],
+    ["Runnerbewijs:", "Runner evidence:"],
+    ["groen op", "green on"],
+    ["goedgekeurd onder voorbehoud van runnerchecks", "approved subject to runner checks"],
+    ["Omzeiling: geen", "Circumvention: none"]
+  ],
+  "toolchainIssueTitle": [["Toolchain: achterstand of volgende major", "Toolchain: backlog or next major"]]
+}

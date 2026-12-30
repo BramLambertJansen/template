@@ -180,7 +180,7 @@ describe('cloud-netwerkvorm/AC-15 (follow-up) the MCP file-write tools under eve
     'mcp__x__create_pull_request',
   ])('cloud-netwerkvorm/AC-15 %s resembles the pattern but gets no lefthook notice', (tool) => {
     const errors = roleErrors(ROLES, (role) => {
-      const result = mcp(tool, role, { config: { ...config, mcpLezen: [tool] } });
+      const result = mcp(tool, role, { config: { ...config, mcpReadOnly: [tool] } });
       return `${result.deny}${result.ask}`.includes('lefthook') ? 'unjustified lefthook notice' : null;
     });
     expect(errors).toStrictEqual([]);

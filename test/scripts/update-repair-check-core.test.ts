@@ -5,7 +5,7 @@ import path from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
 import { coreErrors } from '../../scripts/kit/check-core.mjs';
 
-// Procedure "Een template-update binnenhalen" (docs/new-app.md, spec template-update), repair step for `src/core/`
+// Procedure "Taking in a template update" (docs/new-app.md, spec template-update), repair step for `src/core/`
 // and `docs/template/`: if an app deviates from the template there, the procedure restores them DURING the conflict
 // resolution, before the merge commit (or with `git commit --amend` on the merge commit). A separate repair commit
 // AFTER the merge is an ordinary commit with one parent that changes the zones, and check-core refuses it
@@ -198,10 +198,10 @@ describe('update-herstel/check-core: restoring zones during a template update', 
     const errors = coreErrors(app, REFS);
 
     // Two different messages, on the same merge commit. src/core: the merge adds b.ts of the template to the own
-    // version, so the zone differs from both parents ("de merge wijzigt src/core/ zelf"). docs/template: the merge
-    // leaves the zone equal to the first parent (the own version), so no "eigen wijziging in de merge"; check-core
+    // version, so the zone differs from both parents ("the merge changes src/core/ itself"). docs/template: the merge
+    // leaves the zone equal to the first parent (the own version), so no own change in the merge; check-core
     // reports it anyway, because the own version is older than the template version already imported
-    // ("kiest een oudere templatedocumentatie").
+    // ("picks an older template documentation").
     expect(errors.some((error) => error.includes('the merge changes src/core/ itself'))).toBe(true);
     expect(errors.some((error) => error.includes('picks an older template documentation (docs/template/)'))).toBe(true);
     expect(errors).toHaveLength(2);

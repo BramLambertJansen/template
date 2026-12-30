@@ -1,4 +1,0 @@
-voorstel
-```
-voorstel
-goedgekeurd

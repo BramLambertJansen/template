@@ -46,7 +46,7 @@ function copy(spec: string | null): string {
   return root;
 }
 
-const approved = '---\nstatus: goedgekeurd\nnamespace: kit-probe-invoices\n---\n\n# kit-probe-invoices\n';
+const approved = '---\nstatus: approved\nnamespace: kit-probe-invoices\n---\n\n# kit-probe-invoices\n';
 
 // The menu test names the link literally or from the texts of the app.
 const DASHBOARD = /'Dashboard'|copy\.nav\.dashboard/;
@@ -91,11 +91,11 @@ describe('name (OV-5)', () => {
 
 describe('phase from the spec (OV-2)', () => {
   test('without spec: the skeleton; goedgekeurd: build', () => {
-    expect(phase(null, 'kit-probe-invoices')).toBe('skelet');
-    expect(phase(approved, 'kit-probe-invoices')).toBe('bouw');
+    expect(phase(null, 'kit-probe-invoices')).toBe('skeleton');
+    expect(phase(approved, 'kit-probe-invoices')).toBe('build');
   });
 
-  test.each(['voorstel', 'gebouwd', 'vervallen'])('status %s: refuse', (status) => {
+  test.each(['proposed', 'built', 'withdrawn'])('status %s: refuse', (status) => {
     refuses(() => phase(`---\nstatus: ${status}\n---\n`, 'kit-probe-invoices'), /approved/);
   });
 });
@@ -118,13 +118,13 @@ describe('--roles (OV-5)', () => {
 });
 
 describe('plan', () => {
-  // CHANGED (english-conversion-strings/AC-32): the spec skeleton is English since part Y (K2, K5); the status is
+  // The spec skeleton is English; the status is
   // `proposed` and the admin question is the translated form of the same sentence.
   test('phase 1 makes only the spec skeleton, with status proposed and the derived names', async () => {
     const root = copy(null);
     const p = await plan(root, 'kit-probe-invoices');
 
-    expect(p.phase).toBe('skelet');
+    expect(p.phase).toBe('skeleton');
     expect(p.gates).toStrictEqual([]);
     expect(p.files.map(({ filePath }) => filePath)).toStrictEqual(['docs/specs/kit-probe-invoices.md']);
     const spec = p.files[0]?.content ?? '';
@@ -159,7 +159,7 @@ describe('plan', () => {
     expect(Number(version.slice(-2))).toBeLessThan(60);
     const expected = filePlan(names('kit-probe-invoices'), version);
 
-    expect(p.phase).toBe('bouw');
+    expect(p.phase).toBe('build');
     expect(p.files.map(({ filePath }) => filePath).sort()).toStrictEqual(
       [...expected.fresh, ...expected.changed].sort(),
     );
@@ -177,7 +177,7 @@ describe('plan', () => {
     const migration = p.files.find(({ filePath }) => /^db\/migrations\/\d{14}_kit_probe_invoices\.sql$/.test(filePath));
     const sql = migration?.content ?? '';
     const row =
-      /insert into app\.retention values \(\s*'public\.kit_probe_invoices',\s*null,\s*null,\s*'app',\s*'verdwijnt met het account \(owner_id, on delete cascade\)'\s*\);/;
+      /insert into app\.retention values \(\s*'public\.kit_probe_invoices',\s*null,\s*null,\s*'app',\s*'goes with the account \(owner_id, on delete cascade\)'\s*\);/;
 
     expect(migration).toBeDefined();
     expect(sql).toMatch(row);
@@ -195,7 +195,7 @@ describe('plan', () => {
     const register = p.files.find(({ filePath }) => filePath === 'docs/operations/privacyregister.md')?.content ?? '';
 
     expect(register).toContain('| `public.kit_probe_invoices` |');
-    expect(register.indexOf('| `public.kit_probe_invoices` |')).toBeLessThan(register.indexOf('| `<app-tabel>` |'));
+    expect(register.indexOf('| `public.kit_probe_invoices` |')).toBeLessThan(register.indexOf('| `<app-table>` |'));
     expect(register.indexOf('| `public.kit_probe_invoices` |')).toBeGreaterThan(
       register.indexOf('| `app.mail_outbox` |'),
     );
@@ -314,11 +314,8 @@ test('the route tree without Vite equals the committed one (same options as vite
 });
 
 test('docs/golden-path.md names every file of the file plan (OV-3b)', () => {
-  // The starter's golden path writes the placeholders in English (`<name>`, `<timestamp>`); the plan uses the Dutch ones.
-  const filePath = readFileSync('docs/golden-path.md', 'utf8')
-    .replaceAll('<name>', '<naam>')
-    .replaceAll('<timestamp>', '<tijdstempel>');
-  const plan = filePlan(names('<naam>'), '<tijdstempel>');
+  const filePath = readFileSync('docs/golden-path.md', 'utf8');
+  const plan = filePlan(names('<name>'), '<timestamp>');
 
   expect(filePath).toContain('pnpm new:resource');
   expect([...plan.fresh, ...plan.changed, ...plan.gates].filter((file) => !filePath.includes(file))).toStrictEqual([]);

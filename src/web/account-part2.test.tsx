@@ -81,7 +81,7 @@ function reply(status: number, body: unknown): Promise<Response> {
 
 function show({
   path = accountPaths.account,
-  me = { name: 'Anna de Vries', email: 'anna@example.test' },
+  me = { name: 'Anna Vaughan', email: 'anna@example.test' },
   changeEmail = { status: 200, body: { status: true } },
   confirm = { status: 200, body: { step: 'old' } },
   ...options

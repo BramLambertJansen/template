@@ -1,4 +1,4 @@
-// Shared span lexer of the English conversion (spec english-conversion-tools, deel B; used by deel C and F). It returns
+// Span lexer of `check:language`. It returns
 // the comments, strings, template parts, regexes and JSX text of a JS or TS file with their text and line, from the
 // TypeScript parser, so `//` inside a string, regex or template is never a comment and a regex is never a division.
 // A library, not a ratchet module.

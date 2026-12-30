@@ -124,8 +124,8 @@ describe('suitecontract/AC-17: a real third role from the registry', { timeout: 
     expect(await strengths(a.userId)).not.toContain('mfa');
   });
 
-  test('suitecontract/AC-17: actor(suitetest_beheerZonderMfa) has role suitetest_beheer and only a password session', async () => {
-    const withoutMfa = await t.actor(`${BEHEER}ZonderMfa`, 'read');
+  test('suitecontract/AC-17: actor(suitetest_beheerWithoutMfa) has role suitetest_beheer and only a password session', async () => {
+    const withoutMfa = await t.actor(`${BEHEER}WithoutMfa`, 'read');
 
     expect(await roleOf(withoutMfa.userId)).toStrictEqual([BEHEER]);
     const strength = await strengths(withoutMfa.userId);

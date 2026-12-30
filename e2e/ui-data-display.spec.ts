@@ -23,7 +23,7 @@ for (const width of [375, 1280]) {
       const section = page.getByRole('region', { name: 'DataTable', exact: true });
       const table = section.getByRole('region', { name: 'Example data', exact: true });
       const result = section.getByRole('status', { name: 'Table result' });
-      await table.getByRole('checkbox', { name: 'Select Anna de Vries', exact: true }).check();
+      await table.getByRole('checkbox', { name: 'Select Anna Vaughan', exact: true }).check();
       await expect(result).toContainText('1 selected');
       await section.getByRole('button', { name: 'Load more', exact: true }).click();
       await expect(result).toContainText('3 results');
@@ -36,7 +36,7 @@ for (const width of [375, 1280]) {
       await role.fill('admin');
       await section.getByRole('option', { name: 'Administrator', exact: true }).tap();
       await expect(result).toHaveText('1 results; 0 selected');
-      await expect(table.getByRole('cell', { name: 'Bert Jansen', exact: true })).toBeVisible();
+      await expect(table.getByRole('cell', { name: 'Bert Johnson', exact: true })).toBeVisible();
       await section.getByRole('button', { name: coreTexts.removeFilter('Role: Administrator'), exact: true }).click();
       await expect(role).toBeFocused();
       await role.press('Escape');
@@ -50,7 +50,7 @@ for (const width of [375, 1280]) {
       await expect(table.getByRole('button', { name: /Name/ })).toBeDisabled();
       await section.getByRole('checkbox', { name: 'Table busy', exact: true }).uncheck();
       await table.getByRole('button', { name: 'View', exact: true }).first().click();
-      await expect(section.getByRole('status', { name: 'Row action' })).toHaveText('Anna de Vries');
+      await expect(section.getByRole('status', { name: 'Row action' })).toHaveText('Anna Vaughan');
     });
 
     // ui-data-display/AC-4, ui-data-display/AC-5, ui-data-display/AC-9, ui-data-display/AC-10

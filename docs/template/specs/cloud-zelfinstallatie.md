@@ -87,7 +87,7 @@ F4 and F14 contradict F5; see M2. F13 shows that `~/.bashrc` does not reach hook
 
 | # | Result | Measurement |
 |---|---|---|
-| M1 | The project hooks run. | `.git/agent-meting/` contains a measurement and `.claude/hooks/.cache/` contains `main` and an unpacked commit; `facts.mjs` gives no `⚠ safeguards inactive` (Dutch before part H of spec english-conversion-strings: `⚠ bewaking niet actief`) |
+| M1 | The project hooks run. | `.git/agent-meting/` contains a measurement and `.claude/hooks/.cache/` contains `main` and an unpacked commit; `facts.mjs` gives no `⚠ safeguards inactive` |
 | M2 | The Bash sandbox is active: `~/.local` and the directory above the repo are read-only for the Bash tool. So F5 does not describe these sessions. | `command -v bwrap` gives `/usr/bin/bwrap`; `touch "$HOME/.local/proef"` and `touch ../proef` give `Read-only file system` |
 | M3 | For the Bash tool `/root/.local/bin` comes before `/opt/node22/bin`; `node` is v26.11.1 and `pnpm` 11.28.2 via the links, which point to `…/mise/installs/node/26.11.1/bin/node` and `…/mise/installs/pnpm/11.28.2/pnpm`. The shims directory is not on `PATH`. | `echo "$PATH"`, `type -a node`, `ls -l ~/.local/bin/node ~/.local/bin/pnpm` |
 | M6 | In the first session after the setup `node_modules` is there and `facts.mjs` gives no `✗ toolchain ontbreekt`. | `ls node_modules/.modules.yaml`, `node scripts/kit/facts.mjs fase` |
@@ -209,10 +209,10 @@ installation is equal to `main` ([ADR 0112](../adr/0112-cloud-toolchain-herstel-
   repo (in the template also the overlay `starter/scripts/cloud-setup.sh`; the field starts one level higher and does not reach it). If it finds nothing, it ends with exit 1 and
   `✗ scripts/cloud-setup.sh not found under <map>`. The file names no repo name and is smaller than 64 KB.
   Fails on the current setup (F1). Test: `test/scripts/cloud-environment.test.ts`
-- **cloud-zelfinstallatie/AC-7** — `docs/ENVIRONMENT.md` names under "Opzetten" the file `scripts/cloud-environment.sh` as
+- **cloud-zelfinstallatie/AC-7** — `docs/ENVIRONMENT.md` names under "Setup" the file `scripts/cloud-environment.sh` as
   the content of the field, one environment for all repos from the template, and nowhere any more `bash scripts/cloud-setup.sh` as
   the text for that field. The table "What the script does" names the three routes to `PATH`. The line and the problem about
-  `Sandbox required but unavailable` have been replaced by the start message from F5, and "Problemen" names exit 127 with the
+  `Sandbox required but unavailable` have been replaced by the start message from F5, and "Problems" names exit 127 with the
   cause from F1. `README.md` (Cloud) and the header comment of `scripts/cloud-setup.sh` say the same.
   Test: `test/docs/cloud-self-install.test.ts`
 

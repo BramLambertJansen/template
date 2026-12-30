@@ -106,7 +106,7 @@ describe('retro/AC-14 lesson step: every place that names the moment agrees', ()
     for (const reason of [
       'a third CI round',
       'an owner correction',
-      'Leerpunt: ja',
+      'Lesson: yes',
       'a second failed attempt',
       'cost much and caught nothing',
       'much shorter or faster',

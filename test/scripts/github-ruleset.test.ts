@@ -121,7 +121,7 @@ describe('check names', () => {
   // CHANGED (old-app-route-removed/AC-12, ADR 0133): was "the setup playbook names exactly the mandatory checks from the
   // ruleset payload", read from the page of the old route; the list moved to docs/app-reference.md.
   test('old-app-route-removed/AC-12 docs/app-reference.md names exactly the required checks of the ruleset payload', () => {
-    const { status, payload } = run(['eigenaar/app']);
+    const { status, payload } = run(['owner/app']);
     const page = readFileSync(path.join(ROOT, 'docs/app-reference.md'), 'utf8');
     const rulesetSection = page.split(/^## Ruleset and repo settings$/m)[1]?.split(/^## /m)[0] ?? '';
     const list = /\((`[^`]+`(?:,\s*`[^`]+`)*), all from GitHub Actions\)/.exec(rulesetSection)?.[1] ?? '';
@@ -137,7 +137,7 @@ describe('check names', () => {
 
   // CHANGED (templateregime AC-7, ADR 0089 point 5): was "de ruleset eist document-status"; the job is gone.
   test('templateregime/AC-7 the ruleset no longer demands document-status and stays in step with the workflows', () => {
-    const { status, payload } = run(['eigenaar/app']);
+    const { status, payload } = run(['owner/app']);
 
     expect(status).toBe(0);
     expect(checksFromWorkflows()).not.toContain('document-status');
@@ -146,7 +146,7 @@ describe('check names', () => {
   });
 
   test('the check catches a payload with a missing check', () => {
-    const { payload } = run(['eigenaar/app']);
+    const { payload } = run(['owner/app']);
     const withoutOsv = checks(payload).filter((check) => check.context !== 'osv-scanner');
     const broken = { rules: [{ type: 'required_status_checks', parameters: { required_status_checks: withoutOsv } }] };
 
@@ -160,7 +160,7 @@ describe('samenhang-checks-rollen/AC-1: requiredChecks is the only list', () => 
   });
 
   test('samenhang-checks-rollen/AC-1 the ruleset sets exactly requiredChecks', () => {
-    const { status, payload } = run(['eigenaar/app']);
+    const { status, payload } = run(['owner/app']);
     expect(status).toBe(0);
     expect(
       checks(payload)
@@ -170,7 +170,7 @@ describe('samenhang-checks-rollen/AC-1: requiredChecks is the only list', () => 
   });
 
   test('samenhang-checks-rollen/AC-1 with --without-codeql exactly requiredChecks without CodeQL', () => {
-    const { payload } = run(['eigenaar/app', '--without-codeql']);
+    const { payload } = run(['owner/app', '--without-codeql']);
     expect(
       checks(payload)
         .map((check) => check.context)
@@ -199,14 +199,14 @@ describe('samenhang-checks-rollen/AC-1: requiredChecks is the only list', () => 
 
 describe('scripts/github-ruleset.sh', () => {
   test('new ruleset: POST with the rules from framework §10 and all checks from GitHub Actions', () => {
-    const { status, calls, payload } = run(['eigenaar/app']);
+    const { status, calls, payload } = run(['owner/app']);
     const pullRequest = lines(payload).find((line) => line.type === 'pull_request');
 
     expect(status).toBe(0);
     // CHANGED (templateregime, ADR 0089 point 3): the POST is no longer the last call (codeowners/errors follows it);
     // there is exactly one writing call.
     expect(calls.filter((call) => call.includes('-X '))).toStrictEqual([
-      'gh api -X POST repos/eigenaar/app/rulesets --input -',
+      'gh api -X POST repos/owner/app/rulesets --input -',
     ]);
     expect(missing(payload, checksFromWorkflows())).toStrictEqual([]);
     expect(checks(payload)).toHaveLength(checksFromWorkflows().length);
@@ -220,25 +220,25 @@ describe('scripts/github-ruleset.sh', () => {
     expect(lines(payload).map((line) => line.type)).toStrictEqual(LINES);
     expect(pullRequest?.parameters).toMatchObject({
       required_approving_review_count: 0,
-      // CHANGED (spec github-route/AC-14, ADR 0120, R-TEST-02; AC-tekst klopt): `pnpm pr:merge` checks the threads itself.
+      // CHANGED (spec github-route/AC-14, ADR 0120, R-TEST-02; AC text holds): `pnpm pr:merge` checks the threads itself.
       required_review_thread_resolution: false,
       allowed_merge_methods: ['merge', 'squash'],
     });
   });
 
   test('existing ruleset `main`: PUT on the same id (running again is safe)', () => {
-    const { status, calls } = run(['eigenaar/app'], 'bestaat');
+    const { status, calls } = run(['owner/app'], 'bestaat');
 
     expect(status).toBe(0);
     // CHANGED (templateregime, ADR 0089 point 3): the PUT is no longer the last call (codeowners/errors follows it);
     // there is exactly one writing call.
     expect(calls.filter((call) => call.includes('-X '))).toStrictEqual([
-      'gh api -X PUT repos/eigenaar/app/rulesets/42 --input -',
+      'gh api -X PUT repos/owner/app/rulesets/42 --input -',
     ]);
   });
 
   test('--without-codeql: only the two CodeQL checks drop out', () => {
-    const { status, payload, stderr } = run(['eigenaar/app', '--without-codeql']);
+    const { status, payload, stderr } = run(['owner/app', '--without-codeql']);
 
     expect(status).toBe(0);
     expect(missing(payload, checksFromWorkflows())).toStrictEqual(CODEQL);
@@ -248,7 +248,7 @@ describe('scripts/github-ruleset.sh', () => {
   });
 
   test('private repo without Pro/Team: clear message, no visibility changed', () => {
-    const { status, stderr, calls } = run(['eigenaar/app'], 'upgrade');
+    const { status, stderr, calls } = run(['owner/app'], 'upgrade');
 
     expect(status).not.toBe(0);
     expect(stderr).toContain('GitHub Pro');
@@ -257,7 +257,7 @@ describe('scripts/github-ruleset.sh', () => {
   });
 
   test('without or with an invalid repo: usage message, no call of gh', () => {
-    for (const args of [[], ['no-slash'], ['eigenaar/app', '--unknown']]) {
+    for (const args of [[], ['no-slash'], ['owner/app', '--unknown']]) {
       const { status, stderr, calls } = run(args);
 
       expect([status, stderr.includes('Usage:'), calls]).toStrictEqual([2, true, []]);

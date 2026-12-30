@@ -23,7 +23,7 @@ async function load(file: string): Promise<Module> {
   return unsafeCast<Module>(await import(pathToFileURL(file).href), `${file} exports the ports helpers`);
 }
 
-/** The source of a top-level function, from `function <naam>` to the first line that is only `}`. */
+/** The source of a top-level function, from `function <name>` to the first line that is only `}`. */
 function source(text: string, name: string): string {
   const match = new RegExp(`^(export )?(async )?function ${name}\\([\\s\\S]*?\\n\\}$`, 'm').exec(text);
   expect(match, `function ${name} found`).not.toBeNull();

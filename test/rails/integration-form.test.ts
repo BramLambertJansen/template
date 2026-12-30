@@ -120,7 +120,7 @@ describe('koppelingsvorm/AC-2: deviations in registry and content', () => {
 
   test.each([
     ['without describeContract(', "export const contract = { name: 'samplepartner' };\n"],
-    ['without the directory name as literal text', 'describeContract({ name: NAAM }, []); // samplepartner\n'],
+    ['without the directory name as literal text', 'describeContract({ name: NAME }, []); // samplepartner\n'],
     ['with another name as literal text', "describeContract({ name: 'samplepartner-two' }, []);\n"],
   ])('koppelingsvorm/AC-2: contract.test.ts %s', (_label, text) => {
     const root = appRoot();

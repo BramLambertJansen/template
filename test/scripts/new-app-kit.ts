@@ -28,7 +28,7 @@
 //   NEW_APP_INOTIFY_WATCHES (path of a file with fs.inotify.max_user_watches), NEW_APP_WORKTREE (the worktree for
 //   the step `filePath`, default process.cwd()), NEW_APP_BUSY_PORTS (comma list; when set, even empty, it replaces
 //   the real bind of `ports`, #856). WSL is: WSL_DISTRO_NAME is set.
-//   `gh` is used only as a command (`gh auth status`, `gh api <pad> [--jq <pad>]`, `gh repo view`), `psql` with a
+//   `gh` is used only as a command (`gh auth status`, `gh api <path> [--jq <path>]`, `gh repo view`), `psql` with a
 //   `postgres://` URL or -h/-p/-U, and psql output can contain command tags (BEGIN, SET, ROLLBACK) like the real psql.
 //
 // That the tester may not write scripts/kit/new-app.mjs (role gate) is the reason the module is loaded dynamically:
@@ -306,7 +306,7 @@ const NODE = `#!${process.execPath}`;
 const BASH = '#!/bin/bash';
 
 // gh: looks in $STUB_DIR/gh.json and logs every call (a JSON line with the arguments) in $STUB_DIR/gh.log. One stub for
-// everything that `gh auth status`, `gh api <pad> [--jq .a.b] [-i]` and `gh repo view <repo> --json isTemplate` need.
+// everything that `gh auth status`, `gh api <path> [--jq .a.b] [-i]` and `gh repo view <repo> --json isTemplate` need.
 const GH_STUB = `
 const fs = require('node:fs');
 const dir = process.env.STUB_DIR;

@@ -178,7 +178,7 @@ function repository(dir: string): string {
     execFileSync('git', args, { cwd: dir, env: isolated(dir), encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
   git('init', '-b', 'feat/x');
   mkdirSync(path.join(dir, '.claude'));
-  writeFileSync(path.join(dir, '.claude/gates.json'), '{ "paden": {} }\n');
+  writeFileSync(path.join(dir, '.claude/gates.json'), '{ "paths": {} }\n');
   git('add', '.claude');
   git('commit', '-m', 'init');
   git('remote', 'add', 'origin', `https://github.com/${REPO}.git`);

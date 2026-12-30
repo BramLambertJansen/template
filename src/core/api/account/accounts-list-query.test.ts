@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { expect, test } from 'vitest';
 
-// Spec lijstpagina, "Lijstquery-helpers" (lesson #662): lijstpagina/AC-22.
+// Spec lijstpagina, "List query helpers" (lesson #662): lijstpagina/AC-22.
 // That the move to the shared helpers does not change the behavior of the accounts list is covered by the existing
 // tests (accounts-cursor.test.ts and the integration tests); this test only pins that the route imports the shared
 // helpers.

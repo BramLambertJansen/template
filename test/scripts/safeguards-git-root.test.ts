@@ -140,11 +140,11 @@ describe('Git detection (bewaking-zichtbaar/AC-6)', () => {
     expect(storageDir(worktree, {})).toBe(path.join(common, 'agent-meting'));
   });
 
-  test('an explicit METING_DIR takes precedence over the storage directory of the checkout', () => {
+  test('an explicit METRICS_DIR takes precedence over the storage directory of the checkout', () => {
     const cwd = temporaryDirectory();
     const explicit = path.join(cwd, 'custom');
     writeFixture(path.join(cwd, '.git', 'HEAD'), symbolicHead);
 
-    expect(storageDir(cwd, { METING_DIR: explicit })).toBe(explicit);
+    expect(storageDir(cwd, { METRICS_DIR: explicit })).toBe(explicit);
   });
 });

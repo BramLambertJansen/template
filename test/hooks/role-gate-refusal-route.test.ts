@@ -54,8 +54,8 @@ describe('rolhek-weigerroute/AC-1 bare glob', () => {
 
 describe('rolhek-weigerroute/AC-2 reviewer and facts', () => {
   test.each([
-    'node /repo/scripts/kit/facts.mjs hoofdstuk 8',
-    'node /repo/.claude/worktrees/x/scripts/kit/facts.mjs hoofdstuk 8',
+    'node /repo/scripts/kit/facts.mjs chapter 8',
+    'node /repo/.claude/worktrees/x/scripts/kit/facts.mjs chapter 8',
   ])('rolhek-weigerroute/AC-2: reviewer may run `%s`', (command) => {
     expect(verdict(command, 'reviewer').result).not.toBe('deny');
   });
@@ -79,7 +79,7 @@ describe('rolhek-weigerroute/AC-2 reviewer and facts', () => {
   });
 
   test('rolhek-weigerroute/AC-2: the relative form keeps working', () => {
-    expect(verdict('node scripts/kit/facts.mjs hoofdstuk 8', 'reviewer').result).not.toBe('deny');
+    expect(verdict('node scripts/kit/facts.mjs chapter 8', 'reviewer').result).not.toBe('deny');
   });
 });
 

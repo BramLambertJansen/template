@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, expect, test } from 'vitest';
 import { metricsFile, storageDir, line } from '../../rails/hooks/lib/metrics.mjs';
-import { envWith } from '../support/env-pairs.ts'; // GEWIJZIGD (english-conversion-expand/AC-44)
+import { envWith } from '../support/env.ts';
 
 // claude-sandbox-werkstraat/AC-9 (metrics protocol part): compare received hook events per session and checkout branch.
 // This tests the metrics engine with event fixtures; runtime versions, real commits/pushes/PRs and CI require native PR
@@ -59,10 +59,10 @@ function overview(cwd: string, args: string[]) {
     timeout: 2500,
     // No real gh or network: a missing CLI must keep yielding unknown CI.
     env: envWith(process.env, {
-      METING_DIR: '',
-      METING_GH: path.join(cwd, 'gh-missing'),
-      METING_GH_TIMEOUT_MS: undefined,
-    }), // GEWIJZIGD (english-conversion-expand/AC-44)
+      METRICS_DIR: '',
+      METRICS_GH: path.join(cwd, 'gh-missing'),
+      METRICS_GH_TIMEOUT_MS: undefined,
+    }),
   });
   expect(result.error).toBeUndefined();
   expect(result.status, result.stdout + result.stderr).toBe(0);
@@ -100,18 +100,18 @@ test('shared worktree storage keeps before/after and reused tool IDs apart, with
         refusals: 2,
         refusalsPerKey: { 'pnpm format:check': 1, 'git commit': 1 },
         pushes: 0,
-        ciRounds: 'onbekend',
+        ciRounds: 'unknown',
         turns: 1,
-        branches: { 'claude/sandbox-before': { prompts: 1, refusals: 2, pushes: 0, ciRounds: 'onbekend' } },
+        branches: { 'claude/sandbox-before': { prompts: 1, refusals: 2, pushes: 0, ciRounds: 'unknown' } },
       },
       na: {
         prompts: 0,
         promptsPerMode: {},
         refusals: 0,
         pushes: 1,
-        ciRounds: 'onbekend',
+        ciRounds: 'unknown',
         turns: 1,
-        branches: { 'claude/sandbox-after': { prompts: 0, refusals: 0, pushes: 1, ciRounds: 'onbekend' } },
+        branches: { 'claude/sandbox-after': { prompts: 0, refusals: 0, pushes: 1, ciRounds: 'unknown' } },
       },
     },
   });
@@ -119,5 +119,5 @@ test('shared worktree storage keeps before/after and reused tool IDs apart, with
   expect(missing).toEqual({ sessions: {} });
   const text = overview(f.primary, ['--session', 'missing']);
   expect(text).toContain('No measurements');
-  expect(text).not.toMatch(/prompts 0|pushes 0|ci-rondes 0/);
+  expect(text).not.toMatch(/prompts 0|pushes 0|CI rounds 0/);
 });

@@ -1,8 +1,8 @@
-// Tests for part A of docs/template/specs/english-conversion-strings.md, check rule 6 (AC-6): `pnpm check:language
+// Tests for docs/template/specs/english-conversion-contract.md (AC-21): `pnpm check:language
 // --units <file>` (scripts/kit/check-language-cli.mjs) prints the units of one file, one line per unit
 // `<line> <kind> <dutch|-> <text>` with a line break inside a unit printed as `\n`, and exits 0. It reads the working
 // tree relative to its cwd and needs no merge-base; a missing file exits 2. Dutch samples come from
-// test/scripts/fixtures/english-conversion/language/dutch/strings.txt (D14).
+// test/scripts/fixtures/language/dutch/strings.txt (D14).
 import { spawnSync } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
@@ -42,8 +42,8 @@ const SHELL = [
   '',
 ].join('\n');
 
-describe('english-conversion-strings/AC-6: check:language --units prints the units of one file', () => {
-  test('english-conversion-strings/AC-6: --units outside a git repo exits 0 and prints one line per unit', () => {
+describe('english-conversion-contract/AC-21: check:language --units prints the units of one file', () => {
+  test('english-conversion-contract/AC-21: --units outside a git repo exits 0 and prints one line per unit', () => {
     const dir = workDir('scripts/build.sh', SHELL);
     const run = units(dir, 'scripts/build.sh');
     expect(run.status, run.output).toBe(0);
@@ -51,7 +51,7 @@ describe('english-conversion-strings/AC-6: check:language --units prints the uni
       expect(printed, run.output).toMatch(/^\d+ (?:prose|comment|string|testName|path) (?:dutch|-) /);
   });
 
-  test('english-conversion-strings/AC-6: a Dutch echo argument is printed with its line, kind `string` and the Dutch flag', () => {
+  test('english-conversion-contract/AC-21: a Dutch echo argument is printed with its line, kind `string` and the Dutch flag', () => {
     const dir = workDir('scripts/build.sh', SHELL);
     const run = units(dir, 'scripts/build.sh');
     const hit = run.lines.filter((printed) => printed.includes(nlEcho));
@@ -59,14 +59,14 @@ describe('english-conversion-strings/AC-6: check:language --units prints the uni
     expect(hit[0] ?? '', run.output).toMatch(/^3 string dutch /);
   });
 
-  test('english-conversion-strings/AC-6: an English comment is printed with `-` as its flag', () => {
+  test('english-conversion-contract/AC-21: an English comment is printed with `-` as its flag', () => {
     const dir = workDir('scripts/build.sh', SHELL);
     const run = units(dir, 'scripts/build.sh');
     const comment = run.lines.filter((printed) => /^2 comment - \s*Builds the app\.$/.test(printed));
     expect(comment, run.output).toHaveLength(1);
   });
 
-  test('english-conversion-strings/AC-6: a here-document body of two lines is one line of output with `\\n` between them', () => {
+  test('english-conversion-contract/AC-21: a here-document body of two lines is one line of output with `\\n` between them', () => {
     const dir = workDir('scripts/build.sh', SHELL);
     const run = units(dir, 'scripts/build.sh');
     const hit = run.lines.filter((printed) => printed.includes(nlFirst));
@@ -87,7 +87,7 @@ describe('english-conversion-strings/AC-6: check:language --units prints the uni
     expect(run.output).toContain('recall: 1 string basis');
   });
 
-  test('english-conversion-strings/AC-6: a missing file exits 2', () => {
+  test('english-conversion-contract/AC-21: a missing file exits 2', () => {
     const dir = workDir('scripts/build.sh', SHELL);
     const run = units(dir, 'scripts/missing.sh');
     expect(run.status, run.output).toBe(2);

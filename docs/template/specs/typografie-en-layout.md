@@ -2,7 +2,7 @@
 status: approved # #347
 namespace: typografie-en-layout
 template: mini
-scope: functionele-ui
+scope: functional-ui
 ---
 
 # Typography and layout components

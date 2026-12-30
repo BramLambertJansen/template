@@ -3,6 +3,8 @@
 Dutch → English terms for the conversion of [ADR 0116](template/adr/0116-english-as-repository-language.md). The list is
 permanent: it is the bridge to the Dutch history (issues, PRs, commits, `docs/roadmap-archief.md`). It
 only grows; a term never gets a second translation (P4). This file is a fixed exception of the language check.
+A Dutch word, key, option or label in code font in a finished spec or ADR stands for the English form in this list; no
+script reads the Dutch form any more (spec `english-conversion-contract`).
 
 Spelling: American English, for example *color*, *behavior*, *catalog*; decided 2026-12-08. This also changes the English
 of a frozen row where it was spelled British (not a second translation, P4). The PR template heading `Behaviour` stays
@@ -10,12 +12,12 @@ until the template switches (issue #1349).
 
 A table may add a third column `Avoid` with rejected translations, comma-separated. The strict channel `glossary` in
 `pnpm ratchet` (`scripts/kit/glossary.mjs`) is red when the same Dutch entry (the whole first cell, ignoring case
-and backticks) has two translations, when a `token` entry of `.kit/rename-map.json` has no row here, and when a line
+and backticks) has two translations, and when a line
 added against `main` uses an avoid term outside a code span.
 
 ## Frozen terms
 
-Decided by the owner (2026-12-02; the rulebook terms from `regelboek` on: 2026-12-05, spec `docs/template/specs/english-conversion-rulebook.md`, D2; the docs terms from marker `(vervallen)` after a path on: confirmed with the merge of spec `docs/template/specs/english-conversion-docs.md`, D9; `trede` in prose: 2026-12-07; `werkmap` as current directory and `uitvoerder`: 2026-12-08; the lesson form, the PR section `## Leerpunt` with its scenario run lines and the template headings: confirmed with the merge of part Z of spec `docs/template/specs/english-conversion-strings.md`).
+Decided by the owner (2026-12-02; the rulebook terms from `regelboek` on: 2026-12-05, spec `docs/template/specs/english-conversion-rulebook.md`, D2; the docs terms from marker `(vervallen)` after a path on: confirmed with the merge of spec `docs/template/specs/english-conversion-docs.md`, D9; `trede` in prose: 2026-12-07; `werkmap` as current directory and `uitvoerder`: 2026-12-08; the lesson form, the PR section `## Leerpunt` with its scenario run lines and the template headings: confirmed with the merge of the last part of phase 6).
 
 | Dutch | English |
 |---|---|
@@ -123,8 +125,8 @@ older issues, PRs, ADRs and specs use those words. Read them as:
 
 ## Proposed terms
 
-Proposed in the phase 0 PR and in the PR of each part of `docs/template/specs/english-conversion-expand.md`; the owner
-confirms them with the merge. A term that is still open when its phase starts goes to the owner first.
+Proposed in the phase 0 PR and in the PR of each part of phase 2; the merge confirmed them. The conversion is done
+(spec `docs/template/specs/english-conversion-contract.md`): the code reads only the English column.
 
 | Dutch | English |
 |---|---|
@@ -136,6 +138,9 @@ confirms them with the merge. A term that is still open when its phase starts go
 | environment `NIEUWE_APP_WERKMAP`, `NIEUWE_APP_BEZETTE_POORTEN`, `NIEUWE_APP_INOTIFY_WATCHES`, `NIEUWE_APP_OS_RELEASE`, `NIEUWE_APP_PID1_COMM` | `NEW_APP_WORKTREE`, `NEW_APP_BUSY_PORTS`, `NEW_APP_INOTIFY_WATCHES`, `NEW_APP_OS_RELEASE`, `NEW_APP_PID1_COMM` |
 | environment in tests `KOOI_GEHEIM`, `KOOI_HOME`, `NEGEER_TERM`, `HOOK_VEROUDER`, `STUB_MIGRATIES`, `STUB_FAALT`, `MISE_FAALT`, `MISE_ONTBREEKT`, `MISE_BLIJFT_ONTBREKEN`, `PNPM_VERSIE` | `CAGE_SECRET`, `CAGE_HOME`, `IGNORE_TERM`, `HOOK_AGE`, `STUB_MIGRATIONS`, `STUB_FAILS`, `MISE_FAILS`, `MISE_MISSING`, `MISE_STAYS_MISSING`, `PNPM_VERSION` |
 | facts line `Begin met de feiten` / `Begin met taakrelevante feiten` | `Start with the facts` / `Start with task-relevant facts` |
+| status line suffix `gevalideerd: <sha>` | `validated: <sha>` |
+| CI job and script `leerpunt-check` | `lesson-check` |
+| check keys `docs:ac-toets:…`, `docs:normen:geen-basis`, `onderdrukkingen:geen-basis` | `docs:ac-check:…`, `docs:norms:no-base`, `onderdrukkingen:no-base` |
 | labels `leerpunt-onvolledig`, `leerpunt-zonder-bewijs` | `lesson-incomplete`, `lesson-without-evidence` |
 | issue title `Toolchain: achterstand of volgende major` | `Toolchain: backlog or next major` |
 | `.claude/gates.json` keys `paden`, `onderhoud`, `schrijven`, `besluit`, `altijdVragen`, `voorReview`, `goedkeurders`, `werkmapNegeer`, `leerpunt` | `paths`, `maintenance`, `write`, `decision`, `alwaysAsk`, `beforeReview`, `approvers`, `worktreeIgnore`, `lesson` |

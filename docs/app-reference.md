@@ -62,7 +62,7 @@ and as required checks exactly `requiredChecks` from `.claude/decisions.json` (`
 `test/scripts/github-ruleset.test.ts` keeps the ruleset equal to the CI workflows and this list equal to the ruleset payload.
 Running it again updates the existing ruleset. The script writes to GitHub with the login of the owner:
 
-<!-- terminal: eigenaar -->
+<!-- terminal: owner -->
 
 ```bash
 scripts/github-ruleset.sh BramLambertJansen/template
@@ -125,8 +125,8 @@ file belongs to the template, and a row of your own in it causes a conflict at e
 
 ```json
 {
-  "$comment": "Eigen beschermde paden van de app (docs/app-reference.md).",
-  "paden": { "payments/**": { "schrijven": "voorReview", "besluit": "besluit-pr" } }
+  "$comment": "Protected paths of the app itself (docs/app-reference.md).",
+  "paths": { "payments/**": { "write": "beforeReview", "decision": "decision-pr" } }
 }
 ```
 
@@ -136,9 +136,9 @@ file belongs to the template, and a row of your own in it causes a conflict at e
   only `owner` or `gate` does not (ADR 0093 point 4, spec agent-samenvoegen AC-2). `alwaysAsk` and decision `agent` are only possible
   in the template; a glob that is already in `.claude/gates.json` you do not repeat, tighten it with a more specific glob of your own.
   `check-docs` reports every deviation as `docs:gates-app:<…>` (`scripts/kit/check-docs.mjs`, `appViolations`).
-- The file itself is altijdVragen and besluit-pr (the floor): the main session writes it after the owner's approval, in a
-  PR of its own. The role gate only reads it once it is on `main` (`rails/hooks/lib/role-gate-context.mjs`, `configuratie`).
-- Then regenerate `.github/CODEOWNERS` and commit it along (a readable list, not a boundary; `check-docs` requires it to match); `node scripts/kit/facts.mjs path <pad>` shows the level,
+- The file itself is `alwaysAsk` and `decision-pr` (the floor): the main session writes it after the owner's approval, in a
+  PR of its own. The role gate only reads it once it is on `main` (`rails/hooks/lib/role-gate-context.mjs`, `configuration`).
+- Then regenerate `.github/CODEOWNERS` and commit it along (a readable list, not a boundary; `check-docs` requires it to match); `node scripts/kit/facts.mjs path <path>` shows the level,
   with an app source as `<glob> (app)`.
 
 ```bash

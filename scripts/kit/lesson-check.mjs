@@ -1,13 +1,12 @@
 // Issue check for lessons (ADR 0078 point 3, spec leerlus-bewijs AC-5, AC-6, AC-13, AC-20 and AC-22). Runs in the
 // workflow `lesson` on `issues` and `issue_comment`, from the default branch, with only `issues: write` and
 // `pull-requests: read`. Sets or removes the labels `lesson-incomplete` and `lesson-without-evidence` with one comment
-// per kind; closes, reopens or edits nothing. Each label and comment marker is also read under its English name (spec
-// english-conversion-names, rule 5 point 7) and is never doubled.
+// per kind; closes, reopens or edits nothing.
 // Only in the template repo (`maintenance.repository` in .claude/gates.json). Only `node:` and relative imports.
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
-import { pairAlternation } from '../../rails/hooks/lib/bilingual.mjs';
-import { dutchGates } from '../../rails/hooks/lib/path-table.mjs';
+import { wordPattern } from '../../rails/hooks/lib/parsed-words.mjs';
+import { gatesFrom } from '../../rails/hooks/lib/path-table.mjs';
 import {
   COMMENT_WITHOUT_EVIDENCE,
   commentIncomplete,
@@ -27,17 +26,6 @@ export const LABEL_INCOMPLETE = 'lesson-incomplete';
 export const LABEL_WITHOUT_EVIDENCE = 'lesson-without-evidence';
 const BOT = 'github-actions[bot]';
 const MARK = { incomplete: '<!-- lesson-check:incomplete -->', evidence: '<!-- lesson-check:without-evidence -->' };
-// The other name of each companion label and marker: read, and replaced by the name above, which is the one written.
-const DUTCH = new Map([
-  [LABEL_INCOMPLETE, 'leerpunt-onvolledig'],
-  [LABEL_WITHOUT_EVIDENCE, 'leerpunt-zonder-bewijs'],
-  [MARK.incomplete, '<!-- leerpunt-check:onvolledig -->'],
-  [MARK.evidence, '<!-- leerpunt-check:zonder-bewijs -->'],
-]);
-
-/** Both names of a companion label or marker, the written one first. @param {string} name */
-const bothNames = (name) => [name, DUTCH.get(name) ?? name];
-
 /** @typedef {{ name: string, action: string, number: number, open: boolean, body: string, labels: string[], reason: string }} Event */
 /** @typedef {{ label: string, on: boolean, comment: string | null, mark: string }} Step */
 
@@ -59,15 +47,15 @@ export function readEvent(event, name) {
 /**
  * What the check must verify for this event (AC-5, AC-6): the template on open, edit, label and reopen; the close
  * evidence on close, on labelling a closed issue and on a new comment on it; on reopen also remove the evidence label.
- * @param {Event} g @returns {{ template: boolean, close: boolean, reopened: boolean }}
+ * @param {Event} g @returns {{ form: boolean, close: boolean, reopened: boolean }}
  */
 export function toCheck(g) {
-  if (!g.labels.some(isLessonLabel)) return { template: false, close: false, reopened: false };
-  const template = g.name === 'issues' && ['opened', 'edited', 'labeled', 'reopened'].includes(g.action);
+  if (!g.labels.some(isLessonLabel)) return { form: false, close: false, reopened: false };
+  const form = g.name === 'issues' && ['opened', 'edited', 'labeled', 'reopened'].includes(g.action);
   const close =
     (g.name === 'issues' && (g.action === 'closed' || (g.action === 'labeled' && !g.open))) ||
     (g.name === 'issue_comment' && !g.open);
-  return { template, close, reopened: g.name === 'issues' && g.action === 'reopened' };
+  return { form, close, reopened: g.name === 'issues' && g.action === 'reopened' };
 }
 
 /**
@@ -90,14 +78,14 @@ export function stepsFor({ errors, verdict, reopened, fields = [] }) {
   }
   if (reopened) out.push({ label: LABEL_WITHOUT_EVIDENCE, on: false, comment: null, mark: MARK.evidence });
   else if (verdict !== null) {
-    const on = verdict === 'zonder-bewijs';
+    const on = verdict === 'without-evidence';
     out.push({ label: LABEL_WITHOUT_EVIDENCE, on, comment: on ? COMMENT_WITHOUT_EVIDENCE : null, mark: MARK.evidence });
   }
   return out;
 }
 
-// Spec leerlus-bewijs AC-13 (ADR 0101 point 2): a comment that starts with `duplicaat van #<nr>` (or `duplicate of #<nr>`).
-const DUPLICATE = new RegExp(String.raw`^\s*${pairAlternation('ownerComment', 'duplicaat van')} #(\d+)\b`, 'i');
+// Spec leerlus-bewijs AC-13 (ADR 0101 point 2): a comment that starts with `duplicate of #<nr>`.
+const DUPLICATE = new RegExp(String.raw`^\s*${wordPattern('ownerComment', 'duplicate of')} #(\d+)\b`, 'i');
 
 /**
  * Is the REST body of `repos/<repo>/issues/<nr>` a lesson: an issue (no `pull_request`) with the label `lesson` or
@@ -135,19 +123,18 @@ export function duplicateTargets(number, comments, accounts) {
  * @param {number} number
  * @param {{ prs: { merged: boolean, body: string }[], comments: import('./lesson.mjs').Comment[], reason: string, accounts?: unknown }} source
  * @param {(target: number) => Promise<unknown>} fetchTarget
- * @returns {Promise<'bewijs' | 'achterhaald' | 'duplicaat' | 'zonder-bewijs'>}
+ * @returns {Promise<'evidence' | 'outdated' | 'duplicate' | 'without-evidence'>}
  */
 export async function judgeClosing(number, source, fetchTarget) {
   const verdict = closingVerdict(number, source);
-  if (verdict !== 'zonder-bewijs' || source.reason !== 'duplicate') return verdict;
+  if (verdict !== 'without-evidence' || source.reason !== 'duplicate') return verdict;
   for (const target of duplicateTargets(number, source.comments, source.accounts))
-    if (isLessonTarget(await fetchTarget(target))) return 'duplicaat';
-  return 'zonder-bewijs';
+    if (isLessonTarget(await fetchTarget(target))) return 'duplicate';
+  return 'without-evidence';
 }
 
-// Spec leerlus-bewijs AC-20 (ADR 0109): `opgelost: <lijst>` with PR (`#834`), commit (7 to 40 lower-case hex) or `ADR 0100`.
-// The English `resolved:` reads the same list (spec english-conversion-expand AC-22).
-const RESOLVED = new RegExp(String.raw`^\s*${pairAlternation('ownerComment', 'opgelost:')}(.*)$`, 'is');
+// Spec leerlus-bewijs AC-20 (ADR 0109): `resolved: <list>` with PR (`#834`), commit (7 to 40 lower-case hex) or `ADR 0100`.
+const RESOLVED = new RegExp(String.raw`^\s*${wordPattern('ownerComment', 'resolved:')}(.*)$`, 'is');
 // The closing line a cloud session gets added to every comment: exactly this, after an empty line, at the very end.
 const CLOUD_FOOTER = /\r?\n\r?\n---\r?\n_Generated by \[Claude Code\]\(https:\/\/claude\.ai\/code\)_\s*$/;
 const REFERENCES = /** @type {const} */ ([
@@ -168,7 +155,7 @@ function readReference(element) {
 }
 
 /**
- * The references of an `opgelost:` comment in order (pure), or `null` when the comment does not have exactly that form.
+ * The references of a `resolved:` comment in order (pure), or `null` when the comment does not have exactly that form.
  * @param {string} body @returns {Reference[] | null}
  */
 export function readResolved(body) {
@@ -185,23 +172,23 @@ export function readResolved(body) {
 }
 
 /**
- * Evidence via a close as resolved (AC-20): reason `completed` and at least one `opgelost:` comment from an owner
+ * Evidence via a close as resolved (AC-20): reason `completed` and at least one `resolved:` comment from an owner
  * account in `accounts` (AC-22) whose every PR is merged into the default branch. `fetchPr` gives the REST body of the PR,
  * or `null` on 404 or 410.
  * The issue number is in the signature for the same shape as `judgeClosing`; the resolved branch does not use it.
  * @param {number} _number
  * @param {{ reason: string, comments: import('./lesson.mjs').Comment[], defaultBranch: string, accounts?: unknown }} source
  * @param {(pr: number) => Promise<unknown>} fetchPr
- * @returns {Promise<'opgelost' | 'zonder-bewijs'>}
+ * @returns {Promise<'fixed' | 'without-evidence'>}
  */
 export async function judgeResolved(_number, source, fetchPr) {
-  if (source.reason !== 'completed') return 'zonder-bewijs';
+  if (source.reason !== 'completed') return 'without-evidence';
   const ids = ownerIds(source.accounts);
   for (const comment of source.comments) {
     const references = fromOwner(ids, comment) ? readResolved(comment.body) : null;
-    if (references !== null && (await allPrsMerged(references, source.defaultBranch, fetchPr))) return 'opgelost';
+    if (references !== null && (await allPrsMerged(references, source.defaultBranch, fetchPr))) return 'fixed';
   }
-  return 'zonder-bewijs';
+  return 'without-evidence';
 }
 
 /**
@@ -218,19 +205,19 @@ async function allPrsMerged(references, branch, fetchPr) {
 
 /** @param {string} text @returns {string | null} */
 export function maintenanceRepo(text) {
-  const repo = fieldOf(fieldOf(dutchGates(JSON.parse(text)), 'onderhoud'), 'repository');
+  const repo = fieldOf(fieldOf(gatesFrom(JSON.parse(text)), 'maintenance'), 'repository');
   return typeof repo === 'string' ? repo : null;
 }
 
 /** `lesson.accounts` from the text of .claude/gates.json, not validated (AC-22; the pure functions check it). @param {string} text */
 function lessonAccounts(text) {
-  return fieldOf(fieldOf(dutchGates(JSON.parse(text)), 'leerpunt'), 'accounts');
+  return fieldOf(fieldOf(gatesFrom(JSON.parse(text)), 'lesson'), 'accounts');
 }
 
 /** @param {string} name */
 function env(name) {
   const value = process.env[name];
-  if (value === undefined || value === '') throw new Error(`${name} ontbreekt`);
+  if (value === undefined || value === '') throw new Error(`${name} is missing`);
   return value;
 }
 
@@ -272,8 +259,8 @@ async function allComments(issue) {
   throw new Error(`${issue}: more than 3000 comments`);
 }
 
-const CLOSING_QUERY = `query($owner: String!, $name: String!, $nummer: Int!) {
-  repository(owner: $owner, name: $name) { issue(number: $nummer) {
+const CLOSING_QUERY = `query($owner: String!, $name: String!, $number: Int!) {
+  repository(owner: $owner, name: $name) { issue(number: $number) {
     closedByPullRequestsReferences(first: 20, includeClosedPrs: true) { nodes { merged body } }
   } }
 }`;
@@ -316,22 +303,20 @@ function fetchPr(repo) {
 async function closingVerdictFor(repo, g, accounts) {
   const source = { ...(await closingSource(repo, g.number)), reason: g.reason, accounts };
   const verdict = await judgeClosing(g.number, source, fetchIssue(repo));
-  if (verdict !== 'zonder-bewijs' || g.reason !== 'completed') return verdict;
+  if (verdict !== 'without-evidence' || g.reason !== 'completed') return verdict;
   const defaultBranch = String(fieldOf(await api(`repos/${repo}`), 'default_branch') ?? '');
   return judgeResolved(g.number, { ...source, defaultBranch }, fetchPr(repo));
 }
 
 /**
- * The label calls of a step: on leaves exactly one of the two names on the issue, off removes both.
+ * The label call of a step: on sets the label once, off removes it.
  * @param {string} issue @param {Event} g @param {Step} step
  */
 async function setLabel(issue, g, step) {
-  const names = bothNames(step.label);
-  const present = names.filter((name) => g.labels.includes(name));
-  if (step.on && present.length === 0) await api(`${issue}/labels`, { method: 'POST', body: { labels: [step.label] } });
-  // Off also removes a name the payload does not show: an earlier run may just have set it (DELETE on 404 is fine).
-  for (const name of step.on ? present.slice(1) : names)
-    await api(`${issue}/labels/${encodeURIComponent(name)}`, { method: 'DELETE' });
+  // Off also removes a label the payload does not show: an earlier run may just have set it (DELETE on 404 is fine).
+  if (!step.on) await api(`${issue}/labels/${encodeURIComponent(step.label)}`, { method: 'DELETE' });
+  else if (!g.labels.includes(step.label))
+    await api(`${issue}/labels`, { method: 'POST', body: { labels: [step.label] } });
 }
 
 /** @param {string} repo @param {Event} g @param {Step} step */
@@ -342,9 +327,7 @@ async function execute(repo, g, step) {
   const text = `${step.mark}\n${step.comment}`;
   // Only an own comment: someone else can type the marker too (then the bot would overwrite that comment).
   const existing = (await allComments(issue)).find(
-    (c) =>
-      fieldOf(fieldOf(c, 'user'), 'login') === BOT &&
-      bothNames(step.mark).some((mark) => String(fieldOf(c, 'body') ?? '').startsWith(mark)),
+    (c) => fieldOf(fieldOf(c, 'user'), 'login') === BOT && String(fieldOf(c, 'body') ?? '').startsWith(step.mark),
   );
   if (existing === undefined) await api(`${issue}/comments`, { method: 'POST', body: { body: text } });
   else
@@ -362,7 +345,7 @@ async function main() {
   const g = readEvent(JSON.parse(readFileSync(env('GITHUB_EVENT_PATH'), 'utf8')), env('GITHUB_EVENT_NAME'));
   const check = toCheck(g);
   const fields = readTemplate(readFileSync(path.join(ROOT, '.github/ISSUE_TEMPLATE/lesson.yml'), 'utf8'));
-  const errors = check.template ? checkBody(g.body, fields, g.number) : null;
+  const errors = check.form ? checkBody(g.body, fields) : null;
   const verdict = check.close ? await closingVerdictFor(repo, g, lessonAccounts(gates)) : null;
   for (const step of stepsFor({ errors, verdict, reopened: check.reopened, fields })) await execute(repo, g, step);
 }

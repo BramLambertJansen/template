@@ -35,7 +35,7 @@ async function messages(files: Record<string, string>): Promise<string[]> {
   return (await docsViolations(repo(files))).map(({ message }) => message);
 }
 
-/** The link messages ("wijst naar niets") about `file`. */
+/** The link messages ("points to nothing") about `file`. */
 async function linkMessages(files: Record<string, string>, file: string): Promise<string[]> {
   return (await messages(files)).filter(
     (message) => message.startsWith(`${file}:`) && message.includes('points to nothing'),
@@ -43,7 +43,7 @@ async function linkMessages(files: Record<string, string>, file: string): Promis
 }
 
 const SHA = 'a'.repeat(40);
-const ADR = { 'docs/adr/0001-demo.md': '# 0001 — Demo\n\nStatus: geaccepteerd\n' };
+const ADR = { 'docs/adr/0001-demo.md': '# 0001 — Demo\n\nStatus: accepted\n' };
 
 function spec(status: string, name = 'a', lines: string[] = []): string {
   return [
@@ -54,7 +54,7 @@ function spec(status: string, name = 'a', lines: string[] = []): string {
     '',
     `# Spec ${name}`,
     '',
-    '## Hergebruik en UX',
+    '## Reuse and UX',
     '',
     'Existing kit.',
     '',
@@ -63,24 +63,24 @@ function spec(status: string, name = 'a', lines: string[] = []): string {
   ].join('\n');
 }
 
-const ARCHIVED = { 'docs/specs/archief/a.md': spec('vervallen') };
+const ARCHIVED = { 'docs/specs/archief/a.md': spec('withdrawn') };
 
 describe('specarchief-en-bouwvorm/AC-4: links resolve to the spec archive', () => {
   test('specarchief-en-bouwvorm/AC-4 a link ../adr/<adr>.md in an archived spec: green', async () => {
     const file = 'docs/specs/archief/a.md';
-    const files = { ...ADR, [file]: spec('vervallen', 'a', ['See [0001](../adr/0001-demo.md).']) };
+    const files = { ...ADR, [file]: spec('withdrawn', 'a', ['See [0001](../adr/0001-demo.md).']) };
     expect(await linkMessages(files, file)).toStrictEqual([]);
   });
 
   test('specarchief-en-bouwvorm/AC-4 a link a.md in a built spec to an archived a.md: green', async () => {
     const file = 'docs/specs/b.md';
-    const files = { ...ARCHIVED, [file]: spec('gebouwd # #120', 'b', ['See [a](a.md).']) };
+    const files = { ...ARCHIVED, [file]: spec('built # #120', 'b', ['See [a](a.md).']) };
     expect(await linkMessages(files, file)).toStrictEqual([]);
   });
 
   test('specarchief-en-bouwvorm/AC-4 a link ../specs/a.md from an ADR to an archived a.md: green', async () => {
     const file = 'docs/adr/0002-ander.md';
-    const files = { ...ARCHIVED, [file]: '# 0002 — Other\n\nStatus: geaccepteerd\n\nSee [a](../specs/a.md).\n' };
+    const files = { ...ARCHIVED, [file]: '# 0002 — Other\n\nStatus: accepted\n\nSee [a](../specs/a.md).\n' };
     expect(await linkMessages(files, file)).toStrictEqual([]);
   });
 
@@ -94,19 +94,19 @@ describe('specarchief-en-bouwvorm/AC-4: links resolve to the spec archive', () =
 
 describe('specarchief-en-bouwvorm/AC-5: a name from the archive does not come back', () => {
   test('specarchief-en-bouwvorm/AC-5 different names in both directories: no message about the archive', async () => {
-    const list = await messages({ ...ARCHIVED, 'docs/specs/b.md': spec('voorstel', 'b') });
+    const list = await messages({ ...ARCHIVED, 'docs/specs/b.md': spec('proposed', 'b') });
     expect(list.filter((message) => message.includes('archief'))).toStrictEqual([]);
   });
 });
 
-// ADR 0104: the marker `(nog niet gebouwd)` is dropped; an AC without a test is not built by itself. Rule 6 is a
+// ADR 0104: the marker `(not yet built)` is dropped; an AC without a test is not built by itself. Rule 6 is a
 // ratchet against the merge base: only the loss of an AC that was built on main is red. A new AC without a test is
 // not, not even without a marker.
 describe('specarchief-en-bouwvorm/AC-7: rule 6 counts only the loss of a built AC', () => {
   const TEST = { 'test/demo.test.ts': "test('demo/AC-1 works', () => {});\n" };
   const SPEC = 'docs/specs/demo.md';
   const acs = [
-    '## Acceptatiecriteria',
+    '## Acceptance criteria',
     '',
     '- **demo/AC-1** — Given something, then something.',
     '- **demo/AC-2** — Given more, then more.',
@@ -114,7 +114,7 @@ describe('specarchief-en-bouwvorm/AC-7: rule 6 counts only the loss of a built A
 
   /** Base (origin/main): spec with AC-1 and AC-2 and a test for AC-1; head: `head` (null removes). */
   const loss = async (head: Record<string, string | null>): Promise<string[]> => {
-    const root = repo({ ...TEST, [SPEC]: spec('goedgekeurd', 'demo', acs) });
+    const root = repo({ ...TEST, [SPEC]: spec('approved', 'demo', acs) });
     execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@t', 'commit', '-qm', 'base'], { cwd: root });
     execFileSync('git', ['update-ref', 'refs/remotes/origin/main', 'HEAD'], { cwd: root });
     for (const [file, content] of Object.entries(head)) {
@@ -138,19 +138,15 @@ describe('specarchief-en-bouwvorm/AC-7: rule 6 counts only the loss of a built A
   });
 });
 
-describe('specarchief-en-bouwvorm/AC-11: check-docs refuses the old form with a SHA in docs/specs/', () => {
-  test('specarchief-en-bouwvorm/AC-11 gebouwd # #N; gevalideerd: <sha> in docs/specs/: red with the message', async () => {
-    const list = await messages({ 'docs/specs/a.md': spec(`gebouwd # #130; gevalideerd: ${SHA}`) });
-    expect(
-      list.filter((message) => message.startsWith('docs/specs/a.md: status line with gevalideerd: ')),
-    ).toHaveLength(1);
-    expect(list.join('\n')).toMatch(
-      /^docs\/specs\/a\.md: status line with gevalideerd: .+; write status: built # #.+ \(ADR 0080\)$/m,
-    );
-  });
-
-  test('specarchief-en-bouwvorm/AC-11 gebouwd # #N without a SHA: no message about gevalideerd', async () => {
-    const list = await messages({ 'docs/specs/a.md': spec('gebouwd # #130') });
-    expect(list.filter((message) => message.includes('gevalideerd'))).toStrictEqual([]);
-  });
+describe('specarchief-en-bouwvorm/AC-11: check-docs refuses a status line with the retired word, with or without a SHA', () => {
+  test.each([`built # #130; validated: ${SHA}`, 'built # #130'])(
+    'specarchief-en-bouwvorm/AC-11 %s: red',
+    async (status) => {
+      const list = await messages({ 'docs/specs/a.md': spec(status) });
+      expect(
+        list.filter((message) => message.startsWith('docs/specs/a.md') && message.includes('status')),
+      ).toHaveLength(1);
+      expect(list.join('\n')).not.toContain('write status: built');
+    },
+  );
 });

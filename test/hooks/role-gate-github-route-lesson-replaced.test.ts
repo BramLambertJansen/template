@@ -35,9 +35,8 @@ function run(tool: string, { agent = '', cloud = false, input = {} }: Stub) {
 const bash = (command: string, stub: Stub = {}) => run('Bash', { ...stub, input: { command } });
 
 // The lesson reads of Reuse and UX; the repository may be written as the placeholder of the spec or filled in.
-// CHANGED (english-conversion-names, rule 5 point 7): the search that the role gate prints names both labels.
 const searchRead = (repo: string, term: string) =>
-  `gh api "search/issues?q=repo:${repo}+is:issue+is:open+label:lesson,leerpunt+${term}" --jq '[.items[] | {number, title, user: .user.login}]'`;
+  `gh api "search/issues?q=repo:${repo}+is:issue+is:open+label:lesson+${term}" --jq '[.items[] | {number, title, user: .user.login}]'`;
 const viewRead = (repo: string, n: string) =>
   `gh api "repos/${repo}/issues/${n}" --jq '{state, title, user: .user.login, labels: [.labels[].name], pr: (.pull_request != null)}'`;
 const eitherRepo = (read: (repo: string) => string) => [read('<template.repository>'), read(TEMPLATE)];
@@ -64,7 +63,7 @@ const REPLACED: Form[] = [
     [CREATE],
     'gh issue create --title t --body b',
     'gh issue new',
-    `gh issue create --repo ${TEMPLATE} --label leerpunt --title t --body-file b.md`,
+    `gh issue create --repo ${TEMPLATE} --label lesson --title t --body-file b.md`,
   ),
   ...forms([COMMENT], 'gh issue comment 5 --body text', `gh issue comment --repo ${TEMPLATE} 5 --body-file b.md`),
   ...forms([UPDATE], 'gh issue edit 5 --title t', `gh issue edit --repo ${TEMPLATE} 5 --body-file b.md`),
@@ -179,7 +178,7 @@ describe('what keeps passing', () => {
 
 /** The gates of an app: no `maintenance`, so `{owner}/{repo}` is another repository than `template.repository`. */
 function appConfig(template: string) {
-  const gates = readFileSync('.claude/gates.json', 'utf8').replace(/^ *"(?:onderhoud|maintenance)": .*\n/m, '');
+  const gates = readFileSync('.claude/gates.json', 'utf8').replace(/^ *"(?:maintenance|maintenance)": .*\n/m, '');
   return loadConfig(gates.replace(/("template": \{ "repository": )"[^"]*"/, `$1"${template}"`));
 }
 

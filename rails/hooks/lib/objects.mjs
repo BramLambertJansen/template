@@ -59,7 +59,7 @@ export function trustedText(root, sha, path) {
 }
 
 /**
- * Like `trustedText`, but with absence (spec app-padtabel): `{ afwezig: true }` only if a verified tree on the path
+ * Like `trustedText`, but with absence (spec app-padtabel): `{ absent: true }` only if a verified tree on the path
  * does not hold the name, the text for a verified regular blob; throws on a hash error, another mode (symlink, submodule,
  * tree) or an unreadable commit or tree. That way a forged object cannot fake absence.
  * @param {string} root @param {string} sha @param {string} path @returns {string | { absent: true }}
@@ -107,18 +107,14 @@ export function trustedCommit(root, sha) {
   }
 }
 
-/** The two environment names of the anchor (spec english-conversion-names, rule 5 point 3). */
-export const ANCHOR_NAMES = ['RAILS_ANKER', 'RAILS_ANCHOR'];
-// No object id, so every reader takes it as a set but unusable anchor, never as "no anchor".
-export const CONFLICTING_ANCHOR = 'RAILS_ANKER and RAILS_ANCHOR differ';
+/** The environment name of the anchor. */
+export const ANCHOR_NAME = 'RAILS_ANCHOR';
 
 /**
- * The anchor SHA the stub loader passes on (ADR 0045 point 3), or null outside a hook (tests, scripts). Either name
- * counts; two different values are an invalid anchor.
+ * The anchor SHA the stub loader passes on (ADR 0045 point 3), or null outside a hook (tests, scripts).
  * @param {Record<string, string | undefined>} [env]
  */
 export function anchor(env = process.env) {
-  const values = new Set(ANCHOR_NAMES.map((name) => env[name] ?? '').filter((value) => value !== ''));
-  if (values.size > 1) return CONFLICTING_ANCHOR;
-  return [...values][0] ?? null;
+  const value = env[ANCHOR_NAME] ?? '';
+  return value === '' ? null : value;
 }

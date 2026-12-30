@@ -26,7 +26,7 @@ function componentOf(token) {
   return (
     [...COMPONENTS, ...BASE_GROUPS]
       .filter((name) => token.startsWith(`--${name}-`))
-      .sort((a, b) => b.length - a.length)[0] ?? '(onbekend)'
+      .sort((a, b) => b.length - a.length)[0] ?? '(unknown)'
   );
 }
 
@@ -146,17 +146,17 @@ export function tokenOverview(css, paths) {
   /** @type {Record<string, TokenItem[]>} */
   const groups = Object.fromEntries([...TOKEN_GROUPS, 'other'].map((group) => [group, []]));
   const sources = [
-    { decls: semantic, path: paths.semantic, semantisch: true },
-    { decls: components, path: paths.components, semantisch: false },
+    { decls: semantic, path: paths.semantic, isSemantic: true },
+    { decls: components, path: paths.components, isSemantic: false },
   ];
-  for (const { decls, path, semantisch } of sources) {
+  for (const { decls, path, isSemantic } of sources) {
     for (const decl of decls.filter((item) => item.selector === ':root')) {
       const linked = integration.get(decl.name);
-      const own = semantisch ? appValue(app, decl.name, paths.theme) : undefined;
+      const own = isSemantic ? appValue(app, decl.name, paths.theme) : undefined;
       // Known but without a group (`--radius`): only visible when the app overrides it.
       const group = linked?.group ?? (own === undefined ? undefined : 'other');
       if (group === undefined) continue;
-      const dark = semantisch ? valueFor(semantic, decl.name, DARK) : undefined;
+      const dark = isSemantic ? valueFor(semantic, decl.name, DARK) : undefined;
       groups[group]?.push({
         token: decl.name,
         classes: linked?.classes ?? [],
@@ -235,8 +235,8 @@ export function readTokens() {
 }
 
 /**
- * The items as `--json` prints them, here and in `facts.mjs tokens`. The fields keep their Dutch names until the last phase of the English conversion:
- * the script is in every app, so code there may read them.
+ * The items as `--json` prints them, here and in `facts.mjs tokens`. The script is in every app, so code there may read
+ * the fields.
  * @param {Record<string, readonly TokenItem[]>} groups
  */
 export function jsonForm(groups) {

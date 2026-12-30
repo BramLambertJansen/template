@@ -67,6 +67,6 @@ two `alter role` lines and `grant connect`), then set `JOBS_DATABASE_URL`, then 
 
 ## Rotating a secret
 
-`alter role <rol> password '<nieuw>';`, then update the URL in the secret manager and roll out the app again. Existing
+`alter role <role> password '<new>';`, then update the URL in the secret manager and roll out the app again. Existing
 connections keep working until they end. For `app_jobs`: an instance with the old password cannot
 start after a restart (startup check, ADR 0049 point 3); so roll out the new URL before or right after the change.

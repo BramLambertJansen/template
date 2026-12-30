@@ -1,12 +1,11 @@
 // Spec agent-recepten: the recipe card docs/operations/recipes.md as the facts section `recipes` and as the source for
-// the check docs:recept-rolhek (recipe-role-gate.mjs). Pure: the caller reads the file.
+// the check docs:recipe-role-gate (recipe-role-gate.mjs). Pure: the caller reads the file.
 
-import { canonical, pairAlternation } from '../../rails/hooks/lib/bilingual.mjs';
+import { canonical, wordPattern } from '../../rails/hooks/lib/parsed-words.mjs';
 
 export const CARD = 'docs/operations/recipes.md';
-// Each column takes only its own Dutch or English word from the shared word table (spec english-conversion-expand, deel J).
 const HEADING = new RegExp(
-  `^\\|\\s*${pairAlternation('recipeTable', 'Taak')}\\s*\\|\\s*${pairAlternation('recipeTable', 'Lokaal')}\\s*\\|\\s*Cloud\\s*\\|\\s*$`,
+  `^\\|\\s*${wordPattern('recipeTable', 'Task')}\\s*\\|\\s*${wordPattern('recipeTable', 'Local')}\\s*\\|\\s*Cloud\\s*\\|\\s*$`,
 );
 const SEPARATOR = /^\|[\s:|-]+\|\s*$/;
 
@@ -26,7 +25,7 @@ export function cells(line) {
 }
 
 /**
- * The rows of the card with their line number (1-based); `idem` in Cloud is the value of Lokaal. Without a heading no rows.
+ * The rows of the card with their line number (1-based); `same` in Cloud is the value of Local. Without a heading no rows.
  * @param {string} text @returns {Row[]}
  */
 export function cardRows(text) {
@@ -40,7 +39,7 @@ export function cardRows(text) {
     if (!line.trimStart().startsWith('|')) break;
     if (SEPARATOR.test(line)) continue;
     const [task = '', local = '', cloud = ''] = cells(line);
-    rows.push({ task, local, cloud: canonical('recipeTable', cloud) === 'idem' ? local : cloud, line: index + 1 });
+    rows.push({ task, local, cloud: canonical('recipeTable', cloud) === 'same' ? local : cloud, line: index + 1 });
   }
   return rows;
 }
@@ -60,7 +59,7 @@ export function recipesSection(text, { cloud, all }) {
   /** @type {unknown[]} */
   let content;
   if (text === null) content = [`${CARD} is missing`];
-  else if (rows.length === 0) content = [`${CARD}: no table with | Taak | Lokaal | Cloud |`];
+  else if (rows.length === 0) content = [`${CARD}: no table with | Task | Local | Cloud |`];
   else content = all ? rows : rows.map((row) => ({ task: row.task, command: cloud ? row.cloud : row.local }));
   return { json: content, heading, content };
 }

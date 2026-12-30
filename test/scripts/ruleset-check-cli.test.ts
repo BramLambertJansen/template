@@ -34,8 +34,8 @@ const ACTIONS_PATH = `repos/${REPO}/actions/permissions`;
 
 const RULESET_GREEN = `✓ ruleset: ruleset main of ${REPO} equal to scripts/github-ruleset.sh`;
 const SETTINGS_GREEN = `✓ settings: repo settings of ${REPO} equal to docs/app-reference.md`;
-const NO_GITHUB = '✗ ruleset-controle: origin is no GitHub repository';
-const NO_CHECKS = '✗ ruleset-controle: .claude/decisions.json: requiredChecks is missing or empty';
+const NO_GITHUB = '✗ ruleset-check: origin is no GitHub repository';
+const NO_CHECKS = '✗ ruleset-check: .claude/decisions.json: requiredChecks is missing or empty';
 const USAGE = 'Usage: node scripts/kit/ruleset-check.mjs';
 
 // The spec names docs/app-reference.md for the repairs that named docs/new-app.md, not the place in that page.
@@ -168,19 +168,19 @@ interface Case {
 }
 
 const NOT_AVAILABLE: Finding = {
-  code: 'RULESETS_NIET_BESCHIKBAAR',
+  code: 'RULESETS_NOT_AVAILABLE',
   what: `GitHub gives no rulesets on ${REPO}: a private repo needs GitHub Pro or Team`,
   repair: new RegExp(
     `the owner chooses Pro, an organisation with Team, or public; then they run scripts/github-ruleset\\.sh ${REPO} ${PAGE}`,
   ),
 };
 const NO_RULESET: Finding = {
-  code: 'GEEN_RULESET',
+  code: 'NO_RULESET',
   what: `no ruleset main on ${REPO}`,
   repair: new RegExp(`the owner runs scripts/github-ruleset\\.sh ${REPO} ${PAGE}`),
 };
 const notActive = (what: string): Finding => ({
-  code: 'RULESET_NIET_ACTIEF',
+  code: 'RULESET_NOT_ACTIVE',
   what: `ruleset main is not active on the default branch: ${what}`,
   repair: rerun,
 });
@@ -190,7 +190,7 @@ const bypass = (what: string): Finding => ({
   repair: rerun,
 });
 const rules = (what: string): Finding => ({
-  code: 'REGELS',
+  code: 'RULES',
   what: `rules of ruleset main differ: ${what}`,
   repair: rerun,
 });
@@ -200,17 +200,17 @@ const checks = (what: string): Finding => ({
   repair: rerun,
 });
 const rulesetUnreadable = (what: string): Finding => ({
-  code: 'RULESET_ONLEESBAAR',
+  code: 'RULESET_UNREADABLE',
   what: `ruleset main cannot be read: ${what}`,
   repair: READ_REPAIR,
 });
 const mergeMethods = (what: string): Finding => ({
-  code: 'MERGE_METHODEN',
+  code: 'MERGE_METHODS',
   what: `merge settings differ: ${what}`,
   repair: SETTING_REPAIR,
 });
 const workflowRights = (what: string): Finding => ({
-  code: 'WORKFLOW_RECHTEN',
+  code: 'WORKFLOW_PERMISSIONS',
   what: `workflow permissions differ: ${what}`,
   repair: SETTING_REPAIR,
 });
@@ -219,9 +219,9 @@ const actions = (what: string): Finding => ({
   what: `Actions settings differ: ${what}`,
   repair: SETTING_REPAIR,
 });
-const SHA_UNKNOWN: Finding = { code: 'SHA_PINNING_ONBEKEND', what: 'sha_pinning_required unknown', repair: SHA_REPAIR };
+const SHA_UNKNOWN: Finding = { code: 'SHA_PINNING_UNKNOWN', what: 'sha_pinning_required unknown', repair: SHA_REPAIR };
 const settingsUnreadable = (what: string): Finding => ({
-  code: 'INSTELLINGEN_ONLEESBAAR',
+  code: 'SETTINGS_UNREADABLE',
   what: `repo settings cannot be read: ${what}`,
   repair: READ_REPAIR,
 });

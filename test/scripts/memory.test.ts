@@ -3,7 +3,7 @@ import { memoryTight, highLoad, tightAndLoaded, vitestWorkers, littleMemory } fr
 import { expectNegativeTable } from '../support/negative-table';
 
 const GIB = 1024 ** 3;
-// An empty override counts as no override, regardless of GATE_WEINIG_GEHEUGEN in the environment of the test run.
+// An empty override counts as no override, regardless of GATE_LOW_MEMORY in the environment of the test run.
 // Low load and fixed cpus: without these fields littleMemory measures the real CPU load of the machine.
 const clean = { override: '', total: 32 * GIB, available: 16 * GIB, platform: 'linux', last: 0, cpus: 4 };
 
@@ -14,7 +14,7 @@ test('roomy host: no limit', () => {
 test.each([
   { override: '1', expected: true, measurement: clean },
   { override: '0', expected: false, measurement: { ...clean, total: 4 * GIB, available: 1 * GIB } },
-])('GATE_WEINIG_GEHEUGEN=$override wins over the measurement', ({ override, expected, measurement }) => {
+])('GATE_LOW_MEMORY=$override wins over the measurement', ({ override, expected, measurement }) => {
   expect(littleMemory({ ...measurement, override })).toBe(expected);
 });
 
@@ -73,7 +73,7 @@ test('load just below cpus: no limit (base load = cpus is low)', () => {
   });
 });
 
-test('GATE_WEINIG_GEHEUGEN=0 wins over high load (and over low memory)', () => {
+test('GATE_LOW_MEMORY=0 wins over high load (and over low memory)', () => {
   expectNegativeTable({
     base: { ...clean, last: 16, cpus: 8 },
     check: (measurement) => littleMemory(measurement),
@@ -87,7 +87,7 @@ test('GATE_WEINIG_GEHEUGEN=0 wins over high load (and over low memory)', () => {
   });
 });
 
-test('GATE_WEINIG_GEHEUGEN=1 stays low at low load', () => {
+test('GATE_LOW_MEMORY=1 stays low at low load', () => {
   expect(littleMemory({ ...quiet, override: '1' })).toBe(true);
 });
 

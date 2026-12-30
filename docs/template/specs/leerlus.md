@@ -31,7 +31,7 @@ Decision: [ADR 0059](../adr/0059-leerlus-van-app-naar-template.md) (owner, 2026-
 | Closing question after the merge | the existing closing line of `opleveren` |
 | Third CI round on the same cause | stop reason (b) of `opleveren`; CI rounds from `pnpm metrics` |
 | Owner correction | corrections from `pnpm metrics` and the owner's messages in the session |
-| Blocking review finding | the lines `Leerpunt: ja (<soort>)` in the reviewer report |
+| Blocking review finding | the lines `Lesson: yes (<kind>)` in the reviewer report |
 | Second failed correction attempt | the stop-and-ask from `CLAUDE.md` ("After two failed correction attempts") in the session |
 
 The template repo is the value of `template.repository` in `.claude/gates.json` (spec `template-repo`), in the template
@@ -81,7 +81,7 @@ n/a for `docs/golden-path.md` (no resource); rails work follows the existing sha
   value below it, in the order above. Title: `Lesson: <kind>: <one sentence>`.
 - Closing step in `opleveren` (after the existing closing line), the original text, replaced by step 8 of spec `retro` (AC-14): `Walk through the signal moments of this session: closing question, third CI round, owner correction (pnpm metrics), blocking review finding (Leerpunt: ja), second failed correction attempt. For each lesson learned: Lesson? Generic: file it following the issue template leerpunt (gh issue create to template.repository with --label leerpunt) and report only the issue number (#<nr>), not the text. Only for this app: a path rule, spec or ADR (`docs/specs/`, `docs/adr/`) in the app, no issue. Nothing: say "no lesson".`
 - Last line of `opleveren` (end of step 8), verbatim: `Workflow clean; start a new session for new work.` (owner decision 26-11-2026, lesson #560).
-- Reviewer, per blocking finding the line: `Leerpunt: ja (<soort>)` or `Leerpunt: nee`.
+- Reviewer, per blocking finding the line: `Lesson: yes (<kind>)` or `Lesson: no`.
 - Focus order and keyboard: n/a — no own UI.
 
 ## Acceptance criteria
@@ -103,8 +103,8 @@ n/a for `docs/golden-path.md` (no resource); rails work follows the existing sha
   session line from "Reuse and UX" (owner decision 26-11-2026, lesson #560); a closing step that shows the text of the lesson
   or a missing session line makes the test fail.
   Test: `test/rails/deliver-skill-text.test.ts`, `test/rails/deliver-lesson-notice.test.ts`
-- **leerlus/AC-4** — `.claude/agents/reviewer.md` asks per blocking finding for the line `Leerpunt: ja (<soort>)` or
-  `Leerpunt: nee`, with the same list of kinds as the template (the test compares).
+- **leerlus/AC-4** — `.claude/agents/reviewer.md` asks per blocking finding for the line `Lesson: yes (<kind>)` or
+  `Lesson: no`, with the same list of kinds as the template (the test compares).
   Test: `test/rails/lesson-template.test.ts`
 - **leerlus/AC-5** — Role gate, main session: `gh issue create` with `--repo`/`-R` equal to `template.repository`
   (since spec `template-repo`, also in an app; case-insensitive, shape `<owner>/<repo>`) and exactly one label
@@ -130,7 +130,7 @@ n/a for `docs/golden-path.md` (no resource); rails work follows the existing sha
   mentions or that chain is missing, the test fails. Test: `test/rails/deliver-skill-text.test.ts`
 - **leerlus/AC-11** — Changed by deliver/AC-9: the lesson step of `deliver` names all five signal moments (closing question, third CI round,
   owner correction, blocking review finding, second failed correction attempt) with their source from the table under "Roles and
-  who sees what" (`pnpm metrics` for CI rounds and corrections, `Leerpunt: ja` from the reviewer report). If a moment or
+  who sees what" (`pnpm metrics` for CI rounds and corrections, `Lesson: yes` from the reviewer report). If a moment or
   its source is missing, the test fails. Test: `test/rails/deliver-skill-text.test.ts`
 - **leerlus/AC-10** — `docs/operations/st-09-field-trial.md` asks in the final report for the three counts from the
   measurement agreement under "Test plan" (total, picked up, repeats), with the command `gh issue list --label leerpunt --state all`

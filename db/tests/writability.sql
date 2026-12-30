@@ -14,11 +14,11 @@
 --     Effective privilege (table grant, column grant, PUBLIC, really inherited via INHERIT; a SET-only membership does
 --     not count). p_kolom null = any table or column privilege, else that one. p_recht 'INSERT'/'SELECT'/...
 --   i_kandidaten(p_rel regclass default null, p_rollen text[] default null) returns setof text
---     Rows '<schema.tabel>|<rol>' for every table (relkind r/p) with any effective INSERT privilege for a role. p_rel
+--     Rows '<schema.table>|<role>' for every table (relkind r/p) with any effective INSERT privilege for a role. p_rel
 --     null = discover in public and app; else only that relation (any schema). p_rollen null = app_authenticated,
 --     api_user, auth_service, app_definer. The real gate (both null) always uses public/app and the fixed four roles.
 --   i_overtredingen(p_rel regclass default null, p_rollen text[] default null) returns setof text
---     Rows that start with 'I|<schema.tabel>|<rol>|<kolom>' (then optionally '|<detail>'): a NOT NULL column (not
+--     Rows that start with 'I|<schema.table>|<role>|<column>' (then optionally '|<detail>'): a NOT NULL column (not
 --     dropped, attnum > 0) without a source (effective column insert privilege, default, identity or generated) that no
 --     valid registration covers. A registration in pg_temp.i_registratie is valid if: unique on (table, role, column),
 --     the column really lacks a source, reason not empty, an enabled BEFORE INSERT ROW trigger exists (tgtype,
@@ -31,21 +31,21 @@
 --     other roles give an error row), catches the error, reads GET DIAGNOSTICS row_count, ALWAYS restores the role.
 --     foutcode '00000' on success. No pgTAP calls and no arbitrary SQL from the registration.
 --   d_kandidaten(p_rel regclass default null, p_rol text default 'app_definer') returns setof text
---     Rows '<schema.tabel>|<rol>' for every table in public/app (or only p_rel) with RLS on and forced, effective
+--     Rows '<schema.table>|<role>' for every table in public/app (or only p_rel) with RLS on and forced, effective
 --     DELETE for the role and at least one applicable permissive DELETE or ALL policy. Applicable: polroles contains 0
 --     (PUBLIC), the role itself or a role whose privileges the role really inherits (pg_has_role(..., 'USAGE')).
 --   d_structuur(p_rel regclass default null, p_rol text default 'app_definer') returns setof text
---     Rows that start with 'D|<schema.tabel>|<rol>|' for every candidate without an applicable permissive SELECT or
+--     Rows that start with 'D|<schema.table>|<role>|' for every candidate without an applicable permissive SELECT or
 --     ALL policy (restrictive policies and only a SELECT grant do not count).
 --   d_gedrag(p_rel regclass default null, p_rol text default 'app_definer') returns setof text
---     Rows 'D|<schema.tabel>|<rol>|<detail>' from the behaviour probe, detail: 'not registered' (candidate without
+--     Rows 'D|<schema.table>|<role>|<detail>' from the behaviour probe, detail: 'not registered' (candidate without
 --     registration in pg_temp.d_probe/d_probe_rij), 'not run' (no row in pg_temp.d_uitvoering), 'no row
---     expected deleted', 'SELECT privilege on <kolom>' (filter column without effective SELECT), 'rowcount <actual>
---     expected <n>' (n = rows with expected = deleted; actual must equal it and be at least 1), 'row <naam>: <uitkomst>
+--     expected deleted', 'SELECT privilege on <column>' (filter column without effective SELECT), 'rowcount <actual>
+--     expected <n>' (n = rows with expected = deleted; actual must equal it and be at least 1), 'row <name>: <outcome>
 --     expected <verwacht>' (outcome via pg_temp.d_uitkomst) and 'observation missing'. Empty = behaviour probe green.
 --   d_delete_probe(p_tabel text) returns table(rijen integer, foutcode text, melding text, stmt text)
 --     Reads pg_temp.d_probe and d_probe_rij of the table before the role switch, builds ONE real
---     'delete from <tabel> where <kol> in (<waarden van alle rijen>) and ...' (all sample rows, protected ones too,
+--     'delete from <table> where <col> in (<values of all rows>) and ...' (all sample rows, protected ones too,
 --     match the same WHERE), runs it under SET LOCAL ROLE app_definer with RLS on and forced, reads rowcount via GET
 --     DIAGNOSTICS, ALWAYS restores the role. No pgTAP calls. The glue pg_temp.d_voer_uit(tabel) stores the result.
 --
@@ -367,7 +367,7 @@ create function pg_temp.qn(p_rel regclass) returns text language sql stable as $
   from pg_catalog.pg_class c join pg_catalog.pg_namespace n on n.oid = c.relnamespace where c.oid = p_rel
 $$;
 
--- Diagnostic shape: per row 'match' (starts with the prefix) or 'vreemd:<regel>'; empty when there are no rows.
+-- Diagnostic shape: per row 'match' (starts with the prefix) or 'vreemd:<line>'; empty when there are no rows.
 create function pg_temp.herken(p_regels text[], p_prefix text) returns text[] language sql immutable as $$
   select coalesce(array_agg(case when x like p_prefix || '%' then 'match' else 'unexpected:' || x end order by x), '{}'::text[])
   from unnest(p_regels) x

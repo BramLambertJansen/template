@@ -2,12 +2,28 @@
 // rendering.
 // No file access, so test/scripts/facts.test.ts can test them with input as text.
 
+/** The order of the sections without a section name (everything), as facts.mjs always showed them. */
+export const ORDER = [
+  'gates',
+  'adr',
+  'specs',
+  'migrations',
+  'routes',
+  'permissions',
+  'error-codes',
+  'integrations',
+  'components',
+  'tokens',
+  'phase',
+  'recipes',
+];
+
 /** @typedef {{ number: string, title: string, status: string }} Adr */
 /** @typedef {{ spec: string, status: string }} Spec */
 
 /** @param {string} status */
 function isHistorical(status) {
-  return status === 'vervallen' || status.startsWith('vervangen door');
+  return status === 'withdrawn' || status.startsWith('superseded by');
 }
 
 /**
@@ -20,7 +36,7 @@ export function nextAdr(list) {
 }
 
 const ADR_SHOWN = 10;
-const SPEC_OPEN = ['voorstel', 'goedgekeurd'];
+const SPEC_OPEN = ['proposed', 'approved'];
 
 /**
  * By default the proposed (and unknown) ADRs and the ten accepted ones with the highest number, plus one count line; `all`
@@ -33,23 +49,23 @@ const SPEC_OPEN = ['voorstel', 'goedgekeurd'];
 export function adrOverview(list, all, reserved = []) {
   const next = nextAdr([...list, ...reserved.map((number) => ({ number }))]);
   if (all) return { list, next };
-  const accepted = list.filter((adr) => adr.status === 'geaccepteerd');
+  const accepted = list.filter((adr) => adr.status === 'accepted');
   const newest = new Set([...accepted].sort((a, b) => Number(b.number) - Number(a.number)).slice(0, ADR_SHOWN));
   const historical = list.filter((adr) => isHistorical(adr.status)).length;
   const parent = accepted.length - newest.size;
   return {
-    list: list.filter((adr) => newest.has(adr) || (adr.status !== 'geaccepteerd' && !isHistorical(adr.status))),
-    rest: `${String(parent)} older geaccepteerd, ${String(historical)} superseded/withdrawn (feiten adr --all, also for a valid ADR outside the ten)`,
+    list: list.filter((adr) => newest.has(adr) || (adr.status !== 'accepted' && !isHistorical(adr.status))),
+    rest: `${String(parent)} older accepted, ${String(historical)} superseded/withdrawn (facts adr --all, also for a valid ADR outside the ten)`,
     next,
   };
 }
 
-/** A spec that still needs building: `voorstel`, `goedgekeurd` or `deels <n>/<m>` (ADR 0104). @param {string} status */
-const isOpen = (status) => SPEC_OPEN.includes(status) || status.startsWith('deels ');
+/** A spec that still needs building: `proposed`, `approved` or `partly <n>/<m>` (ADR 0104). @param {string} status */
+const isOpen = (status) => SPEC_OPEN.includes(status) || status.startsWith('partly ');
 
 /**
- * By default only specs on `voorstel`, `goedgekeurd` and partly built, plus one line with the count per other status (the
- * state `gebouwd` and `vervallen`); `all` shows the full list (meting-stuurt/AC-5, gebouwd-zonder-nummer/AC-25).
+ * By default only specs on `proposed`, `approved` and partly built, plus one line with the count per other status (the
+ * state `built` and `withdrawn`); `all` shows the full list (meting-stuurt/AC-5, gebouwd-zonder-nummer/AC-25).
  * @param {readonly Spec[]} list
  * @param {boolean} all
  * @param {string} [map] the directory of this list, for the count line
@@ -59,10 +75,10 @@ export function specsOverview(list, all, map = 'docs/specs/') {
   /** @type {Map<string, number>} */
   const otherwise = new Map();
   for (const { status } of list) if (!isOpen(status)) otherwise.set(status, (otherwise.get(status) ?? 0) + 1);
-  const telling = [...otherwise].map(([status, count]) => `${String(count)} ${status}`).join(', ');
+  const counted = [...otherwise].map(([status, count]) => `${String(count)} ${status}`).join(', ');
   return {
     list: list.filter(({ status }) => isOpen(status)),
-    rest: `${telling === '' ? 'no others' : telling} (feiten specs --all or ${map})`,
+    rest: `${counted === '' ? 'no others' : counted} (facts specs --all or ${map})`,
   };
 }
 
@@ -91,7 +107,7 @@ export function specsText(section) {
 
 /**
  * One section with a heading per directory (templateregime/AC-11): the list under the directory name, the count line under
- * `rest <map>`. So every list stays a list of its own in the text rendering.
+ * `rest <folder>`. So every list stays a list of its own in the text rendering.
  * @param {readonly { map: string, overview: unknown }[]} parts
  * @returns {Record<string, unknown>}
  */
@@ -107,7 +123,7 @@ export function perMap(parts) {
 }
 
 /**
- * Components as text: variants as `prop=a|b`, `publiek`/`intern` as a label, the import name only when it differs.
+ * Components as text: variants as `prop=a|b`, `public`/`internal` as a label, the import name only when it differs.
  * @param {readonly { name: string, source: string, isPublic: boolean, variants: Record<string, readonly string[]>, importNames: readonly string[] }[]} list
  */
 export function componentsText(list) {
@@ -116,7 +132,7 @@ export function componentsText(list) {
     const ownName = importNames.length === 0 || (importNames.length === 1 && importNames[0] === name);
     return [
       name,
-      isPublic ? 'publiek' : 'intern',
+      isPublic ? 'public' : 'internal',
       source,
       ...props,
       ...(ownName ? [] : [`import ${importNames.join(', ')}`]),
@@ -206,7 +222,7 @@ export function integrationsOverview(defs, catalogue) {
   const value = (/** @type {string | readonly string[]} */ v) => (typeof v === 'string' ? v : v.join('|'));
   return {
     json: { register: REGISTER, registered, traits },
-    heading: `register ${REGISTER}; ontbreekt = no building block: stop, skill new-integration`,
+    heading: `register ${REGISTER}; missing = no building block: stop, skill new-integration`,
     content: {
       registered: registered.map(
         ({ name, hosts, traits: k }) =>
@@ -214,7 +230,7 @@ export function integrationsOverview(defs, catalogue) {
       ),
       traits: traits.map(
         ({ trait, list, built, missing }) =>
-          `${trait}${list ? ' (list)' : ''} · gebouwd: ${enumeration(built)} · ontbreekt: ${enumeration(missing)}`,
+          `${trait}${list ? ' (list)' : ''} · built: ${enumeration(built)} · missing: ${enumeration(missing)}`,
       ),
     },
   };

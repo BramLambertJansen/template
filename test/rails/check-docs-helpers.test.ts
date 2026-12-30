@@ -28,6 +28,6 @@ describe('roadmap-removed/AC-4: the helper functions of check-docs.mjs', () => {
 
   test('roadmap-removed/AC-4 SPEC_STATUS reads the status and ignores the comment after it', () => {
     expect(SPEC_STATUS).toBeInstanceOf(RegExp);
-    expect(SPEC_STATUS.exec('---\nstatus: gebouwd # gebouwd in PR #51\n---\n')?.[1]).toBe('gebouwd');
+    expect(SPEC_STATUS.exec('---\nstatus: approved # built in PR #51\n---\n')?.[1]).toBe('approved');
   });
 });

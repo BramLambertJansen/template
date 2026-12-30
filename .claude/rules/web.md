@@ -37,7 +37,7 @@ How (not a norm):
 ## Built and still open
 
 Built: file routes in `src/web/routes` (TanStack Router; `routeTree.gen.ts` is generated), the router in
-`src/web/lib/router.ts` with `RouteError`/`NotFound` as ErrorBoundary per route, the guard `guard('<permissie>')` from
+`src/web/lib/router.ts` with `RouteError`/`NotFound` as ErrorBoundary per route, the guard `guard('<permission>')` from
 `src/web/lib/session.ts` for `beforeLoad`, `createQueryClient` (401 → `/login`), `AsyncView`, `Form`/`FormField`/`useZodForm`,
 `useFormat()` (in a component, so the format follows the language of the app; core texts: `useUiTexts()`), `readWebEnv`/`isDev`, error texts in `src/web/copy/errors.ts`. Component tests in the Vitest project `web` (jsdom).
 Built: tokens in three layers (`src/core/web/styles`, the theme of the app in `src/web/styles/theme.css`), the base kit

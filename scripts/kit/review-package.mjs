@@ -1,28 +1,28 @@
-// Review packet (spec agents-leveren, point 1d): `node scripts/kit/review-package.mjs [--base <ref>] [--since <sha>] [--spec <pad>] [--route "<route>: <reason>"]`.
-// Writes one Markdown file with the headings `# Reviewpakket <branch> @ <sha7>`, `Basis:` (or first `Fixdiff sinds:`),
+// Review package (spec agents-leveren, point 1d): `node scripts/kit/review-package.mjs [--base <ref>] [--since <sha>] [--spec <path>] [--route "<route>: <reason>"]`.
+// Writes one Markdown file with the headings `# Review package <branch> @ <sha7>`, `Base:` (or first `Fixdiff since:`),
 // `## Spec`, `## Route` (spec minimum-route/AC-11: the chosen route and the minimum of the whole branch; a later package
 // of the branch never goes down), `## Signals`, `## Log`, `## Stat` and `## Diff` to `.reviewpakket/` in the repo root (OV-4) and puts the relative path as
 // the only line on stdout. The base is `git merge-base <--base|origin/main> HEAD`; with `--since`, Log, Stat and Diff run
 // from that commit (re-review); `## Signals` (scripts/kit/signals.mjs) holds counts of possible circumvention over the same range;
 // its `guard files touched` line always runs from the merge base with origin/main (spec guard-shrink/AC-13).
-// Generated files are only in Stat, with a line `Weggelaten …` (OV-5).
+// Generated files are only in Stat, with a line `Left out …` (OV-5).
 // Refs are validated before use (no leading `-`, no shell characters, `git rev-parse --verify`); git always runs via
 // execFileSync without a shell. Tested in test/scripts/review-package.test.ts.
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { dutchFlags } from '../../rails/hooks/lib/bilingual.mjs';
-import { dutchGates } from '../../rails/hooks/lib/path-table.mjs';
+import { knownFlags } from './flags.mjs';
+import { gatesFrom } from '../../rails/hooks/lib/path-table.mjs';
 import { branchFrom, headPackages, PACKAGE_DIR, packageSlug } from '../../rails/hooks/lib/signal-answers.mjs';
 import { branchMinimum, HIDDEN, isLower, packagedRoute, parseRoute } from './route.mjs';
 import { signals, signalsText } from './signals.mjs';
 
-// Always generated (OV-5); added to it is the list `gegenereerd` from the repo's `.claude/gates.json`, when it exists.
+// Always generated (OV-5); added to it is the list `generated` from the repo's `.claude/gates.json`, when it exists.
 const FIXED_GENERATED = ['db/schema.snapshot.sql', 'pnpm-lock.yaml', '.github/CODEOWNERS'];
 const SPEC_PATH = /^docs\/(template\/)?specs\/(?!_)[^/\r\n]+\.md$/;
 const VALID_REF = /^[A-Za-z0-9_][A-Za-z0-9._/~^@{}-]*$/;
-const OPTIONS = ['--basis', '--sinds', '--spec', '--route'];
+const OPTIONS = ['--base', '--since', '--spec', '--route'];
 const WORKTREE_MESSAGE = 'the working tree has uncommitted changes; they are not in the package';
 
 class Stop extends Error {}
@@ -46,13 +46,12 @@ function gitSucceeds(cwd, args) {
 
 /** @param {readonly string[]} raw @returns {Record<string, string>} */
 function readOptions(raw) {
-  // English flags (--base, --since) read as their Dutch names (spec english-conversion-expand, AC-19 and AC-35).
-  const argv = dutchFlags('review-package.mjs', raw, ['reviewPacketFlags']);
+  const argv = knownFlags('review-package.mjs', raw, OPTIONS);
   /** @type {Record<string, string>} */
   const options = {};
   for (let i = 0; i < argv.length; i += 2) {
     const name = argv[i] ?? '';
-    if (!OPTIONS.includes(name)) throw new Stop(`onbekende optie ${name}`);
+    if (!OPTIONS.includes(name)) throw new Stop(`unknown option ${name}`);
     options[name.slice(2)] = argv[i + 1] ?? '';
   }
   return options;
@@ -84,8 +83,8 @@ function generatedList(root) {
   const gates = path.join(root, '.claude/gates.json');
   if (!existsSync(gates)) return FIXED_GENERATED;
   /** @type {unknown} */
-  const json = dutchGates(JSON.parse(readFileSync(gates, 'utf8')));
-  const list = typeof json === 'object' && json !== null && 'gegenereerd' in json ? json.gegenereerd : [];
+  const json = gatesFrom(JSON.parse(readFileSync(gates, 'utf8')));
+  const list = typeof json === 'object' && json !== null && 'generated' in json ? json.generated : [];
   const extra = Array.isArray(list) ? list.filter((x) => typeof x === 'string') : [];
   return [...new Set([...FIXED_GENERATED, ...extra])];
 }
@@ -93,10 +92,10 @@ function generatedList(root) {
 /** @param {string} root @param {Record<string, string>} options */
 function range(root, options) {
   const head = commitOf(root, 'HEAD');
-  const baseRef = options['basis'] ?? 'refs/remotes/origin/main';
+  const baseRef = options['base'] ?? 'refs/remotes/origin/main';
   const baseCommit = commitOf(root, baseRef);
   const base = git(root, ['merge-base', baseCommit, head]).trim();
-  const sinceRef = options['sinds'];
+  const sinceRef = options['since'];
   if (sinceRef === undefined) return { head, base, from: base, since: null };
   const since = commitOf(root, sinceRef);
   if (!gitSucceeds(root, ['merge-base', '--is-ancestor', since, head])) {

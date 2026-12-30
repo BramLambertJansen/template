@@ -1,8 +1,8 @@
 # 0044 — Tests outside the sandbox: the runner
 
 Status: accepted
-Revised: 2026-11-20: punt 5, de uitzondering op "Overige opdrachten buiten de sandbox houden hun prompt" voor drie
-commando's uit [0061](0061-claude-sandbox-werkstraat.md) punt 5 (spec [cloud-pr-route](../specs/cloud-pr-route.md))
+Revised: 2026-11-20: point 5, the exception to "Other commands outside the sandbox keep their prompt" for three
+commands from [0061](0061-claude-sandbox-werkstraat.md) point 5 (spec [cloud-pr-route](../specs/cloud-pr-route.md))
 Revised: 2026-12-07: translated to English (ADR 0116, phase 4); no change in decision
 
 Supersedes 0009, with the corrections from 0025 point 4 and

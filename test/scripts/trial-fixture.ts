@@ -107,7 +107,7 @@ export function writeDriver(worktree: Worktree): string {
       'async function generate(root) {',
       "  if (process.env.LOG) appendFileSync(process.env.LOG, JSON.stringify({ step: 'generator', args: [], cwd: root }) + '\\n');",
       "  if (process.env.MODE === 'write') writeFileSync(path.join(root, 'generated.txt'), 'x');",
-      "  if (process.env.MODE === 'fail') throw new Error('node scripts/kit/new-resource.mjs time-entries faalde');",
+      "  if (process.env.MODE === 'fail') throw new Error('node scripts/kit/new-resource.mjs time-entries failed');",
       '}',
       'const options = { keep: flags.includes("--keep"), generate };',
       'process.exitCode = await runTrial(source, JSON.parse(scripts), options);',

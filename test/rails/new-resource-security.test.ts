@@ -8,7 +8,7 @@ import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import { z } from 'zod';
 import { filePlan, names, applyIt, plan } from '../../scripts/kit/new-resource.mjs';
 
-// Acceptance tests security-suite PR 4 (docs/specs/security-suite.md, "Wat niet generiek kan" and "Beslissing", option
+// Acceptance tests security-suite PR 4 (docs/specs/security-suite.md, "What cannot be generic" and "Decision for the owner", option
 // a): pnpm new:resource does NOT write test/security/app/resources.ts, but prints the declaration lines for both
 // structures (APP_ROUTES and APP_RESOURCES), next to the gate changes. The app part in the copy is this test's own text,
 // so no row of the repo plays a part (spec kit-and-app-parts, AC-80). The generator does not know the fields of the resource
@@ -17,7 +17,7 @@ import { filePlan, names, applyIt, plan } from '../../scripts/kit/new-resource.m
 
 const RESOURCES = 'test/security/app/resources.ts';
 const ORACLE = 'test/security/app/oracle.ts';
-// CHANGED (english-conversion-identifiers/AC-36): the fields and values of D6, here and in the assertions below.
+// CHANGED (english-conversion-contract/AC-26): the fields and values of D6, here and in the assertions below.
 const RESOURCES_TEXT = `export const APP_ROUTES = {
   'GET /memos': { scope: 'owner', resource: 'memos', action: 'list' },
   'GET /memo-totals': { scope: 'admin' },
@@ -62,7 +62,7 @@ function copy(name: string): string {
   mkdirSync(path.join(root, 'docs/specs'), { recursive: true });
   writeFileSync(
     path.join(root, `docs/specs/${name}.md`),
-    `---\nstatus: goedgekeurd\nnamespace: ${name}\n---\n\n# ${name}\n`,
+    `---\nstatus: approved\nnamespace: ${name}\n---\n\n# ${name}\n`,
   );
   return root;
 }
@@ -222,7 +222,7 @@ describe('exact, uniquely applicable Edit', () => {
 });
 
 describe('routeClassificatie: one line per route of the new resource', () => {
-  // CHANGED (english-conversion-identifiers/AC-36)
+  // CHANGED (english-conversion-contract/AC-26)
   test('exactly the routes that the generator registers, with scope owner, resource and action', () => {
     const labels = contractLabels(invoices.contract);
     const before = keys(literalOf(invoices.original, 'APP_ROUTES'));
@@ -242,7 +242,7 @@ describe('routeClassificatie: one line per route of the new resource', () => {
     ['POST /kit-probe-invoices', 'create'],
     ['PATCH /kit-probe-invoices/:id', 'update'],
     ['DELETE /kit-probe-invoices/:id', 'delete'],
-    // CHANGED (english-conversion-identifiers/AC-36)
+    // CHANGED (english-conversion-contract/AC-26)
   ])("%s is { scope: 'owner', resource: 'invoices', action: '%s' }", (label, action) => {
     const className = objectOf(property(literalOf(invoices.after, 'APP_ROUTES'), label));
 
@@ -252,7 +252,7 @@ describe('routeClassificatie: one line per route of the new resource', () => {
     expect(keys(className).sort()).toStrictEqual(['action', 'resource', 'scope']);
   });
 
-  // CHANGED (english-conversion-identifiers/AC-36)
+  // CHANGED (english-conversion-contract/AC-26)
   test('the action follows the method of the contract, also for any other name', () => {
     for (const label of contractLabels(invoices.contract)) {
       const method = label.split(' ')[0] ?? '';
@@ -264,7 +264,7 @@ describe('routeClassificatie: one line per route of the new resource', () => {
 });
 
 describe('resources: one line for the table', () => {
-  // CHANGED (english-conversion-identifiers/AC-36)
+  // CHANGED (english-conversion-contract/AC-26)
   test("key is the table name; table 'public.invoices'; list points to the list route in APP_ROUTES", () => {
     const line = objectOf(property(literalOf(invoices.after, 'APP_RESOURCES'), 'kit_probe_invoices'));
     const list = textOf(property(line, 'list'));
@@ -276,7 +276,7 @@ describe('resources: one line for the table', () => {
     expect(textOf(property(className, 'resource'))).toBe('kit_probe_invoices');
   });
 
-  // CHANGED (english-conversion-identifiers/AC-36)
+  // CHANGED (english-conversion-contract/AC-26)
   test('the key and table follow the derived table name (work-items becomes work_items, route /work-items)', async () => {
     const out = await compute('kit-probe-work-items');
     const line = objectOf(property(literalOf(out.after, 'APP_RESOURCES'), 'kit_probe_work_items'));
@@ -303,7 +303,7 @@ describe('resources: one line for the table', () => {
 });
 
 describe('sample: as a marker to fill in, no invented field values', () => {
-  // CHANGED (english-conversion-identifiers/AC-36)
+  // CHANGED (english-conversion-contract/AC-26)
   test.each(['create', 'createSecond', 'spoof', 'update'])(
     'sample.%s is an empty object with the marker INVULLEN',
     (kind) => {
@@ -321,7 +321,7 @@ describe('sample: as a marker to fill in, no invented field values', () => {
 
     expect(keys(objectOf(property(line, 'sample'))).sort()).toStrictEqual([
       'create',
-      // CHANGED (english-conversion-identifiers/AC-36)
+      // CHANGED (english-conversion-contract/AC-26)
       'createSecond',
       'spoof',
       'update',
@@ -335,7 +335,7 @@ describe('sample: as a marker to fill in, no invented field values', () => {
   ])('the declaration picks an allowed test role for $name', async ({ name, roles, role, table }) => {
     const result = await compute(name, roles);
     const rule = objectOf(property(literalOf(result.after, 'APP_RESOURCES'), table));
-    // CHANGED (english-conversion-identifiers/AC-36)
+    // CHANGED (english-conversion-contract/AC-26)
     expect(property(rule, 'role')?.getText()).toBe(`'${role}'`);
   });
 
@@ -361,7 +361,7 @@ describe('the output of pnpm new:resource --dry-run', () => {
     expect(output).toContain(`--- ${RESOURCES}`);
     expect(output).toContain("'GET /kit-probe-invoices'");
     expect(output).toContain("'DELETE /kit-probe-invoices/:id'");
-    // CHANGED (english-conversion-identifiers/AC-36)
+    // CHANGED (english-conversion-contract/AC-26)
     expect(output).toContain("table: 'public.kit_probe_invoices'");
     expect(output).toContain(MARKING);
   });

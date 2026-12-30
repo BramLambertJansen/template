@@ -60,8 +60,8 @@ export function copyKit(dir: string) {
 export const MAINTENANCE_LINE = '  "maintenance": { "repository": "BramLambertJansen/template" },\n';
 
 /**
- * A gates.json in the new form, one row per line; `extraRow` comes after the first row (in the middle of `paden`),
- * `maintenance` and `goedkeurders` are below it, far from the rows.
+ * A gates.json in the new form, one row per line; `extraRow` comes after the first row (in the middle of `paths`),
+ * `maintenance` and `approvers` are below it, far from the rows.
  */
 export function gatesText(extraRow?: string): string {
   const rows = Object.entries(newPaths()).map(([glob, row]) => `    ${JSON.stringify(glob)}: ${JSON.stringify(row)}`);
@@ -69,18 +69,18 @@ export function gatesText(extraRow?: string): string {
   return [
     '{',
     '  "$comment": "template",',
-    '  "paden": {',
+    '  "paths": {',
     all.join(',\n'),
     '  },',
     MAINTENANCE_LINE.trimEnd(),
-    '  "merge": "niet-kritiek",',
-    '  "testpaden": ["**/*.test.*", "test/**"],',
+    '  "merge": "non-critical",',
+    '  "testPaths": ["**/*.test.*", "test/**"],',
     '  "jsonGates": { "package.json": ["scripts"] },',
-    '  "gegenereerd": [],',
-    '  "migraties": ["db/migrations/**"],',
-    '  "mcpLezen": [],',
-    '  "goedkeurders": ["bramlambertjansen"],',
-    '  "schrijfrecht": {',
+    '  "generated": [],',
+    '  "migrations": ["db/migrations/**"],',
+    '  "mcpReadOnly": [],',
+    '  "approvers": ["bramlambertjansen"],',
+    '  "writeAccess": {',
     '    "architect": ["docs/specs/**", "docs/adr/**"],',
     '    "tester": ["**/*.test.*", "test/**"],',
     '    "reviewer": [],',

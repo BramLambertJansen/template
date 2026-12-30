@@ -1,5 +1,5 @@
 ---
-status: approved # voorstel | goedgekeurd | vervallen — architect of hoofdsessie zet de status in het voorstel, de merge door de eigenaar is het besluit (ADR 0046); gebouwd volgt uit de AC-dekking (ADR 0104)
+status: approved # proposed | approved | withdrawn — the architect or the main session sets the status in the proposal, the owner's merge is the decision (ADR 0046); built follows from the AC coverage (ADR 0104)
 namespace: privacy
 model: opus
 modelreden: new security definer functions that read and delete in better_auth, extension of the allowlist of app_definer on better_auth (ADR 0014), last-admin lock and a new registration in createApp (core)
@@ -351,8 +351,8 @@ n/a — no external service.
   - Code: `exportCore` and `exportOutput` in `src/core/shared/account/contracts.ts`, `createExportRoute` in `src/core/api/account/own-account.ts`,
     `src/api/privacy.ts`, the comment in `src/api/app.ts`. The web needs no change: `loadExport` saves the answer without reading a field.
   - Docs: R-PRIV-04 in `docs/framework.md`, `.claude/rules/api.md`, `docs/golden-path.md` and `starter/docs/golden-path.md` ("Own data in the export and
-    on deletion") take `core`, `files` and `app.kit_export_me()`; the box of the remaining contract names in `docs/english-conversion.md` is ticked
-    for the export, and a new open box "drop `app.export_me()` (spec privacy, OV-10)" stays until the contract PR.
+    on deletion") take `core`, `files` and `app.kit_export_me()`; the open box "drop `app.export_me()` (spec privacy, OV-10)"
+    stands in issue #1383 until the contract PR.
   - Existing tests that change, names and one row more in two lists, no assertion weaker (R-TEST-02): `test/api/me-export.int.test.ts` and `e2e/me-export.spec.ts` (their schema of
     the answer, `format` `2`, the keys and the values of `actor`; the title of the masking test goes from AC-5 to AC-22), `test/api/files-export.int.test.ts` (key `files` and its fields) and
     `db/tests/functions.sql` (one row more) and `test/rails/check-secdef.test.ts` (the exact list of definer functions per migration gets `app.kit_export_me`). `src/core/api/privacy/privacy.test.ts` stays: its exporter `bestanden` is a made-up name.
@@ -369,7 +369,7 @@ n/a — no external service.
   (`src/core/shared/account/contracts.ts`), so with several rows in `public.user_roles` only the first by name is exported (`order by r.role limit 1` in
   `app.kit_export_me()`). A list `roles` with a new export `format` (now `2`) follows when an app gets several roles per account.
 - Part D: a reader or converter for files in format 1; new or fewer data in the export; the names of the constants `exportCore` and `exportOutput`
-  (identifiers, phase 7 of `docs/english-conversion.md`); the texts and the file name on `/account`, which are UI texts.
+  (identifiers); the texts and the file name on `/account`, which are UI texts.
 - Anonymising, soft delete or a recovery period after deletion.
 - An audit screen that shows "deleted account": spec beheeroverzichten (ST-22).
 - Legal content of the register (legal basis, processors, region, backup periods): per app (ADR 0051 point 15).

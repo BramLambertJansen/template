@@ -56,21 +56,21 @@ describe('mapindeling (arch10-map-outdated)', () => {
 
   test('a new directory or module that R-ARCH-10 does not name is red', () => {
     expect(violations([...FILES, 'src/core/api/jobs/runner.ts', 'src/api/services.ts'])).toEqual([
-      'docs:mapindeling:src/core/api:jobs',
-      'docs:mapindeling:src/api:services',
+      'docs:folder-layout:src/core/api:jobs',
+      'docs:folder-layout:src/api:services',
     ]);
   });
 
   test('a name in R-ARCH-10 that does not exist is red', () => {
     expect(violations(FILES.filter((file) => file !== 'src/shared/ids.ts'))).toEqual([
-      'docs:mapindeling:src/shared:ids',
+      'docs:folder-layout:src/shared:ids',
     ]);
   });
 
   test('a layer without its own list and a missing rule are red', () => {
     const withoutWeb = ALL_LAYERS.replace('`src/web/` routes; ', '');
-    expect(violations(FILES, rulebook(withoutWeb))).toEqual(['docs:mapindeling:src/web']);
-    expect(violations(FILES, '# Framework\n')).toEqual(['docs:mapindeling:regel']);
+    expect(violations(FILES, rulebook(withoutWeb))).toEqual(['docs:folder-layout:src/web']);
+    expect(violations(FILES, '# Framework\n')).toEqual(['docs:folder-layout:rule']);
   });
 
   test('in an app the check checks nothing', () => {
@@ -79,7 +79,7 @@ describe('mapindeling (arch10-map-outdated)', () => {
 
   test('the rulebook of the template matches the repo', async () => {
     expect(readFileSync(RULEBOOK, 'utf8')).toContain('- **R-ARCH-10**');
-    const keys = (await docsViolations('.')).map((v) => v.key).filter((key) => key.startsWith('docs:mapindeling'));
+    const keys = (await docsViolations('.')).map((v) => v.key).filter((key) => key.startsWith('docs:folder-layout'));
     expect(keys).toEqual([]);
   });
 });

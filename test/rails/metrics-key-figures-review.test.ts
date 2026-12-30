@@ -7,7 +7,7 @@ import { branch, cli, fixture, field, type Fixture } from './metrics-semantics-k
 const BRANCH = 'feat/core';
 
 function write(f: Fixture, lines: Record<string, unknown>[]) {
-  const textLines = lines.map((r) => JSON.stringify({ s: 'sessie', b: BRANCH, a: 'hoofdsessie', ...r }));
+  const textLines = lines.map((r) => JSON.stringify({ s: 'sessie', b: BRANCH, a: 'main-session', ...r }));
   writeFileSync(path.join(f.storage, 'sessie.jsonl'), textLines.join('\n') + '\n');
 }
 

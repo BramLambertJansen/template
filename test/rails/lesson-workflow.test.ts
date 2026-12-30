@@ -61,9 +61,8 @@ describe('leerlus-bewijs/AC-7 nothing closes, reopens or edits', () => {
     );
     expect(write).toEqual([
       "POST 'graphql'",
+      'DELETE `${issue}/labels/${encodeURIComponent(step.label)}`',
       'POST `${issue}/labels`',
-      // CHANGED (english-conversion-names, rule 5 point 7): the label taken off is one of the two names of the step.
-      'DELETE `${issue}/labels/${encodeURIComponent(name)}`',
       'POST `${issue}/comments`',
       "PATCH `repos/${repo}/issues/comments/${String(fieldOf(existing, 'id'))}`",
     ]);

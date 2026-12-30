@@ -79,7 +79,7 @@ function repo(main: Record<string, string>, added: Record<string, string> = {}):
 }
 
 const TEMPLATE = { '.claude/gates.json': '{ "maintenance": { "repository": "example/template" } }\n' };
-const APP = { '.claude/gates.json': '{ "paden": {} }\n' };
+const APP = { '.claude/gates.json': '{ "paths": {} }\n' };
 const cardOf = (kitFiles: Record<string, string>) => `${JSON.stringify({ tag: null, kitFiles, seedFiles: {} })}\n`;
 const STARTER = { '.claude/settings.json': '{}\n', [CARD]: cardOf({}) };
 

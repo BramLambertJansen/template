@@ -19,10 +19,10 @@ function cellOf(value: string): string {
 
 test('csv-export/AC-1: BOM, headers in order, semicolon, CRLF and no closing CRLF', () => {
   const rows: readonly Person[] = [
-    { name: 'Anna de Vries', roleLabel: 'User' },
-    { name: 'Bert Jansen', roleLabel: 'Administrator' },
+    { name: 'Anna Vaughan', roleLabel: 'User' },
+    { name: 'Bert Johnson', roleLabel: 'Administrator' },
   ];
-  expect(toCsv(rows, columns)).toBe(`${BOM}Name;Role\r\nAnna de Vries;User\r\nBert Jansen;Administrator`);
+  expect(toCsv(rows, columns)).toBe(`${BOM}Name;Role\r\nAnna Vaughan;User\r\nBert Johnson;Administrator`);
 });
 
 test.each([
@@ -30,7 +30,7 @@ test.each([
   ['Say "hi"', '"Say ""hi"""'],
   ['line1\nline2', '"line1\nline2"'],
   ['a\r\nb', '"a\r\nb"'],
-  ['Anna de Vries', 'Anna de Vries'],
+  ['Anna Vaughan', 'Anna Vaughan'],
 ])('csv-export/AC-2: cell %j becomes %j', (value, expected) => {
   expect(cellOf(value)).toBe(expected);
 });

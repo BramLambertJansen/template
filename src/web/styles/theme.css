@@ -4,7 +4,7 @@
 :root {
 }
 
-/* App themes (spec app-thema, part C): each theme is a [data-app-theme='<naam>'] block plus an optional dark block, and
+/* App themes (spec app-thema, part C): each theme is a [data-app-theme='<name>'] block plus an optional dark block, and
    is listed in the registry src/web/styles/themes.ts (test/ui/themes.test.ts). The whole document gets a theme with
    setAppTheme, a part of the app with <ThemeScope theme="…">. The template ships two samples; an app removes them
    or replaces them. test/ui/contrast-themes.test.ts checks the contrast of every theme, light and dark. */

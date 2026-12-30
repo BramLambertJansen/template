@@ -118,7 +118,7 @@ normalizing: every run of whitespace (also line ends and indentation) becomes on
 
 With gebouwd-zonder-nummer/AC-31: the message of AC-7 in `scripts/kit/ac-check.mjs` changes. No existing test asserts its old text
 (`git grep -n -F 'is built, but'` finds only the script); `test/rails/ac-check.test.ts` gets the new text per key. The parameters `builtNow`
-and `builtThen` of `checkPathViolations` keep their names, because `test/rails/expand-document-words.test.ts` passes them by name;
+and `builtThen` of `checkPathViolations` keep their names, because `test/rails/expand-document-words.test.ts` (withdrawn) passed them by name;
 their JSDoc says that they hold `named`, which is the set they hold today.
 
 `scripts/kit/ac-check.mjs`, `scripts/kit/ratchet.mjs` (strict, messages and header comment),

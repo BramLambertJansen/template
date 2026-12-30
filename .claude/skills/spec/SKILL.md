@@ -34,7 +34,7 @@ Choices: <question: option taken, why>, or none
 ```
 
 Rules, for the writer and the reviewer:
-- "Done when" walks through: the normal case, every error with its code, invalid path parameters and combined errors ("Padparameters en foutvolgorde" in
+- "Done when" walks through: the normal case, every error with its code, invalid path parameters and combined errors ("Path parameters and error order" in
   `docs/golden-path.md`), nothing found, a role that may not, a row of someone else, limits, and on a screen loading, empty, error, busy, keyboard and new
   text verbatim. What applies gets a line that can fail; two code paths are two lines (lesson #1553). Each line is one `- ` item with its own test, and the test title is the criterion, literally (a prefix `<name>: ` may stand before it): on full the tests are the only record, and `pnpm check:brief` compares them.
 - "Done when" also asks, for each action: what happens to what the user entered, where the focus goes, and what Back, reload, a second click, a late answer or data that
@@ -68,10 +68,10 @@ an app a path of R-WORK-05 is built only once the spec with status `approved` is
 nothing about spec review or owner decision. Changing binding specs in substance follows the existing decision route. Of the rulebook you read only the affected chapters (`node scripts/kit/facts.mjs chapter <n>`).
 
 Steps:
-1. A resource with an owner per row: `pnpm new:resource <naam>` creates the skeleton `docs/specs/<naam>.md` (only the
+1. A resource with an owner per row: `pnpm new:resource <name>` creates the skeleton `docs/specs/<name>.md` (only the
    main session; as architect you copy it yourself, see `docs/golden-path.md`). Short app work without a migration on existing rows, roles/RLS model or `security definer`:
    copy the mini spec `docs/specs/_mini.md`. Otherwise: copy `docs/specs/_template.md`. The target is
-   `docs/specs/<naam>.md` (template: `docs/template/specs/<naam>.md`), with `status: approved` (`proposed` only for a deliberately parked proposal).
+   `docs/specs/<name>.md` (template: `docs/template/specs/<name>.md`), with `status: approved` (`proposed` only for a deliberately parked proposal).
 2. Every heading of the template stays and has content; a heading that does not apply gets "n/a — reason",
    never omit it (a missing or empty heading in a new or changed spec makes `pnpm ratchet` red, spec
    spec-koppen). Quote texts verbatim. End each testable criterion with `Test:` and the file naming `<namespace>/AC-n`.
@@ -84,7 +84,7 @@ Steps:
    "Reuse and UX": name the existing components (`node scripts/kit/facts.mjs components`); a new component only with a reason.
 4. "Routes and error codes": reuse existing codes from the facts; a new code gets a text. For every
    path parameter record the shape, contract schema and validation before an external call. Check the error order and pre-steps
-   against "Padparameters en foutvolgorde" in `docs/golden-path.md`, including combined error cases.
+   against "Path parameters and error order" in `docs/golden-path.md`, including combined error cases.
 5. Open decisions go in "Open questions": `⚠ open` without a recommendation (blocks `approved`), otherwise with `Recommendation:`. Fill in no assumption; ask the owner.
 6. Closing check:
    - verify "Copy the shape of" paths (`pnpm ratchet`) and consistent route, permission, table and error code names;
@@ -99,8 +99,8 @@ Steps:
    - flag any AC that expands a skill's `allowed-tools`. Claude Code auto mode can refuse this even with chat approval.
      Before building, confirm with the owner who can edit the frontmatter (lesson #1537);
    - an AC with a prohibition or absence ("no", "without", "never") about the same output as another AC names the exception with the id of that AC, for example "no row of B, except A's own rows from AC-5" (lesson #1081);
-   - verify claims about scripts, cages, hooks and checks against code and cite `bestand:regel`. Before review, run
-     each AC's text or search pattern on the repo. Cite actual hits (`bestand:regel`) in the AC as recognized or allowed examples (lesson #1005);
+   - verify claims about scripts, cages, hooks and checks against code and cite `file:line`. Before review, run
+     each AC's text or search pattern on the repo. Cite actual hits (`file:line`) in the AC as recognized or allowed examples (lesson #1005);
    - "Also affects" names the checks the spec touches: `check:migrations`, `check:secdef`, `test:db`/policies, `test/security/app/resources.ts`, a permission test per forbidden role;
    - after spec review, the developer stubs new modules with final signatures before tests so assertions can fail (`.claude/agents/tester.md` point 4, lesson #677);
    - a new or changed hook in `queries.ts` (query or mutation): the spec gives its name, input and result under "Reuse and UX", as the tester and the developer both build on it;

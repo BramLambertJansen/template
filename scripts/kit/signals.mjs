@@ -2,14 +2,14 @@
 // mechanical review checks (suppressions, baselines, skips, removed `expect`, deleted and changed tests, lost test titles,
 // guard files with their assertions and table rows,
 // config edits, a refused command followed by a similar one, tests after code, a readable lockfile diff). Counts, not findings: the
-// reviewer answers each non-zero line (`Omzeiling: geen` / `Circumvention: none` or `signal <file>:<line>`), which the
+// reviewer answers each non-zero line (`Circumvention: none` or `signal <file>:<line>`), which the
 // reviewer's SubagentStop gate and `pnpm pr:merge` check (spec signal-answers). `signals` returns data, `signalsText` the
 // lines of the block; review-package.mjs writes them under `## Signals`. Reads git (execFileSync, no shell) and the local metrics directory; writes nothing.
 // Tested in test/scripts/signals.test.ts.
 import { execFileSync } from 'node:child_process';
 import ts from 'typescript';
 import { TEST_FILE } from '../../rails/hooks/lib/ac-coverage.mjs';
-import { conceptOf } from '../../rails/hooks/lib/bilingual.mjs';
+import { ANSWER_NONE } from '../../rails/hooks/lib/signal-answers.mjs';
 import { storageDir } from '../../rails/hooks/lib/metrics.mjs';
 import { NO_MEASUREMENT, RETRIED_LABEL } from '../../rails/hooks/lib/signal-answers.mjs';
 import { frictionOf } from './friction.mjs';
@@ -36,10 +36,6 @@ const OFF_ROOTS = new Set(['xit', 'xtest', 'xdescribe']);
 const MODIFIERS = new Set(['skip', 'only', 'todo', 'skipIf', 'runIf']);
 const MAX_ITEMS = 3;
 const MAX_ROWS = 30;
-// The intro names the Dutch answer word (the fifth `reviewReport` pair) because reviewer.md does until its English phase;
-// the readers accept both forms (spec signal-answers/AC-1).
-const ANSWER_NONE = conceptOf('reviewReport').pairs[4]?.[0] ?? '';
-
 /** Byte-order compare. @param {string} a @param {string} b */
 const compare = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
 

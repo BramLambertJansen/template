@@ -8,7 +8,7 @@ import { plan } from '../../scripts/kit/new-resource.mjs';
 import { expectAbsent } from '../support/absence.ts';
 
 // suitecontract/AC-3 (docs/template/specs/suite-volgt-contract.md, Ontwerp 2): the contract that pnpm new:resource makes
-// gives defineListSearch a `pageSize: <NAAM>_PAGE_SIZE`, so that the list route accepts `limit` up to and including
+// gives defineListSearch a `pageSize: <NAME>_PAGE_SIZE`, so that the list route accepts `limit` up to and including
 // that limit and the suite can send it. The generated contract module is really loaded (like
 // test/rails/new-resource-list.test.ts), now with src/shared/limits.ts added: the contract imports the constant from
 // it.
@@ -40,7 +40,7 @@ function copy(name: string): string {
   mkdirSync(path.join(root, 'docs/specs'), { recursive: true });
   writeFileSync(
     path.join(root, `docs/specs/${name}.md`),
-    `---\nstatus: goedgekeurd\nnamespace: ${name}\n---\n\n# ${name}\n`,
+    `---\nstatus: approved\nnamespace: ${name}\n---\n\n# ${name}\n`,
   );
   return root;
 }
@@ -77,7 +77,7 @@ beforeAll(async () => {
       writeFileSync(path.join(worktree, filePath), text);
     };
     // The generated files the contract needs; kit.ts is the real file. limits.ts is new in this list:
-    // the contract imports <NAAM>_PAGE_SIZE from it.
+    // the contract imports <NAME>_PAGE_SIZE from it.
     for (const filePath of [
       `src/shared/contracts/${name}.ts`,
       'src/shared/ids.ts',

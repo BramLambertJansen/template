@@ -6,7 +6,7 @@ import { expectAbsent } from '../support/absence.ts';
 // CHANGED (deliver/AC-9, R-TEST-02): `deliver` in place of `opleveren`. Each assertion reads the file of the skill that holds the text now
 // (rule table of spec deliver); the lesson step has no number any more. The file keeps its name, because closed specs name it.
 // CHANGED (refactor plan step 3b, R-TEST-02): gone are the tests on the frontmatter (duplicate of
-// test/hooks/agents.test.ts), `--json merged`, "modus eigenaar" (tested in test/scripts/pr-merge.test.ts), framework §8
+// test/hooks/agents.test.ts), `--json merged`, "owner mode" (tested in test/scripts/pr-merge.test.ts), framework §8
 // step 6, the CI loop in CLAUDE.md and the MCP exception in the rules. The tests of the learning loop stay (owner
 // decision 2026-11-17).
 const part = (name: string): string => {
@@ -26,7 +26,7 @@ describe('skill deliver', () => {
     '--watch',
     // CHANGED (github-route/AC-16 and AC-20, R-TEST-02): `gh run view --log-failed` is refused; was those two terms.
     'pnpm pr:log',
-    // GEWIJZIGD (english-conversion-rulebook/AC-18): the section heading is English; was 'Opruimen'
+    // CHANGED (english-conversion-rulebook/AC-18, AC text holds): the section heading is English; was 'Opruimen'
     'Cleanup',
     'state',
     // CHANGED (github-route/AC-20): the REST field of the card row; was 'mergedAt' of `gh pr view`.
@@ -38,7 +38,7 @@ describe('skill deliver', () => {
     expect(skill).toContain(term);
   });
 
-  // GEWIJZIGD (english-conversion-rulebook/AC-18): English key words, scoped to point 5 of the CI loop; was /afzwak/i,
+  // CHANGED (english-conversion-rulebook/AC-18, AC text holds): English key words, scoped to point 5 of the CI loop; was /afzwak/i,
   // /drie keer/i, /buiten de code/i and /gate-pad/i on the whole skill.
   test.each([
     { name: 'weaken', where: stops, pattern: /weaken/i },
@@ -57,7 +57,7 @@ describe('skill deliver', () => {
 function flat(text: string): string {
   return text.replace(/`/g, '').replace(/\s+/g, ' ');
 }
-// GEWIJZIGD (english-conversion-rulebook/AC-18): the skill is English. The full-sentence constants SLOTREGEL (the Dutch
+// CHANGED (english-conversion-rulebook/AC-18, AC text holds): the skill is English. The full-sentence constants SLOTREGEL (the Dutch
 // closing question) and SLOTSTAP (the Dutch closing step, leerlus AC-3, lesson #560) became structure checks: the
 // numbered step in the Cleanup section plus English key words and code spans (D14). The slices that started at the Dutch
 // 'Loop de signaalmomenten' now take step `8. Lesson`.
@@ -104,7 +104,7 @@ function units(text: string): string[] {
 }
 
 describe('leerlus: final step in deliver', () => {
-  // GEWIJZIGD (english-conversion-rulebook/AC-18): structure instead of the literal Dutch sentences SLOTREGEL and SLOTSTAP.
+  // CHANGED (english-conversion-rulebook/AC-18, AC text holds): structure instead of the literal Dutch sentences SLOTREGEL and SLOTSTAP.
   // CHANGED (leerlus/AC-3 as changed by deliver/AC-9, R-TEST-02): the question is in cleanup.md and the step in lessons.md, no longer
   // directly after each other; the question points to the answer of the step.
   test('leerlus/AC-3: the closing line stays and points to the lesson step (english-conversion-rulebook/AC-18)', () => {
@@ -124,8 +124,8 @@ describe('leerlus: final step in deliver', () => {
   // CHANGED (templateregime AC-9, ADR 0089 point 6): the final step and spec leerlus name the folders of the app
   // instead of the range from 0100.
   // CHANGED (spec agent-recepten AC-8, lesson #807): the lesson target is template.repository, as in the role gate.
-  // GEWIJZIGD (english-conversion-rulebook/AC-18): step 8 and English key words for the app exception.
-  // CHANGED (issue-leerpunt/AC-8, R-TEST-02; AC-tekst klopt): the lesson is filed with the kit script, which sets the label; was
+  // CHANGED (english-conversion-rulebook/AC-18, AC text holds): step 8 and English key words for the app exception.
+  // CHANGED (issue-leerpunt/AC-8, R-TEST-02; AC text holds): the lesson is filed with the kit script, which sets the label; was
   // `gh issue create` with `--label lesson`.
   test('leerlus/AC-3: the final step names issue:lesson create, template.repository and the app exception', () => {
     const step = flat(lessonStep());
@@ -136,7 +136,7 @@ describe('leerlus: final step in deliver', () => {
     );
   });
 
-  // GEWIJZIGD (english-conversion-rulebook/AC-18): English reference; was /slotstap|leerpunt/i.
+  // CHANGED (english-conversion-rulebook/AC-18, AC text holds): English reference; was /slotstap|leerpunt/i.
   test('leerlus/AC-3: the reason to stop on repeated errors points to the lesson step', () => {
     const reason = stops()
       .split('\n')
@@ -144,8 +144,8 @@ describe('leerlus: final step in deliver', () => {
     expect(reason).toMatch(/first the lesson step/);
   });
 
-  // GEWIJZIGD (english-conversion-rulebook/AC-18): the five signal moments in English within step 8; the parsed reviewer
-  // token `Leerpunt: ja` stays as written (spec "Randgevallen", parsed protocol words).
+  // CHANGED (english-conversion-rulebook/AC-18, AC text holds): the five signal moments in English within step 8; the parsed reviewer
+  // token `Lesson: yes` stays as written (spec "Edge cases", parsed protocol words).
   test('leerlus/AC-11: the final step names all five signal moments with their source', () => {
     const step = flat(lessonStep());
     expect(step.length, 'final step is missing').toBeGreaterThan(0);
@@ -153,7 +153,7 @@ describe('leerlus: final step in deliver', () => {
       'closing question',
       'third CI round',
       'owner correction (pnpm metrics)',
-      'blocking review finding (Leerpunt: ja)',
+      'blocking review finding (Lesson: yes)',
       'second failed correction attempt',
     ];
     expect(moments.filter((moment) => !step.includes(moment))).toStrictEqual([]);
@@ -162,7 +162,7 @@ describe('leerlus: final step in deliver', () => {
 
 describe('leerlus: framework and ST-09 protocol', () => {
   test('leerlus/AC-9: framework §10 "Template updates to an app" names the label lesson with a link to ADR 0059 (english-conversion-rulebook/AC-9)', () => {
-    // GEWIJZIGD (english-conversion-rulebook/AC-9): the §10 heading is translated; was /^### Template-updates naar een app/m
+    // CHANGED (english-conversion-rulebook/AC-9, AC text holds): the §10 heading is translated; was /^### Template-updates naar een app/m
     const text = flat(section(framework, /^### Template updates to an app/m, /^#{2,3} /m));
     expect(text.length).toBeGreaterThan(0);
     expect(text).toContain('lesson');
@@ -172,7 +172,7 @@ describe('leerlus: framework and ST-09 protocol', () => {
   test('leerlus/AC-9: framework §8 (role gate rule) names the lesson rules (english-conversion-rulebook/AC-9)', () => {
     const rows = section(framework, /^## 8\. /m, /^## 9\. /m)
       .split('\n')
-      // GEWIJZIGD (english-conversion-rulebook/AC-9): the row filter reads the English "role gate"; was /rolhek/i
+      // CHANGED (english-conversion-rulebook/AC-9, AC text holds): the row filter reads the English "role gate"; was /rolhek/i
       .filter((line) => (line.startsWith('|') || line.startsWith('- ')) && /role gate/i.test(line))
       .map(flat)
       .join('\n');
@@ -219,12 +219,12 @@ describe('leerlus: framework and ST-09 protocol', () => {
 });
 
 describe('leerlus-bewijs/AC-8 MCP in the cloud and the section Lesson', () => {
-  // CHANGED (issue-leerpunt/AC-8, R-TEST-02; AC-tekst klopt): the kit script is the write route, locally and in the cloud; was the MCP
+  // CHANGED (issue-leerpunt/AC-8, R-TEST-02; AC text holds): the kit script is the write route, locally and in the cloud; was the MCP
   // issue tool in the cloud. Updating and closing (leerlus-bewijs/AC-14) use the same script.
   // CHANGED (spec retro, AC-14, ticket 69, R-TEST-02): the shorter step 8 leaves "same in the cloud" to the card rows,
   // the refusal of `gh issue` to R-SEC-09 and the two evidence lines to the PR template.
   test('leerlus-bewijs/AC-8: the final step names the write route and the section ## Lesson', () => {
-    // GEWIJZIGD (english-conversion-rulebook/AC-18): step 8 slice and the English sentence on the MCP route.
+    // CHANGED (english-conversion-rulebook/AC-18, AC text holds): step 8 slice and the English sentence on the MCP route.
     const step = flat(lessonStep());
     expect(step).toContain('pnpm issue:lesson create <title-file> <body-file>');
     expect(step).toContain('## Lesson');
@@ -236,8 +236,8 @@ describe('leerlus-bewijs/AC-8 MCP in the cloud and the section Lesson', () => {
     expect(rows.filter((line) => !line.endsWith('| same |'))).toStrictEqual([]);
     const rule = framework.split('\n').find((line) => line.startsWith('- **R-SEC-09**')) ?? '';
     expect(rule).toContain('only through `pnpm issue:lesson`; no `gh` porcelain');
-    // CHANGED (leerlus-bewijs/AC-8): the section and line forms are English (spec english-conversion-strings, part Z); was '## Leerpunt',
-    // '- #<nr>: trede <Type|Check|Gouden pad of generator>; bewijs <testpad>' and 'bewijs geen test: <reden>'.
+    // CHANGED (leerlus-bewijs/AC-8, AC text holds): the section and line forms are English (ADR 0116); was '## Lesson',
+    // '- #<nr>: trede <Type|Check|Golden path or generator>; bewijs <testpad>' and 'bewijs geen test: <reason>'.
     // CHANGED (spec gedragsbaseline AC-7, ADR 0107): the line with a test path names only the steps with a test.
     const template = readFileSync('.github/pull_request_template.md', 'utf8');
     expect(template).toContain('- #<nr>: step <Type|Check|Golden path or generator>; evidence <test path>');
@@ -246,8 +246,8 @@ describe('leerlus-bewijs/AC-8 MCP in the cloud and the section Lesson', () => {
 
   test('leerlus-bewijs/AC-8: the PR template has the section ## Lesson with the line form', () => {
     const template = readFileSync('.github/pull_request_template.md', 'utf8');
-    // CHANGED (leerlus-bewijs/AC-8): the section and line form are English (spec english-conversion-strings, part Z); was /^## Leerpunt$/m and
-    // '- #<nr>: trede <Type|Check|Gouden pad of generator>; bewijs <testpad>'.
+    // CHANGED (leerlus-bewijs/AC-8, AC text holds): the section and line form are English (ADR 0116); was /^## Lesson$/m and
+    // '- #<nr>: trede <Type|Check|Golden path or generator>; bewijs <testpad>'.
     expect(template).toMatch(/^## Lesson$/m);
     // CHANGED (spec gedragsbaseline AC-7, ADR 0107): Skill, Padregel and AGENTS.md prove with a baseline.
     expect(template).toContain('- #<nr>: step <Type|Check|Golden path or generator>; evidence <test path>');
@@ -255,9 +255,9 @@ describe('leerlus-bewijs/AC-8 MCP in the cloud and the section Lesson', () => {
 });
 
 describe('leerlus-bewijs/AC-8 the MCP exception in the rules', () => {
-  test('leerlus-bewijs/AC-8: mcpLezen holds no writing issue tool', () => {
+  test('leerlus-bewijs/AC-8: mcpReadOnly holds no writing issue tool', () => {
     const gates: unknown = JSON.parse(readFileSync('.claude/gates.json', 'utf8'));
-    const read = typeof gates === 'object' && gates !== null && 'mcpLezen' in gates ? gates.mcpLezen : [];
+    const read = typeof gates === 'object' && gates !== null && 'mcpReadOnly' in gates ? gates.mcpReadOnly : [];
     expectAbsent(JSON.stringify(read), /issue_write|create_issue/, {
       recognizes: ['mcp__github__issue_write', 'mcp__github__create_issue'],
       allows: ['mcp__github__issue_read'],
@@ -268,7 +268,7 @@ describe('leerlus-bewijs/AC-8 the MCP exception in the rules', () => {
 // Spec agent-recepten (lessons #679 and #807): the skill works in the cloud and follows the lesson target of the role
 // gate.
 describe('agent-recepten/AC-8: deliver in the cloud', () => {
-  // GEWIJZIGD (english-conversion-rulebook/AC-18): the section headings are English; was /^## CI-lus/m and /^## Opruimen/m.
+  // CHANGED (english-conversion-rulebook/AC-18, AC text holds): the section headings are English; was /^## CI-lus/m and /^## Opruimen/m.
   // CHANGED (github-route/AC-21, "specs ... agent-recepten with their tests", R-TEST-02): the skill holds no
   // `gh api "repos/` form; it names the card row, and the row holds the endpoint. Was: the endpoint in the skill.
   const cardRow = (task: string): string =>
@@ -286,11 +286,11 @@ describe('agent-recepten/AC-8: deliver in the cloud', () => {
     expect(cardRow('State and head of a PR')).toContain('gh api "repos/{owner}/{repo}/pulls/<nr>"');
   });
 
-  // GEWIJZIGD (english-conversion-rulebook/AC-18): step 8 slice; English samples beside the Dutch ones.
+  // CHANGED (english-conversion-rulebook/AC-18, AC text holds): step 8 slice; English samples beside the Dutch ones.
   test('agent-recepten/AC-8: the final step names template.repository and no longer maintenance.repository', () => {
     expect(flat(lessonStep())).toContain('template.repository');
-    expectAbsent(skill, /(?:onderhoud|maintenance)\.repository/, {
-      recognizes: ['naar onderhoud.repository met', 'to maintenance.repository with'],
+    expectAbsent(skill, /(?:maintenance|maintenance)\.repository/, {
+      recognizes: ['naar maintenance.repository met', 'to maintenance.repository with'],
       allows: ['naar template.repository met', 'to template.repository with'],
     });
   });
@@ -305,10 +305,10 @@ describe('agent-recepten/AC-8: deliver in the cloud', () => {
 // the cloud; on a change under .claude/skills or .claude/agents the agent stops.
 describe('deliver: sync main in the cloud', () => {
   test('step 1 names git merge --no-commit origin/main, git commit -F and the check on the paths that the sandbox shields', () => {
-    // GEWIJZIGD (english-conversion-rulebook/AC-18): the section heading is English; was /^## CI-lus/m.
+    // CHANGED (english-conversion-rulebook/AC-18, AC text holds): the section heading is English; was /^## CI-lus/m.
     const step = flat(ciLoop(pullRequest));
     expect(step).toContain('git merge --no-commit origin/main');
-    expect(step).toContain('git commit -F <bestand>');
+    expect(step).toContain('git commit -F <file>');
     expect(step).toContain(
       'git diff --name-only HEAD...origin/main -- .claude/skills .claude/agents .claude/hooks .claude/settings.json .claude/settings.local.json',
     );

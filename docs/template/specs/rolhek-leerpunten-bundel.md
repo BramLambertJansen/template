@@ -138,7 +138,7 @@ n/a — no external service.
   - #962, after the refusal of a network form, if a pattern from the affected group of the anchor is not in the local
     list: `sandbox.excludedCommands of your local .claude/settings.json and settings.local.json lacks:
     <patterns>, so this form runs in the sandbox too; the owner updates the main checkout to main
-    (docs/ENVIRONMENT.md, "Grens van de sandbox") (spec rolhek-leerpunten/AC-6)`
+    (docs/ENVIRONMENT.md, "Limits of the sandbox") (spec rolhek-leerpunten/AC-6)`
   - #962, in the output of `sessionStart`: `The local .claude/settings.json differs from main in
     sandbox.excludedCommands (missing: <patronen>); commit and push in the form the role gate requires then run in the
     sandbox. Owner: update the main checkout to main (spec rolhek-leerpunten/AC-7).`
@@ -384,7 +384,7 @@ PR 3, dropped rows (#1347, ticket 43). "Base" is the commit from `comparisonBase
 - `.claude/agents/developer.md` and `.claude/agents/tester.md` (AC-11, AC-12): `voorReview`. The main session writes with
   the owner's approval.
 - `docs/framework.md`: R-ROLE-11 gets `gh pr create --head <branch met merge>` as a false positive (PR 1).
-- `docs/ENVIRONMENT.md`, "Grens van de sandbox": the drift from AC-6 and AC-7, with `CLAUDE_PROJECT_DIR` as the source (PR 2,
+- `docs/ENVIRONMENT.md`, "Limits of the sandbox": the drift from AC-6 and AC-7, with `CLAUDE_PROJECT_DIR` as the source (PR 2,
   R-WORK-15).
 - #1347: `test/hooks/shell-reader-differential.test.ts` changes for AC-13 to AC-16 (assertions, config per reader, full
   rows in the message, the header comment about the exception list); no case goes away.

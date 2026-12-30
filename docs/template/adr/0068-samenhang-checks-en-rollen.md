@@ -2,13 +2,13 @@
 
 Status: accepted
 
-Revised: 2026-11-03 (#469): gewijzigd door [0069](0069-agent-merge-niet-kritiek.md) punt 3
-Revised: 2026-11-12 (#696): door ADR 0089 punt 2 en 5, punt 1, de ruleset eist precies de checks uit `requiredChecks`; punt 3, de diff-guard verdwijnt in plaats van verplicht te worden
-Revised: 2026-11-16 (#744): ingekort tot wat nog geldt; de puntnummers zijn ongewijzigd, de oude tekst staat in git
-Revised: 2026-11-18 (#805): gewijzigd door [0095](0095-gebouwd-zonder-pr-nummer.md) punt 3 en 7, punt 4: de uitzondering
-"een statusregel met geldig bewijs" vervalt; Gevolgen: het `gebouwd`-bewijs van `pnpm docs:status` bestaat niet meer
-Revised: 2026-12-01: punt 5, alleen de agent `reviewer` telt als review, een ad-hoc subagent niet (besluit B4 van de eigenaar
-in de review van 2026-12-01, R-ROLE-05)
+Revised: 2026-11-03 (#469): changed by [0069](0069-agent-merge-niet-kritiek.md) point 3
+Revised: 2026-11-12 (#696): by ADR 0089 points 2 and 5, point 1, the ruleset demands exactly the checks from `requiredChecks`; point 3, the diff guard disappears instead of becoming mandatory
+Revised: 2026-11-16 (#744): shortened to what still applies; the point numbers are unchanged, the old text is in git
+Revised: 2026-11-18 (#805): changed by [0095](0095-gebouwd-zonder-pr-nummer.md) points 3 and 7, point 4: the exception
+"a status line with valid proof" lapses; Consequences: the `gebouwd` proof of `pnpm docs:status` no longer exists
+Revised: 2026-12-01: point 5, only the agent `reviewer` counts as review, an ad-hoc subagent does not (decision B4 of the owner
+in the review of 2026-12-01, R-ROLE-05)
 Revised: 2026-12-07: translated to English (ADR 0116, phase 4); no change in decision
 
 Revised: 2026-12-23: by [0126](0126-three-work-routes.md): point 5 holds for the routes lite, full and ultra

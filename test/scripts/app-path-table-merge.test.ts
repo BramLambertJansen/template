@@ -7,13 +7,13 @@ import { APP_PAYMENTS, loadLoadConfig, loadCombined } from '../rails/app-path-ta
 import { object } from '../rails/path-table-kit.ts';
 import { MAINTENANCE_LINE, run, gatesText, git, copyKit, newDir, write } from './app-path-table-fixture.ts';
 
-// app-padtabel/AC-12: an app starts with its own gates.json (`goedkeurders` changed, `maintenance` gone) and has its own
+// app-padtabel/AC-12: an app starts with its own gates.json (`approvers` changed, `maintenance` gone) and has its own
 // `.claude/gates.app.json`. The template adds a row to `.claude/gates.json` and the app runs `git merge template/main`:
 // no conflict in gates.json, both rows apply.
 // CODEOWNERS can conflict; the repair is generating it again (docs/new-app.md).
 const dirs: string[] = [];
 const APP_OWNER = 'appowner';
-const TEMPLATE_ROW = '"deploy/**": { "schrijven": "gate" }';
+const TEMPLATE_ROW = '"deploy/**": { "write": "gate" }';
 
 afterEach(() => {
   for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true });
@@ -22,19 +22,17 @@ afterEach(() => {
 const read = (dir: string, rel: string) => readFileSync(path.join(dir, rel), 'utf8');
 const json = (text: string): Record<string, unknown> => object(JSON.parse(text));
 
-/** The edits of an app on gates.json: the onderhoud line gone and the owner's handle in one place. */
+/** The edits of an app on gates.json: the maintenance line gone and the owner's handle in one place. */
 function asApp(text: string): string {
   expect(text).toContain(MAINTENANCE_LINE);
-  return text
-    .replace(MAINTENANCE_LINE, '')
-    .replace(/"goedkeurders"\s*:\s*\[[^\]]*\]/, `"goedkeurders": ["${APP_OWNER}"]`);
+  return text.replace(MAINTENANCE_LINE, '').replace(/"approvers"\s*:\s*\[[^\]]*\]/, `"approvers": ["${APP_OWNER}"]`);
 }
 
 /** CODEOWNERS for a gates text, with the rows from an app text added (independent of `combined`). */
 function codeowners(gates: string, app: string | null, owner: string): string {
   const raw = json(gates);
-  const rows = app === null ? {} : object(json(app)['paden']);
-  return codeownersText({ ...raw, paden: { ...object(raw['paden']), ...rows } }, owner);
+  const rows = app === null ? {} : object(json(app)['paths']);
+  return codeownersText({ ...raw, paths: { ...object(raw['paths']), ...rows } }, owner);
 }
 
 interface Combination {
@@ -84,7 +82,7 @@ describe('app-padtabel/AC-12 a template update in an app with an app file', () =
     expect(gates.split('\n').filter((line) => /^(?:<<<<<<<|>>>>>>>)/.test(line))).toEqual([]);
     // The template row has come in and the changes of the app have stayed.
     expect(gates).toContain(TEMPLATE_ROW);
-    expect(gates).toContain(`"goedkeurders": ["${APP_OWNER}"]`);
+    expect(gates).toContain(`"approvers": ["${APP_OWNER}"]`);
     expect(gates).not.toContain('"maintenance"');
     expect(read(app, '.claude/gates.app.json')).toContain('payments/**');
   });
@@ -96,10 +94,10 @@ describe('app-padtabel/AC-12 a template update in an app with an app file', () =
       json(read(app, '.claude/gates.app.json')),
     );
 
-    expect(pathLevel('deploy/x.ts', together)).toMatchObject({ schrijven: 'gate' });
-    expect(pathLevel('payments/x.ts', together)).toMatchObject({ schrijven: 'voorReview', besluit: 'besluit-pr' });
+    expect(pathLevel('deploy/x.ts', together)).toMatchObject({ write: 'gate' });
+    expect(pathLevel('payments/x.ts', together)).toMatchObject({ write: 'beforeReview', decision: 'decision-pr' });
     // A template update without the app row does not solve payments: without merging, payments/x.ts is free.
-    expect(pathLevel('payments/x.ts', json(read(app, '.claude/gates.json'))).schrijven).toBe('vrij');
+    expect(pathLevel('payments/x.ts', json(read(app, '.claude/gates.json'))).write).toBe('free');
   });
 
   test('app-padtabel/AC-12: the role gate reads both: loadConfig(gates, app) has deploy/** and payments/** as gate', async () => {
@@ -107,8 +105,8 @@ describe('app-padtabel/AC-12 a template update in an app with an app file', () =
     const config = (await loadLoadConfig())(read(app, '.claude/gates.json'), read(app, '.claude/gates.app.json'));
 
     expect(config.gates).toEqual(expect.arrayContaining(['deploy/**', 'payments/**']));
-    expect(config.voorReview).toContain('payments/**');
-    expect(config.kritiek).toContain('payments/**');
+    expect(config.beforeReview).toContain('payments/**');
+    expect(config.critical).toContain('payments/**');
   });
 
   test('app-padtabel/AC-12: the repair is generating CODEOWNERS again: the CLI gives the derivation from both files', () => {

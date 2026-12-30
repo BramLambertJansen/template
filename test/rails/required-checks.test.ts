@@ -54,7 +54,7 @@ function deviation(registerChecks: readonly string[], mandatory: readonly string
   return deviating;
 }
 
-/** The text block of one job in ci.yml (from `  <naam>:` to the next job at indentation 2). */
+/** The text block of one job in ci.yml (from `  <name>:` to the next job at indentation 2). */
 function jobBlock(ci: string, name: string): string {
   const begin = ci.search(new RegExp(`^ {2}${name}:\\s*$`, 'm'));
   if (begin === -1) return '';
@@ -211,7 +211,7 @@ describe('vereiste-checks/AC-2: facts.mjs gates', () => {
       .split('\n')
       .filter((r) => r.startsWith('- pnpm '));
     expect(gateRows).toStrictEqual(
-      register.gates.map((gate) => `- pnpm ${gate.script} · ${gate.fast ? 'snel' : 'traag'} · ${gate.guarded}`),
+      register.gates.map((gate) => `- pnpm ${gate.script} · ${gate.fast ? 'fast' : 'slow'} · ${gate.guarded}`),
     );
   });
 
@@ -220,11 +220,11 @@ describe('vereiste-checks/AC-2: facts.mjs gates', () => {
     const rows: unknown = typeof json === 'object' && json !== null && 'gates' in json ? json.gates : undefined;
     expect(Array.isArray(rows)).toBe(true);
     const list = Array.isArray(rows) ? unsafeCast<Record<string, unknown>[]>(rows, 'just checked as an array') : [];
-    const gateRows = list.filter((row) => row['kind'] !== 'vereist');
+    const gateRows = list.filter((row) => row['kind'] !== 'required');
     expect(gateRows).toStrictEqual(
       register.gates.map((gate) => ({
         script: `pnpm ${gate.script}`,
-        kind: gate.fast ? 'snel' : 'traag',
+        kind: gate.fast ? 'fast' : 'slow',
         guarded: gate.guarded,
       })),
     );
@@ -233,7 +233,7 @@ describe('vereiste-checks/AC-2: facts.mjs gates', () => {
     expect(requiredRows).toStrictEqual(
       requiredChecks().map((check) => {
         const row = required.find((candidate) => candidate.check === check);
-        return { kind: 'vereist', check, local: row?.local, onlyCi: row?.onlyCi, evidence: EVIDENCE };
+        return { kind: 'required', check, local: row?.local, onlyCi: row?.onlyCi, evidence: EVIDENCE };
       }),
     );
     for (const row of requiredRows)
@@ -245,7 +245,7 @@ describe('vereiste-checks/AC-2: facts.mjs gates', () => {
   });
 });
 
-// GEWIJZIGD (english-conversion-rulebook/AC-12): docs/dod.md is English; the heading matcher stays a heading matcher
+// CHANGED (english-conversion-rulebook/AC-12, AC text holds): docs/dod.md is English; the heading matcher stays a heading matcher
 // on `## Always`, and the sentence assertions became key words per point (spec english-conversion-rulebook, D14).
 describe('vereiste-checks/AC-3: docs/dod.md first point under Always', () => {
   function firstPoint(dod: string): string {

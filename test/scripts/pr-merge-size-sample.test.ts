@@ -35,9 +35,9 @@ function good(): World {
     [`repos/${REPO}/branches/main`]: { commit: { sha: MAIN } },
     [`repos/${REPO}/contents/.claude/gates.json?ref=${MAIN}`]: {
       content: b64({
-        merge: 'niet-kritiek',
+        merge: 'non-critical',
         maintenance: { repository: REPO },
-        paden: { 'src/**': { besluit: 'agent' } },
+        paths: { 'src/**': { decision: 'agent' } },
       }),
     },
     // CHANGED (agent-samenvoegen AC-3 en AC-4, ADR 0093): the script reads the path table and the files of the PR

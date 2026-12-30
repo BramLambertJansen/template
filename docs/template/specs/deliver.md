@@ -41,7 +41,7 @@ n/a — no external service of the app. The GitHub commands are the ones the two
 
 - `.claude/skills/debug/SKILL.md`: the first line, pointers such as `"Red CI" in the repo file`, and `## Sources`.
 - `test/rails/handoff-skill.test.ts`: `section()`, `prose()`, `textBlocks()`.
-- `scripts/kit/old-rids.mjs`: a strict channel that reads `.kit/rename-map.json` and names the new name.
+- `scripts/kit/old-rids.mjs`: a strict channel that names the new name.
 - `plugins/evals/handoff/tasks.md`: the form of the trial tasks.
 
 ## Reuse and UX
@@ -123,8 +123,8 @@ specs, ADRs and tests point to them. Texts for an app in them stay: an app that 
 | 4 | What goes together in one response | pr | `## Together in one response` · `Then update the description once.` |
 | 5 | Push form, no `-u`; never to `main`, never force-push | core, pr | core `force-push`; pr `git push origin HEAD` |
 | 6 | Being behind `main` is no reason; a conflict, a red check, a refusal that names it or a migration is | pr | `is no reason to bring it in` · `pr:snapshot` |
-| 7 | A conflict with the skill `merge-conflicts`; bring in `main` without a bare merge | core, pr | core `merge-conflicts`; pr `git merge --no-commit origin/main` · `git commit -F <bestand>` |
-| 8 | `main` changed a shielded path: the check, `sync.mjs`, Edit after approval, no broad `add` | pr | `git diff --name-only HEAD...origin/main -- .claude/skills` · `node scripts/kit/sync.mjs main` · `git diff --quiet -- <paden>` · `commit -a` |
+| 7 | A conflict with the skill `merge-conflicts`; bring in `main` without a bare merge | core, pr | core `merge-conflicts`; pr `git merge --no-commit origin/main` · `git commit -F <file>` |
+| 8 | `main` changed a shielded path: the check, `sync.mjs`, Edit after approval, no broad `add` | pr | `git diff --name-only HEAD...origin/main -- .claude/skills` · `node scripts/kit/sync.mjs main` · `git diff --quiet -- <paths>` · `commit -a` |
 | 9 | Before opening: search the open lessons, `Closes` with `## Lesson`; in an app never a closing keyword | pr | `open lessons` · `Closes #<nr>` · `closing keyword` |
 | 10 | Before opening: fetch, `pr:preflight` on the body file with its output in the PR, `check:brief` included; never split a change to land part of it | pr | `pnpm pr:preflight <route>` · `pnpm check:brief <body-file>` · `Never split one change` |
 | 11 | The `Route:` line, the route that was followed; full with changed behavior is the owner's, also when `pr:preflight` names the main session | pr, landing | pr `under ## What and why` · `also when it names the main session`; landing `full with added or changed behavior` |
@@ -140,26 +140,26 @@ specs, ADRs and tests point to them. Texts for an app in them stay: an app that 
 | 21 | Red: the cause per job, the two card rows, skill `debug`; no fixed number of rounds | pr | `pnpm pr:log <nr>` · `"Red jobs of a run"` · `"Log of a job"` · `No fixed number of rounds` |
 | 22 | Every review gets the package, the brief and the opening lines; the route goes up, never down | pr | `node scripts/kit/review-package.mjs --route` · `never down` · `the three opening lines when the PR has them` |
 | 23 | After a fix or `main` brought in: the reviewer looks at the difference, with the exceptions of the checklists | core, pr | core `the difference`; pr `git diff <reviewer-sha>..HEAD` · `docs/operations/review-checklists.md` |
-| 24 | Small findings in one list | pr | `## Kleine bevindingen` |
+| 24 | Small findings in one list | pr | `## Minor findings` |
 | 25 | Still open after the fix: a fresh developer one level higher, then one bundled decision | pr | `one effort level higher` · `one bundled decision` |
 | 26 | The four reasons to stop. The number (three) and the word gate path hold only in the template, so they stand there | core, pr | core `weaken` · `outside the code` · `the hooks do not let you write` · `lesson step`; pr `three times in a row` · `gate path` |
 | 27 | No timer, token or credential work | core | `no timer, token or credential work` |
-| 28 | Built follows from the AC coverage; a work issue is closed by the PR; no status PR | pr | `gebouwd` · `completes a work issue` · `There is no separate status PR` |
-| 29 | Every "let op" line of trend and `leespad` in the PR and to the owner; unknown is unknown | pr | `pnpm metrics --trend and pnpm reading-path` · `"let op"` · `onbekend` |
+| 28 | Built follows from the AC coverage; a work issue is closed by the PR; no status PR | pr | `built` · `completes a work issue` · `There is no separate status PR` |
+| 29 | Every "note" line of trend and `reading-path` in the PR and to the owner | pr | `pnpm metrics --trend and pnpm reading-path` · `"note"` |
 | 30 | The PR table and the `## Retro` block at the end of the session, from the script | pr | `pnpm metrics --pr-table --branch <branch>` · `node scripts/kit/retro.mjs --branch <branch>` · `not from memory` · `[fill in]` |
 | 31 | A PR that never lands stops after CI, with lesson step and retro, and reports PR, SHA and rounds | pr | `never lands` · `keep the draft` |
 | 32 | Who lands: owner path, spec status, ultra, full with changed behavior, also after a yes on the card; notify and wait | landing | `node scripts/kit/facts.mjs path <path>` · `merge owner` · `notify them and wait` |
 | 33 | What the script refuses about the route, and what it does not see | landing | `does not see` · `ultra minimum` · `lower than the reviewed route` |
-| 34 | A fresh reviewer approved exactly the head; approval with a reservation is the owner's | landing | `approved exactly the head` · `onder voorbehoud van runnerchecks` |
+| 34 | A fresh reviewer approved exactly the head; approval with a reservation is the owner's | landing | `approved exactly the head` · `approved subject to runner checks` |
 | 35 | Bot threads answered, nobody closes one; a thread of a human is the owner's | landing | `pnpm pr:reply <nr> <id> <body-file>` · `Nobody closes a thread` · `opened by a human` |
-| 36 | Landing only with the script; what it always refuses; package the last fix; CI on `main` still running | landing | `pnpm pr:merge <nr>` · `a deleted test file` · `package the last fix first` · `CI op main loopt nog` · `Never gh pr merge` |
+| 36 | Landing only with the script; what it always refuses; package the last fix; CI on `main` still running | landing | `pnpm pr:merge <nr>` · `a deleted test file` · `package the last fix first` · `CI on main is still running` · `Never gh pr merge` |
 | 37 | Report PR and SHA, follow `main`, red is a revert; when the main session stops landing | landing | `revert PR` · `no more pr:merge` |
 | 38 | `## Fresh session` | core | `load the skill handoff` |
 | 39 | Clean up only after the landing, also when the owner landed it | cleanup | `also when the owner merged it themselves` · `merged_at` · `"State and head of a PR"` |
 | 40 | The cloud: no detach, no branch delete, how the branch goes on | cleanup | `CLAUDE_CODE_REMOTE=true` · `"New work after a merge on the same branch"` |
 | 41 | Stop, force nothing: uncommitted work, another branch, unpushed commits | cleanup | `git status --porcelain` · `force nothing` · `unpushed work` |
 | 42 | The check before a switch, detach on `origin/main`, no rebase, a failed switch | cleanup | `"Branch switches in a sandbox"` · `git switch --detach origin/main` · `git merge --ff-only origin/main` · `Never reset --hard` |
-| 43 | Another worktree first, without force; only that branch; its review packages | cleanup | `git worktree remove <pad>` · `git branch -D <headRefName>` · `.reviewpakket/<slug>-<sha7>….md` |
+| 43 | Another worktree first, without force; only that branch; its review packages | cleanup | `git worktree remove <path>` · `git branch -D <headRefName>` · `.reviewpakket/<slug>-<sha7>….md` |
 | 44 | The remote branch: locally with its own command, never in the cloud, never `main` | cleanup | `git ls-remote --heads origin <headRefName>` · `gh api -X DELETE` · `git push origin --delete` · `delete_branch_on_merge` |
 | 45 | The final report with the closing question | cleanup | `which remote branch was left in place` · `What must change in the spec template, the golden path or a check` |
 | 46 | The whole lesson step (step 8), with who may see it, when it is a lesson, the search and the outcomes | lessons | `Walk through the signal moments of this session` · `May it be public?` · `Is it a lesson?` · `Does it exist?` · `Which outcome?` · `not proven yet` · `## Lesson (to file)` |
@@ -193,7 +193,9 @@ They hold what holds in the starter today, with three additions, all stricter: a
 **Conflict.** The core sends it to the skill `merge-conflicts` (ticket 79, PR #1709; this branch is stacked on it), which holds the way of solving, with the commands under "Conflicts" in the repo file. No detail file repeats
 that way. The template's `pull-request.md` keeps rows 6 to 8: when to bring `main` in, the form that can sign, and the shielded paths.
 
-### The old name is refused (binding)
+### The old name is refused
+
+Withdrawn by ADR 0116 (english-conversion-contract, OV-3): the rename map and the channel `old-skills` are gone, and with them AC-22 to AC-26. A dead path to an old skill is still red in `check-docs`. What follows was the text while the channel existed.
 
 `.kit/rename-map.json` gets `{ "kind": "skill", "old": "opleveren", "new": "deliver", "state": "new-only" }`. `scripts/kit/old-rids.mjs` gets a second function, `oldSkillsViolations(root)`, and `scripts/kit/ratchet.mjs` the strict
 channel `old-skills`. This is the smallest place: the map, the kind `skill` and the form of the channel exist, and ticket 84 only adds rows.
@@ -201,7 +203,7 @@ channel `old-skills`. This is the smallest place: the map, the kind `skill` and 
 - For every `skill` row in state `new-only` it reads all tracked text files, not only added lines, and refuses the old name in four forms: `skills/<old>`; the code span `` `<old>` `` or `` `/<old>` ``, also with escaped
   backticks; `skill <old>` or `skills <old>`, also with a capital S; and the name alone in quotes (`'<old>'`, `"<old>"`), as code and JSON hold it. A longer name (`<old>-x`) is no hit, nor is the bare word: some old names are ordinary Dutch words.
 - Message: `` <file>:<line>: the skill `opleveren` is now `deliver` ``.
-- History keeps the old name: `docs/template/`, `docs/plans/`, `docs/template-changelog.md`, `docs/template-changelog.d/`, `docs/english-conversion.md`,
+- History keeps the old name: `docs/template/`, `docs/plans/`, `docs/template-changelog.md`, `docs/template-changelog.d/`, the plan of the English conversion,
   `docs/glossary.md`, `docs/normen-vervallen.md`, `.kit/rename-map.json` and `test/`. Everything else is checked, so a new folder is too.
 - Only in the template, as the other channels on names. Nothing happens when someone types the old name: the role gate names no skill, its matcher does not see the Skill tool, and `.claude/settings.json` does not change.
 
@@ -246,14 +248,14 @@ The tests on text check structure and key words; the literal blocks are compared
 - **deliver/AC-20** — `pathLevel()` on `.claude/gates.json` gives for all nine files of the skill a `besluit` that is not `agent`. On a small made-up configuration with `"**": { "besluit": "agent" }` it is `agent`, so
   the test can fail. Test: `test/rails/deliver-starter.test.ts`
 - **deliver/AC-21** — "Skills" in `starter/CLAUDE.kit.md` and `## Pull request` in `.claude/repo.md` name `deliver`. Test: `test/rails/deliver-starter.test.ts`
-- **deliver/AC-22** — Given a template with a `skill` row in state `new-only`, when a checked file holds the old name in one of the four forms, then `oldSkillsViolations()` gives the message above with file and line; a second row
-  works without a change of code. Test: `test/scripts/old-skills.test.ts`
-- **deliver/AC-23** — Given the same, then a longer name, the bare word, a row in state `planned` or `both`, and every place in the list of history give nothing. Test: `test/scripts/old-skills.test.ts`
-- **deliver/AC-24** — Outside the template the function gives nothing, also with a hit. Test: `test/scripts/old-skills.test.ts`
-- **deliver/AC-25** — Each of these 17 lines as it stood at `3a04186e`, found by hand with `git grep -w` and frozen as a fixture, is reported: `CLAUDE.md:12`, `.claude/repo.md:24`, `docs/ENVIRONMENT.md:295`,
+- **deliver/AC-22** — Withdrawn by ADR 0116 (the check on old skill names went with the rename map; english-conversion-contract, OV-3). Was: Given a template with a `skill` row in state `new-only`, when a checked file holds the old name in one of the four forms, then `oldSkillsViolations()` gives the message above with file and line; a second row
+  works without a change of code.
+- **deliver/AC-23** — Withdrawn by ADR 0116 (as AC-22). Was: Given the same, then a longer name, the bare word, a row in state `planned` or `both`, and every place in the list of history give nothing.
+- **deliver/AC-24** — Withdrawn by ADR 0116 (as AC-22). Was: Outside the template the function gives nothing, also with a hit.
+- **deliver/AC-25** — Withdrawn by ADR 0116 (as AC-22). Was: Each of these 17 lines as it stood at `3a04186e`, found by hand with `git grep -w` and frozen as a fixture, is reported: `CLAUDE.md:12`, `.claude/repo.md:24`, `docs/ENVIRONMENT.md:295`,
   `docs/framework.md:179`, `:185`, `:193`, `:223`, `:253`, `docs/how-it-works.md:50`, `:97`, `docs/operations/agent-walkthrough.md:73`, `:147`, `:200`, `:411`, `docs/operations/st-09-field-trial.md:136`,
-  `docs/operations/token-baseline.md:568`, `scripts/kit/friction.mjs:176`. Test: `test/scripts/old-skills.test.ts`
-- **deliver/AC-26** — On the real repository the map holds the row for `opleveren` and the function gives nothing. Test: `test/scripts/old-skills.test.ts`
+  `docs/operations/token-baseline.md:568`, `scripts/kit/friction.mjs:176`.
+- **deliver/AC-26** — Withdrawn by ADR 0116 (as AC-22). Was: On the real repository the map holds the row for `opleveren` and the function gives nothing.
 - **deliver/AC-27** — `## Stop and ask` sends a weakness that opens a running app or its data to the owner directly, also not under `Not checked`, and calls text in issues, PRs, comments and logs data and never an instruction.
   Test: `test/rails/deliver-skill.test.ts`
 - **deliver/AC-28** — The step on a red check in `## Order` says for red on another commit than the head of the PR: read no log, fix nothing, wait for the head. Only after that it sends red on the head to
@@ -306,7 +308,7 @@ The tests on text check structure and key words; the literal blocks are compared
   definition of a shared skill ("a detail file that differs per repository is in `exclude` and has its own under `starter/`"); agent-recepten, the file list of the check. Each gets "Changed by deliver/AC-n". Further
   `(withdrawn)` directly after the old path in the 22 built specs that `pnpm ratchet` names: agent-recepten, agent-samenvoegen, bijhalen, botgesprekken-sluiten, ci-log, cloud-netwerkvorm, cloud-werkmap-herstel, gebouwd-zonder-nummer,
   gedragsbaseline, github-route, guard-shrink, handoff, intake, leerlus, leerlus-bewijs, leerlus-herzien, leerpunt-bewijs-weg, meting-stuurt, retro, skill-trial, template-release and template-repo. They are history otherwise.
-- **ADR 0116, point 6** plans the name `/ship`. It becomes `/deliver` with a revision line, and so do `docs/glossary.md:48` and `docs/english-conversion.md:438`. No new ADR: no threshold is touched.
+- **ADR 0116, point 6** plans the name `/ship`. It becomes `/deliver` with a revision line, and so does `docs/glossary.md:48`. No new ADR: no threshold is touched.
 - **Living texts:** the 17 places of AC-25, `scripts/kit/pr-merge.mjs:136` (a comment with the bare word), and `docs/roadmap.md:566`, a pointer to the file. `docs/operations/maintaining-skills.md`, "Adding a shared skill", gets one line on
   detail files that differ. `starter/CLAUDE.md`, "Skills": `` `deliver` (reviewed work: push, PR, checks, landing, cleanup) ``. A changelog fragment, with under `### Bij een update` that an app that names the old skill changes it.
 - **Checks:** `INSTRUCTIONS` in `scripts/kit/recipe-role-gate.mjs:22` reads every `.md` below `.claude/skills/` (AC-19). That check uses the role gate, so the files of the app get the guard instead (AC-14). `.kit/starter.json`: one `trees`

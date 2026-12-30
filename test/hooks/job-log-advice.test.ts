@@ -106,7 +106,7 @@ describe('job log advice: the role gate', () => {
       expect(NETWORK_FORMS).toContain('gh api *');
       expect(mainSession(`${jobLogCall()} ${redirect}`).deny.join('\n')).toContain(
         'Network form: run this as a separate command in the form gh api …; outside this form it runs in the sandbox, ' +
-          'without the token proxy and signing service (docs/ENVIRONMENT.md, "Cloud: commit, push, PR en bewijs")',
+          'without the token proxy and signing service (docs/ENVIRONMENT.md, "Cloud: commit, push, PR and evidence")',
       );
     },
   );

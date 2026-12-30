@@ -74,7 +74,7 @@ describe('app-padtabel/AC-8 a base object without readOptional', () => {
   test('app-padtabel/AC-8: outside a hook the app file counts as absent (no throw, no app rows)', () => {
     const { dir } = repoWithApp();
 
-    const list = roleGateContext(dir, dir).config.voorReview ?? [];
+    const list = roleGateContext(dir, dir).config.beforeReview;
 
     expect(list).toContain('.claude/**');
     expect(list).not.toContain('payments/**');

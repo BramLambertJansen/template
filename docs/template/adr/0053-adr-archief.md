@@ -2,11 +2,11 @@
 
 Status: accepted
 
-Revised: 2026-10-30 (#385): de gevolgregel over mandaatrecords in `.claude/decisions.json` vervalt; de records gaan weg
+Revised: 2026-10-30 (#385): the consequence rule about mandate records in `.claude/decisions.json` lapses; the records go
 ([0063](0063-compacte-kennisbasis-en-lichtere-werkstraat.md)).
-Revised: 2026-11-12 (#692): door ADR 0089 punt 2, in de template deels: punt 1 en 2, vervalt: het archief wijzigt niet en verdwijnt niet; blijft: verhuizen onder dezelfde naam mag, nummers worden niet hergebruikt
-Revised: 2026-11-12 (#696): door ADR 0089 punt 1, 5, 6 en 7, de vorige regel vervalt: punt 1, 2, 3, 4 en 5 vervallen; het archief verdwijnt bij de verhuizing, de guard die het bewaakte verdwijnt, en `docs/template/adr/` heeft geen archief (git is de historie); nummers zijn uniek per map; `feiten.mjs adr` toont twee lijsten, app eerst
-Revised: 2026-11-16 (#744): ingekort tot wat nog geldt; de puntnummers zijn ongewijzigd, de oude tekst staat in git; anders dan de regel van #696 zegt, blijven punt 1 tot en met 5 gelden voor het archief in een app
+Revised: 2026-11-12 (#692): by ADR 0089 point 2, in the template partly: points 1 and 2, lapses: the archive does not change and does not disappear; stays: moving under the same name is allowed, numbers are not reused
+Revised: 2026-11-12 (#696): by ADR 0089 points 1, 5, 6 and 7, the previous line lapses: points 1, 2, 3, 4 and 5 lapse; the archive disappears with the move, the guard that watched it disappears, and `docs/template/adr/` has no archive (git is the history); numbers are unique per folder; `feiten.mjs adr` shows two lists, app first
+Revised: 2026-11-16 (#744): shortened to what still applies; the point numbers are unchanged, the old text is in git; unlike what the line of #696 says, points 1 through 5 still apply to the archive in an app
 Revised: 2026-12-07: translated to English (ADR 0116, phase 4); no change in decision
 
 Threshold: A4 (the route from [0046](0046-werkstraat-en-beslisroute.md) points 2 and 5 for ADRs with an owner status) and A3 (a

@@ -121,14 +121,14 @@ describe('skill-trial', () => {
   });
 
   test('skill-trial/AC-2: no file below plugins/evals/ has the agent as its decider', () => {
-    const made = { paden: { 'plugins/**': { besluit: 'agent' } } };
-    expect(pathLevel(`${EVALS}/x/tasks.md`, made).besluit).toBe('agent');
+    const made = { paths: { 'plugins/**': { decision: 'agent' } } };
+    expect(pathLevel(`${EVALS}/x/tasks.md`, made).decision).toBe('agent');
 
     const gates: unknown = JSON.parse(read('.claude/gates.json'));
     const tracked = execFileSync('git', ['ls-files', '--', `${EVALS}/`], { cwd: ROOT, encoding: 'utf8' })
       .split('\n')
       .filter((file) => file !== '');
-    const byAgent = [`${EVALS}/x/tasks.md`, ...tracked].filter((file) => pathLevel(file, gates).besluit === 'agent');
+    const byAgent = [`${EVALS}/x/tasks.md`, ...tracked].filter((file) => pathLevel(file, gates).decision === 'agent');
 
     expect(byAgent).toStrictEqual([]);
   });

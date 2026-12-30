@@ -95,15 +95,15 @@ running for one more round.
   `TYPE_LAADFOUT`, `TEKSTTREDEN` or `TEKSTPADEN`, and `readLessonSection` returns per line only `{ nummer }`. Test:
   `test/rails/leerpunt-bewijs-weg.test.ts` (withdrawn)
 - **leerpunt-bewijs-weg/AC-4** — Given a closed lesson, when `leerpunt-check` judges it, then it behaves as before:
-  a merged PR with a line for that number in `## Leerpunt` or `## Lesson` counts as `bewijs` for every evidence form (test
-  path, `no test:`, `metrics:`, `baseline:`, `no baseline:`, in both languages); a line without `step …; evidence …`, or
+  a merged PR with a line for that number in `## Lesson` counts as evidence for every evidence form (test
+  path, `no test:`, `metrics:`, `baseline:`, `no baseline:`); a line without `step …; evidence …`, or
   after the next `## ` heading, does not count, and a `### ` block does not end the section; a GraphQL response with
   `errors` or without the asked data throws instead of counting as "no PR". Test: `test/scripts/lesson-check.test.ts`
 - **leerpunt-bewijs-weg/AC-5** — Withdrawn by ADR 0100 (point 4: a finished removal is shown in its own PR). Was: Changed by retro/AC-14: `evidence <test path>` is only in the PR template, no longer in step 8. The rest stays: Given R-WORK-13 in `docs/framework.md`, step 8 of `.claude/skills/opleveren/SKILL.md` (withdrawn) and
   `docs/operations/behavior-baseline.md`, when you read them, then none names `leerpunt-bewijs`; R-WORK-13 still names
   `## Leerpunt`, `baseline:`, 0078 and 0107, and step 8 and `.github/pull_request_template.md` still name `## Lesson` with
   `evidence <test path>`. Test: `test/rails/leerpunt-bewijs-weg.test.ts` (withdrawn)
-- **leerpunt-bewijs-weg/AC-6** — Withdrawn by ADR 0100 (point 4: a finished removal is shown in its own PR). Was: Given `rails/hooks/lib/bilingual.mjs` and `.kit/rename-map.json`, when you read them, then
+- **leerpunt-bewijs-weg/AC-6** — Withdrawn by ADR 0100 (point 4: a finished removal is shown in its own PR). Was: Given `rails/hooks/lib/bilingual.mjs` (withdrawn) and `.kit/rename-map.json` (withdrawn), when you read them, then
   the word table has no concept `lessonEvidenceSubcommands`, `lessonEvidence` or `lessonScenario` (no reader is left), and
   the map has no `subcommand` entry `voorbereiden`, `basis` or `draai`. `lessonSection` and `lessonPlace` stay. Test:
   `test/rails/leerpunt-bewijs-weg.test.ts` (withdrawn)
@@ -127,14 +127,14 @@ running for one more round.
     by the reviewer. No R-id goes, so `docs/normen-vervallen.md` does not change.
   - `opleveren` step 8 says the same. Only the main session can write it, with Edit and the owner's approval.
   - `docs/operations/behavior-baseline.md`; `docs/new-app.md` (both lists, and the template-update step: a check that goes
-    together with its job is taken out of the ruleset before the merge, not after); `docs/english-conversion.md` and
+    together with its job is taken out of the ruleset before the merge, not after); `docs/english-conversion.md` (withdrawn) and
     `docs/glossary.md` (the script, the rename to `lesson-evidence` and the subcommands).
   - A changelog fragment in `docs/template-changelog.d/` for apps, with the ruleset step.
 - ADRs, in this PR: 0078 points 1 and 2 carry the decision; 0081, 0089, 0107, 0109 and 0116 get a `Revised:` line (R-CI-05).
   There is no new ADR: this withdraws part of an existing decision, and R-CI-05 lets a template PR rewrite it.
 - Withdrawn ACs, by ADR 0078: `leerlus-bewijs/AC-1` to `AC-4`, `gedragsbaseline/AC-1` to `AC-5`, `leerlus-herzien/AC-3` and
-  `AC-4`. Rewritten in place: `leerlus-bewijs/AC-7` (only `lesson.yml`). In the proposed English-conversion specs:
-  `english-conversion-expand/AC-19` and `AC-21` (with the word list of its parts G and H), and `english-conversion-strings/AC-33`.
+  `AC-4`. Rewritten in place: `leerlus-bewijs/AC-7` (only `lesson.yml`). Two criteria of the
+  English-conversion specs `expand` and one of `strings` too; those specs are deleted since.
 - Tests, each changed only as far as the removal forces, with this spec as the reason (R-TEST-02). The owner decision covers
   the removed cases:
   - Before `test/scripts/leerpunt-bewijs.test.ts` (withdrawn) goes, its cases for `graphqlData` and for the bounds of the
@@ -145,19 +145,19 @@ running for one more round.
     `test/scripts/github-ruleset-template-regime.test.ts`, `test/scripts/schrap-documentbewaking-templateregime.test.ts` (withdrawn):
     the check name.
   - `test/scripts/learning-loop-revised.test.ts` (AC-3 and AC-4), `test/scripts/english-strings-z.test.ts` (withdrawn),
-    `test/scripts/expand-github.test.ts` (the AC-21 cases, and the `plekVan`, `bewijsPlan` and `scenarioFout` cases and calls
-    under its other ACs), `test/scripts/expand-cli.test.ts`: the removed functions and subcommands.
+    `test/scripts/expand-github.test.ts` (withdrawn) (the AC-21 cases, and the `plekVan`, `bewijsPlan` and `scenarioFout` cases and calls
+    under its other ACs), `test/scripts/expand-cli.test.ts` (withdrawn): the removed functions and subcommands.
   - Comments in `test/support/absence.ts`, `test/support/negative-table.ts` and their two test files that call the job live. Comments elsewhere
     that explain why a test has its shape stay.
 - English-conversion data: the rows in `.kit/parser-keywords.json` for the removed script and for literals that leave
-  `lesson.mjs` and `bilingual.mjs`, and the three entries in `.kit/rename-map.json`. Its tests and fixtures change only
+  `lesson.mjs` and `bilingual.mjs`, and the three entries in the rename map. Its tests and fixtures change only
   where a test turns red; a trial removal on a copy (2026-12-22) gave these:
   - through the text of this PR: `test/docs/english-docs-adr-d.test.ts` (withdrawn) and `test/docs/rulebook-english.test.ts` (withdrawn) (one more
     `Revised:` line in 0078, 0081 and 0089) and `test/docs/english-docs-specs-j.test.ts` (withdrawn) (withdrawn ACs in its `built` lists);
   - through the removal: `test/scripts/english-comments-i.test.ts` (withdrawn), `-q` and `-v`, `test/scripts/english-strings-i.test.ts` (withdrawn),
     `-q` and `-v`, and `-p` of both, for the AC ids that leave `lesson-workflow.test.ts`; found in the build:
     `test/scripts/english-strings-l.test.ts` (withdrawn) (words that left `bilingual.mjs`), `test/scripts/language-detector.test.ts` and
-    `test/scripts/parser-keywords-forms.test.ts` (words only the removed parser held). The fixture fields `removed` and
+    `test/scripts/parser-keywords-forms.test.ts` (withdrawn) (words only the removed parser held). The fixture fields `removed` and
     `droppedAcIds` (schaduwmodus-weg/AC-9) fit here; the comment suites `-q` and `-v` now read `removed` too.
 
   The rest of that data is ticket 25.

@@ -454,7 +454,7 @@ const fixtures: Fixture[] = [
     'expect(x.search(/mandat/i)).toBe(-1);',
     "import assert from 'node:assert'; assert.ok(!/mandat/i.test(x));",
   ].map((code) => ({
-    name: `afwezigheid/#402: ${code}`,
+    name: `absence/#402: ${code}`,
     file: 'test/x.test.ts',
     code: `declare const x: string; ${code}`,
     rule: 'rails/absence',
@@ -484,7 +484,7 @@ const fixtures: Fixture[] = [
     "import assert from 'node:assert'; assert(!p.test(x));",
     "import assert from 'node:assert'; assert.ok(!p.test(x));",
   ].map((code) => ({
-    name: `afwezigheid/#1237: ${code}`,
+    name: `absence/#1237: ${code}`,
     file: 'test/x.test.ts',
     code: `declare const x: string; declare const y: string | undefined; const p = /mandat/i; ${code}`,
     rule: 'rails/absence',
@@ -502,13 +502,13 @@ const fixtures: Fixture[] = [
     'expect(`${x}task`.search(p)).toBe(-1);',
     'expect([x].some((line) => p.test(line))).toBe(false);',
   ].map((code) => ({
-    name: `afwezigheid/#1237: allowed: ${code}`,
+    name: `absence/#1237: allowed: ${code}`,
     file: 'test/x.test.ts',
     code: `declare const x: string; const p = /mandat/i; ${code}`,
     rule: null,
   })),
   ...['src/web/x.test.tsx', 'src/core/api/x.test.ts', 'e2e/x.spec.ts', 'test/hooks/kit.ts'].map((file) => ({
-    name: 'afwezigheid/#402: every test file falls under it',
+    name: 'absence/#402: every test file falls under it',
     file,
     code: 'declare const x: string; expect(x).not.toMatch(/mandat/i);',
     rule: 'rails/absence',
@@ -524,13 +524,13 @@ const fixtures: Fixture[] = [
     'const ok = !/mandat/i.test(x); export { ok };',
     'expect(x.match(/mandat/g)).toHaveLength(1);',
   ].map((code) => ({
-    name: `afwezigheid/#402: allowed: ${code}`,
+    name: `absence/#402: allowed: ${code}`,
     file: 'test/x.test.ts',
     code: `declare const x: string; ${code}`,
     rule: null,
   })),
   ...['src/api/x.ts', 'test/support/absence.ts'].map((file) => ({
-    name: 'afwezigheid/#402: outside the scope allowed',
+    name: 'absence/#402: outside the scope allowed',
     file,
     code: 'declare const x: string; expect(x).not.toMatch(/mandat/i);',
     rule: null,

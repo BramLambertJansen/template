@@ -1,9 +1,9 @@
 # 0073 — One trial copy per PR for app:init and the generator
 
 Status: accepted
-Revised: 2026-11-03 (#499): gewijzigd door [0076](0076-ci-in-delen.md) punt 1 (één kopie per deel van de check; de suite draait
-nog steeds één keer)
-Revised: 2026-11-16 (#745): ingekort tot wat nog geldt; de puntnummers zijn ongewijzigd, de oude tekst staat in git
+Revised: 2026-11-03 (#499): changed by [0076](0076-ci-in-delen.md) point 1 (one copy per shard of the check; the suite still
+runs once)
+Revised: 2026-11-16 (#745): shortened to what still applies; the point numbers are unchanged, the old text is in git
 Revised: 2026-12-07: translated to English (ADR 0116, phase 4); no change in decision
 
 Revised: 2026-12-22: by [0122](0122-docs-only-ci-lane.md): point 3, on a docs-only PR only the part `checks` runs

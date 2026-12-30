@@ -1,7 +1,7 @@
 // Set the switch per integration without a screen (spec koppelingsregister, OV-7), for whoever has
 // MIGRATOR_DATABASE_URL. On a database that is not local or test only a person in their own terminal, who types the host
 // name (spec production-database-guard). app.set_integration_enabled writes the audit row (db_role app_migrator, no actor).
-// Usage: pnpm integration:switch --name <naam> --on|--off
+// Usage: pnpm integration:switch --name <name> --on|--off
 import { parseArgs } from 'node:util';
 import pg from 'pg';
 import { guardDatabase } from './db/database-guard.mjs';
@@ -34,7 +34,7 @@ async function main() {
   });
   const name = values.name?.trim() ?? '';
   if (name === '' || values.on === values.off) {
-    console.error('Usage: pnpm integration:switch --name <naam> --on|--off');
+    console.error('Usage: pnpm integration:switch --name <name> --on|--off');
     process.exit(2);
   }
   await guardDatabase({

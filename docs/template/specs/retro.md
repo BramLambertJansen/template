@@ -20,7 +20,7 @@ back, and a lesson step (Cleanup step 8 of `opleveren`) of about 20 lines instea
 ## Roles and who sees what
 
 n/a — a local kit script for the main session and the owner; no app users. It reads the metrics files under
-`<git common dir>/agent-meting` (or `METING_DIR`) and the Claude Code transcripts, and writes nothing. The only external
+`<git common dir>/agent-meting` (or `METRICS_DIR`) and the Claude Code transcripts, and writes nothing. The only external
 call is the existing `gh run list` of `pnpm metrics`, made inside `scripts/kit/metrics.mjs`.
 
 `scripts/kit/signal-search.mjs` (AC-11 to AC-13): main session and developer; the reviewer's read list keeps refusing it. It only
@@ -135,24 +135,23 @@ Criteria.
   starts with `-` is a usage error), otherwise the current branch (`branch(repoRoot(cwd))` of
   `rails/hooks/lib/metrics.mjs`); `--transcripts <dir>` picks the transcript directory with the same value rule, otherwise
   `defaultDirectory(repoRoot(cwd) ?? cwd)` of `metrics-tokens.mjs`; the metrics directory is `storageDir(cwd, env)` (so
-  `METING_DIR` works; null gives zero sessions and exit 0); the CI rounds use `ghRuns(process.env)` (so `METING_GH`
-  works). A metrics variable set under both its Dutch and English name exits 1 with the error of `envErrors`, as
-  `pnpm metrics` does. `--help` prints a short explanation: what each number is; that whole branch sessions count (also
+  `METRICS_DIR` works; null gives zero sessions and exit 0); the CI rounds use `ghRuns(process.env)` (so `METRICS_GH`
+  works). `--help` prints a short explanation: what each number is; that whole branch sessions count (also
   work before the branch and on other branches); that a session started in another checkout has its transcripts under
   another project directory and then adds no tokens; that the refusals are role-gate refusals and candidates only
   candidates; that the block goes under `## Retro` in the PR description; and that every `[fill in]` is replaced by hand. An unknown option, or `--branch` or
-  `--transcripts` without a valid value, exits 1 with one line on stderr. A run in a child process with `METING_DIR`,
-  `--transcripts` and a fake `METING_GH` prints the block of AC-3. A static test on the source of `retro.mjs` and `retro-skills.mjs` finds no
+  `--transcripts` without a valid value, exits 1 with one line on stderr. A run in a child process with `METRICS_DIR`,
+  `--transcripts` and a fake `METRICS_GH` prints the block of AC-3. A static test on the source of `retro.mjs` and `retro-skills.mjs` finds no
   import of `node:child_process`, `node:net`, `node:http`, `node:https` or `node:dns` and no `fetch(`. Test:
   `test/scripts/retro.test.ts`
-- **retro/AC-5** — `scripts/kit/metrics.mjs` runs its command only as the entry point (`import.meta.main`; both the
-  `dutchArgs()` call and `main` move under the guard), so importing it prints nothing and calls no `gh`: a child process that only imports it, with a fake `METING_GH` that writes a log
+- **retro/AC-5** — `scripts/kit/metrics.mjs` runs its command only as the entry point (`import.meta.main`; `main`
+  moves under the guard), so importing it prints nothing and calls no `gh`: a child process that only imports it, with a fake `METRICS_GH` that writes a log
   file, prints nothing and leaves no log file. Its existing tests stay unchanged and green. Test:
   `test/scripts/retro.test.ts`
 - **retro/AC-6** — Changed by deliver/AC-9: the step after green in `.claude/skills/deliver/pull-request.md` names
   `node scripts/kit/retro.mjs --branch <branch>` and says its output goes under `## Retro` in the PR description, with every
   `[fill in]` replaced by an answer (AC-14);
-  `docs/operations/agent-walkthrough.md` ("Metingen lezen") names the command, what it reads and that whole branch sessions
+  `docs/operations/agent-walkthrough.md` ("Reading measurements") names the command, what it reads and that whole branch sessions
   count. Test: `test/scripts/retro.test.ts`
 - **retro/AC-7** — Events without a session id do not count as a measurement (lesson #1622). The hooks write them to
   `onbekend.jsonl`; Claude Code always gives a session id, so they come from a test or a call by hand. `sessionFiles(dir)`
@@ -162,7 +161,7 @@ Criteria.
   review package then gives `unknown (no measurement data)` (signals/AC-9). Test: `test/scripts/retro.test.ts`,
   `test/scripts/metrics-files.test.ts`
 - **retro/AC-8** — A test run leaves the real metrics directory alone. The global setup `test/setup/tmp-root.ts` points
-  `METING_DIR` into the temporary directory of the run (and removes `METRICS_DIR`), so a hook that a test starts writes
+  `METRICS_DIR` into the temporary directory of the run, so a hook that a test starts writes
   there. Its teardown fails the run and names the files when a file in `<git common dir>/agent-meting` whose name is no
   session UUID is new or has grown; the files of live sessions may grow during a run. Known limit: a test that writes under
   a UUID is not seen, and a write from another worktree without this setup, or from a hook called by hand, during the run
@@ -210,7 +209,7 @@ The form, the signals and the lesson step (ticket 69). **risk**: the tester writ
   scripts/kit/signal-search.mjs *` and `node scripts/kit/retro.mjs *`; neither is in `allow`, and no broader `node` pattern exists. `decide` with those patterns and the gates of
   the repository: (a) the main session gets no refusal and no question for the search with `R-SEC-09`, `kit-script`, `"git push origin"`, `pr+merge`, `pr+review`, `issue+leerpunt` and
   `"scripts/kit/retro.mjs empty table"`, nor for `retro.mjs --branch feat/x`; (b) `"gh pr merge"`, `"gh pr+merge"`, `"gh pr review"`, `"pnpm pr:merge"` and `pr:log` as name stay refused, which is why the names
-  of (a) exist; (c) either command in a pipe, a chain or with a variable before it (`METING_GH=x node …`) is refused as a network form; (d) `node scripts/kit/facts.mjs gates | head -3` is not touched; (e) the reviewer is refused both. The
+  of (a) exist; (c) either command in a pipe, a chain or with a variable before it (`METRICS_GH=x node …`) is refused as a network form; (d) `node scripts/kit/facts.mjs gates | head -3` is not touched; (e) the reviewer is refused both. The
   search is outside the anchor check, also on a branch that changes `scripts/`: it only reads and takes both repository names from `origin/main`. Its source uses only `GET` and imports only `node:` modules and
   relative paths under `scripts/` or `rails/`. Test: `test/hooks/signal-search-gate.test.ts`, `test/scripts/signal-search.test.ts`, `test/rails/claude-sandbox-workflow.test.ts`
 - **retro/AC-14** (risk) — Changed by deliver/AC-9: `.claude/skills/deliver/lessons.md` holds the lesson step of Reuse and UX verbatim, at most 24 lines, and the skill the other rules listed there; the closing sentence is the last line of `cleanup.md`. It keeps every decision and safeguard, each with its own
@@ -285,7 +284,7 @@ or . _ / @ # + -, in quotes when it has a space; write + for :, and pr+merge for
 
 ```markdown
 Lesson (ADR 0059): Walk through the signal moments of this session while CI runs, before landing, also for a PR that never lands: closing question
-(the one in cleanup.md, answered here first), third CI round, owner correction (`pnpm metrics`), blocking review finding (`Leerpunt: ja`), second failed correction
+(the one in cleanup.md, answered here first), third CI round, owner correction (`pnpm metrics`), blocking review finding (`Lesson: yes`), second failed correction
 attempt; and (ADR 0081, place `Remove or simplify`) a step, check, hook or instruction that cost much without catching anything, or code that could be
 much shorter or faster with equal behaviour. Keep each as a `- signal:` line in the body file `.pr-text/<name>.md`; it goes along in the one update after green.
 - **May it be public?** A weakness that opens a running app or its data, also in template code that apps run and also when it is "at once" below: tell the
@@ -297,9 +296,9 @@ much shorter or faster with equal behaviour. Keep each as a `- signal:` line in 
   rules: "Search lessons" in `docs/operations/recipes.md`, which has every form below. No match: "no open lesson touched".
 - **Which outcome?** New: `pnpm issue:lesson create <title-file> <body-file>`, title `Lesson: <kind>: <one sentence>`, body in the form of
   `.github/ISSUE_TEMPLATE/lesson.yml` with the signal line under `### Source`; report only the issue number (#<nr>), not the text. Lesson solved in this PR: `Closes #<nr>`
-  and `## Lesson` as in the PR template (in an app `deels`); without evidence only a comment, no closing. `deels`: a comment `deels: <done>; open: <left>` with the PR, if needed
-  the body shortened to what remains. `zelfde les opnieuw`: a comment with the new reproduction, no new issue. `opgelost op main` (fixed there without
-  `Closes`): `close-resolved`; without a valid reference `deels`. A duplicate: `close-duplicate`. A solved lesson that came back: a new one, and a fix in another form than one more rule of the same kind.
+  and `## Lesson` as in the PR template (in an app `partly`); without evidence only a comment, no closing. `partly`: a comment `partly: <done>; open: <left>` with the PR, if needed
+  the body shortened to what remains. `same lesson again`: a comment with the new reproduction, no new issue. `resolved on main` (fixed there without
+  `Closes`): `close-resolved`; without a valid reference `partly`. A duplicate: `close-duplicate`. A solved lesson that came back: a new one, and a fix in another form than one more rule of the same kind.
   Not planned, outdated, reopening and other labels are for the owner. Close with the outcome per lesson, or "no lesson".
 - `no test:` or `no baseline:` in `## Lesson`: say in the PR and in the shipping message that the lesson is "not proven yet".
 - `issue:lesson` refused because the branch changes `scripts/`, `rails/` or a host file: put the text in the PR body under `## Lesson (to file)`. After
@@ -335,7 +334,7 @@ came back counts as a trigger (R-PRIN-08), a one-off stays in the PR; in an app 
   rule: `What came back at least twice becomes a change in the lowest form that holds, in this order: remove, check, skill, agent text.` and `This is not part of the weekly routine above.`
 - `docs/operations/recipes.md`, new row after "View a lesson": `Search a signal name in merged PRs and open lessons (main session, developer)`, the command, what it prints, `exit 1 or 2: not a full search`; the row create names the form (title `Lesson: <kind>: <one sentence>`, body as in `.github/ISSUE_TEMPLATE/lesson.yml`); the rows create and update add
   `refuses a title or body that does not follow the lesson form and names what is missing`.
-- `docs/operations/agent-walkthrough.md`, "Metingen lezen", the `retro.mjs` paragraph: the form and the `Not measured:` lines in one sentence.
+- `docs/operations/agent-walkthrough.md`, "Reading measurements", the `retro.mjs` paragraph: the form and the `Not measured:` lines in one sentence.
 
 **Starter** (AC-16), `starter/AGENTS.md`, last line of "Working agreements": `- Every PR ends with ## Retro: was it needed; then one line each, with evidence (a number, file:line or a
 PR) or "nothing": the agents, the way of working, the use of subagents, the interaction with the owner. Say what was not measured. A weakness that opens a running app or its data goes to the owner directly, never in a PR or issue, also not as a gap in a protection.`
@@ -358,7 +357,7 @@ n/a — no database; reads the local metrics log and transcripts only.
   given 19 December 2026; the owner lands the PR). Adding `Bash(node scripts/kit/retro.mjs *)` to the skill's
   `allowed-tools` widens a permission; auto mode refused that edit, so it is a follow-up for the owner, not part of this
   spec (without it, step 8 asks before it runs the command).
-- `docs/operations/agent-walkthrough.md`, "Metingen lezen"; a changelog fragment in `docs/template-changelog.d/`.
+- `docs/operations/agent-walkthrough.md`, "Reading measurements"; a changelog fragment in `docs/template-changelog.d/`.
 
 For ticket 69:
 
@@ -419,6 +418,6 @@ The ACs in the specs `leerlus`, `leerlus-bewijs`, `leerlus-herzien`, `gedragsbas
 - **OV-3** — Name: `retro.mjs` (English, R-CODE-10) next to `friction.mjs`. Recommendation: `retro.mjs`; the word is the
   same in both languages and matches the `## Retro` heading.
 - **OV-4 ✅ decided** — `node scripts/kit/signal-search.mjs *` and `node scripts/kit/retro.mjs *` run outside the Bash sandbox, only these two (owner, 24 December 2026). Both start `gh`, which gets 401 inside the sandbox of a cloud
-  session (`docs/ENVIRONMENT.md`, "Cloud: commit, push, PR en bewijs"); `pnpm metrics *` has the same exception (lesson #899). Accepted residual risk: worktree code runs there without a sandbox; both only read.
+  session (`docs/ENVIRONMENT.md`, "Cloud: commit, push, PR and evidence"); `pnpm metrics *` has the same exception (lesson #899). Accepted residual risk: worktree code runs there without a sandbox; both only read.
 - **OV-5 ✅ decided** — A signal name has no `:`, and a `pnpm` or `gh` command is named by the part after it, joined with `+` (`pr+merge`), because the role gate refuses the real words in any other command. One spelling keeps the count
   right and the role gate unchanged (main session, 24 December 2026; the owner accepts by landing).

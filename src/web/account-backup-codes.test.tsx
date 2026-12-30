@@ -24,7 +24,7 @@ function show(role: 'user' | 'admin', twoFactor: boolean) {
       new Response(
         JSON.stringify({
           id: 'u1',
-          name: 'Anna de Vries',
+          name: 'Anna Vaughan',
           email: 'anna@example.test',
           role: role,
           twoFactor: twoFactor,

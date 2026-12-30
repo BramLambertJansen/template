@@ -31,7 +31,7 @@ const DOUBLE_PREFIX: Record<(typeof ADR_DIRS)[number], string> = {
   'docs/template/adr': 'docs:template/adr',
 };
 
-const adr = (number: string, status = 'geaccepteerd', heading = number): string =>
+const adr = (number: string, status = 'accepted', heading = number): string =>
   `# ${heading} — Demo\n\nStatus: ${status}\n\nThe decision.\n`;
 
 function spec(status: string, extra = ''): string {
@@ -43,11 +43,11 @@ function spec(status: string, extra = ''): string {
     '',
     '# Map',
     '',
-    '## Hergebruik en UX',
+    '## Reuse and UX',
     '',
     'No new UI.',
     '',
-    '## Acceptatiecriteria',
+    '## Acceptance criteria',
     '',
     '- **kaart/AC-1** — Given something, then this.',
     extra,
@@ -69,7 +69,7 @@ function repo(files: Record<string, string>): string {
 
 // Only the reports about the document directories: the fixture is small on purpose and the rest of check-docs does
 // not take part here.
-const DOCUMENT = /^docs:(?:docs\/(?:template\/)?(?:adr|specs)\/|(?:template\/)?adr:\d{4}:dubbel|ac:)/;
+const DOCUMENT = /^docs:(?:docs\/(?:template\/)?(?:adr|specs)\/|(?:template\/)?adr:\d{4}:duplicate|ac:)/;
 
 async function keyList(files: Record<string, string>): Promise<string[]> {
   const violations = await docsViolations(repo(files));
@@ -104,7 +104,7 @@ describe('templateregime/AC-9 numbers are unique per directory', () => {
       [`${map}/0005-tweede.md`]: adr('0005'),
     });
 
-    expect(keys).toStrictEqual([`${DOUBLE_PREFIX[map]}:0005:dubbel`]);
+    expect(keys).toStrictEqual([`${DOUBLE_PREFIX[map]}:0005:duplicate`]);
   });
 
   test('templateregime/AC-9 a duplicate in one directory leaves the other directory with the same number alone', async () => {
@@ -114,7 +114,7 @@ describe('templateregime/AC-9 numbers are unique per directory', () => {
       'docs/template/adr/0005-enige.md': adr('0005'),
     });
 
-    expect(keys).toStrictEqual(['docs:adr:0005:dubbel']);
+    expect(keys).toStrictEqual(['docs:adr:0005:duplicate']);
   });
 
   test('templateregime/AC-9 a duplicate in both directories gives two separate messages', async () => {
@@ -125,7 +125,7 @@ describe('templateregime/AC-9 numbers are unique per directory', () => {
       'docs/template/adr/0005-tweede.md': adr('0005'),
     });
 
-    expect(keys.sort()).toStrictEqual(['docs:adr:0005:dubbel', 'docs:template/adr:0005:dubbel']);
+    expect(keys.sort()).toStrictEqual(['docs:adr:0005:duplicate', 'docs:template/adr:0005:duplicate']);
   });
 });
 
@@ -133,7 +133,7 @@ describe('templateregime/AC-9 the heading number is the file number', () => {
   test.each(ADR_DIRS)('templateregime/AC-9 a heading with another number in %s is red (adr-kop)', async (map) => {
     const file = `${map}/0005-demo.md`;
 
-    expect(await keyList({ [file]: adr('0005', 'geaccepteerd', '0006') })).toStrictEqual([`docs:${file}:adr-kop`]);
+    expect(await keyList({ [file]: adr('0005', 'accepted', '0006') })).toStrictEqual([`docs:${file}:adr-heading`]);
   });
 
   test.each(ADR_DIRS)('templateregime/AC-9 a heading with the file number in %s is green', async (map) => {
@@ -148,7 +148,7 @@ describe('templateregime/AC-9 status words', () => {
     expect(await keyList({ [file]: adr('0005', 'invented') })).toStrictEqual([`docs:${file}:status`]);
   });
 
-  test.each(['voorgesteld', 'geaccepteerd'])(
+  test.each(['proposed', 'accepted'])(
     'templateregime/AC-9 the status word "%s" in docs/template/adr/ is green',
     async (status) => {
       expect(await keyList({ 'docs/template/adr/0005-demo.md': adr('0005', status) })).toStrictEqual([]);
@@ -162,26 +162,26 @@ describe('templateregime/AC-9 status words', () => {
     expect(keys).toStrictEqual([`docs:${file}:status`]);
   });
 
-  test.each(['voorstel', 'goedgekeurd'])(
+  test.each(['proposed', 'approved'])(
     'templateregime/AC-9 the status word "%s" in docs/template/specs/ is green',
     async (status) => {
       expect(await keyList({ 'docs/template/specs/kaart.md': spec(status) })).toStrictEqual([]);
     },
   );
 
-  test('templateregime/AC-9 an approved template spec without "Hergebruik en UX" is red', async () => {
-    const without = spec('goedgekeurd').replace('## Hergebruik en UX\n\nNo new UI.\n', '');
+  test('templateregime/AC-9 an approved template spec without "Reuse and UX" is red', async () => {
+    const without = spec('approved').replace('## Reuse and UX\n\nNo new UI.\n', '');
 
     expect(await keyList({ 'docs/template/specs/kaart.md': without })).toStrictEqual([
-      'docs:docs/template/specs/kaart.md:hergebruik',
+      'docs:docs/template/specs/kaart.md:reuse',
     ]);
   });
 });
 
 // vervallen-documenten-weg/AC-6: the two template directories hold no withdrawn or superseded document; in
 // `docs/specs/` and `docs/adr/` (an app) every valid status stays allowed. The green cases test only that the key
-// `vervallen-in-template` is missing: a `gebouwd` fixture without a test rightly gives a `docs:ac:` key (AC coverage).
-const LAPSED_IN_TEMPLATE = 'vervallen-in-template';
+// `vervallen-in-template` is missing: a `built` fixture without a test rightly gives a `docs:ac:` key (AC coverage).
+const LAPSED_IN_TEMPLATE = 'withdrawn-in-template';
 const MESSAGE = (path: string): string =>
   `${path}: a withdrawn or superseded document does not belong in docs/template/ (R-CI-06); move living ACs to a living spec and delete it, git is the history`;
 
@@ -193,10 +193,10 @@ describe('vervallen-documenten-weg/AC-6 withdrawn or superseded in docs/template
   test('vervallen-documenten-weg/AC-6 a template spec with status withdrawn is red', async () => {
     const file = 'docs/template/specs/kaart.md';
 
-    expect(await keyList({ [file]: spec('vervallen') })).toStrictEqual([`docs:${file}:${LAPSED_IN_TEMPLATE}`]);
+    expect(await keyList({ [file]: spec('withdrawn') })).toStrictEqual([`docs:${file}:${LAPSED_IN_TEMPLATE}`]);
   });
 
-  test.each(['vervallen', 'vervangen door 0006'])(
+  test.each(['withdrawn', 'superseded by 0006'])(
     'vervallen-documenten-weg/AC-6 a template ADR with Status: %s is red',
     async (status) => {
       const file = 'docs/template/adr/0005-demo.md';
@@ -224,7 +224,7 @@ describe('vervallen-documenten-weg/AC-6 withdrawn or superseded in docs/template
 
   test('vervallen-documenten-weg/AC-6 the message holds the literal text with the path', async () => {
     const file = 'docs/template/specs/kaart.md';
-    const violations = await docsViolations(repo({ [file]: spec('vervallen') }));
+    const violations = await docsViolations(repo({ [file]: spec('withdrawn') }));
     const message = violations.find((violation) => violation.key === `docs:${file}:${LAPSED_IN_TEMPLATE}`);
 
     expect(message?.message).toBe(MESSAGE(file));
@@ -232,14 +232,14 @@ describe('vervallen-documenten-weg/AC-6 withdrawn or superseded in docs/template
 });
 
 describe('vervallen-documenten-weg/AC-6 allowed statuses give no message', () => {
-  test.each(['voorstel', 'goedgekeurd', 'gebouwd'])(
+  test.each(['proposed', 'approved', 'built'])(
     'vervallen-documenten-weg/AC-6 a template spec with status %s gives no vervallen-in-template',
     async (status) => {
       expect(await lapsedKeys({ 'docs/template/specs/kaart.md': spec(status) })).toStrictEqual([]);
     },
   );
 
-  test.each(['voorgesteld', 'geaccepteerd'])(
+  test.each(['proposed', 'accepted'])(
     'vervallen-documenten-weg/AC-6 a template ADR with Status: %s gives no vervallen-in-template',
     async (status) => {
       expect(await lapsedKeys({ 'docs/template/adr/0005-demo.md': adr('0005', status) })).toStrictEqual([]);
@@ -247,10 +247,10 @@ describe('vervallen-documenten-weg/AC-6 allowed statuses give no message', () =>
   );
 
   test('vervallen-documenten-weg/AC-6 a spec with status withdrawn in docs/specs/ gives no vervallen-in-template', async () => {
-    expect(await lapsedKeys({ 'docs/specs/kaart.md': spec('vervallen') })).toStrictEqual([]);
+    expect(await lapsedKeys({ 'docs/specs/kaart.md': spec('withdrawn') })).toStrictEqual([]);
   });
 
-  test.each(['vervallen', 'vervangen door 0006'])(
+  test.each(['withdrawn', 'superseded by 0006'])(
     'vervallen-documenten-weg/AC-6 an ADR with Status: %s in docs/adr/ gives no vervallen-in-template',
     async (status) => {
       expect(await lapsedKeys({ 'docs/adr/0005-demo.md': adr('0005', status) })).toStrictEqual([]);
@@ -261,7 +261,7 @@ describe('vervallen-documenten-weg/AC-6 allowed statuses give no message', () =>
 describe('templateregime/AC-9 links', () => {
   test('templateregime/AC-9 a broken link in a template spec is red', async () => {
     const keys = await keyList({
-      'docs/template/specs/kaart.md': spec('voorstel', 'See [the rest](bestaat-niet.md).'),
+      'docs/template/specs/kaart.md': spec('proposed', 'See [the rest](bestaat-niet.md).'),
     });
 
     expect(keys).toStrictEqual(['docs:docs/template/specs/kaart.md:link:bestaat-niet.md']);
@@ -273,7 +273,7 @@ describe('templateregime/AC-9 links', () => {
       const file = ADR_DIRS.some((adrMap) => adrMap === map) ? `${map}/0005-demo.md` : `${map}/kaart.md`;
       const text = ADR_DIRS.some((adrMap) => adrMap === map)
         ? `${adr('0005')}\nSee [elsewhere](bestaat-niet.md).\n`
-        : spec('voorstel', 'See [elsewhere](bestaat-niet.md).');
+        : spec('proposed', 'See [elsewhere](bestaat-niet.md).');
 
       expect(await keyList({ [file]: text })).toStrictEqual([`docs:${file}:link:bestaat-niet.md`]);
     },
@@ -282,7 +282,7 @@ describe('templateregime/AC-9 links', () => {
   test('templateregime/AC-9 a link in a template spec to an existing template ADR is green', async () => {
     const keys = await keyList({
       'docs/template/adr/0005-demo.md': adr('0005'),
-      'docs/template/specs/kaart.md': spec('voorstel', 'See [the decision](../adr/0005-demo.md).'),
+      'docs/template/specs/kaart.md': spec('proposed', 'See [the decision](../adr/0005-demo.md).'),
     });
 
     expect(keys).toStrictEqual([]);
@@ -291,7 +291,7 @@ describe('templateregime/AC-9 links', () => {
   test('templateregime/AC-9 a link in a template spec to an ADR that is only in docs/adr/ is red', async () => {
     const keys = await keyList({
       'docs/adr/0005-demo.md': adr('0005'),
-      'docs/template/specs/kaart.md': spec('voorstel', 'See [the decision](../adr/0005-demo.md).'),
+      'docs/template/specs/kaart.md': spec('proposed', 'See [the decision](../adr/0005-demo.md).'),
     });
 
     expect(keys).toStrictEqual(['docs:docs/template/specs/kaart.md:link:../adr/0005-demo.md']);
@@ -306,7 +306,7 @@ describe('templateregime/AC-9 AC to test for built template specs', () => {
   const BASE_TEST = 'test/rails/kaart.test.ts';
 
   async function shrinkKeys(head: Record<string, string | null>): Promise<string[]> {
-    const root = repo({ [SPEC]: spec('goedgekeurd'), [BASE_TEST]: "test('kaart/AC-1 does something', () => {});\n" });
+    const root = repo({ [SPEC]: spec('approved'), [BASE_TEST]: "test('kaart/AC-1 does something', () => {});\n" });
     dirs.push(root);
     git(root, 'commit', '-qm', 'base');
     git(root, 'update-ref', 'refs/remotes/origin/main', 'HEAD');
@@ -328,7 +328,7 @@ describe('templateregime/AC-9 AC to test for built template specs', () => {
 
   test('templateregime/AC-9 a test with <namespace>/AC-n covers the AC of a built template spec', async () => {
     const keys = await keyList({
-      [SPEC]: spec('goedgekeurd'),
+      [SPEC]: spec('approved'),
       'test/rails/kaart.test.ts': "test('kaart/AC-1 does something', () => {});\n",
     });
 
@@ -340,7 +340,7 @@ describe('templateregime/AC-9 AC to test for built template specs', () => {
   });
 
   test('templateregime/AC-9 an approved template spec without a test (never built) is no loss', async () => {
-    expect(await keyList({ [SPEC]: spec('goedgekeurd') })).toStrictEqual([]);
+    expect(await keyList({ [SPEC]: spec('approved') })).toStrictEqual([]);
   });
 });
 

@@ -51,7 +51,7 @@ function show(path: string, me: MeResult) {
   return router;
 }
 
-const user = { id: 'u1', name: 'Anna de Vries', email: 'anna@example.test', role: 'user' } as const;
+const user = { id: 'u1', name: 'Anna Vaughan', email: 'anna@example.test', role: 'user' } as const;
 const admin = { ...user, id: 'a1', name: 'Bea Beheer', role: 'admin' } as const;
 
 describe('routes of the app', () => {

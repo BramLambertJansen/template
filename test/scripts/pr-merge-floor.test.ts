@@ -418,10 +418,10 @@ describe('agent-samenvoegen/AC-16: landReasons', () => {
 
   test('the wrong mode stops judgeMerge early but AC-14 and AC-15 reasons are still added', () => {
     const w = world([update('.github/x')]);
-    w[`repos/${REPO}/contents/.claude/gates.json?ref=${MAIN}`] = { content: b64({ ...fresh(), merge: 'eigenaar' }) };
+    w[`repos/${REPO}/contents/.claude/gates.json?ref=${MAIN}`] = { content: b64({ ...fresh(), merge: 'owner' }) };
     const out = land(w, { packages: [] });
     expect(out.reasons).toEqual([
-      'the mode on main is not "niet-kritiek": the owner lands it',
+      'the mode on main is not "non-critical": the owner lands it',
       hookReason('.github/x'),
       NO_PACKAGE,
     ]);

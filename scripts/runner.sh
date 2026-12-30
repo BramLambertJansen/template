@@ -40,11 +40,6 @@ HOST_FILES=(scripts package.json pnpm-workspace.yaml .npmrc .pnpmfile.cjs mise.t
   compose.override.yaml db/test.env db/docker vitest.config.ts playwright.config.ts vite.config.ts)
 
 suite="${1:-}"
-# The English word becomes the Dutch one before every comparison, so output and messages stay the same (spec
-# english-conversion-expand, D2 and D22); test/scripts/expand-cli.test.ts keeps the pairs equal to bilingual.mjs.
-case "$suite" in
-  gen-volgorde|gen-order) suite=gen-order ;;
-esac
 case "$suite" in
   # pgTAP first: those tests run in a rolled-back transaction and expect the fresh database after the migrations.
   # Even after a red pgTAP, runner runs (the integration tests); the suite then fails with an overview (see the loop at the bottom).
@@ -59,7 +54,7 @@ case "$suite" in
   # compares only the SQL dump after that build; the first build already checks schema.ts (lesson #812).
   gen) services=(gen-snapshot gen-schema) ;;
   gen-order) services=(gen-snapshot) ;;
-  *) echo "Usage: scripts/runner.sh db|ui|gen|gen-order [--allow-changes]" >&2; exit 2 ;;
+  *) echo "runner.sh: unknown subcommand ${1:-(none)}" >&2; echo "Usage: scripts/runner.sh db|ui|gen|gen-order [--allow-changes]" >&2; exit 2 ;;
 esac
 
 unsafe_host_path() {
@@ -162,7 +157,9 @@ check_host_files() {
 
 allow_changes=false
 case "${2:-}" in
-  --sta-wijzigingen-toe|--allow-changes) allow_changes=true ;;
+  --allow-changes) allow_changes=true ;;
+  # A flag of before the English names: say so before anything starts, instead of a check that then refuses for another reason.
+  --*) echo "runner.sh: unknown flag ${2%%=*}" >&2; exit 2 ;;
 esac
 if ! $allow_changes; then check_host_files; fi
 
@@ -228,7 +225,7 @@ arrival_order_failed() {
 }
 
 # gen-order (spec template-update, AC-7): the build in order of arrival. scripts/kit/migration-order.mjs names
-# per added migration one line `<naam> <nieuwe naam>`, as soon as there is one that is not later than the newest existing one (all
+# per added migration one line `<name> <nieuwe naam>`, as soon as there is one that is not later than the newest existing one (all
 # added ones, because production applies them after the existing ones in version order); those files
 # get the later version only in the copy ($RUNNER_INPUT_DIR), never in the worktree. The helper script is host code under
 # scripts (HOST_FILES) and runs with an empty environment: no NODE_OPTIONS or other variable of the caller. Its

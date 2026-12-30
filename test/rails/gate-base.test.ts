@@ -302,9 +302,9 @@ describe('gate-basis/AC-5: without origin/main pnpm ratchet is red, locally and 
   const SHRINK_WHAT =
     'the shrink check, the fragment and changelog retention, the AC coverage and the AC text against main';
   const CHANNELS: readonly (readonly [string, string, string])[] = [
-    ['check-docs (shrink)', 'docs:normen:geen-basis', SHRINK_WHAT],
-    ['ac-check', 'docs:ac-toets:geen-basis', 'ac-check'],
-    ['eslint-suppressions', 'onderdrukkingen:geen-basis', 'the ratchet on eslint-suppressions.json'],
+    ['check-docs (shrink)', 'docs:norms:no-base', SHRINK_WHAT],
+    ['ac-check', 'docs:ac-check:no-base', 'ac-check'],
+    ['eslint-suppressions', 'onderdrukkingen:no-base', 'the ratchet on eslint-suppressions.json'],
     // The schaduw-register channel is gone with shadow mode (spec schaduwmodus-weg).
   ];
 
@@ -320,7 +320,7 @@ describe('gate-basis/AC-5: without origin/main pnpm ratchet is red, locally and 
   test.each([
     ['locally', false],
     ['in CI (GITHUB_ACTIONS=true)', true],
-  ])('gate-basis/AC-5: %s gives each channel its strict geen-basis violation with <wat>: <fout>', (_name, inCi) => {
+  ])('gate-basis/AC-5: %s gives each channel its strict no-base violation with <what>: <error>', (_name, inCi) => {
     const dir = makeGateRepo({ withoutOrigin: true });
     const r = run(dir, inCi);
     expect(r.status).toBe(1);
@@ -328,24 +328,21 @@ describe('gate-basis/AC-5: without origin/main pnpm ratchet is red, locally and 
       expect(r.stderr, `${channel}: ${key}`).toContain(`✗ ${channel}: ${key}\n  ${what}: ${ERROR}`);
   });
 
-  test('gate-basis/AC-5: no message in the ratchet still starts with "let op: geen merge-base"', () => {
+  test('gate-basis/AC-5: no message in the ratchet still starts with "note: geen merge-base"', () => {
     const dir = makeGateRepo({ withoutOrigin: true });
     for (const inCi of [false, true]) {
       const r = run(dir, inCi);
-      expectAbsent(`${r.stdout}\n${r.stderr}`, /let op: geen merge-base/, {
-        recognizes: [
-          'let op: geen merge-base met origin/main; ac-toets toetst niets',
-          'ac-toets: let op: geen merge-base',
-        ],
+      expectAbsent(`${r.stdout}\n${r.stderr}`, /note: geen merge-base/, {
+        recognizes: ['note: geen merge-base met origin/main; ac-toets toetst niets', 'ac-toets: note: geen merge-base'],
         allows: [WITHOUT_ORIGIN],
       });
     }
   });
 
-  test('gate-basis/AC-5: with origin/main there is no geen-basis violation (control for the red cases)', () => {
+  test('gate-basis/AC-5: with origin/main there is no no-base violation (control for the red cases)', () => {
     const dir = makeGateRepo();
     const r = run(dir, false);
-    expect(r.stderr).not.toContain('geen-basis');
+    expect(r.stderr).not.toContain('no-base');
     expect(r.stderr).not.toContain('no base:');
   });
 
@@ -363,12 +360,12 @@ describe(
     const SPEC = 'docs/template/specs/x.md';
     const ADR = 'docs/template/adr/0100-proces.md';
     const specText = (acs: string) =>
-      `---\nstatus: voorstel\nnamespace: x\n---\n\n# X\n\n## Acceptatiecriteria\n\n${acs}\n\n## Testplan\n`;
-    const OLD = '- **x/AC-1** — Old. Toets: `test/rails/x.test.ts`';
+      `---\nstatus: proposed\nnamespace: x\n---\n\n# X\n\n## Acceptance criteria\n\n${acs}\n\n## Test plan\n`;
+    const OLD = '- **x/AC-1** — Old. Test: `test/rails/x.test.ts`';
     const BASE_FILES = {
       'package.json': JSON.stringify({ scripts: {} }),
       'src/leeg.ts': 'export {};\n',
-      [ADR]: '# 0100 — Process\n\nStatus: geaccepteerd\n',
+      [ADR]: '# 0100 — Process\n\nStatus: accepted\n',
     };
 
     /** HEAD on origin/main with a clean worktree; `first` is the commit before it, `last` the last commit. */
@@ -399,13 +396,13 @@ describe(
         { [SPEC]: specText(OLD) },
         { [SPEC]: specText(`${OLD}\n- **x/AC-2** — New, without a field.`) },
       );
-      expect(await acCheckKeys(dir)).toStrictEqual([`docs:ac-toets:${SPEC}:11:AC-2`]);
+      expect(await acCheckKeys(dir)).toStrictEqual([`docs:ac-check:${SPEC}:11:AC-2`]);
     });
 
     test('gate-basis/AC-6: ac-toets is green when the last commit adds an AC with a valid Toets or does nothing with ACs', async () => {
       const withIt = onMainWith(
         { [SPEC]: specText(OLD) },
-        { [SPEC]: specText(`${OLD}\n- **x/AC-2** — New. Toets: \`test/rails/x.test.ts\``) },
+        { [SPEC]: specText(`${OLD}\n- **x/AC-2** — New. Test: \`test/rails/x.test.ts\``) },
       );
       expect(await acCheckKeys(withIt)).toStrictEqual([]);
       const without = onMainWith(

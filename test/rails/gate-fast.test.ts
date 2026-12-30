@@ -246,7 +246,7 @@ describe('gate-fast header block', () => {
     expect(heading).toHaveLength(1 + 1 + 20 + 1);
     expect(heading[2]).toBe('src/a0.test.ts > suite > test 0');
     expect(heading[21]).toBe('src/a19.test.ts > suite > test 19');
-    expect(heading[22]).toBe('… en 5 meer');
+    expect(heading[22]).toBe('… and 5 more');
     expect(text.trimEnd().endsWith(heading.slice(1).join('\n'))).toBe(true);
   });
 

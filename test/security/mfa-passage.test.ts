@@ -56,7 +56,7 @@ describe('suitecontract/AC-11: mfaPassageProblem, every other response is a noti
     { naam: '500 INTERNAL_ERROR', status: 500, code: 'INTERNAL_ERROR' },
     { naam: '501 NOT_IMPLEMENTED', status: 501, code: 'NOT_IMPLEMENTED' },
     { naam: '404 with a code other than NOT_FOUND', status: 404, code: 'FORBIDDEN' },
-  ])('suitecontract/AC-11: $naam gives a notice with "$status" and "$code"', ({ status, code }) => {
+  ])('suitecontract/AC-11: $name gives a notice with "$status" and "$code"', ({ status, code }) => {
     const message = verdict(error(status, code));
 
     expect(message).toStrictEqual(expect.any(String));

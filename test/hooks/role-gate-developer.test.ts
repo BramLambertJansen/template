@@ -14,14 +14,14 @@ type Ctx = Parameters<typeof decide>[1];
 type Authority = NonNullable<Ctx['authority']>;
 
 const spec = (status: string, text = 'Existing kit.'): string =>
-  `---\nstatus: ${status}\nnamespace: demo\n---\n\n# Demo\n\n## Hergebruik en UX\n\n${text}\n`;
+  `---\nstatus: ${status}\nnamespace: demo\n---\n\n# Demo\n\n## Reuse and UX\n\n${text}\n`;
 const SPEC = 'docs/specs/demo.md';
 const SPEC_NEW = 'docs/specs/nieuw.md';
 const TEST = 'test/rails/demo.test.ts';
 const TEST_NEW = 'test/rails/nieuw.test.ts';
 const TEST_TEXT = "import { test } from 'vitest';\n\ntest('a', () => {\n  expect(1).toBe(1);\n});\n";
 
-const FILES: Record<string, string> = { [SPEC]: spec('voorstel'), [TEST]: TEST_TEXT };
+const FILES: Record<string, string> = { [SPEC]: spec('proposed'), [TEST]: TEST_TEXT };
 
 function authority(worktree: Record<string, string> = FILES): Authority {
   return {
@@ -58,19 +58,19 @@ const edit = (file: string, [from, to]: [string, string], agent?: string) =>
 
 describe('samenhang-checks-rollen/AC-4: the developer writes no spec', () => {
   test.each([
-    ['a new spec', () => write(SPEC_NEW, spec('voorstel'), 'developer')],
+    ['a new spec', () => write(SPEC_NEW, spec('proposed'), 'developer')],
     ['content of a proposal', () => edit(SPEC, ['Existing kit.', 'Other kit.'], 'developer')],
   ])('samenhang-checks-rollen/AC-4 %s: refused, with a pointer to the architect', (_name, make) => {
     expect(make().deny.join('\n')).toContain('the architect does that');
   });
 
   test('samenhang-checks-rollen/AC-4 status back to voorstel, also without a recorded base: refused', () => {
-    const worktree = { [SPEC]: spec('goedgekeurd') };
+    const worktree = { [SPEC]: spec('approved') };
     const withoutBase: Ctx = { ...ctx(worktree), authority: null };
     const decision = decide(
       {
         tool_name: 'Edit',
-        tool_input: { file_path: `${ROOT}/${SPEC}`, old_string: 'status: goedgekeurd', new_string: 'status: voorstel' },
+        tool_input: { file_path: `${ROOT}/${SPEC}`, old_string: 'status: approved', new_string: 'status: proposed' },
         agent_type: 'developer',
       },
       withoutBase,
@@ -79,11 +79,11 @@ describe('samenhang-checks-rollen/AC-4: the developer writes no spec', () => {
   });
 
   test('samenhang-checks-rollen/AC-4 restoring exactly the text on main: allowed', () => {
-    const changed = { ...FILES, [SPEC]: spec('voorstel', 'Changed locally.') };
+    const changed = { ...FILES, [SPEC]: spec('proposed', 'Changed locally.') };
     const decision = decide(
       {
         tool_name: 'Write',
-        tool_input: { file_path: `${ROOT}/${SPEC}`, content: spec('voorstel') },
+        tool_input: { file_path: `${ROOT}/${SPEC}`, content: spec('proposed') },
         agent_type: 'developer',
       },
       ctx(changed),
@@ -93,9 +93,9 @@ describe('samenhang-checks-rollen/AC-4: the developer writes no spec', () => {
 
   test.each([
     ['architect', 'architect'],
-    ['hoofdsessie', undefined],
+    ['main-session', undefined],
   ])('samenhang-checks-rollen/AC-4 %s: writing a spec stays allowed', (_role, agent) => {
-    expect(write(SPEC_NEW, spec('voorstel'), agent).deny).toStrictEqual([]);
+    expect(write(SPEC_NEW, spec('proposed'), agent).deny).toStrictEqual([]);
     expect(edit(SPEC, ['Existing kit.', 'Other kit.'], agent).deny).toStrictEqual([]);
   });
 });
@@ -112,7 +112,7 @@ describe('samenhang-checks-rollen/AC-4: the developer changes no existing test',
   });
 
   test.each([
-    ['hoofdsessie', undefined],
+    ['main-session', undefined],
     ['tester', 'tester'],
   ])('samenhang-checks-rollen/AC-4 %s changes an existing test: no refusal', (_role, agent) => {
     const decision = edit(TEST, ['toBe(1)', 'toBe(2)'], agent);
@@ -121,7 +121,7 @@ describe('samenhang-checks-rollen/AC-4: the developer changes no existing test',
 });
 
 // Evidence file of lesson #960 (spec rolhek-leerpunten/AC-9): the refusal of cherry-pick, apply, format-patch or merge
-// points the developer to the route `git checkout <sha> -- <paden>`. The ctx is a wider type than `Ctx` (no new fields
+// points the developer to the route `git checkout <sha> -- <paths>`. The ctx is a wider type than `Ctx` (no new fields
 // needed).
 const TAKEOVER =
   'taking over from a commit works with git checkout <sha> -- <paths> (explicit paths), otherwise the main session does it (spec rolhek-leerpunten/AC-9)';

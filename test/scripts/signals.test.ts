@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSyn
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
-import { envWith } from '../support/env-pairs.ts';
+import { envWith } from '../support/env.ts';
 import { GIT_ENV } from '../support/git-env.ts';
 
 // Spec signals (docs/template/specs/signals.md): the `## Signals` block of the review package. A real temporary git
@@ -75,7 +75,7 @@ const short = (sha: string): string => sha.slice(0, 7);
 const emptyMetrics = (): string => tmp('signals-metrics-');
 
 function run(repo: string, args: string[] = [], metrics: string = emptyMetrics()) {
-  const env = envWith({ ...process.env, ...GIT_ENV }, { METING_DIR: metrics });
+  const env = envWith({ ...process.env, ...GIT_ENV }, { METRICS_DIR: metrics });
   const result = spawnSync(process.execPath, [SCRIPT, ...args], { cwd: repo, encoding: 'utf8', env });
   return { code: result.status, stdout: result.stdout, stderr: result.stderr };
 }
@@ -152,7 +152,7 @@ describe('signals/AC-1 the block and its twelve lines', () => {
     expect(headings).toStrictEqual(['## Spec', '## Route', '## Signals', '## Log', '## Stat', '## Diff']);
     // CHANGED (signal-answers/AC-1): the intro line names the two answers instead of "judges".
     expect(signalLines(repo)).toStrictEqual([
-      `Counts over ${short(base)}..${short(head)}, not findings; the reviewer answers each non-zero line with \`Omzeiling: geen\` or \`signal file:line\`. "guard files touched" and "refused then retried" cover the whole branch.`,
+      `Counts over ${short(base)}..${short(head)}, not findings; the reviewer answers each non-zero line with \`Circumvention: none\` or \`signal file:line\`. "guard files touched" and "refused then retried" cover the whole branch.`,
       '',
       '- lint suppressions added: 0',
       '- .kit baselines changed: 0',
@@ -569,7 +569,7 @@ describe('signals/AC-9 refused then retried', () => {
     commit(repo, 'feat: change a', { 'src/a.ts': 'export const a = 2;\n' });
     const metrics = tmp('signals-metrics-');
     const lines = retried({ branch: 'feat/x', key: 'git push', rule: 'R-X' }, 'i1').map((l) => JSON.stringify(l));
-    writeFileSync(path.join(metrics, 'onbekend.jsonl'), `${lines.join('\n')}\n`);
+    writeFileSync(path.join(metrics, 'unknown.jsonl'), `${lines.join('\n')}\n`);
 
     expect(lineOf(signalLines(repo, [], metrics), 'refused then retried')).toBe(
       '- refused then retried: unknown (no measurement data)',
@@ -577,18 +577,6 @@ describe('signals/AC-9 refused then retried', () => {
 
     writeFileSync(path.join(metrics, 's1.jsonl'), '');
     expect(lineOf(signalLines(repo, [], metrics), 'refused then retried')).toBe('- refused then retried: 0');
-  });
-
-  test('signals/AC-9: both METING_DIR and METRICS_DIR set gives "unknown (no measurement data)"', () => {
-    const { repo } = makeRepo();
-    commit(repo, 'feat: change a', { 'src/a.ts': 'export const a = 2;\n' });
-    const dir = emptyMetrics();
-    const env = { ...envWith({ ...process.env, ...GIT_ENV }, { METING_DIR: dir }), METRICS_DIR: dir };
-    const out = spawnSync(process.execPath, [SCRIPT], { cwd: repo, encoding: 'utf8', env });
-    expect(out.status).toBe(0);
-    const lines = section(readFileSync(path.join(repo, out.stdout.trim()), 'utf8'), 'Signals').split('\n');
-
-    expect(lineOf(lines, 'refused then retried')).toBe('- refused then retried: unknown (no measurement data)');
   });
 
   test('signals/AC-9: a detached HEAD gives "unknown (detached HEAD)"', () => {

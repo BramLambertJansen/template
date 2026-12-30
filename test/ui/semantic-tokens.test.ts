@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { compile } from 'tailwindcss';
+import ts from 'typescript';
 import { describe, expect, test } from 'vitest';
 
 // Spec semantische-tokens, part 3a (typography and density). "Tailwind compilation" = src/web/styles/app.css with
@@ -39,6 +40,19 @@ function rule(output: string, className: string): string | undefined {
 function rootDeclarations(source: string): Map<string, string> {
   const blocks = [...source.matchAll(/:root\b[^{]*\{([^}]*)\}/g)].map((match) => match[1] ?? '').join('\n');
   return new Map([...blocks.matchAll(/(--[\w-]+)\s*:\s*([^;]+);/g)].map((m) => [m[1] ?? '', (m[2] ?? '').trim()]));
+}
+
+/** The text sizes in the string and template literals of one source; a comment does not count. */
+function textSizes(file: string, text: string): string[] {
+  const found: string[] = [];
+  const visit = (node: ts.Node): void => {
+    if (ts.isStringLiteralLike(node) || ts.isTemplateHead(node) || ts.isTemplateMiddleOrTemplateTail(node)) {
+      found.push(...(node.text.match(/(?<![\w-])text-(?:xs|sm|base|lg|\d?xl)(?![\w-])/g) ?? []));
+    }
+    ts.forEachChild(node, visit);
+  };
+  visit(ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true));
+  return found;
 }
 
 describe('semantische-tokens 3a: typography', () => {
@@ -83,6 +97,28 @@ describe('semantische-tokens 3a: typography', () => {
     const theme = /@theme\s+inline\s*\{([^}]*)\}/.exec(read('src/core/web/styles/index.css'))?.[1] ?? '';
     const resets = ['--font-*: initial;', '--font-weight-*: initial;', '--text-*: initial;'];
     expect(resets.filter((reset) => !theme.includes(reset))).toStrictEqual([]);
+  });
+
+  test('semantische-tokens/AC-2: every text size that a component or screen names exists', async () => {
+    const files = ['src/core/web', 'src/web'].flatMap((folder) =>
+      readdirSync(path.join(root, folder), { recursive: true, encoding: 'utf8' })
+        .filter((file) => /\.tsx?$/.test(file) && !/\.test\.tsx?$/.test(file))
+        .map((file) => path.join(folder, file)),
+    );
+    const used = files.flatMap((file) => textSizes(file, read(file)).map((size) => ({ file, size })));
+    expect(used).toContainEqual({ file: path.join('src/core/web', 'ui/button-recipe.ts'), size: 'text-sm' });
+    const output = await compileApp([...new Set(used.map(({ size }) => size))]);
+    expect(used.filter(({ size }) => rule(output, size) === undefined)).toStrictEqual([]);
+  });
+
+  test.each([
+    ['an attribute', '<p className="flex text-xs" />', ['text-xs']],
+    ['a recipe', "cva('flex', { variants: { size: { sm: 'md:text-3xl' } } })", ['text-3xl']],
+    ['a template', '`text-xs ${a} text-lg ${b} text-9xl`', ['text-xs', 'text-lg', 'text-9xl']],
+    ['a comment', '/* text-xs */ <p className="flex" />', []],
+    ['another class', '<p className="text-xs-wide context-xs" />', []],
+  ])('semantische-tokens/AC-2: the reader of text sizes on %s', (_form, source, sizes) => {
+    expect(textSizes('sample.tsx', source)).toStrictEqual(sizes);
   });
 
   test('semantische-tokens/AC-3: semantic.css defines in :root font, text scale, weight and density with the default from the spec', () => {

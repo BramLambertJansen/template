@@ -162,7 +162,7 @@ function patterns(): { group: number; pattern: string }[] {
     '[\\a]',
     '[a\\-z]',
     // Reason for these forms: bash 5.2 skips the next character after a matched `[=x=]` (the class closes only at a later
-    // `]`), 5.3 does not. Same forms with `[:naam:]` and `[.x.]`, so this difference shows in CI (Ubuntu 24.04, bash 5.2).
+    // `]`), 5.3 does not. Same forms with `[:name:]` and `[.x.]`, so this difference shows in CI (Ubuntu 24.04, bash 5.2).
     // Then malformed parts that swallow a `]` (review #622): bash 5.2 matches `.gi[t[=][x=]` on `.git`.
     '[t[=][x=]',
     '[t[:][x:]',

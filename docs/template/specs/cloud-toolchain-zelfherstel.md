@@ -267,8 +267,8 @@ Visible text, verbatim (one line, `<…>` filled in):
   (lesson #1087), it contains no other repair route (no `scripts/bootstrap.sh`, no `bash scripts/cloud-setup.sh`), and if only
   `node_modules` is missing, the text is equal to that without `cloud`. `facts.mjs` passes `cloud` only if
   `CLAUDE_CODE_REMOTE=true`. Test: `test/scripts/toolchain-cloud-cause.test.ts`
-- **cloud-toolchain-zelfherstel/AC-12** — `docs/ENVIRONMENT.md` says under "Opzetten" that the cache does not expire on a
-  pin bump and that the startup hook then repairs if the input is equal to `main`, and "Problemen" has a heading for
+- **cloud-toolchain-zelfherstel/AC-12** — `docs/ENVIRONMENT.md` says under "Setup" that the cache does not expire on a
+  pin bump and that the startup hook then repairs if the input is equal to `main`, and "Problems" has a heading for
   `✗ toolchain missing` in the cloud with the cause (cache from before a pin bump), the lines of the hook and the repair
   (new session; lasting: changing the "Setup script" field). `docs/framework.md` names ADR 0112 at R-TOOL-01.
   Test: `test/docs/cloud-toolchain-self-repair.test.ts`

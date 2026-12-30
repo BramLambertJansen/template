@@ -1,11 +1,11 @@
 import { createFileRoute } from '@tanstack/react-router';
-import { __naamCamel__Search } from '#shared/contracts/__naam__.ts';
-import { __Naam__Page } from '#web/features/__naam__/__naam__-page.tsx';
+import { __nameCamel__Search } from '#shared/contracts/__name__.ts';
+import { __Name__Page } from '#web/features/__name__/__name__-page.tsx';
 import { guard } from '#web/lib/session.ts';
 
-export const Route = createFileRoute('/_app/__naam__')({
+export const Route = createFileRoute('/_app/__name__')({
   // Invalid values become the default value, no error page (spec lijstpagina); the API validates again.
-  validateSearch: __naamCamel__Search.web,
-  beforeLoad: guard('__naam__:read'),
-  component: __Naam__Page,
+  validateSearch: __nameCamel__Search.web,
+  beforeLoad: guard('__name__:read'),
+  component: __Name__Page,
 });

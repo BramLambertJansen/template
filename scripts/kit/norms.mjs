@@ -1,14 +1,12 @@
 // Shrink check on norms (ADR 0067, spec krimp-op-normen): every R-id that disappears from the rulebook is on the fixed list
 // `docs/normen-vervallen.md`; the byte threshold stays for norms without an R-id. Pure: the git side is in `reading-budget.mjs`.
-//  - Definition (AC-1): a line outside a code block and HTML comment that starts exactly with `- **R-<GROEP>-<n>[letter]**`.
+//  - Definition (AC-1): a line outside a code block and HTML comment that starts exactly with `- **R-<GROUP>-<n>[letter]**`.
 //    When a line looks like a definition but does not comply, an R-id is there twice, or an indented continuation line
 //    follows, that is red.
-//  - List (AC-2, AC-4): explanation before the first `## ` heading, then only `## <pad>`, `- <oud> → <doel>` and empty lines; it
-//    never shrinks. A target is a defined R-id, `geschrapt: <reden van minstens drie woorden>`, or an R-id that ends up at one
+//  - List (AC-2, AC-4): explanation before the first `## ` heading, then only `## <path>`, `- <old> → <target>` and empty lines; it
+//    never shrinks. A target is a defined R-id, `dropped: <reason of at least three words>`, or an R-id that ends up at one
 //    via the list.
-//  - Bytes (AC-3): a binding document that shrinks by more than 20 % and at least 1 KB asks for a new line under `## <pad>`.
-
-import { alternation } from '../../rails/hooks/lib/bilingual.mjs';
+//  - Bytes (AC-3): a binding document that shrinks by more than 20 % and at least 1 KB asks for a new line under `## <path>`.
 
 /** @typedef {{ key: string, message: string }} Violation */
 /** @typedef {{ old: string, target: string }} Line */
@@ -24,9 +22,10 @@ export const DEFINITION = /^- \*\*(R-[A-Z]+-\d+[a-z]?)\*\*(?=\s|$)/;
 const LOOKS_LIKE_DEFINITION = /^\s*(?:[-*+]|\d+[.)])?\s*(?:\*\*|__)?\s*R-[A-Z]+-\d/;
 const R_ID = /^R-[A-Z]+-\d+[a-z]?$/;
 const ARROW = ' → ';
-// `geschrapt:` or its English word `dropped:` from the shared word table (spec english-conversion-expand, deel J).
-const KEYWORD = new RegExp(`^${alternation('dropped')}`);
-const DROPPED = new RegExp(`${KEYWORD.source}\\s*(.*)$`);
+const DROPPED = /^dropped:\s*(.*)$/;
+// The keyword of the rows from before the English conversion. History is not rewritten, so it holds only on a row that the
+// merge-base has as well (spec english-conversion-contract, D8).
+const OLD_KEYWORD = /^geschrapt:/;
 
 /**
  * The lines outside code blocks (```` ``` ````, `~~~`; a block closes with the same character and at least as long) and outside
@@ -102,7 +101,7 @@ export function definitions(text) {
       errors.push(`line ${String(nr + 1)}: continuation line under a definition; a definition spans one line`);
     if (id === undefined) {
       if (LOOKS_LIKE_DEFINITION.test(line))
-        errors.push(`line ${String(nr)}: looks like a definition but does not match \`- **R-<GROEP>-<n>**\``);
+        errors.push(`line ${String(nr)}: looks like a definition but does not match \`- **R-<GROUP>-<n>**\``);
       continue;
     }
     if (ids.has(id)) errors.push(`${id} is defined more than once`);
@@ -140,7 +139,7 @@ function sectionLine(line, { section, nr, errors }) {
   const content = /^- (.+)$/.exec(line)?.[1];
   const arrow = content?.indexOf(ARROW) ?? -1;
   if (content === undefined || arrow <= 0) {
-    errors.push(`line ${String(nr)}: only \`## <pad>\` and \`- <oud> → <doel>\` belong after the explanation`);
+    errors.push(`line ${String(nr)}: only \`## <path>\` and \`- <old> → <target>\` belong after the explanation`);
     return;
   }
   const old = content.slice(0, arrow).trim();
@@ -148,44 +147,41 @@ function sectionLine(line, { section, nr, errors }) {
     errors.push(`line ${String(nr)}: the old norm before \`${ARROW}\` is empty`);
     return;
   }
-  section.push({ old, target: canonicalTarget(content.slice(arrow + ARROW.length).trim()) });
+  section.push({ old, target: content.slice(arrow + ARROW.length).trim() });
 }
 
-/**
- * The target with `dropped:` read as `geschrapt:` (D2), so a row keeps its identity when only the keyword changes language.
- * @param {string} target
- */
-function canonicalTarget(target) {
-  return target.replace(KEYWORD, 'geschrapt:');
-}
+/** A row as one text: its identity. @param {Line} row */
+const keyOf = ({ old, target }) => `${old}${ARROW}${target}`;
 
 /**
- * Why a target is invalid, or null (AC-2). An R-id target follows the chain in the rulebook section.
- * @param {string} target @param {{ defined: ReadonlySet<string>, chain: ReadonlyMap<string, string> }} stand
+ * Why a target is invalid, or null (AC-2). An R-id target follows the chain in the rulebook section. `history` has the rows
+ * of the merge-base: only such a row may end with the old keyword.
+ * @param {string} target of the row whose left side is `old`
+ * @param {{ defined: ReadonlySet<string>, chain: ReadonlyMap<string, string>, old?: string, history?: ReadonlySet<string> }} stand
  */
-export function targetProblem(target, { defined, chain }) {
+export function targetProblem(target, { defined, chain, old = '', history = new Set() }) {
   /** @type {Set<string>} */
   const seen = new Set();
-  let current = target;
-  while (R_ID.test(current)) {
-    if (defined.has(current)) return null;
-    if (seen.has(current)) return `circular reference via ${current}`;
-    seen.add(current);
-    const next = chain.get(current);
-    if (next === undefined) return `${current} is not defined and is not on the list`;
-    current = next;
+  let row = { old, target };
+  while (R_ID.test(row.target)) {
+    if (defined.has(row.target)) return null;
+    if (seen.has(row.target)) return `circular reference via ${row.target}`;
+    seen.add(row.target);
+    const next = chain.get(row.target);
+    if (next === undefined) return `${row.target} is not defined and is not on the list`;
+    row = { old: row.target, target: next };
   }
-  const dropped = DROPPED.exec(current);
-  if (dropped !== null)
-    return (dropped[1] ?? '').split(/\s+/).filter((word) => /\p{L}/u.test(word)).length >= 3
-      ? null
-      : 'the reason for dropping has fewer than three words';
-  return `"${current}" is no R-id and no "geschrapt: <reden>"`;
+  const text = history.has(keyOf(row)) ? row.target.replace(OLD_KEYWORD, 'dropped:') : row.target;
+  const dropped = DROPPED.exec(text);
+  if (dropped === null) return `"${row.target}" is no R-id and no "dropped: <reason>"`;
+  return (dropped[1] ?? '').split(/\s+/).filter((word) => /\p{L}/u.test(word)).length >= 3
+    ? null
+    : 'the reason for dropping has fewer than three words';
 }
 
 /** @param {string} detail @param {string} message @returns {Violation} */
 const error = (detail, message) => ({
-  key: `docs:normen:${detail}`,
+  key: `docs:norms:${detail}`,
   message: `${message} (ADR 0067, spec krimp-op-normen)`,
 });
 
@@ -198,19 +194,20 @@ export function listViolations({ list, base, defined }) {
   const book = list.sections.get(RULEBOOK) ?? [];
   const chain = new Map(book.map(({ old, target }) => [old, target]));
   // Under the rulebook a norm without an R-id may also stand (AC-3); only R-ids on the left count for chain and duplicate.
+  const history = new Set([...(base?.sections.values() ?? [])].flat().map(keyOf));
   const links = book.map(({ old }) => old).filter((old) => R_ID.test(old));
   return [
-    ...list.errors.map((text) => error(`vorm:${text}`, `${LIST}: ${text}`)),
+    ...list.errors.map((text) => error(`form:${text}`, `${LIST}: ${text}`)),
     ...[...new Set(links.filter((id, i) => links.indexOf(id) !== i))].map((id) =>
-      error(`dubbel:${id}`, `${LIST}: ${id} is there twice`),
+      error(`duplicate:${id}`, `${LIST}: ${id} is there twice`),
     ),
     ...links
       .filter((id) => defined.has(id))
-      .map((id) => error(`bestaat:${id}`, `${LIST}: ${id} is still defined in ${RULEBOOK}`)),
+      .map((id) => error(`exists:${id}`, `${LIST}: ${id} is still defined in ${RULEBOOK}`)),
     ...[...list.sections].flatMap(([path, lines]) =>
       lines.flatMap(({ old, target }) => {
-        const problem = targetProblem(target, { defined, chain });
-        return problem === null ? [] : [error(`doel:${path}:${old}`, `${LIST}: ${old} (${path}): ${problem}`)];
+        const problem = targetProblem(target, { defined, chain, old, history });
+        return problem === null ? [] : [error(`target:${path}:${old}`, `${LIST}: ${old} (${path}): ${problem}`)];
       }),
     ),
     ...shrinkOfList(list, base),
@@ -223,11 +220,11 @@ function shrinkOfList(list, base) {
   return [...base.sections].flatMap(([path, lines]) => {
     const now = list.sections.get(path);
     if (now === undefined)
-      return [error(`weg:${path}`, `${LIST}: the heading "## ${path}" disappeared; the list never shrinks`)];
+      return [error(`gone:${path}`, `${LIST}: the heading "## ${path}" disappeared; the list never shrinks`)];
     // What the base had and is missing now (as a multiset): gone or changed.
     return newLines(now, lines).map((r) =>
       error(
-        `weg:${path}:${r.old}`,
+        `gone:${path}:${r.old}`,
         `${LIST}: the line "${r.old} → ${r.target}" disappeared or changed; the list never shrinks`,
       ),
     );
@@ -241,9 +238,9 @@ function shrinkOfList(list, base) {
 export function newLines(before, after) {
   /** @type {Map<string, number>} */
   const tel = new Map();
-  for (const r of before) tel.set(`${r.old}${ARROW}${r.target}`, (tel.get(`${r.old}${ARROW}${r.target}`) ?? 0) + 1);
+  for (const r of before) tel.set(keyOf(r), (tel.get(keyOf(r)) ?? 0) + 1);
   return after.filter((r) => {
-    const key = `${r.old}${ARROW}${r.target}`;
+    const key = keyOf(r);
     const over = tel.get(key) ?? 0;
     if (over > 0) tel.set(key, over - 1);
     return over === 0;
@@ -269,7 +266,7 @@ export function byteViolations({ old, fresh }, { list, base }) {
     .filter(([file]) => newLines(base?.sections.get(file) ?? [], list.sections.get(file) ?? []).length === 0)
     .map(([file, before]) =>
       error(
-        `krimp:${file}`,
+        `shrink:${file}`,
         `${file}: shrinks from ${String(before)} to ${String(fresh[file] ?? 0)} bytes (more than 20 % and 1 KB) without a new line under "## ${file}" in ${LIST}`,
       ),
     );
@@ -288,13 +285,13 @@ export function normViolations({ book, list, bytes }) {
   const defined = new Set(now.ids.keys());
   const onList = new Set((listNow.sections.get(RULEBOOK) ?? []).map(({ old }) => old));
   return [
-    ...now.errors.map((text) => error(`definitie:${text}`, `${RULEBOOK}: ${text}`)),
+    ...now.errors.map((text) => error(`definition:${text}`, `${RULEBOOK}: ${text}`)),
     ...[...previous.ids.keys()]
       .filter((id) => !defined.has(id) && !onList.has(id))
       .map((id) =>
         error(
-          `vervallen:${id}`,
-          `${RULEBOOK}: ${id} disappeared without a line "${id} → <R-id>" or "${id} → geschrapt: <reden>" under "## ${RULEBOOK}" in ${LIST}`,
+          `dropped:${id}`,
+          `${RULEBOOK}: ${id} disappeared without a line "${id} → <R-id>" or "${id} → dropped: <reason>" under "## ${RULEBOOK}" in ${LIST}`,
         ),
       ),
     ...listViolations({ list: listNow, base, defined }),

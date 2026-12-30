@@ -4,17 +4,17 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { expect, test } from 'vitest';
 import { fastGates } from '../../scripts/kit/gate-fast.mjs';
-import { envWithout } from '../support/env-pairs.ts'; // CHANGED (english-conversion-expand/AC-44)
+import { envWithout } from '../support/env.ts';
 
 /** Wide window: on a slow host the second heavy gate reports well within this time; run serially it never comes. */
 const WINDOW_MS = 3000;
-const env = envWithout(process.env, 'GATE_WEINIG_GEHEUGEN'); // CHANGED (english-conversion-expand/AC-44)
+const env = envWithout(process.env, 'GATE_LOW_MEMORY');
 
 function run(memoryGiB: number, red = '') {
   const dir = mkdtempSync(path.join(tmpdir(), 'gate-memory-'));
   try {
     const hook = path.join(dir, 'fixed-memory.mjs');
-    // Total and available memory and CPU load fixed (scripts/kit/memory.mjs); GATE_WEINIG_GEHEUGEN is filtered out of
+    // Total and available memory and CPU load fixed (scripts/kit/memory.mjs); GATE_LOW_MEMORY is filtered out of
     // env.
     writeFileSync(
       hook,

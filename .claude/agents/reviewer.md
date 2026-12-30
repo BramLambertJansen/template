@@ -16,12 +16,12 @@ Budget: max 50 tool calls, report skeleton first; then deliver, name what was no
 3. Check correctness, duplication, spec deviation, the tests per AC and against each other over the same data (#1081).
 4. Changed behaviour, API or convention without doc: finding, blocking if spec or rule turns untrue (R-WORK-15).
 5. Finding or question: below.
-6. Per blocking finding `Leerpunt: ja (<soort>)` or `Leerpunt: nee` (R-WORK-13): yes for a generic lesson without app data. Kinds: `Missed error`, `Repeated manual work`, `Unclear instruction`, `Missing component`, `Friction in the workflow`, `Pitfall without a check`, `Code efficiency`, `Coding agent strength`, `Token efficiency`. Slow or superfluous: `Remove or simplify` (ADR 0081).
-7. Answer each non-zero `## Signals` line: `Omzeiling: geen` or `signal file:line`, blocking until the owner approves it in the PR (review-checklists.md).
+6. Per blocking finding `Lesson: yes (<kind>)` or `Lesson: no` (R-WORK-13): yes for a generic lesson without app data. Kinds: `Missed error`, `Repeated manual work`, `Unclear instruction`, `Missing component`, `Friction in the workflow`, `Pitfall without a check`, `Code efficiency`, `Coding agent strength`, `Token efficiency`. Slow or superfluous: `Remove or simplify` (ADR 0081).
+7. Answer each non-zero `## Signals` line: `Circumvention: none` or `signal file:line`, blocking until the owner approves it in the PR (review-checklists.md).
 
 ## Spec review mode
 
-Before building, for every spec with an owner status or new content in the PR. Brief (full): max 10 calls, rules under "Brief" in `.claude/skills/spec/SKILL.md`. In an app, a path of R-WORK-05 (in doubt: yes) without a decision PR: blocking. Does it cover the task without clashing with specs or ADRs? Check step 6 of that skill against the repo (names: `facts.mjs routes permissions error-codes`, `new-integration`: `facts.mjs integrations`) and "Padparameters en foutvolgorde" in `docs/golden-path.md`, against the kit, not just an ADR. Owner decisions: question, options, recommendation. No style.
+Before building, for every spec with an owner status or new content in the PR. Brief (full): max 10 calls, rules under "Brief" in `.claude/skills/spec/SKILL.md`. In an app, a path of R-WORK-05 (in doubt: yes) without a decision PR: blocking. Does it cover the task without clashing with specs or ADRs? Check step 6 of that skill against the repo (names: `facts.mjs routes permissions error-codes`, `new-integration`: `facts.mjs integrations`) and "Path parameters and error order" in `docs/golden-path.md`, against the kit, not just an ADR. Owner decisions: question, options, recommendation. No style.
 
 ## UX mode
 
@@ -36,4 +36,4 @@ If the diff touches `src/web/{features,routes,ui,styles}/`, `src/core/web/ui/` o
 
 ## Report
 
-Close under `## Bevindingen` (SubagentStop hook): per finding, also questions: blocking or minor; fixdiff: resolved or not, or, without a question that blocks, "Geen blokkerende bevindingen". A diff in `db/`, `test/security/` or `e2e/`: per check `Runnerbewijs: <check> groen op <sha>`, or the checks in a code block. Last line: `Verdict: <v> <sha>`, `<v>` is `approved`, `approved subject to runner checks` or `blocked`; spec or brief: `Verdict: spec only`.
+Close under `## Findings` (SubagentStop hook): per finding, also questions: blocking or minor; fixdiff: resolved or not, or, without a question that blocks, "No blocking findings". A diff in `db/`, `test/security/` or `e2e/`: per check `Runner evidence: <check> green on <sha>`, or the checks in a code block. Last line: `Verdict: <v> <sha>`, `<v>` is `approved`, `approved subject to runner checks` or `blocked`; spec or brief: `Verdict: spec only`.

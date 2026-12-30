@@ -6,7 +6,7 @@ so with more instances at most one batch of a job runs at a time. Core jobs (`CO
 `src/core/api/jobs/lock.ts`): `core.purge_auth` (number 1, `purgeExpired()` as `auth_service`) and `core.purge` (number 2,
 `app.purge_expired` as `app_jobs`), every minute (`JOBS_INTERVAL_SECONDS`), the first round right after the start; and
 `core.mail` (number 3, the mail outbox as `app_jobs`, every 5 s (`MAIL_JOBS_INTERVAL_SECONDS`); runbook [mail-outbox](mail-outbox.md)). Jobs of the app
-have a number from 100 up and are preferably named `app.<naam>`; how to add one is in the golden path,
+have a number from 100 up and are preferably named `app.<name>`; how to add one is in the golden path,
 "Adding a background job" (`docs/golden-path.md`).
 
 `src/api/server.ts` passes the app's jobs (numbers from 100 up) as `jobs` to `runServer`: a list, or a function that

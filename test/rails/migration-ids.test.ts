@@ -75,7 +75,7 @@ test('an added table with a uuid id and no row in either id file turns check:mig
   const { status, stderr } = check(repo({ [ADDED]: TABLE }));
   expect(status).toBe(1);
   expect(stderr).toContain('db/migrations/20261011000000_added.sql:3:');
-  expect(stderr).toContain('"public.widgets.id": "NaamId"');
+  expect(stderr).toContain('"public.widgets.id": "NameId"');
   expect(stderr).toContain('db/ids.json');
   expect(stderr).toMatch(/null.*reason.*PR/i);
 
@@ -91,7 +91,7 @@ test('an added table with a uuid id and no row in either id file turns check:mig
   );
   expect(kit.status).toBe(1);
   expect(kit.stderr).toContain('db/migrations/20261011000060_kit.sql:2:');
-  expect(kit.stderr).toContain('"public.kit_widgets.id": "NaamId"');
+  expect(kit.stderr).toContain('"public.kit_widgets.id": "NameId"');
   expect(kit.stderr).toContain('scripts/db/kit-ids.json');
 });
 

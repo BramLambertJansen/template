@@ -1,6 +1,6 @@
 // Generates the SQL for the tables of Better Auth from exactly the options of src/core/api/auth (framework §6: "auth generate",
 // never "auth migrate"). Without a database: a fake pool answers "empty schema", so that getMigrations sees everything as new.
-// Usage: node scripts/auth-schema.mjs > db/migrations/<tijdstempel>_better_auth.sql (then check and commit).
+// Usage: node scripts/auth-schema.mjs > db/migrations/<timestamp>_better_auth.sql (then check and commit).
 // test/auth/auth.int.test.ts proves against the real database that nothing is left to migrate after the migrations.
 import { getMigrations } from 'better-auth/db/migration';
 import pg from 'pg';

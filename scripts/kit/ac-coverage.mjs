@@ -7,9 +7,9 @@ import path from 'node:path';
 import { acCoverage, SPEC_FILE, TEST_FILE } from '../../rails/hooks/lib/ac-coverage.mjs';
 import { baseOf, readGit } from './reading-budget.mjs';
 
-/** @typedef {import('../../rails/hooks/lib/ac-coverage.mjs').Boom} Boom */
+/** @typedef {import('../../rails/hooks/lib/ac-coverage.mjs').Tree} Tree */
 /** @typedef {import('../../rails/hooks/lib/ac-coverage.mjs').Coverage} Coverage */
-/** A tree at a commit; `unreadable` when git could not read the tree or a requested object (AC-29). @typedef {Boom & { unreadable: boolean }} BaseTree */
+/** A tree at a commit; `unreadable` when git could not read the tree or a requested object (AC-29). @typedef {Tree & { unreadable: boolean }} BaseTree */
 
 // The ADR directories next to the spec directories, for the withdrawn form (AC-5).
 const ADR_FILE = /^docs\/(?:template\/)?adr\/[^/]+\.md$/;
@@ -27,7 +27,7 @@ const paths = (root, args) => (git(root, args)?.toString('utf8') ?? '').split('\
 /**
  * The worktree: `git ls-files` with the content from disk (like `trackedFiles` in check-docs); a tracked file that is
  * no longer on disk reads as null.
- * @param {string} root @returns {Boom}
+ * @param {string} root @returns {Tree}
  */
 export function worktreeTree(root) {
   return {
@@ -49,7 +49,7 @@ const MAX_NAMED = 10;
 
 /**
  * Untracked, not ignored files that would count for the coverage (lesson #966). `worktreeTree` reads only
- * `git ls-files`; without this notice the ratchet or `feiten specs` reports a false green or `partly` until after
+ * `git ls-files`; without this notice the ratchet or `facts specs` reports a false green or `partly` until after
  * `git add`.
  * One line or null; the outcome of the checks does not change.
  * @param {string} root @returns {string | null}
@@ -64,7 +64,7 @@ export function untrackedMessage(root) {
 const BATCH_HEADING = /^[0-9a-f]+ [a-z]+ \d+$/;
 
 /**
- * Reads the output of `git cat-file --batch`: per object `<oid> <type> <grootte>\n<inhoud>\n`. A `<naam> missing`,
+ * Reads the output of `git cat-file --batch`: per object `<oid> <type> <size>\n<content>\n`. A `<name> missing`,
  * another header or a truncated output makes the tree unreadable: null, never a silently missing file (AC-29).
  * @param {Buffer} out @param {readonly string[]} names @returns {Map<string, string> | null}
  */
@@ -117,7 +117,7 @@ export function treeAtBase(root, sha) {
 }
 
 /**
- * `git diff -M --name-status -z <basis>` against the worktree: records `R<score>`, old path, new path; the rest has one
+ * `git diff -M --name-status -z <base>` against the worktree: records `R<score>`, old path, new path; the rest has one
  * path.
  * @param {string} root @param {string} base @returns {Record<string, string>} new path to old path
  */
@@ -146,7 +146,7 @@ function readRenamed(root, base) {
  * path to old path). Without a merge-base `sha` and `base` are null and `renamed` is empty (AC-26); with an unreadable
  * tree at the merge-base `trees.base.unreadable` is true (AC-29); `renameError` says why the renames are unknown.
  * @param {string} root
- * @returns {{ sha: string | null, base: Map<string, Coverage> | null, now: Map<string, Coverage>, renamed: Record<string, string>, renameError: string | null, trees: { base: BaseTree | null, now: Boom } }}
+ * @returns {{ sha: string | null, base: Map<string, Coverage> | null, now: Map<string, Coverage>, renamed: Record<string, string>, renameError: string | null, trees: { base: BaseTree | null, now: Tree } }}
  */
 export function coverageAgainstBase(root) {
   const currentTree = worktreeTree(root);

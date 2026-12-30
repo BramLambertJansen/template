@@ -14,7 +14,6 @@ const HISTORY = [
   'docs/template-changelog.d/',
   'docs/template/adr/',
   'docs/plans/',
-  'docs/english-conversion.md',
   'test/scripts/fixtures/',
   'test/scripts/account-module-paths.test.ts',
 ];

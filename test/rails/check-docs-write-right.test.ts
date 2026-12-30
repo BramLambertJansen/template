@@ -4,20 +4,21 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { expect, test } from 'vitest';
 import { docsViolations, globsOverlap } from '../../scripts/kit/check-docs.mjs';
+import { rowsFor } from './path-table-kit.ts';
 
-// WS-02: check-docs reports when the `schrijfrecht` of a role overlaps with `gates` (.claude/gates.json). Exceptions:
+// WS-02: check-docs reports when the `writeAccess` of a role overlaps with a gate path (.claude/gates.json). Exceptions:
 // architect → docs/adr/** and tester → test paths (and developer, which has `**` by definition). Assumption: the
-// violation has a key that contains "schrijfrecht", and a message with the role name.
+// violation has a key that contains "writeAccess", and a message with the role name.
 const GATES = ['docs/framework.md', 'docs/adr/**', 'scripts/**', 'test/**'];
 const OWNERS = '/docs/framework.md @e\n/docs/adr/ @e\n/scripts/ @e\n/test/ @e\n';
 const SETTINGS = JSON.stringify({
   permissions: { ask: ['Edit(docs/framework.md)', 'Edit(docs/adr/**)', 'Edit(scripts/**)'] },
 });
 
-type GatesJson = { gates: string[]; testpaden: string[]; schrijfrecht: Record<string, string[]> };
+type GatesJson = { gates: string[]; testPaths: string[]; writeAccess: Record<string, string[]> };
 
-function repo(schrijfrecht: Record<string, string[]>): string {
-  return repoWith({ gates: GATES, testpaden: ['test/**'], schrijfrecht });
+function repo(writeAccess: Record<string, string[]>): string {
+  return repoWith({ gates: GATES, testPaths: ['test/**'], writeAccess });
 }
 
 function repoWith(gatesJson: GatesJson | string): string {
@@ -31,8 +32,9 @@ function repoWith(gatesJson: GatesJson | string): string {
         ? gatesJson
         : JSON.stringify({
             jsonGates: {},
-            ...gatesJson,
-            schrijfrecht: { reviewer: [], developer: ['**'], ...gatesJson.schrijfrecht },
+            paths: rowsFor(gatesJson.gates),
+            testPaths: gatesJson.testPaths,
+            writeAccess: { reviewer: [], developer: ['**'], ...gatesJson.writeAccess },
           }),
   };
   for (const [file, content] of Object.entries(files)) {
@@ -44,23 +46,23 @@ function repoWith(gatesJson: GatesJson | string): string {
   return root;
 }
 
-async function overlaps(schrijfrecht: Record<string, string[]>) {
-  return writeRightOr(repo(schrijfrecht));
+async function overlaps(writeAccess: Record<string, string[]>) {
+  return writeRightOr(repo(writeAccess));
 }
 
 async function writeRightOr(root: string) {
-  return (await docsViolations(root)).filter((violation) => violation.key.includes('schrijfrecht'));
+  return (await docsViolations(root)).filter((violation) => violation.key.includes('writeAccess'));
 }
 
-test('docs: ["docs/**"] overlaps with gate paths → violation, with the role in the message', async () => {
-  const found = await overlaps({ docs: ['docs/**'] });
+test('reviewer: ["docs/**"] overlaps with gate paths → violation, with the role in the message', async () => {
+  const found = await overlaps({ reviewer: ['docs/**'] });
 
   expect(found.length).toBeGreaterThan(0);
-  expect(found.every((violation) => violation.message.includes('docs'))).toBe(true);
+  expect(found.every((violation) => violation.message.includes('reviewer'))).toBe(true);
 });
 
-test('the new explicit docs list → no violation', async () => {
-  const docs = [
+test('an explicit list of documents that are no gate → no violation', async () => {
+  const reviewer = [
     'docs/reviews/**',
     'docs/operations/**',
     'docs/README.md',
@@ -69,45 +71,53 @@ test('the new explicit docs list → no violation', async () => {
     'CHANGELOG.md',
   ];
 
-  expect(await overlaps({ docs })).toStrictEqual([]);
+  expect(await overlaps({ reviewer })).toStrictEqual([]);
 });
 
-test('exceptions: architect → docs/adr/** and tester → testpaden give no violation', async () => {
+test('exceptions: architect → docs/adr/** and tester → testPaths give no violation', async () => {
   const found = await overlaps({ architect: ['docs/adr/**'], tester: ['test/**'] });
 
   expect(found).toStrictEqual([]);
 });
 
 test('another role on docs/adr/** or the tester on a gate outside the test paths → violation', async () => {
-  const docsOnAdr = await overlaps({ docs: ['docs/adr/**'] });
+  const reviewerOnAdr = await overlaps({ reviewer: ['docs/adr/**'] });
   const testerOnScripts = await overlaps({ tester: ['test/**', 'scripts/**'] });
 
-  expect([docsOnAdr.length > 0, testerOnScripts.length > 0]).toStrictEqual([true, true]);
+  expect([reviewerOnAdr.length > 0, testerOnScripts.length > 0]).toStrictEqual([true, true]);
 });
 
 // Follow-up point 2: only file-name gates (`**/*.test.*`) from test paths fall outside check 5; directory gates count.
 const REAL_GATES = ['docs/specs/**', 'docs/adr/**', 'scripts/**', '**/*.test.*', '**/*.spec.*', 'e2e/**', 'test/**'];
 const REAL_TEST_PATHS = ['**/*.test.*', '**/*.spec.*', 'e2e/**', 'test/**'];
-const withRealGates = (schrijfrecht: Record<string, string[]>) =>
-  writeRightOr(repoWith({ gates: REAL_GATES, testpaden: REAL_TEST_PATHS, schrijfrecht }));
+const withRealGates = (writeAccess: Record<string, string[]>) =>
+  writeRightOr(repoWith({ gates: REAL_GATES, testPaths: REAL_TEST_PATHS, writeAccess }));
 
 test.each([['test/**'], ['e2e/**']])(
-  'docs (or an invented role) with %s → violation (directory gate from testpaden counts)',
+  'reviewer with %s → violation (directory gate from testPaths counts)',
   async (glob) => {
-    const found = await withRealGates({ docs: [glob], verzonnen: [glob] });
+    const found = await withRealGates({ reviewer: [glob] });
 
-    expect(found.map((violation) => violation.message).join('\n')).toMatch(/docs[\s\S]*verzonnen|verzonnen[\s\S]*docs/);
-    expect(found.length).toBeGreaterThanOrEqual(2);
+    expect(found.map((violation) => violation.key)).toStrictEqual([`docs:writeAccess:reviewer:${glob}:${glob}`]);
   },
 );
 
-test('tester with test/** and e2e/** → no violation (testpaden exception)', async () => {
+test('an invented role is red by its name', async () => {
+  const gatesJson = { gates: REAL_GATES, testPaths: REAL_TEST_PATHS, writeAccess: { invented: ['test/**'] } };
+
+  expect(await docsViolations(repoWith(gatesJson))).toContainEqual({
+    key: 'docs:paths:form',
+    message: '.claude/gates.json: unknown value "invented" for "writeAccess"',
+  });
+});
+
+test('tester with test/** and e2e/** → no violation (testPaths exception)', async () => {
   expect(await withRealGates({ tester: ['test/**', 'e2e/**'] })).toStrictEqual([]);
 });
 
 // REGRESSION (may already pass): docs/reviews/** against gate **/*.test.* is the reason for the exception.
-test('docs with docs/reviews/** against gate **/*.test.* → no violation', async () => {
-  expect(await withRealGates({ docs: ['docs/reviews/**'] })).toStrictEqual([]);
+test('reviewer with docs/reviews/** against gate **/*.test.* → no violation', async () => {
+  expect(await withRealGates({ reviewer: ['docs/reviews/**'] })).toStrictEqual([]);
 });
 
 // COVERAGE (may already pass).
@@ -118,7 +128,7 @@ test('architect with docs/specs/** and docs/adr/** → no violation', async () =
 test('architect with scripts/** → a violation indeed', async () => {
   const found = await withRealGates({ architect: ['docs/specs/**', 'scripts/**'] });
 
-  expect(found.map((violation) => violation.key)).toStrictEqual(['docs:schrijfrecht:architect:scripts/**:scripts/**']);
+  expect(found.map((violation) => violation.key)).toStrictEqual(['docs:writeAccess:architect:scripts/**:scripts/**']);
 });
 
 test.each([
@@ -132,7 +142,7 @@ test.each([
   expect(globsOverlap(left, right)).toBe(expected);
 });
 
-test('the real .claude/gates.json gives 0 schrijfrecht violations (regression)', async () => {
+test('the real .claude/gates.json gives 0 writeAccess violations (regression)', async () => {
   const found = await writeRightOr(repoWith(readFileSync('.claude/gates.json', 'utf8')));
 
   expect(found).toStrictEqual([]);

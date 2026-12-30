@@ -102,6 +102,67 @@ test('when the focused h1 is replaced (rendered again), the new h1 gets the focu
   expect(document.activeElement).toBe(screen.getByRole('heading', { level: 1, name: 'Later' }));
 });
 
+function shellWithButton(button: boolean) {
+  return (
+    <AppShell nav={[]} userName="Ada Admin" menuItems={[]} routeKey="/b">
+      <PageHeader title="Later" />
+      {button ? <button type="button">Save</button> : null}
+    </AppShell>
+  );
+}
+
+test.each([
+  ['Tab', () => fireEvent.keyDown(document.body, { key: 'Tab' })],
+  ['a click', () => fireEvent.pointerDown(document.body)],
+])('once the user moved on with %s, a lost focus does not jump back to the h1', async (_name, moveOn) => {
+  const { rerender } = render(shell('/', 'Home'));
+  rerender(shellWithButton(true));
+  await nextFrame();
+  expect(document.activeElement).toBe(screen.getByRole('heading', { level: 1, name: 'Later' }));
+
+  moveOn();
+  screen.getByRole('button', { name: 'Save' }).focus();
+  rerender(shellWithButton(false));
+  await act(async () => {
+    await Promise.resolve();
+  });
+  expect(document.activeElement).toBe(document.body);
+});
+
+test('another key than Tab does not end the wait: a replaced h1 still gets the focus', async () => {
+  const { rerender } = render(shell('/', 'Home'));
+  rerender(shell('/b', 'Loading'));
+  await nextFrame();
+  fireEvent.keyDown(document.body, { key: 'Enter' });
+  rerender(
+    <AppShell nav={[]} userName="Ada Admin" menuItems={[]} routeKey="/b">
+      <section>
+        <PageHeader title="Later" />
+      </section>
+    </AppShell>,
+  );
+  await act(async () => {
+    await Promise.resolve();
+  });
+  expect(document.activeElement).toBe(screen.getByRole('heading', { level: 1, name: 'Later' }));
+});
+
+test('Tab while the screen still loads does not cancel the focus on its h1', async () => {
+  const { rerender } = render(shell('/', 'Home'));
+  rerender(
+    <AppShell nav={[]} userName="Ada Admin" menuItems={[]} routeKey="/b">
+      <p>loading</p>
+    </AppShell>,
+  );
+  await nextFrame();
+  fireEvent.keyDown(document.body, { key: 'Tab' });
+  rerender(shell('/b', 'Later'));
+  await act(async () => {
+    await Promise.resolve();
+  });
+  expect(document.activeElement).toBe(screen.getByRole('heading', { level: 1, name: 'Later' }));
+});
+
 test('without an h1 the focus goes to main after the wait', async () => {
   vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
   try {

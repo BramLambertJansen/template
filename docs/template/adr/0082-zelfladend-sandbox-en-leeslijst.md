@@ -1,12 +1,12 @@
 # 0082 — Self-loading paths: shielding by the sandbox, a read list beforehand
 
 Status: accepted
-Revised: 2026-11-05 (#566): punt 2, `./.git/commondir` blijft in `denyWrite`; S0 vervalt na meting M0 deel 2.
-Revised: 2026-11-05 (#584): punt 2, een echt `.git/commondir` helpt niet; een agentsessie werkt in een worktree.
-Revised: 2026-11-05 (#588): punt 2 en 4, gewijzigd door [0083](0083-bewaking-met-minder-wrijving.md): `./.git/commondir` gaat uit `denyWrite`, elke hook valt dicht bij een geplant bestand; de worktree is een keuze.
-Revised: 2026-11-16 (#745): ingekort tot wat nog geldt; de puntnummers zijn ongewijzigd, de oude tekst staat in git
-Revised: 2026-11-17 (#774): punt 1 vervalt, de lijst in `denyWrite` is nooit gebouwd (eigenaarbesluit)
-Revised: 2026-11-19: verwijzingen naar verwijderde documenten wijzen naar de opvolger of zijn weg (spec vervallen-documenten-weg)
+Revised: 2026-11-05 (#566): point 2, `./.git/commondir` stays in `denyWrite`; S0 lapses after measurement M0 part 2.
+Revised: 2026-11-05 (#584): point 2, a real `.git/commondir` does not help; an agent session works in a worktree.
+Revised: 2026-11-05 (#588): points 2 and 4, changed by [0083](0083-bewaking-met-minder-wrijving.md): `./.git/commondir` leaves `denyWrite`, every hook fails closed on a planted file; the worktree is a choice.
+Revised: 2026-11-16 (#745): shortened to what still applies; the point numbers are unchanged, the old text is in git
+Revised: 2026-11-17 (#774): point 1 lapses, the list in `denyWrite` was never built (owner decision)
+Revised: 2026-11-19: references to removed documents point to the successor or are gone (spec vervallen-documenten-weg)
 Revised: 2026-12-07: translated to English (ADR 0116, phase 4); no change in decision
 
 Changes [0071](0071-rolhek-vooraf-vaste-lijst.md) point 2 and [0061](0061-claude-sandbox-werkstraat.md) point 3. Threshold: A3

@@ -3,7 +3,7 @@ import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, writeFil
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { expect, test } from 'vitest';
-import { envWith } from '../support/env-pairs.ts'; // GEWIJZIGD (english-conversion-expand/AC-44)
+import { envWith } from '../support/env.ts';
 
 // The real entry script (rails/hooks/metrics.mjs) via stdin; only observes (ADR 0046).
 const root = process.cwd();
@@ -27,7 +27,7 @@ function run(input: string, env: Record<string, string>) {
     cwd: root,
     input,
     encoding: 'utf8',
-    env: envWith(process.env, { METING_DIR: undefined, ...env }), // GEWIJZIGD (english-conversion-expand/AC-44)
+    env: envWith(process.env, { METRICS_DIR: undefined, ...env }),
   });
   return { status: result.status, stdout: result.stdout };
 }
@@ -63,12 +63,12 @@ const keys: TestCase[] = [
         tool_use_id: 'tu1',
         tool_input: { file_path: `${cwd}/src/a.ts`, old_string: 'SECRET', new_string: 'x' },
       }),
-    expected: { e: 'PreToolUse', tool: 'Edit', id: 'tu1', k: 'src/a.ts', b: 'step-3', a: 'hoofdsessie' },
+    expected: { e: 'PreToolUse', tool: 'Edit', id: 'tu1', k: 'src/a.ts', b: 'step-3', a: 'main-session' },
   },
   {
-    name: 'Write: a path outside the repo becomes buiten-repo',
+    name: 'Write: a path outside the repo becomes outside-repo',
     payload: (cwd) => event(cwd, { tool_name: 'Write', tool_input: { file_path: '/etc/passwd', content: 'SECRET' } }),
-    expected: { tool: 'Write', k: 'buiten-repo' },
+    expected: { tool: 'Write', k: 'outside-repo' },
   },
   {
     name: 'MultiEdit: relative path',
@@ -108,7 +108,7 @@ const keys: TestCase[] = [
   {
     name: 'Bash: env assignment in front',
     payload: (cwd) => event(cwd, { tool_name: 'Bash', tool_input: { command: 'FOO=bar pnpm test' } }),
-    expected: { k: 'env-toewijzing' },
+    expected: { k: 'env-assignment' },
   },
   {
     name: 'mcp__: the tool name',
@@ -140,7 +140,7 @@ const bashSecrets: [string, string, string[]][] = [
 test.each(bashSecrets)('Bash %j gives key %j without secrets', (command, key, secrets) => {
   const dir = tmp('meting-dir-');
 
-  run(JSON.stringify(event(repo(null), { tool_name: 'Bash', tool_input: { command } })), { METING_DIR: dir });
+  run(JSON.stringify(event(repo(null), { tool_name: 'Bash', tool_input: { command } })), { METRICS_DIR: dir });
 
   expect(lines(dir)).toMatchObject([{ k: key }]);
   for (const secret of secrets) expect(readFileSync(path.join(dir, `${SESSION}.jsonl`), 'utf8')).not.toContain(secret);
@@ -150,7 +150,7 @@ test.each(keys)('$name', ({ payload, expected }) => {
   const dir = tmp('meting-dir-');
   const cwd = repo('ref: refs/heads/step-3\n');
 
-  const result = run(JSON.stringify(payload(cwd)), { METING_DIR: dir });
+  const result = run(JSON.stringify(payload(cwd)), { METRICS_DIR: dir });
 
   expect({ status: result.status, stdout: result.stdout }).toStrictEqual({ status: 0, stdout: '' });
   expect(lines(dir)).toHaveLength(1);
@@ -160,7 +160,7 @@ test.each(keys)('$name', ({ payload, expected }) => {
 
 test('line has ISO time, event and session', () => {
   const dir = tmp('meting-dir-');
-  run(JSON.stringify(event(repo(null), { tool_name: 'Grep' })), { METING_DIR: dir });
+  run(JSON.stringify(event(repo(null), { tool_name: 'Grep' })), { METRICS_DIR: dir });
 
   const [line] = lines(dir);
 
@@ -178,7 +178,7 @@ test.each([
   const cwd = repo(null);
 
   run(JSON.stringify(event(cwd, { hook_event_name: name, tool_name: tool, tool_input: { command: 'pnpm lint' } })), {
-    METING_DIR: dir,
+    METRICS_DIR: dir,
   });
 
   expect(lines(dir)).toMatchObject([{ e: name, k: 'pnpm lint' }]);
@@ -192,7 +192,7 @@ test.each(['UserPromptSubmit', 'Stop', 'SessionEnd'])('%s: no k and no prompt te
     last_assistant_message: 'MY-SECRET-ANSWER',
   });
 
-  const result = run(JSON.stringify(payload), { METING_DIR: dir });
+  const result = run(JSON.stringify(payload), { METRICS_DIR: dir });
   const text = existsSync(path.join(dir, `${SESSION}.jsonl`))
     ? readFileSync(path.join(dir, `${SESSION}.jsonl`), 'utf8')
     : '';
@@ -207,7 +207,7 @@ test.each(['UserPromptSubmit', 'Stop', 'SessionEnd'])('%s: no k and no prompt te
 test('other events: write nothing, exit 0', () => {
   const dir = tmp('meting-dir-');
 
-  const result = run(JSON.stringify(event(repo(null), { hook_event_name: 'SessionStart' })), { METING_DIR: dir });
+  const result = run(JSON.stringify(event(repo(null), { hook_event_name: 'SessionStart' })), { METRICS_DIR: dir });
 
   expect({ status: result.status, stdout: result.stdout, files: readdirSync(dir) }).toStrictEqual({
     status: 0,
@@ -221,7 +221,7 @@ test('several events: one line per event, appended', () => {
   const cwd = repo(null);
 
   for (const name of ['PreToolUse', 'PostToolUse'])
-    run(JSON.stringify(event(cwd, { hook_event_name: name })), { METING_DIR: dir });
+    run(JSON.stringify(event(cwd, { hook_event_name: name })), { METRICS_DIR: dir });
 
   expect(lines(dir).map((line) => line['e'])).toStrictEqual(['PreToolUse', 'PostToolUse']);
 });
@@ -229,33 +229,33 @@ test('several events: one line per event, appended', () => {
 test.each([
   ['ref: refs/heads/feat/x-y\n', 'feat/x-y'],
   ['0123456789abcdef0123456789abcdef01234567\n', 'detached'],
-  [null, 'onbekend'],
-])('branch uit .git/HEAD %j geeft %s', (head, branch) => {
+  [null, 'unknown'],
+])('branch from .git/HEAD %j gives %s', (head, branch) => {
   const dir = tmp('meting-dir-');
 
-  run(JSON.stringify(event(repo(head), { tool_name: 'Grep' })), { METING_DIR: dir });
+  run(JSON.stringify(event(repo(head), { tool_name: 'Grep' })), { METRICS_DIR: dir });
 
   expect(lines(dir)).toMatchObject([{ b: branch }]);
 });
 
-test('session_id with odd characters: file onbekend.jsonl', () => {
+test('session_id with odd characters: file unknown.jsonl', () => {
   const dir = tmp('meting-dir-');
 
   const result = run(JSON.stringify({ session_id: '../../evil', cwd: repo(null), hook_event_name: 'Stop' }), {
-    METING_DIR: dir,
+    METRICS_DIR: dir,
   });
 
   expect({ status: result.status, files: readdirSync(dir) }).toStrictEqual({
     status: 0,
-    files: ['onbekend.jsonl'],
+    files: ['unknown.jsonl'],
   });
 });
 
 function withoutDir(cwd: string) {
-  return run(JSON.stringify(event(cwd, { hook_event_name: 'Stop' })), { METING_DIR: '' });
+  return run(JSON.stringify(event(cwd, { hook_event_name: 'Stop' })), { METRICS_DIR: '' });
 }
 
-test('zonder METING_DIR, gewone repo: <cwd>/.git/agent-meting/<sessie>.jsonl', () => {
+test('without METRICS_DIR, ordinary repo: <cwd>/.git/agent-meting/<session>.jsonl', () => {
   const cwd = repo('ref: refs/heads/step-3\n');
 
   const result = withoutDir(cwd);
@@ -264,7 +264,7 @@ test('zonder METING_DIR, gewone repo: <cwd>/.git/agent-meting/<sessie>.jsonl', (
   expect(lines(path.join(cwd, '.git', 'agent-meting'))).toMatchObject([{ e: 'Stop', b: 'step-3' }]);
 });
 
-test('zonder METING_DIR, worktree met gitdir en commondir: in de common dir', () => {
+test('without METRICS_DIR, worktree with gitdir and commondir: in the common dir', () => {
   const main = tmp('meting-main-');
   const gitdir = path.join(main, '.git', 'worktrees', 'wt');
   mkdirSync(gitdir, { recursive: true });
@@ -279,7 +279,7 @@ test('zonder METING_DIR, worktree met gitdir en commondir: in de common dir', ()
   expect(lines(path.join(main, '.git', 'agent-meting'))).toMatchObject([{ e: 'Stop', b: 'wt-branch' }]);
 });
 
-test('without METING_DIR and without .git: nothing written, exit 0', () => {
+test('without METRICS_DIR and without .git: nothing written, exit 0', () => {
   const cwd = tmp('meting-nogit-');
 
   const result = withoutDir(cwd);
@@ -298,7 +298,7 @@ test.each([
 ])('fail-open: %s gives exit 0 without stdout', (_name, input) => {
   const dir = tmp('meting-dir-');
 
-  expect(run(input, { METING_DIR: dir })).toStrictEqual({ status: 0, stdout: '' });
+  expect(run(input, { METRICS_DIR: dir })).toStrictEqual({ status: 0, stdout: '' });
 });
 
 test('fail-open: an unwritable directory gives exit 0 without stdout', () => {
@@ -306,7 +306,7 @@ test('fail-open: an unwritable directory gives exit 0 without stdout', () => {
   writeFileSync(block, 'not a directory');
 
   const result = run(JSON.stringify(event(repo(null), { hook_event_name: 'Stop' })), {
-    METING_DIR: path.join(block, 'sub'),
+    METRICS_DIR: path.join(block, 'sub'),
   });
 
   expect(result).toStrictEqual({ status: 0, stdout: '' });
@@ -323,13 +323,13 @@ function subRepo(): { root: string; sub: string } {
 test.each([
   ['README.md in the repo root', (r: string) => `${r}/README.md`, 'README.md'],
   ['file in the subdirectory', (r: string) => `${r}/sub/x.ts`, 'sub/x.ts'],
-  ['path outside the repo', () => '/etc/passwd', 'buiten-repo'],
+  ['path outside the repo', () => '/etc/passwd', 'outside-repo'],
 ])('cwd in a subdirectory: %s relative to the repo root', (_name, path, key) => {
   const dir = tmp('meting-dir-');
   const { root: repoRoot, sub } = subRepo();
 
   run(JSON.stringify(event(sub, { tool_name: 'Edit', tool_input: { file_path: path(repoRoot) } })), {
-    METING_DIR: dir,
+    METRICS_DIR: dir,
   });
 
   expect(lines(dir)).toMatchObject([{ k: key, b: 'step-3' }]);
@@ -340,7 +340,7 @@ test.each(['git push --dry-run', 'git push -n', 'git push origin main --dry-run'
   (command) => {
     const dir = tmp('meting-dir-');
 
-    run(JSON.stringify(event(repo(null), { tool_name: 'Bash', tool_input: { command } })), { METING_DIR: dir });
+    run(JSON.stringify(event(repo(null), { tool_name: 'Bash', tool_input: { command } })), { METRICS_DIR: dir });
 
     expect(lines(dir)).toMatchObject([{ k: 'git push --dry-run' }]);
     expect(readFileSync(path.join(dir, `${SESSION}.jsonl`), 'utf8')).not.toContain('origin');
@@ -351,7 +351,7 @@ test.each(['__proto__', 'constructor'])('branch name %s in .git/HEAD: logged as 
   const dir = tmp('meting-dir-');
 
   const result = run(JSON.stringify(event(repo(`ref: refs/heads/${name}\n`), { tool_name: 'Grep' })), {
-    METING_DIR: dir,
+    METRICS_DIR: dir,
   });
 
   expect(result.status).toBe(0);
@@ -362,7 +362,7 @@ test.each(['__proto__', 'constructor'])('branch name %s in .git/HEAD: logged as 
 test.each(['default', 'auto', 'acceptEdits', 'plan', 'bypassPermissions'])('permission_mode %s becomes m', (mode) => {
   const dir = tmp('meting-dir-');
 
-  run(JSON.stringify(event(repo(null), { tool_name: 'Grep', permission_mode: mode })), { METING_DIR: dir });
+  run(JSON.stringify(event(repo(null), { tool_name: 'Grep', permission_mode: mode })), { METRICS_DIR: dir });
 
   expect(lines(dir)).toMatchObject([{ m: mode }]);
 });
@@ -378,7 +378,7 @@ test.each([
 ])('permission_mode %s: m is missing', (_name, mode) => {
   const dir = tmp('meting-dir-');
 
-  run(JSON.stringify(event(repo(null), { tool_name: 'Grep', permission_mode: mode })), { METING_DIR: dir });
+  run(JSON.stringify(event(repo(null), { tool_name: 'Grep', permission_mode: mode })), { METRICS_DIR: dir });
 
   expect(lines(dir)).toHaveLength(1);
   expect(lines(dir)[0]).not.toHaveProperty('m');
@@ -387,7 +387,7 @@ test.each([
 test('without permission_mode: no m', () => {
   const dir = tmp('meting-dir-');
 
-  run(JSON.stringify(event(repo(null), { tool_name: 'Grep' })), { METING_DIR: dir });
+  run(JSON.stringify(event(repo(null), { tool_name: 'Grep' })), { METRICS_DIR: dir });
 
   expect(lines(dir)).toHaveLength(1);
   expect(lines(dir)[0]).not.toHaveProperty('m');
@@ -399,7 +399,7 @@ test('m is logged for a PermissionRequest and for UserPromptSubmit too', () => {
 
   for (const name of ['PermissionRequest', 'UserPromptSubmit'])
     run(JSON.stringify(event(cwd, { hook_event_name: name, tool_name: 'Bash', permission_mode: 'auto' })), {
-      METING_DIR: dir,
+      METRICS_DIR: dir,
     });
 
   expect(lines(dir)).toMatchObject([{ m: 'auto' }, { m: 'auto' }]);

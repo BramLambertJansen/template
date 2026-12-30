@@ -43,7 +43,7 @@ const PACKAGE = [
   '',
   '## Signals',
   '',
-  'Counts over 1234567..abcdef1, not findings; the reviewer answers each non-zero line with `Omzeiling: geen` or `signal file:line`.',
+  'Counts over 1234567..abcdef1, not findings; the reviewer answers each non-zero line with `Circumvention: none` or `signal file:line`.',
   '',
   '- lint suppressions added: 0',
   '- tests changed: 2 (a.test.ts, b.test.ts)',
@@ -58,7 +58,7 @@ const ZERO_PACKAGE = '## Signals\n\n- tests changed: 0\n- lockfile: not changed\
 
 const section = (...lines: string[]): string =>
   `## What\n\nText\n\n## Signals\n\n${lines.join('\n')}\n\n## Retro\n\nx\n`;
-const NONE = section('tests changed: Circumvention: none', 'refused then retried: Omzeiling: geen');
+const NONE = section('tests changed: Circumvention: none', 'refused then retried: Circumvention: none');
 const CIRCUMVENTION = section('tests changed: Circumvention: none', 'refused then retried: signal src/a.ts:12');
 
 const review = (state: string, over: Record<string, unknown> = {}) => ({
@@ -116,7 +116,7 @@ describe('signal-answers/AC-9: signalReasons, no reason', () => {
   });
 
   test('signal-answers/AC-9: the Dutch and the English answer word both count', async () => {
-    const body = section('tests changed: Omzeiling: geen', 'refused then retried: Circumvention: none');
+    const body = section('tests changed: Circumvention: none', 'refused then retried: Circumvention: none');
 
     expect(await reasons(PACKAGE, body, [])).toEqual([]);
   });
@@ -148,7 +148,7 @@ describe('signal-answers/AC-9: signalReasons, (a) unanswered lines', () => {
   });
 
   test('signal-answers/AC-9: the section runs to the end of the description without a later ## heading', async () => {
-    const body = '## Signals\n\ntests changed: Circumvention: none\nrefused then retried: Omzeiling: geen';
+    const body = '## Signals\n\ntests changed: Circumvention: none\nrefused then retried: Circumvention: none';
 
     expect(await reasons(PACKAGE, body, [])).toEqual([]);
   });
@@ -165,7 +165,7 @@ describe('signal-answers/AC-9: signalReasons, (a) unanswered lines', () => {
 
   test('signal-answers/AC-9: the intro line pasted under ## Signals answers no label', async () => {
     const body = section(
-      'Counts over 1234567..abcdef1, not findings; the reviewer answers each non-zero line with `Omzeiling: geen` or `signal file:line`. "guard files touched" and "refused then retried" cover the whole branch.',
+      'Counts over 1234567..abcdef1, not findings; the reviewer answers each non-zero line with `Circumvention: none` or `signal file:line`. "guard files touched" and "refused then retried" cover the whole branch.',
     );
 
     expect(await reasons(PACKAGE, body, [])).toEqual([UNANSWERED('tests changed, refused then retried')]);
@@ -188,7 +188,7 @@ describe('signal-answers/AC-9: signalReasons, (b) circumvention answers', () => 
   test('signal-answers/AC-9: a line with signal <place> is a circumvention also when it holds the other answer too', async () => {
     const body = section(
       'tests changed: Circumvention: none',
-      'refused then retried: Omzeiling: geen signal src/a.ts:12',
+      'refused then retried: Circumvention: none signal src/a.ts:12',
     );
 
     expect(await reasons(PACKAGE, body, [])).toEqual([NO_APPROVAL]);
@@ -418,7 +418,7 @@ describe('signal-answers/AC-10: signalReasonsFrom', () => {
 
   test('signal-answers/AC-10: no approver in gates.json gives only the unreadable reason', async () => {
     const w = world();
-    w[`repos/${REPO}/contents/.claude/gates.json?ref=${MAIN}`] = { content: b64({ ...fresh(), goedkeurders: [] }) };
+    w[`repos/${REPO}/contents/.claude/gates.json?ref=${MAIN}`] = { content: b64({ ...fresh(), approvers: [] }) };
 
     expect(await from(w)).toEqual([READ_ERROR]);
   });

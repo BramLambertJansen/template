@@ -7,7 +7,7 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { branch as currentBranch, storageDir, repoRoot } from '../../rails/hooks/lib/metrics.mjs';
 import { frictionOf, frictionText } from './friction.mjs';
-import { countCiRounds, ghRuns, envErrors, sessionWindows } from './metrics.mjs';
+import { countCiRounds, ghRuns, sessionWindows } from './metrics.mjs';
 import { collect, defaultDirectory, mega, modelTable, report } from './metrics-tokens.mjs';
 import { sessionFiles } from './metrics-files.mjs';
 import { knownSkills, skillTally } from './retro-skills.mjs';
@@ -213,7 +213,7 @@ export function retroText(result, branch) {
 const HELP = `Usage: node scripts/kit/retro.mjs [--branch <name>] [--transcripts <dir>] [--help]
 
 The block for the \`## Retro\` heading of a PR description, from local measurement data (default branch: the current one).
-- sessions: the sessions of the metrics directory (METING_DIR or <git common dir>/agent-meting) with at least one event
+- sessions: the sessions of the metrics directory (METRICS_DIR or <git common dir>/agent-meting) with at least one event
   on the branch, as \`pnpm metrics --branch\` shows them.
 - tokens per role and model: whole branch sessions with their subagents, counted as \`pnpm metrics:tokens\` counts them. That
   also counts work a session did before the branch existed (a cloud session explores first) and, locally, work on
@@ -255,7 +255,7 @@ function parse(argv) {
       if (value === undefined || value === '' || value.startsWith('-')) return `retro: ${arg} needs a value`;
       chosen[arg === '--branch' ? 'branch' : 'transcripts'] = value;
       i += 1;
-    } else return `retro: unknown option ${String(arg)} (see --help)`;
+    } else return `retro.mjs: unknown flag ${String(arg)} (see --help)`;
   }
   return { help, branch: chosen.branch, transcripts: chosen.transcripts };
 }
@@ -270,12 +270,6 @@ function main(argv) {
   }
   if (args.help) {
     process.stdout.write(HELP);
-    return;
-  }
-  const errors = envErrors(process.env);
-  if (errors.length > 0) {
-    process.stderr.write(errors.map((error) => `${error}\n`).join(''));
-    process.exitCode = 1;
     return;
   }
   const root = repoRoot(process.cwd());

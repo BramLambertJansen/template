@@ -64,6 +64,25 @@ test('title per screen, skip link and focus after navigating', async ({ page }) 
   await expect(page).toHaveTitle(titleOf(copy.designSystem.title));
 });
 
+test('a focus lost after the first Tab does not jump back to the h1', async ({ page }) => {
+  const admin = await createAccount('admin', { totp: true });
+  await page.goto(accountPaths.login);
+  await signInAsAdmin(page, admin);
+  await page.getByRole('main').getByRole('link', { name: copy.dashboard.accounts }).click();
+  const heading = page.getByRole('heading', { level: 1, name: copy.accounts.title });
+  await expect(heading).toBeFocused();
+
+  await page.keyboard.press('Tab');
+  await expect(heading).not.toBeFocused();
+  // The focus is lost and the screen changes, both within the two seconds in which the shell waits for a late h1.
+  await page.evaluate(`(async () => {
+    document.activeElement.blur();
+    document.querySelector('main').append(document.createElement('p'));
+    await new Promise((resolve) => setTimeout(resolve));
+  })()`);
+  await expect(page.locator('body')).toBeFocused();
+});
+
 // Spec release-versie, addendum: version (and build if the server gives one) in the shell footer, equal to
 // GET /api/health.
 test('release-versie/AC-13: the footer shows the version from /api/health and axe finds nothing', async ({ page }) => {

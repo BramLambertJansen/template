@@ -96,7 +96,7 @@ the other lines of the file stay as they are:
      key-figures table, the retro and the two items below.
 ```
 
-"The two items below" are the bullets on the "let op" lines and on `## Kleine bevindingen`.
+"The two items below" are the bullets on the "note" lines and on `## Minor findings`.
 
 ## Acceptance criteria
 
@@ -136,7 +136,7 @@ Where a criterion names more than one reader, each reader has its own test title
 - **pr-text/AC-14** — Given step 4 of the delivery instruction (from `4. **The description.**` to `5. **Open it.**`), then it holds the two bullets above,
   line breaks aside. Test: `test/rails/pr-text.test.ts`
 - **pr-text/AC-15** — Given the same step, then these stand in it once each, in this order: `Protection:`, `## In plain words`, `Route: <`, `## Tested`,
-  `</details>`, `"let op"`, `## Kleine bevindingen`. Test: `test/rails/pr-text.test.ts`
+  `</details>`, `"note"`, `## Minor findings`. Test: `test/rails/pr-text.test.ts`
 
 ## Edge cases
 

@@ -1,5 +1,5 @@
 ---
-status: approved # voorstel | goedgekeurd | vervallen — architect of hoofdsessie zet de status in het voorstel, de merge door de eigenaar is het besluit (ADR 0046); gebouwd volgt uit de AC-dekking (ADR 0104)
+status: approved # proposed | approved | withdrawn — the architect or the main session sets the status in the proposal, the owner's merge is the decision (ADR 0046); built follows from the AC coverage (ADR 0104)
 namespace: schillen
 ---
 
@@ -158,7 +158,7 @@ n/a — no external service.
      runs `shellContract` on that component;
   2. the component of a layout route, or the layout component it renders, renders no registered shell;
   3. `ShellFrame` is rendered outside `src/core/web/ui/`, `src/web/ui/` and test files.
-  Every message names the file and points to the section "Een tweede schil" in the golden path. Failing fixtures: a shell
+  Every message names the file and points to the section "A second shell" in the golden path. Failing fixtures: a shell
   without a suite, a suite on another shell, a layout route with a raw `main`, a feature that renders `ShellFrame`.
   Green fixture: the existing child routes under `/_app` do not make the check fail.
 - **`ShellFrame` in the catalog** (owner, 2026-11-24): like every UI component the frame is in `src/web/ui/index.ts` and
@@ -176,7 +176,7 @@ n/a — no external service.
   memory router (shape: `src/web/features/design-system/account-links.test.tsx`), so `routeTree`, the catalog and
   `check:shells` do not see it. The second route uses an existing permission (`accounts:read`), and the themes are
   two fixture themes from the test itself, not the example themes of the app (an app may remove those, lesson #983).
-- **Recipe "Een tweede schil"** (new section in `docs/golden-path.md`): an app that starts from the template can connect
+- **Recipe "A second shell"** (new section in `docs/golden-path.md`): an app that starts from the template can connect
   without research. The section names in order:
   1. the choice: `SidebarShell`, `TopbarShell` or an own shell on `ShellFrame` in `src/web/ui/` (then first the owner's
      approval, step five of the stijlladder);
@@ -255,13 +255,13 @@ n/a — no external service.
   leaves out the skip link, renders a second `main` or places `OfflineNotice` once more itself makes the suite fail. Test: `src/core/web/ui/shell-contract.test.tsx`
 - **schillen/AC-11** — Given a component with `ShellFrame` without a test with `shellContract`, a suite on another shell,
   or a layout route with a raw `main`, then `pnpm check:shells` fails, names the file and points to the
-  section "Een tweede schil" in the golden path; given the existing child routes under `/_app`, then it passes. Test: `test/rails/check-shells.test.ts`
+  section "A second shell" in the golden path; given the existing child routes under `/_app`, then it passes. Test: `test/rails/check-shells.test.ts`
 - **schillen/AC-12** — Given the fixture `src/web/features/layout/two-shells.test.tsx` (new) with two layout routes in a
   memory router, each with its own shell, navigation list and `ThemeScope` with a fixture theme, when the test navigates from one
   route to the other, then the shell and `data-app-theme` on the wrapper change, the focus is on the `h1` and there is
   always exactly one `main`, one `OfflineNotice` and one `[data-toaster]`; and a role without `accounts:read` is refused by the guard of the second route and sees
   no link to it in the first shell. The template app gets no second route or permission. Test: `src/web/features/layout/two-shells.test.tsx`
-- **schillen/AC-13** — Given the section "Een tweede schil" in `docs/golden-path.md`, then it names `ShellFrame`,
+- **schillen/AC-13** — Given the section "A second shell" in `docs/golden-path.md`, then it names `ShellFrame`,
   `shellContract`, `src/shared/permissions.ts`, `src/web/features/layout/`, `src/web/lib/nav.ts`, `e2e/shell.spec.ts` and the
   fixture from AC-12, every path in backticks in that section exists (text that starts with `src/`, `e2e/`, `test/`, `docs/` or
   `.claude/` and contains no `<`), and the skill `new-screen` points to it; if a

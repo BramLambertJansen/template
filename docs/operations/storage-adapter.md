@@ -7,7 +7,7 @@ The template ships no production adapter; an app chooses a provider in its own A
 
 - One file in the app, for example `src/api/storage/<provider>.ts`, with the adapter as a named top-level declaration via
   `defineFileStorage({...})` from `src/core/api/storage/port.ts`. The port is in `src/core/api/storage/port.ts` (`FileStorage`).
-- A test file that runs `fileStorageContract('<naam>', setup)` from `src/core/api/storage/testing.ts` on exactly that adapter,
+- A test file that runs `fileStorageContract('<name>', setup)` from `src/core/api/storage/testing.ts` on exactly that adapter,
   with a real bucket for tests and `globalThis.fetch` as `fetch` in the setup. Without it `pnpm check:storage-adapters` fails
   (`scripts/kit/check-storage-adapters.mjs`).
 - Wiring in `src/api/server.ts`: `files: { limits: FILE_LIMITS, storage: <adapter> }`. `runServer` passes the service to

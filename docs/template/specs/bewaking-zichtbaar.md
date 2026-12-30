@@ -73,7 +73,7 @@ n/a — no UI. The message is one line that starts with `⚠ safeguards inactive
   `HEAD` with a symbolic ref or commit ID. An empty `.git` folder as in the Codex sandbox, an invalid reference file
   or a reference without a usable `HEAD` makes the detection skip it. It then picks the next valid parent repo,
   or without such a repo returns `null` for the storage folder. A real checkout and a linked worktree still use
-  their Git common dir. An explicit `METING_DIR` keeps taking precedence. Test: `test/scripts/safeguards-git-root.test.ts`
+  their Git common dir. An explicit `METRICS_DIR` keeps taking precedence. Test: `test/scripts/safeguards-git-root.test.ts`
 
 ## Edge cases
 
@@ -88,7 +88,7 @@ n/a — no UI. The message is one line that starts with `⚠ safeguards inactive
 | Parallel session with hooks in the same repository, without a session id | within 10 s its metrics can mask the message (false negative, small window) | n/a |
 | Folder above the repository not writable for the user, without a sandbox | no sandbox part (false negative): `access` sees only permissions, not the cause | n/a |
 | macOS (seatbelt sandbox) | not measured whether `access` sees the sandbox; a non-isolating result gives at most a false warning | n/a |
-| `METING_DIR` set | that folder counts (same as the metrics hook) | n/a |
+| `METRICS_DIR` set | that folder counts (same as the metrics hook) | n/a |
 | Metrics hook fails silently (fail-open) while the role gate does run | message about hooks: rather a false warning than false reassurance | n/a |
 | Session started in the folder above the repository | sandbox part is correct: that folder is then writable | n/a |
 
@@ -111,10 +111,10 @@ Making `facts.mjs` fail on the message: then a cloud session could no longer do 
 ## Test plan
 
 Table tests in `test/scripts/safeguards.test.ts` for `monitorMessage` (AC-1, every combination) and for `monitorMessageIn` with a
-real temporary folder and `METING_DIR` (AC-2, AC-3: every branch with missing input separately, also a `*.jsonl` that is a broken
-symlink), and a test that runs `facts.mjs` as a child process with `CLAUDECODE=1` and an empty `METING_DIR`: message on
+real temporary folder and `METRICS_DIR` (AC-2, AC-3: every branch with missing input separately, also a `*.jsonl` that is a broken
+symlink), and a test that runs `facts.mjs` as a child process with `CLAUDECODE=1` and an empty `METRICS_DIR`: message on
 stderr, `--json` valid, exit code 0 (AC-4); and without `CLAUDECODE` no message. Every test sets `CLAUDECODE`,
-`CLAUDE_CODE_SESSION_ID` and `METING_DIR` explicitly, so that the result does not depend on the session that runs the tests. A
+`CLAUDE_CODE_SESSION_ID` and `METRICS_DIR` explicitly, so that the result does not depend on the session that runs the tests. A
 docs test on `docs/ENVIRONMENT.md` and `CHANGELOG.md` in the same test file (AC-5). Every negative test fails on the
 current code (R-PRIN-04).
 

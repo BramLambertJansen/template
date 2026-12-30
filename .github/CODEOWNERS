@@ -56,7 +56,6 @@
 /Dockerfile                            @bramlambertjansen
 /.dockerignore                         @bramlambertjansen
 /db/test.env                           @bramlambertjansen
-/docs/nieuwe-app.md                    @bramlambertjansen
 /docs/new-app.md                       @bramlambertjansen
 /package.json                          @bramlambertjansen
 /.claude/hooks/                        @bramlambertjansen
@@ -71,9 +70,7 @@
 /src/shared/account.ts                 @bramlambertjansen
 /src/web/lib/account.ts                @bramlambertjansen
 /docs/operations/                      @bramlambertjansen
-/docs/gouden-pad.md                    @bramlambertjansen
 /docs/golden-path.md                   @bramlambertjansen
-/docs/ontwerp/                         @bramlambertjansen
 /docs/design/                          @bramlambertjansen
 /docs/template/                        @bramlambertjansen
 **/CLAUDE*.md                          @bramlambertjansen
@@ -96,7 +93,6 @@
 /scripts/kit/pr-log.mjs                @bramlambertjansen
 /scripts/kit/pr-snapshot.mjs           @bramlambertjansen
 /scripts/kit/pr-create.mjs             @bramlambertjansen
-/scripts/kit/issue-leerpunt.mjs        @bramlambertjansen
 /scripts/kit/issue-lesson.mjs          @bramlambertjansen
 /scripts/kit/starter-assemble.mjs      @bramlambertjansen
 /scripts/kit/starter-error.mjs         @bramlambertjansen

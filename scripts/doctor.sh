@@ -138,13 +138,13 @@ if [[ "$os_id" == ubuntu && ("$os_version" == 24.04 || "$os_version" == 26.04) ]
   ok "Ubuntu $os_version"
 else
   fail "operating system '${os_id:-unknown} ${os_version:-unknown}' is not supported (Ubuntu 24.04 or 26.04)" \
-    "stop and ask the owner (docs/new-app.md, Standaardwaarden)"
+    "stop and ask the owner (docs/new-app.md, Defaults)"
 fi
 
 # Not on a Windows drive (R-WORK-25): via 9p everything is much slower and file watching does not work. DOCTOR_REPO_PATH only for test/scripts/doctor.test.ts.
 repo_path="${DOCTOR_REPO_PATH:-$(pwd -P)}"
 if [[ "$repo_path" == /mnt/[a-zA-Z] || "$repo_path" == /mnt/[a-zA-Z]/* ]]; then
-  fail "the repo is on a Windows drive ($repo_path)" "clone to ext4, for example ~/code/<slug> (docs/new-app.md, Fout → oorzaak)"
+  fail "the repo is on a Windows drive ($repo_path)" "clone to ext4, for example ~/code/<slug> (docs/new-app.md, Error → cause)"
 else
   ok "the repo is not on a Windows drive"
 fi

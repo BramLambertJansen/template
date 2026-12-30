@@ -52,21 +52,20 @@ describe('land-own-skills/AC-1: the list in .claude/gates.json', () => {
 const DEBUG = '.claude/skills/debug/SKILL.md';
 const TDD = '.claude/skills/tdd/SKILL.md';
 const gates = (ownSkills: unknown, repository: string | null = REPO): Record<string, unknown> => ({
-  ...(repository === null ? {} : { onderhoud: { repository } }),
+  ...(repository === null ? {} : { maintenance: { repository } }),
   ownSkills,
 });
 const listOf = (value: unknown, repo = REPO) => [...ownSkillList(value, repo)].toSorted();
 
 describe('land-own-skills/AC-2: ownSkillList', () => {
-  test('land-own-skills/AC-2: the paths for the repository of onderhoud', () => {
+  test('land-own-skills/AC-2: the paths for the repository of maintenance', () => {
     expect(listOf(gates([DEBUG, TDD]))).toStrictEqual([DEBUG, TDD]);
   });
 
   test.each<[string, unknown]>([
     ['another repository', gates([DEBUG], 'someone/app')],
-    ['both onderhoud and maintenance', { ...gates([DEBUG]), maintenance: { repository: REPO } }],
-    ['no onderhoud', gates([DEBUG], null)],
-    ['no key', { onderhoud: { repository: REPO } }],
+    ['no maintenance', gates([DEBUG], null)],
+    ['no key', { maintenance: { repository: REPO } }],
     ['no list: a string', gates(DEBUG)],
     ['no list: an object', gates({ [DEBUG]: true })],
     ['an entry that is no string', gates([DEBUG, 7])],

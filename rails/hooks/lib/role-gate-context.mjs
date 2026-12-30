@@ -134,7 +134,7 @@ function worktreeApp(root) {
  * @param {string} root
  */
 function maintenanceActive(config, isTrusted, root) {
-  const target = config.onderhoud?.repository;
+  const target = config.maintenance?.repository;
   const origin = repositoryName(gitText(root, ['config', '--get', 'remote.origin.url'])?.trim() ?? '');
   return isTrusted && target !== undefined && origin !== null && origin.toLowerCase() === target.toLowerCase();
 }
@@ -161,7 +161,7 @@ export function roleGateContext(root, cwd) {
     networkForms: networkForms(root, base, authority),
     // Spec rolhek-leerpunten/AC-6: only for the message text; the verdict comes from the anchor (`networkForms`).
     localNetworkForms: localNetworkForms(process.env['CLAUDE_PROJECT_DIR']),
-    onderhoud: maintenanceActive(config, isTrusted, root),
+    maintenance: maintenanceActive(config, isTrusted, root),
     read: (/** @type {string} */ rel) => {
       try {
         return readFileSync(path.join(root, rel), 'utf8');
@@ -179,7 +179,7 @@ export function roleGateContext(root, cwd) {
         .split('\0')
         .filter((file) => file !== ''),
     branch: gitBranch(root),
-    followed: (/** @type {readonly string[]} */ paden) => followedFiles({ root, cwd }, paden),
+    followed: (/** @type {readonly string[]} */ paths) => followedFiles({ root, cwd }, paths),
     worktrees: () => worktreeRoots(root),
     authority,
     runnerTrusted: () => (trusted ??= trustedRunner(root, base)),
@@ -198,29 +198,29 @@ export function roleGateContext(root, cwd) {
 /**
  * A migration is committed when it is in the tip of the anchor or of origin/main (lesson #927), like `opMain`: HEAD
  * does not count, because an agent can move HEAD (`checkout --orphan`, `reset --soft`). When both are unreadable,
- * 'zonder-origin' ("git fetch origin") for a migration on disk or in HEAD, so that it fails closed; a new migration
+ * 'without-origin' ("git fetch origin") for a migration on disk or in HEAD, so that it fails closed; a new migration
  * that is nowhere yet stays writable.
  * @param {string} root
  * @param {string | null} base
- * @returns {(rel: string) => boolean | 'zonder-origin'}
+ * @returns {(rel: string) => boolean | 'without-origin'}
  */
 export function migrationCommitted(root, base) {
   const opTip = opMain(root, base);
   return (rel) => {
     const result = opTip(rel);
-    if (result !== 'zonder-origin') return result;
+    if (result !== 'without-origin') return result;
     const somewhere = existsSync(path.join(root, rel)) || safe(() => git(root, ['cat-file', '-e', `HEAD:${rel}`]) === '');
-    return somewhere ? 'zonder-origin' : false;
+    return somewhere ? 'without-origin' : false;
   };
 }
 
 /**
  * Lesson #887: is the path in the tip of the anchor or of origin/main? HEAD does not count, because an agent can move
- * HEAD (`checkout --orphan`, `reset --soft`). When neither is readable, 'zonder-origin': the caller counts that as
+ * HEAD (`checkout --orphan`, `reset --soft`). When neither is readable, 'without-origin': the caller counts that as
  * existing (fails closed).
  * @param {string} root
  * @param {string | null} base
- * @returns {(rel: string) => boolean | 'zonder-origin'}
+ * @returns {(rel: string) => boolean | 'without-origin'}
  */
 export function opMain(root, base) {
   /** @type {string[] | undefined} */
@@ -238,7 +238,7 @@ export function opMain(root, base) {
         return [];
       }
     });
-    return tips.length === 0 ? 'zonder-origin' : tips.some((tip) => exists(tip, rel));
+    return tips.length === 0 ? 'without-origin' : tips.some((tip) => exists(tip, rel));
   };
 }
 
@@ -248,17 +248,17 @@ const PLAIN_FILE = new Set(['100644', '100755']);
  * Spec rolhek-lezen/AC-11: the passed paths (as typed, resolved against `cwd`) that git tracks as a regular file. A path
  * only counts when it and its `realpath` are inside the root and both are exactly in the index with mode 100644 or
  * 100755: so a link to the outside, a directory that is a link on disk, a tracked link to an untracked file and a
- * directory as pathspec stay closed. One call `git --literal-pathspecs ls-files -s -z -- <paden>` (`--`: a path never
+ * directory as pathspec stay closed. One call `git --literal-pathspecs ls-files -s -z -- <paths>` (`--`: a path never
  * becomes an option; no pathspec magic; `-z`: no quoting of special names). When git fails, no path counts (closed).
- * @param {{ root: string, cwd: string }} spot @param {readonly string[]} paden
+ * @param {{ root: string, cwd: string }} spot @param {readonly string[]} paths
  * @returns {Set<string>}
  */
-function followedFiles({ root, cwd }, paden) {
+function followedFiles({ root, cwd }, paths) {
   const inside = (/** @type {string} */ base, /** @type {string} */ target) => {
     const rel = path.relative(base, target);
     return rel === '' || rel.startsWith('..') || path.isAbsolute(rel) ? null : rel.split(path.sep).join('/');
   };
-  const candidates = paden.flatMap((filePath) => {
+  const candidates = paths.flatMap((filePath) => {
     try {
       const absolute = path.resolve(cwd, filePath);
       const typed = inside(root, absolute);
@@ -276,14 +276,14 @@ function followedFiles({ root, cwd }, paden) {
 
 /**
  * The mode per path from the index; empty when git fails.
- * @param {string} root @param {readonly string[]} paden repo-relative
+ * @param {string} root @param {readonly string[]} paths repo-relative
  * @returns {Map<string, string>}
  */
-function indexModi(root, paden) {
+function indexModi(root, paths) {
   /** @type {Map<string, string>} */
   const modi = new Map();
   try {
-    const out = git(root, ['--literal-pathspecs', 'ls-files', '-s', '-z', '--', ...paden]);
+    const out = git(root, ['--literal-pathspecs', 'ls-files', '-s', '-z', '--', ...paths]);
     for (const line of out.split('\0')) {
       const tab = line.indexOf('\t');
       if (tab !== -1) modi.set(line.slice(tab + 1), line.split(' ')[0] ?? '');

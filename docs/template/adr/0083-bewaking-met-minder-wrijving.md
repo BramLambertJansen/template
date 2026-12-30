@@ -2,14 +2,14 @@
 
 Status: accepted
 
-Revised: 2026-11-06 (#608): punt 2, gewijzigd door [0084](0084-sandbox-afscherming-geen-effect.md): een nacontrole telt een plaatshouder van de sandbox niet, en `pr:verify` slaat een bevestigd afgeschermd pad over.
+Revised: 2026-11-06 (#608): point 2, changed by [0084](0084-sandbox-afscherming-geen-effect.md): an after-check does not count a placeholder of the sandbox, and `pr:verify` skips a confirmed shielded path.
 
-Revised: 2026-11-09 (#634): punt 3, gewijzigd door [0086](0086-aangehaalde-heredoc-is-geen-substitutie.md): de tekst van een aangehaalde heredoc is geen substitutie voor het vangnet.
+Revised: 2026-11-09 (#634): point 3, changed by [0086](0086-aangehaalde-heredoc-is-geen-substitutie.md): the text of a quoted heredoc is not a substitution for the safety net.
 
-Revised: 2026-11-12 (#705): punt 2: de effecttoets is weg (ADR 0091 punt 1)
+Revised: 2026-11-12 (#705): point 2: the effect check is gone (ADR 0091 point 1)
 
-Revised: 2026-11-14 (#714): ingekort tot wat nog geldt na ADR 0091; de puntnummers zijn ongewijzigd, de oude tekst staat in git
-Revised: 2026-11-19: verwijzingen naar verwijderde documenten wijzen naar de opvolger of zijn weg (spec vervallen-documenten-weg)
+Revised: 2026-11-14 (#714): shortened to what still applies after ADR 0091; the point numbers are unchanged, the old text is in git
+Revised: 2026-11-19: references to removed documents point to the successor or are gone (spec vervallen-documenten-weg)
 Revised: 2026-12-07: translated to English (ADR 0116, phase 4); no change in decision
 
 Changes [0082](0082-zelfladend-sandbox-en-leeslijst.md) points 2 and 4.

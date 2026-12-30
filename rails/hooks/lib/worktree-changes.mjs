@@ -3,7 +3,7 @@
 import { lstatSync } from 'node:fs';
 import path from 'node:path';
 import { gitText } from './authority-context.mjs';
-import { dutchGates } from './path-table.mjs';
+import { gatesFrom } from './path-table.mjs';
 import { isNullDevice, SANDBOX_EMPTY } from './sandbox-placeholders.mjs';
 
 /** @param {string} path @param {readonly string[]} ignore */
@@ -27,15 +27,15 @@ export function unknownWorktreeFiles(statusPorcelain, ignore) {
 }
 
 /**
- * `werkmapNegeer` from .claude/gates.json on the trusted base (never from the worktree); an invalid shape gives [].
+ * `worktreeIgnore` from .claude/gates.json on the trusted base (never from the worktree); an invalid shape gives [].
  * @param {string} root @param {string} base
  * @returns {string[]}
  */
-export function werkmapNegeer(root, base) {
+export function worktreeIgnore(root, base) {
   try {
     /** @type {unknown} */
-    const gates = dutchGates(JSON.parse(gitText(root, ['show', `${base}:.claude/gates.json`]) ?? ''));
-    const list = typeof gates === 'object' && gates !== null && 'werkmapNegeer' in gates ? gates.werkmapNegeer : null;
+    const gates = gatesFrom(JSON.parse(gitText(root, ['show', `${base}:.claude/gates.json`]) ?? ''));
+    const list = typeof gates === 'object' && gates !== null && 'worktreeIgnore' in gates ? gates.worktreeIgnore : null;
     return Array.isArray(list) && list.every((path) => typeof path === 'string') ? list.map(String) : [];
   } catch {
     return [];
@@ -66,5 +66,5 @@ export function worktreeChanges({ root, base }) {
   const status = gitText(root, ['status', '--porcelain', '--untracked-files=all', '--', '.', ':!node_modules']);
   if (status === null) return null;
   const lines = status.split('\n').filter((line) => line !== '' && !isPlaceholderLine(root, line));
-  return unknownWorktreeFiles(lines.join('\n'), werkmapNegeer(root, base));
+  return unknownWorktreeFiles(lines.join('\n'), worktreeIgnore(root, base));
 }

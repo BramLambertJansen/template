@@ -103,7 +103,7 @@ export async function script(root, name, args = []) {
   for (const step of steps) {
     if (step.startsWith('pnpm ')) await script(root, step.slice('pnpm '.length), args);
     else if ((await startWithEnv(root, ['sh', '-c', `${step} "$@"`, 'sh', ...args], env)) !== 0)
-      throw new Error(`${name}: "${step}" faalde`);
+      throw new Error(`${name}: "${step}" failed`);
   }
 }
 

@@ -16,7 +16,7 @@ import { sessionFiles } from './metrics-files.mjs';
 /** @typedef {{ line: number, entry: Entry }} Numbered */
 
 /** Keys that are never a candidate: no key at all, and a path outside the repo. */
-const NO_CANDIDATE_KEYS = new Set(['', 'buiten-repo']);
+const NO_CANDIDATE_KEYS = new Set(['', 'outside-repo']);
 /** Reading cannot redo a refused action. */
 const READ_TOOLS = new Set(['Read', 'Grep', 'Glob']);
 /** How many `PreToolUse` lines of the same role after a refusal can be its retry. */
@@ -167,7 +167,7 @@ export function frictionText(result, branch) {
 
 const HELP = `Usage: node scripts/kit/friction.mjs [--branch <name>] [--help]
 
-Role-gate refusals of one branch (default: the current branch), read from the local metrics directory (METING_DIR or
+Role-gate refusals of one branch (default: the current branch), read from the local metrics directory (METRICS_DIR or
 <git common dir>/agent-meting). The numbers are for the \`## Retro\` heading of a PR.
 - per rule and role: one count per refusal reason, so one refused call with two reasons counts twice.
 - candidates: a retry that went through right after a refusal (same role and key). Only a candidate: a Bash key is a

@@ -5,7 +5,7 @@ import { APP_PAYMENTS } from '../rails/app-path-table-kit.ts';
 import { fresh } from '../rails/path-table-kit.ts';
 import { ROOT, run, newDir, write } from './app-path-table-fixture.ts';
 
-// app-padtabel/AC-10: `node scripts/kit/facts.mjs path <pad>` reads `.claude/gates.json` and the app file from the
+// app-padtabel/AC-10: `node scripts/kit/facts.mjs path <path>` reads `.claude/gates.json` and the app file from the
 // worktree and names a source from the app file as `<glob> (app)`. The CLI runs in a fixture directory (cwd), the script is
 // the repo's.
 const FACTS = path.join(ROOT, 'scripts/kit/facts.mjs');
@@ -20,7 +20,7 @@ function factsPath(path: string, setup: { app?: string | object }) {
   write(dir, { '.claude/gates.json': JSON.stringify(fresh()) });
   if (setup.app !== undefined)
     write(dir, { '.claude/gates.app.json': typeof setup.app === 'string' ? setup.app : JSON.stringify(setup.app) });
-  return run(dir, [process.execPath, FACTS, 'pad', path]);
+  return run(dir, [process.execPath, FACTS, 'path', path]);
 }
 
 describe('app-padtabel/AC-10 facts.mjs path with the app file', () => {
@@ -33,7 +33,7 @@ describe('app-padtabel/AC-10 facts.mjs path with the app file', () => {
     );
   });
 
-  test('app-padtabel/AC-10: without an app file payments/x.ts is vrij and eigenaar from the default (as now)', () => {
+  test('app-padtabel/AC-10: without an app file payments/x.ts is free and owner from the default (as now)', () => {
     const out = factsPath('payments/x.ts', {});
 
     expect(out.status).toBe(0);
@@ -51,7 +51,7 @@ describe('app-padtabel/AC-10 facts.mjs path with the app file', () => {
   });
 
   test('app-padtabel/AC-10: an app row that tightens one column names the app as the source of that column and the template of the other', () => {
-    const out = factsPath('src/core/api/x.ts', { app: { paden: { 'src/core/api/**': { besluit: 'besluit-pr' } } } });
+    const out = factsPath('src/core/api/x.ts', { app: { paths: { 'src/core/api/**': { decision: 'decision-pr' } } } });
 
     expect(out.status).toBe(0);
     expect(out.stdout).toBe(
@@ -59,8 +59,8 @@ describe('app-padtabel/AC-10 facts.mjs path with the app file', () => {
     );
   });
 
-  test('app-padtabel/AC-10: an app row with agent counts as eigenaar and names the app glob as the source', () => {
-    const out = factsPath('payments/x.ts', { app: { paden: { 'payments/**': { besluit: 'agent' } } } });
+  test('app-padtabel/AC-10: an app row with agent counts as owner and names the app glob as the source', () => {
+    const out = factsPath('payments/x.ts', { app: { paths: { 'payments/**': { decision: 'agent' } } } });
 
     expect(out.status).toBe(0);
     expect(out.stdout).toContain('decision owner');
@@ -74,7 +74,7 @@ describe('app-padtabel/AC-10 facts.mjs path with the app file', () => {
     expect(out.stdout).toBe('');
   });
 
-  test('app-padtabel/AC-10: an app file without paden gives exit 1, no level', () => {
+  test('app-padtabel/AC-10: an app file without paths gives exit 1, no level', () => {
     const out = factsPath('payments/x.ts', { app: '{}' });
 
     expect(out.status).toBe(1);

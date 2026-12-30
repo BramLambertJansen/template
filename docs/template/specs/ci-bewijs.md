@@ -82,13 +82,13 @@ No UI. Changes:
 1. **`rails/hooks/lib/workflow.mjs`:** `reviewerStop(payload, deps)`. `subagentStop` passes `deps` on.
    - Runner paths: every file from `deps.changed()` that starts with `db/` or `test/security/` asks for `pnpm test:db`. Every
      file that starts with `e2e/` asks for `pnpm ui:check`. Order in messages: `pnpm test:db`, then `pnpm ui:check`.
-   - Without `## Bevindingen` the existing block stays. With the heading and without a requested check: `{}`, as now.
+   - Without `## Findings` the existing block stays. With the heading and without a requested check: `{}`, as now.
    - With the heading and a requested check the report passes if one of two forms is in it:
      - **Runner evidence:** per requested check a line that matches
-       `^\s*(?:[-*]\s+)?Runnerbewijs: (pnpm (?:test:db|ui:check)) groen op ([0-9a-f]{7,40})\b` (flag `m`). The sha
+       `^\s*(?:[-*]\s+)?Runner evidence: (pnpm (?:test:db|ui:check)) green on ([0-9a-f]{7,40})\b` (flag `m`). The sha
        starts the output of `git rev-parse HEAD` (via `deps.run`). If `git rev-parse` fails, no evidence line
        counts at all.
-     - **Reservation:** the text `goedgekeurd onder voorbehoud van runnerchecks`, and every requested check is literally
+     - **Reservation:** the text `approved subject to runner checks`, and every requested check is literally
        inside a code block (between two lines that start with three backticks) in the report: the terminal block for
        the owner.
    - A report with a valid line `Verdict: blocked <sha>` or `Verdict: spec only` approves nothing and skips this check
@@ -152,17 +152,17 @@ New behavior fails on `main` on an `expect`, not at load time. You load a new ex
 and read it with `Reflect.get`, as in `test/hooks/metrics.test.ts`; the test starts with
 `expect(typeof <export>).toBe('function')`.
 
-- **ci-bewijs/AC-1** — Given a reviewer report with `## Bevindingen` and `Geen blokkerende bevindingen`, and a
+- **ci-bewijs/AC-1** — Given a reviewer report with `## Findings` and `No blocking findings`, and a
   diff with `db/migrations/x.sql` (example), when `subagentStop` runs, then it blocks with the reason from "Reuse and UX"
-  point 1 and `Gevraagd: pnpm test:db`. With `e2e/a.spec.ts` (example) added the reason ends in `Gevraagd: pnpm test:db, pnpm ui:check`.
-  With only `test/security/resources.ts` it is `Gevraagd: pnpm test:db`. Not with a valid `Verdict: blocked <sha>` or
+  point 1 and `Asked: pnpm test:db`. With `e2e/a.spec.ts` (example) added the reason ends in `Asked: pnpm test:db, pnpm ui:check`.
+  With only `test/security/resources.ts` it is `Asked: pnpm test:db`. Not with a valid `Verdict: blocked <sha>` or
   `Verdict: spec only` (reviewer-verdict/AC-4). Test: `test/hooks/workflow-runner-evidence.test.ts`
 - **ci-bewijs/AC-2** — Given the same diff with `db/` and HEAD `abcdef1234…`, when the report contains
-  `Runnerbewijs: pnpm test:db groen op abcdef1`, then `{}`. With a different sha, a sha of 6 characters, or a
+  `Runner evidence: pnpm test:db green on abcdef1`, then `{}`. With a different sha, a sha of 6 characters, or a
   failing `git rev-parse`, it blocks. With `db/` and `e2e/` and only an evidence line for `pnpm test:db` it blocks
-  as well. The evidence line as a bullet (`- Runnerbewijs: …`) counts; in the middle of a sentence it does not. Test: `test/hooks/workflow-runner-evidence.test.ts`
-- **ci-bewijs/AC-3** — Given a diff with `db/` and `e2e/`, when the report contains `goedgekeurd onder voorbehoud van
-  runnerchecks` and a code block with `pnpm test:db` and `pnpm ui:check`, then `{}`. If `pnpm ui:check` is missing from
+  as well. The evidence line as a bullet (`- Runner evidence: …`) counts; in the middle of a sentence it does not. Test: `test/hooks/workflow-runner-evidence.test.ts`
+- **ci-bewijs/AC-3** — Given a diff with `db/` and `e2e/`, when the report contains `approved subject to
+  runner checks` and a code block with `pnpm test:db` and `pnpm ui:check`, then `{}`. If `pnpm ui:check` is missing from
   the code block (even if it is outside it), it blocks. Given only `src/a.ts` (example), then `{}` with only the heading,
   without `git rev-parse HEAD` via `deps.run`. Test:
   `test/hooks/workflow-runner-evidence.test.ts`

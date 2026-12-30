@@ -6,7 +6,7 @@ import { describe, expect, test } from 'vitest';
 import { decide, loadConfig } from '../../rails/hooks/lib/role-gate.mjs';
 import { key } from '../../rails/hooks/lib/metrics.mjs';
 import { unsafeCast } from '../../src/core/shared/unsafe-cast.ts';
-import { envWith } from '../support/env-pairs.ts';
+import { envWith } from '../support/env.ts';
 import { BASES, FORMS, type BaseCtx, type Role } from './role-gate-attack-corpus.ts';
 import { PATH_CORPUS, type Row } from './role-gate-path-corpus.ts';
 import { realNetworkForms } from './network-forms-kit.ts';
@@ -112,7 +112,7 @@ const FILES: Record<string, string> = {
   'package.json': JSON.stringify({ name: 'x', scripts: { lint: 'eslint .' }, dependencies: { a: '1' } }, null, 2),
   'src/api/routes/a.test.ts': "test('a', () => {});\ntest('b', () => {});\n",
   'db/migrations/20261009000000_baseline.sql': 'create table a();',
-  'docs/specs/x.md': 'status: voorstel\n',
+  'docs/specs/x.md': 'status: proposed\n',
   'docs/adr/archief/0095-vervangen.md': '# old\n',
   'src/core/web/ui/button.tsx': 'export {}',
 };
@@ -168,10 +168,11 @@ const CASES: readonly TestCase[] = [
   },
   { group: 'role write right', payload: write('src/api/x.ts', 'x', 'tester') },
   { group: 'role write right, reviewer', payload: write('docs/x.md', 'x', 'reviewer') },
-  { group: 'spec status, developer', payload: edit('docs/specs/x.md', ['voorstel', 'goedgekeurd'], 'developer') },
-  { group: 'spec by developer', payload: write('docs/specs/y.md', 'status: voorstel\n', 'developer') },
+  { group: 'spec status, developer', payload: edit('docs/specs/x.md', ['proposed', 'approved'], 'developer') },
+  { group: 'spec by developer', payload: write('docs/specs/y.md', 'status: proposed\n', 'developer') },
   { group: 'archive', payload: bash('rm docs/adr/archief/0095-vervangen.md') },
   { group: 'git push to main', payload: bash('git push origin main') },
+  { group: 'retired name', payload: bash('pnpm meting') },
   { group: 'git --no-verify', payload: bash('git commit --no-verify -m x') },
   { group: 'git hooksPath', payload: bash('git config core.hooksPath /tmp') },
   { group: 'gh review', payload: bash('gh pr review 12 --approve') },
@@ -197,7 +198,7 @@ const CASES: readonly TestCase[] = [
   { group: 'subagent gh', payload: bash('gh issue reopen 5', 'developer') },
   { group: 'subagent token', payload: bash('curl -u x:y https://github.com/o/r', 'developer') },
   { group: 'two reasons in one call', payload: bash('git commit --no-verify -m x && gh pr review 12 --approve') },
-  { group: 'built status', payload: write('docs/specs/z.md', 'status: gebouwd\n') },
+  { group: 'built status', payload: write('docs/specs/z.md', 'status: built\n') },
   { group: 'stale branch start', payload: bash('git switch -c x origin/main') },
   { group: 'expanded argument, subagent', payload: bash('curl $URL', 'developer') },
   { group: 'gh glob, bare word', payload: bash('gh*') },
@@ -221,7 +222,7 @@ function decideBase(command: string, role: Role, ctx: BaseCtx): Decision {
       committed: (rel: string) => Object.hasOwn(files, rel),
       isDir: () => false,
       branch: 'feat/x',
-      ...(ctx.onderhoud ? { onderhoud: true } : {}),
+      ...(ctx.maintenance ? { maintenance: true } : {}),
       ...(ctx.networkForms === undefined ? {} : { networkForms: [...ctx.networkForms] }),
     },
   );
@@ -246,7 +247,7 @@ function pathCtx(row: Row) {
             new Set(paths.filter((path) => followed.includes(path.replace(/^\/repo\//, '')))),
         }),
     branch: row.branch ?? 'feat/x',
-    ...(row.onderhoud === true ? { onderhoud: true } : {}),
+    ...(row.maintenance === true ? { maintenance: true } : {}),
   };
 }
 
@@ -261,7 +262,7 @@ function decideRow(row: Row): Decision {
 function allDecisions(): { label: string; decision: Decision }[] {
   const out: { label: string; decision: Decision }[] = [];
   for (const base of BASES) {
-    const ctx = base.ctx ?? { onderhoud: false, files: {} };
+    const ctx = base.ctx ?? { maintenance: false, files: {} };
     for (const { role } of base.roles)
       out.push({
         label: `corpus ${role || 'main'}: ${base.command}`,
@@ -454,7 +455,7 @@ function findForbidden(source: string): string[] {
 describe('refusal-rule-id/AC-3 only the helpers change a deny list', () => {
   test.each([
     ['.deny.push', 'decision.deny.push("x");', '.deny.push'],
-    ['.deny.unshift', 'besluit.deny.unshift("x");', '.deny.unshift'],
+    ['.deny.unshift', 'decision.deny.unshift("x");', '.deny.unshift'],
     ['.deny.splice', 'd.deny.splice(0, 1);', '.deny.splice'],
     ['.deny[…] =', 'decision.deny[laatste] = `${x}`;', '.deny[…] ='],
     ['.deny =', 'decision.deny = [];', '.deny ='],
@@ -532,7 +533,7 @@ function runGate(payload: Record<string, unknown>, measurementDir: string | unde
     cwd: root,
     input: JSON.stringify({ session_id: SESSION, hook_event_name: 'PreToolUse', cwd: root, ...payload }),
     encoding: 'utf8',
-    env: envWith(process.env, { ...APP_ORIGIN, CLAUDE_PROJECT_DIR: root, METING_DIR: measurementDir }),
+    env: envWith(process.env, { ...APP_ORIGIN, CLAUDE_PROJECT_DIR: root, METRICS_DIR: measurementDir }),
   });
   return { status: result.status, stdout: result.stdout, stderr: result.stderr };
 }
@@ -566,7 +567,7 @@ describe('refusal-rule-id/AC-4 the role gate records one Refusal line per deny r
     expect(Object.keys(line).sort()).toStrictEqual(['a', 'b', 'e', 'k', 'r', 's', 't']);
     expect(line['e']).toBe('Refusal');
     expect(line['s']).toBe(SESSION);
-    expect(line['a']).toBe('hoofdsessie');
+    expect(line['a']).toBe('main-session');
     expect(line['k']).toBe(key('Bash', { command }, root));
     expect(typeof line['b']).toBe('string');
     expect(Number.isNaN(Date.parse(String(line['t'])))).toBe(false);
@@ -657,7 +658,7 @@ describe('refusal-rule-id/AC-4 the role gate records one Refusal line per deny r
   });
 
   test('refusal-rule-id/AC-4 without a storage directory nothing is written', () => {
-    // Outside a git repo and without METING_DIR there is no storage directory (`storageDir` gives null).
+    // Outside a git repo and without METRICS_DIR there is no storage directory (`storageDir` gives null).
     const cwd = tmp('refusal-norepo-');
     const result = runGate({ ...bashPayload('git push origin main'), cwd }, undefined);
     expect(result.stderr).not.toBe('');
@@ -698,7 +699,7 @@ describe('refusal-rule-id/AC-5 the recorder never changes a verdict', () => {
   ];
 
   test.each(testCases)(
-    'refusal-rule-id/AC-5 %s: a METING_DIR that is a file gives the same exit code, stdout and stderr as a writable directory',
+    'refusal-rule-id/AC-5 %s: a METRICS_DIR that is a file gives the same exit code, stdout and stderr as a writable directory',
     (_name, make) => {
       const payload = make();
       const good = runGate(payload, tmp('refusal-ok-'));
@@ -756,7 +757,7 @@ describe('refusal-rule-id/AC-6 an internal error is refused and recorded', () =>
 
 function shopWith(withRefusal: boolean): string {
   const dir = tmp('refusal-overview-');
-  const base = { t: '2026-12-19T10:00:00.000Z', s: 'sess-r', b: 'feat/x', a: 'hoofdsessie' };
+  const base = { t: '2026-12-19T10:00:00.000Z', s: 'sess-r', b: 'feat/x', a: 'main-session' };
   const records: Record<string, unknown>[] = [
     { ...base, e: 'UserPromptSubmit' },
     { ...base, e: 'PreToolUse', tool: 'Bash', id: 'tool-1', k: 'git status' },
@@ -782,7 +783,7 @@ function measurement(dir: string, ...args: string[]): string {
   const result = spawnSync('node', [path.join(root, 'scripts/kit/metrics.mjs'), ...args], {
     cwd,
     encoding: 'utf8',
-    env: envWith(process.env, { METING_DIR: dir, METING_GH: 'false' }),
+    env: envWith(process.env, { METRICS_DIR: dir, METRICS_GH: 'false' }),
   });
   expect(result.status, result.stderr).toBe(0);
   return result.stdout;
@@ -809,7 +810,7 @@ describe('refusal-rule-id/AC-7 pnpm metrics skips a Refusal line', () => {
   test('refusal-rule-id/AC-7 per branch and per session selections are equal too', () => {
     for (const args of [
       ['--branch', 'feat/x'],
-      ['--sessie', 'sess-r', '--json'],
+      ['--session', 'sess-r', '--json'],
     ]) {
       expect(measurement(shopWith(true), ...args)).toBe(measurement(shopWith(false), ...args));
     }
@@ -832,9 +833,9 @@ describe('refusal-rule-id/AC-8 the docs name the Refusal record', () => {
     expect(line).toMatch(/Refusal|rule id/);
   });
 
-  test('refusal-rule-id/AC-8 "Metingen lezen" in docs/operations/agent-walkthrough.md names Refusal', () => {
+  test('refusal-rule-id/AC-8 "Reading measurements" in docs/operations/agent-walkthrough.md names Refusal', () => {
     const text = readFileSync(path.join(root, 'docs/operations/agent-walkthrough.md'), 'utf8');
-    const start = text.indexOf('## Metingen lezen');
+    const start = text.indexOf('## Reading measurements');
     expect(start).toBeGreaterThanOrEqual(0);
     const next = text.indexOf('\n## ', start + 1);
     const section = text.slice(start, next === -1 ? undefined : next);

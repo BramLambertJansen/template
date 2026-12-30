@@ -2,7 +2,7 @@
 // so does a fixed one that is still in the baseline, until `pnpm ratchet:update` removes it. So debt only goes down.
 // Letting the baseline grow is a gate change (.kit/ is protected). ESLint has its own ratchet:
 // eslint-suppressions.json with `pnpm lint:prune`, in which no pair (file, lint rule) may rise (strict,
-// spec onderdrukkingen-ratchet). Two channels next to the baseline (ADR 0065): `messages` ("let op",
+// spec onderdrukkingen-ratchet). Two channels next to the baseline (ADR 0065): `messages` (notices,
 // stdout and the summary of the CI job, never another exit code) and `strict` (always red, never goes into the baseline, not even with --update).
 // Strict are among others the shrink check, the suppressions ratchet and `ac-toets` (a new or changed AC names
 // its test file after `Toets:`). The green line also names the strict modules. Without a comparison base
@@ -24,12 +24,9 @@ import { dependencyViolations } from './depcruise.mjs';
 import { invisibleCharViolations } from './invisible-chars.mjs';
 import { hiddenNameViolations } from './hidden-names.mjs';
 import { docRefsViolations } from './doc-refs.mjs';
-import { bilingualTableViolations } from './bilingual-table.mjs';
 import { glossaryViolations } from './glossary.mjs';
-import { oldRidsViolations, oldSkillsViolations } from './old-rids.mjs';
+import { oldRidsViolations } from './old-rids.mjs';
 import { suppressionMessagesFromGit, suppressionsFromGit } from './suppressions.mjs';
-import { parserKeywordsViolations } from './parser-keywords.mjs';
-import { renameMapViolations } from './rename-map.mjs';
 import { toSummary } from './summary.mjs';
 
 const BASELINE = '.kit/baseline.json';
@@ -62,22 +59,12 @@ export const strict = {
   'pgtap-rows': () => Promise.resolve(pgTapRowFileViolations(process.cwd())),
   // A new or changed AC names its test file (spec ac-toets).
   'ac-check': () => Promise.resolve(acChecksFromGit(process.cwd())),
-  // The rename map of the English conversion has a valid shape (spec english-conversion-tools, deel A).
-  'rename-map': () => Promise.resolve(renameMapViolations(process.cwd())),
-  // Each SHA in .git-blame-ignore-revs is full, single, commented and on main (spec english-conversion-tools, deel D).
+  // Each SHA in .git-blame-ignore-revs is full, single, commented and on main (spec english-conversion-contract, AC-23).
   'blame-ignore-revs': () => Promise.resolve(blameIgnoreViolations(process.cwd())),
-  // One translation per Dutch term, a row per rename-map token, no avoid term in an added line (spec
-  // english-conversion-tools, deel E).
+  // One translation per Dutch term, no avoid term in an added line (spec english-conversion-contract, rule 3).
   glossary: () => Promise.resolve(glossaryViolations(process.cwd())),
-  // Every Dutch parser literal of the kit and the hooks is in .kit/parser-keywords.json (spec english-conversion-tools, deel F).
-  'parser-keywords': () => Promise.resolve(parserKeywordsViolations(process.cwd())),
-  // Every pair of the shared word table has a glossary row and, for a tied kind, a `both` rename-map entry (spec
-  // english-conversion-expand, deel A).
-  'bilingual-table': () => Promise.resolve(bilingualTableViolations(process.cwd())),
-  // No added line cites an old R-id once its prefix is in state both or new-only (spec english-conversion-expand, deel K).
+  // No added line cites an R-id with a prefix from before the English names (spec english-conversion-contract, rule 3).
   'old-rids': () => Promise.resolve(oldRidsViolations(process.cwd())),
-  // No tracked file outside the history names a renamed skill by its old name (spec deliver).
-  'old-skills': () => Promise.resolve(oldSkillsViolations(process.cwd())),
   // A link fragment or quoted section name that resolved at the merge-base keeps resolving (spec
   // english-conversion-rulebook, deel A).
   'doc-refs': () => Promise.resolve(docRefsViolations(process.cwd())),

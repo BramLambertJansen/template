@@ -25,7 +25,7 @@ const POINTS: readonly (readonly [point: string, words: string])[] = [
   ['4, when it goes out', 'second occurrence'],
   ['4, the read of the app', 'search/issues?q=repo:{owner}/{repo}+is:pr+is:closed+in:body+%22signal:+<name>%22'],
   // CHANGED (english-conversion-names, rule 5 point 7): the read of the kit names both labels.
-  ['4, the read of the kit', 'search/issues?q=repo:<kit>+is:issue+label:lesson,leerpunt+<word>'],
+  ['4, the read of the kit', 'search/issues?q=repo:<kit>+is:issue+label:lesson+<word>'],
   ['5, which lesson', 'earlier: #<nr>'],
   ['6, the form create', 'pnpm issue:lesson create .pr-text/<title> .pr-text/<body> --opens-app=no'],
   ['6, the form comment', 'comment <nr> .pr-text/<body> --opens-app=no'],

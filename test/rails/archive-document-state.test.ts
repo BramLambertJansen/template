@@ -29,30 +29,28 @@ describe('compacte-kennisbasis-rails/AC-2: documentKind knows the archive', () =
 
 describe('compacte-kennisbasis-rails/AC-2: every change or removal in archief/ gives a4', () => {
   test.each([
-    ['vervallen', 'vervallen'],
-    ['vervangen door 0060', 'vervangen door 0060'],
-    ['geaccepteerd', 'geaccepteerd'],
+    ['withdrawn', 'withdrawn'],
+    ['superseded by 0060', 'superseded by 0060'],
+    ['accepted', 'accepted'],
   ])('compacte-kennisbasis-rails/AC-2 a changed text with status %s: a4', (_name, status) => {
     expect(decideTransition(ARCHIVE, adr(status), adr(status, 'Something else.')).result).toBe('a4');
   });
 
   test('compacte-kennisbasis-rails/AC-2 a removed archived ADR: a4', () => {
-    expect(decideTransition(ARCHIVE, adr('vervallen'), '').result).toBe('a4');
+    expect(decideTransition(ARCHIVE, adr('withdrawn'), '').result).toBe('a4');
   });
 
   test('compacte-kennisbasis-rails/AC-2 an archived ADR back to proposed: a4', () => {
-    expect(decideTransition(ARCHIVE, adr('vervallen'), adr('voorgesteld')).result).toBe('a4');
+    expect(decideTransition(ARCHIVE, adr('withdrawn'), adr('proposed')).result).toBe('a4');
   });
 
-  // Owner decision: every change is refused; `a4` or `geweigerd` does not matter.
+  // Owner decision: every change is refused; `a4` or `refused` does not matter.
   test('compacte-kennisbasis-rails/AC-2 only the status changed (withdrawn to superseded by 0060): not allowed', () => {
-    expect(['a4', 'geweigerd']).toContain(
-      decideTransition(ARCHIVE, adr('vervallen'), adr('vervangen door 0060')).result,
-    );
+    expect(['a4', 'refused']).toContain(decideTransition(ARCHIVE, adr('withdrawn'), adr('superseded by 0060')).result);
   });
 
-  test('compacte-kennisbasis-rails/AC-2 an unchanged archived ADR: vrij', () => {
-    expect(decideTransition(ARCHIVE, adr('vervallen'), adr('vervallen')).result).toBe('vrij');
+  test('compacte-kennisbasis-rails/AC-2 an unchanged archived ADR: free', () => {
+    expect(decideTransition(ARCHIVE, adr('withdrawn'), adr('withdrawn')).result).toBe('free');
   });
 });
 
@@ -75,9 +73,9 @@ describe('compacte-kennisbasis-rails/AC-5: documentKind recognizes docs/template
 
   test('compacte-kennisbasis-rails/AC-5 a changed approved spec under docs/template/specs/ is a decision, no refusal', () => {
     const spec = (text: string) =>
-      `---\nstatus: goedgekeurd\nnamespace: demo\n---\n\n# Demo\n\n## Hergebruik en UX\n\n${text}\n`;
+      `---\nstatus: approved\nnamespace: demo\n---\n\n# Demo\n\n## Reuse and UX\n\n${text}\n`;
     expect(decideTransition('docs/template/specs/demo.md', spec('Kit.'), spec('Another kit.'))).toStrictEqual({
-      result: 'besluit',
+      result: 'decision',
       fresh: false,
     });
   });

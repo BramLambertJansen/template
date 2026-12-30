@@ -3,7 +3,7 @@ import { docsViolations } from '../../scripts/kit/check-docs.mjs';
 import { git, makeRepo, cleanUp, write } from '../hooks/follow-up-kit';
 
 afterEach(cleanUp);
-const adr = (number: string, status = 'voorgesteld') => `# ${number} — Test\n\nStatus: ${status}\n`;
+const adr = (number: string, status = 'proposed') => `# ${number} — Test\n\nStatus: ${status}\n`;
 const fixture = () => makeRepo({ specs: [], mandate: [], roadmap: [] });
 
 test('check-docs counts active and archived numbers together', async () => {
@@ -11,7 +11,7 @@ test('check-docs counts active and archived numbers together', async () => {
   write(f.root, 'docs/adr/0060-first.md', adr('0060'));
   write(f.root, 'docs/adr/archief/0060-second.md', adr('0060'));
   git(f.root, ['add', '.']);
-  expect((await docsViolations(f.root)).some(({ key }) => key.includes('adr:0060:dubbel'))).toBe(true);
+  expect((await docsViolations(f.root)).some(({ key }) => key.includes('adr:0060:duplicate'))).toBe(true);
 });
 
 test('the historical 0039 exception covers no third ADR', async () => {
@@ -19,7 +19,7 @@ test('the historical 0039 exception covers no third ADR', async () => {
   for (const name of ['lokale-gate-hergebruik', 'stack-provider-neutraal-en-toolchain', 'extra'])
     write(f.root, `docs/adr/0039-${name}.md`, adr('0039'));
   git(f.root, ['add', '.']);
-  expect((await docsViolations(f.root)).some(({ key }) => key.startsWith('docs:adr:0039:dubbel:'))).toBe(true);
+  expect((await docsViolations(f.root)).some(({ key }) => key.startsWith('docs:adr:0039:duplicate:'))).toBe(true);
 });
 
 test.each(['1. OV-1 ⚠ open', '2) OV-1 ⚠ open', '+ OV-1 ⚠ open'])(
@@ -29,19 +29,19 @@ test.each(['1. OV-1 ⚠ open', '2) OV-1 ⚠ open', '+ OV-1 ⚠ open'])(
     write(
       f.root,
       'docs/specs/test.md',
-      `status: goedgekeurd\n\n## Hergebruik en UX\n\nKit.\n\n## Open vragen\n\n${item}\n`,
+      `status: approved\n\n## Reuse and UX\n\nKit.\n\n## Open questions\n\n${item}\n`,
     );
     git(f.root, ['add', '.']);
-    expect((await docsViolations(f.root)).some(({ key }) => key.endsWith(':open-vraag'))).toBe(true);
+    expect((await docsViolations(f.root)).some(({ key }) => key.endsWith(':open-question'))).toBe(true);
   },
 );
 
 test('source examples refer to the exact repository path', async () => {
   const f = fixture();
   write(f.root, 'test/copies/src/api/example.ts', 'export {};');
-  write(f.root, 'docs/specs/test.md', 'status: voorstel\n\n## Kopieer de vorm van\n\n`src/api/example.ts`\n');
+  write(f.root, 'docs/specs/test.md', 'status: proposed\n\n## Copy the shape of\n\n`src/api/example.ts`\n');
   git(f.root, ['add', '.']);
-  expect((await docsViolations(f.root)).some(({ key }) => key.endsWith(':vorm'))).toBe(true);
+  expect((await docsViolations(f.root)).some(({ key }) => key.endsWith(':form'))).toBe(true);
 });
 
 // CHANGED (templateregime AC-11, ADR 0089 point 1): the test on the historical 0039 pair is gone; the pair was in the
@@ -56,7 +56,7 @@ test.each([
   const f = fixture();
   write(f.root, file, adr('0060'));
   git(f.root, ['add', '.']);
-  expect((await docsViolations(f.root)).map(({ key }) => key)).toContain(`docs:${file}:adr-naam`);
+  expect((await docsViolations(f.root)).map(({ key }) => key)).toContain(`docs:${file}:adr-name`);
 });
 
 test.each(['docs/adr/README.md', 'docs/adr/_template.md', 'docs/adr/archief/README.md', 'docs/adr/0060-goed.md'])(
@@ -65,6 +65,6 @@ test.each(['docs/adr/README.md', 'docs/adr/_template.md', 'docs/adr/archief/READ
     const f = fixture();
     write(f.root, file, adr('0060'));
     git(f.root, ['add', '.']);
-    expect((await docsViolations(f.root)).filter(({ key }) => key.endsWith(':adr-naam'))).toStrictEqual([]);
+    expect((await docsViolations(f.root)).filter(({ key }) => key.endsWith(':adr-name'))).toStrictEqual([]);
   },
 );

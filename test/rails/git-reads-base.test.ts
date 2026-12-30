@@ -7,7 +7,7 @@ import { docsShrink } from '../../scripts/kit/check-docs.mjs';
 
 // Lesson #1171: a strict check that compares with the base read a failed git call as "no change". Each case is a real
 // repo in which one object of the base is deleted, so exactly the read under test fails. HEAD is one commit after
-// origin/main, so the comparison base itself stays readable (no `docs:normen:geen-basis`).
+// origin/main, so the comparison base itself stays readable (no `docs:norms:no-base`).
 const FRAGMENTS = 'docs/template-changelog.d';
 const CHANGELOG = 'docs/template-changelog.md';
 const RULEBOOK = 'docs/framework.md';
@@ -62,7 +62,7 @@ function lose(root: string, spec: string): void {
 
 async function found(root: string, prefix: string) {
   const all = await docsShrink(root);
-  expect(all.map(({ key }) => key)).not.toContain('docs:normen:geen-basis');
+  expect(all.map(({ key }) => key)).not.toContain('docs:norms:no-base');
   return all.filter(({ key }) => key.startsWith(prefix));
 }
 
@@ -79,38 +79,38 @@ describe('a failed git read of the base is a violation, not "no change"', () => 
     const root = repo({ [`${FRAGMENTS}/x.md`]: 'old\n' }, { [`${FRAGMENTS}/x.md`]: 'overwritten\n' });
     lose(root, FRAGMENTS);
 
-    await unreadable(root, 'docs:fragment-behoud:unreadable-base', 'git diff ');
+    await unreadable(root, 'docs:fragment-retention:unreadable-base', 'git diff ');
   });
 
   test('changelog retention: git show fails on a lost blob of the base', async () => {
     const root = repo({ [CHANGELOG]: RELEASED }, { [CHANGELOG]: RELEASED.replace('first', 'changed') });
     lose(root, CHANGELOG);
 
-    await unreadable(root, 'docs:changelog-behoud:unreadable-base', 'git show ');
+    await unreadable(root, 'docs:changelog-retention:unreadable-base', 'git show ');
   });
 
   test('changelog retention: git ls-tree fails on a lost tree of the base', async () => {
     const root = repo({ [CHANGELOG]: RELEASED }, { [CHANGELOG]: RELEASED.replace('first', 'changed') });
     lose(root, 'docs');
 
-    await unreadable(root, 'docs:changelog-behoud:unreadable-base', 'git ls-tree ');
+    await unreadable(root, 'docs:changelog-retention:unreadable-base', 'git ls-tree ');
   });
 
   test('shrink check: git show fails on a lost rulebook of the base', async () => {
     const root = repo({ [RULEBOOK]: '# Rules\n' }, { [RULEBOOK]: '# Fewer rules\n' });
     lose(root, RULEBOOK);
-    const violations = await found(root, 'docs:normen:unreadable-base');
+    const violations = await found(root, 'docs:norms:unreadable-base');
 
-    expect(violations.map(({ key }) => key)).toStrictEqual(['docs:normen:unreadable-base']);
+    expect(violations.map(({ key }) => key)).toStrictEqual(['docs:norms:unreadable-base']);
     expect(violations[0]?.message).toContain('git show ');
   });
 
   test('shrink check: git ls-tree fails on a lost tree of the base', async () => {
     const root = repo({ 'docs/dod.md': 'done\n' }, { 'docs/dod.md': 'less\n' });
     lose(root, 'docs');
-    const violations = await found(root, 'docs:normen:unreadable-base');
+    const violations = await found(root, 'docs:norms:unreadable-base');
 
-    expect(violations.map(({ key }) => key)).toStrictEqual(['docs:normen:unreadable-base']);
+    expect(violations.map(({ key }) => key)).toStrictEqual(['docs:norms:unreadable-base']);
     expect(violations[0]?.message).toContain('git ls-tree ');
   });
 
@@ -119,9 +119,9 @@ describe('a failed git read of the base is a violation, not "no change"', () => 
     const root = repo({ 'docs/dod.md': 'done\n'.repeat(500) }, { 'docs/dod.md': 'less\n' });
     lose(root, 'docs/dod.md');
 
-    const violations = await found(root, 'docs:normen:unreadable-base');
+    const violations = await found(root, 'docs:norms:unreadable-base');
 
-    expect(violations.map(({ key }) => key)).toStrictEqual(['docs:normen:unreadable-base']);
+    expect(violations.map(({ key }) => key)).toStrictEqual(['docs:norms:unreadable-base']);
     expect(violations[0]?.message).toMatch(/git ls-tree .*no size for docs\/dod\.md/);
   });
 
@@ -129,9 +129,9 @@ describe('a failed git read of the base is a violation, not "no change"', () => 
     const list = 'docs/normen-vervallen.md';
     const root = repo({ [list]: '# Dropped\n' }, { [list]: '# Dropped norms\n' });
     lose(root, list);
-    const violations = await found(root, 'docs:normen:unreadable-base');
+    const violations = await found(root, 'docs:norms:unreadable-base');
 
-    expect(violations.map(({ key }) => key)).toStrictEqual(['docs:normen:unreadable-base']);
+    expect(violations.map(({ key }) => key)).toStrictEqual(['docs:norms:unreadable-base']);
     expect(violations[0]?.message).toMatch(/git show \S+:docs\/normen-vervallen\.md failed/);
   });
 
@@ -139,16 +139,16 @@ describe('a failed git read of the base is a violation, not "no change"', () => 
   test('shrink check: git ls-tree -r -l fails on a lost tree of the rules', async () => {
     const root = repo({ '.claude/rules/api.md': 'rules\n' }, { '.claude/rules/api.md': 'less\n' });
     lose(root, '.claude/rules');
-    const violations = await found(root, 'docs:normen:unreadable-base');
+    const violations = await found(root, 'docs:norms:unreadable-base');
 
-    expect(violations.map(({ key }) => key)).toStrictEqual(['docs:normen:unreadable-base']);
+    expect(violations.map(({ key }) => key)).toStrictEqual(['docs:norms:unreadable-base']);
     expect(violations[0]?.message).toContain('git ls-tree -r -l ');
   });
 
   // Without the rename map a renamed spec counts as deleted, and a deleted spec lets go of its built ACs.
   test('AC coverage: git diff -M fails, so a renamed spec would lose its AC unseen', async () => {
     const ac = '- **xn/AC-1** — Given something, then something.\n';
-    const spec = `---\nstatus: goedgekeurd\nnamespace: xn\n---\n\n# X\n\n## Acceptatiecriteria\n\n${ac}`;
+    const spec = `---\nstatus: approved\nnamespace: xn\n---\n\n# X\n\n## Acceptance criteria\n\n${ac}`;
     const root = repo(
       { 'docs/template/specs/x.md': spec, 'test/x.test.ts': "test('xn/AC-1: works', () => {});\n", 'data.txt': 'd\n' },
       {
@@ -161,7 +161,7 @@ describe('a failed git read of the base is a violation, not "no change"', () => 
     expect((await found(root, 'docs:ac:')).map(({ key }) => key)).toStrictEqual(['docs:ac:y:AC-1']);
     lose(root, 'data.txt');
 
-    await unreadable(root, 'docs:ac:basis-onleesbaar', 'git diff ');
+    await unreadable(root, 'docs:ac:base-unreadable', 'git diff ');
   });
 });
 
@@ -169,7 +169,7 @@ describe('a file that is not on the base is no read failure', () => {
   test('changelog and rulebook added after the base: nothing', async () => {
     const root = repo({ 'docs/other.md': 'a\n' }, { [CHANGELOG]: RELEASED, [RULEBOOK]: '# Rules\n' });
 
-    expect(await found(root, 'docs:changelog-behoud:')).toStrictEqual([]);
-    expect(await found(root, 'docs:normen:unreadable-base')).toStrictEqual([]);
+    expect(await found(root, 'docs:changelog-retention:')).toStrictEqual([]);
+    expect(await found(root, 'docs:norms:unreadable-base')).toStrictEqual([]);
   });
 });

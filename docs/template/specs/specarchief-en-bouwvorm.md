@@ -40,10 +40,10 @@ n/a — no external service; reading GitHub as now.
 
 ## Copy the shape of
 
-- `scripts/kit/check-document-status.mjs`: `verhuisBron` and `verifyVerhuizingen` (the ADR archive).
-- `rails/hooks/lib/role-gate.mjs`: `archiveViaBash`; `rails/hooks/lib/effect.mjs`: `verhuizingen`.
+- `scripts/kit/check-document-status.mjs` (withdrawn): `verhuisBron` and `verifyVerhuizingen` (the ADR archive).
+- `rails/hooks/lib/role-gate.mjs`: `archiveViaBash`; `rails/hooks/lib/effect.mjs` (withdrawn): `verhuizingen`.
 - `scripts/kit/check-docs.mjs`: `linkTargets`.
-- `rails/hooks/lib/built-evidence.mjs`: `mergedRefusal`.
+- `rails/hooks/lib/built-evidence.mjs` (withdrawn): `mergedRefusal`.
 
 ## Reuse and UX
 
@@ -56,7 +56,7 @@ n/a — no external service; reading GitHub as now.
     `<spec>: <ns>/AC-n verdwijnt; een AC houdt zijn id (ADR 0080)`;
     `<spec>: een spec met eigenaarstatus verlaat docs/specs/ alleen via vervallen naar het archief (ADR 0080)`;
     the messages about `gebouwd # #<n>` with a marked AC or an unmerged PR are withdrawn by ADR 0104.
-  - check-docs: `<spec>: status line with gevalideerd: <sha>; write status: built # #<PR> (ADR 0080)`;
+  - check-docs: the message about a status line with a SHA is withdrawn (AC-11);
     `<spec>: de naam staat ook in docs/specs/archief/; een naam komt niet terug (ADR 0080)`.
   - check-roadmap and `docs:status`: their messages about the build evidence are withdrawn by ADR 0095.
 
@@ -65,16 +65,14 @@ n/a — no external service; reading GitHub as now.
 1. **Archive** like the ADR archive: immutable (`a4`); entry only via a byte-equal rename of a spec withdrawn on main
    (AC-1 to AC-3). Links: from the archive as if in `docs/specs/`; a target `docs/specs/<naam>.md` from
    `docs/adr/**` and `docs/specs/**` also resolves to the archive; elsewhere the literal path.
-2. **Living spec** (AC-7, AC-8). `decideTransition`: same owner status, different digest is `besluit`; an old line
-   `status: gebouwd` reads as `goedgekeurd` (ADR 0104). A new AC only gets a new id, without a mark; until its
+2. **Living spec** (AC-7, AC-8). `decideTransition`: same owner status, different digest is `decision`. A new AC only gets a new id, without a mark; until its
    test exists, the spec is `deels` (ADR 0104). The digest counts without markings: only removing them is no change of
    content. In `check-document-status`
    (against the state on main): an id `<ns>/AC-n` (`ns` = namespace, otherwise the name) disappears in no transition. A
    move goes only to `docs/specs/archief/` (`docs/template/specs/` out of `verhuisBron`); any other rename is red.
 3. *(withdrawn by ADR 0095 and 0104: `docs:status` no longer exists; `gebouwd` follows from the AC coverage)*
 4. **Guard.** *(withdrawn by ADR 0095, except:)* with an equal digest, changing only the comment after the status is
-   `vrij` (AC-12); check-docs refuses a new `; gevalideerd: <sha>` (AC-11) and the role gate a new `status: gebouwd`
-   (ADR 0104).
+   `free`; check-docs and the role gate refuse a `status: built` (ADR 0104, english-conversion-contract/AC-3).
 5. **Conversion.** The build PR removes `; gevalideerd: <sha>` from every status line in `docs/specs/` (17 at 781fcd6).
 
 ## Acceptance criteria
@@ -105,11 +103,11 @@ n/a — no external service; reading GitHub as now.
 - **specarchief-en-bouwvorm/AC-10** — Withdrawn by ADR 0095 (the route after the merge and the status PR no longer exist). Was: Core scenario: spec approved on main, PR N with code merged (squash and merge),
   checks green on the head. `docs:status` writes `status: gebouwd # #N`; the guard on the status PR (other or no `PR_NUMBER`)
   is green. Red: a check red; no build path; spec in the merge commit different; another file; PR N not merged.
-- **specarchief-en-bouwvorm/AC-11** — check-docs refuses `gebouwd # #N; gevalideerd: <sha>` in a status line with the message
-  from Reuse and UX; `gebouwd # #N` without a SHA gives no message (the part about the guard is withdrawn by ADR 0095). Test: `test/rails/spec-archive-check-docs.test.ts`
-- **specarchief-en-bouwvorm/AC-12** — An old line `status: gebouwd` (reads as `goedgekeurd`, ADR 0104): only the
+- **specarchief-en-bouwvorm/AC-11** — Withdrawn by ADR 0116 — `built` is a word outside the list, so check-docs refuses every such line, with or without a SHA (english-conversion-contract/AC-4). Was: check-docs refuses `gebouwd # #N; gevalideerd: <sha>` in a status line with the message
+  from Reuse and UX; `gebouwd # #N` without a SHA gives no message (the part about the guard is withdrawn by ADR 0095).
+- **specarchief-en-bouwvorm/AC-12** — Withdrawn by ADR 0116 — a status line `built` no longer reads as `approved` (english-conversion-contract, D10). Was: An old line `status: gebouwd` (reads as `goedgekeurd`, ADR 0104): only the
   comment after the status different (`; gevalideerd: <sha>` gone, another PR number) with equal content: `vrij`; new
-  content: `besluit`. Test: `test/rails/spec-archive-document-state.test.ts`
+  content: `besluit`.
 - **specarchief-en-bouwvorm/AC-13** — No spec in `docs/specs/` or `docs/template/specs/` has `gevalideerd:` in the
   status line (the part about `changeStatus` is withdrawn by ADR 0095). Test: `test/rails/spec-archive-document-state.test.ts`
 
@@ -118,7 +116,7 @@ n/a — no external service; reading GitHub as now.
 | Situation | Behaviour | Error code |
 |---|---|---|
 | New AC on main, build PR not yet merged | spec is `deels n/m`; only that AC without coverage (ADR 0104) | n/a |
-| App with its own SHA lines | check-docs red; conversion may happen without evidence (How it works 4) | n/a |
+| App with its own `built` lines | check-docs red; the line becomes `approved` (How it works 4) | n/a |
 | `docs/template/specs/` | stays recognized (ADR 0063 point 4), no archive | n/a |
 
 ## Also affects

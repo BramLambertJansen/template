@@ -18,21 +18,21 @@ function dirWith(...names: string[]): string {
 }
 
 describe('retro/AC-7 which metrics files count', () => {
-  test('retro/AC-7 session files in code-unit order, without onbekend.jsonl and other extensions', () => {
-    expect(sessionFiles(dirWith('s1.jsonl', 'S9.jsonl', 'onbekend.jsonl', 'notes.txt'))).toEqual([
+  test('retro/AC-7 session files in code-unit order, without unknown.jsonl and other extensions', () => {
+    expect(sessionFiles(dirWith('s1.jsonl', 'S9.jsonl', 'unknown.jsonl', 'notes.txt'))).toEqual([
       'S9.jsonl',
       's1.jsonl',
     ]);
   });
 
-  test('retro/AC-7 measured: an empty directory or a session file; not: missing or only onbekend.jsonl', () => {
+  test('retro/AC-7 measured: an empty directory or a session file; not: missing or only unknown.jsonl', () => {
     expect(isMeasured(dirWith())).toBe(true);
-    expect(isMeasured(dirWith('s1.jsonl', 'onbekend.jsonl'))).toBe(true);
-    expect(isMeasured(dirWith('onbekend.jsonl'))).toBe(false);
+    expect(isMeasured(dirWith('s1.jsonl', 'unknown.jsonl'))).toBe(true);
+    expect(isMeasured(dirWith('unknown.jsonl'))).toBe(false);
     expect(isMeasured(path.join(dirWith(), 'missing'))).toBe(false);
     expect(isMeasured(null)).toBe(false);
     expect(sessionFiles(null)).toEqual([]);
-    // METING_DIR on a file is no directory; any other read error is thrown, never read as zero.
+    // METRICS_DIR on a file is no directory; any other read error is thrown, never read as zero.
     expect(sessionFiles(path.join(dirWith('s1.jsonl'), 's1.jsonl'))).toEqual([]);
     expect(() => sessionFiles('\0')).toThrow();
   });

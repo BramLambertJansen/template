@@ -55,7 +55,7 @@ Before you file a proposal, and again before the work on it starts, check three 
 - **Not rejected:** a closed lesson with `not_planned` is a no of the owner, unless its last comment says it was outdated. Only new evidence reopens it, and you say that it was rejected before.
 
 ```sh
-gh api "search/issues?q=repo:{owner}/{repo}+<term>+is:issue+is:closed+label:lesson,leerpunt&per_page=50" --jq '[.items[] | {number, title, state_reason, user: .user.login}]'
+gh api "search/issues?q=repo:{owner}/{repo}+<term>+is:issue+is:closed+label:lesson&per_page=50" --jq '[.items[] | {number, title, state_reason, user: .user.login}]'
 ```
 
 Each proposal that is left becomes a lesson, one per problem: "Create a lesson" on `docs/operations/recipes.md`, or a comment on the open one about the same problem. `Proposed place` follows the form you chose; for an agent file take `AGENTS.md` and name the file. The text names the find run: `retros up to <YYYY-MM-DD>`. A weakness that opens a running app or its data goes to the owner directly, never in an issue or PR.

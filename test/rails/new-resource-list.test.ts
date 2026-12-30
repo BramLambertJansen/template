@@ -39,7 +39,7 @@ afterAll(() => {
   for (const map of temporaryDirs) rmSync(map, { recursive: true, force: true });
 });
 
-const approved = '---\nstatus: goedgekeurd\nnamespace: kit-probe-notities\n---\n\n# kit-probe-notities\n';
+const approved = '---\nstatus: approved\nnamespace: kit-probe-notities\n---\n\n# kit-probe-notities\n';
 
 let output: Record<string, string> = {};
 
@@ -218,7 +218,7 @@ describe('generated spec (phase 1, lijstpagina/AC-8)', () => {
     spec = p.files.find(({ filePath }) => filePath === 'docs/specs/kit-probe-notities.md')?.content ?? '';
   });
 
-  // CHANGED (lijstpagina/AC-8, english-conversion-strings/AC-32): the spec skeleton is English since part Y (K2, K5);
+  // CHANGED (lijstpagina/AC-8): the spec skeleton is English since part Y (K2, K5);
   // "zoeken" and "sorteren|sortering" become "search" and "sort|sorting". AC text holds: the AC asks for search and
   // sorting in the generated list, which the skeleton still names.
   test('asks about search and sorting', () => {
@@ -282,7 +282,7 @@ describe('status line of the generated page (lijstpagina/AC-8)', () => {
 });
 
 // Shape instead of text (B4): look at the generated files as a syntax tree.
-function boom(filePath: string): ts.SourceFile {
+function makeTree(filePath: string): ts.SourceFile {
   return ts.createSourceFile(filePath, content(filePath), ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
 }
 
@@ -302,7 +302,7 @@ function properties(literal: ts.ObjectLiteralExpression): string[] {
 
 describe('shape of the generated page and queries (lijstpagina/AC-8)', () => {
   test('uniqueById comes from core and is called on the merged page items', () => {
-    const source = boom('src/web/features/kit-probe-notities/kit-probe-notities-page.tsx');
+    const source = makeTree('src/web/features/kit-probe-notities/kit-probe-notities-page.tsx');
     const imported = find(source, ts.isImportDeclaration).some(
       (i) => i.moduleSpecifier.getText().includes('#core/web/lib/list-search.ts') && i.getText().includes('uniqueById'),
     );
@@ -314,7 +314,7 @@ describe('shape of the generated page and queries (lijstpagina/AC-8)', () => {
   });
 
   test('useInfiniteQuery: queryKey, placeholderData, initialPageParam and getNextPageParam', () => {
-    const source = boom('src/web/features/kit-probe-notities/queries.ts');
+    const source = makeTree('src/web/features/kit-probe-notities/queries.ts');
     const call = find(source, ts.isCallExpression).find((c) => c.expression.getText() === 'useInfiniteQuery');
     const options = call?.arguments[0];
 
@@ -326,7 +326,7 @@ describe('shape of the generated page and queries (lijstpagina/AC-8)', () => {
   });
 
   test('the key factory list() takes a search as parameter and puts it in the key', () => {
-    const source = boom('src/web/features/kit-probe-notities/queries.ts');
+    const source = makeTree('src/web/features/kit-probe-notities/queries.ts');
     const keys = find(source, ts.isVariableDeclaration).find((d) => d.name.getText() === 'kitProbeNotitiesKeys');
     const literal =
       keys?.initializer !== undefined ? find(keys.initializer, ts.isObjectLiteralExpression)[0] : undefined;
@@ -340,7 +340,7 @@ describe('shape of the generated page and queries (lijstpagina/AC-8)', () => {
   });
 
   test('the GET call spreads the search and sends the cursor only as page parameter', () => {
-    const source = boom('src/web/features/kit-probe-notities/queries.ts');
+    const source = makeTree('src/web/features/kit-probe-notities/queries.ts');
     const call = find(source, ts.isCallExpression).find((c) =>
       c.getText().startsWith("api.call('GET /kit-probe-notities'"),
     );
@@ -366,7 +366,7 @@ describe('route and spec point to the list query helpers (lijstpagina/AC-23)', (
     expect(content('src/api/routes/kit-probe-notities.ts')).not.toContain('escape `%`, `_` en `\\` in `q`');
   });
 
-  // CHANGED (lijstpagina/AC-23, english-conversion-strings/AC-32): the spec skeleton is English since part Y (K2, K5);
+  // CHANGED (lijstpagina/AC-23, AC text holds): the spec skeleton is English since part Y (K2, K5);
   // the pinned sentence is the translated form of the same span. The AC quotes the Dutch sentence, so its text follows.
   test('the generated spec keeps the sentence "In `q`, `%`, `_` and `\\` are escaped" and names containsPattern with it, and decodeListCursor with the cursor', async () => {
     const root = temporary('new-resource-lijst-ac23-');
