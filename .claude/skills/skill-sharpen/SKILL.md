@@ -85,7 +85,7 @@ One proposal is one request: load `intake` first. Then read the run or PR where 
 
 Change the sentence that failed before you add one, and take out what the change makes needless. No longer than before unless you can say why.
 
-Before you shorten a text, list every rule in it. Afterwards the PR says per rule where it stands now, or that it is gone and why. A rule that guards the work itself (step 3) or a safety rule goes only by a decision of the owner, which the PR names.
+Before you shorten a text, list every rule in it. Give the reviewer that list with the diff. Afterwards the PR says per rule where it stands now, or that it is gone and why. A rule that guards the work itself (step 3) or a safety rule goes only by a decision of the owner, which the PR names.
 
 ## 6. Try it
 

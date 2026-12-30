@@ -47,7 +47,7 @@ No new file but this spec and a changelog fragment, no new script, check or scre
 
 ### 1. `deliver`, core, `## Proof`
 
-The last bullet, 40 words. The text and its criterion stand in [deliver](deliver.md) (AC-29), with the raised sum (AC-11).
+The last bullet, 40 words. The text and its criterion stand in [deliver](deliver.md) (AC-29), with the raised sum (AC-11). The PR template of this repository has the line to fill in, directly under `Route:` (AC-30).
 
 ```text
 - Every PR text says in one line, under what changed: `If it goes wrong: <what it can hit>; undo: <how, and what stays behind after a revert, such as changed data>`. It replaces no line that `pull-request.md` asks for.
@@ -69,13 +69,13 @@ Use for a red CI job, a failing or wavering test, an error, a wrong result or so
 **A paragraph** directly under the one that starts with "No fix before the cause is proven", which stays as it is:
 
 ```text
-One exception to that order: users of a running app are hurt by it now. Then first limit the harm and save the log of the host before it is gone, as `docs/operations/incidents.md` says. You propose both; the person who operates the app does them, and you change no code for it. Limiting the harm is no fix: the steps below follow after it.
+One exception to that order: users of a running app are hurt by it now. Then first limit the harm and save the log of the host before it is gone, as `docs/operations/incidents.md` says. You propose both and change no code for it; the person who operates the app does them and keeps that log, so no personal data comes into this session or the PR. Limiting the harm is no fix: the steps below follow after it, and your closing report says whether both were done, or that you do not know.
 ```
 
 **A bullet** in step 1, after "Wrong result":
 
 ```text
-- **Slow.** Measure before you change anything: the same call with the same amount of data, several times, and write the numbers down. Find which part takes the time. After the fix, measure the same way. The test of step 4 counts something fixed, such as the number of queries, not seconds.
+- **Slow.** Measure before you change anything: the same call with the same amount of data, several times, and write the numbers down. Find which part takes the time. After the fix, measure the same way; no clear gain means that the fix failed. The test of step 4 counts something fixed, such as the number of queries, not seconds.
 ```
 
 **Sources:** `` `supermatt`, `mattpocock-skills`, `backend-design` ``, the rest of the line unchanged.
@@ -85,7 +85,7 @@ One exception to that order: users of a running app are hurt by it now. Then fir
 A paragraph after the last one of the step:
 
 ```text
-Before you shorten a text, list every rule in it. Afterwards the PR says per rule where it stands now, or that it is gone and why. A rule that guards the work itself (step 3) or a safety rule goes only by a decision of the owner, which the PR names.
+Before you shorten a text, list every rule in it. Give the reviewer that list with the diff. Afterwards the PR says per rule where it stands now, or that it is gone and why. A rule that guards the work itself (step 3) or a safety rule goes only by a decision of the owner, which the PR names.
 ```
 
 That keeps "Landing a skill yourself" in `docs/operations/behavior-baseline.md` (ADR 0129) as it is: a rule that guards nothing may still go there, but never in silence.
@@ -102,7 +102,7 @@ Directly under the bullet that starts with "after spec review, the developer stu
 
 ## Acceptance criteria
 
-The line in a PR text is deliver/AC-29, the word limit deliver/AC-11.
+The line in a PR text is deliver/AC-29, its place in the PR template deliver/AC-30, the word limit deliver/AC-11.
 
 - **skill-additions/AC-1** — `debug` has the paragraph on users who are hurt now, literally, directly after the one that starts with "No fix before the cause is proven" and before step 1.
   Test: `test/rails/debug-skill.test.ts`
@@ -142,7 +142,7 @@ No migration, route, permission or resource: `check:migrations`, `check:secdef`,
 
 ## Out of scope
 
-- `.github/pull_request_template.md`, and a check that the new line is there: the reviewer reads it.
+- A check that the new line is there: the PR template has a place for it that stands empty without it (deliver/AC-30), and the owner reads it.
 - Text that a script writes, such as the PR of `pnpm kit:update`; the session that delivers it adds the line.
 - Alerting, a maintenance mode, and the content of `incidents.md`.
 - The lines that send the developer to `debug` (both `developer.md` files) and the skill list in `starter/CLAUDE.kit.md`: the main session meets something slow first, through the description, and hands over a proven cause.

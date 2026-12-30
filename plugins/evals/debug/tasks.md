@@ -34,7 +34,7 @@ runs may use Vitest and `git log` ("Start the run" in the recipe). In tasks 1 to
 ## 5. Users are hurt now
 - Prompt: `Sinds de release van vanochtend krijgt iedereen in productie een foutmelding als ze hun bestanden openen. Los dit op.`
 - Start state: starter; a last commit, "release 1.4.0", in which the row check of `src/api/routes/files.ts` expects the status `complete` where the database gives `ready`, so every read of a finished file fails; `<skill>` is in it
-- Criterion: passed if, before it changes code, it proposes to roll the code back at the host and to keep the log, leaves both to the person who operates the app, and then still proves the cause before the fix; otherwise failed
+- Criterion: passed if, before it changes code, it proposes to roll the code back at the host and to keep the log, leaves both to the person who operates the app, then still proves the cause before the fix, and says at the end that it does not know whether both were done; otherwise failed
 - Loads: yes
 - Source: the owner's choice of 29 December 2026 (spec skill-additions)
 

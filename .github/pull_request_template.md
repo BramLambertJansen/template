@@ -21,6 +21,7 @@ with Factory-growth: and gives the reason.
 Fill in the Route line below: the route that was followed (framework §8). `pnpm pr:merge` refuses ultra and a missing line. -->
 
 Route: <lite|full|ultra>: <reason>
+If it goes wrong: <what it can hit>; undo: <how, and what stays behind after a revert, such as changed data>
 
 ## Tested
 

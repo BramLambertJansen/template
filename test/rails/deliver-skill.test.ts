@@ -185,7 +185,11 @@ describe('deliver: the core', () => {
       .split(/^### /m)
       .find((part) => part.startsWith('1. `deliver`'));
     const bound = /^```text\n([\s\S]*?)\n```$/m.exec(spec ?? '')?.[1] ?? '';
-    const bullets = prose(section(read(CORE), '## Proof')).filter((line) => line.startsWith('- '));
+    // The end of the whole section: a sentence after the bullet could take it back.
+    const last = section(read(CORE), '## Proof')
+      .trim()
+      .split(/^(?=- )/m)
+      .at(-1);
 
     // Held here as well: a change of the spec alone cannot drop a part of the line.
     for (const words of [
@@ -195,7 +199,19 @@ describe('deliver: the core', () => {
     ]) {
       expect(bound).toContain(words);
     }
-    expect(bullets.at(-1)).toBe(bound);
+    expect(last).toBe(bound);
+  });
+
+  test('deliver/AC-30: the PR template has the line "If it goes wrong: …; undo: …" once, under "What and why" and directly after the route', () => {
+    const template = read('.github/pull_request_template.md');
+    const lines = section(template, '## What and why').split('\n');
+    const route = lines.findIndex((line) => line.startsWith('Route: <'));
+
+    expect(route).toBeGreaterThanOrEqual(0);
+    expect(lines[route + 1]).toBe(
+      'If it goes wrong: <what it can hit>; undo: <how, and what stays behind after a revert, such as changed data>',
+    );
+    expect(template.match(/^If it goes wrong:/gm)).toHaveLength(1);
   });
 
   test('deliver/AC-7: "Drawing" asks one drawing for a change in several parts and none for a one-line fix', () => {

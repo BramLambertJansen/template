@@ -139,6 +139,7 @@ describe('skill-sharpen skill', () => {
 
     // Held here as well: a change of the spec alone cannot let a rule go in silence.
     expect(bound).toContain('list every rule in it');
+    expect(bound).toContain('Give the reviewer that list with the diff.');
     expect(bound).toContain('the PR says per rule where it stands now, or that it is gone and why.');
     expect(last).toBe(bound);
     expect(last).toMatch(/^Before you shorten a text, list every rule in it\./);
