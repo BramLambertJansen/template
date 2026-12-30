@@ -20,6 +20,8 @@
 # The security lists of the app.
 /test/security/app/                    @OWNER
 /db/tests/app/                         @OWNER
+# How the app looks, and so every new own component.
+/docs/design/style-book.md             @OWNER
 # The folders of the kit.
 /.kit/                                 @OWNER
 /src/core/                             @OWNER

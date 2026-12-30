@@ -127,6 +127,10 @@ describe('the cells of a row', () => {
     expect(judge([BAR], book(row('StockBar'), bad))).toStrictEqual([noCells(8)]);
   });
 
+  test('style-book/AC-5: a wrong row that is the only one of its component gives only the message on the cells', () => {
+    expect(judge([BAR], book(`| StockBar | ${WHY} |`))).toStrictEqual([noCells(7)]);
+  });
+
   test('style-book/AC-5: an escaped bar inside a cell splits nothing', () => {
     expect(judge([BAR], book(row('StockBar', 'Shelf \\| levels matter')))).toStrictEqual([]);
   });

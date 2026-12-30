@@ -59,7 +59,7 @@ The one source is a JSDoc tag directly above the component, in its own file:
 **Framework component:** exported by `src/web/ui/kit.ts`, wherever it is declared. Each needs a line, parts such as `CardHeader` too: 84 today, none has one. `pnpm check:catalog` refuses a missing or wrong one, in the template and in
 an app (an app never edits those files, so it cannot turn red there by its own work). An internal component of `src/core/web/ui`, one that `kit.ts` does not export, needs no line and is not in the search: no screen can import it.
 
-**Own component:** declared in `src/web/ui`, exported from its file, and not exported by `kit.ts`. A component of core is never `own`, also not when `index.ts` exports it again. Without a good line `check:catalog` stays green and names it; the search finds it by name and says that the line is missing. Piece 2 brings the refusal.
+**Own component:** declared in `src/web/ui`, exported from its file, and not exported by `kit.ts`. A component of core is never `own`, also not when `index.ts` exports it again. Without a good line `check:catalog` refuses it, as a framework one ([style-book](style-book.md)); the search finds it by name and says that the line is missing.
 
 A part with a dot, such as `Table.Row`, uses the line of its parent, in the check and in the search. The search shows a part as a hit of its own only when a word of the question is in the part's own name (`Row`); otherwise only the
 parent, so that the parts of one component never fill the answer.
@@ -69,10 +69,9 @@ Messages of `check:catalog`, verbatim:
 ```text
 <Name>: no @purpose line above it (<file>)
 <Name>: the @purpose line needs one line of at most 160 characters with three words that are not in the name (<file>)
-note: <n> own components without a good @purpose line: <Name> (<file>), … <n> more
 ```
 
-The first two are errors for a framework component. For an own component both cases go in the note, on stdout, exit 0. It names at most ten; `… <n> more` is only there above that.
+Both are errors, for a framework component and for an own one.
 
 ### The search
 
@@ -156,7 +155,7 @@ starter do not grow. Because the loading is work of the runtime, the repo file a
 **One source.** `starter/.claude/rules/web.md` is an overlay in `scripts/kit/starter-overlays.mjs`, derived from `.claude/rules/web.md`, which `check-docs` holds equal to the rulebook. Of each rule line the derivation drops the R-id and the source in
 brackets at the end; an app has no rulebook. The parts "How" and "Built" stay behind: `docs/golden-path.md` of the starter covers them. A rule line whose id is in neither list below, or a line between the head and "How" that is no rule line in the usual form, stops the derivation, so a new screen rule cannot be forgotten.
 
-- Taken: R-UI-01 to R-UI-07, R-WEB-01 to R-WEB-05, R-WEB-07, R-CODE-07.
+- Taken: R-UI-01 to R-UI-07, R-UI-09, R-WEB-01 to R-WEB-05, R-WEB-07, R-CODE-07.
 - Left out: R-EXC-03 (its exceptions are in core; the guard is in R-WEB-01) and R-WEB-08 (the catalogue page is the kit's).
 
 | Rule | In the template | In the app |
@@ -199,7 +198,7 @@ The two screen skills, `.claude/review/` and the repo file reach an app through 
 
 **What stays.** `AGENTS.md`, the template agents architect, developer and tester, and the line at the start of a session (`rails/hooks/lib/workflow.mjs`) keep `components` as a section of the facts. That is enough: its first line names the search, and the skills they follow for a screen or a spec send to the search itself. The agents of the starter do not name it.
 
-**For the next pieces.** Piece 2 turns the note on own components into a refusal and keeps why a component exists in the style book; what it is for stays here. Piece 4 calls the same command. Neither moves a line.
+**For the next pieces.** Piece 2 ([style-book](style-book.md)) refuses an own component without a line and keeps why a component exists in the style book; what it is for stays here. Piece 4 calls the same command. Neither moves a line.
 
 ## Acceptance criteria
 
@@ -218,7 +217,7 @@ The two screen skills, `.claude/review/` and the repo file reach an app through 
 - **component-search/AC-11** — Given an own component without a line, then its name finds it and the hit says `no @purpose line`. Test: `test/scripts/component-search.test.ts`
 - **component-search/AC-12** — Given the scripts without `node_modules`, then the search says `✗ typescript is missing: run scripts/bootstrap.sh`, exit 1, without a stack trace; an unknown option beside `--components` gives the usage line, exit 2. Test: `test/scripts/component-search.test.ts`
 - **component-search/AC-13** — Given an internal component of `src/core/web/ui` and a part with a dot whose parent has a good line, both without a line of their own, then `check:catalog` is green. Given a component that `kit.ts` exports, declared in `src/core/web/ui` or in `src/web/ui`, without a line, then `check:catalog` ends with exit 1 and the first message; with an empty line, one of 161 characters, one over two lines, one with ` @mention` in it, or one that only repeats the name: the second message. Test: `test/rails/catalog-purpose.test.ts`
-- **component-search/AC-14** — Given an own component with any fault of AC-13, then `check:catalog` ends with exit 0 and the note names it with its file; with twelve of them it names ten and ends in `… 2 more`. Test: `test/rails/catalog-purpose.test.ts`
+- **component-search/AC-14** — Given an own component with any fault of AC-13, then `check:catalog` ends with exit 1 and the same message as for a framework component; twelve of them are all named. Test: `test/rails/catalog-purpose.test.ts`
 - **component-search/AC-15** — Given this repo, then the framework components of the search are exactly the names that a plain reading of `src/web/ui/kit.ts` gives (value exports in PascalCase, read without `catalog-source.ts`), an alias counted with its component. Test: `test/scripts/component-search-repo.test.ts`
 - **component-search/AC-16** — Given this repo and 25 questions in a fixture, each with the component it must find, written by the tester before the first `@purpose` line exists and at least 12 without a word of the component's name, then each finds its component among the first five of `framework`. A miss is repaired in the line, never in the fixture. Test: `test/scripts/component-search-repo.test.ts`
 - **component-search/AC-17** — Given an assembled starter with one own component added, used in one screen, one used nowhere and one that lives in a screen, when its own `scripts/kit/code-map.mjs --components` is asked for a purpose that the first shares with a framework component, then both are found, own first, each with its line and where it is used, a search for the second says `used nowhere` with exit 0, and the name of the third finds it under `in a screen`. Test: `test/scripts/component-search-starter.test.ts`
@@ -249,7 +248,7 @@ The two screen skills, `.claude/review/` and the repo file reach an app through 
 
 **What can go wrong.** A wrong or vague line sends the agent to the wrong component: AC-16 and the reviewer guard it. Agents may still not search: the retros of apps and piece 15 show it. The search builds the TypeScript program of the app (about 3 seconds here, 247 files), slower than the plain code map.
 
-**Undo.** Revert the PR; the next release then removes the rules file and the module from an app. The lines in an app's own components are comments and can stay.
+**Undo.** Revert the PR, after that of [style-book](style-book.md), which builds on the module; the next release then removes the rules file and the module from an app. The lines in an app's own components are comments and can stay.
 
 ## Also affects
 

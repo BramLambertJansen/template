@@ -67,7 +67,7 @@ You can also give tasks from a phone or browser, through a cloud session of Clau
 | `pnpm gate:fast` | Formatting, lint, types, architecture rules and unit tests |
 | `pnpm gate:slow` | Database and integration tests, screen tests and schema snapshot |
 | `pnpm ratchet` | Architecture and documentation checks against the existing baseline |
-| `pnpm check:catalog` | Reachable UI examples and finite string variants |
+| `pnpm check:catalog` | Reachable UI examples, finite string variants, `@purpose` lines and style book rows |
 | `pnpm check:shells` | Contract test per shell and a shell under every layout route |
 | `pnpm check:storage-adapters` | Contract test suite on every storage adapter (`defineFileStorage`) |
 | `pnpm build` | TypeScript and the production build of the web app |

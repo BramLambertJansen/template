@@ -10,7 +10,6 @@ export const MAX_FRAMEWORK = 8;
 export const MAX_IN_SCREEN = 4;
 export const MAX_USERS = 2;
 export const MAX_PURPOSE_CHARS = 160;
-export const MAX_NOTE_NAMES = 10;
 const MIN_PURPOSE_WORDS = 3;
 
 const OWN_FOLDER = 'src/web/ui/';
@@ -53,15 +52,23 @@ function purposeOf(declaration) {
 }
 
 /**
+ * The rule of the `@purpose` line, also of a reason in the style book: at least three words that are not in the name.
+ * @param {string} text @param {string} name @param {(text: string) => string[]} keysOf
+ */
+export function saysEnough(text, name, keysOf) {
+  const inName = new Set(keysOf(name));
+  return new Set(keysOf(text).filter((key) => !inName.has(key))).size >= MIN_PURPOSE_WORDS;
+}
+
+/**
  * @param {string} name @param {string | null} purpose @param {(text: string) => string[]} keysOf
  * @returns {'missing' | 'wrong' | null}
  */
 function purposeFault(name, purpose, keysOf) {
   if (purpose === null) return 'missing';
-  const inName = new Set(keysOf(name));
-  const words = new Set(keysOf(purpose.replaceAll('Also:', ' ')).filter((key) => !inName.has(key)));
   const oneLine = !purpose.includes('\n') && !/(^|\s)@/.test(purpose);
-  const good = oneLine && purpose.length <= MAX_PURPOSE_CHARS && words.size >= MIN_PURPOSE_WORDS;
+  const good =
+    oneLine && purpose.length <= MAX_PURPOSE_CHARS && saysEnough(purpose.replaceAll('Also:', ' '), name, keysOf);
   return good ? null : 'wrong';
 }
 
@@ -198,34 +205,32 @@ function countUsers(source, entries, test) {
 // The check
 
 /**
- * What check:catalog says about the lines: a framework component without a good one is an error, an own one a note. A
- * part such as `Table.Row` has the line of its parent.
+ * What check:catalog says about the lines: a shared component without a good one is an error. A part such as `Table.Row`
+ * has the line of its parent. `own`: the app's own components, under the name that screens import (spec style-book).
  * @param {UiSource} source @param {(text: string) => string[]} keysOf
- * @returns {{ errors: string[], note: string | null }}
+ * @returns {{ errors: string[], own: { name: string, file: string }[] }}
  */
 export function purposeReport(source, keysOf) {
   const parents = new Map();
   for (const entry of sharedEntries(source)) {
     if (!parents.has(entry.component.top)) parents.set(entry.component.top, entry);
   }
-  const faults = [...parents.values()].flatMap((/** @type {Entry} */ { component, group, purpose }) => {
-    const name = component.name.split('.')[0] ?? component.name;
+  const entries = /** @type {Entry[]} */ ([...parents.values()]);
+  const upToDot = (/** @type {string} */ full) => full.split('.')[0] ?? full;
+  const errors = entries.flatMap(({ component, purpose }) => {
+    const name = upToDot(component.name);
     const fault = purposeFault(name, purpose, keysOf);
-    return fault === null ? [] : [{ name, file: component.source, group, fault }];
+    if (fault === null) return [];
+    return fault === 'missing'
+      ? [`${name}: no @purpose line above it (${component.source})`]
+      : [
+          `${name}: the @purpose line needs one line of at most ${String(MAX_PURPOSE_CHARS)} characters with three words that are not in the name (${component.source})`,
+        ];
   });
-  const errors = faults
-    .filter(({ group }) => group === 'framework')
-    .map(({ name, file, fault }) =>
-      fault === 'missing'
-        ? `${name}: no @purpose line above it (${file})`
-        : `${name}: the @purpose line needs one line of at most ${String(MAX_PURPOSE_CHARS)} characters with three words that are not in the name (${file})`,
-    );
-  const own = faults.filter(({ group }) => group === 'own').map(({ name, file }) => `${name} (${file})`);
-  if (own.length === 0) return { errors, note: null };
-  const named = own.slice(0, MAX_NOTE_NAMES);
-  if (own.length > named.length) named.push(`… ${String(own.length - named.length)} more`);
-  const note = `note: ${String(own.length)} own components without a good @purpose line: ${named.join(', ')}`;
-  return { errors, note };
+  const own = entries
+    .filter(({ group }) => group === 'own')
+    .map(({ component, names }) => ({ name: upToDot(names[0] ?? component.name), file: component.source }));
+  return { errors, own };
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
