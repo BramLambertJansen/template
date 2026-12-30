@@ -52,6 +52,8 @@ test('no broad Git, gh or upstream permission for the daily HEAD push', () => {
   expect(allow.filter((rule) => /^Bash\(git push .*(?: -u|--set-upstream)/.test(rule))).toEqual([]);
 });
 
+// CHANGED (spec read-design-link, R-TEST-02): the rule on the whole server `claude-artifacts` in the recorded deny list
+// is replaced by one line per kind of tool that does more than read a design.
 test('deny and ask stay unchanged next to the targeted new allows', () => {
   expect(permissions['deny']).toEqual(boundaries['deny']);
   expect(permissions['ask']).toEqual(boundaries['ask']);
@@ -212,4 +214,106 @@ const PNPM_SETTINGS = [
 test('supplychain and refusal of a deviating install stay intact', () => {
   const lines = readFileSync('pnpm-workspace.yaml', 'utf8').split('\n');
   expect(lines.filter((line) => !/^\s*(?:#|$)/.test(line))).toEqual(PNPM_SETTINGS);
+});
+
+// read-design-link: the tools of the server on 30 December 2026, written out here and not derived from the settings.
+const ARTIFACTS = 'mcp__claude-artifacts__';
+const deny = strings(permissions['deny']);
+
+// A rule covers a tool when the whole tool name fits it, with `*` for any text, or when it is the bare server name.
+function covers(rule: string, tool: string): boolean {
+  const pattern = rule.replace(/[.+?^${}()|[\]\\]/g, '\\$&').replaceAll('*', '.*');
+  return tool.startsWith(`${rule}__`) || new RegExp(`^${pattern}$`).test(tool);
+}
+
+test('read-design-link/AC-1 and AC-2: a rule covers a whole tool name or a whole server, nothing partial', () => {
+  expect(covers('mcp__claude-artifacts', `${ARTIFACTS}read_file`)).toBe(true);
+  expect(covers('mcp__*', `${ARTIFACTS}read_file`)).toBe(true);
+  expect(covers('mcp__claude-*', `${ARTIFACTS}read_file`)).toBe(true);
+  expect(covers(`${ARTIFACTS}db_*`, `${ARTIFACTS}db_get`)).toBe(true);
+  expect(covers(`${ARTIFACTS}watch`, `${ARTIFACTS}watch`)).toBe(true);
+  expect(covers('mcp__claude', `${ARTIFACTS}read_file`)).toBe(false);
+  expect(covers(`${ARTIFACTS}watch`, `${ARTIFACTS}watch_all`)).toBe(false);
+  expect(covers(`${ARTIFACTS}pin_*`, `${ARTIFACTS}unpin_artifact`)).toBe(false);
+  expect(covers('artifacts__db_*', `${ARTIFACTS}db_get`)).toBe(false);
+});
+
+// The last two names are made up: a later tool of a refused kind.
+test.each([
+  'copy_asset',
+  'copy_file',
+  'create_folder',
+  'create_from_type',
+  'db_get',
+  'db_list',
+  'db_profiles',
+  'db_query',
+  'db_rules_get',
+  'db_str_replace',
+  'db_usage',
+  'db_whoami',
+  'db_write',
+  'db_write_files',
+  'declare_capabilities',
+  'delete_artifact',
+  'delete_asset',
+  'edit_version',
+  'move_to_folder',
+  'pin_artifact',
+  'publish_files',
+  'publish_version',
+  'reply_comment',
+  'reply_shared_comment',
+  'resolve_comment',
+  'unpin_artifact',
+  'unwatch',
+  'upload_asset',
+  'watch',
+  'delete_comment',
+  'publish_page',
+])('read-design-link/AC-1: a deny rule covers the artifact tool %s', (name) => {
+  expect(deny.filter((rule) => covers(rule, `${ARTIFACTS}${name}`))).not.toStrictEqual([]);
+});
+
+test.each([
+  'describe_capabilities',
+  'describe_type',
+  'emulator_type_files',
+  'get_artifact',
+  'guide',
+  'list_artifacts',
+  'list_assets',
+  'list_files',
+  'list_folders',
+  'list_types',
+  'read_all_comments',
+  'read_artifact',
+  'read_asset',
+  'read_comments',
+  'read_declaration',
+  'read_file',
+  'read_shared_artifact',
+])('read-design-link/AC-2: no deny rule covers the reading artifact tool %s', (name) => {
+  expect(deny.filter((rule) => covers(rule, `${ARTIFACTS}${name}`))).toStrictEqual([]);
+});
+
+// AC-3, both directions: a rule that names something of either server, or a broader rule that covers one of its tools.
+function opensArtifactsOrDocs(rule: string): boolean {
+  const named = /^mcp__(claude-artifacts|Claude_Docs)/.test(rule);
+  return named || [`${ARTIFACTS}read_artifact`, 'mcp__Claude_Docs__read'].some((tool) => covers(rule, tool));
+}
+
+test.each([`${ARTIFACTS}read_file`, 'mcp__Claude_Docs__create', `${ARTIFACTS}list_*`, 'mcp__*', 'mcp__claude-*'])(
+  'read-design-link/AC-3: an allow rule like %s would be caught',
+  (rule) => {
+    expect(opensArtifactsOrDocs(rule)).toBe(true);
+  },
+);
+
+test('read-design-link/AC-3: a rule of another server is not caught', () => {
+  expect(opensArtifactsOrDocs('mcp__context7__query-docs')).toBe(false);
+});
+
+test('read-design-link/AC-3: no allow rule covers a tool of the artifact or docs server', () => {
+  expect(allow.filter(opensArtifactsOrDocs)).toStrictEqual([]);
 });

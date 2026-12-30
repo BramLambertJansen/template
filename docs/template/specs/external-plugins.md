@@ -73,7 +73,7 @@ n/a — the app calls no external service; the plugins are tools of the session.
     range, a failing command), and says to scan from the root of the worktree.
   - The admission check of version 0.13.1 (24 December 2026): publisher Anthropic; a Bash guard that exits at once for calls that are not its own
     agents; a tip after a push (off, see below); usage counts through Claude Code's telemetry (off with `DISABLE_TELEMETRY`); no text at session start.
-- **Rule on MCP** (OV-1). Only the pin lapses; read-only stays. Verbatim, in brackets behind "version pinned" in R-SEC-09, behind "only from `mcpLezen`" in R-ROLE-12
+- **Rule on MCP** (OV-1). Only the pin lapses; read-only stays. Verbatim (later widened by read-design-link), in brackets behind "version pinned" in R-SEC-09, behind "only from `mcpLezen`" in R-ROLE-12
   (`docs/framework.md`) and behind "version pinned" in `AGENTS.md`:
 
   ```text
