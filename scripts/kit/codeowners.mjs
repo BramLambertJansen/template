@@ -1,18 +1,19 @@
 // CODEOWNERS from the path table (ADR 0089 point 2, spec templateregime AC-3): `.github/CODEOWNERS` is generated from
-// `paden` in `.claude/gates.json`, extended with the optional app file `.claude/gates.app.json` (spec app-padtabel,
+// `paths` in `.claude/gates.json`, extended with the optional app file `.claude/gates.app.json` (spec app-padtabel,
 // `combined`). GitHub lets the last matching pattern win, the path table the strictest row; so first
-// `* @<eigenaar>`, then every glob with decision `agent` without an owner, then every glob with another decision with the
+// `* @<owner>`, then every glob with decision `agent` without an owner, then every glob with another decision with the
 // owner. That way a path has no owner exactly when the path table gives the decision `agent`. The decision per row comes
-// from `rowLevel` (rails/hooks/lib/path-table.mjs): a row with only `schrijven` counts as `eigenaar`, an unreadable one as
-// the strictest. check-docs requires the file to equal `codeownersText` for the first handle of `goedkeurders`.
+// from `rowLevel` (rails/hooks/lib/path-table.mjs): a row with only `write` counts as `owner`, an unreadable one as
+// the strictest. check-docs requires the file to equal `codeownersText` for the first handle of `approvers`.
 // Usage: node scripts/kit/codeowners.mjs [--write]   (without option: the text on stdout; --write: to .github/CODEOWNERS)
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
+import { fieldOf } from './field.mjs';
+import { knownFlags } from './flags.mjs';
 import {
   APP_FILE,
-  OLD_FORM_WITHOUT_PATHS,
   appGlobs as globsFromApp,
-  dutchGates,
+  gatesFrom,
   pathsOf,
   rowLevel,
   combined,
@@ -54,27 +55,25 @@ function pattern(glob, file) {
   const reason = deviatingForm(glob);
   if (reason !== null)
     throw new Error(
-      `${file}: paden.${glob}: ${reason}: GitHub reads it differently from the path table; choose another glob`,
+      `${file}: paths.${glob}: ${reason}: GitHub reads it differently from the path table; choose another glob`,
     );
   if (glob.startsWith('**/')) return glob;
   return glob.endsWith('/**') ? `/${glob.slice(0, -2)}` : `/${glob}`;
 }
 
 /**
- * The first handle of `goedkeurders` (or `approvers`), without `@`; null when it is missing.
+ * The first handle of `approvers`, without `@`; null when it is missing.
  * @param {unknown} gates the parsed gates.json
  * @returns {string | null}
  */
 export function firstApprover(gates) {
-  const dutch = dutchGates(gates);
-  const list =
-    typeof dutch === 'object' && dutch !== null ? Object.entries(dutch).find(([k]) => k === 'goedkeurders')?.[1] : null;
+  const list = fieldOf(gatesFrom(gates), 'approvers');
   const first = Array.isArray(list) ? list.find(() => true) : undefined;
   return typeof first === 'string' && first.replace(/^@/, '') !== '' ? first.replace(/^@/, '') : null;
 }
 
 /**
- * The text of `.github/CODEOWNERS` for a path table. Throws in the old form (without `paden`) and like `pathsOf`.
+ * The text of `.github/CODEOWNERS` for a path table. Throws like `pathsOf`.
  * @param {unknown} gates the parsed gates.json, possibly merged with the app file (`combined`)
  * @param {string} owner the handle, without `@`
  * @param {readonly string[]} [appGlobs] globs from the app file: an error in them names `.claude/gates.app.json`
@@ -82,10 +81,9 @@ export function firstApprover(gates) {
  */
 export function codeownersText(gates, owner, appGlobs = []) {
   const paths = pathsOf(gates);
-  if (paths === null) throw new Error(OLD_FORM_WITHOUT_PATHS);
   const rows = Object.entries(paths).map(([glob, row]) => ({
     pattern: pattern(glob, appGlobs.includes(glob) ? APP_FILE : '.claude/gates.json'),
-    besluit: rowLevel(row).besluit,
+    decision: rowLevel(row).decision,
   }));
   const width = Math.max(1, ...rows.map((row) => row.pattern.length));
   /** @param {string} text */
@@ -93,8 +91,8 @@ export function codeownersText(gates, owner, appGlobs = []) {
   return [
     ...HEADING,
     withOwner('*'),
-    ...rows.filter((row) => row.besluit === 'agent').map((row) => row.pattern),
-    ...rows.filter((row) => row.besluit !== 'agent').map((row) => withOwner(row.pattern)),
+    ...rows.filter((row) => row.decision === 'agent').map((row) => row.pattern),
+    ...rows.filter((row) => row.decision !== 'agent').map((row) => withOwner(row.pattern)),
     '',
   ].join('\n');
 }
@@ -165,9 +163,8 @@ export function ownerOf(text, path) {
   return owners.length === 0 ? null : owners.join(' ');
 }
 
-async function main() {
-  // Loaded only here: whoever imports the derivation needs only path-table.mjs; the word table is for the CLI.
-  const { dutchFlags } = await import('../../rails/hooks/lib/bilingual.mjs');
+function main() {
+  const argv = knownFlags('codeowners.mjs', process.argv.slice(2), ['--write']);
   const root = path.join(import.meta.dirname, '../..');
   /** @type {unknown} */
   const gates = JSON.parse(readFileSync(path.join(root, '.claude/gates.json'), 'utf8'));
@@ -178,7 +175,7 @@ async function main() {
   /** @type {unknown} */
   const app = existsSync(appPath) ? JSON.parse(readFileSync(appPath, 'utf8')) : null;
   const text = codeownersText(combined(gates, app), owner, app === null ? [] : globsFromApp(app, gates));
-  if (!dutchFlags('codeowners.mjs', process.argv.slice(2), ['codeownersFlags']).includes('--schrijf')) {
+  if (!argv.includes('--write')) {
     process.stdout.write(text);
     return;
   }
@@ -186,4 +183,4 @@ async function main() {
   console.log(`✓ ${CODEOWNERS} written for @${owner}`);
 }
 
-if (import.meta.main) await main();
+if (import.meta.main) main();

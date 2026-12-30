@@ -1,4 +1,4 @@
-// `.git-blame-ignore-revs` of the English conversion (spec english-conversion-tools, deel D; ADR 0116). The file lists
+// `.git-blame-ignore-revs` of the English conversion (spec english-conversion-contract, AC-23; ADR 0116). The file lists
 // the mechanical commits that `git blame` skips: R-id and identifier renames and comment-only translations, not pure
 // file renames (`git blame -M` follows those). Each SHA is a full 40-digit SHA directly under a `# #<PR> <kind>` line
 // and is reachable from the comparison base (scripts/kit/base.mjs), so a listed commit is on main. A merge commit is

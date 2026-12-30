@@ -49,17 +49,17 @@ describe('meting-stuurt/AC-3: workflow, skill and role gate', () => {
     expect(ci).toMatch(/^permissions: read-all$/m);
   });
 
-  test('meting-stuurt/AC-3 deliver puts the "let op" lines of pnpm reading-path in the PR description', () => {
+  test('meting-stuurt/AC-3 deliver puts the "note" lines of pnpm reading-path in the PR description', () => {
     const skill = read('.claude/skills/deliver/pull-request.md');
-    // GEWIJZIGD (english-conversion-rulebook/AC-18): the skill headings and step 8 are English; was '## CI-lus tot groen',
-    // '## Mergen', /`pnpm metrics --trend` en `pnpm reading-path`/ and /"let op"-regel[^]*PR-beschrijving/.
+    // CHANGED (english-conversion-rulebook/AC-18): the skill headings and step 8 are English; was '## CI-lus tot groen',
+    // '## Mergen', /`pnpm metrics --trend` en `pnpm reading-path`/ and /"note"-regel[^]*PR-beschrijving/.
     // CHANGED (meting-stuurt/AC-3 as changed by deliver/AC-9, R-TEST-02): the step "The description" of pull-request.md; the skill
     // has no `allowed-tools`, so that assertion is gone. The commands run in "Together in one response".
     const loop = skill.slice(skill.indexOf('4. **The description.**'), skill.indexOf('5. **Open it.**'));
     expect(skill.slice(0, skill.indexOf('## CI loop until green'))).toMatch(
       /`pnpm metrics --trend` and `pnpm reading-path`/,
     );
-    expect(loop).toMatch(/^ {3}- Every "let op" line of `pnpm metrics --trend` and `pnpm reading-path`/m);
+    expect(loop).toMatch(/^ {3}- Every "note" line of `pnpm metrics --trend` and `pnpm reading-path`/m);
   });
 
   const ctx = {
@@ -90,17 +90,17 @@ describe('meting-stuurt/AC-3: workflow, skill and role gate', () => {
 
 describe('meting-stuurt/AC-5: ceilings in facts.mjs', () => {
   const specs = [
-    { spec: 'a.md', status: 'gebouwd' },
-    { spec: 'b.md', status: 'goedgekeurd' },
-    { spec: 'c.md', status: 'vervallen' },
-    { spec: 'd.md', status: 'voorstel' },
-    { spec: 'e.md', status: 'gebouwd' },
+    { spec: 'a.md', status: 'built' },
+    { spec: 'b.md', status: 'approved' },
+    { spec: 'c.md', status: 'withdrawn' },
+    { spec: 'd.md', status: 'proposed' },
+    { spec: 'e.md', status: 'built' },
   ];
 
-  test('meting-stuurt/AC-5 specs: only voorstel and goedgekeurd, a count line per other status; --all everything', () => {
+  test('meting-stuurt/AC-5 specs: only proposed and approved, a count line per other status; --all everything', () => {
     expect(specsOverview(specs, false)).toStrictEqual({
       list: [specs[1], specs[3]],
-      rest: '2 gebouwd, 1 vervallen (feiten specs --all or docs/specs/)',
+      rest: '2 built, 1 withdrawn (facts specs --all or docs/specs/)',
     });
     expect(specsOverview(specs, true)).toStrictEqual(specs);
   });
@@ -110,10 +110,10 @@ describe('meting-stuurt/AC-5: ceilings in facts.mjs', () => {
       ...Array.from({ length: 14 }, (_x, i) => ({
         number: String(i + 1).padStart(4, '0'),
         title: `A${String(i + 1)}`,
-        status: 'geaccepteerd',
+        status: 'accepted',
       })),
-      { number: '0015', title: 'Open', status: 'voorgesteld' },
-      { number: '0016', title: 'Gone', status: 'vervallen' },
+      { number: '0015', title: 'Open', status: 'proposed' },
+      { number: '0016', title: 'Gone', status: 'withdrawn' },
     ];
     const overview = adrOverview(list, false);
     expect(overview.list.map((adr) => adr.title)).toStrictEqual([
@@ -131,7 +131,7 @@ describe('meting-stuurt/AC-5: ceilings in facts.mjs', () => {
     ]);
     expect(overview).toHaveProperty(
       'rest',
-      expect.stringMatching(/^4 older geaccepteerd, 1 superseded\/withdrawn \(feiten adr --all/),
+      expect.stringMatching(/^4 older accepted, 1 superseded\/withdrawn \(facts adr --all/),
     );
     expect(adrOverview(list, true).list).toHaveLength(16);
   });

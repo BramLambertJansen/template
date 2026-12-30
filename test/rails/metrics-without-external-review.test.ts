@@ -5,7 +5,7 @@ import path from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
 import * as trendModule from '../../scripts/kit/metrics-trend.mjs';
 import { expectAbsent } from '../support/absence.ts';
-import { envWith } from '../support/env-pairs.ts'; // GEWIJZIGD (english-conversion-expand/AC-44)
+import { envWith } from '../support/env.ts';
 import { branch, cli, fixture, field, type Fixture } from './metrics-semantics-kit.ts';
 
 // agent-samenvoegen/AC-11: the metrics no longer count findings of an external review service, not in `--pr-table`
@@ -56,7 +56,7 @@ const events = [
 function prTable(extra: string[]) {
   const runs = [{ databaseId: 1, createdAt: '2026-10-15T10:05:00.000Z', conclusion: 'failure' }];
   const f: Fixture = { ...fixture(), gh: fakeGh(JSON.stringify(JSON.stringify(runs))).gh };
-  const lines = events.map((r) => JSON.stringify({ s: 'sessie', b: BRANCH, a: 'hoofdsessie', ...r }));
+  const lines = events.map((r) => JSON.stringify({ s: 'sessie', b: BRANCH, a: 'main-session', ...r }));
   writeFileSync(path.join(f.storage, 'sessie.jsonl'), lines.join('\n') + '\n');
   branch(f, BRANCH);
   const result = cli(f, ['--pr-table', ...extra, '--branch', BRANCH]);
@@ -71,15 +71,15 @@ describe('meting without external review: --pr-table', () => {
     expectAbsent(out, WORD, FORMS);
     expect(out).toBe(
       [
-        '| Kerncijfer | Waarde |',
+        '| Key figure | Value |',
         '|---|---|',
-        '| Leespad (bytes) | see pnpm reading-path |',
-        '| Doorlooptijd | 25:30 |',
-        '| Reviewrondes | 2 |',
-        '| CI-rood | 1 |',
-        '| Weigeringen (bovengrens) | 1 |',
-        '| Weigeringen per rol | hoofdsessie 1 |',
-        '| Subagents per rol | 0 |',
+        '| Reading path (bytes) | see pnpm reading-path |',
+        '| Lead time | 25:30 |',
+        '| Review rounds | 2 |',
+        '| CI red | 1 |',
+        '| Refusals (upper bound) | 1 |',
+        '| Refusals per role | main-session 1 |',
+        '| Subagents per role | 0 |',
         '',
       ].join('\n'),
     );
@@ -93,7 +93,7 @@ describe('meting without external review: --pr-table', () => {
       reviewRounds: 2,
       ciRed: 1,
       refusals: 1,
-      refusalsPerRole: { hoofdsessie: 1 },
+      refusalsPerRole: { 'main-session': 1 },
       subagentsPerRole: {},
     });
   });
@@ -127,8 +127,8 @@ describe('meting without external review: the trend as a function', () => {
       reviewRounds: { last: 3, previous: 1, rose: true },
     });
     expect(out.messages).toHaveLength(2);
-    expect(out.messages[0]).toMatch(/^let op: CI-rood rose/);
-    expect(out.messages[1]).toMatch(/^let op: reviewrondes rose/);
+    expect(out.messages[0]).toMatch(/^note: CI red rose/);
+    expect(out.messages[1]).toMatch(/^note: review rounds rose/);
   });
 
   test('trendText() has a line per other measure and no line for the external review service', () => {
@@ -136,8 +136,8 @@ describe('meting without external review: the trend as a function', () => {
     expectAbsent(text, WORD, FORMS);
     expect(text.split('\n').slice(0, 3)).toStrictEqual([
       'Trend over 20 merged PRs (average per PR):',
-      'CI-rood: last ten 2, ten before 0',
-      'reviewrondes: last ten 3, ten before 1',
+      'CI red: last ten 2, ten before 0',
+      'review rounds: last ten 3, ten before 1',
     ]);
   });
 });
@@ -162,10 +162,10 @@ describe('meting without external review: pnpm metrics --trend as a process', { 
     const r = spawnSync(process.execPath, [path.join(root, 'scripts/kit/metrics.mjs'), '--trend', ...extra], {
       cwd: root,
       env: envWith(process.env, {
-        METING_GH: gh,
-        METING_DIR: temporary('metrics-without-dir-'),
-        METING_GH_TIMEOUT_MS: undefined,
-      }), // GEWIJZIGD (english-conversion-expand/AC-44)
+        METRICS_GH: gh,
+        METRICS_DIR: temporary('metrics-without-dir-'),
+        METRICS_GH_TIMEOUT_MS: undefined,
+      }),
       encoding: 'utf8',
     });
     expect(r.status).toBe(0);
@@ -175,12 +175,12 @@ describe('meting without external review: pnpm metrics --trend as a process', { 
     };
   }
 
-  test('the output names CI-rood and reviewrondes, not the external review service', () => {
+  test('the output names CI red and review rounds, not the external review service', () => {
     const { stdout } = trendCli([]);
     expectAbsent(stdout, WORD, FORMS);
-    expect(stdout).toMatch(/^CI-rood: last ten 2, ten before 0$/m);
-    expect(stdout).toMatch(/^reviewrondes: last ten onbekend, ten before onbekend$/m);
-    expect(stdout).toMatch(/^let op: CI-rood rose/m);
+    expect(stdout).toMatch(/^CI red: last ten 2, ten before 0$/m);
+    expect(stdout).toMatch(/^review rounds: last ten unknown, ten before unknown$/m);
+    expect(stdout).toMatch(/^note: CI red rose/m);
   });
 
   test('--json has exactly ciRed and reviewRounds under trend.sizes', () => {

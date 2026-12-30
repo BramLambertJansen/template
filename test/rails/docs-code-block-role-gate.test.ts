@@ -9,10 +9,10 @@ import { FENCE, closingFence } from '../../scripts/kit/markdown.mjs';
 // and `.claude/skills/**`. A code block line that reads as a command (as in spec agent-recepten: starts with `git `,
 // `gh `, `pnpm ` or `node `; no `*`, `…` or `...`; no line broken with `\`; `<…>` becomes `1`) passes the role
 // gate for the main session. A block for the owner's terminal sits directly below the line
-// `<!-- terminal: eigenaar -->`.
+// `<!-- terminal: owner -->`.
 
 const ROOT = path.resolve(import.meta.dirname, '../..');
-const MARKING = '<!-- terminal: eigenaar -->';
+const MARKING = '<!-- terminal: owner -->';
 const PROGRAM = /^(?:git|gh|pnpm|node) /;
 const SHORTENED = /[*…]|\.\.\./;
 
@@ -31,7 +31,7 @@ const ctx = {
   root: '/repo',
   cwd: '/repo',
   // In an app also `.claude/gates.app.json`, like the real role gate (spec agent-recepten,
-  // "3. The check: `docs:recept-rolhek`" point 5).
+  // "3. The check: `docs:recipe-role-gate`" point 5).
   config: loadConfig(
     readFileSync(path.join(ROOT, '.claude/gates.json'), 'utf8'),
     existsSync(path.join(ROOT, '.claude/gates.app.json'))
@@ -78,7 +78,7 @@ function blockCommands(text: string): Line[] {
   return found;
 }
 
-/** The refusals of the role gate, as `<bestand>:<regel>: <commando> → <reden>`. */
+/** The refusals of the role gate, as `<file>:<line>: <command> → <reason>`. */
 function messages(file: string, text: string): string[] {
   return blockCommands(text).flatMap(({ line, command }) => {
     const filledIn = command.replace(/<[^>]+>/g, '1');

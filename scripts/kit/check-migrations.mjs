@@ -1,6 +1,6 @@
 // check:migrations (R-DB-07 "Never change a committed migration", framework §10, spec template-update): against the
 // point where the branch forked from origin/main a migration may only be added; changing, deleting or renaming fails.
-// Every name is `<14 cijfers>_<naam>.sql` and every version number occurs once (dbmate timestamps).
+// Every name is `<14 digits>_<name>.sql` and every version number occurs once (dbmate timestamps).
 // Order: an added migration is strictly later than the newest version at the fork point, otherwise it runs in production
 // after a newer one and on a fresh database before it. When HEAD is on origin/main with a clean worktree, "bestaand" is
 // the first parent of HEAD (check afterwards on every commit on main; without a parent no comparison;
@@ -70,7 +70,7 @@ export function migrationLines(changes, files) {
 }
 
 // The form of a migration (spec migratiepoorten, deel B): literal messages, in the form
-// `db/migrations/<bestand>:<regel>: <wat>; allowed: <vorm> (<R-id>)`.
+// `db/migrations/<file>:<line>: <what>; allowed: <form> (<R-id>)`.
 const DOWN_SQL =
   'SQL after -- migrate:down; allowed: only comments and whitespace, because a migration has no down (R-DB-07)';
 const DOWN_LIKE =
@@ -435,9 +435,8 @@ function commitHasCard(root, commit) {
 
 /**
  * Where an added migration is recognized as one of the template or the kit (spec kit-migrations): in the template ref, on
- * the birth card, or nowhere. The template itself has `maintenance.repository` (or `maintenance.repository`) in
- * `.claude/gates.json` (an app from the starter has no such line). An unreadable or invalid file, or one with both names
- * of the maintenance key, counts as the template. Both names of another key do not (see scripts/kit/read-gates.mjs). With a
+ * the birth card, or nowhere. The template itself has `maintenance.repository` in
+ * `.claude/gates.json` (an app from the starter has no such line). An unreadable or invalid file counts as the template. With a
  * birth card in `existing` the file is no source either: an app from the starter added it.
  * @param {string} root
  * @param {string} existing
@@ -449,7 +448,7 @@ function exemptionSource(root, existing) {
     const folder = lstatSync(path.join(root, '.claude')).isDirectory();
     if (folder && lstatSync(gates, { throwIfNoEntry: false }) === undefined)
       return commitLacksGates(root, existing) ? 'card' : 'none';
-    if (isTemplateGates(readFileSync(gates, 'utf8'), ['onderhoud', 'maintenance'])) return 'none';
+    if (isTemplateGates(readFileSync(gates, 'utf8'))) return 'none';
     return commitHasCard(root, existing) ? 'none' : 'templateRef';
   } catch {
     return 'none';
@@ -654,7 +653,7 @@ function safety(root, comparison) {
 function sideOf(root, existing) {
   const gates = gitOf(root, ['show', `${existing}:${GATES}`]);
   if (commitHasCard(root, existing) || gates === undefined) return 'app';
-  return isTemplateGates(gates, ['onderhoud', 'maintenance']) ? 'kit' : 'app';
+  return isTemplateGates(gates) ? 'kit' : 'app';
 }
 
 /**
@@ -718,7 +717,7 @@ function idFindings(root, existing) {
   const fileForBrand = sideOf(root, existing) === 'kit' ? KIT_IDS : APP_IDS;
   return missing.map(
     ({ key, file, line }) =>
-      `${shown(file)}:${String(line)}: missing brand entry for ${shown(key)}. Add ${shown(JSON.stringify(key))}: "NaamId" to ${fileForBrand}, or use null and give a reason in the PR`,
+      `${shown(file)}:${String(line)}: missing brand entry for ${shown(key)}. Add ${shown(JSON.stringify(key))}: "NameId" to ${fileForBrand}, or use null and give a reason in the PR`,
   );
 }
 

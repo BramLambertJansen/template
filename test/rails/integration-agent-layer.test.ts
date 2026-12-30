@@ -4,7 +4,7 @@ import { describe, expect, test } from 'vitest';
 import { manifestRules } from '../../scripts/kit/starter-assemble.mjs';
 import { integrationTraitCatalog } from '../../src/core/api/integrations/index.ts';
 
-// Spec koppeling-agentlaag, AC-7 to AC-13: text checks on the skill `new-integration`, the section "Koppeling" in the
+// Spec koppeling-agentlaag, AC-7 to AC-13: text checks on the skill `new-integration`, the section "Integration" in the
 // spec template, the chapter in the golden path and the closing checks of architect and reviewer. AC-8 reads the
 // catalogue from core, so a build PR that builds a value also removes the stop rule (and the other way round).
 
@@ -126,8 +126,8 @@ describe('koppeling-agentlaag/AC-9: the way to the six specs and the switch scri
 describe('koppeling-agentlaag/AC-10: no URL in skill, template and golden path', () => {
   test.each([
     ['the skill', skill],
-    // CHANGED (koppeling-agentlaag/AC-10, english-conversion-strings/AC-31): the template section is now headed
-    // "Integration". AC text holds: "Integration" is the pair of "Koppeling" in the shared word table (specHeading).
+    // CHANGED (koppeling-agentlaag/AC-10): the template section is now headed
+    // "Integration". AC text holds: "Integration" is the pair of "Integration" in the shared word table (specHeading).
     ['the section "Integration" of _template.md', section(template, 'Integration')],
     [
       'the chapter "Integration with an external service" in the golden path',
@@ -139,14 +139,14 @@ describe('koppeling-agentlaag/AC-10: no URL in skill, template and golden path',
   });
 });
 
-// CHANGED (koppeling-agentlaag/AC-11, english-conversion-strings/AC-31): the spec templates are English since part Y;
+// CHANGED (koppeling-agentlaag/AC-11): the spec templates are English since part Y;
 // every pin below is the translated form of the same span. AC text holds: the reader reads the heading pair
-// Koppeling/Integration and Routes en foutcodes/Routes and error codes and the pair n.v.t./n/a of the shared word table.
+// Koppeling/Integration and Routes and error codes/Routes and error codes and the pair n/a/n/a of the shared word table.
 describe('koppeling-agentlaag/AC-11: section "Integration" in the spec template', () => {
   const integration = section(template, 'Integration');
 
-  // CHANGED (koppeling-agentlaag/AC-11, english-conversion-strings/AC-31): English heading pair. AC text holds: the
-  // headings are the pairs of `## Koppeling` and `## Routes en foutcodes` in the shared word table.
+  // CHANGED (koppeling-agentlaag/AC-11): English heading pair. AC text holds: the
+  // headings are the pairs of `## Integration` and `## Routes and error codes` in the shared word table.
   test('koppeling-agentlaag/AC-11: ## Integration directly follows ## Routes and error codes', () => {
     const list = headings(template);
 
@@ -154,8 +154,8 @@ describe('koppeling-agentlaag/AC-11: section "Integration" in the spec template'
     expect(list.indexOf('Integration')).toBe(list.indexOf('Routes and error codes') + 1);
   });
 
-  // CHANGED (koppeling-agentlaag/AC-11, english-conversion-strings/AC-31): the six trait names, "n/a" and "app ADR" in
-  // English. AC text holds: the six traits are the same six, "n/a" is the pair of "n.v.t.", and the section still names
+  // CHANGED (koppeling-agentlaag/AC-11): the six trait names, "n/a" and "app ADR" in
+  // English. AC text holds: the six traits are the same six, "n/a" is the pair of "n/a", and the section still names
   // the app ADR.
   test('koppeling-agentlaag/AC-11: the six trait names, "n/a" and the app ADR', () => {
     for (const name of ['authorization', 'direction', 'cadence', 'sensitivity', 'cost and quotas', 'source of truth']) {
@@ -167,7 +167,7 @@ describe('koppeling-agentlaag/AC-11: section "Integration" in the spec template'
     expect(integration).toContain('app ADR');
   });
 
-  // CHANGED (koppeling-agentlaag/AC-11, english-conversion-strings/AC-31): the six columns in English. AC text holds:
+  // CHANGED (koppeling-agentlaag/AC-11): the six columns in English. AC text holds:
   // the table still has exactly six columns per call, each the translation of the Dutch one.
   test('koppeling-agentlaag/AC-11: a table with exactly the six columns per call', () => {
     const headerLine = integration.split('\n').find((line) => line.trim().startsWith('| Method'));
@@ -180,7 +180,7 @@ describe('koppeling-agentlaag/AC-11: section "Integration" in the spec template'
   });
 
   // OV-3: the skeleton of `pnpm new:resource` follows the same headings (new-resource-spec-vorm stays green).
-  // CHANGED (koppeling-agentlaag/AC-11, english-conversion-strings/AC-31): the skeleton is English since part Y.
+  // CHANGED (koppeling-agentlaag/AC-11): the skeleton is English since part Y.
   // AC text holds: the headings are the word-table pairs and "n/a — no external service." translates the same sentence.
   test('koppeling-agentlaag/AC-11: spec.md.tmpl has ## Integration directly after ## Routes and error codes, with "n/a — no external service."', () => {
     const list = headings(specTemplate);

@@ -135,7 +135,7 @@ function fakeApi({
 
 describe('lesson #1079/#1047: argumenten', () => {
   test.each([[[]], [['0']], [['12', 'x']], [['abc']]])('%j gives the usage line', (args) => {
-    expect(() => parseSnapshotArgs(args)).toThrow('Usage: pnpm db:generate --from-pr <nummer>');
+    expect(() => parseSnapshotArgs(args)).toThrow('Usage: pnpm db:generate --from-pr <number>');
   });
 
   test('one positive number', () => {

@@ -21,7 +21,7 @@ afterEach(() => {
 
 type Setup = { app?: boolean; merge?: string | null; floor?: string | null };
 
-function gatesText({ app = false, merge = 'niet-kritiek' }: Setup): string {
+function gatesText({ app = false, merge = 'non-critical' }: Setup): string {
   const raw: unknown = JSON.parse(readFileSync(path.join(ROOT, '.claude/gates.json'), 'utf8'));
   if (typeof raw !== 'object' || raw === null) throw new Error('gates.json is not an object');
   const rest = Object.fromEntries(Object.entries(raw).filter(([key]) => !['maintenance', 'merge'].includes(key)));
@@ -71,7 +71,7 @@ function remove(dir: string, file: string) {
 
 const preflight = (dir: string) => run(dir, [process.execPath, SCRIPT]);
 
-// minimum-route/AC-3: without an argument this line follows, when there is something to land in mode `niet-kritiek`.
+// minimum-route/AC-3: without an argument this line follows, when there is something to land in mode `non-critical`.
 const ROUTE_UNKNOWN = 'on route ultra the owner lands it';
 
 /** Exit 0 and exactly these lines on stdout, in this order, with the route line where AC-3 adds it. */
@@ -157,7 +157,7 @@ describe('agent-samenvoegen/AC-17: owner paths', () => {
   });
 
   test('agent-samenvoegen/AC-17: the app file of the worktree counts in the path table', () => {
-    const app = JSON.stringify({ paden: { 'payments/**': { besluit: 'besluit-pr' } } });
+    const app = JSON.stringify({ paths: { 'payments/**': { decision: 'decision-pr' } } });
     const dir = repo({ '.claude/gates.app.json': app }, { app: true });
     update(dir, { 'payments/x.ts': CONTENT });
 
@@ -167,22 +167,22 @@ describe('agent-samenvoegen/AC-17: owner paths', () => {
 
 describe('agent-samenvoegen/AC-17: status line of a spec', () => {
   test('agent-samenvoegen/AC-17: app, a spec with only a text change lands by the main session', () => {
-    const dir = repo({ 'docs/specs/x.md': spec('voorstel') }, { app: true });
-    update(dir, { 'docs/specs/x.md': spec('voorstel', 'Another text.') });
+    const dir = repo({ 'docs/specs/x.md': spec('proposed') }, { app: true });
+    update(dir, { 'docs/specs/x.md': spec('proposed', 'Another text.') });
 
     reports(dir, [fromMainSession(1)]);
   });
 
   test('agent-samenvoegen/AC-17: app, a spec with a status change gets the status line', () => {
-    const dir = repo({ 'docs/specs/x.md': spec('voorstel') }, { app: true });
-    update(dir, { 'docs/specs/x.md': spec('goedgekeurd') });
+    const dir = repo({ 'docs/specs/x.md': spec('proposed') }, { app: true });
+    update(dir, { 'docs/specs/x.md': spec('approved') });
 
     reports(dir, [fromOwner(1, 1), statusLine('docs/specs/x.md')]);
   });
 
   test('agent-samenvoegen/AC-17: template, a status change gets the owner path and the status line, counted once', () => {
     const path = 'docs/template/specs/x.md';
-    const dir = repo({ [path]: spec('voorstel') });
+    const dir = repo({ [path]: spec('proposed') });
     update(dir, { [path]: spec('approved') });
 
     reports(dir, [fromOwner(1, 1), owner(path), statusLine(path)]);
@@ -192,46 +192,46 @@ describe('agent-samenvoegen/AC-17: status line of a spec', () => {
     ['added', false],
     ['deleted', true],
   ])('agent-samenvoegen/AC-17: a spec that is %s gets the status line', (_name, gone) => {
-    const dir = repo(gone ? { 'docs/specs/x.md': spec('voorstel') } : {}, { app: true });
+    const dir = repo(gone ? { 'docs/specs/x.md': spec('proposed') } : {}, { app: true });
     if (gone) remove(dir, 'docs/specs/x.md');
-    else update(dir, { 'docs/specs/x.md': spec('voorstel') });
+    else update(dir, { 'docs/specs/x.md': spec('proposed') });
 
     reports(dir, [fromOwner(1, 1), statusLine('docs/specs/x.md')]);
   });
 
   test('agent-samenvoegen/AC-17: a spec moved out of the spec folder is named by its new path', () => {
-    const dir = repo({ 'docs/specs/x.md': spec('voorstel') }, { app: true });
+    const dir = repo({ 'docs/specs/x.md': spec('proposed') }, { app: true });
     rename(dir, 'docs/specs/x.md', 'docs/notes/x.md');
 
     reports(dir, [fromOwner(1, 1), statusLine('docs/notes/x.md')]);
   });
 
   test('agent-samenvoegen/AC-17: a renamed spec with a status change is named by its new path', () => {
-    const dir = repo({ 'docs/specs/x.md': spec('voorstel') }, { app: true });
+    const dir = repo({ 'docs/specs/x.md': spec('proposed') }, { app: true });
     git(dir, 'mv', 'docs/specs/x.md', 'docs/specs/y.md');
-    update(dir, { 'docs/specs/y.md': spec('goedgekeurd') });
+    update(dir, { 'docs/specs/y.md': spec('approved') });
 
     reports(dir, [fromOwner(1, 1), statusLine('docs/specs/y.md')]);
   });
 
   test('agent-samenvoegen/AC-17: a spec renamed within the spec folder without a change lands by the main session', () => {
-    const dir = repo({ 'docs/specs/x.md': spec('voorstel') }, { app: true });
+    const dir = repo({ 'docs/specs/x.md': spec('proposed') }, { app: true });
     rename(dir, 'docs/specs/x.md', 'docs/specs/y.md');
 
     reports(dir, [fromMainSession(1)]);
   });
 
   test('agent-samenvoegen/AC-17: a binary change of a spec (no patch) counts as touched', () => {
-    const dir = repo({ 'docs/specs/x.md': spec('voorstel') }, { app: true });
-    update(dir, { 'docs/specs/x.md': `${spec('voorstel')}\u0000\n` });
+    const dir = repo({ 'docs/specs/x.md': spec('proposed') }, { app: true });
+    update(dir, { 'docs/specs/x.md': `${spec('proposed')}\u0000\n` });
 
     reports(dir, [fromOwner(1, 1), statusLine('docs/specs/x.md')]);
   });
 
   test('agent-samenvoegen/AC-17: an external diff program is not used', () => {
-    const dir = repo({ 'docs/specs/x.md': spec('voorstel') }, { app: true });
+    const dir = repo({ 'docs/specs/x.md': spec('proposed') }, { app: true });
     git(dir, 'config', 'diff.external', 'true');
-    update(dir, { 'docs/specs/x.md': spec('goedgekeurd') });
+    update(dir, { 'docs/specs/x.md': spec('approved') });
 
     reports(dir, [fromOwner(1, 1), statusLine('docs/specs/x.md')]);
   });
@@ -304,8 +304,8 @@ describe('agent-samenvoegen/AC-17: what counts as a change', () => {
   });
 
   test.each([
-    ['mode niet-kritiek', {}],
-    ['mode eigenaar', { merge: 'eigenaar' }],
+    ['mode non-critical', {}],
+    ['mode owner', { merge: 'owner' }],
     ['no floor list', { floor: null }],
   ])('agent-samenvoegen/AC-17: a branch without changes has nothing to land (%s)', (_name, setup) => {
     reports(repo({}, setup), [NOTHING]);
@@ -322,13 +322,13 @@ describe('agent-samenvoegen/AC-17: what counts as a change', () => {
 
 describe('agent-samenvoegen/AC-17: mode', () => {
   test.each([
-    ['eigenaar', { merge: 'eigenaar' }],
+    ['owner', { merge: 'owner' }],
     ['missing', { merge: null }],
-    ['eigenaar, without a floor list', { merge: 'eigenaar', floor: null }],
+    ['owner, without a floor list', { merge: 'owner', floor: null }],
   ])('agent-samenvoegen/AC-17: mode %s gives only the mode conclusion', (_name, setup) => {
-    const dir = repo({ 'src/web/x.test.ts': CONTENT, 'docs/specs/x.md': spec('voorstel') }, setup);
+    const dir = repo({ 'src/web/x.test.ts': CONTENT, 'docs/specs/x.md': spec('proposed') }, setup);
     remove(dir, 'src/web/x.test.ts');
-    update(dir, { 'docs/specs/x.md': spec('goedgekeurd'), '.github/x.yml': 'x\n' });
+    update(dir, { 'docs/specs/x.md': spec('approved'), '.github/x.yml': 'x\n' });
 
     reports(dir, ['lands: the owner (mode)']);
   });
@@ -336,11 +336,11 @@ describe('agent-samenvoegen/AC-17: mode', () => {
 
 describe('agent-samenvoegen/AC-17: conclusion and split', () => {
   test('agent-samenvoegen/AC-17: a mixed branch gives the counts, every group in order and the rest', () => {
-    const dir = repo({ 'docs/specs/x.md': spec('voorstel'), 'src/web/x.test.ts': CONTENT }, { app: true });
+    const dir = repo({ 'docs/specs/x.md': spec('proposed'), 'src/web/x.test.ts': CONTENT }, { app: true });
     git(dir, 'rm', '-q', 'src/web/x.test.ts');
     update(dir, {
       '.github/workflows/x.yml': 'on: push\n',
-      'docs/specs/x.md': spec('goedgekeurd'),
+      'docs/specs/x.md': spec('approved'),
       'src/core/x.ts': 'export const core = true;\n',
       'src/web/a.tsx': 'export const a = 1;\n',
       'src/web/b.tsx': 'export const b = 2;\n',
@@ -371,10 +371,10 @@ describe('agent-samenvoegen/AC-17: errors', () => {
     ['the list of files (a rename with a change)', 'docs/specs/y.md'],
     ['the patch of a spec', 'docs/specs/x.md'],
   ])('agent-samenvoegen/AC-17: a git diff that fails on %s: exit 1 with the cause', (_name, to) => {
-    const dir = repo({ 'docs/specs/x.md': spec('voorstel') }, { app: true });
+    const dir = repo({ 'docs/specs/x.md': spec('proposed') }, { app: true });
     const blob = git(dir, 'rev-parse', 'HEAD:docs/specs/x.md');
     if (to !== 'docs/specs/x.md') git(dir, 'mv', 'docs/specs/x.md', to);
-    update(dir, { [to]: spec('goedgekeurd') });
+    update(dir, { [to]: spec('approved') });
     rmSync(path.join(dir, '.git/objects', blob.slice(0, 2), blob.slice(2)));
 
     refuses(dir, /git diff/);
@@ -406,7 +406,7 @@ describe('agent-samenvoegen/AC-17: errors', () => {
   test.each([
     ['gates.json is not JSON', { '.claude/gates.json': '{' }, /gates\.json/],
     ['gates.app.json is not JSON', { '.claude/gates.app.json': '{' }, /gates\.app\.json/],
-    ['the path table has no paden', { '.claude/gates.json': '{"merge":"niet-kritiek"}' }, /gates\.json|paden/],
+    ['the path table has no paths', { '.claude/gates.json': '{"merge":"non-critical"}' }, /gates\.json|paths/],
   ])('agent-samenvoegen/AC-17: %s: exit 1 with the cause', (_name, files, cause) => {
     const dir = repo();
     update(dir, { 'src/web/x.tsx': CONTENT });

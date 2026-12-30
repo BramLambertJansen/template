@@ -18,7 +18,7 @@ const BETWEEN = '20261009120000_tussen.sql';
 const LATER = '20261011000000_later.sql';
 const LATER2 = '20261012000000_later2.sql';
 const TEMPLATE_REF = 'refs/remotes/template/main';
-const GATES_APP = '{ "paden": {} }\n';
+const GATES_APP = '{ "paths": {} }\n';
 const GATES_TEMPLATE = '{ "maintenance": { "repository": "voorbeeld/template" } }\n';
 
 function git(root: string, ...args: string[]): void {

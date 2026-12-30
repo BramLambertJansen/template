@@ -3,7 +3,7 @@ import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, wr
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, expect } from 'vitest';
-import { envWith } from '../support/env-pairs.ts'; // GEWIJZIGD (english-conversion-expand/AC-44)
+import { envWith } from '../support/env.ts';
 
 const root = process.cwd();
 const temporary: string[] = [];
@@ -35,7 +35,7 @@ export type Fixture = ReturnType<typeof fixture>;
 export function cli(f: Fixture, args: string[], storage = f.storage) {
   return spawnSync(process.execPath, [path.join(root, 'scripts/kit/metrics.mjs'), ...args], {
     cwd: f.cwd,
-    env: envWith(process.env, { METING_DIR: storage, METING_GH: f.gh, METING_GH_TIMEOUT_MS: '1000' }), // GEWIJZIGD (english-conversion-expand/AC-44, AC text holds)
+    env: envWith(process.env, { METRICS_DIR: storage, METRICS_GH: f.gh, METRICS_GH_TIMEOUT_MS: '1000' }), // CHANGED (english-conversion-contract/AC-4, AC text holds)
     encoding: 'utf8',
     timeout: 2500,
   });
@@ -44,7 +44,7 @@ export function cli(f: Fixture, args: string[], storage = f.storage) {
 export function send(f: Fixture, event: Record<string, unknown>) {
   const result = spawnSync(process.execPath, [path.join(root, 'rails/hooks/metrics.mjs')], {
     input: JSON.stringify({ session_id: 'sessie', cwd: f.cwd, ...event }),
-    env: envWith(process.env, { METING_DIR: f.storage, METING_GH: undefined, METING_GH_TIMEOUT_MS: undefined }), // GEWIJZIGD (english-conversion-expand/AC-44, AC text holds)
+    env: envWith(process.env, { METRICS_DIR: f.storage, METRICS_GH: undefined, METRICS_GH_TIMEOUT_MS: undefined }), // CHANGED (english-conversion-contract/AC-4, AC text holds)
     encoding: 'utf8',
     timeout: 2500,
   });

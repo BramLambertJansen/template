@@ -114,7 +114,7 @@ function gitRepo(files: Record<string, string>): string {
 
 const normHeading = async (word: string): Promise<unknown> => {
   const root = gitRepo({ 'package.json': '{}', '.claude/rules/api.md': `# R\n\n${word}:\n\n- Never do x.\n` });
-  return (await docsViolations(root)).some(({ key }) => key.includes(':hoe-norm:'));
+  return (await docsViolations(root)).some(({ key }) => key.includes(':how-norm:'));
 };
 
 const recipe = (head: string, cloud: string): unknown =>

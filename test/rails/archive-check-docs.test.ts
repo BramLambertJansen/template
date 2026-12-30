@@ -43,25 +43,25 @@ const namesFileAndLine = (message: Message, file: string, line: number): boolean
 describe('compacte-kennisbasis-rails/AC-3: a number in both directories is red', () => {
   test('compacte-kennisbasis-rails/AC-3 the same number in docs/adr/ and archief/', async () => {
     const fresh = await added(
-      { 'docs/adr/0060-doel.md': adr('0060', 'geaccepteerd') },
-      { 'docs/adr/archief/0060-oud.md': adr('0060', 'vervallen') },
+      { 'docs/adr/0060-doel.md': adr('0060', 'accepted') },
+      { 'docs/adr/archief/0060-oud.md': adr('0060', 'withdrawn') },
     );
     expect(fresh.map(({ key }) => key).join(' ')).toMatch(/0060/);
   });
 
   test('compacte-kennisbasis-rails/AC-3 different numbers in both directories: green', async () => {
     const fresh = await added(
-      { 'docs/adr/0060-doel.md': adr('0060', 'geaccepteerd') },
-      { 'docs/adr/archief/0059-oud.md': adr('0059', 'vervallen') },
+      { 'docs/adr/0060-doel.md': adr('0060', 'accepted') },
+      { 'docs/adr/archief/0059-oud.md': adr('0059', 'withdrawn') },
     );
     expect(fresh).toStrictEqual([]);
   });
 });
 
 describe('compacte-kennisbasis-rails/AC-4: links resolve to archief/', () => {
-  const TARGET = adr('0060', 'vervallen');
-  const ADR_ACTIVE = adr('0061', 'geaccepteerd');
-  const spec = 'status: voorstel\n';
+  const TARGET = adr('0060', 'withdrawn');
+  const ADR_ACTIVE = adr('0061', 'accepted');
+  const spec = 'status: proposed\n';
 
   test('compacte-kennisbasis-rails/AC-4 a link between ADRs in docs/adr/ to an ADR that is in archief/: green', async () => {
     const fresh = await added(
@@ -74,7 +74,7 @@ describe('compacte-kennisbasis-rails/AC-4: links resolve to archief/', () => {
   test('compacte-kennisbasis-rails/AC-4 a link with an anchor to an ADR in archief/: green', async () => {
     const fresh = await added(
       { 'docs/adr/archief/0060-doel.md': TARGET },
-      { 'docs/adr/0061-actief.md': `${ADR_ACTIVE}\nSee [0060](0060-doel.md#besluit).\n` },
+      { 'docs/adr/0061-actief.md': `${ADR_ACTIVE}\nSee [0060](0060-doel.md#decision).\n` },
     );
     expect(fresh).toStrictEqual([]);
   });
@@ -89,7 +89,7 @@ describe('compacte-kennisbasis-rails/AC-4: links resolve to archief/', () => {
 
   test('compacte-kennisbasis-rails/AC-4 a link from archief/ to an ADR in archief/: green', async () => {
     const fresh = await added(
-      { 'docs/adr/archief/0061-oud.md': adr('0061', 'vervallen') },
+      { 'docs/adr/archief/0061-oud.md': adr('0061', 'withdrawn') },
       { 'docs/adr/archief/0060-oud.md': `${TARGET}\nSee [0061](0061-oud.md).\n` },
     );
     expect(fresh).toStrictEqual([]);
@@ -129,13 +129,13 @@ describe('compacte-kennisbasis-rails/AC-4: links resolve to archief/', () => {
       name: 'from archief/',
       file: 'docs/adr/archief/0061-oud.md',
       link: '[x](0099-weg.md)',
-      heading: adr('0061', 'vervallen'),
+      heading: adr('0061', 'withdrawn'),
     },
     {
       name: 'from archief/ to a spec that does not exist',
       file: 'docs/adr/archief/0061-oud.md',
       link: '[x](../specs/weg.md)',
-      heading: adr('0061', 'vervallen'),
+      heading: adr('0061', 'withdrawn'),
     },
     {
       name: 'to a path in archief/ that does not exist',
@@ -159,11 +159,11 @@ describe('compacte-kennisbasis-rails/AC-5: a spec under docs/template/specs/ fal
       '',
       '# My spec',
       '',
-      '## Hergebruik en UX',
+      '## Reuse and UX',
       '',
       'No new UI.',
       '',
-      '## Acceptatiecriteria',
+      '## Acceptance criteria',
       '',
       '- **mijn/AC-1** — Given something, then this.',
       '',
@@ -173,7 +173,7 @@ describe('compacte-kennisbasis-rails/AC-5: a spec under docs/template/specs/ fal
   // ADR 0104: rule 6 is a ratchet against the merge base (`docsShrink`); an approved spec whose test disappears is red.
   test('compacte-kennisbasis-rails/AC-5 a built spec that loses its test for AC-1: docs:ac:mijn-spec:AC-1', async () => {
     const test = 'test/rails/mijn.test.ts';
-    const root = repo({ [SPEC]: spec('goedgekeurd'), [test]: "test('mijn/AC-1: something', () => {});\n" });
+    const root = repo({ [SPEC]: spec('approved'), [test]: "test('mijn/AC-1: something', () => {});\n" });
     execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@t', 'commit', '-qm', 'base'], { cwd: root });
     execFileSync('git', ['update-ref', 'refs/remotes/origin/main', 'HEAD'], { cwd: root });
     rmSync(path.join(root, test));
@@ -190,7 +190,7 @@ describe('compacte-kennisbasis-rails/AC-5: a spec under docs/template/specs/ fal
   test('compacte-kennisbasis-rails/AC-5 with a test that names mijn/AC-1: no violation', async () => {
     const keys = (
       await messages({
-        [SPEC]: spec('goedgekeurd'),
+        [SPEC]: spec('approved'),
         'test/rails/mijn.test.ts': "test('mijn/AC-1: something', () => {});\n",
       })
     ).map(({ key }) => key);
@@ -198,7 +198,7 @@ describe('compacte-kennisbasis-rails/AC-5: a spec under docs/template/specs/ fal
   });
 
   test('compacte-kennisbasis-rails/AC-5 an approved spec without a test (never built) has no AC duty', async () => {
-    const keys = (await messages({ [SPEC]: spec('goedgekeurd') })).map(({ key }) => key);
+    const keys = (await messages({ [SPEC]: spec('approved') })).map(({ key }) => key);
     expect(keys.filter((key) => key.startsWith('docs:ac:'))).toStrictEqual([]);
   });
 });
@@ -228,7 +228,7 @@ describe('compacte-kennisbasis-rails/AC-6: framework §N outside §1 to §12 and
   });
 
   test.each(files)('compacte-kennisbasis-rails/AC-6 framework §13 in %s: red', async (_name, file) => {
-    const fresh = await added({}, { [file]: 'status: voorstel\n\nSee framework §13.\n' });
+    const fresh = await added({}, { [file]: 'status: proposed\n\nSee framework §13.\n' });
     expect(fresh.some(({ message }) => message.includes(file))).toBe(true);
   });
 
@@ -247,8 +247,8 @@ describe('compacte-kennisbasis-rails/AC-6: framework §N outside §1 to §12 and
   });
 
   test.each([
-    ['docs/adr/0061-actief.md', adr('0061', 'geaccepteerd', '\nThis follows framework §13 and framework.md §99.\n')],
-    ['docs/adr/archief/0061-oud.md', adr('0061', 'vervallen', '\nThis follows framework §13 and framework.md §99.\n')],
+    ['docs/adr/0061-actief.md', adr('0061', 'accepted', '\nThis follows framework §13 and framework.md §99.\n')],
+    ['docs/adr/archief/0061-oud.md', adr('0061', 'withdrawn', '\nThis follows framework §13 and framework.md §99.\n')],
   ])('compacte-kennisbasis-rails/AC-6 an ADR is immutable, exception for %s', async (file, text) => {
     const fresh = await added({}, { [file]: text });
     expect(fresh).toStrictEqual([]);
@@ -268,7 +268,7 @@ describe('compacte-kennisbasis-rails/AC-7: a backtick path in docs/framework.md 
   });
 
   test('compacte-kennisbasis-rails/AC-7 a path that does not exist with (not yet built) right after it: green', async () => {
-    expect(await added(BASE, framework('See `scripts/kit/weg.mjs` (nog niet gebouwd) for details.'))).toStrictEqual([]);
+    expect(await added(BASE, framework('See `scripts/kit/weg.mjs` (not yet built) for details.'))).toStrictEqual([]);
   });
 
   test('compacte-kennisbasis-rails/AC-7 an existing path without a marker: green', async () => {
@@ -276,19 +276,16 @@ describe('compacte-kennisbasis-rails/AC-7: a backtick path in docs/framework.md 
   });
 
   test('compacte-kennisbasis-rails/AC-7 the marker on an existing path: red', async () => {
-    const fresh = await added(BASE, framework('See `scripts/kit/echt.mjs` (nog niet gebouwd) for details.'));
+    const fresh = await added(BASE, framework('See `scripts/kit/echt.mjs` (not yet built) for details.'));
     const message = fresh.find(({ message }) => message.includes('docs/framework.md'));
     expect(message, JSON.stringify(fresh)).toBeDefined();
     expect(namesFileAndLine(message ?? { key: '', message: '' }, 'docs/framework.md', 3)).toBe(true);
   });
 
   test.each([
-    ['the marker is not right after it', 'See `scripts/kit/weg.mjs`, later (nog niet gebouwd).'],
+    ['the marker is not right after it', 'See `scripts/kit/weg.mjs`, later (not yet built).'],
     ['another marker', 'See `scripts/kit/weg.mjs` (not built).'],
-    [
-      'the marker belongs to another path',
-      'See `scripts/kit/weg.mjs` and `scripts/kit/ook-weg.mjs` (nog niet gebouwd).',
-    ],
+    ['the marker belongs to another path', 'See `scripts/kit/weg.mjs` and `scripts/kit/ook-weg.mjs` (not yet built).'],
   ])('compacte-kennisbasis-rails/AC-7 %s: red', async (_name, line) => {
     const fresh = await added(BASE, framework(line));
     expect(fresh.some(({ message }) => message.includes('docs/framework.md'))).toBe(true);
@@ -331,7 +328,7 @@ describe('compacte-kennisbasis-rails/AC-7: a backtick path in docs/framework.md 
   });
 
   test('compacte-kennisbasis-rails/AC-7 a path only in .git/info/exclude with (not yet built): green', async () => {
-    const line = `See \`${LOCAL_PATH}\` (nog niet gebouwd) for details.`;
+    const line = `See \`${LOCAL_PATH}\` (not yet built) for details.`;
     expect(await withExclude(framework(line), 'scripts/kit/.cache/\n')).toStrictEqual([]);
   });
 

@@ -12,19 +12,19 @@ import { expectAbsent } from '../support/absence.ts';
 // fails on every line that does not fit this form):
 //
 //   name: Leerpunt
-//   description: <tekst>
+//   description: <text>
 //   title: "Leerpunt: "
 //   labels: [leerpunt]
 //   body:
 //     - type: dropdown            # two spaces, then `- type: dropdown|textarea|input`
 //       id: soort                 # four spaces
 //       attributes:               # four spaces
-//         label: Soort            # six spaces
-//         description: <tekst>    # six spaces, optional
+//         label: Kind             # six spaces
+//         description: <text>    # six spaces, optional
 //         options:                # six spaces, only for dropdown
-//           - Doorgeglipte fout   # eight spaces
+//           - Missed error        # eight spaces
 //       validations:              # four spaces
-//         required: true          # six spaces; for `eerder` `required: false` or no validations block
+//         required: true          # six spaces; for `earlier` `required: false` or no validations block
 //
 // A value is on one line, unquoted or between double quotes (without escapes); values with `: ` or `#`
 // must be quoted. Empty lines and lines that start with `#` do not count. No other keys (also no
@@ -53,8 +53,8 @@ type Field = {
 
 type Form = { top: Map<string, string>; fields: Field[]; unknown: string[] };
 
-// CHANGED (leerlus/AC-1): AC text holds, its "Reuse and UX" moved with the form; the form's kinds are English (spec english-conversion-strings, part Z); was the nine Dutch
-// kinds of the base eb57d97, in the same order (the Dutch side of the concept lessonKind in rails/hooks/lib/bilingual.mjs).
+// CHANGED (leerlus/AC-1): AC text holds, its "Reuse and UX" moved with the form; the form's kinds are English (ADR 0116); was the nine Dutch
+// kinds of the base eb57d97, in the same order (the Dutch side of the concept lessonKind in rails/hooks/lib/parsed-words.mjs).
 const KINDS = [
   'Missed error',
   'Repeated manual work',
@@ -66,15 +66,15 @@ const KINDS = [
   'Coding agent strength',
   'Token efficiency',
 ];
-// CHANGED (leerlus/AC-1): AC text holds, its "Reuse and UX" moved with the form; the steps are English (spec english-conversion-strings, part Z); was 'Gouden pad of generator' and 'Padregel'.
+// CHANGED (leerlus/AC-1): AC text holds, its "Reuse and UX" moved with the form; the steps are English (ADR 0116); was 'Gouden pad of generator' and 'Padregel'.
 const LADDER = ['Type', 'Check', 'Golden path or generator', 'Skill', 'Path rule', 'AGENTS.md'];
 // Spec leerlus-herzien AC-1 (ADR 0081): the place for removing or simplifying is before the six steps.
-// CHANGED (leerlus-herzien/AC-1): the place is English (spec english-conversion-strings, part Z); was 'Schrappen of vereenvoudigen'.
+// CHANGED (leerlus-herzien/AC-1): the place is English (ADR 0116); was 'Schrappen of vereenvoudigen'.
 const SPOTS = ['Remove or simplify', ...LADDER];
 
 // Order, type, label and explanation literally from "Reuse and UX" of the spec.
-// CHANGED (leerlus/AC-1): AC text holds, its "Reuse and UX" moved with the form; labels and explanations are English (spec english-conversion-strings, part Z); was the eight
-// Dutch labels (the Dutch side of the concept issueFormHeading in rails/hooks/lib/bilingual.mjs) and the Dutch
+// CHANGED (leerlus/AC-1): AC text holds, its "Reuse and UX" moved with the form; labels and explanations are English (ADR 0116); was the eight
+// Dutch labels (the Dutch side of the concept issueFormHeading in rails/hooks/lib/parsed-words.mjs) and the Dutch
 // explanations of the base eb57d97, each translated as a whole sentence.
 const FIELDS = [
   { id: 'soort', type: 'dropdown', label: 'Kind', description: null, required: true },
@@ -126,7 +126,7 @@ const FIELDS = [
   },
 ];
 
-// CHANGED (leerlus/AC-2): AC text holds, its "Reuse and UX" moved with the form; the form description is English (spec english-conversion-strings, part Z); was the Dutch
+// CHANGED (leerlus/AC-2): AC text holds, its "Reuse and UX" moved with the form; the form description is English (ADR 0116); was the Dutch
 // description of the base eb57d97, translated as a whole sentence.
 const DESCRIPTION =
   'A lesson from building an app that can improve the template. Only in the template repo; no app code, app data or secrets.';
@@ -218,7 +218,7 @@ describe('leerpunt-sjabloon: fields and layout', () => {
 
   test('leerlus/AC-1: name, title and labels [lesson]', () => {
     expect([...form.top.keys()].sort()).toStrictEqual(['body', 'description', 'labels', 'name', 'title']);
-    // CHANGED (leerlus/AC-1): AC text holds, its "Reuse and UX" moved with the form; name and title prefix are English (spec english-conversion-strings, part Z); was 'Leerpunt' and 'Leerpunt: '.
+    // CHANGED (leerlus/AC-1): AC text holds, its "Reuse and UX" moved with the form; name and title prefix are English (ADR 0116); was 'Lesson' and 'Leerpunt: '.
     expect(form.top.get('name')).toBe('Lesson');
     expect(form.top.get('title')).toBe('Lesson: ');
     expect(form.top.get('labels')).toBe('[lesson]');
@@ -258,7 +258,7 @@ describe('leerpunt-sjabloon: no app data', () => {
 
   test('leerlus/AC-2: description, source and reproduction exclude app code, app data or secrets', () => {
     expect(form.top.get('description')).toBe(DESCRIPTION);
-    // CHANGED (leerlus/AC-2): AC text holds, its "Reuse and UX" moved with the form; the same fragments in English (spec english-conversion-strings, part Z); was the four Dutch
+    // CHANGED (leerlus/AC-2): AC text holds, its "Reuse and UX" moved with the form; the same fragments in English (ADR 0116); was the four Dutch
     // fragments of the base eb57d97, each the translated form of the same span (two whole sentences, two fragments).
     expect(form.top.get('description')).toContain('no app code, app data or secrets');
     expect(byId('bron')?.description).toContain('No app data, logs or screenshots.');
@@ -307,7 +307,7 @@ describe('leerlus-bewijs/AC-9 and AC-10 presorting, metrics and status', () => {
     expect(text).toContain('`lesson-without-evidence`');
   });
 
-  // CHANGED (gebouwd-zonder-nummer/AC-27, ADR 0104): `status: gebouwd` is converted to `goedgekeurd`; the comment
+  // CHANGED (gebouwd-zonder-nummer/AC-27, ADR 0104): `status: gebouwd` is converted to `approved`; the comment
   // # #538 stays.
   test('leerlus-bewijs/AC-10: spec leerlus is approved and the protocol counts picked up with closing evidence or outdated', () => {
     // The spec names #312; document-status demands the number of the build PR (ADR 0062), so #538.

@@ -1,5 +1,4 @@
-// What a name in JS/TS code is, shared by A5 (invariance-rename.mjs), the rename tool (rename-identifiers.mjs) and the
-// name check of `check:language` (spec english-conversion-identifiers, part A).
+// What a name in JS/TS code is, for the name check of `check:language` (check-language-names.mjs).
 import ts from 'typescript';
 
 /** @typedef {ts.Identifier | ts.PrivateIdentifier} Name */
@@ -47,52 +46,4 @@ export function namesIn(source) {
   };
   visit(source, false);
   return names;
-}
-
-/**
- * A shorthand (`{ count }`, `const { count } = o`, not a rest `...count`) is a property key and a variable at once.
- * @param {ts.Node} node
- */
-export function isShorthand(node) {
-  const parent = node.parent;
-  if (ts.isShorthandPropertyAssignment(parent)) return parent.name === node;
-  return (
-    ts.isBindingElement(parent) &&
-    parent.name === node &&
-    parent.propertyName === undefined &&
-    parent.dotDotDotToken === undefined &&
-    ts.isObjectBindingPattern(parent.parent)
-  );
-}
-
-/** Parents whose `name` is a property name. */
-const PROPERTY_PARENTS = new Set([
-  ts.SyntaxKind.PropertyAccessExpression,
-  ts.SyntaxKind.PropertyAssignment,
-  ts.SyntaxKind.PropertySignature,
-  ts.SyntaxKind.PropertyDeclaration,
-  ts.SyntaxKind.MethodDeclaration,
-  ts.SyntaxKind.MethodSignature,
-  ts.SyntaxKind.GetAccessor,
-  ts.SyntaxKind.SetAccessor,
-  ts.SyntaxKind.EnumMember,
-  ts.SyntaxKind.JsxAttribute,
-  ts.SyntaxKind.JSDocPropertyTag,
-  ts.SyntaxKind.MetaProperty,
-]);
-
-/**
- * A name that is looked up on something else, not in the scope: a key, an access, a member of a namespace or module, or
- * a label. A shorthand is not one here (isShorthand).
- * @param {ts.Node} node
- */
-export function isPropertyName(node) {
-  const parent = node.parent;
-  if (ts.isQualifiedName(parent)) return parent.right === node;
-  if (ts.isImportTypeNode(parent)) return parent.qualifier === node;
-  if (ts.isBindingElement(parent)) return parent.propertyName === node;
-  if (ts.isImportSpecifier(parent)) return parent.propertyName === node;
-  if (ts.isExportSpecifier(parent)) return parent.propertyName !== undefined && parent.name === node;
-  if (ts.isLabeledStatement(parent) || ts.isBreakOrContinueStatement(parent)) return parent.label === node;
-  return PROPERTY_PARENTS.has(parent.kind) && 'name' in parent && parent.name === node;
 }

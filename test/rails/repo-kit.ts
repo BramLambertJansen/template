@@ -34,7 +34,7 @@ export const GATES_TEMPLATE = JSON.stringify({
   maintenance: { repository: 'BramLambertJansen/template' },
   ...(typeof GATES_REAL === 'object' && GATES_REAL !== null ? GATES_REAL : {}),
 });
-export const GATES_APP = JSON.stringify({ paden: {}, template: { repository: 'acme/sjabloon' } });
+export const GATES_APP = JSON.stringify({ paths: {}, template: { repository: 'acme/sjabloon' } });
 
 export function git(cwd: string, date: string | undefined, ...args: string[]): void {
   const env = { ...process.env, ...(date === undefined ? {} : { GIT_COMMITTER_DATE: date, GIT_AUTHOR_DATE: date }) };
@@ -65,20 +65,15 @@ export function makeGateRepo(setup: Setup = {}): string {
     'package.json': JSON.stringify({ scripts: {} }),
     'src/leeg.ts': 'export {};\n',
     '.kit/baseline.json': '{}\n',
-    // GEWIJZIGD (english-conversion-tools/AC-1): a template repo carries the rename map, or the strict channel is red.
-    '.kit/rename-map.json': readFileSync(path.join(ROOT, '.kit/rename-map.json'), 'utf8'),
-    // GEWIJZIGD (english-conversion-tools/AC-16): a template repo carries a minimal glossary, or the strict `glossary` channel is red.
-    // GEWIJZIGD (english-conversion-expand/AC-2): the strict bilingual-table channel needs the glossary rows of the word table, so the fixture carries the real glossary.
+    // CHANGED (english-conversion-contract/AC-24): a template repo carries a minimal glossary, or the strict `glossary` channel is red.
     'docs/glossary.md': readFileSync(path.join(ROOT, 'docs/glossary.md'), 'utf8'),
     // The real glossary links to this ADR; check-docs reports a link that points to nothing.
-    'docs/template/adr/0116-english-as-repository-language.md': '# 0116 — Stub\n\nStatus: geaccepteerd\n',
-    // GEWIJZIGD (english-conversion-tools/AC-15): a template repo carries `.git-blame-ignore-revs`, or the strict channel is red.
+    'docs/template/adr/0116-english-as-repository-language.md': '# 0116 — Stub\n\nStatus: accepted\n',
+    // CHANGED (english-conversion-contract/AC-23): a template repo carries `.git-blame-ignore-revs`, or the strict channel is red.
     '.git-blame-ignore-revs': '# Commits that `git blame` skips (header comment only; no SHAs in the fixture).\n',
-    // GEWIJZIGD (english-conversion-tools/AC-18): a template repo carries the parser keyword file, or the strict channel is red.
-    '.kit/parser-keywords.json': '{"version":1,"entries":[]}\n',
     '.claude/gates.json': gates,
     '.github/CODEOWNERS': readFileSync(path.join(ROOT, '.github/CODEOWNERS'), 'utf8'),
-    [SPEC]: '---\nstatus: voorstel\nnamespace: x\n---\n\n# X\n',
+    [SPEC]: '---\nstatus: proposed\nnamespace: x\n---\n\n# X\n',
   };
   Object.assign(files, setup.extraFiles ?? {});
   for (const map of setup.extraDirs ?? []) mkdirSync(path.join(dir, map), { recursive: true });

@@ -1,8 +1,8 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, test } from 'vitest';
-import { yamlSpans } from '../../scripts/kit/invariance-literals.mjs';
-import { commentRanges } from '../../scripts/kit/invariance-scan.mjs';
+import { yamlSpans } from '../../scripts/kit/literal-spans.mjs';
+import { commentRanges } from '../../scripts/kit/comment-ranges.mjs';
 import { inTemplate } from '../../scripts/kit/template-release.mjs';
 import { expectAbsent } from '../support/absence.ts';
 import { expandAliases } from './workflow-text.ts';

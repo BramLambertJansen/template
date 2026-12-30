@@ -55,7 +55,7 @@ describe('writeSnapshot refuses symlinks', () => {
   test('a dangling symlink as target file: refused', () => {
     const { root, outside } = worktree();
     mkdirSync(path.join(root, 'db'));
-    symlinkSync(path.join(outside, 'nieuw'), path.join(root, SQL));
+    symlinkSync(path.join(outside, 'new'), path.join(root, SQL));
     expect(() => {
       writeSnapshot(root, CONTENT);
     }).toThrow(/symlink/);

@@ -58,7 +58,7 @@ describe('review-checklists', () => {
     },
   );
 
-  // GEWIJZIGD (english-conversion-rulebook/AC-14): the reviewer instruction is English, so the term is "risk class".
+  // CHANGED (english-conversion-rulebook/AC-14): the reviewer instruction is English, so the term is "risk class".
   test('review-checklists AC-3 english-conversion-rulebook/AC-14: reviewer.md refers to the doc, names risk class and stays ≤ 3900 bytes', () => {
     const reviewer = readFileSync(REVIEWER, 'utf8');
     expect(reviewer).toContain('docs/operations/review-checklists.md');
@@ -69,12 +69,12 @@ describe('review-checklists', () => {
   // CHANGED: "beschermd pad" is no longer a term since WP2 (framework R-REPO-03); the Way of working now names a gate
   // path.
   // CHANGED (english-conversion-docs/AC-16): the section is "Way of working" and the key words are English; the code
-  // span `git diff <vorige-sha>..HEAD` stays verbatim (D13).
-  test('review-checklists AC-4: Way of working demands one full review, git diff <vorige-sha>..HEAD and a new assessment on a new file, gate path or rail', () => {
+  // span `git diff <previous-sha>..HEAD` stays verbatim (D13).
+  test('review-checklists AC-4: Way of working demands one full review, git diff <previous-sha>..HEAD and a new assessment on a new file, gate path or rail', () => {
     expect(existsSync(DOC), `${DOC} is missing`).toBe(true);
     const method = sections(doc).find((s) => s.heading === 'Way of working')?.body ?? '';
     expect(method).toContain('one full review');
-    expect(method).toContain('git diff <vorige-sha>..HEAD');
+    expect(method).toContain('git diff <previous-sha>..HEAD');
     expect(method).toMatch(/new file/i);
     expect(method).toMatch(/gate path/i);
     expect(method).toMatch(/rail/i);

@@ -22,10 +22,10 @@ const TEMPLATE_SPECS = 'docs/template/specs/';
 const adr = (number: string, status: string, title = 'Demo'): string => `# ${number} — ${title}\n\nStatus: ${status}\n`;
 // `acs`: the AC numbers of the spec (namespace demo); the AC is built when a test file names `demo/AC-n` (ADR 0104).
 const spec = (status: string, acs: number[] = []): string =>
-  `---\nstatus: ${status}\nnamespace: demo\n---\n\n# Demo\n\n## Hergebruik en UX\n\nKit.\n${
+  `---\nstatus: ${status}\nnamespace: demo\n---\n\n# Demo\n\n## Reuse and UX\n\nKit.\n${
     acs.length === 0
       ? ''
-      : `\n## Acceptatiecriteria\n\n${acs.map((n) => `- **demo/AC-${String(n)}** — Given something, then this.\n`).join('')}`
+      : `\n## Acceptance criteria\n\n${acs.map((n) => `- **demo/AC-${String(n)}** — Given something, then this.\n`).join('')}`
   }`;
 const covers = (...acs: number[]): string =>
   acs.map((n) => `test('demo/AC-${String(n)}: something', () => {});\n`).join('');
@@ -79,22 +79,22 @@ const nextOf = (root: string, ...args: string[]) => next(output(root, 'adr', ...
 describe('templateregime/AC-11 feiten adr: two lists with a heading per directory, app first', () => {
   test('templateregime/AC-11 every directory its own heading and list, the directory of the app before that of the template', () => {
     const { root } = empty();
-    write(root, 'docs/adr/0001-app.md', adr('0001', 'geaccepteerd', 'App decision'));
-    write(root, 'docs/template/adr/0002-template.md', adr('0002', 'geaccepteerd', 'Template decision'));
+    write(root, 'docs/adr/0001-app.md', adr('0001', 'accepted', 'App decision'));
+    write(root, 'docs/template/adr/0002-template.md', adr('0002', 'accepted', 'Template decision'));
     commit(root);
 
     const text = output(root, 'adr');
     const perMap = lists(text);
 
     expect([...perMap.keys()]).toStrictEqual([APP, TEMPLATE]);
-    expect(perMap.get(APP)).toStrictEqual(['- 0001 · App decision · geaccepteerd']);
-    expect(perMap.get(TEMPLATE)).toStrictEqual(['- 0002 · Template decision · geaccepteerd']);
+    expect(perMap.get(APP)).toStrictEqual(['- 0001 · App decision · accepted']);
+    expect(perMap.get(TEMPLATE)).toStrictEqual(['- 0002 · Template decision · accepted']);
     expect(text.indexOf(`${APP}:`)).toBeLessThan(text.indexOf(`${TEMPLATE}:`));
   });
 
   test('templateregime/AC-11 an empty directory of the app stays visible as a heading without rows', () => {
     const { root } = empty();
-    write(root, 'docs/template/adr/0002-template.md', adr('0002', 'geaccepteerd'));
+    write(root, 'docs/template/adr/0002-template.md', adr('0002', 'accepted'));
     commit(root);
 
     const perMap = lists(output(root, 'adr'));
@@ -106,28 +106,28 @@ describe('templateregime/AC-11 feiten adr: two lists with a heading per director
 
   test('templateregime/AC-11 the count line (overig) is under its own heading per directory', () => {
     const { root } = empty();
-    write(root, 'docs/adr/0001-app.md', adr('0001', 'vervallen'));
-    write(root, 'docs/template/adr/0001-template.md', adr('0001', 'vervangen door 0002'));
-    write(root, 'docs/template/adr/0002-template.md', adr('0002', 'geaccepteerd'));
+    write(root, 'docs/adr/0001-app.md', adr('0001', 'withdrawn'));
+    write(root, 'docs/template/adr/0001-template.md', adr('0001', 'superseded by 0002'));
+    write(root, 'docs/template/adr/0002-template.md', adr('0002', 'accepted'));
     commit(root);
 
     const text = output(root, 'adr');
 
-    expect(text).toContain(`rest ${APP}: 0 older geaccepteerd, 1 superseded/withdrawn`);
-    expect(text).toContain(`rest ${TEMPLATE}: 0 older geaccepteerd, 1 superseded/withdrawn`);
+    expect(text).toContain(`rest ${APP}: 0 older accepted, 1 superseded/withdrawn`);
+    expect(text).toContain(`rest ${TEMPLATE}: 0 older accepted, 1 superseded/withdrawn`);
     expect(lists(text).get(APP)).toStrictEqual([]);
   });
 
   test('templateregime/AC-11 --all shows the full list per directory and no count line', () => {
     const { root } = empty();
-    write(root, 'docs/adr/0001-app.md', adr('0001', 'vervallen', 'Old'));
-    write(root, 'docs/template/adr/0001-template.md', adr('0001', 'vervangen door 0002', 'Older'));
+    write(root, 'docs/adr/0001-app.md', adr('0001', 'withdrawn', 'Old'));
+    write(root, 'docs/template/adr/0001-template.md', adr('0001', 'superseded by 0002', 'Older'));
     commit(root);
 
     const text = output(root, 'adr', '--all');
 
-    expect(lists(text).get(APP)).toStrictEqual(['- 0001 · Old · vervallen']);
-    expect(lists(text).get(TEMPLATE)).toStrictEqual(['- 0001 · Older · vervangen door 0002']);
+    expect(lists(text).get(APP)).toStrictEqual(['- 0001 · Old · withdrawn']);
+    expect(lists(text).get(TEMPLATE)).toStrictEqual(['- 0001 · Older · superseded by 0002']);
     expect(text).not.toContain('rest ');
   });
 });
@@ -135,16 +135,16 @@ describe('templateregime/AC-11 feiten adr: two lists with a heading per director
 describe('templateregime/AC-11 feiten specs: two lists with a heading per directory, app first', () => {
   test('templateregime/AC-11 every directory its own heading and list, the directory of the app before that of the template', () => {
     const { root } = empty();
-    write(root, 'docs/specs/app-spec.md', spec('goedgekeurd'));
-    write(root, 'docs/template/specs/template-spec.md', spec('voorstel'));
+    write(root, 'docs/specs/app-spec.md', spec('approved'));
+    write(root, 'docs/template/specs/template-spec.md', spec('proposed'));
     commit(root);
 
     const text = output(root, 'specs');
     const perMap = lists(text);
 
     expect([...perMap.keys()]).toStrictEqual([APP_SPECS, TEMPLATE_SPECS]);
-    expect(perMap.get(APP_SPECS)).toStrictEqual(['- app-spec.md · goedgekeurd']);
-    expect(perMap.get(TEMPLATE_SPECS)).toStrictEqual(['- template-spec.md · voorstel']);
+    expect(perMap.get(APP_SPECS)).toStrictEqual(['- app-spec.md · approved']);
+    expect(perMap.get(TEMPLATE_SPECS)).toStrictEqual(['- template-spec.md · proposed']);
     expect(text.indexOf(`${APP_SPECS}:`)).toBeLessThan(text.indexOf(`${TEMPLATE_SPECS}:`));
   });
 
@@ -152,64 +152,54 @@ describe('templateregime/AC-11 feiten specs: two lists with a heading per direct
     const { root } = empty();
     write(root, 'docs/specs/_template.md', '# Template\n');
     write(root, 'docs/specs/_mini.md', '# Mini\n');
-    write(root, 'docs/template/specs/echt.md', spec('goedgekeurd'));
+    write(root, 'docs/template/specs/echt.md', spec('approved'));
     commit(root);
 
     const perMap = lists(output(root, 'specs'));
 
     expect(perMap.get(APP_SPECS)).toStrictEqual([]);
-    expect(perMap.get(TEMPLATE_SPECS)).toStrictEqual(['- echt.md · goedgekeurd']);
+    expect(perMap.get(TEMPLATE_SPECS)).toStrictEqual(['- echt.md · approved']);
   });
 
-  // ADR 0104: `gebouwd` follows from the AC coverage (a test file names `demo/AC-n`), not from the status line; the
-  // count line counts the derived status. An old `status: gebouwd` without coverage reads as `goedgekeurd` and so is
-  // in the list.
-  test('templateregime/AC-11 the count line counts per directory the specs with a derived status other than voorstel, goedgekeurd and deels', () => {
+  // ADR 0104: `built` follows from the AC coverage (a test file names `demo/AC-n`), not from the status line; the
+  // count line counts the derived status.
+  test('templateregime/AC-11 the count line counts per directory the specs with a derived status other than proposed, approved and partly', () => {
     const { root } = empty();
     write(root, 'test/demo.test.ts', covers(1));
-    write(root, 'docs/specs/oud.md', spec('goedgekeurd', [1]));
-    write(root, 'docs/template/specs/a.md', spec('goedgekeurd', [1]));
-    write(root, 'docs/template/specs/b.md', spec('goedgekeurd', [1]));
-    write(root, 'docs/template/specs/c.md', spec('vervallen'));
+    write(root, 'docs/specs/oud.md', spec('approved', [1]));
+    write(root, 'docs/template/specs/a.md', spec('approved', [1]));
+    write(root, 'docs/template/specs/b.md', spec('approved', [1]));
+    write(root, 'docs/template/specs/c.md', spec('withdrawn'));
     commit(root);
 
     const text = output(root, 'specs');
 
-    expect(text).toContain(`rest ${APP_SPECS}: 1 gebouwd (feiten specs --all or ${APP_SPECS})`);
-    expect(text).toContain(`rest ${TEMPLATE_SPECS}: 2 gebouwd, 1 vervallen (feiten specs --all or ${TEMPLATE_SPECS})`);
+    expect(text).toContain(`rest ${APP_SPECS}: 1 built (facts specs --all or ${APP_SPECS})`);
+    expect(text).toContain(`rest ${TEMPLATE_SPECS}: 2 built, 1 withdrawn (facts specs --all or ${TEMPLATE_SPECS})`);
   });
 
-  test('templateregime/AC-11 a partly built spec is in the list as deels n/m, also with an old status: gebouwd', () => {
+  test('templateregime/AC-11 a partly built spec is in the list as partly n/m', () => {
     const { root } = empty();
     write(root, 'test/demo.test.ts', covers(1));
-    write(root, 'docs/template/specs/deels.md', spec('goedgekeurd', [1, 2]));
-    write(root, 'docs/template/specs/oud.md', spec('gebouwd', [1, 2]));
+    write(root, 'docs/template/specs/partly.md', spec('approved', [1, 2]));
     commit(root);
 
     const perMap = lists(output(root, 'specs'));
 
-    expect(perMap.get(TEMPLATE_SPECS)).toStrictEqual(['- deels.md · deels 1/2', '- oud.md · deels 1/2']);
-  });
-
-  test('templateregime/AC-11 an old status: gebouwd without any coverage reads as goedgekeurd', () => {
-    const { root } = empty();
-    write(root, 'docs/template/specs/oud.md', spec('gebouwd', [1]));
-    commit(root);
-
-    expect(lists(output(root, 'specs')).get(TEMPLATE_SPECS)).toStrictEqual(['- oud.md · goedgekeurd']);
+    expect(perMap.get(TEMPLATE_SPECS)).toStrictEqual(['- partly.md · partly 1/2']);
   });
 
   test('templateregime/AC-11 --all shows all specs per directory, built ones too', () => {
     const { root } = empty();
     write(root, 'test/demo.test.ts', covers(1));
-    write(root, 'docs/specs/oud.md', spec('goedgekeurd', [1]));
-    write(root, 'docs/template/specs/nieuw.md', spec('vervallen'));
+    write(root, 'docs/specs/oud.md', spec('approved', [1]));
+    write(root, 'docs/template/specs/nieuw.md', spec('withdrawn'));
     commit(root);
 
     const text = output(root, 'specs', '--all');
 
-    expect(lists(text).get(APP_SPECS)).toStrictEqual(['- oud.md · gebouwd']);
-    expect(lists(text).get(TEMPLATE_SPECS)).toStrictEqual(['- nieuw.md · vervallen']);
+    expect(lists(text).get(APP_SPECS)).toStrictEqual(['- oud.md · built']);
+    expect(lists(text).get(TEMPLATE_SPECS)).toStrictEqual(['- nieuw.md · withdrawn']);
     expect(text).not.toContain('rest ');
   });
 });
@@ -223,10 +213,10 @@ describe('templateregime/AC-11 the next ADR number counts per directory', () => 
 
   test('templateregime/AC-11 the next number counts over the full list, also when the highest is withdrawn', () => {
     const { root } = empty();
-    write(root, 'docs/adr/0010-actief.md', adr('0010', 'geaccepteerd'));
-    write(root, 'docs/adr/0052-laatste.md', adr('0052', 'vervallen'));
-    write(root, 'docs/template/adr/0020-actief.md', adr('0020', 'geaccepteerd'));
-    write(root, 'docs/template/adr/0031-laatste.md', adr('0031', 'vervangen door 0020'));
+    write(root, 'docs/adr/0010-actief.md', adr('0010', 'accepted'));
+    write(root, 'docs/adr/0052-laatste.md', adr('0052', 'withdrawn'));
+    write(root, 'docs/template/adr/0020-actief.md', adr('0020', 'accepted'));
+    write(root, 'docs/template/adr/0031-laatste.md', adr('0031', 'superseded by 0020'));
     commit(root);
 
     expect(nextOf(root)).toStrictEqual({ [APP]: '0053', [TEMPLATE]: '0032' });
@@ -234,8 +224,8 @@ describe('templateregime/AC-11 the next ADR number counts per directory', () => 
 
   test('templateregime/AC-11 the default and --all give the same next number', () => {
     const { root } = empty();
-    write(root, 'docs/adr/0052-laatste.md', adr('0052', 'vervallen'));
-    write(root, 'docs/template/adr/0031-laatste.md', adr('0031', 'vervallen'));
+    write(root, 'docs/adr/0052-laatste.md', adr('0052', 'withdrawn'));
+    write(root, 'docs/template/adr/0031-laatste.md', adr('0031', 'withdrawn'));
     commit(root);
 
     expect(nextOf(root, '--all')).toStrictEqual(nextOf(root));
@@ -243,8 +233,8 @@ describe('templateregime/AC-11 the next ADR number counts per directory', () => 
 
   test('templateregime/AC-11 a removed number stays reserved in its directory without a fictitious ADR in the list', () => {
     const { root } = empty();
-    write(root, 'docs/adr/0070-oud.md', adr('0070', 'vervallen'));
-    write(root, 'docs/template/adr/0080-oud.md', adr('0080', 'vervallen'));
+    write(root, 'docs/adr/0070-oud.md', adr('0070', 'withdrawn'));
+    write(root, 'docs/template/adr/0080-oud.md', adr('0080', 'withdrawn'));
     commit(root);
     git(root, ['rm', 'docs/adr/0070-oud.md', 'docs/template/adr/0080-oud.md']);
     commit(root);
@@ -255,15 +245,15 @@ describe('templateregime/AC-11 the next ADR number counts per directory', () => 
     expect(lists(text).get(APP)).toStrictEqual([]);
     expect(lists(text).get(TEMPLATE)).toStrictEqual([]);
     expectAbsent(text, /^- (0070|0080) /m, {
-      recognizes: ['- 0070 · Demo · vervallen', '- 0080 · Demo · vervallen'],
-      allows: ['- 0071 · Demo · vervallen'],
+      recognizes: ['- 0070 · Demo · withdrawn', '- 0080 · Demo · withdrawn'],
+      allows: ['- 0071 · Demo · withdrawn'],
     });
   });
 
   test('templateregime/AC-11 a number that main used in a directory after branching off is avoided in that directory', () => {
     const { root, base } = empty();
-    write(root, 'docs/adr/0070-main.md', adr('0070', 'geaccepteerd'));
-    write(root, 'docs/template/adr/0080-main.md', adr('0080', 'geaccepteerd'));
+    write(root, 'docs/adr/0070-main.md', adr('0070', 'accepted'));
+    write(root, 'docs/template/adr/0080-main.md', adr('0080', 'accepted'));
     const main = commit(root);
     git(root, ['update-ref', 'refs/remotes/origin/main', main]);
     git(root, ['checkout', '--detach', base]);
@@ -273,7 +263,7 @@ describe('templateregime/AC-11 the next ADR number counts per directory', () => 
 
   test('templateregime/AC-11 a number in docs/adr/ reserves nothing in docs/template/adr/', () => {
     const { root } = empty();
-    write(root, 'docs/adr/0090-app.md', adr('0090', 'geaccepteerd'));
+    write(root, 'docs/adr/0090-app.md', adr('0090', 'accepted'));
     commit(root);
 
     expect(nextOf(root)).toStrictEqual({ [APP]: '0091', [TEMPLATE]: '0001' });
@@ -281,7 +271,7 @@ describe('templateregime/AC-11 the next ADR number counts per directory', () => 
 
   test('templateregime/AC-11 a number in docs/template/adr/ reserves nothing in docs/adr/', () => {
     const { root } = empty();
-    write(root, 'docs/template/adr/0090-template.md', adr('0090', 'geaccepteerd'));
+    write(root, 'docs/template/adr/0090-template.md', adr('0090', 'accepted'));
     commit(root);
 
     expect(nextOf(root)).toStrictEqual({ [APP]: '0001', [TEMPLATE]: '0091' });
@@ -289,7 +279,7 @@ describe('templateregime/AC-11 the next ADR number counts per directory', () => 
 
   test('templateregime/AC-11 a removed number in one directory reserves nothing in the other', () => {
     const { root } = empty();
-    write(root, 'docs/template/adr/0090-oud.md', adr('0090', 'vervallen'));
+    write(root, 'docs/template/adr/0090-oud.md', adr('0090', 'withdrawn'));
     commit(root);
     git(root, ['rm', 'docs/template/adr/0090-oud.md']);
     commit(root);
@@ -300,7 +290,7 @@ describe('templateregime/AC-11 the next ADR number counts per directory', () => 
   test('templateregime/AC-11 a non-ADR file in the docs directories reserves no number', () => {
     const { root } = empty();
     write(root, 'docs/adr/README.md', '# ADR\n');
-    write(root, 'docs/template/specs/0099-geen-adr.md', spec('voorstel'));
+    write(root, 'docs/template/specs/0099-geen-adr.md', spec('proposed'));
     commit(root);
 
     expect(nextOf(root)).toStrictEqual({ [APP]: '0001', [TEMPLATE]: '0001' });
@@ -313,32 +303,32 @@ describe('templateregime/AC-11 the next ADR number counts per directory', () => 
 describe('templateregime/AC-11 a leftover docs/adr/archief/ counts for docs/adr/ and not for the template', () => {
   test('templateregime/AC-11 the archive counts, also when it has the highest number', () => {
     const { root } = empty();
-    write(root, 'docs/adr/0050-actief.md', adr('0050', 'geaccepteerd'));
-    write(root, 'docs/adr/archief/0090-oud.md', adr('0090', 'vervallen'));
+    write(root, 'docs/adr/0050-actief.md', adr('0050', 'accepted'));
+    write(root, 'docs/adr/archief/0090-oud.md', adr('0090', 'withdrawn'));
 
     expect(nextOf(root)).toStrictEqual({ [APP]: '0091', [TEMPLATE]: '0001' });
   });
 
   test('templateregime/AC-11 docs/adr/ counts, also when the archive ends lower', () => {
     const { root } = empty();
-    write(root, 'docs/adr/0090-actief.md', adr('0090', 'geaccepteerd'));
-    write(root, 'docs/adr/archief/0050-oud.md', adr('0050', 'vervallen'));
+    write(root, 'docs/adr/0090-actief.md', adr('0090', 'accepted'));
+    write(root, 'docs/adr/archief/0050-oud.md', adr('0050', 'withdrawn'));
 
     expect(nextOf(root)).toStrictEqual({ [APP]: '0091', [TEMPLATE]: '0001' });
   });
 
   test('templateregime/AC-11 the list does not show the archive', () => {
     const { root } = empty();
-    write(root, 'docs/adr/0050-actief.md', adr('0050', 'geaccepteerd'));
-    write(root, 'docs/adr/archief/0049-oud.md', adr('0049', 'geaccepteerd'));
-    write(root, 'docs/adr/archief/0048-oud.md', adr('0048', 'vervangen door 0050'));
+    write(root, 'docs/adr/0050-actief.md', adr('0050', 'accepted'));
+    write(root, 'docs/adr/archief/0049-oud.md', adr('0049', 'accepted'));
+    write(root, 'docs/adr/archief/0048-oud.md', adr('0048', 'superseded by 0050'));
 
     const text = output(root, 'adr', '--all');
 
-    expect(lists(text).get(APP)).toStrictEqual(['- 0050 · Demo · geaccepteerd']);
+    expect(lists(text).get(APP)).toStrictEqual(['- 0050 · Demo · accepted']);
     expectAbsent(text, /^- (0049|0048) /m, {
-      recognizes: ['- 0049 · Demo · geaccepteerd', '- 0048 · Demo · vervangen door 0050'],
-      allows: ['- 0050 · Demo · geaccepteerd'],
+      recognizes: ['- 0049 · Demo · accepted', '- 0048 · Demo · superseded by 0050'],
+      allows: ['- 0050 · Demo · accepted'],
     });
   });
 });
@@ -355,8 +345,8 @@ describe('templateregime/AC-11 the next ADR number counts remote branches and ot
   /** A repo with ADR 0010 in both directories on main, so that "unchanged" is a real number (0011). */
   function withBase(): string {
     const { root } = empty();
-    write(root, 'docs/adr/0010-basis.md', adr('0010', 'geaccepteerd'));
-    write(root, 'docs/template/adr/0010-basis.md', adr('0010', 'geaccepteerd'));
+    write(root, 'docs/adr/0010-basis.md', adr('0010', 'accepted'));
+    write(root, 'docs/template/adr/0010-basis.md', adr('0010', 'accepted'));
     const main = commit(root);
     git(root, ['update-ref', 'refs/remotes/origin/main', main]);
     return root;
@@ -384,7 +374,7 @@ describe('templateregime/AC-11 the next ADR number counts remote branches and ot
     'templateregime/AC-11 a remote branch with a higher number in %s: the next number is one higher, the other directory stays',
     (map, other) => {
       const root = withBase();
-      remoteBranch(root, 'feat/x', { [numberIn(map, '0094')]: adr('0094', 'voorgesteld') });
+      remoteBranch(root, 'feat/x', { [numberIn(map, '0094')]: adr('0094', 'proposed') });
 
       expect(nextOf(root)).toStrictEqual({ [map]: '0095', [other]: '0011' });
     },
@@ -395,7 +385,7 @@ describe('templateregime/AC-11 the next ADR number counts remote branches and ot
     (map, other) => {
       const root = withBase();
       const second = extraWorktree(root);
-      write(second, numberIn(map, '0096'), adr('0096', 'voorgesteld'));
+      write(second, numberIn(map, '0096'), adr('0096', 'proposed'));
 
       expect(nextOf(root)).toStrictEqual({ [map]: '0097', [other]: '0011' });
     },
@@ -404,7 +394,7 @@ describe('templateregime/AC-11 the next ADR number counts remote branches and ot
   test('templateregime/AC-11 from the second worktree too, an uncommitted ADR in the first worktree counts', () => {
     const root = withBase();
     const second = extraWorktree(root);
-    write(root, numberIn(APP, '0093'), adr('0093', 'voorgesteld'));
+    write(root, numberIn(APP, '0093'), adr('0093', 'proposed'));
 
     expect(nextOf(second)).toStrictEqual({ [APP]: '0094', [TEMPLATE]: '0011' });
   });
@@ -412,16 +402,16 @@ describe('templateregime/AC-11 the next ADR number counts remote branches and ot
   test('templateregime/AC-11 a remote branch without new ADRs does not change the next number', () => {
     const root = withBase();
     remoteBranch(root, 'feat/without', { 'src/voorbeeld.ts': 'export const x = 1;\n' });
-    remoteBranch(root, 'feat/old', { 'docs/adr/0005-oud.md': adr('0005', 'geaccepteerd') });
+    remoteBranch(root, 'feat/old', { 'docs/adr/0005-oud.md': adr('0005', 'accepted') });
 
     expect(nextOf(root)).toStrictEqual(base);
   });
 
   test('templateregime/AC-11 a number in one directory reserves nothing in the other, not via a branch or worktree either', () => {
     const root = withBase();
-    remoteBranch(root, 'feat/app', { [numberIn(APP, '0094')]: adr('0094', 'voorgesteld') });
+    remoteBranch(root, 'feat/app', { [numberIn(APP, '0094')]: adr('0094', 'proposed') });
     const second = extraWorktree(root);
-    write(second, numberIn(TEMPLATE, '0050'), adr('0050', 'voorgesteld'));
+    write(second, numberIn(TEMPLATE, '0050'), adr('0050', 'proposed'));
 
     expect(nextOf(root)).toStrictEqual({ [APP]: '0095', [TEMPLATE]: '0051' });
   });
@@ -430,18 +420,18 @@ describe('templateregime/AC-11 the next ADR number counts remote branches and ot
     const root = withBase();
     const invalid = ['0095_x.md', '00950-x.md', '095-x.md', 'README.md', '_template.md', 'x0095-x.md', 'sub/0095-x.md'];
     remoteBranch(root, 'feat/invalid', {
-      ...Object.fromEntries(invalid.map((name) => [`${APP}${name}`, adr('0095', 'voorgesteld')])),
-      ...Object.fromEntries(invalid.map((name) => [`${TEMPLATE}${name}`, adr('0095', 'voorgesteld')])),
+      ...Object.fromEntries(invalid.map((name) => [`${APP}${name}`, adr('0095', 'proposed')])),
+      ...Object.fromEntries(invalid.map((name) => [`${TEMPLATE}${name}`, adr('0095', 'proposed')])),
     });
     const second = extraWorktree(root);
-    for (const name of invalid) write(second, `${APP}${name}`, adr('0095', 'voorgesteld'));
+    for (const name of invalid) write(second, `${APP}${name}`, adr('0095', 'proposed'));
 
     expect(nextOf(root)).toStrictEqual(base);
   });
 
   test('templateregime/AC-11 without remote branches and without an extra worktree the next number is as before', () => {
     const root = withBase();
-    write(root, 'docs/adr/archief/0020-oud.md', adr('0020', 'vervallen'));
+    write(root, 'docs/adr/archief/0020-oud.md', adr('0020', 'withdrawn'));
 
     expect(git(root, ['worktree', 'list', '--porcelain']).split('\n\n')).toHaveLength(1);
     expect(git(root, ['for-each-ref', 'refs/remotes/origin/'])).not.toContain('feat/');
@@ -451,9 +441,9 @@ describe('templateregime/AC-11 the next ADR number counts remote branches and ot
   test('templateregime/AC-11 a worktree that no longer exists does not crash the script and the other worktrees count', () => {
     const root = withBase();
     const gone = extraWorktree(root);
-    write(gone, numberIn(APP, '0099'), adr('0099', 'voorgesteld'));
+    write(gone, numberIn(APP, '0099'), adr('0099', 'proposed'));
     const stays = extraWorktree(root);
-    write(stays, numberIn(TEMPLATE, '0060'), adr('0060', 'voorgesteld'));
+    write(stays, numberIn(TEMPLATE, '0060'), adr('0060', 'proposed'));
     rmSync(gone, { recursive: true, force: true });
 
     expect(git(root, ['worktree', 'list', '--porcelain'])).toContain('prunable');
@@ -463,10 +453,10 @@ describe('templateregime/AC-11 the next ADR number counts remote branches and ot
 
 describe('templateregime/AC-11 feiten-tekst: the next number of one directory', () => {
   const ADRS = [
-    { number: '0001', title: 'Old', status: 'vervangen door 0039' },
-    { number: '0039', title: 'Stack', status: 'geaccepteerd' },
-    { number: '0039', title: 'Lintcache', status: 'vervallen' },
-    { number: '0040', title: 'Parked', status: 'voorgesteld' },
+    { number: '0001', title: 'Old', status: 'superseded by 0039' },
+    { number: '0039', title: 'Stack', status: 'accepted' },
+    { number: '0039', title: 'Lintcache', status: 'withdrawn' },
+    { number: '0040', title: 'Parked', status: 'proposed' },
   ];
 
   test('templateregime/AC-11 nextAdr returns one bare number: the highest plus one, duplicate numbers and gaps count', () => {
@@ -475,7 +465,7 @@ describe('templateregime/AC-11 feiten-tekst: the next number of one directory', 
   });
 
   test('templateregime/AC-11 adrOverview counts the next number over the full list, also when the highest is withdrawn', () => {
-    const list = [...ADRS, { number: '0052', title: 'Last', status: 'vervallen' }];
+    const list = [...ADRS, { number: '0052', title: 'Last', status: 'withdrawn' }];
 
     expect(adrOverview(list, false).next).toBe('0053');
     expect(adrOverview(list, true).next).toBe('0053');
@@ -498,12 +488,12 @@ describe('templateregime/AC-11 feiten in the real repo', () => {
     const standard = output(REPO, 'adr');
     const all = output(REPO, 'adr', '--all');
 
-    expectAbsent(standard, /· (vervallen|vervangen door \d{4})$/m, {
-      recognizes: ['- 0001 · Old · vervallen', '- 0001 · Old · vervangen door 0039'],
-      allows: ['- 0039 · Stack · geaccepteerd'],
+    expectAbsent(standard, /· (withdrawn|superseded by \d{4})$/m, {
+      recognizes: ['- 0001 · Old · withdrawn', '- 0001 · Old · superseded by 0039'],
+      allows: ['- 0039 · Stack · accepted'],
     });
     expect(standard).toMatch(
-      /^rest docs\/template\/adr\/: \d+ older geaccepteerd, \d+ superseded\/withdrawn \(feiten adr --all/m,
+      /^rest docs\/template\/adr\/: \d+ older accepted, \d+ superseded\/withdrawn \(facts adr --all/m,
     );
     expect(all).not.toContain('rest ');
     expect(telling(all)).toBeGreaterThan(telling(standard));
@@ -568,19 +558,19 @@ describe('templateregime/AC-11 feiten --json', () => {
 
   function fixture() {
     const { root } = empty();
-    write(root, 'docs/adr/0001-app.md', adr('0001', 'geaccepteerd', 'App'));
-    write(root, 'docs/template/adr/0002-template.md', adr('0002', 'vervallen', 'Template'));
+    write(root, 'docs/adr/0001-app.md', adr('0001', 'accepted', 'App'));
+    write(root, 'docs/template/adr/0002-template.md', adr('0002', 'withdrawn', 'Template'));
     write(root, 'test/demo.test.ts', covers(1));
-    write(root, 'docs/specs/app.md', spec('goedgekeurd', [1, 2]));
-    write(root, 'docs/template/specs/template.md', spec('goedgekeurd', [1]));
+    write(root, 'docs/specs/app.md', spec('approved', [1, 2]));
+    write(root, 'docs/template/specs/template.md', spec('approved', [1]));
     commit(root);
     return root;
   }
 
-  test('templateregime/AC-11 adr --json: a list and a count line per directory plus one volgende line', () => {
+  test('templateregime/AC-11 adr --json: a list and a count line per directory plus one next line', () => {
     const json = adrJson.parse(JSON.parse(output(fixture(), 'adr', '--json')));
 
-    expect(json.adr[APP]).toStrictEqual([{ number: '0001', title: 'App', status: 'geaccepteerd' }]);
+    expect(json.adr[APP]).toStrictEqual([{ number: '0001', title: 'App', status: 'accepted' }]);
     expect(json.adr[TEMPLATE]).toStrictEqual([]);
     expect(json.adr[`rest ${TEMPLATE}`]).toContain('1 superseded/withdrawn');
     expect(json.adr.next).toBe(`0002 (${APP}) · 0003 (${TEMPLATE})`);
@@ -589,24 +579,24 @@ describe('templateregime/AC-11 feiten --json', () => {
   test('templateregime/AC-11 adr --all --json: the full list per directory, without count lines', () => {
     const json = adrAllJson.parse(JSON.parse(output(fixture(), 'adr', '--all', '--json')));
 
-    expect(json.adr[TEMPLATE]).toStrictEqual([{ number: '0002', title: 'Template', status: 'vervallen' }]);
+    expect(json.adr[TEMPLATE]).toStrictEqual([{ number: '0002', title: 'Template', status: 'withdrawn' }]);
   });
 
   test('templateregime/AC-11 specs --json: a list and a count line per directory', () => {
     const json = specsJson.parse(JSON.parse(output(fixture(), 'specs', '--json')));
 
     expect(json.specs[APP_SPECS]).toStrictEqual([
-      { spec: 'app.md', status: 'deels 1/2', stand: 'deels', built: 1, living: 2 },
+      { spec: 'app.md', status: 'partly 1/2', stand: 'partly', built: 1, living: 2 },
     ]);
     expect(json.specs[TEMPLATE_SPECS]).toStrictEqual([]);
-    expect(json.specs[`rest ${TEMPLATE_SPECS}`]).toBe(`1 gebouwd (feiten specs --all or ${TEMPLATE_SPECS})`);
+    expect(json.specs[`rest ${TEMPLATE_SPECS}`]).toBe(`1 built (facts specs --all or ${TEMPLATE_SPECS})`);
   });
 
   test('templateregime/AC-11 specs --all --json: all specs per directory, without count lines', () => {
     const json = specsAllJson.parse(JSON.parse(output(fixture(), 'specs', '--all', '--json')));
 
     expect(json.specs[TEMPLATE_SPECS]).toStrictEqual([
-      { spec: 'template.md', status: 'gebouwd', stand: 'gebouwd', built: 1, living: 1 },
+      { spec: 'template.md', status: 'built', stand: 'built', built: 1, living: 1 },
     ]);
   });
 });

@@ -3,9 +3,9 @@ import { chmodSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { expect, test } from 'vitest';
-import { envWith } from '../support/env-pairs.ts'; // GEWIJZIGD (english-conversion-expand/AC-44)
+import { envWith } from '../support/env.ts';
 
-// Refusals and subagents per role in `pnpm metrics` (spec agents-leveren, PR-1), with METING_DIR on a temporary
+// Refusals and subagents per role in `pnpm metrics` (spec agents-leveren, PR-1), with METRICS_DIR on a temporary
 // directory.
 const root = process.cwd();
 const BRANCH = 'feat/x';
@@ -38,7 +38,7 @@ function measurement(dir: string, ...args: string[]) {
   const result = spawnSync(process.execPath, [path.join(root, 'scripts/kit/metrics.mjs'), ...args], {
     cwd: root,
     encoding: 'utf8',
-    env: envWith(process.env, { METING_DIR: dir, METING_GH: ghEmpty, METING_GH_TIMEOUT_MS: undefined }), // GEWIJZIGD (english-conversion-expand/AC-44, AC text holds)
+    env: envWith(process.env, { METRICS_DIR: dir, METRICS_GH: ghEmpty, METRICS_GH_TIMEOUT_MS: undefined }), // CHANGED (english-conversion-contract/AC-4, AC text holds)
   });
   expect(result.status).toBe(0);
   return result.stdout;
@@ -57,39 +57,39 @@ function field(value: unknown, ...path: string[]): unknown {
 const refusalsAc2: Line[] = [
   { e: 'PermissionDenied', a: 'reviewer', id: 'r-d', tool: 'Bash', k: 'docker' },
   { e: 'PreToolUse', a: 'reviewer', id: 'r-p', tool: 'Bash', k: 'curl' },
-  { e: 'PreToolUse', a: 'hoofdsessie', id: 'h', tool: 'Bash', k: 'git' },
-  { e: 'PermissionDenied', a: 'hoofdsessie', id: 'h', tool: 'Bash', k: 'git' },
+  { e: 'PreToolUse', a: 'main-session', id: 'h', tool: 'Bash', k: 'git' },
+  { e: 'PermissionDenied', a: 'main-session', id: 'h', tool: 'Bash', k: 'git' },
   { e: 'PermissionDenied', id: 'o', tool: 'Bash', k: 'rm' },
 ];
 
 const runsAc3: Line[] = [
-  { e: 'PostToolUse', a: 'hoofdsessie', id: 'r1', tool: 'Agent', k: 'agent reviewer', tc: 20 },
-  { e: 'PostToolUse', a: 'hoofdsessie', id: 'r2', tool: 'Agent', k: 'agent reviewer', tc: 28 },
-  { e: 'PostToolUseFailure', a: 'hoofdsessie', id: 'r3', tool: 'Agent', k: 'agent reviewer' },
-  { e: 'PostToolUse', a: 'hoofdsessie', id: 'd1', tool: 'Agent', k: 'agent developer', tc: 30 },
-  { e: 'PreToolUse', a: 'hoofdsessie', id: 'd2', tool: 'Agent', k: 'agent developer' },
+  { e: 'PostToolUse', a: 'main-session', id: 'r1', tool: 'Agent', k: 'agent reviewer', tc: 20 },
+  { e: 'PostToolUse', a: 'main-session', id: 'r2', tool: 'Agent', k: 'agent reviewer', tc: 28 },
+  { e: 'PostToolUseFailure', a: 'main-session', id: 'r3', tool: 'Agent', k: 'agent reviewer' },
+  { e: 'PostToolUse', a: 'main-session', id: 'd1', tool: 'Agent', k: 'agent developer', tc: 30 },
+  { e: 'PreToolUse', a: 'main-session', id: 'd2', tool: 'Agent', k: 'agent developer' },
 ];
 
 const withoutAny: Line[] = [
-  { e: 'PreToolUse', a: 'hoofdsessie', id: 'x', tool: 'Bash', k: 'pnpm lint' },
-  { e: 'PostToolUse', a: 'hoofdsessie', id: 'x', tool: 'Bash', k: 'pnpm lint' },
+  { e: 'PreToolUse', a: 'main-session', id: 'x', tool: 'Bash', k: 'pnpm lint' },
+  { e: 'PostToolUse', a: 'main-session', id: 'x', tool: 'Bash', k: 'pnpm lint' },
 ];
 
-test('agents-leveren/AC-2: refusalsPerRole per session and per branch, with onbekend for a line without a', () => {
+test('agents-leveren/AC-2: refusalsPerRole per session and per branch, with unknown for a line without a', () => {
   const data: unknown = JSON.parse(measurement(map({ sessie: refusalsAc2 }), '--json'));
-  const expected = { reviewer: 2, hoofdsessie: 1, onbekend: 1 };
+  const expected = { reviewer: 2, 'main-session': 1, unknown: 1 };
   expect(field(data, 'sessions', 'sessie', 'refusalsPerRole')).toEqual(expected);
   expect(field(data, 'sessions', 'sessie', 'branches', BRANCH, 'refusalsPerRole')).toEqual(expected);
 });
 
 test('agents-leveren/AC-2: the text line per role, descending by count and then by name', () => {
   const out = measurement(map({ sessie: refusalsAc2 }));
-  expect(out).toContain('  weigeringen per rol: reviewer 2, hoofdsessie 1, onbekend 1\n');
+  expect(out).toContain('  refusals per role: reviewer 2, main-session 1, unknown 1\n');
 });
 
 test('agents-leveren/AC-2: without refusals the line is missing and the value is {}', () => {
   const dir = map({ sessie: withoutAny });
-  expect(measurement(dir)).not.toContain('weigeringen per rol');
+  expect(measurement(dir)).not.toContain('refusals per role');
   const data: unknown = JSON.parse(measurement(dir, '--json'));
   expect(field(data, 'sessions', 'sessie', 'refusalsPerRole')).toEqual({});
   expect(field(data, 'sessions', 'sessie', 'branches', BRANCH, 'refusalsPerRole')).toEqual({});
@@ -119,38 +119,38 @@ test('agents-leveren/AC-3: without runs the line is missing and the value is {}'
   expect(field(data, 'sessions', 'sessie', 'subagentsPerRole')).toEqual({});
 });
 
-test('agents-leveren/AC-3: a run without a subagent type counts as onbekend; an invalid tc as without a count', () => {
+test('agents-leveren/AC-3: a run without a subagent type counts as unknown; an invalid tc as without a count', () => {
   const dir = map({
     sessie: [
-      { e: 'PostToolUse', a: 'hoofdsessie', id: 'o1', tool: 'Task', k: 'agent', tc: 4 },
-      { e: 'PostToolUse', a: 'hoofdsessie', id: 'o2', tool: 'Agent', k: 'agent tester', tc: -1 },
-      { e: 'PostToolUse', a: 'hoofdsessie', id: 'o3', tool: 'Agent', k: 'agent tester', tc: '5' },
-      { e: 'PostToolUse', a: 'hoofdsessie', id: 'o4', tool: 'Agent', k: 'agent tester', tc: 2.5 },
-      { e: 'PostToolUse', a: 'hoofdsessie', id: 'o5', tool: 'Bash', k: 'agent tester', tc: 9 },
+      { e: 'PostToolUse', a: 'main-session', id: 'o1', tool: 'Task', k: 'agent', tc: 4 },
+      { e: 'PostToolUse', a: 'main-session', id: 'o2', tool: 'Agent', k: 'agent tester', tc: -1 },
+      { e: 'PostToolUse', a: 'main-session', id: 'o3', tool: 'Agent', k: 'agent tester', tc: '5' },
+      { e: 'PostToolUse', a: 'main-session', id: 'o4', tool: 'Agent', k: 'agent tester', tc: 2.5 },
+      { e: 'PostToolUse', a: 'main-session', id: 'o5', tool: 'Bash', k: 'agent tester', tc: 9 },
     ],
   });
   const data: unknown = JSON.parse(measurement(dir, '--json'));
   expect(field(data, 'sessions', 'sessie', 'subagentsPerRole')).toEqual({
     tester: { runs: 3, toolcalls: 0, withoutCount: 3 },
-    onbekend: { runs: 1, toolcalls: 4, withoutCount: 0 },
+    unknown: { runs: 1, toolcalls: 4, withoutCount: 0 },
   });
 });
 
-test('agents-leveren/AC-4: --pr-table has the rows per role after Weigeringen (bovengrens)', () => {
+test('agents-leveren/AC-4: --pr-table has the rows per role after Refusals (upper bound)', () => {
   const dir = map({ sessie: [...refusalsAc2, ...runsAc3] });
   const lines = measurement(dir, '--pr-table', '--branch', BRANCH).split('\n');
-  const i = lines.findIndex((l) => l.startsWith('| Weigeringen (bovengrens) |'));
+  const i = lines.findIndex((l) => l.startsWith('| Refusals (upper bound) |'));
   expect(i).toBeGreaterThan(-1);
   expect(lines.slice(i + 1, i + 3)).toStrictEqual([
-    '| Weigeringen per rol | reviewer 2 · hoofdsessie 1 · onbekend 1 |',
-    '| Subagents per rol | reviewer 3 runs, 48 toolcalls · developer 1 runs, 30 toolcalls |',
+    '| Refusals per role | reviewer 2 · main-session 1 · unknown 1 |',
+    '| Subagents per role | reviewer 3 runs, 48 toolcalls · developer 1 runs, 30 toolcalls |',
   ]);
 });
 
 test('agents-leveren/AC-4: --pr-table --json has refusalsPerRole and subagentsPerRole under prTable, across sessions', () => {
   const dir = map({ one: refusalsAc2, two: runsAc3 });
   const data: unknown = JSON.parse(measurement(dir, '--pr-table', '--json', '--branch', BRANCH));
-  expect(field(data, 'prTable', 'refusalsPerRole')).toEqual({ reviewer: 2, hoofdsessie: 1, onbekend: 1 });
+  expect(field(data, 'prTable', 'refusalsPerRole')).toEqual({ reviewer: 2, 'main-session': 1, unknown: 1 });
   expect(field(data, 'prTable', 'subagentsPerRole')).toEqual({
     reviewer: { runs: 3, toolcalls: 48, withoutCount: 1 },
     developer: { runs: 1, toolcalls: 30, withoutCount: 0 },
@@ -160,8 +160,8 @@ test('agents-leveren/AC-4: --pr-table --json has refusalsPerRole and subagentsPe
 test('agents-leveren/AC-4: without refusals or runs the value of both rows is 0 and in JSON {}', () => {
   const dir = map({ sessie: withoutAny });
   const out = measurement(dir, '--pr-table', '--branch', BRANCH);
-  expect(out).toContain('| Weigeringen per rol | 0 |\n');
-  expect(out).toContain('| Subagents per rol | 0 |\n');
+  expect(out).toContain('| Refusals per role | 0 |\n');
+  expect(out).toContain('| Subagents per role | 0 |\n');
   const data: unknown = JSON.parse(measurement(dir, '--pr-table', '--json', '--branch', BRANCH));
   expect(field(data, 'prTable', 'refusalsPerRole')).toEqual({});
   expect(field(data, 'prTable', 'subagentsPerRole')).toEqual({});
@@ -170,9 +170,9 @@ test('agents-leveren/AC-4: without refusals or runs the value of both rows is 0 
 test('agents-leveren/AC-2 and AC-3: --help names both count definitions literally', () => {
   const out = measurement(map({}), '--help');
   expect(out).toContain(
-    'weigeringen per rol: the same refusals, by the role (a) of the refused event; without a role: onbekend.',
+    'refusals per role: the same refusals, by the role (a) of the refused event; without a role: unknown.',
   );
   expect(out).toContain(
-    'subagents per rol: PostToolUse and PostToolUseFailure of Agent (or Task), by subagent type; tool calls from totalToolUseCount of the tool_response; if that is missing (a run in the background, an error), then without a count, no zero.',
+    'subagents per role: PostToolUse and PostToolUseFailure of Agent (or Task), by subagent type; tool calls from totalToolUseCount of the tool_response; if that is missing (a run in the background, an error), then without a count, no zero.',
   );
 });

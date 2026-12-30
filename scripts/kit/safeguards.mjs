@@ -3,7 +3,6 @@
 // Only built-in Node modules: facts.mjs calls this before the toolchain check, also without node_modules.
 import { accessSync, constants, statSync } from 'node:fs';
 import path from 'node:path';
-import { envValue } from '../../rails/hooks/lib/bilingual.mjs';
 import { metricsFile, storageDir } from '../../rails/hooks/lib/metrics.mjs';
 import { sessionFiles } from './metrics-files.mjs';
 
@@ -12,17 +11,14 @@ const WINDOW_SESSION_MS = 120_000;
 const WINDOW_EACH_MS = 10_000;
 
 /**
- * `error` is the D23 error of `METING_DIR` and `METRICS_DIR` both set (english-conversion-expand/AC-44): it replaces the
- * reason of a missing storage map, because the metrics hook writes nothing then.
- * @param {{ inClaudeCode: boolean, recentMeasurement: boolean, outsideWorktreeWritable: boolean, map: string | null, parent: string, error?: string }} facts
+ * @param {{ inClaudeCode: boolean, recentMeasurement: boolean, outsideWorktreeWritable: boolean, map: string | null, parent: string }} facts
  * @returns {string | null}
  */
-export function monitorMessage({ inClaudeCode, recentMeasurement, outsideWorktreeWritable, map, parent, error }) {
+export function monitorMessage({ inClaudeCode, recentMeasurement, outsideWorktreeWritable, map, parent }) {
   if (!inClaudeCode) return null;
   /** @type {string[]} */
   const parts = [];
-  if (error !== undefined) parts.push(`the metrics hook writes nothing: ${error}`);
-  else if (!recentMeasurement)
+  if (!recentMeasurement)
     parts.push(
       `project hooks from .claude/settings.json do not run (no recent metrics found in ${map ?? '(no storage directory)'})`,
     );
@@ -86,13 +82,11 @@ export function monitorMessageIn(root, env, now) {
       ? metricsFile({ session_id: session, cwd: root }, env)
       : null;
   const parent = path.dirname(path.resolve(root));
-  const parsed = envValue('metricsEnv', 'METING_DIR', env);
   return monitorMessage({
     inClaudeCode,
     recentMeasurement: recentMeasurementIn(map, own, now),
     outsideWorktreeWritable: writable(parent),
     map,
     parent,
-    ...('error' in parsed ? { error: parsed.error } : {}),
   });
 }

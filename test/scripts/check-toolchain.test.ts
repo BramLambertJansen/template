@@ -9,7 +9,7 @@ const NPM = 'https://registry.npmjs.org/';
 const REPO = 'owner/template';
 const GH = `https://api.github.com/repos/${REPO}/issues`;
 const LIST = `${GH}?state=open&creator=github-actions%5Bbot%5D&per_page=100&page=1`;
-const TITLE = 'Toolchain: achterstand of volgende major';
+const TITLE = 'Toolchain: backlog or next major';
 const BOT = 'github-actions[bot]';
 
 // --- fixtures ---------------------------------------------------------------------------------------------------------------
@@ -612,7 +612,7 @@ describe('toolchain-bewaking: issue', () => {
   });
 
   test.each(['GITHUB_TOKEN', 'GITHUB_REPOSITORY'])(
-    'toolchain-bewaking/AC-9: without %s "<NAAM> is missing" follows and exit code 2',
+    'toolchain-bewaking/AC-9: without %s "<NAME> is missing" follows and exit code 2',
     async (name) => {
       const out = await check({ args: ['--issue'], env: { ...ENV, [name]: '' } });
       expect(out).toMatchObject({ code: 2, text: `${name} is missing` });

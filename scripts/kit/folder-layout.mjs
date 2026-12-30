@@ -4,7 +4,7 @@
 // on disk. Checked: every directory at the first level of the layers below, and with `modules` also every `.ts` file
 // directly in the layer that is not a test (name without extension). Only in the template (`maintenance.repository` in
 // `.claude/gates.json`): in an app the rulebook is closed and an app ADR records an own directory (R-ARCH-07).
-// Key `docs:mapindeling:<laag>:<naam>`. Called from `docsViolations` (check-docs.mjs).
+// Key `docs:folder-layout:<layer>:<name>`. Called from `docsViolations` (check-docs.mjs).
 
 /** @typedef {{ key: string, message: string }} Violation */
 
@@ -24,7 +24,7 @@ export const LAYERS = [
 const TEST = /\.test(?:-d)?\.tsx?$/;
 
 /**
- * The names per layer from the rule R-ARCH-10: after `` `<laag>/` `` a comma list up to the next `;`; an explanation in
+ * The names per layer from the rule R-ARCH-10: after `` `<layer>/` `` a comma list up to the next `;`; an explanation in
  * brackets after a name is dropped. No definition found: null.
  * @param {string} text @returns {Map<string, Set<string>> | null}
  */
@@ -75,7 +75,7 @@ export function dirLayoutViolations(files, read, inTemplate) {
   if (list === null) {
     return [
       {
-        key: 'docs:mapindeling:regel',
+        key: 'docs:folder-layout:rule',
         message: `${RULEBOOK}: R-ARCH-10 is missing; the directory layout cannot be checked`,
       },
     ];
@@ -86,7 +86,7 @@ export function dirLayoutViolations(files, read, inTemplate) {
     const named = list.get(layer.layer);
     if (named === undefined) {
       errors.push({
-        key: `docs:mapindeling:${layer.layer}`,
+        key: `docs:folder-layout:${layer.layer}`,
         message: `${RULEBOOK}: R-ARCH-10 does not name \`${layer.layer}/\` as a layer of its own with a list`,
       });
       continue;
@@ -95,14 +95,14 @@ export function dirLayoutViolations(files, read, inTemplate) {
     for (const name of [...onDisk].sort()) {
       if (!named.has(name))
         errors.push({
-          key: `docs:mapindeling:${layer.layer}:${name}`,
+          key: `docs:folder-layout:${layer.layer}:${name}`,
           message: `${layer.layer}/${name} is not in R-ARCH-10 (${RULEBOOK}); name it there or move it (R-ARCH-08)`,
         });
     }
     for (const name of [...named].sort()) {
       if (!onDisk.has(name))
         errors.push({
-          key: `docs:mapindeling:${layer.layer}:${name}`,
+          key: `docs:folder-layout:${layer.layer}:${name}`,
           message: `R-ARCH-10 (${RULEBOOK}) names ${layer.layer}/${name}, but it does not exist; remove it from the list`,
         });
     }

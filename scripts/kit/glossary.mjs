@@ -1,14 +1,12 @@
-// Glossary check of the English conversion (spec english-conversion-tools, deel E; ADR 0116, criterion B4).
+// Glossary check of the English conversion (spec english-conversion-contract, AC-24; ADR 0116).
 // docs/glossary.md holds Dutch → English tables with an optional third column "Avoid" (rejected translations). The
-// strict channel `glossary` in `pnpm ratchet` is red when one Dutch cell has two English translations (P4), when a
-// `token` entry of .kit/rename-map.json has no glossary row, and when a line added against the comparison base uses an
-// avoid term outside a code span. Only in the template: an app need not have docs/glossary.md.
+// strict channel `glossary` in `pnpm ratchet` is red when one Dutch cell has two English translations (P4), and when
+// a line added against the comparison base uses an avoid term outside a code span. Only in the template: an app need not have docs/glossary.md.
 import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { comparisonBase } from './base.mjs';
 import { CODESPAN } from './markdown.mjs';
-import { readRenameMap, RENAME_MAP } from './rename-map.mjs';
 import { inTemplate } from './template-release.mjs';
 
 export const GLOSSARY = 'docs/glossary.md';
@@ -78,16 +76,6 @@ function translationViolations(rows) {
 /** A case-insensitive regex for `term` as a whole word (no letter, digit or `_` beside it). @param {string} term */
 export const wholeWord = (term) =>
   new RegExp(`(?<![\\p{L}\\p{N}_])${term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\p{L}\\p{N}_])`, 'iu');
-
-/** Every `token` entry of the rename map has a row. @param {string} root @param {readonly Row[]} rows */
-function tokenViolations(root, rows) {
-  const map = readRenameMap(root);
-  if ('error' in map) return [];
-  return map.entries
-    .filter((entry) => entry.kind === 'token')
-    .filter((entry) => !rows.some((row) => wholeWord(entry.old).test(bare(row.dutch))))
-    .map((entry) => violation(`token:${entry.old}`, `${RENAME_MAP}: token "${entry.old}" has no row in ${GLOSSARY}`));
-}
 
 /** @typedef {{ file: string, line: number, text: string }} Added */
 
@@ -186,7 +174,7 @@ export function glossaryViolations(root) {
   const file = path.join(root, GLOSSARY);
   if (!existsSync(file)) return [violation('missing', `glossary: ${GLOSSARY} missing`)];
   const rows = glossaryRows(readFileSync(file, 'utf8'));
-  return [...translationViolations(rows), ...tokenViolations(root, rows), ...avoidViolations(root, rows)];
+  return [...translationViolations(rows), ...avoidViolations(root, rows)];
 }
 
 if (import.meta.main) {

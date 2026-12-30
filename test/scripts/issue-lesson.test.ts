@@ -9,7 +9,6 @@ import { z } from 'zod';
 import { commit, git, removeFixtures, write } from '../support/github-route-fixture.ts';
 import { ghCalls, scriptEnv, scriptFixture, type Route, type ScriptFixture } from '../support/github-route-stub.ts';
 import { expectAbsent } from '../support/absence.ts';
-import { conceptOf } from '../../rails/hooks/lib/bilingual.mjs';
 import { readResolved } from '../../scripts/kit/lesson-check.mjs';
 
 vi.setConfig({ testTimeout: 30_000 });
@@ -174,7 +173,7 @@ describe('issue:lesson close-duplicate', () => {
     const result = runLesson(fixture, ['close-duplicate', '5', '3']);
     expect(result).toStrictEqual(printed('lesson #5 closed as duplicate of #3'));
     expect(writes(fixture)).toStrictEqual([
-      [COMMENT, { body: 'duplicaat van #3' }],
+      [COMMENT, { body: 'duplicate of #3' }],
       [PATCH, { state: 'closed', state_reason: 'duplicate' }],
     ]);
   });
@@ -233,7 +232,7 @@ describe('issue:lesson close-resolved', () => {
       expect(runLesson(fixture, ['close-resolved', '5', reference])).toStrictEqual(printed(line));
       expect(calls(fixture)).toContain(key);
       expect(writes(fixture)).toStrictEqual([
-        [COMMENT, { body: `opgelost: ${reference === ADR ? 'ADR 0120' : reference}` }],
+        [COMMENT, { body: `resolved: ${reference === ADR ? 'ADR 0120' : reference}` }],
         [PATCH, { state: 'closed', state_reason: 'completed' }],
       ]);
     },
@@ -427,19 +426,6 @@ const without = (...headings: string[]) => bodyOf(SECTIONS.filter(([heading]) =>
 const withValue = (values: Readonly<Record<string, string>>) =>
   bodyOf(SECTIONS.map(([heading, value]) => [heading, values[heading] ?? value] as const));
 
-/** The full body with the Dutch headings and values of the shared word table (the form before the conversion). */
-function dutchBody(): string {
-  const toDutch = (concept: string, word: string) =>
-    conceptOf(concept).pairs.find(([, english]) => english === word)?.[0] ?? word;
-  return bodyOf(
-    SECTIONS.map(([heading, value]) => {
-      const concept = heading === 'Kind' ? 'lessonKind' : 'lessonPlace';
-      const translated = heading === 'Kind' || heading === 'Proposed place' ? toDutch(concept, value) : value;
-      return [toDutch('issueFormHeading', heading), translated] as const;
-    }),
-  );
-}
-
 function runForm(args: readonly string[], input: { title?: string; body?: string; form?: boolean }) {
   const fixture = lessonFixture({ form: input.form ?? true });
   if (input.title !== undefined) write(fixture.root, 'title.txt', `${input.title}\n`);
@@ -464,8 +450,6 @@ describe('issue:lesson lesson form: accepted', () => {
       args: CREATE_ARGS,
       input: { body: without('Rationale', 'Earlier') },
     },
-    { case: 'a full Dutch body', args: CREATE_ARGS, input: { body: dutchBody() } },
-    { case: 'a full Dutch body', args: UPDATE_ARGS, input: { body: dutchBody(), title: 'Leerpunt: one sentence' } },
     {
       case: 'a body shortened under its headings',
       args: UPDATE_ARGS,
@@ -520,11 +504,6 @@ describe('issue:lesson lesson form: refused before any GitHub call', () => {
       case: 'headings in the wrong order',
       body: bodyOf([...SECTIONS.slice(0, 1), ...SECTIONS.slice(1, 3).reverse(), ...SECTIONS.slice(3)]),
       problems: ['order: Cost'],
-    },
-    {
-      case: 'a heading in both languages',
-      body: `${BODY}\n### ${conceptOf('issueFormHeading').pairs[0]?.[0] ?? ''}\n\nMissed error\n`,
-      problems: ['twice: Kind'],
     },
     {
       case: 'Remove or simplify without a rationale',

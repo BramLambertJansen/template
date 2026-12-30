@@ -132,29 +132,29 @@ describe('english-conversion-rulebook/AC-1: headingAnchors', () => {
     const { headingAnchors } = await load();
     const markdown = [
       '# Title',
-      '## 8. Werkstraat',
+      '## 8. Workflow',
       '',
-      '## Begin met `pnpm new:resource <naam>`',
+      '## Begin met `pnpm new:resource <name>`',
       '',
       '## Één — twee',
       '',
-      '## Doel',
+      '## Goal',
       '',
       '```md',
       '## Not a heading',
       '```',
       '',
-      '## Doel',
+      '## Goal',
       '',
       '<a id="x"></a>',
     ].join('\n');
     expect(headingAnchors(markdown)).toEqual([
       'title',
-      '8-werkstraat',
-      'begin-met-pnpm-newresource-naam',
+      '8-workflow',
+      'begin-met-pnpm-newresource-name',
       'één--twee',
-      'doel',
-      'doel-1',
+      'goal',
+      'goal-1',
       'x',
     ]);
   });
@@ -297,7 +297,7 @@ const QUOTE_CASES: QuoteCase[] = [
     line: 'Read "{name}" (`docs/ENVIRONMENT.md`).',
     targetFile: 'docs/ENVIRONMENT.md',
     target: '# Environment\n\n## {section}\n\ntext\n',
-    name: 'Grens van de sandbox',
+    name: 'Limits of the sandbox',
     translated: 'Sandbox boundary',
   },
   {
@@ -306,7 +306,7 @@ const QUOTE_CASES: QuoteCase[] = [
     line: 'See (`docs/golden-path.md`, "{name}").',
     targetFile: 'docs/golden-path.md',
     target: '# Golden path\n\n### {section}\n\ntext\n',
-    name: 'Een tweede schil',
+    name: 'Another shell',
     translated: 'A second shell',
   },
   {
@@ -386,12 +386,12 @@ describe('english-conversion-rulebook/AC-3: quote candidates', () => {
   );
 
   test('english-conversion-rulebook/AC-3: a quote resolves when whitespace is collapsed', async () => {
-    const source = '# S\n\nSee "Een   tweede  schil" in `docs/t.md`.\n';
+    const source = '# S\n\nSee "Another   app  shell" in `docs/t.md`.\n';
     const found = await messages({
-      base: { 'docs/s.md': source, 'docs/t.md': '# T\n\n## Een tweede schil\n' },
+      base: { 'docs/s.md': source, 'docs/t.md': '# T\n\n## Another app shell\n' },
       head: { 'docs/t.md': '# T\n\n## A second shell\n' },
     });
-    expect(found).toEqual([sectionHit('docs/s.md', 3, 'Een   tweede  schil', 'docs/t.md')]);
+    expect(found).toEqual([sectionHit('docs/s.md', 3, 'Another   app  shell', 'docs/t.md')]);
   });
 
   test('english-conversion-rulebook/AC-3: curly quotes make a candidate too', async () => {
@@ -551,7 +551,7 @@ describe('english-conversion-rulebook/AC-3: quote candidates', () => {
   });
 
   describe('a quote belongs to every target path on its line (the shape of .claude/agents/reviewer.md:22)', () => {
-    const LINE = '# R\n\nRead `docs/s.md:12` and "Padparameters en foutvolgorde" in `docs/golden-path.md`.\n';
+    const LINE = '# R\n\nRead `docs/s.md:12` and "Path parameters and error order" in `docs/golden-path.md`.\n';
     const GOLDEN = (title: string): string => `# Golden path\n\n## ${title}\n`;
     const S = '# S\n\n## Something else\n';
 
@@ -560,15 +560,13 @@ describe('english-conversion-rulebook/AC-3: quote candidates', () => {
         base: {
           '.claude/agents/r.md': LINE,
           'docs/s.md': S,
-          'docs/golden-path.md': GOLDEN('Padparameters en foutvolgorde'),
+          'docs/golden-path.md': GOLDEN('Path parameters and error order'),
         },
         head: {
-          '.claude/agents/r.md': LINE.replace('Padparameters en foutvolgorde', 'Path parameters and error order'),
+          '.claude/agents/r.md': LINE.replace('Path parameters and error order', 'Error order'),
         },
       });
-      expect(found).toEqual([
-        sectionHit('.claude/agents/r.md', 3, 'Path parameters and error order', 'docs/golden-path.md'),
-      ]);
+      expect(found).toEqual([sectionHit('.claude/agents/r.md', 3, 'Error order', 'docs/golden-path.md')]);
     });
 
     test('english-conversion-rulebook/AC-3: renaming the heading in docs/golden-path.md only is reported too', async () => {
@@ -576,12 +574,12 @@ describe('english-conversion-rulebook/AC-3: quote candidates', () => {
         base: {
           '.claude/agents/r.md': LINE,
           'docs/s.md': S,
-          'docs/golden-path.md': GOLDEN('Padparameters en foutvolgorde'),
+          'docs/golden-path.md': GOLDEN('Path parameters and error order'),
         },
-        head: { 'docs/golden-path.md': GOLDEN('Path parameters and error order') },
+        head: { 'docs/golden-path.md': GOLDEN('Error order') },
       });
       expect(found).toEqual([
-        sectionHit('.claude/agents/r.md', 3, 'Padparameters en foutvolgorde', 'docs/golden-path.md'),
+        sectionHit('.claude/agents/r.md', 3, 'Path parameters and error order', 'docs/golden-path.md'),
       ]);
     });
 
@@ -591,7 +589,7 @@ describe('english-conversion-rulebook/AC-3: quote candidates', () => {
         base: {
           '.claude/agents/r.md': LINE,
           'docs/s.md': S,
-          'docs/golden-path.md': GOLDEN('Padparameters en foutvolgorde'),
+          'docs/golden-path.md': GOLDEN('Path parameters and error order'),
         },
         head: { 'docs/s.md': '# S\n\n## Renamed\n' },
       });

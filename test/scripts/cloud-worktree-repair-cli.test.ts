@@ -78,7 +78,7 @@ function fixture(): Fixture {
   mkdirSync(root);
   git(root, ['init', '-q', '-b', 'main']);
   git(root, ['config', 'remote.origin.url', `https://github.com/${REPOSITORY}.git`]);
-  write(root, '.claude/gates.json', JSON.stringify({ werkmapNegeer: ['.claude/launch.json'] }));
+  write(root, '.claude/gates.json', JSON.stringify({ worktreeIgnore: ['.claude/launch.json'] }));
   write(root, '.claude/decisions.json', JSON.stringify({ version: 1, requiredChecks: ['gate:fast'], decisions: [] }));
   write(root, 'README.md', '# base\n');
   git(root, ['add', '.']);
@@ -130,7 +130,7 @@ describe('pr:verify --without-worktree as a subprocess', () => {
   test('cloud-werkmap-herstel/AC-8 (b): a dirty worktree starts the output with the header line "working tree not checked"', () => {
     const setup = fixture();
     write(setup.root, 'README.md', 'changed and not committed\n');
-    write(setup.root, 'onbekend.txt', 'untracked\n');
+    write(setup.root, 'unknown.txt', 'untracked\n');
 
     const result = run(setup, 'true');
 

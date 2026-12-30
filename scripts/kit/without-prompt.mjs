@@ -2,7 +2,7 @@
 // `permissions.allow`, `ask` and `deny` in .claude/settings.json. Called from `docsViolations` (check-docs.mjs).
 
 import { adrStatus } from '../../rails/hooks/lib/ac-coverage.mjs';
-import { canonical, escape, readWords } from '../../rails/hooks/lib/bilingual.mjs';
+import { escape, wordOf } from '../../rails/hooks/lib/parsed-words.mjs';
 import { CODESPAN, FENCE, closingFence } from './markdown.mjs';
 import { fieldOf } from './field.mjs';
 
@@ -20,23 +20,15 @@ const RANGE = [
   /^\.claude\/(?:rules|agents)\/.+\.md$/,
 ];
 const ADR = /^docs\/(?:template\/)?adr\//;
-// An ADR that is proposed or accepted, in Dutch or English (spec english-conversion-expand/AC-8).
-const ADR_VALID = new Set(['voorgesteld', 'geaccepteerd']);
-/**
- * The Dutch word of `noPrompt` and its English word as a regex group source, any run of whitespace between the words
- * (spec english-conversion-expand, deel J: the claim words come from the shared word table).
- * @param {string} dutch
- */
-const words = (dutch) =>
-  `(?:${readWords('noPrompt')
-    .filter((word) => canonical('noPrompt', word) === dutch)
-    .map((word) => word.split(' ').map(escape).join('\\s+'))
-    .join('|')})`;
-const CLAIM = new RegExp(`(?<![\\p{L}\\p{N}_-])${words('zonder prompt')}(?![\\p{L}\\p{N}_-])`, 'giu');
-const HOOK_SENTENCE = new RegExp(`(?<![\\p{L}\\p{N}_-])(?:${words('rolhek')}|hooks?)(?![\\p{L}\\p{N}_-])`, 'iu');
+// An ADR that is proposed or accepted.
+const ADR_VALID = new Set(['proposed', 'accepted']);
+/** A claim word as a regex source, any run of whitespace between its words. @param {string} word */
+const words = (word) => wordOf('noPrompt', word).split(' ').map(escape).join('\\s+');
+const CLAIM = new RegExp(`(?<![\\p{L}\\p{N}_-])${words('without a prompt')}(?![\\p{L}\\p{N}_-])`, 'giu');
+const HOOK_SENTENCE = new RegExp(`(?<![\\p{L}\\p{N}_-])(?:${words('role gate')}|hooks?)(?![\\p{L}\\p{N}_-])`, 'iu');
 const SENTENCE_BOUNDARY = /;|[.!?](?=\s)|\n[ \t]*\n/g;
-// Separator inside an enumeration: comma, "en", "of" and whitespace, but no blank line (that ends the paragraph).
-const SEPARATOR = new RegExp(`^(?:[ \\t,]|\\n(?![ \\t]*\\n)|\\b${words('en')}\\b|\\b${words('of')}\\b)*$`);
+// Separator inside an enumeration: comma, "and", "or" and whitespace, but no blank line (that ends the paragraph).
+const SEPARATOR = new RegExp(`^(?:[ \\t,]|\\n(?![ \\t]*\\n)|\\b${words('and')}\\b|\\b${words('or')}\\b)*$`);
 const COMMAND = /^[a-z]\S*\s+\S/;
 
 /** @param {unknown} value @returns {string[]} */
@@ -164,8 +156,8 @@ function fileViolations(file, raw, lines) {
       const why = reason(lines, command);
       if (why === null) continue;
       out.push({
-        key: `docs:zonder-prompt:${file}:${command}`,
-        message: `${file}:${String(line)}: \`${command}\` is called zonder prompt, but ${why} of ${SETTINGS}`,
+        key: `docs:without-prompt:${file}:${command}`,
+        message: `${file}:${String(line)}: \`${command}\` is called without a prompt, but ${why} of ${SETTINGS}`,
       });
     }
   }
@@ -179,7 +171,7 @@ function fileViolations(file, raw, lines) {
 export function withoutPromptViolations(files, read) {
   if (!files.includes(SETTINGS)) return [];
   const lines = readLines(read(SETTINGS));
-  if (lines === null) return [{ key: 'docs:zonder-prompt:settings', message: `${SETTINGS}: no valid JSON` }];
+  if (lines === null) return [{ key: 'docs:without-prompt:settings', message: `${SETTINGS}: no valid JSON` }];
   const seen = new Set();
   return files
     .filter((file) => RANGE.some((re) => re.test(file)))

@@ -3,7 +3,7 @@ import { Buffer } from 'node:buffer';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, test } from 'vitest';
-import { conceptOf } from '../../rails/hooks/lib/bilingual.mjs';
+import { conceptOf } from '../../rails/hooks/lib/parsed-words.mjs';
 import { readTemplate, checkBody } from '../../scripts/kit/lesson.mjs';
 import { formProblems, LESSON_FORM, leakLine, leaks, signalName } from '../../scripts/kit/lesson-lint.mjs';
 import { plan } from '../../scripts/kit/starter-assemble.mjs';
@@ -98,7 +98,7 @@ describe('the lesson form', () => {
     expect(LESSON_FORM.headings).toStrictEqual(form.map(({ name, required }) => ({ name, required })));
     expect(LESSON_FORM.kinds).toStrictEqual(options('Kind'));
     expect(LESSON_FORM.places).toStrictEqual(options('Proposed place'));
-    const labels = conceptOf('rationalePart').pairs.map(([, english]) => english.replace(/:$/, ''));
+    const labels = conceptOf('rationalePart').words.map((word) => word.replace(/:$/, ''));
     expect(LESSON_FORM.rationale).toStrictEqual(labels);
   });
 

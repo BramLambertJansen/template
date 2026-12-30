@@ -43,7 +43,7 @@ function emptyCommit(root: string): void {
   git(root, 'commit', '-q', '--allow-empty', '-m', 'empty');
 }
 
-// Template repo (gates.json with onderhoud.repository) on `main` with the existing migrations in one first commit.
+// Template repo (gates.json with maintenance.repository) on `main` with the existing migrations in one first commit.
 function repo(): string {
   const root = mkdtempSync(path.join(tmpdir(), 'migratie-volgorde-rerun-'));
   dirs.push(root);

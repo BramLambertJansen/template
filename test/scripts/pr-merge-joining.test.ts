@@ -13,7 +13,7 @@ import * as prMerge from '../../scripts/kit/pr-merge.mjs';
 // Conventions the build follows (they follow from the spec, but the spec names no exact form):
 // - a 404 from GitHub is, in the fake API, an Error with "HTTP 404" in the message (that is how `gh api` reports it);
 //   any other error on `gates.app.json` means it cannot be read, so a reason;
-// - `protectedPath` throws on a path table that cannot be read (old form without `paden`); `judgeMerge` catches
+// - `protectedPath` throws on a path table that cannot be read (old form without `paths`); `judgeMerge` catches
 //   that.
 const ROOT = path.join(import.meta.dirname, '../..');
 const REPO = 'BramLambertJansen/template';
@@ -33,7 +33,7 @@ function asObject(raw: unknown): Record<string, unknown> {
 const REAL: unknown = JSON.parse(readFileSync(path.join(ROOT, '.claude/gates.json'), 'utf8'));
 // The path table of the template: the real gates.json with `maintenance.repository` equal to REPO. Set explicitly,
 // because an app has no `maintenance`: there the file lacks it.
-const TEMPLATE_TABLE = { ...asObject(REAL), merge: 'niet-kritiek', maintenance: { repository: REPO } };
+const TEMPLATE_TABLE = { ...asObject(REAL), merge: 'non-critical', maintenance: { repository: REPO } };
 // The same table without `maintenance`: this is what the path table of an app looks like.
 const APP_TABLE = Object.fromEntries(Object.entries(TEMPLATE_TABLE).filter(([key]) => key !== 'maintenance'));
 
@@ -44,8 +44,8 @@ function protectedPath(path: string, table: unknown, repo: string): unknown {
 }
 
 // The paths that do not get exactly `false` (so also on a missing or wrong outcome): an empty list is correct.
-function notFree(paden: string[], table: unknown, repo: string): string[] {
-  return paden.filter((path) => protectedPath(path, table, repo) !== false);
+function notFree(paths: string[], table: unknown, repo: string): string[] {
+  return paths.filter((path) => protectedPath(path, table, repo) !== false);
 }
 
 describe('agent-samenvoegen/AC-1 padtoets, template', () => {
@@ -109,24 +109,24 @@ describe('agent-samenvoegen/AC-2 padtoets, app', () => {
 
   describe('rows from .claude/gates.app.json, strictest wins', () => {
     const WITH_APP_ROWS = combined(APP_TABLE, {
-      paden: {
-        'src/billing/**': { besluit: 'besluit-pr' },
-        'src/web/instellingen/**': { schrijven: 'voorReview' },
-        'src/web/eigenaar/**': { besluit: 'eigenaar' },
-        'src/web/gate/**': { schrijven: 'gate' },
+      paths: {
+        'src/billing/**': { decision: 'decision-pr' },
+        'src/web/instellingen/**': { write: 'beforeReview' },
+        'src/web/owner/**': { decision: 'owner' },
+        'src/web/gate/**': { write: 'gate' },
       },
     });
 
     test.each(['src/billing/x.ts', 'src/web/instellingen/x.tsx'])(
-      'agent-samenvoegen/AC-2: %s is made protected by a row with besluit-pr or schrijven voorReview',
+      'agent-samenvoegen/AC-2: %s is made protected by a row with decision-pr or write beforeReview',
       (path) => {
         expect(protectedPath(path, WITH_APP_ROWS, REPO)).toBe(true);
       },
     );
 
-    test('agent-samenvoegen/AC-2: a row with only eigenaar or gate does not make a path protected', () => {
-      const paden = ['src/web/eigenaar/x.tsx', 'src/web/gate/x.tsx', 'src/web/x.tsx'];
-      expect(notFree(paden, WITH_APP_ROWS, REPO)).toEqual([]);
+    test('agent-samenvoegen/AC-2: a row with only owner or gate does not make a path protected', () => {
+      const paths = ['src/web/owner/x.tsx', 'src/web/gate/x.tsx', 'src/web/x.tsx'];
+      expect(notFree(paths, WITH_APP_ROWS, REPO)).toEqual([]);
     });
   });
 });
@@ -147,7 +147,7 @@ function check(name: string, sha: string, extra: Record<string, unknown> = {}) {
   return { id: 1, name, head_sha: sha, status: 'completed', conclusion: 'success', app: { id: ACTIONS }, ...extra };
 }
 
-const files = (...paden: string[]) => paden.map((filename) => ({ filename, status: 'modified' }));
+const files = (...paths: string[]) => paths.map((filename) => ({ filename, status: 'modified' }));
 
 function good(repo: string, gates: unknown): World {
   const key = (rest: string) => `repos/${repo}/${rest}`;
@@ -203,7 +203,7 @@ const template = (...adjustments: ((w: World) => void)[]) => judgeWith(templateW
 const app = (...adjustments: ((w: World) => void)[]) => judgeWith(appWorld, APP, ...adjustments);
 
 const UNREADABLE = 'the files of the PR or the path table on main cannot be read: the owner lands it';
-const isProtected = (paden: string) => `touches a protected path (${paden}): the owner lands it`;
+const isProtected = (paths: string) => `touches a protected path (${paths}): the owner lands it`;
 
 describe('agent-samenvoegen/AC-3 the path check on the files of the PR', () => {
   test('agent-samenvoegen/AC-3: a PR with only free files gives no reason', () => {
@@ -301,20 +301,22 @@ describe('agent-samenvoegen/AC-3 unreadable: the owner lands it', () => {
     expect(template(putFiles(REPO, many))).toEqual([UNREADABLE]);
   });
 
-  const UNREADABLE_TABLES: [string, unknown][] = [
-    ['a path table in the old form, without paths', { merge: 'niet-kritiek', gates: ['src/**'] }],
-    ['a path table whose paths key is not an object', { merge: 'niet-kritiek', paden: 'src/**' }],
+  const NO_MODE = 'the mode on main is not "non-critical": the owner lands it';
+  const UNREADABLE_TABLES: [string, unknown, string][] = [
+    // The closed list of keys refuses the old form as a whole, so no mode is read either.
+    ['a path table in the old form, without paths', { merge: 'non-critical', gates: ['src/**'] }, NO_MODE],
+    ['a path table whose paths key is not an object', { merge: 'non-critical', paths: 'src/**' }, UNREADABLE],
   ];
 
-  test.each(UNREADABLE_TABLES)('agent-samenvoegen/AC-3: %s on main', (_name, table) => {
+  test.each(UNREADABLE_TABLES)('agent-samenvoegen/AC-3: %s on main', (_name, table, reason) => {
     const world = good(REPO, table);
-    expect(judge(world)).toEqual([UNREADABLE]);
+    expect(judge(world)).toEqual([reason]);
   });
 
   const UNREADABLE_APP_FILES: [string, unknown][] = [
     ['gates.app.json is not valid JSON', { content: Buffer.from('{ this is not json').toString('base64') }],
     ['gates.app.json is valid JSON without paths', { content: b64({}) }],
-    ['gates.app.json has a paths key that is not an object', { content: b64({ paden: ['src/**'] }) }],
+    ['gates.app.json has a paths key that is not an object', { content: b64({ paths: ['src/**'] }) }],
     ['gates.app.json cannot be read for a reason other than 404', new Error('gh: HTTP 500')],
   ];
 
@@ -339,26 +341,26 @@ describe('agent-samenvoegen/AC-3 unreadable: the owner lands it', () => {
 });
 
 describe('agent-samenvoegen/AC-3 rows from .claude/gates.app.json on main', () => {
-  const row = (glob: string, value: Record<string, string>) => ({ content: b64({ paden: { [glob]: value } }) });
+  const row = (glob: string, value: Record<string, string>) => ({ content: b64({ paths: { [glob]: value } }) });
 
-  test('agent-samenvoegen/AC-3: a row with besluit-pr makes the path protected, without the row it is free', () => {
+  test('agent-samenvoegen/AC-3: a row with decision-pr makes the path protected, without the row it is free', () => {
     const change = putFiles(APP, files('src/billing/x.ts'));
     expect(app(change)).toEqual([]);
-    expect(app(change, putApp(APP, row('src/billing/**', { besluit: 'besluit-pr' })))).toEqual([
+    expect(app(change, putApp(APP, row('src/billing/**', { decision: 'decision-pr' })))).toEqual([
       isProtected('src/billing/x.ts'),
     ]);
   });
 
-  test('agent-samenvoegen/AC-3: a row with schrijven voorReview makes the path protected', () => {
+  test('agent-samenvoegen/AC-3: a row with write beforeReview makes the path protected', () => {
     const change = putFiles(APP, files('src/web/instellingen/x.tsx'));
-    expect(app(change, putApp(APP, row('src/web/instellingen/**', { schrijven: 'voorReview' })))).toEqual([
+    expect(app(change, putApp(APP, row('src/web/instellingen/**', { write: 'beforeReview' })))).toEqual([
       isProtected('src/web/instellingen/x.tsx'),
     ]);
   });
 
   test.each([
-    ['eigenaar', { besluit: 'eigenaar' }],
-    ['gate', { schrijven: 'gate' }],
+    ['owner', { decision: 'owner' }],
+    ['gate', { write: 'gate' }],
   ])('agent-samenvoegen/AC-3: a row with only %s does not make the path protected', (_name, value) => {
     const change = putFiles(APP, files('src/web/eigen/x.tsx'));
     expect(app(change, putApp(APP, row('src/web/eigen/**', value)))).toEqual([]);
@@ -373,7 +375,7 @@ describe('agent-samenvoegen/AC-4 merging', () => {
 
   test('agent-samenvoegen/AC-4: a mode other than non-critical stops first, without reading the files', () => {
     const parsed: string[] = [];
-    const world = good(REPO, { ...TEMPLATE_TABLE, merge: 'eigenaar' });
+    const world = good(REPO, { ...TEMPLATE_TABLE, merge: 'owner' });
     putFiles(REPO, files('docs/new-app.md'))(world);
     const reasons = judge(world, REPO, parsed);
     expect(reasons).toHaveLength(1);

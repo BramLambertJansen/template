@@ -104,10 +104,10 @@ describe('a failing generator step', () => {
     const setup = arrange(['teller']);
     const result = run(setup, { env: { MODE: 'fail' }, flags: ['--keep'] });
     expect(result.code, result.all).not.toBe(0);
-    expect(result.all).toContain(`✗ ${NAME}: node scripts/kit/new-resource.mjs time-entries faalde`);
+    expect(result.all).toContain(`✗ ${NAME}: node scripts/kit/new-resource.mjs time-entries failed`);
     expect(steps(setup.log).map(({ step }) => step)).toEqual(['generator']);
     const filePath = keptPath(result.stdout);
-    expect(result.stdout).toContain(`${NAME}: kopie bewaard in ${filePath}`);
+    expect(result.stdout).toContain(`${NAME}: copy kept in ${filePath}`);
     expect(existsSync(filePath)).toBe(true);
   });
 });

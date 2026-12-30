@@ -111,7 +111,7 @@ function world({
     [`repos/${REPO}/branches/main`]: { commit: { sha: MAIN } },
     [`repos/${REPO}/contents/.claude/gates.json?ref=${MAIN}`]: content({
       ...fresh(),
-      leerpunt: { accounts: [{ id: 282014853, login: 'BramLambertJansen' }] },
+      lesson: { accounts: [{ id: 282014853, login: 'BramLambertJansen' }] },
     }),
     [`repos/${REPO}/contents/.claude/decisions.json?ref=${MAIN}`]: content({ requiredChecks: REQUIRED }),
     [`repos/${REPO}/contents/.claude/gates.app.json?ref=${MAIN}`]: new Error('gh: Not Found (HTTP 404)'),
@@ -249,7 +249,7 @@ function mergeRun(prepare: (verdictsPath: string) => void) {
   git(dir, 'init', '-b', 'feat/x');
   // The anchor: `main()` refuses a base whose gates file cannot be read.
   mkdirSync(path.join(dir, '.claude'));
-  writeFileSync(path.join(dir, '.claude/gates.json'), '{ "paden": {} }\n');
+  writeFileSync(path.join(dir, '.claude/gates.json'), '{ "paths": {} }\n');
   git(dir, 'add', '.claude');
   git(dir, 'commit', '-m', 'init');
   git(dir, 'remote', 'add', 'origin', `https://github.com/${REPO}.git`);

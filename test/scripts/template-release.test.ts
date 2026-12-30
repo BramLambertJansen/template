@@ -10,9 +10,9 @@
 //     belongs to the same item (the test normalizes whitespace and checks only the text). Throws with the messages of
 //     `latestRelease` in test/scripts/template-version.test.ts: "the first heading is not …", "no release heading …",
 //     "release heading without the form …".
-//   CLI: `node scripts/kit/template-release.mjs <x.y.z> [--date JJJJ-MM-DD]`, with the current directory as the root
+//   CLI: `node scripts/kit/template-release.mjs <x.y.z> [--date YYYY-MM-DD]`, with the current directory as the root
 //     of the template (as check-docs-drift.mjs uses `root = '.'`). Exit 0 on success; otherwise exit 1, a line
-//     `✗ template:release: <reden>` on stdout or stderr, and not a single file changed. Runs its CLI only when the
+//     `✗ template:release: <reason>` on stdout or stderr, and not a single file changed. Runs its CLI only when the
 //     script itself is called.
 import { readdirSync, rmSync } from 'node:fs';
 import { afterEach, describe, expect, test } from 'vitest';
@@ -416,13 +416,13 @@ describe('template-release/AC-3: refusing with exit 1 and not a single file chan
       message: 'bare.md',
     },
     {
-      name: 'run in an app (no onderhoud)',
+      name: 'run in an app (no maintenance)',
       version: '0.3.0',
       setup: { gates: GATES_APP },
-      message: /template|onderhoud/i,
+      message: /template|maintenance/i,
     },
     {
-      name: 'an onderhoud with an invalid shape',
+      name: 'a maintenance with an invalid shape',
       version: '0.3.0',
       setup: { gates: BROKEN },
       message: maintenanceMessage('broken'),

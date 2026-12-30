@@ -91,7 +91,7 @@ describe('minimum-route/AC-8: facts.mjs route', () => {
     expect(run.stdout).toBe(
       lines(
         'minimum route: full',
-        'full: CLAUDE.md: write voorReview (CLAUDE.md)',
+        'full: CLAUDE.md: write beforeReview (CLAUDE.md)',
         `judge: ${RULE}: CLAUDE.md`,
         NOT_IN_A_PATH,
         WAY_DOWN,
@@ -113,8 +113,8 @@ describe('minimum-route/AC-8: facts.mjs route', () => {
 
     expect(run.code).toBe(0);
     expect(out.filter((line) => line.startsWith('full: '))).toStrictEqual([
-      'full: scripts/kit/x.mjs: write voorReview (scripts/**)',
-      'full: CLAUDE.md: write voorReview (CLAUDE.md)',
+      'full: scripts/kit/x.mjs: write beforeReview (scripts/**)',
+      'full: CLAUDE.md: write beforeReview (CLAUDE.md)',
     ]);
     expect(out.filter((line) => line.startsWith('judge: ')).sort()).toStrictEqual(
       [`judge: ${CHECK}: scripts/kit/x.mjs`, `judge: ${RULE}: CLAUDE.md`].sort(),
@@ -144,18 +144,18 @@ describe('minimum-route/AC-8: facts.mjs route', () => {
     expect(run.code).toBe(0);
   });
 
-  test('minimum-route/AC-8: a path named like a section is read as a path; routes and pad stay what they were', () => {
-    const run = facts(template, 'route', 'routes', 'phase', 'pad');
+  test('minimum-route/AC-8: a path named like a section is read as a path; routes and path stay what they were', () => {
+    const run = facts(template, 'route', 'routes', 'phase', 'path');
 
     expect(run.stdout.split('\n').slice(0, 4)).toStrictEqual([
       'minimum route: full',
       `full: routes: ${UNKNOWN}`,
       `full: phase: ${UNKNOWN}`,
-      `full: pad: ${UNKNOWN}`,
+      `full: path: ${UNKNOWN}`,
     ]);
     expect(run.code).toBe(0);
 
-    const path = facts(REPO, 'pad', 'route');
+    const path = facts(REPO, 'path', 'route');
     expect(path.stdout).toContain('route: write free (default), decision owner (default)');
     const routes = spawnSync('node', ['scripts/kit/facts.mjs', 'routes'], { cwd: REPO, encoding: 'utf8' });
     expect(routes.status).toBe(0);
@@ -166,7 +166,7 @@ describe('minimum-route/AC-8: facts.mjs route', () => {
 /** Only the conclusion on stdout, one cause line on stderr, exit 1. */
 function expectFailed(run: { code: number | null; stdout: string; stderr: string }): void {
   expect(run.stdout).toBe('minimum route: ultra\n');
-  expect(run.stderr).toMatch(/^feiten route: [^\n]+\n$/);
+  expect(run.stderr).toMatch(/^facts route: [^\n]+\n$/);
   expect(run.code).toBe(1);
 }
 
@@ -197,7 +197,7 @@ describe('minimum-route/AC-9: never lite on failure', () => {
     expectFailed(facts(template, 'route', 'src/web/x.tsx', file));
   });
 
-  const OLD_FORM = JSON.stringify({ gates: ['src/**'], voorReview: [], altijdVragen: [] });
+  const OLD_FORM = JSON.stringify({ gates: ['src/**'], beforeReview: [], alwaysAsk: [] });
   test.each<[string, (repo: string) => void]>([
     [
       'an unreadable path table',

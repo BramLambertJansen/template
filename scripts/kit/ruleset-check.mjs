@@ -133,14 +133,14 @@ function searchRuleset(gh, repo) {
   const path = `repos/${repo}/rulesets`;
   const { json, out } = fetch(gh, path);
   if (!out.ok && `${out.stdout}\n${out.stderr}`.includes('Upgrade to GitHub Pro'))
-    return { findings: [{ code: 'RULESETS_NIET_BESCHIKBAAR', details: [] }] };
+    return { findings: [{ code: 'RULESETS_NOT_AVAILABLE', details: [] }] };
   if (!Array.isArray(json) || !json.every(isObj))
-    return { findings: [{ code: 'RULESET_ONLEESBAAR', details: [path] }] };
+    return { findings: [{ code: 'RULESET_UNREADABLE', details: [path] }] };
   const missing = ['name', 'source_type'].filter((name) => json.some((item) => !has(item, name)));
-  if (missing.length > 0) return { findings: [{ code: 'RULESET_ONLEESBAAR', details: missing }] };
+  if (missing.length > 0) return { findings: [{ code: 'RULESET_UNREADABLE', details: missing }] };
   const found = json.find((item) => item['name'] === 'main' && item['source_type'] === 'Repository');
-  if (found === undefined) return { findings: [{ code: 'GEEN_RULESET', details: [] }] };
-  if (!has(found, 'id')) return { findings: [{ code: 'RULESET_ONLEESBAAR', details: ['id'] }] };
+  if (found === undefined) return { findings: [{ code: 'NO_RULESET', details: [] }] };
+  if (!has(found, 'id')) return { findings: [{ code: 'RULESET_UNREADABLE', details: ['id'] }] };
   return { id: found['id'] };
 }
 
@@ -264,12 +264,12 @@ function checkDetail(detail, requiredChecks) {
   const perType = lines(detail);
   /** @type {Array<[string, CheckResult]>} */
   const check = [
-    ['RULESET_NIET_ACTIEF', checkActive(detail)],
+    ['RULESET_NOT_ACTIVE', checkActive(detail)],
     ['BYPASS', checkBypass(detail)],
   ];
-  if (perType === undefined) check.push(['REGELS', { deviating: [], missing: ['rules'] }]);
-  else check.push(['REGELS', checkLines(perType)], ['CHECKS', verifyChecks(perType, requiredChecks)]);
-  return collect(check, 'RULESET_ONLEESBAAR');
+  if (perType === undefined) check.push(['RULES', { deviating: [], missing: ['rules'] }]);
+  else check.push(['RULES', checkLines(perType)], ['CHECKS', verifyChecks(perType, requiredChecks)]);
+  return collect(check, 'RULESET_UNREADABLE');
 }
 
 /**
@@ -281,13 +281,13 @@ export function checkRuleset(gh, { repo, requiredChecks }) {
   if ('findings' in searched) return searched.findings;
   const path = `repos/${repo}/rulesets/${String(searched.id)}`;
   const { json } = fetch(gh, path);
-  if (!isObj(json)) return [{ code: 'RULESET_ONLEESBAAR', details: [path] }];
+  if (!isObj(json)) return [{ code: 'RULESET_UNREADABLE', details: [path] }];
   return checkDetail(json, requiredChecks);
 }
 
 // --- settings (docs/app-reference.md) -------------------------------------------------------------------------------------
 
-/** ACTIONS; a missing `sha_pinning_required` is SHA_PINNING_ONBEKEND, no deviation. @param {Obj} actions @returns {CheckResult} */
+/** ACTIONS; a missing `sha_pinning_required` is SHA_PINNING_UNKNOWN, no deviation. @param {Obj} actions @returns {CheckResult} */
 function checkActions(actions) {
   const check = fields(actions, ACTIONS_SETTINGS);
   if (has(actions, 'sha_pinning_required') && actions['sha_pinning_required'] !== true)
@@ -304,13 +304,13 @@ export function checkSettings(gh, { repo }) {
   const [repoJson, workflow, actions] = paths.map((path) => fetch(gh, path).json);
   const unreadable = paths.filter((_path, i) => !isObj([repoJson, workflow, actions][i]));
   /** @type {Array<[string, CheckResult]>} */
-  const check = [['INSTELLINGEN_ONLEESBAAR', { deviating: [], missing: unreadable }]];
-  if (isObj(repoJson)) check.push(['MERGE_METHODEN', fields(repoJson, MERGE_SETTINGS)]);
-  if (isObj(workflow)) check.push(['WORKFLOW_RECHTEN', fields(workflow, WORKFLOW_SETTINGS)]);
+  const check = [['SETTINGS_UNREADABLE', { deviating: [], missing: unreadable }]];
+  if (isObj(repoJson)) check.push(['MERGE_METHODS', fields(repoJson, MERGE_SETTINGS)]);
+  if (isObj(workflow)) check.push(['WORKFLOW_PERMISSIONS', fields(workflow, WORKFLOW_SETTINGS)]);
   const shaUnknown = isObj(actions) && !has(actions, 'sha_pinning_required');
   if (isObj(actions)) check.push(['ACTIONS', checkActions(actions)]);
-  const out = collect(check, 'INSTELLINGEN_ONLEESBAAR');
-  return shaUnknown ? [...out, { code: 'SHA_PINNING_ONBEKEND', details: [] }] : out;
+  const out = collect(check, 'SETTINGS_UNREADABLE');
+  return shaUnknown ? [...out, { code: 'SHA_PINNING_UNKNOWN', details: [] }] : out;
 }
 
 // --- command line ------------------------------------------------------------------------------------------------------
@@ -339,23 +339,23 @@ function rulesetRepair(repo) {
 const FINDING_TEXT = new Map(
   /** @type {Array<[string, Text]>} */ ([
     [
-      'RULESETS_NIET_BESCHIKBAAR',
+      'RULESETS_NOT_AVAILABLE',
       (r) => [
         `GitHub gives no rulesets on ${r}: a private repo needs GitHub Pro or Team`,
         `the owner chooses Pro, an organisation with Team, or public; then they run scripts/github-ruleset.sh ${r} (${PAGE})`,
       ],
     ],
-    ['GEEN_RULESET', (r) => [`no ruleset main on ${r}`, `the owner runs scripts/github-ruleset.sh ${r} (${PAGE})`]],
-    ['RULESET_NIET_ACTIEF', (r, d) => [`ruleset main is not active on the default branch: ${d}`, rulesetRepair(r)]],
+    ['NO_RULESET', (r) => [`no ruleset main on ${r}`, `the owner runs scripts/github-ruleset.sh ${r} (${PAGE})`]],
+    ['RULESET_NOT_ACTIVE', (r, d) => [`ruleset main is not active on the default branch: ${d}`, rulesetRepair(r)]],
     ['BYPASS', (r, d) => [`ruleset main has a bypass: ${d}`, rulesetRepair(r)]],
-    ['REGELS', (r, d) => [`rules of ruleset main differ: ${d}`, rulesetRepair(r)]],
+    ['RULES', (r, d) => [`rules of ruleset main differ: ${d}`, rulesetRepair(r)]],
     ['CHECKS', (r, d) => [`required checks on main differ from requiredChecks: ${d}`, rulesetRepair(r)]],
-    ['RULESET_ONLEESBAAR', (_r, d) => [`ruleset main cannot be read: ${d}`, REPAIR_READING]],
-    ['MERGE_METHODEN', (_r, d) => [`merge settings differ: ${d}`, REPAIR_SETTING]],
-    ['WORKFLOW_RECHTEN', (_r, d) => [`workflow permissions differ: ${d}`, REPAIR_SETTING]],
+    ['RULESET_UNREADABLE', (_r, d) => [`ruleset main cannot be read: ${d}`, REPAIR_READING]],
+    ['MERGE_METHODS', (_r, d) => [`merge settings differ: ${d}`, REPAIR_SETTING]],
+    ['WORKFLOW_PERMISSIONS', (_r, d) => [`workflow permissions differ: ${d}`, REPAIR_SETTING]],
     ['ACTIONS', (_r, d) => [`Actions settings differ: ${d}`, REPAIR_SETTING]],
-    ['SHA_PINNING_ONBEKEND', () => SHA_PINNING],
-    ['INSTELLINGEN_ONLEESBAAR', (_r, d) => [`repo settings cannot be read: ${d}`, REPAIR_READING]],
+    ['SHA_PINNING_UNKNOWN', () => SHA_PINNING],
+    ['SETTINGS_UNREADABLE', (_r, d) => [`repo settings cannot be read: ${d}`, REPAIR_READING]],
   ]),
 );
 
@@ -421,7 +421,7 @@ function run(command, args) {
 
 /** @param {string} reason */
 function refuse(reason) {
-  console.error(`✗ ruleset-controle: ${reason}`);
+  console.error(`✗ ruleset-check: ${reason}`);
   return 1;
 }
 

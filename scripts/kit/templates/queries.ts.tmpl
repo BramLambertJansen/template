@@ -1,55 +1,55 @@
 import { keepPreviousData, useInfiniteQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import type { z } from 'zod';
 import type {
-  __naamCamel__CreateInput,
-  __naamCamel__Search,
-  __naamCamel__UpdateInput,
-} from '#shared/contracts/__naam__.ts';
+  __nameCamel__CreateInput,
+  __nameCamel__Search,
+  __nameCamel__UpdateInput,
+} from '#shared/contracts/__name__.ts';
 import { api } from '#web/lib/api.ts';
 
-// Resource __naam__ (spec docs/specs/__naam__.md), made by pnpm new:resource.
+// Resource __name__ (spec docs/specs/__name__.md), made by pnpm new:resource.
 // List per page with cursor (only here, not in the URL), search and sort from the search params; create, update and delete invalidate the list.
-export const __naamCamel__Keys = {
-  all: ['__naam__'] as const,
-  list: (search: __Naam__ListSearch) => [...__naamCamel__Keys.all, 'list', search] as const,
+export const __nameCamel__Keys = {
+  all: ['__name__'] as const,
+  list: (search: __Name__ListSearch) => [...__nameCamel__Keys.all, 'list', search] as const,
 };
 
-export type __Naam__ListSearch = z.output<typeof __naamCamel__Search.web>;
+export type __Name__ListSearch = z.output<typeof __nameCamel__Search.web>;
 
 const firstPage: string | null = null;
 
 // Search and sort values are in the query key: every change starts at the first page; the previous rows stay until the answer is there.
-export function use__Naam__(search: __Naam__ListSearch) {
+export function use__Name__(search: __Name__ListSearch) {
   return useInfiniteQuery({
-    queryKey: __naamCamel__Keys.list(search),
+    queryKey: __nameCamel__Keys.list(search),
     queryFn: ({ pageParam }) =>
-      api.call('GET /__naam__', { ...search, ...(pageParam === null ? {} : { cursor: pageParam }) }),
+      api.call('GET /__name__', { ...search, ...(pageParam === null ? {} : { cursor: pageParam }) }),
     initialPageParam: firstPage,
     getNextPageParam: (page) => page.nextCursor,
     placeholderData: keepPreviousData,
   });
 }
 
-export function useCreate__Naam__() {
+export function useCreate__Name__() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (input: z.input<typeof __naamCamel__CreateInput>) => api.call('POST /__naam__', input),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: __naamCamel__Keys.all }),
+    mutationFn: (input: z.input<typeof __nameCamel__CreateInput>) => api.call('POST /__name__', input),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: __nameCamel__Keys.all }),
   });
 }
 
-export function useUpdate__Naam__() {
+export function useUpdate__Name__() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (input: z.input<typeof __naamCamel__UpdateInput>) => api.call('PATCH /__naam__/:id', input),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: __naamCamel__Keys.all }),
+    mutationFn: (input: z.input<typeof __nameCamel__UpdateInput>) => api.call('PATCH /__name__/:id', input),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: __nameCamel__Keys.all }),
   });
 }
 
-export function useDelete__Naam__() {
+export function useDelete__Name__() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (id: string) => api.call('DELETE /__naam__/:id', { id }),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: __naamCamel__Keys.all }),
+    mutationFn: (id: string) => api.call('DELETE /__name__/:id', { id }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: __nameCamel__Keys.all }),
   });
 }

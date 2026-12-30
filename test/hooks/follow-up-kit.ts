@@ -54,8 +54,8 @@ export function commit(root: string, message = 'test: fixture'): string {
   return git(root, ['rev-parse', 'HEAD']);
 }
 
-export function specBody(name: string, status = 'goedgekeurd'): string {
-  return `---\nstatus: ${status}\nnamespace: ${name}\n---\n\n# Spec ${name}\n\n## Hergebruik en UX\n\nExisting kit.\n`;
+export function specBody(name: string, status = 'approved'): string {
+  return `---\nstatus: ${status}\nnamespace: ${name}\n---\n\n# Spec ${name}\n\n## Reuse and UX\n\nExisting kit.\n`;
 }
 
 export function roadmapText(lines: string[]): string {
@@ -85,14 +85,14 @@ function decisions(mandated: string[], branch: string): string {
       digest: documentInfo(file, specBody(path.basename(file, '.md')))?.digest,
       repository: REPOSITORY,
       branch,
-      status: 'goedgekeurd',
+      status: 'approved',
       paths: [SOURCE],
     })),
   });
 }
 
 export interface Options {
-  /** Specs that are `goedgekeurd` on main; the rest of this list has a mandate when `mandate` names them. */
+  /** Specs that are `approved` on main; the rest of this list has a mandate when `mandate` names them. */
   specs: string[];
   mandate: string[];
   roadmap: string[];
@@ -113,7 +113,7 @@ export function makeRepo(options: Options): Fixture {
   git(root, ['init', '-q', '-b', 'main']);
   git(root, ['remote', 'add', 'origin', `https://github.com/${REPOSITORY}.git`]);
   for (const spec of options.specs) write(root, spec, specBody(path.basename(spec, '.md')));
-  write(root, ADR, '# 0001 — Example\n\nStatus: voorgesteld\n');
+  write(root, ADR, '# 0001 — Example\n\nStatus: proposed\n');
   write(root, ROADMAP, roadmapText(options.roadmap));
   write(root, SOURCE, 'export const version = 1;\n');
   write(root, 'README.md', 'Example.\n');
@@ -131,4 +131,4 @@ export function makeRepo(options: Options): Fixture {
 // `draaiDocsStatus`, `maakSymlink`, `builtLine`, `statusOnly`) are gone with the script and the tests that used them.
 
 // REMOVED (roadmap-removed, ADR 0134): the loader of the roadmap gate (`CHECK_ROADMAP`, `roadmapSleutels`) and, with
-// their last callers, `exportOf`, `call` and `testpaden` are gone.
+// their last callers, `exportOf`, `call` and `testPaths` are gone.

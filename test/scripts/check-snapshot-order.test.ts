@@ -11,7 +11,7 @@ import { expectAbsent } from '../support/absence.ts';
 // simulated.
 //
 // Choice of simulated helper script: `scripts/kit/migration-order.mjs` in the fixture prints fixed lines
-// `<naam> <nieuwe naam>` (from fixture/hernoemingen.txt). The real helper script would demand a git history with
+// `<name> <nieuwe naam>` (from fixture/hernoemingen.txt). The real helper script would demand a git history with
 // origin/main and a second copy of check-migrations.mjs and check-core.mjs, and is already tested in
 // test/rails/migration-order.test.ts (selection, new names, output form). This file tests what only the shell script
 // does: when the second build runs, how the dumps are compared, and what the message says.

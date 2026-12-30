@@ -88,7 +88,7 @@ function fixture(): Fixture {
   mkdirSync(root);
   git(root, ['init', '-q', '-b', 'main']);
   git(root, ['config', 'remote.origin.url', `https://github.com/${REPOSITORY}.git`]);
-  write(root, '.claude/gates.json', JSON.stringify({ werkmapNegeer: ['.claude/launch.json'] }));
+  write(root, '.claude/gates.json', JSON.stringify({ worktreeIgnore: ['.claude/launch.json'] }));
   write(root, '.claude/decisions.json', JSON.stringify({ version: 1, requiredChecks: ['gate:fast'], decisions: [] }));
   write(root, 'README.md', '# base\n');
   git(root, ['add', '.']);

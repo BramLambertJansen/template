@@ -109,7 +109,7 @@ describe('kooi/AC-3: failing closed', () => {
     ctx.skip(capability('cage').missing, capability('cage').message);
     // Broken: an empty, writable /usr/share in the cage. Writing succeeds there without touching the real directory.
     const broken = (worktree: string) => [...bwrapArgs(worktree), '--tmpfs', '/usr/share'];
-    expect(trial(broken, '/usr/share/.kooi-proef')).toBe(MESSAGE_TRIAL);
+    expect(trial(broken, '/usr/share/.cage-trial')).toBe(MESSAGE_TRIAL);
     expect(trial()).toBe('good');
   });
 

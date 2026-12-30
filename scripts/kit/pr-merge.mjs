@@ -23,7 +23,7 @@ import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 import { gitText } from '../../rails/hooks/lib/authority-context.mjs';
 import { packageHash, readVerdicts, verdictsDir } from '../../rails/hooks/lib/review-verdict.mjs';
-import { dutchGates, combined } from '../../rails/hooks/lib/path-table.mjs';
+import { gatesFrom, combined } from '../../rails/hooks/lib/path-table.mjs';
 import {
   answerCheck,
   headPackages,
@@ -57,14 +57,13 @@ function filePath(value, ...keys) {
 const text = (value) => (typeof value === 'string' ? value : '');
 
 /**
- * `merge` from .claude/gates.json, also in English (`non-critical`, deel F); missing, unknown or a file with both
- * names of one key counts as `eigenaar` (ADR 0069 point 3). @param {unknown} raw
+ * `merge` from .claude/gates.json; missing or unknown counts as `owner` (ADR 0069 point 3). @param {unknown} raw
  */
 export function readMode(raw) {
   try {
-    return fieldOf(dutchGates(raw), 'merge') === 'niet-kritiek' ? 'niet-kritiek' : 'eigenaar';
+    return fieldOf(gatesFrom(raw), 'merge') === 'non-critical' ? 'non-critical' : 'owner';
   } catch {
-    return 'eigenaar';
+    return 'owner';
   }
 }
 
@@ -445,8 +444,8 @@ const THREADS_UNREADABLE = 'the review threads cannot be read: the owner lands i
 function answeringAccounts(/** @type {Api} */ api, /** @type {string} */ repo) {
   const mainSha = text(filePath(api(`repos/${repo}/branches/main`), 'commit', 'sha'));
   if (!SHA.test(mainSha)) throw new Error('tip of main unreadable');
-  const gates = dutchGates(fileAt(api, { repo, sha: mainSha, file: '.claude/gates.json' }));
-  const accounts = filePath(gates, 'leerpunt', 'accounts');
+  const gates = gatesFrom(fileAt(api, { repo, sha: mainSha, file: '.claude/gates.json' }));
+  const accounts = filePath(gates, 'lesson', 'accounts');
   if (!Array.isArray(accounts)) throw new Error('no accounts');
   return new Set(accounts.map((account) => fieldOf(account, 'id')).filter((id) => typeof id === 'number'));
 }
@@ -628,7 +627,7 @@ export function mergeVerdict(api, target) {
 
 /**
  * The conditions of ADR 0069 point 3 and ADR 0093 point 3: mode, PR, path check, checks on the head, green main; no reasons
- * means merging. An unreadable or missing mode on main counts as `eigenaar`: never a crash, never a merge.
+ * means merging. An unreadable or missing mode on main counts as `owner`: never a crash, never a merge.
  * `excused`: see `pathReasons`.
  * @param {Api} api @param {{ repo: string, number: number, head: string, excused?: ReadonlySet<string> }} target
  * @returns {{ reasons: string[] }}
@@ -638,8 +637,8 @@ export function judgeMerge(api, { repo, number, head, excused = new Set() }) {
   const mainSha = text(filePath(api(`repos/${repo}/branches/main`), 'commit', 'sha'));
   if (!SHA.test(mainSha)) return { reasons: ['the tip of main cannot be read'] };
   const gates = fileAt(api, { repo, sha: mainSha, file: '.claude/gates.json' });
-  if (readMode(gates) !== 'niet-kritiek')
-    return { reasons: ['the mode on main is not "niet-kritiek": the owner lands it'] };
+  if (readMode(gates) !== 'non-critical')
+    return { reasons: ['the mode on main is not "non-critical": the owner lands it'] };
   const required = requiredChecks(fileAt(api, { repo, sha: mainSha, file: '.claude/decisions.json' }));
   const pull = api(`repos/${repo}/pulls/${String(number)}`);
   const reasons = [
@@ -699,7 +698,7 @@ export function gh(endpoint) {
 
 /** `script`: the pnpm script in the usage line. @param {string[]} args */
 export function numberFrom(args, script = 'pr:merge') {
-  if (args.length !== 1 || !/^[1-9]\d*$/.test(args[0] ?? '')) throw new Error(`Usage: pnpm ${script} <nummer>`);
+  if (args.length !== 1 || !/^[1-9]\d*$/.test(args[0] ?? '')) throw new Error(`Usage: pnpm ${script} <number>`);
   return Number(args[0]);
 }
 

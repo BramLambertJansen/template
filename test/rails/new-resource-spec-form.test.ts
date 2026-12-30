@@ -12,7 +12,7 @@ import { specHeadingsViolations } from '../../scripts/kit/spec-headings.mjs';
 // The spec skeleton of `pnpm new:resource` (phase 1) follows the current template docs/specs/_template.md: the same ##
 // headings in the same order, a section "Copy the shape of" with an existing golden example, and under "Open questions"
 // an explicit `OV-1 ⚠ open` line, so that a deliberately incomplete proposal cannot pass for a decision.
-// CHANGED (english-conversion-strings/AC-31, english-conversion-strings/AC-32): the template and the skeleton are English
+// The template and the skeleton are English
 // since part Y (K2, D4 exception); each pin below is the translated form of the same span: the headings are the English
 // names of concept specHeading, the status is `proposed`, the approved status `approved` (check-docs reads both).
 
@@ -102,7 +102,7 @@ describe('status (c)', () => {
     const spec = (await generated()).replace(/^status: proposed/m, 'status: approved');
     expect(spec).toMatch(/^status: approved\b/m);
     const keys = (await violations(spec)).map((violation) => violation.key);
-    expect(keys).toContain('docs:docs/specs/invoices.md:open-vraag');
+    expect(keys).toContain('docs:docs/specs/invoices.md:open-question');
   });
 });
 

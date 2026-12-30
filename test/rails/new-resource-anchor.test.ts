@@ -25,7 +25,7 @@ const NEEDED = [
 
 const NAV = 'src/web/lib/nav.ts';
 const UI = 'src/web/copy/ui.ts';
-const approved = '---\nstatus: goedgekeurd\nnamespace: kit-probe-notities\n---\n\n# kit-probe-notities\n';
+const approved = '---\nstatus: approved\nnamespace: kit-probe-notities\n---\n\n# kit-probe-notities\n';
 const temporary: string[] = [];
 
 afterAll(() => {

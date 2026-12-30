@@ -6,28 +6,10 @@ import os from 'node:os';
 
 const GIB = 1024 ** 3;
 
-/**
- * The fixed pair of the `memoryEnv` concept (Dutch name, English name). This file goes to the starter and imports no
- * factory code, so the pair is held here; test/scripts/memory-pair.test.ts keeps it equal to the word table.
- * @type {readonly [string, string]}
- */
-export const MEMORY_ENV_PAIR = ['GATE_WEINIG_GEHEUGEN', 'GATE_LOW_MEMORY'];
-
-/**
- * The host override from the environment, under `GATE_WEINIG_GEHEUGEN` or `GATE_LOW_MEMORY` (spec
- * english-conversion-expand, AC-44); an empty value counts as unset; both names set throws the D23 error, so the
- * command that plans stops.
- * @returns {string | undefined}
- */
+/** The host override from the environment, `GATE_LOW_MEMORY`; an empty value counts as unset. @returns {string | undefined} */
 function hostOverride() {
-  const env = process.env;
-  const [dutch, english] = MEMORY_ENV_PAIR;
-  const dutchValue = env[dutch] === '' ? undefined : env[dutch];
-  const englishValue = env[english] === '' ? undefined : env[english];
-  if (dutchValue !== undefined && englishValue !== undefined) {
-    throw new Error(`environment: "${dutch}" and "${english}" both set`);
-  }
-  return dutchValue ?? englishValue;
+  const value = process.env['GATE_LOW_MEMORY'];
+  return value === '' ? undefined : value;
 }
 
 /** @typedef {{ override?: string, total?: number, available?: number, platform?: string, last?: number, cpus?: number }} Measurement */
@@ -56,7 +38,7 @@ export function highLoad({ last = os.loadavg()[0] ?? 0, cpus = os.availableParal
 }
 
 /**
- * Limited planning? `GATE_WEINIG_GEHEUGEN=1|0` (or `GATE_LOW_MEMORY`) decides for the host; otherwise tight memory or high
+ * Limited planning? `GATE_LOW_MEMORY=1|0` decides for the host; otherwise tight memory or high
  * CPU load. The name is older than the load check.
  * @param {Measurement} [measurement]
  */
@@ -68,7 +50,7 @@ export function littleMemory(measurement = {}) {
 }
 
 /**
- * Tight memory and high load: then Vitest runs with one worker. `GATE_WEINIG_GEHEUGEN=0` (or `GATE_LOW_MEMORY=0`) turns it
+ * Tight memory and high load: then Vitest runs with one worker. `GATE_LOW_MEMORY=0` turns it
  * off; `1` alone does not make it true.
  * @param {Measurement} [measurement]
  */

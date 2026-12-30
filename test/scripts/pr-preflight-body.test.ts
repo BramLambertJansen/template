@@ -24,7 +24,7 @@ function gatesText(app: boolean): string {
   return JSON.stringify({
     ...rest,
     ...(app ? {} : { maintenance: { repository: 'BramLambertJansen/template' } }),
-    merge: 'niet-kritiek',
+    merge: 'non-critical',
   });
 }
 

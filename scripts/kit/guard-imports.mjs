@@ -22,11 +22,11 @@ const otherNodeRun = /(?:^|[\s;&|])node\s+-/;
 // node:module gives createRequire and register: with those, code loads a package around the import graph.
 const forbiddenBuiltins = new Set(['module']);
 
-/** @typedef {{ from: string, to: string, reason: 'npm-pakket' | 'node:module' | 'buiten-hookmap' }} Violation */
+/** @typedef {{ from: string, to: string, reason: 'npm-package' | 'node:module' | 'outside-hook-directory' }} Violation */
 
 /**
  * Entry points relative to baseDir, sorted: every script that guard.yml starts with `node`, plus every `.mjs` directly
- * in a hook directory (the loader starts `rails/hooks/<naam>.mjs`, the stubs are in `.claude/hooks`).
+ * in a hook directory (the loader starts `rails/hooks/<name>.mjs`, the stubs are in `.claude/hooks`).
  * @param {string} baseDir
  */
 export function guardEntries(baseDir) {
@@ -83,7 +83,7 @@ export async function guardImportViolations(baseDir) {
 function loadReason(dependency) {
   if (dependency.coreModule)
     return forbiddenBuiltins.has(dependency.module.replace(/^node:/, '')) ? 'node:module' : null;
-  return ownFile(dependency) ? null : 'npm-pakket';
+  return ownFile(dependency) ? null : 'npm-package';
 }
 
 /**
@@ -103,7 +103,7 @@ function outsideZone(modules, entry, zone) {
     for (const dependency of modules.get(source)?.dependencies ?? []) {
       if (!ownFile(dependency)) continue;
       if (!dependency.resolved.startsWith(zone))
-        found.push({ from: source, to: dependency.module, reason: 'buiten-hookmap' });
+        found.push({ from: source, to: dependency.module, reason: 'outside-hook-directory' });
       else if (!seen.has(dependency.resolved)) {
         seen.add(dependency.resolved);
         queue.push(dependency.resolved);

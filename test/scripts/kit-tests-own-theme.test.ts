@@ -82,8 +82,8 @@ describe('the kit tests on the theme in an assembled app', () => {
       const { run } = await themeRun(`${OWN_THEME}\n${weak}`, " oceaan: { label: 'Oceaan' } ");
 
       expect(run.status, run.output).not.toBe(0);
-      expect(run.output).toContain('licht: --control-fg on --control-bg < 4,5:1');
-      expect(run.output).toContain('theme oceaan (licht): --control-fg on --control-bg < 4,5:1');
+      expect(run.output).toContain('light: --control-fg on --control-bg < 4,5:1');
+      expect(run.output).toContain('theme oceaan (light): --control-fg on --control-bg < 4,5:1');
     },
   );
 });

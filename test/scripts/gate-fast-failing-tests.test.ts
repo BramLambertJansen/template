@@ -47,7 +47,7 @@ describe('gate-fast failing tests (lesson #957)', () => {
     expect(text.endsWith('Failing tests:\ntest/a.test.ts > x\n')).toBe(true);
   });
 
-  test('lesson #957: at most 20 lines, then the overflow line "… en <n> meer" as the last line', async () => {
+  test('lesson #957: at most 20 lines, then the overflow line "… and <n> more" as the last line', async () => {
     const output = Array.from({ length: 25 }, (_, i) => fail(`test/t.test.ts > case ${String(i)}`)).join('\n');
     const { lines } = await run({ 'test:unit': output });
 
@@ -55,7 +55,7 @@ describe('gate-fast failing tests (lesson #957)', () => {
     expect(block).toHaveLength(21);
     expect(block[0]).toBe('test/t.test.ts > case 0');
     expect(block[19]).toBe('test/t.test.ts > case 19');
-    expect(block[20]).toBe('… en 5 meer');
+    expect(block[20]).toBe('… and 5 more');
   });
 
   test('lesson #957: exactly 20 failing tests give no overflow line', async () => {
@@ -63,7 +63,7 @@ describe('gate-fast failing tests (lesson #957)', () => {
     const { text } = await run({ 'test:unit': output });
 
     expect(text).toContain('Failing tests:');
-    expect(text).not.toContain('meer');
+    expect(text).not.toContain('more');
   });
 
   test('lesson #957: colored (ANSI) FAIL lines give clean names in the block', async () => {

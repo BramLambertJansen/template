@@ -8,7 +8,7 @@ import { afterAll, describe, expect, test } from 'vitest';
 import { applyIt, plan } from '../../scripts/kit/new-resource.mjs';
 
 // suitecontract/AC-4 (docs/template/specs/suite-volgt-contract.md, Ontwerp 2): next to the declaration for
-// test/security/app/resources.ts, pnpm new:resource also prints the lines that add <naam>:read and <naam>:write with the
+// test/security/app/resources.ts, pnpm new:resource also prints the lines that add <name>:read and <name>:write with the
 // roles from --roles to APP_ORACLE (test/security/app/oracle.ts). Without those lines security/AC-4 ("the oracle
 // has exactly the keys of permissions.names") is red. The script does not write oracle.ts; without oracle.ts in the
 // copy it prints nothing for it. The app part in the copy is this test's own text, so no row of the repo plays a part
@@ -69,7 +69,7 @@ function copy(name: string, parts: readonly Part[]): string {
   mkdirSync(path.join(root, 'docs/specs'), { recursive: true });
   writeFileSync(
     path.join(root, `docs/specs/${name}.md`),
-    `---\nstatus: goedgekeurd\nnamespace: ${name}\n---\n\n# ${name}\n`,
+    `---\nstatus: approved\nnamespace: ${name}\n---\n\n# ${name}\n`,
   );
   return root;
 }
@@ -194,7 +194,7 @@ describe('suitecontract/AC-4: the oracle line in the plan', () => {
     expect(out.after).not.toBe(out.original);
   });
 
-  test('suitecontract/AC-4: after applying, <naam>:read and <naam>:write with the roles from --roles are in APP_ORACLE', async () => {
+  test('suitecontract/AC-4: after applying, <name>:read and <name>:write with the roles from --roles are in APP_ORACLE', async () => {
     const out = await compute('kit-probe-invoices', ['user']);
     const oracle = oracleOf(out.after);
 

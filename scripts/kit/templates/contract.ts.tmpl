@@ -2,11 +2,11 @@ import { z } from 'zod';
 import { pageSchema } from '#core/shared/cursor.ts';
 import { MAX_ID_LENGTH, MAX_TIMESTAMP_LENGTH } from '#core/shared/limits.ts';
 import { defineListSearch } from '#core/shared/list-search.ts';
-import { __Naam__Id } from '../ids.ts';
-import { __NAAM___PAGE_SIZE } from '../limits.ts';
+import { __Name__Id } from '../ids.ts';
+import { __NAME___PAGE_SIZE } from '../limits.ts';
 import { defineContract } from './kit.ts';
 
-// Resource __naam__ (spec docs/specs/__naam__.md), made by pnpm new:resource.
+// Resource __name__ (spec docs/specs/__name__.md), made by pnpm new:resource.
 // List with search, sort and cursor (spec lijstpagina), create, update and delete. The fields come from the spec: in the item and in the input of
 // create and update, with limits from limits.ts.
 // Rate limit (spec rate-limit): without `rateLimit` the default per method applies (GET → 'read', otherwise 'write');
@@ -16,60 +16,60 @@ import { defineContract } from './kit.ts';
 // cursorKeys (spec lijstpagina, key budget): per sort the maximum length of each key part after the sort, here
 // (createdAt, id). A new sort on a text field names the limit from limits.ts; if the cursor does not fit in MAX_CURSOR_LENGTH,
 // defineListSearch already throws on load.
-// pageSize (spec suite-volgt-contract): the API accepts `limit` from 1 to __NAAM___PAGE_SIZE inclusive, by default that limit; the
+// pageSize (spec suite-volgt-contract): the API accepts `limit` from 1 to __NAME___PAGE_SIZE inclusive, by default that limit; the
 // security suite sends `limit: 1` to probe the cursor. The web route has no `limit`.
-export const __naamCamel__Search = defineListSearch({
+export const __nameCamel__Search = defineListSearch({
   sorts: ['newest', 'oldest'],
   filters: {},
   cursorKeys: { newest: [MAX_TIMESTAMP_LENGTH, MAX_ID_LENGTH], oldest: [MAX_TIMESTAMP_LENGTH, MAX_ID_LENGTH] },
-  pageSize: __NAAM___PAGE_SIZE,
+  pageSize: __NAME___PAGE_SIZE,
 });
 
-export const __naamCamel__Item = z
+export const __nameCamel__Item = z
   .object({
-    id: __Naam__Id,
+    id: __Name__Id,
     // ISO 8601 with time zone; display via format.dateTime.
     createdAt: z.string(),
   })
   .strict();
 
-export const __naamCamel__ListContract = defineContract({
+export const __nameCamel__ListContract = defineContract({
   method: 'GET',
-  path: '/__naam__',
-  input: __naamCamel__Search.api,
-  output: pageSchema(__naamCamel__Item),
-  permission: '__naam__:read',
+  path: '/__name__',
+  input: __nameCamel__Search.api,
+  output: pageSchema(__nameCamel__Item),
+  permission: '__name__:read',
 });
 
 // Path parameter `:id` (spec resource-generator, AC-1): the column is a uuid. `z.uuid()` checks the shape, so that `abc` or
-// `..%2F..%2Fx` gives VALIDATION before the handler and never comes back as 500 from Postgres; the pipe to __Naam__Id keeps the
+// `..%2F..%2Fx` gives VALIDATION before the handler and never comes back as 500 from Postgres; the pipe to __Name__Id keeps the
 // brand in the type. `brandedId` alone checks no shape, only length.
-export const __naamCamel__IdParam = z.uuid().pipe(__Naam__Id);
+export const __nameCamel__IdParam = z.uuid().pipe(__Name__Id);
 
-export const __naamCamel__CreateInput = z.object({}).strict();
+export const __nameCamel__CreateInput = z.object({}).strict();
 
-export const __naamCamel__CreateContract = defineContract({
+export const __nameCamel__CreateContract = defineContract({
   method: 'POST',
-  path: '/__naam__',
-  input: __naamCamel__CreateInput,
-  output: z.object({ id: __Naam__Id }).strict(),
-  permission: '__naam__:write',
+  path: '/__name__',
+  input: __nameCamel__CreateInput,
+  output: z.object({ id: __Name__Id }).strict(),
+  permission: '__name__:write',
 });
 
-export const __naamCamel__UpdateInput = z.object({ id: __naamCamel__IdParam }).strict();
+export const __nameCamel__UpdateInput = z.object({ id: __nameCamel__IdParam }).strict();
 
-export const __naamCamel__UpdateContract = defineContract({
+export const __nameCamel__UpdateContract = defineContract({
   method: 'PATCH',
-  path: '/__naam__/:id',
-  input: __naamCamel__UpdateInput,
+  path: '/__name__/:id',
+  input: __nameCamel__UpdateInput,
   output: z.null(),
-  permission: '__naam__:write',
+  permission: '__name__:write',
 });
 
-export const __naamCamel__DeleteContract = defineContract({
+export const __nameCamel__DeleteContract = defineContract({
   method: 'DELETE',
-  path: '/__naam__/:id',
-  input: z.object({ id: __naamCamel__IdParam }).strict(),
+  path: '/__name__/:id',
+  input: z.object({ id: __nameCamel__IdParam }).strict(),
   output: z.null(),
-  permission: '__naam__:write',
+  permission: '__name__:write',
 });

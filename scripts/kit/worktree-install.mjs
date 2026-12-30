@@ -17,8 +17,8 @@ import { install, envWithout, pnpmInstallCommand } from './pnpm-install.mjs';
 const MANAGED = ['package.json', 'pnpm-lock.yaml', 'pnpm-workspace.yaml', '.npmrc', '.pnpmfile.cjs', '.pnpmfile.mjs'];
 
 /**
- * @typedef {{ worktree: boolean, nodeModules: 'afwezig' | 'map' | 'symlink', changed: string[], cloud?: boolean }} InstallFacts
- * @typedef {{ action: 'installeren' } | { action: 'weigeren', message: string }} InstallDecision
+ * @typedef {{ worktree: boolean, nodeModules: 'absent' | 'directory' | 'symlink', changed: string[], cloud?: boolean }} InstallFacts
+ * @typedef {{ action: 'install' } | { action: 'refuse', message: string }} InstallDecision
  */
 
 /**
@@ -26,7 +26,7 @@ const MANAGED = ['package.json', 'pnpm-lock.yaml', 'pnpm-workspace.yaml', '.npmr
  * @returns {InstallDecision}
  */
 function refuse(reason) {
-  return { action: 'weigeren', message: `✗ worktree-install refused: ${reason}` };
+  return { action: 'refuse', message: `✗ worktree-install refused: ${reason}` };
 }
 
 /**
@@ -43,7 +43,7 @@ export function worktreeInstallDecision({ worktree, nodeModules, changed, cloud 
     return refuse(
       `${changed.join(', ')} differs from HEAD (changed, deleted or untracked); commit or restore this first, or ask the owner, because the installation follows only the committed files`,
     );
-  return { action: 'installeren' };
+  return { action: 'install' };
 }
 
 /**
@@ -53,7 +53,7 @@ export function worktreeInstallDecision({ worktree, nodeModules, changed, cloud 
  * @param {boolean} [cloud] cloud session
  */
 export function worktreeInstallCommand(tmp, cloud = false) {
-  return pnpmInstallCommand(tmp, { mode: 'werkmap', cloud });
+  return pnpmInstallCommand(tmp, { mode: 'worktree', cloud });
 }
 
 /** @param {string} path */
@@ -67,7 +67,7 @@ function lstatOfNull(path) {
 
 /**
  * Runs git without the caller's GIT_* variables (GIT_DIR, GIT_INDEX_FILE …): those can redirect the comparison with HEAD.
- * A non-zero status outside `toegestaan` is an error with a short notice, without a stack trace.
+ * A non-zero status outside `allowed` is an error with a short notice, without a stack trace.
  * @param {string} root
  * @param {string[]} args
  * @param {number[]} [permitted] extra status codes that are no error
@@ -148,7 +148,7 @@ function changedFiles(root, cloud) {
  */
 export function worktreeInstallFacts(root, cloud = false) {
   const nm = lstatOfNull(path.join(root, 'node_modules'));
-  const nodeModules = nm === null ? 'afwezig' : nm.isSymbolicLink() ? 'symlink' : 'map';
+  const nodeModules = nm === null ? 'absent' : nm.isSymbolicLink() ? 'symlink' : 'directory';
   const worktree = lstatOfNull(path.join(root, '.git'))?.isFile() === true;
   return { worktree, nodeModules, changed: worktree || cloud ? changedFiles(root, cloud) : [] };
 }
@@ -163,11 +163,11 @@ async function execute() {
   const cloud = process.env['CLAUDE_CODE_REMOTE'] === 'true';
   try {
     const decision = worktreeInstallDecision({ ...worktreeInstallFacts(process.cwd(), cloud), cloud });
-    if (decision.action === 'weigeren') {
+    if (decision.action === 'refuse') {
       console.error(decision.message);
       return 1;
     }
-    return await install({ mode: 'werkmap', cloud });
+    return await install({ mode: 'worktree', cloud });
   } catch (error) {
     console.error(`✗ worktree-install: ${error instanceof Error ? error.message : String(error)}`);
     return 1;

@@ -1,5 +1,5 @@
 // One install path for pnpm (spec pnpm-sandbox-installatie): the only place that starts pnpm for an installation.
-// `worktree-install.mjs` (mode `werkmap`), `cloud-setup.sh` and `bootstrap.sh` (mode `setup`) call this module; this
+// `worktree-install.mjs` (mode `worktree`), `cloud-setup.sh` and `bootstrap.sh` (mode `setup`) call this module; this
 // module never imports worktree-install.mjs. Checked in the strict cage (test/scripts/pnpm-install.test.ts), so that
 // a new pnpm that writes outside the worktree stands out in gate:fast. Without dependencies, so that it runs on a bare Node.
 import { spawn } from 'node:child_process';
@@ -7,7 +7,7 @@ import { lstatSync, mkdirSync, mkdtempSync, rmSync } from 'node:fs';
 import { constants, tmpdir, userInfo } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { wordTable } from './word-table.mjs';
+import { knownFlags } from './flags.mjs';
 
 // Codes in the output of pnpm that point to a network problem (spec pnpm-sandbox-installatie, "Reuse and UX").
 const NETWORK_ERROR = /ERR_PNPM_FETCH_|ECONNREFUSED|ETIMEDOUT|ENOTFOUND|EAI_AGAIN/;
@@ -16,14 +16,14 @@ const TAIL = 64 * 1024;
 const USAGE = 'usage: node scripts/kit/pnpm-install.mjs --mode worktree|setup [--cloud]';
 
 /**
- * @typedef {'werkmap' | 'setup'} InstallMode
+ * @typedef {'worktree' | 'setup'} InstallMode
  * @typedef {{ mode: InstallMode, cloud?: boolean }} InstallOptions
  * @typedef {{ command: 'pnpm', args: string[], env: Record<string, string> }} InstallCommand
  */
 
 /**
  * Pure core: the pnpm command with all writable directories under `base` (pnpm-sandbox/AC-4).
- * - `werkmap`: store (`--store-dir`) and cache (`--cache-dir`) as flags, data, cache, state and runtime via XDG under `base`.
+ * - `worktree`: store (`--store-dir`) and cache (`--cache-dir`) as flags, data, cache, state and runtime via XDG under `base`.
  *   Measured with pnpm 11.28.2 and 11.28.5: `pnpm install` accepts `--cache-dir` (not in `pnpm help install`) and
  *   `--state-dir` gives `Unknown option`. A CLI flag wins over a global pnpm config and an XDG variable does not;
  *   state has no flag and runs via XDG_STATE_HOME.
@@ -84,14 +84,14 @@ function reason(error) {
 }
 
 /**
- * Own base directory under os.tmpdir() for mode `werkmap`, only for this user and reused between installations (the
+ * Own base directory under os.tmpdir() for mode `worktree`, only for this user and reused between installations (the
  * store stays): created with mode 0700 and checked on reuse (real directory, no symlink, own uid, not
  * accessible to others), so that nobody can prepare the store.
  * @returns {string}
  */
 export function safeBaseDir() {
   const uid = process.getuid?.();
-  const base = path.join(tmpdir(), `pnpm-worktree-${uid ?? 'gebruiker'}`);
+  const base = path.join(tmpdir(), `pnpm-worktree-${uid ?? 'user'}`);
   try {
     mkdirSync(base, { recursive: true, mode: 0o700 });
   } catch (error) {
@@ -105,13 +105,13 @@ export function safeBaseDir() {
 }
 
 /**
- * The base directory per mode, with the cleanup action: `werkmap` reuses `safeBaseDir()`, `setup` gets a new
+ * The base directory per mode, with the cleanup action: `worktree` reuses `safeBaseDir()`, `setup` gets a new
  * `mkdtemp` under os.tmpdir() that goes away afterwards (only the lock is in it).
  * @param {InstallMode} mode
  * @returns {{ base: string, cleanUp: () => void }}
  */
 function baseDir(mode) {
-  if (mode === 'werkmap') return { base: safeBaseDir(), cleanUp: () => undefined };
+  if (mode === 'worktree') return { base: safeBaseDir(), cleanUp: () => undefined };
   const prefix = path.join(tmpdir(), 'pnpm-setup-');
   try {
     const base = mkdtempSync(prefix);
@@ -178,8 +178,8 @@ export function pnpmEnv(extra) {
  */
 export function errorMessage(status, output, cloud) {
   const heading = `✗ pnpm install failed (exit ${String(status)}):`;
-  if (!NETWORK_ERROR.test(output)) return [`${heading} see the pnpm error above → docs/ENVIRONMENT.md, Problemen.`];
-  const lines = [`${heading} probably no network → docs/ENVIRONMENT.md, Problemen.`];
+  if (!NETWORK_ERROR.test(output)) return [`${heading} see the pnpm error above → docs/ENVIRONMENT.md, Problems.`];
+  const lines = [`${heading} probably no network → docs/ENVIRONMENT.md, Problems.`];
   if (cloud)
     lines.push('  → is the network access of the environment set to Trusted (claude.ai/code)? Is the proxy reachable?');
   return lines;
@@ -292,7 +292,7 @@ export async function install({ mode, cloud = false }) {
     try {
       map = baseDir(mode);
     } catch (error) {
-      console.error(`✗ pnpm-installeer: ${error instanceof Error ? error.message : String(error)}; check TMPDIR`);
+      console.error(`✗ pnpm-install: ${error instanceof Error ? error.message : String(error)}; check TMPDIR`);
       return 1;
     }
     try {
@@ -319,14 +319,12 @@ async function installIn(base, { mode, cloud = false }, catcher) {
     // pnpm does not create XDG_RUNTIME_DIR itself and then falls back to /tmp; 0700 like a real runtime directory.
     mkdirSync(runtime, { recursive: true, mode: 0o700 });
   } catch (error) {
-    console.error(`✗ pnpm-installeer: ${runtime} cannot be created (${reason(error)}); check TMPDIR`);
+    console.error(`✗ pnpm-install: ${runtime} cannot be created (${reason(error)}); check TMPDIR`);
     return 1;
   }
   const r = await runPnpm(command, catcher);
   if ('error' in r) {
-    console.error(
-      `✗ pnpm-installeer: pnpm is missing or does not start (${r.error.message}); see scripts/bootstrap.sh`,
-    );
+    console.error(`✗ pnpm-install: pnpm is missing or does not start (${r.error.message}); see scripts/bootstrap.sh`);
     return 1;
   }
   if ('signal' in r) {
@@ -337,20 +335,17 @@ async function installIn(base, { mode, cloud = false }, catcher) {
   return r.status;
 }
 
-const TABLE = await wordTable();
-
 /**
- * The options from the CLI arguments, or null on an invalid call. `--mode` and `worktree` read as `--modus`
- * and `werkmap` (spec english-conversion-expand, AC-19 and AC-36); both flag names together throw an Error (AC-35).
+ * The options from the CLI arguments, or null on an invalid call; an unknown flag throws an Error.
  * @param {string[]} argv
  * @returns {InstallOptions | null}
  */
 export function readArgs(argv) {
-  const [flag = '', word = '', ...rest] =
-    TABLE === null ? argv : TABLE.dutchFlags('pnpm-install.mjs', argv, ['pnpmInstallFlags']);
-  // `--mode` and `worktree` count here too: a copy without the word table has to read the documented call.
-  const mode = word === 'worktree' ? 'werkmap' : (TABLE?.canonical('pnpmInstallValues', word) ?? word);
-  if (!['--modus', '--mode'].includes(flag) || (mode !== 'werkmap' && mode !== 'setup')) return null;
+  const [flag, mode, ...rest] = knownFlags('pnpm-install.mjs', argv, ['--mode', '--cloud']);
+  const [named = '', value = mode] = (flag ?? '').split('=');
+  if (named === '--mode' && value !== undefined && value !== 'worktree' && value !== 'setup')
+    throw new Error(`pnpm-install.mjs: unknown mode ${value}\n${USAGE}`);
+  if (flag !== '--mode' || (mode !== 'worktree' && mode !== 'setup')) return null;
   if (rest.length > 1 || (rest.length === 1 && rest[0] !== '--cloud')) return null;
   return { mode, cloud: rest[0] === '--cloud' };
 }

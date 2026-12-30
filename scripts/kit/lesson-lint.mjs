@@ -32,7 +32,7 @@ export const LESSON_FORM = {
 };
 
 /** The words by which the kit reads a comment as a closing, both languages (app-lessons/AC-15). @type {readonly string[]} */
-export const CLOSING_WORDS = ['achterhaald:', 'outdated:', 'duplicaat van', 'duplicate of', 'opgelost:', 'resolved:'];
+export const CLOSING_WORDS = ['outdated:', 'duplicate of', 'resolved:'];
 
 /**
  * What the linter compares with. `names` are the names of the app as they stand in their sources, `kitPaths` every path of

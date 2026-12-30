@@ -137,13 +137,6 @@ test('english-part-tests-retired/AC-17: a session start folds the doctor run wit
   expectStackDown(doctorShort(downRun()));
 });
 
-test('english-part-tests-retired/AC-18: the Dutch output of an older doctor folds the same way', () => {
-  const older = downRun().replaceAll('not reachable', 'niet bereikbaar');
-
-  expect(older).not.toContain('not reachable');
-  expectStackDown(doctorShort(older));
-});
-
 test('bootstrap stops on a failed installation, without starting doctor', () => {
   const result = run('bootstrap.sh', [], { fail: 'install' });
   expect(result.status).toBe(3);

@@ -6,7 +6,7 @@ import { afterEach, describe, expect, test } from 'vitest';
 import { frictionOf, frictionText } from '../../scripts/kit/friction.mjs';
 import ts from 'typescript';
 import { branch, repoRoot } from '../../rails/hooks/lib/metrics.mjs';
-import { envWith } from '../support/env-pairs.ts';
+import { envWith } from '../support/env.ts';
 import { expectNegativeTable } from '../support/negative-table.ts';
 
 // Spec frictie (docs/template/specs/frictie.md), AC-1 to AC-5: the friction record over the local metrics directory.
@@ -180,9 +180,9 @@ describe('frictie/AC-2 fixture cases', () => {
     expect(near.candidates).toHaveLength(1);
   });
 
-  test('frictie/AC-2 key empty, buiten-repo and a passed Read, Grep or Glob of the same key are no candidates', () => {
+  test('frictie/AC-2 key empty, outside-repo and a passed Read, Grep or Glob of the same key are no candidates', () => {
     expect(one([refusal('dev', '', 'r1'), pre('dev', '', 'a'), post('a')]).candidates).toEqual([]);
-    expect(one([refusal('dev', 'buiten-repo', 'r1'), pre('dev', 'buiten-repo', 'a'), post('a')]).candidates).toEqual(
+    expect(one([refusal('dev', 'outside-repo', 'r1'), pre('dev', 'outside-repo', 'a'), post('a')]).candidates).toEqual(
       [],
     );
     const refusedEdit = preTool('Edit')('dev', 'src/a.ts', 'edit');
@@ -309,9 +309,9 @@ function run(args: string[], env: Record<string, string | undefined>, cwd = root
 }
 
 describe('frictie/AC-4 command', () => {
-  test('frictie/AC-4 reads METING_DIR and --branch', () => {
+  test('frictie/AC-4 reads METRICS_DIR and --branch', () => {
     const dir = store({ s1: [other(refusal('dev', 'k', 'r1'), { b: 'feat-y' }), refusal('dev', 'k', 'r1')] });
-    const out = run(['--branch', 'feat-y'], { METING_DIR: dir });
+    const out = run(['--branch', 'feat-y'], { METRICS_DIR: dir });
     expect(out.status).toBe(0);
     expect(out.stdout.split('\n')[0]).toBe(
       'frictie feat-y: 1 gate refusals (one per reason), 0 candidates, 0 stop rows',
@@ -319,13 +319,13 @@ describe('frictie/AC-4 command', () => {
   });
 
   test('frictie/AC-4 no storage directory gives the zero header and exit 0', () => {
-    const out = run(['--branch', 'feat-y'], { METING_DIR: undefined }, tmp());
+    const out = run(['--branch', 'feat-y'], { METRICS_DIR: undefined }, tmp());
     expect(out.status).toBe(0);
     expect(out.stdout).toBe('frictie feat-y: 0 gate refusals (one per reason), 0 candidates, 0 stop rows\n');
   });
 
   test('frictie/AC-4 without --branch the current branch is used', () => {
-    const out = run([], { METING_DIR: tmp() });
+    const out = run([], { METRICS_DIR: tmp() });
     expect(out.status).toBe(0);
     expect(out.stdout.split('\n')[0]).toMatch(new RegExp(`^frictie ${branch(repoRoot(root))}: 0 gate refusals`));
   });
@@ -345,7 +345,7 @@ describe('frictie/AC-4 command', () => {
     const dir = tmp();
     expectNegativeTable({
       base: ['--branch', 'feat-y'],
-      check: (args) => run(args, { METING_DIR: dir }).status === 0,
+      check: (args) => run(args, { METRICS_DIR: dir }).status === 0,
       cases: [
         { name: 'an unknown option', change: (base) => [...base, '--nope'] },
         { name: '--branch without a value', change: () => ['--branch'] },
@@ -353,7 +353,7 @@ describe('frictie/AC-4 command', () => {
       ],
     });
     for (const args of [['--nope'], ['--branch'], ['--branch', '--help']]) {
-      const out = run(args, { METING_DIR: dir });
+      const out = run(args, { METRICS_DIR: dir });
       expect(out.stderr.trimEnd().split('\n')).toHaveLength(1);
       expect(out.stderr.length).toBeGreaterThan(1);
     }

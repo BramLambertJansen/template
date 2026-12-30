@@ -2,7 +2,7 @@ import { spawnSync } from 'node:child_process';
 import { writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { expect, test } from 'vitest';
-import { envWith } from '../support/env-pairs.ts'; // GEWIJZIGD (english-conversion-expand/AC-44)
+import { envWith } from '../support/env.ts';
 import { branch, cli, fixture, field, type Fixture } from './metrics-semantics-kit.ts';
 
 // meting-volume (issue #412): large metrics files may not crash or slow down quadratically.
@@ -14,7 +14,7 @@ const root = process.cwd();
 function large(f: Fixture, args: string[]) {
   return spawnSync(process.execPath, [path.join(root, 'scripts/kit/metrics.mjs'), ...args], {
     cwd: f.cwd,
-    env: envWith(process.env, { METING_DIR: f.storage, METING_GH: f.gh, METING_GH_TIMEOUT_MS: '1000' }), // GEWIJZIGD (english-conversion-expand/AC-44, AC text holds)
+    env: envWith(process.env, { METRICS_DIR: f.storage, METRICS_GH: f.gh, METRICS_GH_TIMEOUT_MS: '1000' }), // CHANGED (english-conversion-contract/AC-4, AC text holds)
     encoding: 'utf8',
     timeout: 30_000,
     maxBuffer: 64 * 1024 * 1024,
@@ -102,12 +102,12 @@ test('meting-volume AC-3: mixed events give unchanged counts per session and bra
     promptsPerMode: { default: 1, plan: 1 },
     refusals: 2,
     refusalsPerKey: { 'git push': 1, rm: 1 },
-    refusalsPerRole: { onbekend: 2 },
+    refusalsPerRole: { unknown: 2 },
     subagentsPerRole: {},
     turns: 3,
     ownerMessages: 2,
     pushes: 2,
-    ciRounds: 'onbekend',
+    ciRounds: 'unknown',
     branches: {
       'feat/a': {
         prompts: 1,
@@ -115,12 +115,12 @@ test('meting-volume AC-3: mixed events give unchanged counts per session and bra
         promptsPerMode: { default: 1 },
         refusals: 2,
         refusalsPerKey: { 'git push': 1, rm: 1 },
-        refusalsPerRole: { onbekend: 2 },
+        refusalsPerRole: { unknown: 2 },
         subagentsPerRole: {},
         turns: 1,
         ownerMessages: 1,
         pushes: 1,
-        ciRounds: 'onbekend',
+        ciRounds: 'unknown',
       },
       'feat/b': {
         prompts: 1,
@@ -133,7 +133,7 @@ test('meting-volume AC-3: mixed events give unchanged counts per session and bra
         turns: 2,
         ownerMessages: 1,
         pushes: 1,
-        ciRounds: 'onbekend',
+        ciRounds: 'unknown',
       },
     },
   });

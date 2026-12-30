@@ -1,30 +1,25 @@
 // House reader for the two keys of `.claude/gates.json` that check-migrations needs: the template mark
-// (the maintenance key, named by the caller) and the template identity (`template.repository`). Imports nothing, so the
+// (`maintenance.repository`) and the template identity (`template.repository`). Imports nothing, so the
 // script ships to the starter (split inventory S4). For valid files the forms equal `maintenanceOf` and `templateFromGates`
-// in rails/hooks/lib/path-table.mjs; test/scripts/read-gates.test.ts keeps them equal. One intended difference: padtabel
-// refuses a file with both names of ANY key (D8); this reader only treats both names of the maintenance key as
-// unreadable. Safe, because the older-migration exception still needs content byte-identical to the template fetched
+// in rails/hooks/lib/path-table.mjs; test/scripts/read-gates.test.ts keeps them equal. One intended difference: the
+// loader of the path table refuses an unknown key; this reader does not see one, and a missing `maintenance` means "an
+// app". Safe, because the older-migration exception still needs content byte-identical to the template fetched
 // from the trusted origin/main gates.json; the test asserts the difference.
 
 /** @param {unknown} value @returns {value is Record<string, unknown>} */
 const isObject = (value) => typeof value === 'object' && value !== null && !Array.isArray(value);
 
 /**
- * True when the text of a `.claude/gates.json` carries `<dutch>.repository` (or `<english>.repository`): this is the
- * template. Unreadable, invalid or both names of the key also count as the template (the exception then does not apply).
- * The caller passes the key names, so the word table of the parser stays with the caller.
+ * True when the text of a `.claude/gates.json` carries `maintenance.repository`: this is the
+ * template. Unreadable or invalid also counts as the template (the exception then does not apply).
  * @param {string} text
- * @param {readonly [dutch: string, english: string]} key
  */
-export function isTemplateGates(text, key) {
+export function isTemplateGates(text) {
   try {
     /** @type {unknown} */
     const raw = JSON.parse(text);
     if (!isObject(raw)) return false;
-    const [nl, en] = key;
-    if (nl in raw && en in raw) return true;
-    const mark = nl in raw ? raw[nl] : raw[en];
-    return isObject(mark) && typeof mark.repository === 'string';
+    return isObject(raw.maintenance) && typeof raw.maintenance.repository === 'string';
   } catch {
     return true;
   }

@@ -6,7 +6,7 @@ import { OLD, fresh } from '../rails/path-table-kit.ts';
 // Fake API like test/scripts/pr-merge.test.ts.
 // CHANGED (templateregime AC-7, ADR 0089 punt 5): `pr:merge` now reads only the mode `merge`, no longer the block
 // agentMerge or the path table. Removed: the cases about `leesAgentMerge`, `agentMergeFouten`, maxRegels, maxBytes and
-// the path verdict of the diff guard, and "(c) paden naast gates faalt dicht" (that was the reader of the content
+// the path verdict of the diff guard, and "(c) paths naast gates faalt dicht" (that was the reader of the content
 // check; the consistency of gates.json is checked by check-docs in CI). The world no longer has a file list, compare,
 // job agent-merge or review.
 const REPO = 'BramLambertJansen/template';
@@ -67,19 +67,17 @@ const FORMS: [string, Record<string, unknown>][] = [
 ];
 
 // CHANGED (agent-samenvoegen AC-3, ADR 0093; R-TEST-02): the script reads the path table again. In the new form (a) a
-// valid PR still merges; in the old form (b) without `paden` the path table cannot be read and the script refuses.
+// valid PR still merges; in the old form (b) the closed list of keys refuses the file, so no mode is read and the script refuses.
 describe('padtabel/AC-5 pr:merge reads the mode from main in both forms', () => {
   test('(a) new form: judgeMerge merges a valid PR (padtabel/AC-5)', () => {
     expect(reasons(world(fresh()))).toEqual([]);
   });
 
-  test('(b) old form of 30cc352: the path table cannot be read, judgeMerge does not merge (padtabel/AC-5)', () => {
-    expect(reasons(world(OLD.raw))).toEqual([
-      'the files of the PR or the path table on main cannot be read: the owner lands it',
-    ]);
+  test('(b) old form of 30cc352: its keys are unknown, so judgeMerge finds no mode and does not merge (padtabel/AC-5)', () => {
+    expect(reasons(world(OLD.raw))).toEqual(['the mode on main is not "non-critical": the owner lands it']);
   });
 
   test.each(FORMS)('%s: without mode non-critical judgeMerge does not merge (padtabel/AC-5)', (_n, raw) => {
-    expect(reasons(world({ ...raw, merge: 'eigenaar' })).join('\n')).toMatch(/mode/);
+    expect(reasons(world({ ...raw, merge: 'owner' })).join('\n')).toMatch(/mode/);
   });
 });

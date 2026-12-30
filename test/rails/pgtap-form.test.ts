@@ -6,7 +6,7 @@ import { checks, strict } from '../../scripts/kit/ratchet.mjs';
 
 // proza-checks, pgTAP-vorm (R-TEST-05, docs/template/specs/proza-checks.md): the check `pgTapFormViolations(root)` in
 // scripts/kit/check-policies.mjs reads `<root>/db/tests/*.sql` and gives `{ key, message }` per file with a violation,
-// key `db/tests/<bestand>: <reden>`, reason `search_path`, `plan ontbreekt`, `plan na set local role` or `no_plan`.
+// key `db/tests/<file>: <reason>`, reason `search_path`, `plan is missing`, `plan after set local role` or `no_plan`.
 // Every fixture in fixtures/pgtap-form gets exactly the named reason (a new fixture without an expectation stands out).
 //
 // Import shape: the export does not exist yet. `pgTapFormViolations()` loads the module only in the test and validates
@@ -90,14 +90,14 @@ const EXPECTED: Record<string, string | null> = {
   'search-path-missing.sql': 'search_path',
   'search-path-different.sql': 'search_path',
   'search-path-later.sql': 'search_path',
-  'plan-missing.sql': 'plan ontbreekt',
-  'plan-in-comment.sql': 'plan ontbreekt',
-  'plan-in-block.sql': 'plan ontbreekt',
-  'plan-after-role.sql': 'plan na set local role',
-  'plan-after-definer.sql': 'plan na set local role',
-  'role-between-comment-dollars.sql': 'plan na set local role',
-  'dollar-closes-after-dashes.sql': 'plan na set local role',
-  'role-after-tag-block-with-loose-dollars.sql': 'plan na set local role',
+  'plan-missing.sql': 'plan is missing',
+  'plan-in-comment.sql': 'plan is missing',
+  'plan-in-block.sql': 'plan is missing',
+  'plan-after-role.sql': 'plan after set local role',
+  'plan-after-definer.sql': 'plan after set local role',
+  'role-between-comment-dollars.sql': 'plan after set local role',
+  'dollar-closes-after-dashes.sql': 'plan after set local role',
+  'role-after-tag-block-with-loose-dollars.sql': 'plan after set local role',
   'no-plan.sql': 'no_plan',
 };
 
@@ -150,7 +150,7 @@ test('proza-checks/AC-12 the strict check of the ratchet reports a violation in 
   const list: unknown = await Reflect.apply(run, undefined, []);
 
   expect(Array.isArray(list) ? list.map(asViolation).map(({ key }) => key) : list).toStrictEqual([
-    'db/tests/plan-after-role.sql: plan na set local role',
+    'db/tests/plan-after-role.sql: plan after set local role',
   ]);
 });
 

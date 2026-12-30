@@ -102,20 +102,20 @@ describe('bijhalen: isSandboxProtected and dividePaths', () => {
     expect(rejected.map(isProtected)).toStrictEqual(rejected.map(() => false));
   });
 
-  test('bijhalen/AC-1: dividePaths puts a non-writable path under beschermd, also outside the list', () => {
+  test('bijhalen/AC-1: dividePaths puts a non-writable path under isProtected, also outside the list', () => {
     const f = exportFn('dividePaths');
     const raw = field(
       f(['docs/a.md', 'docs/alleen-lezen.md', SKILL], (filePath: string) => filePath !== 'docs/alleen-lezen.md'),
     );
 
-    expect(strings(raw['schrijven'])).toStrictEqual(['docs/a.md']);
+    expect(strings(raw['writePaths'])).toStrictEqual(['docs/a.md']);
     expect(strings(raw['isProtected'])).toStrictEqual(['docs/alleen-lezen.md', SKILL]);
   });
 
-  test('bijhalen/AC-1: dividePaths puts a path from the list under beschermd also when schrijfbaar returns true', () => {
+  test('bijhalen/AC-1: dividePaths puts a path from the list under isProtected also when writable returns true', () => {
     const raw = field(exportFn('dividePaths')(['.claude/settings.json', 'docs/a.md'], () => true));
 
-    expect(strings(raw['schrijven'])).toStrictEqual(['docs/a.md']);
+    expect(strings(raw['writePaths'])).toStrictEqual(['docs/a.md']);
     expect(strings(raw['isProtected'])).toStrictEqual(['.claude/settings.json']);
   });
 
@@ -123,7 +123,7 @@ describe('bijhalen: isSandboxProtected and dividePaths', () => {
     const input = ['docs/z.md', SKILL, 'docs/ro.md', 'docs/a.md', '.claude/settings.json', 'docs/m.md'];
     const raw = field(exportFn('dividePaths')(input, (filePath: string) => filePath !== 'docs/ro.md'));
 
-    expect(strings(raw['schrijven'])).toStrictEqual(['docs/z.md', 'docs/a.md', 'docs/m.md']);
+    expect(strings(raw['writePaths'])).toStrictEqual(['docs/z.md', 'docs/a.md', 'docs/m.md']);
     expect(strings(raw['isProtected'])).toStrictEqual([SKILL, 'docs/ro.md', '.claude/settings.json']);
   });
 });
@@ -132,24 +132,24 @@ describe('bijhalen: catchUpArgs', () => {
   const argList = (args: string[]): Outcome<unknown> => attemptQuery(() => exportFn('catchUpArgs')(args));
 
   test('bijhalen/AC-2: main, terug and volg with a ref are valid', () => {
-    expect([argList(['main']), argList(['terug']), argList(['volg', 'origin/x'])]).toStrictEqual([
+    expect([argList(['main']), argList(['back']), argList(['follow', 'origin/x'])]).toStrictEqual([
       { ok: true, value: { stand: 'main' } },
-      { ok: true, value: { stand: 'terug' } },
-      { ok: true, value: { stand: 'volg', ref: 'origin/x' } },
+      { ok: true, value: { stand: 'back' } },
+      { ok: true, value: { stand: 'follow', ref: 'origin/x' } },
     ]);
   });
 
   test.each([
     { name: 'empty input', args: [] },
-    { name: 'an unknown mode', args: ['unknown'] },
-    { name: 'volg without ref', args: ['volg'] },
-    { name: 'a ref that starts with -', args: ['volg', '-f'] },
-    { name: 'a ref that starts with --', args: ['volg', '--force'] },
+    { name: 'an unknown mode', args: ['unknown'], first: 'sync.mjs: unknown subcommand unknown\n' },
+    { name: 'volg without ref', args: ['follow'] },
+    { name: 'a ref that starts with -', args: ['follow', '-f'] },
+    { name: 'a ref that starts with --', args: ['follow', '--force'] },
     { name: 'an extra argument after main', args: ['main', 'extra'] },
-    { name: 'an extra argument after terug', args: ['terug', 'extra'] },
-    { name: 'an extra argument after volg <ref>', args: ['volg', 'origin/x', 'extra'] },
-  ])('bijhalen/AC-2: the usage message for $name', ({ args }) => {
-    expect(argList(args)).toStrictEqual({ ok: false, error: USAGE });
+    { name: 'an extra argument after terug', args: ['back', 'extra'] },
+    { name: 'an extra argument after volg <ref>', args: ['follow', 'origin/x', 'extra'] },
+  ])('bijhalen/AC-2: the usage message for $name', ({ args, first = '' }) => {
+    expect(argList(args)).toStrictEqual({ ok: false, error: `${first}${USAGE}` });
   });
 
   test('bijhalen/AC-2: GEBRUIK is exported with the literal text from the spec', () => {
@@ -415,7 +415,7 @@ function linesAfter(out: string, heading: string): string[] {
   return end < 0 ? rest : rest.slice(0, end);
 }
 
-// The block with protected paths: `<pad> ← <tmp-pad>` or `<pad> verwijderen (eigenaar)`.
+// The block with protected paths: `<path> ← <tmp-pad>` or `<path> verwijderen (owner)`.
 type BlockLine = { filePath: string; tmp: string | null };
 
 function block(out: string): BlockLine[] {
@@ -444,20 +444,20 @@ function refuses(fix: Fix, args: string[], message: string): string {
 function afterMain() {
   const fix = fixScen(OWN, EDIT);
   const headFor = gitOutput(fix.dir, 'rev-parse', 'HEAD');
-  const boom = gitOutput(fix.dir, 'merge-tree', '--write-tree', 'HEAD', 'origin/main').split('\n')[0] ?? '';
+  const tree = gitOutput(fix.dir, 'merge-tree', '--write-tree', 'HEAD', 'origin/main').split('\n')[0] ?? '';
   const r = run(fix, 'main');
   expect(r.status, r.out).toBe(0);
-  return { fix, headFor, boom, out: r.out };
+  return { fix, headFor, tree, out: r.out };
 }
 
 describe('bijhalen: main (git fixture)', () => {
   test('bijhalen/AC-4: main puts the merge in the index and MERGE_HEAD and writes only the ordinary paths', () => {
-    const { fix, headFor, boom, out } = afterMain();
+    const { fix, headFor, tree, out } = afterMain();
     const d = fix.dir;
 
     expect(gitOutput(d, 'rev-parse', 'HEAD')).toBe(headFor);
     expect(gitOutput(d, 'rev-parse', 'MERGE_HEAD')).toBe(fix.origin);
-    expect(gitOutput(d, 'write-tree')).toBe(boom);
+    expect(gitOutput(d, 'write-tree')).toBe(tree);
     expect(readText(path.join(d, 'docs/a.md'))).toBe('a new\n');
     expect(existsSync(path.join(d, 'docs/b.md'))).toBe(false);
     expect(readText(path.join(d, 'docs/nieuw/c.md'))).toBe('c new\n');
@@ -479,7 +479,7 @@ describe('bijhalen: main (git fixture)', () => {
   });
 
   test('bijhalen/AC-5: after making the protected file equal git commit -F makes a merge commit with two parents', () => {
-    const { fix, headFor, boom } = afterMain();
+    const { fix, headFor, tree } = afterMain();
     const d = fix.dir;
     const fresh = readText(tmpPath(fix, fix.origin, SKILL));
     expect(fresh).not.toBeNull();
@@ -493,7 +493,7 @@ describe('bijhalen: main (git fixture)', () => {
       headFor,
       fix.origin,
     ]);
-    expect(gitOutput(d, 'rev-parse', 'HEAD^{tree}')).toBe(boom);
+    expect(gitOutput(d, 'rev-parse', 'HEAD^{tree}')).toBe(tree);
     expect(gitOutput(d, 'status', '--porcelain', '--untracked-files=no')).toBe('');
     expect(existsSync(path.join(d, '.git/MERGE_HEAD'))).toBe(false);
   });
@@ -534,7 +534,7 @@ describe('bijhalen: conflict and merge-tree error (git fixture)', () => {
 type Stand = { name: string; args: string[]; own: Change | null };
 const STATES: Stand[] = [
   { name: 'main', args: ['main'], own: OWN },
-  { name: 'volg', args: ['volg', 'origin/main'], own: null },
+  { name: 'follow', args: ['follow', 'origin/main'], own: null },
 ];
 
 describe('bijhalen: checks beforehand (git fixture)', () => {
@@ -578,7 +578,7 @@ describe('bijhalen: checks beforehand (git fixture)', () => {
   test.each(['origin/nowhere', 'HEAD^{tree}'])('bijhalen/AC-7: volg with %s that is no commit: refused', (ref) => {
     const fix = fixScen(null, EDIT);
 
-    refuses(fix, ['volg', ref], MESSAGE.geenCommit(ref));
+    refuses(fix, ['follow', ref], MESSAGE.geenCommit(ref));
   });
 
   test.each(STATES)(
@@ -676,7 +676,7 @@ describe('sync: follow (git fixture)', () => {
     const fix = fixScen(null, EDIT);
     const d = fix.dir;
 
-    const r = run(fix, 'volg', 'origin/main');
+    const r = run(fix, 'follow', 'origin/main');
 
     expect(r.status, r.out).toBe(0);
     expect(gitOutput(d, 'rev-parse', 'refs/heads/feat')).toBe(fix.origin);
@@ -696,7 +696,7 @@ describe('sync: follow (git fixture)', () => {
     const fix = fixScen(null, EDIT);
     const before = recording(fix);
 
-    const r = run(fix, 'volg', 'HEAD');
+    const r = run(fix, 'follow', 'HEAD');
 
     expect(r.status, r.out).toBe(0);
     expect(r.out).toContain(MESSAGE.nietsBij);
@@ -706,7 +706,7 @@ describe('sync: follow (git fixture)', () => {
   test('bijhalen/AC-9: a ref that is no descendant gives the fast-forward message and changes nothing', () => {
     const fix = fixScen(OWN, EDIT);
 
-    refuses(fix, ['volg', 'origin/main'], MESSAGE.geenOpvolger('origin/main'));
+    refuses(fix, ['follow', 'origin/main'], MESSAGE.geenOpvolger('origin/main'));
   });
 });
 
@@ -731,13 +731,13 @@ describe('bijhalen: main with an ancestor relation (git fixture)', () => {
   });
 });
 
-describe('bijhalen: terug (git fixture)', () => {
-  test('bijhalen/AC-11: terug restores index and ordinary paths to HEAD, cleans up the merge and names the protected file', () => {
+describe('bijhalen: back (git fixture)', () => {
+  test('bijhalen/AC-11: back restores index and ordinary paths to HEAD, cleans up the merge and names the protected file', () => {
     const { fix, headFor } = afterMain();
     const d = fix.dir;
     writeFileSync(path.join(d, SKILL), 'skill new\n');
 
-    const r = run(fix, 'terug');
+    const r = run(fix, 'back');
 
     expect(r.status, r.out).toBe(0);
     expect(r.out).toContain(MESSAGE.aborted);
@@ -756,7 +756,7 @@ describe('bijhalen: terug (git fixture)', () => {
   test('bijhalen/AC-11: without a merge in progress terug refuses and changes nothing', () => {
     const fix = fixScen(OWN, EDIT);
 
-    refuses(fix, ['terug'], MESSAGE.geenMerge);
+    refuses(fix, ['back'], MESSAGE.geenMerge);
   });
 
   test('bijhalen/AC-11: a writable path changed after main: terug refuses with that path and leaves file, index and MERGE_HEAD in place', () => {
@@ -764,7 +764,7 @@ describe('bijhalen: terug (git fixture)', () => {
     writeFileSync(path.join(fix.dir, 'docs/a.md'), 'a own work\n');
     const before = recording(fix);
 
-    const r = run(fix, 'terug');
+    const r = run(fix, 'back');
 
     expect(r.status, r.out).toBe(1);
     expect(r.out).toContain(MESSAGE.changed);
@@ -836,7 +836,7 @@ describe('bijhalen: extra coverage from the build review (git fixture)', () => {
     writeFile(fix.dir, 'docs/d.md', 'staged own work\n');
     gitOutput(fix.dir, 'add', 'docs/d.md');
 
-    const out = refuses(fix, ['terug'], MESSAGE.changed);
+    const out = refuses(fix, ['back'], MESSAGE.changed);
 
     expect(linesAfter(out, MESSAGE.changed)).toStrictEqual(['docs/d.md']);
     expect(existsSync(path.join(fix.dir, '.git/MERGE_HEAD'))).toBe(true);
@@ -883,7 +883,7 @@ describe('bijhalen: extra coverage from the build review (git fixture)', () => {
     const fix = fixScen(null, EDIT);
     writeFileSync(path.join(fix.dir, '.git/refs/heads/feat.lock'), '');
 
-    restored(fix, ['volg', 'origin/main']);
+    restored(fix, ['follow', 'origin/main']);
 
     expect(gitOutput(fix.dir, 'rev-parse', 'refs/heads/feat')).toBe(fix.base);
     expect(readText(path.join(fix.dir, 'docs/a.md'))).toBe('a old\n');

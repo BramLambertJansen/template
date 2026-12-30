@@ -6,7 +6,7 @@ import path from 'node:path';
 import { expect, test } from 'vitest';
 import { z } from 'zod';
 import * as memory from '../../scripts/kit/memory.mjs';
-import { envWithout } from '../support/env-pairs.ts'; // CHANGED (english-conversion-expand/AC-44)
+import { envWithout } from '../support/env.ts';
 
 const root = path.join(import.meta.dirname, '../..');
 
@@ -49,7 +49,7 @@ Object.defineProperty(os, 'loadavg', { value: () => [${String(last)}, 0, 0] });`
     );
     const script =
       "import config from './vitest.config.ts'; console.log(JSON.stringify({ maxWorkers: config.test?.maxWorkers ?? null }));";
-    const env = envWithout(process.env, 'GATE_WEINIG_GEHEUGEN'); // CHANGED (english-conversion-expand/AC-44)
+    const env = envWithout(process.env, 'GATE_LOW_MEMORY');
     const result = spawnSync(process.execPath, ['--import', hook, '--input-type=module', '-e', script], {
       cwd: root,
       encoding: 'utf8',

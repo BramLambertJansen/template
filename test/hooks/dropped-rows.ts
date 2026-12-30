@@ -10,86 +10,6 @@ import ts from 'typescript';
 import { z } from 'zod';
 import type { ComparisonBase } from '../../scripts/kit/base.mjs';
 
-/**
- * The Dutch names on a base from before the conversion to English (spec english-conversion-identifiers), of the corpora
- * and of the fields of their rows. Only the base reads through this list, so a rename drops no row and hides no dropped one.
- */
-const FORMER_CORPORA: ReadonlyMap<string, string> = new Map([
-  ['BASISSEN', 'BASES'],
-  ['TOEGESTAAN', 'PERMITTED'],
-  ['COMMENTAAR_RIJEN', 'COMMENT_ROWS'],
-  ['PADCORPUS', 'PATH_CORPUS'],
-]);
-/** The renames of the repository (spec english-conversion-names): files, `pnpm` scripts and environment names. */
-const RENAMES = z
-  .object({ entries: z.array(z.object({ kind: z.string(), old: z.string().optional(), new: z.string().optional() })) })
-  .parse(JSON.parse(readFileSync(path.join(import.meta.dirname, '../../.kit/rename-map.json'), 'utf8')))
-  .entries.flatMap(({ kind, old, new: next }) =>
-    ['file', 'pnpm-script', 'token'].includes(kind) && old !== undefined && next !== undefined
-      ? [{ kind, old, next }]
-      : [],
-  );
-
-/** The path that `file` had on a base from before the renames, or `file` itself. */
-export const formerPath = (file: string): string =>
-  RENAMES.find(({ kind, next }) => kind === 'file' && next === file)?.old ?? file;
-
-const NAME_CHAR = '[\\w./:-]';
-const escaped = (text: string): string => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-/** Longest first, so that a name inside a longer one never wins; a file also by its tails after a `/`. */
-const RENAMED_TEXTS = [
-  ...RENAMES.flatMap(({ kind, old, next }) => {
-    if (kind === 'pnpm-script') return [[`pnpm ${old}`, `pnpm ${next}`] as const];
-    if (kind === 'token') return [[old, next] as const];
-    const [from, to] = [old.split('/'), next.split('/')];
-    return from.map((_, at) => [from.slice(at).join('/'), to.slice(at).join('/')] as const);
-  }),
-].sort(([a], [b]) => b.length - a.length);
-
-/** A row of the base with every renamed file, script and environment name under its new name. */
-const withNewNames = (identity: string): string =>
-  RENAMED_TEXTS.reduce(
-    (text, [old, next]) =>
-      text.includes(old)
-        ? text.replace(
-            new RegExp(`(?<!${NAME_CHAR.replace('/', '')})${escaped(old)}(?!${NAME_CHAR.replace('.', '')})`, 'g'),
-            () => next,
-          )
-        : text,
-    identity,
-  );
-const FORMER_FIELDS: ReadonlyMap<string, string> = new Map([
-  ['achteraf', 'afterwards'],
-  ['alsVeranderd', 'asChanged'],
-  ['bestanden', 'files'],
-  ['bron', 'source'],
-  ['commando', 'command'],
-  ['gecommit', 'committed'],
-  ['gevolgd', 'followed'],
-  ['lijsten', 'lists'],
-  ['maak', 'make'],
-  ['mappen', 'dirs'],
-  ['na', 'after'],
-  ['naam', 'name'],
-  ['netwerkvormen', 'networkForms'],
-  ['reden', 'reason'],
-  ['regel', 'line'],
-  ['rol', 'role'],
-  ['rollen', 'roles'],
-  ['tekst', 'text'],
-  ['uitkomst', 'outcome'],
-  ['voor', 'before'],
-]);
-
-/** A row with the fields under their English names, at every depth; the values stay as they are. */
-function withEnglishFields(value: unknown): unknown {
-  if (Array.isArray(value)) return value.map(withEnglishFields);
-  if (typeof value !== 'object' || value === null) return value;
-  return Object.fromEntries(
-    Object.entries(value).map(([name, field]) => [FORMER_FIELDS.get(name) ?? name, withEnglishFields(field)]),
-  );
-}
-
 /** Ends every finding: how the owner approves a drop. */
 export const HINT: string =
   'one line per dropped row in test/hooks/dropped-rows.json, landed by the owner (spec rolhek-leerpunten/AC-13)';
@@ -134,12 +54,6 @@ const ENTRY = z.strictObject({
   reason: z.string().min(1),
 });
 
-/** An entry with its corpus under the English name: the list on an older base has the Dutch one. */
-function withEnglishCorpus(item: unknown): unknown {
-  if (typeof item !== 'object' || item === null || !('corpus' in item) || typeof item.corpus !== 'string') return item;
-  return { ...item, corpus: FORMER_CORPORA.get(item.corpus) ?? item.corpus };
-}
-
 function parseList(text: string | null): { entries: z.infer<typeof ENTRY>[]; errors: string[] } {
   const bad = (why: string) => ({ entries: [], errors: [`dropped-rows.json ${why}`] });
   if (text === null) return bad('is missing');
@@ -150,7 +64,7 @@ function parseList(text: string | null): { entries: z.infer<typeof ENTRY>[]; err
     return bad(`is no JSON: ${String(error)}`);
   }
   if (!Array.isArray(list)) return bad('is no list');
-  const results = list.map((item: unknown) => ENTRY.safeParse(withEnglishCorpus(item)));
+  const results = list.map((item: unknown) => ENTRY.safeParse(item));
   return {
     entries: results.flatMap((result) => (result.success ? [result.data] : [])),
     errors: results.flatMap((result, index) =>
@@ -211,9 +125,7 @@ function droppedPerText(corpus: string, base: readonly unknown[], now: readonly 
   const left = now.map((row) => readRow(corpus, row).identity);
   const dropped = new Map<string, number>();
   for (const { text, identity } of base.map((row) => readRow(corpus, row))) {
-    const same = left.indexOf(identity);
-    // A row that only follows a rename of the map on main is the same row.
-    const found = same === -1 ? left.indexOf(withNewNames(identity)) : same;
+    const found = left.indexOf(identity);
     if (found === -1) dropped.set(text, (dropped.get(text) ?? 0) + 1);
     else left.splice(found, 1);
   }
@@ -305,20 +217,17 @@ const isSource = (file: string): boolean => file.endsWith('.ts') && !file.endsWi
 interface Sources {
   readonly files: ReadonlyMap<string, string>;
   readonly causes: readonly string[];
-  /** Only the base may still use the former names: in the worktree they would hide a row that is gone. */
-  readonly former: boolean;
 }
 
 function worktreeSources(root: string): Sources {
   const names = readdirSync(path.join(root, HOOKS), { recursive: true, encoding: 'utf8' }).filter(isSource);
   const files = names.map((name) => [`${HOOKS}/${name}`, readFileSync(path.join(root, HOOKS, name), 'utf8')] as const);
-  return { files: new Map(files), causes: [], former: false };
+  return { files: new Map(files), causes: [] };
 }
 
 function baseSources(baseRef: string, git: Git): Sources {
   const tree = git(['ls-tree', '-r', '--name-only', baseRef, '--', HOOKS]);
-  if (!tree.ok)
-    return { files: new Map(), causes: [`git ls-tree ${baseRef} -- ${HOOKS} failed: ${tree.err}`], former: true };
+  if (!tree.ok) return { files: new Map(), causes: [`git ls-tree ${baseRef} -- ${HOOKS} failed: ${tree.err}`] };
   const files = new Map<string, string>();
   const causes: string[] = [];
   for (const file of tree.out.split('\n').filter(isSource)) {
@@ -326,27 +235,24 @@ function baseSources(baseRef: string, git: Git): Sources {
     if (text !== null) files.set(file, text);
     if (cause !== null) causes.push(cause);
   }
-  return { files, causes, former: true };
+  return { files, causes };
 }
 
 /** The exports `names` of one module; every export that is no list and a module that does not load is a cause. */
 async function importModule(
   url: string,
   names: readonly string[],
-  former: boolean,
 ): Promise<{ corpora: Corpora; causes: readonly string[] }> {
   try {
     const loaded: unknown = await import(/* @vite-ignore */ url);
     const exported = new Map<string, unknown>(
-      typeof loaded === 'object' && loaded !== null
-        ? Object.entries(loaded).map(([name, value]) => [(former ? FORMER_CORPORA.get(name) : null) ?? name, value])
-        : [],
+      typeof loaded === 'object' && loaded !== null ? Object.entries(loaded) : [],
     );
     const corpora: Record<string, readonly unknown[]> = {};
     const causes: string[] = [];
     for (const name of names) {
       const rows = exported.get(name);
-      if (Array.isArray(rows)) corpora[name] = former ? rows.map(withEnglishFields) : rows;
+      if (Array.isArray(rows)) corpora[name] = rows;
       else causes.push(`${url}: the export ${name} is no list`);
     }
     return { corpora, causes };
@@ -359,14 +265,10 @@ async function importModule(
 async function importCorpora(
   dir: string,
   files: Sources['files'],
-  former: boolean,
 ): Promise<{ corpora: Corpora; causes: readonly string[] }> {
-  // On the base a corpus can still have its name from before the renames; skipping it would hide every dropped row.
-  const present = CORPUS_MODULES.map(
-    ([file, names]) => [former && !files.has(file) ? formerPath(file) : file, names] as const,
-  ).filter(([file]) => files.has(file));
+  const present = CORPUS_MODULES.filter(([file]) => files.has(file));
   const modules = await Promise.all(
-    present.map(([file, names]) => importModule(pathToFileURL(path.join(dir, file)).href, names, former)),
+    present.map(([file, names]) => importModule(pathToFileURL(path.join(dir, file)).href, names)),
   );
   return {
     corpora: Object.fromEntries(modules.flatMap(({ corpora }) => Object.entries(corpora))),
@@ -382,7 +284,7 @@ async function loadSide(sources: Sources, settings: string): Promise<{ corpora: 
       mkdirSync(path.dirname(path.join(dir, file)), { recursive: true });
       writeFileSync(path.join(dir, file), text);
     }
-    const { corpora, causes } = await importCorpora(dir, sources.files, sources.former);
+    const { corpora, causes } = await importCorpora(dir, sources.files);
     return { corpora, causes: [...sources.causes, ...causes] };
   } finally {
     rmSync(dir, { recursive: true, force: true });

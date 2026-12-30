@@ -1,3 +1,3 @@
 import ts from 'typescript';
 
-export const diep = ts;
+export const deep = ts;

@@ -11,7 +11,7 @@ import { afterEach, expect, test } from 'vitest';
 //
 // Design choice (the developer follows it): the script exports `orderRenames(root, base, templateRef)` with the
 // same parameters as `migrationErrors` and returns a list `{ van, naar }`: file names without a directory
-// (`<14 cijfers>_<naam>.sql`), not the paths. The CLI entry (`import.meta.main`) prints `<van> <naar>` per element, and
+// (`<14 cijfers>_<name>.sql`), not the paths. The CLI entry (`import.meta.main`) prints `<van> <naar>` per element, and
 // nothing when the list is empty.
 //
 // Import form: the script does not exist yet. A static import makes the whole file and `tsc` fail on the import; so
@@ -29,7 +29,7 @@ const BETWEEN = '20261009120000_between.sql';
 const LATER = '20261011000000_later.sql';
 const LATER2 = '20261012000000_later2.sql';
 const TEMPLATE_REF = 'refs/remotes/template/main';
-const GATES_APP = '{ "paden": {} }\n';
+const GATES_APP = '{ "paths": {} }\n';
 const GATES_TEMPLATE = '{ "maintenance": { "repository": "example/template" } }\n';
 
 interface Rename {

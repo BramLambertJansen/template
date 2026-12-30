@@ -55,7 +55,7 @@ function api(w: World) {
 const judge = (w: World, head = HEAD) => judgeMerge(api(w), { repo: REPO, number: 7, head });
 const OWNER_PATH = '.claude/settings.json';
 const SPEC = 'docs/template/specs/x.md';
-const PATCH_STATUS = '@@ -1,4 +1,4 @@\n ---\n-status: voorstel\n+status: goedgekeurd # #796\n namespace: x';
+const PATCH_STATUS = '@@ -1,4 +1,4 @@\n ---\n-status: proposed\n+status: approved # #796\n namespace: x';
 const pathReason = (paths: string) => `touches a protected path (${paths}): the owner lands it`;
 const SPEC_REASON = `changes the status line of a spec (${SPEC}): the owner lands it`;
 
@@ -135,10 +135,10 @@ describe('agent-samenvoegen/AC-18: an owner path next to another refusal', () =>
     expect(judge(w)).toEqual({ reasons: [pathReason(OWNER_PATH), expect.stringMatching(/main is not green/)] });
   });
 
-  test('mode on main is not niet-kritiek', () => {
+  test('mode on main is not non-critical', () => {
     const w = world(OWNER_PATH);
-    w[`repos/${REPO}/contents/.claude/gates.json?ref=${MAIN}`] = { content: b64({ ...fresh(), merge: 'eigenaar' }) };
-    expect(judge(w)).toEqual({ reasons: ['the mode on main is not "niet-kritiek": the owner lands it'] });
+    w[`repos/${REPO}/contents/.claude/gates.json?ref=${MAIN}`] = { content: b64({ ...fresh(), merge: 'owner' }) };
+    expect(judge(w)).toEqual({ reasons: ['the mode on main is not "non-critical": the owner lands it'] });
   });
 
   test('an unreadable file list still refuses', () => {

@@ -8,7 +8,7 @@ afterEach(cleanup);
 
 const NORMS = 'docs/normen-vervallen.md';
 const list = (...rows: string[]): string => `# Dropped norms\n\n## docs/framework.md\n\n${rows.join('\n')}\n`;
-const ALIASES = list('- R-ZAAK-1 → R-CASE-1', '- R-WERK-2 → R-WORK-2');
+const ALIASES = list('- R-ZAAK-1 → R-CASE-1', '- R-TAAK-2 → R-TASK-2');
 const ADDED = 'docs/notes.md';
 
 const repo = (norms: string | null, line: string, gates?: string): string =>
@@ -23,7 +23,7 @@ describe('english-conversion-contract/AC-16: an added line with an old prefix', 
   test.each([
     ['R-ZAAK-1', 'R-CASE-1'],
     ['R-ZAAK-3', 'R-CASE-3'],
-    ['R-WERK-7a', 'R-WORK-7a'],
+    ['R-TAAK-7a', 'R-TASK-7a'],
   ])('english-conversion-contract/AC-16: %s is red and names %s', (old, next) => {
     const found = messages(repo(ALIASES, `See ${old} for the rule.`));
     expect(found, `old id ${old} passes`).toHaveLength(1);

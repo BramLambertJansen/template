@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { describe, expect, test } from 'vitest';
 import { unsafeCast } from '../../src/core/shared/unsafe-cast.ts';
-import { envWith } from '../support/env-pairs.ts';
+import { envWith } from '../support/env.ts';
 
 // Spec signal-answers AC-14: `pnpm metrics` skips a `Signals` line like a `Refusal` line (refusal-rule-id/AC-7).
 
@@ -16,7 +16,7 @@ function tmp(prefix: string): string {
 
 function storeWith(withSignals: boolean): string {
   const dir = tmp('signals-overview-');
-  const base = { t: '2026-12-19T10:00:00.000Z', s: 'sess-g', b: 'feat/x', a: 'hoofdsessie' };
+  const base = { t: '2026-12-19T10:00:00.000Z', s: 'sess-g', b: 'feat/x', a: 'main-session' };
   const records: Record<string, unknown>[] = [
     { ...base, e: 'UserPromptSubmit' },
     { ...base, e: 'PreToolUse', tool: 'Bash', id: 'tool-1', k: 'git status' },
@@ -40,7 +40,7 @@ function measurement(dir: string, ...args: string[]): string {
   const result = spawnSync('node', [path.join(root, 'scripts/kit/metrics.mjs'), ...args], {
     cwd: tmp('signals-overview-cwd-'),
     encoding: 'utf8',
-    env: envWith(process.env, { METING_DIR: dir, METING_GH: 'false' }),
+    env: envWith(process.env, { METRICS_DIR: dir, METRICS_GH: 'false' }),
   });
   expect(result.status, result.stderr).toBe(0);
   return result.stdout;

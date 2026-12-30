@@ -1,41 +1,32 @@
 // Learning loop with evidence (ADR 0078, spec leerlus-bewijs; ADR 0081, spec leerlus-herzien): pure functions for the
-// issue check (AC-5, AC-6) and the close verdict it gives from the section `## Leerpunt` in a PR description. Without
+// issue check (AC-5, AC-6) and the close verdict it gives from the section `## Lesson` in a PR description. Without
 // dependencies: the workflow `lesson` runs this from main without install, like the guard (only `node:` and relative
 // imports).
-// English GitHub text (spec english-conversion-expand, deel H, AC-21/AC-22) is read through the shared word table and
-// mapped to its Dutch form before any comparison (D2): returned values and messages stay Dutch.
-import { alternation, canonical, conceptOf, pairAlternation } from '../../rails/hooks/lib/bilingual.mjs';
+// The words of the GitHub text come from the shared word list.
+import { wordPattern } from '../../rails/hooks/lib/parsed-words.mjs';
 import { fieldOf } from './field.mjs';
 
 export { fieldOf } from './field.mjs';
 
 /** @typedef {{ label: string, mandatory: boolean, options: string[] }} Field */
 
-/**
- * The two names of the lesson label (spec english-conversion-names, rule 5 point 7): every reader takes both, every
- * writer the first. An app on an older release writes only the first.
- * @type {readonly string[]}
- */
-export const LESSON_LABELS = ['lesson', 'leerpunt'];
+export const LESSON_LABEL = 'lesson';
 
 /** Whether a label name is that of a lesson. @param {unknown} name */
-export const isLessonLabel = (name) => LESSON_LABELS.some((label) => label === name);
+export const isLessonLabel = (name) => name === LESSON_LABEL;
 
-export const LADDER = ['Type', 'Check', 'Gouden pad of generator', 'Skill', 'Padregel', 'AGENTS.md'];
+export const LADDER = ['Type', 'Check', 'Golden path or generator', 'Skill', 'Path rule', 'AGENTS.md'];
 /** The place next to the ladder for dropping, simplifying or speeding up (ADR 0081 point 1); the choice list is `SPOTS`. */
-export const DROP_SPOT = 'Schrappen of vereenvoudigen';
+export const DROP_SPOT = 'Remove or simplify';
 export const SPOTS = [DROP_SPOT, ...LADDER];
-/** The three mandatory parts of `Onderbouwing` for `DROP_SPOT` (ADR 0081 point 2). */
-export const RATIONALE = ['Meting', 'Overname', 'Terugval'];
-const HEADING_SPOT = 'Voorstel voor de plek';
-const HEADING_RATIONALE = 'Onderbouwing';
+/** The three mandatory parts of `Rationale` for `DROP_SPOT` (ADR 0081 point 2). */
+export const RATIONALE = ['Metrics', 'Takeover', 'Fallback'];
+const HEADING_SPOT = 'Proposed place';
+const HEADING_RATIONALE = 'Rationale';
 export const NO_ANSWER = '_No response_';
-export const COMMENT_INCOMPLETE = 'Dit leerpunt volgt het sjabloon niet:';
+export const COMMENT_INCOMPLETE = 'This lesson does not follow the template:';
 export const COMMENT_WITHOUT_EVIDENCE =
-  'Closed without closing evidence (ADR 0078): no merged PR with a section Leerpunt for this issue and no comment "achterhaald: <reden>".';
-
-/** The Dutch word of a word of the concept, or the word itself (D2). @param {string} name @param {string} word */
-const nl = (name, word) => canonical(name, word) ?? word;
+  'Closed without closing evidence (ADR 0078): no merged PR with a section Lesson for this issue and no comment "outdated: <reason>".';
 
 /** @param {string} value */
 function unquote(value) {
@@ -45,8 +36,7 @@ function unquote(value) {
 
 /**
  * The fields of `.github/ISSUE_TEMPLATE/lesson.yml` in the fixed layout that `lesson-template.test.ts` guards: per
- * field the label, whether it is mandatory and the options of a choice list. An English label or option is returned in its
- * Dutch form (D2; spec english-conversion-strings, part Z), so a form in either language checks bodies in both.
+ * field the label, whether it is mandatory and the options of a choice list.
  * @param {string} text @returns {Field[]}
  */
 export function readTemplate(text) {
@@ -66,15 +56,7 @@ export function readTemplate(text) {
       if (/^ {6}required: true\s*$/.test(line)) current.mandatory = true;
     }
   }
-  return fields.map(({ label, mandatory, options }) => {
-    const dutch = nl('issueFormHeading', label);
-    const choice = CHOICE_WORDS.get(dutch);
-    return {
-      label: dutch,
-      mandatory,
-      options: choice === undefined ? options : options.map((option) => nl(choice, option)),
-    };
-  });
+  return fields;
 }
 
 /**
@@ -89,38 +71,6 @@ export function bodyHeadings(body) {
   });
 }
 
-/** The issue-form headings whose value is a choice with English options (AC-22), and the concept of those options. */
-const CHOICE_WORDS = new Map([
-  ['Soort', 'lessonKind'],
-  [HEADING_SPOT, 'lessonPlace'],
-]);
-
-/**
- * The `### ` headings of an issue body with English headings, kind options and place values in their Dutch form (D2);
- * `source` keeps the heading as written.
- * @param {string} body @returns {{ heading: string, value: string, source: string }[]}
- */
-function canonicalHeadings(body) {
-  return bodyHeadings(body).map(({ heading, value }) => {
-    const dutch = nl('issueFormHeading', heading);
-    const choice = CHOICE_WORDS.get(dutch);
-    return { heading: dutch, value: choice === undefined ? value : nl(choice, value), source: heading };
-  });
-}
-
-/**
- * One error per issue-form heading given in both its Dutch and its English form (D23). The spec message names the issue
- * (`issue #<n>: …`); the check passes the number, and a caller without one (a unit test) gets `issue: …`.
- * @param {{ source: string }[]} headings @param {number} [number] @returns {string[]}
- */
-function duplicateHeadings(headings, number) {
-  const sources = new Set(headings.map(({ source }) => source));
-  const issue = number === undefined ? 'issue' : `issue #${String(number)}`;
-  return conceptOf('issueFormHeading')
-    .pairs.filter(([dutch, english]) => sources.has(dutch) && sources.has(english))
-    .map(([dutch, english]) => `${issue}: heading "### ${dutch}" and "### ${english}" both present`);
-}
-
 /** @param {string} value */
 function empty(value) {
   return value === '' || value === NO_ANSWER;
@@ -128,13 +78,12 @@ function empty(value) {
 
 /**
  * The errors of a lesson issue against the template (AC-5): missing heading, empty mandatory value, unknown value in a
- * choice list, wrong order. Empty = the issue holds. English headings and options count as their Dutch form; a
- * heading in both forms is an error (spec english-conversion-expand, AC-22, D23).
- * @param {string} body @param {Field[]} fields @param {number} [number] the issue number for the D23 message
+ * choice list, wrong order. Empty = the issue holds.
+ * @param {string} body @param {Field[]} fields
  * @returns {string[]}
  */
-export function checkBody(body, fields, number) {
-  const headings = canonicalHeadings(body);
+export function checkBody(body, fields) {
+  const headings = bodyHeadings(body);
   const names = headings.map(({ heading }) => heading);
   /** @type {string[]} */
   const errors = [];
@@ -152,7 +101,7 @@ export function checkBody(body, fields, number) {
     else if (field.options.length > 0 && !empty(found.value) && !field.options.includes(found.value))
       errors.push(`unknown value for ${field.label}`);
   }
-  return [...duplicateHeadings(headings, number), ...errors, ...rationaleErrors(headings)];
+  return [...errors, ...rationaleErrors(headings)];
 }
 
 /** @param {{ heading: string, value: string }[]} headings @param {string} name */
@@ -160,11 +109,8 @@ function valueFor(headings, name) {
   return headings.find(({ heading }) => heading === name)?.value ?? '';
 }
 
-/** A rationale part at the start of a line, Dutch or English (`Metrics:`, `Takeover:`, `Fallback:`). */
-const PART = new RegExp(`^${alternation('rationalePart')}`);
-
 /**
- * With place `Schrappen of vereenvoudigen`, `Onderbouwing` must have a line `<deel>: <tekst>` per part, also after `- `
+ * With place `Remove or simplify`, `Rationale` must have a line `<part>: <text>` per part, also after `- `
  * or with `**` or after `1. ` (spec leerlus-herzien AC-2). With another place: no requirement.
  * @param {{ heading: string, value: string }[]} headings @returns {string[]}
  */
@@ -176,8 +122,7 @@ function rationaleErrors(headings) {
       line
         .replace(/^\s*(?:[-*]|\d+\.)\s+/, '')
         .replaceAll('**', '')
-        .trim()
-        .replace(PART, (part) => nl('rationalePart', part)),
+        .trim(),
     );
   const has = (/** @type {string} */ part) =>
     lines.some((line) => line.startsWith(`${part}:`) && line.slice(part.length + 1).trim() !== '');
@@ -191,30 +136,26 @@ export function commentIncomplete(errors, fields = []) {
 
 /**
  * Per choice field with an unknown value one hint with the allowed options (lesson #759): agents added an explanation
- * after the value or chose a place value as Soort, and the error line alone did not say what was allowed.
+ * after the value or chose a place value as Kind, and the error line alone did not say what was allowed.
  * @param {string[]} errors @param {Field[]} fields @returns {string[]}
  */
 function choiceHints(errors, fields) {
-  // The error line in either language: English from checkBody, Dutch from before phase 6 (spec
-  // english-conversion-strings, D8 K1: no phase 6 part removes a Dutch form from a reader).
-  const unknown = (/** @type {string} */ f, /** @type {string} */ label) =>
-    f === `unknown value for ${label}` || f.startsWith(`onbekende waarde bij ${label}: `);
   return fields
-    .filter((field) => field.options.length > 0 && errors.some((f) => unknown(f, field.label)))
+    .filter((field) => field.options.length > 0 && errors.includes(`unknown value for ${field.label}`))
     .map(
       (field) =>
-        `For ${field.label} choose exactly one of: ${field.options.map((o) => `\`${o}\``).join(', ')}; put an explanation under Bron or Onderbouwing, not after the value.`,
+        `For ${field.label} choose exactly one of: ${field.options.map((o) => `\`${o}\``).join(', ')}; put an explanation under Source or Rationale, not after the value.`,
     );
 }
 
 const LINE = new RegExp(
-  `^\\s*[-*]\\s+#(\\d+):\\s*${pairAlternation('lessonSection', 'trede')}\\s+.+?;\\s*${pairAlternation('lessonSection', 'bewijs')}\\s+.+?\\s*$`,
+  `^\\s*[-*]\\s+#(\\d+):\\s*${wordPattern('lessonSection', 'step')}\\s+.+?;\\s*${wordPattern('lessonSection', 'evidence')}\\s+.+?\\s*$`,
 );
-/** `## Leerpunt` or `## Lesson`, exactly. */
-const HEADING_LESSON = new RegExp(`^##\\s+${pairAlternation('lessonSection', 'Leerpunt')}\\s*$`);
+/** `## Lesson`, exactly. */
+const HEADING_LESSON = new RegExp(`^##\\s+${wordPattern('lessonSection', 'Lesson')}\\s*$`);
 
 /**
- * The lines from the section `## Leerpunt` of a PR description: `- #<nr>: trede <trede>; bewijs <evidence>`, for the
+ * The lines from the section `## Lesson` of a PR description: `- #<nr>: step <step>; evidence <evidence>`, for the
  * issue check.
  * @param {string} body @returns {{ number: number }[]}
  */
@@ -236,7 +177,7 @@ export function readLessonSection(body) {
 
 /**
  * The GitHub id of one element of `lesson.accounts` (spec leerlus-bewijs AC-22), or null when the element is not
- * exactly `{ id: <positief geheel getal>, login: <tekst> }`.
+ * exactly `{ id: <positive whole number>, login: <text> }`.
  * @param {unknown} element @returns {number | null}
  */
 function accountId(element) {
@@ -272,24 +213,24 @@ export function fromOwner(ids, comment) {
   return ids !== null && typeof comment.id === 'number' && ids.has(comment.id);
 }
 
-/** `achterhaald: <reden>` or `outdated: <reden>` (spec english-conversion-expand, AC-22), in any case. */
-const OUTDATED = new RegExp(`^\\s*${pairAlternation('ownerComment', 'achterhaald:')}\\s*\\S`, 'i');
+/** `outdated: <reason>`, in any case. */
+const OUTDATED = new RegExp(`^\\s*${wordPattern('ownerComment', 'outdated:')}\\s*\\S`, 'i');
 
 /**
- * The close verdict (AC-6): a merged PR that closes the issue with a line for this number in `## Leerpunt`, or a comment
- * `achterhaald: <reden>` from an owner account in `accounts` (AC-22).
+ * The close verdict (AC-6): a merged PR that closes the issue with a line for this number in `## Lesson`, or a comment
+ * `outdated: <reason>` from an owner account in `accounts` (AC-22).
  * @param {number} number
  * @param {{ prs: { merged: boolean, body: string }[], comments: Comment[], accounts?: unknown }} source
- * @returns {'bewijs' | 'achterhaald' | 'zonder-bewijs'}
+ * @returns {'evidence' | 'outdated' | 'without-evidence'}
  */
 export function closingVerdict(number, { prs, comments, accounts }) {
   const withEvidence = prs.some(
     ({ merged, body }) => merged && readLessonSection(body).some((line) => line.number === number),
   );
-  if (withEvidence) return 'bewijs';
+  if (withEvidence) return 'evidence';
   const ids = ownerIds(accounts);
   const outdated = comments.some((c) => OUTDATED.test(c.body) && fromOwner(ids, c));
-  return outdated ? 'achterhaald' : 'zonder-bewijs';
+  return outdated ? 'outdated' : 'without-evidence';
 }
 
 /**
@@ -300,7 +241,7 @@ export function closingVerdict(number, { prs, comments, accounts }) {
 export function graphqlData(answer, path) {
   const errors = list(fieldOf(answer, 'errors'));
   if (errors.length > 0)
-    throw new Error(`GraphQL: ${errors.map((f) => String(fieldOf(f, 'message') ?? 'fout')).join('; ')}`);
+    throw new Error(`GraphQL: ${errors.map((f) => String(fieldOf(f, 'message') ?? 'error')).join('; ')}`);
   let part = fieldOf(answer, 'data');
   for (const key of path) {
     part = fieldOf(part, key);

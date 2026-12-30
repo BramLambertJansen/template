@@ -1,3 +1,3 @@
-import type { ProefPort } from './port.ts';
+import type { TrialPort } from './port.ts';
 import { schema } from './schemas.ts';
-export const adapter = (port: ProefPort | null) => [port, schema];
+export const adapter = (port: TrialPort | null) => [port, schema];

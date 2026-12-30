@@ -180,10 +180,10 @@ describe('build-skills', () => {
     if (!inTemplate(ROOT)) return;
 
     const refuses = `console.error(${JSON.stringify(INVALID_NAME)});\nprocess.exit(2);\n`;
-    const needsRails = `import '../../rails/hooks/lib/bilingual.mjs';\n${refuses}`;
+    const needsRails = `import '../../rails/hooks/lib/parsed-words.mjs';\n${refuses}`;
     expect(refusalProblems(sample({ [MEASURE]: refuses }))).toStrictEqual([]);
     expect(refusalProblems(sample({ [MEASURE]: needsRails }))).toStrictEqual(['exit code 1', 'no message on --name']);
-    expect(refusalProblems(sample({ [MEASURE]: needsRails, 'rails/hooks/lib/bilingual.mjs': '' }))).toStrictEqual([
+    expect(refusalProblems(sample({ [MEASURE]: needsRails, 'rails/hooks/lib/parsed-words.mjs': '' }))).toStrictEqual([
       'rails/hooks/ is there',
     ]);
 

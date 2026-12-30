@@ -296,11 +296,11 @@ describe('skill-size-credit/AC-7: the starter', () => {
 
 describe('skill-size-credit/AC-8: the owner lands the two files', () => {
   test('skill-size-credit/AC-8: no file in plugins/ has the agent as its decider', () => {
-    const made = { paden: { 'plugins/**': { besluit: 'agent' } } };
-    expect(pathLevel(SOURCES, made).besluit).toBe('agent');
+    const made = { paths: { 'plugins/**': { decision: 'agent' } } };
+    expect(pathLevel(SOURCES, made).decision).toBe('agent');
 
     const gates: unknown = JSON.parse(readFileSync(path.join(ROOT, '.claude/gates.json'), 'utf8'));
-    const byAgent = [SOURCES, NOTICES].filter((file) => pathLevel(file, gates).besluit === 'agent');
+    const byAgent = [SOURCES, NOTICES].filter((file) => pathLevel(file, gates).decision === 'agent');
 
     expect(byAgent).toStrictEqual([]);
   });

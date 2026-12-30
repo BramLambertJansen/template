@@ -1,11 +1,11 @@
 // Safeguards of the toolchain (spec toolchain-bewaking, R-PROV-04, ADR 0111): reports when Node, pnpm or TypeScript lags
-// behind the policy "hoogste binnen de vertrouwde major", or when the next major is ready. Reads the Node releases and
+// behind the policy "highest within the trusted major", or when the next major is ready. Reads the Node releases and
 // the npm registry (only `GET`); with `--issue` it keeps one issue up to date (workflow `.github/workflows/toolchain.yml`).
 // Only `node:` and relative imports, without install. Exit codes: 0 when current (or only a next major, or with
 // `--issue` a successful issue), 1 backlog, 2 error (never green without read data, AC-8).
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
-import { canonical } from '../../rails/hooks/lib/bilingual.mjs';
+import { wordOf } from '../../rails/hooks/lib/parsed-words.mjs';
 import { fieldOf } from './field.mjs';
 
 const DAY = 86_400_000;
@@ -14,7 +14,7 @@ const WAIT = 7;
 const LIMIT = 14;
 export const NODE_URL = 'https://nodejs.org/dist/index.json';
 export const NPM_URL = 'https://registry.npmjs.org/';
-export const TITLE = 'Toolchain: achterstand of volgende major';
+export const TITLE = wordOf('toolchainIssueTitle', 'Toolchain: backlog or next major');
 const BOT = 'github-actions[bot]';
 const PER_PAGE = 100;
 const MAX_PAGES = 10;
@@ -36,7 +36,7 @@ const COMPARISON = /^(>=|<=|>|<|=|\^|~)?(\d+\.\d+\.\d+)$/;
 /** @typedef {{ backlog: Backlog[], nextMajor: NextMajor[] }} Verdict */
 /** @typedef {{ op: string, version: number[] }} Comparison */
 
-/** An error with a line from the spec ("Fouten"); every error becomes exit code 2. */
+/** An error with a line from the spec ("Errors"); every error becomes exit code 2. */
 export class ToolchainError extends Error {}
 
 /** @param {unknown} error */
@@ -86,7 +86,7 @@ function spelledOut(op, v) {
 
 /**
  * A range in the allowed form (spec, "Bereiken"): alternatives with `||`, within an alternative comparisons with one
- * space as "and". Every other form throws `onbekende waarde: <bereik>`.
+ * space as "and". Every other form throws `unknown value: <range>`.
  * @param {string} range @returns {Comparison[][]}
  */
 export function readRange(range) {
@@ -433,7 +433,7 @@ export function messagesIn(body) {
 /** @typedef {{ token: string, repo: string, fetch: typeof globalThis.fetch }} GitHub */
 
 /**
- * One call to the GitHub API; every error throws `GitHub-API: <pad>: …`.
+ * One call to the GitHub API; every error throws `GitHub-API: <path>: …`.
  * @param {string} path @param {GitHub} github @param {{ method?: string, body?: unknown }} [options] @returns {Promise<unknown>}
  */
 async function api(path, { token, fetch }, options = {}) {
@@ -450,12 +450,6 @@ async function api(path, { token, fetch }, options = {}) {
   }
 }
 
-/**
- * The fixed title, Dutch or its English word from the word table (spec english-conversion-expand AC-22, D2); new issues
- * keep the Dutch `TITLE`. @param {unknown} title
- */
-const isTitle = (title) => typeof title === 'string' && canonical('toolchainIssueTitle', title) === TITLE;
-
 /** The oldest open issue of the workflow with the fixed title, at most 10 pages of 100. @param {GitHub} github */
 async function openIssue(github) {
   const path = `repos/${github.repo}/issues?state=open&creator=${encodeURIComponent(BOT)}`;
@@ -467,7 +461,7 @@ async function openIssue(github) {
     all.push(...part);
     if (part.length < PER_PAGE)
       return all
-        .filter((issue) => fieldOf(issue, 'pull_request') === undefined && isTitle(fieldOf(issue, 'title')))
+        .filter((issue) => fieldOf(issue, 'pull_request') === undefined && fieldOf(issue, 'title') === TITLE)
         .filter((issue) => fieldOf(fieldOf(issue, 'user'), 'login') === BOT)
         .map((issue) => ({ number: Number(fieldOf(issue, 'number')), body: String(fieldOf(issue, 'body') ?? '') }))
         .toSorted((a, b) => a.number - b.number)[0];

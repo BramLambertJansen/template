@@ -1,7 +1,7 @@
 import { useSearch } from '@tanstack/react-router';
 import type { z } from 'zod';
 import { uniqueById, useListSearch } from '#core/web/lib/list-search.ts';
-import { __naamCamel__Item, __naamCamel__Search } from '#shared/contracts/__naam__.ts';
+import { __nameCamel__Item, __nameCamel__Search } from '#shared/contracts/__name__.ts';
 import { copy } from '#web/copy/ui.ts';
 import {
   AsyncView,
@@ -13,41 +13,41 @@ import {
   type DataTableColumn,
   type SelectOption,
 } from '#web/ui/index.ts';
-import { use__Naam__ } from './queries.ts';
+import { use__Name__ } from './queries.ts';
 
-// Resource __naam__ (spec docs/specs/__naam__.md), made by pnpm new:resource.
+// Resource __name__ (spec docs/specs/__name__.md), made by pnpm new:resource.
 // The list with search and sort in the search params (spec lijstpagina), via AsyncView (loading, empty, error) and DataTable
 // with loadMore (spec resource-generator): one list pattern, shape src/web/features/files/files-page.tsx. `refresh` keeps the
 // loaded rows when "Meer laden" or a repeated fetch fails with a server error. Columns, filters and actions
 // follow from the spec.
 const sortOptions: readonly SelectOption[] = [
-  { value: 'newest', label: copy.__naamCamel__.sorts.newest },
-  { value: 'oldest', label: copy.__naamCamel__.sorts.oldest },
+  { value: 'newest', label: copy.__nameCamel__.sorts.newest },
+  { value: 'oldest', label: copy.__nameCamel__.sorts.oldest },
 ];
 
-type __Naam__Item = z.output<typeof __naamCamel__Item>;
+type __Name__Item = z.output<typeof __nameCamel__Item>;
 
-export function __Naam__Page() {
+export function __Name__Page() {
   const list = useListSearch();
   // The format of the language of the app, so inside the component (spec ui-language).
   const format = useFormat();
-  const columns: readonly DataTableColumn<__Naam__Item>[] = [
-    { id: 'createdAt', header: copy.__naamCamel__.created, cell: (item) => format.dateTime(item.createdAt) },
+  const columns: readonly DataTableColumn<__Name__Item>[] = [
+    { id: 'createdAt', header: copy.__nameCamel__.created, cell: (item) => format.dateTime(item.createdAt) },
   ];
   // The router leaves invalid keys from the URL in place: clean again before use.
-  const route = __naamCamel__Search.web.parse(useSearch({ from: '/_app/__naam__' }));
-  const query = use__Naam__(route);
+  const route = __nameCamel__Search.web.parse(useSearch({ from: '/_app/__name__' }));
+  const query = use__Name__(route);
   // When the app adds filters, extend this condition, like `filtered` in src/core/web/account/accounts/accounts-page.tsx.
   const filtered = route.q !== undefined;
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader title={copy.__naamCamel__.title} />
+      <PageHeader title={copy.__nameCamel__.title} />
       <ListToolbar
-        searchLabel={copy.__naamCamel__.search}
+        searchLabel={copy.__nameCamel__.search}
         query={route.q ?? ''}
         onQueryChange={list.setQuery}
-        sortLabel={copy.__naamCamel__.sort}
-        sort={route.sort ?? __naamCamel__Search.defaultSort}
+        sortLabel={copy.__nameCamel__.sort}
+        sort={route.sort ?? __nameCamel__Search.defaultSort}
         sortOptions={sortOptions}
         onSortChange={list.setSort}
         onClear={list.clear}
@@ -55,8 +55,8 @@ export function __Naam__Page() {
       <AsyncView
         query={query}
         isEmpty={(data) => data.pages.every((page) => page.items.length === 0)}
-        emptyText={filtered ? copy.__naamCamel__.emptyFiltered : copy.__naamCamel__.empty}
-        refresh={{ refreshingLabel: copy.__naamCamel__.refreshing, staleLabel: copy.__naamCamel__.stale }}
+        emptyText={filtered ? copy.__nameCamel__.emptyFiltered : copy.__nameCamel__.empty}
+        refresh={{ refreshingLabel: copy.__nameCamel__.refreshing, staleLabel: copy.__nameCamel__.stale }}
       >
         {(data) => {
           const rows = uniqueById(data.pages.flatMap((page) => page.items));
@@ -64,11 +64,11 @@ export function __Naam__Page() {
             <div className="flex min-w-0 flex-col gap-4">
               <Text size="sm" tone="muted" aria-live="polite">
                 {query.isPlaceholderData
-                  ? copy.__naamCamel__.loading
-                  : copy.__naamCamel__.shown(rows.length, query.hasNextPage)}
+                  ? copy.__nameCamel__.loading
+                  : copy.__nameCamel__.shown(rows.length, query.hasNextPage)}
               </Text>
               <DataTable
-                label={copy.__naamCamel__.title}
+                label={copy.__nameCamel__.title}
                 rows={rows}
                 getRowId={(item) => item.id}
                 columns={columns}
@@ -77,8 +77,8 @@ export function __Naam__Page() {
                   hasMore: query.hasNextPage,
                   loading: query.isFetchingNextPage,
                   onLoadMore: () => void query.fetchNextPage(),
-                  label: copy.__naamCamel__.more,
-                  loadingLabel: copy.__naamCamel__.loadingMore,
+                  label: copy.__nameCamel__.more,
+                  loadingLabel: copy.__nameCamel__.loadingMore,
                 }}
               />
             </div>

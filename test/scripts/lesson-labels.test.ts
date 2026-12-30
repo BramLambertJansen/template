@@ -1,6 +1,6 @@
-// english-conversion-names/AC-9: an issue with the label `leerpunt` and one with `lesson` are the same lesson to the
-// workflow, the check and the search for signals and duplicates. An old companion label or marker is replaced, never
-// doubled (rule 4 and rule 5, point 7). The check runs as a process against a stub of GitHub.
+// english-conversion-contract/AC-8: an issue with the label `lesson` is a lesson to the workflow, the check and the search for
+// signals and duplicates, and a companion label or marker is never doubled. The check runs as a process against a stub of
+// GitHub. CHANGED (english-conversion-contract/AC-8): the label `leerpunt` and its companions are read by nothing.
 import { spawnSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -27,14 +27,14 @@ const { template, lesson } = gates.parse(JSON.parse(GATES_TEXT));
 const TEMPLATE = template.repository;
 const OWNER = lesson.accounts[0]?.id ?? 0;
 const MAINTENANCE = maintenanceRepo(GATES_TEXT) ?? '';
-const LABELS = ['leerpunt', 'lesson'] as const;
+const LABELS = ['lesson'] as const;
 const COMPANIONS = {
-  incomplete: ['leerpunt-onvolledig', 'lesson-incomplete'],
-  evidence: ['leerpunt-zonder-bewijs', 'lesson-without-evidence'],
+  incomplete: ['lesson-incomplete'],
+  evidence: ['lesson-without-evidence'],
 } as const;
 const MARKERS = {
-  incomplete: ['<!-- leerpunt-check:onvolledig -->', '<!-- lesson-check:incomplete -->'],
-  evidence: ['<!-- leerpunt-check:zonder-bewijs -->', '<!-- lesson-check:without-evidence -->'],
+  incomplete: ['<!-- lesson-check:incomplete -->'],
+  evidence: ['<!-- lesson-check:without-evidence -->'],
 } as const;
 const BOT = 'github-actions[bot]';
 const VALID_BODY = [
@@ -62,7 +62,7 @@ afterAll(() => {
   for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true });
 });
 
-describe('english-conversion-names/AC-9: the pure decisions of the check', () => {
+describe('english-conversion-contract/AC-8: the pure decisions of the check', () => {
   const event = (label: string) => ({
     name: 'issues',
     action: 'closed',
@@ -73,27 +73,26 @@ describe('english-conversion-names/AC-9: the pure decisions of the check', () =>
     reason: 'completed',
   });
 
-  test('english-conversion-names/AC-9: both labels ask for the same checks', () => {
-    expect(toCheck(event('lesson'))).toStrictEqual(toCheck(event('leerpunt')));
+  test('english-conversion-contract/AC-8: the label asks for the closing check', () => {
     expect(toCheck(event('lesson')).close).toBe(true);
   });
 
   test.each(['bug', 'lessons', 'leerpunt-onvolledig', 'lesson-incomplete'])(
-    'english-conversion-names/AC-9: the label %s asks for nothing',
+    'english-conversion-contract/AC-8: the label %s asks for nothing',
     (label) => {
-      expect(toCheck(event(label))).toStrictEqual({ template: false, close: false, reopened: false });
+      expect(toCheck(event(label))).toStrictEqual({ form: false, close: false, reopened: false });
       expect([isLessonTarget({ labels: [{ name: label }] })]).not.toContain(true);
     },
   );
 
-  test('english-conversion-names/AC-9: a duplicate of an issue with either label counts', async () => {
+  test('english-conversion-contract/AC-8: a duplicate of an issue with the label counts', async () => {
     for (const label of LABELS) {
       expect(isLessonTarget({ labels: [{ name: label }] }), label).toBe(true);
       expect(isLessonTarget({ labels: [{ name: label }], pull_request: { url: 'u' } }), label).toBe(false);
       const comments = [{ body: 'duplicate of #3', association: 'OWNER', id: OWNER }];
       const source = { prs: [], comments, reason: 'duplicate', accounts: lesson.accounts };
       const verdict = await judgeClosing(5, source, () => Promise.resolve({ labels: [{ name: label }] }));
-      expect(verdict, label).toBe('duplicaat');
+      expect(verdict, label).toBe('duplicate');
     }
   });
 });
@@ -186,23 +185,18 @@ const KINDS = [
   { kind: 'evidence', on: { closed: true }, off: { action: 'reopened' } },
 ] as const;
 
-describe.each(KINDS)('english-conversion-names/AC-9: the $kind label and comment', ({ kind, on, off }) => {
+describe.each(KINDS)('english-conversion-contract/AC-8: the $kind label and comment', ({ kind, on, off }) => {
   const names: readonly string[] = COMPANIONS[kind];
   const marks: readonly string[] = MARKERS[kind];
   const present = (labels: string[]) => labels.filter((label) => names.includes(label));
   const marked = (comments: Comment[]) => comments.filter((c) => marks.some((mark) => c.body.startsWith(mark)));
 
-  test('english-conversion-names/AC-9: a lesson and a leerpunt get the same calls', () => {
-    const [old, next] = LABELS.map((label) => check({ labels: [label], ...on }));
-
-    expect(present(old?.labels ?? [])).toHaveLength(1);
-    expect(next?.calls).toStrictEqual(old?.calls);
-    expect(present(next?.labels ?? [])).toStrictEqual(present(old?.labels ?? []));
-    expect(next?.comments).toStrictEqual(old?.comments);
+  test('english-conversion-contract/AC-8: a lesson gets the companion label', () => {
+    expect(present(check({ labels: ['lesson'], ...on }).labels)).toStrictEqual([...names]);
   });
 
   test.each(names.flatMap((companion) => LABELS.map((label) => ({ companion, label }))))(
-    'english-conversion-names/AC-9: $label with $companion keeps one companion label',
+    'english-conversion-contract/AC-8: $label with $companion keeps one companion label',
     ({ companion, label }) => {
       const after = check({ labels: [label, companion], ...on });
 
@@ -211,14 +205,7 @@ describe.each(KINDS)('english-conversion-names/AC-9: the $kind label and comment
     },
   );
 
-  test.each(LABELS)('english-conversion-names/AC-9: %s with both companion names keeps one', (label) => {
-    const after = check({ labels: [label, ...names], ...on });
-
-    expect(present(after.labels)).toHaveLength(1);
-    expect(after.labels).toContain(label);
-  });
-
-  test.each(LABELS)('english-conversion-names/AC-9: %s loses the companion under both names', (label) => {
+  test.each(LABELS)('english-conversion-contract/AC-8: %s loses the companion', (label) => {
     const after = check({ labels: [label, ...names], ...off });
 
     expect(present(after.labels)).toStrictEqual([]);
@@ -226,7 +213,7 @@ describe.each(KINDS)('english-conversion-names/AC-9: the $kind label and comment
   });
 
   test.each(marks.flatMap((mark) => LABELS.map((label) => ({ mark, label }))))(
-    'english-conversion-names/AC-9: $label edits its comment with $mark instead of adding one',
+    'english-conversion-contract/AC-8: $label edits its comment with $mark instead of adding one',
     ({ mark, label }) => {
       const comment = { id: 9, body: `${mark}\nearlier text`, user: { login: BOT } };
       const after = check({ labels: [label], comments: [comment], ...on });
@@ -237,7 +224,7 @@ describe.each(KINDS)('english-conversion-names/AC-9: the $kind label and comment
     },
   );
 
-  test('english-conversion-names/AC-9: a marker typed by another account is left alone', () => {
+  test('english-conversion-contract/AC-8: a marker typed by another account is left alone', () => {
     for (const mark of marks) {
       const comment = { id: 9, body: `${mark}\ntyped by a person`, user: { login: 'someone' } };
       const after = check({ labels: ['lesson'], comments: [comment], ...on });
@@ -253,7 +240,7 @@ function jobRunsFor(label: string) {
   const dir = path.join(ROOT, '.github/workflows');
   const flow = readdirSync(dir)
     .map((file) => readFileSync(path.join(dir, file), 'utf8'))
-    .find((content) => /node scripts\/kit\/(?:leerpunt|lesson)-check\.mjs/.test(content));
+    .find((content) => /node scripts\/kit\/lesson-check\.mjs/.test(content));
   const condition = /^ {4}if: (.*)$/m.exec(flow ?? '')?.[1] ?? '';
   const term = /^contains\(github\.event\.issue\.labels\.\*\.name, '([\w-]+)'\)$/;
   const wanted = condition.split('||').map((part) => {
@@ -264,9 +251,9 @@ function jobRunsFor(label: string) {
   return wanted.includes(label);
 }
 
-describe('english-conversion-names/AC-9: the lesson workflow', () => {
-  test('english-conversion-names/AC-9: runs for both labels and for no other', () => {
-    expect([...LABELS, 'bug', 'lessons'].map(jobRunsFor)).toStrictEqual([true, true, false, false]);
+describe('english-conversion-contract/AC-8: the lesson workflow', () => {
+  test('english-conversion-contract/AC-8: runs for the label and for no other', () => {
+    expect([...LABELS, 'bug', 'lessons'].map(jobRunsFor)).toStrictEqual([true, false, false]);
   });
 });
 
@@ -279,27 +266,8 @@ const signalItem = (number: number) => ({
 });
 const found = (items: unknown[]): Route => ({ body: { total_count: items.length, incomplete_results: false, items } });
 
-describe('english-conversion-names/AC-9: the search for signals and duplicates', () => {
-  test('english-conversion-names/AC-9: signal-search asks for both labels in one query', () => {
-    const fixture = scriptFixture();
-    const pulls = searchRoute(`repo:${REPOSITORY} is:pr is:merged in:body "signal: ${NAME}"`);
-    fixture.routes[pulls] = found([]);
-    for (const either of ['lesson,leerpunt', 'leerpunt,lesson'])
-      fixture.routes[searchRoute(`repo:${TEMPLATE} is:issue is:open label:${either} in:body "signal: ${NAME}"`)] =
-        found([signalItem(7)]);
-
-    const result = spawnSync(process.execPath, [path.join(ROOT, 'scripts/kit/signal-search.mjs'), NAME], {
-      cwd: fixture.root,
-      env: scriptEnv(fixture),
-      encoding: 'utf8',
-      timeout: 80_000,
-    });
-
-    expect(result.status, result.stderr).toBe(0);
-    expect(result.stdout).toContain(`lesson #7 https://github.com/${TEMPLATE}/issues/7`);
-  });
-
-  test('english-conversion-names/AC-9: every label search that a skill prints names both labels', () => {
+describe('english-conversion-contract/AC-8: the search for signals and duplicates', () => {
+  test('english-conversion-contract/AC-8: every label search that a skill prints names only this label', () => {
     const files = spawnSync('git', ['ls-files', '.claude/skills', 'starter/.claude/skills'], { encoding: 'utf8' })
       .stdout.split('\n')
       .filter((file) => file !== '');
@@ -310,7 +278,7 @@ describe('english-conversion-names/AC-9: the search for signals and duplicates',
     );
 
     expect(searches.length).toBeGreaterThanOrEqual(2);
-    expect(searches.filter((line) => !/ label:(?:lesson,leerpunt|leerpunt,lesson)$/.test(line))).toStrictEqual([]);
+    expect(searches.filter((line) => !/ label:lesson$/.test(line))).toStrictEqual([]);
   });
 });
 
@@ -328,30 +296,30 @@ function gateRepo() {
   return dir;
 }
 
-describe('english-conversion-names/AC-9: the search that the role gate prints', () => {
-  test('english-conversion-names/AC-9: names both labels, and the role gate passes the printed command', () => {
+describe('english-conversion-contract/AC-8: the search that the role gate prints', () => {
+  test('english-conversion-contract/AC-8: names the label, and the role gate passes the printed command', () => {
     const dir = gateRepo();
     const gate = (command: string) =>
-      spawnSync(process.execPath, [path.join(ROOT, 'rails/hooks/rolhek.mjs')], {
+      spawnSync(process.execPath, [path.join(ROOT, 'rails/hooks/role-gate.mjs')], {
         cwd: dir,
         encoding: 'utf8',
         input: JSON.stringify({ hook_event_name: 'PreToolUse', tool_name: 'Bash', tool_input: { command }, cwd: dir }),
-        env: { ...process.env, ...GIT_ENV, RAILS_ANKER: '', RAILS_ANCHOR: '' },
+        env: { ...process.env, ...GIT_ENV, RAILS_ANCHOR: '' },
         timeout: 60_000,
       });
 
-    const refused = gate('gh issue list --label leerpunt');
+    const refused = gate('gh issue list --label lesson');
     const printed = /`(gh api "search\/issues\?q=[^`]*)`/.exec(refused.stderr)?.[1] ?? '';
 
     expect(refused.status, refused.stderr).toBe(2);
-    expect(printed, refused.stderr).toMatch(/\+label:(?:lesson,leerpunt|leerpunt,lesson)\+/);
+    expect(printed, refused.stderr).toMatch(/\+label:lesson\+/);
     const command = printed.replace('<template.repository>', TEMPLATE).replace('<term>', 'gate');
     const allowed = gate(command);
     expect(allowed.status, allowed.stderr).toBe(0);
   });
 });
 
-describe('english-conversion-names/AC-9: the lesson command of the template', () => {
+describe('english-conversion-contract/AC-8: the lesson command of the template', () => {
   function comment(label: string) {
     const fixture = scriptFixture();
     write(fixture.root, 'body.txt', VALID_BODY);
@@ -376,12 +344,12 @@ describe('english-conversion-names/AC-9: the lesson command of the template', ()
     return { status: result.status, stderr: result.stderr, calls: ghCalls(fixture).map((call) => call.method) };
   }
 
-  test.each(LABELS)('english-conversion-names/AC-9: comments on an issue labelled %s', (label) => {
+  test.each(LABELS)('english-conversion-contract/AC-8: comments on an issue labelled %s', (label) => {
     expect(comment(label)).toStrictEqual({ status: 0, stderr: '', calls: ['GET', 'POST'] });
   });
 
   test.each(['bug', 'lessons', 'lesson-incomplete'])(
-    'english-conversion-names/AC-9: writes nothing on an issue labelled %s',
+    'english-conversion-contract/AC-8: writes nothing on an issue labelled %s',
     (label) => {
       const result = comment(label);
 
@@ -391,7 +359,7 @@ describe('english-conversion-names/AC-9: the lesson command of the template', ()
   );
 });
 
-describe('english-conversion-names/AC-9: the lesson command of an app', () => {
+describe('english-conversion-contract/AC-8: the lesson command of an app', () => {
   let app: App;
   beforeAll(() => {
     app = prepareApp();
@@ -403,26 +371,25 @@ describe('english-conversion-names/AC-9: the lesson command of an app', () => {
     'GET repos/acme/kit/issues/7': kitIssue({ labels: [{ name: label }] }),
   });
 
-  test.each(LABELS)('english-conversion-names/AC-9: comments on a kit lesson labelled %s', async (label) => {
+  test.each(LABELS)('english-conversion-contract/AC-8: comments on a kit lesson labelled %s', async (label) => {
     const ran = await run(app, ['comment', '7', text(app, APP_BODY), NO], { routes: labelled(label) });
 
     expect([ran.status, ran.stderr]).toStrictEqual([0, '']);
   });
 
-  test('english-conversion-names/AC-9: comments on no issue with another label', async () => {
+  test('english-conversion-contract/AC-8: comments on no issue with another label', async () => {
     const ran = await run(app, ['comment', '7', text(app, APP_BODY), NO], { routes: labelled('lessons') });
 
     expect(ran.status).toBe(1);
     expect(ran.calls.map((call) => call.method)).toStrictEqual(['GET']);
   });
 
-  test('english-conversion-names/AC-9: looks for a duplicate under both labels before it creates', async () => {
+  test('english-conversion-contract/AC-8: looks for a duplicate under the label before it creates', async () => {
     const title = text(app, `${APP_TITLE}\n`);
     const ran = await run(app, ['create', title, text(app, APP_BODY), NO], { routes: routesFor(APP_TITLE) });
     const lists = ran.calls.filter((call) => call.method === 'GET' && call.endpoint.endsWith('/issues'));
 
     expect(ran.status, ran.stderr).toBe(0);
-    // GitHub reads `labels=a,b` as both, so each label needs its own list call, or none is filtered on.
     for (const label of LABELS)
       expect(
         lists.some((call) => call.query['labels'] === undefined || call.query['labels'] === label),
@@ -430,15 +397,18 @@ describe('english-conversion-names/AC-9: the lesson command of an app', () => {
       ).toBe(true);
   });
 
-  test.each(LABELS)('english-conversion-names/AC-9: finds a duplicate that only the %s list holds', async (label) => {
-    const match = { number: 42, body: bodyOf(withValue('Source', '- signal: Check+Kit; the check; once', SECTIONS)) };
-    const routes = { ...routesFor(APP_TITLE), [`${LIST}&labels=${label}`]: { body: [match] } };
-    const ran = await run(app, ['create', text(app, `${APP_TITLE}\n`), text(app, APP_BODY), NO], { routes });
+  test.each(LABELS)(
+    'english-conversion-contract/AC-8: finds a duplicate that only the %s list holds',
+    async (label) => {
+      const match = { number: 42, body: bodyOf(withValue('Source', '- signal: Check+Kit; the check; once', SECTIONS)) };
+      const routes = { ...routesFor(APP_TITLE), [`${LIST}&labels=${label}`]: { body: [match] } };
+      const ran = await run(app, ['create', text(app, `${APP_TITLE}\n`), text(app, APP_BODY), NO], { routes });
 
-    expect(ran.status).not.toBe(0);
-    expect(ran.stderr).toContain('#42 is open for this signal');
-    expect(ran.calls.filter((call) => call.method === 'POST')).toStrictEqual([]);
-  });
+      expect(ran.status).not.toBe(0);
+      expect(ran.stderr).toContain('#42 is open for this signal');
+      expect(ran.calls.filter((call) => call.method === 'POST')).toStrictEqual([]);
+    },
+  );
 });
 
 // english-conversion-contract/AC-8: from this PR on, an issue with only the label `leerpunt` is no lesson.
@@ -455,7 +425,7 @@ describe('english-conversion-contract/AC-8: the label leerpunt alone is no lesso
 
   test('english-conversion-contract/AC-8: the check asks nothing of an issue labelled leerpunt', () => {
     expect(toCheck(closedWith('leerpunt')), 'label leerpunt').toStrictEqual({
-      template: false,
+      form: false,
       close: false,
       reopened: false,
     });

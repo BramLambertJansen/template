@@ -7,7 +7,7 @@ import { PARTS, part, partFromArgs, gateFast, fastGates } from '../../scripts/ki
 import { CHECK, runNode, newWorktree } from '../scripts/trial-base-fixture.ts';
 import { makeSource } from '../scripts/trial-fixture'; // CHANGED (old-app-route-removed): a source that assembles
 import { expectAbsent } from '../support/absence';
-import { envWith } from '../support/env-pairs.ts'; // CHANGED (english-conversion-expand/AC-44)
+import { envWith } from '../support/env.ts';
 import { expandAliases } from './workflow-text.ts';
 
 // Spec ci-in-delen (ADR 0076): the slow CI jobs in shards, without skipping anything. These tests prove that the shards
@@ -116,7 +116,7 @@ describe('ci-in-delen/AC-3 and AC-4: local and with an unknown shard', () => {
     const r = spawnSync(process.execPath, ['scripts/kit/gate-fast.mjs', '--shard', 'bogus'], {
       cwd: ROOT,
       encoding: 'utf8',
-      env: envWith(process.env, { GATE_WEINIG_GEHEUGEN: '1' }), // CHANGED (english-conversion-expand/AC-44)
+      env: envWith(process.env, { GATE_LOW_MEMORY: '1' }),
     });
     expect(r.status).not.toBe(0);
     expect(r.stderr).toContain('✗ gate:fast: unknown shard bogus; pick checks, test-1 or test-2');

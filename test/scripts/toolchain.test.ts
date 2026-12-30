@@ -230,7 +230,7 @@ describe('scripts/kit/facts.mjs precheck', () => {
     const kit = path.join(root, 'scripts/kit');
     mkdirSync(kit, { recursive: true });
     for (const name of readdirSync(path.join(REPO, 'scripts/kit')))
-      if (/^(facts|toolchain|gates|catalog|word-table)\.mjs$|^catalog-.*\.ts$/.test(name))
+      if (/^(facts|facts-text|toolchain|gates|catalog|flags)\.mjs$|^catalog-.*\.ts$/.test(name))
         copyFileSync(path.join(REPO, 'scripts/kit', name), path.join(kit, name));
     copyFileSync(path.join(REPO, 'mise.toml'), path.join(root, 'mise.toml'));
     // Valid pin plus a fake pnpm with that version: the pnpm check then reports nothing and only node_modules remains.
@@ -266,7 +266,7 @@ describe('scripts/kit/facts.mjs precheck', () => {
     const kit = path.join(root, 'scripts/kit');
     mkdirSync(kit, { recursive: true });
     for (const name of readdirSync(path.join(REPO, 'scripts/kit')))
-      if (/^(facts|toolchain|gates|catalog|word-table)\.mjs$|^catalog-.*\.ts$/.test(name))
+      if (/^(facts|facts-text|toolchain|gates|catalog|flags)\.mjs$|^catalog-.*\.ts$/.test(name))
         copyFileSync(path.join(REPO, 'scripts/kit', name), path.join(kit, name));
     copyFileSync(path.join(REPO, 'mise.toml'), path.join(root, 'mise.toml'));
 
@@ -288,7 +288,7 @@ describe('scripts/kit/facts.mjs precheck', () => {
     const kit = path.join(root, 'scripts/kit');
     mkdirSync(kit, { recursive: true });
     for (const name of readdirSync(path.join(REPO, 'scripts/kit')))
-      if (/^(facts|toolchain|gates|catalog|word-table)\.mjs$|^catalog-.*\.ts$/.test(name))
+      if (/^(facts|facts-text|toolchain|gates|catalog|flags)\.mjs$|^catalog-.*\.ts$/.test(name))
         copyFileSync(path.join(REPO, 'scripts/kit', name), path.join(kit, name));
     copyFileSync(path.join(REPO, 'mise.toml'), path.join(root, 'mise.toml'));
     mkdirSync(path.join(root, 'node_modules'));

@@ -83,13 +83,10 @@ describe('code map on this repo: facts.mjs where', () => {
   });
 
   // `button` is a word with more hits than the short answer shows, in few enough files to search quickly.
-  test('code-map/AC-14: --alle and --all give the same whole answer', () => {
-    const dutch = run('facts.mjs', 'where', 'button', '--alle');
-    expect(dutch.status, dutch.stderr).toBe(0);
-    expectAbsent(dutch.stdout, /\d+ more in \S+: --al/, {
-      recognizes: ['2 more in src: --all', '2 more in src: --alle'],
-    });
-    expect(dutch.stdout).toBe(run('facts.mjs', 'where', 'button', '--all').stdout);
+  test('code-map/AC-14: --all gives the whole answer', () => {
+    const whole = run('facts.mjs', 'where', 'button', '--all');
+    expect(whole.status, whole.stderr).toBe(0);
+    expectAbsent(whole.stdout, /\d+ more in \S+: --all/, { recognizes: ['2 more in src: --all'] });
   });
 
   test('code-map/AC-14: the count line names --all', () => {
@@ -120,7 +117,7 @@ describe('code map on this repo: facts.mjs where', () => {
     expect(Object.keys(unsafeCast<object>(JSON.parse(all.stdout), 'the sections by name'))).not.toContain('where');
     const section = run('facts.mjs', 'specs', 'where');
     expect(section.status).toBe(2);
-    expect(section.stderr).toContain('Unknown section: where');
+    expect(section.stderr).toContain('unknown subcommand where');
   });
 });
 
@@ -138,7 +135,7 @@ describe('code map: instructions and shipping', () => {
     const text = read('AGENTS.md');
     expect(Buffer.byteLength(text)).toBeLessThanOrEqual(9216);
     expect(text.trimEnd().split('\n').length).toBeLessThanOrEqual(100);
-    expect(factsCalls(text).calls.map((call) => call.sections)).toStrictEqual([['gates', 'specs', 'fase']]);
+    expect(factsCalls(text).calls.map((call) => call.sections)).toStrictEqual([['gates', 'specs', 'phase']]);
   });
 
   test('code-map/AC-16: the script and its test ship, the test of this repo does not', () => {

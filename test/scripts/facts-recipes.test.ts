@@ -6,10 +6,10 @@ import { recipesSection, recipeRows } from '../../scripts/kit/recipes.mjs';
 const CARD = [
   '# Recipes',
   '',
-  '| Taak | Lokaal | Cloud |',
+  '| Task | Local | Cloud |',
   '|---|---|---|',
-  '| Runs | `gh api "repos/{owner}/{repo}/actions/runs" --jq \'.workflow_runs[] \\| {id}\'` | idem |',
-  '| Open a PR | `gh pr create --head <branch> --body-file <bestand>` | MCP `mcp__github__create_pull_request` |',
+  '| Runs | `gh api "repos/{owner}/{repo}/actions/runs" --jq \'.workflow_runs[] \\| {id}\'` | same |',
+  '| Open a PR | `gh pr create --head <branch> --body-file <file>` | MCP `mcp__github__create_pull_request` |',
   '',
   'Text below the table.',
 ].join('\n');
@@ -22,13 +22,13 @@ describe('agent-recepten/AC-7: recipeRows', () => {
       { task: 'Runs', local: RUNS, cloud: RUNS },
       {
         task: 'Open a PR',
-        local: '`gh pr create --head <branch> --body-file <bestand>`',
+        local: '`gh pr create --head <branch> --body-file <file>`',
         cloud: 'MCP `mcp__github__create_pull_request`',
       },
     ]);
   });
 
-  test('agent-recepten/AC-7: without the heading | Taak | Lokaal | Cloud | no rows', () => {
+  test('agent-recepten/AC-7: without the heading | Task | Local | Cloud | no rows', () => {
     expect(recipeRows('| Task | Command |\n|---|---|\n| a | `git status` |\n')).toStrictEqual([]);
   });
 });
@@ -45,7 +45,7 @@ describe('agent-recepten/AC-7: recipesSection', () => {
     const local = recipesSection(CARD, { cloud: false, all: false });
     expect(local.content).toStrictEqual([
       { task: 'Runs', command: RUNS },
-      { task: 'Open a PR', command: '`gh pr create --head <branch> --body-file <bestand>`' },
+      { task: 'Open a PR', command: '`gh pr create --head <branch> --body-file <file>`' },
     ]);
     expect(local.heading).toContain('runtime local');
   });
@@ -55,7 +55,7 @@ describe('agent-recepten/AC-7: recipesSection', () => {
       { task: 'Runs', local: RUNS, cloud: RUNS },
       {
         task: 'Open a PR',
-        local: '`gh pr create --head <branch> --body-file <bestand>`',
+        local: '`gh pr create --head <branch> --body-file <file>`',
         cloud: 'MCP `mcp__github__create_pull_request`',
       },
     ]);
@@ -66,7 +66,7 @@ describe('agent-recepten/AC-7: recipesSection', () => {
       'docs/operations/recipes.md is missing',
     ]);
     expect(recipesSection('# Empty\n', { cloud: false, all: false }).content).toStrictEqual([
-      'docs/operations/recipes.md: no table with | Taak | Lokaal | Cloud |',
+      'docs/operations/recipes.md: no table with | Task | Local | Cloud |',
     ]);
   });
 });

@@ -91,7 +91,7 @@ const ACCOUNTS = [
   { id: SECOND, login: 'Jan-Bramsen' },
 ];
 const gates = (accounts: unknown = ACCOUNTS) => ({
-  content: b64({ ...object(fresh()), leerpunt: { accounts } }),
+  content: b64({ ...object(fresh()), lesson: { accounts } }),
 });
 
 function world(comments: unknown = []): World {
@@ -160,14 +160,6 @@ describe('thread rule: an open thread', () => {
     expect(reasons(w)).toStrictEqual([open(1, 1)]);
   });
 
-  test('github-route/AC-11, english-conversion-expand/AC-16: the English key lesson gives the same decision', () => {
-    const answered = [comment(1), comment(2, { root: 1, user: OWNER })];
-    const { leerpunt, ...rest } = { ...object(fresh()), leerpunt: { accounts: ACCOUNTS } };
-    const english = { content: b64({ ...rest, lesson: leerpunt }) };
-    expect(reasons({ ...world(answered), [GATES]: english })).toStrictEqual([]);
-    expect(reasons({ ...world([comment(1)]), [GATES]: english })).toStrictEqual([open(1, 1)]);
-  });
-
   test('github-route/AC-11: an open thread on page 2 is found', () => {
     const outdated = Array.from({ length: 100 }, (_, i) => comment(i + 1, { line: null }));
     expect(reasons(world([...outdated, comment(101)]))).toStrictEqual([open(1, 101)]);
@@ -215,7 +207,7 @@ describe('thread rule: what cannot be read', () => {
     ['a tip of main without a sha', `repos/${REPO}/branches/main`, { commit: {} }],
     ['a tip of main with a sha of another form', `repos/${REPO}/branches/main`, { commit: { sha: 'main' } }],
     ['an unreadable gates.json', GATES, new Error('boom')],
-    ['gates.json without leerpunt', GATES, { content: b64({}) }],
+    ['gates.json without lesson', GATES, { content: b64({}) }],
     ['accounts that are no list', GATES, gates('BramLambertJansen')],
   ])('github-route/AC-11: %s gives only the unreadable reason', (_name, key, answer) => {
     const w = world([comment(1, { line: null })]);

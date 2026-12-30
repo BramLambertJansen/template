@@ -37,7 +37,7 @@ describe('krimp-op-normen/AC-1: every disappeared R-id is on the list', () => {
 
   test.each([
     ['moved', '- R-DOC-02 → R-DOC-01\n'],
-    ['dropped with a reason', '- R-DOC-02 → geschrapt: duplicate of the lint\n'],
+    ['dropped with a reason', '- R-DOC-02 → dropped: duplicate of the lint\n'],
   ])('krimp-op-normen/AC-1 %s: green', (_name, line) => {
     expect(check({ book: without('R-DOC-02'), list: list(line) })).toStrictEqual([]);
   });
@@ -109,9 +109,9 @@ describe('krimp-op-normen/AC-1: every disappeared R-id is on the list', () => {
 
 describe('krimp-op-normen/AC-2: targets on the list', () => {
   test.each([
-    ['a reason of one word', '- R-DOC-02 → geschrapt: gone\n', 'three words'],
-    ['everything → geschrapt: .', '- everything → geschrapt: .\n', 'three words'],
-    ['a reason of only punctuation', '- R-DOC-02 → geschrapt: . . .\n', 'three words'],
+    ['a reason of one word', '- R-DOC-02 → dropped: gone\n', 'three words'],
+    ['everything → dropped: .', '- everything → dropped: .\n', 'three words'],
+    ['a reason of only punctuation', '- R-DOC-02 → dropped: . . .\n', 'three words'],
     ['an unknown target', '- R-DOC-02 → R-DOC-99\n', 'R-DOC-99'],
     ['no R-id and no drop keyword', '- R-DOC-02 → elsewhere\n', 'no R-id'],
   ])('krimp-op-normen/AC-2 %s: red', (_name, line, named) => {
@@ -119,10 +119,10 @@ describe('krimp-op-normen/AC-2: targets on the list', () => {
   });
 
   test('krimp-op-normen/AC-2 an R-id that still exists, or stands on the left twice: red', () => {
-    expect(check({ list: list('- R-DOC-01 → geschrapt: really no longer needed\n') }).join('\n')).toContain(
+    expect(check({ list: list('- R-DOC-01 → dropped: really no longer needed\n') }).join('\n')).toContain(
       'still defined',
     );
-    const double = list('- R-DOC-02 → R-DOC-01\n- R-DOC-02 → geschrapt: away with it anyway\n');
+    const double = list('- R-DOC-02 → R-DOC-01\n- R-DOC-02 → dropped: away with it anyway\n');
     expect(check({ book: without('R-DOC-02'), list: double }).join('\n')).toContain('twice');
   });
 
@@ -130,7 +130,7 @@ describe('krimp-op-normen/AC-2: targets on the list', () => {
     const book = without('R-DOC-02').replace('R-DOC-01', 'R-DOC-12');
     const chain = list('- R-DOC-02 → R-DOC-01\n- R-DOC-01 → R-DOC-12\n');
     expect(check({ book, list: chain })).toStrictEqual([]);
-    const toDropped = list('- R-DOC-02 → R-DOC-05\n- R-DOC-05 → geschrapt: later proved redundant after all\n');
+    const toDropped = list('- R-DOC-02 → R-DOC-05\n- R-DOC-05 → dropped: later proved redundant after all\n');
     expect(check({ book: without('R-DOC-02'), list: toDropped })).toStrictEqual([]);
     const circle = list('- R-DOC-02 → R-DOC-05\n- R-DOC-05 → R-DOC-02\n');
     expect(check({ book: without('R-DOC-02'), list: circle }).join('\n')).toContain('circular reference');
@@ -147,7 +147,7 @@ describe('krimp-op-normen/AC-3: byte threshold with the list as the only place',
 
   test('krimp-op-normen/AC-3 without a new line red, with a new line under an existing heading green', () => {
     expect(shrink(HEADING)).toHaveLength(1);
-    const earlier = list('- old line → geschrapt: was already there before\n', 'AGENTS.md');
+    const earlier = list('- old line → dropped: was already there before\n', 'AGENTS.md');
     expect(shrink(earlier, earlier)).toHaveLength(1);
     expect(shrink(`${earlier}- second line → R-DOC-01\n`, earlier)).toStrictEqual([]);
   });
@@ -170,19 +170,19 @@ describe('krimp-op-normen/AC-4: the form of the list, and it never shrinks', () 
   });
 
   test('krimp-op-normen/AC-4 a disappeared or changed line or heading: red', () => {
-    const old = list('- R-DOC-02 → geschrapt: duplicate of the lint\n');
+    const old = list('- R-DOC-02 → dropped: duplicate of the lint\n');
     expect(check({ book: without('R-DOC-02'), oldList: old, list: HEADING }).join('\n')).toContain('disappeared');
-    const otherwise = list('- R-DOC-02 → geschrapt: duplicate of the typecheck\n');
+    const otherwise = list('- R-DOC-02 → dropped: duplicate of the typecheck\n');
     expect(check({ book: without('R-DOC-02'), oldList: old, list: otherwise }).join('\n')).toContain('changed');
   });
 
   test('krimp-op-normen/AC-4 docs/normen-vervallen.md exists, is valid and protected', () => {
     const text = readFileSync('docs/normen-vervallen.md', 'utf8');
     expect(readList(text).errors).toStrictEqual([]);
-    // The lists come from the path table (ADR 0079): the path is in the derived gates and voorReview.
+    // The lists come from the path table (ADR 0079): the path is in the derived gates and beforeReview.
     const lists = derived(JSON.parse(readFileSync('.claude/gates.json', 'utf8')));
     expect(lists.gates).toContain('docs/normen-vervallen.md');
-    expect(lists.voorReview).toContain('docs/normen-vervallen.md');
+    expect(lists.beforeReview).toContain('docs/normen-vervallen.md');
     expect(readFileSync('.github/CODEOWNERS', 'utf8')).toMatch(/^\/docs\/normen-vervallen\.md\s/m);
   });
 });
@@ -211,8 +211,8 @@ function repo(files: Record<string, string>): string {
 }
 
 describe('krimp-op-normen/AC-5: without a base red, locally and in CI', { timeout: 60_000 }, () => {
-  // CHANGED (gate-basis/AC-5): without origin/main docs:normen:geen-basis is red locally too (`<wat>: no base: …`; AC text holds);
-  // there is no "let op" message in docsMessages any more.
+  // CHANGED (gate-basis/AC-5): without origin/main docs:norms:no-base is red locally too (`<what>: no base: …`; AC text holds);
+  // there is no "note" message in docsMessages any more.
   test('krimp-op-normen/AC-5 without origin/main', async () => {
     const dir = repo({ 'docs/framework.md': BOOK });
     const ci = spawnSync(
@@ -223,13 +223,13 @@ describe('krimp-op-normen/AC-5: without a base red, locally and in CI', { timeou
       ],
       { cwd: dir, encoding: 'utf8', env: { ...process.env, GITHUB_ACTIONS: 'true' } },
     );
-    expect(ci.stdout).toContain('docs:normen:geen-basis');
+    expect(ci.stdout).toContain('docs:norms:no-base');
     expect(ci.stdout).toContain('no base: ');
     const previous = process.env['GITHUB_ACTIONS'];
     process.env['GITHUB_ACTIONS'] = '';
     try {
       const local = await docsShrink(dir);
-      expect(local.map(({ key }) => key)).toStrictEqual(['docs:normen:geen-basis']);
+      expect(local.map(({ key }) => key)).toStrictEqual(['docs:norms:no-base']);
       expect(local[0]?.message).toContain('no base: ');
       expect((await docsMessages(dir)).join('\n')).not.toContain('geen merge-base');
       expect((await docsMessages(dir)).join('\n')).not.toContain('no base:');

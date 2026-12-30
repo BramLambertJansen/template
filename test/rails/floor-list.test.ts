@@ -489,7 +489,7 @@ const AC6_FILES = {
   'review-of-risk-work': [
     'test/hooks/role-gate-decision-route.test.ts',
     'test/hooks/role-gate-conversations-close.test.ts',
-    'test/hooks/expand-security.test.ts',
+    'test/hooks/status-words.test.ts',
     'test/scripts/merge-spec-status.test.ts',
   ],
   'agent-boundaries': [

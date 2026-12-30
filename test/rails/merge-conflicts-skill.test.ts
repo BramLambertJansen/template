@@ -88,12 +88,11 @@ describe('merge-conflicts skill', () => {
     expect(read('.claude/skills/deliver/SKILL.md')).toContain('skill `merge-conflicts`');
   });
 
-  test('taking whole files is only for a branch with Invariance trailers', () => {
+  test('taking whole files is only for a branch that the recipes name, and they name none', () => {
     expect(section(SKILL, '3. Solve')).toMatch(
       /Never take a whole file from one side to be done.*Only a branch for which "Conflicts"/,
     );
-    expect(section(RECIPES, 'Conflicts with `main`')).toContain('`Invariance:` trailer');
-    expect(RECIPES).toMatch(/Only on a branch whose commits\s+carry an `Invariance:` trailer/);
+    expect(section(RECIPES, 'Conflicts with `main`')).toContain('No branch takes whole files');
   });
 
   test('both repositories give the merge and commit forms, and their repo file points there', () => {

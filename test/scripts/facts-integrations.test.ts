@@ -12,14 +12,14 @@ import {
   type IntegrationTraitInfo,
 } from '../../src/core/api/integrations/index.ts';
 
-// Spec koppeling-agentlaag, section `koppelingen` of scripts/kit/facts.mjs: AC-1 (CLI on the empty template registry),
+// Spec koppeling-agentlaag, section `integrations` of scripts/kit/facts.mjs: AC-1 (CLI on the empty template registry),
 // AC-2 (integrationsOverview with a fixture registry), AC-5 (no env, database or compiler) and AC-6 (order and choice
 // list).
 // The expected property lines come from the real catalogue in core, not from a copy.
 
 const REPO = path.join(import.meta.dirname, '../..');
 const HEADING =
-  '## koppelingen (register src/api/integrations/index.ts; ontbreekt = no building block: stop, skill new-integration)';
+  '## integrations (register src/api/integrations/index.ts; missing = no building block: stop, skill new-integration)';
 const TRAITS = ['auth', 'direction', 'cadence', 'sensitivity', 'cost', 'source'];
 
 function facts(args: readonly string[], options: { env?: NodeJS.ProcessEnv; hook?: string } = {}) {
@@ -40,7 +40,7 @@ const enumeration = (values: readonly string[]): string => (values.length === 0 
 // The property line from "Tekst" of the spec, derived from the catalogue.
 function traitLine(info: IntegrationTraitInfo): string {
   const name = `${info.trait}${info.list ? ' (list)' : ''}`;
-  return `- ${name} · gebouwd: ${enumeration(built(info))} · ontbreekt: ${enumeration(missing(info))}`;
+  return `- ${name} · built: ${enumeration(built(info))} · missing: ${enumeration(missing(info))}`;
 }
 
 function traitJson(info: IntegrationTraitInfo) {
@@ -63,7 +63,7 @@ function integrationLine(def: IntegrationDef): string {
 
 // The lines under the heading: a section as facts.mjs shows it, without the heading line.
 function linesUnderHeading(content: unknown): string[] {
-  return toText([{ name: 'koppelingen', content }])
+  return toText([{ name: 'integrations', content }])
     .split('\n')
     .slice(1);
 }
@@ -72,7 +72,7 @@ const catalogue = integrationTraitCatalog();
 
 describe('koppeling-agentlaag/AC-1: facts.mjs integrations on the empty template registry', () => {
   test('koppeling-agentlaag/AC-1: exit 0, the heading from "Tekst", (none) under registered: and six property lines from the catalog', () => {
-    const r = facts(['koppelingen']);
+    const r = facts(['integrations']);
 
     expect(r.status).toBe(0);
     expect(r.stdout.trimEnd().split('\n')).toStrictEqual([
@@ -85,23 +85,23 @@ describe('koppeling-agentlaag/AC-1: facts.mjs integrations on the empty template
   });
 
   test('koppeling-agentlaag/AC-1: the six property lines in the order auth, direction, cadence, sensitivity, cost, source', () => {
-    const r = facts(['koppelingen']);
-    const lines = r.stdout.split('\n').filter((line) => / · gebouwd: /.test(line));
+    const r = facts(['integrations']);
+    const lines = r.stdout.split('\n').filter((line) => / · built: /.test(line));
 
     expect(lines.map((line) => /^- (\w+)/.exec(line)?.[1])).toStrictEqual(TRAITS);
-    // A property without a missing value shows `ontbreekt: (geen)`.
+    // A property without a missing value shows `missing: (geen)`.
     for (const info of catalogue.filter((item) => missing(item).length === 0)) {
       expect(lines).toContain(traitLine(info));
-      expect(traitLine(info)).toMatch(/ontbreekt: \(none\)$/);
+      expect(traitLine(info)).toMatch(/missing: \(none\)$/);
     }
   });
 
   test('koppeling-agentlaag/AC-1: --json gives the same data', () => {
-    const r = facts(['koppelingen', '--json']);
+    const r = facts(['integrations', '--json']);
 
     expect(r.status).toBe(0);
     expect(JSON.parse(r.stdout)).toStrictEqual({
-      koppelingen: {
+      integrations: {
         register: 'src/api/integrations/index.ts',
         registered: [],
         traits: catalogue.map(traitJson),
@@ -241,11 +241,11 @@ registerHooks({ resolve(specifier, context, nextResolve) {
   const env: NodeJS.ProcessEnv = Object.fromEntries(Object.entries(process.env).filter(([key]) => !WITHOUT.has(key)));
 
   test('koppeling-agentlaag/AC-5: facts.mjs integrations --json gives exit 0 with the section', () => {
-    const r = facts(['koppelingen', '--json'], { env, hook });
+    const r = facts(['integrations', '--json'], { env, hook });
 
     expect(r.stderr).not.toContain('BLOCKED_IMPORT');
     expect(r.status).toBe(0);
-    expect(JSON.parse(r.stdout)).toHaveProperty('koppelingen.register', 'src/api/integrations/index.ts');
+    expect(JSON.parse(r.stdout)).toHaveProperty('integrations.register', 'src/api/integrations/index.ts');
   });
 
   test.each([
@@ -265,30 +265,30 @@ registerHooks({ resolve(specifier, context, nextResolve) {
 });
 
 describe('koppeling-agentlaag/AC-6: place in the order and in the choice list', () => {
-  test('koppeling-agentlaag/AC-6: facts.mjs without a section shows ## koppelingen right after ## foutcodes', () => {
+  test('koppeling-agentlaag/AC-6: facts.mjs without a section shows ## integrations right after ## foutcodes', () => {
     const r = facts([]);
     const headings = [...r.stdout.matchAll(/^## (\S+)/gm)].map((match) => match[1]);
 
     expect(r.status).toBe(0);
-    expect(headings).toContain('koppelingen');
-    expect(headings.indexOf('koppelingen')).toBe(headings.indexOf('foutcodes') + 1);
+    expect(headings).toContain('integrations');
+    expect(headings.indexOf('integrations')).toBe(headings.indexOf('error-codes') + 1);
   });
 
   test('koppeling-agentlaag/AC-6: VOLGORDE puts koppelingen right after foutcodes', () => {
-    expect(ORDER.indexOf('koppelingen')).toBe(ORDER.indexOf('foutcodes') + 1);
+    expect(ORDER.indexOf('integrations')).toBe(ORDER.indexOf('error-codes') + 1);
   });
 
-  test('koppeling-agentlaag/AC-6: an unknown section names koppelingen in the choice list', () => {
+  test('koppeling-agentlaag/AC-6: an unknown section names integrations in the choice list', () => {
     const r = facts(['unknown']);
-    const choiceList = /Choose from: (.+)$/m.exec(r.stderr)?.[1] ?? '';
+    const choiceList = /choose from: (.+)$/m.exec(r.stderr)?.[1] ?? '';
 
     expect(r.status).toBe(2);
-    expect(choiceList.split(', ')).toContain('koppelingen');
+    expect(choiceList.split(', ')).toContain('integrations');
   });
 
   test('koppeling-agentlaag/AC-6: the usage line of facts.mjs names integrations', () => {
     const source = readFileSync(path.join(REPO, 'scripts/kit/facts.mjs'), 'utf8');
-    // CHANGED (english-conversion-comments/AC-14): the usage comment of facts.mjs is translated, so the matcher keys on
+    // The usage comment of facts.mjs is translated, so the matcher keys on
     // the English word `Usage:` (D11).
     const usage = /^\/\/ Usage: node scripts\/kit\/facts\.mjs \[([^\]]+)\]/m.exec(source)?.[1] ?? '';
 

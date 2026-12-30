@@ -138,7 +138,7 @@ function fixture() {
   */api/ready) printf 503 ;;
   */admin/accounts) printf "content-security-policy: default-src 'self'\\ncache-control: no-cache\\n" ;;
   */assets/*) printf 'cache-control: public, max-age=31536000, immutable\\n' ;;
-  */api/bestaat-niet) printf '{"code":"NOT_FOUND","requestId":"fixture"}' ;;
+  */api/does-not-exist) printf '{"code":"NOT_FOUND","requestId":"fixture"}' ;;
   */) printf '<script src="/assets/fixture.js"></script>' ;;
   *) echo 'unexpected curl call' >&2; exit 97 ;;
 esac`,

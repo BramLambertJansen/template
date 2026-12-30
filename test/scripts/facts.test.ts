@@ -4,7 +4,7 @@ import path from 'node:path';
 import { adrOverview, componentsText, phaseOverview, toText } from '../../scripts/kit/facts-text.mjs';
 import { describe, expect, test } from 'vitest';
 
-// scripts/kit/facts.mjs and facts-text.mjs: readable components, ADR filter with --all, next number and the fase
+// scripts/kit/facts.mjs and facts-text.mjs: readable components, ADR filter with --all, next number and the phase
 // section.
 const REPO = path.join(import.meta.dirname, '../..');
 
@@ -13,15 +13,15 @@ function facts(...args: string[]) {
 }
 
 const ADRS = [
-  { number: '0001', title: 'Old', status: 'vervangen door 0039' },
-  { number: '0039', title: 'Stack', status: 'geaccepteerd' },
-  { number: '0039', title: 'Lintcache', status: 'vervallen' },
-  { number: '0040', title: 'Parked', status: 'voorgesteld' },
-  { number: '0041', title: 'Broken', status: 'onbekend' },
+  { number: '0001', title: 'Old', status: 'superseded by 0039' },
+  { number: '0039', title: 'Stack', status: 'accepted' },
+  { number: '0039', title: 'Lintcache', status: 'withdrawn' },
+  { number: '0040', title: 'Parked', status: 'proposed' },
+  { number: '0041', title: 'Broken', status: 'unknown' },
 ];
 
-describe('componenten', () => {
-  test('variants as prop=a|b, publiek/intern as label, import name only when it differs', () => {
+describe('components', () => {
+  test('variants as prop=a|b, public/internal as label, import name only when it differs', () => {
     expect(
       componentsText([
         {
@@ -35,22 +35,22 @@ describe('componenten', () => {
         { name: 'Tab', source: 'src/core/web/ui/tabs.tsx', isPublic: true, variants: {}, importNames: ['Tabs', 'Tab'] },
       ]),
     ).toStrictEqual([
-      'Button · publiek · src/core/web/ui/button.tsx · variant=ghost|primary · size=icon|md',
-      'Item · intern · src/core/web/ui/item.tsx',
-      'Tab · publiek · src/core/web/ui/tabs.tsx · import Tabs, Tab',
+      'Button · public · src/core/web/ui/button.tsx · variant=ghost|primary · size=icon|md',
+      'Item · internal · src/core/web/ui/item.tsx',
+      'Tab · public · src/core/web/ui/tabs.tsx · import Tabs, Tab',
     ]);
   });
 
   test('in the real repo: no [object Object], no bare true/false, the catalog once in the section heading', () => {
-    const r = facts('componenten');
+    const r = facts('components');
     const lines = r.stdout.trim().split('\n');
 
     expect(r.status).toBe(0);
     expect(r.stdout).not.toContain('[object Object]');
-    expect(lines[0]).toMatch(/^## componenten \(catalogus \/design-system; /);
+    expect(lines[0]).toMatch(/^## components \(catalog \/design-system; /);
     expect(lines.slice(1).every((line) => line.startsWith('- ') && !line.includes('/design-system'))).toBe(true);
     expect(lines.slice(1).some((line) => / · (true|false)( · |$)/.test(line))).toBe(false);
-    expect(r.stdout).toMatch(/^- Button · publiek · \S+ · variant=[a-z|]+/m);
+    expect(r.stdout).toMatch(/^- Button · public · \S+ · variant=[a-z|]+/m);
     // This test and the next read the whole repo: 4 to 5 s alone; the next one went above the default 15 s in a full
     // gate:fast run on a slow machine.
   }, 60_000);
@@ -63,14 +63,14 @@ describe('componenten', () => {
 });
 
 describe('adr', () => {
-  test('by default only geaccepteerd, voorgesteld (and onbekend) plus one count line', () => {
+  test('by default only geaccepteerd, voorgesteld (and unknown) plus one count line', () => {
     const overview = adrOverview(ADRS, false);
 
     expect(overview.list.map((adr) => adr.title)).toStrictEqual(['Stack', 'Parked', 'Broken']);
     // CHANGED (meting-stuurt/AC-5): the count line also counts the older accepted ADRs outside the ten newest.
     expect(overview).toHaveProperty(
       'rest',
-      '0 older geaccepteerd, 2 superseded/withdrawn (feiten adr --all, also for a valid ADR outside the ten)',
+      '0 older accepted, 2 superseded/withdrawn (facts adr --all, also for a valid ADR outside the ten)',
     );
   });
 
@@ -90,9 +90,9 @@ const LINE =
   'choose the phase from the work itself; several phases: go through them all; doubt: the owner (docs/dod.md:3)';
 const UNKNOWN = 'unknown → read docs/dod.md';
 
-// CHANGED (roadmap-removed, ADR 0134): the section `fase` no longer lists open roadmap items; `phaseOverview` takes only
+// CHANGED (roadmap-removed, ADR 0134): the section `phase` no longer lists open roadmap items; `phaseOverview` takes only
 // the text of the DoD. Was: the items under Nu and Volgende, and "unknown → read docs/roadmap.md" without a roadmap.
-describe('fase', () => {
+describe('phase', () => {
   test('roadmap-removed/AC-1 exactly the rule line and the headings of the DoD', () => {
     expect(phaseOverview(DOD)).toStrictEqual({ line: LINE, dod: 'Always · Phase 0 — Evidence · Phase 3 — Release' });
   });
@@ -109,25 +109,25 @@ describe('fase', () => {
       .split('\n')
       .filter((line) => line.startsWith('## '))
       .map((line) => line.slice(3));
-    const r = facts('fase');
+    const r = facts('phase');
 
     expect(r.status).toBe(0);
     expect(headings.length).toBeGreaterThan(0);
-    expect(r.stdout.trimEnd().split('\n')).toStrictEqual(['## fase', `line: ${LINE}`, `dod: ${headings.join(' · ')}`]);
+    expect(r.stdout.trimEnd().split('\n')).toStrictEqual(['## phase', `line: ${LINE}`, `dod: ${headings.join(' · ')}`]);
   });
 });
 
 describe('invocation', () => {
   test('several sections: only those sections, in the requested order', () => {
-    const r = facts('specs', 'fase');
+    const r = facts('specs', 'phase');
 
-    expect(r.stdout.split('\n').filter((line) => line.startsWith('## '))).toStrictEqual(['## specs', '## fase']);
+    expect(r.stdout.split('\n').filter((line) => line.startsWith('## '))).toStrictEqual(['## specs', '## phase']);
   });
 
-  test('unknown section: status 2 and the choice list with fase', () => {
+  test('unknown section: status 2 and the choice list with phase', () => {
     const r = facts('roadmap');
 
-    expect([r.status, r.stderr.includes('Unknown section: roadmap'), r.stderr.includes('fase')]).toStrictEqual([
+    expect([r.status, r.stderr.includes('unknown subcommand roadmap'), r.stderr.includes('phase')]).toStrictEqual([
       2,
       true,
       true,
@@ -137,8 +137,8 @@ describe('invocation', () => {
 
 describe('text rendering', () => {
   test('an empty list stays visible as (none), so a permission without roles does not vanish as roleless', () => {
-    const text = toText([{ name: 'permissies', content: [{ permission: 'x:read', roles: [] }] }]);
+    const text = toText([{ name: 'permissions', content: [{ permission: 'x:read', roles: [] }] }]);
 
-    expect(text).toBe('## permissies\n- x:read · (none)');
+    expect(text).toBe('## permissions\n- x:read · (none)');
   });
 });

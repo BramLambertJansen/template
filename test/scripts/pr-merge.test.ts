@@ -28,9 +28,9 @@ function good(): World {
     [`repos/${REPO}/branches/main`]: { commit: { sha: MAIN } },
     [`repos/${REPO}/contents/.claude/gates.json?ref=${MAIN}`]: {
       content: b64({
-        merge: 'niet-kritiek',
+        merge: 'non-critical',
         maintenance: { repository: REPO },
-        paden: { 'src/**': { besluit: 'agent' } },
+        paths: { 'src/**': { decision: 'agent' } },
       }),
     },
     // CHANGED (agent-samenvoegen AC-3, ADR 0093): the script reads the path table and the files of the PR again; an
@@ -90,7 +90,7 @@ describe('agent-samenvoegen/AC-8 pr:merge', () => {
   });
 
   test.each([
-    ['mode owner', put(`contents/.claude/gates.json?ref=${MAIN}`, { content: b64({ merge: 'eigenaar' }) }), /mode/],
+    ['mode owner', put(`contents/.claude/gates.json?ref=${MAIN}`, { content: b64({ merge: 'owner' }) }), /mode/],
     ['mode missing', put(`contents/.claude/gates.json?ref=${MAIN}`, { content: b64({}) }), /mode/],
     ['gates.json unreadable', put(`contents/.claude/gates.json?ref=${MAIN}`, { content: 'broken' }), /mode/],
     ['PR closed', put('pulls/7', { ...PR, state: 'closed' }), /not open/],
@@ -155,11 +155,11 @@ describe('agent-samenvoegen/AC-8 pr:merge', () => {
   });
 
   test.each([[[]], [['0']], [['7', '8']], [['7;x']], [['abc']]])('invalid argument %j', (args) => {
-    expect(() => numberFrom(args)).toThrow(/Usage: pnpm pr:merge <nummer>/);
+    expect(() => numberFrom(args)).toThrow(/Usage: pnpm pr:merge <number>/);
   });
 });
 
-// CHANGED (ADR 0078 punt 1 en 2, herzien in #696; ADR 0089 punt 5): pr:merge no longer reads the section Leerpunt;
+// CHANGED (ADR 0078 punt 1 en 2, revised in #696; ADR 0089 punt 5): pr:merge no longer reads the section Leerpunt;
 // with `geen test:` the owner merges by convention.
 describe('leerlus-bewijs/AC-4 pr:merge does not read the Lesson section', () => {
   const PULL = good()[`repos/${REPO}/pulls/7`];

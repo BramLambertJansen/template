@@ -23,7 +23,7 @@ const NEEDED = [
 ];
 
 const temporary: string[] = [];
-const approved = '---\nstatus: goedgekeurd\nnamespace: kit-probe-notities\n---\n\n# kit-probe-notities\n';
+const approved = '---\nstatus: approved\nnamespace: kit-probe-notities\n---\n\n# kit-probe-notities\n';
 
 afterAll(() => {
   for (const map of temporary) rmSync(map, { recursive: true, force: true });
@@ -124,8 +124,8 @@ describe('the generated list page (resource-generator/AC-5)', () => {
 });
 
 describe('spec and route point to the example (resource-generator/AC-7)', () => {
-  // CHANGED (resource-generator/AC-7, english-conversion-strings/AC-32): the spec skeleton is English since part Y (K2,
-  // K5); the section is "Copy the shape of". AC text holds: that heading is the pair of "Kopieer de vorm van" in the
+  // CHANGED (resource-generator/AC-7): the spec skeleton is English since part Y (K2,
+  // K5); the section is "Copy the shape of". AC text holds: that heading is the pair of "Copy the shape of" in the
   // shared word table, and the section still names files.ts, .returning() and NOT_FOUND.
   test('resource-generator/AC-7: "Copy the shape of" names src/api/routes/files.ts, .returning() and NOT_FOUND', () => {
     const copy = section(skeleton, 'Copy the shape of');
@@ -135,13 +135,13 @@ describe('spec and route point to the example (resource-generator/AC-7)', () => 
     expect(copy).toContain('NOT_FOUND');
   });
 
-  // CHANGED (resource-generator/AC-7, english-conversion-strings/AC-32): the section is "Reuse and UX". AC text holds:
-  // that heading is the pair of "Hergebruik en UX" in the shared word table.
+  // CHANGED (resource-generator/AC-7): the section is "Reuse and UX". AC text holds:
+  // that heading is the pair of "Reuse and UX" in the shared word table.
   test('resource-generator/AC-7: "Reuse and UX" names DataTable', () => {
     expect(section(skeleton, 'Reuse and UX')).toContain('DataTable');
   });
 
-  // CHANGED (resource-generator/AC-7, english-conversion-strings/AC-32): the section is "Routes and error codes" and
+  // CHANGED (resource-generator/AC-7): the section is "Routes and error codes" and
   // "UUID-vorm" becomes "UUID shape"; the Dutch absence check stays and the English one stands beside it. AC text holds:
   // the heading is the word-table pair, and the AC (English) says the contract checks the UUID form.
   test('resource-generator/AC-7: "Routes and error codes" says that the contract checks the UUID shape, not only the length', () => {

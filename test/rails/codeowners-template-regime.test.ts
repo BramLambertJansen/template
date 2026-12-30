@@ -9,11 +9,11 @@ import { docsViolations } from '../../scripts/kit/check-docs.mjs';
 import { firstApprover } from '../../scripts/kit/codeowners.mjs';
 
 // templateregime/AC-3 (docs/specs/templateregime.md, ADR 0089 point 2): `.github/CODEOWNERS` is derived from the path
-// table in `.claude/gates.json`: first `* @<eigenaar>`, then every glob with decision `agent` without an owner, then
+// table in `.claude/gates.json`: first `* @<owner>`, then every glob with decision `agent` without an owner, then
 // every glob with another decision with the owner; GitHub lets the last matching pattern win.
 //
 // Assumed entry point (scripts/kit/codeowners.mjs does not exist yet; loaded dynamically, so this file itself loads):
-//   codeownersText(gatesJson: object, eigenaar: string): string   gatesJson = the PARSED gates.json, eigenaar = handle without `@`
+//   codeownersText(gatesJson: object, owner: string): string   gatesJson = the PARSED gates.json, owner = handle without `@`
 //   ownerOf(codeownersText: string, pad: string): string | null   the owner (with or without `@`) or null
 const ROOT = path.join(import.meta.dirname, '../..');
 const MODULE = path.join(ROOT, 'scripts/kit/codeowners.mjs');
@@ -55,7 +55,7 @@ const clean = (owner: string | null): string | null => (owner === null ? null : 
 
 const gatesText = readFileSync(path.join(ROOT, '.claude/gates.json'), 'utf8');
 const realGates: unknown = JSON.parse(gatesText);
-// CHANGED (templateregime, ADR 0089 point 3): the owner is the first handle from `goedkeurders` of the real gates.json,
+// CHANGED (templateregime, ADR 0089 point 3): the owner is the first handle from `approvers` of the real gates.json,
 // not a constant: in an app that list holds the handle of the app.
 const OWNER = firstApprover(realGates) ?? '';
 
@@ -67,17 +67,17 @@ function tracked(): string[] {
 
 // What the path table says: decision `agent` is not an owner, everything else is.
 function expectedOwner(path: string): string | null {
-  return pathLevel(path, realGates).besluit === 'agent' ? null : OWNER;
+  return pathLevel(path, realGates).decision === 'agent' ? null : OWNER;
 }
 
 describe('templateregime/AC-3 the real CODEOWNERS follows the path table', () => {
   test('templateregime/AC-3 for every tracked path "last matching pattern wins" gives the owner from the path table', async () => {
     const { codeownersText, ownerOf } = await demand();
     const text = codeownersText(realGates, OWNER);
-    const paden = tracked();
+    const paths = tracked();
 
-    expect(paden.length).toBeGreaterThan(100);
-    const deviating = paden
+    expect(paths.length).toBeGreaterThan(100);
+    const deviating = paths
       .map((path) => ({ path, got: clean(ownerOf(text, path)), belongs: expectedOwner(path) }))
       .filter(({ got, belongs }) => got !== belongs);
     expect(deviating).toStrictEqual([]);
@@ -101,15 +101,15 @@ describe('templateregime/AC-3 the real CODEOWNERS follows the path table', () =>
     );
     expect(free.map((path) => [path, clean(ownerOf(text, path))])).toStrictEqual(free.map((path) => [path, null]));
     // The same paths according to the path table itself: the rows of AC-3 are in it.
-    expect(isProtected.map((path) => pathLevel(path, realGates).besluit)).not.toContain('agent');
-    expect(free.map((path) => pathLevel(path, realGates).besluit)).toStrictEqual(['agent', 'agent', 'agent']);
+    expect(isProtected.map((path) => pathLevel(path, realGates).decision)).not.toContain('agent');
+    expect(free.map((path) => pathLevel(path, realGates).decision)).toStrictEqual(['agent', 'agent', 'agent']);
   });
 
   test('templateregime/AC-3 the path table has the rows with decision owner for the self-loading and configuration paths', () => {
-    const paden: unknown =
+    const paths: unknown =
       typeof realGates === 'object' && realGates !== null ? Reflect.get(realGates, 'paths') : undefined;
     const row = (glob: string): unknown =>
-      typeof paden === 'object' && paden !== null ? Reflect.get(paden, glob) : undefined;
+      typeof paths === 'object' && paths !== null ? Reflect.get(paths, glob) : undefined;
 
     for (const glob of [
       'docs/template/**',
@@ -127,9 +127,9 @@ describe('templateregime/AC-3 the real CODEOWNERS follows the path table', () =>
 
   test('templateregime/AC-3 the file .github/CODEOWNERS equals the derivation for the handle from the approvers list', async () => {
     const { codeownersText } = await demand();
-    const goedkeurders: unknown =
+    const approvers: unknown =
       typeof realGates === 'object' && realGates !== null ? Reflect.get(realGates, 'approvers') : undefined;
-    const handle = Array.isArray(goedkeurders) ? String(goedkeurders[0]) : '';
+    const handle = Array.isArray(approvers) ? String(approvers[0]) : '';
 
     expect(handle).toBe(OWNER);
     expect(readFileSync(path.join(ROOT, '.github/CODEOWNERS'), 'utf8')).toBe(codeownersText(realGates, handle));
@@ -138,17 +138,17 @@ describe('templateregime/AC-3 the real CODEOWNERS follows the path table', () =>
 
 describe('templateregime/AC-3 codeownersText', () => {
   const GATES = {
-    paden: {
-      'src/**': { besluit: 'agent' },
-      'docs/**': { besluit: 'agent' },
-      'CHANGELOG.md': { besluit: 'agent' },
-      'scripts/**': { schrijven: 'voorReview' },
-      '**/*.test.*': { schrijven: 'gate' },
-      'package.json': { schrijven: 'altijdVragen', besluit: 'besluit-pr' },
-      'compose*.yaml': { schrijven: 'voorReview' },
-      'docs/template/**': { besluit: 'eigenaar' },
-      '**/.*': { besluit: 'eigenaar' },
-      '**/.*/**': { besluit: 'eigenaar' },
+    paths: {
+      'src/**': { decision: 'agent' },
+      'docs/**': { decision: 'agent' },
+      'CHANGELOG.md': { decision: 'agent' },
+      'scripts/**': { write: 'beforeReview' },
+      '**/*.test.*': { write: 'gate' },
+      'package.json': { write: 'alwaysAsk', decision: 'decision-pr' },
+      'compose*.yaml': { write: 'beforeReview' },
+      'docs/template/**': { decision: 'owner' },
+      '**/.*': { decision: 'owner' },
+      '**/.*/**': { decision: 'owner' },
     },
   };
 
@@ -183,7 +183,7 @@ describe('templateregime/AC-3 codeownersText', () => {
   test('templateregime/AC-3 the derived text gives the same owner as the path table, also for a row with only a write level', async () => {
     const { codeownersText, ownerOf } = await demand();
     const text = codeownersText(GATES, 'eig');
-    const paden = [
+    const paths = [
       'src/a.ts',
       'docs/gids.md',
       'docs/template/adr/0001.md',
@@ -197,8 +197,8 @@ describe('templateregime/AC-3 codeownersText', () => {
       'README.md',
     ];
 
-    for (const path of paden) {
-      const belongs = pathLevel(path, GATES).besluit === 'agent' ? null : 'eig';
+    for (const path of paths) {
+      const belongs = pathLevel(path, GATES).decision === 'agent' ? null : 'eig';
       expect([path, clean(ownerOf(text, path))]).toStrictEqual([path, belongs]);
     }
   });
@@ -337,7 +337,7 @@ describe('templateregime/AC-3 check-docs requires CODEOWNERS to equal the deriva
 });
 
 // New (templateregime/AC-3, ADR 0089 point 3): a missing .github/CODEOWNERS is itself a deviation from the derivation.
-// Assumed: the key is `docs:spiegel:codeowners` (or starts with it); leaving out the file gives that report, the
+// Assumed: the key is `docs:mirror:codeowners` (or starts with it); leaving out the file gives that report, the
 // generated file does not. Now check-docs skips the mirror when CODEOWNERS is not in the repo.
 describe('templateregime/AC-3 check-docs reports a missing CODEOWNERS', () => {
   function repoWith(codeowners: string | null): string {
@@ -360,10 +360,10 @@ describe('templateregime/AC-3 check-docs reports a missing CODEOWNERS', () => {
   const mirrorKeys = async (codeowners: string | null): Promise<string[]> =>
     (await docsViolations(repoWith(codeowners)))
       .map((v) => v.key)
-      .filter((key) => key.startsWith('docs:spiegel:codeowners'));
+      .filter((key) => key.startsWith('docs:mirror:codeowners'));
 
-  test('templateregime/AC-3 without .github/CODEOWNERS docsViolations gives a report docs:spiegel:codeowners', async () => {
-    expect(await mirrorKeys(null)).toStrictEqual(['docs:spiegel:codeowners']);
+  test('templateregime/AC-3 without .github/CODEOWNERS docsViolations gives a report docs:mirror:codeowners', async () => {
+    expect(await mirrorKeys(null)).toStrictEqual(['docs:mirror:codeowners']);
   });
 
   test('templateregime/AC-3 the same repo with the generated CODEOWNERS does not give that report', async () => {
@@ -377,14 +377,14 @@ describe('templateregime/AC-3 check-docs reports a missing CODEOWNERS', () => {
 // middle of a segment, `[`/`]`, a space, a leading `#`); codeownersText refuses those with an error that names the
 // glob, instead of writing a CODEOWNERS that GitHub interprets differently.
 describe('templateregime/AC-3 codeownersText refuses a glob that GitHub reads differently', () => {
-  const row = { besluit: 'eigenaar' };
+  const row = { decision: 'owner' };
 
   test.each(['src/**.ts', 'src/a**/b.ts', 'src/a[1].ts', 'src/a]b.ts', 'src/a file.ts', '#secret.md'])(
     'templateregime/AC-3 the glob %s gives an error that names the glob',
     async (glob) => {
       const { codeownersText } = await demand();
 
-      expect(() => codeownersText({ paden: { [glob]: row } }, OWNER)).toThrow(glob);
+      expect(() => codeownersText({ paths: { [glob]: row } }, OWNER)).toThrow(glob);
     },
   );
 
@@ -393,19 +393,17 @@ describe('templateregime/AC-3 codeownersText refuses a glob that GitHub reads di
   test('templateregime/AC-3 a gates.json without a path table is refused, no CODEOWNERS out of nothing', async () => {
     const { codeownersText } = await demand();
 
-    expect(() => codeownersText({ goedkeurders: [OWNER] }, OWNER)).toThrow(
-      '.claude/gates.json: old form without paths',
-    );
+    expect(() => codeownersText({ approvers: [OWNER] }, OWNER)).toThrow('.claude/gates.json: "paths" is missing');
   });
 
   test('templateregime/AC-3 every glob from the real .claude/gates.json works, also the whole table at once', async () => {
     const { codeownersText } = await demand();
-    const paden: unknown = typeof realGates === 'object' && realGates !== null ? Reflect.get(realGates, 'paths') : {};
-    const globs = typeof paden === 'object' && paden !== null ? Object.keys(paden) : [];
+    const paths: unknown = typeof realGates === 'object' && realGates !== null ? Reflect.get(realGates, 'paths') : {};
+    const globs = typeof paths === 'object' && paths !== null ? Object.keys(paths) : [];
 
     expect(globs.length).toBeGreaterThan(20);
     for (const glob of globs) {
-      expect(() => codeownersText({ paden: { [glob]: row } }, OWNER), glob).not.toThrow();
+      expect(() => codeownersText({ paths: { [glob]: row } }, OWNER), glob).not.toThrow();
     }
     expect(() => codeownersText(realGates, OWNER)).not.toThrow();
   });

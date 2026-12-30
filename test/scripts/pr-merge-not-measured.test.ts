@@ -397,7 +397,7 @@ function verdict(w: World, land: Land = {}): { reasons: unknown; notes: unknown 
 
 const OWNER_DOC = 'docs/template/adr/x.md';
 const SPEC = 'docs/template/specs/x.md';
-const PATCH_STATUS = '@@ -1,4 +1,4 @@\n ---\n-status: voorstel\n+status: goedgekeurd # #796\n namespace: x';
+const PATCH_STATUS = '@@ -1,4 +1,4 @@\n ---\n-status: proposed\n+status: approved # #796\n namespace: x';
 const protectedPath = (paths: string) => `touches a protected path (${paths}): the owner lands it`;
 const PROTECTED = protectedPath(OWNER_DOC);
 
@@ -494,7 +494,7 @@ describe('signal-answers/AC-17: landVerdict', () => {
   });
 });
 
-describe.each(['Circumvention: none', 'Omzeiling: geen'])(
+describe.each(['Circumvention: none', 'Circumvention: none'])(
   'signal-answers/AC-16: "%s" without measurement counts as not measured',
   (word) => {
     const answered = `${RETRIED}: ${word}`;

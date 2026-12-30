@@ -1,7 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 import { expectAbsent } from '../support/absence.ts';
-import { ruleId } from '../support/rule-ids.ts';
 
 // Spec leerlus-bewijs AC-14 and AC-15, ADR 0101: text checks on the skill `deliver` (the lesson step), docs/framework.md,
 // AGENTS.md and docs/app-reference.md. Only fragments that carry meaning, no whole sentences.
@@ -58,9 +57,9 @@ describe('leerlus-bewijs/AC-14 deliver lesson step: align, update and close', ()
     expect(step.slice(Math.max(0, search - 300), search)).toMatch(/before filing/i);
   });
 
-  // CHANGED (leerlus-bewijs/AC-14): the PR section heading is English (spec english-conversion-strings, part Z); was
-  // '## Leerpunt'.
-  test.each(['opgelost', 'deels', 'zelfde les opnieuw', 'Closes #', '## Lesson'])(
+  // CHANGED (leerlus-bewijs/AC-14): the PR section heading is English (ADR 0116); was
+  // '## Lesson'.
+  test.each(['fixed', 'partly', 'same lesson again', 'Closes #', '## Lesson'])(
     'leerlus-bewijs/AC-14: names the outcome per touched lesson (%s)',
     (fragment) => {
       expect(step).toContain(fragment);
@@ -69,7 +68,7 @@ describe('leerlus-bewijs/AC-14 deliver lesson step: align, update and close', ()
 
   // Step 8 runs after the merge; a fixed lesson must therefore already be in the PR (ADR 0101 point 6, Revised).
   test('leerlus-bewijs/AC-14: the CI loop names the search before opening the PR with Closes and ## Lesson', () => {
-    // CHANGED (english-conversion-rulebook/AC-18, AC-tekst klopt): the heading, step 2 and the key words are English; was the Dutch
+    // CHANGED (english-conversion-rulebook/AC-18, AC text holds): the heading, step 2 and the key words are English; was the Dutch
     // form of the same three patterns.
     // CHANGED (deliver/AC-9, R-TEST-02): step 2 of the CI loop in pull-request.md; was step 1 of the one file.
     const start = PULL_REQUEST.search(/^2\. \*\*Lessons/m);
@@ -79,7 +78,7 @@ describe('leerlus-bewijs/AC-14 deliver lesson step: align, update and close', ()
     const step1 = PULL_REQUEST.slice(start, end);
     expect(step1).toMatch(/before opening the PR/i);
     expect(step1).toContain('Closes #<nr>');
-    // CHANGED (leerlus-bewijs/AC-14): the PR section heading is English (part Z); was '## Leerpunt'.
+    // CHANGED (leerlus-bewijs/AC-14): the PR section heading is English (part Z); was '## Lesson'.
     expect(step1).toContain('## Lesson');
   });
 
@@ -107,8 +106,8 @@ describe('leerlus-bewijs/AC-14 deliver lesson step: align, update and close', ()
   });
 
   // CHANGED (retro/AC-14): read from the card row.
-  test('leerlus-bewijs/AC-14: for a duplicate the script posts "duplicaat van #" before closing', () => {
-    expect(row('Close a lesson as a duplicate')).toContain('posts `duplicaat van #<nr>`');
+  test('leerlus-bewijs/AC-14: for a duplicate the script posts "duplicate of #" before closing', () => {
+    expect(row('Close a lesson as a duplicate')).toContain('posts `duplicate of #<nr>`');
   });
 
   // CHANGED (retro/AC-14): "the same in the cloud" is the Cloud column of the card, the refusal is R-SEC-09 and R-ROLE-12.
@@ -132,11 +131,10 @@ describe('leerlus-bewijs/AC-14 deliver lesson step: align, update and close', ()
 });
 
 describe('leerlus-bewijs/AC-15 framework, AGENTS.md and app-reference.md refer to ADR 0101', () => {
-  test.each(['R-WERK-13', 'R-ROL-07', 'R-ROL-12', 'R-SEC-09'])(
+  test.each(['R-WORK-13', 'R-ROLE-07', 'R-ROLE-12', 'R-SEC-09'])(
     'leerlus-bewijs/AC-15: framework %s names updating and closing as a duplicate with ADR 0101',
     (id) => {
-      // CHANGED (english-conversion-expand/AC-30): the rulebook id is resolved through ruleId
-      const line = lineWith(framework, `**${ruleId(id)}**`);
+      const line = lineWith(framework, `**${id}**`);
       expect(line.length).toBeGreaterThan(0);
       expect(line).toContain('0101');
       // CHANGED (english-conversion-rulebook/AC-21): the framework line is English; was /duplicaat/i and /bijwerk/i;
@@ -186,17 +184,17 @@ describe('leerlus-bewijs/AC-17 deliver lesson step: closing in the cloud', () =>
 
 describe('leerlus-bewijs/AC-18 deliver lesson step: resolved on main, with a reference', () => {
   // CHANGED (retro/AC-14): the ADR number stands in R-WORK-13.
-  test('leerlus-bewijs/AC-18: names the outcome "opgelost op main" and ADR 0109', () => {
-    expect(step).toContain('opgelost op main');
+  test('leerlus-bewijs/AC-18: names the outcome "resolved on main" and ADR 0109', () => {
+    expect(step).toContain('resolved on main');
     expect(rWork13()).toContain('0109');
   });
 
   // CHANGED (issue-leerpunt/AC-8, R-TEST-02): one script form posts the comment and closes; was three `gh issue` commands.
   // CHANGED (retro/AC-14): read from the card row.
-  test('leerlus-bewijs/AC-18: names close-resolved, which posts `opgelost: ` and closes as completed', () => {
+  test('leerlus-bewijs/AC-18: names close-resolved, which posts `resolved: ` and closes as completed', () => {
     const form = row('Close a lesson as resolved');
     expect(form).toContain("pnpm issue:lesson close-resolved <nr> '#<nr>'");
-    expect(form).toContain('`opgelost: <reference>`');
+    expect(form).toContain('`resolved: <reference>`');
   });
 
   // CHANGED (english-conversion-rulebook/AC-18): English fragments; was 'commit-SHA' and 'komma'.
@@ -213,23 +211,22 @@ describe('leerlus-bewijs/AC-18 deliver lesson step: resolved on main, with a ref
   test('leerlus-bewijs/AC-18: every reference must be valid; otherwise no closing but deels', () => {
     // CHANGED (english-conversion-rulebook/AC-18): English key words; was elke verwijzing … geldig and ongeldig … deels.
     // CHANGED (retro/AC-14): the wording of the shorter step.
-    expect(step).toMatch(/without a valid\s+reference `deels`/);
+    expect(step).toMatch(/without a valid\s+reference `partly`/);
   });
 
   test('leerlus-bewijs/AC-18: not planned, outdated and reopening stay with the owner', () => {
-    // CHANGED (english-conversion-rulebook/AC-18): English key words; was /achterhaald/, /heropen/ and /eigenaar/.
+    // CHANGED (english-conversion-rulebook/AC-18): English key words; was /achterhaald/, /heropen/ and /owner/.
     expect(step).toMatch(/Not planned, outdated, reopening and other labels are for the owner/);
   });
 
-  test.each(['R-ROL-12', 'R-SEC-09', 'R-WERK-13'])(
+  test.each(['R-ROLE-12', 'R-SEC-09', 'R-WORK-13'])(
     'leerlus-bewijs/AC-18: framework %s names closing as resolved with a reference and ADR 0109',
     (id) => {
-      // CHANGED (english-conversion-expand/AC-30): the rulebook id is resolved through ruleId
-      const line = lineWith(framework, `**${ruleId(id)}**`);
+      const line = lineWith(framework, `**${id}**`);
       expect(line.length).toBeGreaterThan(0);
       expect(line).toContain('0109');
       // CHANGED (english-conversion-rulebook/AC-21): the framework line is English; was /opgelost/i and /verwijzing/i
-      // (R-WERK-13 keeps the parsed comment `opgelost: <verwijzing>` in a code span)
+      // (R-WORK-13 keeps the parsed comment `resolved: <verwijzing>` in a code span)
       expect(line).toMatch(/\bresolved\b/i);
       expect(line).toMatch(/\breference\b|<verwijzing>/i);
     },

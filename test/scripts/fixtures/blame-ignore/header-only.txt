@@ -1,0 +1,2 @@
+# Commits that git blame skips.
+# Each SHA follows a "# #<PR> <kind>" line.

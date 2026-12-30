@@ -39,19 +39,19 @@ export function textList(value: unknown): string[] {
 const oldRaw = object(JSON.parse(OLD_GATES_TEXT));
 const oldAgentMerge = object(oldRaw['agentMerge']);
 
-/** The lists of 30cc352, as they were in `.claude/gates.json`. */
+/** The lists of 30cc352, as they were in `.claude/gates.json`, whose keys were Dutch then. */
 export const OLD = {
   raw: oldRaw,
   gates: textList(oldRaw['gates']),
-  voorReview: textList(oldRaw['voorReview']),
-  altijdVragen: textList(oldRaw['altijdVragen']),
-  testpaden: textList(oldRaw['testpaden']),
-  toegestaan: textList(oldAgentMerge['toegestaan']),
+  beforeReview: textList(oldRaw['voorReview']),
+  alwaysAsk: textList(oldRaw['altijdVragen']),
+  testPaths: textList(oldRaw['testpaden']),
+  allowed: textList(oldAgentMerge['toegestaan']),
   agentKritiek: textList(oldAgentMerge['kritiek']),
-  kritiek: textList(JSON.parse(readFileSync(path.join(FIXTURES, 'old-critical.json'), 'utf8'))),
+  critical: textList(JSON.parse(readFileSync(path.join(FIXTURES, 'old-critical.json'), 'utf8'))),
 };
 
-const STRICT = { schrijven: 'altijdVragen', besluit: 'besluit-pr' };
+const STRICT = { write: 'alwaysAsk', decision: 'decision-pr' };
 export const FLOOR = [
   '.github/**',
   '.claude/hooks/**',
@@ -67,41 +67,51 @@ export const FLOOR = [
 /** Rows in the new shape: agent-mergeable app code, gates, the floor. */
 export function newPaths(): Record<string, Record<string, string>> {
   return {
-    'src/**': { besluit: 'agent' },
-    'docs/**': { besluit: 'agent' },
-    'CHANGELOG.md': { besluit: 'agent' },
-    'src/core/**': { schrijven: 'gate' },
-    'docs/adr/**': { schrijven: 'gate', besluit: 'besluit-pr' },
-    '**/*.test.*': { schrijven: 'gate' },
-    'test/**': { schrijven: 'gate' },
-    '.claude/**': { schrijven: 'voorReview' },
+    'src/**': { decision: 'agent' },
+    'docs/**': { decision: 'agent' },
+    'CHANGELOG.md': { decision: 'agent' },
+    'src/core/**': { write: 'gate' },
+    'docs/adr/**': { write: 'gate', decision: 'decision-pr' },
+    '**/*.test.*': { write: 'gate' },
+    'test/**': { write: 'gate' },
+    '.claude/**': { write: 'beforeReview' },
     ...Object.fromEntries(FLOOR.map((glob) => [glob, { ...STRICT }])),
   };
 }
 
-/** A full gates.json in the new shape (no `gates`, `voorReview`, `altijdVragen`, `agentMerge.toegestaan/kritiek`). */
-export function fresh(paden: Record<string, unknown> = newPaths()): Record<string, unknown> {
+/** Rows for `paths`: every gate a row `gate`, the globs of a stricter level a row with that level. */
+export function rowsFor(
+  gates: readonly string[],
+  stricter: { beforeReview?: readonly string[]; alwaysAsk?: readonly string[] } = {},
+): Record<string, Record<string, string>> {
   return {
-    paden,
-    merge: 'niet-kritiek',
-    agentMerge: { maxRegels: 400, maxBytes: 40000 },
-    testpaden: ['**/*.test.*', 'test/**'],
+    ...Object.fromEntries(gates.map((glob) => [glob, { write: 'gate' }])),
+    ...Object.fromEntries((stricter.beforeReview ?? []).map((glob) => [glob, { write: 'beforeReview' }])),
+    ...Object.fromEntries((stricter.alwaysAsk ?? []).map((glob) => [glob, { ...STRICT }])),
+  };
+}
+
+/** A full gates.json in the new shape (no `gates`, `beforeReview`, `alwaysAsk`). */
+export function fresh(paths: Record<string, unknown> = newPaths()): Record<string, unknown> {
+  return {
+    paths,
+    merge: 'non-critical',
+    testPaths: ['**/*.test.*', 'test/**'],
     jsonGates: { 'package.json': ['scripts'] },
-    gegenereerd: [],
-    migraties: ['db/migrations/**'],
-    mcpLezen: [],
-    goedkeurders: ['eigenaar'],
-    schrijfrecht: {
+    generated: [],
+    migrations: ['db/migrations/**'],
+    mcpReadOnly: [],
+    approvers: ['owner'],
+    writeAccess: {
       architect: ['docs/specs/**', 'docs/adr/**'],
       tester: ['**/*.test.*', 'test/**'],
       reviewer: [],
-      docs: ['docs/reviews/**', 'CHANGELOG.md'],
       developer: ['**'],
     },
   };
 }
 
-/** The derived gates and altijdVragen of `newPaths()`, with the jsonGates key `package.json` not as a gate. */
+/** The derived gates and alwaysAsk of `newPaths()`, with the jsonGates key `package.json` not as a gate. */
 export const NEW_GATES = [
   'src/core/**',
   'docs/adr/**',
@@ -114,14 +124,14 @@ export const NEW_ALWAYS_ASK = [...FLOOR];
 
 type RepoOptions = { gatesText: string; codeowners?: string[]; ask?: string[] };
 
-// CHANGED (templateregime, ADR 0089 point 3): CODEOWNERS equals `codeownersText(gates, eigenaar)` and no longer the
+// CHANGED (templateregime, ADR 0089 point 3): CODEOWNERS equals `codeownersText(gates, owner)` and no longer the
 // gates plus jsonGates; without `codeowners` the kit makes that text from `gatesText`. A gates.json that gives no
-// derivation (the old shape, an unreadable `paden`) keeps the old list: check-docs then skips the CODEOWNERS check.
+// derivation (the old shape, an unreadable `paths`) keeps the old list: check-docs then skips the CODEOWNERS check.
 function codeownersOf(gatesText: string): string {
   try {
-    return codeownersText(JSON.parse(gatesText), 'eigenaar');
+    return codeownersText(JSON.parse(gatesText), 'owner');
   } catch {
-    return [...NEW_GATES, 'package.json'].map((glob) => `${glob} @eigenaar`).join('\n') + '\n';
+    return [...NEW_GATES, 'package.json'].map((glob) => `${glob} @owner`).join('\n') + '\n';
   }
 }
 
@@ -132,9 +142,7 @@ export function repo({ gatesText, codeowners, ask }: RepoOptions): string {
   const files: Record<string, string> = {
     'package.json': JSON.stringify({ scripts: {} }),
     '.github/CODEOWNERS':
-      codeowners === undefined
-        ? codeownersOf(gatesText)
-        : codeowners.map((glob) => `${glob} @eigenaar`).join('\n') + '\n',
+      codeowners === undefined ? codeownersOf(gatesText) : codeowners.map((glob) => `${glob} @owner`).join('\n') + '\n',
     '.claude/settings.json': JSON.stringify({ permissions: { ask: questions.map((glob) => `Edit(${glob})`) } }),
     '.claude/gates.json': gatesText,
   };

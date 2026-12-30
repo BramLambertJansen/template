@@ -1,5 +1,5 @@
-// pnpm new:resource <naam>: a resource along the golden path, in two phases.
-//  - Without docs/specs/<naam>.md: only the spec skeleton (status voorstel). With status voorstel: refuse.
+// pnpm new:resource <name>: a resource along the golden path, in two phases.
+//  - Without docs/specs/<name>.md: only the spec skeleton (status proposed). With status proposed: refuse.
 //  - With an approved spec (with --roles): the skeleton of the build: contract, handlers that return 501, migration with
 //    the table pattern, branded ID, queries, screen, route, menu item and texts. No tests: the tester writes those.
 // It does not write existing tests (permissions.test.ts, the menu test): it prints the exact change and the main session
@@ -19,18 +19,9 @@ import ts from 'typescript';
 import { roles } from '../../src/shared/roles.ts';
 import { UI_LANGUAGES } from '../../src/core/shared/language.ts';
 import { unsafeCast } from '../../src/core/shared/unsafe-cast.ts';
+import { knownFlags } from './flags.mjs';
 
 const TEMPLATES = path.join(import.meta.dirname, 'templates');
-// Fixed copies of what this generator reads from the shared word table (rails/hooks/lib/bilingual.mjs): the generator
-// imports no factory code. test/scripts/new-resource-table.test.ts keeps both equal to the table (both only in the template).
-/** @type {readonly (readonly [dutch: string, english: string])[]} */
-export const SPEC_STATUS_PAIRS = [
-  ['voorstel', 'proposed'],
-  ['goedgekeurd', 'approved'],
-  ['vervallen', 'withdrawn'],
-];
-/** @type {readonly [dutch: string, english: string]} */
-export const ROLES_FLAG = ['--rollen', '--roles'];
 // Plural, kebab-case, English, without inflection; the table name with suffixes stays under 63 characters.
 const NAME = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/;
 const MAX_NAME = 40;
@@ -44,7 +35,7 @@ export class NewResourceError extends Error {}
  * @typedef {{ name: string, Name: string, nameCamel: string, table: string, NAME: string }} Names
  * @typedef {{ filePath: string, content: string, fresh: boolean }} File
  * @typedef {{ filePath: string, search: string, replace: string }} GateChange
- * @typedef {{ phase: 'skelet' | 'bouw', files: File[], gates: GateChange[], declaration: GateChange[], byHand: string[] }} Plan
+ * @typedef {{ phase: 'skeleton' | 'build', files: File[], gates: GateChange[], declaration: GateChange[], byHand: string[] }} Plan
  * @typedef {{ roles?: readonly string[] | undefined, now?: Date }} Options
  */
 
@@ -69,20 +60,18 @@ export function checkName(name) {
  * Phase from the spec. The status is only read locally; it does not prove that the owner set it.
  * @param {string | null} spec
  * @param {string} name
- * @returns {'skelet' | 'bouw'}
+ * @returns {'skeleton' | 'build'}
  */
 export function phase(spec, name) {
-  if (spec === null) return 'skelet';
+  if (spec === null) return 'skeleton';
   const status = /^status:\s*(\S+)/m.exec(spec)?.[1];
-  // An English status reads as its Dutch word; an unknown one keeps its raw word.
-  const word = SPEC_STATUS_PAIRS.find(([dutch, english]) => status === dutch || status === english)?.[0];
-  if (word === 'goedgekeurd') return 'bouw';
-  if (word === 'voorstel')
+  if (status === 'approved') return 'build';
+  if (status === 'proposed')
     throw new NewResourceError(
       `docs/specs/${name}.md is proposed: build only once it is approved (the architect sets the status, the merge by the owner is the decision (R-WORK-08))`,
     );
   throw new NewResourceError(
-    `docs/specs/${name}.md has status '${word ?? status ?? '(none)'}'; the generator builds only when approved`,
+    `docs/specs/${name}.md has status '${status ?? '(none)'}'; the generator builds only when approved`,
   );
 }
 
@@ -105,11 +94,11 @@ export function parseRoles(given) {
 /** @param {string} template @param {Names} n */
 function fill(template, n) {
   return readFileSync(path.join(TEMPLATES, template), 'utf8')
-    .replaceAll('__naamCamel__', n.nameCamel)
-    .replaceAll('__Naam__', n.Name)
-    .replaceAll('__NAAM__', n.NAME)
-    .replaceAll('__tabel__', n.table)
-    .replaceAll('__naam__', n.name);
+    .replaceAll('__nameCamel__', n.nameCamel)
+    .replaceAll('__Name__', n.Name)
+    .replaceAll('__NAME__', n.NAME)
+    .replaceAll('__table__', n.table)
+    .replaceAll('__name__', n.name);
 }
 
 /** @param {string} root @param {string} filePath */
@@ -168,7 +157,7 @@ function appTexts(root, n) {
   const files = readdirSync(path.join(root, APP_COPY)).filter(
     (file) => file === 'ui.ts' || UI_LANGUAGES.some((language) => file.endsWith(`.${language}.ts`)),
   );
-  return files.some((file) => group.test(read(root, `${APP_COPY}/${file}`))) ? [`teksten copy.${n.nameCamel}`] : [];
+  return files.some((file) => group.test(read(root, `${APP_COPY}/${file}`))) ? [`texts copy.${n.nameCamel}`] : [];
 }
 
 /**
@@ -178,7 +167,7 @@ function appTexts(root, n) {
  * @returns {string[]}
  */
 export function collisions(root, n) {
-  const paden = [
+  const paths = [
     `src/shared/contracts/${n.name}.ts`,
     `src/api/routes/${n.name}.ts`,
     `src/web/features/${n.name}`,
@@ -186,14 +175,14 @@ export function collisions(root, n) {
     `src/web/routes/_app/${n.name}`,
     `src/web/routes/${n.name}.tsx`,
   ].filter((filePath) => existsSync(path.join(root, filePath)));
-  const permissions = read(root, 'src/shared/permissions.ts').includes(`'${n.name}:`) ? [`permissie ${n.name}:*`] : [];
+  const permissions = read(root, 'src/shared/permissions.ts').includes(`'${n.name}:`) ? [`permission ${n.name}:*`] : [];
   const kit = kitNames(root, n);
   const text = appTexts(root, n);
   const table = new RegExp(`\\b(?:table|view)\\s+(?:public|app)\\.${n.table}\\b`, 'i');
-  const migraties = readdirSync(path.join(root, 'db/migrations'))
+  const migrations = readdirSync(path.join(root, 'db/migrations'))
     .filter((file) => table.test(read(root, `db/migrations/${file}`)))
-    .map((file) => `tabel ${n.table} in db/migrations/${file}`);
-  return [...paden, ...kit, ...permissions, ...text, ...migraties];
+    .map((file) => `table ${n.table} in db/migrations/${file}`);
+  return [...paths, ...kit, ...permissions, ...text, ...migrations];
 }
 
 /**
@@ -258,7 +247,7 @@ function extendList(file, list, extra) {
 }
 
 /**
- * The object literal of `const <naam> = { … }`, behind a type annotation, `as const` or `satisfies`.
+ * The object literal of `const <name> = { … }`, behind a type annotation, `as const` or `satisfies`.
  * @param {{ text: string, filePath: string }} file
  * @param {string} constName
  */
@@ -385,7 +374,7 @@ function copyUi(root, n) {
 
 /**
  * The privacy register: a line for the new table, equal to its row in app.retention from
- * migration.sql.tmpl, before the placeholder `<app-tabel>`. Without a register (a test copy with only the source files) nothing.
+ * migration.sql.tmpl, before the placeholder `<app-table>`. Without a register (a test copy with only the source files) nothing.
  * @param {string} root @param {Names} n
  * @returns {Record<string, { content: string, fresh: boolean }>}
  */
@@ -395,7 +384,7 @@ function privacyRegister(root, n) {
   if (text === null) return {};
   const content = insert(
     file(text, filePath),
-    { anchor: '| `<app-tabel>` |' },
+    { anchor: '| `<app-table>` |' },
     `| \`public.${n.table}\` | — | with the account | app | ${n.name} (pnpm new:resource; fill in the reason from the spec) |\n`,
   );
   return { [filePath]: { content, fresh: false } };
@@ -484,7 +473,7 @@ function appendEntry(list, entry) {
 
 /**
  * The menu test names the links per role, literally or from `copy.nav`; the new menu item is added for every role from
- * --roles, by its text when the list reads `copy.nav`. The role of an expectation is that of the last `show(…, <rol>)`
+ * --roles, by its text when the list reads `copy.nav`. The role of an expectation is that of the last `show(…, <role>)`
  * before it.
  * @param {string} root
  * @param {Names} n
@@ -588,7 +577,7 @@ function declarationContent(root, n, roles) {
 const ORACLE = 'test/security/app/oracle.ts';
 
 /**
- * The lines for APP_ORACLE: without `<naam>:read` and `<naam>:write` in the oracle the security suite is red as soon as
+ * The lines for APP_ORACLE: without `<name>:read` and `<name>:write` in the oracle the security suite is red as soon as
  * permissions.ts has them. Separate from resources.ts; empty when oracle.ts is not there.
  * @param {string} root
  * @param {Names} n
@@ -604,7 +593,7 @@ function oracleContent(root, n, roles) {
 }
 
 /**
- * Smallest replacement of whole lines that turns `old` into `nieuw` and occurs exactly once in `old` (for Edit).
+ * Smallest replacement of whole lines that turns `old` into `new` and occurs exactly once in `old` (for Edit).
  * @param {string} filePath
  * @param {string} old
  * @param {string} fresh
@@ -719,7 +708,7 @@ export async function plan(root, name, options = {}) {
   const occupied = collisions(root, n);
   if (occupied.length > 0)
     throw new NewResourceError(`already exists, nothing was written:\n  ${occupied.join('\n  ')}`);
-  if (current === 'skelet') {
+  if (current === 'skeleton') {
     if (options.roles !== undefined)
       throw new NewResourceError('--roles belongs to phase 2; first the spec skeleton and an approved spec');
     return {
@@ -802,8 +791,8 @@ export async function write(root, p) {
   if (routes.length === 0) return;
   await routeTree(root);
   // The generator catches its own errors (console.error); without the new route the tree is not updated.
-  const boom = read(root, 'src/web/routeTree.gen.ts');
-  const missing = routes.filter((id) => !boom.includes(`'/${id}'`));
+  const tree = read(root, 'src/web/routeTree.gen.ts');
+  const missing = routes.filter((id) => !tree.includes(`'/${id}'`));
   if (missing.length > 0) throw new Error(`src/web/routeTree.gen.ts misses ${missing.join(', ')}; see the error above`);
 }
 
@@ -811,7 +800,7 @@ export async function write(root, p) {
 function report(p, trial) {
   const heading = trial ? 'Plan (--dry-run, nothing was written):' : 'Written:';
   const lines = [heading, ...p.files.map(({ filePath, fresh }) => `  ${fresh ? 'new    ' : 'changed'} ${filePath}`)];
-  if (p.phase === 'skelet')
+  if (p.phase === 'skeleton')
     return [
       ...lines,
       '',
@@ -843,39 +832,17 @@ function report(p, trial) {
   ];
 }
 
-/**
- * The arguments with `--roles` in its Dutch form `--rollen`, also as `--roles=<list>`; both names is a
- * usage error. Words after a bare `--` are left as they are.
- * @param {readonly string[]} argv
- * @returns {string[]}
- */
-export function dutchArgs(argv) {
-  const [dutch, english] = ROLES_FLAG;
-  const end = argv.indexOf('--');
-  const head = end === -1 ? argv : argv.slice(0, end);
-  /** @param {string} arg */
-  const flagOf = (arg) => arg.split('=')[0] ?? arg;
-  const given = head.map(flagOf);
-  if (given.includes(dutch) && given.includes(english))
-    throw new NewResourceError(`new-resource.mjs: flag "${dutch}" and "${english}" both given`);
-  const mapped = head.map((arg) => (flagOf(arg) === english ? `${dutch}${arg.slice(english.length)}` : arg));
-  return [...mapped, ...(end === -1 ? [] : argv.slice(end))];
-}
-
-// The flag as it is typed: a key of `parseArgs`, not a name of this file.
-const ROLES_KEY = 'rollen';
-
 /** @param {readonly string[]} argv */
 async function main(argv) {
   const { values, positionals } = parseArgs({
-    args: dutchArgs(argv),
+    args: knownFlags('new-resource.mjs', argv, ['--roles', '--dry-run']),
     allowPositionals: true,
-    options: { [ROLES_KEY]: { type: 'string' }, 'dry-run': { type: 'boolean', default: false } },
+    options: { roles: { type: 'string' }, 'dry-run': { type: 'boolean', default: false } },
   });
   const [name, ...rest] = positionals;
   if (name === undefined || rest.length > 0)
     throw new NewResourceError('usage: pnpm new:resource <name> [--roles user,admin] [--dry-run]');
-  const given = values[ROLES_KEY];
+  const given = values.roles;
   const p = await plan('.', name, given === undefined ? {} : { roles: given.split(',') });
   if (!values['dry-run']) await write('.', p);
   console.log(report(p, values['dry-run']).join('\n'));

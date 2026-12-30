@@ -1,8 +1,8 @@
 // Quality trend over the last twenty merged PRs (ADR 0065 point 4, leesbudget/AC-7): `pnpm metrics --trend`.
-// Per measure the average over the newest ten against the ten before; only a real step is "let op: <maat> steeg"
+// Per measure the average over the newest ten against the ten before; only a real step is "note: <measure> rose"
 // (`realStep`, ADR 0070 point 2, meting-stuurt/AC-2). Measures:
 // CI red (the runs of the head branch from the opening of the PR to its merge, via `gh api`, conclusion failure) and
-// review rounds (local metrics data; without data "onbekend", never 0). A gh error gives "onbekend" for that PR. The PR list comes via REST
+// review rounds (local metrics data; without data "unknown", never 0). A gh error gives "unknown" for that PR. The PR list comes via REST
 // (`gh api .../pulls?state=closed`), so it also works in cloud sessions.
 // Fewer than twenty PRs: "too little data". Never measures more than twenty PRs; no exit code.
 import { execFileSync } from 'node:child_process';
@@ -12,20 +12,20 @@ import { fieldOf } from './field.mjs';
 const COUNT = 20;
 const HALF = 10;
 
-/** @typedef {number | 'onbekend'} Value */
+/** @typedef {number | 'unknown'} Value */
 /** @typedef {{ number: number, ciRed: Value, reviewRounds: Value }} Pr */
 /** @typedef {{ gh: string, timeout: number }} GhOptions */
 
 /** @type {readonly { key: 'ciRed' | 'reviewRounds', name: string }[]} */
 const SIZES = [
-  { key: 'ciRed', name: 'CI-rood' },
-  { key: 'reviewRounds', name: 'reviewrondes' },
+  { key: 'ciRed', name: 'CI red' },
+  { key: 'reviewRounds', name: 'review rounds' },
 ];
 
-/** Average of the known values; without a known value "onbekend". @param {readonly Value[]} values @returns {Value} */
+/** Average of the known values; without a known value "unknown". @param {readonly Value[]} values @returns {Value} */
 function average(values) {
   const known = values.filter((w) => typeof w === 'number');
-  return known.length === 0 ? 'onbekend' : known.reduce((a, b) => a + b, 0) / known.length;
+  return known.length === 0 ? 'unknown' : known.reduce((a, b) => a + b, 0) / known.length;
 }
 
 /** @param {Value} w */
@@ -63,7 +63,7 @@ export function trend(prs) {
   );
   const messages = SIZES.filter(({ key }) => sizes[key]?.rose === true).map(
     ({ key, name }) =>
-      `let op: ${name} rose: on average ${number(sizes[key]?.last ?? 'onbekend')} over the last ten merged PRs, ${number(sizes[key]?.previous ?? 'onbekend')} over the ten before`,
+      `note: ${name} rose: on average ${number(sizes[key]?.last ?? 'unknown')} over the last ten merged PRs, ${number(sizes[key]?.previous ?? 'unknown')} over the ten before`,
   );
   return { count: list.length, tooLittleData, sizes, messages };
 }
@@ -84,9 +84,9 @@ function gh({ gh: bin, timeout }, args) {
  * @param {GhOptions} options @param {string} branch @param {{ from: string, to: string }} period @returns {Value}
  */
 function ciRed(options, branch, period) {
-  if (branch === '' || branch.startsWith('-') || period.from === '') return 'onbekend';
+  if (branch === '' || branch.startsWith('-') || period.from === '') return 'unknown';
   const runs = gh(options, runsArgs(branch, 1, period));
-  return Array.isArray(runs) ? runs.filter((r) => fieldOf(r, 'conclusion') === 'failure').length : 'onbekend';
+  return Array.isArray(runs) ? runs.filter((r) => fieldOf(r, 'conclusion') === 'failure').length : 'unknown';
 }
 
 /**
@@ -118,7 +118,7 @@ export function prsFromGh(options, reviewRounds) {
     .filter(({ t }) => typeof t === 'string')
     .sort((a, b) => String(b.t).localeCompare(String(a.t)))
     .slice(0, COUNT);
-  if (prs.length < COUNT) return prs.map(({ number }) => ({ number, ciRed: 'onbekend', reviewRounds: 'onbekend' }));
+  if (prs.length < COUNT) return prs.map(({ number }) => ({ number, ciRed: 'unknown', reviewRounds: 'unknown' }));
   return prs.map(({ number, branch, from, t }) => ({
     number,
     ciRed: ciRed(options, branch, { from, to: String(t) }),
@@ -132,7 +132,7 @@ export function trendText(t) {
   if (t.tooLittleData) return `too little data: ${String(t.count)} merged PRs, the trend needs ${String(COUNT)}\n`;
   const lines = SIZES.map(({ key, name }) => {
     const m = t.sizes[key];
-    return `${name}: last ten ${number(m?.last ?? 'onbekend')}, ten before ${number(m?.previous ?? 'onbekend')}`;
+    return `${name}: last ten ${number(m?.last ?? 'unknown')}, ten before ${number(m?.previous ?? 'unknown')}`;
   });
   return `${[`Trend over ${String(COUNT)} merged PRs (average per PR):`, ...lines, ...t.messages].join('\n')}\n`;
 }

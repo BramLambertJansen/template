@@ -1,31 +1,30 @@
 // Bytes of the mandatory reading path per scenario (V2 measuring): `pnpm reading-path [--json] [--ref <git-ref>] [--base <git-ref>]`.
-// Without --ref from the worktree, with --ref from git (`<ref>:<pad>`). A file that is not there counts 0 and is listed
+// Without --ref from the worktree, with --ref from git (`<ref>:<path>`). A file that is not there counts 0 and is listed
 // in `missing`.
 // Of docs/framework.md only the text before the first `## ` heading counts, plus chapter 8 with 8a, 8b… (`chapterText`,
 // like `facts.mjs chapter 8`); without §8 the whole file. Per scenario the facts output that the scenario files
-// prescribe (reading-path-facts.mjs) counts too and, for `nieuwe-feature`, the path rules of an app feature (meting-stuurt/AC-4).
-// "Let op" comes only from the difference with the base (ADR 0070 point 1, meting-stuurt/AC-1): by default
+// prescribe (reading-path-facts.mjs) counts too and, for `new-feature`, the path rules of an app feature (meting-stuurt/AC-4).
+// "Note" comes only from the difference with the base (ADR 0070 point 1, meting-stuurt/AC-1): by default
 // `git merge-base origin/main <ref|HEAD>`, measured with this code on the files of the base. A scenario reports from
 // 1 KB of growth; a kind when a unit newly goes over the target value or grows above it by at least 1 KB (5 lines).
-// Target and threshold are shown without "let op". Never a violation; exit 1 only on an invalid --ref or --base
-// (English `--base`) or on `--basis` and `--base` together.
+// Target and threshold are shown without "note". Never a violation; exit 1 only on an invalid --ref or --base.
 // With $GITHUB_STEP_SUMMARY it also writes the output to the summary of the CI job (meting-stuurt/AC-3).
 // `docs/app.md` counts in every scenario with CLAUDE.md, which imports it (spec app-agentregels).
 // Tested in test/rails/metrics-key-figures-reading-path.test.ts, test/rails/reading-budget.test.ts, test/rails/metrics-steer-reading-path.test.ts,
 // test/rails/app-agent-rules-reading-path.test.ts and test/rails/reading-path-one-git-read.test.ts.
 import { Buffer } from 'node:buffer';
 import { execFileSync } from 'node:child_process';
-import { existsSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { dutchFlags } from '../../rails/hooks/lib/bilingual.mjs';
+import { knownFlags } from './flags.mjs';
 import { countLines, limitMessages, KB } from './reading-budget.mjs';
 import { toSummary } from './summary.mjs';
 
 const RULEBOOK = 'docs/framework.md';
 
 export const SCENARIOS = {
-  'nieuwe-feature': [
+  'new-feature': [
     'AGENTS.md',
     'CLAUDE.md',
     'docs/app.md',
@@ -35,13 +34,13 @@ export const SCENARIOS = {
     'docs/golden-path.md',
     'docs/dod.md',
   ],
-  'lichte-fix': ['AGENTS.md', 'CLAUDE.md', 'docs/app.md', '.claude/agents/developer.md'],
+  'light-fix': ['AGENTS.md', 'CLAUDE.md', 'docs/app.md', '.claude/agents/developer.md'],
   review: ['.claude/agents/reviewer.md', 'docs/dod.md', 'docs/framework.md'],
 };
 
 /** Path rules that Claude Code loads as soon as an agent reads in that path; for an app feature (meting-stuurt/AC-4). */
 export const PATH_RULES = {
-  'nieuwe-feature': ['.claude/rules/api.md', '.claude/rules/web.md', '.claude/rules/database.md'],
+  'new-feature': ['.claude/rules/api.md', '.claude/rules/web.md', '.claude/rules/database.md'],
 };
 
 /**
@@ -51,8 +50,8 @@ export const PATH_RULES = {
  * @type {Record<string, { threshold: number, aimTarget?: number }>}
  */
 export const TARGETS = {
-  'nieuwe-feature': { threshold: 88 * KB, aimTarget: 50 * KB },
-  'lichte-fix': { threshold: 22 * KB },
+  'new-feature': { threshold: 88 * KB, aimTarget: 50 * KB },
+  'light-fix': { threshold: 22 * KB },
   review: { threshold: 34 * KB },
 };
 
@@ -100,19 +99,19 @@ export function readPath(read, scenarios) {
   /** @type {Record<string, { bytes: number, missing: string[] }>} */
   const out = {};
   for (const [name, paths] of Object.entries(scenarios)) {
-    const telling = { bytes: 0, missing: /** @type {string[]} */ ([]) };
+    const count = { bytes: 0, missing: /** @type {string[]} */ ([]) };
     for (const filePath of paths) {
       const content = read(filePath);
-      if (content === null) telling.missing.push(filePath);
-      else telling.bytes += Buffer.byteLength(countable(filePath, content));
+      if (content === null) count.missing.push(filePath);
+      else count.bytes += Buffer.byteLength(countable(filePath, content));
     }
-    out[name] = telling;
+    out[name] = count;
   }
   return out;
 }
 
 /** @typedef {{ name: string, value: number }} Unit */
-/** @typedef {{ aimValue: number | null, unit: 'bytes' | 'regels', count: number, above: number, largest: Unit[] }} Measurement */
+/** @typedef {{ aimValue: number | null, unit: 'bytes' | 'lines', count: number, above: number, largest: Unit[] }} Measurement */
 
 /**
  * Target value, unit and which paths count per kind (ADR 0065 point 2); operations without a target value. `app` is
@@ -124,16 +123,16 @@ const KINDS = /** @type {const} */ ({
   rulebook: { aimValue: 40 * KB, unit: 'bytes', filePath: /^docs\/framework\.md$/ },
   specs: { aimValue: 10 * KB, unit: 'bytes', filePath: /^docs\/(?:template\/)?specs\/[^_/][^/]*\.md$/ },
   adrs: { aimValue: 6 * KB, unit: 'bytes', filePath: /^docs\/(?:template\/)?adr\/\d{4}-[^/]+\.md$/ },
-  rules: { aimValue: 60, unit: 'regels', filePath: /^\.claude\/rules\/.+\.md$/ },
-  app: { aimValue: 60, unit: 'regels', filePath: /^docs\/app\.md$/ },
-  skills: { aimValue: 200, unit: 'regels', filePath: /^\.claude\/skills\/[^/]+\/SKILL\.md$/ },
+  rules: { aimValue: 60, unit: 'lines', filePath: /^\.claude\/rules\/.+\.md$/ },
+  app: { aimValue: 60, unit: 'lines', filePath: /^docs\/app\.md$/ },
+  skills: { aimValue: 200, unit: 'lines', filePath: /^\.claude\/skills\/[^/]+\/SKILL\.md$/ },
   operations: { aimValue: null, unit: 'bytes', filePath: /^docs\/operations\/.+\.md$/ },
   playbook: { aimValue: 35 * KB, unit: 'bytes', filePath: /^docs\/new-app\.md$/ },
 });
 
 /**
  * The units of a kind. Chapters come from the rulebook: every `## <n>.` heading (§13 and §8a too) is a unit.
- * @param {{ unit: 'bytes' | 'regels', filePath: RegExp | null }} kind @param {readonly string[]} paths
+ * @param {{ unit: 'bytes' | 'lines', filePath: RegExp | null }} kind @param {readonly string[]} paths
  * @param {(filePath: string) => string | Buffer | null} read
  * @returns {Unit[]}
  */
@@ -189,18 +188,18 @@ function measurementsFrom(perKind) {
   );
 }
 
-/** @param {number} value @param {'bytes' | 'regels'} unit */
+/** @param {number} value @param {'bytes' | 'lines'} unit */
 function size(value, unit) {
-  return unit === 'bytes' ? `${String(Math.round(value / KB))} KB` : `${String(value)} regels`;
+  return unit === 'bytes' ? `${String(Math.round(value / KB))} KB` : `${String(value)} lines`;
 }
 
-/** Minimum growth for "let op" (ADR 0070 point 1). @param {'bytes' | 'regels'} unit */
+/** Minimum growth for "note" (ADR 0070 point 1). @param {'bytes' | 'lines'} unit */
 function step(unit) {
   return unit === 'bytes' ? KB : 5;
 }
 
 /**
- * "Let op" per unit against the base (meting-stuurt/AC-1): newly above the target value, or grown above it by at least
+ * "Note" per unit against the base (meting-stuurt/AC-1): newly above the target value, or grown above it by at least
  * 1 KB (5 lines); compared by name.
  * @param {Record<string, readonly Unit[]>} now @param {Record<string, readonly Unit[]>} base
  * @returns {string[]}
@@ -212,10 +211,10 @@ export function unitMessages(now, base) {
     return (now[kind] ?? []).flatMap(({ name, value }) => {
       if (value <= aimValue) return [];
       const old = was.get(name);
-      const heading = `let op: ${kind}: ${name} ${size(value, unit)}`;
+      const heading = `note: ${kind}: ${name} ${size(value, unit)}`;
       if (old === undefined || old <= aimValue)
-        return [`${heading}, nieuw boven de streefwaarde ${size(aimValue, unit)}`];
-      return value - old >= step(unit) ? [`${heading}, boven de streefwaarde gegroeid (was ${size(old, unit)})`] : [];
+        return [`${heading}, new above the target value ${size(aimValue, unit)}`];
+      return value - old >= step(unit) ? [`${heading}, grown above the target value (was ${size(old, unit)})`] : [];
     });
   });
 }
@@ -270,7 +269,7 @@ function comparison(now, base, threshold) {
   if (base === undefined) return '';
   if (now.total === null || base.total === null) return '; no comparison: facts unknown';
   const growth = now.total - base.total;
-  if (growth >= KB) return `; let op: ${String(growth)} bytes grown against the base (was ${String(base.total)})`;
+  if (growth >= KB) return `; note: ${String(growth)} bytes grown against the base (was ${String(base.total)})`;
   const above = now.total > threshold ? 'above the threshold, ' : '';
   return growth === 0 ? `; ${above}equal to the base` : `; ${above}was ${String(base.total)}`;
 }
@@ -279,13 +278,13 @@ function comparison(now, base, threshold) {
 function scenarioText(now, base) {
   return Object.entries(now).map(([name, t]) => {
     const target = TARGETS[name] ?? { threshold: Number.POSITIVE_INFINITY };
-    const mist = [...t.missing, ...t.pathRules.missing];
+    const absent = [...t.missing, ...t.pathRules.missing];
     const facts = t.facts.bytes === null ? `unknown (${t.facts.reason})` : String(t.facts.bytes);
     const total = t.total === null ? `${String(t.bytes)}+ bytes` : `${String(t.total)} bytes`;
     const parts = `files ${String(t.bytes)}, facts ${facts}, path rules ${String(t.pathRules.bytes)}`;
     const aim = target.aimTarget === undefined ? '' : `target ${String(target.aimTarget / KB)} KB, `;
     const limit = Number.isFinite(target.threshold) ? `; ${aim}threshold ${String(target.threshold / KB)} KB` : '';
-    const missing = mist.length === 0 ? '' : ` (missing: ${mist.join(', ')})`;
+    const missing = absent.length === 0 ? '' : ` (missing: ${absent.join(', ')})`;
     return `${name}: ${total} (${parts}${limit})${missing}${comparison(t, base?.[name], target.threshold)}`;
   });
 }
@@ -301,7 +300,7 @@ function paths(cwd, ref) {
   }
 }
 
-/** The value of `--<naam> <waarde>` or `--<naam>=<waarde>`. @param {readonly string[]} args @param {string} name */
+/** The value of `--<name> <value>` or `--<name>=<value>`. @param {readonly string[]} args @param {string} name */
 function option(args, name) {
   const i = args.findIndex((a) => a === name || a.startsWith(`${name}=`));
   if (i === -1) return undefined;
@@ -311,13 +310,13 @@ function option(args, name) {
 
 /** @param {string} ref @param {string} cwd */
 function gitReader(ref, cwd) {
-  if (ref === '' || ref.startsWith('-')) throw new Error(`ongeldige ref: ${ref}`);
+  if (ref === '' || ref.startsWith('-')) throw new Error(`invalid ref: ${ref}`);
   /** @type {import('node:child_process').ExecFileSyncOptionsWithStringEncoding} */
   const options = { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] };
   try {
     execFileSync('git', ['rev-parse', '--verify', '--end-of-options', `${ref}^{commit}`], options);
   } catch {
-    throw new Error(`onbekende ref: ${ref}`);
+    throw new Error(`unknown ref: ${ref}`);
   }
   return (/** @type {string} */ filePath) => {
     try {
@@ -325,32 +324,6 @@ function gitReader(ref, cwd) {
     } catch {
       return null;
     }
-  };
-}
-
-/**
- * New name → old name of the files that the rename list moves. The base of a comparison can be from before the rename,
- * and then a file has its old name there. Goes with the list (phase 9 of docs/english-conversion.md).
- * @returns {Map<string, string>}
- */
-function formerNames() {
-  const list = new URL('../../.kit/rename-map.json', import.meta.url);
-  if (!existsSync(list)) return new Map();
-  /** @type {{ entries: { kind: string, old: string, new: string }[] }} */
-  const { entries } = JSON.parse(readFileSync(list, 'utf8'));
-  return new Map(entries.filter(({ kind }) => kind === 'file').map((entry) => [entry.new, entry.old]));
-}
-
-/**
- * The files of a ref under their name of today. @param {readonly string[]} files @returns {{ files: string[], nameAtRef: (filePath: string) => string }}
- */
-function underNewNames(files) {
-  const there = new Set(files);
-  const moved = new Map([...formerNames()].filter(([now, old]) => there.has(old) && !there.has(now)));
-  const today = new Map([...moved].map(([now, old]) => [old, now]));
-  return {
-    files: files.map((file) => today.get(file) ?? file),
-    nameAtRef: (filePath) => moved.get(filePath) ?? filePath,
   };
 }
 
@@ -374,7 +347,6 @@ async function reading(cwd, ref, files) {
     return { read, reader: worktree };
   }
   const show = gitReader(ref, cwd);
-  const { nameAtRef } = underNewNames(files);
   const { readAtCommit, treeAtBase } = await import('./ac-coverage.mjs');
   // The documents in one git call. Any other path, and every path when that call fails, has its own `git show`.
   const documents = readAtCommit(
@@ -383,20 +355,17 @@ async function reading(cwd, ref, files) {
     files.filter((p) => p.endsWith('.md') && !p.includes('\n')),
   );
   /** @param {string} filePath */
-  const read = (filePath) => {
-    const name = nameAtRef(filePath);
-    return documents?.get(name) ?? show(name);
-  };
+  const read = (filePath) => documents?.get(filePath) ?? show(filePath);
   /** @param {string} map */
   const list = (map) =>
     files
       .filter((p) => p.startsWith(`${map}/`))
       .map((p) => p.slice(map.length + 1))
       .filter((name) => !name.includes('/'));
-  // `boom` is the tree for the AC coverage of `facts.mjs specs` (ADR 0104): test files, specs and ADRs at the ref.
+  // `tree` is the tree for the AC coverage of `facts.mjs specs` (ADR 0104): test files, specs and ADRs at the ref.
   return {
     read,
-    reader: { read: (filePath) => read(filePath)?.toString() ?? null, list, boom: () => treeAtBase(cwd, ref) },
+    reader: { read: (filePath) => read(filePath)?.toString() ?? null, list, tree: () => treeAtBase(cwd, ref) },
   };
 }
 
@@ -406,7 +375,7 @@ async function reading(cwd, ref, files) {
  * @returns {{ ref: string } | { reason: string }}
  */
 function baseOf(argv, cwd, ref) {
-  const explicit = option(argv, '--basis');
+  const explicit = option(argv, '--base');
   if (explicit !== undefined) return { ref: explicit };
   try {
     /** @type {import('node:child_process').ExecFileSyncOptionsWithStringEncoding} */
@@ -424,7 +393,7 @@ function baseOf(argv, cwd, ref) {
 async function meet(cwd, ref, code) {
   const files = paths(cwd, ref);
   const read = await reading(cwd, ref, files);
-  const units = unitsPerKind(ref === undefined ? files : underNewNames(files).files, read.read);
+  const units = unitsPerKind(files, read.read);
   return {
     read: read.read,
     scenarios: await meetScenarios(read, code),
@@ -437,8 +406,7 @@ async function meet(cwd, ref, code) {
 async function main(raw) {
   const cwd = process.cwd();
   try {
-    // `--base` reads as `--basis` (D2, english-conversion-expand/AC-19); both at once is an error (AC-35).
-    const argv = dutchFlags('reading-path.mjs', raw, ['readingPathFlags']);
+    const argv = knownFlags('reading-path.mjs', raw, ['--ref', '--base', '--json']);
     const ref = option(argv, '--ref');
     const { worktreeCode } = await import('./reading-path-facts.mjs');
     const code = worktreeCode();
@@ -449,20 +417,20 @@ async function main(raw) {
       Object.entries(now.scenarios).map(([name, t]) => [name, { ...t, ...TARGETS[name] }]),
     );
     const messages = limitMessages((filePath) => now.read(filePath)?.toString() ?? null);
-    const letOp = base === null ? [] : unitMessages(now.units, base.units);
+    const notices = base === null ? [] : unitMessages(now.units, base.units);
     if (argv.includes('--json')) {
       const baseJson = 'ref' in baseRef ? { ref: baseRef.ref, scenarios: base?.scenarios } : baseRef;
-      const json = { scenarios, base: baseJson, messages, letOp, measurements: now.measurements };
+      const json = { scenarios, base: baseJson, messages, notices, measurements: now.measurements };
       process.stdout.write(`${JSON.stringify(json, null, 2)}\n`);
       return;
     }
-    const heading = 'ref' in baseRef ? [`basis: ${baseRef.ref}`] : [baseRef.reason];
-    const lines = [...heading, ...scenarioText(now.scenarios, base?.scenarios ?? null), ...messages, ...letOp];
+    const heading = 'ref' in baseRef ? [`base: ${baseRef.ref}`] : [baseRef.reason];
+    const lines = [...heading, ...scenarioText(now.scenarios, base?.scenarios ?? null), ...messages, ...notices];
     const text = `${[...lines, '', ...measurementText(now.measurements)].join('\n')}\n`;
     process.stdout.write(text);
     toSummary('pnpm reading-path (against the base)', lines);
   } catch (error) {
-    process.stderr.write(`leespad: ${error instanceof Error ? error.message : String(error)}\n`);
+    process.stderr.write(`reading-path: ${error instanceof Error ? error.message : String(error)}\n`);
     process.exitCode = 1;
   }
 }

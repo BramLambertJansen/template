@@ -12,7 +12,7 @@ const REPO = path.join(import.meta.dirname, '../..');
 const MISE = '[tools]\nnode = "26.11.1"\npnpm = "11"\n';
 // Lesson #1087: the tail also names the route for a pin bump on the branch itself (`mise exec --`).
 const CLOUD_TAIL =
-  '→ in the cloud probably an environment cache from before a pin bump: start a new session (the startup hook repairs it), or the owner changes the field "Setup script"; if this branch itself brings the higher pin (pin bump), a new session does not help: run `mise exec -- <commando>` (the pre-push does that itself), see docs/ENVIRONMENT.md';
+  '→ in the cloud probably an environment cache from before a pin bump: start a new session (the startup hook repairs it), or the owner changes the field "Setup script"; if this branch itself brings the higher pin (pin bump), a new session does not help: run `mise exec -- <command>` (the pre-push does that itself), see docs/ENVIRONMENT.md';
 const NODE_REASON = 'Node v22.22.0, expected 26.11.1 or newer within the same major (mise.toml)';
 const MODULES_REASON = 'node_modules is missing or incomplete';
 const OLD = (...reasons: string[]) =>
@@ -96,7 +96,7 @@ describe('lesson #1087: cloud message names the route for a pin bump on the bran
   ])('lesson #1087 a too old $name in the cloud names mise exec next to the new session', ({ line }) => {
     const text = line() ?? '';
 
-    expect(text).toContain('pin bump), a new session does not help: run `mise exec -- <commando>`');
+    expect(text).toContain('pin bump), a new session does not help: run `mise exec -- <command>`');
     expect(text).toContain('start a new session');
   });
 
@@ -140,7 +140,7 @@ describe('cloud-toolchain-zelfherstel/AC-11 facts.mjs passes cloud from CLAUDE_C
     const kit = path.join(root, 'scripts/kit');
     mkdirSync(kit, { recursive: true });
     for (const name of readdirSync(path.join(REPO, 'scripts/kit')))
-      if (/^(facts|toolchain|gates|catalog|word-table)\.mjs$|^catalog-.*\.ts$/.test(name))
+      if (/^(facts|facts-text|toolchain|gates|catalog|flags)\.mjs$|^catalog-.*\.ts$/.test(name))
         copyFileSync(path.join(REPO, 'scripts/kit', name), path.join(kit, name));
     writeFileSync(path.join(root, 'mise.toml'), '[tools]\nnode = "99.0.0"\n');
     writeFileSync(path.join(root, 'package.json'), JSON.stringify({ packageManager: 'pnpm@11.28.2' }));

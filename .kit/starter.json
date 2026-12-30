@@ -43,6 +43,7 @@
     "scripts/kit/check-secdef.mjs",
     "scripts/kit/code-map.mjs",
     "scripts/kit/commit-msg.mjs",
+    "scripts/kit/flags.mjs",
     "scripts/kit/read-gates.mjs",
     "scripts/kit/memory.mjs",
     "scripts/kit/kit-card.mjs",
@@ -115,7 +116,7 @@
     "test/setup/skip-reporter.ts",
     "test/setup/tmp-root.ts",
     "test/setup/capability.ts",
-    "test/support/env-pairs.ts",
+    "test/support/env.ts",
     "vite.config.ts",
     "vitest.config.ts"
   ],
@@ -291,11 +292,6 @@
     }
   ],
   "exceptions": [
-    {
-      "file": "scripts/kit/cage.mjs",
-      "import": "rails/hooks/lib/bilingual.mjs",
-      "reason": "Lazy import in the CLI only (Dutch and English flag names); the module functions that tests use do not load it. Accepted in S4; resolved when the starter gets English-only flags."
-    },
     {
       "file": "scripts/kit/new-resource.mjs",
       "import": "scripts/kit/${n.name}.ts",

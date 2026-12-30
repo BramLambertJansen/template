@@ -405,7 +405,7 @@ async function generated(name: string): Promise<string> {
   const copy = mkdtempSync(path.join(tmpdir(), 'kit-names-resource-'));
   dirs.push(copy);
   for (const file of GENERATOR_INPUT) cpSync(path.join(ROOT, file), path.join(copy, file), { recursive: true });
-  write(copy, { [`docs/specs/${name}.md`]: `---\nstatus: goedgekeurd\nnamespace: ${name}\n---\n\n# ${name}\n` });
+  write(copy, { [`docs/specs/${name}.md`]: `---\nstatus: approved\nnamespace: ${name}\n---\n\n# ${name}\n` });
   const made = await plan(copy, name, { roles: ['user'] });
   const migration = made.files.find(({ filePath }) => filePath.startsWith('db/migrations/'));
   if (migration === undefined) throw new Error(`no migration for ${name}`);

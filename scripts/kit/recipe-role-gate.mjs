@@ -2,7 +2,7 @@
 // role gate (`decide`) and `permissions.deny`, and a `gh api` endpoint with {owner} or {repo} is in quotes.
 // Called from `docsViolations` (check-docs.mjs).
 
-import { alternation } from '../../rails/hooks/lib/bilingual.mjs';
+import { alternation } from '../../rails/hooks/lib/parsed-words.mjs';
 import { decide, loadConfig } from '../../rails/hooks/lib/role-gate.mjs';
 import { CODESPAN, FENCE, closingFence } from './markdown.mjs';
 import { CARD, cardRows } from './recipes.mjs';
@@ -27,7 +27,7 @@ const INSTRUCTIONS = [
 ];
 const PROGRAM = /^(?:git|gh|pnpm|node) /;
 const SHORTENED = /[*…]|\.\.\./;
-// A refusal word in Dutch or English from the shared word table (spec english-conversion-expand, deel J).
+// A refusal word from the shared word list.
 const REJECTION = new RegExp(`(?<![\\p{L}\\p{N}_-])${alternation('refusalWord')}(?![\\p{L}\\p{N}_-])`, 'iu');
 // A sentence ends at `;`, a sentence end, a blank line, a `|` without a `\` before it, or a line end before `|` or a list marker.
 const SENTENCE_BOUNDARY = /;|[.!?](?=\s)|\n[ \t]*\n|(?<!\\)\||\n(?=[ \t]*(?:\||[-*][ \t]|\d+\.[ \t]))/g;
@@ -56,7 +56,7 @@ function validJson(text) {
 function readLines(files, read) {
   const sources = [GATES, SETTINGS, ...(files.includes(APP) ? [APP] : [])];
   const broken = sources.find((file) => !validJson(read(file)));
-  if (broken !== undefined) return { key: 'docs:recept-rolhek:config', message: `${broken}: no valid JSON` };
+  if (broken !== undefined) return { key: 'docs:recipe-role-gate:config', message: `${broken}: no valid JSON` };
   /** @type {unknown} */
   const settings = JSON.parse(read(SETTINGS));
   try {
@@ -66,7 +66,7 @@ function readLines(files, read) {
     );
     return { config, networkForms: texts(fieldOf(fieldOf(settings, 'sandbox'), 'excludedCommands')), deny };
   } catch {
-    // A gates.json the role gate does not load: other sub-checks guard the shape (docs:paden), the role gate then fails closed.
+    // A gates.json the role gate does not load: other sub-checks guard the shape (docs:paths), the role gate then fails closed.
     return null;
   }
 }
@@ -219,7 +219,7 @@ export function recipeRoleGateViolations(files, read) {
           ? []
           : [
               {
-                key: `docs:recept-rolhek:${file}:${command}`,
+                key: `docs:recipe-role-gate:${file}:${command}`,
                 message: `${file}:${String(line)}: \`${command}\`${why}`,
               },
             ];

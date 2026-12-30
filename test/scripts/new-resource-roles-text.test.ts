@@ -1,5 +1,5 @@
-// english-conversion-names/AC-17: `new-resource.mjs` names `--roles` in its usage and its messages, never the Dutch flag,
-// and still accepts that Dutch flag. Every run here ends before a write: a missing name, a refusal or `--dry-run`.
+// english-conversion-names/AC-17: `new-resource.mjs` names `--roles` in its usage and its messages, never its former Dutch
+// name. Every run here ends before a write: a missing name, a refusal or `--dry-run`.
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 import { describe, expect, test } from 'vitest';
@@ -63,18 +63,15 @@ describe('english-conversion-names/AC-17: the texts name --roles', () => {
     noDutchFlag(out);
   });
 
-  test.each(['--roles', '--rollen'])(
-    'english-conversion-names/AC-17: %s is accepted and, in phase 1, refused under the name --roles',
-    (flag) => {
-      const separate = generator(NAME, flag, 'admin', '--dry-run');
-      const joined = generator(NAME, `${flag}=admin`, '--dry-run');
+  test('english-conversion-names/AC-17: --roles is accepted and, in phase 1, refused', () => {
+    const separate = generator(NAME, '--roles', 'admin', '--dry-run');
+    const joined = generator(NAME, '--roles=admin', '--dry-run');
 
-      expect(separate.status).toBe(1);
-      expect(separate.out).toContain('--roles belongs to phase 2');
-      noDutchFlag(separate.out);
-      expect(joined).toStrictEqual(separate);
-    },
-  );
+    expect(separate.status).toBe(1);
+    expect(separate.out).toContain('--roles belongs to phase 2');
+    noDutchFlag(separate.out);
+    expect(joined).toStrictEqual(separate);
+  });
 
   test('english-conversion-names/AC-17: an unknown flag stays refused', () => {
     const { status, out } = generator(NAME, '--role', 'admin', '--dry-run');

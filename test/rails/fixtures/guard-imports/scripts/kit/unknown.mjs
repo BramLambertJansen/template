@@ -1,4 +1,4 @@
 // A package that does not exist: without install the guard sees exactly this.
-import { x } from 'bestaat-niet-pakket';
+import { x } from 'package-that-does-not-exist';
 
-export const onbekend = x;
+export const unknown = x;

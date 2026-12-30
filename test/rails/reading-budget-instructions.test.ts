@@ -1,7 +1,6 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, test } from 'vitest';
-import { ruleId } from '../support/rule-ids.ts';
 
 // Spec leesbudget, instruction criterion leesbudget/AC-8 (ADR 0064 point 2, 4, 6 and 7; ADR 0065). Text tests test
 // structure (headings, R-ids, origin and the mirror between rules and rulebook), never whole sentences (ADR 0064
@@ -51,8 +50,7 @@ describe('leesbudget/AC-8: framework §9 and the instructions follow ADR 0064 an
   });
 
   test('leesbudget/AC-8 R-WORK-07 is in §8 and no longer names a limit of 10 KB', () => {
-    // CHANGED (english-conversion-expand/AC-30): the rulebook id is resolved through ruleId
-    const id = ruleId('R-WERK-07');
+    const id = 'R-WORK-07';
     const r = ruleLine(id);
     expect(chapter('8')).toContain(`- **${id}** `);
     expect(r).not.toMatch(/≤\s*10\s*KB/);

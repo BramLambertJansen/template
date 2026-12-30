@@ -15,15 +15,15 @@ const RAW = object(JSON.parse(TEXT));
 
 const past = (globs: readonly string[], path: string) => globs.some((glob) => globMatch(glob, path));
 
-/** Role gate level as rails/hooks/lib/role-gate.mjs applies it: no gate 0, gate 1, voorReview 2, altijdVragen 3. */
+/** Role gate level as rails/hooks/lib/role-gate.mjs applies it: no gate 0, gate 1, beforeReview 2, alwaysAsk 3. */
 function level(
-  lists: { gates: string[]; voorReview?: string[] | undefined; altijdVragen?: string[] | undefined },
+  lists: { gates: string[]; beforeReview?: string[] | undefined; alwaysAsk?: string[] | undefined },
   path: string,
 ) {
   if (!past(lists.gates, path)) return 0;
-  const voorReview = lists.voorReview ?? lists.gates;
-  if (past(lists.altijdVragen ?? voorReview, path)) return 3;
-  return past(voorReview, path) ? 2 : 1;
+  const beforeReview = lists.beforeReview ?? lists.gates;
+  if (past(lists.alwaysAsk ?? beforeReview, path)) return 3;
+  return past(beforeReview, path) ? 2 : 1;
 }
 
 // CHANGED (roadmap-removed, ADR 0134, owner decision 2026-12-28): both files are gone and so are their rows. Exactly these
@@ -32,19 +32,19 @@ const GONE = new Set(['docs/roadmap.md', 'docs/roadmap-archief.md']);
 
 function candidates(): string[] {
   const tracked = execFileSync('git', ['ls-files'], { cwd: REPO, encoding: 'utf8' }).split('\n').filter(Boolean);
-  const paden = typeof RAW['paths'] === 'object' && RAW['paths'] !== null ? Object.keys(RAW['paths']) : [];
+  const paths = typeof RAW['paths'] === 'object' && RAW['paths'] !== null ? Object.keys(RAW['paths']) : [];
   const list = (key: string) => (Array.isArray(RAW[key]) ? RAW[key].map(String) : []);
   const globs = [
     ...OLD.gates,
-    ...OLD.voorReview,
-    ...OLD.altijdVragen,
-    ...OLD.toegestaan,
+    ...OLD.beforeReview,
+    ...OLD.alwaysAsk,
+    ...OLD.allowed,
     ...OLD.agentKritiek,
-    ...OLD.kritiek,
+    ...OLD.critical,
     ...list('gates'),
-    ...list('voorReview'),
-    ...list('altijdVragen'),
-    ...paden,
+    ...list('beforeReview'),
+    ...list('alwaysAsk'),
+    ...paths,
   ];
   return [...new Set([...tracked, ...globs.map(examplePath).filter((path) => !GONE.has(path))])];
 }

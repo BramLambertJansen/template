@@ -1,4 +1,4 @@
-// The Markdown text units of `check:language` (spec english-conversion-tools, deel B): one `prose` unit per paragraph
+// The Markdown text units of `check:language`: one `prose` unit per paragraph
 // outside fenced code and HTML comments. Kept apart from scripts/kit/check-language.mjs, which loads the TypeScript
 // compiler for code units, so a reader of Markdown alone (check-docs rule 19, and through it facts.mjs) runs without it.
 import { FENCE, closingFence } from './markdown.mjs';

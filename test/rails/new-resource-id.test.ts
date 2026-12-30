@@ -24,7 +24,7 @@ const NEEDED = [
   'src/web/routes.test.tsx',
 ];
 
-const approved = '---\nstatus: goedgekeurd\nnamespace: kit-probe-notities\n---\n\n# kit-probe-notities\n';
+const approved = '---\nstatus: approved\nnamespace: kit-probe-notities\n---\n\n# kit-probe-notities\n';
 const worktree = path.join(import.meta.dirname, `.tmp-id-${String(process.pid)}`);
 const temporary: string[] = [];
 

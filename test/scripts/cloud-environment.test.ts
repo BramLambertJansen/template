@@ -7,7 +7,7 @@ import { expectAbsent } from '../support/absence.ts';
 
 // Spec cloud-zelfinstallatie, AC-6: scripts/cloud-environment.sh is the text for the field "Setup script" of a cloud
 // environment. It runs in the directory above the clone(s) (F1) and looks there for scripts/cloud-setup.sh. The
-// scripts found are stubs here that log their name and exit with SETUP_EXIT_<naam>.
+// scripts found are stubs here that log their name and exit with SETUP_EXIT_<name>.
 const SCRIPT = path.join(import.meta.dirname, '../../scripts/cloud-environment.sh');
 const dirs: string[] = [];
 
@@ -36,12 +36,12 @@ afterEach(() => {
 });
 
 describe('scripts/cloud-environment.sh (spec cloud-zelfinstallatie)', () => {
-  test('cloud-zelfinstallatie/AC-6: runs every <naam>/scripts/cloud-setup.sh, sorted with LC_ALL=C, preceded by → <pad>', () => {
+  test('cloud-zelfinstallatie/AC-6: runs every <name>/scripts/cloud-setup.sh, sorted with LC_ALL=C, preceded by → <path>', () => {
     const root = map();
     // LC_ALL=C: uppercase letters before lowercase letters.
     setupScript(path.join(root, 'b'), 'b');
     setupScript(path.join(root, 'A'), 'A');
-    // Does not count: in node_modules and deeper than <naam>/scripts/.
+    // Does not count: in node_modules and deeper than <name>/scripts/.
     setupScript(path.join(root, 'node_modules'), 'nm');
     setupScript(path.join(root, 'b', 'node_modules', 'x'), 'nmdiep');
     setupScript(path.join(root, 'b', 'sub'), 'diep');

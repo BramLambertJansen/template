@@ -4,7 +4,7 @@
 // Tested in test/scripts/metrics-files.test.ts.
 import { readdirSync } from 'node:fs';
 
-const NO_SESSION_FILE = 'onbekend.jsonl';
+const NO_SESSION_FILE = 'unknown.jsonl';
 
 /** The names of all metrics files in code-unit order; null without the directory. @param {string | null} dir */
 function allFiles(dir) {

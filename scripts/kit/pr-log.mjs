@@ -1,6 +1,6 @@
 // Spec ci-log (ADR 0102): per red CI job of a PR its cause (ci-cause.mjs), else the lines around each `##[error]`,
 // with the error markers of failing tests in front (spec ci-bewijs). Only reads; writes nothing to
-// GitHub or the disk. Runs outside the sandbox under the anchor check of the role gate (only exactly `pnpm pr:log <nummer>`).
+// GitHub or the disk. Runs outside the sandbox under the anchor check of the role gate (only exactly `pnpm pr:log <number>`).
 // Imports only from `node:`, `scripts/` and `rails/`: those are covered by the anchor check (MERGE_FILES).
 import { execFileSync } from 'node:child_process';
 import { readAuthority, gitText } from '../../rails/hooks/lib/authority-context.mjs';
@@ -26,7 +26,7 @@ const MAX_MARKINGS = 20;
 /** The PR number, or an error with the usage line. @param {readonly string[]} args */
 export function parseLogArgs(args) {
   const [number] = args;
-  if (args.length !== 1 || !/^[1-9]\d*$/.test(number ?? '')) throw new Error('Usage: pnpm pr:log <nummer>');
+  if (args.length !== 1 || !/^[1-9]\d*$/.test(number ?? '')) throw new Error('Usage: pnpm pr:log <number>');
   return Number(number);
 }
 
@@ -165,7 +165,7 @@ function jobsOf(api, endpoint) {
 
 /**
  * The real `Api` on an `exec` (default `gh` via execFileSync): every error or unreadable JSON becomes
- * `GitHub is niet leesbaar: <endpoint>`.
+ * `GitHub is not readable: <endpoint>`.
  * @param {(endpoint: string) => string} exec @returns {Api}
  */
 export function makeApi(exec) {

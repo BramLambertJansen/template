@@ -34,7 +34,7 @@ const SEE_LOG = 'read the cause in the job log (main session: pnpm pr:log <nr>)'
 /** @typedef {Record<string, string>} Files */
 
 /** The PR number, or an error with the usage line. @param {readonly string[]} args @param {string} [usage] */
-export function parseSnapshotArgs(args, usage = 'pnpm db:generate --from-pr <nummer>') {
+export function parseSnapshotArgs(args, usage = 'pnpm db:generate --from-pr <number>') {
   const [number] = args;
   if (args.length !== 1 || !/^[1-9]\d*$/.test(number ?? '')) throw new Error(`Usage: ${usage}`);
   return Number(number);
@@ -44,7 +44,7 @@ export function parseSnapshotArgs(args, usage = 'pnpm db:generate --from-pr <num
 const sha256 = (text) => createHash('sha256').update(text).digest('hex');
 
 /**
- * The possible contents of a block. With numbered base64 lines (`snapshot-from-ci b64 <pad> <n> <base64>`) only those lines
+ * The possible contents of a block. With numbered base64 lines (`snapshot-from-ci b64 <path> <n> <base64>`) only those lines
  * count, in order of number: foreign lines that the Actions log interleaves (stderr, `##[…]`) cannot corrupt it. Without them
  * (a log from before this format) the plain lines, with and without the final newline.
  * @param {readonly string[]} inside @param {string} filePath @returns {string[]}

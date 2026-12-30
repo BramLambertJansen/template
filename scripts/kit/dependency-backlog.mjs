@@ -105,7 +105,7 @@ function issueFindings(issues) {
     .filter((issue) => issue.author === RENOVATE)
     .flatMap((issue) => {
       if (issue.title.startsWith('Action Required'))
-        return [`Renovate meldt een fout: ${issue.title} (#${String(issue.number)})`];
+        return [`Renovate reports an error: ${issue.title} (#${String(issue.number)})`];
       if (issue.title !== 'Dependency Dashboard') return [];
       return dashboardHeadings(issue.body).map(
         ({ heading, lines }) =>
@@ -126,7 +126,7 @@ function prFindings(pr, runs, now) {
     ...(old > days
       ? [`#${String(pr.number)} ${pr.title}: ${String(old)} days open, limit ${String(days)} (${kind})`]
       : []),
-    ...(red === undefined ? [] : [`#${String(pr.number)} ${pr.title}: CI rood (${red})`]),
+    ...(red === undefined ? [] : [`#${String(pr.number)} ${pr.title}: CI red (${red})`]),
   ];
 }
 

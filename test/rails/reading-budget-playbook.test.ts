@@ -81,15 +81,13 @@ describe(
       expect(r.status, r.stderr).toBe(0);
       const lines = r.stdout.split('\n');
       expect(lines).toContain('playbook: 1, target value 35 KB');
-      expect(lines.filter((line) => line.startsWith('let op: playbook'))).toStrictEqual([]);
+      expect(lines.filter((line) => line.startsWith('note: playbook'))).toStrictEqual([]);
     });
 
     test('nieuwe-app-script/AC-15: newly above 35 KB gives a notice and exit code 0, never red', () => {
       const r = readPath(repo({ 'docs/new-app.md': bytes(30 * KB) }, { 'docs/new-app.md': bytes(40 * KB) }));
       expect(r.status, r.stderr).toBe(0);
-      expect(r.stdout.split('\n')).toContain(
-        'let op: playbook: docs/new-app.md 40 KB, nieuw boven de streefwaarde 35 KB',
-      );
+      expect(r.stdout.split('\n')).toContain('note: playbook: docs/new-app.md 40 KB, new above the target value 35 KB');
     });
 
     test('nieuwe-app-script/AC-15: only docs/new-app.md counts as playbook, no other file', () => {

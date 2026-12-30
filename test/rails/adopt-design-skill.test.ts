@@ -38,7 +38,7 @@ function skillMessages(text: string): string[] {
   const messages: string[] = [];
   if (meta['name'] !== 'adopt-design') messages.push('name is not adopt-design');
   if (description.length < 40) messages.push('description shorter than 40 characters');
-  // GEWIJZIGD (english-conversion-rulebook/AC-16): the skill is English, so the term is "image".
+  // CHANGED (english-conversion-rulebook/AC-16): the skill is English, so the term is "image".
   for (const term of ['HTML', 'URL', 'image'])
     if (!description.includes(term)) messages.push(`description does not name ${term}`);
   if (lines(text) > 200) messages.push('more than 200 lines');
@@ -48,7 +48,7 @@ function skillMessages(text: string): string[] {
 const VALID_FIXTURE = [
   '---',
   'name: adopt-design',
-  // GEWIJZIGD (english-conversion-rulebook/AC-16): English fixture description.
+  // CHANGED (english-conversion-rulebook/AC-16): English fixture description.
   'description: Translate a design reference (HTML, URL, image or nothing) into theme tokens and a mapping.',
   '---',
   '',
@@ -56,7 +56,7 @@ const VALID_FIXTURE = [
 ].join('\n');
 
 describe('ontwerp-overnemen/AC-1: frontmatter and length of the skill', () => {
-  // GEWIJZIGD (english-conversion-rulebook/AC-16): the AC id joins the name; the check reads "image" now.
+  // CHANGED (english-conversion-rulebook/AC-16): the AC id joins the name; the check reads "image" now.
   test('ontwerp-overnemen/AC-1 english-conversion-rulebook/AC-16: the skill exists and meets the check function', () => {
     expect(existsSync(SKILL)).toBe(true);
     expect(skillMessages(skill)).toStrictEqual([]);
@@ -83,7 +83,7 @@ describe('ontwerp-overnemen/AC-1: frontmatter and length of the skill', () => {
     expect(skillMessages(twoOne)).toContain('more than 200 lines');
   });
 
-  // GEWIJZIGD (english-conversion-rulebook/AC-16): "image" replaces "afbeelding" in the samples.
+  // CHANGED (english-conversion-rulebook/AC-16): "image" replaces "afbeelding" in the samples.
   test('ontwerp-overnemen/AC-1 english-conversion-rulebook/AC-16: a too short description or one without image fails', () => {
     const short = VALID_FIXTURE.replace(/^description: .*$/m, 'description: HTML, URL, image');
     const withoutImage = VALID_FIXTURE.replace('image', 'picture');
@@ -97,7 +97,7 @@ describe('ontwerp-overnemen/AC-5: mapping template and paths', () => {
   test('ontwerp-overnemen/AC-5: the template has the six headings in order', () => {
     const headings = [...template.matchAll(/^## .+$/gm)].map((match) => match[0].trim());
 
-    // CHANGED (ontwerp-overnemen/AC-5): the template headings are English (spec english-conversion-strings, part Z); was the
+    // CHANGED (ontwerp-overnemen/AC-5): the template headings are English (ADR 0116); was the
     // six Dutch headings of the base eb57d97 in the same order ('## Tokens' unchanged).
     expect(headings).toStrictEqual([
       '## Source',
