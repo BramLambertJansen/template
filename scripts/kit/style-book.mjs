@@ -7,6 +7,7 @@ const HEADING = '## Own components';
 const COLUMNS = ['Component', 'Why it exists', 'Why nothing existing was enough'];
 const TABLE = `| ${COLUMNS.join(' | ')} |`;
 const WRONG_FORM = `${STYLE_BOOK}: needs one heading "${HEADING}" with one table: ${TABLE}`;
+const OPEN_COMMENT = `${STYLE_BOOK}: a comment (<!--) never closes; close it with -->`;
 const MISSING = `${STYLE_BOOK} is missing, and src/web/ui has own components: make it with the heading "${HEADING}" and the table ${TABLE}`;
 
 /** @typedef {{ name: string, file: string }} Own */
@@ -21,11 +22,13 @@ function cellsOf(line) {
   return cells;
 }
 
-/** The lines with a bar under the heading; undefined without exactly one heading, or with a comment that never closes. @param {string} text @returns {Row[] | undefined} */
-function tableOf(text) {
-  // A comment keeps its line breaks, so that the line numbers stay right.
-  const shown = text.replace(/<!--[\s\S]*?-->/g, (comment) => comment.replace(/[^\n]/g, ''));
-  if (shown.includes('<!--')) return undefined;
+/** The text without its comments. A comment keeps its line breaks, so that the line numbers stay right. @param {string} text */
+function withoutComments(text) {
+  return text.replace(/<!--[\s\S]*?-->/g, (comment) => comment.replace(/[^\n]/g, ''));
+}
+
+/** The lines with a bar under the heading; undefined without exactly one heading. @param {string} shown @returns {Row[] | undefined} */
+function tableOf(shown) {
   const lines = shown.split(/\r?\n/);
   const [start, second] = lines.flatMap((line, index) => (line.trimEnd() === HEADING ? [index] : []));
   if (start === undefined || second !== undefined) return undefined;
@@ -36,9 +39,9 @@ function tableOf(text) {
     .flatMap((line, index) => (line.includes('|') ? [{ line: start + index + 2, cells: cellsOf(line) }] : []));
 }
 
-/** The rows below the heading row and the line of dashes; undefined when the form is wrong. @param {string} text */
-function rowsOf(text) {
-  const [head, dashes, ...rows] = tableOf(text) ?? [];
+/** The rows below the heading row and the line of dashes; undefined when the form is wrong. @param {string} shown */
+function rowsOf(shown) {
+  const [head, dashes, ...rows] = tableOf(shown) ?? [];
   const isHead = head?.cells.join('|') === COLUMNS.join('|');
   const isDashes = dashes?.cells.length === COLUMNS.length && dashes.cells.every((cell) => /^:?-+:?$/.test(cell));
   return isHead && isDashes ? rows : undefined;
@@ -85,7 +88,9 @@ function rowErrors(rows, own, keysOf) {
  */
 export function styleBookErrors(own, text, keysOf) {
   if (text === null) return own.length === 0 ? [] : [MISSING];
-  const rows = rowsOf(text)?.map(namedOf);
+  const shown = withoutComments(text);
+  if (shown.includes('<!--')) return [OPEN_COMMENT];
+  const rows = rowsOf(shown)?.map(namedOf);
   if (rows === undefined) return [WRONG_FORM];
   // A row with the wrong cells counts as a row: its component gets one message.
   const named = new Set(rows.map(({ name }) => name));

@@ -227,10 +227,14 @@ export function purposeReport(source, keysOf) {
           `${name}: the @purpose line needs one line of at most ${String(MAX_PURPOSE_CHARS)} characters with three words that are not in the name (${component.source})`,
         ];
   });
-  const own = entries
-    .filter(({ group }) => group === 'own')
-    .map(({ component, names }) => ({ name: upToDot(names[0] ?? component.name), file: component.source }));
-  return { errors, own };
+  // `export * as Charts` gives the components of a file one name: one entry.
+  const own = new Map(
+    entries
+      .filter(({ group }) => group === 'own')
+      .map(({ component, names }) => ({ name: upToDot(names[0] ?? component.name), file: component.source }))
+      .map((entry) => [entry.name, entry]),
+  );
+  return { errors, own: [...own.values()] };
 }
 
 // ---------------------------------------------------------------------------------------------------------------------

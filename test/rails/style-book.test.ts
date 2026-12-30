@@ -26,6 +26,7 @@ const noCells = (line: number) =>
   `docs/design/style-book.md:${String(line)}: a row has three cells, the first with the name of the component`;
 const WRONG_FORM =
   'docs/design/style-book.md: needs one heading "## Own components" with one table: | Component | Why it exists | Why nothing existing was enough |';
+const OPEN_COMMENT = 'docs/design/style-book.md: a comment (<!--) never closes; close it with -->';
 const NO_BOOK =
   'docs/design/style-book.md is missing, and src/web/ui has own components: make it with the heading "## Own components" and the table | Component | Why it exists | Why nothing existing was enough |';
 
@@ -165,13 +166,20 @@ const WRONG_FORMS = [
   ],
   ['without the line of dashes', section('## Own components', HEADER, ...rows)],
   ['with other text in the line of dashes', section('## Own components', HEADER, '|---|-x-|---|', ...rows)],
-  ['with a comment that never closes', `${section('## Own components', HEADER, DASHES, ...rows)}<!-- later\n`],
 ] as const;
 
 describe('the form of the style book', () => {
   test.each(WRONG_FORMS)('style-book/AC-6: %s the only message is the one on the form', (_what, text) => {
     expect(judge([BAR, STEPPER], text)).toStrictEqual([WRONG_FORM]);
     expect(judge([], text)).toStrictEqual([WRONG_FORM]);
+  });
+
+  test.each([
+    ['below the table', `${book(...rows)}<!-- later\n`],
+    ['above the heading', `<!-- later\n${book(...rows)}`],
+  ])('style-book/AC-6: a comment %s that never closes is the only message', (_what, text) => {
+    expect(judge([BAR, STEPPER], text)).toStrictEqual([OPEN_COMMENT]);
+    expect(judge([], text)).toStrictEqual([OPEN_COMMENT]);
   });
 
   test('style-book/AC-6: a right form without rows and without own components gives no message', () => {
@@ -397,6 +405,16 @@ describe('check:catalog and the style book', () => {
   test('style-book/AC-22: a row under the declared name is refused', () => {
     const app = partsPanel(AS_OWN, ['OwnPanel.Root', 'OwnPanel.Row']);
     refused(check({ ...app, rows: [row('OwnPanel'), row('Panel')] }), unknownRow(8, 'Panel'));
+  });
+
+  test('style-book/AC-26: a file with two components exported under one name asks one row, in one message', () => {
+    const app = {
+      ui: { 'charts.tsx': `${component('BarChart')}${component('LineChart')}` },
+      own: "export * as Charts from './charts.tsx';\n",
+      shownOwn: ['Charts.BarChart', 'Charts.LineChart'],
+    };
+    refused(check({ ...app, rows: [] }), missingRow('Charts', 'src/web/ui/charts.tsx'));
+    accepted(check({ ...app, rows: [row('Charts')] }));
   });
 
   const brand = {

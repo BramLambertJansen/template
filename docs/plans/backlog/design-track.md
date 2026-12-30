@@ -207,7 +207,7 @@ By the owner on 30 December 2026:
 - **Table on the phone:** sort through a select, tick through a "Select" button.
 - **Style ladder:** its part on own components and style goes into the style book ([style-book](../../template/specs/style-book.md)), the rest lapses.
 - **Who lands the style book:** the owner, every PR that changes it, so every new own component.
-- **Good examples:** point to real screens and say what is good about them; no pictures.
+- **Good examples:** point to real screens and say what is good about them; no pictures. Only the owner calls a screen a good example.
 - **Two components that do the same:** the agent finishes its own work and reports it; merging is separate work after the owner's yes.
 - **Paging:** lists have "Load more"; tables and data galleries (the same data as blocks) have page numbers. The photo gallery keeps "Load more", as in the design.
 

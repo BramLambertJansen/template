@@ -101,7 +101,7 @@ style book or `null`, and the result a list of messages. It is pure, so its test
 - **Its name** is the first import name that the search shows, up to the first dot, as `purposeReport()` does with the declared name (`scripts/kit/component-search.mjs:221`). So `Table.Row` has the row of `Table`, and `export const Panel = { Root, Row }`, where `Panel` itself is no component, has one row `Panel`. Exported as `OwnPanel`, the row is `OwnPanel`. The `@purpose` messages keep the declared name.
 - **A variant of a framework component** needs a row too. An app cannot change that component, and `check:catalog` refuses an own export with its name, so a derived variant is always a new export with a name of its own: an own component. Only a variant inside an own component that has its row already needs none.
 - `TokenSwatch` and `TypeSample` stand in `src/web/ui` but are exported by `kit.ts` (`src/web/ui/kit.ts:53`). They are of the framework, need no row, and cannot make an app red.
-- **The table:** in the part under `## Own components`, up to the next heading of level 1 or 2, every line with a `|` in it belongs to it: the heading row, the line with dashes, then the rows. The outer bars and spaces before them are optional, as in Markdown. What the owner sees counts: a row inside a code block does, one inside an HTML comment does not, and a comment that never closes is a fault of the form, since it hides what follows. `\|` is a bar inside a cell. A row with the wrong number of cells gets only the message on the cells; when its first cell names an own component, that one is not reported as without a row. Backticks around the name are optional.
+- **The table:** in the part under `## Own components`, up to the next heading of level 1 or 2, every line with a `|` in it belongs to it: the heading row, the line with dashes, then the rows. The outer bars and spaces before them are optional, as in Markdown. What the owner sees counts: a row inside a code block does, one inside an HTML comment does not, and a comment that never closes has a message of its own, since it hides what follows. `\|` is a bar inside a cell. A row with the wrong number of cells gets only the message on the cells; when its first cell names an own component, that one is not reported as without a row. Backticks around the name are optional.
 - **An empty reason** is a cell with fewer than three different words that are not in the name, the rule of the `@purpose` line. So blank, `-`, `n/a`, `TODO` and `The StockBar component` are refused. Whether three words say something is for the reviewer.
 - **No style book:** green as long as there is no own component, otherwise refused.
 
@@ -113,11 +113,12 @@ docs/design/style-book.md:<line>: <Name> is no own component of src/web/ui; remo
 docs/design/style-book.md:<line>: a second row for <Name>; keep one
 docs/design/style-book.md:<line>: "<column>" of <Name> needs at least three words that are not in the name
 docs/design/style-book.md:<line>: a row has three cells, the first with the name of the component
+docs/design/style-book.md: a comment (<!--) never closes; close it with -->
 docs/design/style-book.md: needs one heading "## Own components" with one table: | Component | Why it exists | Why nothing existing was enough |
 docs/design/style-book.md is missing, and src/web/ui has own components: make it with the heading "## Own components" and the table | Component | Why it exists | Why nothing existing was enough |
 ```
 
-After one of the last two no row is judged, so one fault gives one message.
+After one of the last three no row is judged, so one fault gives one message.
 
 **The `@purpose` line of an own component** becomes a refusal too, as [component-search](component-search.md) says ("Piece 2 brings the refusal"): the same two messages as for a framework component. The note and its limit of ten go.
 
@@ -213,7 +214,7 @@ AC-1 to AC-8, AC-24 and AC-25 call `styleBookErrors()`. AC-11 to AC-16 and AC-20
 - **style-book/AC-3** — Given two rows for one component, also when only one has backticks, then the message on the second row names its line. Test: `test/rails/style-book.test.ts`
 - **style-book/AC-4** — Given a reason with fewer than three different words that are not in the name (blank, spaces, `-`, `—`, `n/a`, `TODO`, `...`, `The StockBar component`, `too too too`, only an HTML comment), in the second and in the third cell, then the message names the column, the component and the line; both cells wrong give two messages. Three such words pass. Test: `test/rails/style-book.test.ts`
 - **style-book/AC-5** — Given a row with two or four cells, or without a name, then the message on the cells is given with its line; `\|` inside a cell splits nothing; when that row is the only one of its component, the message on the cells is the only one. Test: `test/rails/style-book.test.ts`
-- **style-book/AC-6** — Given a style book without the heading, with the heading twice, without a table, with other column names or another order, without a right line of dashes, or with a comment that never closes, then the only message is the one on the form, also when there is no own component. Test: `test/rails/style-book.test.ts`
+- **style-book/AC-6** — Given a style book without the heading, with the heading twice, without a table, with other column names or another order, or without a right line of dashes, then the only message is the one on the form; with a comment that never closes, the one on the comment. Both also when there is no own component. Test: `test/rails/style-book.test.ts`
 - **style-book/AC-7** — Given no style book, then there is no message without own components, and only the one on the missing file with them. Test: `test/rails/style-book.test.ts`
 - **style-book/AC-8** — Given a row inside an HTML comment, or a table with the same columns under another heading, then it does not count and the component is named as without a row; given Windows line endings and a table that `prettier` aligned, then the rows are read and the line numbers are right. Test: `test/rails/style-book.test.ts`
 - **style-book/AC-9** — Given a small app with an own component without a row, when `check:catalog` runs, then it ends with exit 1 and the first message; with the row it ends with exit 0. Test: `test/rails/style-book.test.ts`
@@ -233,6 +234,7 @@ AC-1 to AC-8, AC-24 and AC-25 call `styleBookErrors()`. AC-11 to AC-16 and AC-20
 - **style-book/AC-23** — Given an own component `BrandButton` that renders the `Button` of `kit.ts` with other values, then `check:catalog` asks a row for `BrandButton` and none for `Button`. Test: `test/rails/style-book.test.ts`
 - **style-book/AC-24** — Given a row inside a code block under the heading, then it counts as a row. Test: `test/rails/style-book.test.ts`
 - **style-book/AC-25** — Given a row with spaces before it, without its first bar or without its last bar, then it is read and judged like any other. Test: `test/rails/style-book.test.ts`
+- **style-book/AC-26** — Given `export * as Charts` of a file with two components, then without a row there is one message, on `Charts`, and one row `Charts` is enough. Test: `test/rails/style-book.test.ts`
 
 ## Edge cases
 
@@ -242,7 +244,7 @@ AC-1 to AC-8, AC-24 and AC-25 call `styleBookErrors()`. AC-11 to AC-16 and AC-20
 | An own component is renamed or removed | the old row is refused until it goes along in the same PR (AC-2) | exit 1 |
 | An update brings a framework component with the name of an own one | `check:catalog` already asks for another name; the row takes the new name | exit 1 |
 | An app deletes its style book | the owner lands that; with own components the check is red, and an update does not bring it back | exit 1 |
-| `export * as Charts from './charts.tsx'` in `index.ts` | screens import one name, so one row `Charts`; the reviewer sees a component that is added to that file | exit 0 |
+| `export * as Charts from './charts.tsx'` in `index.ts` | screens import one name, so one row `Charts` (AC-26); the reviewer sees a component that is added to that file | exit 0 |
 | `index.ts` passes on a component that is declared outside `src/web/ui` | not found, as in the search and the catalogue today: their index reads the two UI folders. A component belongs in `src/web/ui` (R-UI-02) | exit 0 |
 | A component still lives in one screen | no row; it gets one when it moves to `src/web/ui` | exit 0 |
 | A good example whose screen is gone | no check; the agent that finds it reports it. A refusal would send every renamed screen to the owner | n/a |
@@ -262,7 +264,7 @@ AC-1 to AC-8, AC-24 and AC-25 call `styleBookErrors()`. AC-11 to AC-16 and AC-20
   - `test/scripts/fixtures/language/labelled-sample.json` keeps the word: it is a frozen sample of an old text.
 - **[component-search](component-search.md):** AC-14 becomes: "Given an own component with any fault of AC-13, then `check:catalog` ends with exit 1 and the same message as for a framework component; twelve of them are all named." The paragraph "Own component", the third message with the text below it, "For the next pieces" and the undo line follow.
 - **[component-search](component-search.md), "One source":** the list of taken rules gains R-UI-09.
-- **[design-track](../../plans/backlog/design-track.md):** the introduction and "Style ladder" point to this spec in place of stijlladder; "What was decided" gains the owner's three decisions below.
+- **[design-track](../../plans/backlog/design-track.md):** the introduction and "Style ladder" point to this spec in place of stijlladder; "What was decided" gains the owner's four decisions below.
 - **[app-landing-floor](app-landing-floor.md):** its quoted list of owner paths gains the style book.
 - **`starter/docs/landing-boundary.md`:** "Owner lands" gains, after the security lists, `` the style book (`docs/design/style-book.md`) ``; the list of the fixed floor gains the path.
 - **`.kit/starter.json`:** `files` gains both documents and `scripts/kit/style-book.mjs`; `seed` gains `docs/design/style-book.md`.
@@ -284,7 +286,7 @@ New colors, the choice of a direction (piece 12), the skill `design` (piece 4), 
 ## Test plan
 
 - Order: the developer stubs `scripts/kit/style-book.mjs`; the tester writes the tests; then the build.
-- All new tests stay in the template: an app does not change the module, and AC-12 proves it in an assembled starter. AC-1 to AC-8, AC-24 and AC-25 are pure and take milliseconds. AC-9, AC-10, AC-19 and AC-21 to AC-23 start the command on a small tree, about 1 second per run (measured on `test/rails/catalog-purpose.test.ts`). `test/scripts/style-book-starter.test.ts` assembles once and starts the check once, about 5 seconds here; AC-13, AC-14 and AC-20 plan in memory. The PR gives the measured times.
+- All new tests stay in the template: an app does not change the module, and AC-12 proves it in an assembled starter. AC-1 to AC-8, AC-24 and AC-25 are pure and take milliseconds. AC-9, AC-10, AC-19, AC-21 to AC-23 and AC-26 start the command on a small tree, about 1 second per run (measured on `test/rails/catalog-purpose.test.ts`). `test/scripts/style-book-starter.test.ts` assembles once and starts the check once, about 5 seconds here; AC-13, AC-14 and AC-20 plan in memory. The PR gives the measured times.
 - In the PR: the bytes of the starter's `AGENTS.md`, `CLAUDE*.md` and repo file, unchanged, and those of its screen rules, which stay under the 4608 of component-search/AC-18.
 - In the PR, by hand: `git grep -i -e stijlladder -e 'style ladder'` finds only the frozen sample and the sentences that say it is gone.
 
