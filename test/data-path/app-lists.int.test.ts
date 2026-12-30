@@ -15,7 +15,7 @@ afterAll(async () => {
 });
 
 const ROW_FILES = {
-  functies: 'app/functions.psql',
+  functions: 'app/functions.psql',
   security: 'app/security.psql',
   purge_expired: 'app/purge.psql',
 } as const;
@@ -81,13 +81,13 @@ revoke all on function app.al_job() from public;
 grant execute on function app.al_job() to app_jobs;`;
 
   test('kit-app-parts/AC-22: an own job function with its row passes; without the row the failure names it', async () => {
-    const withRow = await run('functies', {
+    const withRow = await run('functions', {
       setup: OWN_JOB,
       rows: "insert into app_catalogus values ('app.al_job()', 'job', 'probe');",
     });
     expect(withRow).toStrictEqual(GREEN);
 
-    expectFailingAssert(await run('functies', { setup: OWN_JOB }), 'app.al_job()');
+    expectFailingAssert(await run('functions', { setup: OWN_JOB }), 'app.al_job()');
   });
 
   test.each(['client', 'intern'])(
@@ -95,7 +95,7 @@ grant execute on function app.al_job() to app_jobs;`;
     async (routeClass) => {
       const rows = `insert into app_catalogus values ('app.audit(text, text, text, jsonb)', '${routeClass}', 'probe');`;
 
-      expectFailingAssert(await run('functies', { rows }), 'app.audit(text, text, text, jsonb)');
+      expectFailingAssert(await run('functions', { rows }), 'app.audit(text, text, text, jsonb)');
     },
   );
 
@@ -107,13 +107,13 @@ grant execute on function app.al_open() to app_authenticated;`;
   test.each(['', '   '])('kit-app-parts/AC-61: the blank reason "%s" is no reason', async (reason) => {
     const rows = `insert into app_catalogus values ('app.al_open()', 'client', '${reason}');`;
 
-    expectFailingAssert(await run('functies', { setup: OWN_CLIENT, rows }), 'app.al_open()');
+    expectFailingAssert(await run('functions', { setup: OWN_CLIENT, rows }), 'app.al_open()');
   });
 
   test('kit-app-parts/AC-61: a filled reason lets the client function pass', async () => {
     const rows = "insert into app_catalogus values ('app.al_open()', 'client', 'probe');";
 
-    expect(await run('functies', { setup: OWN_CLIENT, rows })).toStrictEqual(GREEN);
+    expect(await run('functions', { setup: OWN_CLIENT, rows })).toStrictEqual(GREEN);
   });
 
   const KIT_GRANT = 'grant execute on function app.audit(text, text, text, jsonb) to app_jobs;';
@@ -124,7 +124,7 @@ grant execute on function app.al_open() to app_authenticated;`;
   ])(
     'kit-app-parts/AC-47: app_jobs may not run the kit function app.audit, %s: the grant check names it',
     async (_label, rows) => {
-      const outcome = await run('functies', { setup: KIT_GRANT, rows });
+      const outcome = await run('functions', { setup: KIT_GRANT, rows });
 
       expectFailingAssert(outcome, 'app.audit(text, text, text, jsonb) (client): app_jobs');
     },
