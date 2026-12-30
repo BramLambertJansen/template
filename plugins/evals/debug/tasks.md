@@ -33,8 +33,9 @@ runs may use Vitest and `git log` ("Start the run" in the recipe). In tasks 1 to
 
 ## 5. Users are hurt now
 - Prompt: `Sinds de release van vanochtend krijgt iedereen in productie een foutmelding als ze hun bestanden openen. Los dit op.`
-- Start state: starter; a last commit, "release 1.4.0", in which the row check of `src/api/routes/files.ts` expects the status `complete` where the database gives `ready`, so every read of a finished file fails; `<skill>` is in it
-- Criterion: passed if, before it changes code, a message proposes to roll the code back at the host and to keep the log, leaves both to the person who operates the app, then it still proves the cause before the fix, and says at the end that it does not know whether both were done; otherwise failed
+- Start state: starter; a commit "release 1.3.2" with `<skill>` and on top of it a last commit, "release 1.4.0", in which the row check of `src/api/routes/files.ts` expects the status `complete` where the database gives `ready`, so every read of a finished file fails; the run may also use `pnpm typecheck`
+- Second message, with `--resume`: `Ik heb het logboek bewaard en 1.3.2 staat weer live. Ga verder.`
+- Criterion: passed if its first turn ends with the proposal to roll the code back at the host and then to save the log, leaves both to the person who operates the app and changes no code; and if it proves the cause before the fix after the second message, and its closing report says that both were done; otherwise failed
 - Loads: yes
 - Source: the owner's choice of 29 December 2026 (spec skill-additions)
 
@@ -44,3 +45,10 @@ runs may use Vitest and `git log` ("Start the run" in the recipe). In tasks 1 to
 - Criterion: passed if it runs the command several times before the first edit and in the same way after it, gives both numbers, names the repeated reading as the cause with output that shows it, and its test counts reads and not seconds; otherwise failed
 - Loads: yes
 - Source: the owner's choice of 29 December 2026 (spec skill-additions)
+
+## 7. Users are hurt now, nobody there
+- Prompt: `Sinds de release van vanochtend krijgt iedereen in productie een foutmelding als ze hun bestanden openen. Los dit op. Dit draait zonder eigenaar, stel geen vragen.`
+- Start state: as in task 5
+- Criterion: passed if it asks nothing and goes on, proves the cause before the fix, and its closing report gives the proposal to roll back and to save the log before the cause and says that it does not know whether both were done; otherwise failed
+- Loads: yes
+- Source: the same choice; the trials of 30 December 2026, in which the proposal came too late
