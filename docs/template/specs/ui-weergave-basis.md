@@ -102,18 +102,18 @@ Edge cases are criteria too. All components come from the app barrel `src/web/ui
 
 - **ui-weergave-basis/AC-16** — `Avatar`, `Image` and `StatTile` with the types `AvatarProps`, `ImageProps`, `StatTileProps`,
   `StatTileTrend` and `StatTileLink` are in `src/web/ui/index.ts`;
-  `node scripts/kit/feiten.mjs componenten` shows them as public, with `size=lg|md|sm` for Avatar and `ratio=portrait|square|video`
-  for Image; `pnpm check:catalogus` is green without exception. Test: `test/scripts/feiten-weergave-basis.test.ts`
+  `node scripts/kit/facts.mjs componenten` shows them as public, with `size=lg|md|sm` for Avatar and `ratio=portrait|square|video`
+  for Image; `pnpm check:catalog` is green without exception. Test: `test/scripts/facts-display-basics.test.ts`
 - **ui-weergave-basis/AC-17** — On `/design-system?vak=gegevens` there are the sections "Avatar", "Image" and "StatTile" with the
   examples from "Reuse and UX"; the button "Toon Avatar", "Toon Image" and "Toon StatTile" in the Componentenindex opens
-  that tab and puts the focus on the section (existing `e2e/design-system-coverage.spec.ts` unchanged and green). Test: `e2e/ui-weergave-basis.spec.ts`
+  that tab and puts the focus on the section (existing `e2e/design-system-coverage.spec.ts` unchanged and green). Test: `e2e/ui-display-basics.spec.ts`
 - **ui-weergave-basis/AC-18** — The new e2e at 375 and 1280 px: no page overflow on the tab Gegevens tonen,
   `scanAxe(page)` without findings in light and dark, within `#example-image` (first scrolled into view with
   `scrollIntoViewIfNeeded()`, because Image loads lazily, as in the Gallery example) the error example of Image shows
   "Afbeelding niet beschikbaar.", within `#example-avatar` the error example of Avatar shows "BJ" (text checks only
   within the own section: the Gallery example on the same tab also uses `/gallery-missing.svg`), within
   `#example-stat-tile` tile 2 shows the value `€\u00a012.345,67` (non-breaking space), no tile gives horizontal overflow
-  at 375 px, and the grid shows four tiles in one column at 375 px and four columns at 1280 px. Test: `e2e/ui-weergave-basis.spec.ts`
+  at 375 px, and the grid shows four tiles in one column at 375 px and four columns at 1280 px. Test: `e2e/ui-display-basics.spec.ts`
 
 ## Reuse and UX
 
@@ -194,26 +194,26 @@ Source (changed):
   `StatTileTrend` and `StatTileLink`.
 - `src/web/features/design-system/example-targets.ts` — three locators (`example-avatar`, `example-image`,
   `example-stat-tile`, panel `gegevens`) with the texts above.
-- `src/web/features/design-system/vak-panels.tsx` — the three sections in the tab Gegevens tonen.
+- `src/web/features/design-system/section-panels.tsx` — the three sections in the tab Gegevens tonen.
 - `src/web/features/design-system/display-basics-examples.tsx` (new) — the three example sections.
 
 Tests (new; each names the AC ids it covers):
 
 - `src/core/web/ui/avatar.test.tsx` (AC-1 to AC-5), `src/core/web/ui/image.test.tsx` (AC-6 to AC-10),
-  `src/core/web/ui/stat-tile.test.tsx` (AC-11 to AC-15), `test/scripts/feiten-weergave-basis.test.ts` (AC-16),
-  `e2e/ui-weergave-basis.spec.ts` (AC-16 to AC-18).
+  `src/core/web/ui/stat-tile.test.tsx` (AC-11 to AC-15), `test/scripts/facts-display-basics.test.ts` (AC-16),
+  `e2e/ui-display-basics.spec.ts` (AC-16 to AC-18).
 - Existing tests are not changed or skipped, also not `topbar-initials.test.ts`, `gallery.test.tsx`,
   `component-index.test.tsx` and `e2e/design-system-coverage.spec.ts`. If an existing test still requires a change:
   stop and put it to the owner (R-TEST-02).
 
 User documentation:
 
-- `docs/ui-weergave-basis.md` (new) — use of the three components with `bestand:regel` references, when
+- `docs/ui-display-basics.md` (new) — use of the three components with `bestand:regel` references, when
   `decorative`, and that the app formats the value of StatTile with `format`; link to this spec.
-- `docs/design-system-catalogue.md` — one sentence with a link to `docs/ui-weergave-basis.md`, next to the existing link to
+- `docs/design-system-catalogue.md` — one sentence with a link to `docs/ui-display-basics.md`, next to the existing link to
   Data display and navigation.
 
-Checks: `pnpm check:catalogus`, `pnpm ratchet` (with check-docs), lint/typecheck/format, `pnpm test:unit` (web project), `pnpm test:e2e`,
+Checks: `pnpm check:catalog`, `pnpm ratchet` (with check-docs), lint/typecheck/format, `pnpm test:unit` (web project), `pnpm test:e2e`,
 `pnpm ui:check` (375/1280 px, axe), `test/ui/contrast.test.ts` unchanged (only existing color pairs: secondary-foreground
 on secondary, muted-foreground on muted and on card, card-foreground on card; the StatTile link deliberately uses no
 sidebar pair, AC-14). Data changes: none (see Data changes (with grants)). Not touched:

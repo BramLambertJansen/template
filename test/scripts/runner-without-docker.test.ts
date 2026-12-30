@@ -5,7 +5,7 @@ import path from 'node:path';
 import { afterEach, expect, test } from 'vitest';
 
 // Ticket 42: when docker could not be reached, `pnpm test:db` blamed the registry. The real runner.sh runs in a fixture
-// repo, like runner-gen-diensten.test.ts, with stubs for docker and timeout (like runner.test.ts, so no test waits).
+// repo, like runner-gen-services.test.ts, with stubs for docker and timeout (like runner.test.ts, so no test waits).
 const SCRIPT = readFileSync(path.join(import.meta.dirname, '../../scripts/runner.sh'), 'utf8');
 const PULL_ERROR = 'Cannot connect to the Docker daemon at unix:///var/run/docker.sock.\n';
 const DOCKER_MESSAGE =
@@ -63,7 +63,7 @@ function runWithFailingPull({ pull, info }: { pull: number; info: number | 'hang
     write(dir, `stubs/${name}`, stub);
     chmodSync(path.join(dir, 'stubs', name), 0o755);
   }
-  const result = spawnSync('bash', ['scripts/runner.sh', 'db', '--sta-wijzigingen-toe'], {
+  const result = spawnSync('bash', ['scripts/runner.sh', 'db', '--allow-changes'], {
     cwd: dir,
     encoding: 'utf8',
     timeout: 30_000,

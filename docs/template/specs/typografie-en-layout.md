@@ -73,7 +73,7 @@ Feature places:
 - `src/core/web/ui/empty-state.test.tsx` — shape of a unit test for a kit component.
 - `src/web/features/design-system/ui-basics-examples.tsx` — examples per component and variant on `/design-system`.
 - `src/web/features/design-system/example-targets.ts` — location and explanation per kit part in the catalog.
-- `src/core/web/account/accounts/accounts-page.tsx` — golden path (`docs/gouden-pad.md`, screen); is itself adjusted here.
+- `src/core/web/account/accounts/accounts-page.tsx` — golden path (`docs/golden-path.md`, screen); is itself adjusted here.
 
 ## Acceptance criteria
 
@@ -104,19 +104,19 @@ Unit and component tests next to the code (`*.test.tsx`), with the AC id in the 
   Test: `src/core/web/ui/section-heading.test.tsx`
 - **typografie-en-layout/AC-8** — Given the session table with a current session, then the row shows the device name and
   "Dit apparaat" as separate text, and the JSX of `sessions-section.tsx` no longer holds a `font-*`, `text-*` or `ml-*`
-  class; the existing tests on "Dit apparaat" (`account-deel2.test.tsx`, `e2e/eigen-account-deel2.spec.ts`)
-  stay green unchanged. Test: `src/core/web/account/own-account/sessions-typografie.test.tsx`
+  class; the existing tests on "Dit apparaat" (`account-part2.test.tsx`, `e2e/own-account-part2.spec.ts`)
+  stay green unchanged. Test: `src/core/web/account/own-account/sessions-typography.test.tsx`
 - **typografie-en-layout/AC-9** — Given the account list with results, then the status line still has
   `aria-live="polite"` and the text "Bezig met laden…" or "N accounts getoond." (with " Er zijn er meer." when there is a next
   page), and `accounts-page.tsx` no longer contains `text-sm` or `text-muted-foreground`.
   Test: `src/web/accounts-status-line.test.tsx`
 - **typografie-en-layout/AC-10** — `Text`, `Heading`, `Stack` and `Inline` are in `src/web/ui/index.ts`, each has a
-  reachable example on `/design-system` with every finite string variant, and `pnpm check:catalogus` is green. `Heading`
+  reachable example on `/design-system` with every finite string variant, and `pnpm check:catalog` is green. `Heading`
   shows all three levels (numeric variant; not enforced by the catalog, but by the component index test or an
-  example test). Test: `src/web/features/design-system/typografie-examples.test.tsx`
+  example test). Test: `src/web/features/design-system/typography-examples.test.tsx`
 - **typografie-en-layout/AC-11** — `pnpm ui:check` (axe on `/design-system`, light and dark) is green with the new
   examples. `test/ui/contrast.test.ts` already covers `--muted-foreground` on `--background` and on `--card`; no
-  new contrast row is added, because `Text` introduces no new color pair. Test: `e2e/typografie-en-layout.spec.ts`
+  new contrast row is added, because `Text` introduces no new color pair. Test: `e2e/typography-and-layout.spec.ts`
 
 ## Reuse and UX
 
@@ -145,7 +145,7 @@ Unit and component tests next to the code (`*.test.tsx`), with the AC id in the 
 
 ## Also affects
 
-- `pnpm check:catalogus` (ADR 0048), `pnpm ui:check`, `pnpm typecheck`, `pnpm lint`, unit/component tests and
+- `pnpm check:catalog` (ADR 0048), `pnpm ui:check`, `pnpm typecheck`, `pnpm lint`, unit/component tests and
   `pnpm check:docs-drift` (docs in the same PR).
 - Not affected: `check:migrations`, `check:secdef`, `test:db`/policies, `test/security/resources.ts`, permission tests —
   no table, route or permission.

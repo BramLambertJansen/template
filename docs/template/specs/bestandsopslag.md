@@ -67,7 +67,7 @@ every app reuses instead of inventing it again.
   update, delete` only to `app_definer`, with policy `file_deletions_definer_all` `to app_definer`.
 - **Trigger** `files_enqueue_deletion` (after delete, per row) on `public.files` calls `app.enqueue_file_deletion()`: `security definer`,
   owner `app_definer`, `set search_path = ''`, adds `old.storage_key` to `app.file_deletions` (`on conflict do nothing`). Also applies
-  to rows that disappear through the cascade of an account deletion. Row in `db/tests/functies.sql`.
+  to rows that disappear through the cascade of an account deletion. Row in `db/tests/functions.sql`.
 - **`app.retention`**: `public.files` with time column `upload_expires_at`, period `0`, cleaner `app`, reason "onvoltooide upload; een
   `ready`-rij (tijdkolom null) blijft zolang het account bestaat". `app.file_deletions` with time column `queued_at`, period null, cleaner
   `app`, reason "taak `files.delete-blobs` verwijdert de rij na een geslaagde delete".
@@ -76,7 +76,7 @@ every app reuses instead of inventing it again.
 `execute` only to `app_jobs`: `app.claim_file_deletions(p_limit integer, p_min_age_seconds integer)` returns keys whose
 `claimed_until` is empty or has passed and whose `queued_at` lies at least `p_min_age_seconds` in the past, sets `claimed_until` and increments `attempts`
 (`for update skip locked`; `p_limit` capped by a fixed upper bound in the function, `p_min_age_seconds` between 0 and
-`MAX_FILE_URL_TTL_SECONDS`), and `app.finish_file_deletion(p_key text)` deletes the row. Rows in `db/tests/functies.sql`.
+`MAX_FILE_URL_TTL_SECONDS`), and `app.finish_file_deletion(p_key text)` deletes the row. Rows in `db/tests/functions.sql`.
 The job passes `FILE_LIMITS.uploadUrlTtlSeconds + FILE_DELETION_MARGIN_SECONDS` as `p_min_age_seconds`: an upload URL that was still valid
 when the row disappeared (a `pending` row deleted or expired) has then expired before the job deletes the object, so that a late
 upload leaves no object without a row (owner decision 2026-11-29, after the review of part B). The margin (`src/shared/limits.ts`, 300 s)
@@ -224,18 +224,18 @@ another adapter, a re-export under another name.
 ## Integration
 
 n/a — the template calls no external service: the local adapter writes to disk. An app builds a production adapter itself, with
-the provider in an app ADR (`docs/operations/opslag-adapter.md`).
+the provider in an app ADR (`docs/operations/storage-adapter.md`).
 
 ## Copy the shape of
 
-Per line an existing path from `docs/gouden-pad.md` (account management) and what you take over; `check-docs` checks the path.
+Per line an existing path from `docs/golden-path.md` (account management) and what you take over; `check-docs` checks the path.
 
 - `src/core/api/account/accounts.ts` — `defineRoute`, `tx`, cursor list; `src/core/api/account/actions.ts` — `NOT_FOUND` for a row that RLS hides.
 - `src/core/shared/account/contracts.ts` — zod contract with `.strict()`, cursor and inclusion in `src/shared/contracts/index.ts`.
 - `src/api/services.ts` — connect `ctx.services.files`; the error translation already sits in `createFileService`.
 - `db/migrations/20261009194039_user_roles.sql` — RLS enabled and forced, grants and policies in the same migration.
 - `db/migrations/20261012200000_account_blocking.sql` — function of `app_definer` with `set search_path = ''`.
-- `db/tests/user_roles.sql` — pgTAP per policy by name; `db/tests/functies.sql` for the new functions.
+- `db/tests/user_roles.sql` — pgTAP per policy by name; `db/tests/functions.sql` for the new functions.
 - `test/api/accounts.int.test.ts` — integration with `beginTestDb` and `asUser`, per forbidden role and admin without MFA.
 - `src/core/web/account/accounts/queries.ts` — key factory, mutations that invalidate the list.
 - `src/core/web/account/accounts/accounts-page.tsx` — list page with `AsyncView`, empty state and row actions.
@@ -245,7 +245,7 @@ Per line an existing path from `docs/gouden-pad.md` (account management) and wha
 
 ## Reuse and UX
 
-- **Existing components** (from `node scripts/kit/feiten.mjs componenten`): `PageHeader`, `AsyncView`, `DataTable` (columns name,
+- **Existing components** (from `node scripts/kit/facts.mjs componenten`): `PageHeader`, `AsyncView`, `DataTable` (columns name,
   size, uploaded on), `EmptyState`, `Dialog` with `Form`, `FormField`, `FormErrorSummary`, `Button` (`primary` for uploading, `ghost`
   for downloading, `destructive` in the confirmation, `busy` during an action), `ConfirmDialog` for deleting, `Notice` (`tone=error`)
   for an error in the list, toasts through `useToast().success/error`.
@@ -257,7 +257,7 @@ Per line an existing path from `docs/gouden-pad.md` (account management) and wha
   `B`, `KB`, `MB`, `GB`, Dutch number notation with at most one decimal and without `,0` (`format.bytes(10_485_760)` = "10 MB",
   `format.bytes(1_572_864)` = "1,5 MB", `format.bytes(900)` = "900 B").
 - **Type names**: `fileTypeLabels` in `src/web/copy/ui.ts`, typed as a complete mapping of `FILE_LIMITS.allowedTypes` to a name
-  (TypeScript demands a name per type); default `{ 'application/pdf': 'PDF' }`. `{typen}` in the help text is those names in the order of
+  (TypeScript demands a name per type); default `{ 'application/pdf': 'PDF' }`. `{types}` in the help text is those names in the order of
   `allowedTypes`, separated by ", ".
 - **Form**: the form schema lives in the feature, not in the contract (a `File` is not JSON). The field delivers one `File`;
   the contract gets `filename = file.name`, `contentType = file.type`, `sizeBytes = file.size`. An empty `file.type` or a type outside
@@ -406,7 +406,7 @@ Per line an existing path from `docs/gouden-pad.md` (account management) and wha
 - **Database**: `check:migrations` (two migrations: part B and part C), `check:secdef` (`app.enqueue_file_deletion`,
   `app.claim_file_deletions`, `app.finish_file_deletion`), `pnpm test:db` with pgTAP on every policy (`files_select_own`, `files_insert_own`,
   `files_update_own`, `files_delete_own`, `files_definer_select`, `files_definer_delete_expired`, `file_deletions_definer_all`),
-  `db/tests/functies.sql` (all three functions), the invariant on `app.retention` and the table pattern (`db/tests/invarianten.sql`).
+  `db/tests/functions.sql` (all three functions), the invariant on `app.retention` and the table pattern (`db/tests/invariants.sql`).
 - **Security suite** (tester): `test/security/app/resources.ts` with `APP_ROUTES` `POST /files` → `create`, `GET /files` → `list`,
   `GET /files/:id/download` → `read`, `POST /files/:id/complete` → `update`, `DELETE /files/:id` → `delete` (scope `owner`); samples in `APP_SAMPLES` with
   `status = 'ready'` (otherwise list and download hide them), `createSecond` with two `ready` files per user. The suite runs with
@@ -433,7 +433,7 @@ Per line an existing path from `docs/gouden-pad.md` (account management) and wha
   screen to every app, which are inert without an adapter (`STORAGE_UNAVAILABLE`, no env, no job); (2) the provider ADR and
   dependency approval belong to the app, not to the template; (3) "cleaning up orphaned files" covers objects with a row (queue
   and retention catalog), not a reconciliation of objects without a row (see "Out of scope").
-- **Other docs** in the build PRs: `docs/gouden-pad.md` (section "Files", OV-12), a runbook for an app adapter (CORS, conditional
+- **Other docs** in the build PRs: `docs/golden-path.md` (section "Files", OV-12), a runbook for an app adapter (CORS, conditional
   writes, lifecycle, region), `CHANGELOG.md` with "Bij een update".
 
 ## Out of scope
@@ -485,7 +485,7 @@ OV-17, OV-18 and the dev route outside CSRF and `bodyLimit`; after the second OV
   they give `STORAGE_UNAVAILABLE` (AC-21); an app without files removes the feature.
 - **OV-10 ✅ decided** — An admin does not see or delete files of others; only account deletion cleans them up (AC-28).
 - **OV-11 ✅ decided** — File picker as a variant of `Input` (`type="file"`); no new component, no drag and drop.
-- **OV-12 ✅ decided** — Now a section "Files" in `docs/gouden-pad.md` that points to `/bestanden` as an example, plus how an app links a
+- **OV-12 ✅ decided** — Now a section "Files" in `docs/golden-path.md` that points to `/bestanden` as an example, plus how an app links a
   file to its own resource (column `file_id` with a foreign key and owner check); a generator option only when a second app
   needs that pattern (framework §1, P1), under ST-06.
 - **OV-13 ✅ decided** — Rate-limit category `schrijven` for `POST /api/files`, `complete` and `DELETE`; `lezen` for the list and `download`.

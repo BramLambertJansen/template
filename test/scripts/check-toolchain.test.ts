@@ -241,8 +241,8 @@ describe('toolchain-bewaking: backlog', () => {
     const out = await check({ source: { typescript }, args: ['--json'] });
     expect(out.code).toBe(1);
     expect(JSON.parse(out.text)).toStrictEqual({
-      achterstand: [{ tool: 'TypeScript', gepind: '6.0.3', toegestaan: '6.0.5', sinds: '2026-10-08', dagen: 48 }],
-      volgendeMajor: [],
+      backlog: [{ tool: 'TypeScript', pinned: '6.0.3', permitted: '6.0.5', since: '2026-10-08', days: 48 }],
+      nextMajor: [],
     });
   });
 
@@ -332,7 +332,7 @@ describe('toolchain-bewaking: next major', () => {
     expect(out.text).toBe('Toolchain ok: Node 26.11.1, pnpm 12.21.0, TypeScript 6.0.3.');
     const json = await check({ args: ['--json'] });
     expect(json.code).toBe(0);
-    expect(JSON.parse(json.text)).toStrictEqual({ achterstand: [], volgendeMajor: [] });
+    expect(JSON.parse(json.text)).toStrictEqual({ backlog: [], nextMajor: [] });
   });
 
   test('toolchain-bewaking/AC-7: backlog and next major together: backlog first, exit code 1, all messages counted', async () => {
@@ -340,8 +340,8 @@ describe('toolchain-bewaking: next major', () => {
     const out = await check({ source: { node: NODE_AC1, pnpm }, args: ['--json'] });
     expect(out.code).toBe(1);
     expect(JSON.parse(out.text)).toStrictEqual({
-      achterstand: [{ tool: 'Node', gepind: '26.11.1', toegestaan: '26.13.1', sinds: '2026-10-21', dagen: 35 }],
-      volgendeMajor: [{ tool: 'pnpm', major: 13, reden: 'latest is 13.0.0' }],
+      backlog: [{ tool: 'Node', pinned: '26.11.1', permitted: '26.13.1', since: '2026-10-21', days: 35 }],
+      nextMajor: [{ tool: 'pnpm', major: 13, reason: 'latest is 13.0.0' }],
     });
     const text = await check({ source: { node: NODE_AC1, pnpm } });
     expect(text.lines.at(-1)).toBe(
@@ -425,7 +425,7 @@ describe('toolchain-bewaking: errors', () => {
   });
 
   test.each(ERRORS)(
-    'toolchain-bewaking/AC-8: %s with --issue writes nothing, with --json gives {fout}',
+    'toolchain-bewaking/AC-8: %s with --issue writes nothing, with --json gives {error}',
     async (_name, setup, line) => {
       const issue = await check({
         ...setup,
@@ -438,7 +438,7 @@ describe('toolchain-bewaking: errors', () => {
       expect(issue.log.filter((a) => a.url.startsWith('https://api.github.com/'))).toStrictEqual([]);
       const json = await check({ ...setup, args: ['--json'] });
       expect(json.code).toBe(2);
-      expect(JSON.parse(json.text)).toStrictEqual({ fout: issue.text });
+      expect(JSON.parse(json.text)).toStrictEqual({ error: issue.text });
     },
   );
 
@@ -671,7 +671,7 @@ describe('toolchain-bewaking: empty sources', () => {
   });
 
   test.each(EMPTY_SOURCES)(
-    'toolchain-bewaking/AC-8: %s with --issue writes nothing, with --json gives {fout}',
+    'toolchain-bewaking/AC-8: %s with --issue writes nothing, with --json gives {error}',
     async (_name, setup, line) => {
       const issue = await check({
         ...setup,
@@ -684,10 +684,10 @@ describe('toolchain-bewaking: empty sources', () => {
       expect(issue.log.filter((a) => a.url.startsWith('https://api.github.com/'))).toStrictEqual([]);
       const json = await check({ ...setup, args: ['--json'] });
       expect(json.code).toBe(2);
-      expect(JSON.parse(json.text)).toStrictEqual({ fout: line });
+      expect(JSON.parse(json.text)).toStrictEqual({ error: line });
       const jsonIssue = await check({ ...setup, args: ['--json', '--issue'], env: ENV });
       expect(jsonIssue.code).toBe(2);
-      expect(JSON.parse(jsonIssue.text)).toStrictEqual({ fout: line });
+      expect(JSON.parse(jsonIssue.text)).toStrictEqual({ error: line });
       expect(jsonIssue.log.filter((a) => a.url.startsWith('https://api.github.com/'))).toStrictEqual([]);
     },
   );
@@ -717,10 +717,10 @@ describe('toolchain-bewaking: boundaries', () => {
       args: ['--json'],
     });
     expect(JSON.parse(seven.text)).toMatchObject({
-      achterstand: [{ toegestaan: '26.13.2', sinds: '2026-10-08', dagen: 48 }],
+      backlog: [{ permitted: '26.13.2', since: '2026-10-08', days: 48 }],
     });
     const six = await check({ pins: PIN, source: sources, now: Date.parse('2026-11-24T23:59:00Z'), args: ['--json'] });
-    expect(JSON.parse(six.text)).toMatchObject({ achterstand: [{ toegestaan: '26.13.1', dagen: 47 }] });
+    expect(JSON.parse(six.text)).toMatchObject({ backlog: [{ permitted: '26.13.1', days: 47 }] });
   });
 
   test.each([

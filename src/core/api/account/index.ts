@@ -28,7 +28,7 @@ import type { AccountServices } from './services.ts';
 
 // The API side of the account module (ADR 0124): the /me routes, GET /accounts and the actions on accounts, as routes
 // the app puts next to its own. Import only the type of the services: a value import would load Better Auth and pg for a list of
-// routes (feiten.mjs routes).
+// routes (facts.mjs routes).
 export function createAccountApi(config: {
   readonly permissions: PermissionCheck<KitPermission>;
   readonly contracts: AccountContracts;

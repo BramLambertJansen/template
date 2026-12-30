@@ -1,5 +1,5 @@
 import { appExamples } from '../app-examples/examples.tsx';
-import type { SectionId } from './vakken.ts';
+import type { SectionId } from './sections.ts';
 
 // One place per existing kit part, with the tab where it is; the source index keeps determining the inventory.
 export interface ExampleTarget {

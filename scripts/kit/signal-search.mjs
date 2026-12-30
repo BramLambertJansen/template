@@ -3,8 +3,8 @@
 // with the line `- signal: <name>; <place>; <evidence>`. Titles and bodies are text from outside and are never printed.
 // Runs outside the sandbox and outside the anchor check: it only reads, with both repository names from origin/main.
 import { call, git, Refusal, repository, run } from './github-rest.mjs';
-import { lessons } from './issue-leerpunt.mjs';
-import { fieldOf } from './veld.mjs';
+import { lessons } from './issue-lesson.mjs';
+import { fieldOf } from './field.mjs';
 
 const SCRIPT = 'signal-search';
 // 2 to 80 characters and single spaces; no leading `-` or space and no trailing space.
@@ -61,7 +61,7 @@ export function signals(argv) {
   const { repo: template } = lessons(root, SCRIPT);
   const current = repository(root, SCRIPT);
   const pulls = search(`repo:${current} is:pr is:merged in:body "signal: ${name}"`, name);
-  const open = search(`repo:${template} is:issue is:open label:leerpunt in:body "signal: ${name}"`, name);
+  const open = search(`repo:${template} is:issue is:open label:lesson,leerpunt in:body "signal: ${name}"`, name);
   process.stdout.write(
     hitLines('PR', `https://github.com/${current}/pull`, pulls) +
       hitLines('lesson', `https://github.com/${template}/issues`, open),

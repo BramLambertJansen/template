@@ -43,7 +43,7 @@ What the two scripts run is pinned already, word for word: `starter-hollow-scrip
 
 - `check-kit/AC-34` (`test/scripts/starter-assemble.test.ts`): the job names of the workflows on a PR are exactly the required checks. It is red when only one of the two files changes.
 - `check-kit-shared/AC-40` (`test/scripts/check-kit-real.test.ts`): `build` is in its list already. The reason moves from the line `pnpm build` in the workflow to the required check (`tiedScripts` in `scripts/kit/kit-merged.mjs`), so apps lose no freedom.
-- `test/rails/vereiste-checks.test.ts` and `test/rails/ci-in-delen.test.ts` read the template's own `ci.yml`, which does not change.
+- `test/rails/required-checks.test.ts` and `test/rails/ci-in-parts.test.ts` read the template's own `ci.yml`, which does not change.
 
 ## Reuse and UX
 
@@ -64,7 +64,7 @@ What the two scripts run is pinned already, word for word: `starter-hollow-scrip
 - The update adds `build`; when and how it becomes required stands in the text of the update PR. Where `check:kit` was taken out because it does not start, only `build` is added by hand, because that command writes the whole ruleset file.
 - A PR from before the update then waits for `build` until `main` is merged into it.
 
-**No other text changes.** `starter/docs/landing-boundary.md` stays true: it names no list of checks, "Setup" step 2 asks for equal names, and "Updating the kit" step 8 sends the owner to the steps of the update PR. `starter/docs/gouden-pad.md` lists the evidence a builder runs, "or the CI result"; `build` comes with that.
+**No other text changes.** `starter/docs/landing-boundary.md` stays true: it names no list of checks, "Setup" step 2 asks for equal names, and "Updating the kit" step 8 sends the owner to the steps of the update PR. `starter/docs/golden-path.md` lists the evidence a builder runs, "or the CI result"; `build` comes with that.
 
 ## Data changes (with grants)
 

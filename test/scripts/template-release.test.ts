@@ -10,7 +10,7 @@
 //     belongs to the same item (the test normalizes whitespace and checks only the text). Throws with the messages of
 //     `latestRelease` in test/scripts/template-version.test.ts: "de eerste kop is niet …", "geen releasekop …",
 //     "releasekop zonder de vorm …".
-//   CLI: `node scripts/kit/template-release.mjs <x.y.z> [--datum JJJJ-MM-DD]`, with the current directory as the root
+//   CLI: `node scripts/kit/template-release.mjs <x.y.z> [--date JJJJ-MM-DD]`, with the current directory as the root
 //     of the template (as check-docs-drift.mjs uses `root = '.'`). Exit 0 on success; otherwise exit 1, a line
 //     `✗ template:release: <reden>` on stdout or stderr, and not a single file changed. Runs its CLI only when the
 //     script itself is called.
@@ -236,7 +236,7 @@ describe('template-release/AC-2: pnpm template:release merges the fragments', ()
   test('template-release/AC-2: three fragments become one release section under [Unreleased], without empty subheadings', () => {
     const root = template();
 
-    const out = run(RELEASE_SCRIPT, ['0.3.0', '--datum', '2026-12-01'], { cwd: root });
+    const out = run(RELEASE_SCRIPT, ['0.3.0', '--date', '2026-12-01'], { cwd: root });
 
     expect(out.status, out.out).toBe(0);
     expect(newSection(ORIGINAL, read(root, CHANGELOG))).toStrictEqual([
@@ -254,7 +254,7 @@ describe('template-release/AC-2: pnpm template:release merges the fragments', ()
   test('template-release/AC-2: TEMPLATE_VERSION becomes 0.3.0, the fragments are gone and README.md stays', () => {
     const root = template();
 
-    run(RELEASE_SCRIPT, ['0.3.0', '--datum', '2026-12-01'], { cwd: root });
+    run(RELEASE_SCRIPT, ['0.3.0', '--date', '2026-12-01'], { cwd: root });
 
     expect(read(root, VERSION_FILE)).toBe(versionText('0.3.0'));
     expect(readdirSync(`${root}/${FRAGMENTS}`)).toStrictEqual(['README.md']);
@@ -263,7 +263,7 @@ describe('template-release/AC-2: pnpm template:release merges the fragments', ()
   test('template-release/AC-2: releasesFrom on the new list gives 0.3.0 with exactly the note of a first', () => {
     const root = template();
 
-    run(RELEASE_SCRIPT, ['0.3.0', '--datum', '2026-12-01'], { cwd: root });
+    run(RELEASE_SCRIPT, ['0.3.0', '--date', '2026-12-01'], { cwd: root });
 
     const list = releasesFrom(read(root, CHANGELOG));
     expect(list.map(({ version, date }) => ({ version, date }))).toStrictEqual([
@@ -279,7 +279,7 @@ describe('template-release/AC-2: pnpm template:release merges the fragments', ()
       fragments: { 'z-last.md': fragment('added', ['Z.']), 'a-first.md': fragment('added', ['A.']) },
     });
 
-    run(RELEASE_SCRIPT, ['0.2.1', '--datum', '2026-12-01'], { cwd: root });
+    run(RELEASE_SCRIPT, ['0.2.1', '--date', '2026-12-01'], { cwd: root });
 
     expect(newSection(ORIGINAL, read(root, CHANGELOG))).toStrictEqual([
       '## [0.2.1] - 2026-12-01',
@@ -289,7 +289,7 @@ describe('template-release/AC-2: pnpm template:release merges the fragments', ()
     ]);
   });
 
-  test('template-release/AC-2: all five kinds come in the fixed order, without --datum with the date of today', () => {
+  test('template-release/AC-2: all five kinds come in the fixed order, without --date with the date of today', () => {
     const root = template({
       fragments: {
         'a-documentation.md': fragment('documentation', ['Doc.']),
@@ -323,7 +323,7 @@ describe('template-release/AC-2: pnpm template:release merges the fragments', ()
     const root = template({ withGit: true });
     const commitsFor = git(root, 'rev-list', '--all', '--count');
 
-    const out = run(RELEASE_SCRIPT, ['0.3.0', '--datum', '2026-12-01'], { cwd: root });
+    const out = run(RELEASE_SCRIPT, ['0.3.0', '--date', '2026-12-01'], { cwd: root });
 
     expect(out.status, out.out).toBe(0);
     expect(git(root, 'rev-list', '--all', '--count')).toBe(commitsFor);
@@ -345,7 +345,7 @@ describe('template-release/AC-2: pnpm template:release merges the fragments', ()
   test('template-release/AC-2: the [Unreleased] block stays the sentence without a list item', () => {
     const root = template();
 
-    run(RELEASE_SCRIPT, ['0.3.0', '--datum', '2026-12-01'], { cwd: root });
+    run(RELEASE_SCRIPT, ['0.3.0', '--date', '2026-12-01'], { cwd: root });
 
     expect(read(root, CHANGELOG)).toContain(`## [Unreleased]\n\n${UNRELEASED_SENTENCE}\n\n## [0.3.0] - 2026-12-01`);
   });
@@ -353,7 +353,7 @@ describe('template-release/AC-2: pnpm template:release merges the fragments', ()
   test('template-release/AC-2: only a patch raise without a note is allowed', () => {
     const root = template({ fragments: { 'b.md': FRAGMENT_B } });
 
-    const out = run(RELEASE_SCRIPT, ['0.2.1', '--datum', '2026-12-01'], { cwd: root });
+    const out = run(RELEASE_SCRIPT, ['0.2.1', '--date', '2026-12-01'], { cwd: root });
 
     expect(out.status, out.out).toBe(0);
     expect(read(root, VERSION_FILE)).toBe(versionText('0.2.1'));
@@ -372,7 +372,7 @@ describe('template-release/AC-2: pnpm template:release merges the fragments', ()
 
 // --- AC-3: refusing without changing anything ------------------------------------------------------------------------
 
-const BROKEN = JSON.stringify({ onderhoud: 'broken', template: { repository: 'acme/template' } });
+const BROKEN = JSON.stringify({ maintenance: 'broken', template: { repository: 'acme/template' } });
 const ONLY_NOTE = { 'a.md': FRAGMENT_A };
 
 interface TestCase {
@@ -438,7 +438,7 @@ describe('template-release/AC-3: refusing with exit 1 and not a single file chan
     const root = template(setup);
     const before = dirContent(root);
 
-    const out = run(RELEASE_SCRIPT, [version, '--datum', '2026-12-01'], { cwd: root });
+    const out = run(RELEASE_SCRIPT, [version, '--date', '2026-12-01'], { cwd: root });
 
     expect(out.status, out.out).toBe(1);
     expect(out.out).toContain('✗ template:release:');
@@ -451,7 +451,7 @@ describe('template-release/AC-3: refusing with exit 1 and not a single file chan
     const root = template();
     rmSync(`${root}/.claude/gates.json`);
 
-    const out = run(RELEASE_SCRIPT, ['0.3.0', '--datum', '2026-12-01'], { cwd: root });
+    const out = run(RELEASE_SCRIPT, ['0.3.0', '--date', '2026-12-01'], { cwd: root });
 
     expect(out.status, out.out).toBe(1);
     expect(out.out).toContain('gates.json cannot be read');
@@ -461,7 +461,7 @@ describe('template-release/AC-3: refusing with exit 1 and not a single file chan
     const root = template({ fragments: {} });
     expect(readdirSync(`${root}/${FRAGMENTS}`)).toStrictEqual(['README.md']);
 
-    const out = run(RELEASE_SCRIPT, ['0.3.0', '--datum', '2026-12-01'], { cwd: root });
+    const out = run(RELEASE_SCRIPT, ['0.3.0', '--date', '2026-12-01'], { cwd: root });
 
     expect(out.status, out.out).toBe(1);
   });
@@ -478,7 +478,7 @@ describe('schaduwmodus-weg/AC-5: template:release does not read .kit/schaduw.jso
     const root = template();
     if (content !== undefined) write(root, { '.kit/schaduw.json': content });
 
-    const by = run(RELEASE_SCRIPT, ['0.3.0', '--datum', '2026-12-01'], { cwd: root });
+    const by = run(RELEASE_SCRIPT, ['0.3.0', '--date', '2026-12-01'], { cwd: root });
 
     expect(by.status, by.out).toBe(0);
     expect(read(root, VERSION_FILE)).toBe(versionText('0.3.0'));

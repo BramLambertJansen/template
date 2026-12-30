@@ -3,7 +3,7 @@ import { chmodSync, copyFileSync, existsSync, mkdtempSync, readFileSync, rmSync,
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, expect, test } from 'vitest';
-import { changedFiles, subagentStop } from '../../rails/hooks/lib/werkstraat.mjs';
+import { changedFiles, subagentStop } from '../../rails/hooks/lib/workflow.mjs';
 
 const dirs: string[] = [];
 afterEach(() => {

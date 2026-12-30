@@ -82,11 +82,11 @@ describe('the other forms', () => {
   test.each([
     'node scripts/kit/check-migrations.mjs',
     'node scripts/kit/check-secdef.mjs',
-    'node scripts/kit/catalogus.mjs',
+    'node scripts/kit/catalog.mjs',
     'bash scripts/check-snapshot.sh',
     'node scripts/dev.mjs',
     'node scripts/kit/code-map.mjs invoice',
-    'node scripts/kit/kooi.mjs --proef',
+    'node scripts/kit/cage.mjs --proef',
     'node scripts/kit/check-kit.mjs',
     'node scripts/kit/commit-msg.mjs msg.txt',
     'cat scripts/kit/pr-merge.mjs',

@@ -4,7 +4,7 @@ import { copy } from '../src/web/copy/ui.ts';
 import { coreTexts } from './support/language.ts';
 import { clientIpHeaders, createAccount } from './support/accounts.ts';
 import { collectCspViolations, scanAxe } from './support/axe.ts';
-import { expectPath, signIn } from './support/eigen-account.ts';
+import { expectPath, signIn } from './support/own-account.ts';
 
 for (const width of [375, 1280]) {
   test(`form, refresh and bulk patterns at ${String(width)} px`, async ({ page, context }) => {

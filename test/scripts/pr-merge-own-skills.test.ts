@@ -168,8 +168,8 @@ const check = (name: string, sha: string, conclusion = 'success') => ({
   app: { id: 15368 },
 });
 
-// The mode and `onderhoud` are set here: an app has no `onderhoud`, so there the real file has none.
-const TEMPLATE_GATES = { ...REAL_GATES, merge: 'niet-kritiek', onderhoud: { repository: REPO } };
+// The mode and `maintenance` are set here: an app has no `maintenance`, so there the real file has none.
+const TEMPLATE_GATES = { ...REAL_GATES, merge: 'niet-kritiek', maintenance: { repository: REPO } };
 
 function mainGates({ list = LIST, gates = {} }: Scenario): Record<string, unknown> {
   return { ...TEMPLATE_GATES, ...(list === null ? { ownSkills: undefined } : { ownSkills: list }), ...gates };
@@ -751,7 +751,7 @@ describe('land-own-skills/AC-14: without a listed file nothing is read and nothi
     ],
     ['a list that is missing on main', { list: null }, today()],
     ['a list that is malformed on main', { list: [DEBUG, DEBUG] }, today()],
-    ['an app without onderhoud', { gates: { onderhoud: undefined } }, today()],
+    ['an app without onderhoud', { gates: { maintenance: undefined } }, today()],
     ['a skill that only the PR puts on the list', { changes: intake }, today(`${GATES}, ${INTAKE}`)],
   ])('land-own-skills/AC-14: %s', (_name, scenario, reasons) => {
     // The same observer sees the reads for a PR with a listed file.

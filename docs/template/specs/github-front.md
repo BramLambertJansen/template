@@ -38,8 +38,8 @@ n/a — no external service; GitHub reads the files itself.
 
 ## Copy the shape of
 
-n/a — no app code, so no path from `docs/gouden-pad.md` applies. The forms take the layout of
-`.github/ISSUE_TEMPLATE/leerpunt.yml` (same indentation, so that `leesSjabloon` in `scripts/kit/leerpunt.mjs` can read them); the
+n/a — no app code, so no path from `docs/golden-path.md` applies. The forms take the layout of
+`.github/ISSUE_TEMPLATE/lesson.yml` (same indentation, so that `readTemplate` in `scripts/kit/lesson.mjs` can read them); the
 tests take the shape of `test/docs/public-files.test.ts`, with its `IS_TEMPLATE` guard.
 
 ## Reuse and UX
@@ -207,25 +207,25 @@ are built (`docs/roadmap.md:72`). What is true only of the template goes to `## 
 **`## Running locally`**: the paragraphs "Ports are in `.env.local`…" and "If the local environment does not start properly…" become:
 
 ```markdown
-If something does not start, run `scripts/doctor.sh`: it gives a repair step per problem. `pnpm dev` says when a port is taken; how to choose other ports is in the [reference]( docs/app-naslag.md#reference-daily-work ).
+If something does not start, run `scripts/doctor.sh`: it gives a repair step per problem. `pnpm dev` says when a port is taken; how to choose other ports is in the [reference]( docs/app-reference.md#reference-daily-work ).
 ```
 
 **`### Local accounts`**, the whole section:
 
 ```markdown
-`pnpm dev` creates an admin and a user, for local use only. Their addresses, the password and the code for your authenticator app are in the [reference]( docs/app-naslag.md#local-accounts ).
+`pnpm dev` creates an admin and a user, for local use only. Their addresses, the password and the code for your authenticator app are in the [reference]( docs/app-reference.md#local-accounts ).
 ```
 
 **`## Cloud`**, the whole section:
 
 ```markdown
-You can also give tasks from a phone or browser, through a cloud session of Claude Code. Set up one environment for all repos from the template once, with the content of `scripts/cloud-omgeving.sh` as its setup script. The steps are in [docs/ENVIRONMENT.md]( docs/ENVIRONMENT.md#opzetten ).
+You can also give tasks from a phone or browser, through a cloud session of Claude Code. Set up one environment for all repos from the template once, with the content of `scripts/cloud-environment.sh` as its setup script. The steps are in [docs/ENVIRONMENT.md]( docs/ENVIRONMENT.md#opzetten ).
 ```
 
 **`## Starting a new app`**, the whole section:
 
 ```markdown
-Check the [supported operating systems]( START-NIEUWE-APP.md#supported-operating-systems ) first. Then start through [START-NIEUWE-APP.md]( START-NIEUWE-APP.md ), the only start route. The [setup playbook]( docs/nieuwe-app.md ) has the steps after that. An app is made from [app-starter]( https://github.com/BramLambertJansen/app-starter ), not from this repository, and cannot take over a newer version yet.
+Check the [supported operating systems]( START-NEW-APP.md#supported-operating-systems ) first. Then start through [START-NEW-APP.md]( START-NEW-APP.md ), the only start route. The [setup playbook]( docs/new-app.md ) has the steps after that. An app is made from [app-starter]( https://github.com/BramLambertJansen/app-starter ), not from this repository, and cannot take over a newer version yet.
 
 A first app must still prove that starting goes smoothly; open work is in the [issues](https://github.com/BramLambertJansen/template/issues).
 
@@ -235,28 +235,28 @@ The template has the [MIT licence]( LICENSE ). An app keeps that text for the co
 The link to `LICENSE` stands only here, because `app:init` removed this section together with the file
 (`scripts/kit/app-init.mjs:123-125` (withdrawn) and `:270`). Elsewhere it would be a dead link in every new app.
 
-### `docs/app-naslag.md` (changed): what moves out of the README
+### `docs/app-reference.md` (changed): what moves out of the README
 
 It already holds the port and `doctor.sh` steps. In `## Reference: daily work`:
 
-- After step 1's sentence that ends in `nieuwe-app.mjs poorten`: "With `--env` it picks a free set and writes a missing `.env.local`
+- After step 1's sentence that ends in `new-app.mjs poorten`: "With `--env` it picks a free set and writes a missing `.env.local`
   with the matching ports in the database URLs, `SMTP_URL` and the origin. An existing `.env.local` keeps its ports: change them there, also in the URLs."
 - After the first sentence of step 2: "The script checks the toolchain, sandbox packages, Docker, git hooks, the ports in
   `.env.local` and whether the local stack can be reached, with a repair step per problem."
 
 New section `## Local accounts` directly after `## Reference: daily work`: `README.md:57-70` moved byte for byte, with the link to
-the runbook as `operations/eerste-admin.md`. This spec does not repeat the authenticator URI.
+the runbook as `operations/first-admin.md`. This spec does not repeat the authenticator URI.
 
 The other removed details already have a place: the cloud steps in `docs/ENVIRONMENT.md` ("Opzetten"); the template checkbox, the
-history merge and updates in `docs/nieuwe-app.md` (4.2, 5.1, "Een template-update binnenhalen"); the two ADR folders in
+history merge and updates in `docs/new-app.md` (4.2, 5.1, "Een template-update binnenhalen"); the two ADR folders in
 `docs/README.md` ("Agreements and background").
 
 ### Small texts that follow
 
 - `docs/README.md`, new row under "Where do you start?": `| Report a bug or an idea, or read the AI policy | [Contributing]( ../CONTRIBUTING.md ) |`
-- "The URI is in the README" is no longer true in four places, and becomes `docs/app-naslag.md`: `docs/nieuwe-app.md:913` ("accounts
+- "The URI is in the README" is no longer true in four places, and becomes `docs/app-reference.md`: `docs/new-app.md:913` ("accounts
   following the README"), the comment in
-  `src/core/api/dev/seed-accounts.ts:7-8`, `docs/operations/eerste-admin.md:4` and `docs/template/specs/accountbeheer.md:26` (the last
+  `src/core/api/dev/seed-accounts.ts:7-8`, `docs/operations/first-admin.md:4` and `docs/template/specs/accountbeheer.md:26` (the last
   by the main session).
 - `docs/template-changelog.d/claude-project-thread-j4rj9z.md` (new), `soort: toegevoegd`:
   - Item: "`CONTRIBUTING.md` with an AI policy, and issue forms for a bug and an idea (spec github-front)."
@@ -296,10 +296,10 @@ new app gets.
 - **github-front/AC-10** — Given `README.md`, then it holds a link to `LICENSE` and one to `CONTRIBUTING.md`. Test: `test/docs/github-front.test.ts`
 - **github-front/AC-11** — Given `README.md`, then it holds no authenticator URI, demo password or port script: `expectAbsent` with
   `/otpauth:|lokaal-demo-wachtwoord|poorten --env/`, which recognizes each of the three. Test: `test/docs/github-front.test.ts`
-- **github-front/AC-12** — Given the section `## Local accounts` of `docs/app-naslag.md`, then it holds both account addresses,
+- **github-front/AC-12** — Given the section `## Local accounts` of `docs/app-reference.md`, then it holds both account addresses,
   `SEED_DEMO_WACHTWOORD` and a URI whose `secret`, decoded from base32, equals `SEED_ADMIN_TOTP_KEY` (both from
   `src/core/api/dev/seed-accounts.ts`; the addresses are those of `src/api/dev/seed-accounts.ts`). Test: `test/docs/github-front.test.ts`
-- **github-front/AC-13** — Given the README links with an anchor into `docs/app-naslag.md` and `docs/ENVIRONMENT.md`, then the
+- **github-front/AC-13** — Given the README links with an anchor into `docs/app-reference.md` and `docs/ENVIRONMENT.md`, then the
   headings `## Reference: daily work`, `## Local accounts` and `## Opzetten` exist there. Test: `test/docs/github-front.test.ts`
 
 ## Edge cases
@@ -307,18 +307,18 @@ new app gets.
 | Situation | Behaviour | Error code |
 |---|---|---|
 | Someone without write access wants a blank issue | GitHub offers only the forms | n/a |
-| A lesson through `pnpm issue:leerpunt`, or an issue through the API | Unchanged: `config.yml` steers only the web page | n/a |
+| A lesson through `pnpm issue:lesson`, or an issue through the API | Unchanged: `config.yml` steers only the web page | n/a |
 | A visitor opens the lesson form | Unchanged: it stays in the list, and its description says what it is for | n/a |
 | An app deleted the label `bug` or `enhancement` | GitHub opens the issue without that label | n/a |
 | A private app, or one without private vulnerability reporting | The Security tab may not show **Report a vulnerability**; the same limit as `SECURITY.md` has now | n/a |
 
 ## Also affects
 
-- **Lesson form**: `leerpunt.yml` stays byte-equal. Its workflow runs only on the label `leerpunt` (`.github/workflows/leerpunt.yml`,
-  the `if` of the job), which the new forms do not set. `scripts/kit/leerpunt-check.mjs:339` and `scripts/kit/issue-leerpunt.mjs:14`
-  read `leerpunt.yml` by name; nothing reads every file in the folder.
+- **Lesson form**: `lesson.yml` stays byte-equal. Its workflow runs only on the label `leerpunt` (`.github/workflows/lesson.yml`,
+  the `if` of the job), which the new forms do not set. `scripts/kit/lesson-check.mjs:339` and `scripts/kit/issue-lesson.mjs:14`
+  read `lesson.yml` by name; nothing reads every file in the folder.
 - **Language checks**: `scripts/kit/invariance-literals.mjs:75` matches the whole folder, but only to compare a translation commit.
-  `test/docs/rulebook-english.test.ts` (withdrawn) holds `README.md`, `docs/README.md` and `docs/app-naslag.md` to their list of Dutch units, not
+  `test/docs/rulebook-english.test.ts` (withdrawn) holds `README.md`, `docs/README.md` and `docs/app-reference.md` to their list of Dutch units, not
   to their text; the list of the README is empty. All new texts are English.
 - **Starter**: `.kit/starter.json` lists none of the new files, so the starter does not get them and needs no class for them.
 - **Existing tests**: none changes. `english-docs-setup`, `cloud-zelfinstallatie` and `setup-platforms` pin headings, the sentence
@@ -338,8 +338,8 @@ new app gets.
 
 - The tester writes `test/docs/github-front.test.ts` first; without the new files and texts every criterion is red.
 - With it run `test/docs/` and `test/scripts/app-init-changelog.test.ts` (withdrawn), `template-repo-app-init.test.ts` (withdrawn),
-  `leerpunt-check.test.ts` and `test/rails/leerpunt-sjabloon.test.ts`, then `pnpm ratchet` (dead links in the README).
-- In the PR, not as a criterion: `git diff --stat origin/main -- .github/ISSUE_TEMPLATE/leerpunt.yml LICENSE SECURITY.md` is empty.
+  `lesson-check.test.ts` and `test/rails/lesson-template.test.ts`, then `pnpm ratchet` (dead links in the README).
+- In the PR, not as a criterion: `git diff --stat origin/main -- .github/ISSUE_TEMPLATE/lesson.yml LICENSE SECURITY.md` is empty.
 - GitHub shows the forms only from the default branch. After landing, the owner opens **New issue** and sees Bug, Idea and Lesson; an
   account without write access sees no blank issue. GitHub shows a mistake in a form on its file page. Until then the PR
   says under "Not checked" that nobody has seen the forms.

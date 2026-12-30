@@ -18,42 +18,42 @@ const TESTING_OF = `\\.test\\.tsx?$|${TESTING}`;
 const config = {
   forbidden: [
     {
-      name: 'geen-cycles',
+      name: 'no-cycles',
       comment: 'No cyclic imports: they hide a layer that does not belong there.',
       severity: 'error',
       from: {},
       to: { circular: true },
     },
     {
-      name: 'core-niet-naar-app',
+      name: 'core-not-to-app',
       comment: 'src/core never imports app code; the app passes what core needs as an argument.',
       severity: 'error',
       from: { path: '^src/core/' },
       to: { path: '^src/(api|web|shared)/' },
     },
     {
-      name: 'web-niet-naar-api',
+      name: 'web-not-to-api',
       comment: 'Web imports nothing from the API, not even types: the contracts are in src/shared/contracts.',
       severity: 'error',
       from: { path: WEB },
       to: { path: API },
     },
     {
-      name: 'api-niet-naar-web',
+      name: 'api-not-to-web',
       comment: 'The API imports nothing from the frontend.',
       severity: 'error',
       from: { path: API },
       to: { path: WEB },
     },
     {
-      name: 'shared-alleen-shared',
+      name: 'shared-only-shared',
       comment: 'Shared code (both zones) imports nothing from web or api.',
       severity: 'error',
       from: { path: SHARED },
       to: { path: '^src/(core/)?(web|api)/' },
     },
     {
-      name: 'database-alleen-in-core-db',
+      name: 'database-only-in-core-db',
       comment:
         'Only src/core/api/db (and src/core/api/auth for Better Auth) uses a database driver or SDK; src/api and src/core/api/{account,jobs,privacy} only the query builder.',
       severity: 'error',
@@ -64,7 +64,7 @@ const config = {
       to: { path: DATABASE },
     },
     {
-      name: 'api-alleen-querybouwer',
+      name: 'api-only-query-builder',
       comment:
         "src/api and src/core/api/{account,jobs,privacy} use only the query builder of Drizzle ('drizzle-orm', 'drizzle-orm/pg-core') with the tx from withUser or withJob; no driver or connection.",
       severity: 'error',
@@ -72,7 +72,7 @@ const config = {
       to: { path: DATABASE, pathNot: QUERY_BUILDER },
     },
     {
-      name: 'db-alleen-via-index',
+      name: 'db-only-via-index',
       comment:
         'Outside src/core/api/db only withUser(), withJob(), checkJobsDatabase(), purgeAppTables(), pingDatabase() and closeDatabase() from index.ts, createAuditFn() from audit.ts (writes only app.audit in the tx; no pool), readIntegrationSwitch() from integration-switch.ts (reads only the switch in the tx) and testing.ts in tests: no pool or driver. Also schema.ts: the generated tables, no connection.',
       severity: 'error',
@@ -83,7 +83,7 @@ const config = {
       },
     },
     {
-      name: 'uitgaande-client-alleen-in-core',
+      name: 'outbound-client-only-in-core',
       comment:
         'The building blocks of the outbound client (outbound/create.ts, client.ts, config.ts) and of the registry client (integrations/client.ts, reading.ts) only inside src/core/api, not from the account module: the app makes a client through the registry (integrations.client), so that hosts have one source and the switch always applies.',
       severity: 'error',
@@ -92,7 +92,7 @@ const config = {
       to: { path: '^src/core/api/(outbound/(create|client|config)|integrations/(client|reading))\\.ts$' },
     },
     {
-      name: 'testing-alleen-in-tests',
+      name: 'testing-only-in-tests',
       comment:
         'src/core/api/auth/testing.ts (cheap password hash), src/core/api/db/testing.ts (own pools, injected transactions), src/core/api/outbound/testing.ts (fake partner), src/core/api/integrations/testing.ts (contract test factory with vitest and test reading) and src/core/web/ui/testing.tsx (contract test of a shell with vitest and Testing Library) only from test files or from each other. This rule keeps vitest and the test reading out of production code; deploy/ is outside the cruise.',
       severity: 'error',
@@ -100,7 +100,7 @@ const config = {
       to: { path: TESTING },
     },
     {
-      name: 'koppeling-via-poort',
+      name: 'integration-via-port',
       comment:
         'A route knows only port.ts of an integration; adapter.ts and schemas.ts stay behind the port. The port comes through ctx.services.',
       severity: 'error',
@@ -108,7 +108,7 @@ const config = {
       to: { path: '^src/api/integrations/[^/]+/(adapter|schemas)\\.ts$' },
     },
     {
-      name: 'poort-zonder-http',
+      name: 'port-without-http',
       comment:
         'port.ts describes the integration in domain terms: no import from outbound or integrations in core, and not from adapter.ts or schemas.ts (otherwise the shape of the partner leaks through z.infer to the route).',
       severity: 'error',
@@ -116,7 +116,7 @@ const config = {
       to: { path: '^(src/core/api/(outbound|integrations)/|src/api/integrations/[^/]+/(adapter|schemas)\\.ts$)' },
     },
     {
-      name: 'niet-oplosbaar',
+      name: 'not-resolvable',
       comment: 'Every import must be resolvable; otherwise no layer rule sees it.',
       severity: 'error',
       from: { path: '^src/' },

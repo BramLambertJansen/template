@@ -888,7 +888,7 @@ describe('migration-safety/AC-24: the literal messages', () => {
   });
 });
 
-// The files that pnpm new:resource reads, from the unchanged template (like check-migrations-vorm.test.ts).
+// The files that pnpm new:resource reads, from the unchanged template (like check-migrations-form.test.ts).
 const NEEDED = [
   '.prettierrc.json',
   'db/ids.json',

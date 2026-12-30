@@ -1,7 +1,7 @@
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 import { beforeAll, describe, expect, test } from 'vitest';
-import { sourceOf } from '../../scripts/kit/feiten-secties.mjs';
+import { sourceOf } from '../../scripts/kit/facts-sections.mjs';
 import { accountContracts } from '../../src/shared/account.ts';
 
 // Spec account-module, "Facts script": the handler folder follows from the routes that the module has.
@@ -42,8 +42,8 @@ const APP_ROUTES = [
 const handlers = new Map<string, string>();
 
 beforeAll(() => {
-  const run = spawnSync(process.execPath, ['scripts/kit/feiten.mjs', 'routes'], { cwd: REPO, encoding: 'utf8' });
-  if (run.status !== 0) throw new Error(`feiten.mjs routes: ${run.stderr}`);
+  const run = spawnSync(process.execPath, ['scripts/kit/facts.mjs', 'routes'], { cwd: REPO, encoding: 'utf8' });
+  if (run.status !== 0) throw new Error(`facts.mjs routes: ${run.stderr}`);
   for (const [, route = '', folder = ''] of run.stdout.matchAll(/^- (\S+ \S+) · .*\(handler: ([^)]+)\)$/gm)) {
     handlers.set(route, folder);
   }
@@ -52,7 +52,7 @@ beforeAll(() => {
 const listed = (routes: readonly string[]) => Object.fromEntries(routes.map((route) => [route, handlers.get(route)]));
 const all = (routes: readonly string[], folder: string) => Object.fromEntries(routes.map((route) => [route, folder]));
 
-describe('feiten.mjs routes', () => {
+describe('facts.mjs routes', () => {
   test('account-module/AC-40: the seventeen routes of the module have their handler in core', () => {
     expect(listed(MODULE_ROUTES)).toStrictEqual(all(MODULE_ROUTES, IN_CORE));
   });

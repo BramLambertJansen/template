@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 import { ruleIdsOf } from '../../rails/hooks/lib/refusal-rules.mjs';
-import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
+import { decide, loadConfig } from '../../rails/hooks/lib/role-gate.mjs';
 import { launchedCommands } from '../../rails/hooks/lib/shell.mjs';
 
 // Spec guard-package-launchers: further forms of the reader and of what the role gate does with a start. Every command

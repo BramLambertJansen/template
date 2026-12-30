@@ -3,7 +3,7 @@
 // non-ASCII); a path in the index that is not on disk is strictly red (`docs:index-zonder-bestand`, spec gate-basis).
 //  1. Every path and every `pnpm <script>` between backticks in AGENTS.md, CLAUDE.md and .claude/**/*.md exists
 //     (a bare name or relative path counts when a file in git ends with it; `/route` is a URL, not a path); in
-//     docs/framework.md, docs/dod.md, docs/gouden-pad.md and docs/operations/**/*.md only the script (spec vereiste-checks).
+//     docs/framework.md, docs/dod.md, docs/golden-path.md and docs/operations/**/*.md only the script (spec vereiste-checks).
 //  2. Relative links in docs/**/*.md and README.md point to an existing file.
 //  3. ADR and spec statuses come from the fixed word list; an approved spec (also an old `status: gebouwd`, which counts
 //     as `goedgekeurd`, ADR 0104) has "Hergebruik en UX".
@@ -14,14 +14,14 @@
 //     (VLOER); the old form is red. CODEOWNERS equals the derivation from the path table for the first handle of
 //     `goedkeurders` (ADR 0089, scripts/kit/codeowners.mjs; key `docs:spiegel:codeowners`), the Edit rules in `ask` of
 //     .claude/settings.json are exactly the derived `altijdVragen` (ADR 0045 point 9). `onderhoud` has the form { repository }.
-//     `template` is mandatory with the same form, and `onderhoud.repository` equals `template.repository` (spec template-repo).
+//     `template` is mandatory with the same form, and `maintenance.repository` equals `template.repository` (spec template-repo).
 //     The app file `.claude/gates.app.json` (spec app-padtabel), only when it is tracked: form (`$comment` and `paden`),
 //     the same row rules, no altijdVragen, no decision agent, no glob of gates.json and not in the template itself
 //     (key `docs:gates-app:<…>`); the mirrors and check 5 run on the merged object (`combined`).
 //  5. `schrijfrecht` of a role does not overlap with the derived gates (WS-02), except the exceptions in WRITE_RIGHT_FREE.
 //  6. A ratchet against the merge-base with origin/main (ADR 0104, gebouwd-zonder-nummer/AC-18): an AC that was built
 //     there in a `goedgekeurde` spec (a test file from its `Test:` field, or any test file without such a field, names
-//     `<namespace>/AC-n` or `<specnaam>/AC-n` as a whole word; rails/hooks/lib/ac-dekking.mjs, AC-31) still is in the
+//     `<namespace>/AC-n` or `<specnaam>/AC-n` as a whole word; rails/hooks/lib/ac-coverage.mjs, AC-31) still is in the
 //     worktree (key `docs:ac:<spec>:<AC-n>`), unless the AC has the withdrawn form (`Vervallen door
 //     ADR <nummer>`, ADR accepted) or the spec disappears or becomes `vervallen`.
 //     Besides, no new status line `status: gebouwd` (`docs:<spec>:status-gebouwd`, AC-19) and no new marker
@@ -34,8 +34,8 @@
 //  8. `framework §N` outside §1–§12, §11a and the `## <n>.` headings of the rulebook (not in the ADR directories);
 //     9. backtick paths in the rulebook; 10. R-ids in .claude/rules/* and the rulebook; 11. hard limits only on
 //     `AGENTS.md` (9 KB, 100 lines) and `CLAUDE.md` (50 lines), keys `docs:AGENTS.md:budget:<bytes>` and
-//     `docs:<bestand>:regels:<n>`, so the ratchet sees growth and shrink (ADR 0065, scripts/kit/leesbudget.mjs). Chapter,
-//     rulebook, spec and ADR are a metric in `pnpm leespad`, never a violation. `docsMessages` gives "let op" from 85 %
+//     `docs:<bestand>:regels:<n>`, so the ratchet sees growth and shrink (ADR 0065, scripts/kit/reading-budget.mjs). Chapter,
+//     rulebook, spec and ADR are a metric in `pnpm reading-path`, never a violation. `docsMessages` gives "let op" from 85 %
 //     of a limit; `docsShrink` the shrink check (AC-6), which the ratchet keeps outside the baseline.
 //  12. No norm word under "Hoe (geen norm)" in .claude/rules/*.md (lesson #393, key `docs:<bestand>:hoe-norm:<woord>`).
 //  13. `docs/app.md` (spec app-agentregels, key `docs:app-md:<…>`): in the template equal to `APP_MD_TEXT` (every
@@ -61,27 +61,27 @@
 //     section (`template:release`) is allowed.
 //  20. A new line `GEWIJZIGD (… <ns>/AC-n …)` in a test file against the merge-base with origin/main, while the AC was
 //      already built there and its list item in the spec equals the one on the base: the AC text does not follow the
-//      test (lesson #940, R-WORK-15, key `docs:ac-tekst:<spec>:<AC-n>`, scripts/kit/ac-tekst.mjs). When the text still
+//      test (lesson #940, R-WORK-15, key `docs:ac-tekst:<spec>:<AC-n>`, scripts/kit/ac-text.mjs). When the text still
 //      holds, `AC-tekst klopt` is in the comment. In `docsShrink`, so strict and never in the baseline.
-//  21. When `leerpunt` exists in .claude/gates.json, `leerpunt.accounts` is a non-empty list of exactly
+//  21. When `leerpunt` exists in .claude/gates.json, `lesson.accounts` is a non-empty list of exactly
 //      `{ id: <positief geheel getal>, login: <tekst> }` (spec leerlus-bewijs AC-22, key `docs:gates:leerpunt-accounts`).
 //  22. In a spec (not `vervallen`) a table with the columns `Code` and `HTTP` gives per error code the status of
 //      `statusFor` (src/core/api/errors.ts; app code 409), except a new core code in a template spec (lesson #1037, key
-//      `docs:<spec>:foutcode-status:<CODE>`, scripts/kit/foutcode-status.mjs).
+//      `docs:<spec>:foutcode-status:<CODE>`, scripts/kit/error-code-status.mjs).
 //  23. A spec that is new against the merge-base with origin/main, or has a new or changed own AC item or another set of
 //      `## ` lines, has every heading of its template (`HEADINGS_FULL`, or `HEADINGS_MINI` with `sjabloon: mini`) with
 //      content; not applicable: "n.v.t. — reden" (owner decision B2, spec spec-koppen, keys
-//      `docs:<spec>:kop-ontbreekt:<kop>` and `docs:<spec>:kop-leeg:<kop>`, scripts/kit/spec-koppen.mjs). In `docsShrink`,
+//      `docs:<spec>:kop-ontbreekt:<kop>` and `docs:<spec>:kop-leeg:<kop>`, scripts/kit/spec-headings.mjs). In `docsShrink`,
 //      so strict and never in the baseline.
 //  24. In the template R-ARCH-10 names per layer under `src/` exactly the directories (and for api and shared the `.ts`
 //      modules) at the first level (finding arch10-map-outdated, key `docs:mapindeling:<laag>:<naam>`,
-//      scripts/kit/mapindeling.mjs).
+//      scripts/kit/folder-layout.mjs).
 //  25. The credit of a skill (spec skill-size-credit, keys `docs:credit:<…>`, `creditViolations`): `## Sources` in
 //      .claude/skills/*/SKILL.md and starter/.claude/skills/*/SKILL.md is one line with ids of plugins/sources.json and
 //      the path of plugins/THIRD-PARTY-NOTICES.md; entry, section and notice name each other, with a pinned commit and
 //      an accepted licence. Template only; in `docsShrink`, so strict and never in the baseline.
 //  26. `AGENTS.md` is not larger in bytes than on the merge-base with origin/main (R-DOC-06, key
-//      `docs:AGENTS.md:growth:<bytes>`, `growthViolations` in scripts/kit/leesbudget.mjs). Template only; in `docsShrink`,
+//      `docs:AGENTS.md:growth:<bytes>`, `growthViolations` in scripts/kit/reading-budget.mjs). Template only; in `docsShrink`,
 //      so strict and never in the baseline.
 import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
@@ -96,8 +96,8 @@ import {
   WRITING,
   combined,
   FLOOR,
-} from '../../rails/hooks/lib/padtabel.mjs';
-import { maintenanceOf, templateOf } from '../../rails/hooks/lib/rolhek.mjs';
+} from '../../rails/hooks/lib/path-table.mjs';
+import { maintenanceOf, templateOf } from '../../rails/hooks/lib/role-gate.mjs';
 import { acIds } from '../../rails/hooks/lib/document-state.mjs';
 import { alternation, canonical } from '../../rails/hooks/lib/bilingual.mjs';
 import { bothNames, eitherName, selectDutch } from '../../rails/hooks/lib/document-words.mjs';
@@ -111,9 +111,9 @@ import {
   SPEC_FILE,
   specNames,
   stateOf,
-} from '../../rails/hooks/lib/ac-dekking.mjs';
-import { worktreeTree, coverageAgainstBase } from './ac-dekking.mjs';
-import { acTextViolations } from './ac-tekst.mjs';
+} from '../../rails/hooks/lib/ac-coverage.mjs';
+import { worktreeTree, coverageAgainstBase } from './ac-coverage.mjs';
+import { acTextViolations } from './ac-text.mjs';
 import { ADR_DIRS, adrHeadingViolations, adrNumber, duplicateAdrNumbers, invalidAdrNames } from './adr-numbers.mjs';
 import { CODEOWNERS, codeownersText, firstApprover, REPAIR } from './codeowners.mjs';
 import {
@@ -126,23 +126,23 @@ import {
   normsFromGit,
   withoutBase,
   growthViolations,
-} from './leesbudget.mjs';
+} from './reading-budget.mjs';
 import { CHANGELOG, FRAGMENT_MAP, fragmentError, releaseTexts } from './template-release.mjs';
 import { CODESPAN, FENCE, closingFence } from './markdown.mjs';
-import { ownerIds } from './leerpunt.mjs';
-import { withoutPromptViolations } from './zonder-prompt.mjs';
-import { recipeRoleGateViolations } from './recept-rolhek.mjs';
-import { errorCodeStatusViolations } from './foutcode-status.mjs';
-import { dirLayoutViolations } from './mapindeling.mjs';
+import { ownerIds } from './lesson.mjs';
+import { withoutPromptViolations } from './without-prompt.mjs';
+import { recipeRoleGateViolations } from './recipe-role-gate.mjs';
+import { errorCodeStatusViolations } from './error-code-status.mjs';
+import { dirLayoutViolations } from './folder-layout.mjs';
 import { activeRidPrefixes, dutchRid, otherRid } from './rename-map.mjs';
 import { markdownUnits } from './markdown-units.mjs';
 import { bucketCompare, structureCompare } from './invariance-markdown.mjs';
 import { isDutch, isEnglish, readParserKeywords } from './language-detector.mjs';
-import { specHeadingsViolations } from './spec-koppen.mjs';
-import { fieldOf } from './veld.mjs';
+import { specHeadingsViolations } from './spec-headings.mjs';
+import { fieldOf } from './field.mjs';
 
-export { normViolations } from './normen.mjs';
-export { HEADINGS_MINI, HEADINGS_FULL, specHeadingsViolations } from './spec-koppen.mjs';
+export { normViolations } from './norms.mjs';
+export { HEADINGS_MINI, HEADINGS_FULL, specHeadingsViolations } from './spec-headings.mjs';
 // Moved to the pure AC coverage (ADR 0104); re-exported here for ac-toets and other importers.
 export {
   AC_ID,
@@ -153,15 +153,15 @@ export {
   SPEC_STATUS,
   TEST_FILE,
   lapsedAcs,
-} from '../../rails/hooks/lib/ac-dekking.mjs';
+} from '../../rails/hooks/lib/ac-coverage.mjs';
 
 /** @typedef {{ key: string, message: string }} Violation */
-/** @typedef {import('../../rails/hooks/lib/ac-dekking.mjs').Coverage} Coverage */
+/** @typedef {import('../../rails/hooks/lib/ac-coverage.mjs').Coverage} Coverage */
 /** @typedef {import('./rename-map.mjs').Entry} RenameEntry */
 
 // Package-manager commands of pnpm itself, no scripts from package.json.
 // Binding docs in which only `pnpm <script>` is checked, next to every .md file in docs/operations/ (spec vereiste-checks).
-const SCRIPT_DOCS = ['docs/framework.md', 'docs/dod.md', 'docs/gouden-pad.md'];
+const SCRIPT_DOCS = ['docs/framework.md', 'docs/dod.md', 'docs/golden-path.md'];
 const PNPM_COMMANDS = new Set([
   'add',
   'install',
@@ -556,7 +556,7 @@ function proposalBuilt(file, now, old) {
  * form there. A spec that disappears or becomes `vervallen` lets go of its tests (OV-8). A renamed spec (`renamed`:
  * new path to old path) compares with its old name; the key carries the new name.
  * @param {{ base: ReadonlyMap<string, Coverage>, now: ReadonlyMap<string, Coverage>, renamed: Readonly<Record<string, string>> }} stand
- * @param {import('../../rails/hooks/lib/ac-dekking.mjs').Boom} currentTree
+ * @param {import('../../rails/hooks/lib/ac-coverage.mjs').Boom} currentTree
  * @returns {Violation[]}
  */
 function acLoss({ base, now, renamed }, currentTree) {
@@ -750,7 +750,7 @@ function paragraphViolations(files, read) {
 
 /**
  * A path in the rulebook has an extension or ends with `/`. So `origin/main`, `application/json` and a lint rule such as
- * `rails/klassen` do not count as a path.
+ * `rails/classes` do not count as a path.
  * @param {string} id
  */
 function rulebookPath(id) {
@@ -833,7 +833,7 @@ const R_ID = /\bR-[A-Z]+-\d+(?![\d-])/g;
  * Rule 10: an R-id in `.claude/rules/*` is literally in the rulebook, and the rulebook defines every R-id once (a
  * definition starts the line, possibly after a bullet). When a prefix in `.kit/rename-map.json` is on `both` or
  * `new-only`, an id under the other name of its prefix counts too, and an id defined under both names is a duplicate
- * under its Dutch id (spec english-conversion-expand/AC-28). The shrink check (`normen.mjs`, krimp-op-normen/AC-1) also
+ * under its Dutch id (spec english-conversion-expand/AC-28). The shrink check (`norms.mjs`, krimp-op-normen/AC-1) also
  * checks duplicate definitions in the fixed pattern, outside the baseline.
  * @param {readonly string[]} files @param {(file: string) => string} read @param {readonly RenameEntry[]} prefixes
  * @returns {Violation[]}
@@ -870,7 +870,7 @@ function rIdViolations(files, read, prefixes) {
 }
 
 // Rule 12: words that make a norm, as a whole word; Dutch and English, each with its conjugations (#402: a too narrow
-// regex stays silently green, so test/rails/check-docs-hoe-norm.test.ts pins every form). Left out on purpose: words
+// regex stays silently green, so test/rails/check-docs-how-norm.test.ts pins every form). Left out on purpose: words
 // that also describe ("dient als", "vereist", "eist", "dwingt af"): text under the "Hoe" heading may say what a check
 // does. A word group may run over one line break, not over a blank line.
 const WHITE = '(?:[ \\t]+|[ \\t]*\\n[ \\t]*)';
@@ -925,7 +925,7 @@ function howNormViolations(files, read) {
 }
 
 /**
- * The template itself: `onderhoud.repository` is in `.claude/gates.json` (an app does not have that field).
+ * The template itself: `maintenance.repository` is in `.claude/gates.json` (an app does not have that field).
  * @param {readonly string[]} files @param {(file: string) => string} read
  */
 function inTemplate(files, read) {
@@ -954,7 +954,7 @@ function importsAppMd(text) {
 }
 
 /**
- * Rule 13 (spec app-agentregels): `docs/app.md` is in the template (`onderhoud.repository` in gates.json) equal to
+ * Rule 13 (spec app-agentregels): `docs/app.md` is in the template (`maintenance.repository` in gates.json) equal to
  * `APP_MD_TEXT`: the file is in every session and `docs/**` lands without the owner, this script does not. Everywhere:
  * when `CLAUDE.md` imports the file, it is tracked. Key `docs:app-md:<…>`.
  * @param {readonly string[]} files @param {(file: string) => string} read @returns {Violation[]}
@@ -1409,7 +1409,7 @@ const object = (value) => (isObject(value) ? value : {});
 
 const APP_MESSAGE = `${APP_FILE}: `;
 const APP_TEMPLATE =
-  'exists in the template itself (onderhoud.repository is in .claude/gates.json); app rows belong in an app';
+  'exists in the template itself (maintenance.repository is in .claude/gates.json); app rows belong in an app';
 
 /**
  * The app file (spec app-padtabel, Design "check-docs, new rules"): only `$comment` and `paden`, `paden` an object, the
@@ -1623,7 +1623,7 @@ function maintenanceViolations(value) {
 
 /**
  * Spec template-repo AC-2: `template` is mandatory and exactly `{ "repository": "<owner>/<repo>" }` (the same form check
- * as the role gate), and `onderhoud.repository`, when it is validly there, equals `template.repository`.
+ * as the role gate), and `maintenance.repository`, when it is validly there, equals `template.repository`.
  * @param {unknown} value @param {unknown} maintenance @returns {Violation[]}
  */
 function templateViolations(value, maintenance) {
@@ -1645,13 +1645,13 @@ function templateViolations(value, maintenance) {
   return [
     {
       key: 'docs:gates:template-onderhoud',
-      message: `.claude/gates.json: onderhoud.repository (${maintenanceRepo}) differs from template.repository (${template.repository})`,
+      message: `.claude/gates.json: maintenance.repository (${maintenanceRepo}) differs from template.repository (${template.repository})`,
     },
   ];
 }
 
 /**
- * Spec leerlus-bewijs AC-22: when `leerpunt` exists in .claude/gates.json, `leerpunt.accounts` is a non-empty list of
+ * Spec leerlus-bewijs AC-22: when `leerpunt` exists in .claude/gates.json, `lesson.accounts` is a non-empty list of
  * exactly `{ "id": <positief geheel getal>, "login": "<naam>" }`; the same rule as the issue check (`ownerIds`).
  * @param {string} text @returns {Violation[]}
  */
@@ -1663,7 +1663,7 @@ function lessonAccountsViolations(text) {
     {
       key: 'docs:gates:leerpunt-accounts',
       message:
-        '.claude/gates.json: leerpunt.accounts is no non-empty list of { "id": <positive integer>, "login": "<name>" } (spec leerlus-bewijs AC-22)',
+        '.claude/gates.json: lesson.accounts is no non-empty list of { "id": <positive integer>, "login": "<name>" } (spec leerlus-bewijs AC-22)',
     },
   ];
 }
@@ -1785,7 +1785,7 @@ function askEditPaths(text) {
 // (check-spec-approval guards status `goedgekeurd`), also those of the template under `docs/template/` (spec
 // templateregime AC-10; the rest of `docs/template/**` stays closed), and test paths (the role gate guards existing
 // tests). Developer and main session are exempt: for them the role gate handles gates with ask/deny
-// (rails/hooks/lib/rolhek.mjs, decideByRole).
+// (rails/hooks/lib/role-gate.mjs, decideByRole).
 /** @type {Record<string, (config: { testpaden: string[] }) => string[]>} */
 const WRITE_RIGHT_FREE = {
   architect: () => ['docs/adr/**', 'docs/specs/**', 'docs/template/adr/**', 'docs/template/specs/**'],
@@ -1828,7 +1828,7 @@ function writeRightViolations(text, app) {
 }
 
 /**
- * Glob as NFA steps (the same language as globMatch in rails/hooks/lib/rolhek.mjs): `*`, `**`, `**\/` and `?`.
+ * Glob as NFA steps (the same language as globMatch in rails/hooks/lib/role-gate.mjs): `*`, `**`, `**\/` and `?`.
  * A step reads one character: a literal character, 'segment' (no `/`) or 'alles'.
  * @typedef {{ from: number, to: number, read: string | null }} Step
  * @param {string} glob

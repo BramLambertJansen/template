@@ -1,7 +1,7 @@
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
 import type { AddressInfo, Socket } from 'node:net';
 
-// Only for test files (dependency-cruiser: testing-alleen-in-tests; R-EXC-07): a local fake partner, a real HTTP server
+// Only for test files (dependency-cruiser: testing-only-in-tests; R-EXC-07): a local fake partner, a real HTTP server
 // on 127.0.0.1 with recorded responses. Own code and database stay real; only the partner is imitated.
 
 export interface FakeResponse {

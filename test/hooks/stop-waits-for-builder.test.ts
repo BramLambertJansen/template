@@ -3,7 +3,7 @@ import { mkdtempSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { describe, expect, test } from 'vitest';
-import { stop, subagentStop } from '../../rails/hooks/lib/werkstraat.mjs';
+import { stop, subagentStop } from '../../rails/hooks/lib/workflow.mjs';
 
 // Spec stop-waits-for-builder: the Stop of the main session checks nothing while a developer or tester still works in
 // the background. SubagentStop does not change.
@@ -147,7 +147,7 @@ test.each(['developer', 'tester', 'reviewer'])(
 describe('the real script', () => {
   const root = process.cwd();
 
-  // Shape of `tempRepo` plus `withTypecheck` in werkstraat-script.test.ts: a real tsc via the node_modules of this repo.
+  // Shape of `tempRepo` plus `withTypecheck` in workflow-script.test.ts: a real tsc via the node_modules of this repo.
   function repoWithTypeError(): string {
     const dir = mkdtempSync(path.join(tmpdir(), 'werkstraat-waits-'));
     const git = (...args: string[]) =>
@@ -166,7 +166,7 @@ describe('the real script', () => {
   }
 
   function runStop(dir: string, backgroundTasks: unknown) {
-    const result = spawnSync('node', [path.join(root, 'rails/hooks/werkstraat.mjs'), 'stop'], {
+    const result = spawnSync('node', [path.join(root, 'rails/hooks/workflow.mjs'), 'stop'], {
       cwd: root,
       input: JSON.stringify({ ...stopPayload(backgroundTasks), cwd: dir }),
       encoding: 'utf8',

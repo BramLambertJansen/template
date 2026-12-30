@@ -30,12 +30,12 @@ json_escape() {
   printf '%s' "$s"
 }
 
-# A step for the result file: record <ok|fout|overgeslagen> <melding> [herstel].
+# A step for the result file: record <ok|error|skipped> <message> [repair].
 record() {
-  local herstel=null
+  local repair=null
   steps=$((steps + 1))
-  if (($# >= 3)); then herstel="\"$(json_escape "$3")\""; fi
-  steps_json+="${steps_json:+,}{\"id\":\"controle-$steps\",\"status\":\"$1\",\"melding\":\"$(json_escape "$2")\",\"herstel\":$herstel}"
+  if (($# >= 3)); then repair="\"$(json_escape "$3")\""; fi
+  steps_json+="${steps_json:+,}{\"id\":\"check-$steps\",\"status\":\"$1\",\"message\":\"$(json_escape "$2")\",\"repair\":$repair}"
 }
 
 ok() {
@@ -45,25 +45,25 @@ ok() {
 fail() {
   printf '✗ %s\n  → %s\n' "$1" "$2"
   failures=$((failures + 1))
-  record fout "$1" "$2"
+  record error "$1" "$2"
 }
 skip() {
   printf '· %s\n' "$1"
-  record overgeslagen "$1"
+  record skipped "$1"
 }
 
-# Writes the result file with printf (no Node or jq: they can be missing). Result fout on an exit code ≠ 0.
+# Writes the result file with printf (no Node or jq: they can be missing). Result error on an exit code ≠ 0.
 write_result() {
-  local code="$1" head uitslag=ok
-  if ((code != 0)); then uitslag=fout; fi
+  local code="$1" head result=ok
+  if ((code != 0)); then result=error; fi
   if ((code != 0 && failures == 0)); then
-    record fout "doctor stopped before the count (exit code $code)" "read the output above and run scripts/doctor.sh again"
+    record error "doctor stopped before the count (exit code $code)" "read the output above and run scripts/doctor.sh again"
   fi
   head="$(git rev-parse HEAD 2>/dev/null || true)"
   if [[ "$head" =~ ^[0-9a-f]{40,64}$ ]]; then head="\"$head\""; else head=null; fi
   mkdir -p .template 2>/dev/null || return 0
-  printf '{"schema":1,"commando":"doctor-%s","tijd":"%s","head":%s,"dryRun":false,"uitslag":"%s","stappen":[%s],"gegevens":{}}\n' \
-    "$result_name" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$head" "$uitslag" "$steps_json" >".template/doctor-$result_name.json" 2>/dev/null || true
+  printf '{"schema":1,"command":"doctor-%s","time":"%s","head":%s,"dryRun":false,"result":"%s","steps":[%s],"data":{}}\n' \
+    "$result_name" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$head" "$result" "$steps_json" >".template/doctor-$result_name.json" 2>/dev/null || true
 }
 
 # Port from .env.local (without running the file), otherwise the default from .env.example.
@@ -95,7 +95,7 @@ rm -f ".template/doctor-$result_name.json"
 trap 'write_result $?' EXIT
 
 # Consistency of the ports in .env.local (spec nieuwe-app-script, item 9): the port in every URL belongs to its port key,
-# the same keys as `nieuwe-app.mjs poorten`. Show only key names, never a value. A URL key that is missing
+# the same keys as `new-app.mjs ports`. Show only key names, never a value. A URL key that is missing
 # cannot deviate.
 url_port() { sed -nE "s|^$1=[a-zA-Z][a-zA-Z0-9+.-]*://([^@/]*@)?[^:/?#]*:([0-9]+).*|\2|p" .env.local 2>/dev/null | tail -1 || true; }
 check_env_ports() {
@@ -110,7 +110,7 @@ check_env_ports() {
     IFS=: read -r key port_key default <<<"$pair"
     if ! grep -q "^$key=" .env.local; then continue; fi
     if [[ "$(url_port "$key")" != "$(port "$port_key" "$default")" ]]; then
-      fail ".env.local: port in $key does not match $port_key" "node scripts/kit/nieuwe-app.mjs poorten; change .env.local only with the owner's approval"
+      fail ".env.local: port in $key does not match $port_key" "node scripts/kit/new-app.mjs ports; change .env.local only with the owner's approval"
       mismatches=$((mismatches + 1))
     fi
   done
@@ -138,13 +138,13 @@ if [[ "$os_id" == ubuntu && ("$os_version" == 24.04 || "$os_version" == 26.04) ]
   ok "Ubuntu $os_version"
 else
   fail "operating system '${os_id:-unknown} ${os_version:-unknown}' is not supported (Ubuntu 24.04 or 26.04)" \
-    "stop and ask the owner (docs/nieuwe-app.md, Standaardwaarden)"
+    "stop and ask the owner (docs/new-app.md, Standaardwaarden)"
 fi
 
 # Not on a Windows drive (R-WORK-25): via 9p everything is much slower and file watching does not work. DOCTOR_REPO_PATH only for test/scripts/doctor.test.ts.
 repo_path="${DOCTOR_REPO_PATH:-$(pwd -P)}"
 if [[ "$repo_path" == /mnt/[a-zA-Z] || "$repo_path" == /mnt/[a-zA-Z]/* ]]; then
-  fail "the repo is on a Windows drive ($repo_path)" "clone to ext4, for example ~/code/<slug> (docs/nieuwe-app.md, Fout → oorzaak)"
+  fail "the repo is on a Windows drive ($repo_path)" "clone to ext4, for example ~/code/<slug> (docs/new-app.md, Fout → oorzaak)"
 else
   ok "the repo is not on a Windows drive"
 fi
@@ -157,44 +157,44 @@ expect_version betterleaks "$(mise_version betterleaks)" mise exec -- betterleak
 expect_version osv-scanner "$(mise_version osv-scanner)" mise exec -- osv-scanner --version
 
 for tool in git gh jq bwrap socat; do
-  if command -v "$tool" >/dev/null; then ok "$tool present"; else fail "$tool is missing" "sudo apt-get install -y $tool (docs/nieuwe-app.md)"; fi
+  if command -v "$tool" >/dev/null; then ok "$tool present"; else fail "$tool is missing" "sudo apt-get install -y $tool (docs/new-app.md)"; fi
 done
 
 watches="$(sysctl -n fs.inotify.max_user_watches 2>/dev/null || echo 0)"
-if ((watches >= 524288)); then ok "inotify max_user_watches $watches"; else fail "inotify max_user_watches $watches" "fs.inotify.max_user_watches=524288 (docs/nieuwe-app.md)"; fi
+if ((watches >= 524288)); then ok "inotify max_user_watches $watches"; else fail "inotify max_user_watches $watches" "fs.inotify.max_user_watches=524288 (docs/new-app.md)"; fi
 
 if [[ "$(sysctl -n kernel.apparmor_restrict_unprivileged_userns 2>/dev/null || echo 0)" == "1" ]]; then
-  fail "AppArmor restricts user namespaces: the Claude Code sandbox does not start" "do not change it yourself; report it (docs/nieuwe-app.md)"
+  fail "AppArmor restricts user namespaces: the Claude Code sandbox does not start" "do not change it yourself; report it (docs/new-app.md)"
 elif bwrap --ro-bind / / --unshare-all true 2>/dev/null; then
   ok "bubblewrap starts a sandbox"
 else
-  fail "bubblewrap does not start a sandbox" "docs/nieuwe-app.md, problem table"
+  fail "bubblewrap does not start a sandbox" "docs/new-app.md, problem table"
 fi
 # The cage for destructive and adopted commands (ADR 0072): the same trial as before every cage command.
-if mise exec -- node scripts/kit/kooi.mjs --proef >/dev/null 2>&1; then
-  ok "the cage shields (node scripts/kit/kooi.mjs --proef)"
+if mise exec -- node scripts/kit/cage.mjs --trial >/dev/null 2>&1; then
+  ok "the cage shields (node scripts/kit/cage.mjs --trial)"
 else
-  fail "the cage does not shield" "node scripts/kit/kooi.mjs --proef shows the cause (docs/ENVIRONMENT.md)"
+  fail "the cage does not shield" "node scripts/kit/cage.mjs --trial shows the cause (docs/ENVIRONMENT.md)"
 fi
 
 # Minimum Claude Code version (ADR 0045 point 3, spec rolhek-dicht AC-3): `onFailure: "block"` exists from 2.1.295 on; the
-# minimum is higher. The same limit is MIN_CLAUDE_VERSION in rails/hooks/lib/claude-versie.mjs
-# (test/scripts/doctor-claude-versie.test.ts).
+# minimum is higher. The same limit is MIN_CLAUDE_VERSION in rails/hooks/lib/claude-version.mjs
+# (test/scripts/doctor-claude-version.test.ts).
 min_claude=2.1.314
 if ! command -v claude >/dev/null; then
   skip "Claude Code not found: version check skipped"
 else
-  claude_versie="$(claude --version 2>/dev/null | sed -nE '1s/^([0-9]+\.[0-9]+\.[0-9]+).*/\1/p' || true)"
-  if [[ -z "$claude_versie" ]]; then
+  claude_version="$(claude --version 2>/dev/null | sed -nE '1s/^([0-9]+\.[0-9]+\.[0-9]+).*/\1/p' || true)"
+  if [[ -z "$claude_version" ]]; then
     fail "Claude Code version unreadable: the minimum is $min_claude" "update Claude Code"
-  elif [[ "$(printf '%s\n%s\n' "$min_claude" "$claude_versie" | sort -V | head -1)" != "$min_claude" ]]; then
-    fail "Claude Code $claude_versie is too old: the minimum is $min_claude" "update Claude Code"
+  elif [[ "$(printf '%s\n%s\n' "$min_claude" "$claude_version" | sort -V | head -1)" != "$min_claude" ]]; then
+    fail "Claude Code $claude_version is too old: the minimum is $min_claude" "update Claude Code"
   else
-    ok "Claude Code $claude_versie"
+    ok "Claude Code $claude_version"
   fi
 fi
 
-if docker info >/dev/null 2>&1; then ok "Docker is running"; else fail "Docker is not running or you are not in the docker group" "sudo systemctl start docker (docs/nieuwe-app.md)"; fi
+if docker info >/dev/null 2>&1; then ok "Docker is running"; else fail "Docker is not running or you are not in the docker group" "sudo systemctl start docker (docs/new-app.md)"; fi
 
 if [[ -x .git/hooks/pre-commit ]] && grep -q lefthook .git/hooks/pre-commit; then ok "git hooks (lefthook) installed"; else fail "git hooks are missing" "pnpm exec lefthook install"; fi
 

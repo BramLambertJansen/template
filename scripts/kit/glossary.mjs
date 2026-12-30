@@ -6,7 +6,7 @@
 import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
-import { comparisonBase } from './basis.mjs';
+import { comparisonBase } from './base.mjs';
 import { CODESPAN } from './markdown.mjs';
 import { readRenameMap, RENAME_MAP } from './rename-map.mjs';
 import { inTemplate } from './template-release.mjs';

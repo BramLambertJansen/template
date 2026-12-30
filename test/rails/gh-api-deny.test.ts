@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, test } from 'vitest';
-import { covers } from '../../scripts/kit/zonder-prompt.mjs';
+import { covers } from '../../scripts/kit/without-prompt.mjs';
 
 // Spec agent-recepten/AC-9: the gh api deny rules name the endpoint or mutation, not a bare word, so a PR title with
 // "statuses" or a read filter like --jq .merge_commit_sha is not refused. The role gate stays the primary defence.

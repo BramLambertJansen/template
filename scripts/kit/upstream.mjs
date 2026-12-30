@@ -8,7 +8,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { inTemplate } from './template-release.mjs';
 import { keepIssue, oneLine, UpstreamError, visible } from './upstream-issue.mjs';
-import { fieldOf } from './veld.mjs';
+import { fieldOf } from './field.mjs';
 
 export { BODY_LIMIT, digestIn, fenced, TITLE, visible } from './upstream-issue.mjs';
 

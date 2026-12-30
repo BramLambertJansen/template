@@ -9,7 +9,7 @@ import { commitAll, git, ROOT, tempDir, write } from '../support/schema-from-ci.
 
 const REFUSED =
   'guard: the reader of the guard (.claude/hooks/lib/shell-exact.mjs) is missing or does not work, so no command is read: every command is refused. Route: the owner runs git restore --staged --worktree .claude/hooks in a terminal of their own (#12)\n';
-const LESSON = 'pnpm issue:leerpunt create .pr-text/a .pr-text/b --opens-app=no';
+const LESSON = 'pnpm issue:lesson create .pr-text/a .pr-text/b --opens-app=no';
 const READER = '.claude/hooks/lib/shell-exact.mjs';
 /** Its own bound: a reader that never finishes loading must not hold the run. */
 const PROCESS_TIMEOUT = 10_000;

@@ -162,8 +162,8 @@
       "Bash(git add *)",
       "Bash(git commit *)",
       "Bash(git push origin HEAD)",
-      "Bash(node scripts/kit/feiten.mjs)",
-      "Bash(node scripts/kit/feiten.mjs *)",
+      "Bash(node scripts/kit/facts.mjs)",
+      "Bash(node scripts/kit/facts.mjs *)",
       "Bash(node scripts/kit/worktree-install.mjs)",
       "Bash(pnpm gate:fast)",
       "Bash(pnpm format:check)",
@@ -172,7 +172,7 @@
       "Bash(pnpm ratchet)",
       "Bash(pnpm test:unit)",
       "Bash(pnpm test:unit *)",
-      "Bash(pnpm check:catalogus)",
+      "Bash(pnpm check:catalog)",
       "Bash(pnpm check:migrations)",
       "Bash(pnpm check:secdef)",
       "Bash(pnpm check:docs-drift)",
@@ -197,6 +197,7 @@
       "pnpm pr:create *",
       "pnpm pr:reply *",
       "pnpm issue:leerpunt *",
+      "pnpm issue:lesson *",
       "pnpm starter:release *",
       "pnpm test:db *",
       "pnpm ui:check *",
@@ -208,6 +209,7 @@
       "gh api *",
       "pnpm pr:verify *",
       "pnpm meting *",
+      "pnpm metrics *",
       "node scripts/kit/signal-search.mjs *",
       "node scripts/kit/retro.mjs *"
     ],
@@ -230,22 +232,22 @@
     "PreToolUse": [
       {
         "matcher": "Edit|Write|MultiEdit|NotebookEdit|Bash|mcp__.*",
-        "hooks": [{ "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/rolhek.mjs\"", "timeout": 10, "onFailure": "block" }]
+        "hooks": [{ "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/role-gate.mjs\"", "timeout": 10, "onFailure": "block" }]
       },
-      { "hooks": [{ "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/meting.mjs\"", "timeout": 5 }] }
+      { "hooks": [{ "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/metrics.mjs\"", "timeout": 5 }] }
     ],
-    "PermissionRequest": [{ "hooks": [{ "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/meting.mjs\"", "timeout": 5 }] }],
-    "PermissionDenied": [{ "hooks": [{ "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/meting.mjs\"", "timeout": 5 }] }],
-    "PostToolUse": [{ "matcher": "Edit|Write|MultiEdit", "hooks": [{ "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/werkstraat.mjs\" post-edit", "timeout": 60 }] }, { "hooks": [{ "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/meting.mjs\"", "timeout": 5 }] }],
-    "PostToolUseFailure": [{ "hooks": [{ "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/meting.mjs\"", "timeout": 5 }] }],
-    "UserPromptSubmit": [{ "hooks": [{ "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/meting.mjs\"", "timeout": 5 }] }],
-    "Stop": [{ "hooks": [{ "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/werkstraat.mjs\" stop", "timeout": 300 }] }, { "hooks": [{ "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/meting.mjs\"", "timeout": 5 }] }],
-    "SessionEnd": [{ "hooks": [{ "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/meting.mjs\"", "timeout": 5 }] }],
-    "SubagentStop": [{ "matcher": "developer|tester|reviewer", "hooks": [{ "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/werkstraat.mjs\" subagent-stop", "timeout": 600 }] }],
-    "SessionStart": [{ "matcher": "startup|resume|clear|compact|fork", "hooks": [{ "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/werkstraat.mjs\" session-start", "timeout": 30 }] }, { "matcher": "startup", "hooks": [{ "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/werkstraat.mjs\" toolchain-herstel", "timeout": 600 }] }],
-    "Notification": [{ "hooks": [{ "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/melding.mjs\"", "timeout": 10 }] }]
+    "PermissionRequest": [{ "hooks": [{ "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/metrics.mjs\"", "timeout": 5 }] }],
+    "PermissionDenied": [{ "hooks": [{ "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/metrics.mjs\"", "timeout": 5 }] }],
+    "PostToolUse": [{ "matcher": "Edit|Write|MultiEdit", "hooks": [{ "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/workflow.mjs\" post-edit", "timeout": 60 }] }, { "hooks": [{ "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/metrics.mjs\"", "timeout": 5 }] }],
+    "PostToolUseFailure": [{ "hooks": [{ "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/metrics.mjs\"", "timeout": 5 }] }],
+    "UserPromptSubmit": [{ "hooks": [{ "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/metrics.mjs\"", "timeout": 5 }] }],
+    "Stop": [{ "hooks": [{ "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/workflow.mjs\" stop", "timeout": 300 }] }, { "hooks": [{ "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/metrics.mjs\"", "timeout": 5 }] }],
+    "SessionEnd": [{ "hooks": [{ "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/metrics.mjs\"", "timeout": 5 }] }],
+    "SubagentStop": [{ "matcher": "developer|tester|reviewer", "hooks": [{ "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/workflow.mjs\" subagent-stop", "timeout": 600 }] }],
+    "SessionStart": [{ "matcher": "startup|resume|clear|compact|fork", "hooks": [{ "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/workflow.mjs\" session-start", "timeout": 30 }] }, { "matcher": "startup", "hooks": [{ "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/workflow.mjs\" toolchain-repair", "timeout": 600 }] }],
+    "Notification": [{ "hooks": [{ "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/notification.mjs\"", "timeout": 10 }] }]
   },
-  "statusLine": { "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/statusregel.mjs\"" },
+  "statusLine": { "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/status-line.mjs\"" },
   "env": { "CLAUDE_SECURITY_SCAN_TIP": "off" },
   "enabledPlugins": {
     "agentic-council@synced": false,

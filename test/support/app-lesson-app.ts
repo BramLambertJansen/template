@@ -43,7 +43,9 @@ const sent = method === 'GET' ? null : input ?? JSON.stringify(Object.fromEntrie
 fs.appendFileSync(dir + '/hosts', (process.env.GH_HOST ?? '') + '\\n');
 fs.appendFileSync(dir + '/log.jsonl', JSON.stringify({ method, endpoint, query, input: sent }) + '\\n');
 const routes = JSON.parse(fs.readFileSync(dir + '/routes.json', 'utf8'));
-const { status = 200, body = { message: 'Not Found' }, raw, sleepMs } = routes[key] ?? { status: 404 };
+// A list route under key + '&labels=<name>' answers that label only; without one the plain list answers every label.
+const route = routes[key + '&labels=' + query.labels] ?? routes[key] ?? { status: 404 };
+const { status = 200, body = { message: 'Not Found' }, raw, sleepMs } = route;
 if (sleepMs !== undefined) Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, sleepMs);
 if (raw !== undefined) process.stdout.write(raw);
 else if (status >= 400) {
@@ -64,7 +66,7 @@ export const cardOf = (extra: Readonly<Record<string, unknown>> = {}): string =>
     commit: COMMIT,
     releaseHash: '',
     kitFiles: { 'scripts/kit/check-kit.mjs': 'x', '.claude/review/README.md': 'x' },
-    seedFiles: { 'src/shared/app.ts': 'x', 'docs/gouden-pad.md': 'x' },
+    seedFiles: { 'src/shared/app.ts': 'x', 'docs/golden-path.md': 'x' },
     ...extra,
   });
 
@@ -146,7 +148,7 @@ export const issue = (extra: Readonly<Record<string, unknown>> = {}): Route => (
   body: {
     state: 'open',
     repository_url: `https://api.github.com/repos/${KIT}`,
-    labels: [{ name: 'leerpunt' }],
+    labels: [{ name: 'lesson' }],
     body: '### Source\n\n- signal: check+kit; the check; SECRET-BODY\n',
     ...extra,
   },
@@ -154,7 +156,7 @@ export const issue = (extra: Readonly<Record<string, unknown>> = {}): Route => (
 
 export const routesFor = (title: string): Routes => ({
   [LIST]: { body: [] },
-  [CREATE]: { body: { number: 12, html_url: NEW_URL, labels: [{ name: 'leerpunt' }], body: 'SECRET-BODY' } },
+  [CREATE]: { body: { number: 12, html_url: NEW_URL, labels: [{ name: 'lesson' }], body: 'SECRET-BODY' } },
   [ISSUE]: issue(),
   [COMMENT]: { body: { html_url: COMMENT_URL, body: 'SECRET-BODY' } },
   [PATCH]: { body: { title, body: 'SECRET-BODY' } },

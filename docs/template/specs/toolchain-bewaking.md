@@ -46,14 +46,14 @@ the token of the workflow, as rail work (see Roles and who sees what).
 
 ## Copy the shape of
 
-No resource from `docs/gouden-pad.md`. Rail work follows existing shapes:
+No resource from `docs/golden-path.md`. Rail work follows existing shapes:
 
-- `scripts/kit/dependency-achterstand.mjs`: a pure assessment with `nu` as input, an API layer with an injectable
+- `scripts/kit/dependency-backlog.mjs`: a pure assessment with `nu` as input, an API layer with an injectable
   `fetch`, exit codes 0/1/2 and only `node:` and relative imports.
-- `scripts/kit/leerpunt-check.mjs`: writing an issue with the token of the workflow.
-- `.github/workflows/dependency-achterstand.yml`: a weekly job with `concurrency`, checkout without credentials and mise
+- `scripts/kit/lesson-check.mjs`: writing an issue with the token of the workflow.
+- `.github/workflows/dependency-backlog.yml`: a weekly job with `concurrency`, checkout without credentials and mise
   for node.
-- `test/rails/dependency-achterstand-workflow.test.ts`: workflow checks on text.
+- `test/rails/dependency-backlog-workflow.test.ts`: workflow checks on text.
 
 ## Reuse and UX
 
@@ -272,7 +272,7 @@ On an error one of these lines follows:
   - The workflow stays read-only (`permissions: read-all`; `check-runs` falls under it).
 - **`docs/framework.md` §3:** the line "Enforced by" names `pnpm check:toolchain` and the workflow `toolchain`
   (R-PROV-04).
-- **`test/scripts/github-ruleset.test.ts`:** `NIET_VERPLICHT` gets the job `toolchain`, because it does not run on a PR
+- **`test/scripts/github-ruleset.test.ts`:** `NOT_MANDATORY` gets the job `toolchain`, because it does not run on a PR
   (R-CI-01). The reason is in the PR (R-TEST-02).
 - **`package.json`:** the script `check:toolchain`.
 - **`.github/workflows/toolchain.yml`:** new, protected path.
@@ -290,7 +290,7 @@ On an error one of these lines follows:
   - the assessment is a pure function over the pins, fixed registry fixtures and `nu`;
   - the source layer and the issue layer get a fake `fetch` that records the calls;
   - there is no network.
-- **Rails:** the workflow text, in the same way as `test/rails/dependency-achterstand-workflow.test.ts`.
+- **Rails:** the workflow text, in the same way as `test/rails/dependency-backlog-workflow.test.ts`.
 - **Locally:** `pnpm check:toolchain` once against the real sources; the result goes into the PR.
 - **After the merge:** the owner starts the workflow once with `workflow_dispatch` and sees the issue or `No issue needed.`
 

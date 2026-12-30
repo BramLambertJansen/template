@@ -20,17 +20,22 @@ describe('the starter layer config', () => {
   });
 
   test('has no spec, ADR, R-id or ratchet wording', () => {
-    expectAbsent(overlay, /ADR \d|R-[A-Z]+-\d|ratchet|baseline\.json|\bspec [a-z]|framework|koppelingsvorm/, {
-      recognizes: [
-        'ADR 0040',
-        'R-EXC-07',
-        'the ratchet',
-        'baseline.json',
-        'spec mail-outbox',
-        'framework §2',
-        'koppelingsvorm',
-      ],
-    });
+    expectAbsent(
+      overlay,
+      /ADR \d|R-[A-Z]+-\d|ratchet|baseline\.json|\bspec [a-z]|framework|koppelingsvorm|integration-form/,
+      {
+        recognizes: [
+          'ADR 0040',
+          'R-EXC-07',
+          'the ratchet',
+          'baseline.json',
+          'spec mail-outbox',
+          'framework §2',
+          'koppelingsvorm',
+          'check-integration-form',
+        ],
+      },
+    );
   });
 
   test('is declared as a check script, a CI job and a required check', () => {
@@ -122,7 +127,7 @@ describe('check:layers on a small app', () => {
     const refused = run(root);
 
     expect(refused.status).not.toBe(0);
-    expect(refused.out).toContain('web-niet-naar-api');
+    expect(refused.out).toContain('web-not-to-api');
   });
 
   test('refuses src/shared -> src/web', () => {
@@ -133,7 +138,7 @@ describe('check:layers on a small app', () => {
     const refused = run(root);
 
     expect(refused.status).not.toBe(0);
-    expect(refused.out).toContain('shared-alleen-shared');
+    expect(refused.out).toContain('shared-only-shared');
   });
 
   test('refuses src/core -> app code', () => {
@@ -144,7 +149,7 @@ describe('check:layers on a small app', () => {
     const refused = run(root);
 
     expect(refused.status).not.toBe(0);
-    expect(refused.out).toContain('core-niet-naar-app');
+    expect(refused.out).toContain('core-not-to-app');
   });
 
   test('refuses production code that imports a testing module, and accepts a test file', () => {
@@ -160,7 +165,7 @@ describe('check:layers on a small app', () => {
     const refused = run(production);
 
     expect(refused.status).not.toBe(0);
-    expect(refused.out).toContain('testing-alleen-in-tests');
+    expect(refused.out).toContain('testing-only-in-tests');
     expect(run(test_).status).toBe(0);
   });
 
@@ -175,11 +180,11 @@ describe('check:layers on a small app', () => {
   };
 
   test.each([
-    ['a database driver', "import pg from 'pg';\nexport const y = pg;\n", 'api-alleen-querybouwer'],
+    ['a database driver', "import pg from 'pg';\nexport const y = pg;\n", 'api-only-query-builder'],
     [
       'the outbound client factory',
       "import { make } from '../outbound/create.ts';\nexport const y = make;\n",
-      'uitgaande-client-alleen-in-core',
+      'outbound-client-only-in-core',
     ],
   ])('account-module/AC-9: refuses %s in src/core/api/account', (_what, code, rule) => {
     const root = fixture({

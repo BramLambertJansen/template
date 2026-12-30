@@ -5,13 +5,13 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { readAuthority } from '../../rails/hooks/lib/authority-context.mjs';
-import { dutchGates, maintenanceOf } from '../../rails/hooks/lib/padtabel.mjs';
+import { dutchGates, maintenanceOf } from '../../rails/hooks/lib/path-table.mjs';
 import { WITHOUT_BIN } from './github-evidence.mjs';
 import { call, git as ask, GitHubError, Refusal, run } from './github-rest.mjs';
 import { CUT, fenced, list } from './kit-pr-text.mjs';
 import { AssembleError, assemble } from './starter-assemble.mjs';
 import { releaseTexts, compareVersions, VERSION_FILE, versionFrom } from './template-release.mjs';
-import { fieldOf } from './veld.mjs';
+import { fieldOf } from './field.mjs';
 
 const SCRIPT = 'starter:release';
 const STARTER = 'BramLambertJansen/app-starter';

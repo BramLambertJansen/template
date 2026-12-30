@@ -3,13 +3,13 @@ import { existsSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } fro
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { describe, expect, test } from 'vitest';
-import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
-import { key } from '../../rails/hooks/lib/meting.mjs';
+import { decide, loadConfig } from '../../rails/hooks/lib/role-gate.mjs';
+import { key } from '../../rails/hooks/lib/metrics.mjs';
 import { unsafeCast } from '../../src/core/shared/unsafe-cast.ts';
 import { envWith } from '../support/env-pairs.ts';
-import { BASES, FORMS, type BaseCtx, type Role } from './rolhek-aanvalscorpus.ts';
-import { PATH_CORPUS, type Row } from './rolhek-padcorpus.ts';
-import { realNetworkForms } from './netwerkvormen-kit.ts';
+import { BASES, FORMS, type BaseCtx, type Role } from './role-gate-attack-corpus.ts';
+import { PATH_CORPUS, type Row } from './role-gate-path-corpus.ts';
+import { realNetworkForms } from './network-forms-kit.ts';
 
 // Spec refusal-rule-id (docs/template/specs/refusal-rule-id.md): every refusal of the role gate carries one rule id from
 // a closed list; the id sits beside the decision (a side table), a separate `Refusal` line goes to the metrics log.
@@ -24,7 +24,7 @@ import { realNetworkForms } from './netwerkvormen-kit.ts';
 //   amendLast(decision, text)                      appends `; <text>` to the last deny reason, the id stays
 //   ruleIdsOf(decision)                            one id per `decision.deny` entry, in order (side table)
 // `mergeRefusals` is tested for the deny list only; ask and context are moved by the same call in the tree walk but
-// carry no id. The text appended by `amendLast` is `'; ' + text` (as `TAKEOVER_ROUTE` at rolhek.mjs:163 does today).
+// carry no id. The text appended by `amendLast` is `'; ' + text` (as `TAKEOVER_ROUTE` at role-gate.mjs:163 does today).
 
 const root = process.cwd();
 const config = loadConfig(readFileSync(path.resolve(import.meta.dirname, '../../.claude/gates.json'), 'utf8'));
@@ -480,7 +480,7 @@ describe('refusal-rule-id/AC-3 only the helpers change a deny list', () => {
 
   const MODULES = ((): string[] => {
     const dir = path.join(root, 'rails/hooks/lib');
-    const fixed = ['rolhek.mjs', 'zelfladend.mjs'];
+    const fixed = ['role-gate.mjs', 'self-loading.mjs'];
     const more = readdirSync(dir)
       .filter((f) => f.endsWith('.mjs') && f !== 'refusal-rules.mjs' && !fixed.includes(f))
       .filter((f) => /\bdeny\s*:\s*\[\s*\]|\.deny\s*\.\s*push\b/.test(readFileSync(path.join(dir, f), 'utf8')));
@@ -492,14 +492,14 @@ describe('refusal-rule-id/AC-3 only the helpers change a deny list', () => {
     expect(findForbidden(source)).toStrictEqual([]);
   });
 
-  test('refusal-rule-id/AC-3 the modules checked include rolhek.mjs and zelfladend.mjs, never refusal-rules.mjs', () => {
-    expect(MODULES).toContain('rails/hooks/lib/rolhek.mjs');
-    expect(MODULES).toContain('rails/hooks/lib/zelfladend.mjs');
+  test('refusal-rule-id/AC-3 the modules checked include role-gate.mjs and self-loading.mjs, never refusal-rules.mjs', () => {
+    expect(MODULES).toContain('rails/hooks/lib/role-gate.mjs');
+    expect(MODULES).toContain('rails/hooks/lib/self-loading.mjs');
     expect(MODULES.some((m) => m.endsWith('refusal-rules.mjs'))).toBe(false);
   });
 
-  test('refusal-rule-id/AC-3 rolhek.mjs and zelfladend.mjs use the helpers', () => {
-    const source = ['rolhek.mjs', 'zelfladend.mjs']
+  test('refusal-rule-id/AC-3 role-gate.mjs and self-loading.mjs use the helpers', () => {
+    const source = ['role-gate.mjs', 'self-loading.mjs']
       .map((f) => readFileSync(path.join(root, 'rails/hooks/lib', f), 'utf8'))
       .join('\n');
     expect(source).toMatch(/\brefuse\(/);
@@ -528,7 +528,7 @@ interface Result {
 }
 
 function runGate(payload: Record<string, unknown>, measurementDir: string | undefined): Result {
-  const result = spawnSync('node', ['rails/hooks/rolhek.mjs'], {
+  const result = spawnSync('node', ['rails/hooks/role-gate.mjs'], {
     cwd: root,
     input: JSON.stringify({ session_id: SESSION, hook_event_name: 'PreToolUse', cwd: root, ...payload }),
     encoding: 'utf8',
@@ -723,7 +723,7 @@ describe('refusal-rule-id/AC-5 the recorder never changes a verdict', () => {
   test('refusal-rule-id/AC-5 the deny exit code and message are the same as without recording (sanity: exit 2, rolhek: lines)', () => {
     const result = runGate(bashPayload('git push origin main'), tmp('refusal-ok-'));
     expect(result.status).toBe(2);
-    expect(result.stderr).toBe('rolhek: push to main is forbidden; open a PR\n');
+    expect(result.stderr).toBe('role gate: push to main is forbidden; open a PR\n');
     expect(result.stdout).toBe('');
   });
 });
@@ -734,7 +734,7 @@ describe('refusal-rule-id/AC-6 an internal error is refused and recorded', () =>
     const cwd = wrongRepo();
     const result = runGate({ ...bashPayload('git status'), cwd }, dir);
     expect(result.status).toBe(2);
-    expect(result.stderr.startsWith('rolhek: internal error, so refused:')).toBe(true);
+    expect(result.stderr.startsWith('role gate: internal error, so refused:')).toBe(true);
     expect(result.stdout).toBe('');
     const lines = refusals(dir);
     expect(lines).toHaveLength(1);
@@ -779,7 +779,7 @@ function shopWith(withRefusal: boolean): string {
 
 function measurement(dir: string, ...args: string[]): string {
   const cwd = tmp('refusal-overview-cwd-');
-  const result = spawnSync('node', [path.join(root, 'scripts/kit/meting.mjs'), ...args], {
+  const result = spawnSync('node', [path.join(root, 'scripts/kit/metrics.mjs'), ...args], {
     cwd,
     encoding: 'utf8',
     env: envWith(process.env, { METING_DIR: dir, METING_GH: 'false' }),
@@ -789,7 +789,7 @@ function measurement(dir: string, ...args: string[]): string {
 }
 
 // CHANGED (spec schaduwmodus-weg): the title no longer compares with the removed Schaduw line.
-describe('refusal-rule-id/AC-7 pnpm meting skips a Refusal line', () => {
+describe('refusal-rule-id/AC-7 pnpm metrics skips a Refusal line', () => {
   test('refusal-rule-id/AC-7 the text overview with and without Refusal lines is equal', () => {
     const without = measurement(shopWith(false));
     const withIt = measurement(shopWith(true));
@@ -816,7 +816,7 @@ describe('refusal-rule-id/AC-7 pnpm meting skips a Refusal line', () => {
   });
 
   test('refusal-rule-id/AC-7 the help text says Refusal lines count nowhere', () => {
-    const help = spawnSync('node', [path.join(root, 'scripts/kit/meting.mjs'), '--help'], { encoding: 'utf8' }).stdout;
+    const help = spawnSync('node', [path.join(root, 'scripts/kit/metrics.mjs'), '--help'], { encoding: 'utf8' }).stdout;
     expect(help).toContain('Refusal');
   });
 });
@@ -832,8 +832,8 @@ describe('refusal-rule-id/AC-8 the docs name the Refusal record', () => {
     expect(line).toMatch(/Refusal|rule id/);
   });
 
-  test('refusal-rule-id/AC-8 "Metingen lezen" in docs/operations/agent-doorloop.md names Refusal', () => {
-    const text = readFileSync(path.join(root, 'docs/operations/agent-doorloop.md'), 'utf8');
+  test('refusal-rule-id/AC-8 "Metingen lezen" in docs/operations/agent-walkthrough.md names Refusal', () => {
+    const text = readFileSync(path.join(root, 'docs/operations/agent-walkthrough.md'), 'utf8');
     const start = text.indexOf('## Metingen lezen');
     expect(start).toBeGreaterThanOrEqual(0);
     const next = text.indexOf('\n## ', start + 1);
@@ -841,8 +841,8 @@ describe('refusal-rule-id/AC-8 the docs name the Refusal record', () => {
     expect(section).toContain('Refusal');
   });
 
-  test('refusal-rule-id/AC-8 the help text of scripts/kit/meting.mjs names Refusal', () => {
-    const source = readFileSync(path.join(root, 'scripts/kit/meting.mjs'), 'utf8');
+  test('refusal-rule-id/AC-8 the help text of scripts/kit/metrics.mjs names Refusal', () => {
+    const source = readFileSync(path.join(root, 'scripts/kit/metrics.mjs'), 'utf8');
     const start = source.indexOf('const HELP = `');
     const end = source.indexOf('`;', start);
     expect(start).toBeGreaterThanOrEqual(0);

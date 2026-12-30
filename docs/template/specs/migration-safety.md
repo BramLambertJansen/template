@@ -25,10 +25,10 @@ No migration, table, grant or policy. Only a static check in `pnpm check:migrati
 
 ### What is read
 
-- Only migrations **added** since the comparison point (`vergelijkingspunt`, `ouderToegevoegd`). In an app, one that is unchanged in the
+- Only migrations **added** since the comparison point (`comparisonPoint`, `addedOlder`). In an app, one that is unchanged in the
   template is exempt (`inTemplate`): the app may not change it. The template ref is read only when an added migration has an error.
   An app made from the starter has no template ref: there the birth card says what is unchanged (spec [kit-migrations](kit-migrations.md)).
-- Only the up section (`upDeel`), read with `lexPostgres` and split at `;`. The text in the body of a `create function` or
+- Only the up section (`upPart`), read with `lexPostgres` and split at `;`. The text in the body of a `create function` or
   `create procedure` does not run then, so it is free; rules 4 and 8 say when a call counts.
 - One error per rule per statement, on the line where the statement starts.
 
@@ -90,14 +90,14 @@ n/a — no external service.
 
 ## Copy the shape of
 
-- `scripts/kit/check-migrations.mjs` — `migratieVormRegels` (pure function over `{ naam, sql }[]`), `tokenStatements`, and `volgorde` for
-  the template exemption with `templateOntbreekt`.
-- `test/rails/check-migrations-vorm.test.ts` — literal messages, both sides per rule, the generator output.
+- `scripts/kit/check-migrations.mjs` — `migrationFormLines` (pure function over `{ naam, sql }[]`), `tokenStatements`, and `volgorde` for
+  the template exemption with `templateMissing`.
+- `test/rails/check-migrations-form.test.ts` — literal messages, both sides per rule, the generator output.
 - `test/rails/template-repo-check-migrations.test.ts` — an app repo with and without a template ref, the CLI with a redirected fetch.
 
 ## Reuse and UX
 
-- Existing components: `lexPostgres`, `upDeel`, `ouderToegevoegd`, `inTemplate`, `isTemplate`. New: `scripts/kit/migration-safety.mjs` with one export,
+- Existing components: `lexPostgres`, `upPart`, `addedOlder`, `inTemplate`, `isTemplate`. New: `scripts/kit/migration-safety.mjs` with one export,
   `migrationSafetyLines(files)`, `files: { naam, sql }[]`, returning `string[]`; it reads statements with `scripts/kit/migration-statements.mjs` and the actions of `alter table` with `scripts/kit/migration-columns.mjs`. It imports nothing from `check-migrations.mjs` (no cycle).
 - States, focus order and keyboard: n/a, no screen.
 - All visible text verbatim. A rule: `db/migrations/<file>:<line>: <what>; allowed: <safe form>, or a reason directly above the
@@ -186,13 +186,13 @@ n/a — no external service.
 - **migration-safety/AC-25** — The migration that `pnpm new:resource` writes is green. Test: `test/rails/migration-safety.test.ts`
 - **migration-safety/AC-26** — The committed `20261114120000_roles_register.sql`, given to `migrationSafetyLines`, has exactly one error: `constraint` on line
   152. Test: `test/rails/migration-safety.test.ts`
-- **migration-safety/AC-27** — `migratieOordeel` is red on an added migration with `drop table t`. Test: `test/rails/migration-safety-added.test.ts`
-- **migration-safety/AC-28** — `migratieOordeel` gives no error for that file when it is already in the comparison point, or when the comparison point has no
+- **migration-safety/AC-27** — `migrationVerdict` is red on an added migration with `drop table t`. Test: `test/rails/migration-safety-added.test.ts`
+- **migration-safety/AC-28** — `migrationVerdict` gives no error for that file when it is already in the comparison point, or when the comparison point has no
   migrations at all. Test: `test/rails/migration-safety-added.test.ts`
 - **migration-safety/AC-29** — In an app, an added migration with an error, older or newer than the newest existing one, is green when the template ref has it
   with the same name and content, and red when the content differs. In the template itself it is red. Test:
   `test/rails/migration-safety-added.test.ts`
-- **migration-safety/AC-30** — In an app without a readable template ref, an added migration with an error gives `templateOntbreekt: true` and keeps
+- **migration-safety/AC-30** — In an app without a readable template ref, an added migration with an error gives `templateMissing: true` and keeps
   its errors; the CLI then fetches the template and is green when the file is unchanged there. A newer added migration without an error
   fetches nothing. Test: `test/rails/migration-safety-added.test.ts`
 - **migration-safety/AC-31** — `files` in `.kit/starter.json` names `scripts/kit/migration-safety.mjs`. Test:
@@ -231,7 +231,7 @@ The check reads text, not an SQL tree, and does not know how full a table is. Th
 - `docs/framework.md` R-DB-07, after "expand/contract": "an added migration that locks or loses data in a filled database gives a reason in the
   file, `-- unsafe-ok(<rule>): <reason>` (`check:migrations`)". The same text literally in `.claude/rules/database.md` (mirror). "Enforced by" in §6 and "Built" in
   `.claude/rules/database.md` name the check. R-DB-08 stays as it is: it asks for a policy and a function and does not say in which migration.
-- `docs/nieuwe-app.md`, the table "A red check during a template update": a row for this error on an own migration (safe form or reason) and on
+- `docs/new-app.md`, the table "A red check during a template update": a row for this error on an own migration (safe form or reason) and on
   a template migration (`git fetch --no-tags template main`, never change it).
 - `docs/template-changelog.d/`: a fragment, with under "Bij een update" that an app's own migration that is not merged yet can turn red.
 - `docs/roadmap.md`, "Migrations without dynamic SQL in a `do` block": closes with rule 8, which refuses every `do` in an added migration, also with an
@@ -242,10 +242,10 @@ The check reads text, not an SQL tree, and does not know how full a table is. Th
   `check:migrations`.
 - `.kit/floor.json`: no titles. The floor list proves ten fixed outcomes (floor-list/AC-1), all about security, landing or agent limits; downtime and lost rows are none
   of them, and the migration tests already listed there guard RLS and committed migrations.
-- Checks: `check:migrations`. Unchanged: `check:secdef`, `test:db`, `test/security/resources.ts`, permissions, `scripts/kit/templates/migratie.sql.tmpl`,
-  `scripts/kit/migratie-volgorde.mjs`, `.claude/skills/migration/SKILL.md` (the message itself says what is allowed).
+- Checks: `check:migrations`. Unchanged: `check:secdef`, `test:db`, `test/security/resources.ts`, permissions, `scripts/kit/templates/migration.sql.tmpl`,
+  `scripts/kit/migration-order.mjs`, `.claude/skills/migration/SKILL.md` (the message itself says what is allowed).
 - Living specs: `migratiepoorten` and `template-update` keep their criteria. A safe form in two migrations takes two PRs where a PR holds at most
-  one new migration (`docs/operations/agent-doorloop.md`).
+  one new migration (`docs/operations/agent-walkthrough.md`).
 
 ## Out of scope
 
@@ -258,7 +258,7 @@ The check reads text, not an SQL tree, and does not know how full a table is. Th
 - The developer first stubs `migrationSafetyLines` with its final signature (returns `[]`), so that the tester's tests fail on an assertion. The green
   sides of the criteria, AC-8, AC-16, AC-25 and AC-28 pass on the stub: they guard against false alarms.
 - `pnpm exec vitest run test/rails test/scripts/starter-manifest.test.ts`, then `pnpm check:migrations`, `pnpm typecheck`, `pnpm lint`, `pnpm ratchet`.
-- Existing tests that drive `migratieOordeel` or the CLI add only `create table` or `select` migrations, so they stay green unchanged.
+- Existing tests that drive `migrationVerdict` or the CLI add only `create table` or `select` migrations, so they stay green unchanged.
 - Measured on Postgres 16 while writing: the lock of every policy, RLS, owner and trigger statement (`pg_locks`) and after `not valid`; which `add column` forms
   scan or rewrite the table (AC-4, AC-15); that `not valid` is refused on unique and exclude; that `drop function … cascade` and `drop domain … cascade`
   take columns along; 0 rows for an `update` under forced RLS.

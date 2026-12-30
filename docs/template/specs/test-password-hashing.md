@@ -131,7 +131,7 @@ n/a — no external service.
   `test/rails/test-password-hashing.test.ts`; `test/rails/depcruise.test.ts` (fixture) and
   `src/core/api/server/compose.test.ts` (captured config) get a case naming their AC id (existing tests extended because
   this spec adds a rule).
-- Docs: `docs/operations/testuitvoering.md` (one line: int tests use the cheap test hashing; real cost in AC-1),
+- Docs: `docs/operations/running-tests.md` (one line: int tests use the cheap test hashing; real cost in AC-1),
   a fragment in `docs/template-changelog.d/`.
 - Security review (skill `security-review`) on the build PR: it touches auth.
 

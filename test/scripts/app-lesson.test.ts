@@ -1,4 +1,4 @@
-// Spec app-lessons: `pnpm issue:leerpunt` in an app, as a child process in a real repository with a recording `gh`.
+// Spec app-lessons: `pnpm issue:lesson` in an app, as a child process in a real repository with a recording `gh`.
 import { execFileSync } from 'node:child_process';
 import { chmodSync, existsSync, linkSync, renameSync, rmSync, symlinkSync } from 'node:fs';
 import path from 'node:path';
@@ -62,7 +62,7 @@ const send = (args: readonly string[], options: RunOptions = {}) => sendIn(app, 
 const calls = (ran: Ran) => ran.calls.map((call) => `${call.method} ${call.endpoint}`);
 const writes = (ran: Ran) => calls(ran).filter((call) => !call.startsWith('GET '));
 const outcome = (ran: Ran) => ({ status: ran.status, stdout: ran.stdout, stderr: ran.stderr, calls: calls(ran) });
-const line = (said: string) => `issue:leerpunt: ${said}\n`;
+const line = (said: string) => `issue:lesson: ${said}\n`;
 const stopped = (status: number, said: string, made: readonly string[] = []) => ({
   status,
   stdout: '',
@@ -77,8 +77,10 @@ const printed = (said: string, made: readonly string[]) => ({
 });
 
 const LIST_CALL = `GET repos/${KIT}/issues`;
+// CHANGED (english-conversion-names, rule 5 point 7): create lists the open lessons once per label name.
+const BOTH_LISTS = [LIST_CALL, LIST_CALL];
 const MADE: Record<Form, readonly string[]> = {
-  create: [LIST_CALL, CREATE],
+  create: [...BOTH_LISTS, CREATE],
   comment: [ISSUE, COMMENT],
   update: [ISSUE, PATCH],
 };
@@ -160,7 +162,7 @@ describe.concurrent('the form of the command', () => {
   )('app-lessons/AC-4: "$name" gets the usage line without a call', async ({ args }) => {
     const ran = await send([...args, NO]);
     expect([ran.status, ran.stdout, calls(ran)]).toStrictEqual([1, '', []]);
-    expect(ran.stderr).toMatch(/^issue:leerpunt: usage: .*\n$/);
+    expect(ran.stderr).toMatch(/^issue:lesson: usage: .*\n$/);
     for (const part of ['create', 'comment', 'update', '--opens-app=']) expect(ran.stderr).toContain(part);
   });
 });
@@ -177,8 +179,10 @@ describe.concurrent('what a sent lesson does', () => {
   test('app-lessons/AC-3: create lists the open lessons and posts title, body and the label only', async () => {
     const ran = await send(words('create'));
     expect(outcome(ran)).toStrictEqual(printed(SENT.create, MADE.create));
-    expect(ran.calls[0]?.query).toStrictEqual({ labels: 'leerpunt', state: 'open', per_page: '100', page: '1' });
-    expect(JSON.parse(ran.calls[1]?.input ?? 'null')).toStrictEqual({ title: TITLE, body: BODY, labels: ['leerpunt'] });
+    expect(ran.calls.slice(0, 2).map((call) => call.query)).toStrictEqual(
+      ['lesson', 'leerpunt'].map((labels) => ({ labels, state: 'open', per_page: '100', page: '1' })),
+    );
+    expect(JSON.parse(ran.calls[2]?.input ?? 'null')).toStrictEqual({ title: TITLE, body: BODY, labels: ['lesson'] });
   });
 
   test('app-lessons/AC-3: comment reads the lesson and posts the body only', async () => {
@@ -195,7 +199,7 @@ describe.concurrent('what a sent lesson does', () => {
 
   test('app-lessons/AC-3: an answer on create without the label gets the label line', async () => {
     const routes = { ...routesFor(TITLE), [CREATE]: { body: { number: 12, html_url: NEW_URL, labels: [] } } };
-    const said = 'lesson #12 has no label, so the kit does not see it: tell the owner to add leerpunt';
+    const said = 'lesson #12 has no label, so the kit does not see it: tell the owner to add lesson';
     expect(outcome(await send(words('create'), { routes }))).toStrictEqual(stopped(2, said, MADE.create));
   });
 
@@ -362,7 +366,7 @@ describe('the files', () => {
     symlinkSync('real-text', path.join(linked.root, '.pr-text'));
     const ran = await sendIn(linked, args);
     expect([ran.status, calls(ran)]).toStrictEqual([1, []]);
-    expect(ran.stderr).toMatch(/^issue:leerpunt: \.pr-text\/f\d+\.md is not allowed \(.+\)\n$/);
+    expect(ran.stderr).toMatch(/^issue:lesson: \.pr-text\/f\d+\.md is not allowed \(.+\)\n$/);
   });
 });
 
@@ -412,14 +416,14 @@ describe.concurrent('a lesson that is open already', () => {
       [PAGE(2)]: { body: [same(90), same(40)] },
     };
     const ran = await send(words('create'), { routes });
-    expect(outcome(ran)).toStrictEqual(stopped(1, openLine(40), [LIST_CALL, LIST_CALL]));
-    expect(ran.calls.map((call) => call.query['page'])).toStrictEqual(['1', '2']);
+    expect(outcome(ran)).toStrictEqual(stopped(1, openLine(40), [...BOTH_LISTS, ...BOTH_LISTS]));
+    expect(ran.calls.map((call) => call.query['page'])).toStrictEqual(['1', '2', '1', '2']);
   });
 
   test('app-lessons/AC-8: a match on the second page only is found', async () => {
     const routes = { ...routesFor(TITLE), [LIST]: { body: hundred }, [PAGE(2)]: { body: [same(8)] } };
     const ran = await send(words('create'), { routes });
-    expect(outcome(ran)).toStrictEqual(stopped(1, openLine(8), [LIST_CALL, LIST_CALL]));
+    expect(outcome(ran)).toStrictEqual(stopped(1, openLine(8), [...BOTH_LISTS, ...BOTH_LISTS]));
   });
 
   test('app-lessons/AC-8: a pull request and a name in a sentence do not count', async () => {
@@ -440,7 +444,7 @@ describe.concurrent('a lesson that is open already', () => {
   ])('app-lessons/AC-8: a lesson with %s counts', async (_case, body) => {
     const routes = { ...routesFor(TITLE), [LIST]: { body: [{ number: 5, body }] } };
     const ran = await send(words('create'), { routes });
-    expect(outcome(ran)).toStrictEqual(stopped(1, openLine(5), [LIST_CALL]));
+    expect(outcome(ran)).toStrictEqual(stopped(1, openLine(5), BOTH_LISTS));
   });
 
   test('app-lessons/AC-11: update goes out on a lesson with this signal as one of two lines', async () => {
@@ -460,7 +464,7 @@ describe.concurrent('a lesson that is open already', () => {
   ])('app-lessons/AC-9: a list that is %s gives exit 2 and no write', async (_case, route) => {
     const ran = await send(words('create'), { routes: { ...routesFor(TITLE), [LIST]: route } });
     expect([ran.status, ran.stdout, writes(ran), calls(ran).length]).toStrictEqual([2, '', [], 1]);
-    expect(ran.stderr).toMatch(/^issue:leerpunt: GitHub .+ on GET repos\/\{kit\}\/issues; nothing was sent\..*\n$/);
+    expect(ran.stderr).toMatch(/^issue:lesson: GitHub .+ on GET repos\/\{kit\}\/issues; nothing was sent\..*\n$/);
     expect(ran.stderr).not.toContain('SECRET-BODY');
   });
 
@@ -479,7 +483,7 @@ describe.concurrent('a lesson that is open already', () => {
 
   test('app-lessons/AC-9: 99 on page 10 is compared and the lesson goes out', async () => {
     const ran = await send(words('create'), { routes: full(99) });
-    expect(outcome(ran)).toStrictEqual(printed(SENT.create, [...TEN, CREATE]));
+    expect(outcome(ran)).toStrictEqual(printed(SENT.create, [...TEN, ...TEN, CREATE]));
   });
 });
 
@@ -491,7 +495,7 @@ describe.concurrent('the target of comment and update', () => {
       { name: 'gives 404', route: { status: 404, body: { message: 'SECRET-BODY' } } },
       { name: 'is closed', route: issue({ state: 'closed' }) },
       { name: 'is a pull request', route: issue({ pull_request: { url: 'u' } }) },
-      { name: 'has no label leerpunt', route: issue({ labels: [{ name: 'bug' }] }) },
+      { name: 'has no label lesson', route: issue({ labels: [{ name: 'bug' }] }) },
       { name: 'is of another repository', route: issue({ repository_url: 'https://api.github.com/repos/other/kit' }) },
     ].flatMap((row) => (['comment', 'update'] as const).map((form) => ({ ...row, form }))),
   )('app-lessons/AC-10: $form on a number that $name writes nothing', async ({ route, form }) => {
@@ -554,7 +558,7 @@ describe.concurrent('GitHub refuses', () => {
 
   const uncertain = (on: Form, ran: Ran) => {
     expect([ran.status, ran.stdout, calls(ran)]).toStrictEqual([2, '', MADE[on]]);
-    expect(ran.stderr.startsWith(`issue:leerpunt: GitHub `)).toBe(true);
+    expect(ran.stderr.startsWith(`issue:lesson: GitHub `)).toBe(true);
     const end = ` on ${CALL[on]}; it may have arrived. Look at the open lessons before you send it again.\n`;
     expect(ran.stderr.endsWith(end), ran.stderr).toBe(true);
     expect(ran.stderr).not.toContain('SECRET-BODY');

@@ -41,14 +41,14 @@ class WriteFailure extends Error {}
 const E2 = 'this is not a checkout of an app with a commit and an origin on github.com.';
 const E6 = (/** @type {string} */ sha) =>
   `there is no CI run on ${sha} for a PR from this repository. Push this commit and open a PR for this branch. ` +
-  'GitHub starts no run while the PR conflicts with main: bring main in first ("Merge conflicts" in docs/gouden-pad.md).';
+  'GitHub starts no run while the PR conflicts with main: bring main in first ("Merge conflicts" in docs/golden-path.md).';
 const E7 = (/** @type {string} */ sha) =>
   `${JOB} is not finished on ${sha}. Wait until it is done, then run this again.`;
 const E9 = (/** @type {string} */ sha) =>
   `${JOB} is red on ${sha}, but its log holds no schema to take over. Read that log ("Red CI" in .claude/repo.md).`;
 const E10 =
   'CI made the schema from other files than this branch has (migrations, db/ids.json, roles or generator), because it ' +
-  'builds the branch together with main. Bring main in ("Merge conflicts" in docs/gouden-pad.md), push, wait for ' +
+  'builds the branch together with main. Bring main in ("Merge conflicts" in docs/golden-path.md), push, wait for ' +
   'check:snapshot, then run this again.';
 const E11 =
   `${CORE} would change, and that file is the kit's: a migration of this app changed a table of the kit. Undo that ` +

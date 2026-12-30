@@ -52,7 +52,7 @@ n/a — no external service.
 
 **Part A — component tokens**
 
-- **Nothing is lost** (owner requirement): every token that exists now (`node scripts/kit/feiten.mjs tokens`) keeps its
+- **Nothing is lost** (owner requirement): every token that exists now (`node scripts/kit/facts.mjs tokens`) keeps its
   name and default value, and what an app sets in `src/web/styles/theme.css` now works the same after the build. The existing
   base tokens in `components.css` (`--control-h`, `--focus-ring-width`, `--focus-ring-offset`, `--layer-*`, `--qr-*`) stay
   as they are.
@@ -60,7 +60,7 @@ n/a — no external service.
   `src/core/web/styles/components.css`. Every token has a default there: a reference to a semantic token or another
   component token, or a literal value if no semantic token exists for it (shadow, border width `1px`,
   `text-transform: none`, the current maximum width of the dialog). The look without an app theme does not change.
-- **Component names**: a fixed list in `test/ui/componenttokens.test.ts`: `button`, `control`, `card`, `dialog`, `table`,
+- **Component names**: a fixed list in `test/ui/component-tokens.test.ts`: `button`, `control`, `card`, `dialog`, `table`,
   `badge`, `tabs`, `notice`, `toast`, `shell` (spec [schillen](schillen.md)), plus the existing base groups `focus-ring`,
   `layer` and `qr`, which fall outside the limit of six. `--control-h` counts toward `control`.
 - **Source file per component** (which the source test of AC-4 reads): `src/core/web/ui/button-recipe.ts`, `input.tsx` (and the
@@ -92,13 +92,13 @@ n/a — no external service.
   (default `2px`, so equal to now). Whoever sets `--focus-ring-width` directly now keeps that working (the token stays),
   but the contrast test fails if the value drops below 2 px. A color token of a component only exists
   as a pair (`--<component>-bg` with `--<component>-fg`); the contrast test computes every pair.
-- **Findable**: `node scripts/kit/feiten.mjs tokens` shows per token the layer, the component and the default; the Tokens tab
+- **Findable**: `node scripts/kit/facts.mjs tokens` shows per token the layer, the component and the default; the Tokens tab
   on `/design-system` gets a section "Componenttokens" with the same list and the computed value. The JSON form gets those
-  fields added; existing fields (`licht`, `donker`, `bron`) stay, and `test/ui/componenttokens-catalogus.test.ts` and `test/scripts/feiten-tokens.test.ts` change along.
+  fields added; existing fields (`licht`, `donker`, `bron`) stay, and `test/ui/component-tokens-catalog.test.ts` and `test/scripts/facts-tokens.test.ts` change along.
 - **Baseline measurement**: before part A, the builder records from `main`: (1) every token declaration from
   `src/core/web/styles/primitives.css`, `semantic.css` and `components.css` with its resolved value (light and dark), in
-  `test/ui/fixtures/tokens-voor-app-thema.json`; (2) the computed style of every component in the first set, in
-  `e2e/fixtures/app-thema-baseline.json` (new) (375 and 1280 px, light and dark, without an app theme and with the style variant from
+  `test/ui/fixtures/tokens-for-app-theme.json`; (2) the computed style of every component in the first set, in
+  `e2e/fixtures/app-theme-baseline.json` (new) (375 and 1280 px, light and dark, without an app theme and with the style variant from
   AC-18). AC-1, AC-18 and AC-19 compare against it.
 - **Style variants in e2e**: a test that needs other token values (AC-2, AC-5b, AC-18) does not put them in
   `theme.css` but loads a fixture file from `e2e/fixtures/app-thema/` as an extra stylesheet of the same origin: it
@@ -152,7 +152,7 @@ n/a — no external service.
 - `src/core/web/ui/button-recipe.ts` — one CVA recipe per component.
 - `src/core/web/lib/theme.ts` — storing in `localStorage` with a fallback when storage is missing.
 - `test/ui/contrast.test.ts` — reading pairs from the CSS and computing them per recipe variant.
-- `test/ui/tokens-catalogus.test.ts` — every token findable on `/design-system`.
+- `test/ui/tokens-catalog.test.ts` — every token findable on `/design-system`.
 - `src/web/ui/token-swatch.tsx` — example of a token on `/design-system`.
 
 ## Acceptance criteria
@@ -160,59 +160,59 @@ n/a — no external service.
 **Part A**
 
 - **app-thema/AC-1** — Given no chosen app theme and no style variant, then the computed style of every component in the first
-  set equals the baseline measurement in `e2e/fixtures/app-thema-baseline.json` (new) (radius, shadow, weight, padding, border width and
-  colors at 375 and 1280 px, light and dark). Test: `e2e/app-thema-template.spec.ts`
+  set equals the baseline measurement in `e2e/fixtures/app-theme-baseline.json` (new) (radius, shadow, weight, padding, border width and
+  colors at 375 and 1280 px, light and dark). Test: `e2e/app-theme-template.spec.ts`
 - **app-thema/AC-2** — Given a style variant with `--button-radius`, then every `Button` variant has that radius and no
   other component changes; given a style variant with `--control-radius`, then `Input`, `Select`, `Textarea`, `Combobox`, `DateInput` and
-  `PasswordInput` have the same radius. Test: `e2e/app-thema.spec.ts`, `e2e/app-thema-template.spec.ts`
+  `PasswordInput` have the same radius. Test: `e2e/app-theme.spec.ts`, `e2e/app-theme-template.spec.ts`
 - **app-thema/AC-3** — Given a component with more than six tokens in `components.css`, or a token whose prefix
   is not in the list of component names, then the test fails and names the component; the base groups `focus-ring`,
-  `layer` and `qr` do not count toward the six. Test: `test/ui/componenttokens.test.ts`
+  `layer` and `qr` do not count toward the six. Test: `test/ui/component-tokens.test.ts`
 - **app-thema/AC-4** — Given a recipe in the first set, then for the properties from its token list it no longer uses a
-  semantic token or fixed class, only the component token (source test on the recipe text). Test: `test/ui/componenttokens.test.ts`
+  semantic token or fixed class, only the component token (source test on the recipe text). Test: `test/ui/component-tokens.test.ts`
 - **app-thema/AC-5** — Given a `theme.css` that sets a component color pair below the contrast limit, then the
-  contrast test fails and names the pair; given `--focus-ring-width` directly below 2 px, then the same test fails. Test: `test/ui/contrast-componenttokens.test.ts`
+  contrast test fails and names the pair; given `--focus-ring-width` directly below 2 px, then the same test fails. Test: `test/ui/contrast-component-tokens.test.ts`
 - **app-thema/AC-5b** — Given a style variant with `--density-control: 2rem` or `--density-focus-ring: 1px`, then the computed
   height of a `Button` is 44 px and the focus ring 2 px. `--density-focus-ring` is in `semantic.css`, next to
-  `--density-control`. Test: `e2e/app-thema.spec.ts`
-- **app-thema/AC-6** — Given `theme.css` with a primitive token (`--p-*`) as the target of an assignment, then the test fails. Test: `test/ui/componenttokens.test.ts`
-- **app-thema/AC-7** — Given `node scripts/kit/feiten.mjs tokens --json`, then every component token has `laag`, `component` and
-  `standaard`, and every token is in the section "Componenttokens" on `/design-system`. Test: `test/ui/componenttokens-catalogus.test.ts`
+  `--density-control`. Test: `e2e/app-theme.spec.ts`
+- **app-thema/AC-6** — Given `theme.css` with a primitive token (`--p-*`) as the target of an assignment, then the test fails. Test: `test/ui/component-tokens.test.ts`
+- **app-thema/AC-7** — Given `node scripts/kit/facts.mjs tokens --json`, then every component token has `laag`, `component` and
+  `standaard`, and every token is in the section "Componenttokens" on `/design-system`. Test: `test/ui/component-tokens-catalog.test.ts`
 - **app-thema/AC-18** — Given a style variant that only sets existing semantic tokens on `:root` (`--radius`,
   `--primary`, `--density-control`, `--font-family-sans`), as an app does in `theme.css` now, then the computed style
-  equals the baseline measurement with that same variant. Test: `e2e/app-thema-template.spec.ts`
-- **app-thema/AC-19** — Given the token declarations from the baseline measurement (`test/ui/fixtures/tokens-voor-app-thema.json`, all
+  equals the baseline measurement with that same variant. Test: `e2e/app-theme-template.spec.ts`
+- **app-thema/AC-19** — Given the token declarations from the baseline measurement (`test/ui/fixtures/tokens-for-app-theme.json`, all
   three layers, including `--control-h`, `--focus-ring-*` and `--qr-*`), then every token still exists after the build with the same name
   and the same resolved value, light and dark; the text of the declaration may change (such as
-  `--focus-ring-width: max(var(--density-focus-ring), 2px)`, still resolved to `2px`). Test: `test/ui/componenttokens.test.ts`
+  `--focus-ring-width: max(var(--density-focus-ring), 2px)`, still resolved to `2px`). Test: `test/ui/component-tokens.test.ts`
 
 **Part B**
 
 - **app-thema/AC-8** — Given a file in `src/core/web/ui` or `src/web/ui` with `w-[13rem]`, `grid-cols-[16rem_1fr]`,
   `bg-[var(--x)]`, `border-(--x)`, `text-[#fff]`, `!mt-0`, `dark:bg-card` or `style={{ width: 240 }}`, in `className`, `cn(…)`
   or a CVA recipe, then `rails/klassen-kit` reports every case; `[&_svg]:size-4`, `data-[active=true]:bg-accent` and a `style`
-  with only a value computed from props (such as a progress width) are allowed. Test: `test/rails/eslint-klassen-kit.test.ts`
+  with only a value computed from props (such as a progress width) are allowed. Test: `test/rails/eslint-classes-kit.test.ts`
 - **app-thema/AC-9** — Given the kit after the build, then the rail gives zero reports in `src/core/web/ui` and `src/web/ui`, or
-  every remaining pair (file, line) is in `eslint-suppressions.json` with a roadmap line. Test: `test/rails/eslint-klassen-kit.test.ts`
+  every remaining pair (file, line) is in `eslint-suppressions.json` with a roadmap line. Test: `test/rails/eslint-classes-kit.test.ts`
 - **app-thema/AC-10** — Given the existing rule `klassen` for `features/` and `routes/`, then its behavior is unchanged
-  (the existing fixtures stay green). Test: `test/rails/eslint-klassen-kit.test.ts`
+  (the existing fixtures stay green). Test: `test/rails/eslint-classes-kit.test.ts`
 
 **Part C**
 
 - **app-thema/AC-11** — Given a theme in the registry without a block in `theme.css`, a block without a registration, or a
-  theme block that sets a token that does not exist, then the test fails and names the name. Test: `test/ui/themas.test.ts`
+  theme block that sets a token that does not exist, then the test fails and names the name. Test: `test/ui/themes.test.ts`
 - **app-thema/AC-12** — Given two themes, then the contrast test only passes if every color pair in every theme complies, light
-  and dark; a theme that breaks one pair fails with theme, mode and pair in the message. Test: `test/ui/contrast-themas.test.ts`
+  and dark; a theme that breaks one pair fails with theme, mode and pair in the message. Test: `test/ui/contrast-themes.test.ts`
 - **app-thema/AC-13** — Given `setAppTheme('a')`, then `<html>` has `data-app-theme="a"` and the choice is back after a reload;
   `setAppTheme(null)` removes the attribute; a stored name that is not in the registry is ignored and cleared. Test: `src/core/web/lib/theme-app.test.ts`
 - **app-thema/AC-14** — Given `ThemeScope` with `zacht` inside a document with `strak`, then components inside it compute
   with the tokens of `zacht` and outside it with those of `strak`, including a `Dialog` that is opened inside the scope; a
   scope theme that only sets a semantic token (`--background`, `--radius`) also changes the derived component tokens
-  in the scope; tokens that the scope theme does not set itself inherit from the document; `ThemeScope` adds no box to the layout. Test: `e2e/app-thema-template.spec.ts`
+  in the scope; tokens that the scope theme does not set itself inherit from the document; `ThemeScope` adds no box to the layout. Test: `e2e/app-theme-template.spec.ts`
 - **app-thema/AC-15** — Given light and dark, then the existing `ThemeToggle` works unchanged in every theme and the
   key `thema` stays separate from `app-thema`. Test: `src/core/web/lib/theme-app.test.ts`
 - **app-thema/AC-16** — Given `/design-system` with the two shipped themes, then the picker shows "Standaard", "Strak"
-  and "Zacht", the examples switch along (except notifications, which follow the document theme) and `<html>` does not change. Test: `e2e/app-thema-template.spec.ts`
+  and "Zacht", the examples switch along (except notifications, which follow the document theme) and `<html>` does not change. Test: `e2e/app-theme-template.spec.ts`
 - **app-thema/AC-17** — Given a registry without themes (`defineThemes({})`), then the catalog renders no picker and
   `applyStoredTheme` sets no `data-app-theme`. Test: `src/core/web/lib/theme-app.test.ts`
 
@@ -231,16 +231,16 @@ n/a — no external service.
 ## Also affects
 
 - `docs/framework.md`: R-UI-01 (component layer is also an app layer, limit of six), R-UI-04 and R-UI-05 (rail also applies to the kit).
-- `test/ui/contrast.test.ts`, `test/ui/semantische-tokens-3b.test.ts` and `test/ui/semantische-tokens.test.ts`: changing them is allowed
+- `test/ui/contrast.test.ts`, `test/ui/semantic-tokens-3b.test.ts` and `test/ui/semantic-tokens.test.ts`: changing them is allowed
   because this spec extends the tested behavior; the tester does it and the PR names it (R-TEST-02).
 - `src/core/web/styles/index.css` (`@theme inline` for the new classes, `@utility` for border width and letter case),
   `src/core/web/lib/theme.ts` (`defineThemes`, `setAppTheme`), `src/web/main.tsx` (pass the registry),
-  `src/web/styles/themes.ts` (new) and `src/web/styles/theme.css` (the two example themes), `scripts/kit/feiten.mjs`
+  `src/web/styles/themes.ts` (new) and `src/web/styles/theme.css` (the two example themes), `scripts/kit/facts.mjs`
   (tokens section), `eslint.config.js` and `rails/` (new rule; gate paths, owner approval).
 - `docs/framework.md` (protected path): the change to R-UI-01 goes past the owner.
 - `docs/design-system-catalogue.md`, `docs/ui-kit-basics.md` and the skill `adopt-design` (the table "Tokens" in
-  `docs/ontwerp/_template.md` gets a column for the layer); `.claude/rules/web.md`. Skill and rules are protected paths.
-- `pnpm check:catalogus`, `pnpm ui:check`, the bundle budget (`src/web/bundle-budget.ts`): `themes.ts` and the two theme blocks
+  `docs/design/_template.md` gets a column for the layer); `.claude/rules/web.md`. Skill and rules are protected paths.
+- `pnpm check:catalog`, `pnpm ui:check`, the bundle budget (`src/web/bundle-budget.ts`): `themes.ts` and the two theme blocks
   count toward the startup bundle.
 - The spec [schillen](schillen.md): the fixture "twee schillen" can use the shipped themes.
 - `docs/template-changelog.md`: the example themes are in `src/web/styles/theme.css` and `themes.ts`, the app zone; an app
@@ -259,7 +259,7 @@ n/a — no external service.
   components, contrast test, e2e against the baseline measurement.
 - Part B: table tests for the rail with failing fixtures per forbidden form (R-PRIN-04), then the kit itself.
 - Part C: unit tests for the registry and the storage, contrast test per theme, e2e with the two shipped themes.
-- `pnpm gate:fast`, `pnpm ui:check`, `pnpm check:catalogus` and `pnpm ratchet` green; result in the PR.
+- `pnpm gate:fast`, `pnpm ui:check`, `pnpm check:catalog` and `pnpm ratchet` green; result in the PR.
 
 ## Open questions
 

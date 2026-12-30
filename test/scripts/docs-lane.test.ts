@@ -4,7 +4,7 @@ import { renameSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
-import { noBaseText } from '../../scripts/kit/basis.mjs';
+import { noBaseText } from '../../scripts/kit/base.mjs';
 import { classify } from '../../scripts/kit/docs-lane.mjs';
 import { GIT_ENV } from '../support/git-env.ts';
 
@@ -48,7 +48,7 @@ describe('docs-lane/AC-2: one other path makes the lane full', () => {
     'test/docs/readme.md',
     'src/docs/a.md',
     'docsx/a.md',
-    'docs/ontwerp/tokens.json',
+    'docs/design/tokens.json',
     'docs/a.mdx',
     'docs/a.md.sh',
     '.kit/other.json',
@@ -84,7 +84,7 @@ describe('docs-lane/AC-2: one other path makes the lane full', () => {
 });
 
 describe('docs-lane/AC-3: docs/operations/ is never docs-only', () => {
-  const operations = ['docs/operations/agent-doorloop.md', 'docs/operations/deep/er.md', 'docs/operations/x.json'];
+  const operations = ['docs/operations/agent-walkthrough.md', 'docs/operations/deep/er.md', 'docs/operations/x.json'];
 
   test.each(operations)('docs-lane/AC-3 %s alone, next to documents, new and deleted: full', (file) => {
     for (const changes of [
@@ -286,7 +286,7 @@ describe('docs-lane/AC-5: events and bases that give full', () => {
     },
   );
 
-  test('docs-lane/AC-5 a repository without origin/main: full with the message of basis.mjs', () => {
+  test('docs-lane/AC-5 a repository without origin/main: full with the message of base.mjs', () => {
     const dir = branch();
     write(dir, 'docs/a.md', 'other\n');
     commit(dir);

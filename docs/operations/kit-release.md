@@ -102,7 +102,7 @@ git fetch origin main
 git worktree add --detach <dir> <sha>
 ```
 
-For the role gate `<sha>` is `origin/main`. In the new worktree: `node scripts/kit/worktree-install.mjs`, and the owner trusts `mise.toml` there ([agent-doorloop](agent-doorloop.md#starting-new-work)).
+For the role gate `<sha>` is `origin/main`. In the new worktree: `node scripts/kit/worktree-install.mjs`, and the owner trusts `mise.toml` there ([agent-doorloop](agent-walkthrough.md#starting-new-work)).
 
 ## Once, by the owner
 

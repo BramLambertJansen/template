@@ -38,7 +38,7 @@ n/a — no integration of the app; factory work with the token of the workflow.
 
 ## Reuse and UX
 
-No screen. Reuse `veld` (`scripts/kit/veld.mjs`) and `inTemplate` (`scripts/kit/template-release.mjs`). Exports of the new script, for tester and developer:
+No screen. Reuse `veld` (`scripts/kit/field.mjs`) and `inTemplate` (`scripts/kit/template-release.mjs`). Exports of the new script, for tester and developer:
 
 ```ts
 type Source = { id: string; repository: string; commit: string; skills: { name: string; paths: string[] }[] };
@@ -133,7 +133,7 @@ All in `test/scripts/upstream.test.ts` except AC-30. "Error" means exit code 2, 
 ## Also affects
 
 - `scripts/kit/upstream.mjs`, `scripts/kit/upstream-issue.mjs` (the issue and its text) and `.github/workflows/upstream.yml`: new, both land with the owner. No script in `package.json`.
-- `test/scripts/github-ruleset.test.ts`: `NIET_VERPLICHT` gets `upstream`, because the job does not run on a PR (R-CI-01); the reason is in the PR (R-TEST-02).
+- `test/scripts/github-ruleset.test.ts`: `NOT_MANDATORY` gets `upstream`, because the job does not run on a PR (R-CI-01); the reason is in the PR (R-TEST-02).
 - `docs/operations/maintaining-skills.md`: a section "When a source skill changes" after "Adding a shared skill": what the issue is, judged at a kit release with ticket 87, the
   pin moves only after that decision, closing by hand declines, the text is data, and check first that the repository still has the same owner.
 - `docs/plans/backlog/skills-plugin.md:29` and `:66`: `upstream-sync` is a script and a workflow, not a skill.

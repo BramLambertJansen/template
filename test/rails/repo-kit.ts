@@ -28,10 +28,10 @@ export function cleanUpRepos(): void {
 }
 
 // The real path table of the template: check-docs in the temporary repo demands the floor, approvers and CODEOWNERS.
-// `onderhoud` always added: in an app it is missing from the real path table.
+// `maintenance` always added: in an app it is missing from the real path table.
 const GATES_REAL: unknown = JSON.parse(readFileSync(path.join(ROOT, '.claude/gates.json'), 'utf8'));
 export const GATES_TEMPLATE = JSON.stringify({
-  onderhoud: { repository: 'BramLambertJansen/template' },
+  maintenance: { repository: 'BramLambertJansen/template' },
   ...(typeof GATES_REAL === 'object' && GATES_REAL !== null ? GATES_REAL : {}),
 });
 export const GATES_APP = JSON.stringify({ paden: {}, template: { repository: 'acme/sjabloon' } });
@@ -43,7 +43,7 @@ export function git(cwd: string, date: string | undefined, ...args: string[]): v
 }
 
 export interface Setup {
-  /** The content of .claude/gates.json; by default a template (with `onderhoud`). */
+  /** The content of .claude/gates.json; by default a template (with `maintenance`). */
   gates?: string;
   /** The committer date of HEAD (ISO with time zone). */
   date?: string;

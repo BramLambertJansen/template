@@ -13,8 +13,8 @@ function read(file: string): string {
 }
 
 const SKILL = read('.claude/skills/merge-conflicts/SKILL.md');
-const RECIPES = read('docs/operations/recepten.md');
-const GOLDEN_PATH = read('starter/docs/gouden-pad.md');
+const RECIPES = read('docs/operations/recipes.md');
+const GOLDEN_PATH = read('starter/docs/golden-path.md');
 
 /** The text under each `## ` heading, by heading. */
 function sections(text: string): Map<string, string> {

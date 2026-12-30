@@ -11,8 +11,9 @@ import { Buffer } from 'node:buffer';
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 import ts from 'typescript';
-import { noBaseText, comparisonBase } from './basis.mjs';
+import { noBaseText, comparisonBase } from './base.mjs';
 import { dutchNames } from './check-language-names.mjs';
+import { dutchPaths } from './check-language-paths.mjs';
 import { commentFileType, fileComments } from './invariance-files.mjs';
 import { literalSpans } from './invariance-literals.mjs';
 import { commentRanges } from './invariance-scan.mjs';
@@ -319,7 +320,7 @@ export const perDirectory = (root, options) => countsPerDirectory(root, options)
 /** @typedef {{ line: number, text: string }} Text */
 /** @typedef {{ file: string, fresh: Text[], left: Map<string, number>, gone: number }} Delta */
 /** @typedef {{ file: string, fresh: Text[], gone: number }} Finding */
-/** @typedef {{ findings: Finding[], names: Finding[], files: number, app: boolean, error: string | null }} Result */
+/** @typedef {{ findings: Finding[], names: Finding[], paths: Finding[], files: number, app: boolean, error: string | null }} Result `paths`: added files and directories with a Dutch name (check-language-paths.mjs) */
 
 /**
  * The changed paths of `<base>...HEAD` with their blobs, NUL-separated so a non-ASCII name is not quoted.
@@ -445,13 +446,15 @@ function findingsIn(root, changes) {
 /** @param {string} root @returns {Result} */
 function newDutch(root) {
   /** @type {Result} */
-  const none = { findings: [], names: [], files: 0, app: false, error: null };
+  const none = { findings: [], names: [], paths: [], files: 0, app: false, error: null };
   try {
     if (!inTemplate(root)) return { ...none, app: true };
     const { baseRef, error } = comparisonBase(root);
     if (baseRef === null) return { ...none, error: error ?? noBaseText() };
     const changes = changedPaths(root, baseRef);
-    return { ...none, files: changes.length, ...findingsIn(root, changes) };
+    const added = changes.filter(({ status }) => ['A', 'C', 'R'].includes(status)).map(({ to }) => to);
+    const paths = added.length === 0 ? [] : dutchPaths(added, trackedFiles(root, baseRef));
+    return { ...none, files: changes.length, paths, ...findingsIn(root, changes) };
   } catch (error) {
     return { ...none, error: error instanceof Error ? error.message : String(error) };
   }

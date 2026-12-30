@@ -26,5 +26,5 @@ pre-push:
     - name: test-unit
       run: pnpm test:unit
     # Only a warning; `|| true` so that even a missing script never blocks the push.
-    - name: main-achterstand
-      run: node scripts/kit/main-achterstand.mjs || true
+    - name: behind-main
+      run: node scripts/kit/behind-main.mjs || true

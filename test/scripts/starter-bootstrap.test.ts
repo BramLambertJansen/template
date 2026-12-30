@@ -92,7 +92,7 @@ describe('the setup script of the starter checks the Claude Code version', () =>
   // Loaded dynamically: an app has no rails/ folder.
   test('the minimum in the starter bootstrap equals MIN_CLAUDE_VERSION', async () => {
     if (!inTemplate(REPO)) return;
-    const { MIN_CLAUDE_VERSION } = await import('../../rails/hooks/lib/claude-versie.mjs');
+    const { MIN_CLAUDE_VERSION } = await import('../../rails/hooks/lib/claude-version.mjs');
     const script = readFileSync(path.join(REPO, 'starter/scripts/bootstrap.sh'), 'utf8');
     // A whole line: a mention in a comment or a message is not the limit the script compares with.
     expect(script.split('\n')).toContain(`min_claude=${MIN_CLAUDE_VERSION}`);

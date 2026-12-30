@@ -15,6 +15,7 @@ const MODULE = path.join(ROOT, 'scripts/kit/parser-keywords.mjs');
 const KEYWORDS = '.kit/parser-keywords.json';
 const PARSER = 'scripts/kit/parser.mjs';
 const RECALL = path.join(import.meta.dirname, 'fixtures/english-conversion/parser-keywords-recall.json');
+const RULE_1 = path.join(ROOT, 'test/scripts/fixtures/english-conversion/names/rule-1.json');
 
 interface Entry {
   literal: string;
@@ -237,34 +238,40 @@ describe('english-conversion-tools/AC-18: recall of the independent audit', () =
     // R-LAYER-08 in the always-hard list of scripts/kit/schaduw.mjs, so its keywords `work` and `laag` left the audit;
     // `role` stays with the prefix R-ROL-. Two keywords fewer. AC text holds.
     // CHANGED (spec schaduwmodus-weg): shadow mode is removed, so the rows of scripts/kit/schaduw.mjs and
-    // scripts/kit/meting-schaduw.mjs (13 keywords) and the keyword `schaduw` of rails/hooks/lib/meting.mjs,
-    // rails/hooks/lib/rolhek.mjs and scripts/kit/meting.mjs left the audit. Two files and 16 keywords fewer. AC text holds.
+    // scripts/kit/meting-schaduw.mjs (13 keywords) and the keyword `schaduw` of rails/hooks/lib/metrics.mjs,
+    // rails/hooks/lib/role-gate.mjs and scripts/kit/metrics.mjs left the audit. Two files and 16 keywords fewer. AC text holds.
     // CHANGED (spec leerpunt-bewijs-weg, owner decision 2026-12-22): the lesson-evidence job is removed, so the row of
     // scripts/kit/leerpunt-bewijs.mjs (3 keywords) and the keywords `beginstand`, `criterium`, `ja` and `nee` of
-    // scripts/kit/leerpunt.mjs left the audit. One file and 7 keywords fewer. AC text holds.
+    // scripts/kit/lesson.mjs left the audit. One file and 7 keywords fewer. AC text holds.
     // CHANGED (spec github-route, ADR 0120, owner decision 2026-12-22): the close script is removed, so its row (2 keywords)
     // left the audit. One file and 2 keywords fewer. AC text holds.
     // CHANGED (spec old-app-route-removed, ADR 0133): the trial copy no longer reads gates.json, so the row of
-    // scripts/kit/draai-proef.mjs (`onderhoud`) left the audit. One file and 1 keyword fewer. AC text holds.
+    // scripts/kit/run-trial.mjs (`onderhoud`) left the audit. One file and 1 keyword fewer. AC text holds.
     // CHANGED (roadmap-removed, ADR 0134): the roadmap gate is removed, so the rows of scripts/kit/check-roadmap.mjs (11
     // keywords) and scripts/kit/roadmap-herijking.mjs (6 keywords) left the audit, and with the reader of the roadmap
-    // items the keywords `doorlopend`, `fase`, `now`, `piece`, `out` and `next` of scripts/kit/feiten-tekst.mjs. Two
+    // items the keywords `doorlopend`, `fase`, `now`, `piece`, `out` and `next` of scripts/kit/facts-text.mjs. Two
     // files and 23 keywords fewer. AC text holds.
     // CHANGED (old-app-route-removed, ADR 0133): koppel and repo-instellingen are removed, so the keywords
-    // `beschrijving`, `check`, `settings` and `koppel` of scripts/kit/nieuwe-app.mjs left the audit. Four
+    // `beschrijving`, `check`, `settings` and `koppel` of scripts/kit/new-app.mjs left the audit. Four
     // keywords fewer. AC text holds.
     // CHANGED (old-app-route-removed, ADR 0133): template:status and app:init are removed, so the rows of
     // scripts/kit/template-status.mjs (4 keywords) and scripts/kit/app-init.mjs (5 keywords) left the audit. Two files and
     // 9 keywords fewer. AC text holds.
-    expect(Object.keys(audit.files)).toHaveLength(49);
-    expect(Object.values(audit.files).flat()).toHaveLength(294);
+    // CHANGED (english-conversion-names, AC-3): the code of rails/hooks/werkstraat.mjs moved to rails/hooks/workflow.mjs, and
+    // its keyword `herstel` with it; rails/hooks/lib/check-env.mjs reads the anchor names from objects.mjs, whose row
+    // already holds `anker`. One file and 1 keyword fewer. AC text holds.
+    // CHANGED (english-conversion-names, rules 3 to 5): these words left the code with the renames: `melding` of the
+    // notification module, `schillen` and `twee` of check-shells.mjs, `recepten` of facts.mjs, `gegevens` and `uitslag` of
+    // new-app.mjs, `begin` and `eind` of snapshot-from-ci.mjs, the whole row. One file and 8 keywords fewer. AC text holds.
+    expect(Object.keys(audit.files)).toHaveLength(47);
+    expect(Object.values(audit.files).flat()).toHaveLength(285);
     const missing: string[] = [];
     // CHANGED (english-conversion-tools/AC-18, english-conversion-expand/AC-8): a reader that imports the shared word table (english-conversion-expand,
     // every word pair comes from bilingual.mjs) no longer holds its status words as literals; they count as covered when
     // the entries of bilingual.mjs hold them and the file no longer has them as a quoted literal; AC text holds.
     const TABLE = 'rails/hooks/lib/bilingual.mjs';
-    // A reader also counts when it imports (one hop) a relative module that imports the table: feiten-secties.mjs takes its
-    // statuses from adrStatus in rails/hooks/lib/ac-dekking.mjs.
+    // A reader also counts when it imports (one hop) a relative module that imports the table: facts-sections.mjs takes its
+    // statuses from adrStatus in rails/hooks/lib/ac-coverage.mjs.
     const source = (file: string): string => {
       try {
         return readFileSync(path.join(ROOT, file), 'utf8');
@@ -272,6 +279,9 @@ describe('english-conversion-tools/AC-18: recall of the independent audit', () =
         return '';
       }
     };
+    const moved = new Map(
+      unsafeCast<[string, string][]>(JSON.parse(readFileSync(RULE_1, 'utf8')), 'the renames of phase 8'),
+    );
     const importsTable = (file: string): boolean =>
       /from\s+['"][^'"]*rails\/hooks\/lib\/bilingual\.mjs['"]/.test(source(file)) ||
       (file.startsWith('rails/hooks/lib/') && /from\s+['"]\.\/bilingual\.mjs['"]/.test(source(file)));
@@ -284,7 +294,9 @@ describe('english-conversion-tools/AC-18: recall of the independent audit', () =
           importsTable(path.posix.join(path.posix.dirname(file), match[1] ?? '')),
         ));
     const coveredBy = (file: string) => kit.entries.filter((e) => e.file === file).flatMap((e) => words(e.literal));
-    for (const [file, keywords] of Object.entries(audit.files)) {
+    // CHANGED (english-conversion-names, rule 1): the audit keeps the names of its day, the files have their English names.
+    for (const [old, keywords] of Object.entries(audit.files)) {
+      const file = moved.get(old) ?? old;
       const covered = new Set([...coveredBy(file), ...(usesTable(file) ? coveredBy(TABLE) : [])]);
       const table = new Set(usesTable(file) ? coveredBy(TABLE) : []);
       for (const keyword of keywords) {

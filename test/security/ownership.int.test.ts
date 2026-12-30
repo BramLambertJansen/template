@@ -12,9 +12,9 @@ import {
   strictProblems,
   tableOwnerProblems,
   tableOwnerReport,
-} from './controles.ts';
+} from './checks.ts';
 import { createSecurityFixtures, routeLabel } from './fixtures.ts';
-import { OWNER_ROUTES, openOwnerProbe, probeClassificationProblems, type OwnerProbe } from './probe-eigenaar.ts';
+import { OWNER_ROUTES, openOwnerProbe, probeClassificationProblems, type OwnerProbe } from './probe-owner.ts';
 import { routeClassification, resources, sampleForRoute } from './resources.ts';
 
 // Generic security suite, part 2 (spec security-suite, AC-8 to AC-11): ownership of A against B, on the database and via

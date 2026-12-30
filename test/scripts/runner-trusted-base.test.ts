@@ -3,8 +3,8 @@ import { chmodSync, existsSync, linkSync, mkdirSync, mkdtempSync, readFileSync, 
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
-import { inKooi } from '../../scripts/kit/kooi.mjs';
-import { vermogen } from '../setup/vermogen.ts';
+import { inKooi } from '../../scripts/kit/cage.mjs';
+import { capability } from '../setup/capability.ts';
 import { GIT_ENV } from '../support/git-env.ts';
 
 // PR 3 (plan alright-ga-hier-een-bright-dahl): runner.sh compares with the real remote main (git ls-remote), not with
@@ -13,7 +13,7 @@ import { GIT_ENV } from '../support/git-env.ts';
 const ROOT = path.join(import.meta.dirname, '../..');
 const SCRIPT = readFileSync(path.join(ROOT, 'scripts/runner.sh'), 'utf8');
 const COMPOSE = readFileSync(path.join(ROOT, 'compose.yaml'), 'utf8');
-const OVERRIDE = '--sta-wijzigingen-toe';
+const OVERRIDE = '--allow-changes';
 const dirs: string[] = [];
 
 afterEach(() => {
@@ -167,7 +167,7 @@ describe('compose.yaml: fail closed without runner input', () => {
 
   // In the template db/tests contains tests, so no PGTAP_ALLOW_EMPTY exception: empty must always fail.
   test('test-pgtap: an empty test directory gives a non-zero exit code', (ctx) => {
-    ctx.skip(vermogen('kooi').missing, vermogen('kooi').message);
+    ctx.skip(capability('cage').missing, capability('cage').message);
     const start = COMPOSE.indexOf('set -- /db/tests/*.sql;');
     const end = COMPOSE.indexOf('fi;', start);
     expect(start).toBeGreaterThan(-1);

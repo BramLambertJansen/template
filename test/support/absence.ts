@@ -1,7 +1,7 @@
 // Absence test that first proves its pattern (lesson #402). `expect(text).not.toMatch(/mandat/i)` stayed green
 // while the source mentioned "taakmandaat": a negative assertion with a pattern that does not recognize the forms in the source
 // proves nothing. So first: every example in `recognizes` matches (too narrow fails), no example in `allows` matches
-// (too broad fails). Only then the absence. The rail `rails/afwezigheid` (eslint.config.js) allows only this route.
+// (too broad fails). Only then the absence. The rail `rails/absence` (eslint.config.js) allows only this route.
 
 import { assert } from 'vitest';
 

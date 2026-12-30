@@ -1,5 +1,5 @@
-// `run` of the workflow hooks (rails/hooks/werkstraat.mjs): one command, synchronous, result `{ code, output }`.
-// Tested in test/hooks/werkstraat-afgebroken.test.ts and, via the entry script, test/hooks/werkstraat-startfout.test.ts.
+// `run` of the workflow hooks (rails/hooks/workflow.mjs): one command, synchronous, result `{ code, output }`.
+// Tested in test/hooks/workflow-aborted.test.ts and, via the entry script, test/hooks/workflow-start-error.test.ts.
 import { spawnSync } from 'node:child_process';
 import { checkEnv } from './check-env.mjs';
 
@@ -34,7 +34,7 @@ export function createRun(root) {
     const output = `${result.stdout ?? ''}${result.stderr ?? ''}`;
     if (result.error !== undefined) {
       // The error line comes after the partial output (empty on a start error): of a red check the hook keeps only the
-      // last lines (lastLines in werkstraat.mjs), so at the front it would drop off with a lot of output.
+      // last lines (lastLines in workflow.mjs), so at the front it would drop off with a lot of output.
       const line = errorLine(result.error, command, options.timeout);
       return { code: 1, output: output === '' ? line : `${output.trimEnd()}\n${line}` };
     }

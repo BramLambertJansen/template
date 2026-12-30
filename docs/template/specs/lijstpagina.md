@@ -62,7 +62,7 @@ cursor contract (`src/core/shared/cursor.ts`) and `Table`; first on `/admin/acco
   value per list (like the earlier 500) can no longer drift from the key.
 - **Key budget enforced** (lesson #444): `cursorKeys` is mandatory and gives per sorting a non-empty tuple with the maximum UTF-16 length
   of each key part after the sort name, e.g. `{ newest: [MAX_TIMESTAMP_LENGTH, MAX_ID_LENGTH] }`. The type requires exactly one entry per sorting
-  (missing or extra = type error). At definition `defineListSearch` throws an `Error` if `maxCursorLength([sort.length, ...lengtes])` is greater than
+  (missing or extra = type error). At definition `defineListSearch` throws an `Error` if `maxCursorLength([sort.length, ...lengths])` is greater than
   `MAX_CURSOR_LENGTH` (the message names the sorting and the computed length; exactly at the limit is allowed); also without types (JS) it throws on a missing
   or extra entry and on a length that is not an integer ≥ 0. The result gets `encodeCursor(sort, parts)`: `assert()` on the number of parts
   from the declaration (otherwise `AssertionError` → `INTERNAL_ERROR`), then the core `encodeCursor([sort, ...parts])`. Routes use it instead of
@@ -135,9 +135,9 @@ cursor contract (`src/core/shared/cursor.ts`) and `Table`; first on `/admin/acco
     (lines 14–15) is replaced by a reference to `decodeListCursor` and `containsPattern` from `#core/api/route/list-query.ts`. The routes stay
     `notImplemented` (R-ROLE-06, step 2 of the workflow). An import that is not used yet would fail on lint; the rail stops a copy
     as soon as the developer builds the route (OV-7). In `scripts/kit/templates/spec.md.tmpl` the escape sentence ("In `q`, `%`, `_` and `\`
-    are escaped …", English since spec english-conversion-strings, part Y) stays, because `test/rails/new-resource-lijst.test.ts` (test "escapen van %, _ en \\ bij zoeken") requires that text. That line only
+    are escaped …", English since spec english-conversion-strings, part Y) stays, because `test/rails/new-resource-list.test.ts` (test "escapen van %, _ en \\ bij zoeken") requires that text. That line only
     gets `containsPattern` added, and the cursor line `decodeListCursor`. No other test reads the text of `route.ts.tmpl` literally.
-    `test/rails/new-resource.test.ts` and `test/rails/contract-sjabloon-cursor-keys.test.ts` do read other files, but not this sentence.
+    `test/rails/new-resource.test.ts` and `test/rails/contract-template-cursor-keys.test.ts` do read other files, but not this sentence.
 
 ## Integration
 
@@ -145,13 +145,13 @@ n/a — no external service; only the own API and the own database.
 
 ## Copy the shape of
 
-n/a — built before this heading was in the template; the shape follows `docs/gouden-pad.md` (accountbeheer).
+n/a — built before this heading was in the template; the shape follows `docs/golden-path.md` (accountbeheer).
 
 ## Reuse and UX
 
 - **Existing components:** `Table`, `AsyncView`, `PageHeader`, `Field`, `Input` (`type="search"`), `Select`, `Button`, `Notice`.
   **New in the kit (OV-2):** `ListToolbar` in `src/core/web/ui` — layout block with a search field, zero or more `Select` filters, sorting and "Filters wissen";
-  stacks vertically at 375 px; on `/design-system` and in `check:catalogus`. Plus `useListSearch(route)` in `src/core/web/lib` (reading and updating
+  stacks vertically at 375 px; on `/design-system` and in `check:catalog`. Plus `useListSearch(route)` in `src/core/web/lib` (reading and updating
   the search params; search field with 300 ms debounce and `replace: true`, filters and sorting as a new history step).
 - **States per screen:** loading (first time, via `AsyncView`); empty without search or filters ("Nog geen accounts."); empty with search or filters
   (own text plus button "Filters wissen"); error via `AsyncView`; stale: on a new search the previous rows stay
@@ -176,22 +176,22 @@ n/a — built before this heading was in the template; the shape follows `docs/g
 
 - **lijstpagina/AC-1** — Given an admin on `/admin/accounts`, when they type "gebruiker", then after 300 ms `?q=gebruiker` is in the URL (without
   a new history step) and the table shows only accounts with "gebruiker" in name or email address.
-  Test: `e2e/lijstpagina.spec.ts`
+  Test: `e2e/list-page.spec.ts`
 - **lijstpagina/AC-2** — Given filter Rol "Beheerder" and Status "Actief", when the page reloads or the URL opens in a new tab, then
-  the same filters are selected and the same rows are visible. Test: `e2e/lijstpagina.spec.ts`
+  the same filters are selected and the same rows are visible. Test: `e2e/list-page.spec.ts`
 - **lijstpagina/AC-3** — Given sorting "Naam A–Z" and more than 25 accounts, when they choose "Meer laden", then the rows follow the sorting without
   duplicate or missing rows. Test: `test/api/accounts-sort.int.test.ts`
 - **lijstpagina/AC-4** — Given a filtered list, when they use the browser's Back button, then the previous filter or the previous sorting is restored.
-  Test: `e2e/lijstpagina.spec.ts`
+  Test: `e2e/list-page.spec.ts`
 - **lijstpagina/AC-5** — Given a search without matches and sorting "Naam A–Z", then they see "Geen accounts gevonden. …" and "Filters
   wissen"; after a click the URL contains only `sort=name-asc` and the full list is shown in that sorting.
-  Test: `e2e/lijstpagina.spec.ts`
+  Test: `e2e/list-page.spec.ts`
 - **lijstpagina/AC-6** — Given a URL with `?sort=onzin&role=koning`, when they open it, then they see the list with the default values and without an error message;
-  the same values sent directly to `/api/accounts` give `VALIDATION`. Test: `e2e/lijstpagina.spec.ts`
+  the same values sent directly to `/api/accounts` give `VALIDATION`. Test: `e2e/list-page.spec.ts`
 - **lijstpagina/AC-7** — Given a cursor that belongs to `newest`, when someone sends it to the API with `sort=name-asc`, then `VALIDATION`.
   Test: `test/api/accounts-english-sorts.int.test.ts`
 - **lijstpagina/AC-8** — Given `pnpm new:resource notities`, then the generated list has search and sorting in the search params, everything compiles and `check:new-resource` passes.
-  Test: `test/rails/new-resource-lijst.test.ts`
+  Test: `test/rails/new-resource-list.test.ts`
 - **lijstpagina/AC-9** — Given a name of `MAX_NAME_LENGTH` characters made of the worst characters (U+0001, `"`, `\`, a character of 3 UTF-8 bytes, a
   surrogate pair, a lone surrogate) and an id of `MAX_ID_LENGTH` characters, when the list makes a cursor from it for `name-asc` or `name-desc`, then
   `accountsSearch.api` accepts that cursor again (the reproduction from #411 then gives `true`).
@@ -203,7 +203,7 @@ n/a — built before this heading was in the template; the shape follows `docs/g
   it throws an `AssertionError` instead of returning the cursor. Test: `src/core/shared/cursor-budget.test.ts`
 - **lijstpagina/AC-12** — Given a maximum length per key part, then the real length of `encodeCursor` for every worst character is at most
   `maxCursorLength`, and with only U+0001 exactly equal. Test: `src/core/shared/cursor-budget.test.ts`
-- **lijstpagina/AC-13** — Given a `cursorKeys` declaration whose `maxCursorLength([sort.length, ...lengtes])` is greater than `MAX_CURSOR_LENGTH`,
+- **lijstpagina/AC-13** — Given a `cursorKeys` declaration whose `maxCursorLength([sort.length, ...lengths])` is greater than `MAX_CURSOR_LENGTH`,
   then `defineListSearch` throws at definition an `Error` that names the sorting; a declaration of exactly `MAX_CURSOR_LENGTH` does not throw.
   Test: `src/core/shared/list-search-cursor-keys.test.ts`
 - **lijstpagina/AC-14** — Given `cursorKeys` with a missing or extra sorting, then that is a type error and `defineListSearch` also throws an `Error`
@@ -213,7 +213,7 @@ n/a — built before this heading was in the template; the shape follows `docs/g
   right number the outcome equals `encodeCursor([sort, ...parts])`.
   Test: `src/core/shared/list-search-cursor-keys.test.ts`
 - **lijstpagina/AC-16** — Given `pnpm new:resource notities`, then the contract declares `cursorKeys` for every sorting and `check:new-resource` passes.
-  Test: `test/rails/contract-sjabloon-cursor-keys.test.ts`
+  Test: `test/rails/contract-template-cursor-keys.test.ts`
 - **lijstpagina/AC-17** — Given `containsPattern`, then `abc` → `%abc%`, `50%_a\b` → `%50\%\_a\\b%`, `''` → `%%`,
   `MAX_SEARCH_LENGTH` times `\` → a text of `2 * MAX_SEARCH_LENGTH + 2` characters that begins and ends with `%`, with only `\\` pairs in between, and
   `MAX_SEARCH_LENGTH` times `a` → unchanged between two `%`. Test: `src/core/api/route/list-query.test.ts`
@@ -270,7 +270,7 @@ n/a — built before this heading was in the template; the shape follows `docs/g
     "escape `%`, `_` en `\` in `q`" (the form from `scripts/kit/templates/route.ts.tmpl`, line 14);
   - the generated spec keeps the sentence "In `q`, `%`, `_` and `\` are escaped" and names `containsPattern` with it, and with the cursor
     `decodeListCursor`;
-  - `check:new-resource` passes. Test: `test/rails/new-resource-lijst.test.ts`
+  - `check:new-resource` passes. Test: `test/rails/new-resource-list.test.ts`
 - **lijstpagina/AC-24** — Given accounts with the ASCII names "<p> Bravo", "<p> Alfa" and "<p> Charlie" (`<p>` a unique prefix per test) and an
   admin with MFA, when they call `GET /api/accounts` with `q=<p>` and `sort=name-asc`, then they are in `items` in the order Alfa, Bravo, Charlie, and with `sort=name-desc`
   in the reverse order; `newest` and `oldest` each give `200`. With each of the old values `nieuwste`, `oudste`, `naam-az` and `naam-za` as
@@ -315,26 +315,26 @@ n/a — built before this heading was in the template; the shape follows `docs/g
   `src/core/shared/limits.ts`; `src/core/shared/account/contracts.ts`, `src/core/api/account/accounts.ts`, `src/core/web/account/accounts/*`, route `/_app/admin/accounts` (`validateSearch`).
 - Generator: `scripts/kit/templates/` (`contract.ts.tmpl`, `route.ts.tmpl`, `queries.ts.tmpl`, `page.tsx.tmpl`, `web-route.tsx.tmpl`, `spec.md.tmpl`) and
   `scripts/kit/check-new-resource.mjs`: gate paths (ADR 0016), so a gate change by the owner.
-- Framework §5 (Pagination, Routing) and `docs/gouden-pad.md` point to this pattern; `/design-system` gets an example of `ListToolbar`.
+- Framework §5 (Pagination, Routing) and `docs/golden-path.md` point to this pattern; `/design-system` gets an example of `ListToolbar`.
 - Cursor budget (#411): `src/core/shared/cursor.ts` (`maxCursorLength`, assert in `encodeCursor`), `src/core/shared/limits.ts` (`MAX_CURSOR_LENGTH`,
   `MAX_ID_LENGTH`), `src/core/shared/ids.ts`, `src/core/shared/list-search.ts` (core, gate path); `src/core/shared/account/contracts.ts` (test on the budget).
 - Key budget (#444): `src/core/shared/list-search.ts` (`cursorKeys`, `encodeCursor`), `src/core/shared/limits.ts` (`MAX_TIMESTAMP_LENGTH`; core,
   gate path); `src/core/shared/account/contracts.ts`, `src/core/api/account/accounts.ts`; generator `contract.ts.tmpl`, `route.ts.tmpl`, `spec.md.tmpl` (gate paths)
-  with `check:new-resource`; `docs/gouden-pad.md`, `CHANGELOG.md`. No migration, route or permission.
+  with `check:new-resource`; `docs/golden-path.md`, `CHANGELOG.md`. No migration, route or permission.
 - `src/core/shared/cursor.ts`: the comment says "cursor in the URL"; that becomes "cursor only in the TanStack Query query" (OV-1).
-- List query helpers (#662), per path with the level from `feiten.mjs pad`:
+- List query helpers (#662), per path with the level from `facts.mjs pad`:
   - `src/core/api/route/list-query.ts` (new) and `src/core/api/route/list-query.test.ts`: write `gate` (`src/core/**`), owner decides. The
     developer writes the code with the message "name it in the PR", the tester writes the test (R-WORK-10).
   - `eslint.config.js` (rail `lijstquery` in `ruleNames` and a `restrict(...)` block): write `voorReview`, owner decides. Only the
     main session writes this (R-ROLE-02). A new lint rule from the PR itself is a notice for `pnpm ratchet`, not an error (R-CI-02).
   - `scripts/kit/templates/route.ts.tmpl`, `scripts/kit/templates/spec.md.tmpl`: write `voorReview`, owner decides. Only the
     main session writes this; then `check:new-resource` runs.
-  - `test/rails/eslint.test.ts` and `test/rails/new-resource-lijst.test.ts`: add tests, change nothing. New
+  - `test/rails/eslint.test.ts` and `test/rails/new-resource-list.test.ts`: add tests, change nothing. New
     `test/api/accounts-search-escape.int.test.ts` (AC-18). All three `gate`, R-TEST-02; the tester writes them. Existing tests that
     stay green unchanged: `src/core/api/account/accounts-cursor.test.ts` (requires `new AppError('VALIDATION')` without `cause`), the three
-    integration tests from AC-22, and the test "escapen van %, _ en \\ bij zoeken" in `test/rails/new-resource-lijst.test.ts` (requires the escape sentence
+    integration tests from AC-22, and the test "escapen van %, _ en \\ bij zoeken" in `test/rails/new-resource-list.test.ts` (requires the escape sentence
     in `spec.md.tmpl`). No test reads the text of `route.ts.tmpl` literally.
-  - `src/api/routes/accounts.ts` (withdrawn): write free. `docs/gouden-pad.md` (step 6 Route: the list uses the helpers): owner decides.
+  - `src/api/routes/accounts.ts` (withdrawn): write free. `docs/golden-path.md` (step 6 Route: the list uses the helpers): owner decides.
     `CHANGELOG.md`: free.
   - No migration, route, permission, error code or resource. `check:migrations`, `check:secdef`, `test:db` policies,
     `test/security/resources.ts` and permission tests per forbidden role are therefore not affected. `pnpm test:db` does run, for AC-18 and AC-22.
@@ -344,7 +344,7 @@ n/a — built before this heading was in the template; the shape follows `docs/g
   (the comparisons with `sort`), the keys of `copy.accounts.sorts` in `src/web/copy/ui.ts` (only the keys; the label text stays, UI text is
   a separate track), the values in `src/web/features/design-system/page-examples.tsx`, the existing tests that name a sort value
   (`src/shared/contracts/accounts*.test.ts`, `src/core/api/account/accounts-cursor.test.ts`, `test/api/accounts-cursor-validation.int.test.ts`,
-  `test/api/accounts-sort.int.test.ts`, `e2e/lijstpagina.spec.ts`, `e2e/lijstpagina-sort.spec.ts`) and `docs/english-conversion.md` go along in one PR.
+  `test/api/accounts-sort.int.test.ts`, `e2e/list-page.spec.ts`, `e2e/list-page-sort.spec.ts`) and `docs/english-conversion.md` go along in one PR.
   A changelog fragment with "When updating" names old → new for an app's own callers. Outside this change, and English
   since later PRs (items under "API contracts" in `docs/english-conversion.md`): the filters and the fields of
   `accountItem` and `inviteInput`; `FILE_SORTS` in `src/shared/contracts/files.ts`, the sortings of the generator
@@ -360,7 +360,7 @@ n/a — built before this heading was in the template; the shape follows `docs/g
      missing import, so a module that does not exist yet first needs such a stub. Then the tester: AC-17, AC-19, AC-20,
      AC-21 and AC-23 fail red on assertions. AC-18 is a protection test and is already green against the old `accounts.ts`; it guards that the
      move does not change the escape. Then the developer (core helper, `accounts.ts`), then the main session (`eslint.config.js`, templates).
-     After that the build PR removes the markers and sets `gebouwd # #<deze PR>`. Docs (`docs/gouden-pad.md`, `CHANGELOG.md`) go along in the same
+     After that the build PR removes the markers and sets `gebouwd # #<deze PR>`. Docs (`docs/golden-path.md`, `CHANGELOG.md`) go along in the same
      PR.
 
 ## Out of scope
@@ -392,7 +392,7 @@ key part derived from `cursorKeys`.
   `code` of the error exactly, `AssertionError` on class). Rail fixtures in `test/rails/eslint.test.ts` for AC-21, positive and negative.
   Integration (`pnpm test:db`) for AC-18 in the new `test/api/accounts-search-escape.int.test.ts`. The test creates the five accounts itself
   and counts per `q` how often each of them is in `items`, so that an empty list cannot pass.
-  AC-22 via `pnpm lint` and the existing integration tests, unchanged. AC-23 in `test/rails/new-resource-lijst.test.ts` on the template text, plus
+  AC-22 via `pnpm lint` and the existing integration tests, unchanged. AC-23 in `test/rails/new-resource-list.test.ts` on the template text, plus
   `check:new-resource`.
 - **English sort values (OV-10):** integration (`pnpm test:db`) for AC-7 and AC-24 in `test/api/accounts-english-sorts.int.test.ts`:
   the order by name only with ASCII names (OV-3), the old values and the old cursor each with `400` and `VALIDATION`, and `accountsSearch.web` on

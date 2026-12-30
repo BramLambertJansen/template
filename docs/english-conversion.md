@@ -28,36 +28,36 @@ What must not break, and the phase that handles it.
    complete for them, and a token found later is added there before its document is translated. The file names in the hand list below are from before that scan; the file is authoritative.
    The stale check matches whole words within literals. When regenerating, a misplaced single word moves only to an exact parser literal.
    - _Documents:_ `Status:` and the spec and ADR statuses (`rails/hooks/lib/document-state.mjs`,
-     `rails/hooks/lib/ac-dekking.mjs`, `scripts/kit/feiten-secties.mjs`, `scripts/kit/new-resource.mjs`,
-     `scripts/kit/check-docs.mjs`); `Toets:` (`scripts/kit/ac-toets.mjs`); the markers `(nieuw)`, `(voorbeeld)` and
-     `(vervallen)` after a path (`scripts/kit/check-docs.mjs`, `scripts/kit/ac-toets.mjs`); the AC withdrawal form
-     `Vervallen door ADR <n> … Was: …` (`rails/hooks/lib/ac-dekking.mjs`, `scripts/kit/check-docs.mjs`);
-     `n.v.t. — reden` (`scripts/kit/spec-koppen.mjs`); roadmap headings, `terug als:`, `aanleiding:` and the word
+     `rails/hooks/lib/ac-coverage.mjs`, `scripts/kit/facts-sections.mjs`, `scripts/kit/new-resource.mjs`,
+     `scripts/kit/check-docs.mjs`); `Toets:` (`scripts/kit/ac-check.mjs`); the markers `(nieuw)`, `(voorbeeld)` and
+     `(vervallen)` after a path (`scripts/kit/check-docs.mjs`, `scripts/kit/ac-check.mjs`); the AC withdrawal form
+     `Vervallen door ADR <n> … Was: …` (`rails/hooks/lib/ac-coverage.mjs`, `scripts/kit/check-docs.mjs`);
+     `n.v.t. — reden` (`scripts/kit/spec-headings.mjs`); roadmap headings, `terug als:`, `aanleiding:` and the word
      `meting` in a trigger (`scripts/kit/check-roadmap.mjs`); `fase <n>, stuk <n>` in a roadmap item
-     (`scripts/kit/feiten-tekst.mjs`); `Herzien:`; the spec template (`scripts/kit/templates/spec.md.tmpl`); the
+     (`scripts/kit/facts-text.mjs`); `Herzien:`; the spec template (`scripts/kit/templates/spec.md.tmpl`); the
      README lines `# App-template`, `Fundering…` and `## Nieuwe app starten` (`scripts/kit/app-init.mjs`); the heading
-     `## Een tweede schil` in `docs/gouden-pad.md` (`scripts/kit/check-schillen.mjs`).
+     `## Een tweede schil` in `docs/golden-path.md` (`scripts/kit/check-shells.mjs`).
    - _GitHub text:_ the PR section `## Leerpunt` with `- #<nr>: trede …; bewijs …`; the place values, `Onderbouwing`
-     and the owner comment `achterhaald:` (`scripts/kit/leerpunt.mjs`); the issue-form
-     headings and options of `.github/ISSUE_TEMPLATE/leerpunt.yml` (`scripts/kit/leerpunt.mjs`,
-     `scripts/kit/leerpunt-check.mjs`). `.github/pull_request_template.md` and `.github/ISSUE_TEMPLATE/leerpunt.yml` are
+     and the owner comment `achterhaald:` (`scripts/kit/lesson.mjs`); the issue-form
+     headings and options of `.github/ISSUE_TEMPLATE/lesson.yml` (`scripts/kit/lesson.mjs`,
+     `scripts/kit/lesson-check.mjs`). `.github/pull_request_template.md` and `.github/ISSUE_TEMPLATE/lesson.yml` are
      not translated, and a `## Leerpunt` section in a PR body stays Dutch, until phase 2 makes these parsers bilingual.
    - _Agent reports:_ `## Bevindingen`, `Runnerbewijs: … groen op …` and `goedgekeurd onder voorbehoud van
-     runnerchecks` (`rails/hooks/lib/werkstraat.mjs`, mirror in `.claude/hooks/`), the only report forms that hook
+     runnerchecks` (`rails/hooks/lib/workflow.mjs`, mirror in `.claude/hooks/`), the only report forms that hook
      parses at stop.
    - _Read by the reviewer, not by a script, under the same rule:_ `Wijzigt`, `Herziet` and `Vervangt` in an ADR header
      (R-CI-05) and the reviewer line `Leerpunt: ja (<soort>)`.
-2. **Role gate** (`rails/hooks/lib/rolhek.mjs`, mirror in `.claude/hooks/`): messages are asserted in `test/hooks`.
+2. **Role gate** (`rails/hooks/lib/role-gate.mjs`, mirror in `.claude/hooks/`): messages are asserted in `test/hooks`.
 3. **Immutable:** committed migrations, merged changelog fragments, git history.
 4. **External names:** `requiredChecks` and the ruleset (`scripts/github-ruleset.sh`), `pnpm` scripts (`meting`,
-   `leespad`, `check:catalogus`, `check:schillen`), hook paths in `.claude/settings.json` (the role gate has
+   `leespad`, `check:catalog`, `check:shells`), hook paths in `.claude/settings.json` (the role gate has
    `onFailure: block`: rename it in one atomic PR with no other open branches), skill and agent names; the labels
-   `leerpunt`, `leerpunt-onvolledig` and `leerpunt-zonder-bewijs` and the code that matches them (`.github/workflows/leerpunt.yml`,
-   `scripts/kit/leerpunt.mjs`, `scripts/kit/leerpunt-check.mjs`, `rails/hooks/lib/rolhek.mjs`); issue titles a job matches
+   `leerpunt`, `leerpunt-onvolledig` and `leerpunt-zonder-bewijs` and the code that matches them (`.github/workflows/lesson.yml`,
+   `scripts/kit/lesson.mjs`, `scripts/kit/lesson-check.mjs`, `rails/hooks/lib/role-gate.mjs`); issue titles a job matches
    (`TITEL` in `scripts/kit/check-toolchain.mjs`).
 5. **Config keys:** `.claude/gates.json` (`paden`, `onderhoud`, `schrijven`, `besluit`, `altijdVragen`, `voorReview`,
    `goedkeurders`, `werkmapNegeer`, `leerpunt`, …), `.kit/baseline.json`, `eslint-suppressions.json`, CODEOWNERS.
-6. **CLI flags and subcommands:** `--zonder-codeql`, `--datum`, `--trend`, `--alle`, `feiten.mjs pad|hoofdstuk`,
+6. **CLI flags and subcommands:** `--zonder-codeql`, `--datum`, `--trend`, `--alle`, `facts.mjs pad|hoofdstuk`,
    `werkstraat.mjs toolchain-herstel`, `bijhalen main|volg|terug`.
 7. **API contracts:** `src/shared/contracts/me.ts` (`naam`, `rol`, `tweestap`, `apparaat`, `aangemaakt`, `laatstActief`,
    `huidig`) and the sort values `nieuwste|oudste|naam-az|naam-za` (`src/shared/contracts/accounts.ts`,
@@ -171,21 +171,21 @@ order after it). Closed by #1177.
 
 - [x] `docs/framework.md`, `AGENTS.md`, `CLAUDE.md`, `docs/dod.md`, `.claude/agents/`, `.claude/rules/`, `.claude/skills/`,
       each with B1–B3 and G3; the budgets of R-DOC-01 hold (deel A to G below,
-      `test/rails/leesbudget-instructies.test.ts`, `test/rails/leesbudget.test.ts`, checks `check-docs` and `doc-refs`).
+      `test/rails/reading-budget-instructions.test.ts`, `test/rails/reading-budget.test.ts`, checks `check-docs` and `doc-refs`).
 
 Each PR ticks its own line with the test file that proves it; the last part also ticks the phase box.
 
 - [x] Deel A: the strict channel `doc-refs` of `pnpm ratchet` (`scripts/kit/doc-refs.mjs`, B3): a link fragment or
       quoted section name that resolved at the merge-base keeps resolving; and the guard against Dutch creeping back
       into a translated source (`test/scripts/doc-refs.test.ts`).
-- [x] Deel B: `docs/framework.md` and `.claude/rules/*.md` together (`test/rails/leesbudget-instructies.test.ts`,
-      `test/rails/opleveren-skill.test.ts`, `test/docs/cloud-pr-route.test.ts`).
-- [x] Deel C: `AGENTS.md` and `CLAUDE.md` (`test/rails/leerpunt-bijwerken-docs.test.ts`).
-- [x] Deel D: `docs/dod.md` (`test/rails/vereiste-checks.test.ts`).
+- [x] Deel B: `docs/framework.md` and `.claude/rules/*.md` together (`test/rails/reading-budget-instructions.test.ts`,
+      `test/rails/deliver-skill-text.test.ts`, `test/docs/cloud-pr-route.test.ts`).
+- [x] Deel C: `AGENTS.md` and `CLAUDE.md` (`test/rails/lesson-update-docs.test.ts`).
+- [x] Deel D: `docs/dod.md` (`test/rails/required-checks.test.ts`).
 - [x] Deel E: `.claude/agents/*.md` (`test/hooks/agents.test.ts`).
 - [x] Deel F: the skills `migratie`, `nieuw-component`, `nieuw-route`, `nieuw-scherm`, `nieuwe-koppeling`,
       `ontwerp-overnemen`, `security-review` and `spec` (`test/rails/security-review-skill.test.ts`).
-- [x] Deel G: the skill `opleveren` (`test/rails/opleveren-skill.test.ts`).
+- [x] Deel G: the skill `opleveren` (`test/rails/deliver-skill-text.test.ts`).
 
 ### R-id rename
 
@@ -229,10 +229,10 @@ rename PR is merged on `main`; deel A merges before deel T, deel B before deel C
 - [x] ADRs, each with a `Revised:` line (R-CI-05); the text of old revision lines stays verbatim, only their label may
       become `Revised:` (deel C to E).
 - [x] Specs, `docs/operations/`, UI docs, roadmap, `docs/template-changelog.md`, and every other doc no phase owns
-      (`docs/gouden-pad.md`, `docs/ENVIRONMENT.md`, `docs/nieuwe-app.md`, `docs/app-naslag.md`, `docs/README.md`,
-      `README.md`, `START-NIEUWE-APP.md`, `docs/design-system-catalogue.md`, `docs/offline-en-print.md`,
+      (`docs/golden-path.md`, `docs/ENVIRONMENT.md`, `docs/new-app.md`, `docs/app-reference.md`, `docs/README.md`,
+      `README.md`, `START-NEW-APP.md`, `docs/design-system-catalogue.md`, `docs/offline-and-print.md`,
       `docs/template-changelog.d/README.md`, the intro of `docs/normen-vervallen.md`); not the templates
-      (`docs/specs/_template.md`, `docs/specs/_mini.md`, `docs/adr/_template.md`, `docs/ontwerp/_template.md`,
+      (`docs/specs/_template.md`, `docs/specs/_mini.md`, `docs/adr/_template.md`, `docs/design/_template.md`,
       `.github/pull_request_template.md`), which move in phase 6. A bare roadmap `stuk <n>` becomes `phase 1, part <n>`
       (deel F to R and T to W).
 - [x] `docs/roadmap-archief.md` frozen in Dutch with an English summary at the top (deel S; `docs/reviews/` was
@@ -241,9 +241,9 @@ rename PR is merged on `main`; deel A merges before deel T, deel B before deel C
 Each PR ticks its own line with the test file that proves it; the last part also ticks the phase boxes.
 
 - [x] Deel A: `changelog-behoud` accepts a translated released section (B1, B2, a translation out of Dutch)
-      (`test/rails/changelog-behoud.test.ts`).
+      (`test/rails/changelog-retention.test.ts`).
 - [x] Deel B: English equivalents of the folder-wide assertions on specs and ADRs
-      (`test/rails/gebouwd-zonder-nummer.test.ts`; the other test went with ADR 0100 point 4).
+      (`test/rails/built-without-number.test.ts`; the other test went with ADR 0100 point 4).
 - [x] Deel C: ADRs `0039` to `0063`.
 - [x] Deel D: ADRs `0064` to `0092`.
 - [x] Deel E: ADRs from `0093` to the end.
@@ -254,17 +254,17 @@ Each PR ticks its own line with the test file that proves it; the last part also
 - [x] Deel J: specs `gedragsbaseline.md` to `lijstpagina.md`.
 - [x] Deel K: specs `mail-outbox.md` to `pnpm-sandbox-installatie.md`.
 - [x] Deel L: specs `privacy.md` to `rolhek-vooraf.md`.
-- [x] Deel M: specs `rolhek-weigerroute.md` to `suite-volgt-contract.md` (`test/rails/gebouwd-zonder-nummer.test.ts`).
+- [x] Deel M: specs `rolhek-weigerroute.md` to `suite-volgt-contract.md` (`test/rails/built-without-number.test.ts`).
 - [x] Deel N: specs from `template-release.md` to the end.
-- [x] Deel O: `docs/operations/agent-doorloop.md`, `recepten.md`, `review-checklists.md`.
+- [x] Deel O: `docs/operations/agent-walkthrough.md`, `recipes.md`, `review-checklists.md`.
 - [x] Deel P: the other `docs/operations/*.md`.
 - [x] Deel Q: UI docs.
-- [x] Deel R: `docs/roadmap.md` (`test/rails/meting-stuurt-leespad.test.ts`).
+- [x] Deel R: `docs/roadmap.md` (`test/rails/metrics-steer-reading-path.test.ts`).
 - [x] Deel S: English summary of `docs/roadmap-archief.md` (`docs/reviews/` was removed on 2026-12-18).
 - [x] Deel T: `docs/template-changelog.md`, `docs/template-changelog.d/README.md`, `CHANGELOG.md`.
-- [x] Deel U: `docs/gouden-pad.md`, `docs/README.md`, `docs/app-naslag.md`, the intro of `docs/normen-vervallen.md`.
+- [x] Deel U: `docs/golden-path.md`, `docs/README.md`, `docs/app-reference.md`, the intro of `docs/normen-vervallen.md`.
 - [x] Deel V: `docs/ENVIRONMENT.md`.
-- [x] Deel W: `docs/nieuwe-app.md`, `README.md`, `START-NIEUWE-APP.md`.
+- [x] Deel W: `docs/new-app.md`, `README.md`, `START-NEW-APP.md`.
 
 ### Phase 5 — comments
 
@@ -289,22 +289,22 @@ Each PR ticks its own line with its PR number; the last part also ticks the phas
 - [x] Part E: `src/core/api/auth`, `src/core/api/db`, 46 files, 345 units.
 - [x] Part F: `src/core/api` root, `http`, `route`, `server`, 56 files, 440 units.
 - [x] Part G: the other `src/core/api` directories, 60 files, 412 units.
-- [x] Part H: `scripts/kit` `ac-dekking.mjs` to `conflictmarkers.mjs`, 28 files, 619 units.
-- [x] Part I: `scripts/kit` `depcruise.mjs` to `migratie-volgorde.mjs`.
+- [x] Part H: `scripts/kit` `ac-coverage.mjs` to `conflictmarkers.mjs`, 28 files, 619 units.
+- [x] Part I: `scripts/kit` `depcruise.mjs` to `migration-order.mjs`.
 - [x] Part J: `scripts/kit` from `new-resource.mjs` to the end, 27 files, 587 units.
 - [x] Part K: the role gate in `rails/hooks/lib`.
 - [x] Part L: the other `rails/hooks`, `rails/eslint`, `.claude/hooks` (34 files, 416 units at `eed26b95`).
-- [x] Part M: `test/hooks`, first half, up to and including the boundary `test/hooks/rolhek-logscript.test.ts`, 51 files,
+- [x] Part M: `test/hooks`, first half, up to and including the boundary `test/hooks/role-gate-log-script.test.ts`, 51 files,
       534 units.
-- [x] Part N: `test/hooks`, second half, the files after the boundary `test/hooks/rolhek-logscript.test.ts` of part M,
+- [x] Part N: `test/hooks`, second half, the files after the boundary `test/hooks/role-gate-log-script.test.ts` of part M,
       63 files, 528 units.
 - [x] Part O: `test/rails`, first half, up to and including the boundary `test/rails/eslint.test.ts`, 87 files, 632
       units.
 - [x] Part P: `test/rails`, second half, the files after the boundary `test/rails/eslint.test.ts` of part O, 87 files,
       613 units.
-- [x] Part Q: `test/scripts`, first half, up to and including the boundary `test/scripts/nieuwe-app-kit.ts`, 72 files,
+- [x] Part Q: `test/scripts`, first half, up to and including the boundary `test/scripts/new-app-kit.ts`, 72 files,
       598 units.
-- [x] Part R: `test/scripts`, second half, the files after the boundary `test/scripts/nieuwe-app-kit.ts` of part Q, 49
+- [x] Part R: `test/scripts`, second half, the files after the boundary `test/scripts/new-app-kit.ts` of part Q, 49
       files, 542 units.
 - [x] Part S: `test/security`, `test/api`, 36 files, 533 units.
 - [x] Part T: the other `test/` directories, 90 files, 596 units.
@@ -321,10 +321,10 @@ the templates.
 - [ ] Script output, test names and non-UI strings per area (A2, A3, A6).
 - [x] The spec templates `docs/specs/_template.md`, `docs/specs/_mini.md` and `scripts/kit/templates/spec.md.tmpl`
       together with the three tests that pin their headings, in one PR with owner approval.
-- [x] The other templates `docs/adr/_template.md`, `docs/ontwerp/_template.md` (its headings are pinned by
-      `test/rails/ontwerp-overnemen-skill.test.ts`) and `.github/pull_request_template.md` (read by the lesson scripts),
+- [x] The other templates `docs/adr/_template.md`, `docs/design/_template.md` (its headings are pinned by
+      `test/rails/adopt-design-skill.test.ts`) and `.github/pull_request_template.md` (read by the lesson scripts),
       moved here from phase 4 (owner, 2026-12-06).
-- [x] Translate the visible text of the lesson issue form in `.github/ISSUE_TEMPLATE/leerpunt.yml`, including the form
+- [x] Translate the visible text of the lesson issue form in `.github/ISSUE_TEMPLATE/lesson.yml`, including the form
       name, title prefix, descriptions, field labels and dropdown options. Prove that the lesson scripts read a
       submission from the English form. The file name and applied GitHub label move in phase 8.
 
@@ -348,25 +348,25 @@ a separate `recall:` line on stderr. Check these candidates against the part’s
 - [x] Part E: `src/core/api/auth`, `src/core/api/db`, 37 files, 113 strings, 130 test names at `d862151a`.
 - [x] Part F: `src/core/api` root, `http`, `route`, `server`; with what was left elsewhere in `src/core/api`, 7 files.
 - [x] Part G: the other `src/core/api` directories, 41 files, 361 `string` and 259 `testName` units at the base.
-- [x] Part H: `scripts/kit` `ac-dekking.mjs` to `conflictmarkers.mjs`, with `.github/CODEOWNERS`, 28 files, 287
+- [x] Part H: `scripts/kit` `ac-coverage.mjs` to `conflictmarkers.mjs`, with `.github/CODEOWNERS`, 28 files, 287
       `string` units.
-- [x] Part I: `scripts/kit` `depcruise.mjs` to `migratie-volgorde.mjs`, 30 files, 464 units at `59913c18`.
+- [x] Part I: `scripts/kit` `depcruise.mjs` to `migration-order.mjs`, 30 files, 464 units at `59913c18`.
 - [x] Part J: `scripts/kit` from `new-resource.mjs` to the end, with the generator templates; 33 files, 420 Dutch
       `string` units and 348 recall hits at base 59913c1.
 - [x] Part K: the role gate in `rails/hooks/lib` (A6).
 - [x] Part L: the other `rails/hooks`, `rails/eslint`, `.claude/hooks`; 30 files at base eb57d97, 552 `string` and 0
       `testName` units.
-- [x] Part M: `test/hooks` up to and including `test/hooks/rolhek-logscript.test.ts`; 56 files at base 14804fb, 1272
+- [x] Part M: `test/hooks` up to and including `test/hooks/role-gate-log-script.test.ts`; 56 files at base 14804fb, 1272
       `string` and 890 `testName` units.
-- [x] Part N: `test/hooks` after `test/hooks/rolhek-logscript.test.ts`; 62 files at base 624552a, 637 `string` and
+- [x] Part N: `test/hooks` after `test/hooks/role-gate-log-script.test.ts`; 62 files at base 624552a, 637 `string` and
       872 `testName` units.
 - [x] Part O: `test/rails` up to and including `test/rails/eslint.test.ts`, without `test/rails/fixtures/`; 91 files at
       base 3770672, 1123 `string` and 1009 `testName` units.
 - [x] Part P: `test/rails` after `test/rails/eslint.test.ts`, without `test/rails/fixtures/`; 95 files at base 41852f6, 642
       `string` and 996 `testName` units.
-- [x] Part Q: `test/scripts` up to and including `test/scripts/nieuwe-app-kit.ts`; 106 files at base dca583f, 867
+- [x] Part Q: `test/scripts` up to and including `test/scripts/new-app-kit.ts`; 106 files at base dca583f, 867
       `string` and 885 `testName` units.
-- [x] Part R: `test/scripts` after `test/scripts/nieuwe-app-kit.ts`; 58 files at base 3770672, 1202 `string` and 697
+- [x] Part R: `test/scripts` after `test/scripts/new-app-kit.ts`; 58 files at base 3770672, 1202 `string` and 697
       `testName` units.
 - [x] Part S: `test/security`, `test/api`, 44 files, 617 `string` and 541 `testName` units at base 648049a.
 - [x] Part T: the other `test/` directories; 117 files at base e60eb57, 255 `string` and 534 `testName` units and 408
@@ -381,7 +381,7 @@ a separate `recall:` line on stderr. Check these candidates against the part’s
 
 "Beschermd pad" in a message becomes **gate path** or **owner path**, whichever axis the message means (glossary:
 `gate-pad`, `eigenaarpad`), never "protected path" (owner, 2026-12-08, #1350). The part that translates the file does it:
-the role gate (`rails/hooks/lib/rolhek.mjs`, "is een beschermd pad") in part K, the refusal reason of
+the role gate (`rails/hooks/lib/role-gate.mjs`, "is een beschermd pad") in part K, the refusal reason of
 `scripts/kit/pr-merge.mjs` ("raakt een beschermd pad") in part J, the `$comment` of `.claude/gates.json` in part V, each
 with the docs and tests that quote the message. The same part checks the prose that says "protected path" next to it
 (`git grep -n -i -e 'protected path'`) and names the axis where one is meant.
@@ -413,15 +413,23 @@ Parts C to G landed as one PR (#1954). What `check:language --count` still count
 
 ### Phase 8 — names
 
+Spec: `docs/template/specs/english-conversion-names.md` (two PRs, ultra: first the doors and the proof, then the rename; the
+spec also lists what phase 9 then holds).
+
 - [x] The build skills: `/migration`, `/new-route`, `/new-screen`, `/new-component`, `/new-integration`, `/adopt-design`
       (ticket 84, spec build-skills).
-- [ ] File names, the skill `/deliver` (done in ticket 78), hooks, scripts, jobs (C2, C3).
-- [ ] The old code names in the text of `docs/template/specs/` (443 names in 110 files), together with the old file names
-      there: the same lines, so one pass (spec english-conversion-identifiers, D8).
-- [ ] The names inside `.claude/hooks/`, in a commit of their own (moved here from phase 7; owner approval per change).
-- [ ] Double CI names where a check is renamed (C2): both in `requiredChecks` and the ruleset, before the old name
-      goes (moved here from phase 2: nothing is renamed before phase 8).
-- [ ] Label `leerpunt` → `lesson` (renamed) and labels `leerpunt-onvolledig` → `lesson-incomplete`, `leerpunt-zonder-bewijs` → `lesson-without-evidence`; the code
+- [x] Both names work, and the proof for a rename: `check:invariance` kind `paths`, `rename-paths.mjs`, the map and the
+      Dutch file names in `check:language` (spec, PR 1).
+- [x] File names, the skill `/deliver` (done in ticket 78), hooks, scripts, flags, keys, output fields, jobs (C2, C3)
+      (spec, PR 2). In `.kit/rename-map.json` a name in state `both` still has its Dutch double.
+- [x] The old code names in the text of `docs/template/specs/` (443 names in 110 files), together with the old file names
+      there: the same lines, so one pass (spec english-conversion-identifiers, D8). The old names of ESLint rules, output
+      fields, workflow jobs and rate limits (rule 4 of the spec) stay in the specs, ADRs and plans: those are records, and
+      the table of rule 4 gives the name of today.
+- [x] The names inside `.claude/hooks/`, in a commit of their own (moved here from phase 7; owner approval per change).
+- [x] Double CI names where a check is renamed (C2): not needed, no required check of this repository is renamed. An app
+      gets the steps for `check:catalog` in the text of its update PR (spec, AC-27).
+- [x] Label `leerpunt` → `lesson` (renamed by the owner when PR 2 lands) and labels `leerpunt-onvolledig` → `lesson-incomplete`, `leerpunt-zonder-bewijs` → `lesson-without-evidence`; the code
       accepts both names before GitHub changes (C2).
 
 ### UI language

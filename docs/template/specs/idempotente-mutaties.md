@@ -56,7 +56,7 @@ No screen and no route shows receipts; an admin role does not see them either.
 - **`app.store_receipt(p_key uuid, p_operation text, p_payload_hash text, p_response jsonb)`** → `void`, same class and shape.
   Refuses with 42501 outside a transaction in which `app.claim_request` returned `new` for the same key (the function checks that
   the advisory lock belongs to this transaction) and refuses a `p_response` above `MAX_RECEIPT_RESPONSE_BYTES`.
-- Rows in `db/tests/functies.sql`; row in **`app.retention`**: time column `created_at`, retention period null, cleaner `app`, reason
+- Rows in `db/tests/functions.sql`; row in **`app.retention`**: time column `created_at`, retention period null, cleaner `app`, reason
   "sleutel en hash blijven zolang het account bestaat, anders boekt een late herhaling opnieuw; het antwoord wordt na de
   termijn van deel B geleegd".
 - The namespace constant sits next to those of other advisory locks; a test proves that they differ from each other.
@@ -116,8 +116,8 @@ n/a — no external service; partner routes are outside this spec (Out of scope)
 
 - `db/migrations/20261103160000_one_time_use.sql` — function of `app_definer` with `set search_path = ''` that claims a one-time use.
 - `db/migrations/20261011120000_rate_limits.sql` — internal table without a grant to `app_authenticated`, reachable only via a `client` function.
-- `db/tests/one_time_use.sql` — pgTAP for the function and the policy by name; `db/tests/functies.sql` for the catalog rows.
-- `test/auth/eenmalig.int.test.ts` — race test with two simultaneous requests against the real stack.
+- `db/tests/one_time_use.sql` — pgTAP for the function and the policy by name; `db/tests/functions.sql` for the catalog rows.
+- `test/auth/one-time.int.test.ts` — race test with two simultaneous requests against the real stack.
 - `src/core/shared/contract.ts` — contract option next to `rateLimit`, with refusal in `defineContract`.
 - `src/core/api/outbound/request.ts` — shape check of an idempotency key.
 - `src/core/web/lib/api-client.ts` — the only place with `fetch(`; the header is added here.
@@ -210,8 +210,8 @@ n/a — no external service; partner routes are outside this spec (Out of scope)
 
 ## Also affects
 
-- `check:migrations`, `check:secdef`, `db/tests/functies.sql`, `db/tests/invarianten.sql` and the retention catalog (`db/tests/retention.sql`).
-- `docs/framework.md`: R-CODE-11 gets the name of the building block and the coverage test; `docs/gouden-pad.md` gets a section
+- `check:migrations`, `check:secdef`, `db/tests/functions.sql`, `db/tests/invariants.sql` and the retention catalog (`db/tests/retention.sql`).
+- `docs/framework.md`: R-CODE-11 gets the name of the building block and the coverage test; `docs/golden-path.md` gets a section
   "Geld of voorraad muteren" (contract option, key in `queries.ts`, the unknown state).
 - The route kit is core and a gate path: risk work with a separate tester (R-WORK-04).
 - After ST-05 the receipt belongs to the deleter of the account (cascade) and not to the export: it contains no data that the

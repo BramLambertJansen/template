@@ -76,7 +76,7 @@ n.v.t. — no external service.
 - `src/core/web/ui/error-texts.tsx`: a React context with a default set, filled once by the composition root; the
   same form for `UiLanguageProvider`.
 - `src/web/main.tsx`: the composition root that passes the set (`ErrorTextsProvider texts={errorTexts}`).
-- `src/shared/app.ts`: the per-app constant that an app replaces (`APP_NAME`, `docs/nieuwe-app.md`).
+- `src/shared/app.ts`: the per-app constant that an app replaces (`APP_NAME`, `docs/new-app.md`).
 - `src/web/copy/errors.ts`: `satisfies Record<ErrorCode, string>`, the existing type check on complete keys.
 
 ## Hergebruik en UX
@@ -249,11 +249,11 @@ sentence (not `E-mail`, `Username`), `Password`, `Two-step verification`; senten
 
 - Rule text, in deel D2, when the screens turn English (no R-id changes): R-WEB-05 (`docs/framework.md:105` and `.claude/rules/web.md:22`) becomes "all visible
   text in the language sets, following the word list of its language"; R-CODE-10 names the Dutch set files as the fixed
-  exception; the word-list bullet of `.claude/rules/web.md:33`; `docs/gouden-pad.md:33`, `:220`, `:279`, `:291`;
-  `docs/nieuwe-app.md` (choose `APP_LANGUAGE`).
+  exception; the word-list bullet of `.claude/rules/web.md:33`; `docs/golden-path.md:33`, `:220`, `:279`, `:291`;
+  `docs/new-app.md` (choose `APP_LANGUAGE`).
 - Tests that pin Dutch texts move in deel D1 with the reason in the PR (R-TEST-02): about 915 text selectors in 40 e2e
   specs and about 954 in 110 unit test files (heaviest `src/core/web/ui/wizard.test.tsx`,
-  `src/web/account-deel2.test.tsx`, `e2e/accounts.spec.ts`); `src/web/copy/eigen-account.test.ts` and
+  `src/web/account-part2.test.tsx`, `e2e/accounts.spec.ts`); `src/web/copy/own-account.test.ts` and
   `src/web/copy/errors.test.ts` pin spec texts and get an English and a Dutch variant.
 - Specs that quote UI text (the heading "Tekst letterlijk" in `beheeroverzichten`, and prose quotes of UI sentences in other
   specs): their texts become the Dutch set; the English text is added in the same PR as the set
@@ -272,7 +272,7 @@ sentence (not `E-mail`, `Username`), `Password`, `Two-step verification`; senten
 - `relatieve-tijd` and `docs/ui-relative-time.md` name one fixed `nl-NL`; deel A makes that "the locale of the provider".
 - The shell contract suite that apps run, `src/core/web/ui/testing.tsx`, renders without a provider and compares with
   `uiTexts`, the same default set; that stays right in every language.
-- `pnpm check:catalogus` (the catalog stays reachable) and the bundle budget (`src/web/bundle-budget.ts`): `sets[APP_LANGUAGE]`
+- `pnpm check:catalog` (the catalog stays reachable) and the bundle budget (`src/web/bundle-budget.ts`): `sets[APP_LANGUAGE]`
   is an indexed lookup, so both sets always ship. Deel A: 3,0 kB more, `entry` from 175 to 178; deel B1 measures its own growth.
 - `check:language` baseline: goes down in deel B to D.
 - Plan `docs/english-conversion.md`, section "UI language".
@@ -291,11 +291,11 @@ sentence (not `E-mail`, `Username`), `Password`, `Two-step verification`; senten
 - Deel D1: move the selectors to the set of `APP_LANGUAGE` or to role and structure (point 8) and add AC-10; the unit
   tests are run in the three states of point 8 (a step in the PR), the e2e suite is green in Dutch.
 - Deel D1b, an ultra PR of its own before deel D2: the criteria of point 11, and the tests in an auth path that pin the Dutch mails.
-  `src/core/api/auth/options-reset.test.ts` names the Dutch set (`mailLanguage`) and keeps its literals. `test/auth/eenmalig.int.test.ts` and
+  `src/core/api/auth/options-reset.test.ts` names the Dutch set (`mailLanguage`) and keeps its literals. `test/auth/one-time.int.test.ts` and
   the shared steps in `test/api/end-open-access-harness.ts` take the two subjects from `mailTexts`, the default that the test app sends with;
   `src/core/api/mail/texts.test.ts` pins their wording. The harness is no test file, so the scan of AC-10 does not see it. In the list of
-  AC-10 `options-reset.test.ts` gets its lasting reason, and `eenmalig.int.test.ts`, `user-agent.test.ts` and
-  `test/api/eigen-account-deel2.int.test.ts` leave it: the scan then proves that they hold no whole text of a set. The last one also compares the mail
+  AC-10 `options-reset.test.ts` gets its lasting reason, and `one-time.int.test.ts`, `user-agent.test.ts` and
+  `test/api/own-account-part2.int.test.ts` leave it: the scan then proves that they hold no whole text of a set. The last one also compares the mail
   for a taken address with `mailTexts.addressTaken.intro` instead of a Dutch fragment, which the scan cannot see. No assertion gets weaker.
 - Deel D2: switch to `'en'` and add AC-7 to AC-9 and AC-11; `pnpm ui:check` (e2e with axe) green in English, and once in the runner with `APP_LANGUAGE = 'nl'` as proof
   that the template tests do not pin a language (a step in the PR, not an AC).

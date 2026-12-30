@@ -18,7 +18,7 @@ import {
 import { expectAbsent } from '../support/absence.ts';
 
 // pnpm new:resource (ADR 0047): name, phases, roles, refusing without writing, gate changes that can be set with Edit,
-// the route tree without Vite and the file plan in docs/gouden-pad.md. That the output passes the fast checks of the starter is proven by
+// the route tree without Vite and the file plan in docs/golden-path.md. That the output passes the fast checks of the starter is proven by
 // check:new-resource (OV-7).
 
 // The files that phase 2 reads, in a temporary directory: the real repo stays untouched.
@@ -100,7 +100,7 @@ describe('phase from the spec (OV-2)', () => {
   });
 });
 
-describe('--rollen (OV-5)', () => {
+describe('--roles (OV-5)', () => {
   test('mandatory, without a default', () => {
     refuses(() => parseRoles(undefined), /required/);
     refuses(() => parseRoles(' '), /required/);
@@ -136,7 +136,7 @@ describe('plan', () => {
     expect(existsSync(path.join(root, 'docs/specs/kit-probe-invoices.md'))).toBe(false);
   });
 
-  test('phase 1 with --rollen: refuse', async () => {
+  test('phase 1 with --roles: refuse', async () => {
     await expect(plan(copy(null), 'kit-probe-invoices', { roles: ['user'] })).rejects.toThrow(/phase 2/);
   });
 
@@ -144,8 +144,8 @@ describe('plan', () => {
     await expect(plan('.', 'accounts')).rejects.toThrow(/already exists, nothing was written/);
   });
 
-  test('phase 2 without --rollen: refuse', async () => {
-    await expect(plan(copy(approved), 'kit-probe-invoices')).rejects.toThrow(/--rollen is required/);
+  test('phase 2 without --roles: refuse', async () => {
+    await expect(plan(copy(approved), 'kit-probe-invoices')).rejects.toThrow(/--roles is required/);
   });
 
   test('phase 2 follows the file plan, with a migration after the last one', async () => {
@@ -168,7 +168,7 @@ describe('plan', () => {
   });
 
   // Spec achtergrondtaken, jobs/AC-10 (OV-A5): every new table gets a row in the retention catalogue, otherwise the
-  // invariant "bewaarcatalogus" (db/tests/invarianten.sql) fails. This test proves the shape of the row; that it passes
+  // invariant "bewaarcatalogus" (db/tests/invariants.sql) fails. This test proves the shape of the row; that it passes
   // the invariant is proven only by a migration of a real resource in pnpm test:db, and by the lane test (lane.test.ts)
   // that the lane lets it through.
   test('the generated migration registers the table in app.retention (jobs/AC-10)', async () => {
@@ -254,7 +254,7 @@ describe('plan', () => {
     expect(expected.gates).toStrictEqual(['src/shared/permissions.test.ts', 'src/web/routes.test.tsx']);
   });
 
-  test('the menu test with --rollen admin: only the expectation of the admin', async () => {
+  test('the menu test with --roles admin: only the expectation of the admin', async () => {
     const root = copy(approved);
     const p = await plan(root, 'kit-probe-invoices', { roles: ['admin'] });
     const change = p.gates.find(({ filePath }) => filePath === 'src/web/routes.test.tsx');
@@ -313,9 +313,9 @@ test('the route tree without Vite equals the committed one (same options as vite
   );
 });
 
-test('docs/gouden-pad.md names every file of the file plan (OV-3b)', () => {
+test('docs/golden-path.md names every file of the file plan (OV-3b)', () => {
   // The starter's golden path writes the placeholders in English (`<name>`, `<timestamp>`); the plan uses the Dutch ones.
-  const filePath = readFileSync('docs/gouden-pad.md', 'utf8')
+  const filePath = readFileSync('docs/golden-path.md', 'utf8')
     .replaceAll('<name>', '<naam>')
     .replaceAll('<timestamp>', '<tijdstempel>');
   const plan = filePlan(names('<naam>'), '<tijdstempel>');

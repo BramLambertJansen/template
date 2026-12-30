@@ -2,9 +2,9 @@
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
-import { sessionStart } from '../../rails/hooks/lib/werkstraat.mjs';
+import { sessionStart } from '../../rails/hooks/lib/workflow.mjs';
 
-const CARD = 'docs/operations/recepten.md';
+const CARD = 'docs/operations/recipes.md';
 const card = readFileSync(CARD, 'utf8');
 
 /** The cells of every table row; `\|` is a pipe inside a cell. */
@@ -92,7 +92,7 @@ describe('toolbox card', () => {
 
 describe('cloud texts for a session without the MCP tool', () => {
   const PLACES = [
-    { file: 'docs/operations/agent-doorloop.md', start: '**In a cloud session**', end: '\n\n' },
+    { file: 'docs/operations/agent-walkthrough.md', start: '**In a cloud session**', end: '\n\n' },
     { file: 'docs/ENVIRONMENT.md', start: '| Open PR |', end: '\n' },
   ];
   test.each(PLACES)(
@@ -109,7 +109,7 @@ describe('cloud texts for a session without the MCP tool', () => {
       expect(tool, part).toBeGreaterThan(-1);
       expect(second, part).toBeGreaterThan(tool);
       expect(part.slice(tool, second)).toMatch(ONLY_WITHOUT_TOOL);
-      expect(part.slice(second)).toContain('recepten.md');
+      expect(part.slice(second)).toContain('recipes.md');
     },
   );
 });
@@ -123,7 +123,7 @@ const LESSON_FORMS =
 const MCP_ALLOWED: readonly (readonly [file: string, part: string])[] = [
   ['docs/ENVIRONMENT.md', 'only in that case (the role gate refuses it otherwise)'],
   ['docs/ENVIRONMENT.md', '`mcp__github__push_files`), skip lefthook'],
-  ['docs/operations/agent-doorloop.md', 'open the PR there with `mcp__github__create_pull_request`'],
+  ['docs/operations/agent-walkthrough.md', 'open the PR there with `mcp__github__create_pull_request`'],
   [CARD, 'Open a PR when the branch changes `scripts/`'],
 ];
 
@@ -149,7 +149,7 @@ const agentFiles = execFileSync(
   { encoding: 'utf8' },
 )
   .split('\n')
-  .filter((file) => file !== '' && file !== 'rails/hooks/lib/rolhek.mjs');
+  .filter((file) => file !== '' && file !== 'rails/hooks/lib/role-gate.mjs');
 
 const lessonHits = (file: string, text: string): string[] =>
   text
@@ -170,33 +170,34 @@ describe('lesson forms in agent texts and scripts', () => {
 
 /** The start of the task cell, what the local cell holds (form and output) and the roles in the task cell. */
 const LESSON_ROWS = [
-  ['Create a lesson', '`pnpm issue:leerpunt create <title-file> <body-file>`', 'prints `lesson #<n> <url>`'],
-  ['Comment on a lesson', '`pnpm issue:leerpunt comment <nr> <body-file>`', 'prints `comment on #<n> <url>`'],
+  ['Create a lesson', '`pnpm issue:lesson create <title-file> <body-file>`', 'prints `lesson #<n> <url>`'],
+  ['Comment on a lesson', '`pnpm issue:lesson comment <nr> <body-file>`', 'prints `comment on #<n> <url>`'],
   [
     'Update the title and body of a lesson',
-    '`pnpm issue:leerpunt update <nr> <title-file> <body-file>`',
+    '`pnpm issue:lesson update <nr> <title-file> <body-file>`',
     'prints `lesson #<n> updated`',
   ],
   [
     'Close a lesson as a duplicate',
-    '`pnpm issue:leerpunt close-duplicate <nr> <nr>`',
+    '`pnpm issue:lesson close-duplicate <nr> <nr>`',
     'prints `lesson #<n> closed as duplicate of #<m>`',
   ],
   [
     'Close a lesson as resolved',
-    "`pnpm issue:leerpunt close-resolved <nr> '#<nr>'`",
+    "`pnpm issue:lesson close-resolved <nr> '#<nr>'`",
     'prints `lesson #<n> closed as completed: <reference>`',
   ],
   [
-    'File a lesson when `issue:leerpunt` is refused',
-    '`pnpm issue:leerpunt create <title-file> <body-file>`',
+    'File a lesson when `issue:lesson` is refused',
+    '`pnpm issue:lesson create <title-file> <body-file>`',
     'under `## Lesson (to file)`',
   ],
 ] as const;
 const LESSON_READS = [
   [
     'Search lessons',
-    '`gh api "search/issues?q=repo:<template.repository>+is:issue+is:open+label:leerpunt+<term>" ' +
+    // CHANGED (english-conversion-names, rule 5 point 7): the search names both labels.
+    '`gh api "search/issues?q=repo:<template.repository>+is:issue+is:open+label:lesson,leerpunt+<term>" ' +
       "--jq '[.items[] | {number, title, user: .user.login}]'`",
   ],
   [

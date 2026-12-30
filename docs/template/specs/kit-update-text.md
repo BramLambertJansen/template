@@ -232,7 +232,7 @@ node scripts/github-ruleset.mjs <owner>/<repo> --without <check> [<check> …]
 | `rulesetProblems()` finds something | `Ruleset refused:` with its lines, as now | 1 |
 | No name, or one of another form | the usage line, with both forms | 1 |
 
-**Who.** Only the owner, as the setup already says (`docs/nieuwe-app.md`, 6.3). The guard of the app refuses to start the script, for every role: by its path behind any program that runs a script, also behind `exec` or `dlx` of a package manager, by its name in `package.json` (`github:ruleset`) with `pnpm`, `npm`, `yarn` or `node --run`, and by a pattern of `pnpm` in the place of the script (`/^github:/`). A pattern that is more than plain text is not run, because it could keep the guard busy too long: it counts as fitting. A form that it does not know, such as a glob or a variable in the path, gets the question of the general rules. That is as it refuses `gh api` on rulesets: `the owner runs github-ruleset.mjs in a terminal of their own: it changes what main demands`. Reading the file with a program that only reads stays allowed. The refusal is a function of its own in the guard, beside any general rule on scripts, so a change of that rule does not lift it. An agent reads the active rules, as the skill `deliver` tells it, and says when only a check that goes is still waiting. This stops a mistake; the control stays the owner reviewing and landing the PR in the GitHub UI.
+**Who.** Only the owner, as the setup already says (`docs/new-app.md`, 6.3). The guard of the app refuses to start the script, for every role: by its path behind any program that runs a script, also behind `exec` or `dlx` of a package manager, by its name in `package.json` (`github:ruleset`) with `pnpm`, `npm`, `yarn` or `node --run`, and by a pattern of `pnpm` in the place of the script (`/^github:/`). A pattern that is more than plain text is not run, because it could keep the guard busy too long: it counts as fitting. A form that it does not know, such as a glob or a variable in the path, gets the question of the general rules. That is as it refuses `gh api` on rulesets: `the owner runs github-ruleset.mjs in a terminal of their own: it changes what main demands`. Reading the file with a program that only reads stays allowed. The refusal is a function of its own in the guard, beside any general rule on scripts, so a change of that rule does not lift it. An agent reads the active rules, as the skill `deliver` tells it, and says when only a check that goes is still waiting. This stops a mistake; the control stays the owner reviewing and landing the PR in the GitHub UI.
 
 ### `db/init`
 
@@ -264,12 +264,12 @@ The value is `releaseHash()` of the files in `db/init/`, with the same rules as 
 <steps>
 ```
 The same steps: git show kit-update/<new tag>:docs/operations/db-init-changes.md, after landing git show origin/main:docs/operations/db-init-changes.md
-Fill in secrets from the secret manager, never here. The roles as they should be: `docs/operations/rollen.md`.
+Fill in secrets from the secret manager, never here. The roles as they should be: `docs/operations/roles.md`.
 ````
 
 **The refusal.** When that does not hold, or the file is not there, the release is refused in both forms of the command, as **N9**, between N6 and N4: `kit:update: kit release <new tag> changes db/init and does not say what to do for databases that exist. Do not use it; report it as a kit lesson. Nothing was written.`
 
-`docs/operations/rollen.md` already ships (`.kit/starter.json`), and gets a line that points to the new file.
+`docs/operations/roles.md` already ships (`.kit/starter.json`), and gets a line that points to the new file.
 
 ### Lessons
 
@@ -337,7 +337,7 @@ Never sent to the kit; send it, or say why not:
 - **kit-update-text/AC-39** (risk) — Given the notes, seed files and notes of the plan of AC-9 and steps for `db/init` of 15,000 characters, then the text is at most 60,000 characters and those steps are whole. Given 15,001, then none of them, and the line with the command that shows them. Test: `test/scripts/kit-db-init.test.ts` (new)
 - **kit-update-text/AC-27** — Given a release that is N6 and N9, and one that is N9 and N4, then N6 and N9. Test: `test/scripts/kit-db-init.test.ts` (new)
 - **kit-update-text/AC-28** (risk) — Given the real repository, then the last heading of `docs/operations/db-init-changes.md` is the state of `db/init/`, no heading stands there twice, and each has text under it; the message of the test gives the heading to write. Test: `test/scripts/kit-db-init.test.ts` (new)
-- **kit-update-text/AC-29** — Given the real assembly, then `db-init-changes.md` and `rollen.md` are in it with class `kit`, and `rollen.md` names the other. Test: `test/scripts/kit-update-ships.test.ts`
+- **kit-update-text/AC-29** — Given the real assembly, then `db-init-changes.md` and `roles.md` are in it with class `kit`, and `roles.md` names the other. Test: `test/scripts/kit-update-ships.test.ts`
 
 **3d: lessons**
 
@@ -368,7 +368,7 @@ Never sent to the kit; send it, or say why not:
 ### Known limits
 
 - **A forgotten phrase.** A lesson that is solved without `solves lesson #<nr>` in the notes is not named. The workaround then stays, which is safe.
-- **A step that is wrong** is not seen by any check: the test wants steps, not right ones. The reviewer of a change in `db/init` reads them, and `docs/operations/rollen.md` says how the roles have to be.
+- **A step that is wrong** is not seen by any check: the test wants steps, not right ones. The reviewer of a change in `db/init` reads them, and `docs/operations/roles.md` says how the roles have to be.
 - **What the API of GitHub gives and takes** for a ruleset is not tried. The first run on a real repository is that of ticket 62.
 
 ## Also affects
@@ -381,9 +381,9 @@ Never sent to the kit; send it, or say why not:
 8. The owner does the steps under "Before landing", lands it, and does those under "After landing". The update is complete when all required checks are green and it is on `main`.
 ```
 
-**3b.** `starter/scripts/github-ruleset.mjs`, `starter/hooks/guard.mjs`. `starter/docs/landing-boundary.md`: under the third step of "When check:kit is broken on main", and in "Agent identity", that the guard refuses the script. `docs/nieuwe-app.md` 6.3 stays: the owner runs it there already. `docs/template-changelog.d/README.md`: a line that a fragment leaves the steps for the ruleset to the PR text, which gives them with their moment.
+**3b.** `starter/scripts/github-ruleset.mjs`, `starter/hooks/guard.mjs`. `starter/docs/landing-boundary.md`: under the third step of "When check:kit is broken on main", and in "Agent identity", that the guard refuses the script. `docs/new-app.md` 6.3 stays: the owner runs it there already. `docs/template-changelog.d/README.md`: a line that a fragment leaves the steps for the ruleset to the PR text, which gives them with their moment.
 
-**3c.** New `scripts/kit/kit-db-init.mjs` (new) (the state and the steps between two states, pure; the same three lists as in 3a) and `docs/operations/db-init-changes.md` (in `files` and with its class in `.kit/starter.json`); `kit-plan-read.mjs` (N9); a line in `docs/operations/rollen.md`. AC-35 is withdrawn, with its id and its text behind `Was:`, and its test goes: AC-28 takes its place.
+**3c.** New `scripts/kit/kit-db-init.mjs` (new) (the state and the steps between two states, pure; the same three lists as in 3a) and `docs/operations/db-init-changes.md` (in `files` and with its class in `.kit/starter.json`); `kit-plan-read.mjs` (N9); a line in `docs/operations/roles.md`. AC-35 is withdrawn, with its id and its text behind `Was:`, and its test goes: AC-28 takes its place.
 
 **3d.** New `scripts/kit/kit-lesson-markers.mjs` (new) (the two lists, from `markersIn()` of `scripts/kit/lesson-marker.mjs`; pure; the same three lists of the kit as in 3a), a line in `.claude/skills/deliver/lessons.md` of the kit and in `docs/template-changelog.d/README.md`.
 

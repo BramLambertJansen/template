@@ -1,8 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { expect, test } from 'vitest';
-import { DEFAULT_PORTS } from '../../scripts/kit/nieuwe-app.mjs';
+import { DEFAULT_PORTS } from '../../scripts/kit/new-app.mjs';
 
-const document = readFileSync(new URL('../../docs/nieuwe-app.md', import.meta.url), 'utf8');
+const document = readFileSync(new URL('../../docs/new-app.md', import.meta.url), 'utf8');
 // CHANGED (english-conversion-docs/AC-24): the heading was '### 7.1 Poorten en `.env.local`'.
 const portsSection = document.split('### 7.1 Ports and `.env.local`')[1]?.split('### 7.2')[0] ?? '';
 
@@ -10,6 +10,6 @@ const portsSection = document.split('### 7.1 Ports and `.env.local`')[1]?.split(
 // playbook refers to `ports`, and the script guards database, mail (two ports), API and web.
 test('the port preflight checks database, mail, API and web before a second app starts', () => {
   // CHANGED (plan §9 candidate 14): the playbook follows the starter; the app does not hold the script.
-  expect(portsSection).toContain('~/setup/nieuwe-app.mjs poorten');
+  expect(portsSection).toContain('~/setup/new-app.mjs ports');
   expect(Object.values(DEFAULT_PORTS).toSorted((a, b) => a - b)).toStrictEqual([5173, 8787, 54322, 54324, 54325]);
 });

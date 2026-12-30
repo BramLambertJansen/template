@@ -5,7 +5,7 @@ import { tanstackRouter } from '@tanstack/router-plugin/vite';
 import react from '@vitejs/plugin-react';
 import pkg from './package.json' with { type: 'json' };
 import { securityHeaders } from './src/core/api/http/security-headers.ts';
-import { catalogueIndex } from './scripts/kit/catalogus-index.ts';
+import { catalogueIndex } from './scripts/kit/catalog-index.ts';
 
 // Fixed nonce only for the dev server: Vite and the React preamble set inline tags. The build and `vite preview`
 // use exactly the CSP from framework §6, without a nonce (src/core/api/http/security-headers.ts, also for the production server).

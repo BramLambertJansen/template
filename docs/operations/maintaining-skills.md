@@ -1,6 +1,6 @@
 # Upkeep of shared skills, agents and ADRs
 
-For changes to what template and starter share, and to an accepted ADR. The steps of the work itself: [agent workflow](agent-doorloop.md).
+For changes to what template and starter share, and to an accepted ADR. The steps of the work itself: [agent workflow](agent-walkthrough.md).
 
 ## Adding a shared skill
 
@@ -19,7 +19,7 @@ A skill that template and starter both use is one file (spec `shared-skills`, `t
    `plugins/THIRD-PARTY-NOTICES.md` (spec `skill-size-credit`). `pnpm ratchet` refuses a skill where one of the three is missing.
 6. `pnpm check:budget` shows the words the skill and all descriptions gained; growth asks for the `Factory-growth:` line. `disable-model-invocation` only for a
    skill that nobody but the user starts: the model and the agents cannot load it.
-7. Commit it and try it, in a copy of the template and of the starter, as in [the recipe](gedragsbaseline.md#trying-a-new-or-changed-skill), before the PR.
+7. Commit it and try it, in a copy of the template and of the starter, as in [the recipe](behavior-baseline.md#trying-a-new-or-changed-skill), before the PR.
 
 ## Changing a shared agent
 

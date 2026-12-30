@@ -275,10 +275,10 @@ that asks the same of the code (tried: no violation left; the first two files ru
 | File | Change |
 |---|---|
 | `src/core/shared/account/account-length-messages.test.ts` (in `src/shared/schemas/` until account-module, PR 6) | drop `expect(result.success).toBe(false)`: the next assertion, on the exact issues, already fails when the parse succeeds |
-| `src/web/account-deel2.test.tsx` | in the mock `show()`, the default answers of `changeEmail` and `confirm` become defaults of the parameters instead of four `??`; no assertion changes |
-| `test/api/eigen-account-deel2.int.test.ts` | twice `expectAbsent` with the same pattern and the forms `"ipAddress":`, `"userAgent":`, `"token":` and `"token":`, `"sessionToken":`; it also proves that the pattern finds them |
+| `src/web/account-part2.test.tsx` | in the mock `show()`, the default answers of `changeEmail` and `confirm` become defaults of the parameters instead of four `??`; no assertion changes |
+| `test/api/own-account-part2.int.test.ts` | twice `expectAbsent` with the same pattern and the forms `"ipAddress":`, `"userAgent":`, `"token":` and `"token":`, `"sessionToken":`; it also proves that the pattern finds them |
 
-Then `pnpm lint:prune` in the kit. In [kit-and-app-parts](kit-and-app-parts.md), AC-87 becomes: `No entry in the assembled starter names a file of class seed or a file outside the starter.` Its test in `test/scripts/starter-assemble.test.ts` changes with it. Its section "Seed files (OV-2)" and OV-2 there say that none remain, and [account-module](account-module.md) ("Part lists of the English conversion") plans no `kept` row for the new path of `account-deel2.test.tsx` in `eslint-suppressions.json` any more. The conversion fixtures in
+Then `pnpm lint:prune` in the kit. In [kit-and-app-parts](kit-and-app-parts.md), AC-87 becomes: `No entry in the assembled starter names a file of class seed or a file outside the starter.` Its test in `test/scripts/starter-assemble.test.ts` changes with it. Its section "Seed files (OV-2)" and OV-2 there say that none remain, and [account-module](account-module.md) ("Part lists of the English conversion") plans no `kept` row for the new path of `account-part2.test.tsx` in `eslint-suppressions.json` any more. The conversion fixtures in
 `test/scripts/fixtures/english-conversion/` name all three files: `strings/v.json` holds two of the entries that go, so it changes too; run their tests.
 
 **Prohibitions that the new files meet**, searched in the specs and tests:
@@ -322,6 +322,6 @@ Read, not tried: that `pull_request_target` runs on the last commit of the defau
 
 No question is open.
 
-- **OV-1 ✅ decided** — Technical choice, in line with `kit-card.mjs` in piece 1: the files of AC-37 get the level `besluit-pr`, so any change to them takes route ultra. The owner lands them already, by default (`node scripts/kit/feiten.mjs pad <path>`: `merge eigenaar`).
+- **OV-1 ✅ decided** — Technical choice, in line with `kit-card.mjs` in piece 1: the files of AC-37 get the level `besluit-pr`, so any change to them takes route ultra. The owner lands them already, by default (`node scripts/kit/facts.mjs pad <path>`: `merge eigenaar`).
 - **OV-2 ✅ decided** — Piece 2 compares kit files, card and tag; merged files wait for piece 3 and the starter for piece 4 (owner, plan card of 25 December 2026, handed over by the main session).
 - **OV-3 ✅ decided** — Technical choices, not decisions of the owner: judging the result of the merge instead of the head, a separate repository for the release, code always from the release, a green warning in the starter until piece 4, nested `eslint.config.*` in piece 3. The PR names them.

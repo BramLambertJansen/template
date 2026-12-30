@@ -117,11 +117,11 @@ describe('scripts/runner.sh: HOST_FILES against origin/main (local)', () => {
     expect(run(env).status).toBe(0);
   });
 
-  test('--sta-wijzigingen-toe: committed change goes past the guard', () => {
+  test('--allow-changes: committed change goes past the guard', () => {
     const env = makeRepo(true);
     commitFile(env.repo, 'scripts/x.sh', 'echo new\n');
 
-    const result = run(env, {}, '--sta-wijzigingen-toe');
+    const result = run(env, {}, '--allow-changes');
 
     expect([result.status, result.reachedDocker]).toStrictEqual([0, true]);
   });

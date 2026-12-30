@@ -22,7 +22,7 @@ test('kit-app-parts/AC-13: /design-system shows the own texts, and the kit text 
     copy,
     overrideTexts(designSystemTexts, {
       designSystem: { title: 'Our toolbox' },
-      schillen: { schilLabel: 'Our layout' },
+      shells: { shellLabel: 'Our layout' },
     }),
   );
   const route = createRootRoute({ component: DesignSystemPage });
@@ -40,5 +40,5 @@ test('kit-app-parts/AC-13: /design-system shows the own texts, and the kit text 
 
   expect(await screen.findByRole('heading', { level: 1, name: 'Our toolbox' })).toBeTruthy();
   expect(screen.getByRole('group', { name: 'Our layout' })).toBeTruthy();
-  expect(screen.getByRole('group', { name: copy.schillen.itemsLabel })).toBeTruthy();
+  expect(screen.getByRole('group', { name: copy.shells.itemsLabel })).toBeTruthy();
 });

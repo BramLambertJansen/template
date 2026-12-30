@@ -30,7 +30,7 @@ reproduction, the same day.
 | F3 | The platform instruction of a cloud session prescribes `git push -u origin <branch>`. That does not fit the pattern `git push origin HEAD`. |
 | F4 | `.claude/settings.json` is unchanged since `1327bcf`/`4e87ba1`: the list has not been overwritten. |
 | F5 | `sandbox.excludedCommands` (`.claude/settings.json:137-148`) contains `pnpm pr:merge *`, `pnpm pr:resolve *`, `pnpm test:db *`, `pnpm ui:check *`, `pnpm gate:slow *`, `pnpm db:generate *`, `pnpm check:snapshot *`, `git commit *`, `git push origin HEAD`, `gh api *` and `pnpm pr:verify *`. |
-| F6 | `decideMcp` (`rails/hooks/lib/rolhek.mjs:341`) already asks the main session for approval for every `mcp__` tool outside `mcpLezen`, and refuses it for a subagent. `mcpLezen` is `[]`. |
+| F6 | `decideMcp` (`rails/hooks/lib/role-gate.mjs:341`) already asks the main session for approval for every `mcp__` tool outside `mcpLezen`, and refuses it for a subagent. `mcpLezen` is `[]`. |
 | F7 | A Bash command in this cloud session sees `CLAUDE_CODE_REMOTE=true` and `CLAUDE_CODE_REMOTE_ENVIRONMENT_TYPE=cloud_default`. |
 | F8 | (d) The start message of a new cloud session after the merge shows ``Cloud: commit `git commit -F <bestand>`, push `git push origin HEAD`, PR via `mcp__github__create_pull_request`, elk als los commando.`` So the hook process sees `CLAUDE_CODE_REMOTE=true`. |
 | F9 | (a) `git commit -F <bestand> 2>&1 \| tail -2` is refused before it runs: `rolhek: Netwerkvorm: draai dit als los commando in de vorm git commit -F <bestand>; buiten deze vorm draait het in de sandbox, zonder token-proxy en signeerdienst (docs/ENVIRONMENT.md, "Cloud: commit, push, PR en bewijs")`. `git log --oneline -1` shows no new commit afterwards. |
@@ -69,7 +69,7 @@ string `"false"`, which a session with the old schema probably sends for another
 ## Design
 
 1. **One source.** The rule reads the patterns from `sandbox.excludedCommands` in `.claude/settings.json`, from the same
-   trusted base as `.claude/gates.json` (`rails/hooks/lib/rolhek-context.mjs`, `configuratie`). Within a hook the
+   trusted base as `.claude/gates.json` (`rails/hooks/lib/role-gate-context.mjs`, `configuratie`). Within a hook the
    file comes from the anchor. If it is missing there, the list is empty and the rule touches nothing (OV-8): the rule helps, the
    sandbox stays the boundary. If it is there but not valid JSON, the role gate fails closed, as with `gates.json`.
    Outside a hook the trusted base applies, with fallback to the worktree. `decide` stays pure: the patterns come as a list in
@@ -85,14 +85,14 @@ string `"false"`, which a session with the old schema probably sends for another
    - assignments, path wrappers and the program path do not count (`programName`: `/usr/bin/git` counts as `git`);
    - for `git` the subcommand from `gitSubcommand` counts (after `-C`, `-c` and other git options);
    - for `pnpm` the first word that is not an option or option value counts, after an optional `run`. Options with a value are
-     `-C`/`--dir`, `-F`/`--filter`, `--workspace` and the existing set `PNPM_OPTIONS_WITH_VALUE` in `rails/hooks/lib/rolhek.mjs`
+     `-C`/`--dir`, `-F`/`--filter`, `--workspace` and the existing set `PNPM_OPTIONS_WITH_VALUE` in `rails/hooks/lib/role-gate.mjs`
      (among others `--reporter` and `--loglevel`), also in the form `--dir=x`. An unknown option counts without a value.
      So `pnpm run test:db`, `pnpm -C x test:db` and `pnpm --filter x test:db` hit the prefix `pnpm test:db`.
 
    A command that hits must fit, as a **whole**, a pattern with that prefix:
    - exactly one segment, without an operator (`|`, `;`, `&&`, `||`, `&`), group, compound, `$(…)`, backticks, process substitution or
      heredoc;
-   - in that segment `redirects`, `kopieen` (`2>&1`) and `inputs` (`<`) are empty, and there are no assignments or wrappers before
+   - in that segment `redirects`, `copies` (`2>&1`) and `inputs` (`<`) are empty, and there are no assignments or wrappers before
      the program;
    - the words, after shell parsing (quotes removed), are literally equal to the pattern words, the
      program word too (`/usr/bin/git` does not fit `git`). A closing ` *` stands for zero or more further words, and those
@@ -135,13 +135,13 @@ string `"false"`, which a session with the old schema probably sends for another
    says so. In the cloud (`CLAUDE_CODE_REMOTE=true`) the skill skips the DELETE (F13, F14; OV-13): the repo setting
    `delete_branch_on_merge` cleans up the branch at the merge (F15). The skill checks with `git ls-remote --heads origin <headRefName>`
    whether it is still there; if so, the final message names it and the owner deletes it on GitHub.
-6. **Start message.** `sessionStart` (`rails/hooks/lib/werkstraat.mjs`) shows one line if the environment of the hook
+6. **Start message.** `sessionStart` (`rails/hooks/lib/workflow.mjs`) shows one line if the environment of the hook
    has `CLAUDE_CODE_REMOTE=true`:
-   `Cloud: commit \`git commit -F <bestand>\`, push \`git push origin HEAD\`, PR via \`pnpm pr:create <title-file> <body-file>\`, each as a separate command. All GitHub forms: docs/operations/recepten.md.` (revised: spec github-route)
+   `Cloud: commit \`git commit -F <bestand>\`, push \`git push origin HEAD\`, PR via \`pnpm pr:create <title-file> <body-file>\`, each as a separate command. All GitHub forms: docs/operations/recipes.md.` (revised: spec github-route)
    Without that variable, or with another value, the line is not there (OV-3). The function gets the environment via `deps`,
    so that the test can set it.
 7. **Attack corpus.** `netwerkvorm` gets a member in `REGELS` with a fragment and a base row in
-   `test/hooks/rolhek-aanvalscorpus.ts` (spec rolhek-aanvalscorpus).
+   `test/hooks/role-gate-attack-corpus.ts` (spec rolhek-aanvalscorpus).
 
 8. **Follow-up to the review of #890** (roadmap item "Cloud network shape: follow-up to the review of the build"; decisions OV-9 to
    OV-12):
@@ -159,18 +159,18 @@ string `"false"`, which a session with the old schema probably sends for another
    - **B-3** (AC-17): a corpus test reads the code blocks in `docs/**` and `.claude/skills/**` with the candidate rules of
      spec agent-recepten (Design point 2) and tests them against `decide` for the main session. A block for the terminal of the
      owner is directly under the line `<!-- terminal: eigenaar -->` and does not count (OV-11). Explanation in
-     `docs/operations/recepten.md` (at the top). The existing check `docs:recept-rolhek` stays the same and does not know the marker:
+     `docs/operations/recipes.md` (at the top). The existing check `docs:recept-rolhek` stays the same and does not know the marker:
      so in a `SKILL.md` it does not help. An app tests with `.claude/gates.app.json` if that file exists.
 
 9. **Following a PR** (ADR 0125, OV-14). For the main session `decideMcp` answers exactly
    `mcp__claude-code-remote__subscribe_pr_activity` and `mcp__claude-code-remote__unsubscribe_pr_activity` with
    `decision.allow`, so that the hook gives `permissionDecision: allow` and no permission rule asks after it. The two names are a
-   constant in `rails/hooks/lib/rolhek.mjs`, not in `mcpLezen`, which applies to every role. A subagent and every other
+   constant in `rails/hooks/lib/role-gate.mjs`, not in `mcpLezen`, which applies to every role. A subagent and every other
    name keep the outcome they had, except the two names of point 10.
 
 10. **Own check-in** (ADR 0125, OV-15, F17). For the main session `decideMcp` also decides on exactly
     `mcp__claude-code-remote__send_later` and `mcp__claude-code-remote__delete_trigger`. The names are constants in
-    `rails/hooks/lib/rolhek.mjs`, not in `mcpLezen`; `decideMcp` gets the tool input for this.
+    `rails/hooks/lib/role-gate.mjs`, not in `mcpLezen`; `decideMcp` gets the tool input for this.
 
     | Call by the main session | Outcome |
     |---|---|
@@ -212,9 +212,9 @@ n/a — no external service of the app; the `gh api` call to clean up a remote b
 
 ## Copy the shape of
 
-- `rails/hooks/lib/rolhek.mjs` — `decideKitScript`: exactly this form, otherwise a refusal with the form in the reason
-- `rails/hooks/lib/rolhek-context.mjs` — `configuratie`: trusted base, failing closed in a hook
-- `test/hooks/rolhek-pr-merge.test.ts` — payloads per role against `decide`, the reason tested literally
+- `rails/hooks/lib/role-gate.mjs` — `decideKitScript`: exactly this form, otherwise a refusal with the form in the reason
+- `rails/hooks/lib/role-gate-context.mjs` — `configuratie`: trusted base, failing closed in a hook
+- `test/hooks/role-gate-pr-merge.test.ts` — payloads per role against `decide`, the reason tested literally
 
 ## Reuse and UX
 
@@ -224,99 +224,99 @@ No UI. Visible text is literally in Design point 2, 3 and 6.
 
 - **cloud-netwerkvorm/AC-1** — With the real `excludedCommands`, `git commit -F msg.txt`, `git commit`,
   `git commit -m "x y"`, `git commit -F $TMPDIR/msg.txt`, `git push origin HEAD` and the bare `pnpm test:db` get no refusal from the rule netwerkvorm, for the main session and for the developer. Test:
-  `test/hooks/rolhek-netwerkvorm.test.ts`
+  `test/hooks/role-gate-network-form.test.ts`
 - **cloud-netwerkvorm/AC-2** — `git commit -q -F msg.txt 2>&1 | tail -2; git log --oneline -1`, `cd /x && git commit -F m`,
   `git commit -F m > uit.txt`, `git commit -F m 2>/dev/null`, `git commit -F - <m` and `git commit -F "$(cat m)"` get
   for every role a `deny` that names `git commit -F <bestand>` and `zonder token-proxy en signeerdienst`. Test:
-  `test/hooks/rolhek-netwerkvorm.test.ts`
+  `test/hooks/role-gate-network-form.test.ts`
 - **cloud-netwerkvorm/AC-3** — `git push -u origin claude/foo`, `git push origin claude/foo`, `git push`,
   `git -C /x push origin HEAD`, `/usr/bin/git push origin HEAD`, `GIT_TRACE=1 git push origin HEAD` and
   `git push origin HEAD --force` get for every role a `deny` that names `git push origin HEAD`. That also applies outside the
   cloud (OV-5). `git push origin --delete feat/x` and `git push origin :feat/x` get a `deny` that also names
   `gh api -X DELETE "repos/{owner}/{repo}/git/refs/heads/<branch>"`, with the endpoint in quotes
-  (without them `gh api` gave `HTTP 401` in the cloud, lesson #898, `docs/operations/recepten.md`). Test: `test/hooks/rolhek-netwerkvorm.test.ts`
+  (without them `gh api` gave `HTTP 401` in the cloud, lesson #898, `docs/operations/recipes.md`). Test: `test/hooks/role-gate-network-form.test.ts`
 - **cloud-netwerkvorm/AC-4** — `gh api repos/o/r | jq .x` gets a `deny` that names `gh api …`; `gh api repos/o/r` gets
-  no refusal from this rule. Test: `test/hooks/rolhek-netwerkvorm.test.ts`
+  no refusal from this rule. Test: `test/hooks/role-gate-network-form.test.ts`
 - **cloud-netwerkvorm/AC-5** — `git log --oneline`, `git status`, `pnpm test:unit` and `echo "git push" > notes.txt` get
-  no message from this rule. Test: `test/hooks/rolhek-netwerkvorm.test.ts`
+  no message from this rule. Test: `test/hooks/role-gate-network-form.test.ts`
 - **cloud-netwerkvorm/AC-6** — A ctx with an extra pattern `foo bar *` gives on `foo bar x | cat` a `deny` that
   names `foo bar …`. Without that pattern no message comes. So the rule takes its patterns from the ctx. Test:
-  `test/hooks/rolhek-netwerkvorm.test.ts`
-- **cloud-netwerkvorm/AC-7** — `rolhekContext` reads `sandbox.excludedCommands` from the trusted base. In a hook (anchor
+  `test/hooks/role-gate-network-form.test.ts`
+- **cloud-netwerkvorm/AC-7** — `roleGateContext` reads `sandbox.excludedCommands` from the trusted base. In a hook (anchor
   set) without `.claude/settings.json` in the anchor the function returns an empty list, without an error (OV-8). With a
   settings file with invalid JSON in the anchor the function throws, and the role gate fails closed. A valid settings file
   without `excludedCommands` returns an empty list, without an error. Test:
-  `test/hooks/rolhek-netwerkvorm-context.test.ts`
+  `test/hooks/role-gate-network-form-context.test.ts`
 - **cloud-netwerkvorm/AC-8** — `mcp__github__push_files`, `mcp__github__create_or_update_file` and `mcp__github__delete_file`
   give an `ask` for the main session and a `deny` for every subagent, with `git push origin HEAD` and `lefthook` in the reason,
-  also with the name in `mcpLezen`. Test: `test/hooks/rolhek-netwerkvorm.test.ts`
+  also with the name in `mcpLezen`. Test: `test/hooks/role-gate-network-form.test.ts`
 - **cloud-netwerkvorm/AC-9** — `mcp__github__create_pull_request` gets no message with `lefthook`; the existing outcome
-  of `decideMcp` stays. Test: `test/hooks/rolhek-netwerkvorm.test.ts`
+  of `decideMcp` stays. Test: `test/hooks/role-gate-network-form.test.ts`
 - **cloud-netwerkvorm/AC-10** — `sessionStart` with `CLAUDE_CODE_REMOTE=true` in the environment from `deps` shows the line from Design
   point 6 literally. Without the variable, or with `false`, there is no line that starts with `Cloud:`. Test:
-  `test/hooks/werkstraat-cloudregel.test.ts`
+  `test/hooks/workflow-cloud-line.test.ts`
 - **cloud-netwerkvorm/AC-11** — The attack corpus has the rule `netwerkvorm` with a base row. Every form from the corpus
-  around that base gives a `deny` with the fragment. Test: `test/hooks/rolhek-aanvalscorpus.test.ts`
+  around that base gives a `deny` with the fragment. Test: `test/hooks/role-gate-attack-corpus.test.ts`
 - **cloud-netwerkvorm/AC-12** — `pnpm run test:db`, `pnpm -C x test:db | tail`, `pnpm --filter x test:db`,
   `pnpm --dir=x test:db` and `pnpm test:db | tail` get a `deny`
   that names `pnpm test:db …`, also in the repo root with a trusted runner. The refusal wins over the automatic allow, and
-  `decision.allow` is not `true`. Test: `test/hooks/rolhek-netwerkvorm.test.ts`
+  `decision.allow` is not `true`. Test: `test/hooks/role-gate-network-form.test.ts`
 - **cloud-netwerkvorm/AC-13** — `gh api -X DELETE repos/{owner}/{repo}/git/refs/heads/feat/x` gets no refusal from this
   rule or the main rule for the main session. `gh api -X DELETE repos/{owner}/{repo}/git/refs/heads/main`,
   `gh api --method PATCH repos/o/r/git/refs/heads/main -f sha=abc`, `gh api -XDELETE /repos/o/r/git/refs/heads/main/`,
   `gh api -X DELETE repos/o/r/git/refs/heads%2Fmain` and `gh api -X DELETE repos/o/r/git/refs/heads//main?x=1`
   get for every role a `deny` with `deleting or moving main`. `gh api repos/o/r/git/refs/heads/main` (GET) does not get
-  that message. Test: `test/hooks/rolhek-netwerkvorm.test.ts`
+  that message. Test: `test/hooks/role-gate-network-form.test.ts`
 
 - **cloud-netwerkvorm/AC-14** — `gh api -X DELETE repos/o/r/git/refs/heads/%6Dain`, `…/git/refs%2Fheads%2F%6D%61%69%6E`,
   `…/git/refs/heads%252Fmain`, `gh api -X PATCH repos/o/r/git/%72efs/heads/MAIN -f sha=abc`,
   `gh api -X POST repos/o/r/branches/main/rename -f new_name=old` and `gh api repos/o/r/branches/%6Dain/rename -f new_name=old`
   and `gh api -X DELETE repos/o/r%3F/git/refs/heads/main` get for every role a `deny` with `deleting or moving main`; `…/heads/%6Dain-old`, a rename of `feat%2Fx` and a
-  GET on `branches/main/rename` do not. Test: `test/hooks/rolhek-netwerkvorm.test.ts`
+  GET on `branches/main/rename` do not. Test: `test/hooks/role-gate-network-form.test.ts`
 - **cloud-netwerkvorm/AC-15** — `mcp__plugin_engineering_github__push_files`, `mcp__github-enterprise__create_or_update_file` and
   `mcp__gh__delete_file` give, also with the name in `mcpLezen`, an `ask` for the main session and a `deny` for every subagent
   with the reason of point 3; `…__create_pull_request`, `…__get_file_contents` and `mcp__x__push_files_old` get no
-  lefthook message. Test: `test/hooks/rolhek-netwerkvorm.test.ts`
+  lefthook message. Test: `test/hooks/role-gate-network-form.test.ts`
 - **cloud-netwerkvorm/AC-16** — `git push origin main`, `git push origin HEAD:main` and `git push -u origin main` give for every
   role the reason `push to main is forbidden; open a PR` and no `Network form:`; `git push origin claude/foo` keeps the
-  network shape message. Test: `test/hooks/rolhek-netwerkvorm.test.ts`
+  network shape message. Test: `test/hooks/role-gate-network-form.test.ts`
 - **cloud-netwerkvorm/AC-17** — No command line in a code block in `docs/**` or `.claude/skills/**` gets a refusal from
   the role gate, except in a block directly under `<!-- terminal: eigenaar -->`. The test catches `git push -u origin HEAD`, a
   line with a `#` comment and `pnpm test:db | tail`, and skips only the marked block. Test:
-  `test/rails/docs-codeblok-rolhek.test.ts`
+  `test/rails/docs-code-block-role-gate.test.ts`
 - **cloud-netwerkvorm/AC-18** — `mcp__claude-code-remote__subscribe_pr_activity` and
   `mcp__claude-code-remote__unsubscribe_pr_activity` give, for the main session and with the real `mcpLezen`, no `ask`, no `deny`
   and `decision.allow` is `true`; `uitvoer` of that decision has `permissionDecision` `allow` and exit code 0. Test:
-  `test/hooks/rolhek-follow-pr.test.ts`
+  `test/hooks/role-gate-follow-pr.test.ts`
 - **cloud-netwerkvorm/AC-19** — The same two names give a `deny` for architect, developer, tester, reviewer and an unknown
-  subagent, with `is not in mcpLezen` in the reason, and `decision.allow` is not `true`. Test: `test/hooks/rolhek-follow-pr.test.ts`
+  subagent, with `is not in mcpLezen` in the reason, and `decision.allow` is not `true`. Test: `test/hooks/role-gate-follow-pr.test.ts`
 - **cloud-netwerkvorm/AC-20** — `mcp__claude-code-remote__send_message`, `mcp__claude-code-remote__subscribe_pr_activity_all`,
   `mcp__claude-code-remote__resubscribe_pr_activity` and `mcp__other__subscribe_pr_activity` give an `ask` for the main session and a
-  `deny` for a subagent, and `decision.allow` is not `true`. Test: `test/hooks/rolhek-follow-pr.test.ts`
+  `deny` for a subagent, and `decision.allow` is not `true`. Test: `test/hooks/role-gate-follow-pr.test.ts`
 - **cloud-netwerkvorm/AC-21** — `mcp__claude-code-remote__send_later` gives, for the main session and with the real `mcpLezen`, with
   `initiation` `own_followup`, with `human_request` and with an empty input, no `ask`, no `deny` and `decision.allow` is `true`; `uitvoer` of that decision has `permissionDecision` `allow` and exit code 0.
-  Test: `test/hooks/rolhek-follow-pr.test.ts`
+  Test: `test/hooks/role-gate-follow-pr.test.ts`
 - **cloud-netwerkvorm/AC-22** — `mcp__claude-code-remote__delete_trigger` with `{ trigger_id, own_check_in: true }` gives the main
-  session the outcome of AC-21. Test: `test/hooks/rolhek-follow-pr.test.ts`
+  session the outcome of AC-21. Test: `test/hooks/role-gate-follow-pr.test.ts`
 - **cloud-netwerkvorm/AC-23** — `mcp__claude-code-remote__delete_trigger` with only `trigger_id`, and with an empty input, gives the
   main session a `deny` with the reason of Design point 10 literally and rule id `mcp-not-read-only`, no `ask`, and
-  `decision.allow` is not `true`. Test: `test/hooks/rolhek-follow-pr.test.ts`
+  `decision.allow` is not `true`. Test: `test/hooks/role-gate-follow-pr.test.ts`
 - **cloud-netwerkvorm/AC-24** — `mcp__claude-code-remote__delete_trigger` with `own_check_in` `false`, `"false"`, `"True"`,
   `" true"`, `null` or `1` gives the main session an `ask` with `is not in mcpLezen`, no `deny`, no `updatedInput`, and `decision.allow` is not
-  `true`. Test: `test/hooks/rolhek-follow-pr.test.ts`
+  `true`. Test: `test/hooks/role-gate-follow-pr.test.ts`
 - **cloud-netwerkvorm/AC-25** — `mcp__claude-code-remote__send_later`, and `mcp__claude-code-remote__delete_trigger` with
   `own_check_in` `true`, `"true"`, `false` and absent, give a `deny` for every subagent of AC-19, with `is not in mcpLezen` in the
-  reason, no `updatedInput`, and `decision.allow` is not `true`. Test: `test/hooks/rolhek-follow-pr.test.ts`
+  reason, no `updatedInput`, and `decision.allow` is not `true`. Test: `test/hooks/role-gate-follow-pr.test.ts`
 - **cloud-netwerkvorm/AC-26** — `mcp__claude-code-remote__create_trigger`, `…__update_trigger`, `…__fire_trigger`,
   `mcp__other__send_later` and `mcp__other__delete_trigger`, each with `own_check_in: true` in the input, give an `ask` for the main
-  session and a `deny` for a subagent, and `decision.allow` is not `true`. Test: `test/hooks/rolhek-follow-pr.test.ts`
+  session and a `deny` for a subagent, and `decision.allow` is not `true`. Test: `test/hooks/role-gate-follow-pr.test.ts`
 - **cloud-netwerkvorm/AC-27** — `mcp__claude-code-remote__delete_trigger` with `{ trigger_id, own_check_in: "true" }` gives the main
   session no `ask`, no `deny`, `decision.allow` is `true` and `decision.updatedInput` is exactly `{ trigger_id, own_check_in: true }`
   with the same `trigger_id`; an extra field in the input stays in it; the input object itself is not changed. With the boolean `true` there is no `updatedInput`. Test:
-  `test/hooks/rolhek-follow-pr.test.ts`
+  `test/hooks/role-gate-follow-pr.test.ts`
 - **cloud-netwerkvorm/AC-28** — `uitvoer` of the decision of AC-27 prints `permissionDecision` `allow` and that `updatedInput` in
   `hookSpecificOutput`, with exit code 0. A decision with an `updatedInput` and also an `ask` or a `deny`, or without `allow`, prints no
-  `updatedInput`. Test: `test/hooks/rolhek-uitvoer.test.ts`
+  `updatedInput`. Test: `test/hooks/role-gate-output.test.ts`
 
 ## Edge cases
 
@@ -341,11 +341,11 @@ No UI. Visible text is literally in Design point 2, 3 and 6.
 
 ## Also affects
 
-- `rails/hooks/lib/rolhek.mjs`, `rails/hooks/lib/rolhek-context.mjs`, `rails/hooks/lib/werkstraat.mjs` and
-  `rails/hooks/werkstraat.mjs`: protected paths; they only apply after the merge on `main` (the stub loads main).
+- `rails/hooks/lib/role-gate.mjs`, `rails/hooks/lib/role-gate-context.mjs`, `rails/hooks/lib/workflow.mjs` and
+  `rails/hooks/workflow.mjs`: protected paths; they only apply after the merge on `main` (the stub loads main).
 - **Critical work:** `rails/hooks/**` is on `besluit-pr` (`.claude/gates.json`). Therefore a separate tester writes the
   AC tests, the developer builds, a separate review follows, and the owner approves and merges the PR (R-WORK-05, R-WORK-07).
-- `test/hooks/rolhek-aanvalscorpus.ts`: new member in `REGELS`.
+- `test/hooks/role-gate-attack-corpus.ts`: new member in `REGELS`.
 - `.claude/skills/opleveren/SKILL.md` (withdrawn) step 6 (around l.72): `gh api -X DELETE "repos/{owner}/{repo}/git/refs/heads/<headRefName>"`
   (OV-7), skipped in the cloud with a check via `git ls-remote` (OV-13). The main session changes this with Edit, with
   approval from the owner; the Bash sandbox cannot write `.claude/skills/`.
@@ -353,32 +353,32 @@ No UI. Visible text is literally in Design point 2, 3 and 6.
   exceptions stays the same.
 - **Changed test expectations** (R-TEST-02, reason in the PR: this spec, OV-5 and OV-7). After the build the ctx of these
   tests gets the real patterns, so that they follow the hook as it works:
-  - `test/hooks/rolhek.test.ts`: the push forms around l.215, l.222, l.382, l.398 and l.399 (`git push`,
+  - `test/hooks/role-gate.test.ts`: the push forms around l.215, l.222, l.382, l.398 and l.399 (`git push`,
     `git push -u origin feat/main-menu`, `git push --follow-tags origin feat`, `git push origin HEAD:feat`) go from
     permitted to `deny`;
-  - `test/hooks/opruimen-git.test.ts`: `git push origin --delete …` goes from permitted to `deny`; the cleanup step uses
+  - `test/hooks/cleanup-git.test.ts`: `git push origin --delete …` goes from permitted to `deny`; the cleanup step uses
     `gh api` (AC-3, AC-13).
-  - `test/hooks/rolhek-script.test.ts` (l.34-36) and `test/hooks/rolhek-uitvoer.test.ts` (l.184-185): the exact stderr for
+  - `test/hooks/role-gate-script.test.ts` (l.34-36) and `test/hooks/role-gate-output.test.ts` (l.184-185): the exact stderr for
     `git push origin main` gets the network shape message next to the existing reason (two refusals, as with `--force`).
     Revised by AC-16 (follow-up, N-5; R-TEST-02): it now holds only `push to main is forbidden; open a PR`.
-  - `test/hooks/rolhek-netwerkvorm-context.test.ts`: the AC-7 test "geen settings.json in het anker gooit" becomes "geeft een
+  - `test/hooks/role-gate-network-form-context.test.ts`: the AC-7 test "geen settings.json in het anker gooit" becomes "geeft een
     lege lijst" (OV-8).
 - Docs (R-WORK-15), with `bestand:regel`:
   - `docs/ENVIRONMENT.md` "Cloud: commit, push, PR en bewijs";
-  - `docs/operations/agent-doorloop.md` (the cloud route around l.314-320);
-  - follow-up (point 8): `test/rails/docs-codeblok-rolhek.test.ts` (new), `docs/nieuwe-app.md` (marker above two
-    owner blocks, comment removed from the `gh api user` line), `docs/operations/recepten.md` (the marker) and
+  - `docs/operations/agent-walkthrough.md` (the cloud route around l.314-320);
+  - follow-up (point 8): `test/rails/docs-code-block-role-gate.test.ts` (new), `docs/new-app.md` (marker above two
+    owner blocks, comment removed from the `gh api user` line), `docs/operations/recipes.md` (the marker) and
     `docs/ENVIRONMENT.md` (N-1, N-3, F14);
   - a fragment in `docs/template-changelog.d/`.
-- Point 9: `test/hooks/rolhek-follow-pr.test.ts`; R-SEC-09, R-ROLE-12, `AGENTS.md`, `docs/ENVIRONMENT.md`, the `$comment` of
+- Point 9: `test/hooks/role-gate-follow-pr.test.ts`; R-SEC-09, R-ROLE-12, `AGENTS.md`, `docs/ENVIRONMENT.md`, the `$comment` of
   `.claude/gates.json`, ADR 0078 and spec `cloud-pr-route` R3 name the exception.
 - Point 10: the same test file (extended) and the same places as point 9; also the changelog fragment and ticket 38. The
   fixtures `strings/v.json`, `docs/deel-d/base.json` and `rulebook/verbatim/docs__template__adr__0078-leerlus-met-bewijs.md.json` under
   `test/scripts/fixtures/english-conversion/` hold the changed `$comment` and ADR 0078 header.
-- Point 10, string form (F19, F20): `rails/hooks/lib/rolhek.mjs`, `rails/hooks/lib/rolhek-uitvoer.mjs`, `test/hooks/rolhek-uitvoer.test.ts`,
+- Point 10, string form (F19, F20): `rails/hooks/lib/role-gate.mjs`, `rails/hooks/lib/role-gate-output.mjs`, `test/hooks/role-gate-output.test.ts`,
   the changelog fragment and ticket 38. **Changed test expectation** (R-TEST-02, reason in the PR: F19, F20): in
-  `test/hooks/rolhek-follow-pr.test.ts` the string `"true"` moves from the `ask` rows of AC-24 to AC-27, and
-  `test/hooks/rolhek-uitvoer.test.ts` accepts `updatedInput` next to an `allow`. Spec `rolhek-dicht-bij-storing` AC-4 names that field.
+  `test/hooks/role-gate-follow-pr.test.ts` the string `"true"` moves from the `ask` rows of AC-24 to AC-27, and
+  `test/hooks/role-gate-output.test.ts` accepts `updatedInput` next to an `allow`. Spec `rolhek-dicht-bij-storing` AC-4 names that field.
 
 ## Out of scope
 

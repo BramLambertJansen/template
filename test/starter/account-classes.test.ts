@@ -28,7 +28,7 @@ const SEED_ACCOUNT_TESTS: Record<string, string> = {
   'src/shared/email-length.test.ts': 'the limits of the app, passed to the module',
   'src/web/copy/app-language.test.ts': 'the texts of the app, in its language',
   'src/web/copy/word-list-en.test.ts': 'the English texts of the app',
-  'src/web/copy/woordenlijst.test.ts': 'the Dutch texts of the app',
+  'src/web/copy/word-list.test.ts': 'the Dutch texts of the app',
   'src/web/features/files/files-page.test.tsx': 'the files screen',
   'src/web/features/files/upload-close.test.tsx': 'the files screen',
   'src/web/features/files/upload-user-switch.test.tsx': 'the files screen',
@@ -250,7 +250,7 @@ describe('what an account test writes out', () => {
     const helpers = readdirSync(path.join(app, 'e2e/support'), { recursive: true, encoding: 'utf8' })
       .filter((name) => /\.tsx?$/.test(name))
       .map((name) => `e2e/support/${name}`);
-    expect(helpers).toContain('e2e/support/eigen-account.ts');
+    expect(helpers).toContain('e2e/support/own-account.ts');
     const found = [...frozen.tests, ...helpers]
       .flatMap((file) => accountContent(file, read(file), PATH_RULES))
       .filter((finding) => finding.kind === 'group' || finding.kind === 'route');
@@ -374,7 +374,7 @@ describe('how the scan recognises an account test', () => {
   });
 });
 
-const EXAMPLE_DOCS = ['docs/gouden-pad.md', 'starter/docs/gouden-pad.md', '.claude/skills/new-screen/SKILL.md'];
+const EXAMPLE_DOCS = ['docs/golden-path.md', 'starter/docs/golden-path.md', '.claude/skills/new-screen/SKILL.md'];
 const ACCOUNT_EXAMPLES = [
   /e2e\/accounts\.spec\.ts/,
   /accounts\/queries\.ts/,

@@ -5,7 +5,7 @@ import { describe, expect, test } from 'vitest';
 // Spec agent-samenvoegen/AC-20: no rule promises the temporary landing exception. Specs, ADRs, plans and the changelog may
 // name it as history and are not read here.
 const ROOT = path.join(import.meta.dirname, '../..');
-const RULE_FILES = ['AGENTS.md', 'docs/framework.md', 'docs/operations/agent-doorloop.md'];
+const RULE_FILES = ['AGENTS.md', 'docs/framework.md', 'docs/operations/agent-walkthrough.md'];
 const PROMISES = ['temporary exception', 'TIJDELIJK_TOT', 'tijdelijkActief'];
 
 const read = (file: string): string => readFileSync(path.join(ROOT, file), 'utf8');

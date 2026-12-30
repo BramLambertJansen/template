@@ -26,7 +26,7 @@ and error codes for a route or permission, Integration for an external service, 
 
 For routes: describe per path parameter the shape, the contract schema, the error code and validation before an external
 call. Fix the error order and any preceding steps, with combined error cases as acceptance criteria;
-see "Padparameters en foutvolgorde" in `docs/gouden-pad.md`. Without routes: "n/a — reason".
+see "Padparameters en foutvolgorde" in `docs/golden-path.md`. Without routes: "n/a — reason".
 A new error code goes in a table `| Code | Place | HTTP |`; an app code always gets 409 from `statusFor`
 (`src/core/api/errors.ts`), and `pnpm ratchet` checks the HTTP column against it.
 
@@ -34,14 +34,14 @@ A new error code goes in a table `| Code | Place | HTTP |`; an app code always g
 
 Without an external service: "n/a — reason". Otherwise following the skill `new-integration` and the app ADR that names
 the partner. Classification: authorization, direction, cadence, sensitivity, cost and quotas, source of truth; every
-value built according to `node scripts/kit/feiten.mjs koppelingen`. Per call:
+value built according to `node scripts/kit/facts.mjs integrations`. Per call:
 
 | Method | Path template | Timeout | Retryable | Schema | Error code |
 |---|---|---|---|---|---|
 
 ## Copy the shape of
 
-Per line an existing path from `docs/gouden-pad.md` (the files feature) and what you take over; `check-docs` checks the
+Per line an existing path from `docs/golden-path.md` (the files feature) and what you take over; `check-docs` checks the
 path.
 
 - `src/api/routes/files.ts` — <what you take over>

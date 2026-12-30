@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import ts from 'typescript';
 import { describe, expect, test } from 'vitest';
-import { KEY_PAREN } from '../../rails/hooks/lib/padtabel.mjs';
+import { KEY_PAREN } from '../../rails/hooks/lib/path-table.mjs';
 
 // Lesson #1379, case 3 (it happened in #1631): a script reads a renamed key of `.claude/gates.json` from the raw
 // object, so a file written with the other name is read as if the key were missing. A test over the syntax tree, per
@@ -482,8 +482,8 @@ const UNREPORTED: [what: string, text: string][] = [
 // Made by hand from the code (a search for dutchGates and the key names), not from the output of the scan. A reader that
 // moves to another file or goes away is a reason to change its line here.
 const KNOWN_READERS: Record<string, string[]> = {
-  'rails/hooks/lib/padtabel.mjs': ['paden'],
-  'rails/hooks/lib/rolhek.mjs': [
+  'rails/hooks/lib/path-table.mjs': ['paden'],
+  'rails/hooks/lib/role-gate.mjs': [
     'testpaden',
     'gegenereerd',
     'migraties',
@@ -492,20 +492,20 @@ const KNOWN_READERS: Record<string, string[]> = {
     'zelfladend',
     'onderhoud',
   ],
-  'rails/hooks/lib/rolhek-context.mjs': ['onderhoud'],
+  'rails/hooks/lib/role-gate-context.mjs': ['onderhoud'],
   'rails/hooks/lib/runner-authority.mjs': ['onderhoud'],
   'rails/hooks/lib/worktree-changes.mjs': ['werkmapNegeer'],
   'scripts/kit/check-core.mjs': ['onderhoud'],
   'scripts/kit/check-docs.mjs': ['onderhoud', 'paden', 'leerpunt', 'werkmapNegeer', 'testpaden', 'schrijfrecht'],
   // CHANGED (roadmap-removed, ADR 0134): check-roadmap.mjs is removed.
   'scripts/kit/codeowners.mjs': ['goedkeurders'],
-  // CHANGED (old-app-route-removed, ADR 0133): draai-proef.mjs no longer reads gates.json.
-  'scripts/kit/issue-leerpunt.mjs': ['leerpunt'],
-  'scripts/kit/leerpunt-check.mjs': ['onderhoud', 'leerpunt'],
+  // CHANGED (old-app-route-removed, ADR 0133): run-trial.mjs no longer reads gates.json.
+  'scripts/kit/issue-lesson.mjs': ['leerpunt'],
+  'scripts/kit/lesson-check.mjs': ['onderhoud', 'leerpunt'],
   'scripts/kit/merge-door.mjs': ['migraties', 'onderhoud'],
   'scripts/kit/own-skills.mjs': ['onderhoud'],
   'scripts/kit/pr-merge.mjs': ['leerpunt'],
-  'scripts/kit/reviewpakket.mjs': ['gegenereerd'],
+  'scripts/kit/review-package.mjs': ['gegenereerd'],
   'scripts/kit/route.mjs': ['migraties', 'schrijfrecht', 'testpaden'],
   'scripts/kit/starter-release.mjs': ['onderhoud'],
   'scripts/kit/template-release.mjs': ['onderhoud'],

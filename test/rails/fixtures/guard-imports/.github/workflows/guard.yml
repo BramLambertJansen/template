@@ -2,8 +2,8 @@
 jobs:
   schoon:
     steps:
-      - run: node scripts/kit/schoon.mjs
+      - run: node scripts/kit/clean.mjs
   vuil:
     steps:
       - name: with option
-        run: node scripts/kit/vuil.mjs --uitgebreid
+        run: node scripts/kit/dirty.mjs --uitgebreid

@@ -46,19 +46,19 @@ No new error code or text: the SPA already turns every 400 into `VALIDATION` (`c
 
 A "too long address" in these criteria is a valid address of 255 characters: a local part of at most 64 characters and domain labels of
 at most 63, so that only the total length exceeds the limit and Better Auth's `z.email()` otherwise accepts it. "No mail"
-is measured by the test like `test/api/eigen-account-deel2.int.test.ts` (`mailCountNow`/`countMails`, old and new address).
+is measured by the test like `test/api/own-account-part2.int.test.ts` (`mailCountNow`/`countMails`, old and new address).
 
 - **e-maillengte/AC-1** — Given a signed-in user with a fresh session, when they call `/api/auth/change-email` with
   a too long address, then the server answers 400 with code `VALIDATION`, no mail goes out (not to the old and not to
-  the new address) and their email address stays unchanged. Test: `test/api/e-maillengte.int.test.ts`
+  the new address) and their email address stays unchanged. Test: `test/api/e-mail-length.int.test.ts`
 - **e-maillengte/AC-2** — Given the same user, when the new address, built the same way, counts exactly 254 characters, then
   the behavior is the same as now: 200 and the confirmation mail to the old address (eigen-account).
-  Test: `test/api/e-maillengte.int.test.ts`
+  Test: `test/api/e-mail-length.int.test.ts`
 - **e-maillengte/AC-3** — A too long address that already belongs to another account gives 400 `VALIDATION` and no neutral mail
-  (OV-9 of eigen-account): the length goes before the taken-address answer. Test: `test/api/e-maillengte.int.test.ts`
+  (OV-9 of eigen-account): the length goes before the taken-address answer. Test: `test/api/e-mail-length.int.test.ts`
 - **e-maillengte/AC-4** — A too long address with a session that is not fresh gives 403 `SESSION_NOT_FRESH`; with TOTP and a
   session of strength `password` 403 `MFA_REQUIRED`; without a session 401. The length comes after the session requirements.
-  Test: `test/api/e-maillengte.int.test.ts`
+  Test: `test/api/e-mail-length.int.test.ts`
 - **e-maillengte/AC-5** — `MAX_EMAIL_LENGTH` (254) is a hard limit in `src/core/shared/limits.ts`; `src/shared/limits.ts`
   passes that value on and defines no number of its own. Hook and `changeEmailInput` (`src/core/shared/account/schemas.ts`) set the same
   limit: 254 characters pass, 255 are refused (unit test on the schema, integration test on the hook).

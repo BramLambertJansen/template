@@ -34,7 +34,7 @@ function repo(gates: Record<string, unknown>): string {
 // point 6).
 const OLD_FORM = {
   key: 'docs:paden:oude-vorm',
-  message: '.claude/gates.json: old form without paden; convert the lists to paden (ADR 0079)',
+  message: '.claude/gates.json: old form without paths; convert the lists to paths (ADR 0079)',
 };
 
 test('equal: no violations, except the old form', async () => {

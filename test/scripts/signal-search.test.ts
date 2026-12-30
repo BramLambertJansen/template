@@ -30,7 +30,9 @@ const USAGE =
 const LINE = `- signal: ${NAME}; docs/x.md:3; PR #5 needed a second round`;
 
 const pullQuery = (name: string) => `repo:${REPOSITORY} is:pr is:merged in:body "signal: ${name}"`;
-const lessonQuery = (name: string) => `repo:${TEMPLATE} is:issue is:open label:leerpunt in:body "signal: ${name}"`;
+// CHANGED (english-conversion-names, rule 5 point 7): the lesson read names both labels.
+const lessonQuery = (name: string) =>
+  `repo:${TEMPLATE} is:issue is:open label:lesson,leerpunt in:body "signal: ${name}"`;
 
 const item = (number: number, body: string | null) => ({
   number,
@@ -265,7 +267,7 @@ describe('signal-search: never a false "no hits"', () => {
     git(fixture.root, ['update-ref', 'refs/remotes/origin/main', commit(fixture.root, ['.claude/gates.json'])]);
     const result = search(fixture, [NAME]);
     expect({ status: result.status, stdout: result.stdout }).toStrictEqual({ status: 1, stdout: '' });
-    // The prefix of this line is not fixed by the spec (the reader is shared with issue:leerpunt).
+    // The prefix of this line is not fixed by the spec (the reader is shared with issue:lesson).
     expect(result.stderr).toMatch(/^[\w:-]+: \.claude\/gates\.json on main names no template\.repository\n$/);
     expect(ghCalls(fixture)).toStrictEqual([]);
   });

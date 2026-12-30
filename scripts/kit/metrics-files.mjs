@@ -1,5 +1,5 @@
 // Which files of the local metrics directory count (retro/AC-7, lesson #1622). The hooks name a file after the session id
-// (rails/hooks/lib/meting.mjs `file`) and use `unknown.jsonl` for an event without one. Claude Code always gives a
+// (rails/hooks/lib/metrics.mjs `file`) and use `unknown.jsonl` for an event without one. Claude Code always gives a
 // session id, so that file holds test runs and calls by hand, never what a session did.
 // Tested in test/scripts/metrics-files.test.ts.
 import { readdirSync } from 'node:fs';

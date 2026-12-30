@@ -3,7 +3,7 @@
 ## Cleanup
 
 Only after the PR has been merged, also when the owner merged it themselves. The lesson step ran while CI ran; now only file
-each `## Lesson (to file)` that the PR still carries, with `pnpm issue:leerpunt create <title-file> <body-file>`, after "May it be public?" in `lessons.md`.
+each `## Lesson (to file)` that the PR still carries, with `pnpm issue:lesson create <title-file> <body-file>`, after "May it be public?" in `lessons.md`.
 
 In the cloud (`CLAUDE_CODE_REMOTE=true`) steps 3 to 5 do not apply: no `switch --detach` and no `branch -D`. A
 cloud session works on the branch the platform assigned (`docs/ENVIRONMENT.md`) and moves it forward after the merge following the
@@ -11,10 +11,10 @@ recipe row "New work after a merge on the same branch". If the owner gave permis
 next branch starts as it does locally, from a freshly fetched main; leave the merged branch in place (the container is
 temporary). Steps 1, 2, 6 and 7 do apply, and the removal of the review packages in step 5.
 
-1. Trigger: `merged_at` is filled in the row "State and head of a PR" of the card `docs/operations/recepten.md`; its `ref` and `sha` are `<headRefName>` and `<headRefOid>` below. Otherwise clean up nothing.
+1. Trigger: `merged_at` is filled in the row "State and head of a PR" of the card `docs/operations/recipes.md`; its `ref` and `sha` are `<headRefName>` and `<headRefOid>` below. Otherwise clean up nothing.
 2. Stop and report, force nothing, if: `git status --porcelain` is not empty; the local branch is not `headRefName`; or the local branch
    has commits that are not in `headRefOid` (unpushed work).
-3. First `git fetch origin` and the check from `docs/operations/agent-doorloop.md`, "Branch switches in a sandbox",
+3. First `git fetch origin` and the check from `docs/operations/agent-walkthrough.md`, "Branch switches in a sandbox",
    before the switch. If the step touches a file protected by the runtime (such as under
    `.claude/skills/`), do not try the switch: a separate clean worktree if that is allowed, otherwise the owner.
    Then `git switch --detach origin/main`, with the check against that target ref: a lagging local `main` can

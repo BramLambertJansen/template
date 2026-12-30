@@ -1,7 +1,7 @@
 -- Role app_jobs (spec achtergrondtaken, deel B: jobs/AC-11, jobs/AC-12, jobs/AC-14; ADR 0050 point 5): role
 -- attributes and timeouts, connect and usage on app, no table or column privilege at all in public, app and
 -- better_auth, and the refusals as app_jobs. The invariant that catches a deliberate grant is in
--- db/tests/invarianten.sql (jobs/AC-12). Everything in one transaction that rolls back; everything that touches the
+-- db/tests/invariants.sql (jobs/AC-12). Everything in one transaction that rolls back; everything that touches the
 -- role or new objects is text in an assert or helper, so a missing role or migration fails an assert, not the script.
 -- Requires SET ROLE app_jobs for app_migrator (db/init/02-test-tools.sql, as for app_authenticated); checked first.
 begin;

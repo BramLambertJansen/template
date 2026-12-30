@@ -5,7 +5,7 @@ import { availableParallelism, tmpdir } from 'node:os';
 import path from 'node:path';
 import { expect, test } from 'vitest';
 import { z } from 'zod';
-import * as memory from '../../scripts/kit/geheugen.mjs';
+import * as memory from '../../scripts/kit/memory.mjs';
 import { envWithout } from '../support/env-pairs.ts'; // CHANGED (english-conversion-expand/AC-44)
 
 const root = path.join(import.meta.dirname, '../..');
@@ -38,7 +38,7 @@ test.each([{ limited: true }, { limited: false }])(
 function maxWorkers(memoryGiB: number, last = 0) {
   const dir = mkdtempSync(path.join(tmpdir(), 'vitest-workers-'));
   try {
-    const hook = path.join(dir, 'memory.mjs');
+    const hook = path.join(dir, 'fixed-memory.mjs');
     writeFileSync(
       hook,
       `import os from 'node:os';

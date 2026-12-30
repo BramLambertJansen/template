@@ -18,7 +18,7 @@ longer count (#1559). V6 stays the aim; this check makes growth visible per PR a
 | agent or Renovate | names growth on a `Factory-growth:` line in the PR body (Renovate: the note of minimum-route/AC-17) | treat that line as consent of the owner |
 | owner | reads the line on the PRs that land through them | n/a |
 
-The owner paths do not change (`node scripts/kit/feiten.mjs pad <path>`). A PR no longer becomes owner-landed only because of the budget file.
+The owner paths do not change (`node scripts/kit/facts.mjs pad <path>`). A PR no longer becomes owner-landed only because of the budget file.
 
 ## Data changes (with grants)
 
@@ -34,7 +34,7 @@ n/a: no external service. CI already hands the PR body to the fast gates as `PR_
 
 ## Copy the shape of
 
-- `scripts/kit/floor-gate.mjs`: compare with the base from `scripts/kit/basis.mjs`, a line in the PR body, strict only for
+- `scripts/kit/floor-gate.mjs`: compare with the base from `scripts/kit/base.mjs`, a line in the PR body, strict only for
   `pull_request`, a notice elsewhere.
 - `test/rails/floor-gate.test.ts`: pure functions with fixtures, plus the CLI on a temporary git repo.
 
@@ -65,7 +65,7 @@ a line that itself declares growth.
   `test/`, `e2e/`, `db/tests/` and `docs/`. `docs/framework.md`, the binding rulebook, does count. A new top-level folder
   counts until it is excluded. Test: `test/rails/budget.test.ts`
 - **budget-per-pr/AC-2**: Base side: paths, sizes, manifest, floor list and agent files from the git tree of the base of
-  `scripts/kit/basis.mjs`. Head side: the paths in the index with their size in the working tree; a path that is gone from
+  `scripts/kit/base.mjs`. Head side: the paths in the index with their size in the working tree; a path that is gone from
   disk counts as deleted, an untracked file does not count until it is added. Each side is classified with its own
   manifest and floor list, matched on paths (`files`, `rootFiles`, `trees` minus `exclude`) and never by walking the disk.
   A symlink measures the length of its target on both sides. A counted file of the base that still exists on the head but
@@ -80,7 +80,7 @@ a line that itself declares growth.
   may end in `\r`. The literal `<reason>`, an empty reason, another spelling and a line inside an HTML comment declare
   nothing. The unchanged `.github/pull_request_template.md` and the output of the check itself, used as a body, declare
   nothing. Test: `test/rails/budget.test.ts`
-- **budget-per-pr/AC-5**: In the template a base error of `basis.mjs`, a git error, or a missing or unparseable manifest or
+- **budget-per-pr/AC-5**: In the template a base error of `base.mjs`, a git error, or a missing or unparseable manifest or
   floor list on either side exits 1; so does a `.claude/gates.json` that exists but cannot be parsed. A first commit
   (`basis` and `fout` both null) compares nothing and exits 0. In an app the check reports and exits 0.
   Test: `test/rails/budget.test.ts`
@@ -111,7 +111,7 @@ a line that itself declares growth.
 - Code: `scripts/kit/gates.mjs` (description), `scripts/kit/docs-lane.mjs`, `scripts/kit/pr-preflight.mjs`, the comment at
   `PR_BODY` in `.github/workflows/ci.yml`, `.github/pull_request_template.md` (a hint in a comment).
 - Rulebook: `docs/framework.md` (R-CI-08 names the file).
-- Docs: `docs/operations/agent-doorloop.md`, `docs/operations/testuitvoering.md`, ADR 0122 (names the exception), a
+- Docs: `docs/operations/agent-walkthrough.md`, `docs/operations/running-tests.md`, ADR 0122 (names the exception), a
   changelog fragment that also corrects the fragment of the docs lane.
 - Specs: `docs-lane` (AC-1, AC-4, the output reason, the rule on the file), `floor-list` (the budget sentence) and
   `floor-gate`: AC-6 becomes "`check:budget` is a fast gate without a CI step of its own, exempts the files that
@@ -123,7 +123,7 @@ a line that itself declares growth.
 ## Out of scope
 
 - A ceiling on the total size: the net growth per PR is visible, the sum over PRs is not limited.
-- The reading budgets (`pnpm leespad`) and the baseline files of the ratchet.
+- The reading budgets (`pnpm reading-path`) and the baseline files of the ratchet.
 - Agents in a subfolder of `.claude/agents/`: their model and effort are not compared, the same limit as before.
 
 ## Test plan

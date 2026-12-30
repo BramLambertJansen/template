@@ -47,7 +47,7 @@ describe('settings and package.json', () => {
 
 describe('ruleset', () => {
   const setting = /required_review_thread_resolution['"]?\s*[:,]\s*(true|false)/g;
-  test.each(['scripts/github-ruleset.sh', 'scripts/kit/ruleset-controle.mjs'])(
+  test.each(['scripts/github-ruleset.sh', 'scripts/kit/ruleset-check.mjs'])(
     'github-route/AC-14: %s sets required_review_thread_resolution false',
     (file) => {
       expect([...read(file).matchAll(setting)].map((match) => match[1])).toStrictEqual(['false']);

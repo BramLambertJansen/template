@@ -8,7 +8,7 @@ import { headingAnchors } from '../../scripts/kit/doc-refs.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '../..');
 const FOLDER = 'docs/operations';
-const WORKFLOW = 'agent-doorloop.md';
+const WORKFLOW = 'agent-walkthrough.md';
 const read = (file: string): string => readFileSync(path.join(ROOT, file), 'utf8');
 const page = (name: string): string => read(`${FOLDER}/${name}`);
 const headings = (name: string): string[] =>

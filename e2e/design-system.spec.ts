@@ -5,7 +5,7 @@ import { copy } from '../src/web/copy/ui.ts';
 import { clientIpHeaders, createAccount } from './support/accounts.ts';
 import { collectCspViolations, scanAxe } from './support/axe.ts';
 import { openDesignSystem } from './support/design-system.ts';
-import { signIn } from './support/eigen-account.ts';
+import { signIn } from './support/own-account.ts';
 import { coreTexts, profileMenu } from './support/language.ts';
 
 // Opens a tab of /design-system (spec designsystem-toolbox); a section outside the open tab is hidden.
@@ -100,7 +100,7 @@ test('UI index shows the tab without source path or import name; both toast exam
   await expect(page).toHaveURL(/q=RouteError/);
   await page.reload();
   await expect(index.getByLabel('Search components')).toHaveValue('RouteError');
-  // designsystem-toolbox/AC-9: source path and import name are only in feiten.mjs componenten (ADR 0048).
+  // designsystem-toolbox/AC-9: source path and import name are only in facts.mjs components (ADR 0048).
   const row = index.getByRole('row', { name: /RouteError/ });
   await expect(row).toContainText('Notices and status');
   await expect(row).not.toContainText('src/core/web/ui/route-error.tsx');

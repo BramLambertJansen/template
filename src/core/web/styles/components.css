@@ -1,6 +1,6 @@
 /* Layer 3: component (framework §7). Sizes every recipe shares (44 px touch target and one focus ring) and the component
    tokens of the first set (spec app-thema, part A): --<component>-<property>, at most six per component
-   (test/ui/componenttokens.test.ts). An app overrides them in src/web/styles/theme.css on the same selector.
+   (test/ui/component-tokens.test.ts). An app overrides them in src/web/styles/theme.css on the same selector.
    Why `:root, [data-app-theme]`: a custom property with var() is computed on the element where it is set and then
    inherits as a fixed value; that way --control-bg inside a ThemeScope computes with that theme's --background. */
 :root,
@@ -8,7 +8,7 @@
   /* An app can set --density-control larger, never smaller than the 44 px touch target (framework §7). */
   --control-h: max(var(--density-control), 2.75rem);
   /* Width of the focus ring with a floor of 2 px. The recipes still draw the ring with ring-2 and do not read this token;
-     test/ui/contrast-componenttokens.test.ts guards that it never drops below 2 px. */
+     test/ui/contrast-component-tokens.test.ts guards that it never drops below 2 px. */
   --focus-ring-width: max(var(--density-focus-ring), 2px);
   --focus-ring-offset: 2px;
 

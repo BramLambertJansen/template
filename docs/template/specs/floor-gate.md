@@ -39,7 +39,7 @@ lands it and reads every `Floor-drop:` line first.
   `.kit/floor.json`, fixture tests plus one test on the real file. The new `scripts/kit/floor-gate.mjs` reuses
   `floorShape` and `floorViolations` and does not parse titles itself.
 - `scripts/kit/check-roadmap.mjs` (withdrawn): a fast gate in `scripts/kit/gates.mjs` that compares with the base from
-  `scripts/kit/basis.mjs` (`git show <basis>:<file>`), with `::error::` output in GitHub Actions.
+  `scripts/kit/base.mjs` (`git show <basis>:<file>`), with `::error::` output in GitHub Actions.
 - `scripts/kit/budget.mjs` with `test/rails/budget.test.ts`: `countedPaths` holds the floor exemption (spec budget-per-pr).
 
 ## Reuse and UX
@@ -74,9 +74,9 @@ n/a: no UI. Gate output has one line per finding:
   nothing. A shape error in `base` is an error (the base list cannot be read), never a silent pass; which
   bases are refused is in AC-8.
   Test: `test/rails/floor-gate.test.ts`
-- **floor-gate/AC-4**: `pnpm check:floor` runs `floorGate` on the base from `scripts/kit/basis.mjs`, the
+- **floor-gate/AC-4**: `pnpm check:floor` runs `floorGate` on the base from `scripts/kit/base.mjs`, the
   working-tree list and the tree. It is strict exactly when `GITHUB_EVENT_NAME` is `pull_request`, and it reads the
-  body from `PR_BODY`. It exits 1 on any error, also on a base error from `basis.mjs`, a git error, or a missing or
+  body from `PR_BODY`. It exits 1 on any error, also on a base error from `base.mjs`, a git error, or a missing or
   unparseable `.kit/floor.json` in the working tree, and exits 0 with notices only. It is a fast gate in
   `scripts/kit/gates.mjs`, so `gate:fast` and the pre-push run it. The `gate-fast-part` job in `.github/workflows/ci.yml`
   passes `PR_BODY: ${{ github.event.pull_request.body }}` as an environment variable.
@@ -87,7 +87,7 @@ n/a: no UI. Gate output has one line per finding:
   touches `.kit/floor.json` or a file it lists (agent-samenvoegen/AC-14), which covers every drop. `VLOER_EIGEN` in
   `scripts/kit/floor.mjs` gains `scripts/kit/floor-gate.mjs`. A fixture shows that a PR that drops an entry, and a
   PR that touches `scripts/kit/floor-gate.mjs`, each get the floor refusal.
-  Test: `test/scripts/pr-merge-vloer.test.ts`
+  Test: `test/scripts/pr-merge-floor.test.ts`
 - **floor-gate/AC-6**: `check:budget` is a fast gate without a CI step of its own, exempts the files that
   `.kit/floor.json` lists and the floor files (`.kit/floor.json`, `scripts/kit/floor.mjs`, `scripts/kit/floor-tests.mjs`,
   `scripts/kit/floor-gate.mjs`), exits 1 when the floor list cannot be read, and only reports in an app; when growth is
@@ -122,7 +122,7 @@ n/a: no UI. Gate output has one line per finding:
 | A floor test file is deleted but its entry stays | `floorViolations` error (`file missing`), with or without a `Floor-drop:` line | n/a |
 | A push to `main`, or a local or pre-push run | not strict: a drop is a notice; the shape and the tree are still checked | n/a |
 | `merge_group` or any event other than `pull_request` | not strict (the repo has no merge queue today) | n/a |
-| No base (`basis.mjs` returns `fout`) | red with its hint, like every base-comparing gate | n/a |
+| No base (`base.mjs` returns `fout`) | red with its hint, like every base-comparing gate | n/a |
 | `.kit/floor.json` is missing on the base | nothing to compare; head is still checked | n/a |
 | The base has only the first eight outcomes (code that expects ten on a branch whose merge-base is from before ticket 32, such as a cherry-pick) | red: the base errors name the two missing outcomes (AC-8). Merge `main` into the branch: its merge-base then has the ten | n/a |
 | A PR adds, removes or renames an outcome | red, also on the push to `main` that lands it: the base has other outcomes than the head code expects, and a `Floor-drop:` line does not lift that. It takes an owner decision and a temporary exception in AC-8, like the one of ticket 32 (#1621) | n/a |
@@ -139,15 +139,15 @@ changelog fragment, because the 0.5.0 entry says that such a base is accepted; n
 outcomes, so no app that follows the releases notices it. The other readers of the list need no change:
 
 - `scripts/kit/pr-merge.mjs`, `scripts/kit/pr-preflight.mjs` and `scripts/kit/route.mjs` check the shape through
-  `vloerBestanden`, which already passes only the list.
+  `floorFiles`, which already passes only the list.
 - `scripts/kit/floor-tests.mjs` uses `FLOOR_OUTCOMES`, which keeps its names and order.
 - `scripts/kit/budget.mjs` and `scripts/kit/guard-shrink.mjs` read the files under any outcome name, without a shape check.
 
 For the gate itself (ticket 24): `package.json` (script `check:floor`), `scripts/kit/gates.mjs` (two fast gates; `test/rails/gates.test.ts` and the
-shard split in `test/rails/ci-in-delen.test.ts` follow the registry), `scripts/kit/floor.mjs` (`VLOER_EIGEN`),
+shard split in `test/rails/ci-in-parts.test.ts` follow the registry), `scripts/kit/floor.mjs` (`VLOER_EIGEN`),
 `scripts/kit/budget.mjs` (header comment), `.github/workflows/ci.yml` (`PR_BODY` on the gate step; the budget step
 goes), `.kit/floor.json` (two entries), `docs/how-it-works.md` (Floor row: the
-list check exists), `docs/operations/agent-doorloop.md` (`check:budget` blocks; `check:floor` and the `Floor-drop:`
+list check exists), `docs/operations/agent-walkthrough.md` (`check:budget` blocks; `check:floor` and the `Floor-drop:`
 line), `docs/framework.md` (R-PRIN-09, R-PRIN-10, link to the vision page), `docs/template/specs/floor-list.md` (the
 edge row on deleting `floor-list.test.ts` and the budget sentence now point here), the ticket
 `docs/plans/backlog/framework-refactor-tickets/24-floor-pr.md` (checkboxes). Growth of the factory: spec budget-per-pr.
@@ -168,7 +168,7 @@ entry, a file moved between outcomes), AC-2 (a title line, a file line covering 
 another shape, null body, a `- ` prefix, a `\r\n` body, a title holding `"`), AC-3 (strict versus notice, base null, invalid base, an error from `floorViolations` passes
 through), AC-4 (the gate is in the registry as fast; the CLI is strict only for `pull_request`, run as a child process
 on a temp git repo) and AC-7 (the vision page under 60 lines with V1–V14; the two rule lines). `test/rails/budget.test.ts`
-gets AC-6: the floor exemption, the fast gate and no budget step in `ci.yml` (growth: spec budget-per-pr). `test/scripts/pr-merge-vloer.test.ts` gets the AC-5 fixture. The tester writes these first
+gets AC-6: the floor exemption, the fast gate and no budget step in `ci.yml` (growth: spec budget-per-pr). `test/scripts/pr-merge-floor.test.ts` gets the AC-5 fixture. The tester writes these first
 (risk work, R-WORK-04). The existing `the check only reports until decision D1` test changes per this spec.
 
 AC-8 (ticket 32) changes these existing tests (R-TEST-02, reason: AC-8 no longer accepts a base with eight outcomes). Route: ultra, because floor files change. None

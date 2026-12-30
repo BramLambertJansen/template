@@ -6,9 +6,9 @@ import { describe, expect, test } from 'vitest';
 import { inTemplate } from '../../scripts/kit/template-release.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '../..');
-const PLAYBOOK = 'docs/nieuwe-app.md';
-const TRIAL = 'docs/operations/st-09-praktijkproef.md';
-const GUIDES = ['START-NIEUWE-APP.md', PLAYBOOK, TRIAL];
+const PLAYBOOK = 'docs/new-app.md';
+const TRIAL = 'docs/operations/st-09-field-trial.md';
+const GUIDES = ['START-NEW-APP.md', PLAYBOOK, TRIAL];
 
 /** The text of a guide on one line, so that a sentence broken over two lines is still found. */
 const flat = (text: string): string => text.replace(/\s+/g, ' ');

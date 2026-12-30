@@ -30,7 +30,7 @@ Candidate tests (check each title against the file when building; prefer a `test
   decided, not yet built (ADR 0045, issue #1875). No rule or test refuses a production database URL or key that
   reaches an agent session. This needs a rule and a check (with a test), not only a list entry; the form is open (spec
   first).
-- `data-access`: `test/rails/depcruise.test.ts` (depcruise rules `database-alleen-in-core-db` and `web-niet-naar-api`:
+- `data-access`: `test/rails/depcruise.test.ts` (depcruise rules `database-only-in-core-db` and `web-not-to-api`:
   database connections only in `src/core/api/db`, no import from `src/api` in the web app); the lint rule for R-WEB-03
   (`fetch(` only in the API client) and its test, to be found when building; `test/datapad/with-user.int.test.ts`
   (`withUser` sets the user per request, clean connections).

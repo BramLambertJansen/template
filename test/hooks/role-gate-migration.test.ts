@@ -1,0 +1,97 @@
+import { spawnSync } from 'node:child_process';
+import { cpSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { afterEach, describe, expect, test } from 'vitest';
+import { GIT_ENV } from '../support/git-env.ts';
+
+// WS-04 point 5: a migration is "committed" when it is on the tip of origin/main or the anchor (#927; check:migrations
+// uses the merge-base), not as soon as it is in HEAD. CHANGED (#927, R-TEST-02): only this text and the titles.
+// Real temporary repos with a bare remote, judged by the real hook script.
+const hook = path.join(process.cwd(), 'rails/hooks/role-gate.mjs');
+const gates = path.join(process.cwd(), '.claude/gates.json');
+const MIGRATION = 'db/migrations/20261012000000_x.sql';
+const dirs: string[] = [];
+
+function git(cwd: string, ...args: string[]) {
+  const result = spawnSync('git', args, { cwd, encoding: 'utf8', env: { ...process.env, ...GIT_ENV } });
+  if (result.status !== 0) throw new Error(`git ${args.join(' ')}: ${result.stderr}`);
+}
+
+function commitMigration(dir: string) {
+  mkdirSync(path.join(dir, 'db/migrations'), { recursive: true });
+  writeFileSync(path.join(dir, MIGRATION), 'create table a();\n');
+  git(dir, 'add', '-A');
+  git(dir, 'commit', '-q', '-m', 'migration');
+}
+
+/** Repo with a first commit on main; with `remote` it is on origin/main too (bare remote). */
+function makeRepo(remote: boolean): string {
+  const dir = mkdtempSync(path.join(tmpdir(), 'rolhek-mig-'));
+  dirs.push(dir);
+  git(dir, 'init', '-q', '-b', 'main');
+  mkdirSync(path.join(dir, '.claude'));
+  cpSync(gates, path.join(dir, '.claude/gates.json'));
+  git(dir, 'add', '-A');
+  git(dir, 'commit', '-q', '-m', 'init');
+  if (remote) {
+    const bare = mkdtempSync(path.join(tmpdir(), 'rolhek-bare-'));
+    dirs.push(bare);
+    git(bare, 'init', '-q', '--bare', '-b', 'main');
+    git(dir, 'remote', 'add', 'origin', bare);
+    git(dir, 'push', '-q', 'origin', 'main');
+    git(dir, 'fetch', '-q', 'origin');
+  }
+  return dir;
+}
+
+function editMigration(dir: string) {
+  const payload = JSON.stringify({
+    tool_name: 'Edit',
+    tool_input: { file_path: path.join(dir, MIGRATION), old_string: 'table a', new_string: 'table b' },
+    agent_type: 'developer',
+    cwd: dir,
+  });
+  const result = spawnSync('node', [hook], { input: payload, encoding: 'utf8', env: { ...process.env, ...GIT_ENV } });
+  return { status: result.status, output: `${result.stdout}${result.stderr}` };
+}
+
+afterEach(() => {
+  for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true });
+});
+
+describe('role gate: committed migration = is on the tip of origin/main', () => {
+  test('committed only on the branch: Edit by the developer is allowed', () => {
+    const dir = makeRepo(true);
+    git(dir, 'checkout', '-q', '-b', 'feat/x');
+    commitMigration(dir);
+
+    const result = editMigration(dir);
+
+    expect([result.status, result.output]).toStrictEqual([0, '']);
+  });
+
+  // Regression: passes on the old code too.
+  test('regression: migration that is on origin/main: deny', () => {
+    const dir = makeRepo(true);
+    commitMigration(dir);
+    git(dir, 'push', '-q', 'origin', 'main');
+    git(dir, 'fetch', '-q', 'origin');
+    git(dir, 'checkout', '-q', '-b', 'feat/x');
+
+    const result = editMigration(dir);
+
+    expect(result.status).toBe(2);
+    expect(result.output).toContain('committed migration');
+  });
+
+  test('without origin/main and anchor: an existing migration is refused with the notice git fetch origin', () => {
+    const dir = makeRepo(false);
+    commitMigration(dir);
+
+    const result = editMigration(dir);
+
+    expect(result.status).toBe(2);
+    expect(result.output).toContain('git fetch origin');
+  });
+});

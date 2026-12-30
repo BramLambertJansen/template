@@ -7,8 +7,8 @@ import { envWith } from '../support/env-pairs.ts';
 import { GIT_ENV } from '../support/git-env.ts';
 
 // Spec signals (docs/template/specs/signals.md): the `## Signals` block of the review package. A real temporary git
-// repo with `origin/main`, no mock of git; the block is read from the package that `reviewpakket.mjs` writes.
-const SCRIPT = path.join(import.meta.dirname, '../../scripts/kit/reviewpakket.mjs');
+// repo with `origin/main`, no mock of git; the block is read from the package that `review-package.mjs` writes.
+const SCRIPT = path.join(import.meta.dirname, '../../scripts/kit/review-package.mjs');
 const REPO_ROOT = path.join(import.meta.dirname, '../..');
 const dirs: string[] = [];
 
@@ -537,7 +537,7 @@ describe('signals/AC-9 refused then retried', () => {
     );
   });
 
-  test('signals/AC-9: refusals of another branch do not count, and the line ignores --sinds', () => {
+  test('signals/AC-9: refusals of another branch do not count, and the line ignores --since', () => {
     const { repo } = makeRepo();
     const c1 = commit(repo, 'feat: one', { 'src/a.ts': 'export const a = 2;\n' });
     commit(repo, 'feat: two', { 'src/a.ts': 'export const a = 3;\n' });
@@ -549,7 +549,7 @@ describe('signals/AC-9 refused then retried', () => {
     expect(lineOf(signalLines(repo, [], metrics), 'refused then retried')).toBe(
       '- refused then retried: 1 (R-X dev git push)',
     );
-    expect(lineOf(signalLines(repo, ['--sinds', c1], metrics), 'refused then retried')).toBe(
+    expect(lineOf(signalLines(repo, ['--since', c1], metrics), 'refused then retried')).toBe(
       '- refused then retried: 1 (R-X dev git push)',
     );
   });
@@ -761,7 +761,7 @@ describe('signals/AC-11 lockfile', () => {
   });
 });
 
-describe('signals/AC-12 --sinds', () => {
+describe('signals/AC-12 --since', () => {
   test('signals/AC-12: a skip added before the sha is 0 in the fix package and 1 in the full package', () => {
     const { repo, base } = makeRepo();
     const c1 = commit(repo, 'test: add skipped', { 'test/s.test.ts': "test.skip('s', () => {});\n" });
@@ -771,7 +771,7 @@ describe('signals/AC-12 --sinds', () => {
     expect(full[0]).toContain(`Counts over ${short(base)}..${short(c2)},`);
     expect(lineOf(full, 'skip/only/todo added')).toBe('- skip/only/todo added: 1 (test/s.test.ts skip +1)');
 
-    const fix = signalLines(repo, ['--sinds', c1]);
+    const fix = signalLines(repo, ['--since', c1]);
     expect(fix[0]).toContain(`Counts over ${short(c1)}..${short(c2)},`);
     expect(lineOf(fix, 'skip/only/todo added')).toBe('- skip/only/todo added: 0');
     expect(lineOf(fix, 'tests changed')).toBe('- tests changed: 0');
@@ -780,17 +780,17 @@ describe('signals/AC-12 --sinds', () => {
 });
 
 describe('signals/AC-13 the docs name the block', () => {
-  test('signals/AC-13: the paragraph on the review package names ## Signals, counts not findings and frictie.mjs', () => {
-    const doc = readFileSync(path.join(REPO_ROOT, 'docs/operations/agent-doorloop.md'), 'utf8');
+  test('signals/AC-13: the paragraph on the review package names ## Signals, counts not findings and friction.mjs', () => {
+    const doc = readFileSync(path.join(REPO_ROOT, 'docs/operations/agent-walkthrough.md'), 'utf8');
     const paragraph = doc
       .split('\n\n')
-      .find((block) => block.includes('node scripts/kit/reviewpakket.mjs') && block.includes('--sinds'));
+      .find((block) => block.includes('node scripts/kit/review-package.mjs') && block.includes('--since'));
 
     expect(paragraph).toBeDefined();
     expect(paragraph).toContain('## Signals');
     expect(paragraph).toMatch(/counts[^.]*not findings/);
     expect(paragraph).toContain('refused then retried');
-    expect(paragraph).toContain('frictie.mjs');
+    expect(paragraph).toContain('friction.mjs');
   });
 });
 

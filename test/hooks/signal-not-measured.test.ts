@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
 import { answerCheck } from '../../rails/hooks/lib/signal-answers.mjs';
-import { subagentStop } from '../../rails/hooks/lib/werkstraat.mjs';
+import { subagentStop } from '../../rails/hooks/lib/workflow.mjs';
 import { signals, signalsText } from '../../scripts/kit/signals.mjs';
 import { GIT_ENV } from '../support/git-env.ts';
 import { expectNegativeTable } from '../support/negative-table.ts';

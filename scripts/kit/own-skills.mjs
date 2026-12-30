@@ -3,10 +3,10 @@
 import { Buffer } from 'node:buffer';
 import { createHash } from 'node:crypto';
 import { TextDecoder } from 'node:util';
-import { dutchGates, maintenanceOf } from '../../rails/hooks/lib/padtabel.mjs';
+import { dutchGates, maintenanceOf } from '../../rails/hooks/lib/path-table.mjs';
 import { HIDDEN, visibleLines } from './route.mjs';
 import { FRAGMENT_MAP, FRAGMENT_NAME } from './template-release.mjs';
-import { fieldOf } from './veld.mjs';
+import { fieldOf } from './field.mjs';
 
 /** @typedef {(endpoint: string) => unknown} Api */
 /** @typedef {'encoding' | 'frontmatter' | 'description' | 'command'} SkillFault reasons 5 to 8 of the spec, in that order */

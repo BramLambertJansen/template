@@ -105,9 +105,9 @@ describe('paths in texts that ship', () => {
   test('the assembled starter is read, with an overlay in place of the file it replaces', () => {
     if (!inTemplate(REPO)) return;
     const shipped = shippedFiles();
-    const page = shipped.find(({ to }) => to === 'docs/gouden-pad.md');
+    const page = shipped.find(({ to }) => to === 'docs/golden-path.md');
 
-    expect(page?.from).toBe('starter/docs/gouden-pad.md');
+    expect(page?.from).toBe('starter/docs/golden-path.md');
     expect(shipped.filter(({ to }) => to.startsWith('src/')).length).toBeGreaterThan(100);
     expect(staysBehind(shipped)('docs/framework.md')).toBe(true);
   });

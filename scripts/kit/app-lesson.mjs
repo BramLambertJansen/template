@@ -1,4 +1,4 @@
-// `pnpm issue:leerpunt` in an app (spec app-lessons): creates, comments on or updates a lesson in the kit repository of the
+// `pnpm issue:lesson` in an app (spec app-lessons): creates, comments on or updates a lesson in the kit repository of the
 // birth card, after lesson-lint.mjs has read the text. The template has its own script under the same name.
 import { Buffer } from 'node:buffer';
 import { execFileSync } from 'node:child_process';
@@ -8,8 +8,10 @@ import { TextDecoder } from 'node:util';
 import { CARD, CLASSES_FILE, entriesOf, gitBytes, objectIn } from './kit-card.mjs';
 import { formProblems, isName, leakLine, leaks, readsAsClosing, signalName, signalNames } from './lesson-lint.mjs';
 
-const SCRIPT = 'issue:leerpunt';
-const LABEL = 'leerpunt';
+const SCRIPT = 'issue:lesson';
+// Both names of the lesson label (spec english-conversion-names, rule 5 point 7): read both, write the first.
+const LABELS = ['lesson', 'leerpunt'];
+const [LABEL] = LABELS;
 const TIMEOUT_MS = 30_000;
 const LINE_BYTES = 512;
 const MAX_BYTES = 65_536;
@@ -27,7 +29,7 @@ const OWNER_LINE =
 const QUESTION_LINE =
   'answer first, as the last word --opens-app=no or --opens-app=yes: does this open a running app or its data, this app or another one made from the kit? In doubt yes.';
 const USAGE =
-  'usage: pnpm issue:leerpunt create <title-file> <body-file> | comment <nr> <body-file> | ' +
+  'usage: pnpm issue:lesson create <title-file> <body-file> | comment <nr> <body-file> | ' +
   'update <nr> <title-file> <body-file>, each with --opens-app=no or --opens-app=yes as the last word';
 const CARD_LINE = 'no readable birth card of the kit on origin/main; run git fetch origin main';
 const CLOSING_LINE = 'not sent; an app never closes a lesson, and this comment starts with a closing word';
@@ -311,7 +313,7 @@ const field = (answer, key) => entriesOf(answer)?.get(key);
 /** Whether an issue carries the label of a lesson. @param {unknown} issue */
 function labelled(issue) {
   const labels = field(issue, 'labels');
-  return Array.isArray(labels) && labels.some((label) => field(label, 'name') === LABEL);
+  return Array.isArray(labels) && labels.some((label) => LABELS.some((name) => field(label, 'name') === name));
 }
 
 /** The address of an answer, only when it is one of the kit. @param {unknown} answer @param {Call} call @param {string} kit */
@@ -323,9 +325,9 @@ function addressOf(answer, call, kit) {
   return url;
 }
 
-/** @param {string} kit @param {number} page @returns {unknown[]} */
-function openPage(kit, page) {
-  const query = { labels: LABEL, state: 'open', per_page: PER_PAGE, page };
+/** @param {{ kit: string, label: string }} of @param {number} page @returns {unknown[]} */
+function openPage({ kit, label }, page) {
+  const query = { labels: label, state: 'open', per_page: PER_PAGE, page };
   /** @type {Call} */
   const call = { method: 'GET', template: 'repos/{kit}/issues', path: `repos/${kit}/issues`, query };
   const answer = api(call);
@@ -333,16 +335,22 @@ function openPage(kit, page) {
   return answer;
 }
 
-/** Every open lesson of the kit. @param {string} kit */
-function openLessons(kit) {
+/** Every open lesson of the kit with this label. @param {{ kit: string, label: string }} of */
+function labelledLessons(of) {
   const all = [];
   for (let page = 1; page <= MAX_PAGES; page += 1) {
-    const found = openPage(kit, page);
+    const found = openPage(of, page);
     all.push(...found.filter((item) => (field(item, 'pull_request') ?? null) === null));
     if (found.length < PER_PAGE) return all;
   }
   throw new Stop(`too many open lessons to compare; nothing was sent. ${TO_FILE}`, 2);
 }
+
+/**
+ * Every open lesson of the kit, one list per label: GitHub reads `labels=a,b` as both. An issue with both comes twice.
+ * @param {string} kit
+ */
+const openLessons = (kit) => LABELS.flatMap((label) => labelledLessons({ kit, label }));
 
 /** The signal names of a lesson of the kit, lower case. @param {unknown} issue */
 const signalsOf = (issue) => signalNames(String(field(issue, 'body') ?? '')).map((name) => name.toLowerCase());
@@ -385,7 +393,7 @@ function create(kit, text) {
   if (typeof number !== 'number') throw uncertain(call, 'no answer');
   if (!labelled(answer))
     throw new Stop(
-      `lesson #${String(number)} has no label, so the kit does not see it: tell the owner to add leerpunt`,
+      `lesson #${String(number)} has no label, so the kit does not see it: tell the owner to add lesson`,
       2,
     );
   return `lesson #${String(number)} ${addressOf(answer, call, kit)}`;

@@ -1,14 +1,14 @@
 // The work route of a PR (spec minimum-route, ADR 0126): the parsers of the `Route:` line, the lowest allowed route of a
 // set of changed paths and the `## Route` of a review package. Shared by `pnpm pr:merge`, `pnpm pr:preflight`,
-// `feiten.mjs route` and `reviewpakket.mjs`; so only built-in modules and the path table, and no import of
-// `pr-merge.mjs` or `reviewpakket.mjs`. It never gives lite on a failure (AC-9).
+// `facts.mjs route` and `review-package.mjs`; so only built-in modules and the path table, and no import of
+// `pr-merge.mjs` or `review-package.mjs`. It never gives lite on a failure (AC-9).
 import { execFileSync } from 'node:child_process';
 import { readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
-import { globMatch, dutchGates, pathLevel, WRITING, DECISION, FLOOR } from '../../rails/hooks/lib/padtabel.mjs';
+import { globMatch, dutchGates, pathLevel, WRITING, DECISION, FLOOR } from '../../rails/hooks/lib/path-table.mjs';
 import { CORE_FILES, floorFiles } from './floor.mjs';
 import { readPathTable } from './merge-door.mjs';
-import { fieldOf } from './veld.mjs';
+import { fieldOf } from './field.mjs';
 
 /** @typedef {'lite' | 'full' | 'ultra'} Route */
 /** @typedef {{ route: Route, reason: string }} ChosenRoute */
@@ -318,7 +318,7 @@ function argumentChange(root, file) {
 }
 
 /**
- * `feiten.mjs route <path>...` (minimum-route/AC-8 and AC-9). Never throws.
+ * `facts.mjs route <path>...` (minimum-route/AC-8 and AC-9). Never throws.
  * @param {readonly string[]} files @param {string} [root] @returns {{ code: number, stdout: string, stderr: string }}
  */
 export function routeCommand(files, root = '.') {

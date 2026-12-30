@@ -24,5 +24,5 @@ mise install
 mise exec -- pnpm install --frozen-lockfile
 mise exec -- pnpm exec lefthook install
 command -v bwrap >/dev/null 2>&1 ||
-  echo '! bubblewrap is missing: scripts/kit/kooi.mjs (destructive commands) and its tests need it (Ubuntu: sudo apt-get install bubblewrap)' >&2
+  echo '! bubblewrap is missing: scripts/kit/cage.mjs (destructive commands) and its tests need it (Ubuntu: sudo apt-get install bubblewrap)' >&2
 echo '✓ ready: start the app with pnpm dev'

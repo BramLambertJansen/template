@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { describe, expect, test } from 'vitest';
 import * as functionalUi from '../../rails/hooks/lib/functional-ui.mjs';
-import * as roleGate from '../../rails/hooks/lib/rolhek.mjs';
+import * as roleGate from '../../rails/hooks/lib/role-gate.mjs';
 import { docsViolations } from '../../scripts/kit/check-docs.mjs';
 import { expectAbsent } from '../support/absence';
 import {
@@ -22,7 +22,7 @@ import {
 // Spec template-repo (docs/template/specs/template-repo.md): which repository the template is, is in one place in
 // `.claude/gates.json` (`template.repository`). Here AC-1 (templateOf and loadConfig), AC-2 (check-docs), AC-6 (the
 // withdrawn functionalUiReason) and AC-10 (no literal template repo any more in rails/ and scripts/). The rest is in
-// test/hooks/template-repo-rolhek.test.ts (AC-3 to AC-5), test/scripts/template-repo-check-core.test.ts (AC-7),
+// test/hooks/template-repo-role-gate.test.ts (AC-3 to AC-5), test/scripts/template-repo-check-core.test.ts (AC-7),
 // test/rails/template-repo-check-migrations.test.ts (AC-8).
 const { loadConfig } = roleGate;
 
@@ -76,7 +76,7 @@ describe('template-repo/AC-1: loadConfig sets config.template', () => {
 
   test('template-repo/AC-1: the template (with onderhoud and template) has both', () => {
     const config = loadConfig(
-      gatesWith({ template: { repository: 'acme/vork' }, onderhoud: { repository: 'acme/vork' } }),
+      gatesWith({ template: { repository: 'acme/vork' }, maintenance: { repository: 'acme/vork' } }),
     );
 
     expect(prop(config, 'template')).toStrictEqual({ repository: 'acme/vork' });
@@ -146,7 +146,7 @@ describe('template-repo/AC-2: check-docs checks template in .claude/gates.json',
   });
 
   test('template-repo/AC-2: also with only onderhoud (the template without the key) is red (template is missing)', async () => {
-    expect(await templateMessages({ onderhoud: { repository: 'acme/vork' } })).toContainEqual(TEMPLATE_MISSING);
+    expect(await templateMessages({ maintenance: { repository: 'acme/vork' } })).toContainEqual(TEMPLATE_MISSING);
   });
 
   test.each([
@@ -164,20 +164,20 @@ describe('template-repo/AC-2: check-docs checks template in .claude/gates.json',
     expect(await templateMessages({ template })).toContainEqual(TEMPLATE_FORM);
   });
 
-  test('template-repo/AC-2: onderhoud.repository other than template.repository is red', async () => {
+  test('template-repo/AC-2: maintenance.repository other than template.repository is red', async () => {
     expect(
-      await templateMessages({ template: { repository: 'acme/two' }, onderhoud: { repository: 'acme/one' } }),
+      await templateMessages({ template: { repository: 'acme/two' }, maintenance: { repository: 'acme/one' } }),
     ).toStrictEqual([
       {
         key: 'docs:gates:template-onderhoud',
-        message: '.claude/gates.json: onderhoud.repository (acme/one) differs from template.repository (acme/two)',
+        message: '.claude/gates.json: maintenance.repository (acme/one) differs from template.repository (acme/two)',
       },
     ]);
   });
 
   test('template-repo/AC-2: onderhoud equal to template is green (the template)', async () => {
     expect(
-      await templateMessages({ template: { repository: 'acme/vork' }, onderhoud: { repository: 'acme/vork' } }),
+      await templateMessages({ template: { repository: 'acme/vork' }, maintenance: { repository: 'acme/vork' } }),
     ).toStrictEqual([]);
   });
 
@@ -195,7 +195,7 @@ describe('template-repo/AC-2: check-docs checks template in .claude/gates.json',
 
   test('template-repo/AC-2: in the real gates.json onderhoud, when present, equals template.repository', () => {
     const raw: unknown = JSON.parse(realGates());
-    const onderhoud = prop(prop(raw, 'onderhoud'), 'repository');
+    const onderhoud = prop(prop(raw, 'maintenance'), 'repository');
 
     expect(onderhoud === undefined || onderhoud === templateRepositoryOf(realGates())).toBe(true);
     expect(templateRepositoryOf(realGates())).toEqual(expect.any(String));

@@ -80,19 +80,19 @@ With a valid line the ask becomes `check:language: the PR body declares it with 
 |---|---|---|
 | `english-strings-v` | the doctor's lines fold to one "stack down" line | moves: `test/scripts/doctor.test.ts`, AC-17 and AC-18 |
 | `english-docs-environment`, `english-docs-setup`, `english-docs-operations-o`, `english-docs-guides-u`, `rulebook-english` | a heading that a script or skill names exists in the doc | moves: `test/docs/cited-sections.test.ts` (new), AC-19 |
-| `english-strings-y` | the skeleton of `pnpm new:resource` passes the spec checks | moves: `test/rails/new-resource-spec-vorm.test.ts`, AC-20 |
+| `english-strings-y` | the skeleton of `pnpm new:resource` passes the spec checks | moves: `test/rails/new-resource-spec-form.test.ts`, AC-20 |
 | `english-docs-setup` | `pnpm app:init` cuts the setup section from the real README | moves: `test/scripts/app-init-template.test.ts` (withdrawn), AC-21 |
 | `english-strings-j` | an error on a changelog fragment lists the kinds | moves: `test/scripts/template-release.test.ts`, AC-22 |
-| `english-strings-k` | the attack corpus does not shrink, get softer or gain an accepted gap unseen | moves: `test/rails/attack-corpus-size.test.ts`, AC-23; the verdict per row stays with `test/hooks/rolhek-aanvalscorpus.test.ts`, a dropped command with `test/hooks/dropped-rows.test.ts` |
-| `english-strings-h` | owners of paths | covered: `test/rails/codeowners-templateregime.test.ts` |
-| `english-strings-z` | issue form and PR template | covered: `test/rails/leerpunt-sjabloon.test.ts`, `test/scripts/lesson-lint.test.ts`, `test/rails/pr-text.test.ts` |
-| `english-docs-changelog` | release headings, no lost notes, one line under `[Unreleased]` | covered: `test/rails/changelog-behoud.test.ts`, `test/scripts/template-release.test.ts`, `test/scripts/template-changelog-unreleased.test.ts`; that the line is English: AC-1. The headings and example of the fragment README: dropped |
+| `english-strings-k` | the attack corpus does not shrink, get softer or gain an accepted gap unseen | moves: `test/rails/attack-corpus-size.test.ts`, AC-23; the verdict per row stays with `test/hooks/role-gate-attack-corpus.test.ts`, a dropped command with `test/hooks/dropped-rows.test.ts` |
+| `english-strings-h` | owners of paths | covered: `test/rails/codeowners-template-regime.test.ts` |
+| `english-strings-z` | issue form and PR template | covered: `test/rails/lesson-template.test.ts`, `test/scripts/lesson-lint.test.ts`, `test/rails/pr-text.test.ts` |
+| `english-docs-changelog` | release headings, no lost notes, one line under `[Unreleased]` | covered: `test/rails/changelog-retention.test.ts`, `test/scripts/template-release.test.ts`, `test/scripts/template-changelog-unreleased.test.ts`; that the line is English: AC-1. The headings and example of the fragment README: dropped |
 | `english-docs-roadmap` | structure and statuses | covered by `check:roadmap` and its tests until ADR 0134 removed the roadmap |
 | `english-docs-history` | the archive of the roadmap stays byte-equal | dropped: the archive itself went with ADR 0134 |
-| `english-docs-guides-u`, `english-docs-operations-p` | norms, recipes, runbooks, "Een tweede schil" in `docs/gouden-pad.md` | covered: `scripts/kit/normen.mjs`, `check-docs`, `test/docs/mail-outbox-runbook.test.ts`, `pnpm check:schillen` (`test/rails/check-schillen.test.ts`) |
+| `english-docs-guides-u`, `english-docs-operations-p` | norms, recipes, runbooks, "Een tweede schil" in `docs/golden-path.md` | covered: `scripts/kit/norms.mjs`, `check-docs`, `test/docs/mail-outbox-runbook.test.ts`, `pnpm check:shells` (`test/rails/check-shells.test.ts`) |
 | the other `english-strings-*`, `english-docs-*`, all `english-comments-*`, `english-part` | the translation itself | one-off proof, given; new Dutch: AC-1 |
 
-A row under "moves" also loses its one-off part. Dropped with `english-strings-y`: the order of the headings in `docs/specs/_template.md` and `_mini.md` (the set stays guarded by `test/rails/spec-koppen.test.ts`). The rest of `rulebook-english`: no Dutch in the rulebook is AC-1; the import of `docs/app.md` in `CLAUDE.md`, the heading of the working agreements and the start of the facts line in `AGENTS.md`, and the headings of the skill `deliver` are covered by `test/rails/app-agentregels-leespad.test.ts`, `test/rails/intake-docs.test.ts`, `test/scripts/code-map-repo.test.ts`, `test/rails/deliver-skill.test.ts`, `test/rails/opleveren-skill.test.ts` and `test/rails/minimum-route-docs.test.ts`.
+A row under "moves" also loses its one-off part. Dropped with `english-strings-y`: the order of the headings in `docs/specs/_template.md` and `_mini.md` (the set stays guarded by `test/rails/spec-headings.test.ts`). The rest of `rulebook-english`: no Dutch in the rulebook is AC-1; the import of `docs/app.md` in `CLAUDE.md`, the heading of the working agreements and the start of the facts line in `AGENTS.md`, and the headings of the skill `deliver` are covered by `test/rails/app-agent-rules-reading-path.test.ts`, `test/rails/intake-docs.test.ts`, `test/scripts/code-map-repo.test.ts`, `test/rails/deliver-skill.test.ts`, `test/rails/deliver-skill-text.test.ts` and `test/rails/minimum-route-docs.test.ts`.
 
 ## Acceptance criteria
 
@@ -123,15 +123,15 @@ The moved protection:
 - **english-part-tests-retired/AC-17** — Given the real `doctor.sh --quick` with the stack down, when `doctorKort` reads its output, then one line says so and names Postgres, Mailpit, the API and the web app. Test: `test/scripts/doctor.test.ts`
 - **english-part-tests-retired/AC-18** — Given the same output in the Dutch form of an older app (`niet bereikbaar`), then it folds the same way. Test: `test/scripts/doctor.test.ts`
 - **english-part-tests-retired/AC-19** — Given the table of cited sections in the test (citing file, doc, start of the heading), then every citing file holds that text and the file name of the doc, and the doc has a heading that starts with it; a renamed heading in a copy of a doc is named as missing. Test: `test/docs/cited-sections.test.ts`
-- **english-part-tests-retired/AC-20** — Given the spec skeleton that `pnpm new:resource` writes, then `ac-toets` and `spec-koppen` report nothing on it. Test: `test/rails/new-resource-spec-vorm.test.ts`
+- **english-part-tests-retired/AC-20** — Given the spec skeleton that `pnpm new:resource` writes, then `ac-toets` and `spec-koppen` report nothing on it. Test: `test/rails/new-resource-spec-form.test.ts`
 - **english-part-tests-retired/AC-21** — Withdrawn by ADR 0133 (`app:init` is gone; the starter has its own README). Was: Given the README of this repository, when `pnpm app:init` plans, then the new README has no setup section of the template. Test: `test/scripts/app-init-template.test.ts` (withdrawn)
 - **english-part-tests-retired/AC-22** — Given a changelog fragment without front matter, without a kind or with an unknown kind (one case each), then the error lists the five kinds. Test: `test/scripts/template-release.test.ts`
 - **english-part-tests-retired/AC-23** — Given the attack corpus, then its sizes are exactly those of today: 48 forms, 15 state setters, 50 pairs of a base row and a role that give `deny` and 2 that give `ask`, 13 pairs of an allowed row and a role, and no accepted gap (`AANVAARD`); so a dropped role, a softer outcome and a new accepted gap each make it red; and every state setter before an allowed row gives `deny`, not `ask`, for each of its roles. A deliberate change edits the number in the same PR. Test: `test/rails/attack-corpus-size.test.ts`
 
-AC-19 covers at least the headings that these files cite: of `docs/ENVIRONMENT.md` in `scripts/cloud-omgeving.sh`,
-`scripts/cloud-setup.sh` and `rails/hooks/lib/rolhek.mjs`; of `docs/operations/agent-doorloop.md` in `scripts/kit/meting.mjs` and
-`scripts/db-generate.sh`; of `docs/nieuwe-app.md` in `scripts/kit/nieuwe-app.mjs`, `scripts/doctor.sh` and
-`scripts/check-snapshot.sh`; of `docs/gouden-pad.md` in the skills `new-route` and `spec`.
+AC-19 covers at least the headings that these files cite: of `docs/ENVIRONMENT.md` in `scripts/cloud-environment.sh`,
+`scripts/cloud-setup.sh` and `rails/hooks/lib/role-gate.mjs`; of `docs/operations/agent-walkthrough.md` in `scripts/kit/metrics.mjs` and
+`scripts/db-generate.sh`; of `docs/new-app.md` in `scripts/kit/new-app.mjs`, `scripts/doctor.sh` and
+`scripts/check-snapshot.sh`; of `docs/golden-path.md` in the skills `new-route` and `spec`.
 
 ## Edge cases
 
@@ -156,7 +156,7 @@ AC-19 covers at least the headings that these files cite: of `docs/ENVIRONMENT.m
   (keeps only its check on the text of D9), `test/rails/build-skills.test.ts` and `test/support/build-skill-checks.ts` (paths),
   the comment in `test/scripts/template-changelog-unreleased.test.ts:42`. The names in `test/scripts/ci-cause.test.ts` are recorded log text and stay.
 - **Starter:** no change: like `check:budget` the gate is of the template only, and AC-12 is the safeguard for an app made from the template.
-- **Docs:** `scripts/cloud-setup.sh:33` (names `english-docs` in a comment), `docs/ENVIRONMENT.md` (names `english-docs-specs`), `docs/operations/agent-doorloop.md` (a paragraph after `check:floor`),
+- **Docs:** `scripts/cloud-setup.sh:33` (names `english-docs` in a comment), `docs/ENVIRONMENT.md` (names `english-docs-specs`), `docs/operations/agent-walkthrough.md` (a paragraph after `check:floor`),
   `docs/english-conversion.md` (removed paths in ticked lines, criterion D, the proof of parts B, C, F, U and phase 7), ticket 25,
   a fragment in `docs/template-changelog.d/`.
 - **Specs:** the withdrawals of ADR 0132, by the main session, in the form `Withdrawn by ADR 0132 (reason). Was: …`; an AC that keeps

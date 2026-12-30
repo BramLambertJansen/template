@@ -240,7 +240,7 @@ const e4 = (files: string): string =>
 const e5 = (why: string): string =>
   `GitHub cannot be read with gh (${why}). Check that gh is installed and signed in to github.com, and run this command bare, as the only command: otherwise it stays in the sandbox.`;
 const e6 = (sha: string): string =>
-  `there is no CI run on ${sha} for a PR from this repository. Push this commit and open a PR for this branch. GitHub starts no run while the PR conflicts with main: bring main in first ("Merge conflicts" in docs/gouden-pad.md).`;
+  `there is no CI run on ${sha} for a PR from this repository. Push this commit and open a PR for this branch. GitHub starts no run while the PR conflicts with main: bring main in first ("Merge conflicts" in docs/golden-path.md).`;
 const e7 = (sha: string): string =>
   `check:snapshot is not finished on ${sha}. Wait until it is done, then run this again.`;
 const e8 = (sha: string, why: string): string =>
@@ -249,7 +249,7 @@ const e8Log = (sha: string, why: string): string => e8(sha, `its log is incomple
 const e9 = (sha: string): string =>
   `check:snapshot is red on ${sha}, but its log holds no schema to take over. Read that log ("Red CI" in .claude/repo.md).`;
 const E10 =
-  'CI made the schema from other files than this branch has (migrations, db/ids.json, roles or generator), because it builds the branch together with main. Bring main in ("Merge conflicts" in docs/gouden-pad.md), push, wait for check:snapshot, then run this again.';
+  'CI made the schema from other files than this branch has (migrations, db/ids.json, roles or generator), because it builds the branch together with main. Bring main in ("Merge conflicts" in docs/golden-path.md), push, wait for check:snapshot, then run this again.';
 const E11 =
   "src/core/api/db/schema.ts would change, and that file is the kit's: a migration of this app changed a table of the kit. Undo that with a new migration. If this PR brings a kit release, or that file was changed here, put it back as the release has it.";
 const green = (sha: string): string =>

@@ -14,7 +14,7 @@ afterEach(removeApps);
 /** The generator builds only with an approved spec of the resource. */
 async function addResource(app: string, name: string): Promise<void> {
   writeInApp(app, `docs/specs/${name}.md`, `---\nstatus: approved\nnamespace: ${name}\n---\n\n# ${name}\n`);
-  const run = await runInApp(app, ['scripts/kit/new-resource.mjs', name, '--rollen', 'user,admin']);
+  const run = await runInApp(app, ['scripts/kit/new-resource.mjs', name, '--roles', 'user,admin']);
   expect(run.status, `${name}: ${run.output}`).toBe(0);
 }
 

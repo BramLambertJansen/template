@@ -31,7 +31,7 @@ const NAMED_SUBJECT: Readonly<Record<string, string>> = {
   'test/ui/bundle.test.ts': 'texts that may not be in the bundle, in both languages',
   'src/core/api/mail/layout.test.ts': 'the Dutch mail layout, rendered with the set named',
   'test/rails/new-resource-language.test.ts': 'what the generator writes for each named language',
-  'test/rails/new-resource-lijst.test.ts': 'what the generator writes into the copy of a Dutch app',
+  'test/rails/new-resource-list.test.ts': 'what the generator writes into the copy of a Dutch app',
 };
 
 /** The texts of at least two words in a set; a shared name of one word does not count. */

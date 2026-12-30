@@ -1,10 +1,10 @@
 // Shared helper for the `gh` stubs of the ruleset tests (spec nieuwe-app-script, build step 2, Test plan): one place
 // for
 //  1. running `scripts/github-ruleset.sh` with a `gh` stub that keeps the payload (moved from github-ruleset.test.ts),
-//  2. the payload that script really writes, as the expectation for `ruleset-controle.mjs`,
+//  2. the payload that script really writes, as the expectation for `ruleset-check.mjs`,
 //  3. a `gh` stub per endpoint (answer and exit code), as a command on PATH and as an injected function,
 //  4. the answers of a healthy repo (ruleset equal to the payload, settings equal to "Ruleset and repo settings" of
-//     docs/app-naslag.md).
+//     docs/app-reference.md).
 // Nothing goes to GitHub.
 import { spawnSync } from 'node:child_process';
 import { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -88,7 +88,7 @@ export function list(value: unknown): unknown[] {
 
 let parsed: Json | undefined;
 
-/** The payload of `scripts/github-ruleset.sh` (without `--zonder-codeql`), copied fresh; no second list in tests. */
+/** The payload of `scripts/github-ruleset.sh` (without `--without-codeql`), copied fresh; no second list in tests. */
 export function rulesetPayload(): Json {
   parsed ??= obj(runRulesetScript(['eigenaar/app']).payload);
   return structuredClone(parsed);
@@ -111,7 +111,7 @@ export interface Answers {
 
 export const RULESET_ID = 42;
 
-/** Ruleset equal to the payload of the script (completed, as AC-19) and settings equal to docs/app-naslag.md. */
+/** Ruleset equal to the payload of the script (completed, as AC-19) and settings equal to docs/app-reference.md. */
 export function goodAnswers(): Answers {
   return {
     list: [{ id: RULESET_ID, name: 'main', source_type: 'Repository', enforcement: 'active' }],
@@ -193,7 +193,7 @@ export function ghFunction(endpoints: Endpoints, log: string[][] = []): GhFuncti
 }
 
 // The stub on PATH. Logs every call as a JSON line with the arguments in $STUB_DIR/gh.log (same shape as the stub of
-// nieuwe-app-kit.ts, so `ghLog` and `writingGhCalls` of that kit work on it). `gh api <endpoint>` reads
+// new-app-kit.ts, so `ghLog` and `writingGhCalls` of that kit work on it). `gh api <endpoint>` reads
 // $STUB_DIR/endpoints.json (key: the endpoint, without leading slash or query); without `--jq` the output is the full
 // answer. `--jq`/`-q` knows only a dot path (`.parents`, `.sha`) and `| length` (`.parents | length`); nothing more.
 // A writing call (`-X PUT|POST|PATCH|DELETE` or `--input`) and `gh repo edit` give `{}` and exit code 0, unless the

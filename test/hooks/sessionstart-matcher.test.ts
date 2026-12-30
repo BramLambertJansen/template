@@ -16,7 +16,7 @@ test('the SessionStart matcher of the workflow covers every session source of Cl
   const settings: unknown = JSON.parse(readFileSync('.claude/settings.json', 'utf8'));
   const entries = child(child(settings, 'hooks'), 'SessionStart');
   const list: unknown[] = Array.isArray(entries) ? entries : [];
-  const workline = list.find((entry) => JSON.stringify(entry).includes('werkstraat.mjs\\" session-start'));
+  const workline = list.find((entry) => JSON.stringify(entry).includes('workflow.mjs\\" session-start'));
   const matcher = child(workline, 'matcher');
 
   expect(typeof matcher === 'string' ? matcher.split('|').sort() : null).toStrictEqual([...SOURCES].sort());

@@ -3,8 +3,8 @@
 import { lstatSync } from 'node:fs';
 import path from 'node:path';
 import { gitText } from './authority-context.mjs';
-import { dutchGates } from './padtabel.mjs';
-import { isNullDevice, SANDBOX_EMPTY } from './sandbox-plaatshouders.mjs';
+import { dutchGates } from './path-table.mjs';
+import { isNullDevice, SANDBOX_EMPTY } from './sandbox-placeholders.mjs';
 
 /** @param {string} path @param {readonly string[]} ignore */
 function fallsUnderIgnore(path, ignore) {

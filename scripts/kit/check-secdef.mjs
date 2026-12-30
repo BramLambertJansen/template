@@ -23,7 +23,7 @@
 // switching a view or owner in a do block or dynamic SQL, and a definer view with union, except or intersect fail (so
 // also a recursive definer view: make it security_invoker).
 // The actor filter (7) is a heuristic: it sees an `app.` function after `where`, not whether it is the real filter.
-// The pgTAP function catalogue (db/tests/functies.sql, in test:db) also checks owner and search_path in the database;
+// The pgTAP function catalogue (db/tests/functions.sql, in test:db) also checks owner and search_path in the database;
 // this check catches it earlier (gate:fast) and checks the names too. Doubt counts as an error: rewrite the SQL or ask
 // the owner.
 import { readdirSync, readFileSync } from 'node:fs';

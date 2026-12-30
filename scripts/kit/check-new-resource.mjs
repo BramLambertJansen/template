@@ -1,5 +1,5 @@
 // check:new-resource (ADR 0047 point 9, ADR 0073, ADR 0133): code from `pnpm new:resource` passes the fast checks of the
-// starter. One temporary copy that is the assembled starter (draaiProef in draai-proef.mjs): both phases of the generator
+// starter. One temporary copy that is the assembled starter (draaiProef in run-trial.mjs): both phases of the generator
 // with a fixed name and the gate changes as the main session makes them with Edit, then the fast checks once.
 // A next generator joins here, without its own job (ADR 0073 point 4). Takes minutes: own job in CI, not in gate:fast.
 // The database and browser checks are left out on purpose: check-policies fails until the tester writes the pgTAP tests.
@@ -8,8 +8,8 @@ import path from 'node:path';
 import { conceptOf, dutchFlags, escape } from '../../rails/hooks/lib/bilingual.mjs';
 import { PARTS, part, partFromArgs } from './gate-fast.mjs';
 import { applyIt, plan, write } from './new-resource.mjs';
-import { runTrial } from './draai-proef.mjs';
-import { start } from './proef-kopie.mjs';
+import { runTrial } from './run-trial.mjs';
+import { start } from './trial-copy-core.mjs';
 
 // With a hyphen, so the derivation of table, camel and PascalCase names goes through the checks too.
 const NAME = 'time-entries';
@@ -21,7 +21,7 @@ const STARTER_CHECKS = [
   'build',
   'test:unit',
   'check:secdef',
-  'check:catalogus',
+  'check:catalog',
   'check:migrations',
   'check:layers',
 ];
@@ -58,7 +58,7 @@ export async function generate(root) {
   await run(root, 'node', ['scripts/kit/new-resource.mjs', NAME]);
   const spec = path.join(root, 'docs/specs', `${NAME}.md`);
   writeFileSync(spec, approveSkeleton(readFileSync(spec, 'utf8')));
-  await run(root, 'node', ['scripts/kit/new-resource.mjs', NAME, '--rollen', ROLES.join(','), '--dry-run']);
+  await run(root, 'node', ['scripts/kit/new-resource.mjs', NAME, '--roles', ROLES.join(','), '--dry-run']);
   // Phase 2 with the plan itself, so the check can apply the printed gate changes.
   const p = await plan(root, NAME, { roles: ROLES });
   await write(root, p);
@@ -92,7 +92,7 @@ export function keepsCopy(args) {
 }
 
 if (import.meta.main) {
-  // `--deel` (ADR 0076): every shard makes its own copy with the generator, and runs its part of the checks.
+  // `--shard` (ADR 0076): every shard makes its own copy with the generator, and runs its part of the checks.
   const argv = dutchArgs(process.argv.slice(2));
   const choice = partFromArgs(argv, 'check-new-resource.mjs');
   if (choice !== null && choice.part === null) {

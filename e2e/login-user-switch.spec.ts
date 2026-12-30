@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import { accountPaths } from '../src/shared/account.ts';
 import { copy } from '../src/web/copy/ui.ts';
 import { clientIpHeaders, createAccount, PASSWORD } from './support/accounts.ts';
-import { signIn } from './support/eigen-account.ts';
+import { signIn } from './support/own-account.ts';
 import { profileMenu } from './support/language.ts';
 
 // The session cookie is shared between tabs (#1657): when a second tab signs out or signs in, the first tab lets go of

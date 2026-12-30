@@ -6,7 +6,7 @@ import { expect, test } from 'vitest';
 import { ruleId } from '../support/rule-ids.ts';
 
 // proza-checks (docs/template/specs/proza-checks.md), R-WEB-01: three lint rules for the route frame of the web zone.
-// Per fixture the set of rail messages is exactly one of `rails/route-guard`, `rails/router`, `rails/web-globaal` or
+// Per fixture the set of rail messages is exactly one of `rails/route-guard`, `rails/router`, `rails/web-global` or
 // empty (`rule: null`). Shape and helper follow test/rails/eslint-web.test.ts.
 // The test names get their prefix via test.each ('proza-checks/$name'); for the AC coverage of check-docs the ids are
 // spelled out here: proza-checks/AC-1, proza-checks/AC-2, proza-checks/AC-3, proza-checks/AC-4, proza-checks/AC-5,
@@ -28,7 +28,7 @@ interface Fixture {
   name: string;
   file: string;
   code: string;
-  rule: 'rails/route-guard' | 'rails/router' | 'rails/web-globaal' | null;
+  rule: 'rails/route-guard' | 'rails/router' | 'rails/web-global' | null;
 }
 
 const ROUTE = 'src/web/routes/_app/x.tsx';
@@ -303,7 +303,7 @@ const AC7: Fixture[] = DETECTION_PATHS.flatMap((file) =>
     name: `AC-7 ${file}: ${code.split('\n')[0] ?? ''}`,
     file,
     code: `${code}\n`,
-    rule: 'rails/web-globaal' as const,
+    rule: 'rails/web-global' as const,
   })),
 );
 
@@ -330,19 +330,19 @@ const AC8: Fixture[] = [
     name: `AC-8 import from ${source}`,
     file: 'src/web/features/a/x.tsx',
     code: `import { s } from '${source}';\nexport const v = s;\n`,
-    rule: 'rails/web-globaal',
+    rule: 'rails/web-global',
   })),
   {
     name: 'AC-8 export … from zustand',
     file: 'src/web/features/a/x.tsx',
     code: "export { create } from 'zustand';\n",
-    rule: 'rails/web-globaal',
+    rule: 'rails/web-global',
   },
   {
     name: 'AC-8 import() of zustand',
     file: 'src/web/features/a/x.tsx',
     code: "export const m = await import('zustand');\n",
-    rule: 'rails/web-globaal',
+    rule: 'rails/web-global',
   },
 ];
 
@@ -410,10 +410,10 @@ test.each([
     message: `Routes only as a file route in src/web/routes (no createRoute, createLazyRoute or createLazyFileRoute); createRouter sets defaultErrorComponent and a route does not switch errorComponent off (${ruleId('R-WEB-01')}).`,
   },
   {
-    name: 'AC-7 rails/web-globaal reports the literal text',
+    name: 'AC-7 rails/web-global reports the literal text',
     file: 'src/web/features/a/x.tsx',
     code: 'export const v = navigator.userAgent;\n',
-    rule: 'rails/web-globaal',
+    rule: 'rails/web-global',
     message: `No matchMedia, userAgent, isMobile or store library in the web zone: breakpoints in CSS, UI state in the URL, server data via queries.ts (${ruleId('R-WEB-01')}).`,
   },
 ])('proza-checks/$name', async ({ file, code, rule, message }) => {

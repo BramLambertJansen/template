@@ -2,7 +2,7 @@
 // API pinned in test/scripts/invariance-kit.ts (header): `testInventory`, `testInventoryCounts` of
 // scripts/kit/invariance-checks.mjs.
 import { describe, expect, test } from 'vitest';
-import { telTests } from '../../rails/hooks/lib/testteller.mjs';
+import { telTests } from '../../rails/hooks/lib/test-counter.mjs';
 import { fixture, loadChecks, loadGrowthChecks, text, type Pair } from './invariance-kit.ts';
 import { unsafeCast } from '../../src/core/shared/unsafe-cast.ts';
 

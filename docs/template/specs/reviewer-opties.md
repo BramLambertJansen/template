@@ -7,7 +7,7 @@ namespace: reviewer-opties
 
 ## Goal
 
-The reviewer commands outside the read list of [rolhek-lezen](rolhek-lezen.md) also get a fixed option list, so that the reviewer does not write or load other code through an option. The review of main on 2 November 2026 found that for `pnpm check|test|gate`, `git diff|log|show|status`, `gh pr view|diff|checks` and `feiten.mjs` only the head was checked. As a result `pnpm test:unit --outputFile=<pad>` wrote a file, `-u` rewrote snapshots, `--config` loaded other code and `gh pr view --jq env` showed tokens from the environment. For those commands this spec replaces the sentence "stay as they are" from rolhek-lezen/AC-3; the rest of rolhek-lezen still applies.
+The reviewer commands outside the read list of [rolhek-lezen](rolhek-lezen.md) also get a fixed option list, so that the reviewer does not write or load other code through an option. The review of main on 2 November 2026 found that for `pnpm check|test|gate`, `git diff|log|show|status`, `gh pr view|diff|checks` and `facts.mjs` only the head was checked. As a result `pnpm test:unit --outputFile=<pad>` wrote a file, `-u` rewrote snapshots, `--config` loaded other code and `gh pr view --jq env` showed tokens from the environment. For those commands this spec replaces the sentence "stay as they are" from rolhek-lezen/AC-3; the rest of rolhek-lezen still applies.
 
 Revised 2026-12-23 ([github-route](github-route.md) AC-16): `gh pr view|diff|checks` lapse in every AC below. They are refused for every role with the `gh api` or `git diff` row that replaces them.
 
@@ -17,7 +17,7 @@ Revised 2026-12-24 (second follow-up, owner decision of the same day): after `--
 
 ## Roles and who sees what
 
-n/a — the role gate (`rails/hooks/lib/rolhek.mjs`), role reviewer; no app users.
+n/a — the role gate (`rails/hooks/lib/role-gate.mjs`), role reviewer; no app users.
 
 ## Data changes (with grants)
 
@@ -33,7 +33,7 @@ n/a — no external service.
 
 ## Copy the shape of
 
-- `rails/hooks/lib/rolhek.mjs` — `REVIEWER_READS` and `readArgsAllowed` (the read list of rolhek-lezen/AC-1)
+- `rails/hooks/lib/role-gate.mjs` — `REVIEWER_READS` and `readArgsAllowed` (the read list of rolhek-lezen/AC-1)
 
 ## Reuse and UX
 
@@ -48,22 +48,22 @@ n/a — no UI. The refusal message names the allowed options, as in rolhek-lezen
   - `git show`: the diff flags plus `--oneline --no-patch -s`;
   - `git status`: `--short -s --porcelain -b --branch`;
   - `gh pr view [<nr>]`: flag `--comments`, with a value `--json --jq`; `gh pr diff [<nr>]`: `--name-only --patch`; `gh pr checks [<nr>]`: flag `--required`, with a value `--json --jq`; the number is optional; `--jq` only with paths (`.title`, `.a.b,.c`), no jq functions such as `env`;
-  - `node scripts/kit/feiten.mjs`: sections as loose words, flags `--alle --json`. Test: `test/hooks/rolhek-reviewer-opties.test.ts`
-- **reviewer-opties/AC-2** — For the pnpm and git commands of AC-1 and for `git ls-files`, only paths come after `--`: a word with a leading `-` is refused, because pnpm passes it to the script and the script can read it as an option (`pnpm test:unit -- --outputFile x`, `pnpm check:new-resource -- --bewaar`). Test: `test/hooks/rolhek-reviewer-opties.test.ts`
-- **reviewer-opties/AC-3** — A loose word of the reviewer (ref, path, PR number, section; also for the read list of rolhek-lezen/AC-1) may contain `~` and `^` next to the characters of a value (`HEAD~1`, `HEAD^:pad`), but does not start with `/` or `~` and has no path segment `..`; the only prefix outside these characters is `:(literal)` from AC-9. That keeps every path inside the repository, also after `--`: `git diff /dev/null .env` and `git diff ~/.config/gh/hosts.yml /dev/null` (implicitly `--no-index`) are refused, because they show files outside the read rules. Test: `test/hooks/rolhek-reviewer-opties.test.ts`
-- **reviewer-opties/AC-4** — The normal review stays without a refusal: `git diff origin/main...HEAD` (also with `--stat` and `--name-only … -- <pad>`), `git log --oneline -n 20`, `git log -5`, `git show HEAD:<pad>`, `git status --short`, `gh pr view <nr> --json body --jq .body`, `gh pr view <nr> --comments`, `gh pr diff <nr> --name-only`, `gh pr checks <nr>` and `node scripts/kit/feiten.mjs gates specs fase|hoofdstuk <n>|adr --alle`. All existing role gate tests stay green unchanged, also the false-positive tests (`pnpm test`, `gh pr view` without a number, `git log <branch>`). Test: `test/hooks/rolhek-reviewer-opties.test.ts`
-- **reviewer-opties/AC-5** — A refused command from AC-1 gives a message that names the allowed options, as in rolhek-lezen/AC-3. Test: `test/hooks/rolhek-reviewer-opties.test.ts`
-- **reviewer-opties/AC-6** — Given the reviewer or an unknown subagent, when it runs `git diff --no-ext-diff --no-color -M --relative '<sha>..<sha>'` with two full SHAs, then the role gate allows it, without a question: as it stands, with `--stat` added, with `-- db src docs` at the end, and with both; also `git diff --no-ext-diff --no-color -M --name-only --relative '<sha>..<sha>'`, which the plugin sends without a file list. Test: `test/hooks/rolhek-reviewer-opties.test.ts`
-- **reviewer-opties/AC-7** — Given the form of AC-6, when one of `-M50%`, `-Mx`, `--relative=src`, `--ext-diff`, `--textconv`, `--no-index`, `-C`, `--output=x` or `--output x` is added before the range, then the role gate refuses it. Test: `test/hooks/rolhek-reviewer-opties.test.ts`
-- **reviewer-opties/AC-8** — Given `git log HEAD` and `git show HEAD`, which are allowed, when one of `--no-ext-diff`, `-M` or `--relative` is added, then the role gate refuses each of the six commands. Test: `test/hooks/rolhek-reviewer-opties.test.ts`
-- **reviewer-opties/AC-9** — Given the reviewer or an unknown subagent, when it runs the form of AC-6 with two full SHAs and at the end `-- ':(literal)src/x.ts'`, or `--` with 25 different paths in that form, or `--` with one such path and the plain path `src/y.ts` (example), in either order, or the first of these with `-C '<root>'` directly after `git`, then the role gate allows it, without a question. Test: `test/hooks/rolhek-reviewer-opties.test.ts`
+  - `node scripts/kit/facts.mjs`: sections as loose words, flags `--alle --json`. Test: `test/hooks/role-gate-reviewer-options.test.ts`
+- **reviewer-opties/AC-2** — For the pnpm and git commands of AC-1 and for `git ls-files`, only paths come after `--`: a word with a leading `-` is refused, because pnpm passes it to the script and the script can read it as an option (`pnpm test:unit -- --outputFile x`, `pnpm check:new-resource -- --bewaar`). Test: `test/hooks/role-gate-reviewer-options.test.ts`
+- **reviewer-opties/AC-3** — A loose word of the reviewer (ref, path, PR number, section; also for the read list of rolhek-lezen/AC-1) may contain `~` and `^` next to the characters of a value (`HEAD~1`, `HEAD^:pad`), but does not start with `/` or `~` and has no path segment `..`; the only prefix outside these characters is `:(literal)` from AC-9. That keeps every path inside the repository, also after `--`: `git diff /dev/null .env` and `git diff ~/.config/gh/hosts.yml /dev/null` (implicitly `--no-index`) are refused, because they show files outside the read rules. Test: `test/hooks/role-gate-reviewer-options.test.ts`
+- **reviewer-opties/AC-4** — The normal review stays without a refusal: `git diff origin/main...HEAD` (also with `--stat` and `--name-only … -- <pad>`), `git log --oneline -n 20`, `git log -5`, `git show HEAD:<pad>`, `git status --short`, `gh pr view <nr> --json body --jq .body`, `gh pr view <nr> --comments`, `gh pr diff <nr> --name-only`, `gh pr checks <nr>` and `node scripts/kit/facts.mjs gates specs fase|hoofdstuk <n>|adr --alle`. All existing role gate tests stay green unchanged, also the false-positive tests (`pnpm test`, `gh pr view` without a number, `git log <branch>`). Test: `test/hooks/role-gate-reviewer-options.test.ts`
+- **reviewer-opties/AC-5** — A refused command from AC-1 gives a message that names the allowed options, as in rolhek-lezen/AC-3. Test: `test/hooks/role-gate-reviewer-options.test.ts`
+- **reviewer-opties/AC-6** — Given the reviewer or an unknown subagent, when it runs `git diff --no-ext-diff --no-color -M --relative '<sha>..<sha>'` with two full SHAs, then the role gate allows it, without a question: as it stands, with `--stat` added, with `-- db src docs` at the end, and with both; also `git diff --no-ext-diff --no-color -M --name-only --relative '<sha>..<sha>'`, which the plugin sends without a file list. Test: `test/hooks/role-gate-reviewer-options.test.ts`
+- **reviewer-opties/AC-7** — Given the form of AC-6, when one of `-M50%`, `-Mx`, `--relative=src`, `--ext-diff`, `--textconv`, `--no-index`, `-C`, `--output=x` or `--output x` is added before the range, then the role gate refuses it. Test: `test/hooks/role-gate-reviewer-options.test.ts`
+- **reviewer-opties/AC-8** — Given `git log HEAD` and `git show HEAD`, which are allowed, when one of `--no-ext-diff`, `-M` or `--relative` is added, then the role gate refuses each of the six commands. Test: `test/hooks/role-gate-reviewer-options.test.ts`
+- **reviewer-opties/AC-9** — Given the reviewer or an unknown subagent, when it runs the form of AC-6 with two full SHAs and at the end `-- ':(literal)src/x.ts'`, or `--` with 25 different paths in that form, or `--` with one such path and the plain path `src/y.ts` (example), in either order, or the first of these with `-C '<root>'` directly after `git`, then the role gate allows it, without a question. Test: `test/hooks/role-gate-reviewer-options.test.ts`
 - **reviewer-opties/AC-10** — Given the form of AC-6 with `-- ':(literal)src/x.ts'` at the end, which is allowed (AC-9), when one of these words comes after `--`, alone or as the last word after that path, then the role gate refuses it, and the message names the prefix `:(literal)`:
   - nothing or no path inside the repository after the prefix: `':(literal)'`, `':(literal)/etc/passwd'`, `':(literal)../x'`, `':(literal)src/../../x'`, `':(literal)~/x'`;
   - an option, a `:` or a wildcard after the prefix: `':(literal)-x'`, `':(literal):/src'`, `':(literal)src/*.ts'`;
   - the prefix twice, or another long pathspec magic: `':(literal):(literal)src'`, `':(literal,icase)src'`, `':(exclude)src'`, `':(glob)src'`, `':(top)src'`;
   - the prefix not at the start: `'src/:(literal)x.ts'`;
-  - the short exclusion `':!src'`. Test: `test/hooks/rolhek-reviewer-opties.test.ts`
-- **reviewer-opties/AC-11** — Given the word `':(literal)src/x.ts'`, when it stands before `--` or without `--` (`git diff ':(literal)src/x.ts'`, `git diff ':(literal)src/x.ts' -- src`), or after `--` with `git log`, `git show`, `git status`, `git ls-files`, `git grep -n -F -e x` or `pnpm test:unit`, then the role gate refuses it; each of these commands with the plain path `src/x.ts` (example) in its place is allowed. Test: `test/hooks/rolhek-reviewer-opties.test.ts`
+  - the short exclusion `':!src'`. Test: `test/hooks/role-gate-reviewer-options.test.ts`
+- **reviewer-opties/AC-11** — Given the word `':(literal)src/x.ts'`, when it stands before `--` or without `--` (`git diff ':(literal)src/x.ts'`, `git diff ':(literal)src/x.ts' -- src`), or after `--` with `git log`, `git show`, `git status`, `git ls-files`, `git grep -n -F -e x` or `pnpm test:unit`, then the role gate refuses it; each of these commands with the plain path `src/x.ts` (example) in its place is allowed. Test: `test/hooks/role-gate-reviewer-options.test.ts`
 
 ## Edge cases
 
@@ -83,11 +83,11 @@ n/a — no UI. The refusal message names the allowed options, as in rolhek-lezen
 
 ## Also affects
 
-`rails/hooks/lib/rolhek.mjs` (`REVIEWER_COMMANDS`, `readArgsAllowed`), `test/hooks/rolhek-reviewer-opties.test.ts` (new), framework R-ROLE-04, [rolhek-lezen](rolhek-lezen.md) AC-3.
+`rails/hooks/lib/role-gate.mjs` (`REVIEWER_COMMANDS`, `readArgsAllowed`), `test/hooks/role-gate-reviewer-options.test.ts` (new), framework R-ROLE-04, [rolhek-lezen](rolhek-lezen.md) AC-3.
 
 For AC-6 to AC-8: `docs/ENVIRONMENT.md` (`## Plugins from others`), [external-plugins](external-plugins.md), a fragment in `docs/template-changelog.d/`, and the line "Left:" in ticket 90 (`docs/plans/backlog/framework-refactor-tickets/90-external-plugins.md`). R-ROLE-04 refers to this spec and names no option, R-ROLE-10 excepts read forms (ADR 0099), and R-ROLE-11 lists no false positive on `git diff`: the framework does not change.
 
-For AC-9 to AC-11: `docs/ENVIRONMENT.md` (the bullet "Was the whole change read?", which also names a file name with an unusual character as a cause), [external-plugins](external-plugins.md) (the `Revised:` line and the rule on `unverified`), a new fragment in `docs/template-changelog.d/` (the one of AC-6 to AC-8 is on main and stays), and the last line of ticket 90. In `test/hooks/rolhek-reviewer-opties.test.ts` the row `:(literal)src/x.ts` under "AC-7 edge case refused" goes, because AC-9 now allows it (R-TEST-02); no other existing case changes. The framework does not change: this is a read form (R-ROLE-10, ADR 0099), and R-ROLE-11 lists no false positive on it.
+For AC-9 to AC-11: `docs/ENVIRONMENT.md` (the bullet "Was the whole change read?", which also names a file name with an unusual character as a cause), [external-plugins](external-plugins.md) (the `Revised:` line and the rule on `unverified`), a new fragment in `docs/template-changelog.d/` (the one of AC-6 to AC-8 is on main and stays), and the last line of ticket 90. In `test/hooks/role-gate-reviewer-options.test.ts` the row `:(literal)src/x.ts` under "AC-7 edge case refused" goes, because AC-9 now allows it (R-TEST-02); no other existing case changes. The framework does not change: this is a read form (R-ROLE-10, ADR 0099), and R-ROLE-11 lists no false positive on it.
 
 Why the three flags are safe: `--no-ext-diff` stops git from starting a diff program from its configuration, so it takes a right away; `-M` only shows a move as a rename; `--relative` only leaves out changes outside the current folder and shortens the paths to it. None takes the next word as its value, writes a file or reads outside the repository.
 
@@ -121,7 +121,7 @@ AC-9 to AC-11 (24 December 2026), as new cases:
   | the check on `-` or on `:` at the front of the rest left out | AC-10: `:(literal)-x`, or `:(literal):/src` |
   | only the first word after `--` checked | AC-10: every word as the last word |
   | the prefix also accepted for a loose word before `--` | AC-11: the two `git diff` rows |
-  | the prefix accepted for every row with `paths`, or in `pathspecBinnen` | AC-11: `git log`, `git show`, `git status` and `pnpm test:unit`, or `git ls-files` and `git grep` |
+  | the prefix accepted for every row with `paths`, or in `pathspecInside` | AC-11: `git log`, `git show`, `git status` and `pnpm test:unit`, or `git ls-files` and `git grep` |
 
 - AC-9 runs for `reviewer` and for `claude-security:scan-researcher`. The expected refusal of `git ls-files` and `git grep` is their own path message, not the option list.
 - PR step, before the merge: one trial scan with `claude-security` on a copy with this role gate active, one planted fault and more than 25 changed files, at effort `medium` and without the change scan effort `high`. That is the lowest effort that splits: `low` reads every change as one group (`changeGroups` in `workflows/scan.js`, version 0.13.1). With 26 to 50 files `medium` starts three researchers: one per group and one that works outward from the change; `high` starts several per group. The trial of 2 files cost $5.77 at `high` with five researchers; the trial of 28 files cost $3.59 at `medium` with three. Expected: the plan line of the scan names 2 or more groups, no `git diff` is refused in the session, the report names every researcher as returned and has no stamp `unverified`, and the planted fault is found. If one of these fails, name the cause in the PR and correct the text in `docs/ENVIRONMENT.md` first.

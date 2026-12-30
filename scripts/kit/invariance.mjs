@@ -2,8 +2,9 @@
 // ADR 0116, criteria A2, A4, A5, B1, B2, P2). Checks every commit of a range against its `Invariance:` trailer, so a
 // mechanical conversion commit is proven to change nothing but what its kind allows:
 //   strings → A4 with the text of literals free and their references kept (spec english-conversion-strings, part A);
-//   comments → A4 (code, and `.sql`, `#`, `.css` and `.html` files: spec english-conversion-comments, part A); test-names → A4 with test names as comments; rename → A5, the names read from the diff (spec english-conversion-identifiers), listed with `--names`; docs → B1 and B2; paths → only pure
-//   renames (100 % similarity) of a `file` entry of .kit/rename-map.json; none → no content check.
+//   comments → A4 (code, and `.sql`, `#`, `.css` and `.html` files: spec english-conversion-comments, part A); test-names → A4 with test names as comments; rename → A5, the names read from the diff (spec english-conversion-identifiers), listed with `--names`; docs → B1 and B2;
+//   paths → moves of a `file` entry of .kit/rename-map.json at the merge-base with origin/main, and the replacements the
+//   entries permit (invariance-paths.mjs; spec english-conversion-names, rule 6); none → no content check.
 // A2 runs on every run (below) that touches a test file, whatever the trailer; only a loss is red, growth is a note that
 // never changes the exit code (AC-33, AC-34). A file type without a check under a kind with
 // a content check is red (fail closed). Consecutive first-parent commits of one kind are judged as one change, a run,
@@ -11,6 +12,7 @@
 // stays per commit (spec english-conversion-strings, Check rule 4). A merge commit is green only when it equals the
 // clean merge of its two parents (AC-31, Check rule 5). Exit 0 green, 1 differences, 2 usage error.
 // A range CLI, not a ratchet module.
+import { Buffer } from 'node:buffer';
 import { spawnSync } from 'node:child_process';
 import {
   bucketCompare,
@@ -20,17 +22,18 @@ import {
   testInventoryGrowth,
   tokenCompare,
 } from './invariance-checks.mjs';
+import { pathsContext, pathsDifferences } from './invariance-paths.mjs';
 import { proveAcross } from './invariance-program.mjs';
 import { analyzeRename, judgeRename, nameList, runOf } from './invariance-rename.mjs';
 import { scriptNames, stringsCompare } from './invariance-strings.mjs';
-import { readRenameMap } from './rename-map.mjs';
+import { parseRenameMap, readRenameMap, RENAME_MAP } from './rename-map.mjs';
 
 export const KINDS = Object.freeze(['comments', 'rename', 'docs', 'test-names', 'strings', 'paths', 'none']);
 const CODE = /\.(?:ts|tsx|mts|cts|js|jsx|mjs|cjs)$/;
 const TEST = /\.(?:test|spec)\.(?:ts|tsx|mts|cts|js|jsx|mjs|cjs)$/;
 
 /** @typedef {import('./rename-map.mjs').Entry} Entry */
-/** @typedef {{ status: string, from: string, to: string }} Change */
+/** @typedef {{ status: string, from: string, to: string, modes?: [string, string] }} Change `modes`: the file modes, of a `paths` run */
 /** @typedef {import('./invariance-rename.mjs').Analysis} Analysis */
 /** @typedef {{ lines: string[], notes: string[], usage: boolean, renamed: Analysis[], outside: string[], unknown: string[] }} Report `outside`: renamed files the typecheck does not read; `unknown`: pairs of changed keys that no type knows */
 /** @typedef {{ sha: string, kind: string | null, merge: boolean }} Commit */
@@ -141,9 +144,94 @@ function contentCheck(kind, change, { before, after, entries, scripts }) {
 /** @param {Change} change @param {readonly Entry[]} entries */
 function pureMappedRename(change, entries) {
   return (
-    change.status === 'R100' &&
+    change.status.startsWith('R') &&
     entries.some((entry) => entry.kind === 'file' && entry.old === change.from && entry.new === change.to)
   );
+}
+
+/**
+ * The changes of a `paths` run: the map says what moved, not the similarity that git sees. Null when git cannot read it.
+ * @param {string} from @param {string} to @param {readonly Entry[]} entries
+ * @returns {Change[] | null}
+ */
+function mappedChanges(from, to, entries) {
+  const diff = git(['diff', '--raw', '--no-abbrev', '--no-renames', '-z', from, to]);
+  if (!diff.ok) return null;
+  const fields = diff.out.split('\u0000');
+  const list = [];
+  for (let i = 0; i < fields.length - 1; i += 2) {
+    const [fromMode = '', toMode = '', oldId = '', newId = '', status = ''] = (fields[i] ?? '').slice(1).split(' ');
+    list.push({ status, file: fields[i + 1] ?? '', fromMode, toMode, oldId, newId });
+  }
+  const added = new Map(list.filter((item) => item.status === 'A').map((item) => [item.file, item]));
+  const next = new Map(entries.filter((entry) => entry.kind === 'file').map((entry) => [entry.old, entry.new]));
+  /** @type {Change[]} */
+  const moves = [];
+  for (const item of list.filter((entry) => entry.status === 'D')) {
+    const pair = added.get(next.get(item.file) ?? '');
+    if (pair === undefined) continue;
+    added.delete(pair.file);
+    const status = item.oldId === pair.newId ? 'R100' : 'R';
+    moves.push({ status, from: item.file, to: pair.file, modes: [item.fromMode, pair.toMode] });
+  }
+  const paired = new Set(moves.flatMap((move) => [move.from, move.to]));
+  const rest = list.filter((item) => !paired.has(item.file));
+  return [
+    ...moves,
+    ...rest.map(({ status, file, fromMode, toMode }) => {
+      /** @type {[string, string]} */
+      const modes = [fromMode, toMode];
+      return { status, from: file, to: file, modes };
+    }),
+  ];
+}
+
+/** Every file of a commit. @param {string} ref */
+function treeFiles(ref) {
+  const tree = git(['ls-tree', '-r', '-z', '--name-only', ref]);
+  if (!tree.ok) throw new Error(`cannot read the files of ${ref}`);
+  return new Set(tree.out.split('\u0000').filter(Boolean));
+}
+
+/** Whether git holds other bytes than the text read from it: a binary file. @param {string} ref @param {string} text */
+const binary = (ref, text) => Number(git(['cat-file', '-s', ref]).out) !== Buffer.byteLength(text);
+
+/**
+ * The lines of one file of a `paths` run.
+ * @param {Run} run @param {Change} change @param {ReturnType<typeof pathsContext>} context
+ * @returns {Promise<string[]>}
+ */
+async function pathsLines(run, change, context) {
+  const at = `${run.short} ${change.to} paths:`;
+  if (!pureMappedRename(change, run.entries) && !['M', 'T'].includes(change.status))
+    return [`${at} not a pure mapped rename`];
+  const [fromMode, toMode] = change.modes ?? ['', ''];
+  const lines = fromMode === toMode ? [] : [`${at} the file mode changed`];
+  const texts = textsOf(run, change);
+  // A file that moves unchanged can still name another file from its new place.
+  if (
+    change.status !== 'R100' &&
+    (binary(`${run.from}:${change.from}`, texts.before) || binary(`${run.to}:${change.to}`, texts.after))
+  )
+    return [...lines, `${at} a binary file changed`];
+  const found = await pathsDifferences({ ...context, from: change.from, to: change.to }, texts);
+  return [...lines, ...found.map((difference) => `${at} ${difference}`)];
+}
+
+/** @param {Run} run @param {readonly Change[]} changed @param {Report} report gets the lines and the notes */
+async function pathsReport(run, changed, report) {
+  const context = pathsContext(run.entries, treeFiles(run.from), treeFiles(run.to));
+  for (const change of changed)
+    report.lines.push(...fileLines(run, change, report.notes), ...(await pathsLines(run, change, context)));
+}
+
+/** The entries of the map at the merge-base of the tip with origin/main, or null without one. @param {string} tip */
+function mergeBaseEntries(tip) {
+  const base = git(['merge-base', 'refs/remotes/origin/main', tip]);
+  if (!base.ok) return null;
+  const text = git(['show', `${base.out.trim()}:${RENAME_MAP}`]);
+  const map = text.ok ? parseRenameMap(text.out) : { error: 'missing' };
+  return 'error' in map ? null : map.entries;
 }
 
 /** The old and the new text of a changed file of a run. @param {Run} run @param {Change} change */
@@ -174,11 +262,7 @@ function fileLines(run, change, notes) {
   // A test file renamed to a name the test runner no longer finds loses all its tests, whatever its content.
   else if (change.status.startsWith('R') && TEST.test(change.from))
     lines.push(`${short} ${change.to} A2: renamed out of test discovery (${change.from})`);
-  if (kind === null || kind === 'none') return lines;
-  if (kind === 'paths') {
-    if (!pureMappedRename(change, entries)) lines.push(`${short} ${change.to} paths: not a pure mapped rename`);
-    return lines;
-  }
+  if (kind === null || kind === 'none' || kind === 'paths') return lines;
   if (kind === 'rename' && CODE.test(change.to)) return lines;
   const checks = contentCheck(kind, change, { before, after, entries, scripts });
   if (checks === null) return [...lines, `${short} ${change.to} ${kind}: no check for this file type`];
@@ -202,13 +286,22 @@ function parentCount(sha) {
 async function runReport(shas, { kind, entries, scripts }, report) {
   const first = shas[0] ?? '';
   const to = shas.at(-1) ?? first;
-  const changed = changes(`${first}^`, to);
+  const run = { from: `${first}^`, to, short: to.slice(0, 7), kind, entries, scripts };
+  const changed = kind === 'paths' ? mappedChanges(run.from, to, entries) : changes(run.from, to);
   if (changed === null) {
     report.lines.push(`check:invariance: cannot read the parent of ${first.slice(0, 7)}`);
     report.usage = true;
     return;
   }
-  const run = { from: `${first}^`, to, short: to.slice(0, 7), kind, entries, scripts };
+  await (kind === 'paths' ? pathsReport : contentReport)(run, changed, report);
+}
+
+/**
+ * The lines of a run of every kind but `paths`.
+ * @param {Run} run @param {readonly Change[]} changed @param {Report} report
+ */
+async function contentReport(run, changed, report) {
+  const { from, to, kind } = run;
   const moved = new Set(kind === 'rename' ? movedCode(changed) : []);
   const renamed = changed
     .filter((change) => kind === 'rename' && CODE.test(change.to) && !moved.has(change))
@@ -219,7 +312,7 @@ async function runReport(shas, { kind, entries, scripts }, report) {
   // A comment may follow a name that any file of the run renames.
   const names = runOf(renamed);
   const root = git(['rev-parse', '--show-toplevel']).out.trim();
-  const across = renamed.length === 0 ? null : proveAcross({ root, from: run.from, to }, renamed);
+  const across = renamed.length === 0 ? null : proveAcross({ root, from, to }, renamed);
   for (const change of changed) {
     report.lines.push(...fileLines(run, change, report.notes));
     const analysis = renamed.find((item) => item.file === change.to);
@@ -371,7 +464,13 @@ export async function checkRange(range, { requireTrailer, oneKind, entries, scri
     if (run === null) return;
     const { kind, shas } = run;
     run = null;
-    await runReport(shas, { kind, entries, scripts }, report);
+    const mapped = kind === 'paths' ? mergeBaseEntries(shas.at(-1) ?? '') : entries;
+    if (mapped === null)
+      addTo(report, {
+        lines: [`check:invariance: kind paths needs ${RENAME_MAP} at the merge-base with origin/main`],
+        usage: true,
+      });
+    else await runReport(shas, { kind, entries: mapped, scripts }, report);
   };
   const commits = list.out.split('\n').filter(Boolean);
   const tip = commits.at(-1);

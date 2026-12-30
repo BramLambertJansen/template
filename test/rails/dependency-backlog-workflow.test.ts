@@ -1,0 +1,42 @@
+import { readFileSync } from 'node:fs';
+import { describe, expect, test } from 'vitest';
+import { expectAbsent } from '../support/absence.ts';
+
+// Spec dependency-achterstand AC-8: the weekly check only reads, does not run on PR or push, and the token is only in
+// the step that runs the script.
+const WORKFLOW = readFileSync('.github/workflows/dependency-backlog.yml', 'utf8');
+const SCRIPT = readFileSync('scripts/kit/dependency-backlog.mjs', 'utf8');
+
+/** The steps of the only job, each as a text block. */
+const steps = (text: string) => text.split(/\n(?= {6}- )/).slice(1);
+
+describe('dependency-achterstand/AC-8 workflow', () => {
+  test('dependency-achterstand/AC-8: only schedule (Tuesday 06:23 UTC) and workflow_dispatch', () => {
+    const on = /\non:\n((?: {2}.*\n| {4}.*\n)*)/.exec(WORKFLOW)?.[1] ?? '';
+    expect(on).toBe('  schedule:\n    - cron: "23 6 * * 2"\n  workflow_dispatch:\n');
+    expectAbsent(WORKFLOW, /^ {2}(pull_request|pull_request_target|push):/m, {
+      recognizes: ['  pull_request:', '  push:', '  pull_request_target:'],
+    });
+  });
+
+  test('dependency-achterstand/AC-8: permissions read-all, no rights per job', () => {
+    expect(WORKFLOW).toMatch(/^permissions: read-all$/m);
+    expectAbsent(WORKFLOW, /^ +permissions:/m, { recognizes: ['    permissions:'], allows: ['permissions: read-all'] });
+  });
+
+  test('dependency-achterstand/AC-8: checkout without credentials; token only in the script step', () => {
+    const checkout = steps(WORKFLOW).find((s) => s.includes('actions/checkout@')) ?? '';
+    expect(checkout).toContain('persist-credentials: false');
+    const withToken = steps(WORKFLOW).filter((s) => /token|secrets\./i.test(s));
+    expect(withToken).toHaveLength(1);
+    expect(withToken[0]).toContain('run: node scripts/kit/dependency-backlog.mjs');
+    expectAbsent(WORKFLOW, /^( {4})?env:/m, { recognizes: ['env:', '    env:'], allows: ['        env:'] });
+  });
+
+  test('dependency-achterstand/AC-8: the script requests only GET', () => {
+    expect([...SCRIPT.matchAll(/method: '([A-Z]+)'/g)].map((m) => m[1])).toStrictEqual(['GET']);
+    expectAbsent(SCRIPT, /method: '(POST|PATCH|PUT|DELETE)'/, {
+      recognizes: ["method: 'POST'", "method: 'DELETE'"],
+    });
+  });
+});

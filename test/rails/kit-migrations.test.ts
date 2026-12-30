@@ -15,7 +15,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterAll, afterEach, describe, expect, test } from 'vitest';
 import { migrationVerdict } from '../../scripts/kit/check-migrations.mjs';
-import { orderRenames } from '../../scripts/kit/migratie-volgorde.mjs';
+import { orderRenames } from '../../scripts/kit/migration-order.mjs';
 import { errorLine } from './migration-safety-kit';
 import { ROOT } from './template-repo-kit';
 
@@ -42,7 +42,7 @@ const MAIN_FIX = 'renaming is no longer possible on main, fix it with a new migr
 
 const STARTER_CLAUDE = { '.claude/settings.json': '{}\n' };
 const REPOSITORY = { repository: 'main/real' };
-const TEMPLATE_GATES = JSON.stringify({ onderhoud: REPOSITORY, template: REPOSITORY });
+const TEMPLATE_GATES = JSON.stringify({ maintenance: REPOSITORY, template: REPOSITORY });
 const INIT_GATES = JSON.stringify({ template: REPOSITORY });
 
 const at = (name: string) => `db/migrations/${name}`;
@@ -305,7 +305,7 @@ describe('kit-migrations/AC-10: gates.json does not count as absent in the workt
   const claude = (dir: string) => path.join(dir, '.claude');
   const forms: { form: string; change: (dir: string) => void }[] = [
     {
-      form: 'it has onderhoud.repository',
+      form: 'it has maintenance.repository',
       change: (dir) => {
         write(dir, { [gates]: TEMPLATE_GATES });
       },

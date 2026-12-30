@@ -7,7 +7,7 @@ description: Classify and build an integration with an external service followin
 
 Read [`.claude/repo.md`](../../repo.md), the repo file, first, together with your other first reads: it says what holds in this repository.
 
-Every integration follows one pattern: you classify, and the classification fixes the building blocks. You choose no shape of your own. It is always ultra. The parts and where they are described: "Integration with an external service" in `docs/gouden-pad.md`.
+Every integration follows one pattern: you classify, and the classification fixes the building blocks. You choose no shape of your own. It is always ultra. The parts and where they are described: "Integration with an external service" in `docs/golden-path.md`.
 
 ## 1. Before you build
 
@@ -23,7 +23,7 @@ This goes in the spec, section "Integration". A fact of the partner (authorizati
 | Direction | `direction` | `read`: partner step in the route; `GET`, `HEAD`, or `POST` that only reads, with `onlyReads: true` |
 | Cadence | `cadence` | `on-demand`: partner step in the route |
 | Sensitivity | `sensitivity` | `normal`; `money`: `Cents` at the boundary. Personal data as soon as the app sends to the partner or stores anything that can be traced to a person |
-| Cost and quotas | `cost` | every value: `rateLimit: 'duur'` (per user) and limits in `src/shared/limits.ts` |
+| Cost and quotas | `cost` | every value: `rateLimit: 'expensive'` (per user) and limits in `src/shared/limits.ts` |
 | Source of truth | `source` | `partner`, `app`; `shared`: conflict rule and winner in the spec |
 
 ## 3. Stop and report
@@ -58,7 +58,7 @@ Section "Integration" of `docs/specs/_template.md`: per call the method, path te
 - **Key** with `secret(ctx, { livePattern })` (the pattern from the app ADR), in one schema function per partner in the env file of the app; the manual run uses the same function. The owner approves the env file.
 - **Client** with `integrations.client` and `env().appEnv` (from `src/core/api/env.ts`) in the composition root, passed to `create<Name>Adapter`. The route gets the port through `ctx.services` and calls it in `call` with `{ reading, requestId }`.
 - **Five parts** in `src/api/integrations/<name>/`, with the name from the registry: `port.ts`, `adapter.ts`, `schemas.ts`, `contract.test.ts` (with `describeContract`) and `fixtures`. Only `adapter.ts` calls the client, and it catches no `UPSTREAM_*`. In `fixtures` every secret, personal detail and account id of a recorded answer is replaced by a made-up one.
-- **Route** with `definePartnerRoute` and `rateLimit: 'duur'`. The id of a row of the app in the input: `load` checks before the call that the row exists and that this user may use it (the owner, or what the spec says); the partner knows no RLS. The number of calls per request is fixed, or has a maximum in `src/shared/limits.ts`.
+- **Route** with `definePartnerRoute` and `rateLimit: 'expensive'`. The id of a row of the app in the input: `load` checks before the call that the row exists and that this user may use it (the owner, or what the spec says); the partner knows no RLS. The number of calls per request is fixed, or has a maximum in `src/shared/limits.ts`.
 
 If the network or secrets lint rule fails: stop, do not work around it.
 

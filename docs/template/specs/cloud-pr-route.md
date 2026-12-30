@@ -41,22 +41,22 @@ report of the owner's session, 20 November 2026.
 | F9 | `gh api repos/{owner}/{repo}/pulls -f title=… -f head=… -f base=… -f body=… -F draft=true --jq '…'`, as one separate line, gives `HTTP 401: Bad credentials`. |
 | F10 | `mcp__github__create_pull_request` opens draft PR #864, after one prompt to the owner. |
 | F11 | In a second session on the same branch, with toolchain (Node v26.11.1, `node_modules` present): `pnpm pr:verify 864` starts, names eleven checks with their result and ends with `CI is rood; herstel de oorzaak en controleer de nieuwe commit`, exit 1. |
-| F12 | CI on #864 is red on one test, in `gate:fast` and `check:new-resource`: `test/rails/claude-sandbox-werkstraat.test.ts:60`, `expected [ 'pnpm pr:merge *', …(10) ] to deeply equal [ 'pnpm pr:merge *', …(6) ]`. |
+| F12 | CI on #864 is red on one test, in `gate:fast` and `check:new-resource`: `test/rails/claude-sandbox-workflow.test.ts:60`, `expected [ 'pnpm pr:merge *', …(10) ] to deeply equal [ 'pnpm pr:merge *', …(6) ]`. |
 
 **From this repo**
 
 | # | Fact | Source |
 |---|---|---|
 | R1 | "Running pnpm/Git outside the sandbox" is a rejected alternative; the existing runner exceptions are preserved. | ADR 0061, Alternatives and point 5 |
-| R2 | The test compares `sandbox.excludedCommands` with a recorded list. | `test/rails/claude-sandbox-werkstraat.test.ts:60`, `test/rails/fixtures/claude-sandbox-werkstraat/boundaries.json` |
-| R3 | Of the `mcp__` tools the role gate lets through only the names from `mcpLezen`; every other one is a question (main session) or a refusal (subagent), except following a PR and its own check-in (main session, ADR 0125). | `rails/hooks/lib/rolhek.mjs:517` |
-| R4 | The run-through and the allow rules use `gh pr create`, `gh pr view`, `gh pr list`, `gh pr diff` and `gh pr checks`. | `.claude/settings.json`, `docs/operations/agent-doorloop.md` |
+| R2 | The test compares `sandbox.excludedCommands` with a recorded list. | `test/rails/claude-sandbox-workflow.test.ts:60`, `test/rails/fixtures/claude-sandbox-workflow/boundaries.json` |
+| R3 | Of the `mcp__` tools the role gate lets through only the names from `mcpLezen`; every other one is a question (main session) or a refusal (subagent), except following a PR and its own check-in (main session, ADR 0125). | `rails/hooks/lib/role-gate.mjs:517` |
+| R4 | The run-through and the allow rules use `gh pr create`, `gh pr view`, `gh pr list`, `gh pr diff` and `gh pr checks`. | `.claude/settings.json`, `docs/operations/agent-walkthrough.md` |
 | R5 | `pnpm pr:verify` reads GitHub with `gh api <endpoint>` and runs code from the worktree (`scripts/`). | `scripts/kit/github-evidence.mjs:29` |
-| R6 | `Bash(gh api *merge*)` is in `deny`; the role gate also refuses the word `merge` next to `gh` or `/pulls/` (deliberate false report). A command with the word "mergen" in the PR text was refused with `Permission to use Bash with command … has been denied`, without a rule or reason. Which of the two it was has not been reported. | `.claude/settings.json`; `docs/operations/agent-doorloop.md`, "Ordinary commits, pushes and PR creation in Claude Code"; report of the session |
+| R6 | `Bash(gh api *merge*)` is in `deny`; the role gate also refuses the word `merge` next to `gh` or `/pulls/` (deliberate false report). A command with the word "mergen" in the PR text was refused with `Permission to use Bash with command … has been denied`, without a rule or reason. Which of the two it was has not been reported. | `.claude/settings.json`; `docs/operations/agent-walkthrough.md`, "Ordinary commits, pushes and PR creation in Claude Code"; report of the session |
 | R7 | The seven existing runner exceptions are all in `ask`; R-TOOL-02 and ADR 0044 point 5 let only those run outside the sandbox, "each after approval". `git commit *`, `git push origin HEAD` and `pnpm pr:verify *` are in `allow`. | `docs/framework.md` (R-TOOL-02), ADR 0044 point 5, `.claude/settings.json` |
 | R8 | ADR 0084 rejects "`pr:verify` in `sandbox.excludedCommands`": then code from the worktree runs outside the sandbox. An excludedCommand protects only the role gate beforehand (ADR 0082 point 4). | ADR 0084, Alternatives; ADR 0082 point 4 |
 | R9 | MCP write actions are forbidden, with one exception: the lesson issue in the cloud. | ADR 0078 point 4; R-SEC-09, R-ROLE-12 |
-| R10 | A subagent may use `gh api` only as a GET on a readable REST endpoint, with `--jq`, `--paginate`, `--include`, `--silent` or an Accept header; no `--hostname`, no GraphQL. | `rails/hooks/lib/rolhek.mjs` (`apiReads`) |
+| R10 | A subagent may use `gh api` only as a GET on a readable REST endpoint, with `--jq`, `--paginate`, `--include`, `--silent` or an Accept header; no `--hostname`, no GraphQL. | `rails/hooks/lib/role-gate.mjs` (`apiReads`) |
 
 **From the documentation of Claude Code (read on 20 November 2026)**
 
@@ -106,7 +106,7 @@ n/a — no external service of the app; GitHub via `gh api`, `pnpm pr:verify` an
 ## Copy the shape of
 
 - `test/scripts/cloud-setup.test.ts` — the setup script with stubs on `PATH`, without network
-- `test/rails/claude-sandbox-werkstraat.test.ts` — a configuration test against a recorded boundary
+- `test/rails/claude-sandbox-workflow.test.ts` — a configuration test against a recorded boundary
 - `docs/template/specs/cloud-zelfinstallatie.md` — measured facts with source, then design and measuring points
 
 ## Reuse and UX
@@ -146,10 +146,10 @@ No UI and no new visible text.
 4. **Reading goes via `gh api` and `pnpm pr:verify`** (F8, F11). `mcpLezen` stays empty: the MCP read tools are then not needed.
 5. **The documentation says what has been measured.** `docs/ENVIRONMENT.md`: `gh` on GraphQL does not work in the cloud, the route
    for commit, push, PR and evidence, the level "Limited" next to "Trusted", and the choice of the environment at startup
-   (M5); the sentence "Geen nieuwe runneruitzondering" disappears. `docs/operations/agent-doorloop.md`: the cloud variant of
+   (M5); the sentence "Geen nieuwe runneruitzondering" disappears. `docs/operations/agent-walkthrough.md`: the cloud variant of
    PR creation. `docs/template/specs/claude-sandbox-werkstraat.md` stays built and unchanged; this spec supplements it.
 6. **The existing test changes along** (R-TEST-02): the test "only existing runner exceptions" in
-   `test/rails/claude-sandbox-werkstraat.test.ts` gets a name that mentions the cloud route, and
+   `test/rails/claude-sandbox-workflow.test.ts` gets a name that mentions the cloud route, and
    `test/rails/excluded-commands.test.ts` permits exactly `git commit *`, `git push origin HEAD` and `gh api *` as an
    exception without a pnpm script; reason: this spec changes the boundary deliberately.
 
@@ -159,17 +159,17 @@ No UI and no new visible text.
   `boundaries.json`, and that contains the seven existing runner exceptions (`pnpm pr:merge *`, `pnpm pr:resolve *` (since ADR 0120 `pnpm pr:reply *`),
   `pnpm test:db *`, `pnpm ui:check *`, `pnpm gate:slow *`, `pnpm db:generate *`, `pnpm check:snapshot *`) plus exactly
   `git commit *`, `git push origin HEAD`, `gh api *` and `pnpm pr:verify *`. Fails on the current code.
-  Test: `test/rails/claude-sandbox-werkstraat.test.ts`
+  Test: `test/rails/claude-sandbox-workflow.test.ts`
 - **cloud-pr-route/AC-2** — Regression guard, new assertion: the list contains no generic exclusion (`git *`,
-  `git push *`, `gh *`, `pnpm *` or `pnpm run *`). Test: `test/rails/claude-sandbox-werkstraat.test.ts`
+  `git push *`, `gh *`, `pnpm *` or `pnpm run *`). Test: `test/rails/claude-sandbox-workflow.test.ts`
 - **cloud-pr-route/AC-3** — `docs/ENVIRONMENT.md` names under "Problemen" the 401 of `gh` inside the sandbox and the 403 on
   GraphQL with their literal text, describes the route for commit, push, PR and evidence in the cloud, and no longer contains the
   sentence "Geen nieuwe runneruitzondering". Test: `test/docs/cloud-pr-route.test.ts`
-- **cloud-pr-route/AC-4** — `docs/operations/agent-doorloop.md` names `mcp__github__create_pull_request` as the cloud
+- **cloud-pr-route/AC-4** — `docs/operations/agent-walkthrough.md` names `mcp__github__create_pull_request` as the cloud
   fallback for a PR (first route: `pnpm pr:create`, spec github-route), and R-SEC-09 and R-ROLE-12 in `docs/framework.md` name creating a PR in the cloud next to the
   lesson issue. Test: `test/docs/cloud-pr-route.test.ts`
 
-That `deny`, `ask` and the sandbox flags stay unchanged is already tested by `test/rails/claude-sandbox-werkstraat.test.ts`
+That `deny`, `ask` and the sandbox flags stay unchanged is already tested by `test/rails/claude-sandbox-workflow.test.ts`
 (claude-sandbox-werkstraat/AC-7). The revisions of ADR 0044, 0061, 0078 and 0084 are process evidence (ADR 0100): the
 reviewer checks them against Design point 2.
 
@@ -177,7 +177,7 @@ reviewer checks them against Design point 2.
 
 | Situation | Behaviour |
 |---|---|
-| A session on the environment Default | no toolchain; `feiten.mjs` reports `✗ toolchain missing` (F8) |
+| A session on the environment Default | no toolchain; `facts.mjs` reports `✗ toolchain missing` (F8) |
 | PR text or title contains "merge", "reviews", "statuses" or "check-runs" | a `gh api` call is refused by `deny` or the role gate (R6); does not apply to the MCP tool |
 | A subagent calls `gh api` with `-f`, `-X POST` or `--hostname` | the role gate refuses (R10); outside the sandbox that is the only boundary |
 | The owner does not approve the prompt for the PR | no PR; the session reports it and tries no other route |
@@ -211,7 +211,7 @@ with the environment from `docs/ENVIRONMENT.md` and with toolchain:
 3. M2: `gh api repos/{owner}/{repo}/pulls` as a separate line, with and without `--jq`; note the result.
 4. M4 and M5: `node --version` and `ls node_modules/.modules.yaml`; note the chosen environment.
 5. M1, locally: `gh api "repos/{owner}/{repo}" --jq .full_name` in a session on the laptop; note whether a prompt comes.
-6. Role gate in the cloud: `node scripts/kit/feiten.mjs fase`; note whether `⚠ safeguards inactive` (before part H of spec english-conversion-strings: `⚠ bewaking niet actief`) appears. ADR 0078
+6. Role gate in the cloud: `node scripts/kit/facts.mjs fase`; note whether `⚠ safeguards inactive` (before part H of spec english-conversion-strings: `⚠ bewaking niet actief`) appears. ADR 0078
    point 4 says that no role gate runs in the cloud; design point 1 assumes that it does apply there.
 
 The result is in the PR before the merge. If step 1 (commit with lefthook) or step 2 (narrow push) fails, the
@@ -231,7 +231,7 @@ after the merge: #868 was merged on the measurement commit before this result ha
 | 3, M2 | GET `…/pulls --jq length` gives `1`. POST `…/pulls` with and without `--jq` gives `HTTP 422` "A pull request already exists": a POST gets through the authentication (no 401). A successful write action via `gh api` has not been measured. Why F9 gave 401 has not been explained. |
 | 4, M4 | `node --version` `v26.11.1`, `node_modules/.modules.yaml` exists. M5: the session reports no environment name; the toolchain is there, from the setup script or from the cache of the environment (which of the two has not been measured). |
 | 5, M1 | Not measured. Derived from the project settings: `gh api` is not in `allow` and runs outside the sandbox, so locally the ordinary permission question follows (settings at user or managed level not counted). |
-| 6 | `feiten.mjs fase` reports no `⚠ bewaking niet actief`: the project hook `meting.mjs` ran and the sandbox shielded off (assuming that `CLAUDECODE=1` applied; `scripts/kit/bewaking.mjs`). The role gate is in the same `PreToolUse` configuration and so presumably ran too; a refusal by the role gate has not been measured. That indicates that "no role gate runs in the cloud" from ADR 0078 point 4 is not correct for this environment. |
+| 6 | `facts.mjs fase` reports no `⚠ bewaking niet actief`: the project hook `meting.mjs` ran and the sandbox shielded off (assuming that `CLAUDECODE=1` applied; `scripts/kit/safeguards.mjs`). The role gate is in the same `PreToolUse` configuration and so presumably ran too; a refusal by the role gate has not been measured. That indicates that "no role gate runs in the cloud" from ADR 0078 point 4 is not correct for this environment. |
 
 Commit, push and the three `gh api` calls gave no prompt. `gh api` is not in `allow`; that no prompt came is therefore
 not due to `excludedCommands` but presumably to the permission settings of the cloud session (not

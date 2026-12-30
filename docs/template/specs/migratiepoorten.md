@@ -19,9 +19,9 @@ owner merge. All checks are hard right away.
 ## Roles and who sees what
 
 - Tester: failing fixtures and tests in `test/rails/` (new fixture files; existing fixtures stay unchanged,
-  R-ROLE-03) and a new pgTAP file `db/tests/migratiepoorten.sql` with probes.
+  R-ROLE-03) and a new pgTAP file `db/tests/migration_gates.sql` with probes.
 - Developer: the scripts `scripts/kit/check-secdef.mjs`, `scripts/kit/check-migrations.mjs`,
-  `scripts/kit/check-policies.mjs`; docs and rule texts. The template `scripts/kit/templates/migratie.sql.tmpl` stays
+  `scripts/kit/check-policies.mjs`; docs and rule texts. The template `scripts/kit/templates/migration.sql.tmpl` stays
   unchanged.
 - No role, grant or production right changes. Existing migrations and existing tests stay unchanged (R-DB-07, R-TEST-02).
 
@@ -31,14 +31,14 @@ No migration, table, grant or policy. Only checks: static in `gate:fast` (check-
 `pnpm test:db` (check-policies and pgTAP, all in a rolled-back transaction). Every existing migration in `db/migrations/`
 stays green under every new rule; that is itself a criterion (AC-13).
 
-### A — Runtime (pgTAP, `db/tests/migratiepoorten.sql`)
+### A — Runtime (pgTAP, `db/tests/migration_gates.sql`)
 
 1. **Schema allowlist.** Every schema in `pg_namespace` except `pg_catalog`, `information_schema`, `pg_toast` and temporary
    schemas (`pg_temp_*`, `pg_toast_temp_*`) is `public`, `app`, `better_auth` or `tap`. A migration with
    `create schema billing` makes the invariant fail: otherwise every table and function in that schema escapes the invariants,
    which filter on `public` and `app`. The list is fixed in the template; an app that needs its own schema (e.g. for
    an extension) asks for an app ADR and a template change, not an app list (R-ARCH-01, R-ARCH-07). Probes in other
-   pgTAP files (`security.sql`, `schrijfbaarheid.sql`) create schemas in their own rolled-back transaction and are
+   pgTAP files (`security.sql`, `writability.sql`) create schemas in their own rolled-back transaction and are
    therefore not visible.
 2. **FK action to the account.** Every foreign key from `public` or `app` to `better_auth."user"` has `confdeltype` `c`
    (cascade) or `n` (set null), as R-DB-14 requires. `references better_auth."user" (id)` without `on delete` fails.
@@ -111,11 +111,11 @@ n/a — no external service.
 
 ## Copy the shape of
 
-- `scripts/kit/check-secdef.mjs` — `statements()`/`verwerk()` and the fixtures in `test/rails/fixtures/secdef/` with one file per
+- `scripts/kit/check-secdef.mjs` — `statements()`/`applyStatement()` and the fixtures in `test/rails/fixtures/secdef/` with one file per
   violation and a good one.
 - `db/tests/security.sql` — C1 with a catalogue function in `pg_temp`, an empty result as evidence and per rule a probe that
   is caught, within `begin; … rollback;`.
-- `scripts/kit/check-policies.mjs` — `pgTapStatements`/`scanRegel` as the basis for reading per statement.
+- `scripts/kit/check-policies.mjs` — `pgTapStatements`/`scanLine` as the basis for reading per statement.
 
 ## Reuse and UX
 
@@ -129,17 +129,17 @@ n/a — no external service.
 
 - **migratiepoorten/AC-1** — Given the migrated database, then the schema invariant returns an empty list; after
   `create schema invariant_probe_schema` within the test transaction it names exactly that schema. Test:
-  `db/tests/migratiepoorten.sql`
+  `db/tests/migration_gates.sql`
 - **migratiepoorten/AC-2** — Given the migrated database, then every FK from `public`/`app` to `better_auth."user"` has
   `on delete cascade` or `set null`; a probe table with `references better_auth."user" (id)` without `on delete` is
-  caught, with `on delete set null` it is not. Test: `db/tests/migratiepoorten.sql`
+  caught, with `on delete set null` it is not. Test: `db/tests/migration_gates.sql`
 - **migratiepoorten/AC-3** — Given the migrated database, then every policy name in `public` and `app` is unique; a second
-  probe table with a policy with the same name as an existing one is caught. Test: `db/tests/migratiepoorten.sql`
+  probe table with a policy with the same name as an existing one is caught. Test: `db/tests/migration_gates.sql`
 - **migratiepoorten/AC-4** — A migration with `drop function`, `create table` or another statement after `-- migrate:down` fails
   in check-migrations with file, line and R-DB-07, also with the marker `--migrate:down` without a space; a down section with
   only comments and whitespace is green; `-- migrate:up transaction:false` together with `no force row level security` fails.
   Test:
-  `test/rails/check-migrations-vorm.test.ts`
+  `test/rails/check-migrations-form.test.ts`
 - **migratiepoorten/AC-5** — `alter table public.x disable row level security` fails; `alter table public.x no force row level
   security` fails, also when followed by `force`; `no force` on `app.retention` followed by anything other than inserts into
   `app.retention` of the `values` form with only literals, or without a closing `force`, fails, also when the insert has
@@ -147,29 +147,29 @@ n/a — no external service.
   in a name (`t$a$`) or a quoted name with a quote, or is `insert … select`, and also with a comment inside the window,
   including a nested comment (`/* /* */ … */`) that hides an upsert or the closing `force`; the exact R-DB-17 shape
   (also in upper case, with extra whitespace, a column list, several rows and comments outside the window) is green.
-  Test: `test/rails/check-migrations-vorm.test.ts`, `test/rails/check-migrations-venster.test.ts`
+  Test: `test/rails/check-migrations-form.test.ts`, `test/rails/check-migrations-window.test.ts`
 - **migratiepoorten/AC-6** — A security definer function without `owner to app_definer` with `drop function` in the
   down section fails in check-secdef on the missing owner (the down section does not count). Test:
-  `test/rails/check-secdef-poorten.test.ts`
+  `test/rails/check-secdef-gates.test.ts`
 - **migratiepoorten/AC-7** — `set search_path = '', public` in a security definer function fails; `set search_path = ''`
-  is green. Test: `test/rails/check-secdef-poorten.test.ts`
+  is green. Test: `test/rails/check-secdef-gates.test.ts`
 - **migratiepoorten/AC-8** — After a good security definer function, `alter function <die functie> set search_path =
   public`, `… set search_path = ''`, `… reset search_path` and `… reset all` fail; `alter function … owner to app_definer` and a
   standalone `reset search_path;` at the top level stay green. Test:
-  `test/rails/check-secdef-poorten.test.ts`
+  `test/rails/check-secdef-gates.test.ts`
 - **migratiepoorten/AC-9** — In a security definer function `from public.a, foo`, `delete from public.a using foo` and
   `merge into public.a using foo on …` fail on the unqualified `foo`; with `public.foo` they are green. Test:
-  `test/rails/check-secdef-poorten.test.ts`
+  `test/rails/check-secdef-gates.test.ts`
 - **migratiepoorten/AC-10** — For check-policies the name does not count in `-- 'p_select_own: later'`, not in `/* 'p: x' */`,
   not after code on the same line (`select ok(true, 'a: x'); -- 'p: y'`), not in `pass('p: x')`, `skip('p: x', 1)`,
   `todo('p: x', 1)` or `diag('p: x')`, not inside a `$$` body; in `ok(true, 'p: x')`, `is(…, 'p: x')`,
-  `results_eq(…, 'p: x')` and a description on a continuation line it does. Test: `test/rails/check-policies-poorten.test.ts`
+  `results_eq(…, 'p: x')` and a description on a continuation line it does. Test: `test/rails/check-policies-gates.test.ts`
 - **migratiepoorten/AC-11** — The migration that `pnpm new:resource` writes (unchanged template) passes the new rules of
-  check-migrations and check-secdef. Test: `test/rails/check-migrations-vorm.test.ts`
+  check-migrations and check-secdef. Test: `test/rails/check-migrations-form.test.ts`
 - **migratiepoorten/AC-12** — Every error message of a new rule names file and line, the norm (R-id) and the allowed
-  shape. Test: `test/rails/check-migrations-vorm.test.ts`
+  shape. Test: `test/rails/check-migrations-form.test.ts`
 - **migratiepoorten/AC-13** — All existing migrations in `db/migrations/` are green under the new rules of
-  check-migrations and check-secdef. Test: `test/rails/check-migrations-vorm.test.ts`
+  check-migrations and check-secdef. Test: `test/rails/check-migrations-form.test.ts`
 - **migratiepoorten/AC-14** (risk) — The down marker is what dbmate takes for one. `-- migrate:downx`, `-- migrate:down:`,
   the marker with a no-break space before or after `migrate:down`, the marker after a lone `\r` or U+2028, and the marker
   indented, in upper case, with three dashes, with a space around the colon or without the colon are no marker:
@@ -200,8 +200,8 @@ n/a — no external service.
   "Built". The text of R-DB-05, R-DB-07, R-DB-08 and R-DB-14 itself does not change (no shrink, the mirror stays literal).
 - `.claude/skills/migration/SKILL.md` does not name the new messages; the scripts say themselves what is allowed.
 - Existing tests and fixtures stay unchanged; new cases go into new files. Exception (issue #1304, option 2): the
-  fixture `retention-exact-hoofdletters.sql` has comments inside the window, so its expectation in
-  `test/rails/check-migrations-vorm.test.ts` becomes a refusal; the literal R-DB-17 message changes in both test copies.
+  fixture `retention-exact-capitals.sql` has comments inside the window, so its expectation in
+  `test/rails/check-migrations-form.test.ts` becomes a refusal; the literal R-DB-17 message changes in both test copies.
 
 ## Known limits
 
@@ -225,7 +225,7 @@ The static checks read text, not an SQL tree. They become stricter than on `main
 ## Out of scope
 
 - Restricting `scripts/db-migrate.sh` to `up`/`status`/`wait` (low risk; `pnpm db:migrate` already passes `up` explicitly).
-- A column list in the retention line of `migratie.sql.tmpl`: it would break or silently weaken the existing tests `test/rails/new-resource.test.ts:165`
+- A column list in the retention line of `migration.sql.tmpl`: it would break or silently weaken the existing tests `test/rails/new-resource.test.ts:165`
   and `test/rails/privacyregister.test.ts:11` (parser on `insert into app.retention values`). That
   needs its own proposal with the owner's approval of those test changes.
 - Converting existing migrations to a column list in the retention line (R-DB-07).
@@ -234,22 +234,22 @@ The static checks read text, not an SQL tree. They become stricter than on `main
 ## Test plan
 
 - Test surface, fixed so that tester and developer choose the same: check-migrations exports a pure function
-  `migratieVormRegels(bestanden)` with `bestanden: { naam, sql }[]` that returns error lines, with new fixtures in a
-  new directory `migrations-vorm` under `test/rails/fixtures`; check-secdef keeps using `secdefRegels([{ naam, sql }])`,
-  with new fixtures in a new directory `secdef-poorten` next to it; check-policies keeps using `policiesZonderTest(policies,
+  `migrationFormLines(bestanden)` with `bestanden: { naam, sql }[]` that returns error lines, with new fixtures in a
+  new directory `migrations-vorm` under `test/rails/fixtures`; check-secdef keeps using `secdefLines([{ naam, sql }])`,
+  with new fixtures in a new directory `secdef-poorten` next to it; check-policies keeps using `policiesWithoutTest(policies,
   sources)`.
 - Tester before the developer: every new test fails on `main` on an assertion (fixtures and probes), except AC-11 and AC-13:
   they guard that the generator output and the real migrations stay green, and fail on `main` only because
-  `migratieVormRegels` does not exist yet. AC-12 tests the literal messages that the tester records in the tests of AC-4 and AC-5.
+  `migrationFormLines` does not exist yet. AC-12 tests the literal messages that the tester records in the tests of AC-4 and AC-5.
 - Developer: `pnpm exec vitest run test/rails`, `pnpm check:migrations`, `pnpm check:secdef`, `pnpm ratchet`.
-- `test/datapad/policies.int.test.ts` runs check-policies on the real pgTAP sources and must stay green unchanged
+- `test/data-path/policies.int.test.ts` runs check-policies on the real pgTAP sources and must stay green unchanged
   (no existing policy assert may drop out after rule 10).
 - `pnpm test:db` (pgTAP and check-policies) runs in the runner; in a cloud session the cage does not start, and then the
   CI outcome on the head SHA applies (`pnpm pr:verify <nr>`).
 
 ## Open questions
 
-- **OV-1 ✅ decided** — One new pgTAP file instead of extending `invarianten.sql`/`security.sql`: those stay
+- **OV-1 ✅ decided** — One new pgTAP file instead of extending `invariants.sql`/`security.sql`: those stay
   unchanged and the new rules can be found as a group.
 - **OV-2 ✅ decided** — The static FORCE and down rules belong to `check:migrations` (shape of a migration), not to
   `check:secdef` (security definer and views).

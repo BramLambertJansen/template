@@ -2,8 +2,8 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, test } from 'vitest';
-import { pathLevel } from '../../rails/hooks/lib/padtabel.mjs';
-import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
+import { pathLevel } from '../../rails/hooks/lib/path-table.mjs';
+import { decide, loadConfig } from '../../rails/hooks/lib/role-gate.mjs';
 import { FENCE, closingFence } from '../../scripts/kit/markdown.mjs';
 import { plan } from '../../scripts/kit/starter-assemble.mjs';
 import { inTemplate } from '../../scripts/kit/template-release.mjs';
@@ -13,7 +13,7 @@ import { expectAbsent } from '../support/absence';
 // and the recipe holds one command that starts a run.
 const ROOT = path.join(import.meta.dirname, '../..');
 const EVALS = 'plugins/evals';
-const RECIPE = 'docs/operations/gedragsbaseline.md';
+const RECIPE = 'docs/operations/behavior-baseline.md';
 
 /** '' for a missing file, so that the test fails on its assertion and not on reading. */
 function read(file: string): string {
@@ -86,7 +86,7 @@ function excludedCommands(): string[] {
   return Array.isArray(list) ? list.filter((item): item is string => typeof item === 'string') : [];
 }
 
-// The role gate as the main session meets it, as in `docs-codeblok-rolhek.test.ts`.
+// The role gate as the main session meets it, as in `docs-code-block-role-gate.test.ts`.
 const ctx = {
   root: '/repo',
   cwd: '/repo',

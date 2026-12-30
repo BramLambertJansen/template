@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterAll, assert, describe, expect, test } from 'vitest';
-import { pathLevel } from '../../rails/hooks/lib/padtabel.mjs';
+import { pathLevel } from '../../rails/hooks/lib/path-table.mjs';
 import * as checkDocs from '../../scripts/kit/check-docs.mjs';
 import { plan } from '../../scripts/kit/starter-assemble.mjs';
 import { inTemplate } from '../../scripts/kit/template-release.mjs';
@@ -143,7 +143,7 @@ describe('skill-size-credit/AC-4: the section of a skill', () => {
     ).toStrictEqual([]);
   });
 
-  test('skill-size-credit/AC-4: the repository passes and intake names its two sources', () => {
+  test('skill-size-credit/AC-4: the repository passes and intake names its sources', () => {
     const files = execFileSync('git', ['ls-files', '-z'], { cwd: ROOT, encoding: 'utf8' }).split('\0').filter(Boolean);
     const exported: Record<string, unknown> = checkDocs;
     const rule = exported['creditViolations'];
@@ -153,7 +153,8 @@ describe('skill-size-credit/AC-4: the section of a skill', () => {
     expect(Reflect.apply(rule, null, [files, read])).toStrictEqual([]);
     expect(files).toContain(SOURCES);
     expect(files).toContain(NOTICES);
-    expect(read(INTAKE)).toContain(`## Sources\n\n${credit(BOTH)}`);
+    // CHANGED (brief intake-rounds): `agent-skills` is the third source of intake.
+    expect(read(INTAKE)).toContain(`## Sources\n\n${credit(`${BOTH}, \`agent-skills\``)}`);
   });
 });
 
@@ -248,7 +249,7 @@ function repo(files: Files, template: boolean): string {
   dirs.push(dir);
   const all = {
     'package.json': JSON.stringify({ scripts: {} }),
-    '.claude/gates.json': JSON.stringify(template ? { onderhoud: { repository: 'x/y' } } : {}),
+    '.claude/gates.json': JSON.stringify(template ? { maintenance: { repository: 'x/y' } } : {}),
     ...files,
   };
   for (const [file, content] of Object.entries(all)) {

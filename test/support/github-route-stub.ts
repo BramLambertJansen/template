@@ -94,7 +94,7 @@ export function scriptEnv(fixture: ScriptFixture, extra: Readonly<Record<string,
   write(fixture.stub, 'routes.json', JSON.stringify(fixture.routes));
   const rest = (process.env['PATH'] ?? '').split(':').filter((entry) => path.isAbsolute(entry));
   const inherited = Object.entries(process.env).filter(
-    ([name]) => !['RAILS_ANKER', 'CLAUDE_CODE_REMOTE', 'GH_REPO', 'GH_HOST'].includes(name),
+    ([name]) => !['RAILS_ANCHOR', 'CLAUDE_CODE_REMOTE', 'GH_REPO', 'GH_HOST'].includes(name),
   );
   return {
     ...Object.fromEntries(inherited),

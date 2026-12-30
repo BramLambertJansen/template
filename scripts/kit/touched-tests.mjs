@@ -2,7 +2,7 @@
 // changes of this branch touch, before the review: those that import a changed file (`vitest related`), those that name
 // one by its full path or list a containing folder (readdir, glob, their sync forms or git ls-files), and the
 // by-path tests of gate:push (scripts/kit/push-by-path.mjs). Changed = committed, uncommitted, untracked and deleted,
-// against the base of scripts/kit/basis.mjs; on main or a clean fresh branch the base is HEAD. Integration and e2e
+// against the base of scripts/kit/base.mjs; on main or a clean fresh branch the base is HEAD. Integration and e2e
 // tests that are changed, name a changed file or list its folder are printed, not run. This is for the build only:
 // the pre-push and CI keep their own choice (ADR 0118).
 // A file that makes `vitest related` run the whole suite is not passed on: Vitest's forceRerunTriggers, the config file
@@ -22,7 +22,7 @@ import ts from 'typescript';
 import { loadConfigFromFile } from 'vite';
 import { configDefaults } from 'vitest/config';
 import { z } from 'zod';
-import { readGit, comparisonBase } from './basis.mjs';
+import { readGit, comparisonBase } from './base.mjs';
 import { command, diffFromGit } from './gate-push.mjs';
 import { byPathTests } from './push-by-path.mjs';
 

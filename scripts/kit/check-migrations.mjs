@@ -4,12 +4,12 @@
 // Order: an added migration is strictly later than the newest version at the fork point, otherwise it runs in production
 // after a newer one and on a fresh database before it. When HEAD is on origin/main with a clean worktree, "bestaand" is
 // the first parent of HEAD (check afterwards on every commit on main; without a parent no comparison;
-// scripts/kit/basis.mjs). When origin/main cannot be read, the check fails: unreadable counts as an error.
+// scripts/kit/base.mjs). When origin/main cannot be read, the check fails: unreadable counts as an error.
 // An added migration that locks or loses data in a filled database gives a reason (spec migration-safety,
 // scripts/kit/migration-safety.mjs).
 // Exception to the order and to those reasons, only in an app: a migration that came with the template or the kit,
 // unchanged. Nothing else is exempt. `.claude/gates.json` says where that is read, one source per repository:
-// - there, without `onderhoud.repository`, and no birth card in "bestaand": the template ref, same name and content (locally refs/remotes/template/main;
+// - there, without `maintenance.repository`, and no birth card in "bestaand": the template ref, same name and content (locally refs/remotes/template/main;
 //   when that is missing, the CLI entry fetches the template from `template.repository` in
 //   `origin/main:.claude/gates.json`, spec template-repo). A needed template that cannot be read is an error too;
 // - absent, in the worktree and in "bestaand": the birth card `.kit/owned.json` of the worktree, same path and value (spec
@@ -24,9 +24,9 @@
 import { execFileSync } from 'node:child_process';
 import { closeSync, constants, fstatSync, lstatSync, openSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
-import { comparisonBase } from './basis.mjs';
+import { comparisonBase } from './base.mjs';
 import { downPart, statements, upPart } from './check-secdef.mjs';
-import { isTemplateGates, templateUrl } from './gates-lezen.mjs';
+import { isTemplateGates, templateUrl } from './read-gates.mjs';
 import { CARD, entriesOf, fileValue, objectIn, oneLine, shown } from './kit-card.mjs';
 import { reservedLines } from './kit-names.mjs';
 import { migrationIdChanges } from './migration-ids.mjs';
@@ -435,9 +435,9 @@ function commitHasCard(root, commit) {
 
 /**
  * Where an added migration is recognized as one of the template or the kit (spec kit-migrations): in the template ref, on
- * the birth card, or nowhere. The template itself has `onderhoud.repository` (or `maintenance.repository`) in
+ * the birth card, or nowhere. The template itself has `maintenance.repository` (or `maintenance.repository`) in
  * `.claude/gates.json` (an app from the starter has no such line). An unreadable or invalid file, or one with both names
- * of the maintenance key, counts as the template. Both names of another key do not (see scripts/kit/gates-lezen.mjs). With a
+ * of the maintenance key, counts as the template. Both names of another key do not (see scripts/kit/read-gates.mjs). With a
  * birth card in `existing` the file is no source either: an app from the starter added it.
  * @param {string} root
  * @param {string} existing
@@ -517,7 +517,7 @@ function inTemplate(root, templateRef, filePath) {
 
 /**
  * The selection of the order rule, without the exception for a template migration: the added migrations that are not
- * later than the newest version in `existing`. Also used by migratie-volgorde.mjs (the second build of check:snapshot).
+ * later than the newest version in `existing`. Also used by migration-order.mjs (the second build of check:snapshot).
  * @param {string} root
  * @param {string} existing the commit with the existing migrations
  * @returns {{ newest: string | undefined, older: string[], added: string[] }} paths; `added` is every added
@@ -735,7 +735,7 @@ function closingLine(filePath, opMain) {
 }
 
 /**
- * What the worktree is compared with. Also used by migratie-volgorde.mjs.
+ * What the worktree is compared with. Also used by migration-order.mjs.
  * @param {string} root
  * @param {string} base
  * @returns {{ split: string, existing: string | undefined, opMain: boolean } | undefined} undefined: no base

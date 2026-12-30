@@ -1,0 +1,167 @@
+import { execFileSync, spawnSync } from 'node:child_process';
+import { chmodSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { afterEach, describe, expect, test } from 'vitest';
+import { gitFixtureEnv } from '../support/git-env.ts';
+
+const CLI = path.resolve(import.meta.dirname, '../../scripts/kit/pr-verify.mjs');
+const BRANCH = 'claude/cloud-herstel';
+const REPOSITORY = 'example/template';
+const ROOTS: string[] = [];
+const GIT_ENV = gitFixtureEnv('Test', 'test@example.test');
+const DEVIATION = 'PR, branch or head differs from the checked commit';
+
+interface Fixture {
+  root: string;
+  bin: string;
+  head: string;
+}
+
+function git(root: string, args: string[]): string {
+  return execFileSync('git', args, {
+    cwd: root,
+    encoding: 'utf8',
+    env: { ...process.env, ...GIT_ENV },
+    stdio: ['ignore', 'pipe', 'pipe'],
+  }).trim();
+}
+
+function write(root: string, file: string, content: string) {
+  const target = path.join(root, file);
+  mkdirSync(path.dirname(target), { recursive: true });
+  writeFileSync(target, content);
+}
+
+/**
+ * The stub gives `heads[0]` on the first PR read, `heads[1]` on every next one. Checks exist only for
+ * `fixture.head` and are `status`/`conclusion` there.
+ */
+function stubGh(
+  fixture: Fixture,
+  heads: [string, string],
+  check: { status: string; conclusion: string | null } = { status: 'completed', conclusion: 'success' },
+) {
+  const counter = path.join(fixture.bin, 'pr-lezingen');
+  const checks = {
+    check_runs: [{ id: 1, name: 'gate:fast', head_sha: fixture.head, ...check, app: { id: 15368 } }],
+  };
+  const pr = (sha: string) => ({
+    number: 329,
+    state: 'open',
+    merged: false,
+    base: { ref: 'main', repo: { full_name: REPOSITORY } },
+    head: { repo: { full_name: REPOSITORY }, ref: BRANCH, sha },
+  });
+  const script = `#!${process.execPath}
+import { appendFileSync, readFileSync } from 'node:fs';
+const endpoint = process.argv[3] ?? '';
+if (endpoint === 'repos/${REPOSITORY}/pulls/329') {
+  let eerder = 0;
+  try { eerder = readFileSync(${JSON.stringify(counter)}, 'utf8').length; } catch {}
+  appendFileSync(${JSON.stringify(counter)}, 'x');
+  console.log(JSON.stringify(eerder === 0 ? ${JSON.stringify(pr(heads[0]))} : ${JSON.stringify(pr(heads[1]))}));
+} else if (endpoint.startsWith('repos/${REPOSITORY}/commits/${fixture.head}/check-runs')) {
+  console.log(${JSON.stringify(JSON.stringify(checks))});
+} else {
+  process.exitCode = 2;
+}
+`;
+  write(fixture.bin, 'gh', script);
+  chmodSync(path.join(fixture.bin, 'gh'), 0o755);
+}
+
+function fixture(): Fixture {
+  const temp = mkdtempSync(path.join(tmpdir(), 'cloud-werkmap-herstel-cli-'));
+  ROOTS.push(temp);
+  const root = path.join(temp, 'repo');
+  mkdirSync(root);
+  git(root, ['init', '-q', '-b', 'main']);
+  git(root, ['config', 'remote.origin.url', `https://github.com/${REPOSITORY}.git`]);
+  write(root, '.claude/gates.json', JSON.stringify({ werkmapNegeer: ['.claude/launch.json'] }));
+  write(root, '.claude/decisions.json', JSON.stringify({ version: 1, requiredChecks: ['gate:fast'], decisions: [] }));
+  write(root, 'README.md', '# base\n');
+  git(root, ['add', '.']);
+  git(root, ['commit', '-q', '-m', 'test: base']);
+  const head = git(root, ['rev-parse', 'HEAD']);
+  git(root, ['update-ref', 'refs/remotes/origin/main', head]);
+  git(root, ['switch', '-q', '-c', BRANCH]);
+  const result = { root, head, bin: path.join(temp, 'bin') };
+  stubGh(result, [head, head]);
+  return result;
+}
+
+/** `remote` sets `CLAUDE_CODE_REMOTE` explicitly; `undefined` removes it from the environment. */
+function run(setup: Fixture, remote: 'true' | undefined, args: string[] = ['--without-worktree']) {
+  const env: NodeJS.ProcessEnv = {
+    ...process.env,
+    ...GIT_ENV,
+    PATH: `${setup.bin}:${process.env['PATH'] ?? ''}`,
+  };
+  delete env['CLAUDE_CODE_REMOTE'];
+  if (remote !== undefined) env['CLAUDE_CODE_REMOTE'] = remote;
+  const result = spawnSync(process.execPath, [CLI, '329', ...args], { cwd: setup.root, encoding: 'utf8', env });
+  expect(result.error).toBeUndefined();
+  return { status: result.status, stdout: result.stdout, stderr: result.stderr, output: result.stdout + result.stderr };
+}
+
+afterEach(() => {
+  for (const root of ROOTS.splice(0)) rmSync(root, { recursive: true, force: true });
+});
+
+describe('pr:verify --without-worktree as a subprocess', () => {
+  test.each([
+    { name: 'green checks', check: { status: 'completed', conclusion: 'success' } },
+    { name: 'running checks', check: { status: 'in_progress', conclusion: null } },
+  ])(
+    'cloud-werkmap-herstel/AC-8 (a): another head SHA on a later read gives a mismatch and exit 1, $name',
+    ({ check }) => {
+      const setup = fixture();
+      stubGh(setup, [setup.head, 'f'.repeat(40)], check);
+
+      const result = run(setup, 'true');
+
+      expect(result.status).toBe(1);
+      expect(result.stderr).toContain(DEVIATION);
+      expect(result.output).not.toContain('gate:fast: success');
+    },
+  );
+
+  test('cloud-werkmap-herstel/AC-8 (b): a dirty worktree starts the output with the header line "working tree not checked"', () => {
+    const setup = fixture();
+    write(setup.root, 'README.md', 'changed and not committed\n');
+    write(setup.root, 'onbekend.txt', 'untracked\n');
+
+    const result = run(setup, 'true');
+
+    expect(result.status).toBe(0);
+    const headerLine = result.stdout.split('\n')[0] ?? '';
+    expect(headerLine).toMatch(/^PR #329 · [0-9a-f]{40} .*working tree not checked/);
+    expect(result.stdout).toContain('gate:fast: success');
+    expect(result.output).not.toContain('Working tree holds blocking changes');
+  });
+
+  test('cloud-werkmap-herstel/AC-8 (c): without CLAUDE_CODE_REMOTE --without-worktree gives the cloud notice and exit 1', () => {
+    const setup = fixture();
+
+    const result = run(setup, undefined);
+
+    expect(result.status).toBe(1);
+    expect(result.stderr).toContain('--without-worktree works only in a cloud session (CLAUDE_CODE_REMOTE=true)');
+    expect(result.stdout).not.toContain('gate:fast');
+  });
+
+  test.each(['not-a-sha', 'ABCDEF'.repeat(6) + 'ABCD', 'a'.repeat(39)])(
+    'cloud-werkmap-herstel/AC-8 (d): head SHA without a valid form (%s) ends with the existing error and exit 1',
+    (invalid) => {
+      const setup = fixture();
+      stubGh(setup, [invalid, invalid]);
+
+      const result = run(setup, 'true');
+
+      expect(result.status).toBe(1);
+      expect(result.stderr).toContain('No trusted required checks or valid commit');
+      expect(result.stdout).not.toContain('gate:fast');
+    },
+  );
+});

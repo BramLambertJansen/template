@@ -113,7 +113,7 @@ describe('reviewer-verdict/AC-17: worktreeChanges', () => {
       last_assistant_message: `## Findings\nNo blocking findings.\nVerdict: approved ${base}\n`,
     };
 
-    spawnSync('node', [path.join(root, 'rails/hooks/werkstraat.mjs'), 'subagent-stop'], {
+    spawnSync('node', [path.join(root, 'rails/hooks/workflow.mjs'), 'subagent-stop'], {
       cwd: root,
       input: JSON.stringify(payload),
       encoding: 'utf8',

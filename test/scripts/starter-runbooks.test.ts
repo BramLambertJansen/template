@@ -18,7 +18,7 @@ function linked(page: string): string[] {
 }
 
 describe('runbooks in the starter', () => {
-  test.each(['achtergrondtaken', 'auth-key-rotation', 'eerste-admin', 'incidents', 'mail-outbox', 'rollen'])(
+  test.each(['background-jobs', 'auth-key-rotation', 'first-admin', 'incidents', 'mail-outbox', 'roles'])(
     '%s ships',
     (name) => {
       expect(runbooks).toContain(`docs/operations/${name}.md`);

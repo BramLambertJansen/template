@@ -1,4 +1,4 @@
-// Stub (ADR 0045 point 3): runs rails/hooks/melding.mjs as it is on main of the remote, never the worktree version.
-import { draai } from './laden.mjs';
+// Old name of notification.mjs, for a session from before the rename; it goes in phase 9 of the English conversion.
+import { run } from './loader.mjs';
 
-draai('melding', false);
+run('notification', false);

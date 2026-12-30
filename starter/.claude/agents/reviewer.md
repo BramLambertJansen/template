@@ -31,7 +31,7 @@ Brief review (full), before building, at most 10 tool calls: check the rules und
 
 Spec review: Does the spec cover the task without clashing with other specs or ADRs? Run the closing check of `.claude/skills/spec/SKILL.md` against the repo. Ultra work marked `full` is blocking. Per finding: blocking or minor, plus owner decisions (question, options, recommendation).
 
-UX (diff touches `src/web/` or `docs/ontwerp/`): walk `.claude/review/ux.md`; design: `docs/ontwerp/<source>.md`.
+UX (diff touches `src/web/` or `docs/design/`): walk `.claude/review/ux.md`; design: `docs/design/<source>.md`.
 
 Report: Close with `## Findings`: blocking or minor per item, also questions, or, without a question that blocks, "No blocking findings". Name checks you could not run (`test:db`, e2e) as not verified.
 

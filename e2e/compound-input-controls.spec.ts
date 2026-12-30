@@ -1,7 +1,7 @@
 import { expect, test, type Locator } from '@playwright/test';
 import { clientIpHeaders, createAccount } from './support/accounts.ts';
-import { readStyles } from './support/app-thema.ts';
-import { signIn } from './support/eigen-account.ts';
+import { readStyles } from './support/app-theme.ts';
+import { signIn } from './support/own-account.ts';
 import { coreTexts } from './support/language.ts';
 
 // The height and the gap follow the theme of the app (--density-control, --density-space); 44 px is the floor (R-UI-06).

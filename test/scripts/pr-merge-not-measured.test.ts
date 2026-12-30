@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, test } from 'vitest';
 import { firstApprover } from '../../scripts/kit/codeowners.mjs';
-import { fresh } from '../rails/padtabel-kit';
+import { fresh } from '../rails/path-table-kit.ts';
 
 // Spec signal-answers AC-16 (signalReasons with `docsOnly`) and AC-17 (signalOutcomeFrom, landVerdict) on a fake GitHub API
 // per endpoint, ADR 0123. The module is loaded dynamically, so that a missing export

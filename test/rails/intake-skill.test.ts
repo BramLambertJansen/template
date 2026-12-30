@@ -130,7 +130,7 @@ describe('intake/AC-3: the challenge questions', () => {
 
 describe('intake/AC-4: the repo file of the template points to the script and the rules', () => {
   test.each([
-    ['## Routes', ['feiten.mjs route', 'R-WORK-03', 'R-WORK-04']],
+    ['## Routes', ['facts.mjs route', 'R-WORK-03', 'R-WORK-04']],
     ['## Stop rules', ['R-WORK-20']],
     ['## Landing', ['R-REPO-01']],
   ])('intake/AC-4: "%s" of the repo file of the template names its references', (heading, names) => {
@@ -219,10 +219,11 @@ describe('intake/AC-7: the route line of a PR body with the card in it', () => {
 
 describe('intake/AC-8: the sources', () => {
   // CHANGED (spec skill-size-credit): licence and holders moved to the notices (skill-size-credit/AC-11).
-  test('intake/AC-8: the skill names both sources by their id and the path of the notices', () => {
+  // CHANGED (brief intake-rounds): the rounds lean on a third source, `agent-skills` (skill interview-me).
+  test('intake/AC-8: the skill names its sources by their id and the path of the notices', () => {
     const text = section(read(SKILL), '## Sources');
 
-    for (const name of ['`supermatt`', '`mattpocock-skills`', '`plugins/THIRD-PARTY-NOTICES.md`']) {
+    for (const name of ['`supermatt`', '`mattpocock-skills`', '`agent-skills`', '`plugins/THIRD-PARTY-NOTICES.md`']) {
       expect(text).toContain(name);
     }
   });
@@ -369,5 +370,198 @@ describe('intake/AC-12: the worked-out request on full', () => {
 
     expect(own).not.toHaveLength(0);
     expect(naming(own, /\brequest\b/i)).not.toHaveLength(0);
+  });
+});
+
+// Brief intake-rounds: the skill asks on in rounds. The title of a test is its "Done when" line. Each rule is matched
+// within one line of the text, and each matcher first proves itself on a sample that lacks one part.
+describe('intake-rounds: asking on in rounds', () => {
+  const ROUNDS = '.claude/skills/intake/rounds.md';
+  const lines = (file: string) => prose(read(file));
+
+  /** A matcher for a line that holds every condition, proven: the sample of all parts meets it, one part less does not. */
+  function proven(conditions: RegExp[], parts: string[]) {
+    const meets = (line: string) => conditions.every((condition) => condition.test(line));
+    expect(meets(parts.join('; '))).toBe(true);
+    for (const part of parts) expect(meets(parts.filter((p) => p !== part).join('; ')), part).toBe(false);
+    return meets;
+  }
+
+  test('intake-rounds: the skill asks in rounds until no choice is left and links rounds.md; the limit of one round is gone', () => {
+    const asks = proven(
+      [/\bask in rounds\b/i, /\buntil no choice is left\b/i, /\bread \[[^\]]*\]\((\.\/)?rounds\.md\) first\b/i],
+      ['ask in rounds', 'until no choice is left', 'read [rounds.md](rounds.md) first'],
+    );
+    const goesOn = proven(
+      [
+        /\bafter each round\b/i,
+        /\bread the answers\b/i,
+        /\blook up the facts\b/i,
+        /\bdecisions they settle\b/i,
+        /\bwhich they open\b/i,
+        /\bthen the next round\b/i,
+      ],
+      [
+        'after each round',
+        'read the answers',
+        'look up the facts',
+        'which decisions they settle',
+        'and which they open',
+        'then the next round',
+      ],
+    );
+
+    expect(section(read(SKILL), '## Facts and questions').split('\n').filter(asks)).not.toHaveLength(0);
+    expect(lines(ROUNDS).filter(goesOn)).not.toHaveLength(0);
+    for (const file of [SKILL, ROUNDS]) {
+      expectAbsent(read(file), /\bone round\b|\ba second (round )?only\b/i, {
+        recognizes: ['One round, through the question prompt', 'a second only when an answer opens a new decision'],
+        allows: ['Ask in rounds until no choice is left', 'its questions join the first round'],
+      });
+    }
+  });
+
+  test('intake-rounds: rounds.md does not hold on lite, a ready ticket or an unattended run', () => {
+    const holds = proven(
+      [
+        /\bfor full and ultra\b/i,
+        /\bwhile the user is there\b/i,
+        /\bnot on\b[^.:]*\blite\b/i,
+        /\bnot on\b[^.:]*\bready ticket\b/i,
+        /\bnot on\b[^.:]*\bunattended run\b/i,
+        /`SKILL\.md` says what may be asked/i,
+      ],
+      [
+        'For full and ultra',
+        'while the user is there. Not on',
+        'lite',
+        'a ready ticket',
+        'an unattended run',
+        'there `SKILL.md` says what may be asked',
+      ],
+    );
+
+    expect(lines(ROUNDS).filter(holds)).not.toHaveLength(0);
+  });
+
+  test('intake-rounds: rounds.md puts every independent question in one round and leaves a dependent one for later', () => {
+    const round = proven(
+      [
+        /\ba round\b/i,
+        /\bthrough the question prompt\b/i,
+        /\bevery open question\b/i,
+        /\bdoes not (hang|depend) on the answer to another\b/i,
+        /\bquestion that does waits\b[^.]*\blater round\b/i,
+      ],
+      [
+        'A round',
+        'through the question prompt',
+        'every open question',
+        'that does not hang on the answer to another open one',
+        'A question that does waits for a later round',
+      ],
+    );
+
+    expect(lines(ROUNDS).filter(round)).not.toHaveLength(0);
+  });
+
+  test('intake-rounds: rounds.md stops when nothing is open and the next three answers can be predicted', () => {
+    const enough = proven(
+      [
+        /\bclear enough\b/i,
+        /\bno decision that changes what is built is open\b/i,
+        // Both at once: with "or" one of the two would be enough.
+        /\bopen, and you can predict\b/i,
+        /\banswers to the next three questions\b/i,
+        /\bnot yet: go on\b/i,
+        /\bnever ask only to fill a round\b/i,
+        /\bclear at once needs none\b/i,
+      ],
+      [
+        'Clear enough',
+        'no decision that changes what is built is open',
+        'open, and you can predict',
+        "the user's answers to the next three questions",
+        'Not yet: go on',
+        'Never ask only to fill a round',
+        'a request that is clear at once needs none',
+      ],
+    );
+
+    expect(lines(ROUNDS).filter(enough)).not.toHaveLength(0);
+  });
+
+  test('intake-rounds: "you choose" is asked once more as two concrete options, then the recommendation holds', () => {
+    const chosen = proven(
+      [
+        /\byou choose\b/i,
+        /\bsettles nothing\b/i,
+        /\bonce more\b/i,
+        /\btwo concrete options\b/i,
+        /\beach with what the user would notice\b/i,
+        /\bsame answer again\b[^.]*\btake your recommendation\b/i,
+      ],
+      [
+        '"You choose"',
+        'or an answer that settles nothing',
+        'ask that question once more',
+        'as two concrete options',
+        'each with what the user would notice',
+        'The same answer again: take your recommendation',
+      ],
+    );
+
+    expect(lines(ROUNDS).filter(chosen)).not.toHaveLength(0);
+  });
+
+  test('intake-rounds: a user who wants no more questions gets the recommendations, and that is no yes on the card', () => {
+    const stops = proven(
+      [
+        /\bwants no more questions\b/i,
+        /\bstop asking\b/i,
+        /\btake your recommendations\b/i,
+        /\bno yes on the plan card\b/i,
+      ],
+      [
+        'The user wants no more questions',
+        'stop asking',
+        'take your recommendations',
+        'This is no yes on the plan card',
+      ],
+    );
+
+    expect(lines(ROUNDS).filter(stops)).not.toHaveLength(0);
+  });
+
+  test('intake-rounds: after three rounds without clarity the agent says what is unclear and offers a smaller first piece', () => {
+    const unclear = proven(
+      [/\bunclear after three rounds\b/i, /\bsay what you cannot pin down\b/i, /\boffer a smaller first piece\b/i],
+      ['Still unclear after three rounds', 'say what you cannot pin down', 'and offer a smaller first piece'],
+    );
+
+    expect(lines(ROUNDS).filter(unclear)).not.toHaveLength(0);
+  });
+
+  test('intake-rounds: every choice left to the agent is shown with the card', () => {
+    const shown = proven(
+      [
+        /`Watch` names each choice\b/i,
+        /\bleft to you\b/i,
+        /\btoo many for its one sentence\b/i,
+        /\blist them right under the card\b/i,
+        /\bone line each\b/i,
+        /\bsame message or question prompt\b/i,
+      ],
+      [
+        '`Watch` names each choice',
+        'the user left to you',
+        'Too many for its one sentence',
+        'list them right under the card',
+        'one line each',
+        'in the same message or question prompt',
+      ],
+    );
+
+    expect(lines(ROUNDS).filter(shown)).not.toHaveLength(0);
   });
 });

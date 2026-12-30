@@ -11,7 +11,6 @@
       "voorgesteld",
       "voorstel"
     ],
-    "rails/hooks/lib/check-env.mjs": ["anker"],
     "rails/hooks/lib/document-state.mjs": [
       "archief",
       "door",
@@ -27,7 +26,7 @@
       "voorgesteld",
       "voorstel"
     ],
-    "rails/hooks/lib/melding.mjs": ["melding", "uit"],
+    "rails/hooks/lib/melding.mjs": ["uit"],
     "rails/hooks/lib/meting.mjs": ["meting"],
     "rails/hooks/lib/objecten.mjs": ["anker"],
     "rails/hooks/lib/padtabel.mjs": [
@@ -71,7 +70,7 @@
       "van",
       "voorbehoud"
     ],
-    "rails/hooks/werkstraat.mjs": ["herstel"],
+    "rails/hooks/workflow.mjs": ["herstel"],
     "scripts/kit/ac-tekst.mjs": ["gewijzigd", "klopt", "tekst"],
     "scripts/kit/ac-toets.mjs": ["nieuw", "toets", "vervallen", "voorbeeld"],
     "scripts/kit/adr-numbers.mjs": ["archief", "en", "hergebruik", "lokale", "neutraal"],
@@ -132,7 +131,7 @@
     ],
     "scripts/kit/check-migrations.mjs": ["onderhoud"],
     "scripts/kit/check-new-resource.mjs": ["bewaar", "open", "voorstel"],
-    "scripts/kit/check-schillen.mjs": ["een", "gouden", "pad", "schil", "schillen", "twee", "tweede"],
+    "scripts/kit/check-schillen.mjs": ["een", "gouden", "pad", "schil", "tweede"],
     "scripts/kit/check-toolchain.mjs": ["achterstand", "of", "volgende"],
     "scripts/kit/codeowners.mjs": ["goedkeurders", "schrijf"],
     "scripts/kit/feiten-secties.mjs": [
@@ -148,7 +147,7 @@
       "voorgesteld"
     ],
     "scripts/kit/feiten-tekst.mjs": ["door", "geaccepteerd", "goedgekeurd", "vervallen", "vervangen", "voorstel"],
-    "scripts/kit/feiten.mjs": ["alle", "hoofdstuk", "pad", "recepten"],
+    "scripts/kit/feiten.mjs": ["alle", "hoofdstuk", "pad"],
     "scripts/kit/foutcode-status.mjs": ["foutcode", "vervallen"],
     "scripts/kit/gate-fast.mjs": ["deel"],
     "scripts/kit/geheugen.mjs": ["geheugen", "weinig"],
@@ -191,7 +190,7 @@
     "scripts/kit/merge-door.mjs": ["altijd", "besluit", "kritiek", "migraties", "niet", "onderhoud", "voor", "vragen"],
     "scripts/kit/meting.mjs": ["sessie", "tabel"],
     "scripts/kit/new-resource.mjs": ["goedgekeurd", "naam", "tabel", "voorstel"],
-    "scripts/kit/nieuwe-app.mjs": ["bewijs", "gegevens", "poorten", "uitslag", "zichtbaarheid"],
+    "scripts/kit/nieuwe-app.mjs": ["bewijs", "poorten", "zichtbaarheid"],
     "scripts/kit/normen.mjs": ["geschrapt"],
     "scripts/kit/pnpm-installeer.mjs": ["modus", "werkmap"],
     "scripts/kit/pr-merge.mjs": ["kritiek", "niet"],
@@ -199,7 +198,6 @@
     "scripts/kit/recept-rolhek.mjs": ["dicht", "nooit", "verboden", "weigeren", "weigert"],
     "scripts/kit/recepten.mjs": ["idem", "lokaal", "taak"],
     "scripts/kit/reviewpakket.mjs": ["basis", "gegenereerd", "sinds"],
-    "scripts/kit/snapshot-van-ci.mjs": ["begin", "eind"],
     "scripts/kit/spec-koppen.mjs": [
       "acceptatiecriteria",
       "buiten",

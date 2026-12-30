@@ -2,8 +2,8 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, test } from 'vitest';
 import { unsafeCast } from '../../src/core/shared/unsafe-cast.ts';
-import { decide, loadConfig } from '../../rails/hooks/lib/rolhek.mjs';
-import { recipeRoleGateViolations } from '../../scripts/kit/recept-rolhek.mjs';
+import { decide, loadConfig } from '../../rails/hooks/lib/role-gate.mjs';
+import { recipeRoleGateViolations } from '../../scripts/kit/recipe-role-gate.mjs';
 import { realGates, templateRepositoryOf } from '../rails/template-repo-kit';
 import { onlyReplacedIssue, withoutReplacedIssue } from '../support/replaced-issue.ts';
 
@@ -342,7 +342,7 @@ describe('english-conversion-expand/AC-20: the English allowed set is exactly th
 
 // --- recept-rolhek ---------------------------------------------------------------------------------------------------------
 
-describe('english-conversion-expand/AC-20: scripts/kit/recept-rolhek.mjs runs documented commands through the same decide', () => {
+describe('english-conversion-expand/AC-20: scripts/kit/recipe-role-gate.mjs runs documented commands through the same decide', () => {
   const files = ['.claude/gates.json', '.claude/settings.json', CASES.recept.file];
   const gates = readFileSync('.claude/gates.json', 'utf8');
   const settings = readFileSync('.claude/settings.json', 'utf8');

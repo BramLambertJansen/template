@@ -199,7 +199,7 @@ const APP_FILES_THE_KIT_IMPORTS = [
   'src/shared/roles.ts',
   'src/web/bundle-budget.ts',
   'src/web/copy/ui.ts',
-  'src/web/features/layout/schil-voorbeeld.ts',
+  'src/web/features/layout/shell-example.ts',
   'src/web/lib/account.ts',
   'src/web/lib/router.ts',
   'src/web/lib/session.ts',
@@ -379,10 +379,10 @@ describe('the kit tests (spec kit-and-app-parts, PR 4b)', () => {
   test('kit-app-parts/AC-93: the spec of the template theme with its three fixtures and the role gate test are not in it', () => {
     if (!inTemplate(REPO)) return;
     const staying = [
-      'e2e/app-thema-template.spec.ts',
-      'e2e/fixtures/app-thema-baseline.json',
-      'e2e/fixtures/app-thema/semantisch.css',
-      'e2e/fixtures/app-thema/button-radius.css',
+      'e2e/app-theme-template.spec.ts',
+      'e2e/fixtures/app-theme-baseline.json',
+      'e2e/fixtures/app-theme/semantic.css',
+      'e2e/fixtures/app-theme/button-radius.css',
       'test/setup/metrics-watch-template.test.ts',
     ];
     // They exist in the template, so their absence from the starter is not a file that is simply missing.

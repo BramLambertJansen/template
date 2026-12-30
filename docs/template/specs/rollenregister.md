@@ -36,7 +36,7 @@ Fixed `user` and `admin` (beheer) (OV-1), plus roles of the app. Admin role: `mf
   - **Consequence:** a loser of a race between two admins is itself blocked, demoted or deleted, and now gets `FORBIDDEN` instead of `LAST_ADMIN`. The rule itself still decides when
     the actor stays valid: an admin who demotes themself, an invited admin with MFA (valid, not counted), and `app_migrator`.
 - **Dev.** Seed to `src/api/dev/seed-accounts.ts` (`Record<Role, SeedAccount>`, same addresses); one TOTP key (`SEED_ADMIN_TOTP_KEY`) for every admin role; the role switcher and `roleLabels` read `roles.names`.
-- **Adding or removing a role:** golden path in `docs/gouden-pad.md`.
+- **Adding or removing a role:** golden path in `docs/golden-path.md`.
 
 ## Data changes (with grants)
 
@@ -119,14 +119,14 @@ Most edge cases are criteria (AC-7 up to and including AC-12, AC-15 up to and in
 
 ## Also affects
 
-- `check:migrations`, `check:secdef`, `check:snapshot`, `test:db`: pgTAP per policy (`db/tests/roles.sql`), `db/tests/functies.sql`, `db/tests/retention.sql`.
+- `check:migrations`, `check:secdef`, `check:snapshot`, `test:db`: pgTAP per policy (`db/tests/roles.sql`), `db/tests/functions.sql`, `db/tests/retention.sql`.
 - Changed tests (R-TEST-02); completeness can be checked with `git grep -l "definePermissions("` and `git grep -l "ROLES\|\bRole\b" -- src test scripts`:
-  - A, reason `definePermissions(roles, …)`: `src/core/shared/can.test.ts`, `can-unknown-permission.test.ts`, `list-search.test.ts`; `src/core/api/http/partner-route.test.ts`, `request-id.test.ts`; `src/core/api/route/audit.int.test.ts`, `fixture.test-helper.ts`; `src/core/web/lib/guard.test.ts`; `src/core/web/ui/route-error.test.tsx`; `test/audit/ctx-audit.int.test.ts`; `test/datapad/request-id.int.test.ts`; `test/integrations/partner-step.int.test.ts`, `switch.int.test.ts`; `test/outbound/route-guard.int.test.ts`.
-  - B, reason registry instead of `ROLES`/`Role`/`'admin'`: `src/shared/permissions.test.ts`; `src/web/lib/session.test.ts`; `src/web/dev/role-switcher.test.tsx`; `src/core/api/dev/login-as.test.ts`; `src/core/api/http/dev-login.test.ts`; `test/auth/dev-login.int.test.ts`; `test/security/routes.int.test.ts` (security/AC-4), `fixtures.ts`, `controles.ts`, `resources.ts`; `test/rails/new-resource.test.ts`.
+  - A, reason `definePermissions(roles, …)`: `src/core/shared/can.test.ts`, `can-unknown-permission.test.ts`, `list-search.test.ts`; `src/core/api/http/partner-route.test.ts`, `request-id.test.ts`; `src/core/api/route/audit.int.test.ts`, `fixture.test-helper.ts`; `src/core/web/lib/guard.test.ts`; `src/core/web/ui/route-error.test.tsx`; `test/audit/ctx-audit.int.test.ts`; `test/data-path/request-id.int.test.ts`; `test/integrations/partner-step.int.test.ts`, `switch.int.test.ts`; `test/outbound/route-guard.int.test.ts`.
+  - B, reason registry instead of `ROLES`/`Role`/`'admin'`: `src/shared/permissions.test.ts`; `src/web/lib/session.test.ts`; `src/web/dev/role-switcher.test.tsx`; `src/core/api/dev/login-as.test.ts`; `src/core/api/http/dev-login.test.ts`; `test/auth/dev-login.int.test.ts`; `test/security/routes.int.test.ts` (security/AC-4), `fixtures.ts`, `checks.ts`, `resources.ts`; `test/rails/new-resource.test.ts`.
   - C, reason CHECK → FK: `db/tests/user_roles.sql` (`'baas'`: `23514` → `23503`).
 - **Admin check around the lock (AC-10, AC-18 to AC-22)**, risk work and critical (`security definer`, RLS); one PR with spec [privacy](privacy.md), [accountbeheer-uitbreiding](accountbeheer-uitbreiding.md) and
   [veilige-runtime-logging](veilige-runtime-logging.md). One migration, `db/schema.snapshot.sql`; `check:migrations`, `check:secdef`, `check:snapshot`, `test:db`. No new function, policy, grant, permission or
-  error code: `db/tests/functies.sql`, `db/tests/invarianten.sql` and `test/security/resources.ts` stay.
+  error code: `db/tests/functions.sql`, `db/tests/invariants.sql` and `test/security/resources.ts` stay.
   - Reason 1, the loser gets `FORBIDDEN`: `test/auth/roles-races.int.test.ts` (AC-10a: names and the comment at `whileLockHeld`; `expectOneWinner` gets the
     expected code as a parameter, because AC-10b keeps demanding exactly `LAST_ADMIN`), `test/api/account-blocking.int.test.ts` (in the database
     `FORBIDDEN`; via the API 403 `FORBIDDEN` or 401 instead of 409), `test/api/account-lifecycle.int.test.ts` (the three races of `account-lifecycle/AC-8`), `test/api/accounts-audit.int.test.ts` (only the
@@ -141,8 +141,8 @@ Most edge cases are criteria (AC-7 up to and including AC-12, AC-15 up to and in
   - No ADR: ADR 0092 and ADR 0052 stay as they are; a blocked or deactivated account already had no rights.
 - Code in core: `src/core/shared/can.ts`, `src/core/shared/roles.ts` (new), `src/core/shared/limits.ts`; `src/core/api/http/create-app.ts` (`ROLES`, `Role`, `DevLogin`); `src/core/api/route/context.ts`; `src/core/api/db/types.ts`, `test-transaction.ts`; `src/core/web/lib/api-client.ts` (`devLoginAs`); `src/core/api/dev/login-as.ts` (TOTP per admin role), `totp.ts`; `src/core/api/dev/seed-accounts.ts` (seeds move, password and TOTP key stay).
 - Code in the app: `src/shared/roles.ts` (new), `permissions.ts`, the account contracts in `src/core/shared/account/contracts.ts` (since account-module); `src/api/kit.ts`, `app.ts`, `server.ts`, `dev/seed-accounts.ts` (new); the login policy is in `src/core/api/account/login-policy.ts` since account-module; the account actions are in `src/core/api/account/actions.ts` since account-module; `src/web/copy/ui.ts`, `lib/session.ts`, `dev/role-switcher.tsx`, `dev/switch-role.ts`, `src/core/web/account/accounts/invite-dialog.tsx`.
-- Scripts: `scripts/seed.mjs`, `scripts/kit/new-resource.mjs`, `scripts/kit/feiten-secties.mjs`; `scripts/admin-create.mjs` and `scripts/kit/check-new-resource.mjs` keep `'user'`/`'admin'` (base roles).
-- ADR 0092 revises ADR 0040 points 10–11, 0043 points 13, 15–16, 0052 point 6; R-ARCH-02 (+`roles.ts`), R-ARCH-03, R-AUTH-03, R-AUTH-07, R-DB-15, `.claude/rules/`, `docs/gouden-pad.md` follow.
+- Scripts: `scripts/seed.mjs`, `scripts/kit/new-resource.mjs`, `scripts/kit/facts-sections.mjs`; `scripts/admin-create.mjs` and `scripts/kit/check-new-resource.mjs` keep `'user'`/`'admin'` (base roles).
+- ADR 0092 revises ADR 0040 points 10–11, 0043 points 13, 15–16, 0052 point 6; R-ARCH-02 (+`roles.ts`), R-ARCH-03, R-AUTH-03, R-AUTH-07, R-DB-15, `.claude/rules/`, `docs/golden-path.md` follow.
 - Release note for apps: the app files above and an own CHECK (AC-17). Adjust roadmap ST-16: before the trial app (owner 2026-11-11), no decision PR (ADR 0090), exception C.
 
 ## Out of scope

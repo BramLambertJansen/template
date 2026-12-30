@@ -2,7 +2,7 @@
 // through REST, the same locally and in the cloud. It resolves nothing: `pnpm pr:merge` checks the threads. Runs outside the
 // sandbox under the anchor check of the role gate.
 import { call, git, GitHubError, readInput, Refusal, repository, run } from './github-rest.mjs';
-import { fieldOf } from './veld.mjs';
+import { fieldOf } from './field.mjs';
 
 const SCRIPT = 'pr:reply';
 const NUMBER = /^[1-9]\d{0,19}$/;

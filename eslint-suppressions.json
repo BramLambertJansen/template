@@ -4,7 +4,7 @@
       "count": 1
     }
   },
-  "rails/hooks/lib/rolhek.mjs": {
+  "rails/hooks/lib/role-gate.mjs": {
     "complexity": {
       "count": 7
     }
@@ -14,7 +14,7 @@
       "count": 2
     }
   },
-  "rails/hooks/lib/testteller.mjs": {
+  "rails/hooks/lib/test-counter.mjs": {
     "complexity": {
       "count": 2
     }
@@ -27,7 +27,7 @@
       "count": 1
     }
   },
-  "scripts/kit/catalogus-graph.ts": {
+  "scripts/kit/catalog-graph.ts": {
     "complexity": {
       "count": 1
     }
@@ -38,12 +38,12 @@
     }
   },
   "src/core/api/db/pool-privacy.test.ts": {
-    "rails/afwezigheid": {
+    "rails/absence": {
       "count": 1
     }
   },
   "src/core/api/http/route-effects-outcome.test.ts": {
-    "rails/afwezigheid": {
+    "rails/absence": {
       "count": 1
     }
   },
@@ -53,12 +53,12 @@
     }
   },
   "src/core/shared/account/accounts.test.ts": {
-    "rails/negatieve-tabel": {
+    "rails/negative-table": {
       "count": 1
     }
   },
   "src/core/shared/can-unknown-permission.test.ts": {
-    "rails/negatieve-tabel": {
+    "rails/negative-table": {
       "count": 1
     }
   },
@@ -68,22 +68,22 @@
     }
   },
   "src/core/web/lib/list-search-enum-url.test.ts": {
-    "rails/negatieve-tabel": {
+    "rails/negative-table": {
       "count": 1
     }
   },
   "src/core/web/lib/list-search-url.test.ts": {
-    "rails/negatieve-tabel": {
+    "rails/negative-table": {
       "count": 1
     }
   },
   "src/core/web/ui/accordion.test.tsx": {
-    "rails/negatieve-tabel": {
+    "rails/negative-table": {
       "count": 1
     }
   },
   "src/core/web/ui/button-disabled-link.test.tsx": {
-    "rails/negatieve-tabel": {
+    "rails/negative-table": {
       "count": 3
     }
   },
@@ -93,7 +93,7 @@
     }
   },
   "src/core/web/ui/combobox-initial-focus.test.tsx": {
-    "rails/negatieve-tabel": {
+    "rails/negative-table": {
       "count": 1
     }
   },
@@ -103,188 +103,188 @@
     }
   },
   "src/core/web/ui/form-controls.test.tsx": {
-    "rails/negatieve-tabel": {
+    "rails/negative-table": {
       "count": 1
     }
   },
   "src/core/web/ui/heading.test.tsx": {
-    "rails/negatieve-tabel": {
+    "rails/negative-table": {
       "count": 1
     }
   },
   "src/core/web/ui/nav-link-native.test.tsx": {
-    "rails/negatieve-tabel": {
+    "rails/negative-table": {
       "count": 2
     }
   },
   "src/core/web/ui/notice.test.tsx": {
-    "rails/negatieve-tabel": {
+    "rails/negative-table": {
       "count": 1
     }
   },
   "src/core/web/ui/status-badge.test.tsx": {
-    "rails/negatieve-tabel": {
+    "rails/negative-table": {
       "count": 1
     }
   },
   "src/web/features/design-system/editable-details-example.test.tsx": {
-    "rails/negatieve-tabel": {
+    "rails/negative-table": {
       "count": 1
     }
   },
   "test/hooks/authority.test.ts": {
-    "rails/negatieve-tabel": {
+    "rails/negative-table": {
       "count": 2
     }
   },
   "test/hooks/built-evidence.test.ts": {
-    "rails/negatieve-tabel": {
+    "rails/negative-table": {
       "count": 3
     }
   },
   "test/hooks/code-scanning-evidence.test.ts": {
-    "rails/negatieve-tabel": {
+    "rails/negative-table": {
       "count": 1
     }
   },
-  "test/hooks/hooks-van-main.test.ts": {
-    "rails/negatieve-tabel": {
+  "test/hooks/hooks-from-main.test.ts": {
+    "rails/negative-table": {
       "count": 1
     }
   },
-  "test/hooks/meting.test.ts": {
-    "rails/afwezigheid": {
+  "test/hooks/metrics.test.ts": {
+    "rails/absence": {
       "count": 2
     }
   },
-  "test/hooks/rolhek-beslisroute.test.ts": {
-    "rails/afwezigheid": {
+  "test/hooks/role-gate-decision-route.test.ts": {
+    "rails/absence": {
       "count": 2
     }
   },
-  "test/hooks/rolhek-git-map.test.ts": {
-    "rails/afwezigheid": {
+  "test/hooks/role-gate-git-map.test.ts": {
+    "rails/absence": {
       "count": 2
     }
   },
-  "test/hooks/rolhek-onderhoud.test.ts": {
-    "rails/afwezigheid": {
+  "test/hooks/role-gate-maintenance.test.ts": {
+    "rails/absence": {
       "count": 1
     }
   },
-  "test/hooks/rolhek-pr-merge.test.ts": {
-    "rails/negatieve-tabel": {
+  "test/hooks/role-gate-pr-merge.test.ts": {
+    "rails/negative-table": {
       "count": 2
     }
   },
   "test/hooks/runner-authority.test.ts": {
-    "rails/negatieve-tabel": {
+    "rails/negative-table": {
       "count": 6
     }
   },
-  "test/hooks/statusregel.test.ts": {
-    "rails/afwezigheid": {
+  "test/hooks/status-line.test.ts": {
+    "rails/absence": {
       "count": 1
     }
   },
-  "test/rails/archief-check-docs.test.ts": {
-    "rails/afwezigheid": {
+  "test/rails/archive-check-docs.test.ts": {
+    "rails/absence": {
       "count": 1
     }
   },
-  "test/rails/leerpunt-sjabloon.test.ts": {
-    "rails/afwezigheid": {
+  "test/rails/coherence-checks-roles.test.ts": {
+    "rails/absence": {
       "count": 1
     }
   },
-  "test/rails/leesbudget-instructies.test.ts": {
-    "rails/afwezigheid": {
+  "test/rails/lesson-template.test.ts": {
+    "rails/absence": {
       "count": 1
     }
   },
-  "test/rails/leesbudget.test.ts": {
-    "rails/afwezigheid": {
-      "count": 2
-    },
-    "rails/negatieve-tabel": {
+  "test/rails/metrics-event-chain.test.ts": {
+    "rails/absence": {
       "count": 1
     }
   },
-  "test/rails/meting-eventketen.test.ts": {
-    "rails/afwezigheid": {
+  "test/rails/metrics-key-figures-pr-table.test.ts": {
+    "rails/absence": {
       "count": 1
     }
   },
-  "test/rails/meting-kerncijfers-pr-tabel.test.ts": {
-    "rails/afwezigheid": {
-      "count": 1
-    }
-  },
-  "test/rails/meting-labels.test.ts": {
-    "rails/afwezigheid": {
+  "test/rails/metrics-labels.test.ts": {
+    "rails/absence": {
       "count": 3
     }
   },
-  "test/rails/meting-sandbox-werkstraat.test.ts": {
-    "rails/afwezigheid": {
+  "test/rails/metrics-sandbox-workflow.test.ts": {
+    "rails/absence": {
       "count": 1
     }
   },
-  "test/rails/meting-volume.test.ts": {
-    "rails/afwezigheid": {
+  "test/rails/metrics-volume.test.ts": {
+    "rails/absence": {
       "count": 1
     }
   },
-  "test/rails/new-resource-lijst.test.ts": {
-    "rails/afwezigheid": {
+  "test/rails/new-resource-list.test.ts": {
+    "rails/absence": {
       "count": 2
     },
-    "rails/negatieve-tabel": {
+    "rails/negative-table": {
       "count": 1
     }
   },
-  "test/rails/new-resource-spec-vorm.test.ts": {
-    "rails/afwezigheid": {
+  "test/rails/new-resource-spec-form.test.ts": {
+    "rails/absence": {
       "count": 1
     }
   },
-  "test/rails/samenhang-checks-rollen.test.ts": {
-    "rails/afwezigheid": {
+  "test/rails/reading-budget-instructions.test.ts": {
+    "rails/absence": {
+      "count": 1
+    }
+  },
+  "test/rails/reading-budget.test.ts": {
+    "rails/absence": {
+      "count": 2
+    },
+    "rails/negative-table": {
       "count": 1
     }
   },
   "test/rails/security-review-skill.test.ts": {
-    "rails/afwezigheid": {
+    "rails/absence": {
       "count": 1
     }
   },
-  "test/rails/spec-en-bouw.test.ts": {
-    "rails/afwezigheid": {
+  "test/rails/spec-and-build.test.ts": {
+    "rails/absence": {
       "count": 1
     }
   },
   "test/scripts/check-image-inputs.test.ts": {
-    "rails/negatieve-tabel": {
+    "rails/negative-table": {
       "count": 2
     }
   },
   "test/scripts/dependency-readiness.test.ts": {
-    "rails/negatieve-tabel": {
+    "rails/negative-table": {
       "count": 2
     }
   },
   "test/scripts/guard-workflow.test.ts": {
-    "rails/afwezigheid": {
+    "rails/absence": {
       "count": 5
     }
   },
   "test/scripts/runner-inputs.test.ts": {
-    "rails/afwezigheid": {
+    "rails/absence": {
       "count": 2
     }
   },
-  "test/ui/semantische-tokens.test.ts": {
-    "rails/afwezigheid": {
+  "test/ui/semantic-tokens.test.ts": {
+    "rails/absence": {
       "count": 1
     }
   }

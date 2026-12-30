@@ -1,4 +1,4 @@
-// First admin and emergency exit (spec accountbeheer; runbook docs/operations/eerste-admin.md), for whoever has
+// First admin and emergency exit (spec accountbeheer; runbook docs/operations/first-admin.md), for whoever has
 // MIGRATOR_DATABASE_URL. On a database that is not local or test only a person in their own terminal, who types the host
 // name (spec production-database-guard). New address: account + invitation mail; existing account: role
 // admin, optionally clear 2FA and/or a new password link. The order of the recovery steps, and what each one ends:

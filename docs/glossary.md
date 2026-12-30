@@ -132,6 +132,9 @@ confirms them with the merge. A term that is still open when its phase starts go
 | reviewer report `goedgekeurd onder voorbehoud van runnerchecks` | `approved subject to runner checks` |
 | environment `KIT_MELDING`, value `uit` | `KIT_NOTIFY`, value `off` |
 | environment `GATE_WEINIG_GEHEUGEN`, `METING_DIR`, `METING_GH`, `METING_GH_TIMEOUT_MS` | `GATE_LOW_MEMORY`, `METRICS_DIR`, `METRICS_GH`, `METRICS_GH_TIMEOUT_MS` |
+| environment `RAILS_ANKER`, `KIT_MELDING_TITEL`, `KIT_MELDING_TEKST`, `UI_DEEL`, `DEEL` | `RAILS_ANCHOR`, `KIT_NOTIFY_TITLE`, `KIT_NOTIFY_TEXT`, `UI_SHARD`, `SHARD` |
+| environment `NIEUWE_APP_WERKMAP`, `NIEUWE_APP_BEZETTE_POORTEN`, `NIEUWE_APP_INOTIFY_WATCHES`, `NIEUWE_APP_OS_RELEASE`, `NIEUWE_APP_PID1_COMM` | `NEW_APP_WORKTREE`, `NEW_APP_BUSY_PORTS`, `NEW_APP_INOTIFY_WATCHES`, `NEW_APP_OS_RELEASE`, `NEW_APP_PID1_COMM` |
+| environment in tests `KOOI_GEHEIM`, `KOOI_HOME`, `NEGEER_TERM`, `HOOK_VEROUDER`, `STUB_MIGRATIES`, `STUB_FAALT`, `MISE_FAALT`, `MISE_ONTBREEKT`, `MISE_BLIJFT_ONTBREKEN`, `PNPM_VERSIE` | `CAGE_SECRET`, `CAGE_HOME`, `IGNORE_TERM`, `HOOK_AGE`, `STUB_MIGRATIONS`, `STUB_FAILS`, `MISE_FAILS`, `MISE_MISSING`, `MISE_STAYS_MISSING`, `PNPM_VERSION` |
 | facts line `Begin met de feiten` / `Begin met taakrelevante feiten` | `Start with the facts` / `Start with task-relevant facts` |
 | labels `leerpunt-onvolledig`, `leerpunt-zonder-bewijs` | `lesson-incomplete`, `lesson-without-evidence` |
 | issue title `Toolchain: achterstand of volgende major` | `Toolchain: backlog or next major` |

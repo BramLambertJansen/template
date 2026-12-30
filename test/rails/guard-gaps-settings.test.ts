@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, test } from 'vitest';
-import { covers } from '../../scripts/kit/zonder-prompt.mjs';
+import { covers } from '../../scripts/kit/without-prompt.mjs';
 
 // Spec guard-gaps-followup, parts A and B: permission rules of the template. A deny refuses a gh command that sends a
 // secret file; an ask comes before git throws away work that was never committed. A convenience, not a boundary.

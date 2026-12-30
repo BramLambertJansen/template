@@ -1,6 +1,6 @@
 // The form of an AC id (gebouwd-zonder-nummer/AC-30): `AC-<n>` with an optional single lowercase letter suffix (`AC-5b`).
 // A regex source string, so every reader builds its own pattern; callers end it with a tail such as `(?![\w-])` so that
-// `AC-5bc` and `AC-5B` are no id. Its own module, because ac-dekking.mjs imports document-state.mjs.
+// `AC-5bc` and `AC-5B` are no id. Its own module, because ac-coverage.mjs imports document-state.mjs.
 export const AC_NR = 'AC-\\d+[a-z]?';
 
 /**

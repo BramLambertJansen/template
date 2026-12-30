@@ -19,12 +19,12 @@ export interface Contract<
   readonly input: I;
   readonly output: O;
   readonly permission: Permission;
-  // Rate limit category (spec rate-limit); without one: GET → lezen, otherwise schrijven. It cannot be turned off.
+  // Rate limit category (spec rate-limit); without one: GET → read, otherwise write. It cannot be turned off.
   readonly rateLimit?: RateLimitCategory;
 }
 
 export function rateLimitCategory(contract: Pick<Contract, 'method' | 'rateLimit'>): RateLimitCategory {
-  return contract.rateLimit ?? (contract.method === 'GET' ? 'lezen' : 'schrijven');
+  return contract.rateLimit ?? (contract.method === 'GET' ? 'read' : 'write');
 }
 
 function isStrict(schema: z.ZodObject): boolean {

@@ -42,7 +42,7 @@ n/a — no new service. One more read through the GitHub contents API that the s
 
 ## Copy the shape of
 
-- `scripts/kit/pr-merge.mjs` — `isTestbestand()` and `verwijderdeTest()`: which names are tests. Here every rename of a test counts, also to another test name.
+- `scripts/kit/pr-merge.mjs` — `isTestFile()` and `removedTest()`: which names are tests. Here every rename of a test counts, also to another test name.
 - `starter/scripts/kit/pr-merge.mjs` — `pathReasons()`: how it reads a file on the tip, reads all pages of the file list and refuses when it cannot.
 
 ## Reuse and UX
@@ -82,7 +82,7 @@ All in the script are judged through `judgeMerge()` with a fake `api`, for a PR 
 - **app-landing-floor/AC-12** — Given a file without `status`, with a status that is no text or not in the table, or with `renamed` and no previous name, then the only reason is `the files of the PR or CODEOWNERS on main cannot be read: the owner lands it`. Test: `test/starter/landing-floor.test.ts`
 - **app-landing-floor/AC-13** — Given a PR that touches `package.json` and `eslint.config.js` and removes `src/api/a.test.ts` (example), then the reasons are those of the owner path, the kit file and the test, in that order. Test: `test/starter/landing-floor.test.ts`
 - **app-landing-floor/AC-14** — `starter/docs/landing-boundary.md` has the texts of "Also affects", and its list of the fixed floor names every entry of `FLOOR`, without the leading `/` or `/**/`. Test: `test/starter/landing-floor.test.ts`
-- **app-landing-floor/AC-15** — `starter/docs/gouden-pad.md` has the sentence of "Also affects" about who lands the security lists. Test: `test/starter/landing-floor.test.ts`
+- **app-landing-floor/AC-15** — `starter/docs/golden-path.md` has the sentence of "Also affects" about who lands the security lists. Test: `test/starter/landing-floor.test.ts`
 
 ## Edge cases
 
@@ -121,7 +121,7 @@ All in the script are judged through `judgeMerge()` with a fake `api`, for a PR 
   - `the file list, CODEOWNERS or .kit/owned.json cannot be read, the list is incomplete (GitHub caps it at 3000 files), or .kit/owned.json names no file of the kit.` (`.kit/owned.json` is a code span)
 - The line about the tests also names `test/starter/landing-floor.test.ts`.
 
-**`starter/docs/gouden-pad.md`,** "New resource" step 2, after "the kit files in `db/tests` are not edited.": `` The owner lands every change in `db/tests/app/` and `test/security/app/`. ``
+**`starter/docs/golden-path.md`,** "New resource" step 2, after "the kit files in `db/tests` are not edited.": `` The owner lands every change in `db/tests/app/` and `test/security/app/`. ``
 
 **No change in the five files that an app loads each session.** "Merging" in `starter/CLAUDE.kit.md` stays true: it says when the main session may land and leaves the paths to `CODEOWNERS`. It does not name kit files outside the floor or removed tests: the four bytes left there do not hold it, and the script says it when it refuses. `starter/.claude/skills/deliver/landing.md` points to the boundary page for what the script refuses.
 

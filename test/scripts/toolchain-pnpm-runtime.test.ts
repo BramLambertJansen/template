@@ -89,7 +89,7 @@ test('missing packageManager is refused closed', () => {
   expectDiagnosis(root, ['packageManager']);
 });
 
-// fix/toolchain-pnpm-timeout: under a full suite (many parallel feiten.mjs processes) `pnpm --version` takes
+// fix/toolchain-pnpm-timeout: under a full suite (many parallel facts.mjs processes) `pnpm --version` takes
 // longer than the old 5 s; a slow pnpm is not a missing pnpm and gets its own diagnosis.
 test('PNPM_TIMEOUT_MS is 20000', () => {
   expect(PNPM_TIMEOUT_MS).toBe(20000);

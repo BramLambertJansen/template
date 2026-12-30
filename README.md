@@ -28,7 +28,7 @@ Start at the [reading guide](docs/README.md).
 |---|---|
 | [Framework](docs/framework.md) | Architecture and development agreements |
 | [Open work](https://github.com/BramLambertJansen/template/issues) | What is planned and why |
-| [Building a feature](docs/gouden-pad.md) | An extension from database to screen |
+| [Building a feature](docs/golden-path.md) | An extension from database to screen |
 | [Definition of Done](docs/dod.md) | Checking and delivering a change |
 | [Agent instructions](AGENTS.md) | Working with a code agent; Claude Code also reads [CLAUDE.md](CLAUDE.md) |
 
@@ -50,15 +50,15 @@ pnpm dev
 
 This starts Postgres and Mailpit, applies migrations and starts the API and web app. By default the web app is at `http://localhost:5173`, the API on port 8787 and Mailpit at `http://localhost:54324`.
 
-If something does not start, run `scripts/doctor.sh`: it gives a repair step per problem. `pnpm dev` says when a port is taken; how to choose other ports is in the [reference](docs/app-naslag.md#reference-daily-work).
+If something does not start, run `scripts/doctor.sh`: it gives a repair step per problem. `pnpm dev` says when a port is taken; how to choose other ports is in the [reference](docs/app-reference.md#reference-daily-work).
 
 ### Local accounts
 
-`pnpm dev` creates an admin and a user, for local use only. Their addresses, the password and the code for your authenticator app are in the [reference](docs/app-naslag.md#local-accounts).
+`pnpm dev` creates an admin and a user, for local use only. Their addresses, the password and the code for your authenticator app are in the [reference](docs/app-reference.md#local-accounts).
 
 ## Cloud
 
-You can also give tasks from a phone or browser, through a cloud session of Claude Code. Set up one environment for all repos from the template once, with the content of `scripts/cloud-omgeving.sh` as its setup script. The steps are in [docs/ENVIRONMENT.md](docs/ENVIRONMENT.md#opzetten).
+You can also give tasks from a phone or browser, through a cloud session of Claude Code. Set up one environment for all repos from the template once, with the content of `scripts/cloud-environment.sh` as its setup script. The steps are in [docs/ENVIRONMENT.md](docs/ENVIRONMENT.md#opzetten).
 
 ## Checks
 
@@ -67,20 +67,20 @@ You can also give tasks from a phone or browser, through a cloud session of Clau
 | `pnpm gate:fast` | Formatting, lint, types, architecture rules and unit tests |
 | `pnpm gate:slow` | Database and integration tests, screen tests and schema snapshot |
 | `pnpm ratchet` | Architecture and documentation checks against the existing baseline |
-| `pnpm check:catalogus` | Reachable UI examples and finite string variants |
-| `pnpm check:schillen` | Contract test per shell and a shell under every layout route |
+| `pnpm check:catalog` | Reachable UI examples and finite string variants |
+| `pnpm check:shells` | Contract test per shell and a shell under every layout route |
 | `pnpm check:storage-adapters` | Contract test suite on every storage adapter (`defineFileStorage`) |
 | `pnpm build` | TypeScript and the production build of the web app |
 | `scripts/doctor.sh` | The local development environment |
-| `node scripts/kit/feiten.mjs` | Available checks, registrations and document statuses |
+| `node scripts/kit/facts.mjs` | Available checks, registrations and document statuses |
 
 Database and screen tests run in the runner container. See [ADR 0044](docs/template/adr/0044-tests-buiten-de-sandbox.md) for the setup and [the DoD](docs/dod.md) for checks per change. GitHub Actions runs the checks; branch protection is set up separately.
 
-The [agent procedure](docs/operations/agent-doorloop.md) describes task-bound core development, status bookkeeping based on owner decisions and automatic runner/CI follow-up. The agent processes the evidence; the owner decides on the content and merges.
+The [agent procedure](docs/operations/agent-walkthrough.md) describes task-bound core development, status bookkeeping based on owner decisions and automatic runner/CI follow-up. The agent processes the evidence; the owner decides on the content and merges.
 
 ## Starting a new app
 
-Check the [supported operating systems](START-NIEUWE-APP.md#supported-operating-systems) first. Then start through [START-NIEUWE-APP.md](START-NIEUWE-APP.md), the only start route. The [setup playbook](docs/nieuwe-app.md) has the steps after that. An app is made from [app-starter](https://github.com/BramLambertJansen/app-starter), not from this repository, and cannot take over a newer version yet.
+Check the [supported operating systems](START-NEW-APP.md#supported-operating-systems) first. Then start through [START-NEW-APP.md](START-NEW-APP.md), the only start route. The [setup playbook](docs/new-app.md) has the steps after that. An app is made from [app-starter](https://github.com/BramLambertJansen/app-starter), not from this repository, and cannot take over a newer version yet.
 
 A first app must still prove that starting goes smoothly; open work is in the [issues](https://github.com/BramLambertJansen/template/issues).
 

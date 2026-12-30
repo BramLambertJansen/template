@@ -31,9 +31,9 @@ n/a — no external service.
 
 ## Copy the shape of
 
-- `scripts/kit/check-migrations.mjs` — `vergelijkingspunt`: merge-base, and on main the first parent of HEAD (lesson
-  #809); `baseOnleesbaar` for the text with `git fetch origin main`.
-- `scripts/kit/leesbudget.mjs` — `basisVan` (already shared with `scripts/kit/ac-dekking.mjs` and `scripts/kit/check-docs.mjs`) and `zonderBasis`.
+- `scripts/kit/check-migrations.mjs` — `comparisonPoint`: merge-base, and on main the first parent of HEAD (lesson
+  #809); `baseUnreadable` for the text with `git fetch origin main`.
+- `scripts/kit/reading-budget.mjs` — `baseOf` (already shared with `scripts/kit/ac-coverage.mjs` and `scripts/kit/check-docs.mjs`) and `withoutBase`.
 - `scripts/kit/check-roadmap.mjs` (withdrawn) — `existsSync` filter on `git ls-files -z`.
 
 ## Reuse and UX
@@ -41,7 +41,7 @@ n/a — no external service.
 n/a — no UI. The message without a base follows the shape of the existing ratchet messages (`✗ <check>: <sleutel>` and
 one line of explanation). Texts:
 
-- Without a base (`fout` from `vergelijkingsbasis`, with `<base>` the short name of the ref, default `origin/main`):
+- Without a base (`fout` from `comparisonBase`, with `<base>` the short name of the ref, default `origin/main`):
   `no base: <base> is missing or has no merge-base with HEAD; fetch it with git fetch origin main (in CI: fetch-depth: 0)`.
   Shallow clone on main without a readable parent:
   `no base: the clone is shallow and HEAD^1 is missing; fetch the history with git fetch --unshallow origin (in CI: fetch-depth: 0)`.
@@ -57,7 +57,7 @@ one line of explanation). Texts:
 
 ## Ontwerp
 
-New module `scripts/kit/basis.mjs` with `vergelijkingsbasis(root, base = 'refs/remotes/origin/main')`. Result:
+New module `scripts/kit/base.mjs` with `comparisonBase(root, base = 'refs/remotes/origin/main')`. Result:
 `{ basis: string | null, opMain: boolean, fout: string | null }`.
 
 | State | `basis` | `opMain` | `fout` |
@@ -74,37 +74,37 @@ New module `scripts/kit/basis.mjs` with `vergelijkingsbasis(root, base = 'refs/r
 dirty worktree keeps local work on a fresh branch (no commit yet) comparable with HEAD; without that row the previous
 merge on main would be counted and a fixture with one commit would compare with nothing.
 
-Users: `ac-toets.mjs`, `schaduw.mjs` (`schaduw-register`), `leesbudget.mjs` (`basisVan`, `zonderBasis`, so also the
-shrink check, `ac-dekking.mjs` and, in `check-docs.mjs`, fragment and changelog retention and the AC coverage), `onderdrukkingen.mjs`,
-`check-roadmap.mjs` and `check-migrations.mjs` (also via `migratie-volgorde.mjs`). None of those files still calls
-`git merge-base` itself. Without a base the "let op" lines and the difference between local and CI disappear: `acToetsUitGit` and
-`registerViolations` no longer get `inCi`/`ci`, `acToetsMeldingen` is removed and `zonderBasis` gives only a
-violation. `onderdrukkingenUitGit` keeps `inCi` only for an invalid `eslint-suppressions.json` on the base
+Users: `ac-check.mjs`, `schaduw.mjs` (`schaduw-register`), `reading-budget.mjs` (`baseOf`, `withoutBase`, so also the
+shrink check, `ac-coverage.mjs` and, in `check-docs.mjs`, fragment and changelog retention and the AC coverage), `suppressions.mjs`,
+`check-roadmap.mjs` and `check-migrations.mjs` (also via `migration-order.mjs`). None of those files still calls
+`git merge-base` itself. Without a base the "let op" lines and the difference between local and CI disappear: `acChecksFromGit` and
+`registerViolations` no longer get `inCi`/`ci`, `acToetsMeldingen` is removed and `withoutBase` gives only a
+violation. `suppressionsFromGit` keeps `inCi` only for an invalid `eslint-suppressions.json` on the base
 (onderdrukkingen-ratchet/AC-3, unchanged). `schaduw-termijn` keeps its `ci` if it governs something there other than the
 base. `GITHUB_ACTIONS` keeps determining the prefix `::error::` of `check:roadmap`.
 
 `check-migrations` compares the rules for changed and deleted migrations and the order against `basis` (so on main
 HEAD^1, so that a commit on main is also checked afterwards for changed migrations); name shape and duplicate version
-also run with `basis: null` without `fout` (template-update/AC-5). `migratie-volgorde.mjs` follows `opMain` from the table: with an
+also run with `basis: null` without `fout` (template-update/AC-5). `migration-order.mjs` follows `opMain` from the table: with an
 uncommitted migration on a fresh branch it proposes a rename instead of "op main niet te hernoemen".
 
 `check-docs.mjs` reads the tracked files with `git ls-files -z` (split on `\0`). A path that is in the index but not on
-disk drops out of the list for all rules and gives the strict violation from Reuse and UX in `docsKrimp`.
+disk drops out of the list for all rules and gives the strict violation from Reuse and UX in `docsShrink`.
 
 ## Acceptance criteria
 
 - **gate-basis/AC-1** — Given a temporary repo with `origin/main` and a branch with its own commit, when
-  `vergelijkingsbasis` runs, then `basis` is the merge-base, `opMain` false and `fout` null; with the same branch plus an
-  uncommitted change, nothing different. Test: `test/rails/gate-basis.test.ts`
+  `comparisonBase` runs, then `basis` is the merge-base, `opMain` false and `fout` null; with the same branch plus an
+  uncommitted change, nothing different. Test: `test/rails/gate-base.test.ts`
 - **gate-basis/AC-2** — Given HEAD equal to `origin/main` with two commits and a clean worktree, then `basis` is the
   first parent of HEAD and `opMain` true; likewise with HEAD an ancestor of `origin/main` (repeated run); with one commit
   (no parent) `basis` is null, `opMain` true and `fout` null; in a shallow clone (`git clone --depth 1`) on `origin/main`
-  `basis` is null and `fout` names `git fetch --unshallow`. Test: `test/rails/gate-basis.test.ts`
+  `basis` is null and `fout` names `git fetch --unshallow`. Test: `test/rails/gate-base.test.ts`
 - **gate-basis/AC-3** — Given HEAD equal to `origin/main` and a changed or staged tracked file, then `basis`
-  is HEAD and `opMain` false; an untracked file alone does not change that (row 4 applies). Test: `test/rails/gate-basis.test.ts`
+  is HEAD and `opMain` false; an untracked file alone does not change that (row 4 applies). Test: `test/rails/gate-base.test.ts`
 - **gate-basis/AC-4** — Given a repo without `refs/remotes/origin/main`, or with an `origin/main` without common
   history with HEAD, then `basis` is null and `fout` names `git fetch origin main`; the result is the same with and without
-  `GITHUB_ACTIONS=true`. Test: `test/rails/gate-basis.test.ts`
+  `GITHUB_ACTIONS=true`. Test: `test/rails/gate-base.test.ts`
 - **gate-basis/AC-5** — Given a worktree without `origin/main` and without `GITHUB_ACTIONS`, when `pnpm ratchet` runs,
   then the result is red with strict violations `docs:normen:geen-basis`, `docs:ac-toets:geen-basis` (`<wat>`: ac-toets),
   `onderdrukkingen:geen-basis` (`<wat>`: "de ratchet op eslint-suppressions.json") and `geen-basis` in
@@ -112,28 +112,28 @@ disk drops out of the list for all rules and gives the strict violation from Reu
   and UX; `<wat>` of `docs:normen:geen-basis` is: "de krimpcontrole, het fragment- en changelogbehoud, de AC-dekking en de
   AC-tekst tegenover main". No message in the ratchet starts with `let op: geen merge-base` any more. With `GITHUB_ACTIONS=true`
   the same keys.
-  Test: `test/rails/gate-basis.test.ts`
+  Test: `test/rails/gate-base.test.ts`
 - **gate-basis/AC-6** — Given a repo in which HEAD is at `origin/main` with a clean worktree and the last commit adds an
   AC without `Toets:`, then `ac-toets` is red for that AC; without such a change in the last commit, green (the case of
   the roadmap went with it, ADR 0134). So on main the diff
-  gates compare the last commit with its first parent, not HEAD with HEAD. Test: `test/rails/gate-basis.test.ts`
-- **gate-basis/AC-7** — Changed by spec schaduwmodus-weg (`schaduw.mjs` is gone): none of `scripts/kit/ac-toets.mjs`, `leesbudget.mjs`, `onderdrukkingen.mjs`,
+  gates compare the last commit with its first parent, not HEAD with HEAD. Test: `test/rails/gate-base.test.ts`
+- **gate-basis/AC-7** — Changed by spec schaduwmodus-weg (`schaduw.mjs` is gone): none of `scripts/kit/ac-check.mjs`, `reading-budget.mjs`, `suppressions.mjs`,
   `check-migrations.mjs` and `check-docs.mjs` passes `'merge-base'` as an argument to git (the text
   `['merge-base'`), and each one that compares against the base
-  imports `vergelijkingsbasis` (directly or via `basisVan` from `leesbudget.mjs`). Test: `test/rails/gate-basis.test.ts`
+  imports `comparisonBase` (directly or via `baseOf` from `reading-budget.mjs`). Test: `test/rails/gate-base.test.ts`
 - **gate-basis/AC-8** — Given a tracked file `docs/café.md` and a tracked document that links to it
   (a Markdown link with that path), when `docsViolations` runs (default `core.quotePath`), then no dead link and no missing path
   for `docs/café.md`. Test: `test/rails/check-docs-index.test.ts`
 - **gate-basis/AC-9** — Given a tracked `.md` file deleted with `rm` (not `git rm`), when `pnpm ratchet`
-  runs (with `origin/main` in the fixture), then it does not end in an exception: `docsKrimp` gives exactly one violation
+  runs (with `origin/main` in the fixture), then it does not end in an exception: `docsShrink` gives exactly one violation
   with the key `docs:index-zonder-bestand:<pad>`
-  with the text from Reuse and UX, and `docsViolations` and `docsMeldingen` skip the path without an error.
+  with the text from Reuse and UX, and `docsViolations` and `docsMessages` skip the path without an error.
   Test: `test/rails/check-docs-index.test.ts`
 - **gate-basis/AC-10** — Given HEAD equal to `origin/main` with two commits and a clean worktree, in which the object of
   `HEAD^{tree}` is unreadable so that `git diff --quiet HEAD` exits with a status of 128 or higher, when
-  `vergelijkingsbasis` runs, then `basis` is null, `opMain` false and `fout` starts with
+  `comparisonBase` runs, then `basis` is null, `opMain` false and `fout` starts with
   `no base: git diff --quiet HEAD failed with status ` and contains git's stderr; a git error is never read as a dirty
-  worktree (HEAD against HEAD, fail open). Test: `test/rails/gate-basis.test.ts`
+  worktree (HEAD against HEAD, fail open). Test: `test/rails/gate-base.test.ts`
 
 Revised ACs in other specs (R-TEST-02: the behaviour changes, the test gets a `GEWIJZIGD` line):
 
@@ -165,27 +165,27 @@ Revised ACs in other specs (R-TEST-02: the behaviour changes, the test gets a `G
 
 ## Also affects
 
-`scripts/kit/basis.mjs` (new), `scripts/kit/ac-toets.mjs`, `scripts/kit/schaduw.mjs` (withdrawn), `scripts/kit/leesbudget.mjs`,
-`scripts/kit/ac-dekking.mjs`, `scripts/kit/onderdrukkingen.mjs`, `scripts/kit/check-docs.mjs`, `scripts/kit/check-roadmap.mjs` (withdrawn),
-`scripts/kit/check-migrations.mjs`, `scripts/kit/migratie-volgorde.mjs`, `scripts/kit/ratchet.mjs` (no more `inCi`, no
+`scripts/kit/base.mjs` (new), `scripts/kit/ac-check.mjs`, `scripts/kit/schaduw.mjs` (withdrawn), `scripts/kit/reading-budget.mjs`,
+`scripts/kit/ac-coverage.mjs`, `scripts/kit/suppressions.mjs`, `scripts/kit/check-docs.mjs`, `scripts/kit/check-roadmap.mjs` (withdrawn),
+`scripts/kit/check-migrations.mjs`, `scripts/kit/migration-order.mjs`, `scripts/kit/ratchet.mjs` (no more `inCi`, no
 "let op" lines without a base, header comment), `scripts/kit/gates.mjs` (description of `pnpm ratchet`),
-`test/scripts/ratchet-modules-los.test.ts` (the new module), the existing tests of the revised ACs (among others
-`test/rails/ac-toets.test.ts` with `acToetsMeldingen`, `test/rails/leesbudget.test.ts`, `test/rails/krimp-op-normen.test.ts`,
-`test/rails/onderdrukkingen-ratchet.test.ts`, `test/rails/ac-dekking-basis.test.ts`, `test/rails/schaduw-register.test.ts` (withdrawn)
+`test/scripts/ratchet-modules-loose.test.ts` (the new module), the existing tests of the revised ACs (among others
+`test/rails/ac-check.test.ts` with `acToetsMeldingen`, `test/rails/reading-budget.test.ts`, `test/rails/shrink-on-norms.test.ts`,
+`test/rails/suppressions-ratchet.test.ts`, `test/rails/ac-coverage-base.test.ts`, `test/rails/schaduw-register.test.ts` (withdrawn)
 and `test/rails/schaduw-termijn.test.ts` (withdrawn) with `{ ci }`, the migration tests of template-update), the specs with
-revised ACs, `docs/operations/agent-doorloop.md` (without `origin/main` the ratchet is red), a changelog fragment.
+revised ACs, `docs/operations/agent-walkthrough.md` (without `origin/main` the ratchet is red), a changelog fragment.
 `check:secdef`, `test:db`, `test/security/resources.ts` and permission tests: n/a (no database, route or permission).
 
 ## Out of scope
 
 `format:check` and `format` in `package.json` (owner path, decision PR): prettier already fails there with the path in the message.
-`leespad.mjs`, `reviewpakket.mjs` and `check-core.mjs`: measurement or their own base argument, not a
+`reading-path.mjs`, `review-package.mjs` and `check-core.mjs`: measurement or their own base argument, not a
 gate of this kind. `check-docs-drift.mjs`: only a warning (exit 0) with its own merge-base. An invalid
 `eslint-suppressions.json` on the base (onderdrukkingen-ratchet/AC-3) keeps its behaviour.
 
 ## Test plan
 
-`test/rails/gate-basis.test.ts`: temporary git repos per state from the table (AC-1 to AC-4), the ratchet channels without
+`test/rails/gate-base.test.ts`: temporary git repos per state from the table (AC-1 to AC-4), the ratchet channels without
 `origin/main` with and without `GITHUB_ACTIONS` (AC-5), a repo on main with a bad last commit (AC-6), a text scan
 of the scripts (AC-7) and a repo on main whose HEAD tree object was removed (AC-10). `test/rails/check-docs-index.test.ts`: AC-8 and AC-9 in a temporary repo. Per AC at least one failing
 case that must be red (R-PRIN-04). The tester first writes the failing tests and the `GEWIJZIGD` lines in the existing

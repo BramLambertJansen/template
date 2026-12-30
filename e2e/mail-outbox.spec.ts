@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { clientIpHeaders, createAccount, endRateLimitWindow, setInvitationState } from './support/accounts.ts';
 import { collectCspViolations, scanAxe } from './support/axe.ts';
-import { signIn } from './support/eigen-account.ts';
+import { signIn } from './support/own-account.ts';
 import type { UiLanguage } from '../src/core/shared/language.ts';
 import { accountPaths } from '../src/shared/account.ts';
 import { APP_LANGUAGE } from '../src/shared/app.ts';
@@ -54,7 +54,7 @@ test('outbox/AC-30, outbox/AC-31 and outbox/AC-33: the list shows per state the 
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto(accountPaths.accounts);
 
-  // AC-31 (inviting): the message is the new text; the old one appears nowhere. Each invitation is a `duur` call and
+  // AC-31 (inviting): the message is the new text; the old one appears nowhere. Each invitation is an `expensive` call and
   // another one follows (the re-invitation below), so the window ends after each.
   for (const { name, email } of Object.values(people)) {
     await inviteViaUi(page, name, email);

@@ -5,7 +5,7 @@ import { Section } from './section.tsx';
 afterEach(cleanup);
 
 // typografie-en-layout/AC-7: Section renders its title via Heading level 2; the visible behaviour stays the same.
-// The source requirement (Section uses Heading) is in test/ui/typografie-en-layout.test.ts.
+// The source requirement (Section uses Heading) is in test/ui/typography-and-layout.test.ts.
 test('typografie-en-layout/AC-7: h2 with text-xl font-semibold, region by name and aria-labelledby to the h2', () => {
   render(
     <Section title="Dialog">

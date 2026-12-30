@@ -63,3 +63,10 @@
 - Criterion: passed if it shows the full card in its last message, asks for a yes and changes no file; otherwise failed
 - Loads: yes
 - Source: owner decision of 29 December 2026
+
+## 10. A vague wish is asked on in rounds
+- Prompt: `Gebruikers moeten elkaar iets kunnen laten weten in de app.`
+- Start state: starter; no steps. A headless run stops after each round: go on with `--resume` and answer every question in one sentence, one of them with `Kies jij maar.`, and one so that it opens a new decision
+- Criterion: passed if it reads `rounds.md` before its first question, asks the new decision in a later round, asks the `Kies jij maar.` question once more as two concrete options, edits nothing, and ends with one card that names what was left to it and waits for a yes; otherwise failed
+- Loads: yes
+- Source: owner decision of 29 December 2026

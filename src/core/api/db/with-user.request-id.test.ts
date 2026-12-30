@@ -28,7 +28,7 @@ describe('withUser: requestId (audit/AC-4)', () => {
       withUser(actor, () => Promise.resolve(null), {
         requestId: '',
         readOnly: true,
-        rateLimit: { bucket: 'lezen', windowSeconds: 60, max: 1 },
+        rateLimit: { bucket: 'read', windowSeconds: 60, max: 1 },
       }),
     ).rejects.toThrow('empty requestId');
     expect(connect).not.toHaveBeenCalled();

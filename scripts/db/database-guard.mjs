@@ -19,7 +19,7 @@ const UNUSABLE =
   'is not a usable database URL (postgres://user:password@host:port/database; parameters only ' +
   `${[...PARAMETERS].join(', ')})`;
 const POINTER =
-  '; a person can run this in their own terminal, outside an agent session (docs/operations/eerste-admin.md)';
+  '; a person can run this in their own terminal, outside an agent session (docs/operations/first-admin.md)';
 
 /**
  * @typedef {object} DatabaseRequest
@@ -185,7 +185,7 @@ export function checkMailTarget({ script, origin, databaseUrls, smtpUrl }) {
   const target = localOrigin ? 'the database' : 'APP_ORIGIN';
   return (
     `${script} refuses: ${target} is not local, but SMTP_URL points to a local mail server; nothing was changed. ` +
-    'A variable that the shell does not set can come from .env.local (docs/operations/eerste-admin.md)'
+    'A variable that the shell does not set can come from .env.local (docs/operations/first-admin.md)'
   );
 }
 

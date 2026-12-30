@@ -49,8 +49,8 @@ step 8 and the related cloud reports below. #1381 stays open as the index. The i
 |---|---|
 | #1104 | [Commit recipe](18-1104-staged-paths.md) delivered in #1599. The commit row covers earlier staging and the full diff. |
 | #1099 | The shipping skill checks protected paths before merging. The recovery script distinguishes identical leftovers from differing files (`test/scripts/bijhalen.test.ts:609`). Editing protected files still needs owner approval. |
-| #1117 | The [CodeQL recipe](../../../operations/recepten.md#failed-codeql-result-main-session-only) reads current-head annotations even when analysis jobs pass. The main session reads them. |
-| #1250 | [Cloud signing](../../../operations/recepten.md) separates staging from signing and covers already staged changes. |
+| #1117 | The [CodeQL recipe](../../../operations/recipes.md#failed-codeql-result-main-session-only) reads current-head annotations even when analysis jobs pass. The main session reads them. |
+| #1250 | [Cloud signing](../../../operations/recipes.md) separates staging from signing and covers already staged changes. |
 | #1455 | #1550 waits for both invitation filters before opening the menu in `e2e/account-revoke.spec.ts:95` (accounts/AC-15). This addresses a possible rerender between click and selection. The original CI timeout was not reproduced locally. |
 
 ### Already closed
@@ -62,6 +62,6 @@ step 8 and the related cloud reports below. #1381 stays open as the index. The i
 | #1287 | Both log readers use the same transport (`test/scripts/ci-job-log.test.ts`, AC-10). |
 | #1440 | Ticket 22 supplies the lockfile diff (`test/scripts/signals.test.ts`, AC-11). |
 | #1491 | Mail error tests handle checkout paths containing token (`src/core/api/auth/mail-outcome.test.ts`, #1493). |
-| #1508 | [Cancelled job recipe](../../../operations/recepten.md#retry-a-cancelled-required-job) checks the current head and the cancelled step before retry. |
+| #1508 | [Cancelled job recipe](../../../operations/recipes.md#retry-a-cancelled-required-job) checks the current head and the cancelled step before retry. |
 | #1569 | [Run setup](../../../operations/token-baseline.md) verifies the source and session startup. #1591 reports missing transcript directories. |
 | #1571 | Same startup check as #1569. A late attachment is not a valid measurement run. |

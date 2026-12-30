@@ -1,7 +1,7 @@
 // The issue of the weekly upstream check (spec skill-upstream, "Issue text"): text of other repositories made harmless,
 // the body within its limit, the digest and the one issue. Used by `upstream.mjs`; only `node:` and relative imports.
 import { createHash } from 'node:crypto';
-import { fieldOf } from './veld.mjs';
+import { fieldOf } from './field.mjs';
 
 export const TITLE = 'Upstream: a source skill changed';
 export const BODY_LIMIT = 60_000;

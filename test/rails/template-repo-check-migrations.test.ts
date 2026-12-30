@@ -139,7 +139,7 @@ describe('template-repo/AC-8: check-migrations reads the template URL from origi
 
   test.each([
     { name: 'without template', main: { paden: {} } },
-    { name: 'with only onderhoud', main: { onderhoud: { repository: REAL } } },
+    { name: 'with only onderhoud', main: { maintenance: { repository: REAL } } },
     { name: 'with template as text', main: { template: REAL } },
     { name: 'with template without owner/repo', main: { template: { repository: 'real' } } },
     { name: 'with an extra key in template', main: { template: { repository: REAL, x: 1 } } },
@@ -181,7 +181,7 @@ describe('template-repo/AC-8: the exception for the template stays on onderhoud'
   });
 
   test('template-repo/AC-8: with onderhoud (the template itself) no template ref is needed, also with a template key', () => {
-    const gates = { onderhoud: { repository: REAL }, template: { repository: REAL } };
+    const gates = { maintenance: { repository: REAL }, template: { repository: REAL } };
     const { root } = appRepo({ main: gates, work: gates });
     const verdict = migrationVerdict(root, 'origin/main', 'refs/remotes/template/main');
 
@@ -191,7 +191,7 @@ describe('template-repo/AC-8: the exception for the template stays on onderhoud'
   test('template-repo/AC-8: the template itself (onderhoud present) fetches nothing and does not read origin/main:gates.json', () => {
     // Even without a template key on origin/main: onderhoud in the worktree decides the exception, there is nothing to
     // fetch.
-    const gates = { onderhoud: { repository: REAL } };
+    const gates = { maintenance: { repository: REAL } };
     const { root } = appRepo({ main: gates, work: gates });
     const result = runCli(root, null);
 

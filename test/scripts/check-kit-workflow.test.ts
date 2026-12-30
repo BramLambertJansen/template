@@ -2,9 +2,9 @@ import { chmodSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterAll, describe, expect, test } from 'vitest';
-import { inKooi } from '../../scripts/kit/kooi.mjs';
+import { inKooi } from '../../scripts/kit/cage.mjs';
 import { inTemplate } from '../../scripts/kit/template-release.mjs';
-import { vermogen } from '../setup/vermogen.ts';
+import { capability } from '../setup/capability.ts';
 import { expectAbsent } from '../support/absence.ts';
 
 // Spec check-kit, "The workflow": it runs on `pull_request_target`, so it may run only code of the default branch.
@@ -211,7 +211,7 @@ describe('kit.yml, the run', () => {
 
   test('check-kit/AC-33: a fetched head that is not that of the event is refused', (ctx) => {
     if (!inTemplate(ROOT)) return;
-    ctx.skip(vermogen('kooi').missing, vermogen('kooi').message);
+    ctx.skip(capability('cage').missing, capability('cage').message);
     const lines = workflow();
 
     const same = fetchStep(lines, EVENT_HEAD);

@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { clientIpHeaders, createAccount, freshTotpFor, PASSWORD, type TestAccount } from './support/accounts.ts';
-import { axeAtBothWidths, expectPath } from './support/eigen-account.ts';
+import { axeAtBothWidths, expectPath } from './support/own-account.ts';
 import { accountPaths } from '../src/shared/account.ts';
 import { errorTexts } from '../src/web/copy/errors.ts';
 import { copy } from '../src/web/copy/ui.ts';

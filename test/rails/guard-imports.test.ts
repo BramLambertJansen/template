@@ -6,15 +6,15 @@ import { guardEntries, guardImportViolations } from '../../scripts/kit/guard-imp
 // (only its own hook directory is there at runtime, R-ROLE-09) runs loads only Node builtins and files that are there
 // then. Locally node_modules and the whole repo are there, so lint, typecheck and unit tests do not see the difference.
 const fixtures = path.join(import.meta.dirname, 'fixtures/guard-imports');
-const flag = path.join(import.meta.dirname, 'fixtures/guard-imports-vlag');
+const flag = path.join(import.meta.dirname, 'fixtures/guard-imports-flag');
 
 describe('entry points', () => {
   test('come from the run steps of guard.yml and from both hook directories', () => {
     expect(guardEntries(fixtures)).toEqual([
       '.claude/hooks/stub.mjs',
-      'rails/hooks/haak.mjs',
-      'scripts/kit/schoon.mjs',
-      'scripts/kit/vuil.mjs',
+      'rails/hooks/hook.mjs',
+      'scripts/kit/clean.mjs',
+      'scripts/kit/dirty.mjs',
     ]);
   });
 
@@ -28,14 +28,14 @@ describe('violations in the fixtures', async () => {
   const byFrom = (from: string) => violations.filter((violation) => violation.from === from);
 
   test.each([
-    ['scripts/kit/diep.mjs', 'typescript', 'npm-pakket'],
-    ['rails/hooks/lib/dynamisch.mjs', 'vitest', 'npm-pakket'],
-    ['rails/hooks/lib/vereist.mjs', 'typescript', 'npm-pakket'],
-    ['rails/hooks/lib/vereist.mjs', 'module', 'node:module'],
-    ['rails/hooks/lib/kaal.mjs', 'module', 'node:module'],
-    ['scripts/kit/onbekend.mjs', 'bestaat-niet-pakket', 'npm-pakket'],
-    ['rails/hooks/haak.mjs', '../../scripts/kit/onbekend.mjs', 'buiten-hookmap'],
-    ['.claude/hooks/stub.mjs', '../../rails/hooks/lib/vereist.mjs', 'buiten-hookmap'],
+    ['scripts/kit/deep.mjs', 'typescript', 'npm-pakket'],
+    ['rails/hooks/lib/dynamic.mjs', 'vitest', 'npm-pakket'],
+    ['rails/hooks/lib/required.mjs', 'typescript', 'npm-pakket'],
+    ['rails/hooks/lib/required.mjs', 'module', 'node:module'],
+    ['rails/hooks/lib/bare.mjs', 'module', 'node:module'],
+    ['scripts/kit/unknown.mjs', 'bestaat-niet-pakket', 'npm-pakket'],
+    ['rails/hooks/hook.mjs', '../../scripts/kit/unknown.mjs', 'buiten-hookmap'],
+    ['.claude/hooks/stub.mjs', '../../rails/hooks/lib/required.mjs', 'buiten-hookmap'],
   ])('%s → %s (%s)', (from, to, reason) => {
     expect(byFrom(from)).toContainEqual({ from, to, reason });
   });
@@ -43,11 +43,11 @@ describe('violations in the fixtures', async () => {
   test('builtins, relative imports (a guard script also to rails/hooks/lib) and unreachable files do not count', () => {
     const files = new Set(violations.map((violation) => violation.from));
     for (const file of [
-      'scripts/kit/schoon.mjs',
-      'scripts/kit/hulp.mjs',
-      'scripts/kit/vuil.mjs',
-      'scripts/kit/los.mjs',
-      'rails/hooks/lib/gedeeld.mjs',
+      'scripts/kit/clean.mjs',
+      'scripts/kit/helpers.mjs',
+      'scripts/kit/dirty.mjs',
+      'scripts/kit/loose.mjs',
+      'rails/hooks/lib/shared.mjs',
     ]) {
       expect(files.has(file), file).toBe(false);
     }
@@ -63,8 +63,8 @@ describe('this repo', () => {
     expect(entries).not.toContain('scripts/kit/check-document-status.mjs');
     expect(entries).toContain('scripts/kit/check-core.mjs');
     expect(entries).not.toContain('scripts/kit/diff-guard.mjs');
-    expect(entries).toContain('rails/hooks/rolhek.mjs');
-    expect(entries).toContain('.claude/hooks/laden.mjs');
+    expect(entries).toContain('rails/hooks/role-gate.mjs');
+    expect(entries).toContain('.claude/hooks/loader.mjs');
   });
 
   test('everything guard and hooks load uses only Node builtins and own files', async () => {

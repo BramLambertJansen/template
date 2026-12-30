@@ -3,10 +3,10 @@ import { mkdirSync, readFileSync, rmSync } from 'node:fs';
 import path from 'node:path';
 import { afterEach, describe, expect, test } from 'vitest';
 import { GIT_ENV } from '../support/git-env.ts';
-import { git, newDir, ROOT, write } from './app-padtabel-fixture';
+import { git, newDir, ROOT, write } from './app-path-table-fixture.ts';
 
 // Spec pr-body-preflight: `pnpm pr:preflight <route> <body-file>` in a real temporary repository (cwd), as template
-// (with `onderhoud`) and as app. Every run gets an explicit environment: CI sets PR_BODY and GITHUB_EVENT_NAME itself.
+// (with `maintenance`) and as app. Every run gets an explicit environment: CI sets PR_BODY and GITHUB_EVENT_NAME itself.
 const PREFLIGHT = path.join(ROOT, 'scripts/kit/pr-preflight.mjs');
 const BUDGET = path.join(ROOT, 'scripts/kit/budget.mjs');
 const FLOOR = readFileSync(path.join(ROOT, '.kit/floor.json'), 'utf8');
@@ -20,10 +20,10 @@ afterEach(() => {
 function gatesText(app: boolean): string {
   const raw: unknown = JSON.parse(readFileSync(path.join(ROOT, '.claude/gates.json'), 'utf8'));
   if (typeof raw !== 'object' || raw === null) throw new Error('gates.json is not an object');
-  const rest = Object.fromEntries(Object.entries(raw).filter(([key]) => !['onderhoud', 'merge'].includes(key)));
+  const rest = Object.fromEntries(Object.entries(raw).filter(([key]) => !['maintenance', 'merge'].includes(key)));
   return JSON.stringify({
     ...rest,
-    ...(app ? {} : { onderhoud: { repository: 'BramLambertJansen/template' } }),
+    ...(app ? {} : { maintenance: { repository: 'BramLambertJansen/template' } }),
     merge: 'niet-kritiek',
   });
 }
@@ -489,14 +489,14 @@ describe('pr-body-preflight: without a body file or without something to judge',
 });
 
 /**
- * A growing factory and a good brief in a repository whose `onderhoud` names no repository, so nobody can tell whether
+ * A growing factory and a good brief in a repository whose `maintenance` names no repository, so nobody can tell whether
  * it is the template. Without `merge` the owner lands.
  */
 function unsureTemplate(): string {
   const raw: unknown = JSON.parse(gatesText(true));
   if (typeof raw !== 'object' || raw === null) throw new Error('gates.json is not an object');
   const rest = Object.fromEntries(Object.entries(raw).filter(([key]) => key !== 'merge'));
-  const dir = repo({ base: { '.claude/gates.json': JSON.stringify({ ...rest, onderhoud: {} }) } });
+  const dir = repo({ base: { '.claude/gates.json': JSON.stringify({ ...rest, maintenance: {} }) } });
   return change(dir, { ...TEN, ...GOOD_FILE });
 }
 
@@ -533,7 +533,7 @@ describe('pr-body-preflight: a gates.json that leaves the template open', () => 
 describe('pr-body-preflight: the skill deliver', () => {
   const PUSHED =
     '- After both succeeded: the PR template (`.github/pull_request_template.md`), the lesson search, ' +
-    '`pnpm meting --trend` and `pnpm leespad`.';
+    '`pnpm metrics --trend` and `pnpm reading-path`.';
   const BODY_FIRST =
     '- The title and body files, complete except what only exists after CI. Next response: ' +
     '`pnpm pr:preflight <route> <body-file>`, its output in the body. Then the PR:';

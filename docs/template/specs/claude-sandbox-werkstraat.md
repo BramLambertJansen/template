@@ -36,7 +36,7 @@ n/a — no external service of the app; push, PR creation and CI evidence via Gi
 
 ## Copy the shape of
 
-No functional account management path from `docs/gouden-pad.md` fits: this concerns the existing workflow, without product UI.
+No functional account management path from `docs/golden-path.md` fits: this concerns the existing workflow, without product UI.
 
 - `test/rails/sandbox-settings.test.ts` — preservation of sandbox boundaries and targeted settings regressions.
 - `test/scripts/cloud-setup.test.ts` — setup order, idempotence and stopping explicitly on errors.
@@ -145,38 +145,38 @@ makes readable, so that a next run can read it back. It never writes it to the r
   Test: `test/scripts/toolchain-pnpm-runtime.test.ts`
 - **claude-sandbox-werkstraat/AC-3** — In native Claude Code an existing fast pnpm check and a normal
   commit succeed, with format, lint, Betterleaks and commit-msg checks actually run, without a new owner task.
-  Test: `test/rails/claude-sandbox-werkstraat.test.ts`
+  Test: `test/rails/claude-sandbox-workflow.test.ts`
 - **claude-sandbox-werkstraat/AC-4** — From a feature branch `git push origin HEAD` succeeds, with the real
   pre-push and `gate:fast`; after that PR creation with explicit head/body file and fetching the actual CI succeed.
-  Test: `test/rails/claude-sandbox-werkstraat.test.ts`
+  Test: `test/rails/claude-sandbox-workflow.test.ts`
 - **claude-sandbox-werkstraat/AC-5** — The native trial of AC-3/4 works in the main checkout and a linked worktree without
   `.git` allowWrite; upstream variants get no new automatic permission.
-  Test: `test/rails/claude-sandbox-werkstraat.test.ts`
+  Test: `test/rails/claude-sandbox-workflow.test.ts`
 - **claude-sandbox-werkstraat/AC-6** — Negative tests keep refusing a `main` push, also via HEAD, main deletion, force,
   `--all`, `--mirror`, skipping hooks, PR merge via gh/API, self-review and direct Docker. Local
   `git merge origin/main`, fast-forward and the existing safe task branch cleanup stay permitted, without new
-  restrictions. Subagents keep refusing push and PR creation. Test: `test/hooks/rolhek-sandbox-werkstraat.test.ts`
+  restrictions. Subagents keep refusing push and PR creation. Test: `test/hooks/role-gate-sandbox-workflow.test.ts`
 - **claude-sandbox-werkstraat/AC-7** — Sandbox mandatory, fail-closed and without an escape route; existing
   `ask`/`deny`, runner exceptions, network domains and `allowRead` are preserved, except for
   the change of AC-15, AC-16 and, in the starter, AC-17. Only write access to `~/.cache/gh`,
   when proven necessary, is permitted; the pnpm store, mise installations and credentials stay unwritable.
-  Test: `test/rails/claude-sandbox-werkstraat.test.ts`
+  Test: `test/rails/claude-sandbox-workflow.test.ts`
 - **claude-sandbox-werkstraat/AC-8** — Supply chain settings and `verifyDepsBeforeRun: error` stay intact; a
   deviating dependency installation still stops before run/exec. No installation repair via a local `CI=true`.
-  Test: `test/rails/claude-sandbox-werkstraat.test.ts`
+  Test: `test/rails/claude-sandbox-workflow.test.ts`
 - **claude-sandbox-werkstraat/AC-9** — Comparable native Claude measurements before/after name runtime/toolchain versions,
   checkout shape, command, exit code, number of prompts and hook/CI evidence. Steps not run stay explicitly unproven.
-  Test: `test/rails/meting-sandbox-werkstraat.test.ts`
+  Test: `test/rails/metrics-sandbox-workflow.test.ts`
 - **claude-sandbox-werkstraat/AC-10** — `node scripts/kit/worktree-install.mjs` ([ADR 0085](../adr/0085-worktree-installatie-in-de-sandbox.md))
   runs in a linked worktree without `node_modules`, inside the sandbox, `pnpm install --frozen-lockfile` with store,
-  cache and state under `os.tmpdir()`; after that `node scripts/kit/feiten.mjs` and `pnpm typecheck` succeed with
+  cache and state under `os.tmpdir()`; after that `node scripts/kit/facts.mjs` and `pnpm typecheck` succeed with
   `verifyDepsBeforeRun: error`. An existing `node_modules` directory, also an empty or half one, does not make it refuse: the frozen install completes it. It refuses with a
   message and without an install in the main checkout, from a subdirectory, if `node_modules` is a symlink, and if
   `pnpm-lock.yaml`, `package.json`, `pnpm-workspace.yaml`, `.npmrc`, `.pnpmfile.cjs` or `.pnpmfile.mjs` deviates from HEAD
   (content, deleted or untracked); the lockfile does not change. Test: `test/scripts/worktree-install.test.ts`
 - **claude-sandbox-werkstraat/AC-11** — `.claude/settings.json` permits `node scripts/kit/worktree-install.mjs`
   literally; `pnpm install *`, `pnpm i *` and the other installation forms stay on `ask`, and no global pnpm directory goes
-  into `allowWrite`. Test: `test/rails/claude-sandbox-werkstraat.test.ts`
+  into `allowWrite`. Test: `test/rails/claude-sandbox-workflow.test.ts`
 - **claude-sandbox-werkstraat/AC-12** — The message of `scripts/kit/toolchain.mjs` names the repair separately
   per problem. If `node_modules` is missing in a linked worktree, that repair is literally
   `node scripts/kit/worktree-install.mjs` and not `scripts/bootstrap.sh`; a deviating Node or pnpm version keeps pointing to
@@ -191,13 +191,13 @@ makes readable, so that a next run can read it back. It never writes it to the r
   The stderr of git stays discarded. Test 1: origin `https://127.0.0.1:<poort>/repo.git` in `.git/config`, where the test
   takes the port by binding and closing it again. Test 2 (timeout): a `timeout` stub at the front of `PATH` (the runner looks up
   `timeout` with `command -v`) that stops at once with exit 124; the same two lines, without waiting 30 s. Without the
-  supplement both fail. Test: `test/scripts/runner-remote-melding.test.ts`
+  supplement both fail. Test: `test/scripts/runner-remote-notice.test.ts`
 - **claude-sandbox-werkstraat/AC-14** — Regression pin, already green on the current code (no red test
   required): a caller with `GIT_CONFIG_PARAMETERS="'remote.origin.url=<andere bare>'"` gets the same exit code and base
   as without, as in `test/scripts/runner-trusted-base-bypass.test.ts`; and a fixed test establishes that `scripts/runner.sh`
   contains no assignment to `GIT_CONFIG_PARAMETERS`, `GIT_CONFIG_COUNT`, `GIT_CONFIG_KEY_*` or `GIT_CONFIG_VALUE_*` (also
   not as a temporary assignment before a command), no `git -c` and no `--config-env`; `GIT_CONFIG_NOSYSTEM=1` stays. The existing runner tests stay green unchanged.
-  Test: `test/scripts/runner-remote-melding.test.ts`
+  Test: `test/scripts/runner-remote-notice.test.ts`
 - **claude-sandbox-werkstraat/AC-15** — Given `.claude/settings.json` and `starter/.claude/settings.json`, then
   `permissions.deny` of each holds `Read(.env)`, `Read(.env.*)`, `Read(**/.env)` and `Read(**/.env.*)`; one missing line in one of
   the two files fails. Test: `test/rails/sandbox-settings.test.ts`
@@ -231,32 +231,32 @@ makes readable, so that a next run can read it back. It never writes it to the r
 ## Also affects
 
 Implementation limited to `mise.toml`, `.claude/settings.json`, the necessary existing toolchain/setup check and their
-tests, with user documentation in `docs/ENVIRONMENT.md` and `docs/operations/agent-doorloop.md`. Change setup scripts
+tests, with user documentation in `docs/ENVIRONMENT.md` and `docs/operations/agent-walkthrough.md`. Change setup scripts
 only when the version check requires it. Existing sandbox tests change exclusively for the decided behaviour,
 with the reason in the PR. Protected paths, role gate from main, CI and owner merge keep applying; no new source code mandate,
 except for AC-10 up to and including AC-12: the new script `scripts/kit/worktree-install.mjs` with its test
 `test/scripts/worktree-install.test.ts`, plus `scripts/kit/toolchain.mjs` and `.claude/settings.json` with their tests.
 
 AC-13 and AC-14 (route full, R-WORK-04: trust boundary of the runner): `scripts/runner.sh` and a new test file
-under `test/scripts/`; existing runner tests unchanged. Docs in the same PR: `docs/operations/sandbox-bewijs.md` (point
+under `test/scripts/`; existing runner tests unchanged. Docs in the same PR: `docs/operations/sandbox-evidence.md` (point
 `excludedCommands`: only if every command in the call fits the list, measurement 2026-11-10; update the outdated references
-to `.claude/settings.json` on line 3, 13, 43 and 45), `docs/operations/agent-doorloop.md` (supplement the existing passage "without … compound
+to `.claude/settings.json` on line 3, 13, 43 and 45), `docs/operations/agent-walkthrough.md` (supplement the existing passage "without … compound
 shell command" in "Development and runner checks", no new paragraph; update the references to `scripts/runner.sh`)
-and `docs/operations/runner-invoer.md` (paragraph about the base: the supplementary line). R-RUNNER-02 and ADR 0044
-stay true. `.claude/hooks/laden.mjs` and `rails/hooks/lib/runner-authority.mjs`: no change. The PR closes #658 (section
+and `docs/operations/runner-input.md` (paragraph about the base: the supplementary line). R-RUNNER-02 and ADR 0044
+stay true. `.claude/hooks/loader.mjs` and `rails/hooks/lib/runner-authority.mjs`: no change. The PR closes #658 (section
 `## Leerpunt` in the PR body). `check:migrations`, `check:secdef`, `test:db`/policies, `test/security/resources.ts` and
 permission tests: n/a — no database, route or permission.
 
 AC-15 and AC-16: the two settings files. Existing tests that change, reason this section (R-TEST-02):
 `test/rails/sandbox-settings.test.ts` (exact `allowRead`, the four refusals, both settings files, and its comment on how a bare
 name matches), `test/rails/hidden-names.test.ts` (`SAMPLES`: `a/b/.env` and `a/.env.local` for the new refusals) and
-`test/rails/fixtures/claude-sandbox-werkstraat/boundaries.json` (`deny` in the same order, and `allowRead`). `scripts/kit/hidden-names.mjs` changes only in its comment: the check stays stricter than the sandbox for a `.env.example`
-below the root. `docs/operations/gedragsbaseline.md` keeps its dated observation of 24 December. Docs:
-`docs/operations/sandbox-bewijs.md` and a fragment in `docs/template-changelog.d/`. Database checks, routes and permission tests: n/a.
+`test/rails/fixtures/claude-sandbox-workflow/boundaries.json` (`deny` in the same order, and `allowRead`). `scripts/kit/hidden-names.mjs` changes only in its comment: the check stays stricter than the sandbox for a `.env.example`
+below the root. `docs/operations/behavior-baseline.md` keeps its dated observation of 24 December. Docs:
+`docs/operations/sandbox-evidence.md` and a fragment in `docs/template-changelog.d/`. Database checks, routes and permission tests: n/a.
 
 AC-16 to AC-19: `starter/.claude/settings.json` (main session, with the owner's yes). Existing test that changes, reason this section (R-TEST-02): `test/rails/sandbox-settings.test.ts`; its test of AC-16 reads both files and now reads
 the template only, and its opening comment says that `allowRead` with a folder does not reopen a package and with a pattern does, instead of that it cannot. `test/rails/hidden-names.test.ts`, `boundaries.json`, `.kit/floor.json`
-and `.claude/settings.json` stay. Docs: `docs/operations/sandbox-bewijs.md` gets the measurement of 2026-12-29, with version, system, and each case with its result: the trial app before and after
+and `.claude/settings.json` stay. Docs: `docs/operations/sandbox-evidence.md` gets the measurement of 2026-12-29, with version, system, and each case with its result: the trial app before and after
 (`generate_secret.js`, a stand-in in `src/` and in a new folder, `playwright test --list`, the unit and the integration files of `test/security`, the token in both places); the edges (a package folder with
 `secret` in its name, `.env`, `.env.local` and `.env.secret` in a package, `.env` and `.env.local` in a reopened folder and one level deeper, `src/node_modules/`, `src/secrets/`, links from `node_modules`); and the forms that did not work
 (`allowRead` with the folder, `!node_modules/**` in `deny`). Also the line on `*secret*` in `docs/plans/backlog/framework-refactor-tickets/42-canary.md`, and a fragment
@@ -268,7 +268,7 @@ Codex settings, model choice, provider/dependency changes, widening of the runne
 re-arranging the project store/cache/state (except the worktree installation of AC-10), global pnpm writes, Git upstream registration, new role gate logic and merging PRs.
 AC-13 and AC-14 widen nothing. Deliberately out of scope, each with its own decision: (a) the role gate refusing the compound
 form of a runner command beforehand with the same hint (`rails/hooks/**` is `besluit-pr`; now
-`rails/hooks/lib/rolhek.mjs` looks at `ctx.cwd === ctx.root && automaticRunner(command)`); (b) the bare form in `.claude/agents/`
+`rails/hooks/lib/role-gate.mjs` looks at `ctx.cwd === ctx.root && automaticRunner(command)`); (b) the bare form in `.claude/agents/`
 and skills (protected path). Also out of scope: lesson #607 and the pre-commit job `secrets`/mise trust.
 
 ## Test plan
@@ -291,10 +291,10 @@ the throwaway CI and `pnpm pr:verify` (R-RUNNER-03).
 
 AC-15 and AC-16: the tester first extends the settings tests (red on the current files), then the two settings files change.
 These tests cover the settings, not the behaviour of the sandbox: that is the measurement above, recorded in
-`docs/operations/sandbox-bewijs.md`. The main session repeats it in a new session after landing, because a session reads its
+`docs/operations/sandbox-evidence.md`. The main session repeats it in a new session after landing, because a session reads its
 settings at the start, and reports a different result to the owner.
 
-AC-17 to AC-19: the tester first changes the settings test (red on AC-17), then the settings file changes. The tests cover the settings, not the sandbox: that is the measurement in `docs/operations/sandbox-bewijs.md`, on an assembled trial
+AC-17 to AC-19: the tester first changes the settings test (red on AC-17), then the settings file changes. The tests cover the settings, not the sandbox: that is the measurement in `docs/operations/sandbox-evidence.md`, on an assembled trial
 app before and after the change. There the new `allowRead` came in through `--settings`, because in the environment of the measurement no folder counts as trusted. Still to prove, before the owner lands it: the same with
 `allowRead` only in the `.claude/settings.json` of an assembled trial app, in a session in a folder the user has trusted. Expected: the unit files of `test/security` load and pass, a stand-in in `src/` stays hidden. The
 PR gives the result, or says that it is missing. After landing the main session repeats it in the first app that takes the release.

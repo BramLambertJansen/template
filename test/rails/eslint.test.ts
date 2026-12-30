@@ -21,7 +21,7 @@ interface Fixture {
   file: string;
   code: string;
   rule: string | null;
-  // A second rail that rightly also reports on the same code (e.g. rails/netwerk-api on globalThis or child_process in
+  // A second rail that rightly also reports on the same code (e.g. rails/network-api on globalThis or child_process in
   // api code).
   also?: string[];
 }
@@ -84,7 +84,7 @@ const fixtures: Fixture[] = [
     file: 'src/api/x.ts',
     code: "export const a = globalThis['process'];",
     rule: 'rails/process-env',
-    also: ['rails/netwerk-api'],
+    also: ['rails/network-api'],
   },
   {
     name: 'node:process',
@@ -136,26 +136,26 @@ const fixtures: Fixture[] = [
   { name: 'api-client allowed', file: 'src/core/web/lib/api-client.ts', code: "void fetch('/x');", rule: null },
 
   // raw elements
-  { name: '<button>', file: 'src/web/features/x.tsx', code: 'export const x = <button />;', rule: 'rails/elementen' },
-  { name: '<a>', file: 'src/web/routes/x.tsx', code: 'export const x = <a href="/">x</a>;', rule: 'rails/elementen' },
-  { name: '<dialog>', file: 'src/core/web/lib/x.tsx', code: 'export const x = <dialog />;', rule: 'rails/elementen' },
+  { name: '<button>', file: 'src/web/features/x.tsx', code: 'export const x = <button />;', rule: 'rails/elements' },
+  { name: '<a>', file: 'src/web/routes/x.tsx', code: 'export const x = <a href="/">x</a>;', rule: 'rails/elements' },
+  { name: '<dialog>', file: 'src/core/web/lib/x.tsx', code: 'export const x = <dialog />;', rule: 'rails/elements' },
   {
     name: 'createElement',
     file: 'src/web/x.tsx',
     code: "import { createElement } from 'react'; export const x = createElement('input');",
-    rule: 'rails/elementen',
+    rule: 'rails/elements',
   },
   {
     name: 'React.createElement',
     file: 'src/web/x.tsx',
     code: "import React from 'react'; export const x = React.createElement('select');",
-    rule: 'rails/elementen',
+    rule: 'rails/elements',
   },
   {
     name: 'jsx-runtime',
     file: 'src/web/x.tsx',
     code: "import { jsx } from 'react/jsx-runtime'; export const x = jsx('textarea', {});",
-    rule: 'rails/elementen',
+    rule: 'rails/elements',
   },
   { name: 'other element allowed', file: 'src/web/features/x.tsx', code: 'export const x = <main />;', rule: null },
   { name: 'component allowed', file: 'src/web/features/x.tsx', code: 'export const x = <Button />;', rule: null },
@@ -163,24 +163,24 @@ const fixtures: Fixture[] = [
   { name: 'core/ui allowed', file: 'src/core/web/ui/x.tsx', code: 'export const x = <input />;', rule: null },
 
   // SQL: session leak
-  { name: 'SET ROLE', file: 'src/api/x.ts', code: "export const q = 'SET ROLE admin';", rule: 'rails/sql-sessie' },
+  { name: 'SET ROLE', file: 'src/api/x.ts', code: "export const q = 'SET ROLE admin';", rule: 'rails/sql-session' },
   {
     name: 'set role lowercase',
     file: 'src/api/x.ts',
     code: 'export const q = `set   role x`;',
-    rule: 'rails/sql-sessie',
+    rule: 'rails/sql-session',
   },
   {
     name: 'SET SESSION AUTHORIZATION',
     file: 'src/api/x.ts',
     code: "export const q = 'set session authorization x';",
-    rule: 'rails/sql-sessie',
+    rule: 'rails/sql-session',
   },
   {
     name: 'set_config false, also in db',
     file: 'src/core/api/db/x.ts',
     code: "export const q = `select set_config('app.user_id', $1, FALSE)`;",
-    rule: 'rails/sql-sessie',
+    rule: 'rails/sql-session',
   },
   {
     name: 'SET LOCAL ROLE in db allowed',
@@ -200,13 +200,13 @@ const fixtures: Fixture[] = [
     name: 'set_config outside db',
     file: 'src/api/domain/x.ts',
     code: "export const q = `select set_config('app.user_id', $1, true)`;",
-    rule: 'rails/sql-instellingen',
+    rule: 'rails/sql-settings',
   },
   {
     name: 'current_setting outside db',
     file: 'src/core/api/auth/x.ts',
     code: "export const q = 'select current_setting(\\'app.session_strength\\')';",
-    rule: 'rails/sql-instellingen',
+    rule: 'rails/sql-settings',
   },
 
   // hono outside core
@@ -265,13 +265,13 @@ const fixtures: Fixture[] = [
     name: 'disableRules in scanAxe',
     file: 'e2e/support/axe.ts',
     code: "declare const b: { disableRules(r: string[]): void }; b.disableRules(['color-contrast']);",
-    rule: 'rails/axe-uitzondering',
+    rule: 'rails/axe-exception',
   },
   {
     name: 'exclude in scanAxe',
     file: 'e2e/support/axe.ts',
     code: "declare const b: { exclude(s: string): void }; b.exclude('#x');",
-    rule: 'rails/axe-uitzondering',
+    rule: 'rails/axe-exception',
   },
   {
     name: 'workaround with bracket notation',
@@ -283,44 +283,44 @@ const fixtures: Fixture[] = [
     name: 'bracket with a literal string',
     file: 'e2e/support/axe.ts',
     code: "declare const b: Record<string, (x: string[]) => void>; b['disableRules']?.(['color-contrast']);",
-    rule: 'rails/axe-uitzondering',
+    rule: 'rails/axe-exception',
   },
   {
     name: 'destructuring of disableRules',
     file: 'e2e/support/axe.ts',
     code: "declare const b: { disableRules(r: string[]): void }; const { disableRules } = b; disableRules(['x']);",
-    rule: 'rails/axe-uitzondering',
+    rule: 'rails/axe-exception',
   },
   {
     name: 'disableRules via call in a spec',
     file: 'e2e/x.spec.ts',
     code: "declare const b: { disableRules(r: string[]): void }; b.disableRules.call(b, ['x']);",
-    rule: 'rails/axe-uitzondering',
+    rule: 'rails/axe-exception',
   },
   // file chooser (lesson from PR #1054): waitForEvent('filechooser') only via armFileChooser.
   {
     name: 'Promise.all with waitForEvent filechooser',
     file: 'e2e/x.spec.ts',
     code: "declare const p: { waitForEvent(e: string): Promise<unknown>; click(): Promise<void> }; await Promise.all([p.waitForEvent('filechooser'), p.click()]);",
-    rule: 'rails/bestandskiezer',
+    rule: 'rails/file-picker',
   },
   {
     name: 'standalone waitForEvent filechooser',
     file: 'e2e/x.spec.ts',
     code: "declare const p: { waitForEvent(e: string): Promise<unknown> }; const k = p.waitForEvent('filechooser'); await k;",
-    rule: 'rails/bestandskiezer',
+    rule: 'rails/file-picker',
   },
   {
     name: 'on filechooser',
     file: 'e2e/x.spec.ts',
     code: "declare const p: { on(e: string, f: () => void): void }; p.on('filechooser', () => undefined);",
-    rule: 'rails/bestandskiezer',
+    rule: 'rails/file-picker',
   },
   {
     name: 'workaround via constant and template literal',
     file: 'e2e/x.spec.ts',
     code: 'declare const p: { waitForEvent(e: string): Promise<unknown> }; const e = `filechooser`; await p.waitForEvent(e);',
-    rule: 'rails/bestandskiezer',
+    rule: 'rails/file-picker',
   },
   {
     name: 'filechooser in armFileChooser',
@@ -338,7 +338,7 @@ const fixtures: Fixture[] = [
     name: 'own axeSource',
     file: 'e2e/support/axe.ts',
     code: "export const o = { axeSource: 'fake' };",
-    rule: 'rails/axe-uitzondering',
+    rule: 'rails/axe-exception',
   },
   {
     name: 're-export of AxeBuilder from scanAxe',
@@ -353,66 +353,66 @@ const fixtures: Fixture[] = [
     name: `klassenrail/AC-1: className="${cls}"`,
     file: 'src/web/features/x.tsx',
     code: `export const x = <div className="${cls}" />;`,
-    rule: 'rails/klassen',
+    rule: 'rails/classes',
   })),
   // klassenrail/AC-2: circumvention inside the string
   ...['w-[3px]', '!flex', 'dark:flex', 'md:text-lg', 'md:lg:flex'].map((cls) => ({
     name: `klassenrail/AC-2: className="${cls}"`,
     file: 'src/web/features/x.tsx',
     code: `export const x = <div className="${cls}" />;`,
-    rule: 'rails/klassen',
+    rule: 'rails/classes',
   })),
   // klassenrail/AC-3: className that is not a string literal, also with layout content
   {
     name: 'klassenrail/AC-3: template literal',
     file: 'src/web/features/x.tsx',
     code: 'export const x = <div className={`flex`} />;',
-    rule: 'rails/klassen',
+    rule: 'rails/classes',
   },
   {
     name: 'klassenrail/AC-3: cn() call',
     file: 'src/web/features/x.tsx',
     code: "declare const cn: (...c: string[]) => string; export const x = <div className={cn('flex', 'text-sm')} />;",
-    rule: 'rails/klassen',
+    rule: 'rails/classes',
   },
   {
     name: 'klassenrail/AC-3: variable',
     file: 'src/web/features/x.tsx',
     code: "const c = 'flex'; export const x = <div className={c} />;",
-    rule: 'rails/klassen',
+    rule: 'rails/classes',
   },
   {
     name: 'klassenrail/AC-3: string literal in expression',
     file: 'src/web/features/x.tsx',
     code: "export const x = <div className={'flex'} />;",
-    rule: 'rails/klassen',
+    rule: 'rails/classes',
   },
   // klassenrail/AC-4: className via a spread object
   {
     name: 'klassenrail/AC-4: spread object',
     file: 'src/web/features/x.tsx',
     code: "export const x = <div {...{ className: 'flex' }} />;",
-    rule: 'rails/klassen',
+    rule: 'rails/classes',
   },
   // klassenrail/AC-5: inline style
   {
     name: 'klassenrail/AC-5: empty style object in features',
     file: 'src/web/features/x.tsx',
     code: 'export const x = <div style={{}} />;',
-    rule: 'rails/klassen',
+    rule: 'rails/classes',
   },
   {
     name: 'klassenrail/AC-5: style with color in routes',
     file: 'src/web/routes/x.tsx',
     code: "export const x = <div style={{ color: 'red' }} />;",
-    rule: 'rails/klassen',
+    rule: 'rails/classes',
   },
   // klassenrail/AC-6: routes also fall under the rail
   {
     name: 'klassenrail/AC-6: typography in routes',
     file: 'src/web/routes/x.tsx',
     code: 'export const x = <div className="text-sm" />;',
-    rule: 'rails/klassen',
+    rule: 'rails/classes',
   },
   // klassenrail/AC-7: only layout tokens are allowed
   ...[
@@ -457,7 +457,7 @@ const fixtures: Fixture[] = [
     name: `afwezigheid/#402: ${code}`,
     file: 'test/x.test.ts',
     code: `declare const x: string; ${code}`,
-    rule: 'rails/afwezigheid',
+    rule: 'rails/absence',
   })),
   // The same with a named pattern or an optional chain (lesson #1237).
   ...[
@@ -487,7 +487,7 @@ const fixtures: Fixture[] = [
     name: `afwezigheid/#1237: ${code}`,
     file: 'test/x.test.ts',
     code: `declare const x: string; declare const y: string | undefined; const p = /mandat/i; ${code}`,
-    rule: 'rails/afwezigheid',
+    rule: 'rails/absence',
   })),
   ...[
     "expect(p.exec(x)?.[0]).toBe('mandaat');",
@@ -511,7 +511,7 @@ const fixtures: Fixture[] = [
     name: 'afwezigheid/#402: every test file falls under it',
     file,
     code: 'declare const x: string; expect(x).not.toMatch(/mandat/i);',
-    rule: 'rails/afwezigheid',
+    rule: 'rails/absence',
   })),
   ...[
     'expect(x).toMatch(/mandaat/i);',
@@ -535,7 +535,7 @@ const fixtures: Fixture[] = [
     code: 'declare const x: string; expect(x).not.toMatch(/mandat/i);',
     rule: null,
   })),
-  // AC names (lesson #1285): the AC coverage (rails/hooks/lib/ac-dekking.mjs) reads `<ns>/AC-n` as a literal in the
+  // AC names (lesson #1285): the AC coverage (rails/hooks/lib/ac-coverage.mjs) reads `<ns>/AC-n` as a literal in the
   // source of a test file; a test or describe name built with a template literal stays green at run time but no longer counts.
   ...[
     'test(`ns/AC-${n}: works`, () => {});',
@@ -555,13 +555,13 @@ const fixtures: Fixture[] = [
     name: `ac-sjabloon/#1285: ${code}`,
     file: 'test/x.test.ts',
     code: `declare const n: number; declare const ns: string; declare const rows: number[]; ${code}`,
-    rule: 'rails/ac-sjabloon',
+    rule: 'rails/ac-template',
   })),
   ...['src/web/x.test.tsx', 'src/core/api/x.test.ts', 'e2e/x.spec.ts', 'test/helpers/names.ts'].map((file) => ({
     name: 'ac-sjabloon/#1285: every test file falls under it',
     file,
     code: 'declare const n: number; test(`ns/AC-${n}`, () => {});',
-    rule: 'rails/ac-sjabloon',
+    rule: 'rails/ac-template',
   })),
   ...[
     "test('ns/AC-1: works', () => {});",
@@ -600,13 +600,13 @@ const fixtures: Fixture[] = [
     name: `negatieve-tabel/#401: ${code}`,
     file: 'test/x.test.ts',
     code: `declare function ok(n: number): boolean; ${code}`,
-    rule: 'rails/negatieve-tabel',
+    rule: 'rails/negative-table',
   })),
   ...['src/web/x.test.tsx', 'e2e/x.spec.ts'].map((file) => ({
     name: 'negatieve-tabel/#401: every test file falls under it',
     file,
     code: "declare function ok(n: number): boolean; test.each([1])('r', (n) => { expect(ok(n)).toBe(false); });",
-    rule: 'rails/negatieve-tabel',
+    rule: 'rails/negative-table',
   })),
   ...[
     "test.each([1, 2])('row %s', (n) => { expect(ok(n)).toBe(true); });",
@@ -643,14 +643,14 @@ const fixtures: Fixture[] = [
     "import { spawn as spawnSync } from 'node:child_process'; spawnSync('ls');",
     "import { spawnSync } from 'node:child_process'; spawnSync('ls', [], { 'shell': true });",
     "const cp = await import(`node:child_process`); cp.spawnSync('ls');",
-  ].map((code) => ({ name: `kooi: ${code}`, file: 'test/x.test.ts', code, rule: 'rails/kooi' })),
+  ].map((code) => ({ name: `kooi: ${code}`, file: 'test/x.test.ts', code, rule: 'rails/cage' })),
   ...['scripts/kit/x.mjs', 'rails/hooks/lib/x.mjs', 'src/api/x.ts', 'e2e/x.spec.ts', 'deploy/x/x.ts', 'x.mjs'].map(
     (file) => ({
       name: 'kooi: every code path falls under it',
       file,
       code: "import { spawnSync } from 'node:child_process'; declare const c: string; spawnSync('bash', ['-c', c]);",
-      rule: 'rails/kooi',
-      also: file === 'src/api/x.ts' ? ['rails/netwerk-api'] : [],
+      rule: 'rails/cage',
+      also: file === 'src/api/x.ts' ? ['rails/network-api'] : [],
     }),
   ),
   ...[
@@ -661,7 +661,7 @@ const fixtures: Fixture[] = [
   ].map((code) => ({ name: `kooi: allowed: ${code}`, file: 'test/x.test.ts', code, rule: null })),
   {
     name: 'kooi: the cage itself is allowed',
-    file: 'scripts/kit/kooi.mjs',
+    file: 'scripts/kit/cage.mjs',
     code: "import { spawnSync } from 'node:child_process'; spawnSync('bwrap', ['--', 'bash', '-c', 'x']);",
     rule: null,
   },
@@ -672,13 +672,13 @@ const fixtures: Fixture[] = [
     name: `lijstquery: ${code}`,
     file: 'src/api/routes/x.ts',
     code,
-    rule: 'rails/lijstquery',
+    rule: 'rails/list-query',
   })),
   {
     name: `lijstquery: ${listQueryImportTemplate}`,
     file: 'src/api/routes/x.ts',
     code: listQueryImportTemplate,
-    rule: 'rails/lijstquery',
+    rule: 'rails/list-query',
     also: ['rails/import'],
   },
   ...['src/core/api/x.ts', 'src/api/routes/x.test.ts'].map((file) => ({
@@ -718,7 +718,7 @@ const accountFixtures: Fixture[] = [
     name: 'account-module/AC-7: elementen refuses a raw button in the account module',
     file: 'src/core/web/account/accounts/x.tsx',
     code: 'export const x = <button />;',
-    rule: 'rails/elementen',
+    rule: 'rails/elements',
   },
   {
     name: 'account-module/AC-7: query-hooks refuses useQuery outside queries.ts in the account module',
@@ -730,13 +730,13 @@ const accountFixtures: Fixture[] = [
     name: 'account-module/AC-8: lijstquery refuses an own cursor decoder in core/api/account',
     file: 'src/core/api/account/x.ts',
     code: 'const decodeListCursor = () => null; export const a = decodeListCursor;',
-    rule: 'rails/lijstquery',
+    rule: 'rails/list-query',
   },
   {
     name: 'account-module/AC-8: lijstquery refuses the raw cursor function in core/api/account',
     file: 'src/core/api/account/x.ts',
     code: "import { decodeCursor } from '#core/shared/cursor.ts'; export const a = decodeCursor;",
-    rule: 'rails/lijstquery',
+    rule: 'rails/list-query',
   },
   {
     name: 'account-module/AC-8: hono is refused in core/api/account',

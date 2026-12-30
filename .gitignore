@@ -18,9 +18,9 @@ mise.local.toml
 blob-report/
 .runner-output/
 .runner-canary.*
-# Result files of nieuwe-app.mjs, doctor and bootstrap (spec nieuwe-app-script).
+# Result files of new-app.mjs, doctor and bootstrap (spec nieuwe-app-script).
 .template/
-# Review packages of scripts/kit/reviewpakket.mjs (spec agents-leveren, OV-4).
+# Review packages of scripts/kit/review-package.mjs (spec agents-leveren, OV-4).
 .reviewpakket/
 # Title, body and answer files for `pnpm pr:create` and `pnpm pr:reply` (spec github-route, AC-24).
 .pr-text/

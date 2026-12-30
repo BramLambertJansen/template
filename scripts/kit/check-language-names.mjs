@@ -74,11 +74,28 @@ function dutchNameWords() {
 let cached;
 
 /** @param {string} name */
-export function isDutchName(name) {
+const wordsOf = (name) =>
+  name
+    .replace(/(\p{Ll}|\p{N})(\p{Lu})/gu, '$1 $2')
+    .replace(/(\p{Lu})(\p{Lu}\p{Ll})/gu, '$1 $2')
+    .match(/\p{L}+/gu) ?? [];
+
+/** English words in a file or directory name that stand in the Dutch lists. */
+const ENGLISH_IN_PATHS = new Set(['door', 'norm']);
+
+/** @param {string} name @param {boolean} inPath whether it names a file or directory */
+function hasDutchWord(name, inPath) {
   cached ??= dutchNameWords();
-  const split = name.replace(/(\p{Ll}|\p{N})(\p{Lu})/gu, '$1 $2').replace(/(\p{Lu})(\p{Lu}\p{Ll})/gu, '$1 $2');
-  return (split.match(/\p{L}+/gu) ?? []).some((word) => cached?.has(word.toLowerCase()));
+  return wordsOf(name)
+    .map((word) => word.toLowerCase())
+    .some((word) => !(inPath && ENGLISH_IN_PATHS.has(word)) && cached?.has(word));
 }
+
+/** A name with a dash is that of a file or directory: no code name has one. @param {string} name */
+export const isDutchName = (name) => hasDutchWord(name, name.includes('-'));
+
+/** Whether one part of a path is a Dutch name, its extension not counted. @param {string} part */
+export const isDutchPathPart = (part) => hasDutchWord(part.replace(/(?<=[^.])\.[^.]*$/, ''), true);
 
 /**
  * The distinct names a code file chooses, each with the line of its first declaration; none for another file. A `.tmpl`

@@ -41,10 +41,10 @@ export function realTemplateRepository(): string {
 }
 
 /**
- * The real gates.json with `template` and/or `onderhoud` replaced; `undefined` removes the key. A key that is not in
+ * The real gates.json with `template` and/or `maintenance` replaced; `undefined` removes the key. A key that is not in
  * `change` stays as it is in the real gates.json.
  */
-export function gatesWith(change: { template?: unknown; onderhoud?: unknown }): string {
+export function gatesWith(change: { template?: unknown; maintenance?: unknown }): string {
   const raw = object(JSON.parse(realGates()));
   const replaced = new Set(Object.keys(change));
   const preserved = Object.entries(raw).filter(([key]) => !replaced.has(key));
@@ -52,9 +52,9 @@ export function gatesWith(change: { template?: unknown; onderhoud?: unknown }): 
   return JSON.stringify(Object.fromEntries([...preserved, ...fresh]));
 }
 
-/** An app: the real gates.json without `onderhoud`, with `template` (or without, when `repository` is undefined). */
+/** An app: the real gates.json without `maintenance`, with `template` (or without, when `repository` is undefined). */
 export function appGates(repository: string | undefined): string {
-  return gatesWith({ onderhoud: undefined, template: repository === undefined ? undefined : { repository } });
+  return gatesWith({ maintenance: undefined, template: repository === undefined ? undefined : { repository } });
 }
 
 type SqlFunction = (...args: unknown[]) => unknown;

@@ -29,7 +29,7 @@ resets on filtering. `rowActions` with `actionsLabel` stays a separate column; m
 
 `loadMore` receives hasMore/loading/onLoadMore/label/loadingLabel; the parent manages cursor/data and loading state.
 A list with "Meer laden" is always `DataTable` with `loadMore` inside `AsyncView` with `refresh`, with rows via
-`uniqueById` (`docs/gouden-pad.md`, step 9; spec `resource-generator`).
+`uniqueById` (`docs/golden-path.md`, step 9; spec `resource-generator`).
 No page numbers or totals are made up. Set loading as soon as loading starts, to block repeated actions.
 The existing named Table region scrolls internally on mobile and stays reachable with the keyboard.
 
@@ -106,7 +106,7 @@ swipe) kept failing in `gate:slow`. Component, example and tests were removed; A
 
 | Criterion | Tests |
 | --- | --- |
-| AC-1 exports/types/default compatibility | `src/web/ui/data-display-barrel.test.tsx`, typecheck, check:catalogus |
+| AC-1 exports/types/default compatibility | `src/web/ui/data-display-barrel.test.tsx`, typecheck, check:catalog |
 | AC-2 table/sorting/ids | `src/core/web/ui/data-table.test.tsx`, `e2e/ui-data-display.spec.ts` |
 | AC-3 selection/busy/empty/load more | `src/core/web/ui/data-table.test.tsx`, `e2e/ui-data-display.spec.ts` |
 | AC-4 tabs/keyboard/state/focus | `src/core/web/ui/tabs.test.tsx`, `src/core/web/ui/tabs-blur.test.tsx`, `src/core/web/ui/tabs-empty-recovery.test.tsx`, `e2e/ui-data-display.spec.ts` |
@@ -114,7 +114,7 @@ swipe) kept failing in `gate:slow`. Component, example and tests were removed; A
 | AC-6 toolbar/adaptation/chips/debounce | `src/core/web/ui/list-toolbar-filters.test.tsx`, `e2e/ui-data-display.spec.ts` |
 | AC-7 carousel/controlled/swipe | withdrawn by [ADR 0114](template/adr/0114-carousel-uit-ui-data-display.md) |
 | AC-8 structural changes/id errors | `src/core/web/ui/data-table.test.tsx`, `src/core/web/ui/tabs.test.tsx`, `src/core/web/ui/tabs-empty-recovery.test.tsx`, `src/core/web/ui/gallery.test.tsx`, `src/core/web/ui/list-toolbar-filters.test.tsx` |
-| AC-9 source index and examples | `e2e/design-system-coverage.spec.ts`, `e2e/ui-data-display.spec.ts`, check:catalogus |
+| AC-9 source index and examples | `e2e/design-system-coverage.spec.ts`, `e2e/ui-data-display.spec.ts`, check:catalog |
 | AC-10 responsive/touch/axe/CSP/theme/reduced motion | `e2e/ui-data-display.spec.ts` |
 
 Every test file names the criterion as `ui-data-display/AC-n` above the test that checks it.

@@ -1,8 +1,8 @@
 import { expect, test } from 'vitest';
 import { defineRoute } from '../../src/api/kit.ts';
 import { defineContract } from '../../src/shared/contracts/kit.ts';
-import { ownerApiProblems, type OwnerSetup, type Sender } from './controles.ts';
-import { OWNER_ROUTES, openOwnerProbe, openGeneratorProbe } from './probe-eigenaar.ts';
+import { ownerApiProblems, type OwnerSetup, type Sender } from './checks.ts';
+import { OWNER_ROUTES, openOwnerProbe, openGeneratorProbe } from './probe-owner.ts';
 
 const LANG = 120_000;
 

@@ -8,7 +8,7 @@ export interface QueryClientConfig {
 
 const MAX_RETRIES = 2;
 
-// The server already retries a partner error within its budget, and every retry costs a duur count (spec partnerstap OV-5).
+// The server already retries a partner error within its budget, and every retry costs an expensive count (spec partnerstap OV-5).
 const UPSTREAM_CODES: readonly string[] = ['UPSTREAM_INVALID', 'UPSTREAM_UNAVAILABLE', 'UPSTREAM_TIMEOUT'];
 
 // An error of the client itself (4xx) or a partner error (UPSTREAM_*) is not retried; a network or other

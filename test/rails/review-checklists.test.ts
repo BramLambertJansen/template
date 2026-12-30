@@ -83,7 +83,7 @@ describe('review-checklists', () => {
 
   test('review-checklists AC-5: the doc is reachable from the walkthrough, the framework or the deliver skill', () => {
     const sources = [
-      'docs/operations/agent-doorloop.md',
+      'docs/operations/agent-walkthrough.md',
       'docs/framework.md',
       '.claude/skills/deliver/pull-request.md',
     ];

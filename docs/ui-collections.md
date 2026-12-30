@@ -48,12 +48,12 @@ of their own.
 
 | Criteria | Evidence |
 | --- | --- |
-| AC-1 exports and existing use | typecheck, check:catalogus and existing feature tests |
+| AC-1 exports and existing use | typecheck, check:catalog and existing feature tests |
 | AC-2/3/4 choice, filter, cancel, IME, disabled, ids | combobox.test.tsx and ui-collections.spec.ts |
 | AC-5 string type, touched, reset and server error | form-combobox-field.test.tsx and ui-collections.spec.ts |
 | AC-6 accordion state and close focus | accordion.test.tsx and ui-collections.spec.ts |
 | AC-7 semantics and standalone actions | collections.test.tsx and ui-collections.spec.ts |
-| AC-8 index and real examples | check:catalogus and existing design-system-coverage.spec.ts |
+| AC-8 index and real examples | check:catalog and existing design-system-coverage.spec.ts |
 | AC-9 browser, touch, Dialog, CSP, axe, theme and overflow | ui-collections.spec.ts at 375/1280 px |
 | AC-10 local data only | existing design-system.spec.ts checks API calls; demos use local state |
 

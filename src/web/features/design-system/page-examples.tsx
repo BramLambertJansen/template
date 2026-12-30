@@ -32,7 +32,7 @@ import {
   useZodForm,
 } from '#web/ui/kit.ts';
 
-// Example sections that have no file of their own; the tab where they are is chosen by vak-panels.tsx (spec
+// Example sections that have no file of their own; the tab where they are is chosen by section-panels.tsx (spec
 // designsystem-toolbox). Sample data only and no API calls (spec design-system/AC-10).
 
 const example = z.object({

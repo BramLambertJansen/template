@@ -27,7 +27,7 @@ gave the verdict, not that the review was good. No text may call this enforced i
 | Who | Does |
 |---|---|
 | Agent `reviewer` | ends its report with one verdict line; writes nothing itself |
-| SubagentStop hook (`rails/hooks/werkstraat.mjs`, run from `main`) | checks the line, records head and verdict |
+| SubagentStop hook (`rails/hooks/workflow.mjs`, run from `main`) | checks the line, records head and verdict |
 | Main session | reads the report; cannot write the record with its ordinary tools; runs `pnpm pr:merge`, which reads it |
 | Any other subagent, and the main session's own Stop | never gets a record: the hook records only for `agent_type` exactly `reviewer` |
 | Owner | lands what the script refuses, as today |
@@ -46,9 +46,9 @@ n/a — no external service; the verdict is read from the local disk, the reads 
 
 ## Copy the shape of
 
-n/a — no app code, so no path from `docs/gouden-pad.md` applies. The kit shapes: `rails/hooks/lib/signal-answers.mjs` (a module that hook
-and landing script share), `signalsCheck` with its optional `deps` in `rails/hooks/lib/werkstraat.mjs`, `reviewedReasons` in
-`scripts/kit/pr-merge.mjs`, and `REPLACED_RESOLVE` with `startKitScript` in `rails/hooks/lib/rolhek.mjs`.
+n/a — no app code, so no path from `docs/golden-path.md` applies. The kit shapes: `rails/hooks/lib/signal-answers.mjs` (a module that hook
+and landing script share), `signalsCheck` with its optional `deps` in `rails/hooks/lib/workflow.mjs`, `reviewedReasons` in
+`scripts/kit/pr-merge.mjs`, and `REPLACED_RESOLVE` with `startKitScript` in `rails/hooks/lib/role-gate.mjs`.
 
 ## Reuse and UX
 
@@ -58,9 +58,9 @@ anchor check of the role gate already covers:
 - new `rails/hooks/lib/review-verdict.mjs` (builtins, `./bilingual.mjs` and `./signal-answers.mjs`, whose `unfenced` gets exported);
 - `rails/hooks/lib/worktree-changes.mjs`, moved out of `scripts/kit/pr-verify.mjs`: `worktreeChanges({ root, base })` returns the paths that
   block, or `null` when git gives no status. It keeps every rule of `verifyWorktree`: `node_modules` left out (also a symlink), the empty
-  sandbox placeholders (`SANDBOX_LEEG`) and `werkmapNegeer` from the trusted base. It reads with `gitText`, so stdout only: a warning of git
+  sandbox placeholders (`SANDBOX_EMPTY`) and `werkmapNegeer` from the trusted base. It reads with `gitText`, so stdout only: a warning of git
   on stderr is no change. `verifyWorktree` calls it and keeps its messages; `pr-verify.mjs` keeps exporting `werkmapNegeer` and
-  `onbekendeWerkmapBestanden`. The hook passes the base of `trustedBase(root, undefined)` (its `.sha`); without a base the result counts as `null`,
+  `unknownWorktreeFiles`. The hook passes the base of `trustedBase(root, undefined)` (its `.sha`); without a base the result counts as `null`,
   and also when git cannot give the changed files of the branch (`refs/remotes/origin/main...HEAD`): then nobody knows which runner checks
   to ask.
 
@@ -95,7 +95,7 @@ because the report has a mistake in its form. Then the existing checks: heading,
 `Verdict: spec only` skip the runner evidence, because they approve nothing (this changes ci-bewijs/AC-1). Then the first three messages below, in
 this order, each blocks the stop. Last, an approval is recorded. The fourth message is a `systemMessage`, because the reviewer cannot
 repair those causes. Measured on 24 December 2026: the person sees that message, the main session does not; it meets the missing record at
-`pnpm pr:merge`, and `agent-doorloop.md` says what to look at then. Verbatim:
+`pnpm pr:merge`, and `agent-walkthrough.md` says what to look at then. Verbatim:
 
 - `Reviewer: end with exactly one verdict line, alone on its line and outside a code block: "Verdict: approved <sha>", "Verdict: approved subject to runner checks <sha>" or "Verdict: blocked <sha>", with the sha of the head you reviewed (7 to 40 characters); for a spec or brief review before the build "Verdict: spec only".`
 - `Reviewer: an approving verdict cannot stand next to a list item that starts with "blocking": start a handled finding with "resolved", or write "Verdict: blocked <sha>".`
@@ -147,7 +147,7 @@ The landing then prints, after the existing notice:
 
 Nothing lifts a verdict reason, and an approval lifts no other reason.
 
-**7. Role gate.** Writing the record is refused already. Starting the hook by hand is not: `node rails/hooks/werkstraat.mjs subagent-stop`
+**7. Role gate.** Writing the record is refused already. Starting the hook by hand is not: `node rails/hooks/workflow.mjs subagent-stop`
 with a payload of its own passes for the main session and the developer (measured on `35bbc037`). New refusal for every role, id
 `kit-script`:
 `The stop hook of a subagent is started only by Claude Code: started by hand it could record a reviewer verdict (spec reviewer-verdict)`
@@ -158,7 +158,7 @@ conditions through a spec too.
 
 **9. Texts.** `.claude/agents/reviewer.md` (3,894 of 3,900 bytes; with the texts below 3,896). In "Report", the part from ``or `goedgekeurd`` to the end becomes:
 ``or the checks in a code block. Last line: `Verdict: <v> <sha>`, `<v>` is `approved`, `approved subject to runner checks` or `blocked`; spec or brief: `Verdict: spec only`.``
-Cuts that pay for it, without losing a rule (`Start with the facts` stays: `agents.test.ts` and `leespad-feiten.mjs` read it):
+Cuts that pay for it, without losing a rule (`Start with the facts` stays: `agents.test.ts` and `reading-path-facts.mjs` read it):
 
 | Now | Becomes |
 |---|---|
@@ -176,13 +176,13 @@ Other texts, each in its own words and with the limit of "What it does and does 
   `(the script reads the verdict that the reviewer's stop hook recorded, spec reviewer-verdict; it stops mistakes, not a forged record)`.
 - `docs/framework.md`: R-REPO-01 names the recorded verdict next to the review package; R-ROLE-05 says the stop gate records the verdict
   and that this proves no independence.
-- `docs/operations/agent-doorloop.md`: the review package section gets the verdict line, where the record is, that the session must be in the
+- `docs/operations/agent-walkthrough.md`: the review package section gets the verdict line, where the record is, that the session must be in the
   worktree of the branch when it starts the reviewer, which verdict wins and point 6.
 - A changelog fragment. Ticket 37: the box "Verdict".
 
 ## Acceptance criteria
 
-Hook tests use fake `deps` as `test/hooks/werkstraat-signal-answers.test.ts` does. In them `deps.recordVerdict(record)` is new and
+Hook tests use fake `deps` as `test/hooks/workflow-signal-answers.test.ts` does. In them `deps.recordVerdict(record)` is new and
 optional: it returns `null` when the record was written, otherwise the cause as text. Without it `reviewerStop` asks for no verdict and
 records none; only the skipped runner evidence of AC-4 holds then too. `deps.worktreeChanges()` is new: the result of `worktreeChanges`.
 
@@ -193,33 +193,33 @@ records none; only the skipped runner evidence of AC-4 holds then too. `deps.wor
   Test: `test/hooks/review-verdict.test.ts`
 - **reviewer-verdict/AC-2** — A report that passes the heading, Signals and runner checks and for which `verdictOf` gives `null` blocks
   with the first message of point 4, and nothing is recorded. When one of those earlier checks blocks, its reason stays the only one and
-  no approval is recorded; a `blocked` line in that same report is (AC-7). Test: `test/hooks/werkstraat-verdict.test.ts`
+  no approval is recorded; a `blocked` line in that same report is (AC-7). Test: `test/hooks/workflow-verdict.test.ts`
 - **reviewer-verdict/AC-3** — An approving verdict (both forms) blocks with the second message when a line outside a code block is a list
   item (`-`, `*`, `1.` or `1)`) whose text starts, after any `*`, `_` or backtick and ignoring case, with the whole word `blocking`, unless
   after markup, `:` and spaces only `none` follows (a full stop allowed). So `- **Blocking** src/a.ts:1: x` and
   `- blocking: none of the tests fail` block; `- Blocking: none`, `- **Blocking:** none.`, `- resolved: blocking finding 1`, `- minor: x`,
   `No blocking findings` and `- nonblocking: x` do not. `Verdict: blocked` never gets this message.
-  Test: `test/hooks/werkstraat-verdict.test.ts`
+  Test: `test/hooks/workflow-verdict.test.ts`
 - **reviewer-verdict/AC-4** — With a diff in `db/`: a report with the checks in a code block, no evidence line and `Verdict: approved <sha>`
   that also names the reservation blocks with the third message, `<checks>` as in ci-bewijs/AC-1. With
   `Verdict: approved subject to runner checks <sha>` as its only mention of the reservation it passes, and so does `Verdict: approved <sha>`
   with an evidence line per asked check on HEAD. `Verdict: blocked <sha>` and `Verdict: spec only` pass without evidence and without a
   reservation; the same report without a valid verdict line still blocks with the reason of ci-bewijs/AC-1.
-  Test: `test/hooks/werkstraat-verdict.test.ts`
+  Test: `test/hooks/workflow-verdict.test.ts`
 - **reviewer-verdict/AC-5** — With a clean worktree, a package of the head, an agent id and a sha that starts HEAD, each of the three
   verdicts with a sha calls `recordVerdict` exactly once with `{ head, agent, verdict, package }`: the full HEAD, the `agent_id`, the
   verdict and the sha256 of the package text; the stop passes without a message. `Verdict: spec only` passes without a call and without a
-  message. Test: `test/hooks/werkstraat-verdict.test.ts`
+  message. Test: `test/hooks/workflow-verdict.test.ts`
 - **reviewer-verdict/AC-6** — For both approving verdicts each cause that point 4 lists for them, except the write failure, gives the fourth
   message with that cause, no block and no call; with two causes at once the first in the table. Fixtures: `git rev-parse HEAD` fails; another sha; `agent_id`
   absent, or `../x`; `reviewPackage` gives `null`; `worktreeChanges` gives a path, or `null`. A `recordVerdict` that returns a cause gives the message with it. Next to the notice of signal-answers/AC-6
-  both texts are in one `systemMessage`, that notice first, with a space between. Test: `test/hooks/werkstraat-verdict.test.ts`
+  both texts are in one `systemMessage`, that notice first, with a space between. Test: `test/hooks/workflow-verdict.test.ts`
 - **reviewer-verdict/AC-7** — `Verdict: blocked` is recorded once per stop, under the full commit its sha names: with HEAD at that commit, with
   HEAD at another commit (`package` `null`), without a package, with uncommitted changes, without a valid agent id (`agent` `unknown`),
   and in a report that then blocks on the heading or on Signals. A report for which `verdictOf` gives `null` holds no valid block:
   nothing is recorded and AC-2 answers. A sha that git does not resolve to one commit, or a
   `recordVerdict` that returns a cause, gives the fourth message with that cause, next to a block reason if there is one.
-  Test: `test/hooks/werkstraat-verdict.test.ts`
+  Test: `test/hooks/workflow-verdict.test.ts`
 - **reviewer-verdict/AC-8** — `writeVerdict(dir, record)` makes the folder and writes the file of point 2: it first deletes the reviewer's
   own older file when that holds `approved`, then writes a temporary file in the same folder and renames it; any error throws, and so does
   a `head` that is not 40 lowercase hex characters, before anything is written. A second verdict of the same reviewer
@@ -229,25 +229,25 @@ records none; only the skipped runner evidence of AC-4 holds then too. `deps.wor
   without one, `null` only when the folder does not exist (ENOENT), and `undefined` when the folder cannot be listed for another reason or
   a file of that head cannot be read, is no JSON, or has another verdict word or a `package` that is neither `null` nor 64 lowercase hex
   characters. A temporary file and a file of another head do not count, also a broken one. Test: `test/hooks/review-verdict.test.ts`
-- **reviewer-verdict/AC-10** — The real hook (`node rails/hooks/werkstraat.mjs subagent-stop`, in the shape of signal-answers/AC-13) on a
+- **reviewer-verdict/AC-10** — The real hook (`node rails/hooks/workflow.mjs subagent-stop`, in the shape of signal-answers/AC-13) on a
   temporary repository with `refs/remotes/origin/main` set (without it there is no trusted base and no approval) writes the file for a reviewer's approval, and from a linked worktree into the folder of the main checkout. With
   `werkstraat/verdicts` made as a file instead of a folder it exits 0 with the message `writing failed (…)`. From a session whose `cwd` is
   the main checkout, a `blocked` on the head of the linked worktree is recorded under that head and an approval is not. The same payload with
   `agent_type` `developer`, `general-purpose`, `Reviewer`, `x:reviewer` or absent, or as event `stop`, writes nothing. An approval is not
   recorded, with the cause about uncommitted changes, when a tracked file is changed, without `refs/remotes/origin/main`, and when that ref
   has no history in common with HEAD. With a git that writes a warning on stderr, a `blocked` and an approval each still land in their own file.
-  Test: `test/hooks/werkstraat-verdict-script.test.ts`
+  Test: `test/hooks/workflow-verdict-script.test.ts`
 - **reviewer-verdict/AC-11** — The role gate refuses, for the main session, developer, tester, architect, reviewer and an unknown
-  agent, a command that names both `werkstraat.mjs` (also through a glob) and `subagent` and in which not every part starts nothing (`startNiets`),
+  agent, a command that names both `werkstraat.mjs` (also through a glob) and `subagent` and in which not every part starts nothing (`startNothing`),
   with the text of point 7. Built as two calls of `startKitScript` that must both be true: one with only the file name, one with only the word.
-  Refused: `node rails/hooks/werkstraat.mjs subagent-stop < x.json`, `node .claude/hooks/werkstraat.mjs subagent-stop`,
-  `bash -c "node rails/hooks/werkstraat.mjs subagent-stop"`, `S=subagent-stop; node rails/hooks/werkstraat.mjs $S`,
+  Refused: `node rails/hooks/workflow.mjs subagent-stop < x.json`, `node .claude/hooks/workflow.mjs subagent-stop`,
+  `bash -c "node rails/hooks/workflow.mjs subagent-stop"`, `S=subagent-stop; node rails/hooks/workflow.mjs $S`,
   `node rails/hooks/werkstr*.mjs subagent-stop`. For the main session the text does not appear on
-  `grep -n subagent-stop rails/hooks/werkstraat.mjs`, `pnpm exec eslint rails/hooks/werkstraat.mjs`,
-  `node rails/hooks/werkstraat.mjs session-start`, `git log -- rails/hooks/werkstraat.mjs` and
+  `grep -n subagent-stop rails/hooks/workflow.mjs`, `pnpm exec eslint rails/hooks/workflow.mjs`,
+  `node rails/hooks/workflow.mjs session-start`, `git log -- rails/hooks/workflow.mjs` and
   `git commit -m "fix subagent-stop in werkstraat.mjs"`. Writing, copying to and deleting
   `.git/werkstraat/verdicts/a.json` is refused for the main session (existing behaviour, pinned here).
-  Test: `test/hooks/rolhek-verdict-hook.test.ts`
+  Test: `test/hooks/role-gate-verdict-hook.test.ts`
 - **reviewer-verdict/AC-12** — `verdictReasons(verdicts, { head, packageText })` in `scripts/kit/pr-merge.mjs` is pure and gives `[]` or one
   reason of point 5: `undefined` the first; any `blocked`, also next to an `approved`, in both orders, and also with another package
   hash, the second; else any reservation, also next to an `approved`, the third; else approvals of which none has the sha256 of
@@ -269,7 +269,7 @@ records none; only the skipped runner evidence of AC-4 holds then too. `deps.wor
   on that same docs-only PR. Test: `test/scripts/pr-merge-verdict.test.ts`
 - **reviewer-verdict/AC-16** — `.claude/agents/reviewer.md` names `Verdict:`, the three verdict words and `Verdict: spec only` in its
   section "Report" and stays within 3900 bytes. `landing.md` of the skill `deliver` no longer says that the script does not check the
-  approval. It, R-REPO-01, R-ROLE-05 and the review package section of `docs/operations/agent-doorloop.md` name this spec.
+  approval. It, R-REPO-01, R-ROLE-05 and the review package section of `docs/operations/agent-walkthrough.md` name this spec.
   Test: `test/rails/reviewer-verdict-docs.test.ts`
 - **reviewer-verdict/AC-17** — `worktreeChanges({ root, base })` on a temporary repository gives `[]` for a clean worktree, an untracked empty
   `.bashrc`, an untracked path on `werkmapNegeer` of the base and a `node_modules` symlink; also `[]` when git writes a warning on stderr and
@@ -278,13 +278,13 @@ records none; only the skipped runner evidence of AC-4 holds then too. `deps.wor
 
 Existing tests that change (R-TEST-02, reason: `mergeVerdict` now also asks for a verdict; no expected outcome changes):
 
-- `test/scripts/pr-merge-gesprekken.test.ts`: `DOEL` gets `verdicts` with one approval that has the sha256 of `PACKAGE`.
+- `test/scripts/pr-merge-conversations.test.ts`: `TARGET` gets `verdicts` with one approval that has the sha256 of `PACKAGE`.
 - `test/scripts/pr-merge-route.test.ts`: the helper `verdict` adds `verdicts` with one approval that has the sha256 of the `packageText`
   it gets.
 
-The tests of `verifyWorktree`, `werkmapNegeer` and `onbekendeWerkmapBestanden` do not change: they import from `pr-verify.mjs`.
-`landVerdict` does not change, so `pr-merge-not-measured.test.ts`, `pr-merge-signals.test.ts` and `pr-merge-vloer.test.ts` stay as they
-are. The third report of `test/hooks/werkstraat-signal-answers-script.test.ts` now blocks on the verdict line; what it asserts (not
+The tests of `verifyWorktree`, `werkmapNegeer` and `unknownWorktreeFiles` do not change: they import from `pr-verify.mjs`.
+`landVerdict` does not change, so `pr-merge-not-measured.test.ts`, `pr-merge-signals.test.ts` and `pr-merge-floor.test.ts` stay as they
+are. The third report of `test/hooks/workflow-signal-answers-script.test.ts` now blocks on the verdict line; what it asserts (not
 blocked on Signals, one metrics line) stays true.
 
 ## Edge cases
@@ -319,7 +319,7 @@ reviewed once more. No grace period: it would be a door that skips the check. Th
   and of the skill `deliver`, and the floor list (`scripts/kit/pr-merge.mjs` is a floor file). No `check:migrations`, `check:secdef`,
   policies, `test/security/resources.ts` or permission test: no database and no route.
 - R-ROLE-10 and R-ROLE-11: the new refusal strips no more text than the gate already does. Accepted false positive: one command that
-  names both words and also starts something, such as `pnpm lint && grep -n subagent rails/hooks/werkstraat.mjs`; route: two commands.
+  names both words and also starts something, such as `pnpm lint && grep -n subagent rails/hooks/workflow.mjs`; route: two commands.
 - Ticket 09 can drop the `ask` rule after this; ticket 88 can use the record. Neither is part of this PR.
 
 ## Out of scope

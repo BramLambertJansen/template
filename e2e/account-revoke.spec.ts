@@ -1,14 +1,14 @@
 import { expect, test, type Page } from '@playwright/test';
 import { clientIpHeaders, createAccount, endRateLimitWindow, invitationLink, PASSWORD } from './support/accounts.ts';
 import { collectCspViolations, scanAxe } from './support/axe.ts';
-import { signIn } from './support/eigen-account.ts';
+import { signIn } from './support/own-account.ts';
 import { coreTexts } from './support/language.ts';
 import { accountPaths } from '../src/shared/account.ts';
 import { errorTexts } from '../src/web/copy/errors.ts';
 import { copy, roleLabels } from '../src/web/copy/ui.ts';
 
 // accounts/AC-15 and accounts/AC-19: UI revocation with CSP and axe. API: test/api/account-revoke.int.test.ts.
-// Inviting and revoking are `duur` calls: a test that makes another one ends the window first.
+// Inviting and revoking are `expensive` calls: a test that makes another one ends the window first.
 const { revokeDialog } = copy.accounts;
 
 async function axeAtBothWidths(page: Page): Promise<void> {

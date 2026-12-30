@@ -30,7 +30,7 @@ the main session builds what lies on a gate path the developer may not write.
 ## Rollen en wie wat ziet
 
 n.v.t. — no role, permission or policy changes; every function keeps its owner, grants and class in
-`db/tests/functies.sql`, and the policies of `app.roles` (`roles_select_authenticated`, `roles_definer_*`) name no
+`db/tests/functions.sql`, and the policies of `app.roles` (`roles_select_authenticated`, `roles_definer_*`) name no
 renamed column.
 
 ## Datawijzigingen (met grants)
@@ -43,14 +43,14 @@ renamed column.
 2. `create function app.has_counted_admin() returns boolean`: the body of `has_counted_beheer` from
    `db/migrations/20261114120000_roles_register.sql`, reading `ro.counts_as_admin`; `language sql volatile security
    definer set search_path = ''`, owner `app_definer`, `revoke all … from public`; class `intern` in
-   `db/tests/functies.sql`.
+   `db/tests/functions.sql`.
 3. `create or replace function app.has_counted_beheer()`: wrapper, body `select app.has_counted_admin()`, same form,
-   owner and grants as before; its row in `db/tests/functies.sql` stays until deel B.
+   owner and grants as before; its row in `db/tests/functions.sql` stays until deel B.
 4. `create function app.roles_keep_one_admin() returns trigger`: the body of `roles_keep_one_beheer` with
    `old.counts_as_admin`/`new.counts_as_admin` and `app.has_counted_admin()`; `security definer set search_path = ''`,
    owner `app_definer`, `revoke all … from public`; class `intern`. `drop trigger roles_keep_one_beheer on app.roles`,
    `create trigger roles_keep_one_admin after delete or update on app.roles for each row execute function
-   app.roles_keep_one_admin()`, then `drop function app.roles_keep_one_beheer()`; its row in `db/tests/functies.sql`
+   app.roles_keep_one_admin()`, then `drop function app.roles_keep_one_beheer()`; its row in `db/tests/functions.sql`
    moves to the new name.
 5. `create or replace` with the full `security definer` form (R-DB-09, `pnpm check:secdef`) and unchanged signature,
    owner and grants, for every other function below; each body is the live body from `db/schema.snapshot.sql` at
@@ -95,7 +95,7 @@ already and stay.
 **Deel B, contract migration:** `drop function app.has_counted_beheer()`; `drop function app.register_role(text,
 boolean)` and `create function app.register_role(p_name text, p_counts_as_admin boolean) returns void` with the deel A
 body (parameter renamed), `security definer set search_path = ''`, owner `app_definer`, `revoke all … from public`; the
-row `app.has_counted_beheer()` leaves `db/tests/functies.sql`.
+row `app.has_counted_beheer()` leaves `db/tests/functions.sql`.
 
 Both parts: `pnpm db:generate` (or `--van-pr <nr>` in the cloud) regenerates `db/schema.snapshot.sql` and
 `src/api/db/schema.ts`; no committed migration changes (R-DB-07).
@@ -149,11 +149,11 @@ n.v.t. — no UI; the text a user sees comes from the error code, not from the d
   `app.assert_roles_registered()` with a role row `baas` outside `app.roles` (FK dropped in the rolled-back
   transaction) → `P0001` `register role baas first`. Toets: `db/tests/english_database.sql` (nieuw)
 - **english-conversion-database/AC-7** — After deel A, the tracked files under `src/`, `scripts/`, `db/tests/` and
-  `test/`, and the docs `docs/framework.md`, `.claude/rules/core.md`, `docs/gouden-pad.md`,
+  `test/`, and the docs `docs/framework.md`, `.claude/rules/core.md`, `docs/golden-path.md`,
   `docs/template/specs/rollenregister.md` and `docs/template/specs/privacy.md`, name neither `roles_keep_one_beheer`
   nor the SQL column `beheer` of `app.roles` (`ro.beheer`, `r.beheer`, `select beheer`, `select name, beheer`,
   `roles (name, beheer)`) nor a Dutch message of the table as a whole quoted string (`'…'`, `%` standing for one word);
-  `has_counted_beheer` occurs there only in `db/tests/english_database.sql` (AC-3) and `db/tests/functies.sql`. Excepted
+  `has_counted_beheer` occurs there only in `db/tests/english_database.sql` (AC-3) and `db/tests/functions.sql`. Excepted
   on purpose: `test/scripts/fixtures/english-conversion/` (fixtures that test Dutch, R-CODE-10) and
   `test/rails/check-secdef.test.ts:190-192` (quotes the committed migration `20261114120000_roles_register.sql`), and
   the two test files of this spec, which list the old names and messages to prove their absence.
@@ -176,9 +176,9 @@ n.v.t. — no UI; the text a user sees comes from the error code, not from the d
 ## Raakt ook
 
 - `pnpm check:migrations`, `pnpm check:secdef`, `pnpm test:db` (pgTAP, check-policies, the function catalog
-  `db/tests/functies.sql`), `pnpm check:snapshot`; `test/security/resources.ts` unchanged (no new resource).
+  `db/tests/functions.sql`), `pnpm check:snapshot`; `test/security/resources.ts` unchanged (no new resource).
 - Tests that name the old names and move with deel A: `db/tests/roles.sql` (column, `has_counted_beheer`, the trigger,
-  line 709 pins `registreer eerst rol baas`), `db/tests/functies.sql`,
+  line 709 pins `registreer eerst rol baas`), `db/tests/functions.sql`,
   `src/core/api/db/test-transaction.ts:107`, `test/auth/role-register-harness.ts:75` and `:82`,
   `test/auth/roles-races.int.test.ts:81` and `:198`, `test/auth/roles-register.int.test.ts:36` (maps
   `counts_as_admin` to the `beheer` key of `RoleRow`), and the comments `db/tests/delete_account.sql:53` and
@@ -187,7 +187,7 @@ n.v.t. — no UI; the text a user sees comes from the error code, not from the d
   `test/scripts/fixtures/english-conversion/`, and the accepted ADRs 0052 (line 5) and 0092 (point 5), which name
   `has_counted_beheer` as history and are translated in phase 4.
 - Docs that name the SQL names, changed in deel A without touching an R-id: rule text of R-ARCH-03, R-AUTH-03, R-AUTH-07
-  and R-PRIV-02 in `docs/framework.md` and their mirror in `.claude/rules/core.md`; `docs/gouden-pad.md:209-235`;
+  and R-PRIV-02 in `docs/framework.md` and their mirror in `.claude/rules/core.md`; `docs/golden-path.md:209-235`;
   spec `rollenregister` (AC-8, AC-10, AC-11, AC-17 and the design lines that name `has_counted_beheer`,
   `roles_keep_one_beheer` and the column; changed AC text, same ids and tests); spec `privacy` (line 84).
 - Plan `docs/english-conversion.md`, section "Database": one box per part.
@@ -214,7 +214,7 @@ n.v.t. — no UI; the text a user sees comes from the error code, not from the d
 - Comments in the recreated function bodies become English with the body (ADR 0116 point 2); the review checks them,
   no AC does.
 - Deel B: AC-8 added to the same pgTAP file, and the AC-3 asserts and the `has_counted_beheer` row of
-  `db/tests/functies.sql` removed with the wrapper; `test:db` and `check:snapshot` green.
+  `db/tests/functions.sql` removed with the wrapper; `test:db` and `check:snapshot` green.
 
 ## Open vragen
 

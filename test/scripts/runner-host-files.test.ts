@@ -194,7 +194,7 @@ describe('mandate-follow-up/AC-17: owner override keeps the read boundary of the
     });
     write(env.repo, 'scripts/x.log', 'ignored\n');
 
-    const result = run(env, { flag: '--sta-wijzigingen-toe' });
+    const result = run(env, { flag: '--allow-changes' });
 
     expect({ status: result.status, reachedDocker: result.reachedDocker }).toStrictEqual({
       status: 1,

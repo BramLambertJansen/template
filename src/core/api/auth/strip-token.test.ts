@@ -2,7 +2,7 @@ import { describe, expect, test } from 'vitest';
 import { stripTokens } from './strip-token.ts';
 
 // No `token` in a JSON response of /api/auth/* (ADR 0075, spec inloggat-dichten/AC-9). The real endpoints:
-// test/auth/eenmalig.int.test.ts (AC-8).
+// test/auth/one-time.int.test.ts (AC-8).
 function json(body: unknown, headers: Record<string, string> = {}): Response {
   const text = JSON.stringify(body);
   const response = new Response(text, {

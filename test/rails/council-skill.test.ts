@@ -105,10 +105,65 @@ test('council-skill: a view without a wish to build ends with the note and its q
   ).not.toHaveLength(0);
 });
 
-test('council-skill: the questions go into the one round of intake, and nothing is written before the answers', () => {
-  const questions = section(SKILL, '## The questions');
-  const [wait = ''] = linesWith(questions, /\bafter the answers\b/i, /\buntil then write no\b/i);
+/** Whether a line holds every condition, proven: the sample of all parts does, one part less does not. */
+function proven(conditions: RegExp[], parts: string[]) {
+  const meets = (line: string) => conditions.every((condition) => condition.test(line));
+  expect(meets(parts.join('; '))).toBe(true);
+  for (const part of parts) expect(meets(parts.filter((p) => p !== part).join('; ')), part).toBe(false);
+  return meets;
+}
 
-  expect(linesWith(questions, /\bone round of `intake`/i)).not.toHaveLength(0);
-  for (const kind of [/\bbrief\b/, /\bspec\b/, /\bbranch\b/, /\bcode\b/]) expect(wait).toMatch(kind);
+// CHANGED (brief intake-rounds): intake asks in rounds, so the questions go into the first of them instead of the only one.
+test('council-skill: the questions of the council go into the first round, and more rounds may follow before the card', () => {
+  const questions = section(SKILL, '## The questions').split('\n');
+  const joins = proven(
+    [
+      /\bfirst round of `intake`/i,
+      /\bsame message as the note\b/i,
+      /\bmerged with your own\b/i,
+      /\bdoubles out\b/i,
+      /\beach with a recommendation\b/i,
+      /\bno round of the council itself\b/i,
+    ],
+    [
+      'the first round of `intake`',
+      'in the same message as the note',
+      'merged with your own',
+      'doubles out',
+      'each with a recommendation',
+      'There is no round of the council itself',
+    ],
+  );
+  const wait = proven(
+    [
+      /\bafter the answers\b/i,
+      /\bmore rounds while a decision is open\b/i,
+      /\bthen the plan card\b/i,
+      /\bor the skill `plan`/i,
+      /\buntil then write no\b[^.]*\bbrief\b/i,
+      /\buntil then write no\b[^.]*\bspec\b/i,
+      /\buntil then write no\b[^.]*\bbranch\b/i,
+      /\buntil then write no\b[^.]*\bcode\b/i,
+    ],
+    [
+      'After the answers',
+      'more rounds while a decision is open',
+      'then the plan card',
+      'or the skill `plan`. Until then write no',
+      'brief',
+      'spec',
+      'branch',
+      'or code',
+    ],
+  );
+  // The offer in intake names the same round.
+  const offer = linesWith(
+    section(INTAKE, '## Facts and questions'),
+    /`council`/,
+    /\bquestions join the first round\b/i,
+  );
+
+  expect(questions.filter(joins)).not.toHaveLength(0);
+  expect(questions.filter(wait)).not.toHaveLength(0);
+  expect(offer).not.toHaveLength(0);
 });

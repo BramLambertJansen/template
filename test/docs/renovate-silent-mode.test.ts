@@ -40,7 +40,7 @@ test('the boundary page of an app says, right after the step that installs Renov
 });
 
 test('the guide for a new app has the same as its own owner step, after the install and before the closing "klaar", and no longer says that Renovate reports as soon as it is installed', () => {
-  const guide = between('docs/nieuwe-app.md', '\n### 6.3 ', /\n## Phase 7 /);
+  const guide = between('docs/new-app.md', '\n### 6.3 ', /\n## Phase 7 /);
   expect(guide).not.toContain('Daarna meldt de bot updates');
   const install = guide.indexOf('https://github.com/apps/renovate');
   const done = guide.lastIndexOf('Typ *klaar*');

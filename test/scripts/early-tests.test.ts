@@ -115,7 +115,7 @@ describe('early-tests/AC-2: from a changed path to tests (this repository)', () 
 
     expect(int).toEqual(expect.arrayContaining(['test/security/routes.int.test.ts', 'test/security/self.int.test.ts']));
     expect(unit).toEqual(
-      expect.arrayContaining(['test/security/sample-for.test.ts', 'test/security/mfa-doorgang.test.ts']),
+      expect.arrayContaining(['test/security/sample-for.test.ts', 'test/security/mfa-passage.test.ts']),
     );
     expect(unit).not.toContain('test/scripts/gate-push.test.ts');
     expect(int).toStrictEqual(int.toSorted());

@@ -3,9 +3,9 @@ import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSyn
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { describe, expect, test } from 'vitest';
-import { inKooi } from '../../scripts/kit/kooi.mjs';
+import { inKooi } from '../../scripts/kit/cage.mjs';
 import { parseBash } from '../../starter/hooks/guard.mjs';
-import { vermogen } from '../setup/vermogen.ts';
+import { capability } from '../setup/capability.ts';
 
 // Spec guard-one-reader, AC-9: `parseBash` of the guard of an app against the real bash. Every command of every row is
 // `printf '[%s]'`; the rows run only inside the cage (R-TOOL-03), each in a folder of its own that holds `in`.
@@ -123,7 +123,7 @@ describe('guard-one-reader/AC-9 against real bash (cage)', () => {
   // Why the guard refuses such a target: bash 5.2 takes the quotes off and expands it once more, bash 5.3 does not, and the
   // guard does not know which one runs. So the name of the file depends on the version.
   test(`guard-one-reader/AC-9 the file behind >& depends on the version of bash (${bashVersion})`, (ctx) => {
-    ctx.skip(vermogen('kooi').missing, vermogen('kooi').message);
+    ctx.skip(capability('cage').missing, capability('cage').message);
     ctx.skip(bashMajor < 5, `bash older than version 5 (${bashVersion})`);
     const [made] = bashMakes([row("x >&'a\\b'", ['x'])]);
 
@@ -134,7 +134,7 @@ describe('guard-one-reader/AC-9 against real bash (cage)', () => {
   }, 90_000);
 
   test(`guard-one-reader/AC-9 bash hands over the words and makes the files that the guard reads (${bashVersion})`, (ctx) => {
-    ctx.skip(vermogen('kooi').missing, vermogen('kooi').message);
+    ctx.skip(capability('cage').missing, capability('cage').message);
     ctx.skip(bashMajor < 5, `bash older than version 5 (${bashVersion})`);
     const made = bashMakes(ROWS);
 

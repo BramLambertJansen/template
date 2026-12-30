@@ -7,7 +7,7 @@ import { inTemplate } from '../../scripts/kit/template-release.mjs';
 import { assembleApp, removeApps, runAppTests, writeInApp, type AppRun } from './helpers/assembled-app.ts';
 
 const REPO = path.join(import.meta.dirname, '../..');
-const THEME_TEST = /^(?:contrast|componenttokens|semantische-tokens|tokens-catalogus|themas).*\.test\.ts$/;
+const THEME_TEST = /^(?:contrast|component-tokens|semantic-tokens|tokens-catalog|themes).*\.test\.ts$/;
 const TIMEOUT = { timeout: 120_000 };
 
 afterEach(removeApps);

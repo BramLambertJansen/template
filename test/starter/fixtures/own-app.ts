@@ -1,5 +1,5 @@
 // An assembled app that is changed on every point an app may choose (spec account-module, AC-99): every screen path,
-// every plain text of the module, the role labels, an own role without `beheer`, both start screens, the menu, `duur` 1
+// every plain text of the module, the role labels, an own role without `beheer`, both start screens, the menu, `expensive` 1
 // and no screens of the files feature.
 import { mkdirSync, readFileSync, renameSync, rmSync } from 'node:fs';
 import path from 'node:path';
@@ -114,7 +114,7 @@ export async function makeOwnApp(app: string): Promise<void> {
   ownPaths(app);
   ownTexts(app);
   ownRole(app);
-  change(app, 'src/shared/limits.ts', [['duur: 10 }', 'duur: 1 }']]);
+  change(app, 'src/shared/limits.ts', [['expensive: 10 }', 'expensive: 1 }']]);
   withoutFilesScreens(app);
   await routeTree(app);
 }

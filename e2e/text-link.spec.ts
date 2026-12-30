@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { clientIpHeaders, createAccount } from './support/accounts.ts';
-import { signIn } from './support/eigen-account.ts';
+import { signIn } from './support/own-account.ts';
 
 // Spec text-link/AC-6: in the real browser TextLink is a touch target of at least 44 px (R-UI-06) and does not stretch
 // in a flex column. jsdom computes no layout; so this test measures with boundingBox.

@@ -33,7 +33,7 @@ According to the recommendation of OV-1 (one new migration; protected-path chang
 
 - **`better_auth."user".blocked_at timestamptz null`** via Better Auth `user.additionalFields` (`input: false`, column name `blocked_at`),
   by `auth generate` in the migration. Better Auth reads the field along with every session lookup; only the function below writes it.
-- **Grants to `app_definer`** (allowlist in `db/tests/invarianten.sql` added): `select (blocked_at)` and `update (blocked_at)` on `better_auth."user"`.
+- **Grants to `app_definer`** (allowlist in `db/tests/invariants.sql` added): `select (blocked_at)` and `update (blocked_at)` on `better_auth."user"`.
   No grant on `better_auth.session`: revoking sessions goes through Better Auth (ADR 0043 excludes sessions for `app_definer`).
 - **`app.set_account_blocked(p_user_id text, p_blocked boolean) returns void`** — `security definer`, owner `app_definer`, `search_path = ''`,
   execute to `app_authenticated`, class `client` in the function catalogue. Requires `app.is_mfa_admin()` (otherwise 42501), refuses `p_user_id =
@@ -127,7 +127,7 @@ n/a — no external service; only Better Auth within the own API.
 
 ## Copy the shape of
 
-n/a — built before this heading was in the template; the shape follows `docs/gouden-pad.md` (accountbeheer).
+n/a — built before this heading was in the template; the shape follows `docs/golden-path.md` (accountbeheer).
 
 ## Reuse and UX
 
@@ -206,7 +206,7 @@ n/a — built before this heading was in the template; the shape follows `docs/g
   then `ACCOUNT_DEACTIVATED` and no session (ADR 0052). Test: `test/auth/backup-codes.int.test.ts`
 - **accounts/AC-27** — Given a logged-in user, when he requests `GET /api/me`, then `twoFactor` is `true` with TOTP and `false` without,
   also for a `user` without an admin role; and `/account` shows the section "Herstelcodes" only with `twoFactor: true`.
-  Test: `test/api/me-tweestap.int.test.ts`, `src/web/account-herstelcodes.test.tsx`
+  Test: `test/api/me-two-factor.int.test.ts`, `src/web/account-backup-codes.test.tsx`
 
 ## Edge cases
 
@@ -247,8 +247,8 @@ n/a — built before this heading was in the template; the shape follows `docs/g
   "Acties voor {naam}". Behaviour change in existing tests (reason in the PR, R-TEST-02): `e2e/rate-limit.spec.ts` opens the menu per attempt and
   chooses the item "Opnieuw uitnodigen"; `src/core/web/account/accounts/account-lifecycle.test.tsx` expects for `invited` the items
   "Opnieuw uitnodigen" and "Uitnodiging intrekken". An error on re-inviting (without a dialog) stays in the `Notice` above the table (`role=alert`).
-- **Protected paths** (new ADR through `feiten.mjs`): ADR 0043 (backup codes closed, revised by ADR 0113; admin plugin rejected); ADR 0043 (allowlist; "no sessions"
-  stays); framework §6 and ADR 0041 (`better_auth` closed except `auth_service`, now `update (blocked_at)` for `app_definer`); `db/tests/invarianten.sql`.
+- **Protected paths** (new ADR through `facts.mjs`): ADR 0043 (backup codes closed, revised by ADR 0113; admin plugin rejected); ADR 0043 (allowlist; "no sessions"
+  stays); framework §6 and ADR 0041 (`better_auth` closed except `auth_service`, now `update (blocked_at)` for `app_definer`); `db/tests/invariants.sql`.
 - **Audit log:** decided in [ADR 0051](../adr/0051-audit-log-en-avg.md), worked out in spec [audit-log](audit-log.md): blocking, unblocking, role, invite and
   reinvite write a row. Revoking (`core.account.revoke`) and reset link (`core.account.reset_link`) get their row when those routes are built (audit-log OV-C1).
 
@@ -305,7 +305,7 @@ n/a — no external service.
 
 ### Copy the shape of
 
-n/a — core auth internals; there is no shape in `docs/gouden-pad.md` for a database hook.
+n/a — core auth internals; there is no shape in `docs/golden-path.md` for a database hook.
 
 ### Reuse and UX
 

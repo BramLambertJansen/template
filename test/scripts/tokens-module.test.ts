@@ -5,10 +5,10 @@ import { describe, expect, test } from 'vitest';
 import { expectAbsent } from '../support/absence.ts';
 
 // Repo split, decoupling step (split inventory §3, row componenttokens-catalogus): the token listing is product code
-// (scripts/tokens.mjs, no factory imports); `feiten.mjs tokens` is a thin view on the same module, so there is one source.
+// (scripts/tokens.mjs, no factory imports); `facts.mjs tokens` is a thin view on the same module, so there is one source.
 const REPO = path.join(import.meta.dirname, '../..');
 const TOKENS = path.join(REPO, 'scripts/tokens.mjs');
-const FACTS = path.join(REPO, 'scripts/kit/feiten.mjs');
+const FACTS = path.join(REPO, 'scripts/kit/facts.mjs');
 const read = (file: string) => readFileSync(file, 'utf8');
 const run = (script: string, ...args: string[]) =>
   spawnSync(process.execPath, [script, ...args], { cwd: REPO, encoding: 'utf8' });
@@ -19,14 +19,14 @@ describe('repo split: scripts/tokens.mjs', () => {
     for (const [, spec] of read(TOKENS).matchAll(/(?:from|import)\s*\(?\s*'([^']+)'/g)) expect(spec).toMatch(/^node:/);
   });
 
-  test('feiten-secties.mjs takes the token code from scripts/tokens.mjs, not its own copy', () => {
-    expect(read(path.join(REPO, 'scripts/kit/feiten-secties.mjs'))).toMatch(/from '\.\.\/tokens\.mjs'/);
-    expectAbsent(read(path.join(REPO, 'scripts/kit/feiten-tekst.mjs')), /function tokenOverview\(/, {
+  test('facts-sections.mjs takes the token code from scripts/tokens.mjs, not its own copy', () => {
+    expect(read(path.join(REPO, 'scripts/kit/facts-sections.mjs'))).toMatch(/from '\.\.\/tokens\.mjs'/);
+    expectAbsent(read(path.join(REPO, 'scripts/kit/facts-text.mjs')), /function tokenOverview\(/, {
       recognizes: ['export function tokenOverview(css, paden) {', 'function tokenOverview(css, paden) {'],
     });
   });
 
-  test('--json gives the same groups as `feiten.mjs tokens --json`', () => {
+  test('--json gives the same groups as `facts.mjs tokens --json`', () => {
     const own = run(TOKENS, '--json');
     const facts = run(FACTS, 'tokens', '--json');
     expect(own.status, own.stderr).toBe(0);

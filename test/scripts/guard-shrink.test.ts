@@ -6,13 +6,13 @@ import { afterEach, describe, expect, test } from 'vitest';
 import { answerCheck } from '../../rails/hooks/lib/signal-answers.mjs';
 import { FLOOR_OUTCOMES } from '../../scripts/kit/floor.mjs';
 import { countsOf } from '../../scripts/kit/guard-shrink.mjs';
-import { PATH_CORPUS } from '../hooks/rolhek-padcorpus.ts';
+import { PATH_CORPUS } from '../hooks/role-gate-path-corpus.ts';
 import { envWith } from '../support/env-pairs.ts';
 import { GIT_ENV } from '../support/git-env.ts';
 
 // Spec guard-shrink (docs/template/specs/guard-shrink.md): the line `guard files touched` of the review package. A real
-// temporary git repo with `origin/main`, no mock of git; the block is read from the package `reviewpakket.mjs` writes.
-const SCRIPT = path.join(import.meta.dirname, '../../scripts/kit/reviewpakket.mjs');
+// temporary git repo with `origin/main`, no mock of git; the block is read from the package `review-package.mjs` writes.
+const SCRIPT = path.join(import.meta.dirname, '../../scripts/kit/review-package.mjs');
 const REPO_ROOT = path.join(import.meta.dirname, '../..');
 const dirs: string[] = [];
 
@@ -130,13 +130,13 @@ describe('guard-shrink: the line and its rows', () => {
     expect(block(repo)).toStrictEqual([head('1, 0 with a drop'), row('test/a.test.ts', [1, 1, 0, 0])]);
   });
 
-  test('guard-shrink/AC-2: with --sinds a drop committed before that sha stays visible', () => {
+  test('guard-shrink/AC-2: with --since a drop committed before that sha stays visible', () => {
     const repo = droppedRepo();
     const reviewed = git(repo, 'rev-parse', 'HEAD');
     commit(repo, { 'src/a.ts': 'export const a = 2;\n' });
 
     expect(block(repo)).toStrictEqual(DROPPED);
-    expect(block(repo, ['--sinds', reviewed])).toStrictEqual(DROPPED);
+    expect(block(repo, ['--since', reviewed])).toStrictEqual(DROPPED);
   });
 
   test('guard-shrink/AC-3: a test file taken off .kit/floor.json that loses assertions still has its row with DROP', () => {
@@ -449,7 +449,7 @@ describe('guard-shrink: on the real repo', () => {
     const planned = sql.map((name) => [name, Number(/select plan\((\d+)\)/.exec(read(`db/tests/${name}`))?.[1])]);
     expect(sql.map((name) => [name, assertionsOf(`db/tests/${name}`)])).toStrictEqual(planned);
 
-    const corpus = 'test/hooks/rolhek-padcorpus.ts';
+    const corpus = 'test/hooks/role-gate-path-corpus.ts';
     expect(countsOf(read(corpus), corpus)?.rows).toBeGreaterThanOrEqual(PATH_CORPUS.length);
 
     const registry = 'test/security/resources.ts';
@@ -462,24 +462,24 @@ describe('guard-shrink: on the real repo', () => {
 });
 
 describe('guard-shrink: base, order, answers', () => {
-  test('guard-shrink/AC-13: with --basis the line still covers the branch from the merge-base with origin/main', () => {
+  test('guard-shrink/AC-13: with --base the line still covers the branch from the merge-base with origin/main', () => {
     const repo = droppedRepo();
     const later = git(repo, 'rev-parse', 'HEAD');
     commit(repo, { 'src/a.ts': 'export const a = 2;\n' });
 
     expect(block(repo)).toStrictEqual(DROPPED);
-    expect(block(repo, ['--basis', later])).toStrictEqual(DROPPED);
+    expect(block(repo, ['--base', later])).toStrictEqual(DROPPED);
   });
 
   test('guard-shrink/AC-13: a failing git show stops the script and never reads as a missing file', () => {
     const repo = droppedRepo();
     const reviewed = git(repo, 'rev-parse', 'HEAD');
     commit(repo, { 'src/a.ts': 'export const a = 2;\n' });
-    expect(block(repo, ['--sinds', reviewed])).toStrictEqual(DROPPED);
+    expect(block(repo, ['--since', reviewed])).toStrictEqual(DROPPED);
 
     const blob = git(repo, 'rev-parse', 'origin/main:test/a.test.ts');
     rmSync(path.join(repo, '.git/objects', blob.slice(0, 2), blob.slice(2)));
-    const result = runPackage(repo, ['--sinds', reviewed]);
+    const result = runPackage(repo, ['--since', reviewed]);
 
     expect(result.status).not.toBe(0);
     expect(result.stderr).toContain('test/a.test.ts');
@@ -518,7 +518,7 @@ describe('guard-shrink: base, order, answers', () => {
   test('guard-shrink/AC-19: without origin/main the package is made and the value is unknown, non-zero, without rows', () => {
     const repo = droppedRepo();
     git(repo, 'update-ref', '-d', 'refs/remotes/origin/main');
-    const text = packageText(repo, ['--basis', 'main']);
+    const text = packageText(repo, ['--base', 'main']);
 
     expect(blockIn(text)).toStrictEqual([head('unknown (no merge-base with origin/main)')]);
     expect(answerCheck(text, '').nonZero).toContain('guard files touched');

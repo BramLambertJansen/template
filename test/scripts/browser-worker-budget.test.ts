@@ -9,12 +9,12 @@ import { envWithout } from '../support/env-pairs.ts'; // CHANGED (english-conver
 const root = path.join(import.meta.dirname, '../..');
 const resultSchema = z.object({ workers: z.number().nullable(), forbidOnly: z.boolean(), testDir: z.string() });
 
-// Total and available memory fixed and without CPU load (scripts/kit/geheugen.mjs), without an override from the
+// Total and available memory fixed and without CPU load (scripts/kit/memory.mjs), without an override from the
 // environment.
 function workers(memoryGiB: number) {
   const dir = mkdtempSync(path.join(tmpdir(), 'browser-workers-'));
   try {
-    const hook = path.join(dir, 'memory.mjs');
+    const hook = path.join(dir, 'fixed-memory.mjs');
     writeFileSync(
       hook,
       `import os from 'node:os';

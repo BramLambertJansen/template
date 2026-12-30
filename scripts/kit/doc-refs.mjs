@@ -9,7 +9,7 @@ import { Buffer } from 'node:buffer';
 import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
-import { comparisonBase } from './basis.mjs';
+import { comparisonBase } from './base.mjs';
 import { CODESPAN, FENCE, closingFence } from './markdown.mjs';
 
 /** @typedef {{ key: string, message: string }} Violation */
@@ -505,7 +505,7 @@ function byPlace(a, b) {
   return a.line - b.line || (a.message < b.message ? -1 : a.message > b.message ? 1 : 0);
 }
 
-// Run on its own this file would report nothing and exit 0; only the ratchet calls the check (leerpunt #752).
+// Run on its own this file would report nothing and exit 0; only the ratchet calls the check (lesson #752).
 if (import.meta.main) {
   console.error('✗ doc-refs: run through pnpm ratchet (strict channel).');
   process.exitCode = 1;
