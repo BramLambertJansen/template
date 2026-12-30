@@ -82,11 +82,11 @@ const CREATE = `pnpm issue:lesson create ${FILES} --opens-app=no`;
 
 const OTHER: readonly string[] = [
   `pnpm run issue:lesson create ${FILES} --opens-app=no`,
-  `npm run issue:leerpunt create ${FILES} --opens-app=no`,
-  `yarn issue:leerpunt create ${FILES} --opens-app=no`,
-  `pnpm exec issue:leerpunt create ${FILES} --opens-app=no`,
-  `pnpm --silent issue:leerpunt create ${FILES} --opens-app=no`,
-  `pnpm -s run issue:leerpunt create ${FILES} --opens-app=no`,
+  `npm run issue:lesson create ${FILES} --opens-app=no`,
+  `yarn issue:lesson create ${FILES} --opens-app=no`,
+  `pnpm exec issue:lesson create ${FILES} --opens-app=no`,
+  `pnpm --silent issue:lesson create ${FILES} --opens-app=no`,
+  `pnpm -s run issue:lesson create ${FILES} --opens-app=no`,
   `pnpm issue:lesson create ${FILES} --opens-app=no --quiet`,
   `pnpm issue:lesson create ${FILES} extra --opens-app=no`,
   `pnpm issue:lesson create .pr-text/$TITLE .pr-text/body --opens-app=no`,
@@ -109,7 +109,7 @@ const OTHER: readonly string[] = [
   'bash scripts/kit/app-lesson.mjs',
   'sh scripts/kit/app-lesson.mjs',
   // A pattern of `pnpm run`, and a file that `node` loads behind an option with a value.
-  'pnpm run "/issue:leerpunt/"',
+  'pnpm run "/issue:lesson/"',
   'pnpm run "/^issue/"',
   'pnpm "/leerpunt$/"',
   'pnpm -s run "/./"',

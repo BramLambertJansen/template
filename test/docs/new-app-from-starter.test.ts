@@ -40,8 +40,8 @@ test('the start guide and the playbook make the app from the starter and use no 
   const old = /app:init|app-init|doctor\.sh|doctor-(?:full|machine)|bootstrap\.json|github-ruleset\.sh|check-core|gate:fast|merge commit|merge-commit(?!=false)|-s ours|template\/main(?!\/)/g;
   for (const text of [start, playbook]) expect(text.match(old) ?? []).toStrictEqual([]);
   for (const text of [start, playbook])
-    expectAbsent(text, /new-app\.mjs (?:koppel|repo-instellingen)/, {
-      recognizes: ['new-app.mjs koppel --dry-run', 'new-app.mjs repo-instellingen --repo a/b'],
+    expectAbsent(text, /new-app\.mjs (?:koppel|connect|repo-instellingen|repo-settings)\b/, {
+      recognizes: ['new-app.mjs koppel --dry-run', 'new-app.mjs connect', 'new-app.mjs repo-settings --repo a/b'],
       allows: ['new-app.mjs ports --env', 'new-app.mjs preflight'],
     });
 });

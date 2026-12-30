@@ -79,6 +79,14 @@ describe('meting-stuurt/AC-1: "let op" only against the base', { timeout: 60_000
     expect(line(growth.stdout, 'review')).not.toContain('let op');
   });
 
+  test('meting-stuurt/AC-1: a base from before the rename has the file under its old name; it is compared, not counted as new', () => {
+    const map = readFileSync('.kit/rename-map.json', 'utf8');
+    const former = /"old": "([^"]+)", "new": "docs\/golden-path\.md"/.exec(map)?.[1] ?? '';
+    expect(former).not.toBe('');
+    const moved = readPath(repo({ [former]: x(2000) }, { 'docs/golden-path.md': x(2000 + KB) }));
+    expect(line(moved.stdout, 'nieuwe-feature')).toContain('let op: 1024 bytes grown against the base (was 2000)');
+  });
+
   test('meting-stuurt/AC-1 above the threshold and equal: threshold added, without "let op"', () => {
     const r = readPath(repo({ 'docs/golden-path.md': x(89 * KB) }));
     expect(line(r.stdout, 'nieuwe-feature')).toContain('threshold 88 KB');

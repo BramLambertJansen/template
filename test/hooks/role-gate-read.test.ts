@@ -200,7 +200,7 @@ describe('rolhek-lezen/AC-1: the read list of the reviewer', () => {
     { name: 'meting --branch=…', command: 'pnpm metrics --branch=x', base: 'pnpm metrics --branch x' },
     { name: 'meting unknown flag', command: 'pnpm metrics --write', base: 'pnpm metrics' },
     { name: 'meting cluster', command: 'pnpm metrics -jh', base: 'pnpm metrics --json' },
-    { name: 'pnpm option before the script', command: 'pnpm -s meting --json', base: 'pnpm metrics --json' },
+    { name: 'pnpm option before the script', command: 'pnpm -s metrics --json', base: 'pnpm metrics --json' },
     { name: 'pnpm run metrics', command: 'pnpm run metrics --json', base: 'pnpm metrics --json' },
     // git ls-files is flagless
     { name: 'ls-files -o', command: 'git ls-files -o', base: 'git ls-files' },

@@ -15,7 +15,7 @@
 // test/rails/app-agent-rules-reading-path.test.ts and test/rails/reading-path-one-git-read.test.ts.
 import { Buffer } from 'node:buffer';
 import { execFileSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { dutchFlags } from '../../rails/hooks/lib/bilingual.mjs';
@@ -329,6 +329,32 @@ function gitReader(ref, cwd) {
 }
 
 /**
+ * New name → old name of the files that the rename list moves. The base of a comparison can be from before the rename,
+ * and then a file has its old name there. Goes with the list (phase 9 of docs/english-conversion.md).
+ * @returns {Map<string, string>}
+ */
+function formerNames() {
+  const list = new URL('../../.kit/rename-map.json', import.meta.url);
+  if (!existsSync(list)) return new Map();
+  /** @type {{ entries: { kind: string, old: string, new: string }[] }} */
+  const { entries } = JSON.parse(readFileSync(list, 'utf8'));
+  return new Map(entries.filter(({ kind }) => kind === 'file').map((entry) => [entry.new, entry.old]));
+}
+
+/**
+ * The files of a ref under their name of today. @param {readonly string[]} files @returns {{ files: string[], nameAtRef: (filePath: string) => string }}
+ */
+function underNewNames(files) {
+  const there = new Set(files);
+  const moved = new Map([...formerNames()].filter(([now, old]) => there.has(old) && !there.has(now)));
+  const today = new Map([...moved].map(([now, old]) => [old, now]));
+  return {
+    files: files.map((file) => today.get(file) ?? file),
+    nameAtRef: (filePath) => moved.get(filePath) ?? filePath,
+  };
+}
+
+/**
  * File reader and facts reader for the worktree or a ref. The facts reader of the worktree is the one of facts.mjs
  * itself, so the measurement equals what an agent sees; for a ref the directories come from `git ls-tree`.
  * @param {string} cwd @param {string | undefined} ref @param {readonly string[]} files
@@ -348,6 +374,7 @@ async function reading(cwd, ref, files) {
     return { read, reader: worktree };
   }
   const show = gitReader(ref, cwd);
+  const { nameAtRef } = underNewNames(files);
   const { readAtCommit, treeAtBase } = await import('./ac-coverage.mjs');
   // The documents in one git call. Any other path, and every path when that call fails, has its own `git show`.
   const documents = readAtCommit(
@@ -356,7 +383,10 @@ async function reading(cwd, ref, files) {
     files.filter((p) => p.endsWith('.md') && !p.includes('\n')),
   );
   /** @param {string} filePath */
-  const read = (filePath) => documents?.get(filePath) ?? show(filePath);
+  const read = (filePath) => {
+    const name = nameAtRef(filePath);
+    return documents?.get(name) ?? show(name);
+  };
   /** @param {string} map */
   const list = (map) =>
     files
@@ -394,7 +424,7 @@ function baseOf(argv, cwd, ref) {
 async function meet(cwd, ref, code) {
   const files = paths(cwd, ref);
   const read = await reading(cwd, ref, files);
-  const units = unitsPerKind(files, read.read);
+  const units = unitsPerKind(ref === undefined ? files : underNewNames(files).files, read.read);
   return {
     read: read.read,
     scenarios: await meetScenarios(read, code),

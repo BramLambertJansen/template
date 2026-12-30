@@ -20,17 +20,21 @@ describe('the starter layer config', () => {
   });
 
   test('has no spec, ADR, R-id or ratchet wording', () => {
-    expectAbsent(overlay, /ADR \d|R-[A-Z]+-\d|ratchet|baseline\.json|\bspec [a-z]|framework|koppelingsvorm/, {
-      recognizes: [
-        'ADR 0040',
-        'R-EXC-07',
-        'the ratchet',
-        'baseline.json',
-        'spec mail-outbox',
-        'framework §2',
-        'koppelingsvorm',
-      ],
-    });
+    expectAbsent(
+      overlay,
+      /ADR \d|R-[A-Z]+-\d|ratchet|baseline\.json|\bspec [a-z]|framework|koppelingsvorm|integration-form/,
+      {
+        recognizes: [
+          'ADR 0040',
+          'R-EXC-07',
+          'the ratchet',
+          'baseline.json',
+          'spec mail-outbox',
+          'framework §2',
+          'koppelingsvorm',
+        ],
+      },
+    );
   });
 
   test('is declared as a check script, a CI job and a required check', () => {

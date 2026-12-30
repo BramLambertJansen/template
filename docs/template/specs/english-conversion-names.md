@@ -311,6 +311,8 @@ The closed list; each is a reader outside the commit (D2).
    during the update has the old settings.
 10. Flags, subcommands and keys that are `both` in the map, and the hook event argument `toolchain-herstel`: the loader and
     the hook accept it beside `toolchain-repair` (the hook from PR 1, the loader from PR 2, which first sends the new one).
+11. The cage (`scripts/kit/cage.mjs`) also shows `mise-terugval` beside `mise-fallback`: a cloud container that was set up
+    earlier still links there.
 
 ### Rule 6 — the proof (PR 1)
 
@@ -349,7 +351,7 @@ The closed list; each is a reader outside the commit (D2).
 |---|---|
 | AC coverage, `ac-toets`, spec headings, suppressions, glossary, `check:language` | Follow `git diff -M`. The 7 files git does not pair (5 stubs, 2 small fixtures) have no criterion or suppression. Nothing red |
 | `ac-tekst` | Red for 2 `CHANGED` comments that name a moved test or script: they get the existing words "AC text holds" |
-| `check:floor` | 62 moved entries count as dropped: one `Floor-drop:` line each in the PR body. The proof shows that `.kit/floor.json` changed only in its paths |
+| `check:floor` | 62 moved entries count as dropped: one `Floor-drop:` line each in the PR body. The proof shows that `.kit/floor.json` changed only in its paths, and in one title that names two renamed lint rules |
 | `check:budget` | One `Factory-growth:` line in the PR body |
 | route, docs lane, `early-tests`, `gate:push`, signals | See a move as a delete and an add: ultra, every gate, every moved test runs (from their code, not run) |
 | reading budget, document references, old R-ids, changelog, migrations | Nothing |

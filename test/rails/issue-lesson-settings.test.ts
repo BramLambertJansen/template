@@ -19,8 +19,8 @@ describe('.claude/settings.json', () => {
     expect(settings.sandbox.excludedCommands).toContain('pnpm issue:lesson *');
   });
 
-  test('issue-leerpunt/AC-1: issue:leerpunt is in neither allow nor ask', () => {
-    expect([...allow, ...ask].filter((rule) => rule.includes('issue:lesson'))).toStrictEqual([]);
+  test('issue-leerpunt/AC-1: issue:lesson and its old name are in neither allow nor ask', () => {
+    expect([...allow, ...ask].filter((rule) => /issue:(?:lesson|leerpunt)/.test(rule))).toStrictEqual([]);
   });
 
   test('issue-leerpunt/AC-1: no gh issue allow rule', () => {

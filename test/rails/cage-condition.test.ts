@@ -202,14 +202,14 @@ describe('tests-naar-vermogen/AC-3: the condition is in the test file itself', (
     expect(without).toEqual([]);
   });
 
-  test('tests-naar-vermogen/AC-3: a skip that names the cage takes its values only from capability(kooi)', () => {
-    const deviating = testFiles().flatMap((file) =>
+  test('tests-naar-vermogen/AC-3: a skip that names the cage takes its values only from capability(cage)', () => {
+    const named = testFiles().flatMap((file) =>
       skipCalls(read(file))
-        .filter((call) => call.arguments.some((argument) => /kooi/i.test(argument.getText())))
-        .filter((call) => !isCondition(call))
-        .map((call) => `${file}: ${call.getText()}`),
+        .filter((call) => call.arguments.some((argument) => /kooi|cage/i.test(argument.getText())))
+        .map((call) => ({ call, text: `${file}: ${call.getText()}` })),
     );
-    expect(deviating).toEqual([]);
+    expect(named.length, 'skips that name the cage').toBeGreaterThanOrEqual(5);
+    expect(named.filter(({ call }) => !isCondition(call)).map(({ text }) => text)).toEqual([]);
   });
 
   test('tests-naar-vermogen/AC-3: no skip in a shared helper under test/setup/', () => {

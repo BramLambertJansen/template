@@ -108,7 +108,7 @@ describe('agent-samenvoegen/AC-13 facts.mjs path: mode', () => {
   ])('agent-samenvoegen/AC-13: %s gives , merge owner (mode)', (_name, path, setup) => {
     const out = endsAt(path, setup, ', merge owner (mode)');
 
-    expect(out).not.toContain('hoofdsessie');
+    expect(out).not.toContain('main session');
   });
 
   test('agent-samenvoegen/AC-13: an eigenaar path in mode eigenaar stays , merge owner (mode), not without the suffix', () => {

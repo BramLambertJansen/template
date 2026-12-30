@@ -108,10 +108,10 @@ describe('open point D #1316: shared word-table loader', () => {
 });
 
 describe('open point D #1316: the callers no longer define their own loader (structure)', () => {
-  test.each(CALLERS)('%s has no function woordtabel and imports the shared module', (file) => {
+  test.each(CALLERS)('%s has no function wordTable of its own and imports the shared module', (file) => {
     const source = readFileSync(path.join(REPO, file), 'utf8');
-    expectAbsent(source, /function\s+woordtabel\b/, {
-      recognizes: ['async function woordtabel() {', 'function  woordtabel('],
+    expectAbsent(source, /function\s+(?:woordtabel|wordTable)\b/, {
+      recognizes: ['async function wordTable() {', 'function  woordtabel('],
     });
     expectAbsent(source, /TABLE_MISSING/, { recognizes: ['const TABLE_MISSING = /x/;'] });
     expect(source).toMatch(/from\s+'\.\/word-table\.mjs'/);

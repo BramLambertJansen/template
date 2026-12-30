@@ -147,7 +147,7 @@ function pathsIn(file: string, text: string, tracked: ReadonlySet<string>): stri
 const escaped = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const SCRIPT_CALLS = NAMES.scripts.map((name) => ({
   name: `pnpm ${name}`,
-  call: new RegExp(`\\bpnpm(?:\\s+run)?\\s+${escaped(name)}(?![\\w:-])`),
+  call: new RegExp(`\\bpnpm(?:\\s+-\\S+)*(?:\\s+run)?(?:\\s+-\\S+)*\\s+${escaped(name)}(?![\\w:-])`),
 }));
 const VARIABLES = NAMES.environment.map((name) => ({
   name,
@@ -244,6 +244,7 @@ describe('english-conversion-names/AC-16: the check itself', () => {
     ['test/scripts/x.ts', "const at = '../../scripts/kit/meting.mjs';", 'scripts/kit/meting.mjs'],
     ['package.json', '{"scripts":{"x":"pnpm run leespad"}}', 'pnpm leespad'],
     ['docs/x.md', 'Run pnpm meting:tokens now.', 'pnpm meting:tokens'],
+    ['docs/x.md', 'Run pnpm --silent run -s leespad now.', 'pnpm leespad'],
     ['src/x.ts', 'process.env.UI_DEEL', 'UI_DEEL'],
     ['.claude/settings.json', '["pnpm meting *", "Bash(pnpm meting)"]', 'pnpm meting'],
     ['starter/hooks/guard.mjs', 'pnpm check:catalogus', 'pnpm check:catalogus'],

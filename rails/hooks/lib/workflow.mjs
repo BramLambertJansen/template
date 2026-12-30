@@ -837,7 +837,7 @@ export function sessionStart(deps) {
       claude,
       deps.env?.['CLAUDE_CODE_REMOTE'] === 'true' ? CLOUD_LINE : '',
       networkDrift(deps.networkForms),
-      'Ask only for task-relevant facts: node scripts/kit/facts.mjs gates specs phase; componenten only for UI (framework §8).',
+      'Ask only for task-relevant facts: node scripts/kit/facts.mjs gates specs phase; components only for UI (framework §8).',
     ]
       .filter((line) => line !== '')
       .join('\n'),

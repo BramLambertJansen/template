@@ -47,7 +47,7 @@ describe('B1: loadConfig reads onderhoud and altijdVragen', () => {
   test('B1: both keys are optional: without them loadConfig gives no error and no onderhoud', () => {
     const config = loadConfig(JSON.stringify(bare()));
 
-    expect([Reflect.get(config, 'maintenance'), Reflect.get(config, 'altijdVragen')]).toStrictEqual([
+    expect([Reflect.get(config, 'onderhoud'), Reflect.get(config, 'altijdVragen')]).toStrictEqual([
       undefined,
       undefined,
     ]);

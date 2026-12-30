@@ -287,10 +287,10 @@ describe('agent-recepten/AC-8: deliver in the cloud', () => {
   });
 
   // GEWIJZIGD (english-conversion-rulebook/AC-18): step 8 slice; English samples beside the Dutch ones.
-  test('agent-recepten/AC-8: the final step names template.repository and no longer onderhoud.repository', () => {
+  test('agent-recepten/AC-8: the final step names template.repository and no longer maintenance.repository', () => {
     expect(flat(lessonStep())).toContain('template.repository');
-    expectAbsent(skill, /onderhoud\.repository/, {
-      recognizes: ['naar onderhoud.repository met', 'to onderhoud.repository with'],
+    expectAbsent(skill, /(?:onderhoud|maintenance)\.repository/, {
+      recognizes: ['naar onderhoud.repository met', 'to maintenance.repository with'],
       allows: ['naar template.repository met', 'to template.repository with'],
     });
   });
