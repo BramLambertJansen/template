@@ -165,6 +165,7 @@ Enforced by: lint (`classes`, raw elements, axe), `check:catalog`, `check:shells
 - **R-UI-06** WCAG 2.2 AA, responsive with breakpoints and container queries, `prefers-reduced-motion`, one focus ring and a touch target of 44 px (never switch off), a contrast test per recipe variant (fw)
 - **R-UI-07** Every component and every finite string variant has an example on `/design-system`; public components of the kit in `src/web/ui/kit.ts`, own ones in `src/web/ui/index.ts` with their example in `src/web/features/app-examples/examples.tsx`; no exceptions list (0048)
 - **R-UI-08** `@theme` resets the color, radius, shadow, font, text size, weight and easing of Tailwind (`bg-red-500`, `text-xs`, `font-bold` do not exist); dark mode through `[data-theme=dark]` with `@custom-variant dark`; browserslist in `package.json`, Vite `build.target` equal to it (fw)
+- **R-UI-09** An app keeps its style in one style book, `docs/design/style-book.md`: read it before planning or editing a screen or component; it never lifts a rule; every own component has one row there with its reason (`check:catalog`); the owner lands every change; how to change it: `docs/design/_style-recipes.md`; two components that do the same: finish your own work and report them, merge them only after the owner's yes (spec style-book)
 
 ## 8. Workflow
 

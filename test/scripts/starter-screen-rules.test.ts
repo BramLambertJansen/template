@@ -15,7 +15,7 @@ const OVERLAY: string = 'starter/.claude/rules/web.md';
 const SEARCH = 'node scripts/kit/code-map.mjs --components <words>';
 
 const TAKEN = [
-  ...['R-UI-01', 'R-UI-02', 'R-UI-03', 'R-UI-04', 'R-UI-05', 'R-UI-06', 'R-UI-07'],
+  ...['R-UI-01', 'R-UI-02', 'R-UI-03', 'R-UI-04', 'R-UI-05', 'R-UI-06', 'R-UI-07', 'R-UI-09'],
   ...['R-WEB-01', 'R-WEB-02', 'R-WEB-03', 'R-WEB-04', 'R-WEB-05', 'R-WEB-07', 'R-CODE-07'],
 ];
 const HEAD = [

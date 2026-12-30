@@ -52,6 +52,8 @@ export const FLOOR = [
   '/src/web/lib/account.ts',
   '/test/security/app/',
   '/db/tests/app/',
+  // How the app looks, and so every new own component (spec style-book).
+  '/docs/design/style-book.md',
 ];
 
 /** @typedef {(endpoint: string) => unknown} Api */

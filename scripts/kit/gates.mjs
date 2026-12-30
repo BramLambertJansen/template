@@ -26,7 +26,7 @@ export const gates = [
   {
     script: 'check:catalog',
     guarded:
-      'AST index of all UI components, barrel export and reachable catalogue examples with all finite variants; no exceptions (framework §7)',
+      'AST index of all UI components, barrel export and reachable catalogue examples with all finite variants, a @purpose line per shared component and a row in the style book per own one; no exceptions (framework §7)',
     fast: true,
   },
   {

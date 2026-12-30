@@ -235,7 +235,8 @@ const doc = (file: string) => readFileSync(path.join(STARTER, 'docs', file), 'ut
 const OWNER_PATHS =
   'migrations, `src/shared/permissions.ts`, `src/shared/roles.ts`, the registration of the account module ' +
   '(`src/shared/account.ts`, `src/web/lib/account.ts`), auth, integrations, money paths, the security lists of the app ' +
-  '(`test/security/app/`, `db/tests/app/`), the folders of the kit (`.kit/`, `src/core/`, `scripts/kit/`, `rails/`, ' +
+  '(`test/security/app/`, `db/tests/app/`), the style book (`docs/design/style-book.md`), ' +
+  'the folders of the kit (`.kit/`, `src/core/`, `scripts/kit/`, `rails/`, ' +
   '`db/init/`), `package.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml`, `osv-scanner.toml`, `.npmrc`, `mise.toml`, ' +
   '`.claude/**`, `.github/**`, `AGENTS.md`, `CLAUDE*.md`, `docs/app-skills/**` and the ruleset setup.';
 

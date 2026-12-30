@@ -538,7 +538,7 @@ export function deriveAgentOverlay(source, overlay, name) {
 // new one cannot be forgotten. R-EXC-03: its exceptions are in core. R-WEB-08: the catalogue page is the kit's.
 const SCREEN_RULES_TAKEN = new Set(
   [
-    'R-UI-01 R-UI-02 R-UI-03 R-UI-04 R-UI-05 R-UI-06 R-UI-07',
+    'R-UI-01 R-UI-02 R-UI-03 R-UI-04 R-UI-05 R-UI-06 R-UI-07 R-UI-09',
     'R-WEB-01 R-WEB-02 R-WEB-03 R-WEB-04 R-WEB-05 R-WEB-07 R-CODE-07',
   ]
     .join(' ')

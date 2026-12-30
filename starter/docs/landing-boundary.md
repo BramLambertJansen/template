@@ -4,8 +4,8 @@ Who may land what in an app, and what actually enforces it (starter design secti
 
 - **Owner lands:** any PR that touches a path in `.github/CODEOWNERS`: migrations, `src/shared/permissions.ts`,
   `src/shared/roles.ts`, the registration of the account module (`src/shared/account.ts`, `src/web/lib/account.ts`),
-  auth, integrations, money paths, the security lists of the app (`test/security/app/`, `db/tests/app/`), the folders of
-  the kit (`.kit/`, `src/core/`, `scripts/kit/`, `rails/`, `db/init/`), `package.json`, `pnpm-lock.yaml`,
+  auth, integrations, money paths, the security lists of the app (`test/security/app/`, `db/tests/app/`), the style book
+  (`docs/design/style-book.md`), the folders of the kit (`.kit/`, `src/core/`, `scripts/kit/`, `rails/`, `db/init/`), `package.json`, `pnpm-lock.yaml`,
   `pnpm-workspace.yaml`, `osv-scanner.toml`, `.npmrc`, `mise.toml`, `.claude/**`, `.github/**`, `AGENTS.md`,
   `CLAUDE*.md`, `docs/app-skills/**` and the ruleset setup.
   Dependency bumps (Renovate) therefore wait for the owner. So does an ordinary added row in a security list, such as
@@ -162,7 +162,7 @@ refuses (exit 1, one line per reason) when:
 - a required check of the ruleset on `main` has no successful latest run on the head;
 - a changed file (or the old name of a rename) matches a CODEOWNERS pattern on the tip of `main`, or the fixed floor in
   the script (`db/migrations/`, `db/init/`, `src/shared/permissions.ts`, `src/shared/roles.ts`, `src/shared/account.ts`,
-  `src/web/lib/account.ts`, `test/security/app/`, `db/tests/app/`, `.kit/`, `src/core/`, `scripts/kit/` and
+  `src/web/lib/account.ts`, `test/security/app/`, `db/tests/app/`, `docs/design/style-book.md`, `.kit/`, `src/core/`, `scripts/kit/` and
   `scripts/github-ruleset.mjs`, `rails/`, `package.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml`, `osv-scanner.toml`,
   `.npmrc`, `mise.toml`, `.github/`, every `.claude/`, `AGENTS.md` and `CLAUDE*.md`, `docs/app-skills/`); the floor
   holds even if the PR rewrites CODEOWNERS, and capitals make no difference;

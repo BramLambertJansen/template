@@ -1,7 +1,7 @@
 # Design track: the new look of the template
 
-Agreed with the owner on 30 December 2026: fifteen pieces, this order. Each piece starts with its own plan card. How a piece is built is decided in its brief or spec. This plan takes over the spec
-[stijlladder](../../template/specs/stijlladder.md) (issue #1880): its part on own components and style moves into piece 2, the rest lapses there.
+Agreed with the owner on 30 December 2026: fifteen pieces, this order. Each piece starts with its own plan card. How a piece is built is decided in its brief or spec. The spec
+[style-book](../../template/specs/style-book.md) replaces the style ladder (issue #1880): its part on own components and style is piece 2, the rest lapsed.
 
 ```text
 Goal: every new app starts with the owner's design, can give it a face of its own, and stays one consistent whole however many screens agents build.
@@ -205,7 +205,10 @@ By the owner on 30 December 2026:
 - **New component:** the designer makes it, calls it "new", and the owner decides in the PR. Only for the whole layout of an app it asks beforehand. This changes R-UI-03, in piece 4.
 - **Values per component:** at most ten for button, panel, card and layout, six for the others. This changes R-UI-01, in piece 6.
 - **Table on the phone:** sort through a select, tick through a "Select" button.
-- **Style ladder:** its part on own components and style goes into the style book, the rest lapses.
+- **Style ladder:** its part on own components and style goes into the style book ([style-book](../../template/specs/style-book.md)), the rest lapses.
+- **Who lands the style book:** the owner, every PR that changes it, so every new own component.
+- **Good examples:** point to real screens and say what is good about them; no pictures. Only the owner calls a screen a good example.
+- **Two components that do the same:** the agent finishes its own work and reports it; merging is separate work after the owner's yes.
 - **Paging:** lists have "Load more"; tables and data galleries (the same data as blocks) have page numbers. The photo gallery keeps "Load more", as in the design.
 
 ## Where the design and the template clash
