@@ -32,6 +32,7 @@ describe('the starter layer config', () => {
           'spec mail-outbox',
           'framework §2',
           'koppelingsvorm',
+          'check-integration-form',
         ],
       },
     );

@@ -139,13 +139,13 @@ describe('nieuwe-app-script/AC-16: .env.example and the ports of the script', ()
     expect(value('WEB_PORT')).toBe('5173');
   });
 
-  test('nieuwe-app-script/AC-16 the header line names poorten --env as the source of .env.local and no longer that pnpm dev writes .env.local', () => {
+  test('nieuwe-app-script/AC-16 the header line names ports --env as the source of .env.local and no longer that pnpm dev writes .env.local', () => {
     const heading = example
       .split('\n')
       .slice(0, 6)
       .filter((line) => line.startsWith('#'))
       .join('\n');
-    expect(heading).toContain('node scripts/kit/new-app.mjs poorten --env');
+    expect(heading).toContain('node scripts/kit/new-app.mjs ports --env');
     expect(heading).not.toContain('pnpm dev schrijft');
   });
 

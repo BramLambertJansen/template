@@ -21,7 +21,7 @@ import { GIT_ENV } from '../support/git-env.ts';
 // first git call: it renames the path to `commondir.planted-<tijd>`, calls no git and reports or blocks per event.
 // A fake `git` at the front of PATH proves "no git call": it writes a marker file and returns exit 0.
 const STUB_SOURCE = path.join(process.cwd(), '.claude/hooks');
-const STUBS = ['role-gate', 'effect', 'workflow', 'metrics', 'notification', 'status-line', 'loader'];
+const STUBS = ['role-gate', 'workflow', 'metrics', 'notification', 'status-line', 'loader'];
 const PLANTED = /^commondir\.planted-\d+$/;
 const IS_ROOT = process.getuid?.() === 0;
 const dirs: string[] = [];

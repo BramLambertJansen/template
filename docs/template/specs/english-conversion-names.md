@@ -291,8 +291,8 @@ The closed list; each is a reader outside the commit (D2).
 
 1. `rails/hooks/`: the five old entry names are doors that only import the new file. An open branch has old stubs.
 2. `.claude/hooks/`: the five old stub names stay and ask the loader for the new hook, so the loader itself knows only new
-   hook names. A running session and an older `.claude/settings.json` point to the old stubs. `laden.mjs` goes: only stubs
-   load it.
+   hook names. A running session and an older `.claude/settings.json` point to the old stubs. `laden.mjs` has no
+   stub left but the dead `effect.mjs`; both go in phase 9, with the five old stubs.
 3. `RAILS_ANKER` beside `RAILS_ANCHOR`, read by `objecten.mjs`, `toolchain-herstel.mjs` and `check-env.mjs` in
    `rails/hooks/lib/`. One present: that one counts. Both present and different: a set but invalid anchor, never "no
    anchor", so every reader takes its path for an unusable anchor and the role gate exits 2. The new loader writes only the
@@ -373,10 +373,10 @@ The closed list; each is a reader outside the commit (D2).
    agents and rules; keys, values, fields and buckets per row of rule 4; workflows and labels (all `none`); generated
    files with their own command (`codeowners.mjs --write`, `starter-overlays.mjs --write`, the lint suppressions, the
    parser list); docs and the changelog fragment.
-4. **Owner, in the checkout of PR 2, when all stubs load `loader.mjs`:** `git rm .claude/hooks/laden.mjs`, then commit
-   and push. An agent cannot delete there; it gives the full commands, with a message that ends in `Invariance: none`. The
-   same commit takes `.claude/hooks/effect.mjs` out, a stub without a hook that no setting names (OV-5); its branch in the
-   loader goes too.
+4. `.claude/hooks/laden.mjs` and `.claude/hooks/effect.mjs`, a stub without a hook that no setting names (OV-5), stay in
+   PR 2: an agent cannot delete there, and the owner deletes the five old stubs in phase 9 anyway, so it is one step then
+   (changed after the code review of PR 2). The new loader has no branch for `effect`. That deletion also needs an old
+   loader as a fixture in `test/hooks/hook-doors.test.ts` or its end, and a new keyword list.
 5. **Owner, just before landing PR 2:** in the template repository on GitHub, Issues, Labels, rename `leerpunt` to
    `lesson`, `leerpunt-onvolledig` to `lesson-incomplete`, `leerpunt-zonder-bewijs` to `lesson-without-evidence`. No app has
    these labels. Renaming keeps them on every issue; `main` reads both since PR 1. Not earlier: the lesson script on `main`

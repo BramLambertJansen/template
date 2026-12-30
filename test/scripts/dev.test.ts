@@ -118,7 +118,7 @@ describe('nieuwe-app-script/AC-14: dev.mjs checks API_PORT and WEB_PORT before d
   // copying a missing .env.local from .env.example (default ports, today's behaviour); the header line says so. But it
   // checks the default ports first and only copies after that: with an occupied default port .env.local stays
   // absent, so that `new-app.mjs
-  // poorten --env` (the repair line of the message) can choose another set instead of recording the occupied ports.
+  // ports --env` (the repair line of the message) can choose another set instead of recording the occupied ports.
   test('nieuwe-app-script/AC-14 a missing .env.local is made from .env.example if the default ports are free', () => {
     const { root, log } = fixture(null);
     const r = run(root, log, []);
