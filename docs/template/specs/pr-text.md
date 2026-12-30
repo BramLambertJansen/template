@@ -144,7 +144,7 @@ Where a criterion names more than one reader, each reader has its own test title
 | The short part is longer than 250 words | Nothing refuses it; it is a guideline | n/a |
 | Sections that are left out | The fold stays; the readers go by heading (AC-10, AC-11) | n/a |
 | Text that a skill adds: small findings, preflight output, key figures | In the folded part, before `</details>` | n/a |
-| `Sharpened:` and `Effect:` of the skill `skill-sharpen`, `Factory-growth:`, the drawing of the skill `deliver` ("under what changed") | Have a place higher: stay under What and why, and count | n/a |
+| `Sharpened:` and `Effect:` of the skill `skill-sharpen`, `Factory-growth:`, the drawing and the line `If it goes wrong:` of the skill `deliver` ("under what changed") | Have a place higher: stay under What and why, and count | n/a |
 | A comment above Spec that nothing closes | Hides the brief; on full `check:brief` is red, without a Route line landing is refused | n/a |
 | Attribution lines at the very end | Stay after `</details>`; the scripts skip them | n/a |
 | Pasted output holds `</details>` | GitHub closes the fold early, the scripts read on; use a code block | n/a |
