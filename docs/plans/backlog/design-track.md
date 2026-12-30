@@ -16,14 +16,23 @@ Assumptions: no app has to keep today's look, because there is no real app yet (
 - **Consistency, reuse and usability come first.** Something bold is chosen at the start of an app, or when the owner asks for it.
 - **Three layers, all in place today.** BaseUI (`src/core/web`) is the owner's design and is replaced by an update. AppUI (`src/web/ui`, `src/web/styles`) belongs to the app: values, themes, own
   components. Screens (`src/web/features`) hold layout and content, never loose style. A theme only fills in other values; it never changes a screen or a component.
-- **An own version of a component** gets its own name and works in the screens of the app. Login and account management keep the version of the framework, in the colors of the app.
+- **An own version of a component** gets its own name, is derived from the component of the framework and not forked (R-UI-02), and works in the screens of the
+  app. Login and account management keep the version of the framework, in the colors of the app.
 - **Accessible and responsive by default** (R-UI-06): WCAG 2.2 AA, 320, 375, 768 and 1280 wide, text at 200 %, targets of 44 pixels, light and dark. Where a design conflicts with it, accessibility
-  wins and the difference is reported. A green automatic check means "no faults found", not "proven accessible".
+  wins and the difference is reported. The main task of a screen works with the keyboard alone and visible focus, with a test per main task. Nothing depends only on color, dragging or motion:
+  designer and reviewer judge that. A green automatic check means "no faults found", not "proven accessible".
 - **Options of components are added, never removed.** From the first real app on, an update does not change the default look, except to repair a fault.
 - **The trial code of the preparation does not go in.** Each piece is built anew, with tests.
 - **Other components of the design** (tooltip, choice cards, list and block switch, loading rows, bottom sheet) are built when a screen needs them, not in advance.
 - **Stop and ask the owner** when a change that should be invisible shows, when a rule stands in the way, or when a piece fails twice.
-- **The design can change.** At the start of each piece, compare the owner's design with the version the last piece used and report the difference per screen. After piece 11 the code is the source.
+- **Small motion is part of it** (color on hover, a slight shrink on press), and stops when the user asks for less motion.
+- **The reviewer compares a new component** with its nearest neighbor: could that one have done it?
+- **A piece that proves too large is split again.** The work can stop after piece 2, 5, 11, 12, 14 or 15, and what is there is useful on its own.
+- **Where the design is.** Not in this public repo. The folder `frontend-vernieuwing/` in the files of the owner's Claude project holds the saved version (`ontwerp/2026-12-30_1798620359-8bfd/`, with
+  `SHA256SUMS`), the full plan in Dutch (`PLAN.md`) and the concept for the skill of piece 4 (`concept-skill-design.md`). The live design is read through its link
+  ([read-design-link](../../template/specs/read-design-link.md)), which the owner gives. Not reachable: ask the owner, never build from memory.
+- **The design can change.** At the start of each piece the main session compares the live design with the last saved version, reports the difference per screen, and saves the new version beside
+  the old one. A change for a finished piece becomes a small PR of its own. After piece 11 the code is the source.
 
 ## Pieces
 
@@ -35,7 +44,7 @@ Done when:
 - in an assembled starter a search on purpose finds own and framework components, own first
 - each hit says what it is for and where it is used; a component used nowhere is reported, not refused
 - the starter holds the screen rules
-Route: full: new behavior of a kit tool; ultra when it touches agent instructions
+Route: ultra: the screen rules in the starter are agent instructions
 Lands: the owner
 
 2. Keep the style of an app in one document
@@ -72,7 +81,7 @@ Lands: the owner
 Gives: one complete work screen with example data, from sketch to working.
 Blocked by: pieces 3 and 4
 Done when:
-- it passes the check of piece 3
+- it passes the check of piece 3, and a test does the main task with the keyboard alone
 - the origin of each part is right
 Route: full
 Lands: the owner
@@ -81,6 +90,7 @@ Lands: the owner
 Gives: an app can set the values of each component.
 Blocked by: piece 3
 Done when:
+- an app starts with a working example of how to override a value
 - computed styles and images show no visible difference with before
 - button, panel, card and layout have at most ten values each, the other components at most six; what proves unneeded is dropped first
 - a change of BaseUI that silently alters the default look turns a check red
@@ -92,7 +102,7 @@ Gives: the new default look, light and dark.
 Blocked by: piece 6
 Done when:
 - contrast and the other checks are green, with the changes under "Where the design and the template clash"
-- the typeface is served by the app itself, with its licence
+- the typeface is served by the app itself, with its licence; the spec semantische-tokens, which says the template ships no font file, changes along
 - the owner approves the catalogue
 Route: full
 Lands: the owner
@@ -112,7 +122,7 @@ Blocked by: the closing security scan of the framework refactor
 Done when:
 - the security suite proves that the total and the pages never count or show a row this user may not see, with search and filters
 - counting stops at 10,000; above that the answer says "more than"
-- a page that no longer exists gives the last one that does
+- a page that no longer exists gives the last one that does; a row added while paging may shift and show on two pages, which is accepted
 - R-CODE-09 says: lists with "Load more", tables and data galleries with page numbers
 Route: ultra: a rule and what a user can see
 Lands: the owner
@@ -125,13 +135,14 @@ Done when:
 - the account list, the file list and the output of `pnpm new:resource` use it
 - it works with the keyboard alone, and a screen reader hears the new range
 - ticked rows stay ticked over pages; export gives the visible page and its button says so
-Route: full
+Route: ultra: it changes how account and file rows are fetched and counted
 Lands: the owner
 
 11. The trial screen in the owner's design
 Gives: the first complete screen in the new look, with the components it needs: heavy card, stock bar, pills.
 Blocked by: pieces 5 and 8
 Done when:
+- it passes the check of piece 3, and a test does the main task with the keyboard alone
 - the owner approves the screen
 Route: full
 Lands: the owner
@@ -171,7 +182,8 @@ Done when:
 - five fresh agents build five screens after each other in one app with its own direction, and no two components do the same
 - later agents find and use the components of earlier ones
 - another style, the other menu and an update each change no screen file
-- each screen passes the check of piece 3, and the main task works with a screen reader
+- each screen passes the check of piece 3, and the main task works with the keyboard alone and with a screen reader
+- a failure is repaired at its cause, and the exam is done again
 - the owner says: this is one app, and it has character
 Route: full
 Lands: the owner
@@ -182,7 +194,8 @@ Pieces 1, 3 and 9 can start together. Piece 6 can run beside 2 and 4. After 7, p
 ## Releases to the starter
 
 After 2, after 11 and after 14. None between 7 and 11: `main` then has the new colors with the old menu. The release after 11 also waits for 10, so that the first real apps start with page numbers and
-need not rebuild their API. Its update text names per component of BaseUI what changed, what is new and what an app has to look at.
+need not rebuild their API. Every update text names the components, options and values that are new or changed; the one after 11 also says per component
+what an app has to look at.
 
 ## What was decided
 
